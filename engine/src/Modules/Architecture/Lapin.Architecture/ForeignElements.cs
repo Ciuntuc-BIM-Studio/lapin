@@ -299,7 +299,23 @@ public sealed class ForeignElements : IIfcRecognizer
         (bool Negative, double Offset) usage;
         // A wall swept at a slant across its length (an oblique extrusion): a leaning wall (plan-wall-lean-taper, L1b), its lean from the sweep.
         double? lean = null;
-        if (OnePrismOrNull(e, p => p.Vertical) is { } prism)
+        // A curved wall its program describes (Archicad's arc wall, decision 882 A4: ForeignElement.Intent): its axis's ends, the rise
+        // of its arc off the chord (left positive, as Lapin's arc), its base and height, its layers against the axis.
+        double? rise = null;
+        if (e.Intent is { } wi && Json.Number(wi["rise"]) is { } wr && Math.Abs(wr) > 1e-6)
+        {
+            if (axis is not { } axArc || e.Layers is not { Count: > 0 } arcLayers) { ctx.Skip("a curved wall without an axis or layers"); return null; }
+            if (e.Openings.Count > 0) { ctx.Skip("a curved wall with doors or windows (in a later stage)"); return null; }
+            (start, end) = (axArc.A, axArc.B);
+            thickness = arcLayers.Sum(l => l.Thickness);
+            layers = Layers(e, thickness, e.Material ?? "Masonry");
+            usage = e.Usage ?? (false, -thickness / 2);
+            baseZ = Json.Number(wi["base"]) ?? e.Axis![0].Z;
+            height = Json.Number(wi["height"]) ?? 0;
+            flatTop = true;
+            rise = wr;
+        }
+        else if (OnePrismOrNull(e, p => p.Vertical) is { } prism)
         {
             if (Footprints.Axis(Footprints.Plan(prism.Outer)) is not { } fp) { ctx.Skip("a wall without a readable footprint"); return null; }
             var dir = (fp.End - fp.Start).Normalized();
@@ -409,6 +425,7 @@ public sealed class ForeignElements : IIfcRecognizer
         if (topProfile != null) wallAttrs[WallTops.TopProfileKey] = WallTops.ProfileJson(topProfile);
         if (layerEnds != null) wallAttrs[Walls.LayerEndsKey] = new JsonArray([.. layerEnds.Select(x => (JsonNode)new JsonArray([.. x.Select(v => (JsonNode)v)]))]);
         if (lean is { } leans && Math.Abs(leans) > 1e-9) wallAttrs[WallLean.Key] = leans;
+        if (rise is { } arcRise) wallAttrs[PathCurve.Key] = Math.Round(arcRise, 9);
         var wall = new Entity(e.GlobalId, IfcClass.Wall, e.Name ?? type.Name, wallAttrs, predefined);
         edit.Add(wall);
         if (footprint is { Count: >= 3 }) ctx.Footprints[wall.Id] = footprint;

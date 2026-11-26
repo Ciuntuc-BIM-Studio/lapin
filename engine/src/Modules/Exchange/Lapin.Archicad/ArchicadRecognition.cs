@@ -29,6 +29,30 @@ public static class ArchicadRecognition
 
     public const string NotOffered = "a type Lapin does not make natively yet";
 
+    /// <summary>
+    /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
+    /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
+    /// </summary>
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof"];
+
+    /// <summary>
+    /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
+    /// makes its own treads, risers and stringers, not Archicad's (its tread and riser thicknesses, nosings, offsets and
+    /// structures), so no native stair would be within the gate; it comes as Archicad's body, as a door's leaf does.
+    /// </summary>
+    public const string StairKept = "a stair: Lapin's stair configurator does not make Archicad's treads, risers and structures as its body has them";
+
+    /// <summary>Why a railing stays a reference (A4): its posts, rails, balusters and panels are Archicad's own library parts and patterns.</summary>
+    public const string RailingKept = "a railing: Archicad's posts, rails, balusters and panels are not read into Lapin's railings yet";
+
+    /// <summary>Why a curtain wall stays a reference (A4): its frames' profiles and its panels are not read into Lapin's curtain walls yet.</summary>
+    public const string CurtainWallKept = "a curtain wall: Archicad's frames and panels are not read into Lapin's curtain walls yet";
+
+    static string KeptWhy(string type) => type switch
+    {
+        "Stair" => StairKept, "Railing" => RailingKept, "CurtainWall" => CurtainWallKept, _ => $"{NotOffered}: {Label(type)}",
+    };
+
     sealed record Saved(Entity E, List<(string Class, string Relating)> By);
 
     static List<(string Class, string Relating)> Related(IModelView m, string id) =>
@@ -101,7 +125,7 @@ public static class ArchicadRecognition
         string StoreyOf(string id) => Spatial.StoreyOf(m, id)?.Id ?? "";
 
         // Slabs first (so a wall is measured with the slabs about it native), then walls with their doors and windows, columns, beams, zones.
-        var order = new[] { "Slab", "Wall", "Column", "Beam", "Zone" };
+        var order = Offered;
         var offeredCount = 0;
         foreach (var type in order)
             foreach (var (id, el) in offered.Where(x => x.El.Type == type).ToList())
@@ -133,6 +157,7 @@ public static class ArchicadRecognition
                         built = ArchicadForeign.Beam(a, el, id, storeyId, shift);
                         if (built.fe == null && !ArchicadForeign.Basic(el.Details)) { fromBodies.Add(id); continue; }
                         break;
+                    case "Roof": built = ArchicadForeign.Roof(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     default: built = ArchicadForeign.Zone(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                 }
                 if (built.fe is not { } fe)
@@ -181,7 +206,7 @@ public static class ArchicadRecognition
             }
         // What is left: each offered element Lapin makes no native element of, said by its type.
         foreach (var (id, el) in offered)
-            if (!order.Contains(el.Type) && !ArchicadReceive.IsFill(el)) { Keep($"{NotOffered}: {Label(el.Type)}"); Stamp(id, "reference", NotOffered); }
+            if (!order.Contains(el.Type) && !ArchicadReceive.IsFill(el)) { Keep(KeptWhy(el.Type)); Stamp(id, "reference", KeptWhy(el.Type)); }
             else if (ArchicadReceive.IsFill(el) && m.Get(id) is { } fr && StoredBodies.Has(fr) && (fr.Attrs[ArchicadReceive.Key] as JsonObject)?["recognition"] == null)
             { Keep("a door or window without its host wall"); Stamp(id, "reference", "a door or window without its host wall"); }
 

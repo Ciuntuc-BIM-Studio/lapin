@@ -26,6 +26,7 @@ sealed class RoofPieces : IOutlinePieces
     {
         var o = new JsonObject { ["kind"] = r.Kind == EdgeKind.Gable ? "gable" : "eave", ["pitch"] = r.Pitch, ["overhang"] = r.Overhang };
         if (old?["gutter"] is JsonValue g) o["gutter"] = g.DeepClone();
+        if (old?["eaveCut"] is JsonValue c) o["eaveCut"] = c.DeepClone();
         return o;
     }
 

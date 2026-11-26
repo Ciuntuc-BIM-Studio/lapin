@@ -34,6 +34,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
         r.Service<ISectionPaths>(new ShapeSectionPaths());
         r.Service<IArrayPaths>(new ShapeArrayPaths());
         r.Service<IDraftedGeometry>(new ShapeDraftedGeometry());
+        r.Service<IDraftingImport>(new Cad.DraftingImport());
         Cad.DraftCommands.Register(r);
         Cad.DxfImport.Register(r);
         Cad.Underlays3d.Register(r);

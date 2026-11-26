@@ -18,7 +18,7 @@ public sealed class ArchicadLiveTests(ITestOutputHelper output)
     {
         if (Environment.GetEnvironmentVariable("LAPIN_ARCHICAD_PORT") is not { Length: > 0 } portText || !int.TryParse(portText, out var port)) return;
         var recording = new RecordingTransport(new HttpTransport());
-        var f = new Fixture(new ArchitectureModule(), new StructureModule(), new ArchicadModule(recording));
+        var f = new Fixture(new ArchitectureModule(), new StructureModule(), new Lapin.Drafting.DraftingModule(), new ArchicadModule(recording));
         var instances = (JsonArray)f.Session.Query("archicad.instances", new JsonObject())!;
         output.WriteLine(instances.ToJsonString());
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -34,6 +34,14 @@ public sealed class ArchicadLiveTests(ITestOutputHelper output)
         var result = f.Run("archicad.receive", new JsonObject { ["port"] = port })!;
         output.WriteLine($"receive {sw.ElapsedMilliseconds} ms: {result.ToJsonString()}");
         Assert.True((int)result["elements"]! > 0);
+        // A4: what each type became, native or reference and why, with the gate's measure (the roof, the stair, the 2D drawn).
+        var checks = ((JsonArray?)result["recognition"]?["fidelity"]?["elements"])?.OfType<JsonObject>().ToDictionary(c => (string)c["id"]!) ?? [];
+        foreach (var e in f.Model.Entities.Where(e => e.Attrs[ArchicadReceive.Key] is JsonObject meta && (string?)meta["role"] == null).OrderBy(e => (string?)((JsonObject)e.Attrs[ArchicadReceive.Key]!)["type"]))
+        {
+            var meta = (JsonObject)e.Attrs[ArchicadReceive.Key]!;
+            output.WriteLine($"{meta["type"]} {e.Name} → {e.Class} {meta["recognition"]}{(meta["why"] is { } why ? ": " + why : "")}{(checks.TryGetValue(e.Id, out var c) ? " " + c.ToJsonString() : "")}");
+        }
+        output.WriteLine($"2D drawn: {result["drawing"]}; left out: {result["skipped"]?.ToJsonString()}");
         sw.Restart();
         var again = f.Run("archicad.receive", new JsonObject { ["port"] = port })!;
         output.WriteLine($"again {sw.ElapsedMilliseconds} ms: {again.ToJsonString()}");

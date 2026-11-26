@@ -72,6 +72,85 @@ public static class Prism
         return SolidBuilder.Make(verts, faces, tag);
     }
 
+    /// <summary>
+    /// A profile without holes swept along <paramref name="d"/> (as <see cref="ExtrudeOriented"/>), then cut by planes: of each
+    /// <c>(Point, Normal)</c> only what lies on the side its normal points to is kept, and the cut is closed by a face of its own
+    /// tagged <paramref name="capTag"/>. A roof's square eave (decision 882, A4): a plumb band cut by the plane through its top
+    /// eave edge square to its slope. Faces are clipped Sutherland–Hodgman (exact for convex faces, which a prism's sides are).
+    /// Null when nothing is left; the plain prism when no plane cuts it.
+    /// </summary>
+    public static Solid? ExtrudeClipped(IReadOnlyList<Vec3> profile, Vec3 d, IReadOnlyList<(Vec3 Point, Vec3 Normal)> keep, string? tag = null, string capTag = "cut")
+    {
+        var solid = ExtrudeOriented(profile, d, tag);
+        if (solid == null || keep.Count == 0) return solid;
+        var faces = new List<(List<Vec3> Loop, Vec3 Normal, string? Tag)>();
+        foreach (var f in solid.Faces)
+        {
+            if (f.Holes is { Length: > 0 }) return solid;
+            faces.Add(([.. f.Outer.Select(i => solid.Vertices[i])], f.Normal, f.Tag));
+        }
+        const double Eps = 1e-9, On = 1e-7;
+        foreach (var (point, raw) in keep)
+        {
+            if (raw.Length < 1e-12) continue;
+            var nrm = raw * (1 / raw.Length);
+            double F(Vec3 p) => Vec3.Dot(p - point, nrm);
+            if (faces.All(f => f.Loop.All(p => F(p) >= -On))) continue;
+            var next = new List<(List<Vec3> Loop, Vec3 Normal, string? Tag)>();
+            var cuts = new List<(Vec3 A, Vec3 B)>();
+            foreach (var (loop, n, t) in faces)
+            {
+                var clipped = Polygon2.ClipHalf(loop, F, Eps);
+                if (clipped.Count < 3 || VecMath.NewellNormal(clipped).Length < 1e-12) continue;
+                next.Add((clipped, n, t));
+                for (var i = 0; i < clipped.Count; i++)
+                {
+                    var (a, b) = (clipped[i], clipped[(i + 1) % clipped.Count]);
+                    // An edge along the cut: the cap runs it the other way round.
+                    if (Math.Abs(F(a)) <= On && Math.Abs(F(b)) <= On && (b - a).Length > 1e-9) cuts.Add((b, a));
+                }
+            }
+            if (next.Count == 0) return null;
+            // The cap: the cut edges chained into loops.
+            var left = cuts.ToList();
+            while (left.Count > 0)
+            {
+                var loop = new List<Vec3> { left[0].A, left[0].B };
+                left.RemoveAt(0);
+                for (var guard = 0; guard < 10000 && left.Count > 0 && (loop[^1] - loop[0]).Length > On; guard++)
+                {
+                    var k = left.FindIndex(s => (s.A - loop[^1]).Length <= On);
+                    if (k < 0) break;
+                    loop.Add(left[k].B);
+                    left.RemoveAt(k);
+                }
+                if ((loop[^1] - loop[0]).Length <= On) loop.RemoveAt(loop.Count - 1);
+                if (loop.Count < 3) continue;
+                if (Vec3.Dot(VecMath.NewellNormal(loop), nrm) > 0) loop.Reverse();
+                next.Add((loop, -nrm, capTag));
+            }
+            faces = next;
+        }
+        // The loops welded into one vertex list.
+        var verts = new List<Vec3>();
+        var index = new Dictionary<(long, long, long), int>();
+        int Id(Vec3 p)
+        {
+            var k = ((long)Math.Round(p.X * 1e7), (long)Math.Round(p.Y * 1e7), (long)Math.Round(p.Z * 1e7));
+            if (!index.TryGetValue(k, out var i)) { i = verts.Count; verts.Add(p); index[k] = i; }
+            return i;
+        }
+        var inputs = new List<FaceInput>();
+        foreach (var (loop, n, t) in faces)
+        {
+            var ids = new List<int>();
+            foreach (var p in loop) { var i = Id(p); if (ids.Count == 0 || ids[^1] != i) ids.Add(i); }
+            if (ids.Count > 1 && ids[0] == ids[^1]) ids.RemoveAt(ids.Count - 1);
+            if (ids.Count >= 3) inputs.Add(new FaceInput([.. ids], null, n, t));
+        }
+        return inputs.Count >= 4 ? SolidBuilder.Make(verts, inputs, tag) : null;
+    }
+
     /// <summary>Extrude a plan footprint up from <paramref name="baseZ"/>; caps tagged "bottom" / "top".</summary>
     public static Solid? ExtrudeFootprint(IReadOnlyList<Vec2> footprint, double baseZ, double height, string? tag = null)
     {

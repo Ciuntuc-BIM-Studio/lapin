@@ -6,8 +6,12 @@ namespace Lapin.Architecture.Roofs;
 /// <summary>How an outline edge of a roof ends: an eave (a sloped plane rises from it) or a gable (a vertical end).</summary>
 public enum EdgeKind { Eave, Gable }
 
-/// <summary>The rule of one outline edge: its kind, its pitch (eaves, degrees) and its overhang past the wall plate (a gable's is the rake), metres.</summary>
-public sealed record EdgeRule(EdgeKind Kind, double Pitch, double Overhang);
+/// <summary>
+/// The rule of one outline edge: its kind, its pitch (eaves, degrees) and its overhang past the wall plate (a gable's is the rake),
+/// metres; an eave <see cref="Square"/> is cut square to its slope rather than plumb (the edge's or the roof's <c>eaveCut</c>:
+/// <c>square</c>; Archicad's Perpendicular edge, decision 882 A4).
+/// </summary>
+public sealed record EdgeRule(EdgeKind Kind, double Pitch, double Overhang, bool Square = false);
 
 /// <summary>A roof plane: rises from outline edge <see cref="Edge"/>; its surface counter-clockwise seen from above, z from the wall plate.</summary>
 public sealed record RoofPlane(int Edge, IReadOnlyList<Vec3> Points, double Pitch);

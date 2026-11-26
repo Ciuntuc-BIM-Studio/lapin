@@ -24,6 +24,7 @@ public static class ForeignRoofs
     {
         var storey = edit.Model.Get(e.StoreyId);
         if (storey == null) { ctx.Skip("a roof without a storey"); return null; }
+        if (e.Intent is { } intent && (string?)intent["kind"] == "roof") return FromIntent(edit, e, intent, storey, ctx);
         if (Bands(e) is not { Count: >= 2 } bands) { ctx.Skip("a roof that is not a flat deck under a covering (two stacked slabs, or a layer set)"); return null; }
         var covering = bands[^1];
         var under = bands.Take(bands.Count - 1).ToList();
@@ -56,6 +57,68 @@ public static class ForeignRoofs
         roof = RoofCoverings.Settle(edit, null, roof);
         edit.Add(roof);
         Spatial.Contain(edit, storey.Id, roof.Id);
+        ctx.Made.Add(roof.Id);
+        return roof.Id;
+    }
+
+    /// <summary>
+    /// A sloped roof its program describes by its planes (Archicad's multi-plane roof, decision 882 A4; <see cref="ForeignElement.Intent"/>):
+    /// <c>contour</c> the polygon the planes rise from (the wall plate's line: Lapin's contour), <c>z</c> the height the planes'
+    /// underside has over it (absolute), <c>edges</c> one per contour edge (<c>kind</c> eave or gable, <c>pitch</c> degrees,
+    /// <c>overhang</c> metres in plan, <c>cut</c> square or plumb), <c>layers</c> bottom up (<c>material</c>, <c>thickness</c>
+    /// normal to the slope). Made as a Lapin roof of no framing, its layers its buildup, no gutters or snow guards (nothing of
+    /// Lapin's own is added to what is received); the fidelity gate measures it against the program's body.
+    /// </summary>
+    static string? FromIntent(IEdit edit, ForeignElement e, JsonObject intent, Entity storey, RecognitionContext ctx)
+    {
+        var contour = (intent["contour"] as JsonArray ?? []).OfType<JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
+        var edges = (intent["edges"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var layers = (intent["layers"] as JsonArray ?? []).OfType<JsonObject>().Where(l => Json.Number(l["thickness"]) is > 1e-4).ToList();
+        if (contour.Count < 3 || edges.Count != contour.Count) { ctx.Skip("a roof whose planes do not follow its contour edge by edge"); return null; }
+        if (layers.Count == 0) { ctx.Skip("a roof without a thickness"); return null; }
+        if (Json.Number(intent["z"]) is not { } z) { ctx.Skip("a roof without a level"); return null; }
+        var eaves = edges.Where(x => (string?)x["kind"] != "gable").ToList();
+        if (eaves.Count == 0) { ctx.Skip("a roof with no eave"); return null; }
+        var style = RoofCatalog.StyleOf("modern_minimalist") ?? RoofCatalog.Styles[0];
+        var attrs = Roof.Attrs(style, contour);
+        attrs.Remove("style");
+        attrs["shape"] = "hip";
+        attrs["structure"] = "none";
+        attrs["pitch"] = Math.Round(Json.Number(eaves[0]["pitch"]) ?? 30, 6);
+        attrs["overhang"] = Math.Round(Json.Number(eaves[0]["overhang"]) ?? 0, 6);
+        attrs["gableOverhang"] = 0;
+        attrs["gutterProfile"] = "none";
+        attrs["snowGuards"] = "False";
+        attrs["purlins"] = 0;
+        attrs["edges"] = new JsonArray([.. edges.Select(x =>
+        {
+            var gable = (string?)x["kind"] == "gable";
+            var o = new JsonObject { ["kind"] = gable ? "gable" : "eave", ["pitch"] = Math.Round(Json.Number(x["pitch"]) ?? 0, 6), ["overhang"] = Math.Round(Json.Number(x["overhang"]) ?? 0, 6) };
+            if (!gable) o[Roof.EaveCutKey] = (string?)x["cut"] == "square" ? "square" : "plumb";
+            return (JsonNode)o;
+        })]);
+        attrs["layers"] = new JsonArray([.. layers.Select(l =>
+        {
+            var name = ((string?)l["material"])?.Trim() is { Length: > 0 } nm ? nm : "Roof layer";
+            Materials.Ensure(edit, name, null);
+            return (JsonNode)new JsonObject { ["material"] = name, ["thickness"] = Math.Round(Json.Number(l["thickness"])!.Value, 6), ["name"] = name };
+        })]);
+        var top = layers[^1];
+        var coveringName = ((string?)top["material"])?.Trim() is { Length: > 0 } cn ? cn : null;
+        attrs["covering"] = CoveringFor(coveringName, Json.Number(top["thickness"]) ?? 0.02).Id;
+        attrs[RoofCoverings.Key] = coveringName ?? (string)attrs["covering"]!;
+        attrs["eaveOffset"] = Math.Round(z - (storey.Num("elevation") + WallTop.StoreyHeight(storey)), 6);
+        var id = GlobalId.IsValid(e.GlobalId) && edit.Model.Get(e.GlobalId) == null ? e.GlobalId : edit.NewId();
+        var roof = new Entity(id, IfcClass.Roof, e.Name ?? $"Roof {Numbering.Next(edit.Model.OfClass(IfcClass.Roof))}", attrs, e.PredefinedType is { Length: > 0 } pt ? pt : "HIP_ROOF");
+        roof = RoofCoverings.Settle(edit, null, roof);
+        edit.Add(roof);
+        Spatial.Contain(edit, storey.Id, roof.Id);
+        if (Roof.Resolve(roof, edit.Model) is { } r && Roof.Problem(r) is { } problem)
+        {
+            edit.Remove(roof.Id);
+            ctx.Skip($"a roof Lapin's solver does not build ({problem})");
+            return null;
+        }
         ctx.Made.Add(roof.Id);
         return roof.Id;
     }

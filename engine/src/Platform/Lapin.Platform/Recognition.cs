@@ -63,7 +63,13 @@ public sealed record ForeignElement(
     /// A space's outline in plan from its triangles, when its body is no prism; a wall's, when a boolean cuts its prism (its
     /// ends trimmed or mitred): the outline first, then its holes.
     /// </summary>
-    IReadOnlyList<IReadOnlyList<Vec2>>? Footprint = null);
+    IReadOnlyList<IReadOnlyList<Vec2>>? Footprint = null,
+    /// <summary>
+    /// The element as its program describes it, when that says more than its body (Archicad's parameters, decision 882 A4): a
+    /// roof's pivot polygon and planes (<c>{kind: "roof", contour, edges: [{kind, pitch, overhang, cut}], level, layers}</c>), a
+    /// curved wall's rise (<c>{rise}</c>), a curtain wall's grid. A recogniser that reads it builds from it; the gate still measures.
+    /// </summary>
+    JsonObject? Intent = null);
 
 /// <summary>A part aggregated under a foreign element: its body as prisms, its material, its extents and its profile (<see cref="PartProfile"/>) in the whole's axis frame.</summary>
 public sealed record ForeignPart(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, string? Material, AxisExtents? Extents = null, PartProfile? Profile = null);

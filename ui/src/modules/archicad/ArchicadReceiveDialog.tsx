@@ -139,6 +139,7 @@ export function ArchicadReceiveDialog() {
                     <dt>Storeys</dt><dd data-no-i18n>{looked.storeys.map((s) => s.name).join(', ') || '-'}</dd>
                     {countRows(looked.native).length > 0 && <><dt>Candidates for native elements</dt><dd data-no-i18n>{countRows(looked.native).map(([k, n]) => `${k} ${n}`).join(', ')}</dd></>}
                     <dt>As references</dt><dd data-no-i18n>{looked.references}</dd>
+                    {(looked.drawing ?? 0) > 0 && options.drawing !== false && <><dt>2D elements to draw</dt><dd data-no-i18n>{looked.drawing}</dd></>}
                     <dt>To add</dt><dd data-no-i18n>{looked.adds}</dd>
                     <dt>To update</dt><dd data-no-i18n>{looked.updates}</dd>
                     <dt>To remove</dt><dd data-no-i18n>{looked.removes}</dd>
@@ -166,9 +167,11 @@ export function ArchicadReceiveDialog() {
                 <dt title="Only when the project has no georeference yet, and never from Archicad's untouched default location">Location</dt>
                 <dd><label><input type="checkbox" className="archicad-georeference" checked={options.georeference !== false} onChange={(e) => set('georeference', e.target.checked)} /> <span>Georeference the project from Archicad's location</span></label>
                   {looked?.georeference && options.georeference !== false && <span className="muted small archicad-geo"> <span>{geoNote(looked.georeference)}</span></span>}</dd>
+                <dt title="Lines, polylines, arcs, circles, hatches, texts, labels and linear dimensions, as Lapin's drafting on their storey's plan, with their pens and line types; Archicad's layers become drafting layers">2D drawing</dt>
+                <dd><label><input type="checkbox" className="archicad-drawing" checked={options.drawing !== false} onChange={(e) => set('drawing', e.target.checked)} /> <span>Draw Archicad's 2D on each storey's plan</span></label></dd>
                 {looked?.fromThisProject && <><dt>Copy</dt><dd><label><input type="checkbox" className="archicad-copy" checked={options.asCopy} onChange={(e) => set('asCopy', e.target.checked)} /> <span>Receive as a copy</span></label></dd></>}
               </dl>
-              {options.recognize && <p className="muted small">Walls, slabs, columns, beams, openings and zones become native Lapin elements where they match Archicad's own 3D body within 1 mm or 0.5 %; the rest come in as references.</p>}
+              {options.recognize && <p className="muted small">Walls (curved and slanted ones too), slabs, roofs, columns, beams, openings and zones become native Lapin elements where they match Archicad's own 3D body within 1 mm or 0.5 %; the rest come in as references.</p>}
               <p className="muted small">Receiving again updates the elements in place, keeping their GlobalIds, and removes what is gone from Archicad. One undo step.</p>
               <p className="muted small">Afterwards, File → Collaborate → Get latest from Archicad brings only what changed in Archicad since; the status bar says when it changed.</p>
               <p className="muted small">To keep the received model on the server: receive it, then File → Collaborate → Save to server.</p>

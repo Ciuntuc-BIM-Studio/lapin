@@ -67,6 +67,9 @@ public sealed record ArchicadModel(ArchicadSource Source, IReadOnlyList<Archicad
     /// </summary>
     public IReadOnlySet<string>? Scope { get; init; }
 
+    /// <summary>What the 2D elements name (pens, line types, fills) and the linear dimensions' witness points (A4); none without 2D.</summary>
+    public ArchicadDrawingData Drawing { get; init; } = ArchicadDrawingData.None;
+
     /// <summary>The stories' IFC ids, sorted: what tells this Archicad project from another when its name does not (an untitled one).</summary>
     public IReadOnlyList<string> StoryIds => [.. Stories.Select(s => s.IfcId).OfType<string>().Order(StringComparer.Ordinal)];
 }
@@ -240,6 +243,10 @@ public static class ArchicadRead
         try { geo = c.Tapir("GetGeoLocation", null, ct) is { } g && g["projectLocation"] is JsonObject ? (JsonObject)g.DeepClone() : null; }
         catch (CommandException) { }
 
+        // The 2D (A4): the pens, line types and fills its elements name, the dimensions' witness points.
+        progress?.Invoke("Reading Archicad's 2D drawing", 0, 0);
+        var drawing = ArchicadDrawing.Read(c, keep, notes, ct);
+
         var elements = new List<ArchicadElement>();
         for (var i = 0; i < keep.Count; i++)
         {
@@ -253,13 +260,13 @@ public static class ArchicadRead
             foreach (var x in (classes[i]?["classificationIds"] as JsonArray ?? []).OfType<JsonObject>())
                 if (Guid(x["classificationSystemId"]) is { } sys && Guid(x["classificationItemId"]) is { } item) cls.Add((sys, item));
             var hash = Hashes.Sha256Hex(string.Join("\n", type, d.ToJsonString(), geometry[i]?.ToJsonString() ?? "", ids?.ToJsonString() ?? "", ifc.ToJsonString(), props.ToJsonString(),
-                string.Join(";", cls.Select(x => x.Item1 + ":" + x.Item2))))[..32];
+                string.Join(";", cls.Select(x => x.Item1 + ":" + x.Item2))) + (drawing.Dimensions.TryGetValue(guid, out var dimension) ? "\n" + dimension.ToJsonString() : ""))[..32];
             elements.Add(new ArchicadElement(guid, type, (int)(Json.Number(d["floorIndex"]) ?? 0), (int)(Json.Number(d["layerIndex"]) ?? 0), (string?)d["id"] ?? "", (JsonObject)det.DeepClone(),
                 bodies[i], (string?)ids?["ifcId"], (string?)ids?["externalIFCId"], (string?)ifcTypes[i]?["ifcType"], ifc, props, cls, hash));
         }
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {
-            ProjectInfoFields = infoFields, GeoLocation = geo, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            ProjectInfoFields = infoFields, GeoLocation = geo, Drawing = drawing, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
         };
     }
 

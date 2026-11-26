@@ -27,6 +27,9 @@ describe('the Archicad connector', () => {
     expect(receiveArgs(19723, DEFAULT_OPTIONS)).toEqual({ port: 19723, storeys: 'create', recognize: true, origin: 'project' });
     expect(receiveArgs(1, { storeys: 'existing', origin: 'survey', recognize: false, asCopy: true })).toEqual({ port: 1, storeys: 'existing', recognize: false, origin: 'survey', asCopy: true });
     expect(receiveArgs(1, { ...DEFAULT_OPTIONS, georeference: false }).georeference).toBe(false);
+    // The 2D drawing (A4): on by default, said only when it is turned off.
+    expect(receiveArgs(1, { ...DEFAULT_OPTIONS, drawing: false }).drawing).toBe(false);
+    expect(receiveArgs(1, DEFAULT_OPTIONS).drawing).toBeUndefined();
   });
 
   it('lists a report\'s rows, the optional ones only when they are not zero, and why elements stayed references', () => {

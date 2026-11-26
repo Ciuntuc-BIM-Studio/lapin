@@ -137,14 +137,22 @@ public static class ArchicadForeign
 
     static List<Vec3> At(IEnumerable<Vec2> plan, double z) => [.. plan.Select(p => new Vec3(p.X, p.Y, z))];
 
-    /// <summary>A wall offered natively, or why it is not: a straight, plumb wall of one thickness, basic or composite.</summary>
+    /// <summary>
+    /// A wall offered natively, or why it is not: a straight, plumb wall of one thickness, basic or composite; a curved one (its
+    /// arc, A4) or a slanted one (leaning, A4) without doors or windows.
+    /// </summary>
     public static (ForeignElement? Element, string? Why) Wall(ArchicadModel m, ArchicadElement w, string id, string storeyId, double storeyLevel, IReadOnlyList<(ArchicadElement El, string Id)> fills, Vec3 shift)
     {
         var d = w.Details;
-        if (S(d, "geometryType") is { } g && g != "Straight") return (null, $"a {(g == "Polygonal" ? "polygonal" : "curved")} wall (in a later stage)");
-        if (Math.Abs(N(d, "arcAngle")) > 1e-9) return (null, "a curved wall (in a later stage)");
-        if (S(d, "profileType") is { } pt && pt != "Normal") return (null, "a slanted or profiled wall (in a later stage)");
-        if (Math.Abs(N(d, "slantAlpha", HalfPi) - HalfPi) > 1e-6 || Math.Abs(N(d, "slantBeta", HalfPi) - HalfPi) > 1e-6) return (null, "a slanted wall (in a later stage)");
+        var arc = N(d, "arcAngle");
+        var curved = Math.Abs(arc) > 1e-9;
+        if (S(d, "geometryType") is { } g && g != "Straight" && !(curved && g is "Arc" or "Curved")) return (null, $"a {(g == "Polygonal" ? "polygonal" : g == "Trapezoid" ? "trapezoid" : "curved")} wall (in a later stage)");
+        var profile = S(d, "profileType") ?? "Normal";
+        if (profile is not ("Normal" or "Slanted")) return (null, profile == "Trapez" ? "a wall slanted differently on its two faces (Lapin's taper keeps one face plumb; in a later stage)" : "a wall of a complex profile (in a later stage)");
+        var slanted = profile == "Slanted" && Math.Abs(N(d, "slantAlpha", HalfPi) - HalfPi) > 1e-6;
+        if (slanted && curved) return (null, "a curved slanted wall (in a later stage)");
+        if (curved && fills.Count > 0) return (null, "a curved wall with doors or windows (in a later stage)");
+        if (slanted && fills.Count > 0) return (null, "a slanted wall with doors or windows (in a later stage)");
         if (Math.Abs(N(d, "begThickness") - N(d, "endThickness")) > 1e-4) return (null, "a wall whose thickness changes along it (in a later stage)");
         if (S(d, "structureType") is not ("Basic" or "Composite")) return (null, "a wall of a complex profile (in a later stage)");
         var skins = Skins(m, d, N(d, "begThickness"));
@@ -162,6 +170,8 @@ public static class ArchicadForeign
         var baseZ = storeyLevel + N(d, "bottomOffset") + shift.Z;
         var height = N(d, "height");
         if (!(height > 0)) return (null, "a wall without a height");
+        if (curved) return CurvedWall(m, w, id, storeyId, d, beg, end, section, skins, baseZ, height, shift);
+        if (slanted) return SlantedWall(m, w, id, storeyId, d, beg, end, section, skins, baseZ, height, shift);
         // Its footprint as Archicad cuts it at its junctions (each skin's polygon, joined); its strip where they do not join into one.
         var skinPolys = (d["floorPlanPolygons"] as JsonArray ?? []).OfType<JsonObject>().Select(p => Polygon(p["coordinates"]).Select(q => q + shift.Xy).ToList()).Where(p => p.Count >= 3).ToList();
         List<Vec2> footprint = skinPolys.Count == 0 ? Strip(beg, end, section.Right, section.Left)
@@ -189,6 +199,80 @@ public static class ArchicadForeign
             CompositeName(m, d) ?? (section.Layers.Count == 1 ? section.Layers[0].Material : null), null,
             [.. section.Layers.Select(l => (l.Material, l.Thickness, l.Core))], skins.Count == 1 ? skins[0].Material : null, new JsonObject(),
             Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, section.Offset), Footprint: [footprint]);
+        return (e, null);
+    }
+
+    /// <summary>
+    /// A curved wall (A4): its reference line the arc Archicad's <c>arcAngle</c> turns through from its start to its end, the side it
+    /// bulges to read from its body (the angle's sign is not relied on); Lapin's axis the concentric arc through the middle of its
+    /// core, its rise (<see cref="PathCurve"/>) scaled with its chord. Built by the wall recogniser from <see cref="ForeignElement.Intent"/>.
+    /// </summary>
+    static (ForeignElement?, string?) CurvedWall(ArchicadModel m, ArchicadElement w, string id, string storeyId, JsonObject d, Vec2 beg, Vec2 end, ArchicadWallSection section,
+        List<ArchicadSkin> skins, double baseZ, double height, Vec3 shift)
+    {
+        var turn = Math.Abs(N(d, "arcAngle"));
+        if (turn >= 2 * Math.PI - 1e-6) return (null, "a wall curved into a full circle");
+        var chord = (end - beg).Length;
+        var dir = (end - beg).Normalized();
+        var left = new Vec2(-dir.Y, dir.X);
+        var verts = w.Bodies.SelectMany(b => b.Vertices).Select(v => v.Xy + shift.Xy).ToList();
+        if (verts.Count == 0) return (null, "a curved wall without a body");
+        var side = verts.Average(v => Vec2.Dot(v - (beg + end) * 0.5, left));
+        var rise = Math.Sign(side == 0 ? 1 : side) * chord / 2 * Math.Tan(turn / 4);
+        var reference = new PathCurve(beg, end, rise);
+        var a = reference.At(0, section.Axis);
+        var b = reference.At(reference.Length, section.Axis);
+        var axisRise = rise * (b - a).Length / chord;
+        var intent = new JsonObject { ["rise"] = Math.Round(axisRise, 9), ["base"] = Math.Round(baseZ, 6), ["height"] = Math.Round(height, 6) };
+        var e = new ForeignElement(id, IfcClass.Wall, "STANDARD", w.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [],
+            CompositeName(m, d) ?? (section.Layers.Count == 1 ? section.Layers[0].Material : null), null,
+            [.. section.Layers.Select(l => (l.Material, l.Thickness, l.Core))], skins.Count == 1 ? skins[0].Material : null, new JsonObject(),
+            Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, section.Offset), Intent: intent);
+        return (e, null);
+    }
+
+    /// <summary>
+    /// A slanted wall (A4): leaning by <c>90° − slantAlpha</c>, to the side its body's top stands over (the angle's sense is not
+    /// relied on); its base footprint and its thicknesses as its body has them at its base (Lapin's skins normal to the faces), so
+    /// the wall recogniser reads it as a leaning wall (<see cref="WallLean"/>-like: an oblique prism) and the gate measures it.
+    /// </summary>
+    static (ForeignElement?, string?) SlantedWall(ArchicadModel m, ArchicadElement w, string id, string storeyId, JsonObject d, Vec2 beg, Vec2 end, ArchicadWallSection section,
+        List<ArchicadSkin> skins, double baseZ, double height, Vec3 shift)
+    {
+        var deg = 90 - N(d, "slantAlpha", HalfPi) * 180 / Math.PI;
+        var verts = w.Bodies.SelectMany(b => b.Vertices).Select(v => v + shift).ToList();
+        if (verts.Count == 0) return (null, "a slanted wall without a body");
+        var dir = (end - beg).Normalized();
+        var left = new Vec2(-dir.Y, dir.X);
+        double Across(Vec3 v) => Vec2.Dot(v.Xy - beg, left);
+        var z0 = verts.Min(v => v.Z); var z1 = verts.Max(v => v.Z);
+        var bottom = verts.Where(v => v.Z < z0 + 1e-4).Select(Across).ToList();
+        var top = verts.Where(v => v.Z > z1 - 1e-4).Select(Across).ToList();
+        var sign = top.Average() - bottom.Average() >= 0 ? 1 : -1;
+        var rad = Math.Abs(deg) * Math.PI / 180;
+        var cos = Math.Cos(rad);
+        var (bMin, bMax) = (bottom.Min(), bottom.Max());
+        if (Math.Abs((bMax - bMin) * cos - section.Thickness) > 1e-3) return (null, "a slanted wall whose thickness its body does not have normal to its faces");
+        // Its skins at the base, horizontally, from its outside face in.
+        var outside = section.Negative ? bMax : bMin;
+        var into = section.Negative ? -1.0 : 1.0;
+        var at = outside;
+        double axis = 0;
+        var core = section.Layers.Select((l, i) => (l, i)).FirstOrDefault(x => x.l.Core).i;
+        for (var i = 0; i < skins.Count; i++)
+        {
+            var next = at + into * skins[i].Thickness / cos;
+            if (i == core) axis = (at + next) / 2;
+            at = next;
+        }
+        var a = beg + left * axis; var b = end + left * axis;
+        var footprint = Strip(beg, end, bMin, bMax);
+        var sweep = new Vec3(left.X * sign * height * Math.Tan(rad), left.Y * sign * height * Math.Tan(rad), height);
+        var prism = new ShapePrism(At(footprint, baseZ), [], sweep, false, "archicad");
+        var e = new ForeignElement(id, IfcClass.Wall, "STANDARD", w.IdText is { Length: > 0 } t ? t : null, null, storeyId, [prism], null, [],
+            CompositeName(m, d) ?? (section.Layers.Count == 1 ? section.Layers[0].Material : null), null,
+            [.. section.Layers.Select(l => (l.Material, l.Thickness, l.Core))], skins.Count == 1 ? skins[0].Material : null, new JsonObject(),
+            Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, Math.Round((outside - axis) * cos, 6)), Footprint: [footprint]);
         return (e, null);
     }
 
@@ -309,6 +393,143 @@ public static class ArchicadForeign
         var name = S(d, "name") is { Length: > 0 } nm ? nm : null;
         // Name is the number and LongName the name, as Archicad's IFC export writes a space.
         return (new ForeignElement(id, IfcClass.Space, null, number ?? name, null, storeyId, [prism], null, [], null, null, null, null, new JsonObject(), LongName: name), null);
+    }
+
+    /// <summary>The intersection of two lines in plan (each a point and a direction); null when they are parallel.</summary>
+    static Vec2? Meet(Vec2 a, Vec2 da, Vec2 b, Vec2 db)
+    {
+        var c = Vec2.Cross(da, db);
+        if (Math.Abs(c) < 1e-12) return null;
+        return a + da * (Vec2.Cross(b - a, db) / c);
+    }
+
+    /// <summary>A roof's skins bottom up (Archicad lists a roof's composite from its top), or why not.</summary>
+    static (List<ArchicadSkin>? Skins, string? Why) RoofSkins(ArchicadModel m, JsonObject d)
+    {
+        if (S(d, "structureType") is not ("Basic" or "Composite")) return (null, "a roof of a complex profile");
+        var thickness = N(d, "thickness");
+        if (!(thickness > 0)) return (null, "a roof without a thickness");
+        var skins = Skins(m, d, thickness);
+        if (skins == null) return (null, "a roof whose composite Archicad did not give");
+        if (Math.Abs(skins.Sum(x => x.Thickness) - thickness) > 1e-3) return (null, "a roof whose skins do not add up to its thickness");
+        skins.Reverse();
+        return (skins, null);
+    }
+
+    /// <summary>An edge's cut as Lapin's roof makes it: Archicad's Perpendicular is square, Vertical plumb; null for another.</summary>
+    static string? Cut(JsonNode? trim) => (string?)trim?["trimType"] switch { null or "Vertical" => "plumb", "Perpendicular" => "square", _ => null };
+
+    /// <summary>
+    /// A roof offered natively from its planes (decision 882, A4), or why not: a multi-plane roof of one level, straight pivot
+    /// edges and no holes, its contour the pivot polygon offset by each edge's overhang (Archicad's Offset overhang), each eave cut
+    /// vertical or square to its slope, each gable vertical; or a single-plane roof whose outline has its low edge along the pivot
+    /// line's direction, its other edges vertical. Its layers are its skins bottom up. The plan as Lapin's roof (<see cref="ForeignElement.Intent"/>).
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) Roof(ArchicadModel m, ArchicadElement r, string id, string storeyId, double storeyLevel, Vec3 shift)
+    {
+        var d = r.Details;
+        var (skins, why) = RoofSkins(m, d);
+        if (skins == null) return (null, why);
+        if ((d["holes"] as JsonArray)?.Count > 0) return (null, "a roof with holes (in a later stage)");
+        if (d["polygonArcs"] is JsonArray { Count: > 0 } || d["pivotPolygonArcs"] is JsonArray { Count: > 0 }) return (null, "a roof with curved edges (in a later stage)");
+        var z = storeyLevel + N(d, "level") + shift.Z;
+        var outline = Polygon(d["polygonOutline"]).Select(p => p + shift.Xy).ToList();
+        var trims = d["edgeTrims"] as JsonArray ?? [];
+        var edges = new JsonArray();
+        List<Vec2> contour;
+        if (S(d, "roofClass") == "MultiPlane")
+        {
+            if ((d["levels"] as JsonArray)?.Count is not 1) return (null, "a roof of several levels (in a later stage)");
+            contour = Polygon(d["pivotPolygonOutline"]).Select(p => p + shift.Xy).ToList();
+            var pivot = d["pivotEdges"] as JsonArray ?? [];
+            if (contour.Count < 3 || pivot.Count != contour.Count) return (null, "a roof whose planes Archicad did not give edge by edge");
+            var ccw = Polygon2.SignedArea(contour) > 0;
+            var n = contour.Count;
+            var rules = new List<(bool Gable, double Pitch, double Overhang)>();
+            for (var i = 0; i < n; i++)
+            {
+                var levels = pivot[i]?["levels"] as JsonArray;
+                if (levels is not { Count: 1 } || levels[0] is not JsonObject lv) return (null, "a roof of several levels (in a later stage)");
+                rules.Add((S(lv, "angleType") == "Gable", N(lv, "angle") * 180 / Math.PI, N(lv, "eavesOverhang")));
+            }
+            // The contour as Lapin's overhangs make it, matched to Archicad's corner by corner (its edges' cuts follow them).
+            Vec2 Out(int i) { var dir = (contour[(i + 1) % n] - contour[i]).Normalized(); return ccw ? new Vec2(dir.Y, -dir.X) : new Vec2(-dir.Y, dir.X); }
+            var made = new List<Vec2>();
+            for (var i = 0; i < n; i++)
+            {
+                var j = (i + n - 1) % n;
+                var a = contour[j] + Out(j) * rules[j].Overhang;
+                var b = contour[i] + Out(i) * rules[i].Overhang;
+                if (Meet(a, contour[i] - contour[j], b, contour[(i + 1) % n] - contour[i]) is not { } corner) return (null, "a roof whose contour Lapin's overhangs do not make");
+                made.Add(corner);
+            }
+            if (outline.Count != n) return (null, "a roof whose contour is not its pivot polygon offset by its overhangs (edited by hand)");
+            var at = made.Select(c => outline.FindIndex(o => (o - c).Length < 1e-3)).ToList();
+            if (at.Any(k => k < 0)) return (null, "a roof whose contour is not its pivot polygon offset by its overhangs (edited by hand)");
+            for (var i = 0; i < n; i++)
+            {
+                // Archicad's contour edge over pivot edge i: from the corner at i to the one at i + 1.
+                var k = at[i];
+                var trim = at[(i + 1) % n] == (k + 1) % n ? trims.ElementAtOrDefault(k) : at[(i + 1) % n] == (k + n - 1) % n ? trims.ElementAtOrDefault((k + n - 1) % n) : null;
+                var cut = Cut(trim);
+                if (cut == null) return (null, "a roof edge cut at an angle or horizontally (Lapin cuts its eaves plumb or square)");
+                var (gable, pitch, overhang) = rules[i];
+                if (!gable && pitch is < 1 or > 75) return (null, "a roof plane steeper than 75° or flatter than 1°");
+                edges.Add((JsonNode)new JsonObject { ["kind"] = gable ? "gable" : "eave", ["pitch"] = Math.Round(pitch, 6), ["overhang"] = Math.Round(overhang, 6), ["cut"] = gable ? "plumb" : cut });
+            }
+        }
+        else
+        {
+            // One plane: about its pivot line, rising to the side its body is higher on; its low edge the outline's along the line.
+            if (outline.Count < 3) return (null, "a roof without an outline");
+            var pl = d["pivotLine"];
+            var p0 = P(pl?["begin"]) + shift.Xy; var p1 = P(pl?["end"]) + shift.Xy;
+            if ((p1 - p0).Length < 1e-6) return (null, "a roof without a pivot line");
+            var dir = (p1 - p0).Normalized();
+            var left = new Vec2(-dir.Y, dir.X);
+            var pitch = N(d, "angle") * 180 / Math.PI;
+            if (pitch is < 1 or > 75) return (null, "a roof plane steeper than 75° or flatter than 1°");
+            var verts = r.Bodies.SelectMany(b => b.Vertices).Select(v => v + shift).ToList();
+            if (verts.Count == 0) return (null, "a roof without a body");
+            // The side the plane rises on: where the body's points stand higher.
+            var slope = verts.Select(v => (Vec2.Dot(v.Xy - p0, left), v.Z)).ToList();
+            var meanS = slope.Average(x => x.Item1); var meanZ = slope.Average(x => x.Item2);
+            var cov = slope.Sum(x => (x.Item1 - meanS) * (x.Item2 - meanZ));
+            var up = cov >= 0 ? left : -left;
+            var n = outline.Count;
+            var low = Enumerable.Range(0, n).Where(i => Math.Abs(Vec2.Cross((outline[(i + 1) % n] - outline[i]).Normalized(), dir)) < 1e-6)
+                .Select(i => (i, s: Vec2.Dot(outline[i] - p0, up))).OrderBy(x => x.s).Select(x => (int?)x.i).FirstOrDefault();
+            var minS = outline.Min(q => Vec2.Dot(q - p0, up));
+            if (low is not { } li || Math.Abs(Vec2.Dot(outline[li] - p0, up) - minS) > 1e-6) return (null, "a single-plane roof whose low edge does not run along its pivot line");
+            contour = outline;
+            // Lapin's plane rests on the contour's low edge: the pivot line's level moved down the slope to it.
+            z += minS * Math.Tan(pitch * Math.PI / 180);
+            for (var i = 0; i < n; i++)
+            {
+                var cut = Cut(trims.ElementAtOrDefault(i));
+                var e = (outline[(i + 1) % n] - outline[i]).Normalized();
+                if (i == li)
+                {
+                    if (cut == null) return (null, "a roof edge cut at an angle or horizontally (Lapin cuts its eaves plumb or square)");
+                    edges.Add((JsonNode)new JsonObject { ["kind"] = "eave", ["pitch"] = Math.Round(pitch, 6), ["overhang"] = 0, ["cut"] = cut });
+                    continue;
+                }
+                // Lapin's other edges are vertical: Archicad's must be, or square to the slope along it (vertical too).
+                var vertical = cut == "plumb" || cut == "square" && Math.Abs(Vec2.Dot(e, dir)) < 1e-6;
+                if (!vertical) return (null, "a single-plane roof with an edge other than its eave cut square to its slope");
+                edges.Add((JsonNode)new JsonObject { ["kind"] = "gable", ["pitch"] = 0, ["overhang"] = 0 });
+            }
+        }
+        var intent = new JsonObject
+        {
+            ["kind"] = "roof", ["z"] = Math.Round(z, 6),
+            ["contour"] = new JsonArray([.. contour.Select(c => (JsonNode)new JsonArray(Math.Round(c.X, 9), Math.Round(c.Y, 9)))]),
+            ["edges"] = edges,
+            ["layers"] = new JsonArray([.. skins.Select(x => (JsonNode)new JsonObject { ["material"] = x.Material, ["thickness"] = x.Thickness })]),
+        };
+        var e2 = new ForeignElement(id, IfcClass.Roof, null, r.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], CompositeName(m, d), null,
+            [.. skins.Select(x => (x.Material, x.Thickness, x.Core))], skins[^1].Material, new JsonObject(), Intent: intent);
+        return (e2, null);
     }
 
     /// <summary>A GlobalId derived from another and a word (an opening's, from its door's), the same every time.</summary>

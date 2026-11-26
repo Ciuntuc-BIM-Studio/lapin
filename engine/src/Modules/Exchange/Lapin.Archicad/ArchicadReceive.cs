@@ -11,10 +11,11 @@ namespace Lapin.Archicad;
 /// How a receive goes (docs/plan-archicad.md §3): the missing storeys made (<c>storeys: "create"</c>, the default) or only the
 /// project's used; recognition on (the default: Archicad gives parameters, not meshes); the coordinates from Archicad's project
 /// origin (the default) or its survey point; as a copy with ids of its own; the project georeferenced from Archicad's location when it
-/// has none (A2, <see cref="ArchicadGeo"/>; on by default).
+/// has none (A2, <see cref="ArchicadGeo"/>; on by default); its 2D drawing as Lapin's drafting on each story's plan (A4,
+/// <see cref="ArchicadDrawing"/>; on by default).
 /// </summary>
 public sealed record ArchicadReceiveOptions(int? Port = null, bool CreateStoreys = true, bool Recognize = true, string Origin = "project", bool AsCopy = false, FidelityOptions? Fidelity = null,
-    bool Georeference = true)
+    bool Georeference = true, bool Drawing = true)
 {
     /// <summary>The model's key when it is not the one its project's name gives (an update of a model received under its earlier name, A2).</summary>
     public string? Key { get; init; }
@@ -26,13 +27,13 @@ public sealed record ArchicadReceiveOptions(int? Port = null, bool CreateStoreys
         var storeys = (string?)a["storeys"] ?? "create";
         if (storeys is not ("create" or "existing")) throw new CommandException($"„{storeys}” is not create or existing.");
         bool Flag(string k, bool fallback) => a[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
-        return new(Json.Number(a["port"]) is { } p ? (int)p : null, storeys == "create", Flag("recognize", true), origin, Flag("asCopy", false), null, Flag("georeference", true));
+        return new(Json.Number(a["port"]) is { } p ? (int)p : null, storeys == "create", Flag("recognize", true), origin, Flag("asCopy", false), null, Flag("georeference", true), Flag("drawing", true));
     }
 
     /// <summary>The options as an update keeps them with the model's link (and gives them back to <see cref="From"/>).</summary>
     public JsonObject ToJson() => new()
     {
-        ["storeys"] = CreateStoreys ? "create" : "existing", ["recognize"] = Recognize, ["origin"] = Origin, ["asCopy"] = AsCopy, ["georeference"] = Georeference,
+        ["storeys"] = CreateStoreys ? "create" : "existing", ["recognize"] = Recognize, ["origin"] = Origin, ["asCopy"] = AsCopy, ["georeference"] = Georeference, ["drawing"] = Drawing,
     };
 }
 
@@ -87,8 +88,12 @@ public sealed record ArchicadReceiveResult(int Added, int Updated, int Unchanged
             ["projectInfo"] = ProjectInfo?.ToJson(ArchicadProjectInfo.Source),
             ["georeference"] = Georeference?.DeepClone(),
             ["types"] = Types?.DeepClone(),
+            ["drawing"] = Drawing,
         };
     }
+
+    /// <summary>How many of Archicad's 2D elements the project holds as drafting after this receive (A4).</summary>
+    public int Drawing { get; init; }
 
     /// <summary>What Archicad's location did to the project's georeference (A2, <see cref="ArchicadGeo"/>); null when it was not read.</summary>
     public JsonObject? Georeference { get; init; }
@@ -127,13 +132,18 @@ public static class ArchicadReceive
     public static List<Entity> Existing(IModelView m, string key) =>
         [.. m.Entities.Where(e => (string?)(e.Attrs[Key] as JsonObject)?["key"] == key && e.Class != IfcClass.BuildingStorey)];
 
-    /// <summary>The elements a receive brings: those with a body, and the zones (a room needs none); the rest counted by why not.</summary>
-    public static (List<ArchicadElement> Taken, Dictionary<string, int> Skipped) Taken(ArchicadModel m)
+    /// <summary>
+    /// The elements a receive brings: those with a body, the zones (a room needs none) and, with <paramref name="drawing"/>, the 2D
+    /// elements Lapin's drafting draws (A4); the rest counted by why not.
+    /// </summary>
+    public static (List<ArchicadElement> Taken, Dictionary<string, int> Skipped) Taken(ArchicadModel m, bool drawing = true)
     {
         var skipped = new Dictionary<string, int>(m.Skipped);
         var taken = new List<ArchicadElement>();
         foreach (var e in m.Elements)
         {
+            if (e.Bodies.Count == 0 && ArchicadDrawing.Is(e)) { if (drawing) taken.Add(e); else { var k0 = $"2D, not asked for ({e.Type})"; skipped[k0] = skipped.GetValueOrDefault(k0) + 1; } continue; }
+            if (e.Bodies.Count == 0 && ArchicadDrawing.LeftOut(e.Type) is { } left) { skipped[left] = skipped.GetValueOrDefault(left) + 1; continue; }
             if (e.Bodies.Count == 0 && e.Type != "Zone") { var k = $"2D only, or no 3D body ({e.Type})"; skipped[k] = skipped.GetValueOrDefault(k) + 1; continue; }
             taken.Add(e);
         }
@@ -181,7 +191,7 @@ public static class ArchicadReceive
     public static JsonObject Survey(IModelView m, ArchicadModel a, ArchicadReceiveOptions o)
     {
         var key = KeyOf(a, o);
-        var (taken, skipped) = Taken(a);
+        var (taken, skipped) = Taken(a, o.Drawing);
         var existing = Existing(m, key);
         var guids = existing.Select(e => (string?)(e.Attrs[Key] as JsonObject)?["guid"]).OfType<string>().ToHashSet();
         var updates = taken.Count(e => guids.Contains(e.Guid));
@@ -191,8 +201,10 @@ public static class ArchicadReceive
         {
             ["walls"] = taken.Count(e => e.Type == "Wall"), ["slabs"] = taken.Count(e => e.Type == "Slab"), ["columns"] = taken.Count(e => e.Type == "Column"),
             ["beams"] = taken.Count(e => e.Type == "Beam"), ["openings"] = taken.Count(IsFill), ["zones"] = taken.Count(e => e.Type == "Zone"),
+            ["roofs"] = taken.Count(e => e.Type == "Roof"),
         };
-        var candidates = taken.Count(e => e.Type is "Wall" or "Slab" or "Column" or "Beam" or "Zone" || IsFill(e));
+        var drawn = taken.Count(ArchicadDrawing.Is);
+        var candidates = taken.Count(e => ArchicadRecognition.Offered.Contains(e.Type) || IsFill(e)) + drawn;
         var skip = new JsonObject();
         foreach (var (k, v) in skipped.OrderByDescending(kv => kv.Value)) skip[k] = v;
         var nativeHere = Native(m, taken, key);
@@ -200,7 +212,7 @@ public static class ArchicadReceive
         {
             ["port"] = a.Source.Port, ["project"] = a.Source.Project, ["untitled"] = a.Source.Untitled, ["archicad"] = a.Source.Archicad, ["tapir"] = a.Source.Tapir,
             ["storeys"] = new JsonArray([.. a.Stories.Select(s => (JsonNode)new JsonObject { ["index"] = s.Index, ["name"] = s.Name, ["level"] = s.Level, ["height"] = s.Height })]),
-            ["elements"] = taken.Count, ["byType"] = byType, ["native"] = native, ["references"] = taken.Count - candidates, ["skipped"] = skip,
+            ["elements"] = taken.Count, ["byType"] = byType, ["native"] = native, ["references"] = taken.Count - candidates, ["drawing"] = drawn, ["skipped"] = skip,
             ["existing"] = existing.Count, ["updates"] = updates, ["adds"] = taken.Count - updates, ["removes"] = Math.Max(0, existing.Select(e => (string?)(e.Attrs[Key] as JsonObject)?["guid"]).OfType<string>().Distinct().Count(g => !taken.Any(t => t.Guid == g))),
             ["fromThisProject"] = nativeHere > 0, ["ms"] = Math.Round(a.Milliseconds), ["notes"] = new JsonArray([.. a.Notes.Select(n => (JsonNode)n)]),
             ["projectInfo"] = a.ProjectInfoFields is { } info ? ArchicadProjectInfo.Compare(m, info).ToJson(ArchicadProjectInfo.Source) : null,
@@ -237,7 +249,7 @@ public static class ArchicadReceive
         var m = edit.Model;
         var key = KeyOf(a, o);
         var shift = Shift(a, o);
-        var (taken, skipped) = Taken(a);
+        var (taken, skipped) = Taken(a, o.Drawing);
         var nativeHere = Native(m, taken, key);
         if (nativeHere > 0 && !o.AsCopy)
             throw new CommandException($"This Archicad model was made from this project: {nativeHere} of its elements are this project's own elements (the same GlobalIds). Receive it as a copy (with ids of its own) to compare, or receive it in another project.");
@@ -308,6 +320,8 @@ public static class ArchicadReceive
         var joins = new Dictionary<string, List<string>>();
         int added = 0, updated = 0, unchanged = 0;
         var taken2 = new HashSet<string>();
+        var draft = services?.Get<IDraftingImport>();
+        var drawn = 0;
         for (var i = 0; i < taken.Count; i++)
         {
             if (i % 100 == 0) { ct.ThrowIfCancellationRequested(); progress?.Invoke("Bringing the elements in", i, taken.Count); }
@@ -323,9 +337,20 @@ public static class ArchicadReceive
                 foreach (var e in before) if (StoredBodies.Has(e) && (e.Attrs[Key] as JsonObject)?["recognition"] == null) offered.Add((e.Id, el));
                 continue;
             }
-            var id = before?.FirstOrDefault(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] is null or "element")?.Id ?? IdOf(el, key, o.AsCopy);
+            var id = before?.FirstOrDefault(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] is null or "element" or "drawing")?.Id ?? IdOf(el, key, o.AsCopy);
             for (var n = 2; taken2.Contains(id) || m.Get(id) != null; n++) id = ArchicadForeign.Derived(key, $"{el.Guid}\n{n}");
             taken2.Add(id);
+            // Its 2D (A4): drawn on its story's plan as Lapin's drafting.
+            if (ArchicadDrawing.Is(el))
+            {
+                if (draft == null) { const string k = "2D (this product has no drafting)"; skipped[k] = skipped.GetValueOrDefault(k) + 1; continue; }
+                var viewId = StoreyPlans.Of(m, storey)?.Id ?? StoreyPlans.Prefix + storey;
+                var (drew, why) = ArchicadDrawing.Make(edit, draft, a, el, id, viewId, Meta(key, el, hashes[el.Guid], at, a.Source, "drawing"), shift.Xy);
+                if (why != null) { skipped[why] = skipped.GetValueOrDefault(why) + 1; continue; }
+                if (before != null) updated++; else added++;
+                drawn++;
+                continue;
+            }
             var parts = ArchicadRead.Triangulate(el.Bodies, shift);
             var body = StoredBodies.Write(parts.Select(p =>
             {
@@ -374,6 +399,7 @@ public static class ArchicadReceive
         // The types the native walls and slabs took, and the materials, tagged with their Archicad attributes' GUIDs for the next receive.
         var types = ArchicadTypes.Tag(edit, a, offered, recognition?.CreatedTypes ?? new HashSet<string>(), changedComposites, materialReport);
         var now = Existing(m, key).Where(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] is null or "element").ToList();
+        var drawing = Existing(m, key).Where(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] == "drawing").Select(e => (string?)(e.Attrs[Key] as JsonObject)?["guid"]).Distinct().Count();
         var nativeNow = now.Count(e => !StoredBodies.Has(e));
         // Archicad's Project Info: the project's empty fields filled in this same undo step; one set already is left as it is (A1b).
         var info = a.ProjectInfoFields is { } fields ? ArchicadProjectInfo.Apply(edit, fields) : null;
@@ -381,7 +407,7 @@ public static class ArchicadReceive
         var geo = o.Georeference && a.GeoLocation != null ? ArchicadGeo.Apply(edit, a, o, shift, notes) : null;
         return new ArchicadReceiveResult(added, updated, unchanged + untouched, removed, nativeNow, now.Count - nativeNow, perStorey, skipped, recognition, storeys.Report, groupId, notes)
         {
-            ProjectInfo = info, Georeference = geo, Types = types,
+            ProjectInfo = info, Georeference = geo, Types = types, Drawing = drawing,
         };
     }
 

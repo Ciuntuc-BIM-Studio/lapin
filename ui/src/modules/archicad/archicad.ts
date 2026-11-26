@@ -20,6 +20,8 @@ export interface ArchicadStorey { index: number; name: string; level: number; he
 export interface ArchicadSurvey {
   port: number; project: string | null; archicad: string | null; tapir: string | null; storeys: ArchicadStorey[];
   elements: number; byType: Record<string, number>; native: Record<string, number>; references: number; skipped: Record<string, number>;
+  /** The 2D elements a receive would draw as drafting (A4). */
+  drawing?: number;
   existing: number; updates: number; adds: number; removes: number; fromThisProject: boolean; ms: number; notes: string[];
   projectInfo?: ArchicadProjectInfo | null;
   georeference?: ArchicadGeoreference | null;
@@ -47,6 +49,8 @@ export interface ArchicadProjectInfo {
 }
 export interface ArchicadReceived {
   elements: number; added: number; updated: number; unchanged: number; removed: number; native: number; references: number;
+  /** Archicad's 2D elements the project holds as drafting (A4). */
+  drawing?: number;
   storeys: Record<string, number>; levels: ArchicadLevels | null; recognition: ArchicadRecognition | null;
   skipped: Record<string, number>; notes: string[]; groupId: string | null; projectInfo?: ArchicadProjectInfo | null;
   georeference?: ArchicadGeoreference | null;
@@ -68,8 +72,8 @@ export interface ArchicadIfc { name: string; size: number; sha256: string; data:
 
 export type ReceiveStoreys = 'create' | 'existing';
 export type ReceiveOrigin = 'project' | 'survey';
-export interface ReceiveOptions { storeys: ReceiveStoreys; origin: ReceiveOrigin; recognize: boolean; asCopy: boolean; georeference?: boolean }
-export const DEFAULT_OPTIONS: ReceiveOptions = { storeys: 'create', origin: 'project', recognize: true, asCopy: false, georeference: true };
+export interface ReceiveOptions { storeys: ReceiveStoreys; origin: ReceiveOrigin; recognize: boolean; asCopy: boolean; georeference?: boolean; drawing?: boolean }
+export const DEFAULT_OPTIONS: ReceiveOptions = { storeys: 'create', origin: 'project', recognize: true, asCopy: false, georeference: true, drawing: true };
 
 const KEY_PORT = 'lapin.archicad.port';
 const read = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -99,6 +103,7 @@ export function reportRows(r: ArchicadReceived): { label: string; value: number 
   const rows: { label: string; value: number; always?: boolean }[] = [
     { label: 'Native elements', value: r.native, always: true },
     { label: 'References', value: r.references, always: true },
+    { label: '2D elements drawn', value: r.drawing ?? 0 },
     { label: 'Added', value: r.added, always: true },
     { label: 'Updated', value: r.updated, always: true },
     { label: 'Unchanged', value: r.unchanged, always: true },
@@ -119,6 +124,7 @@ export function receiveArgs(port: number, o: ReceiveOptions): Record<string, unk
   const a: Record<string, unknown> = { port, storeys: o.storeys, recognize: o.recognize, origin: o.origin };
   if (o.asCopy) a.asCopy = true;
   if (o.georeference === false) a.georeference = false;
+  if (o.drawing === false) a.drawing = false;
   return a;
 }
 

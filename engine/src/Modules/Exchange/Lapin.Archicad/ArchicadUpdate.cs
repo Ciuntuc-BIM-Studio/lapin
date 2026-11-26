@@ -293,7 +293,7 @@ public static class ArchicadUpdate
         };
     }
 
-    /// <summary>Types that only Archicad's 2D, its views or its markers are: never received, so never counted as a change.</summary>
+    /// <summary>Types that only Archicad's 2D, its views or its markers are: not counted as a change, but for the 2D a receive draws when it brings the drawing (A4).</summary>
     static readonly HashSet<string> Drawn =
     [
         "Dimension", "RadialDimension", "LevelDimension", "AngleDimension", "Text", "Label", "Hatch", "Line", "PolyLine", "Arc", "Circle", "Spline", "Hotspot",
@@ -325,6 +325,8 @@ public static class ArchicadUpdate
         var known = Known(m, link.Key);
         var removed = changes.Deleted.Count(known.Contains);
         var updated = changes.Modified.Count(known.Contains);
+        // The 2D counts when the receive brings it (A4).
+        var drawing = ArchicadReceiveOptions.From(link.Options).Drawing;
         var unknown = changes.New.Concat(changes.Modified).Where(g => !known.Contains(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var added = 0;
         if (unknown.Count > 0)
@@ -332,7 +334,7 @@ public static class ArchicadUpdate
             try
             {
                 foreach (var d in c.Each("GetDetailsOfElements", unknown, "detailsOfElements", b => new JsonObject { ["elements"] = b, ["fields"] = new JsonArray("elementId", "type") }, c.Batch, ct))
-                    if ((string?)d?["type"] is { } t && !Drawn.Contains(t) && !ArchicadRead.Subelement(t)) added++;
+                    if ((string?)d?["type"] is { } t && (!Drawn.Contains(t) || drawing && ArchicadDrawing.Types.Contains(t)) && !ArchicadRead.Subelement(t)) added++;
             }
             catch (CommandException) { added = unknown.Count; }
         }

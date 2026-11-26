@@ -137,6 +137,13 @@ public static class Roof
         return new Resolved(roof, outline, rules, plateZ, edgeOf);
     }
 
+    /// <summary>
+    /// How the eaves are cut (decision 882, A4): <c>plumb</c> (the default, a vertical fascia face) or <c>square</c> to the slope
+    /// (Archicad's Perpendicular edge), the roof's own or an edge's (<c>edges[i].eaveCut</c>). Only the roof's planes and their
+    /// layers are cut so; a framed roof's rafters keep their own tails.
+    /// </summary>
+    public const string EaveCutKey = "eaveCut";
+
     /// <summary>The rule of every edge: the shape's kinds, the roof's pitch and overhang, each edge's overrides.</summary>
     public static List<EdgeRule> Rules(Entity roof, IReadOnlyList<Vec2> outline)
     {
@@ -153,7 +160,8 @@ public static class Roof
             var kind = (string?)o?["kind"] switch { "gable" => EdgeKind.Gable, "eave" => EdgeKind.Eave, _ => kinds[i] };
             var p = Json.Number(o?["pitch"]) ?? pitch;
             var oh = Json.Number(o?["overhang"]) ?? (kind == EdgeKind.Gable ? rake : overhang);
-            return new EdgeRule(kind, p, oh);
+            var square = ((string?)o?["eaveCut"] ?? roof.Str(EaveCutKey)) == "square";
+            return new EdgeRule(kind, p, oh, square && kind == EdgeKind.Eave);
         }).ToList();
     }
 
@@ -545,9 +553,35 @@ public static class Roof
             var below = from / cos;
             Vec3 Lift(Vec3 q) => q with { Z = q.Z + below };
             var holes = openings.Where(x => x.Host.PlaneIndex == i).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
-            if (Prism.Extrude(p.Points.Select(Lift).ToArray(), holes, new Vec3(0, 0, depth / cos), tag) is { } s) o.Add(s);
+            var profile = p.Points.Select(Lift).ToArray();
+            if (holes.Count == 0 && SquareEave(r, shape, p) is { } cut)
+            {
+                if (Prism.ExtrudeClipped(profile, new Vec3(0, 0, depth / cos), [cut], tag) is { } c) o.Add(c);
+                continue;
+            }
+            if (Prism.Extrude(profile, holes, new Vec3(0, 0, depth / cos), tag) is { } s) o.Add(s);
         }
         return o;
+    }
+
+    /// <summary>
+    /// The plane a square eave cuts a plane's band with (<see cref="EaveCutKey"/>): through the roof's top edge over the eave,
+    /// square to the slope, keeping the side up the slope; null for a plumb eave, a flat or framed roof's plane.
+    /// </summary>
+    static (Vec3 Point, Vec3 Normal)? SquareEave(Resolved r, RoofShape shape, RoofPlane p)
+    {
+        if (r.Framed || r.Barrel || p.Edge < 0 || p.Edge >= shape.Rules.Count || !shape.Rules[p.Edge].Square || p.Pitch < 0.1 || p.Pitch > 89.9 || p.Points.Count < 3) return null;
+        var n = VecMath.NewellNormal(p.Points);
+        if (n.Z < 0) n = -n;
+        var flat = new Vec2(n.X, n.Y);
+        if (flat.Length < 1e-9) return null;
+        // Up the slope in plan, then in the plane.
+        var up = (-flat).Normalized();
+        var rad = p.Pitch * Math.PI / 180;
+        var along = new Vec3(up.X * Math.Cos(rad), up.Y * Math.Cos(rad), Math.Sin(rad));
+        var low = p.Points.MinBy(q => q.Z);
+        var top = low with { Z = low.Z + r.Thickness / Math.Cos(rad) };
+        return (top, along);
     }
 
     /// <summary>

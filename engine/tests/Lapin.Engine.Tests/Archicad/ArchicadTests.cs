@@ -179,7 +179,8 @@ public sealed class ArchicadTests
         Assert.Equal(3, (int)s["byType"]!["Wall"]!);
         Assert.Equal(3, (int)s["native"]!["columns"]!);
         Assert.Equal(1, (int)s["native"]!["openings"]!);
-        Assert.Equal(2, (int)s["references"]!);
+        Assert.Equal(1, (int)s["native"]!["roofs"]!);
+        Assert.Equal(1, (int)s["references"]!);
         Assert.Equal(49, (int)s["skipped"]!["a part of another element (its owner brings it)"]!);
         Assert.Equal(4, (int)s["skipped"]!["2D only, or no 3D body (Elevation)"]!);
         Assert.Equal(3, ((JsonArray)s["storeys"]!).Count);
@@ -203,17 +204,16 @@ public sealed class ArchicadTests
             Assert.False(StoredBodies.Has(m.Get(id)!), id);
             Assert.Equal("native", (string?)Meta(m.Get(id)!)["recognition"]);
         }
-        // The gate measured every native element, all within 1 mm and 0.5 %.
+        // The gate measured every native element, all within 1 mm and 0.5 % (the roof too, A4).
         var fidelity = (JsonObject)r["recognition"]!["fidelity"]!;
-        Assert.Equal(8, (int)fidelity["measured"]!);
+        Assert.Equal(9, (int)fidelity["measured"]!);
         Assert.Equal(0, (int)fidelity["failed"]!);
-        // The roof and the stair stay references, said why.
-        Assert.True(StoredBodies.Has(m.Get(Roof)!));
+        // The roof native (A4); the stair stays a reference, said why.
+        Assert.False(StoredBodies.Has(m.Get(Roof)!));
         Assert.Equal("IfcStair", m.Get(Stair)!.Class);
-        Assert.Equal(1, (int)r["recognition"]!["kept"]![$"{ArchicadRecognition.NotOffered}: roof"]!);
-        Assert.Equal(1, (int)r["recognition"]!["kept"]![$"{ArchicadRecognition.NotOffered}: stair"]!);
-        Assert.Equal(8, (int)r["native"]!);            // 3 walls, 3 columns, a slab, a beam
-        Assert.Equal(3, (int)r["references"]!);        // the window, the roof, the stair
+        Assert.Equal(1, (int)r["recognition"]!["kept"]![ArchicadRecognition.StairKept]!);
+        Assert.Equal(9, (int)r["native"]!);            // 3 walls, 3 columns, a slab, a beam, the roof
+        Assert.Equal(2, (int)r["references"]!);        // the window, the stair
         // The beam on the story above: its storey made with Archicad's IFC id for the story; the ground floor matched to the project's.
         Assert.Equal(Story1, Spatial.StoreyOf(m, Beam)!.Id);
         Assert.Equal(f.Storey, Spatial.StoreyOf(m, Wall1)!.Id);
@@ -484,8 +484,8 @@ public sealed class ArchicadTests
     {
         var f = Project();
         Receive(f);
-        var roof = f.Model.Get(Roof)!;
-        var parts = (JsonArray)roof.Attrs[StoredBodies.Key]!["parts"]!;
+        var stair = f.Model.Get(Stair)!;
+        var parts = (JsonArray)stair.Attrs[StoredBodies.Key]!["parts"]!;
         Assert.NotEmpty(parts);
         foreach (var p in parts.OfType<JsonObject>())
         {
