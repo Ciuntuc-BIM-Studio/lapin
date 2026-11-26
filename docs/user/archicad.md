@@ -22,8 +22,9 @@ Pick the Archicad, and the dialog reads its model and says what a receive would 
 
 - **Storeys**: **Make the missing storeys** (the default) makes a Lapin storey for each Archicad story the project lacks and puts each element on its own; **Only the project's storeys** puts everything on the storeys the project already has.
 - **Origin**: **Archicad's project origin** (the default) or **Archicad's survey point**, where the coordinates start.
-- **Recognise elements** (on by default): walls, slabs, columns, beams, openings and zones become native Lapin elements where they match Archicad's own 3D body within 1 mm or 0.5 %; the rest come in as references. Turn it off to receive everything as references.
+- **Recognise elements** (on by default): walls (curved and slanted ones too), slabs, roofs, columns, beams, openings and zones become native Lapin elements where they match Archicad's own 3D body within 1 mm or 0.5 %; the rest come in as references. Turn it off to receive everything as references.
 - **Georeference the project from Archicad's location** (on by default): see [Georeferencing](#georeferencing).
+- **Draw Archicad's 2D on each storey's plan** (on by default): see [The 2D drawing](#the-2d-drawing).
 - **Receive as a copy**, shown only when the Archicad model was itself sent from this project: the elements come in with ids of their own, beside the elements already here, which are never touched.
 
 **Receive** runs as one undo step, with its progress and a Cancel button. The report says how many elements came in native and how many as references, what was added, updated, unchanged and removed, which storeys were made, and why elements stayed references (for example, a wall Lapin could not rebuild within the tolerance).
@@ -54,14 +55,30 @@ A project georeferenced already keeps its own. The dialog says before the receiv
 
 ### What becomes native
 
-- **Walls**: straight walls, basic and composite. A composite wall becomes a wall type with its skins. The type keeps the composite's Archicad GUID: a later receive finds it by it, and when the composite changed in Archicad (its skins, their materials, its name), the type is updated in place and its walls are rebuilt on it and measured again, rather than a second type being made. A building material renamed in Archicad renames its Lapin material the same way.
+- **Walls**: straight walls, basic and composite; **curved** walls (on their arc, Lapin's axis the concentric arc through the middle of the core) and **slanted** walls (leaning as their body does), when they have no doors or windows. A wall slanted differently on its two faces (Archicad's Trapez profile), a polygonal or a complex-profile wall stays a reference. A composite wall becomes a wall type with its skins. The type keeps the composite's Archicad GUID: a later receive finds it by it, and when the composite changed in Archicad (its skins, their materials, its name), the type is updated in place and its walls are rebuilt on it and measured again, rather than a second type being made. A building material renamed in Archicad renames its Lapin material the same way.
 - **Slabs**: with their holes; a composite slab becomes a slab type.
+- **Roofs**: a multi-plane roof of one level becomes a Lapin roof: its pivot polygon the roof's outline, each edge's slope and overhang its own (an eave, or a gable), the eaves cut plumb or square to the slope as Archicad's edges are (Vertical or Perpendicular), its skins its layers, with no framing, gutters or snow guards (nothing Archicad did not draw). A single-plane roof becomes a mono-pitch roof when its low edge runs along its pivot line. A roof of several levels, with holes or curved edges, or with an edge cut at another angle stays a reference.
 - **Columns and beams** with rectangular or round sections (a beam runs through the columns as Archicad's does). One of a profile or of several segments is read from its body, and is native when Lapin has its section.
 - **Doors and windows**: their openings become native, in their host walls. The door or window itself stays a reference, unless Lapin's configurator reproduces its body.
 - **Zones** become rooms.
+- **Stairs, railings and curtain walls** come in as references, with Archicad's own bodies: Lapin's stair configurator makes its own treads, risers and stringers, not Archicad's, and Archicad's railing and curtain wall parts (posts, rails, balusters, frames, panels) are not read into Lapin's yet.
 - Everything else comes in as references, with Archicad's surfaces as materials.
 
 The elements keep **Archicad's own IFC ids** as their GlobalIds, so they are the same ids as in Archicad's IFC export. Receiving again leaves what did not change as it is, updates in place what changed (it keeps its GlobalId, and is measured again), and removes what is gone from Archicad. Each element keeps its Archicad guid, layer and ID in the **Archicad** property set, Archicad's custom properties in sets named as their groups, the IFC property sets Archicad maps to it under their IFC names, and its classification.
+
+### The 2D drawing
+
+With **Draw Archicad's 2D on each storey's plan** ticked, Archicad's 2D elements become Lapin's own drafting on the plan of their storey, editable as anything drawn in Lapin:
+
+| Archicad | Lapin |
+|---|---|
+| Line, polyline, arc, circle, ellipse | line, polyline (its curved segments as arcs), arc, circle, ellipse |
+| Fill (hatch) | a hatch of the project's nearest pattern by the fill's name (brick, concrete, insulation, earth…; a solid fill solid; otherwise 45° lines), its contour when Archicad draws one |
+| Text | a text, its height on paper and its alignment kept |
+| Label with a text | its text and its leader |
+| Linear dimension | a dimension through its witness points |
+
+Each keeps its **pen's colour and width** and its **line type** (the nearest of Lapin's: continuous, dashed, dotted, dash-dot). Archicad's **layers** become drafting layers of the same names, and each element keeps its Archicad layer in its properties. Splines (Tapir gives their points, not the curve Archicad draws through them), symbol labels, and radial, angle and level dimensions are left out and counted in the report. Get latest from Archicad updates the 2D in place by its Archicad guid too, and removes what was deleted.
 
 ## Get latest from Archicad
 

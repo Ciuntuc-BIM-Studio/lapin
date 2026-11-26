@@ -22,8 +22,9 @@ Alege Archicad-ul, iar dialogul îi citește modelul și spune ce ar face o prim
 
 - **Etaje**: **Fă etajele care lipsesc** (implicit) face câte un etaj Lapin pentru fiecare nivel (story) din Archicad pe care proiectul nu-l are și pune fiecare element pe al lui; **Doar etajele proiectului** pune totul pe etajele pe care proiectul le are deja.
 - **Origine**: **Originea proiectului din Archicad** (implicit) sau **Punctul de teren din Archicad** (survey point), de unde încep coordonatele.
-- **Recunoaște elementele** (pornit implicit): pereții, planșeele, stâlpii, grinzile, golurile și zonele devin elemente native Lapin acolo unde corespund corpului 3D al Archicad în limita a 1 mm sau 0,5 %; restul vin ca referințe. Oprește-l ca să primești totul ca referințe.
+- **Recunoaște elementele** (pornit implicit): pereții (și cei curbi sau înclinați), planșeele, acoperișurile, stâlpii, grinzile, golurile și zonele devin elemente native Lapin acolo unde corespund corpului 3D al Archicad în limita a 1 mm sau 0,5 %; restul vin ca referințe. Oprește-l ca să primești totul ca referințe.
 - **Georeferențiază proiectul după amplasamentul din Archicad** (bifat implicit): vezi [Georeferențierea](#georeferentierea).
+- **Desenează 2D-ul din Archicad pe planul fiecărui nivel** (bifat implicit): vezi [Desenul 2D](#desenul-2d).
 - **Primește ca o copie**, afișat doar când modelul din Archicad a fost trimis chiar din acest proiect: elementele vin cu id-uri proprii, lângă elementele de aici, care nu sunt atinse.
 
 **Primește** rulează ca un singur pas de anulare, cu progres și un buton Anulează. Raportul spune câte elemente au venit native și câte ca referințe, ce s-a adăugat, actualizat, rămas neschimbat și șters, ce etaje s-au făcut și de ce au rămas elemente referințe (de exemplu un perete pe care Lapin nu l-a putut reface în toleranță).
@@ -54,14 +55,30 @@ Un proiect deja georeferențiat își păstrează georeferențierea. Dialogul sp
 
 ### Ce devine nativ
 
-- **Pereți**: pereți drepți, simpli și compoziți. Un perete compozit devine un tip de perete cu straturile (skin-urile) lui. Tipul păstrează GUID-ul compozitului din Archicad: o primire ulterioară îl găsește după el, iar când compozitul s-a schimbat în Archicad (straturile, materialele lor, numele), tipul se actualizează pe loc, iar pereții lui se refac pe el și se măsoară din nou, în loc să se facă un al doilea tip. Un material de construcție (building material) redenumit în Archicad își redenumește la fel materialul din Lapin.
+- **Pereți**: pereți drepți, simpli și compoziți; pereții **curbi** (pe arcul lor, axa Lapin fiind arcul concentric prin mijlocul miezului) și cei **înclinați** (aplecați cum e corpul lor), când nu au uși sau ferestre. Un perete înclinat diferit pe cele două fețe (profilul Trapez din Archicad), unul poligonal sau unul cu profil complex rămâne referință. Un perete compozit devine un tip de perete cu straturile (skin-urile) lui. Tipul păstrează GUID-ul compozitului din Archicad: o primire ulterioară îl găsește după el, iar când compozitul s-a schimbat în Archicad (straturile, materialele lor, numele), tipul se actualizează pe loc, iar pereții lui se refac pe el și se măsoară din nou, în loc să se facă un al doilea tip. Un material de construcție (building material) redenumit în Archicad își redenumește la fel materialul din Lapin.
 - **Planșee**: cu golurile lor; un planșeu compozit devine un tip de planșeu.
+- **Acoperișuri**: un acoperiș cu mai multe pante (multi-plane) pe un singur nivel devine un acoperiș Lapin: poligonul de pivotare e conturul acoperișului, fiecare latură cu panta și streașina ei (streașină sau fronton), streșinile tăiate vertical sau perpendicular pe pantă, cum sunt laturile din Archicad (Vertical sau Perpendicular), straturile compozitului ca straturi ale lui, fără șarpantă, jgheaburi sau parazăpezi (nimic din ce Archicad nu a desenat). Un acoperiș cu o singură pantă devine un acoperiș într-o apă când latura lui de jos merge de-a lungul liniei de pivotare. Un acoperiș pe mai multe niveluri, cu goluri sau laturi curbe, ori cu o latură tăiată în alt unghi rămâne referință.
 - **Stâlpi și grinzi** cu secțiuni dreptunghiulare sau rotunde (o grindă trece prin stâlpi, cum o face Archicad). Unul cu profil sau din mai multe segmente e citit din corpul lui și e nativ când Lapin are secțiunea lui.
 - **Uși și ferestre**: golurile lor devin native, în pereții gazdă. Ușa sau fereastra în sine rămâne referință, dacă configuratorul Lapin nu-i reface corpul.
 - **Zonele** devin camere.
+- **Scările, balustradele și pereții cortină** vin ca referințe, cu corpurile din Archicad: configuratorul de scări Lapin face treptele, contratreptele și vangurile lui, nu pe ale Archicad, iar piesele balustradelor și ale pereților cortină din Archicad (stâlpi, mâini curente, baluștri, profile, panouri) nu sunt citite încă în cele Lapin.
 - Restul vine ca referințe, cu suprafețele Archicad ca materiale.
 
 Elementele păstrează **id-urile IFC proprii ale Archicad** drept GlobalId, deci sunt aceleași id-uri ca în exportul IFC al Archicad. O nouă primire lasă cum era ce nu s-a schimbat, actualizează pe loc ce s-a schimbat (își păstrează GlobalId-ul și e măsurat din nou) și șterge ce a dispărut din Archicad. Fiecare element își păstrează guid-ul, layer-ul și ID-ul din Archicad în setul de proprietăți **Archicad**, proprietățile proprii din Archicad în seturi numite ca grupurile lor, seturile de proprietăți IFC pe care Archicad i le atribuie sub numele lor IFC, și clasificarea.
+
+### Desenul 2D
+
+Cu **Desenează 2D-ul din Archicad pe planul fiecărui nivel** bifat, elementele 2D din Archicad devin desen Lapin pe planul nivelului lor, editabil ca orice desenat în Lapin:
+
+| Archicad | Lapin |
+|---|---|
+| Linie, polilinie, arc, cerc, elipsă | linie, polilinie (segmentele curbe ca arce), arc, cerc, elipsă |
+| Hașură (fill) | o hașură cu modelul cel mai apropiat din proiect după numele hașurii (cărămidă, beton, izolație, pământ…; una plină, plină; altfel linii la 45°), cu conturul ei când Archicad îl desenează |
+| Text | un text, cu înălțimea pe hârtie și alinierea păstrate |
+| Etichetă cu text | textul și linia ei de indicație |
+| Cotă liniară | o cotă prin punctele ei |
+
+Fiecare își păstrează **culoarea și grosimea peniței** și **tipul de linie** (cel mai apropiat dintre ale Lapin: continuă, întreruptă, punctată, linie-punct). **Layer-ele** din Archicad devin straturi de desen cu aceleași nume, iar fiecare element își păstrează layer-ul din Archicad în proprietăți. Curbele spline (Tapir le dă punctele, nu curba pe care Archicad o trage prin ele), etichetele cu simbol și cotele radiale, unghiulare și de nivel rămân pe dinafară și sunt numărate în raport. Ia ultima versiune din Archicad actualizează și 2D-ul pe loc, după guid-ul din Archicad, și șterge ce a fost șters.
 
 ## Ia ultima versiune din Archicad
 

@@ -74,11 +74,10 @@ Still not measured: zones, doors, curtain walls, railings, morphs, objects, curv
   - The IFC property sets Archicad maps (`GetIFCPropertiesOfElements`) keep their IFC names, standard sets included, because they are the file's, not Lapin's.
   - Classifications become `IfcClassificationReference`s in their systems.
 - **The rest stays a reference.** Anything not offered natively, or that fails the gate, comes in as a stored body (`StoredBodies`), with its surfaces as materials:
-  - morphs, library objects, stairs and railings until A4;
-  - curtain walls;
+  - morphs, library objects, stairs, railings and curtain walls (A4 measured and kept them so, see A4);
   - anything with an unknown type.
 - **Coordinates.** Metres as Archicad gives them. The project origin is Archicad's by default, or the survey point (`GetSurveyPointTransformation`) on request. Georeferencing comes from `GetGeoLocation` when Lapin's project has none.
-- **2D** (dimensions, texts, fills, lines, the markers) is not received in A1.
+- **2D** (dimensions, texts, fills, lines) is received from A4 as Lapin's drafting on each story's plan (Q3, answered yes on 26.11.2026); the markers are not.
 - **Writing back to Archicad is a separate, explicit action (A5)**, never part of a receive. It changes the user's Archicad model, so it shows what it will do first.
 
 ## 4. Stages
@@ -90,7 +89,7 @@ Still not measured: zones, doors, curtain walls, railings, morphs, objects, curv
 | **A1b** | **Project information.** See below. | done (26.11.2026) |
 | **A2** | **Updates.** See below. | done (26.11.2026) |
 | **A3** | **To Atrium without Lapin open.** See below. | done (26.11.2026) |
-| **A4** | **More native types.** See below. | 5–8 |
+| **A4** | **More native types.** See below. | done (26.11.2026) |
 | **A5** | **Send back.** See below. | 6–8 |
 
 **A1, receive**
@@ -134,7 +133,14 @@ Still not measured: zones, doors, curtain walls, railings, morphs, objects, curv
 - Roofs (`GetRoofPlanes`, Lapin's roofs) and slanted or curved walls.
 - Stairs (Lapin's configurator when it reproduces the body, else a reference, as with doors).
 - Railings, and curtain walls as Lapin's when they exist.
-- The 2D of each storey (drafting) if the user wants it (Q3).
+- The 2D of each storey (drafting) if the user wants it (Q3: yes).
+- **Done (26.11.2026, branch `feat/archicad-a4`).**
+  - **Roofs** (`ArchicadForeign.Roof`, offered with the new `ForeignElement.Intent`, built by `ForeignRoofs.FromIntent`): a multi-plane roof of one level → a Lapin roof (`shape: hip`, each pivot edge an `edges[i]` with its kind, pitch and overhang, structure none, `layers` the composite's skins bottom up, no gutters or snow guards, `eaveOffset` from the pivot polygon's level). The contour Lapin's overhangs make is checked against Archicad's `polygonOutline` corner by corner (a contour edited by hand stays a reference), and each edge's `edgeTrims` read: Vertical → plumb, Perpendicular → square. Lapin's roof gained the square eave for it (`eaveCut: square`, the roof's or an edge's; `EdgeRule.Square`; `Prism.ExtrudeClipped` cuts each plane's band with the plane square to the slope through the roof's top eave edge); the default stays plumb, so existing roofs are unchanged. A single-plane roof → a mono-pitch roof when its low edge runs along its pivot line (the side it rises to read from its body), its other edges vertical. **Measured live** (the demo model's hip roof: 4.42 × 9.48 m pivot polygon, 45°, 0.8 m overhangs, Generic Roof/Shell 0.1 + 0.2 m, Perpendicular edges): native, 26.776696 m³ both, volume 0 %, box 0 mm. The same roof cut plumb would differ by +5.65 % and 212 mm (a test keeps that as the gate's proof). `GetRoofPlanes` was measured (4 planes, each as a single-plane roof) but is not needed: the details' `pivotEdges` and `edgeTrims` say it all, so no fixture was added.
+  - **Curved walls**: `arcAngle` ≠ 0 → Lapin's arc wall (`arc`, the rise; the bulge's side read from the body, not the angle's sign), its axis the concentric arc through the core's middle; built by the wall recogniser from `Intent.rise`. **Slanted walls** (`profileType: Slanted`): leaning by 90° − `slantAlpha`, the side and the base widths read from the body, made by the recogniser's leaning-wall path (an oblique prism). Both only without doors or windows; Trapez (two slants), Polygonal and Poly profiles stay references. Measured on synthetic bodies only (the live model has none): the arc wall 0.99 mm and −0.03 % (Lapin's chords against a 1° faceting), the slanted wall 0 mm, 0 %.
+  - **Stairs** stay references (`ArchicadRecognition.StairKept`): the demo stair (3 flights, 20 risers of 0.15 m, 1 m wide, treads 25 mm with 15 mm nosings, risers 10 mm, 5 structures; 45 bodies, 715 faces, 2.099 m³) is Archicad's own construction; Lapin's configurator makes its treads, risers and stringers its own way, so no native stair would be within the gate and none is offered. **Railings** and **curtain walls** stay references too, said why (their parts are Archicad library parts and profiles); none was on the live model to measure.
+  - **2D** (`ArchicadDrawing`, through the drafting module's new `IDraftingImport` service, so a product without drafting leaves it out): lines, polylines (arcs as arcs), arcs, circles, ellipses, hatches (pattern by the fill's name, `Solid` solid, an `Empty` fill its background only, the contour when drawn), texts, text labels (text and leader), linear dimensions (`GetDimensionData`'s witness points) on the story's plan (its floor plan view, else `plan:<storey>`). Pens from `GetPens` (colour, width), line types by name (continuous, dashed, dotted, dashdot), Archicad's layers as drafting layers of the same names. Left out and counted: splines (Tapir gives their points, not the Bézier Archicad draws), symbol labels, radial, angle and level dimensions, cumulative/baseline/elevation dimensions; markers and drawings. Option `drawing` (on; the Receive dialog's "2D drawing" tick, strings in the 13 languages). Each 2D entity carries `archicad` (role `drawing`), so A2's update replaces it in place by guid and removes the deleted; the status counts 2D changes only when the link's options draw it. No 2D on the live model: tested on synthetic answers in Tapir 2.0.1's schemas.
+  - **Tests**: `ArchicadNativeTypesTests` (10: the roof native within the gate, its planes, layers and cuts, the plumb cut refused by the gate, a single-plane roof, the roof moved by Get latest in place; a curved and a slanted wall; the 2D drawn with pens and line types, left out when not asked, updated in place and deleted by Get latest); `ArchicadTests` updated (the roof native, 9 measured); the live test prints each type's recognition.
+  - **Not done / left**: curtain walls and railings to Lapin's (no Archicad example measured; frames are profiles, panels library parts); a native stair (would need Lapin's configurator to build Archicad's tread/riser/structure kinds); curved walls with doors or windows; Trapez walls (Lapin's taper keeps one face plumb); multi-level roofs (mansard-like: Lapin's mansard is one break of fixed inset), roofs with holes or curved pivot edges; splines; the sign conventions of `arcAngle` and `slantAlpha` are read from the bodies, never measured on a live curved or slanted wall; a text's vertical anchor is taken as Lapin's (Archicad's `anchor` not mapped).
 
 **A5, send back**
 - Lapin elements that came from Archicad and were edited become `ModifyWalls` / `ModifySlabs` / `SetDetailsOfElements`; new Lapin walls, slabs and openings become `CreateWalls` / `CreateSlabs` / `PlaceOpenings`.
@@ -148,7 +154,7 @@ Still not measured: zones, doors, curtain walls, railings, morphs, objects, curv
 
 - **Q1** Should the module be open (MIT) and in the default `lapin` edition? *Meanwhile: yes.*
 - **Q2** Recognition on by default? Speckle's is off by default, but Archicad gives parameters, not meshes. *Meanwhile: on, with the gate enforced.*
-- **Q3** Should Archicad's 2D (dimensions, texts, fills, lines) come in, per storey, as drafting? *Meanwhile: no, until A4.*
+- **Q3** Should Archicad's 2D (dimensions, texts, fills, lines) come in, per storey, as drafting? **Answered by the user (26.11.2026): yes.** Done in A4, on by default, a tick in the Receive dialog.
 - **Q4** Should Archicad's layers become Lapin visibility categories, or stay an attribute? *Meanwhile: an attribute (`archicad.layer`), visible in Properties.*
 - **Q5** Which elements does A5 send back first? *Meanwhile: walls, slabs and openings.*
 - **Q6** Should hotlinked modules come in as Lapin groups or links (docs/groups.md, docs/links.md), or flattened? *Meanwhile: flattened, with the module's name as an attribute.*
