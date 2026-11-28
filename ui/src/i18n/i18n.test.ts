@@ -8,6 +8,7 @@ import { PL, PL_PATTERNS } from './pl';
 import { PT, PT_PATTERNS } from './pt';
 import { LANGUAGES, translate, type Lang, type Language } from './index';
 import { LO, LO_PATTERNS } from './lo';
+import { LT } from './lt';
 import { EL, EL_PATTERNS } from './el';
 import { SV, SV_PATTERNS } from './sv';
 import { TH, TH_PATTERNS } from './th';
@@ -39,6 +40,26 @@ describe('the Lao interface', () => {
   });
 });
 
+describe('the Lithuanian interface', () => {
+  it('puts known phrases into Lithuanian, keeping their spaces, counts in their plural, and leaves the others', () => {
+    expect(translate('Wall', 'lt')).toBe('Siena');
+    expect(translate(' Floor plans ', 'lt')).toBe(' Aukštų planai ');
+    expect(translate('1 element', 'lt')).toBe('1 elementas');
+    expect(translate('22 elements', 'lt')).toBe('22 elementai');
+    expect(translate('12 elements', 'lt')).toBe('12 elementų');
+    expect(translate('Undo Move (Ctrl+Z)', 'lt')).toBe('Anuliuoti: Perkelti (Ctrl+Z)');
+    expect(translate('My own wall name', 'lt')).toBeNull();
+    expect(translate('', 'lt')).toBeNull();
+  });
+
+  it('is still partial: only phrases Romanian has, never empty, each ending as the English does', () => {
+    const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';
+    expect(Object.keys(LT).filter((k) => !(k in RO))).toEqual([]);
+    expect(Object.entries(LT).filter(([, v]) => !v.trim())).toEqual([]);
+    expect(Object.entries(LT).filter(([k, v]) => ends(k) && ends(k) !== ends(v)).map(([k]) => k)).toEqual([]);
+  });
+});
+
 describe('the Spanish interface', () => {
   it('puts known phrases into Spanish, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'es')).toBe('Muro');
@@ -64,7 +85,7 @@ describe('the Spanish interface', () => {
 
 describe('the languages', () => {
   it('are offered each named in itself, English first', () => {
-    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська']);
+    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių']);
   });
 
   it('English is the interface as written', () => {

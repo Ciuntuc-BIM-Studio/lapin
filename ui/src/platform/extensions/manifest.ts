@@ -73,7 +73,7 @@ export const MODULE_AUTHORS: readonly string[] = ['Ciuntuc-BIM-Studio'];
  * The interface's languages besides English (ui/src/i18n): an extension module with an interface half ships one phrase table
  * for each (`ui/i18n/<lang>.json`, §3.3). A test keeps this equal to the translator's list; lapin-extensions' tools/lib.mjs has it too.
  */
-export const UI_LANGUAGES: readonly string[] = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
+export const UI_LANGUAGES: readonly string[] = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
 
 /** A contract or SDK version an extension module is built against: `1.x` (any minor) or `1.2` (that minor or later). */
 export const CONTRACT = /^(0|[1-9]\d*)\.(x|0|[1-9]\d*)$/;
