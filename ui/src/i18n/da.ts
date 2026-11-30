@@ -7658,6 +7658,11 @@ export const DA: Record<string, string> = {
   "Its folder holds another extension or version.": "Dets mappe rummer en anden udvidelse eller version.",
   "Extension modules are installed in the desktop app only.": "Udvidelsesmoduler installeres kun i desktop-appen.",
   "Reset to style": "Nulstil til stil",
+  "Shared graphics set": "Delt grafiksæt",
+  "Changing a row here changes the set in every view that uses it.": "Ændrer du en række her, ændres sættet i alle visninger, der bruger det.",
+  "Views using it:": "Visninger, der bruger det:",
+  "Keep editing the shared set": "Fortsæt med at redigere det delte sæt",
+  "Editing the shared set:": "Du redigerer det delte sæt:",
   "The view follows its style's graphics set again; its own settings are dropped": "Visningen følger igen sin stils grafiksæt; dens egne indstillinger kasseres",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Dør- og vinduesstile",

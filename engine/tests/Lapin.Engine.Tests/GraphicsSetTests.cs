@@ -13,6 +13,22 @@ public class GraphicsSetTests
             .Where(p => (string)p["layer"]! == "CUT").Sum(p => p["segments"]!.AsArray().Count / 4);
 
     [Fact]
+    public void The_visibility_query_counts_the_views_that_draw_from_the_set()
+    {
+        var f = new Fixture();
+        string Plan() => (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        var (v1, v2, v3) = (Plan(), Plan(), Plan());
+        int UsedBy(string id) => (int)((JsonObject)f.Session.Query("view.visibility", new JsonObject { ["id"] = id })!)["usedBy"]!;
+        Assert.Equal(0, UsedBy(v1));
+        var set = (string)f.Run("view.saveGraphicsSet", new JsonObject { ["id"] = v1, ["name"] = "Shared" })!["id"]!;
+        Assert.Equal(1, UsedBy(v1));
+        f.Run("view.useGraphicsSet", new JsonObject { ["id"] = v2, ["setId"] = set });
+        Assert.Equal(2, UsedBy(v1));
+        Assert.Equal(2, UsedBy(v2));
+        Assert.Equal(0, UsedBy(v3));
+    }
+
+    [Fact]
     public void A_set_reaches_every_view_that_takes_it_and_its_views_keep_it_when_it_goes()
     {
         var f = new Fixture();

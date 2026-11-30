@@ -49,7 +49,7 @@ interface LinkInfo { id: string; name: string; kind: string; visible: boolean; h
 interface CloudInfo { id: string; name: string; visible: boolean; halftone: boolean; colorMode: string; color: boolean; intensity: boolean; classification: boolean; classes: number[]; splats?: boolean; display?: string | null }
 export interface CloudRow { hidden?: boolean; halftone?: boolean; colorMode?: string; hiddenClasses?: number[]; slice?: number; display?: string; splatColor?: string }
 export interface Visibility {
-  graphics?: Graphics | null; graphicsSet?: string | null; fromStyle?: boolean; style?: string; styleSet?: string | null;
+  graphics?: Graphics | null; graphicsSet?: string | null; fromStyle?: boolean; /** How many views draw from the set now. */ usedBy?: number; style?: string; styleSet?: string | null;
   /** Its level of development (decision 404): drawn at, its own (null: its style's), its style's. */ detail?: number; ownDetail?: number | null; styleDetail?: number;
   sets: { id: string; name: string }[]; categories: string[]; subcategories?: Record<string, string[]>;
   /** What a subcategory's row may give (decision 682). */ subcategoryFields?: string[];
@@ -126,6 +126,14 @@ export function clean(next: Row, keepsShown: boolean): Row {
   return next;
 }
 
+/** Whether the view's graphics are a set other views share (what an edit here reaches): the set's name and how many views use it; null when they are the view's own. */
+export function sharedSetNotice(v: Pick<Visibility, 'graphicsSet' | 'fromStyle' | 'usedBy' | 'sets'>): { name: string; views: number; fromStyle: boolean } | null {
+  if (!v.graphicsSet) return null;
+  const views = v.usedBy ?? 0;
+  if (!v.fromStyle && views < 2) return null;
+  return { name: v.sets.find((x) => x.id === v.graphicsSet)?.name ?? '', views, fromStyle: Boolean(v.fromStyle) };
+}
+
 export function VisibilityDialog() {
   const ownLines = useLineTypes();
   const nodes = useSession((s) => s.nodes);
@@ -142,6 +150,8 @@ export function VisibilityDialog() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [linkOpen, setLinkOpen] = useState<string | null>(null);
+  // The shared-set notice, answered for this view and set: keep editing the set.
+  const [keepShared, setKeepShared] = useState<string | null>(null);
   const close = () => useUi.setState({ dialog: null });
 
   useEffect(() => { void frontView().then((id) => { if (!id) { notify('Open a plan, a section, an elevation or the 3D first.'); close(); } else setTarget(id); }); }, []);
@@ -171,6 +181,7 @@ export function VisibilityDialog() {
   const view = target === '3d' ? null : nodes.get(target);
   const links = v.links ?? [];
   const setName = v.sets.find((s) => s.id === v.graphicsSet)?.name;
+  const shared = sharedSetNotice(v);
 
   /** The rules a row is read from: the view's, or a link's own. */
   const rulesOf = (link?: string): Rules => (link ? v.graphics?.links?.[link] : v.graphics) ?? {};
@@ -296,6 +307,20 @@ export function VisibilityDialog() {
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
+          {shared && keepShared !== `${target}:${v.graphicsSet}` && (
+            <div className="vv-shared" role="alert" data-testid="vv-shared">
+              <strong>Shared graphics set</strong>
+              <span>{shared.name && <em>„{shared.name}” </em>}<span className="muted small">Views using it:</span> <b data-testid="vv-shared-count">{shared.views}</b></span>
+              <p className="small">Changing a row here changes the set in every view that uses it.</p>
+              <div className="row">
+                <button type="button" className="btn primary" data-testid="vv-shared-own" onClick={() => void execute('view.useGraphicsSet', { id: target, setId: null })}>Make them this view's own</button>
+                <button type="button" className="btn" data-testid="vv-shared-keep" onClick={() => setKeepShared(`${target}:${v.graphicsSet}`)}>Keep editing the shared set</button>
+              </div>
+            </div>
+          )}
+          {shared && keepShared === `${target}:${v.graphicsSet}` && (
+            <p className="vv-shared slim small" data-testid="vv-shared-slim">{`Editing the shared set:`} <b>{shared.name}</b> · <b>{shared.views}</b></p>
+          )}
           <div className="row vv-set">
             <span className="eyebrow">Graphics</span>
             <select value={v.fromStyle ? '' : v.graphicsSet ?? ''} onChange={(e) => void execute('view.useGraphicsSet', { id: target, setId: e.target.value || null })}>

@@ -485,6 +485,10 @@ Un plan o aplică la ce taie planul lui de tăiere: un planșeu văzut sub tăie
 
 Setările sunt ale vederii sau ale unui set cu nume, comun mai multor vederi (**Salvează ca set…**). Un stil de vedere poate numi un set (Gestionare → Stiluri de vedere): o vedere fără setări proprii ia setul stilului ei, ca șabloanele de vedere din Revit; **Fă-le ale acestei vederi** pornește setările ei de la el. Dacă dai unei vederi alt stil, ea ia setul noului stil, chiar dacă luase singură un set; rămân ale ei doar setările schimbate cu adevărat în vedere. **Revino la stil** (arătat când stilul numește un set și vederea nu-l urmează) renunță la setările și la setul vederii, iar vederea urmează din nou setul stilului ei.
 
+Cât timp o vedere urmează un set pe care îl folosesc și alte vederi, o notă în capul dialogului spune asta, cu numărul vederilor care îl folosesc: bifarea sau debifarea unei categorii, ori schimbarea unui rând, schimbă setul în toate. **Fă-le ale acestei vederi** păstrează schimbarea doar în această vedere; **Continuă să editezi setul comun** închide nota și lasă un memento îngust.
+
+![Vizibilitate / Grafică: un set comun a două vederi](shots/vg-shared-set.webp)
+
 ![Vizibilitate / Grafică: finisajele unui perete ascunse](shots/vg-categories.webp)
 
 ![O structură legată, personalizată într-o vedere](shots/vg-links.webp)

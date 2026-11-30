@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryName, clean, moveRow, withLayerLines, withPattern } from './VisibilityDialog';
+import { categoryName, clean, moveRow, sharedSetNotice, withLayerLines, withPattern } from './VisibilityDialog';
 
 describe('Visibility / Graphics rows', () => {
   it('drop what says nothing, keeping a shown that is not the default', () => {
@@ -43,5 +43,20 @@ describe('Visibility / Graphics rows', () => {
     expect(dashed).toEqual({ cut: { pen: 7, pattern: 'dashed' }, projection: { pattern: 'dashed' } });
     expect(withPattern(dashed, '')).toEqual({ cut: { pen: 7 } });
     expect(clean({ lines: {}, transparency: 0, halftone: true }, false)).toEqual({ halftone: true });
+  });
+});
+
+describe('the shared graphics set notice', () => {
+  const sets = [{ id: 's1', name: 'Plans' }];
+  it('shows for a view following its style\'s set, naming the set and how many views use it', () => {
+    expect(sharedSetNotice({ graphicsSet: 's1', fromStyle: true, usedBy: 4, sets })).toEqual({ name: 'Plans', views: 4, fromStyle: true });
+    expect(sharedSetNotice({ graphicsSet: 's1', fromStyle: true, usedBy: 1, sets })?.views).toBe(1);
+  });
+  it('shows for a chosen set only when another view takes it too', () => {
+    expect(sharedSetNotice({ graphicsSet: 's1', fromStyle: false, usedBy: 2, sets })).not.toBeNull();
+    expect(sharedSetNotice({ graphicsSet: 's1', fromStyle: false, usedBy: 1, sets })).toBeNull();
+  });
+  it('stays away from a view\'s own graphics', () => {
+    expect(sharedSetNotice({ graphicsSet: null, fromStyle: false, usedBy: 0, sets })).toBeNull();
   });
 });

@@ -490,6 +490,10 @@ A plan applies it to what its cut plane cuts: a floor seen under the cut shows a
 
 The settings belong to the view, or to a named set that several views share (**Save as a set…**). A view style can name a set (Manage → View styles): a view with no settings of its own takes its style's set, as Revit's view templates do; **Make them this view's own** starts its own from it. Give a view another style and it takes the new style's set, even if it had taken a set itself; only graphics really changed in the view stay its own. **Reset to style** (shown when the style names a set and the view does not follow it) drops the view's own settings and set, and the view follows its style's set again.
 
+While a view follows a set that other views use too, a notice at the top of the dialog says so, with the number of views that use it: unticking a category or changing a row there changes the set in every one of them. **Make them this view's own** keeps the change to this view; **Keep editing the shared set** closes the notice and leaves a slim reminder.
+
+![Visibility / Graphics: a set shared by two views](shots/vg-shared-set.webp)
+
 ![Visibility / Graphics: a wall's finishes off](shots/vg-categories.webp)
 
 ![A linked structure displayed custom in one view](shots/vg-links.webp)

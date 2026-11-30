@@ -79,3 +79,8 @@ export function withLod(plan: PlanSymbol[], index: number, lod: number, on: bool
     return { ...p, lods: i === index && on ? [...lods, lod].sort((a, b) => a - b) : lods };
   });
 }
+
+/** A level of development as the dialog and its preview name it: 300 stands for 350 and 400 too. */
+export function lodLabel(lod: number): string {
+  return `LOD ${lod}${lod === 300 ? '+' : ''}`;
+}

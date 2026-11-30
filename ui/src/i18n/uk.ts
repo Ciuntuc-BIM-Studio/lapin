@@ -13763,6 +13763,11 @@ export const UK: Record<string, string> = {
   "Its folder holds another extension or version.": "Його тека містить інше розширення або іншу версію.",
   "Extension modules are installed in the desktop app only.": "Модулі розширень встановлюються лише в настільному застосунку.",
   "Reset to style": "Скинути до стилю",
+  "Shared graphics set": "Спільний набір графіки",
+  "Changing a row here changes the set in every view that uses it.": "Зміна рядка тут змінює набір у всіх видах, які його використовують.",
+  "Views using it:": "Види, які його використовують:",
+  "Keep editing the shared set": "Продовжити редагування спільного набору",
+  "Editing the shared set:": "Редагування спільного набору:",
   "The view follows its style's graphics set again; its own settings are dropped": "Вид знову слідує набору графіки свого стилю; його власні налаштування відкидаються",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Стилі дверей і вікон",

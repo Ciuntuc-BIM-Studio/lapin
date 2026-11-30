@@ -411,6 +411,8 @@ public static class GraphicsSets
                 ["graphicsSet"] = setId,
                 // The set comes from the view's style (its template), not chosen on the view.
                 ["fromStyle"] = setId != null && v.Str("graphicsSet") != setId,
+                // How many views (the 3D view too) draw from that set now: what an edit here changes.
+                ["usedBy"] = setId == null ? 0 : q.Model.OfClass(Views.Class).Count(x => EffectiveSet(q.Model, x) == setId) + (EffectiveSet(q.Model, As3dView(q.Model)) == setId ? 1 : 0),
                 ["style"] = ViewStyles.StyleOf(q.Model, v).Name,
                 // The set its style names (null: none, or gone), for Reset to style.
                 ["styleSet"] = ViewStyles.StyleOf(q.Model, v).GraphicsSet is { } ss && FindSet(q.Model, ss) != null ? ss : null,

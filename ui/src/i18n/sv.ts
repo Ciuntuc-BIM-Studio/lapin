@@ -13780,6 +13780,11 @@ export const SV: Record<string, string> = {
   "Its folder holds another extension or version.": "Dess mapp innehåller ett annat tillägg eller en annan version.",
   "Extension modules are installed in the desktop app only.": "Tilläggsmoduler installeras bara i skrivbordsappen.",
   "Reset to style": "Återställ till stil",
+  "Shared graphics set": "Delad grafikuppsättning",
+  "Changing a row here changes the set in every view that uses it.": "Ändrar du en rad här ändras uppsättningen i alla vyer som använder den.",
+  "Views using it:": "Vyer som använder den:",
+  "Keep editing the shared set": "Fortsätt redigera den delade uppsättningen",
+  "Editing the shared set:": "Du redigerar den delade uppsättningen:",
   "The view follows its style's graphics set again; its own settings are dropped": "Vyn följer åter sin stils grafikuppsättning; dess egna inställningar tas bort",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Dörr- och fönsterstilar",

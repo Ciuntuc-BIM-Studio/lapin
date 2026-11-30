@@ -2074,6 +2074,7 @@ export const scenes = [
       const after = (await t.nodes()).find((n) => n.id === door.id);
       t.expect(after?.props?.spec?.classification?.subtype === 'D-05', 'the door type keeps its own classification');
       t.expect(await dialog.locator('[data-preview-lod="100"] figcaption').innerText().then((x) => x.includes('Massing')), 'LOD 100 draws the user\'s symbol');
+      t.expect(await dialog.locator('[data-plan-symbol="0"] input[data-lod]').evaluateAll((els) => els.map((e) => e.getAttribute('data-lod')).join()) === '100,200,300', 'a plan symbol is ticked for LOD 100, 200 and 300');
       await t.shot('joinery-style-manager', { of: '.dialog', pad: 0 });
       // A door opening has no operation mode: the field goes.
       await dialog.locator('select[data-field=style-family]').selectOption('opening');
@@ -8769,6 +8770,20 @@ export const scenes = [
       const own = Object.values(links)[0];
       t.expect(own?.display === 'custom' && own?.categories?.columns?.hidden === true, 'the link displayed custom, its columns hidden in this view');
       await t.shot('vg-links', { of: '[data-testid=vv-dialog]', pad: 0, maxHeight: 720 });
+      await t.keys('Escape');
+      // A set two views share: the dialog says so at its top, with the number of views, and offers the two ways on.
+      await t.cmd('view.saveGraphicsSet', { id: plan, name: 'Plans' });
+      const second = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Ground floor, copy' })).id;
+      await t.cmd('view.useGraphicsSet', { id: second, setId: (await vis()).graphicsSet });
+      await t.wait(500);
+      await t.tool('view.layers');
+      await dialog.waitFor({ timeout: 10_000 });
+      const shared = dialog.locator('[data-testid=vv-shared]');
+      await shared.waitFor({ timeout: 5000 });
+      t.expect((await shared.locator('[data-testid=vv-shared-count]').innerText()).trim() === '2', 'the shared-set notice counts the two views that use it');
+      await t.shot('vg-shared-set', { of: '[data-testid=vv-dialog]', pad: 0, maxHeight: 420 });
+      await shared.locator('[data-testid=vv-shared-keep]').click();
+      t.expect(await dialog.locator('[data-testid=vv-shared-slim]').count() === 1, 'keeping the shared set leaves a slim reminder');
       await t.keys('Escape');
     },
   },

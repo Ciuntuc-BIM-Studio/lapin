@@ -7617,6 +7617,11 @@ export const RO: Record<string, string> = {
   "Its folder holds another extension or version.": "Folderul lui conține altă extensie sau altă versiune.",
   "Extension modules are installed in the desktop app only.": "Modulele de extensie se instalează doar în aplicația desktop.",
   "Reset to style": "Revino la stil",
+  "Shared graphics set": "Set de grafică comun",
+  "Changing a row here changes the set in every view that uses it.": "Orice rând schimbat aici schimbă setul în toate vederile care îl folosesc.",
+  "Views using it:": "Vederi care îl folosesc:",
+  "Keep editing the shared set": "Continuă să editezi setul comun",
+  "Editing the shared set:": "Editezi setul comun:",
   "The view follows its style's graphics set again; its own settings are dropped": "Vederea urmează din nou setul de grafică al stilului ei; se renunță la setările ei proprii",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Stiluri de uși și ferestre",

@@ -7625,6 +7625,11 @@ export const FR: Record<string, string> = {
   "Its folder holds another extension or version.": "Son dossier contient une autre extension ou version.",
   "Extension modules are installed in the desktop app only.": "Les modules d'extension s’installent seulement dans l’application de bureau.",
   "Reset to style": "Revenir au style",
+  "Shared graphics set": "Jeu de graphismes partagé",
+  "Changing a row here changes the set in every view that uses it.": "Modifier une ligne ici modifie le jeu dans toutes les vues qui l'utilisent.",
+  "Views using it:": "Vues qui l'utilisent :",
+  "Keep editing the shared set": "Continuer à modifier le jeu partagé",
+  "Editing the shared set:": "Vous modifiez le jeu partagé :",
   "The view follows its style's graphics set again; its own settings are dropped": "La vue suit de nouveau le jeu graphique de son style ; ses propres réglages sont abandonnés",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Styles de portes et fenêtres",

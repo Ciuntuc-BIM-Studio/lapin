@@ -13780,6 +13780,11 @@ export const TH: Record<string, string> = {
   "Its folder holds another extension or version.": "โฟลเดอร์ของมันมีส่วนขยายหรือรุ่นอื่น.",
   "Extension modules are installed in the desktop app only.": "โมดูลส่วนขยายติดตั้งได้ในแอปเดสก์ท็อปเท่านั้น.",
   "Reset to style": "รีเซ็ตเป็นสไตล์",
+  "Shared graphics set": "ชุดกราฟิกที่ใช้ร่วมกัน",
+  "Changing a row here changes the set in every view that uses it.": "การเปลี่ยนแถวที่นี่จะเปลี่ยนชุดนี้ในทุกมุมมองที่ใช้ชุดนี้.",
+  "Views using it:": "มุมมองที่ใช้ชุดนี้:",
+  "Keep editing the shared set": "แก้ไขชุดที่ใช้ร่วมกันต่อไป",
+  "Editing the shared set:": "กำลังแก้ไขชุดที่ใช้ร่วมกัน:",
   "The view follows its style's graphics set again; its own settings are dropped": "มุมมองกลับไปใช้ชุดกราฟิกของสไตล์อีกครั้ง การตั้งค่าของมุมมองเองจะถูกยกเลิก",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "รูปแบบประตูและหน้าต่าง",

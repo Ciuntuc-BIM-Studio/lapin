@@ -13782,6 +13782,11 @@ export const EL: Record<string, string> = {
   "Its folder holds another extension or version.": "Ο φάκελός του περιέχει άλλη επέκταση ή έκδοση.",
   "Extension modules are installed in the desktop app only.": "Οι μονάδες επέκτασης εγκαθίστανται μόνο στην εφαρμογή επιφάνειας εργασίας.",
   "Reset to style": "Επαναφορά στο στυλ",
+  "Shared graphics set": "Κοινό σύνολο γραφικών",
+  "Changing a row here changes the set in every view that uses it.": "Αν αλλάξετε μια γραμμή εδώ, αλλάζει το σύνολο σε κάθε προβολή που το χρησιμοποιεί.",
+  "Views using it:": "Προβολές που το χρησιμοποιούν:",
+  "Keep editing the shared set": "Συνέχεια επεξεργασίας του κοινού συνόλου",
+  "Editing the shared set:": "Επεξεργάζεστε το κοινό σύνολο:",
   "The view follows its style's graphics set again; its own settings are dropped": "Η όψη ακολουθεί ξανά το σύνολο γραφικών του στυλ της· οι δικές της ρυθμίσεις απορρίπτονται",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Στυλ θυρών και παραθύρων",

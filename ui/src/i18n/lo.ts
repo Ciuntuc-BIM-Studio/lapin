@@ -7717,6 +7717,11 @@ export const LO: Record<string, string> = {
   "Its folder holds another extension or version.": "ໂຟນເດີຂອງມັນມີສ່ວນຂະຫຍາຍ ຫຼື ລຸ້ນອື່ນ.",
   "Extension modules are installed in the desktop app only.": "ໂມດູນສ່ວນຂະຫຍາຍຕິດຕັ້ງໄດ້ໃນແອັບເດັສທັອບເທົ່ານັ້ນ.",
   "Reset to style": "ກັບຄືນສູ່ຮູບແບບ",
+  "Shared graphics set": "ຊຸດກຣາຟິກທີ່ໃຊ້ຮ່ວມກັນ",
+  "Changing a row here changes the set in every view that uses it.": "ການປ່ຽນແຖວນີ້ຈະປ່ຽນຊຸດໃນທຸກມຸມມອງທີ່ໃຊ້ມັນ.",
+  "Views using it:": "ມຸມມອງທີ່ໃຊ້ມັນ:",
+  "Keep editing the shared set": "ສືບຕໍ່ແກ້ໄຂຊຸດທີ່ໃຊ້ຮ່ວມກັນ",
+  "Editing the shared set:": "ກຳລັງແກ້ໄຂຊຸດທີ່ໃຊ້ຮ່ວມກັນ:",
   "The view follows its style's graphics set again; its own settings are dropped": "ມຸມມອງກັບໄປໃຊ້ຊຸດກຣາຟິກຂອງຮູບແບບຂອງມັນອີກ; ການຕັ້ງຄ່າຂອງມັນເອງຖືກຍົກເລີກ",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "ແບບປະຕູ ແລະ ປ່ອງຢ້ຽມ",

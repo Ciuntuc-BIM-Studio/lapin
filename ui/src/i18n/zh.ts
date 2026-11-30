@@ -7660,6 +7660,11 @@ export const ZH: Record<string, string> = {
   "Its folder holds another extension or version.": "其文件夹包含另一个扩展或版本。",
   "Extension modules are installed in the desktop app only.": "扩展模块仅在桌面应用中安装。",
   "Reset to style": "重置为样式",
+  "Shared graphics set": "共用图形集",
+  "Changing a row here changes the set in every view that uses it.": "在此更改一行，会更改使用该图形集的每个视图。",
+  "Views using it:": "使用它的视图：",
+  "Keep editing the shared set": "继续编辑共用图形集",
+  "Editing the shared set:": "正在编辑共用图形集：",
   "The view follows its style's graphics set again; its own settings are dropped": "视图重新使用其样式的图形集；其自身的设置被舍弃",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "门窗样式",

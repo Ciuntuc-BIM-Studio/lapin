@@ -13763,6 +13763,11 @@ export const RU: Record<string, string> = {
   "Its folder holds another extension or version.": "Его папка содержит другое расширение или другую версию.",
   "Extension modules are installed in the desktop app only.": "Модули расширений устанавливаются только в настольном приложении.",
   "Reset to style": "Сбросить к стилю",
+  "Shared graphics set": "Общий набор графики",
+  "Changing a row here changes the set in every view that uses it.": "Изменение строки здесь меняет набор во всех видах, которые его используют.",
+  "Views using it:": "Виды, которые его используют:",
+  "Keep editing the shared set": "Продолжить правку общего набора",
+  "Editing the shared set:": "Правка общего набора:",
   "The view follows its style's graphics set again; its own settings are dropped": "Вид снова следует набору графики своего стиля; его собственные настройки отбрасываются",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Стили дверей и окон",

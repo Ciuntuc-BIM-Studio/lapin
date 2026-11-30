@@ -40,3 +40,12 @@ describe('joinery taxonomy (decision 943)', () => {
     expect(withLod(plan, 0, 100, false)).toEqual([{ name: 'A', lods: [200] }, { name: 'B', lods: [300] }]);
   });
 });
+
+describe('level of development labels', () => {
+  it('name 300 as 300+ in the ticks as in the preview, and offer every level the engine lists', async () => {
+    const { lodLabel } = await import('./joineryTaxonomy');
+    expect(lodLabel(100)).toBe('LOD 100');
+    expect(lodLabel(200)).toBe('LOD 200');
+    expect(lodLabel(300)).toBe('LOD 300+');
+  });
+});

@@ -7661,6 +7661,11 @@ export const PT: Record<string, string> = {
   "Its folder holds another extension or version.": "A sua pasta contém outra extensão ou versão.",
   "Extension modules are installed in the desktop app only.": "Os módulos de extensão só se instalam na aplicação de desktop.",
   "Reset to style": "Repor o estilo",
+  "Shared graphics set": "Conjunto de gráficos partilhado",
+  "Changing a row here changes the set in every view that uses it.": "Alterar uma linha aqui altera o conjunto em todas as vistas que o usam.",
+  "Views using it:": "Vistas que o usam:",
+  "Keep editing the shared set": "Continuar a editar o conjunto partilhado",
+  "Editing the shared set:": "A editar o conjunto partilhado:",
   "The view follows its style's graphics set again; its own settings are dropped": "A vista volta a seguir o conjunto de gráficos do seu estilo; as suas definições próprias são descartadas",
   // Door and window styles (forum topic 313, decision 943).
   "Door and window styles": "Estilos de portas e janelas",

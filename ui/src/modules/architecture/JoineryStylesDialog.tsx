@@ -15,7 +15,7 @@ import { PendingDialog } from '../core/PendingDialog';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 import { Strokes, type Drawing } from './JoineryDialog';
 import {
-  CATEGORY_LABELS, MODE_LABELS, familiesIn, familyOf, reclassified, shows, useJoineryTaxonomy, withLod,
+  CATEGORY_LABELS, MODE_LABELS, familiesIn, familyOf, lodLabel, reclassified, shows, useJoineryTaxonomy, withLod,
   type JoineryClass, type PlanSymbol, type Representations,
 } from './joineryTaxonomy';
 
@@ -142,9 +142,9 @@ export function JoineryStylesDialog() {
                     <input aria-label="Name" value={p.name} onChange={(e) => setPlan(plan.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
                     <SymbolPicker field="joinery-plan-symbol" value={p.symbol ?? null} list={symbols} category="other" noneLabel="Lapin's symbol"
                       onChange={(id) => setPlan(plan.map((x, j) => j === i ? { ...x, symbol: id } : x))} />
-                    {tax.lods.map((l) => (
-                      <label key={l} className="check"><input type="checkbox" data-lod={l} checked={(p.lods ?? []).includes(l)} onChange={(e) => setPlan(withLod(plan, i, l, e.target.checked))} />LOD {l}</label>
-                    ))}
+                    <span style={{ display: 'flex', gap: 12, flexWrap: 'nowrap' }} data-lods>{tax.lods.map((l) => (
+                      <label key={l} className="check"><input type="checkbox" data-lod={l} checked={(p.lods ?? []).includes(l)} onChange={(e) => setPlan(withLod(plan, i, l, e.target.checked))} />{lodLabel(l)}</label>
+                    ))}</span>
                     <label className="check" title="Stretched along the wall to the opening's width"><input type="checkbox" checked={Boolean(p.fit)} onChange={(e) => setPlan(plan.map((x, j) => j === i ? { ...x, fit: e.target.checked } : x))} />Fit to width</label>
                     <button type="button" className="icon" title="Remove" onClick={() => setPlan(plan.filter((_, j) => j !== i))}><Trash2 size={13} /></button>
                   </div>
@@ -157,7 +157,7 @@ export function JoineryStylesDialog() {
                   {style.plans.map((d) => (
                     <figure key={d.lod} data-preview-lod={d.lod}>
                       <Strokes drawing={asInModel(d)} w={120} h={100} label={`Plan at LOD ${d.lod}`} />
-                      <figcaption className="muted small">LOD {d.lod}{d.lod === 300 ? '+' : ''} · {d.symbol ? d.name : 'Lapin\'s symbol'}</figcaption>
+                      <figcaption className="muted small">{lodLabel(d.lod)} · {d.symbol ? d.name : 'Lapin\'s symbol'}</figcaption>
                     </figure>
                   ))}
                 </div>
