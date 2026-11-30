@@ -376,7 +376,8 @@ class Lapin:
     def export_mesh(self, path: str | None = None, *, ids: Any = None, format: str = "glb", **options: Any) -> Any:
         """The model as a 3D mesh (``project.exportMesh``; docs/plan-mesh-export.md): written to ``path`` (absolute), else its
         bytes in the reply's ``data``. ``ids`` (GlobalIds, elements or the replies that name them) exports only those, each node keeping its GlobalId in
-        its ``extras``; the reply's ``unknown_ids`` and ``skipped_ids`` name those the model lacks and those it did not carry.
+        its ``extras``; a storey's, a building's or the site's id brings the elements it holds. The reply's ``unknown_ids`` and
+        ``skipped_ids`` name those the model lacks and those it did not carry (a storey with nothing to export).
         Other options go as the engine spells them (``view_id``, ``phase``, ``edges``, ``origin``…)."""
         params: dict[str, Any] = {"format": format}
         if ids is not None:

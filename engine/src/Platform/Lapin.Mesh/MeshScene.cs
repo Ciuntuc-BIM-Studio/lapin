@@ -178,7 +178,9 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         // The layers a 3D view shows (its style's, or its own), the parts it leaves out left out here too.
         var layers = o.Layers ?? (view != null ? ViewStyles.Of(m, view).Layers : "all");
         var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
-        var only = o.Ids == null ? null : Chosen(m, o.Ids);
+        // Each id asked for with what it brings: an assembly its parts, a storey, building or site what it contains.
+        var reach = o.Ids?.ToDictionary(id => id, id => Reach(m, id));
+        var only = reach?.Values.SelectMany(r => r.Ids).ToHashSet();
 
         // Where the export's origin is in the model, and what the root adds back to reach real coordinates.
         var basePoint = Location.Base(m);
@@ -294,22 +296,43 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         return scene with
         {
             UnknownIds = o.Ids.Where(id => m.Get(id) == null).ToList(),
-            SkippedIds = o.Ids.Where(id => m.Get(id) != null && !carried.Contains(id)).ToList(),
+            // A container is skipped only when nothing it holds goes out (an empty storey); any other id, when it does not go out itself.
+            SkippedIds = o.Ids.Where(id => m.Get(id) != null && (reach![id].Container ? !reach[id].Ids.Any(carried.Contains) : !carried.Contains(id))).ToList(),
         };
     }
 
-    /// <summary>The ids asked for with, after each, the parts it aggregates, in depth (an assembly's, a Studio box's); a cycle stops.</summary>
-    static HashSet<string> Chosen(IModelView m, IReadOnlyList<string> ids)
+    /// <summary>The spatial containers an id may name to bring what they hold.</summary>
+    static bool IsContainer(Entity e) => e.Class is IfcClass.Site or IfcClass.Building or IfcClass.BuildingStorey;
+
+    /// <summary>
+    /// An id asked for with, after it, the parts it aggregates, in depth (an assembly's, a Studio box's; a cycle stops). A storey,
+    /// a building or a site (decision 945, after 931) brings what it holds: the storeys and buildings it aggregates, the
+    /// elements contained in each (IfcRelContainedInSpatialStructure), and the doors, windows and openings of those elements that
+    /// no storey contains themselves (<see cref="Spatial.HostOf"/>, as plans show them). An element's id brings itself and its parts
+    /// only, as before. <c>Container</c>: whether the id names a container.
+    /// </summary>
+    static (HashSet<string> Ids, bool Container) Reach(IModelView m, string id)
     {
         var set = new HashSet<string>();
-        var stack = new Stack<string>(ids);
-        while (stack.Count > 0)
+        var container = m.Get(id) is { } first && IsContainer(first);
+        var stack = new Stack<string>([id]);
+        void Walk()
         {
-            var id = stack.Pop();
-            if (!set.Add(id) || m.Get(id) == null) continue;
-            foreach (var part in m.RelatedOf(id, IfcClass.RelAggregates)) stack.Push(part.Id);
+            while (stack.Count > 0)
+            {
+                var x = stack.Pop();
+                if (!set.Add(x) || m.Get(x) is not { } e) continue;
+                if (IsContainer(e)) foreach (var held in m.RelatedOf(x, IfcClass.RelContainedInSpatialStructure)) stack.Push(held.Id);
+                foreach (var part in m.RelatedOf(x, IfcClass.RelAggregates)) stack.Push(part.Id);
+            }
         }
-        return set;
+        Walk();
+        if (!container) return (set, false);
+        // What stands in an element it holds without being contained itself: a door in a wall, the wall's opening.
+        foreach (var e in m.Entities)
+            if (!set.Contains(e.Id) && Spatial.StoreyOf(m, e.Id) == null && Spatial.HostOf(m, e) is { } host && set.Contains(host.Id)) stack.Push(e.Id);
+        Walk();
+        return (set, true);
     }
 
     /// <summary>The voids of the project's openings (the kinds and offset its settings say), as elements of a group named "Opening voids", in a translucent violet.</summary>

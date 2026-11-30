@@ -182,6 +182,10 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(one.unknown_ids, ["nope"])
         self.assertEqual(one.skipped_ids, [])
         self.assertIn(a.id.encode(), one.data)
+        # A storey's id brings the elements it holds (decision 945).
+        storey = self.lapin.export_mesh(ids=self.storey)
+        self.assertEqual(storey.elements, 2)
+        self.assertEqual(storey.skipped_ids, [])
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "one.glb"
             r = self.lapin.export_mesh(str(path), ids=a.id)
