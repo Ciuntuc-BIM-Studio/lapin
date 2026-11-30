@@ -335,12 +335,16 @@ public static class Slabs
     public static IReadOnlyList<Vec2> HoleContour(IModelView m, Entity opening) =>
         opening.Str("stairId") is { } stairId && m.Get(stairId) is { Class: IfcClass.Stair or IfcClass.Ramp } stair ? Stairs.StairBuilder.OpeningContour(m, stair) ?? [] : Contour(opening);
 
-    public static Entity AddOpening(IEdit edit, Entity slab, IReadOnlyList<Vec2> contour, IReadOnlyList<double>? rises = null)
+    /// <summary>
+    /// An opening in a floor from its outline; <paramref name="id"/> and <paramref name="name"/> keep the file's when
+    /// recognition has them (a free GlobalId: docs/spec-ifc.md, Golurile plăcilor).
+    /// </summary>
+    public static Entity AddOpening(IEdit edit, Entity slab, IReadOnlyList<Vec2> contour, IReadOnlyList<double>? rises = null, string? id = null, string? name = null)
     {
         var (pts, arcs) = rises != null ? ArcOutline.Check(contour, rises, "An opening") : ([.. CheckContour(contour)], null);
         var attrs = new JsonObject();
         SetOutline(attrs, pts, arcs);
-        var opening = new Entity(edit.NewId(), IfcClass.OpeningElement, "Floor opening", attrs, "OPENING");
+        var opening = new Entity(id is { Length: 22 } given && edit.Model.Get(given) == null ? given : edit.NewId(), IfcClass.OpeningElement, name is { Length: > 0 } n ? n : "Floor opening", attrs, "OPENING");
         edit.Add(opening);
         edit.AddRelation(new Relation(edit.NewId(), IfcClass.RelVoidsElement, slab.Id, [opening.Id]));
         return opening;
@@ -381,12 +385,16 @@ public static class Slabs
         var area = Area(slab) - OutlineHoles.Area(slab);
         var section = Section(m, slab);
         var width = section.Max(b => b.To) - section.Min(b => b.From);
-        if (BeamBlock.Of(m, slab) is { } bb)
+        var bb = BeamBlock.Of(m, slab);
+        if (bb != null)
             foreach (var q in BeamBlock.Quantities(bb, g, m, area * width)) yield return q;
         var net = g.Parts.Sum(p => Measure.Volume(p.Solid));
         // A shaped floor's gross volume is its shaped envelope's (the same as area × width when nothing steps or is held).
         var shaped = FloorSlopes.Has(slab);
         var gross = shaped && FloorSlopes.GrossVolume(slab, m) is { } gv ? gv : area * width;
+        // A beam-and-block floor's joists bear into the supports past its outline (#140): IFC's net is the floor's, within its gross
+        // (its own set, Lapin_BeamBlockQuantities, keeps all it builds).
+        if (bb != null) net = Math.Min(net - BeamBlock.BearingVolume(bb), gross);
         yield return new QuantitySet("Qto_SlabBaseQuantities",
         [
             new("Width", width, "LENGTH"),
@@ -418,5 +426,21 @@ public static class Slabs
             ], $"layer:{index}", name, material);
         }
         if (shaped) foreach (var q in FloorSlopes.Quantities(slab, g, m)) yield return q;
+    }
+}
+
+/// <summary>
+/// A floor's plain body for the IFC export's option (#140, <c>IfcExportOptions.FloorBody</c>): its whole thickness over its outline,
+/// an extrusion from its bottom when its top is flat, its shaped envelope's body when not.
+/// </summary>
+public sealed class SlabEnvelopes : IIfcEnvelopes
+{
+    public IfcEnvelope? EnvelopeOf(IModelView model, Entity element)
+    {
+        if (element.Class != IfcClass.Slab || Slabs.Envelope(element, model) is not { } body) return null;
+        if (FloorSlopes.Has(element)) return new IfcEnvelope(body);
+        var section = Slabs.Section(model, element);
+        var bottom = section.Min(b => b.From);
+        return new IfcEnvelope(body, Slabs.Top(model, element) + bottom, section.Max(b => b.To) - bottom);
     }
 }

@@ -125,14 +125,18 @@ sealed class JoineryDataSets : IIfcElementSets
             if (JoineryData.Parse(JoineryData.Get(model, element, "gValue")) is { } gv && gv <= 1) glazing.Add(new("SolarHeatGainTransmittance", "IFCNORMALISEDRATIOMEASURE", gv));
             yield return new IfcStandardSet("Pset_DoorWindowGlazingType", glazing);
         }
-        if (!JoineryData.Any(model, element)) yield break;
         var props = new List<IfcStandardProperty>();
-        if (JoineryData.Parse(JoineryData.Get(model, element, "uValue")) is { } u) props.Add(new("ThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", u));
-        if (element.Class == IfcClass.Window && Openings.SpecOf(model, element.Id) is { } spec && spec.Width * spec.Height > 1e-9)
+        if (JoineryData.Any(model, element))
         {
-            var glass = Joinery.Boxes(spec).Where(b => b.Role == "glass").Sum(b => (b.Max.X - b.Min.X) * (b.Max.Z - b.Min.Z));
-            if (glass > 0) props.Add(new("GlazingAreaFraction", "IFCNORMALISEDRATIOMEASURE", Math.Round(Math.Min(1, glass / (spec.Width * spec.Height)), 4)));
+            if (JoineryData.Parse(JoineryData.Get(model, element, "uValue")) is { } u) props.Add(new("ThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", u));
+            if (element.Class == IfcClass.Window && Openings.SpecOf(model, element.Id) is { } spec && spec.Width * spec.Height > 1e-9)
+            {
+                var glass = Joinery.Boxes(spec).Where(b => b.Role == "glass").Sum(b => (b.Max.X - b.Min.X) * (b.Max.Z - b.Min.Z));
+                if (glass > 0) props.Add(new("GlazingAreaFraction", "IFCNORMALISEDRATIOMEASURE", Math.Round(Math.Min(1, glass / (spec.Width * spec.Height)), 4)));
+            }
         }
+        // How it is worked, when its type's classification says it (decision 943): HasDrive, automatic or motorised.
+        if (Openings.SpecOf(model, element.Id)?.Classification?.OperationMode is { } mode) props.Add(new("HasDrive", "IFCBOOLEAN", mode == "automatic"));
         if (props.Count > 0) yield return new IfcStandardSet(element.Class == IfcClass.Door ? "Pset_DoorCommon" : "Pset_WindowCommon", props);
     }
 }

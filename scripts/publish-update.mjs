@@ -18,7 +18,8 @@
 // platform and kind of package (<target>-<arch>-<kind>.json, what the app asks
 // for), uploaded after its package; the installer's also as windows-x86_64-unknown.json, which
 // the portable zip's app asks for. The notes default to the commit subjects
-// since the version before (from the git history), shortened.
+// since the version before (from the git history), shortened; given or not, they are cut
+// to fit the update window of every build (scripts/update-notes.mjs, report 195).
 // --update-only: the update the installed apps find, the site's downloads left as they are.
 // Uploads go through ciuntucbimstudio-site/deploy/upload-downloads.sh (LAPIN_SITE_DIR).
 import { spawnSync } from 'node:child_process';
@@ -26,6 +27,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFile
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { manifestNotes } from './update-notes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -108,7 +110,7 @@ for (const file of files) {
   const manifest = join(work, `${kind.target}.json`);
   writeFileSync(manifest, JSON.stringify({
     version,
-    notes: await notesFor(version, kind.target),
+    notes: manifestNotes(await notesFor(version, kind.target), updateBase.startsWith('https://lapinbim.com') ? 'https://lapinbim.com/releases/' : null),
     pub_date: new Date().toISOString(),
     url: `${updateBase}/${encodeURIComponent(published)}`,
     signature: readFileSync(`${file}.sig`, 'utf8').trim(),

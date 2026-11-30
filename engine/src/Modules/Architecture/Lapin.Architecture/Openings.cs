@@ -37,7 +37,11 @@ public static class Openings
     /// Sill is over the wall's base whatever the opening's sill is measured from (forum topic 192, <see cref="OpeningSills"/>):
     /// <see cref="SillBase"/> is the finished floor's height over the base for one measured from it, else 0.
     /// </remarks>
-    public readonly record struct Placed(Entity Opening, Entity? Fill, JoinerySpec? Spec, double Along, double Sill, double Width, double Height, JoineryShape? Shape = null, double FillOffset = 0, double SillBase = 0)
+    /// <remarks>
+    /// <see cref="Drop"/> (GitHub #149, <see cref="OpeningSills.ReachKey"/>): how far a door's or window's hole was taken down below
+    /// its sill to the structure, the finished floor's height; it is in Sill, Height and FillOffset already, so the fill stands where it did.
+    /// </remarks>
+    public readonly record struct Placed(Entity Opening, Entity? Fill, JoinerySpec? Spec, double Along, double Sill, double Width, double Height, JoineryShape? Shape = null, double FillOffset = 0, double SillBase = 0, double Drop = 0)
     {
         /// <summary>Where the door or window stands, over the wall's base: the hole's sill, raised by its offset.</summary>
         public double FillSill => Sill + FillOffset;
@@ -146,8 +150,11 @@ public static class Openings
         // Over the finished floor (forum topic 192): raised by the floor's height over the wall's base, worked out now.
         var sillBase = OpeningSills.BaseOf(m, opening);
         var sill = OpeningSills.FromFinished(opening) ? opening.Num("sill") + sillBase : opening.Num("sill");
-        return new Placed(opening, fill, spec, opening.Num("along"), sill, width, height, fill == null ? BareShape(opening) : spec?.Shape,
-            spec == null ? 0 : opening.Num(FillOffsetKey), sillBase);
+        var offset = spec == null ? 0 : opening.Num(FillOffsetKey);
+        // Its hole down to the structure (GitHub #149): the finished floor's height below the door, which stays on the floor.
+        var drop = spec != null && OpeningSills.ReachesStructure(opening) ? Math.Clamp(sillBase, 0, Math.Max(0, sill)) : 0;
+        return new Placed(opening, fill, spec, opening.Num("along"), sill - drop, width, height + drop, fill == null ? BareShape(opening) : spec?.Shape,
+            offset + drop, sillBase, drop);
     }
 
     /// <summary>The head kinds a bare opening takes (decision 253): "round" is the semicircle.</summary>
@@ -321,7 +328,10 @@ public static class Openings
         if (Joinery.Problem(spec) is { } problem) throw new CommandException(problem);
         if ((type.Class == IfcClass.DoorType) != spec.IsDoor) throw new CommandException("A door type stays a door type, a window type a window type.");
         BayWindows.EnsureMaterials(edit, spec);
-        edit.Replace(type.With(name: spec.Name, attrs: TypeAttrs(spec)));
+        // What the configurator does not set stays (issue #141): the type's parameters, classification and the rest of its attributes.
+        var attrs = type.CloneAttrs();
+        foreach (var (k, v) in TypeAttrs(spec).ToList()) attrs[k] = v?.DeepClone();
+        edit.Replace(type.With(name: spec.Name, attrs: attrs));
         foreach (var fill in edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).ToList())
             if (OpeningOf(edit.Model, fill.Id) is { } opening && WallOf(edit.Model, opening.Id) is { } wall)
             {
@@ -446,9 +456,10 @@ public static class Openings
         // The wall's finished floor (its own, else its type's).
         var floor = finished && wall.Class == IfcClass.Wall ? OpeningSills.FinishedFloor(edit.Model, wall) : 0;
         // A door's or window's sill is its own: its opening's lies its offset under it (Openings.FillOffsetKey).
-        var s = sill is { } given ? given - (fillOrOpening.Class == IfcClass.OpeningElement ? 0 : placed.FillOffset) + (finished ? floor : 0)
-            : finished && wasFinished ? opening.Num("sill") + floor : placed.Sill;
-        CheckFits(edit.Model, wall, a, s, placed.Width, placed.Height, opening.Id);
+        // Its hole taken down to the structure (GitHub #149) is not in the stored sill: the offset and the sill without it.
+        var s = sill is { } given ? given - (fillOrOpening.Class == IfcClass.OpeningElement ? 0 : placed.FillOffset - placed.Drop) + (finished ? floor : 0)
+            : finished && wasFinished ? opening.Num("sill") + floor : placed.Sill + placed.Drop;
+        CheckFits(edit.Model, wall, a, s, placed.Width, placed.Height - placed.Drop, opening.Id);
         var attrs = opening.CloneAttrs();
         attrs["along"] = a;
         attrs["sill"] = finished ? s - floor : s;
@@ -678,7 +689,7 @@ public static class Openings
         parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map));
         parts.AddRange(dressing.Parts());
         // A curved wall's door or window has no facade dressings (shutters, a grille, a box, a canopy: flat pieces), so none in plan either.
-        return new ElementGeometry(parts, Symbol(spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy]);
+        return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy]);
     }
 
     /// <summary>A plan's cut (over the storey's level) over a door's or window's bottom, its wall's base offset counted.</summary>
@@ -700,7 +711,7 @@ public static class Openings
         if (BayWindows.Projecting(spec)) return BayPlan(spec, wall, f, p, sx, sy, below);
         // No dressings (or a curved wall, which takes no facade dressings: forum topic 288): nothing of its symbol depends on the cut.
         if (PathCurve.Of(wall) is { IsArc: true } || !DressingPlan(spec, f.YMax - f.YMin, below).Any()) return null;
-        return Symbol(spec, f, p, sx, sy, true, Joinery.WindowSwing(m), fill.Str("openMode") ?? "auto", below);
+        return Symbol(m, spec, f, p, sx, sy, true, Joinery.WindowSwing(m), fill.Str("openMode") ?? "auto", below);
     }
 
     /// <summary>The joinery's boxes as parts, one per role, each in its material (by name, report #76) or the type's colour for the part.</summary>
@@ -727,7 +738,7 @@ public static class Openings
         var sy = fill.Bool("flipSide") ? -1 : 1;
         Vec3 Map(double x, double y, double z) => f.At(p.Along + sx * x, f.Centre - sy * y, p.FillSill + z);
         var openMode = fill.Str("openMode") ?? "auto";
-        return new ElementGeometry([.. BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open"), Map)], Symbol(spec, f, p, sx, sy, false, Joinery.WindowSwing(m), openMode, PlanCut - p.FillSill), [f.At(p.Along, f.Centre, 0).Xy]);
+        return new ElementGeometry([.. BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open"), Map)], Symbol(m, spec, f, p, sx, sy, false, Joinery.WindowSwing(m), openMode, PlanCut - p.FillSill), [f.At(p.Along, f.Centre, 0).Xy]);
     }
 
     /// <summary>The colour of a part of a door's or window's body by its role: its material's, else the type's for the part.</summary>
@@ -1257,7 +1268,7 @@ public static class Openings
     /// leaves open at 90° with their arcs), in the wall's frame, mirrored with
     /// the occurrence.
     /// </summary>
-    static List<PlanItem> Symbol(JoinerySpec spec, WallFrame f, Placed p, int sx, int sy, bool dressed, string windowSwing, string openMode, double cutOverSill)
+    static List<PlanItem> Symbol(IModelView m, JoinerySpec spec, WallFrame f, Placed p, int sx, int sy, bool dressed, string windowSwing, string openMode, double cutOverSill)
     {
         var o = new List<PlanItem>();
         Vec2 P(double x, double y) => f.Start + f.Dir * (p.Along + sx * x) + f.Left * (f.Centre - sy * y);
@@ -1269,12 +1280,23 @@ public static class Openings
         o.Add(new PlanItem("symbol", false, [P(half, -depth / 2), P(half, depth / 2)]));
         // The symbol engine's plan (docs/simboluri-tamplarie.md): the frame cut, the glass, a door's leaves and their arcs; once
         // for each level a view may draw it at (decision 405: LOD 100 the opening and its swing, 200 simplified, 300 and up whole).
+        // A level the type gives a symbol of the user's draws that one instead (decision 943), mirrored with the element.
         foreach (var level in new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine })
-            foreach (var st in JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode))
+            foreach (var st in JoineryTaxonomy.PlanAt(m, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode, sillsApart: dressed)).Strokes)
                 o.Add(new PlanItem(st.Weight == "cut" ? "heavy" : st.Dashed ? "dashed" : "symbol", st.Closed, st.Pts.Select(q => P(q.X, q.Y)).ToList(), level, level));
         // A door's threshold seen under the cut, when its type asks for it (forum topic 204): at LOD 200 and up.
         foreach (var st in JoinerySymbols.ThresholdPlan(spec, depth))
             o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium));
+        // The sills seen under the cut where the body has them (GitHub issue #153): the detailed ones at LOD 300 and up (the plain
+        // boards the symbol engine draws there), from LOD 200 with the boards too when the type asks for it.
+        if (dressed)
+        {
+            foreach (var st in JoinerySymbols.SillsPlan(spec, depth))
+                o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Fine));
+            if (spec.SillsInPlan == true)
+                foreach (var st in JoinerySymbols.SillsPlan(spec, depth, boards: true))
+                    o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium, PlanDetail.Medium));
+        }
         // The dressings seen in plan: what crosses the cut (shutters, a grille) cut, a window box below it seen, a canopy above it overhead.
         if (dressed)
             foreach (var (kind, x0, x1, y0, y1) in DressingPlan(spec, depth, cutOverSill))

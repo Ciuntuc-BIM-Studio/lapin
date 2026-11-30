@@ -3,7 +3,7 @@ using Lapin.Host;
 using Lapin.Platform;
 using Lapin.Protocol;
 
-// The local engine. Started by the desktop shell (or by `pnpm dev`):
+// The local engine. Started by the desktop shell (or by `pnpm dev`), or without a window to run a job (--run, HeadlessRun):
 //   Lapin.Host --product <product.json> --modules-dir <dir> [--user-dir <dir>] [--port auto|N] [--parent-pid <pid>] [--python-dir <dir>]
 // It listens on 127.0.0.1 only: without a port of its own (auto, 0 or none: the desktop app's) on the first free of
 // 14912, 14913, … (EnginePort); with --port N on N, exactly. It prints one line the shell waits for:
@@ -17,6 +17,28 @@ string Arg(string name, string? fallback = null)
 
 var product = ModuleLoader.ReadProduct(Arg("--product"));
 var modules = ModuleLoader.Load(Arg("--modules-dir"), product.Modules);
+
+// Without a window (docs/headless-run.md): --run <job.json | -> [--out <answer.json>] opens a project, runs the job's steps,
+// answers and ends; no port, no recovery journal, nothing kept in a user folder (the run's own temporary one, removed after).
+if (Array.IndexOf(args, "--run") >= 0)
+{
+    var scratch = Path.Combine(Path.GetTempPath(), $"lapin-run-{Guid.NewGuid():N}");
+    Directory.CreateDirectory(scratch);
+    try
+    {
+        Views.UseProduct(product);
+        PointCloudLinks.CacheDir = Path.Combine(scratch, "PointClouds");
+        Lapin.Package.PackageBases.Folder = Path.Combine(scratch, "bases");
+        // A copy of the project opened (what a save carries over) is not needed: the job saves only with saveAs, from the session.
+        Lapin.Package.PackageBases.MaxCopy = 0;
+        var headless = new Session(ModuleCatalog.Create(modules), product);
+        return await HeadlessRun.RunFile(headless, Arg("--run"), Arg("--out", "") is { Length: > 0 } outPath ? outPath : null);
+    }
+    finally
+    {
+        try { Directory.Delete(scratch, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}
 var port = EnginePort.Parse(Arg("--port", "auto"));
 var parentPid = int.Parse(Arg("--parent-pid", "0"));
 // The user's own data on this computer: the recovery journals and the project templates. The shell passes its app data folder.
@@ -28,10 +50,27 @@ PointCloudLinks.CacheDir ??= Path.Combine(userDir, "PointClouds");
 // those of Lapins that ended, which no journal starts from, go (before this session's first is taken).
 Lapin.Package.PackageBases.Folder ??= Path.Combine(userDir, "recovery", "bases");
 Lapin.Package.PackageBases.Sweep(new FileJournalStore(Path.Combine(userDir, "recovery")).Starts());
-var session = new Session(ModuleCatalog.Create(modules), product);
+// Extension modules (docs/plan-extension-modules.md §2.1): after the product's, each checked whole (the store's signature, every file's
+// hash, its contract and requirements) and loaded into its own context; one that fails, or whose Register throws, is turned off with why,
+// and the engine starts.
+var extensionHost = new ExtensionHostInfo(Path.Combine(userDir, "extensions"), StoreKeys.All,
+    product.Modules.Append(CoreModule.ModuleId).ToHashSet(), ModuleLoader.Apis(Arg("--modules-dir"), product.Modules),
+    Directory.Exists(Arg("--modules-dir")) ? Directory.EnumerateDirectories(Arg("--modules-dir")).Select(Path.GetFileName).OfType<string>().ToHashSet() : null);
+List<ExtensionState> extensions;
+try { extensions = ExtensionLoader.Load(extensionHost); }
+catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"lapin: extension modules not loaded: {e.Message}");
+    extensions = [];
+}
+var catalog = ModuleCatalog.Create(modules, extensions.Where(x => x.Module != null).Select(x => x.Module!), (m, e) => ExtensionLoader.Failed(extensions, m, e));
+// The modules an extension brought are marked, so the projects saved here name their extension (docs/plan-extension-modules.md §4.4).
+foreach (var x in extensions.Where(x => x.Module != null && catalog.Modules.Any(m => m.Id == x.Module.Id))) catalog.MarkExtension(x.Module!.Id, x.Id, x.Version);
+foreach (var x in extensions.Where(x => x.Problem != null)) Console.Error.WriteLine($"lapin: extension {x.Id} {x.Version} not loaded: {x.Problem}");
+var session = new Session(catalog, product);
 using var recovery = new Recovery(userDir, session);
 
-var hub = new EngineHub(session, PackageFiles.Create(), recovery, userDir);
+var hub = new EngineHub(session, PackageFiles.Create(), recovery, userDir) { Extensions = new ExtensionInstaller(extensionHost, extensions) };
 // The lapinbim package the Script panel's Python runs (docs/plan-python-scripting.md): named, else beside the modules (the app's resources/python), else the checkout's python/.
 hub.ModulesDir = Arg("--modules-dir");
 hub.Scripts.PackageDir = Arg("--python-dir", "") is { Length: > 0 } pythonDir ? pythonDir : ScriptHost.FindPackage(Arg("--modules-dir"));
@@ -51,6 +90,18 @@ WebApplication Build(int listenPort)
         EngineHub.AllowedHost(ctx.Request.Host.Host, ctx.Request.Host.Port, listenPort)
         && EngineHub.Classify(ctx.Request.Headers.Origin.ToString(), out _) == EngineHub.OriginKind.Own
             ? Results.Json(hub.Hello()) : Results.StatusCode(403));
+    // A browser sign-in's answer (RFC 8252 §7.3: the server sends the browser back to this loopback address with the code, or an
+    // error, and the state it was given; Lapin.Protocol.BrowserSignIn). Taken only for a sign-in this engine started; nothing of it logged.
+    web.MapGet("/oauth/callback", (HttpContext ctx) =>
+    {
+        var q = ctx.Request.Query;
+        string? One(string k) => q[k].Count == 1 ? q[k].ToString() : null;
+        var (_, page) = Lapin.Protocol.BrowserSignIn.Arrive(One("state"), One("code"), One("error"), One("error_description"), One("iss"));
+        ctx.Response.Headers.CacheControl = "no-store";
+        ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
+        ctx.Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'";
+        return Results.Content(page, "text/html; charset=utf-8");
+    });
     web.Map("/ws", async ctx =>
     {
         if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
@@ -72,6 +123,13 @@ var bound = started.Port;
 hub.Port = bound;
 hub.Scripts.Port = bound;
 app.Lifetime.ApplicationStopping.Register(hub.Scripts.Dispose);
+// The browser sign-in's answer comes back here, on this engine's own port; the server's page opens in the system's browser.
+Lapin.Protocol.BrowserSignIn.CallbackUrl = $"http://127.0.0.1:{bound}/oauth/callback";
+Lapin.Protocol.BrowserSignIn.OpenBrowser = url =>
+{
+    if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("https" or "http")) return;
+    Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
+};
 Console.WriteLine($"LAPIN_HOST_READY {{\"port\":{bound}}}");
 Console.Out.Flush();
 
@@ -100,3 +158,5 @@ _ = Task.Run(async () =>
 });
 
 await app.WaitForShutdownAsync();
+
+return 0;

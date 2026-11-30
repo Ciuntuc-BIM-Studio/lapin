@@ -212,6 +212,12 @@ Implicit, un plan desenează o piesă ca pe corpul ei văzut de sus. Un tip poat
 
 ![O canapea dintr-un model propriu, în plan, desenată de simbolul ei](shots/furniture-plan-symbol.webp)
 
+### O mască sub piesă
+
+O piesă de mobilier sau un obiect sanitar ascunde în plan ce e sub el: hașura finisajului de pardoseală al camerei și hașura suprafeței planșeului se opresc la conturul lui, în loc să treacă prin pat, masă sau vasul WC. Conturul e al piesei, din simbolul ei în plan (corpul văzut de sus sau simbolul tău): linia exterioară când una cuprinde tot simbolul, altfel cea mai mică formă din jurul lui. Planșele, PDF-ul și DXF-ul îl tipăresc la fel, fiindcă motorul le desenează pe toate. Culoarea unei camere rămâne sub piesă.
+
+E **Mască sub mobilier** din stilul vederii (**Vedere → Setările vederii** pentru o vedere, **Gestionare → Stiluri de vedere** pentru toate vederile unui stil): pornită în fiecare stil al unui proiect nou. Un proiect făcut înainte de această opțiune își păstrează planurile cum erau, cu masca oprită în fiecare stil: bifeaz-o ca să mascheze. În **Tipuri de mobilier**, **Mască în plan** o oprește pentru un tip (hașura se vede prin el, ca înainte), iar **Umplere în plan** umple conturul piesei cu o culoare aleasă de tine, sub liniile ei.
+
 ## Obiecte sanitare
 
 Grupul **Sanitare** din tabul **Interior** are **Obiect sanitar**: aceeași unealtă de plasare, pusă pe obiectele sanitare, pe care bara le arată sub **Sanitare**:

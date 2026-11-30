@@ -184,6 +184,14 @@ const wallTopOf = (t, id) => t.page.evaluate(async (id) => (await import('/src/e
 
 /** Selects an element, as a click on it does. */
 const select = (t, id) => t.ui({ selection: id, selected: [id] });
+/** One of the Properties panel's side tabs (forum topic 296): model, view (2D / View), data (Data / Info) or plan (4D / 5D). */
+/** The Properties panel's Model tab: its Advanced group (auto-join, array, group…) opened if it is folded. */
+const propsAdvanced = async (t) => {
+  await propsTab(t, 'model');
+  const group = t.page.locator('aside.props [data-group=modelAdvanced]').first();
+  if (await group.count() && (await group.getAttribute('class') ?? '').includes('closed')) { await group.locator('.sect-head').click(); await t.wait(300); }
+};
+const propsTab = async (t, id) => { await t.page.locator(`[data-testid=props-tab-${id}]`).first().click(); await t.wait(300); };
 
 /**
  * A stand-in for Ollama on this computer, for the assistant's scene: its model list, and a chat that
@@ -734,6 +742,7 @@ export const scenes = [
       t.expect(await t.page.locator('[data-field=wall-length]').count() === 1 && await t.page.locator('[data-field=wall-thickness]').count() === 1, 'the wall\'s length and thickness are fields');
       await t.shot('wall-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
       // Each end joining by itself or not (the forum's topic #50, decision 546): two toggles, on for a drawn wall.
+      await propsAdvanced(t);
       const autoEnd = t.page.locator('aside.props [data-action=auto-join-end]');
       t.expect(await autoEnd.count() === 1 && await autoEnd.isChecked(), 'a drawn wall\'s end joins automatically');
       await autoEnd.click();
@@ -2038,6 +2047,37 @@ export const scenes = [
       await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 1.2, pitch: -0.15, distance: 2.6, target: { x: 2, y: 0, z: 1.5 } }, false));
       await t.wait(1500);
       await t.shot('joinery-profiles-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // Door and window styles (forum topic 313, decision 943): a type's classification kept apart from its geometry, and a
+    // plan symbol of the user's at LOD 100 beside Lapin's at 200 and 300, previewed by the engine.
+    id: 'joinery-style-manager',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const door = (await t.nodes()).find((n) => n.type === 'IfcDoorType');
+      t.expect(door, 'the house has a door type');
+      const sym = await t.cmd('symbols.create', { name: 'Door, massing', def: { scale: 'model', category: 'other', items: [
+        { type: 'rect', x: -450, y: 0, w: 900, h: 900 },
+      ] } });
+      await t.cmd('architecture.setJoineryStyle', { id: door.id, representations: { plan: [{ name: 'Massing', symbol: sym.id, lods: [100] }] } });
+      await t.tool('architecture.joineryStyles');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator(`[data-style-type="${door.name}"]`).click();
+      await t.wait(500);
+      await dialog.locator('select[data-field=style-subtype]').selectOption('D-05');
+      await dialog.locator('select[data-field=style-operation-mode]').selectOption('automatic');
+      await dialog.locator('[data-action=style-apply]').click();
+      await t.wait(800);
+      const after = (await t.nodes()).find((n) => n.id === door.id);
+      t.expect(after?.props?.spec?.classification?.subtype === 'D-05', 'the door type keeps its own classification');
+      t.expect(await dialog.locator('[data-preview-lod="100"] figcaption').innerText().then((x) => x.includes('Massing')), 'LOD 100 draws the user\'s symbol');
+      await t.shot('joinery-style-manager', { of: '.dialog', pad: 0 });
+      // A door opening has no operation mode: the field goes.
+      await dialog.locator('select[data-field=style-family]').selectOption('opening');
+      t.expect(await dialog.locator('select[data-field=style-operation-mode]').count() === 0, 'an opening has no operation mode');
     },
   },
   {
@@ -4400,7 +4440,9 @@ export const scenes = [
       // A rafter selected: its haunches in Properties, and its hall opened again from there.
       await select(t, rafter.id);
       await t.wait(1000);
+      await propsTab(t, 'data');
       t.expect(await t.page.locator('select[data-field=steel-haunch-start-kind]').inputValue() === 'plates', 'the rafter shows its haunches');
+      await t.page.locator('select[data-field=steel-haunch-start-kind]').scrollIntoViewIfNeeded();
       await t.shot('steel-hall-props', { of: 'aside.props', pad: 0, maxHeight: 760 });
       await t.page.locator('[data-field=steel-edit-hall]').click();
       await t.wait(1000);
@@ -4459,6 +4501,7 @@ export const scenes = [
       // The eaves selected: its parameters and parts in Properties.
       await select(t, eaves.id);
       await t.wait(1200);
+      await propsTab(t, 'model');
       t.expect(await t.page.locator('[data-field=steel-node]').count() > 0, 'the connection shows in Properties');
       t.expect(await t.page.locator('[data-field=node-parts] dt').count() >= 4, 'its plates, bolts, welds and weight');
       await t.page.locator('select[data-field=node-cols]').selectOption('4');
@@ -6301,6 +6344,7 @@ export const scenes = [
       await t.wait(800);
       await select(t, walls[0]);
       await t.until(async () => (await t.page.locator('aside.props').getByText('Graphics in this view…').count()) >= 1, 'Properties offers Graphics in this view');
+      await propsTab(t, 'view');
       await t.wait(500);
       await t.shot('element-graphics-properties', { of: 'aside.props', pad: 0, maxHeight: 560 });
       await t.ui({ dialog: 'elementGraphics' });
@@ -6547,6 +6591,7 @@ export const scenes = [
       // A bar's releases and extremes in its properties.
       await select(t, beams[0]);
       await t.wait(600);
+      await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-field=release-i]').count() === 1, 'a beam has its releases in its properties');
       await t.shot('analysis-bar', { of: 'aside.props', pad: 0, maxHeight: 700 });
       await t.page.locator('[data-field=release-i]').selectOption('pinned');
@@ -6613,6 +6658,7 @@ export const scenes = [
       // A beam's checks and its design values in its properties.
       await select(t, beams[0]);
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) > 0, 'a beam lists its checks in its properties');
+      await propsTab(t, 'data');
       await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
       await t.shot('analysis-design', { of: '[data-group=analysisChecks]', pad: 6 });
       await t.page.locator('[data-testid=design-own-llt]').fill('3');
@@ -6675,6 +6721,7 @@ export const scenes = [
       await t.ui({ dialog: null });
       await select(t, footings[0]);
       await t.wait(800);
+      await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=support-section]').count() === 1, 'a footing has its Analysis support in its properties');
       await tallShot(t, 'analysis-support', '[data-testid=support-section]', { height: 1500, pad: 8 });
       // A bar's direction.
@@ -6722,6 +6769,8 @@ export const scenes = [
       // The column's own properties: k·L, the αcr length and which one is used.
       await t.ui({ dialog: null });
       await select(t, left);
+      await t.wait(500);
+      await propsTab(t, 'data');
       await t.until(async () => (await t.page.locator('[data-testid=design-lengths]').count()) > 0, 'a column shows its buckling lengths in its properties');
       t.expect(await t.page.locator('[data-testid=design-own-bucklingLengths]').count() === 1, 'a column can choose its own source');
       await tallShot(t, 'analysis-lcr-props', '[data-testid=design-lengths]', { height: 2600, pad: 8 });
@@ -8550,6 +8599,7 @@ export const scenes = [
       // Several selected: a phase chosen in the panel goes to each of them (only the first took it before).
       await t.ui({ selection: walls[1], selected: [walls[3], walls[1]] });
       await t.wait(400);
+      await propsTab(t, 'plan');
       const created = t.page.locator('aside.props [data-field=phase-created]');
       t.expect(await created.count() === 1, 'the properties panel shows the phases of the walls selected');
       await created.selectOption('existing');
@@ -10500,6 +10550,7 @@ export const scenes = [
       t.expect(await section.locator('[data-testid=thermal-u]').count() === 1, 'its U-value is worked out from the layers');
       t.expect(await section.locator('[data-testid=thermal-indicative]').count() >= 1, 'the λ taken by name is marked indicative');
       t.expect(await section.locator('[data-field=thermal-case]').count() === 1, 'the heat-flow case can be chosen');
+      await propsTab(t, 'data');
       await section.scrollIntoViewIfNeeded();
       await t.shot('thermal-section', { of: '[data-testid=thermal-section]', pad: 8 });
       await section.locator('[data-field=thermal-settings]').click();
@@ -12395,6 +12446,7 @@ export const scenes = [
       t.expect(floors.length === 4 && floors.every((f) => f.props.contour.length === 5), 'every instance takes the new outline');
       await t.ui({ selected: [last.id], selection: last.id });
       await t.wait(500);
+      await propsAdvanced(t);
       await t.page.locator('[data-testid=group-component]').waitFor({ timeout: 5000 });
       await t.shot('component-properties', { of: 'aside.props', pad: 0, maxHeight: 520 });
       await t.ui({ selected: [], selection: null });
@@ -13226,8 +13278,14 @@ export const scenes = [
         await panel.locator('[data-action=script-tab-recorder]').click();
         await panel.locator('[data-action=script-record]').click();
         await t.until(async () => (await panel.locator('[data-action=script-record-stop]').count()) > 0, 'the recorder records');
-        // The panel closed while drawing (it would cover the plan): the recorder goes on.
-        await page.evaluate(async () => (await import('/src/modules/scripting/store.ts')).closePanel());
+        // The panel closed while drawing (it would cover the plan): the recorder goes on. The notebook is a pane beside the
+        // view (0a8709915), so its pane closes too and the plan has the whole width again.
+        await page.evaluate(async () => {
+          const ui = await import('/src/app/store.ts');
+          const at = ui.useUi.getState().panes.findIndex((p) => p.view === 'scripting');
+          if (at >= 0) ui.closePane(at);
+          (await import('/src/modules/scripting/store.ts')).closePanel();
+        });
         await t.wait(300);
         // Two walls drawn in the plan, as a user draws them: start, a corner, the end.
         await t.tool('architecture.wall');
@@ -13425,7 +13483,7 @@ export const scenes = [
       t.expect(await t.page.getByRole('menuitem', { name: 'Forum', exact: true }).count() === 1 && await t.page.getByRole('menuitem', { name: 'Ask on the forum…' }).count() === 1, 'the help menu opens the forum and a new topic on it');
       await t.page.locator('[data-menu-sub="Language"]').click();
       await t.wait(200);
-      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao, Simplified Chinese, Greek, Swedish and Thai');
+      t.expect((await t.page.locator('.menu-langs button').allTextContents()).join(' ') === 'English Română Español Deutsch Français Dansk Italiano Polski Português ພາສາລາວ 简体中文 Ελληνικά Svenska ไทย Русский Українська Lietuvių', 'the help menu offers the interface in English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian and Lithuanian');
       await t.page.getByRole('menuitem', { name: 'About Lapin…' }).click();
       await t.wait(200);
       t.expect(await t.page.getByText('Helpware', { exact: true }).count() > 0, 'About Lapin says what helpware means');
@@ -14293,6 +14351,7 @@ export const scenes = [
       await t.ui({ selection: b1, selected: [b1] });
       await t.wait(1000);
       t.expect(await page.locator('aside.props [data-field=rebar-set]').count() === 1, 'a set has its property section');
+      await propsTab(t, 'data');
       await t.shot('rebar-set-properties', { of: 'aside.props [data-field=rebar-set]', pad: 6 });
       await t.ui({ selection: null, selected: [], keyPlan: true });
     },
@@ -14461,6 +14520,7 @@ export const scenes = [
       const copy = (await columns()).find((x) => x.id !== column);
       await t.ui({ selection: copy.id, selected: [copy.id] });
       await t.wait(800);
+      await propsAdvanced(t);
       t.expect(await page.locator('[data-testid=array-title]').count() === 1, 'a copy shows its Array section');
       await page.locator('aside.props dl.fields dt:text-is("Copies") + dd input').fill('8');
       await page.keyboard.press('Enter');
@@ -14505,6 +14565,7 @@ export const scenes = [
       const copy = (await columns()).find((x) => x.id !== column);
       await t.ui({ selection: copy.id, selected: [copy.id] });
       await t.wait(800);
+      await propsAdvanced(t);
       t.expect(await page.locator('[data-testid=array-title]').count() === 1, 'a copy shows its Array section');
       await page.locator('aside.props dl.fields dt:text-is("Columns") + dd input').fill('5');
       await page.keyboard.press('Enter');
@@ -14539,6 +14600,7 @@ export const scenes = [
       const copy = (await drafts()).find((x) => x.id !== rect);
       await t.ui({ selection: copy.id, selected: [copy.id] });
       await t.wait(800);
+      await propsAdvanced(t);
       t.expect(await page.locator('[data-testid=array-title]').count() === 1, 'a drafted copy shows its Array section');
       await page.locator('aside.props dl.fields dt:text-is("Copies") + dd input').fill('5');
       await page.keyboard.press('Enter');
@@ -15194,6 +15256,7 @@ export const scenes = [
       await select(t, second.id);
       await t.wait(800);
       t.expect(await page.locator('[data-testid=symbol-section]').count() === 1, 'Properties has the symbol\'s section');
+      await propsTab(t, 'view');
       await page.locator('[data-field=sym-attr-no]').fill('A7');
       await page.locator('[data-field=sym-attr-no]').press('Enter');
       await t.wait(800);
@@ -15237,6 +15300,7 @@ export const scenes = [
       // Exploding: back to drafting.
       await select(t, second.id);
       await t.wait(500);
+      await propsTab(t, 'view');
       await page.locator('[data-field=sym-explode]').click();
       await t.wait(900);
       t.expect((await t.nodes()).filter((n) => n.props.predefinedType === 'SYMBOL').length === 2, 'Explode turned one symbol back into drafting');
@@ -16338,6 +16402,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [walls[0]], name: 'Studs', kind: 'number', value: 0 });
       await select(t, walls[0]);
       await t.wait(700);
+      await propsTab(t, 'data');
       const sw = t.page.locator('[data-param-formula-switch=Studs]');
       if (await sw.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await sw.click();
@@ -16370,6 +16435,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [room], name: 'Room index', kind: 'text', value: '' });
       await select(t, room);
       await t.wait(700);
+      await propsTab(t, 'data');
       const sw = t.page.locator('[data-param-formula-switch="Room index"]');
       if (await sw.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await sw.click();
@@ -16397,6 +16463,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [room], name: 'Flat', kind: 'number', value: 3 });
       await select(t, room);
       await t.wait(700);
+      await propsTab(t, 'data');
       const open = t.page.locator('[data-action=fields-inspector]');
       if (await open.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await open.first().click();
@@ -16672,6 +16739,7 @@ export const scenes = [
       await t.cmd('params.setDef', { def: { name: 'Fire compartment', kind: 'choice', pset: 'Lapin_Fire', options: ['A', 'B', 'C'], description: 'The compartment an element belongs to' } });
       await t.ui({ selection: wall, selected: [wall] });
       await t.wait(600);
+      await propsTab(t, 'data');
       await page.waitForSelector('[data-group=classification]', { timeout: 10_000 });
       t.expect(await page.locator('[data-class-ref=Uniclass]').count() === 1, 'the wall shows its Uniclass code');
       await page.locator('[data-group=classification]').scrollIntoViewIfNeeded();
@@ -17763,6 +17831,7 @@ export const scenes = [
       await select(t, wall);
       await t.wait(1200);
       t.expect(await t.page.locator('[data-grip=hatchOrigin]').count() === 1, 'the hatch origin grip shows in a plan');
+      await propsTab(t, 'view');
       await t.page.locator('[data-testid=hatch-origin]').scrollIntoViewIfNeeded();
       await t.shot('hatch-origin-panel', { of: '[data-testid=hatch-origin]', pad: 10 });
       await t.fit();
@@ -18065,6 +18134,24 @@ export const scenes = [
       t.expect(await state('water') === 'requested', 'a requested document stands for the water item');
       t.expect(await state('sewerage') === 'missing', 'the sewerage item is still missing');
       await t.shot('reference-checklist', { of: '.dialog', pad: 0 });
+      // The checklist offered, the project's own: an item added in Folders and types → Checklist, and saved.
+      await t.page.locator('[data-testid=refs-open-settings]').click();
+      await t.page.locator('[data-testid=refs-settings-checklist]').click();
+      await t.page.waitForSelector('[data-testid=refs-checklist-offered]', { timeout: 10_000 });
+      const offered = await t.page.locator('[data-testid=refs-checklist-offered] tbody tr').count();
+      const answers = t.page.listeners('dialog');
+      t.page.removeAllListeners('dialog');
+      t.page.once('dialog', (d) => void d.accept(t.lang === 'ro' ? 'Aviz drumuri județene' : 'County roads permit'));
+      await t.page.locator('[data-testid=refs-checklist-add]').click();
+      await t.wait(300);
+      for (const l of answers) t.page.on('dialog', l);
+      t.expect(await t.page.locator('[data-testid=refs-checklist-offered] tbody tr').count() === offered + 1, 'the new item is on the list offered');
+      await t.page.locator('[data-testid=refs-save-checklist]').click();
+      await t.wait(800);
+      t.expect(await t.page.evaluate(async () => (await (await import('/src/engine/session.ts')).query('references.types', {})).checklist.length) === offered + 1, 'the project keeps its own list');
+      await t.shot('reference-checklist-offered', { of: '[data-testid=refs-settings]', pad: 6 });
+      await t.page.locator('[data-testid=refs-open-settings]').click();
+      await t.wait(300);
       // The list, with the permit's badge.
       await t.page.locator('[data-testid=refs-tab-details]').click();
       await t.page.locator('[data-folder=permits]').first().locator('button.refs-name').click();
@@ -18122,6 +18209,9 @@ export const scenes = [
       t.expect(await t.page.locator(`[data-field="issue-ref-${water}"]`).isChecked(), 'the permits folder ticks the water permit');
       t.expect(await t.page.locator(`[data-field="issue-ref-${fire}"]`).isDisabled(), 'the permit asked for has no file: it cannot go');
       t.expect((await t.page.locator('[data-field=issue-references-list]').innerText()).includes('2'), 'two reference documents go with the issue');
+      // The names the reference files will have in the issue (the names' preview follows the choice a moment later).
+      await t.page.waitForSelector('[data-field=issue-references-names] code', { timeout: 10_000 });
+      t.expect((await t.page.locator('[data-field=issue-references-names]').innerText()).includes('.pdf'), 'the files\' names in the issue are listed');
       await t.page.locator('[data-field=issue-references-list]').scrollIntoViewIfNeeded();
       await t.shot('issue-references', { of: '.dialog .cde-sheets', pad: 6 });
       await t.page.locator('.dialog-head button[title=Close]').click(); await t.wait(300);

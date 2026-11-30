@@ -98,7 +98,7 @@ When no ready-made shape fits, draw the stair as Revit does. **Architecture → 
 
 As you draw, the side form shows what the lines make: the risers (those drawn, and how many the height asks), the riser and the tread, the width and the landings, or what is wrong. A wide gap between two risers becomes a **landing**; curved sides (arcs) give winders that fan round the curve. If some numbers fall outside the stair type's rules, the stair's **Checks** say which.
 
-**Finish sketch** makes the stair in one undo step, or says why it cannot (the board stays open); **Cancel** drops the sketch. The stair is then like any other: its plan symbol is cut at the cut plane, it gets its railings, the opening in the floor above, its quantities and its IFC.
+**Finish sketch** makes the stair in one undo step, or says why it cannot (the board stays open); **Cancel** drops the sketch. The stair is then like any other: its plan symbol is cut at the cut plane, it gets its railings, the opening in the floor above, its quantities and its IFC. Built as a **Waist slab under the steps** (its type's **Construction**), it stands on an inclined slab of the waist's thickness under the steps, as a flight of its type's shape does; its landings are flat slabs.
 
 ![The stair in plan](shots/stair-sketch-plan.webp)
 

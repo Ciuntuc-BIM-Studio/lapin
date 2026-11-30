@@ -31,8 +31,11 @@ public sealed record ForeignFill(string GlobalId, string IfcClass, string? Name,
     // Its material per part (report #76): its IfcMaterialConstituentSet's constituents (or its type's), each its name and its material's.
     IReadOnlyList<(string Name, string Material)>? Constituents = null);
 
-/// <summary>An opening that voids a foreign element: its body as prisms, and its fill when it has one.</summary>
-public sealed record ForeignOpening(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, ForeignFill? Fill);
+/// <summary>
+/// An opening that voids a foreign element: its body as prisms, and its fill when it has one.
+/// <see cref="Partial"/>: the prisms are not all of its body (an item of it gives none).
+/// </summary>
+public sealed record ForeignOpening(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, ForeignFill? Fill, bool Partial = false);
 
 /// <summary>
 /// A foreign IFC element offered to the modules, with everything the file
@@ -64,6 +67,8 @@ public sealed record ForeignElement(
     /// ends trimmed or mitred): the outline first, then its holes.
     /// </summary>
     IReadOnlyList<IReadOnlyList<Vec2>>? Footprint = null,
+    /// <summary>The file also voids it with what <see cref="Openings"/> does not hold (an IfcVoidingFeature, an IfcOpeningStandardCase).</summary>
+    bool OtherVoids = false,
     /// <summary>
     /// The element as its program describes it, when that says more than its body (Archicad's parameters, decision 882 A4): a
     /// roof's pivot polygon and planes (<c>{kind: "roof", contour, edges: [{kind, pitch, overhang, cut}], level, layers}</c>), a
@@ -105,6 +110,12 @@ public sealed class RecognitionContext(IServices services)
     public Dictionary<string, int> Skipped { get; } = [];
 
     public void Skip(string reason) => Skipped[reason] = Skipped.GetValueOrDefault(reason) + 1;
+
+    /// <summary>Whether the fidelity gate enforces: what differs from the file comes back as its reference.</summary>
+    public bool GateEnforced { get; init; }
+
+    /// <summary>The elements a recogniser keeps references (their GlobalIds), not to be tried again from their triangles.</summary>
+    public HashSet<string> Kept { get; } = [];
 
     /// <summary>
     /// Whether a column or beam whose section is none of the parametric ones (a steel profile, a shaped concrete section) is

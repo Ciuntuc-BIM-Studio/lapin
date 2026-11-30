@@ -68,11 +68,13 @@ Lapin ships real-size patterns: facing brick in three formats (240 × 63, 240 ×
 
 ### Hatch origin
 
-A real-size pattern starts its courses at the element's base, so the bricks of one wall run on into the next. To start them elsewhere, select the element: **Hatch origin** in the properties panel takes two lengths, along the element and up from its base, and **automatic** is the base.
+A real-size pattern starts its courses at the element's base, so the bricks of one wall run on into the next. To start them elsewhere, select the element: **Hatch origin** in the properties panel (its **2D / View** tab) takes two lengths, along the element and up from its base, and **automatic** is the base.
 
 ![The hatch origin row in the properties panel](shots/hatch-origin-panel.webp)
 
 In a plan, an elevation or a section, a selected element also shows a **hatch origin grip**: drag it to where a course should start.
+
+A room has one too, for its floor finish's hatch in plan: right and up from the lowest left corner of its outline, with **At the corner** to start the tiles at its corner (see [Rooms](rooms.md#room-finishes)).
 
 ![The hatch origin grip on a selected wall](shots/hatch-origin-grip.webp)
 
@@ -101,7 +103,7 @@ A standard is a list of rules, each matching material names (in several language
 
 ![The standards: Lapin's own and four norms](shots/material-standards.webp)
 
-- **Built in:** *Lapin* (1.1, the default look; 1.0 is what projects made before 18.11.2026 keep), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* and *BS 8888 / BS 1192*. The norms are drawn by Lapin from their general principles and marked **Indicative**: check them against the standard your drawings must follow. A standard is never chosen for you by your language or country.
+- **Built in:** *Lapin* (1.2, the default look, which reads Italian names too and keeps asphalt and elastomer bearings named in Italian, Spanish, French, German, Portuguese or Polish from being drawn as a membrane or as concrete; 1.0 is what projects made before 18.11.2026 keep), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* and *BS 8888 / BS 1192*. The norms are drawn by Lapin from their general principles and marked **Indicative**: check them against the standard your drawings must follow. A standard is never chosen for you by your language or country.
 - **Choose at a new project:** **Material standard** on the start screen, and in **Preferences → General → New projects** for every new project. A project made before draws as it did.
 
 ![Choosing the standard on the start screen](shots/material-standard-start.webp)

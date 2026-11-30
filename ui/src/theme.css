@@ -310,7 +310,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .sets-list .tree-row { display: flex; align-items: center; }
 .sets-editor .checks { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
 .sets-editor .field-line input, .sets-editor .field-line textarea { width: 100%; box-sizing: border-box; }
-.views { display: flex; flex-direction: column; min-width: 0; }
+/* Held to the window's height (a grid item grows to its content by default): a tall pane (the notebook's long cells) scrolls inside, never past the window's bottom (forum topic 322). */
+.views { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .view-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 6px 0; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .quick-views { display: flex; align-items: center; align-self: center; gap: 1px; flex: none; margin: 0 6px 0 4px; padding-right: 6px; border-right: 1px solid var(--rule); }
 .quick-views .icon.mini { margin: 0; }
@@ -516,6 +517,7 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .notice.notice-status { position: fixed; top: auto; bottom: 44px; z-index: 500; pointer-events: none; }
 .notice.notice-problem { pointer-events: auto; display: flex; gap: 10px; align-items: center; max-width: min(640px, calc(100vw - 32px)); background: var(--danger, #9b2c2c); color: #fff; }
 .notice.notice-problem button.icon { color: inherit; }
+.notice.notice-absent { bottom: 84px; background: var(--ink); color: var(--bg); }
 [role="dialog"][tabindex="-1"]:focus { outline: none; }
 .lazy-part { padding: 16px; }
 /* A part of the window that stopped (PartBoundary, forum topic 258): said in place, the rest goes on. */
@@ -1850,6 +1852,10 @@ button.mode-chip:hover { color: var(--accent); }
 .gantt-summary { fill: var(--gantt-summary); }
 .gantt-summary.critical { fill: var(--gantt-critical); }
 .gantt-milestone { fill: var(--gantt-summary); cursor: grab; }
+/* A level of effort task (a hammock): a thin line with a tick at each end, never critical, not dragged. */
+.gantt-loe { fill: none; stroke: var(--gantt-summary); stroke-width: 2; stroke-linecap: square; pointer-events: none; }
+.gantt-loe-hit { fill: transparent; cursor: pointer; }
+.gantt-task.on .gantt-loe { stroke: var(--accent); stroke-width: 3; }
 .gantt-task.on .gantt-bar, .gantt-task.on .gantt-milestone { stroke: var(--accent); stroke-width: 2; }
 .gantt-bar-label { font-size: 11px; fill: var(--ink-muted); font-family: var(--font); pointer-events: none; }
 .gantt-handle { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; cursor: crosshair; }
@@ -2499,9 +2505,38 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .ucs-icon .ucs-origin { fill: none; stroke: var(--ink, #333); stroke-width: 1; }
 .ucs-icon .ucs-label { font-size: 11px; font-weight: 600; fill: var(--ink, #333); }
 
-/* File → Preferences… (decision 445): the pages on the left, the page on the right. */
-.prefs-dialog { width: min(760px, calc(100vw - 32px)); }
-.prefs-body { display: flex; gap: 16px; min-height: 360px; }
+/* File → Preferences… (decision 445; fixed size, forum topic 296): the pages on the left, the page on the right. */
+.prefs-dialog { width: min(780px, calc(100vw - 32px)); height: min(560px, calc(100vh - 64px)); }
+.prefs-body { display: flex; gap: 16px; flex: 1; min-height: 0; overflow: hidden; }
+/* Drafting standards: fixed size so switching tabs never resizes the dialog (forum topic 296). */
+.standards-dialog { width: min(920px, calc(100vw - 32px)); height: min(620px, calc(100vh - 64px)); }
+.standards-dialog .dialog-body { flex: 1; min-height: 0; }
+/* Materials dialog: compact, fixed size, docked to the side with a transparent non-blocking backdrop so the drawing stays visible (forum topic 296). */
+.dialog-backdrop.materials-backdrop { background: transparent; pointer-events: none; place-items: center end; padding-right: 16px; }
+.materials-dialog { width: min(640px, calc(100vw - 32px)); height: min(580px, calc(100vh - 64px)); pointer-events: auto; }
+.materials-dialog .dialog-body.split { flex: 1; min-height: 0; grid-template-columns: 200px 1fr; overflow: hidden; }
+.materials-dialog .material-side, .materials-dialog .dialog-body.split > .type-edit { min-height: 0; overflow-y: auto; }
+
+/* Tabbed Properties panel with pinned header, quick actions, vertical side tabs & dimension diagram (forum topic 296). */
+.panel.props.props-tabbed { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.props-shell { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+.props-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.props-pinned-head { flex-shrink: 0; padding: 8px 10px 6px; border-bottom: 1px solid var(--rule); background: var(--panel); display: flex; flex-direction: column; gap: 6px; }
+.props-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.props-head-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.props-quick-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.props-head-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.props-head-sub .props-filter { flex: 1; min-width: 110px; margin: 0; border-radius: 999px; }
+.props-content { flex: 1; min-height: 0; overflow-y: auto; }
+.props-pane-hidden { display: none; }
+.props-vtabs { width: 26px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-left: 1px solid var(--rule); background: var(--wash); }
+.props-vtab { position: relative; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 500; writing-mode: vertical-rl; text-orientation: mixed; padding: 10px 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 0 4px 4px 0; transition: background 0.12s, color 0.12s; }
+.props-vtab:hover { background: var(--panel); color: var(--ink); }
+.props-vtab.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); margin-left: -1px; border-left: 1px solid var(--panel); }
+.props-vtab.has-match { color: var(--accent); font-weight: 600; }
+.props-vtab-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.group-badge { margin-left: auto; font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 999px; background: var(--wash); color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.props-diagram { display: flex; justify-content: center; padding: 6px 8px 2px; border-top: 1px solid var(--rule); margin-top: 6px; }
 .prefs-nav { display: flex; flex-direction: column; gap: 2px; min-width: 150px; border-right: 1px solid var(--rule); padding-right: 8px; }
 .prefs-tab { text-align: left; padding: 6px 10px; border: 0; background: none; color: var(--ink); font: inherit; border-radius: 3px; cursor: pointer; }
 .prefs-tab:hover { background: var(--wash); }
@@ -2656,6 +2691,9 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .ext-key { display: flex; gap: 6px; align-items: center; }
 .ext-key input { flex: 1; min-width: 0; font-family: var(--mono, monospace); }
 .ext-revoked { color: var(--accent); }
+.ext-full-access { display: flex; align-items: center; gap: 4px; color: var(--accent); }
+.ext-module-switch { display: inline-flex; align-items: center; gap: 4px; }
+.ext-restart { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin-bottom: 6px; border: 1px solid var(--accent); border-radius: 4px; }
 @media (max-width: 760px) { .ext-split { grid-template-columns: 1fr; } .ext-list { border-right: 0; max-height: 200px; } }
 
 /* The Script panel (docs/plan-python-scripting.md, stage 2): Python in Lapin, a developer extra. */
@@ -2694,6 +2732,51 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .script-prompt { font: 12px/1.6 ui-monospace, monospace; color: var(--ink-muted); }
 .script-input textarea { flex: 1; resize: none; border: 0; outline: none; background: transparent; color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .script-web { padding: 16px; }
+/* Python Notebook view (docs/plan-python-notebook.md) */
+.nb-view { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: var(--raised); color: var(--ink); }
+.nb-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--rule); background: var(--wash); }
+.nb-head .btn { width: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: 11.5px; }
+.nb-ollama { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
+.nb-ollama-on { color: var(--accent); }
+.nb-model-select { border: 0; background: transparent; color: var(--ink); font-size: 11.5px; max-width: 170px; outline: none; }
+.nb-workspace { flex: 1; min-height: 0; display: flex; }
+.nb-workspace .script-library { width: 175px; flex-shrink: 0; }
+.nb-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.nb-cells { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+/* A cell keeps its height in the column (flex-shrink 0): squeezed to the pane, it hid its last lines with no scrollbar (forum topic 322). */
+.nb-cell { flex-shrink: 0; border: 1px solid var(--rule); border-radius: 5px; background: var(--panel); overflow: hidden; transition: border-color 0.12s; }
+.nb-cell.active { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+.nb-cell.has-error { border-color: var(--err); }
+.nb-cell-prompt { background: color-mix(in srgb, var(--accent-wash) 60%, var(--panel)); border-style: dashed; }
+.nb-cell-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--rule); background: var(--wash); font-size: 11.5px; }
+.nb-badge { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-muted); min-width: 28px; }
+.nb-kind-label { font-size: 11px; color: var(--ink-muted); }
+.nb-btn-sm { width: auto !important; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px !important; font-size: 11px !important; }
+.nb-cell-body { min-height: 36px; }
+/* A long cell grows up to most of the pane and scrolls inside past it; its bottom edge drags it taller or shorter, and once dragged it keeps that height (forum topic 322). */
+.nb-cell-body .script-editor { min-height: 54px; resize: vertical; overflow: hidden; }
+.nb-cell-body .script-editor .cm-editor { height: auto; min-height: 54px; max-height: min(60vh, 640px); }
+.nb-cell-body .script-editor[style*="height"] { max-height: none; }
+.nb-cell-body .script-editor[style*="height"] .cm-editor { height: 100%; max-height: none; }
+.nb-code-static { margin: 0; padding: 8px 10px; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; cursor: text; min-height: 36px; max-height: min(60vh, 640px); overflow-y: auto; }
+.nb-md-input, .nb-prompt-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.5 inherit; }
+.nb-md-preview { padding: 8px 12px; cursor: text; font-size: 12.5px; line-height: 1.5; }
+.nb-md-preview p { margin: 0 0 6px; }
+.nb-md-preview p:last-child { margin-bottom: 0; }
+.md-h1 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.md-h2 { margin: 0 0 5px; font-size: 13.5px; font-weight: 600; }
+.md-h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
+.md-code { margin: 4px 0; padding: 6px 8px; border-radius: 4px; background: var(--wash); border: 1px solid var(--rule); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; }
+.nb-cell-outputs { border-top: 1px solid var(--rule); background: var(--wash); padding: 4px 10px 6px; max-height: 220px; overflow-y: auto; }
+.nb-cell-outputs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.nb-graph-warn { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-top: 1px solid var(--rule); background: var(--accent-wash); font-size: 11.5px; }
+.nb-graph-warn-actions { display: flex; align-items: center; gap: 6px; }
+.nb-add-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; }
+.nb-add-bar .btn { width: auto; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font-size: 11.5px; }
+.nb-terminal { position: relative; display: flex; flex-direction: column; min-height: 120px; border-top: 1px solid var(--rule-strong); background: var(--raised); flex-shrink: 0; }
+.nb-term-resize { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 2; }
+.nb-term-actions { display: flex; align-items: center; gap: 4px; }
+.script-browser-note { padding: 20px; font-size: 13px; }
 /* Stage 3: the console's tabs, the recorder, a project's script's trust */
 .script-tabs { display: flex; gap: 2px; }
 .script-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-muted); padding: 2px 6px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
@@ -3292,6 +3375,8 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 /* The 3D view's Render button (docs/plan-render.md, S4), above the lights' readout. */
 .render-button { position: absolute; right: 12px; bottom: 72px; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
 .render-button:hover { border-color: var(--accent); color: var(--accent); }
+/* The 3D view's Fit button (report 207): the plan's "Fit the model", above Render. */
+.render-button.fit-button { bottom: 104px; padding: 4px 6px; }
 .mode-chip.render .mode-hint { font-variant-numeric: tabular-nums; }
 .render-dialog { width: min(540px, calc(100vw - 32px)); }
 .render-dialog .num { white-space: nowrap; }
@@ -3505,7 +3590,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .health-pill { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .health-pill.ok { color: var(--ok); }
 .health-pill.warn { color: var(--accent); }
-.health-popover { position: absolute; bottom: 26px; left: 0; z-index: 60; width: 290px; max-height: 280px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--panel); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; gap: 6px; }
+.health-popover { position: fixed; z-index: 60; width: 290px; max-height: 280px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--panel); color: var(--ink); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; gap: 6px; }
 .health-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 12px; }
 .health-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .health-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); }
@@ -3592,6 +3677,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 @media (max-width: 900px) {
   .refs-embedded .refs-grid { grid-template-columns: minmax(0, 1fr); height: auto; }
   .refs-embedded .refs-tree, .refs-embedded .refs-list, .refs-embedded .refs-detail { max-height: 60vh; }
+}
 /* Phase 4 game-like UX (docs/plan-ux-game-like.md): Unified PrecisionPill, Hold-to-Drag Ring, Onboarding Ghost Targets, Smart Magnets (= | =), and Rich Animated Ribbon Tooltips. */
 .precision-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); }
 .precision-pill input { width: 76px; border: 0; background: transparent; padding: 1px 2px; font: 600 11.5px var(--mono); color: var(--ink); outline: none; }
@@ -3628,3 +3714,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 @media (prefers-reduced-motion: reduce) {
   .hold-ring-progress, .rich-tip-draw, .rich-tip-pulse { animation: none !important; stroke-dashoffset: 0; }
 }
+
+/* Help → Connect an AI agent: a command to copy, with its Copy button. */
+.agent-snippet { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 10px; }
+.agent-snippet pre { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; overflow-x: auto; white-space: pre; font-size: 12px; user-select: text; border: 1px solid var(--border, #8884); border-radius: 4px; }

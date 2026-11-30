@@ -420,6 +420,122 @@ public sealed class MeshExportTests
         Assert.Equal(layered, o.Children!.Single(c => c.GlobalId == inner).Children!.Single().GlobalId);
     }
 
+    /// <summary>The base64 GLB a protocol reply carries, and the reply itself.</summary>
+    static (byte[] Glb, JsonObject Result) Reply(EngineDispatcher d, string paramsJson)
+    {
+        var (reply, _) = d.Handle($$"""{"id":1,"method":"project.exportMesh","params":{{paramsJson}}}""");
+        var r = JsonNode.Parse(BinaryFrame.HeaderText(reply))!.AsObject();
+        Assert.True(r["error"] == null, r["error"]?.ToJsonString());
+        var result = r["result"]!.AsObject();
+        return (Convert.FromBase64String((string)result["data"]!), result);
+    }
+
+    [Fact]
+    public void Without_ids_the_export_is_byte_identical_to_todays_and_with_every_id_too()
+    {
+        var (f, layered, plain, upper) = Project();
+        var d = new EngineDispatcher(f.Session, PackageFiles.Create());
+        var (before, r0) = Reply(d, """{"format":"glb"}""");
+        // The same bytes as the export without the option at all, run again.
+        Assert.Equal(MeshExport.Write(f.Session, new MeshExportOptions()).Bytes, before);
+        Assert.Null(MeshExportOptions.From(new JsonObject { ["format"] = "glb" }).Ids);
+        // The result keeps today's keys: no report of ids when none were asked for.
+        Assert.Equal(["name", "data", "format", "elements", "triangles", "materials", "notes"], r0.Select(kv => kv.Key));
+        // Every element asked for by its id: the same file, byte for byte.
+        var (all, r1) = Reply(d, $$"""{"format":"glb","ids":["{{layered}}","{{plain}}","{{upper}}"]}""");
+        Assert.Equal(before, all);
+        Assert.Empty(r1["unknownIds"]!.AsArray());
+        Assert.Empty(r1["skippedIds"]!.AsArray());
+    }
+
+    [Fact]
+    public void Ids_export_only_those_elements_each_with_its_global_id_and_report_the_unknown()
+    {
+        var (f, layered, plain, upper) = Project();
+        var d = new EngineDispatcher(f.Session, PackageFiles.Create());
+        // An id the model has that is no body and holds none (a material).
+        var storey = Materials.Find(f.Model, "Brick")!.Id;
+        var (bytes, r) = Reply(d, $$"""{"format":"glb","ids":["{{upper}}","nope-123","{{layered}}","{{storey}}","nope-123"]}""");
+        Assert.Equal(2, (int)r["elements"]!);
+        var (doc, _) = GltfWriter.ReadGlb(bytes);
+        var root = doc.RootElement;
+        var walls = Arr(root, "nodes").Select(n => n.TryGetProperty("extras", out var x) && x.TryGetProperty("globalId", out var g) ? g.GetString() : null)
+            .OfType<string>().Where(id => f.Model.Get(id) is { Class: IfcClass.Wall }).ToList();
+        Assert.Equal(new[] { layered, upper }.Order(), walls.Order());
+        Assert.DoesNotContain(plain, walls);
+        Assert.Equal(IfcClass.Wall, NodeOf(root, upper).GetProperty("extras").GetProperty("ifcClass").GetString());
+        // Unknown ids are reported once, not an error; an id that is in the model but not a body (a material) is reported as skipped.
+        Assert.Equal(["nope-123"], r["unknownIds"]!.AsArray().Select(x => (string?)x));
+        Assert.Equal([storey], r["skippedIds"]!.AsArray().Select(x => (string?)x));
+        // Combined with what a 3D view hides: the hidden one is skipped.
+        var (_, hidden) = Reply(d, $$"""{"format":"glb","ids":["{{upper}}","{{layered}}"],"hidden":["{{upper}}"]}""");
+        Assert.Equal(1, (int)hidden["elements"]!);
+        Assert.Equal([upper], hidden["skippedIds"]!.AsArray().Select(x => (string?)x));
+        // Nothing of what was asked can be exported: the usual refusal, naming the unknown.
+        var (none, _) = d.Handle("""{"id":3,"method":"project.exportMesh","params":{"format":"glb","ids":["nope-1"]}}""");
+        var text = Encoding.UTF8.GetString(none);
+        Assert.Contains("nothing to export", text);
+        Assert.Contains("nope-1", text);
+    }
+
+    /// <summary>The GlobalIds of the elements a scene carries, assemblies' parts included.</summary>
+    static HashSet<string> Carried(MeshScene scene) => scene.Groups.Where(g => g.Name != "Opening voids").SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).Select(e => e.GlobalId).ToHashSet();
+
+    [Fact]
+    public void A_storey_building_or_site_asked_for_by_its_id_brings_the_elements_it_contains()
+    {
+        var (f, layered, plain, upper) = Project();
+        f.Run("architecture.addDoor", new JsonObject { ["wallId"] = plain, ["x"] = 2, ["y"] = 4 });
+        var door = f.Model.OfClass(IfcClass.Door).Single().Id;
+        var ground = f.Storey;
+        var empty = (string)f.Run("storey.create", new JsonObject { ["name"] = "Roof" })!["id"]!;
+        MeshScene Of(params string[] ids) => MeshScene.Build(f.Session, MeshExportOptions.From(new JsonObject { ["ids"] = new JsonArray(ids.Select(i => (JsonNode)i).ToArray()) }));
+        var everything = Carried(MeshScene.Build(f.Session, new MeshExportOptions()));
+
+        // A storey: its elements, its walls' doors with them, nothing of the storey above; it is not skipped.
+        var storey = Of(ground);
+        Assert.Equal(new[] { layered, plain, door }.Order(), Carried(storey).Where(id => f.Model.Get(id)?.Class is IfcClass.Wall or IfcClass.Door).Order());
+        Assert.DoesNotContain(upper, Carried(storey));
+        Assert.Empty(storey.SkippedIds!);
+        Assert.Empty(storey.UnknownIds!);
+
+        // The building and the site: every storey's, as the whole model; an empty storey brings nothing, so it is skipped.
+        var building = Spatial.Building(f.Model)!.Id;
+        var site = f.Model.OfClass(IfcClass.Site).Single().Id;
+        Assert.Equal(everything, Carried(Of(building)));
+        Assert.Equal(everything, Carried(Of(site)));
+        Assert.Equal([empty], Of(empty, upper).SkippedIds!);
+        // The building asked for gives the same file as no ids at all, byte for byte.
+        Assert.Equal(MeshExport.Write(f.Session, new MeshExportOptions()).Bytes, MeshExport.Write(f.Session, MeshExportOptions.From(new JsonObject { ["ids"] = new JsonArray(building) })).Bytes);
+
+        // An element's id still brings that element alone: a wall does not bring its door.
+        Assert.Equal([plain], Carried(Of(plain)));
+
+        // The opening voids stay the project's, whatever the ids.
+        var voids = MeshScene.Build(f.Session, MeshExportOptions.From(new JsonObject { ["ids"] = new JsonArray(upper), ["voids"] = true }));
+        Assert.Contains(voids.Groups, g => g.Name == "Opening voids" && g.Elements.Count > 0);
+    }
+
+    [Fact]
+    public void An_assembly_asked_for_by_its_id_brings_its_parts()
+    {
+        var (f, layered, plain, upper) = Project();
+        string asm = "";
+        f.Session.Edit("Assembly", edit =>
+        {
+            asm = edit.NewId(); edit.Add(new Entity(asm, "IfcElementAssembly", "Frame", []));
+            edit.Relate(IfcClass.RelAggregates, asm, layered);
+            edit.Relate(IfcClass.RelAggregates, asm, plain);
+        });
+        var scene = MeshScene.Build(f.Session, MeshExportOptions.From(new JsonObject { ["ids"] = new JsonArray(asm) }));
+        var top = scene.Groups.SelectMany(g => g.Elements).ToList();
+        var node = Assert.Single(top);
+        Assert.Equal(asm, node.GlobalId);
+        Assert.Equal(new[] { layered, plain }.Order(), node.Children!.Select(c => c.GlobalId).Order());
+        Assert.Empty(scene.SkippedIds!);
+        Assert.DoesNotContain(scene.Groups.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()), e => e.GlobalId == upper);
+    }
+
     [Fact]
     public void A_glTF_too_large_for_its_32_bit_offsets_is_refused_with_a_reason()
     {

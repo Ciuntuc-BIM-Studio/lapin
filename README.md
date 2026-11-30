@@ -67,8 +67,8 @@ we credit it anyway. What came from where is listed in [docs/acknowledgements.md
 
 ## Run
 
-Requires .NET 10, Node 22 + pnpm, Rust (for the desktop shell); on Linux also git, cmake, a C++ compiler and
-the static C++ runtime (`libstdc++.a`: on Fedora, RHEL, AlmaLinux and Rocky the `libstdc++-static` package, from the CRB
+Requires .NET 10, Node 22 + pnpm, Rust (for the desktop shell); on Linux also git, cmake, g++ and the
+static C++ runtime (`libstdc++.a`: on Fedora, RHEL, AlmaLinux and Rocky the `libstdc++-static` package, from the CRB
 repository on the RHEL family), for the engine's boolean library.
 
 ```sh
@@ -80,3 +80,5 @@ pnpm test         # UI (vitest) and engine (xUnit)
 
 The engine's boolean library (manifold) is committed for macOS arm64 and Windows x64; on Linux x64 the engine's build
 makes it the first time (`engine/native/README.md`).
+The build keeps manifold's source in `$XDG_CACHE_HOME/lapin` (default `~/.cache/lapin`) and refuses a folder that
+others can write to: if `~/.cache` is group-writable (umask 002), run `chmod go-w ~/.cache` or set `XDG_CACHE_HOME`.

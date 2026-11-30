@@ -104,12 +104,12 @@ Every plan marks each elevation in front of the building, clear of the sections'
 
 ### Sun shadows
 
-An elevation, a section or a site plan can draw the shadows the sun casts on what it sees, filled under its lines, so they print on sheets and in PDF and DXF. Choose them in the view's properties, under **Sun shadows**:
+A floor plan, an elevation, a section or a site plan can draw the shadows the sun casts on what it sees, filled under its lines, so they print on sheets and in PDF and DXF. Choose them in the view's properties, under **Sun shadows**:
 
 - **own sun**: a sun of the view's own. By default the drawing convention: the sun over your left shoulder, its rays along a cube's diagonal (from 45°, 35.26° high), so a shadow is as deep as what casts it stands out. **Sun from** and **Sun altitude** turn it; **Drawing convention** brings it back.
 - **project sun**: the sun of the project's place (Manage → Location) on a day and at an hour of the view's own. **As in Sun and shadows** takes the day and hour of View → Sun and shadows.
 
-A section casts and receives only what lies beyond its cut. A storey plan draws no shadows: its walls, cut at the plan's height, would cast them too short.
+A section casts and receives only what lies beyond its cut. A floor plan casts what lies below its cut plane, down to the bottom of its view range, as its lines do: nothing below that bottom casts or receives a shadow, and a sloped floor, ramp or terrain that crosses it is shaded only down to it. The walls and columns it cuts cast from their cut, so their shadows fall on the floor beside them, and what stands above the cut (the roof, the storey above) casts none. Turned on in a storey's own plan, the plan is kept as a view of its own. A reflected ceiling plan (looking up) draws no shadows.
 
 ![The south elevation with the roof's shadow](shots/elevation-shadows.webp)
 
@@ -123,7 +123,7 @@ With **Alignment** *view* the pattern runs on from one face to the next; with *l
 
 Until you choose one, a material's elevation hatch comes **from the name**, as its section hatch does, and **Manage → Materials** shows which (*from the name (BRICK)*): brick and masonry BRICK, stone STONE, timber BOARDS, metal cladding VERTICAL, roof tiles, shingles and slates HORIZONTAL, tiles TILES, gravel and earth as in sections. Insulation, membranes, plaster, render, paint and concrete get none: insulation's BATT is a section's hatch, never suggested for a surface (chosen by hand, it is drawn). Choose **none** to draw nothing. A jogged, curved or along-an-element section hatches each of its pieces between the piece's ends, and draws their sun shadows the same way. The view style's **Surface hatches** (**View → View settings**, **Manage → View styles**) turns them off for whole views: on in Architectural, off in Structural, MEP and Coordination. Plans keep their own cut and plan hatches. A roof's covering is hatched by its covering material, so a tiled roof shows its courses on the slopes the view sees, and none on those turned away.
 
-Plans hatch the floors they see the same way: the top of a floor below the cut takes its top layer's surface pattern, under the walls and what the plan cuts, on the layer FLOOR-HATCH. The view style's **Floor surface hatches** turns it off for whole views: on in Architectural, off in Structural, MEP and Coordination, and off in every style of a project made before. See [Floors](floors-roofs.md#floors).
+Plans hatch the floors they see the same way: the top of a floor below the cut takes its top layer's surface pattern, under the walls and what the plan cuts, on the layer FLOOR-HATCH. The view style's **Floor surface hatches** turns it off for whole views: on in Architectural, off in Structural, MEP and Coordination, and off in every style of a project made before. See [Floors](floors-roofs.md#floors). Under furniture and sanitary fixtures both hatches stop at the piece's outline when the style's **Mask under furniture** is on (on in every style of a new project, off in a project made before); see [Furniture](furniture.md).
 
 ![The south elevation, its facing brick hatched as its name suggests](shots/elevation-surface-hatch.webp)
 
@@ -250,7 +250,19 @@ Choose **Diagram** in View → **Display quality**, then how it colours:
 
 ![Pastel by category at noon](shots/view-diagram-noon.webp)
 
-The colours are on screen only: drawings, sheets, the PDF, exports and the model keep their own. A colour you set for an element in **Visibility/Graphics** still wins, so you can accent a few things (the site in green, one building highlighted); glass stays see-through and the selection is still lit. Edit the pastels in **Preferences → Display → Diagram colours** (one colour a category, **Default colours** puts them back). The choice is kept on this computer. The light is neutral and even, so a face turned from the sun stays light and the shadows stay soft; the display has no textures (a terrain’s photo, a material’s picture), only the flat colours, and a cut-out figure keeps its outline in its colour. It has no lamps and no night, and it does not offer Render.
+The 3D display changes the screen only: drawings, sheets, the PDF, exports and the model keep their own colours, unless a view is drawn as a diagram itself (below). A colour you set for an element in **Visibility/Graphics** still wins, so you can accent a few things (the site in green, one building highlighted); glass stays see-through and the selection is still lit. Edit the pastels in **Preferences → Display → Diagram colours** (one colour a category, **Default colours** puts them back; each change is one step to undo). The pastels are kept in the project, so plans, sections and elevations drawn as diagrams (below) print the same colours on any computer; the choice of White model or Pastel for the 3D is kept on this computer. The light is neutral and even, so a face turned from the sun stays light and the shadows stay soft; the display has no textures (a terrain’s photo, a material’s picture), only the flat colours, and a cut-out figure keeps its outline in its colour. It has no lamps and no night, and it does not offer Render.
+
+#### The diagram look in plans, sections and elevations
+
+A plan, a section or an elevation can be drawn in the same look, for presentations and client documents that match the 3D: in **View → View settings** (or the view's properties), set **Diagram** to **White model** or **Pastel by category**. It is chosen view by view, so a plan can stay a technical drawing while its elevations are diagrams; a view style can say it for all its views (**Manage → View styles**, the **Diagram** column), and the button beside the field puts a view back on its style.
+
+- What the view cuts is filled with its category's colour (the white model's light grey, or the pastel), each element one soft area: its layers merged, no hatch, no membrane line.
+- What it sees is filled the same way: an elevation's or a section's faces beyond the cut, and the floors, terrain and other elements a plan sees below its cut, where nothing nearer hides them.
+- The outlines are thin and light: the cut 0.25 mm in mid grey, what is seen 0.13 mm in light grey. The project's **Object styles** (the technical drawing's pens) do not apply.
+- The surface hatches, the floors' hatches and the rooms' floor finish hatches are off: the fills replace them. Tick them in the view's own settings to draw them over the fills.
+- A colour you set for the view in **Visibility/Graphics** wins over the palette: a category's fill or line colour, a filter's colour, an element's own graphics, a phase's colour. Rooms, annotations, dimensions and tags are drawn as before.
+
+Sheets, the PDF, SVG and DXF print exactly what the view shows. A view set to **off** (the default) draws exactly as before.
 
 The sun is the project’s: where it stands for the project’s place (Manage → **Location**) on a day at an hour. View → **Sun and shadows** sets the day (the equinox and the solstices are a click away) and the hour, plays the day through, and turns the sun on in the drawing view too. Without a coordinate system and a survey point, the place is Bucharest. The time zone follows the place’s longitude, with European summer time in Europe.
 
@@ -423,7 +435,7 @@ Each change is one undo step: drawing a callout makes it and its detail view in 
 
 The **View** tab sets what the view in front shows and how it looks.
 
-**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **Thin lines** (<kbd>TL</kbd>) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets, PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
+**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **THIN** in the command line's bar (<kbd>TL</kbd>, *Thin lines*) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets, PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
 
 ![The View tab](shots/ribbon-view.webp)
 
@@ -476,7 +488,7 @@ A plan applies it to what its cut plane cuts: a floor seen under the cut shows a
 - **Graphic overrides.** A category also takes a **Pattern** for its cut and projection lines, **Halftone** and a **Transparency** (in 3D, 0 opaque to 95); an annotation category a **Colour** and **Halftone**; a filter a **Colour**, a **Pattern**, **Halftone** and a **Transparency** for what it takes, the first filter in the list giving each. **Detail level** is the next item.
 - **Level of development.** A way of viewing, never taken from the scale: a view draws at the level its style gives it (Manage → View styles: 350, a structural style 400) or at its own (View → View settings, or the head of Visibility / Graphics, a 3D view's too). **LOD 100** (massing) draws walls, floors and roofs as one outline hatched as their core, steel members as a single line on their axis, and a door or a window as its opening and its swing; **LOD 200** (layers) adds the layers, and the frames and sashes of doors and windows simplified (no glazing bars, no hardware); **LOD 300** (details) their full profiles and their details (reveals, sills, surrounds, thresholds, window boards, hardware, shutters, grilles) and the openings' linings; **LOD 350** (connections) the steel connections' plates, bolts and anchors; **LOD 400** (fabrication) a linked structural model's reinforcing bars and the real section of steel members: root fillets, toe radii, sloping flanges. A project made before keeps how its views drew: each view gets the level its scale gave it then (1:50 LOD 400, 1:100 LOD 200, 1:200 LOD 100), a 3D view LOD 400. A linked or imported IFC's walls and floors split by the layer sets their file gives them, so their **Finishes**, **Insulation** and **Core** hide as a native wall's and the Structural style's cores-only drawing reaches them; a wall's plaster brought as a part of its own, or a covering of one finish, goes with **Finishes**. Every 3D view leaves **Rebar** out until it is shown.
 
-The settings belong to the view, or to a named set that several views share (**Save as a set…**). A view style can name a set (Manage → View styles): a view with no settings of its own takes its style's set, as Revit's view templates do; **Make them this view's own** starts its own from it.
+The settings belong to the view, or to a named set that several views share (**Save as a set…**). A view style can name a set (Manage → View styles): a view with no settings of its own takes its style's set, as Revit's view templates do; **Make them this view's own** starts its own from it. Give a view another style and it takes the new style's set, even if it had taken a set itself; only graphics really changed in the view stay its own. **Reset to style** (shown when the style names a set and the view does not follow it) drops the view's own settings and set, and the view follows its style's set again.
 
 ![Visibility / Graphics: a wall's finishes off](shots/vg-categories.webp)
 

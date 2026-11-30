@@ -35,7 +35,8 @@ import { withThresholdOffset, withThresholdWidth, type Threshold } from './joine
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
 import { GARAGE_LABELS, GARAGE_OPERATIONS, garageName, garageOf, sizeLabel, withGarageKind, type Garage, type GarageOperation } from './garageDoors';
 import { TypeListActions, endsOf } from '../../shell/TypeListActions';
-import { typeToEdit } from '../../shell/typeToEdit';
+import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
+import { familyOf, offeredOperations, useJoineryTaxonomy, type JoineryClass, type Representations } from './joineryTaxonomy';
 
 interface Panel { col: number; row: number; operation: string; colSpan?: number; rowSpan?: number; glazed?: boolean; infill?: string | null }
 /** A profile system's finer shapes (decision 370): the frame's rebate, the sash lapping over it, glazing beads, a drip. */
@@ -76,6 +77,8 @@ interface Spec {
   board: { interior: number; exterior: number }; threshold: number;
   /** A door's plan draws its threshold seen under the cut (forum topic 204); null or false: not, as before. */
   thresholdInPlan?: boolean | null;
+  /** GitHub issue #153: the sills drawn in plan from LOD 200 too (null: from LOD 300, as decisions 404 and 405 have them). */
+  sillsInPlan?: boolean | null;
   colors: { frame: string; glass: string; leaf: string }; isExternal: boolean; thermalTransmittance?: number | null;
   lintel?: Rule | null;
   details?: Details | null;
@@ -97,6 +100,9 @@ interface Spec {
   frameless?: Frameless | null;
   /** A garage door's settings (topic #48, decision 530), on a door whose panel is a garage door's operation. */
   garage?: Garage | null;
+  /** Its classification of its own and its plan symbols by LOD (decision 943), set in Door and window styles; kept as they are here. */
+  classification?: JoineryClass | null;
+  representations?: Representations | null;
 }
 /** How a frameless leaf is held (pivots with patch fittings, or glass hinges), the glass's thickness, the gaps round it and under a leaf. */
 interface Frameless { fixing: 'pivot' | 'hinges' | 'floor-spring'; glass: number; gap: number; floor: number;
@@ -885,6 +891,7 @@ export function JoineryDialog() {
     garage?: { sizes?: GarageSize[] };
     profileSystems?: Record<string, { frame: Spec['frame']; sash: Spec['sash']; profile: Profile }> } | undefined;
   const bayStyles = info?.catalogs['architecture.bayStyles'] as unknown as { spec: Spec }[] | undefined;
+  const taxonomy = useJoineryTaxonomy();
   const [editing, setEditing] = useState<string | null>(typeToEdit('joinery') ?? types[0]?.id ?? null);
   // What a new type starts from (a new object each time New door or New window is clicked, so the editor reloads).
   const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>({ kind: 'window' });
@@ -955,8 +962,10 @@ export function JoineryDialog() {
   const setDetails = (patch: Partial<Details>) => set({ details: { ...details, ...patch } });
   // Door leaves and window sashes in one frame, for both kinds (forum topic 34): a leaf makes it a door, sashes alone a window.
   // A bay window stays a window; frameless glass keeps its own.
-  const operations = spec.frameless ? (spec.kind === 'door' ? FRAMELESS_DOOR_OPS : ['fixed'])
+  const every = spec.frameless ? (spec.kind === 'door' ? FRAMELESS_DOOR_OPS : ['fixed'])
     : spec.bay ? catalog.windowOperations : ['fixed', ...catalog.doorOperations, ...catalog.windowOperations.filter((o) => o !== 'fixed')];
+  // A type classified as its own (decision 943) is offered its family's operations, and those its panels have.
+  const operations = offeredOperations(every, spec.classification ? familyOf(taxonomy, spec.kind, spec.classification.family) : undefined, spec.panels.map((p) => p.operation));
   // What the engine makes of it: a fresh type follows (a window given a leaf becomes a door); a saved one keeps its class.
   const kind = preview?.kind ?? kindOf(spec);
   const kindChanges = Boolean(editing) && kind !== spec.kind;
@@ -1053,6 +1062,10 @@ export function JoineryDialog() {
             <div className="joinery-form">
               <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
               <label className="field-line"><span className="eyebrow">Mark</span><input value={spec.mark} onChange={(e) => set({ mark: e.target.value })} /></label>
+              {editing && <div className="field-line"><span className="eyebrow">Classification</span>
+                <button type="button" className="btn small" data-action="joinery-open-styles" title="Category, type and subtype, plan symbols by level of development"
+                  onClick={() => openTypeDialog('joineryStyles', editing)}>Styles…</button>
+                <span className="muted small">{spec.classification?.subtype ?? spec.classification?.family ?? 'Worked out from the panels'}</span></div>}
               <Mm label="Width" value={spec.width} onChange={(v) => set({ width: v })} />
               <Mm label="Height" value={spec.height} onChange={(v) => set({ height: v })} />
               {spec.kind === 'window' && <Mm label="Sill" value={spec.sillHeight} onChange={(v) => set({ sillHeight: v })} />}
@@ -1170,6 +1183,8 @@ export function JoineryDialog() {
               </>}
               {spec.kind === 'door' && <label className="field-line check" title="Draws the door's threshold seen under the plan's cut (LOD 200 and up): the detailed threshold across the wall, else the frame's bottom member. Sections cut it as the door has it">
                 <input type="checkbox" data-field="threshold-in-plan" checked={spec.thresholdInPlan === true} onChange={(e) => set({ thresholdInPlan: e.target.checked ? true : null })} /><span>Threshold drawn in plan</span></label>}
+              {spec.kind === 'window' && <label className="field-line check" title="Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them">
+                <input type="checkbox" data-field="sills-in-plan" checked={spec.sillsInPlan === true} onChange={(e) => set({ sillsInPlan: e.target.checked ? true : null })} /><span>Sills drawn in plan at LOD 200</span></label>}
               <DressingFields kind={spec.kind} height={spec.height} details={details} onChange={setDetails} />
               <HardwareFields spec={spec} onChange={set} />
               {spec.kind === 'door' && !spec.materials?.leaf && <label className="field-line"><span className="eyebrow">Leaf</span><ColourField value={spec.colors.leaf} onChange={(v) => set({ colors: { ...spec.colors, leaf: v } })} /></label>}

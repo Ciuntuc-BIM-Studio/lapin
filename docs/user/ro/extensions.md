@@ -75,6 +75,10 @@ Catalogul are și **scripturi Python**. În aplicația desktop poți instala unu
 
 ![Detaliile unui script: ce cere și că nu se poate rula încă](shots/extensions-script.webp)
 
+## Module de extensie
+
+Un **modul de extensie** adaugă unelte în Lapin însuși (file în panglică, vederi, dialoguri, cu cod în motor în spatele lor) și rulează **doar în aplicația desktop**, cu acces complet la calculatorul tău: sursa lui este verificată, iar pachetul reconstruit și semnat de Lapin Extensions, și Lapin îi verifică fiecare fișier la fiecare pornire. La instalare apar licența și acordul de licență, de acceptat; instalarea, actualizarea, oprirea și dezinstalarea au efect când Lapin repornește (**Repornește acum**). Cum instalezi unul, ce arată **Instalate** și de ce Lapin poate refuza să încarce unul: [Module de extensie](extension-modules.md).
+
 ## Extensii plătite
 
 Unele extensii sunt **vândute de autorii lor**, prin propriul magazin (azi Gumroad). Sunt marcate **Plătită** în listă, cu prețul lor; prețul e *orientativ*: contează cel al vânzătorului, din pagina de plată. Lapin Extensions nu ia comision și nu e parte la vânzare: vânzătorul încasează plata, emite factura și se ocupă de rambursări, după termenii pe care îi deschide **Termenii vânzătorului**.

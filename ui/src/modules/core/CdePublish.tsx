@@ -36,6 +36,8 @@ const DocumentsTab = lazyPart(() => import('./references/CdeDocuments').then((m)
 const ProjectInfoTab = lazyPart(() => import('./projectInfo/CdeProjectInfo').then((m) => m.CdeProjectInfo), { inline: true });
 const IdsServerPanel = lazyPart(() => import('./CdeIds').then((m) => m.IdsServerPanel), { inline: true });
 const IdsCheckOnServer = lazyPart(() => import('./CdeIds').then((m) => m.IdsCheckOnServer), { inline: true });
+// The sun study on the server (premium, where the server offers sunStudy): CdeSunStudy.tsx, fetched when its tab is shown.
+const SunStudyTab = lazyPart(() => import('./CdeSunStudy').then((m) => m.SunStudyPanel), { inline: true });
 // R7: Submit files… (another program's drawings and models from disk into the queue).
 const SubmitFilesForm = lazyPart(() => import('./CdeSubmitFiles').then((m) => m.SubmitFilesForm), { inline: true });
 const short = (id: string) => id.slice(0, 8);
@@ -115,7 +117,7 @@ function useMe(server: string, project: string): { me: Me | null; rules: Rules |
 
 // ------------------------------------------------------------ the panel
 
-type Tab = 'containers' | 'submissions' | 'diff' | 'register' | 'serverIds' | 'ids' | 'documents' | 'info';
+type Tab = 'containers' | 'submissions' | 'diff' | 'register' | 'serverIds' | 'ids' | 'documents' | 'info' | 'sun';
 
 /**
  * A submission read whole (with its checks report) and kept up to date while its checks run (W5): polled until they are done or
@@ -178,7 +180,7 @@ function Publishing({ server, project, name, offers, withModel }: { server: stri
         <button type="button" className="link small" data-cde="handover-report" disabled={busy} title="The issues, their comments and the journal of who changed what, as an Excel workbook" onClick={() => void run(() => exportHandover(server, project, name))}><FileSpreadsheet size={12} /> Handover report (XLSX)</button>
       </p>
       <div className="cde-tabs" role="tablist">
-        {([['containers', 'Containers'], ['submissions', 'Submissions'], ['diff', 'Handover diff'], ...(offers.includes('references') && isCdeServer(server) ? [['documents', 'Documents']] : []), ...(offers.includes('project.info') ? [['info', 'Project information']] : []), ...(offers.includes('register') ? [['register', 'Register']] : []), ...(offers.includes('ids') ? [['serverIds', 'IDS on the server']] : []), ...(withModel ? [['ids', 'IDS']] : [])] as [Tab, string][]).map(([id, label]) => (
+        {([['containers', 'Containers'], ['submissions', 'Submissions'], ['diff', 'Handover diff'], ...(offers.includes('references') && isCdeServer(server) ? [['documents', 'Documents']] : []), ...(offers.includes('project.info') ? [['info', 'Project information']] : []), ...(offers.includes('register') ? [['register', 'Register']] : []), ...(offers.includes('ids') ? [['serverIds', 'IDS on the server']] : []), ...(offers.includes('sunStudy') ? [['sun', 'Sun study']] : []), ...(withModel ? [['ids', 'IDS']] : [])] as [Tab, string][]).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={`tab${tab === id ? ' active' : ''}`} data-cde-tab={id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -191,6 +193,7 @@ function Publishing({ server, project, name, offers, withModel }: { server: stri
       {tab === 'ids' && <IdsPanel server={server} project={project} />}
       {tab === 'register' && <RegisterPanel server={server} project={project} owner={owner} />}
       {tab === 'serverIds' && <IdsServerPanel server={server} project={project} owner={owner} model={withModel} />}
+      {tab === 'sun' && <SunStudyTab server={server} project={project} />}
     </div>
   );
 }
@@ -222,13 +225,16 @@ function ContainersView({ server, project, name, data, busy, run, folders = fals
       <span className="cde-row-body">
         <span className="recent-name"><span data-no-i18n>{r.title}</span>{r.suitability && <span className="chip" data-no-i18n>{r.suitability}</span>}
           {r.fromSubmission && <span className="chip">approved</span>}
+          {r.filesOnly && <span className="chip" data-cde-files-only title="Files submitted from disk: the issue names the project's commit at the time">Files from disk</span>}
           {r.supersededBy && <span className="muted small"> <span>superseded by</span> <span data-no-i18n>{tagShort(r.supersededBy)}</span></span>}</span>
         <span className="muted small" data-no-i18n>{r.by} · {when(r.at)} · {short(r.commit)}{r.note ? ` · ${r.note}` : ''}</span>
       </span>
       <span className="cde-row-actions">
         <button type="button" className="btn" disabled={busy} title="Open this revision, read-only" onClick={() => void run(() => openRevision(server, project, name, r.commit))}><FolderOpen size={13} />Open</button>
         <button type="button" className="icon" disabled={busy} title="Download the .lapin" onClick={() => void run(() => saveFromServer(server, `${P(project)}/commits/${r.commit}/package?viewer=false`, safeFileName(`${name} ${r.revision ?? short(r.commit)}.lapin`)))}><Download size={13} /><span>.lapin</span></button>
-        <button type="button" className="icon" disabled={busy} title="Download the IFC copy" onClick={() => void run(() => downloadIfc(server, project, name, r.commit))}><Download size={13} /><span>IFC</span></button>
+        {/* An issue of files from disk has no model of its own: its IFC is the one it carries, if any, never main's. */}
+        {!r.filesOnly && <button type="button" className="icon" disabled={busy} title="Download the IFC copy" onClick={() => void run(() => downloadIfc(server, project, name, r.commit))}><Download size={13} /><span>IFC</span></button>}
+        {r.ifcFile && <button type="button" className="icon" disabled={busy} title="Download the IFC file issued" onClick={() => { const f = r.ifcFile!; void run(() => saveFromServer(server, `${P(project)}/objects/${f.sha256}`, f.name)); }}><Download size={13} /><span>IFC</span></button>}
         {r.files > 0 && <button type="button" className="link small" onClick={() => setFiles(files === r.key ? null : r.key)} title="The files issued with this revision">{r.files} <span>files</span></button>}
       </span>
       {files === r.key && r.tag && <ul className="cde-issued-files">{r.tag.files.map(file)}</ul>}

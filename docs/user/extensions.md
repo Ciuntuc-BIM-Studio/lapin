@@ -75,6 +75,10 @@ The catalogue also lists **Python scripts**. On the desktop you can install one 
 
 ![A script's details: what it asks for, and that it is not runnable yet](shots/extensions-script.webp)
 
+## Extension modules
+
+An **extension module** adds tools to Lapin itself (ribbon tabs, views, dialogs, with engine code behind them) and runs on the **desktop app only**, with full access to your computer: its source is reviewed and its package rebuilt and signed by Lapin Extensions, and Lapin checks every file at each start. Installing one shows its licence and its licence agreement to accept; installing, updating, turning it off and uninstalling take effect when Lapin restarts (**Restart now**). How to install one, what **Installed** shows and why Lapin may refuse to load one: [Extension modules](extension-modules.md).
+
 ## Paid extensions
 
 Some extensions are **sold by their authors**, through their own shop (today Gumroad). They are marked **Paid** in the list, with their price; the price is *indicative*: the one that counts is the seller's, at the checkout. Lapin Extensions takes no commission and is not part of the sale: the seller takes the payment, issues the invoice and handles refunds, under the terms that **Seller's terms** opens.

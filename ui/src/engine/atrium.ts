@@ -155,6 +155,8 @@ export interface Rules {
   naming?: string | null; checks?: CheckSettings;
   /** W6c: the project's IDS files run on every submission (`enabled`), a failing specification an error (`blocking`). */
   ids?: { enabled: boolean; blocking: boolean };
+  /** A server with Lapin's engine: the project's clash tests run on every submission (`enabled`), more than `maxNew` new hard clashes an error (`blocking`). */
+  clash?: { enabled: boolean; blocking: boolean; maxNew: number };
 }
 export const getRules = (server: string, project: string) => need<Rules>(server, 'GET', `atrium/1.0/projects/${enc(project)}/rules`);
 /** Changes the rules given; `checks` replaces the settings whole (members left out take their defaults). */
@@ -302,6 +304,8 @@ export const deleteRegister = (server: string, project: string) => need<unknown>
 export interface IssueTagItem {
   kind: 'issue'; name: string; issue: number; revision: string; suitability: string; container: string; tag: string; commit: string; at: string;
   author: Person; issuedAt: string; issuedBy: Person; note: string | null; files: ServerFile[]; submission: string | null; supersededBy: string | null;
+  /** Files submitted from disk (R7): the commit is main's at the time, not a model of this issue's own. Left out by an older server. */
+  filesOnly?: boolean;
 }
 export interface WipItem { kind: 'branch'; name: string; commit: string; updatedAt: string; updatedBy: Person }
 export interface Containers { wip: (WipItem | IssueTagItem)[]; shared: IssueTagItem[]; published: IssueTagItem[]; archived: IssueTagItem[] }

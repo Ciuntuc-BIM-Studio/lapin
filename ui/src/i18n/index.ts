@@ -1,11 +1,11 @@
 /**
  * The interface's language (English, Romanian, Spanish, German, French,
- * Danish, Italian, Polish, Brazilian Portuguese, Lao, Simplified Chinese, Greek, Swedish or Thai). The interface is
+ * Danish, Italian, Polish, Brazilian Portuguese, Lao, Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian or Lithuanian). The interface is
  * written in English; in another language a translator walks what it shows
  * (texts, titles, placeholders) and puts each phrase it knows into that
  * language, keeping the English to put back. Drawings (SVG) and what the user
  * types are left as they are. Each language is one file (`ro.ts`, `es.ts`,
- * `de.ts`, `fr.ts`, `da.ts`, `it.ts`, `pl.ts`, `pt.ts`, `lo.ts`, `zh.ts`, `el.ts`, `sv.ts`, `th.ts`):
+ * `de.ts`, `fr.ts`, `da.ts`, `it.ts`, `pl.ts`, `pt.ts`, `lo.ts`, `zh.ts`, `el.ts`, `sv.ts`, `th.ts`, `ru.ts`, `uk.ts`, `lt.ts`):
  * its phrase list and its patterns; a phrase not in it stays English. A
  * language is loaded when it is chosen (`loadLanguage`), so the app carries
  * only the one it shows; main.tsx loads the stored one before the first draw.
@@ -39,6 +39,9 @@ const LOADERS = {
   el: () => import('./el').then((m) => ({ dict: m.EL, patterns: m.EL_PATTERNS })),
   sv: () => import('./sv').then((m) => ({ dict: m.SV, patterns: m.SV_PATTERNS })),
   th: () => import('./th').then((m) => ({ dict: m.TH, patterns: m.TH_PATTERNS })),
+  ru: () => import('./ru').then((m) => ({ dict: m.RU, patterns: m.RU_PATTERNS })),
+  uk: () => import('./uk').then((m) => ({ dict: m.UK, patterns: m.UK_PATTERNS })),
+  lt: () => import('./lt').then((m) => ({ dict: m.LT, patterns: m.LT_PATTERNS })),
 } satisfies Record<string, () => Promise<Language>>;
 
 export type Lang = 'en' | keyof typeof LOADERS;
@@ -49,7 +52,53 @@ const TABLES: Partial<Record<Exclude<Lang, 'en'>, Language>> = {};
 /** Loads a language's phrases (at once for English or one already here). */
 export async function loadLanguage(lang: Lang): Promise<void> {
   if (lang === 'en' || TABLES[lang]) return;
-  TABLES[lang] = await LOADERS[lang]();
+  const table = await LOADERS[lang]();
+  TABLES[lang] ??= table;
+  mergeAdded(lang);
+}
+
+/** What extensions add to a language (docs/plan-extension-modules.md §3.3), kept until the language is loaded. */
+const ADDED: Partial<Record<Exclude<Lang, 'en'>, AddedPhrases[]>> = {};
+
+/** An extension's phrases for one language (ui/i18n/<lang>.json): exact phrases, and patterns whose template takes the groups as {1}, {2}… */
+export interface AddedPhrases { phrases?: Record<string, string>; patterns?: [string, string][] }
+
+/** A pattern's template filled with the groups matched ({1} the first; a group not matched is empty). */
+export function fillTemplate(template: string, m: RegExpExecArray): string {
+  return template.replace(/\{(\d+)\}/g, (_, n: string) => m[Number(n)] ?? '');
+}
+
+/**
+ * Adds an extension's phrases to a language: merged now when it is loaded, else when it loads. A phrase the host already
+ * translates keeps the host's translation; the patterns come after the host's. English and unknown languages are ignored
+ * (false), as are entries that are not text and patterns that are not valid expressions.
+ */
+export function addPhrases(lang: string, table: AddedPhrases): boolean {
+  if (lang === 'en' || !(lang in LOADERS) || !table || typeof table !== 'object') return false;
+  const l = lang as Exclude<Lang, 'en'>;
+  (ADDED[l] ??= []).push(table);
+  mergeAdded(l);
+  return true;
+}
+
+function mergeAdded(lang: Exclude<Lang, 'en'>): void {
+  const table = TABLES[lang];
+  const added = ADDED[lang];
+  if (!table || !added?.length) return;
+  ADDED[lang] = [];
+  for (const a of added) {
+    for (const [en, tr] of Object.entries(a.phrases ?? {})) {
+      if (typeof tr === 'string' && en.trim() && !(en in table.dict)) table.dict[en] = tr;
+    }
+    for (const p of Array.isArray(a.patterns) ? a.patterns : []) {
+      if (!Array.isArray(p) || typeof p[0] !== 'string' || typeof p[1] !== 'string') continue;
+      let re: RegExp;
+      try { re = new RegExp(p[0]); } catch { continue; }
+      const template = p[1];
+      table.patterns.push([re, (m) => fillTemplate(template, m)]);
+    }
+  }
+  if (lang === useLang.getState().lang) retranslate();
 }
 
 /** Every language, for the tests that compare them. */
@@ -73,6 +122,9 @@ export const LANGUAGES: { id: Lang; name: string }[] = [
   { id: 'el', name: 'Ελληνικά' },
   { id: 'sv', name: 'Svenska' },
   { id: 'th', name: 'ไทย' },
+  { id: 'ru', name: 'Русский' },
+  { id: 'uk', name: 'Українська' },
+  { id: 'lt', name: 'Lietuvių' },
 ];
 
 const isLang = (x: unknown): x is Lang => LANGUAGES.some((l) => l.id === x);

@@ -8,10 +8,14 @@ import { PL, PL_PATTERNS } from './pl';
 import { PT, PT_PATTERNS } from './pt';
 import { LANGUAGES, translate, type Lang, type Language } from './index';
 import { LO, LO_PATTERNS } from './lo';
+import { LT, LT_PATTERNS } from './lt';
 import { EL, EL_PATTERNS } from './el';
 import { SV, SV_PATTERNS } from './sv';
 import { TH, TH_PATTERNS } from './th';
+import { RU, RU_PATTERNS } from './ru';
+import { UK, UK_PATTERNS } from './uk';
 import { RO, RO_PATTERNS } from './ro';
+import { ZH, ZH_PATTERNS } from './zh';
 import { loadAllLanguages } from './index';
 
 // The languages are loaded on demand in the app; the tests compare them all.
@@ -34,6 +38,25 @@ describe('the Lao interface', () => {
     expect(translate('12 elements', 'lo')).toBe('12 ອົງປະກອບ');
     expect(translate('My own wall name', 'lo')).toBeNull();
     expect(translate('', 'lo')).toBeNull();
+  });
+});
+
+describe('the Lithuanian interface', () => {
+  it('puts known phrases into Lithuanian, keeping their spaces, counts in their plural, and leaves the others', () => {
+    expect(translate('Wall', 'lt')).toBe('Siena');
+    expect(translate(' Floor plans ', 'lt')).toBe(' Aukštų planai ');
+    expect(translate('1 element', 'lt')).toBe('1 elementas');
+    expect(translate('22 elements', 'lt')).toBe('22 elementai');
+    expect(translate('12 elements', 'lt')).toBe('12 elementų');
+    expect(translate('Undo Move (Ctrl+Z)', 'lt')).toBe('Anuliuoti: Perkelti (Ctrl+Z)');
+    expect(translate('My own wall name', 'lt')).toBeNull();
+    expect(translate('', 'lt')).toBeNull();
+  });
+
+  it('reads a pattern with its numbers and the noun after them in its plural', () => {
+    expect(translate('3 bars', 'lt')).toBe('3 strypai');
+    expect(translate('11 bars', 'lt')).toBe('11 strypų');
+    expect(translate('4 issues', 'lt')).toBe('4 problemos');
   });
 });
 
@@ -62,7 +85,7 @@ describe('the Spanish interface', () => {
 
 describe('the languages', () => {
   it('are offered each named in itself, English first', () => {
-    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย']);
+    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių']);
   });
 
   it('English is the interface as written', () => {
@@ -213,6 +236,24 @@ describe('the languages', () => {
     // The project information (A1b).
     'Project information synced: 2 changed here, 3 sent.',
     'Project information: 2 open proposals on the server (File → Collaborate → Publishing → Project information).',
+    // The Python notebook (decision 901).
+    'Generating with qwen3-coder:30b…',
+    'Refining with qwen3-coder:30b…',
+    'Looking up search_catalogue…',
+    'Repairing 2 call(s) to Lapin…',
+    'Cell written by qwen3-coder:30b in 4.2 s (180 tokens): review it, then Shift+Enter runs it.',
+    'Cell written by qwen3-coder:30b: review it, then Shift+Enter runs it.',
+    '2 call(s) to Lapin repaired against the catalogue.',
+    'Fix proposed by gemma4:12b: Shift+Enter runs the cell again.',
+    'Ollama: Ollama is not running: start it with `ollama serve` or the Ollama app.',
+    "The graph could not be made: Ollama's graph has no nodes or no wires.",
+    'Graph „Walls cell 2” made from the Python cell.',
+    '3 line(s) have no graph node, the first at line 5:',
+    'Open the partial graph (4 nodes)',
+    'Python cell 3',
+    // Curtain walls from lines (forum topic 282).
+    '4 curtain walls made from the lines.',
+    '3 curtain walls made from the lines, 1 pieces under 100 mm left out.',
   ];
   const first = (patterns: [RegExp, unknown][], s: string) => patterns.findIndex(([re]) => re.test(s));
 
@@ -226,14 +267,15 @@ describe('the languages', () => {
   });
 
   // German, French, Danish, Italian, Polish, Portuguese and Lao: the same phrases and patterns as Romanian and Spanish.
-  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS]];
+  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['lt', 'Lithuanian', LT, LT_PATTERNS], ['zh', 'Chinese', ZH, ZH_PATTERNS]];
   const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';
   for (const [lang, name, dict, patterns] of others) {
     it(`${name} has every phrase Romanian has, and no other, each ending as the English does`, () => {
       expect(Object.keys(RO).filter((k) => !(k in dict))).toEqual([]);
       expect(Object.keys(dict).filter((k) => !(k in RO))).toEqual([]);
       expect(Object.entries(dict).filter(([, v]) => !v.trim())).toEqual([]);
-      expect(Object.entries(dict).filter(([k, v]) => ends(k) && ends(k) !== ends(v)).map(([k]) => k)).toEqual([]);
+      // Chinese ends a phrase with its own marks (。：？……) and drops an abbreviation's full stop: its phrases are compared, not their endings.
+      if (lang !== 'zh') expect(Object.entries(dict).filter(([k, v]) => ends(k) && ends(k) !== ends(v)).map(([k]) => k)).toEqual([]);
     });
 
     it(`${name} has the same patterns, each matching the same phrases and keeping their numbers`, () => {
@@ -357,7 +399,7 @@ describe('a word with two meanings', () => {
 describe('a view\'s level of development (decision 404)', () => {
   it('names each level and what it adds in every language, the style\'s level too', async () => {
     const { LOD_HELP, LODS } = await import('../modules/core/viewStyles');
-    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th'] as Lang[]) {
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as Lang[]) {
       expect(translate(LOD_HELP, lang)).not.toBeNull();
       for (const [, label] of LODS) expect(translate(label, lang)).not.toBeNull();
     }
@@ -373,7 +415,7 @@ describe('the Script panel’s messages (decision 489, stage 3)', () => {
     '„walls.py” came with the project „house.lapin”.',
   ];
   it('are translated in Romanian, German and Chinese', () => {
-    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th'] as Lang[]) {
+    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as Lang[]) {
       for (const s of samples) expect(translate(s, lang), `${lang}: ${s}`).not.toBeNull();
     }
     expect(translate('Done in 0.12 s: one undo step.', 'ro')).toContain('0.12');
@@ -391,6 +433,28 @@ describe('the analysis refusing a bar without E (report #189)', () => {
       expect(translate("No fy: add Yield strength fy (MPa) in Manage → Materials → Data, or name its grade in the material's name (S235, S355): not checked.", id), id).not.toBeNull();
       expect(translate("No fck: add Compressive strength (MPa) in Manage → Materials → Data, or name its class in the material's name (C25/30): not checked.", id), id).not.toBeNull();
       expect(translate('Yield strength fy', id), id).not.toBeNull();
+    }
+  });
+});
+
+describe('the helper tables beside a dictionary (issue #156)', () => {
+  // translate() reads a language's exported dictionary and its patterns only: a phrase put into a helper table after it stays English.
+  const files = import.meta.glob('./*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const languages = Object.entries(files).filter(([path]) => /^\.\/[a-z]{2}\.ts$/.test(path));
+  it('are read for every language', () => {
+    expect(languages.map(([path]) => path.slice(2, 4)).sort()).toEqual(LANGUAGES.filter((l) => l.id !== 'en').map((l) => l.id).sort());
+  });
+  for (const [path, source] of languages) {
+    it(`${path.slice(2, 4)}: S5D_TAILS (LT5D_TAILS in Lithuanian) holds only the θ note's three endings`, () => {
+      const block = /\nconst (?:S|LT)5D_TAILS\w*: Record<string, string> = \{\n([\s\S]*?)\n\};/.exec(source)?.[1];
+      expect(block, path).toBeDefined();
+      const keys = block!.split('\n').filter((l) => /^\s*['"]/.test(l)).map((l) => /^\s*(['"])((?:\\.|(?!\1).)*)\1/.exec(l)?.[2]);
+      expect(keys).toEqual(['the seismic effects × 1/(1 − θ) there (or second order).', 'a second-order analysis is needed there.', 'above 0.3, not allowed: stiffen the structure.']);
+    });
+  }
+  it('lets the phrases once kept there translate in every language', () => {
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      for (const s of ['Open recent', 'Quick access', 'Reference documents', 'Speckle: Send…', 'Material key']) expect(translate(s, id), `${id}: ${s}`).not.toBeNull();
     }
   });
 });

@@ -166,7 +166,7 @@ A file written by this version says at the top who wrote it: *Written by Lapin 0
 
 ### Save to library at a type configurator
 
-The dialogs that make types (wall, floor, door and window, stair, curtain wall, column and beam, steel and furniture types) have **Save to library**: the chosen type is written as a `.lapintypes` with its layers, materials, profiles and parameters, to **This computer** or a writable firm folder. It then appears in the Catalog, ready to add to another project in one click.
+The dialogs that make types (wall, floor, door and window, stair, curtain wall, column and beam, steel and furniture types, room finishes) have **Save to library**: the chosen type is written as a `.lapintypes` with its layers, materials, profiles and parameters, to **This computer** or a writable firm folder. It then appears in the Catalog, ready to add to another project in one click.
 
 ![Save to library in the wall types](shots/save-type-library.webp)
 
@@ -233,6 +233,8 @@ Every colour field in Lapin (materials, layers, room colours, hatches, view shad
 
 The **+** beside a palette adds the colour in the field to it. **Edit palettes…** (also **File → Preferences → Colours**) creates, renames, moves and deletes your palettes, adds or removes a colour in a palette and reorders its colours (select a swatch, then the arrows), and **Add the colours of the materials in use** puts every colour of the materials the project uses into a palette. Palettes of your own are not part of the standards file (`.lapinstandards`); to share a set of colours with a team, put them in the project palette.
 
+A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Adobe's), an Adobe swatch file (`.ase`), or a `.csv` or `.txt` file of `#rrggbb` or `R,G,B` values. Click **Import colours from a file…** under the palette in **Edit palettes…** (the project's or one of yours), or drop the file on the palette; the colours are added to the end of it. The colour books AutoCAD ships encrypted (some licensed ones) cannot be read: Lapin says it found no colours.
+
 ![The colour swatches: recent colours, the project palette and a palette of your own](shots/colour-swatches.webp)
 
 ![File → Preferences → Display: the selection and preselection colours](shots/preferences-highlight.webp)
@@ -291,6 +293,17 @@ A right click on a selected element (in a plan, a drawing or the 3D view) offers
 
 Select several elements (Shift-click, or drag a box) and the properties panel shows the last one picked, with **N selected** beside its class. A value they share is shown; one that differs reads *varies*. Change a field and every selected element that has it takes the new value, in one step that **Undo** takes back: the height and base offset of walls, the type of every selected wall, door or beam, the sill of windows, the phases of every selected element whatever its class, the layer and colour of drafted lines, the style of texts. What is each element's own stays its own: a room's number, a wall's length, a door's place along its wall.
 
+## The properties panel
+
+The top of the properties panel stays put while its fields scroll: the element's class and name, its mark, **Filter properties**, and three quick actions, **Match properties (MA)**, **Isolate selection** and **Select similar**. Tabs down its side sort what it shows:
+
+- **Model (3D)**: the element's own sections, **Dimensions** (with a small drawing naming them for walls, doors, windows and floors), **Placement**, **Type parameters**, and what fewer need under **Advanced** (folded at first: **Join automatically**, **Array**, **Group**, lights).
+- **2D / View**: how the view in front draws it: **Graphics in view**, **Hatch origin**, a view's own settings. A view selected opens on this tab.
+- **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
+- **4D / 5D**: phases, planning, quantities and cost.
+
+A filter typed in the box looks through every tab: a tab that holds a matching field is marked with a dot.
+
 ## Hide in a plan or a section
 
 A right click in a plan, a section or an elevation, with something selected, offers to put it away:
@@ -301,7 +314,9 @@ A right click in a plan, a section or an elevation, with something selected, off
 
 ## Quick select
 
-**Quick select…** (in the right-click menu of a view, or **View → Select → Quick select**, <kbd>QS</kbd>) selects elements by rules, as AutoCAD's QSELECT and Revit's filters do. Its rules are written in the same editor as the view filters, the clash search sets, a field schedule's filter and a task's rule: each rule picks a field (an element's **IFC class**, **Type**, **Storey**, **Material**, **Name**, **Category**, **Group**, **Linked file**, **Phase created** or **Phase demolished**, **Predefined type**, a **Parameter (as text)** by its name, such as a fire rating, or any field of the project, its quantities among them) and compares it: is, is not, contains, does not contain, starts with, is less than, is at most, is greater than, is at least, is between (either end may stay empty), is one of, is none of, has a value, has no value. A list takes its values by commas. The value box suggests the values the model has. Elements must match **all the rules** or **any of the rules**. **Look in** chooses what the view in front shows (its crop, what it hides and what is hidden for now count) or the whole project. The count of elements found follows as you type; **Select** selects them, or adds them to the selection with **Add to the selection** ticked.
+**Quick select…** (in the right-click menu of a view, or **View → Select → Quick select**, <kbd>QS</kbd>) selects elements by rules, as AutoCAD's QSELECT and Revit's filters do. Its rules are written in the same editor as the view filters, the clash search sets, a field schedule's filter and a task's rule: each rule picks a field (an element's **IFC class**, **Type**, **Storey**, **Material**, **Name**, **Category**, **Group**, **Linked file**, **Phase created** or **Phase demolished**, **Predefined type**, a **Parameter (as text)** by its name, such as a fire rating, or any field of the project, its quantities among them) and compares it: is, is not, contains, does not contain, starts with, is less than, is at most, is greater than, is at least, is between (either end may stay empty), is one of, is none of, has a value, has no value. A list takes its values by commas. The value box suggests the values the model has. **GlobalId** finds elements by their IFC GlobalId, exactly as written (capitals count): with **is one of**, paste the ids a checker or another program reports, one a line or separated by commas. Elements must match **all the rules** or **any of the rules**. **Look in** chooses what the view in front shows (its crop, what it hides and what is hidden for now count) or the whole project. The count of elements found follows as you type; **Select** selects them, or adds them to the selection with **Add to the selection** ticked.
+
+**Find by GlobalId…** (**View → Select**, and the right-click menu of a view) takes one GlobalId, or several pasted from a checker's report (one a line, or separated by commas or spaces), selects those elements and zooms to them in the view in front. When none of them is visible there (cropped, hidden, on another storey), it says so and offers **Open it** for the first view that shows them: the plan of the element's storey, then 3D, then the other plans. Ids the project does not hold are listed under **Not in the project**.
 
 ![Quick select: the walls of one type in the whole project](shots/quick-select.webp)
 

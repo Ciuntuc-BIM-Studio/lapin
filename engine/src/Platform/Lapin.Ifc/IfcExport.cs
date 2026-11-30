@@ -24,8 +24,19 @@ namespace Lapin.Ifc;
 /// <summary><paramref name="Voids"/>: the openings also as solid voids (IfcBuildingElementProxy PROVISIONFORVOID, decision 289), of the kinds asked, their sides moved by the offset; off by default.</summary>
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
-    bool AdvancedBrep = false, bool DerivedLoadBearing = false)
+    bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false)
 {
+    // RoofSlopes (issue #139): a sloped roof's covering (its deck, its layers) one IfcSlab ROOF per slope (each a part of the IfcRoof,
+    // its GlobalId from the roof's and the slope's), for readers that fit one plane to a slab (CYPECAD MEP); a roof written over its
+    // parts then even with one body each. Off: the covering one slab of all its slopes, as decisions 328 and 329 have it.
+    // FloorBody (#140): a floor written as a parent over its parts (a beam-and-block floor's joists, blocks and concrete; a timber or CLT
+    // floor's) also carries a plain body of its own, its outline extruded by its depth (IIfcEnvelopes), for readers that take a floor by its
+    // own body only (CYPECAD MEP). Off: the parent has no body, its parts have them, as before.
+    // MirroredSameType (issue #141): a door or window flipped on one axis is an occurrence of its own type, its hand said by its own
+    // OperationType (a door) and panels; off: of the type's mirror image, a type of its own "… (mirrored)" (decision 530), as before.
+    // LintelBeams (issue #150): a wall's lintels IfcBeam LINTEL of their own in either detail (one body each too: aggregated under the
+    // wall, its body the rest), each with its Qto_BeamBaseQuantities, and one without a beam type of a generic IfcBeamType LINTEL by
+    // its name and material. Off: as before (in one body each, the lintels in the wall's body and their quantities on the wall).
     // DerivedLoadBearing (docs/plan-structural-usage.md, the user's answer 4): Pset_…Common.LoadBearing also on the elements nothing
     // says it of, from the views' rule (StructuralUsage.ForViews: a wall unless a partition, floors, roofs, columns, beams); off by
     // default, on for a CDE issue and an IDS check. Off: written only where it is said (the Structural tick, a Pset value), and on
@@ -159,102 +170,16 @@ public static partial class IfcExport
     sealed record Kind(string Class, string Predefined, string? ObjectType);
 
     /// <summary>The predefined types IFC4 knows per class (USERDEFINED and NOTDEFINED always); null: the class has no predefined type.</summary>
-    static readonly Dictionary<string, string[]?> Classes = new()
-    {
-        [IfcClass.Wall] = ["MOVABLE", "PARAPET", "PARTITIONING", "PLUMBINGWALL", "SHEAR", "SOLIDWALL", "STANDARD", "POLYGONAL", "ELEMENTEDWALL"],
-        [IfcClass.Slab] = ["FLOOR", "ROOF", "LANDING", "BASESLAB"],
-        [IfcClass.Roof] = ["FLAT_ROOF", "SHED_ROOF", "GABLE_ROOF", "HIP_ROOF", "HIPPED_GABLE_ROOF", "GAMBREL_ROOF", "MANSARD_ROOF", "BARREL_ROOF", "RAINBOW_ROOF", "BUTTERFLY_ROOF", "PAVILION_ROOF", "DOME_ROOF", "FREEFORM"],
-        [IfcClass.Column] = ["COLUMN", "PILASTER"],
-        [IfcClass.Beam] = ["BEAM", "JOIST", "HOLLOWCORE", "LINTEL", "SPANDREL", "T_BEAM"],
-        [IfcClass.Footing] = ["CAISSON_FOUNDATION", "FOOTING_BEAM", "PAD_FOOTING", "PILE_CAP", "STRIP_FOOTING"],
-        [IfcClass.Door] = ["DOOR", "GATE", "TRAPDOOR"],
-        [IfcClass.Window] = ["WINDOW", "SKYLIGHT", "LIGHTDOME"],
-        ["IfcMember"] = ["BRACE", "CHORD", "COLLAR", "MEMBER", "MULLION", "PLATE", "POST", "PURLIN", "RAFTER", "STRINGER", "STRUT", "STUD"],
-        ["IfcPlate"] = ["CURTAIN_PANEL", "SHEET"],
-        ["IfcCurtainWall"] = [],
-        ["IfcCovering"] = ["CEILING", "FLOORING", "CLADDING", "ROOFING", "MOLDING", "SKIRTINGBOARD", "INSULATION", "MEMBRANE", "SLEEVING", "WRAPPING"],
-        ["IfcRailing"] = ["HANDRAIL", "GUARDRAIL", "BALUSTRADE"],
-        ["IfcStair"] = ["STRAIGHT_RUN_STAIR", "TWO_STRAIGHT_RUN_STAIR", "QUARTER_WINDING_STAIR", "QUARTER_TURN_STAIR", "HALF_WINDING_STAIR", "HALF_TURN_STAIR", "TWO_QUARTER_WINDING_STAIR", "TWO_QUARTER_TURN_STAIR", "THREE_QUARTER_WINDING_STAIR", "THREE_QUARTER_TURN_STAIR", "SPIRAL_STAIR", "DOUBLE_RETURN_STAIR", "CURVED_RUN_STAIR", "TWO_CURVED_RUN_STAIR"],
-        [IfcClass.StairFlight] = ["STRAIGHT", "WINDER", "SPIRAL", "CURVED", "FREEFORM"],
-        [IfcClass.RampFlight] = ["STRAIGHT", "SPIRAL"],
-        ["IfcRamp"] = ["STRAIGHT_RUN_RAMP", "TWO_STRAIGHT_RUN_RAMP", "QUARTER_TURN_RAMP", "TWO_QUARTER_TURN_RAMP", "HALF_TURN_RAMP", "SPIRAL_RAMP"],
-        ["IfcChimney"] = [],
-        ["IfcFurnishingElement"] = null,
-        // Furniture (docs/plan-furniture.md): IFC4's IfcFurnitureTypeEnum.
-        ["IfcFurniture"] = ["CHAIR", "TABLE", "DESK", "BED", "FILECABINET", "SHELF", "SOFA"],
-        // Sunshades (report #56): IFC4's IfcShadingDeviceTypeEnum (louvres are USERDEFINED there, LOUVER in IFC 4.3).
-        ["IfcShadingDevice"] = ["JALOUSIE", "SHUTTER", "AWNING"],
-        [IfcClass.BuildingElementProxy] = ["COMPLEX", "ELEMENT", "PARTIAL", "PROVISIONFORVOID", "PROVISIONFORSPACE"],
-        [IfcClass.GeographicElement] = ["TERRAIN"],
-        [IfcClass.Pavement] = ["FLEXIBLE", "RIGID"],
-        [IfcClass.EarthworksCut] = ["BASE_EXCAVATION", "CUT", "DREDGING", "EXCAVATION", "OVEREXCAVATION", "PAVEMENTMILLING", "STEPEXCAVATION", "TOPSOILREMOVAL", "TRENCH"],
-        ["IfcBuildingElementPart"] = ["INSULATION", "PRECASTPANEL"],
-        ["IfcPipeSegment"] = ["CULVERT", "FLEXIBLESEGMENT", "RIGIDSEGMENT", "GUTTER", "SPOOL"],
-        ["IfcDiscreteAccessory"] = ["ANCHORPLATE", "BRACKET", "SHOE"],
-        // A steel connection's fasteners (decision 273): bolts and anchors, welds.
-        ["IfcMechanicalFastener"] = ["ANCHORBOLT", "BOLT", "DOWEL", "NAIL", "NAILPLATE", "RIVET", "SCREW", "SHEARCONNECTOR", "STAPLE", "STUDSHEARCONNECTOR"],
-        ["IfcFastener"] = ["GLUE", "MORTAR", "WELD"],
-        // Formwork and scaffolding (the site works module): assemblies of members, plates and accessories.
-        ["IfcElementAssembly"] = ["ACCESSORY_ASSEMBLY", "ARCH", "BEAM_GRID", "BRACED_FRAME", "GIRDER", "REINFORCEMENT_UNIT", "RIGID_FRAME", "SLAB_FIELD", "TRUSS"],
-        // The distribution elements (the MEP module's nodes and runs), IFC4's enumerations.
-        ["IfcDuctSegment"] = ["RIGIDSEGMENT", "FLEXIBLESEGMENT"],
-        ["IfcCableSegment"] = ["BUSBARSEGMENT", "CABLESEGMENT", "CONDUCTORSEGMENT", "CORESEGMENT"],
-        // Cable carriers (report #147): trays, ladders, trunking and conduit, their bends, tees, crosses and reducers.
-        ["IfcCableCarrierSegment"] = ["CABLELADDERSEGMENT", "CABLETRAYSEGMENT", "CABLETRUNKINGSEGMENT", "CONDUITSEGMENT"],
-        ["IfcCableCarrierFitting"] = ["BEND", "CROSS", "REDUCER", "TEE"],
-        ["IfcPipeFitting"] = ["BEND", "CONNECTOR", "ENTRY", "EXIT", "JUNCTION", "OBSTRUCTION", "TRANSITION"],
-        ["IfcDuctFitting"] = ["BEND", "CONNECTOR", "ENTRY", "EXIT", "JUNCTION", "OBSTRUCTION", "TRANSITION"],
-        ["IfcBoiler"] = ["WATER", "STEAM"],
-        // Lifts (docs/plan-elevators.md): IFC4's IfcTransportElementTypeEnum (IFC 4.3 adds HAULINGGEAR).
-        ["IfcTransportElement"] = ["ELEVATOR", "ESCALATOR", "MOVINGWALKWAY", "CRANEWAY", "LIFTINGGEAR"],
-        ["IfcSpaceHeater"] = ["CONVECTOR", "RADIATOR"],
-        ["IfcPump"] = ["CIRCULATOR", "ENDSUCTION", "SPLITCASE", "SUBMERSIBLEPUMP", "SUMPPUMP", "VERTICALINLINE", "VERTICALTURBINE"],
-        ["IfcValve"] = ["AIRRELEASE", "ANTIVACUUM", "CHANGEOVER", "CHECK", "COMMISSIONING", "DIVERTING", "DRAWOFFCOCK", "DOUBLECHECK", "DOUBLEREGULATING", "FAUCET", "FLUSHING", "GASCOCK", "GASTAP", "ISOLATING", "MIXING", "PRESSUREREDUCING", "PRESSURERELIEF", "REGULATING", "SAFETYCUTOFF", "STEAMTRAP", "STOPCOCK"],
-        ["IfcFlowMeter"] = ["ENERGYMETER", "GASMETER", "OILMETER", "WATERMETER"],
-        ["IfcTank"] = ["BASIN", "BREAKPRESSURE", "EXPANSION", "FEEDANDEXPANSION", "PRESSUREVESSEL", "STORAGE", "VESSEL"],
-        // Gas and fuel oil (decision 285): a cooker's burner, an oil filter, the meter box a service enters.
-        ["IfcBurner"] = [],
-        ["IfcFilter"] = ["AIRPARTICLEFILTER", "COMPRESSEDAIRFILTER", "ODORFILTER", "OILFILTER", "STRAINER", "WATERFILTER"],
-        ["IfcDistributionChamberElement"] = ["FORMEDDUCT", "INSPECTIONCHAMBER", "INSPECTIONPIT", "MANHOLE", "METERCHAMBER", "SUMP", "TRENCH", "VALVECHAMBER"],
-        ["IfcSanitaryTerminal"] = ["BATH", "BIDET", "CISTERN", "SHOWER", "SINK", "SANITARYFOUNTAIN", "TOILETPAN", "URINAL", "WASHHANDBASIN", "WCSEAT"],
-        ["IfcWasteTerminal"] = ["FLOORTRAP", "FLOORWASTE", "GULLYSUMP", "GULLYTRAP", "ROOFDRAIN", "WASTEDISPOSALUNIT", "WASTETRAP"],
-        ["IfcFan"] = ["CENTRIFUGALFORWARDCURVED", "CENTRIFUGALRADIAL", "CENTRIFUGALBACKWARDINCLINEDCURVED", "CENTRIFUGALAIRFOIL", "TUBEAXIAL", "VANEAXIAL", "PROPELLORAXIAL"],
-        ["IfcAirTerminal"] = ["DIFFUSER", "GRILLE", "LOUVRE", "REGISTER"],
-        ["IfcElectricDistributionBoard"] = ["CONSUMERUNIT", "DISTRIBUTIONBOARD", "MOTORCONTROLCENTRE", "SWITCHBOARD"],
-        ["IfcOutlet"] = ["AUDIOVISUALOUTLET", "COMMUNICATIONSOUTLET", "POWEROUTLET", "DATAOUTLET", "TELEPHONEOUTLET"],
-        ["IfcLightFixture"] = ["POINTSOURCE", "DIRECTIONSOURCE", "SECURITYLIGHTING"],
-        // Fire protection (report #89): the detection loop's panel, detectors, call points and sounders; hydrants, the fire brigade inlet, sprinklers.
-        ["IfcUnitaryControlElement"] = ["ALARMPANEL", "CONTROLPANEL", "GASDETECTIONPANEL", "INDICATORPANEL", "MIMICPANEL", "HUMIDISTAT", "THERMOSTAT", "WEATHERSTATION"],
-        ["IfcSensor"] = ["CO2SENSOR", "CONDUCTANCESENSOR", "CONTACTSENSOR", "COSENSOR", "FIRESENSOR", "FLOWSENSOR", "FROSTSENSOR", "GASSENSOR", "HEATSENSOR", "HUMIDITYSENSOR", "IDENTIFIERSENSOR", "IONCONCENTRATIONSENSOR", "LEVELSENSOR", "LIGHTSENSOR", "MOISTURESENSOR", "MOVEMENTSENSOR", "PHSENSOR", "PRESSURESENSOR", "RADIATIONSENSOR", "RADIOACTIVITYSENSOR", "SMOKESENSOR", "SOUNDSENSOR", "TEMPERATURESENSOR", "WINDSENSOR"],
-        ["IfcAlarm"] = ["BELL", "BREAKGLASSBUTTON", "LIGHT", "MANUALPULLBOX", "SIREN", "WHISTLE"],
-        ["IfcFireSuppressionTerminal"] = ["BREECHINGINLET", "FIREHYDRANT", "HOSEREEL", "SPRINKLER", "SPRINKLERDEFLECTOR"],
-        // Room separation lines (forum topic 80): IFC4's IfcVirtualElement has no PredefinedType.
-        [RoomDividers.Class] = null,
-        ["IfcSwitchingDevice"] = ["CONTACTOR", "DIMMERSWITCH", "EMERGENCYSTOP", "KEYPAD", "MOMENTARYSWITCH", "SELECTORSWITCH", "STARTER", "SWITCHDISCONNECTOR", "TOGGLESWITCH"],
-    };
+    static readonly IReadOnlyDictionary<string, string[]?> Classes = IfcPredefinedTypes.Ifc4;
 
     /// <summary>Whether IFC4 gives the class (upper case, as a file writes it) a PredefinedType after the eight attributes every element has.</summary>
     internal static bool HasPredefined(string upper) => UpperClasses.TryGetValue(upper, out var allowed) && allowed != null;
     static readonly Dictionary<string, string[]?> UpperClasses = Classes.ToDictionary(kv => kv.Key.ToUpperInvariant(), kv => kv.Value);
-    /// <summary>What IFC 4.3 adds: the railway's classes, and predefined types IFC4 lacks (a platform slab, a track panel).</summary>
-    static readonly Dictionary<string, string[]?> Classes43 = new()
-    {
-        ["IfcShadingDevice"] = ["JALOUSIE", "SHUTTER", "AWNING", "LOUVER"],
-        [IfcClass.Slab] = ["FLOOR", "ROOF", "LANDING", "BASESLAB", "APPROACH_SLAB", "PAVING", "WEARING", "SIDEWALK", "TRACKSLAB"],
-        ["IfcElementAssembly"] = ["ACCESSORY_ASSEMBLY", "ARCH", "BEAM_GRID", "BRACED_FRAME", "GIRDER", "REINFORCEMENT_UNIT", "RIGID_FRAME", "SLAB_FIELD", "TRUSS", "ABUTMENT", "PIER", "PYLON", "CROSS_BRACING", "DECK", "MAST", "SIGNALASSEMBLY", "GRID", "SHELTER", "SUPPORTINGASSEMBLY", "SUSPENSIONASSEMBLY", "TRACTION_SWITCHING_ASSEMBLY", "TRACKPANEL", "TURNOUTPANEL", "DILATATIONPANEL", "RAIL_MECHANICAL_EQUIPMENT_ASSEMBLY", "ENTRANCEWORKS", "SUMPBUSTER", "TRAFFIC_CALMING_DEVICE"],
-        ["IfcRail"] = ["RACKRAIL", "BLADE", "GUARDRAIL", "STOCKRAIL", "CHECKRAIL", "RAIL"],
-        ["IfcTrackElement"] = ["TRACKENDOFALIGNMENT", "BLOCKINGDEVICE", "VEHICLESTOP", "SLEEPER", "HALF_SET_OF_BLADES", "SPEEDREGULATOR", "DERAILER", "FROG"],
-        ["IfcCourse"] = ["ARMOUR", "FILTER", "BALLASTBED", "CORE", "PAVEMENT", "PROTECTION"],
-        // IfcKerbTypeEnum has only USERDEFINED and NOTDEFINED.
-        ["IfcKerb"] = [],
-        // A grading that mostly fills (site grading T5): IfcEarthworksFillTypeEnum.
-        ["IfcEarthworksFill"] = ["BACKFILL", "COUNTERWEIGHT", "EMBANKMENT", "SLOPEFILL", "SUBGRADE", "SUBGRADEBED", "TRANSITIONSECTION"],
-        ["IfcSignal"] = ["VISUAL", "AUDIO", "MIXED"],
-        [RoomDividers.Class] = ["BOUNDARY", "CLEARANCE", "PROVISIONFORVOID"],
-    };
+    /// <summary>What IFC 4.3 adds: the railway's classes, and predefined types IFC4 lacks (a platform slab, a track panel, a bridge's pier cap).</summary>
+    static readonly IReadOnlyDictionary<string, string[]?> Classes43 = IfcPredefinedTypes.Ifc43;
 
     /// <summary>The element assembly in IFC4: its own enumeration, without the railway's panels.</summary>
-    static readonly string[] AssemblyTypes4 = ["ACCESSORY_ASSEMBLY", "ARCH", "BEAM_GRID", "BRACED_FRAME", "GIRDER", "REINFORCEMENT_UNIT", "RIGID_FRAME", "SLAB_FIELD", "TRUSS"];
+    static readonly string[] AssemblyTypes4 = IfcPredefinedTypes.Assembly4;
 
     /// <summary>The classes with a Pset_…Common the export can answer.</summary>
     static readonly HashSet<string> CommonSets =
@@ -959,9 +884,13 @@ public static partial class IfcExport
             if (railPart != null && LinearPlace(e) is { } along) (place, fr) = along;
             var kind = KindOf(e);
             var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType);
+            // A roof's slopes, each an element of its own when asked (issue #139): the pieces of its covering, deck and layers in their
+            // part's place, keyed "covering:slope:1" (a GlobalId of the roof's and the slope's), of the part's material and colour.
+            var slopes = o.RoofSlopes && kind.Class == IfcClass.Roof && e.Attrs[IfcSource.Key] == null && parts.Any(p => p.Pieces is { Count: > 1 });
+            if (slopes) parts = [.. parts.SelectMany(p => p.Pieces is { Count: > 1 } pcs ? pcs.Select(pc => new GeometryPart(pc.Name, p.Color, pc.Solid, p.Material, $"{p.Key}:{pc.Key}")) : [p])];
             // A wall of layers only is one body with its layer set; one with zones, lintels or a ring beam (a roof with its planes and timber, a footing with its sole) is a parent over its parts.
             // A door's frame and leaf, a column's body, a terrain: one element. Only a wall, a roof and a footing hold parts that are elements of their own.
-            var grouped = o.Grouped && (kind.Class is IfcClass.Wall or IfcClass.Roof or IfcClass.Footing or "IfcCurtainWall" or IfcClass.Stair or IfcClass.Ramp or "IfcElementAssembly"
+            var grouped = slopes || o.Grouped && (kind.Class is IfcClass.Wall or IfcClass.Roof or IfcClass.Footing or "IfcCurtainWall" or IfcClass.Stair or IfcClass.Ramp or "IfcElementAssembly"
                 || kind.Class == IfcClass.Slab && parts.Any(p => p.Key?.StartsWith("clt:", StringComparison.Ordinal) == true || p.Key?.StartsWith("wood:", StringComparison.Ordinal) == true || p.Key?.StartsWith("bb-", StringComparison.Ordinal) == true)) && parts.Count > 1 && !parts.All(p => (p.Key ?? "").StartsWith("layer:", StringComparison.Ordinal));
             // A door or window: placed with its local +Y the way its panels open, which IFC's left and right are seen along.
             var joinery = e.Class is IfcClass.Door or IfcClass.Window && !grouped ? s.Catalog.Get<IJoineryIfc>() : null;
@@ -972,6 +901,12 @@ public static partial class IfcExport
             var fittings = o.Grouped && !grouped && kind.Class == "IfcCableCarrierSegment" ? parts.Where(p => p.Key?.StartsWith("fitting:", StringComparison.Ordinal) == true).ToList() : [];
             if (fittings.Count > 0 && fittings.Count < parts.Count) parts = [.. parts.Except(fittings)];
             else fittings = [];
+            // Asked in one body each (issue #150): a wall's lintels IfcBeam LINTEL of their own aggregated under it, as a cable carrier's fittings, its body the rest.
+            if (o.LintelBeams && !grouped && kind.Class == IfcClass.Wall && parts.Where(IsLintel).ToList() is { Count: > 0 } lintels && lintels.Count < parts.Count)
+            {
+                parts = [.. parts.Except(lintels)];
+                fittings = lintels;
+            }
             var reps = new List<string>();
             // A type with a body of its own (a part): its map written before the type is, whatever this element's body.
             var typeMap = type != null ? TypeMap(type) : null;
@@ -995,6 +930,7 @@ public static partial class IfcExport
                 partItems = [.. parts.Select(p => p.Unit != null && p.Instances is { Count: > 0 } ? null : Brep(p.Solid, StyleKey(p), fr))];
                 reps.Add(BodyOf(parts.Select((p, i) => partItems[i] ?? Brep(p.Solid, StyleKey(p), fr))));
             }
+            if (grouped && o.FloorBody && kind.Class == IfcClass.Slab && FloorBodyOf(e, fr, parts) is { } plain) reps.Add(plain);
             if (AxisOf(e) is { } ax) reps.Add(ax);
             if (ArcFootprint(e) is { } fp) reps.Add(fp);
             else if (ArcAxis(e) is { } aa) reps.Add(aa);
@@ -1006,6 +942,9 @@ public static partial class IfcExport
             // Its type in IFC's terms (the mirrored type for an element that is its type's mirror image), which the element repeats.
             var mirrored = at?.Mirrored == true;
             var terms = type != null && joinery != null ? joinery.Type(m, type, mirrored) : null;
+            // Asked (issue #141): the mirror image an occurrence of the type itself, its own terms (its hand) on the element only.
+            var typeMirrored = mirrored && !o.MirroredSameType;
+            var typeTerms = mirrored && !typeMirrored && type != null && joinery != null ? joinery.Type(m, type, false) : terms;
             // A foreign element: its class and attributes as its file wrote them.
             var src = e.Attrs[IfcSource.Key] as JsonObject;
             // Its Tag: its own mark (IFC's identifier at the occurrence, forum topic 177), else its category's rule's (decision 737), else its id as before.
@@ -1014,8 +953,8 @@ public static partial class IfcExport
             if (at == null) placeOf[e.Id] = (place, z0);
             Contain(spatial, entity);
             Elements++;
-            if (type != null) TypeOf(type, kind, entity, mirrored, terms, retyped: e.Str("exportAs") is { Length: > 3 } ea && ea == kind.Class && ea != e.Class);
-            if (src?["material"] == null) MaterialsOf(e, entity, parts, grouped, type != null && types.TryGetValue(mirrored ? type.Id + MirrorKey : type.Id, out var written2) ? (type.Id + (mirrored ? MirrorKey : ""), written2.Ref) : null);
+            if (type != null) TypeOf(type, kind, entity, typeMirrored, typeTerms, retyped: e.Str("exportAs") is { Length: > 3 } ea && ea == kind.Class && ea != e.Class);
+            if (src?["material"] == null) MaterialsOf(e, entity, parts, grouped, type != null && types.TryGetValue(typeMirrored ? type.Id + MirrorKey : type.Id, out var written2) ? (type.Id + (typeMirrored ? MirrorKey : ""), written2.Ref) : null);
             if (grouped) Parts(e, kind, parts, place, fr, entity, partItems);
             if (fittings.Count > 0) Parts(e, kind, fittings, place, fr, entity);
             Openings(e, entity, place, z0, voids);
@@ -1024,6 +963,33 @@ public static partial class IfcExport
             if (swept is { Parts.Count: > 0 }) SweptParts(e, swept, entity, spatial, place, fr, parts);
             Properties(e, kind, entity, type, hostedBy != null ? [("LapinHost", hostedBy.Id)] : null);
             Quantities(e, entity, grouped);
+        }
+
+        /// <summary>
+        /// A floor of parts' own plain body (#140, <see cref="IfcExportOptions.FloorBody"/>): its outline (its true curve when it has arcs,
+        /// its own holes as voids) extruded from its bottom by its depth, an IfcExtrudedAreaSolid (SweptSolid); a shaped floor's envelope as
+        /// a B-rep. Styled as its structure (a beam-and-block floor's concrete), else its first part.
+        /// </summary>
+        string? FloorBodyOf(Entity e, Frame fr, IReadOnlyList<GeometryPart> parts)
+        {
+            if (s.Catalog.All<IIfcEnvelopes>().Select(x => x.EnvelopeOf(m, e)).FirstOrDefault(x => x != null) is not { } env) return null;
+            var style = StyleKey(parts.FirstOrDefault(p => p.Key == "bb-concrete") ?? parts[0]) ?? "#a8a8a8";
+            var corners = e.Attrs["contour"] is JsonArray ? Args.StoredPoints(e.Attrs["contour"]) : [];
+            if (env.Bottom is not { } bottom || env.Depth is not { } depth || depth <= 0 || corners.Count < 3)
+                return BodyOf([Brep(env.Body, style, fr)]);
+            var rises = ArcOutline.Rises(e.Attrs[ArcOutline.Key], corners.Count);
+            var ellipses = EllipseEdge.Read(e.Attrs[EllipseEdge.Key], corners.Count);
+            string Loop(IReadOnlyList<Vec2> c, IReadOnlyList<double>? r, IReadOnlyList<EllipseEdge?>? el) =>
+                r == null && (el == null || el.All(x => x == null)) ? f.Add("IFCPOLYLINE", L(c.Append(c[0]).Select(P2))) : OutlineLoop(c, r, el);
+            var outer = Loop(corners, rises, ellipses);
+            var holes = OutlineHoles.Of(e);
+            var profile = holes.Count == 0
+                ? f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, outer)
+                : f.Add("IFCARBITRARYPROFILEDEFWITHVOIDS", E("AREA"), Null, outer, L(holes.Select(h => Loop(h.Corners, h.Rises, h.Ellipses))));
+            var origin = f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", L(new[] { R(0), R(0), R(fr.Local(new Vec3(0, 0, bottom)).Z) })), Null, Null);
+            var solid = f.Add("IFCEXTRUDEDAREASOLID", profile, origin, f.Add("IFCDIRECTION", "(0.,0.,1.)"), R(depth));
+            f.Add("IFCSTYLEDITEM", solid, L(new[] { Style(style) }), Null);
+            return f.Add("IFCSHAPEREPRESENTATION", body, S("Body"), S("SweptSolid"), L(new[] { solid }));
         }
 
         /// <summary>
@@ -1421,7 +1387,8 @@ public static partial class IfcExport
             if (pre == null && cls == IfcClass.Roof)
                 pre = e.Str("shape") switch { "flat" => "FLAT_ROOF", "gable" => "GABLE_ROOF", "hip" => "HIP_ROOF", "mansard" => "MANSARD_ROOF", "shed" => "SHED_ROOF", "barrel" => "BARREL_ROOF", _ => null };
             if (pre == null && cls == IfcClass.GeographicElement) pre = "TERRAIN";
-            if (pre == null) return new(cls, "NOTDEFINED", null);
+            // A script's element names itself by its object type too (element.createBody's objectType), with no predefined type.
+            if (pre == null) return new(cls, "NOTDEFINED", ExternalBodies.IsOwned(e) ? e.Str("objectType") : null);
             // A user-defined type names itself through the element's objectType (a diamond crossing, a level crossing).
             if (pre == "USERDEFINED") return new(cls, pre, e.Str("objectType"));
             // A type this schema does not have (IFC4's assembly as an ABUTMENT): user-defined, named by the element's object type when it has one.
@@ -1596,6 +1563,9 @@ public static partial class IfcExport
                     f.Add("IFCRELASSOCIATESMATERIAL", Gid(type.Id, "material"), Null, Null, Null, L(new[] { r }), LayerSet(set));
                 else if (type.Str("material") is { } mat && m.Get(mat) is { Class: IfcClass.Material })
                     UseMaterial(mat, r);
+                // A module's type whose layers it works out (a room finish's part type, issue #143): its layer set.
+                else if (ModuleLayers(x => x.TypeLayers(m, type)) is { } ownLayers)
+                    f.Add("IFCRELASSOCIATESMATERIAL", Gid(type.Id, "material"), Null, Null, Null, L(new[] { r }), ModuleLayerSet(ownLayers));
             }
             t.Occurrences.Add(entity);
         }
@@ -1742,6 +1712,27 @@ public static partial class IfcExport
             return set;
         }
 
+        /// <summary>The first layer set a module works out for an element or a type (none of a material the project lacks).</summary>
+        IfcLayerSet? ModuleLayers(Func<IIfcLayerSets, IfcLayerSet?> ask)
+        {
+            foreach (var src in s.Catalog.All<IIfcLayerSets>())
+                if (ask(src) is { } set)
+                {
+                    var layers = set.Layers.Where(l => m.Get(l.Material) is { Class: IfcClass.Material }).ToList();
+                    if (layers.Count > 0) return set with { Layers = layers };
+                }
+            return null;
+        }
+
+        /// <summary>A module's layer set, written once for every element and type that has the same (by name and layers).</summary>
+        string ModuleLayerSet(IfcLayerSet set)
+        {
+            var key = "module|" + set.Name + "|" + string.Join("|", set.Layers.Select(l => $"{l.Material}={l.Thickness.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}={l.Name}={l.Note}={l.Category}"));
+            if (layerSets.TryGetValue(key, out var known)) return known;
+            var layers = set.Layers.Select(l => f.Add("IFCMATERIALLAYER", Material(l.Material), R(l.Thickness), Null, S(l.Name ?? m.Get(l.Material)?.Name), S(l.Note), S(l.Category), Null)).ToArray();
+            return layerSets[key] = f.Add("IFCMATERIALLAYERSET", L(layers), S(set.Name), Null);
+        }
+
         void Associate(string set, string entity) => constituentSets.Values.First(x => x.Ref == set).Users.Add(entity);
 
         void UseMaterial(string materialId, string entity) => (materialUses.TryGetValue(materialId, out var l) ? l : materialUses[materialId] = []).Add(entity);
@@ -1763,6 +1754,13 @@ public static partial class IfcExport
                 if (type is var (ckey, ctypeRef) && constituentTypes.Add(ckey)) Associate(columnSet, ctypeRef);
                 return;
             }
+            // A module's element whose layers it works out (a room finish's covering, issue #143): its usage of that layer set.
+            if (!grouped && LayerSets.UsageOf(m, e.Id) == null && ModuleLayers(x => x.ElementLayers(m, e)) is { } own)
+            {
+                var ownUsage = f.Add("IFCMATERIALLAYERSETUSAGE", ModuleLayerSet(own), E(own.Direction), E(own.Negative ? "NEGATIVE" : "POSITIVE"), R(own.Offset), Null);
+                f.Add("IFCRELASSOCIATESMATERIAL", Gid(e.Id, "material"), Null, Null, Null, L(new[] { entity }), ownUsage);
+                return;
+            }
             if (LayerSets.UsageOf(m, e.Id) is { } u && Layers.ReadUsage(u) is { } usage && m.Get(usage.ForLayerSet) is { } set)
             {
                 // A floor's, a roof's, or another element's laid through its thickness (a hardscape's, docs/plan-site-grading.md T4).
@@ -1773,8 +1771,31 @@ public static partial class IfcExport
                 return;
             }
             if (grouped) return;
-            var mats = parts.Select(p => p.Material).OfType<string>().Distinct().ToList();
+            // A script's element (element.createBody): a part naming no material is of its element's; its parts of several, a constituent set.
+            var ownMaterial = ExternalBodies.MaterialOfElement(m, e);
+            var mats = parts.Select(p => p.Material ?? ownMaterial).OfType<string>().Distinct().ToList();
             if (mats.Count == 1) UseMaterial(mats[0], entity);
+            else if (mats.Count > 1 && ExternalBodies.IsOwned(e) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
+        }
+
+        /// <summary>
+        /// A script's element of several materials (element.createBody, its parts' own): an IfcMaterialConstituentSet, one constituent per
+        /// part that is made of a project material (named by the part, a part with none of its own in its element's), one set per
+        /// combination, shared. Null when fewer than two parts are.
+        /// </summary>
+        string? PartConstituentsOf(Entity e, List<GeometryPart> parts, string? own)
+        {
+            var list = new List<(string Name, string Material)>();
+            foreach (var p in parts)
+                if ((p.Material ?? own) is { } mat && m.Get(mat) is { Class: IfcClass.Material } && !list.Any(x => x.Name == p.Name && x.Material == mat))
+                    list.Add((p.Name, mat));
+            if (list.Count < 2) return null;
+            var signature = "parts|" + string.Join("|", list.Select(x => x.Name + "=" + x.Material));
+            if (constituentSets.TryGetValue(signature, out var known)) return known.Ref;
+            var constituents = list.Select(x => f.Add("IFCMATERIALCONSTITUENT", S(x.Name), Null, Material(x.Material), Null, Null)).ToArray();
+            var set = f.Add("IFCMATERIALCONSTITUENTSET", S(e.Name), Null, L(constituents));
+            constituentSets[signature] = (set, Gid(e.Id, "constituents"), []);
+            return set;
         }
 
         // ─── Parts, openings ────────────────────────────────────────────────
@@ -1801,6 +1822,8 @@ public static partial class IfcExport
                 if (p.Material != null) UseMaterial(p.Material, r);
                 // A part made of a type (a lintel of a beam type, report #135): typed by it, IfcBeamType LINTEL.
                 if (p.TypeId != null && m.Get(p.TypeId) is { } partType) TypeOf(partType, pk, r);
+                // Asked (issue #150): a lintel of no beam type of a generic IfcBeamType LINTEL, one by its name and material.
+                else if (o.LintelBeams && kind.Class == IfcClass.Wall && IsLintel(p)) LintelType(p, r);
                 StandardSets(e, p, r, $"{e.Id}/{key}");
                 if ((p.Properties?.Count ?? 0) + (p.Measures?.Count ?? 0) > 0)
                     Define(r, f.Add("IFCPROPERTYSET", Gid(e.Id, key + "/pset"), Null, S(p.PropertySet ?? "Lapin_Part"), Null, L(PartProperties(p.Properties, p.Measures))), Gid(e.Id, key + "/pset-rel"));
@@ -1815,6 +1838,7 @@ public static partial class IfcExport
                     g.Members.Add(r);
                 }
                 partRefs[(e.Id, key)] = r;
+                partSolids[(e.Id, key)] = p.Solid;
                 if (kind.Class == IfcClass.Roof && key.Split(':') is ["truss", var n, ..]) { if (!trusses.TryGetValue(n, out var members)) trusses[n] = members = []; members.Add(r); }
                 // A prefabricated timber-frame wall's members and boards (decision 245), by the panel they belong to.
                 else if (kind.Class == IfcClass.Wall && p.Properties?.FirstOrDefault(x => x.Name == "Panel").Value is { Length: > 0 } mark) { if (!panels.TryGetValue(mark, out var members)) panels[mark] = members = []; members.Add(r); }
@@ -2434,6 +2458,44 @@ public static partial class IfcExport
         }
 
         /// <summary>The element's quantity sets, by the kind IFC measures; a part's set goes on the part when it is an element of its own, else on the element, named after the part.</summary>
+        /// <summary>A wall's lintel piece (keys "lintel:&lt;opening&gt;:&lt;n&gt;"), which <see cref="IfcExportOptions.LintelBeams"/> writes as a beam of its own.</summary>
+        static bool IsLintel(GeometryPart p) => p.Key?.StartsWith("lintel:", StringComparison.Ordinal) == true;
+
+        /// <summary>The bodies of the parts written, by element and key: a lintel's pieces share its quantities by their volumes.</summary>
+        readonly Dictionary<(string Element, string Key), Solid> partSolids = [];
+
+        /// <summary>
+        /// The pieces written of a lintel's or a ring beam over an opening's set (keyed "lintel:&lt;opening&gt;", its pieces
+        /// "lintel:&lt;opening&gt;:&lt;n&gt;"), each with its share of their volume; empty for any other set.
+        /// </summary>
+        List<(string Key, string Ref, double Share)> LintelPieces(string element, string part)
+        {
+            if (!part.StartsWith("lintel:", StringComparison.Ordinal) && !part.StartsWith("downstand:", StringComparison.Ordinal)) return [];
+            var pieces = partRefs.Where(x => x.Key.Element == element && x.Key.Key.StartsWith(part + ":", StringComparison.Ordinal) && x.Key.Key.LastIndexOf(':') == part.Length)
+                .Select(x => (x.Key.Key, x.Value, Volume: partSolids.TryGetValue(x.Key, out var solid) ? Measure.Volume(solid) : 0)).OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
+            var total = pieces.Sum(x => x.Volume);
+            return [.. pieces.Select(x => (x.Key, x.Value, total > 0 ? x.Volume / total : 1.0 / pieces.Count))];
+        }
+
+        /// <summary>A piece's share of its lintel's set: its lengths as they are, its areas, volumes and weights its share.</summary>
+        static QuantitySet Shared(QuantitySet set, double share) =>
+            set with { Quantities = [.. set.Quantities.Select(x => x.Kind is "LENGTH" or "COUNT" ? x : x with { Value = x.Value * share })] };
+
+        /// <summary>A lintel of no beam type (issue #150): typed by a generic IfcBeamType LINTEL, one by its name and material, with no intent (Lapin's import leaves it).</summary>
+        void LintelType(GeometryPart p, string r)
+        {
+            var material = p.Material != null ? m.Get(p.Material)?.Name ?? p.Material : null;
+            var name = material != null ? $"{p.Name} · {material}" : p.Name ?? "Lintel";
+            var key = "lintel-type:" + name;
+            if (!types.TryGetValue(key, out var t))
+            {
+                var type = f.Add("IFCBEAMTYPE", Gid("lintel-type", name), Null, S(name), Null, Null, Null, Null, Null, Null, E("LINTEL"));
+                if (p.Material != null && m.Get(p.Material) is { Class: IfcClass.Material }) UseMaterial(p.Material, type);
+                types[key] = t = (type, []);
+            }
+            t.Occurrences.Add(r);
+        }
+
         void Quantities(Entity e, string entity, bool grouped)
         {
             var carried = e.Attrs[IfcSource.Key] is JsonObject src ? IfcCarry.Writer.SetNames(src).ToHashSet() : [];
@@ -2442,9 +2504,19 @@ public static partial class IfcExport
             foreach (var set in s.Quantities(e.Id))
             {
                 if (carried.Contains(set.Name)) continue;
-                var target = set.Part != null && grouped && partRefs.TryGetValue((e.Id, set.Part), out var pr) ? pr : entity;
                 var q = QuantityItems(set);
                 if (q.Count == 0) continue;
+                // A lintel's set (issue #150) is its pieces' together, keyed by the lintel: on its one piece, else each piece its share.
+                if (set.Part != null && (grouped || o.LintelBeams) && LintelPieces(e.Id, set.Part) is { Count: > 0 } pieces)
+                {
+                    foreach (var (pieceKey, pieceRef, share) in pieces)
+                    {
+                        var own = pieces.Count == 1 ? q : QuantityItems(Shared(set, share));
+                        Define(pieceRef, f.Add("IFCELEMENTQUANTITY", Gid(e.Id, "qto/" + set.Name + "/" + pieceKey), Null, S(set.Name), Null, Null, L(own)), Gid(e.Id, "qto-rel/" + set.Name + "/" + pieceKey));
+                    }
+                    continue;
+                }
+                var target = set.Part != null && grouped && partRefs.TryGetValue((e.Id, set.Part), out var pr) ? pr : entity;
                 var key = set.Part != null ? $"{set.Name}/{set.Part}" : set.Name;
                 var description = target == entity && set.Part != null ? set.PartName ?? set.Part : null;
                 Define(target, f.Add("IFCELEMENTQUANTITY", Gid(e.Id, "qto/" + key), Null, S(set.Name), S(description), Null, L(q)), Gid(e.Id, "qto-rel/" + key));
@@ -2521,29 +2593,35 @@ public static partial class IfcExport
         }
 
         string bridgeRef = "";
+        /// <summary>The bridge parts written for a name (<c>ifcBridgePartName</c>): the elements naming one part stand in it together.</summary>
+        readonly Dictionary<(string Kind, string Name), string> namedBridgeParts = [];
 
         /// <summary>
         /// IFC 4.3: the bridge part an element stands in (<c>ifcBridgePart</c>, its IfcBridgePartTypeEnum: an abutment written as an
         /// assembly of its wings and face wall, decision 789 S3), one per element, aggregated in the project's bridge under the site
-        /// (made once); null when it has none.
+        /// (made once); null when it has none. Elements that name their part (<c>ifcBridgePartName</c>: a script's pier, its stem and
+        /// its cap) stand in one part of that kind and name.
         /// </summary>
         string? BridgePart(Entity e)
         {
             if (e.Str("ifcBridgePart") is not { Length: > 0 } kind) return null;
+            var partName = e.Str("ifcBridgePartName") is { Length: > 0 } pn ? pn : null;
+            if (partName != null && namedBridgeParts.TryGetValue((kind.ToUpperInvariant(), partName), out var known)) return known;
             if (bridgeRef.Length == 0)
             {
                 bridgeRef = f.Add("IFCBRIDGE", Gid(project.Id, "bridge"), Null, S("Bridge"), Null, Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E("NOTDEFINED"));
                 refIdOf[bridgeRef] = project.Id;
                 f.Add("IFCRELAGGREGATES", Gid(project.Id, "aggregates/bridge"), Null, Null, Null, siteRef, L(new[] { bridgeRef }));
             }
-            var predefined = kind.ToUpperInvariant() is var k && BridgePartTypes.Contains(k) ? k : "USERDEFINED";
-            var r = f.Add("IFCBRIDGEPART", Gid(e.Id, "bridge-part"), Null, S(e.Name), Null, predefined == "USERDEFINED" ? S(kind) : Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E("NOTDEFINED"), E(predefined));
-            refIdOf[r] = e.Id + "/bridge-part";
-            f.Add("IFCRELAGGREGATES", Gid(e.Id, "bridge-part/aggregates"), Null, Null, Null, bridgeRef, L(new[] { r }));
+            var predefined = kind.ToUpperInvariant() is var k && IfcPredefinedTypes.BridgeParts.Contains(k) ? k : "USERDEFINED";
+            // A named part's GlobalId by its kind and name, the same at every export (the first element's would change with the order).
+            var gid = partName != null ? Gid(project.Id, $"bridge-part/{kind.ToUpperInvariant()}/{partName}") : Gid(e.Id, "bridge-part");
+            var r = f.Add("IFCBRIDGEPART", gid, Null, S(partName ?? e.Name), Null, predefined == "USERDEFINED" ? S(kind) : Null, Place(sitePlace, 0), Null, Null, E("ELEMENT"), E("NOTDEFINED"), E(predefined));
+            refIdOf[r] = partName != null ? project.Id + "/bridge-part/" + partName : e.Id + "/bridge-part";
+            f.Add("IFCRELAGGREGATES", partName != null ? Gid(project.Id, $"bridge-part/{kind.ToUpperInvariant()}/{partName}/aggregates") : Gid(e.Id, "bridge-part/aggregates"), Null, Null, Null, bridgeRef, L(new[] { r }));
+            if (partName != null) namedBridgeParts[(kind.ToUpperInvariant(), partName)] = r;
             return r;
         }
-
-        static readonly HashSet<string> BridgePartTypes = ["ABUTMENT", "DECK", "DECK_SEGMENT", "FOUNDATION", "PIER", "PIER_SEGMENT", "PYLON", "SUBSTRUCTURE", "SUPERSTRUCTURE", "SURFACESTRUCTURE"];
 
         /// <summary>Nothing of the railway's spatial tree is made ahead; the parts come as the elements ask for them.</summary>
         void Railway() { }

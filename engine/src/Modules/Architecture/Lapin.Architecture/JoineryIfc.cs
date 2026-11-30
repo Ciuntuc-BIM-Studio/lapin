@@ -48,6 +48,17 @@ public sealed class JoineryIfc : IJoineryIfc
             props.Add(("PanelOperations", string.Join("; ", ordered.Select(p => M(Joinery.DoorPanelTerm(p.Operation))))));
         if (ordered.FirstOrDefault(p => Joinery.LiftSlides(p.Operation)) is { } hs) props.Add(("Opening", hs.Operation.StartsWith("lift", StringComparison.Ordinal) ? "lift-and-slide" : "tilt-and-slide"));
         if (spec.Sash.Glazing is { Length: > 0 } glazing && spec.Frameless == null) props.Add(("Glazing", glazing));
+        // The type's own classification (decision 943), written only when it has one, so a type without exports as before.
+        if (spec.Classification is { } cls)
+        {
+            props.Add(("Category", cls.Category));
+            props.Add(("Family", cls.Family));
+            if (cls.Subtype != null) props.Add(("ClassificationCode", cls.Subtype));
+            if (cls.OperationMode != null) props.Add(("OperationMode", cls.OperationMode));
+            // What IFC names and the panels cannot say: a revolving door (D-50), an overhead door (D-51) not drawn as a garage door.
+            if (spec.IsDoor && cls.Subtype == "D-50") (op, user) = ("REVOLVING", null);
+            else if (spec.IsDoor && cls.Subtype == "D-51" && GarageDoors.KindOf(spec) == null) (op, user) = ("ROLLINGUP", null);
+        }
         var (mullions, transoms) = Joinery.LiningOffsets(spec);
         if (mirrored) mullions = mullions.Select(x => Math.Round(1 - x, 6)).Reverse().ToList();
         // IFC has one mullion and one transom thickness: the widest there is (decision 466).

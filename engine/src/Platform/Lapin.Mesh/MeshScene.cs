@@ -20,9 +20,12 @@ namespace Lapin.Mesh;
 /// materials unless <see cref="Caps"/> is off. <see cref="Layers"/>: which layers of
 /// layered elements go (all, noFinishes, core; docs/view-styles.md); without it, a 3D
 /// view's export takes the view's own layers mode, and the whole model every layer.
+/// <see cref="Ids"/>: only these elements (their GlobalIds, which are Lapin's element ids; an assembly brings the parts it
+/// aggregates), on top of everything else that filters; null, the default, is everything, exactly as without the option.
 /// </summary>
 public sealed record MeshExportOptions(string Format = "glb", string? ViewId = null, string? Phase = null, bool Edges = false, string Origin = "base",
-    IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false)
+    IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false,
+    IReadOnlyList<string>? Ids = null)
 {
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
@@ -40,7 +43,9 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
             !(p["caps"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && !c),
             p["layers"] is { } l ? ViewStyles.LayersOf(l) : null,
             p["voids"] is JsonValue vv && vv.TryGetValue<bool>(out var voids) && voids,
-            p["pointClouds"] is JsonValue pv && pv.TryGetValue<bool>(out var clouds) && clouds);
+            p["pointClouds"] is JsonValue pv && pv.TryGetValue<bool>(out var clouds) && clouds,
+            // The elements chosen (a client syncing a few, decision 931): an array, even empty, chooses; no array is everything.
+            (p["ids"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().ToList());
     }
 
     /// <summary>Clipping planes as the 3D view gives them: [{normal: [x, y, z], constant}] (at most twelve; a malformed one is skipped).</summary>
@@ -142,6 +147,12 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0));
     public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)));
 
+    /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids asked for that the model does not have; null without them.</summary>
+    public IReadOnlyList<string>? UnknownIds { get; init; }
+
+    /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids the model has that the export does not carry (hidden, out of the phase, no body, not an element).</summary>
+    public IReadOnlyList<string>? SkippedIds { get; init; }
+
     /// <summary>The session's visible elements as a scene.</summary>
     public static MeshScene Build(Session session, MeshExportOptions o) => Build(session.Reader, o);
 
@@ -167,6 +178,9 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         // The layers a 3D view shows (its style's, or its own), the parts it leaves out left out here too.
         var layers = o.Layers ?? (view != null ? ViewStyles.Of(m, view).Layers : "all");
         var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
+        // Each id asked for with what it brings: an assembly its parts, a storey, building or site what it contains.
+        var reach = o.Ids?.ToDictionary(id => id, id => Reach(m, id));
+        var only = reach?.Values.SelectMany(r => r.Ids).ToHashSet();
 
         // Where the export's origin is in the model, and what the root adds back to reach real coordinates.
         var basePoint = Location.Base(m);
@@ -219,6 +233,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var elementOf = new Dictionary<string, (MeshGroup Group, MeshElement Element)>();
         foreach (var e in m.Entities.ToList())
         {
+            if (only != null && !only.Contains(e.Id)) continue;
             if (!IsElement(q, e) || !InPhase(project, e, o.Phase) || hidden.Contains(e.Id)) continue;
             if (Links.Of(m, e) is { } link && !Links.Visible(link)) continue;
             // Rooms are volumes of air: a model without a view's graphics leaves them out, as the 3D view does.
@@ -275,7 +290,49 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();
         if (siteGroup.Elements.Count > 0) list.Insert(0, siteGroup);
         if (voidGroup is { Elements.Count: > 0 }) list.Add(voidGroup);
-        return new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz));
+        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz));
+        if (o.Ids == null) return scene;
+        var carried = list.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).Select(e => e.GlobalId).ToHashSet();
+        return scene with
+        {
+            UnknownIds = o.Ids.Where(id => m.Get(id) == null).ToList(),
+            // A container is skipped only when nothing it holds goes out (an empty storey); any other id, when it does not go out itself.
+            SkippedIds = o.Ids.Where(id => m.Get(id) != null && (reach![id].Container ? !reach[id].Ids.Any(carried.Contains) : !carried.Contains(id))).ToList(),
+        };
+    }
+
+    /// <summary>The spatial containers an id may name to bring what they hold.</summary>
+    static bool IsContainer(Entity e) => e.Class is IfcClass.Site or IfcClass.Building or IfcClass.BuildingStorey;
+
+    /// <summary>
+    /// An id asked for with, after it, the parts it aggregates, in depth (an assembly's, a Studio box's; a cycle stops). A storey,
+    /// a building or a site (decision 949, after 931) brings what it holds: the storeys and buildings it aggregates, the
+    /// elements contained in each (IfcRelContainedInSpatialStructure), and the doors, windows and openings of those elements that
+    /// no storey contains themselves (<see cref="Spatial.HostOf"/>, as plans show them). An element's id brings itself and its parts
+    /// only, as before. <c>Container</c>: whether the id names a container.
+    /// </summary>
+    static (HashSet<string> Ids, bool Container) Reach(IModelView m, string id)
+    {
+        var set = new HashSet<string>();
+        var container = m.Get(id) is { } first && IsContainer(first);
+        var stack = new Stack<string>([id]);
+        void Walk()
+        {
+            while (stack.Count > 0)
+            {
+                var x = stack.Pop();
+                if (!set.Add(x) || m.Get(x) is not { } e) continue;
+                if (IsContainer(e)) foreach (var held in m.RelatedOf(x, IfcClass.RelContainedInSpatialStructure)) stack.Push(held.Id);
+                foreach (var part in m.RelatedOf(x, IfcClass.RelAggregates)) stack.Push(part.Id);
+            }
+        }
+        Walk();
+        if (!container) return (set, false);
+        // What stands in an element it holds without being contained itself: a door in a wall, the wall's opening.
+        foreach (var e in m.Entities)
+            if (!set.Contains(e.Id) && Spatial.StoreyOf(m, e.Id) == null && Spatial.HostOf(m, e) is { } host && set.Contains(host.Id)) stack.Push(e.Id);
+        Walk();
+        return (set, true);
     }
 
     /// <summary>The voids of the project's openings (the kinds and offset its settings say), as elements of a group named "Opening voids", in a translucent violet.</summary>

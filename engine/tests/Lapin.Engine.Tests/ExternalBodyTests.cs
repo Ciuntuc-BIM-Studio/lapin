@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
+using Lapin.Drawing;
 using Lapin.Drafting;
 using Lapin.Geometry;
 using Lapin.Ifc;
@@ -257,6 +258,170 @@ public class ExternalBodyTests : IDisposable
         // And it takes a body from outside again.
         g.Run("element.setBody", new JsonObject { ["id"] = gid, ["body"] = Box(1, 1, 1) });
         Assert.Equal(1, g.Session.Quantities(gid).SelectMany(s => s.Quantities).Single(q => q.Name == "NetVolume").Value, 4);
+    }
+
+    static JsonObject WithMaterial(JsonObject part, JsonNode? material, string? name = null)
+    {
+        if (material != null) part["material"] = material;
+        if (name != null) part["name"] = name;
+        return part;
+    }
+
+    /// <summary>The patterns a plan's cut bands of an element draw with, by its parts' materials (the view's own graphics).</summary>
+    static List<string?> PlanHatches(Fixture f, string id)
+    {
+        var plan = Views.Find(f.Model, "plan:" + f.Storey)!;
+        var (d, _, problem) = Views.Generate(f.Session.Reader, plan);
+        Assert.True(d != null, problem);
+        var looks = ViewMaterialGraphics.For(f.Model, plan, "plan", 100);
+        return [.. d!.Cuts.Where(c => c.Element == id).Select(c => looks.Band(c)?.Hatch).OrderBy(h => h)];
+    }
+
+    [Fact]
+    public void Its_parts_keep_their_materials_and_a_part_of_none_draws_in_its_elements()
+    {
+        var f = Make();
+        var body = new JsonObject { ["parts"] = new JsonArray(
+            WithMaterial(Box(1, 1, 3), "Concrete C30/37", "Pier"),
+            WithMaterial(Box(1, 1, 3, 2), null, "Bearing plate")) };
+        var r = f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcColumn", ["storey"] = f.Storey, ["body"] = body, ["material"] = "Structural steel" })!;
+        var id = (string)r["id"]!;
+        Assert.Empty(r["notes"]!.AsArray());
+        var concrete = Materials.Find(f.Model, "Concrete C30/37")!;
+        var steel = Materials.Find(f.Model, "Structural steel")!;
+        // The part's material is kept with the part; the element's is its IfcRelAssociatesMaterial.
+        var parts = f.Model.Get((string)r["shared"]!)!.Attrs[StoredBodies.Key]!["parts"]!.AsArray();
+        Assert.Equal(concrete.Id, (string?)parts[0]!["material"]);
+        Assert.Null(parts[1]!["material"]);
+        Assert.Equal(steel.Id, f.Model.RelatingOf(id, IfcClass.RelAssociatesMaterial)!.Id);
+        // The window is told its parts' own materials, for Properties.
+        var props = f.Session.Snapshot().Nodes.Single(n => n.Id == id).Props;
+        Assert.Equal([concrete.Id], props["partMaterials"]!.AsArray().Select(x => (string?)x));
+        // Cut in a plan: the pier in its concrete, the plate that names none in its element's steel.
+        Assert.Equal(["CONCRETE", "STEEL"], PlanHatches(f, id));
+        // The same triangles in another material are another body.
+        var other = new JsonObject { ["parts"] = new JsonArray(WithMaterial(Box(1, 1, 3), "Masonry", "Pier"), WithMaterial(Box(1, 1, 3, 2), null, "Bearing plate")) };
+        var r2 = f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcColumn", ["storey"] = f.Storey, ["body"] = other })!;
+        Assert.NotEqual((string)r["shared"]!, (string)r2["shared"]!);
+        // With no material of its own, a part of none draws as before: no hatch.
+        Assert.Equal([null, "MASONRY"], PlanHatches(f, (string)r2["id"]!));
+
+        // Its IFC: the materials of its parts as a constituent set.
+        var path = Path.Combine(_dir, "materials.ifc");
+        IfcExport.Write(f.Session, path, new IfcExportOptions(Schema: "IFC4"));
+        var text = File.ReadAllText(path);
+        Assert.Contains("IFCMATERIALCONSTITUENTSET(", text);
+        Assert.Contains("IFCMATERIALCONSTITUENT('Pier'", text);
+        Assert.Contains("IFCMATERIALCONSTITUENT('Bearing plate'", text);
+        Assert.Contains("IFCMATERIAL('Structural steel'", text);
+    }
+
+    [Fact]
+    public void A_material_given_as_an_object_says_what_a_new_one_is_and_an_existing_one_keeps_its_own()
+    {
+        var f = Make();
+        var spec = new JsonObject { ["name"] = "Neoprene", ["color"] = "#202020", ["category"] = "other" };
+        var r = f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcBearing", ["storey"] = f.Storey, ["body"] = Box(0.4, 0.4, 0.05), ["material"] = spec })!;
+        var neoprene = Materials.Find(f.Model, "Neoprene")!;
+        Assert.Equal("#202020", neoprene.Str("color"));
+        Assert.Equal("Other", neoprene.Str("category"));
+        Assert.Empty(r["notes"]!.AsArray());
+        // A material the project has keeps what it says; the note tells the program.
+        var again = new JsonObject { ["name"] = "Neoprene", ["category"] = "Structure" };
+        var r2 = f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcBearing", ["storey"] = f.Storey, ["body"] = Box(0.4, 0.4, 0.05, 1), ["material"] = again })!;
+        Assert.Equal("Other", Materials.Find(f.Model, "Neoprene")!.Str("category"));
+        Assert.Contains(r2["notes"]!.AsArray(), n => n!.ToString().Contains("keeps its category"));
+        Assert.Throws<CommandException>(() => f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcBearing", ["body"] = Box(1, 1, 1), ["material"] = new JsonObject { ["name"] = "X", ["category"] = "Rubber" } }));
+        Assert.Throws<CommandException>(() => f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcBearing", ["body"] = Box(1, 1, 1), ["material"] = new JsonObject { ["name"] = "X", ["drawsAs"] = "rubber" } }));
+        // What it draws as, whatever the language of its name: asphalt, not the membrane „bituminoso” would make it under ISO 128-50.
+        var deck = new JsonObject { ["parts"] = new JsonArray(WithMaterial(Box(4, 1, 0.08), new JsonObject { ["name"] = "Conglomerato bituminoso", ["drawsAs"] = "asphalt" }, "Pavimentazione")) };
+        f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcSlab", ["storey"] = f.Storey, ["body"] = deck });
+        var asphalt = Materials.Find(f.Model, "Conglomerato bituminoso")!;
+        Assert.Equal("asphalt", asphalt.Str(DrawsAs.Key));
+        Assert.False(MaterialGraphics.Resolve(asphalt, "section", standard: MaterialStandard.FindBuiltIn("iso-128-50")).Membrane);
+        Assert.Throws<CommandException>(() => f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcBearing", ["body"] = Box(1, 1, 1), ["material"] = new JsonObject { ["color"] = "#000000" } }));
+    }
+
+    static JsonNode Bridge(Fixture f, string cls, JsonObject body, params (string Key, JsonNode? Value)[] extra)
+    {
+        var a = new JsonObject { ["ifcClass"] = cls, ["storey"] = f.Storey, ["body"] = body, ["name"] = cls[3..] };
+        foreach (var (k, v) in extra) a[k] = v;
+        return f.Run("element.createBody", a)!;
+    }
+
+    [Fact]
+    public void Its_predefined_type_object_type_and_bridge_part_are_checked_and_exported()
+    {
+        var f = Make();
+        // A pier: its stem and its cap in one bridge part „Pier 1”; a bearing in a part of its own; a deck slab of a type IfcSlab lacks.
+        var stem = Bridge(f, "IfcColumn", Box(1, 1, 6), ("predefinedType", "pierstem"), ("ifcBridgePart", "pier"), ("ifcBridgePartName", "Pier 1"));
+        var cap = Bridge(f, "IfcBeam", Box(3, 1, 1, -1, 0, 6), ("predefinedType", "PIERCAP"), ("ifcBridgePart", "PIER"), ("ifcBridgePartName", "Pier 1"));
+        var bearing = Bridge(f, "IfcBearing", Box(0.4, 0.4, 0.05, 0, 0, 7), ("predefinedType", "ELASTOMERIC"), ("ifcBridgePart", "SUBSTRUCTURE"));
+        var deck = Bridge(f, "IfcSlab", Box(20, 4, 0.3, -10, -1.5, 7.05), ("predefinedType", "DECK"), ("objectType", "Deck slab"), ("ifcBridgePart", "SUPERSTRUCTURE"));
+        Assert.Empty(stem["notes"]!.AsArray());
+        Assert.Equal("PIERSTEM", f.Model.Get((string)stem["id"]!)!.PredefinedType);
+        Assert.Equal("PIER", f.Model.Get((string)stem["id"]!)!.Str("ifcBridgePart"));
+        Assert.Contains(deck["notes"]!.AsArray(), n => n!.ToString().Contains("written USERDEFINED, named „Deck slab”"));
+        Assert.Equal("Deck slab", f.Model.Get((string)deck["id"]!)!.Str("objectType"));
+        // Refused in plain words: a type that is not one, USERDEFINED with nothing naming it.
+        Assert.Throws<CommandException>(() => Bridge(f, "IfcBeam", Box(1, 1, 1), ("predefinedType", "PIER CAP")));
+        Assert.Throws<CommandException>(() => Bridge(f, "IfcBeam", Box(1, 1, 1), ("predefinedType", "USERDEFINED")));
+        // A part IFC 4.3 does not have is kept, and said to be user-defined.
+        Assert.Contains(Bridge(f, "IfcMember", Box(1, 1, 1, 30), ("ifcBridgePart", "Cable stays"))["notes"]!.AsArray(), n => n!.ToString().Contains("USERDEFINED"));
+
+        var path = Path.Combine(_dir, "bridge-43.ifc");
+        IfcExport.Write(f.Session, path, new IfcExportOptions(Schema: "IFC4X3"));
+        var text = File.ReadAllText(path);
+        Assert.Contains(".PIERSTEM.", text);
+        Assert.Contains(".PIERCAP.", text);
+        Assert.Contains("IFCBEARING(", text);
+        Assert.Contains(".ELASTOMERIC.", text);
+        Assert.Contains("'Deck slab'", text);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, @"IFCBRIDGE\(").Cast<System.Text.RegularExpressions.Match>());
+        // One part for the pier's two elements, one each for the bearing, the deck and the stays.
+        var parts = System.Text.RegularExpressions.Regex.Matches(text, @"IFCBRIDGEPART\('[^']*',\$,'([^']*)'").Select(x => x.Groups[1].Value).ToList();
+        Assert.Equal(4, parts.Count);
+        Assert.Contains("Pier 1", parts);
+        // Read back, each is the program's element again, of its class, its predefined type kept.
+        var g = Make();
+        IfcImport.Run(g.Session, path, null, out _);
+        var back = g.Model.Get((string)bearing["id"]!)!;
+        Assert.Equal("IfcBearing", back.Class);
+        Assert.True(ExternalBodies.IsOwned(back));
+        Assert.Equal("PIERCAP", g.Model.Get((string)cap["id"]!)!.PredefinedType);
+        Assert.Equal(("PIER", "Pier 1"), (g.Model.Get((string)cap["id"]!)!.Str("ifcBridgePart"), g.Model.Get((string)cap["id"]!)!.Str("ifcBridgePartName")));
+        var deckBack = g.Model.Get((string)deck["id"]!)!;
+        // A slab a program made is not made a native slab from its triangles.
+        Assert.True(ExternalBodies.IsOwned(deckBack));
+        Assert.Equal("Deck slab", deckBack.Str("objectType"));
+        // IFC4 has neither the pier's types nor a bearing: user-defined, named by them; the bearing a proxy naming its class.
+        var path4 = Path.Combine(_dir, "bridge-4.ifc");
+        IfcExport.Write(f.Session, path4, new IfcExportOptions(Schema: "IFC4"));
+        var text4 = File.ReadAllText(path4);
+        Assert.Contains("'PIERCAP'", text4);
+        Assert.DoesNotContain("IFCBEARING(", text4);
+        Assert.DoesNotContain("IFCBRIDGEPART(", text4);
+    }
+
+    [Fact]
+    public void Element_update_changes_what_it_is_in_IFC_and_nothing_of_its_shape()
+    {
+        var f = Make();
+        var id = (string)Create(f, Box(1, 1, 1), cls: "IfcBeam")!["id"]!;
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(id), ["attrs"] = new JsonObject { ["ifcBridgePart"] = "deck", ["predefinedType"] = "edgebeam", ["objectType"] = "Edge beam" } });
+        var e = f.Model.Get(id)!;
+        Assert.Equal(("DECK", "EDGEBEAM", "Edge beam"), (e.Str("ifcBridgePart"), e.PredefinedType, e.Str("objectType")));
+        Assert.True(ExternalBodies.IsOwned(e));
+        Assert.Equal("Change", f.Session.History.UndoLabel);
+        // Taken off with a null; one undo step each.
+        f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["ifcBridgePart"] = null, ["predefinedType"] = null } });
+        Assert.Null(f.Model.Get(id)!.Str("ifcBridgePart"));
+        Assert.Null(f.Model.Get(id)!.PredefinedType);
+        f.Session.Undo();
+        Assert.Equal("EDGEBEAM", f.Model.Get(id)!.PredefinedType);
+        // Its shape stays the program's: any other field, alone or with these, is refused.
+        Assert.Equal(ExternalBodies.Refused, Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["height"] = 3, ["objectType"] = "X" } })).Message);
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["predefinedType"] = "USERDEFINED", ["objectType"] = null } }));
     }
 
     [Fact]

@@ -271,6 +271,25 @@ public class FilterCharacterizationTests : IDisposable
         Assert.False(ViewFilters.Matches(md.F.Model, md.F.Model.Get(md.Ids["A"])!, ViewFilters.All(md.F.Model).Single(x => x.Id == empty)));
     }
 
+    [Fact]
+    public void Quick_select_finds_elements_by_their_GlobalIds_one_or_a_list_as_a_checker_reports_them()
+    {
+        // Issue #160: a quantity checker names problems by GlobalId; pasted into Quick select, they are the selection.
+        var md = Varied();
+        string[] Select(JsonObject rule) =>
+            ((JsonObject)md.F.Session.Query("select.query", new JsonObject { ["rules"] = new JsonArray(rule) })!)["ids"]!.AsArray().Select(x => (string)x!).ToArray();
+        Assert.Equal([md.Ids["A"]], Select(Rule("globalId", "equals", md.Ids["A"])));
+        // Exactly: never as a leading number (A's and B's ids may both start with a digit), nor another case.
+        Assert.Empty(Select(Rule("globalId", "equals", md.Ids["A"].ToLowerInvariant() == md.Ids["A"] ? md.Ids["A"].ToUpperInvariant() : md.Ids["A"].ToLowerInvariant())));
+        Assert.Empty(Select(Rule("globalId", "equals", "3")));
+        var list = Rule("globalId", "oneOf");
+        list["values"] = new JsonArray(md.Ids["DA"], md.Ids["C"], "0000000000000000000000");
+        Assert.Equal(new[] { md.Ids["C"], md.Ids["DA"] }.Order(), Select(list).Order());
+        // A view filter takes it too.
+        var one = (string)md.F.Run("viewFilter.create", new JsonObject { ["name"] = "One", ["rules"] = new JsonArray(Rule("globalId", "equals", md.Ids["DB"])) })!["id"]!;
+        Assert.Equal(1, (int)md.F.Session.Query("viewFilter.count", new JsonObject { ["id"] = one })!);
+    }
+
     // DB, off every storey, is on its wall's now (DA, DB, RD).
     const int DoorsCountToday = 3;
 

@@ -68,11 +68,13 @@ Lapin vine cu modele în mărime reală: cărămidă aparentă în trei formate 
 
 ### Originea hașurii
 
-Un model în mărime reală își începe rândurile la baza elementului, deci cărămizile unui perete continuă în următorul. Ca să le începi în altă parte, selectează elementul: **Originea hașurii** din panoul de proprietăți primește două lungimi, de-a lungul elementului și în sus de la bază; **automată** înseamnă baza.
+Un model în mărime reală își începe rândurile la baza elementului, deci cărămizile unui perete continuă în următorul. Ca să le începi în altă parte, selectează elementul: **Originea hașurii** din panoul de proprietăți (fila **2D / Vedere**) primește două lungimi, de-a lungul elementului și în sus de la bază; **automată** înseamnă baza.
 
 ![Rândul Originea hașurii din panoul de proprietăți](shots/hatch-origin-panel.webp)
 
 Într-un plan, o fațadă sau o secțiune, un element selectat arată și un **mâner al originii hașurii**: trage-l unde trebuie să înceapă un rând.
+
+O încăpere are și ea una, pentru hașura finisajului pardoselii în plan: spre dreapta și în sus de la colțul din stânga jos al conturului ei, cu **La colț** ca plăcile să înceapă din colțul ei (vezi [Încăperi](rooms.md#finisajele-incaperilor)).
 
 ![Mânerul originii hașurii pe un perete selectat](shots/hatch-origin-grip.webp)
 
@@ -101,7 +103,7 @@ Un standard e o listă de reguli; fiecare potrivește nume de materiale (în mai
 
 ![Standardele: cel al Lapin și patru norme](shots/material-standards.webp)
 
-- **Incluse:** *Lapin* (1.1, aspectul implicit; 1.0 e ce păstrează proiectele făcute înainte de 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* și *BS 8888 / BS 1192*. Normele sunt desenate de Lapin din principiile lor generale și marcate **Orientativ**: verifică-le față de standardul pe care trebuie să-l urmeze desenele tale. Un standard nu e ales niciodată pentru tine după limba sau țara ta.
+- **Incluse:** *Lapin* (1.2, aspectul implicit, care citește și nume în italiană și nu mai desenează ca membrană sau ca beton asfaltul și reazemele din elastomer numite în italiană, spaniolă, franceză, germană, portugheză sau poloneză; 1.0 e ce păstrează proiectele făcute înainte de 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* și *BS 8888 / BS 1192*. Normele sunt desenate de Lapin din principiile lor generale și marcate **Orientativ**: verifică-le față de standardul pe care trebuie să-l urmeze desenele tale. Un standard nu e ales niciodată pentru tine după limba sau țara ta.
 - **Alegerea la un proiect nou:** **Standard de materiale** pe ecranul de start și în **Preferințe → General → Proiecte noi** pentru fiecare proiect nou. Un proiect făcut înainte desenează ca până acum.
 
 ![Alegerea standardului pe ecranul de start](shots/material-standard-start.webp)

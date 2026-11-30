@@ -216,7 +216,9 @@ public sealed class FurnitureModelTests
     {
         var f = F();
         var sofa = FurnitureModule.Geometry(f.Model.Get(Place(f, Type(f, "loungeSofa", new JsonObject { ["width"] = 2.6 })))!, f.Model)!;
-        Assert.All(sofa.Plan!, p => Assert.Contains(p.Kind, new[] { "symbol" }));
+        // Its symbol, and the mask under it (forum topic 294); a pendant drawn overhead masks nothing.
+        Assert.All(sofa.Plan!, p => Assert.Contains(p.Kind, new[] { "symbol", PlanMasks.Kind }));
+        Assert.Single(sofa.Plan!, p => p.Kind == PlanMasks.Kind);
         // 2.6 m: the seat band shared in three seats, two lines at 1:50 (not at 1:1000).
         Assert.Equal(2, sofa.Plan!.Count(p => p.MinDetail == PlanDetail.Medium));
         var xs = sofa.Plan!.SelectMany(p => p.Points).Select(p => p.X).ToList();

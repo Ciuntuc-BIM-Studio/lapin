@@ -152,7 +152,7 @@ public sealed partial class ProjectFiles(Func<Session, string, Diff> open, Actio
             return imported.Diff;
         }
         var content = LapinPackage.Read(input);
-        var diff = session.Load(content.Entities, content.Relations, name, content.Classes);
+        var diff = session.Load(content.Entities, content.Relations, name, content.Classes, content.Extensions);
         Adopt(null, null);
         Keep(name, PackageVersions.Of(bytes));
         KeepIssues(name, PackageIssues.Of(bytes), PackageIssues.ReferencesOf(bytes));
@@ -199,7 +199,7 @@ public sealed partial class ProjectFiles(Func<Session, string, Diff> open, Actio
         try { HtmlPackage.Check(bytes); }
         catch (InvalidDataException e) { throw new CommandException(e.Message); }
         var content = LapinPackage.Read(new MemoryStream(bytes, writable: false));
-        var diff = session.Load(content.Entities, content.Relations, null, content.Classes);
+        var diff = session.Load(content.Entities, content.Relations, null, content.Classes, content.Extensions);
         Adopt(null, null);
         _page = (PackageVersions.Of(bytes), PackageForeign.Of(bytes));
         KeepIssues(null, PackageIssues.Of(bytes), PackageIssues.ReferencesOf(bytes));
@@ -733,6 +733,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             var method = (string?)msg["method"] ?? throw new CommandException("No method.");
             var p = msg["params"] as JsonObject ?? [];
             if (caller.Remote && AllowedRemote(method, p, caller.Role) is { } refused) throw new CommandException(refused);
+            if (caller.Remote && HostOnlyByModule(method, p, session.Catalog)) throw new CommandException("Only the host can do that.");
             session.Author = caller.Author;
             session.Connection = caller.Connection;
             session.Progress = ReportProgress;
@@ -876,6 +877,19 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <c>references.*</c> queries (list, get, file, text, suggest, checklist, folders, types) are open to every guest through <c>doc.query</c>.
     /// </summary>
     public static readonly string[] HostOnlyQueries = ["graphs.", "speckle.", "archicad.", "references.scan"];
+
+    /// <summary>
+    /// Whether a call names a query or command a module keeps to the host (<see cref="IModuleRegistry.HostOnly"/>, decision 952: an
+    /// extension's, which this list cannot name): a <c>doc.query</c>'s name, a <c>doc.execute</c>'s command or a step of its batch.
+    /// </summary>
+    public static bool HostOnlyByModule(string method, JsonObject p, ModuleCatalog catalog)
+    {
+        if (catalog.HostOnlyNames.Count == 0) return false;
+        if (method == "doc.query") return catalog.IsHostOnly((string?)p["name"]);
+        if (method != "doc.execute") return false;
+        if (catalog.IsHostOnly((string?)p["command"])) return true;
+        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsHostOnly((string?)o["command"]));
+    }
 
     /// <summary>Whether a <c>doc.execute</c> names a host-only command, itself or as a step of its batch.</summary>
     static bool HostOnly(JsonObject p)
@@ -1123,7 +1137,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "project.open":
             {
                 var diff = files.Open(session, PathParam());
-                return (new JsonObject { ["notes"] = new JsonArray(files.LastNotes.Select(n => (JsonNode)n).ToArray()), ["page"] = files.LastPage, ["absent"] = new JsonArray([.. session.AbsentModules().Select(x => (JsonNode)x)]) }, diff);
+                return (new JsonObject { ["notes"] = new JsonArray(files.LastNotes.Select(n => (JsonNode)n).ToArray()), ["page"] = files.LastPage, ["absent"] = new JsonArray([.. session.AbsentModules().Select(x => (JsonNode)x)]), ["absentExtensions"] = ProjectPackage.AbsentExtensions(session) }, diff);
             }
             case "project.save": return (null, files.Save(session, (string?)p["path"] is { } savePath ? HostFiles.Check(savePath) : null));
             case "project.openBytes":
@@ -1131,7 +1145,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // A project from its bytes (a host without files: the browser), base64 in `data`.
                 var name = (string?)p["name"] ?? "project.lapin";
                 var diff = files.OpenBytes(session, name, Convert.FromBase64String((string?)p["data"] ?? throw new CommandException("The project's bytes are missing.")));
-                return (new JsonObject { ["notes"] = new JsonArray(files.LastNotes.Select(n => (JsonNode)n).ToArray()), ["page"] = files.LastPage, ["absent"] = new JsonArray([.. session.AbsentModules().Select(x => (JsonNode)x)]) }, diff);
+                return (new JsonObject { ["notes"] = new JsonArray(files.LastNotes.Select(n => (JsonNode)n).ToArray()), ["page"] = files.LastPage, ["absent"] = new JsonArray([.. session.AbsentModules().Select(x => (JsonNode)x)]), ["absentExtensions"] = ProjectPackage.AbsentExtensions(session) }, diff);
             }
             case "project.saveBytes":
             {
@@ -1300,7 +1314,15 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     // `advancedBrep` (docs/plan-studio-freeform.md §9): bodies known exactly (Studio's) as IfcAdvancedBrep on their exact surfaces.
                     p["advancedBrep"] is JsonValue abv && abv.TryGetValue<bool>(out var advanced) && advanced,
                     // `derivedLoadBearing` (docs/plan-structural-usage.md): Pset_…Common.LoadBearing also where only the rule says it.
-                    p["derivedLoadBearing"] is JsonValue dlv && dlv.TryGetValue<bool>(out var derived) && derived);
+                    p["derivedLoadBearing"] is JsonValue dlv && dlv.TryGetValue<bool>(out var derived) && derived,
+                    // `roofSlopes` (issue #139): a sloped roof's covering one IfcSlab ROOF per slope.
+                    p["roofSlopes"] is JsonValue rsv && rsv.TryGetValue<bool>(out var roofSlopes) && roofSlopes,
+                    // `floorBody` (#140): a floor of parts (beam and block, timber, CLT) also with a plain body of its own, its outline by its depth.
+                    p["floorBody"] is JsonValue fbv && fbv.TryGetValue<bool>(out var floorBody) && floorBody,
+                    // `mirroredSameType` (issue #141): a door or window flipped on one axis keeps its type, its hand in its own OperationType.
+                    p["mirroredSameType"] is JsonValue mtv && mtv.TryGetValue<bool>(out var sameType) && sameType,
+                    // `lintelBeams` (issue #150): lintels IfcBeam LINTEL of their own in either detail, with their quantities and a type.
+                    p["lintelBeams"] is JsonValue lbv && lbv.TryGetValue<bool>(out var lintelBeams) && lintelBeams);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);

@@ -71,7 +71,7 @@ export function endXrayPeek(): void {
 /** Holding X peeks only when chosen (a Flow extra, Preferences → General), or while the missions that teach it are open. */
 const peekAllowed = (): boolean => usePrefs.getState().xrayPeek || useOnboarding.getState().open;
 
-const isX = (e: KeyboardEvent): boolean => e.code === 'KeyX' || e.key.toLowerCase() === 'x';
+export const isX = (e: Pick<KeyboardEvent, 'code' | 'key'>): boolean => e.code === 'KeyX' || (e.key ?? '').toLowerCase() === 'x';
 
 /**
  * Installs the global hold-X listener for the workspace, in the capture phase: the first press goes on to the shortcuts

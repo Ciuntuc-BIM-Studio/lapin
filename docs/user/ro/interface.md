@@ -164,7 +164,7 @@ Un fișier scris de această versiune spune sus cine l-a scris: *Scris de Lapin 
 
 ### Salvează în bibliotecă la configuratorul unui tip
 
-Dialogurile care fac tipuri (pereți, plăci, uși și ferestre, scări, pereți cortină, stâlpi și grinzi, oțel și mobilier) au **Salvează în bibliotecă**: tipul ales se scrie ca `.lapintypes`, cu straturile, materialele, profilele și parametrii lui, pe **Acest calculator** sau într-un folder al firmei care poate fi scris. Apoi apare în Catalog, gata de adăugat într-un alt proiect cu un clic.
+Dialogurile care fac tipuri (pereți, plăci, uși și ferestre, scări, pereți cortină, stâlpi și grinzi, oțel și mobilier, finisaje de încăperi) au **Salvează în bibliotecă**: tipul ales se scrie ca `.lapintypes`, cu straturile, materialele, profilele și parametrii lui, pe **Acest calculator** sau într-un folder al firmei care poate fi scris. Apoi apare în Catalog, gata de adăugat într-un alt proiect cu un clic.
 
 ![Salvează în bibliotecă la tipurile de pereți](shots/save-type-library.webp)
 
@@ -231,6 +231,8 @@ Fiecare câmp de culoare din Lapin (materiale, straturi, culorile camerelor, ha�
 
 **+** de lângă o paletă adaugă în ea culoarea din câmp. **Editează paletele…** (și **Fișier → Preferințe → Culori**) creează, redenumește, mută și șterge paletele tale, adaugă sau scoate o culoare dintr-o paletă și îi reordonează culorile (selectezi o mostră, apoi săgețile), iar **Adaugă culorile materialelor folosite** pune într-o paletă culorile tuturor materialelor folosite de proiect. Paletele tale nu fac parte din fișierul de standarde (`.lapinstandards`); ca să împarți un set de culori cu o echipă, pune-le în paleta proiectului.
 
+O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a lui AutoCAD sau a lui Adobe), un fișier de mostre Adobe (`.ase`) sau un fișier `.csv` ori `.txt` cu valori `#rrggbb` sau `R,G,B`. Apasă **Importă culori dintr-un fișier…** sub paletă în **Editează paletele…** (a proiectului sau una dintre ale tale) sau trage fișierul pe paletă; culorile se adaugă la sfârșitul ei. Cărțile de culori pe care AutoCAD le livrează criptate (unele licențiate) nu pot fi citite: Lapin spune că n-a găsit culori.
+
 ![Mostrele de culoare: culori recente, paleta proiectului și o paletă a ta](shots/colour-swatches.webp)
 
 ![Fișier → Preferințe → Afișare: culorile selecției și preselecției](shots/preferences-highlight.webp)
@@ -289,6 +291,17 @@ Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) ofer
 
 Selectează mai multe elemente (Shift-clic sau trage un dreptunghi), iar panoul de proprietăți îl arată pe ultimul ales, cu **N selectate** lângă clasa lui. O valoare pe care o au toate e afișată; una care diferă apare ca *diferă*. Schimbă un câmp și fiecare element selectat care îl are primește noua valoare, într-un singur pas pe care **Anulează** îl desface: înălțimea și decalajul bazei pereților, tipul fiecărui perete, ușă sau grindă selectată, parapetul ferestrelor, fazele fiecărui element selectat oricare i-ar fi clasa, stratul și culoarea liniilor desenate, stilul textelor. Ce e al fiecărui element rămâne al lui: numărul unei încăperi, lungimea unui perete, locul unei uși de-a lungul peretelui.
 
+## Panoul de proprietăți
+
+Partea de sus a panoului de proprietăți rămâne pe loc cât câmpurile lui derulează: clasa și numele elementului, marcajul lui, **Filtrează proprietățile** și trei acțiuni rapide, **Copiază proprietăți (MA)**, **Izolează selecția** și **Selectează similare**. Filele de pe marginea lui împart ce arată:
+
+- **Model (3D)**: secțiunile elementului, **Dimensiuni** (cu un mic desen care le numește pentru pereți, uși, ferestre și planșee), **Amplasare**, **Parametrii tipului** și, la **Avansat** (strâns la început), ce trebuie mai rar (**Îmbinare automată**, **Repetare**, **Grup**, lumini).
+- **2D / Vedere**: cum îl desenează vederea din față: **Grafică în vedere**, **Originea hașurii**, setările proprii ale unei vederi. O vedere selectată se deschide pe această filă.
+- **Date / Info**: **Parametri**, **Clasificare**, dependențele, seturile de proprietăți IFC și secțiunile disciplinelor (termic, structural, analiză).
+- **4D / 5D**: faze, planificare, cantități și cost.
+
+Un filtru tastat în casetă caută în toate filele: o filă care are un câmp potrivit e marcată cu un punct.
+
 ## Ascunderea într-un plan sau o secțiune
 
 Un clic dreapta într-un plan, o secțiune sau o fațadă, cu ceva selectat, oferă să-l pui deoparte:
@@ -299,7 +312,9 @@ Un clic dreapta într-un plan, o secțiune sau o fațadă, cu ceva selectat, ofe
 
 ## Selecția rapidă
 
-**Selecție rapidă…** (în meniul de clic dreapta al unei vederi, sau **Vedere → Selectează → Selecție rapidă**, <kbd>QS</kbd>) selectează elemente după reguli, cum fac QSELECT din AutoCAD și filtrele din Revit. Regulile ei se scriu în același editor ca filtrele vederilor, seturile de căutare ale coliziunilor, filtrul unui extras de câmpuri și regula unei sarcini: fiecare regulă alege un câmp (al elementului: **Clasa IFC**, **Tipul**, **Nivelul**, **Materialul**, **Numele**, **Categoria**, **Grupul**, **Fișierul legat**, **Faza creării** sau **Faza demolării**, **Tipul predefinit**, un **Parametru (ca text)** după nume, cum ar fi rezistența la foc, sau orice câmp al proiectului, cantitățile printre ele) și îl compară: este, nu este, conține, nu conține, începe cu, este mai mic decât, este cel mult, este mai mare decât, este cel puțin, este între (oricare capăt poate rămâne gol), este unul din, nu este niciunul din, are o valoare, nu are valoare. O listă își ia valorile despărțite prin virgule. Căsuța valorii sugerează valorile pe care le are modelul. Elementele trebuie să respecte **toate regulile** sau **oricare dintre reguli**. **Caută în** alege ce arată vederea din față (contează decuparea ei, ce ascunde și ce e ascuns temporar) sau tot proiectul. Numărul de elemente găsite se schimbă pe măsură ce scrii; **Selectează** le selectează, sau le adaugă la selecție cu **Adaugă la selecție** bifat.
+**Selecție rapidă…** (în meniul de clic dreapta al unei vederi, sau **Vedere → Selectează → Selecție rapidă**, <kbd>QS</kbd>) selectează elemente după reguli, cum fac QSELECT din AutoCAD și filtrele din Revit. Regulile ei se scriu în același editor ca filtrele vederilor, seturile de căutare ale coliziunilor, filtrul unui extras de câmpuri și regula unei sarcini: fiecare regulă alege un câmp (al elementului: **Clasa IFC**, **Tipul**, **Nivelul**, **Materialul**, **Numele**, **Categoria**, **Grupul**, **Fișierul legat**, **Faza creării** sau **Faza demolării**, **Tipul predefinit**, un **Parametru (ca text)** după nume, cum ar fi rezistența la foc, sau orice câmp al proiectului, cantitățile printre ele) și îl compară: este, nu este, conține, nu conține, începe cu, este mai mic decât, este cel mult, este mai mare decât, este cel puțin, este între (oricare capăt poate rămâne gol), este unul din, nu este niciunul din, are o valoare, nu are valoare. O listă își ia valorile despărțite prin virgule. Căsuța valorii sugerează valorile pe care le are modelul. **GlobalId** găsește elementele după GlobalId-ul lor IFC, exact cum e scris (contează majusculele): cu **este unul din**, lipește id-urile pe care le raportează un program de verificare sau altul, câte unul pe rând sau despărțite prin virgule. Elementele trebuie să respecte **toate regulile** sau **oricare dintre reguli**. **Caută în** alege ce arată vederea din față (contează decuparea ei, ce ascunde și ce e ascuns temporar) sau tot proiectul. Numărul de elemente găsite se schimbă pe măsură ce scrii; **Selectează** le selectează, sau le adaugă la selecție cu **Adaugă la selecție** bifat.
+
+**Caută după GlobalId…** (**Vedere → Selectează** și meniul de clic dreapta al unei vederi) primește un GlobalId sau mai multe lipite dintr-un raport de verificare (câte unul pe rând sau despărțite prin virgule ori spații), selectează acele elemente și face zoom pe ele în vederea din față. Dacă niciunul nu e vizibil acolo (decupat, ascuns, pe alt nivel), spune asta și oferă **Deschide** pentru prima vedere care le arată: planul nivelului elementului, apoi 3D, apoi celelalte planuri. Id-urile pe care proiectul nu le are apar sub **Nu sunt în proiect**.
 
 ![Selecția rapidă: pereții unui tip, în tot proiectul](shots/quick-select.webp)
 

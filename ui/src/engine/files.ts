@@ -9,6 +9,7 @@
 import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
+import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
 import { activeStorey, engine, engineInBrowser, useSession } from './session';
 import { LONG_TIMEOUT_MS } from './client';
 import { begin, editableText, end, surveyIfc, type EditableReport } from './ifcImport';
@@ -221,6 +222,7 @@ function remember(path: string): void {
 /** Into the project: the ground floor's plan in front, the 3D open in a tab beside it. */
 export function enter(): void {
   select(null);
+  dismissAbsentExtensions();
   // Another project: what the CDE start screen said of the last one (opened read-only, cloned, not saved to the server) goes.
   const cde = useCde.getState();
   if (cde.opened || cde.cloned || cde.unpushed || cde.linked || cde.reference) useCde.setState({ opened: null, cloned: null, unpushed: null, linked: false, reference: null });
@@ -281,14 +283,14 @@ function tellOld(notes: string[]): void {
 /** A project opened from bytes in the browser's engine (a file picked, or a commit's package from a CDE server): false when it failed. */
 async function openBytes(name: string, bytes: Uint8Array, handle: FileSystemFileHandle | null): Promise<boolean> {
   try {
-    const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[] } | null>('project.openBytes', { name, data: toBase64(bytes) }, { timeoutMs: LONG_TIMEOUT_MS });
+    const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[]; absentExtensions?: unknown } | null>('project.openBytes', { name, data: toBase64(bytes) }, { timeoutMs: LONG_TIMEOUT_MS });
     // An old project (format 2), or one read from a page, opens unsaved: saving must not write over the file it came from.
     const old = !useSession.getState().doc?.path;
     projectHandle = old ? null : handle;
     enter();
     if (!openedFromPage(r?.page)) {
       if (old) tellOld(r?.notes ?? []);
-      else tellAbsent(r?.absent);
+      else { tellAbsent(r?.absent); tellAbsentExtensions(r); }
     }
     return true;
   } catch (e) {
@@ -317,13 +319,13 @@ export async function openProject(path?: string): Promise<void> {
   const target = path ?? (await pickPath('open', undefined, OPEN_FILTERS));
   if (!target) return;
   try {
-    const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[] } | null>('project.open', { path: target }, { timeoutMs: LONG_TIMEOUT_MS });
+    const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path: target }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(target);
     enter();
     // An old Lapin project (format 2) is rebuilt natively and opens unsaved; say what it left out. A page's project opens unsaved too.
     if (!openedFromPage(r?.page)) {
       if (!useSession.getState().doc?.path) tellOld(r?.notes ?? []);
-      else tellAbsent(r?.absent);
+      else { tellAbsent(r?.absent); tellAbsentExtensions(r); }
     }
   } catch (e) {
     notify(e instanceof Error ? e.message : String(e));
@@ -337,7 +339,20 @@ export function reportWarnings(result: unknown): void {
   for (const m of w) if (typeof m === 'string' && m.trim()) notify(m);
 }
 
+/** The save on its way, if one is (forum topic 320: the window closed mid-save took the engine, and the file, with it). */
+let saving: Promise<boolean> | null = null;
+
+/** Waits for the save on its way, if one is; whether it saved (true with none). */
+export const saveDone = (): Promise<boolean> => saving ?? Promise.resolve(true);
+
 export async function saveProject(as = false): Promise<boolean> {
+  // One save at a time: one asked while another writes waits for it (a big project takes a while), in the order asked.
+  const run = (saving ?? Promise.resolve(true)).catch(() => false).then(() => writeProject(as));
+  saving = run;
+  try { return await run; } finally { if (saving === run) saving = null; }
+}
+
+async function writeProject(as: boolean): Promise<boolean> {
   const current = useSession.getState().doc?.path ?? null;
   if (engineInBrowser) {
     try {
@@ -351,7 +366,8 @@ export async function saveProject(as = false): Promise<boolean> {
       reportWarnings(r);
       return true;
     } catch (e) {
-      notify(e instanceof Error ? e.message : String(e));
+      // Said until closed: a failed save is never a notice gone in four seconds (forum topic 320).
+      notifyProblem(e instanceof Error ? e.message : String(e));
       return false;
     }
   }
@@ -359,6 +375,8 @@ export async function saveProject(as = false): Promise<boolean> {
   if (!target) return false;
   const path = target.endsWith('.lapin') ? target : `${target}.lapin`;
   try {
+    // Said while it writes (a big project takes a while), until the save is done or fails.
+    useUi.setState({ notice: 'Saving the project…', noticeStays: true });
     const saved = await engine.call('project.save', { path }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(path);
     // The 3D view's small picture for the start screen's recent list; it never holds up or fails the save.
@@ -367,7 +385,7 @@ export async function saveProject(as = false): Promise<boolean> {
     reportWarnings(saved);
     return true;
   } catch (e) {
-    notify(e instanceof Error ? e.message : String(e));
+    notifyProblem(e instanceof Error ? e.message : String(e));
     return false;
   }
 }
@@ -453,6 +471,8 @@ export async function guardWindowClose(): Promise<void> {
   await win.onCloseRequested(async (e) => {
     // The settings changed a moment ago reach the user's folder before the window goes (decision 470).
     await flushUserSettings();
+    // A save on its way finishes before the window and its engine go (forum topic 320: closed mid-save, nothing was written).
+    await saveDone();
     if (!useSession.getState().doc?.dirty) return;
     e.preventDefault();
     const dialog = await import('@tauri-apps/plugin-dialog');
@@ -537,10 +557,11 @@ export async function openStartupFile(): Promise<void> {
     const name = path.split(/[\\/]/).pop() ?? path;
     // A Lapin project (a linked one opened on its own, to edit there): opened as it is.
     if (/\.lapin$/i.test(name)) {
-      const r = await engine.call<{ absent?: string[] } | null>('project.open', { path }, { timeoutMs: LONG_TIMEOUT_MS });
+      const r = await engine.call<{ absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path }, { timeoutMs: LONG_TIMEOUT_MS });
       remember(path);
       enter();
       tellAbsent(r?.absent);
+      tellAbsentExtensions(r);
       return;
     }
     // An IFC brings its own storeys: the new project starts with a ground floor only.

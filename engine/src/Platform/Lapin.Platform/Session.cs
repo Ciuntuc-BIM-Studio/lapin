@@ -22,6 +22,8 @@ public sealed partial class Session
     /// <summary>What each read id is read by: the elements to rebuild when it changes.</summary>
     readonly Dictionary<string, HashSet<string>> _readers = [];
     readonly Dictionary<string, string> _foreignClasses = [];
+    /// <summary>The extension modules the file opened was written with (by module id): those this edition lacks are reported and written back.</summary>
+    readonly Dictionary<string, FileExtension> _fileExtensions = new(StringComparer.Ordinal);
     long _version;
 
     /// <summary>An element as built: its geometry, what it read, its render item as the tessellator made it (its edges before the seams go), and its box.</summary>
@@ -215,6 +217,7 @@ public sealed partial class Session
     {
         RefuseDuringStep(ownerToo: true);
         _foreignClasses.Clear();
+        _fileExtensions.Clear();
         ForgetMeshes();
         _history.Load([], []);
         _history.Execute("New project", edit =>
@@ -278,6 +281,17 @@ public sealed partial class Session
         return [.. o];
     }
 
+    /// <summary>
+    /// The extension modules the project was written with that this edition has not loaded (an extension not installed, or
+    /// disabled), in module order: the interface offers to install them; their content is kept as for any absent module,
+    /// and the next save records them again (docs/plan-extension-modules.md §4.4).
+    /// </summary>
+    public IReadOnlyList<FileExtension> AbsentExtensions()
+    {
+        var loaded = _catalog.Modules.Select(m => m.Id).ToHashSet();
+        return [.. _fileExtensions.Values.Where(x => !loaded.Contains(x.Module)).OrderBy(x => x.Module, StringComparer.Ordinal)];
+    }
+
     /// <summary>Classes a file's content brought in through an edit (a version restored): which module wrote each, for the next save.</summary>
     public void AdoptClasses(IReadOnlyDictionary<string, string> classModules)
     {
@@ -286,10 +300,14 @@ public sealed partial class Session
     }
 
     /// <summary>Replaces the model with one read from a file (no undo step). <paramref name="classModules"/>: which module wrote each class.</summary>
-    public Diff Load(IEnumerable<Entity> entities, IEnumerable<Relation> relations, string? path, IReadOnlyDictionary<string, string>? classModules = null)
+    /// <param name="extensions">The extension modules the file was written with (<see cref="FileExtension"/>), by module id.</param>
+    public Diff Load(IEnumerable<Entity> entities, IEnumerable<Relation> relations, string? path, IReadOnlyDictionary<string, string>? classModules = null,
+        IReadOnlyDictionary<string, FileExtension>? extensions = null)
     {
         RefuseDuringStep(ownerToo: true);
         _foreignClasses.Clear();
+        _fileExtensions.Clear();
+        foreach (var (module, x) in extensions ?? new Dictionary<string, FileExtension>()) _fileExtensions[module] = x;
         foreach (var (cls, module) in classModules ?? new Dictionary<string, string>())
             if (_catalog.OwnerOf(cls) == null) _foreignClasses[cls] = module;
         var (es, rs) = Upgraded(entities, relations);
@@ -1115,7 +1133,12 @@ public sealed partial class Session
         Cde.Remarks.Remarks.Strip(e, props);
         if (e.PredefinedType != null) props["predefinedType"] = e.PredefinedType;
         // A body an external program made (docs/plan-external-geometry.md): the window says so in Properties.
-        if (ExternalBodies.IsOwned(e)) props["scriptOwned"] = true;
+        if (ExternalBodies.IsOwned(e))
+        {
+            props["scriptOwned"] = true;
+            // Its parts' own materials (element.createBody's parts[].material), which Properties lists beside its element's.
+            if (ExternalBodies.PartMaterials(_store, e) is { Count: > 0 } pm) props["partMaterials"] = new JsonArray([.. pm.Select(x => (JsonNode)x)]);
+        }
         foreach (var extra in _catalog.All<INodeProps>())
             try { extra.Add(e, _store, props); } catch (Exception) { /* derived only: the node goes without it */ }
         var owner = _catalog.OwnerOf(e.Class);
@@ -1423,7 +1446,7 @@ public sealed partial class Session
         var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
         if (g?.Instance is { } inst && MeshOf(inst, e, read, bands) is { } mesh)
         {
-            var plan2d = (g.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0])).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray())).ToList();
+            var plan2d = (g.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0]) && i.Kind != PlanMasks.Kind).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray())).ToList();
             return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
                 mesh.Parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan2d, [],
                 [.. problems, .. g.Diagnostics ?? []], [], new RenderInstance(inst.Body, [.. inst.Xf.Select(v => (float)v)]));
@@ -1433,8 +1456,9 @@ public sealed partial class Session
             var m = p.Tessellate();
             parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, p.LodKeepsEdges), p.Key));
         }
-        // The interface's plan lines (picking, snapping, the selection): an entourage's outline symbols, whatever a view draws.
-        var plan = (g?.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0])).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray(), null,
+        // The interface's plan lines (picking, snapping, the selection): an entourage's outline symbols, whatever a view draws; a
+        // piece's mask (forum topic 294) is no line of its own: the engine's drawings use it.
+        var plan = (g?.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0]) && i.Kind != PlanMasks.Kind).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray(), null,
             i.MinDetail == PlanDetail.Coarse ? null : i.MinDetail, i.MaxDetail == PlanDetail.Fine ? null : i.MaxDetail, i.Style?.Pattern, i.Sub,
             i.Paper is { } pa ? [pa.At.X, pa.At.Y, pa.Scale] : null)).ToList();
         var snaps = (g?.Snaps ?? []).SelectMany(v => new[] { v.X, v.Y }).ToArray();

@@ -93,6 +93,43 @@ public sealed partial class StructuralProblem
     /// unit after the value or the name taken too), or a class in its name the tables know (C25/30, S355, C24); with what of
     /// the material's own was left out (a value in another unit).
     /// </summary>
+    /// <summary>A bar piece shorter than this between its own ends (m) is a rigid link (issue #164).</summary>
+    public const double ZeroLength = 1e-6;
+    /// <summary>The links made of zero-length bar pieces are named with this before the piece's id.</summary>
+    public const string LinkPrefix = "link:";
+    /// <summary>The length (m) a zero-length piece's link is as stiff as a piece of its section that long: stiff beside any bar, not so much as to spoil the factor.</summary>
+    const double LinkLength = 1e-3;
+
+    /// <summary>
+    /// The 12 × 12 global stiffness tying two nodes' ends, each node's end at its arm (u + θ × arm), together in all six degrees of
+    /// freedom: Bᵀ·D·B with B = [A(offI), −A(offJ)], A(o) = [[1, −S(o)], [0, 1]], D the section's stiffness over <see cref="LinkLength"/>
+    /// (E·A on the translations, the largest of E·I22, E·I33 and G·J on the rotations).
+    /// </summary>
+    public static double[] RigidLink(Vec3 offI, Vec3 offJ, double e, double g, SectionProps props)
+    {
+        var kt = e * props.Area / LinkLength;
+        var kr = Math.Max(Math.Max(e * props.I22, e * props.I33), g * props.J) / LinkLength;
+        var b = new double[6 * 12];
+        void Arm(int col, Vec3 o, double sign)
+        {
+            for (var d = 0; d < 6; d++) b[d * 12 + col + d] = sign;
+            // −S(o): u + θ × o = u − S(o)·θ.
+            double[] s = [0, o.Z, -o.Y, -o.Z, 0, o.X, o.Y, -o.X, 0];
+            for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) b[r * 12 + col + 3 + c] = sign * s[r * 3 + c];
+        }
+        Arm(0, offI, 1);
+        Arm(6, offJ, -1);
+        var k = new double[144];
+        for (var r = 0; r < 12; r++)
+            for (var c = 0; c < 12; c++)
+            {
+                var v = 0.0;
+                for (var d = 0; d < 6; d++) v += b[d * 12 + r] * (d < 3 ? kt : kr) * b[d * 12 + c];
+                k[r * 12 + c] = v;
+            }
+        return k;
+    }
+
     internal static string NoE(StructuralMaterial? mat, string id)
     {
         var name = mat?.Name ?? id;
@@ -135,6 +172,7 @@ public sealed partial class StructuralProblem
         var selfWeight = new List<(int Element, double Q)>();
         var slabNodes = shellOf.Keys.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var armed = 0;
+        var linked = 0;
         var offCentre = 0;
         var noShear = new HashSet<string>();
         foreach (var f in am.Frames)
@@ -150,6 +188,14 @@ public sealed partial class StructuralProblem
             if (basis == "timber") timberG.Add(mat.Name);
             else if (basis == "assumed") assumedNu.Add(mat.Name);
             var (pi, pj) = (f.I.At + f.OffI, f.J.At + f.OffJ);
+            // A piece whose own ends meet (issue #164: a ring beam crossing a wall top at half its depth, split at its axis node
+            // and at the wall's node beside it): no bar, a rigid link joining the two nodes through their arms.
+            if ((pj - pi).Length < ZeroLength)
+            {
+                p.Links.Add(new Link([nodeIndex[f.I], nodeIndex[f.J]], RigidLink(f.OffI, f.OffJ, e.Value / 1000, g / 1000, props), $"{LinkPrefix}{f.Id}"));
+                linked++;
+                continue;
+            }
             var u = (pj - pi).Normalized();
             var rotation = f.RotationDeg;
             if (props is { Geometric: not null } && Math.Abs(props.PrincipalDeg) > 1e-9)
@@ -188,6 +234,7 @@ public sealed partial class StructuralProblem
             notes.Add($"Bars of „{name}” (no class named): indicative Ecm of C25/30 = {(ie / 1e9).ToString("0.#", CultureInfo.InvariantCulture)} GPa, " +
                 $"ν = {inu.ToString("0.###", CultureInfo.InvariantCulture)}; name its class or give its fck in Manage → Materials → Data.");
         if (timberG.Count > 0) notes.Add($"Timber ({string.Join(", ", timberG)}): G = E0,mean / 16, as EN 338's tables give it (no Poisson ratio for an orthotropic material).");
+        if (linked > 0) notes.Add($"{linked} bar piece{(linked == 1 ? " has" : "s have")} {(linked == 1 ? "its" : "their")} two ends at one point (a bar meeting a node on its axis and an eccentric node beside it): joined by a rigid link instead.");
         if (armed > 0) notes.Add($"{armed} beam piece{(armed == 1 ? "" : "s")} under a slab analysed as a shell: on the slab's nodes, {(armed == 1 ? "its" : "their")} own axis below by rigid arms (the slab and the beam work as a T).");
         if (offCentre > 0) notes.Add($"{offCentre} bar{(offCentre == 1 ? "" : "s")} of an unsymmetric section (a T, a channel, an angle): {(offCentre == 1 ? "its" : "their")} axis through the centroid, joined to the box centre's nodes by rigid arms.");
         if (noShear.Count > 0) notes.Add($"No shear area for {string.Join(", ", noShear.Take(6))}{(noShear.Count > 6 ? "…" : "")}: Euler–Bernoulli there (shear deformation left out).");

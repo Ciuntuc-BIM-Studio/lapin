@@ -9,7 +9,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { execute, query } from '../../engine/session';
 import type { Grip, GripView, Vec2 } from '../../platform/module';
 import { bumpGrips } from '../../viewport/grips';
-import { HATCH_ORIGIN_TYPES, hatchOriginOf, setOriginArgs } from './hatchOrigin';
+import { HATCH_ORIGIN_TYPES, PLAN_ONLY_ORIGIN, hatchOriginOf, setOriginArgs } from './hatchOrigin';
 
 export interface HatchOriginPoint { point: [number, number]; origin: [number, number]; own: boolean }
 
@@ -46,6 +46,8 @@ export const forgetOriginPoints = (): void => { points.clear(); };
 export function hatchOriginGrips(n: NodeDto, v?: GripView, deps: OriginDeps = engineDeps): Grip[] {
   const view = v?.view;
   if (!view || !HATCH_ORIGIN_TYPES.has(n.type)) return [];
+  // A room's origin is its finish hatch's in plan (report #183): no grip in an elevation or a section.
+  if (PLAN_ONLY_ORIGIN.has(n.type) && v?.kind && v.kind !== 'plan') return [];
   const key = keyOf(n, view);
   const known = points.get(key);
   if (known === undefined) {

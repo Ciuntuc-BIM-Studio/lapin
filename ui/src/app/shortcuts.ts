@@ -106,6 +106,7 @@ export function chordOf(e: { key: string; code?: string; ctrlKey: boolean; metaK
   // The key left of 1 (` and ~): by its place, since it is a dead key or another character on some layouts (the command line's key).
   if (e.code === 'Backquote' && !ctrl && !alt) return 'Backquote';
   if (['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key)) return null;
+  if (typeof e.key !== 'string') return null; // autofill and some IMEs send a keydown with no key
   let key = NAMED[e.key.toLowerCase()] ?? e.key;
   // With Alt (a Mac types ∫ for Alt+B) or Ctrl, the key's place says which letter or digit it is.
   const code = e.code ?? '';

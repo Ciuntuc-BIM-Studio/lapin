@@ -529,7 +529,8 @@ public static class Views
 
     /// <summary>As <see cref="Gather(IQueryContext, Entity)"/>, the silhouettes an elevation or a section draws added to <paramref name="silhouettes"/> (decision 341).</summary>
     /// <param name="outlines">In a plan, what the symbols of kind <c>outline</c> are (a stair's whole outline, drawn by its marks): kept for the dimensions to hold on (forum 102).</param>
-    static (List<DrawPart> Parts, List<DrawSymbol> Symbols, List<DFill> Fills, List<DText> Texts) Gather(IQueryContext q, Entity view, List<DrawSilhouette>? silhouettes, List<DLine>? outlines = null)
+    /// <param name="masks">In a plan whose style masks under the furniture (forum topic 294), the outlines of its plan items of kind <c>mask</c> (<see cref="PlanMasks"/>).</param>
+    static (List<DrawPart> Parts, List<DrawSymbol> Symbols, List<DFill> Fills, List<DText> Texts) Gather(IQueryContext q, Entity view, List<DrawSilhouette>? silhouettes, List<DLine>? outlines = null, List<Vec2[]>? masks = null)
     {
         var m = q.Model;
         var parts = new List<DrawPart>();
@@ -557,10 +558,13 @@ public static class Views
         // layers; fine, the layers with the details of doors and windows, and the bars a linked structural model brings.
         var building = lod;
         var coreMaterials = new Dictionary<string, string?>();
+        // A script's element (element.createBody): a part that names no material is drawn in its element's (IfcRelAssociatesMaterial).
+        var ownMaterials = new Dictionary<string, string?>();
+        string? OwnMaterial(Entity e) => ownMaterials.TryGetValue(e.Id, out var om) ? om : ownMaterials[e.Id] = ExternalBodies.MaterialOfElement(m, e);
         string? MaterialOf(Entity e, GeometryPart p) =>
             building <= PlanDetail.Lod100 && p.Key is { } k && k.StartsWith("layer:", StringComparison.Ordinal)
                 ? (coreMaterials.TryGetValue(e.Id, out var cm) ? cm : coreMaterials[e.Id] = CoreMaterial(m, e)) ?? p.Material
-                : p.Material;
+                : p.Material ?? OwnMaterial(e);
         bool Detailed(Entity e, GeometryPart p) => PlanDetail.Shows(e.Class, p.Key, building);
         // At LOD 100 a steel member is a single line on its axis (decision 405), where the view sees it along its length.
         var sticks = building <= PlanDetail.Lod100 ? q.Services.All<IStickAxes>() : [];
@@ -663,6 +667,16 @@ public static class Views
                         if (item.Text is { Length: > 0 } words && item.Points.Count > 0) texts.Add(new DText(item.Points[0], words, item.TextHeight > 0 ? item.TextHeight : null, item.TextAngle, e.Id, e.Class, item.Style?.Color));
                         continue;
                     }
+                    // What the piece masks under it (forum topic 294), when the view's style says so: its outline, and its type's fill.
+                    if (item.Kind == PlanMasks.Kind)
+                    {
+                        if (masks != null && style.FurnitureMask && item.Points.Count >= 3)
+                        {
+                            masks.Add([.. item.Points]);
+                            if (item.Style?.Color is { } maskFill) fills.Add(new DFill([[.. item.Points]], e.Id, e.Class, maskFill));
+                        }
+                        continue;
+                    }
                     if (item.Kind == "outline")
                     {
                         if (outlines != null)
@@ -717,7 +731,7 @@ public static class Views
         item.Kind == "fill" && item.Points.Count >= 3 ? new DFill([item.Points.ToArray()], e.Id, e.Class, item.Style?.Color ?? "#000000") : null;
 
     /// <summary>What a site plan draws by its symbols rather than its body: the terrain, paths, plants and the site's features (parcels, neighbours); the roofs and the rest by their bodies, seen from above.</summary>
-    static readonly HashSet<string> SiteSymbols = SitePlans.SiteClasses;
+    static readonly ClassSet SiteSymbols = SitePlans.SiteClasses;
 
     /// <summary>
     /// An element's own 2D in a plan (docs/spec-ifc.md, Reprezentările 2D): its lines with the file's colour and pattern, its
@@ -756,7 +770,7 @@ public static class Views
     }
 
     /// <summary>As <see cref="Generate"/>, with the parts it drew and, laid in pieces (a developed section), each piece's spec, station and own drawing (before it was laid).</summary>
-    static (ViewDrawing? Drawing, ViewSpec? Spec, string? Problem, List<DrawPart> Parts, List<(ViewSpec Spec, double Station, ViewDrawing Drawing)>? Pieces) GenerateWith(IQueryContext q, Entity view)
+    static (ViewDrawing? Drawing, ViewSpec? Spec, string? Problem, List<DrawPart> Parts, List<(ViewSpec Spec, double Station, ViewDrawing Drawing)>? Pieces) GenerateWith(IQueryContext q, Entity view, List<Vec2[]>? masks = null)
     {
         // A sheet's paper draws nothing of the model: only what is drawn on it (PaperViews).
         if (PaperViews.Is(view)) return (new ViewDrawing([], []), PaperSpec, null, [], null);
@@ -764,7 +778,7 @@ public static class Views
         if (view.Str("kind") == "drafting") return (new ViewDrawing([], []), DraftingSpec, null, [], null);
         var silhouettes = new List<DrawSilhouette>();
         var outlines = new List<DLine>();
-        var (parts, symbols, fills, texts) = Gather(q, view, silhouettes, outlines);
+        var (parts, symbols, fills, texts) = Gather(q, view, silhouettes, outlines, masks);
         ViewSpec? spec;
         string? problem = null;
         if (view.Str("kind") == "3d")
@@ -872,7 +886,8 @@ public static class Views
         if (PaperViews.Is(view) && !print && PaperViews.SheetOf(m, view) is { } paperSheet && !PaperViews.Placing(paperSheet))
             return PaperViews.With(paperSheet, Sheets.Place(q, paperSheet), () => Render(q, view, print, insets, withMarks));
         var scale = view.NumOrNull("scale") ?? 100;
-        var (generated, spec, problem, drawnParts, laid) = GenerateWith(q, view);
+        var maskLoops = new List<Vec2[]>();
+        var (generated, spec, problem, drawnParts, laid) = GenerateWith(q, view, maskLoops);
         if (generated == null || spec == null) return new Rendered([], [], null, scale, view.Str("kind") ?? "plan", problem, []);
         // The view's line edits (Linework) over its generated lines.
         var (drawing, lineworkOrphans) = Linework.Apply(generated, ViewLinework.Edits(view));
@@ -974,9 +989,13 @@ public static class Views
                 if (vg.LinesOf(el) is { } lines && !(elementLines?.ContainsKey(id) ?? false)) (elementLines ??= [])[id] = lines;
             }
         var lineTypes = DraftingResources.Book(m).LineTypes;
-        var styles = LineStyles.For(project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
+        // The diagram look (decision 885): its own thin light pens in place of the project's Object styles (the technical drawing's);
+        // the view's own Visibility / Graphics lines, line edits and elements' colours still win.
+        var diagram = viewMaterials.Diagram != null;
+        var styles = LineStyles.For(diagram ? null : project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
         var penOptions = new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
-            MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height);
+            MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height,
+            Diagram: diagram ? new Pens.DiagramLines(DiagramLook.CutColor, DiagramLook.CutWidth, DiagramLook.SeenColor, DiagramLook.SeenWidth) : null);
         var pens = Pens.Of(drawing, materials, penOptions);
         // The faces the drawing sees, worked out once for its shadows and its surface hatches: a developed section's on each
         // piece (its own cut areas hiding what is behind them), the parts' faces gathered once for all of them.
@@ -999,6 +1018,9 @@ public static class Views
         // The sun's shadows on what the view sees (ViewShadows), filled under everything it draws: over the surfaces' fills, under their hatches.
         var shadows = faced ? ViewShadows.PenOf(m, view, scenes) : null;
         pens.InsertRange(0, [.. surfaces.Where(p => p.Layer == SurfaceHatches.FillLayer), .. shadows != null ? [shadows] : Array.Empty<Pen>(), .. surfaces.Where(p => p.Layer != SurfaceHatches.FillLayer)]);
+        // The furniture's masks (forum topic 294): in the view's coordinates, for the floors' surface hatch here and the marks drawn under the model below.
+        var masks = spec.Kind == "plan" && laid == null ? maskLoops.Select(l => PlanMasks.Mask.Of([.. l.Select(p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)))])).ToList() : [];
+        if (masks.Count > 0) foreach (var floorPen in surfaces) if (floorPen.Layer == SurfaceHatches.FloorLayer) PlanMasks.Clip(floorPen, masks);
         // The view's crop region (forum topic 68): the model's lines and fills cut at its edge.
         var crop = ViewCrops.ActiveOf(m, view, scale);
         if (crop != null) pens = [.. pens.Select(p => crop.Clip(p, crop.Model)).OfType<Pen>()];
@@ -1132,6 +1154,8 @@ public static class Views
         }
         foreach (var mk in withMarks ? free : [])
             Into(mk.Under ? underPens : markPens, mk, mk.Under ? "ROOM-FILL" : "DRAFT-FILL", print);
+        // What is drawn under the model (a room's finish hatch, its pattern) cut away under the furniture (forum topic 294).
+        if (masks.Count > 0) foreach (var up in underPens.Values) PlanMasks.Clip(up, masks);
         pens.InsertRange(0, underPens.Values.OrderBy(p => p.Fill != null ? 0 : 1));
         // Drafting sent behind the model: over the rooms' fills, under the model's own pens.
         pens.InsertRange(underPens.Count, behindPens);

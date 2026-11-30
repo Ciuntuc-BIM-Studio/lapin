@@ -7,7 +7,7 @@ namespace Lapin.Geometry;
 /// shadows (<see cref="SunShadows"/>) and the surface hatches of elevations and sections both stand on.
 /// <para>
 /// A face is seen when it looks towards the viewer; in a view that cuts (a section) only its part beyond the cut plane
-/// counts, within the view's depth. What of a seen face is visible is worked out without a 2D boolean library: the face
+/// counts, and only its part within the view's depth (clipped there, as the drawing's lines are). What of a seen face is visible is worked out without a 2D boolean library: the face
 /// and the nearer faces over it are cut into trapezoids by a sweep (every edge's ends and crossings make the slabs; within
 /// a slab the edges are ordered), and each trapezoid is tested at its middle: inside the face (even-odd), behind no
 /// nearer face. Trapezoids that go on with the same two edges from slab to slab are joined, so a rectangle comes out one.
@@ -105,8 +105,18 @@ public sealed class ViewFaces
         return new Seen(f, loops, loops.Select(l => l.Select(Frame.Map).ToArray()).ToList(), Box2(all.Select(Frame.Map)), all.Min(Frame.Depth), all.Max(Frame.Depth), loops[0][0]);
     }
 
-    /// <summary>The part of a loop beyond the view's plane, when it cuts; the loop itself otherwise.</summary>
-    public Vec3[] Beyond(Vec3[] loop) => Cut ? ClipPlane(loop, Frame.Origin, Frame.Dir) : loop;
+    /// <summary>
+    /// The part of a loop the view's range holds: beyond the view's plane when it cuts, and no deeper than its depth (a plan's
+    /// range bottom, a section's depth), the bound the drawing's lines stop at (<see cref="HiddenLines"/>' maxDepth), so what
+    /// lies under a plan's range neither receives a shadow or a surface hatch nor casts one. The loop itself when neither bounds it.
+    /// </summary>
+    public Vec3[] Beyond(Vec3[] loop)
+    {
+        if (Cut) loop = ClipPlane(loop, Frame.Origin, Frame.Dir);
+        // A hair past the depth, so a face lying on it (a floor's top at a plan's bottom) is kept whole.
+        if (!double.IsPositiveInfinity(Depth) && loop.Length >= 3) loop = ClipPlane(loop, Frame.Origin + Frame.Dir * (Depth + 1e-6), -Frame.Dir);
+        return loop;
+    }
 
     /// <summary>The depth of the point of a plane seen at (x, y) in the view.</summary>
     public double DepthOn(Vec3 normal, Vec3 point, Vec2 at)

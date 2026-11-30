@@ -15,7 +15,7 @@ import { BrandName } from './BrandMark';
 import { useUi } from '../app/store';
 import { ribbonTabs } from '../platform/modules';
 import { redo, undo, useSession } from '../engine/session';
-import { fileActions, GUEST_SECTIONS, HOST_SECTIONS, runFileAction, type FileSection } from './fileActions';
+import { fileActions, GUEST_SECTIONS, hostSections, runFileAction, type FileSection } from './fileActions';
 import { openProject, projectTitle, recentProjects } from '../engine/files';
 import { isGuest } from '../engine/share';
 import { Participants } from './Sharing';
@@ -24,7 +24,7 @@ import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { MY_TAB } from '../app/myTools';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
-import { pressTool } from './pulldown';
+import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { bindingText, hint, useBindings } from '../app/commands';
 import { recordToolClick } from '../app/microTips';
 import type { FileAction, RibbonTabDef, ToolDef } from '../platform/module';
@@ -109,7 +109,7 @@ function FileItems({ section, first, run }: { section: FileSection; first: boole
 function FileMenu() {
   const [open, setOpen] = useState(false);
   const run = (f: () => unknown) => () => { setOpen(false); void f(); };
-  const sections = isGuest() ? GUEST_SECTIONS : HOST_SECTIONS;
+  const sections = isGuest() ? GUEST_SECTIONS : hostSections();
   return (
     <span className="menu-host">
       <button type="button" className={`tab${open ? ' on' : ''}`} onClick={() => setOpen(!open)}>File</button>
@@ -152,6 +152,7 @@ function useTight(): [React.RefObject<HTMLDivElement>, boolean] {
 /** The band of the tab: large tools with their names and keys, or icons only. */
 function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: boolean; onPicked?: () => void; drop?: boolean }) {
   const tool = useUi((s) => s.tool);
+  const pulldownLast = usePulldownActive();
   // A tool that works for some selections only (`enabled`) is asked again as the selection or the model changes.
   useUi((s) => s.selected);
   useSession((s) => s.version);
@@ -183,17 +184,22 @@ function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: b
   });
   // A pulldown is lit while one of its tools is on, and marked by its arrow.
   const on = (tl: ToolDef) => tool === tl.id || !!tl.items?.some((x) => x.id === tool);
+  // A pulldown shows the tool of its list that is on, else the one picked from it last (its click still opens the list).
+  const shownOf = (tl: ToolDef): ToolDef => (tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl);
   const mark = (tl: ToolDef, size: number) => (tl.items?.length ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);
   if (icons) return (
     <div className={`band icons${drop ? ' drop' : ''}`} role="toolbar" aria-label={tab.label} data-i18n-ctx={tab.i18nCtx} onWheel={wheelAcross}>
       {tab.groups.map((g, gi) => (
         <div className="group-inline" key={g.label} role="group" aria-label={g.label}>
           {gi > 0 && <span className="group-rule" aria-hidden />}
-          {[...g.tools, ...(g.small ?? [])].map((tl) => (
-            <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(tl.id, tl.label, g.label)} aria-label={tl.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
-              <tl.icon size={18} strokeWidth={1.5} />{mark(tl, 9)}
-            </button>
-          ))}
+          {[...g.tools, ...(g.small ?? [])].map((tl) => {
+            const shown = shownOf(tl);
+            return (
+              <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label, g.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
+                <shown.icon size={18} strokeWidth={1.5} />{mark(tl, 9)}
+              </button>
+            );
+          })}
         </div>
       ))}
     </div>
@@ -205,21 +211,25 @@ function Band({ tab: all, icons, onPicked, drop }: { tab: RibbonTabDef; icons: b
           <div className="group-tools">
             {g.tools.map((tl) => {
               const keys = bindingText(tl.id);
+              const shown = shownOf(tl);
               return (
-                <button type="button" key={tl.id} className={`tool${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} {...tipProps(tl, keys ? keys.split(', ')[0] : undefined)} title={hint(tl.id, tl.label)} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                  <tl.icon size={22} strokeWidth={1.5} />
-                  <span>{tl.label}{mark(tl, 10)}</span>
+                <button type="button" key={tl.id} className={`tool${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} {...tipProps(tl, keys ? keys.split(', ')[0] : undefined)} title={hint(shown.id, shown.label)} data-pulldown={tl.items?.length ? tl.id : undefined}>
+                  <shown.icon size={22} strokeWidth={1.5} />
+                  <span>{shown.label}{mark(tl, 10)}</span>
                   {keys && <kbd className="tool-key" data-no-i18n>{keys.split(', ')[0]}</kbd>}
                 </button>
               );
             })}
             {g.small && g.small.length > 0 && (
               <div className="small-tools">
-                {g.small.map((tl) => (
-                  <button type="button" key={tl.id} className={`tool small${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(tl.id, tl.label)} aria-label={tl.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
-                    <tl.icon size={14} strokeWidth={1.6} /><span>{tl.label}</span>{tl.items?.length ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
-                  </button>
-                ))}
+                {g.small.map((tl) => {
+                  const shown = shownOf(tl);
+                  return (
+                    <button type="button" key={tl.id} className={`tool small${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label)} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
+                      <shown.icon size={14} strokeWidth={1.6} /><span>{shown.label}</span>{tl.items?.length ? <ChevronDown size={10} strokeWidth={2} aria-hidden /> : null}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

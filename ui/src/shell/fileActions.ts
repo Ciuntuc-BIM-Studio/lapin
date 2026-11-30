@@ -1,10 +1,11 @@
 /**
  * The File menu's actions, each with a stable id (file.save), in the menu's sections: what the menu draws and what a
- * module may replace (`replaces.fileActions`, docs/overrides.md). The keyboard's New, Open, Save and Save as run the
+ * module may replace (`replaces.fileActions`, docs/overrides.md) or add to its Import, Export and Collaborate submenus
+ * (`fileActions`, decision 952). The keyboard's New, Open, Save and Save as run the
  * same actions, replaced or not.
  */
 
-import type { FileAction } from '../platform/module';
+import type { FileAction, FileMenuSection, LapinModule, ModuleFileAction } from '../platform/module';
 import { modules } from '../platform/modules';
 import { resolveFileActions } from '../platform/replaces';
 import { useUi } from '../app/store';
@@ -105,14 +106,48 @@ export const HOST_SECTIONS: FileSection[] = [
   { ids: ['file.preferences', 'file.startScreen'] },
 ];
 
+/** The submenu of HOST_SECTIONS each FileMenuSection names. */
+const SUBMENU: Record<FileMenuSection, string> = { import: 'Import', export: 'Export', collaborate: 'Collaborate' };
+
+/**
+ * The File-menu entries the modules add (`LapinModule.fileActions`, decision 952), in load order: one whose id the menu or
+ * an earlier module has already, or whose section is not a submenu, is left out (an extension never breaks the menu).
+ */
+export function moduleFileActions(mods: readonly LapinModule[], base: readonly FileAction[] = baseFileActions()): ModuleFileAction[] {
+  const ids = new Set(base.map((a) => a.id));
+  const out: ModuleFileAction[] = [];
+  for (const m of mods)
+    for (const a of Array.isArray(m.fileActions) ? m.fileActions : []) {
+      if (!a || typeof a.id !== 'string' || typeof a.label !== 'string' || typeof a.run !== 'function' || !(a.section in SUBMENU) || ids.has(a.id)) continue;
+      ids.add(a.id);
+      out.push(a);
+    }
+  return out;
+}
+
+/** The host's menu with the modules' entries put at the end of their submenus. */
+export function hostSections(added: readonly ModuleFileAction[] = moduleFileActions(modules)): FileSection[] {
+  if (added.length === 0) return HOST_SECTIONS;
+  return HOST_SECTIONS.map((sec) => ({
+    ...sec,
+    ids: sec.ids.map((e) => {
+      if (typeof e === 'string' || e.recent) return e;
+      const more = added.filter((a) => SUBMENU[a.section] === e.sub).map((a) => a.id);
+      return more.length ? { ...e, ids: [...(e.ids ?? []), ...more] } : e;
+    }),
+  }));
+}
+
 /** A guest works in the host's project: the host opens and saves it; a guest exports what they need, or leaves. */
 export const GUEST_SECTIONS: FileSection[] = [{ ids: ['file.exportExchange', 'file.exportJg', 'file.exportMesh', 'file.exportHtml', 'file.leave'] }];
 
 let actions: Map<string, FileAction> | null = null;
 
-/** The File actions as this product has them, made once. */
+/** The File actions as this product has them, with the modules' own entries, made once. */
 export function fileActions(): Map<string, FileAction> {
-  return actions ??= resolveFileActions(baseFileActions(), modules);
+  if (actions) return actions;
+  const base = baseFileActions();
+  return actions = resolveFileActions([...base, ...moduleFileActions(modules, base)], modules);
 }
 
 /** A File action run by its id (the keyboard's Save is file.save). */
