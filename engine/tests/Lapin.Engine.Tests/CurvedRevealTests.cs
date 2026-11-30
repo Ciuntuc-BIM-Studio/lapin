@@ -203,7 +203,9 @@ public class CurvedRevealTests(ITestOutputHelper output)
     static string Fingerprint(Fixture f, params string[] ids)
     {
         var sb = new StringBuilder();
-        static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+        // To the nanometre (GitHub #159): the libm's last bit differs between the arm64 Mac and x64 Linux (a sill turned 10°: one
+        // plan point's y 0.8130522685857672 there, …673 here), which a print of every bit hashed apart. The geometry is the same.
+        static string N(double v) => Math.Round(v, 9).ToString("0.#########", CultureInfo.InvariantCulture);
         foreach (var id in ids)
         {
             var g = f.Session.Geometry(id)!;
@@ -246,7 +248,8 @@ public class CurvedRevealTests(ITestOutputHelper output)
     /// <summary>
     /// Taken from the build before the curved walls' details (forum topic 288); retaken for GitHub issue #153, whose only change
     /// here is the window's plan: its detailed sills drawn under the cut in place of the plain boards' rectangles they replace
-    /// (the parts and the quantities as before).
+    /// (the parts and the quantities as before); retaken for GitHub #159 with every number to the nanometre, the same on the arm64
+    /// Mac and on x64 Linux (checked in an Ubuntu x64 container, manifold built there).
     /// </summary>
-    const string StraightPrint = "3298AD4574A984A33209236CD24FDD1510A9C0E840EC0890B49DE1E16FA86840";
+    const string StraightPrint = "B2EB78C5BADBDB7CBACC06240EF8F5B1A688D2F347B8937F3B76C2D8EAC8B8A6";
 }

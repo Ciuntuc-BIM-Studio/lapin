@@ -1087,7 +1087,6 @@ Stilul de vedere ca șablon pentru grafică (27.11.2026, forum, topicul 255, dec
 
 Lista „Model health” și fantoma mobilierului (27.11.2026, forum, topicele 301 și 299, decizia 923). Lista pastilei din bara de stare nu se vedea, tăiată de bară; acum e desenată pe pagină, deasupra pastilei. La plasarea mobilierului, conturul piesei urmează cursorul (`ghost.ts`, testat). Etapele rămase ale topicului 299 sunt în `docs/plan-furniture.md`.
 
-
 Bucata de grindă de lungime zero (30.11.2026, GitHub #164, decizia 924). O centură care trece peste un perete la jumătatea înălțimii ei dădea o bucată cu ambele capete în același punct; rigiditatea ei NaN oprea calculul cu un mecanism fals. Bucata devine acum o legătură rigidă între cele două noduri, prin brațele ei, iar solverul spune pe nume o bară de lungime zero. Teste: `ZeroLengthPieceTests`.
 
 Frazele din `S5D_TAILS` (30.11.2026, GitHub #156, decizia 925). Peste 300 de fraze ale interfeței stăteau, în toate limbile, într-un tabel pe care traducătorul nu-l citește, deci rămâneau în engleză. Mutate în dicționare, cu traducerile lipsă în greacă, rusă și ucraineană; testele țin tabelul la cele trei terminații ale lui și verifică paritatea și pentru chineză.
@@ -1098,3 +1097,4 @@ Selecția după GlobalId (30.11.2026, GitHub #160, decizia 927). Quick select (�
 
 Salvarea pe desktop (30.11.2026, forum, topicul 320, decizia 928). Salvarea se anunță cât durează, o eroare rămâne pe ecran, închiderea ferestrei așteaptă salvarea în curs, două salvări nu se suprapun. Cauza din topic nu e încă știută: răspunsul cere detalii.
 
+Amprenta pereților drepți pe Linux x64 (30.11.2026, GitHub #159, decizia 929). Testul `A_straight_walls_details_are_the_same_as_before_bit_for_bit` pica doar pe Linux x64: textul hash-uit diferea într-un singur punct, cu un ulp (libm). Numerele intră acum la nanometru, iar noua valoare e aceeași pe Mac și pe Linux x64, verificată într-un container.
