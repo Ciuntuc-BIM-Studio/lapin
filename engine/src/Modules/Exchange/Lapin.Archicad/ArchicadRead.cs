@@ -70,6 +70,9 @@ public sealed record ArchicadModel(ArchicadSource Source, IReadOnlyList<Archicad
     /// <summary>What the 2D elements name (pens, line types, fills) and the linear dimensions' witness points (A4); none without 2D.</summary>
     public ArchicadDrawingData Drawing { get; init; } = ArchicadDrawingData.None;
 
+    /// <summary>Each building material's intersection priority (its <c>connPriority</c>, 0–999: where two elements meet, the higher cuts the lower), by guid.</summary>
+    public IReadOnlyDictionary<string, int> MaterialPriorities { get; init; } = new Dictionary<string, int>();
+
     /// <summary>The stories' IFC ids, sorted: what tells this Archicad project from another when its name does not (an untitled one).</summary>
     public IReadOnlyList<string> StoryIds => [.. Stories.Select(s => s.IfcId).OfType<string>().Order(StringComparer.Ordinal)];
 }
@@ -206,7 +209,9 @@ public static class ArchicadRead
             foreach (var skin in (comp["skins"] as JsonArray ?? []).OfType<JsonObject>())
                 if (Guid(skin["buildingMaterialId"]) is { } bm) materialIds.Add(bm);
         var profiles = Attributes(c, "GetProfiles", "profiles", profileIds, ct);
-        var materials = Attributes(c, "GetBuildingMaterials", "buildingMaterials", materialIds, ct).ToDictionary(kv => kv.Key, kv => (string?)kv.Value["name"] ?? "Building material");
+        var materialAttributes = Attributes(c, "GetBuildingMaterials", "buildingMaterials", materialIds, ct);
+        var materials = materialAttributes.ToDictionary(kv => kv.Key, kv => (string?)kv.Value["name"] ?? "Building material");
+        var priorities = materialAttributes.Where(kv => Json.Number(kv.Value["connPriority"]) != null).ToDictionary(kv => kv.Key, kv => (int)Json.Number(kv.Value["connPriority"])!.Value);
         var bodies = new List<IReadOnlyList<ArchicadBody>>();
         foreach (var g in geometry) bodies.Add(Bodies(g as JsonObject, surfaceIds));
         var surfaces = Attributes(c, "GetSurfaces", "surfaces", surfaceIds, ct).ToDictionary(kv => kv.Key, kv => Surface(kv.Value));
@@ -266,7 +271,7 @@ public static class ArchicadRead
         }
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {
-            ProjectInfoFields = infoFields, GeoLocation = geo, Drawing = drawing, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            ProjectInfoFields = infoFields, GeoLocation = geo, Drawing = drawing, MaterialPriorities = priorities, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
         };
     }
 

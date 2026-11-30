@@ -18,12 +18,15 @@ sealed class ArchicadAnswers
 {
     public Dictionary<string, List<JsonObject>> Answers { get; } = [];
 
-    public static string Folder([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "fixtures", "demo");
+    public static string Folder(string name = "demo", [CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "fixtures", name);
 
-    public static ArchicadAnswers Demo()
+    public static ArchicadAnswers Demo() => Load("demo");
+
+    /// <summary>A recorded model's answers: <c>demo</c>, or <c>casa-verde</c> (the house filmed on 30.11.2026, ArchicadRecognitionTests).</summary>
+    public static ArchicadAnswers Load(string name)
     {
         var o = new ArchicadAnswers();
-        foreach (var f in Directory.GetFiles(Folder(), "*.json"))
+        foreach (var f in Directory.GetFiles(Folder(name), "*.json"))
         {
             var j = (JsonObject)JsonNode.Parse(File.ReadAllText(f))!;
             o.Answers[Path.GetFileNameWithoutExtension(f)] = j["responses"] is JsonArray many ? [.. many.OfType<JsonObject>()] : [(JsonObject)j["response"]!];

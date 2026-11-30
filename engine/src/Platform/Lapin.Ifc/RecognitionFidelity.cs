@@ -37,7 +37,8 @@ public sealed record FidelityOptions(string Mode = FidelityOptions.Enforce, doub
 /// </summary>
 public sealed record FidelityCheck(string Id, string IfcClass, string Class, string? Name, bool Measured, bool Pass,
     double? Volume, double? BoxMm, string? BoxSide, double? OutlineMm, string? Reason, string? Cause, string Source = "ifc", bool Reverted = false,
-    double? FileVolume = null, double? NativeVolume = null, IReadOnlyList<string>? JoinedTo = null, bool InPlanOnly = false, bool ByJoin = false)
+    double? FileVolume = null, double? NativeVolume = null, IReadOnlyList<string>? JoinedTo = null, bool InPlanOnly = false, bool ByJoin = false,
+    double? FacetMm = null)
 {
     public JsonObject ToJson()
     {
@@ -52,6 +53,7 @@ public sealed record FidelityCheck(string Id, string IfcClass, string Class, str
         if (Cause != null) o["cause"] = Cause;
         if (JoinedTo is { Count: > 0 } j) o["joinedTo"] = new JsonArray([.. j.Select(x => (JsonNode)x)]);
         if (ByJoin) o["byJoin"] = true;
+        if (FacetMm is { } fm) o["facetMm"] = Math.Round(fm, 2);
         if (Source != "ifc") o["source"] = Source;
         if (Reverted) o["reverted"] = true;
         return o;
@@ -188,7 +190,7 @@ public static class RecognitionFidelity
     /// is joined to, for <see cref="Settle"/>.
     /// </summary>
     public static FidelityCheck Check(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native,
-        FidelityOptions o, bool clipped = false, string source = "ifc", IReadOnlyList<string>? joinedTo = null)
+        FidelityOptions o, bool clipped = false, string source = "ifc", IReadOnlyList<string>? joinedTo = null, double facet = 0)
     {
         FidelityCheck Unmeasured(string why) => new(id, ifcClass, cls, name, false, true, null, null, null, null, why, null, source);
         var fv = file.Where(m => m.T.Count > 0).ToList();
@@ -216,15 +218,24 @@ public static class RecognitionFidelity
         var no = BaseOutline(nv.Select(m => m.Welded()).ToList(), nMin.Z);
         double? outlineMm = fo.Count > 0 && no.Count > 0 ? Hausdorff(fo, no) * 1000 : null;
 
+        // Two facetings of one curve compared (facet: ArcFacet): in plan, that much more between them is the same arc.
+        var planMm = o.Mm + Math.Max(0, facet) * 1000;
+        double Allowed(string side) => side == "plan" ? planMm : o.Mm;
         var fails = new List<string>();
         if (volume is { } v && Math.Abs(v) > o.Volume) fails.Add($"volume {(v > 0 ? "+" : "")}{v * 100:0.##} %");
-        if (boxMm > o.Mm) fails.Add($"box {boxMm:0.#} mm at the {boxSide}");
-        if (outlineMm is { } l && l > o.Mm) fails.Add($"base outline {l:0.#} mm");
+        var failing = sides.Where(s => s.D * 1000 > Allowed(s.Side)).OrderByDescending(s => s.D).ToList();
+        if (failing.Count > 0)
+        {
+            (boxD, boxSide) = failing[0];
+            boxMm = boxD * 1000;
+            fails.Add($"box {boxMm:0.#} mm at the {boxSide}");
+        }
+        if (outlineMm is { } l && l > planMm) fails.Add($"base outline {l:0.#} mm");
         var pass = fails.Count == 0;
         string? reason = pass ? (volume == null ? "volume not compared: the file's body is not closed" : null) : string.Join("; ", fails);
         var topOff = Math.Abs(nMax.Z - fMax.Z) * 1000 > o.Mm;
         var baseOff = Math.Abs(nMin.Z - fMin.Z) * 1000 > o.Mm;
-        var planOff = sides.Take(4).Any(s => s.D * 1000 > o.Mm) || outlineMm is { } ol && ol > o.Mm;
+        var planOff = sides.Take(4).Any(s => s.D * 1000 > planMm) || outlineMm is { } ol && ol > planMm;
         string? cause = null;
         if (!pass)
         {
@@ -239,8 +250,50 @@ public static class RecognitionFidelity
                     : "in plan: an end cut, a mitre or an outline read as a rectangle")
                 : "the same box and outline, another volume (openings sized otherwise, lintels, a sloped face or recesses)";
         }
-        return new(id, ifcClass, cls, name, true, pass, volume, boxMm, boxMm > o.Mm ? boxSide : null, outlineMm, reason, cause, source,
-            FileVolume: fileVolume, NativeVolume: nativeVolume, JoinedTo: joinedTo, InPlanOnly: !pass && planOff && !topOff && !baseOff);
+        return new(id, ifcClass, cls, name, true, pass, volume, boxMm, boxMm > Allowed(boxSide) ? boxSide : null, outlineMm, reason, cause, source,
+            FileVolume: fileVolume, NativeVolume: nativeVolume, JoinedTo: joinedTo, InPlanOnly: !pass && planOff && !topOff && !baseOff,
+            FacetMm: facet > 0 ? facet * 1000 : null);
+    }
+
+    /// <summary>
+    /// How far two facetings of one arc in plan may stand apart (decision 955): a file that gives a curved element as flat facets
+    /// (Archicad's 3D, an IFC faceted body) and Lapin, which makes the same arc of its own chords (<see cref="Chords"/>), each stray
+    /// from the true arc, the file by up to its facets' sagitta, Lapin by <see cref="Chords.Tolerance"/>. The arc is the native
+    /// element's (about <paramref name="centre"/>, its faces' radii those its base outline's corners lie on); each segment of the
+    /// file's base outline is measured against the face arc it follows, and counted only when it strays from it by no more than
+    /// its own sagitta there (a chord of that arc, wherever its corners are set: Archicad sets them outside the arc), so a body
+    /// that is not the arc's faceting gets no allowance. The most a counted segment strays, plus Lapin's chord tolerance; 0 when
+    /// no segment follows the arc.
+    /// </summary>
+    public static double ArcFacet(IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native, Vec2 centre)
+    {
+        var fv = file.Where(m => m.T.Count > 0).Select(m => m.Welded()).ToList();
+        var nv = native.Where(m => m.T.Count > 0).Select(m => m.Welded()).ToList();
+        if (fv.Count == 0 || nv.Count == 0) return 0;
+        var fo = BaseOutline(fv, Box(fv).Min.Z);
+        var no = BaseOutline(nv, Box(nv).Min.Z);
+        // The faces' radii: where the native outline's corners lie (Lapin's chords have their corners on the arc).
+        var radii = no.SelectMany(s => new[] { s.A, s.B }).Select(p => Math.Round((p - centre).Length, 4)).Distinct().ToList();
+        var counts = radii.ToDictionary(r => r, r => no.Count(s => Math.Abs(Math.Round((s.A - centre).Length, 4) - r) < 1e-9 && Math.Abs(Math.Round((s.B - centre).Length, 4) - r) < 1e-9));
+        radii = [.. radii.Where(r => counts[r] >= 2)];
+        if (radii.Count == 0) return 0;
+        double worst = 0;
+        var any = false;
+        foreach (var (a, b) in fo)
+        {
+            var half = (b - a).Length / 2;
+            if (half < 1e-6) continue;
+            double? best = null;
+            foreach (var r in radii)
+            {
+                if (half >= r) continue;
+                var sagitta = r - Math.Sqrt(r * r - half * half);
+                var off = new[] { a, b, (a + b) * 0.5 }.Max(p => Math.Abs((p - centre).Length - r));
+                if (off <= sagitta + Chords.Tolerance && (best == null || off < best)) best = off;
+            }
+            if (best is { } d) { any = true; worst = Math.Max(worst, d); }
+        }
+        return any ? worst + Chords.Tolerance : 0;
     }
 
     /// <summary>
@@ -296,12 +349,14 @@ public static class RecognitionFidelity
 
     /// <summary>
     /// The outline of what stands lowest, in plan: the edges of the triangles lying within 2 mm of the lowest level that only
-    /// one of them has (the base face's outline and its holes).
+    /// one of them has (the base face's outline and its holes). An edge is first split at the corners of the others lying on it
+    /// (a T-junction: two layers of one wall side by side, one ending short of the other), so where two pieces meet along a line
+    /// their shared stretch cancels whatever their own corners are (decision 955: the line between two layers is no outline).
     /// </summary>
     static List<(Vec2 A, Vec2 B)> BaseOutline(IReadOnlyList<MeshBuilder> meshes, double z0)
     {
         const double tol = 2e-3;
-        var edges = new Dictionary<(long, long, long, long), (Vec2 A, Vec2 B, int N)>();
+        var raw = new List<(Vec2 A, Vec2 B)>();
         static (long, long) K(Vec2 p) => ((long)Math.Round(p.X * 1e4), (long)Math.Round(p.Y * 1e4));
         foreach (var m in meshes)
             foreach (var (a, b, c) in m.T)
@@ -312,12 +367,39 @@ public static class RecognitionFidelity
                 foreach (var (p, q) in new[] { (pa, pb), (pb, pc), (pc, pa) })
                 {
                     var (u, w) = (new Vec2(p.X, p.Y), new Vec2(q.X, q.Y));
-                    var (ku, kw) = (K(u), K(w));
-                    if (ku == kw) continue;
-                    var key = ku.CompareTo(kw) < 0 ? (ku.Item1, ku.Item2, kw.Item1, kw.Item2) : (kw.Item1, kw.Item2, ku.Item1, ku.Item2);
-                    edges[key] = edges.TryGetValue(key, out var x) ? x with { N = x.N + 1 } : (u, w, 1);
+                    if (K(u) != K(w)) raw.Add((u, w));
                 }
             }
+        // The corners (each once), to split the edges at those lying on them (only for bases of a few thousand edges: walls, slabs).
+        var corners = new Dictionary<(long, long), Vec2>();
+        foreach (var (u, w) in raw) { corners.TryAdd(K(u), u); corners.TryAdd(K(w), w); }
+        var points = corners.Values.ToList();
+        var edges = new Dictionary<(long, long, long, long), (Vec2 A, Vec2 B, int N)>();
+        void Add(Vec2 u, Vec2 w)
+        {
+            var (ku, kw) = (K(u), K(w));
+            if (ku == kw) return;
+            var key = ku.CompareTo(kw) < 0 ? (ku.Item1, ku.Item2, kw.Item1, kw.Item2) : (kw.Item1, kw.Item2, ku.Item1, ku.Item2);
+            edges[key] = edges.TryGetValue(key, out var x) ? x with { N = x.N + 1 } : (u, w, 1);
+        }
+        foreach (var (u, w) in raw)
+        {
+            if (raw.Count > 4000) { Add(u, w); continue; }
+            var d = w - u;
+            var len2 = Vec2.Dot(d, d);
+            var on = new List<(double T, Vec2 P)>();
+            foreach (var p in points)
+            {
+                var t = Vec2.Dot(p - u, d) / len2;
+                if (t <= 1e-9 || t >= 1 - 1e-9) continue;
+                if (Math.Abs(Vec2.Cross(d, p - u)) / Math.Sqrt(len2) > 1e-5) continue;
+                on.Add((t, p));
+            }
+            if (on.Count == 0) { Add(u, w); continue; }
+            var at = u;
+            foreach (var (_, p) in on.OrderBy(x => x.T)) { Add(at, p); at = p; }
+            Add(at, w);
+        }
         return [.. edges.Values.Where(x => x.N % 2 == 1).Select(x => (x.A, x.B))];
     }
 

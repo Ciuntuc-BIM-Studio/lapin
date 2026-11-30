@@ -744,10 +744,19 @@ public static partial class Walls
     {
         var o = new Func<Band, (double From, double To)>?[2];
         // A node of three walls or more (the forum's topic 164): each layer edge meets its like on the neighbour on its side.
+        // An end joined as the file's bodies are (Joins.AsBodies, decision 955) keeps the join's whole cut for every layer.
+        var asBodies = new bool[2];
+        foreach (var r in Joins.Of(m, wall.Id).Where(Joins.AsBodies))
+        {
+            var at = (string?)r.Attrs?[r.Relating == wall.Id ? "relatingConnection" : "relatedConnection"];
+            if (at == "ATSTART") asBodies[0] = true;
+            else if (at == "ATEND") asBodies[1] = true;
+        }
         for (var i = 0; i < 2; i++)
-            if (Joins.NodeOf(m, wall, i) is { } node) o[i] = NodeCorner(m, i, start, dir, length, bands, node);
+            if (!asBodies[i] && Joins.NodeOf(m, wall, i) is { } node) o[i] = NodeCorner(m, i, start, dir, length, bands, node);
         foreach (var r in Joins.Of(m, wall.Id))
         {
+            if (Joins.AsBodies(r)) continue;
             var join = Joins.Compute(m, r, paths, out _);
             if (join == null || join.Kind is not (JoinKind.L or JoinKind.T)) continue;
             var side = r.Relating == wall.Id ? join.A : join.B;
@@ -881,6 +890,7 @@ public static partial class Walls
     static (int Band, Vec2[] Insert)? NodeFill(IModelView m, Entity wall, int end, Func<Entity, int?> ranked)
     {
         if (Joins.NodeOf(m, wall, end) is not { } partners) return null;
+        if (Joins.Of(m, wall.Id).Any(r => Joins.AsBodies(r) && (string?)r.Attrs?[r.Relating == wall.Id ? "relatingConnection" : "relatedConnection"] == (end == 0 ? "ATSTART" : "ATEND"))) return null;
         var node = end == 0 ? Start(wall) : End(wall);
         if (NodeRound(m, node, partners.Prepend((wall, end)).ToList()) is not { } round) return null;
         var main = round.Where(x => !x.Half).Select(x => (W: x, Rank: CoreRank(x.Bands), Element: ranked(x.E) ?? 0, Core: new CornerEdges(x.Bands, 1)))
@@ -1053,6 +1063,8 @@ public static partial class Walls
         foreach (var r in Joins.Of(m, wall.Id))
         {
             (z0, z1) = (double.NegativeInfinity, double.PositiveInfinity);
+            // Joined as the file's bodies are (decision 955): the wall ending here stops at my face, my layers go on whole.
+            if (Joins.AsBodies(r)) continue;
             var join = Joins.Compute(m, r, paths, out _);
             if (join == null || join.Kind is not (JoinKind.T or JoinKind.X)) continue;
             var side = r.Relating == wall.Id ? join.A : join.B;

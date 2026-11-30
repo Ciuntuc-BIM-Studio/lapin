@@ -71,6 +71,20 @@ public static class ArchicadForeign
         return skins.Count > 0 ? skins : null;
     }
 
+    /// <summary>
+    /// An element's skins' building-material intersection priorities (<see cref="ArchicadModel.MaterialPriorities"/>), outside (or
+    /// top) first: a composite's skins', a basic element's one; empty when Archicad gave none.
+    /// </summary>
+    public static List<int> SkinPriorities(ArchicadModel m, JsonObject d)
+    {
+        int? Of(string? guid) => guid != null && m.MaterialPriorities.TryGetValue(guid, out var p) ? p : null;
+        if (S(d, "structureType") == "Composite")
+            return (string?)d["compositeId"]?["guid"] is { } cg && m.Composites.TryGetValue(cg, out var comp)
+                ? [.. (comp["skins"] as JsonArray ?? []).OfType<JsonObject>().Where(s => N(s, "thickness") > 0).Select(s => Of((string?)s["buildingMaterialId"]?["attributeId"]?["guid"])).OfType<int>()]
+                : [];
+        return Of((string?)d["buildingMaterialId"]?["guid"]) is { } one ? [one] : [];
+    }
+
     /// <summary>The composite's (or basic material's) name, for the type Lapin makes of it.</summary>
     public static string? CompositeName(ArchicadModel m, JsonObject d) =>
         (string?)d["compositeId"]?["guid"] is { } cg && m.Composites.TryGetValue(cg, out var comp) ? (string?)comp["name"] : null;
@@ -174,7 +188,10 @@ public static class ArchicadForeign
         if (slanted) return SlantedWall(m, w, id, storeyId, d, beg, end, section, skins, baseZ, height, shift);
         // Its footprint as Archicad cuts it at its junctions (each skin's polygon, joined); its strip where they do not join into one.
         var skinPolys = (d["floorPlanPolygons"] as JsonArray ?? []).OfType<JsonObject>().Select(p => Polygon(p["coordinates"]).Select(q => q + shift.Xy).ToList()).Where(p => p.Count >= 3).ToList();
-        List<Vec2> footprint = skinPolys.Count == 0 ? Strip(beg, end, section.Right, section.Left)
+        // Without them (Tapir gives none for most walls), where its body ends at the corners: run on past its reference line's ends,
+        // cut short of them, at a slant, or each skin its own way (Archicad's composite corners, decision 955).
+        var bodyEnds = skinPolys.Count == 0 ? BodyEnds(w, shift, beg, dir, section) : null;
+        List<Vec2> footprint = skinPolys.Count == 0 ? bodyEnds?.Footprint ?? Strip(beg, end, section.Right, section.Left)
             : skinPolys.Count == 1 ? skinPolys[0]
             : OutlineUnion.Of([.. skinPolys.Select(p => new OutlineUnion.Loop(p, null))])?.Single?.Corners ?? Strip(beg, end, section.Right, section.Left);
         var prism = new ShapePrism(At(footprint, baseZ), [], new Vec3(0, 0, height), false, "archicad");
@@ -186,20 +203,126 @@ public static class ArchicadForeign
             if (!(width > 0 && h > 0)) continue;
             var along = N(fd, "centerOffset");
             var link = S(fd, "verticalLink") ?? "SillToWallBottom";
-            var anchor = link.EndsWith("ToStory", StringComparison.Ordinal) && m.Story((int)N(fd, "verticalLinkStoryIndex", w.Floor)) is { } ls ? ls.Level + shift.Z
+            // The story a sill or head is linked to: verticalLinkStoryIndex counts from the opening's own story (0 its home story,
+            // measured on Casa Verde: a first-floor window says 0 and stands at 3.9 m over a 3 m story), not from the ground.
+            var anchor = link.EndsWith("ToStory", StringComparison.Ordinal) && m.Story(f.Floor + (int)N(fd, "verticalLinkStoryIndex")) is { } ls ? ls.Level + shift.Z
                 : link.EndsWith("ToWallTop", StringComparison.Ordinal) ? baseZ + height : baseZ;
             var sill = link.StartsWith("Header", StringComparison.Ordinal) ? anchor + N(fd, "sillHeight") - h : anchor + N(fd, "sillHeight");
             var c = beg + dir * along;
             var outline = Strip(c - dir * (width / 2), c + dir * (width / 2), section.Right - 0.01, section.Left + 0.01);
             var cls = f.Type == "Door" ? IfcClass.Door : IfcClass.Window;
             var fill = new ForeignFill(fid, cls, f.IdText is { Length: > 0 } nm ? nm : null, width, h, null, (string?)fd["libPart"]?["name"], null, new JsonObject());
-            openings.Add(new ForeignOpening(Derived(fid, "opening"), null, [new ShapePrism(At(outline, sill), [], new Vec3(0, 0, h), false, "archicad")], fill));
+            openings.Add(new ForeignOpening(Derived(fid, "opening"), null, [new ShapePrism(At(outline, sill), [], new Vec3(0, 0, h), false, "archicad")], fill,
+                Floor: HoleFloor(w, shift, beg, dir, along, width, section, baseZ, sill)));
         }
         var e = new ForeignElement(id, IfcClass.Wall, "STANDARD", w.IdText is { Length: > 0 } t ? t : null, null, storeyId, [prism], null, openings,
             CompositeName(m, d) ?? (section.Layers.Count == 1 ? section.Layers[0].Material : null), null,
             [.. section.Layers.Select(l => (l.Material, l.Thickness, l.Core))], skins.Count == 1 ? skins[0].Material : null, new JsonObject(),
-            Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, section.Offset), Footprint: [footprint]);
+            Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, section.Offset), Footprint: [footprint],
+            Intent: bodyEnds?.LayerEnds is { } layerEnds ? new JsonObject { ["layerEnds"] = layerEnds } : null);
         return (e, null);
+    }
+
+    /// <summary>
+    /// Where a straight wall's body ends at each end, read from its base in plan (Archicad's 3D: its body as its junctions leave
+    /// it, decision 955). Each skin is sampled just inside each of its two faces: how far the body reaches there past the reference
+    /// line's start and end. When every sample at an end lies on one straight line across the wall (square, or cut at a slant;
+    /// run on into a corner or stopping short of it), the footprint ends there and the joins read it (<see cref="FoundJoins"/>);
+    /// when the skins end each their own way (a composite's corner, where Archicad turns its outer skins and mitres its core),
+    /// <c>LayerEnds</c> gives each skin's reach at its two faces (Lapin's <c>layerEnds</c>, as for ArchiCAD's IFC parts), and the
+    /// wall takes no join there. Null when the body cannot be read so (no base face across a skin).
+    /// </summary>
+    static (List<Vec2> Footprint, JsonArray? LayerEnds)? BodyEnds(ArchicadElement w, Vec3 shift, Vec2 beg, Vec2 dir, ArchicadWallSection section)
+    {
+        const double eps = 1e-4, tol = 1e-3;
+        var left = new Vec2(-dir.Y, dir.X);
+        var all = w.Bodies.SelectMany(b => b.Vertices).ToList();
+        if (all.Count == 0) return null;
+        var z0 = all.Min(v => v.Z);
+        // The base faces' edges, in the wall's frame (along from beg, across left positive).
+        var edges = new List<((double U, double V) P, (double U, double V) Q)>();
+        (double U, double V) Frame(Vec3 v) { var q = v.Xy + shift.Xy - beg; return (Vec2.Dot(q, dir), Vec2.Dot(q, left)); }
+        foreach (var b in w.Bodies)
+            foreach (var f in b.Faces)
+            {
+                if (f.Outer.Any(i => Math.Abs(b.Vertices[i].Z - z0) > eps)) continue;
+                foreach (var ring in f.Holes.Prepend(f.Outer))
+                    for (var i = 0; i < ring.Length; i++) edges.Add((Frame(b.Vertices[ring[i]]), Frame(b.Vertices[ring[(i + 1) % ring.Length]])));
+            }
+        if (edges.Count == 0) return null;
+        (double Min, double Max)? Reach(double y)
+        {
+            double lo = double.MaxValue, hi = double.MinValue;
+            foreach (var (p, q) in edges)
+            {
+                if ((p.V - y) * (q.V - y) > 0 || Math.Abs(q.V - p.V) < 1e-12) continue;
+                var u = p.U + (q.U - p.U) * (y - p.V) / (q.V - p.V);
+                lo = Math.Min(lo, u); hi = Math.Max(hi, u);
+            }
+            return lo <= hi ? (lo, hi) : null;
+        }
+        var length = Vec2.Dot((w.Details["endCoordinate"] is { } ec ? P(ec) + shift.Xy : beg) - beg, dir);
+        // Each skin's two faces, just inside it: (across, reach past the start, reach past the end).
+        var samples = new List<(double Y, double Start, double End)>();
+        foreach (var (from, to) in section.Bands)
+            foreach (var y in new[] { from + eps, to - eps })
+            {
+                if (Reach(y) is not { } r) return null;
+                samples.Add((y, -r.Min, r.Max - length));
+            }
+        var (yMin, yMax) = (samples.Min(s => s.Y), samples.Max(s => s.Y));
+        bool Straight(Func<(double Y, double Start, double End), double> reach)
+        {
+            var (a, b) = (reach(samples.First(s => s.Y == yMin)), reach(samples.First(s => s.Y == yMax)));
+            return samples.All(s => Math.Abs(reach(s) - (a + (b - a) * (s.Y - yMin) / (yMax - yMin))) <= tol);
+        }
+        double At(Func<(double Y, double Start, double End), double> reach, double y) => reach(samples.First(s => s.Y == y));
+        Vec2 Pt(double u, double v) => beg + dir * u + left * v;
+        var (right, leftFace) = (section.Right, section.Left);
+        var footprint = new List<Vec2>
+        {
+            Pt(-At(s => s.Start, yMin), right), Pt(length + At(s => s.End, yMin), right),
+            Pt(length + At(s => s.End, yMax), leftFace), Pt(-At(s => s.Start, yMax), leftFace),
+        };
+        if (Straight(s => s.Start) && Straight(s => s.End)) return (footprint, null);
+        // Each skin, in Archicad's order (Lapin's layers): [start at its lower face, start at its upper, end at its lower, end at its upper].
+        var ends = new JsonArray();
+        for (var k = 0; k < section.Bands.Count; k++)
+        {
+            var (lo, hi) = (samples[2 * k], samples[2 * k + 1]);
+            ends.Add((JsonNode)new JsonArray(Math.Round(lo.Start, 6), Math.Round(hi.Start, 6), Math.Round(lo.End, 6), Math.Round(hi.End, 6)));
+        }
+        return (footprint, ends);
+    }
+
+    /// <summary>
+    /// Where the wall's body takes an opening's hole down to, when lower than its sill: both jambs (the planes across the wall at the
+    /// opening's sides) have a corner of the body under the sill, the lowest the hole's floor. Archicad gives a door on a finished
+    /// floor (its sill 0.1 m) in a partition standing in the slab (from 0) a hole down to the partition's base, the slab whole
+    /// under it (measured on Casa Verde, decision 955). Null when the hole starts at the sill.
+    /// </summary>
+    static double? HoleFloor(ArchicadElement w, Vec3 shift, Vec2 beg, Vec2 dir, double along, double width, ArchicadWallSection section, double baseZ, double sill)
+    {
+        const double tol = 1e-3;
+        var left = new Vec2(-dir.Y, dir.X);
+        double? Lowest(double at)
+        {
+            double? low = null;
+            foreach (var v in w.Bodies.SelectMany(b => b.Vertices))
+            {
+                var p = v + shift;
+                var q = p.Xy - beg;
+                if (Math.Abs(Vec2.Dot(q, dir) - at) > tol) continue;
+                var across = Vec2.Dot(q, left);
+                if (across < section.Right - tol || across > section.Left + tol) continue;
+                if (p.Z < baseZ - tol || p.Z > sill - tol) continue;
+                low = low is { } l ? Math.Min(l, p.Z) : p.Z;
+            }
+            return low;
+        }
+        if (Lowest(along - width / 2) is not { } a || Lowest(along + width / 2) is not { } b) return null;
+        var floor = Math.Max(a, b);
+        return floor < sill - 5e-4 ? Math.Round(floor, 6) : null;
     }
 
     /// <summary>

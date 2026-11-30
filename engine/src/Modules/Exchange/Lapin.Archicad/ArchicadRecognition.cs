@@ -21,6 +21,13 @@ public static class ArchicadRecognition
     /// <summary>A wall's cut priority (architecture: walls 50): a recognised slab's and column's, so neither cuts what Archicad did not.</summary>
     const int WallCutPriority = 50;
 
+    /// <summary>
+    /// A recognised slab's cut priority when its top skin's building material ranks under every wall's (Archicad's intersection
+    /// priorities, <c>connPriority</c>): the walls standing in it cut it, as Archicad's bodies show (measured on Casa Verde,
+    /// decision 955: partitions of Brick − Structural, 720, standing 0.1 m into a slab whose top skin is Internal Cladding, 200).
+    /// </summary>
+    const int UnderWallsCutPriority = 40;
+
     public const string Differs = "differs from Archicad's body by more than 1 mm or 0.5 %";
     public const string FillDiffers = "a door or window Lapin's configurator does not make as Archicad's body is (its opening native, it a reference in it)";
     public const string NoModule = "no module of this product makes it";
@@ -66,7 +73,8 @@ public static class ArchicadRecognition
         var recognizers = services.All<IIfcRecognizer>();
         var kept = new Dictionary<string, int>();
         void Keep(string why, int n = 1) => kept[why] = kept.GetValueOrDefault(why) + n;
-        var ctx = new RecognitionContext(services) { GateEnforced = gate.Enforcing };
+        // Archicad's bodies are each wall's whole section cut square where it meets another: joins found end every layer so (decision 955).
+        var ctx = new RecognitionContext(services) { GateEnforced = gate.Enforcing, JoinsAsBodies = true };
         var elOf = offered.GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().El);
         var meta = new Dictionary<string, (JsonNode? Meta, JsonNode? Props, JsonNode? Source, JsonNode? Classes)>();
         void Remember(Entity e) => meta[e.Id] = (e.Attrs[ArchicadReceive.Key]?.DeepClone(), e.Attrs["properties"]?.DeepClone(), e.Attrs["source"]?.DeepClone(), e.Attrs[Classifications.Key]?.DeepClone());
@@ -83,6 +91,9 @@ public static class ArchicadRecognition
         double LevelOf(string storeyId) => m.Get(storeyId)?.Num("elevation") ?? 0;
 
         var gated = new List<(string Id, string Cls, List<MeshBuilder> Body, List<Saved> Saved)>();
+        // The lowest intersection priority of the walls' building materials: a slab whose top skin ranks under it is cut by them.
+        var wallPriorities = offered.Where(x => x.El.Type == "Wall").SelectMany(x => ArchicadForeign.SkinPriorities(a, x.El.Details)).ToList();
+        int? lowestWall = wallPriorities.Count > 0 ? wallPriorities.Min() : null;
         var fromBodies = new List<string>();
         var count = 0;
 
@@ -168,6 +179,14 @@ public static class ArchicadRecognition
                     continue;
                 }
                 var made = Offer(fe, id, fillIds, el);
+                // A slab ranks as Archicad's intersection priorities rank it, before the gate measures the walls standing in it.
+                if (made != null && type == "Slab" && m.Get(made) is { } slab)
+                {
+                    var top = ArchicadForeign.SkinPriorities(a, el.Details) is { Count: > 0 } sp ? sp[0] : (int?)null;
+                    var sa = slab.CloneAttrs();
+                    sa["cutPriority"] = top < lowestWall ? UnderWallsCutPriority : WallCutPriority;
+                    edit.Replace(slab.With(attrs: sa));
+                }
                 if (made == null)
                 {
                     foreach (var f in fillIds) { Keep("in a wall that stays a reference"); Stamp(f, "reference", "in a wall that stays a reference"); }
@@ -221,8 +240,11 @@ public static class ArchicadRecognition
             foreach (var (id, cls, body, _) in gated)
             {
                 if (m.Get(id) is not { } native) { checks.Add(new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element", null, "archicad")); continue; }
-                checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate,
-                    source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id)));
+                var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services));
+                // A curved wall: Archicad's facets and Lapin's chords are two facetings of the arc its intent describes (decision 955).
+                var facet = PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
+                checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
+                    source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet));
             }
             checks = RecognitionFidelity.Settle(checks, gate);
             for (var i = 0; i < checks.Count && gate.Enforcing; i++)
@@ -272,7 +294,7 @@ public static class ArchicadRecognition
             if (props != null) attrs["properties"] = props.DeepClone();
             if (source != null) attrs["source"] = source.DeepClone();
             if (classes != null) attrs[Classifications.Key] = classes.DeepClone();
-            if (now.Class is IfcClass.Slab or IfcClass.Column) attrs["cutPriority"] = WallCutPriority;
+            if (now.Class is IfcClass.Slab or IfcClass.Column && attrs["cutPriority"] == null) attrs["cutPriority"] = WallCutPriority;
             edit.Replace(now.With(attrs: attrs));
             recognized++;
             byClass[now.Class] = byClass.GetValueOrDefault(now.Class) + 1;

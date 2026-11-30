@@ -181,7 +181,7 @@ public sealed class ForeignElements : IIfcRecognizer
             if (w.Attrs[WallTops.TopProfileKey] != null) starts[id] = s;
         }
         // A wall whose layers end where the file's do, each its own way (Walls.LayerEndsKey), keeps those ends: no join takes them.
-        try { FoundJoins.Make(edit, paths, [.. walls.Where(id => edit.Model.Get(id)!.Attrs[Walls.LayerEndsKey] == null)], ctx.Footprints, connections: ctx.Connections); }
+        try { FoundJoins.Make(edit, paths, [.. walls.Where(id => edit.Model.Get(id)!.Attrs[Walls.LayerEndsKey] == null)], ctx.Footprints, connections: ctx.Connections, asBodies: ctx.JoinsAsBodies); }
         catch (CommandException ex) { ctx.Notes.Add($"Walls not joined: {ex.Message}"); }
         foreach (var (id, core) in cores) FinishEnds(edit, id, core.Start, core.End, core.Print);
         foreach (var (wallId, was) in starts)
@@ -339,6 +339,9 @@ public sealed class ForeignElements : IIfcRecognizer
             // The file's footprint: its prism's, or as a boolean cuts it (ends trimmed at a corner).
             footprint = prism.Clipped ? BodyFootprint(e) ?? Footprints.Plan(prism.Outer) : Footprints.Plan(prism.Outer);
             flatTop = !prism.Clipped;
+            // Its layers ending each their own way at its ends, as its program says (Archicad's composite corners, decision 955).
+            if (e.Intent?["layerEnds"] is JsonArray given && e.Layers is { } gl && given.Count == gl.Count)
+                layerEnds = [.. given.OfType<JsonArray>().Select(x => x.Select(v => Json.Number(v) ?? 0).ToArray())];
         }
         else if (OnePrismOrNull(e, p => !p.Vertical && p.Sweep.Z > 1e-3 && p.Outer.Count >= 3 && p.Outer.All(q => Math.Abs(q.Z - p.Outer[0].Z) < 1e-6)) is { } slanted)
         {
@@ -435,7 +438,7 @@ public sealed class ForeignElements : IIfcRecognizer
         LayerSets.LayOut(edit, wall, type, "AXIS2", (_, _) => Math.Round(usage.Offset, 6), usage.Negative);
         ctx.Made.Add(wall.Id);
         var d = (end - start).Normalized();
-        foreach (var op in e.Openings) Opening(edit, wall, start, d, storey.Num("elevation") + baseOffset, height, op, ctx, holeFloors?.GetValueOrDefault(op));
+        foreach (var op in e.Openings) Opening(edit, wall, start, d, storey.Num("elevation") + baseOffset, height, op, ctx, holeFloors?.GetValueOrDefault(op) ?? op.Floor);
         return wall.Id;
     }
 

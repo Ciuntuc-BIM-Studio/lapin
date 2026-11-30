@@ -35,7 +35,9 @@ public sealed record ForeignFill(string GlobalId, string IfcClass, string? Name,
 /// An opening that voids a foreign element: its body as prisms, and its fill when it has one.
 /// <see cref="Partial"/>: the prisms are not all of its body (an item of it gives none).
 /// </summary>
-public sealed record ForeignOpening(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, ForeignFill? Fill, bool Partial = false);
+/// <remarks><paramref name="Floor"/>: where the host's body takes the hole down to under its fill, when lower than the fill (a door on a
+/// finished floor in a wall standing in the slab: Archicad's, decision 955); the hole goes down to it and the fill stays where it is.</remarks>
+public sealed record ForeignOpening(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, ForeignFill? Fill, bool Partial = false, double? Floor = null);
 
 /// <summary>
 /// A foreign IFC element offered to the modules, with everything the file
@@ -125,6 +127,14 @@ public sealed class RecognitionContext(IServices services)
     /// receive, and an IFC body no profile is read from: a faceted B-rep, a triangulated set, a shaped profile; decision 826).
     /// </summary>
     public bool OutlineSections { get; init; }
+
+    /// <summary>
+    /// Whether the joins found between the walls made (<see cref="FoundJoins"/>) end every layer where the join cuts the whole
+    /// body (<see cref="Joins.AsBodiesKey"/>): no finish turns the corner, no wall's core runs into the other's finishes. On for
+    /// an Archicad receive (decision 955), whose bodies are each wall's own whole section, cut square where it meets another
+    /// (measured on Casa Verde, 30.11.2026); off for IFC, whose joins are settled by the gate (<see cref="FidelityOptions.Joins"/>).
+    /// </summary>
+    public bool JoinsAsBodies { get; init; }
 }
 
 /// <summary>

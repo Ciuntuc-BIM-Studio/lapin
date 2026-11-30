@@ -30,8 +30,9 @@ public static class FoundJoins
     /// <paramref name="connections"/>: the file's own (IfcRelConnectsPathElements); an end the file connects to an element
     /// tries that element first, whatever its distance, and is still made only when the footprints say so.
     /// </remarks>
+    /// <remarks><paramref name="asBodies"/>: each join made ends every layer where it cuts the whole body (<see cref="Joins.AsBodiesKey"/>).</remarks>
     public static Result Make(IEdit edit, IPathElements paths, IReadOnlyList<string> ids, IReadOnlyDictionary<string, IReadOnlyList<Vec2>> footprints, double tolerance = 1e-3,
-        IReadOnlyList<ForeignConnection>? connections = null)
+        IReadOnlyList<ForeignConnection>? connections = null, bool asBodies = false)
     {
         // Each end the file connects, and to what.
         var told = new HashSet<(string, Connection, string)>();
@@ -71,7 +72,7 @@ public static class FoundJoins
                     .OrderBy(o => told.Contains((id, end, o.Id)) ? 0 : 1).ThenBy(o => Distance(o.Frame!, tip));
                 foreach (var (oid, fo) in others)
                 {
-                    if (Try(edit, paths, e, fe, end, m.Get(oid)!, fo!, prints, tolerance)) { joined++; break; }
+                    if (Try(edit, paths, e, fe, end, m.Get(oid)!, fo!, prints, tolerance, asBodies)) { joined++; break; }
                 }
             }
         }
@@ -112,7 +113,7 @@ public static class FoundJoins
     }
 
     /// <summary>Joins <paramref name="e"/>'s end to <paramref name="other"/> the first way that leaves both as their footprints say; false when none does.</summary>
-    static bool Try(IEdit edit, IPathElements paths, Entity e, JoinWall fe, Connection end, Entity other, JoinWall fo, Dictionary<string, IReadOnlyList<Vec2>> prints, double tolerance)
+    static bool Try(IEdit edit, IPathElements paths, Entity e, JoinWall fe, Connection end, Entity other, JoinWall fo, Dictionary<string, IReadOnlyList<Vec2>> prints, double tolerance, bool asBodies)
     {
         var tried = new HashSet<JoinKind>();
         foreach (var (style, priority) in Options)
@@ -126,7 +127,7 @@ public static class FoundJoins
             if (trial.B.Connection != Connection.AtPath && Taken(edit.Model, other, trial.B.Connection)) return false;
             if (!Matches(fe, trial.A.Wall, end, prints[e.Id], tolerance)) continue;
             if (trial.B.Connection != Connection.AtPath && !Matches(fo, trial.B.Wall, trial.B.Connection, prints[other.Id], tolerance)) continue;
-            Joins.Join(edit, paths, e, other, trial.Kind == JoinKind.L ? trial.Style : JoinStyle.Butt, trial.Relating);
+            Joins.Join(edit, paths, e, other, trial.Kind == JoinKind.L ? trial.Style : JoinStyle.Butt, trial.Relating, asBodies: asBodies);
             return true;
         }
         return false;

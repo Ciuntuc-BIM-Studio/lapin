@@ -46,6 +46,16 @@ public static class Joins
     public static bool Stops(Relation r) => r.Attrs?[StopsOn] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
     /// <summary>
+    /// On a join: every layer of both elements ends where the join cuts the whole body, as a file's bodies are joined (an
+    /// Archicad receive, decision 955): no layer turns the corner on its own line, none runs into the other's layers or
+    /// interrupts them. The elements' bodies are then the file's, each its own whole section cut square at the joint. A join
+    /// made again with the join tools is Lapin's own (the key goes).
+    /// </summary>
+    public const string AsBodiesKey = "asBodies";
+
+    public static bool AsBodies(Relation r) => r.Attrs?[AsBodiesKey] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+
+    /// <summary>
     /// On a path element: whether each of its ends joins automatically (<c>{start, end}</c>, the forum's topic #50, decision 546).
     /// Not stored, an end of an element drawn in Lapin joins, and one recognised from a file (its <c>imported</c> record) does
     /// not: the import reproduces the file. An end that does not join automatically keeps the joins it has, which the join
@@ -328,7 +338,8 @@ public static class Joins
     /// </summary>
     /// <param name="stop"><paramref name="b"/> stops in <paramref name="a"/>, which is left as it is (<see cref="StopsOn"/>); a join made so stays so.</param>
     /// <param name="extend">Ends short of the joint, any distance, are carried on to it (<see cref="JoinOptions.Extend"/>; Join walls, forum topic 249).</param>
-    public static WallJoin Join(IEdit edit, IPathElements paths, Entity a, Entity b, JoinStyle? style = null, char? priority = null, bool stop = false, bool extend = false)
+    /// <param name="asBodies">Every layer ends where the join cuts the whole body (<see cref="AsBodiesKey"/>; a join found in a file).</param>
+    public static WallJoin Join(IEdit edit, IPathElements paths, Entity a, Entity b, JoinStyle? style = null, char? priority = null, bool stop = false, bool extend = false, bool asBodies = false)
     {
         if (a.Id == b.Id) throw new CommandException("An element cannot be joined to itself.");
         if (a.Class != b.Class) throw new CommandException($"A {a.Class} joins only a {a.Class}.");
@@ -355,6 +366,7 @@ public static class Joins
             ["style"] = join.Style == JoinStyle.Mitre ? "mitre" : "butt",
         };
         if (through != null) attrs[StopsOn] = true;
+        if (asBodies) attrs[AsBodiesKey] = true;
         if (existing != null) edit.ReplaceRelation(existing with { Relating = relating.Id, Related = [related.Id], Attrs = attrs });
         else edit.AddRelation(new Relation(edit.NewId(), Class, relating.Id, [related.Id], attrs));
         return join;
