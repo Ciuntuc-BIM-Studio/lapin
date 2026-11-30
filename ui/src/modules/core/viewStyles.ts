@@ -32,6 +32,8 @@ export function styleStructure(style: Pick<ViewStyle, 'layers' | 'layersPlan' | 
  * finishHatch: plans hatch the rooms' floor finishes (decision 299; a reflected ceiling plan their ceilings).
  * floorHatch: plans hatch the top faces of the floors they see below their cut with their top layer's surface pattern (forum topic 259);
  * on in a new project's Architectural style, off in the others and in a project saved before.
+ * furnitureMask: plans cut the hatches drawn under the model (floor finishes, floor surfaces) away under furniture and sanitary
+ * fixtures, a type's plan fill drawn there (forum topic 294); on in every style of a new project, off in a project saved before.
  * surfaceHatch: elevations and sections hatch the faces they see with their materials' elevation hatch (decision 325).
  * entourage: how people, cars and plants draw in 2D (decision 341): outlines (the default), abstract, detailed or none;
  * entourageFill: the colour their silhouettes are filled with in elevations and sections, null for none.
@@ -42,7 +44,7 @@ export type EntourageMode = 'outline' | 'abstract' | 'detailed' | 'none';
 export type VegetationMode = 'coloured' | 'maquette';
 /** The diagram look of a view's plans, sections and elevations (decision 885, forum topic 283): none, the white model, or pastel by category. */
 export type DiagramMode = 'off' | 'white' | 'pastel';
-export interface ViewStyle { id: string; name: string; discipline: string | null; layers: LayerMode; joins: boolean; overhead: boolean; ifc2d: boolean; voids?: boolean; voidSizes?: boolean; finishHatch?: boolean; floorHatch?: boolean; surfaceHatch?: boolean; entourage?: EntourageMode; entourageFill?: string | null; /** How its plants' bodies look (decision 818). */ vegetation?: VegetationMode; /** The diagram look (decision 885); unset: off. */ diagram?: DiagramMode; /** The graphics set its views take when they have none of their own (decision 391). */ graphicsSet?: string | null; /** Its views' level of development (decision 404). */ detail?: number;
+export interface ViewStyle { id: string; name: string; discipline: string | null; layers: LayerMode; joins: boolean; overhead: boolean; ifc2d: boolean; voids?: boolean; voidSizes?: boolean; finishHatch?: boolean; floorHatch?: boolean; furnitureMask?: boolean; surfaceHatch?: boolean; entourage?: EntourageMode; entourageFill?: string | null; /** How its plants' bodies look (decision 818). */ vegetation?: VegetationMode; /** The diagram look (decision 885); unset: off. */ diagram?: DiagramMode; /** The graphics set its views take when they have none of their own (decision 391). */ graphicsSet?: string | null; /** Its views' level of development (decision 404). */ detail?: number;
   /** The finish layers by the kind of view (the forum's topic #30): plans, and sections with elevations, drawing the walls' and the floors' finishes; on unless false. */
   wallFinishesPlan?: boolean; wallFinishesSection?: boolean; floorFinishesPlan?: boolean; floorFinishesSection?: boolean;
   /** Its plans' and its sections' and elevations' partial structure display (decision 500); unset, its layers. */

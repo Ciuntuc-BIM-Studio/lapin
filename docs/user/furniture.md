@@ -214,6 +214,12 @@ By default a plan draws a piece as its body seen from above. A type can use a sy
 
 ![A sofa of a model of your own in plan, drawn by its symbol](shots/furniture-plan-symbol.webp)
 
+### A mask under the piece
+
+A piece of furniture or a sanitary fixture hides what lies under it in plan: the room's floor finish hatch and the floors' surface hatch stop at its outline instead of running through the bed, the table or the WC. The outline is the piece's own, from its plan symbol (its body seen from above, or your symbol): the outer line when one holds the whole symbol, else the smallest shape round it. Sheets, the PDF and DXF print it the same, since the engine draws them all. A room's colour fill stays under the piece.
+
+It is the view style's **Mask under furniture** (**View → View settings** for one view, **Manage → View styles** for every view of a style): on in every style of a new project. A project made before this option keeps its plans as they were, the mask off in every style: tick it to mask. In **Furniture types**, **Mask in plan** turns it off for one type (its hatch shows through, as before), and **Plan fill** fills the piece's outline with a colour of your choice, under its lines.
+
 ## Sanitary fixtures
 
 The **Interior** tab's **Sanitary** group has **Sanitary fixture**: the same Place tool, set to the fixtures, which the bar lists under **Sanitary**:
