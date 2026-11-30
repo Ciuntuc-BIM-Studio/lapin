@@ -109,7 +109,7 @@ A floor plan, an elevation, a section or a site plan can draw the shadows the su
 - **own sun**: a sun of the view's own. By default the drawing convention: the sun over your left shoulder, its rays along a cube's diagonal (from 45°, 35.26° high), so a shadow is as deep as what casts it stands out. **Sun from** and **Sun altitude** turn it; **Drawing convention** brings it back.
 - **project sun**: the sun of the project's place (Manage → Location) on a day and at an hour of the view's own. **As in Sun and shadows** takes the day and hour of View → Sun and shadows.
 
-A section casts and receives only what lies beyond its cut. A floor plan casts what lies below its cut plane, down to the bottom of its view range: the walls and columns it cuts cast from their cut, so their shadows fall on the floor beside them, and what stands above the cut (the roof, the storey above) casts none. Turned on in a storey's own plan, the plan is kept as a view of its own. A reflected ceiling plan (looking up) draws no shadows.
+A section casts and receives only what lies beyond its cut. A floor plan casts what lies below its cut plane, down to the bottom of its view range, as its lines do: nothing below that bottom casts or receives a shadow, and a sloped floor, ramp or terrain that crosses it is shaded only down to it. The walls and columns it cuts cast from their cut, so their shadows fall on the floor beside them, and what stands above the cut (the roof, the storey above) casts none. Turned on in a storey's own plan, the plan is kept as a view of its own. A reflected ceiling plan (looking up) draws no shadows.
 
 ![The south elevation with the roof's shadow](shots/elevation-shadows.webp)
 
