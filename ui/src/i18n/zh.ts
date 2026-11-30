@@ -7589,38 +7589,7 @@ export const ZH: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "扩展模块仅在桌面应用中安装。",
   "Reset to style": "重置为样式",
   "The view follows its style's graphics set again; its own settings are dropped": "视图重新使用其样式的图形集；其自身的设置被舍弃",
-};
-
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "二阶：不稳定，荷载已超过临界荷载 (αcr < 1)。"],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `1 根构件松弛后出现机构：节点 ${m[1]} (${m[2]}) 无约束。`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `${m[1]} 根构件松弛后出现机构：节点 ${m[2]} (${m[3]}) 无约束。`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `1 根构件松弛且 ${m[1]} 个支座脱离后出现机构：节点 ${m[2]} (${m[3]}) 无约束。`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `${m[1]} 根构件松弛且 ${m[2]} 个支座脱离后出现机构：节点 ${m[3]} (${m[4]}) 无约束。`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `节点 ${m[1]} (${m[2]}) 处出现机构。`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "单向杆件和支座未收敛：它们回到了已试过的状态。"],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `${m[1]} 次迭代后仍未收敛。`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "这些荷载下无屈曲：几何刚度只起刚化作用。"],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "无屈曲模态：受压杆件由其周围的构件约束。"],
-  [/^A mechanism in its last states\.$/, () => "在最后几个状态中出现机构。"],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ 至 1/${a[1]}，沿 ${a[2]} (m = ${a[3]})` : `φ 至 1/${a[1]}，沿 ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `沿 ${b[1]} 无柱` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "该处地震作用 × 1/(1 − θ)（或二阶分析）。",
-  'a second-order analysis is needed there.': "该处需要二阶分析。",
-  'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "精确曲面",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio 实体以高级 B-rep 写在其精确曲面上",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Lapin 精确知道的 Studio 实体（基本体、由直线和圆弧拉伸、旋转、平滑放样、闭合 SubD）以 IfcAdvancedBrep 写在平面、圆柱面、圆锥面、球面、圆环面和 B 样条曲面上，而不是写成小平面；其余照旧",
@@ -7961,6 +7930,38 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "标记最多 80 个字符。",
   "Sills drawn in plan at LOD 200": "LOD 200 时在平面中绘制窗台",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "在 LOD 200 时也绘制平面剖切线以下可见的内、外窗台：超出墙面的详细窗台，否则为简单的板。LOD 300 及以上的平面始终绘制它们",
+};
+
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "二阶：不稳定，荷载已超过临界荷载 (αcr < 1)。"],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `1 根构件松弛后出现机构：节点 ${m[1]} (${m[2]}) 无约束。`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `${m[1]} 根构件松弛后出现机构：节点 ${m[2]} (${m[3]}) 无约束。`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `1 根构件松弛且 ${m[1]} 个支座脱离后出现机构：节点 ${m[2]} (${m[3]}) 无约束。`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `${m[1]} 根构件松弛且 ${m[2]} 个支座脱离后出现机构：节点 ${m[3]} (${m[4]}) 无约束。`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `节点 ${m[1]} (${m[2]}) 处出现机构。`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "单向杆件和支座未收敛：它们回到了已试过的状态。"],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `${m[1]} 次迭代后仍未收敛。`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "这些荷载下无屈曲：几何刚度只起刚化作用。"],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "无屈曲模态：受压杆件由其周围的构件约束。"],
+  [/^A mechanism in its last states\.$/, () => "在最后几个状态中出现机构。"],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ 至 1/${a[1]}，沿 ${a[2]} (m = ${a[3]})` : `φ 至 1/${a[1]}，沿 ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `沿 ${b[1]} 无柱` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "该处地震作用 × 1/(1 − θ)（或二阶分析）。",
+  'a second-order analysis is needed there.': "该处需要二阶分析。",
+  'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `“${m[1]}” ${m[2]} 未安装：Lapin Extensions 已于 ${m[3]} 撤回此版本：${m[4]}`],

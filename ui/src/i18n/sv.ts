@@ -13709,39 +13709,7 @@ export const SV: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Tilläggsmoduler installeras bara i skrivbordsappen.",
   "Reset to style": "Återställ till stil",
   "The view follows its style's graphics set again; its own settings are dropped": "Vyn följer åter sin stils grafikuppsättning; dess egna inställningar tas bort",
-};
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Andra ordningen: instabil, lasterna ligger över de kritiska (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när 1 stång blev slak: ingenting håller nod ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när ${m[1]} stänger blev slaka: ingenting håller nod ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när 1 stång blev slak och ${m[1]} upplag lyfte: ingenting håller nod ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när ${m[1]} stänger blev slaka och ${m[2]} upplag lyfte: ingenting håller nod ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism i nod ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "De enkelriktade stängerna och upplagen konvergerade inte: de återgår till tillstånd som redan prövats."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Konvergerade inte inom ${m[1]} iterationer.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Ingen knäckning under dessa laster: den geometriska styvheten verkar bara styvgörande."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Ingen knäckningsmod: de tryckta stängerna hålls av det som omger dem."],
-  [/^A mechanism in its last states\.$/, () => "En mekanism i de sista tillstånden."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ upp till 1/${a[1]} längs ${a[2]} (m = ${a[3]})` : `φ upp till 1/${a[1]} längs ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `ingen pelare längs ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "seismiska effekter × 1/(1 − θ) där (eller andra ordningen).",
-  'a second-order analysis is needed there.': "där krävs en analys av andra ordningen.",
-  'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Exakta ytor",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio-solider som avancerad B-rep på sina exakta ytor",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Studio-solider som Lapin känner exakt (primitiver, extruderingar av linjer och bågar, rotationskroppar, släta loftar, slutna SubD) skrivs som IfcAdvancedBrep på plan, cylindrar, koner, sfärer, toroider och B-spline-ytor i stället för fasetter; resten som tidigare",
@@ -14082,6 +14050,39 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "En märkning är högst 80 tecken.",
   "Sills drawn in plan at LOD 200": "Fönsterbänkar ritade i planen vid LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Ritar även vid LOD 200 de inner- och ytterfönsterbänkar som syns under planens snitt: de detaljerade fönsterbänkarna utanför väggarnas ytor, annars de enkla brädorna. Från LOD 300 och uppåt ritar planer dem alltid",
+};
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Andra ordningen: instabil, lasterna ligger över de kritiska (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när 1 stång blev slak: ingenting håller nod ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när ${m[1]} stänger blev slaka: ingenting håller nod ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när 1 stång blev slak och ${m[1]} upplag lyfte: ingenting håller nod ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism när ${m[1]} stänger blev slaka och ${m[2]} upplag lyfte: ingenting håller nod ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Mekanism i nod ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "De enkelriktade stängerna och upplagen konvergerade inte: de återgår till tillstånd som redan prövats."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Konvergerade inte inom ${m[1]} iterationer.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Ingen knäckning under dessa laster: den geometriska styvheten verkar bara styvgörande."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Ingen knäckningsmod: de tryckta stängerna hålls av det som omger dem."],
+  [/^A mechanism in its last states\.$/, () => "En mekanism i de sista tillstånden."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ upp till 1/${a[1]} längs ${a[2]} (m = ${a[3]})` : `φ upp till 1/${a[1]} längs ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `ingen pelare längs ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "seismiska effekter × 1/(1 − θ) där (eller andra ordningen).",
+  'a second-order analysis is needed there.': "där krävs en analys av andra ordningen.",
+  'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `”${m[1]}” ${m[2]} installeras inte: Lapin Extensions återkallade den här versionen den ${m[3]}: ${m[4]}`],

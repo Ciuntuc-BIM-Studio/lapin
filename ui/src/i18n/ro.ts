@@ -7546,39 +7546,7 @@ export const RO: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Modulele de extensie se instalează doar în aplicația desktop.",
   "Reset to style": "Revino la stil",
   "The view follows its style's graphics set again; its own settings are dropped": "Vederea urmează din nou setul de grafică al stilului ei; se renunță la setările ei proprii",
-};
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Ordinul doi: instabil, încărcările au depășit încărcările critice (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce 1 bară s-a destins: nimic nu ține nodul ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce ${m[1]} bare s-au destins: nimic nu ține nodul ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce 1 bară s-a destins și ${m[1]} reazeme s-au dezlipit: nimic nu ține nodul ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce ${m[1]} bare s-au destins și ${m[2]} reazeme s-au dezlipit: nimic nu ține nodul ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism în nodul ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Barele și reazemele care lucrează într-un singur sens nu au convergit: revin la stări deja încercate."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Neconvergit în ${m[1]} iterații.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Fără flambaj sub aceste încărcări: rigiditatea geometrică doar rigidizează."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Fără mod de flambaj: barele comprimate sunt ținute de ce le înconjoară."],
-  [/^A mechanism in its last states\.$/, () => "Un mecanism în ultimele stări."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ până la 1/${a[1]} pe ${a[2]} (m = ${a[3]})` : `φ până la 1/${a[1]} pe ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `niciun stâlp pe ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "efectele seismice × 1/(1 − θ) acolo (sau ordinul doi).",
-  'a second-order analysis is needed there.': "acolo este nevoie de o analiză de ordinul doi.",
-  'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Suprafețe exacte",
   "Studio solids as advanced B-rep on their exact surfaces": "Solidele Studio ca B-rep avansat pe suprafețele lor exacte",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Solidele Studio pe care Lapin le știe exact (primitive, extrudări din linii și arce, revoluții, loft-uri netede, SubD închise) scrise ca IfcAdvancedBrep pe plane, cilindri, conuri, sfere, tori și suprafețe B-spline în loc de fațete; restul ca înainte",
@@ -7919,6 +7887,39 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "O marcă are cel mult 80 de caractere.",
   "Sills drawn in plan at LOD 200": "Glafuri și solbancuri desenate în plan la LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Desenează și la LOD 200 glafurile interioare și exterioare văzute sub tăietura planului: glafurile detaliate dincolo de fețele peretelui, altfel simplele plăci. De la LOD 300 în sus, planurile le desenează întotdeauna",
+};
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Ordinul doi: instabil, încărcările au depășit încărcările critice (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce 1 bară s-a destins: nimic nu ține nodul ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce ${m[1]} bare s-au destins: nimic nu ține nodul ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce 1 bară s-a destins și ${m[1]} reazeme s-au dezlipit: nimic nu ține nodul ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism după ce ${m[1]} bare s-au destins și ${m[2]} reazeme s-au dezlipit: nimic nu ține nodul ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Mecanism în nodul ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Barele și reazemele care lucrează într-un singur sens nu au convergit: revin la stări deja încercate."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Neconvergit în ${m[1]} iterații.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Fără flambaj sub aceste încărcări: rigiditatea geometrică doar rigidizează."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Fără mod de flambaj: barele comprimate sunt ținute de ce le înconjoară."],
+  [/^A mechanism in its last states\.$/, () => "Un mecanism în ultimele stări."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ până la 1/${a[1]} pe ${a[2]} (m = ${a[3]})` : `φ până la 1/${a[1]} pe ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `niciun stâlp pe ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "efectele seismice × 1/(1 − θ) acolo (sau ordinul doi).",
+  'a second-order analysis is needed there.': "acolo este nevoie de o analiză de ordinul doi.",
+  'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} nu se instalează: Lapin Extensions a retras această versiune pe ${m[3]}: ${m[4]}`],

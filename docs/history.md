@@ -1089,3 +1089,5 @@ Lista „Model health” și fantoma mobilierului (27.11.2026, forum, topicele 3
 
 
 Bucata de grindă de lungime zero (30.11.2026, GitHub #164, decizia 924). O centură care trece peste un perete la jumătatea înălțimii ei dădea o bucată cu ambele capete în același punct; rigiditatea ei NaN oprea calculul cu un mecanism fals. Bucata devine acum o legătură rigidă între cele două noduri, prin brațele ei, iar solverul spune pe nume o bară de lungime zero. Teste: `ZeroLengthPieceTests`.
+
+Frazele din `S5D_TAILS` (30.11.2026, GitHub #156, decizia 925). Peste 300 de fraze ale interfeței stăteau, în toate limbile, într-un tabel pe care traducătorul nu-l citește, deci rămâneau în engleză. Mutate în dicționare, cu traducerile lipsă în greacă, rusă și ucraineană; testele țin tabelul la cele trei terminații ale lui și verifică paritatea și pentru chineză.

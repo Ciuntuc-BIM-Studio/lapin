@@ -13692,48 +13692,7 @@ export const UK: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Модулі розширень встановлюються лише в настільному застосунку.",
   "Reset to style": "Скинути до стилю",
   "The view follows its style's graphics set again; its own settings are dropped": "Вид знову слідує набору графіки свого стилю; його власні налаштування відкидаються",
-};
-/** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
-const form = (count: string, one: string, few: string, many: string) => {
-  const c = Number(count);
-  const t = c % 10;
-  const h = c % 100;
-  if (t === 1 && h !== 11) return one;
-  return t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
-};
-const n = (count: string, one: string, few: string, many: string) => `${count} ${form(count, one, few, many)}`;
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Другий порядок: конструкція нестійка, навантаження перевищили критичні (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення 1 стрижня: ніщо не утримує вузол ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення ${n(m[1], 'стрижня', 'стрижнів', 'стрижнів')}: ніщо не утримує вузол ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення 1 стрижня та відриву ${n(m[1], 'опори', 'опор', 'опор')}: ніщо не утримує вузол ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення ${n(m[1], 'стрижня', 'стрижнів', 'стрижнів')} та відриву ${n(m[2], 'опори', 'опор', 'опор')}: ніщо не утримує вузол ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм у вузлі ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Односторонні стрижні та опори не встановилися: вони повертаються до станів, які вже перевірялися."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Немає збіжності після ${n(m[1], 'ітерації', 'ітерацій', 'ітерацій')}.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Втрати стійкості за цих навантажень немає: геометрична жорсткість лише підсилює конструкцію."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Форми втрати стійкості немає: стиснуті стрижні утримуються навколишніми елементами."],
-  [/^A mechanism in its last states\.$/, () => "Механізм в останніх станах."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ до 1/${a[1]} уздовж ${a[2]} (m = ${a[3]})` : `φ до 1/${a[1]} уздовж ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `немає колони вздовж ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмічні впливи × 1/(1 − θ) там (або другий порядок).",
-  'a second-order analysis is needed there.': "там потрібен розрахунок за другим порядком.",
-  'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Точні поверхні",
   "Studio solids as advanced B-rep on their exact surfaces": "Тіла Studio як розширений B-rep на їхніх точних поверхнях",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Тіла Studio, які Lapin знає точно (примітиви, видавлювання ліній і дуг, обертання, гладкі лофти, замкнені SubD), записані як IfcAdvancedBrep на площинах, циліндрах, конусах, сферах, торах і B-spline-поверхнях замість граней; решта як раніше",
@@ -13908,6 +13867,209 @@ const S5D_TAILS: Record<string, string> = {
   // Colours imported into a palette from a file.
   "Import colours from a file…": "Імпортувати кольори з файлу…",
   "A colour book (.acb), a swatch file (.ase) or a text file (.csv, .txt) of #rrggbb or R,G,B values; or drop the file here": "Книга кольорів (.acb), файл зразків (.ase) або текстовий файл (.csv, .txt) зі значеннями #rrggbb чи R,G,B; або перетягніть файл сюди",
+  // Phrases that were never translated here (issue #156).
+  "A starting point: check its content against the authority's current requirements": "Відправна точка: звірте її зміст із чинними вимогами органу",
+  "Every type": "Усі типи",
+  "Every folder": "Усі теки",
+  "Not superseded or withdrawn": "Не замінені й не відкликані",
+  "Include reference documents": "Включити довідкові документи",
+  "The documents the project received, as copies of their files under their own names. A folder ticks its documents and its subfolders'.": "Документи, отримані проєктом, у вигляді копій їхніх файлів під їхніми власними іменами. Тека позначає свої документи та документи своїх підтек.",
+  "The project has no reference documents yet (Manage → Reference documents…).": "У проєкті поки немає довідкових документів (Керування → Довідкові документи…).",
+  "Requested: it has no file yet": "Запитано: файлу ще немає",
+  "reference documents go with the issue": "довідкові документи входять до випуску",
+  "Some files are larger than the project keeps: they are fetched from the project's server, or left out when it has none.": "Деякі файли більші, ніж проєкт зберігає в себе: їх завантажують із сервера проєкту або пропускають, якщо сервера немає.",
+  "Choose at least one sheet, a document, a reference document, or the model.": "Виберіть принаймні один аркуш, документ, довідковий документ або модель.",
+  "Access tokens…": "Токени доступу…",
+  "Access tokens": "Токени доступу",
+  "A personal access token lets an AI client (Claude Code, Claude Desktop or another MCP client) work on this server's projects as you: it reads them, and with Read and write it also adds and fills reference documents and comments on issues. Approvals, deletions, rules and members stay with people.": "Персональний токен доступу дає змогу ШІ-клієнту (Claude Code, Claude Desktop або іншому клієнту MCP) працювати з проєктами цього сервера від вашого імені: він читає їх, а з правом «Читання й запис» також додає й заповнює довідкові документи та коментує випуски. Затвердження, видалення, правила й учасники залишаються за людьми.",
+  "Scope": "Область",
+  "Expires": "Спливає",
+  "Last used": "Останнє використання",
+  "Read only": "Лише читання",
+  "Read and write": "Читання й запис",
+  "Never": "Ніколи",
+  "Revoke": "Відкликати",
+  "No access tokens yet.": "Токенів доступу поки немає.",
+  "A name for the client (Claude Code on the office laptop)": "Назва клієнта (Claude Code на офісному ноутбуці)",
+  "Expiry": "Строк дії",
+  "30 days": "30 днів",
+  "90 days": "90 днів",
+  "180 days": "180 днів",
+  "1 year": "1 рік",
+  "Make a token": "Створити токен",
+  "Your new token, shown once (it cannot be shown again):": "Ваш новий токен, показаний один раз (повторно його показати не можна):",
+  "Paste it only into the AI client's configuration, never into a chat, a document or a project: whoever has it works as you until it expires or you revoke it.": "Вставляйте його лише в налаштування ШІ-клієнта, ніколи в чат, документ чи проєкт: хто його має, той працює від вашого імені, доки токен не спливе або ви його не відкличете.",
+  "Connect Claude Code:": "Підключити Claude Code:",
+  "What a client reads (the documents' text, the people named on certificates and land-book extracts) is sent to its model provider.": "Те, що клієнт читає (текст документів, особи, названі в сертифікатах і витягах із земельної книги), надсилається постачальнику його моделі.",
+  "Revoke the token {name}? Clients using it stop at once.": "Відкликати токен {name}? Клієнти, що його використовують, негайно зупиняться.",
+  "Token revoked.": "Токен відкликано.",
+  "Connected apps": "Підключені застосунки",
+  "Apps you connected by signing in with the browser (claude.ai's connectors, other MCP clients that sign in by themselves). Each works as you, with the access you allowed it. To connect one, give it this server's MCP address:": "Застосунки, підключені через вхід у браузері (конектори claude.ai, інші клієнти MCP, що входять самостійно). Кожен працює від вашого імені з дозволеним вами доступом. Щоб підключити застосунок, вкажіть йому адресу MCP цього сервера:",
+  "No connected apps.": "Немає підключених застосунків.",
+  "App": "Застосунок",
+  "Returns to": "Повертається на",
+  "Connected on": "Підключено",
+  "(unverified)": "(не перевірено)",
+  "The app registered itself with the server and chose this name: nobody checked it.": "Застосунок зареєструвався на сервері сам і вибрав цю назву: ніхто її не перевіряв.",
+  "Revoke {name}? It stops at once, and works again only if you connect it again.": "Відкликати {name}? Він негайно зупиниться й знову запрацює, лише якщо ви підключите його заново.",
+  "App revoked.": "Застосунок відкликано.",
+  "Curtain walls from lines": "Навісні стіни за лініями",
+  "Select drafted lines, polylines or arcs on a plan first, then click Curtain walls from lines.": "Спочатку виберіть на плані накреслені лінії, полілінії або дуги, потім натисніть «Навісні стіни за лініями».",
+  "A curtain wall along each segment of a line, polyline, arc or circle, of the type chosen.": "Навісна стіна вздовж кожного сегмента лінії, полілінії, дуги або кола вибраного типу.",
+  "Give the token a name.": "Дайте токену назву.",
+  "Personal access tokens for AI clients (MCP)": "Персональні токени доступу для ШІ-клієнтів (MCP)",
+  "You have a token of that name: choose another, or revoke it first.": "Токен із такою назвою вже є: виберіть іншу або спочатку відкличте його.",
+  "An account has at most 50 tokens: revoke some first.": "В обліковому записі не більше 50 токенів: спочатку відкличте кілька.",
+  "Submit files": "Надіслати файли",
+  "Choose files…": "Вибрати файли…",
+  "Leave it out": "Не вказувати",
+  "Issue number": "Номер випуску",
+  "next": "наступний",
+  "From the structural engineer": "Від інженера-конструктора",
+  "Sending the files…": "Надсилання файлів…",
+  "Submitted for approval: the checks run on the server now.": "Надіслано на затвердження: перевірки на сервері виконуються.",
+  "Submit files…": "Надіслати файли…",
+  "Files from disk": "Файли з диска",
+  "Written by": "Автор",
+  "IFC project": "Проєкт IFC",
+  "Organisation": "Організація",
+  "Open in viewer": "Відкрити в переглядачі",
+  "Open with the project": "Відкрити разом із проєктом",
+  "Hide the report": "Сховати звіт",
+  "Show the report": "Показати звіт",
+  "Linked, read-only": "Пов’язано, лише читання",
+  "No IDS report": "Немає звіту IDS",
+  "Choose at least one file.": "Виберіть принаймні один файл.",
+  "Only PDF, DXF and IFC files are submitted here.": "Тут приймаються лише файли PDF, DXF та IFC.",
+  "A file name has at most 255 characters and no slash.": "Ім’я файлу містить не більше 255 символів і не містить косої риски.",
+  "Two files have this name.": "Два файли мають це ім’я.",
+  "The revision is P01, P02… (in progress) or C01, C02… (contractual).": "Ревізія: P01, P02… (у роботі) або C01, C02… (контрактна).",
+  "Choose a status the container takes.": "Виберіть статус, який приймає контейнер.",
+  "The issue number is a whole number from 1, or empty for the next one.": "Номер випуску — ціле число від 1 або порожньо для наступного.",
+  "Another program's drawings and models (PDF, DXF, IFC), issued through this queue as the project's own issues are: they keep their names, the checks and the gate run on them, and an approver issues them. The issue names the project's latest commit on the server.": "Креслення й моделі іншої програми (PDF, DXF, IFC), що випускаються через цю чергу так само, як власні випуски проєкту: вони зберігають свої імена, до них застосовують перевірки та контроль, а випускає їх затверджувач. Випуск посилається на останній коміт проєкту на сервері.",
+  "Another program's drawings and models (PDF, DXF, IFC) from this computer, issued through this queue": "Креслення й моделі іншої програми (PDF, DXF, IFC) з цього комп’ютера, що випускаються через цю чергу",
+  "Files submitted from disk: the issue names the project's commit at the time": "Файли, надіслані з диска: випуск посилається на коміт проєкту на той момент",
+  "The server could not read this file as IFC: it may not open.": "Сервер не зміг прочитати цей файл як IFC: можливо, він не відкриється.",
+  "A model from another program: it opens in 3D read-only, alone or linked into the project's latest commit, and nothing goes back to the server.": "Модель з іншої програми: відкривається в 3D лише для читання, окремо або пов’язаною з останнім комітом проєкту; на сервер нічого не повертається.",
+  "The project's latest commit on the server, read-only, with this model linked into it": "Останній коміт проєкту на сервері, лише читання, з пов’язаною з ним цією моделлю",
+  "No IDS report: the project's IDS rule is off, or it has no IDS file.": "Немає звіту IDS: правило IDS проєкту вимкнене або в ньому немає файлу IDS.",
+  "The reference model is linked into the project's latest commit, read-only: nothing goes back to the server. Save keeps a copy on this computer.": "Еталонну модель пов’язано з останнім комітом проєкту лише для читання: на сервер нічого не повертається. «Зберегти» залишає копію на цьому комп’ютері.",
+  "The reference model is open read-only: nothing goes back to the server. Save keeps a copy on this computer.": "Еталонну модель відкрито лише для читання: на сервер нічого не повертається. «Зберегти» залишає копію на цьому комп’ютері.",
+  "The project has nothing on the server yet: open the model alone.": "У проєкті поки нічого немає на сервері: відкрийте модель окремо.",
+  "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "У проєкті поки нічого немає на сервері, а випуск посилається на коміт: спочатку один раз збережіть проєкт на сервері.",
+  "Floors of parts": "Перекриття з частин",
+  "also a plain body: the outline extruded by the floor's depth": "також суцільне тіло: контур, видавлений на товщину перекриття",
+  "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Перекриття з частин (балки й блоки, дерево, CLT) отримує ще й власне суцільне тіло — його контур, видавлений на товщину перекриття, — поруч зі своїми частинами, для IFC-програм на кшталт CYPECAD MEP, які пропускають перекриття без власного тіла",
+  "Top flange width": "Ширина верхньої полиці",
+  "Top flange height": "Висота верхньої полиці",
+  "A self-supporting I-joist's top flange, no wider than the foot; 0 for an inverted T": "Верхня полиця самонесної двотаврової балки, не ширша за підошву; 0 для перевернутого тавра",
+  "A self-supporting I-joist's top flange at the joist's top; 0 for an inverted T": "Верхня полиця самонесної двотаврової балки біля верху балки; 0 для перевернутого тавра",
+  "A joist's top flange is not negative.": "Верхня полиця балки не буває від’ємною.",
+  "A joist's top flange is wider than its web and no wider than its foot.": "Верхня полиця балки ширша за стінку й не ширша за підошву.",
+  "A joist's foot and top flange are lower than the joist together.": "Підошва й верхня полиця балки разом нижчі за саму балку.",
+  "Mirrored doors and windows": "Дзеркальні двері та вікна",
+  "Mirrored doors keep the same type (the hand only in OperationType)": "Дзеркальні двері зберігають той самий тип (сторона лише в OperationType)",
+  "A door or window flipped on one axis written as an occurrence of its own type, its hand said by its own OperationType and panels; unticked, it is of the type's mirror image, a type of its own named '… (mirrored)'": "Двері або вікно, відображені за однією віссю, записуються як екземпляр свого ж типу, а сторона задається власним OperationType і стулками; якщо знято, це дзеркальне відображення типу — окремий тип із назвою «… (дзеркальний)»",
+  "Lintels as their own beams": "Перемички як окремі балки",
+  "Each lintel an IfcBeam LINTEL of its own under its wall, also with one body each, with its Qto_BeamBaseQuantities, and typed: by its beam type, else by a generic IfcBeamType LINTEL by its name and material": "Кожна перемичка — окрема IfcBeam LINTEL під своєю стіною, також з одним тілом, із Qto_BeamBaseQuantities і типізована: своїм типом балки, інакше спільним IfcBeamType LINTEL за іменем і матеріалом",
+  "one slab per slope": "одна плита на схил",
+  "A sloped roof's covering (its deck, its layers) written as one IfcSlab ROOF per slope under the IfcRoof, for IFC readers such as CYPECAD MEP that fit one plane to each slab; timber, gutters and downpipes as before": "Покриття похилого даху (його настил, шари) записується як одна IfcSlab ROOF на кожен схил під IfcRoof, для IFC-програм на кшталт CYPECAD MEP, які добирають одну площину на кожну плиту; дерево, водостоки й водостічні труби — як раніше",
+  "No type": "Без типу",
+  "New roof type from this roof…": "Новий тип даху з цього даху…",
+  "Save this roof's build-up to its type: every roof of the type takes it": "Зберегти склад цього даху в його тип: його отримають усі дахи цього типу",
+  "New roof type": "Новий тип даху",
+  "Change roof type": "Змінити тип даху",
+  "Roof type": "Тип даху",
+  "The roof's type: its type parameters (Pset_RoofCommon and your own sets) and, when made from a roof, the build-up every roof of the type shares (covering, deck, layers, framing, gutters); the shape stays each roof's own": "Тип даху: його параметри типу (Pset_RoofCommon і ваші набори) та, якщо його створено з даху, склад, спільний для всіх дахів типу (покриття, настил, шари, каркас, водостоки); форма залишається в кожного даху своєю",
+  "Storey level": "Рівень поверху",
+  "Room's finished floor": "Чиста підлога приміщення",
+  "Stands against": "Примикає до",
+  "The wall's face": "Поверхня стіни",
+  "The wall finish": "Оздоблення стіни",
+  "Where the board starts: the storey's level, or the finished floor of the room it lies in (the room's base offset); its own base offset is added.": "Звідки починається плінтус: від рівня поверху або від чистої підлоги приміщення, в якому він розташований (зсув основи приміщення); до цього додається його власний зсув основи.",
+  "What the board stands against: the walls' faces, or the face of the room's wall finish (the plaster, the tiles).": "До чого примикає плінтус: до поверхонь стін або до поверхні оздоблення стіни приміщення (штукатурка, плитка).",
+  "Down to the structure": "Униз до конструкції",
+  "The wall opening goes down to the structure under the finished floor, so the screed and the flooring run under the door; the door stays on the finished floor.": "Отвір у стіні йде вниз до конструкції під чистою підлогою, тож стяжка й покриття підлоги проходять під дверима; самі двері залишаються на чистій підлозі.",
+  "Opening down to the structure": "Отвір униз до конструкції",
+  "Select a door or a window.": "Виберіть двері або вікно.",
+  "Only a door's or a window's opening goes down to the structure under it.": "Лише отвір дверей або вікна йде вниз до конструкції під ним.",
+  "A skirting starts at the storey's level (storey) or its room's finished floor (finishedFloor).": "Плінтус починається від рівня поверху (storey) або від чистої підлоги його приміщення (finishedFloor).",
+  "A skirting stands on the walls' faces (wall) or in front of their finish (finish).": "Плінтус стоїть на поверхнях стін (wall) або перед їхнім оздобленням (finish).",
+  "A type of its own for the floor, the walls and the ceiling": "Окремий тип для підлоги, стін і стелі",
+  "Off: one type (this finish) for its floor, walls and ceiling. On: each part has a type of its own (Name · Floor, · Walls, · Ceiling), with its own parameters and its layers in IFC": "Вимк.: один тип (це оздоблення) для підлоги, стін і стелі. Увімк.: кожна частина має свій тип (Назва · Підлога, · Стіни, · Стеля), зі своїми параметрами та шарами в IFC",
+  "Save to make the parts' types.": "Збережіть, щоб створити типи частин.",
+  "Under the slab above": "Під плитою вище",
+  "Over the finished floor": "Над чистою підлогою",
+  "Where a new ceiling of this type is hung when you place it (its own height can be changed after)": "Де підвішується нова стеля цього типу під час розміщення (її висоту можна змінити пізніше)",
+  "Plenum depth": "Висота запотолочного простору",
+  "The space between the slab's underside and the ceiling's top": "Простір між низом плити й верхом стелі",
+  "Height over the finished floor": "Висота над чистою підлогою",
+  "Height with no slab above": "Висота без плити зверху",
+  "the storey's level": "рівень поверху",
+  "the room's finished floor": "чиста підлога приміщення",
+  "What the height is measured from: the storey's level, or the finished floor of the room it was placed in (as a room finish's wall height is)": "Від чого відлічується висота: від рівня поверху або від чистої підлоги приміщення, в якому розміщено стелю (як висота стін оздоблення приміщення)",
+  "the slab above": "плита вище",
+  "the false ceiling": "підвісна стеля",
+  "What the room's finished ceiling height, its volume and its walls' finish up to the ceiling are measured to: the slab above (with its finish's ceiling layers), or the false ceiling over the room when it has one": "До чого відлічуються висота чистої стелі приміщення, його об’єм та оздоблення його стін до стелі: до плити вище (із стельовими шарами її оздоблення) або до підвісної стелі над приміщенням, якщо вона є",
+  "Room finish part type": "Тип частини оздоблення приміщення",
+  "Only a ceiling placed in a room is measured from its finished floor.": "Лише стеля, розміщена в приміщенні, відлічується від його чистої підлоги.",
+  "No room there: click inside a room, or draw the ceiling's outline.": "Там немає приміщення: клацніть усередині приміщення або накресліть контур стелі.",
+  "every element of the type has them (FireRating, IsExternal); an instance default is each element's own copy": "вони є в кожного елемента типу (FireRating, IsExternal); значення за замовчуванням для екземпляра — власна копія кожного елемента",
+  "Add a shared parameter…": "Додати спільний параметр…",
+  "A shared parameter of the project: its kind, property set and choices come with it": "Спільний параметр проєкту: його вид, набір властивостей і варіанти постачаються разом із ним",
+  "(the type's name)": "(назва типу)",
+  "Its variant: one number per size of its type (1, 2…), the same size the same number": "Його варіант: один номер на кожен розмір його типу (1, 2…), одному розміру — один номер",
+  "Variant by": "Варіант за",
+  "What tells one variant of its type from another: fields as a tag reads them ({openingWidth}x{openingHeight}, {height}, a parameter); empty: a door's or window's opening, else one variant per type. Numbered in the order the sizes first appear, in the whole project": "Що відрізняє один варіант типу від іншого: поля так, як їх читає марка ({openingWidth}x{openingHeight}, {height}, параметр); порожньо: отвір дверей або вікна, інакше один варіант на тип. Нумеруються в порядку першої появи розмірів, у всьому проєкті",
+  "What tells a variant is 120 characters at most.": "Ознака варіанта — не більше 120 символів.",
+  "A variant is told by its sizes or other fields, not by its mark or its variant.": "Варіант визначається розмірами або іншими полями, а не маркою чи варіантом.",
+  "A mark's pattern closes each {field} it opens.": "Шаблон марки закриває кожне відкрите ним {field}.",
+  "A mark is a text.": "Марка — це текст.",
+  "A mark is 80 characters at most.": "Марка — не більше 80 символів.",
+  "Sills drawn in plan at LOD 200": "Підвіконня на плані в LOD 200",
+  "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Малює внутрішні й зовнішні підвіконня, видимі під перерізом плану, також у LOD 200: детальні підвіконня за поверхнями стіни, інакше прості дошки. У LOD 300 і вище плани малюють їх завжди",
+};
+/** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
+const form = (count: string, one: string, few: string, many: string) => {
+  const c = Number(count);
+  const t = c % 10;
+  const h = c % 100;
+  if (t === 1 && h !== 11) return one;
+  return t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+};
+const n = (count: string, one: string, few: string, many: string) => `${count} ${form(count, one, few, many)}`;
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Другий порядок: конструкція нестійка, навантаження перевищили критичні (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення 1 стрижня: ніщо не утримує вузол ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення ${n(m[1], 'стрижня', 'стрижнів', 'стрижнів')}: ніщо не утримує вузол ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення 1 стрижня та відриву ${n(m[1], 'опори', 'опор', 'опор')}: ніщо не утримує вузол ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм після ослаблення ${n(m[1], 'стрижня', 'стрижнів', 'стрижнів')} та відриву ${n(m[2], 'опори', 'опор', 'опор')}: ніщо не утримує вузол ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Механізм у вузлі ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Односторонні стрижні та опори не встановилися: вони повертаються до станів, які вже перевірялися."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Немає збіжності після ${n(m[1], 'ітерації', 'ітерацій', 'ітерацій')}.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Втрати стійкості за цих навантажень немає: геометрична жорсткість лише підсилює конструкцію."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Форми втрати стійкості немає: стиснуті стрижні утримуються навколишніми елементами."],
+  [/^A mechanism in its last states\.$/, () => "Механізм в останніх станах."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ до 1/${a[1]} уздовж ${a[2]} (m = ${a[3]})` : `φ до 1/${a[1]} уздовж ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `немає колони вздовж ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмічні впливи × 1/(1 − θ) там (або другий порядок).",
+  'a second-order analysis is needed there.': "там потрібен розрахунок за другим порядком.",
+  'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} не встановлюється: Lapin Extensions відкликав цю версію ${m[3]}: ${m[4]}`],

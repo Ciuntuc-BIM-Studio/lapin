@@ -14,6 +14,7 @@ import { TH, TH_PATTERNS } from './th';
 import { RU, RU_PATTERNS } from './ru';
 import { UK, UK_PATTERNS } from './uk';
 import { RO, RO_PATTERNS } from './ro';
+import { ZH, ZH_PATTERNS } from './zh';
 import { loadAllLanguages } from './index';
 
 // The languages are loaded on demand in the app; the tests compare them all.
@@ -246,14 +247,15 @@ describe('the languages', () => {
   });
 
   // German, French, Danish, Italian, Polish, Portuguese and Lao: the same phrases and patterns as Romanian and Spanish.
-  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS]];
+  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['zh', 'Chinese', ZH, ZH_PATTERNS]];
   const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';
   for (const [lang, name, dict, patterns] of others) {
     it(`${name} has every phrase Romanian has, and no other, each ending as the English does`, () => {
       expect(Object.keys(RO).filter((k) => !(k in dict))).toEqual([]);
       expect(Object.keys(dict).filter((k) => !(k in RO))).toEqual([]);
       expect(Object.entries(dict).filter(([, v]) => !v.trim())).toEqual([]);
-      expect(Object.entries(dict).filter(([k, v]) => ends(k) && ends(k) !== ends(v)).map(([k]) => k)).toEqual([]);
+      // Chinese ends a phrase with its own marks (。：？……) and drops an abbreviation's full stop: its phrases are compared, not their endings.
+      if (lang !== 'zh') expect(Object.entries(dict).filter(([k, v]) => ends(k) && ends(k) !== ends(v)).map(([k]) => k)).toEqual([]);
     });
 
     it(`${name} has the same patterns, each matching the same phrases and keeping their numbers`, () => {
@@ -411,6 +413,28 @@ describe('the analysis refusing a bar without E (report #189)', () => {
       expect(translate("No fy: add Yield strength fy (MPa) in Manage → Materials → Data, or name its grade in the material's name (S235, S355): not checked.", id), id).not.toBeNull();
       expect(translate("No fck: add Compressive strength (MPa) in Manage → Materials → Data, or name its class in the material's name (C25/30): not checked.", id), id).not.toBeNull();
       expect(translate('Yield strength fy', id), id).not.toBeNull();
+    }
+  });
+});
+
+describe('the helper tables beside a dictionary (issue #156)', () => {
+  // translate() reads a language's exported dictionary and its patterns only: a phrase put into a helper table after it stays English.
+  const files = import.meta.glob('./*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const languages = Object.entries(files).filter(([path]) => /^\.\/[a-z]{2}\.ts$/.test(path));
+  it('are read for all fifteen languages', () => {
+    expect(languages.map(([path]) => path.slice(2, 4)).sort()).toEqual(LANGUAGES.filter((l) => l.id !== 'en').map((l) => l.id).sort());
+  });
+  for (const [path, source] of languages) {
+    it(`${path.slice(2, 4)}: S5D_TAILS holds only the θ note's three endings`, () => {
+      const block = /\nconst S5D_TAILS\w*: Record<string, string> = \{\n([\s\S]*?)\n\};/.exec(source)?.[1];
+      expect(block, path).toBeDefined();
+      const keys = block!.split('\n').filter((l) => /^\s*['"]/.test(l)).map((l) => /^\s*(['"])((?:\\.|(?!\1).)*)\1/.exec(l)?.[2]);
+      expect(keys).toEqual(['the seismic effects × 1/(1 − θ) there (or second order).', 'a second-order analysis is needed there.', 'above 0.3, not allowed: stiffen the structure.']);
+    });
+  }
+  it('lets the phrases once kept there translate in every language', () => {
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      for (const s of ['Open recent', 'Quick access', 'Reference documents', 'Speckle: Send…', 'Material key']) expect(translate(s, id), `${id}: ${s}`).not.toBeNull();
     }
   });
 });
