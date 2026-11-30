@@ -397,7 +397,7 @@ describe('a word with two meanings', () => {
 describe('a view\'s level of development (decision 404)', () => {
   it('names each level and what it adds in every language, the style\'s level too', async () => {
     const { LOD_HELP, LODS } = await import('../modules/core/viewStyles');
-    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk'] as Lang[]) {
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as Lang[]) {
       expect(translate(LOD_HELP, lang)).not.toBeNull();
       for (const [, label] of LODS) expect(translate(label, lang)).not.toBeNull();
     }
@@ -413,7 +413,7 @@ describe('the Script panel’s messages (decision 489, stage 3)', () => {
     '„walls.py” came with the project „house.lapin”.',
   ];
   it('are translated in Romanian, German and Chinese', () => {
-    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th', 'ru', 'uk'] as Lang[]) {
+    for (const lang of ['ro', 'de', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as Lang[]) {
       for (const s of samples) expect(translate(s, lang), `${lang}: ${s}`).not.toBeNull();
     }
     expect(translate('Done in 0.12 s: one undo step.', 'ro')).toContain('0.12');

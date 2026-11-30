@@ -52,7 +52,7 @@ describe('the notice of extensions a project uses that are not installed', () =>
   it('is said in every language, with the name put in after the translation', async () => {
     await loadAllLanguages();
     const one = 'This project uses {name} (extension), which is not installed. Its data is kept and untouched.';
-    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk'] as const) {
+    for (const lang of ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt'] as const) {
       for (const k of [one, 'This project uses {names} (extensions), which are not installed. Their data is kept and untouched.', 'Open Extensions', 'Restart now']) {
         const out = translate(k, lang);
         expect(out, `${lang}: ${k}`).not.toBeNull();
@@ -61,5 +61,5 @@ describe('the notice of extensions a project uses that are not installed', () =>
       expect(translate(one, lang)).toContain('{name}');
     }
     expect(translate(one, 'ro')).toBe('Acest proiect folosește {name} (extensie), care nu este instalată. Datele ei sunt păstrate neatinse.');
-  });
+  }, 60000);
 });
