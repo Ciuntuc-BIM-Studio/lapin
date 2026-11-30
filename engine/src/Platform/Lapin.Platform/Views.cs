@@ -557,10 +557,13 @@ public static class Views
         // layers; fine, the layers with the details of doors and windows, and the bars a linked structural model brings.
         var building = lod;
         var coreMaterials = new Dictionary<string, string?>();
+        // A script's element (element.createBody): a part that names no material is drawn in its element's (IfcRelAssociatesMaterial).
+        var ownMaterials = new Dictionary<string, string?>();
+        string? OwnMaterial(Entity e) => ownMaterials.TryGetValue(e.Id, out var om) ? om : ownMaterials[e.Id] = ExternalBodies.MaterialOfElement(m, e);
         string? MaterialOf(Entity e, GeometryPart p) =>
             building <= PlanDetail.Lod100 && p.Key is { } k && k.StartsWith("layer:", StringComparison.Ordinal)
                 ? (coreMaterials.TryGetValue(e.Id, out var cm) ? cm : coreMaterials[e.Id] = CoreMaterial(m, e)) ?? p.Material
-                : p.Material;
+                : p.Material ?? OwnMaterial(e);
         bool Detailed(Entity e, GeometryPart p) => PlanDetail.Shows(e.Class, p.Key, building);
         // At LOD 100 a steel member is a single line on its axis (decision 405), where the view sees it along its length.
         var sticks = building <= PlanDetail.Lod100 ? q.Services.All<IStickAxes>() : [];
@@ -974,9 +977,13 @@ public static class Views
                 if (vg.LinesOf(el) is { } lines && !(elementLines?.ContainsKey(id) ?? false)) (elementLines ??= [])[id] = lines;
             }
         var lineTypes = DraftingResources.Book(m).LineTypes;
-        var styles = LineStyles.For(project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
+        // The diagram look (decision 885): its own thin light pens in place of the project's Object styles (the technical drawing's);
+        // the view's own Visibility / Graphics lines, line edits and elements' colours still win.
+        var diagram = viewMaterials.Diagram != null;
+        var styles = LineStyles.For(diagram ? null : project?.Attrs["objectStyles"] as JsonObject, graphics?["categories"] as JsonObject, elementLines, table, scale, lineTypes);
         var penOptions = new Pens.Options(scale, spec.Hidden, styles, categories, DraftingResources.Patterns(m), ElementColors: colors, Table: table, LineTypes: lineTypes,
-            MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height);
+            MinHatchSpacing: ViewStyles.Of(m, view).MinHatchSpacing, TextHeight: Standards.TextOf(DraftingResources.Book(m), Standards.Standard).Height,
+            Diagram: diagram ? new Pens.DiagramLines(DiagramLook.CutColor, DiagramLook.CutWidth, DiagramLook.SeenColor, DiagramLook.SeenWidth) : null);
         var pens = Pens.Of(drawing, materials, penOptions);
         // The faces the drawing sees, worked out once for its shadows and its surface hatches: a developed section's on each
         // piece (its own cut areas hiding what is behind them), the parts' faces gathered once for all of them.

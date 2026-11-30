@@ -37,6 +37,20 @@ public static class ExternalBodies
     /// <summary>Whether the element's body is a program's (made by <c>element.createBody</c>).</summary>
     public static bool IsOwned(Entity e) => e.Attrs[OwnerKey] is JsonValue && StoredBodies.Has(e);
 
+    /// <summary>
+    /// The material a program's element is associated with (IfcRelAssociatesMaterial to an IfcMaterial): what its parts that name
+    /// none of their own are drawn in and exported as; null for any other element, or one with none.
+    /// </summary>
+    public static string? MaterialOfElement(IModelView m, Entity e) =>
+        IsOwned(e) && m.RelatingOf(e.Id, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.Material } mat ? mat.Id : null;
+
+    /// <summary>The materials a program's element's parts name of their own (ids or names, as kept), in order, each once.</summary>
+    public static IReadOnlyList<string> PartMaterials(IModelView m, Entity e)
+    {
+        var stored = StoredBodies.InstanceOf(e) is var (bodyId, _) ? m.Get(bodyId)?.Attrs[StoredBodies.Key] as JsonObject : e.Attrs[StoredBodies.Key] as JsonObject;
+        return [.. (stored?["parts"] as JsonArray ?? []).OfType<JsonObject>().Select(p => (string?)p["material"]).OfType<string>().Distinct()];
+    }
+
     public static void Register(IModuleRegistry r)
     {
         r.Command("element.createBody", "Create body", (ctx, a) => Create(ctx, a));
@@ -61,7 +75,7 @@ public static class ExternalBodies
         var scale = UnitsOf(a["units"]);
         var body = Read(a["body"], scale);
         var xf = PlacementOf(a["placement"], scale) ?? Identity;
-        var (sharedId, hash) = SharedFor(ctx, body);
+        var (sharedId, hash) = SharedFor(ctx, body, notes);
         var attrs = new JsonObject
         {
             [StoredBodies.BodyOf] = sharedId,
@@ -70,7 +84,12 @@ public static class ExternalBodies
         };
         if (a["attrs"] is JsonObject extra) attrs[ExtraKey] = extra.DeepClone();
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : cls[3..];
-        var e = new Entity(id, cls, name, attrs);
+        // What it is in IFC beyond its class: its predefined type, object type and bridge part, checked as the export writes them.
+        var identity = new JsonObject();
+        foreach (var (k, v) in new (string Key, JsonNode? Value)[] { ("predefinedType", a["predefinedType"]), ("objectType", a["objectType"]), ("ifcBridgePart", a["ifcBridgePart"]), ("ifcBridgePartName", a["ifcBridgePartName"]) })
+            if (a.ContainsKey(k)) identity[k] = v?.DeepClone();
+        var predefined = IfcIdentity(cls, null, attrs, identity, notes);
+        var e = new Entity(id, cls, name, attrs, predefined);
         ctx.Add(e);
         Spatial.Contain(ctx, storey.Id, e.Id);
         if ((string?)a["type"] is { Length: > 0 } typeId)
@@ -79,11 +98,8 @@ public static class ExternalBodies
             if (ctx.Describe(type.Class)?.Kind != "type" && !type.Class.EndsWith("Type", StringComparison.Ordinal)) throw new CommandException($"„{type.Name}” is not a type.");
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
         }
-        if ((string?)a["material"] is { Length: > 0 } material)
-        {
-            var m = ctx.Model.Get(material) is { Class: IfcClass.Material } byId ? byId : Materials.Ensure(ctx, material);
-            ctx.Relate(IfcClass.RelAssociatesMaterial, m.Id, e.Id);
-        }
+        // Its material (IfcRelAssociatesMaterial): what its parts that name none are drawn in, and its IFC's.
+        if (MaterialOf(a["material"], "material") is { } material) ctx.Relate(IfcClass.RelAssociatesMaterial, Resolve(ctx, material, notes), e.Id);
         return Result(e.Id, sharedId, hash, body, notes);
     }
 
@@ -96,7 +112,8 @@ public static class ExternalBodies
         var body = Read(a["body"], scale);
         var xf = PlacementOf(a["placement"], scale) ?? (StoredBodies.InstanceOf(e) is var (_, was) ? was : Identity);
         var old = StoredBodies.InstanceOf(e)?.Body;
-        var (sharedId, hash) = SharedFor(ctx, body);
+        var notes = new List<string>();
+        var (sharedId, hash) = SharedFor(ctx, body, notes);
         var attrs = e.CloneAttrs();
         attrs.Remove(StoredBodies.Key);
         attrs[StoredBodies.BodyOf] = sharedId;
@@ -104,7 +121,7 @@ public static class ExternalBodies
         ctx.Replace(e.With(attrs: attrs));
         // The body it had goes when no element uses it any more (as element.delete leaves none behind).
         if (old != null && old != sharedId && !ctx.Model.Entities.Any(x => x.Str(StoredBodies.BodyOf) == old)) ctx.Remove(old);
-        return Result(e.Id, sharedId, hash, body, []);
+        return Result(e.Id, sharedId, hash, body, notes);
     }
 
     static JsonObject Result(string id, string shared, string hash, Body body, List<string> notes) => new()
@@ -130,15 +147,78 @@ public static class ExternalBodies
         return gid;
     }
 
-    /// <summary>The shared body holding <paramref name="body"/>: the one with its content hash, else a new one.</summary>
-    static (string Id, string Hash) SharedFor(ICommandContext ctx, Body body)
+    /// <summary>
+    /// The shared body holding <paramref name="body"/>: the one with its content hash, else a new one. Each part's material (a
+    /// project material's id, or a name: the material of that name, made when the project has none) is kept with the part, so
+    /// a plan, a section and an elevation draw the part's band in it; it is part of the content, so the same triangles in
+    /// another material are another shared body.
+    /// </summary>
+    static (string Id, string Hash) SharedFor(ICommandContext ctx, Body body, List<string> notes)
     {
-        var stored = StoredBodies.Write(body.Parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Vertices, (IReadOnlyList<(int, int, int)>)p.Triangles)));
+        var materials = body.Parts.Select(p => p.Material is { } spec ? Resolve(ctx, spec, notes) : null).ToList();
+        var stored = StoredBodies.Write(body.Parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Vertices, (IReadOnlyList<(int, int, int)>)p.Triangles)),
+            materials.Any(x => x != null) ? materials : null);
         var hash = Lapin.Model.Hashes.Sha256Hex(stored.ToJsonString());
         if (ctx.Model.OfClass(StoredBodies.SharedClass).FirstOrDefault(x => x.Str(HashKey) == hash) is { } found) return (found.Id, hash);
         var shared = new Entity(ctx.NewId(), StoredBodies.SharedClass, "Script body (shared)", new JsonObject { [StoredBodies.Key] = stored, [HashKey] = hash, ["source"] = "script" });
         ctx.Add(shared);
         return (shared.Id, hash);
+    }
+
+    // ------------------------------------------------------------ what it is in IFC
+
+    /// <summary>
+    /// What a script's element is in IFC beyond its class, given to <c>element.createBody</c> and changed by <c>element.update</c>
+    /// (these keys alone): its PredefinedType, its ObjectType, and the IFC 4.3 bridge part it stands in (IfcBridgePartTypeEnum)
+    /// with the name that puts several elements in one part (a pier's stem and its cap).
+    /// </summary>
+    public static readonly string[] IdentityKeys = ["predefinedType", "objectType", "ifcBridgePart", "ifcBridgePartName"];
+
+    /// <summary>
+    /// <paramref name="given"/>'s identity keys checked and laid on <paramref name="attrs"/> (a null takes one off); the predefined
+    /// type the element has after (<paramref name="had"/> when none is given). The predefined type is checked against the class as the
+    /// IFC export writes it: one the class has in IFC4 or IFC 4.3 is written as it is; one it lacks is written USERDEFINED, named by the
+    /// object type (else by the type itself), and a note says so; USERDEFINED needs an object type; a class without a PredefinedType,
+    /// or one Lapin's writer writes as a proxy naming it, keeps it in Lapin only (a note).
+    /// </summary>
+    static string? IfcIdentity(string cls, string? had, JsonObject attrs, JsonObject given, List<string> notes)
+    {
+        foreach (var k in given.Select(kv => kv.Key)) if (!IdentityKeys.Contains(k)) throw new CommandException(Refused);
+        static string? Text(JsonNode? n, string key, int max) => n switch
+        {
+            null => null,
+            JsonValue v when v.TryGetValue<string>(out var t) => t.Trim() is { Length: > 0 } s ? (s.Length <= max ? s : throw new CommandException($"{key} is {max} characters at most.")) : null,
+            _ => throw new CommandException($"{key} is a text."),
+        };
+        foreach (var key in new[] { "objectType", "ifcBridgePartName" })
+            if (given.ContainsKey(key)) { if (Text(given[key], key, 255) is { } t) attrs[key] = t; else attrs.Remove(key); }
+        if (given.ContainsKey("ifcBridgePart"))
+        {
+            if (Text(given["ifcBridgePart"], "ifcBridgePart", 255) is { } part)
+            {
+                if (IfcPredefinedTypes.BridgeParts.Contains(part.ToUpperInvariant())) part = part.ToUpperInvariant();
+                else notes.Add($"„{part}” is not one of IFC 4.3's bridge parts ({string.Join(", ", IfcPredefinedTypes.BridgeParts)}): its part is written USERDEFINED, named „{part}”.");
+                attrs["ifcBridgePart"] = part;
+            }
+            else attrs.Remove("ifcBridgePart");
+        }
+        var predefined = had;
+        if (given.ContainsKey("predefinedType"))
+        {
+            predefined = Text(given["predefinedType"], "predefinedType", 64)?.ToUpperInvariant();
+            if (predefined != null && !System.Text.RegularExpressions.Regex.IsMatch(predefined, "^[A-Z][A-Z0-9_]*$"))
+                throw new CommandException($"„{predefined}” is not a predefined type (capitals, digits and _, as IFC writes them: PIERCAP, ELASTOMERIC).");
+        }
+        if (predefined == "NOTDEFINED") predefined = null;
+        if (predefined == null) return null;
+        var objectType = attrs["objectType"] is JsonValue ov ? (string?)ov : null;
+        if (predefined == "USERDEFINED" && objectType == null) throw new CommandException("A USERDEFINED predefined type is named by an objectType: give one.");
+        var (types, has) = IfcPredefinedTypes.Of(cls);
+        if (types == null) notes.Add($"Lapin's IFC writer writes {cls} as an IfcBuildingElementProxy naming it: its predefined type {predefined} is kept in Lapin, not in the file.");
+        else if (!has) notes.Add($"{cls} has no PredefinedType in IFC: {predefined} is kept in Lapin, not in the file.");
+        else if (predefined != "USERDEFINED" && !types.Contains(predefined))
+            notes.Add($"{cls} has no predefined type {predefined} in IFC4 or IFC 4.3: it is written USERDEFINED, named „{objectType ?? predefined}”.");
+        return predefined;
     }
 
     // ------------------------------------------------------------ units and placement
@@ -207,14 +287,72 @@ public static class ExternalBodies
 
     // ------------------------------------------------------------ the body
 
-    public sealed record Part(string Name, string Color, List<Vec3> Vertices, List<(int A, int B, int C)> Triangles);
+    public sealed record Part(string Name, string Color, List<Vec3> Vertices, List<(int A, int B, int C)> Triangles)
+    {
+        /// <summary>The material it is made of, as given; null: none (it draws in its element's material).</summary>
+        public MaterialSpec? Material { get; init; }
+    }
+
+    /// <summary>
+    /// A material as a program names it: a project material's id or a name (<see cref="Name"/>), and what a material it makes
+    /// says of itself: its colour, its category (<see cref="Materials.Categories"/>), what it draws as whatever its name's language
+    /// (<see cref="Lapin.Drawing.DrawsAs"/>).
+    /// </summary>
+    public sealed record MaterialSpec(string Name, string? Color = null, string? Category = null, string? DrawsAs = null);
+
+    /// <summary>A material given as text (an id or a name) or as <c>{name, color?, category?, drawsAs?}</c>; null: none given.</summary>
+    public static MaterialSpec? MaterialOf(JsonNode? n, string what)
+    {
+        switch (n)
+        {
+            case null: return null;
+            case JsonValue v when v.TryGetValue<string>(out var text): return text.Trim() is { Length: > 0 } t ? new MaterialSpec(Checked(t, what)) : null;
+            case JsonObject o:
+            {
+                var name = ((string?)(o["name"] ?? o["id"]))?.Trim() is { Length: > 0 } nm ? Checked(nm, what) : throw new CommandException($"{what}: a material is a name, or {{name, color?, category?}}.");
+                var color = (string?)o["color"] is { } c ? (System.Text.RegularExpressions.Regex.IsMatch(c, "^#[0-9a-fA-F]{6}$") ? c.ToLowerInvariant() : throw new CommandException($"{what}: a colour is #rrggbb.")) : null;
+                var category = ((string?)o["category"])?.Trim() is { Length: > 0 } cat
+                    ? Materials.Categories.FirstOrDefault(x => x.Equals(cat, StringComparison.OrdinalIgnoreCase)) ?? throw new CommandException($"{what}: „{cat}” is not a material category ({string.Join(", ", Materials.Categories)}).")
+                    : null;
+                var drawsAs = ((string?)o[Lapin.Drawing.DrawsAs.Key])?.Trim() is { Length: > 0 } da
+                    ? Lapin.Drawing.DrawsAs.Kind(da) ?? throw new CommandException($"{what}: „{da}” is not what a material draws as ({string.Join(", ", Lapin.Drawing.DrawsAs.Kinds.Select(k => k.Kind))}).")
+                    : null;
+                return new MaterialSpec(name, color, category, drawsAs);
+            }
+            default: throw new CommandException($"{what}: a material is a name, or {{name, color?, category?}}.");
+        }
+        static string Checked(string name, string what) => name.Length <= 200 ? name : throw new CommandException($"{what}: a material's name is 200 characters at most.");
+    }
+
+    /// <summary>
+    /// The project material a program names: the one of that id, else of that name, else a new one of that name (its colour the
+    /// one given). What it says of itself (its category, what it draws as) a material that says nothing of it takes; one that says otherwise keeps
+    /// its own, as the person set it, and a note says so.
+    /// </summary>
+    static string Resolve(ICommandContext ctx, MaterialSpec spec, List<string> notes)
+    {
+        var m = ctx.Model.Get(spec.Name) is { Class: IfcClass.Material } byId ? byId : Materials.Ensure(ctx, spec.Name, spec.Color);
+        var attrs = m.CloneAttrs();
+        var changed = false;
+        foreach (var (key, value) in Given(spec))
+        {
+            if (value == null) continue;
+            if (attrs[key] is not JsonValue had) { attrs[key] = value; changed = true; }
+            else if (!string.Equals((string?)had, value, StringComparison.OrdinalIgnoreCase) && !notes.Any(n => n.StartsWith($"„{m.Name}” keeps its {key}", StringComparison.Ordinal)))
+                notes.Add($"„{m.Name}” keeps its {key} „{(string?)had}” (the project's; not „{value}”).");
+        }
+        if (changed) ctx.Replace(m.With(attrs: attrs));
+        return m.Id;
+    }
+
+    static IEnumerable<(string Key, string? Value)> Given(MaterialSpec spec) => [("category", spec.Category), (Lapin.Drawing.DrawsAs.Key, spec.DrawsAs)];
 
     /// <summary>A body read and checked: its parts, whether it is closed, its triangles, what was said of it.</summary>
     public sealed record Body(IReadOnlyList<Part> Parts, bool Closed, int Triangles, IReadOnlyList<string> Notes);
 
     /// <summary>
     /// A body as given: <c>{positions, indices}</c> (a mesh), <c>{faces: [{outer, holes?}]}</c> (planar polygons, points
-    /// [x, y, z]), or <c>{parts: [{name?, color?, …one of those}]}</c>. Refused, saying why, when it is not one.
+    /// [x, y, z]), or <c>{parts: [{name?, color?, material?, …one of those}]}</c>. Refused, saying why, when it is not one.
     /// </summary>
     public static Body Read(JsonNode? n, double scale = 1)
     {
@@ -234,7 +372,7 @@ public static class ExternalBodies
             total += t.Count;
             if (total > MaxTriangles) throw new CommandException($"A body has at most {MaxTriangles:N0} triangles.");
             if (t.Count == 0) throw new CommandException($"{name} has no triangle with an area.");
-            parts.Add(Weld(name, color, v, t));
+            parts.Add(Weld(name, color, v, t) with { Material = MaterialOf(p["material"], name) });
         }
         var closed = parts.All(IsClosed);
         var notes = new List<string>();
@@ -429,9 +567,22 @@ public static class ExternalBodies
     {
         public bool Drives(IModelView m, Entity e) => IsOwned(e);
 
+        /// <summary>
+        /// element.update: refused, unless it changes only what the element is in IFC (<see cref="IdentityKeys"/>: its predefined type,
+        /// object type and bridge part), which is set here, checked as element.createBody checks it.
+        /// </summary>
         public void Before(ICommandContext ctx, DrivenEdit edit, DrivenOutcome outcome)
         {
-            if (edit.Command == "element.update") throw new CommandException(Refused);
+            if (edit.Command != "element.update") return;
+            if (edit.Args["attrs"] is not JsonObject values || values.Count == 0 || values.Any(kv => !IdentityKeys.Contains(kv.Key))) throw new CommandException(Refused);
+            foreach (var id in edit.Ids)
+            {
+                var e = ctx.Model.Get(id)!;
+                var attrs = e.CloneAttrs();
+                var predefined = IfcIdentity(e.Class, e.PredefinedType, attrs, values, []);
+                ctx.Replace(new Entity(e.Id, e.Class, e.Name, attrs, predefined));
+                outcome.Handled.Add(id);
+            }
         }
     }
 }
