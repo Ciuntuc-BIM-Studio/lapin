@@ -40,7 +40,7 @@ const ADVANCED_MODEL_SECTIONS = new Set([
 export function propsTabOf(sectionId: string): PropsTab {
   const k = sectionId.toLowerCase();
   if (VIEW_SECTIONS.has(sectionId) || k.includes('view') || k.includes('graphic') || k.includes('hatch') || k.includes('symbol') || k.includes('callout') || k.includes('titleblock')) return 'view';
-  if (PLAN_SECTIONS.has(sectionId) || k.includes('phase') || k.includes('cost') || k.includes('plan') || k.includes('quant') || k.includes('sched') || k.includes('4d') || k.includes('5d')) return 'plan';
+  if (PLAN_SECTIONS.has(sectionId) || k.includes('phase') || k.includes('cost') || (k.includes('plan') && !k.includes('plant') && !k.includes('plane')) || k.includes('quant') || k.includes('sched') || k.includes('4d') || k.includes('5d')) return 'plan';
   if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif') || k.includes('ifc')) return 'data';
   return 'model';
 }

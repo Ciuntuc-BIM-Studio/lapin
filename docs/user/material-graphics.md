@@ -68,7 +68,7 @@ Lapin ships real-size patterns: facing brick in three formats (240 × 63, 240 ×
 
 ### Hatch origin
 
-A real-size pattern starts its courses at the element's base, so the bricks of one wall run on into the next. To start them elsewhere, select the element: **Hatch origin** in the properties panel takes two lengths, along the element and up from its base, and **automatic** is the base.
+A real-size pattern starts its courses at the element's base, so the bricks of one wall run on into the next. To start them elsewhere, select the element: **Hatch origin** in the properties panel (its **2D / View** tab) takes two lengths, along the element and up from its base, and **automatic** is the base.
 
 ![The hatch origin row in the properties panel](shots/hatch-origin-panel.webp)
 

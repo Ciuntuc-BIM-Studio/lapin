@@ -297,7 +297,7 @@ Select several elements (Shift-click, or drag a box) and the properties panel sh
 
 The top of the properties panel stays put while its fields scroll: the element's class and name, its mark, **Filter properties**, and three quick actions, **Match properties (MA)**, **Isolate selection** and **Select similar**. Tabs down its side sort what it shows:
 
-- **Model (3D)**: the element's own sections, **Dimensions** (with a small drawing naming them for walls, doors, windows and floors), **Placement**, **Type parameters**, and what fewer need under **Advanced** (folded at first).
+- **Model (3D)**: the element's own sections, **Dimensions** (with a small drawing naming them for walls, doors, windows and floors), **Placement**, **Type parameters**, and what fewer need under **Advanced** (folded at first: **Join automatically**, **Array**, **Group**, lights).
 - **2D / View**: how the view in front draws it: **Graphics in view**, **Hatch origin**, a view's own settings. A view selected opens on this tab.
 - **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
 - **4D / 5D**: phases, planning, quantities and cost.
