@@ -10,8 +10,8 @@ The **Structure** tab holds the frame and the foundations.
 
 ## Frame
 
-- **Column** (<kbd>CL</kbd>): click where it stands. A column runs from its level to the level above.
-- **Beam** (<kbd>BM</kbd>): click its two ends; with **Arc** in the command line's bar (**Line** / **Arc**), click its two ends, then a point the arc passes through. **Curved beam** (<kbd>BC</kbd>) starts the Beam tool already set to **Arc**.
+- **Column** (<kbd>CL</kbd>): click where it stands. A column runs from its level to the level above. **Base offset** in the tool's bar sets, before you place, where the base of the columns stands from their level: 0 stands it on the level, a negative value lowers it (into a footing, say); it is the same field as **Base offset** in Properties, takes the project's units and is kept on this computer. As with the Properties field, the column keeps its height, so its top moves by the same offset; to keep the top on the level above, give it its own **Height** in Properties or attach its top.
+- **Beam** (<kbd>BM</kbd>): click its two ends; with **Arc** in the command line's bar (**Line** / **Arc**), click its two ends, then a point the arc passes through. **Curved beam** (<kbd>BC</kbd>) starts the Beam tool already set to **Arc**. **Top offset** in the tool's bar sets, before you place, where the top of the beams stands from the top of their level (where the level above starts): 0 puts it there, a negative value lowers it; it is the same field as **Top offset** in Properties, takes the project's units and is kept on this computer.
   A beam hangs from the level above: its top is at the top of its level (the level's **Top level**, where the level above starts). **Properties → Placement → Top offset (from the level above)** moves it from there: 0 keeps its top on the level above, −50 lowers it 50 mm; **Top elevation** shows where its top is above ±0.00, and you can type that instead. If a beam is not where you expect, check the heights of the levels first ([Levels](levels.md)).
 - **Columns at grid** places a column at every crossing of the grid axes. To draw the axes, use **Annotate → Grid axis** (<kbd>GR</kbd>).
 

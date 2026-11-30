@@ -82,7 +82,10 @@ public sealed class StructureModule : ILapinModule
             // {section: a catalogue name} without a type: the project's column type of that section, else a new one (as Steel's column tool makes).
             var type = a["typeId"] == null && (string?)a["section"] is { Length: > 0 } sectionName ? ColumnTypes.ColumnTypeOf(ctx, sectionName)
                 : Place.TypeFor(ctx, a, IfcClass.ColumnType, () => Columns.DefaultType(ctx));
-            var c = new Entity(ctx.NewId(), IfcClass.Column, type.Name, new JsonObject { ["at"] = Place.Json2(Place.P(a, "x", "y")), ["rotation"] = Json.Number(a["rotation"]) ?? 0 }, "COLUMN");
+            var attrs = new JsonObject { ["at"] = Place.Json2(Place.P(a, "x", "y")), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
+            // The Column tool's Base offset (report #185), as Properties keeps it; 0 or none stores nothing, as before.
+            if (Json.Number(a["baseOffset"]) is { } bo && bo != 0) attrs["baseOffset"] = bo;
+            var c = new Entity(ctx.NewId(), IfcClass.Column, type.Name, attrs, "COLUMN");
             ctx.Add(c);
             Spatial.Contain(ctx, storey.Id, c.Id);
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, c.Id);

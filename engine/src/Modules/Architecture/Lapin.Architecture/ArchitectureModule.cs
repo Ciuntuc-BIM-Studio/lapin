@@ -803,6 +803,25 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return new JsonObject { ["updated"] = stored, ["lost"] = lost };
         });
 
+        // A room's finish hatch started at its lowest left corner (report #183), as the view (a plan, maybe turned) shows it:
+        // {id | ids, view?} → null; sets each room's hatchOrigin (element.setHatchOrigin moves it on), one undo step.
+        r.Command("roomHatchOriginAtCorner", "Hatch origin at the room's corner", (ctx, a) =>
+        {
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Name the room (id or ids).");
+            var turn = (string?)a["view"] is { Length: > 0 } vid && Views.Find(ctx.Model, vid) is { } view ? Views.Turn(ctx.Model, view) : 0;
+            foreach (var id in ids)
+            {
+                var room = Spatial.Require(ctx.Model, id, Rooms.Class);
+                if (Rooms.Live(room, ctx.Model, ctx.Services) is not { } o || o.Outer.Count < 3) throw new CommandException("The room has no outline to start its hatch at.");
+                var origin = Rooms.CornerOrigin(o, turn);
+                var attrs = room.CloneAttrs();
+                attrs[HatchOrigins.Key] = new JsonArray(Math.Round(origin.X, 6), Math.Round(origin.Y, 6));
+                ctx.Replace(room.With(attrs: attrs));
+            }
+            return null;
+        });
+
         // ------------------------------------------------------------ roofs
         r.Class(RoofClass = new(IfcClass.Roof, "Roof",
         [

@@ -5,7 +5,7 @@
  * after the selection's, so the menu's other providers stay as they are.
  */
 
-import { Eye, EyeOff, Focus, ListFilter, Paintbrush, RotateCcw, ScanEye } from 'lucide-react';
+import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye } from 'lucide-react';
 import { createElement } from 'react';
 import { useUi } from '../app/store';
 import { hiddenInView, hideInView, hideTemporarily, isolateTemporarily, resetTemporarily, tempOf, toggleReveal, unhideInView } from '../viewport/viewTemporary';
@@ -33,5 +33,6 @@ export function viewHideItems(viewId: string | null): MenuItem[] {
   if (kept.length || t.reveal) items.push({ label: 'Reveal hidden', icon: icon(ScanEye), checked: t.reveal, onSelect: () => toggleReveal(viewId) });
   if (t.reveal && selected.some((id) => kept.includes(id))) items.push({ label: 'Unhide in view', icon: icon(Eye), onSelect: () => void unhideInView(viewId) });
   items.push({ label: 'Quick select…', icon: icon(ListFilter), onSelect: () => useUi.setState({ dialog: 'quickSelect' }) });
+  items.push({ label: 'Find by GlobalId…', icon: icon(Hash), onSelect: () => useUi.setState({ dialog: 'findById' }) });
   return items;
 }
