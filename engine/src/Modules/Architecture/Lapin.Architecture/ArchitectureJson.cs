@@ -16,6 +16,7 @@ namespace Lapin.Architecture;
 [JsonSerializable(typeof(JoineryFrame))]
 [JsonSerializable(typeof(JoinerySash))]
 [JsonSerializable(typeof(JoineryProfile))]
+[JsonSerializable(typeof(JoineryRepresentations))]
 [JsonSerializable(typeof(LintelRule))]
 [JsonSerializable(typeof(LintelProduct))]
 [JsonSerializable(typeof(StairSpec))]

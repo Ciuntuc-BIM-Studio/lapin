@@ -87,6 +87,7 @@ const WallProfileDialog = lazyPart(() => import('./WallProfileDialog').then((m) 
 const GateTypesDialog = lazyPart(() => import('./gates/GateTypesDialog').then((m) => m.GateTypesDialog), { title: 'Gate types' });
 const WallTypesDialog = lazyPart(() => import('./WallTypesDialog').then((m) => m.WallTypesDialog), { title: 'Wall types' });
 const JoineryDialog = lazyPart(() => import('./JoineryDialog').then((m) => m.JoineryDialog), { title: 'Doors and windows' });
+const JoineryStylesDialog = lazyPart(() => import('./JoineryStylesDialog').then((m) => m.JoineryStylesDialog), { title: 'Door and window styles' });
 const SlabTypesDialog = lazyPart(() => import('./SlabTypesDialog').then((m) => m.SlabTypesDialog), { title: 'Floor types' });
 const RoofDialog = lazyPart(() => import('./RoofDialog').then((m) => m.RoofDialog), { title: 'Roof' });
 const BalconyDialog = lazyPart(() => import('./BalconyDialog').then((m) => m.BalconyDialog), { title: 'Balcony' });
@@ -590,6 +591,8 @@ const bayWindowPart: ToolDef = {
   },
 };
 const joineryTypes: ToolDef = { id: 'architecture.joineryTypes', label: 'Doors & windows', icon: Settings2, run: () => useUi.setState({ dialog: 'joinery' }) };
+/** The door and window type manager (forum topic 313, decision 943): classification and plan symbols by level of development. */
+const joineryStyles: ToolDef = { id: 'architecture.joineryStyles', label: 'Door & window styles', icon: Settings2, run: () => useUi.setState({ dialog: 'joineryStyles' }) };
 /**
  * A floor: click its corners, then the first one again (or Enter); its bar draws it as a rectangle, a circle, a polygon whose
  * edges may be arcs (Space), or inside the walls clicked in (forum topic 97).
@@ -778,7 +781,7 @@ const underStairSchedule: ToolDef = {
 const slabTypes: ToolDef = { id: 'architecture.slabTypes', label: 'Floor types', icon: Layers3, run: () => useUi.setState({ dialog: 'slabTypes' }) };
 /** All architecture building element type managers gathered into one Ribbon dropdown (forum topic 296). */
 const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElementTypes', 'Building element types', Layers3, [
-  wallTypes, slabTypes, joineryTypes, curtainTypes, sunshadeTypes, windowSillSchedule, stairTypes, ceilingTypes, skirtingTypes,
+  wallTypes, slabTypes, joineryTypes, joineryStyles, curtainTypes, sunshadeTypes, windowSillSchedule, stairTypes, ceilingTypes, skirtingTypes,
 ]);
 /** Secondary wall tools dropdown (forum topic 296: selecting an item makes it the active tool). */
 const wallSecondaryTools: ToolDef = pulldownTool('architecture.wallTools', 'Wall from solids', wallFromSolids.icon, [
@@ -867,7 +870,7 @@ const architecture: LapinModule = {
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, roof: RoofDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, roof: RoofDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
   grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {

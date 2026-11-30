@@ -35,7 +35,8 @@ import { withThresholdOffset, withThresholdWidth, type Threshold } from './joine
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
 import { GARAGE_LABELS, GARAGE_OPERATIONS, garageName, garageOf, sizeLabel, withGarageKind, type Garage, type GarageOperation } from './garageDoors';
 import { TypeListActions, endsOf } from '../../shell/TypeListActions';
-import { typeToEdit } from '../../shell/typeToEdit';
+import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
+import { familyOf, offeredOperations, useJoineryTaxonomy, type JoineryClass, type Representations } from './joineryTaxonomy';
 
 interface Panel { col: number; row: number; operation: string; colSpan?: number; rowSpan?: number; glazed?: boolean; infill?: string | null }
 /** A profile system's finer shapes (decision 370): the frame's rebate, the sash lapping over it, glazing beads, a drip. */
@@ -99,6 +100,9 @@ interface Spec {
   frameless?: Frameless | null;
   /** A garage door's settings (topic #48, decision 530), on a door whose panel is a garage door's operation. */
   garage?: Garage | null;
+  /** Its classification of its own and its plan symbols by LOD (decision 943), set in Door and window styles; kept as they are here. */
+  classification?: JoineryClass | null;
+  representations?: Representations | null;
 }
 /** How a frameless leaf is held (pivots with patch fittings, or glass hinges), the glass's thickness, the gaps round it and under a leaf. */
 interface Frameless { fixing: 'pivot' | 'hinges' | 'floor-spring'; glass: number; gap: number; floor: number;
@@ -887,6 +891,7 @@ export function JoineryDialog() {
     garage?: { sizes?: GarageSize[] };
     profileSystems?: Record<string, { frame: Spec['frame']; sash: Spec['sash']; profile: Profile }> } | undefined;
   const bayStyles = info?.catalogs['architecture.bayStyles'] as unknown as { spec: Spec }[] | undefined;
+  const taxonomy = useJoineryTaxonomy();
   const [editing, setEditing] = useState<string | null>(typeToEdit('joinery') ?? types[0]?.id ?? null);
   // What a new type starts from (a new object each time New door or New window is clicked, so the editor reloads).
   const [fresh, setFresh] = useState<{ kind: 'door' | 'window'; bay?: boolean; preset?: string }>({ kind: 'window' });
@@ -957,8 +962,10 @@ export function JoineryDialog() {
   const setDetails = (patch: Partial<Details>) => set({ details: { ...details, ...patch } });
   // Door leaves and window sashes in one frame, for both kinds (forum topic 34): a leaf makes it a door, sashes alone a window.
   // A bay window stays a window; frameless glass keeps its own.
-  const operations = spec.frameless ? (spec.kind === 'door' ? FRAMELESS_DOOR_OPS : ['fixed'])
+  const every = spec.frameless ? (spec.kind === 'door' ? FRAMELESS_DOOR_OPS : ['fixed'])
     : spec.bay ? catalog.windowOperations : ['fixed', ...catalog.doorOperations, ...catalog.windowOperations.filter((o) => o !== 'fixed')];
+  // A type classified as its own (decision 943) is offered its family's operations, and those its panels have.
+  const operations = offeredOperations(every, spec.classification ? familyOf(taxonomy, spec.kind, spec.classification.family) : undefined, spec.panels.map((p) => p.operation));
   // What the engine makes of it: a fresh type follows (a window given a leaf becomes a door); a saved one keeps its class.
   const kind = preview?.kind ?? kindOf(spec);
   const kindChanges = Boolean(editing) && kind !== spec.kind;
@@ -1055,6 +1062,10 @@ export function JoineryDialog() {
             <div className="joinery-form">
               <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
               <label className="field-line"><span className="eyebrow">Mark</span><input value={spec.mark} onChange={(e) => set({ mark: e.target.value })} /></label>
+              {editing && <div className="field-line"><span className="eyebrow">Classification</span>
+                <button type="button" className="btn small" data-action="joinery-open-styles" title="Category, type and subtype, plan symbols by level of development"
+                  onClick={() => openTypeDialog('joineryStyles', editing)}>Styles…</button>
+                <span className="muted small">{spec.classification?.subtype ?? spec.classification?.family ?? 'Worked out from the panels'}</span></div>}
               <Mm label="Width" value={spec.width} onChange={(v) => set({ width: v })} />
               <Mm label="Height" value={spec.height} onChange={(v) => set({ height: v })} />
               {spec.kind === 'window' && <Mm label="Sill" value={spec.sillHeight} onChange={(v) => set({ sillHeight: v })} />}

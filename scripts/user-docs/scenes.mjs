@@ -2043,6 +2043,37 @@ export const scenes = [
     },
   },
   {
+    // Door and window styles (forum topic 313, decision 943): a type's classification kept apart from its geometry, and a
+    // plan symbol of the user's at LOD 100 beside Lapin's at 200 and 300, previewed by the engine.
+    id: 'joinery-style-manager',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const door = (await t.nodes()).find((n) => n.type === 'IfcDoorType');
+      t.expect(door, 'the house has a door type');
+      const sym = await t.cmd('symbols.create', { name: 'Door, massing', def: { scale: 'model', category: 'other', items: [
+        { type: 'rect', x: -450, y: 0, w: 900, h: 900 },
+      ] } });
+      await t.cmd('architecture.setJoineryStyle', { id: door.id, representations: { plan: [{ name: 'Massing', symbol: sym.id, lods: [100] }] } });
+      await t.tool('architecture.joineryStyles');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator(`[data-style-type="${door.name}"]`).click();
+      await t.wait(500);
+      await dialog.locator('select[data-field=style-subtype]').selectOption('D-05');
+      await dialog.locator('select[data-field=style-operation-mode]').selectOption('automatic');
+      await dialog.locator('[data-action=style-apply]').click();
+      await t.wait(800);
+      const after = (await t.nodes()).find((n) => n.id === door.id);
+      t.expect(after?.props?.spec?.classification?.subtype === 'D-05', 'the door type keeps its own classification');
+      t.expect(await dialog.locator('[data-preview-lod="100"] figcaption').innerText().then((x) => x.includes('Massing')), 'LOD 100 draws the user\'s symbol');
+      await t.shot('joinery-style-manager', { of: '.dialog', pad: 0 });
+      // A door opening has no operation mode: the field goes.
+      await dialog.locator('select[data-field=style-family]').selectOption('opening');
+      t.expect(await dialog.locator('select[data-field=style-operation-mode]').count() === 0, 'an opening has no operation mode');
+    },
+  },
+  {
     id: 'window-dressings',
     async run(t) {
       await t.fresh();

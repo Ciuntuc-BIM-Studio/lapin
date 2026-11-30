@@ -317,6 +317,20 @@ They are the type’s parameters: the door and window schedules show each as a r
 
 **Parameters · in schedules**, at the bottom of the configurator, holds the type's own parameters: **+ Fire rating** (kept in IFC's Pset_DoorCommon or Pset_WindowCommon as FireRating), **+ Manufacturer**, **+ Product code**, **+ Website**, or any parameter you name. The type's doors and windows inherit them, and each one becomes a row of the joinery schedules: see [Schedules and charts](schedules.md).
 
+### Door and window styles: classification and plan symbols
+
+**Architecture → Types → Door & window styles** (or **Styles…** beside the mark in the configurator) lists the project's door and window types by **Category** (door, window, assembly, curtain wall) and **Type** (hinged and swinging, pivot, sliding, pocket, folding, specialty, opening for doors; fixed, casement, awning, hopper, sliding, pivot, double hung, specialty, opening for windows). For the type you pick:
+
+- **Classification**: its category, type, **Subtype** (a code such as D-01 *Single swing*, D-24 *Multi-panel sliding*, W-12 *Tilt-and-turn*) and **Operation** (manual or automatic / motorised). A type you have not classified is worked out from its panels (a door with one swinging leaf is D-01, a garage door D-51, the default window W-12), and follows them when they change. Once you choose a field the classification is the type's own: changing the panels later does not change it. **Work it out from the panels** gives it back. What does not apply to a type is not shown: a door opening or a fixed window has no operation, and the configurator offers a type of its own classification only its family's panel operations (a sliding door's leaves, no swinging ones), keeping those its panels already have.
+- **Plan symbols**: Lapin draws its own symbol at every level of development. **Add plan symbol** names one of your saved symbols (**Lapin's symbol** for none) and the levels it is for: **LOD 100**, **LOD 200**, **LOD 300** (300 stands for 350 and 400 too). A view at that level draws your symbol at each door or window of the type, at the opening's middle on the wall's centre line, the symbol's top towards the side the door opens to, mirrored with the element's hand and side; **Fit to width** stretches it along the wall to the opening. Nothing is remodelled: set a view's level of development (View → View settings, or the head of Visibility / Graphics) and its plans switch. A symbol you delete leaves Lapin's in its place.
+- The preview draws the plan the engine makes at LOD 100, 200 and 300 as the type is saved.
+
+**Apply** saves the classification and the symbols in one undo step; **Edit geometry…** opens the type in the configurator.
+
+![Door and window styles: a door classified D-05, its plan at LOD 100 drawn by the user's symbol](shots/joinery-style-manager.webp)
+
+In IFC a type you classified carries `Category`, `Family`, `ClassificationCode` and `OperationMode` in `Lapin_Joinery`, and its doors and windows `HasDrive` in `Pset_DoorCommon` or `Pset_WindowCommon` (true when automatic); a revolving door (D-50) is written with the OperationType `REVOLVING`. A type left to be worked out exports as before.
+
 ## Sunshades
 
 **Architecture → Sunshade** (<kbd>SN</kbd>) puts a sunshade on the door or window you click: sized to its opening, past its jambs, over its head or across it, and it follows the window when it moves. **Sunshade along a facade** takes two points: on a wall it runs along that wall's exterior face, anywhere else along the line, out to its right. The bar of both tools picks the type, or a style a new type is made from.
