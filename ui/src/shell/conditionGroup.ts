@@ -23,6 +23,8 @@ export const FACETS: [string, string][] = [
   ['@group', 'Group'], ['@link', 'Linked file'], ['@phase', 'Phase created'], ['@demolished', 'Phase demolished'], ['@predefinedType', 'Predefined type'],
   // Whether it bears load, yes or no (the Structural tick, else the rule; docs/plan-structural-usage.md).
   ['@structural', 'Structural'],
+  // Its GlobalId (issue #160): a checker's report pasted into "is one of", one id a line.
+  ['@globalId', 'GlobalId'],
 ];
 export const TEXT_FACET = '@text:';
 export const isTextFacet = (field: string) => field.startsWith(TEXT_FACET);
