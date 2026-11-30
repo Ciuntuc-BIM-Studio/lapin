@@ -11,7 +11,7 @@ namespace Lapin.Platform;
 public static partial class LapinContract
 {
     public const int Major = 1;
-    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 944).</summary>
+    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 952).</summary>
     public const int Minor = 1;
 
     /// <summary>"1.0": what <c>extensions.modules</c> tells the interface.</summary>

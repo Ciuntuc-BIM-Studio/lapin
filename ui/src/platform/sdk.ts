@@ -9,7 +9,7 @@
  * exports for extensions (`LapinModule.exports`) and that export's `api` number. Call `module` inside the plug-in's
  * functions and components, not while it loads: the plug-ins load before the module list is complete.
  *
- * 1.1 (decision 944) adds what a connector to another service needs, measured on the Converge IFC extension: `call` (the
+ * 1.1 (decision 952) adds what a connector to another service needs, measured on the Converge IFC extension: `call` (the
  * engine's own calls, failures thrown), `isDesktop`, `pickPath`, `projectTitle`, `notifyProblem`, the progress overlay
  * (`beginProgress`, `endProgress`), `openIfcImport` (a file on this computer into the Import IFC dialog) and the desktop's
  * secure store (`readSecret`, `writeSecret`, `deleteSecret`). A plug-in's File-menu entries are its module's `fileActions`.

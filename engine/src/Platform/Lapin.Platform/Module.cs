@@ -79,7 +79,7 @@ public interface IModuleRegistry
     /// <summary>
     /// A query or command of this module no guest of a shared session may call, by its name, or a namespace of them ending in
     /// "." ("convergeifc."): what speaks for the host (their account on another service) or reads and writes their disk. The
-    /// dispatcher refuses it to a guest as it refuses EngineDispatcher.HostOnlyQueries (contract 1.1, decision 944).
+    /// dispatcher refuses it to a guest as it refuses EngineDispatcher.HostOnlyQueries (contract 1.1, decision 952).
     /// </summary>
     void HostOnly(string name);
 }

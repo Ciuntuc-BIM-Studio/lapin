@@ -879,7 +879,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     public static readonly string[] HostOnlyQueries = ["graphs.", "speckle.", "archicad.", "references.scan"];
 
     /// <summary>
-    /// Whether a call names a query or command a module keeps to the host (<see cref="IModuleRegistry.HostOnly"/>, decision 944: an
+    /// Whether a call names a query or command a module keeps to the host (<see cref="IModuleRegistry.HostOnly"/>, decision 952: an
     /// extension's, which this list cannot name): a <c>doc.query</c>'s name, a <c>doc.execute</c>'s command or a step of its batch.
     /// </summary>
     public static bool HostOnlyByModule(string method, JsonObject p, ModuleCatalog catalog)

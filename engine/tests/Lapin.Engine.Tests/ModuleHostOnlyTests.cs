@@ -6,7 +6,7 @@ using Lapin.Protocol;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// A module keeps its queries and commands to the host (<see cref="IModuleRegistry.HostOnly"/>, contract 1.1, decision 944): an
+/// A module keeps its queries and commands to the host (<see cref="IModuleRegistry.HostOnly"/>, contract 1.1, decision 952): an
 /// extension's connector to another service, whose account is the host's, says so itself instead of being named in
 /// EngineDispatcher.HostOnlyQueries.
 /// </summary>

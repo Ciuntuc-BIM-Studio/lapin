@@ -1,5 +1,5 @@
 /**
- * A module's own File-menu entries (`LapinModule.fileActions`, decision 944): an extension's connector puts File → Collaborate →
+ * A module's own File-menu entries (`LapinModule.fileActions`, decision 952): an extension's connector puts File → Collaborate →
  * Converge IFC: Send… there, after the menu's own entries, without the shell naming it.
  */
 

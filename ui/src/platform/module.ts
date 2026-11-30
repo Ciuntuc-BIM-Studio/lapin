@@ -406,7 +406,7 @@ export interface FileAction {
 export type FileMenuSection = 'import' | 'export' | 'collaborate';
 
 /**
- * A File-menu entry a module adds (decision 944: an extension's connector, File → Collaborate → Converge IFC: Send…), after
+ * A File-menu entry a module adds (decision 952: an extension's connector, File → Collaborate → Converge IFC: Send…), after
  * the menu's own entries of that submenu. Its id is the module's (`convergeifc.send`); an id the menu has already is left out.
  */
 export interface ModuleFileAction extends FileAction { section: FileMenuSection }

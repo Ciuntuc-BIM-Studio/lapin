@@ -357,7 +357,7 @@ const SECRET_SERVICE: &str = "Lapin";
 /// The kinds of secret kept: a key starts with one of these (`speckle:https://app.speckle.systems`).
 const SECRET_KINDS: &[&str] = &["speckle:"];
 
-/// An extension's secrets (`@lapin/sdk` 1.1, readSecret; decision 944): `ext:<module id>:<name>`, the module id in
+/// An extension's secrets (`@lapin/sdk` 1.1, readSecret; decision 952): `ext:<module id>:<name>`, the module id in
 /// lowercase letters, digits, dots and hyphens, so they never take the name of one of SECRET_KINDS.
 const EXTENSION_SECRET: &str = "ext:";
 

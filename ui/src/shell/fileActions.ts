@@ -1,7 +1,7 @@
 /**
  * The File menu's actions, each with a stable id (file.save), in the menu's sections: what the menu draws and what a
  * module may replace (`replaces.fileActions`, docs/overrides.md) or add to its Import, Export and Collaborate submenus
- * (`fileActions`, decision 944). The keyboard's New, Open, Save and Save as run the
+ * (`fileActions`, decision 952). The keyboard's New, Open, Save and Save as run the
  * same actions, replaced or not.
  */
 
@@ -110,7 +110,7 @@ export const HOST_SECTIONS: FileSection[] = [
 const SUBMENU: Record<FileMenuSection, string> = { import: 'Import', export: 'Export', collaborate: 'Collaborate' };
 
 /**
- * The File-menu entries the modules add (`LapinModule.fileActions`, decision 944), in load order: one whose id the menu or
+ * The File-menu entries the modules add (`LapinModule.fileActions`, decision 952), in load order: one whose id the menu or
  * an earlier module has already, or whose section is not a submenu, is left out (an extension never breaks the menu).
  */
 export function moduleFileActions(mods: readonly LapinModule[], base: readonly FileAction[] = baseFileActions()): ModuleFileAction[] {
