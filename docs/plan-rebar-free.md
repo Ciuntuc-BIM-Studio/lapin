@@ -14,11 +14,12 @@ Asked on GitHub #169 (buildsmart888, "native 3D free-form rebar with editable ce
 ## What the user decided (30.11.2026)
 
 1. A bar as a **model element of its own**, with an editable 3D centreline, is **free and open**, in the open `rebar` module (MIT, this repository). No dependency on `rebar-pro`.
-2. Decision 402's boundary moves: what stays premium, if anything, is listed as options below for the user to choose (§ "What may stay premium").
+2. Decision 402's boundary moves by one step: **option A** (answer of 30.11.2026, § "What stays premium").
+3. The bar is an **`IfcReinforcingBar` directly** (Q2), model bars are drawn in plans and sections **from LOD 300** (Q3), and **`rebar.toModel` replaces the drawn bar** (Q4).
 
 ## The element
 
-`IfcReinforcingBar`, a Lapin model element (`Kind: element`, not an annotation), class `LapinFreeBar` only if the platform needs a Lapin class name; the IFC class is `IfcReinforcingBar` with its type `IfcReinforcingBarType` later.
+`IfcReinforcingBar` directly (decided 30.11.2026, IFC-native rule): a Lapin model element (`Kind: element`, not an annotation) whose class is the IFC class, with no Lapin class name in between; its type `IfcReinforcingBarType` later.
 
 | Attribute | Meaning |
 |---|---|
@@ -43,10 +44,10 @@ Derived on every ask, never stored (standing principle): the filleted centreline
 
 ## Relation to what exists
 
-- **Rebar3D (decision 402) stays** as it is: the 2D bars of Rebar 2D are annotations, drawn on sheets, placed in space as a picture. A command **`rebar.toModel {id}`** (S6) turns a drawn bar into a model bar with the same mark, shape and count (its `Rebar3D` positions as control polygons), so a drawn bar can become a real one; the reverse is not offered (a model bar is shown in views by projection, S4).
+- **Rebar3D (decision 402) stays** as it is: the 2D bars of Rebar 2D are annotations, drawn on sheets, placed in space as a picture. A command **`rebar.toModel {id}`** (S6) turns a drawn bar into a model bar with the same mark, shape and count (its `Rebar3D` positions as control polygons) and **replaces it** (decided 30.11.2026): the drawn bar is deleted in the same undo step, the model bar keeps its mark and schedule row, and the view it was drawn on shows the model bar by projection (S4) with the same label style, so the sheet keeps its picture. The reverse is not offered.
 - **Studio sweep stays** a general solid. It is not the bar's engine: the bar's body is built by the rebar module from its own attributes, so the reinforcement identity never depends on a Studio body. "Bar from a path" (S2) accepts a Studio sketch edge or a drafted curve as input and copies its points; it does not keep a link.
 - **The schedule** (`RebarSchedule`): one schedule for drawn bars, type stirrups and model bars, by mark; a mark used by a drawn and a model bar with different Ø or length is the same conflict as today.
-- **Visibility**: the Rebar category and its subcategories (decision 728, `longitudinal`, `stirrups`, `sets`) govern model bars too, with a new subcategory `free` if the user wants it apart; hidden by default in 3D (decision 403). LOD: model bars drawn in plans and sections from LOD 300 or 400 (the linked bars' rule, decision 404) — to be chosen by the user (question Q3).
+- **Visibility**: the Rebar category and its subcategories (decision 728, `longitudinal`, `stirrups`, `sets`) govern model bars too, with a new subcategory `free` if the user wants it apart; hidden by default in 3D (decision 403). LOD: model bars are drawn in plans and sections **from LOD 300** (decided 30.11.2026); linked bars keep 400 (decision 404), so a view at LOD 300 shows the project's own model bars but not a linked model's.
 - **IFC import**: an imported `IfcReinforcingBar` whose body is a swept disk on a polyline or indexed polycurve can be **recognised** as a native bar (an `IIfcRecognizer` for bars) when its geometry is reproduced within 1 mm (`RecognitionFidelity`); otherwise it stays a reference, as today (S8, optional).
 
 ## Stages (tests first in each)
@@ -64,20 +65,22 @@ Derived on every ask, never stored (standing principle): the filleted centreline
 
 **First stage to implement: S1** (engine only, Opus), with #169's example as the golden test. S1 + S5 + S6 already answer the issue's acceptance check (editable non-planar bar, schedule, save/reopen, IFC identity) if S2–S3 are reduced to typed points and a minimal grip; S4 next.
 
-## What may stay premium (for the user to choose)
+## What stays premium
 
-The user decided free-form bars are free; the rest of decision 402's premium list is open again. Options:
+**Decided 30.11.2026: option A.** The options as they were put:
 
 - **A.** Everything about single bars and sets is free (S1–S8); premium keeps only the **generation from types** (beams, slabs, footings, stairs reinforced from their type's parameters and regenerated), the **optimisers** (cut lengths, waste) and the **section configurators**. Closest to decision 402 with the line moved by one step. *Recommended.*
 - **B.** S1–S6 free; S7 (sets on surfaces) and S8 (host-driven cover) premium, with generation, optimisers and configurators.
 - **C.** All reinforcement modelling free; premium only for fabrication outputs beyond BVBS (machine formats, bending-shop integrations) and the optimisers.
 
-## Questions for the user
+## The user's answers (30.11.2026)
 
-- Q1. Which option above (A recommended).
-- Q2. The IFC class name inside Lapin: `IfcReinforcingBar` directly (the bar is an IFC element like a wall) or a Lapin class name exported as it (recommended: `IfcReinforcingBar`, IFC-native rule).
-- Q3. From which LOD plans and sections draw model bars (300 or 400; linked bars are at 400).
-- Q4. Whether `rebar.toModel` replaces the drawn bar or keeps it as a view of the model bar (recommended: replace, the drawn bar's view keeps a projection).
+- Q1. **A**: single bars and sets (S1–S8) free and open; premium keeps only generation from types, the optimisers and the section configurators.
+- Q2. **`IfcReinforcingBar` directly.**
+- Q3. **From LOD 300.**
+- Q4. **`rebar.toModel` replaces the drawn bar** (the view keeps a projection of the model bar).
+
+Tests these answers add: S4 `FreeBarViewTests` a view at LOD 200 draws no model bar and one at 300 draws them; S6 `rebar.toModel` leaves no drawn bar, one undo step restores it, the schedule's row count is unchanged.
 
 ## Docs and i18n
 

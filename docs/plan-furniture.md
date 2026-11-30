@@ -130,3 +130,16 @@ Cererea (un utilizator): previzualizare fantomă la plasarea mobilierului, cicla
 5. **3D**: fantoma la plasare și grip-uri pe corp în vederea 3D (`Place3D.tsx`, `gesture3d.ts`), după ce etapele 2–3 stau în plan.
 
 Etapele 2–5 nu sunt începute; 3 e cea mai mare (contractul modulelor pentru mânere, `module.ts`) și are nevoie de o decizie asupra formei declarației (după `docs/plan-user-extensibility.md`).
+
+## Masca în plan (forum, topicul 294; decizia 942, făcută) și etapa deschisă: culorile camerelor decupate
+
+**Făcut (decizia 942):** elementul de plan `mask` al fiecărei piese (conturul simbolului) taie liniile de sub model (hașura finisajului, modelul ei, hașura planșeelor) în `PlanMasks.Clip`, în `Views.Render`, deci la fel pe planșe, în PDF și DXF. **Culoarea de umplere a unei camere rămâne sub piesă**: doar liniile se taie, fiindcă motorul nu are operații booleene 2D pe poligoane.
+
+**Etapa deschisă, mai târziu (hotărât de utilizator la 30.11.2026, decizia 947): scăderea reală a poligoanelor**, ca umplerea camerei (culoarea pe funcțiune, pe finisaj, schema de culori) să aibă găuri unde stau piesele cu masca pornită. Nu se începe acum.
+
+Ce cere:
+
+- **Operațiile 2D pe poligoane** (diferența, uniunea, cu găuri și arce împărțite după `Chords`). Variante: (a) învelirea API-ului C `CrossSection` al lui manifold (`manifold_cross_section_*`, construit pe Clipper2, licența BSL-1.0, permisivă), care e deja în biblioteca nativă livrată (`engine/native/<rid>/`), deci fără dependență nouă, dar de verificat că funcțiile sunt exportate în build-ul nostru (`scripts/build-manifold.mjs`) și în ediția web (wasm); (b) un decupator propriu (Greiner–Hormann sau Vatti) în `Lapin.Geometry`, MIT, mai lent de scris. Recomandat: (a), cu `pnpm check:licenses` la zi pentru Clipper2.
+- **Unde se aplică**: umplerile camerelor din plan (culoarea, nu hașura, pe care masca o taie deja), după aceleași reguli ca masca (stilul `furnitureMask`, vederea, tipul `planMask`); cantitățile camerei **nu** se schimbă (aria e a camerei, nu a pardoselii vizibile).
+- **Teste întâi**: o cameră 4 × 5 m cu un pat 1,6 × 2,0 m: umplerea are o gaură de 3,2 m²; două piese suprapuse dau o singură gaură (uniunea); masca oprită pe tip lasă umplerea întreagă; planșa, PDF-ul și DXF-ul (o hașură solidă cu insulă) identice cu vederea; aria camerei neschimbată.
+- **Efort**: M (operațiile 2D sunt partea mare; folosite apoi și în alte locuri: zone, finisaje, terenul).

@@ -3,7 +3,7 @@
 Asked on 25.11.2026 in forum topic 261 (Slawomir: automating the design of houses to Swedish building standards; the same topic asked for Swedish, now added, and for a SpaceMouse, see docs/plan-3d-mouse.md).
 
 **Order: 5 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). Stages N0 and N1 first; N2–N7 follow their own order.
-**Status: N0 and N1 done (25.11.2026, branch `feat/national-packs-n1`, decision 869); N2 and N3 done (25.11.2026, branch `feat/national-packs-n2-n3`, decision 869); N4–N7 proposed. 30.11.2026 (decision 929, GitHub #161 India and #170 Thailand): the user decided Lapin's built-in values become a country-neutral base with Romania an optional pack; stages P1–P9 in the section "A country-neutral base" at the end.**
+**Status: N0 and N1 done (25.11.2026, branch `feat/national-packs-n1`, decision 869); N2 and N3 done (25.11.2026, branch `feat/national-packs-n2-n3`, decision 869); N4–N7 proposed. 30.11.2026 (decision 929, GitHub #161 India and #170 Thailand): the user decided Lapin's built-in values become a country-neutral base with Romania an optional pack; stages P1–P9 in the section "A country-neutral base" at the end; the user answered its three questions the same day (Romanian interface proposes Romania, no stair limits in the base, P3 before P7).**
 
 N1 as built: the section `loads` (`Lapin.Analysis/LoadRuleSection.cs`) holds `sets` (each: `label`, `gammaGSup`, `gammaGInf`, `gammaQ`, `expression`, `xi`, `psi` by category, `snowPsi` zones `{from: s0,k, psi}`, `safetyClasses` `{class: γd}`) and `imposed` (qk by category); a project picks `set` and `safetyClass` with `analysis.setCombinationOptions`; γd multiplies the unfavourable ULS actions. A pack also carries `country`, `edition`, `language`, `sources`. The store schema needed no change.
 
@@ -118,7 +118,7 @@ P1–P2 first (one branch, #170 phase 1). P7 waits for P3, because the split is 
 |---|---|---|---|
 | Load factor set CR 0-2012 | `CombinationSettings.Cr0Set` | — | yes (EN stays in base) |
 | Steels PC52, OB37, BST 500S | `RebarShapes.Steels` | B500B, B500C | all five, default B500C |
-| Stair, ramp limits | `StairRules.Residential/Public/Entrance/Ramp` | EN-neutral values or none (to decide: Q2) | today's values |
+| Stair, ramp limits | `StairRules.Residential/Public/Entrance/Ramp` | **none** (decided 30.11.2026; see "Stairs without limits") | today's values |
 | Imposed qk | `Categories.All` | EN 1991-1-1 recommended | Romanian annex values where they differ |
 | Rebar notation preset `ro` | `RebarNotation.cs` | `{count}Ø{d}` (same text) | `ro` preset |
 | Levels datum MN75 | levels domain (decision 867) | none | MN75 |
@@ -137,8 +137,23 @@ As for Sweden: the country's user enters the values; Lapin supplies the structur
 - The `cr0` set name stays readable in projects that chose it; it simply comes from `ro` now. Golden tests guard every output.
 - Guide pages (`docs/user/rules.md`, `loads.md`, `rebar.md`, EN and RO) and Ask Lapin answers that say "Lapin's rules are Romanian" change at P7.
 
-### Questions for the user
+### The user's answers (30.11.2026)
 
-- Q1. Does a Romanian interface propose Romania for a new project (recommended) or always the base?
-- Q2. Stair limits in the base: none (checks off) or neutral values (e.g. the 2R + G rule alone)?
-- Q3. P3 before P7 (recommended), or the split first with a single pack?
+- Q1. **A Romanian interface proposes Romania** for a new project (preselected in the "Country standards" list, which still shows it; any other language proposes the base).
+- Q2. **No stair limits in the country-neutral base**: the `ro` pack brings today's limits.
+- Q3. **P3 before P7**: the split is made on stacked packs (`[base, ro]`).
+
+### Stairs without limits (the base, after P7)
+
+**What changes for users who are not on `ro`.** Today every project, in any language, checks stairs against the Romanian limits (STAS 2965, NP 063, P118: riser 15–18 cm, tread 26–32 cm, 2h + b 60–64 cm, least width 0.90 m, at most 18 risers, headroom 2.00 m for `residential`; `StairRules`, `StairSpec.cs:20–28`). After P7 a **new** project on the base has no limits: the stair's checks show no failures, the health list says nothing about risers or headroom, the accessibility check of ramps (N3 `checkRamps`, which reads the `ramp` set's `maxSlope` and `minWidth`) is off. Existing projects keep `ro` by the upgrade, so nothing changes in them; a project made with a Romanian interface gets `ro` as proposed. This is a visible change for users elsewhere who relied on the warnings without knowing they were Romanian; the release notes and the guide (`docs/user/stairs.md`, `rules.md`, EN and RO) say so in one sentence, with "add your country's pack or type your own limits in Manage → Rules".
+
+**What the stair tool does without limits.** The solver needs **targets** to size a stair, not limits: it takes the number of risers from the height and `riserTarget` and the tread from `treadTarget` or the step rule's middle (`StairSolver.cs:111–118`, `StairRules.TreadFor`). So the rules are split in two kinds:
+
+- **Design defaults** (kept in the base, not checked): `riserTarget` 0.17, `treadTarget` 0.28, the step rule's middle 0.62 for `TreadFor` (Blondel's 2h + b ≈ 0.63, a design habit common to every country, not a limit), `minRisers` 1 (a single step allowed), `aimTread`. They are what a new stair is drawn with, so a stair drawn on the base looks as it does today.
+- **Limits** (none in the base): `riserMin/Max`, `treadMin/Max`, `stepMin/Max`, `minWidth`, `maxRisers`, `headroom`, `maxSlope` become **nullable**; null = not checked. In `StairRules` the fields become `double?`/`int?` (a stored number stays valid, so no project changes meaning); `StairRuleSection.Read` accepts null and an absent key keeps the pack below's value (P3's fallback).
+- The solver with null limits: no `RiserMax` cap (the count is `round(height / riserTarget)`, at least `minRisers`, at most `StairSolver.MaxRisers` = 400, the physical guard that stays); the tread within the field's physical range (0.10–0.60 m) only; no split into flights forced by `maxRisers` (a landing is the user's, as now when drawn). Ramps: the slope is what the user draws; no `maxSlope` check.
+- The checks list (`StairSolver` checks, the configurator's check rows): a row whose bound is null is shown as "no limit" in grey, never as passed or failed; the health list gives nothing for it. The configurator shows, above the rows, "No limits in this project's rules (Manage → Rules, or add your country's pack)".
+- `architecture.stairRules {set}` returns the nulls; `StairTypesDialog` shows an empty limit field as "—" and lets the user type one (stored in the type, and offered for the project pack by Apply).
+- `applyStairRules` and the out-of-step check compare nulls as values (a type with Romanian numbers on a base project is reported as differing from the project's rules, which it does).
+
+**Tests first** (in P7): a new project on the base draws a 2.80 m storey stair with 16 risers of 0.175 and treads of 0.28 (the same as today) and reports no failed checks even with a 0.20 riser typed; the same project with `ro` stacked fails that riser; an existing test project opens with `ro` and identical stair output (golden); a stored number in a type reads back unchanged; `checkRamps` is silent on the base and fires on `ro`.
