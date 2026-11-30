@@ -38,12 +38,14 @@ mkdirSync(work, { recursive: true, mode: 0o700 });
 if (!win) {
   work = realpathSync(work);
   const s = statSync(work);
-  if (s.uid !== process.getuid() || s.mode & 0o022) throw new Error(`build-manifold: ${work} belongs to another account or others can write to it: remove it and run again.`);
+  // Group write is fine on a folder of this user's whose group is the user's own (a umask of 002 makes such folders).
+  const othersWrite = (st) => st.mode & 0o002 || (st.mode & 0o020 && !(st.uid === process.getuid() && st.gid === process.getgid()));
+  if (s.uid !== process.getuid() || othersWrite(s)) throw new Error(`build-manifold: ${work} belongs to another account or others can write to it: remove it and run again.`);
   // Each folder above holds the one below by name, so one another account can write to could have the cache replaced in it.
   for (let dir = dirname(work); ; dir = dirname(dir)) {
     const a = statSync(dir), mine = a.uid === process.getuid();
     if (a.uid !== 0 && !mine) throw new Error(`build-manifold: ${dir} belongs to another account, which could replace the cache under it: set XDG_CACHE_HOME to a folder only you and root can change, or give that folder to yourself.`);
-    if (!(a.mode & 0o1000) && a.mode & 0o022) throw new Error(`build-manifold: other accounts can write to ${dir}, so they could replace the cache under it: take that write access away (chmod go-w "${dir}"), or set XDG_CACHE_HOME to a folder only you can write to.`);
+    if (!(a.mode & 0o1000) && othersWrite(a)) throw new Error(`build-manifold: other accounts can write to ${dir}, so they could replace the cache under it: take that write access away (chmod go-w "${dir}"), or set XDG_CACHE_HOME to a folder only you can write to.`);
     if (dir === dirname(dir)) break;
   }
 }
