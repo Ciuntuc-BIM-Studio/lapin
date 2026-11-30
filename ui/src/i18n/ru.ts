@@ -13732,46 +13732,7 @@ export const RU: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Модули расширений устанавливаются только в настольном приложении.",
   "Reset to style": "Сбросить к стилю",
   "The view follows its style's graphics set again; its own settings are dropped": "Вид снова следует набору графики своего стиля; его собственные настройки отбрасываются",
-};
-/** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
-const form = (count: string, one: string, few: string, many: string) => {
-  const c = Number(count);
-  if (c % 10 === 1 && c % 100 !== 11) return one;
-  return c % 10 >= 2 && c % 10 <= 4 && (c % 100 < 12 || c % 100 > 14) ? few : many;
-};
-const n = (count: string, one: string, few: string, many: string) => `${count} ${form(count, one, few, many)}`;
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Второй порядок: конструкция неустойчива, нагрузки превысили критические (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания 1 стержня: ничто не удерживает узел ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания ${n(m[1], 'стержня', 'стержней', 'стержней')}: ничто не удерживает узел ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания 1 стержня и отрыва ${n(m[1], 'опоры', 'опор', 'опор')}: ничто не удерживает узел ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания ${n(m[1], 'стержня', 'стержней', 'стержней')} и отрыва ${n(m[2], 'опоры', 'опор', 'опор')}: ничто не удерживает узел ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм в узле ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Односторонние стержни и опоры не установились: они возвращаются к уже проверенным состояниям."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Нет сходимости за ${n(m[1], 'итерацию', 'итерации', 'итераций')}.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "При этих нагрузках потери устойчивости нет: геометрическая жёсткость только увеличивает жёсткость."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Формы потери устойчивости нет: сжатые стержни удерживаются окружающими элементами."],
-  [/^A mechanism in its last states\.$/, () => "Механизм в последних состояниях."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ до 1/${a[1]} вдоль ${a[2]} (m = ${a[3]})` : `φ до 1/${a[1]} вдоль ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `нет колонны вдоль ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмические воздействия × 1/(1 − θ) там (или второй порядок).",
-  'a second-order analysis is needed there.': "там нужен расчёт по второму порядку.",
-  'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Точные поверхности",
   "Studio solids as advanced B-rep on their exact surfaces": "Тела Studio как расширенный B-rep на их точных поверхностях",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Тела Studio, которые Lapin знает точно (примитивы, выдавливания линий и дуг, вращения, гладкие лофты, замкнутые SubD), записываются как IfcAdvancedBrep на плоскостях, цилиндрах, конусах, сферах, торах и B-сплайновых поверхностях вместо граней; остальное как прежде",
@@ -13946,6 +13907,209 @@ const S5D_TAILS: Record<string, string> = {
   // Colours imported into a palette from a file.
   "Import colours from a file…": "Импортировать цвета из файла…",
   "A colour book (.acb), a swatch file (.ase) or a text file (.csv, .txt) of #rrggbb or R,G,B values; or drop the file here": "Книга цветов (.acb), файл образцов (.ase) или текстовый файл (.csv, .txt) со значениями #rrggbb или R,G,B; либо перетащите файл сюда",
+  // Phrases that were never translated here (issue #156).
+  "A starting point: check its content against the authority's current requirements": "Отправная точка: сверьте её содержание с текущими требованиями органа",
+  "Every type": "Все типы",
+  "Every folder": "Все папки",
+  "Not superseded or withdrawn": "Не заменены и не отозваны",
+  "Include reference documents": "Включить справочные документы",
+  "The documents the project received, as copies of their files under their own names. A folder ticks its documents and its subfolders'.": "Документы, полученные проектом, в виде копий их файлов под их собственными именами. Папка отмечает свои документы и документы своих подпапок.",
+  "The project has no reference documents yet (Manage → Reference documents…).": "В проекте пока нет справочных документов (Управление → Справочные документы…).",
+  "Requested: it has no file yet": "Запрошен: файла пока нет",
+  "reference documents go with the issue": "справочные документы входят в выпуск",
+  "Some files are larger than the project keeps: they are fetched from the project's server, or left out when it has none.": "Некоторые файлы больше, чем проект хранит у себя: они загружаются с сервера проекта или пропускаются, если сервера нет.",
+  "Choose at least one sheet, a document, a reference document, or the model.": "Выберите хотя бы один лист, документ, справочный документ или модель.",
+  "Access tokens…": "Токены доступа…",
+  "Access tokens": "Токены доступа",
+  "A personal access token lets an AI client (Claude Code, Claude Desktop or another MCP client) work on this server's projects as you: it reads them, and with Read and write it also adds and fills reference documents and comments on issues. Approvals, deletions, rules and members stay with people.": "Персональный токен доступа позволяет ИИ-клиенту (Claude Code, Claude Desktop или другому клиенту MCP) работать с проектами этого сервера от вашего имени: он читает их, а с правом «Чтение и запись» также добавляет и заполняет справочные документы и комментирует выпуски. Утверждения, удаления, правила и участники остаются за людьми.",
+  "Scope": "Область",
+  "Expires": "Истекает",
+  "Last used": "Последнее использование",
+  "Read only": "Только чтение",
+  "Read and write": "Чтение и запись",
+  "Never": "Никогда",
+  "Revoke": "Отозвать",
+  "No access tokens yet.": "Токенов доступа пока нет.",
+  "A name for the client (Claude Code on the office laptop)": "Название клиента (Claude Code на офисном ноутбуке)",
+  "Expiry": "Срок действия",
+  "30 days": "30 дней",
+  "90 days": "90 дней",
+  "180 days": "180 дней",
+  "1 year": "1 год",
+  "Make a token": "Создать токен",
+  "Your new token, shown once (it cannot be shown again):": "Ваш новый токен, показан один раз (повторно его показать нельзя):",
+  "Paste it only into the AI client's configuration, never into a chat, a document or a project: whoever has it works as you until it expires or you revoke it.": "Вставляйте его только в настройки ИИ-клиента, никогда в чат, документ или проект: у кого он есть, тот работает от вашего имени, пока токен не истечёт или вы его не отзовёте.",
+  "Connect Claude Code:": "Подключить Claude Code:",
+  "What a client reads (the documents' text, the people named on certificates and land-book extracts) is sent to its model provider.": "То, что клиент читает (текст документов, лица, указанные в сертификатах и выписках из земельной книги), отправляется поставщику его модели.",
+  "Revoke the token {name}? Clients using it stop at once.": "Отозвать токен {name}? Использующие его клиенты немедленно остановятся.",
+  "Token revoked.": "Токен отозван.",
+  "Connected apps": "Подключённые приложения",
+  "Apps you connected by signing in with the browser (claude.ai's connectors, other MCP clients that sign in by themselves). Each works as you, with the access you allowed it. To connect one, give it this server's MCP address:": "Приложения, подключённые через вход в браузере (коннекторы claude.ai, другие клиенты MCP, входящие самостоятельно). Каждое работает от вашего имени с разрешённым вами доступом. Чтобы подключить приложение, укажите ему адрес MCP этого сервера:",
+  "No connected apps.": "Нет подключённых приложений.",
+  "App": "Приложение",
+  "Returns to": "Возврат на",
+  "Connected on": "Подключено",
+  "(unverified)": "(не проверено)",
+  "The app registered itself with the server and chose this name: nobody checked it.": "Приложение зарегистрировалось на сервере само и выбрало это имя: его никто не проверял.",
+  "Revoke {name}? It stops at once, and works again only if you connect it again.": "Отозвать {name}? Оно немедленно остановится и снова заработает, только если вы подключите его заново.",
+  "App revoked.": "Приложение отозвано.",
+  "Curtain walls from lines": "Навесные стены по линиям",
+  "Select drafted lines, polylines or arcs on a plan first, then click Curtain walls from lines.": "Сначала выберите на плане начерченные линии, полилинии или дуги, затем нажмите «Навесные стены по линиям».",
+  "A curtain wall along each segment of a line, polyline, arc or circle, of the type chosen.": "Навесная стена вдоль каждого сегмента линии, полилинии, дуги или окружности выбранного типа.",
+  "Give the token a name.": "Задайте токену название.",
+  "Personal access tokens for AI clients (MCP)": "Персональные токены доступа для ИИ-клиентов (MCP)",
+  "You have a token of that name: choose another, or revoke it first.": "Токен с таким названием уже есть: выберите другое или сначала отзовите его.",
+  "An account has at most 50 tokens: revoke some first.": "В учётной записи не больше 50 токенов: сначала отзовите некоторые.",
+  "Submit files": "Отправить файлы",
+  "Choose files…": "Выбрать файлы…",
+  "Leave it out": "Не указывать",
+  "Issue number": "Номер выпуска",
+  "next": "следующий",
+  "From the structural engineer": "От инженера-конструктора",
+  "Sending the files…": "Отправка файлов…",
+  "Submitted for approval: the checks run on the server now.": "Отправлено на утверждение: проверки на сервере выполняются.",
+  "Submit files…": "Отправить файлы…",
+  "Files from disk": "Файлы с диска",
+  "Written by": "Автор",
+  "IFC project": "Проект IFC",
+  "Organisation": "Организация",
+  "Open in viewer": "Открыть в просмотрщике",
+  "Open with the project": "Открыть вместе с проектом",
+  "Hide the report": "Скрыть отчёт",
+  "Show the report": "Показать отчёт",
+  "Linked, read-only": "Связан, только чтение",
+  "No IDS report": "Нет отчёта IDS",
+  "Choose at least one file.": "Выберите хотя бы один файл.",
+  "Only PDF, DXF and IFC files are submitted here.": "Здесь принимаются только файлы PDF, DXF и IFC.",
+  "A file name has at most 255 characters and no slash.": "Имя файла содержит не более 255 символов и не содержит косой черты.",
+  "Two files have this name.": "Два файла имеют это имя.",
+  "The revision is P01, P02… (in progress) or C01, C02… (contractual).": "Ревизия: P01, P02… (в работе) или C01, C02… (контрактная).",
+  "Choose a status the container takes.": "Выберите статус, который принимает контейнер.",
+  "The issue number is a whole number from 1, or empty for the next one.": "Номер выпуска — целое число от 1 или пусто для следующего.",
+  "Another program's drawings and models (PDF, DXF, IFC), issued through this queue as the project's own issues are: they keep their names, the checks and the gate run on them, and an approver issues them. The issue names the project's latest commit on the server.": "Чертежи и модели другой программы (PDF, DXF, IFC), выпускаемые через эту очередь так же, как собственные выпуски проекта: они сохраняют свои имена, к ним применяются проверки и контроль, а выпускает их утверждающий. Выпуск ссылается на последний коммит проекта на сервере.",
+  "Another program's drawings and models (PDF, DXF, IFC) from this computer, issued through this queue": "Чертежи и модели другой программы (PDF, DXF, IFC) с этого компьютера, выпускаемые через эту очередь",
+  "Files submitted from disk: the issue names the project's commit at the time": "Файлы, отправленные с диска: выпуск ссылается на коммит проекта на тот момент",
+  "The server could not read this file as IFC: it may not open.": "Сервер не смог прочитать этот файл как IFC: возможно, он не откроется.",
+  "A model from another program: it opens in 3D read-only, alone or linked into the project's latest commit, and nothing goes back to the server.": "Модель из другой программы: открывается в 3D только для чтения, отдельно или связанной с последним коммитом проекта; на сервер ничего не возвращается.",
+  "The project's latest commit on the server, read-only, with this model linked into it": "Последний коммит проекта на сервере, только чтение, со связанной с ним этой моделью",
+  "No IDS report: the project's IDS rule is off, or it has no IDS file.": "Нет отчёта IDS: правило IDS проекта отключено или в нём нет файла IDS.",
+  "The reference model is linked into the project's latest commit, read-only: nothing goes back to the server. Save keeps a copy on this computer.": "Эталонная модель связана с последним коммитом проекта только для чтения: на сервер ничего не возвращается. «Сохранить» оставляет копию на этом компьютере.",
+  "The reference model is open read-only: nothing goes back to the server. Save keeps a copy on this computer.": "Эталонная модель открыта только для чтения: на сервер ничего не возвращается. «Сохранить» оставляет копию на этом компьютере.",
+  "The project has nothing on the server yet: open the model alone.": "В проекте пока ничего нет на сервере: откройте модель отдельно.",
+  "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "В проекте пока ничего нет на сервере, а выпуск ссылается на коммит: сначала один раз сохраните проект на сервер.",
+  "Floors of parts": "Перекрытия из частей",
+  "also a plain body: the outline extruded by the floor's depth": "также сплошное тело: контур, выдавленный на толщину перекрытия",
+  "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Перекрытие из частей (балки и блоки, дерево, CLT) получает ещё и собственное сплошное тело — его контур, выдавленный на толщину перекрытия, — рядом с его частями, для IFC-программ вроде CYPECAD MEP, которые пропускают перекрытие без собственного тела",
+  "Top flange width": "Ширина верхней полки",
+  "Top flange height": "Высота верхней полки",
+  "A self-supporting I-joist's top flange, no wider than the foot; 0 for an inverted T": "Верхняя полка самонесущей двутавровой балки, не шире подошвы; 0 для перевёрнутого тавра",
+  "A self-supporting I-joist's top flange at the joist's top; 0 for an inverted T": "Верхняя полка самонесущей двутавровой балки у верха балки; 0 для перевёрнутого тавра",
+  "A joist's top flange is not negative.": "Верхняя полка балки не бывает отрицательной.",
+  "A joist's top flange is wider than its web and no wider than its foot.": "Верхняя полка балки шире стенки и не шире подошвы.",
+  "A joist's foot and top flange are lower than the joist together.": "Подошва и верхняя полка балки вместе ниже самой балки.",
+  "Mirrored doors and windows": "Зеркальные двери и окна",
+  "Mirrored doors keep the same type (the hand only in OperationType)": "Зеркальные двери сохраняют тот же тип (сторона только в OperationType)",
+  "A door or window flipped on one axis written as an occurrence of its own type, its hand said by its own OperationType and panels; unticked, it is of the type's mirror image, a type of its own named '… (mirrored)'": "Дверь или окно, отражённые по одной оси, записываются как экземпляр своего же типа, а сторона задаётся собственным OperationType и створками; если снято, это зеркальный образ типа — отдельный тип с названием «… (зеркальный)»",
+  "Lintels as their own beams": "Перемычки как отдельные балки",
+  "Each lintel an IfcBeam LINTEL of its own under its wall, also with one body each, with its Qto_BeamBaseQuantities, and typed: by its beam type, else by a generic IfcBeamType LINTEL by its name and material": "Каждая перемычка — отдельная IfcBeam LINTEL под своей стеной, также с одним телом, с Qto_BeamBaseQuantities и типизирована: своим типом балки, иначе общим IfcBeamType LINTEL по имени и материалу",
+  "one slab per slope": "одна плита на скат",
+  "A sloped roof's covering (its deck, its layers) written as one IfcSlab ROOF per slope under the IfcRoof, for IFC readers such as CYPECAD MEP that fit one plane to each slab; timber, gutters and downpipes as before": "Покрытие скатной кровли (её настил, слои) записывается как одна IfcSlab ROOF на каждый скат под IfcRoof, для IFC-программ вроде CYPECAD MEP, которые подбирают одну плоскость на каждую плиту; дерево, водостоки и водосточные трубы — как раньше",
+  "No type": "Без типа",
+  "New roof type from this roof…": "Новый тип кровли из этой кровли…",
+  "Save this roof's build-up to its type: every roof of the type takes it": "Сохранить состав этой кровли в её тип: его получат все кровли этого типа",
+  "New roof type": "Новый тип кровли",
+  "Change roof type": "Изменить тип кровли",
+  "Roof type": "Тип кровли",
+  "The roof's type: its type parameters (Pset_RoofCommon and your own sets) and, when made from a roof, the build-up every roof of the type shares (covering, deck, layers, framing, gutters); the shape stays each roof's own": "Тип кровли: её параметры типа (Pset_RoofCommon и ваши наборы) и, если он создан из кровли, состав, общий для всех кровель типа (покрытие, настил, слои, каркас, водостоки); форма остаётся у каждой кровли своей",
+  "Storey level": "Уровень этажа",
+  "Room's finished floor": "Чистый пол помещения",
+  "Stands against": "Примыкает к",
+  "The wall's face": "Поверхность стены",
+  "The wall finish": "Отделка стены",
+  "Where the board starts: the storey's level, or the finished floor of the room it lies in (the room's base offset); its own base offset is added.": "Откуда начинается плинтус: от уровня этажа или от чистого пола помещения, в котором он находится (смещение основания помещения); к этому добавляется его собственное смещение основания.",
+  "What the board stands against: the walls' faces, or the face of the room's wall finish (the plaster, the tiles).": "К чему примыкает плинтус: к поверхностям стен или к поверхности отделки стены помещения (штукатурка, плитка).",
+  "Down to the structure": "Вниз до конструкции",
+  "The wall opening goes down to the structure under the finished floor, so the screed and the flooring run under the door; the door stays on the finished floor.": "Проём в стене идёт вниз до конструкции под чистым полом, так что стяжка и покрытие пола проходят под дверью; сама дверь остаётся на чистом полу.",
+  "Opening down to the structure": "Проём вниз до конструкции",
+  "Select a door or a window.": "Выберите дверь или окно.",
+  "Only a door's or a window's opening goes down to the structure under it.": "Только проём двери или окна идёт вниз до конструкции под ним.",
+  "A skirting starts at the storey's level (storey) or its room's finished floor (finishedFloor).": "Плинтус начинается от уровня этажа (storey) или от чистого пола его помещения (finishedFloor).",
+  "A skirting stands on the walls' faces (wall) or in front of their finish (finish).": "Плинтус стоит на поверхностях стен (wall) или перед их отделкой (finish).",
+  "A type of its own for the floor, the walls and the ceiling": "Отдельный тип для пола, стен и потолка",
+  "Off: one type (this finish) for its floor, walls and ceiling. On: each part has a type of its own (Name · Floor, · Walls, · Ceiling), with its own parameters and its layers in IFC": "Выкл.: один тип (эта отделка) для пола, стен и потолка. Вкл.: у каждой части свой тип (Название · Пол, · Стены, · Потолок), со своими параметрами и слоями в IFC",
+  "Save to make the parts' types.": "Сохраните, чтобы создать типы частей.",
+  "Under the slab above": "Под плитой выше",
+  "Over the finished floor": "Над чистым полом",
+  "Where a new ceiling of this type is hung when you place it (its own height can be changed after)": "Где подвешивается новый потолок этого типа при размещении (его высоту можно изменить позже)",
+  "Plenum depth": "Высота запотолочного пространства",
+  "The space between the slab's underside and the ceiling's top": "Пространство между низом плиты и верхом потолка",
+  "Height over the finished floor": "Высота над чистым полом",
+  "Height with no slab above": "Высота без плиты сверху",
+  "the storey's level": "уровень этажа",
+  "the room's finished floor": "чистый пол помещения",
+  "What the height is measured from: the storey's level, or the finished floor of the room it was placed in (as a room finish's wall height is)": "От чего отсчитывается высота: от уровня этажа или от чистого пола помещения, в котором размещён потолок (как высота стен отделки помещения)",
+  "the slab above": "плита выше",
+  "the false ceiling": "подвесной потолок",
+  "What the room's finished ceiling height, its volume and its walls' finish up to the ceiling are measured to: the slab above (with its finish's ceiling layers), or the false ceiling over the room when it has one": "До чего отсчитываются высота чистового потолка помещения, его объём и отделка его стен до потолка: до плиты выше (с потолочными слоями её отделки) или до подвесного потолка над помещением, если он есть",
+  "Room finish part type": "Тип части отделки помещения",
+  "Only a ceiling placed in a room is measured from its finished floor.": "Только потолок, размещённый в помещении, отсчитывается от его чистого пола.",
+  "No room there: click inside a room, or draw the ceiling's outline.": "Там нет помещения: щёлкните внутри помещения или начертите контур потолка.",
+  "every element of the type has them (FireRating, IsExternal); an instance default is each element's own copy": "они есть у каждого элемента типа (FireRating, IsExternal); значение по умолчанию для экземпляра — собственная копия каждого элемента",
+  "Add a shared parameter…": "Добавить общий параметр…",
+  "A shared parameter of the project: its kind, property set and choices come with it": "Общий параметр проекта: его вид, набор свойств и варианты поставляются вместе с ним",
+  "(the type's name)": "(название типа)",
+  "Its variant: one number per size of its type (1, 2…), the same size the same number": "Его вариант: один номер на каждый размер его типа (1, 2…), одному размеру — один номер",
+  "Variant by": "Вариант по",
+  "What tells one variant of its type from another: fields as a tag reads them ({openingWidth}x{openingHeight}, {height}, a parameter); empty: a door's or window's opening, else one variant per type. Numbered in the order the sizes first appear, in the whole project": "Что отличает один вариант типа от другого: поля так, как их читает марка ({openingWidth}x{openingHeight}, {height}, параметр); пусто: проём двери или окна, иначе один вариант на тип. Нумеруются в порядке первого появления размеров, во всём проекте",
+  "What tells a variant is 120 characters at most.": "Признак варианта — не более 120 символов.",
+  "A variant is told by its sizes or other fields, not by its mark or its variant.": "Вариант определяется размерами или другими полями, а не маркой или вариантом.",
+  "A mark's pattern closes each {field} it opens.": "Шаблон марки закрывает каждое открытое им {field}.",
+  "A mark is a text.": "Марка — это текст.",
+  "A mark is 80 characters at most.": "Марка — не более 80 символов.",
+  "Sills drawn in plan at LOD 200": "Подоконники на плане в LOD 200",
+  "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Рисует внутренние и наружные подоконники, видимые под сечением плана, также в LOD 200: детальные подоконники за поверхностями стены, иначе простые доски. В LOD 300 и выше планы рисуют их всегда",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Сохранение проекта…",
+};
+/** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
+const form = (count: string, one: string, few: string, many: string) => {
+  const c = Number(count);
+  if (c % 10 === 1 && c % 100 !== 11) return one;
+  return c % 10 >= 2 && c % 10 <= 4 && (c % 100 < 12 || c % 100 > 14) ? few : many;
+};
+const n = (count: string, one: string, few: string, many: string) => `${count} ${form(count, one, few, many)}`;
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Второй порядок: конструкция неустойчива, нагрузки превысили критические (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания 1 стержня: ничто не удерживает узел ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания ${n(m[1], 'стержня', 'стержней', 'стержней')}: ничто не удерживает узел ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания 1 стержня и отрыва ${n(m[1], 'опоры', 'опор', 'опор')}: ничто не удерживает узел ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм после провисания ${n(m[1], 'стержня', 'стержней', 'стержней')} и отрыва ${n(m[2], 'опоры', 'опор', 'опор')}: ничто не удерживает узел ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Механизм в узле ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Односторонние стержни и опоры не установились: они возвращаются к уже проверенным состояниям."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Нет сходимости за ${n(m[1], 'итерацию', 'итерации', 'итераций')}.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "При этих нагрузках потери устойчивости нет: геометрическая жёсткость только увеличивает жёсткость."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Формы потери устойчивости нет: сжатые стержни удерживаются окружающими элементами."],
+  [/^A mechanism in its last states\.$/, () => "Механизм в последних состояниях."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ до 1/${a[1]} вдоль ${a[2]} (m = ${a[3]})` : `φ до 1/${a[1]} вдоль ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `нет колонны вдоль ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмические воздействия × 1/(1 − θ) там (или второй порядок).",
+  'a second-order analysis is needed there.': "там нужен расчёт по второму порядку.",
+  'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} не устанавливается: Lapin Extensions отозвал эту версию ${m[3]}: ${m[4]}`],

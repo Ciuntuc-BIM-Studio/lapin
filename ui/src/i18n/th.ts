@@ -13749,39 +13749,7 @@ export const TH: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "โมดูลส่วนขยายติดตั้งได้ในแอปเดสก์ท็อปเท่านั้น.",
   "Reset to style": "รีเซ็ตเป็นสไตล์",
   "The view follows its style's graphics set again; its own settings are dropped": "มุมมองกลับไปใช้ชุดกราฟิกของสไตล์อีกครั้ง การตั้งค่าของมุมมองเองจะถูกยกเลิก",
-};
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "อันดับสอง: ไม่เสถียร น้ำหนักบรรทุกเกินค่าวิกฤต (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง 1 ชิ้นหย่อน: ไม่มีสิ่งใดยึดจุดต่อ ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง ${m[1]} ชิ้นหย่อน: ไม่มีสิ่งใดยึดจุดต่อ ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง 1 ชิ้นหย่อนและจุดรองรับ ${m[1]} จุดยกตัวหลุด: ไม่มีสิ่งใดยึดจุดต่อ ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง ${m[1]} ชิ้นหย่อนและจุดรองรับ ${m[2]} จุดยกตัวหลุด: ไม่มีสิ่งใดยึดจุดต่อ ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติที่จุดต่อ ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "ชิ้นส่วนโครงสร้างและจุดรองรับที่ทำงานทิศทางเดียวไม่ลู่เข้า: กลับไปสู่สถานะที่เคยลองแล้ว."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `ไม่ลู่เข้าภายใน ${m[1]} รอบการคำนวณ.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "ไม่เกิดการโก่งเดาะภายใต้น้ำหนักบรรทุกเหล่านี้: ความแข็งเชิงเรขาคณิตมีแต่เพิ่มความแข็ง."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "ไม่มีโหมดการโก่งเดาะ: ชิ้นส่วนที่รับแรงอัดถูกยึดไว้โดยสิ่งที่อยู่รอบ ๆ."],
-  [/^A mechanism in its last states\.$/, () => "กลไกการวิบัติในสถานะสุดท้าย."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ สูงสุด 1/${a[1]} ตามแนว ${a[2]} (m = ${a[3]})` : `φ สูงสุด 1/${a[1]} ตามแนว ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `ไม่มีเสาตามแนว ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "ผลจากแผ่นดินไหว × 1/(1 − θ) ที่นั่น (หรือวิเคราะห์อันดับสอง).",
-  'a second-order analysis is needed there.': "ต้องวิเคราะห์อันดับสองที่นั่น.",
-  'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "พื้นผิวที่แม่นยำ",
   "Studio solids as advanced B-rep on their exact surfaces": "ชิ้นงานตัน Studio เป็น B-rep ขั้นสูงบนพื้นผิวที่แม่นยำ",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "ชิ้นงานตัน Studio ที่ Lapin รู้รูปทรงแน่นอน (ทรงพื้นฐาน การดันขึ้นรูปจากเส้นตรงและส่วนโค้ง การหมุนขึ้นรูป ลอฟต์เรียบ SubD ปิด) เขียนเป็น IfcAdvancedBrep บนพื้นผิวระนาบ ทรงกระบอก ทรงกรวย ทรงกลม ทอรัส และพื้นผิว B-spline แทนการใช้หน้าเหลี่ยม ส่วนที่เหลือเหมือนเดิม",
@@ -13826,7 +13794,7 @@ const S5D_TAILS: Record<string, string> = {
   // Reference documents (docs/plan-cde-references.md, stage R2).
   "Reference documents": "เอกสารอ้างอิง",
   "Reference documents…": "เอกสารอ้างอิง…",
-  "What the project receives: urbanism certificates, permits and agreements, land-book extracts, studies, a consultant's models. Nothing is deleted outright: a document is superseded or withdrawn. Drop files anywhere on this window to add them.": "สิ่งที่โครงการได้รับ: ใบรับรองผังเมือง ใบอนุญาตและข้อตกลง สรุปทะเบียนที่ดิน รายงานการศึกษา แบบจำลองของที่ปรึกษา จะไม่มีอะไรถูกลบทิ้งทันที: เอกสารจะถูกแทนที่หรือถอนออก วางไฟล์ที่ใดก็ได้ในหน้าต่างนี้เพื่อเพิ่ม",
+  "What the project receives: urbanism certificates, permits and agreements, land-book extracts, studies, a consultant's models. Nothing is deleted outright: a document is superseded or withdrawn. Drop files anywhere on this window to add them.": "สิ่งที่โครงการได้รับ: ใบรับรองผังเมือง ใบอนุญาตและข้อตกลง สรุปทะเบียนที่ดิน รายงานการศึกษา แบบจำลองของที่ปรึกษา จะไม่มีอะไรถูกลบทิ้งทันที: เอกสารจะถูกแทนที่หรือถอนออก วางไฟล์ที่ใดก็ได้ในหน้าต่างนี้เพื่อเพิ่ม.",
   "New request": "คำขอใหม่",
   "A document asked for and not received yet: it has no file": "เอกสารที่ขอไว้แต่ยังไม่ได้รับ: ยังไม่มีไฟล์",
   "Scan folder": "สแกนโฟลเดอร์",
@@ -13849,10 +13817,10 @@ const S5D_TAILS: Record<string, string> = {
   "Clear filters": "ล้างตัวกรอง",
   "Issuer": "ผู้ออก",
   "Valid until": "ใช้ได้ถึง",
-  "No reference document yet. Drop the certificate, the permits, the studies here.": "ยังไม่มีเอกสารอ้างอิง วางใบรับรอง ใบอนุญาต และรายงานการศึกษาที่นี่",
-  "No document passes the filters.": "ไม่มีเอกสารที่ตรงกับตัวกรอง",
+  "No reference document yet. Drop the certificate, the permits, the studies here.": "ยังไม่มีเอกสารอ้างอิง วางใบรับรอง ใบอนุญาต และรายงานการศึกษาที่นี่.",
+  "No document passes the filters.": "ไม่มีเอกสารที่ตรงกับตัวกรอง.",
   "selected: drag them onto a folder to move them": "เลือกแล้ว: ลากไปวางบนโฟลเดอร์เพื่อย้าย",
-  "Select a document to see its details, files and links.": "เลือกเอกสารเพื่อดูรายละเอียด ไฟล์ และลิงก์",
+  "Select a document to see its details, files and links.": "เลือกเอกสารเพื่อดูรายละเอียด ไฟล์ และลิงก์.",
   "Drop to add": "วางเพื่อเพิ่ม",
   "Shows what this project issued: it holds no reference documents, and nothing is dropped here": "แสดงสิ่งที่โครงการนี้ออก: ไม่มีเอกสารอ้างอิง และไม่วางสิ่งใดที่นี่",
   "With its subfolders": "รวมโฟลเดอร์ย่อย",
@@ -13862,13 +13830,13 @@ const S5D_TAILS: Record<string, string> = {
   "Checklist": "รายการตรวจสอบ",
   "Suggest": "แนะนำ",
   "Read the number, the dates and the issuer from the file's text; you confirm them": "อ่านหมายเลข วันที่ และผู้ออกจากข้อความในไฟล์ แล้วให้คุณยืนยัน",
-  "No suggestion could be read from this file.": "ไม่สามารถอ่านคำแนะนำจากไฟล์นี้ได้",
-  "Nothing found in the text.": "ไม่พบสิ่งใดในข้อความ",
+  "No suggestion could be read from this file.": "ไม่สามารถอ่านคำแนะนำจากไฟล์นี้ได้.",
+  "Nothing found in the text.": "ไม่พบสิ่งใดในข้อความ.",
   "indicative: the type's usual validity": "โดยประมาณ: อายุการใช้งานตามปกติของประเภทนี้",
   "Valid from": "ใช้ได้ตั้งแต่",
   "Role (discipline)": "บทบาท (สาขา)",
-  "Asked for, not received: attach the file when it comes.": "ขอไว้แล้วแต่ยังไม่ได้รับ: แนบไฟล์เมื่อมาถึง",
-  "No file.": "ไม่มีไฟล์",
+  "Asked for, not received: attach the file when it comes.": "ขอไว้แล้วแต่ยังไม่ได้รับ: แนบไฟล์เมื่อมาถึง.",
+  "No file.": "ไม่มีไฟล์.",
   "not kept in the project file": "ไม่ได้เก็บไว้ในไฟล์โครงการ",
   "Above the size limit kept in the project file: its hash is kept, the file is on the server or in the project folder": "เกินขีดจำกัดขนาดที่เก็บในไฟล์โครงการ: เก็บเฉพาะค่าแฮช ไฟล์อยู่บนเซิร์ฟเวอร์หรือในโฟลเดอร์โครงการ",
   "Take the file off this document": "เอาไฟล์ออกจากเอกสารนี้",
@@ -13881,18 +13849,18 @@ const S5D_TAILS: Record<string, string> = {
   "Relates to": "เกี่ยวข้องกับ",
   "Withdraw…": "ถอนออก…",
   "Delete…": "ลบ…",
-  "The file could not be read.": "ไม่สามารถอ่านไฟล์ได้",
-  "Take the file {name} off this document? The document and its other files stay.": "เอาไฟล์ {name} ออกจากเอกสารนี้หรือไม่ เอกสารและไฟล์อื่นของเอกสารยังคงอยู่",
-  "Why is this document withdrawn?": "เหตุใดจึงถอนเอกสารนี้ออก",
-  "Delete {title} for good? Its record and its files leave the project; withdrawing keeps them. This is for a file added by mistake.": "ลบ {title} ถาวรหรือไม่ ระเบียนและไฟล์จะออกจากโครงการ ส่วนการถอนออกจะเก็บไว้ ใช้สำหรับไฟล์ที่เพิ่มผิดพลาด",
+  "The file could not be read.": "ไม่สามารถอ่านไฟล์ได้.",
+  "Take the file {name} off this document? The document and its other files stay.": "เอาไฟล์ {name} ออกจากเอกสารนี้หรือไม่ เอกสารและไฟล์อื่นของเอกสารยังคงอยู่.",
+  "Why is this document withdrawn?": "เหตุใดจึงถอนเอกสารนี้ออก?",
+  "Delete {title} for good? Its record and its files leave the project; withdrawing keeps them. This is for a file added by mistake.": "ลบ {title} ถาวรหรือไม่ ระเบียนและไฟล์จะออกจากโครงการ ส่วนการถอนออกจะเก็บไว้ ใช้สำหรับไฟล์ที่เพิ่มผิดพลาด.",
   "Previous page": "หน้าก่อนหน้า",
   "Next page": "หน้าถัดไป",
-  "No preview for this kind of file: Save a copy opens it in its own program.": "ไม่มีตัวอย่างสำหรับไฟล์ชนิดนี้: บันทึกสำเนาเพื่อเปิดในโปรแกรมของไฟล์เอง",
-  "A model: it opens in the project as a link, read-only, drawn in the views and in 3D.": "แบบจำลอง: เปิดในโครงการเป็นลิงก์ อ่านได้อย่างเดียว แสดงในมุมมองและ 3D",
+  "No preview for this kind of file: Save a copy opens it in its own program.": "ไม่มีตัวอย่างสำหรับไฟล์ชนิดนี้: บันทึกสำเนาเพื่อเปิดในโปรแกรมของไฟล์เอง.",
+  "A model: it opens in the project as a link, read-only, drawn in the views and in 3D.": "แบบจำลอง: เปิดในโครงการเป็นลิงก์ อ่านได้อย่างเดียว แสดงในมุมมองและ 3D.",
   "Open as link": "เปิดเป็นลิงก์",
-  "The permits and studies this certificate asks for. The list is indicative and yours to change: tick what it names, add the others, and link each to the document that answers it.": "ใบอนุญาตและรายงานการศึกษาที่ใบรับรองนี้ต้องการ รายการนี้เป็นเพียงแนวทางและแก้ไขได้: ติ๊กสิ่งที่ระบุ เพิ่มรายการอื่น และเชื่อมแต่ละรายการกับเอกสารที่ตอบ",
-  "Nothing ticked yet.": "ยังไม่ได้ติ๊กรายการใด",
-  "Every item is received.": "ทุกรายการได้รับแล้ว",
+  "The permits and studies this certificate asks for. The list is indicative and yours to change: tick what it names, add the others, and link each to the document that answers it.": "ใบอนุญาตและรายงานการศึกษาที่ใบรับรองนี้ต้องการ รายการนี้เป็นเพียงแนวทางและแก้ไขได้: ติ๊กสิ่งที่ระบุ เพิ่มรายการอื่น และเชื่อมแต่ละรายการกับเอกสารที่ตอบ.",
+  "Nothing ticked yet.": "ยังไม่ได้ติ๊กรายการใด.",
+  "Every item is received.": "ทุกรายการได้รับแล้ว.",
   "still missing or expired": "ยังขาดหรือหมดอายุ",
   "Missing": "ขาด",
   "No document linked": "ไม่มีเอกสารที่เชื่อมไว้",
@@ -13907,14 +13875,14 @@ const S5D_TAILS: Record<string, string> = {
   "Another permit or study": "ใบอนุญาตหรือรายงานการศึกษาอื่น",
   "Files in the project folder": "ไฟล์ในโฟลเดอร์โครงการ",
   "Scan again": "สแกนอีกครั้ง",
-  "Every file in the folder is in the register.": "ทุกไฟล์ในโฟลเดอร์อยู่ในทะเบียนแล้ว",
-  "The folder holds more files than are listed.": "โฟลเดอร์มีไฟล์มากกว่าที่แสดง",
+  "Every file in the folder is in the register.": "ทุกไฟล์ในโฟลเดอร์อยู่ในทะเบียนแล้ว.",
+  "The folder holds more files than are listed.": "โฟลเดอร์มีไฟล์มากกว่าที่แสดง.",
   "Add selected": "เพิ่มที่เลือก",
   "Copies not where they go": "สำเนาที่ไม่อยู่ในที่ที่ควรอยู่",
   "the same file lies in another folder (misplaced)": "ไฟล์เดียวกันอยู่ในโฟลเดอร์อื่น (วางผิดที่)",
   "missing from the folder": "ไม่มีในโฟลเดอร์",
-  "Documents added from the folder.": "เพิ่มเอกสารจากโฟลเดอร์แล้ว",
-  "The project's own copy of the folder tree. Documents point at a folder's id, so renaming one keeps them in it. The folders are named on disk in the language chosen here.": "สำเนาแผนผังโฟลเดอร์ของโครงการเอง เอกสารชี้ไปที่ id ของโฟลเดอร์ จึงเปลี่ยนชื่อโดยเอกสารยังอยู่ในนั้น โฟลเดอร์บนดิสก์ตั้งชื่อตามภาษาที่เลือกที่นี่",
+  "Documents added from the folder.": "เพิ่มเอกสารจากโฟลเดอร์แล้ว.",
+  "The project's own copy of the folder tree. Documents point at a folder's id, so renaming one keeps them in it. The folders are named on disk in the language chosen here.": "สำเนาแผนผังโฟลเดอร์ของโครงการเอง เอกสารชี้ไปที่ id ของโฟลเดอร์ จึงเปลี่ยนชื่อโดยเอกสารยังอยู่ในนั้น โฟลเดอร์บนดิสก์ตั้งชื่อตามภาษาที่เลือกที่นี่.",
   "Folder names on disk": "ชื่อโฟลเดอร์บนดิสก์",
   "Language of the folders": "ภาษาของโฟลเดอร์",
   "Folder name": "ชื่อโฟลเดอร์",
@@ -13922,12 +13890,12 @@ const S5D_TAILS: Record<string, string> = {
   "Shows what this project issued": "แสดงสิ่งที่โครงการนี้ออก",
   "New subfolder": "โฟลเดอร์ย่อยใหม่",
   "Remove the folder: only an empty one can go": "เอาโฟลเดอร์ออก: เอาได้เฉพาะโฟลเดอร์ว่าง",
-  "Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.": "เอาโฟลเดอร์ {name} และโฟลเดอร์ย่อยออกหรือไม่ โฟลเดอร์ที่มีเอกสารจะยังอยู่: ย้ายเอกสารก่อน",
+  "Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.": "เอาโฟลเดอร์ {name} และโฟลเดอร์ย่อยออกหรือไม่ โฟลเดอร์ที่มีเอกสารจะยังอยู่: ย้ายเอกสารก่อน.",
   "New folder": "โฟลเดอร์ใหม่",
   "Save folders": "บันทึกโฟลเดอร์",
   "Save types": "บันทึกประเภท",
   "Name of the new folder:": "ชื่อโฟลเดอร์ใหม่:",
-  "The kinds of document, each with its folder, its usual validity (indicative: used only to suggest a \"valid until\" the document does not write) and the extra fields it carries.": "ประเภทเอกสาร แต่ละประเภทมีโฟลเดอร์ อายุการใช้งานตามปกติ (โดยประมาณ: ใช้เสนอ “ใช้ได้ถึง” เมื่อเอกสารไม่ได้ระบุ) และฟิลด์เพิ่มเติม",
+  "The kinds of document, each with its folder, its usual validity (indicative: used only to suggest a \"valid until\" the document does not write) and the extra fields it carries.": "ประเภทเอกสาร แต่ละประเภทมีโฟลเดอร์ อายุการใช้งานตามปกติ (โดยประมาณ: ใช้เสนอ “ใช้ได้ถึง” เมื่อเอกสารไม่ได้ระบุ) และฟิลด์เพิ่มเติม.",
   "Validity (months)": "อายุการใช้งาน (เดือน)",
   "Type name": "ชื่อประเภท",
   "Remove the field": "เอาฟิลด์ออก",
@@ -13947,12 +13915,12 @@ const S5D_TAILS: Record<string, string> = {
   // Reference documents synced with a server (docs/plan-cde-references.md, stage R4).
   "Sync issues and documents": "ซิงก์ประเด็นและเอกสาร",
   "The remarks synced with the server's issues and the reference documents with its documents: theirs brought here (one undo step), yours sent": "ข้อสังเกตที่ซิงก์กับประเด็นของเซิร์ฟเวอร์ และเอกสารอ้างอิงที่ซิงก์กับเอกสารของเซิร์ฟเวอร์: ของเซิร์ฟเวอร์ถูกนำมาที่นี่ (เลิกทำหนึ่งขั้น) ของคุณถูกส่งไป",
-  "This server does not keep reference documents.": "เซิร์ฟเวอร์นี้ไม่เก็บเอกสารอ้างอิง",
-  "Reference documents up to date with the server.": "เอกสารอ้างอิงเป็นปัจจุบันกับเซิร์ฟเวอร์แล้ว",
+  "This server does not keep reference documents.": "เซิร์ฟเวอร์นี้ไม่เก็บเอกสารอ้างอิง.",
+  "Reference documents up to date with the server.": "เอกสารอ้างอิงเป็นปัจจุบันกับเซิร์ฟเวอร์แล้ว.",
   "Group by folder": "จัดกลุ่มตามโฟลเดอร์",
-  "Someone changed this document at the same time: it was read again. Make your change again.": "มีคนแก้ไขเอกสารนี้พร้อมกัน: อ่านใหม่แล้ว โปรดแก้ไขอีกครั้ง",
+  "Someone changed this document at the same time: it was read again. Make your change again.": "มีคนแก้ไขเอกสารนี้พร้อมกัน: อ่านใหม่แล้ว โปรดแก้ไขอีกครั้ง.",
   "Reading the files…": "กำลังอ่านไฟล์…",
-  "A model: save a copy, and open it in Lapin as a link (File → Link IFC…).": "โมเดล: บันทึกสำเนาแล้วเปิดใน Lapin เป็นลิงก์ (ไฟล์ → ลิงก์ IFC…)",
+  "A model: save a copy, and open it in Lapin as a link (File → Link IFC…).": "โมเดล: บันทึกสำเนาแล้วเปิดใน Lapin เป็นลิงก์ (ไฟล์ → ลิงก์ IFC…).",
   // The generator and the issue with reference documents (docs/plan-cde-references.md, stage R5).
   "A starting point: check its content against the authority's current requirements": "จุดเริ่มต้น: ตรวจเนื้อหาให้ตรงตามข้อกำหนดปัจจุบันของหน่วยงาน",
   "Every type": "ทุกประเภท",
@@ -14122,6 +14090,41 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "เครื่องหมายยาวได้ไม่เกิน 80 ตัวอักษร.",
   "Sills drawn in plan at LOD 200": "วาดธรณีหน้าต่างในแปลนที่ LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "วาดธรณีหน้าต่างด้านในและด้านนอกที่เห็นใต้แนวตัดของแปลนที่ LOD 200 ด้วย: ธรณีแบบละเอียดที่ยื่นเลยผิวผนัง มิฉะนั้นเป็นแผ่นเรียบ ตั้งแต่ LOD 300 ขึ้นไป แปลนจะวาดเสมอ",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "กำลังบันทึกโครงการ…",
+};
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "อันดับสอง: ไม่เสถียร น้ำหนักบรรทุกเกินค่าวิกฤต (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง 1 ชิ้นหย่อน: ไม่มีสิ่งใดยึดจุดต่อ ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง ${m[1]} ชิ้นหย่อน: ไม่มีสิ่งใดยึดจุดต่อ ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง 1 ชิ้นหย่อนและจุดรองรับ ${m[1]} จุดยกตัวหลุด: ไม่มีสิ่งใดยึดจุดต่อ ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติหลังจากชิ้นส่วนโครงสร้าง ${m[1]} ชิ้นหย่อนและจุดรองรับ ${m[2]} จุดยกตัวหลุด: ไม่มีสิ่งใดยึดจุดต่อ ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `กลไกการวิบัติที่จุดต่อ ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "ชิ้นส่วนโครงสร้างและจุดรองรับที่ทำงานทิศทางเดียวไม่ลู่เข้า: กลับไปสู่สถานะที่เคยลองแล้ว."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `ไม่ลู่เข้าภายใน ${m[1]} รอบการคำนวณ.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "ไม่เกิดการโก่งเดาะภายใต้น้ำหนักบรรทุกเหล่านี้: ความแข็งเชิงเรขาคณิตมีแต่เพิ่มความแข็ง."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "ไม่มีโหมดการโก่งเดาะ: ชิ้นส่วนที่รับแรงอัดถูกยึดไว้โดยสิ่งที่อยู่รอบ ๆ."],
+  [/^A mechanism in its last states\.$/, () => "กลไกการวิบัติในสถานะสุดท้าย."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ สูงสุด 1/${a[1]} ตามแนว ${a[2]} (m = ${a[3]})` : `φ สูงสุด 1/${a[1]} ตามแนว ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `ไม่มีเสาตามแนว ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "ผลจากแผ่นดินไหว × 1/(1 − θ) ที่นั่น (หรือวิเคราะห์อันดับสอง).",
+  'a second-order analysis is needed there.': "ต้องวิเคราะห์อันดับสองที่นั่น.",
+  'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} ไม่ได้ติดตั้ง: Lapin Extensions ถอนเวอร์ชันนี้เมื่อ ${m[3]}: ${m[4]}`],

@@ -339,7 +339,20 @@ export function reportWarnings(result: unknown): void {
   for (const m of w) if (typeof m === 'string' && m.trim()) notify(m);
 }
 
+/** The save on its way, if one is (forum topic 320: the window closed mid-save took the engine, and the file, with it). */
+let saving: Promise<boolean> | null = null;
+
+/** Waits for the save on its way, if one is; whether it saved (true with none). */
+export const saveDone = (): Promise<boolean> => saving ?? Promise.resolve(true);
+
 export async function saveProject(as = false): Promise<boolean> {
+  // One save at a time: one asked while another writes waits for it (a big project takes a while), in the order asked.
+  const run = (saving ?? Promise.resolve(true)).catch(() => false).then(() => writeProject(as));
+  saving = run;
+  try { return await run; } finally { if (saving === run) saving = null; }
+}
+
+async function writeProject(as: boolean): Promise<boolean> {
   const current = useSession.getState().doc?.path ?? null;
   if (engineInBrowser) {
     try {
@@ -353,7 +366,8 @@ export async function saveProject(as = false): Promise<boolean> {
       reportWarnings(r);
       return true;
     } catch (e) {
-      notify(e instanceof Error ? e.message : String(e));
+      // Said until closed: a failed save is never a notice gone in four seconds (forum topic 320).
+      notifyProblem(e instanceof Error ? e.message : String(e));
       return false;
     }
   }
@@ -361,6 +375,8 @@ export async function saveProject(as = false): Promise<boolean> {
   if (!target) return false;
   const path = target.endsWith('.lapin') ? target : `${target}.lapin`;
   try {
+    // Said while it writes (a big project takes a while), until the save is done or fails.
+    useUi.setState({ notice: 'Saving the project…', noticeStays: true });
     const saved = await engine.call('project.save', { path }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(path);
     // The 3D view's small picture for the start screen's recent list; it never holds up or fails the save.
@@ -369,7 +385,7 @@ export async function saveProject(as = false): Promise<boolean> {
     reportWarnings(saved);
     return true;
   } catch (e) {
-    notify(e instanceof Error ? e.message : String(e));
+    notifyProblem(e instanceof Error ? e.message : String(e));
     return false;
   }
 }
@@ -455,6 +471,8 @@ export async function guardWindowClose(): Promise<void> {
   await win.onCloseRequested(async (e) => {
     // The settings changed a moment ago reach the user's folder before the window goes (decision 470).
     await flushUserSettings();
+    // A save on its way finishes before the window and its engine go (forum topic 320: closed mid-save, nothing was written).
+    await saveDone();
     if (!useSession.getState().doc?.dirty) return;
     e.preventDefault();
     const dialog = await import('@tauri-apps/plugin-dialog');

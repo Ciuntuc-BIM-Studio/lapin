@@ -232,6 +232,9 @@ public sealed class FrameSystem
         var s = new FrameSystem(p);
         var nn = s._nn;
         foreach (var e in p.Elements) e.Prepare(p.Nodes);
+        // A bar whose own ends meet has no axis and no stiffness (its NaNs would read as a mechanism, issue #164): said as such.
+        if (p.Elements.FirstOrDefault(e => !(e.L > StructuralProblem.ZeroLength)) is { } zero)
+            return (null, new FrameSolution { Ok = false, Refused = $"The bar {zero.Name ?? zero.Id} ({zero.Id}) has its two ends at one point: a bar of zero length has no axis. Join its nodes by a rigid link, or leave it out.", SolveMs = sw.Elapsed.TotalMilliseconds });
         foreach (var e in p.Shells) e.Prepare(p.Nodes);
         var members = s._members;
         var lay = s.Layout = FrameLayout.For(p, kind, layout);

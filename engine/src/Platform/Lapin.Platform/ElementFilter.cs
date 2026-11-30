@@ -111,6 +111,16 @@ public sealed record FieldCondition(string Field, string Op, string? Value, IRea
         return false;
     }
 
+    /// <summary>
+    /// Whether it holds on an identifier (a GlobalId, issue #160): equal and one of exactly, case and all, never as a leading
+    /// number (two GlobalIds starting with 3 are not one); the other operators as on any text.
+    /// </summary>
+    public bool HoldsId(string id)
+    {
+        if (IsNegative(Op)) return !(this with { Op = Positive(Op) }).HoldsId(id);
+        return Op is "=" or "one of" ? Wanted.Any(w => string.Equals(w.Trim(), id, StringComparison.Ordinal)) : HoldsAny([id]);
+    }
+
     bool HoldsText(string t)
     {
         switch (Op)
@@ -228,13 +238,15 @@ public sealed record ConditionGroup(bool Any, IReadOnlyList<FieldCondition> Cond
 /// (with its name without Ifc and its label), its drawing category, its type's name (a reference's file type too), its name,
 /// its materials' names, its storey's name (a door's or a window's on its wall's, <see cref="Spatial.StoreyOf(IModelView, Entity, bool)"/>),
 /// its group's, its link's, the phase it is created in (its id and name; the default one when it has none) and demolished
-/// in, its predefined type, whether it is structural (yes or no, <see cref="StructuralUsage.FieldValue"/>); and <c>@text:&lt;field&gt;</c>, a field read as a tag writes it (<see cref="TagText.Value"/>, in
+/// in, its predefined type, whether it is structural (yes or no, <see cref="StructuralUsage.FieldValue"/>), its GlobalId; and <c>@text:&lt;field&gt;</c>, a field read as a tag writes it (<see cref="TagText.Value"/>, in
 /// the project's units) with the element's own attribute of that name (an object's member too) as it is stored.
 /// </summary>
 public static class ElementFacets
 {
     public const string TextPrefix = "@text:";
-    public static readonly string[] Names = ["class", "category", "type", "name", "material", "storey", "group", "link", "phase", "demolished", "predefinedType", "structural"];
+    /// <summary>The GlobalId facet, compared exactly (<see cref="FieldCondition.HoldsId"/>).</summary>
+    public const string GlobalId = "@globalId";
+    public static readonly string[] Names = ["class", "category", "type", "name", "material", "storey", "group", "link", "phase", "demolished", "predefinedType", "structural", "globalId"];
 
     public static bool Is(string field) => field.StartsWith('@');
     public static bool Known(string field) =>
@@ -269,6 +281,8 @@ public static class ElementFacets
             case "predefinedType": return One(e.PredefinedType);
             // Whether it bears load, yes or no (docs/plan-structural-usage.md: the Structural tick, else the views' rule); none for a door, a stair.
             case "structural": return One(StructuralUsage.FieldValue(m, e));
+            // Its GlobalId, as a checker or an IFC viewer reports it (issue #160): one of a list finds several at once.
+            case "globalId": return [e.Id];
         }
         return [];
     }
@@ -418,7 +432,8 @@ public sealed record ElementFilter(IReadOnlyList<string> Classes, IReadOnlyList<
 
         /// <summary>Whether a condition holds on an element: a facet's (<see cref="ElementFacets"/>) or a field's, read by <paramref name="field"/>.</summary>
         public bool Holds(FieldCondition c, Entity e, Func<string, FieldValue> field) =>
-            ElementFacets.Is(c.Field) ? c.HoldsAny(ElementFacets.Values(this, e, c.Field)) : c.Holds(field(c.Field));
+            c.Field == ElementFacets.GlobalId ? c.HoldsId(e.Id)
+            : ElementFacets.Is(c.Field) ? c.HoldsAny(ElementFacets.Values(this, e, c.Field)) : c.Holds(field(c.Field));
     }
 
     static bool Named(IReadOnlyList<string> wanted, Entity? x, string? name = null) =>

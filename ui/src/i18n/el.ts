@@ -13751,36 +13751,7 @@ export const EL: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Οι μονάδες επέκτασης εγκαθίστανται μόνο στην εφαρμογή επιφάνειας εργασίας.",
   "Reset to style": "Επαναφορά στο στυλ",
   "The view follows its style's graphics set again; its own settings are dropped": "Η όψη ακολουθεί ξανά το σύνολο γραφικών του στυλ της· οι δικές της ρυθμίσεις απορρίπτονται",
-};
-
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES_EL: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Δεύτερη τάξη: ασταθές, τα φορτία έχουν ξεπεράσει τα κρίσιμα (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση 1 μέλους: τίποτα δεν συγκρατεί τον κόμβο ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση ${m[1]} μελών: τίποτα δεν συγκρατεί τον κόμβο ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση 1 μέλους και την ανύψωση ${m[1]} στηρίξεων: τίποτα δεν συγκρατεί τον κόμβο ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση ${m[1]} μελών και την ανύψωση ${m[2]} στηρίξεων: τίποτα δεν συγκρατεί τον κόμβο ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός στον κόμβο ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Τα μέλη και οι στηρίξεις μιας κατεύθυνσης δεν συγκλίνουν: επανέρχονται σε καταστάσεις που έχουν ήδη δοκιμαστεί."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Δεν συνέκλινε σε ${m[1]} επαναλήψεις.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Καμπτικός λυγισμός δεν εμφανίζεται με αυτά τα φορτία: η γεωμετρική ακαμψία απλώς ενισχύει."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Καμία μορφή λυγισμού: οι θλιβόμενες ράβδοι συγκρατούνται από ό,τι τις περιβάλλει."],
-  [/^A mechanism in its last states\.$/, () => "Μηχανισμός στις τελευταίες καταστάσεις."],
-];
-function s5msgEl(text: string): string {
-  for (const [re, f] of S5_MESSAGES_EL) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-function s5dSegEl(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ έως 1/${a[1]} κατά ${a[2]} (m = ${a[3]})` : `φ έως 1/${a[1]} κατά ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `κανένα υποστύλωμα κατά ${b[1]}` : t;
-}
-const S5D_TAILS_EL: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "οι σεισμικές επιρροές × 1/(1 − θ) εκεί (ή δεύτερη τάξη).",
-  'a second-order analysis is needed there.': "εκεί απαιτείται ανάλυση δεύτερης τάξης.",
-  'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   // The File menu in submenus, the quick-access group and the view settings (forum topic 257, second batch).
   "Open recent": "Πρόσφατα",
   "No recent projects": "Κανένα πρόσφατο έργο",
@@ -13802,7 +13773,7 @@ const S5D_TAILS_EL: Record<string, string> = {
   "A document asked for and not received yet: it has no file": "Ένα έγγραφο που ζητήθηκε και δεν έχει ληφθεί ακόμη: δεν έχει αρχείο",
   "Scan folder": "Σάρωση φακέλου",
   "Folders and types": "Φάκελοι και τύποι",
-  "What is asked for (the title of the document)?": "Τι ζητείται (ο τίτλος του εγγράφου);",
+  "What is asked for (the title of the document)?": "Τι ζητείται (ο τίτλος του εγγράφου)?",
   "document added": "έγγραφο προστέθηκε",
   "documents added": "έγγραφα προστέθηκαν",
   "the same file is already in another document": "το ίδιο αρχείο υπάρχει ήδη σε άλλο έγγραφο",
@@ -13854,7 +13825,7 @@ const S5D_TAILS_EL: Record<string, string> = {
   "Delete…": "Διαγραφή…",
   "The file could not be read.": "Το αρχείο δεν ήταν δυνατό να διαβαστεί.",
   "Take the file {name} off this document? The document and its other files stay.": "Να αφαιρεθεί το αρχείο {name} από αυτό το έγγραφο; Το έγγραφο και τα άλλα αρχεία του παραμένουν.",
-  "Why is this document withdrawn?": "Γιατί αποσύρεται αυτό το έγγραφο;",
+  "Why is this document withdrawn?": "Γιατί αποσύρεται αυτό το έγγραφο?",
   "Delete {title} for good? Its record and its files leave the project; withdrawing keeps them. This is for a file added by mistake.": "Να διαγραφεί οριστικά το {title}; Η εγγραφή και τα αρχεία του φεύγουν από το έργο· η απόσυρση τα διατηρεί. Αυτό είναι για αρχείο που προστέθηκε κατά λάθος.",
   "Previous page": "Προηγούμενη σελίδα",
   "Next page": "Επόμενη σελίδα",
@@ -14093,6 +14064,66 @@ const S5D_TAILS_EL: Record<string, string> = {
   "A mark is 80 characters at most.": "Μια σήμανση έχει το πολύ 80 χαρακτήρες.",
   "Sills drawn in plan at LOD 200": "Περβάζια σχεδιασμένα στην κάτοψη σε LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Σχεδιάζει και σε LOD 200 τα εσωτερικά και εξωτερικά περβάζια που φαίνονται κάτω από την τομή της κάτοψης: τα αναλυτικά περβάζια πέρα από τις όψεις του τοίχου, αλλιώς τις απλές σανίδες. Από LOD 300 και πάνω οι κατόψεις τα σχεδιάζουν πάντα",
+  // Phrases that were never translated here (issue #156).
+  "Exact surfaces": "Ακριβείς επιφάνειες",
+  "Studio solids as advanced B-rep on their exact surfaces": "Στερεά Studio ως προηγμένο B-rep στις ακριβείς επιφάνειές τους",
+  "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Στερεά Studio που το Lapin γνωρίζει ακριβώς (πρωτογενή σχήματα, εξωθήσεις γραμμών και τόξων, εκ περιστροφής στερεά, ομαλά lofts, κλειστά SubD) γραμμένα ως IfcAdvancedBrep σε επίπεδα, κυλίνδρους, κώνους, σφαίρες, τόρους και επιφάνειες B-spline αντί για έδρες· τα υπόλοιπα όπως πριν",
+  "solids for CAD programs, on their exact surfaces where known": "στερεά για προγράμματα CAD, στις ακριβείς επιφάνειές τους όπου είναι γνωστές",
+  "Material key": "Κλειδί υλικού",
+  "Material name": "Όνομα υλικού",
+  "Material description": "Περιγραφή υλικού",
+  "Around the text": "Γύρω από το κείμενο",
+  "circle": "κύκλος",
+  "box": "πλαίσιο",
+  "Material key format": "Μορφή κλειδιού υλικού",
+  "Number it": "Αρίθμησή του",
+  "Keys": "Κλειδιά",
+  "(not keyed yet)": "(χωρίς κλειδί ακόμη)",
+  "KEY FORMAT…": "ΜΟΡΦΗ ΚΛΕΙΔΙΟΥ…",
+  "The materials' keys: their numbers and own codes (Manage → Materials → Data); the format in Drafting standards → Project": "Τα κλειδιά των υλικών: οι αριθμοί τους και οι δικοί τους κωδικοί (Διαχείριση → Υλικά → Δεδομένα)· η μορφή στο Πρότυπα σχεδίασης → Έργο",
+  "Material seen where the leader points": "Υλικό που φαίνεται εκεί που δείχνει ο οδηγός",
+  "Round its text: a circle, as a keynote's, or a box": "Γύρω από το κείμενό του: κύκλος, όπως σε κωδικό σημείωσης, ή πλαίσιο",
+  "How a material key tag and a keyed legend write a material's number, where the material has no code of its own (Manage → Materials → Data): {n} the number, {n:00} with two digits": "Πώς γράφουν μια ετικέτα κλειδιού υλικού και ένα υπόμνημα με κλειδιά τον αριθμό ενός υλικού, όταν το υλικό δεν έχει δικό του κωδικό (Διαχείριση → Υλικά → Δεδομένα): {n} ο αριθμός, {n:00} με δύο ψηφία",
+  "What a material key tag and a keyed legend write for it: a code of its own (F1, RF-02), or empty for its number written by the project's format (Drafting standards → Project)": "Τι γράφουν γι' αυτό μια ετικέτα κλειδιού υλικού και ένα υπόμνημα με κλειδιά: δικός του κωδικός (F1, RF-02) ή κενό, για τον αριθμό του γραμμένο με τη μορφή του έργου (Πρότυπα σχεδίασης → Έργο)",
+  "Give it its number for good now (it gets it by itself the first time it is keyed on a drawing)": "Δώστε του τον αριθμό του μόνιμα τώρα (τον παίρνει μόνο του την πρώτη φορά που θα πάρει κλειδί σε σχέδιο)",
+  "Cut areas: the materials the views' cuts are hatched with. What the views show: their seen faces too (an elevation's render, brick, cladding). Tagged: only the materials their material key tags read": "Επιφάνειες τομής: τα υλικά με τα οποία διαγραμμίζονται οι τομές των προβολών. Τι δείχνουν οι προβολές: και οι ορατές έδρες τους (απόδοση όψης, τούβλο, επένδυση). Με ετικέτα: μόνο τα υλικά που διαβάζουν οι ετικέτες κλειδιού υλικού",
+  "of the cut areas": "των επιφανειών τομής",
+  "what the views show": "όσα δείχνουν οι προβολές",
+  "those tagged with a key": "όσα έχουν ετικέτα με κλειδί",
+  "Each row its material's key in a circle (as a material key tag writes it), the rows in the keys' order; the materials listed are numbered for good": "Κάθε γραμμή το κλειδί του υλικού της μέσα σε κύκλο (όπως το γράφει μια ετικέτα κλειδιού υλικού), οι γραμμές με τη σειρά των κλειδιών· τα υλικά της λίστας αριθμούνται μόνιμα",
+  "A row's text: {key}, {name}, {description} (the first line of the material's), {category}, or any parameter of the material ({Finish}); a part between — that comes out empty is left out": "Το κείμενο μιας γραμμής: {key}, {name}, {description} (η πρώτη γραμμή της περιγραφής του υλικού), {category} ή οποιαδήποτε παράμετρος του υλικού ({Finish})· ένα τμήμα μεταξύ — που βγαίνει κενό παραλείπεται",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Αποθήκευση του έργου…",
+};
+
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES_EL: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Δεύτερη τάξη: ασταθές, τα φορτία έχουν ξεπεράσει τα κρίσιμα (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση 1 μέλους: τίποτα δεν συγκρατεί τον κόμβο ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση ${m[1]} μελών: τίποτα δεν συγκρατεί τον κόμβο ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση 1 μέλους και την ανύψωση ${m[1]} στηρίξεων: τίποτα δεν συγκρατεί τον κόμβο ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός μετά τη χαλάρωση ${m[1]} μελών και την ανύψωση ${m[2]} στηρίξεων: τίποτα δεν συγκρατεί τον κόμβο ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Μηχανισμός στον κόμβο ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Τα μέλη και οι στηρίξεις μιας κατεύθυνσης δεν συγκλίνουν: επανέρχονται σε καταστάσεις που έχουν ήδη δοκιμαστεί."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Δεν συνέκλινε σε ${m[1]} επαναλήψεις.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Καμπτικός λυγισμός δεν εμφανίζεται με αυτά τα φορτία: η γεωμετρική ακαμψία απλώς ενισχύει."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Καμία μορφή λυγισμού: οι θλιβόμενες ράβδοι συγκρατούνται από ό,τι τις περιβάλλει."],
+  [/^A mechanism in its last states\.$/, () => "Μηχανισμός στις τελευταίες καταστάσεις."],
+];
+function s5msgEl(text: string): string {
+  for (const [re, f] of S5_MESSAGES_EL) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+function s5dSegEl(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ έως 1/${a[1]} κατά ${a[2]} (m = ${a[3]})` : `φ έως 1/${a[1]} κατά ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `κανένα υποστύλωμα κατά ${b[1]}` : t;
+}
+const S5D_TAILS_EL: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "οι σεισμικές επιρροές × 1/(1 − θ) εκεί (ή δεύτερη τάξη).",
+  'a second-order analysis is needed there.': "εκεί απαιτείται ανάλυση δεύτερης τάξης.",
+  'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -7632,41 +7632,7 @@ export const ES: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Los módulos de extensión se instalan solo en la aplicación de escritorio.",
   "Reset to style": "Restablecer al estilo",
   "The view follows its style's graphics set again; its own settings are dropped": "La vista vuelve a seguir el conjunto de gráficos de su estilo; se descartan sus ajustes propios",
-};
-
-const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Segundo orden: inestable, las cargas han superado las críticas (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse 1 barra: nada sujeta el nodo ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse ${m[1]} barras: nada sujeta el nodo ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse 1 barra y levantarse ${m[1]} apoyos: nada sujeta el nodo ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse ${m[1]} barras y levantarse ${m[2]} apoyos: nada sujeta el nodo ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo en el nodo ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Las barras y los apoyos de un solo sentido no han convergido: vuelven a estados ya probados."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `No ha convergido en ${m[1]} iteraciones.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "No hay pandeo bajo estas cargas: la rigidez geométrica solo rigidiza."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "No hay modo de pandeo: las barras comprimidas están sujetas por lo que las rodea."],
-  [/^A mechanism in its last states\.$/, () => "Un mecanismo en sus últimos estados."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ hasta 1/${a[1]} según ${a[2]} (m = ${a[3]})` : `φ hasta 1/${a[1]} según ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `ningún pilar según ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "los efectos sísmicos × 1/(1 − θ) ahí (o segundo orden).",
-  'a second-order analysis is needed there.': "ahí hace falta un análisis de segundo orden.",
-  'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Superficies exactas",
   "Studio solids as advanced B-rep on their exact surfaces": "Sólidos de Studio como B-rep avanzado sobre sus superficies exactas",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "Los sólidos de Studio que Lapin conoce exactamente (primitivas, extrusiones de líneas y arcos, revoluciones, solevados suaves, SubD cerrados) escritos como IfcAdvancedBrep sobre planos, cilindros, conos, esferas, toros y superficies B-spline en lugar de facetas; el resto como antes",
@@ -8007,6 +7973,43 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "Una marca tiene como máximo 80 caracteres.",
   "Sills drawn in plan at LOD 200": "Alféizares dibujados en planta en LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Dibuja también en LOD 200 los alféizares interiores y exteriores vistos bajo el corte de la planta: los alféizares detallados más allá de las caras del muro, si no las tablas lisas. Desde LOD 300 las plantas siempre los dibujan",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Guardando el proyecto…",
+};
+
+const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Segundo orden: inestable, las cargas han superado las críticas (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse 1 barra: nada sujeta el nodo ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse ${m[1]} barras: nada sujeta el nodo ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse 1 barra y levantarse ${m[1]} apoyos: nada sujeta el nodo ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo tras destensarse ${m[1]} barras y levantarse ${m[2]} apoyos: nada sujeta el nodo ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `Un mecanismo en el nodo ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Las barras y los apoyos de un solo sentido no han convergido: vuelven a estados ya probados."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `No ha convergido en ${m[1]} iteraciones.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "No hay pandeo bajo estas cargas: la rigidez geométrica solo rigidiza."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "No hay modo de pandeo: las barras comprimidas están sujetas por lo que las rodea."],
+  [/^A mechanism in its last states\.$/, () => "Un mecanismo en sus últimos estados."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ hasta 1/${a[1]} según ${a[2]} (m = ${a[3]})` : `φ hasta 1/${a[1]} según ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `ningún pilar según ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "los efectos sísmicos × 1/(1 − θ) ahí (o segundo orden).",
+  'a second-order analysis is needed there.': "ahí hace falta un análisis de segundo orden.",
+  'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
 };
 export const ES_PATTERNS: Language['patterns'] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} no se instala: Lapin Extensions retiró esta versión el ${m[3]}: ${m[4]}`],

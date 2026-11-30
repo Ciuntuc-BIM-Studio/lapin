@@ -7627,41 +7627,7 @@ export const DA: Record<string, string> = {
   "Extension modules are installed in the desktop app only.": "Udvidelsesmoduler installeres kun i desktop-appen.",
   "Reset to style": "Nulstil til stil",
   "The view follows its style's graphics set again; its own settings are dropped": "Visningen følger igen sin stils grafiksæt; dens egne indstillinger kasseres",
-};
-
-const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
-
-/** Phrases with a number or a name in them. */
-/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
-const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Andenorden: ustabil, lasterne er over de kritiske (αcr < 1)."],
-  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at 1 stang blev slap: intet fastholder knude ${m[1]} (${m[2]}).`],
-  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at ${m[1]} stænger blev slappe: intet fastholder knude ${m[2]} (${m[3]}).`],
-  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at 1 stang blev slap og ${m[1]} understøtning løftede: intet fastholder knude ${m[2]} (${m[3]}).`],
-  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at ${m[1]} stænger blev slappe og ${m[2]} understøtninger løftede: intet fastholder knude ${m[3]} (${m[4]}).`],
-  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme ved knude ${m[1]} (${m[2]}).`],
-  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Énvejsstængerne og understøtningerne konvergerede ikke: de vender tilbage til tilstande, der allerede er prøvet."],
-  [/^Not settled in (\d+) iterations\.$/, (m) => `Ikke konvergeret efter ${m[1]} iterationer.`],
-  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Ingen knækning under disse laster: den geometriske stivhed afstiver kun."],
-  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Ingen knækform: de trykkede stænger holdes af det, der omgiver dem."],
-  [/^A mechanism in its last states\.$/, () => "En mekanisme i de sidste tilstande."],
-];
-function s5msg(text: string): string {
-  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
-  return text;
-}
-
-/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
-function s5dSeg(t: string): string {
-  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
-  if (a) return a[3] ? `φ op til 1/${a[1]} langs ${a[2]} (m = ${a[3]})` : `φ op til 1/${a[1]} langs ${a[2]}`;
-  const b = /^no column along (X|Y)$/.exec(t);
-  return b ? `ingen søjle langs ${b[1]}` : t;
-}
-const S5D_TAILS: Record<string, string> = {
-  'the seismic effects × 1/(1 − θ) there (or second order).': "jordskælvspåvirkningerne × 1/(1 − θ) dér (eller andenorden).",
-  'a second-order analysis is needed there.': "en andenordensberegning er nødvendig dér.",
-  'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
+  // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Eksakte flader",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio-legemer som avanceret B-rep på deres eksakte flader",
   "Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before": "De Studio-legemer, Lapin kender eksakt (primitiver, ekstruderinger af linjer og buer, omdrejninger, bløde lofts, lukkede SubD'er), skrevet som IfcAdvancedBrep på planer, cylindre, kegler, kugler, tori og B-spline-flader i stedet for facetter; resten som før",
@@ -8002,6 +7968,43 @@ const S5D_TAILS: Record<string, string> = {
   "A mark is 80 characters at most.": "Et mærke er højst 80 tegn.",
   "Sills drawn in plan at LOD 200": "Sålbænke tegnet i plan ved LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Tegner også ved LOD 200 de indvendige og udvendige sålbænke, der ses under planens snit: de detaljerede sålbænke ud over væggenes flader, ellers de almindelige brædder. Fra LOD 300 og opefter tegner planer dem altid",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Gemmer projektet…",
+};
+
+const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
+
+/** Phrases with a number or a name in them. */
+/** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
+const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Second order: unstable, the loads are past the critical ones \(αcr < 1\)\.$/, () => "Andenorden: ustabil, lasterne er over de kritiske (αcr < 1)."],
+  [/^A mechanism once 1 members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at 1 stang blev slap: intet fastholder knude ${m[1]} (${m[2]}).`],
+  [/^A mechanism once (\d+) members? went slack: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at ${m[1]} stænger blev slappe: intet fastholder knude ${m[2]} (${m[3]}).`],
+  [/^A mechanism once 1 members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at 1 stang blev slap og ${m[1]} understøtning løftede: intet fastholder knude ${m[2]} (${m[3]}).`],
+  [/^A mechanism once (\d+) members? went slack and (\d+) supports? lifted: nothing holds node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme, efter at ${m[1]} stænger blev slappe og ${m[2]} understøtninger løftede: intet fastholder knude ${m[3]} (${m[4]}).`],
+  [/^A mechanism at node (\S+) \(([^)]*)\)\.$/, (m) => `En mekanisme ved knude ${m[1]} (${m[2]}).`],
+  [/^The one-way members and supports did not settle: they go back to states already tried\.$/, () => "Énvejsstængerne og understøtningerne konvergerede ikke: de vender tilbage til tilstande, der allerede er prøvet."],
+  [/^Not settled in (\d+) iterations\.$/, (m) => `Ikke konvergeret efter ${m[1]} iterationer.`],
+  [/^No buckling under these loads: the geometric stiffness only stiffens\.$/, () => "Ingen knækning under disse laster: den geometriske stivhed afstiver kun."],
+  [/^No buckling mode: the compressed bars are held by what is round them\.$/, () => "Ingen knækform: de trykkede stænger holdes af det, der omgiver dem."],
+  [/^A mechanism in its last states\.$/, () => "En mekanisme i de sidste tilstande."],
+];
+function s5msg(text: string): string {
+  for (const [re, f] of S5_MESSAGES) { const x = re.exec(text); if (x) return f(x); }
+  return text;
+}
+
+/** S5d: the parts of the imperfections', sheeting's and θ notes that vary. */
+function s5dSeg(t: string): string {
+  const a = /^φ up to 1\/(\d+) along (X|Y)(?: \(m = ([\d.]+)\))?$/.exec(t);
+  if (a) return a[3] ? `φ op til 1/${a[1]} langs ${a[2]} (m = ${a[3]})` : `φ op til 1/${a[1]} langs ${a[2]}`;
+  const b = /^no column along (X|Y)$/.exec(t);
+  return b ? `ingen søjle langs ${b[1]}` : t;
+}
+const S5D_TAILS: Record<string, string> = {
+  'the seismic effects × 1/(1 − θ) there (or second order).': "jordskælvspåvirkningerne × 1/(1 − θ) dér (eller andenorden).",
+  'a second-order analysis is needed there.': "en andenordensberegning er nødvendig dér.",
+  'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} installeres ikke: Lapin Extensions trak denne version tilbage den ${m[3]}: ${m[4]}`],

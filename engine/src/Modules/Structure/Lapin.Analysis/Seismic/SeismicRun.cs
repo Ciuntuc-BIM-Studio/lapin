@@ -117,8 +117,8 @@ public sealed class SeismicRun
         p.Elements.AddRange(src.Elements.Select(e => e.Scaled(K(e.Material))));
         p.Shells.AddRange(src.Shells.Select(e => e.Scaled(K(e.Material))));
         // The supports' springs (§14.2), uncracked: they are the ground's; every support seated, every member in (linear). The
-        // sheeting's hold on its purlins and rails (§14.15) too.
-        p.Links.AddRange(src.Links.Where(l => l.Ground || l.Id.StartsWith(Sheeting.LinkPrefix, StringComparison.Ordinal)));
+        // sheeting's hold on its purlins and rails (§14.15) too, and the rigid links of zero-length bar pieces (issue #164).
+        p.Links.AddRange(src.Links.Where(l => l.Ground || l.Id.StartsWith(Sheeting.LinkPrefix, StringComparison.Ordinal) || l.Id.StartsWith(StructuralProblem.LinkPrefix, StringComparison.Ordinal)));
         if (src.Uplift.Count > 0 || src.Elements.Any(e => e.Only != null))
             Notes.Add("The modal problem is linear: every one-way member in, every support that may lift seated.");
         if (Settings.CrackedConcrete < 1 || Settings.CrackedMasonry < 1)
