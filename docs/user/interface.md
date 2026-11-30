@@ -293,6 +293,17 @@ A right click on a selected element (in a plan, a drawing or the 3D view) offers
 
 Select several elements (Shift-click, or drag a box) and the properties panel shows the last one picked, with **N selected** beside its class. A value they share is shown; one that differs reads *varies*. Change a field and every selected element that has it takes the new value, in one step that **Undo** takes back: the height and base offset of walls, the type of every selected wall, door or beam, the sill of windows, the phases of every selected element whatever its class, the layer and colour of drafted lines, the style of texts. What is each element's own stays its own: a room's number, a wall's length, a door's place along its wall.
 
+## The properties panel
+
+The top of the properties panel stays put while its fields scroll: the element's class and name, its mark, **Filter properties**, and three quick actions, **Match properties (MA)**, **Isolate selection** and **Select similar**. Tabs down its side sort what it shows:
+
+- **Model (3D)**: the element's own sections, **Dimensions** (with a small drawing naming them for walls, doors, windows and floors), **Placement**, **Type parameters**, and what fewer need under **Advanced** (folded at first).
+- **2D / View**: how the view in front draws it: **Graphics in view**, **Hatch origin**, a view's own settings. A view selected opens on this tab.
+- **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
+- **4D / 5D**: phases, planning, quantities and cost.
+
+A filter typed in the box looks through every tab: a tab that holds a matching field is marked with a dot.
+
 ## Hide in a plan or a section
 
 A right click in a plan, a section or an elevation, with something selected, offers to put it away:

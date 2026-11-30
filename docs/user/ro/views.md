@@ -102,12 +102,12 @@ Fiecare plan marchează fiecare fațadă din fața clădirii, ferit de capetele 
 
 ### Umbre de soare
 
-O fațadă, o secțiune sau un plan de situație pot desena umbrele pe care soarele le aruncă pe ce văd, pline sub liniile lor, așa că se tipăresc pe planșe, în PDF și DXF. Le alegi în proprietățile vederii, la **Umbre de soare**:
+Un plan de nivel, o fațadă, o secțiune sau un plan de situație pot desena umbrele pe care soarele le aruncă pe ce văd, pline sub liniile lor, așa că se tipăresc pe planșe, în PDF și DXF. Le alegi în proprietățile vederii, la **Umbre de soare**:
 
 - **soare propriu**: un soare al vederii. Implicit convenția de desen: soarele peste umărul stâng, cu razele pe diagonala unui cub (din 45°, la 35,26° înălțime), deci o umbră e cât de adânc iese ce o aruncă. **Soarele din** și **Înălțimea soarelui** îl rotesc; **Convenția de desen** îl readuce.
 - **soarele proiectului**: soarele locului proiectului (Gestionare → Amplasament) într-o zi și la o oră ale vederii. **Ca în Soare și umbre** ia ziua și ora din Vedere → Soare și umbre.
 
-O secțiune aruncă și primește umbre doar din ce e dincolo de tăietura ei. Un plan de nivel nu desenează umbre: pereții lui, tăiați la înălțimea planului, le-ar arunca prea scurte.
+O secțiune aruncă și primește umbre doar din ce e dincolo de tăietura ei. Un plan de nivel aruncă umbre din ce e sub planul lui de tăiere, până la baza domeniului de vedere: pereții și stâlpii pe care îi taie le aruncă de la tăietură, deci umbrele lor cad pe pardoseala de lângă ei, iar ce e deasupra tăieturii (acoperișul, nivelul de deasupra) nu aruncă niciuna. Pornite în planul propriu al unui nivel, planul e păstrat ca vedere proprie. Un plan de tavan reflectat (privind în sus) nu desenează umbre.
 
 ![Fațada sudică cu umbra acoperișului](shots/elevation-shadows.webp)
 
@@ -431,7 +431,7 @@ Fiecare schimbare e un singur pas de anulare: desenarea unei chemări face chema
 
 Tabul **Vedere** setează ce arată vederea din față și cum arată.
 
-**Grid** (<kbd>F7</kbd>) ascunde sau arată grila de fundal a planului, iar **Linii subțiri** (<kbd>TL</kbd>) desenează toate liniile de un pixel, ca să citești un desen încărcat. Amândouă sunt doar pentru ecran: planșele, PDF-ul și DXF-ul își păstrează peniţele, iar prinderea pe grilă rămâne. Grila de la sol din vederea 3D urmează același comutator.
+**Grid** (<kbd>F7</kbd>) ascunde sau arată grila de fundal a planului, iar **THIN** din bara liniei de comandă (<kbd>TL</kbd>, *Linii subțiri*) desenează toate liniile de un pixel, ca să citești un desen încărcat. Amândouă sunt doar pentru ecran: planșele, PDF-ul și DXF-ul își păstrează peniţele, iar prinderea pe grilă rămâne. Grila de la sol din vederea 3D urmează același comutator.
 
 ![Tabul Vedere](shots/ribbon-view.webp)
 

@@ -184,6 +184,8 @@ const wallTopOf = (t, id) => t.page.evaluate(async (id) => (await import('/src/e
 
 /** Selects an element, as a click on it does. */
 const select = (t, id) => t.ui({ selection: id, selected: [id] });
+/** One of the Properties panel's side tabs (forum topic 296): model, view (2D / View), data (Data / Info) or plan (4D / 5D). */
+const propsTab = async (t, id) => { await t.page.locator(`[data-testid=props-tab-${id}]`).first().click(); await t.wait(300); };
 
 /**
  * A stand-in for Ollama on this computer, for the assistant's scene: its model list, and a chat that
@@ -6301,6 +6303,7 @@ export const scenes = [
       await t.wait(800);
       await select(t, walls[0]);
       await t.until(async () => (await t.page.locator('aside.props').getByText('Graphics in this view…').count()) >= 1, 'Properties offers Graphics in this view');
+      await propsTab(t, 'view');
       await t.wait(500);
       await t.shot('element-graphics-properties', { of: 'aside.props', pad: 0, maxHeight: 560 });
       await t.ui({ dialog: 'elementGraphics' });
@@ -6613,6 +6616,7 @@ export const scenes = [
       // A beam's checks and its design values in its properties.
       await select(t, beams[0]);
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) > 0, 'a beam lists its checks in its properties');
+      await propsTab(t, 'data');
       await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
       await t.shot('analysis-design', { of: '[data-group=analysisChecks]', pad: 6 });
       await t.page.locator('[data-testid=design-own-llt]').fill('3');
@@ -16344,6 +16348,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [walls[0]], name: 'Studs', kind: 'number', value: 0 });
       await select(t, walls[0]);
       await t.wait(700);
+      await propsTab(t, 'data');
       const sw = t.page.locator('[data-param-formula-switch=Studs]');
       if (await sw.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await sw.click();
@@ -16376,6 +16381,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [room], name: 'Room index', kind: 'text', value: '' });
       await select(t, room);
       await t.wait(700);
+      await propsTab(t, 'data');
       const sw = t.page.locator('[data-param-formula-switch="Room index"]');
       if (await sw.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await sw.click();
@@ -16403,6 +16409,7 @@ export const scenes = [
       await t.cmd('element.setParam', { ids: [room], name: 'Flat', kind: 'number', value: 3 });
       await select(t, room);
       await t.wait(700);
+      await propsTab(t, 'data');
       const open = t.page.locator('[data-action=fields-inspector]');
       if (await open.count() === 0) { await t.page.locator('[data-group=params] .sect-head').click(); await t.wait(300); }
       await open.first().click();
@@ -16678,6 +16685,7 @@ export const scenes = [
       await t.cmd('params.setDef', { def: { name: 'Fire compartment', kind: 'choice', pset: 'Lapin_Fire', options: ['A', 'B', 'C'], description: 'The compartment an element belongs to' } });
       await t.ui({ selection: wall, selected: [wall] });
       await t.wait(600);
+      await propsTab(t, 'data');
       await page.waitForSelector('[data-group=classification]', { timeout: 10_000 });
       t.expect(await page.locator('[data-class-ref=Uniclass]').count() === 1, 'the wall shows its Uniclass code');
       await page.locator('[data-group=classification]').scrollIntoViewIfNeeded();

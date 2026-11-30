@@ -23,7 +23,7 @@ function layoutBoxes(): { views: Box | null; panels: Partial<Record<PanelId, Box
   return { views: box(document.querySelector('.body > .views')), panels };
 }
 
-const isHandle = (t: Element) => !!t.closest('.panel-head, .side-tabs') && !t.closest('button, input, select, textarea, a, [role=tab], [contenteditable]');
+const isHandle = (t: Element) => !!t.closest('.panel-head, .props-pinned-head, .side-tabs') && !t.closest('button, input, select, textarea, a, [role=tab], [contenteditable]');
 
 /** The pointer-down of a panel's wrapper: a drag begins when it moves a few pixels from the header. */
 export function beginPanelDrag(e: React.PointerEvent, panel: PanelId): void {

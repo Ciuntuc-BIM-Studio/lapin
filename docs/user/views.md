@@ -104,12 +104,12 @@ Every plan marks each elevation in front of the building, clear of the sections'
 
 ### Sun shadows
 
-An elevation, a section or a site plan can draw the shadows the sun casts on what it sees, filled under its lines, so they print on sheets and in PDF and DXF. Choose them in the view's properties, under **Sun shadows**:
+A floor plan, an elevation, a section or a site plan can draw the shadows the sun casts on what it sees, filled under its lines, so they print on sheets and in PDF and DXF. Choose them in the view's properties, under **Sun shadows**:
 
 - **own sun**: a sun of the view's own. By default the drawing convention: the sun over your left shoulder, its rays along a cube's diagonal (from 45°, 35.26° high), so a shadow is as deep as what casts it stands out. **Sun from** and **Sun altitude** turn it; **Drawing convention** brings it back.
 - **project sun**: the sun of the project's place (Manage → Location) on a day and at an hour of the view's own. **As in Sun and shadows** takes the day and hour of View → Sun and shadows.
 
-A section casts and receives only what lies beyond its cut. A storey plan draws no shadows: its walls, cut at the plan's height, would cast them too short.
+A section casts and receives only what lies beyond its cut. A floor plan casts what lies below its cut plane, down to the bottom of its view range: the walls and columns it cuts cast from their cut, so their shadows fall on the floor beside them, and what stands above the cut (the roof, the storey above) casts none. Turned on in a storey's own plan, the plan is kept as a view of its own. A reflected ceiling plan (looking up) draws no shadows.
 
 ![The south elevation with the roof's shadow](shots/elevation-shadows.webp)
 
@@ -435,7 +435,7 @@ Each change is one undo step: drawing a callout makes it and its detail view in 
 
 The **View** tab sets what the view in front shows and how it looks.
 
-**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **Thin lines** (<kbd>TL</kbd>) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets, PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
+**Grid** (<kbd>F7</kbd>) hides or shows the plan's background grid, and **THIN** in the command line's bar (<kbd>TL</kbd>, *Thin lines*) draws every line one pixel thick, to read a dense drawing. Both are for the screen only: sheets, PDF and DXF keep their pens, and snapping to the grid stays. The 3D view's ground grid follows the same switch.
 
 ![The View tab](shots/ribbon-view.webp)
 
