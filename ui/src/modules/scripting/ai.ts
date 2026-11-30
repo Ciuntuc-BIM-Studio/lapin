@@ -255,7 +255,7 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
         ? (() => { try { return JSON.parse(call.function.arguments) as Record<string, unknown>; } catch { return {}; } })()
         : (call.function.arguments ?? {});
       opts.onStatus?.(`Looking up ${fn}…`);
-      let result = '{}';
+      let result: string;
       if (fn === 'search_catalogue') result = searchCatalogue(opts.catalogue, String(args.query ?? ''));
       else if (fn === 'model_overview') result = modelOverview();
       else result = JSON.stringify({ error: `Unknown tool: ${fn}` });

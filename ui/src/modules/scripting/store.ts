@@ -504,12 +504,11 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
   if (!promptCell || promptCell.kind !== 'prompt' || !promptCell.source.trim()) return;
 
   // Ensure a code cell exists immediately below the prompt cell.
-  let targetIdx = targetCodeCellIndex(s.cells, pIdx);
+  const targetIdx = targetCodeCellIndex(s.cells, pIdx);
   let targetId: string;
   if (targetIdx === null) {
     const created = addCell('code', pIdx, '');
     targetId = created.id;
-    targetIdx = pIdx + 1;
   } else {
     targetId = s.cells[targetIdx].id;
   }
