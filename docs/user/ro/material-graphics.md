@@ -68,7 +68,7 @@ Lapin vine cu modele în mărime reală: cărămidă aparentă în trei formate 
 
 ### Originea hașurii
 
-Un model în mărime reală își începe rândurile la baza elementului, deci cărămizile unui perete continuă în următorul. Ca să le începi în altă parte, selectează elementul: **Originea hașurii** din panoul de proprietăți primește două lungimi, de-a lungul elementului și în sus de la bază; **automată** înseamnă baza.
+Un model în mărime reală își începe rândurile la baza elementului, deci cărămizile unui perete continuă în următorul. Ca să le începi în altă parte, selectează elementul: **Originea hașurii** din panoul de proprietăți (fila **2D / Vedere**) primește două lungimi, de-a lungul elementului și în sus de la bază; **automată** înseamnă baza.
 
 ![Rândul Originea hașurii din panoul de proprietăți](shots/hatch-origin-panel.webp)
 

@@ -295,7 +295,7 @@ Selectează mai multe elemente (Shift-clic sau trage un dreptunghi), iar panoul 
 
 Partea de sus a panoului de proprietăți rămâne pe loc cât câmpurile lui derulează: clasa și numele elementului, marcajul lui, **Filtrează proprietățile** și trei acțiuni rapide, **Copiază proprietăți (MA)**, **Izolează selecția** și **Selectează similare**. Filele de pe marginea lui împart ce arată:
 
-- **Model (3D)**: secțiunile elementului, **Dimensiuni** (cu un mic desen care le numește pentru pereți, uși, ferestre și planșee), **Amplasare**, **Parametrii tipului** și, la **Avansat** (strâns la început), ce trebuie mai rar.
+- **Model (3D)**: secțiunile elementului, **Dimensiuni** (cu un mic desen care le numește pentru pereți, uși, ferestre și planșee), **Amplasare**, **Parametrii tipului** și, la **Avansat** (strâns la început), ce trebuie mai rar (**Îmbinare automată**, **Repetare**, **Grup**, lumini).
 - **2D / Vedere**: cum îl desenează vederea din față: **Grafică în vedere**, **Originea hașurii**, setările proprii ale unei vederi. O vedere selectată se deschide pe această filă.
 - **Date / Info**: **Parametri**, **Clasificare**, dependențele, seturile de proprietăți IFC și secțiunile disciplinelor (termic, structural, analiză).
 - **4D / 5D**: faze, planificare, cantități și cost.
