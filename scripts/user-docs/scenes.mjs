@@ -2075,7 +2075,17 @@ export const scenes = [
       t.expect(after?.props?.spec?.classification?.subtype === 'D-05', 'the door type keeps its own classification');
       t.expect(await dialog.locator('[data-preview-lod="100"] figcaption').innerText().then((x) => x.includes('Massing')), 'LOD 100 draws the user\'s symbol');
       t.expect(await dialog.locator('[data-plan-symbol="0"] input[data-lod]').evaluateAll((els) => els.map((e) => e.getAttribute('data-lod')).join()) === '100,200,300', 'a plan symbol is ticked for LOD 100, 200 and 300');
+      // D-05 (French, glazed) on a solid leaf: the panels make D-01, said in a note, nothing changed; D-05 has no one geometry.
+      t.expect(await dialog.locator('[data-note=style-mismatch]').count() === 1, 'a code the panels do not make is noted');
+      t.expect(await dialog.locator('[data-note=style-no-geometry]').count() === 1, 'D-05 offers no geometry to apply');
       await t.shot('joinery-style-manager', { of: '.dialog', pad: 0 });
+      // D-02 offers its geometry: two equal leaves, and the note goes (forum topic 325).
+      await dialog.locator('select[data-field=style-subtype]').selectOption('D-02');
+      await dialog.locator('[data-action=style-apply-geometry]').click();
+      await t.wait(800);
+      const two = (await t.nodes()).find((n) => n.id === door.id);
+      t.expect(two?.props?.spec?.columns?.length === 2 && two?.props?.spec?.classification?.subtype === 'D-02', 'Apply its geometry gives the door type two leaves');
+      t.expect(await dialog.locator('[data-note=style-mismatch]').count() === 0, 'the note goes once the panels make the code');
       // A door opening has no operation mode: the field goes.
       await dialog.locator('select[data-field=style-family]').selectOption('opening');
       t.expect(await dialog.locator('select[data-field=style-operation-mode]').count() === 0, 'an opening has no operation mode');
