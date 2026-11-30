@@ -138,6 +138,7 @@
     {"name":"architecture.restyleJoins","module":"architecture","label":"Join style","args":[{"name":"swap","type":"bool"},{"name":"style"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.roofStyle","module":"architecture","label":"Roof style","args":[{"name":"id","type":"str"},{"name":"style","type":"str"}]},
     {"name":"architecture.roomFinishTypeFromLibrary","module":"architecture","label":"Room finish from the library","args":[{"name":"name","type":"str"}]},
+    {"name":"architecture.roomHatchOriginAtCorner","module":"architecture","label":"Hatch origin at the room's corner","args":[{"name":"view","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.roundCorner","module":"architecture","label":"Fillet corner","args":[{"name":"radius","type":"float"},{"name":"id","type":"str"},{"name":"index","type":"float"},{"name":"rise"},{"name":"hole","type":"float"}]},
     {"name":"architecture.roundRailingCorner","module":"architecture","label":"Fillet railing corner","args":[{"name":"id","type":"str"},{"name":"index","type":"float"},{"name":"radius","type":"float"}]},
     {"name":"architecture.saveBalconyStyle","module":"architecture","label":"Save balcony style","args":[{"name":"name","type":"str"},{"name":"styleId","type":"str"},{"name":"id","type":"str"},{"name":"style","type":"str"},{"name":"attrs","type":"dict"},{"name":"x","type":"float"},{"name":"y","type":"float"},{"name":"along","type":"float"},{"name":"contour","type":"list"},{"name":"arcs"}]},

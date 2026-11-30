@@ -5380,6 +5380,14 @@ export const RO: Record<string, string> = {
   " automatic": " automată",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Înapoi la automat: originea vederii sau, la un model în mărime reală, baza elementului",
   "Reset the hatch origin": "Resetează originea hașurii",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Originea hașurii, spre dreapta (x)",
+  "Hatch origin, up (y)": "Originea hașurii, în sus (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Unde începe hașura finisajului pardoselii camerei în plan: spre dreapta (x) și în sus (y) de la colțul din stânga jos al conturului camerei, pe direcțiile modelului. Plăcile încep întregi aici",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "În sus (y) de la colțul din stânga jos al conturului camerei, pe direcțiile modelului",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Înapoi la automat: hașura pornește din originea proiectului, ca înainte",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Începe hașura finisajului pardoselii din colțul din stânga jos al camerei, cum îl arată această vedere",
+  "At the corner": "La colț",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "După scară",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Se aplică primul pas care acoperă scara; schimbă doar câmpurile pe care le setează, restul rămâne al materialului. „De la 1:100” înseamnă 1:100 și scările mai mici, „până la 1:50” înseamnă 1:50 și scările mai mari.",

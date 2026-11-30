@@ -74,6 +74,8 @@ A real-size pattern starts its courses at the element's base, so the bricks of o
 
 In a plan, an elevation or a section, a selected element also shows a **hatch origin grip**: drag it to where a course should start.
 
+A room has one too, for its floor finish's hatch in plan: right and up from the lowest left corner of its outline, with **At the corner** to start the tiles at its corner (see [Rooms](rooms.md#room-finishes)).
+
 ![The hatch origin grip on a selected wall](shots/hatch-origin-grip.webp)
 
 ## By scale

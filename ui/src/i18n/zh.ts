@@ -5423,6 +5423,14 @@ export const ZH: Record<string, string> = {
   " automatic": " 自动",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "恢复为自动：视图的原点，或真实尺寸图案时为构件的底部",
   "Reset the hatch origin": "重置填充原点",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "填充原点，向右 (x)",
+  "Hatch origin, up (y)": "填充原点，向上 (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "房间地面饰面填充在平面中的起点：从房间边界的左下角向右 (x)、向上 (y)，按模型方向。瓷砖在此处以整块开始",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "从房间边界的左下角向上 (y)，按模型方向",
+  "Back to automatic: the hatch lies from the project's origin, as before": "恢复自动：填充从项目原点开始，与之前相同",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "按此视图显示的方向，将地面饰面填充从房间的左下角开始",
+  "At the corner": "在角点",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "按比例",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "采用第一个涵盖该比例的步骤；它只改变所设置的字段，其余沿用材料自身的设置。“从 1:100”表示 1:100 及更小的比例，“到 1:50”表示 1:50 及更大的比例。",

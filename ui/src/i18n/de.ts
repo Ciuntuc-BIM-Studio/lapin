@@ -5384,6 +5384,14 @@ export const DE: Record<string, string> = {
   " automatic": " automatisch",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Zurück zu automatisch: der Ursprung der Ansicht oder, bei einem Muster in echter Größe, die Basis des Elements",
   "Reset the hatch origin": "Schraffurursprung zurücksetzen",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Schraffurursprung, nach rechts (x)",
+  "Hatch origin, up (y)": "Schraffurursprung, nach oben (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Wo die Schraffur des Bodenbelags des Raums im Grundriss beginnt: nach rechts (x) und nach oben (y) von der unteren linken Ecke der Raumumgrenzung, in den Richtungen des Modells. Die Fliesen beginnen hier ganz",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "Nach oben (y) von der unteren linken Ecke der Raumumgrenzung, in den Richtungen des Modells",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Zurück zu automatisch: die Schraffur liegt ab dem Projektursprung, wie bisher",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Die Schraffur des Bodenbelags an der unteren linken Ecke des Raums beginnen, wie diese Ansicht sie zeigt",
+  "At the corner": "An der Ecke",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "Nach Maßstab",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Der erste Schritt, der den Maßstab abdeckt, gilt; er ändert nur die Felder, die er setzt, der Rest bleibt das Eigene des Materials. „Ab 1:100“ ist 1:100 und kleinere Maßstäbe, „bis 1:50“ ist 1:50 und größere.",

@@ -5387,6 +5387,14 @@ export const IT: Record<string, string> = {
   " automatic": " automatica",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Torna ad automatico: l'origine della vista o, per un motivo in dimensione reale, la base dell'elemento",
   "Reset the hatch origin": "Reimposta l'origine del tratteggio",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Origine del tratteggio, a destra (x)",
+  "Hatch origin, up (y)": "Origine del tratteggio, in su (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Dove inizia in pianta il tratteggio della finitura del pavimento del locale: a destra (x) e in su (y) dall'angolo in basso a sinistra del contorno del locale, nelle direzioni del modello. Le piastrelle iniziano intere qui",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "In su (y) dall'angolo in basso a sinistra del contorno del locale, nelle direzioni del modello",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Torna ad automatico: il tratteggio parte dall'origine del progetto, come prima",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Inizia il tratteggio della finitura del pavimento dall'angolo in basso a sinistra del locale, come lo mostra questa vista",
+  "At the corner": "All'angolo",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "Per scala",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Vale il primo passo che copre la scala; cambia solo i campi che imposta, il resto è del materiale. «Da 1:100» è 1:100 e scale più piccole, «fino a 1:50» è 1:50 e più grandi.",

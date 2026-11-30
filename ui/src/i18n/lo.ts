@@ -5480,6 +5480,14 @@ export const LO: Record<string, string> = {
   " automatic": " ອັດຕະໂນມັດ",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "ກັບຄືນເປັນອັດຕະໂນມັດ: ຈຸດເລີ່ມຂອງມຸມມອງ ຫຼື ຖານຂອງອົງປະກອບສຳລັບແບບຮູບຂະໜາດຈິງ",
   "Reset the hatch origin": "ຕັ້ງຈຸດເລີ່ມຂອງລາຍແຮ້ເງົາຄືນໃໝ່",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "ຈຸດເລີ່ມຂອງລາຍແຮ້ເງົາ, ໄປທາງຂວາ (x)",
+  "Hatch origin, up (y)": "ຈຸດເລີ່ມຂອງລາຍແຮ້ເງົາ, ຂຶ້ນເທິງ (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "ບ່ອນທີ່ລາຍແຮ້ເງົາຂອງວັດສະດຸປູພື້ນຂອງຫ້ອງເລີ່ມໃນແຜນຜັງ: ໄປທາງຂວາ (x) ແລະ ຂຶ້ນເທິງ (y) ຈາກມຸມຊ້າຍລຸ່ມຂອງຂອບເຂດຫ້ອງ, ຕາມທິດທາງຂອງແບບຈຳລອງ. ກະເບື້ອງເລີ່ມເຕັມແຜ່ນຢູ່ນີ້",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "ຂຶ້ນເທິງ (y) ຈາກມຸມຊ້າຍລຸ່ມຂອງຂອບເຂດຫ້ອງ, ຕາມທິດທາງຂອງແບບຈຳລອງ",
+  "Back to automatic: the hatch lies from the project's origin, as before": "ກັບໄປອັດຕະໂນມັດ: ລາຍແຮ້ເງົາເລີ່ມຈາກຈຸດເລີ່ມຂອງໂຄງການ, ຄືເກົ່າ",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "ເລີ່ມລາຍແຮ້ເງົາຂອງວັດສະດຸປູພື້ນຢູ່ມຸມຊ້າຍລຸ່ມຂອງຫ້ອງ, ຕາມທີ່ມຸມມອງນີ້ສະແດງ",
+  "At the corner": "ຢູ່ມຸມ",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "ຕາມມາດຕາສ່ວນ",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "ຂັ້ນຕອນທຳອິດທີ່ກວມມາດຕາສ່ວນຈະນຳໃຊ້; ມັນປ່ຽນສະເພາະຊ່ອງທີ່ມັນກຳນົດ, ທີ່ເຫຼືອເປັນຂອງວັດສະດຸເອງ. “ຈາກ 1:100” ແມ່ນ 1:100 ແລະມາດຕາສ່ວນນ້ອຍກວ່າ, “ເຖິງ 1:50” ແມ່ນ 1:50 ແລະໃຫຍ່ກວ່າ.",
