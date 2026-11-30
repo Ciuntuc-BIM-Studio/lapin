@@ -8,6 +8,7 @@ import {
   circleAsTwoArcs,
   circleFromTwoTangentsAndPoint,
   middle,
+  tanTanThrough,
   tangentAt,
 } from './arc';
 import { findSnap } from './cad/snaps';
@@ -59,6 +60,13 @@ describe('extended curve drawing & editing (forum topic 293)', () => {
     // Dragging end onto start detects full circle.
     const full = arcWithEndAngle(orig, 'end', { x: 3, y: 0.01 });
     expect(full.fullCircle).toBe(true);
+    // A sweep typed near 0° or 360° is kept as typed, not closed into a circle.
+    const one = arcWithEndAngle(orig, 'end', { x: 0, y: 0 }, 1);
+    expect(one.fullCircle).toBe(false);
+    expect(arcFrame(one.arc).sweep).toBeCloseTo(Math.PI / 180, 5);
+    const most = arcWithEndAngle(orig, 'end', { x: 0, y: 0 }, 359);
+    expect(most.fullCircle).toBe(false);
+    expect(arcFrame(most.arc).sweep).toBeCloseTo((359 * Math.PI) / 180, 4);
   });
 
   it('constructs an arc tangentially following a departing direction', () => {
@@ -108,5 +116,18 @@ describe('extended curve drawing & editing (forum topic 293)', () => {
       curves: [curve],
     });
     expect(perpSnap?.mode).toBe('perpendicular');
+  });
+
+  it('passes a two-tangents arc through the middle between its contacts when the point picked is a contact', () => {
+    // The axes and the point (1, 0): the circle centred (1, 1), R 1, touches them at (1, 0) and (0, 1).
+    const sol = circleFromTwoTangentsAndPoint({ a: { x: -5, y: 0 }, b: { x: 5, y: 0 } }, { a: { x: 0, y: -5 }, b: { x: 0, y: 5 } }, { x: 1, y: 0 })!;
+    expect(sol.c.x).toBeCloseTo(1, 6);
+    expect(sol.c.y).toBeCloseTo(1, 6);
+    const p = tanTanThrough(sol, { x: 1, y: 0 });
+    expect(Math.hypot(p.x - 1, p.y - 1)).toBeCloseTo(1, 6);
+    expect(p.x).toBeCloseTo(1 - Math.SQRT1_2, 6);
+    expect(p.y).toBeCloseTo(1 - Math.SQRT1_2, 6);
+    // A point that is no contact is kept.
+    expect(tanTanThrough(sol, { x: 2, y: 1 })).toEqual({ x: 2, y: 1 });
   });
 });

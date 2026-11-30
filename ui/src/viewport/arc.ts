@@ -183,7 +183,9 @@ export function arcWithEndAngle(c: Arc, which: 'start' | 'end', target: Vec2, sw
       nextA0 = a1 - f.sense * newSweep;
     }
   }
-  const fullCircle = newSweep < 0.035 || Math.abs(newSweep - 2 * Math.PI) < 0.035;
+  // Closing into a circle is for a dragged end that meets the other; a sweep typed (1°, 359°) is kept as typed.
+  const typed = sweepOverrideDeg != null && Number.isFinite(sweepOverrideDeg);
+  const fullCircle = !typed && (newSweep < 0.035 || Math.abs(newSweep - 2 * Math.PI) < 0.035);
   if (fullCircle) return { arc: c, fullCircle: true };
   const a = ptAt(nextA0);
   const b = ptAt(nextA1);
@@ -283,4 +285,24 @@ export function circleFromTwoTangentsAndPoint(
   candidates.sort((a, b) => a.r - b.r);
   const best = candidates[0];
   return { c: best.c, r: best.r, t1: projectOnto(l1, u1, best.c), t2: projectOnto(l2, u2, best.c) };
+}
+
+/**
+ * The point a two-tangents arc passes through (forum topic 293): the point picked, or, when it is one of the contacts (an arc
+ * through it would be a straight chord), the middle of the shorter arc between the contacts.
+ */
+export function tanTanThrough(sol: { c: Vec2; r: number; t1: Vec2; t2: Vec2 }, pt: Vec2): Vec2 {
+  const near = Math.max(1e-6, sol.r * 1e-4);
+  if (len(sub(pt, sol.t1)) > near && len(sub(pt, sol.t2)) > near) return pt;
+  const m = { x: (sol.t1.x + sol.t2.x) / 2 - sol.c.x, y: (sol.t1.y + sol.t2.y) / 2 - sol.c.y };
+  let ml = len(m);
+  let dir = m;
+  if (ml < 1e-9) {
+    // Contacts opposite each other (parallel tangents): the half-way point a quarter turn round.
+    const d = sub(sol.t2, sol.t1);
+    dir = { x: -d.y, y: d.x };
+    ml = len(dir);
+    if (ml < 1e-12) return pt;
+  }
+  return { x: sol.c.x + (dir.x / ml) * sol.r, y: sol.c.y + (dir.y / ml) * sol.r };
 }

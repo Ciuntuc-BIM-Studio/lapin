@@ -381,6 +381,13 @@ describe('dynamic input toggle and absolute/relative coordinates (forum topic 29
     expect(keyIntent(press('-'), live({ mode: 'rel' }))).toEqual({ kind: 'liveType', key: '-' });
   });
 
+  it('keeps the comma a decimal comma while measuring or kept on its line', () => {
+    const live = (more: Partial<NonNullable<KeySnapshot['live']>> = {}) => state({ live: { active: true, owner: 'cad', text: '1', typed: true, mode: 'polar', focus: 'len', ...more }, hotbar: 9 });
+    expect(keyIntent(press(','), live({ measure: true }))).toEqual({ kind: 'liveType', key: ',' });
+    expect(keyIntent(press(','), live({ lock: true }))).toEqual({ kind: 'liveType', key: ',' });
+    expect(keyIntent(press('#'), live({ lock: true, text: '', typed: false }))).not.toEqual({ kind: 'liveCoord', coord: 'abs' });
+  });
+
   it('sends typing straight to the command line when dynamic input is off', () => {
     const off = state({ dynamicInput: false, step: { want: 'point' }, live: { active: true, owner: 'cad', text: '', typed: false, mode: 'polar', focus: 'len' }, hotbar: 9 });
     expect(keyIntent(press('1'), off)).toEqual({ kind: 'type', buffer: '1' });

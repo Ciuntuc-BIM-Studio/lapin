@@ -77,7 +77,7 @@ export interface KeySnapshot {
   /** Dynamic input at the cursor is enabled (F12, forum topic 295); false sends typing straight to the command line. */
   dynamicInput?: boolean;
   /** A segment being drawn from a base: its length and angle can be typed (the focused field's text). */
-  live?: { active: boolean; /** Who owns the box: "drag" and "grip" are drags (autohold, issue 86). */ owner?: string | null; /** A drag is held by autohold. */ autohold?: boolean; text: string; typed: boolean; /** A rectangle tool: Space switches length/angle with width/height. */ rect?: boolean; mode?: LiveMode; focus?: LiveField; /** An end grip is kept on its own line (decision 865): `=` types a total length. */ lock?: boolean };
+  live?: { active: boolean; /** Who owns the box: "drag" and "grip" are drags (autohold, issue 86). */ owner?: string | null; /** A drag is held by autohold. */ autohold?: boolean; text: string; typed: boolean; /** A rectangle tool: Space switches length/angle with width/height. */ rect?: boolean; mode?: LiveMode; focus?: LiveField; /** Measuring (Scale image): the one field is the true distance. */ measure?: boolean; /** An end grip is kept on its own line (decision 865): `=` types a total length. */ lock?: boolean };
   /** The letters the active tool takes as its options now (ToolDef.letters), while its segment is drawn. */
   toolLetters?: string;
   /** A 3D tool waits for a typed value (valueOwner.ts): what is typed so far. */
@@ -171,13 +171,15 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
     if (e.key === 'Tab') return tabMeaning(s.live.owner, !!s.live.autohold) === 'autohold' ? { kind: 'autohold' } : { kind: 'liveFocus' };
     if (e.key === '<') return { kind: 'liveFocus', field: 'ang' };
     // Explicit absolute (#x,y) or relative (@dx,dy) coordinate entry in the cursor box (forum topic 295).
-    if (e.key === '#' && !s.live.typed) return { kind: 'liveCoord', coord: 'abs' };
-    if (e.key === '@' && !s.live.typed) return { kind: 'liveCoord', coord: 'rel' };
+    // Not while measuring or kept on its line (those have one field): there a comma stays the decimal comma of 1,5.
+    const coordOk = !s.live.measure && !s.live.lock;
+    if (e.key === '#' && coordOk && !s.live.typed) return { kind: 'liveCoord', coord: 'abs' };
+    if (e.key === '@' && coordOk && !s.live.typed) return { kind: 'liveCoord', coord: 'rel' };
     // A rectangle: Space switches length/angle with width/height; in width/height or X/Y coordinate mode a comma goes on to the second field.
     if (e.key === ' ' && s.live.rect) return { kind: 'liveMode' };
     if (e.key === ',' && (s.live.mode === 'abs' || s.live.mode === 'rel' || (s.live.rect && s.live.mode === 'rect'))) return { kind: 'liveFocus', field: 'ang' };
     // Typing `10,10` in polar mode (non-rectangle): comma switches the cursor box to absolute X,Y coordinates (forum topic 295).
-    if (e.key === ',' && !s.live.rect && (!s.live.mode || s.live.mode === 'polar') && s.live.text && s.live.focus !== 'ang') return { kind: 'liveCoord', coord: 'abs', keepLen: true };
+    if (e.key === ',' && coordOk && !s.live.rect && (!s.live.mode || s.live.mode === 'polar') && s.live.text && s.live.focus !== 'ang') return { kind: 'liveCoord', coord: 'abs', keepLen: true };
     if (e.key === 'Enter' && s.live.typed) return { kind: 'liveCommit' };
     // A drag held by autohold, nothing typed: Enter drops it where the pointer is.
     if (e.key === 'Enter' && enterEffect(!!s.live.autohold, s.live.typed) === 'pointer') return { kind: 'liveAccept' };
@@ -238,7 +240,7 @@ function snapshot(): KeySnapshot {
     screen: ui.screen, dialog: openDialog(ui.dialog, !!document.querySelector('[role="dialog"]')), tool: ui.tool ?? toolAtKeydown, selected: ui.selected, toolSpace: !!(ui.tool && findTool(ui.tool)?.space),
     buffer: cad.buffer, step: cad.step ? { want: cad.step.want, space: !!cad.step.space } : null, hasLast: !!cad.last,
     hotbar: reach(hotbarIds()), keymap: keymap(), letters: useKeymap.getState().letters, takeAll: cad.takeAll, dynamicInput: usePrefs.getState().dynamicInput,
-    live: (() => { const l = useLive.getState(); return { active: !!l.owner, owner: l.owner, autohold: autoholdOn(), text: l[l.focus], typed: !!(l.len || l.ang || l.rel), rect: !!l.rect, mode: l.mode, focus: l.focus, lock: !!l.lock }; })(),
+    live: (() => { const l = useLive.getState(); return { active: !!l.owner, owner: l.owner, autohold: autoholdOn(), text: l[l.focus], typed: !!(l.len || l.ang || l.rel), rect: !!l.rect, mode: l.mode, focus: l.focus, measure: !!l.measure, lock: !!l.lock }; })(),
     value: (() => { const o = valueOwner(); return o ? { text: o.text() } : null; })(),
     toolLetters: (ui.tool ? findTool(ui.tool)?.letters?.keys() : undefined) || undefined,
     nudge: nudgeReady(nudgeState()),

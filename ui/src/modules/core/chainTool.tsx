@@ -81,8 +81,12 @@ export function chainTool(spec: ChainSpec): ToolDef {
       if (m === 'arcCenter' && input.fullCircle && input.points.length >= 2) {
         const pair = circleAsTwoArcs(input.points[0], input.points[1]);
         if (pair) {
-          await arc(pair[0].a, pair[0].b, middle(pair[0]), ctx);
-          await arc(pair[1].a, pair[1].b, middle(pair[1]), ctx);
+          // Its two halves are one edit (one undo step): either both are made or neither. The halves' commands are gathered, then sent as a batch.
+          const steps: { command: string; args: Record<string, unknown> }[] = [];
+          const gather: ToolContext = { ...ctx, execute: async (command, args) => { steps.push({ command, args: args ?? {} }); return null; } };
+          await arc(pair[0].a, pair[0].b, middle(pair[0]), gather);
+          await arc(pair[1].a, pair[1].b, middle(pair[1]), gather);
+          if (steps.length) await ctx.execute('edit.batch', { steps, label: 'Circle' });
         }
         return;
       }

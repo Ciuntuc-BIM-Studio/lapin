@@ -15,6 +15,7 @@ import { formatLength as formatByProject, parseLength as parseByProject, unit as
 import { angleFrom, directionAt, type AngleRef } from './angleDims';
 import { fromFrame, isIdentity, toFrame, type Frame } from '../app/frame';
 import { ucsOf, useLocation } from '../app/location';
+import { setPrefs, usePrefs } from '../app/prefs';
 
 /** A length in metres as the interface shows it (the project's unit: mm unless set otherwise). */
 export const formatLength = (m: number) => formatByProject(m);
@@ -164,13 +165,36 @@ export function liveToggleMode(): void {
 /** Switch live input to absolute (X, Y) or relative (ΔX, ΔY) Cartesian coordinates (forum topic 295). */
 export function liveSwitchCoord(mode: 'abs' | 'rel', keepLen = false): void {
   const s = useLive.getState();
-  if (!s.owner || s.measure || s.lock) return;
+  if (!liveCoordAllowed(s)) return;
   if (keepLen) {
     useLive.setState({ mode, focus: 'ang', ang: '', rel: '' });
   } else {
     useLive.setState({ mode, len: '', ang: '', rel: '', focus: 'len' });
   }
 }
+
+/** Whether the box can switch to typed X,Y or ΔX,ΔY now: not while measuring or while an end grip is kept on its line. */
+export function liveCoordAllowed(s: Pick<LiveState, 'owner' | 'measure' | 'lock'> = useLive.getState()): boolean {
+  return !!s.owner && !s.measure && !s.lock;
+}
+
+/** The frame typed coordinates are read in: the active UCS (null: the world's). */
+const inputFrame = (frame?: Frame | null): Frame | null => (frame !== undefined ? frame : ucsOf(useLocation.getState().loc));
+
+/** A point and its offset from the base as the X,Y and ΔX,ΔY fields read them: in the active UCS, as livePoint takes what is typed. */
+export function liveCoords(base: Vec2, end: Vec2, frame?: Frame | null): { x: number; y: number; dx: number; dy: number } {
+  const f = inputFrame(frame);
+  if (!f || isIdentity(f)) return { x: end.x, y: end.y, dx: end.x - base.x, dy: end.y - base.y };
+  const e = toFrame(f, end), b = toFrame(f, base);
+  return { x: e.x, y: e.y, dx: e.x - b.x, dy: e.y - b.y };
+}
+
+/** Dynamic input on or off (F12, DYN): turned off, what was typed in the hidden box is dropped, so the next click is the cursor's. */
+export function setDynamicInput(on: boolean): void {
+  if (!on) liveClear();
+  setPrefs({ dynamicInput: on });
+}
+export const toggleDynamicInput = (): void => setDynamicInput(!usePrefs.getState().dynamicInput);
 
 /** Clear typed values in the live box and restore the tool's default mode (polar or rect). */
 export function liveClear(): void {
@@ -200,7 +224,7 @@ export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> 
   if (s.mode === 'abs') {
     const x = parseLength(s.len), y = parseLength(s.ang);
     if (x == null && y == null) return c;
-    const f = s.frame !== undefined ? s.frame : ucsOf(useLocation.getState().loc);
+    const f = inputFrame(s.frame);
     if (f && !isIdentity(f)) {
       const cf = toFrame(f, c);
       return fromFrame(f, { x: x ?? cf.x, y: y ?? cf.y });
@@ -210,7 +234,7 @@ export function livePoint(s: Pick<LiveState, 'base' | 'cursor' | 'len' | 'ang'> 
   if (s.mode === 'rel') {
     const rdx = parseLength(s.len), rdy = parseLength(s.ang);
     if (rdx == null && rdy == null) return c;
-    const f = s.frame !== undefined ? s.frame : ucsOf(useLocation.getState().loc);
+    const f = inputFrame(s.frame);
     if (f && !isIdentity(f)) {
       const bf = toFrame(f, s.base), cf = toFrame(f, c);
       return fromFrame(f, { x: bf.x + (rdx ?? (cf.x - bf.x)), y: bf.y + (rdy ?? (cf.y - bf.y)) });

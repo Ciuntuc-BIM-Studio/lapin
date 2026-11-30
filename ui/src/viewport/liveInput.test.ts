@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { liveBegin, liveClear, liveLock, liveCommit, liveEnd, liveMeasure, livePoint, liveSwitchCoord, liveToggleMode, parseAngle, parseLength, useLive } from './liveInput';
+import { liveBegin, liveClear, liveCoords, liveLock, liveCommit, liveEnd, liveMeasure, livePoint, liveSwitchCoord, liveToggleMode, parseAngle, parseLength, setDynamicInput, useLive } from './liveInput';
+import { usePrefs } from '../app/prefs';
 
 describe('live input', () => {
   it('reads lengths in mm unless they say, with sums', () => {
@@ -191,6 +192,32 @@ describe('absolute and relative coordinates in the cursor box (forum topic 295)'
     expect(useLive.getState()).toMatchObject({ mode: 'rel', len: '', ang: '', focus: 'len' });
     liveClear();
     expect(useLive.getState().mode).toBe('polar');
+    liveEnd('cad');
+  });
+
+  it('shows X,Y and ΔX,ΔY in the UCS they are typed in', () => {
+    // A UCS at (10, 20) turned 90°: the world point (14, 25) is (5, -4) in it; the offset (4, 5) from (10, 20) is (5, -4).
+    const frame = { origin: { x: 10, y: 20 }, angle: 90 };
+    const c = liveCoords({ x: 10, y: 20 }, { x: 14, y: 25 }, frame);
+    expect(c.x).toBeCloseTo(5, 9);
+    expect(c.y).toBeCloseTo(-4, 9);
+    expect(c.dx).toBeCloseTo(5, 9);
+    expect(c.dy).toBeCloseTo(-4, 9);
+    // What is shown, typed back, gives the same point.
+    const back = livePoint({ base: { x: 10, y: 20 }, cursor: { x: 0, y: 0 }, len: '5000', ang: '-4000', mode: 'abs', frame })!;
+    expect(back.x).toBeCloseTo(14, 9);
+    expect(back.y).toBeCloseTo(25, 9);
+    expect(liveCoords({ x: 1, y: 1 }, { x: 3, y: 4 }, null)).toEqual({ x: 3, y: 4, dx: 2, dy: 3 });
+  });
+
+  it('drops what was typed when dynamic input is turned off', () => {
+    liveBegin('cad', { x: 0, y: 0 }, () => {});
+    useLive.setState({ cursor: { x: 1, y: 0 }, len: '5000', mode: 'abs' });
+    setDynamicInput(false);
+    expect(usePrefs.getState().dynamicInput).toBe(false);
+    expect(useLive.getState()).toMatchObject({ len: '', ang: '', mode: 'polar' });
+    setDynamicInput(true);
+    expect(usePrefs.getState().dynamicInput).toBe(true);
     liveEnd('cad');
   });
 });

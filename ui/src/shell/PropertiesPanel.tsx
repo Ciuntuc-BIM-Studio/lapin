@@ -324,10 +324,11 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   useEffect(() => {
     const q = filter.trim().toLowerCase();
     if (!q || !body.current) { setMatchedTabs(new Set()); return; }
+    // The same test as useFilter's: a row's label holds the text.
     const hits = new Set<PropsTab>();
     for (const pane of body.current.querySelectorAll<HTMLElement>('[data-props-tab]')) {
       const id = pane.dataset.propsTab as PropsTab;
-      if ((pane.textContent ?? '').toLowerCase().includes(q)) hits.add(id);
+      if ([...pane.querySelectorAll('dl dt')].some((dt) => (dt.textContent ?? '').toLowerCase().includes(q))) hits.add(id);
     }
     setMatchedTabs(hits);
   }, [filter, node, nodes]);
@@ -388,7 +389,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             {node.props.scriptOwned === true && <p className="muted small pad props-script-owned" data-testid="script-owned"><Code2 size={12} /> <span>Made by a script:</span> <b>{String(node.props.owner ?? '')}</b><br /><span>Its shape is changed in the script; here it moves, turns, copies and is cut like any element.</span></p>}
 
             {/* ── Tab 1: Model (3D) ─────────────────────────────────────────── */}
-            <div data-props-tab="model" className={tab === 'model' ? 'props-pane' : 'props-pane props-pane-hidden'}>
+            <div data-props-tab="model" id={`props-pane-model-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-model-${node.id}`} className={tab === 'model' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {node.props.scriptOwned === true && scriptValues(node).length > 0 && (
                 <Group id="scriptValues" label="The script's values">
                   <dl className="fields" data-testid="script-values">{scriptValues(node).map(([k, v]) => <Fragment key={k}><dt data-no-i18n>{k}</dt><dd data-no-i18n>{v}</dd></Fragment>)}</dl>
@@ -489,7 +490,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             </div>
 
             {/* ── Tab 2: 2D / View ──────────────────────────────────────────── */}
-            <div data-props-tab="view" className={tab === 'view' ? 'props-pane' : 'props-pane props-pane-hidden'}>
+            <div data-props-tab="view" id={`props-pane-view-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-view-${node.id}`} className={tab === 'view' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {viewSections.map(renderSection)}
               {node.editable && hasHatchOrigin(node) && <Group id="hatchOrigin" label="Hatch origin"><HatchOriginSection node={node} /></Group>}
               {/* Graphics in the view in front (decision 718): hatch, fill and lines over the material's, for any element a view draws. */}
@@ -500,7 +501,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             </div>
 
             {/* ── Tab 3: Data / Info ────────────────────────────────────────── */}
-            <div data-props-tab="data" className={tab === 'data' ? 'props-pane' : 'props-pane props-pane-hidden'}>
+            <div data-props-tab="data" id={`props-pane-data-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-data-${node.id}`} className={tab === 'data' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {dataSections.map(renderSection)}
               {node.editable && <Group id="params" label="Parameters"><ParamsSection node={node} /></Group>}
               {/* The codes of the classification systems the project holds (docs/plan-user-extensibility.md §7.3). */}
@@ -522,7 +523,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             </div>
 
             {/* ── Tab 4: 4D / 5D ────────────────────────────────────────────── */}
-            <div data-props-tab="plan" className={tab === 'plan' ? 'props-pane' : 'props-pane props-pane-hidden'}>
+            <div data-props-tab="plan" id={`props-pane-plan-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-plan-${node.id}`} className={tab === 'plan' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {planSections.map(renderSection)}
               <QuantitiesSection node={node} />
               {planSections.length === 0 && (
@@ -533,7 +534,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
         </div>
         <nav className="props-vtabs" role="tablist" aria-label="Property categories" aria-orientation="vertical">
           {PROPS_TABS.map((pt) => (
-            <button key={pt.id} type="button" role="tab" aria-selected={tab === pt.id} data-testid={`props-tab-${pt.id}`}
+            <button key={pt.id} type="button" role="tab" id={`props-tab-${pt.id}-${node.id}`} aria-controls={`props-pane-${pt.id}-${node.id}`} aria-selected={tab === pt.id} data-testid={`props-tab-${pt.id}`}
               className={`props-vtab${tab === pt.id ? ' on' : ''}${matchedTabs.has(pt.id) ? ' has-match' : ''}`}
               onClick={() => setTab(pt.id)}>
               <span>{pt.label}</span>

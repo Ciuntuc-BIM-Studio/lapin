@@ -84,7 +84,7 @@ import { actualScale, boundsOf, coreBounds, framing, middleDouble, popHistory, p
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
-import { arcFromCenterStartEnd, arcLength, arcOf, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tangentAt } from './arc';
+import { arcFromCenterStartEnd, arcLength, arcOf, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
 import { PICKED, arrivingDir, circleOutline, ellipseOutline, loopOf, pickOutline, rectangleOutline, tangentRise, useOutlineShape } from './outlineShape';
 import { useLang } from '../i18n';
 import { others, reportPresence, useShare } from '../engine/share';
@@ -470,19 +470,28 @@ export function PlanView() {
   /** The two picked tangent lines for 2-tangents+point arc mode (forum topic 293). */
   const tanLines = useRef<{ a: Vec2; b: Vec2 }[]>([]);
   useEffect(() => { if (pts.length === 0) { chainPrev.current = null; tangentDir.current = null; tanLines.current = []; } }, [pts.length]);
-  useEffect(() => { chainPrev.current = null; tangentDir.current = null; tanLines.current = []; }, [toolId]);
+  /** Counts tool changes: a completion that ends after another tool was picked leaves that tool's points alone. */
+  const toolEpoch = useRef(0);
+  useEffect(() => { toolEpoch.current++; chainPrev.current = null; tangentDir.current = null; tanLines.current = []; }, [toolId]);
 
-  /** Find the departing tangent direction at point `at` if it matches the endpoint of any shown line or arc element (forum topic 293). */
+  /**
+   * The departing tangent direction at point `at` when it is the end of a shown line or arc element (forum topic 293): of all the
+   * ends within reach, the nearest one's (an end snapped to exactly wins over one a little way off).
+   */
   const tangentAtEnd = useCallback((at: Vec2): Vec2 | null => {
     const tol = Math.max(0.05, 12 / view.scale);
-    for (const r of items) {
+    let best: { d: number; dir: Vec2 } | null = null;
+    const offer = (end: Vec2, dir: () => Vec2) => {
+      const d = Math.hypot(end.x - at.x, end.y - at.y);
+      if (d <= tol && (!best || d < best.d)) best = { d, dir: dir() };
+    };
+    for (const r of snapItems) {
       const n = nodes.get(r.nodeId);
       if (!n) continue;
       const c = arcOf(n.props);
       if (c) {
-        const l = arcLength(c);
-        if (Math.hypot(c.b.x - at.x, c.b.y - at.y) <= tol) return tangentAt(c, l);
-        if (Math.hypot(c.a.x - at.x, c.a.y - at.y) <= tol) { const t = tangentAt(c, 0); return { x: -t.x, y: -t.y }; }
+        offer(c.b, () => tangentAt(c, arcLength(c)));
+        offer(c.a, () => { const t = tangentAt(c, 0); return { x: -t.x, y: -t.y }; });
       }
       if (n.type === 'IfcAnnotation' && typeof n.props.shape === 'string') {
         try {
@@ -490,20 +499,20 @@ export function PlanView() {
           if (sh.type === 'line') {
             const dx = sh.b.x - sh.a.x, dy = sh.b.y - sh.a.y, d = Math.hypot(dx, dy);
             if (d > 1e-6) {
-              if (Math.hypot(sh.b.x - at.x, sh.b.y - at.y) <= tol) return { x: dx / d, y: dy / d };
-              if (Math.hypot(sh.a.x - at.x, sh.a.y - at.y) <= tol) return { x: -dx / d, y: -dy / d };
+              offer(sh.b, () => ({ x: dx / d, y: dy / d }));
+              offer(sh.a, () => ({ x: -dx / d, y: -dy / d }));
             }
           } else if (sh.type === 'arc') {
             const pa = { x: sh.c.x + Math.cos(sh.start) * sh.r, y: sh.c.y + Math.sin(sh.start) * sh.r };
             const pb = { x: sh.c.x + Math.cos(sh.end) * sh.r, y: sh.c.y + Math.sin(sh.end) * sh.r };
-            if (Math.hypot(pb.x - at.x, pb.y - at.y) <= tol) return { x: -Math.sin(sh.end), y: Math.cos(sh.end) };
-            if (Math.hypot(pa.x - at.x, pa.y - at.y) <= tol) return { x: Math.sin(sh.start), y: -Math.cos(sh.start) };
+            offer(pb, () => ({ x: -Math.sin(sh.end), y: Math.cos(sh.end) }));
+            offer(pa, () => ({ x: Math.sin(sh.start), y: -Math.cos(sh.start) }));
           }
         } catch { /* ignore malformed draft */ }
       }
     }
-    return null;
-  }, [items, nodes, view.scale]);
+    return (best as { d: number; dir: Vec2 } | null)?.dir ?? null;
+  }, [snapItems, nodes, view.scale]);
 
   /** Pick the straight axis line of an element near `at` for 2-tangents+point mode (forum topic 293). */
   const pickTangentLine = useCallback((at: Vec2): { a: Vec2; b: Vec2 } | null => {
@@ -521,7 +530,7 @@ export function PlanView() {
     // Fallback: check nearest straight wall/draft segment within tolerance.
     const tol = Math.max(0.2, 18 / view.scale);
     let best: { a: Vec2; b: Vec2; d: number } | null = null;
-    for (const r of items) {
+    for (const r of snapItems) {
       const n = nodes.get(r.nodeId);
       if (!n) continue;
       const c = arcOf(n.props);
@@ -533,7 +542,7 @@ export function PlanView() {
       if (d <= tol && (!best || d < best.d)) best = { a: c.a, b: c.b, d };
     }
     return best ? { a: best.a, b: best.b } : null;
-  }, [pick, items, nodes, view.scale]);
+  }, [pick, snapItems, nodes, view.scale]);
 
   /** The element a pick-then-point gesture took with its first click. */
   const picked = useRef<NodeDto | undefined>(undefined);
@@ -542,10 +551,13 @@ export function PlanView() {
   const complete = useCallback(async (points: Vec2[], entity?: NodeDto, face?: FaceHit, typed?: number, arcs?: number[], ellipses?: unknown[], fullCircle?: boolean) => {
     if (!tool) return;
     picked.current = undefined;
+    const epoch = toolEpoch.current;
     // An annotation drawn over an inset view goes on its source, in its own coordinates (decision 576); the model's tools stay on the plan.
     const inset = drawsThroughInsets(tool.id) ? insetUnder(drawing?.marks, points) : null;
     if (inset) await completeTool(tool, { points: points.map(inset.map), entity, typed, ...(rot ? { rotation: rot } : {}), ...(fullCircle ? { fullCircle } : {}) }, inset.source);
     else await completeTool(tool, { points, entity, face, typed, ...(rot ? { rotation: rot } : {}), ...(arcs?.some((r) => Math.abs(r) > 1e-6) ? { arcs } : {}), ...(ellipses?.some(Boolean) ? { ellipses } : {}), ...(fullCircle ? { fullCircle } : {}) });
+    // Another tool picked while the engine worked: the new tool starts clean (its points were cleared when it was picked).
+    if (epoch !== toolEpoch.current) return;
     // A chain goes on from the last point: the piece just drawn is what the next one's angle is measured from (decision 738).
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) { chainPrev.current = points.length >= 2 ? points[points.length - 2] : null; setPts([points[points.length - 1]]); }
     else if (tool.gesture?.kind === 'threePoints' && tool.gesture.arcMode === 'tangent' && points.length >= 3) {
@@ -650,7 +662,7 @@ export function PlanView() {
             else useSession.setState({ error: 'Pick a straight line or wall as a tangent.' });
           } else {
             const sol = circleFromTwoTangentsAndPoint(tanLines.current[0], tanLines.current[1], p);
-            if (sol) void complete([sol.t1, sol.t2, p]);
+            if (sol) void complete([sol.t1, sol.t2, tanTanThrough(sol, p)]);
             else useSession.setState({ error: 'No tangent arc found for that point.' });
           }
           break;
@@ -1185,7 +1197,7 @@ export function PlanView() {
       if (am === 'tanTanPt' && tanLines.current.length === 2) {
         const sol = circleFromTwoTangentsAndPoint(tanLines.current[0], tanLines.current[1], cur);
         if (sol) {
-          const arc = { a: sol.t1, b: sol.t2, rise: riseThrough(sol.t1, sol.t2, cur) };
+          const arc = { a: sol.t1, b: sol.t2, rise: riseThrough(sol.t1, sol.t2, tanTanThrough(sol, cur)) };
           const line = axisLine(arc);
           const ps = line.map(toScreen);
           const cs = toScreen(sol.c);
@@ -1430,7 +1442,7 @@ export function PlanView() {
         {pts.map((p, i) => { const s = toScreen(p); return <circle key={i} cx={s.x} cy={s.y} r={3} className="plan-vertex" />; })}
         {/* Permanent or hover/selection arc & circle centerpoints (forum topic 293). */}
         {(() => {
-          const activeItems = showArcCenters ? items : items.filter((r) => shown.has(r.nodeId) || r.nodeId === hoverId);
+          const activeItems = showArcCenters ? snapItems : snapItems.filter((r) => shown.has(r.nodeId) || r.nodeId === hoverId);
           if (!activeItems.length) return null;
           const centers = elementCenters(activeItems, nodes);
           if (!centers.length) return null;

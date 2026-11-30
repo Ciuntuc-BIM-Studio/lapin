@@ -12,7 +12,7 @@ import { useInterface } from '../../app/interface';
 import { bindingText, useBindings } from '../../app/commands';
 import { toolHint } from '../../shell/ViewportHud';
 import { LiveBar } from '../LiveBox';
-import { dragPrompt, useLive } from '../liveInput';
+import { dragPrompt, setDynamicInput, useLive } from '../liveInput';
 import { findTool, useToolTick } from '../../platform/modules';
 import { ROLES, findCommand, roleLabel, useCad } from './session';
 import { useLayers } from './layers';
@@ -60,7 +60,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
       <UcsChip />
       <button type="button" className={`cad-toggle${polar ? ' on' : ''}`} title={`${t('Polar tracking every')} ${polarStep}°${key('app.polar')}`} onClick={() => useCad.setState({ polar: !polar })}>POLAR</button>
       <button type="button" className={`cad-toggle${dynamicInput ? ' on' : ''}`} data-testid="dyn-toggle" aria-pressed={dynamicInput}
-        title={`${t('Dynamic input')}${key('app.dynamicInput')}: ${t('show length, angle and coordinate input at the cursor')}`} onClick={() => setPrefs({ dynamicInput: !dynamicInput })}>DYN</button>
+        title={`${t('Dynamic input')}${key('app.dynamicInput')}: ${t('show length, angle and coordinate input at the cursor')}`} onClick={() => setDynamicInput(!dynamicInput)}>DYN</button>
       <button type="button" className={`cad-toggle${thinLines ? ' on' : ''}`} data-testid="thin-lines-toggle" aria-pressed={thinLines}
         title={`${t('Thin lines')}${key('app.thinLines')}: ${t('draw every line one pixel wide on screen')}`} onClick={toggleThinLines}>THIN</button>
       {twoD && <button type="button" className={`cad-toggle${showArcCenters ? ' on' : ''}`} data-testid="arc-centers-toggle" aria-pressed={showArcCenters}

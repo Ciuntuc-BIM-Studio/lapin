@@ -798,7 +798,9 @@ function draftGrips(node: NodeDto): Grip[] {
         const mid = s.start + sweep / 2;
         const angle = (p: Vec2) => Math.atan2(p.y - s.c.y, p.x - s.c.x);
         const startPt = on(s.r, s.start), endPt = on(s.r, s.end);
-        const closeTol = Math.max(0.05, s.r * 0.035);
+        // Closing into a circle when an end is dragged onto the other: within 5 cm (3.5 % of the radius on a large arc), never more
+        // than a third of how far apart the ends are now, so a small arc's short drags stay arcs.
+        const closeTol = Math.min(Math.max(0.05, s.r * 0.035), Math.hypot(endPt.x - startPt.x, endPt.y - startPt.y) / 3);
         return [
           { key: 'c', kind: 'centre', at: s.c, title: 'Arc centre: drag to move', step: (p: Vec2) => save({ ...s, c: p }) },
           {

@@ -298,6 +298,8 @@ public class SunShadowTests
 
         // Enabling shadows on the implicit storey plan saves it as a floor plan view and draws shadows on the floor slab.
         var planId = (string)f.Run("view.setShadows", new JsonObject { ["id"] = "plan:" + f.Storey, ["mode"] = "view" })!["id"]!;
+        // The plan shows every storey, so the roof reaches the shadow scene and only the cut keeps it from shading the floor.
+        f.Run("view.setStoreys", new JsonObject { ["id"] = planId, ["mode"] = "all" });
         var pen = Views.Render(f.Session.Reader, Views.Find(f.Model, planId)!).Pens.FirstOrDefault(p => p.Layer == ViewShadows.Layer);
         Assert.NotNull(pen);
         Assert.Equal(ViewShadows.DefaultColor, pen!.Fill);
