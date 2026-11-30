@@ -36,7 +36,7 @@ export interface InterfaceParts {
   /** The properties' rows: normal, or dense (22 px). */
   rows: 'normal' | 'dense';
   /** The large tools' shortcut keys: shown while Alt is held (Office's key tips), or always. */
-  keyTips: 'alt' | 'always';
+  keyTips: 'alt' | 'always' | 'toggle';
 }
 
 export const PRESETS: Record<InterfacePreset, InterfaceParts> = {
@@ -56,7 +56,7 @@ export const CHOICES: { [K in keyof InterfaceParts]: readonly InterfaceParts[K][
   keyPlan: ['shown', 'button'],
   panels: ['docked', 'browserRail', 'bothRail', 'hidden'],
   rows: ['normal', 'dense'],
-  keyTips: ['alt', 'always'],
+  keyTips: ['alt', 'always', 'toggle'],
 };
 
 /** A workspace: the tabs of a discipline, every tab, or the user's own. */

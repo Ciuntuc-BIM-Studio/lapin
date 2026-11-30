@@ -27,6 +27,7 @@ import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { bindingText, hint, useBindings } from '../app/commands';
 import { recordToolClick } from '../app/microTips';
+import { IDLE, nextTips, type TipEvent, type TipState } from './altTap';
 import type { FileAction, RibbonTabDef, ToolDef } from '../platform/module';
 
 /**
@@ -274,22 +275,31 @@ export function Ribbon() {
     useUi.setState({ tab: id });
   };
   // Office's key tips: the large tools' shortcuts show only while Alt is held down alone (their tooltips always have them).
-  const keysAlways = useInterface((i) => i.parts.keyTips === 'always');
+  // 'Toggle with Alt' makes a tap of Alt show and hide them instead (altTap.ts).
+  const keyTipsMode = useInterface((i) => i.parts.keyTips);
+  const keysAlways = keyTipsMode === 'always';
   const [keytips, setKeytips] = useState(false);
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key !== 'Alt') { setKeytips(false); return; }
-      if (e.ctrlKey || e.metaKey || e.shiftKey || (e.target as HTMLElement | null)?.closest?.('input, select, textarea, [contenteditable=true]')) return;
-      setKeytips(true);
+    let state: TipState = IDLE;
+    const feed = (e: TipEvent, ev?: KeyboardEvent) => {
+      const r = nextTips(state, e, keyTipsMode);
+      state = r.state;
+      if (r.prevent) ev?.preventDefault();
+      setKeytips(state.shown);
     };
-    const up = (e: KeyboardEvent) => { if (e.key === 'Alt') setKeytips(false); };
-    const off = () => setKeytips(false);
-    // Nothing is stopped or prevented here: Alt keeps meaning what views and grips make of it.
+    const editable = (e: KeyboardEvent) => !!(e.target as HTMLElement | null)?.closest?.('input, select, textarea, [contenteditable=true]');
+    const key = (type: 'keydown' | 'keyup') => (e: KeyboardEvent) => feed({ type, key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, editable: editable(e) }, e);
+    const down = key('keydown');
+    const up = key('keyup');
+    const off = () => feed({ type: 'blur' });
+    const click = () => feed({ type: 'pointer' });
+    // Only in the toggle mode is anything prevented (the browser's menu bar on a short Alt tap): elsewhere Alt keeps meaning what views and grips make of it.
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', off);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', off); };
-  }, []);
+    window.addEventListener('mousedown', click, true);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', off); window.removeEventListener('mousedown', click, true); setKeytips(false); };
+  }, [keyTipsMode]);
   const paletteKeys = bindingText('app.palette');
   return (
     <header className={`topbar ribbon-${mode}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>

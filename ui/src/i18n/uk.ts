@@ -2490,7 +2490,7 @@ export const UK: Record<string, string> = {
   "Normal": "Звичайні",
   "Dense (22 px)": "Щільні (22 px)",
   "Keys on tools": "Клавіші на інструментах",
-  "While Alt is held": "Поки утримується Alt",
+  "While Alt is held": "Поки утримується Alt", "Toggle with Alt": "Перемикати клавішею Alt",
   "Always": "Завжди",
   "Tabs": "Вкладки",
   "A hidden tab's tools stay in Commands… and the keyboard shortcuts.": "Інструменти прихованої вкладки залишаються в «Команди…» та в клавіатурних скороченнях.",

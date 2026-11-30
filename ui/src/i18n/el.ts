@@ -1406,7 +1406,7 @@ export const EL: Record<string, string> = {
   'Normal': 'Κανονικές',
   'Dense (22 px)': 'Πυκνές (22 px)',
   'Keys on tools': 'Πλήκτρα στα εργαλεία',
-  'While Alt is held': 'Όσο πατιέται το Alt',
+  'While Alt is held': 'Όσο πατιέται το Alt', 'Toggle with Alt': 'Εναλλαγή με το Alt',
   'Always': 'Πάντα',
   'Tabs': 'Καρτέλες',
   'A hidden tab\'s tools stay in Commands… and the keyboard shortcuts.': 'Τα εργαλεία μιας κρυμμένης καρτέλας παραμένουν στις Εντολές… και στις συντομεύσεις πληκτρολογίου.',

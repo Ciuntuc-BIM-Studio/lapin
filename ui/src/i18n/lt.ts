@@ -2511,7 +2511,7 @@ export const LT: Record<string, string> = {
   "Normal": "Įprastos",
   "Dense (22 px)": "Tankios (22 px)",
   "Keys on tools": "Klavišai ant įrankių",
-  "While Alt is held": "Kol laikomas Alt",
+  "While Alt is held": "Kol laikomas Alt", "Toggle with Alt": "Perjungti Alt klavišu",
   "Always": "Visada",
   "Tabs": "Kortelės",
   "A hidden tab's tools stay in Commands… and the keyboard shortcuts.": "Paslėptos kortelės įrankiai lieka „Komandos…“ ir sparčiuosiuose klavišuose.",

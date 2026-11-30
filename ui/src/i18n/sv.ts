@@ -13147,7 +13147,7 @@ export const SV: Record<string, string> = {
   "Spacing centre to centre": "Centrumavstånd",
   // Keys on tools, the roof panels' cost link and the panels on other screens (merged later than this language).
   "Keys on tools": "Tangenter på verktyg",
-  "While Alt is held": "Medan Alt hålls nedtryckt",
+  "While Alt is held": "Medan Alt hålls nedtryckt", "Toggle with Alt": "Växla med Alt",
   "Always": "Alltid",
   "Indicative subtotal": "Vägledande delsumma",
   "The lines with a price in the project's price lists: the quantity by the unit price. Labour and transport are not included": "Raderna med pris i projektets prislistor: mängden gånger á-priset. Arbetskraft och transport ingår inte",

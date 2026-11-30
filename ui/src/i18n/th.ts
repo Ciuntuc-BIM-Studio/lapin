@@ -13147,7 +13147,7 @@ export const TH: Record<string, string> = {
   "Spacing centre to centre": "ระยะห่างจากศูนย์ถึงศูนย์",
   // Keys on tools, the roof panels' cost link and the panels on other screens (merged later than this language).
   "Keys on tools": "ปุ่มลัดบนเครื่องมือ",
-  "While Alt is held": "ขณะกด Alt ค้างไว้",
+  "While Alt is held": "ขณะกด Alt ค้างไว้", "Toggle with Alt": "สลับด้วย Alt",
   "Always": "เสมอ",
   "Indicative subtotal": "ยอดรวมย่อยโดยประมาณ",
   "The lines with a price in the project's price lists: the quantity by the unit price. Labour and transport are not included": "รายการที่มีราคาในรายการราคาของโครงการ: ปริมาณคูณราคาต่อหน่วย ไม่รวมค่าแรงและค่าขนส่ง",

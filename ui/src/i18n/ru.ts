@@ -2490,7 +2490,7 @@ export const RU: Record<string, string> = {
   "Normal": "Обычные",
   "Dense (22 px)": "Плотные (22 px)",
   "Keys on tools": "Клавиши на инструментах",
-  "While Alt is held": "Пока удерживается Alt",
+  "While Alt is held": "Пока удерживается Alt", "Toggle with Alt": "Переключать клавишей Alt",
   "Always": "Всегда",
   "Tabs": "Вкладки",
   "A hidden tab's tools stay in Commands… and the keyboard shortcuts.": "Инструменты скрытой вкладки остаются в «Команды…» и в сочетаниях клавиш.",
