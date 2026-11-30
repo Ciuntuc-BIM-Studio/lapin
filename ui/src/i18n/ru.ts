@@ -14028,6 +14028,8 @@ export const RU: Record<string, string> = {
   "A mark is 80 characters at most.": "Марка — не более 80 символов.",
   "Sills drawn in plan at LOD 200": "Подоконники на плане в LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Рисует внутренние и наружные подоконники, видимые под сечением плана, также в LOD 200: детальные подоконники за поверхностями стены, иначе простые доски. В LOD 300 и выше планы рисуют их всегда",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Сохранение проекта…",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

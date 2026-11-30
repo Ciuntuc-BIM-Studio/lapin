@@ -7887,6 +7887,8 @@ export const RO: Record<string, string> = {
   "A mark is 80 characters at most.": "O marcă are cel mult 80 de caractere.",
   "Sills drawn in plan at LOD 200": "Glafuri și solbancuri desenate în plan la LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Desenează și la LOD 200 glafurile interioare și exterioare văzute sub tăietura planului: glafurile detaliate dincolo de fețele peretelui, altfel simplele plăci. De la LOD 300 în sus, planurile le desenează întotdeauna",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Se salvează proiectul…",
 };
 
 /** Phrases with a number or a name in them. */

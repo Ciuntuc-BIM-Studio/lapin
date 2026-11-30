@@ -7934,6 +7934,8 @@ export const PL: Record<string, string> = {
   "A mark is 80 characters at most.": "Oznaczenie ma co najwyżej 80 znaków.",
   "Sills drawn in plan at LOD 200": "Parapety rysowane w rzucie na LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Rysuje na LOD 200 także parapety wewnętrzne i zewnętrzne widoczne pod cięciem rzutu: szczegółowe parapety wystające poza lico ściany, w przeciwnym razie zwykłe deski. Od LOD 300 rzuty zawsze je rysują",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Zapisywanie projektu…",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

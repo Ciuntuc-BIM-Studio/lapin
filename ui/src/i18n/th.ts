@@ -14050,6 +14050,8 @@ export const TH: Record<string, string> = {
   "A mark is 80 characters at most.": "เครื่องหมายยาวได้ไม่เกิน 80 ตัวอักษร.",
   "Sills drawn in plan at LOD 200": "วาดธรณีหน้าต่างในแปลนที่ LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "วาดธรณีหน้าต่างด้านในและด้านนอกที่เห็นใต้แนวตัดของแปลนที่ LOD 200 ด้วย: ธรณีแบบละเอียดที่ยื่นเลยผิวผนัง มิฉะนั้นเป็นแผ่นเรียบ ตั้งแต่ LOD 300 ขึ้นไป แปลนจะวาดเสมอ",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "กำลังบันทึกโครงการ…",
 };
 
 /** Phrases with a number or a name in them. */

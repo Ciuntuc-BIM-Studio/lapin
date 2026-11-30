@@ -14028,6 +14028,8 @@ export const UK: Record<string, string> = {
   "A mark is 80 characters at most.": "Марка — не більше 80 символів.",
   "Sills drawn in plan at LOD 200": "Підвіконня на плані в LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Малює внутрішні й зовнішні підвіконня, видимі під перерізом плану, також у LOD 200: детальні підвіконня за поверхнями стіни, інакше прості дошки. У LOD 300 і вище плани малюють їх завжди",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Збереження проєкту…",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

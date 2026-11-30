@@ -14050,6 +14050,8 @@ export const SV: Record<string, string> = {
   "A mark is 80 characters at most.": "En märkning är högst 80 tecken.",
   "Sills drawn in plan at LOD 200": "Fönsterbänkar ritade i planen vid LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Ritar även vid LOD 200 de inner- och ytterfönsterbänkar som syns under planens snitt: de detaljerade fönsterbänkarna utanför väggarnas ytor, annars de enkla brädorna. Från LOD 300 och uppåt ritar planer dem alltid",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Sparar projektet…",
 };
 
 /** Phrases with a number or a name in them. */

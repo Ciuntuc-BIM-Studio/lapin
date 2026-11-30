@@ -1095,3 +1095,6 @@ Frazele din `S5D_TAILS` (30.11.2026, GitHub #156, decizia 925). Peste 300 de fra
 Harta în aplicația desktop (30.11.2026, GitHub #166, decizia 926). CSP-ul aplicației construite bloca plăcile hărții și căutarea adresei; serverele folosite de `mapTiles.ts` sunt acum numite în `img-src` și `connect-src`, iar un test le ține în pas cu codul.
 
 Selecția după GlobalId (30.11.2026, GitHub #160, decizia 927). Quick select (și filtrele de vedere, seturile de căutare) au câmpul GlobalId, comparat exact, cu „is one of” pentru o listă lipită dintr-un raport.
+
+Salvarea pe desktop (30.11.2026, forum, topicul 320, decizia 928). Salvarea se anunță cât durează, o eroare rămâne pe ecran, închiderea ferestrei așteaptă salvarea în curs, două salvări nu se suprapun. Cauza din topic nu e încă știută: răspunsul cere detalii.
+

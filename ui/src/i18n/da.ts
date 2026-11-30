@@ -7928,6 +7928,8 @@ export const DA: Record<string, string> = {
   "A mark is 80 characters at most.": "Et mærke er højst 80 tegn.",
   "Sills drawn in plan at LOD 200": "Sålbænke tegnet i plan ved LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Tegner også ved LOD 200 de indvendige og udvendige sålbænke, der ses under planens snit: de detaljerede sålbænke ud over væggenes flader, ellers de almindelige brædder. Fra LOD 300 og opefter tegner planer dem altid",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Gemmer projektet…",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

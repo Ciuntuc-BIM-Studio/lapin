@@ -7930,6 +7930,8 @@ export const ZH: Record<string, string> = {
   "A mark is 80 characters at most.": "标记最多 80 个字符。",
   "Sills drawn in plan at LOD 200": "LOD 200 时在平面中绘制窗台",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "在 LOD 200 时也绘制平面剖切线以下可见的内、外窗台：超出墙面的详细窗台，否则为简单的板。LOD 300 及以上的平面始终绘制它们",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "正在保存项目…",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

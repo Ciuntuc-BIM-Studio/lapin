@@ -7931,6 +7931,8 @@ export const PT: Record<string, string> = {
   "A mark is 80 characters at most.": "Uma marca tem no máximo 80 caracteres.",
   "Sills drawn in plan at LOD 200": "Peitoris desenhados em planta em LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Desenha também em LOD 200 os peitoris internos e externos vistos sob o corte da planta: os peitoris detalhados além das faces da parede, senão as tábuas simples. De LOD 300 em diante as plantas sempre os desenham",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Salvando o projeto…",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

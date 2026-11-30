@@ -7895,6 +7895,8 @@ export const FR: Record<string, string> = {
   "A mark is 80 characters at most.": "Un repère fait 80 caractères au plus.",
   "Sills drawn in plan at LOD 200": "Appuis et tablettes dessinés en plan en LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Dessine aussi en LOD 200 les tablettes et appuis vus sous la coupe du plan : les appuis détaillés au-delà du nu des murs, sinon de simples planches. À partir du LOD 300, les plans les dessinent toujours",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Enregistrement du projet…",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

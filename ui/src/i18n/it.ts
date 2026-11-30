@@ -7894,6 +7894,8 @@ export const IT: Record<string, string> = {
   "A mark is 80 characters at most.": "Un contrassegno è al massimo di 80 caratteri.",
   "Sills drawn in plan at LOD 200": "Davanzali disegnati in pianta a LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "Disegna anche a LOD 200 i davanzali interni ed esterni visibili sotto il taglio della pianta: i davanzali dettagliati oltre le facce del muro, altrimenti le semplici tavole. Da LOD 300 in su le piante li disegnano sempre",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Salvataggio del progetto…",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

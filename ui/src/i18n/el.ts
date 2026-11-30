@@ -14052,6 +14052,8 @@ export const EL: Record<string, string> = {
   "those tagged with a key": "όσα έχουν ετικέτα με κλειδί",
   "Each row its material's key in a circle (as a material key tag writes it), the rows in the keys' order; the materials listed are numbered for good": "Κάθε γραμμή το κλειδί του υλικού της μέσα σε κύκλο (όπως το γράφει μια ετικέτα κλειδιού υλικού), οι γραμμές με τη σειρά των κλειδιών· τα υλικά της λίστας αριθμούνται μόνιμα",
   "A row's text: {key}, {name}, {description} (the first line of the material's), {category}, or any parameter of the material ({Finish}); a part between — that comes out empty is left out": "Το κείμενο μιας γραμμής: {key}, {name}, {description} (η πρώτη γραμμή της περιγραφής του υλικού), {category} ή οποιαδήποτε παράμετρος του υλικού ({Finish})· ένα τμήμα μεταξύ — που βγαίνει κενό παραλείπεται",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "Αποθήκευση του έργου…",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

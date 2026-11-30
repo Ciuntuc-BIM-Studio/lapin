@@ -7987,6 +7987,8 @@ export const LO: Record<string, string> = {
   "A mark is 80 characters at most.": "ໝາຍເລກກຳກັບມີໄດ້ຫຼາຍທີ່ສຸດ 80 ຕົວອັກສອນ.",
   "Sills drawn in plan at LOD 200": "ແຕ້ມຕັ່ງປ່ອງຢ້ຽມໃນແປນທີ່ LOD 200",
   "Draws the interior and exterior sills seen under the plan's cut at LOD 200 as well: the detailed sills past the wall's faces, else the plain boards. At LOD 300 and up plans always draw them": "ແຕ້ມຕັ່ງປ່ອງຢ້ຽມດ້ານໃນ ແລະ ດ້ານນອກທີ່ເຫັນໃຕ້ເສັ້ນຕັດຂອງແປນທີ່ LOD 200 ດ້ວຍ: ຕັ່ງລາຍລະອຽດທີ່ຍື່ນເກີນໜ້າຝາ, ບໍ່ດັ່ງນັ້ນເປັນແຜ່ນທຳມະດາ. ຕັ້ງແຕ່ LOD 300 ຂຶ້ນໄປ ແປນແຕ້ມພວກມັນສະເໝີ",
+  // A save on its way (forum topic 320).
+  "Saving the project…": "ກຳລັງບັນທຶກໂຄງການ…",
 };
 
 /** Phrases with a number or a name in them. */
