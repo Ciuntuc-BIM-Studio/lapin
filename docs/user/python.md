@@ -27,7 +27,7 @@ Open **View → Script**. The notebook opens as a view beside the plan or the 3D
 
 - **Mine** and **Project's**, on the left (the first button of the header shows or hides them): your own scripts and notebooks, plain `.py` files kept in Lapin's folder on this computer, and the project's own. Click one to open it; **New notebook** starts from an example.
 - **The cells**, in the middle. A notebook is a list of cells, each with its own buttons:
-  - **Python**: code, with its colours and indentation. Type `lapin.` and it offers what Lapin has (the commands of every module of your edition, and its own calls); `lapin.architecture.` offers the architecture commands with their arguments. Only the cell you click is edited; the others show their code.
+  - **Python**: code, with its colours and indentation. Type `lapin.` and it offers what Lapin has (the commands of every module of your edition, and its own calls); `lapin.architecture.` offers the architecture commands with their arguments. Only the cell you click is edited; the others show their code. A long cell grows to about two thirds of the window and then scrolls inside; drag its bottom right corner to make it taller or shorter.
   - **Markdown**: notes, headings, lists, tables and code, shown formatted; **Edit** (or a double click) writes them, **Preview** or **Shift+Enter** shows them again.
   - **AI prompt → Python**: a request in your words, which a model of your own Ollama turns into Python in the cell below it (see *AI cells* below).
   

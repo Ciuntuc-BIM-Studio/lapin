@@ -96,7 +96,7 @@ Când nicio formă gata făcută nu se potrivește, desenează scara ca în Revi
 
 Pe măsură ce desenezi, formularul lateral arată ce fac liniile: contratrepte (cele desenate și câte cere înălțimea), contratreapta și treapta, lățimea și podestele, sau ce nu e în regulă. Un spațiu mare între două contratrepte devine **podest**; laturile curbe (arce) dau trepte balansate care se răsucesc în jurul curbei. Dacă unele valori ies din regulile tipului de scară, **Verificările** scării spun care.
 
-**Termină schița** face scara într-un singur pas de anulare sau spune de ce nu se poate (planșa rămâne deschisă); **Renunță** renunță la schiță. Scara este apoi ca oricare alta: simbolul ei în plan e tăiat la planul de secționare, primește balustrade, golul din placa de deasupra, cantitățile și IFC-ul ei.
+**Termină schița** face scara într-un singur pas de anulare sau spune de ce nu se poate (planșa rămâne deschisă); **Renunță** renunță la schiță. Scara este apoi ca oricare alta: simbolul ei în plan e tăiat la planul de secționare, primește balustrade, golul din placa de deasupra, cantitățile și IFC-ul ei. Alcătuită ca **Placă înclinată sub trepte** (**Construcție** din tipul ei), stă pe o placă înclinată de grosimea plăcii, sub trepte, ca o rampă de forma tipului; podestele ei sunt plăci orizontale.
 
 ![Scara în plan](shots/stair-sketch-plan.webp)
 
