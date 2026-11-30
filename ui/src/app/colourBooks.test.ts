@@ -24,6 +24,20 @@ describe('colour books', () => {
     expect(parseColourBook(book(7, [{ name: 'White', ch: [255, 128, 128] }]))).toEqual(['#ffffff']);
   });
 
+  it("reads AutoCAD's XML colour books (its .acb), its entries and not its pages' colours, and none that are encrypted", () => {
+    const entry = (name: string, r: number, g: number, b: number) =>
+      `<colorEntry>\r\n<colorName>${name}</colorName>\r\n<RGB8>\r\n<red>${r}</red>\r\n<green>${g}</green>\r\n<blue>${b}</blue>\r\n</RGB8>\r\n</colorEntry>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\r\n<colorBook>\r\n<bookName>RAL TEST</bookName>\r\n<majorVersion>1</majorVersion>\r\n<minorVersion>0</minorVersion>\r\n`
+      + `<colorPage>\r\n<pageColor><RGB8><red>10</red><green>10</green><blue>10</blue></RGB8></pageColor>\r\n${entry('RAL 1000', 190, 189, 127)}\r\n${entry('RAL 3020', 204, 6, 5)}\r\n</colorPage>\r\n`
+      + `<colorPage>\r\n${entry('RAL 1000 again', 190, 189, 127)}\r\n<colorEntry><colorName>Hidden</colorName><RGB8Encrypt><red>AAAA</red></RGB8Encrypt></colorEntry>\r\n</colorPage>\r\n</colorBook>`;
+    const data = new TextEncoder().encode(xml).buffer;
+    expect(parseColourFile(data)).toEqual(['#bebd7f', '#cc0605']);
+    // With a byte order mark, as Windows tools save it.
+    expect(parseColourFile(new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(xml)]).buffer)).toEqual(['#bebd7f', '#cc0605']);
+    // A book whose colours are all encrypted (the licensed ones AutoCAD ships) gives none.
+    expect(parseColourFile(new TextEncoder().encode('<colorBook><colorPage><colorEntry><colorName>X</colorName><RGB8Encrypt><red>Zm9v</red></RGB8Encrypt></colorEntry></colorPage></colorBook>').buffer)).toEqual([]);
+  });
+
   it('gives nothing for a file that is not a book, or a cut one', () => {
     expect(parseColourBook(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9]).buffer)).toEqual([]);
     expect(parseColourBook(book(0, [{ name: 'Red', ch: [255, 0, 0] }]).slice(0, 40))).toEqual([]);

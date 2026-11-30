@@ -1,5 +1,5 @@
 /**
- * Colours from a file (forum report 196): an Adobe / Autodesk colour book (.acb, "8BCB": RGB, CMYK or Lab), an Adobe swatch
+ * Colours from a file (forum report 196): a colour book (.acb: Adobe's binary "8BCB", RGB, CMYK or Lab; or AutoCAD's XML), an Adobe swatch
  * exchange file (.ase) or text (.csv, .txt: `#rrggbb` values, `r,g,b` rows, or a flat list of numbers read three at a time).
  * Written after the formats' public descriptions; the result is a list of `#rrggbb`, in the file's order, no repeats.
  */
@@ -92,11 +92,30 @@ export function parseColourText(text: string): string[] {
   return cleanColours(use.filter((t) => t.every((n) => n >= 0 && n * unit <= 255)).map((t) => rgbHex(t[0] * unit, t[1] * unit, t[2] * unit)));
 }
 
-/** The colours of a file by what it is: its start says a colour book or swatch exchange file, else text. */
+/**
+ * AutoCAD's colour book (its .acb is XML: `colorBook` → `colorPage` → `colorEntry` with `colorName` and `RGB8` red, green, blue
+ * 0–255). The pages' own `pageColor` is not a colour of the book; an entry whose colour is encrypted (`RGB8Encrypt`, the
+ * licensed books AutoCAD ships) cannot be read and is left out.
+ */
+export function parseAutocadColourBook(text: string): string[] {
+  const out: string[] = [];
+  const num = (s: string, tag: string) => { const m = new RegExp(`<${tag}>\\s*(\\d+)\\s*</${tag}>`, 'i').exec(s); return m ? Number(m[1]) : NaN; };
+  for (const entry of text.matchAll(/<colorEntry\b[^>]*>([\s\S]*?)<\/colorEntry>/gi)) {
+    const rgb = /<RGB8>([\s\S]*?)<\/RGB8>/i.exec(entry[1]);
+    if (!rgb) continue;
+    const c = [num(rgb[1], 'red'), num(rgb[1], 'green'), num(rgb[1], 'blue')];
+    if (c.every((n) => Number.isFinite(n) && n >= 0 && n <= 255)) out.push(rgbHex(c[0], c[1], c[2]));
+  }
+  return cleanColours(out);
+}
+
+/** The colours of a file by what it is: its start says a colour book (Adobe's binary or AutoCAD's XML) or swatch exchange file, else text. */
 export function parseColourFile(data: ArrayBuffer): string[] {
   const head = new Uint8Array(data, 0, Math.min(4, data.byteLength));
   const sig = String.fromCharCode(...head);
   if (sig === '8BCB') return parseColourBook(data);
   if (sig === 'ASEF') return parseSwatchExchange(data);
-  return parseColourText(new TextDecoder().decode(data));
+  const text = new TextDecoder().decode(data);
+  if (/<colorBook\b/i.test(text)) return parseAutocadColourBook(text);
+  return parseColourText(text);
 }
