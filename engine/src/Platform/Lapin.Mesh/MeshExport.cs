@@ -3,14 +3,24 @@ using Lapin.Platform;
 
 namespace Lapin.Mesh;
 
-/// <summary>What a mesh export wrote: its format, how many elements and triangles, and what it left out.</summary>
+/// <summary>What a mesh export wrote: its format, how many elements and triangles, and what it left out (with ids asked for: those the model lacks, those it did not carry).</summary>
 public sealed record MeshExportResult(string Format, int Elements, int Triangles, int Materials, IReadOnlyList<string> Notes)
 {
-    public JsonObject ToJson() => new()
+    public IReadOnlyList<string>? UnknownIds { get; init; }
+    public IReadOnlyList<string>? SkippedIds { get; init; }
+
+    public JsonObject ToJson()
     {
-        ["format"] = Format, ["elements"] = Elements, ["triangles"] = Triangles, ["materials"] = Materials,
-        ["notes"] = new JsonArray(Notes.Select(n => (JsonNode)n).ToArray()),
-    };
+        var o = new JsonObject
+        {
+            ["format"] = Format, ["elements"] = Elements, ["triangles"] = Triangles, ["materials"] = Materials,
+            ["notes"] = new JsonArray(Notes.Select(n => (JsonNode)n).ToArray()),
+        };
+        // Only when ids were asked for, so an export without them answers exactly as before.
+        if (UnknownIds != null) o["unknownIds"] = new JsonArray(UnknownIds.Select(n => (JsonNode)n).ToArray());
+        if (SkippedIds != null) o["skippedIds"] = new JsonArray(SkippedIds.Select(n => (JsonNode)n).ToArray());
+        return o;
+    }
 }
 
 /// <summary>A session as a 3D mesh file (docs/plan-mesh-export.md): glTF 2.0 / GLB, OpenUSD (USDA, USDZ), COLLADA 1.4.1, OBJ with its MTL (zipped), That Open Fragments (docs/fragments.md) or BIM Open Schema (docs/bos.md).</summary>
@@ -21,7 +31,10 @@ public static class MeshExport
         var scene = MeshScene.Build(session, o);
         // The point clouds, only when asked (decision 396): a sample of each shown, its classes hidden in the 3D view left out.
         if (o.PointClouds) scene = WithClouds(session, scene, o);
-        if (scene.ElementCount == 0 && scene.Clouds.Count == 0) throw new CommandException("There is nothing to export: no element is shown.");
+        if (scene.ElementCount == 0 && scene.Clouds.Count == 0)
+            throw new CommandException(scene.UnknownIds is { Count: > 0 } unknown
+                ? $"There is nothing to export: none of the elements asked for is shown, and the model has no {string.Join(", ", unknown.Take(10))}{(unknown.Count > 10 ? $" (and {unknown.Count - 10} more)" : "")}."
+                : o.Ids != null ? "There is nothing to export: none of the elements asked for is shown." : "There is nothing to export: no element is shown.");
         var bytes = o.Format switch
         {
             "glb" => GltfWriter.Glb(scene),
@@ -38,7 +51,7 @@ public static class MeshExport
         // One file with no room for an image: the materials' own textures go out in GLB, glTF and USDZ.
         if (o.Format is "usda" or "dae" or "frag" or "bos" && scene.Materials.Any(m => m.Texture != null))
             scene.Notes.Add($"{o.Format.ToUpperInvariant()} is one file without the materials' own images: their textures go out in GLB, glTF and USDZ.");
-        return (bytes, new MeshExportResult(o.Format, scene.ElementCount, scene.TriangleCount, scene.Materials.Count, scene.Notes));
+        return (bytes, new MeshExportResult(o.Format, scene.ElementCount, scene.TriangleCount, scene.Materials.Count, scene.Notes) { UnknownIds = scene.UnknownIds, SkippedIds = scene.SkippedIds });
     }
 
     /// <summary>The most points an export carries, all clouds together.</summary>

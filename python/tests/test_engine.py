@@ -170,6 +170,24 @@ class EngineTests(unittest.TestCase):
             self.lapin.save(str(path))
             self.assertTrue(path.exists() and path.stat().st_size > 0)
 
+    def test_export_mesh_takes_only_the_elements_asked_for(self):
+        a = self.lapin.architecture.add_wall(storey_id=self.storey, x1=0, y1=0, x2=4, y2=0)
+        self.lapin.architecture.add_wall(storey_id=self.storey, x1=0, y1=2, x2=4, y2=2)
+        everything = self.lapin.export_mesh()
+        self.assertEqual(everything.elements, 2)
+        self.assertNotIn("unknownIds", everything)
+        self.assertEqual(everything.data[:4], b"glTF")
+        one = self.lapin.export_mesh(ids=[a, "nope"])
+        self.assertEqual(one.elements, 1)
+        self.assertEqual(one.unknown_ids, ["nope"])
+        self.assertEqual(one.skipped_ids, [])
+        self.assertIn(a.id.encode(), one.data)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "one.glb"
+            r = self.lapin.export_mesh(str(path), ids=a.id)
+            self.assertEqual(path.read_bytes(), one.data)
+            self.assertEqual(r.elements, 1)
+
     def test_the_module_functions_use_one_connection(self):
         with mock.patch.dict(os.environ, {"LAPIN_PORT": str(self.engine.port)}):
             try:
