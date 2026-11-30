@@ -327,6 +327,15 @@ Sunt parametrii tipului: extrasele de uși și ferestre arată fiecare pe un râ
 
 **Aplică** salvează clasificarea și simbolurile într-un singur pas de anulare; **Editează geometria…** deschide tipul în configurator.
 
+**Clasificarea și panourile.** Planul și 3D-ul desenează mereu panourile tipului, niciodată codul lui. Când codul sau tipul ales nu e ce fac panourile (D-02 *ușă cu două canaturi* pe un tip cu o singură foaie, o fereastră fixă al cărei canat se deschide), dialogul o spune într-o notă portocalie, **Panourile fac** lângă **Aleasă**, iar lista marchează tipul cu un semn de avertizare; nu se schimbă nimic. Tu alegi încotro:
+
+- **Aplică-i geometria** reface panourile tipului după codul ales, într-un singur pas de anulare: D-02 dă două foi egale care se întâlnesc la mijloc, cu deschiderile lor, pe lățimea tipului. Dimensiunea, tocul, detaliile, feroneria, materialele, simbolurile în plan și clasificarea rămân, iar fiecare ușă sau fereastră a tipului e refăcută, ca după orice schimbare a tipului. O ușă își păstrează mâna și umplutura foii, iar o supralumină deasupra foilor rămâne, ca un singur geam peste ele; luminatoarele laterale dispar. E oferit pentru codurile cu geometrie simplă: ușile D-01, D-02, D-20, D-40, D-41; ferestrele W-01, W-10, W-11, W-12, W-20, W-30, W-40, W-50, W-51, W-60, W-61. Celelalte coduri lasă o alegere (cât de inegală e o ușă cu o foaie și jumătate, câte panouri glisează sau se pliază, unde stă un geam fix, reglajele unei uși rotative sau de garaj), așa că dialogul spune *Acest cod nu are o geometrie unică de aplicat*: deseneaz-o cu **Editează geometria…**.
+- **Dedu-o din panouri** merge invers: clasificarea urmează iar panourile.
+
+Geamul singur nu e o nepotrivire (două foi egale vitrate rămân D-02), iar codurile pe care panourile nu le pot deosebi (pivot central, ușă rotativă, ansamblu) sunt verificate doar după panourile familiei lor.
+
+Dialogul își păstrează mărimea orice ai alege: lista tipurilor, formularul și previzualizarea se derulează fiecare în panoul lui.
+
 ![Stiluri de uși și ferestre: o ușă clasificată D-05, planul ei la LOD 100 desenat cu simbolul utilizatorului](shots/joinery-style-manager.webp)
 
 În IFC, un tip clasificat de tine are `Category`, `Family`, `ClassificationCode` și `OperationMode` în `Lapin_Joinery`, iar ușile și ferestrele lui au `HasDrive` în `Pset_DoorCommon` sau `Pset_WindowCommon` (adevărat când acționarea e automată); o ușă rotativă (D-50) e scrisă cu OperationType `REVOLVING`. Un tip lăsat dedus se exportă ca înainte.

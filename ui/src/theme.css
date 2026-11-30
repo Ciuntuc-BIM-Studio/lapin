@@ -534,6 +534,29 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .dialog { width: fit-content; min-width: min(560px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100vh - 64px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 3px; box-shadow: 0 12px 48px rgba(0, 0, 0, 0.2); }
 /* Configurators grow to what they hold: no sideways scrolling inside them. */
 .dialog.wide { min-width: min(860px, calc(100vw - 32px)); }
+/* A dialog of a fixed size (the door and window styles, forum topic 325): picking a type, a family or a longer text never
+   resizes it; its list, its form and its preview each scroll in their own pane. Only the dialogs that name it. */
+.dialog.fixed { width: min(960px, calc(100vw - 32px)); height: min(680px, calc(100vh - 64px)); min-width: 0; max-width: none; }
+.dialog.fixed > .dialog-body { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.dialog.fixed > .dialog-body.split { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.dialog.fixed > .dialog-foot { flex-wrap: wrap; }
+.dialog.fixed .type-list { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-right: 8px; }
+.dialog.fixed .type-list .field-line { grid-template-columns: 80px minmax(0, 1fr); }
+.dialog.fixed .type-list select { min-width: 0; width: 100%; }
+.dialog.fixed .style-list { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.dialog.fixed .style-list .tree-item { min-width: 0; overflow: hidden; white-space: nowrap; }
+.dialog.fixed .style-list .style-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dialog.fixed .joinery-edit { grid-template-columns: minmax(0, 1fr) 272px; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
+.dialog.fixed .joinery-form { min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 6px; }
+.dialog.fixed .joinery-form .field-line { grid-template-columns: 110px minmax(0, 1fr); }
+.dialog.fixed .joinery-form select { min-width: 0; max-width: 100%; }
+.dialog.fixed .joinery-form [data-plan-symbol] { display: flex; flex-wrap: wrap; }
+.dialog.fixed .joinery-form :is(p, b) { overflow-wrap: anywhere; }
+.dialog.fixed .joinery-form .row.wrap { flex-wrap: wrap; }
+.dialog.fixed .joinery-preview { position: static; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.dialog.fixed .joinery-preview figcaption { overflow-wrap: anywhere; max-width: 120px; }
+.style-mismatch { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid #c2410c; border-radius: 3px; }
+.style-mismatch p { margin: 0; }
 /* A dialog moves by its title bar (shell/dialogDrag.ts, report #140). */
 .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--rule); cursor: move; user-select: none; -webkit-user-select: none; touch-action: none; }
 .dialog-head :is(input, select, textarea, label) { cursor: auto; }

@@ -341,6 +341,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 {
                     ["id"] = x.t.Id, ["name"] = x.t.Name, ["kind"] = x.spec!.IsDoor ? "door" : "window", ["mark"] = x.spec.Mark,
                     ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(x.spec, x.t.Bool("curtainDoor"))), ["own"] = x.spec.Classification != null,
+                    // Its own classification where the panels make another (forum topic 325): {derived, chosen}; null when they agree.
+                    ["mismatch"] = JoineryTaxonomy.MismatchJson(x.spec, x.t.Bool("curtainDoor")),
                     ["representations"] = (x.spec.Representations?.Plan?.Length ?? 0) + (x.spec.Representations?.Models?.Length ?? 0),
                 })]),
         });
@@ -357,6 +359,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 ["kind"] = spec.IsDoor ? "door" : "window",
                 ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(spec, type.Bool("curtainDoor"))),
                 ["own"] = spec.Classification != null,
+                ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, type.Bool("curtainDoor")),
                 ["representations"] = spec.Representations == null ? null : JsonSerializer.SerializeToNode(spec.Representations, ArchitectureJson.Default.JoineryRepresentations),
                 ["plans"] = new JsonArray([.. new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine }.Select(level =>
                 {
@@ -370,6 +373,17 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             };
         });
 
+        // Whether a classification the type manager holds, not saved yet, is one the type's panels make (forum topic 325): {mismatch:
+        // {derived, chosen} or null}; classification null, none of its own (worked out from the panels: no mismatch); missing, the
+        // type's own as saved. Nothing is changed.
+        r.Query("joineryMismatch", (q, a) =>
+        {
+            var type = q.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.DoorType or IfcClass.WindowType } t ? t : throw new CommandException("There is no such door or window type.");
+            var spec = JinerySpecOrThrow(type.Attrs["spec"]);
+            if (a.ContainsKey("classification")) spec = spec with { Classification = JoineryTaxonomy.Read(a["classification"], spec.IsDoor) };
+            return new JsonObject { ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, type.Bool("curtainDoor")) };
+        });
+
         // A type's classification and representations (decision 943), the keys given: null takes the type's own away (its classification
         // worked out from its panels again; Lapin's symbol at every level). One undo step; the rest of the type stays as it is.
         r.Command("setJoineryStyle", "Door or window style", (ctx, a) =>
@@ -381,6 +395,20 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var attrs = type.CloneAttrs();
             attrs["spec"] = spec.ToJson();
             ctx.Replace(type.With(attrs: attrs));
+            return null;
+        });
+
+        // Apply its geometry (forum topic 325, decision 957): the type's panels rebuilt to its code where the code says them plainly
+        // (JoineryTaxonomy.GeometryCodes), the code given (stored as the type's own in the same step) or the type's own. One undo
+        // step; the rest of the type (size, frame, details, hardware, representations, classification) and its ids stay, its
+        // doors and windows rebuilt as any type edit rebuilds them.
+        r.Command("applyJoineryGeometry", "Apply door or window geometry", (ctx, a) =>
+        {
+            var type = ctx.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.DoorType or IfcClass.WindowType } t ? t : throw new CommandException("There is no such door or window type.");
+            var spec = JinerySpecOrThrow(type.Attrs["spec"]);
+            if (a.ContainsKey("classification")) spec = spec with { Classification = JoineryTaxonomy.Read(a["classification"], spec.IsDoor) };
+            var code = spec.Classification?.Subtype ?? throw new CommandException("Choose a code (a subtype) first: its geometry is applied.");
+            Openings.UpdateType(ctx, type, JoineryTaxonomy.WithGeometry(spec, code));
             return null;
         });
 

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { query } from '../../engine/session';
 
 export type Applies = 'applicable' | 'conditional' | 'na';
-export interface Family { key: string; label: string; subtypes: { code: string; label: string }[]; applies: Record<string, Applies>; operations: string[] | null }
+export interface Family { key: string; label: string; subtypes: { code: string; label: string; geometry?: boolean }[]; applies: Record<string, Applies>; operations: string[] | null }
 export interface KindTaxonomy { categories: { key: string; families: string[] }[]; properties: string[]; families: Family[] }
 export interface Taxonomy { categories: string[]; operationModes: string[]; lods: number[]; modelSources: string[]; door: KindTaxonomy; window: KindTaxonomy }
 export interface JoineryClass { category: string; family: string; subtype?: string | null; operationMode?: string | null }
@@ -70,6 +70,26 @@ export function reclassified(tax: Taxonomy, kind: 'door' | 'window', c: JoineryC
   if (next.subtype && !fam?.subtypes.some((s) => s.code === next.subtype)) next.subtype = null;
   if (!shows(fam, 'operationMode')) next.operationMode = null;
   return next;
+}
+
+/** A type's classification its panels do not make (forum topic 325): what the panels make, beside what was chosen. */
+export interface Mismatch { derived: JoineryClass; chosen: JoineryClass }
+
+/** A classification as the note names it: the code and its label, else the family's label. */
+export function classLabel(tax: Taxonomy, kind: 'door' | 'window', c: JoineryClass): string {
+  const fam = familyOf(tax, kind, c.family);
+  const sub = fam?.subtypes.find((s) => s.code === c.subtype);
+  return sub ? `${sub.code} ${sub.label}` : fam?.label ?? c.family;
+}
+
+/**
+ * What the style manager offers for a classification's geometry (forum topic 325): "apply" when its code has one plain
+ * geometry the engine builds (Apply its geometry), "none" when its code has none (drawn in Edit geometry…), null when no
+ * code is chosen or the classification is worked out from the panels (nothing to apply).
+ */
+export function geometryOffer(fam: Family | undefined, c: JoineryClass | null, own: boolean): 'apply' | 'none' | null {
+  if (!own || !c?.subtype) return null;
+  return fam?.subtypes.find((s) => s.code === c.subtype)?.geometry ? 'apply' : 'none';
 }
 
 /** A plan symbol's LODs with one LOD given to it alone (taken from the others), or taken away from it. */

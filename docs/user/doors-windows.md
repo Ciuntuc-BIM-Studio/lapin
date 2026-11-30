@@ -327,6 +327,15 @@ They are the type’s parameters: the door and window schedules show each as a r
 
 **Apply** saves the classification and the symbols in one undo step; **Edit geometry…** opens the type in the configurator.
 
+**The classification and the panels.** The plan and the 3D always draw the type's panels, never its code. When the code or type you chose is not what the panels make (D-02 *Double swing* on a type with one leaf, a fixed window whose sash opens), the dialog says so in an orange note, **Panels make** beside **Chosen**, and the list marks the type with a warning sign; nothing is changed. You choose which way to go:
+
+- **Apply its geometry** rebuilds the type's panels to the chosen code, in one undo step: D-02 gives two equal leaves meeting in the middle with their swings, across the type's width. The size, the frame, the details, the hardware, the materials, the plan symbols and the classification stay, and every door or window of the type is rebuilt, as after any change to the type. A door keeps its hand and its leaf's infill, and a fanlight over the leaves stays, as one light across them; sidelights go. It is offered for the codes whose geometry is plain: doors D-01, D-02, D-20, D-40, D-41; windows W-01, W-10, W-11, W-12, W-20, W-30, W-40, W-50, W-51, W-60, W-61. The other codes leave a choice (how uneven a leaf-and-a-half is, how many panels slide or fold, where a fixed light goes, a revolving or garage door's settings), so the dialog says *This code has no one geometry to apply*: draw it with **Edit geometry…**.
+- **Work it out from the panels** goes the other way: the classification follows the panels again.
+
+Glazing alone is not a mismatch (two glazed equal leaves are still a D-02), and codes the panels cannot tell apart (a centre pivot, a revolving door, an assembly) are only checked against their family's panels.
+
+The dialog keeps one size whatever you pick: the list of types, the form and the preview each scroll in their own pane.
+
 ![Door and window styles: a door classified D-05, its plan at LOD 100 drawn by the user's symbol](shots/joinery-style-manager.webp)
 
 In IFC a type you classified carries `Category`, `Family`, `ClassificationCode` and `OperationMode` in `Lapin_Joinery`, and its doors and windows `HasDrive` in `Pset_DoorCommon` or `Pset_WindowCommon` (true when automatic); a revolving door (D-50) is written with the OperationType `REVOLVING`. A type left to be worked out exports as before.

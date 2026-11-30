@@ -190,6 +190,126 @@ public static class JoineryTaxonomy
         return new("window", "fixed", panels.Count > 1 ? "W-02" : "W-01");
     }
 
+    // ── The link to the geometry (forum topic 325, decision 957) ────────
+
+    /// <summary>
+    /// The codes the panels tell apart (<see cref="Derive"/> gives them from the panels alone): a classification with one of these
+    /// is checked against what the panels make. The others (a centre or offset pivot on framed leaves, an opposing double, a
+    /// pocket, a barn door, a revolving door, a tilt-wash sash, a louvre, a corner light…) the panels cannot tell, so only their
+    /// family's leaves and sashes are checked.
+    /// </summary>
+    static readonly HashSet<string> Told =
+    [
+        "D-01", "D-02", "D-03", "D-05", "D-20", "D-21", "D-24", "D-40", "D-41", "D-42", "D-51", "D-60",
+        "W-01", "W-02", "W-10", "W-11", "W-12", "W-13", "W-20", "W-21", "W-22", "W-30", "W-31", "W-32", "W-40", "W-41",
+        "W-50", "W-51", "W-60", "W-61", "W-70", "W-71", "W-72",
+    ];
+
+    /// <summary>
+    /// What the panels make when the type's own classification says otherwise (forum topic 325): the class the panels make, or
+    /// null when the type has none of its own, is an assembly, or its panels make it. A code the panels tell apart is compared
+    /// with theirs (glazing alone is no geometry: glazed leaves are still a single or double swing, a sliding leaf); any other,
+    /// or a family alone, by its family's leaves and sashes. Nothing is changed: the user picks Apply its geometry or Work it
+    /// out from the panels.
+    /// </summary>
+    public static JoineryClass? Mismatch(JoinerySpec s, bool curtainDoor = false)
+    {
+        if (s.Classification is not { } c || c.Family == "assembly") return null;
+        var d = Derive(s, curtainDoor);
+        if (c.Subtype is { } code && Told.Contains(code))
+            return d.Subtype == code || Derive(Unglazed(s), curtainDoor).Subtype == code ? null : d;
+        if (OperationsOf(s.IsDoor, c.Family) is { } ops && Joinery.Normalised(s).Any(p => !ops.Contains(p.Operation))) return d;
+        return null;
+    }
+
+    /// <summary>The spec with its door leaves solid: the code its leaves' count and sizes make, glazing aside.</summary>
+    static JoinerySpec Unglazed(JoinerySpec s) => s with
+    {
+        Panels = [.. s.Panels.Select(p => Joinery.IsDoorLeaf(p.Operation) && !Joinery.LiftSlides(p.Operation) ? p with { Glazed = false, Infill = null } : p)],
+    };
+
+    /// <summary>
+    /// The codes whose geometry is one and plain, so Apply its geometry can build it (forum topic 325): a single or double swing
+    /// door, a single-track sliding one, a single or double bi-fold; a single fixed pane, a single or double casement, a single
+    /// tilt-and-turn, a single awning or hopper, a two-panel sliding window, a horizontal or vertical centre pivot, a single or
+    /// double hung. The others leave a choice (how uneven a leaf-and-a-half is, how many panels slide or fold, what a revolving or
+    /// garage door's settings are, where a fixed light goes): they are drawn in Doors and windows (Edit geometry…).
+    /// </summary>
+    public static readonly string[] GeometryCodes =
+        ["D-01", "D-02", "D-20", "D-40", "D-41", "W-01", "W-10", "W-11", "W-12", "W-20", "W-30", "W-40", "W-50", "W-51", "W-60", "W-61"];
+
+    /// <summary>
+    /// The type with the panels a code says (forum topic 325, <see cref="GeometryCodes"/>), across the type's width: everything
+    /// else kept (size, frame, sash, details, hardware, materials, classification, representations). A door's leaves fill the
+    /// bottom row, keeping the first leaf's hand and infill; its rows above (a fanlight) stay, one light across each; sidelights
+    /// go. A window's grid is the code's. Refused for a code with no one geometry, another kind's code, a bay or a shaped window,
+    /// or panels that would still make another class (frameless glass on pivots).
+    /// </summary>
+    public static JoinerySpec WithGeometry(JoinerySpec s, string code)
+    {
+        if (!GeometryCodes.Contains(code)) throw new CommandException($"{code} has no one geometry to apply: draw it in Doors and windows (Edit geometry…).");
+        if (code.StartsWith('D') != s.IsDoor) throw new CommandException($"{code} is a {(s.IsDoor ? "window" : "door")}'s code; this is a {(s.IsDoor ? "door" : "window")} type.");
+        if (s.Bay != null) throw new CommandException("A bay, bow or box window's faces are its own: edit its geometry.");
+        if ((s.Shape?.Kind ?? "rect") != "rect") throw new CommandException("A shaped window keeps its panes: edit its geometry.");
+        var panels = Joinery.Normalised(s);
+        var first = panels.Where(p => p.Operation != "fixed").OrderBy(p => p.Row).ThenBy(p => p.Col).FirstOrDefault();
+        var right = first?.Operation.EndsWith("-right", StringComparison.Ordinal) == true;
+        var hand = right ? "right" : "left";
+        JoinerySpec o;
+        if (s.IsDoor)
+        {
+            var leaf = panels.Where(p => Joinery.IsDoorLeaf(p.Operation)).OrderBy(p => p.Row).ThenBy(p => p.Col).FirstOrDefault();
+            var acting = leaf?.Operation.StartsWith("double-acting", StringComparison.Ordinal) == true ? "double-acting" : "swing";
+            JoineryPanel L(int col, string op) => new(col, 0, op, Glazed: leaf?.Glazed ?? false, Infill: leaf?.Infill);
+            JoineryPanel[] leaves = code switch
+            {
+                "D-01" => [L(0, $"{acting}-{hand}")],
+                "D-02" => [L(0, $"{acting}-left"), L(1, $"{acting}-right")],
+                "D-20" => [L(0, $"door-sliding-{hand}")],
+                "D-40" => [L(0, $"folding-{hand}")],
+                _ => [L(0, "folding-left"), L(1, "folding-right")],
+            };
+            var cols = leaves.Length;
+            // A fanlight over the leaves (rows above with no leaf in them, none reaching down) stays, one light across each row.
+            var keepRows = s.Rows.Length > 1 && panels.All(p => p.Row == 0 ? p.RowSpan == 1 : !Joinery.IsDoorLeaf(p.Operation));
+            var upper = keepRows
+                ? Enumerable.Range(1, s.Rows.Length - 1).Select(r => panels.Where(p => p.Row == r).OrderBy(p => p.Col).First() is var top
+                    ? new JoineryPanel(0, r, top.Operation, cols, top.RowSpan, top.Glazed, top.Infill) : null).OfType<JoineryPanel>()
+                    .Where(p => p.Row + p.RowSpan <= s.Rows.Length).ToArray()
+                : [];
+            o = s with
+            {
+                Columns = [.. Enumerable.Repeat(1.0, cols)], Rows = keepRows ? s.Rows : [1], Transoms = keepRows ? s.Transoms : null,
+                Panels = [.. leaves, .. upper], Mullions = cols > 1 ? [0] : null,
+                Meeting = code == "D-02" ? s.Meeting ?? new JoineryMeeting() : s.Meeting,
+            };
+        }
+        else
+        {
+            (double[] Cols, double[] Rows, JoineryPanel[] Panels) g = code switch
+            {
+                "W-01" => ([1], [1], [new(0, 0, "fixed")]),
+                "W-10" => ([1], [1], [new(0, 0, $"side-{hand}")]),
+                "W-11" => ([1, 1], [1], [new(0, 0, "side-left"), new(1, 0, "side-right")]),
+                "W-12" => ([1], [1], [new(0, 0, $"tilt-turn-{hand}")]),
+                "W-20" => ([1], [1], [new(0, 0, "top-hung")]),
+                "W-30" => ([1], [1], [new(0, 0, "bottom-hung")]),
+                // Two sashes on their tracks, each sliding over the other.
+                "W-40" => ([1, 1], [1], [new(0, 0, "sliding-right"), new(1, 0, "sliding-left")]),
+                "W-50" => ([1], [1], [new(0, 0, "pivot-horizontal")]),
+                "W-51" => ([1], [1], [new(0, 0, "pivot-vertical")]),
+                // The bottom sash slides up; a single hung's top one is fixed.
+                "W-60" => ([1], [1, 1], [new(0, 0, "sliding-vertical"), new(0, 1, "fixed")]),
+                _ => ([1], [1, 1], [new(0, 0, "sliding-vertical"), new(0, 1, "sliding-vertical")]),
+            };
+            o = s with { Columns = g.Cols, Rows = g.Rows, Panels = g.Panels, Mullions = null, Transoms = null };
+        }
+        var made = Derive(o);
+        if (made.Subtype != code && Derive(Unglazed(o)).Subtype != code)
+            throw new CommandException($"These panels would still make {made.Subtype} ({made.Family}): edit its geometry.");
+        return o;
+    }
+
     /// <summary>
     /// The panel operations a family's configurator offers (decision 943: what does not apply is not shown): a door's leaves of
     /// its family, with the fixed panes and sashes a door's sidelights and transom lights take; a window's sashes of its
@@ -309,11 +429,15 @@ public static class JoineryTaxonomy
         ["families"] = new JsonArray([.. FamiliesOf(door).Select(f => (JsonNode)new JsonObject
         {
             ["key"] = f.Key, ["label"] = f.Label,
-            ["subtypes"] = new JsonArray([.. f.Subtypes.Select(st => (JsonNode)new JsonObject { ["code"] = st.Code, ["label"] = st.Label })]),
+            ["subtypes"] = new JsonArray([.. f.Subtypes.Select(st => (JsonNode)new JsonObject { ["code"] = st.Code, ["label"] = st.Label, ["geometry"] = GeometryCodes.Contains(st.Code) })]),
             ["applies"] = new JsonObject([.. (door ? DoorProperties : WindowProperties).Select((p, i) => new KeyValuePair<string, JsonNode?>(p, f.Applies[i]))]),
             ["operations"] = OperationsOf(door, f.Key) is { } ops ? new JsonArray([.. ops.Select(o => (JsonNode)o)]) : null,
         })]),
     };
 
     public static JsonObject ToJson(JoineryClass c) => new() { ["category"] = c.Category, ["family"] = c.Family, ["subtype"] = c.Subtype, ["operationMode"] = c.OperationMode };
+
+    /// <summary>A type's mismatch for the type manager (forum topic 325): {derived, chosen}, or null when its panels make what it says.</summary>
+    public static JsonObject? MismatchJson(JoinerySpec s, bool curtainDoor = false) =>
+        Mismatch(s, curtainDoor) is { } d ? new JsonObject { ["derived"] = ToJson(d), ["chosen"] = ToJson(s.Classification!) } : null;
 }

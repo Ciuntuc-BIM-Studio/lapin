@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { offeredOperations, reclassified, shows, withLod, type Family, type Taxonomy } from './joineryTaxonomy';
+import { classLabel, geometryOffer, offeredOperations, reclassified, shows, withLod, type Family, type Taxonomy } from './joineryTaxonomy';
 
 const hinged: Family = { key: 'hinged', label: 'Hinged & swinging', subtypes: [{ code: 'D-01', label: 'Single swing' }], applies: { acting: 'applicable', handing: 'applicable', swingDirection: 'applicable', operationMode: 'applicable' }, operations: ['swing-left', 'swing-right', 'fixed'] };
 const sliding: Family = { key: 'sliding', label: 'Sliding', subtypes: [{ code: 'D-20', label: 'Single-track sliding' }], applies: { acting: 'na', handing: 'na', swingDirection: 'na', operationMode: 'applicable' }, operations: ['door-sliding-left', 'door-sliding-right', 'fixed'] };
@@ -32,6 +32,21 @@ describe('joinery taxonomy (decision 943)', () => {
       .toEqual({ category: 'assembly', family: 'assembly', subtype: null, operationMode: 'manual' });
     expect(reclassified(tax, 'door', { category: 'door', family: 'hinged', subtype: 'D-01', operationMode: 'automatic' }, { family: 'opening' }))
       .toEqual({ category: 'door', family: 'opening', subtype: null, operationMode: null });
+  });
+
+  it('offers Apply its geometry only for a code of the type\'s own that has one (forum topic 325)', () => {
+    const fam: Family = { ...hinged, subtypes: [{ code: 'D-01', label: 'Single swing', geometry: true }, { code: 'D-03', label: 'Uneven double (leaf-and-a-half)', geometry: false }] };
+    expect(geometryOffer(fam, { category: 'door', family: 'hinged', subtype: 'D-01' }, true)).toBe('apply');
+    expect(geometryOffer(fam, { category: 'door', family: 'hinged', subtype: 'D-03' }, true)).toBe('none');
+    // No code, or worked out from the panels: nothing to apply.
+    expect(geometryOffer(fam, { category: 'door', family: 'hinged', subtype: null }, true)).toBeNull();
+    expect(geometryOffer(fam, { category: 'door', family: 'hinged', subtype: 'D-01' }, false)).toBeNull();
+    expect(geometryOffer(fam, null, true)).toBeNull();
+  });
+
+  it('names a classification by its code and label, else its family', () => {
+    expect(classLabel(tax, 'door', { category: 'door', family: 'hinged', subtype: 'D-01' })).toBe('D-01 Single swing');
+    expect(classLabel(tax, 'door', { category: 'door', family: 'sliding', subtype: null })).toBe('Sliding');
   });
 
   it('gives a LOD to one plan symbol at a time', () => {

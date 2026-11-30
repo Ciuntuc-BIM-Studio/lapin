@@ -4,10 +4,15 @@
  * what does not apply to the family is not shown), kept apart from its geometry, and its plan symbols by level of
  * development (Lapin's own, or a symbol of the user's, drawn at the opening), with the plans the engine draws at LOD 100,
  * 200 and 300. The geometry stays in Doors and windows (Edit geometry…). Apply is one undo step.
+ *
+ * The classification and the geometry are linked by explicit actions only (forum topic 325): a classification the panels do
+ * not make is noted (what the panels make beside what was chosen), nothing changed; Apply its geometry rebuilds the panels to
+ * a code that has one plain geometry; Work it out from the panels goes the other way. The dialog has a fixed size
+ * (`.dialog.fixed`): the list, the form and the preview each scroll in their own pane, so nothing in it resizes it.
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { SymbolPicker, useSymbolList } from '../core/symbols/SlotPicker';
@@ -15,12 +20,12 @@ import { PendingDialog } from '../core/PendingDialog';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 import { Strokes, type Drawing } from './JoineryDialog';
 import {
-  CATEGORY_LABELS, MODE_LABELS, familiesIn, familyOf, lodLabel, reclassified, shows, useJoineryTaxonomy, withLod,
-  type JoineryClass, type PlanSymbol, type Representations,
+  CATEGORY_LABELS, MODE_LABELS, classLabel, familiesIn, familyOf, geometryOffer, lodLabel, reclassified, shows, useJoineryTaxonomy, withLod,
+  type JoineryClass, type Mismatch, type PlanSymbol, type Representations,
 } from './joineryTaxonomy';
 
-interface Listed { id: string; name: string; kind: 'door' | 'window'; mark: string; classification: JoineryClass; own: boolean }
-interface StyleView { kind: 'door' | 'window'; classification: JoineryClass; own: boolean; representations: Representations | null; plans: (Drawing & { lod: number; name: string | null; symbol: string | null })[] }
+interface Listed { id: string; name: string; kind: 'door' | 'window'; mark: string; classification: JoineryClass; own: boolean; mismatch: Mismatch | null }
+interface StyleView { kind: 'door' | 'window'; classification: JoineryClass; own: boolean; mismatch: Mismatch | null; representations: Representations | null; plans: (Drawing & { lod: number; name: string | null; symbol: string | null })[] }
 
 /** A plan in the type's frame (Y to the exterior) as the model draws it on a wall drawn left to right: the side it opens to up. */
 const asInModel = (d: Drawing): Drawing => ({ strokes: d.strokes.map((s) => ({ ...s, pts: s.pts.map(([x, y]) => [x, -y] as [number, number]) })) });
@@ -50,15 +55,28 @@ export function JoineryStylesDialog() {
   const shown = useMemo(() => (list ?? []).filter((t) => (!category || t.classification.category === category) && (!family || t.classification.family === family)), [list, category, family]);
   useEffect(() => { if (!picked && shown[0]) setPicked(shown[0].id); }, [picked, shown]);
 
-  // The picked type's style, as saved, and its plans at the three levels.
-  const load = (id: string) => query<StyleView>('architecture.joineryStyle', { id }).then((s) => {
+  // The picked type's style, as saved, and its plans at the three levels; keepEdits: the classification and plan symbols being
+  // edited stay (after Apply its geometry, which changes the panels only).
+  const load = (id: string, keepEdits = false) => query<StyleView>('architecture.joineryStyle', { id }).then((s) => {
     if (!s) return;
     setStyle(s);
+    if (keepEdits) return;
     setCls(s.classification);
     setOwn(s.own);
     setPlan(s.representations?.plan ?? []);
   });
   useEffect(() => { if (picked) void load(picked); }, [picked]);
+
+  // Whether the classification being edited is one the panels make (forum topic 325), asked of the engine as it changes:
+  // a note only, nothing is changed until the user applies the geometry or works the classification out from the panels.
+  const [mismatch, setMismatch] = useState<Mismatch | null>(null);
+  useEffect(() => {
+    if (!picked || !style) { setMismatch(null); return; }
+    let live = true;
+    void query<{ mismatch: Mismatch | null }>('architecture.joineryMismatch', { id: picked, classification: own ? cls : null })
+      .then((r) => { if (live) setMismatch(r?.mismatch ?? null); }, () => { if (live) setMismatch(null); });
+    return () => { live = false; };
+  }, [picked, style, own, cls]);
 
   if (!tax || !list) return <PendingDialog title="Door and window styles" />;
   const close = () => useUi.setState({ dialog: null });
@@ -78,9 +96,20 @@ export function JoineryStylesDialog() {
     } finally { setBusy(false); }
   };
 
+  // Apply its geometry (forum topic 325): the type's panels rebuilt to the chosen code, the code stored with them, one undo step.
+  const offer = geometryOffer(fam, cls, own);
+  const applyGeometry = async () => {
+    if (!picked || !cls) return;
+    setBusy(true);
+    try {
+      await execute('architecture.applyJoineryGeometry', { id: picked, classification: cls });
+      await load(picked, true);
+    } finally { setBusy(false); }
+  };
+
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Door and window styles">
-      <div className="dialog wide">
+      <div className="dialog wide fixed joinery-styles">
         <header className="dialog-head">
           <span className="panel-title">Door and window styles</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
@@ -97,11 +126,12 @@ export function JoineryStylesDialog() {
                 <option value="">All</option>
                 {allFamilies.map((f) => <option key={f} value={f}>{labelOf(f)}</option>)}
               </select></label>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            <ul className="style-list">
               {shown.map((t) => (
                 <li key={t.id}>
-                  <button type="button" className={`tree-item${picked === t.id ? ' on' : ''}`} data-style-type={t.name} onClick={() => setPicked(t.id)}>
-                    {t.name}<span className="muted small"> · {t.classification.subtype ?? labelOf(t.classification.family)}</span>
+                  <button type="button" className={`tree-item${picked === t.id ? ' on' : ''}`} data-style-type={t.name} title={t.name} onClick={() => setPicked(t.id)}>
+                    <span className="style-name">{t.name}</span><span className="muted small"> · {t.classification.subtype ?? labelOf(t.classification.family)}</span>
+                    {t.mismatch && <span className="warn-text" title="The panels do not make this type" data-mismatch="true"><AlertTriangle size={12} /></span>}
                   </button>
                 </li>
               ))}
@@ -133,7 +163,22 @@ export function JoineryStylesDialog() {
                       {tax.operationModes.map((m) => <option key={m} value={m}>{MODE_LABELS[m] ?? m}</option>)}
                     </select></label>
                 )}
-                {own && <button type="button" className="btn small" data-action="style-derive" onClick={() => setOwn(false)}>Work it out from the panels</button>}
+                {mismatch && (
+                  <div className="style-mismatch" role="status" data-note="style-mismatch">
+                    <p className="warn-text small"><AlertTriangle size={12} /> The panels do not make this type: the plan and the 3D draw what the panels make.</p>
+                    <p className="small"><span className="muted">Panels make</span> <b data-derived={mismatch.derived.subtype ?? mismatch.derived.family}>{classLabel(tax, kind, mismatch.derived)}</b></p>
+                    <p className="small"><span className="muted">Chosen</span> <b>{classLabel(tax, kind, mismatch.chosen)}</b></p>
+                  </div>
+                )}
+                <div className="row wrap">
+                  {offer === 'apply' && (
+                    <button type="button" className="btn small" data-action="style-apply-geometry" disabled={busy}
+                      title="Rebuilds the type's panels to this code, as one undo step; its size, frame, details and plan symbols stay."
+                      onClick={() => void applyGeometry()}>Apply its geometry</button>
+                  )}
+                  {own && <button type="button" className="btn small" data-action="style-derive" onClick={() => setOwn(false)}>Work it out from the panels</button>}
+                </div>
+                {offer === 'none' && <p className="muted small" data-note="style-no-geometry">This code has no one geometry to apply: draw it with Edit geometry…</p>}
 
                 <h4 className="eyebrow">Plan symbols</h4>
                 <p className="muted small">Lapin's symbol draws at every level no symbol is given. A symbol of yours is drawn at the opening's middle, its top towards the side the door opens to.</p>
