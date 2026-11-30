@@ -310,4 +310,64 @@ public class SunShadowTests
         f.Run("view.setShadows", new JsonObject { ["id"] = planId, ["mode"] = "project", ["date"] = "2026-06-21", ["hour"] = 2 });
         Assert.Null(Views.Render(f.Session.Reader, Views.Find(f.Model, planId)!).Pens.FirstOrDefault(p => p.Layer == ViewShadows.Layer));
     }
+
+    // A floor plan cut at 1.2 m looking down, its range's bottom at z = 0 (depth 1.2), and a ramp whose top falls from +0.5 at
+    // x = 0 to −0.5 at x = 10: the bottom crosses it at x = 5. A column on the ramp at x 4.2 to 4.6 casts towards +x, down the
+    // ramp, past x = 5: the plan's lines stop at the bottom (HiddenLines' depth), and so do its faces and its shadows.
+    static readonly ViewFrame Plan = new(new Vec3(0, 0, 1.2), new Vec3(1, 0, 0), new Vec3(0, 1, 0), -Vec3.UnitZ);
+    static Solid Ramp() => Prism.ExtrudeOriented([new Vec3(0, 0, 0.5), new Vec3(10, 0, -0.5), new Vec3(10, 0, -0.7), new Vec3(0, 0, 0.3)], new Vec3(0, 10, 0))!;
+    static readonly Vec3 PlanSun = new Vec3(-1, 1, 1).Normalized();
+
+    [Fact]
+    public void A_floor_plan_sees_faces_only_down_to_its_range_s_bottom()
+    {
+        var scene = new ViewFaces([(Ramp(), 0)], Plan, cut: true, depth: 1.2);
+        var top = Assert.Single(scene.SeenFaces, s => s.Face.Normal.Z > 0.9);
+        // The ramp's top is kept from x = 0 to the bottom's line at x = 5, no farther down.
+        Assert.Equal(5, top.Box.Max.X, 4);
+        Assert.Equal(0, top.Box.Min.X, 6);
+        Assert.All(scene.SeenFaces.SelectMany(s => s.Loops).SelectMany(l => l), p => Assert.True(Plan.Depth(p) <= 1.2 + 1e-6));
+        // A face wholly below the bottom is not seen at all.
+        var low = new ViewFaces([(Box(0, 0, -2, 3, 3, -1), 0)], Plan, cut: true, depth: 1.2);
+        Assert.Empty(low.SeenFaces);
+    }
+
+    [Fact]
+    public void A_floor_plan_s_shadows_stop_at_its_range_s_bottom()
+    {
+        var column = Box(4.2, 4, -1, 4.6, 4.4, 1.15);
+        var areas = SunShadows.Draw([(Ramp(), 0), (column, 1)], Plan, PlanSun, cut: true, depth: 1.2);
+        // The column's shadow on the ramp, within the range: from its foot towards +x, up to the bottom's line.
+        Assert.NotEmpty(areas);
+        Assert.True(Area(areas) > 0.1);
+        Assert.True(Covers(areas, new Vec2(4.8, 3.8)), "the shadow on the ramp above the bottom stays");
+        // Nothing past the bottom's line, where the ramp lies under the range.
+        Assert.True(areas.SelectMany(a => a.Outline).Max(p => p.X) <= 5 + 1e-4);
+        Assert.False(Covers(areas, new Vec2(5.3, 3.5)));
+        // Unlimited, the same scene casts on past it: the clip is the range's, not the shadow's.
+        var deep = SunShadows.Draw([(Ramp(), 0), (column, 1)], Plan, PlanSun, cut: true);
+        Assert.True(Covers(deep, new Vec2(5.3, 3.5)));
+    }
+
+    [Fact]
+    public void A_floor_plan_casts_no_shadow_on_a_floor_lower_than_its_range_s_bottom()
+    {
+        var f = new Fixture();
+        // A floor whose top falls 5 % from its south edge, raised 0.25 m: +0.25 at y = 0, −0.25 at y = 10, crossing the
+        // storey's level (the plan's default bottom) at y = 5. One wall stands where the floor is in the range (y = 2),
+        // one where it lies under it (y = 8): only the first's shadow is drawn.
+        var floor = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["offset"] = 0.25, ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(10, 0), new JsonArray(10, 10), new JsonArray(0, 10)) })!["id"]!;
+        f.Run("architecture.setFloorSlope", new JsonObject { ["id"] = floor, ["how"] = "bend" });
+        f.Run("architecture.addFloorSlope", new JsonObject { ["id"] = floor, ["kind"] = "edge", ["edge"] = 0, ["grade"] = "5%", ["fall"] = "in" });
+        f.Wall(2, 2, 8, 2);
+        f.Wall(2, 8, 8, 8);
+        var planId = (string)f.Run("view.setShadows", new JsonObject { ["id"] = "plan:" + f.Storey, ["mode"] = "view" })!["id"]!;
+        var pen = Views.Render(f.Session.Reader, Views.Find(f.Model, planId)!).Pens.FirstOrDefault(p => p.Layer == ViewShadows.Layer);
+        Assert.NotNull(pen);
+        var pts = pen!.Loops.SelectMany(l => l).ToList();
+        // The first wall's shadow, on the floor above the bottom.
+        Assert.Contains(pts, p => p.Y < 2 && p.Y > 0);
+        // Nothing where the floor lies under the bottom (y > 5).
+        Assert.All(pts, p => Assert.True(p.Y <= 5 + 1e-3, $"a shadow at y = {p.Y}"));
+    }
 }
