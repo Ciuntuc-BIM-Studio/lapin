@@ -181,10 +181,9 @@ function PaletteEditor({ colours, onChange, current, materials }: { colours: str
         <input type="color" aria-label="Colour to add" value={adding} onChange={(e) => setAdding(e.target.value)} />
         <button type="button" className="btn compact" onClick={() => onChange(addColours(colours, [adding]))}><Plus size={12} />Add</button>
         {materials && <button type="button" className="btn compact" onClick={() => void fromMaterials()}>Add the colours of the materials in use</button>}
-        {materials && <>
-          <button type="button" className="btn compact" title="A colour book (.acb), a swatch file (.ase) or a text file (.csv, .txt) of #rrggbb or R,G,B values; or drop the file here" onClick={() => file.current?.click()}>Import colours from a file…</button>
-          <input ref={file} type="file" accept=".acb,.ase,.csv,.txt,.tsv" hidden onChange={(e) => { void fromFile(e.target.files?.[0]); e.target.value = ''; }} />
-        </>}
+        {/* Every palette, the project's and the user's own (decision 919). */}
+        <button type="button" className="btn compact" title="A colour book (.acb), a swatch file (.ase) or a text file (.csv, .txt) of #rrggbb or R,G,B values; or drop the file here" onClick={() => file.current?.click()}>Import colours from a file…</button>
+        <input ref={file} type="file" accept=".acb,.ase,.csv,.txt,.tsv" hidden onChange={(e) => { void fromFile(e.target.files?.[0]); e.target.value = ''; }} />
       </span>
     </div>
   );
