@@ -207,8 +207,14 @@ public static class StairBuilder
         {
             var outline = wd.Outline.Select(p => place.World(p)).ToArray();
             var top = place.Z0 + wd.Z - f;
-            var bottom = plates ? top - waist : top - r.RiserHeight - waist;
-            if (Prism.ExtrudeFootprint(outline, bottom, top - bottom, "winder") is { } s) winders.Add(s);
+            // A sketched stair of concrete with a waist slab (report 201): each tread's soffit slopes with the walk, a waist under the
+            // steps' inner corners as a flight's (FlightProfile), so together they make the inclined slab, not a stair of blocks.
+            if (!plates && !solidKind && r.Sketch is { } sk && SketchTread(r, sk, wd, place, top, waist) is { } sloped) { winders.Add(sloped); }
+            else
+            {
+                var bottom = plates ? top - waist : top - r.RiserHeight - waist;
+                if (Prism.ExtrudeFootprint(outline, bottom, top - bottom, "winder") is { } s) winders.Add(s);
+            }
             if (f > 0 && Prism.ExtrudeFootprint(outline, top, f, "finish") is { } fs) finish.Add(fs);
         }
         if (winders.Count > 0) parts.Add(new GeometryPart(r.Arc != null ? "Treads" : "Winders", concreteColor, Openings.Combine(winders, "winders"), concrete, "winders"));
@@ -246,6 +252,44 @@ public static class StairBuilder
         foreach (var c in r.Checks.Where(c => !c.Ok)) problems.Add($"{c.Label} {Fmt(c.Value)} is outside {Fmt(c.Min)} … {Fmt(c.Max)}.");
         if (TooHigh(m, stair) is { } high) problems.Add(high);
         return new ElementGeometry(parts, plan, snaps, problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>
+    /// A sketched stair's tread (winder <paramref name="wd"/>, between risers k and k + 1) on a waist slab: its top flat at
+    /// <paramref name="top"/>, its soffit a plane rising along the walk at the riser over the tread's going, a waist (square to the
+    /// slope) under the line of the steps' inner corners, so the tread at its back is as deep as the waist alone and the next one
+    /// carries the soffit on. Null when the tread has no walk to slope along (the plain block is built instead).
+    /// </summary>
+    static Solid? SketchTread(Resolved r, SketchRun sk, Winder wd, StairPlacement place, double top, double waist)
+    {
+        var k = wd.Riser - 1;
+        if (k < 0 || k + 1 >= sk.Walk.Length) return null;
+        var along = sk.Walk[k + 1] - sk.Walk[k];
+        var b = along.Length;
+        if (b < 1e-6) return null;
+        var dir = along * (1 / b);
+        var h = r.RiserHeight;
+        var wv = waist * Math.Sqrt(h * h + b * b) / b;
+        var ring = Polygon2.SignedArea(wd.Outline) < 0 ? wd.Outline.Reverse().ToArray() : wd.Outline;
+        // Under the inner corner of the tread (where riser k + 1 stands) the soffit is a waist down; it falls by h over the going towards the front.
+        double Lo(Vec2 p) => top - wv + Vec2.Dot(p - sk.Walk[k + 1], dir) * (h / b);
+        if (ring.Any(p => top - Lo(p) < 1e-4)) return null;
+        var verts = new List<Vec3>();
+        var los = ring.Select(p => { verts.Add(place.World(p).At(Lo(p))); return verts.Count - 1; }).ToArray();
+        var his = ring.Select(p => { verts.Add(place.World(p).At(top)); return verts.Count - 1; }).ToArray();
+        // place.World turns and moves without mirroring, so the ring stays counter-clockwise.
+        var world = ring.Select(p => place.World(p)).ToArray();
+        var faces = new List<FaceInput>
+        {
+            new(los.Reverse().ToArray(), null, -Vec3.UnitZ, "bottom"),
+            new(his, null, Vec3.UnitZ, "top"),
+        };
+        for (var i = 0; i < ring.Length; i++)
+        {
+            var j = (i + 1) % ring.Length;
+            faces.Add(new FaceInput([los[i], los[j], his[j], his[i]], null, new Vec3(world[j].Y - world[i].Y, world[i].X - world[j].X, 0), "side"));
+        }
+        return SolidBuilder.Make(verts, faces, "winder");
     }
 
     static string Fmt(double? v) => v is { } x ? (x >= 1 ? x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : (x * 1000).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " mm") : "—";

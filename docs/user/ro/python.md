@@ -25,7 +25,7 @@ Deschide **Vedere → Script**. Notebook-ul se deschide ca o vedere lângă plan
 
 - **Ale mele** și **Ale proiectului**, în stânga (primul buton din antet le arată sau le ascunde): scripturile și notebook-urile tale, fișiere `.py` obișnuite, păstrate în folderul lui Lapin de pe acest calculator, și cele ale proiectului. Dă clic pe unul ca să-l deschizi; **Notebook nou** pornește de la un exemplu.
 - **Celulele**, la mijloc. Un notebook e o listă de celule, fiecare cu butoanele ei:
-  - **Python**: cod, cu culorile și indentarea lui. Scrii `lapin.` și îți propune ce are Lapin (comenzile tuturor modulelor ediției tale și apelurile lui proprii); `lapin.architecture.` propune comenzile de arhitectură cu argumentele lor. Se editează doar celula pe care dai clic; celelalte își arată codul.
+  - **Python**: cod, cu culorile și indentarea lui. Scrii `lapin.` și îți propune ce are Lapin (comenzile tuturor modulelor ediției tale și apelurile lui proprii); `lapin.architecture.` propune comenzile de arhitectură cu argumentele lor. Se editează doar celula pe care dai clic; celelalte își arată codul. O celulă lungă crește până la cam două treimi din fereastră, apoi derulează înăuntru; trage de colțul ei din dreapta jos ca s-o faci mai înaltă sau mai scundă.
   - **Markdown**: notițe, titluri, liste, tabele și cod, arătate formatat; **Editează** (sau dublu clic) le scrie, **Previzualizare** sau **Shift+Enter** le arată din nou.
   - **Prompt AI → Python**: o cerere în cuvintele tale, pe care un model al Ollama-ului tău o transformă în Python în celula de sub ea (vezi *Celulele AI* mai jos).
   

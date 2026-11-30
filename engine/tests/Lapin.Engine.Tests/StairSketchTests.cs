@@ -142,6 +142,25 @@ public class StairSketchTests
     }
 
     [Fact]
+    public void A_concrete_sketched_stair_stands_on_an_inclined_waist_slab_not_on_blocks()
+    {
+        // Report 201: built as "Waist slab under the steps", a sketched stair's treads were each a block a riser and a waist deep.
+        var f = TwoStoreys();
+        var id = (string)f.Run("architecture.addSketchStair", new JsonObject { ["storeyId"] = f.Storey, ["boundary"] = Straight() })!["id"]!;
+        var (r, place, spec) = StairBuilder.Resolve(f.Model, f.Model.Get(id)!)!.Value;
+        Assert.Equal("rc", spec.Construction.Kind);
+        var (h, b, waist) = (r.RiserHeight, 5.0 / (r.Risers - 1), spec.Construction.Waist);
+        var wv = waist * Math.Sqrt(h * h + b * b) / b;
+        var treads = StairBuilder.Geometry(f.Model.Get(id)!, f.Model)!.Parts.Single(p => p.Key == "winders").Solid;
+        // Each tread a riser and a waist deep at its front, a waist at its back: on average half a riser and a waist, over the 5 m².
+        Assert.Equal(5.0 * (h / 2 + wv), Measure.Volume(treads), 3);
+        // The soffit a straight slope: from a waist under the floor at the foot to a waist under the top tread's inner corner.
+        var (lo, hi) = Measure.Bounds(treads)!.Value;
+        Assert.Equal(place.Z0 - spec.Finish.TreadThickness - wv, lo.Z, 3);
+        Assert.Equal(place.Z0 + (r.Risers - 1) * h - spec.Finish.TreadThickness, hi.Z, 3);
+    }
+
+    [Fact]
     public void Drawn_again_the_stair_keeps_its_id_a_bad_sketch_is_refused_and_nothing_changes()
     {
         var f = TwoStoreys();

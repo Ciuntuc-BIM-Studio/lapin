@@ -310,7 +310,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .sets-list .tree-row { display: flex; align-items: center; }
 .sets-editor .checks { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
 .sets-editor .field-line input, .sets-editor .field-line textarea { width: 100%; box-sizing: border-box; }
-.views { display: flex; flex-direction: column; min-width: 0; }
+/* Held to the window's height (a grid item grows to its content by default): a tall pane (the notebook's long cells) scrolls inside, never past the window's bottom (forum topic 322). */
+.views { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .view-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 6px 0; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .quick-views { display: flex; align-items: center; align-self: center; gap: 1px; flex: none; margin: 0 6px 0 4px; padding-right: 6px; border-right: 1px solid var(--rule); }
 .quick-views .icon.mini { margin: 0; }
@@ -2742,7 +2743,8 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-workspace .script-library { width: 175px; flex-shrink: 0; }
 .nb-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .nb-cells { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; }
-.nb-cell { border: 1px solid var(--rule); border-radius: 5px; background: var(--panel); overflow: hidden; transition: border-color 0.12s; }
+/* A cell keeps its height in the column (flex-shrink 0): squeezed to the pane, it hid its last lines with no scrollbar (forum topic 322). */
+.nb-cell { flex-shrink: 0; border: 1px solid var(--rule); border-radius: 5px; background: var(--panel); overflow: hidden; transition: border-color 0.12s; }
 .nb-cell.active { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
 .nb-cell.has-error { border-color: var(--err); }
 .nb-cell-prompt { background: color-mix(in srgb, var(--accent-wash) 60%, var(--panel)); border-style: dashed; }
@@ -2751,9 +2753,12 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-kind-label { font-size: 11px; color: var(--ink-muted); }
 .nb-btn-sm { width: auto !important; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px !important; font-size: 11px !important; }
 .nb-cell-body { min-height: 36px; }
-.nb-cell-body .script-editor { min-height: 54px; }
-.nb-cell-body .script-editor .cm-editor { height: auto; min-height: 54px; }
-.nb-code-static { margin: 0; padding: 8px 10px; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; cursor: text; min-height: 36px; }
+/* A long cell grows up to most of the pane and scrolls inside past it; its bottom edge drags it taller or shorter, and once dragged it keeps that height (forum topic 322). */
+.nb-cell-body .script-editor { min-height: 54px; resize: vertical; overflow: hidden; }
+.nb-cell-body .script-editor .cm-editor { height: auto; min-height: 54px; max-height: min(60vh, 640px); }
+.nb-cell-body .script-editor[style*="height"] { max-height: none; }
+.nb-cell-body .script-editor[style*="height"] .cm-editor { height: 100%; max-height: none; }
+.nb-code-static { margin: 0; padding: 8px 10px; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; cursor: text; min-height: 36px; max-height: min(60vh, 640px); overflow-y: auto; }
 .nb-md-input, .nb-prompt-input { width: 100%; box-sizing: border-box; resize: vertical; border: 0; outline: none; padding: 8px 10px; background: transparent; color: var(--ink); font: 12.5px/1.5 inherit; }
 .nb-md-preview { padding: 8px 12px; cursor: text; font-size: 12.5px; line-height: 1.5; }
 .nb-md-preview p { margin: 0 0 6px; }
@@ -3670,6 +3675,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 @media (max-width: 900px) {
   .refs-embedded .refs-grid { grid-template-columns: minmax(0, 1fr); height: auto; }
   .refs-embedded .refs-tree, .refs-embedded .refs-list, .refs-embedded .refs-detail { max-height: 60vh; }
+}
 /* Phase 4 game-like UX (docs/plan-ux-game-like.md): Unified PrecisionPill, Hold-to-Drag Ring, Onboarding Ghost Targets, Smart Magnets (= | =), and Rich Animated Ribbon Tooltips. */
 .precision-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); }
 .precision-pill input { width: 76px; border: 0; background: transparent; padding: 1px 2px; font: 600 11.5px var(--mono); color: var(--ink); outline: none; }
