@@ -402,6 +402,15 @@ export interface FileAction {
   menu?: string;
 }
 
+/** The File menu's submenus a module may add entries to (shell/fileActions.ts, `hostSections`). */
+export type FileMenuSection = 'import' | 'export' | 'collaborate';
+
+/**
+ * A File-menu entry a module adds (decision 944: an extension's connector, File → Collaborate → Converge IFC: Send…), after
+ * the menu's own entries of that submenu. Its id is the module's (`convergeifc.send`); an id the menu has already is left out.
+ */
+export interface ModuleFileAction extends FileAction { section: FileMenuSection }
+
 /**
  * What a module replaces of the others' (docs/overrides.md), by id: each gets what it replaces (the next module's
  * replacement wraps this one's, in load order) and returns what stands in its place. A tool keeps its id; a dialog or
@@ -553,6 +562,8 @@ export interface LapinModule {
   placementCheck?: (req: PlacementRequest) => Promise<PlacementVerdict | null> | PlacementVerdict | null;
   /** What it replaces of the other modules' and the shell's (an edition of its own; docs/overrides.md). */
   replaces?: Replaces;
+  /** Entries it adds to the File menu's Import, Export or Collaborate submenu (an extension's plug-in has no other way in). */
+  fileActions?: ModuleFileAction[];
   /**
    * What this module offers extensions' interface plug-ins, read through `@lapin/sdk`'s `module(id)`
    * (docs/plan-extension-modules.md §6.3): helpers a plug-in would otherwise import by path, which it cannot.

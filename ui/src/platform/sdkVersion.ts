@@ -5,7 +5,7 @@
  * newer than its own, is refused. Kept apart from sdk.ts, which pulls the whole app in, so the loader and its tests do not.
  */
 
-export const SDK_VERSION = { major: 1, minor: 0 } as const;
+export const SDK_VERSION = { major: 1, minor: 1 } as const;
 export const SDK_VERSION_TEXT = `${SDK_VERSION.major}.${SDK_VERSION.minor}`;
 
 /** Why a plug-in needing `range` cannot run on this SDK; null when it can. */

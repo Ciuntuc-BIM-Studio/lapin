@@ -357,9 +357,24 @@ const SECRET_SERVICE: &str = "Lapin";
 /// The kinds of secret kept: a key starts with one of these (`speckle:https://app.speckle.systems`).
 const SECRET_KINDS: &[&str] = &["speckle:"];
 
-/// Whether the interface may keep a secret under `key`: one of SECRET_KINDS, short, printable.
+/// An extension's secrets (`@lapin/sdk` 1.1, readSecret; decision 944): `ext:<module id>:<name>`, the module id in
+/// lowercase letters, digits, dots and hyphens, so they never take the name of one of SECRET_KINDS.
+const EXTENSION_SECRET: &str = "ext:";
+
+fn extension_secret_key(key: &str) -> bool {
+    let Some(rest) = key.strip_prefix(EXTENSION_SECRET) else { return false };
+    let Some((module, name)) = rest.split_once(':') else { return false };
+    let mut chars = module.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '-')
+        && !name.is_empty()
+}
+
+/// Whether the interface may keep a secret under `key`: one of SECRET_KINDS or an extension's, short, printable.
 fn secret_key_allowed(key: &str) -> bool {
-    key.len() <= 300 && SECRET_KINDS.iter().any(|k| key.starts_with(k) && key.len() > k.len()) && !key.chars().any(|c| c.is_control())
+    key.len() <= 300
+        && (SECRET_KINDS.iter().any(|k| key.starts_with(k) && key.len() > k.len()) || extension_secret_key(key))
+        && !key.chars().any(|c| c.is_control())
 }
 
 fn secret_entry(key: &str) -> Result<keyring::Entry, String> {
@@ -903,6 +918,19 @@ mod tests {
         assert!(!secret_key_allowed(""));
         assert!(!secret_key_allowed("speckle:a\nb"));
         assert!(!secret_key_allowed(&format!("speckle:{}", "x".repeat(300))));
+    }
+
+    #[test]
+    fn keeps_an_extensions_secrets_under_its_module_id() {
+        assert!(secret_key_allowed("ext:convergeifc:https://cde.example.com"));
+        assert!(secret_key_allowed("ext:planning-plus:token"));
+        assert!(!secret_key_allowed("ext:convergeifc:"));
+        assert!(!secret_key_allowed("ext:convergeifc"));
+        assert!(!secret_key_allowed("ext::name"));
+        assert!(!secret_key_allowed("ext:Converge:name"));
+        assert!(!secret_key_allowed("ext:1abc:name"));
+        assert!(!secret_key_allowed("ext:a b:name"));
+        assert!(!secret_key_allowed("ext:x:a\nb"));
     }
 
     #[test]

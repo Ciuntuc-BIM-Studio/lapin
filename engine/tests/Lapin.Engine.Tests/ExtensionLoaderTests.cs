@@ -195,7 +195,7 @@ public sealed class ExtensionLoaderTests : IDisposable
         Assert.Equal("1.x", (string?)plugin["sdk"]);
         Assert.Contains("export default", (string?)plugin["js"]);
         Assert.Contains("phrases", (string?)plugin["phrases"]!["ro"]);
-        Assert.Equal("1.0", (string?)list["contract"]);
+        Assert.Equal(LapinContract.Version, (string?)list["contract"]);
         Assert.False((bool)list["restart"]!);
     }
 

@@ -56,7 +56,7 @@ function moduleProblem(m: unknown): string | null {
   const x = m as Record<string, unknown>;
   if (typeof x.id !== 'string' || !/^[a-z][a-z0-9.-]*$/.test(x.id)) return 'its module has no valid id';
   if (typeof x.name !== 'string') return 'its module has no name';
-  for (const k of ['tabs', 'hotbar', 'propertySections', 'overlays', 'overlays3d', 'planOverlays', 'drawingOverlays', 'statusItems', 'placeSources', 'legacyTools']) {
+  for (const k of ['tabs', 'hotbar', 'propertySections', 'overlays', 'overlays3d', 'planOverlays', 'drawingOverlays', 'statusItems', 'placeSources', 'legacyTools', 'fileActions']) {
     if (x[k] !== undefined && !Array.isArray(x[k])) return `its module's ${k} is not a list`;
   }
   for (const k of ['views', 'dialogs', 'grips', 'grips3d', 'references', 'similar', 'setType', 'editType', 'typeFields', 'sharedGroups', 'subSelectionPanels', 'subSelectionPick', 'exports']) {

@@ -15,7 +15,7 @@ import { BrandName } from './BrandMark';
 import { useUi } from '../app/store';
 import { ribbonTabs } from '../platform/modules';
 import { redo, undo, useSession } from '../engine/session';
-import { fileActions, GUEST_SECTIONS, HOST_SECTIONS, runFileAction, type FileSection } from './fileActions';
+import { fileActions, GUEST_SECTIONS, hostSections, runFileAction, type FileSection } from './fileActions';
 import { openProject, projectTitle, recentProjects } from '../engine/files';
 import { isGuest } from '../engine/share';
 import { Participants } from './Sharing';
@@ -109,7 +109,7 @@ function FileItems({ section, first, run }: { section: FileSection; first: boole
 function FileMenu() {
   const [open, setOpen] = useState(false);
   const run = (f: () => unknown) => () => { setOpen(false); void f(); };
-  const sections = isGuest() ? GUEST_SECTIONS : HOST_SECTIONS;
+  const sections = isGuest() ? GUEST_SECTIONS : hostSections();
   return (
     <span className="menu-host">
       <button type="button" className={`tab${open ? ' on' : ''}`} onClick={() => setOpen(!open)}>File</button>

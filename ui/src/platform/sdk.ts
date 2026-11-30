@@ -8,19 +8,27 @@
  * Its first contents are what planning-plus imports (measured on its branches), plus `module(id)`: what an open module
  * exports for extensions (`LapinModule.exports`) and that export's `api` number. Call `module` inside the plug-in's
  * functions and components, not while it loads: the plug-ins load before the module list is complete.
+ *
+ * 1.1 (decision 944) adds what a connector to another service needs, measured on the Converge IFC extension: `call` (the
+ * engine's own calls, failures thrown), `isDesktop`, `pickPath`, `projectTitle`, `notifyProblem`, the progress overlay
+ * (`beginProgress`, `endProgress`), `openIfcImport` (a file on this computer into the Import IFC dialog) and the desktop's
+ * secure store (`readSecret`, `writeSecret`, `deleteSecret`). A plug-in's File-menu entries are its module's `fileActions`.
  */
 
 import loaded from 'virtual:lapin-modules';
-import { execute, query, useSession } from '../engine/session';
-import { focusPane, notify, select, useUi } from '../app/store';
+import { engine, execute, query, useSession } from '../engine/session';
+import { LONG_TIMEOUT_MS } from '../engine/client';
+import { focusPane, notify, notifyProblem, select, useUi } from '../app/store';
 import { t, useLang } from '../i18n';
 import { promptText } from '../shell/prompts';
 import { FieldPicker } from '../shell/FieldPicker';
 import { PendingDialog } from '../modules/core/PendingDialog';
-import { saveFile, safeFileName } from '../engine/files';
+import { isDesktop, pickPath, projectTitle, saveFile, safeFileName } from '../engine/files';
+import { begin, end, surveyIfc, type ImportMode } from '../engine/ifcImport';
 import { openImportTable } from '../modules/core/tables/tables';
 import { extensionModules } from './extensions/plugins';
 import { SDK_VERSION, SDK_VERSION_TEXT } from './sdkVersion';
+import { secretKeyOf } from './sdkSecrets';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
 export interface ModuleExports { id: string; api: number; exports: Readonly<Record<string, unknown>> }
@@ -29,6 +37,60 @@ export interface ModuleExports { id: string; api: number; exports: Readonly<Reco
 export function module(id: string): ModuleExports | null {
   const m = [...loaded, ...extensionModules()].find((x) => x.id === id);
   return m ? { id: m.id, api: m.api ?? 1, exports: Object.freeze({ ...(m.exports ?? {}) }) } : null;
+}
+
+/**
+ * SDK 1.1: one call to the engine as the app makes it (`doc.query`, `project.exportIfc`, `cancel.long`…), its failure thrown
+ * with the engine's reason rather than swallowed as `query` does; `long`: waited for up to ten minutes (a file sent or
+ * fetched), not the usual thirty seconds.
+ */
+export function call<T = unknown>(method: string, params: Record<string, unknown> = {}, options: { long?: boolean } = {}): Promise<T> {
+  return engine.call<T>(method, params, options.long ? { timeoutMs: LONG_TIMEOUT_MS } : undefined);
+}
+
+/** SDK 1.1: the progress overlay the IFC import shows (a title, a stage, Cancel when `cancel` is given), for a long call. */
+export const beginProgress = (title: string, stage: string, cancel?: () => void): void => begin(title, stage, cancel);
+export const endProgress = (): void => end();
+
+/**
+ * SDK 1.1: an IFC file on this computer handed to Lapin's own Import IFC dialog (looked at first, then the user chooses how it
+ * comes in: recognised, as references or linked; `mode` the choice it opens on, `auto` by default).
+ */
+export const openIfcImport = (file: { name: string; path: string }, mode: ImportMode = 'auto'): Promise<void> => surveyIfc({ name: file.name, path: file.path }, mode);
+
+type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
+async function shell(): Promise<Invoke | null> {
+  if (!isDesktop()) return null;
+  return (await import('@tauri-apps/api/core')).invoke as Invoke;
+}
+
+/**
+ * SDK 1.1: a secret (an access token) kept in the system's secure store (Keychain, Credential Manager, Secret Service) by the
+ * desktop app, never in a file: under `ext:<key>`, where `key` starts with the plug-in's module id and a colon
+ * (`convergeifc:https://cde.example.com`). Outside the desktop app nothing is kept: `readSecret` gives null, `writeSecret`
+ * false. A key of another shape is refused (it throws), by the shell too (desktop/src-tauri `secret_key_allowed`).
+ */
+export async function readSecret(key: string): Promise<string | null> {
+  const k = secretKeyOf(key);
+  const invoke = await shell();
+  if (!invoke) return null;
+  try { return await invoke<string | null>('secret_read', { key: k }); } catch { return null; }
+}
+
+/** SDK 1.1: keeps a secret (see readSecret); true when kept, false outside the desktop app; a store that refuses throws. */
+export async function writeSecret(key: string, value: string): Promise<boolean> {
+  const k = secretKeyOf(key);
+  const invoke = await shell();
+  if (!invoke) return false;
+  await invoke('secret_write', { key: k, value });
+  return true;
+}
+
+/** SDK 1.1: forgets a secret (see readSecret); a store that refuses throws. */
+export async function deleteSecret(key: string): Promise<void> {
+  const k = secretKeyOf(key);
+  const invoke = await shell();
+  if (invoke) await invoke('secret_delete', { key: k });
 }
 
 export const sdk = {
@@ -42,6 +104,10 @@ export const sdk = {
   saveFile, safeFileName,
   openImportTable,
   module,
+  // 1.1
+  call, isDesktop, pickPath, projectTitle, notifyProblem,
+  beginProgress, endProgress, openIfcImport,
+  readSecret, writeSecret, deleteSecret,
 };
 
 export type LapinSdk = typeof sdk;

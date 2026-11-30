@@ -27,6 +27,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly List<(OverrideInfo Info, Delegate Handler)> _pending = [];
     readonly List<OverrideInfo> _overrides = [];
     readonly Dictionary<string, (string Id, string Version)> _extensions = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> _hostOnly = new(StringComparer.Ordinal);
 
     public IReadOnlyList<ILapinModule> Modules => _modules;
     /// <summary>What the modules override of each other's (<see cref="IModuleRegistry.Override"/>), in load order: none in the editions of this repository.</summary>
@@ -36,6 +37,13 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// <summary>Every query's full name ("schedule.csv").</summary>
     public IEnumerable<string> QueryNames => _queries.Keys;
     public IReadOnlyDictionary<string, JsonNode> Catalogs => _catalogs;
+
+    /// <summary>The names and namespaces (ending in ".") of queries and commands the modules keep to the host (<see cref="IModuleRegistry.HostOnly"/>), with the module that said so.</summary>
+    public IReadOnlyDictionary<string, string> HostOnlyNames => _hostOnly;
+
+    /// <summary>Whether a module keeps the query or command <paramref name="name"/> to the host: named, or in a namespace it named.</summary>
+    public bool IsHostOnly(string? name) =>
+        name != null && _hostOnly.Keys.Any(x => x.EndsWith('.') ? name.StartsWith(x, StringComparison.Ordinal) : name == x);
 
     /// <summary>The modules loaded from extensions (docs/plan-extension-modules.md §2.1), by module id: the extension's id and version, recorded in the projects they save.</summary>
     public IReadOnlyDictionary<string, (string Id, string Version)> Extensions => _extensions;
@@ -345,6 +353,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         public void Service<T>(T implementation) where T : class => Calls.Add(r => r.Service(implementation));
         public void Override(string command, CommandOverride handler) => Calls.Add(r => r.Override(command, handler));
         public void OverrideQuery(string query, QueryOverride handler) => Calls.Add(r => r.OverrideQuery(query, handler));
+        public void HostOnly(string name) => Calls.Add(r => r.HostOnly(name));
     }
 
     /// <summary>
@@ -430,6 +439,14 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         public void Override(string command, CommandOverride handler) => (Extension ? throw NoOverride(command) : c._pending).Add((new OverrideInfo("command", Full(command, "command"), module), handler));
 
         public void OverrideQuery(string query, QueryOverride handler) => (Extension ? throw NoOverride(query) : c._pending).Add((new OverrideInfo("query", Full(query, "query"), module), handler));
+
+        public void HostOnly(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name == ".") throw new InvalidOperationException($"„{module}” keeps to the host a query or command with no name.");
+            // A namespace ("convergeifc.") is qualified as a name is: an extension's under its own id.
+            var q = Qualified(name);
+            Set(c._hostOnly, q, module);
+        }
 
         InvalidOperationException NoOverride(string name) => new($"The extension „{module}” overrides „{name}”: extensions override nothing of other modules yet.");
 

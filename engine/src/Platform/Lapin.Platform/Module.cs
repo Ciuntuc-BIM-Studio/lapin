@@ -75,6 +75,13 @@ public interface IModuleRegistry
 
     /// <summary>Another module's query wrapped, by its full id ("core.faceAt"), as <see cref="Override"/> wraps a command.</summary>
     void OverrideQuery(string query, QueryOverride handler);
+
+    /// <summary>
+    /// A query or command of this module no guest of a shared session may call, by its name, or a namespace of them ending in
+    /// "." ("convergeifc."): what speaks for the host (their account on another service) or reads and writes their disk. The
+    /// dispatcher refuses it to a guest as it refuses EngineDispatcher.HostOnlyQueries (contract 1.1, decision 944).
+    /// </summary>
+    void HostOnly(string name);
 }
 
 public delegate JsonNode? CommandHandler(ICommandContext context, JsonObject args);

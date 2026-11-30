@@ -733,6 +733,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             var method = (string?)msg["method"] ?? throw new CommandException("No method.");
             var p = msg["params"] as JsonObject ?? [];
             if (caller.Remote && AllowedRemote(method, p, caller.Role) is { } refused) throw new CommandException(refused);
+            if (caller.Remote && HostOnlyByModule(method, p, session.Catalog)) throw new CommandException("Only the host can do that.");
             session.Author = caller.Author;
             session.Connection = caller.Connection;
             session.Progress = ReportProgress;
@@ -876,6 +877,19 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <c>references.*</c> queries (list, get, file, text, suggest, checklist, folders, types) are open to every guest through <c>doc.query</c>.
     /// </summary>
     public static readonly string[] HostOnlyQueries = ["graphs.", "speckle.", "archicad.", "references.scan"];
+
+    /// <summary>
+    /// Whether a call names a query or command a module keeps to the host (<see cref="IModuleRegistry.HostOnly"/>, decision 944: an
+    /// extension's, which this list cannot name): a <c>doc.query</c>'s name, a <c>doc.execute</c>'s command or a step of its batch.
+    /// </summary>
+    public static bool HostOnlyByModule(string method, JsonObject p, ModuleCatalog catalog)
+    {
+        if (catalog.HostOnlyNames.Count == 0) return false;
+        if (method == "doc.query") return catalog.IsHostOnly((string?)p["name"]);
+        if (method != "doc.execute") return false;
+        if (catalog.IsHostOnly((string?)p["command"])) return true;
+        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsHostOnly((string?)o["command"]));
+    }
 
     /// <summary>Whether a <c>doc.execute</c> names a host-only command, itself or as a step of its batch.</summary>
     static bool HostOnly(JsonObject p)

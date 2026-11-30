@@ -98,6 +98,7 @@ describe('loadPlugins', () => {
     const r = await loadPlugins([
       plugin({ id: 'no.default', js: 'export const x = 1;' }),
       plugin({ id: 'x.bad-tabs', js: 'export default { id: "bad-tabs", name: "B", summary: "", tabs: {} };' }),
+      plugin({ id: 'x.bad-file', js: 'export default { id: "bad-file", name: "B", summary: "", fileActions: { send: 1 } };' }),
       plugin({ id: 'takes.hello-ext' }),
       plugin({ id: 'other.name' }),
       plugin({ id: 'x.twice', js: 'export default { id: "twice", name: "T", summary: "a" };' }),
@@ -107,6 +108,7 @@ describe('loadPlugins', () => {
     expect(r.left.map((l) => [l.id, l.reason])).toEqual([
       ['no.default', 'its interface has no module (default export)'],
       ['x.bad-tabs', "its module's tabs is not a list"],
+      ['x.bad-file', "its module's fileActions is not a list"],
       ['takes.hello-ext', 'its module id "hello-ext" is taken'],
       ['other.name', 'its module id "hello-ext" is not "name", the last part of the extension\'s id'],
       ['x.twice', 'it is listed twice'],
