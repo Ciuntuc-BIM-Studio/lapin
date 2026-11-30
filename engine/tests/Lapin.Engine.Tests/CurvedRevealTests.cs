@@ -203,7 +203,9 @@ public class CurvedRevealTests(ITestOutputHelper output)
     static string Fingerprint(Fixture f, params string[] ids)
     {
         var sb = new StringBuilder();
-        static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+        // To the nanometre, not the bit: sines and cosines may differ in the last bit between processors (x64 and arm64), and
+        // a millionth of a millimetre is no change in a detail. + 0.0 makes −0 print as 0.
+        static string N(double v) => (Math.Round(v, 9) + 0.0).ToString("R", CultureInfo.InvariantCulture);
         foreach (var id in ids)
         {
             var g = f.Session.Geometry(id)!;
@@ -246,7 +248,8 @@ public class CurvedRevealTests(ITestOutputHelper output)
     /// <summary>
     /// Taken from the build before the curved walls' details (forum topic 288); retaken for GitHub issue #153, whose only change
     /// here is the window's plan: its detailed sills drawn under the cut in place of the plain boards' rectangles they replace
-    /// (the parts and the quantities as before).
+    /// (the parts and the quantities as before). Retaken 30.11.2026 with the values to the nanometre, so Linux x64 and macOS
+    /// arm64 agree (CI's Linux runner differed in the last bit of one rotated sill's corner).
     /// </summary>
-    const string StraightPrint = "3298AD4574A984A33209236CD24FDD1510A9C0E840EC0890B49DE1E16FA86840";
+    const string StraightPrint = "B2EB78C5BADBDB7CBACC06240EF8F5B1A688D2F347B8937F3B76C2D8EAC8B8A6";
 }
