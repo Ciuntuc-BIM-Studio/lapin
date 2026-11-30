@@ -3646,6 +3646,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 @media (max-width: 900px) {
   .refs-embedded .refs-grid { grid-template-columns: minmax(0, 1fr); height: auto; }
   .refs-embedded .refs-tree, .refs-embedded .refs-list, .refs-embedded .refs-detail { max-height: 60vh; }
+}
 /* Phase 4 game-like UX (docs/plan-ux-game-like.md): Unified PrecisionPill, Hold-to-Drag Ring, Onboarding Ghost Targets, Smart Magnets (= | =), and Rich Animated Ribbon Tooltips. */
 .precision-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); }
 .precision-pill input { width: 76px; border: 0; background: transparent; padding: 1px 2px; font: 600 11.5px var(--mono); color: var(--ink); outline: none; }
