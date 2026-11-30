@@ -20,9 +20,12 @@ namespace Lapin.Mesh;
 /// materials unless <see cref="Caps"/> is off. <see cref="Layers"/>: which layers of
 /// layered elements go (all, noFinishes, core; docs/view-styles.md); without it, a 3D
 /// view's export takes the view's own layers mode, and the whole model every layer.
+/// <see cref="Ids"/>: only these elements (their GlobalIds, which are Lapin's element ids; an assembly brings the parts it
+/// aggregates), on top of everything else that filters; null, the default, is everything, exactly as without the option.
 /// </summary>
 public sealed record MeshExportOptions(string Format = "glb", string? ViewId = null, string? Phase = null, bool Edges = false, string Origin = "base",
-    IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false)
+    IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false,
+    IReadOnlyList<string>? Ids = null)
 {
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
@@ -40,7 +43,9 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
             !(p["caps"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && !c),
             p["layers"] is { } l ? ViewStyles.LayersOf(l) : null,
             p["voids"] is JsonValue vv && vv.TryGetValue<bool>(out var voids) && voids,
-            p["pointClouds"] is JsonValue pv && pv.TryGetValue<bool>(out var clouds) && clouds);
+            p["pointClouds"] is JsonValue pv && pv.TryGetValue<bool>(out var clouds) && clouds,
+            // The elements chosen (a client syncing a few, decision 931): an array, even empty, chooses; no array is everything.
+            (p["ids"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().ToList());
     }
 
     /// <summary>Clipping planes as the 3D view gives them: [{normal: [x, y, z], constant}] (at most twelve; a malformed one is skipped).</summary>
@@ -142,6 +147,12 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0));
     public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)));
 
+    /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids asked for that the model does not have; null without them.</summary>
+    public IReadOnlyList<string>? UnknownIds { get; init; }
+
+    /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids the model has that the export does not carry (hidden, out of the phase, no body, not an element).</summary>
+    public IReadOnlyList<string>? SkippedIds { get; init; }
+
     /// <summary>The session's visible elements as a scene.</summary>
     public static MeshScene Build(Session session, MeshExportOptions o) => Build(session.Reader, o);
 
@@ -167,6 +178,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         // The layers a 3D view shows (its style's, or its own), the parts it leaves out left out here too.
         var layers = o.Layers ?? (view != null ? ViewStyles.Of(m, view).Layers : "all");
         var bands = new Dictionary<string, IReadOnlyList<LayerBand>?>();
+        var only = o.Ids == null ? null : Chosen(m, o.Ids);
 
         // Where the export's origin is in the model, and what the root adds back to reach real coordinates.
         var basePoint = Location.Base(m);
@@ -219,6 +231,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var elementOf = new Dictionary<string, (MeshGroup Group, MeshElement Element)>();
         foreach (var e in m.Entities.ToList())
         {
+            if (only != null && !only.Contains(e.Id)) continue;
             if (!IsElement(q, e) || !InPhase(project, e, o.Phase) || hidden.Contains(e.Id)) continue;
             if (Links.Of(m, e) is { } link && !Links.Visible(link)) continue;
             // Rooms are volumes of air: a model without a view's graphics leaves them out, as the 3D view does.
@@ -275,7 +288,28 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();
         if (siteGroup.Elements.Count > 0) list.Insert(0, siteGroup);
         if (voidGroup is { Elements.Count: > 0 }) list.Add(voidGroup);
-        return new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz));
+        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz));
+        if (o.Ids == null) return scene;
+        var carried = list.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).Select(e => e.GlobalId).ToHashSet();
+        return scene with
+        {
+            UnknownIds = o.Ids.Where(id => m.Get(id) == null).ToList(),
+            SkippedIds = o.Ids.Where(id => m.Get(id) != null && !carried.Contains(id)).ToList(),
+        };
+    }
+
+    /// <summary>The ids asked for with, after each, the parts it aggregates, in depth (an assembly's, a Studio box's); a cycle stops.</summary>
+    static HashSet<string> Chosen(IModelView m, IReadOnlyList<string> ids)
+    {
+        var set = new HashSet<string>();
+        var stack = new Stack<string>(ids);
+        while (stack.Count > 0)
+        {
+            var id = stack.Pop();
+            if (!set.Add(id) || m.Get(id) == null) continue;
+            foreach (var part in m.RelatedOf(id, IfcClass.RelAggregates)) stack.Push(part.Id);
+        }
+        return set;
     }
 
     /// <summary>The voids of the project's openings (the kinds and offset its settings say), as elements of a group named "Opening voids", in a translucent violet.</summary>

@@ -29,7 +29,7 @@ from ._ui import UI
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
-    "connect", "engines", "client", "close", "call", "execute", "query", "undo", "redo", "save", "info", "quantities",
+    "connect", "engines", "client", "close", "call", "execute", "query", "undo", "redo", "save", "export_mesh", "info", "quantities",
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
 ]
@@ -93,6 +93,11 @@ def redo() -> None:
 
 def save(path: str | None = None) -> Any:
     return client().save(path)
+
+
+def export_mesh(path: str | None = None, *, ids: Any = None, format: str = "glb", **options: Any) -> Any:
+    """The model, or only the elements ``ids``, as a 3D mesh (``project.exportMesh``): see ``Lapin.export_mesh``."""
+    return client().export_mesh(path, ids=ids, format=format, **options)
 
 
 def info() -> Obj:
