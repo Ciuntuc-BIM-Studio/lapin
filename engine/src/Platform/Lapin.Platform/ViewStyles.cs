@@ -59,6 +59,10 @@ namespace Lapin.Platform;
 /// <c>off</c> (the default and a style saved before), <c>white</c> (every cut and seen surface the white model's light grey) or
 /// <c>pastel</c> (the project's pastel by category), with thin light outlines and the surface, floor and finish hatches off
 /// unless the view turns them on itself.</item>
+/// <item><c>furnitureMask</c>: whether a plan masks what lies under a piece of furniture or a sanitary fixture (forum topic 294,
+/// <see cref="PlanMasks"/>): the hatches drawn under the model (a room's floor finish, a room's pattern, the floors' surface
+/// hatch) are cut away inside its outline, and a type's own plan fill drawn there. On in every style of a new project, off in
+/// every style of a project saved before (<see cref="FurnitureMaskUpgrade"/>) and in a style saved without it.</item>
 /// </list>
 /// A view takes its style (<c>viewStyle</c>, else its discipline's), and may
 /// set any of these itself: what it sets wins over the style.
@@ -69,7 +73,7 @@ public static class ViewStyles
     public static readonly string[] LayerModes = ["all", "noFinishes", "core", "coreLoadBearing"];
     const string LayerModesText = "all, noFinishes, core or coreLoadBearing";
     public static readonly string[] Fields = ["layers", "joins", "overhead", "ifc2d", "voids", "voidSizes", "finishHatch", "floorHatch", "surfaceHatch", "entourage", "entourageFill", "detail",
-        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram"];
+        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask"];
 
     /// <summary>What a section or an elevation draws beyond its cut (decision 721): everything, the near part with the rest in the background, or the cut alone.</summary>
     public static readonly string[] BeyondModes = ["full", "near", "cut"];
@@ -116,7 +120,7 @@ public static class ViewStyles
     public sealed record Style(string Id, string Name, string? Discipline, string Layers, bool Joins, bool Overhead, bool Ifc2d = true, bool Voids = false, bool VoidSizes = true, bool FinishHatch = true, bool SurfaceHatch = true, string Entourage = "outline", string? EntourageFill = null, string? GraphicsSet = null, int Detail = PlanDetail.Lod350,
         bool WallFinishesPlan = true, bool WallFinishesSection = true, bool FloorFinishesPlan = true, bool FloorFinishesSection = true, string? LayersPlan = null, string? LayersSection = null,
         bool FinishElements = true, double MinHatchSpacing = Lapin.Drawing.Hatch.HatchScale.DefaultMinSpacing, SmallScaleCut? SmallScaleCut = null, string? MaterialGraphicsSet = null,
-        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off)
+        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false)
     {
         /// <summary>Whether its views draw the diagram look (decision 885): white or pastel.</summary>
         public bool IsDiagram => Diagram is DiagramLook.White or DiagramLook.Pastel;
@@ -138,7 +142,7 @@ public static class ViewStyles
         public JsonObject ToJson() => WithSet(new()
         {
             ["id"] = Id, ["name"] = Name, ["discipline"] = Discipline, ["layers"] = Layers, ["joins"] = Joins, ["overhead"] = Overhead, ["ifc2d"] = Ifc2d,
-            ["voids"] = Voids, ["voidSizes"] = VoidSizes, ["finishHatch"] = FinishHatch, ["floorHatch"] = FloorHatch, ["surfaceHatch"] = SurfaceHatch,
+            ["voids"] = Voids, ["voidSizes"] = VoidSizes, ["finishHatch"] = FinishHatch, ["floorHatch"] = FloorHatch, ["surfaceHatch"] = SurfaceHatch, ["furnitureMask"] = FurnitureMask,
             ["entourage"] = Entourage, ["entourageFill"] = EntourageFill, ["detail"] = Detail,
             ["wallFinishesPlan"] = WallFinishesPlan, ["wallFinishesSection"] = WallFinishesSection, ["floorFinishesPlan"] = FloorFinishesPlan, ["floorFinishesSection"] = FloorFinishesSection,
             ["minHatchSpacing"] = MinHatchSpacing,
@@ -220,7 +224,9 @@ public static class ViewStyles
             // A style saved before the floors' plan hatches (forum topic 259) drew none: off (FloorHatchUpgrade writes it so).
             o["floorHatch"] is JsonValue flv && flv.TryGetValue<bool>(out var flh) && flh,
             // A style saved before the diagram look (decision 885): none.
-            DiagramMode(o["diagram"]) ?? DiagramLook.Off);
+            DiagramMode(o["diagram"]) ?? DiagramLook.Off,
+            // A style saved before the furniture's plan mask (forum topic 294) masked nothing: off (FurnitureMaskUpgrade writes it so).
+            o["furnitureMask"] is JsonValue fmv && fmv.TryGetValue<bool>(out var fm) && fm);
 
         internal static string? DiagramMode(JsonNode? n) => (string?)n is { } d && DiagramLook.Modes.Contains(d) ? d : null;
 
@@ -243,11 +249,11 @@ public static class ViewStyles
     /// </summary>
     public static readonly IReadOnlyList<Style> Defaults =
     [
-        new("architectural", "Architectural", "Architecture", "all", true, true, LayersPlan: "noFinishes", FloorHatch: true),
-        new("structural", "Structural", "Structure", "core", true, true, FinishHatch: false, SurfaceHatch: false, Detail: PlanDetail.Lod400),
-        new("mep", "MEP", "MEP", "all", true, true, FinishHatch: false, SurfaceHatch: false),
+        new("architectural", "Architectural", "Architecture", "all", true, true, LayersPlan: "noFinishes", FloorHatch: true, FurnitureMask: true),
+        new("structural", "Structural", "Structure", "core", true, true, FinishHatch: false, SurfaceHatch: false, Detail: PlanDetail.Lod400, FurnitureMask: true),
+        new("mep", "MEP", "MEP", "all", true, true, FinishHatch: false, SurfaceHatch: false, FurnitureMask: true),
         // For coordination drawings (decision 290): the openings' voids drawn, marked and sized; taken by name, no discipline's.
-        new("coordination", "Coordination", null, "all", true, true, Voids: true, FinishHatch: false, SurfaceHatch: false),
+        new("coordination", "Coordination", null, "all", true, true, Voids: true, FinishHatch: false, SurfaceHatch: false, FurnitureMask: true),
     ];
 
     /// <summary>The styles a project made before decision 500 read as when it had none of its own: every view the entire model but the structural ones.</summary>
@@ -330,6 +336,7 @@ public static class ViewStyles
             HalftoneOthers = Own(o["halftoneOthers"]) ?? s.HalftoneOthers,
             // How its plants look (decision 818), its own over its style's.
             Vegetation = (string?)o["vegetation"] is { } vm && VegetationModes.Contains(vm) ? vm : s.Vegetation,
+            FurnitureMask = Own(o["furnitureMask"]) ?? s.FurnitureMask,
         };
     }
 
@@ -492,6 +499,7 @@ public static class ViewStyles
         if (a["finishHatch"] is JsonValue fv && fv.TryGetValue<bool>(out var fh)) s = s with { FinishHatch = fh };
         if (a["surfaceHatch"] is JsonValue shv && shv.TryGetValue<bool>(out var sh)) s = s with { SurfaceHatch = sh };
         if (a["floorHatch"] is JsonValue flv && flv.TryGetValue<bool>(out var flh)) s = s with { FloorHatch = flh };
+        if (a.ContainsKey("furnitureMask")) s = s with { FurnitureMask = Own(a["furnitureMask"]) ?? throw new CommandException("furnitureMask is true or false.") };
         if (a.ContainsKey("entourage")) s = s with { Entourage = EntourageMode(a["entourage"]) };
         if (a.ContainsKey("entourageFill")) s = s with { EntourageFill = CheckedFill(a["entourageFill"]) };
         if (a.ContainsKey("detail")) s = s with { Detail = PlanDetail.LodOf(a["detail"]) ?? throw new CommandException(PlanDetail.LodProblem) };
@@ -573,6 +581,30 @@ public static class ViewStyles
             if (attrs[Key] is JsonArray { Count: > 0 } own) foreach (var o in own.OfType<JsonObject>()) o["floorHatch"] = false;
             else attrs[Key] = Write((MaterialStandards.NewLook(project) ? NewDefaults : Defaults).Select(s => s with { FloorHatch = false }));
             attrs[FloorHatchRevKey] = FloorHatchRev;
+            var up = project.With(attrs: attrs);
+            return (entities.Select(e => e.Id == project.Id ? up : e).ToList(), relations);
+        }
+    }
+
+    /// <summary>The project's mark that its styles say whether their plans mask what lies under the furniture (forum topic 294); a project made before is upgraded.</summary>
+    public const string FurnitureMaskRevKey = "furnitureMaskRev";
+    public const int FurnitureMaskRev = 1;
+
+    /// <summary>
+    /// A project saved before the furniture's plan mask (forum topic 294) keeps drawing its plans as it did: every style of its own
+    /// says <c>furnitureMask</c> false; one without styles of its own gets the defaults it read, so marked. Then the project is
+    /// marked. Registered after <see cref="FloorHatchUpgrade"/>, which may write those styles first.
+    /// </summary>
+    public sealed class FurnitureMaskUpgrade : IProjectUpgrade
+    {
+        public (IReadOnlyList<Entity> Entities, IReadOnlyList<Relation> Relations) Upgrade(IReadOnlyList<Entity> entities, IReadOnlyList<Relation> relations)
+        {
+            if (entities.FirstOrDefault(e => e.Class == IfcClass.Project) is not { } project) return (entities, relations);
+            if (Json.Number(project.Attrs[FurnitureMaskRevKey]) is { } r && r >= FurnitureMaskRev) return (entities, relations);
+            var attrs = project.CloneAttrs();
+            if (attrs[Key] is JsonArray { Count: > 0 } own) foreach (var o in own.OfType<JsonObject>()) o["furnitureMask"] = false;
+            else attrs[Key] = Write((MaterialStandards.NewLook(project) ? NewDefaults : Defaults).Select(s => s with { FurnitureMask = false }));
+            attrs[FurnitureMaskRevKey] = FurnitureMaskRev;
             var up = project.With(attrs: attrs);
             return (entities.Select(e => e.Id == project.Id ? up : e).ToList(), relations);
         }

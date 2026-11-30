@@ -297,6 +297,23 @@ public static class FurnitureKinds
                 if ((string?)v is { Length: > 0 } sym) spec[key] = sym.Trim(); else spec.Remove(key);
                 continue;
             }
+            // Its plan mask and fill (forum topic 294): planMask false leaves what lies under its pieces drawn (null or true: masked);
+            // planFill a colour #rrggbb drawn inside the mask, null, "" or "none" for none.
+            if (key == FurnitureModule.PlanMaskKey)
+            {
+                if (v is null) spec.Remove(key);
+                else if (v is JsonValue maskValue && maskValue.TryGetValue<bool>(out var on)) { if (on) spec.Remove(key); else spec[key] = false; }
+                else throw new CommandException("planMask is true or false.");
+                continue;
+            }
+            if (key == FurnitureModule.PlanFillKey)
+            {
+                var c = (string?)v;
+                if (c is null or "" or "none") spec.Remove(key);
+                else if (c.Length == 7 && c[0] == '#' && int.TryParse(c.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _)) spec[key] = c.ToLowerInvariant();
+                else throw new CommandException("A plan fill is a colour (#rrggbb) or none.");
+                continue;
+            }
             // A kitchen's own units, along its main run and above it (decision 472): each checked; null or [] goes back to the even split.
             if (key is KitchenUnits.BaseKey or KitchenUnits.UpperKey)
             {
@@ -370,6 +387,8 @@ public sealed class Spec(JsonObject? o)
     public double Num(string key, double fallback) => Json.Number(s[key]) ?? Json.Number(Kind.Defaults[key]) ?? fallback;
     public int Int(string key, int fallback) => (int)Math.Round(Num(key, fallback));
     public string Str(string key, string fallback = "") => s[key] is JsonValue v && v.TryGetValue<string>(out var t) ? t : Kind.Defaults[key] is JsonValue d && d.TryGetValue<string>(out var dt) ? dt : fallback;
+    /// <summary>A switch the spec sets itself, else <paramref name="fallback"/> (the kind's defaults are not asked).</summary>
+    public bool BoolOr(string key, bool fallback) => s[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
     public bool Bool(string key) => s[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : Kind.Defaults[key] is JsonValue d && d.TryGetValue<bool>(out var db) && db;
     /// <summary>Whether the spec names a material for the role itself (a kitchen made before decision 472 has none for its plinth and handles).</summary>
     public bool HasMaterial(string role) => (s["materials"] as JsonObject)?[role] is JsonValue v && v.TryGetValue<string>(out var n) && n.Length > 0;

@@ -223,6 +223,15 @@ export function FurnitureTypesDialog() {
                   <dt title="The symbol a plan draws this piece with (Manage → Symbols…); none: its body seen from above">Plan symbol</dt>
                   <dd><SymbolPicker field="furniture-plan-symbol" value={typeof spec.planSymbol === 'string' && spec.planSymbol ? spec.planSymbol : null} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
                     noneLabel="Drawn from above" onChange={(id) => update({ planSymbol: id ?? '' })} /></dd>
+                  <dt title="Plans whose view style masks under furniture cut the floor hatches away inside this type's outline; off: they show through it">Mask in plan</dt>
+                  <dd><input type="checkbox" data-field="furniture-plan-mask" checked={spec.planMask !== false} onChange={(e) => update({ planMask: e.target.checked })} /></dd>
+                  <dt title="A colour drawn inside the piece's outline in plan, under its lines, where its mask is on; none: the paper shows">Plan fill</dt>
+                  <dd>
+                    <input type="checkbox" data-field="furniture-plan-fill-on" title="Fill the outline" checked={typeof spec.planFill === 'string'} disabled={spec.planMask === false}
+                      onChange={(e) => update({ planFill: e.target.checked ? '#e8e4dc' : 'none' })} />
+                    {typeof spec.planFill === 'string' && <input type="color" data-field="furniture-plan-fill" value={spec.planFill} disabled={spec.planMask === false}
+                      onChange={(e) => update({ planFill: e.target.value })} />}
+                  </dd>
                   <dt className="section-dt">Materials</dt><dd />
                   {rolesOf(spec, kind.roles, modelsCat?.models).map((role) => (
                     <div key={role} style={{ display: 'contents' }}>

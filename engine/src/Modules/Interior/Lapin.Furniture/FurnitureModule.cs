@@ -240,7 +240,7 @@ public sealed class FurnitureModule : ILapinModule
             var handed = FurnitureBodies.Handed(s);
             return new JsonObject
             {
-                ["plan"] = new JsonArray([.. b.Plan.Select(i => (JsonNode)new JsonObject
+                ["plan"] = new JsonArray([.. b.Plan.Where(i => i.Kind != PlanMasks.Kind).Select(i => (JsonNode)new JsonObject
                 {
                     ["kind"] = i.Kind, ["closed"] = i.Closed, ["points"] = new JsonArray([.. i.Points.SelectMany(p => new[] { (JsonNode)R(p.X), R(p.Y) })]),
                 })]),
@@ -387,6 +387,23 @@ public sealed class FurnitureModule : ILapinModule
         foreach (var f in sd.Fills) foreach (var loop in f.Loops) b.Loop(kind, loop.Select(p => (p.X * 0.001, p.Y * 0.001)));
     }
 
+    /// <summary>The type's own plan fill (forum topic 294): a colour #rrggbb, or none.</summary>
+    public const string PlanFillKey = "planFill";
+    /// <summary>Whether the type's pieces mask what lies under them in plan (forum topic 294): on unless the type says false.</summary>
+    public const string PlanMaskKey = "planMask";
+
+    /// <summary>
+    /// The piece's plan mask (forum topic 294, <see cref="PlanMasks"/>): the outline of its symbol (its own body's from above, or
+    /// the user's symbol), with its type's plan fill; a plan whose style masks under the furniture cuts the hatches under the
+    /// model away inside it. None when the type says not, or the piece draws no symbol at the cut (a wall cabinet overhead).
+    /// </summary>
+    static void PlanMask(Builder b, Spec spec)
+    {
+        if (!spec.BoolOr(PlanMaskKey, true) || PlanMasks.Outline(b.Plan) is not { } outline) return;
+        var fill = spec.Str(PlanFillKey) is { Length: 7 } c && c[0] == '#' ? c : null;
+        b.Plan.Add(new PlanItem(PlanMasks.Kind, true, outline, Style: fill != null ? new Lapin.Drawing.LineStyleSpec(Color: fill) : null));
+    }
+
     public static ElementGeometry? Geometry(Entity e, IModelView m)
     {
         if (Args.TryPoint(e.Attrs["at"]) is not { } at) return null;
@@ -397,6 +414,7 @@ public sealed class FurnitureModule : ILapinModule
         var length = e.NumOrNull("length");
         FurnitureBodies.Build(b, spec, length);
         PlanSymbol(m, b, spec);
+        PlanMask(b, spec);
         var parts = new List<GeometryPart>();
         foreach (var role in FurnitureKinds.RoleOrder)
         {
