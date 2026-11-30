@@ -10712,6 +10712,7 @@ export const RU: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Ни один из них не виден в активном виде. Виден в",
   "Open it": "Открыть",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Где верх балки находится относительно верха своего уровня (там, где начинается уровень выше): 0 ставит его туда, отрицательное смещение опускает. То же, что «Смещение верха» в свойствах, задаётся перед размещением.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Где низ колонны находится относительно её уровня: 0 ставит его на уровень, отрицательное смещение опускает. То же, что «Смещение основания» в свойствах, задаётся перед размещением.",
   "Select what to hide in the view first.": "Сначала выберите, что скрыть на виде.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Сначала выберите, что показать снова (Показать скрытое показывает то, что скрывает вид).",
   "Look in": "Искать в",

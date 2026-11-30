@@ -10712,6 +10712,7 @@ export const UK: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Жоден із них не видно в активному вигляді. Видно в",
   "Open it": "Відкрити",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Де верх балки розташований відносно верху свого рівня (там, де починається рівень вище): 0 ставить його туди, від'ємний зсув опускає. Те саме, що «Зсув верху» у властивостях, задається перед розміщенням.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Де низ колони розташований відносно її рівня: 0 ставить його на рівень, від'ємне зміщення опускає. Те саме, що «Зміщення основи» у властивостях, задається перед розміщенням.",
   "Select what to hide in the view first.": "Спершу виберіть, що сховати на вигляді.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Спершу виберіть, що показати знову (Показати приховане показує те, що ховає вигляд).",
   "Look in": "Шукати в",

@@ -4943,6 +4943,7 @@ export const LO: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "ບໍ່ມີອັນໃດເຫັນໄດ້ໃນມຸມມອງດ້ານໜ້າ. ເຫັນໄດ້ໃນ",
   "Open it": "ເປີດ",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "ດ້ານເທິງຂອງຄານຢູ່ບ່ອນໃດທຽບກັບດ້ານເທິງຂອງຊັ້ນຂອງມັນ (ບ່ອນທີ່ຊັ້ນຂ້າງເທິງເລີ່ມ): 0 ວາງມັນຢູ່ບ່ອນນັ້ນ, ຄ່າລົບຫຼຸດລົງ. ຄືກັນກັບໄລຍະຍ້າຍດ້ານເທິງໃນຄຸນສົມບັດ, ຕັ້ງກ່ອນວາງ.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "ຖານຂອງເສົາຢູ່ບ່ອນໃດທຽບກັບຊັ້ນຂອງມັນ: 0 ວາງມັນເທິງຊັ້ນ, ຄ່າລົບຫຼຸດລົງ. ຄືກັນກັບໄລຍະຍ້າຍຖານໃນຄຸນສົມບັດ, ຕັ້ງກ່ອນວາງ.",
   "Select what to hide in the view first.": "ເລືອກສິ່ງທີ່ຈະເຊື່ອງໃນມຸມມອງກ່ອນ.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "ເລືອກສິ່ງທີ່ຈະສະແດງຄືນກ່ອນ (ສະແດງສິ່ງທີ່ເຊື່ອງ ຈະສະແດງສິ່ງທີ່ມຸມມອງເຊື່ອງໄວ້).",
   "Look in": "ຊອກໃນ",

@@ -4885,6 +4885,7 @@ export const RO: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Niciunul nu este vizibil în vederea din față. Vizibil în",
   "Open it": "Deschide",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Unde stă fața de sus a grinzii față de partea de sus a nivelului ei (de unde începe nivelul de deasupra): 0 o pune acolo, un decalaj negativ o coboară. Același ca Decalajul sus din Proprietăți, fixat înainte de plasare.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Unde stă baza stâlpului față de nivelul lui: 0 îl așază pe nivel, un decalaj negativ îl coboară. Același ca Decalajul la bază din Proprietăți, fixat înainte de plasare.",
   "Select what to hide in the view first.": "Selectează întâi ce să ascunzi în vedere.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Selectează întâi ce să reafișezi (Arată ascunsele arată ce ascunde vederea).",
   "Look in": "Caută în",

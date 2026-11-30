@@ -4890,6 +4890,7 @@ export const PL: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Żaden z nich nie jest widoczny w widoku na wierzchu. Widoczny w",
   "Open it": "Otwórz",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Gdzie góra belki znajduje się względem góry jej poziomu (tam, gdzie zaczyna się poziom wyżej): 0 ustawia ją tam, ujemne przesunięcie ją obniża. To samo co przesunięcie górne we Właściwościach, ustawione przed umieszczeniem.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Gdzie podstawa słupa znajduje się względem jego poziomu: 0 stawia ją na poziomie, ujemne przesunięcie ją obniża. To samo co przesunięcie podstawy we Właściwościach, ustawione przed umieszczeniem.",
   "Select what to hide in the view first.": "Najpierw zaznacz, co ukryć w widoku.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Najpierw zaznacz, co pokazać ponownie (Pokaż ukryte pokazuje, co widok ukrywa).",
   "Look in": "Szukaj w",

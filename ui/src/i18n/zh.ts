@@ -4886,6 +4886,7 @@ export const ZH: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "它们在当前视图中都不可见。可见于",
   "Open it": "打开",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "梁顶相对于其楼层顶部（上一楼层的起点）的位置：0 表示位于该处，负值表示降低。与属性中的顶部偏移相同，在放置前设置。",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "柱底相对于其楼层的位置：0 将其置于楼层上，负偏移使其降低。与属性中的底部偏移相同，在放置前设置。",
   "Select what to hide in the view first.": "请先选择要在视图中隐藏的内容。",
   "Select what to show again first (Reveal hidden shows what the view hides).": "请先选择要重新显示的内容（“显示隐藏的图元”会显示视图隐藏的内容）。",
   "Look in": "查找范围",

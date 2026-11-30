@@ -10723,6 +10723,7 @@ export const SV: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Inget av dem syns i vyn längst fram. Syns i",
   "Open it": "Öppna",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Var balkens överkant står i förhållande till överkanten av dess nivå (där nivån ovanför börjar): 0 lägger den där, en negativ förskjutning sänker den. Samma som överkantsförskjutningen i Egenskaper, inställd före placeringen.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Var pelarens fot står i förhållande till dess nivå: 0 ställer den på nivån, en negativ förskjutning sänker den. Samma som underkantsförskjutningen i Egenskaper, angiven före placeringen.",
   "Select what to hide in the view first.": "Markera först vad som ska döljas i vyn.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Markera först vad som ska visas igen (Visa dolda visar vad vyn döljer).",
   "Look in": "Sök i",

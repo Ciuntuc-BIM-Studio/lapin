@@ -23,7 +23,7 @@ import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
-import { BeamOffsetOption, beamArgs } from './beamOptions';
+import { BeamOffsetOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
@@ -33,8 +33,8 @@ const column: ToolDef = {
   // The point of the column's box at the cursor (forum topic 226): its centre, a corner or an edge's middle; F4 steps through them.
   anchor: 'box',
   gesture: { kind: 'point', ghost: columnGhost },
-  options: () => <><TypeOption kind="column" /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
-  complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column') }); },
+  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
+  complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs() }); },
 };
 const beam: ToolDef = chainTool({
   id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><DimRefChoice /></>,

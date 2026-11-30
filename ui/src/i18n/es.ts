@@ -4889,6 +4889,7 @@ export const ES: Record<string, string> = {
   "None of them is visible in the view in front. Visible in": "Ninguno es visible en la vista de delante. Visible en",
   "Open it": "Abrir",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Dónde queda la parte superior de la viga respecto a la parte superior de su nivel (donde empieza el nivel de encima): 0 la pone ahí, un desfase negativo la baja. El mismo que el desfase superior de Propiedades, fijado antes de colocar.",
+  "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Dónde queda la base del pilar respecto a su nivel: 0 la apoya en el nivel, un desfase negativo la baja. El mismo que el desfase de base de Propiedades, fijado antes de colocar.",
   "Select what to hide in the view first.": "Selecciona primero lo que ocultar en la vista.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Selecciona primero lo que volver a mostrar (Mostrar ocultos muestra lo que oculta la vista).",
   "Look in": "Buscar en",
