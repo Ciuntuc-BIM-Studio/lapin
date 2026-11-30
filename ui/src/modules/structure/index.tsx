@@ -23,6 +23,7 @@ import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
+import { BeamOffsetOption, beamArgs } from './beamOptions';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
@@ -36,9 +37,9 @@ const column: ToolDef = {
   complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column') }); },
 };
 const beam: ToolDef = chainTool({
-  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><DimRefChoice /></>,
-  line: async (a, b, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArg('beam') }); },
-  arc: async (a, b, p, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...typeArg('beam') }); },
+  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><DimRefChoice /></>,
+  line: async (a, b, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArg('beam'), ...beamArgs() }); },
+  arc: async (a, b, p, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...typeArg('beam'), ...beamArgs() }); },
 });
 /** The old Curved beam: the Beam tool, in Arc. */
 const curvedBeam: ToolDef = arcAlias({ id: 'structure.curvedBeam', label: 'Curved beam', icon: CurvedBeamIcon, shortcut: 'BC' }, beam);

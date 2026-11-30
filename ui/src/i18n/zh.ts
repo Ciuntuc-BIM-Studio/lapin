@@ -4876,6 +4876,7 @@ export const ZH: Record<string, string> = {
   "Unhide in view": "在视图中取消隐藏",
   "Quick select…": "快速选择…",
   "Quick select": "快速选择",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "梁顶相对于其楼层顶部（上一楼层的起点）的位置：0 表示位于该处，负值表示降低。与属性中的顶部偏移相同，在放置前设置。",
   "Select what to hide in the view first.": "请先选择要在视图中隐藏的内容。",
   "Select what to show again first (Reveal hidden shows what the view hides).": "请先选择要重新显示的内容（“显示隐藏的图元”会显示视图隐藏的内容）。",
   "Look in": "查找范围",

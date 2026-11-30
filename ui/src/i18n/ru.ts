@@ -10702,6 +10702,7 @@ export const RU: Record<string, string> = {
   "Unhide in view": "Показать на виде",
   "Quick select…": "Быстрый выбор…",
   "Quick select": "Быстрый выбор",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Где верх балки находится относительно верха своего уровня (там, где начинается уровень выше): 0 ставит его туда, отрицательное смещение опускает. То же, что «Смещение верха» в свойствах, задаётся перед размещением.",
   "Select what to hide in the view first.": "Сначала выберите, что скрыть на виде.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Сначала выберите, что показать снова (Показать скрытое показывает то, что скрывает вид).",
   "Look in": "Искать в",

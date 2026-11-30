@@ -4883,6 +4883,7 @@ export const FR: Record<string, string> = {
   "Unhide in view": "Afficher dans la vue",
   "Quick select…": "Sélection rapide…",
   "Quick select": "Sélection rapide",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Où se trouve le haut de la poutre par rapport au haut de son niveau (là où commence le niveau au-dessus) : 0 l'y place, un décalage négatif l'abaisse. Le même que le décalage haut des Propriétés, réglé avant la pose.",
   "Select what to hide in the view first.": "Sélectionnez d’abord ce qu’il faut masquer dans la vue.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Sélectionnez d’abord ce qu’il faut réafficher (Afficher les éléments masqués montre ce que la vue masque).",
   "Look in": "Chercher dans",

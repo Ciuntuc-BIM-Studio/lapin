@@ -10713,6 +10713,7 @@ export const TH: Record<string, string> = {
   "Unhide in view": "เลิกซ่อนในมุมมอง",
   "Quick select…": "เลือกด่วน…",
   "Quick select": "เลือกด่วน",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "ตำแหน่งด้านบนของคานเทียบกับด้านบนของระดับของมัน (ที่ที่ระดับด้านบนเริ่มต้น): 0 วางไว้ตรงนั้น ค่าติดลบจะลดลง เหมือนกับระยะเยื้องด้านบนในคุณสมบัติ ตั้งค่าก่อนวาง.",
   "Select what to hide in the view first.": "เลือกสิ่งที่จะซ่อนในมุมมองก่อน.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "เลือกสิ่งที่จะแสดงอีกครั้งก่อน (แสดงที่ซ่อนจะแสดงสิ่งที่มุมมองซ่อนอยู่).",
   "Look in": "มองใน",

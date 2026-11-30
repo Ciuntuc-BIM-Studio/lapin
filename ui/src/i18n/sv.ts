@@ -10713,6 +10713,7 @@ export const SV: Record<string, string> = {
   "Unhide in view": "Visa i vyn",
   "Quick select…": "Snabbmarkering…",
   "Quick select": "Snabbmarkering",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Var balkens överkant står i förhållande till överkanten av dess nivå (där nivån ovanför börjar): 0 lägger den där, en negativ förskjutning sänker den. Samma som överkantsförskjutningen i Egenskaper, inställd före placeringen.",
   "Select what to hide in the view first.": "Markera först vad som ska döljas i vyn.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Markera först vad som ska visas igen (Visa dolda visar vad vyn döljer).",
   "Look in": "Sök i",

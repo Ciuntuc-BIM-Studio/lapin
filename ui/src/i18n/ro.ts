@@ -4875,6 +4875,7 @@ export const RO: Record<string, string> = {
   "Unhide in view": "Reafișează în vedere",
   "Quick select…": "Selecție rapidă…",
   "Quick select": "Selecție rapidă",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Unde stă fața de sus a grinzii față de partea de sus a nivelului ei (de unde începe nivelul de deasupra): 0 o pune acolo, un decalaj negativ o coboară. Același ca Decalajul sus din Proprietăți, fixat înainte de plasare.",
   "Select what to hide in the view first.": "Selectează întâi ce să ascunzi în vedere.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Selectează întâi ce să reafișezi (Arată ascunsele arată ce ascunde vederea).",
   "Look in": "Caută în",

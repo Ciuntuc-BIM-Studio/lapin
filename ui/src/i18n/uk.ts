@@ -10702,6 +10702,7 @@ export const UK: Record<string, string> = {
   "Unhide in view": "Показати на вигляді",
   "Quick select…": "Швидкий вибір…",
   "Quick select": "Швидкий вибір",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Де верх балки розташований відносно верху свого рівня (там, де починається рівень вище): 0 ставить його туди, від'ємний зсув опускає. Те саме, що «Зсув верху» у властивостях, задається перед розміщенням.",
   "Select what to hide in the view first.": "Спершу виберіть, що сховати на вигляді.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Спершу виберіть, що показати знову (Показати приховане показує те, що ховає вигляд).",
   "Look in": "Шукати в",

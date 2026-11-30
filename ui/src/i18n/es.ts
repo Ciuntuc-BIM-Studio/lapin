@@ -4879,6 +4879,7 @@ export const ES: Record<string, string> = {
   "Unhide in view": "Mostrar en vista",
   "Quick select…": "Selección rápida…",
   "Quick select": "Selección rápida",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Dónde queda la parte superior de la viga respecto a la parte superior de su nivel (donde empieza el nivel de encima): 0 la pone ahí, un desfase negativo la baja. El mismo que el desfase superior de Propiedades, fijado antes de colocar.",
   "Select what to hide in the view first.": "Selecciona primero lo que ocultar en la vista.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Selecciona primero lo que volver a mostrar (Mostrar ocultos muestra lo que oculta la vista).",
   "Look in": "Buscar en",

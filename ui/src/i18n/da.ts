@@ -4874,6 +4874,7 @@ export const DA: Record<string, string> = {
   "Unhide in view": "Vis i visning",
   "Quick select…": "Hurtigvalg…",
   "Quick select": "Hurtigvalg",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Hvor bjælkens overside står i forhold til toppen af dens niveau (hvor niveauet ovenover begynder): 0 sætter den dér, en negativ forskydning sænker den. Den samme som topforskydningen i Egenskaber, angivet før placeringen.",
   "Select what to hide in the view first.": "Vælg først, hvad der skal skjules i visningen.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Vælg først, hvad der skal vises igen (Vis skjulte viser, hvad visningen skjuler).",
   "Look in": "Søg i",

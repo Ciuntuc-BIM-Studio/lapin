@@ -9329,6 +9329,7 @@ export const EL: Record<string, string> = {
   'Unhide in view': 'Επανεμφάνιση στην προβολή',
   'Quick select…': 'Γρήγορη επιλογή…',
   'Quick select': 'Γρήγορη επιλογή',
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Πού βρίσκεται η κορυφή της δοκού σε σχέση με την κορυφή της στάθμης της (εκεί που αρχίζει η στάθμη από πάνω): το 0 την τοποθετεί εκεί, μια αρνητική μετατόπιση την χαμηλώνει. Η ίδια με τη Μετατόπιση κορυφής στις Ιδιότητες, ορίζεται πριν την τοποθέτηση.",
   'Select what to hide in the view first.': 'Επιλέξτε πρώτα τι θα αποκρυφθεί στην προβολή.',
   'Select what to show again first (Reveal hidden shows what the view hides).': 'Επιλέξτε πρώτα τι θα εμφανιστεί ξανά (η Εμφάνιση κρυφών δείχνει ό,τι κρύβει η προβολή).',
   'Look in': 'Αναζήτηση σε',

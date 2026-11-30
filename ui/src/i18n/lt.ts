@@ -10716,6 +10716,7 @@ export const LT: Record<string, string> = {
   "Unhide in view": "Rodyti vaizde",
   "Quick select…": "Greitas pasirinkimas…",
   "Quick select": "Greitas pasirinkimas",
+  "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Kur sijos viršus yra nuo savo lygio viršaus (kur prasideda aukščiau esantis lygis): 0 jį ten padeda, neigiamas poslinkis nuleidžia. Toks pat kaip viršaus poslinkis Savybėse, nustatomas prieš padedant.",
   "Select what to hide in the view first.": "Pirmiausia pasirinkite, ką slėpti vaizde.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Pirmiausia pasirinkite, ką vėl rodyti („Rodyti paslėptus“ parodo, ką vaizdas slepia).",
   "Look in": "Ieškoti",
