@@ -5427,6 +5427,14 @@ export const PL: Record<string, string> = {
   " automatic": " automatyczny",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Z powrotem na automatyczny: początek widoku albo, dla wzoru w rzeczywistym rozmiarze, podstawa elementu",
   "Reset the hatch origin": "Zeruj początek kreskowania",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Początek kreskowania, w prawo (x)",
+  "Hatch origin, up (y)": "Początek kreskowania, w górę (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Gdzie w rzucie zaczyna się kreskowanie wykończenia podłogi pomieszczenia: w prawo (x) i w górę (y) od lewego dolnego narożnika obrysu pomieszczenia, w kierunkach modelu. Płytki zaczynają się tu w całości",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "W górę (y) od lewego dolnego narożnika obrysu pomieszczenia, w kierunkach modelu",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Z powrotem na automatyczne: kreskowanie zaczyna się od początku układu projektu, jak wcześniej",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Zacznij kreskowanie wykończenia podłogi w lewym dolnym narożniku pomieszczenia, tak jak pokazuje go ten widok",
+  "At the corner": "W narożniku",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "Według skali",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Obowiązuje pierwszy krok obejmujący skalę; zmienia tylko pola, które ustawia, reszta pochodzi z materiału. „Od 1:100” to 1:100 i mniejsze skale, „do 1:50” to 1:50 i większe.",

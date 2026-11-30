@@ -481,14 +481,40 @@ public static class Rooms
             || HatchLibrary.Find(h.Pattern, patterns) is not { Solid: false } pattern) return null;
         var mark = new ViewMark(null) { Under = true };
         var minSpacing = ViewStyles.Of(m, c.View).MinHatchSpacing;
+        // Where the tiles start (report #183): the room's own origin; none, the model's origin as before.
+        var origin = FinishHatchOrigin(room, o);
         foreach (var loops in RoomFinishes.PlanRegions(m, room, o, spec, part))
         {
             // Paper or real size (decision 679: tiles their own size); a real-size pattern too dense for the view's style is not drawn.
-            if (HatchScale.Lay(pattern, c.Scale, h.Scale, h.Angle, null, 40_000, null, minSpacing) is not { } laid) continue;
+            if (HatchScale.Lay(pattern, c.Scale, h.Scale, h.Angle, origin, 40_000, null, minSpacing) is not { } laid) continue;
             var (segs, _) = HatchFill.Segments(loops, pattern, laid);
             foreach (var s in segs) mark.Line(s.A, s.B, FinishLayer, Pens.Default.Hatch, h.Color);
         }
         return mark.Lines.Count > 0 ? mark : null;
+    }
+
+    /// <summary>The lowest left corner of a loop's bounds, in the model's plan directions.</summary>
+    static Vec2 BoundsMin(IReadOnlyList<Vec2> loop) => new(loop.Min(p => p.X), loop.Min(p => p.Y));
+
+    /// <summary>
+    /// Where a room's finish hatch starts in plan (report #183): its own <see cref="HatchOrigins"/> origin, [x, y] metres in the
+    /// model's plan directions from the lowest left corner of its outline's bounds (the corner <c>element.hatchOriginPoint</c>
+    /// measures from, so its grip stands there), so it moves with the room; null without one: the model's origin, as before.
+    /// </summary>
+    public static Vec2? FinishHatchOrigin(Entity room, Outline o) =>
+        HatchOrigins.Of(room) is { } own && o.Outer.Count > 0 ? BoundsMin(o.Outer) + own : null;
+
+    /// <summary>
+    /// The origin ([x, y] from the outline's bounds, as <see cref="FinishHatchOrigin"/> reads it) that puts a room's hatch on
+    /// its lowest left corner as a view turned by <paramref name="turn"/> (radians, <see cref="Views.Turn"/>) shows it: the
+    /// outline's corner nearest the lowest left of its bounds on screen.
+    /// </summary>
+    public static Vec2 CornerOrigin(Outline o, double turn)
+    {
+        var shown = o.Outer.Select(p => Turning.Turn(p, turn)).ToList();
+        var low = BoundsMin(shown);
+        var best = Enumerable.Range(0, shown.Count).MinBy(i => ((shown[i] - low).Length, shown[i].Y, shown[i].X));
+        return o.Outer[best] - BoundsMin(o.Outer);
     }
 
     /// <summary>The layer the finishes' plan hatches draw on (DXF, the PDF's groups).</summary>

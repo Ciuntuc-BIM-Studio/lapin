@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { hasHatchOrigin, hatchOriginOf, setOriginArgs, withCoordinate } from './hatchOrigin';
+import { cornerArgs, hasHatchOrigin, hatchOriginOf, setOriginArgs, withCoordinate } from './hatchOrigin';
 
 const node = (type: string, props: Record<string, unknown> = {}) => ({ id: 'a', type, props } as unknown as NodeDto);
 
@@ -19,8 +19,14 @@ describe('hatch origin', () => {
     expect(setOriginArgs(['a'], [0, 1])).toEqual({ id: 'a', origin: [0, 1] });
     expect(setOriginArgs(['a', 'b'], null)).toEqual({ ids: ['a', 'b'], origin: null });
   });
-  it('offers walls and not rooms', () => {
+  it('offers walls and rooms (their floor finish hatch, report #183), not doors', () => {
     expect(hasHatchOrigin(node('IfcWall'))).toBe(true);
-    expect(hasHatchOrigin(node('IfcSpace'))).toBe(false);
+    expect(hasHatchOrigin(node('IfcSpace'))).toBe(true);
+    expect(hasHatchOrigin(node('IfcDoor'))).toBe(false);
+  });
+  it('puts a room\'s at its corner as the plan in front shows it', () => {
+    expect(cornerArgs(['r'], { view: 'plan', planViewId: 'v1', storeyId: 's' })).toEqual({ id: 'r', view: 'v1' });
+    expect(cornerArgs(['r', 'q'], { view: 'plan', planViewId: null, storeyId: 's' })).toEqual({ ids: ['r', 'q'], view: 'plan:s' });
+    expect(cornerArgs(['r'], { view: '3d', planViewId: 'v1', storeyId: 's' })).toEqual({ id: 'r' });
   });
 });

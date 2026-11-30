@@ -5421,6 +5421,14 @@ export const DA: Record<string, string> = {
   " automatic": " automatisk",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Tilbage til automatisk: visningens udgangspunkt eller, for et mønster i reel størrelse, elementets bund",
   "Reset the hatch origin": "Nulstil skraveringens udgangspunkt",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Skraveringens udgangspunkt, til højre (x)",
+  "Hatch origin, up (y)": "Skraveringens udgangspunkt, op (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Hvor rummets gulvbelægnings skravering starter i plan: til højre (x) og op (y) fra det nederste venstre hjørne af rummets omrids, i modellens retninger. Fliserne starter hele her",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "Op (y) fra det nederste venstre hjørne af rummets omrids, i modellens retninger",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Tilbage til automatisk: skraveringen ligger fra projektets udgangspunkt, som før",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Start gulvbelægningens skravering i rummets nederste venstre hjørne, som denne visning viser det",
+  "At the corner": "I hjørnet",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "Efter målestok",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Det første trin, der dækker målestokken, gælder; det ændrer kun de felter, det sætter, resten er materialets eget. »Fra 1:100« er 1:100 og mindre målestokke, »til 1:50« er 1:50 og større.",

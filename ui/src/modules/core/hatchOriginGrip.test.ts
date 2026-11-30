@@ -34,8 +34,20 @@ describe('the hatch origin grip', () => {
     forgetOriginPoints();
     const d = deps();
     expect(hatchOriginGrips(wall(), undefined, d)).toEqual([]);
-    expect(hatchOriginGrips({ id: 's', type: 'IfcSpace', props: {} } as unknown as NodeDto, { view: 'v' }, d)).toEqual([]);
+    expect(hatchOriginGrips({ id: 'd', type: 'IfcDoor', props: {} } as unknown as NodeDto, { view: 'v' }, d)).toEqual([]);
     expect(d.point).not.toHaveBeenCalled();
+  });
+
+  it('gives a room one in a plan only (its floor finish hatch, report #183)', async () => {
+    forgetOriginPoints();
+    const d = deps();
+    const room = { id: 'r', type: 'IfcSpace', props: {} } as unknown as NodeDto;
+    expect(hatchOriginGrips(room, { view: 's1', kind: 'section' }, d)).toEqual([]);
+    expect(d.point).not.toHaveBeenCalled();
+    hatchOriginGrips(room, { view: 'p1', kind: 'plan' }, d);
+    await flush();
+    expect(d.point).toHaveBeenCalledWith('r', 'p1');
+    expect(hatchOriginGrips(room, { view: 'p1', kind: 'plan' }, d)).toHaveLength(1);
   });
 
   it('a drop asks the engine for the origin at the point, then stores it in one command', async () => {

@@ -5388,6 +5388,14 @@ export const FR: Record<string, string> = {
   " automatic": " automatique",
   "Back to automatic: the view's origin, or the element's base for a real-size pattern": "Retour à l'automatique : l'origine de la vue ou, pour un motif en taille réelle, la base de l'élément",
   "Reset the hatch origin": "Réinitialiser l'origine des hachures",
+  // A room's floor finish hatch origin (report #183).
+  "Hatch origin, right (x)": "Origine des hachures, vers la droite (x)",
+  "Hatch origin, up (y)": "Origine des hachures, vers le haut (y)",
+  "Where the room's floor finish hatch starts in plan: right (x) and up (y) from the lowest left corner of the room's bounds, in the model's directions. Tiles start whole here": "Où commencent en plan les hachures du revêtement de sol de la pièce : vers la droite (x) et vers le haut (y) depuis le coin inférieur gauche du contour de la pièce, dans les directions du modèle. Les carreaux commencent entiers ici",
+  "Up (y) from the lowest left corner of the room's bounds, in the model's directions": "Vers le haut (y) depuis le coin inférieur gauche du contour de la pièce, dans les directions du modèle",
+  "Back to automatic: the hatch lies from the project's origin, as before": "Retour en automatique : les hachures partent de l'origine du projet, comme avant",
+  "Start the floor finish hatch at the room's lowest left corner, as this view shows it": "Commencer les hachures du revêtement de sol au coin inférieur gauche de la pièce, tel que cette vue le montre",
+  "At the corner": "Au coin",
   // Material graphics by scale and the small-scale cut (stage 2)
   "By scale": "Par échelle",
   "The first step that covers the scale wins; it changes only the fields it sets, the rest is the material's own. “From 1:100” is 1:100 and smaller scales, “to 1:50” is 1:50 and larger.": "Le premier pas qui couvre l'échelle s'applique ; il ne change que les champs qu'il définit, le reste est celui du matériau. « De 1:100 » signifie 1:100 et les échelles plus petites, « jusqu'à 1:50 » signifie 1:50 et les plus grandes.",
