@@ -330,6 +330,60 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             ? JoineryPreview3D.Of(spec, q.Model, q.Services)
             : new JsonObject { ["problem"] = "The configuration is unreadable." });
 
+        // The classification of doors and windows (forum topic 313, decision 924): categories, families and their codes, what applies to each.
+        r.Query("joineryTaxonomy", (q, a) => JoineryTaxonomy.Catalogue());
+
+        // Every door and window type's classification, for the type manager's list and its filters (decision 924).
+        r.Query("joineryStyleList", (q, a) => new JsonObject
+        {
+            ["types"] = new JsonArray([.. q.Model.Entities.Where(t => t.Class is IfcClass.DoorType or IfcClass.WindowType)
+                .Select(t => (t, spec: JoinerySpec.From(t.Attrs["spec"]))).Where(x => x.spec != null).Select(x => (JsonNode)new JsonObject
+                {
+                    ["id"] = x.t.Id, ["name"] = x.t.Name, ["kind"] = x.spec!.IsDoor ? "door" : "window", ["mark"] = x.spec.Mark,
+                    ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(x.spec, x.t.Bool("curtainDoor"))), ["own"] = x.spec.Classification != null,
+                    ["representations"] = (x.spec.Representations?.Plan?.Length ?? 0) + (x.spec.Representations?.Models?.Length ?? 0),
+                })]),
+        });
+
+        // A type's style as the type manager shows it (decision 924): its classification (its own, or worked out from its panels),
+        // its representations, and its plan at LOD 100, 200 and 300 as the representations choose it, from the symbol engine or the user's symbol.
+        r.Query("joineryStyle", (q, a) =>
+        {
+            var type = q.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.DoorType or IfcClass.WindowType } t ? t : throw new CommandException("There is no such door or window type.");
+            var spec = JinerySpecOrThrow(type.Attrs["spec"]);
+            var windowSwing = Joinery.WindowSwing(q.Model);
+            return new JsonObject
+            {
+                ["kind"] = spec.IsDoor ? "door" : "window",
+                ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(spec, type.Bool("curtainDoor"))),
+                ["own"] = spec.Classification != null,
+                ["representations"] = spec.Representations == null ? null : JsonSerializer.SerializeToNode(spec.Representations, ArchitectureJson.Default.JoineryRepresentations),
+                ["plans"] = new JsonArray([.. new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine }.Select(level =>
+                {
+                    var (strokes, chosen) = JoineryTaxonomy.PlanAt(q.Model, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing));
+                    var o = Strokes(strokes);
+                    o["lod"] = JoineryTaxonomy.LodOfLevel(level);
+                    o["name"] = chosen?.Name;
+                    o["symbol"] = chosen?.Symbol;
+                    return (JsonNode)o;
+                })]),
+            };
+        });
+
+        // A type's classification and representations (decision 924), the keys given: null takes the type's own away (its classification
+        // worked out from its panels again; Lapin's symbol at every level). One undo step; the rest of the type stays as it is.
+        r.Command("setJoineryStyle", "Door or window style", (ctx, a) =>
+        {
+            var type = ctx.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.DoorType or IfcClass.WindowType } t ? t : throw new CommandException("There is no such door or window type.");
+            var spec = JinerySpecOrThrow(type.Attrs["spec"]);
+            if (a.ContainsKey("classification")) spec = spec with { Classification = JoineryTaxonomy.Read(a["classification"], spec.IsDoor) };
+            if (a.ContainsKey("representations")) spec = spec with { Representations = JoineryTaxonomy.ReadRepresentations(ctx.Model, a["representations"]) };
+            var attrs = type.CloneAttrs();
+            attrs["spec"] = spec.ToJson();
+            ctx.Replace(type.With(attrs: attrs));
+            return null;
+        });
+
         // Bay, bow and box windows (report #60): the built-in styles, and the project's own (bayStyles on the project), saved from the configurator.
         r.Catalog("bayStyles", BayWindows.Catalog());
         r.Command("saveBayStyle", "Save bay window style", (ctx, a) =>

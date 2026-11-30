@@ -273,7 +273,11 @@ public sealed record JoinerySpec(
     /// a window's plain boards) seen under the cut from LOD 200 up (<see cref="JoinerySymbols.SillsPlan"/>); null or false: from LOD
     /// 300 only, the sills being details (decisions 404, 405), as before.
     /// </summary>
-    bool? SillsInPlan = null)
+    bool? SillsInPlan = null,
+    /// <summary>The type's classification of its own (forum topic 313, decision 924); null: the one its panels make (<see cref="JoineryTaxonomy.Derive"/>).</summary>
+    JoineryClass? Classification = null,
+    /// <summary>Its plan symbols and 3D models by level of development (decision 924); null: Lapin's symbol and body at every level.</summary>
+    JoineryRepresentations? Representations = null)
 {
     public static JoinerySpec DefaultWindow(string name = "Window") => new(
         "window", name, "W", 1.2, 1.5, 0.9,
