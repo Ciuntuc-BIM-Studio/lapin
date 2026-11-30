@@ -14,7 +14,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { Aperture, Lightbulb, X } from 'lucide-react';
+import { Aperture, Lightbulb, Maximize, X } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
@@ -2458,6 +2458,12 @@ export function Viewport3D() {
         <div className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
         </div>
+      )}
+      {!walkStart && !renderMode.on && (
+        <button type="button" className="render-button fit-button" data-testid="fit-3d-button" aria-label="Fit the model (ZE: everything)" onClick={() => useCamera.getState().api?.fit(true)}
+          title="Fit the model (ZE: everything)">
+          <Maximize size={14} />
+        </button>
       )}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (
         <button type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}

@@ -3375,6 +3375,8 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 /* The 3D view's Render button (docs/plan-render.md, S4), above the lights' readout. */
 .render-button { position: absolute; right: 12px; bottom: 72px; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
 .render-button:hover { border-color: var(--accent); color: var(--accent); }
+/* The 3D view's Fit button (report 207): the plan's "Fit the model", above Render. */
+.render-button.fit-button { bottom: 104px; padding: 4px 6px; }
 .mode-chip.render .mode-hint { font-variant-numeric: tabular-nums; }
 .render-dialog { width: min(540px, calc(100vw - 32px)); }
 .render-dialog .num { white-space: nowrap; }
