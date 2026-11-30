@@ -10760,6 +10760,7 @@ export const scenes = [
         await t.shot('lights-day', { of: '[data-testid=view3d]', pad: 0 });
         await t.page.evaluate(async (id) => (await import('/src/app/store.ts')).useUi.setState({ selected: [id], selection: id }), spot);
         await t.wait(800);
+        await propsAdvanced(t);
         t.expect(await t.page.locator('[data-testid=light-section]').count() === 1, 'a light shows its Light section');
         await t.shot('light-properties', { of: '[data-testid=light-section]', pad: 8 });
       } finally {
