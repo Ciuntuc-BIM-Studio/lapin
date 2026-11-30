@@ -8,6 +8,7 @@ import { PL, PL_PATTERNS } from './pl';
 import { PT, PT_PATTERNS } from './pt';
 import { LANGUAGES, translate, type Lang, type Language } from './index';
 import { LO, LO_PATTERNS } from './lo';
+import { LT, LT_PATTERNS } from './lt';
 import { EL, EL_PATTERNS } from './el';
 import { SV, SV_PATTERNS } from './sv';
 import { TH, TH_PATTERNS } from './th';
@@ -39,6 +40,25 @@ describe('the Lao interface', () => {
   });
 });
 
+describe('the Lithuanian interface', () => {
+  it('puts known phrases into Lithuanian, keeping their spaces, counts in their plural, and leaves the others', () => {
+    expect(translate('Wall', 'lt')).toBe('Siena');
+    expect(translate(' Floor plans ', 'lt')).toBe(' Aukštų planai ');
+    expect(translate('1 element', 'lt')).toBe('1 elementas');
+    expect(translate('22 elements', 'lt')).toBe('22 elementai');
+    expect(translate('12 elements', 'lt')).toBe('12 elementų');
+    expect(translate('Undo Move (Ctrl+Z)', 'lt')).toBe('Anuliuoti: Perkelti (Ctrl+Z)');
+    expect(translate('My own wall name', 'lt')).toBeNull();
+    expect(translate('', 'lt')).toBeNull();
+  });
+
+  it('reads a pattern with its numbers and the noun after them in its plural', () => {
+    expect(translate('3 bars', 'lt')).toBe('3 strypai');
+    expect(translate('11 bars', 'lt')).toBe('11 strypų');
+    expect(translate('4 issues', 'lt')).toBe('4 problemos');
+  });
+});
+
 describe('the Spanish interface', () => {
   it('puts known phrases into Spanish, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'es')).toBe('Muro');
@@ -64,7 +84,7 @@ describe('the Spanish interface', () => {
 
 describe('the languages', () => {
   it('are offered each named in itself, English first', () => {
-    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська']);
+    expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Română', 'Español', 'Deutsch', 'Français', 'Dansk', 'Italiano', 'Polski', 'Português', 'ພາສາລາວ', '简体中文', 'Ελληνικά', 'Svenska', 'ไทย', 'Русский', 'Українська', 'Lietuvių']);
   });
 
   it('English is the interface as written', () => {
@@ -246,7 +266,7 @@ describe('the languages', () => {
   });
 
   // German, French, Danish, Italian, Polish, Portuguese and Lao: the same phrases and patterns as Romanian and Spanish.
-  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS]];
+  const others: [Lang, string, Language['dict'], Language['patterns']][] = [['de', 'German', DE, DE_PATTERNS], ['fr', 'French', FR, FR_PATTERNS], ['da', 'Danish', DA, DA_PATTERNS], ['it', 'Italian', IT, IT_PATTERNS], ['pl', 'Polish', PL, PL_PATTERNS], ['pt', 'Portuguese', PT, PT_PATTERNS], ['lo', 'Lao', LO, LO_PATTERNS], ['el', 'Greek', EL, EL_PATTERNS], ['sv', 'Swedish', SV, SV_PATTERNS], ['th', 'Thai', TH, TH_PATTERNS], ['ru', 'Russian', RU, RU_PATTERNS], ['uk', 'Ukrainian', UK, UK_PATTERNS], ['lt', 'Lithuanian', LT, LT_PATTERNS]];
   const ends = (s: string) => s.trim().match(/[…:.?]$/)?.[0] ?? '';
   for (const [lang, name, dict, patterns] of others) {
     it(`${name} has every phrase Romanian has, and no other, each ending as the English does`, () => {
