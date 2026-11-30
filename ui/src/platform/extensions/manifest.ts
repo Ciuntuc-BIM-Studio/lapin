@@ -67,7 +67,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
  * Who may publish an extension module (docs/plan-extension-modules.md §4.1): GitHub accounts the maintainer lists, matched
  * with author.github. The same list is in lapin-extensions' tools/lib.mjs.
  */
-export const MODULE_AUTHORS: readonly string[] = ['Ciuntuc-BIM-Studio'];
+export const MODULE_AUTHORS: readonly string[] = ['Ciuntuc-BIM-Studio', 'bau-tech'];
 
 /**
  * The interface's languages besides English (ui/src/i18n): an extension module with an interface half ships one phrase table
