@@ -143,16 +143,16 @@ public static class ConcreteMembers
         var asl = vs.Mz >= 0 ? bottom : top;
         var (vrdc, k, vmin) = ConcreteDesign.VRdc(m.B, d, asl, c);
         var st = ConcreteDesign.Stirrups(vEd, m.B, d, c);
-        var vMax1 = ConcreteDesign.VRdMax(m.B, d, 1, c);
+        var vMax1 = ConcreteDesign.VRdMax(m.B, d, c.Ndp.CotThetaMin, c);
         if (st is { } s1)
         {
             var asws = vEd <= vrdc ? s1.AswSMin : s1.AswS;
             need[3] = Math.Max(need[3], asws);
             yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.2.2", vEd / vMax1,
                 [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(asws), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
-                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "") + "Utilisation: VEd over VRd,max at cot θ = 1. Torsion not checked.") { X = vs.X };
+                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "") + "Utilisation: VEd over VRd,max. Torsion not checked.") { X = vs.X };
         }
-        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max (cot θ = 1)", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
+        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
         if (Math.Abs(f.Tension) > 0.1 * m.Ac * c.Fcd || f.Compression > 0.1 * m.Ac * c.Fcd)
             yield return new Check("concrete.axial", "Axial force in a beam", N, 0, [new("N", Math.Max(f.Tension, f.Compression), "kN")], "The beam carries an axial force over 0.1 Ac fcd: check it as a column.", false);
     }
@@ -222,7 +222,7 @@ public static class ConcreteMembers
         // Shear in a column: the larger of the two directions with the minimum stirrups.
         var vEd = Math.Max(f.MaxAbs(1), f.MaxAbs(2));
         var d = m.H - c.Edge;
-        var vMax1 = ConcreteDesign.VRdMax(Math.Min(m.B, m.H), d, 1, c);
+        var vMax1 = ConcreteDesign.VRdMax(Math.Min(m.B, m.H), d, c.Ndp.CotThetaMin, c);
         if (ConcreteDesign.Stirrups(vEd, Math.Min(m.B, m.H), d, c) is { } st)
         {
             need[3] = Math.Max(need[3], st.AswS);

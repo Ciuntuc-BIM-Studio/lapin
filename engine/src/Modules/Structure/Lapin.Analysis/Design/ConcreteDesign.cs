@@ -89,7 +89,7 @@ public static class ConcreteDesign
 
     /// <summary>
     /// The stirrups (6.2.3) for VEd (kN): Asw/s (m²/m) at the largest cot θ in the profile's range (1 to 2.5 recommended) for
-    /// which VEd ≤ VRd,max, z = 0.9 d; null when VEd is over VRd,max even at cot θ = 1. ρw,min = 0.08 √fck/fyk (9.5N) gives the least.
+    /// which VEd ≤ VRd,max, z = 0.9 d; null when VEd is over VRd,max even at the profile's least cot θ. ρw,min = 0.08 √fck/fyk (9.5N) gives the least.
     /// </summary>
     public static (double AswS, double CotTheta, double VRdMax, double AswSMin)? Stirrups(double vEd, double bw, double d, ConcreteValues c)
     {
