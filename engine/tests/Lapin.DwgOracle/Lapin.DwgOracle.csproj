@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dev-only oracle for the DWG reader (docs/plan-dwg.md, "Spike results"): reads the same files with
+    ACadSharp (MIT, NuGet) and with Lapin's DwgReader and compares entity counts per type and per layer.
+    Never shipped: not in Lapin.slnx, not referenced by the host or any module (check:licenses scans those).
+    Build it (dotnet build -c Release in this folder), then run bin/Release/net10.0/Lapin.DwgOracle.dll with:
+      <folders or .dwg files>     the gate table (AC1018, AC1024, AC1027, AC1032 files)
+      one <file.dwg> [n]          what the reader made of one file
+      gen <dxf folder> <out>    small DWGs written by ACadSharp (synthetic, and DXF samples converted)
+      big <out>                 a large drawing (335 000 entities) as DWG and DXF, for timing
+      time <files>              DwgReader, DxfReader and ACadSharp timings
+      fuzz <folder> <seed> <n>  damaged copies: read or refused, never another exception
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS8602;CS8604</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ACadSharp" Version="3.8.35" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Platform/Lapin.Drawing/Lapin.Drawing.csproj" />
+  </ItemGroup>
+</Project>

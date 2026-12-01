@@ -666,16 +666,22 @@ public static class DxfReader
     static IEnumerable<DxfText> MText(Raw r)
     {
         var body = string.Concat(r.Pairs.Where(p => p.Code == 3).Select(p => p.Value)) + (Str(r, 1) ?? "");
-        var h = Num(r, 40) ?? 0;
+        var rot = Num(r, 50) ?? (Num(r, 11) is { } dx ? Math.Atan2(Num(r, 21) ?? 0, dx) * 180 / Math.PI : 0);
+        return MTextRecords(Pt(r, 10), Num(r, 40) ?? 0, rot, body, Int(r, 71) ?? 1, Num(r, 44) ?? 1, Mirrored(r)).Select(t => With(r, t));
+    }
+
+    /// <summary>
+    /// An MTEXT's lines as texts, laid out from its anchor, height, rotation (°), attachment (1–9) and line spacing
+    /// factor; shared by the DXF and DWG readers so both give the same records.
+    /// </summary>
+    internal static IEnumerable<DxfText> MTextRecords(Vec2 at, double h, double rot, string body, int attach, double spacingFactor, bool mirrored)
+    {
         if (h <= 0) yield break;
         var lines = MTextLines(body);
         if (lines.Count == 0) yield break;
-        var at = Pt(r, 10);
-        var rot = Num(r, 50) ?? (Num(r, 11) is { } dx ? Math.Atan2(Num(r, 21) ?? 0, dx) * 180 / Math.PI : 0);
-        var attach = Int(r, 71) ?? 1;
-        var spacing = h * 5.0 / 3 * (Num(r, 44) ?? 1);
+        var spacing = h * 5.0 / 3 * spacingFactor;
         var (ha, va) = ((attach - 1) % 3, (attach - 1) / 3); // 0 left/1 centre/2 right; 0 top/1 middle/2 bottom
-        if (Mirrored(r)) { at = at with { X = -at.X }; rot = 180 - rot; }
+        if (mirrored) { at = at with { X = -at.X }; rot = 180 - rot; }
         var up = new Vec2(-Math.Sin(rot * Math.PI / 180), Math.Cos(rot * Math.PI / 180));
         // The first line's top sits at the anchor for a top attachment; the block hangs from it, is centred on it, or stands on it.
         var height = (lines.Count - 1) * spacing + h;
@@ -683,7 +689,7 @@ public static class DxfReader
         for (var i = 0; i < lines.Count; i++)
         {
             if (lines[i].Length == 0) continue;
-            yield return With(r, new DxfText(top - up * (i * spacing + h), h, rot, lines[i], ha, 1));
+            yield return new DxfText(top - up * (i * spacing + h), h, rot, lines[i], ha, 1);
         }
     }
 

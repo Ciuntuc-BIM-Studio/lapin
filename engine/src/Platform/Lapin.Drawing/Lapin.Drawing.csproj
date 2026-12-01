@@ -10,6 +10,10 @@
     <EmbeddedResource Include="MaterialStandards/*.json" LogicalName="Lapin.Drawing.MaterialStandards.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The DWG reader's bit codes, decompression and checks are tested directly. -->
+    <InternalsVisibleTo Include="Lapin.Engine.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../Model/Lapin.Model/Lapin.Model.csproj" />
     <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" />
   </ItemGroup>
