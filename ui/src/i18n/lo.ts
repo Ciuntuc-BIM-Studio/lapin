@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "ພື້ນຜິວ 3D", "into the model": "ເຂົ້າໃນແບບຈຳລອງ",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "ອົງປະກອບ 3DFACE, ຕາໜ່າງ polyface ແລະ polygon ແລະ ອົງປະກອບ MESH ເປັນການອ້າງອີງໃນແບບຈຳລອງ ຢູ່ຊັ້ນອາຄານຂອງມຸມມອງ: ໜຶ່ງຕໍ່ເລເຢີສຳລັບໜ້າ 3D, ໜຶ່ງຕໍ່ຕາໜ່າງ ເມື່ອມີໜ້ອຍ; ເລືອກ, ຍ້າຍ, ເຊື່ອງ, ເຫັນໃນ 3D ແລະ ໃນຕາຕະລາງ, ເປັນສີຂອງເລເຢີ",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "ຄອນກຣີດເສີມເຫຼັກ",
   "Aerated concrete blocks": "ບລັອກຄອນກຣີດມວນເບົາ",
@@ -8185,6 +8188,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `ໜ້າ 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `ຕາໜ່າງ: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `ປະໄວ້: ${m[1]}. ນີ້ແມ່ນວັດຖຸແຂງ ແລະ ພື້ນຜິວ ACIS ທີ່ Lapin ບໍ່ອ່ານ; ບັນທຶກພວກມັນເປັນຕາໜ່າງໃນໂປຣແກຣມ CAD (MESHSMOOTH, ຫຼື ສົ່ງອອກເປັນ OBJ ຫຼື STL) ເພື່ອນຳເຂົ້າ.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} ບໍ່ຖືກຕິດຕັ້ງ: Lapin Extensions ໄດ້ຖອນເວີຊັນນີ້ໃນວັນທີ ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `ບັນທຶກຊຸດເຜີຍແຜ່ ${m[1]} ແລ້ວ.`],

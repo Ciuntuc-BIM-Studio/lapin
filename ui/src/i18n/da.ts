@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "3D-overflader", "into the model": "i modellen",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, polyface- og polygonnet samt MESH-objekter som referencer i modellen på visningens etage: én pr. lag for 3D-fladerne, én pr. net så længe de er få; kan vælges, flyttes, skjules, ses i 3D og i skemaer, i lagets farve",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Armeret beton",
   "Aerated concrete blocks": "Porebetonblokke",
@@ -8128,6 +8131,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `3D-flader: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Net: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Udeladt: ${m[1]}. Det er ACIS-solider og -flader, som Lapin ikke læser; gem dem som net i CAD-programmet (MESHSMOOTH, eller eksportér til OBJ eller STL) for at hente dem ind.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} installeres ikke: Lapin Extensions trak denne version tilbage den ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Gemte publiceringssættet ${m[1]}.`],

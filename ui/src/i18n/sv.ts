@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "3D-ytor", "into the model": "in i modellen",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, polyface- och polygonnät samt MESH-objekt som referenser i modellen på vyns våningsplan: en per lager för 3D-ytorna, en per nät så länge de är få; kan markeras, flyttas, döljas, syns i 3D och i förteckningar, i lagrets färg",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Armerad betong",
   "Aerated concrete blocks": "Lättbetongblock",
@@ -14248,6 +14251,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `3D-ytelement: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Nät: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Utelämnade: ${m[1]}. Det är ACIS-solider och -ytor, som Lapin inte läser; spara dem som nät i CAD-programmet (MESHSMOOTH, eller exportera till OBJ eller STL) för att ta in dem.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `”${m[1]}” ${m[2]} installeras inte: Lapin Extensions återkallade den här versionen den ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Sparade publiceringsuppsättningen ${m[1]}.`],

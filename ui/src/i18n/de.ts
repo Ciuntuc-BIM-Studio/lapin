@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "3D-Oberflächen", "into the model": "ins Modell",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, Polyface- und Polygonnetze sowie MESH-Objekte als Referenzen im Modell auf dem Geschoss der Ansicht: eine pro Layer für die 3D-Flächen, eine pro Netz, solange es wenige sind; auswählbar, verschiebbar, ausblendbar, in 3D und in Listen sichtbar, in der Farbe des Layers",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Stahlbeton",
   "Aerated concrete blocks": "Porenbetonsteine",
@@ -8091,6 +8094,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "über 0.3, nicht zulässig: das Tragwerk versteifen.",
 };
 export const DE_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `3D-Flächen: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Netze: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Ausgelassen: ${m[1]}. Das sind ACIS-Volumenkörper und -Flächen, die Lapin nicht liest; speichern Sie sie im CAD-Programm als Netze (MESHSMOOTH, oder Export nach OBJ oder STL), um sie zu importieren.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}“ ${m[2]} wird nicht installiert: Lapin Extensions hat diese Version am ${m[3]} zurückgezogen: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Veröffentlichungssatz ${m[1]} gespeichert.`],

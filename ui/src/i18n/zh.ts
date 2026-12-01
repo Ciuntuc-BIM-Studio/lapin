@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "三维曲面", "into the model": "导入模型",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE、多面网格、多边形网格和 MESH 实体，作为模型中的参照放在视图所在楼层：三维面每个图层一个，网格较少时每个网格一个；可选择、移动、隐藏，在三维和明细表中可见，使用图层颜色",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "钢筋混凝土",
   "Aerated concrete blocks": "加气混凝土砌块",
@@ -8127,6 +8130,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `三维面: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `网格: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `已略过：${m[1]}。这些是 Lapin 不读取的 ACIS 实体和曲面；请在 CAD 程序中将其另存为网格（MESHSMOOTH，或导出为 OBJ 或 STL）后再导入。`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `“${m[1]}” ${m[2]} 未安装：Lapin Extensions 已于 ${m[3]} 撤回此版本：${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `已保存出图集 ${m[1]}。`],

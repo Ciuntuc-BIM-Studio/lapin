@@ -6,7 +6,7 @@ vi.mock('../../engine/session', () => ({ engine: { call: vi.fn() } }));
 vi.mock('../../engine/client', () => ({ LONG_TIMEOUT_MS: 600_000 }));
 
 import { engine } from '../../engine/session';
-import { NO_ANSWER, readDxfInfo } from './dxfInfo';
+import { NO_ANSWER, readDxfInfo, surfaceCounts } from './dxfInfo';
 
 const call = engine.call as unknown as ReturnType<typeof vi.fn>;
 
@@ -49,4 +49,27 @@ describe('what the dialog says, in every language', () => {
     }
     // Loading every language takes about 5 s on a busy machine, the default limit.
   }, 30000);
+
+  it('translates the 3D surfaces line, its counts and the note on ACIS solids', async () => {
+    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
+    await loadAllLanguages();
+    const phrases = [
+      '3D surfaces', 'into the model',
+      '3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view\'s storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer\'s colour',
+    ];
+    const note = 'Left out: 2 3DSOLID, 1 REGION. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program (MESHSMOOTH, or export to OBJ or STL) to bring them in.';
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      for (const p of phrases) expect(translate(p, id), `${id}: ${p}`).toBeTruthy();
+      expect(translate('3D faces: 12', id), id).toContain('12');
+      expect(translate('Meshes: 3', id), id).toContain('3');
+      expect(translate(note, id), id).toContain('2 3DSOLID, 1 REGION');
+    }
+  }, 30000);
+});
+
+describe('the summary’s surfaces', () => {
+  it('counts the 3D faces and the meshes, none when the file has none', () => {
+    expect(surfaceCounts({ lines: 4, faces3d: 120, meshes: 2 })).toEqual({ faces3d: 120, meshes: 2 });
+    expect(surfaceCounts({ lines: 4 })).toEqual({ faces3d: 0, meshes: 0 });
+  });
 });

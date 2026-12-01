@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "3D paviršiai", "into the model": "į modelį",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE objektai, daugiasienių ir daugiakampių tinklai bei MESH objektai kaip nuorodos modelyje vaizdo aukšte: viena sluoksniui 3D sienoms, po vieną tinklui, kol jų nedaug; žymimi, perkeliami, slepiami, matomi 3D ir žiniaraščiuose, sluoksnio spalva",
   "Reinforced concrete": "Gelžbetonis",
   "Aerated concrete blocks": "Akyto betono blokeliai",
   "Stone": "Akmuo",
@@ -14208,6 +14211,10 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `3D sienos: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Tinklai: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Praleista: ${m[1]}. Tai ACIS kietieji kūnai ir paviršiai, kurių Lapin neskaito; išsaugokite juos kaip tinklus CAD programoje (MESHSMOOTH arba eksportuokite į OBJ ar STL), kad importuotumėte.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} neįdiegtas: Lapin Extensions atšaukė šią versiją ${m[3]}: ${m[4]}`],
   [/^Saved the publish set (.+)\.$/, (m) => `Publikavimo rinkinys ${m[1]} išsaugotas.`],
   [/^Exported (\d+) files into (.+)\.$/, (m) => `Eksportuota failų: ${m[1]}, į ${m[2]}.`],

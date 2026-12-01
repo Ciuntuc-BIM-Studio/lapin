@@ -27,6 +27,13 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
     public double Factor => Math.Sqrt(Math.Abs(Det));
     /// <summary>Where the x axis points after it (°).</summary>
     public double AngleDeg => Math.Atan2(C, A) * 180 / Math.PI;
+    /// <summary>The transform undone (one that does not flatten the plane).</summary>
+    public Affine Inverse()
+    {
+        var det = Det;
+        var (a, b, c, d) = (D / det, -B / det, -C / det, A / det);
+        return new(a, b, c, d, -(a * Tx + b * Ty), -(c * Tx + d * Ty));
+    }
 }
 
 /// <summary>
@@ -35,7 +42,8 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
 /// </summary>
 public sealed record DxfImportOptions(string ViewId, double? UnitFactor = null, Vec2 At = default, double RotationDeg = 0, bool? Flip = null, double Scale = 1,
     HashSet<string>? Layers = null, string? LayerPrefix = null, bool Texts = true, bool Hatches = true, string Dimensions = "native",
-    bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false);
+    bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false,
+    bool Surfaces = true);
 
 /// <summary>
 /// A DXF brought into a view as Lapin's own drafting: its layers as drafting
@@ -98,11 +106,13 @@ public static class DxfImport
         if (!(scale > 0)) throw new CommandException("The scale factor must be positive.");
         // As a link (Manage → Links): read-only, kept with the options it came with so it can be read again from its path.
         var raw = new JsonObject();
-        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
+        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
         return new DxfImportOptions(viewId, units, at, Json.Number(a["rotation"]) ?? 0, flip, scale, layers, ((string?)a["layerPrefix"])?.Trim() is { Length: > 0 } pre ? pre : null, B(a["texts"], true), B(a["hatches"], true), dims,
             B(a["link"], false) || (string?)a["linkId"] != null, (string?)a["linkId"], (string?)a["path"], raw, B(a["joinDimensions"], true), B(a["map"], false),
             // The file's blocks as symbols of the project, each insert an instance (docs/plan-user-extensibility.md §3.2); else exploded, as always.
-            (string?)a["blocks"] == "symbols");
+            (string?)a["blocks"] == "symbols",
+            // The 3D faces and meshes into the model as references (docs/dxf-import.md, 3D surfaces); false leaves them out.
+            B(a["surfaces"], true));
     }
 
     /// <summary>Whether a view mirrors an imported drawing: a section or elevation looking towards −X or −Y does; a plan never.</summary>
@@ -228,6 +238,7 @@ public static class DxfImport
         DxfSolid s => s.Pts,
         DxfDimension d => [d.P13, d.P14, d.DefPoint],
         DxfLeader l => l.Pts,
+        DxfSurface s => s.Vertices.Select(v => new Vec2(v.X, v.Y)),
         _ => [],
     };
 
@@ -299,7 +310,8 @@ public static class DxfImport
             var kind = p.Entity switch
             {
                 DxfLine => "lines", DxfPolyline => "polylines", DxfCircle => "circles", DxfArc => "arcs", DxfEllipse => "ellipses", DxfSpline => "splines",
-                DxfText => "texts", DxfHatch => "hatches", DxfSolid => "solids", DxfDimension => "dimensions", DxfLeader => "leaders", _ => "other",
+                DxfText => "texts", DxfHatch => "hatches", DxfSolid => "solids", DxfDimension => "dimensions", DxfLeader => "leaders",
+                DxfSurface { Kind: DxfSurface.Face3d } => "faces3d", DxfSurface => "meshes", _ => "other",
             };
             counts[kind] = counts.GetValueOrDefault(kind) + 1;
             perLayer[p.Layer] = perLayer.GetValueOrDefault(p.Layer) + 1;
@@ -369,6 +381,9 @@ public static class DxfImport
         public int Shapes, Hatches, Texts, Dimensions, Symbols, Instances;
 
         public void PutInstance(Entity e) { Put(e); Instances++; }
+
+        /// <summary>A model element the import made (a surface's reference): the link's or the import's, as the drawing is.</summary>
+        public void PutElement(Entity e) => Put(e);
 
         /// <summary>A block's entity drawn as drafting (lines, polylines, circles, arcs, ellipses, splines, texts, hatches, solids), for a symbol to read.</summary>
         public void EmitBasic(Placed p)
@@ -643,6 +658,8 @@ public static class DxfImport
         var inserts = o.BlocksAsSymbols && !o.Map ? BlockSymbols(ctx, doc, o, view, run, factor, flip, root) : [];
         var walked = inserts.Count == 0 ? Walk(doc, root)
             : Walk(doc, [.. doc.Entities.Where(e => !inserts.Contains(e)), .. doc.Entities.OfType<DxfInsert>().Where(inserts.Contains).SelectMany(i => i.Attribs)], root, null, null, new Stack<string>());
+        // The 3D faces and meshes, gathered as the walk meets them and made into the model's references once it is done.
+        var surfaces = new List<(Placed P, string Layer)>();
         foreach (var p in walked) Emit(p);
         void Emit(Placed p)
         {
@@ -728,12 +745,26 @@ public static class DxfImport
                     else run.Skip($"dimension (kind {d.Kind})");
                     break;
                 }
+                case DxfSurface s:
+                    if (!o.Surfaces) { run.Skip(s.Kind); break; }
+                    surfaces.Add((p, layer));
+                    break;
                 default:
                     run.Skip(p.Entity.GetType().Name);
                     break;
             }
         }
+        // In a plan the surfaces stand where the drawing does (its origin, turn, factor, or the map); a section's or an
+        // elevation's frame is the view's own plane, so there they stand by the file's coordinates alone, in metres.
+        var plan = view.Str("kind") is null or "plan";
+        var surfaceRoot = plan ? root : Affine.Scale(factor * o.Scale, factor * o.Scale);
+        var made = Surfaces(ctx, view, doc, run, surfaces, plan ? null : root.Inverse().Then(surfaceRoot), factor * o.Scale, fileName);
         run.Finish();
+        // What Lapin does not read, said once: ACIS bodies (3DSOLID, BODY, REGION, the SURFACE family) are counted as skipped.
+        var notes = new JsonArray();
+        var acis = run.Skipped.Where(kv => Acis.Contains(kv.Key)).ToList();
+        if (acis.Count > 0)
+            notes.Add((JsonNode)$"Left out: {string.Join(", ", acis.Select(kv => $"{kv.Value} {kv.Key}"))}. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program (MESHSMOOTH, or export to OBJ or STL) to bring them in.");
         return new JsonObject
         {
             ["file"] = fileName,
@@ -744,7 +775,171 @@ public static class DxfImport
             ["skipped"] = new JsonObject(run.Skipped.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
             ["units"] = DxfUnits.Name(factor), ["unitsGuessed"] = guessed, ["flipped"] = flip, ["linkId"] = link?.Id, ["importId"] = importId,
             ["symbols"] = run.Symbols, ["instances"] = run.Instances,
+            ["surfaces"] = made.ToJson(), ["notes"] = notes,
         };
+    }
+
+    // ------------------------------------------------------------ 3D surfaces
+
+    /// <summary>The ACIS entities a DXF may hold (solids, regions and the SURFACE family), which Lapin does not read.</summary>
+    static readonly HashSet<string> Acis = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "3DSOLID", "BODY", "REGION", "SURFACE", "PLANESURFACE", "EXTRUDEDSURFACE", "LOFTEDSURFACE", "REVOLVEDSURFACE", "SWEPTSURFACE", "NURBSURFACE",
+    };
+
+    /// <summary>
+    /// Past this many meshes (polyface, polygon, MESH) in one import they are merged per layer, as the 3D faces always are.
+    /// Under it each is an element of its own (an exported model writes one mesh an object: a chair, a wall); past it the
+    /// file is a surface cut in pieces (a terrain's tiles), and a thousand elements a layer would be noise in the browser
+    /// and in schedules, while one reference a layer is drawn, hidden and moved as one.
+    /// </summary>
+    public const int MeshesApart = 500;
+
+    /// <summary>Corners closer than this (m) are one: 0.01 mm, as a mesh import welds them (<c>MeshMath.WeldDigits</c>).</summary>
+    const double WeldStep = 1e-5;
+
+    /// <summary>What the surfaces brought: the DXF entities read, the faces and triangles made, the elements.</summary>
+    sealed record SurfaceCounts(int Faces3d, int Meshes, int Faces, int Triangles, int Elements, int Degenerate)
+    {
+        public JsonObject ToJson() => new()
+        {
+            ["faces3d"] = Faces3d, ["meshes"] = Meshes, ["faces"] = Faces, ["triangles"] = Triangles, ["elements"] = Elements, ["degenerate"] = Degenerate,
+        };
+    }
+
+    /// <summary>One colour of an element's body: its corners welded as they come, and its triangles.</summary>
+    sealed class SurfacePart(string name, string color)
+    {
+        public readonly string Name = name, Color = color;
+        public readonly List<Vec3> Vertices = [];
+        public readonly List<(int A, int B, int C)> Triangles = [];
+        readonly Dictionary<(long, long, long), int> _weld = [];
+
+        public int Add(Vec3 p)
+        {
+            var key = ((long)Math.Round(p.X / WeldStep), (long)Math.Round(p.Y / WeldStep), (long)Math.Round(p.Z / WeldStep));
+            if (!_weld.TryGetValue(key, out var i)) { i = Vertices.Count; Vertices.Add(p); _weld[key] = i; }
+            return i;
+        }
+    }
+
+    /// <summary>An element to be: its name, its DXF layer, its drafting layer, its parts by colour.</summary>
+    sealed class SurfaceElement(string name, string dxfLayer, string layer)
+    {
+        public readonly string Name = name, DxfLayer = dxfLayer, Layer = layer;
+        public readonly Dictionary<string, SurfacePart> Parts = [];
+    }
+
+    /// <summary>
+    /// The 3D faces and meshes as the model's references (decision 959): each an IfcBuildingElementProxy drawn from its stored
+    /// body (<see cref="StoredBodies"/>: world metres, welded corners, triangles), on the view's storey (a section's or an
+    /// elevation's: the lowest), selected, moved, copied, hidden and scheduled like a mesh import's. The 3D faces of a layer
+    /// are one element; meshes one each while there are at most <see cref="MeshesApart"/>, else merged per layer too. A face
+    /// keeps its corners: a triangle as it is, a quad split along its shorter diagonal, a larger polygon (a MESH's) by the
+    /// triangulator, so a flat quad draws as one face (the 3D view draws folds of more than 20° and open edges, never a flat
+    /// diagonal). Its colour is the entity's own, else its DXF layer's. <paramref name="local"/>: for a section or an elevation,
+    /// what takes a placed entity's frame (through the view's plane) back to the model's.
+    /// </summary>
+    static SurfaceCounts Surfaces(ICommandContext ctx, Entity view, DxfDocument doc, Run run, List<(Placed P, string Layer)> surfaces, Affine? local, double zScale, string fileName)
+    {
+        if (surfaces.Count == 0) return new(0, 0, 0, 0, 0, 0);
+        var meshCount = surfaces.Count(s => ((DxfSurface)s.P.Entity).Kind != DxfSurface.Face3d);
+        var apart = meshCount <= MeshesApart;
+        var elements = new Dictionary<string, SurfaceElement>(StringComparer.OrdinalIgnoreCase);
+        var order = new List<SurfaceElement>();
+        var meshNo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        int faces3d = 0, meshes = 0, faces = 0, triangles = 0, degenerate = 0;
+        var corners = new List<int>(8);
+        foreach (var (p, layer) in surfaces)
+        {
+            var s = (DxfSurface)p.Entity;
+            string key;
+            if (s.Kind == DxfSurface.Face3d) { faces3d++; key = "\u0000" + p.Layer; }
+            else
+            {
+                meshes++;
+                if (apart) { var n = meshNo[p.Layer] = meshNo.GetValueOrDefault(p.Layer) + 1; key = $"\u0001{p.Layer}\u0001{n}"; }
+                else key = "\u0000" + p.Layer;
+            }
+            if (!elements.TryGetValue(key, out var element))
+            {
+                var name = key[0] == '\u0001' ? $"{p.Layer} mesh {meshNo[p.Layer]}" : p.Layer;
+                elements[key] = element = new SurfaceElement(name, p.Layer, layer);
+                order.Add(element);
+            }
+            var color = p.Color ?? doc.Layers.GetValueOrDefault(p.Layer)?.Color ?? "#c9ced6";
+            if (!element.Parts.TryGetValue(color, out var part)) element.Parts[color] = part = new SurfacePart(element.Layer, color);
+            var f = local is { } back ? p.Frame.Then(back) : p.Frame;
+            var flips = f.Flips;
+            var at = new int[s.Vertices.Count];
+            for (var i = 0; i < at.Length; i++)
+            {
+                var v = s.Vertices[i];
+                var q = f.Apply(new Vec2(v.X, v.Y));
+                at[i] = part.Add(new Vec3(q.X, q.Y, v.Z * zScale));
+            }
+            foreach (var face in s.Faces)
+            {
+                corners.Clear();
+                foreach (var c in face) if (corners.Count == 0 || corners[^1] != at[c]) corners.Add(at[c]);
+                while (corners.Count > 1 && corners[0] == corners[^1]) corners.RemoveAt(corners.Count - 1);
+                if (corners.Count < 3 || (corners.Count == 3 && Area2(part.Vertices, corners[0], corners[1], corners[2]) < 1e-18)) { degenerate++; continue; }
+                // A mirror (a negative scale, a view's flip) turns the winding inside out: put back.
+                if (flips) corners.Reverse();
+                var before = part.Triangles.Count;
+                Tessellate(part, corners);
+                if (part.Triangles.Count == before) { degenerate++; continue; }
+                faces++;
+                triangles += part.Triangles.Count - before;
+            }
+        }
+        var storey = view.Str("storeyId") is { } sid && ctx.Model.Get(sid) is { Class: IfcClass.BuildingStorey } own ? own : Spatial.EnsureStorey(ctx);
+        var made = 0;
+        foreach (var element in order)
+        {
+            var parts = element.Parts.Values.Where(x => x.Triangles.Count > 0).ToList();
+            if (parts.Count == 0) continue;
+            var attrs = new JsonObject
+            {
+                [StoredBodies.Key] = StoredBodies.Write(parts.Select(x => (x.Name, x.Color, (IReadOnlyList<Vec3>)x.Vertices, (IReadOnlyList<(int A, int B, int C)>)x.Triangles))),
+                ["source"] = fileName, ["dxfLayer"] = element.DxfLayer, ["layer"] = element.Layer,
+            };
+            var e = new Entity(ctx.NewId(), IfcClass.BuildingElementProxy, element.Name, attrs);
+            run.PutElement(e);
+            Spatial.Contain(ctx, storey.Id, e.Id);
+            made++;
+        }
+        return new(faces3d, meshes, faces, triangles, made, degenerate);
+    }
+
+    /// <summary>Twice a triangle's area, squared (m⁴).</summary>
+    static double Area2(List<Vec3> v, int a, int b, int c) => Vec3.Cross(v[b] - v[a], v[c] - v[a]) is var n ? Vec3.Dot(n, n) : 0;
+
+    /// <summary>A face's triangles: a triangle as it is, a quad along its shorter diagonal, a larger polygon by the triangulator (fanned when it cannot).</summary>
+    static void Tessellate(SurfacePart part, List<int> c)
+    {
+        var v = part.Vertices;
+        void Tri(int a, int b, int d) { if (Area2(v, a, b, d) > 1e-18) part.Triangles.Add((a, b, d)); }
+        switch (c.Count)
+        {
+            case 3: Tri(c[0], c[1], c[2]); return;
+            case 4:
+                if ((v[c[2]] - v[c[0]]).Length <= (v[c[3]] - v[c[1]]).Length) { Tri(c[0], c[1], c[2]); Tri(c[0], c[2], c[3]); }
+                else { Tri(c[1], c[2], c[3]); Tri(c[1], c[3], c[0]); }
+                return;
+        }
+        // Newell's normal: the polygon's own side, whatever its shape.
+        var n = new Vec3(0, 0, 0);
+        for (var i = 0; i < c.Count; i++)
+        {
+            var (p, q) = (v[c[i]], v[c[(i + 1) % c.Count]]);
+            n += new Vec3((p.Y - q.Y) * (p.Z + q.Z), (p.Z - q.Z) * (p.X + q.X), (p.X - q.X) * (p.Y + q.Y));
+        }
+        List<(int A, int B, int C)> tris = [];
+        if (n.Length > 1e-12)
+            try { tris = Triangulator.Face(v, [.. c], null, n.Normalized()); } catch (InvalidOperationException) { tris = []; }
+        if (tris.Count == 0) for (var i = 1; i + 1 < c.Count; i++) tris.Add((c[0], c[i], c[i + 1]));
+        foreach (var (a, b, d) in tris) Tri(a, b, d);
     }
 
     /// <summary>

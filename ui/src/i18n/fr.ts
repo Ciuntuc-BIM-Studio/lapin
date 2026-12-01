@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Surfaces 3D", "into the model": "dans le modèle",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entités 3DFACE, maillages polyface et polygonaux et entités MESH, comme références dans le modèle, au niveau de la vue : une par calque pour les faces 3D, une par maillage tant qu'ils sont peu nombreux ; sélectionnées, déplacées, masquées, visibles en 3D et dans les nomenclatures, dans la couleur du calque",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Béton armé",
   "Aerated concrete blocks": "Blocs de béton cellulaire",
@@ -8095,6 +8098,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "au-delà de 0.3, non admis : rigidifiez la structure.",
 };
 export const FR_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Faces 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Maillages: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Laissés de côté : ${m[1]}. Ce sont des solides et surfaces ACIS, que Lapin ne lit pas ; enregistrez-les en maillages dans le logiciel de CAO (MESHSMOOTH, ou export en OBJ ou STL) pour les importer.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `« ${m[1]} » ${m[2]} n’est pas installée : Lapin Extensions a retiré cette version le ${m[3]} : ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Jeu de publication ${m[1]} enregistré.`],

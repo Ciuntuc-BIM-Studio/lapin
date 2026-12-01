@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Τρισδιάστατες επιφάνειες", "into the model": "στο μοντέλο",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Οντότητες 3DFACE, πλέγματα polyface και πολυγωνικά και οντότητες MESH, ως αναφορές στο μοντέλο στον όροφο της όψης: μία ανά στρώση για τις τρισδιάστατες έδρες, μία ανά πλέγμα όσο είναι λίγα· επιλέγονται, μετακινούνται, κρύβονται, φαίνονται σε 3D και στους πίνακες, στο χρώμα της στρώσης",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Οπλισμένο σκυρόδεμα",
   "Aerated concrete blocks": "Τσιμεντόλιθοι κυψελωτού σκυροδέματος",
@@ -14248,6 +14251,10 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Τρισδιάστατες έδρες: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Πλέγματα: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Παραλείφθηκαν: ${m[1]}. Είναι στερεά και επιφάνειες ACIS, που το Lapin δεν διαβάζει· αποθηκεύστε τα ως πλέγματα στο πρόγραμμα CAD (MESHSMOOTH, ή εξαγωγή σε OBJ ή STL) για να τα εισαγάγετε.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} δεν εγκαθίσταται: το Lapin Extensions απέσυρε αυτή την έκδοση στις ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Αποθηκεύτηκε το σύνολο δημοσίευσης ${m[1]}.`],

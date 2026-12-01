@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "3D-поверхні", "into the model": "у модель",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Об’єкти 3DFACE, багатогранні та полігональні сітки й об’єкти MESH як посилання в моделі на поверсі виду: одне на шар для 3D-граней, одне на сітку, поки їх небагато; виділяються, переміщуються, приховуються, видимі в 3D і в специфікаціях, у кольорі шару",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Залізобетон",
   "Aerated concrete blocks": "Газобетонні блоки",
@@ -14235,6 +14238,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `3D-грані: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Сітки: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Пропущено: ${m[1]}. Це тіла й поверхні ACIS, які Lapin не читає; збережіть їх як сітки в CAD-програмі (MESHSMOOTH або експорт в OBJ чи STL), щоб імпортувати.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} не встановлюється: Lapin Extensions відкликав цю версію ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Набір публікації ${m[1]} збережено.`],

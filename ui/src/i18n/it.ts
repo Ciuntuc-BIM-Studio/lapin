@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Superfici 3D", "into the model": "nel modello",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entità 3DFACE, mesh polyface e poligonali ed entità MESH, come riferimenti nel modello al piano della vista: uno per layer per le facce 3D, uno per mesh finché sono poche; si selezionano, spostano, nascondono, si vedono in 3D e negli abachi, nel colore del layer",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Calcestruzzo armato",
   "Aerated concrete blocks": "Blocchi in calcestruzzo cellulare",
@@ -8093,6 +8096,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "oltre 0.3, non ammesso: irrigidisci la struttura.",
 };
 export const IT_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Facce 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Mesh: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Tralasciati: ${m[1]}. Sono solidi e superfici ACIS, che Lapin non legge; salvali come mesh nel programma CAD (MESHSMOOTH, o esporta in OBJ o STL) per importarli.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} non viene installata: Lapin Extensions ha ritirato questa versione il ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Salvato il set di pubblicazione ${m[1]}.`],

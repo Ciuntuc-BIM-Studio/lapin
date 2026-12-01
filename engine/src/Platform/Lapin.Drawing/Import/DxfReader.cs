@@ -76,6 +76,16 @@ public sealed record DxfPoint(Vec3 P) : DxfEntity;
 /// <summary>A dimension: its kind (0 rotated, 1 aligned, 2 angular, 3 diameter, 4 radius, 5 angular 3-point, 6 ordinate), its definition points, the rendered block's name.</summary>
 public sealed record DxfDimension(int Kind, Vec2 DefPoint, Vec2 TextMid, Vec2 P13, Vec2 P14, Vec2 P15, Vec2 P16, double RotationDeg, string? Text, string? Block) : DxfEntity;
 public sealed record DxfLeader(List<Vec2> Pts) : DxfEntity;
+/// <summary>
+/// A surface (docs/dxf-import.md, 3D surfaces): a 3DFACE, a POLYLINE that is a polyface mesh (flag 64) or a polygon mesh
+/// (flag 16, M × N, closed either way), or a MESH (its level-0 cage: subdivision levels and edge creases are not read). Its
+/// corners in world coordinates (drawing units: a 3DFACE's and a mesh's vertices are WCS, never on an OCS) and its faces as
+/// indices of them, three or more each, in the file's order.
+/// </summary>
+public sealed record DxfSurface(string Kind, List<Vec3> Vertices, List<int[]> Faces) : DxfEntity
+{
+    public const string Face3d = "3DFACE", Polyface = "polyface mesh", PolygonMesh = "polygon mesh", Mesh = "MESH";
+}
 /// <summary>An entity Lapin does not bring in (counted, so the import can say so).</summary>
 public sealed record DxfOther(string Type) : DxfEntity;
 
@@ -161,8 +171,9 @@ public static class DxfColors
 /// <summary>
 /// A DXF reader (ASCII, R12 to R2018): the header's units, the layer and
 /// line-type tables, the blocks and model space's entities, each in its own
-/// record. Objects in paper space, and what Lapin does not draw (points,
-/// images, 3D faces, regions…), are counted as <see cref="DxfOther"/>.
+/// record. Objects in paper space, and what Lapin does not draw (images,
+/// regions, ACIS solids…), are counted as <see cref="DxfOther"/>; 3D faces and
+/// meshes are <see cref="DxfSurface"/>.
 /// Coordinates stay in drawing units and in the file's own frame; entities on
 /// a mirrored OCS (extrusion 0,0,−1) are brought back to the world's X.
 /// </summary>
@@ -381,13 +392,21 @@ public static class DxfReader
                 case "POLYLINE":
                 {
                     var flags = Int(r, 70) ?? 0;
+                    if ((flags & (16 | 64)) != 0)
+                    {
+                        // A mesh: its vertex (and face) records up to SEQEND.
+                        var end = i + 1;
+                        while (end < raws.Count && raws[end].Type != "SEQEND") end++;
+                        o.Add(With(r, (flags & 64) != 0 ? Polyface(raws, i + 1, end) : PolygonMesh(r, flags, raws, i + 1, end)));
+                        i = end;
+                        break;
+                    }
                     var verts = new List<(Vec2, double)>();
                     var zs = new List<double>();
                     var j = i + 1;
                     for (; j < raws.Count && raws[j].Type != "SEQEND"; j++)
                         if (raws[j].Type == "VERTEX" && ((Int(raws[j], 70) ?? 0) & (16 | 64)) == 0) { verts.Add((Pt(raws[j], 10), Num(raws[j], 42) ?? 0)); zs.Add(Num(raws[j], 30) ?? 0); }
                     i = j;
-                    if ((flags & (16 | 64)) != 0) { o.Add(With(r, new DxfOther("polygon mesh"))); break; }
                     if (Mirrored(r)) verts = verts.Select(v => (v.Item1 with { X = -v.Item1.X }, -v.Item2)).ToList();
                     if (verts.Count >= 2) o.Add(With(r, new DxfPolyline(verts, (flags & 1) != 0) { Elevation = (flags & 8) == 0 ? Num(r, 30) : null, Zs = (flags & 8) != 0 ? zs : null }));
                     break;
@@ -482,6 +501,12 @@ public static class DxfReader
                 case "POINT":
                     o.Add(With(r, new DxfPoint(new Vec3(Num(r, 10) ?? 0, Num(r, 20) ?? 0, Num(r, 30) ?? 0))));
                     break;
+                case "3DFACE":
+                    o.Add(With(r, Face3d(r)));
+                    break;
+                case "MESH":
+                    o.Add(With(r, Mesh(r)));
+                    break;
                 case "VERTEX" or "SEQEND" or "ENDBLK": break;
                 default:
                     o.Add(With(r, new DxfOther(r.Type)));
@@ -501,6 +526,116 @@ public static class DxfReader
             else if (p.Code == xCode + 10 && x is { } px) { o.Add(new Vec2(px, D(p.Value))); x = null; }
         }
         return o;
+    }
+
+    // ------------------------------------------------------------ surfaces
+
+    static Vec3 P3(Raw r, int xCode) => new(Num(r, xCode) ?? 0, Num(r, xCode + 10) ?? 0, Num(r, xCode + 20) ?? 0);
+
+    /// <summary>
+    /// A 3DFACE: its four corners (10–13, world coordinates), the fourth the third again for a triangle. Its invisible-edge
+    /// flags (70) are not kept: an edge between two faces in one plane, or folding only a little, is never drawn anyway
+    /// (the tessellator's crease rule), which is what the flags mark on a face split into pieces. One with fewer than
+    /// three distinct corners is no surface.
+    /// </summary>
+    static DxfEntity Face3d(Raw r)
+    {
+        var kept = new List<Vec3>(4);
+        foreach (var p in (Vec3[])[P3(r, 10), P3(r, 11), P3(r, 12), P3(r, 13)])
+            if (kept.Count == 0 || !Same(kept[^1], p)) kept.Add(p);
+        if (kept.Count > 1 && Same(kept[0], kept[^1])) kept.RemoveAt(kept.Count - 1);
+        return kept.Count >= 3 ? new DxfSurface(DxfSurface.Face3d, kept, [kept.Count == 3 ? [0, 1, 2] : [0, 1, 2, 3]]) : new DxfOther("3DFACE without area");
+    }
+
+    static bool Same(Vec3 a, Vec3 b) => Math.Abs(a.X - b.X) <= 1e-12 && Math.Abs(a.Y - b.Y) <= 1e-12 && Math.Abs(a.Z - b.Z) <= 1e-12;
+
+    /// <summary>
+    /// A polyface mesh (POLYLINE flag 64): its vertex records (VERTEX flags 64 + 128, world coordinates), then its face
+    /// records (flag 128 alone, 71–74 the corners from 1; a negative one starts an invisible edge, its sign dropped; 0 unused).
+    /// A face naming a vertex that is not there is left out.
+    /// </summary>
+    static DxfEntity Polyface(List<Raw> raws, int from, int end)
+    {
+        var verts = new List<Vec3>();
+        var corners = new List<int[]>();
+        for (var j = from; j < end; j++)
+        {
+            if (raws[j].Type != "VERTEX") continue;
+            var vf = Int(raws[j], 70) ?? 0;
+            if ((vf & 64) != 0) verts.Add(P3(raws[j], 10));
+            else if ((vf & 128) != 0)
+            {
+                var f = new List<int>(4);
+                foreach (var code in (int[])[71, 72, 73, 74])
+                    if (Int(raws[j], code) is { } v && v != 0 && (f.Count == 0 || f[^1] != Math.Abs(v) - 1)) f.Add(Math.Abs(v) - 1);
+                if (f.Count > 1 && f[0] == f[^1]) f.RemoveAt(f.Count - 1);
+                if (f.Count >= 3) corners.Add([.. f]);
+            }
+        }
+        var faces = corners.Where(f => f.All(v => v < verts.Count)).ToList();
+        return faces.Count > 0 ? new DxfSurface(DxfSurface.Polyface, verts, faces) : new DxfOther("polyface mesh without faces");
+    }
+
+    /// <summary>
+    /// A polygon mesh (POLYLINE flag 16): M × N vertices (71, 72) row by row, closed along M (flag 1) or N (flag 32), a quad
+    /// between each four neighbours. A smoothed one (75) gives its fitted surface's vertices (73 × 74), its frame's control
+    /// points (VERTEX flag 16) left out.
+    /// </summary>
+    static DxfEntity PolygonMesh(Raw r, int flags, List<Raw> raws, int from, int end)
+    {
+        var verts = new List<Vec3>();
+        for (var j = from; j < end; j++)
+            if (raws[j].Type == "VERTEX" && ((Int(raws[j], 70) ?? 0) & 16) == 0) verts.Add(P3(raws[j], 10));
+        var (m, n) = (Int(r, 71) ?? 0, Int(r, 72) ?? 0);
+        if (m * n != verts.Count && (Int(r, 73) ?? 0) * (Int(r, 74) ?? 0) == verts.Count) (m, n) = (Int(r, 73) ?? 0, Int(r, 74) ?? 0);
+        if (m < 2 || n < 2 || m * n != verts.Count) return new DxfOther("polygon mesh with a wrong vertex count");
+        var (closedM, closedN) = ((flags & 1) != 0, (flags & 32) != 0);
+        var faces = new List<int[]>();
+        for (var i = 0; i < (closedM ? m : m - 1); i++)
+            for (var k = 0; k < (closedN ? n : n - 1); k++)
+            {
+                var (i1, k1) = ((i + 1) % m, (k + 1) % n);
+                faces.Add([i * n + k, i * n + k1, i1 * n + k1, i1 * n + k]);
+            }
+        return new DxfSurface(DxfSurface.PolygonMesh, verts, faces);
+    }
+
+    /// <summary>
+    /// A MESH (AC1027's subdivision mesh) by its level-0 cage: the vertex count (92) and the vertices (10/20/30), then the
+    /// face list's size (93) and its items (90: each face its corner count, then its corners from 0). The subdivision level
+    /// (91), the edges (94) and their creases (95, 140) are not read: Lapin takes the cage as the surface.
+    /// </summary>
+    static DxfEntity Mesh(Raw r)
+    {
+        var ps = r.Pairs;
+        var k = ps.FindIndex(p => p.Code == 92);
+        if (k < 0) return new DxfOther("MESH without vertices");
+        var nv = I(ps[k].Value);
+        k++;
+        var verts = new List<Vec3>(Math.Clamp(nv, 0, 1 << 20));
+        while (verts.Count < nv && k < ps.Count && ps[k].Code == 10)
+        {
+            var x = D(ps[k].Value); k++;
+            var y = k < ps.Count && ps[k].Code == 20 ? D(ps[k++].Value) : 0;
+            var z = k < ps.Count && ps[k].Code == 30 ? D(ps[k++].Value) : 0;
+            verts.Add(new Vec3(x, y, z));
+        }
+        while (k < ps.Count && ps[k].Code != 93) k++;
+        if (k >= ps.Count) return new DxfOther("MESH without faces");
+        var size = I(ps[k].Value);
+        k++;
+        var items = new List<int>(Math.Clamp(size, 0, 1 << 22));
+        while (items.Count < size && k < ps.Count && ps[k].Code == 90) items.Add(I(ps[k++].Value));
+        var faces = new List<int[]>();
+        for (var at = 0; at < items.Count;)
+        {
+            var count = items[at++];
+            if (count <= 0 || at + count > items.Count) break;
+            var f = items.GetRange(at, count);
+            at += count;
+            if (f.Count >= 3 && f.All(v => v >= 0 && v < verts.Count)) faces.Add([.. f]);
+        }
+        return faces.Count > 0 ? new DxfSurface(DxfSurface.Mesh, verts, faces) : new DxfOther("MESH without faces");
     }
 
     static T With<T>(Raw r, T e) where T : DxfEntity => e with

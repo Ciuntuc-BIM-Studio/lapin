@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Superficies 3D", "into the model": "en el modelo",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entidades 3DFACE, mallas policara y poligonales y entidades MESH, como referencias en el modelo en el nivel de la vista: una por capa para las caras 3D, una por malla mientras sean pocas; se seleccionan, mueven, ocultan, se ven en 3D y en las tablas, con el color de la capa",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Hormigón armado",
   "Aerated concrete blocks": "Bloques de hormigón celular",
@@ -8133,6 +8136,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
 };
 export const ES_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Caras 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Mallas: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Omitidos: ${m[1]}. Son sólidos y superficies ACIS, que Lapin no lee; guárdalos como mallas en el programa CAD (MESHSMOOTH, o exporta a OBJ o STL) para importarlos.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `«${m[1]}» ${m[2]} no se instala: Lapin Extensions retiró esta versión el ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Conjunto de publicación ${m[1]} guardado.`],

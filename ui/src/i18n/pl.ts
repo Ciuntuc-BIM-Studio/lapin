@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Powierzchnie 3D", "into the model": "do modelu",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Encje 3DFACE, siatki polyface i wielokątowe oraz encje MESH jako odniesienia w modelu na kondygnacji widoku: jedno na warstwę dla ścian 3D, jedno na siatkę, dopóki jest ich niewiele; można je zaznaczać, przesuwać, ukrywać, widać je w 3D i w zestawieniach, w kolorze warstwy",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Żelbet",
   "Aerated concrete blocks": "Bloczki z betonu komórkowego",
@@ -8139,6 +8142,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Ściany 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Siatki: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Pominięto: ${m[1]}. To bryły i powierzchnie ACIS, których Lapin nie odczytuje; zapisz je jako siatki w programie CAD (MESHSMOOTH albo eksport do OBJ lub STL), aby je zaimportować.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} nie zostanie zainstalowane: Lapin Extensions wycofało tę wersję dnia ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Zapisano zestaw publikacji ${m[1]}.`],

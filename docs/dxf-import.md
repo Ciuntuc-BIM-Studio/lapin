@@ -17,9 +17,23 @@ Un DXF intră într-o vedere (plan, secțiune, fațadă) ca desen nativ Lapin: s
 | INSERT (+ ATTRIB) | blocul explodat: translație, rotație, scară (și negativă = oglindire), coloane/rânduri; entitățile de pe stratul `0` iau stratul insertului; culoarea BYBLOCK ia culoarea insertului; atributele vizibile devin texte |
 | DIMENSION liniară (rotated) și aligned | cotă Lapin (`pts`, `at`, `dir`), nu asociată elementelor; cotele continue (DIMCONTINUE: câte una pe segment) devin un singur lanț, vezi mai jos; celelalte feluri (și toate, dacă se cere „geometry”) aduc liniile și textele din blocul `*D` |
 | LEADER | polilinie deschisă |
-| POINT, IMAGE, WIPEOUT, 3DFACE, REGION, MLEADER, paper space… | lăsate afară și numărate în rezultat |
+| 3DFACE, POLYLINE polyface (flag 64) și polygon mesh (flag 16), MESH | suprafețe 3D: referințe în model (`IfcBuildingElementProxy` cu corp stocat), una pe strat pentru fețele 3D, una pe rețea cât sunt cel mult 500; vezi mai jos |
+| POINT, IMAGE, WIPEOUT, REGION, MLEADER, 3DSOLID, BODY (ACIS), paper space… | lăsate afară și numărate în rezultat |
 
 Culoarea unei entități (ACI sau true color) devine culoarea proprie a formei; BYLAYER înseamnă culoarea stratului. Tipul de linie și grosimea pe entitate nu se păstrează (sunt ale stratului).
+
+## Suprafețe 3D (decizia 959)
+
+Un utilizator a întrebat de DXF 3D (un teren din 100.000 de 3DFACE, un model exportat ca rețele). Suprafețele intră în **model**, nu în desen: fiecare devine o referință (`IfcBuildingElementProxy` cu corpul în atributul `body`, `StoredBodies`, ca un OBJ/glTF importat), pe nivelul vederii de plan (dintr-o secțiune sau fațadă: pe cel mai de jos), cu `dxfLayer` (stratul DXF), `layer` (stratul de desen făcut din el), `source` (fișierul) și `dxfImport` (importul, sau cheia legăturii). Se selectează, se mută, se copiază, se ascunde, se vede în 3D, în planuri și în tabele ca orice referință; Studio o face solid editabil; Vizibilitate / Grafică o ascunde cu importul sau cu stratul lui din import.
+
+- **Ce se citește.** `3DFACE`: colțurile 10–13 (al patrulea = al treilea la triunghi), în WCS (direcția de extrudare 210 nu se folosește). `POLYLINE` cu flag 64 (polyface): vârfurile (VERTEX 64+128) și fețele (VERTEX 128, indicii 71–74 de la 1, negativ = muchie invizibilă, semnul scos, 0 = nefolosit). `POLYLINE` cu flag 16 (polygon mesh): M × N vârfuri (71, 72) rând cu rând, închis pe M (flag 1) și/sau pe N (flag 32), un patrulater între fiecare patru vecini; una netezită (75) dă vârfurile suprafeței (73 × 74), punctele de control (VERTEX flag 16) lăsate. `MESH` (AC1027): cușca de nivel 0 (92 vârfuri, 93 lista fețelor: număr de colțuri, apoi colțurile de la 0); nivelul de subdivizare (91), muchiile (94) și creasele (95/140) nu se citesc. **3DSOLID, BODY, REGION și familia SURFACE (ACIS) nu se citesc**: numărate în `skipped`, iar `notes` spune de ce și ce e de făcut (MESHSMOOTH în CAD sau export OBJ/STL).
+- **Cum se grupează.** Fețele 3D ale unui strat sunt un singur element (numele stratului). Rețelele (polyface, polygon, MESH) sunt câte un element fiecare (`<strat> mesh <n>`) cât sunt cel mult `DxfImport.MeshesApart` = 500 în import (un model exportat scrie o rețea pe obiect); peste, se unesc și ele pe strat (o suprafață tăiată în bucăți: o mie de elemente pe strat ar fi zgomot în browser și în tabele). În element, o parte pe culoare: culoarea proprie a entității (ACI sau true color, BYBLOCK = a insertului), altfel a stratului DXF.
+- **Geometria.** Colțurile se sudează la 0,01 mm (ca la importul de rețele); o față rămâne cu colțurile ei: triunghi cum e, patrulater împărțit pe diagonala mai scurtă (doar pentru teselare), poligon mai mare (MESH) prin triangulator (evantai dacă nu se poate). Muchiile invizibile nu se păstrează ca date: vederea 3D desenează doar pliurile peste 20° și muchiile libere, deci diagonala unui patrulater plan și muchiile dintre fețele coplanare ale unei fețe tăiate nu apar, adică exact ce marchează flagurile. Fețele fără arie sunt numărate (`degenerate`). O rețea închisă (cubul unui MESH) devine un solid cu fețe plane unite (`SolidFromMesh`).
+- **Poziție.** Într-un plan suprafețele stau unde stă desenul: `units`, `scale`, `rotation`, `at`, coordonatele hărții (`map`) și insert-urile blocurilor explodate (translație, rotație, scară, oglindire: ordinea colțurilor se inversează ca fața să privească tot în afară). Z = z din fișier × unitate × `scale`, absolut (ca liniile cu cote). Într-o secțiune sau fațadă planul desenului e al vederii, deci acolo suprafețele stau doar după coordonatele fișierului (unitate × scară; `at`, rotația și oglindirea vederii nu se aplică). Cota Z și scara Z (43) ale unui insert nu se aplică.
+- **Opțiunea `surfaces`** (implicit true; în dialog: 3D surfaces → into the model, arătată doar când fișierul are suprafețe) le lasă afară cu false (numărate în `skipped` după fel: `3DFACE`, `polyface mesh`, `polygon mesh`, `MESH`). `drafting.dxfInfo` le numără în `counts.faces3d` și `counts.meshes` („3D faces: N”, „Meshes: N” în dialog). Rezultatul importului: `surfaces {faces3d, meshes, faces, triangles, elements, degenerate}` și `notes`.
+- **Neschimbat.** Un DXF fără suprafețe intră exact ca înainte (verificat entitate cu entitate pe `Podkład PPowt.dxf`, 5,5 MB, și pe desenul testelor, cu id-uri însămânțate; `DxfSurfaceTests` compară importul cu `surfaces` true și false). Blocurile păstrate ca simboluri nu își aduc suprafețele (simbolul e desen 2D).
+- **Viteză.** Un teren sintetic de 200.000 de 3DFACE (32,6 MB, grilă 400 × 250, două triunghiuri pe celulă): `dxfInfo` 1,75 s, importul 2,1 s în Release (3,4 s în Debug), pe un M1 Max; un element cu 100.651 de vârfuri sudate și 200.000 de triunghiuri (desenat ca rețea, `GeometryPart.Mesh`). `LAPIN_DXF_PERF=1` rulează testul la această mărime; altfel 20.000 de fețe.
+- Teste: `DxfSurfaceTests` (10).
 
 ## Unități, poziție, rotație
 
@@ -64,5 +78,8 @@ Dialogul de import întreabă motorul `drafting.dxfInfo` și arată fie rezumatu
 - DIMENSION unghiulare, radiale, ordonate ca cote native (acum: geometria din blocul lor).
 - Tipul de linie și grosimea pe entitate (acum ale stratului).
 - MLEADER, IMAGE/WIPEOUT, XLINE/RAY.
+- Solidele ACIS (3DSOLID, BODY, REGION, SURFACE): ar cere un cititor SAT/SAB.
+- Suprafețele 3D ca teren (`civil`): acum o referință; un TIN din 3DFACE ar putea deveni terenul proiectului.
+- Cota Z și scara Z ale insert-urilor pentru suprafețele din blocuri.
 - Plasarea prin clic în vedere (acum: punctul `at` din dialog).
 - Polilinii cu arce ca o singură entitate (ar cere bulge în polilinia Lapin).

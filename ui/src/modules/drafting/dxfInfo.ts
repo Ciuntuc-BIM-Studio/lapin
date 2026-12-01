@@ -17,6 +17,11 @@ export type DxfInfoOutcome<T> = { info: T } | { problem: string; detail?: string
 
 export const NO_ANSWER = 'Lapin could not read this DXF file.';
 
+/** How many surface entities the summary counted (its `counts`): 3D faces, and meshes (polyface, polygon, MESH). */
+export function surfaceCounts(counts: Record<string, number>): { faces3d: number; meshes: number } {
+  return { faces3d: counts.faces3d ?? 0, meshes: counts.meshes ?? 0 };
+}
+
 export async function readDxfInfo<T>(file: DxfSource, viewId: string): Promise<DxfInfoOutcome<T>> {
   try {
     const info = await engine.call<T | null>('doc.query', { name: 'drafting.dxfInfo', args: { ...file, viewId } }, { timeoutMs: LONG_TIMEOUT_MS });

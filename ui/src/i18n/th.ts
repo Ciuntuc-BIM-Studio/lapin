@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "พื้นผิว 3 มิติ", "into the model": "เข้าสู่โมเดล",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "เอนทิตี 3DFACE, เมช polyface และ polygon และเอนทิตี MESH เป็นการอ้างอิงในโมเดลบนชั้นของมุมมอง: หนึ่งรายการต่อเลเยอร์สำหรับหน้า 3 มิติ และหนึ่งรายการต่อเมชเมื่อมีไม่มาก; เลือก ย้าย ซ่อน เห็นในมุมมอง 3 มิติและในตาราง ด้วยสีของเลเยอร์",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "คอนกรีตเสริมเหล็ก",
   "Aerated concrete blocks": "บล็อกคอนกรีตมวลเบา",
@@ -14248,6 +14251,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `หน้า 3 มิติ: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `เมช: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `ไม่ได้นำเข้า: ${m[1]} สิ่งเหล่านี้เป็นของแข็งและพื้นผิว ACIS ซึ่ง Lapin ไม่อ่าน; บันทึกเป็นเมชในโปรแกรม CAD (MESHSMOOTH หรือส่งออกเป็น OBJ หรือ STL) เพื่อนำเข้า`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} ไม่ได้ติดตั้ง: Lapin Extensions ถอนเวอร์ชันนี้เมื่อ ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `บันทึกชุดเผยแพร่ ${m[1]} แล้ว.`],

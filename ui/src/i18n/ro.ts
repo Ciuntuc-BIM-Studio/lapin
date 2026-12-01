@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Suprafețe 3D", "into the model": "în model",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entitățile 3DFACE, rețelele polyface și polygon și entitățile MESH, ca referințe în model, pe nivelul vederii: una pe strat pentru fețele 3D, una pe rețea cât sunt puține; se selectează, se mută, se ascund, se văd în 3D și în tabele, în culoarea stratului",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Beton armat",
   "Aerated concrete blocks": "Blocuri BCA",
@@ -8085,6 +8088,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Fețe 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Rețele: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Lăsate deoparte: ${m[1]}. Sunt solide și suprafețe ACIS, pe care Lapin nu le citește; salvează-le ca rețele în programul CAD (MESHSMOOTH, sau exportă în OBJ ori STL) ca să le aduci.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `„${m[1]}” ${m[2]} nu se instalează: Lapin Extensions a retras această versiune pe ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Salvat setul de publicare ${m[1]}.`],

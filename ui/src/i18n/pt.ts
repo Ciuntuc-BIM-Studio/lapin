@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // DXF import: 3D surfaces (decision 959)
+  "3D surfaces": "Superfícies 3D", "into the model": "no modelo",
+  "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entidades 3DFACE, malhas polyface e poligonais e entidades MESH, como referências no modelo no pavimento da vista: uma por camada para as faces 3D, uma por malha enquanto forem poucas; selecionadas, movidas, ocultadas, vistas em 3D e nas tabelas, na cor da camada",
   // A script's element (element.createBody) in Properties, and what a material draws as whatever its name's language (forum: a bridge modeller).
   "Reinforced concrete": "Concreto armado",
   "Aerated concrete blocks": "Blocos de concreto celular",
@@ -8130,6 +8133,10 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
 };
 export const PT_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces (decision 959)
+  [/^3D faces: (\d+)$/, (m) => `Faces 3D: ${m[1]}`],
+  [/^Meshes: (\d+)$/, (m) => `Malhas: ${m[1]}`],
+  [/^Left out: (.+)\. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program \(MESHSMOOTH, or export to OBJ or STL\) to bring them in\.$/, (m) => `Deixados de fora: ${m[1]}. São sólidos e superfícies ACIS, que o Lapin não lê; salve-os como malhas no programa CAD (MESHSMOOTH, ou exporte para OBJ ou STL) para importá-los.`],
   [/^„(.+)” (\S+) is not installed: Lapin Extensions withdrew this version on (\d{4}-\d{2}-\d{2}): (.+)$/, (m) => `“${m[1]}” ${m[2]} não é instalada: o Lapin Extensions retirou esta versão em ${m[3]}: ${m[4]}`],
   // Publish sets (forum topic 225)
   [/^Saved the publish set (.+)\.$/, (m) => `Conjunto de publicação ${m[1]} salvo.`],

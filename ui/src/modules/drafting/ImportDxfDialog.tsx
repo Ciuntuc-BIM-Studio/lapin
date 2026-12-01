@@ -14,7 +14,7 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { dxfFile } from '../../engine/files';
 import { execute, useSession } from '../../engine/session';
-import { readDxfInfo } from './dxfInfo';
+import { readDxfInfo, surfaceCounts } from './dxfInfo';
 import { frontView } from '../../viewport/frontView';
 import { zoomHost } from '../../viewport/zoom';
 import { openConvertLayers } from './convert/convert';
@@ -33,8 +33,10 @@ interface Info {
   map?: { likely: boolean; units?: string; georeferenced: boolean; crs: string | null };
 }
 
-interface Result { file: string; entities: number; shapes: number; hatches: number; texts: number; dimensions: number; symbols?: number; instances?: number; layers: string[]; patterns: string[]; skipped: Record<string, number>; units: string; unitsGuessed: boolean; flipped: boolean }
+/** The 3D faces and meshes brought into the model: the DXF entities read, the faces made, the references they became. */
+interface Surfaces { faces3d: number; meshes: number; faces: number; triangles: number; elements: number }
 
+interface Result { file: string; entities: number; shapes: number; hatches: number; texts: number; dimensions: number; symbols?: number; instances?: number; surfaces?: Surfaces; notes?: string[]; layers: string[]; patterns: string[]; skipped: Record<string, number>; units: string; unitsGuessed: boolean; flipped: boolean }
 const UNITS = [['auto', 'as the file says'], ['mm', 'millimetres'], ['cm', 'centimetres'], ['m', 'metres'], ['in', 'inches'], ['ft', 'feet']];
 
 export function ImportDxfDialog() {
@@ -51,6 +53,7 @@ export function ImportDxfDialog() {
   const [scale, setScale] = useState('1');
   const [texts, setTexts] = useState(true);
   const [hatches, setHatches] = useState(true);
+  const [surfaces, setSurfaces] = useState(true);
   const [dimensions, setDimensions] = useState('native');
   const [joinDimensions, setJoinDimensions] = useState(true);
   const [link, setLink] = useState(false);
@@ -93,6 +96,7 @@ export function ImportDxfDialog() {
   const view = viewId ? nodes.get(viewId) : undefined;
   const byMap = place === 'map' && info?.view?.kind === 'plan';
   const willFlip = !byMap && (flip === 'auto' ? Boolean(info?.view?.flip) : flip === 'yes');
+  const found = surfaceCounts(info?.counts ?? {});
   const extent = info?.extents ? `${shortNumber(info.extents.max[0] - info.extents.min[0])} × ${shortNumber(info.extents.max[1] - info.extents.min[1])} units` : null;
   const run = async () => {
     if (!viewId || busy) return;
@@ -107,12 +111,14 @@ export function ImportDxfDialog() {
         ...(flip === 'auto' ? {} : { flip: flip === 'yes' }),
         scale: Number(scale.replace(',', '.')) || 1,
         ...(layers && off.size ? { layers } : {}),
-        texts, hatches, dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
+        texts, hatches, surfaces, dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
       }) as Result | null;
       if (r) {
-        const parts = [r.shapes ? `${r.shapes} shapes` : '', r.hatches ? `${r.hatches} hatches` : '', r.texts ? `${r.texts} texts` : '', r.dimensions ? `${r.dimensions} dimensions` : '', r.symbols ? `${r.symbols} symbols` : '', r.instances ? `${r.instances} block instances` : ''].filter(Boolean);
+        const parts = [r.shapes ? `${r.shapes} shapes` : '', r.hatches ? `${r.hatches} hatches` : '', r.texts ? `${r.texts} texts` : '', r.dimensions ? `${r.dimensions} dimensions` : '', r.symbols ? `${r.symbols} symbols` : '', r.instances ? `${r.instances} block instances` : '', r.surfaces?.elements ? `${r.surfaces.faces} 3D faces in ${r.surfaces.elements} model elements` : ''].filter(Boolean);
         const skipped = Object.entries(r.skipped ?? {});
         notify(`Imported ${r.file} (${r.units}${r.flipped ? ', mirrored' : ''}): ${parts.join(', ') || 'nothing'}${r.layers.length ? `; ${r.layers.length} new layers` : ''}${r.patterns.length ? `; patterns ${r.patterns.join(', ')}` : ''}.${skipped.length ? ` Left out: ${skipped.map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
+        // What Lapin does not read (ACIS solids), said on its own so it can be read and translated.
+        for (const note of r.notes ?? []) notify(note);
       }
       close();
       // The layers offered for conversion to walls, columns, bars… (Convert layers…), when asked.
@@ -177,6 +183,14 @@ export function ImportDxfDialog() {
                   <label><input type="checkbox" checked={texts} onChange={(e) => setTexts(e.target.checked)} /> texts</label>
                   <label><input type="checkbox" checked={hatches} onChange={(e) => setHatches(e.target.checked)} /> hatches</label>
                 </dd>
+                {(found.faces3d > 0 || found.meshes > 0) && <>
+                  <dt title="3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour">3D surfaces</dt>
+                  <dd className="pair" data-field="dxf-surfaces">
+                    {found.faces3d > 0 && <span>{`3D faces: ${found.faces3d}`}</span>}
+                    {found.meshes > 0 && <span>{`Meshes: ${found.meshes}`}</span>}
+                    <label><input type="checkbox" data-field="dxf-surfaces-on" checked={surfaces} onChange={(e) => setSurfaces(e.target.checked)} /> into the model</label>
+                  </dd>
+                </>}
                 {info.blocks > 0 && <>
                   <dt title="Each block of the file becomes a symbol of the project, each insert an instance placed, turned and turned over as it was; without: the blocks are exploded into lines">Blocks</dt>
                   <dd><label><input type="checkbox" data-field="dxf-blocks" checked={blocks} onChange={(e) => setBlocks(e.target.checked)} /> keep as symbols</label></dd>
