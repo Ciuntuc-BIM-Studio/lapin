@@ -27,7 +27,7 @@ public sealed record AFrame(string Id, AnalyticalFrame Source, int Piece, int Pi
     public Vec3 OffI { get; init; }
     public Vec3 OffJ { get; init; }
     public bool Eccentric => OffI.Length > 1e-9 || OffJ.Length > 1e-9;
-    /// <summary>What the eccentric ends connect to (a connection's name, or the member the end bears on).</summary>
+    /// <summary>What an eccentric end or a tie connects to (a connection's name, or the member it bears on).</summary>
     public string? Connection { get; init; }
 }
 
@@ -41,9 +41,10 @@ public sealed record FreeEnd(AFrame Frame, ANode Node, bool Cantilever, string? 
 /// The analytical model derived from the physical one (docs/jg-structures.md, The analytical model): the modules' members
 /// (<see cref="IAnalyticalElements"/>) laid on shared nodes. Horizontal bars move into the mid-plane of the slab they carry,
 /// column and wall ends to the beam or slab they meet, beam ends onto column axes, wall ends onto the walls they meet in a T,
-/// slab corners onto the nodes of their supports; points closer than <see cref="Tolerance"/> are one node. Eccentric
-/// connections (a purlin on a rafter, a rail on a column, any bar end or crossing near another member's axis or a shell)
-/// put the node on the supporting member and keep the eccentricity as the bar's end offset. Shells are cut into convex
+/// slab corners onto the nodes of their supports; points closer than <see cref="Tolerance"/> are one node. Eccentric ends
+/// (a purlin on a rafter, a rail on a column, any bar end near another member's axis or a shell) put the node on the
+/// supporting member and keep the eccentricity as the bar's end offset; an eccentric crossing keeps the bar on its own axis
+/// node and joins it to the supporting member's node with a zero-length tie (piece 0). Shells are cut into convex
 /// pieces without holes (<see cref="ShellPieces"/>): at re-entrant corners, along the supports crossing them, round their
 /// openings; a wall's top follows the roof or slab over it. Supports hold the lowest column and wall ends on a footing, or a
 /// steel column base as its connection says. Ids come from the elements' GlobalIds (a piece's with #n).
