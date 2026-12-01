@@ -620,6 +620,10 @@ public sealed class DesignRun
             }
         }
         var skipped = new List<string>();
+        // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
+        // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
+        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[0].Member].Source.Name);
+        var doubled = nameOf.Values.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (var n in ends.Keys.Order())
         {
             var list = ends[n];
@@ -657,13 +661,14 @@ public sealed class DesignRun
                 if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
             }
             if (worstSet < 0) continue;
-            var name = sp.Frames[list[0].Member].Source.Name;
+            var name = nameOf[n];
+            var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
             var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, layers[2][j], layers[3][j], c);
             var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
                 + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
                 + ". β = 1.15, the simplified interior column (Figure 6.21N); ρl from the top bars the design needs here. "
                 + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8).";
-            checks.Add(new Check("concrete.punching", $"Punching shear (column {name})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
+            checks.Add(new Check($"concrete.punching:{p.NodeIds[n]}", $"Punching shear (column {shown})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
                 [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""), new("ρl", res.RhoL * 100, "%"),
                  new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
             { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });

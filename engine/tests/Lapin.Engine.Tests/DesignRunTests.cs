@@ -87,8 +87,10 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
         var slab = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
         var lines = slab["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
-        JsonObject punching = lines.Single(c => (string?)c["key"] == "concrete.punching")!;
+        JsonObject punching = lines.Single(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true)!;
         Assert.True((bool)punching["done"]!);
+        // One column is named after the column's own name, no node id needed to tell it apart.
+        Assert.Equal("Punching shear (column C40x40)", (string?)punching["name"]);
         double Val(string name) => punching["values"]!.AsArray().First(v => (string?)v!["name"] == name)!["value"]!.GetValue<double>();
         // The slab's mean effective depth t − cover − bar = 200 − 30 − 16 mm (not the flexural c.Edge, which takes the stirrups out),
         // so its u1 = 2(0.4 + 0.4) + 2π·2·0.154 = 3.535 m; β is the simplified 1.15 of an interior column and ρl the top bars the
@@ -106,6 +108,34 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var shear = lines.Single(c => (string?)c["key"] == "concrete.slabShear");
         Assert.Contains("punching", (string?)shear["note"]);
         Assert.DoesNotContain("not checked", (string?)shear["note"]);
+    }
+
+    [Fact]
+    public void Each_interior_column_of_a_flat_slab_gets_its_own_punching_check()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        // Two interior columns, each on its own footing: every one gets its own punching check.
+        foreach (var (x, y) in new[] { (2.0, 2.0), (4.0, 2.0) })
+        {
+            f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x, ["y"] = y, ["typeId"] = type });
+            f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = x, ["y"] = y });
+        }
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var slab = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        var punching = slab["checks"]!.AsArray().Select(c => c!.AsObject()).Where(c => ((string?)c["key"])?.StartsWith("concrete.punching") == true).ToList();
+        Assert.Equal(2, punching.Count);
+        Assert.All(punching, c => Assert.True((bool)c["done"]!));
+        // Each column of one type keeps its own check, keyed by its support node and told apart even when they share a name.
+        Assert.Equal(2, punching.Select(c => (string?)c["key"]).Distinct().Count());
+        Assert.Equal(2, punching.Select(c => (string?)c["name"]).Distinct().Count());
+        Assert.All(punching, c => Assert.Contains("node N", (string?)c["name"]));
+        // The four corner columns stay out and the surface's note says how many.
+        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
     }
 
     [Fact]
