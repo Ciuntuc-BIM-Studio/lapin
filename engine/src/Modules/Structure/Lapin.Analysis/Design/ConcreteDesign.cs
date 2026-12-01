@@ -3,12 +3,15 @@ using static Lapin.Analysis.Design.Checks;
 namespace Lapin.Analysis.Design;
 
 /// <summary>
-/// The project's reinforced concrete values (docs/plan-fem.md §12.3): γc 1.5, γs 1.15, αcc 1.0 (EN 1992-1-1's recommended
-/// values, which the Romanian annex keeps by SCIA's list of national annexes), B500 bars, the concrete cover to the stirrups and
-/// the bars' and stirrups' diameters that give d; all the user's to change (analysis.setDesign).
+/// The project's reinforced concrete values (docs/plan-fem.md §12.3): at the recommended profile γc 1.5, γs 1.15, αcc 1.0
+/// (EN 1992-1-1's values, which the Romanian annex keeps by SCIA's list of national annexes; a project may name another NDP
+/// profile, and its own γc, γs and αcc still win), B500 bars, the concrete cover to the stirrups and the bars' and stirrups'
+/// diameters that give d; all the user's to change (analysis.setDesign).
 /// </summary>
 public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover = 0.030, double Bar = 0.016, double Stirrup = 0.008, double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0)
 {
+    /// <summary>The EN 1992-1-1 national parameters these checks take (docs/plan-fem.md §12.3): the recommended ones unless the project names another profile.</summary>
+    public ConcreteNdp Ndp { get; init; } = ConcreteNdp.RecommendedProfile;
     /// <summary>In kN/m² (the engine's units with metres and kN).</summary>
     public double Fcd => AlphaCc * Fck / GammaC / 1000;
     public double Fyd => Fyk / GammaS / 1000;
@@ -28,10 +31,10 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double Eta => FckMpa <= 50 ? 1.0 : 1.0 - (FckMpa - 50) / 200;
     /// <summary>The block's stress over fck: η αcc / γc (0.567 for αcc 0.85, 0.667 for αcc 1.0 with γc 1.5).</summary>
     public double BlockRatio => Eta * AlphaCc / GammaC;
-    /// <summary>The ductility limit of a section without redistribution, xu/d ≤ 0.45 up to C50/60 (5.5(4) with δ = 1, k1 = 0.44, k2 = 1.25·(0.6 + 0.0014/εcu2)).</summary>
-    public const double XuMax = 0.45;
+    /// <summary>The ductility limit of a section without redistribution, xu/d ≤ <see cref="ConcreteNdp.XuMax"/> (5.5(4) with δ = 1, k1 = 0.44, k2 = 1.25·(0.6 + 0.0014/εcu2): 0.45 recommended).</summary>
+    public double XuMax => Ndp.XuMax;
     /// <summary>
-    /// K' = M/(b d² fck) at x = 0.45 d: the block λ x deep at η αcc fck/γc, its arm d − λ x/2 (0.167 with αcc 0.85 as the UK
+    /// K' = M/(b d² fck) at x = <see cref="XuMax"/> d: the block λ x deep at η αcc fck/γc, its arm d − λ x/2 (0.167 with αcc 0.85 as the UK
     /// annex has it, 0.197 with αcc 1.0).
     /// </summary>
     public double KPrime => BlockRatio * Lambda * XuMax * (1 - Lambda * XuMax / 2);
@@ -41,11 +44,11 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
 
 /// <summary>
 /// Reinforced concrete sections after SR EN 1992-1-1 (§12.3), indicative, in the engine's units (m, kN, kN·m; areas m²):
-/// a rectangle's bending reinforcement by the rectangular stress block (singly or doubly reinforced, K' at xu/d = 0.45 from the
-/// project's αcc, γc and the block's λ, η: one concrete strength for bending, shear and columns), shear
-/// (VRd,c, the stirrups for a variable strut 1 ≤ cot θ ≤ 2.5), the minimum and maximum areas, the span/depth ratio for
-/// deflection, a column's N with biaxial bending by strain compatibility (5.39) with its minimum eccentricity and the
-/// nominal curvature's second-order moment (5.8.8), and Wood–Armer's moments for slabs.
+/// a rectangle's bending reinforcement by the rectangular stress block (singly or doubly reinforced, K' at the profile's xu/d
+/// - 0.45 recommended - from the project's αcc, γc and the block's λ, η: one concrete strength for bending, shear and columns),
+/// shear (VRd,c, the stirrups for a variable strut, 1 ≤ cot θ ≤ 2.5 recommended), the minimum and maximum areas, the
+/// span/depth ratio for deflection, a column's N with biaxial bending by strain compatibility (5.39) with its minimum
+/// eccentricity and the nominal curvature's second-order moment (5.8.8), and Wood–Armer's moments for slabs.
 /// </summary>
 public static class ConcreteDesign
 {
@@ -69,8 +72,8 @@ public static class ConcreteDesign
         return (kp * fck * b * d * d / (fyd * zp) + as2, as2, k, zp);
     }
 
-    /// <summary>EN 1992-1-1 9.2.1.1(1), eq. 9.1N: As,min = 0.26 fctm/fyk bt d ≥ 0.0013 bt d.</summary>
-    public static double MinAs(double b, double d, ConcreteValues c) => Math.Max(0.26 * c.Fctm / c.FykMpa, 0.0013) * b * d;
+    /// <summary>EN 1992-1-1 9.2.1.1(1), eq. 9.1N: As,min = 0.26 fctm/fyk bt d ≥ 0.0013 bt d (the profile's <see cref="ConcreteNdp.AsMinRatio"/> and <see cref="ConcreteNdp.AsMinFloor"/>).</summary>
+    public static double MinAs(double b, double d, ConcreteValues c) => Math.Max(c.Ndp.AsMinRatio * c.Fctm / c.FykMpa, c.Ndp.AsMinFloor) * b * d;
 
     /// <summary>VRd,c (kN), 6.2.2(1) eq. 6.2a/b, without axial force: [CRd,c k (100 ρl fck)^(1/3)] bw d ≥ vmin bw d.</summary>
     public static (double VRdc, double K, double Vmin) VRdc(double bw, double d, double asl, ConcreteValues c)
@@ -78,37 +81,37 @@ public static class ConcreteDesign
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
         var rho = Math.Min(0.02, asl / (bw * d));
         var fck = c.FckMpa;
-        var crdc = 0.18 / c.GammaC;
-        var vmin = 0.035 * Math.Pow(k, 1.5) * Math.Sqrt(fck);
+        var crdc = c.Ndp.Crdc / c.GammaC;
+        var vmin = c.Ndp.Vmin * Math.Pow(k, 1.5) * Math.Sqrt(fck);
         var v = Math.Max(crdc * k * Math.Pow(100 * rho * fck, 1.0 / 3), vmin);
         return (v * bw * d * 1000, k, vmin);
     }
 
     /// <summary>
-    /// The stirrups (6.2.3) for VEd (kN): Asw/s (m²/m) at the largest cot θ in [1, 2.5] for which VEd ≤ VRd,max, z = 0.9 d;
-    /// null when VEd is over VRd,max even at cot θ = 1. ρw,min = 0.08 √fck/fyk (9.5N) gives the least.
+    /// The stirrups (6.2.3) for VEd (kN): Asw/s (m²/m) at the largest cot θ in the profile's range (1 to 2.5 recommended) for
+    /// which VEd ≤ VRd,max, z = 0.9 d; null when VEd is over VRd,max even at cot θ = 1. ρw,min = 0.08 √fck/fyk (9.5N) gives the least.
     /// </summary>
     public static (double AswS, double CotTheta, double VRdMax, double AswSMin)? Stirrups(double vEd, double bw, double d, ConcreteValues c)
     {
         var z = 0.9 * d;
         double VMax(double cot) => VRdMax(bw, d, cot, c);
-        var min = 0.08 * Math.Sqrt(c.FckMpa) / c.FykMpa * bw;
-        if (vEd > VMax(1)) return null;
+        var min = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * bw;
+        if (vEd > VMax(c.Ndp.CotThetaMin)) return null;
         double cotT;
-        if (vEd <= VMax(2.5)) cotT = 2.5;
+        if (vEd <= VMax(c.Ndp.CotThetaMax)) cotT = c.Ndp.CotThetaMax;
         else
         {
             // VRd,max falls as cot θ grows past 1: the cot θ where VRd,max = VEd, 1/(cot + tan) = VEd/(bw z ν1 fcd).
-            var r = VRdMax(bw, d, 1, c) * 2 / vEd;
+            var r = VRdMax(bw, d, c.Ndp.CotThetaMin, c) * 2 / vEd;
             cotT = (r + Math.Sqrt(Math.Max(0, r * r - 4))) / 2;
-            cotT = Math.Clamp(cotT, 1, 2.5);
+            cotT = Math.Clamp(cotT, c.Ndp.CotThetaMin, c.Ndp.CotThetaMax);
         }
         var fywd = c.Fyd;
         return (Math.Max(min, vEd / (z * fywd * cotT)), cotT, VMax(cotT), min);
     }
 
-    /// <summary>ν1 = 0.6 (1 − fck/250), the strength reduction of concrete cracked in shear (6.2.3(3), eq. 6.6N).</summary>
-    public static double Nu1(ConcreteValues c) => 0.6 * (1 - c.FckMpa / 250);
+    /// <summary>ν1 = 0.6 (1 − fck/250), the strength reduction of concrete cracked in shear (6.2.3(3), eq. 6.6N; the profile's 0.6 and 250).</summary>
+    public static double Nu1(ConcreteValues c) => c.Ndp.Nu1Factor * (1 - c.FckMpa / c.Ndp.Nu1Fck);
 
     /// <summary>VRd,max (kN), 6.2.3(3) eq. 6.9 with αcw = 1 and z = 0.9 d: bw z ν1 fcd / (cot θ + tan θ).</summary>
     public static double VRdMax(double bw, double d, double cotTheta, ConcreteValues c) => bw * 0.9 * d * Nu1(c) * c.Fcd / (cotTheta + 1 / cotTheta);

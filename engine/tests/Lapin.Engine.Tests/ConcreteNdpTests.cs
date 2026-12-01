@@ -1,0 +1,109 @@
+using System.Text.Json.Nodes;
+using Lapin.Analysis.Design;
+using Lapin.Platform;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// The concrete checks' EN 1992-1-1 nationally determined parameters as a named profile (docs/plan-fem.md §12.3): the
+/// recommended one holds the values the checks have always had, and a project names another in its <c>analysisDesign</c>
+/// (<c>analysis.setDesign concreteNdp</c>).
+/// </summary>
+public class ConcreteNdpTests
+{
+    static readonly ConcreteValues C25 = new(25e6);
+
+    [Fact]
+    public void The_recommended_profile_holds_the_values_the_checks_have_always_had()
+    {
+        var n = ConcreteNdp.RecommendedProfile;
+        Assert.Equal("recommended", n.Name);
+        Assert.Equal(0.18, n.Crdc, 12);              // VRd,c's CRd,c = 0.18/γc, 6.2.2(1)
+        Assert.Equal(0.035, n.Vmin, 12);             // vmin = 0.035 k^1.5 √fck, 6.2.2(1) eq. 6.3N
+        Assert.Equal(0.15, n.K1SigmaCp, 12);         // σcp's k1, 6.2.2(1)
+        Assert.Equal(1.0, n.CotThetaMin, 12);        // 1 ≤ cot θ ≤ 2.5, 6.2.3(2)
+        Assert.Equal(2.5, n.CotThetaMax, 12);
+        Assert.Equal(0.6, n.Nu1Factor, 12);          // ν1 = 0.6(1 − fck/250), 6.2.3(3) eq. 6.6N
+        Assert.Equal(250, n.Nu1Fck, 12);
+        Assert.Equal(0.08, n.RhoWMin, 12);           // ρw,min = 0.08 √fck/fyk, 9.5N
+        Assert.Equal(0.26, n.AsMinRatio, 12);        // As,min = max(0.26 fctm/fyk, 0.0013) bt d, 9.1N
+        Assert.Equal(0.0013, n.AsMinFloor, 12);
+        Assert.Equal(0.45, n.XuMax, 12);             // xu/d ≤ 0.45 without redistribution, 5.5(4)
+        Assert.Equal(0.44, n.RedistributionK1, 12);  // 5.5(4)'s k1, k3 and k2, k4 at εcu2 = 3.5 ‰
+        Assert.Equal(1.25 * (0.6 + 0.0014 / 0.0035), n.RedistributionK2, 12);
+        Assert.Equal(0.54, n.RedistributionK3, 12);
+        Assert.Equal(1.25 * (0.6 + 0.0014 / 0.0035), n.RedistributionK4, 12);
+        Assert.Equal(1.0, n.KSimple, 12);            // Table 7.4N: simple, end span, interior span, cantilever, flat slab
+        Assert.Equal(1.3, n.KEnd, 12);
+        Assert.Equal(1.5, n.KInterior, 12);
+        Assert.Equal(0.4, n.KCantilever, 12);
+        Assert.Equal(1.2, n.KFlat, 12);
+        Assert.Equal(1.0, n.KOf("simple"), 12);
+        Assert.Equal(1.3, n.KOf("end"), 12);
+        Assert.Equal(1.5, n.KOf("interior"), 12);
+        Assert.Equal(0.4, n.KOf("cantilever"), 12);
+        Assert.Equal(1.2, n.KOf("flat"), 12);
+        Assert.Equal(1.5, n.GammaC, 12);             // 2.4.2.4(1)
+        Assert.Equal(1.15, n.GammaS, 12);
+        Assert.Equal(1.0, n.AlphaCc, 12);            // 3.1.6(1)
+        // The sections' numbers are the same as with the literals: K' at αcc 0.85 the UK annex's 0.167, at 1.0 the 0.1968.
+        Assert.Equal(0.1968, C25.KPrime, 9);
+        Assert.Equal(0.16728, (C25 with { AlphaCc = 0.85 }).KPrime, 5);
+        Assert.Equal(0.54, ConcreteDesign.Nu1(C25), 12);
+        Assert.Equal(1.8166, ConcreteDesign.MinAs(0.3, 0.454, C25) * 1e4, 3);
+    }
+
+    [Fact]
+    public void A_project_that_names_no_profile_or_an_unknown_one_takes_the_recommended_one()
+    {
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(null));
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(""));
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of("no such annex"));
+        Assert.Equal(ConcreteNdp.RecommendedName, ConcreteNdp.Names[0]);
+    }
+
+    [Fact]
+    public void Another_profile_changes_the_results_its_constants_hold()
+    {
+        // CRd,c doubled: at ρl = 2 %, k = 1.664, C25 the CRd,c term (0.12·1.664·(50)^(1/3) = 0.735 MPa) governs over vmin (0.376): 100.2 kN; doubled, 200.4.
+        var doubled = ConcreteNdp.Register(new ConcreteNdp("test-double-crdc", "Test: CRd,c doubled", Crdc: 0.36));
+        var (vrdc, _, vmin) = ConcreteDesign.VRdc(0.3, 0.454, 0.02 * 0.3 * 0.454, C25);
+        var (vrdc2, _, vmin2) = ConcreteDesign.VRdc(0.3, 0.454, 0.02 * 0.3 * 0.454, C25 with { Ndp = doubled });
+        Assert.Equal(vmin, vmin2, 12);
+        Assert.Equal(2 * vrdc, vrdc2, 6);
+        // ν1's 0.6 and 250 at another fck: C30 gives 0.6(1 − 30/250) = 0.528.
+        Assert.Equal(0.528, ConcreteDesign.Nu1(new ConcreteValues(30e6)), 12);
+        // K' at xu/d = 0.40: 1·1.0/1.5·0.8·0.40·(1 − 0.8·0.40/2) = 0.1792.
+        var shallow = C25 with { Ndp = ConcreteNdp.Register(new ConcreteNdp("test-xu-0.40", "Test: xu/d = 0.40", XuMax: 0.40)) };
+        Assert.Equal(0.1792, shallow.KPrime, 5);
+    }
+
+    [Fact]
+    public void SetDesign_names_the_profiles_and_the_projects_own_gamma_c_still_wins()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        JsonObject Bending() => f.Session.Query("analysis.check", new JsonObject { ["id"] = t.Beams[0] })!["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        double Kp() => (double)Bending()["values"]!.AsArray().Single(v => (string?)v!["name"] == "K'")!["value"]!;
+        Assert.Equal(0.1968, Kp(), 4);
+
+        // A test profile: xu/d 0.40, so K' would be 0.21504, and a γc of 9.9 the project does not override yet.
+        ConcreteNdp.Register(new ConcreteNdp("test-ndp-xu-0.40", "Test: xu/d = 0.40, γc = 9.9", XuMax: 0.40, GammaC: 9.9));
+        var opts = f.Session.Query("analysis.designOptions", [])!.AsObject();
+        Assert.Contains("test-ndp-xu-0.40", opts["concreteNdp"]!.AsArray().Select(x => (string?)x));
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "test-ndp-xu-0.40" });
+        Assert.Equal("test-ndp-xu-0.40", (string?)f.Session.Query("analysis.designOptions", [])!["project"]!["concreteNdp"]);
+        // The profile's γc 9.9 in K' = 1·1/9.9·0.8·0.40·0.84 = 0.02715.
+        Assert.Equal(0.0272, Kp(), 4);
+        // The project's own γc wins over the profile's: 1·1/1.5·0.8·0.40·0.84 = 0.1792.
+        f.Run("analysis.setDesign", new JsonObject { ["gammaC"] = 1.5 });
+        Assert.Equal(0.1792, Kp(), 4);
+        // Null puts both back: 1.5 and xu/d 0.45.
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = null, ["gammaC"] = null });
+        Assert.Equal(0.1968, Kp(), 4);
+        Assert.Null(f.Session.Query("analysis.designOptions", [])!["project"]);
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "no such annex" }));
+    }
+}

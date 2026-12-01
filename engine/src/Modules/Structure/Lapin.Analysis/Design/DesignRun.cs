@@ -97,6 +97,9 @@ public sealed class DesignRun
         Ok = true;
         Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         var project = DesignSettings.Project(m);
+        var ndp = ConcreteNdp.Of(DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        if (ndp.Name != ConcreteNdp.RecommendedName)
+            Notes.Add($"The concrete checks take the „{ndp.Label}” NDP profile (analysis.setDesign {ConcreteNdp.Key}).");
         Run.SnowDuration = DesignSettings.Choice(project, "snowDuration", DesignSettings.SnowDurations);
         try { Bars(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
@@ -198,7 +201,7 @@ public sealed class DesignRun
                     if (mm.Mat.Fc is not { } fc) { notes.Add(NoFck); checks = []; break; }
                     var c = cv with { Fck = fc.Value };
                     var column = src.Kind == "column" || vertical;
-                    var (sys, sk) = SystemOf(own, k, e, cantilever, members);
+                    var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
@@ -331,20 +334,24 @@ public sealed class DesignRun
         Notes.Add($"EN 1993-1-1 5.2.1(3): αcr {(x.Bound ? "≥ " : "= ")}{x.Alpha:0.##} under „{x.Combination.Name}”, below 10: second-order effects must be taken (analysis.setOptions secondOrder, or the sway effects × 1/(1 − 1/αcr) when αcr ≥ 3); analysis.buckling gives every combination's.");
     }
 
-    /// <summary>The project's concrete values (analysis.setDesign): fyk, the cover and diameters, γc, γs and αcc; the defaults EN 1992-1-1's recommended ones.</summary>
+    /// <summary>
+    /// The project's concrete values (analysis.setDesign): its NDP profile's values, with fyk, the cover and diameters, γc, γs and
+    /// αcc the project's own when given; the profile defaults to EN 1992-1-1's recommended values.
+    /// </summary>
     static ConcreteValues Values(JsonObject? project)
     {
-        var d = new ConcreteValues(25e6);
+        var ndp = ConcreteNdp.Of(DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        var d = new ConcreteValues(25e6) { Ndp = ndp };
         return d with
         {
             Fyk = DesignSettings.Num(project, "fyk") ?? d.Fyk, Cover = DesignSettings.Num(project, "cover") ?? d.Cover, Bar = DesignSettings.Num(project, "bar") ?? d.Bar,
-            Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, GammaC = DesignSettings.Num(project, "gammaC") ?? d.GammaC,
-            GammaS = DesignSettings.Num(project, "gammaS") ?? d.GammaS, AlphaCc = DesignSettings.Num(project, "alphaCc") ?? d.AlphaCc,
+            Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, GammaC = DesignSettings.Num(project, "gammaC") ?? ndp.GammaC,
+            GammaS = DesignSettings.Num(project, "gammaS") ?? ndp.GammaS, AlphaCc = DesignSettings.Num(project, "alphaCc") ?? ndp.AlphaCc,
         };
     }
 
     /// <summary>The span/depth system (Table 7.4N): given, or from its ends (a free end a cantilever; an end continuing into another beam in line).</summary>
-    static (string Name, double K) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members)
+    static (string Name, double K) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members, ConcreteNdp ndp)
     {
         var given = (string?)own?["system"];
         if (given != null) return Sys(given);
@@ -354,10 +361,10 @@ public sealed class DesignRun
             .Any(x => Math.Abs(Vec3.Dot((x.Pj - x.Pi).Normalized(), dir)) > 0.9);
         var n = (Continues(e.I, e.ReleaseI[5]) ? 1 : 0) + (Continues(e.J, e.ReleaseJ[5]) ? 1 : 0);
         return Sys(n == 2 ? "interior" : n == 1 ? "end" : "simple");
-        static (string, double) Sys(string s) => s switch
+        (string, double) Sys(string s) => s switch
         {
-            "cantilever" => ("cantilever", 0.4), "end" => ("end span of a continuous beam", 1.3), "interior" => ("interior span", 1.5), "flat" => ("flat slab", 1.2),
-            _ => ("simply supported", 1.0),
+            "cantilever" => ("cantilever", ndp.KOf(s)), "end" => ("end span of a continuous beam", ndp.KOf(s)), "interior" => ("interior span", ndp.KOf(s)),
+            "flat" => ("flat slab", ndp.KOf(s)), _ => ("simply supported", ndp.KOf(s)),
         };
     }
 
