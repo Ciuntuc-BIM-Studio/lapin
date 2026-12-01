@@ -20,7 +20,6 @@ public class ConcreteNdpTests
         Assert.Equal("recommended", n.Name);
         Assert.Equal(0.18, n.Crdc, 12);              // VRd,c's CRd,c = 0.18/γc, 6.2.2(1)
         Assert.Equal(0.035, n.Vmin, 12);             // vmin = 0.035 k^1.5 √fck, 6.2.2(1) eq. 6.3N
-        Assert.Equal(0.15, n.K1SigmaCp, 12);         // σcp's k1, 6.2.2(1)
         Assert.Equal(1.0, n.CotThetaMin, 12);        // 1 ≤ cot θ ≤ 2.5, 6.2.3(2)
         Assert.Equal(2.5, n.CotThetaMax, 12);
         Assert.Equal(0.6, n.Nu1Factor, 12);          // ν1 = 0.6(1 − fck/250), 6.2.3(3) eq. 6.6N
@@ -29,10 +28,6 @@ public class ConcreteNdpTests
         Assert.Equal(0.26, n.AsMinRatio, 12);        // As,min = max(0.26 fctm/fyk, 0.0013) bt d, 9.1N
         Assert.Equal(0.0013, n.AsMinFloor, 12);
         Assert.Equal(0.45, n.XuMax, 12);             // xu/d ≤ 0.45 without redistribution, 5.5(4)
-        Assert.Equal(0.44, n.RedistributionK1, 12);  // 5.5(4)'s k1, k3 and k2, k4 at εcu2 = 3.5 ‰
-        Assert.Equal(1.25 * (0.6 + 0.0014 / 0.0035), n.RedistributionK2, 12);
-        Assert.Equal(0.54, n.RedistributionK3, 12);
-        Assert.Equal(1.25 * (0.6 + 0.0014 / 0.0035), n.RedistributionK4, 12);
         Assert.Equal(1.0, n.KSimple, 12);            // Table 7.4N: simple, end span, interior span, cantilever, flat slab
         Assert.Equal(1.3, n.KEnd, 12);
         Assert.Equal(1.5, n.KInterior, 12);

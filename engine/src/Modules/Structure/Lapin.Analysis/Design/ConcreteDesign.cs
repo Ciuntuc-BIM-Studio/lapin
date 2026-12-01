@@ -102,7 +102,7 @@ public static class ConcreteDesign
         else
         {
             // VRd,max falls as cot θ grows past 1: the cot θ where VRd,max = VEd, 1/(cot + tan) = VEd/(bw z ν1 fcd).
-            var r = VRdMax(bw, d, c.Ndp.CotThetaMin, c) * 2 / vEd;
+            var r = bw * 0.9 * d * Nu1(c) * c.Fcd / vEd;
             cotT = (r + Math.Sqrt(Math.Max(0, r * r - 4))) / 2;
             cotT = Math.Clamp(cotT, c.Ndp.CotThetaMin, c.Ndp.CotThetaMax);
         }
