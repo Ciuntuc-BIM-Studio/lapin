@@ -24,16 +24,16 @@ namespace Lapin.Engine.Tests;
 public class DxfSurfaceTests(ITestOutputHelper output)
 {
     static Fixture F() => new(new ArchitectureModule(), new DraftingModule());
-    static string Plan(Fixture f) => (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+    internal static string Plan(Fixture f) => (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
 
-    static string Dxf(string entities, string tables = "", int units = 6) => string.Join("\n", new[]
+    internal static string Dxf(string entities, string tables = "", int units = 6) => string.Join("\n", new[]
     {
         "0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1027", "9", "$INSUNITS", "70", units.ToString(CultureInfo.InvariantCulture), "0", "ENDSEC",
         "0", "SECTION", "2", "TABLES", tables, "0", "ENDSEC",
         "0", "SECTION", "2", "ENTITIES", entities, "0", "ENDSEC", "0", "EOF",
     }.Where(s => s.Length > 0));
 
-    static JsonObject Args(string view, string dxf, Action<JsonObject>? more = null)
+    internal static JsonObject Args(string view, string dxf, Action<JsonObject>? more = null)
     {
         var a = new JsonObject { ["viewId"] = view, ["name"] = "site.dxf", ["data"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(dxf)) };
         more?.Invoke(a);
@@ -43,7 +43,7 @@ public class DxfSurfaceTests(ITestOutputHelper output)
     static string N(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
     /// <summary>A 3DFACE on a layer: its corners (three, or four), the fourth repeated as the third for a triangle.</summary>
-    static string Face(string layer, params (double X, double Y, double Z)[] p)
+    internal static string Face(string layer, params (double X, double Y, double Z)[] p)
     {
         var c = p.Length == 3 ? [p[0], p[1], p[2], p[2]] : p;
         var sb = new StringBuilder($"0\n3DFACE\n8\n{layer}\n");
@@ -59,7 +59,7 @@ public class DxfSurfaceTests(ITestOutputHelper output)
     }
 
     /// <summary>A polyface mesh: four corners of a square and a fifth on the first, two triangles sharing the diagonal, its edge invisible.</summary>
-    static readonly string Polyface = string.Join("\n",
+    internal static readonly string Polyface = string.Join("\n",
         "0\nPOLYLINE\n8\nMESHES\n66\n1\n10\n0\n20\n0\n30\n0\n70\n64\n71\n5\n72\n2",
         Vertex(192, (0, 0, 2)), Vertex(192, (1, 0, 2)), Vertex(192, (1, 1, 2)), Vertex(192, (0, 1, 2)), Vertex(192, (0, 0, 2)),
         Vertex(128, (0, 0, 0), 1, 2, -3), Vertex(128, (0, 0, 0), 3, 4, 5),
@@ -72,7 +72,7 @@ public class DxfSurfaceTests(ITestOutputHelper output)
         "0\nSEQEND\n8\nMESHES");
 
     /// <summary>A MESH (AC1027): a cube's cage, 2 m a side, at subdivision level 1, with its edges and a crease (neither read).</summary>
-    static string Cube()
+    internal static string Cube()
     {
         var sb = new StringBuilder("0\nMESH\n8\nMESHES\n100\nAcDbEntity\n100\nAcDbSubDMesh\n71\n2\n72\n0\n91\n1\n92\n8\n");
         (int, int, int)[] v = [(0, 0, 0), (2, 0, 0), (2, 2, 0), (0, 2, 0), (0, 0, 2), (2, 0, 2), (2, 2, 2), (0, 2, 2)];
@@ -84,11 +84,11 @@ public class DxfSurfaceTests(ITestOutputHelper output)
         return sb.ToString();
     }
 
-    const string Layers = "0\nTABLE\n2\nLAYER\n0\nLAYER\n2\nTERRAIN\n70\n0\n62\n3\n0\nLAYER\n2\nMESHES\n70\n0\n420\n16744448\n62\n30\n0\nENDTAB";
+    internal const string Layers = "0\nTABLE\n2\nLAYER\n0\nLAYER\n2\nTERRAIN\n70\n0\n62\n3\n0\nLAYER\n2\nMESHES\n70\n0\n420\n16744448\n62\n30\n0\nENDTAB";
 
-    static List<Entity> Surfaces(Fixture f) => f.Model.OfClass(IfcClass.BuildingElementProxy).Where(e => e.Str("dxfLayer") != null).OrderBy(e => e.Name).ToList();
+    internal static List<Entity> Surfaces(Fixture f) => f.Model.OfClass(IfcClass.BuildingElementProxy).Where(e => e.Str("dxfLayer") != null).OrderBy(e => e.Name).ToList();
 
-    static (Vec3[] V, (int A, int B, int C)[] T, string Color) Body(Entity e)
+    internal static (Vec3[] V, (int A, int B, int C)[] T, string Color) Body(Entity e)
     {
         var part = Assert.Single(((JsonObject)e.Attrs[StoredBodies.Key]!)["parts"]!.AsArray())!.AsObject();
         var (v, t) = StoredBodies.ReadPart(part);
@@ -242,6 +242,91 @@ public class DxfSurfaceTests(ITestOutputHelper output)
         Assert.Equal("#00ff00", color);
         Assert.Contains(v, p => (p - new Vec3(5, 2, 0)).Length < 1e-9);
         Assert.Contains(v, p => (p - new Vec3(3, 2, 0)).Length < 1e-9);
+    }
+
+    /// <summary>A drawing of blocks (each a name, its base point and its entities) and the entities of model space.</summary>
+    internal static string WithBlocks(IEnumerable<(string Name, (double X, double Y, double Z) Base, string Entities)> blocks, string entities) => string.Join("\n", new[]
+    {
+        "0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "6", "0", "ENDSEC",
+        "0", "SECTION", "2", "TABLES", Layers, "0", "ENDSEC",
+        "0", "SECTION", "2", "BLOCKS",
+        string.Join("\n", blocks.Select(b => $"0\nBLOCK\n8\n0\n2\n{b.Name}\n70\n0\n10\n{N(b.Base.X)}\n20\n{N(b.Base.Y)}\n30\n{N(b.Base.Z)}\n{b.Entities}\n0\nENDBLK\n8\n0")),
+        "0", "ENDSEC",
+        "0", "SECTION", "2", "ENTITIES", entities, "0", "ENDSEC", "0", "EOF",
+    });
+
+    /// <summary>An INSERT of a block on a layer at a point, with its scales (41, 42, 43), turn and, when given, its extrusion's z (230).</summary>
+    internal static string Insert(string block, string layer, (double X, double Y, double Z) at, double sx = 1, double sy = 1, double sz = 1, double rot = 0, double? extrusionZ = null) =>
+        $"0\nINSERT\n8\n{layer}\n2\n{block}\n10\n{N(at.X)}\n20\n{N(at.Y)}\n30\n{N(at.Z)}\n41\n{N(sx)}\n42\n{N(sy)}\n43\n{N(sz)}\n50\n{N(rot)}"
+        + (extrusionZ is { } ez ? $"\n210\n0\n220\n0\n230\n{N(ez)}" : "");
+
+    static Vec3 Up((Vec3[] V, (int A, int B, int C)[] T, string Color) body)
+    {
+        var (v, t, _) = body;
+        return Vec3.Cross(v[t[0].B] - v[t[0].A], v[t[0].C] - v[t[0].A]);
+    }
+
+    [Fact]
+    public void Surfaces_in_blocks_stand_at_the_inserts_height_and_follow_its_z_scale()
+    {
+        // The block's base at z 1, its face (looking up) at z 2: one above the base.
+        var tile = ("TILE", (0.0, 0.0, 1.0), Face("0", (0, 0, 2), (1, 0, 2), (1, 1, 2), (0, 1, 2)));
+        (Vec3[] V, (int A, int B, int C)[] T, string Color) Imported(string insert)
+        {
+            var f = F();
+            f.Run("drafting.importDxf", Args(Plan(f), WithBlocks([tile], insert)));
+            return Body(Assert.Single(Surfaces(f)));
+        }
+        // At z 10, stretched 3 times in z: 10 + 3 × (2 − 1).
+        var up = Imported(Insert("TILE", "TERRAIN", (0, 0, 10), sz: 3));
+        Assert.All(up.V, p => Assert.Equal(13, p.Z, 9));
+        Assert.True(Up(up).Z > 0);
+        // A negative z scale mirrors it in height: 10 − 2 × 1, and the face turned over looks down.
+        var down = Imported(Insert("TILE", "TERRAIN", (0, 0, 10), sz: -2));
+        Assert.All(down.V, p => Assert.Equal(8, p.Z, 9));
+        Assert.True(Up(down).Z < 0);
+        // Mirrored in plan and in height: a half turn about y, no mirror; the face, its winding kept, looks down.
+        var both = Imported(Insert("TILE", "TERRAIN", (0, 0, 10), sx: -1, sz: -1));
+        Assert.All(both.V, p => Assert.Equal(9, p.Z, 9));
+        Assert.True(Up(both).Z < 0);
+        // No 43: a z scale of 1; the insert's height still applies.
+        var plain = Imported("0\nINSERT\n8\nTERRAIN\n2\nTILE\n10\n0\n20\n0\n30\n4");
+        Assert.All(plain.V, p => Assert.Equal(5, p.Z, 9));
+        // In millimetres: the heights in the same unit (4 m + 3 × 1 m).
+        var g = F();
+        var mm = WithBlocks([("TILE", (0.0, 0.0, 1000.0), Face("0", (0, 0, 2000), (1000, 0, 2000), (1000, 1000, 2000)))], Insert("TILE", "TERRAIN", (0, 0, 4000), sz: 3)).Replace("$INSUNITS\n70\n6", "$INSUNITS\n70\n4");
+        g.Run("drafting.importDxf", Args(Plan(g), mm));
+        Assert.All(Body(Assert.Single(Surfaces(g))).V, p => Assert.Equal(7, p.Z, 9));
+    }
+
+    [Fact]
+    public void Nested_inserts_add_their_heights_and_multiply_their_z_scales()
+    {
+        // OUTER holds INNER at z 2 scaled 2 in z; OUTER is inserted at z 10 scaled 3: 10 + 3 × (2 + 2 × 1) = 22.
+        var inner = ("INNER", (0.0, 0.0, 0.0), Face("0", (0, 0, 1), (1, 0, 1), (0, 1, 1)));
+        var outer = ("OUTER", (0.0, 0.0, 0.0), Insert("INNER", "0", (0, 0, 2), sz: 2));
+        var f = F();
+        f.Run("drafting.importDxf", Args(Plan(f), WithBlocks([inner, outer], Insert("OUTER", "TERRAIN", (0, 0, 10), sz: 3))));
+        Assert.All(Body(Assert.Single(Surfaces(f))).V, p => Assert.Equal(22, p.Z, 9));
+    }
+
+    [Fact]
+    public void An_insert_extruded_along_minus_z_is_mirrored_in_x_and_in_height_as_its_plane_is()
+    {
+        // Its OCS: x and z the other way. At (5, 0, 4) in it: (−5, 0, −4) in the world; the face at z 1 in the block at −5.
+        var tile = ("TILE", (0.0, 0.0, 0.0), Face("0", (0, 0, 1), (1, 0, 1), (0, 1, 1)));
+        var f = F();
+        f.Run("drafting.importDxf", Args(Plan(f), WithBlocks([tile], Insert("TILE", "TERRAIN", (5, 0, 4), extrusionZ: -1))));
+        var body = Body(Assert.Single(Surfaces(f)));
+        Assert.All(body.V, p => Assert.Equal(-5, p.Z, 9));
+        Assert.Contains(body.V, p => (p - new Vec3(-5, 0, -5)).Length < 1e-9);
+        Assert.Contains(body.V, p => (p - new Vec3(-6, 0, -5)).Length < 1e-9);
+        // x and z both the other way: a half turn about y, so the face that looked up looks down.
+        Assert.True(Up(body).Z < 0);
+        // The reader: the insert's world height and z scale, its OCS's negated.
+        var ins = Assert.IsType<DxfInsert>(Assert.Single(DxfReader.Read(Insert("TILE", "TERRAIN", (5, 0, 4), sz: 2, extrusionZ: -1).Replace("0\nINSERT", "0\nSECTION\n2\nENTITIES\n0\nINSERT") + "\n0\nENDSEC\n0\nEOF").Entities));
+        Assert.Equal((-4.0, -2.0, -5.0), (ins.WorldZ, ins.Sz, ins.At.X));
+        Assert.Equal(4.0, ins.Z);
     }
 
     [Fact]

@@ -123,15 +123,27 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         Channels.Register(r);
         PlatformGradings.Register(r);
 
-        // A terrain from points ([x, y, z]) or from a survey file's text (xyz or PENZD).
+        // A terrain from points ([x, y, z]) or from a survey file's text (xyz or PENZD). faces?: [[a, b, c], …] into the points,
+        // a surface's triangles kept as its TIN when they are a ground's (TerrainFaces), else triangulated from the points and
+        // said (facesRefused). datum: a number, or "auto": the project's first terrain's, else the project's altitude, else
+        // the lowest height rounded down to the metre.
         r.Command("addTerrain", "Terrain", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var pts = PointsOf(a);
+            List<(int A, int B, int C)>? faces = null;
+            string? refused = null;
+            if (a["faces"] is JsonArray fa && fa.Count > 0)
+            {
+                var surface = TerrainFaces.Of(pts, FacesOf(fa));
+                (pts, faces, refused) = (surface.Points, surface.Faces, surface.Why);
+            }
             if (pts.Count < 3) throw new CommandException("The terrain needs at least three points.");
             if (!Tin.Spans(pts)) throw new CommandException("The terrain needs at least three points that are not in a line.");
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : "Terrain";
-            var attrs = Terrains.NewAttrs(ctx, pts, Json.Number(a["datum"]) ?? 0, Json.Number(a["interval"]), Json.Number(a["majorEvery"]), Json.Number(a["depth"]));
+            var datum = a["datum"] is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds == "auto" ? Terrains.AutoDatum(ctx.Model, pts) : Json.Number(a["datum"]) ?? 0;
+            var attrs = Terrains.NewAttrs(ctx, pts, datum, Json.Number(a["interval"]), Json.Number(a["majorEvery"]), Json.Number(a["depth"]));
+            if (faces != null) attrs["faces"] = Terrains.FacesJson(faces);
             if (a["boundary"] is JsonArray bArr && bArr.Count >= 3)
             {
                 var (bPts, bArcs) = Terrains.OutlineArg(new JsonObject { ["points"] = bArr.DeepClone(), ["arcs"] = a["arcs"]?.DeepClone() }, null, "A terrain boundary");
@@ -141,8 +153,10 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             var t = new Entity(ctx.NewId(), IfcClass.GeographicElement, name, attrs, Terrains.Predefined);
             ctx.Add(t);
             Spatial.Contain(ctx, storeyId, t.Id);
-            var made = new JsonObject { ["id"] = t.Id, ["points"] = pts.Count };
-            if (Terrains.AdoptAltitude(ctx, attrs["datum"] is { } dv ? Json.Number(dv) ?? 0 : 0) is { } note) made["note"] = note;
+            var made = new JsonObject { ["id"] = t.Id, ["points"] = pts.Count, ["datum"] = datum };
+            if (faces != null) made["faces"] = faces.Count;
+            if (refused != null) made["facesRefused"] = refused;
+            if (Terrains.AdoptAltitude(ctx, datum) is { } note) made["note"] = note;
             return made;
         });
 
@@ -309,6 +323,20 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
     }
 
     static Entity Terrain(IModelView m, string? id) => Terrains.Require(m, id);
+
+    /// <summary>Faces as given: triples of point indices.</summary>
+    static List<(int A, int B, int C)> FacesOf(JsonArray arr)
+    {
+        var o = new List<(int, int, int)>(arr.Count);
+        foreach (var f in arr)
+        {
+            if (f is not JsonArray { Count: 3 } t || Json.Number(t[0]) is not { } a || Json.Number(t[1]) is not { } b || Json.Number(t[2]) is not { } c
+                || a != Math.Floor(a) || b != Math.Floor(b) || c != Math.Floor(c))
+                throw new CommandException("A terrain's faces are triples of point indices: [[a, b, c], …].");
+            o.Add(((int)a, (int)b, (int)c));
+        }
+        return o;
+    }
 
     static List<Vec3> PointsOf(JsonObject a)
     {

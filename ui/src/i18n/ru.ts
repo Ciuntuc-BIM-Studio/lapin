@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Ссылка в модели (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Куда попадают 3D-поверхности: ссылки в модели или рельеф для каждого слоя (его треугольники сохраняются как TIN рельефа, если они образуют поверхность земли, иначе триангуляция по их вершинам; рельеф, уже имеющийся в проекте, остаётся как есть)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D-поверхности в блоках, сохраняемых как символы, пропускаются: символ двумерный.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Связанный DXF не может создать рельеф: импортируйте его (не как связь), чтобы сделать из его 3D-поверхностей рельеф, или загрузите их как ссылки в модели.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "В этой редакции нет рельефа (модуль Civil): загрузите 3D-поверхности как ссылки в модели.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D-поверхности", "into the model": "в модель",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Объекты 3DFACE, многогранные и полигональные сети и объекты MESH как ссылки в модели на этаже вида: одна на слой для 3D-граней, одна на сеть, пока их немного; выбираются, перемещаются, скрываются, видны в 3D и в спецификациях, в цвете слоя",
@@ -14236,6 +14242,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхности слоя ${m[1]} не являются поверхностью земли (есть вертикальные грани (${m[2]})): его рельеф триангулирован по их вершинам.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхности слоя ${m[1]} не являются поверхностью земли (две высоты в точке (${m[2]}): ${m[3]} и ${m[4]}): его рельеф триангулирован по их вершинам.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхности слоя ${m[1]} не являются поверхностью земли (две грани лежат одна над другой около (${m[2]})): его рельеф триангулирован по их вершинам.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхности слоя ${m[1]} не являются поверхностью земли (ни одна грань не имеет площади в плане): его рельеф триангулирован по их вершинам.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `3D-поверхности слоя ${m[1]} не образуют рельеф: их вершины лежат в плане на одной линии.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Рельеф проекта (${m[1]}) остаётся как был: новый рельеф стоит рядом, на той же отметке отсчёта.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D-грани: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Сети: ${m[1]}`],

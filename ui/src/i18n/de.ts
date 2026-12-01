@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Modellreferenz (Proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Wohin die 3D-Flächen gehen: Referenzen im Modell oder je Layer ein Gelände (seine Dreiecke bleiben das DGM des Geländes, wenn sie eine Geländeoberfläche sind, sonst wird aus ihren Eckpunkten trianguliert; ein schon vorhandenes Gelände im Projekt bleibt unverändert)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D-Flächen in Blöcken, die als Symbole übernommen werden, werden weggelassen: ein Symbol ist 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Eine verknüpfte DXF kann kein Gelände erzeugen: Importieren Sie sie (nicht als Verknüpfung), um aus ihren 3D-Flächen ein Gelände zu machen, oder übernehmen Sie sie als Modellreferenzen.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Diese Edition hat keine Gelände (das Modul Civil): übernehmen Sie die 3D-Flächen als Modellreferenzen.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D-Oberflächen", "into the model": "ins Modell",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, Polyface- und Polygonnetze sowie MESH-Objekte als Referenzen im Modell auf dem Geschoss der Ansicht: eine pro Layer für die 3D-Flächen, eine pro Netz, solange es wenige sind; auswählbar, verschiebbar, ausblendbar, in 3D und in Listen sichtbar, in der Farbe des Layers",
@@ -8094,6 +8100,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "über 0.3, nicht zulässig: das Tragwerk versteifen.",
 };
 export const DE_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Die 3D-Flächen des Layers ${m[1]} sind keine Geländeoberfläche (senkrechte Flächen (${m[2]})): sein Gelände wird aus ihren Eckpunkten trianguliert.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Die 3D-Flächen des Layers ${m[1]} sind keine Geländeoberfläche (zwei Höhen bei (${m[2]}): ${m[3]} und ${m[4]}): sein Gelände wird aus ihren Eckpunkten trianguliert.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Die 3D-Flächen des Layers ${m[1]} sind keine Geländeoberfläche (zwei ihrer Flächen liegen nahe (${m[2]}) übereinander): sein Gelände wird aus ihren Eckpunkten trianguliert.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Die 3D-Flächen des Layers ${m[1]} sind keine Geländeoberfläche (keine Fläche hat eine Fläche im Grundriss): sein Gelände wird aus ihren Eckpunkten trianguliert.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Die 3D-Flächen des Layers ${m[1]} ergeben kein Gelände: ihre Eckpunkte liegen im Grundriss auf einer Linie.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Das Gelände des Projekts (${m[1]}) bleibt unverändert: das neue Gelände liegt daneben, auf derselben Bezugshöhe.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D-Flächen: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Netze: ${m[1]}`],

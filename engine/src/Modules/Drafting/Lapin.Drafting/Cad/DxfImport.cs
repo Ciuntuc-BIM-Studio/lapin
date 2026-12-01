@@ -43,7 +43,7 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
 public sealed record DxfImportOptions(string ViewId, double? UnitFactor = null, Vec2 At = default, double RotationDeg = 0, bool? Flip = null, double Scale = 1,
     HashSet<string>? Layers = null, string? LayerPrefix = null, bool Texts = true, bool Hatches = true, string Dimensions = "native",
     bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false,
-    bool Surfaces = true);
+    bool Surfaces = true, bool SurfacesToTerrain = false);
 
 /// <summary>
 /// A DXF brought into a view as Lapin's own drafting: its layers as drafting
@@ -106,13 +106,20 @@ public static class DxfImport
         if (!(scale > 0)) throw new CommandException("The scale factor must be positive.");
         // As a link (Manage → Links): read-only, kept with the options it came with so it can be read again from its path.
         var raw = new JsonObject();
-        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
+        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces", "surfacesTo" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
         return new DxfImportOptions(viewId, units, at, Json.Number(a["rotation"]) ?? 0, flip, scale, layers, ((string?)a["layerPrefix"])?.Trim() is { Length: > 0 } pre ? pre : null, B(a["texts"], true), B(a["hatches"], true), dims,
             B(a["link"], false) || (string?)a["linkId"] != null, (string?)a["linkId"], (string?)a["path"], raw, B(a["joinDimensions"], true), B(a["map"], false),
             // The file's blocks as symbols of the project, each insert an instance (docs/plan-user-extensibility.md §3.2); else exploded, as always.
             (string?)a["blocks"] == "symbols",
             // The 3D faces and meshes into the model as references (docs/dxf-import.md, 3D surfaces); false leaves them out.
-            B(a["surfaces"], true));
+            B(a["surfaces"], true),
+            // Or, surfacesTo "terrain", each layer's as a terrain (decision 960); "proxy" (the default) as references.
+            (string?)a["surfacesTo"] switch
+            {
+                null or "proxy" => false,
+                "terrain" => true,
+                var x => throw new CommandException($"„{x}” is not where 3D surfaces go (proxy, terrain)."),
+            });
     }
 
     /// <summary>Whether a view mirrors an imported drawing: a section or elevation looking towards −X or −Y does; a plan never.</summary>
@@ -120,8 +127,15 @@ public static class DxfImport
 
     // ------------------------------------------------------------ walking the file
 
-    /// <summary>An entity as the drawing shows it: in its frame, on its effective layer, with the colour it ends up with (null: its layer's).</summary>
-    public readonly record struct Placed(DxfEntity Entity, Affine Frame, string Layer, string? Color);
+    /// <summary>
+    /// An entity as the drawing shows it: in its frame, on its effective layer, with the colour it ends up with (null: its layer's).
+    /// <see cref="Zs"/>, <see cref="Zo"/>: what its inserts do to its heights (drawing units), z × Zs + Zo: their insertion
+    /// points' heights and their z scales (43), a −Z extrusion's negated; the 3D surfaces stand by them.
+    /// </summary>
+    public readonly record struct Placed(DxfEntity Entity, Affine Frame, string Layer, string? Color, double Zs = 1, double Zo = 0)
+    {
+        public double Z(double z) => z * Zs + Zo;
+    }
 
     /// <summary>Model space with its blocks exploded: every entity with the transform that places it, and the layer and colour it takes.</summary>
     public static IEnumerable<Placed> Walk(DxfDocument doc, Affine root)
@@ -141,7 +155,7 @@ public static class DxfImport
     /// <summary>What is left of <see cref="MaxPlaced"/> for one walk (and the walks it starts).</summary>
     sealed class Budget { public int Left = MaxPlaced; }
 
-    static IEnumerable<Placed> Walk(DxfDocument doc, List<DxfEntity> entities, Affine frame, string? blockLayer, string? blockColor, Stack<string> stack, Budget? budget = null)
+    static IEnumerable<Placed> Walk(DxfDocument doc, List<DxfEntity> entities, Affine frame, string? blockLayer, string? blockColor, Stack<string> stack, Budget? budget = null, double zs = 1, double zo = 0)
     {
         if (budget == null)
         {
@@ -155,22 +169,24 @@ public static class DxfImport
             var color = e.ByBlock ? blockColor : e.Color;
             if (e is DxfInsert ins)
             {
-                foreach (var t in ins.Attribs) { Spend(budget, stack, ins.Block); yield return new Placed(t, frame, t.Layer == "0" && blockLayer != null ? blockLayer : t.Layer, t.ByBlock ? color : t.Color); }
+                foreach (var t in ins.Attribs) { Spend(budget, stack, ins.Block); yield return new Placed(t, frame, t.Layer == "0" && blockLayer != null ? blockLayer : t.Layer, t.ByBlock ? color : t.Color, zs, zo); }
                 if (!doc.Blocks.TryGetValue(ins.Block, out var block) || stack.Contains(ins.Block) || stack.Count > 32) continue;
                 stack.Push(ins.Block);
                 var turn = Affine.Rotate(ins.RotationDeg);
+                // Heights inside: from the block's base, stretched by the insert's z scale, raised to its insertion point (then by the inserts around it).
+                var (izs, izo) = (zs * ins.Sz, zo + zs * (ins.WorldZ - ins.Sz * block.BaseZ));
                 for (var r = 0; r < ins.Rows; r++)
                     for (var c = 0; c < ins.Cols; c++)
                     {
                         var at = ins.At + turn.Linear(new Vec2(c * ins.ColSpacing, r * ins.RowSpacing));
                         var local = Affine.Translate(-block.Base).Then(Affine.Scale(ins.Sx, ins.Sy)).Then(turn).Then(Affine.Translate(at)).Then(frame);
-                        foreach (var p in Walk(doc, block.Entities, local, layer, color, stack, budget)) yield return p;
+                        foreach (var p in Walk(doc, block.Entities, local, layer, color, stack, budget, izs, izo)) yield return p;
                     }
                 stack.Pop();
                 continue;
             }
             Spend(budget, stack, null);
-            yield return new Placed(e, frame, layer, color);
+            yield return new Placed(e, frame, layer, color, zs, zo);
         }
     }
 
@@ -637,6 +653,10 @@ public static class DxfImport
     {
         var view = Views.Find(ctx.Model, o.ViewId) ?? throw new CommandException("There is no such view.");
         if (view.Str("kind") == "3d") throw new CommandException("A DXF is imported into a plan, a section or an elevation.");
+        // A terrain is the project's own, edited and worked: never a read-only link's.
+        if (o.Surfaces && o.SurfacesToTerrain && o.Link) throw new CommandException("A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.");
+        if (o.Surfaces && o.SurfacesToTerrain && (ctx.Services as ModuleCatalog)?.Command(TerrainCommand) == null)
+            throw new CommandException("This edition has no terrains (the Civil module): bring the 3D surfaces as model references.");
         // In map coordinates a drawing is in its own unit when that is a map's, else in metres (a cadastral plan's kilometres would read as millimetres).
         var (factor, guessed) = o.UnitFactor is { } uf ? (uf, false) : o.Map ? (MapUnits(doc) ?? 1, false) : Units(doc);
         var flip = !o.Map && (o.Flip ?? FlipFor(view));
@@ -758,10 +778,10 @@ public static class DxfImport
         // elevation's frame is the view's own plane, so there they stand by the file's coordinates alone, in metres.
         var plan = view.Str("kind") is null or "plan";
         var surfaceRoot = plan ? root : Affine.Scale(factor * o.Scale, factor * o.Scale);
-        var made = Surfaces(ctx, view, doc, run, surfaces, plan ? null : root.Inverse().Then(surfaceRoot), factor * o.Scale, fileName);
+        var notes = new JsonArray();
+        var made = Surfaces(ctx, view, doc, run, surfaces, plan ? null : root.Inverse().Then(surfaceRoot), factor * o.Scale, fileName, o.SurfacesToTerrain, notes);
         run.Finish();
         // What Lapin does not read, said once: ACIS bodies (3DSOLID, BODY, REGION, the SURFACE family) are counted as skipped.
-        var notes = new JsonArray();
         var acis = run.Skipped.Where(kv => Acis.Contains(kv.Key)).ToList();
         if (acis.Count > 0)
             notes.Add((JsonNode)$"Left out: {string.Join(", ", acis.Select(kv => $"{kv.Value} {kv.Key}"))}. These are ACIS solids and surfaces, which Lapin does not read; save them as meshes in the CAD program (MESHSMOOTH, or export to OBJ or STL) to bring them in.");
@@ -798,14 +818,22 @@ public static class DxfImport
     /// <summary>Corners closer than this (m) are one: 0.01 mm, as a mesh import welds them (<c>MeshMath.WeldDigits</c>).</summary>
     const double WeldStep = 1e-5;
 
-    /// <summary>What the surfaces brought: the DXF entities read, the faces and triangles made, the elements.</summary>
-    sealed record SurfaceCounts(int Faces3d, int Meshes, int Faces, int Triangles, int Elements, int Degenerate)
+    /// <summary>What the surfaces brought: the DXF entities read, the faces and triangles made, the elements; the terrains made of them, when asked.</summary>
+    sealed record SurfaceCounts(int Faces3d, int Meshes, int Faces, int Triangles, int Elements, int Degenerate, JsonArray? Terrains = null)
     {
-        public JsonObject ToJson() => new()
+        public JsonObject ToJson()
         {
-            ["faces3d"] = Faces3d, ["meshes"] = Meshes, ["faces"] = Faces, ["triangles"] = Triangles, ["elements"] = Elements, ["degenerate"] = Degenerate,
-        };
+            var o = new JsonObject
+            {
+                ["faces3d"] = Faces3d, ["meshes"] = Meshes, ["faces"] = Faces, ["triangles"] = Triangles, ["elements"] = Elements, ["degenerate"] = Degenerate,
+            };
+            if (Terrains != null) o["terrains"] = Terrains;
+            return o;
+        }
     }
+
+    /// <summary>The terrain's own creation command (the Civil module's), which the surfaces made a terrain go through.</summary>
+    const string TerrainCommand = "civil.addTerrain";
 
     /// <summary>One colour of an element's body: its corners welded as they come, and its triangles.</summary>
     sealed class SurfacePart(string name, string color)
@@ -840,11 +868,13 @@ public static class DxfImport
     /// diagonal). Its colour is the entity's own, else its DXF layer's. <paramref name="local"/>: for a section or an elevation,
     /// what takes a placed entity's frame (through the view's plane) back to the model's.
     /// </summary>
-    static SurfaceCounts Surfaces(ICommandContext ctx, Entity view, DxfDocument doc, Run run, List<(Placed P, string Layer)> surfaces, Affine? local, double zScale, string fileName)
+    static SurfaceCounts Surfaces(ICommandContext ctx, Entity view, DxfDocument doc, Run run, List<(Placed P, string Layer)> surfaces, Affine? local, double zScale, string fileName,
+        bool toTerrain, JsonArray notes)
     {
-        if (surfaces.Count == 0) return new(0, 0, 0, 0, 0, 0);
+        if (surfaces.Count == 0) return new(0, 0, 0, 0, 0, 0, toTerrain ? [] : null);
         var meshCount = surfaces.Count(s => ((DxfSurface)s.P.Entity).Kind != DxfSurface.Face3d);
-        var apart = meshCount <= MeshesApart;
+        // A terrain is a layer's: its 3D faces and meshes together, whatever their colours.
+        var apart = !toTerrain && meshCount <= MeshesApart;
         var elements = new Dictionary<string, SurfaceElement>(StringComparer.OrdinalIgnoreCase);
         var order = new List<SurfaceElement>();
         var meshNo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -867,16 +897,17 @@ public static class DxfImport
                 elements[key] = element = new SurfaceElement(name, p.Layer, layer);
                 order.Add(element);
             }
-            var color = p.Color ?? doc.Layers.GetValueOrDefault(p.Layer)?.Color ?? "#c9ced6";
+            var color = toTerrain ? "" : p.Color ?? doc.Layers.GetValueOrDefault(p.Layer)?.Color ?? "#c9ced6";
             if (!element.Parts.TryGetValue(color, out var part)) element.Parts[color] = part = new SurfacePart(element.Layer, color);
             var f = local is { } back ? p.Frame.Then(back) : p.Frame;
-            var flips = f.Flips;
+            // A mirror in plan or in height (an insert's negative z scale) turns it inside out; both, not.
+            var flips = f.Flips != p.Zs < 0;
             var at = new int[s.Vertices.Count];
             for (var i = 0; i < at.Length; i++)
             {
                 var v = s.Vertices[i];
                 var q = f.Apply(new Vec2(v.X, v.Y));
-                at[i] = part.Add(new Vec3(q.X, q.Y, v.Z * zScale));
+                at[i] = part.Add(new Vec3(q.X, q.Y, p.Z(v.Z) * zScale));
             }
             foreach (var face in s.Faces)
             {
@@ -894,6 +925,7 @@ public static class DxfImport
             }
         }
         var storey = view.Str("storeyId") is { } sid && ctx.Model.Get(sid) is { Class: IfcClass.BuildingStorey } own ? own : Spatial.EnsureStorey(ctx);
+        if (toTerrain) return new(faces3d, meshes, faces, triangles, 0, degenerate, Terrains(ctx, order, storey.Id, notes));
         var made = 0;
         foreach (var element in order)
         {
@@ -910,6 +942,51 @@ public static class DxfImport
             made++;
         }
         return new(faces3d, meshes, faces, triangles, made, degenerate);
+    }
+
+    /// <summary>
+    /// Each layer's surfaces a terrain (decision 960), made by the terrain's own command (<see cref="TerrainCommand"/>) in this
+    /// import's step: its welded corners as the survey points, its triangles offered as the TIN (kept when they are a ground's
+    /// surface, else triangulated from the corners, the reason said in <paramref name="notes"/>), its datum the project's
+    /// terrain's, else the project's altitude, else the lowest height to the metre. A terrain already in the project is left
+    /// as it is: the new ones stand beside it, on its datum.
+    /// </summary>
+    static JsonArray Terrains(ICommandContext ctx, List<SurfaceElement> layers, string storeyId, JsonArray notes)
+    {
+        var command = ((ModuleCatalog)ctx.Services).Command(TerrainCommand)!;
+        var had = ctx.Model.OfClass(IfcClass.GeographicElement).Where(e => e.PredefinedType == "TERRAIN").Select(e => e.Name).ToList();
+        var o = new JsonArray();
+        foreach (var layer in layers)
+        {
+            var part = layer.Parts.Values.FirstOrDefault(x => x.Triangles.Count > 0);
+            if (part == null) continue;
+            var points = new JsonArray();
+            foreach (var v in part.Vertices) points.Add((JsonNode)new JsonArray(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9)));
+            var faces = new JsonArray();
+            foreach (var (a, b, c) in part.Triangles) faces.Add((JsonNode)new JsonArray(a, b, c));
+            JsonNode? r;
+            try
+            {
+                r = command.Handler(ctx, new JsonObject { ["storeyId"] = storeyId, ["name"] = layer.Name, ["points"] = points, ["faces"] = faces, ["datum"] = "auto" });
+            }
+            catch (CommandException)
+            {
+                // A layer whose corners make no ground (all in a line in plan): said, the others made.
+                notes.Add((JsonNode)$"The 3D surfaces of layer {layer.Name} make no terrain: their corners lie in a line in plan.");
+                continue;
+            }
+            var why = (string?)r?["facesRefused"];
+            o.Add((JsonNode)new JsonObject
+            {
+                ["id"] = (string?)r?["id"], ["name"] = layer.Name, ["layer"] = layer.DxfLayer, ["points"] = (int?)r?["points"] ?? 0,
+                ["triangles"] = part.Triangles.Count, ["kept"] = (int?)r?["faces"] ?? 0, ["datum"] = r?["datum"]?.DeepClone(),
+            });
+            if (why != null) notes.Add((JsonNode)$"The 3D surfaces of layer {layer.Name} are not a ground's surface ({why}): its terrain is triangulated from their corners.");
+            if ((string?)r?["note"] is { } note) notes.Add((JsonNode)note);
+        }
+        if (had.Count > 0 && o.Count > 0)
+            notes.Add((JsonNode)$"The project's terrain ({string.Join(", ", had)}) is left as it was: the new terrain stands beside it, on its datum.");
+        return o;
     }
 
     /// <summary>Twice a triangle's area, squared (m⁴).</summary>

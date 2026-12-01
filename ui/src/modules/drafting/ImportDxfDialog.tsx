@@ -14,7 +14,8 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { dxfFile } from '../../engine/files';
 import { execute, useSession } from '../../engine/session';
-import { readDxfInfo, surfaceCounts } from './dxfInfo';
+import { readDxfInfo, surfaceCounts, surfacesTo, terrainSummary, type DxfTerrain, type SurfacesTo } from './dxfInfo';
+import { hasModule } from '../../platform/brand';
 import { frontView } from '../../viewport/frontView';
 import { zoomHost } from '../../viewport/zoom';
 import { openConvertLayers } from './convert/convert';
@@ -34,7 +35,7 @@ interface Info {
 }
 
 /** The 3D faces and meshes brought into the model: the DXF entities read, the faces made, the references they became. */
-interface Surfaces { faces3d: number; meshes: number; faces: number; triangles: number; elements: number }
+interface Surfaces { faces3d: number; meshes: number; faces: number; triangles: number; elements: number; terrains?: DxfTerrain[] }
 
 interface Result { file: string; entities: number; shapes: number; hatches: number; texts: number; dimensions: number; symbols?: number; instances?: number; surfaces?: Surfaces; notes?: string[]; layers: string[]; patterns: string[]; skipped: Record<string, number>; units: string; unitsGuessed: boolean; flipped: boolean }
 const UNITS = [['auto', 'as the file says'], ['mm', 'millimetres'], ['cm', 'centimetres'], ['m', 'metres'], ['in', 'inches'], ['ft', 'feet']];
@@ -54,6 +55,8 @@ export function ImportDxfDialog() {
   const [texts, setTexts] = useState(true);
   const [hatches, setHatches] = useState(true);
   const [surfaces, setSurfaces] = useState(true);
+  // Where they go (decision 960): references (the default) or each layer's a terrain, asked each import.
+  const [surfacesAs, setSurfacesAs] = useState<SurfacesTo>('proxy');
   const [dimensions, setDimensions] = useState('native');
   const [joinDimensions, setJoinDimensions] = useState(true);
   const [link, setLink] = useState(false);
@@ -111,10 +114,10 @@ export function ImportDxfDialog() {
         ...(flip === 'auto' ? {} : { flip: flip === 'yes' }),
         scale: Number(scale.replace(',', '.')) || 1,
         ...(layers && off.size ? { layers } : {}),
-        texts, hatches, surfaces, dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
+        texts, hatches, surfaces, ...(surfaces && surfacesTo(surfacesAs, link, hasModule('civil')) === 'terrain' ? { surfacesTo: 'terrain' } : {}), dimensions, joinDimensions, link, ...(blocks ? { blocks: 'symbols' } : {}), ...(byMap ? { map: true } : {}),
       }) as Result | null;
       if (r) {
-        const parts = [r.shapes ? `${r.shapes} shapes` : '', r.hatches ? `${r.hatches} hatches` : '', r.texts ? `${r.texts} texts` : '', r.dimensions ? `${r.dimensions} dimensions` : '', r.symbols ? `${r.symbols} symbols` : '', r.instances ? `${r.instances} block instances` : '', r.surfaces?.elements ? `${r.surfaces.faces} 3D faces in ${r.surfaces.elements} model elements` : ''].filter(Boolean);
+        const parts = [r.shapes ? `${r.shapes} shapes` : '', r.hatches ? `${r.hatches} hatches` : '', r.texts ? `${r.texts} texts` : '', r.dimensions ? `${r.dimensions} dimensions` : '', r.symbols ? `${r.symbols} symbols` : '', r.instances ? `${r.instances} block instances` : '', r.surfaces?.elements ? `${r.surfaces.faces} 3D faces in ${r.surfaces.elements} model elements` : '', terrainSummary(r.surfaces?.terrains)].filter(Boolean);
         const skipped = Object.entries(r.skipped ?? {});
         notify(`Imported ${r.file} (${r.units}${r.flipped ? ', mirrored' : ''}): ${parts.join(', ') || 'nothing'}${r.layers.length ? `; ${r.layers.length} new layers` : ''}${r.patterns.length ? `; patterns ${r.patterns.join(', ')}` : ''}.${skipped.length ? ` Left out: ${skipped.map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
         // What Lapin does not read (ACIS solids), said on its own so it can be read and translated.
@@ -189,11 +192,21 @@ export function ImportDxfDialog() {
                     {found.faces3d > 0 && <span>{`3D faces: ${found.faces3d}`}</span>}
                     {found.meshes > 0 && <span>{`Meshes: ${found.meshes}`}</span>}
                     <label><input type="checkbox" data-field="dxf-surfaces-on" checked={surfaces} onChange={(e) => setSurfaces(e.target.checked)} /> into the model</label>
+                    {hasModule('civil') && (
+                      <select data-field="dxf-surfaces-to" aria-label="3D surfaces" disabled={!surfaces || link} value={link ? 'proxy' : surfacesAs} onChange={(e) => setSurfacesAs(e.target.value as SurfacesTo)}
+                        title="Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)">
+                        <option value="proxy">Model reference (proxy)</option>
+                        <option value="terrain">Terrain</option>
+                      </select>
+                    )}
                   </dd>
                 </>}
                 {info.blocks > 0 && <>
                   <dt title="Each block of the file becomes a symbol of the project, each insert an instance placed, turned and turned over as it was; without: the blocks are exploded into lines">Blocks</dt>
-                  <dd><label><input type="checkbox" data-field="dxf-blocks" checked={blocks} onChange={(e) => setBlocks(e.target.checked)} /> keep as symbols</label></dd>
+                  <dd>
+                    <label><input type="checkbox" data-field="dxf-blocks" checked={blocks} onChange={(e) => setBlocks(e.target.checked)} /> keep as symbols</label>
+                    {blocks && (found.faces3d > 0 || found.meshes > 0) && <span className="muted small" data-field="dxf-blocks-surfaces"> 3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.</span>}
+                  </dd>
                 </>}
                 <dt title="Opens Convert layers… after the import: A-WALL to walls, A-COLS to columns, steel layers to bars">Then</dt>
                 <dd><label><input type="checkbox" data-field="dxf-convert" checked={convertAfter} onChange={(e) => setConvertAfter(e.target.checked)} /> convert its layers to elements…</label></dd>

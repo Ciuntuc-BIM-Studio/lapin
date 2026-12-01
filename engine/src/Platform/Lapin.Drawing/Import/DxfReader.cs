@@ -13,7 +13,11 @@ public sealed record DxfLayer(string Name, string Color, double Weight, string L
 }
 
 /// <summary>A block: its base point and what it holds.</summary>
-public sealed record DxfBlock(string Name, Vec2 Base, List<DxfEntity> Entities);
+public sealed record DxfBlock(string Name, Vec2 Base, List<DxfEntity> Entities)
+{
+    /// <summary>The base point's height (30): what a block's 3D surfaces are measured from.</summary>
+    public double BaseZ { get; init; }
+}
 
 /// <summary>A hatch pattern line as a DXF carries it (already scaled and turned by the hatch): angle (°), base point, offset (absolute), dashes (drawing units).</summary>
 public sealed record DxfPatternLine(double AngleDeg, Vec2 Base, Vec2 Offset, IReadOnlyList<double> Dashes);
@@ -68,6 +72,12 @@ public sealed record DxfInsert(string Block, Vec2 At, double Sx, double Sy, doub
 {
     /// <summary>The insertion point's height (a survey point's block standing at it).</summary>
     public double? Z { get; init; }
+    /// <summary>
+    /// The insertion point's height in world coordinates (the OCS's 30, negated when the insert's extrusion is −Z, as its x is),
+    /// and the z scale (43) the same way: what a block's 3D surfaces stand at and are stretched by.
+    /// </summary>
+    public double WorldZ { get; init; }
+    public double Sz { get; init; } = 1;
 }
 /// <summary>A filled quad (SOLID, TRACE), its corners in drawing order.</summary>
 public sealed record DxfSolid(Vec2[] Pts) : DxfEntity;
@@ -342,7 +352,7 @@ public static class DxfReader
             var j = i + 1;
             while (j < raws.Count && raws[j].Type != "ENDBLK") j++;
             var name = Str(head, 2) ?? "";
-            o.Add(new DxfBlock(name, new Vec2(Num(head, 10) ?? 0, Num(head, 20) ?? 0), Entities(raws.GetRange(i + 1, j - i - 1), f)));
+            o.Add(new DxfBlock(name, new Vec2(Num(head, 10) ?? 0, Num(head, 20) ?? 0), Entities(raws.GetRange(i + 1, j - i - 1), f)) { BaseZ = Num(head, 30) ?? 0 });
             i = j;
         }
         return o;
@@ -470,8 +480,10 @@ public static class DxfReader
                     }
                     var at = Pt(r, 10);
                     var (sx, sy, rot) = (Num(r, 41) ?? 1, Num(r, 42) ?? 1, Num(r, 50) ?? 0);
-                    if (Mirrored(r)) { at = at with { X = -at.X }; rot = -rot; sx = -sx; }
-                    o.Add(With(r, new DxfInsert(Str(r, 2) ?? "", at, sx == 0 ? 1 : sx, sy == 0 ? 1 : sy, rot, Math.Max(1, Int(r, 70) ?? 1), Math.Max(1, Int(r, 71) ?? 1), Num(r, 44) ?? 0, Num(r, 45) ?? 0, attribs) { Z = Num(r, 30) }));
+                    var (z, sz) = (Num(r, 30) ?? 0, Num(r, 43) is { } s43 && s43 != 0 ? s43 : 1);
+                    // A −Z extrusion: the OCS's x and z axes point the other way (its y does not), so x and z are negated.
+                    if (Mirrored(r)) { at = at with { X = -at.X }; rot = -rot; sx = -sx; z = -z; sz = -sz; }
+                    o.Add(With(r, new DxfInsert(Str(r, 2) ?? "", at, sx == 0 ? 1 : sx, sy == 0 ? 1 : sy, rot, Math.Max(1, Int(r, 70) ?? 1), Math.Max(1, Int(r, 71) ?? 1), Num(r, 44) ?? 0, Num(r, 45) ?? 0, attribs) { Z = Num(r, 30), WorldZ = z, Sz = sz }));
                     break;
                 }
                 case "SOLID":

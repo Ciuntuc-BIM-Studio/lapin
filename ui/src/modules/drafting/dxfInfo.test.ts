@@ -6,7 +6,7 @@ vi.mock('../../engine/session', () => ({ engine: { call: vi.fn() } }));
 vi.mock('../../engine/client', () => ({ LONG_TIMEOUT_MS: 600_000 }));
 
 import { engine } from '../../engine/session';
-import { NO_ANSWER, readDxfInfo, surfaceCounts } from './dxfInfo';
+import { NO_ANSWER, readDxfInfo, surfaceCounts, surfacesTo, terrainSummary } from './dxfInfo';
 
 const call = engine.call as unknown as ReturnType<typeof vi.fn>;
 
@@ -63,6 +63,53 @@ describe('what the dialog says, in every language', () => {
       expect(translate('3D faces: 12', id), id).toContain('12');
       expect(translate('Meshes: 3', id), id).toContain('3');
       expect(translate(note, id), id).toContain('2 3DSOLID, 1 REGION');
+    }
+  }, 30000);
+});
+
+describe('3D surfaces made a terrain (decision 960)', () => {
+  it('asks for a terrain only with the Civil module and not as a link', () => {
+    expect(surfacesTo('terrain', false, true)).toBe('terrain');
+    expect(surfacesTo('terrain', true, true)).toBe('proxy');
+    expect(surfacesTo('terrain', false, false)).toBe('proxy');
+    expect(surfacesTo('proxy', false, true)).toBe('proxy');
+  });
+
+  it('sums up the terrains made and how much of the file they kept', () => {
+    expect(terrainSummary(undefined)).toBe('');
+    expect(terrainSummary([])).toBe('');
+    expect(terrainSummary([{ id: 'a', name: 'TIN', layer: 'TIN', points: 16, triangles: 18, kept: 18 }])).toBe('1 terrain from 3D surfaces (18 of 18 triangles kept as the TIN)');
+    expect(terrainSummary([
+      { id: 'a', name: 'TIN', layer: 'TIN', points: 16, triangles: 18, kept: 18 },
+      { id: 'b', name: 'SITE', layer: 'SITE', points: 8, triangles: 12, kept: 0 },
+    ])).toBe('2 terrains from 3D surfaces (18 of 30 triangles kept as the TIN)');
+  });
+
+  it('translates the choice, its notes and its refusals', async () => {
+    const { loadAllLanguages, translate, LANGUAGES } = await import('../../i18n');
+    await loadAllLanguages();
+    const phrases = [
+      'Model reference (proxy)', 'Terrain',
+      "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)",
+      '3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.',
+      'A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.',
+      'This edition has no terrains (the Civil module): bring the 3D surfaces as model references.',
+    ];
+    const notes: [string, string[]][] = [
+      ["The 3D surfaces of layer TIN-2 are not a ground's surface (it has faces standing vertical (14)): its terrain is triangulated from their corners.", ['TIN-2', '14']],
+      ["The 3D surfaces of layer TIN-2 are not a ground's surface (it has two heights at (12.5, 7): 101.2 and 103.4): its terrain is triangulated from their corners.", ['TIN-2', '12.5, 7', '101.2', '103.4']],
+      ["The 3D surfaces of layer TIN-2 are not a ground's surface (two of its faces lie over one another near (3.25, 4)): its terrain is triangulated from their corners.", ['TIN-2', '3.25, 4']],
+      ["The 3D surfaces of layer TIN-2 are not a ground's surface (it has no face with an area in plan): its terrain is triangulated from their corners.", ['TIN-2']],
+      ['The 3D surfaces of layer WALL make no terrain: their corners lie in a line in plan.', ['WALL']],
+      ["The project's terrain (Survey 2024) is left as it was: the new terrain stands beside it, on its datum.", ['Survey 2024']],
+    ];
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      for (const p of phrases) expect(translate(p, id), `${id}: ${p}`).toBeTruthy();
+      for (const [note, kept] of notes) {
+        const t = translate(note, id);
+        expect(t, `${id}: ${note}`).not.toBe(note);
+        for (const k of kept) expect(t, `${id}: ${note}`).toContain(k);
+      }
     }
   }, 30000);
 });

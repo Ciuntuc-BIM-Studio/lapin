@@ -11,6 +11,12 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Nuoroda modelyje (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Kur keliauja 3D paviršiai: nuorodos modelyje arba po reljefą kiekvienam sluoksniui (jo trikampiai išlaikomi kaip reljefo TIN, kai jie yra žemės paviršius, kitaip trianguliuojama iš jų viršūnių; projekte jau esantis reljefas paliekamas, koks yra)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D paviršiai blokuose, išlaikomuose kaip simboliai, praleidžiami: simbolis yra 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Susietas DXF negali sukurti reljefo: importuokite jį (ne kaip saitą), kad jo 3D paviršiai taptų reljefu, arba įkelkite juos kaip nuorodas modelyje.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Šiame leidime nėra reljefų (modulis Civil): įkelkite 3D paviršius kaip nuorodas modelyje.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D paviršiai", "into the model": "į modelį",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE objektai, daugiasienių ir daugiakampių tinklai bei MESH objektai kaip nuorodos modelyje vaizdo aukšte: viena sluoksniui 3D sienoms, po vieną tinklui, kol jų nedaug; žymimi, perkeliami, slepiami, matomi 3D ir žiniaraščiuose, sluoksnio spalva",
@@ -14211,6 +14217,13 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (yra vertikalių sienelių (${m[2]})): jo reljefas trianguliuojamas iš jų viršūnių.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (taške (${m[2]}) yra du aukščiai: ${m[3]} ir ${m[4]}): jo reljefas trianguliuojamas iš jų viršūnių.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (dvi sienelės guli viena virš kitos ties (${m[2]})): jo reljefas trianguliuojamas iš jų viršūnių.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (nė viena sienelė neturi ploto plane): jo reljefas trianguliuojamas iš jų viršūnių.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nesudaro reljefo: jų viršūnės plane yra vienoje linijoje.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Projekto reljefas (${m[1]}) paliekamas, koks buvo: naujas reljefas yra šalia, tame pačiame atskaitos aukštyje.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D sienos: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Tinklai: ${m[1]}`],

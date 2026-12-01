@@ -1,6 +1,12 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Referință în model (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Unde merg suprafețele 3D: referințe în model, sau câte un teren pentru fiecare strat (triunghiurile lui păstrate ca TIN-ul terenului când sunt suprafața unui teren, altfel triangulat din colțurile lor; un teren care există deja în proiect rămâne cum e)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "Suprafețele 3D din blocurile păstrate ca simboluri sunt lăsate deoparte: un simbol e 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Un DXF legat nu poate face un teren: importă-l (nu ca legătură) ca să faci din suprafețele lui 3D un teren, sau adu-le ca referințe în model.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Această ediție nu are terenuri (modulul Civil): adu suprafețele 3D ca referințe în model.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "Suprafețe 3D", "into the model": "în model",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entitățile 3DFACE, rețelele polyface și polygon și entitățile MESH, ca referințe în model, pe nivelul vederii: una pe strat pentru fețele 3D, una pe rețea cât sunt puține; se selectează, se mută, se ascund, se văd în 3D și în tabele, în culoarea stratului",
@@ -8088,6 +8094,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Suprafețele 3D ale stratului ${m[1]} nu sunt suprafața unui teren (are fețe verticale (${m[2]})): terenul lui e triangulat din colțurile lor.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Suprafețele 3D ale stratului ${m[1]} nu sunt suprafața unui teren (are două cote în (${m[2]}): ${m[3]} și ${m[4]}): terenul lui e triangulat din colțurile lor.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Suprafețele 3D ale stratului ${m[1]} nu sunt suprafața unui teren (două dintre fețele lui stau una peste alta lângă (${m[2]})): terenul lui e triangulat din colțurile lor.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Suprafețele 3D ale stratului ${m[1]} nu sunt suprafața unui teren (nu are nicio față cu arie în plan): terenul lui e triangulat din colțurile lor.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Suprafețele 3D ale stratului ${m[1]} nu fac un teren: colțurile lor stau pe o linie în plan.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Terenul proiectului (${m[1]}) rămâne cum era: terenul nou stă lângă el, pe același reper.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `Fețe 3D: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Rețele: ${m[1]}`],

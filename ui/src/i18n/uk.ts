@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Посилання в моделі (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Куди потрапляють 3D-поверхні: посилання в моделі або рельєф для кожного шару (його трикутники зберігаються як TIN рельєфу, якщо вони утворюють поверхню землі, інакше тріангуляція за їхніми вершинами; рельєф, що вже є в проєкті, лишається як є)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D-поверхні в блоках, збережених як символи, пропускаються: символ двовимірний.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Пов'язаний DXF не може створити рельєф: імпортуйте його (не як зв'язок), щоб зробити з його 3D-поверхонь рельєф, або завантажте їх як посилання в моделі.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "У цій редакції немає рельєфу (модуль Civil): завантажте 3D-поверхні як посилання в моделі.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D-поверхні", "into the model": "у модель",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Об’єкти 3DFACE, багатогранні та полігональні сітки й об’єкти MESH як посилання в моделі на поверсі виду: одне на шар для 3D-граней, одне на сітку, поки їх небагато; виділяються, переміщуються, приховуються, видимі в 3D і в специфікаціях, у кольорі шару",
@@ -14238,6 +14244,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхні шару ${m[1]} не є поверхнею землі (є вертикальні грані (${m[2]})): його рельєф тріангульовано за їхніми вершинами.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхні шару ${m[1]} не є поверхнею землі (дві висоти в точці (${m[2]}): ${m[3]} і ${m[4]}): його рельєф тріангульовано за їхніми вершинами.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхні шару ${m[1]} не є поверхнею землі (дві грані лежать одна над одною біля (${m[2]})): його рельєф тріангульовано за їхніми вершинами.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `3D-поверхні шару ${m[1]} не є поверхнею землі (жодна грань не має площі в плані): його рельєф тріангульовано за їхніми вершинами.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `3D-поверхні шару ${m[1]} не утворюють рельєф: їхні вершини лежать у плані на одній лінії.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Рельєф проєкту (${m[1]}) лишається як був: новий рельєф стоїть поруч, на тій самій позначці відліку.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D-грані: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Сітки: ${m[1]}`],

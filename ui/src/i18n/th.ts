@@ -1,6 +1,12 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "การอ้างอิงในแบบจำลอง (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "พื้นผิว 3 มิติไปที่ใด: เป็นการอ้างอิงในแบบจำลอง หรือเป็นภูมิประเทศหนึ่งต่อแต่ละเลเยอร์ (เก็บสามเหลี่ยมไว้เป็น TIN ของภูมิประเทศเมื่อเป็นพื้นผิวดิน มิฉะนั้นจะสร้างสามเหลี่ยมจากจุดมุม ภูมิประเทศที่มีอยู่แล้วในโครงการจะคงเดิม)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "พื้นผิว 3 มิติภายในบล็อกที่เก็บเป็นสัญลักษณ์จะถูกละไว้: สัญลักษณ์เป็น 2 มิติ.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "DXF ที่ลิงก์ไว้สร้างภูมิประเทศไม่ได้: นำเข้า (ไม่ใช่เป็นลิงก์) เพื่อทำให้พื้นผิว 3 มิติเป็นภูมิประเทศ หรือนำเข้าเป็นการอ้างอิงในแบบจำลอง.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "รุ่นนี้ไม่มีภูมิประเทศ (โมดูล Civil): นำพื้นผิว 3 มิติเข้ามาเป็นการอ้างอิงในแบบจำลอง.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "พื้นผิว 3 มิติ", "into the model": "เข้าสู่โมเดล",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "เอนทิตี 3DFACE, เมช polyface และ polygon และเอนทิตี MESH เป็นการอ้างอิงในโมเดลบนชั้นของมุมมอง: หนึ่งรายการต่อเลเยอร์สำหรับหน้า 3 มิติ และหนึ่งรายการต่อเมชเมื่อมีไม่มาก; เลือก ย้าย ซ่อน เห็นในมุมมอง 3 มิติและในตาราง ด้วยสีของเลเยอร์",
@@ -14251,6 +14257,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `พื้นผิว 3 มิติของเลเยอร์ ${m[1]} ไม่ใช่พื้นผิวดิน (มีหน้าที่ตั้งฉาก (${m[2]})): ภูมิประเทศของเลเยอร์นี้สร้างสามเหลี่ยมจากจุดมุม`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `พื้นผิว 3 มิติของเลเยอร์ ${m[1]} ไม่ใช่พื้นผิวดิน (มีสองความสูงที่ (${m[2]}): ${m[3]} และ ${m[4]}): ภูมิประเทศของเลเยอร์นี้สร้างสามเหลี่ยมจากจุดมุม`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `พื้นผิว 3 มิติของเลเยอร์ ${m[1]} ไม่ใช่พื้นผิวดิน (มีสองหน้าซ้อนทับกันใกล้ (${m[2]})): ภูมิประเทศของเลเยอร์นี้สร้างสามเหลี่ยมจากจุดมุม`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `พื้นผิว 3 มิติของเลเยอร์ ${m[1]} ไม่ใช่พื้นผิวดิน (ไม่มีหน้าใดมีพื้นที่ในแปลน): ภูมิประเทศของเลเยอร์นี้สร้างสามเหลี่ยมจากจุดมุม`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `พื้นผิว 3 มิติของเลเยอร์ ${m[1]} สร้างภูมิประเทศไม่ได้: จุดมุมอยู่ในแนวเส้นเดียวกันในแปลน`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `ภูมิประเทศของโครงการ (${m[1]}) คงเดิม: ภูมิประเทศใหม่อยู่ข้างกัน บนระดับอ้างอิงเดียวกัน`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `หน้า 3 มิติ: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `เมช: ${m[1]}`],

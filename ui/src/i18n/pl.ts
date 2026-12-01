@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Odniesienie w modelu (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Dokąd trafiają powierzchnie 3D: odniesienia w modelu albo teren dla każdej warstwy (jej trójkąty zachowane jako TIN terenu, gdy są powierzchnią terenu, w przeciwnym razie triangulacja z ich wierzchołków; teren, który już jest w projekcie, pozostaje bez zmian)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "Powierzchnie 3D w blokach zachowanych jako symbole są pomijane: symbol jest 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Połączony DXF nie może utworzyć terenu: zaimportuj go (nie jako połączenie), aby jego powierzchnie 3D stały się terenem, albo wczytaj je jako odniesienia w modelu.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Ta edycja nie ma terenów (moduł Civil): wczytaj powierzchnie 3D jako odniesienia w modelu.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "Powierzchnie 3D", "into the model": "do modelu",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Encje 3DFACE, siatki polyface i wielokątowe oraz encje MESH jako odniesienia w modelu na kondygnacji widoku: jedno na warstwę dla ścian 3D, jedno na siatkę, dopóki jest ich niewiele; można je zaznaczać, przesuwać, ukrywać, widać je w 3D i w zestawieniach, w kolorze warstwy",
@@ -8142,6 +8148,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Powierzchnie 3D warstwy ${m[1]} nie są powierzchnią terenu (pionowe ściany (${m[2]})): jej teren jest triangulowany z ich wierzchołków.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Powierzchnie 3D warstwy ${m[1]} nie są powierzchnią terenu (dwie wysokości w (${m[2]}): ${m[3]} i ${m[4]}): jej teren jest triangulowany z ich wierzchołków.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Powierzchnie 3D warstwy ${m[1]} nie są powierzchnią terenu (dwie ściany leżą jedna nad drugą w pobliżu (${m[2]})): jej teren jest triangulowany z ich wierzchołków.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Powierzchnie 3D warstwy ${m[1]} nie są powierzchnią terenu (żadna ściana nie ma pola w rzucie): jej teren jest triangulowany z ich wierzchołków.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Powierzchnie 3D warstwy ${m[1]} nie tworzą terenu: ich wierzchołki leżą w rzucie na jednej linii.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Teren projektu (${m[1]}) pozostaje bez zmian: nowy teren stoi obok niego, na tym samym poziomie odniesienia.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `Ściany 3D: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Siatki: ${m[1]}`],

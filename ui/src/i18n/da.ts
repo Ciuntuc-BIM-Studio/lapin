@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Modelreference (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Hvor 3D-fladerne skal hen: referencer i modellen eller et terræn for hvert lag (dets trekanter bevares som terrænets TIN, når de er en terrænoverflade, ellers trianguleres der ud fra deres hjørner; et terræn, der allerede findes i projektet, forbliver uændret)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D-flader i blokke, der bevares som symboler, udelades: et symbol er 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "En sammenkædet DXF kan ikke lave et terræn: importér den (ikke som sammenkædning) for at gøre dens 3D-flader til et terræn, eller hent dem som modelreferencer.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Denne udgave har ingen terræner (modulet Civil): hent 3D-fladerne som modelreferencer.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D-overflader", "into the model": "i modellen",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, polyface- og polygonnet samt MESH-objekter som referencer i modellen på visningens etage: én pr. lag for 3D-fladerne, én pr. net så længe de er få; kan vælges, flyttes, skjules, ses i 3D og i skemaer, i lagets farve",
@@ -8131,6 +8137,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-fladerne på laget ${m[1]} er ikke en terrænoverflade (lodrette flader (${m[2]})): dets terræn trianguleres ud fra deres hjørner.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `3D-fladerne på laget ${m[1]} er ikke en terrænoverflade (to højder ved (${m[2]}): ${m[3]} og ${m[4]}): dets terræn trianguleres ud fra deres hjørner.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-fladerne på laget ${m[1]} er ikke en terrænoverflade (to af fladerne ligger oven på hinanden nær (${m[2]})): dets terræn trianguleres ud fra deres hjørner.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `3D-fladerne på laget ${m[1]} er ikke en terrænoverflade (ingen flade har et areal i plan): dets terræn trianguleres ud fra deres hjørner.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `3D-fladerne på laget ${m[1]} giver intet terræn: deres hjørner ligger på en linje i plan.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Projektets terræn (${m[1]}) forbliver som det var: det nye terræn ligger ved siden af, på samme kote.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D-flader: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Net: ${m[1]}`],

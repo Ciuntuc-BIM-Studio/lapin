@@ -27,6 +27,8 @@ It had no contours, no editing, no platforms and no excavation. Those are new in
   - `hit(origin, dir, maxRun)`: steps of max(cell/4, 0.05) m, then 40 bisections.
 - **Mesh to TIN:** vertices are de-duplicated (keyed to 5 decimals), degenerate triangles (|2A| < 1e-10) are dropped, and the rest are oriented counter-clockwise.
 
+New in lapin-pro (decision 960): a DXF's 3D faces and meshes become a terrain through `civil.addTerrain` with `faces` (`drafting.importDxf`, `surfacesTo: "terrain"`). `TerrainFaces.Of` keeps them as the TIN only when they are a ground's surface (no vertical face, one height at each point in plan, no two faces over one another); otherwise the terrain is the Delaunay of their corners, the highest height kept where a point in plan has several, and `facesRefused` says why. `datum: "auto"` takes the project's first terrain's datum, else the project's altitude, else the lowest height to the metre. See docs/dxf-import.md.
+
 ## Tests (`tin.test.ts`, the same cases)
 
 1. **Delaunay over a grid** (`grid(n, z)`, 10 m spacing):

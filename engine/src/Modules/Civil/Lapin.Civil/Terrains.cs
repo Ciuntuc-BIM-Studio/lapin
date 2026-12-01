@@ -96,6 +96,15 @@ public static class Terrains
         return $"The project's ±0.00 is now at the terrain's datum, altitude {datum.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} (Manage → Location).";
     }
 
+    /// <summary>
+    /// The datum of a terrain brought from a survey without one (decision 960): the project's first terrain's, so the two read
+    /// their heights alike; else the project's altitude (its ±0.00 as an elevation) when it has one; else the lowest height
+    /// rounded down to the metre.
+    /// </summary>
+    public static double AutoDatum(IModelView m, IReadOnlyList<Vec3> pts) =>
+        All(m).FirstOrDefault()?.NumOrNull("datum")
+        ?? (Math.Abs(Location.Base(m).Elevation) > 1e-12 ? Location.Base(m).Elevation : pts.Count > 0 ? Math.Floor(pts.Min(p => p.Z)) : 0);
+
     /// <summary>The terrain in model heights (z − datum).</summary>
     public static Terrain Of(Entity e) => Keep(Cache.GetValue(e, x => Built(x, sculpted: true))).Terrain;
 

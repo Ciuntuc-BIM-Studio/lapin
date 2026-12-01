@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Référence dans le modèle (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Où vont les surfaces 3D : des références dans le modèle, ou un terrain par calque (ses triangles gardés comme TIN du terrain s'ils forment la surface d'un terrain, sinon triangulé à partir de leurs sommets ; un terrain déjà présent dans le projet reste tel quel)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "Les surfaces 3D des blocs gardés comme symboles sont laissées de côté : un symbole est en 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Un DXF lié ne peut pas créer de terrain : importez-le (pas comme lien) pour faire de ses surfaces 3D un terrain, ou importez-les comme références dans le modèle.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Cette édition n'a pas de terrains (le module Civil) : importez les surfaces 3D comme références dans le modèle.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "Surfaces 3D", "into the model": "dans le modèle",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Entités 3DFACE, maillages polyface et polygonaux et entités MESH, comme références dans le modèle, au niveau de la vue : une par calque pour les faces 3D, une par maillage tant qu'ils sont peu nombreux ; sélectionnées, déplacées, masquées, visibles en 3D et dans les nomenclatures, dans la couleur du calque",
@@ -8098,6 +8104,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "au-delà de 0.3, non admis : rigidifiez la structure.",
 };
 export const FR_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Les surfaces 3D du calque ${m[1]} ne sont pas la surface d'un terrain (faces verticales (${m[2]})) : son terrain est triangulé à partir de leurs sommets.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Les surfaces 3D du calque ${m[1]} ne sont pas la surface d'un terrain (deux hauteurs en (${m[2]}) : ${m[3]} et ${m[4]}) : son terrain est triangulé à partir de leurs sommets.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Les surfaces 3D du calque ${m[1]} ne sont pas la surface d'un terrain (deux de ses faces se superposent près de (${m[2]})) : son terrain est triangulé à partir de leurs sommets.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Les surfaces 3D du calque ${m[1]} ne sont pas la surface d'un terrain (aucune face n'a d'aire en plan) : son terrain est triangulé à partir de leurs sommets.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Les surfaces 3D du calque ${m[1]} ne forment pas de terrain : leurs sommets sont alignés en plan.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Le terrain du projet (${m[1]}) reste tel quel : le nouveau terrain se place à côté, sur le même niveau de référence.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `Faces 3D: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Maillages: ${m[1]}`],

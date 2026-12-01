@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "模型参照（代理）",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "三维曲面的去向：作为模型中的参照，或每个图层生成一个地形（若其三角形构成地面表面，则保留为地形的 TIN，否则由其顶点重新三角化；项目中已有的地形保持不变）",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "保留为符号的图块中的三维曲面将被略过：符号是二维的。",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "链接的 DXF 不能生成地形：请导入它（不作为链接）以将其三维曲面生成地形，或将其作为模型参照导入。",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "此版本没有地形（Civil 模块）：请将三维曲面作为模型参照导入。",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "三维曲面", "into the model": "导入模型",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE、多面网格、多边形网格和 MESH 实体，作为模型中的参照放在视图所在楼层：三维面每个图层一个，网格较少时每个网格一个；可选择、移动、隐藏，在三维和明细表中可见，使用图层颜色",
@@ -8130,6 +8136,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `图层 ${m[1]} 的三维曲面不是地面表面（有竖直面 (${m[2]})）：其地形由顶点重新三角化。`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `图层 ${m[1]} 的三维曲面不是地面表面（在 (${m[2]}) 处有两个高度：${m[3]} 和 ${m[4]}）：其地形由顶点重新三角化。`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `图层 ${m[1]} 的三维曲面不是地面表面（其中两个面在 (${m[2]}) 附近上下重叠）：其地形由顶点重新三角化。`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `图层 ${m[1]} 的三维曲面不是地面表面（没有任何面在平面上有面积）：其地形由顶点重新三角化。`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `图层 ${m[1]} 的三维曲面无法生成地形：其顶点在平面上位于一条直线上。`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `项目的地形（${m[1]}）保持不变：新地形位于其旁边，使用相同的基准。`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `三维面: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `网格: ${m[1]}`],

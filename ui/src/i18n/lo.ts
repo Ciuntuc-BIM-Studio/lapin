@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "ການອ້າງອີງໃນແບບຈຳລອງ (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "ພື້ນຜິວ 3D ໄປໃສ: ເປັນການອ້າງອີງໃນແບບຈຳລອງ ຫຼື ເປັນພື້ນດິນໜຶ່ງຕໍ່ແຕ່ລະເລເຢີ (ຮັກສາສາມແຈຂອງມັນໄວ້ເປັນ TIN ຂອງພື້ນດິນ ເມື່ອມັນເປັນພື້ນຜິວດິນ, ບໍ່ດັ່ງນັ້ນ ສ້າງສາມແຈຈາກມຸມຂອງມັນ; ພື້ນດິນທີ່ມີຢູ່ແລ້ວໃນໂຄງການ ຈະບໍ່ຖືກປ່ຽນແປງ)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "ພື້ນຜິວ 3D ພາຍໃນບລັອກທີ່ເກັບໄວ້ເປັນສັນຍາລັກ ຈະຖືກປະໄວ້: ສັນຍາລັກເປັນ 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "DXF ທີ່ເຊື່ອມໂຍງ ບໍ່ສາມາດສ້າງພື້ນດິນໄດ້: ນຳເຂົ້າມັນ (ບໍ່ແມ່ນເປັນການເຊື່ອມໂຍງ) ເພື່ອເຮັດໃຫ້ພື້ນຜິວ 3D ຂອງມັນເປັນພື້ນດິນ, ຫຼື ນຳມັນເຂົ້າມາເປັນການອ້າງອີງໃນແບບຈຳລອງ.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "ສະບັບນີ້ບໍ່ມີພື້ນດິນ (ໂມດູນ Civil): ນຳພື້ນຜິວ 3D ເຂົ້າມາເປັນການອ້າງອີງໃນແບບຈຳລອງ.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "ພື້ນຜິວ 3D", "into the model": "ເຂົ້າໃນແບບຈຳລອງ",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "ອົງປະກອບ 3DFACE, ຕາໜ່າງ polyface ແລະ polygon ແລະ ອົງປະກອບ MESH ເປັນການອ້າງອີງໃນແບບຈຳລອງ ຢູ່ຊັ້ນອາຄານຂອງມຸມມອງ: ໜຶ່ງຕໍ່ເລເຢີສຳລັບໜ້າ 3D, ໜຶ່ງຕໍ່ຕາໜ່າງ ເມື່ອມີໜ້ອຍ; ເລືອກ, ຍ້າຍ, ເຊື່ອງ, ເຫັນໃນ 3D ແລະ ໃນຕາຕະລາງ, ເປັນສີຂອງເລເຢີ",
@@ -8188,6 +8194,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `ພື້ນຜິວ 3D ຂອງເລເຢີ ${m[1]} ບໍ່ແມ່ນພື້ນຜິວດິນ (ມີໜ້າຕັ້ງ (${m[2]})): ພື້ນດິນຂອງມັນຖືກສ້າງສາມແຈຈາກມຸມຂອງມັນ.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `ພື້ນຜິວ 3D ຂອງເລເຢີ ${m[1]} ບໍ່ແມ່ນພື້ນຜິວດິນ (ມີສອງລະດັບຄວາມສູງທີ່ (${m[2]}): ${m[3]} ແລະ ${m[4]}): ພື້ນດິນຂອງມັນຖືກສ້າງສາມແຈຈາກມຸມຂອງມັນ.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `ພື້ນຜິວ 3D ຂອງເລເຢີ ${m[1]} ບໍ່ແມ່ນພື້ນຜິວດິນ (ສອງໜ້າຂອງມັນຊ້ອນກັນໃກ້ (${m[2]})): ພື້ນດິນຂອງມັນຖືກສ້າງສາມແຈຈາກມຸມຂອງມັນ.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `ພື້ນຜິວ 3D ຂອງເລເຢີ ${m[1]} ບໍ່ແມ່ນພື້ນຜິວດິນ (ບໍ່ມີໜ້າໃດມີເນື້ອທີ່ໃນແຜນຜັງ): ພື້ນດິນຂອງມັນຖືກສ້າງສາມແຈຈາກມຸມຂອງມັນ.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `ພື້ນຜິວ 3D ຂອງເລເຢີ ${m[1]} ບໍ່ເປັນພື້ນດິນ: ມຸມຂອງມັນຢູ່ໃນເສັ້ນດຽວກັນໃນແຜນຜັງ.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `ພື້ນດິນຂອງໂຄງການ (${m[1]}) ຍັງຄືເກົ່າ: ພື້ນດິນໃໝ່ຢູ່ຂ້າງມັນ, ໃນລະດັບອ້າງອີງດຽວກັນ.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `ໜ້າ 3D: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `ຕາໜ່າງ: ${m[1]}`],

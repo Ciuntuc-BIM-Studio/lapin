@@ -1,6 +1,12 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Modellreferens (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Vart 3D-ytorna tar vägen: referenser i modellen, eller en terräng för varje lager (dess trianglar behålls som terrängens TIN när de är en markyta, annars trianguleras den från deras hörn; en terräng som redan finns i projektet lämnas som den är)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "3D-ytor i block som behålls som symboler utelämnas: en symbol är 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "En länkad DXF kan inte skapa en terräng: importera den (inte som länk) för att göra dess 3D-ytor till en terräng, eller ta in dem som modellreferenser.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Den här utgåvan har inga terränger (modulen Civil): ta in 3D-ytorna som modellreferenser.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "3D-ytor", "into the model": "in i modellen",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "3DFACE-, polyface- och polygonnät samt MESH-objekt som referenser i modellen på vyns våningsplan: en per lager för 3D-ytorna, en per nät så länge de är få; kan markeras, flyttas, döljas, syns i 3D och i förteckningar, i lagrets färg",
@@ -14251,6 +14257,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-ytorna på lagret ${m[1]} är inte en markyta (lodräta ytor (${m[2]})): dess terräng trianguleras från deras hörn.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `3D-ytorna på lagret ${m[1]} är inte en markyta (två höjder vid (${m[2]}): ${m[3]} och ${m[4]}): dess terräng trianguleras från deras hörn.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `3D-ytorna på lagret ${m[1]} är inte en markyta (två av ytorna ligger över varandra nära (${m[2]})): dess terräng trianguleras från deras hörn.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `3D-ytorna på lagret ${m[1]} är inte en markyta (ingen yta har någon area i plan): dess terräng trianguleras från deras hörn.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `3D-ytorna på lagret ${m[1]} ger ingen terräng: deras hörn ligger på en linje i plan.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Projektets terräng (${m[1]}) lämnas som den var: den nya terrängen ligger bredvid, på samma referenshöjd.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `3D-ytelement: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Nät: ${m[1]}`],

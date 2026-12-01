@@ -1,6 +1,12 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
+  "Model reference (proxy)": "Αναφορά στο μοντέλο (proxy)",
+  "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Πού πηγαίνουν οι τρισδιάστατες επιφάνειες: αναφορές στο μοντέλο ή ένα έδαφος για κάθε επίπεδο (τα τρίγωνά του διατηρούνται ως το TIN του εδάφους όταν αποτελούν επιφάνεια εδάφους, αλλιώς γίνεται τριγωνοποίηση από τις κορυφές τους· ένα έδαφος που υπάρχει ήδη στο έργο μένει όπως είναι)",
+  "3D surfaces inside blocks kept as symbols are left out: a symbol is 2D.": "Οι τρισδιάστατες επιφάνειες μέσα σε μπλοκ που διατηρούνται ως σύμβολα παραλείπονται: ένα σύμβολο είναι 2D.",
+  "A linked DXF cannot make a terrain: import it (not as a link) to make its 3D surfaces a terrain, or bring them as model references.": "Ένα συνδεδεμένο DXF δεν μπορεί να δημιουργήσει έδαφος: εισαγάγετέ το (όχι ως σύνδεση) για να γίνουν οι τρισδιάστατες επιφάνειές του έδαφος, ή φέρτε τις ως αναφορές στο μοντέλο.",
+  "This edition has no terrains (the Civil module): bring the 3D surfaces as model references.": "Αυτή η έκδοση δεν έχει εδάφη (η ενότητα Civil): φέρτε τις τρισδιάστατες επιφάνειες ως αναφορές στο μοντέλο.",
   // DXF import: 3D surfaces (decision 959)
   "3D surfaces": "Τρισδιάστατες επιφάνειες", "into the model": "στο μοντέλο",
   "3DFACE, polyface and polygon meshes and MESH entities, as references in the model on the view's storey: one per layer for the 3D faces, one per mesh while there are few; selected, moved, hidden, seen in 3D and in schedules, in the layer's colour": "Οντότητες 3DFACE, πλέγματα polyface και πολυγωνικά και οντότητες MESH, ως αναφορές στο μοντέλο στον όροφο της όψης: μία ανά στρώση για τις τρισδιάστατες έδρες, μία ανά πλέγμα όσο είναι λίγα· επιλέγονται, μετακινούνται, κρύβονται, φαίνονται σε 3D και στους πίνακες, στο χρώμα της στρώσης",
@@ -14251,6 +14257,13 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // DXF import: 3D surfaces as a terrain (decision 960)
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (κατακόρυφες όψεις (${m[2]})): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (δύο υψόμετρα στο (${m[2]}): ${m[3]} και ${m[4]}): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(two of its faces lie over one another near \(([^()]+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (δύο όψεις βρίσκονται η μία πάνω από την άλλη κοντά στο (${m[2]})): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],
+  [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has no face with an area in plan\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (καμία όψη δεν έχει εμβαδόν σε κάτοψη): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],
+  [/^The 3D surfaces of layer (.+) make no terrain: their corners lie in a line in plan\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν σχηματίζουν έδαφος: οι κορυφές τους βρίσκονται σε μία ευθεία σε κάτοψη.`],
+  [/^The project's terrain \((.+)\) is left as it was: the new terrain stands beside it, on its datum\.$/, (m) => `Το έδαφος του έργου (${m[1]}) μένει όπως ήταν: το νέο έδαφος βρίσκεται δίπλα του, στο ίδιο υψόμετρο αναφοράς.`],
   // DXF import: 3D surfaces (decision 959)
   [/^3D faces: (\d+)$/, (m) => `Τρισδιάστατες έδρες: ${m[1]}`],
   [/^Meshes: (\d+)$/, (m) => `Πλέγματα: ${m[1]}`],

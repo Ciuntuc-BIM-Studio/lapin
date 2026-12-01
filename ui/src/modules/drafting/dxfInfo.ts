@@ -22,6 +22,25 @@ export function surfaceCounts(counts: Record<string, number>): { faces3d: number
   return { faces3d: counts.faces3d ?? 0, meshes: counts.meshes ?? 0 };
 }
 
+/** Where the 3D surfaces go (decision 960): references in the model, or each layer's a terrain. */
+export type SurfacesTo = 'proxy' | 'terrain';
+
+/** What the import asks for: a terrain only when the edition has terrains (civil) and the DXF is not linked (a terrain is the project's own). */
+export function surfacesTo(chosen: SurfacesTo, link: boolean, civil: boolean): SurfacesTo {
+  return chosen === 'terrain' && civil && !link ? 'terrain' : 'proxy';
+}
+
+/** A terrain the import made: its id, its layer, its points, the triangles offered and those kept as its TIN. */
+export interface DxfTerrain { id: string; name: string; layer: string; points: number; triangles: number; kept: number }
+
+/** The import's summary of the terrains made, or '' when none: how many, and how much of the file's triangulation they kept. */
+export function terrainSummary(terrains: DxfTerrain[] | undefined): string {
+  if (!terrains?.length) return '';
+  const kept = terrains.reduce((n, t) => n + t.kept, 0);
+  const offered = terrains.reduce((n, t) => n + t.triangles, 0);
+  return `${terrains.length} ${terrains.length === 1 ? 'terrain' : 'terrains'} from 3D surfaces (${kept} of ${offered} triangles kept as the TIN)`;
+}
+
 export async function readDxfInfo<T>(file: DxfSource, viewId: string): Promise<DxfInfoOutcome<T>> {
   try {
     const info = await engine.call<T | null>('doc.query', { name: 'drafting.dxfInfo', args: { ...file, viewId } }, { timeoutMs: LONG_TIMEOUT_MS });
