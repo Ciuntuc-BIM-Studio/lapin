@@ -199,7 +199,8 @@ public sealed class DesignRun
                     var c = cv with { Fck = fc.Value };
                     var column = src.Kind == "column" || vertical;
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members);
-                    var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths };
+                    var beff = column ? 0 : FlangeWidth(f, e, sys, members, sp.Model);
+                    var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths, Beff = beff };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
                     (checks, need) = ConcreteMembers.Check(cm, sets);
@@ -341,6 +342,84 @@ public sealed class DesignRun
             Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, GammaC = DesignSettings.Num(project, "gammaC") ?? d.GammaC,
             GammaS = DesignSettings.Num(project, "gammaS") ?? d.GammaS, AlphaCc = DesignSettings.Num(project, "alphaCc") ?? d.AlphaCc,
         };
+    }
+
+    /// <summary>
+    /// A concrete beam's effective flange width in sagging bending (EN 1992-1-1 5.3.2.1 eq. 5.7, with l0 of Figure 5.2), or 0 when
+    /// it carries no level slab and stays a plain rectangle. The analytical model lays a horizontal bar in the mid-plane of the
+    /// slab it carries, so that slab, with the bar's own axis below it, is its compression flange; on each side of the axis b_i is
+    /// the lesser of half the distance to the next parallel beam's axis and the distance to the slab's edge (outline or hole).
+    /// </summary>
+    /// <param name="f">The bar's frame: where the slab it was laid in is, and the section's width.</param>
+    /// <param name="e">Its element: the whole span l0 is drawn from (a bar may be cut into pieces at the shells), and its ends' level.</param>
+    static double FlangeWidth(AFrame f, FrameElement e, string system, List<FrameElement> members, AnalyticalModel model)
+    {
+        // A slab below the axis is not a compression flange, and a member with no plan direction has no sides.
+        var d = e.Pj.Xy - e.Pi.Xy;
+        var span = d.Length;
+        if (f.OffsetZ > 1e-6 || span < 1e-9) return 0;
+        var dir = new Vec2(d.X / span, d.Y / span);
+        var n = new Vec2(-dir.Y, dir.X);
+        var mid = (e.Pi.Xy + e.Pj.Xy) * 0.5;
+        var rings = LevelSlab(model, mid, f.I.At.Z);
+        if (rings == null) return 0;
+        var l0 = system switch
+        {
+            "cantilever" => 2 * e.L,
+            "end span of a continuous beam" => 0.85 * e.L,
+            "interior span" => 0.7 * e.L,
+            _ => e.L,
+        };
+        // Past b_i = 0.5 l0 every b_eff,i is capped at 0.2 l0, so the search for an edge or a web stops there.
+        var reach = Math.Min(0.5 * l0, 200);
+        var neighbours = members.Where(x => x.SourceId != e.SourceId && Math.Abs(x.Pj.Z - x.Pi.Z) < 1e-6 && Math.Abs(x.Pi.Z - e.Pi.Z) < 0.1)
+            .Select(x => (Mid: (x.Pi.Xy + x.Pj.Xy) * 0.5, Dir: x.Pj.Xy - x.Pi.Xy)).ToList();
+        double Side(Vec2 side)
+        {
+            // From the axis outwards: the slab's first stretch on that side ends at its edge (an end at the search's reach means
+            // the slab goes on past it, so no edge governs).
+            var into = new List<(double, double)>();
+            Polygon2.InsideIntervals(rings, mid, mid + side * reach, 0, reach, into);
+            var edge = double.PositiveInfinity;
+            foreach (var (from, to) in into)
+            {
+                if (from > 0.05) break;
+                edge = to < reach - 1e-9 ? to * reach : double.PositiveInfinity;
+                break;
+            }
+            var web = double.PositiveInfinity;
+            foreach (var (at, gd) in neighbours)
+            {
+                var len = gd.Length;
+                if (len < 1e-9 || Math.Abs(Vec2.Dot(new Vec2(gd.X / len, gd.Y / len), dir)) < 0.98) continue;
+                var off = Vec2.Dot(at - mid, side);
+                if (off > 0.05) web = Math.Min(web, off / 2);
+            }
+            var bi = Math.Min(edge, web);
+            return double.IsFinite(bi) ? bi : 0;
+        }
+        var beff = ConcreteDesign.EffectiveFlange(Side(n), Side(-n), f.Source.Section.Shape.Width, l0);
+        return beff > f.Source.Section.Shape.Width ? beff : 0;
+    }
+
+    /// <summary>
+    /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it; null
+    /// when no slab is there.
+    /// </summary>
+    static List<Vec2[]>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    {
+        var rings = new List<Vec2[]>();
+        foreach (var s in model.Shells.GroupBy(s => s.Source.SourceId).Select(g => g.First().Source))
+        {
+            if (s.Kind != "slab" || s.Outline is not { Count: >= 3 } outline || Math.Abs(s.Z + Vec2.Dot(s.Gradient, at) - z) > 0.02) continue;
+            var slab = new List<Vec2[]> { Polygon2.EnsureCcw(outline).ToArray() };
+            slab.AddRange(s.Holes.Where(h => h.Count >= 3).Select(h => Polygon2.EnsureCcw(h).Reverse().ToArray()));
+            // The beam's axis may lie on the slab's edge; a point just inside each side tells whether the slab reaches it.
+            if (Polygon2.Inside(slab, at) || Polygon2.Inside(slab, at + new Vec2(0.03, 0)) || Polygon2.Inside(slab, at - new Vec2(0.03, 0))
+                || Polygon2.Inside(slab, at + new Vec2(0, 0.03)) || Polygon2.Inside(slab, at - new Vec2(0, 0.03)))
+                rings.AddRange(slab);
+        }
+        return rings.Count > 0 ? rings : null;
     }
 
     /// <summary>The span/depth system (Table 7.4N): given, or from its ends (a free end a cantilever; an end continuing into another beam in line).</summary>

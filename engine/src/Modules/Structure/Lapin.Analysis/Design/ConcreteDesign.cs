@@ -45,11 +45,24 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
 /// project's αcc, γc and the block's λ, η: one concrete strength for bending, shear and columns), shear
 /// (VRd,c, the stirrups for a variable strut 1 ≤ cot θ ≤ 2.5), the minimum and maximum areas, the span/depth ratio for
 /// deflection, a column's N with biaxial bending by strain compatibility (5.39) with its minimum eccentricity and the
-/// nominal curvature's second-order moment (5.8.8), and Wood–Armer's moments for slabs.
+/// nominal curvature's second-order moment (5.8.8), Wood–Armer's moments for slabs, and the effective flange width of a T-beam
+/// in sagging bending (5.3.2).
 /// </summary>
 public static class ConcreteDesign
 {
     public const string Norm = "SR EN 1992-1-1";
+
+    /// <summary>
+    /// The effective flange width of a T- or an L-beam in sagging bending (m), EN 1992-1-1 5.3.2.1 eq. 5.7a/5.7b: the web plus,
+    /// on each side of it, b_eff,i = 0.2 b_i + 0.1 l0 within both its limits (≤ 0.2 l0 and ≤ b_i), where b_i is the distance from
+    /// the beam's axis to the next web (or the slab's edge) and l0 the length between points of zero moment (Figure 5.2). A side
+    /// at 0 makes it an L-beam; both at 0 give the web back.
+    /// </summary>
+    public static double EffectiveFlange(double b1, double b2, double bw, double l0)
+    {
+        double Side(double b) => b <= 0 || l0 <= 0 ? 0 : Math.Min(b, Math.Min(0.2 * b + 0.1 * l0, 0.2 * l0));
+        return bw + Side(b1) + Side(b2);
+    }
 
     /// <summary>Bending reinforcement of a rectangle b × (d) for M ≥ 0 (kN·m): As in tension, As2 in compression (m²), K, z (m).</summary>
     public static (double As, double As2, double K, double Z) Bending(double m, double b, double d, double d2, ConcreteValues c)

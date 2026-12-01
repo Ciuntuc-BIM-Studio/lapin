@@ -72,6 +72,23 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_slab_a_concrete_frame_beam_carries_counts_as_its_compression_flange()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        // The 0.30 × 0.50 beam on the edge of the 6 × 4 m floor, the slab at its top (the analysis lays it in the slab's plane):
+        // towards the floor, half the 4 m to the parallel beam on the other edge (b_i = 2.0 m); outwards, the 0.15 m the slab runs
+        // past its axis (its outline at −0.15). No parallel beam continues it, so it is simply supported, l0 = l = 6 m, and
+        // b_eff = 0.30 + (0.2·2.0 + 0.1·6 = 1.0) + 0.15 = 1.45 m (EN 1992-1-1 5.3.2.1, Figure 5.2).
+        var bending = Q(f, "check", new JsonObject { ["id"] = t.Beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        Assert.Equal(1.45, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "b_eff")!["value"]!, 6);
+        // Hogging, shear, VRd,c, As,min and the depth ratio keep the web: one bending width, and the column beside it has none.
+        Assert.DoesNotContain(Q(f, "check", new JsonObject { ["id"] = t.Columns[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray(),
+            c => c!["values"]!.AsArray().Any(v => (string?)v!["name"] == "b_eff"));
+    }
+
+    [Fact]
     public void An_IPE_300_cantilever_column_is_checked_with_twice_its_length_and_setDesign_changes_it_in_one_step()
     {
         var f = LoadCaseTests.F();
