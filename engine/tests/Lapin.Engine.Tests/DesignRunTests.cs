@@ -89,6 +89,19 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_slab_running_past_the_reach_on_an_open_side_counts_as_the_0_2_l0_cap()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("element.delete", new JsonObject { ["id"] = t.Beams[2] });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        // Outwards the slab overhangs 0.15 m past the axis; inwards, with the opposite beam gone, it runs 4.15 m to its outline,
+        // past the 0.5 l0 = 3 m search, so the 0.2 l0 = 1.2 m cap governs that side: b_eff = 0.30 + 1.2 + 0.15 = 1.65 m.
+        var bending = Q(f, "check", new JsonObject { ["id"] = t.Beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        Assert.Equal(1.65, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "b_eff")!["value"]!, 6);
+    }
+
+    [Fact]
     public void An_IPE_300_cantilever_column_is_checked_with_twice_its_length_and_setDesign_changes_it_in_one_step()
     {
         var f = LoadCaseTests.F();

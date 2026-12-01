@@ -376,17 +376,18 @@ public sealed class DesignRun
             .Select(x => (Mid: (x.Pi.Xy + x.Pj.Xy) * 0.5, Dir: x.Pj.Xy - x.Pi.Xy)).ToList();
         double Side(Vec2 side)
         {
-            // From the axis outwards: the slab's first stretch on that side ends at its edge (an end at the search's reach means
-            // the slab goes on past it, so no edge governs).
+            // From the axis outwards: the slab's first stretch on that side ends at its edge, or runs past the search's reach,
+            // where eq. 5.7a's 0.2 l0 cap governs and a b_i of 0.5 l0 already yields it; a side the slab does not reach is 0.
             var into = new List<(double, double)>();
             Polygon2.InsideIntervals(rings, mid, mid + side * reach, 0, 1, into);
-            var edge = double.PositiveInfinity;
+            double edge = double.NaN;
             foreach (var (from, to) in into)
             {
                 if (from * reach > 0.05) break;
-                edge = to < 1 - 1e-9 ? to * reach : double.PositiveInfinity;
+                edge = to < 1 - 1e-9 ? to * reach : 0.5 * l0;
                 break;
             }
+            if (double.IsNaN(edge)) return 0;
             var web = double.PositiveInfinity;
             foreach (var (at, gd) in neighbours)
             {
@@ -395,8 +396,7 @@ public sealed class DesignRun
                 var off = Vec2.Dot(at - mid, side);
                 if (off > 0.05) web = Math.Min(web, off / 2);
             }
-            var bi = Math.Min(edge, web);
-            return double.IsFinite(bi) ? bi : 0;
+            return Math.Min(edge, web);
         }
         var beff = ConcreteDesign.EffectiveFlange(Side(n), Side(-n), f.Source.Section.Shape.Width, l0);
         return beff > f.Source.Section.Shape.Width ? beff : 0;
