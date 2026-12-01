@@ -379,12 +379,12 @@ public sealed class DesignRun
             // From the axis outwards: the slab's first stretch on that side ends at its edge (an end at the search's reach means
             // the slab goes on past it, so no edge governs).
             var into = new List<(double, double)>();
-            Polygon2.InsideIntervals(rings, mid, mid + side * reach, 0, reach, into);
+            Polygon2.InsideIntervals(rings, mid, mid + side * reach, 0, 1, into);
             var edge = double.PositiveInfinity;
             foreach (var (from, to) in into)
             {
-                if (from > 0.05) break;
-                edge = to < reach - 1e-9 ? to * reach : double.PositiveInfinity;
+                if (from * reach > 0.05) break;
+                edge = to < 1 - 1e-9 ? to * reach : double.PositiveInfinity;
                 break;
             }
             var web = double.PositiveInfinity;
