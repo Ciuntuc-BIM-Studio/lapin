@@ -72,6 +72,43 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_flat_slabs_interior_column_gets_a_punching_check()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        // A 400 × 400 column on its own footing in the middle of the floor: an interior column of the slab, with nothing above it, so
+        // the slab hands it the load of its own part of the floor (6.4).
+        var type = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var slab = Q(f, "check", new JsonObject { ["id"] = t.Slab })["surfaces"]!.AsArray()[0]!.AsObject();
+        var lines = slab["checks"]!.AsArray().Select(c => c!.AsObject()).ToList();
+        JsonObject punching = lines.Single(c => (string?)c["key"] == "concrete.punching")!;
+        Assert.True((bool)punching["done"]!);
+        double Val(string name) => punching["values"]!.AsArray().First(v => (string?)v!["name"] == name)!["value"]!.GetValue<double>();
+        // The slab's mean effective depth t − cover − bar = 200 − 30 − 16 mm (not the flexural c.Edge, which takes the stirrups out),
+        // so its u1 = 2(0.4 + 0.4) + 2π·2·0.154 = 3.535 m; β is the simplified 1.15 of an interior column and ρl the top bars the
+        // design needs at the node, 2.054 cm²/m of As,min.
+        Assert.Equal(0.154, Val("d"), 4);
+        Assert.Equal(3.535, Val("u1"), 3);
+        Assert.Equal(1.15, Val("β"), 6);
+        Assert.InRange(Val("ρl"), 0.12, 2);
+        Assert.InRange(Val("VEd"), 20, 400);
+        Assert.Contains("β = 1.15, the simplified interior column", (string?)punching["note"]);
+        Assert.Contains("Not checked: edge and corner columns", (string?)punching["note"]);
+        // The four corner columns of the slab are not checked: the surface's note names them and says what is left out.
+        Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+        // The one-way shear's note no longer says that punching is not done.
+        var shear = lines.Single(c => (string?)c["key"] == "concrete.slabShear");
+        Assert.Contains("punching", (string?)shear["note"]);
+        Assert.DoesNotContain("not checked", (string?)shear["note"]);
+    }
+
+    [Fact]
     public void An_IPE_300_cantilever_column_is_checked_with_twice_its_length_and_setDesign_changes_it_in_one_step()
     {
         var f = LoadCaseTests.F();

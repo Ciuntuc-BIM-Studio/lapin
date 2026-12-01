@@ -536,7 +536,8 @@ public sealed class DesignRun
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
         var (worstC, worstCAt, worstCSet) = (0.0, -1, -1);
         // The shear is read off the supports' lines (the nodes bars or other surfaces share): there the slab hands it to them, and
-        // the values at a point support are the mesh's singularity, not a design shear (punching, 6.4, is not done).
+        // the values at a point support are the mesh's singularity, not a design shear (the column nodes get the punching check,
+        // 6.4, after the reinforcement below).
         var supported = p.Elements.SelectMany(e => new[] { e.I, e.J }).Concat(p.Shells.Where(x => x.Group != g).SelectMany(x => x.Nodes)).ToHashSet();
         for (var j = 0; j < idx.Length; j++)
         {
@@ -566,6 +567,7 @@ public sealed class DesignRun
             for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab ? asMin : l % 2 == 1 ? asMin : Math.Max(0.25 * asMin, 0.0005 * t));
         }
         var checks = new List<Check>();
+        var notes = new List<string>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
         checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{ConcreteDesign.Norm} 6.1, 9.3.1.1" : $"{ConcreteDesign.Norm} 9.6",
@@ -574,12 +576,117 @@ public sealed class DesignRun
             slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
                  : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
         if (slab && worstVAt >= 0)
-            checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{ConcreteDesign.Norm} 6.2.2", worstV, [new("vEd/VRd,c", worstV, "")], "v = √(vx² + vy²) on a metre's strip, off the supports' lines (where the slab hands its shear to them); punching (6.4) not checked.")
+            checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{ConcreteDesign.Norm} 6.2.2", worstV, [new("vEd/VRd,c", worstV, "")], "v = √(vx² + vy²) on a metre's strip, off the supports' lines (where the slab hands its shear to them); the columns' punching (6.4) is checked beside.")
             { Combination = sets[Math.Min(worstVSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstVSet, sets.Count - 1)].Name, X = 0 });
         if (!slab && worstCAt >= 0)
             checks.Add(new Check("concrete.wallCompression", "Wall compression", $"{ConcreteDesign.Norm} 6.1", worstC, [new("σc/fcd", worstC, "")], "Elastic stress n/t + 6m/t² against fcd; the wall's slenderness not taken.")
             { Combination = sets[Math.Min(worstCSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstCSet, sets.Count - 1)].Name });
-        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, []);
+        if (slab) Punching(c, info.SourceId, nodes, layers, sets, t, checks, notes);
+        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
+    }
+
+    /// <summary>
+    /// Punching shear (6.4) of a flat slab at its columns: one check an interior column, with the reaction the slab hands that
+    /// column in each ultimate combination, the slab's mean effective depth and the top bars the flexural design needs at its node
+    /// for ρl. The reaction is the column below's compression at the slab less the one above's (N tension positive in the solver), so
+    /// a storey's slab gets the load it actually passes down. β is the simplified 1.15 of an interior column (6.4.3(3), Figure
+    /// 6.21N): edge and corner columns, openings by the column, σcp and the punching reinforcement itself (6.4.5, 6.4.8, uout) are
+    /// out of this check, and its note says so.
+    /// </summary>
+    void Punching(ConcreteValues c, string sourceId, int[] nodes, double[][] layers, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, double t,
+        List<Check> checks, List<string> notes)
+    {
+        var sp = Run.Problem;
+        var p = sp.Problem;
+        var outline = sp.Model.Shells.FirstOrDefault(x => x.Source.SourceId == sourceId)?.Source.Outline;
+        // The mean effective depth of the two directions: t − cover − bar (the top bars cross, so half a bar one way and one and a
+        // half the other average out), 0.164 m for the JRC's 210 mm slab. Not c.Edge, which takes the stirrups out as well.
+        var d = t - c.Cover - c.Bar;
+        if (outline is not { Count: >= 3 } || d <= 1e-6) return;
+        var onSlab = nodes.ToHashSet();
+        var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
+        // The column pieces that meet this slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a
+        // hard point of the shells it meets).
+        var ends = new Dictionary<int, List<(int Member, int End)>>();
+        for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
+        {
+            var f = sp.Frames[k];
+            if (f.Source.Kind != "column" || f.Source.Section.Shape.Kind != "rectangle") continue;
+            for (var e = 0; e < 2; e++)
+            {
+                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !onSlab.Contains(node)) continue;
+                if (!ends.TryGetValue(node, out var list)) ends[node] = list = [];
+                list.Add((k, e));
+            }
+        }
+        var skipped = new List<string>();
+        foreach (var n in ends.Keys.Order())
+        {
+            var list = ends[n];
+            var sides = list.SelectMany(x => { var s = sp.Frames[x.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).ToList();
+            var (b, h) = (sides.Min(), sides.Max());
+            var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
+            // Interior: the basic control perimeter u1 (2d from the column's face) stays inside the slab's outline.
+            if (PlanDistance(outline, centre) < h / 2 + 2 * d)
+            {
+                skipped.Add(sp.Frames[list[0].Member].Source.Name);
+                continue;
+            }
+            var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
+            // The slab hands the column below its load less what the column above already brings, both compressions: the piece that
+            // goes down from the node counts +, the one that goes up − (one column below alone gives −N at its top end).
+            var sign = list.Select(x =>
+            {
+                var f = sp.Frames[x.Member];
+                return p.Nodes[n].Z >= (x.End == 0 ? f.J : f.I).At.Z ? 1 : -1;
+            }).ToList();
+            var j = at[n];
+            var (worstUtil, worstSet, worstVEd) = (-1.0, -1, 0.0);
+            for (var si = 0; si < sets.Count && si < forces[0].Count; si++)
+            {
+                var vEd = 0.0;
+                for (var i = 0; i < list.Count; i++)
+                {
+                    var sections = forces[i][si].Sections;
+                    vEd += -sign[i] * (list[i].End == 0 ? sections[0] : sections[^1]).N;
+                }
+                if (vEd <= 0) continue;
+                var r = ConcreteDesign.Punching(b, h, d, vEd, Beta, layers[2][j], layers[3][j], c);
+                // u0's limit is the other way it fails: the slab crushing at the loaded area.
+                var util = Math.Max(r.VEd1 / r.VRdc, r.VEd0 / r.VRdMax);
+                if (util > worstUtil) (worstUtil, worstSet, worstVEd) = (util, si, vEd);
+            }
+            if (worstSet < 0) continue;
+            var name = sp.Frames[list[0].Member].Source.Name;
+            var res = ConcreteDesign.Punching(b, h, d, worstVEd, Beta, layers[2][j], layers[3][j], c);
+            var note = (res.VEd1 > res.VRdc ? "Punching shear reinforcement is required" : "No punching shear reinforcement required")
+                + (res.VEd0 > res.VRdMax ? "; vEd at u0 is over vRd,max: the slab crushes at the loaded area" : "")
+                + ". β = 1.15, the simplified interior column (Figure 6.21N); ρl from the top bars the design needs here. "
+                + "Not checked: edge and corner columns, openings by the column, σcp, and the punching reinforcement itself (6.4.5, 6.4.8).";
+            checks.Add(new Check("concrete.punching", $"Punching shear (column {name})", $"{ConcreteDesign.Norm} 6.4", worstUtil,
+                [new("VEd", worstVEd, "kN"), new("β", Beta, ""), new("u0", res.U0, "m"), new("u1", res.U1, "m"), new("d", d, "m"), new("k", res.K, ""), new("ρl", res.RhoL * 100, "%"),
+                 new("vEd,u0", res.VEd0, "kN/m²"), new("vEd,u1", res.VEd1, "kN/m²"), new("vRd,c", res.VRdc, "kN/m²"), new("vRd,max", res.VRdMax, "kN/m²")], note)
+            { Combination = sets[worstSet].Key, CombinationName = sets[worstSet].Name });
+        }
+        if (skipped.Count > 0)
+            notes.Add($"Punching (6.4) is checked at the interior columns only: {skipped.Count} edge or corner {(skipped.Count == 1 ? "column" : "columns")} ({string.Join(", ", skipped.Distinct())}) left out, as the reduced control perimeter is not worked out.");
+    }
+
+    /// <summary>The simplified moment-transfer factor of an interior column (6.4.3(3), Figure 6.21N): β = 1.15.</summary>
+    const double Beta = 1.15;
+
+    /// <summary>The distance (m) from a plan point to a ring's edges.</summary>
+    static double PlanDistance(IReadOnlyList<Vec2> ring, Vec2 p)
+    {
+        var best = double.MaxValue;
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var (a, ab) = (ring[i], ring[(i + 1) % ring.Count] - ring[i]);
+            var l2 = Vec2.Dot(ab, ab);
+            var t = l2 < 1e-18 ? 0 : Math.Clamp(Vec2.Dot(p - a, ab) / l2, 0, 1);
+            best = Math.Min(best, (p - (a + ab * t)).Length);
+        }
+        return best;
     }
 
     // ------------------------------------------------------------ JSON
@@ -635,7 +742,7 @@ public sealed class DesignRun
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
                 ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
-                ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()),
+                ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
         };

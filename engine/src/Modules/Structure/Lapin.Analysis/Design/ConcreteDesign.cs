@@ -45,7 +45,7 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
 /// project's αcc, γc and the block's λ, η: one concrete strength for bending, shear and columns), shear
 /// (VRd,c, the stirrups for a variable strut 1 ≤ cot θ ≤ 2.5), the minimum and maximum areas, the span/depth ratio for
 /// deflection, a column's N with biaxial bending by strain compatibility (5.39) with its minimum eccentricity and the
-/// nominal curvature's second-order moment (5.8.8), and Wood–Armer's moments for slabs.
+/// nominal curvature's second-order moment (5.8.8), Wood–Armer's moments for slabs, and punching at an interior column (6.4).
 /// </summary>
 public static class ConcreteDesign
 {
@@ -162,6 +162,29 @@ public static class ConcreteDesign
 
     /// <summary>EN 1992-1-1 5.8.8.2(3) / 5.39's exponent a for a rectangle by NEd/NRd (0.1 → 1.0, 0.7 → 1.5, 1.0 → 2.0).</summary>
     public static double BiaxialA(double ratio) => Interp([(0.1, 1.0), (0.7, 1.5), (1.0, 2.0)], ratio);
+
+    /// <summary>
+    /// Punching shear at an interior rectangular column (6.4): the loaded area's perimeter u0 = 2(b + h) and the basic control
+    /// perimeter u1 = u0 + 4πd, 2d from the column's face (6.4.2(1), Figure 6.13); the design shear stresses vEd = β VEd/(u d) at
+    /// each; the upper limit VRd,max = 0.4 ν fcd at u0 (6.4.5(3), ν <see cref="Nu1"/>); and the resistance without shear
+    /// reinforcement VRd,c = CRd,c k (100 ρl fck)^(1/3) ≥ vmin (6.4.4(1), eq. 6.47 and 6.3N), with CRd,c = 0.18/γc, k = 1 + √(200/d)
+    /// ≤ 2 and ρl = √(ρx ρy) ≤ 0.02. Engine units: b, h and d in m, vEd the column's reaction in kN (β given apart, as 6.4.3
+    /// has it), asx and asy the tension bars per metre (m²/m) in the two directions; the stresses come back in kN/m².
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
+        double b, double h, double d, double vEd, double beta, double asx, double asy, ConcreteValues c)
+    {
+        var u0 = 2 * (b + h);
+        var u1 = u0 + 4 * Math.PI * d;
+        var fck = c.FckMpa;
+        var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
+        var rhoL = Math.Min(0.02, Math.Sqrt(asx / d * (asy / d)));
+        var crdc = 0.18 / c.GammaC;
+        // 6.47 and 6.3N are stresses (MPa) and come back as kN/m²; 0.4 ν fcd is already a kN/m² with c.Fcd in kN/m² (= kPa).
+        var vmin = 0.035 * Math.Pow(k, 1.5) * Math.Sqrt(fck);
+        var vRdc = Math.Max(crdc * k * Math.Cbrt(100 * rhoL * fck), vmin);
+        return (u0, u1, beta * vEd / (u0 * d), beta * vEd / (u1 * d), 0.4 * Nu1(c) * c.Fcd, vRdc * 1000, k, rhoL, vmin * 1000);
+    }
 
     /// <summary>
     /// Wood–Armer's design moments (Wood, Concrete 2, 1968) from mx, my, mxy, the sign the engineer's (positive: the bottom in
