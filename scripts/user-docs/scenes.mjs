@@ -10966,6 +10966,117 @@ export const scenes = [
     },
   },
   {
+    // Detailed vegetation (docs/spec-site.md): a house on a gentle terrain among the species a garden has (a lime, a birch,
+    // apple and plum trees, a spruce, a pine, shrubs, a thuja hedge, boxwood, a lawn) and a grove behind; the realistic view
+    // draws them with trunks, limbs, leaves and needles; the same scene path-traced. With LAPIN_VEG_SHOTS=<folder>, a
+    // developer's measure: the frame time with the detailed plants and without, and pictures of each step, in that folder.
+    id: 'render-vegetation',
+    touches: ['civil', 'architecture'],
+    async run(t) {
+      const dev = process.env.LAPIN_VEG_SHOTS;
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const live = (patch) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setLiveLight(v), patch);
+      const settings = (patch) => t.page.evaluate(async (v) => (await import('/src/viewport/renderMode.ts')).setRenderSettings(v), patch);
+      const pose = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), p);
+      const stats = () => t.page.evaluate(() => document.querySelector('[data-testid=view3d]')?.dataset.vegetation ?? '');
+      const devShot = async (name) => { if (dev) await t.page.locator('[data-testid=view3d]').screenshot({ path: `${dev}/${name}.png` }); };
+      try {
+        await t.fresh();
+        const s = await t.storey();
+        // A gentle slope, a little under the house's floor.
+        const lines = [];
+        for (let x = -40; x <= 50; x += 10) for (let y = -30; y <= 60; y += 10) lines.push(`${x} ${y} ${(99.85 - 0.01 * x + 0.008 * y).toFixed(3)}`);
+        await t.cmd('civil.addTerrain', { text: lines.join('\n'), datum: 100, storeyId: s, name: 'Garden' });
+        await house(t);
+        const plant = (name, x, y, seed, size = {}) => t.cmd('civil.addPlanting', { storeyId: s, x, y, seed, species: [{ name, ...size }] });
+        await plant('Lime (Tilia)', -7, 13, 3);
+        await plant('Birch (Betula)', 17, 12, 5);
+        await plant('Apple', 16, 2, 8);
+        await plant('Apple', 20, 6, 9);
+        await plant('Plum', 19, -2, 10);
+        await plant('Norway spruce', -8, 2, 12, { height: 14, crown: 5.5 });
+        await plant('Scots pine', 4, 16, 14, { height: 15, crown: 6 });
+        await plant('Hazel', -3, -4, 15);
+        await plant('Lilac (Syringa)', 14, -5, 16);
+        for (let k = 0; k < 9; k++) await plant('Thuja', -4 + k * 1.0, 22, 30 + k);
+        for (let k = 0; k < 7; k++) await plant('Boxwood (Buxus)', 0.5 + k * 1.6, -2.2, 50 + k);
+        await t.cmd('civil.addPlanting', { storeyId: s, points: [[-6, -10], [24, -10], [24, -3], [-6, -3]], density: 220, seed: 4, species: [{ name: 'Lawn' }] });
+        // A grove behind: broadleaves, fruit trees and conifers mixed.
+        await t.cmd('civil.addPlanting', { storeyId: s, points: [[-35, 28], [40, 28], [40, 55], [-35, 55]], density: 7, seed: 6,
+          species: [{ name: 'Lime (Tilia)', share: 2 }, { name: 'Maple (Acer)', share: 2 }, { name: 'Norway spruce', height: 16, crown: 6 }, { name: 'Scots pine', height: 15, crown: 6 }, { name: 'Pear' }, { name: 'Hazel' }] });
+        await t.button('Site', { exact: true });
+        await open3d(t);
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 15 }));
+        await live({ vegetation: true });
+        await profile('realistic');
+        await pose({ azimuth: 1.15, pitch: -0.1, distance: 34, target: { x: 6, y: 6, z: 3 } });
+        await t.page.waitForFunction(() => Number((document.querySelector('[data-testid=view3d]')?.dataset.vegetation ?? '0').split('/')[0]) > 0, null, { timeout: 60_000 });
+        await t.wait(3000);
+        const st = await stats();
+        const [plants] = st.split('/').map(Number);
+        t.expect(plants >= 150, `the realistic view draws the plants detailed (${st})`);
+        await t.shot('render-vegetation', { of: '[data-testid=view3d]', pad: 0 });
+        await devShot('live-overall');
+        if (dev) {
+          await measure(t, `vegetation on ${st}`);
+          await live({ vegetation: false });
+          await t.wait(1500);
+          await devShot('live-off');
+          await measure(t, 'vegetation off');
+          await live({ vegetation: true });
+          await t.wait(1500);
+          await pose({ azimuth: 0.9, pitch: -0.05, distance: 14, target: { x: 15, y: 4, z: 2.5 } });
+          await t.wait(2500);
+          await devShot('live-close-fruit');
+          await measure(t, `close ${await stats()}`);
+          await pose({ azimuth: 3.7, pitch: -0.08, distance: 20, target: { x: -8, y: 2, z: 5 } });
+          await t.wait(2500);
+          await devShot('live-close-conifers');
+          await pose({ azimuth: 1.6, pitch: -0.25, distance: 9, target: { x: 4, y: -4, z: 0.5 } });
+          await t.wait(2500);
+          await devShot('live-close-garden');
+          // A planting selected: its plants tinted with the selection's colour; a click on one picks its planting.
+          const apples = (await t.nodes()).filter((n) => n.type === 'LapinPlanting' && n.name === 'Apple').map((n) => n.id);
+          await t.ui({ selected: apples.slice(0, 1), selection: apples[0] });
+          await pose({ azimuth: 0.9, pitch: -0.05, distance: 14, target: { x: 15, y: 4, z: 2.5 } });
+          await t.wait(2000);
+          await devShot('live-selected');
+          await t.ui({ selected: [], selection: null });
+          await pose({ azimuth: 1.15, pitch: -0.1, distance: 34, target: { x: 6, y: 6, z: 3 } });
+          await t.wait(2500);
+        }
+        // Path-traced: the leaves cut out by their pictures there too.
+        await settings({ samples: 96, limit: 'samples', denoise: true, dof: false, ev: null, wb: 'view', resolution: 'window' });
+        const t0 = Date.now();
+        await t.page.locator('[data-testid=render-button]').click();
+        await t.page.waitForFunction((n) => Number(document.querySelector('[data-testid=view3d]')?.dataset.traceSamples ?? 0) >= n, 96, { timeout: 900_000, polling: 500 });
+        await t.wait(800);
+        const tris = await t.page.evaluate(() => { const d = document.querySelector('[data-testid=view3d]')?.dataset; return `${d?.traceTriangles} triangles, BVH ${d?.traceBvhMs} ms`; });
+        console.log(`  render-vegetation traced: ${tris}, ${Date.now() - t0} ms to 96 samples`);
+        await t.shot('render-vegetation-traced', { of: '[data-testid=view3d]', pad: 0 });
+        await devShot('traced-overall');
+        await t.page.locator('[data-testid=render-chip] .mode-close').click();
+        if (dev) {
+          // Close: the shrubs, the boxwood and the lawn, then the spruce and the pine, path-traced.
+          for (const [name, p, denoise] of [['traced-close-garden', { azimuth: 1.35, pitch: -0.18, distance: 12, target: { x: 2, y: -4, z: 1.2 } }, true], ['traced-close-conifers', { azimuth: 3.7, pitch: -0.08, distance: 22, target: { x: -6, y: 6, z: 5 } }, true], ['traced-close-hazel', { azimuth: 1.15, pitch: -0.05, distance: 9, target: { x: -3, y: -4, z: 2 } }, true]]) {
+            await pose(p);
+            await t.wait(2000);
+            await devShot(name.replace('traced', 'live'));
+            await settings({ samples: 64, denoise });
+            await t.page.evaluate(() => { const d = document.querySelector('[data-testid=view3d]'); if (d) d.dataset.traceSamples = '0'; });
+            await t.page.locator('[data-testid=render-button]').click();
+            await t.page.waitForFunction((n) => Number(document.querySelector('[data-testid=view3d]')?.dataset.traceSamples ?? 0) >= n, 64, { timeout: 900_000, polling: 500 });
+            await t.wait(800);
+            await devShot(name);
+            await t.page.locator('[data-testid=render-chip] .mode-close').click();
+          }
+        }
+      } finally {
+        await profile('drawing');
+      }
+    },
+  },
+  {
     // Still images (docs/plan-render.md, S5): a picture rendered whole and again in pieces (the camera seen through
     // setViewOffset, each piece with its own samples and denoise, a margin around it) must be the same picture apart from the
     // tracer's noise; a 16-bit PNG, a JPEG, the metadata in the files; the Render queue's dialog.

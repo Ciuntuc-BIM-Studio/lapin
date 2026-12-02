@@ -10899,6 +10899,8 @@ export const EL: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Λάμψη",
   "Lamps and the sun glow": "Οι λαμπτήρες και ο ήλιος λάμπουν",
+  "Detailed vegetation": "Λεπτομερής βλάστηση",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Δέντρα, θάμνοι και γρασίδι σχεδιασμένα με κορμούς, κλαδιά, φύλλα και βελόνες αντί για τα χρωματιστά σώματά τους· απενεργοποιήστε το σε αδύναμη κάρτα γραφικών",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Ένα απαλό φωτοστέφανο γύρω από ό,τι είναι πολύ φωτεινότερο από έναν ηλιόλουστο τοίχο: λαμπτήρες τη νύχτα, ο ήλιος, οι αντανακλάσεις του στο μέταλλο",
   "Bounced light": "Ανακλώμενο φως",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Το φως που ανακλάται από τα δάπεδα, τους τοίχους και τις οροφές των χώρων (χώροι τοποθετημένοι στο μοντέλο), υπολογίζεται ξανά όταν αλλάζει το φως ή το μοντέλο",

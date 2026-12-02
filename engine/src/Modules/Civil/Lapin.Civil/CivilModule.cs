@@ -84,6 +84,19 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         LineworkConverters.Register(r);
         r.Geometry(Plantings.Class, (e, m, s) => Plantings.Geometry(e, m, s?.Get<GeometryOptions>()?.Maquette == true));
         r.Quantities(Plantings.Class, Plantings.Quantities);
+        // The plants of the plantings asked for (all without ids), for the realistic view's detailed vegetation: read only.
+        r.Query("plantInstances", (q, a) =>
+        {
+            var ids = (a["ids"] as JsonArray)?.Select(n => (string?)n).OfType<string>().ToHashSet();
+            var items = new JsonArray();
+            foreach (var e in q.Model.OfClass(Plantings.Class))
+            {
+                if (ids != null && !ids.Contains(e.Id)) continue;
+                // A planting that grows nothing (a point missing) is left out, as its body is.
+                try { items.Add((JsonNode)Plantings.Instances(q.Model, e)); } catch (CommandException) { }
+            }
+            return new JsonObject { ["items"] = items };
+        });
         r.Geometry(Entourage.Class, (e, m, _) => Entourage.Geometry(e, m));
         Entourage.Register(r);
         r.Service<IDeletion>(new KindDeletion());

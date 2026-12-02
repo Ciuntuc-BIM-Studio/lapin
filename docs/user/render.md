@@ -76,6 +76,12 @@ The pictures are of what the 3D view shows (its layers, phases and section box),
 
 ![The Panorama and video dialog](shots/render-movie.webp)
 
+## Trees and plants
+
+In the realistic view the plants are drawn detailed (see [Trees and shrubs](site.md#detailed-in-the-realistic-view)), and a render takes them as they are: the leaves and needles are cut out of their pictures, so the sun comes through a crown in patches and its shadow is dappled. A garden of a few hundred plants adds about a million triangles to the render and a few seconds before its first sample.
+
+![The garden rendered](shots/render-vegetation-traced.webp)
+
 ## By night
 
 Set an hour after sunset in View → **Sun and shadows**: the sky darkens, the exposure opens and the light fixtures light the rooms (see [Lights and the night](views.md#lights-and-the-night)). A render then shows the rooms as their lamps light them, the light bouncing off the walls and the ceiling; at dusk the window still shows the sky's last light.

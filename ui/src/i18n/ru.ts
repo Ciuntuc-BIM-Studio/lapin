@@ -984,6 +984,8 @@ export const RU: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Свечение",
   "Lamps and the sun glow": "Лампы и солнце светятся",
+  "Detailed vegetation": "Детальная растительность",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Деревья, кусты и трава рисуются со стволами, ветвями, листьями и хвоей вместо цветных тел; отключите на слабой видеокарте",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Мягкий ореол вокруг того, что гораздо ярче освещённой солнцем стены: лампы ночью, солнце, его блики на металле",
   "Bounced light": "Отражённый свет",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Свет, отражённый от полов, стен и потолков помещений (помещения, размещённые в модели), пересчитывается при изменении света или модели",

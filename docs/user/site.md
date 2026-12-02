@@ -397,6 +397,14 @@ Select a plant and its properties offer **Vegetation in 3D**, a quick switch of 
 
 ![Vegetation in 3D in a plant's properties](shots/planting-vegetation-toggle.webp)
 
+### Detailed in the realistic view
+
+In the **Realistic** display (View → **Display quality**) the plants are drawn detailed, as a visualisation shows them: a broadleaf has a tapered trunk, limbs and a full, irregular crown of leaves; a fruit tree a short trunk and spreading scaffold limbs; a fir or a spruce tiers of drooping boughs laid with needle sprays; a pine a tall bare trunk, orange high up, with flat pads of needles; shrubs a dense dome on fanning stems; a thuja a dense column, a boxwood a small ball; a lawn blades of grass. Lapin grows each plant from its seed: the same plant always looks the same and its neighbours differ. Far away a plant is drawn lighter, and the farthest with a few large clumps, so a site of hundreds of trees still turns smoothly. **Render** takes the same plants, its leaves cut out of their pictures.
+
+![The garden in the realistic view, its plants detailed](shots/render-vegetation.webp)
+
+The pictures of the leaves and needles are drawn by Lapin itself. Clear **Detailed vegetation** in Display quality to draw the coloured bodies instead on a weak graphics card. It only changes the screen and the rendered images: the model, its drawings, exports, quantities and IFC keep the plants as they are, and the maquette style keeps its own bodies.
+
 ## People and cars
 
 **Entourage** (EN) puts a person or a car at a click; choose which in the command line's bar while the tool is on: a **man standing**, a **woman walking**, a **child**, a **person on the phone**, a **car** or an **SUV / van**. **Entourage row** (ER) puts a row of them along a line you draw: cars every 2.5 m, parked side by side across it with their fronts to its left, people every 1.2 m, walking along it. Each stands on the terrain under it, or on its storey's floor where there is no terrain.

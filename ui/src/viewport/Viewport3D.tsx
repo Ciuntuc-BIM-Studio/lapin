@@ -37,7 +37,7 @@ import { xrayLooks } from './xray';
 import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
 import { useDiagramSettings } from './diagramProject';
-import { nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
+import { detailedVegetation, nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
 import type { Shot } from './cameraPath';
@@ -108,6 +108,8 @@ import { cloudAt } from './scene3d';
 import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud } from './pointClouds';
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 import { inWorld } from '../engine/instances';
+import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
+import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
 
@@ -468,6 +470,8 @@ function dispose(o: THREE.Object3D) {
     m.geometry?.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
     if (Array.isArray(mat)) mat.forEach(free); else if (mat) free(mat);
+    // A planting's body unseen under its detailed plants (vegetation3d.ts hideBody): its own material too.
+    if (c.userData.vegOwn) free(c.userData.vegOwn as THREE.Material);
     if ((c as THREE.Light).isLight) (c as THREE.Light).dispose();
   });
 }
@@ -638,6 +642,9 @@ export function Viewport3D() {
   const items = useRef(new Map<string, { item: RenderItem; object: THREE.Group }>());
   /** The elements drawn as instances of shared meshes (instancing.ts). */
   const instances = useRef<InstanceLayer | null>(null);
+  /** The realistic view's detailed plants (vegetation3d.ts), and the plantings' render items already asked about. */
+  const vegetation = useRef<VegetationLayer | null>(null);
+  const vegAsked = useRef(new WeakSet<RenderItem>());
   /** The point clouds linked, streamed by the camera (pointClouds3d.ts). */
   const cloudLayer = useRef<PointCloudLayer | null>(null);
   /** The Gaussian splat clouds linked, drawn by Lapin's own renderer (splats3d.ts). */
@@ -1115,6 +1122,10 @@ export function Viewport3D() {
     const layer = new InstanceLayer(EDGES);
     s.add(layer.group);
     instances.current = layer;
+    const veg = new VegetationLayer();
+    veg.group.visible = false;
+    s.add(veg.group);
+    vegetation.current = veg;
     // The point clouds linked (docs/point-clouds.md): their tiles streamed by the camera every frame.
     const clouds = new PointCloudLayer({
       status: (id) => query('pointcloud.status', { id }),
@@ -1226,7 +1237,7 @@ export function Viewport3D() {
       const spec = realism.spec;
       return {
         roots,
-        instances: layer.traceInstances(useLooks.getState().looks),
+        instances: [...layer.traceInstances(useLooks.getState().looks), ...veg.traceInstances()],
         planes: renderer.clippingPlanes,
         lights: lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false),
         profiles: lightProfiles,
@@ -1533,7 +1544,12 @@ export function Viewport3D() {
       repaint();
     });
     const draw = () => {
-      relevel(); clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(); placeLights();
+      relevel();
+      if (veg.group.visible) {
+        veg.relevel(lodCamera());
+        if (host.current) host.current.dataset.vegetation = `${veg.last.plants}/${veg.last.triangles}/${veg.last.batches}/${veg.last.levels.join(',')}`;
+      }
+      clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(); placeLights();
       // A few faces of the rooms' probes, before the frame that reads them (not while the path tracer draws).
       const eye = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.position : controls.target;
       const baking = probes.on && !useRenderMode.getState().on && probes.step([eye.x, eye.y, eye.z], prepareCapture);
@@ -2252,6 +2268,8 @@ export function Viewport3D() {
       layer.batches.clear();
       layer.known.clear();
       instances.current = null;
+      veg.dispose();
+      vegetation.current = null;
       scene.current = null;
       rendererRef.current = null;
       renderer.dispose();
@@ -2392,6 +2410,37 @@ export function Viewport3D() {
   // At LOD 400 members draw their real section (decision 415), in the maquette style plants their maquette bodies (decision 818),
   // fetched then: everyone else's meshes stay as they are.
   const fineBodies = useFineBodies(view3dId, render, useSession((st) => st.nodes));
+  // The realistic view's detailed vegetation (vegetation.ts): on in the realistic profile when the viewer keeps it, never
+  // in the vegetation's maquette style (decision 818), which draws its own bodies.
+  const vegChoice = useLiveLight((st) => st.vegetation);
+  const vegOn = detailedVegetation(renderProfile, { vegetation: vegChoice }) && !fineBodies.maquette;
+  /** Moves when plants came in, so their plantings' bodies are hidden under them. */
+  const [vegVersion, setVegVersion] = useState(0);
+  useEffect(() => {
+    const veg = vegetation.current;
+    if (!veg) return;
+    veg.group.visible = vegOn && visualStyle !== 'wireframe';
+    invalidate.current();
+    if (!vegOn) return;
+    const nodesNow = useSession.getState().nodes;
+    const planting = (it: RenderItem | undefined) => !!it && !it.instance && (isPlanting(it.type) || isPlanting(nodesNow.get(it.nodeId)?.type));
+    for (const id of [...veg.nodes()]) if (!planting(render.get(id))) veg.remove(id);
+    const todo = [...render.values()].filter((it) => planting(it) && !vegAsked.current.has(it));
+    if (!todo.length) return;
+    let stale = false;
+    // A moment after the last change; a changed planting comes back as a new render item, so only it is asked again.
+    const timer = setTimeout(() => {
+      void query<{ items: PlantingPlants[] }>('civil.plantInstances', { ids: todo.map((t) => t.nodeId) }).then((r) => {
+        if (stale || !r) return;
+        const got = new Set<string>();
+        for (const it of r.items ?? []) { veg.set(it.id, plantsOf(it)); got.add(it.id); }
+        for (const t of todo) { vegAsked.current.add(t); if (!got.has(t.nodeId)) veg.remove(t.nodeId); }
+        setVegVersion((v) => v + 1);
+        invalidate.current();
+      });
+    }, 60);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [render, vegOn, visualStyle]);
   // Fog: the model fades into the background with distance (a display rule for linked context, big sites).
   useEffect(() => { const s = scene.current; if (s) s.fog = fog ? new THREE.FogExp2(CLEAR[theme], 0.012) : null; }, [fog, theme]);
   useEffect(() => {
@@ -2438,7 +2487,11 @@ export function Viewport3D() {
       });
       // Drafted shapes (View → Drafts in 3D).
       if (!drafts3d && item.type === 'IfcAnnotation') object.visible = false;
+      // A planting drawn by its detailed plants: its own body unseen, still picked.
+      if (isPlanting(item.type) || vegetation.current?.has(id)) hideBody(object, vegOn && !!vegetation.current?.has(id));
     }
+    // The detailed plants: those of a planting hidden (a look, a filter) left out, a selected one's tinted.
+    vegetation.current?.restyle([...live].filter(([id, e]) => vegetation.current?.has(id) && !e.object.visible).map(([id]) => id), [...shown], selectionColour());
     // A part selected on its own (owner#tag: a stair's railing, its bars and glass): that part lit, not its owner.
     for (const id of selected) {
       const hash = id.indexOf('#');
@@ -2455,7 +2508,7 @@ export function Viewport3D() {
     boxDirty.current();
     traceDirty.current();
     invalidate.current();
-  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram]);
+  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion]);
   // The rooms' reflection probes again when the model or its looks change, not the selection (docs/plan-render.md, S3).
   useEffect(() => { probesDirty.current(); }, [render, meshes, layers, expansion, looks, visualStyle, capsShown, drafts3d, fineBodies.on, fineBodies.version]);
 

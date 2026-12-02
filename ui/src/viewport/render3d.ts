@@ -102,8 +102,15 @@ export function setCameraLook(patch: Partial<CameraLook>): void {
  * lamps: a room is lit by its windows, darker away from them, instead of as much as the sky outside).
  */
 export type Bounce = 'off' | 'lamps' | 'all';
-export interface LiveLight { glow: boolean; bounce: Bounce }
-export const LIVE_DEFAULT: LiveLight = { glow: true, bounce: 'lamps' };
+
+/** Whether the view draws the detailed vegetation: the realistic profile, when the viewer keeps it (View → Display quality). */
+export const detailedVegetation = (profile: RenderProfile, live: { vegetation: boolean }): boolean => profile === 'realistic' && live.vegetation;
+/**
+ * `vegetation`: the realistic view draws trees and plants detailed (vegetation.ts: trunks, limbs, cards of leaves and
+ * needles, blades of grass) instead of their coloured bodies; on by default, off for a weak graphics card.
+ */
+export interface LiveLight { glow: boolean; bounce: Bounce; vegetation: boolean }
+export const LIVE_DEFAULT: LiveLight = { glow: true, bounce: 'lamps', vegetation: true };
 const LIVE_KEY = 'lapin.render3d.live';
 
 /** The live light's settings as kept, each checked (a bad or old value falls back to its default). */
@@ -112,6 +119,7 @@ export function readLiveLight(raw: unknown): LiveLight {
   return {
     glow: typeof v.glow === 'boolean' ? v.glow : LIVE_DEFAULT.glow,
     bounce: v.bounce === 'off' || v.bounce === 'lamps' || v.bounce === 'all' ? v.bounce : LIVE_DEFAULT.bounce,
+    vegetation: typeof v.vegetation === 'boolean' ? v.vegetation : LIVE_DEFAULT.vegetation,
   };
 }
 
@@ -186,6 +194,8 @@ function occlusion(scene: THREE.Scene, camera: THREE.Camera, w: number, h: numbe
     scene.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       if (!o.visible || !(o as THREE.Mesh).isMesh || !m) return;
+      // Alpha-cut foliage (vegetation3d.ts): the pass's own material would draw its cards as squares.
+      if (o.userData.noAo) { o.visible = false; p._visibilityCache.push(o); return; }
       const through = (x: THREE.Material) => x.transparent || ((x as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0;
       if (Array.isArray(m) ? m.every(through) : through(m)) { o.visible = false; p._visibilityCache.push(o); }
     });

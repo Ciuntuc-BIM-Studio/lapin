@@ -339,4 +339,37 @@ public sealed class PlantingMaquetteTests(ITestOutputHelper output)
         output.WriteLine($"{plants.Count} plants: coloured {coloured.Parts.Sum(p => p.Solid.Faces.Length)} faces, {trisColoured} triangles, built in {tc} ms; maquette {maquette.Parts.Sum(p => p.Solid.Faces.Length)} faces, {tris} triangles, built in {tm} ms, tessellated in {tt} ms; faces per plant: {perFamily}");
         Assert.True(tris < 2.5 * trisColoured, "a maquette costs the render about what the coloured plants do");
     }
+    [Fact]
+    public void The_realistic_views_plant_instances_are_the_plants_as_grown_and_change_nothing()
+    {
+        var f = Site();
+        var ids = Garden(f);
+        var before = Hash(ids.Select(f.Session.Geometry));
+        var all = (JsonArray)f.Session.Query("civil.plantInstances", [])!["items"]!;
+        Assert.Equal(ids.Count, all.Count);
+        // Asked by id: only those; seven numbers a plant, each where the planting grows it, its size the species' times its scale.
+        var zone = ids[^1];
+        var one = Assert.Single((JsonArray)f.Session.Query("civil.plantInstances", new JsonObject { ["ids"] = new JsonArray(zone) })!["items"]!)!;
+        Assert.Equal(zone, (string?)one["id"]);
+        var plants = Plantings.Plants(f.Model, f.Model.Get(zone)!);
+        var flat = ((JsonArray)one["plants"]!).Select(n => (double)n!).ToArray();
+        Assert.Equal(plants.Count * 7, flat.Length);
+        var species = (JsonArray)one["species"]!;
+        for (var i = 0; i < plants.Count; i++)
+        {
+            var p = plants[i];
+            Assert.Equal(p.Species.Name, (string?)species[(int)flat[7 * i]]!["name"]);
+            static void Near(double a, double b) => Assert.InRange(b, a - 1e-4, a + 1e-4);
+            Near(p.At.X, flat[7 * i + 1]); Near(p.At.Y, flat[7 * i + 2]); Near(p.Z, flat[7 * i + 3]);
+            Near(p.Species.Height * p.Scale, flat[7 * i + 4]);
+            Near(p.Species.Crown / 2 * p.Scale, flat[7 * i + 5]);
+            Assert.Equal(p.Seed, (int)flat[7 * i + 6]);
+        }
+        // Each species with the body's kind the maquette names (a fir, a hedge plant, the lawn's ground).
+        var kinds = all.Select(it => (string?)it!["species"]![0]!["kind"]).ToList();
+        Assert.Contains("fir", kinds); Assert.Contains("pine", kinds); Assert.Contains("fruit", kinds); Assert.Contains("hedge", kinds); Assert.Contains("ground", kinds); Assert.Contains("shrub", kinds); Assert.Contains("broadleaf", kinds);
+        // Read only: the coloured bodies as they were, and the golden hash still holds.
+        Assert.Equal(before, Hash(ids.Select(f.Session.Geometry)));
+        Assert.Equal(ColouredGolden, before);
+    }
 }
