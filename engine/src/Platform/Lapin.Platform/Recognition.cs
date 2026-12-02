@@ -49,13 +49,13 @@ public sealed record ForeignMesh(IReadOnlyList<ForeignMeshPiece> Pieces, Vec2 At
     /// </summary>
     public const string SolidClass = "LapinForeignSolid";
 
-    /// <summary>The attribute marking what a recogniser drew for a native element (a solid's profile and holes, decision 986): its id.</summary>
+    /// <summary>The attribute marking what a recogniser drew for a native element (a solid's profile and holes, decision 986; a revolution's view, decision 987): its id.</summary>
     public const string SketchOfKey = "sketchOf";
 
     /// <summary>What was drawn for <paramref name="ownerId"/> (<see cref="SketchOfKey"/>), removed with it when an import takes it back.</summary>
     public static void RemoveSketches(IEdit edit, string ownerId)
     {
-        foreach (var e in edit.Model.OfClass(IfcClass.Annotation).Where(x => x.Str(SketchOfKey) == ownerId).ToList()) edit.Remove(e.Id);
+        foreach (var e in edit.Model.OfClass(IfcClass.Annotation).Concat(edit.Model.OfClass(Views.Class)).Where(x => x.Str(SketchOfKey) == ownerId).ToList()) edit.Remove(e.Id);
     }
 }
 

@@ -52,6 +52,11 @@ public sealed class ForeignSolids : IIfcRecognizer
             attrs = sketched;
             label = "Extrusion";
         }
+        else if (Revolutions.Read(verts, tris) is { } rev && SketchRevolution(edit, rev, id, e.Name ?? "Revolution", storey) is { } turned)
+        {
+            attrs = turned;
+            label = "Revolution";
+        }
         else
         {
             var at = new Vec3(mesh.At.X, mesh.At.Y, mesh.Z);
@@ -102,6 +107,40 @@ public sealed class ForeignSolids : IIfcRecognizer
         foreach (var h in ex.Holes) Draw(h, "hole");
         var up = plane.Normal.Z;
         return new JsonObject { ["operation"] = "extrude", ["profile"] = profile.Id, ["depth"] = R(ex.Height * up), ["offset"] = R((ex.Z0 - plane.Origin.Z) * up) };
+    }
+
+    /// <summary>
+    /// A revolution about an upright axis as Studio's (decision 987): its profile drawn as a closed polyline (role <c>profile</c>) and its
+    /// axis as a line (role <c>axis</c>) on a reference plane through the axis, along x, of its own (named after the element, marked
+    /// with <see cref="SketchesKey"/> as the storey's), the solid turned a whole turn; Lapin turns it by its own chords, the gate allowing
+    /// the source's facets as a curved wall's (decision 955).
+    /// </summary>
+    static JsonObject? SketchRevolution(IEdit edit, Revolution rev, string owner, string name, Entity storey)
+    {
+        var level = storey.Num("elevation");
+        // A vertical plane through the axis along x: bearing -90° turns its x to the world's x, its y up.
+        var view = new Entity(edit.NewId(), Views.Class, $"Sketch – {name}", new JsonObject
+        {
+            ["kind"] = RefPlanes.Kind, ["scale"] = 50, ["x"] = R(rev.Centre.X), ["y"] = R(rev.Centre.Y), ["z"] = R(level), ["bearing"] = -90, ["tilt"] = 0, ["spin"] = 0,
+            [SketchesKey] = storey.Id, [ForeignMesh.SketchOfKey] = owner,
+        });
+        edit.Add(view);
+        if (Sketches.PlaneOf(edit.Model, view) is not { } plane || Math.Abs(plane.Up.Z - 1) > 1e-9 || Math.Abs(plane.Right.X - 1) > 1e-9) { edit.Remove(view.Id); return null; }
+        Entity Draw(JsonObject shape, string role, string word)
+        {
+            var d = new Entity(edit.NewId(), IfcClass.Annotation, Drafts.UniqueName(edit.Model, view.Id, word),
+                new JsonObject { ["viewId"] = view.Id, ["layer"] = "0", ["shape"] = shape, ["role"] = role, [ForeignMesh.SketchOfKey] = owner }, Drafts.Predefined);
+            edit.Add(d);
+            return d;
+        }
+        // The profile's heights over the plane's origin (the storey's level).
+        var profile = Draw(new JsonObject
+        {
+            ["type"] = "polyline", ["pts"] = new JsonArray([.. rev.Profile.Select(p => (JsonNode)new JsonArray(R(p.X), R(p.Y - level)))]), ["closed"] = true,
+        }, "profile", "Profile");
+        var (lo, hi) = (rev.Profile.Min(p => p.Y) - level, rev.Profile.Max(p => p.Y) - level);
+        var axis = Draw(new JsonObject { ["type"] = "line", ["a"] = new JsonArray(0, R(lo)), ["b"] = new JsonArray(0, R(hi)) }, "axis", "Axis");
+        return new JsonObject { ["operation"] = "revolve", ["profile"] = profile.Id, ["guide"] = axis.Id, ["angle"] = 360 };
     }
 
     /// <summary>
