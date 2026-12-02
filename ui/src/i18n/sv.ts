@@ -999,6 +999,8 @@ export const SV: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Glöd",
   "Lamps and the sun glow": "Lampor och sol glöder",
+  "Detailed vegetation": "Detaljerad vegetation",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Träd, buskar och gräs ritade med stammar, grenar, blad och barr i stället för sina färgade kroppar; stäng av på ett svagt grafikkort",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "En mjuk gloria kring det som är mycket ljusare än en solbelyst vägg: lampor på natten, solen, dess reflexer i metall",
   "Bounced light": "Reflekterat ljus",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Ljuset som studsar från rummens golv, väggar och tak (rum placerade i modellen), beräknas om när ljuset eller modellen ändras",

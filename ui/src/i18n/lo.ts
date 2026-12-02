@@ -983,6 +983,8 @@ export const LO: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "ແສງເຫຼື້ອມ",
   "Lamps and the sun glow": "ໂຄມໄຟ ແລະ ຕາເວັນສ່ອງແສງເຫຼື້ອມ",
+  "Detailed vegetation": "ພືດພັນແບບລະອຽດ",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "ຕົ້ນໄມ້, ພຸ່ມໄມ້ ແລະ ຫຍ້າ ແຕ້ມດ້ວຍລຳຕົ້ນ, ກິ່ງ, ໃບ ແລະ ໃບເຂັມ ແທນຮູບຊົງສີຂອງມັນ; ປິດມັນໃນກາດກຣາຟິກທີ່ອ່ອນ",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "ວົງແສງອ່ອນອ້ອມສິ່ງທີ່ສະຫວ່າງກວ່າຝາທີ່ຖືກແດດຫຼາຍ: ໂຄມໄຟຕອນກາງຄືນ, ຕາເວັນ, ແສງສະທ້ອນຂອງມັນເທິງໂລຫະ",
   "Bounced light": "ແສງສະທ້ອນ",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "ແສງທີ່ສະທ້ອນຈາກພື້ນ, ຝາ ແລະ ເພດານຂອງຫ້ອງ (ຫ້ອງທີ່ວາງໃນແບບຈຳລອງ), ຄິດໄລ່ໃໝ່ເມື່ອແສງ ຫຼື ແບບຈຳລອງປ່ຽນ",

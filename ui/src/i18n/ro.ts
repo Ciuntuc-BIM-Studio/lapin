@@ -981,6 +981,8 @@ export const RO: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Strălucire",
   "Lamps and the sun glow": "Lămpile și soarele strălucesc",
+  "Detailed vegetation": "Vegetație detaliată",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Copacii, arbuștii și iarba desenați cu trunchiuri, ramuri, frunze și ace în locul corpurilor colorate; opriți-o pe o placă grafică slabă",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Un halou moale în jurul a ceea ce e mult mai luminos decât un perete în soare: lămpile noaptea, soarele, sclipirile lui pe metal",
   "Bounced light": "Lumina reflectată",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Lumina care se reflectă din pardoseli, pereți și tavanele încăperilor (încăperi puse în model), refăcută când se schimbă lumina sau modelul",

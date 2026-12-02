@@ -1005,6 +1005,8 @@ export const LT: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Švytėjimas",
   "Lamps and the sun glow": "Lempos ir saulė švyti",
+  "Detailed vegetation": "Detali augmenija",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Medžiai, krūmai ir žolė piešiami su kamienais, šakomis, lapais ir spygliais vietoj spalvotų kūnų; išjunkite silpnoje vaizdo plokštėje",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Švelnus aureolė aplink tai, kas daug ryškiau už saulės apšviestą sieną: lempos naktį, saulė, jos atspindžiai metale",
   "Bounced light": "Atspindėta šviesa",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Šviesa, atsispindinti nuo patalpų grindų, sienų ir lubų (modelyje pažymėtų patalpų), perskaičiuojama pasikeitus šviesai ar modeliui",

@@ -999,6 +999,8 @@ export const TH: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "แสงเรือง",
   "Lamps and the sun glow": "โคมไฟและดวงอาทิตย์เรืองแสง",
+  "Detailed vegetation": "พืชพรรณแบบละเอียด",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "ต้นไม้ ไม้พุ่ม และหญ้าวาดด้วยลำต้น กิ่ง ใบ และใบเข็ม แทนรูปทรงสี ปิดไว้บนการ์ดจอที่อ่อน",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "รัศมีนุ่มรอบสิ่งที่สว่างกว่าผนังที่โดนแดดมาก: โคมไฟตอนกลางคืน ดวงอาทิตย์ และแสงสะท้อนบนโลหะ",
   "Bounced light": "แสงสะท้อน",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "แสงที่สะท้อนจากพื้น ผนัง และฝ้าเพดานของห้อง (ห้องที่วางในแบบจำลอง) คำนวณใหม่เมื่อแสงหรือแบบจำลองเปลี่ยน",

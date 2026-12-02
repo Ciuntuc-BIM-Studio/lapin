@@ -96,6 +96,10 @@ export function DisplayQualityDialog() {
                   </select>
                 </dd>
               </>}
+              {profile === 'realistic' && <>
+                <dt title="Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card">Vegetation</dt>
+                <dd className="row"><label><input type="checkbox" checked={live.vegetation} onChange={(e) => setLiveLight({ vegetation: e.target.checked })} aria-label="Detailed vegetation" data-testid="detailed-vegetation" /> Detailed vegetation</label></dd>
+              </>}
             </dl>
           )}
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Precision</h4>

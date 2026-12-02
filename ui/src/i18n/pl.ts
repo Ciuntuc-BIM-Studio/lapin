@@ -983,6 +983,8 @@ export const PL: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Poświata",
   "Lamps and the sun glow": "Lampy i słońce świecą poświatą",
+  "Detailed vegetation": "Szczegółowa roślinność",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Drzewa, krzewy i trawa rysowane z pniami, gałęziami, liśćmi i igłami zamiast ich kolorowych brył; wyłącz na słabej karcie graficznej",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Miękka poświata wokół tego, co jest znacznie jaśniejsze od nasłonecznionej ściany: lampy nocą, słońce, jego odblaski na metalu",
   "Bounced light": "Światło odbite",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "Światło odbite od podłóg, ścian i sufitów pomieszczeń (pomieszczenia umieszczone w modelu), liczone na nowo, gdy zmienia się światło lub model",

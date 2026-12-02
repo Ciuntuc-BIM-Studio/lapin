@@ -983,6 +983,8 @@ export const FR: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "Halo",
   "Lamps and the sun glow": "Les lampes et le soleil rayonnent",
+  "Detailed vegetation": "Végétation détaillée",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "Arbres, arbustes et herbe dessinés avec troncs, branches, feuilles et aiguilles au lieu de leurs corps colorés ; désactivez-la sur une carte graphique faible",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "Un halo doux autour de ce qui est bien plus lumineux qu’un mur au soleil : les lampes la nuit, le soleil, ses reflets sur le métal",
   "Bounced light": "Lumière réfléchie",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "La lumière renvoyée par les sols, les murs et les plafonds des pièces (pièces placées dans le modèle), recalculée quand la lumière ou le modèle change",

@@ -988,6 +988,8 @@ export const ZH: Record<string, string> = {
   // The live view's glow and bounced light (View → Display quality).
   "Glow": "辉光",
   "Lamps and the sun glow": "灯具和太阳发出辉光",
+  "Detailed vegetation": "精细植被",
+  "Trees, shrubs and grass drawn with trunks, branches, leaves and needles instead of their coloured bodies; turn it off on a weak graphics card": "树木、灌木和草地以树干、枝条、树叶和针叶绘制，而非彩色体块；在性能较弱的显卡上可关闭",
   "A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal": "在远比阳光照射的墙更亮的物体周围形成柔和光晕：夜间的灯具、太阳及其在金属上的闪光",
   "Bounced light": "反射光",
   "The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes": "从房间的地面、墙面和天花板反射的光（模型中放置的房间），在光照或模型变化时重新计算",
