@@ -427,8 +427,21 @@ public static class ArchicadForeign
             .Where(h => h.Count >= 3).Select(h => (IReadOnlyList<Vec3>)At(h, bottom)).ToList();
         var prism = new ShapePrism(At(outline, bottom), holes, new Vec3(0, 0, thickness), false, "archicad");
         var e = new ForeignElement(id, IfcClass.Slab, "FLOOR", s.IdText is { Length: > 0 } t ? t : null, null, storeyId, [prism], null, [],
-            CompositeName(m, d), null, [.. skins.Select(x => (x.Material, x.Thickness, x.Core))], skins[0].Material, new JsonObject());
+            CompositeName(m, d), null, [.. OneCore(skins).Select(x => (x.Material, x.Thickness, x.Core))], skins[0].Material, new JsonObject());
         return (e, null);
+    }
+
+    /// <summary>
+    /// The skins with one core at most, as a Lapin layer set has it: the thickest of Archicad's core skins (the first of equals).
+    /// Archicad lets a composite mark several skins as core (Ecodimora's floors: the screed and the slab both core); a Lapin type
+    /// with two refused the whole slab ("Only one layer can be the core") and left it a reference. The core marks the bearing
+    /// layer only: the slab's body, its top and its thickness are the same whichever skin carries it.
+    /// </summary>
+    internal static List<ArchicadSkin> OneCore(List<ArchicadSkin> skins)
+    {
+        if (skins.Count(x => x.Core) <= 1) return skins;
+        var core = skins.Select((x, i) => (x, i)).Where(t => t.x.Core).OrderByDescending(t => t.x.Thickness).ThenBy(t => t.i).First().i;
+        return [.. skins.Select((x, i) => x with { Core = i == core })];
     }
 
     /// <summary>The offset of an anchor on Archicad's 3×3 grid from a section's centre: (across or x, up or y) in halves of its sides.</summary>
@@ -915,7 +928,7 @@ public static class ArchicadForeign
             ["layers"] = new JsonArray([.. skins.Select(x => (JsonNode)new JsonObject { ["material"] = x.Material, ["thickness"] = x.Thickness })]),
         };
         var e2 = new ForeignElement(id, IfcClass.Roof, null, r.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], CompositeName(m, d), null,
-            [.. skins.Select(x => (x.Material, x.Thickness, x.Core))], skins[^1].Material, new JsonObject(), Intent: intent);
+            [.. OneCore(skins).Select(x => (x.Material, x.Thickness, x.Core))], skins[^1].Material, new JsonObject(), Intent: intent);
         return (e2, null);
     }
 

@@ -40,8 +40,8 @@ public static class ArchicadTypes
     /// <summary>A composite's layers as the wall recogniser makes them (Archicad's order, outside first; one core, the thickest core skin).</summary>
     static List<LayerSpec> WallLayers(List<ArchicadSkin> skins) => [.. ArchicadForeign.Section(skins, 0, false).Layers];
 
-    /// <summary>A composite's layers as the slab recogniser makes them (top down, its core skins marked).</summary>
-    static List<LayerSpec> SlabLayers(List<ArchicadSkin> skins) => [.. skins.Select(s => new LayerSpec(s.Material, Math.Round(s.Thickness, 4), s.Core))];
+    /// <summary>A composite's layers as the slab recogniser makes them (top down, one core: the thickest core skin).</summary>
+    static List<LayerSpec> SlabLayers(List<ArchicadSkin> skins) => [.. ArchicadForeign.OneCore(skins).Select(s => new LayerSpec(s.Material, Math.Round(s.Thickness, 4), s.Core))];
 
     /// <summary>
     /// Before the elements come in: each tagged type whose composite changed (its hash) has its layers rewritten from the composite and
