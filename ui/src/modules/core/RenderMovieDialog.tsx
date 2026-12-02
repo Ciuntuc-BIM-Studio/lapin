@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { Camera, Plus, Trash2, X } from 'lucide-react';
 import { backdropClose } from '../../shell/Dialog';
+import { DecimalInput } from '../../shell/DecimalInput';
 import { notify, useUi } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
 import { useRenderSettings } from '../../viewport/renderMode';
@@ -65,7 +66,7 @@ export function RenderMovieDialog() {
   const sunField = (side: 'from' | 'to') => (
     <span className="row">
       <input type="date" value={st.sun[side].date} disabled={running} onChange={(e) => setMovie({ sun: { ...st.sun, [side]: { ...st.sun[side], date: e.target.value } } })} aria-label={side === 'from' ? 'From' : 'To'} />
-      <input type="number" min={0} max={24} step={0.5} value={st.sun[side].hour} disabled={running} onChange={(e) => setMovie({ sun: { ...st.sun, [side]: { ...st.sun[side], hour: Number(e.target.value) } } })} aria-label="Hour" style={{ width: 64 }} />
+      <DecimalInput min={0} max={24} value={st.sun[side].hour} disabled={running} onValue={(n) => setMovie({ sun: { ...st.sun, [side]: { ...st.sun[side], hour: n } } })} aria-label="Hour" style={{ width: 64 }} />
       <span className="muted small">h</span>
     </span>
   );
@@ -148,7 +149,7 @@ export function RenderMovieDialog() {
               {keys.map((k, i) => (
                 <div key={i} className="row" style={{ gap: 6, marginTop: 4 }}>
                   <span className="num muted" style={{ width: 20 }} data-no-i18n>{i + 1}</span>
-                  <input type="number" min={0} step={0.5} value={k.time} disabled={running} onChange={(e) => patchKey(i, Number(e.target.value))} aria-label="Time" style={{ width: 72 }} />
+                  <DecimalInput min={0} value={k.time} disabled={running} onValue={(n) => patchKey(i, n)} aria-label="Time" style={{ width: 72 }} />
                   <span className="muted small">s</span>
                   <span className="grow" />
                   <button type="button" className="icon" title="Go to this key" disabled={running} onClick={() => goToShot(k)}><Camera size={14} /></button>

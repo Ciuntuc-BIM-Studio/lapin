@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { backdropClose } from '../../shell/Dialog';
+import { DecimalInput } from '../../shell/DecimalInput';
 import { notify, useUi } from '../../app/store';
 import { resolutionOf, type ResolutionChoice } from '../../viewport/pathTrace';
 import type { StillFormat } from '../../viewport/stillImage';
@@ -118,7 +119,7 @@ export function RenderDialog() {
             {st.dof && <>
               <dt>Focus</dt>
               <dd className="row">
-                <input type="number" min={0.1} step={0.1} value={st.focus} onChange={(e) => setRenderSettings({ focus: Number(e.target.value) })} aria-label="Focus distance" style={{ width: 72 }} />
+                <DecimalInput min={0.1} value={st.focus} onValue={(n) => setRenderSettings({ focus: n })} aria-label="Focus distance" style={{ width: 72 }} />
                 <span className="muted small">m</span>
                 <button type="button" className="btn" aria-pressed={mode.pickingFocus} onClick={() => { useRenderMode.setState({ pickingFocus: true }); close(); }} title="Click in the 3D view what should be sharp">Pick in the view</button>
               </dd>
