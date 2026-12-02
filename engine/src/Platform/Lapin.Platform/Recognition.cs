@@ -29,7 +29,10 @@ public sealed record ShapePrism(IReadOnlyList<Vec3> Outer, IReadOnlyList<IReadOn
 public sealed record ForeignFill(string GlobalId, string IfcClass, string? Name, double? Width, double? Height, string? Operation, string? TypeName, string? TypeGlobalId, JsonObject Properties,
     string? UserDefined = null, IReadOnlyList<IfcJoineryPanel>? Panels = null, Vec2? OpensTowards = null,
     // Its material per part (report #76): its IfcMaterialConstituentSet's constituents (or its type's), each its name and its material's.
-    IReadOnlyList<(string Name, string Material)>? Constituents = null);
+    IReadOnlyList<(string Name, string Material)>? Constituents = null,
+    // Its frame, sash or leaf and glass as read from its body (docs/plan-bim-bridge.md AC1, decision 970): the configurator's
+    // sizes and places from it, and the fidelity gate's roles for its parts; null: not read (Lapin's default of the kind).
+    JoineryFit? Fit = null);
 
 /// <summary>
 /// An opening that voids a foreign element: its body as prisms, and its fill when it has one.

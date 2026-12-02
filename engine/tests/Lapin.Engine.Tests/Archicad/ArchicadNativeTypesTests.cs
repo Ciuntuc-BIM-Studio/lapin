@@ -321,8 +321,8 @@ public sealed class ArchicadNativeTypesTests(ITestOutputHelper output)
         Assert.Equal("DIMENSION", dim.PredefinedType);
         Assert.Equal(2, ((JsonArray)dim.Attrs["pts"]!).Count);
         // Drawn, not received as elements: neither native nor references.
-        Assert.Equal(9, (int)r["native"]!);
-        Assert.Equal(2, (int)r["references"]!);
+        Assert.Equal(10, (int)r["native"]!);
+        Assert.Equal(1, (int)r["references"]!);
     }
 
     [Fact]

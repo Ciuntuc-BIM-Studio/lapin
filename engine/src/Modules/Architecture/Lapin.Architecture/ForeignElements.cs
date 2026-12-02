@@ -554,7 +554,8 @@ public sealed class ForeignElements : IIfcRecognizer
     Entity FillType(IEdit edit, ForeignFill fill, string kind, double w, double h, double sill, RecognitionContext ctx)
     {
         var size = $"{w * 1000:0}×{h * 1000:0}";
-        var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}";
+        var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}"
+            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}" : "");
         var key = fill.TypeName is { Length: > 0 } tn ? $"{kind}:type:{tn}:{size}:{how}" : $"{kind}:{size}:{how}";
         if (ctx.TypeIds.TryGetValue(key, out var id) && edit.Model.Get(id) is { } known) return known;
         var name = fill.TypeName is { Length: > 0 } n ? n : kind == "door" ? $"Door {size}" : $"Window {size}";
@@ -579,6 +580,8 @@ public sealed class ForeignElements : IIfcRecognizer
             IsExternal = Flag(fill.Properties, common, "IsExternal") ?? basis.IsExternal,
         };
         if (JoineryIfc.FromIfc(spec, fill.Operation, fill.UserDefined, fill.Panels) is { } told && Joinery.Problem(told) == null) spec = told;
+        // Read from its body (decision 970, AC1): its frame, sash or leaf and glass as the file's are, one panel, no handle the file has not.
+        if (fill.Fit is { } fit && Fitted(spec, fit, kind == "door") is { } fitted && Joinery.Problem(fitted) == null) spec = fitted;
         // Its material per part as the file's constituent set says (report #76: Frame, Sash, Glazing, Panel…; IFC4's Lining and
         // Framing): the parts it names take the file's materials, the others Lapin's shared ones.
         if (fill.Constituents is { Count: > 0 } constituents)
@@ -600,6 +603,41 @@ public sealed class ForeignElements : IIfcRecognizer
         ctx.CreatedTypes.Add(type.Id);
         ctx.TypeIds[key] = type.Id;
         return type;
+    }
+
+    /// <summary>
+    /// A door or window type made as its body was read (decision 970, AC1; <see cref="JoineryFit"/>): its frame's face width and
+    /// depth, set back from the wall's exterior face as the file's is (the exterior is the wall's right for a door or window not
+    /// flipped, as Lapin places one), one panel: a sash (side-hung) or a leaf standing where the file's does, lapping over the
+    /// frame as much, its glass as thick; or the glass straight in the frame (fixed). No handle: the file's body shows none
+    /// that Lapin would place (its hardware parts are left to the file). Null when the read gives no frame Lapin can make.
+    /// </summary>
+    static JoinerySpec? Fitted(JoinerySpec spec, JoineryFit fit, bool door)
+    {
+        if (!(fit.FrameWidth > 0 && fit.FrameDepth > 0)) return null;
+        var sash = spec.Sash;
+        var op = door ? spec.Panels.FirstOrDefault()?.Operation ?? "swing-left" : "fixed";
+        string? infill = null;
+        if (fit.Sash is { } s)
+        {
+            sash = door
+                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = null }
+                : sash with { Width = s.Width, Depth = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null };
+            if (!door) op = "side-left";
+            if (door && fit.Glass == null) infill = "solid";
+        }
+        else if (door) return null;
+        if (fit.Glass is { } g) sash = sash with { GlassThickness = g.Thickness, Glazing = null };
+        return spec with
+        {
+            Frame = new JoineryFrame(fit.FrameDepth, fit.FrameWidth, fit.FrameWidth, fit.FrameWidth, 0),
+            Position = new JoineryPosition("exterior", fit.FrameFromRight),
+            Sash = sash,
+            Columns = [1], Rows = [1],
+            Panels = [new JoineryPanel(0, 0, op, Glazed: door && fit.Glass != null, Infill: infill)],
+            Hardware = new JoineryHardware("none"),
+            Profile = null,
+        };
     }
 
     // ─── Floors ──────────────────────────────────────────────────────────────

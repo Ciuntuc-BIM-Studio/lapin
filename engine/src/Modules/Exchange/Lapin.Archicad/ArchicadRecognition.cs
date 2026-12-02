@@ -95,6 +95,8 @@ public static class ArchicadRecognition
         var wallPriorities = offered.Where(x => x.El.Type == "Wall").SelectMany(x => ArchicadForeign.SkinPriorities(a, x.El.Details)).ToList();
         int? lowestWall = wallPriorities.Count > 0 ? wallPriorities.Min() : null;
         var fromBodies = new List<string>();
+        // The doors' and windows' own checks (decision 970, AC1), said in the report beside the gated elements'.
+        var fillChecks = new List<FidelityCheck>();
         var count = 0;
 
         // One element offered: its reference (and its fills' references) taken away, the foreign element offered, the result kept to gate.
@@ -195,11 +197,18 @@ public static class ArchicadRecognition
                 if (type != "Wall" || fillIds.Count == 0) continue;
                 // Its doors and windows, each measured against Archicad's body for it: one that differs makes the wall again with its opening bare.
                 var failed = new HashSet<string>();
+                var fits = fe.Openings.Where(op => op.Fill?.Fit != null).ToDictionary(op => op.Fill!.GlobalId, op => op.Fill!.Fit!);
                 foreach (var fid in fillIds)
                 {
                     if (m.Get(fid) is not { } native || StoredBodies.Has(native) || !elOf.TryGetValue(fid, out var fx)) { failed.Add(fid); continue; }
-                    var check = RecognitionFidelity.Check(fid, native.Class, native.Class, native.Name, ArchicadRead.Meshes(fx.Bodies, shift),
-                        RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate, source: "archicad");
+                    var nativeGeometry = RecognitionFidelity.NativeGeometry(native, m, services);
+                    // Read from its body (decision 970, AC1): measured part by part, its volume said (the user's choice (b)).
+                    var check = fits.TryGetValue(fid, out var fit) && fit.Roles.Count == fx.Bodies.Count
+                        ? RecognitionFidelity.CheckParts(fid, native.Class, native.Class, native.Name,
+                            [.. fx.Bodies.Select((b, i) => (fit.Roles[i], ArchicadRead.Meshes([b], shift).FirstOrDefault() ?? new MeshBuilder()))], nativeGeometry, gate, source: "archicad")
+                        : RecognitionFidelity.Check(fid, native.Class, native.Class, native.Name, ArchicadRead.Meshes(fx.Bodies, shift),
+                            RecognitionFidelity.Meshes(nativeGeometry), gate, source: "archicad");
+                    fillChecks.Add(check);
                     if (!(check.Measured && check.Pass)) failed.Add(fid);
                 }
                 if (failed.Count == 0) { count += fillIds.Count; continue; }
@@ -266,6 +275,13 @@ public static class ArchicadRecognition
             }
             RecognitionFidelity.DropUnusedTypes(edit, ctx);
             report = new FidelityReport(gate, checks, checks.Count(c => c.Reverted), sw.Elapsed.TotalMilliseconds);
+        }
+        if (fillChecks.Count > 0)
+        {
+            // A door or window that failed stands as the reference it was in its native opening (above): reverted.
+            var fc = fillChecks.Select(c => c.Measured && !c.Pass && gate.Enforcing ? c with { Reverted = true } : c).ToList();
+            var more = new FidelityReport(gate, fc, fc.Count(c => c.Reverted), 0);
+            report = report == null ? more : report.Then(more);
         }
         TypeMappings.AfterImport(edit, services, ctx.CreatedTypes, null);
 

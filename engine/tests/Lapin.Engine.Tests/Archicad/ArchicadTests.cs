@@ -207,16 +207,16 @@ public sealed class ArchicadTests
             Assert.False(StoredBodies.Has(m.Get(id)!), id);
             Assert.Equal("native", (string?)Meta(m.Get(id)!)["recognition"]);
         }
-        // The gate measured every native element, all within 1 mm and 0.5 % (the roof too, A4).
+        // The gate measured every native element, all within 1 mm and 0.5 % (the roof too, A4), and the window by its parts (decision 971).
         var fidelity = (JsonObject)r["recognition"]!["fidelity"]!;
-        Assert.Equal(9, (int)fidelity["measured"]!);
+        Assert.Equal(10, (int)fidelity["measured"]!);
         Assert.Equal(0, (int)fidelity["failed"]!);
         // The roof native (A4); the stair stays a reference, said why.
         Assert.False(StoredBodies.Has(m.Get(Roof)!));
         Assert.Equal("IfcStair", m.Get(Stair)!.Class);
         Assert.Equal(1, (int)r["recognition"]!["kept"]![ArchicadRecognition.StairKept]!);
-        Assert.Equal(9, (int)r["native"]!);            // 3 walls, 3 columns, a slab, a beam, the roof
-        Assert.Equal(2, (int)r["references"]!);        // the window, the stair
+        Assert.Equal(10, (int)r["native"]!);           // 3 walls, 3 columns, a slab, a beam, the roof, the window (decision 971)
+        Assert.Equal(1, (int)r["references"]!);        // the stair
         // The beam on the story above: its storey made with Archicad's IFC id for the story; the ground floor matched to the project's.
         Assert.Equal(Story1, Spatial.StoreyOf(m, Beam)!.Id);
         Assert.Equal(f.Storey, Spatial.StoreyOf(m, Wall1)!.Id);
@@ -278,7 +278,7 @@ public sealed class ArchicadTests
     }
 
     [Fact]
-    public void The_window_is_a_native_opening_in_its_host_wall_and_its_reference_stands_in_it()
+    public void The_window_is_native_in_its_native_opening_read_from_its_body()
     {
         var f = Project();
         var r = Receive(f);
@@ -286,13 +286,17 @@ public sealed class ArchicadTests
         var opening = Assert.Single(Openings.Of(m, Wall2));
         Assert.Equal(7.0688, opening.Num("along"), 3);
         Assert.Equal(1.0, opening.Num("sill"), 6);
-        Assert.Equal(0.9, opening.Num("width"), 6);
-        Assert.Equal(1.5, opening.Num("height"), 6);
+        // The window read from its body (decision 971): native, its size the opening's, measured by its parts.
         var window = m.Get(Window)!;
-        Assert.True(StoredBodies.Has(window));
-        Assert.Equal(1, (int)r["recognition"]!["kept"]![ArchicadRecognition.FillDiffers]!);
-        // No lintel, reveal or join of Lapin's own: the wall's body is Archicad's (the gate measured it with the hole, 0 %).
-        Assert.Equal("opening", (string?)Meta(opening)["role"]);
+        Assert.False(StoredBodies.Has(window));
+        Assert.Equal(IfcClass.Window, window.Class);
+        var spec = JoinerySpec.From(m.RelatingOf(window.Id, IfcClass.RelDefinesByType)!.Attrs["spec"])!;
+        Assert.Equal(0.9, spec.Width, 6);
+        Assert.Equal(1.5, spec.Height, 6);
+        Assert.Null(r["recognition"]!["kept"]![ArchicadRecognition.FillDiffers]);
+        var check = ((JsonArray)r["recognition"]!["fidelity"]!["elements"]!).OfType<JsonObject>().Last(c => (string?)c["id"] == window.Id);
+        Assert.True((bool)check["pass"]!);
+        Assert.Contains("measured by its parts", (string)check["reason"]!);
     }
 
     [Fact]

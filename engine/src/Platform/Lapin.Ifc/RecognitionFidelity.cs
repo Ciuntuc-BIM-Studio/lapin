@@ -184,6 +184,49 @@ public static class RecognitionFidelity
         return o;
     }
 
+    /// <summary>The parts a door or window is measured by (decision 970), in this order.</summary>
+    public static readonly string[] JoineryRoles = ["frame", "sash", "leaf", "glass"];
+
+    /// <summary>
+    /// A door or window measured by its parts (docs/plan-bim-bridge.md AC1, the user's choice (b) of 02.12.2026): each of its frame,
+    /// sash or leaf and glass, as the file's body was read (<paramref name="file"/>: each part with its role) and as the native
+    /// element's parts are keyed, must stand where the file's does, its box within the gate's millimetres on every side; the
+    /// finer profiles may differ, and the volume is said, not gated. A role one has and the other has not fails it. Handles and
+    /// other hardware are left out of both.
+    /// </summary>
+    public static FidelityCheck CheckParts(string id, string ifcClass, string cls, string? name, IReadOnlyList<(string Role, MeshBuilder Mesh)> file, ElementGeometry? native,
+        FidelityOptions o, string source = "ifc")
+    {
+        var fv = file.Where(x => x.Mesh.T.Count > 0).ToList();
+        var np = (native?.Parts ?? []).Where(p => p.Solid.Faces.Length > 0).ToList();
+        if (fv.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the file gives it no body", null, source);
+        if (np.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the native element has no body", null, source);
+        var fails = new List<string>();
+        var worst = (D: 0.0, Role: (string?)null);
+        foreach (var role in JoineryRoles)
+        {
+            var f = fv.Where(x => x.Role == role).Select(x => x.Mesh).ToList();
+            var n = np.Where(p => p.Key == role).Select(p => MeshBuilder.FromSolid(p.Solid)).ToList();
+            if (f.Count == 0 && n.Count == 0) continue;
+            if (f.Count == 0 || n.Count == 0) { fails.Add(f.Count == 0 ? $"a {role} the file has not" : $"no {role} where the file has one"); continue; }
+            var (a0, a1) = Box(f);
+            var (b0, b1) = Box(n);
+            var d = new[] { a0.X - b0.X, a0.Y - b0.Y, a0.Z - b0.Z, a1.X - b1.X, a1.Y - b1.Y, a1.Z - b1.Z }.Max(Math.Abs);
+            if (d > worst.D) worst = (d, role);
+            if (d * 1000 > o.Mm) fails.Add($"its {role} {d * 1000:0.#} mm off");
+        }
+        var measured = fv.Where(x => JoineryRoles.Contains(x.Role)).Select(x => x.Mesh.Welded()).ToList();
+        var at = Box(measured).Min;
+        var fileVolume = measured.Sum(m => Math.Abs(SignedVolume(m, at)));
+        var nativeVolume = np.Where(p => JoineryRoles.Contains(p.Key)).Select(p => MeshBuilder.FromSolid(p.Solid)).Sum(m => Math.Abs(SignedVolume(m, at)));
+        double? volume = measured.All(m => m.Closed()) && fileVolume > 1e-9 ? (nativeVolume - fileVolume) / fileVolume : null;
+        var pass = fails.Count == 0;
+        var said = volume is { } v ? $"volume {(v > 0 ? "+" : "")}{v * 100:0.##} % (its profiles' own; a door or window is measured by its parts)" : "measured by its parts";
+        return new(id, ifcClass, cls, name, true, pass, volume, worst.D * 1000, pass ? null : worst.Role, null,
+            pass ? said : string.Join("; ", fails), pass ? null : "a door or window whose parts stand otherwise than the file's (its frame, sash, leaf or glass)", source,
+            FileVolume: fileVolume, NativeVolume: nativeVolume);
+    }
+
     /// <summary>
     /// The native element measured against the file's body. <paramref name="clipped"/>: the file's body was cut by a boolean
     /// (a top under a roof or a slope), which says why the two differ when they do; <paramref name="joinedTo"/>: the elements it

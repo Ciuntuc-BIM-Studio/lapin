@@ -57,8 +57,13 @@ public sealed record JoineryPair(int Boundary, JoineryPanel Left, JoineryPanel R
 /// A sash's profile, a door leaf's thickness, the glass. <see cref="Glazing"/> (forum topic 34): the glass's build-up as the makers
 /// write it, panes and cavities in millimetres from outside in ("4-16-4", "4-12-4-12-4", "33.1-16-4"); when it reads, the glass
 /// is as thick as it adds up to (<see cref="GlazingBuildUp"/>) and <see cref="GlassThickness"/> follows it.
+/// <para>
+/// <see cref="Offset"/> (decision 970, AC1): a side-hung, top-hung or tilting sash's centre across the wall from the frame's, towards
+/// the exterior (+), with its glass; <see cref="Lap"/>: how far the sash runs over the frame's inner edge on every side, as
+/// Archicad's windows stand their sash on the frame's face. Null: centred in the frame, inside it (as before).
+/// </para>
 /// </summary>
-public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null);
+public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null);
 
 /// <summary>
 /// A glazing build-up read from its text (forum topic 34): the panes' thicknesses (a laminated pane "33.1" is two 3 mm sheets and
@@ -1132,14 +1137,17 @@ public static class Joinery
             else if (IsDoorLeaf(p.Operation))
             {
                 var t = sh.LeafThickness;
-                double ly0 = f.Offset - t / 2, ly1 = f.Offset + t / 2;
+                // A leaf stood off the frame's centre, lapping over it (decision 970, AC1).
+                var lc = f.Offset + (sh.Offset ?? 0);
+                var leafLap = Math.Max(0, sh.Lap ?? 0);
+                double ly0 = lc - t / 2, ly1 = lc + t / 2;
                 if (!solid)
                 {
-                    panel.AddRange(Band(0, sh.Width, ly0, ly1, "leaf"));
-                    panel.Add(Sheet("glass", sh.Width, f.Offset, sh.GlassThickness));
-                    if (pr != null) panel.AddRange(Band(sh.Width, sh.Width + pr.Bead, f.Offset - sh.GlassThickness / 2 - 0.018, f.Offset - sh.GlassThickness / 2, "leaf"));
+                    panel.AddRange(Band(-leafLap, sh.Width, ly0, ly1, "leaf"));
+                    panel.Add(Sheet("glass", sh.Width, lc, sh.GlassThickness));
+                    if (pr != null) panel.AddRange(Band(sh.Width, sh.Width + pr.Bead, lc - sh.GlassThickness / 2 - 0.018, lc - sh.GlassThickness / 2, "leaf"));
                 }
-                else panel.Add(Sheet("leaf", 0, f.Offset, t));
+                else panel.Add(Sheet("leaf", -leafLap, lc, t));
                 if (meeting != null) panel.AddRange(meeting.Boxes(s, ly0, ly1));
                 // A door has its handle on both faces; of a pair with a meeting setting, only the active leaf.
                 if (meeting is not { HasHandle: false })
@@ -1169,7 +1177,10 @@ public static class Joinery
             else
             {
                 var slides = !s.IsDoor && p.Operation is "sliding-left" or "sliding-right";
-                double yc = f.Offset;
+                // A sash stood off the frame's centre, lapping over it (decision 970, AC1), its glass with it.
+                double yc = f.Offset + (slides ? 0 : sh.Offset ?? 0);
+                if (!slides && sh.Offset is { } so) (sy0, sy1) = (sy0 + so, sy1 + so);
+                var lap = slides ? 0 : Math.Max(0, sh.Lap ?? 0);
                 if (slides)
                 {
                     var outerTrack = TrackOf(s, panels, p) > 0;
@@ -1177,7 +1188,7 @@ public static class Joinery
                     yc = (sy0 + sy1) / 2;
                 }
                 if (s.SashSection != null && Out(0) == null) panel.AddRange(SectionRing(r, sh.Width, sy0, sy1, "sash", s.SashSection));
-                else panel.AddRange(Band(0, sh.Width, sy0, sy1, "sash"));
+                else panel.AddRange(Band(-lap, sh.Width, sy0, sy1, "sash"));
                 if (solid) panel.Add(Sheet("leaf", sh.Width, yc, slides ? Math.Min(infillT, track) : infillT));
                 else
                 {

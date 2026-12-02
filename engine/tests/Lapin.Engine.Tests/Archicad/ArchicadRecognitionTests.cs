@@ -163,4 +163,58 @@ public sealed class ArchicadRecognitionTests(ITestOutputHelper output)
         Assert.Equal("reference", How(curved));
         Assert.Null(c["facetMm"]);
     }
+
+    /// <summary>The checks of the received elements named so, doors and windows included (each check once: the last said).</summary>
+    static List<JsonObject> ChecksNamed(JsonObject r, string name) =>
+        [.. ((JsonArray)r["recognition"]!["fidelity"]!["elements"]!).OfType<JsonObject>().Where(c => (string?)c["name"] == name).GroupBy(c => (string)c["id"]!).Select(g => g.Last())];
+
+    [Fact]
+    public void Windows_come_in_native_from_their_bodies_measured_by_their_parts()
+    {
+        // Decision 970, AC1 (the user's choice (b)): Casa Verde's 13 windows (Archicad's "Window": a 50 × 50 mm frame 20 mm in from
+        // the wall's face, a sash standing on the frame's face 25 mm proud of it, 20 mm glass) read from their bodies into the
+        // configurator, each part where Archicad's is; the profiles' volume differs and is said, not gated.
+        var f = Project();
+        var r = Receive(f);
+        var windows = f.Model.OfClass(IfcClass.Window).ToList();
+        Assert.Equal(13, windows.Count);
+        Assert.All(windows, w => Assert.Equal("native", How(w)));
+        var checks = ChecksNamed(r, "WD - 002");
+        Assert.Equal(13, checks.Count);
+        foreach (var c in checks)
+        {
+            output.WriteLine(c.ToJsonString());
+            Assert.True((bool)c["pass"]!);
+            Assert.Equal(0, (double)c["boxMm"]!, 3);
+            Assert.InRange((double)c["volume"]!, 0.0, 0.1);
+            Assert.Contains("measured by its parts", (string)c["reason"]!);
+        }
+        // The type as it was read: its frame, its sash lapping over the frame and standing off its centre, its glass, one sash, no handle.
+        var type = f.Model.RelatingOf(windows[0].Id, IfcClass.RelDefinesByType)!;
+        var spec = JoinerySpec.From(type.Attrs["spec"])!;
+        Assert.Equal(0.05, spec.Frame.Width, 6);
+        Assert.Equal(0.05, spec.Frame.Depth, 6);
+        Assert.Equal(new JoineryPosition("exterior", 0.02), spec.Position);
+        Assert.Equal(0.025, spec.Sash.Width, 6);
+        Assert.Equal(0.05, spec.Sash.Depth, 6);
+        Assert.Equal(0.025, spec.Sash.Offset!.Value, 6);
+        Assert.Equal(0.025, spec.Sash.Lap!.Value, 6);
+        Assert.Equal(0.02, spec.Sash.GlassThickness, 6);
+        Assert.Single(spec.Panels);
+        Assert.Equal("none", spec.Hardware!.Handle);
+    }
+
+    [Fact]
+    public void Doors_whose_parts_Lapin_does_not_make_stay_references_saying_which_part()
+    {
+        // Casa Verde's doors: a lining through the wall, an architrave on each face, a stop, and a glass panel inset more at the
+        // bottom than at the sides: parts the configurator does not make yet, so each stays Archicad's body, the report naming them.
+        var f = Project();
+        var r = Receive(f);
+        var doors = f.Model.Entities.Where(e => e.Name == "DOO - 003" && e.Attrs[ArchicadReceive.Key] is JsonObject).ToList();
+        Assert.Equal(4, doors.Count);
+        Assert.All(doors, d => Assert.Equal("reference", How(d)));
+        Assert.All(ChecksNamed(r, "DOO - 003"), c => Assert.Contains("its frame", (string)c["reason"]!));
+    }
 }
+
