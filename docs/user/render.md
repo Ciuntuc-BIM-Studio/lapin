@@ -8,6 +8,8 @@ summary: Render the 3D view as a photograph, light traced as it bounces, and sav
 
 The 3D view can be **rendered**: the light is traced as it really travels, from the sun, the sky and every lamp, bouncing off walls, floors and ceilings and through glass, until the picture looks like a photograph. Lapin renders exactly what the view shows (the same elements, materials and textures, the same cut by a section or the section box, the same storeys and hidden elements), with the view's own sky and sun on the project's day and hour, and with its exposure and white balance.
 
+The live view comes close with its glow and bounced light (see [Lights and the night](views.md#lights-and-the-night)); a render is still the exact picture: every light with its shadow, every bounce, mirrors and glass.
+
 Rendering needs the **Medium** or **Realistic** view (View → **Display quality**, see [Realistic, with the sun](views.md#realistic-with-the-sun)).
 
 ## Rendering the view
