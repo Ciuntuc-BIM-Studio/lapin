@@ -6,11 +6,11 @@
  * through). The viewer's choice, kept on this computer, not in the project:
  * a slower machine draws a colleague's project as well as it can.
  *
- * The passes are three's own (examples/jsm, MIT): GTAOPass, and its r182 Sky (sky.ts); no other
- * dependency. BimGo's numbers set them where they apply (an occlusion radius
- * of about 0.6 m, shadow maps by quality). A glow round lights waits for a
- * pass that blooms only what glows (BimGo writes the emissive colour to its
- * own target): blooming the whole picture hazes a sunlit wall and the sky.
+ * The passes are three's own (examples/jsm, MIT): GTAOPass, UnrealBloomPass (glow.ts) and its r182 Sky
+ * (sky.ts); no other dependency. BimGo's numbers set them where they apply (an
+ * occlusion radius of about 0.6 m, shadow maps by quality). The glow blooms only
+ * what is far brighter than a sunlit wall (glow.ts): lamps and glowing materials
+ * at night, the sun's disc and its glints; never the sky or a sunlit wall.
  */
 
 import * as THREE from 'three';
@@ -22,6 +22,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Sky } from './sky';
 import { whiteBalanceGains } from './lights3d';
+import { GlowPass } from './glow';
 
 export type RenderProfile = 'drawing' | 'medium' | 'realistic' | 'diagram';
 export const PROFILES: readonly RenderProfile[] = ['drawing', 'medium', 'realistic', 'diagram'];
@@ -92,6 +93,37 @@ export const useCameraLook = create<CameraLook>(() => storedLook());
 export function setCameraLook(patch: Partial<CameraLook>): void {
   useCameraLook.setState(patch);
   try { localStorage.setItem(LOOK_KEY, JSON.stringify(useCameraLook.getState())); } catch { /* kept for the session */ }
+}
+
+/**
+ * The live view's light beyond the lamps themselves (docs/plan-render.md, the live view after S4), kept on this computer:
+ * the glow round what is far brighter than a sunlit wall (glow.ts), and the light bouncing in the rooms (roomLight.ts):
+ * off, the lamps' only (a project without lamps looks as before; the default), or everything's (the sun, the sky and the
+ * lamps: a room is lit by its windows, darker away from them, instead of as much as the sky outside).
+ */
+export type Bounce = 'off' | 'lamps' | 'all';
+export interface LiveLight { glow: boolean; bounce: Bounce }
+export const LIVE_DEFAULT: LiveLight = { glow: true, bounce: 'lamps' };
+const LIVE_KEY = 'lapin.render3d.live';
+
+/** The live light's settings as kept, each checked (a bad or old value falls back to its default). */
+export function readLiveLight(raw: unknown): LiveLight {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as Partial<LiveLight>;
+  return {
+    glow: typeof v.glow === 'boolean' ? v.glow : LIVE_DEFAULT.glow,
+    bounce: v.bounce === 'off' || v.bounce === 'lamps' || v.bounce === 'all' ? v.bounce : LIVE_DEFAULT.bounce,
+  };
+}
+
+function storedLive(): LiveLight {
+  try { return readLiveLight(JSON.parse(localStorage.getItem(LIVE_KEY) ?? 'null')); } catch { return { ...LIVE_DEFAULT }; }
+}
+
+export const useLiveLight = create<LiveLight>(() => storedLive());
+
+export function setLiveLight(patch: Partial<LiveLight>): void {
+  useLiveLight.setState(readLiveLight({ ...useLiveLight.getState(), ...patch }));
+  try { localStorage.setItem(LIVE_KEY, JSON.stringify(useLiveLight.getState())); } catch { /* kept for the session */ }
 }
 
 /** How far into the night the sun's height (degrees) is: 0 by day (2° up and higher), 1 from nautical dusk (−10°) on, smooth between. */
@@ -173,6 +205,9 @@ export class Realism {
   private renderPass: RenderPass | null = null;
   private occlusion: GTAOPass | null = null;
   private balance: ShaderPass | null = null;
+  private glow: GlowPass | null = null;
+  /** A weak graphics chip (probes.ts weakGpu): the glow made at a quarter of the size (else half). */
+  weak = false;
   private size = new THREE.Vector2(1, 1);
   private envSky = new Sky();
   private envScene = new THREE.Scene();
@@ -208,8 +243,14 @@ export class Realism {
     this.renderer.toneMapping = spec.toneMapping;
     if (profile !== 'drawing' && !this.composer) this.build();
     if (this.occlusion) { this.occlusion.enabled = spec.ao; this.occlusion.blendIntensity = spec.diagram ? 0.45 : 0.9; }
+    this.applyGlow();
     this.applyLook();
     this.applyEnvironment();
+  }
+
+  /** The glow on or off: the medium and realistic views, when the viewer keeps it (View → Display quality). */
+  applyGlow(): void {
+    if (this.glow) this.glow.enabled = (this.profile === 'medium' || this.profile === 'realistic') && useLiveLight.getState().glow;
   }
 
   /** How far into the night it is (nightOf): the exposure opens, the sky and its light fade, the stars come out. */
@@ -297,6 +338,9 @@ export class Realism {
     this.occlusion.blendIntensity = 0.9;
     composer.addPass(this.renderPass);
     composer.addPass(this.occlusion);
+    // The glow, on the scene's light before the white balance and the tone mapping (glow.ts).
+    this.glow = new GlowPass(w, h, this.weak ? 0.25 : 0.5);
+    composer.addPass(this.glow);
     // The white balance, on the linear picture before its tone mapping (off while its gains are 1).
     this.balance = new ShaderPass({
       name: 'WhiteBalance',
@@ -308,6 +352,7 @@ export class Realism {
     composer.addPass(this.balance);
     composer.addPass(new OutputPass());
     this.composer = composer;
+    this.applyGlow();
     this.resize(w, h);
   }
 
@@ -346,6 +391,7 @@ export class Realism {
     const u = this.occlusion.gtaoMaterial.uniforms;
     u.radius.value = r;
     u.thickness.value = r / AO_RADIUS;
+    if (this.glow) this.glow.exposure = this.renderer.toneMappingExposure;
     this.composer.render();
   }
 
@@ -359,5 +405,6 @@ export class Realism {
     this.pmrem?.dispose();
     this.composer?.dispose();
     this.occlusion?.dispose();
+    this.glow?.dispose();
   }
 }

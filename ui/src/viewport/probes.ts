@@ -163,7 +163,7 @@ export function distanceToBox(eye: Vec3, p: Pick<Probe, 'min' | 'max'>): number 
  * already in a slot keeps it (its picture is kept) unless one outside is nearer by more than `hysteresis` metres; a
  * slot's probe changed is baked again. Returns the probe key per slot (null: empty).
  */
-export function assignSlots(current: readonly (string | null)[], probes: readonly Probe[], eye: Vec3, slots: number, hysteresis = 2): (string | null)[] {
+export function assignSlots(current: readonly (string | null)[], probes: readonly Pick<Probe, 'key' | 'min' | 'max'>[], eye: Vec3, slots: number, hysteresis = 2): (string | null)[] {
   const ranked = probes.map((p) => ({ key: p.key, d: distanceToBox(eye, p) })).sort((a, b) => a.d - b.d || (a.key < b.key ? -1 : 1));
   const wanted = ranked.slice(0, slots);
   const known = new Set(probes.map((p) => p.key));

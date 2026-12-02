@@ -97,6 +97,17 @@ export const spotCandela = (lumens: number, fieldDeg: number) => lumens / (2 * M
 /** A panel's luminance, its lumens out of one face of w × l metres as a Lambertian emitter: Φ / (π w l) nits. */
 export const panelNits = (lumens: number, w: number, l: number) => lumens / (Math.PI * Math.max(1e-4, w) * Math.max(1e-4, l));
 
+/**
+ * How bright a fixture's own body glows (the view's units): its lumens out of its biggest face as a Lambertian emitter
+ * (panelNits over the box's largest side, at least 1 dm²), scaled into the view's light as the lights are. A 700 lm
+ * downlight 20 cm across is ~7 000 nits: faint beside the daylight, far over a lit wall at night, where it glows (glow.ts).
+ */
+export function fixtureGlow(lumens: number, size: readonly [number, number, number]): number {
+  const [x, y, z] = size.map((v) => (Number.isFinite(v) ? Math.max(0, v) : 0));
+  const area = Math.max(0.01, x * y, x * z, y * z);
+  return lumens > 0 ? (lumens / (Math.PI * area)) * LUX_UNIT : 0;
+}
+
 /** A profile's peak intensity: the even light's Φ / 4π times the profile's scale (LightProfile.Scale). */
 export const profileCandela = (lumens: number, scale: number) => (lumens / (4 * Math.PI)) * scale;
 
@@ -282,6 +293,7 @@ export class LightRig {
     const used: Record<Pool, number> = { spotShadow: 0, pointShadow: 0, spot: 0, point: 0, rect: 0 };
     for (const { source: s, pool } of choice.chosen) {
       const l = this.pools[pool][used[pool]++];
+      l.userData.at = s.position;
       const [r, g, b] = kelvinRgb(s.kelvin);
       l.color.setRGB(r, g, b, THREE.LinearSRGBColorSpace);
       l.position.set(s.position[0], s.position[1], s.position[2]);
@@ -320,8 +332,18 @@ export class LightRig {
         const l = this.pools[pool][i];
         l.intensity = 0;
         l.userData.shaded = '';
+        l.userData.at = null;
       }
     return (this.last = choice);
+  }
+
+  /**
+   * The lights drawn now in the order three lays them in its shader's arrays (it puts the shadowed ones first, then the
+   * rest, each kind as the scene holds them: the pools as made), for the boxes that keep them to their rooms (roomLight3d.ts).
+   */
+  pooled(): { spots: ({ position: [number, number, number]; shadowed: boolean } | null)[]; points: ({ position: [number, number, number]; shadowed: boolean } | null)[]; rects: ({ position: [number, number, number]; shadowed: boolean } | null)[] } {
+    const of = (ls: THREE.Light[]) => ls.map((l) => (l.userData.at ? { position: l.userData.at as [number, number, number], shadowed: l.castShadow } : null));
+    return { spots: of([...this.pools.spotShadow, ...this.pools.spot]), points: of([...this.pools.pointShadow, ...this.pools.point]), rects: of(this.pools.rect) };
   }
 
   /** A shadowed light's map drawn again when its light moved to another source or the model changed. */
