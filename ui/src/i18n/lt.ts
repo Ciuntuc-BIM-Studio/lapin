@@ -11,6 +11,26 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Dangus ir kraštovaizdis",
+  "Sky": "Dangus",
+  "Clear sky": "Giedras dangus",
+  "Scattered clouds": "Pavieniai debesys",
+  "Cloudy": "Debesuota",
+  "Overcast": "Apsiniaukę",
+  "Own picture": "Savas paveikslėlis",
+  "Horizon": "Horizontas",
+  "Hills": "Kalvos",
+  "Forest edge": "Miško pakraštys",
+  "Mountains": "Kalnai",
+  "Haze": "Migla",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Debesys virš realistinio vaizdo, jo atspindžiuose ir atvaizdavimuose: jie silpnina saulę ir sušvelnina jos šešėlius (apsiniaukę: beveik jokių)",
+  "Other clouds: the same cover, other shapes": "Kiti debesys: tas pats debesuotumas, kitos formos",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Kraštovaizdis horizonte aplink modelį, toli (juda kartu su akimi): niekada nėra modelio dalis, niekada nepažymimas, nepjaunamas ir neeksportuojamas",
+  "Another landscape of the same kind": "Kitas tos pačios rūšies kraštovaizdis",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "Oras tarp akies ir tolimų kalvų: skaidrus, arba tolimi kalvagūbriai beveik ištirpę dangaus spalvoje",
+  "The landscape turned round the horizon": "Kraštovaizdis, pasuktas aplink horizontą",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Rodoma realistiniame vaizde ir jo atvaizdavimuose, saugoma projekte. Savas paveikslėlis: panorama (2 : 1 visam dangui; 4 : 1 ar platesnė aplink horizontą) arba nuotrauka, PNG ar JPEG; geriausiai tinka kraštovaizdis su iškirptu dangumi (permatomas PNG).",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Variklis nepaleido. Dažniausia priežastis: antivirusinė programa arba ugniasienė blokuoja lapin-host.exe (leiskite jį ir iš naujo atidarykite Lapin). Kas nutiko:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

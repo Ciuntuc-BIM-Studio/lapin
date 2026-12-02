@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Ciel et paysage",
+  "Sky": "Ciel",
+  "Clear sky": "Ciel dégagé",
+  "Scattered clouds": "Nuages épars",
+  "Cloudy": "Nuageux",
+  "Overcast": "Couvert",
+  "Own picture": "Image personnelle",
+  "Horizon": "Horizon",
+  "Hills": "Collines",
+  "Forest edge": "Lisière de forêt",
+  "Mountains": "Montagnes",
+  "Haze": "Brume",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Les nuages au-dessus de la vue réaliste, dans ses reflets et ses rendus : ils atténuent le soleil et adoucissent ses ombres (couvert : presque aucune)",
+  "Other clouds: the same cover, other shapes": "D'autres nuages : la même couverture, d'autres formes",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Un paysage à l'horizon autour du modèle, au loin (il suit l'œil) : jamais une partie du modèle, jamais sélectionné, coupé ou exporté",
+  "Another landscape of the same kind": "Un autre paysage du même genre",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "L'air entre l'œil et les collines lointaines : limpide, ou les crêtes lointaines presque perdues dans la couleur du ciel",
+  "The landscape turned round the horizon": "Le paysage tourné autour de l'horizon",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Affiché dans la vue Réaliste et ses rendus, conservé dans le projet. Une image personnelle : un panorama (2 : 1 pour un ciel entier ; 4 : 1 ou plus large autour de l'horizon) ou une photo, PNG ou JPEG ; un paysage au ciel détouré (PNG transparent) convient le mieux.",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': "Le moteur n'a pas pu démarrer. La cause habituelle est un antivirus ou un pare-feu qui bloque lapin-host.exe (autorisez-le, puis rouvrez Lapin). Ce qui s'est passé :",
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

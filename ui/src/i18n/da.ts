@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Himmel og landskab",
+  "Sky": "Himmel",
+  "Clear sky": "Klar himmel",
+  "Scattered clouds": "Spredte skyer",
+  "Cloudy": "Skyet",
+  "Overcast": "Overskyet",
+  "Own picture": "Eget billede",
+  "Horizon": "Horisont",
+  "Hills": "Bakker",
+  "Forest edge": "Skovbryn",
+  "Mountains": "Bjerge",
+  "Haze": "Dis",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Skyerne over den realistiske visning, i dens spejlinger og renderinger: de dæmper solen og blødgør dens skygger (overskyet: næsten ingen)",
+  "Other clouds: the same cover, other shapes": "Andre skyer: samme dække, andre former",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Et landskab i horisonten rundt om modellen, langt væk (det følger øjet): aldrig en del af modellen, aldrig valgt, skåret eller eksporteret",
+  "Another landscape of the same kind": "Et andet landskab af samme slags",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "Luften mellem øjet og de fjerne bakker: klar, eller de fjerne kamme næsten forsvundet i himlens farve",
+  "The landscape turned round the horizon": "Landskabet drejet rundt om horisonten",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Vises i den realistiske visning og dens renderinger, gemt i projektet. Et eget billede: et panorama (2 : 1 for en hel himmel; 4 : 1 eller bredere rundt om horisonten) eller et foto, PNG eller JPEG; et landskab med himlen skåret væk (gennemsigtig PNG) passer bedst.",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Motoren kunne ikke starte. Den sædvanlige årsag er et antivirusprogram eller en firewall, der blokerer lapin-host.exe (tillad den, og åbn derefter Lapin igen). Hvad der skete:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

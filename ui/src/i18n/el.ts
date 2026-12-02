@@ -1,6 +1,26 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Ουρανός και τοπίο",
+  "Sky": "Ουρανός",
+  "Clear sky": "Καθαρός ουρανός",
+  "Scattered clouds": "Διάσπαρτα σύννεφα",
+  "Cloudy": "Συννεφιά",
+  "Overcast": "Πλήρης συννεφιά",
+  "Own picture": "Δική σας εικόνα",
+  "Horizon": "Ορίζοντας",
+  "Hills": "Λόφοι",
+  "Forest edge": "Άκρη δάσους",
+  "Mountains": "Βουνά",
+  "Haze": "Αχλή",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Τα σύννεφα πάνω από τη ρεαλιστική προβολή, στις αντανακλάσεις και τις αποδόσεις της: εξασθενούν τον ήλιο και μαλακώνουν τις σκιές του (πλήρης συννεφιά: σχεδόν καθόλου)",
+  "Other clouds: the same cover, other shapes": "Άλλα σύννεφα: ίδια κάλυψη, άλλα σχήματα",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Ένα τοπίο στον ορίζοντα γύρω από το μοντέλο, μακριά (κινείται με το μάτι): ποτέ μέρος του μοντέλου, ποτέ επιλεγμένο, τομημένο ή εξαγόμενο",
+  "Another landscape of the same kind": "Ένα άλλο τοπίο του ίδιου είδους",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "Ο αέρας ανάμεσα στο μάτι και τους μακρινούς λόφους: καθαρός, ή οι μακρινές κορυφογραμμές σχεδόν χαμένες στο χρώμα του ουρανού",
+  "The landscape turned round the horizon": "Το τοπίο περιστραμμένο γύρω από τον ορίζοντα",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Εμφανίζεται στη ρεαλιστική προβολή και τις αποδόσεις της, αποθηκεύεται στο έργο. Μια δική σας εικόνα: ένα πανόραμα (2 : 1 για ολόκληρο ουρανό· 4 : 1 ή φαρδύτερο γύρω από τον ορίζοντα) ή μια φωτογραφία, PNG ή JPEG· ένα τοπίο με κομμένο ουρανό (διαφανές PNG) ταιριάζει καλύτερα.",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Η μηχανή δεν μπόρεσε να ξεκινήσει. Η συνήθης αιτία είναι ένα antivirus ή ένα τείχος προστασίας που μπλοκάρει το lapin-host.exe (επιτρέψτε το και ανοίξτε ξανά το Lapin). Τι συνέβη:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

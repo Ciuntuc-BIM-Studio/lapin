@@ -1,6 +1,26 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "ท้องฟ้าและภูมิทัศน์",
+  "Sky": "ท้องฟ้า",
+  "Clear sky": "ท้องฟ้าแจ่มใส",
+  "Scattered clouds": "เมฆกระจาย",
+  "Cloudy": "มีเมฆมาก",
+  "Overcast": "เมฆครึ้ม",
+  "Own picture": "ภาพของคุณเอง",
+  "Horizon": "เส้นขอบฟ้า",
+  "Hills": "เนินเขา",
+  "Forest edge": "ชายป่า",
+  "Mountains": "ภูเขา",
+  "Haze": "หมอกควัน",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "เมฆเหนือมุมมองสมจริง รวมถึงในเงาสะท้อนและภาพเรนเดอร์: ทำให้แสงอาทิตย์อ่อนลงและเงานุ่มลง (เมฆครึ้ม: แทบไม่มีเงา)",
+  "Other clouds: the same cover, other shapes": "เมฆชุดอื่น: ปริมาณเมฆเท่าเดิม รูปร่างต่างไป",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "ภูมิทัศน์บนเส้นขอบฟ้ารอบแบบจำลอง อยู่ไกล (เคลื่อนตามสายตา): ไม่เคยเป็นส่วนหนึ่งของแบบจำลอง ไม่ถูกเลือก ตัด หรือส่งออก",
+  "Another landscape of the same kind": "ภูมิทัศน์อื่นแบบเดียวกัน",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "อากาศระหว่างสายตากับเนินเขาที่อยู่ไกล: ใส หรือสันเขาไกล ๆ แทบจางหายไปในสีของท้องฟ้า",
+  "The landscape turned round the horizon": "ภูมิทัศน์ที่หมุนรอบเส้นขอบฟ้า",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "แสดงในมุมมองสมจริงและภาพเรนเดอร์ เก็บไว้ในโครงการ ภาพของคุณเอง: ภาพพาโนรามา (2 : 1 สำหรับท้องฟ้าทั้งหมด; 4 : 1 หรือกว้างกว่านั้นรอบเส้นขอบฟ้า) หรือภาพถ่าย PNG หรือ JPEG; ภูมิทัศน์ที่ตัดท้องฟ้าออก (PNG โปร่งใส) เหมาะที่สุด.",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'เอนจินเริ่มทำงานไม่ได้ สาเหตุที่พบบ่อยคือโปรแกรมป้องกันไวรัสหรือไฟร์วอลล์บล็อก lapin-host.exe (อนุญาตแล้วเปิด Lapin ใหม่) สิ่งที่เกิดขึ้น:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
