@@ -138,7 +138,7 @@ export interface QueueState {
   running: boolean;
   /** The speed measured (sample-pixels a second), 0: not yet. */
   rate: number;
-  /** The folder the pictures go to on the desktop, or '' (a download in the browser). */
+  /** The item being rendered, or -1. */
   index: number;
 }
 
