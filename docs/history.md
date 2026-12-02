@@ -1208,3 +1208,5 @@ Rapoartele din aplicație 166–209, verificate pe main (02.12.2026), decizia 96
 **Archicad AC2: revoluțiile cu axa înclinată (decizia 990, 02.12.2026).** Un morph rotit în jurul unei axe înclinate vine acum tot ca revoluție Studio, cu profilul și axa pe un plan prin axă; poarta îl măsoară cu axa adusă la verticală. O vază pe o axă la 30° a ieșit la fel de exactă ca una verticală.
 
 **Archicad AC2: turele parțiale (decizia 991, 02.12.2026).** Un morph rotit doar o parte de tură (o bancă curbă, un arc de bordură) vine acum ca revoluție Studio de acel unghi; axa lui se găsește din cercurile prin punctele lui, nu din media lor. Banca de test (90°, 24 de fațete) a ieșit nativă, la 0,38 mm.
+
+**Schițele extrudărilor pe un plan orizontal (decizia 992, 02.12.2026).** Vederea "Sketches – <nivel>" era o vedere în plan și lua locul planului nivelului (găsit la filmarea tutorialului Archicad); acum e un plan de referință orizontal, iar planul nivelului rămâne al lui.

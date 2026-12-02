@@ -45,7 +45,8 @@ public sealed class ArchicadMorphTests(ITestOutputHelper output)
         Assert.Equal(30, turned.Num("rotation"), 6);
         Assert.Equal((1.2, 0.6, 0.9), (Math.Round(turned.Num("width"), 6), Math.Round(turned.Num("length"), 6), Math.Round(turned.Num("height"), 6)));
         Assert.Equal(0.3, (double)((JsonArray)turned.Attrs["at"]!)[2]!, 6);
-        // An upright extrusion (decision 986): Studio's, its outline and holes sketched in a plan view of its own, not on the storey's plan.
+        // An upright extrusion (decisions 986, 992): Studio's, its outline and holes sketched on a level plane of their own, not on the
+        // storey's plan, nor in a plan view, which would stand for the storey's floor plan.
         var l = Morph("MORPH-L");
         Assert.Equal("extrude", l.Str("operation"));
         Assert.Equal(1.0, l.Num("depth"), 9);
@@ -53,6 +54,8 @@ public sealed class ArchicadMorphTests(ITestOutputHelper output)
         Assert.Equal("profile", profile.Str("role"));
         var sketches = f.Model.Get(profile.Str("viewId")!)!;
         Assert.Equal(f.Model.Get(Spatial.StoreyOf(f.Model, l.Id)!.Id)!.Id, sketches.Str(ForeignSolids.SketchesKey));
+        Assert.Equal(RefPlanes.Kind, sketches.Str("kind"));
+        Assert.DoesNotContain(f.Model.OfClass(Views.Class), v => v.Str("kind") == "plan" && v.Str(ForeignSolids.SketchesKey) != null);
         Assert.Equal(6, ((JsonArray)profile.Attrs["shape"]!["pts"]!).Count);
         var ring = Morph("MORPH-RING");
         Assert.Equal("extrude", ring.Str("operation"));

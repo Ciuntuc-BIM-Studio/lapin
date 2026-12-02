@@ -74,7 +74,7 @@ public sealed class ForeignSolids : IIfcRecognizer
 
     static double R(double x) => Math.Round(x, 9);
 
-    /// <summary>The marker of a storey's plan view the solids made from other programs are sketched in (its value the storey's id).</summary>
+    /// <summary>The marker of the views the solids made from other programs are sketched on (its value the storey's id).</summary>
     public const string SketchesKey = "foreignSketchesOf";
 
     /// <summary>An extrusion as a mesh gives it: along <c>Dir</c> by <c>Depth</c> from its base (on the plane through <c>Origin</c>, its
@@ -87,9 +87,9 @@ public sealed class ForeignSolids : IIfcRecognizer
 
     /// <summary>
     /// An extrusion as Studio's (decisions 986, 988): its outline and holes drawn as closed polylines (roles <c>profile</c>, <c>hole</c>,
-    /// marked <see cref="ForeignMesh.SketchOfKey"/>) on a view of their own: an upright one in a plan view of its storey's sketches
-    /// (<see cref="SketchesKey"/>: not on the storey's plan, where they would be lines the source does not draw), extruded from that
-    /// plan's plane; any other on a reference plane on its base, square to its direction ("Sketch – name"), extruded from it; its
+    /// marked <see cref="ForeignMesh.SketchOfKey"/>) on a view of their own: an upright one on a level reference plane of its storey's sketches
+    /// (<see cref="SketchesKey"/>: not on the storey's plan, where they would be lines the source does not draw, nor a plan view, which
+    /// would stand for the floor plan, decision 992), extruded from it; any other on a reference plane on its base, square to its direction ("Sketch – name"), extruded from it; its
     /// taper Studio's. Null when the view's plane is not the one asked for.
     /// </summary>
     static JsonObject? Sketch(IEdit edit, Entity storey, Prism ex, string owner, string name)
@@ -97,12 +97,15 @@ public sealed class ForeignSolids : IIfcRecognizer
         Entity? view;
         if (ex.Upright)
         {
-            view = edit.Model.OfClass(Views.Class).FirstOrDefault(v => v.Str(SketchesKey) == storey.Id && v.Str("kind") == "plan");
+            // A level reference plane at the storey's level (not a plan view: a storey's first plan view is its floor plan, decision 992);
+            // facing up, its x the world's (bearing −90°), so its points are the plan's.
+            view = edit.Model.OfClass(Views.Class).FirstOrDefault(v => v.Str(SketchesKey) == storey.Id && v.Str("kind") == RefPlanes.Kind && v.Str(ForeignMesh.SketchOfKey) == null);
             if (view == null)
             {
                 view = new Entity(edit.NewId(), Views.Class, $"Sketches – {storey.Name}", new JsonObject
                 {
-                    ["kind"] = "plan", ["storeyId"] = storey.Id, ["cutHeight"] = Views.DefaultCut, ["scale"] = 100, [SketchesKey] = storey.Id,
+                    ["kind"] = RefPlanes.Kind, ["scale"] = 100, ["x"] = 0, ["y"] = 0, ["z"] = R(storey.Num("elevation")), ["bearing"] = -90, ["tilt"] = 90, ["spin"] = 0,
+                    [SketchesKey] = storey.Id,
                 });
                 edit.Add(view);
             }
