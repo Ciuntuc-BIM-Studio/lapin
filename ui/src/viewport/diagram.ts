@@ -52,6 +52,8 @@ const OF_CLASS: Record<string, DiagramCategory> = {
   IfcDoor: 'openings', IfcWindow: 'openings',
   IfcSite: 'site', IfcCivilElement: 'site', IfcGeographicElement: 'site',
   IfcFurniture: 'greenery', IfcFurnishingElement: 'greenery',
+  // A planting (trees, shrubs, hedges, lawn): the greenery's colour, for its coloured and its maquette bodies alike.
+  LapinPlanting: 'greenery',
 };
 const GREEN = /^(VEGETATION|TREE|SHRUB|PLANT|HEDGE|LAWN|GRASS)/i;
 

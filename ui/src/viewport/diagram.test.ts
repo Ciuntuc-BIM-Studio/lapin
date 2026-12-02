@@ -13,6 +13,7 @@ describe('the diagram palette', () => {
     expect(categoryOf('IfcRoof')).toBe('roofs');
     expect(categoryOf('IfcGeographicElement', 'TERRAIN')).toBe('site');
     expect(categoryOf('IfcGeographicElement', 'VEGETATION')).toBe('greenery');
+    expect(categoryOf('LapinPlanting')).toBe('greenery');
     expect(categoryOf('IfcBuildingElementProxy')).toBe('other');
     expect(categoryOf('IfcSpace')).toBeNull();
     expect(categoryOf('IfcAnnotation')).toBeNull();
