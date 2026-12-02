@@ -47,7 +47,7 @@ public sealed class ForeignSolids : IIfcRecognizer
             };
             label = "Box";
         }
-        else if (Extrusion(verts, tris) is { } ex && Sketch(edit, storey, ex, id) is { } sketched)
+        else if (ReadPrism(verts, tris) is { } ex && Sketch(edit, storey, ex, id, e.Name ?? "Extrusion") is { } sketched)
         {
             attrs = sketched;
             label = "Extrusion";
@@ -77,24 +77,53 @@ public sealed class ForeignSolids : IIfcRecognizer
     /// <summary>The marker of a storey's plan view the solids made from other programs are sketched in (its value the storey's id).</summary>
     public const string SketchesKey = "foreignSketchesOf";
 
-    /// <summary>
-    /// An upright extrusion as Studio's (decision 986): its outline and holes drawn as closed polylines (roles <c>profile</c>, <c>hole</c>)
-    /// in a plan view of its storey of their own (<see cref="SketchesKey"/>: not on the storey's plan, where they would be lines the
-    /// source does not draw), the solid extruded from that plan's plane up its height. Null when the view's plane is not level.
-    /// </summary>
-    static JsonObject? Sketch(IEdit edit, Entity storey, (List<Vec2> Outer, List<List<Vec2>> Holes, double Z0, double Height) ex, string owner)
+    /// <summary>An extrusion as a mesh gives it: along <c>Dir</c> by <c>Depth</c> from its base (on the plane through <c>Origin</c>, its
+    /// points in the frame <c>U</c>, <c>V</c>), its outline and holes there, its sides leaning in by <c>Taper</c> degrees (out when negative).</summary>
+    sealed record Prism(Vec3 Dir, Vec3 Origin, Vec3 U, Vec3 V, List<Vec2> Outer, List<List<Vec2>> Holes, double Depth, double Taper)
     {
-        var view = edit.Model.OfClass(Views.Class).FirstOrDefault(v => v.Str(SketchesKey) == storey.Id);
-        if (view == null)
+        public Vec3 World(Vec2 p) => Origin + U * p.X + V * p.Y;
+        public bool Upright => Dir.Z > 1 - 1e-9;
+    }
+
+    /// <summary>
+    /// An extrusion as Studio's (decisions 986, 988): its outline and holes drawn as closed polylines (roles <c>profile</c>, <c>hole</c>,
+    /// marked <see cref="ForeignMesh.SketchOfKey"/>) on a view of their own: an upright one in a plan view of its storey's sketches
+    /// (<see cref="SketchesKey"/>: not on the storey's plan, where they would be lines the source does not draw), extruded from that
+    /// plan's plane; any other on a reference plane on its base, square to its direction ("Sketch – name"), extruded from it; its
+    /// taper Studio's. Null when the view's plane is not the one asked for.
+    /// </summary>
+    static JsonObject? Sketch(IEdit edit, Entity storey, Prism ex, string owner, string name)
+    {
+        Entity? view;
+        if (ex.Upright)
         {
-            view = new Entity(edit.NewId(), Views.Class, $"Sketches – {storey.Name}", new JsonObject
+            view = edit.Model.OfClass(Views.Class).FirstOrDefault(v => v.Str(SketchesKey) == storey.Id && v.Str("kind") == "plan");
+            if (view == null)
             {
-                ["kind"] = "plan", ["storeyId"] = storey.Id, ["cutHeight"] = Views.DefaultCut, ["scale"] = 100, [SketchesKey] = storey.Id,
+                view = new Entity(edit.NewId(), Views.Class, $"Sketches – {storey.Name}", new JsonObject
+                {
+                    ["kind"] = "plan", ["storeyId"] = storey.Id, ["cutHeight"] = Views.DefaultCut, ["scale"] = 100, [SketchesKey] = storey.Id,
+                });
+                edit.Add(view);
+            }
+        }
+        else
+        {
+            var bearing = Math.Atan2(ex.Dir.Y, ex.Dir.X) * 180 / Math.PI;
+            var tilt = Math.Asin(Math.Clamp(ex.Dir.Z, -1, 1)) * 180 / Math.PI;
+            view = new Entity(edit.NewId(), Views.Class, $"Sketch – {name}", new JsonObject
+            {
+                ["kind"] = RefPlanes.Kind, ["scale"] = 50, ["x"] = R(ex.Origin.X), ["y"] = R(ex.Origin.Y), ["z"] = R(ex.Origin.Z), ["bearing"] = R(bearing), ["tilt"] = R(tilt), ["spin"] = 0,
+                [SketchesKey] = storey.Id, [ForeignMesh.SketchOfKey] = owner,
             });
             edit.Add(view);
         }
-        if (Sketches.PlaneOf(edit.Model, view) is not { } plane || Math.Abs(Math.Abs(plane.Normal.Z) - 1) > 1e-9) return null;
-        Vec2 Local(Vec2 p) { var d = new Vec3(p.X, p.Y, plane.Origin.Z) - plane.Origin; return new Vec2(Math.Round(Vec3.Dot(d, plane.Right), 9), Math.Round(Vec3.Dot(d, plane.Up), 9)); }
+        if (Sketches.PlaneOf(edit.Model, view) is not { } plane || Math.Abs(Math.Abs(Vec3.Dot(plane.Normal, ex.Dir)) - 1) > 1e-9)
+        {
+            if (!ex.Upright) edit.Remove(view.Id);
+            return null;
+        }
+        Vec2 Local(Vec2 p) { var d = ex.World(p) - plane.Origin; return new Vec2(Math.Round(Vec3.Dot(d, plane.Right), 9), Math.Round(Vec3.Dot(d, plane.Up), 9)); }
         Entity Draw(List<Vec2> ring, string role)
         {
             var shape = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray([.. ring.Select(p => { var q = Local(p); return (JsonNode)new JsonArray(q.X, q.Y); })]), ["closed"] = true };
@@ -105,8 +134,10 @@ public sealed class ForeignSolids : IIfcRecognizer
         }
         var profile = Draw(ex.Outer, "profile");
         foreach (var h in ex.Holes) Draw(h, "hole");
-        var up = plane.Normal.Z;
-        return new JsonObject { ["operation"] = "extrude", ["profile"] = profile.Id, ["depth"] = R(ex.Height * up), ["offset"] = R((ex.Z0 - plane.Origin.Z) * up) };
+        var sense = Vec3.Dot(plane.Normal, ex.Dir);
+        var attrs = new JsonObject { ["operation"] = "extrude", ["profile"] = profile.Id, ["depth"] = R(ex.Depth * sense), ["offset"] = R(Vec3.Dot(ex.Origin - plane.Origin, plane.Normal)) };
+        if (Math.Abs(ex.Taper) > 1e-9) attrs["taper"] = R(ex.Taper);
+        return attrs;
     }
 
     /// <summary>
@@ -144,43 +175,86 @@ public sealed class ForeignSolids : IIfcRecognizer
     }
 
     /// <summary>
-    /// The upright extrusion a closed mesh is, when it is one: its points on two levels only, each over or under another, its faces
-    /// level (its foot and top) or upright (its sides); its foot's outline and holes (the foot's border, chained), its level, its height.
+    /// The extrusion a closed mesh is, when it is one (decisions 986, 988): along a direction (upright tried first, then each face's
+    /// normal; upright first, else the longest) its points lie on two planes only, its base's and its end's, each with faces of its own; its end the base again (a
+    /// straight extrusion) or the base moved in or out evenly (a taper: its sides leaning alike); the base's border chained into its
+    /// outline and holes. A twisted, sheared or otherwise shaped body is none.
     /// </summary>
-    static (List<Vec2> Outer, List<List<Vec2>> Holes, double Z0, double Height)? Extrusion(List<Vec3> verts, List<(int A, int B, int C)> tris)
+    static Prism? ReadPrism(List<Vec3> verts, List<(int A, int B, int C)> tris)
     {
-        const double tol = 1e-6;
-        var z0 = verts.Min(v => v.Z);
-        var z1 = verts.Max(v => v.Z);
-        if (!(z1 - z0 > tol) || verts.Any(v => Math.Abs(v.Z - z0) > tol && Math.Abs(v.Z - z1) > tol)) return null;
-        bool Low(int i) => Math.Abs(verts[i].Z - z0) <= tol;
-        // Every point over or under another: the top is the foot lifted.
-        foreach (var v in verts) if (!verts.Any(w => Math.Abs(w.Z - v.Z) > tol && (w.Xy - v.Xy).Length < tol)) return null;
-        var foot = new List<(int A, int B, int C)>();
-        foreach (var t in tris)
+        var tried = new List<Vec3> { new(0, 0, 1) };
+        foreach (var (a, b, c) in tris)
         {
-            var (a, b, c) = (verts[t.A], verts[t.B], verts[t.C]);
-            var n = Vec3.Cross(b - a, c - a);
+            var n = Vec3.Cross(verts[b] - verts[a], verts[c] - verts[a]);
             if (n.Length < 1e-12) continue;
             n = n.Normalized();
-            var level = Low(t.A) && Low(t.B) && Low(t.C);
-            var top = !Low(t.A) && !Low(t.B) && !Low(t.C);
-            if (level) { if (n.Z > -1 + 1e-9) return null; foot.Add(t); }
-            else if (top) { if (n.Z < 1 - 1e-9) return null; }
-            else if (Math.Abs(n.Z) > 1e-9) return null;
+            if (n.Z < -1e-9 || Math.Abs(n.Z) <= 1e-9 && (n.Y < -1e-9 || Math.Abs(n.Y) <= 1e-9 && n.X < 0)) n = -n;
+            if (!tried.Any(t => (t - n).Length < 1e-6)) tried.Add(n);
+            if (tried.Count > 64) break;
         }
-        if (foot.Count == 0) return null;
-        // The foot's border: its edges used once, chained into rings (points welded by place).
+        // Upright when it is one (as drawn on a plan); else along its length (a bar is a prism every way across too).
+        if (PrismAlong(verts, tris, tried[0]) is { } upright) return upright;
+        return tried.Skip(1).Select(d => PrismAlong(verts, tris, d)).OfType<Prism>().MaxBy(p => p.Depth);
+    }
+
+    static Prism? PrismAlong(List<Vec3> verts, List<(int A, int B, int C)> tris, Vec3 d)
+    {
+        const double tol = 1e-6;
+        var s = verts.Select(v => Vec3.Dot(v, d)).ToList();
+        var (s0, s1) = (s.Min(), s.Max());
+        if (!(s1 - s0 > tol) || s.Any(x => Math.Abs(x - s0) > tol && Math.Abs(x - s1) > tol)) return null;
+        bool At(int i, double level) => Math.Abs(s[i] - level) <= tol;
+        var cap0 = tris.Where(t => At(t.A, s0) && At(t.B, s0) && At(t.C, s0)).ToList();
+        var cap1 = tris.Where(t => At(t.A, s1) && At(t.B, s1) && At(t.C, s1)).ToList();
+        if (cap0.Count == 0 || cap1.Count == 0) return null;
+        var u = Math.Abs(d.Z) > 1 - 1e-9 ? new Vec3(1, 0, 0) : Vec3.Cross(new Vec3(0, 0, 1), d).Normalized();
+        var v = Vec3.Cross(d, u);
+        var origin = d * s0;
+        Vec2 P(int i) { var q = verts[i] - origin; return new Vec2(Vec3.Dot(q, u), Vec3.Dot(q, v)); }
+        if (Border(cap0, P) is not { } r0 || Border(cap1, P) is not { } r1 || r0.Count != r1.Count) return null;
+        static (List<Vec2> Outer, List<List<Vec2>> Holes)? Split(List<List<Vec2>> rings)
+        {
+            var outer = rings.MaxBy(r => Math.Abs(Polygon2.SignedArea(r)))!;
+            var holes = rings.Where(r => r != outer).ToList();
+            if (holes.Any(h => !h.All(p => Polygon2.Contains(outer, p)) || holes.Any(o => o != h && h.All(p => Polygon2.Contains(o, p))))) return null;
+            return ([.. Polygon2.EnsureCcw(outer)], [.. holes.Select(h => Polygon2.EnsureCcw(h).ToList())]);
+        }
+        if (Split(r0) is not { } b0 || Split(r1) is not { } b1) return null;
+        static bool Same(IReadOnlyList<Vec2> a, IReadOnlyList<Vec2> b) => a.Count == b.Count && a.All(p => b.Any(q => (q - p).Length < 1e-5));
+        bool HolesMatch(Func<List<Vec2>, IReadOnlyList<Vec2>?> f) => b0.Holes.All(h => f(h) is { } m && b1.Holes.Any(o => Same(m, o)));
+        var depth = s1 - s0;
+        var taper = 0.0;
+        if (!(Same(b0.Outer, b1.Outer) && HolesMatch(h => h)))
+        {
+            // A taper: the end the base moved in by one distance (its first side's, found on the end parallel to it), holes out by it.
+            var o0 = b0.Outer;
+            var e = (o0[1] - o0[0]).Normalized();
+            var inward = new Vec2(-e.Y, e.X);
+            var o1 = b1.Outer;
+            var k = Enumerable.Range(0, o1.Count).FirstOrDefault(i => ((o1[(i + 1) % o1.Count] - o1[i]).Normalized() - e).Length < 1e-6, -1);
+            if (k < 0) return null;
+            var by = Vec2.Dot(o1[k] - o0[0], inward);
+            if (Math.Abs(by) < 1e-6 || Solids.Inset(o0, by) is not { } inset || !Same(inset, o1) || !HolesMatch(h => Solids.Inset(h, -by))) return null;
+            taper = Math.Atan(by / depth) * 180 / Math.PI;
+            if (Math.Abs(taper) >= 89) return null;
+        }
+        return new Prism(d, origin, u, v, b0.Outer, b0.Holes, depth, taper);
+    }
+
+    /// <summary>The border of a face made of triangles (edges used once), chained into rings of corners in the plane (null when it does not chain).</summary>
+    static List<List<Vec2>>? Border(List<(int A, int B, int C)> face, Func<int, Vec2> at)
+    {
         var key = new Dictionary<(long, long), int>();
         var pts = new List<Vec2>();
-        int K(int i) { var p = verts[i].Xy; var k = ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6)); if (!key.TryGetValue(k, out var j)) { j = pts.Count; pts.Add(p); key[k] = j; } return j; }
+        int K(int i) { var p = at(i); var k = ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6)); if (!key.TryGetValue(k, out var j)) { j = pts.Count; pts.Add(p); key[k] = j; } return j; }
         var count = new Dictionary<(int, int), int>();
         var directed = new List<(int, int)>();
-        foreach (var (a, b, c) in foot)
+        foreach (var (a, b, c) in face)
             foreach (var (p, q) in new[] { (K(a), K(b)), (K(b), K(c)), (K(c), K(a)) })
             {
-                var u = p < q ? (p, q) : (q, p);
-                count[u] = count.GetValueOrDefault(u) + 1;
+                if (p == q) continue;
+                var w = p < q ? (p, q) : (q, p);
+                count[w] = count.GetValueOrDefault(w) + 1;
                 directed.Add((p, q));
             }
         var next = new Dictionary<int, int>();
@@ -196,23 +270,18 @@ public sealed class ForeignSolids : IIfcRecognizer
         {
             var start = left.First();
             var ring = new List<Vec2>();
-            var at = start;
+            var cur = start;
             do
             {
-                if (!left.Remove(at) || !next.TryGetValue(at, out var to)) return null;
-                ring.Add(pts[at]);
-                at = to;
-            } while (at != start);
-            // Points in a straight line are no corners.
+                if (!left.Remove(cur) || !next.TryGetValue(cur, out var to)) return null;
+                ring.Add(pts[cur]);
+                cur = to;
+            } while (cur != start);
             var corners = ring.Where((p, i) => Math.Abs(Vec2.Cross(p - ring[(i + ring.Count - 1) % ring.Count], ring[(i + 1) % ring.Count] - p)) > 1e-12).ToList();
             if (corners.Count < 3) return null;
             rings.Add(corners);
         }
-        var outer = rings.MaxBy(r => Math.Abs(Polygon2.SignedArea(r)))!;
-        var holes = rings.Where(r => r != outer).ToList();
-        // One outline and holes in it, none in another.
-        if (holes.Any(h => !h.All(p => Polygon2.Contains(outer, p)) || holes.Any(o => o != h && h.All(p => Polygon2.Contains(o, p))))) return null;
-        return (outer, holes, z0, z1 - z0);
+        return rings.Count > 0 ? rings : null;
     }
 
     /// <summary>Whether every edge of the triangles is shared by exactly two (a closed mesh).</summary>
