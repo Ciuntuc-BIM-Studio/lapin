@@ -91,6 +91,7 @@ export class PathTraceView {
   private resets = 0;
   private albedoMats = new Map<THREE.Material, THREE.Material>();
   private normalMats = new Map<THREE.Material, THREE.Material>();
+  private depthCuts = new Map<THREE.Texture, THREE.ShaderMaterial>();
   private depthMat = new THREE.ShaderMaterial({
     vertexShader: 'varying float vZ; void main() { vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vZ = -mv.z; gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'varying float vZ; void main() { gl_FragColor = vec4( vZ, vZ, vZ, 1.0 ); }',
@@ -399,23 +400,56 @@ export class PathTraceView {
       let a = this.albedoMats.get(m);
       if (!a) {
         const s = m as THREE.MeshStandardMaterial;
-        a = through(m) ? new THREE.MeshBasicMaterial({ visible: false }) : new THREE.MeshBasicMaterial({ color: s.color, map: s.map ?? null, side: s.side, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, vertexColors: s.vertexColors });
+        // Foliage (vegetation3d.ts) guides the denoiser by its brightness alone: a leaf's edge, where the picture shows what is
+        // behind it (a white wall, the sky) through the card's cut, would otherwise be divided by the leaf's green and come back
+        // pink or pale. Its colour stays in the light, the denoiser smooths it a little more.
+        const grey = s.userData.foliage && s.alphaTest > 0 ? new THREE.Color().setScalar(Math.max(0.05, s.color.r * 0.2126 + s.color.g * 0.7152 + s.color.b * 0.0722)) : null;
+        a = through(m) ? new THREE.MeshBasicMaterial({ visible: false }) : new THREE.MeshBasicMaterial({ color: grey ?? s.color, map: s.map ?? null, side: s.side, transparent: s.transparent, opacity: s.opacity, alphaTest: s.alphaTest, vertexColors: grey ? false : s.vertexColors });
         this.albedoMats.set(m, a);
       }
       return a;
     };
+    // A cut-out (a picture's see-through pixels, the vegetation's leaf cards: alphaTest on its map) is cut out of the normals
+    // and the depth as the tracer cuts it, else the denoiser would take the whole card for a surface where the sky shows.
+    const cutOf = (m: THREE.Material) => { const s = m as THREE.MeshStandardMaterial; return s.alphaTest > 0 && s.map ? s.map : null; };
     const normalOf = (m: THREE.Material) => {
       let a = this.normalMats.get(m);
       if (!a) {
         const s = m as THREE.MeshStandardMaterial;
-        a = new THREE.MeshNormalMaterial({ side: s.side, normalMap: s.normalMap ?? null, normalScale: s.normalScale?.clone() ?? new THREE.Vector2(1, 1), alphaTest: s.alphaTest });
+        const n = new THREE.MeshNormalMaterial({ side: s.side, normalMap: s.normalMap ?? null, normalScale: s.normalScale?.clone() ?? new THREE.Vector2(1, 1), alphaTest: s.alphaTest });
+        const cut = cutOf(m);
+        if (cut) {
+          n.defines = { ...(n.defines ?? {}), USE_UV: '' };
+          n.onBeforeCompile = (shader) => {
+            shader.uniforms.cutMap = { value: cut };
+            shader.uniforms.cutTest = { value: s.alphaTest };
+            shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform sampler2D cutMap; uniform float cutTest;\nvoid main() {\n\tif ( texture2D( cutMap, vUv ).a < cutTest ) discard;');
+          };
+          n.customProgramCacheKey = () => 'lapin-cut-normal';
+        }
+        a = n;
         this.normalMats.set(m, a);
       }
       return a;
     };
+    const depthOf = (m: THREE.Material) => {
+      const cut = cutOf(m);
+      if (!cut) return this.depthMat;
+      let d = this.depthCuts.get(cut);
+      if (!d) {
+        d = new THREE.ShaderMaterial({
+          uniforms: { cutMap: { value: cut }, cutTest: { value: (m as THREE.MeshStandardMaterial).alphaTest } },
+          vertexShader: 'varying float vZ; varying vec2 vUv; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vZ = -mv.z; gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'uniform sampler2D cutMap; uniform float cutTest; varying float vZ; varying vec2 vUv; void main() { if ( texture2D( cutMap, vUv ).a < cutTest ) discard; gl_FragColor = vec4( vZ, vZ, vZ, 1.0 ); }',
+          side: THREE.DoubleSide,
+        });
+        this.depthCuts.set(cut, d);
+      }
+      return d;
+    };
     pass(this.albedo, albedoOf, 0x000000);
     pass(this.normals, normalOf, 0x000000);
-    pass(this.depth, () => this.depthMat, 0x000000);
+    pass(this.depth, depthOf, 0x000000);
     for (const s of swaps) { s.mesh.material = s.material; s.mesh.visible = s.visible; }
     scene.background = keepBg;
     scene.environment = keepEnv;
@@ -463,6 +497,8 @@ export class PathTraceView {
     for (const m of [...this.albedoMats.values(), ...this.normalMats.values()]) m.dispose();
     for (const q of [this.unwrap, this.pack, this.demod, this.noise, this.atrous, this.out]) { q.dispose(); (q.material as THREE.Material).dispose(); }
     this.depthMat.dispose();
+    for (const d of this.depthCuts.values()) d.dispose();
+    this.depthCuts.clear();
     this.sky.geometry.dispose();
     this.sky.material.dispose();
   }
