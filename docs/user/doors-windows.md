@@ -195,6 +195,8 @@ In IFC the element is an IfcDoor whose OperationType is the nearest IFC has (a s
 
 Under **Details**, **Interior sill** and **Exterior sill** switch the sills on and off, and **Jamb linings** switches the reveal's finish on the jambs and head. Where sills and linings are not used, untick them.
 
+**Lining boards in the opening** lines the opening's sides and head with boards of the **Lining thickness**, from the frame's faces to the wall's faces, inside the opening (a window's bottom too), as a door's lining behind its frame. **Architrave inside** and **Architrave outside** put a moulding around the opening on the wall's interior or exterior face: its **Architrave width**, its **Architrave thickness** (how far it stands proud) and **Architrave over the opening** (how far it reaches in over the frame or lining); a door's stops at the floor. Each has its material. Above, by the frame's sizes, **Sash off the frame's centre** (a door's **Leaf off the frame's centre**) moves the sash or leaf across the wall, + towards the exterior, and **Sash over the frame** (**Leaf over the frame**) lets it run over the frame's inner edge, a door's at its sides and head; a glazed door leaf's glass can be **set in at the bottom** and **at the top** more than at the sides, its rails filled. Empty, each keeps the plain shape. Doors and windows read from an Archicad model come with these set as their bodies have them ([Archicad](archicad.md)).
+
 ### Shutters, grilles, window boxes and canopies
 
 <!-- video window-dressings -->

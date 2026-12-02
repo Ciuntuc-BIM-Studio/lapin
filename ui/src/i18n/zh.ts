@@ -2031,6 +2031,14 @@ export const ZH: Record<string, string> = {
   'Details': '细部', 'Reveal finish': '洞口侧面饰面', 'The wall\'s finish layers': '墙的饰面层', 'A material': '指定材料', 'None': '无', 'Reveal material': '洞口侧面材料',
   'Reveal thickness': '洞口侧面厚度', 'Interior sill': '内窗台', 'Exterior sill': '外窗台', 'Projection': '挑出', 'Thickness': '厚度', 'Past the jambs': '超出门窗框', 'Slope (°)': '坡度（°）',
   'Surround on the facade': '立面窗套', 'Surround width': '窗套宽度', 'Surround projection': '窗套挑出', 'Around the sill too': '窗台处也设窗套', 'Surround material': '窗套材料',
+  'Glass set in at the bottom': '玻璃下部内嵌', 'Glass set in at the top': '玻璃上部内嵌', 'How far the glass stands in from the leaf\'s bottom; empty: as at the sides': '玻璃距门扇下边缘内缩的距离;留空:与两侧相同',
+  'How far the glass stands in from the leaf\'s top; empty: as at the sides': '玻璃距门扇上边缘内缩的距离;留空:与两侧相同', 'Leaf off the frame’s centre': '门扇相对框中心偏移', 'Sash off the frame’s centre': '窗扇相对框中心偏移',
+  'Moves the sash or leaf across the wall from the frame\'s centre: + towards the exterior, − the interior; empty: centred': '沿墙厚方向将窗扇或门扇从框中心移动:+ 朝外,− 朝内;留空:居中', 'Leaf over the frame': '门扇搭在框上',
+  'Sash over the frame': '窗扇搭在框上', 'How far the sash or leaf runs over the frame\'s inner edge (a door\'s at its sides and head); empty: inside the frame': '窗扇或门扇搭在框内边缘上的距离(门为两侧和上方);留空:在框内',
+  'Boards lining the opening\'s sides and head from the frame\'s faces to the wall\'s, inside the opening': '洞口两侧和上方的衬板,从框的表面到墙面,位于洞口内', 'Lining boards in the opening': '洞口内衬板',
+  'Lining thickness': '衬板厚度', 'Lining material': '衬板材料', 'A moulding around the opening on the wall\'s interior face': '洞口周围墙体内侧面的贴脸',
+  'A moulding around the opening on the wall\'s exterior face': '洞口周围墙体外侧面的贴脸', 'Architrave inside': '内侧贴脸', 'Architrave outside': '外侧贴脸', 'Architrave width': '贴脸宽度', 'Architrave thickness': '贴脸厚度',
+  'Architrave over the opening': '洞口上方贴脸', 'Architrave material': '贴脸材料',
   'Threshold': '门槛', 'Threshold height': '门槛高度', 'Threshold material': '门槛材料',
 
   // Properties

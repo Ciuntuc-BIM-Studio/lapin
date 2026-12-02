@@ -1054,6 +1054,43 @@ public static class Openings
                 if (solids.Count > 0) yield return new GeometryPart("Surround", ColorOf(id, sur.Material, "#e0d8c8"), Combine(solids, "surround"), id, "surround");
                 }
             }
+            // A lining (decision 972): the opening's sides and head (a window's bottom too) from the frame's faces to the wall's, inside the opening.
+            if (_d.Lining is { On: true } lin && _arc == null && !JoineryShapes.Shaped(_spec))
+            {
+                var lw = Math.Max(0.005, lin.Width);
+                var id = MaterialNamed(_m, lin.Material);
+                var bottom = _spec.IsDoor ? 0 : lw;
+                var solids = new List<Solid?>();
+                foreach (var (y0, y1) in new[] { (YInt, _yFI), (_yFE, YExt) })
+                {
+                    if (y1 - y0 < 1e-3) continue;
+                    solids.Add(Box(-W / 2, -W / 2 + lw, y0, y1, 0, H - lw, "lining"));
+                    solids.Add(Box(W / 2 - lw, W / 2, y0, y1, 0, H - lw, "lining"));
+                    solids.Add(Box(-W / 2, W / 2, y0, y1, H - lw, H, "lining"));
+                    if (bottom > 0) solids.Add(Box(-W / 2 + lw, W / 2 - lw, y0, y1, 0, bottom, "lining"));
+                }
+                var made = solids.OfType<Solid>().ToList();
+                if (made.Count > 0) yield return new GeometryPart("Lining", ColorOf(id, lin.Material, "#d8c8a8"), Combine(made, "lining"), id, "lining");
+            }
+            // Architraves (decision 972): a moulding around the opening on the chosen faces, reaching its overlap into the opening.
+            if (_d.Architrave is { } arc && (arc.Inside || arc.Outside) && _arc == null && !JoineryShapes.Shaped(_spec))
+            {
+                var (aw, at, ov) = (Math.Max(0.01, arc.Width), Math.Max(0.003, arc.Thickness), Math.Clamp(arc.Overlap, 0, arc.Width));
+                var id = MaterialNamed(_m, arc.Material);
+                var out_ = aw - ov;
+                var z0 = _spec.IsDoor ? 0 : -out_;
+                var solids = new List<Solid?>();
+                foreach (var (on, y0, y1) in new[] { (arc.Outside, YExt, YExt + at), (arc.Inside, YInt - at, YInt) })
+                {
+                    if (!on) continue;
+                    solids.Add(Box(-W / 2 - out_, -W / 2 + ov, y0, y1, z0, H + out_, "architrave"));
+                    solids.Add(Box(W / 2 - ov, W / 2 + out_, y0, y1, z0, H + out_, "architrave"));
+                    solids.Add(Box(-W / 2 + ov, W / 2 - ov, y0, y1, H - ov, H + out_, "architrave"));
+                    if (!_spec.IsDoor) solids.Add(Box(-W / 2 + ov, W / 2 - ov, y0, y1, -out_, ov, "architrave"));
+                }
+                var made = solids.OfType<Solid>().ToList();
+                if (made.Count > 0) yield return new GeometryPart("Architrave", ColorOf(id, arc.Material, "#ece6da"), Combine(made, "architrave"), id, "architrave");
+            }
             if (ThresholdOn)
             {
                 var th = _d.Threshold!;

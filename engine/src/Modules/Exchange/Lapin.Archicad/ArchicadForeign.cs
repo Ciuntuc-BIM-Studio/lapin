@@ -212,7 +212,7 @@ public static class ArchicadForeign
             var outline = Strip(c - dir * (width / 2), c + dir * (width / 2), section.Right - 0.01, section.Left + 0.01);
             var cls = f.Type == "Door" ? IfcClass.Door : IfcClass.Window;
             // Its frame, sash or leaf and glass read from its body (decision 970, AC1), in the wall's frame: the right face Lapin's exterior.
-            var fit = JoineryFits.Read([.. f.Bodies.Select(b => (IReadOnlyList<Vec3>)[.. b.Vertices.Select(v => v + shift)])], beg, dir, n, section.Right, f.Type == "Door");
+            var fit = JoineryFits.Read([.. f.Bodies.Select(b => (IReadOnlyList<Vec3>)[.. b.Vertices.Select(v => v + shift)])], beg, dir, n, section.Right, f.Type == "Door", section.Left);
             var fill = new ForeignFill(fid, cls, f.IdText is { Length: > 0 } nm ? nm : null, width, h, null, (string?)fd["libPart"]?["name"], null, new JsonObject(), Fit: fit);
             openings.Add(new ForeignOpening(Derived(fid, "opening"), null, [new ShapePrism(At(outline, sill), [], new Vec3(0, 0, h), false, "archicad")], fill,
                 Floor: HoleFloor(w, shift, beg, dir, along, width, section, baseZ, sill)));

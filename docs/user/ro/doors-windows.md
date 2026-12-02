@@ -195,6 +195,8 @@ Canatele **Ridicare și glisare (HS)** și **Oscilo-glisant (PSK)** alunecă pe 
 
 La **Detalii**, **Glaf interior** și **Solbanc** pornesc și opresc glafurile, iar **Căptușeala glafurilor laterale** pornește finisajul șpaleților pe laterale și sus. Unde nu folosești glafuri și căptușeli, debifează-le.
 
+**Căptușeală în gol** îmbracă laturile și partea de sus a golului cu plăci de **Grosimea căptușelii**, de la fețele tocului la fețele peretelui, în gol (la fereastră și jos), ca la căptușeala unei uși din spatele tocului. **Pervaz la interior** și **Pervaz la exterior** pun un pervaz în jurul golului pe fața interioară sau exterioară a peretelui: **Lățimea pervazului**, **Grosimea pervazului** (cât iese din perete) și **Pervazul peste gol** (cât intră peste toc sau căptușeală); la uși se oprește la pardoseală. Fiecare are materialul lui. Mai sus, la dimensiunile tocului, **Cerceveaua față de mijlocul tocului** (la uși **Canatul față de mijlocul tocului**) mută cerceveaua sau canatul pe grosimea peretelui, + spre exterior, iar **Cerceveaua peste toc** (**Canatul peste toc**) o lasă să treacă peste muchia interioară a tocului, la uși pe laterale și sus; sticla unui canat vitrat poate fi **retrasă jos** și **sus** mai mult decât pe laturi, cu traversele umplute. Goale, fiecare păstrează forma simplă. Ușile și ferestrele citite dintr-un model Archicad vin cu acestea puse cum le au corpurile lor ([Archicad](archicad.md)).
+
 ### Obloane, grilaje, jardiniere și copertine
 
 <!-- video window-dressings -->

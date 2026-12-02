@@ -621,15 +621,22 @@ public sealed class ForeignElements : IIfcRecognizer
         if (fit.Sash is { } s)
         {
             sash = door
-                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = null }
+                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop }
                 : sash with { Width = s.Width, Depth = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null };
             if (!door) op = "side-left";
             if (door && fit.Glass == null) infill = "solid";
         }
         else if (door) return null;
         if (fit.Glass is { } g) sash = sash with { GlassThickness = g.Thickness, Glazing = null };
+        // Its lining and architraves as the body has them (decision 972); the exterior is the wall's right.
+        var details = (spec.Details ?? new JoineryDetails()) with
+        {
+            Lining = fit.Lining is { } lw ? new JoineryLining(true, lw) : null,
+            Architrave = fit.Architrave is { } a ? new JoineryArchitrave(a.Left, a.Right, a.Width, a.Thickness, a.Overlap) : null,
+        };
         return spec with
         {
+            Details = details,
             Frame = new JoineryFrame(fit.FrameDepth, fit.FrameWidth, fit.FrameWidth, fit.FrameWidth, 0),
             Position = new JoineryPosition("exterior", fit.FrameFromRight),
             Sash = sash,

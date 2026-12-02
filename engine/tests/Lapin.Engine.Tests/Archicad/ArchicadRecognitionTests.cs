@@ -205,16 +205,38 @@ public sealed class ArchicadRecognitionTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Doors_whose_parts_Lapin_does_not_make_stay_references_saying_which_part()
+    public void Doors_come_in_native_with_their_lining_architraves_and_glass_panel()
     {
-        // Casa Verde's doors: a lining through the wall, an architrave on each face, a stop, and a glass panel inset more at the
-        // bottom than at the sides: parts the configurator does not make yet, so each stays Archicad's body, the report naming them.
+        // Decision 972: Casa Verde's doors (Archicad's "Door": a 40 mm frame flush with the wall's face, a 25 mm lining from it to the
+        // other face, an architrave 50 × 19 mm on each face reaching 13 mm into the opening, a 40 mm leaf lapping 12 mm over the
+        // frame at its sides and head, its glass panel set in 100 mm at the sides and top and 200 mm at the bottom), each part where
+        // Archicad's is.
         var f = Project();
         var r = Receive(f);
-        var doors = f.Model.Entities.Where(e => e.Name == "DOO - 003" && e.Attrs[ArchicadReceive.Key] is JsonObject).ToList();
+        var doors = f.Model.OfClass(IfcClass.Door).ToList();
         Assert.Equal(4, doors.Count);
-        Assert.All(doors, d => Assert.Equal("reference", How(d)));
-        Assert.All(ChecksNamed(r, "DOO - 003"), c => Assert.Contains("its frame", (string)c["reason"]!));
+        Assert.All(doors, d => Assert.Equal("native", How(d)));
+        foreach (var c in ChecksNamed(r, "DOO - 003"))
+        {
+            output.WriteLine(c.ToJsonString());
+            Assert.True((bool)c["pass"]!);
+            Assert.True((double)c["boxMm"]! <= 1);
+        }
+        var spec = JoinerySpec.From(f.Model.RelatingOf(doors[0].Id, IfcClass.RelDefinesByType)!.Attrs["spec"])!;
+        Assert.Equal(0.04, spec.Frame.Width, 6);
+        Assert.Equal(0.025, spec.Details!.Lining!.Width, 6);
+        var a = spec.Details.Architrave!;
+        Assert.True(a.Inside && a.Outside);
+        Assert.Equal(0.05, a.Width, 6);
+        Assert.Equal(0.019, a.Thickness, 6);
+        Assert.Equal(0.013, a.Overlap, 6);
+        Assert.Equal(0.04, spec.Sash.LeafThickness, 6);
+        Assert.Equal(0.012, spec.Sash.Lap!.Value, 6);
+        Assert.Equal(0.1, spec.Sash.Width, 6);
+        Assert.Equal(0.2, spec.Sash.GlassBottom!.Value, 6);
+        Assert.Equal(0.1, spec.Sash.GlassTop!.Value, 6);
+        Assert.Equal(0.012, spec.Sash.GlassThickness, 6);
+        Assert.Equal("none", spec.Hardware!.Handle);
     }
 }
 

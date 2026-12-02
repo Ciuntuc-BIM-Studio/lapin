@@ -2025,7 +2025,19 @@ export const PL: Record<string, string> = {
 
   'Details': 'Szczegóły', 'Reveal finish': 'Wykończenie ościeża', 'The wall\'s finish layers': 'Warstwy wykończeniowe ściany', 'A material': 'Materiał', 'None': 'Brak', 'Reveal material': 'Materiał ościeża',
   'Reveal thickness': 'Grubość ościeża', 'Interior sill': 'Parapet wewnętrzny', 'Exterior sill': 'Parapet zewnętrzny', 'Projection': 'Wysięg', 'Thickness': 'Grubość', 'Past the jambs': 'Poza ościeża', 'Slope (°)': 'Nachylenie (°)',
-  'Surround on the facade': 'Opaska na elewacji', 'Surround width': 'Szerokość opaski', 'Surround projection': 'Wysięg opaski', 'Around the sill too': 'Także wokół parapetu', 'Surround material': 'Materiał opaski',
+  'Surround on the facade': 'Opaska na elewacji', 'Surround width': 'Szerokość obramowania', 'Surround projection': 'Wysięg opaski', 'Around the sill too': 'Także wokół parapetu', 'Surround material': 'Materiał obramowania',
+  'Glass set in at the bottom': 'Szkło cofnięte u dołu', 'Glass set in at the top': 'Szkło cofnięte u góry',
+  'How far the glass stands in from the leaf\'s bottom; empty: as at the sides': 'O ile szkło jest cofnięte od dolnej krawędzi skrzydła; puste: jak po bokach',
+  'How far the glass stands in from the leaf\'s top; empty: as at the sides': 'O ile szkło jest cofnięte od górnej krawędzi skrzydła; puste: jak po bokach',
+  'Leaf off the frame’s centre': 'Skrzydło względem środka ościeżnicy', 'Sash off the frame’s centre': 'Skrzydło okna względem środka ościeżnicy',
+  'Moves the sash or leaf across the wall from the frame\'s centre: + towards the exterior, − the interior; empty: centred': 'Przesuwa skrzydło wzdłuż grubości ściany względem środka ościeżnicy: + na zewnątrz, − do wewnątrz; puste: wyśrodkowane',
+  'Leaf over the frame': 'Skrzydło na ościeżnicy', 'Sash over the frame': 'Skrzydło okna na ościeżnicy',
+  'How far the sash or leaf runs over the frame\'s inner edge (a door\'s at its sides and head); empty: inside the frame': 'O ile skrzydło zachodzi na wewnętrzną krawędź ościeżnicy (w drzwiach po bokach i u góry); puste: wewnątrz ościeżnicy',
+  'Boards lining the opening\'s sides and head from the frame\'s faces to the wall\'s, inside the opening': 'Deski okładziny po bokach i u góry otworu, od lica ościeżnicy do lica ściany, wewnątrz otworu',
+  'Lining boards in the opening': 'Okładzina w otworze', 'Lining thickness': 'Grubość okładziny', 'Lining material': 'Materiał okładziny',
+  'A moulding around the opening on the wall\'s interior face': 'Obramowanie wokół otworu na wewnętrznym licu ściany',
+  'A moulding around the opening on the wall\'s exterior face': 'Obramowanie wokół otworu na zewnętrznym licu ściany', 'Architrave inside': 'Obramowanie od wewnątrz', 'Architrave outside': 'Obramowanie od zewnątrz',
+  'Architrave width': 'Szerokość obramowania', 'Architrave thickness': 'Grubość obramowania', 'Architrave over the opening': 'Obramowanie nad otworem', 'Architrave material': 'Materiał obramowania',
   'Threshold': 'Próg', 'Threshold height': 'Wysokość progu', 'Threshold material': 'Materiał progu',
 
   // Properties

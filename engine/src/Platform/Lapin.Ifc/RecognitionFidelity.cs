@@ -185,7 +185,7 @@ public static class RecognitionFidelity
     }
 
     /// <summary>The parts a door or window is measured by (decision 970), in this order.</summary>
-    public static readonly string[] JoineryRoles = ["frame", "sash", "leaf", "glass"];
+    public static readonly string[] JoineryRoles = ["frame", "lining", "architrave", "sash", "leaf", "glass"];
 
     /// <summary>
     /// A door or window measured by its parts (docs/plan-bim-bridge.md AC1, the user's choice (b) of 02.12.2026): each of its frame,

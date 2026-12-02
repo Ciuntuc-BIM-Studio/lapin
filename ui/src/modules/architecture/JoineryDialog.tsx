@@ -68,7 +68,9 @@ interface Spec {
   kind: 'door' | 'window'; name: string; mark: string; width: number; height: number; sillHeight: number;
   frame: { depth: number; width: number; mullion: number; transom: number; offset: number };
   /** glazing: the glass's build-up as the makers write it, 4-16-4 (forum topic 34); the engine sets the glass thickness from it. */
-  sash: { width: number; depth: number; leafThickness: number; glassThickness: number; glazing?: string | null };
+  sash: { width: number; depth: number; leafThickness: number; glassThickness: number; glazing?: string | null;
+    /** Decisions 971–972: the sash or leaf stood off the frame's centre (+ towards the exterior), lapping over the frame; a door leaf's glass set in from its bottom and top. Null: as before. */
+    offset?: number | null; lap?: number | null; glassBottom?: number | null; glassTop?: number | null };
   columns: number[]; rows: number[]; panels: Panel[];
   /** One width per column boundary (left to right) and per row boundary (bottom up), metres: null the frame's, 0 none (decision 466). */
   mullions?: Bars; transoms?: Bars;
@@ -133,7 +135,12 @@ interface Shutters { on: boolean; style: 'louvred' | 'panel' | 'planks'; leaves:
 interface Grille { on: boolean; side: 'revealInside' | 'reveal' | 'outside' | 'inside'; pattern: 'horizontal' | 'vertical' | 'grid'; bar: number; spacing: number; frameWidth: number; gap: number; overlap: number; along: number; rise: number; material?: string | null; color: string }
 interface WindowBox { on: boolean; width?: number | null; depth: number; height: number; gap: number; drop: number; along: number; material?: string | null; color: string }
 interface Canopy { on: boolean; projection: number; thickness: number; overhang: number; rise: number; slope: number; gap: number; along: number; material?: string | null; color: string }
-interface Details { reveal?: Reveal | null; sillInside?: Sill | null; sillOutside?: Sill | null; surround?: Surround | null; threshold?: Threshold | null; shutters?: Shutters | null; grille?: Grille | null; windowBox?: WindowBox | null; canopy?: Canopy | null; keystone?: Keystone | null; head?: Head | null; apron?: Apron | null }
+/** Decision 972: boards lining the opening from the frame's faces to the wall's; mouldings around it on the wall's faces. */
+interface Lining { on: boolean; width: number; material?: string | null }
+interface Architrave { inside: boolean; outside: boolean; width: number; thickness: number; overlap: number; material?: string | null }
+const LINING: Lining = { on: true, width: 0.025 };
+const ARCHITRAVE: Architrave = { inside: true, outside: false, width: 0.06, thickness: 0.019, overlap: 0.013 };
+interface Details { lining?: Lining | null; architrave?: Architrave | null; reveal?: Reveal | null; sillInside?: Sill | null; sillOutside?: Sill | null; surround?: Surround | null; threshold?: Threshold | null; shutters?: Shutters | null; grille?: Grille | null; windowBox?: WindowBox | null; canopy?: Canopy | null; keystone?: Keystone | null; head?: Head | null; apron?: Apron | null }
 const SILL_IN: Sill = { on: true, projection: 0.03, thickness: 0.02, overhang: 0.02, slope: 0 };
 const SILL_OUT: Sill = { on: true, projection: 0.04, thickness: 0.02, overhang: 0.03, slope: 5 };
 const SURROUND: Surround = { on: true, width: 0.08, projection: 0.02, sill: true };
@@ -672,6 +679,13 @@ function GlassFields({ spec, preview, onChange }: { spec: Spec; preview: Preview
         <input data-field="glazing" list="joinery-glazing" value={glazing} placeholder="4-16-4" title="Panes and cavities in mm, from outside in: 4-16-4 double, 4-12-4-12-4 triple, 33.1-16-4 laminated outside"
           onChange={(e) => onChange({ ...spec.sash, glazing: e.target.value.trim() ? e.target.value : null })} />
         <datalist id="joinery-glazing">{GLAZING_PRESETS.map((g) => <option key={g} value={g} />)}</datalist></label>
+      {spec.kind === 'door' && <>
+        {/* Decision 972: a glass panel set in more at the bottom or the top than at the sides; empty: as the sides. */}
+        <label className="field-line" title="How far the glass stands in from the leaf's bottom; empty: as at the sides"><span className="eyebrow">Glass set in at the bottom</span>
+          <LengthField metres={spec.sash.glassBottom ?? null} min={0} blank placeholder="—" testId="joinery-glass-bottom" onCommit={(m) => onChange({ ...spec.sash, glassBottom: m })} /></label>
+        <label className="field-line" title="How far the glass stands in from the leaf's top; empty: as at the sides"><span className="eyebrow">Glass set in at the top</span>
+          <LengthField metres={spec.sash.glassTop ?? null} min={0} blank placeholder="—" testId="joinery-glass-top" onCommit={(m) => onChange({ ...spec.sash, glassTop: m })} /></label>
+      </>}
       {glazing && read ? <p className="muted small"><span>Glass thickness</span> <span data-no-i18n>{read.thickness} mm</span>{read.laminated && <> · <span>laminated</span></>}</p>
         : !glazing && <Mm label="Glass thickness" value={spec.sash.glassThickness} onChange={(v) => onChange({ ...spec.sash, glassThickness: v })} />}
       <p className="muted small">U-value, g-value and safety glass: the type's Data, below.</p>
@@ -1107,6 +1121,11 @@ export function JoineryDialog() {
               {!spec.frameless && <>
               <Mm label="Mullion width" value={spec.frame.mullion} onChange={(v) => set({ frame: { ...spec.frame, mullion: v } })} />
               <Mm label="Transom width" value={spec.frame.transom} onChange={(v) => set({ frame: { ...spec.frame, transom: v } })} />
+              {/* Decisions 971–972: the sash or leaf stood off the frame's centre and lapping over its inner edge (as Archicad's are); empty: centred, inside it. */}
+              <label className="field-line" title="Moves the sash or leaf across the wall from the frame's centre: + towards the exterior, − the interior; empty: centred"><span className="eyebrow">{spec.kind === 'door' ? 'Leaf off the frame’s centre' : 'Sash off the frame’s centre'}</span>
+                <LengthField metres={spec.sash.offset ?? null} blank placeholder="—" testId="joinery-sash-offset" onCommit={(m) => set({ sash: { ...spec.sash, offset: m } })} /></label>
+              <label className="field-line" title="How far the sash or leaf runs over the frame's inner edge (a door's at its sides and head); empty: inside the frame"><span className="eyebrow">{spec.kind === 'door' ? 'Leaf over the frame' : 'Sash over the frame'}</span>
+                <LengthField metres={spec.sash.lap ?? null} min={0} blank placeholder="—" testId="joinery-sash-lap" onCommit={(m) => set({ sash: { ...spec.sash, lap: m } })} /></label>
               <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</label>
               {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
@@ -1164,6 +1183,23 @@ export function JoineryDialog() {
                 onChange={(v) => setDetails({ sillOutside: v })} onBoard={(m) => set({ board: { ...spec.board, exterior: m }, details: { ...details, sillOutside: { ...(details.sillOutside ?? SILL_OUT), on: false } } })} />}
               <label className="field-line check"><input type="checkbox" data-field="jamb-linings" checked={(details.reveal?.mode ?? 'wall') !== 'none'}
                 onChange={(e) => setDetails({ reveal: { ...(details.reveal ?? { thickness: 0.015 }), mode: e.target.checked ? 'wall' : 'none' } })} /><span>Jamb linings (the reveal's finish)</span></label>
+              {/* Decision 972: boards lining the opening behind the frame, and architraves on the wall's faces. */}
+              {!spec.frameless && <label className="field-line check" title="Boards lining the opening's sides and head from the frame's faces to the wall's, inside the opening">
+                <input type="checkbox" data-field="joinery-lining" checked={details.lining?.on ?? false} onChange={(e) => setDetails({ lining: e.target.checked ? { ...(details.lining ?? LINING), on: true } : null })} /><span>Lining boards in the opening</span></label>}
+              {details.lining?.on && <>
+                <Mm label="Lining thickness" value={details.lining.width} onChange={(v) => setDetails({ lining: { ...details.lining!, width: v } })} />
+                <Material label="Lining material" value={details.lining.material} onChange={(material) => setDetails({ lining: { ...details.lining!, material } })} />
+              </>}
+              <label className="field-line check" title="A moulding around the opening on the wall's interior face"><input type="checkbox" data-field="joinery-architrave-inside" checked={details.architrave?.inside ?? false}
+                onChange={(e) => { const a = { ...(details.architrave ?? ARCHITRAVE), inside: e.target.checked }; setDetails({ architrave: a.inside || a.outside ? a : null }); }} /><span>Architrave inside</span></label>
+              <label className="field-line check" title="A moulding around the opening on the wall's exterior face"><input type="checkbox" data-field="joinery-architrave-outside" checked={details.architrave?.outside ?? false}
+                onChange={(e) => { const a = { ...(details.architrave ?? { ...ARCHITRAVE, inside: false }), outside: e.target.checked }; setDetails({ architrave: a.inside || a.outside ? a : null }); }} /><span>Architrave outside</span></label>
+              {details.architrave && (details.architrave.inside || details.architrave.outside) && <>
+                <Mm label="Architrave width" value={details.architrave.width} onChange={(v) => setDetails({ architrave: { ...details.architrave!, width: v } })} />
+                <Mm label="Architrave thickness" value={details.architrave.thickness} onChange={(v) => setDetails({ architrave: { ...details.architrave!, thickness: v } })} />
+                <Mm label="Architrave over the opening" value={details.architrave.overlap} onChange={(v) => setDetails({ architrave: { ...details.architrave!, overlap: v } })} />
+                <Material label="Architrave material" value={details.architrave.material} onChange={(material) => setDetails({ architrave: { ...details.architrave!, material } })} />
+              </>}
               <label className="field-line check"><input type="checkbox" checked={details.surround?.on ?? false} onChange={(e) => setDetails({ surround: { ...(details.surround ?? SURROUND), on: e.target.checked } })} /><span>Surround on the facade</span></label>
               {details.surround?.on && <>
                 <Mm label="Surround width" value={details.surround.width} onChange={(v) => setDetails({ surround: { ...details.surround!, width: v } })} />

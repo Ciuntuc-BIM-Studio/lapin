@@ -62,4 +62,58 @@ public class JoineryFitTests
         var glass = Of(lapped, "glass");
         Assert.Equal(0.015, glass.Min.Y, 9); Assert.Equal(0.035, glass.Max.Y, 9);
     }
+
+    [Fact]
+    public void A_door_s_frame_lining_architraves_leaf_and_glass_panel_are_read_from_its_parts()
+    {
+        // A 1.0 × 2.1 door in a 0.3 m wall (faces at y = ±0.15): a 40 mm frame flush with the right face, 115 mm deep; a 25 mm lining
+        // from it to the left face; 50 × 19 mm architraves on both faces reaching 13 mm in; a 40 mm leaf 12 mm over the frame at its
+        // sides and head; its glass 12 mm, set in 100 mm at the sides and top, 200 mm at the bottom.
+        IReadOnlyList<IReadOnlyList<Vec3>> parts =
+        [
+            B(0, 0.04, -0.15, -0.035, 0, 2.1), B(0.96, 1, -0.15, -0.035, 0, 2.1), B(0, 1, -0.15, -0.035, 2.06, 2.1),
+            B(0, 0.025, -0.035, 0.15, 0, 2.1), B(0.975, 1, -0.035, 0.15, 0, 2.1), B(0, 1, -0.035, 0.15, 2.075, 2.1),
+            B(-0.037, 0.013, -0.169, -0.15, 0, 2.137), B(0.987, 1.037, -0.169, -0.15, 0, 2.137), B(-0.037, 1.037, -0.169, -0.15, 2.087, 2.137),
+            B(-0.037, 0.013, 0.15, 0.169, 0, 2.137), B(0.987, 1.037, 0.15, 0.169, 0, 2.137), B(-0.037, 1.037, 0.15, 0.169, 2.087, 2.137),
+            B(0.028, 0.972, -0.15, -0.11, 0, 2.072),
+            B(0.128, 0.872, -0.136, -0.124, 0.2, 1.972),
+        ];
+        var fit = JoineryFits.Read(parts, default(Vec2), new Vec2(1, 0), new Vec2(0, 1), -0.15, door: true, leftFace: 0.15)!;
+        Assert.Equal(["frame", "frame", "frame", "lining", "lining", "lining", "architrave", "architrave", "architrave", "architrave", "architrave", "architrave", "leaf", "glass"], fit.Roles);
+        Assert.Equal(0.04, fit.FrameWidth, 9);
+        Assert.Equal(0.115, fit.FrameDepth, 9);
+        Assert.Equal(0, fit.FrameFromRight, 9);
+        Assert.Equal(0.025, fit.Lining!.Value, 9);
+        Assert.Equal(new JoineryFitArchitrave(true, true, 0.05, 0.019, 0.013), fit.Architrave);
+        Assert.Equal(new JoineryFitSash(0.1, 0.04, 0.0375, 0.012, 0.2, 0.1), fit.Sash);
+    }
+
+    [Fact]
+    public void A_lining_and_architraves_dress_a_door_in_its_wall()
+    {
+        var d = new Fixture(new ArchitectureModule());
+        var type = d.Type("Wall 300", ("Brick", 0.3, true));
+        var wall = d.Wall(0, 0, 4, 0, type);
+        var spec = JoinerySpec.DefaultDoor() with
+        {
+            Width = 1, Height = 2.1, Frame = new JoineryFrame(0.115, 0.04, 0.04, 0.04, 0), Position = new JoineryPosition("exterior", 0),
+            Details = new JoineryDetails(Reveal: new JoineryReveal("none"), Lining: new JoineryLining(true, 0.025), Architrave: new JoineryArchitrave(true, true, 0.05, 0.019, 0.013)),
+            Threshold = 0,
+        };
+        var typeId = (string)d.Run("architecture.createJoineryType", new System.Text.Json.Nodes.JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
+        var door = (string)d.Run("architecture.addDoor", new System.Text.Json.Nodes.JsonObject { ["wallId"] = wall, ["along"] = 2, ["typeId"] = typeId })!["id"]!;
+        var g = d.Session.Geometry(door)!;
+        (Vec3 Min, Vec3 Max) Of(string key) { var vs = g.Parts.Where(p => p.Key == key).SelectMany(p => p.Solid.Vertices).ToList(); return (new(vs.Min(v => v.X), vs.Min(v => v.Y), vs.Min(v => v.Z)), new(vs.Max(v => v.X), vs.Max(v => v.Y), vs.Max(v => v.Z))); }
+        // The lining inside the opening, from the frame's interior face to the wall's other face; nothing between the frame and its own face.
+        var lining = Of("lining");
+        Assert.Equal(1.5, lining.Min.X, 6); Assert.Equal(2.5, lining.Max.X, 6);
+        Assert.Equal(0.185, lining.Max.Y - lining.Min.Y, 6);
+        Assert.Equal(2.1, lining.Max.Z - lining.Min.Z, 6);
+        // The architraves on both faces, 19 mm proud, 37 mm out past the opening and 13 mm in.
+        var arc = Of("architrave");
+        Assert.Equal(1.5 - 0.037, arc.Min.X, 6); Assert.Equal(2.5 + 0.037, arc.Max.X, 6);
+        Assert.Equal(0.3 + 2 * 0.019, arc.Max.Y - arc.Min.Y, 6);
+        Assert.Equal(2.1 + 0.037, arc.Max.Z - arc.Min.Z, 6);
+    }
 }
+

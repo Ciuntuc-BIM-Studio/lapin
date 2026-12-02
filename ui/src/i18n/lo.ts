@@ -2023,6 +2023,18 @@ export const LO: Record<string, string> = {
   'Details': 'ລາຍລະອຽດ', 'Reveal finish': 'ຜິວຕົບແຕ່ງວົງກົບ', 'The wall\'s finish layers': 'ຊັ້ນຜິວຕົບແຕ່ງຂອງຝາ', 'A material': 'ວັດສະດຸ', 'None': 'ບໍ່ມີ', 'Reveal material': 'ວັດສະດຸວົງກົບ',
   'Reveal thickness': 'ຄວາມໜາວົງກົບ', 'Interior sill': 'ຕັ່ງປ່ອງຢ້ຽມດ້ານໃນ', 'Exterior sill': 'ຕັ່ງປ່ອງຢ້ຽມດ້ານນອກ', 'Projection': 'ໄລຍະຍື່ນ', 'Thickness': 'ຄວາມໜາ', 'Past the jambs': 'ຍື່ນກາຍຂ້າງວົງກົບ', 'Slope (°)': 'ຄວາມຄ້ອຍ (°)',
   'Surround on the facade': 'ບົວປະດັບອ້ອມຊ່ອງເປີດເທິງໜ້າອາຄານ', 'Surround width': 'ຄວາມກວ້າງບົວປະດັບ', 'Surround projection': 'ໄລຍະຍື່ນບົວປະດັບ', 'Around the sill too': 'ອ້ອມຮອບຕັ່ງປ່ອງຢ້ຽມນຳ', 'Surround material': 'ວັດສະດຸບົວປະດັບ',
+  'Glass set in at the bottom': 'ແກ້ວຝັງເຂົ້າຂ້າງລຸ່ມ', 'Glass set in at the top': 'ແກ້ວຝັງເຂົ້າຂ້າງເທິງ',
+  'How far the glass stands in from the leaf\'s bottom; empty: as at the sides': 'ແກ້ວຢູ່ເລິກຈາກຂອບລຸ່ມຂອງບານປະຕູເທົ່າໃດ; ວ່າງ: ຄືກັບດ້ານຂ້າງ',
+  'How far the glass stands in from the leaf\'s top; empty: as at the sides': 'ແກ້ວຢູ່ເລິກຈາກຂອບເທິງຂອງບານປະຕູເທົ່າໃດ; ວ່າງ: ຄືກັບດ້ານຂ້າງ', 'Leaf off the frame’s centre': 'ບານປະຕູຫ່າງຈາກກາງກອບ',
+  'Sash off the frame’s centre': 'ບານປ່ອງຢ້ຽມຫ່າງຈາກກາງກອບ',
+  'Moves the sash or leaf across the wall from the frame\'s centre: + towards the exterior, − the interior; empty: centred': 'ຍ້າຍບານປ່ອງຢ້ຽມ ຫຼື ບານປະຕູຕາມຄວາມໜາຂອງຝາຈາກກາງກອບ: + ໄປທາງພາຍນອກ, − ໄປທາງພາຍໃນ; ວ່າງ: ຢູ່ກາງ',
+  'Leaf over the frame': 'ບານປະຕູທັບກອບ', 'Sash over the frame': 'ບານປ່ອງຢ້ຽມທັບກອບ',
+  'How far the sash or leaf runs over the frame\'s inner edge (a door\'s at its sides and head); empty: inside the frame': 'ບານປ່ອງຢ້ຽມ ຫຼື ບານປະຕູທັບຂອບໃນຂອງກອບເທົ່າໃດ (ຂອງປະຕູ ຢູ່ດ້ານຂ້າງ ແລະ ດ້ານເທິງ); ວ່າງ: ຢູ່ພາຍໃນກອບ',
+  'Boards lining the opening\'s sides and head from the frame\'s faces to the wall\'s, inside the opening': 'ແຜ່ນບຸດ້ານຂ້າງ ແລະ ດ້ານເທິງຂອງຊ່ອງເປີດ ຈາກໜ້າກອບເຖິງໜ້າຝາ ພາຍໃນຊ່ອງເປີດ',
+  'Lining boards in the opening': 'ແຜ່ນບຸໃນຊ່ອງເປີດ', 'Lining thickness': 'ຄວາມໜາແຜ່ນບຸ', 'Lining material': 'ວັດສະດຸແຜ່ນບຸ',
+  'A moulding around the opening on the wall\'s interior face': 'ໄມ້ຄອບຂອບອ້ອມຊ່ອງເປີດທີ່ໜ້າຝາດ້ານໃນ',
+  'A moulding around the opening on the wall\'s exterior face': 'ໄມ້ຄອບຂອບອ້ອມຊ່ອງເປີດທີ່ໜ້າຝາດ້ານນອກ', 'Architrave inside': 'ໄມ້ຄອບຂອບດ້ານໃນ', 'Architrave outside': 'ໄມ້ຄອບຂອບດ້ານນອກ',
+  'Architrave width': 'ຄວາມກວ້າງໄມ້ຄອບຂອບ', 'Architrave thickness': 'ຄວາມໜາໄມ້ຄອບຂອບ', 'Architrave over the opening': 'ໄມ້ຄອບຂອບເທິງຊ່ອງເປີດ', 'Architrave material': 'ວັດສະດຸໄມ້ຄອບຂອບ',
   'Threshold': 'ທໍລະນີປະຕູ', 'Threshold height': 'ຄວາມສູງທໍລະນີປະຕູ', 'Threshold material': 'ວັດສະດຸທໍລະນີປະຕູ',
 
   // Properties

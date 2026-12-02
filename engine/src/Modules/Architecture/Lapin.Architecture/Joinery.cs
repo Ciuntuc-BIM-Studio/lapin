@@ -63,7 +63,12 @@ public sealed record JoineryPair(int Boundary, JoineryPanel Left, JoineryPanel R
 /// Archicad's windows stand their sash on the frame's face. Null: centred in the frame, inside it (as before).
 /// </para>
 /// </summary>
-public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null);
+/// <para>
+/// <see cref="GlassBottom"/> and <see cref="GlassTop"/> (decision 972): a glazed door leaf's glass set in from the leaf's bottom and
+/// top by these instead of <see cref="Width"/> (a glass panel above a solid bottom rail); null: <see cref="Width"/>, as before.
+/// </para>
+public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null,
+    double? GlassBottom = null, double? GlassTop = null);
 
 /// <summary>
 /// A glazing build-up read from its text (forum topic 34): the panes' thicknesses (a laminated pane "33.1" is two 3 mm sheets and
@@ -191,10 +196,24 @@ public sealed record JoineryThreshold(bool On = false, double Height = 0.02, str
     }
 }
 
+/// <summary>
+/// A lining (decision 972): boards lining the opening's sides and head (a window's bottom too) from the frame's faces to the wall's,
+/// inside the opening, <see cref="Width"/> thick, as Archicad's doors line the wall behind their frame.
+/// </summary>
+public sealed record JoineryLining(bool On = true, double Width = 0.025, string? Material = null);
+
+/// <summary>
+/// Architraves (decision 972): a moulding around the opening on the wall's faces, <see cref="Inside"/> and/or <see cref="Outside"/>,
+/// <see cref="Width"/> wide, standing <see cref="Thickness"/> proud, reaching <see cref="Overlap"/> into the opening over the lining
+/// or frame; a door's stop at the floor, a window's run under its bottom too.
+/// </summary>
+public sealed record JoineryArchitrave(bool Inside = true, bool Outside = true, double Width = 0.05, double Thickness = 0.019, double Overlap = 0.013, string? Material = null);
+
 /// <summary>The details of a door or window type; a null field keeps the default (the reveal from the wall, the boards as before, no surround, the frame's threshold, no dressings: shutters, grille, window box, canopy).</summary>
 public sealed record JoineryDetails(JoineryReveal? Reveal = null, JoinerySill? SillInside = null, JoinerySill? SillOutside = null, JoinerySurround? Surround = null, JoineryThreshold? Threshold = null,
     JoineryShutters? Shutters = null, JoineryGrille? Grille = null, JoineryWindowBox? WindowBox = null, JoineryCanopy? Canopy = null,
-    JoineryKeystone? Keystone = null, JoineryHead? Head = null, JoineryApron? Apron = null);
+    JoineryKeystone? Keystone = null, JoineryHead? Head = null, JoineryApron? Apron = null,
+    JoineryLining? Lining = null, JoineryArchitrave? Architrave = null);
 
 /// <summary>
 /// A door or window type as the configurator edits it (the old Lapin's
@@ -1137,17 +1156,25 @@ public static class Joinery
             else if (IsDoorLeaf(p.Operation))
             {
                 var t = sh.LeafThickness;
-                // A leaf stood off the frame's centre, lapping over it (decision 970, AC1).
+                // A leaf stood off the frame's centre (decision 970, AC1), lapping over the frame at its sides and head, not at the floor (decision 972).
                 var lc = f.Offset + (sh.Offset ?? 0);
-                var leafLap = Math.Max(0, sh.Lap ?? 0);
+                if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + leafLap };
                 double ly0 = lc - t / 2, ly1 = lc + t / 2;
                 if (!solid)
                 {
-                    panel.AddRange(Band(-leafLap, sh.Width, ly0, ly1, "leaf"));
-                    panel.Add(Sheet("glass", sh.Width, lc, sh.GlassThickness));
+                    panel.AddRange(Band(0, sh.Width, ly0, ly1, "leaf"));
+                    // A glass panel set in more at the bottom or the top than at the sides (decision 972): the rails filled to it.
+                    var (gb, gt) = (Math.Max(sh.Width, sh.GlassBottom ?? sh.Width), Math.Max(sh.Width, sh.GlassTop ?? sh.Width));
+                    if (Out(0) == null && (gb > sh.Width + 1e-9 || gt > sh.Width + 1e-9))
+                    {
+                        panel.Add(new("glass", new(r.X0 + sh.Width, lc - sh.GlassThickness / 2, r.Z0 + gb), new(r.X1 - sh.Width, lc + sh.GlassThickness / 2, r.Z1 - gt)));
+                        if (gb > sh.Width) panel.Add(new("leaf", new(r.X0 + sh.Width, ly0, r.Z0 + sh.Width), new(r.X1 - sh.Width, ly1, r.Z0 + gb)));
+                        if (gt > sh.Width) panel.Add(new("leaf", new(r.X0 + sh.Width, ly0, r.Z1 - gt), new(r.X1 - sh.Width, ly1, r.Z1 - sh.Width)));
+                    }
+                    else panel.Add(Sheet("glass", sh.Width, lc, sh.GlassThickness));
                     if (pr != null) panel.AddRange(Band(sh.Width, sh.Width + pr.Bead, lc - sh.GlassThickness / 2 - 0.018, lc - sh.GlassThickness / 2, "leaf"));
                 }
-                else panel.Add(Sheet("leaf", -leafLap, lc, t));
+                else panel.Add(Sheet("leaf", 0, lc, t));
                 if (meeting != null) panel.AddRange(meeting.Boxes(s, ly0, ly1));
                 // A door has its handle on both faces; of a pair with a meeting setting, only the active leaf.
                 if (meeting is not { HasHandle: false })
