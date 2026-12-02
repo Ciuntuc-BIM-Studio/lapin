@@ -10,6 +10,8 @@ import { X } from 'lucide-react';
 import { backdropClose } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { resolutionOf, type ResolutionChoice } from '../../viewport/pathTrace';
+import type { StillFormat } from '../../viewport/stillImage';
+import { needsTiles, TILE_SIDE } from '../../viewport/stillTiles';
 import { F_STOPS, SAMPLE_STEPS, setRenderSettings, setRendering, useRenderApi, useRenderMode, useRenderSettings } from '../../viewport/renderMode';
 import { useCameraLook, useRenderProfile } from '../../viewport/render3d';
 
@@ -17,6 +19,8 @@ const SIZES: { id: ResolutionChoice; label: string }[] = [
   { id: 'window', label: 'The window' },
   { id: '1080p', label: '1080p (1920 wide)' },
   { id: '4k', label: '4K (3840 wide)' },
+  { id: '8k', label: '8K (7680 wide)' },
+  { id: '16k', label: '16K (15360 wide)' },
   { id: 'custom', label: 'Custom' },
 ];
 
@@ -63,12 +67,21 @@ export function RenderDialog() {
               </select>
               {st.resolution === 'custom'
                 ? <>
-                  <input type="number" min={16} max={8192} step={2} value={st.width} onChange={(e) => setRenderSettings({ width: Number(e.target.value) })} aria-label="Width" style={{ width: 72 }} />
+                  <input type="number" min={16} max={16384} step={2} value={st.width} onChange={(e) => setRenderSettings({ width: Number(e.target.value) })} aria-label="Width" style={{ width: 72 }} />
                   <span>×</span>
-                  <input type="number" min={16} max={8192} step={2} value={st.height} onChange={(e) => setRenderSettings({ height: Number(e.target.value) })} aria-label="Height" style={{ width: 72 }} />
+                  <input type="number" min={16} max={16384} step={2} value={st.height} onChange={(e) => setRenderSettings({ height: Number(e.target.value) })} aria-label="Height" style={{ width: 72 }} />
                   <span className="muted small">px</span>
                 </>
                 : <span className="num muted" data-no-i18n>{`${size.width} × ${size.height}`}</span>}
+            </dd>
+            <dt title="The file the image is saved as: PNG keeps every pixel (16 bit has finer gradients, for grading), JPEG is smaller">File</dt>
+            <dd className="row">
+              <select value={st.format} onChange={(e) => setRenderSettings({ format: e.target.value as StillFormat })} aria-label="File">
+                <option value="png8">PNG, 8 bit</option>
+                <option value="png16">PNG, 16 bit</option>
+                <option value="jpeg">JPEG</option>
+              </select>
+              {needsTiles(size.width, size.height, 16384, TILE_SIDE) && <span className="muted small">Large pictures are rendered in pieces and joined.</span>}
             </dd>
             <dt title="The picture refines sample by sample: it is done after so many, or after so long">Done after</dt>
             <dd className="row">
@@ -140,6 +153,7 @@ export function RenderDialog() {
         </div>
         <footer className="dialog-foot">
           {mode.phase === 'still' && mode.still && <span className="muted small" data-testid="render-progress">{`Image ${mode.still.width} × ${mode.still.height}: ${Math.round(mode.still.progress * 100)} %`}</span>}
+          <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'renderQueue' })} title="Several views rendered one after another, each saved as a file">Render queue…</button>
           <span className="grow" />
           {busy
             ? <button type="button" className="btn" onClick={() => api?.cancel()}>Stop</button>

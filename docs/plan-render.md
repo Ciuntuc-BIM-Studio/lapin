@@ -103,7 +103,7 @@ Platforma (deschisă, în toate edițiile) ține tot ce e randare: materialele P
 - **Fără dependență**: Lapin nu cheamă Blender; dacă îl găsește instalat, butonul „Open in Blender” îl pornește cu scriptul (ca „Open in …” de azi), altfel salvează fișierele și spune ce să faci.
 - **Teste**: GLB-ul are camerele, luminile cu unitățile lor, extensiile declarate; scriptul e verificat sintactic (Python 3.11, `ast.parse`) și, în CI, unde există Blender headless, rulat pe o scenă mică. **Ghid**: pagina „Send to Blender”.
 
-### S7. Panorame și video (mai târziu)
+### S7. Panorame și video (făcut 02.12.2026, decizia 978)
 
 Din `plan-visualisation.md` §3: panorame 360° (6 fețe → echirectangular 4K/8K, metadatele GPano), trasee de cameră (Catmull-Rom), video cadru cu cadru prin WebCodecs și un multiplexor MP4 al Lapin, time-lapse cu soarele. Toate refolosesc S5 (plăcile, coada) și S4 (urmărirea razelor pe cadru, cu denoise).
 

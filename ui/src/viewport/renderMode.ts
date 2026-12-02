@@ -7,6 +7,8 @@
 
 import { create } from 'zustand';
 import type { ResolutionChoice, TraceStats } from './pathTrace';
+import type { StillFormat, StillMeta } from './stillImage';
+import type { Shot } from './cameraPath';
 
 export interface RenderSettings {
   resolution: ResolutionChoice;
@@ -25,11 +27,13 @@ export interface RenderSettings {
   /** The exposure (EV over the automatic one) and the white balance: the view's (null, 'view') or the picture's own. */
   ev: number | null;
   wb: 'view' | 'auto' | number;
+  /** The file the picture is saved as (S5). */
+  format: StillFormat;
 }
 
 export const DEFAULT_SETTINGS: RenderSettings = {
   resolution: 'window', width: 1920, height: 1080, limit: 'samples', samples: 256, seconds: 120,
-  denoise: true, dof: false, fStop: 2.8, focus: 10, ev: null, wb: 'view',
+  denoise: true, dof: false, fStop: 2.8, focus: 10, ev: null, wb: 'view', format: 'png8',
 };
 
 /** The sample counts the dialog offers (64–4096, plan §S4). */
@@ -44,9 +48,9 @@ export function readSettings(raw: unknown): RenderSettings {
   const num = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d);
   const d = DEFAULT_SETTINGS;
   return {
-    resolution: (['window', '1080p', '4k', 'custom'] as const).includes(v.resolution as ResolutionChoice) ? v.resolution as ResolutionChoice : d.resolution,
-    width: Math.round(num(v.width, 16, 8192, d.width)),
-    height: Math.round(num(v.height, 16, 8192, d.height)),
+    resolution: (['window', '1080p', '4k', '8k', '16k', 'custom'] as const).includes(v.resolution as ResolutionChoice) ? v.resolution as ResolutionChoice : d.resolution,
+    width: Math.round(num(v.width, 16, 16384, d.width)),
+    height: Math.round(num(v.height, 16, 16384, d.height)),
     limit: v.limit === 'time' ? 'time' : 'samples',
     samples: Math.round(num(v.samples, 1, 16384, d.samples)),
     seconds: num(v.seconds, 5, 3600, d.seconds),
@@ -55,6 +59,7 @@ export function readSettings(raw: unknown): RenderSettings {
     fStop: num(v.fStop, 0.5, 64, d.fStop),
     focus: num(v.focus, 0.05, 10000, d.focus),
     ev: v.ev === null || v.ev === undefined ? null : num(v.ev, -6, 6, 0),
+    format: v.format === 'png16' || v.format === 'jpeg' ? v.format : 'png8',
     wb: v.wb === 'auto' ? 'auto' : typeof v.wb === 'number' && v.wb >= 1000 && v.wb <= 12000 ? v.wb : 'view',
   };
 }
@@ -90,11 +95,52 @@ export interface RenderMode {
 
 export const useRenderMode = create<RenderMode>(() => ({ on: false, phase: 'off', samples: 0, seconds: 0, stats: null, buildMs: 0, pickingFocus: false, still: null, error: null }));
 
-/** What the 3D view does for the dialog (set while a 3D view is open). */
+/** One still image to render (the dialog's, or a queue item's). */
+export interface StillJob {
+  width: number;
+  height: number;
+  limit: 'samples' | 'time';
+  samples: number;
+  seconds: number;
+  denoise: boolean;
+  format: StillFormat;
+  /** The view's name, for the file's metadata. */
+  view: string;
+  /** Not the picture the live view has already traced (a queue has changed the view). */
+  fresh?: boolean;
+  /** The side of a piece (px, margin included), for the tests: smaller than the GPU's, so a small picture is cut too. */
+  tileSide?: number;
+  /** Not the view's camera: this one (a panorama's face, a frame of a video; S7). */
+  shot?: Shot;
+  /** The sun's direction (towards it, a unit vector) instead of the view's, null for no sun; undefined: the view's. */
+  sun?: [number, number, number] | null;
+  /** The pixels (RGB, 8 bit, top row first) instead of a file: what a panorama and a video put together. */
+  raw?: boolean;
+  /** The same scene as the last picture (only the camera and the sun changed): the model is not built again. */
+  same?: boolean;
+}
+
+export interface StillResult {
+  bytes: Uint8Array;
+  width: number;
+  height: number;
+  format: StillFormat;
+  meta: StillMeta;
+  /** With `raw`: the picture's RGB pixels, top row first (and `bytes` is empty). */
+  raw?: Uint8Array;
+}
+
+/** What the 3D view does for the dialog and the queue (set while a 3D view is open). */
 export interface RenderApi {
-  /** A still image at the settings' size, saved as a PNG; the file's name, or null (cancelled, failed). */
+  /** Which 3D view this is (a saved view's id, else "3d"), so a queue knows the view it asked for is the one in front. */
+  readonly viewKey: string;
+  /** A still image at the settings' size, saved; the file's name, or null (cancelled, failed). */
   saveImage(): Promise<string | null>;
+  /** A still image rendered and written, not saved; null when stopped. */
+  render(job: StillJob): Promise<StillResult | null>;
   cancel(): void;
+  /** The view as it is drawn live from a camera, a size and a sun, read back (S7: a panorama's faces and a video's frames in the medium and realistic views). */
+  live(shot: Shot, options?: { sun?: [number, number, number] | null; square?: boolean }): { width: number; height: number; rgba: Uint8Array } | null;
   /** A still image rendered into memory (the PNG's bytes), not saved: the guide's scenes and the tests take it. */
   still(): Promise<Uint8Array | null>;
 }

@@ -29,15 +29,50 @@ Ce are o imagine randată și nu are vederea live:
 
 ![Dialogul Randează](shots/render-dialog.webp)
 
-- **Mărime**: a ferestrei, **1080p** (1920 lățime), **4K** (3840 lățime) sau una proprie, până la 8192 de pixeli pe latură; 1080p și 4K păstrează proporția vederii. Imaginea salvată e randată la mărimea aceea, oricare ar fi a ferestrei.
+- **Mărime**: a ferestrei, **1080p** (1920 lățime), **4K** (3840 lățime) **8K** (7680 lățime), **16K** (15360 lățime) sau una proprie, până la 16384 de pixeli pe latură; mărimile păstrează proporția vederii. Imaginea salvată e randată la mărimea aceea, oricare ar fi a ferestrei.
 - **Gata după**: atâtea **eșantioane** (64 până la 4096: mai multe dau o imagine mai curată, mai încet) sau după atâtea secunde.
 - **Elimină zgomotul** curăță ultimii purici. În vedere o face denoiserul Lapin, ghidat de culorile, normalele și adâncimea imaginii, ca muchiile, rosturile și texturile să rămână clare. O imagine salvată în aplicația desktop trece prin Intel Open Image Denoise, care vine cu Lapin; în browser, prin al Lapin.
 - **Adâncimea câmpului**: ce e aproape și ce e departe se înmoaie, ca printr-un obiectiv. **Alege în vedere** și clic pe ce trebuie să fie clar; **diafragma** spune cât de moale devine restul (f/1.4 mult, f/16 abia).
 - **Expunere** și **Balansul de alb**: ale vederii (Vedere → **Calitate afișare**) sau ale imaginii.
 
-**Salvează imaginea…** randează imaginea la mărimea ei și o salvează ca PNG. Cât se randează, vederea o arată venind, iar dialogul spune cât a ajuns (**Oprește** renunță).
+- **Fișier**: **PNG, 8 biți**, **PNG, 16 biți** (degradeuri mai fine, pentru corecția de culoare de după) sau **JPEG** (mai mic).
+
+**Salvează imaginea…** randează imaginea la mărimea ei și o salvează. Cât se randează, vederea o arată venind, iar dialogul spune cât a ajuns (**Oprește** renunță).
 
 Setările se păstrează pe acest calculator; nimic din ele nu intră în proiect.
+
+## Imagini statice
+
+**Orice mărime.** O imagine mai mare decât încape în placa video (8K, 16K, un tipar la 300 dpi) se randează pe bucăți: camera privește câte o parte din imagine, fiecare bucată își are eșantioanele și denoise-ul ei, iar bucățile se îmbină. Fiecare bucată se randează puțin mai mare decât partea păstrată, ca denoiserul să aibă vecini adevărați la margini și să nu se vadă nicio cusătură; diferă de la o bucată la alta doar granulația urmăritorului de raze, iar aceea e granulația întregii imagini. Progresul numără bucățile, iar o limită de timp se împarte între ele. Un JPEG are cel mult mărimea pânzei browserului; unde e prea mare, salvează un PNG.
+
+**Ce e în fișier.** Fiecare imagine spune ce este: proiectul, vederea, data și ora, soarele (ziua și ora lui, azimutul și altitudinea), mărimea și eșantioanele. Un PNG le păstrează ca texte, un JPEG ca un comentariu; orice program de imagini care arată textul unui fișier le arată.
+
+**Coada de randare.** Vedere → **Coada de randare** (sau **Coada de randare…** în dialogul Randează) listează vederile 3D ale proiectului. Bifează-le pe cele de randat și dă fiecăreia **mărimea** (1080p, 4K, 8K sau una proprie), **calitatea** (schiță 64 de eșantioane, normală 256, înaltă 1024) și **fișierul** ei. **Randează** aduce în față câte o vedere, una după alta, și îi salvează imaginea, numită după proiect, vedere și mărime, în dosarul ales (browserul le descarcă). Timpul de lângă fiecare vedere e estimat după ultima imagine randată pe acest calculator; până la prima, după viteza unui laptop recent.
+
+![Coada de randare](shots/render-queue.webp)
+
+O vedere care eșuează (placa video a rămas fără memorie, de pildă) e marcată **Eșuat** cu motivul, iar coada merge mai departe cu următoarea; rulată din nou, o ia de unde era: imaginile făcute nu se mai randează, cea eșuată se încearcă iar. **Oprește** renunță la imaginea în lucru și lasă restul în așteptare. Coada lucrează cât aplicația e deschisă și fereastra ei se vede (o fereastră minimizată sau ascunsă poate fi pusă în pauză de sistem).
+
+Lista cozii (vederile bifate, mărimile, calitățile și fișierele lor) se păstrează pe acest calculator.
+
+## Panorame
+
+View → **Panorama and video** (Panoramă și video), fila **Panoramă**. Lapin randează vederea 3D de șase ori din locul unde stă camera 3D (cele patru laturi, tavanul și podeaua, fiecare de 90°) și le îmbină într-o singură imagine de 360°, 4096 × 2048 sau 8192 × 4096, cu mijlocul imaginii pe direcția în care privește camera. Fișierul (JPEG sau PNG) poartă metadatele de sferă foto (GPano) de care au nevoie vizualizatoare ca Facebook, Google Photos, Windows și căștile VR ca să-l arate ca pe o sferă în care te uiți în jur.
+
+**Făcut prin** alege cum se randează fiecare față: **Urmărirea razelor** (același randor ca vederea Randare, cu eșantioanele alese și denoise-ul din Setările randării; fețele se randează pe bucăți ca o imagine statică mare, deci 8K se poate) sau **Vederea live** (vederea cum o desenează fereastra, mult mai repede; fețele ei sunt cât fereastra).
+
+## Video
+
+Fila **Video** randează câte o imagine pe cadru și le scrie ca **MP4 (H.264)**, codificat de codificatorul propriu al browserului sau, unde browserul nu are unul, ca imagini PNG numerotate (dialogul spune asta). Ce se mișcă se alege la **Se mișcă**:
+
+- **Traseu de cameră.** Pune vederea 3D unde începe video-ul și apasă **Adaugă o cheie din vedere**; mută vederea, adaugă următoarea cheie și tot așa. Fiecare cheie are timpul ei în secunde. Camera zboară lin (o curbă Catmull-Rom) prin chei, trecând prin fiecare la timpul ei, iar câmpul vizual o urmează. Pictograma camerei de lângă o cheie duce vederea la ea. Cheile se păstrează pe acest calculator, pentru fiecare vedere 3D.
+- **Soarele în time-lapse.** Camera rămâne unde e, iar soarele merge de la o zi și o oră la alta (aceeași zi de dimineață până seara, sau zilele unui anotimp la aceeași oră), în secundele date.
+
+Alege mărimea (720p, 1080p, 4K), cadrele pe secundă și, la urmărirea razelor, eșantioanele pe cadru; dialogul arată numărul de cadre și un timp aproximativ. **Oprește** renunță la video și nu scrie nimic. Fiecare panoramă și video făcut, sau eșuat, apare în [Coada de randare](#imagini-statice).
+
+Imaginile sunt ale celor ce arată vederea 3D (straturile, fazele și caseta de secțiune ei), iar modelul doar se citește: nimic din proiect nu se schimbă.
+
+![Dialogul Panoramă și video](shots/render-movie.webp)
 
 ## Noaptea
 
@@ -49,4 +84,4 @@ Pune o oră după apus în Vedere → **Soare și umbre**: cerul se întunecă, 
 
 O casă mică se randează la 1080p și 256 de eșantioane în aproximativ un minut pe un calculator recent; o cameră noaptea, unde lumina se reflectă mai mult, durează mai mult. Imaginea din vedere e randată la pixelii ecranului (pe un ecran de densitate mare, jumătate din pixelii lui fizici), ca să se limpezească mai repede; o imagine salvată e randată la mărimea ei întreagă.
 
-Cerul e al vederii: locul, ziua și ora proiectului. Un cer fotografiat (HDRI) vine într-o versiune următoare, ca și randarea pe plăci a imaginilor mai mari decât permite placa video și o coadă de vederi randate una după alta.
+Cerul e al vederii: locul, ziua și ora proiectului. Un cer fotografiat (HDRI) vine într-o versiune următoare.
