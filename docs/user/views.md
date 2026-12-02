@@ -268,6 +268,23 @@ The sun is the project’s: where it stands for the project’s place (Manage �
 
 ![Sun and shadows](shots/sun-dialog.webp)
 
+#### Sky and landscape
+
+In the Realistic view, and in its renders, the sky can have clouds and the horizon a landscape. Choose them under **Sky and landscape** in View → **Sun and shadows** (or in View → **Display quality** with Realistic chosen):
+
+- **Sky**: **Clear sky** (as before), **Scattered clouds**, **Cloudy**, **Overcast**, or **Own picture**. The clouds follow the sun: their sunlit sides are bright, their undersides grey, and the sun's disc dims behind them. They dim the sun's light too, so the shadows soften as the sky closes; an overcast sky leaves nearly none, and the exposure opens a little as a camera's would. The button beside the list draws other clouds of the same cover.
+- **Horizon**: **None**, **Hills**, **Forest edge** or **Mountains**, drawn by Lapin (the button beside the list draws another of the same kind), or **Own picture**. **Haze** fades the far ridges into the sky's colour; **Rotation** turns the landscape round the horizon.
+
+The landscape is far away: it stays put as you walk round the model, as real hills do. It is not part of the model: it cannot be selected, a section does not cut it, and exports, drawings and quantities leave it out. Your own picture can be a panorama (2 : 1 for a whole sky; 4 : 1 or wider for a landscape all round the horizon) or a photo, PNG or JPEG; a narrower photo is repeated round the horizon, mirrored so it joins itself, and its top fades into the sky. A landscape with its sky cut out (a transparent PNG) fits best. The pictures are kept in the project, and so is the choice, so everyone who opens the project sees the same sky; a project that never chose keeps the clear sky and no landscape. The reflections and the render show the same clouds and hills. Drawing, Medium and Diagram never show them.
+
+![Scattered clouds over the hills in the realistic view](shots/sky-scattered-hills.webp)
+
+![An overcast sky over a forest edge: soft light, nearly no shadows](shots/sky-overcast-forest.webp)
+
+![The same house rendered under scattered clouds, with mountains on the horizon](shots/sky-render.webp)
+
+![Sky and landscape in Sun and shadows](shots/sky-dialog.webp)
+
 A material with a **texture set** or maps of its own (Manage → **Materials** → Appearance, see [Texture sets](materials.md#texture-sets)) shows its relief, its glossy and matt parts and the shade in its joints in the Medium and Realistic views. A low sun along a wall shows it best: the mortar joints fall into shade and the bricks catch the light. The same wall, first with the brick texture Lapin draws by itself, then with the **Red brick** set:
 
 ![A brick wall under a low evening sun, with Lapin's drawn brick texture](shots/texture-wall-before.webp)

@@ -10966,6 +10966,132 @@ export const scenes = [
     },
   },
   {
+    // The sky and landscape (docs/plan-render.md, after S7): clouds over the realistic view and a landscape on its horizon,
+    // the project's (View → Sun and shadows), in the render too. LAPIN_SKY_SHOTS=<folder>: every sky and landscape, a
+    // render of each cover, and the frame times (with LAPIN_S3_SHOTS for measure()) written there, for a look.
+    id: 'sky-landscape',
+    touches: ['architecture'],
+    async run(t) {
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const settings = (patch) => t.page.evaluate(async (v) => (await import('/src/viewport/renderMode.ts')).setRenderSettings(v), patch);
+      const pose = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), p);
+      const sky = async (args) => { await t.cmd('project.setSky', args); await t.wait(1200); };
+      const SHOTS = process.env.LAPIN_SKY_SHOTS;
+      const save = async (name) => { if (SHOTS) await t.page.locator('[data-testid=view3d]').screenshot({ path: `${SHOTS}/${t.lang}-${name}.png` }); };
+      // Rendered until done (the render's own count, which starts again at 0: the view's corner keeps the last picture's).
+      const rendered = async (samples) => {
+        await t.page.locator('[data-testid=render-button]').click();
+        const t0 = Date.now();
+        while (Date.now() - t0 < 600_000) {
+          const n = await t.page.evaluate(async () => (await import('/src/viewport/renderMode.ts')).useRenderMode.getState().samples);
+          if (n >= samples) break;
+          await t.wait(500);
+        }
+        await t.wait(600);
+      };
+      const closeRender = async () => { await t.page.locator('[data-testid=render-chip] .mode-close').click(); await t.wait(500); };
+      try {
+        await t.fresh();
+        await house(t);
+        await t.wait(1000);
+        await t.ui({ view: '3d', keyPlan: false });
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 17 }));
+        await profile('realistic');
+        await settings({ samples: 64, limit: 'samples', denoise: true, dof: false, ev: null, wb: 'view', resolution: 'window' });
+        // From the south-east, the eye a little above the ground: the house against the sky and the horizon.
+        await pose({ azimuth: -0.75, pitch: -0.06, distance: 24, target: { x: 6, y: 4, z: 3.2 } });
+        await t.wait(2000);
+        const chosen = () => t.page.evaluate(async () => (await import('/src/viewport/skyScene.ts')).skySettingsOf((await import('/src/engine/session.ts')).useSession.getState().nodes));
+        t.expect((await chosen()).clouds === 'clear' && (await chosen()).landscape === 'none', 'a project that never chose has the clear sky and no landscape');
+        if (SHOTS) {
+          await measure(t, 'clear, no landscape');
+          await save('clear-none');
+          for (const [clouds, landscape] of [['scattered', 'none'], ['scattered', 'hills'], ['cloudy', 'forest'], ['overcast', 'mountains'], ['clear', 'mountains'], ['cloudy', 'hills']]) {
+            await sky({ clouds, landscape });
+            await measure(t, `${clouds}, ${landscape}`);
+            await save(`${clouds}-${landscape}`);
+          }
+          // The sun low (19:30), and the clouds' bake timed.
+          await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ hour: 19.75 }));
+          await sky({ clouds: 'scattered', landscape: 'hills' });
+          await t.wait(800);
+          await save('scattered-hills-evening');
+          const bake = await t.page.evaluate(async () => (await import('/src/viewport/clouds.ts')).timeBakes((await import('/src/viewport/skyScene.ts')).CLOUD_LOOKS.cloudy));
+          (await import('node:fs')).appendFileSync(`${SHOTS}/measure.txt`, `${t.lang} clouds' bake (2048 px, read back): ${bake.join(', ')} ms\n`);
+          await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ hour: 22.5 }));
+          await t.wait(1500);
+          await save('scattered-hills-night');
+          await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ hour: 17 }));
+          // Round the horizon (the landscape's ends meet in one of these: no seam), the eye level with it.
+          await sky({ clouds: 'cloudy', landscape: 'mountains' });
+          for (const [i, az] of [0, Math.PI / 2, Math.PI, -Math.PI / 2].entries()) {
+            await pose({ azimuth: az, pitch: -0.01, distance: 60, target: { x: 6, y: 4, z: 2 } });
+            await t.wait(700);
+            await save(`round-${i}`);
+          }
+          // Pictures of one's own: a landscape strip (a transparent PNG, 3 : 1, a dark ridge on it: mirrored round) and a sky
+          // panorama (2 : 1, a gradient with soft blobs), made here on a canvas and brought into the project as a user would.
+          const own = await t.page.evaluate(async () => {
+            const { execute } = await import('/src/engine/session.ts');
+            const png = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png').split(',')[1]; };
+            const strip = png(1536, 512, (g, w, h) => {
+              g.fillStyle = '#4d6b3a'; g.beginPath(); g.moveTo(0, h);
+              for (let x = 0; x <= w; x += 8) g.lineTo(x, h * 0.55 - 60 * Math.sin(x / 90) - 25 * Math.sin(x / 23));
+              g.lineTo(w, h); g.fill();
+              g.fillStyle = '#7d5a3c'; g.fillRect(w * 0.4, h * 0.6, 120, 90);
+            });
+            const panorama = png(2048, 1024, (g, w, h) => {
+              const grad = g.createLinearGradient(0, 0, 0, h / 2); grad.addColorStop(0, '#3d6fb0'); grad.addColorStop(1, '#cfe0f0');
+              g.fillStyle = grad; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#8a8a70'; g.fillRect(0, h / 2, w, h / 2);
+              g.fillStyle = 'rgba(255,255,255,0.85)';
+              for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse((i * 211) % w, 120 + ((i * 97) % 330), 70, 22, 0, 0, Math.PI * 2); g.fill(); }
+            });
+            const a = await execute('image.add', { name: 'strip.png', mime: 'image/png', data: strip });
+            const b = await execute('image.add', { name: 'sky.png', mime: 'image/png', data: panorama });
+            return [a?.id, b?.id];
+          });
+          await sky({ clouds: 'clear', landscape: 'image', landscapeImage: own[0] });
+          await t.wait(800);
+          await save('own-landscape');
+          await sky({ clouds: 'image', skyImage: own[1], landscape: 'hills' });
+          await t.wait(800);
+          await save('own-sky');
+          await sky({ clouds: 'scattered', landscape: 'hills', skyImage: null, landscapeImage: null });
+          // Looking up: the clouds overhead.
+          await pose({ azimuth: -0.75, pitch: 0.5, distance: 24, target: { x: 6, y: 4, z: 3.2 } });
+          await t.wait(1500);
+          await save('scattered-up');
+          await pose({ azimuth: -0.75, pitch: -0.06, distance: 24, target: { x: 6, y: 4, z: 3.2 } });
+          for (const [clouds, landscape] of [['clear', 'none'], ['clear', 'hills'], ['scattered', 'hills'], ['cloudy', 'mountains'], ['overcast', 'forest']]) {
+            await sky({ clouds, landscape });
+            await rendered(64);
+            await save(`render-${clouds}-${landscape}`);
+            await closeRender();
+          }
+        }
+        // The guide's pictures: scattered clouds over the hills, live and rendered; the dialog.
+        await sky({ clouds: 'scattered', landscape: 'hills', haze: 0.5 });
+        t.expect((await chosen()).clouds === 'scattered', 'the project keeps its clouds');
+        await t.shot('sky-scattered-hills', { of: '[data-testid=view3d]', pad: 0 });
+        await sky({ clouds: 'overcast', landscape: 'forest' });
+        await t.shot('sky-overcast-forest', { of: '[data-testid=view3d]', pad: 0 });
+        await sky({ clouds: 'scattered', landscape: 'mountains' });
+        await rendered(64);
+        await t.shot('sky-render', { of: '[data-testid=view3d]', pad: 0 });
+        await closeRender();
+        await t.ui({ dialog: 'sun' });
+        await t.page.waitForSelector('[data-testid=sky-fields]');
+        await t.wait(400);
+        await t.shot('sky-dialog', { of: '[data-testid=sky-fields]', pad: 8 });
+        await t.ui({ dialog: null });
+      } finally {
+        await t.cmd('project.setSky', { clouds: 'clear', landscape: 'none' }).catch(() => undefined);
+        await profile('drawing');
+      }
+    },
+  },
+  {
     // Still images (docs/plan-render.md, S5): a picture rendered whole and again in pieces (the camera seen through
     // setViewOffset, each piece with its own samples and denoise, a margin around it) must be the same picture apart from the
     // tracer's noise; a 16-bit PNG, a JPEG, the metadata in the files; the Render queue's dialog.
