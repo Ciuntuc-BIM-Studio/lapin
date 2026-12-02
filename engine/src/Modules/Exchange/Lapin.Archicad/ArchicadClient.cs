@@ -31,7 +31,8 @@ public sealed class HttpTransport : IArchicadTransport
         {
             using var res = Http.Send(req, cts.Token);
             using var s = res.Content.ReadAsStream(cts.Token);
-            return JsonNode.Parse(s) as JsonObject;
+            using var reader = new StreamReader(s, Encoding.UTF8);
+            return JsonNode.Parse(FillEmptyValues(reader.ReadToEnd())) as JsonObject;
         }
         catch (HttpRequestException) { return null; }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -39,6 +40,40 @@ public sealed class HttpTransport : IArchicadTransport
             throw new CommandException($"Archicad (port {port}) did not answer within {timeout.TotalSeconds:0} s.");
         }
         catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Tapir writes a number it cannot express (a complex-profile beam's width and height, measured on Archicad 25 build 5010 with
+    /// Tapir 2.0.2) as nothing at all: <c>"width":,</c>. That is not JSON, so the whole answer was lost and the receive stopped with
+    /// "Archicad no longer answers". Outside strings, a member with no value becomes <c>null</c>: the element then has no such
+    /// number, as when Archicad omits it, and is read from its body or kept as a reference like any other.
+    /// </summary>
+    internal static string FillEmptyValues(string json)
+    {
+        StringBuilder? b = null;   // made only when a member has no value: the usual answer is returned as it came
+        var copied = 0;
+        var inString = false;
+        for (var i = 0; i < json.Length; i++)
+        {
+            var c = json[i];
+            if (inString)
+            {
+                if (c == '\\') i++;
+                else if (c == '"') inString = false;
+                continue;
+            }
+            if (c == '"') { inString = true; continue; }
+            if (c != ':') continue;
+            var j = i + 1;
+            while (j < json.Length && char.IsWhiteSpace(json[j])) j++;
+            if (j < json.Length && json[j] is ',' or '}' or ']')
+            {
+                b ??= new StringBuilder(json.Length + 64);
+                b.Append(json, copied, i + 1 - copied).Append("null");
+                copied = i + 1;
+            }
+        }
+        return b == null ? json : b.Append(json, copied, json.Length - copied).ToString();
     }
 }
 
@@ -154,7 +189,12 @@ public sealed class ArchicadClient(IArchicadTransport transport, int port)
         for (var p = FirstPort; p <= LastPort; p++)
         {
             ct.ThrowIfCancellationRequested();
-            var alive = transport.Post(p, new JsonObject { ["command"] = "API.IsAlive" }, TimeSpan.FromSeconds(2), ct);
+            // A free port refuses at once on macOS and Linux, but on Windows the refusal of 127.0.0.1 takes about 2 s, longer than the
+            // 1 s connect timeout: that was reported as "did not answer" and ended the search at the first free port (19724 with
+            // one Archicad on 19723). A port that does not answer here is a port with no Archicad: go on to the next.
+            JsonObject? alive;
+            try { alive = transport.Post(p, new JsonObject { ["command"] = "API.IsAlive" }, TimeSpan.FromSeconds(2), ct); }
+            catch (CommandException) { continue; }
             // A dialog open in Archicad: even API.IsAlive answers 4001 (measured on Archicad 29): it is there, busy.
             if ((string?)alive?["error"]?["message"] is { } refused && Busy(refused)) { o.Add(new(p, null, null, null, null, false, false, BusyText(refused))); continue; }
             if (alive?["result"]?["isAlive"] is not JsonValue v || !v.TryGetValue<bool>(out var yes) || !yes) continue;
