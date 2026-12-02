@@ -280,6 +280,7 @@ public static class ArchicadRecognition
                 if (!checks[i].Measured || checks[i].Pass) continue;
                 var (id, _, _, saved) = gated[i];
                 edit.Remove(id);
+                ForeignMesh.RemoveSketches(edit, id);
                 foreach (var s in saved)
                 {
                     if (m.Get(s.E.Id) != null) edit.Remove(s.E.Id);

@@ -48,6 +48,15 @@ public sealed record ForeignMesh(IReadOnlyList<ForeignMeshPiece> Pieces, Vec2 At
     /// that makes solids of meshes (Studio); its own IFC class is <see cref="ExportAs"/>.
     /// </summary>
     public const string SolidClass = "LapinForeignSolid";
+
+    /// <summary>The attribute marking what a recogniser drew for a native element (a solid's profile and holes, decision 986): its id.</summary>
+    public const string SketchOfKey = "sketchOf";
+
+    /// <summary>What was drawn for <paramref name="ownerId"/> (<see cref="SketchOfKey"/>), removed with it when an import takes it back.</summary>
+    public static void RemoveSketches(IEdit edit, string ownerId)
+    {
+        foreach (var e in edit.Model.OfClass(IfcClass.Annotation).Where(x => x.Str(SketchOfKey) == ownerId).ToList()) edit.Remove(e.Id);
+    }
 }
 
 public sealed record ForeignMeshPiece(string Slot, IReadOnlyList<Vec3> Vertices, IReadOnlyList<(int A, int B, int C)> Triangles);

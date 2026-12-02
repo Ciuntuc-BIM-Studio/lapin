@@ -292,6 +292,7 @@ public static class ArchicadReceive
                 if (m.Get(e.Id) != null)
                 {
                     edit.Remove(e.Id);
+                    ForeignMesh.RemoveSketches(edit, e.Id);
                     if (el == null) removed++;
                 }
         }
