@@ -131,6 +131,7 @@ export async function runQueue(items: readonly QueueItem[], hooks: RunHooks): Pr
 
 /** The file's name: the project, the view and the size, with what a file system will not take left out. */
 export function stillFileName(project: string, view: string, width: number, height: number, ext: string): string {
+  // eslint-disable-next-line no-control-regex -- control characters are exactly what a file name must not hold
   const clean = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
   return `${[clean(project), clean(view)].filter(Boolean).join(' - ') || 'render'} ${width}x${height}.${ext}`;
 }

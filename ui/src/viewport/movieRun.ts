@@ -209,8 +209,7 @@ async function mp4Encoder(width: number, height: number, fps: number): Promise<E
   const w = globalThis as unknown as { VideoEncoder?: typeof VideoEncoder; VideoFrame?: typeof VideoFrame };
   if (!w.VideoEncoder || !w.VideoFrame) return null;
   const config: VideoEncoderConfig = { codec: avcCodecFor(width, height), width, height, framerate: fps, bitrate: Math.round(Math.min(60e6, Math.max(4e6, width * height * fps * 0.12))), avc: { format: 'avc' }, latencyMode: 'quality' };
-  let supported = false;
-  try { supported = Boolean((await w.VideoEncoder.isConfigSupported(config)).supported); } catch { supported = false; }
+  const supported = await w.VideoEncoder.isConfigSupported(config).then(r => Boolean(r.supported), () => false);
   if (!supported) return null;
   const muxer = new Mp4Writer(width, height, fps);
   let failure: Error | null = null;
