@@ -39,6 +39,10 @@ public sealed record ArchicadElement(string Guid, string Type, int Floor, int La
 
     /// <summary>A door's or window's GDL parameters asked for (<see cref="ArchicadGdl.Names"/>, decision 973): name → value; null when not read.</summary>
     public JsonObject? Gdl { get; init; }
+
+    /// <summary>The IFC class of its type object as Archicad maps it (<c>typeObjectIFCType</c>: IfcLightFixtureType for a lamp Archicad
+    /// gives as IFC2x3's IfcFlowTerminal); null when it has none.</summary>
+    public string? IfcTypeObject { get; init; }
 }
 
 /// <summary>Where a read came from: the port, the project's name (null: untitled), Archicad's version and Tapir's.</summary>
@@ -295,7 +299,7 @@ public static class ArchicadRead
             var hash = Hashes.Sha256Hex(string.Join("\n", type, d.ToJsonString(), geometry[i]?.ToJsonString() ?? "", ids?.ToJsonString() ?? "", ifc.ToJsonString(), props.ToJsonString(),
                 string.Join(";", cls.Select(x => x.Item1 + ":" + x.Item2))) + (drawing.Dimensions.TryGetValue(guid, out var dimension) ? "\n" + dimension.ToJsonString() : ""))[..32];
             elements.Add(new ArchicadElement(guid, type, (int)(Json.Number(d["floorIndex"]) ?? 0), (int)(Json.Number(d["layerIndex"]) ?? 0), (string?)d["id"] ?? "", (JsonObject)det.DeepClone(),
-                bodies[i], (string?)ids?["ifcId"], (string?)ids?["externalIFCId"], (string?)ifcTypes[i]?["ifcType"], ifc, props, cls, hash) { Gdl = gdl.GetValueOrDefault(guid) });
+                bodies[i], (string?)ids?["ifcId"], (string?)ids?["externalIFCId"], (string?)ifcTypes[i]?["ifcType"], ifc, props, cls, hash) { Gdl = gdl.GetValueOrDefault(guid), IfcTypeObject = (string?)ifcTypes[i]?["typeObjectIFCType"] is { Length: > 0 } to ? to : null });
         }
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {

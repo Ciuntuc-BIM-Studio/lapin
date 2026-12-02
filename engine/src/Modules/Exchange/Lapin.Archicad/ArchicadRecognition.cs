@@ -40,7 +40,7 @@ public static class ArchicadRecognition
     /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
     /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
     /// </summary>
-    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall", "Stair", "Railing", "Morph"];
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "Lamp", "CurtainWall", "Stair", "Railing", "Morph"];
 
     /// <summary>
     /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
@@ -173,6 +173,8 @@ public static class ArchicadRecognition
                     case "Roof": built = ArchicadForeign.Roof(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     // An object (AC2, decision 975): a piece of the product's furniture of a model made from its body, where a module makes one.
                     case "Object": built = ArchicadForeign.Object(a, el, id, storeyId, shift); break;
+                    // A lamp is a library part as an object is (AC6): furniture of a model of its body, exported as Archicad's class.
+                    case "Lamp": built = ArchicadForeign.Object(a, el, id, storeyId, shift); break;
                     // A curtain wall (AC3, decision 979): Lapin's of its grid, frames and panels.
                     case "CurtainWall": built = ArchicadForeign.CurtainWall(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     // A stair (AC3, decision 981): Lapin's straight concrete stair, clad as Archicad's.
@@ -256,6 +258,8 @@ public static class ArchicadRecognition
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var checks = new List<FidelityCheck>();
+            var cutters = services.Get<ICutters>();
+            var booleans = services.Get<ISolidBooleans>();
             foreach (var (id, cls, body, _) in gated)
             {
                 if (m.Get(id) is not { } native) { checks.Add(new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element", null, "archicad")); continue; }
@@ -274,8 +278,18 @@ public static class ArchicadRecognition
                 else if (cls == "IfcRailing" && native.Attrs["points"] is System.Text.Json.Nodes.JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
                     checks.Add(RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad"));
                 else
-                checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
-                    source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet));
+                {
+                    var check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
+                        source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet);
+                    // As the IFC gate does (docs/spec-ifc.md, the fidelity gate): one that differs measured again against Archicad's body cut
+                    // as the project's cut order cuts the native element (a roof over a wall's skins, a slab over a wall's head), the model
+                    // counting what two elements share once, in the one ranked higher (AC6).
+                    if (!check.Pass && check.Measured && cutters != null && booleans != null
+                        && RecognitionFidelity.CutAsNative(native, m, body, cutters, booleans) is var cut && !ReferenceEquals(cut, body))
+                        check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, cut, nativeMeshes, gate,
+                            source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet);
+                    checks.Add(check);
+                }
             }
             checks = RecognitionFidelity.Settle(checks, gate);
             for (var i = 0; i < checks.Count && gate.Enforcing; i++)

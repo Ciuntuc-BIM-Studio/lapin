@@ -456,6 +456,21 @@ public static partial class Walls
                 }).OfType<GeometryPart>().ToList();
             }
         }
+        // Its own top planes, as a file gives them (AC6): cut under each, across its thickness too.
+        if (WallTopPlanes.Of(wall) is { } topPlanes)
+        {
+            if (booleans == null) problems.Add("The wall's top planes need the boolean library (manifold), missing here: the wall keeps its height.");
+            else
+            {
+                var aboves = topPlanes.Select(p => WallTopPlanes.Above(p, Start(wall), axisDir, (End(wall) - Start(wall)).Length, z, yMin, yMax, z + built + 1)).OfType<Solid>().ToList();
+                if (aboves.Count > 0)
+                    parts = parts.Select(part =>
+                    {
+                        try { return booleans.Difference(part.Solid, aboves, part.Solid.Tag) is { } cut && Measure.Volume(cut) > 1e-9 ? part with { Solid = cut } : null; }
+                        catch (InvalidOperationException ex) { problems.Add($"{part.Name}: its top planes could not be cut ({ex.Message})."); return part; }
+                    }).OfType<GeometryPart>().ToList();
+            }
+        }
         parts = CutPriorities.Apply(wall, m, services, parts, problems);
         // The layers going on into the floors' layers ranked under them (the forum's topic #30): added after the cut priorities, which
         // would take them out again (the floor outranks the wall); the floor takes the same pieces out of its own layers.

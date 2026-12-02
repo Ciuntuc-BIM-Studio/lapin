@@ -86,6 +86,73 @@ public sealed class ArchicadNativeTypesTests(ITestOutputHelper output)
         Assert.True((bool)CheckOf(res, wall.Id)!["pass"]!);
     }
 
+    /// <summary>A body of the given points and faces (each anticlockwise seen from outside), as Archicad's 3D gives one.</summary>
+    static JsonObject Body(IReadOnlyList<Vec3> v, params int[][] faces)
+    {
+        JsonObject V(Vec3 p) => new() { ["x"] = p.X, ["y"] = p.Y, ["z"] = p.Z };
+        return new JsonObject
+        {
+            ["bodies"] = new JsonArray(new JsonObject
+            {
+                ["vertices"] = new JsonArray([.. v.Select(p => (JsonNode)V(p))]),
+                ["polygons"] = new JsonArray([.. faces.Select(f => (JsonNode)new JsonObject { ["vertexIds"] = new JsonArray([.. f.Select(i => (JsonNode)i)]) })]),
+            }),
+        };
+    }
+
+    /// <summary>
+    /// A wall Archicad trims under a roof (AC6): its top sloping across it, lower than its height says. It comes native with its own
+    /// top plane, cut across its thickness as the body is.
+    /// </summary>
+    [Fact]
+    public void A_wall_trimmed_across_its_thickness_comes_native_with_its_top_plane()
+    {
+        var answers = ArchicadAnswers.Demo();
+        var d = WallDetails(answers, new Vec2(0, 70), new Vec2(5, 70));
+        d["height"] = 3.5;
+        // 0.3 thick about its reference line; its top 3.2 m on the south face, 3.0 m on the north.
+        List<Vec2> plan = [new(0, 69.85), new(5, 69.85), new(5, 70.15), new(0, 70.15)];
+        answers.Add("66666666-2222-3333-4444-555555555555", "Wall", 0, d, Loft([.. plan.Select(p => p.At(0))], [.. plan.Select(p => p.At(p.Y < 70 ? 3.2 : 3.0))]), "1666666666666666666666", "IfcWall");
+        var f = Project(answers);
+        var res = Receive(f);
+        var wall = f.Model.Get("1666666666666666666666")!;
+        output.WriteLine(CheckOf(res, wall.Id)?.ToJsonString() ?? (string?)((JsonObject)wall.Attrs[ArchicadReceive.Key]!)["why"]);
+        Assert.False(StoredBodies.Has(wall), (string?)((JsonObject)wall.Attrs[ArchicadReceive.Key]!)["why"]);
+        Assert.Single(WallTopPlanes.Of(wall)!);
+        Assert.Equal(3.5, wall.Num("height"), 9);
+        var check = CheckOf(res, wall.Id)!;
+        Assert.True((bool)check["pass"]!);
+        Assert.Equal(0, (double)check["boxMm"]!, 1);
+    }
+
+    /// <summary>A gable wall (AC6): two planes rising from its ends to the ridge over its middle, each over its own half.</summary>
+    [Fact]
+    public void A_gable_wall_comes_native_with_its_two_top_planes()
+    {
+        var answers = ArchicadAnswers.Demo();
+        var d = WallDetails(answers, new Vec2(0, 80), new Vec2(6, 80));
+        d["height"] = 5.0;
+        // 3 m at its ends, 4.5 m at the ridge over x = 3; south face y = 79.85, north 80.15.
+        List<Vec3> v =
+        [
+            new(0, 79.85, 0), new(6, 79.85, 0), new(6, 80.15, 0), new(0, 80.15, 0),
+            new(0, 79.85, 3), new(3, 79.85, 4.5), new(6, 79.85, 3), new(6, 80.15, 3), new(3, 80.15, 4.5), new(0, 80.15, 3),
+        ];
+        var body = Body(v, [0, 3, 2, 1], [0, 1, 6, 5, 4], [1, 2, 7, 6], [2, 3, 9, 8, 7], [3, 0, 4, 9], [4, 5, 8, 9], [5, 6, 7, 8]);
+        answers.Add("77777777-2222-3333-4444-555555555555", "Wall", 0, d, body, "1777777777777777777777", "IfcWall");
+        var f = Project(answers);
+        var res = Receive(f);
+        var wall = f.Model.Get("1777777777777777777777")!;
+        output.WriteLine(CheckOf(res, wall.Id)?.ToJsonString() ?? (string?)((JsonObject)wall.Attrs[ArchicadReceive.Key]!)["why"]);
+        Assert.False(StoredBodies.Has(wall), (string?)((JsonObject)wall.Attrs[ArchicadReceive.Key]!)["why"]);
+        Assert.Equal(2, WallTopPlanes.Of(wall)!.Count);
+        Assert.True((bool)CheckOf(res, wall.Id)!["pass"]!);
+        // Its body's top: the ridge over the middle, 3 m at the ends.
+        var top = Lapin.Ifc.RecognitionFidelity.Meshes(Lapin.Ifc.RecognitionFidelity.NativeGeometry(wall, f.Model, f.Session.Catalog)).SelectMany(m => m.V).ToList();
+        Assert.Equal(4.5, top.Max(p => p.Z), 6);
+        Assert.Equal(3.0, top.Where(p => p.X < 1e-6).Max(p => p.Z), 6);
+    }
+
     [Fact]
     public void A_slanted_wall_comes_native_leaning_as_its_body_does()
     {
@@ -361,5 +428,41 @@ public sealed class ArchicadNativeTypesTests(ITestOutputHelper output)
         var a = args ?? new JsonObject();
         a["port"] ??= ArchicadClient.FirstPort;
         return (JsonObject)f.Run(command, a)!;
+    }
+
+    /// <summary>
+    /// Archicad's origin of a column is its centre whatever its anchor (AC6, measured on Hillside House: a footing anchored at its
+    /// corner, its body centred on the origin): the demo's columns anchored otherwise come in native where they stood.
+    /// </summary>
+    [Fact]
+    public void A_columns_anchor_does_not_move_it()
+    {
+        static Dictionary<string, (string? Recognition, double[] Box)> Columns(ArchicadAnswers answers)
+        {
+            var f = Project(answers);
+            Receive(f);
+            return f.Model.OfClass(IfcClass.Column).ToDictionary(c => c.Id, c =>
+            {
+                var meta = (JsonObject)c.Attrs[ArchicadReceive.Key]!;
+                var b = Lapin.Ifc.RecognitionFidelity.Meshes(Lapin.Ifc.RecognitionFidelity.NativeGeometry(c, f.Model, f.Session.Catalog)).SelectMany(m => m.V).ToList();
+                return ((string?)meta["recognition"], new[] { b.Min(v => v.X), b.Min(v => v.Y), b.Max(v => v.X), b.Max(v => v.Y) });
+            });
+        }
+        var centred = Columns(ArchicadAnswers.Demo());
+        var answers = ArchicadAnswers.Demo();
+        var anchored = 0;
+        foreach (var d in answers.Details.OfType<JsonObject>().Where(d => (string?)d["type"] == "Column"))
+        {
+            d["details"]!["coreAnchor"] = anchored++ % 2 == 0 ? "BottomLeft" : "TopRight";
+        }
+        Assert.True(anchored > 0);
+        var moved = Columns(answers);
+        Assert.Equal(centred.Keys.Order(), moved.Keys.Order());
+        foreach (var (id, c) in moved)
+        {
+            output.WriteLine($"{id}: {c.Recognition} {string.Join(", ", c.Box.Select(x => x.ToString("0.###")))}");
+            Assert.Equal("native", c.Recognition);
+            for (var k = 0; k < 4; k++) Assert.Equal(centred[id].Box[k], c.Box[k], 6);
+        }
     }
 }

@@ -494,6 +494,17 @@ public sealed class ForeignElements : IIfcRecognizer
         // A top the file keeps flat stays so under whatever is over it (an imported roof, a slab): rising to it, or cut by it, is not the file's wall.
         if (flatTop) wallAttrs["roofTop"] = "none";
         if (topProfile != null) wallAttrs[WallTops.TopProfileKey] = WallTops.ProfileJson(topProfile);
+        // Its top planes as its program gives them (Archicad's wall trimmed under a roof, AC6: a point, the normal out of its top, and
+        // the stretch it covers along and across the file's axis, null where it runs on past the wall), in its frame.
+        if (e.Intent?[WallTopPlanes.Key] is JsonArray givenPlanes && e.Axis is { Count: >= 2 } fileAxis)
+        {
+            var (af, at) = (P(fileAxis[0]), P(fileAxis[^1]));
+            var ownPlanes = WallTopPlanes.FromWorld(givenPlanes.OfType<JsonArray>().Where(x => x.Count == 10).Select(x =>
+                (new Vec3(Json.Number(x[0]) ?? 0, Json.Number(x[1]) ?? 0, Json.Number(x[2]) ?? 0), new Vec3(Json.Number(x[3]) ?? 0, Json.Number(x[4]) ?? 0, Json.Number(x[5]) ?? 0),
+                    Json.Number(x[6]), Json.Number(x[7]), Json.Number(x[8]), Json.Number(x[9]))),
+                af, (at - af).Normalized(), start, (end - start).Normalized(), baseZ);
+            if (ownPlanes.Count > 0) wallAttrs[WallTopPlanes.Key] = WallTopPlanes.ToJson(ownPlanes);
+        }
         if (layerEnds != null) wallAttrs[Walls.LayerEndsKey] = new JsonArray([.. layerEnds.Select(x => (JsonNode)new JsonArray([.. x.Select(v => (JsonNode)v)]))]);
         if (lean is { } leans && Math.Abs(leans) > 1e-9) wallAttrs[WallLean.Key] = leans;
         if (rise is { } arcRise) wallAttrs[PathCurve.Key] = Math.Round(arcRise, 9);

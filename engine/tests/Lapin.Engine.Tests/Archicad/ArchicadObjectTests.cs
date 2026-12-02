@@ -61,4 +61,27 @@ public sealed class ArchicadObjectTests(ITestOutputHelper output)
         Assert.Empty(f.Model.OfClass(FurnitureModule.Class));
         Assert.Equal(8, f.Model.Entities.Count(e => e.Attrs[ArchicadReceive.Key] is JsonObject m && (string?)m["type"] == "Object" && (string?)m["recognition"] == "reference"));
     }
+
+    /// <summary>
+    /// A lamp is a library part as an object is (AC6, Hillside House's 44 lamps): Lapin's furniture of a model of its body, exported as
+    /// IFC4's IfcLightFixture where Archicad gives IFC2x3's IfcFlowTerminal of an IfcLightFixtureType. Made here of the fixture's bed.
+    /// </summary>
+    [Fact]
+    public void A_lamp_comes_in_as_furniture_exported_as_a_light_fixture()
+    {
+        var answers = ArchicadAnswers.Load("objects");
+        var bed = answers.Details.OfType<JsonObject>().First(d => (string?)d["details"]?["libPart"]?["name"] is { } n && n.StartsWith("Bed", StringComparison.Ordinal));
+        bed["type"] = "Lamp";
+        var guid = (string)answers.All[answers.Details.IndexOf(bed)]!["elementId"]!["guid"]!;
+        var ifcType = (JsonObject)answers.List("GetIFCTypeOfElements", "elementIFCTypes")[answers.KeepIndex(guid)]!;
+        ifcType["ifcType"] = "IfcFlowTerminal";
+        ifcType["typeObjectIFCType"] = "IfcLightFixtureType";
+        var f = new Fixture(new ArchitectureModule(), new StructureModule(), new FurnitureModule(), new ArchicadModule(answers.Transport()));
+        f.Run("archicad.receive", new JsonObject { ["port"] = ArchicadClient.FirstPort });
+        var lamp = f.Model.Entities.Single(e => e.Attrs[ArchicadReceive.Key] is JsonObject m && (string?)m["guid"] == guid);
+        Assert.Equal(FurnitureModule.Class, lamp.Class);
+        Assert.Equal("native", (string?)((JsonObject)lamp.Attrs[ArchicadReceive.Key]!)["recognition"]);
+        Assert.Equal("IfcLightFixture", lamp.Str("exportAs"));
+        Assert.Equal(8, f.Model.OfClass(FurnitureModule.Class).Count());
+    }
 }

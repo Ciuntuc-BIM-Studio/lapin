@@ -203,7 +203,7 @@ public static class ArchicadReceive
             ["beams"] = taken.Count(e => e.Type == "Beam"), ["openings"] = taken.Count(IsFill), ["zones"] = taken.Count(e => e.Type == "Zone"),
             ["roofs"] = taken.Count(e => e.Type == "Roof"),
             // AC2 and AC3 (decisions 975, 979, 981, 982, 985): objects, curtain walls, stairs, railings and morphs offered too.
-            ["objects"] = taken.Count(e => e.Type == "Object"), ["curtainWalls"] = taken.Count(e => e.Type == "CurtainWall"), ["stairs"] = taken.Count(e => e.Type == "Stair"), ["railings"] = taken.Count(e => e.Type == "Railing"), ["morphs"] = taken.Count(e => e.Type == "Morph"),
+            ["objects"] = taken.Count(e => e.Type is "Object" or "Lamp"), ["curtainWalls"] = taken.Count(e => e.Type == "CurtainWall"), ["stairs"] = taken.Count(e => e.Type == "Stair"), ["railings"] = taken.Count(e => e.Type == "Railing"), ["morphs"] = taken.Count(e => e.Type == "Morph"),
         };
         var drawn = taken.Count(ArchicadDrawing.Is);
         var candidates = taken.Count(e => ArchicadRecognition.Offered.Contains(e.Type) || IsFill(e)) + drawn;
@@ -414,9 +414,15 @@ public static class ArchicadReceive
         };
     }
 
-    /// <summary>The class a reference stands for: Archicad's IFC type for it (IfcWallStandardCase read as IfcWall), else a proxy.</summary>
+    /// <summary>
+    /// The class a reference stands for: Archicad's IFC type for it (IfcWallStandardCase read as IfcWall; IFC2x3's generic distribution
+    /// classes as their type's IFC4 class, IfcFlowTerminal of an IfcLightFixtureType an IfcLightFixture), else a proxy.
+    /// </summary>
     public static string ClassOf(ArchicadElement e) => e.IfcType switch
     {
+        "IfcFlowTerminal" or "IfcFlowSegment" or "IfcFlowFitting" or "IfcFlowController" or "IfcFlowMovingDevice" or "IfcFlowStorageDevice"
+            or "IfcFlowTreatmentDevice" or "IfcEnergyConversionDevice" or "IfcDistributionControlElement" or "IfcDistributionFlowElement"
+            when e.IfcTypeObject is { Length: > 7 } to && to.StartsWith("Ifc", StringComparison.Ordinal) && to.EndsWith("Type", StringComparison.Ordinal) => to[..^4],
         "IfcWallStandardCase" or "IfcWallElementedCase" => IfcClass.Wall,
         "IfcSlabStandardCase" or "IfcSlabElementedCase" => IfcClass.Slab,
         "IfcColumnStandardCase" => IfcClass.Column,

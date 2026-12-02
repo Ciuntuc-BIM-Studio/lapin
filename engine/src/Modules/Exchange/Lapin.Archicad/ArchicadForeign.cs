@@ -228,8 +228,57 @@ public static class ArchicadForeign
             CompositeName(m, d) ?? (section.Layers.Count == 1 ? section.Layers[0].Material : null), null,
             [.. section.Layers.Select(l => (l.Material, l.Thickness, l.Core))], skins.Count == 1 ? skins[0].Material : null, new JsonObject(),
             Axis: [new Vec3(a.X, a.Y, baseZ), new Vec3(b.X, b.Y, baseZ)], Usage: (section.Negative, section.Offset), Footprint: [footprint],
-            Intent: bodyEnds?.LayerEnds is { } layerEnds ? new JsonObject { ["layerEnds"] = layerEnds } : null);
+            Intent: WallIntent(bodyEnds?.LayerEnds, TopPlanes(w, shift, a, dir)));
         return (e, null);
+    }
+
+    static JsonObject? WallIntent(JsonArray? layerEnds, JsonArray? topPlanes)
+    {
+        if (layerEnds == null && topPlanes == null) return null;
+        var o = new JsonObject();
+        if (layerEnds != null) o["layerEnds"] = layerEnds;
+        if (topPlanes != null) o["topPlanes"] = topPlanes;
+        return o;
+    }
+
+    /// <summary>
+    /// A wall's top where Archicad trims it under a roof (AC6, Hillside House: 36 of its walls): the planes of its body's sloped faces
+    /// that look up, each once, with the stretch of the wall it covers ([x, y, z, nx, ny, nz, u0, u1, w0, w1]: a point, the normal out
+    /// of the material, and the face's reach along and across the axis from <paramref name="axisFrom"/> along <paramref name="dir"/>,
+    /// null where it reaches the body's end or face and runs on; a composite's skins each stop under their own layer of the roof), for
+    /// Lapin's wall top planes (<c>WallTopPlanes</c>); null when its top has none (flat, or stepped: the gate measures it as it is).
+    /// </summary>
+    static JsonArray? TopPlanes(ArchicadElement w, Vec3 shift, Vec2 axisFrom, Vec2 dir)
+    {
+        const double tol = 1e-3;
+        var left = dir.Perp;
+        (double U, double W) Frame(Vec2 q) => (Vec2.Dot(q - axisFrom, dir), Vec2.Dot(q - axisFrom, left));
+        var all = w.Bodies.SelectMany(b => b.Vertices).Select(v => Frame(v.Xy + shift.Xy)).ToList();
+        if (all.Count == 0) return null;
+        var (uMin, uMax, wMin, wMax) = (all.Min(x => x.U), all.Max(x => x.U), all.Min(x => x.W), all.Max(x => x.W));
+        var planes = new List<(Vec3 P, Vec3 N, double U0, double U1, double W0, double W1)>();
+        foreach (var b in w.Bodies)
+            foreach (var f in b.Faces)
+            {
+                if (f.Outer.Length < 3) continue;
+                var ring = f.Outer.Select(i => b.Vertices[i] + shift).ToList();
+                var raw = VecMath.NewellNormal(ring);
+                if (raw.Length < 1e-9) continue;
+                var n = raw * (1 / raw.Length);
+                if (n.Z < 0.05 || Math.Sqrt(n.X * n.X + n.Y * n.Y) < 1e-3) continue;
+                var c = ring.Aggregate(Vec3.Zero, (s, v) => s + v) * (1.0 / ring.Count);
+                var fr = ring.Select(v => Frame(v.Xy)).ToList();
+                var (u0, u1, w0, w1) = (fr.Min(x => x.U), fr.Max(x => x.U), fr.Min(x => x.W), fr.Max(x => x.W));
+                // One plane in several faces (Archicad splits a face where its edges meet others): their stretches joined.
+                var k = planes.FindIndex(q => (q.N - n).Length < 1e-4 && Math.Abs(Vec3.Dot(q.N, c - q.P)) < 1e-4);
+                if (k >= 0) planes[k] = planes[k] with { U0 = Math.Min(planes[k].U0, u0), U1 = Math.Max(planes[k].U1, u1), W0 = Math.Min(planes[k].W0, w0), W1 = Math.Max(planes[k].W1, w1) };
+                else planes.Add((c, n, u0, u1, w0, w1));
+            }
+        if (planes.Count == 0) return null;
+        static JsonNode R(double x) => Math.Round(x, 9);
+        JsonNode? Bound(double x, double edge, bool low) => (low ? x <= edge + tol : x >= edge - tol) ? null : R(x);
+        return new JsonArray([.. planes.Select(q => (JsonNode)new JsonArray(R(q.P.X), R(q.P.Y), R(q.P.Z), R(q.N.X), R(q.N.Y), R(q.N.Z),
+            Bound(q.U0, uMin, true), Bound(q.U1, uMax, false), Bound(q.W0, wMin, true), Bound(q.W1, wMax, false)))]);
     }
 
     /// <summary>
@@ -469,10 +518,10 @@ public static class ArchicadForeign
         if (!(width > 0 && depth > 0)) return (null, "a column without a section");
         var origin = P(d["origin"]) + shift.Xy;
         var turn = N(d, "axisRotationAngle");
-        var (ax, ay) = Anchor(S(d, "coreAnchor"));
-        // The anchor is the point the origin stands on: the centre is the other way from it, in the column's turned frame.
+        // Archicad's origin is the column's centre whatever its anchor (`coreAnchor` is where the user picked it; measured on Hillside
+        // House's corner-anchored footing, its body centred on the origin): moving it by the anchor put that footing half its size off.
         var u = new Vec2(Math.Cos(turn), Math.Sin(turn)); var vv = new Vec2(-u.Y, u.X);
-        var centre = origin - u * (ax * width / 2) - vv * (ay * depth / 2);
+        var centre = origin;
         List<Vec2> plan;
         if (B(d, "circleBased"))
         {
@@ -575,7 +624,7 @@ public static class ArchicadForeign
         var key = Hashes.Sha256Hex(sb.ToString())[..24];
         var at = origin + new Vec2(cx * c - cy * s, cx * s + cy * c);
         var libPart = (string?)d["libPart"]?["name"];
-        var mesh = new ForeignMesh(pieces, at, z0, angle * 180 / Math.PI, key, o.IfcType is { Length: > 0 } ic ? ic : null, libPart);
+        var mesh = new ForeignMesh(pieces, at, z0, angle * 180 / Math.PI, key, o.IfcType is { Length: > 0 } ? ArchicadReceive.ClassOf(o) : null, libPart);
         return (new ForeignElement(id, "IfcFurniture", null, o.IdText is { Length: > 0 } idText ? idText : libPart, null, storeyId, [], null, [], libPart, null, null, null, new JsonObject(), Mesh: mesh), null);
     }
 
@@ -609,7 +658,7 @@ public static class ArchicadForeign
         var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
         var material = (string?)mo.Details["buildingMaterialId"]?["guid"] is { } g && m.BuildingMaterials.TryGetValue(g, out var mat) ? mat : null;
         var piece = new ForeignMeshPiece(material ?? "body", [.. verts.Select(v => new Vec3(v.X - cx, v.Y - cy, v.Z - z0))], tris);
-        var mesh = new ForeignMesh([piece], new Vec2(cx, cy), z0, 0, mo.Guid, mo.IfcType is { Length: > 0 } ic2 ? ic2 : null, null);
+        var mesh = new ForeignMesh([piece], new Vec2(cx, cy), z0, 0, mo.Guid, mo.IfcType is { Length: > 0 } ? ArchicadReceive.ClassOf(mo) : null, null);
         return (new ForeignElement(id, ForeignMesh.SolidClass, null, mo.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, material, new JsonObject(), Mesh: mesh), null);
     }
 
