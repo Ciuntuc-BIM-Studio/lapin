@@ -4473,6 +4473,56 @@ export const scenes = [
     },
   },
   {
+    // Tapered members (decision 968, forum topic 341): a member 700 mm deep at its start and 300 at its end, its top flange straight,
+    // its taper in Properties; the hall configurator's tapered columns and rafters, as a pre-engineered building's, in its preview and in 3D.
+    id: 'steel-taper',
+    touches: ['steel'],
+    async run(t) {
+      await t.fresh();
+      const storey = await t.storey();
+      await t.button('Steel', { exact: true });
+      const type = await t.cmd('steel.createType', { section: 'IPE 400' });
+      const member = await t.cmd('steel.addMember', { storeyId: storey, typeId: type.id, x1: 0, y1: 0, z1: 3, x2: 8, y2: 0, z2: 3 });
+      await t.cmd('steel.setTaper', { ids: [member.id], startDepth: 0.7, endDepth: 0.3, align: 'top' });
+      await select(t, member.id);
+      await t.wait(1000);
+      await propsTab(t, 'data');
+      const start = t.page.locator('input[data-field=steel-taper-start]');
+      t.expect(await start.count() > 0, 'the member shows its taper in Properties');
+      t.expect(await t.page.locator('select[data-field=steel-taper-align]').inputValue() === 'top', 'its top flange stays straight');
+      await start.scrollIntoViewIfNeeded();
+      await t.shot('steel-taper-props', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      await t.ui({ selection: null, selected: [] });
+      await t.cmd('core.delete', { ids: [member.id] });
+      // The hall: columns 250 mm deep at their base, rafters 300 mm at the apex.
+      await t.tool('steel.hall');
+      const dialog = t.page.locator('[data-dialog=steel-hall]');
+      await dialog.locator('[data-field=hall-style-hall-20]').click();
+      await t.wait(800);
+      for (const [field, value] of [['hall-column-base-depth', '250'], ['hall-rafter-apex-depth', '300']]) {
+        const input = dialog.locator(`input[data-field=${field}]`);
+        await input.fill(value);
+        await input.press('Enter');
+      }
+      await t.page.waitForFunction(() => document.querySelectorAll('[data-dialog=steel-hall] svg[data-field=hall-elevation] polygon').length >= 12, null, { timeout: 15000 }).catch(() => {});
+      await t.wait(1200);
+      await t.shot('steel-hall-taper', { of: '.dialog', pad: 0 });
+      await dialog.locator('[data-field=hall-apply]').click();
+      await t.wait(2500);
+      const nodes = await t.nodes();
+      const column = nodes.find((n) => n.props?.hallRole === 'f1:col:a');
+      const rafter = nodes.find((n) => n.props?.hallRole === 'f1:raf:a');
+      t.expect(column?.props.taper?.startDepth === 0.25 && column?.props.taper?.align === 'bottom', 'the frame columns taper to 250 mm at their base, their outer flange plumb');
+      t.expect(rafter?.props.taper?.endDepth === 0.3 && rafter?.props.taper?.align === 'top', 'the rafters taper to 300 mm at the apex, their top flange straight');
+      await t.ui({ dialog: null, keyPlan: false });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.75, pitch: -0.12, distance: 30, target: { x: 10, y: 6, z: 4 } }, false));
+      await t.wait(1500);
+      await t.shot('steel-taper-3d', { of: 'canvas', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Steel, stage 3 (docs/plan-steel.md, decision 273): the frames' connections — the Nodes tab of the hall configurator
     // (fixed bases on hooked anchors), the hall made with its column bases, eaves, apexes and gable posts' fin plates; an
     // eaves and a base in 3D; a connection's parameters and parts in Properties.

@@ -24,6 +24,46 @@ public sealed record MemberAxis(Vec3 Start, Vec3 End, Section Section, double Ro
     /// <summary>Its body from the section's real outline (root fillets, sloping flanges), as a view at LOD 400 draws it (decision 415); else the light one.</summary>
     public bool Fine { get; init; }
 
+    /// <summary>
+    /// Its depth varying along it (decision 968), null when it keeps its section's. Each point of the section's outline moves
+    /// up or down with the half it lies on as the depth changes (<see cref="Lift"/>), so every lateral edge is still a straight
+    /// line and every face still flat: a flange keeps its thickness, the web takes the change.
+    /// </summary>
+    public Taper? Taper { get; init; }
+
+    /// <summary>The depth at a station along the axis (its section's when it does not taper; past the ends, the taper carried on).</summary>
+    public double DepthAt(double station)
+    {
+        if (Taper is not { } t) return Section.Depth;
+        var (a, b) = t.Depths(Section);
+        return a + (b - a) * station / Length;
+    }
+
+    /// <summary>The section at a station: its own, or a tapered member's with the depth there.</summary>
+    public Section SectionAt(double station) => Taper == null ? Section : Taper.At(Section, DepthAt(station));
+
+    /// <summary>
+    /// How far a point of the section (as its type has it) moves along the section's y at a station of a tapered member: a
+    /// point on the top half with the top, on the bottom half with the bottom; the side the taper keeps straight does not move.
+    /// </summary>
+    public double Lift(Vec2 p, double station)
+    {
+        if (Taper is not { } t) return 0;
+        var g = DepthAt(station) - Section.Depth;
+        var (top, bottom) = t.Align switch { "top" => (0.0, -g), "bottom" => (g, 0.0), _ => (g / 2, -g / 2) };
+        return p.Y > 1e-12 ? top : p.Y < -1e-12 ? bottom : (top + bottom) / 2;
+    }
+
+    /// <summary>
+    /// The station where the line a point of the section runs along meets a plane: along the axis for a member of one section,
+    /// leaning with the taper on a tapered one.
+    /// </summary>
+    public double Station(CutPlane c, Vec2 p)
+    {
+        var a = At(p, 0);
+        return Vec3.Dot(c.Normal, c.Point - a) / Vec3.Dot(c.Normal, At(p, 1) - a);
+    }
+
     public double Length => (End - Start).Length;
     public Vec3 U => (End - Start).Normalized();
 
@@ -54,18 +94,18 @@ public sealed record MemberAxis(Vec3 Start, Vec3 End, Section Section, double Ro
         get
         {
             Vec2 F(Vec2 p) => Flipped ? p with { X = -p.X } : p;
-            var (own, ownHoles) = Fine ? Section.Real() : (Section.Outline(), Section.Holes());
+            var (own, ownHoles) = Fine && Taper == null ? Section.Real() : (Section.Outline(), Section.Holes());
             var outline = Polygon2.EnsureCcw(own.Select(F).ToList());
             var holes = ownHoles.Select(h => (IReadOnlyList<Vec2>)Polygon2.EnsureCcw(h.Select(F).ToList()).Reverse().ToList()).ToList();
             return (outline, holes);
         }
     }
 
-    /// <summary>A point of the section (its x, y) at a station along the axis, in the world.</summary>
+    /// <summary>A point of the section (its x, y, as its type has it) at a station along the axis, in the world; on a tapered member, moved with its half.</summary>
     public Vec3 At(Vec2 p, double station)
     {
         var (v, w) = Frame;
-        return Start + Offset + v * p.X + w * p.Y + U * station;
+        return Start + Offset + v * p.X + w * (p.Y + Lift(p, station)) + U * station;
     }
 }
 
@@ -94,7 +134,8 @@ public static class MemberAxes
             {
                 var z = Level(m, e);
                 var (s, t) = (Point(e, "start"), Point(e, "end"));
-                var ax = new MemberAxis(s with { Z = s.Z + z }, t with { Z = t.Z + z }, SectionOf(m, e), e.Num("rotation"), Insertion(e), e.Bool("flipped"));
+                var section = SectionOf(m, e);
+                var ax = new MemberAxis(s with { Z = s.Z + z }, t with { Z = t.Z + z }, section, e.Num("rotation"), Insertion(e), e.Bool("flipped")) { Taper = Taper.On(e, section) };
                 return ax.Length > 1e-3 ? ax : null;
             }
             case IfcClass.Beam:
@@ -102,14 +143,15 @@ public static class MemberAxes
                 var span = Beams.SpanOf(m, e);
                 if (span.Curve.IsArc || span.Empty) return null;
                 var top = Beams.Top(m, e);
-                return new MemberAxis(span.Start.At(top), span.End.At(top), Beams.Spec(m, e).Section, 0, "top", e.Bool("flipped"));
+                var section = Beams.Spec(m, e).Section;
+                return new MemberAxis(span.Start.At(top), span.End.At(top), section, 0, "top", e.Bool("flipped")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
             }
             case IfcClass.Column:
             {
                 var (section, _, height) = Columns.Spec(m, e);
                 if (!(height > 0) || Args.TryPoint(e.Attrs["at"]) is not { } at) return null;
                 var z = Level(m, e) + e.Num("baseOffset");
-                return new MemberAxis(at.At(z), at.At(z + height), section, e.Num("rotation"));
+                return new MemberAxis(at.At(z), at.At(z + height), section, e.Num("rotation")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
             }
         }
         return null;

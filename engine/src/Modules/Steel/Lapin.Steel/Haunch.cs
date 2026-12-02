@@ -92,7 +92,7 @@ public static class Haunches
         var (outline, _) = ax.Profile;
         var y0 = outline.Min(p => p.Y);
         var u = ax.U;
-        double Station(Vec2 p) => Vec3.Dot(plane.Normal, plane.Point - ax.At(p, 0)) / Vec3.Dot(plane.Normal, u);
+        double Station(Vec2 p) => ax.Station(plane, p);
         var (web, flange, width) = h.Plates(ax.Section);
         var back = atEnd ? -1 : 1;
         var a = new Vec2(Station(new(0, y0)), y0);
@@ -120,7 +120,8 @@ public static class Haunches
 
     /// <summary>The same as IFC sweeps it: the polygon on the web's plane at x = t/2, its x along the member, swept across.</summary>
     public static IfcSweep Sweep(MemberAxis ax, IReadOnlyList<Vec2> outline, double t) =>
-        new(outline, [], ax.At(new Vec2(t / 2, 0), 0), ax.U, -ax.Frame.V, t);
+        // Under a tapered member each corner moves with the underside where it stands (as the body's do in ax.At).
+        new(ax.Taper == null ? outline : outline.Select(p => p with { Y = p.Y + ax.Lift(new Vec2(0, p.Y), p.X) - ax.Lift(default, 0) }).ToList(), [], ax.At(new Vec2(t / 2, 0), 0), ax.U, -ax.Frame.V, t);
 
     /// <summary>A member's haunches at its ends (whichever it has), with the planes its body was built between.</summary>
     public static List<(string End, Haunch Haunch, HaunchShape Shape)> Of(Entity e, MemberAxis ax, SteelBody.Built built, List<string> problems)

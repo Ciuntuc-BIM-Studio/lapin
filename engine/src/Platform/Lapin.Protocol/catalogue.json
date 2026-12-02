@@ -780,6 +780,7 @@
     {"name":"steel.setEnds","module":"steel","label":"Member ends","args":[{"name":"start"},{"name":"end"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"steel.setHaunch","module":"steel","label":"Haunch","args":[{"name":"id","type":"str"},{"name":"end","type":"str"},{"name":"haunch"}]},
     {"name":"steel.setJoistType","module":"steel","label":"Change joist type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"steel.setTaper","module":"steel","label":"Tapered member","args":[{"name":"startDepth"},{"name":"endDepth"},{"name":"ids","type":"list"},{"name":"id","type":"str"},{"name":"align","type":"str"}]},
     {"name":"steel.setType","module":"steel","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"steel.updateHall","module":"steel","label":"Change hall","args":[{"name":"id","type":"str"},{"name":"attrs","type":"dict"},{"name":"style","type":"str"}]},
     {"name":"steel.updateJoist","module":"steel","label":"Move joist","args":[{"name":"id","type":"str"},{"name":"x1","type":"float"},{"name":"y1","type":"float"},{"name":"z1","type":"float"},{"name":"x2","type":"float"},{"name":"y2","type":"float"},{"name":"z2","type":"float"},{"name":"resetWebs","type":"bool"}]},

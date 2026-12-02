@@ -425,7 +425,7 @@ public static class SteelNodes
     {
         var u = ax.U;
         var n = plane.Normal;
-        double Station(Vec2 p) => Vec3.Dot(n, plane.Point - ax.At(p, 0)) / Vec3.Dot(n, u);
+        double Station(Vec2 p) => ax.Station(plane, p);
         Vec3 On(Vec2 p) => ax.At(p, Station(p));
         var (outline, _) = ax.Profile;
         double y0 = outline.Min(p => p.Y), y1 = outline.Max(p => p.Y);
@@ -561,7 +561,7 @@ public static class SteelNodes
         var atEnd = post.End == "end";
         var rule = (atEnd ? t : s) with { Extension = 0 };
         var plane = SteelBody.PlaneOf(m, ax, rule, atEnd, []);
-        var top = Vec3.Dot(plane.Normal, plane.Point - ax.At(default, 0)) / Vec3.Dot(plane.Normal, ax.U);
+        var top = ax.Station(plane, default);
         var sec = ax.Section;
         var tw = sec.Web > 0 ? sec.Web : 0.01;
         var rows = spec.Rows > 0 ? spec.Rows : 2;

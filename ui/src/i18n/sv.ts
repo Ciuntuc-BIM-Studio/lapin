@@ -6085,6 +6085,7 @@ export const SV: Record<string, string> = {
   "Save hall style": "Spara hallstil",
   "Rename hall style": "Byt namn på hallstil",
   "Delete hall style": "Ta bort hallstil",
+  "Taper": "Avsmalning", "The member's depth along it, from its start to its end, as a welded frame's: empty takes its section's": "Elementets höjd längs det, från start till slut, som en svetsad rams: tomt tar sektionens", "Depth at start": "Höjd vid start", "Depth at end": "Höjd vid slut", "The side that runs straight along the member": "Sidan som går rakt längs elementet", "Straight side": "Rak sida", "top flange": "överfläns", "bottom flange": "underfläns", "neither: both lean": "ingen: båda lutar", "Tapered columns, as a pre-engineered building's: their depth at the base, their section's at the top, the outer flange plumb; empty: of their section all along": "Avsmalnande pelare, som i en prefabricerad stålbyggnad: deras höjd vid foten, sektionens vid toppen, yttre flänsen lodrät; tomt: sektionens hela vägen", "Column depth at base": "Pelarhöjd vid foten", "Tapered rafters: their section's depth at the eaves, this at the apex, the top flange straight; empty: of their section all along": "Avsmalnande sparrar: sektionens höjd vid takfoten, denna vid nocken, överflänsen rak; tomt: sektionens hela vägen", "Rafter depth at the high end": "Sparrhöjd vid höga änden", "Rafter depth at the apex": "Sparrhöjd vid nocken", "Tapered member": "Avsmalnande element",
   "hall|Frame": "Ram",
   "hall|Rafters": "Sparrar",
   "hall|Span": "Spännvidd",

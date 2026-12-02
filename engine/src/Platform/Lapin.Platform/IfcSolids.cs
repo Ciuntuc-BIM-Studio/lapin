@@ -22,6 +22,22 @@ public sealed record IfcSweep(IReadOnlyList<Vec2> Profile, IReadOnlyList<IReadOn
     /// a unit vector in the world, out of the profile's plane; <see cref="Depth"/> is then measured along it. Null: along the axis.
     /// </summary>
     public Vec3? Direction { get; init; }
+
+    /// <summary>
+    /// A tapered sweep's far end (decision 968, IfcExtrudedAreaSolidTapered): the profile it ends on, in the same plane's axes,
+    /// moved across by its offset; null for a sweep of one profile.
+    /// </summary>
+    public IfcSweepEnd? End { get; init; }
+}
+
+/// <summary>
+/// The profile a tapered sweep ends on: its outline and holes as <see cref="IfcSweep.Profile"/>'s are, the same number of points
+/// each, and <see cref="Offset"/>, how far it lies from the straight sweep's end in the profile's x and y.
+/// </summary>
+public sealed record IfcSweepEnd(IReadOnlyList<Vec2> Profile, IReadOnlyList<IReadOnlyList<Vec2>> Holes, Vec2 Offset)
+{
+    /// <summary>Its parametric form when the start's has one, of the same kind.</summary>
+    public Lapin.Platform.ProfileLibraries.SectionProfile? Parametric { get; init; }
 }
 
 /// <summary>A plane cutting a sweep: what lies on the side <see cref="Normal"/> points to (out of the material) is taken off.</summary>

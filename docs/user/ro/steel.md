@@ -1,7 +1,7 @@
 ---
 title: Oțel
 order: 56
-summary: Bare metalice cu capete configurabile — prelungite sau retrase, tăiate după un plan, la 45°, ajustate pe altă bară, crestate — făcute și dintr-un contur desenat; profile tubulare și formate la rece; hale cu cadre portal și vute.
+summary: Bare metalice cu capete configurabile — prelungite sau retrase, tăiate după un plan, la 45°, ajustate pe altă bară, crestate — făcute și dintr-un contur desenat; profile tubulare și formate la rece; bare cu secțiune variabilă; hale cu cadre portal și vute.
 ---
 
 ## Tabul Oțel
@@ -29,6 +29,18 @@ Selectezi o bară, sau o grindă ori un stâlp drept dintr-un profil metalic: se
 - **Crestătură**: tălpile crestate **Sus** și/sau **Jos**, pe **Lungimea crestăturii** înapoi de la capăt și pe **Adâncimea crestăturii** de la marginea secțiunii, ca la o grindă prinsă de o grindă principală.
 
 Îmbinarea la 45° și ajustarea numesc cealaltă bară: o muți, iar capătul o urmează; o ștergi, iar capătul redevine drept și spune de ce. **La 45°** din tab îmbină cele două bare selectate în colțul unde se întâlnesc; **Încadrează** ajustează prima bară selectată pe a doua.
+
+## Bare cu secțiune variabilă
+
+O bară, sau o grindă ori un stâlp drept dintr-un profil metalic, își poate schimba înălțimea de-a lungul ei, ca stâlpii și riglele sudate ale unei hale metalice prefabricate. Secțiunea ei **Oțel** din Proprietăți are **Secțiune variabilă**, cu **Înălțimea la început** și **Înălțimea la sfârșit**. Înălțimea variază uniform de la una la alta; un câmp lăsat gol ia înălțimea secțiunii. **Latura dreaptă** spune care latură rămâne dreaptă de-a lungul barei: **talpa de sus** (implicit, ca la o riglă sub pane), **talpa de jos**, sau **niciuna: se înclină amândouă**, egal față de mijloc. Tălpile își păstrează lățimea și grosimea; doar inima devine mai înaltă sau mai joasă. Pot avea secțiune variabilă profilele I, U și T și țevile rectangulare; un cornier, o țeavă rotundă sau un profil format la rece nu pot.
+
+![O bară de 700 mm la început și 300 mm la sfârșit, cu secțiunea variabilă în Proprietăți](shots/steel-taper-props.webp)
+
+Tot ce se face din corp urmează secțiunea variabilă: tăieturile, îmbinările la 45° și ajustările capetelor (o bară ajustată pe un stâlp cu secțiune variabilă se oprește pe fața lui înclinată), crestăturile, vutele, găurile, plăcile nodurilor, planul, desenele și greutatea. Dacă o prelungire sau o ajustare duce secțiunea dincolo de capăt, ea trebuie să rămână acolo mai înaltă decât cele două tălpi; altfel bara nu se desenează, iar panoul Probleme spune de ce. Două înălțimi egale cu a secțiunii înseamnă secțiune constantă.
+
+Ce nu e încă exact:
+- **Extrasul barelor metalice** numește o bară cu secțiune variabilă după secțiune și cele două înălțimi (`IPE 400 700→300`) și o cântărește cu secțiunea de la jumătatea lungimii.
+- Analiza structurală ia fiecare bară cu secțiune variabilă ca o singură bară cu secțiunea de la jumătatea lungimii și o spune în notele modelului analitic.
 
 ## Din schiță în bară
 
@@ -62,10 +74,14 @@ Profilele tubulare sunt goale în interior, în vederea 3D, în secțiuni și î
 ![Configuratorul de hală](shots/steel-hall.webp)
 
 - **Stilurile**: halele tipice din catalog (**Hală 20 m**, **Hală 30 m**, un **Șopron 10 m** într-o apă) și cele ale proiectului. Un stil ales completează toate câmpurile; oricare se poate schimba apoi. **Salvează ca stil…** păstrează hala așa cum e configurată ca stil al proiectului; **Actualizează stilul** o salvează din nou în stilul ei, iar toate halele stilului îl urmează.
-- **Cadru**: **Deschiderea** (de la axa unui stâlp la a celuilalt), **Traveile**, de la cadru la cadru, în unitatea proiectului (egale ca `5 × 6000`, sau fiecare pe rând: `6000, 6000, 7500`; o lungime își poate purta unitatea, `6m`, iar un număr simplu sub un metru e citit în metri, deci `5 × 6` înseamnă tot cinci travei de 6 m), **Lungimea** halei (scrisă, păstrează numărul de travei și le face egale), **Înălțimea la streașină** (fața de sus a riglelor deasupra feței exterioare a stâlpului), **Acoperișul** (în două ape sau într-o apă) și **Panta** lui, profilele **Stâlpilor** și ale **Riglelor**.
+- **Cadru**: **Deschiderea** (de la axa unui stâlp la a celuilalt), **Traveile**, de la cadru la cadru, în unitatea proiectului (egale ca `5 × 6000`, sau fiecare pe rând: `6000, 6000, 7500`; o lungime își poate purta unitatea, `6m`, iar un număr simplu sub un metru e citit în metri, deci `5 × 6` înseamnă tot cinci travei de 6 m), **Lungimea** halei (scrisă, păstrează numărul de travei și le face egale), **Înălțimea la streașină** (fața de sus a riglelor deasupra feței exterioare a stâlpului), **Acoperișul** (în două ape sau într-o apă) și **Panta** lui, profilele **Stâlpilor** și ale **Riglelor**. Pentru cadre cu secțiune variabilă, **Înălțimea stâlpului la bază** face stâlpii cadrelor mai scunzi la bază decât e profilul lor la vârf, cu talpa exterioară verticală, ca riglele de perete să rămână în linie. **Înălțimea riglei la coamă** (la acoperișul într-o apă, **la capătul înalt**) face riglele variabile de la înălțimea profilului lor la streașină, cu talpa de sus dreaptă sub pane. Lăsate goale, stâlpii și riglele își păstrează profilul pe toată lungimea; stâlpii și riglele de fronton nu sunt niciodată variabile ([Bare cu secțiune variabilă](#bare-cu-sectiune-variabila)).
 - **Vute**: **Vuta la streașină** și **Vuta la coamă**, fiecare cu **Lungimea** de-a lungul riglei de la fața stâlpului (sau de la coamă) și **Adâncimea** sub riglă acolo, și cum e **Executată**: **tăiată din profilul riglei** (un I tăiat oblic de-a lungul inimii, o jumătate sudată sub riglă: inima și talpa riglei) sau **din plăci sudate** (o **Placă a inimii** și o **Placă a tălpii** cu grosimile lor, și lățimea tălpii).
 
 ![Vutele din plăci sudate](shots/steel-hall-haunches.webp)
+
+![O hală cu stâlpi și rigle cu secțiune variabilă în configurator](shots/steel-hall-taper.webp)
+
+![Cadrele cu secțiune variabilă în 3D](shots/steel-taper-3d.webp)
 
 - **Frontoane**: **stâlpi de fronton sub o riglă simplă** (stâlpi de colț și stâlpi la **Distanța** aleasă, cu axa puternică perpendiculară pe peretele de fronton, sub o riglă mai ușoară care merge până la fața exterioară a pereților, stâlpii ajustați pe fața ei de jos), sau **un cadru curent** la fiecare capăt.
 
@@ -162,7 +178,7 @@ O primire **Speckle**, și un import **IFC** al unei grinzi făcute din triunghi
 
 ## IFC și cantități
 
-O bară se exportă ca **IfcMember** cu **IfcMemberType**-ul ei. Corpul se scrie cum scriu oțelul celelalte programe (Tekla, Advance Steel, Revit): secțiunea **extrudată** (IfcExtrudedAreaSolid), **tăiată** de planele capetelor (IfcBooleanClippingResult cu IfcHalfSpaceSolid), iar fiecare crestătură un **IfcOpeningElement** care o golește. O grindă sau un stâlp metalic cu capete se scrie la fel. Cantitățile fiecărei bare dau lungimea dintre tăieturi, aria secțiunii, volumul și greutatea netă (7850 kg/m³).
+O bară se exportă ca **IfcMember** cu **IfcMemberType**-ul ei. Corpul se scrie cum scriu oțelul celelalte programe (Tekla, Advance Steel, Revit): secțiunea **extrudată** (IfcExtrudedAreaSolid), **tăiată** de planele capetelor (IfcBooleanClippingResult cu IfcHalfSpaceSolid), iar fiecare crestătură un **IfcOpeningElement** care o golește. O grindă sau un stâlp metalic cu capete se scrie la fel. O bară cu secțiune variabilă se scrie ca o **extrudare cu secțiune variabilă** (IfcExtrudedAreaSolidTapered): secțiunea de la început și cea de la sfârșit, fiecare cu înălțimea ei, profilul de la capăt deplasat astfel încât latura dreaptă să rămână dreaptă. Secțiunea variabilă intră și în `Lapin_Intent`, așa că Lapin o citește înapoi ca aceeași bară, iar extrudările cu secțiune variabilă din alte programe le citește cu forma lor reală. Cantitățile fiecărei bare dau lungimea dintre tăieturi, aria secțiunii, volumul și greutatea netă (7850 kg/m³).
 
 O hală se exportă ca **IfcBuildingSystem** (LOADBEARING) căruia îi sunt atribuite barele ei, cu datele ei în setul de proprietăți `Lapin_SteelHall`, și cu propriul **IfcGrid**. O riglă cu vute e un **IfcElementAssembly** al riglei și al vutelor ei: o vută tăiată din profil e un **IfcMember**, una din plăci sudate două **IfcPlate**, fiecare extrudată (IfcExtrudedAreaSolid). Vutele nu intră în cantitățile riglei; rezumatul configuratorului le cântărește. Panele se exportă ca **IfcMember** PURLIN, contravântuirile și contrafișele ca BRACE, riglele de perete și grinda de streașină ca USERDEFINED (**Side rail**, **Eaves beam**), toate atribuite sistemului halei, cu nodurile lor.
 

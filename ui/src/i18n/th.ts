@@ -6085,6 +6085,7 @@ export const TH: Record<string, string> = {
   "Save hall style": "บันทึกสไตล์โรงเรือน",
   "Rename hall style": "เปลี่ยนชื่อสไตล์โรงเรือน",
   "Delete hall style": "ลบสไตล์โรงเรือน",
+  "Taper": "หน้าตัดแปรผัน", "The member's depth along it, from its start to its end, as a welded frame's: empty takes its section's": "ความสูงของชิ้นส่วนตลอดความยาว จากจุดเริ่มต้นถึงจุดสิ้นสุด เหมือนโครงเชื่อม: เว้นว่างใช้ค่าของหน้าตัด", "Depth at start": "ความสูงที่จุดเริ่มต้น", "Depth at end": "ความสูงที่จุดสิ้นสุด", "The side that runs straight along the member": "ด้านที่ตรงตลอดความยาวชิ้นส่วน", "Straight side": "ด้านตรง", "top flange": "ปีกบน", "bottom flange": "ปีกล่าง", "neither: both lean": "ไม่มี: เอียงทั้งสองด้าน", "Tapered columns, as a pre-engineered building's: their depth at the base, their section's at the top, the outer flange plumb; empty: of their section all along": "เสาหน้าตัดแปรผัน แบบอาคารเหล็กสำเร็จรูป: ความสูงที่ฐาน ของหน้าตัดที่ปลายบน ปีกด้านนอกตั้งฉาก; เว้นว่าง: ของหน้าตัดตลอดความยาว", "Column depth at base": "ความสูงเสาที่ฐาน", "Tapered rafters: their section's depth at the eaves, this at the apex, the top flange straight; empty: of their section all along": "จันทันหน้าตัดแปรผัน: ความสูงของหน้าตัดที่ชายคา ค่านี้ที่ยอด ปีกบนตรง; เว้นว่าง: ของหน้าตัดตลอดความยาว", "Rafter depth at the high end": "ความสูงจันทันที่ปลายสูง", "Rafter depth at the apex": "ความสูงจันทันที่ยอด", "Tapered member": "ชิ้นส่วนหน้าตัดแปรผัน",
   "hall|Frame": "โครง",
   "hall|Rafters": "จันทัน",
   "hall|Span": "ช่วงกว้าง",

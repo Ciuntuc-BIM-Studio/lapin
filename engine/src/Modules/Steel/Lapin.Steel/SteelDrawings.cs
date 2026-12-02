@@ -329,11 +329,12 @@ public sealed class SteelMembersSchedule : IScheduleSource
             var hall = Halls.Of(m, e.Id);
             var parts = geometry(e.Id)?.Parts ?? [];
             var body = parts.Where(p => p.Key == "body").ToList();
-            var volume = (body.Count > 0 ? body : parts.Take(1)).Sum(p => Measure.Volume(p.Solid)) * ax.Section.RealRatio;
-            var sec = ax.Section;
+            // A tapered member (decision 968): its section halfway along for its weight a metre and its paint, its depths in its profile's name.
+            var sec = ax.Taper?.Mid(ax.Section) ?? ax.Section;
+            var volume = (body.Count > 0 ? body : parts.Take(1)).Sum(p => Measure.Volume(p.Solid)) * sec.RealRatio;
             var length = Math.Round(built.Length, 3);
             var paint = Polygon2.Perimeter(sec.Outline()) * built.Length;
-            items.Add((hall?.Name ?? "", Prefix(m, e, hall), sec.Label, length, Cut(built.Start, -ax.U, s), Cut(built.End, ax.U, t), sec.Area * SteelModule.SteelDensity, volume * SteelModule.SteelDensity, paint, e.Id));
+            items.Add((hall?.Name ?? "", Prefix(m, e, hall), ax.Taper?.Label(ax.Section) ?? sec.Label, length, Cut(built.Start, -ax.U, s), Cut(built.End, ax.U, t), sec.Area * SteelModule.SteelDensity, volume * SteelModule.SteelDensity, paint, e.Id));
         }
         var o = new List<Row>();
         var marks = new Dictionary<string, string>();

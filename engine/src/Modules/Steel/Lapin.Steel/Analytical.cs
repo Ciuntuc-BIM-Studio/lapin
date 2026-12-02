@@ -22,12 +22,16 @@ public sealed class SteelAnalytical : IAnalyticalElements
             var (_, w) = ax.Frame;
             var vertical = Math.Abs(ax.U.Z) > 1 - 1e-6;
             var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType);
-            var section = new FrameSection(type?.Id ?? $"member-{e.Id}", type?.Name ?? ax.Section.Label, StructureAnalytical.Shape(ax.Section),
-                type != null ? $"Member type „{type.Name}”, section {ax.Section.Label}" : $"Member „{e.Name}”, section {ax.Section.Label}");
+            // A tapered member (decision 968): one bar of its section halfway along, said so.
+            var sec = ax.Taper?.Mid(ax.Section) ?? ax.Section;
+            var key = ax.Taper == null ? type?.Id ?? $"member-{e.Id}" : $"{type?.Id ?? e.Id}@{Math.Round(sec.Depth * 1000)}";
+            var section = new FrameSection(key, ax.Taper == null ? type?.Name ?? ax.Section.Label : ax.Taper.Label(ax.Section), StructureAnalytical.Shape(sec),
+                (type != null ? $"Member type „{type.Name}”, section {ax.Section.Label}" : $"Member „{e.Name}”, section {ax.Section.Label}")
+                + (ax.Taper == null ? "" : $", tapered: taken at its depth halfway along, {sec.Depth * 1000:0} mm"));
             var role = e.Str("hallRole") ?? (e.PredefinedType is { Length: > 0 } p && p != "MEMBER" ? p.ToLowerInvariant() : null);
             into.Frames.Add(new AnalyticalFrame(e.Id, e.Name, "IfcMember", vertical ? "column" : "beam", AnalyticalKinds.Members,
                 [ax.At(default, 0), ax.At(default, ax.Length)], w, section, type?.Str("material"), Spatial.StoreyOf(m, e.Id)?.Id,
-                ax.Section.Depth, ax.Section.Width, role, ax.Flipped));
+                sec.Depth, sec.Width, role, ax.Flipped));
         }
         // A hall's roof as the planes over its rafters' top (from the columns' outer faces, past the gables as far as the
         // purlins), carried by its purlins: the snow and the wind on it go to them (docs/plan-fem.md §9.9).

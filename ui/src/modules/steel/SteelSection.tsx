@@ -4,7 +4,8 @@
  * the cut (square, by a plane turned in plan and in elevation, mitred with a member, fitted to a member's face) and a
  * cope of the flanges at the top and/or the bottom. The body follows the rules; a mitre or a fit follows the member it
  * names. A member's haunches (decision 270), each set on its own (a hall built again keeps it), and the hall a member
- * belongs to, opened in its configurator.
+ * belongs to, opened in its configurator. A tapered member (decision 968): its depth at the start and at the end, and the
+ * side kept straight.
  */
 
 import { Settings2, Warehouse } from 'lucide-react';
@@ -75,6 +76,39 @@ function EndRules({ node, which, end, others }: { node: NodeDto; which: 'start' 
         <dd><LengthField metres={end.copeLength ?? 0} min={0.001} readOnly={ro} testId={`steel-${which}-cope-length`} onCommit={(v) => { if (v != null) send({ copeLength: v }); }} /></dd>
         <dt>Cope depth</dt>
         <dd><LengthField metres={end.copeDepth ?? 0} min={0.001} readOnly={ro} testId={`steel-${which}-cope-depth`} onCommit={(v) => { if (v != null) send({ copeDepth: v }); }} /></dd>
+      </>}
+    </>
+  );
+}
+
+/** The kinds whose depth can vary along a member (the engine's `Taper.Kinds` less the rectangle, concrete's). */
+export const TAPER_KINDS = ['I', 'U', 'T', 'RHS'];
+export interface TaperDto { startDepth?: number; endDepth?: number; align?: 'top' | 'bottom' | 'center' }
+
+/** A tapered member's depths (empty: the section's) and the side kept straight, each change one engine command. */
+function TaperRules({ node }: { node: NodeDto }) {
+  const t = (node.props.taper ?? {}) as TaperDto;
+  const send = (patch: Partial<TaperDto>) => {
+    const next = { ...t, ...patch };
+    const args: Record<string, unknown> = { ids: [node.id], align: next.align ?? 'top' };
+    if (next.startDepth != null) args.startDepth = next.startDepth;
+    if (next.endDepth != null) args.endDepth = next.endDepth;
+    void execute('steel.setTaper', args);
+  };
+  const ro = !node.editable;
+  const tapered = t.startDepth != null || t.endDepth != null;
+  return (
+    <>
+      <dt className="eyebrow" title="The member's depth along it, from its start to its end, as a welded frame's: empty takes its section's">Taper</dt><dd />
+      <dt>Depth at start</dt>
+      <dd><LengthField metres={t.startDepth ?? null} min={0.02} blank placeholder="—" readOnly={ro} testId="steel-taper-start" onCommit={(v) => send({ startDepth: v ?? undefined })} /></dd>
+      <dt>Depth at end</dt>
+      <dd><LengthField metres={t.endDepth ?? null} min={0.02} blank placeholder="—" readOnly={ro} testId="steel-taper-end" onCommit={(v) => send({ endDepth: v ?? undefined })} /></dd>
+      {tapered && <>
+        <dt title="The side that runs straight along the member">Straight side</dt>
+        <dd><select className="cell" data-field="steel-taper-align" value={t.align ?? 'top'} disabled={ro} onChange={(e) => send({ align: e.target.value as TaperDto['align'] })}>
+          <option value="top">top flange</option><option value="bottom">bottom flange</option><option value="center">neither: both lean</option>
+        </select></dd>
       </>}
     </>
   );
@@ -152,6 +186,7 @@ export function SteelSection({ node }: { node: NodeDto }) {
         </>}
         <EndRules node={node} which="start" end={ends.start ?? {}} others={others} />
         <EndRules node={node} which="end" end={ends.end ?? {}} others={others} />
+        {TAPER_KINDS.includes(section?.kind ?? '') && <TaperRules node={node} />}
         {member && haunches.start && <HaunchRules node={node} which="start" h={haunches.start} />}
         {member && haunches.end && <HaunchRules node={node} which="end" h={haunches.end} />}
       </dl>

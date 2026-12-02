@@ -1,6 +1,7 @@
 using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
+using Lapin.Structure;
 
 namespace Lapin.Steel;
 
@@ -93,6 +94,9 @@ public static class SteelBody
         double x0 = outline.Min(p => p.X), x1 = outline.Max(p => p.X), y0 = outline.Min(p => p.Y), y1 = outline.Max(p => p.Y);
         (Vec3 N, Vec2 At)[] faces = [(v, new(x1, 0)), (-v, new(x0, 0)), (w, new(0, y1)), (-w, new(0, y0))];
         var (n, at) = faces.MaxBy(f => -Vec3.Dot(f.N, outward));
+        // A tapered member's top and bottom lean along it: the face's normal square to the line it runs along.
+        var along = (b.At(at, 1) - b.At(at, 0)).Normalized();
+        n = (n - along * Vec3.Dot(n, along)).Normalized();
         if (-Vec3.Dot(n, outward) < Math.Sin(MinAngleToAxis * Math.PI / 180)) return null;
         return new CutPlane(b.At(at, 0), -n);
     }
@@ -107,8 +111,8 @@ public static class SteelBody
         var min = Math.Sin(MinAngleToAxis * Math.PI / 180);
         if (Vec3.Dot(p0.Normal, -u) < min || Vec3.Dot(p1.Normal, u) < min)
             return new Built(null, p0, p1, 0, ax.Length, [], [.. problems, "An end's cut lies along the axis."]);
-        // Where a line along the axis from (x, y) of the section meets a plane.
-        double Station(CutPlane c, Vec2 p) => Vec3.Dot(c.Normal, c.Point - ax.At(p, 0)) / Vec3.Dot(c.Normal, u);
+        // Where a line along the axis from (x, y) of the section (leaning with a taper) meets a plane.
+        double Station(CutPlane c, Vec2 p) => ax.Station(c, p);
         double AxisStation(CutPlane c) => Vec3.Dot(c.Normal, c.Point - ax.Start) / Vec3.Dot(c.Normal, u);
         var (s0, s1) = (AxisStation(p0), AxisStation(p1));
         var (outline, holes) = ax.Profile;
@@ -116,6 +120,9 @@ public static class SteelBody
         rings.AddRange(holes);
         if (rings.SelectMany(r => r).Any(p => Station(p1, p) - Station(p0, p) < 1e-4))
             return new Built(null, p0, p1, s0, s1, [], [.. problems, "The ends' cuts cross inside the member: it is too short for them."]);
+        // A taper carried past an end (an extension, a fit) must leave the section deep enough there.
+        if (ax.Taper != null && Math.Min(ax.DepthAt(s0), ax.DepthAt(s1)) < Taper.Least(ax.Section) - 1e-9)
+            return new Built(null, p0, p1, s0, s1, [], [.. problems, "The taper leaves the section too shallow at an end."]);
 
         var verts = new List<Vec3>();
         var lo = new List<int[]>();
@@ -193,14 +200,44 @@ public static class SteelBody
         var u = ax.U;
         var (outline, holes) = ax.Profile;
         var pts = outline.Concat(holes.SelectMany(h => h)).ToList();
-        double Station(CutPlane c, Vec2 p) => Vec3.Dot(c.Normal, c.Point - ax.At(p, 0)) / Vec3.Dot(c.Normal, u);
+        double Station(CutPlane c, Vec2 p) => ax.Station(c, p);
         var a = pts.Min(p => Station(built.Start, p));
         var b = pts.Max(p => Station(built.End, p));
         var clips = new List<IfcClip>();
         if (pts.Max(p => Station(built.Start, p)) - a > 1e-9) clips.Add(new IfcClip(built.Start.Point, built.Start.Normal));
         if (b - pts.Min(p => Station(built.End, p)) > 1e-9) clips.Add(new IfcClip(built.End.Point, built.End.Normal));
-        var body = ax.Section.Sweep(m, ax.At(default, a), ax.Frame.V, u, b - a, ax.Flipped);
+        var body = ax.Taper != null ? Tapered(m, ax, a, b) : ax.Section.Sweep(m, ax.At(default, a), ax.Frame.V, u, b - a, ax.Flipped);
         var openings = built.Copes.SelectMany(c => CopeBoxes(ax, c.End, c.AtEnd, c.Station)).Select(x => Sweep(ax, x)).ToList();
         return new IfcSweptBody(body, clips, openings);
+    }
+
+    /// <summary>
+    /// A tapered member's sweep from station <paramref name="a"/> to <paramref name="b"/> (IfcExtrudedAreaSolidTapered): the
+    /// section there at its depth, centred where its box's centre is, and the section at the far station as the end's, moved
+    /// across by how far its centre lies off the straight sweep. A handed section flipped is swept back from the far end, as
+    /// an untapered one is (<see cref="Section.Sweep"/>), its ends' sections swapped.
+    /// </summary>
+    static IfcSweep Tapered(IModelView m, MemberAxis ax, double a, double b)
+    {
+        var u = ax.U;
+        var (v, w) = ax.Frame;
+        // The centre of the section's box at a station: the point the halves move about, halfway between its top and its bottom.
+        var (outline, _) = ax.Profile;
+        double y0 = outline.Min(p => p.Y), y1 = outline.Max(p => p.Y);
+        Vec3 Centre(double s) => (ax.At(new Vec2(0, y0), s) + ax.At(new Vec2(0, y1), s)) * 0.5;
+        var (sa, sb) = (ax.SectionAt(a), ax.SectionAt(b));
+        var (ca, cb) = (Centre(a), Centre(b));
+        var sweep = sa.Sweep(m, ca, v, u, b - a, ax.Flipped);
+        var end = sb.Sweep(m, cb, v, u, b - a, ax.Flipped);
+        if (Vec3.Dot(sweep.Axis, u) < 0)
+        {
+            // Swept back from the far end: the far section first, the near one at the end of the sweep.
+            (sweep, end) = (sb.Sweep(m, cb, v, u, b - a, ax.Flipped), sa.Sweep(m, ca, v, u, b - a, ax.Flipped));
+            sweep = sweep with { Origin = cb };
+            var shiftBack = Vec3.Dot(ca - cb, w);
+            return sweep with { End = new IfcSweepEnd(end.Profile, end.Holes, new Vec2(0, shiftBack)) { Parametric = end.Parametric } };
+        }
+        var shift = Vec3.Dot(cb - ca, w);
+        return sweep with { End = new IfcSweepEnd(end.Profile, end.Holes, new Vec2(0, shift)) { Parametric = end.Parametric } };
     }
 }

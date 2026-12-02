@@ -25,6 +25,8 @@ export interface HallAttrs {
   /** The secondary steel (decision 275): on or off, the purlins (profile, overhang, a bay or continuous), the rails, the bracing's section and planes, the eaves beam's profile, the fly braces. */
   secondary?: boolean; purlin?: unknown; purlinOverhang?: number; purlinRun?: 'bay' | 'continuous';
   rail?: unknown; railBottom?: number; brace?: unknown; roofBracing?: boolean; wallBracing?: boolean; eavesBeamProfile?: unknown; flyBraces?: boolean;
+  /** Tapered frames (decision 968): the columns' depth at their base, the rafters' at the apex (a mono-pitch roof's high end); 0: of their section all along. */
+  columnBaseDepth?: number; rafterApexDepth?: number;
   style?: string;
 }
 

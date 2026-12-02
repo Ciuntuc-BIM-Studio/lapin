@@ -242,9 +242,15 @@ public static class Halls
             {
                 // The columns: their web in the frame's plane (their section's depth across the span), up to the rafters' top over their axis.
                 foreach (var (side, x) in new[] { ("a", 0.0), ("b", s.Span) })
-                    o.Add(new($"{f}:col:{side}", "column", IfcClass.Column, s.Column,
-                        new JsonObject { ["at"] = new JsonArray(Plan(s, x, y).X, Plan(s, x, y).Y), ["rotation"] = Math.Round(rot, 9), ["height"] = Math.Round(s.Top(x), 9) }, "COLUMN"));
-                o.AddRange(Rafters(s, f, y, s.Rafter, "rafter"));
+                {
+                    var attrs = new JsonObject { ["at"] = new JsonArray(Plan(s, x, y).X, Plan(s, x, y).Y), ["rotation"] = Math.Round(rot, 9), ["height"] = Math.Round(s.Top(x), 9) };
+                    // Tapered (decision 968): from its depth at the base to its section's at the top, the outer flange plumb (the section's
+                    // y runs across the span, towards axis B: column A's outer flange is its bottom, column B's its top).
+                    if (s.ColumnBaseDepth > 0 && Math.Abs(s.ColumnBaseDepth - s.Column.Depth) > 1e-9)
+                        attrs[Taper.Key] = new Taper(s.ColumnBaseDepth, null, side == "a" ? "bottom" : "top").ToJson();
+                    o.Add(new($"{f}:col:{side}", "column", IfcClass.Column, s.Column, attrs, "COLUMN"));
+                }
+                o.AddRange(Rafters(s, f, y, s.Rafter, "rafter", frame: true));
             }
             else
             {
@@ -268,15 +274,18 @@ public static class Halls
     }
 
     /// <summary>A frame's rafters, their axis on their top, from the columns' axes to the apex (duo-pitch: a and b) or across (mono-pitch).</summary>
-    static IEnumerable<Planned> Rafters(HallSpec s, string f, double y, Section section, string kind)
+    static IEnumerable<Planned> Rafters(HallSpec s, string f, double y, Section section, string kind, bool frame = false)
     {
         JsonObject A(double x1, double x2) => new()
         {
             ["exportAs"] = "IfcMember", ["start"] = P3(Plan(s, x1, y), s.Top(x1)), ["end"] = P3(Plan(s, x2, y), s.Top(x2)), ["rotation"] = 0.0, ["insertion"] = "top",
         };
-        if (s.Mono) { yield return new($"{f}:raf", kind, SteelModule.Member, section, A(0, s.Span), "RAFTER"); yield break; }
-        yield return new($"{f}:raf:a", kind, SteelModule.Member, section, A(0, s.ApexX), "RAFTER");
-        yield return new($"{f}:raf:b", kind, SteelModule.Member, section, A(s.Span, s.ApexX), "RAFTER");
+        // A frame's rafters taper (decision 968) from their section at the eaves to their depth at the apex (or the high end), the top flange straight.
+        var tapers = frame && s.RafterApexDepth > 0 && Math.Abs(s.RafterApexDepth - section.Depth) > 1e-9;
+        JsonObject T(JsonObject a) { if (tapers) a[Taper.Key] = new Taper(null, s.RafterApexDepth, "top").ToJson(); return a; }
+        if (s.Mono) { yield return new($"{f}:raf", kind, SteelModule.Member, section, T(A(0, s.Span)), "RAFTER"); yield break; }
+        yield return new($"{f}:raf:a", kind, SteelModule.Member, section, T(A(0, s.ApexX)), "RAFTER");
+        yield return new($"{f}:raf:b", kind, SteelModule.Member, section, T(A(s.Span, s.ApexX)), "RAFTER");
     }
 
     /// <summary>
@@ -420,7 +429,7 @@ public static class Halls
             foreach (var (part, solid) in Solids(m, e, problems))
             {
                 var k = part == "haunch" ? "haunch" : kind;
-                weights[k] += Measure.Volume(solid) * (part == "body" && MemberAxes.Of(m, e) is { } wax ? wax.Section.RealRatio : 1) * SteelModule.SteelDensity;
+                weights[k] += Measure.Volume(solid) * (part == "body" && MemberAxes.Of(m, e) is { } wax ? (wax.Taper?.Mid(wax.Section) ?? wax.Section).RealRatio : 1) * SteelModule.SteelDensity;
                 if (inFrame && kind != "brace") frame.Add((JsonNode)Item(k, solid.Vertices.Select(v => new Vec2(v.X, v.Z))));
                 if (inGable && kind is not ("brace" or "fly" or "purlin")) gable.Add((JsonNode)Item(k, solid.Vertices.Select(v => new Vec2(v.X, v.Z))));
                 if (part != "haunch" && kind is not ("fly" or "rail")) plan.Add((JsonNode)Item(k, solid.Vertices.Select(v => v.Xy)));

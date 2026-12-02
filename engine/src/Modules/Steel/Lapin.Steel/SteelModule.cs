@@ -146,6 +146,26 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             return null;
         });
 
+        // A member's depth varying along it (decision 968, forum topic 341): {ids, startDepth?, endDepth?, align?}, metres; neither
+        // depth given (or both the section's), the member keeps its section's again. Members, and straight beams and columns of a steel profile.
+        r.Command("setTaper", "Tapered member", (ctx, a) =>
+        {
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Select the members to taper.");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                if (e.Class is not (Member or IfcClass.Beam or IfcClass.Column) || !MemberAxes.IsSteel(ctx.Model, e) || MemberAxes.Of(ctx.Model, e) is not { } ax)
+                    throw new CommandException($"„{e.Name}” is not a steel member: only members and straight beams and columns of a steel profile taper.");
+                var attrs = e.CloneAttrs();
+                var taper = a["startDepth"] == null && a["endDepth"] == null ? null : Taper.Parse(a, ax.Section);
+                if (taper == null || !taper.Tapers(ax.Section)) attrs.Remove(Taper.Key);
+                else attrs[Taper.Key] = taper.ToJson();
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+
         // Two members mitred at the corner where they meet: each end nearest the other mitred with it.
         r.Command("mitre", "Mitre", (ctx, a) => { Pair(ctx, a, "mitre"); return null; });
         // The first member fitted to the second's face at its end nearest it.
@@ -359,8 +379,10 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
         var built = SteelBody.Build(m, ax, start, end, null);
         // The member's own body: its haunches are pieces welded on (their weight in the hall's summary).
         // Sharp body × the real section's ratio (decision 418); the haunches are plates, as drawn.
-        var net = g.Parts.Where(p => p.Key == "body").Sum(p => Measure.Volume(p.Solid)) * ax.Section.RealRatio;
-        var area = ax.Section.Area;
+        // A tapered member (decision 968): its section halfway along (an I's area runs evenly with its depth, so the mean's times the length is its volume).
+        var section = ax.Taper?.Mid(ax.Section) ?? ax.Section;
+        var net = g.Parts.Where(p => p.Key == "body").Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
+        var area = section.Area;
         yield return new QuantitySet("Qto_MemberBaseQuantities",
         [
             new("Length", built.Length, "LENGTH"),
@@ -377,7 +399,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
     /// <summary>A steel beam or column with ends: its body built from them, in place of the structure's (which knows nothing of them).</summary>
     public ElementGeometry? Apply(Entity entity, ElementGeometry geometry, IModelView model, IServices services)
     {
-        if (entity.Class is not (IfcClass.Beam or IfcClass.Column) || entity.Attrs[SteelEnd.Key] is not JsonObject && !MemberHoles.Has(entity)) return null;
+        if (entity.Class is not (IfcClass.Beam or IfcClass.Column) || entity.Attrs[SteelEnd.Key] is not JsonObject && entity.Attrs[Taper.Key] is not JsonObject && !MemberHoles.Has(entity)) return null;
         if (MemberAxes.Of(model, entity) is not { Section.IsProfile: true } ax || geometry.Parts.Count == 0) return null;
         var part = geometry.Parts[0];
         var built = Body(entity, model, services, ax, part.Name, part.Color, part.Material);
@@ -397,7 +419,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
     public IfcSweptBody? BodyOf(IModelView model, Entity element)
     {
         if (element.Class is not (Member or IfcClass.Beam or IfcClass.Column)) return null;
-        if (element.Class != Member && element.Attrs[SteelEnd.Key] is not JsonObject && !MemberHoles.Has(element)) return null;
+        if (element.Class != Member && element.Attrs[SteelEnd.Key] is not JsonObject && element.Attrs[Taper.Key] is not JsonObject && !MemberHoles.Has(element)) return null;
         if (MemberAxes.Of(model, element) is not { } ax || element.Class != Member && !ax.Section.IsProfile) return null;
         var (start, end) = SteelEnd.Of(element);
         if (SteelBody.Swept(model, ax, start, end) is not { } swept) return null;

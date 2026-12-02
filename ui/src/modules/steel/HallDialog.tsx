@@ -284,6 +284,14 @@ export function HallDialog() {
                   </label>
                   {profile('column', 'Columns')}
                   {profile('rafter', 'Rafters')}
+                  <label className="field-line roof-field" title="Tapered columns, as a pre-engineered building's: their depth at the base, their section's at the top, the outer flange plumb; empty: of their section all along">
+                    <span className="eyebrow">Column depth at base</span>
+                    <LengthField metres={value('columnBaseDepth') || null} min={0.02} blank placeholder="—" testId="hall-column-base-depth" onCommit={(v) => set('columnBaseDepth', v ?? 0)} />
+                  </label>
+                  <label className="field-line roof-field" title="Tapered rafters: their section's depth at the eaves, this at the apex, the top flange straight; empty: of their section all along">
+                    <span className="eyebrow">{mono ? 'Rafter depth at the high end' : 'Rafter depth at the apex'}</span>
+                    <LengthField metres={value('rafterApexDepth') || null} min={0.02} blank placeholder="—" testId="hall-rafter-apex-depth" onCommit={(v) => set('rafterApexDepth', v ?? 0)} />
+                  </label>
                 </>}
                 {tab === 'haunches' && <>
                   <HaunchFields which="eaves" h={value('eavesHaunch')} set={(h) => set('eavesHaunch', h)} />

@@ -1,7 +1,7 @@
 ---
 title: Steel
 order: 56
-summary: Steel members with configurable ends — extended or set back, cut by a plane, mitred, fitted to another member, coped — made from a drafted outline too; hollow and cold-formed sections; portal frame halls with haunches, their connections and their secondary steel.
+summary: Steel members with configurable ends — extended or set back, cut by a plane, mitred, fitted to another member, coped — made from a drafted outline too; hollow and cold-formed sections; tapered members; portal frame halls with haunches, their connections and their secondary steel.
 ---
 
 ## The Steel tab
@@ -30,6 +30,18 @@ Select a member, or a straight beam or column of a steel profile: its **Steel** 
 - **Cope**: the flanges notched at the **Top** and/or the **Bottom**, its **Cope length** back from the end and its **Cope depth** from the section's edge, as for a beam framing into a girder.
 
 A mitre and a fit name the other member: move it, and the end follows; delete it, and the end is square again and says so. **Mitre** on the tab mitres the two members selected at the corner where they meet; **Fit** fits the first selected to the second.
+
+## Tapered members
+
+A member, or a straight beam or column of a steel profile, can change depth along its length, like the welded columns and rafters of a pre-engineered steel building. Its **Steel** section in Properties has a **Taper** with the **Depth at start** and the **Depth at end**. The depth runs evenly from one to the other; a field left empty takes the section's own depth. **Straight side** says which side runs straight along the member: the **top flange** (the default, as for a rafter under its purlins), the **bottom flange**, or **neither: both lean**, evenly about the middle. The flanges keep their width and thickness; only the web gets deeper or shallower. I, U and T sections and rectangular hollow sections can taper; an angle, a round tube or a cold-formed section cannot.
+
+![A member 700 mm deep at its start and 300 mm at its end, its taper in Properties](shots/steel-taper-props.webp)
+
+Everything made from the body follows the taper: the ends' cuts, mitres and fits (a member fitted to a tapered column meets its sloping face), copes, haunches, holes, the connections' plates, the plan, the drawings and the weight. A taper carried past an end by an extension or a fit must still leave the section deeper than its two flanges; if not, the member is not drawn and the Problems panel says why. Two depths equal to the section's own mean no taper.
+
+What is not exact yet:
+- The **Steel members** schedule names a tapered member by its section and both depths (`IPE 400 700→300`) and weighs it by its section halfway along.
+- The structural analysis takes each tapered member as one bar with its section halfway along, and says so in the analytical model's notes.
 
 ## From a sketch to a member
 
@@ -63,10 +75,14 @@ Hollow sections are open inside, in the 3D view, the sections and the quantities
 ![The hall configurator](shots/steel-hall.webp)
 
 - **Styles**: the catalogue's typical halls (**Hall 20 m**, **Hall 30 m**, a mono-pitch **Lean-to 10 m**) and the project's own. A style picked fills every field in; any field may then be changed. **Save as style…** keeps the hall as it is configured as a style of the project; **Update style** saves it again into its style, and every hall of that style follows.
-- **Frame**: the **Span** (column axis to column axis), the **Bays**, from frame to frame, in the project's unit (equal ones as `5 × 6000`, or each listed: `6000, 6000, 7500`; a length may carry its own unit, `6m`, and a bare number under a metre is read as metres, so `5 × 6` still means five 6 m bays), the hall's **Length** (typed, it keeps the number of bays and makes them equal), the **Eaves height** (the rafters' top over the column's outer face), the **Roof** (duo-pitch or mono-pitch) and its **Pitch**, the **Columns**' and **Rafters**' profiles.
+- **Frame**: the **Span** (column axis to column axis), the **Bays**, from frame to frame, in the project's unit (equal ones as `5 × 6000`, or each listed: `6000, 6000, 7500`; a length may carry its own unit, `6m`, and a bare number under a metre is read as metres, so `5 × 6` still means five 6 m bays), the hall's **Length** (typed, it keeps the number of bays and makes them equal), the **Eaves height** (the rafters' top over the column's outer face), the **Roof** (duo-pitch or mono-pitch) and its **Pitch**, the **Columns**' and **Rafters**' profiles. For tapered frames, **Column depth at base** makes the frame columns shallower at their base than their profile is at the top, with the outer flange plumb, so the side rails stay in line. **Rafter depth at the apex** (on a mono-pitch roof, **at the high end**) makes the rafters taper from their profile's depth at the eaves, with the top flange straight under the purlins. Left empty, columns and rafters keep their profile all along; the gable posts and the gable rafters never taper ([Tapered members](#tapered-members)).
 - **Haunches**: the **Haunch at the eaves** and the **Haunch at the apex**, each with its **Length** along the rafter from the column's face (or the apex) and its **Depth** below the rafter there, and how it is **Made**: **cut from the rafter's section** (an I cut obliquely along its web, one half welded under the rafter: the rafter's own web and flange) or **welded from plates** (a **Web plate** and a **Flange plate** of their own thickness, and the flange's width).
 
 ![The haunches welded from plates](shots/steel-hall-haunches.webp)
+
+![A hall with tapered columns and rafters in the configurator](shots/steel-hall-taper.webp)
+
+![The tapered frames in 3D](shots/steel-taper-3d.webp)
 
 - **Gables**: **gable posts under a simple rafter** (corner posts and posts at the **Post spacing**, their strong axis across the gable wall, under a lighter rafter that runs to the walls' outer line, the posts fitted to its underside), or **a regular frame** at each end.
 
@@ -163,7 +179,7 @@ A **Speckle** receive, and an **IFC** import of a joist made of triangles, turns
 
 ## IFC and quantities
 
-A member exports as an **IfcMember** with its **IfcMemberType**. Its body is written as the other programs write steel (Tekla, Advance Steel, Revit): its section **extruded** (IfcExtrudedAreaSolid), **clipped** by its ends' planes (IfcBooleanClippingResult with IfcHalfSpaceSolid), and each cope an **IfcOpeningElement** voiding it. A steel beam or column with ends is written the same way. Each member's quantities give its length between its cuts, its section's area, its volume and its net weight (7850 kg/m³).
+A member exports as an **IfcMember** with its **IfcMemberType**. Its body is written as the other programs write steel (Tekla, Advance Steel, Revit): its section **extruded** (IfcExtrudedAreaSolid), **clipped** by its ends' planes (IfcBooleanClippingResult with IfcHalfSpaceSolid), and each cope an **IfcOpeningElement** voiding it. A steel beam or column with ends is written the same way. A tapered member is written as a **tapered extrusion** (IfcExtrudedAreaSolidTapered): its section at the start and its section at the end, each at its own depth, with the end's profile moved so the straight side stays straight. Its taper also goes in `Lapin_Intent`, so Lapin reads it back as the same tapered member, and Lapin reads other programs' tapered extrusions with their real shape. Each member's quantities give its length between its cuts, its section's area, its volume and its net weight (7850 kg/m³).
 
 A hall exports as an **IfcBuildingSystem** (LOADBEARING) its members and connections are assigned to: its purlins **IfcMember** PURLIN, its bracing and fly braces BRACE, its side rails and eaves beam USERDEFINED (**Side rail**, **Eaves beam**); its spec as the property set `Lapin_SteelHall`, with its own **IfcGrid**. A rafter with haunches is an **IfcElementAssembly** of the rafter and its haunches: a haunch cut from the section is an **IfcMember**, one welded from plates two **IfcPlate**s, each swept (IfcExtrudedAreaSolid). The haunches are left out of the rafter's own quantities; the configurator's summary weighs them.
 

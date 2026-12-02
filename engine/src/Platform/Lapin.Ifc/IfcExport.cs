@@ -1194,7 +1194,7 @@ public static partial class IfcExport
         /// </summary>
         static bool SweepIsBody(IfcSweptBody b, List<GeometryPart> parts)
         {
-            if (b.Clips.Count > 0 || b.Openings.Count > 0 || b.Parts.Count > 0) return true;
+            if (b.Clips.Count > 0 || b.Openings.Count > 0 || b.Parts.Count > 0 || b.Body.End != null) return true;
             if (parts.Count != 1 || Measure.Bounds(parts[0].Solid) is not { } box) return false;
             var w = b.Body;
             var y = Vec3.Cross(w.Axis, w.XDir);
@@ -1236,6 +1236,27 @@ public static partial class IfcExport
             }
             else profile = Arbitrary(null);
             var o = fr.Local(w.Origin);
+            // Tapered (decision 968): the end's profile, its parametric form moved by its offset when the start's has one, else its rings moved.
+            if (w.End is { } end)
+            {
+                string endProfile;
+                if (w.Parametric is { HasIfcForm: true } && end.Parametric is { HasIfcForm: true } ep && ep.Kind == w.Parametric.Kind)
+                {
+                    var place = end.Offset.Length > 1e-12 ? f.Add("IFCAXIS2PLACEMENT2D", f.Add("IFCCARTESIANPOINT", L(new[] { R(end.Offset.X), R(end.Offset.Y) })), Null) : null;
+                    endProfile = ProfileIfc.Parametric(f, ep, 1, place)!;
+                }
+                else
+                {
+                    var moved = Polygon2.EnsureCcw(end.Profile.Select(q => q + end.Offset).ToList());
+                    endProfile = end.Holes.Count == 0
+                        ? f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, Curve(moved))
+                        : f.Add("IFCARBITRARYPROFILEDEFWITHVOIDS", E("AREA"), Null, Curve(moved), L(end.Holes.Select(h => Curve(Polygon2.EnsureCcw(h.Select(q => q + end.Offset).ToList()).Reverse().ToList()))));
+                    // An arbitrary end needs an arbitrary start of the same kind.
+                    if (w.Parametric is { HasIfcForm: true }) profile = Arbitrary(null);
+                }
+                var at = f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", L(new[] { R(o.X), R(o.Y), R(o.Z) })), Dir(fr.Turn(w.Axis)), Dir(fr.Turn(w.XDir)));
+                return f.Add("IFCEXTRUDEDAREASOLIDTAPERED", profile, at, f.Add("IFCDIRECTION", "(0.,0.,1.)"), R(w.Depth), endProfile);
+            }
             var position = f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", L(new[] { R(o.X), R(o.Y), R(o.Z) })), Dir(fr.Turn(w.Axis)), Dir(fr.Turn(w.XDir)));
             // Oblique (a leaning wall): its direction in the position's own axes (x its XDir, z its Axis).
             if (w.Direction is { } d && Vec3.Cross(d, w.Axis).Length > 1e-9)

@@ -694,8 +694,46 @@ public sealed partial class IfcModel
         var dir = Direction(s[2]) ?? new Vec3(0, 0, 1);
         var depth = Num(s[3]) * _len;
         var m = new MeshBuilder();
-        foreach (var (outer, holes) in areas) m.Append(Prism(outer, holes, dir * depth));
+        // Tapered: the end's profile, point for point the start's, at the far end (else, as before, the start's swept).
+        var ends = s.Type == "IFCEXTRUDEDAREASOLIDTAPERED" ? Profile(File.Get(s[4])) : null;
+        if (ends != null && ends.Count == areas.Count && areas.Zip(ends).All(x => x.First.Outer.Count == x.Second.Outer.Count && x.First.Holes.Count == x.Second.Holes.Count
+            && x.First.Holes.Zip(x.Second.Holes).All(h => h.First.Count == h.Second.Count)))
+            foreach (var (a, b) in areas.Zip(ends)) m.Append(Loft(a.Outer, a.Holes, b.Outer, b.Holes, dir * depth));
+        else foreach (var (outer, holes) in areas) m.Append(Prism(outer, holes, dir * depth));
         m.Transform(Axis2(s[1]));
+        return m;
+    }
+
+    /// <summary>A profile swept along a vector to another of as many points (a tapered extrusion): two caps and a quad on every edge, outward.</summary>
+    static MeshBuilder Loft(List<Vec3> outer, List<List<Vec3>> holes, List<Vec3> outer2, List<List<Vec3>> holes2, Vec3 v)
+    {
+        var m = new MeshBuilder();
+        if (v.Z < 0)
+        {
+            // Swept downwards: from the far end up, the ends swapped.
+            (outer, outer2) = ([.. outer2.Select(p => p + v)], [.. outer.Select(p => p + v)]);
+            (holes, holes2) = ([.. holes2.Select(h => h.Select(p => p + v).ToList())], [.. holes.Select(h => h.Select(p => p + v).ToList())]);
+            v = -v;
+        }
+        // Both ends turned as the start's outline is turned to run counter-clockwise, so their points still pair.
+        var flip = Area(outer) < 0;
+        List<Vec3> O(List<Vec3> l, bool ccw) => flip == ccw ? [.. Enumerable.Reverse(l)] : l;
+        var loops = new List<(List<Vec3> A, List<Vec3> B)> { (O(outer, true), O(outer2, true)) };
+        for (var k = 0; k < holes.Count; k++)
+        {
+            var hflip = Area(holes[k]) > 0;
+            loops.Add(hflip ? ([.. Enumerable.Reverse(holes[k])], [.. Enumerable.Reverse(holes2[k])]) : (holes[k], holes2[k]));
+        }
+        var bottom = loops.Select(l => l.A.Select(m.Add).ToArray()).ToList();
+        var top = loops.Select(l => l.B.Select(p => m.Add(p + v)).ToArray()).ToList();
+        m.Polygon([.. bottom[0].Reverse()], [.. bottom.Skip(1).Select(h => h.Reverse().ToArray())]);
+        m.Polygon(top[0], [.. top.Skip(1)]);
+        for (var k = 0; k < loops.Count; k++)
+            for (var i = 0; i < bottom[k].Length; i++)
+            {
+                int a0 = bottom[k][i], b0 = bottom[k][(i + 1) % bottom[k].Length], a1 = top[k][i], b1 = top[k][(i + 1) % top[k].Length];
+                m.T.Add((a0, b0, b1)); m.T.Add((a0, b1, a1));
+            }
         return m;
     }
 

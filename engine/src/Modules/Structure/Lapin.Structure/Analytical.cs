@@ -21,24 +21,31 @@ public sealed class StructureAnalytical : IAnalyticalElements
             var built = Columns.Built(m, c, into.Services);
             var (section, material, height) = (built.Section, built.Material, built.Height);
             if (!(height > 0)) { into.LeftOut.Add(new(c.Id, c.Name, c.Class, "no height")); continue; }
+            // A tapered steel column (decision 968): one bar of its section halfway up, on its axis.
+            var taper = section.IsProfile ? Taper.On(c, section) : null;
+            if (taper != null) section = taper.Mid(section);
             var at = Place.Point(c);
             var z = built.Base;
             var r = c.Num("rotation") * Math.PI / 180;
             // The section's depth (its outline's y) turned by the column's rotation.
             var depth = new Vec3(-Math.Sin(r), Math.Cos(r), 0);
             into.Frames.Add(new AnalyticalFrame(c.Id, c.Name, c.Class, "column", AnalyticalKinds.Columns, [at.At(z), at.At(z + height)], depth,
-                SectionOf(m, c, section, "Column"), material, Spatial.StoreyOf(m, c.Id)?.Id, section.Depth, section.Width));
+                SectionOf(m, c, section, "Column", taper), material, Spatial.StoreyOf(m, c.Id)?.Id, section.Depth, section.Width,
+                Note: taper != null ? TaperNote(section) : null));
         }
         foreach (var b in m.OfClass(IfcClass.Beam))
         {
             var (section, material) = Beams.Spec(m, b);
             var curve = PathCurve.Of(b);
             if (curve.Length < 1e-3) { into.LeftOut.Add(new(b.Id, b.Name, b.Class, "no length")); continue; }
-            var z = Beams.Top(m, b) - section.Depth / 2;
+            var taper = section.IsProfile && !curve.IsArc ? Taper.On(b, section) : null;
+            var full = section;
+            if (taper != null) section = taper.Mid(section);
+            var z = Beams.Top(m, b) - full.Depth / 2;
             var pts = (curve.IsArc ? curve.Stations(0, curve.Length).Select(curve.PointAt) : [curve.Start, curve.End]).Select(p => p.At(z)).ToList();
-            into.Frames.Add(new AnalyticalFrame(b.Id, b.Name, b.Class, "beam", AnalyticalKinds.Beams, pts, Vec3.UnitZ, SectionOf(m, b, section, "Beam"), material,
+            into.Frames.Add(new AnalyticalFrame(b.Id, b.Name, b.Class, "beam", AnalyticalKinds.Beams, pts, Vec3.UnitZ, SectionOf(m, b, section, "Beam", taper), material,
                 Spatial.StoreyOf(m, b.Id)?.Id, section.Depth, section.Width, Mirrored: b.Bool("flipped"),
-                Note: curve.IsArc ? $"curved: {pts.Count - 1} chords, at most 1 mm off the arc" : null));
+                Note: curve.IsArc ? $"curved: {pts.Count - 1} chords, at most 1 mm off the arc" : taper != null ? TaperNote(section) : null));
         }
         foreach (var f in m.OfClass(IfcClass.Footing))
         {
@@ -55,11 +62,16 @@ public sealed class StructureAnalytical : IAnalyticalElements
     }
 
     /// <summary>A member's section, keyed by its type (one section a type), its catalogue name kept when its dimensions are the catalogue's.</summary>
-    internal static FrameSection SectionOf(IModelView m, Entity e, Section s, string what)
+    internal static FrameSection SectionOf(IModelView m, Entity e, Section s, string what, Taper? taper = null)
     {
         var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType);
+        // A tapered one's section is its own: its depth halfway along.
+        if (taper != null) return new FrameSection($"{type?.Id ?? e.Id}@{Math.Round(s.Depth * 1000)}", s.Label, Shape(s), $"{what} „{e.Name}”, tapered, section {s.Label} halfway along");
         return new FrameSection(type?.Id ?? $"{s.Kind}-{e.Id}", type?.Name ?? s.Label, Shape(s), type != null ? $"{what} type „{type.Name}”, section {s.Label}" : $"{what} „{e.Name}”, section {s.Label}");
     }
+
+    /// <summary>What the analytical model says of a tapered bar (decision 968).</summary>
+    static string TaperNote(Section mid) => $"tapered: one bar of its section halfway along ({mid.Depth * 1000:0} mm deep)";
 
     /// <summary>The section as the analytical model reads it; a catalogue designation only when the dimensions are exactly the catalogue's.</summary>
     public static SectionShape Shape(Section s)

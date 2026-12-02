@@ -30,8 +30,12 @@ public sealed record HallSpec(
     bool Nodes = true, string Anchor = "straight", IReadOnlyDictionary<string, NodeParams>? NodeSet = null,
     bool Secondary = true, Section? PurlinSection = null, double PurlinOverhang = 0.15, string PurlinRun = "bay",
     Section? RailSection = null, double RailBottom = 0.3, Section? BraceSection = null, bool RoofBracing = true, bool WallBracing = true,
-    Section? EavesBeamSection = null, bool FlyBraces = true)
+    Section? EavesBeamSection = null, bool FlyBraces = true, double ColumnBaseDepth = 0, double RafterApexDepth = 0)
 {
+    // Tapered frames (decision 968, forum topic 341), as a pre-engineered building's: ColumnBaseDepth, the frame columns' depth
+    // at their base (their section's at the top), their outer flange plumb; RafterApexDepth, the rafters' at the apex (a
+    // mono-pitch roof's at its high end; their section's at the eaves), their top flange straight. 0: of their section all along.
+
     public static readonly string[] Runs = ["bay", "continuous"];
 
     /// <summary>The secondary steel's profiles: what the spec gives, else a Z 200 purlin, C 200 rails and eaves beam, Ø20 rods, L 50 fly braces.</summary>
@@ -57,6 +61,7 @@ public sealed record HallSpec(
         "gable", "postSpacing", "post", "gableRafter", "base", "purlinSpacing", "railSpacing", "bracing", "eavesBeam",
         "nodes", "anchor", "nodeParams",
         "secondary", "purlin", "purlinOverhang", "purlinRun", "rail", "railBottom", "brace", "roofBracing", "wallBracing", "eavesBeamProfile", "flyBraces",
+        "columnBaseDepth", "rafterApexDepth",
     ];
 
     public static readonly string[] Placement = ["x", "y", "angle"];
@@ -97,6 +102,7 @@ public sealed record HallSpec(
             ["secondary"] = Secondary, ["purlin"] = SectionJson(Purlin), ["purlinOverhang"] = PurlinOverhang, ["purlinRun"] = PurlinRun,
             ["rail"] = SectionJson(Rail), ["railBottom"] = RailBottom, ["brace"] = SectionJson(Brace), ["roofBracing"] = RoofBracing, ["wallBracing"] = WallBracing,
             ["eavesBeamProfile"] = SectionJson(EavesBeamProfile), ["flyBraces"] = FlyBraces,
+            ["columnBaseDepth"] = ColumnBaseDepth, ["rafterApexDepth"] = RafterApexDepth,
         };
         var set = new JsonObject();
         foreach (var k in NodeKinds) if (NodeParamsOf(k).ToJson() is { Count: > 0 } pj) set[k] = pj;
@@ -133,7 +139,7 @@ public sealed record HallSpec(
             nodes, C("anchor", NodeParams.AnchorKinds, d.Anchor), set,
             B("secondary", d.Secondary), S("purlin", d.Purlin), N("purlinOverhang", d.PurlinOverhang), C("purlinRun", Runs, d.PurlinRun),
             S("rail", d.Rail), N("railBottom", d.RailBottom), S("brace", d.Brace), B("roofBracing", d.RoofBracing), B("wallBracing", d.WallBracing),
-            S("eavesBeamProfile", d.EavesBeamProfile), B("flyBraces", d.FlyBraces));
+            S("eavesBeamProfile", d.EavesBeamProfile), B("flyBraces", d.FlyBraces), Math.Max(0, N("columnBaseDepth", d.ColumnBaseDepth)), Math.Max(0, N("rafterApexDepth", d.RafterApexDepth)));
     }
 
     /// <summary>The spec checked as a command takes it: sizes in range, steel profiles, haunches that fit their rafters.</summary>
@@ -153,6 +159,13 @@ public sealed record HallSpec(
         if (haunches >= run - 0.1) throw new CommandException("The haunches are longer than the rafter they are under.");
         foreach (var h in new[] { EavesHaunch, ApexHaunch })
             if (h != null && h.Depth > 3 * Rafter.Depth + 0.5) throw new CommandException("A haunch is deeper than three times its rafter.");
+        foreach (var (depth, sec, what) in new[] { (ColumnBaseDepth, Column, "columns"), (RafterApexDepth, Rafter, "rafters") })
+        {
+            if (depth <= 0) continue;
+            if (!Taper.Kinds.Contains(sec.Kind)) throw new CommandException($"The hall's {what} cannot taper: a {sec.Label} does not vary in depth (an I, a U, a T or a rectangular hollow section does).");
+            if (depth < Taper.Least(sec)) throw new CommandException($"The hall's {what} taper no shallower than {Taper.Least(sec) * 1000:0} mm.");
+            if (depth > 3) throw new CommandException($"The hall's {what} are at most 3 m deep.");
+        }
         if (Bracing.Any(b => b > Bays.Count)) throw new CommandException("A braced bay is one of the hall's bays.");
         if (Secondary)
         {
