@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'เอนจินเริ่มทำงานไม่ได้ สาเหตุที่พบบ่อยคือโปรแกรมป้องกันไวรัสหรือไฟร์วอลล์บล็อก lapin-host.exe (อนุญาตแล้วเปิด Lapin ใหม่) สิ่งที่เกิดขึ้น:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "การอ้างอิงในแบบจำลอง (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "พื้นผิว 3 มิติไปที่ใด: เป็นการอ้างอิงในแบบจำลอง หรือเป็นภูมิประเทศหนึ่งต่อแต่ละเลเยอร์ (เก็บสามเหลี่ยมไว้เป็น TIN ของภูมิประเทศเมื่อเป็นพื้นผิวดิน มิฉะนั้นจะสร้างสามเหลี่ยมจากจุดมุม ภูมิประเทศที่มีอยู่แล้วในโครงการจะคงเดิม)",

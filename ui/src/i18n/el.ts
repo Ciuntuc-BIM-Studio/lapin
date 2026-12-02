@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Η μηχανή δεν μπόρεσε να ξεκινήσει. Η συνήθης αιτία είναι ένα antivirus ή ένα τείχος προστασίας που μπλοκάρει το lapin-host.exe (επιτρέψτε το και ανοίξτε ξανά το Lapin). Τι συνέβη:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "Αναφορά στο μοντέλο (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Πού πηγαίνουν οι τρισδιάστατες επιφάνειες: αναφορές στο μοντέλο ή ένα έδαφος για κάθε επίπεδο (τα τρίγωνά του διατηρούνται ως το TIN του εδάφους όταν αποτελούν επιφάνεια εδάφους, αλλιώς γίνεται τριγωνοποίηση από τις κορυφές τους· ένα έδαφος που υπάρχει ήδη στο έργο μένει όπως είναι)",

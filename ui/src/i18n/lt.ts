@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Variklis nepaleido. Dažniausia priežastis: antivirusinė programa arba ugniasienė blokuoja lapin-host.exe (leiskite jį ir iš naujo atidarykite Lapin). Kas nutiko:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "Nuoroda modelyje (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Kur keliauja 3D paviršiai: nuorodos modelyje arba po reljefą kiekvienam sluoksniui (jo trikampiai išlaikomi kaip reljefo TIN, kai jie yra žemės paviršius, kitaip trianguliuojama iš jų viršūnių; projekte jau esantis reljefas paliekamas, koks yra)",

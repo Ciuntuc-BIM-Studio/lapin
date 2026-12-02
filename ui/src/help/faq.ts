@@ -958,6 +958,18 @@ export const FAQ: Entry[] = [
     source: 'report #117',
   },
   {
+    id: 'select-by-parameter',
+    q: ['How do I select all elements whose parameter or property equals a value?', 'Can I select by internal type, IFC type or a property value?', 'Is there a filter to select elements by parameter?'],
+    qRo: ['Cum selectez toate elementele al căror parametru sau proprietate are o anumită valoare?', 'Pot selecta după tipul intern, tipul IFC sau valoarea unei proprietăți?', 'Există un filtru pentru a selecta elemente după parametru?'],
+    keywords: ['select', 'selection', 'quick', 'qselect', 'qs', 'filter', 'filters', 'parameter', 'parameters', 'property', 'properties', 'value', 'internal', 'ifc', 'class', 'all', 'equals', 'selecteaza', 'selectez', 'selectie', 'filtru', 'parametru', 'parametri', 'proprietate', 'proprietati', 'valoare', 'intern', 'toate',
+      // Spanish, Portuguese, French, Italian, German, Polish, Danish, Chinese
+      'seleccionar', 'seleccion', 'filtro', 'parametro', 'propiedad', 'valor', 'selecionar', 'selecao', 'propriedade', 'selectionner', 'selection', 'filtre', 'parametre', 'propriete', 'valeur', 'selezionare', 'selezione', 'proprieta', 'valore', 'auswahl', 'auswahlen', 'filter', 'parameter', 'eigenschaft', 'wert', 'zaznacz', 'filtr', 'parametr', 'wlasciwosc', 'wartosc', 'vaelg', 'egenskab', 'vaerdi', '选择', '筛选', '过滤', '参数', '属性', '值'],
+    a: 'View → Select → Quick select (QS, or Quick select… in the right-click menu of a view) selects elements by rules. Pick a field (IFC class, Type, Storey, Material, Name, Category, Predefined type, or a Parameter (as text) by its name, such as a fire rating or any property), choose is, contains, is one of… and a value (the box suggests the values the model has), set Look in to the view or the whole project, and press Select. Several rules can all apply or any of them.',
+    aRo: 'View → Select → Quick select (QS sau Quick select… în meniul clic dreapta al unei vederi) selectează elemente după reguli. Alege un câmp (IFC class, Type, Storey, Material, Name, Category, Predefined type sau un Parameter (as text) după numele lui, de exemplu o rezistență la foc sau orice proprietate), alege is, contains, is one of… și o valoare (caseta propune valorile din model), setează Look in pe vedere sau pe tot proiectul și apasă Select. Mai multe reguli pot fi cerute toate sau oricare.',
+    action: { label: 'Open Quick select', labelRo: 'Deschide Quick select', run: { kind: 'tool', id: 'view.quickSelect' } },
+    source: 'report #179',
+  },
+  {
     id: 'xray-view',
     q: ['How do I make the 3D view transparent?', 'Can I see through the walls in 3D?', 'Is there an X-ray view?'],
     qRo: ['Cum fac vederea 3D transparentă?', 'Pot vedea prin pereți în 3D?', 'Există o vedere cu raze X?'],

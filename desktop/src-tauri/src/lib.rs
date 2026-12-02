@@ -596,6 +596,42 @@ fn host_binary() -> Result<PathBuf, String> {
     Ok(dir.join(name))
 }
 
+/// The engine's own log (lapin-host.log in the app's log folder): its output and errors, kept because a Windows build has
+/// no console to show them. Emptied at each start of the app, capped so it never grows without bound.
+const ENGINE_LOG_CAP: u64 = 1_000_000;
+
+struct EngineLog {
+    file: std::fs::File,
+    path: PathBuf,
+    written: u64,
+}
+
+static ENGINE_LOG: std::sync::OnceLock<Mutex<Option<EngineLog>>> = std::sync::OnceLock::new();
+
+fn engine_log_start(app: &AppHandle) {
+    let dir = app.path().app_log_dir().or_else(|_| app.path().app_data_dir()).unwrap_or_else(|_| std::env::temp_dir());
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("lapin-host.log");
+    let log = std::fs::File::create(&path).ok().map(|file| EngineLog { file, path, written: 0 });
+    let _ = ENGINE_LOG.set(Mutex::new(log));
+}
+
+fn engine_log(line: &str) {
+    use std::io::Write;
+    if let Some(Ok(mut slot)) = ENGINE_LOG.get().map(|m| m.lock()) {
+        if let Some(log) = slot.as_mut() {
+            if log.written < ENGINE_LOG_CAP {
+                log.written += line.len() as u64 + 1;
+                let _ = writeln!(log.file, "{line}");
+            }
+        }
+    }
+}
+
+fn engine_log_path() -> String {
+    ENGINE_LOG.get().and_then(|m| m.lock().ok()).and_then(|g| g.as_ref().map(|l| l.path.display().to_string())).unwrap_or_default()
+}
+
 fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
     let host = host_binary()?;
     let res = app.path().resource_dir().map_err(|e| e.to_string())?.join("resources");
@@ -608,7 +644,7 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
         // The automatic port: the first free of 14912, 14913, … so programs on this computer find it (docs/python.md).
         .args(["--port", "auto", "--parent-pid", &std::process::id().to_string()])
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit());
+        .stderr(Stdio::piped());
     // On Windows the engine is a console program: started without a console window of its own.
     #[cfg(windows)]
     {
@@ -616,8 +652,21 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    cmd.spawn()
-        .map_err(|e| format!("Cannot start the engine ({}): {e}", host.display()))
+    engine_log(&format!("starting {}", host.display()));
+    let mut child = cmd.spawn().map_err(|e| {
+        let msg = format!("Cannot start the engine ({}): {e}", host.display());
+        engine_log(&msg);
+        format!("{msg}. Log: {}", engine_log_path())
+    })?;
+    if let Some(err) = child.stderr.take() {
+        std::thread::spawn(move || {
+            for line in BufReader::new(err).lines().map_while(Result::ok) {
+                eprintln!("{line}");
+                engine_log(&line);
+            }
+        });
+    }
+    Ok(child)
 }
 
 /// One run of the engine: start it, settle its address from the ready line,
@@ -638,6 +687,7 @@ fn run_engine(app: &AppHandle, engine: &Engine, restart: bool) -> Result<Duratio
     let started = Instant::now();
     let mut settled = false;
     for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+        engine_log(&line);
         if !settled {
             if let Some(port) = ready_port(&line) {
                 let url = format!("ws://127.0.0.1:{port}/ws");
@@ -655,8 +705,9 @@ fn run_engine(app: &AppHandle, engine: &Engine, restart: bool) -> Result<Duratio
     }
     let how = status.map(|s| s.to_string()).unwrap_or_else(|| "unknown status".to_string());
     eprintln!("lapin: the engine stopped ({how})");
+    engine_log(&format!("the engine stopped ({how})"));
     engine.unsettle();
-    if settled { Ok(started.elapsed()) } else { Err(format!("The engine stopped before it started ({how}).")) }
+    if settled { Ok(started.elapsed()) } else { Err(format!("The engine stopped before it started ({how}). Log: {}", engine_log_path())) }
 }
 
 fn start_engine(app: &AppHandle, engine: Arc<Engine>) {
@@ -664,6 +715,7 @@ fn start_engine(app: &AppHandle, engine: Arc<Engine>) {
         engine.settle(Ok(url));
         return;
     }
+    engine_log_start(app);
     let app = app.clone();
     std::thread::spawn(move || {
         let mut failures = 0u32;

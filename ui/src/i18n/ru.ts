@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Движок не удалось запустить. Обычная причина: антивирус или брандмауэр блокирует lapin-host.exe (разрешите его и снова откройте Lapin). Что произошло:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "Ссылка в модели (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Куда попадают 3D-поверхности: ссылки в модели или рельеф для каждого слоя (его треугольники сохраняются как TIN рельефа, если они образуют поверхность земли, иначе триангуляция по их вершинам; рельеф, уже имеющийся в проекте, остаётся как есть)",

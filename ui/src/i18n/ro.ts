@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Motorul nu a putut porni. Cauza obișnuită este un antivirus sau un firewall care blochează lapin-host.exe (permite-l, apoi redeschide Lapin). Ce s-a întâmplat:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "Referință în model (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Unde merg suprafețele 3D: referințe în model, sau câte un teren pentru fiecare strat (triunghiurile lui păstrate ca TIN-ul terenului când sunt suprafața unui teren, altfel triangulat din colțurile lor; un teren care există deja în proiect rămâne cum e)",

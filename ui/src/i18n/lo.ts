@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'ເອັນຈິນບໍ່ສາມາດເລີ່ມໄດ້. ສາເຫດທີ່ພົບທົ່ວໄປແມ່ນໂປຣແກຣມຕ້ານໄວຣັສ ຫຼື ໄຟວໍບລັອກ lapin-host.exe (ອະນຸຍາດມັນ ແລ້ວເປີດ Lapin ໃໝ່). ສິ່ງທີ່ເກີດຂຶ້ນ:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "ການອ້າງອີງໃນແບບຈຳລອງ (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "ພື້ນຜິວ 3D ໄປໃສ: ເປັນການອ້າງອີງໃນແບບຈຳລອງ ຫຼື ເປັນພື້ນດິນໜຶ່ງຕໍ່ແຕ່ລະເລເຢີ (ຮັກສາສາມແຈຂອງມັນໄວ້ເປັນ TIN ຂອງພື້ນດິນ ເມື່ອມັນເປັນພື້ນຜິວດິນ, ບໍ່ດັ່ງນັ້ນ ສ້າງສາມແຈຈາກມຸມຂອງມັນ; ພື້ນດິນທີ່ມີຢູ່ແລ້ວໃນໂຄງການ ຈະບໍ່ຖືກປ່ຽນແປງ)",

@@ -11,6 +11,7 @@ import { EngineClient, engineUrl, LONG_TIMEOUT_MS } from './client';
 import { ENGINE_PART_FAILED, workerTransport, type PartState } from './workerTransport';
 import { invitation, relayTransport, savedName, setPresenceSender, useShare, type Participant, type ShareStatus } from './share';
 import { notify } from '../app/store';
+import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
 import { useUi } from '../app/store';
@@ -180,6 +181,8 @@ export async function ensureStorey(): Promise<string | null> {
 }
 
 /** How long the engine may be unreachable before the window says so. */
+/** Said when the desktop shell gives up on the engine; the shell's own message (with the log file's path) follows. */
+const ENGINE_FAILED = 'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:';
 const LOST_NOTICE_MS = 10_000;
 const LOST_NOTICE = 'The engine stopped; restarting…';
 /** Said when the transport does not retry (the engine in a worker): nothing is restarting. */
@@ -230,7 +233,7 @@ async function watchDesktopEngine(): Promise<void> {
   if (!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__) return;
   const { listen } = await import('@tauri-apps/api/event');
   await listen('engine-restarted', () => notify('The engine stopped and was restarted.'));
-  await listen<string>('engine-failed', (e) => useSession.setState({ engineProblem: e.payload || 'The engine could not be restarted: quit and reopen Lapin.' }));
+  await listen<string>('engine-failed', (e) => useSession.setState({ engineProblem: e.payload ? `${t(ENGINE_FAILED)} ${e.payload}` : t('The engine could not be restarted: quit and reopen Lapin.') }));
 }
 
 /**

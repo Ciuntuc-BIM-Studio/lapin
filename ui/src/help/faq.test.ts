@@ -235,6 +235,12 @@ describe('Ask Lapin', () => {
     expect(best('mi s-a schimbat biblioteca de profile cum actualizez proiectul')).toBe('profile-update');
   });
 
+  it('points to Quick select for selecting by a parameter or property value (report #179)', () => {
+    expect(best('how do I select all elements whose parameter equals a value')).toBe('select-by-parameter');
+    expect(best('select by internal type or IFC type')).toBe('select-by-parameter');
+    expect(best('cum selectez toate elementele dupa o proprietate')).toBe('select-by-parameter');
+  });
+
   it('answers the testers\' reports #126 to #130', () => {
     expect(best('Dimension line rotates: I moved the end point of the grid lines and one of the dimension lines rotated')).toBe('dimension-grid-line');
     expect(best('de ce se roteste cota cand mut capatul axei')).toBe('dimension-grid-line');

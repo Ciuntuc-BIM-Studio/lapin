@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Motorn kunde inte starta. Vanligaste orsaken är ett antivirusprogram eller en brandvägg som blockerar lapin-host.exe (tillåt den och öppna Lapin igen). Vad som hände:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "Modellreferens (proxy)",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "Vart 3D-ytorna tar vägen: referenser i modellen, eller en terräng för varje lager (dess trianglar behålls som terrängens TIN när de är en markyta, annars trianguleras den från deras hörn; en terräng som redan finns i projektet lämnas som den är)",

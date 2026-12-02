@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The engine could not start on desktop (report #200)
+  'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': '引擎无法启动。通常是杀毒软件或防火墙拦截了 lapin-host.exe（请允许它，然后重新打开 Lapin）。发生的情况：',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)
   "Model reference (proxy)": "模型参照（代理）",
   "Where the 3D surfaces go: references in the model, or a terrain for each layer (its triangles kept as the terrain's TIN when they are a ground's surface, else triangulated from their corners; a terrain already in the project is left as it is)": "三维曲面的去向：作为模型中的参照，或每个图层生成一个地形（若其三角形构成地面表面，则保留为地形的 TIN，否则由其顶点重新三角化；项目中已有的地形保持不变）",

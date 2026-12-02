@@ -2539,8 +2539,8 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .standards-dialog .dialog-body { flex: 1; min-height: 0; }
 /* Materials dialog: compact, fixed size, docked to the side with a transparent non-blocking backdrop so the drawing stays visible (forum topic 296). */
 .dialog-backdrop.materials-backdrop { background: transparent; pointer-events: none; place-items: center end; padding-right: 16px; }
-.materials-dialog { width: min(640px, calc(100vw - 32px)); height: min(580px, calc(100vh - 64px)); pointer-events: auto; }
-.materials-dialog .dialog-body.split { flex: 1; min-height: 0; grid-template-columns: 200px 1fr; overflow: hidden; }
+.materials-dialog { width: min(820px, calc(100vw - 32px)); height: min(680px, calc(100vh - 64px)); min-width: 520px; min-height: 360px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); resize: both; overflow: hidden; pointer-events: auto; }
+.materials-dialog .dialog-body.split { flex: 1; min-height: 0; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden; }
 .materials-dialog .material-side, .materials-dialog .dialog-body.split > .type-edit { min-height: 0; overflow-y: auto; }
 
 /* Tabbed Properties panel with pinned header, quick actions, vertical side tabs & dimension diagram (forum topic 296). */
