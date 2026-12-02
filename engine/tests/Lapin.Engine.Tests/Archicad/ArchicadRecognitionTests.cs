@@ -194,10 +194,13 @@ public sealed class ArchicadRecognitionTests(ITestOutputHelper output)
         var spec = JoinerySpec.From(type.Attrs["spec"])!;
         Assert.Equal(0.05, spec.Frame.Width, 6);
         Assert.Equal(0.05, spec.Frame.Depth, 6);
-        Assert.Equal(new JoineryPosition("exterior", 0.02), spec.Position);
+        // It opens towards the wall's right (Archicad's oSide false, decision 973), so Lapin places it flipped: its exterior the wall's
+        // left face, from which the frame stands 0.3 - 0.02 - 0.05 = 0.23 m in (20 mm from the right face, as Archicad's).
+        Assert.Equal(new JoineryPosition("exterior", 0.23), spec.Position);
+        Assert.True(windows.All(w => w.Bool("flipSide")));
         Assert.Equal(0.025, spec.Sash.Width, 6);
         Assert.Equal(0.05, spec.Sash.Depth, 6);
-        Assert.Equal(0.025, spec.Sash.Offset!.Value, 6);
+        Assert.Equal(-0.025, spec.Sash.Offset!.Value, 6);     // towards the wall's right, Lapin's interior once flipped
         Assert.Equal(0.025, spec.Sash.Lap!.Value, 6);
         Assert.Equal(0.02, spec.Sash.GlassThickness, 6);
         Assert.Single(spec.Panels);

@@ -33,6 +33,9 @@ public sealed record ArchicadElement(string Guid, string Type, int Floor, int La
     public string? GlobalId => ExternalIfcId is { Length: 22 } x ? x : IfcId is { Length: 22 } i ? i : null;
 
     public double? LowestZ => Bodies.SelectMany(b => b.Vertices).Select(v => (double?)v.Z).Min();
+
+    /// <summary>A door's or window's GDL parameters asked for (<see cref="ArchicadGdl.Names"/>, decision 973): name → value; null when not read.</summary>
+    public JsonObject? Gdl { get; init; }
 }
 
 /// <summary>Where a read came from: the port, the project's name (null: untitled), Archicad's version and Tapir's.</summary>
@@ -201,6 +204,20 @@ public static class ArchicadRead
                 ["includeAvailability"] = true, ["useSIUnits"] = true,
             }, Math.Max(10, Math.Min(c.Batch, 20000 / Math.Max(1, defs.Count))), ct);
 
+        // A door's or window's GDL parameters (decision 973): only those Lapin reads (ArchicadGdl.Names); none from a Tapir without the command.
+        var fillGuids = keep.Where(k => (string?)k.Detail["type"] is "Window" or "Door").Select(k => k.Guid).ToList();
+        var gdl = new Dictionary<string, JsonObject>();
+        if (fillGuids.Count > 0)
+            try
+            {
+                var answers = c.Each("GetGDLParametersOfElements", fillGuids, "gdlParametersOfElements", b => new JsonObject
+                {
+                    ["elements"] = b, ["includePossibleValues"] = false, ["parameterNames"] = new JsonArray([.. ArchicadGdl.Names.Select(n => (JsonNode)n)]),
+                }, c.Batch, ct);
+                for (var i = 0; i < answers.Count && i < fillGuids.Count; i++) if (ArchicadGdl.Of(answers[i]) is { Count: > 0 } g) gdl[fillGuids[i]] = g;
+            }
+            catch (CommandException) { }
+
         // The attributes the details and bodies name.
         var compositeIds = new HashSet<string>(); var profileIds = new HashSet<string>(); var materialIds = new HashSet<string>(); var surfaceIds = new HashSet<string>();
         foreach (var (_, d) in keep) Collect(d, compositeIds, profileIds, materialIds);
@@ -260,6 +277,8 @@ public static class ArchicadRead
             var det = d["details"] as JsonObject ?? new JsonObject();
             var ids = ifcIds[i] as JsonObject;
             var props = Properties(values[i], defs);
+            // Its GDL parameters among its properties, in a group of their own.
+            if (gdl.TryGetValue(guid, out var gp)) props["GDL"] = gp.DeepClone();
             var ifc = IfcProperties(ifcProps[i]);
             var cls = new List<(string, string)>();
             foreach (var x in (classes[i]?["classificationIds"] as JsonArray ?? []).OfType<JsonObject>())
@@ -267,7 +286,7 @@ public static class ArchicadRead
             var hash = Hashes.Sha256Hex(string.Join("\n", type, d.ToJsonString(), geometry[i]?.ToJsonString() ?? "", ids?.ToJsonString() ?? "", ifc.ToJsonString(), props.ToJsonString(),
                 string.Join(";", cls.Select(x => x.Item1 + ":" + x.Item2))) + (drawing.Dimensions.TryGetValue(guid, out var dimension) ? "\n" + dimension.ToJsonString() : ""))[..32];
             elements.Add(new ArchicadElement(guid, type, (int)(Json.Number(d["floorIndex"]) ?? 0), (int)(Json.Number(d["layerIndex"]) ?? 0), (string?)d["id"] ?? "", (JsonObject)det.DeepClone(),
-                bodies[i], (string?)ids?["ifcId"], (string?)ids?["externalIFCId"], (string?)ifcTypes[i]?["ifcType"], ifc, props, cls, hash));
+                bodies[i], (string?)ids?["ifcId"], (string?)ids?["externalIFCId"], (string?)ifcTypes[i]?["ifcType"], ifc, props, cls, hash) { Gdl = gdl.GetValueOrDefault(guid) });
         }
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {

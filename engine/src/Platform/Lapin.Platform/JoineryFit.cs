@@ -20,8 +20,13 @@ namespace Lapin.Platform;
 /// <see cref="Roles"/>: each part's role as read (frame, lining, architrave, sash, leaf, glass, hardware), in the order the parts
 /// were given, so the fidelity gate compares the native element's parts with the file's role by role.
 /// </summary>
+/// <para>
+/// <see cref="Operation"/> and <see cref="Handle"/> (decision 973): what the body cannot say, from the source's own parameters (an
+/// Archicad library part's GDL): how it opens in the configurator's operations (side-left, tilt-turn-right, swing-left…), and whether
+/// it has a handle; null: not said.
+/// </para>
 public sealed record JoineryFit(double FrameWidth, double FrameDepth, double FrameFromRight, JoineryFitSash? Sash, JoineryFitGlass? Glass, IReadOnlyList<string> Roles,
-    double? Lining = null, JoineryFitArchitrave? Architrave = null);
+    double? Lining = null, JoineryFitArchitrave? Architrave = null, string? Operation = null, bool? Handle = null);
 
 public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null);
 
