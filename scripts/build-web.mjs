@@ -155,7 +155,9 @@ console.log(`▸ ${product.name} for the browser → build/${id}/${webName}: ${t
 // 5. The budgets (docs/plan-browser-engine.md, stage 3 and Lazy parts): the first load, and everything a session may fetch.
 // 21 on 25.11.2026, at the user's request: 0.1.2058 (Greek, roof panels, detail sets, material keys, publish sets)
 // stood at 20.1 MB with the roof panels left to the interpreter.
-const BUDGET_MB = 21;
+// 22 on 02.12.2026, at the user's request: the detailed vegetation, the sky and landscape, COLLADA and Archicad's solids
+// took the first load just over 21 (21.0 measured, CI's Web job failed).
+const BUDGET_MB = 22;
 // 22.5 since the CDE web W4 (publishing screens, their strings in every language): the W3 build stood at 22.0.
 // 23 since the CDE stack met main (24.11.2026): main alone stood at 22.0, the CDE stack adds 0.9 (pdf.js 0.46, the
 // CDE screens and their strings), together 22.9.
