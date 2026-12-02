@@ -1525,6 +1525,7 @@ export const ZH: Record<string, string> = {
   "Select in the model, then take the selection": "在模型中选择，然后获取选择",
   "Use selection": "使用所选内容",
   "Asked by a script. It waits for your answer.": "脚本提问。它在等待你的回答.",
+  "Shown by a script. It waits until you close it.": "脚本显示。它会等你关闭.",
   "Type a number.": "请输入一个数字.",
   "Type a whole number.": "请输入一个整数.",
   "Select the elements in the model, then Use selection.": "请在模型中选择元素，然后点按“使用所选内容”.",

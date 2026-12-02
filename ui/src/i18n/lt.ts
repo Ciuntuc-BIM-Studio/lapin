@@ -2007,6 +2007,7 @@ export const LT: Record<string, string> = {
   "Select in the model, then take the selection": "Pasirinkite modelyje, tada perimkite pasirinkimą",
   "Use selection": "Naudoti pasirinkimą",
   "Asked by a script. It waits for your answer.": "Klausia scenarijus. Jis laukia jūsų atsakymo.",
+  "Shown by a script. It waits until you close it.": "Rodo scenarijus. Jis laukia, kol uždarysite.",
   "Type a number.": "Įveskite skaičių.",
   "Type a whole number.": "Įveskite sveikąjį skaičių.",
   "Select the elements in the model, then Use selection.": "Pasirinkite elementus modelyje, tada „Naudoti pasirinkimą“.",

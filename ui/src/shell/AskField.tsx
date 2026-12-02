@@ -1,14 +1,16 @@
 /**
  * One field of a script's question or palette, or of a graph's palette (decisions 489, 528, 536), drawn by the window from
  * its description (askFields.ts), never from anything to run: a number with its unit (and a slider when it has a least
- * and a most), a text, a choice, a checkbox, elements of the model (Use selection), a storey, a type of a class.
+ * and a most), a text, a choice, a checkbox, elements of the model (Use selection), a storey, a type of a class; and what
+ * a script shows (an image: SVG or a raster picture as an <img> from a data: URL, HTML in a frame sandboxed with nothing
+ * allowed, never put into the window's own page).
  */
 
 import { useMemo } from 'react';
 import { MousePointerClick } from 'lucide-react';
 import { useSession } from '../engine/session';
 import { useUi } from '../app/store';
-import { elementsOf, fromSelection, readNumber, storeysOf, typesOf, type AskField, type FieldState, type ModelFacts } from './askFields';
+import { elementsOf, fromSelection, imageSource, readNumber, storeysOf, typesOf, type AskField, type FieldState, type ModelFacts } from './askFields';
 
 /** What the fields know of the model (also a palette's, PaletteWindow.tsx). */
 export function useFacts(): ModelFacts {
@@ -83,6 +85,7 @@ export function Field({ f, value, set, facts, wrong, prefix = 'ask', onCommit }:
         </div>
       );
     }
+    case 'image': return <ImageField f={f} />;
     case 'element': {
       const ids = Array.isArray(value) ? value : [];
       const list = elementsOf(f, facts);
@@ -112,3 +115,22 @@ export function Field({ f, value, set, facts, wrong, prefix = 'ask', onCommit }:
   }
 }
 
+/**
+ * What a script shows: a picture as an image (an SVG's scripts never run and what it links to never loads), a page in a
+ * frame with every sandbox flag off (no scripts, no forms, no origin of its own: it cannot reach the window). Never wider
+ * than the dialog; a picture without a size keeps its own, a page is 480×320 unless the script says.
+ */
+function ImageField({ f }: { f: AskField }) {
+  const src = useMemo(() => imageSource(f), [f]);
+  if (!src) return null;
+  const size = { width: f.width, height: f.height };
+  return (
+    <figure className="script-ask-image" data-ask-field={f.key} data-no-i18n>
+      {f.label && <figcaption className="script-ask-label" data-no-i18n>{f.label}</figcaption>}
+      {'img' in src
+        ? <img src={src.img} alt={f.label || f.key} style={size} draggable={false} />
+        : <iframe srcDoc={src.html} sandbox="" referrerPolicy="no-referrer" title={f.label || f.key}
+            style={{ width: f.width ?? 480, height: f.height ?? 320 }} />}
+    </figure>
+  );
+}

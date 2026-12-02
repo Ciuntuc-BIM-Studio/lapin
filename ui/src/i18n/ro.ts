@@ -1514,6 +1514,7 @@ export const RO: Record<string, string> = {
   "Select in the model, then take the selection": "Selectează în model, apoi preia selecția",
   "Use selection": "Folosește selecția",
   "Asked by a script. It waits for your answer.": "Întrebare de la un script. Așteaptă răspunsul tău.",
+  "Shown by a script. It waits until you close it.": "Arătat de un script. Așteaptă până îl închizi.",
   "Type a number.": "Scrie un număr.",
   "Type a whole number.": "Scrie un număr întreg.",
   "Select the elements in the model, then Use selection.": "Selectează elementele în model, apoi Folosește selecția.",

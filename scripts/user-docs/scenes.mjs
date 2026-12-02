@@ -13541,6 +13541,40 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 340: what a script made, shown in its dialog (lapin.ui.show / lapin.ui.image). The question goes the real
+    // way, script.ask through the engine to the window (the page's own connection asks, not awaited: it waits for Close), with
+    // the SVG a script would send: a beam's shear force and bending moment diagrams. No Python needed. Close ends it.
+    id: 'python-show',
+    touches: ['scripting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const L = 6, q = 10;
+      const xs = Array.from({ length: 61 }, (_, i) => (L * i) / 60);
+      const plot = (f, y0, scale, colour) => {
+        const pts = xs.map((x) => `${(20 + (x / L) * 360).toFixed(1)},${(y0 - f(x) * scale).toFixed(1)}`).join(' ');
+        return `<polyline points="20,${y0} ${pts} 380,${y0}" fill="${colour}" fill-opacity="0.25" stroke="${colour}"/><line x1="20" y1="${y0}" x2="380" y2="${y0}" stroke="#333"/>`;
+      };
+      const V = (x) => (q * L) / 2 - q * x, M = (x) => (q * x * (L - x)) / 2;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" font-family="sans-serif" font-size="12">`
+        + `<text x="20" y="16">V (kN): ${V(0).toFixed(1)} … ${V(L).toFixed(1)}</text>${plot(V, 70, 1.5, '#2b6cb0')}`
+        + `<text x="20" y="146">M (kNm): max ${M(L / 2).toFixed(1)}</text>${plot(M, 160, -1.8, '#c05621')}</svg>`;
+      const title = say({ en: 'Beam 6 m, 10 kN/m', ro: 'Grindă 6 m, 10 kN/m' }, t.lang);
+      const text = say({ en: 'Shear force and bending moment.', ro: 'Forța tăietoare și momentul încovoietor.' }, t.lang);
+      await page.evaluate(async (p) => { void (await import('/src/engine/session.ts')).engine.call('script.ask', p).catch(() => undefined); },
+        { title, text, fields: [{ key: 'output', kind: 'image', mime: 'image/svg+xml', content: svg }] });
+      const dialog = page.locator('[data-dialog=script-ask]');
+      await dialog.waitFor({ timeout: 30_000 });
+      await dialog.locator('.script-ask-image img').waitFor({ timeout: 10_000 });
+      t.expect(await dialog.locator('[data-action=ask-cancel]').count() === 0, 'a dialog that only shows has no Cancel');
+      t.expect(await dialog.locator('.script-ask-image img').evaluate((img) => img.complete && img.naturalWidth > 0), 'the SVG is drawn as an image');
+      await t.wait(300);
+      await t.shot('python-show', { of: '[data-dialog=script-ask]', pad: 16 });
+      await dialog.locator('[data-action=ask-close]').click();
+      await t.until(async () => (await dialog.count()) === 0, 'Close closes the dialog');
+    },
+  },
+  {
     id: 'help',
     async run(t) {
       await t.fresh();

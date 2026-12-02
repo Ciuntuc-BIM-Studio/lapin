@@ -201,6 +201,42 @@ public sealed class ScriptToolTests : IDisposable
     }
 
     [Fact]
+    public async Task A_question_shows_a_scripts_picture_and_refuses_what_it_cannot_show()
+    {
+        // lapin.ui.image (forum topic 340): an SVG with Thai text as text, a PNG as base64, an HTML page; nothing else.
+        var hub = new EngineHub(Project().Session, PackageFiles.Create());
+        var script = new Recorder();
+        var window = new Recorder();
+        hub.Add(script);
+        hub.Add(window);
+        static JsonObject Image(string mime, string? content = null, string? base64 = null)
+        {
+            var o = new JsonObject { ["key"] = "out", ["kind"] = "image", ["mime"] = mime };
+            if (content != null) o["content"] = content;
+            if (base64 != null) o["base64"] = base64;
+            return o;
+        }
+        const string svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><text>แรงเฉือน</text></svg>";
+        Assert.Null(await hub.Handle(Call(1, "script.ask", new JsonObject { ["title"] = "Beam", ["fields"] = new JsonArray(Image("image/svg+xml", svg)) }), script));
+        var ask = (await window.Wait(IsAsk))["data"]!;
+        Assert.Equal(svg, (string?)ask["fields"]![0]!["content"]);
+        Assert.Null(await hub.Handle(Call(2, "script.ask", new JsonObject { ["fields"] = new JsonArray(Image("image/png", base64: "iVBORw0K")) }), script));
+        Assert.Null(await hub.Handle(Call(3, "script.ask", new JsonObject { ["fields"] = new JsonArray(Image("text/html", "<p>ไทย</p>")) }), script));
+
+        var bad = new[]
+        {
+            Image("application/javascript", "alert(1)"),
+            Image("image/png", "not base64"),
+            Image("image/png", base64: "ab$="),
+            Image("image/svg+xml"),
+            Image("image/svg+xml", svg, "PHN2Zz4="),
+            Image("image/svg+xml", new string('x', ScriptHost.MaxImageChars + 1)),
+        };
+        var id = 10;
+        foreach (var f in bad) Assert.NotNull(Error(await hub.Handle(Call(id++, "script.ask", new JsonObject { ["fields"] = new JsonArray(f) }), script)));
+    }
+
+    [Fact]
     public async Task Stop_cancels_the_kernels_questions_but_not_another_scripts()
     {
         var hub = new EngineHub(Project().Session, PackageFiles.Create());

@@ -1520,6 +1520,7 @@ export const LO: Record<string, string> = {
   "Select in the model, then take the selection": "ເລືອກໃນແບບຈຳລອງ ແລ້ວນຳໃຊ້ການເລືອກ",
   "Use selection": "ໃຊ້ການເລືອກ",
   "Asked by a script. It waits for your answer.": "ສະຄຣິບຖາມ. ມັນລໍຖ້າຄຳຕອບຂອງທ່ານ.",
+  "Shown by a script. It waits until you close it.": "ສະຄຣິບສະແດງ. ມັນລໍຖ້າຈົນກວ່າທ່ານຈະປິດ.",
   "Type a number.": "ພິມຕົວເລກ.",
   "Type a whole number.": "ພິມຈຳນວນເຕັມ.",
   "Select the elements in the model, then Use selection.": "ເລືອກອົງປະກອບໃນແບບຈຳລອງ ແລ້ວກົດ ໃຊ້ການເລືອກ.",

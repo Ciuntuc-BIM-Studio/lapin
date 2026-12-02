@@ -568,8 +568,27 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
     /// <summary>The questions waiting for a window's answer, by their key.</summary>
     public IReadOnlyCollection<string> Asking => [.. _asks.Keys];
 
-    public static readonly HashSet<string> FieldKinds = ["number", "text", "choice", "bool", "element", "storey", "type"];
+    public static readonly HashSet<string> FieldKinds = ["number", "text", "choice", "bool", "element", "storey", "type", "image"];
     public const int MaxFields = 64;
+
+    /// <summary>
+    /// What an <c>image</c> field shows (<c>lapin.ui.image</c>, forum topic 340): SVG or HTML as text (<c>content</c>) or
+    /// any of them as base64 (<c>base64</c>). The window draws SVG and raster pictures as an image and HTML in a frame
+    /// with no scripts, never into its own page; the field has no value in the answer.
+    /// </summary>
+    public static readonly HashSet<string> ImageMimes = ["image/svg+xml", "image/png", "image/jpeg", "image/gif", "image/webp", "text/html"];
+    public const int MaxImageChars = 8 * 1024 * 1024;
+
+    static void CheckImage(string key, JsonObject o)
+    {
+        if ((string?)o["mime"] is not { } mime || !ImageMimes.Contains(mime)) throw new CommandException($"The image „{key}” is of no type a question shows.");
+        var text = o["content"] is JsonValue c && c.TryGetValue<string>(out var t) ? t : null;
+        var data = o["base64"] is JsonValue d && d.TryGetValue<string>(out var b) ? b : null;
+        if ((text == null) == (data == null)) throw new CommandException($"The image „{key}” has its content, as text or as base64.");
+        if (text != null && mime is not ("image/svg+xml" or "text/html")) throw new CommandException($"The image „{key}” ({mime}) is sent as base64.");
+        if ((text ?? data)!.Length > MaxImageChars) throw new CommandException($"The image „{key}” is at most {MaxImageChars / (1024 * 1024)} MB.");
+        if (data != null && !System.Buffers.Text.Base64.IsValid(data)) throw new CommandException($"The image „{key}” is not base64.");
+    }
 
     /// <summary>
     /// <c>script.ask {title, fields, text?, ok?}</c> (<c>lapin.ui.ask</c>): the question checked (1 to <see
@@ -592,6 +611,7 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             if (f is not JsonObject o || ((string?)o["key"])?.Trim() is not { Length: > 0 and <= 64 } key) throw new CommandException("Each field of a question has a key.");
             if (!keys.Add(key)) throw new CommandException($"The field „{key}” is in the question twice.");
             if ((string?)o["kind"] is not { } kind || !FieldKinds.Contains(kind)) throw new CommandException($"The field „{key}” is of no kind a question has.");
+            if (kind == "image") CheckImage(key, o);
         }
         var ask = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8));
         var q = new Question(owner, kernel, new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously));

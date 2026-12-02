@@ -2001,6 +2001,7 @@ export const TH: Record<string, string> = {
   "Select in the model, then take the selection": "เลือกในแบบจำลอง แล้วใช้สิ่งที่เลือก",
   "Use selection": "ใช้สิ่งที่เลือก",
   "Asked by a script. It waits for your answer.": "สคริปต์ร้องขอ และกำลังรอคำตอบของคุณ.",
+  "Shown by a script. It waits until you close it.": "สคริปต์แสดงผล และจะรอจนกว่าคุณจะปิด.",
   "Type a number.": "พิมพ์ตัวเลข.",
   "Type a whole number.": "พิมพ์จำนวนเต็ม.",
   "Select the elements in the model, then Use selection.": "เลือกองค์ประกอบในแบบจำลอง แล้วกดใช้สิ่งที่เลือก.",

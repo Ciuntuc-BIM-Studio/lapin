@@ -907,6 +907,7 @@ export const EL: Record<string, string> = {
   'Select in the model, then take the selection': 'Επιλέξτε στο μοντέλο και μετά πάρτε την επιλογή',
   'Use selection': 'Χρήση επιλογής',
   'Asked by a script. It waits for your answer.': 'Ερώτηση από script. Περιμένει την απάντησή σας.',
+  'Shown by a script. It waits until you close it.': 'Εμφανίζεται από script. Περιμένει μέχρι να το κλείσετε.',
   'Type a number.': 'Πληκτρολογήστε έναν αριθμό.',
   'Type a whole number.': 'Πληκτρολογήστε έναν ακέραιο αριθμό.',
   'Select the elements in the model, then Use selection.': 'Επιλέξτε τα στοιχεία στο μοντέλο και μετά Χρήση επιλογής.',

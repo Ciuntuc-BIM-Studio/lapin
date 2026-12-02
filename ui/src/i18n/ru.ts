@@ -1986,6 +1986,7 @@ export const RU: Record<string, string> = {
   "Select in the model, then take the selection": "Выберите в модели, затем возьмите выбранное",
   "Use selection": "Использовать выбранное",
   "Asked by a script. It waits for your answer.": "Вопрос от скрипта. Он ждёт вашего ответа.",
+  "Shown by a script. It waits until you close it.": "Показано скриптом. Он ждёт, пока вы закроете окно.",
   "Type a number.": "Введите число.",
   "Type a whole number.": "Введите целое число.",
   "Select the elements in the model, then Use selection.": "Выберите элементы в модели, затем нажмите Использовать выбранное.",

@@ -2001,6 +2001,7 @@ export const SV: Record<string, string> = {
   "Select in the model, then take the selection": "Markera i modellen och ta sedan markeringen",
   "Use selection": "Använd markering",
   "Asked by a script. It waits for your answer.": "Frågan kommer från ett skript. Det väntar på ditt svar.",
+  "Shown by a script. It waits until you close it.": "Visas av ett skript. Det väntar tills du stänger det.",
   "Type a number.": "Skriv ett tal.",
   "Type a whole number.": "Skriv ett heltal.",
   "Select the elements in the model, then Use selection.": "Markera elementen i modellen och välj sedan Använd markering.",

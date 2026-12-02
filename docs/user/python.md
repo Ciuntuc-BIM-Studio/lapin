@@ -198,6 +198,20 @@ with lapin.ui.panel("Walls"):                      # a group of My tools named W
 
 As for any tool, you can move them, make them small or take them out; once taken out, a tool stays out.
 
+### Show a picture or a page
+
+A script can show what it made — a diagram, a chart, a small report — in a dialog of the same kind:
+
+```python
+lapin.ui.show("Beam 6 m, 10 kN/m", svg=svg, text="Shear force and bending moment.")
+```
+
+`svg=` takes an SVG's text, `image=` a PNG's bytes (`open("chart.png", "rb").read()`), `html=` a page. The dialog has one button, **Close**, and the script waits until you close it, as it waits for an answer. In a question, `lapin.ui.image(svg)` puts a picture among the fields (`lapin.ui.image(png_bytes, "image/png")` for a PNG); it gives the script no value.
+
+![A script's beam diagrams in its dialog](shots/python-show.webp)
+
+What a script shows cannot act in Lapin: a picture is shown as an image (an SVG's scripts never run and nothing it links to is loaded), a page in a closed frame with no scripts. Text in any language is drawn as written. To place a picture in a view or save it, the script saves it as a file of its own.
+
 ## Messages
 
 At the bottom of the Script panel, a Messages strip keeps one row per run: started, done with how long it took, stopped, or failed with the error's last line and, when Python's traceback gives them, the script's name and line (`Walls:12`). Click a failed row to open that script in the editor at that line, when it is the one open, one of Mine or one of the project's. It also records the runs started from My tools and from palette buttons, even while the panel is closed, so a tool that failed is reported when you open it. Open it with its arrow, filter by Errors, Warnings or All, copy the rows as plain text, or clear them. The terminal is unchanged: it still shows everything a script prints.

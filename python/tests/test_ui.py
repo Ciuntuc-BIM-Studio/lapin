@@ -75,6 +75,63 @@ class FieldTests(unittest.TestCase):
         self.assertEqual(v["width"], 8.0)
 
 
+class ImageTests(unittest.TestCase):
+    """``lapin.ui.image`` and ``lapin.ui.show`` (forum topic 340): what a script made, shown in its dialog."""
+
+    SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="40"><text x="4" y="24">แรงเฉือน V</text></svg>'
+
+    def test_an_image_goes_as_text_or_base64_with_no_label_unless_given(self):
+        q = _ui.question("Beam", {
+            "sfd": lapinbim.ui.image(self.SVG, width=400),
+            "photo": lapinbim.ui.image(b"\x89PNG\r\n", "image/png", label="Photo"),
+            "page": lapinbim.ui.image("<p>ไทย</p>", "text/html"),
+            "span": 6.0,
+        })
+        f = {x["key"]: x for x in q["fields"]}
+        self.assertEqual(f["sfd"], {"key": "sfd", "kind": "image", "mime": "image/svg+xml", "width": 400, "content": self.SVG})
+        self.assertEqual(f["photo"], {"key": "photo", "kind": "image", "label": "Photo", "mime": "image/png", "base64": "iVBORw0K"})
+        self.assertEqual(f["page"]["content"], "<p>ไทย</p>")
+
+    def test_what_an_image_cannot_be_is_refused(self):
+        with self.assertRaises(ValueError):
+            lapinbim.ui.image("x", "application/javascript")
+        with self.assertRaises(ValueError):
+            lapinbim.ui.image("not bytes", "image/png")
+        with self.assertRaises(TypeError):
+            lapinbim.ui.image(42)
+        with self.assertRaises(ValueError):
+            lapinbim.ui.image(self.SVG, width=0)
+        with self.assertRaises(ValueError):
+            lapinbim.ui.palette("P").field("sfd", lapinbim.ui.image(self.SVG))
+
+    def test_an_image_has_no_value_in_the_answer(self):
+        fields = {"sfd": lapinbim.ui.image(self.SVG), "span": 6.0}
+        self.assertEqual(_ui.values(fields, {"span": 7, "sfd": "ignored"}), {"span": 7.0})
+
+    def test_show_asks_with_only_the_image_and_returns_nothing(self):
+        asked = []
+
+        class Client:
+            _elements = None
+
+            def call(self, method, params):
+                asked.append((method, params))
+                return {"values": {}}
+
+        ui = _ui.UI(lambda: Client())
+        self.assertIsNone(ui.show("Beam", svg=self.SVG, text="Shear force"))
+        method, q = asked[0]
+        self.assertEqual(method, "script.ask")
+        self.assertEqual(q["title"], "Beam")
+        self.assertEqual(q["text"], "Shear force")
+        self.assertEqual([(x["kind"], x["mime"]) for x in q["fields"]], [("image", "image/svg+xml")])
+        ui.show("Photo", image=b"\xff\xd8", mime="image/jpeg")
+        self.assertEqual(asked[1][1]["fields"][0]["mime"], "image/jpeg")
+        with self.assertRaises(ValueError):
+            ui.show("Two", svg=self.SVG, html="<p/>")
+        with self.assertRaises(ValueError):
+            ui.show("None")
+
 class ToolTests(unittest.TestCase):
     def tearDown(self):
         _ui._registered = None
@@ -343,6 +400,18 @@ class AskTests(unittest.TestCase):
         w = Window(self.engine.port, lambda q: None)
         try:
             self.assertIsNone(self.lapin.ui.ask("Room", {"width": 8.0}))
+        finally:
+            w.close()
+
+    def test_a_scripts_picture_reaches_the_window_as_it_was_made(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>แรงเฉือน V</text></svg>'
+        w = Window(self.engine.port, lambda q: {})
+        try:
+            self.assertIsNone(self.lapin.ui.show("Beam", svg=svg))
+            q = w.asked.get(timeout=5)
+            self.assertEqual(q["fields"], [{"key": "output", "kind": "image", "mime": "image/svg+xml", "content": svg}])
+            v = self.lapin.ui.ask("Beam", {"sfd": lapinbim.ui.image(svg), "span": 6.0})
+            self.assertEqual(v, {"span": 6.0})
         finally:
             w.close()
 

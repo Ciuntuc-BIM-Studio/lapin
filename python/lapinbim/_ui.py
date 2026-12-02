@@ -19,6 +19,10 @@
   checkbox, an element picked in the model or the selection, a storey, a type of a class) and returns a dict of the
   values, or None when it is cancelled. Nothing of the script is drawn: no HTML, no JavaScript. It is a host call
   (``script.ask``), answered by the window of this computer, so a script run from a terminal asks too.
+- ``image(content, mime="image/svg+xml")`` is a field that only shows: an SVG, a PNG (bytes) or an HTML page the script
+  made, drawn as an image (SVG, raster) or in a sandboxed frame (HTML), never into the window's own page; it has no value
+  in the answer. ``show(title, svg=… | image=… | html=…)`` is ``ask`` with only that field and a Close button. Both wait,
+  as ``ask`` does, until the dialog is answered or closed.
 - ``tool(name, run=None, icon=…, tooltip=…)`` registers a tool: when the Script panel runs the script (Run), the tools it
   registers appear in My tools; a click runs the script again (as a module, ``__name__ == "__lapin_tool__"``) and calls
   the tool's function, all of it one undo step. A script's header can name a tool too (``# lapin: tool="…"``), read
@@ -52,7 +56,14 @@ import keyword
 import math
 from typing import Any, Callable
 
-KINDS = ("number", "text", "choice", "bool", "element", "storey", "type")
+KINDS = ("number", "text", "choice", "bool", "element", "storey", "type", "image")
+#: The fields that only show something (no value in the answer): the script's own pictures and pages.
+DISPLAY = ("image",)
+#: What an image field shows: SVG and HTML are sent as text (or bytes, UTF-8), raster pictures as bytes (base64).
+IMAGE_MIMES = ("image/svg+xml", "image/png", "image/jpeg", "image/gif", "image/webp", "text/html")
+TEXT_MIMES = ("image/svg+xml", "text/html")
+#: The most characters an image field's content may have, as sent (base64 for bytes).
+IMAGE_CHARS = 8 * 1024 * 1024
 
 
 class Field:
@@ -67,7 +78,10 @@ class Field:
         self.options = {k: v for k, v in options.items() if v is not None}
 
     def _json(self, key: str) -> dict:
-        o: dict[str, Any] = {"key": key, "kind": self.kind, "label": self.label or _label(key)}
+        o: dict[str, Any] = {"key": key, "kind": self.kind}
+        # A picture is shown without a label unless it is given one.
+        if self.label or self.kind not in DISPLAY:
+            o["label"] = self.label or _label(key)
         if self.value is not None:
             v = self.value
             if self.kind in ("element", "storey", "type"):
@@ -145,6 +159,35 @@ def type_of(cls: str, value: Any = None, *, label: str | None = None, required: 
     return Field("type", value, label, cls=cls, required=required)
 
 
+def image(content: str | bytes, mime: str = "image/svg+xml", *, label: str | None = None, width: float | None = None,
+          height: float | None = None) -> Field:
+    """A picture or a page the script made, shown in the dialog (forum topic 340): an SVG (``content`` its text), a PNG,
+    JPEG, GIF or WebP (``content`` its bytes, ``mime="image/png"``…), or an HTML page (``mime="text/html"``). It only shows:
+    it has no value in ``ask``'s answer. The window draws an SVG or a raster picture as an image (its scripts and outside
+    links never run nor load) and a page in a sandboxed frame (no scripts). ``width``/``height``: its size in pixels (it
+    is never wider than the dialog); without them a picture keeps its own size, a page is 480×320."""
+    if mime not in IMAGE_MIMES:
+        raise ValueError(f"an image is one of {', '.join(IMAGE_MIMES)}, not {mime!r}")
+    for name, v in (("width", width), ("height", height)):
+        if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0):
+            raise ValueError(f"an image's {name} is a number of pixels above 0")
+    if isinstance(content, (bytes, bytearray, memoryview)):
+        import base64
+        data = base64.b64encode(bytes(content)).decode("ascii")
+        options: dict[str, Any] = {"base64": data}
+        size = len(data)
+    elif isinstance(content, str):
+        if mime not in TEXT_MIMES:
+            raise ValueError(f"a {mime} image is given as bytes (open(path, 'rb').read()), not as text")
+        options = {"content": content}
+        size = len(content)
+    else:
+        raise TypeError(f"an image's content is a str (SVG, HTML) or bytes, not {type(content).__name__}")
+    if size > IMAGE_CHARS:
+        raise ValueError(f"an image is at most {IMAGE_CHARS // (1024 * 1024)} MB as sent")
+    return Field("image", None, label, mime=mime, width=width, height=height, **options)
+
+
 def _field(key: str, v: Any) -> Field:
     """A plain value as its field: a bool a checkbox, a number a number, a str a text, a list a choice."""
     if isinstance(v, Field):
@@ -181,6 +224,8 @@ def values(fields: dict, answer: dict, elements: Callable[[], dict] | None = Non
     model: dict | None = None
     for key, v in fields.items():
         f = _field(str(key), v)
+        if f.kind in DISPLAY:
+            continue
         got = answer.get(str(key), f.value)
         if f.kind == "number":
             got = f.value if got is None or isinstance(got, bool) else got
@@ -201,6 +246,8 @@ def values(fields: dict, answer: dict, elements: Callable[[], dict] | None = Non
         out[key] = got
     return out
 
+
+_image = image  # ``UI.show`` takes a parameter named image.
 
 # ------------------------------------------------------------------ tools
 
@@ -446,6 +493,8 @@ class Palette:
         if len(self.fields) >= PALETTE_FIELDS:
             raise ValueError(f"a palette has at most {PALETTE_FIELDS} fields")
         f = _field(key, value)
+        if f.kind in DISPLAY:
+            raise ValueError("a palette's fields are values to set; an image is shown by lapin.ui.ask or lapin.ui.show")
         self._row({"row": "field", "field": f._json(key)})
         self.fields[key] = f
         return self
@@ -523,6 +572,7 @@ class UI:
     element = staticmethod(element)
     storey = staticmethod(storey)
     type_of = staticmethod(type_of)
+    image = staticmethod(image)
     tool = staticmethod(tool)
     panel = staticmethod(panel)
     menu = staticmethod(menu)
@@ -543,6 +593,18 @@ class UI:
         if answer.get("cancelled") or not isinstance(answer.get("values"), dict):
             return None
         return values(fields, answer["values"], c._elements)
+
+    def show(self, title: str, *, svg: str | bytes | None = None, image: bytes | None = None, html: str | None = None,
+             mime: str | None = None, text: str | None = None, label: str | None = None, width: float | None = None,
+             height: float | None = None) -> None:
+        """A picture or a page shown in a dialog with only a Close button (``ask`` with one ``image`` field): one of
+        ``svg=`` (its text), ``image=`` (a PNG's bytes, or ``mime=`` another raster picture's) or ``html=``. Like ``ask``
+        it waits until the dialog is closed."""
+        given = [(c, m) for c, m in ((svg, "image/svg+xml"), (image, mime or "image/png"), (html, "text/html")) if c is not None]
+        if len(given) != 1:
+            raise ValueError("lapin.ui.show shows one of svg=, image= or html=")
+        content, kind = given[0]
+        self.ask(title, {"output": _image(content, kind, label=label, width=width, height=height)}, text=text)
 
     def __repr__(self) -> str:
         return "<lapin.ui>"

@@ -2833,6 +2833,14 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .script-ask-element { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .script-ask-element select, .script-ask-picked { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .script-ask-element .btn { width: auto; padding: 4px 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+/* What a script shows (lapin.ui.image, forum topic 340): the dialog as wide as the picture, on white as drawings are. */
+.script-ask.shows { width: fit-content; max-width: calc(100vw - 32px); }
+/* Its texts wrap to the pictures' width instead of widening the dialog. */
+.script-ask.shows .script-ask-body > p { width: 0; min-width: 100%; }
+.script-ask.shows .script-ask-body { max-height: calc(100vh - 200px); overflow: auto; }
+.script-ask-image { margin: 0; display: grid; gap: 4px; justify-items: center; min-width: 0; }
+.script-ask-image figcaption { justify-self: start; }
+.script-ask-image :is(img, iframe) { display: block; max-width: 100%; height: auto; object-fit: contain; background: #fff; border: 1px solid var(--rule); }
 .script-tool-trust { max-width: 520px; }
 /* A script's palette (decision 528): a small floating panel of the window's own, moved by its title bar. */
 .script-palette { position: fixed; z-index: 29; width: 280px; max-width: calc(100vw - 16px); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 3px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }

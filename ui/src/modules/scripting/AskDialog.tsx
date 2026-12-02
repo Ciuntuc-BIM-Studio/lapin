@@ -3,13 +3,15 @@
  * from anything the script sends to run. It floats over the model without a backdrop, so an element field can take what
  * the user selects in the view meanwhile (Use selection). OK answers the values (checked first), Cancel or Escape
  * answers nothing; the script waits for it. What the script wrote (its title, labels, text, choices) is shown as it is.
+ * A question of only pictures (`lapin.ui.show`, or `ask` with only `lapin.ui.image` fields) has one button, Close (or
+ * the script's own); the dialog grows as wide as its pictures (askFields.ts says how they are drawn, never into this page).
  * Also here: a script tool's trust question (Run once / Trust / Cancel), for a project's or an installed script.
  */
 
 import { useEffect, useState } from 'react';
 import { ShieldAlert, SquareTerminal } from 'lucide-react';
 import { useSession } from '../../engine/session';
-import { collect, initialState, type AskQuestion, type FieldState } from '../../shell/askFields';
+import { collect, initialState, isDisplay, type AskQuestion, type FieldState } from '../../shell/askFields';
 import { Field, useFacts } from '../../shell/AskField';
 import { answer, answerToolTrust, useScriptTools } from './scriptTools';
 import { trustQuestion, TRUST_WARNING } from './trust';
@@ -24,13 +26,15 @@ function Question({ q }: { q: AskQuestion }) {
     void answer(q.ask, r.values);
   };
   const cancel = () => void answer(q.ask, null);
+  const shows = q.fields.some(isDisplay);
+  const onlyShows = q.fields.every(isDisplay);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); } };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   });
   return (
-    <section className="dialog script-ask" role="dialog" aria-label={q.title} data-dialog="script-ask"
+    <section className={`dialog script-ask${shows ? ' shows' : ''}`} role="dialog" aria-label={q.title} data-dialog="script-ask"
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter' && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); ok(); } }}>
       <header className="dialog-head"><span className="panel-title"><SquareTerminal size={14} /> <span data-no-i18n>{q.title}</span></span></header>
       <div className="dialog-body script-ask-body">
@@ -40,12 +44,13 @@ function Question({ q }: { q: AskQuestion }) {
             set={(v) => { setState((s) => ({ ...s, [f.key]: v })); if (wrong?.key === f.key) setWrong(null); }} />
         ))}
         {wrong && <p className="error-text small" data-field="ask-error">{wrong.error}</p>}
-        <p className="muted small">Asked by a script. It waits for your answer.</p>
+        <p className="muted small">{onlyShows ? 'Shown by a script. It waits until you close it.' : 'Asked by a script. It waits for your answer.'}</p>
       </div>
       <footer className="dialog-foot">
         <span className="grow" />
-        <button type="button" className="btn" data-action="ask-cancel" onClick={cancel}>Cancel</button>
-        <button type="button" className="btn primary" data-action="ask-ok" onClick={ok}>{q.ok ? <span data-no-i18n>{q.ok}</span> : 'OK'}</button>
+        {!onlyShows && <button type="button" className="btn" data-action="ask-cancel" onClick={cancel}>Cancel</button>}
+        <button type="button" className="btn primary" data-action={onlyShows ? 'ask-close' : 'ask-ok'} onClick={ok}>
+          {q.ok ? <span data-no-i18n>{q.ok}</span> : onlyShows ? 'Close' : 'OK'}</button>
       </footer>
     </section>
   );

@@ -114,6 +114,7 @@ export function stateOf(f: AskField): FieldState {
     case 'element': return Array.isArray(f.value) ? (f.value as unknown[]).filter((x): x is string => typeof x === 'string') : [];
     case 'storey':
     case 'type': return typeof f.value === 'string' ? f.value : '';
+    case 'image': return ''; // A graph's fields never show one (readField leaves it out).
   }
 }
 
@@ -134,6 +135,7 @@ export function valueOf(f: AskField, s: FieldState): { value: unknown } | { erro
     case 'element': return { value: Array.isArray(s) ? s : [] };
     case 'storey':
     case 'type': return { value: typeof s === 'string' ? s : '' };
+    case 'image': return { value: null }; // Never a graph's (readField leaves it out).
   }
 }
 

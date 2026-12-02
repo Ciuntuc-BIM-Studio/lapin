@@ -1520,6 +1520,7 @@ export const DA: Record<string, string> = {
   "Select in the model, then take the selection": "Vælg i modellen, og tag så markeringen",
   "Use selection": "Brug markering",
   "Asked by a script. It waits for your answer.": "Spurgt af et script. Det venter på dit svar.",
+  "Shown by a script. It waits until you close it.": "Vist af et script. Det venter, til du lukker det.",
   "Type a number.": "Skriv et tal.",
   "Type a whole number.": "Skriv et heltal.",
   "Select the elements in the model, then Use selection.": "Vælg elementerne i modellen, og brug derefter Brug markering.",

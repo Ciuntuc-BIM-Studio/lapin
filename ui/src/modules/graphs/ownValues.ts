@@ -42,6 +42,7 @@ export function fits(f: AskField, v: unknown, exists?: (id: string) => boolean):
     case 'element': return Array.isArray(v) && v.every((x) => typeof x === 'string');
     case 'storey':
     case 'type': return typeof v === 'string' && (v === '' || !exists || exists(v));
+    case 'image': return false;
   }
 }
 

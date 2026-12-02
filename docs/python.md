@@ -345,8 +345,40 @@ if v is None: ...                                          # Cancel
 
 - A dict of the values in the fields' order, or `None` when the user cancels. Numbers are floats (`integer=True` or a plain `int`: ints), an element, a storey or a type an `Element` read from the model (a list with `multiple=True`); `required=False` lets one be empty (`None`).
 - The dialog is the window's own (`ui/src/modules/scripting/AskDialog.tsx`, its logic `ask.ts`): only the kinds above, drawn from their JSON; nothing of the script is run in the window (no HTML, no JavaScript). It floats without a backdrop, so the user selects in the model while it is open.
-- Protocol: the host method **`script.ask {title, fields, text?, ok?}`** (the host's, refused to a guest), checked (1 to 64 fields, each key once, a kind of `number`, `text`, `choice`, `bool`, `element`, `storey`, `type`) and sent to this computer's windows as a `script.output` event `{type: "ask", ask, title, fields…}`; the first window to answer **`script.answer {ask, values}`** (or `{ask, cancel: true}`) ends it, and the others get `{type: "asked", ask}` and close theirs. The asking connection's reply comes when it is answered; its other calls go on meanwhile (`EngineHub.ReplyWhenAnswered`), so a Stop's rollback is never held up. A Stop of the panel answers the kernel's questions `{cancelled, stopped}`, on which lapinbim raises `KeyboardInterrupt` (the script never goes on as if the user had cancelled); a connection lost takes its questions away.
+- Protocol: the host method **`script.ask {title, fields, text?, ok?}`** (the host's, refused to a guest), checked (1 to 64 fields, each key once, a kind of `number`, `text`, `choice`, `bool`, `element`, `storey`, `type`, `image`) and sent to this computer's windows as a `script.output` event `{type: "ask", ask, title, fields…}`; the first window to answer **`script.answer {ask, values}`** (or `{ask, cancel: true}`) ends it, and the others get `{type: "asked", ask}` and close theirs. The asking connection's reply comes when it is answered; its other calls go on meanwhile (`EngineHub.ReplyWhenAnswered`), so a Stop's rollback is never held up. A Stop of the panel answers the kernel's questions `{cancelled, stopped}`, on which lapinbim raises `KeyboardInterrupt` (the script never goes on as if the user had cancelled); a connection lost takes its questions away.
 - It works from a terminal too (any local connection asks; the window answers).
+
+### `lapin.ui.image` and `lapin.ui.show`: what a script made, in a dialog (forum topic 340)
+
+A script shows a picture or a page it made (a diagram, a chart, a report) in the same dialog:
+
+```python
+import lapinbim as lapin
+
+# A simply supported beam under a uniform load: its shear force and bending moment diagrams, as SVG.
+L, q = 6.0, 10.0                                   # m, kN/m
+xs = [L * i / 60 for i in range(61)]
+V = [q * L / 2 - q * x for x in xs]                # kN
+M = [q * x * (L - x) / 2 for x in xs]              # kNm
+
+def plot(values, y0, scale, colour):
+    pts = " ".join(f"{20 + x / L * 360:.1f},{y0 - v * scale:.1f}" for x, v in zip(xs, values))
+    return (f'<polyline points="20,{y0} {pts} 380,{y0}" fill="{colour}" fill-opacity="0.25" stroke="{colour}"/>'
+            f'<line x1="20" y1="{y0}" x2="380" y2="{y0}" stroke="#333"/>')
+
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" font-family="sans-serif" font-size="12">
+  <text x="20" y="16">V (kN): {max(V):.1f} … {min(V):.1f}</text>{plot(V, 70, 1.5, "#2b6cb0")}
+  <text x="20" y="146">M (kNm): max {max(M):.1f}</text>{plot(M, 160, -1.8, "#c05621")}
+</svg>'''
+
+lapin.ui.show("Beam 6 m, 10 kN/m", svg=svg, text="Shear force and bending moment.")
+```
+
+- `lapin.ui.image(content, mime="image/svg+xml", *, label=None, width=None, height=None)` is a field of `ask` that only shows: `content` an SVG's or an HTML page's text (`mime="text/html"`), or a picture's bytes (`mime="image/png"`, `image/jpeg`, `image/gif`, `image/webp`; bytes of an SVG or a page are read as UTF-8). It has **no value** in `ask`'s answer (a question of only images answers `{}`), it has no label unless given one, and a palette never takes it (`ValueError`). `width`, `height`: pixels; a picture without them keeps its own size, a page is 480×320; never wider than the window.
+- `lapin.ui.show(title, *, svg= | image= (bytes; mime=, else PNG) | html=, text=None, label=None, width=None, height=None)` is `ask` with only that field (key `output`); its dialog has one button, Close (Escape too), and it returns `None`.
+- **Modal for the script, as `ask` is**: the call waits until the dialog is closed (a Stop of the panel takes it away and stops the script). The window goes on meanwhile; the dialog floats without a backdrop, as wide as its pictures, and scrolls when they are tall.
+- **Nothing of the script runs in the window**: an SVG or a raster picture is drawn as an `<img>` from a `data:` URL (an SVG's scripts never run in an image, what it links to never loads, its text keeps its Unicode: Thai labels draw as written, with the fonts of the system); a page goes into an `<iframe srcdoc>` with `sandbox=""` (no scripts, no forms, no origin of its own, no way to the window), under the app's own CSP. Nothing is ever put into the window's own page (`ui/src/shell/askFields.ts`, `imageSource`; `AskField.tsx`, `ImageField`).
+- Protocol: a field `{key, kind: "image", mime, content | base64, label?, width?, height?}`. The host checks it (`ScriptHost.CheckImage`: a type of `ImageMimes`, text only for SVG and HTML, valid base64, at most 8 M characters) and refuses the question otherwise; the window keeps only what it draws (`readField(…, images: true)`, never for a palette or a graph). Not built (stage 1): placing the picture in a view, saving it from the dialog.
 
 ### `lapin.ui.tool`: a tool in My tools
 

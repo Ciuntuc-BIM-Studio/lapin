@@ -196,6 +196,20 @@ with lapin.ui.panel("Walls"):                      # un grup din Uneltele mele n
 
 Ca pe orice unealtă, le poți muta, face mici sau scoate; o unealtă scoasă rămâne scoasă.
 
+### Arată o imagine sau o pagină
+
+Un script poate arăta ce a făcut — o diagramă, un grafic, un mic raport — într-un dialog de același fel:
+
+```python
+lapin.ui.show("Beam 6 m, 10 kN/m", svg=svg, text="Shear force and bending moment.")
+```
+
+`svg=` primește textul unui SVG, `image=` octeții unui PNG (`open("chart.png", "rb").read()`), `html=` o pagină. Dialogul are un singur buton, **Închide**, iar scriptul așteaptă până îl închizi, cum așteaptă un răspuns. Într-o întrebare, `lapin.ui.image(svg)` pune o imagine printre câmpuri (`lapin.ui.image(png_bytes, "image/png")` pentru un PNG); ea nu dă scriptului nicio valoare.
+
+![Diagramele grinzii arătate de un script în dialogul lui](shots/python-show.webp)
+
+Ce arată un script nu poate face nimic în Lapin: o imagine e arătată ca imagine (scripturile unui SVG nu rulează și nu se încarcă nimic din ce leagă), o pagină într-un cadru închis, fără scripturi. Textul în orice limbă e desenat cum e scris. Ca să pună o imagine într-o vedere sau s-o salveze, scriptul o salvează ca fișier al lui.
+
 ## Mesaje
 
 Jos în panoul Script, banda Mesaje păstrează un rând pe rulare: pornită, terminată cu cât a durat, oprită, sau eșuată cu ultima linie a erorii și, când traceback-ul Python le dă, numele scriptului și linia (`Pereti:12`). Un clic pe un rând eșuat deschide scriptul în editor la acea linie, dacă e cel deschis, unul dintre ale tale sau unul al proiectului. Înregistrează și rulările pornite din Uneltele mele și din butoanele paletelor, chiar cu panoul închis, deci o unealtă care a eșuat e raportată când deschizi panoul. O deschizi cu săgeata ei, filtrezi după Erori, Avertismente sau Toate, copiezi rândurile ca text simplu sau le golești. Terminalul e neschimbat: arată în continuare tot ce tipărește un script.

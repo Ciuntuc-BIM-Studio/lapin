@@ -1520,6 +1520,7 @@ export const FR: Record<string, string> = {
   "Select in the model, then take the selection": "Sélectionnez dans le modèle, puis prenez la sélection",
   "Use selection": "Utiliser la sélection",
   "Asked by a script. It waits for your answer.": "Demandé par un script. Il attend votre réponse.",
+  "Shown by a script. It waits until you close it.": "Affiché par un script. Il attend que vous le fermiez.",
   "Type a number.": "Saisissez un nombre.",
   "Type a whole number.": "Saisissez un nombre entier.",
   "Select the elements in the model, then Use selection.": "Sélectionnez les éléments dans le modèle, puis Utiliser la sélection.",
