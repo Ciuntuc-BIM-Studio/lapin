@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8');
 const tsx = readFileSync(new URL('./JoineryStylesDialog.tsx', import.meta.url), 'utf8');
 const rule = (selector: string): string => {
-  const m = new RegExp(`^${selector.replace(/[.+~()>:\[\]]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
+  const m = new RegExp(`^${selector.replace(/[.+~()>:[\]]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
   if (!m) throw new Error(`no rule for ${selector}`);
   return m[1];
 };

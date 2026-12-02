@@ -6,6 +6,7 @@
  */
 
 /** A plug-in's key: a module id (lowercase, digits, dots, hyphens), a colon, then something printable; at most 290 characters. */
+// eslint-disable-next-line no-control-regex -- the control characters are the point: a key holds none
 const KEY = /^[a-z][a-z0-9.-]*:[^\u0000-\u001f\u007f]+$/;
 
 /** The secure store's key for a plug-in's `key`; throws when the key is not of that shape. */
