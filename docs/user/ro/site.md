@@ -395,6 +395,15 @@ Selectează o plantă, iar proprietățile ei au **Vegetația în 3D**, o comuta
 
 ![Vegetația în 3D în proprietățile unei plante](shots/planting-vegetation-toggle.webp)
 
+
+### Detaliate în vederea realistă
+
+În afișarea **Realist** (View → **Display quality**) plantele se desenează detaliat, ca într-o vizualizare: un foios are trunchiul subțiat spre vârf, ramuri și o coroană plină, neregulată, de frunze; un pom fructifer un trunchi scurt și șarpante desfăcute; un brad sau un molid etaje de ramuri aplecate, acoperite cu crenguțe de ace; un pin un trunchi înalt, gol, portocaliu sus, cu perne plate de ace; arbuștii o cupolă deasă pe tulpini desfăcute; tuia o coloană deasă, cimișirul o bilă mică; gazonul fire de iarbă. Lapin crește fiecare plantă din sămânța ei: aceeași plantă arată mereu la fel, iar vecinele diferă. Departe o plantă se desenează mai ușor, iar cele mai îndepărtate din câteva smocuri mari, așa că un sit cu sute de copaci se rotește tot lin. **Render** ia aceleași plante, cu frunzele decupate din imaginile lor.
+
+![Grădina în vederea realistă, cu plantele detaliate](shots/render-vegetation.webp)
+
+Imaginile frunzelor și acelor sunt desenate de Lapin însuși. Debifați **Detailed vegetation** în Display quality ca să se deseneze corpurile colorate pe o placă grafică slabă. Schimbă doar ecranul și imaginile randate: modelul, desenele, exporturile, cantitățile și IFC-ul păstrează plantele cum sunt, iar stilul de machetă își păstrează corpurile.
+
 ## Oameni și mașini
 
 **Anturaj** (EN) pune un om sau o mașină la un clic; alegi ce în bara liniei de comandă cât timp unealta e pornită: un **bărbat în picioare**, o **femeie mergând**, un **copil**, o **persoană la telefon**, o **mașină** sau un **SUV / dubă**. **Rând de anturaj** (ER) pune un rând de-a lungul unei linii pe care o desenezi: mașini la 2,5 m, parcate una lângă alta de-a curmezișul ei, cu fața spre stânga liniei, oameni la 1,2 m, mergând de-a lungul ei. Fiecare stă pe terenul de sub el, sau pe pardoseala etajului lui unde nu e teren.

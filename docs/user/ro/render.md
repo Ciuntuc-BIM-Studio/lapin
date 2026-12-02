@@ -76,6 +76,12 @@ Imaginile sunt ale celor ce arată vederea 3D (straturile, fazele și caseta de 
 
 ![Dialogul Panoramă și video](shots/render-movie.webp)
 
+## Copacii și plantele
+
+În vederea realistă plantele se desenează detaliat (vezi [Arbori și arbuști](site.md#detaliate-în-vederea-realistă)), iar randarea le ia cum sunt: frunzele și acele sunt decupate din imaginile lor, așa că soarele trece printr-o coroană pe alocuri și umbra ei e pătată. O grădină de câteva sute de plante adaugă randării cam un milion de triunghiuri și câteva secunde înaintea primului eșantion.
+
+![Grădina randată](shots/render-vegetation-traced.webp)
+
 ## Noaptea
 
 Pune o oră după apus în Vedere → **Soare și umbre**: cerul se întunecă, expunerea se deschide și corpurile de iluminat luminează camerele (vezi [Lumini și noaptea](views.md#lumini-și-noaptea)). O randare arată atunci camerele cum le luminează lămpile, lumina reflectată de pereți și de tavan; la amurg fereastra mai arată ultima lumină a cerului.
