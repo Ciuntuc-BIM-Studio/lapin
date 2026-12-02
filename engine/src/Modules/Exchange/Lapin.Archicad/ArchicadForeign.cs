@@ -567,6 +567,40 @@ public static class ArchicadForeign
     }
 
     /// <summary>
+    /// A morph as a solid of Lapin's own (docs/plan-bim-bridge.md AC2, decision 985): its body's triangles welded into one closed mesh,
+    /// given to the module that makes solids of meshes (<see cref="ForeignMesh.SolidClass"/>: Studio, which makes a plain box its
+    /// box, anything else a solid of that body), with its building material and Archicad's IFC class. Null, with why, without a body.
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) Morph(ArchicadModel m, ArchicadElement mo, string id, string storeyId, Vec3 shift)
+    {
+        var tri = ArchicadRead.Triangulate(mo.Bodies, shift).Where(p => p.Triangles.Count > 0).ToList();
+        if (tri.Count == 0) return (null, "a morph without a body");
+        // One mesh, its points welded (to a hundredth of a millimetre): Archicad gives one piece per surface.
+        var verts = new List<Vec3>();
+        var index = new Dictionary<(long, long, long), int>();
+        var tris = new List<(int A, int B, int C)>();
+        int Weld(Vec3 v)
+        {
+            var k = ((long)Math.Round(v.X * 1e5), (long)Math.Round(v.Y * 1e5), (long)Math.Round(v.Z * 1e5));
+            if (!index.TryGetValue(k, out var i)) { i = verts.Count; verts.Add(v); index[k] = i; }
+            return i;
+        }
+        foreach (var p in tri)
+            foreach (var (a, b, c) in p.Triangles)
+            {
+                var (ia, ib, ic) = (Weld(p.Vertices[a]), Weld(p.Vertices[b]), Weld(p.Vertices[c]));
+                if (ia != ib && ib != ic && ia != ic) tris.Add((ia, ib, ic));
+            }
+        if (tris.Count == 0) return (null, "a morph without a body");
+        double x0 = verts.Min(v => v.X), x1 = verts.Max(v => v.X), y0 = verts.Min(v => v.Y), y1 = verts.Max(v => v.Y), z0 = verts.Min(v => v.Z);
+        var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+        var material = (string?)mo.Details["buildingMaterialId"]?["guid"] is { } g && m.BuildingMaterials.TryGetValue(g, out var mat) ? mat : null;
+        var piece = new ForeignMeshPiece(material ?? "body", [.. verts.Select(v => new Vec3(v.X - cx, v.Y - cy, v.Z - z0))], tris);
+        var mesh = new ForeignMesh([piece], new Vec2(cx, cy), z0, 0, mo.Guid, mo.IfcType is { Length: > 0 } ic2 ? ic2 : null, null);
+        return (new ForeignElement(id, ForeignMesh.SolidClass, null, mo.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, material, new JsonObject(), Mesh: mesh), null);
+    }
+
+    /// <summary>
     /// A curtain wall as Lapin's (docs/plan-bim-bridge.md AC3, decision 979), from its frames and panels as Archicad details them: a
     /// straight, plumb curtain wall's panels' plane is Lapin's axis, its grid the lines its vertical frames stand on (along) and its
     /// horizontal frames lie on (up), the outer ones its boundary; its boundary frames, mullions and transoms each a section of their

@@ -202,8 +202,8 @@ public static class ArchicadReceive
             ["walls"] = taken.Count(e => e.Type == "Wall"), ["slabs"] = taken.Count(e => e.Type == "Slab"), ["columns"] = taken.Count(e => e.Type == "Column"),
             ["beams"] = taken.Count(e => e.Type == "Beam"), ["openings"] = taken.Count(IsFill), ["zones"] = taken.Count(e => e.Type == "Zone"),
             ["roofs"] = taken.Count(e => e.Type == "Roof"),
-            // AC2 and AC3 (decisions 975, 979, 981, 982): objects, curtain walls, stairs and railings offered too.
-            ["objects"] = taken.Count(e => e.Type == "Object"), ["curtainWalls"] = taken.Count(e => e.Type == "CurtainWall"), ["stairs"] = taken.Count(e => e.Type == "Stair"), ["railings"] = taken.Count(e => e.Type == "Railing"),
+            // AC2 and AC3 (decisions 975, 979, 981, 982, 985): objects, curtain walls, stairs, railings and morphs offered too.
+            ["objects"] = taken.Count(e => e.Type == "Object"), ["curtainWalls"] = taken.Count(e => e.Type == "CurtainWall"), ["stairs"] = taken.Count(e => e.Type == "Stair"), ["railings"] = taken.Count(e => e.Type == "Railing"), ["morphs"] = taken.Count(e => e.Type == "Morph"),
         };
         var drawn = taken.Count(ArchicadDrawing.Is);
         var candidates = taken.Count(e => ArchicadRecognition.Offered.Contains(e.Type) || IsFill(e)) + drawn;

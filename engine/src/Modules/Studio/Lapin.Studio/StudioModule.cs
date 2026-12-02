@@ -169,6 +169,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Command("box", "Box", (ctx, a) => CreateThick(ctx, a, Thick.Box));
         r.Command("wall", "Wall strip", (ctx, a) => CreateThick(ctx, a, Thick.Wall));
         r.Command("primitive", "Primitive", Primitive);
+        // A free-form solid from another program (an Archicad morph, decision 985) made a Studio solid of the user's own.
+        r.Service<IIfcRecognizer>(new ForeignSolids());
         // SubD solids (decision 780): a cage made smooth; IFC keeps the cage in Lapin_SubD.
         RegisterSubD(r);
         var subdIfc = new SubDIfc();

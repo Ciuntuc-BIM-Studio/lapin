@@ -40,7 +40,7 @@ public static class ArchicadRecognition
     /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
     /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
     /// </summary>
-    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall", "Stair", "Railing"];
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall", "Stair", "Railing", "Morph"];
 
     /// <summary>
     /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
@@ -179,6 +179,8 @@ public static class ArchicadRecognition
                     case "Stair": built = ArchicadForeign.Stair(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     // A railing (AC3, decision 982): Lapin's built of its rails, posts and balusters.
                     case "Railing": built = ArchicadForeign.Railing(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
+                    // A morph (AC2, decision 985): a Studio solid of the user's own, a plain box Studio's box.
+                    case "Morph": built = ArchicadForeign.Morph(a, el, id, storeyId, shift); break;
                     default: built = ArchicadForeign.Zone(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                 }
                 if (built.fe is not { } fe)

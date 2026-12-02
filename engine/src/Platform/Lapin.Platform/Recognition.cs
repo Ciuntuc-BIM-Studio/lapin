@@ -41,7 +41,14 @@ public sealed record ForeignFill(string GlobalId, string IfcClass, string? Name,
 /// degrees about it. Elements with the same <see cref="Key"/> are the same shape (an object's library part with the same parameters):
 /// one model serves them. <see cref="ExportAs"/>: the IFC class the source gives it, <see cref="Source"/>: its library part's name.
 /// </summary>
-public sealed record ForeignMesh(IReadOnlyList<ForeignMeshPiece> Pieces, Vec2 At, double Z, double Rotation, string Key, string? ExportAs, string? Source);
+public sealed record ForeignMesh(IReadOnlyList<ForeignMeshPiece> Pieces, Vec2 At, double Z, double Rotation, string Key, string? ExportAs, string? Source)
+{
+    /// <summary>
+    /// The class a foreign element is offered under when it is a free-form solid (an Archicad morph, decision 985) for the module
+    /// that makes solids of meshes (Studio); its own IFC class is <see cref="ExportAs"/>.
+    /// </summary>
+    public const string SolidClass = "LapinForeignSolid";
+}
 
 public sealed record ForeignMeshPiece(string Slot, IReadOnlyList<Vec3> Vertices, IReadOnlyList<(int A, int B, int C)> Triangles);
 
