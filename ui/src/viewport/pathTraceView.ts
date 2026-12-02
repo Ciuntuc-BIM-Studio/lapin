@@ -55,6 +55,9 @@ function setUniforms(sky: Sky, values: Record<string, unknown>): void {
   u.sunDisc.value = 0;
 }
 
+/** The arguments of camera.setViewOffset: the whole picture's size, the piece's corner and size. */
+export type ViewWindow = [fullWidth: number, fullHeight: number, x: number, y: number, width: number, height: number];
+
 export class PathTraceView {
   readonly pt: WebGLPathTracer;
   readonly camera = new PhysicalCamera(45, 1, 0.1, 5000);
@@ -240,14 +243,18 @@ export class PathTraceView {
     return tex;
   }
 
-  /** The view's camera copied; the depth of field set (fStop null: none). Returns whether it moved. */
-  syncCamera(view: THREE.PerspectiveCamera | THREE.OrthographicCamera, dof?: { fStop: number; focus: number } | null, aspect?: number): boolean {
+  /**
+   * The view's camera copied; the depth of field set (fStop null: none); `piece` (a piece of a picture larger than the GPU's
+   * textures: the arguments of setViewOffset, stillTiles.ts) shows only that part of what the camera sees. Returns whether it moved.
+   */
+  syncCamera(view: THREE.PerspectiveCamera | THREE.OrthographicCamera, dof?: { fStop: number; focus: number } | null, aspect?: number, piece?: ViewWindow | null): boolean {
     const was = this.active;
     const before = this.active.matrixWorld.clone(), beforeP = this.active.projectionMatrix.clone();
     if ((view as THREE.OrthographicCamera).isOrthographicCamera) {
       const o = view as THREE.OrthographicCamera;
       this.ortho.copy(o);
       if (aspect) { const h = (o.top - o.bottom) / 2, mid = (o.left + o.right) / 2; this.ortho.left = mid - h * aspect; this.ortho.right = mid + h * aspect; }
+      if (piece) this.ortho.setViewOffset(...piece); else this.ortho.clearViewOffset();
       this.ortho.updateProjectionMatrix();
       this.ortho.updateMatrixWorld(true);
       this.active = this.ortho;
@@ -260,6 +267,7 @@ export class PathTraceView {
       c.fStop = dof ? Math.max(0.5, dof.fStop) : 1e9;
       c.focusDistance = dof ? Math.max(0.05, dof.focus) : 25;
       c.apertureBlades = dof ? 6 : 0;
+      if (piece) c.setViewOffset(...piece); else c.clearViewOffset();
       c.updateProjectionMatrix();
       c.updateMatrixWorld(true);
       this.active = c;

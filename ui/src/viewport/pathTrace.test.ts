@@ -241,7 +241,8 @@ describe('the camera’s look', () => {
     expect(resolutionOf('window', view)).toEqual({ width: 1600, height: 900 });
     expect(resolutionOf('1080p', view)).toEqual({ width: 1920, height: 1080 });
     expect(resolutionOf('4k', view)).toEqual({ width: 3840, height: 2160 });
-    expect(resolutionOf('custom', view, { width: 20000, height: 100 })).toEqual({ width: 8192, height: 100 });
+    expect(resolutionOf('custom', view, { width: 20000, height: 100 })).toEqual({ width: 16384, height: 100 });
+    expect(resolutionOf('8k', view)).toEqual({ width: 7680, height: 4320 });
     expect(resolutionOf('1080p', { width: 900, height: 1600 }).height).toBe(1920);
   });
 });
@@ -322,7 +323,7 @@ describe('Lapin’s denoiser (denoise.ts)', () => {
 describe('the Render settings (renderMode.ts)', () => {
   it('read back checked: a bad value falls back to its default', () => {
     expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
-    const s = readSettings({ resolution: '8k', samples: -5, fStop: 2, ev: 9, wb: 50000, limit: 'time', seconds: 1 });
+    const s = readSettings({ resolution: '12k', samples: -5, fStop: 2, ev: 9, wb: 50000, limit: 'time', seconds: 1 });
     expect(s.resolution).toBe('window');
     expect(s.samples).toBe(1);
     expect(s.fStop).toBe(2);

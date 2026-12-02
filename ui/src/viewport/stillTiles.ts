@@ -68,17 +68,18 @@ export function viewOffsetOf(t: Tile, width: number, height: number): [number, n
 
 /**
  * Copies a piece's core into the picture. `piece` is what a GL read-back gives (bottom row first, `channels` values per
- * pixel, the piece's rendered window `rw × rh`), `picture` the whole image top row first with the same `channels`.
+ * pixel (`pieceChannels`, the picture's `channels` of them kept), the piece's rendered window `rw × rh`), `picture` the whole
+ * image top row first.
  */
-export function stitch(picture: Uint8Array | Uint16Array, width: number, t: Tile, piece: Uint8Array | Uint16Array | Float32Array, channels: number, convert?: (v: number) => number): void {
+export function stitch(picture: Uint8Array | Uint16Array, width: number, t: Tile, piece: Uint8Array | Uint16Array | Float32Array, channels: number, convert?: (v: number) => number, pieceChannels = channels): void {
   const dx = t.x - t.rx, dy = t.y - t.ry;
   for (let row = 0; row < t.h; row++) {
     // Row `row` of the core, from the top of the picture, is row dy + row from the top of the piece: from the bottom, rh − 1 − (dy + row).
-    const from = (t.rh - 1 - (dy + row)) * t.rw * channels + dx * channels;
+    const from = (t.rh - 1 - (dy + row)) * t.rw * pieceChannels + dx * pieceChannels;
     const to = ((t.y + row) * width + t.x) * channels;
-    const n = t.w * channels;
-    if (convert) for (let i = 0; i < n; i++) picture[to + i] = convert(piece[from + i]);
-    else picture.set((piece as Uint8Array).subarray(from, from + n), to);
+    if (pieceChannels === channels && !convert) { picture.set((piece as Uint8Array).subarray(from, from + t.w * channels), to); continue; }
+    // A piece read back as RGBA into a picture of RGB: the channels it keeps, converted if need be.
+    for (let px = 0; px < t.w; px++) for (let c = 0; c < channels; c++) { const v = piece[from + px * pieceChannels + c]; picture[to + px * channels + c] = convert ? convert(v) : v; }
   }
 }
 

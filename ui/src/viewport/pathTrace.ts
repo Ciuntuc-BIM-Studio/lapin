@@ -425,16 +425,18 @@ export function addSun(data: Float32Array, width: number, height: number, dir: T
  */
 export const exposureFactor = (profileExposure: number, gain: number, ev: number): number => profileExposure * gain * Math.pow(2, ev);
 
-/** The size an image is rendered at: the window's, 1080p, 4K or the user's own, with the view's proportion where asked. */
-export type ResolutionChoice = 'window' | '1080p' | '4k' | 'custom';
+/** The size an image is rendered at: the window's, 1080p, 4K, 8K, 16K (in pieces: stillTiles.ts) or the user's own, with the view's proportion where asked. */
+export type ResolutionChoice = 'window' | '1080p' | '4k' | '8k' | '16k' | 'custom';
 
 export function resolutionOf(choice: ResolutionChoice, view: { width: number; height: number }, custom?: { width: number; height: number }): { width: number; height: number } {
   const aspect = view.width / Math.max(1, view.height);
   const byHeight = (h: number) => ({ width: Math.round(h * aspect / 2) * 2, height: h });
-  const clamp = (n: number) => Math.max(16, Math.min(8192, Math.round(n)));
+  const clamp = (n: number) => Math.max(16, Math.min(16384, Math.round(n)));
   switch (choice) {
     case '1080p': return aspect >= 1 ? { width: 1920, height: Math.round(1920 / aspect / 2) * 2 } : byHeight(1920);
     case '4k': return aspect >= 1 ? { width: 3840, height: Math.round(3840 / aspect / 2) * 2 } : byHeight(3840);
+    case '8k': return aspect >= 1 ? { width: 7680, height: Math.round(7680 / aspect / 2) * 2 } : byHeight(7680);
+    case '16k': return aspect >= 1 ? { width: 15360, height: Math.round(15360 / aspect / 2) * 2 } : byHeight(15360);
     case 'custom': return { width: clamp(custom?.width ?? view.width), height: clamp(custom?.height ?? view.height) };
     default: return { width: clamp(view.width), height: clamp(view.height) };
   }

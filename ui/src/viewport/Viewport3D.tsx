@@ -39,9 +39,12 @@ import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from '.
 import { useDiagramSettings } from './diagramProject';
 import { nightOf, Realism, sunColour, useCameraLook, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
+import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
+import { fitSize, planTiles, stitch, TILE_MARGIN, TILE_SIDE, to16, viewOffsetOf } from './stillTiles';
+import { stillFileName } from './renderQueue';
 import type { PathTraceView, TraceLook, TraceSky } from './pathTraceView';
-import { finished, progressOf, readout, setRenderSettings, setRendering, toggleRendering, useRenderApi, useRenderMode, useRenderSettings } from './renderMode';
-import { projectTitle, safeFileName, saveFile } from '../engine/files';
+import { finished, progressOf, readout, setRenderSettings, setRendering, toggleRendering, useRenderApi, useRenderMode, useRenderSettings, type StillJob, type StillResult } from './renderMode';
+import { projectTitle, saveFile } from '../engine/files';
 import { LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
@@ -1249,75 +1252,109 @@ export function Viewport3D() {
     };
     const repaint = () => { presented = -1; invalidate.current(); };
     repaintTrace.current = repaint;
-    /** The still image (the dialog's Save image): rendered at its size, denoised, written to a PNG and saved. */
-    const saveImage = async (): Promise<string | null> => {
+    /**
+     * A still image (the dialog's Save image, the queue): rendered at its size, in pieces when it is larger than the GPU's
+     * textures (stillTiles.ts: each piece the camera seen through setViewOffset, with its own samples and its own denoise, a
+     * margin around it so no edge shows), written as a PNG (8 or 16 bit) or a JPEG with what the picture is in it.
+     */
+    const renderStill = async (job: StillJob): Promise<StillResult | null> => {
       if (!useRenderMode.getState().on) setRendering(true);
+      // Built again from what this view draws now (a queue has just changed the view).
+      traceDirtyAt = 1;
       invalidate.current();
       // The tracer loaded and its scene built (the first time Render is pressed it compiles its shaders).
       for (let i = 0; i < 600 && (!tracer || !tracerScene || traceDirtyAt || tracer.compiling); i++) await new Promise((r) => setTimeout(r, 100));
       const t = tracer;
       if (!t || !tracerScene) return null;
-      const st = useRenderSettings.getState();
-      const dpr = renderer.getPixelRatio();
-      const view = { width: Math.round(el.clientWidth * dpr), height: Math.round(el.clientHeight * dpr) };
-      let size = resolutionOf(st.resolution, view, { width: st.width, height: st.height });
-      const max = Math.min(8192, renderer.capabilities.maxTextureSize);
-      if (size.width > max || size.height > max) { const k = max / Math.max(size.width, size.height); size = { width: Math.floor(size.width * k), height: Math.floor(size.height * k) }; }
+      const size = fitSize(job.width, job.height);
+      const st = { ...useRenderSettings.getState(), limit: job.limit, samples: job.samples, seconds: job.seconds };
+      const side = Math.min(TILE_SIDE, renderer.capabilities.maxTextureSize);
+      const pieces = planTiles(size.width, size.height, side, TILE_MARGIN);
+      const tiled = pieces.length > 1;
       const target = t.pt.target as THREE.WebGLRenderTarget;
-      const reuse = target.width === size.width && target.height === size.height && finished(st, t.samples, (performance.now() - traceT0) / 1000);
+      const reuse = !job.fresh && !tiled && target.width === size.width && target.height === size.height && finished(st, t.samples, (performance.now() - traceT0) / 1000);
       stillBusy = true;
       stillCancel = false;
       controls.enabled = false;
       useRenderMode.setState({ phase: 'still', still: { ...size, progress: 0 } });
+      const t0 = performance.now();
+      const bits16 = job.format === 'png16';
       try {
-        if (!reuse) {
-          t.setSize(size);
-          t.setTiles(Math.max(2, Math.ceil(Math.sqrt((size.width * size.height) / 500_000))));
-          t.syncCamera(cam, dofOf(), size.width / size.height);
-          t.reset();
-          const t0 = performance.now();
-          await new Promise<void>((resolve, reject) => {
-            const tick = () => {
-              if (stillCancel) { reject(new Error('cancelled')); return; }
-              // One tile a frame: the GPU's work is not the script's time, and piling tiles into one frame can outlast the
-              // operating system's patience with the GPU (the context is lost).
-              t.step();
-              const secs = (performance.now() - t0) / 1000;
-              useRenderMode.setState({ still: { ...size, progress: progressOf(st, t.samples, secs) }, samples: Math.floor(t.samples), seconds: secs });
-              if (t.samples >= 1) t.present(traceLook(), false);
-              if (finished(st, t.samples, secs)) resolve(); else requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          });
+        const picture = job.format === 'jpeg' ? null : bits16 ? new Uint16Array(size.width * size.height * 3) : new Uint8Array(size.width * size.height * 3);
+        const canvas = job.format === 'jpeg' ? document.createElement('canvas') : null;
+        if (canvas) { canvas.width = size.width; canvas.height = size.height; }
+        const ctx = canvas?.getContext('2d') ?? null;
+        if (canvas && !ctx) throw new Error('This image is too large for a JPEG here: save it as a PNG.');
+        let samples = 0;
+        for (let index = 0; index < pieces.length; index++) {
+          const piece = pieces[index];
+          const here = (f: number) => (index + f) / pieces.length;
+          if (!reuse) {
+            t.setSize({ width: piece.rw, height: piece.rh });
+            t.setTiles(Math.max(2, Math.ceil(Math.sqrt((piece.rw * piece.rh) / 500_000))));
+            t.syncCamera(cam, dofOf(), size.width / size.height, tiled ? viewOffsetOf(piece, size.width, size.height) : null);
+            t.reset();
+            const p0 = performance.now();
+            // A time limit is shared by the pieces.
+            const own = { ...st, seconds: st.seconds / pieces.length };
+            await new Promise<void>((resolve, reject) => {
+              const tick = () => {
+                if (stillCancel) { reject(new Error('cancelled')); return; }
+                // One tile a frame: the GPU's work is not the script's time, and piling tiles into one frame can outlast the
+                // operating system's patience with the GPU (the context is lost).
+                t.step();
+                const secs = (performance.now() - p0) / 1000;
+                useRenderMode.setState({ still: { ...size, progress: here(progressOf(own, t.samples, secs)) }, samples: Math.floor(t.samples), seconds: (performance.now() - t0) / 1000 });
+                if (!tiled && t.samples >= 1) t.present(traceLook(), false);
+                if (finished(own, t.samples, secs)) resolve(); else requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            });
+          }
+          samples = Math.floor(t.samples);
+          useRenderMode.setState({ phase: 'denoising' });
+          await new Promise((r) => requestAnimationFrame(r));
+          const color = st.denoise ? await denoiseElsewhere(t) : undefined;
+          const rt = new THREE.WebGLRenderTarget(piece.rw, piece.rh, { type: bits16 ? THREE.FloatType : THREE.UnsignedByteType });
+          t.present(traceLook(), st.denoise && !color, rt, color);
+          if (bits16) {
+            const px = new Float32Array(piece.rw * piece.rh * 4);
+            renderer.readRenderTargetPixels(rt, 0, 0, piece.rw, piece.rh, px);
+            stitch(picture as Uint16Array, size.width, piece, px, 3, to16, 4);
+          } else {
+            const px = new Uint8Array(piece.rw * piece.rh * 4);
+            renderer.readRenderTargetPixels(rt, 0, 0, piece.rw, piece.rh, px);
+            if (picture) stitch(picture, size.width, piece, px, 3, undefined, 4);
+            else if (ctx) {
+              // Straight onto the canvas: its core, the right way up.
+              const img = ctx.createImageData(piece.w, piece.h);
+              const dx = piece.x - piece.rx, dy = piece.y - piece.ry;
+              for (let y = 0; y < piece.h; y++) {
+                const from = ((piece.rh - 1 - (dy + y)) * piece.rw + dx) * 4;
+                img.data.set(px.subarray(from, from + piece.w * 4), y * piece.w * 4);
+              }
+              ctx.putImageData(img, piece.x, piece.y);
+            }
+          }
+          rt.dispose();
+          color?.dispose();
+          useRenderMode.setState({ phase: 'still', still: { ...size, progress: here(1) } });
         }
         useRenderMode.setState({ phase: 'denoising' });
-        await new Promise((r) => requestAnimationFrame(r));
-        const color = st.denoise ? await denoiseElsewhere(t) : undefined;
-        const rt = new THREE.WebGLRenderTarget(size.width, size.height);
-        t.present(traceLook(), st.denoise && !color, rt, color);
-        const px = new Uint8Array(size.width * size.height * 4);
-        renderer.readRenderTargetPixels(rt, 0, 0, size.width, size.height, px);
-        rt.dispose();
-        color?.dispose();
-        const canvas = document.createElement('canvas');
-        canvas.width = size.width; canvas.height = size.height;
-        const ctx = canvas.getContext('2d')!;
-        const img = ctx.createImageData(size.width, size.height);
-        const row = size.width * 4;
-        for (let y = 0; y < size.height; y++) img.data.set(px.subarray((size.height - 1 - y) * row, (size.height - y) * row), y * row);
-        ctx.putImageData(img, 0, 0);
-        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-        if (!blob) return null;
-        const bytes = new Uint8Array(await blob.arrayBuffer());
-        lastStill = bytes;
-        if (host.current) host.current.dataset.stillBytes = String(bytes.length);
-        if (stillToMemory) return 'memory';
-        return await saveFile(bytes, `${safeFileName(`${projectTitle(useSession.getState().doc?.path)} render`)}.png`, 'image/png');
+        const meta: StillMeta = { project: projectTitle(useSession.getState().doc?.path), view: job.view, date: new Date().toISOString(), sun: sunText(), width: size.width, height: size.height, samples };
+        let bytes: Uint8Array;
+        if (canvas) {
+          const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.95));
+          if (!blob) throw new Error('This image is too large for a JPEG here: save it as a PNG.');
+          bytes = withJpegComment(new Uint8Array(await blob.arrayBuffer()), jpegComment(meta));
+        } else bytes = await encodePng({ width: size.width, height: size.height, data: picture!, bits: bits16 ? 16 : 8 }, meta);
+        if (host.current) { host.current.dataset.stillBytes = String(bytes.length); host.current.dataset.stillPieces = String(pieces.length); }
+        return { bytes, width: size.width, height: size.height, format: job.format, meta };
       } catch (e) {
         if (e instanceof Error && e.message === 'cancelled') return null;
         throw e;
       } finally {
-        if (!reuse) { t.setSize(null); t.setTiles(2); t.syncCamera(cam, dofOf()); t.reset(); traceT0 = performance.now(); }
+        if (!reuse) { t.setSize(null); t.setTiles(2); t.syncCamera(cam, dofOf(), undefined, null); t.reset(); traceT0 = performance.now(); }
         stillBusy = false;
         controls.enabled = true;
         presented = -1;
@@ -1325,13 +1362,39 @@ export function Viewport3D() {
         invalidate.current();
       }
     };
+    /** The sun as the picture says it: its day and hour as the view labels them, and where it stands. */
+    const sunText = (): string => {
+      const s = traceSky().sun;
+      const label = useSunlight.getState().label;
+      if (!s) return label ? `${label} · no sun` : 'no sun';
+      const alt = Math.round((Math.asin(Math.max(-1, Math.min(1, s.dir.z))) * 180) / Math.PI);
+      const az = Math.round((((Math.atan2(s.dir.x, s.dir.y) * 180) / Math.PI) + 360) % 360);
+      return `${label ? `${label} · ` : ''}azimuth ${az}° · altitude ${alt}°`;
+    };
+    const viewName = (): string => {
+      const id = useUi.getState().view3dId;
+      return (id && useSession.getState().nodes.get(id)?.name) || '3D';
+    };
+    const jobOfSettings = (): StillJob => {
+      const st = useRenderSettings.getState();
+      const dpr = renderer.getPixelRatio();
+      const view = { width: Math.round(el.clientWidth * dpr), height: Math.round(el.clientHeight * dpr) };
+      const size = resolutionOf(st.resolution, view, { width: st.width, height: st.height });
+      return { ...size, limit: st.limit, samples: st.samples, seconds: st.seconds, denoise: st.denoise, format: st.format, view: viewName() };
+    };
+    /** The dialog's Save image: the settings' job, the file saved where the user says. */
+    const saveImage = async (): Promise<string | null> => {
+      const result = await renderStill(jobOfSettings());
+      if (!result) return null;
+      return await saveFile(result.bytes, stillFileName(result.meta.project, result.meta.view, result.width, result.height, extensionOf(result.format)), mimeOf(result.format));
+    };
     // The guide's scenes (scripts/user-docs) take the still without a save dialog.
-    let lastStill: Uint8Array | null = null;
-    let stillToMemory = false;
     const renderApi = {
+      get viewKey() { return keyRef.current; },
       saveImage,
+      render: renderStill,
       cancel: () => { stillCancel = true; },
-      still: async () => { stillToMemory = true; try { await saveImage(); return lastStill; } finally { stillToMemory = false; } },
+      still: async () => (await renderStill({ ...jobOfSettings(), format: 'png8' }))?.bytes ?? null,
     };
     /** Intel Open Image Denoise beside the engine (the desktop's): the light, albedo and normals sent, the light back; undefined where there is none. */
     const denoiseElsewhere = async (t: PathTraceView): Promise<THREE.Texture | undefined> => {
