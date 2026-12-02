@@ -180,6 +180,38 @@ public class DesignCheckTests
     }
 
     [Fact]
+    public void Clause_6_4_punching_of_the_JRCs_flat_slab_at_its_column_B2()
+    {
+        // JRC "Eurocode 2: Design of concrete buildings - Worked examples" (Walraven, Gmainer) 3.2.2.3, printed pages 70-74: column B2
+        // of a flat slab, 500 × 500, slab 210 mm of C25/30, cover 30 mm, Ø16, the ULS vertical load from the slab VEd = 705 kN.
+        // The mean effective depth d = 210 − 30 − 16 = 164 mm (172 one way, 156 the other); β = 1.15 (an interior column, Figure 6.21N);
+        // ρl = √(0.83 · 0.83) = 0.83 % each way.
+        // u0 = 2(0.5 + 0.5) = 2.0 m (page 71, eq. 3.25) and u1 = 2.0 + 2π·2·0.164 = 4.061 m (page 72).
+        // ν = 0.6(1 − 25/250) = 0.54 and fcd = 25/1.5 = 16.667 MPa: vRd,max = 0.4·0.54·16.667 = 3.6 MPa = 3600 kN/m² (page 71).
+        // vEd at u0 = 1.15·705/(2.0·0.164) = 2472 kN/m² (2.47 MPa, under the limit); at u1 = 1.15·705/(4.061·0.164) = 1217 kN/m² (1.22 MPa).
+        // k = 1 + √(200/164) = 2.10, over 2.0: k = 2.0; vRd,c = 0.12·2.0·(100·0.0083·25)^(1/3) = 0.659 MPa ≥ vmin = 0.035·2^1.5·5 = 0.495.
+        // vEd(u1) 1.22 > vRd,c 0.66: punching shear reinforcement is required (page 72, the design of it is not this check's).
+        var asPerMetre = 0.0083 * 0.164;
+        var r = ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25);
+        Assert.Equal(2.0, r.U0, 9);
+        Assert.Equal(4.061, r.U1, 3);
+        Assert.Equal(2472, r.VEd0, 0);
+        Assert.Equal(1.22, r.VEd1 / 1000, 2);
+        Assert.Equal(3600, r.VRdMax, 0);
+        Assert.Equal(2.0, r.K, 9);
+        Assert.Equal(0.0083, r.RhoL, 6);
+        Assert.Equal(0.66, r.VRdc / 1000, 2);
+        Assert.Equal(0.49, r.Vmin / 1000, 2);
+        Assert.True(r.VEd0 < r.VRdMax);
+        Assert.True(r.VEd1 > r.VRdc);
+        // ρl stops at 2 %, the limit of 6.4.4(1); ν falls with the class (0.6(1 − fck/250)), so a C50/30 slab's VRd,max rises with fcd.
+        Assert.Equal(0.02, ConcreteDesign.Punching(0.5, 0.5, 0.164, 705, 1.15, 0.1, 0.1, C25).RhoL, 9);
+        Assert.Equal(0.48, ConcreteDesign.Nu1(C25 with { Fck = 50e6 }), 9);
+        // A smaller column: a shorter perimeter and a higher stress for the same load.
+        Assert.True(ConcreteDesign.Punching(0.3, 0.3, 0.164, 705, 1.15, asPerMetre, asPerMetre, C25).VEd1 > r.VEd1);
+    }
+
+    [Fact]
     public void Clause_7_4_2_span_to_depth_ratio()
     {
         // ρ = 0.0061616 > ρ0 = √25·10⁻³ = 0.005: eq. 7.16b with ρ′ = 0, K = 1: 11 + 1.5·5·0.005/0.0061616 = 17.086.

@@ -63,7 +63,7 @@ function Member({ m }: { m: ElementCheckDto }) {
           <thead><tr><th>Check</th><th>Clause</th><th>Utilisation</th><th title="The combination that governs this check">Combination</th></tr></thead>
           <tbody>
             {lines.map((c) => (
-              <tr key={c.key} data-ok={String(c.ok)} className={c.ok ? undefined : 'warn-text'}>
+              <tr key={`${c.key}|${c.name}`} data-ok={String(c.ok)} className={c.ok ? undefined : 'warn-text'}>
                 <td title={c.note || undefined}>
                   <details className="check-line">
                     <summary data-no-i18n>{c.name}</summary>
