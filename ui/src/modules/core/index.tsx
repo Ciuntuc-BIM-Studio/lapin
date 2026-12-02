@@ -383,6 +383,21 @@ const core: LapinModule = {
         { id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },
         { id: 'view.cutAtPlan', label: 'Cut at plan', icon: Scissors, run: () => void cutAtPlan() },
       ] },
+      // Display quality, rendering and the sun stand before Graphics, whose many tools run past the window's edge (window of 1536 px: the render tools were out of reach).
+      { label: 'Render', tools: [
+        { id: 'view.displayQuality', label: 'Display quality', icon: Gauge, run: () => useUi.setState({ dialog: 'displayQuality' }) },
+        // The 3D view rendered by path tracing, and its image saved (docs/plan-render.md, S4): the medium and realistic views.
+        { id: 'view.render', label: 'Render', icon: Aperture, run: () => {
+          if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { notify('Rendering needs the medium or realistic view: View → Display quality.'); return; }
+          if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' });
+          toggleRendering();
+        } },
+        { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) },
+        { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) },
+        { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) },
+        // The project's sun on a day and an hour, lighting the 3D view with its shadows (docs/plan-visualisation.md).
+        { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) },
+      ] },
       { label: 'Graphics', tools: [
         { id: 'view.layers', label: 'Visibility', icon: Layers3, shortcut: 'VV', run: () => useUi.setState({ dialog: 'visibility' }) },
         { id: 'view.range', label: 'View range', icon: Ruler, run: () => useUi.setState({ dialog: 'viewRange' }) },
@@ -426,18 +441,6 @@ const core: LapinModule = {
         } },
         // The clash report's open clashes as red clouds with their numbers in the plan, section or elevation in front (decision 293), on the screen only.
         { id: 'view.clashMarks', label: 'Clash marks', icon: Cloud, run: () => void toggleClashMarks().then((on) => { if (on == null) notify('Open a plan, section or elevation to mark the clashes in.'); }) },
-        { id: 'view.displayQuality', label: 'Display quality', icon: Gauge, run: () => useUi.setState({ dialog: 'displayQuality' }) },
-        // The 3D view rendered by path tracing, and its image saved (docs/plan-render.md, S4): the medium and realistic views.
-        { id: 'view.render', label: 'Render', icon: Aperture, run: () => {
-          if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { notify('Rendering needs the medium or realistic view: View → Display quality.'); return; }
-          if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' });
-          toggleRendering();
-        } },
-        { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) },
-        { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) },
-        { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) },
-        // The project's sun on a day and an hour, lighting the 3D view with its shadows (docs/plan-visualisation.md).
-        { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) },
       ] },
       // Which side the project browser and the properties stand on (decision 427, report #123); kept on this computer.
       { label: 'Panels', tools: [
