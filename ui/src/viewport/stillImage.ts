@@ -65,7 +65,7 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 }
 
 /** An international text chunk (UTF-8, uncompressed): keyword NUL flags(2) language NUL translated-keyword NUL text. */
-function iTXt(key: string, value: string): Uint8Array {
+export function iTXt(key: string, value: string): Uint8Array {
   const k = te.encode(key.replace(/[^\x20-\x7e]/g, '?').slice(0, 79) || 'Comment');
   const v = te.encode(value);
   const data = new Uint8Array(k.length + 5 + v.length);
