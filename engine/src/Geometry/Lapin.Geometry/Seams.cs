@@ -65,14 +65,18 @@ public static class Seams
     }
 
     /// <summary>
-    /// The solid's edges to draw — each once, as the tessellator emits them —
-    /// less the stretches where a face of the edge goes on, in its own plane,
-    /// into one of the <paramref name="neighbours"/>' faces: the surface
-    /// continues there, so the edge is a seam. Where only part of the edge is
-    /// covered (the wall above is shorter), the rest stays a line.
+    /// The solid's edges to draw — each once, as the tessellator emits them:
+    /// an open edge or a fold of more than <paramref name="creaseDeg"/>, so a
+    /// curved wall's facets stay one surface (forum topic 292: joined to
+    /// another wall, it showed every facet) — less the stretches where a face
+    /// of the edge goes on, in its own plane, into one of the
+    /// <paramref name="neighbours"/>' faces: the surface continues there, so
+    /// the edge is a seam. Where only part of the edge is covered (the wall
+    /// above is shorter), the rest stays a line.
     /// </summary>
-    public static List<(Vec3 A, Vec3 B)> Edges(Solid s, IReadOnlyList<Plane> neighbours)
+    public static List<(Vec3 A, Vec3 B)> Edges(Solid s, IReadOnlyList<Plane> neighbours, double creaseDeg = Tessellator.CreaseDeg)
     {
+        var cos = Math.Cos(creaseDeg * Math.PI / 180);
         var own = new Plane?[s.Faces.Length];
         var planes = Planes(s);
         // Planes() skips degenerate faces: match them back by index.
@@ -95,6 +99,7 @@ public static class Seams
         foreach (var uses in topo.ByEdge.Values)
         {
             var h = topo.HalfEdges[uses[0]];
+            if (h.From == h.To || !Drawn(s, topo, uses, cos)) continue;
             Vec3 a = s.Vertices[h.From], b = s.Vertices[h.To];
             covered.Clear();
             foreach (var use in uses)
@@ -107,6 +112,16 @@ public static class Seams
                 if (t1 - t0 > 1e-9) o.Add((a + (b - a) * t0, a + (b - a) * t1));
         }
         return o;
+    }
+
+    /// <summary>Whether the tessellator draws the edge: one face only (the body is open there), or a face folding from the first by more than the crease.</summary>
+    static bool Drawn(Solid s, Topology topo, List<int> uses, double cos)
+    {
+        if (uses.Count == 1) return true;
+        var first = s.Faces[topo.HalfEdges[uses[0]].Face].Normal;
+        for (var i = 1; i < uses.Count; i++)
+            if (Vec3.Dot(first, s.Faces[topo.HalfEdges[uses[i]].Face].Normal) < cos) return true;
+        return false;
     }
 
     /// <summary>The stretches of edge a→b of face <paramref name="f"/> whose other side (across the edge, in the face's plane) lies inside one of the faces the plane goes on into.</summary>

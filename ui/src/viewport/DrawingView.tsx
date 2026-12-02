@@ -67,8 +67,11 @@ import { insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 
 type View = View2;
-/** How far a view zooms in (px per metre): a sheet's paper, 1:1, much further (decision 620). */
-const maxScaleOf = (id: string | null | undefined, kind?: unknown) => (isPaperView(id) || kind === 'paper' ? 400000 : 4000);
+/**
+ * How far a view zooms in (px per metre): a model view to 40 px a millimetre, so a skirting or a joint of a few millimetres is placed
+ * at ease (forum topic 278; it stopped at 4 px a millimetre); a sheet's paper, 1:1, much further (decision 620).
+ */
+const maxScaleOf = (id: string | null | undefined, kind?: unknown) => (isPaperView(id) || kind === 'paper' ? 400000 : 40000);
 
 export function DrawingView() {
   const id = usePaneField('drawingViewId');

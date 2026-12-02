@@ -82,7 +82,7 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
         stroke={stroke ?? 'none'} strokeOpacity={line.opacity < 1 ? line.opacity : undefined} strokeWidth={width} strokeLinecap={cap} strokeLinejoin={cap === 'square' ? 'miter' : 'round'}
         strokeDasharray={dashes ? dashes.join(' ') : undefined} />
     );
-  }), [drawing, cap, toScreen, pxPerMm, onDark, minText, screen, turnDeg]);
+  }), [drawing, cap, toScreen, pxPerMm, onDark, minText, screen, turnDeg, thin]);
   return <g className="drawing-layer">{paths}</g>;
 });
 

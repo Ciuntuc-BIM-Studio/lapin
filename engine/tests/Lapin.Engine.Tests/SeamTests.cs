@@ -159,4 +159,33 @@ public class SeamTests
         var north = View(g, "elevation", new JsonObject { ["direction"] = "north" });
         Assert.Single(HorizontalAt(north, "SEEN", 3));
     }
+
+    /// <summary>Vertical edges of the part strictly inside the box (x0, x1) × (y0, y1): a curved face's facets show as these.</summary>
+    static int VerticalInside(RenderPart p, double x0, double x1, double y0, double y1)
+    {
+        var n = 0;
+        var e = p.Edges;
+        for (var i = 0; i + 5 < e.Length; i += 6)
+            if (Math.Abs(e[i] - e[i + 3]) < 1e-4 && Math.Abs(e[i + 1] - e[i + 4]) < 1e-4 && Math.Abs(e[i + 2] - e[i + 5]) > 1e-3
+                && e[i] > x0 && e[i] < x1 && e[i + 1] > y0 && e[i + 1] < y1) n++;
+        return n;
+    }
+
+    /// <summary>
+    /// Forum topic 292: a curved wall alone shows its contour in 3D, its facets one surface; joined to another wall (its edges then
+    /// trimmed for seams) it showed every facet. The seams keep the tessellator's crease rule.
+    /// </summary>
+    [Fact]
+    public void A_curved_wall_joined_to_another_keeps_its_facets_as_one_surface()
+    {
+        var f = Full();
+        var type = Rendered(f);
+        var arc = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 10, ["y2"] = 0, ["arc"] = 2, ["typeId"] = type })!["id"]!;
+        Assert.Equal(0, VerticalInside(Part(Item(f.Session.Snapshot(), arc), "Render"), 0.5, 9.5, -5, 5));
+
+        f.Wall(10, 0, 10, 6, type);
+        var joined = Part(Item(f.Session.Snapshot(), arc), "Render");
+        Assert.NotEmpty(joined.Edges);
+        Assert.Equal(0, VerticalInside(joined, 0.5, 9.5, -5, 5));
+    }
 }
