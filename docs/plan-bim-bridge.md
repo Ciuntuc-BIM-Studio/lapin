@@ -1,0 +1,117 @@
+# Revit and Archicad to Lapin: the bridge
+
+Status: proposed (02.12.2026), decision 970; nothing built. It replaces the decision of 05.11.2026 ("no Revit importer; send users to cad2data").
+
+**What matters is the bridge**, the user's words: what a Revit file holds, translated straight into native Lapin elements, as many as can be, with Revit's parameters and formulas becoming Lapin's. *How* the bytes are read is a means: a reader of our own in the end, whatever gives the data meanwhile. **The same technique serves Archicad's models and elements** (the user, 02.12.2026): §8. One bridge, two sources: the translators, the name maps, the formulas and the fidelity gate are shared.
+
+How to read the sources below: **[v]** checked on 02.12.2026 on Autodesk's `racbasicsampleproject.rvt` (Revit 2024) and a manufacturer's door family (`revit family/…Aluprof_MB-45…rfa`, Revit 2020), read with rvt-rs v0.27.0 (`rvt-elements`, `rvt-info`, `rvt-ifc`); **[u]** not verified.
+
+## 1. The shape of the bridge
+
+```
+Revit file ──reader──▶ RevitModel ──translators──▶ Lapin commands (one undo step) ──▶ native elements
+                       (our C# records)            per category                         + references for the rest
+```
+
+- **`RevitModel`** is Lapin's own description of what a Revit file says, independent of the reader: levels, grids, phases, materials, **types** (family, category, parameters with their values, units and **formulas**), **elements** (category, type, level, host, location, flips, instance parameters), the geometry Revit saved for display (to check against and to fall back on), rooms. Lengths in metres, Revit's parameter identities kept (a built-in parameter by its id, a family or shared parameter by its name and GUID).
+- **Translators**, one per category, turn it into the same commands a user would run (`architecture.addWall`, the joinery configurator, `structure.addColumn`, the roof configurator…). The element is Lapin's own from the start; nothing about it remembers Revit but a property set `Lapin_Revit` (its Revit id, family and type names) for round trips and reports.
+- **Checked against Revit's own geometry.** Each native element's body is compared with the mesh Revit saved for it, by the fidelity gate the IFC import uses (`RecognitionFidelity`, 1 mm / 0.5 %). What differs stays a reference drawn from Revit's mesh, and the report says why. So the rule "an import reproduces the file" holds.
+- **Readers** fill `RevitModel`. The translators are written and tested against it, so they can start before our own reader exists (§4).
+- **One pipeline for every source.** The Archicad connector already works this way (docs/plan-archicad.md, decision 882): an element described by its own parameters (`ArchicadForeign`) is offered to the product's recognisers (`IIfcRecognizer`: architecture's walls, slabs, openings, rooms; structure's columns and beams) and measured against Archicad's body by the gate. Revit's elements go through the same recognisers as a `RevitForeign`; what is improved for one source (a slanted wall end, a door made by parameters) is improved for both, and for IFC.
+
+## 2. The translation table
+
+What the sample showed for each category, and what it becomes in Lapin. "Built-in" parameters come by their id (Revit's public `BuiltInParameter` enumeration names them), family and shared ones by name.
+
+| Revit | Seen in the sample [v] | Lapin | Notes |
+|---|---|---|---|
+| Levels | 6 storeys | `IfcBuildingStorey` with elevation and height | |
+| Grids | (not dumped yet) | grid axes | |
+| Materials | 174, with names and colours | project materials (`Materials.Ensure`), colour, Revit's identity data in properties | hatch from Revit's cut pattern later |
+| **Walls** (47) | type name, type mark, base level, base/top offsets, unconnected height, location point and box, thickness, trims at the ends; 15 built-in parameters each, no family ones | **native wall** of a Lapin wall type made from the Revit type's compound structure (layers, functions, materials); axis from the location line; base/top from the level constraints | location line and joins to decode; the IFC route already gave 27/47 native, the failures being Lapin's recognition of slanted ends and joins (fix those either way) |
+| Curtain walls (9) + mullions (144) + panels (44) | each a wall of curtain type; mullions and panels as their own elements | Lapin **curtain wall**: grid from the mullions' positions, mullion profiles, panel types | the IFC route got 130/132 mullions native |
+| **Floors** (8), ceilings (2) | type, level, offset from level; outline to decode | **native slab** of a Lapin slab type with Revit's layers; outline from the sketch | all 12 slabs were native through IFC |
+| **Roofs** (2) | 8 built-in parameters; footprint and slopes to decode | Lapin **roof configurator** (footprint, slope per edge, overhang) when footprint-based; an extrusion roof as a slab-like roof | |
+| **Doors** (16) | type name ("800 x 2100"), host wall, level, location, `flip_facing`, `flip_hand`; type parameters by name: Door Panel Width, Frame Thickness, Trim Width, Trim Projection Ext/Int, Jamb Rebate, materials (door, frame, handle, glazing) | Lapin **door** from the **joinery configurator**: width and height, leaves, frame depth and width, lining, opening side from the flips, materials by name | the width and height live on the type (symbol), whose own record must be read; the IFC route left doors as meshes |
+| **Windows** (17) | host, level, location, sill; instance: Casement, Top Hung/Bottom Hung Casement, Casement Swing, Install Depth, Window Cill Interior/Exterior; type: Frame Width/Depth, Casement Width/Depth, materials | Lapin **window** from the configurator: size, sill, sash layout (fixed, side-hung, top-hung, bottom-hung), frame and sash sizes, sills inside and out, reveal depth | the family's parameter names are its author's: a **name map** per family style (§3) |
+| Structural columns (3) | type parameters b, d, t, W, A, x, y, k (a profile family), instance Show Capital/Drop Panel | Lapin **column** with the matching section (a catalogue profile when b/d/t/W match, else a section of those sizes); a concrete column with capital as a column + its capital | |
+| Structural framing | (none in the sample) | Lapin **beam** or steel member, profile as for columns, its ends and offsets | |
+| Foundations (23) | footings | Lapin **footing** (pad, strip) | native through IFC already |
+| Stairs (3), runs, landings | records found, no parameters decoded yet | Lapin **stair configurator** from the run's width, risers, treads, landing | to decode |
+| Railings (10) | 1 built-in parameter | Lapin **railing** along its path, from the type's height and balusters | to decode |
+| Rooms (14) | name, number, level; boundary, area, volume to decode | Lapin **room** with its boundary, name, number | |
+| Furniture, casework, fixtures, equipment, planting, entourage, generic models | family instances with their saved meshes | Lapin **component** per family type (its saved mesh as the body, instances sharing it), its parameters as properties | native but not parametric |
+| Family formulas | none found in the sample family (§5) | the Lapin type's parameters with the same formulas in `{= …}` | research first |
+
+## 3. Families: parameters, name maps, formulas
+
+A Revit family is its author's: one maker's "Door Panel Width" is another's "Width of the active leaf". So the door and window translators read a family's parameters through a **name map**: for each Lapin configurator field, the Revit parameter names that mean it, most likely first (built-in `DOOR_WIDTH`/`WINDOW_WIDTH` and the like, then the common names of Autodesk's families, then the big makers' on BIMobject). The map is a rule pack file the user can extend (docs/plan-user-extensibility.md): a new maker's family is one more line, not new code. What no map names comes in as a property, never lost.
+
+**Formulas.** A family's parameter that is a formula in Revit becomes a Lapin type parameter with the formula translated to `{= …}`: arithmetic, `if`, `and/or/not`, comparisons, `sin/cos/tan/asin/acos/atan`, `sqrt`, `round/roundup/rounddown`, `abs`, `pi`, units. A formula Lapin cannot evaluate keeps its value and shows its Revit text in a note. Then changing the width of a door type made from a Revit family moves what depended on it, as in Revit.
+
+## 4. Readers
+
+- **Now: whatever gives `RevitModel`.** To build and test the translators at once, `RevitModel` can be filled from rvt-rs's JSON (`rvt-elements`, `rvt-info --json`), run by the user's own copy of rvt-rs (Apache-2.0; never shipped by Lapin). This is a test bench and an optional bridge, not the product.
+- **Then: our own reader (`Lapin.Revit`, C#).** The compound file, the gzip streams with their trailer left off, the schema Revit embeds in every file (`Formats/Latest`: every class and field), the element table and partitions; enough to fill `RevitModel`, nothing more. Written from public observations of the files, under clean-room rules (no Revit SDK internals, no ODA material); rvt-rs's published findings may be followed and credited, its code is not copied. Its results are compared with the bench's on the corpus.
+- **The corpus:** Autodesk's sample projects and families, fetched for a run and never committed; the user's families (`revit family/`); testers' files with their consent, kept outside the repo.
+
+## 5. What is not known yet
+
+- **Where families keep formulas.** No formula text was found as a string in the Aluprof family's decompressed streams [v]: either it has none (its 46 parameters are values) or Revit stores them otherwise. To settle on an Autodesk family known to hold formulas, before any formula code.
+- **Doors' and windows' sizes** are on their types (symbols); the instance records seen do not carry them [v]. The type records must be read.
+- **Wall location lines, joins, floor and roof sketches, stair and railing parameters, room boundaries**: present in the files, not yet decoded by the means at hand [v for their absence in the dump].
+- **Family geometry** (a family's own solids and their parameters' effect on them) is not read by anything at hand; families come in by their parameters (configurator) or their saved mesh (component).
+
+## 6. Stages
+
+- **B0. `RevitModel` and the bench.** The records, filled from rvt-rs's JSON for the corpus; the import report (per category: native, component, reference, and why).
+- **B1. Levels, grids, materials, rooms; walls and slabs native.** With the fidelity gate against Revit's meshes; and the wall-recognition fixes found on the sample (slanted ends, joins), which help every IFC too.
+- **B2. Doors and windows through the configurators**, with the name map as a rule pack; columns and beams by profile; foundations.
+- **B3. Components** for the other family instances, one per type.
+- **B4. Formulas**: the research on families, then the translator to `{= …}`.
+- **B5. Curtain walls, roofs, stairs, railings** through their configurators.
+- **B6. Our own reader** replaces the bench for the releases the corpus shows; File → Open takes `.rvt`, `.rfa`.
+- **B7. A family file (.rfa) as a Lapin type** (a joinery or member type through the name map, else a component).
+
+## 7. Questions for the user (Revit)
+
+1. Start with **B0 + B1** (the bridge's skeleton, walls and slabs native, the wall fixes), then doors and windows?
+2. The name map for doors and windows: which makers' families matter first (the Aluprof one here; others you have)?
+3. Open module or premium? The plan assumes open, as the IFC import is.
+4. Until our reader exists, may Lapin offer the bench to users who install rvt-rs themselves ("Open a Revit file (needs rvt-rs)"), or keep it for development only?
+
+## 8. Archicad by the same technique
+
+Archicad already reaches Lapin **live**, through Tapir and Archicad's JSON API (docs/plan-archicad.md, stages A1–A4 done): walls, slabs, columns, beams, zones and roofs come native from Archicad's own parameters and are checked against Archicad's bodies. The bridge extends that in three ways.
+
+**What stays a reference today, and why** (`ArchicadRecognition`):
+
+| Archicad | Today | By the bridge |
+|---|---|---|
+| Walls, slabs, columns, beams, zones, roofs | native from Tapir's details, gate enforced | the same, with the recognisers' fixes shared with Revit and IFC |
+| **Doors, windows** | the opening native, the door or window a reference where the configurator's body is not Archicad's (`FillDiffers`) | the **name map** reads the library part's GDL parameters (`A`, `B`, sill, frame and sash sizes, opening type, `gs_…` parameters of Graphisoft's standard library) into the joinery configurator; native where the gate passes, and the configurator learns the conventions it misses (reveal, frame position, sill) so more pass |
+| Stairs, railings, curtain walls | references (Lapin's configurators make their parts otherwise) | the stair, railing and curtain-wall translators shared with Revit (§2), from Archicad's own parameters (risers, treads, structures; railing segments; curtain wall scheme) |
+| **Objects** (GDL library parts: furniture, equipment, …) | references | a Lapin **component** per library part and parameter set (instances with the same values share it), its body Archicad's, its GDL parameters as properties |
+| Morphs, shells | references | components (their bodies); a morph that is a box or an extrusion, native through mesh recognition |
+
+**GDL parameters and formulas.** A library part (`.gsm`) holds its parameter list (names, types, defaults, descriptions) and its scripts as text: master, parameter, 2D, 3D, UI. Where a parameter is worked out from others (`PARAMETERS frame_w = A - 2 * gs_frame_thk` in the parameter script, `VALUES` ranges, the master script's assignments), the relation is translated to `{= …}` on the Lapin type, as Revit's family formulas are (§3): arithmetic, `IF … THEN … ELSE`, `MIN`/`MAX`, `ABS`, `SQR`/`SQRT`, `SIN`/`COS`/`TAN`, `INT`/`ROUND_INT`, `PI`. GDL is a full language: loops, macros, `REQUEST`s and the 3D script are not translated; their parameters come with their values and the script's text in a note.
+
+**Archicad files without Archicad.** Today Archicad must be running. Offline sources, in order of effort:
+
+1. **Library parts (`.gsm`)**: their parameters and scripts; a door, window or object type comes in through the name map and the formulas, its body Lapin's configurator's or, for an object, none until placed (a symbol from its 2D script later).
+2. **The project file (`.pln`, `.pla`, `.tpl`)**: a database of Archicad's objects in its own container (a signature, compressed groups, objects by class GUID [u: from Rodeo's published description; not read in its code, which is AGPL]). Our own reader, from our own observations of files the user saves, as Revit's (§4); it fills an `ArchicadModel` with what Tapir would give, so the translators are the same. Research first: what a wall, a slab and a window record hold.
+3. **IFC saved by Archicad**: works today (the IFC import and recognition); the fallback for what neither route reads.
+
+**Stages for Archicad** (beside B0–B7):
+
+- **AC1. Doors and windows by their GDL parameters** through the shared name map, with the configurator's missing conventions added; measured on Casa Verde (`fixtures/casa-verde`: 13 windows, 4 doors) and the user's projects.
+- **AC2. Objects as components** per library part and parameter set; morphs and shells as components.
+- **AC3. Stairs, railings, curtain walls** through the translators shared with Revit (B5).
+- **AC4. Library parts offline (`.gsm`)**: parameters, scripts, formulas into Lapin types.
+- **AC5. The project file offline (`.pln`)**: research, then the reader filling `ArchicadModel`.
+
+Questions for the user on Archicad:
+
+5. AC1 first (doors and windows native: what users see most), before the Revit stages?
+6. Which window and door libraries matter: Graphisoft's standard library, or makers' (on BIMcomponents.com)?
+7. May the user's own `.pln` files serve as the corpus for AC5 (kept outside the repo)?
