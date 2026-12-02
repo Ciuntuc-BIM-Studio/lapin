@@ -35,6 +35,17 @@ public sealed record ForeignFill(string GlobalId, string IfcClass, string? Name,
     JoineryFit? Fit = null);
 
 /// <summary>
+/// A foreign element given as a mesh to be placed (docs/plan-bim-bridge.md AC2, decision 975): its pieces (one per surface or material,
+/// <see cref="ForeignMeshPiece.Slot"/> its name) in its own frame (x across its width, y its depth, z up; centred on 0 in plan,
+/// its lowest point at 0), placed at <see cref="At"/> (world, plan), <see cref="Z"/> (its bottom, world), turned <see cref="Rotation"/>
+/// degrees about it. Elements with the same <see cref="Key"/> are the same shape (an object's library part with the same parameters):
+/// one model serves them. <see cref="ExportAs"/>: the IFC class the source gives it, <see cref="Source"/>: its library part's name.
+/// </summary>
+public sealed record ForeignMesh(IReadOnlyList<ForeignMeshPiece> Pieces, Vec2 At, double Z, double Rotation, string Key, string? ExportAs, string? Source);
+
+public sealed record ForeignMeshPiece(string Slot, IReadOnlyList<Vec3> Vertices, IReadOnlyList<(int A, int B, int C)> Triangles);
+
+/// <summary>
 /// An opening that voids a foreign element: its body as prisms, and its fill when it has one.
 /// <see cref="Partial"/>: the prisms are not all of its body (an item of it gives none).
 /// </summary>
@@ -79,7 +90,12 @@ public sealed record ForeignElement(
     /// roof's pivot polygon and planes (<c>{kind: "roof", contour, edges: [{kind, pitch, overhang, cut}], level, layers}</c>), a
     /// curved wall's rise (<c>{rise}</c>), a curtain wall's grid. A recogniser that reads it builds from it; the gate still measures.
     /// </summary>
-    JsonObject? Intent = null);
+    JsonObject? Intent = null,
+    /// <summary>
+    /// The element as a mesh to be placed (decision 975, an Archicad object): its pieces in its own frame, centred in plan on <see
+    /// cref="ForeignMesh.At"/>, standing from 0 up, turned by its rotation; elements of one shape share its key.
+    /// </summary>
+    ForeignMesh? Mesh = null);
 
 /// <summary>A part aggregated under a foreign element: its body as prisms, its material, its extents and its profile (<see cref="PartProfile"/>) in the whole's axis frame.</summary>
 public sealed record ForeignPart(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, string? Material, AxisExtents? Extents = null, PartProfile? Profile = null);

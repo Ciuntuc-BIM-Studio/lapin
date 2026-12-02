@@ -527,6 +527,45 @@ public static class ArchicadForeign
         return (new ForeignElement(id, IfcClass.Space, null, number ?? name, null, storeyId, [prism], null, [], null, null, null, null, new JsonObject(), LongName: name), null);
     }
 
+    /// <summary>
+    /// An object (a library part placed: furniture, a fixture, equipment) as a mesh to be placed (docs/plan-bim-bridge.md AC2, decision
+    /// 975): Archicad's body turned back by its angle about its origin into its own frame, centred there in plan and standing from its
+    /// lowest point; placed where that centre lies, at that height, turned as Archicad turns it. Its pieces by surface. Its key is its
+    /// library part's and its shape's, so objects of one part with the same parameters share one model whatever their place and turn.
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) Object(ArchicadModel m, ArchicadElement o, string id, string storeyId, Vec3 shift)
+    {
+        var d = o.Details;
+        if (d["origin"] is not JsonObject org) return (null, "an object without its origin");
+        var origin = new Vec2(N(org, "x"), N(org, "y")) + shift.Xy;
+        var angle = N(d, "angle");
+        var (c, s) = (Math.Cos(angle), Math.Sin(angle));
+        var tri = ArchicadRead.Triangulate(o.Bodies, shift).Where(p => p.Triangles.Count > 0).ToList();
+        if (tri.Count == 0) return (null, "an object without a body");
+        Vec3 Local(Vec3 v) { var q = v.Xy - origin; return new Vec3(q.X * c + q.Y * s, -q.X * s + q.Y * c, v.Z); }
+        var local = tri.Select(p => (p.Surface, V: p.Vertices.Select(Local).ToList(), p.Triangles)).ToList();
+        var all = local.SelectMany(p => p.V).ToList();
+        double x0 = all.Min(v => v.X), x1 = all.Max(v => v.X), y0 = all.Min(v => v.Y), y1 = all.Max(v => v.Y), z0 = all.Min(v => v.Z);
+        var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+        static double R6(double x) => Math.Round(x, 6);
+        var pieces = local.Select(p => new ForeignMeshPiece(
+            p.Surface != null && m.Surfaces.TryGetValue(p.Surface, out var sf) ? sf.Name : "body",
+            [.. p.V.Select(v => new Vec3(R6(v.X - cx), R6(v.Y - cy), R6(v.Z - z0)))], p.Triangles)).ToList();
+        // Its shape's key: the library part and the shape in its own frame (to a tenth of a millimetre).
+        var sb = new System.Text.StringBuilder((string?)d["libPart"]?["name"] ?? "");
+        foreach (var p in pieces)
+        {
+            sb.Append('|').Append(p.Slot);
+            foreach (var v in p.Vertices) sb.Append(';').Append(Math.Round(v.X, 4)).Append(',').Append(Math.Round(v.Y, 4)).Append(',').Append(Math.Round(v.Z, 4));
+            foreach (var t in p.Triangles) sb.Append(':').Append(t.A).Append(',').Append(t.B).Append(',').Append(t.C);
+        }
+        var key = Hashes.Sha256Hex(sb.ToString())[..24];
+        var at = origin + new Vec2(cx * c - cy * s, cx * s + cy * c);
+        var libPart = (string?)d["libPart"]?["name"];
+        var mesh = new ForeignMesh(pieces, at, z0, angle * 180 / Math.PI, key, o.IfcType is { Length: > 0 } ic ? ic : null, libPart);
+        return (new ForeignElement(id, "IfcFurniture", null, o.IdText is { Length: > 0 } idText ? idText : libPart, null, storeyId, [], null, [], libPart, null, null, null, new JsonObject(), Mesh: mesh), null);
+    }
+
     /// <summary>The intersection of two lines in plan (each a point and a direction); null when they are parallel.</summary>
     static Vec2? Meet(Vec2 a, Vec2 da, Vec2 b, Vec2 db)
     {

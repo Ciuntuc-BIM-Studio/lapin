@@ -40,6 +40,8 @@ public sealed class FurnitureModule : ILapinModule
         r.Catalog("casework", Casework.Catalog());
         r.Catalog("models", FurnitureModels.Catalog());
         r.Service<IElementPlacement>(new FurniturePlacement());
+        // A foreign element given as a mesh to be placed (an Archicad object, decision 975) becomes a piece of furniture of a model of its own.
+        r.Service<IIfcRecognizer>(new ForeignFurniture());
         r.Service<IElementFrames>(new FurnitureFrames());
         // A sanitary fixture's connection points, written to IFC as its ports (forum topic #245).
         r.Service<IIfcNetwork>(new SanitaryNetwork());
@@ -339,7 +341,7 @@ public sealed class FurnitureModule : ILapinModule
             ?? CreateType(edit, k, null, null);
     }
 
-    public static string Add(IEdit edit, Entity storey, Entity type, Vec2 at, double rotation, double offset, double? length)
+    public static string Add(IEdit edit, Entity storey, Entity type, Vec2 at, double rotation, double offset, double? length, string? id = null)
     {
         var ts = new Spec(type.Attrs["spec"] as JsonObject);
         var k = ts.Kind;
@@ -349,7 +351,7 @@ public sealed class FurnitureModule : ILapinModule
         if (k.Key == "kitchen" && length is { } l && l >= 0.6) attrs["length"] = l;
         if (objectType != null) attrs["objectType"] = objectType;
         SetExportAs(attrs, ts);
-        var e = new Entity(edit.NewId(), Class, type.Name, attrs, predefined);
+        var e = new Entity(id is { Length: > 0 } && edit.Model.Get(id) == null ? id : edit.NewId(), Class, type.Name, attrs, predefined);
         edit.Add(e);
         Spatial.Contain(edit, storey.Id, e.Id);
         edit.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
