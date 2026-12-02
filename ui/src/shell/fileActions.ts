@@ -54,7 +54,7 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.linkPointCloud', label: 'Link point cloud…', run: () => linkPointCloud() },
     { id: 'file.importDxf', label: 'Import DXF…', run: () => importDxf() },
     { id: 'file.importTrace', label: 'Import PDF or image…', run: () => importTrace() },
-    { id: 'file.importMesh', label: 'Import mesh (OBJ, STL, glTF, PLY)…', run: () => importMesh() },
+    { id: 'file.importMesh', label: 'Import mesh (OBJ, STL, glTF, PLY, DAE)…', run: () => importMesh() },
     // Manage → Publish…: the sheets and views printed or sent out (also on the top bar's quick-access group).
     { id: 'file.publish', label: 'Publish…', run: dialog('publish') },
     { id: 'file.exportMesh', label: 'Export 3D (glTF, USD, DAE)…', run: dialog('exportMesh') },

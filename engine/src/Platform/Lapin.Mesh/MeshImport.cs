@@ -27,25 +27,30 @@ public sealed record MeshImportResult(int Elements, int Triangles, IReadOnlyList
 
 /// <summary>
 /// A triangle mesh from another program (docs/plan-studio-editor.md): Wavefront
-/// OBJ, STL (text or binary) or glTF 2.0 (.gltf with its buffers inside or
-/// beside it, .glb), read after their public specifications with no
+/// OBJ, STL (text or binary), glTF 2.0 (.gltf with its buffers inside or
+/// beside it, .glb), PLY or COLLADA (.dae, zipped as .zae: <see cref="ColladaReader"/>,
+/// docs/plan-collada-import.md), read after their public specifications with no
 /// dependency. Each piece (an OBJ object or group, a glTF node's mesh, the
 /// whole STL) becomes a reference drawn from its stored body
 /// (<see cref="StoredBodies"/>), on the storey asked for (else the lowest),
 /// shown and snapped to; Studio makes one an editable solid. glTF is metres
 /// and Y up by its rule; OBJ and STL say neither, so the import takes the
 /// unit (<c>scale</c>: 0.001 for millimetres) and which way is up (<c>up</c>:
-/// y or z; OBJ is read Y up, STL Z up, unless told).
+/// y or z; OBJ is read Y up, STL Z up, unless told). A COLLADA file states both:
+/// its unit multiplies <c>scale</c> and its up axis is the default <c>up</c> (an
+/// <c>up</c> given still wins); a see-through material of it becomes a project
+/// material with its transparency.
 /// </summary>
 public static class MeshImport
 {
-    public static readonly string[] Formats = ["obj", "stl", "gltf", "glb", "ply"];
+    public static readonly string[] Formats = ["obj", "stl", "gltf", "glb", "ply", "dae", "zae"];
 
     public static MeshImportResult Run(Session session, byte[] bytes, string name, JsonObject options, string? folder, out Diff diff)
     {
         var ext = Path.GetExtension(name).TrimStart('.').ToLowerInvariant();
         var notes = new List<string>();
         List<MeshPiece> pieces;
+        ColladaFile? dae = null;
         try
         {
             pieces = ext switch
@@ -54,7 +59,8 @@ public static class MeshImport
                 "stl" => Stl(bytes, Path.GetFileNameWithoutExtension(name)),
                 "gltf" or "glb" => Gltf(bytes, ext == "glb", folder, notes),
                 "ply" => PlyMesh.Read(bytes, name, notes),
-                _ => throw new CommandException($"„{name}” is not a mesh Lapin reads (OBJ, STL, glTF, GLB, PLY)."),
+                "dae" or "zae" => (dae = ColladaReader.Read(bytes, name, notes)).Pieces,
+                _ => throw new CommandException($"„{name}” is not a mesh Lapin reads (OBJ, STL, glTF, GLB, PLY, COLLADA .dae or .zae)."),
             };
         }
         // What a malformed file can raise while it is read (a null where a number is wanted, a number too big for an int,
@@ -66,12 +72,20 @@ public static class MeshImport
         }
         pieces = pieces.Where(p => p.Triangles.Count > 0).ToList();
         if (pieces.Count == 0) throw new CommandException($"„{name}” holds no triangles.");
-        // Units and up: glTF is Y up by its rule; OBJ and STL as told. The scale as asked for every format.
+        // Units and up: glTF is Y up by its rule; OBJ and STL as told; COLLADA as the file says, unless told. The scale as asked for every format (times a COLLADA file's unit).
         var scale = Json.Number(options["scale"]) is { } sc && sc > 0 ? sc : 1;
-        var up = ext is "gltf" or "glb" ? "y" : (string?)options["up"] ?? (ext == "obj" ? "y" : "z");
+        if (dae != null) scale *= dae.Meter;
+        var up = ext is "gltf" or "glb" ? "y" : (string?)options["up"] ?? (dae != null ? dae.Up : ext == "obj" ? "y" : "z");
         var shift = options["at"] is JsonArray { Count: >= 3 } at && Json.Number(at[0]) is { } ax && Json.Number(at[1]) is { } ay && Json.Number(at[2]) is { } az ? new Vec3(ax, ay, az) : Vec3.Zero;
         // −y up (a 3D Gaussian splatting capture's, COLMAP's axes, as MeshSplatting keeps them): x stays, z forward, −y up.
-        Vec3 Map(Vec3 p) { var q = p * scale; if (up == "y") q = MeshMath.FromYUp(q.X, q.Y, q.Z); else if (up == "-y") q = new Vec3(q.X, q.Z, -q.Y); return q + shift; }
+        // X up (COLLADA's X_UP: −y right, z in): (x, y, z) → (−y, −z, x), a rotation.
+        Vec3 Map(Vec3 p)
+        {
+            var q = p * scale;
+            if (up == "y") q = MeshMath.FromYUp(q.X, q.Y, q.Z); else if (up == "-y") q = new Vec3(q.X, q.Z, -q.Y);
+            else if (up == "x" && dae != null) q = new Vec3(q.Y == 0 ? 0 : -q.Y, q.Z == 0 ? 0 : -q.Z, q.X);
+            return q + shift;
+        }
         foreach (var p in pieces) for (var i = 0; i < p.Vertices.Count; i++) p.Vertices[i] = Map(p.Vertices[i]);
         if (Flag(options["oneElement"]) && pieces.Count > 1)
         {
@@ -98,9 +112,13 @@ public static class MeshImport
             foreach (var g in pieces.Select((p, i) => (p, i)).GroupBy(x => x.p.Element ?? $"\u0000{x.i}"))
             {
                 var ps = g.Select(x => x.p).ToList();
+                // A COLLADA material that is see-through: a project material of its name, colour and transparency, which its part draws by.
+                List<string?>? materials = null;
+                if (dae != null && ps.Any(p => dae.Opacity.ContainsKey(p)))
+                    materials = ps.Select(p => dae.Opacity.TryGetValue(p, out var o) ? SeeThrough(edit, p.Material ?? p.Name, p.Color, o).Id : null).ToList();
                 var attrs = new JsonObject
                 {
-                    [StoredBodies.Key] = StoredBodies.Write(ps.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Vertices, (IReadOnlyList<(int A, int B, int C)>)p.Triangles))),
+                    [StoredBodies.Key] = StoredBodies.Write(ps.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Vertices, (IReadOnlyList<(int A, int B, int C)>)p.Triangles)), materials),
                     ["source"] = name,
                 };
                 var e = new Entity(edit.NewId(), IfcClass.BuildingElementProxy, ps[0].Element ?? ps[0].Name, attrs);
@@ -112,6 +130,18 @@ public static class MeshImport
             if (editable) report = EditableReferences.Make(edit, session.Catalog, made);
         }));
         return new MeshImportResult(elements, pieces.Sum(p => p.Triangles.Count), notes, report);
+    }
+
+    /// <summary>The project's material of that name (made with the colour when there is none), given the transparency unless it has its own (as an IFC import does).</summary>
+    static Entity SeeThrough(IEdit edit, string name, string color, double opacity)
+    {
+        var m = Materials.Ensure(edit, name, color);
+        if (m.Attrs["transparency"] != null) return m;
+        var a = m.CloneAttrs();
+        a["transparency"] = Math.Round(1 - opacity, 3);
+        m = m.With(attrs: a);
+        edit.Replace(m);
+        return m;
     }
 
     /// <summary>A required integer of a glTF object, or why the file is wrong (never a NullReferenceException).</summary>

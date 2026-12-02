@@ -652,11 +652,11 @@ export const FAQ: Entry[] = [
   },
   {
     id: 'import-mesh',
-    q: ['Can I import an OBJ, STL or glTF file?', 'How do I bring a SketchUp or Blender model in?'],
-    qRo: ['Pot importa un fișier OBJ, STL sau glTF?', 'Cum aduc un model din SketchUp sau Blender?'],
-    keywords: ['obj', 'stl', 'gltf', 'glb', 'mesh', 'import', 'blender', 'sketchup', 'model', 'retea', 'importa', 'fisier'],
-    a: 'File → Import mesh (OBJ, STL, glTF)… brings it in as references on the active level (export it from SketchUp or Blender as one of those). An OBJ or STL does not say its unit or which way is up, so Lapin asks. Select a reference and use Studio → Make Studio solid to edit it with push/pull, fillets and booleans.',
-    aRo: 'Fișier → Importă rețea (OBJ, STL, glTF)… îl aduce ca referințe pe nivelul activ (din SketchUp sau Blender exportă-l într-unul din formatele acestea). Un OBJ sau STL nu spune unitatea și ce axă e în sus, așa că Lapin întreabă. Selectează o referință și folosește Studio → Fă solid Studio ca s-o editezi cu împinge/trage, racordări și booleene.',
+    q: ['Can I import an OBJ, STL or glTF file?', 'How do I bring a SketchUp or Blender model in?', 'Can I import a COLLADA (.dae) file?'],
+    qRo: ['Pot importa un fișier OBJ, STL sau glTF?', 'Cum aduc un model din SketchUp sau Blender?', 'Pot importa un fișier COLLADA (.dae)?'],
+    keywords: ['obj', 'stl', 'gltf', 'glb', 'ply', 'dae', 'zae', 'collada', 'mesh', 'import', 'blender', 'sketchup', 'model', 'retea', 'importa', 'fisier'],
+    a: 'File → Import mesh (OBJ, STL, glTF, PLY, DAE)… brings it in as references on the active level (export it from SketchUp or Blender as one of those; SketchUp writes COLLADA .dae). An OBJ, STL or PLY does not say its unit or which way is up, so Lapin asks; glTF and COLLADA (.dae, or zipped as .zae) say both. From COLLADA Lapin keeps the colours and transparency, not textures or animations. Select a reference and use Studio → Make Studio solid to edit it with push/pull, fillets and booleans.',
+    aRo: 'Fișier → Importă rețea (OBJ, STL, glTF, PLY, DAE)… îl aduce ca referințe pe nivelul activ (din SketchUp sau Blender exportă-l într-unul din formatele acestea; SketchUp scrie COLLADA .dae). Un OBJ, STL sau PLY nu spune unitatea și ce axă e în sus, așa că Lapin întreabă; glTF și COLLADA (.dae sau arhivat ca .zae) le spun pe amândouă. Din COLLADA Lapin păstrează culorile și transparența, nu texturile și animațiile. Selectează o referință și folosește Studio → Fă solid Studio ca s-o editezi cu împinge/trage, racordări și booleene.',
     source: 'faq',
   },
   {

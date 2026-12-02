@@ -2746,7 +2746,7 @@ export const LO: Record<string, string> = {
   'Turns (a rising ring)': 'ຈຳນວນຮອບ (ວົງທີ່ຍົກສູງຂຶ້ນ)',
   'Smooth through the profiles': 'ລຽບຜ່ານໜ້າຕັດ',
   'Second radius': 'ລັດສະໝີທີສອງ',
-  'Import mesh (OBJ, STL, glTF, PLY)…': 'ນຳເຂົ້າຕາໜ່າງ (OBJ, STL, glTF, PLY)…',
+  'Import mesh (OBJ, STL, glTF, PLY, DAE)…': 'ນຳເຂົ້າຕາໜ່າງ (OBJ, STL, glTF, PLY, DAE)…',
   'Type a length: the side\'s end moves along it, the sides after it follow up to the next one running the same way': 'ພິມຄວາມຍາວ: ປາຍຂອງດ້ານຈະຍ້າຍໄປຕາມມັນ, ດ້ານທີ່ຕາມມາຈະຕິດຕາມໄປຈົນເຖິງດ້ານຕໍ່ໄປທີ່ໄປທິດດຽວກັນ',
   'Pick the face in a 3D view: Studio works on the faces the body has.': 'ເລືອກໜ້າໃນມຸມມອງ 3D: Studio ເຮັດວຽກເທິງໜ້າທີ່ຮູບຊົງມີ.',
   'The extrusion is deeper or shallower: its depth changed.': 'ການດຶງຢືດເລິກຂຶ້ນ ຫຼື ຕື້ນລົງ: ຄວາມເລິກຂອງມັນປ່ຽນແລ້ວ.',

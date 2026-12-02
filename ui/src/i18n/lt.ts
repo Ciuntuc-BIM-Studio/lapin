@@ -5439,7 +5439,7 @@ export const LT: Record<string, string> = {
   "Turns (a rising ring)": "Apsisukimai (kylantis žiedas)",
   "Smooth through the profiles": "Glotniai per profilius",
   "Second radius": "Antrasis spindulys",
-  "Import mesh (OBJ, STL, glTF, PLY)…": "Importuoti tinklą (OBJ, STL, glTF, PLY)…",
+  "Import mesh (OBJ, STL, glTF, PLY, DAE)…": "Importuoti tinklą (OBJ, STL, glTF, PLY, DAE)…",
   "Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way": "Įveskite ilgį: kraštinės galas juda išilgai jos, kitos kraštinės seka iki kitos, einančios ta pačia kryptimi",
   "Pick the face in a 3D view: Studio works on the faces the body has.": "Pasirinkite sienelę 3D vaizde: Studija dirba su kūno sienelėmis.",
   "The extrusion is deeper or shallower: its depth changed.": "Ištempimas gilesnis ar seklesnis: jo gylis pasikeitė.",

@@ -11228,7 +11228,7 @@ export const EL: Record<string, string> = {
   'The ends': 'Τα άκρα',
   'One bar': 'Μία ράβδος',
   'Total length': 'Συνολικό μήκος',
-  'Import mesh (OBJ, STL, glTF, PLY)…': 'Εισαγωγή πλέγματος (OBJ, STL, glTF, PLY)…',
+  'Import mesh (OBJ, STL, glTF, PLY, DAE)…': 'Εισαγωγή πλέγματος (OBJ, STL, glTF, PLY, DAE)…',
   'No components yet. Select walls, floors, rooms or Studio solids, then Modify → Make component.': 'Δεν υπάρχουν ακόμη εξαρτήματα. Επιλέξτε τοίχους, πλάκες, χώρους ή στερεά Studio και μετά Τροποποίηση → Δημιουργία εξαρτήματος.',
   'Select walls, floors, rooms or Studio solids to make a component.': 'Επιλέξτε τοίχους, πλάκες, χώρους ή στερεά Studio για να δημιουργήσετε εξάρτημα.',
   'Add to detail set': 'Προσθήκη στο σύνολο λεπτομερειών',

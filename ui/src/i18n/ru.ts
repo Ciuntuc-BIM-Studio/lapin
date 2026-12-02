@@ -5395,7 +5395,7 @@ export const RU: Record<string, string> = {
   "Turns (a rising ring)": "Витки (поднимающееся кольцо)",
   "Smooth through the profiles": "Плавно через профили",
   "Second radius": "Второй радиус",
-  "Import mesh (OBJ, STL, glTF, PLY)…": "Импорт полигональной сетки (OBJ, STL, glTF, PLY)…",
+  "Import mesh (OBJ, STL, glTF, PLY, DAE)…": "Импорт полигональной сетки (OBJ, STL, glTF, PLY, DAE)…",
   "Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way": "Введите длину: конец стороны сдвигается вдоль неё, следующие стороны следуют за ним до следующей, идущей в том же направлении",
   "Pick the face in a 3D view: Studio works on the faces the body has.": "Выберите грань в 3D-виде: Studio работает с гранями, которые есть у тела.",
   "The extrusion is deeper or shallower: its depth changed.": "Выдавливание стало глубже или мельче: его глубина изменилась.",

@@ -691,20 +691,27 @@ export async function importSdnf(): Promise<void> {
 /** A large SDNF may take longer than other imports on a slow computer: the overlay shows it working meanwhile. */
 const SDNF_TIMEOUT_MS = 30 * 60_000;
 
+/** The mesh files Import mesh takes (the engine's MeshImport.Formats). */
+export const MESH_EXTENSIONS = ['obj', 'stl', 'gltf', 'glb', 'ply', 'dae', 'zae'];
+
+/** Whether a mesh file leaves its unit and up axis to the import dialog: OBJ, STL and PLY say neither (glTF and COLLADA do). */
+export const meshAsksUnits = (ext: string): boolean => ext === 'obj' || ext === 'stl' || ext === 'ply';
+
 /**
- * A mesh from another program into the open project as references (OBJ, STL, glTF, GLB: docs/plan-studio-editor.md);
- * Studio's Make Studio solid makes one editable. OBJ and STL say neither their unit nor which way is up: asked for.
+ * A mesh from another program into the open project as references (OBJ, STL, glTF, GLB, PLY: docs/plan-studio-editor.md;
+ * COLLADA .dae and .zae: docs/plan-collada-import.md); Studio's Make Studio solid makes one editable. OBJ, STL and PLY say
+ * neither their unit nor which way is up: asked for. glTF and COLLADA state both, so the dialog does not ask.
  */
 export async function importMesh(given?: { source: { name: string; path?: string; data?: string }; up?: string }): Promise<void> {
-  const exts = ['obj', 'stl', 'gltf', 'glb', 'ply'];
+  const exts = MESH_EXTENSIONS;
   const picked = given || isDesktop() ? null : await pickFile('Meshes', exts);
-  const path = given ? given.source.path ?? given.source.name : isDesktop() ? await pickPath('open', undefined, [{ name: 'Meshes (OBJ, STL, glTF, PLY)', extensions: exts }]) : picked?.name ?? null;
+  const path = given ? given.source.path ?? given.source.name : isDesktop() ? await pickPath('open', undefined, [{ name: 'Meshes (OBJ, STL, glTF, PLY, COLLADA)', extensions: exts }]) : picked?.name ?? null;
   if (!path) return;
   const name = given?.source.name ?? path.split(/[\\/]/).pop() ?? path;
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   // An OBJ, STL or PLY says neither its unit nor its up; any mesh comes in as references or, asked, editable (Studio solids).
   const { ask, choiceField } = await import('../shell/AskBox');
-  const units = ext === 'obj' || ext === 'stl' || ext === 'ply';
+  const units = meshAsksUnits(ext);
   const ups = [{ value: 'z', label: 'z (CAD, BIM)' }, { value: 'y', label: 'y (most 3D programs)' }, ...(ext === 'ply' ? [{ value: '-y', label: '−y (a 3DGS capture, MeshSplatting)' }] : [])];
   const r = await ask(`Import ${name}`, [
     ...(units ? [

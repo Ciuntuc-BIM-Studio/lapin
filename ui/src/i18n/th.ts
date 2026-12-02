@@ -5429,7 +5429,7 @@ export const TH: Record<string, string> = {
   "Turns (a rising ring)": "จำนวนรอบ (วงที่ไต่ขึ้น)",
   "Smooth through the profiles": "ผิวเรียบผ่านโปรไฟล์",
   "Second radius": "รัศมีที่สอง",
-  "Import mesh (OBJ, STL, glTF, PLY)…": "นำเข้าเมช (OBJ, STL, glTF, PLY)…",
+  "Import mesh (OBJ, STL, glTF, PLY, DAE)…": "นำเข้าเมช (OBJ, STL, glTF, PLY, DAE)…",
   "Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way": "พิมพ์ความยาว: ปลายด้านจะเลื่อนตามนั้น ด้านถัดไปจะตามไปจนถึงด้านที่วิ่งไปทางเดียวกัน",
   "Pick the face in a 3D view: Studio works on the faces the body has.": "เลือกหน้าในมุมมอง 3D: Studio ทำงานกับหน้าที่ตัวทรงมีอยู่.",
   "The extrusion is deeper or shallower: its depth changed.": "การดันขึ้นรูปลึกขึ้นหรือตื้นลง: ความลึกเปลี่ยนไป.",

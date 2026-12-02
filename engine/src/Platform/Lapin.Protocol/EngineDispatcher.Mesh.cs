@@ -95,7 +95,7 @@ public sealed partial class EngineDispatcher
         return (r.ToJson(), imported);
     }
 
-    /// <summary>A mesh from another program (OBJ, STL, glTF, GLB) into the open project as references (MeshImport); a .gltf's buffers beside it read from its folder.</summary>
+    /// <summary>A mesh from another program (OBJ, STL, glTF, GLB, PLY, COLLADA .dae/.zae) into the open project as references (MeshImport); a .gltf's buffers beside it read from its folder.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     (object? Result, Diff? Diff) ImportMesh(JsonObject p)
     {

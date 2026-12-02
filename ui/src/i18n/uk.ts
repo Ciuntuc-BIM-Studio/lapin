@@ -5395,7 +5395,7 @@ export const UK: Record<string, string> = {
   "Turns (a rising ring)": "Витки (кільце, що здіймається)",
   "Smooth through the profiles": "Плавно через профілі",
   "Second radius": "Другий радіус",
-  "Import mesh (OBJ, STL, glTF, PLY)…": "Імпорт полігональної сітки (OBJ, STL, glTF, PLY)…",
+  "Import mesh (OBJ, STL, glTF, PLY, DAE)…": "Імпорт полігональної сітки (OBJ, STL, glTF, PLY, DAE)…",
   "Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way": "Введіть довжину: кінець сторони зсувається вздовж неї, наступні сторони слідують за ним до наступної, що йде в тому самому напрямку",
   "Pick the face in a 3D view: Studio works on the faces the body has.": "Виберіть грань у 3D-вигляді: Studio працює з гранями, які має тіло.",
   "The extrusion is deeper or shallower: its depth changed.": "Видавлювання стало глибшим або меншим: його глибина змінилася.",

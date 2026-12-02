@@ -1201,4 +1201,8 @@ Rapoartele din aplicație 166–209, verificate pe main (02.12.2026), decizia 96
 
 **Archicad AC2: morph-urile de revoluție (decizia 987, 02.12.2026).** Un morph rotit în jurul unei axe verticale (o vază, un con) vine acum ca revoluție Studio, cu profilul și axa desenate pe un plan prin axă. Vaza de test (72 de fațete) a venit nativă; un con de doar 12 fațete a rămas referință, fiindcă volumul lui diferă cu 4,4 % de conul adevărat, iar schița lui a plecat odată cu el.
 
+<<<<<<< HEAD
 **Archicad AC2: extrudările înclinate și teșite (decizia 988, 02.12.2026).** Un morph care e o extrudare în orice direcție (o bară înclinată, o prismă culcată) sau cu laturile teșite uniform (un trunchi de piramidă) vine acum ca extrudare Studio, schițată pe un plan perpendicular pe direcția ei; cele trei morph-uri de test au venit native și exacte.
+=======
+**Importul COLLADA (decizia 989, 02.12.2026).** Fișierele COLLADA (.dae, și .zae, arhivate) se importă acum din Fișier → Importă rețea, ca referințe pe nivelul activ, la fel ca OBJ, STL, glTF și PLY. Fișierul își spune unitatea și axa de sus, așa că dialogul nu le mai cere; ierarhia de noduri e așezată cum o așază fișierul, o referință pe obiect, cu părțile pe material, culorile și transparența păstrate, texturile și animațiile nu. Cititorul e scris de la zero după specificația Khronos, fără biblioteci, și respinge fișierele care ar încerca să citească alte fișiere (DTD, entități externe) sau să se repete la nesfârșit. Un model scris de exportul COLLADA al lui Lapin se citește înapoi cu aceleași triunghiuri, culori și volume.
+>>>>>>> b2b666448 (feat(mesh): COLLADA import, .dae and .zae, with the file's own unit and up axis; see-through materials become project materials (decision 989, plan-collada-import))

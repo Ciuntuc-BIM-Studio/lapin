@@ -5429,7 +5429,7 @@ export const SV: Record<string, string> = {
   "Turns (a rising ring)": "Varv (en stigande ring)",
   "Smooth through the profiles": "Jämn genom profilerna",
   "Second radius": "Andra radie",
-  "Import mesh (OBJ, STL, glTF, PLY)…": "Importera nät (OBJ, STL, glTF, PLY)…",
+  "Import mesh (OBJ, STL, glTF, PLY, DAE)…": "Importera nät (OBJ, STL, glTF, PLY, DAE)…",
   "Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way": "Skriv en längd: sidans ände flyttas efter den, sidorna efter följer med fram till nästa som går åt samma håll",
   "Pick the face in a 3D view: Studio works on the faces the body has.": "Välj ytan i en 3D-vy: Studio arbetar på de ytor som kroppen har.",
   "The extrusion is deeper or shallower: its depth changed.": "Extruderingen är djupare eller grundare: dess djup ändrades.",
