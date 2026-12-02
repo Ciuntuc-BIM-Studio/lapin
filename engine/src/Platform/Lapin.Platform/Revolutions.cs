@@ -3,12 +3,13 @@ using Lapin.Geometry;
 namespace Lapin.Platform;
 
 /// <summary>
-/// A solid of revolution as a faceted mesh gives it (an Archicad morph, decisions 987, 990): its axis through <see cref="Origin"/> along
+/// A solid of revolution as a faceted mesh gives it (an Archicad morph, decisions 987, 990, 991): its axis through <see cref="Origin"/> along
 /// <see cref="Axis"/> (upright, or tilted), <see cref="Radial"/> the direction its profile is read in (square to the axis, level when
 /// the axis is not upright), its profile (<see cref="Profile"/>: a closed ring of points (radius, distance along the axis from the
-/// origin) in the half plane, those on the axis at radius 0), how many facets it was turned in (<see cref="Segments"/>).
+/// origin) in the half plane, those on the axis at radius 0), how many facets it was turned in (<see cref="Segments"/>), how far
+/// (<see cref="Angle"/>, degrees: a whole turn, or part of one from <see cref="Radial"/> turning right-handed about the axis, decision 991).
 /// </summary>
-public sealed record Revolution(Vec3 Origin, Vec3 Axis, Vec3 Radial, IReadOnlyList<Vec2> Profile, int Segments)
+public sealed record Revolution(Vec3 Origin, Vec3 Axis, Vec3 Radial, IReadOnlyList<Vec2> Profile, int Segments, double Angle = 360)
 {
     /// <summary>Whether its axis stands upright.</summary>
     public bool Upright => Axis.Z > 1 - 1e-9;
@@ -86,12 +87,35 @@ public static class Revolutions
             map[i] = j;
         }
         if (pts.Count < MinSegments + 2) return null;
-        // The axis: through the middle of the level (along it) with the most points (a ring's equal angles centre on it).
-        var levels = pts.GroupBy(p => Math.Round(Vec3.Dot(p, axis), 5)).ToList();
-        var widest = levels.MaxBy(g => g.Count())!.ToList();
-        var mid = new Vec3(widest.Average(p => p.X), widest.Average(p => p.Y), widest.Average(p => p.Z));
+        // The axis: where the circles through each point of the level with the most points and two of its neighbours on that level
+        // mostly centre (points turned on one arc all give its centre, a whole turn's or a part's).
+        var levelOf = pts.Select(p => Math.Round(Vec3.Dot(p, axis), 5)).ToList();
+        var widest = levelOf.GroupBy(x => x).MaxBy(g => g.Count())!.Key;
+        var near = new Dictionary<int, HashSet<int>>();
+        foreach (var (a, b, c) in triangles)
+            foreach (var (p, q) in new[] { (map[a], map[b]), (map[b], map[c]), (map[c], map[a]) })
+                if (p != q && levelOf[p] == widest && levelOf[q] == widest)
+                {
+                    (near.TryGetValue(p, out var sp) ? sp : near[p] = []).Add(q);
+                    (near.TryGetValue(q, out var sq) ? sq : near[q] = []).Add(p);
+                }
+        Vec2 Flat(Vec3 p) => new(Vec3.Dot(p, radial), Vec3.Dot(p, side));
+        var votes = new Dictionary<(long, long), (int Count, Vec2 C)>();
+        foreach (var (i, ns) in near)
+        {
+            var list = ns.ToList();
+            for (var x = 0; x < list.Count; x++)
+                for (var y = x + 1; y < list.Count; y++)
+                {
+                    if (Circumcentre(Flat(pts[list[x]]), Flat(pts[i]), Flat(pts[list[y]])) is not { } cc) continue;
+                    var kc = ((long)Math.Round(cc.X * 1e4), (long)Math.Round(cc.Y * 1e4));
+                    votes[kc] = votes.TryGetValue(kc, out var vt) ? (vt.Count + 1, vt.C) : (1, cc);
+                }
+        }
+        if (votes.Count == 0) return null;
+        var centre = votes.Values.MaxBy(v => v.Count).C;
         // The origin: on the axis, level with the world's origin along it (an upright one's at height 0, so its heights are the world's).
-        var origin = mid - axis * Vec3.Dot(mid, axis);
+        var origin = radial * centre.X + side * centre.Y;
         var polar = pts.Select(p =>
         {
             var q = p - origin;
@@ -101,17 +125,33 @@ public static class Revolutions
         }).ToList();
         var off = Enumerable.Range(0, pts.Count).Where(i => polar[i].R > Tol).ToList();
         if (off.Count == 0) return null;
-        // The facets: profile points are the distinct (radius, height); each appears at n angles.
+        // The facets: profile points are the distinct (radius, height); each appears at the same angles: all round at n equal steps (a
+        // whole turn), or from a first angle on at equal steps short of a turn (a part, decision 991).
         var profile = off.GroupBy(i => (Math.Round(polar[i].R, 5), Math.Round(polar[i].Z, 5))).ToList();
-        var n = profile[0].Count();
-        if (n < MinSegments || profile.Any(g => g.Count() != n)) return null;
-        var step = 2 * Math.PI / n;
-        var a0 = polar[profile[0].First()].A;
+        var count = profile[0].Count();
+        if (count < 3 || profile.Any(g => g.Count() != count)) return null;
+        var angles = profile[0].Select(i => polar[i].A).Order().ToList();
+        var gaps = angles.Select((a, k) => k + 1 < angles.Count ? angles[k + 1] - a : angles[0] + 2 * Math.PI - a).ToList();
+        var whole = gaps.All(g => Math.Abs(g - 2 * Math.PI / count) < 1e-6);
+        int n;
+        double step, a0;
+        if (whole) { n = count; step = 2 * Math.PI / n; a0 = angles[0]; if (n < MinSegments) return null; }
+        else
+        {
+            // A part: the first angle after the widest gap, the others at one step on from it.
+            var wide = gaps.IndexOf(gaps.Max());
+            var rest = gaps.Where((g, k) => k != wide).ToList();
+            a0 = angles[(wide + 1) % count];
+            step = rest.Min();
+            n = count - 1;
+            if (n < 2 || !(step > 1e-9) || step > 2 * Math.PI / MinSegments + 1e-9 || rest.Any(g => Math.Abs(g - step) > 1e-6)) return null;
+        }
         int? Index(double a)
         {
-            var t = (a - a0) / step;
+            var t = whole ? (a - a0) / step : ((a - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) / step;
             var k = (int)Math.Round(t);
-            return Math.Abs(t - k) * step * Math.Max(1, polar.Max(p => p.R)) > 1e-4 ? null : ((k % n) + n) % n;
+            if (Math.Abs(t - k) * step * Math.Max(1, polar.Max(p => p.R)) > 1e-4) return null;
+            return whole ? ((k % n) + n) % n : k <= n ? k : null;
         }
         var angle = new int[pts.Count];
         foreach (var g in profile)
@@ -128,6 +168,15 @@ public static class Revolutions
         // The meridian at angle 0 and the axis: its points and the mesh's edges between them.
         bool Meridian(int i) => polar[i].R <= Tol || angle[i] == 0;
         Vec2 P(int i) => new(polar[i].R <= Tol ? 0 : Math.Round(polar[i].R, 9), Math.Round(polar[i].Z, 9));
+        var radial0 = radial * Math.Cos(a0) + side * Math.Sin(a0);
+        if (!whole)
+        {
+            // A part: its profile is its end face's border there (that face's own edges cross it).
+            var face = new List<(int, int, int)>();
+            foreach (var (a, b, c) in triangles) if (Meridian(map[a]) && Meridian(map[b]) && Meridian(map[c])) face.Add((map[a], map[b], map[c]));
+            if (Border(face, P) is not { } border || Math.Abs(Polygon2.SignedArea(border)) < 1e-9) return null;
+            return new Revolution(origin, axis, radial0, border, n, Math.Round(n * step * 180 / Math.PI, 9));
+        }
         var edges = new HashSet<(int, int)>();
         foreach (var (a, b, c) in triangles)
             foreach (var (p, q) in new[] { (map[a], map[b]), (map[b], map[c]), (map[c], map[a]) })
@@ -156,6 +205,47 @@ public static class Revolutions
             (prev, cur) = (cur, next);
         } while (cur != 0 && ring.Count <= at.Count);
         if (ring.Count != at.Count || Math.Abs(Polygon2.SignedArea(ring)) < 1e-9) return null;
-        return new Revolution(origin, axis, radial, ring, n);
+        return new Revolution(origin, axis, radial0, ring, n);
+    }
+
+    /// <summary>The centre of the circle through three points in the plane; null when they lie in a line.</summary>
+    static Vec2? Circumcentre(Vec2 a, Vec2 b, Vec2 c)
+    {
+        var d = 2 * (a.X * (b.Y - c.Y) + b.X * (c.Y - a.Y) + c.X * (a.Y - b.Y));
+        if (Math.Abs(d) < 1e-12) return null;
+        var (a2, b2, c2) = (a.X * a.X + a.Y * a.Y, b.X * b.X + b.Y * b.Y, c.X * c.X + c.Y * c.Y);
+        return new Vec2((a2 * (b.Y - c.Y) + b2 * (c.Y - a.Y) + c2 * (a.Y - b.Y)) / d, (a2 * (c.X - b.X) + b2 * (a.X - c.X) + c2 * (b.X - a.X)) / d);
+    }
+
+    /// <summary>The border of a face of triangles (edges used once) as one ring of its corners, by <paramref name="at"/>; null when it is not one ring.</summary>
+    static List<Vec2>? Border(List<(int A, int B, int C)> face, Func<int, Vec2> at)
+    {
+        var count = new Dictionary<(int, int), int>();
+        foreach (var (a, b, c) in face)
+            foreach (var (p, q) in new[] { (a, b), (b, c), (c, a) })
+            {
+                var w = p < q ? (p, q) : (q, p);
+                count[w] = count.GetValueOrDefault(w) + 1;
+            }
+        var next = new Dictionary<int, List<int>>();
+        foreach (var ((p, q), k) in count)
+        {
+            if (k != 1) continue;
+            (next.TryGetValue(p, out var lp) ? lp : next[p] = []).Add(q);
+            (next.TryGetValue(q, out var lq) ? lq : next[q] = []).Add(p);
+        }
+        if (next.Count < 3 || next.Values.Any(l => l.Count != 2)) return null;
+        var start = next.Keys.First();
+        var ring = new List<Vec2>();
+        var (prev, cur) = (-1, start);
+        do
+        {
+            ring.Add(at(cur));
+            var to = next[cur][0] != prev ? next[cur][0] : next[cur][1];
+            (prev, cur) = (cur, to);
+        } while (cur != start && ring.Count <= next.Count);
+        if (ring.Count != next.Count) return null;
+        var corners = ring.Where((p, i) => Math.Abs(Vec2.Cross(p - ring[(i + ring.Count - 1) % ring.Count], ring[(i + 1) % ring.Count] - p)) > 1e-12).ToList();
+        return corners.Count >= 3 ? corners : null;
     }
 }

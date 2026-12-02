@@ -170,7 +170,7 @@ public sealed class ForeignSolids : IIfcRecognizer
         }
         var profile = Draw(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray([.. rev.Profile.Select(p => (JsonNode)Local(p))]), ["closed"] = true }, "profile", "Profile");
         var axis = Draw(new JsonObject { ["type"] = "line", ["a"] = Local(new Vec2(0, lo)), ["b"] = Local(new Vec2(0, hi)) }, "axis", "Axis");
-        return new JsonObject { ["operation"] = "revolve", ["profile"] = profile.Id, ["guide"] = axis.Id, ["angle"] = 360 };
+        return new JsonObject { ["operation"] = "revolve", ["profile"] = profile.Id, ["guide"] = axis.Id, ["angle"] = rev.Angle };
     }
 
     /// <summary>

@@ -68,4 +68,52 @@ public sealed class ForeignSolidsTests(ITestOutputHelper output)
         output.WriteLine($"{check.Reason} box {check.BoxMm} volume {check.Volume} facet {check.FacetMm}");
         Assert.True(check.Pass, check.Reason);
     }
+
+    /// <summary>A closed profile turned from <paramref name="from"/> by <paramref name="sweep"/> (radians) in <paramref name="n"/> facets about an upright axis through <paramref name="o"/>, both ends capped.</summary>
+    static (List<Vec3> V, List<(int, int, int)> T) Part((double R, double Z)[] profile, int n, Vec3 o, double from, double sweep)
+    {
+        var v = new List<Vec3>();
+        var t = new List<(int, int, int)>();
+        var m = profile.Length;
+        for (var k = 0; k <= n; k++)
+        {
+            var ang = from + sweep * k / n;
+            foreach (var (r, z) in profile) v.Add(o + new Vec3(r * Math.Cos(ang), r * Math.Sin(ang), z));
+        }
+        for (var k = 0; k < n; k++)
+            for (var i = 0; i < m; i++)
+            {
+                var (a, b) = (k * m + i, k * m + (i + 1) % m);
+                t.Add((a, b + m, b));
+                t.Add((a, a + m, b + m));
+            }
+        for (var i = 1; i + 1 < m; i++) { t.Add((0, i, i + 1)); t.Add((n * m, n * m + i + 1, n * m + i)); }
+        return (v, t);
+    }
+
+    [Fact]
+    public void Part_of_a_turn_comes_in_as_Studios_revolution_of_that_angle()
+    {
+        var f = new Fixture(new ArchitectureModule(), new Lapin.Drafting.DraftingModule(), new StudioModule());
+        // A curved bench: a section 0.4 m wide at its foot and 0.2 m at its top, 0.45 m high, 2 m from its axis, turned 90° in 24
+        // facets from 20° (a section with upright sides would be an upright extrusion of its arc, read so first, exactly).
+        var (v, t) = Part([(2.0, 0), (2.4, 0), (2.3, 0.45), (2.1, 0.45)], 24, new Vec3(3, 3, 0), Math.PI / 9, Math.PI / 2);
+        var mesh = new ForeignMesh([new ForeignMeshPiece("body", v, t)], new Vec2(0, 0), 0, 0, "bench", null, null);
+        var fe = new ForeignElement("", ForeignMesh.SolidClass, null, "Curved bench", null, f.Storey, [], null, [], null, null, null, null, new JsonObject(), Mesh: mesh);
+        string? made = null;
+        f.Session.Edit("Recognise", edit => made = new ForeignSolids().Recognize(edit, fe, new RecognitionContext(f.Session.Catalog)));
+        var e = f.Model.Get(made!)!;
+        Assert.Equal("revolve", e.Str("operation"));
+        Assert.Equal(90, Math.Abs(e.Num("angle")), 6);
+        var file = new MeshBuilder();
+        file.V.AddRange(v);
+        file.T.AddRange(t);
+        var rev = RecognitionFidelity.RevolutionOf([file])!;
+        Assert.Equal(new Vec2(3, 3), new Vec2(Math.Round(rev.Centre.X, 6), Math.Round(rev.Centre.Y, 6)));
+        Assert.Equal(24, rev.Segments);
+        var native = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(e, f.Model, f.Session.Catalog));
+        var check = RecognitionFidelity.CheckRevolution(e.Id, "IfcBuildingElementProxy", e.Class, e.Name, [file], native, rev, FidelityOptions.Default);
+        output.WriteLine($"{check.Reason} box {check.BoxMm} volume {check.Volume} facet {check.FacetMm}");
+        Assert.True(check.Pass, check.Reason);
+    }
 }
