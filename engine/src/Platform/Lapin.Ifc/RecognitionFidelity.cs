@@ -342,6 +342,44 @@ public static class RecognitionFidelity
     }
 
     /// <summary>
+    /// A railing measured by its parts (decision 982, as stairs are): the file's bodies read along <paramref name="dir"/>
+    /// (<see cref="RailingFits"/>) as its top rail, handrail, bottom rail, posts and balusters, each role's box within the gate's
+    /// millimetres of the native part keyed the same, as many posts and balusters as the file has; brackets and other hardware left
+    /// out, the volume said, not gated.
+    /// </summary>
+    public static FidelityCheck CheckRailing(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, ElementGeometry? native, Vec2 dir, FidelityOptions o, string source = "ifc")
+    {
+        var fv = file.Where(m => m.T.Count > 0).ToList();
+        var np = (native?.Parts ?? []).Where(p => p.Solid.Faces.Length > 0).ToList();
+        if (fv.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the file gives it no body", null, source);
+        if (np.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the native element has no body", null, source);
+        var roles = RailingFits.Roles([.. fv.Select(m => (IReadOnlyList<Vec3>)m.V)], dir);
+        if (roles == null) return new(id, ifcClass, cls, name, true, false, null, null, "parts", null, "its body does not read as a railing's parts", "a railing whose parts do not read", source);
+        var fails = new List<string>();
+        var worst = (D: 0.0, Role: (string?)null);
+        foreach (var role in RailingFits.Measured)
+        {
+            var f = fv.Where((_, i) => roles[i] == role).ToList();
+            var n = np.Where(p => p.Key == role).Select(p => MeshBuilder.FromSolid(p.Solid)).ToList();
+            if (f.Count == 0 && n.Count == 0) continue;
+            if (f.Count == 0 || n.Count == 0) { fails.Add(f.Count == 0 ? $"{role} the file has not" : $"no {role} where the file has some"); continue; }
+            var (a0, a1) = Box(f);
+            var (b0, b1) = Box(n);
+            var dd = new[] { a0.X - b0.X, a0.Y - b0.Y, a0.Z - b0.Z, a1.X - b1.X, a1.Y - b1.Y, a1.Z - b1.Z }.Max(Math.Abs);
+            if (dd > worst.D) worst = (dd, role);
+            if (dd * 1000 > o.Mm) fails.Add($"its {role} {dd * 1000:0.#} mm off");
+            if (role is "posts" or "balusters" && n.Sum(m => Components(m.Welded())) is var nc && nc != f.Count) fails.Add($"{nc} {role} where the file has {f.Count}");
+        }
+        var at = Box(fv).Min;
+        var fileVolume = fv.Sum(m => Math.Abs(SignedVolume(m.Welded(), at)));
+        var nativeVolume = np.Sum(p => Math.Abs(SignedVolume(MeshBuilder.FromSolid(p.Solid), at)));
+        var pass = fails.Count == 0;
+        var said = $"measured by its parts (its rails, posts and balusters; its brackets the program's own); volume {(fileVolume > 1e-9 ? $"{(nativeVolume - fileVolume) / fileVolume * 100:+0.##;-0.##;0} %" : "not read")}";
+        return new(id, ifcClass, cls, name, true, pass, null, worst.D * 1000, pass ? null : worst.Role, null, pass ? said : string.Join("; ", fails),
+            pass ? null : "a railing whose rails, posts or balusters stand otherwise than the file's", source, FileVolume: fileVolume, NativeVolume: nativeVolume);
+    }
+
+    /// <summary>
     /// The native element measured against the file's body. <paramref name="clipped"/>: the file's body was cut by a boolean
     /// (a top under a roof or a slope), which says why the two differ when they do; <paramref name="joinedTo"/>: the elements it
     /// is joined to, for <see cref="Settle"/>.

@@ -19,7 +19,7 @@ public sealed class ForeignElements : IIfcRecognizer
 {
     const double MinThickness = 0.01, MaxThickness = 1.2, MinSlabThickness = 0.03, MaxSlabThickness = 1.5;
 
-    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class or IfcClass.Stair;
+    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class or IfcClass.Stair or "IfcRailing";
 
     public string? Recognize(IEdit edit, ForeignElement e, RecognitionContext ctx) => e.IfcClass switch
     {
@@ -29,8 +29,23 @@ public sealed class ForeignElements : IIfcRecognizer
         IfcClass.Roof => Roofs.ForeignRoofs.Recognize(edit, e, ctx),
         CurtainWalls.Class => CurtainWall(edit, e, ctx),
         IfcClass.Stair => Stair(edit, e, ctx),
+        "IfcRailing" => Railing(edit, e, ctx),
         _ => null,
     };
+
+    /// <summary>
+    /// A railing its program describes (decision 982, Archicad: <see cref="ForeignElement.Intent"/> <c>{kind: "railing", points, base, height,
+    /// parts}</c>): Lapin's railing of its own along the line, built of those parts (<see cref="Stairs.Railings.Built"/>).
+    /// </summary>
+    static string? Railing(IEdit edit, ForeignElement e, RecognitionContext ctx)
+    {
+        if (e.Intent is not { } it || (string?)it["kind"] != "railing" || it["parts"] is not JsonObject parts || it["points"] is not JsonArray pa || pa.Count < 2)
+        { ctx.Skip("a railing only its body describes"); return null; }
+        var storey = edit.Model.Get(e.StoreyId);
+        if (storey == null) { ctx.Skip("a railing without a storey"); return null; }
+        var pts = pa.OfType<JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
+        return Stairs.Railings.PlaceRecognised(edit, storey.Id, pts, (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), Json.Number(it["height"]) ?? 1, parts, e.Name, e.GlobalId);
+    }
 
     /// <summary>
     /// A stair its program describes (decision 981, Archicad: <see cref="ForeignElement.Intent"/> <c>{kind: "stair", at, rotation, risers,

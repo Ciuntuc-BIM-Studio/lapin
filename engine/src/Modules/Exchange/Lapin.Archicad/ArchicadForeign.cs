@@ -708,6 +708,36 @@ public static class ArchicadForeign
         return (new ForeignElement(id, IfcClass.Stair, null, st.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, null, new JsonObject(), Intent: intent), null);
     }
 
+    /// <summary>
+    /// A railing as Lapin's built of its parts (docs/plan-bim-bridge.md AC3, decision 982): one straight segment, upright, not on a stair
+    /// or ramp (its nodes at its base); its parts read from its body along its line (<see cref="RailingFits"/>): top rail, handrail,
+    /// bottom rail, their extensions, posts and balusters; its line the posts' centres. Null, with why, for any other railing.
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) Railing(ArchicadElement ra, string id, string storeyId, double storeyLevel, Vec3 shift)
+    {
+        var d = ra.Details;
+        if (d["referenceLine"] is not JsonArray { Count: 2 } rl || d["referenceLineArcs"] is JsonArray { Count: > 0 })
+            return (null, "a railing of more than one straight segment (in a later stage)");
+        var segs = (d["segments"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        if (segs.Count != 1 || Math.Abs(N(segs[0], "verticalOffset")) > 1e-6 || Math.Abs(N(segs[0], "slantAngle") - Math.PI / 2) > 1e-6 || Math.Abs(N(segs[0], "skewAngle") - Math.PI / 2) > 1e-6)
+            return (null, "a railing slanted, skewed or of several segments (in a later stage)");
+        if ((d["nodes"] as JsonArray ?? []).OfType<JsonObject>().Any(n => Math.Abs(N(n, "elevation")) > 1e-6))
+            return (null, "a railing that rises along a stair or ramp (in a later stage)");
+        var dir = (P(rl[1]) - P(rl[0])).Normalized();
+        if (!(dir.Length > 0.5)) return (null, "a railing without a line");
+        var baseZ = storeyLevel + N(d, "zCoordinate") + N(d, "bottomOffset") + shift.Z;
+        var (fit, why) = RailingFits.Read([.. ra.Bodies.Select(b => (IReadOnlyList<Vec3>)[.. b.Vertices.Select(v => v + shift)])], dir, baseZ);
+        if (fit == null) return (null, why);
+        var height = Math.Max(N(d, "height"), Json.Number(fit.Parts["posts"]?["top"]) ?? 0);
+        var intent = new JsonObject
+        {
+            ["kind"] = "railing",
+            ["points"] = new JsonArray(new JsonArray(Math.Round(fit.From.X, 6), Math.Round(fit.From.Y, 6)), new JsonArray(Math.Round(fit.To.X, 6), Math.Round(fit.To.Y, 6))),
+            ["base"] = Math.Round(baseZ, 6), ["height"] = Math.Round(height, 6), ["parts"] = fit.Parts,
+        };
+        return (new ForeignElement(id, "IfcRailing", null, ra.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, null, new JsonObject(), Intent: intent), null);
+    }
+
     /// <summary>A curtain wall's panels' thickness: its thinnest bodies' across its line (Archicad's panels), null when none reads.</summary>
     static double? PanelThickness(ArchicadElement cw)
     {

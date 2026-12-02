@@ -171,6 +171,113 @@ public static class Railings
         return metal;
     }
 
+    /// <summary>The key a railing built of its parts keeps them under (decision 982).</summary>
+    public const string PartsKey = "parts";
+
+    /// <summary>
+    /// A railing built of its parts as another program describes them (decision 982, docs/plan-bim-bridge.md AC3; Archicad's): along its
+    /// straight line (its foot), heights over it, metres; <c>top</c> and <c>bottom</c> rails ({size, height: the bar's centre}), a second
+    /// handrail <c>hand</c> ({size, height, offset: to the left of the line, brackets}), each rail running <c>extension</c> past both ends
+    /// (the bottom rail not); <c>posts</c> ({size, spacing, top}) standing from the line, the line's ends and every spacing between (as
+    /// near the spacing as divides each segment evenly); <c>balusters</c> ({size, spacing, from, to}) in each bay between posts, a spacing
+    /// apart from each post. Each kind a part (<c>rail:top</c>, <c>rail:hand</c>, <c>rail:bottom</c>, <c>posts</c>, <c>balusters</c>,
+    /// <c>brackets</c>).
+    /// </summary>
+    public static List<(string Key, string Name, List<Solid> Solids)> Built(IReadOnlyList<Vec3> path, JsonObject p)
+    {
+        var o = new List<(string, string, List<Solid>)>();
+        if (path.Count < 2) return o;
+        double N(JsonNode? n, double f = 0) => Json.Number(n) ?? f;
+        var ext = Math.Max(0, N(p["extension"]));
+        var lens = path.Zip(path.Skip(1), (a, b) => (b.Xy - a.Xy).Length).ToList();
+        var dirs = path.Zip(path.Skip(1), (a, b) => (b.Xy - a.Xy).Normalized()).ToList();
+        Vec3 Up(Vec3 q, double up) => new(q.X, q.Y, q.Z + up);
+        List<Solid> Rail(JsonObject? r, bool extended)
+        {
+            var list = new List<Solid>();
+            if (r == null) return list;
+            var (size, h, off) = (N(r["size"], 0.04), N(r["height"]), N(r["offset"]));
+            for (var i = 0; i + 1 < path.Count; i++)
+            {
+                var side = dirs[i].Perp * off;
+                var a = Up(path[i], h) + new Vec3(side.X, side.Y, 0);
+                var b = Up(path[i + 1], h) + new Vec3(side.X, side.Y, 0);
+                var d = new Vec3(dirs[i].X, dirs[i].Y, 0);
+                if (extended && i == 0) a -= d * ext;
+                if (extended && i + 2 == path.Count) b += d * ext;
+                if (i > 0) a -= d * (size / 2);
+                if (i + 2 < path.Count) b += d * (size / 2);
+                if (Prism.SweepBox(a, b, size, size, "rail") is { } bar) list.Add(bar);
+            }
+            return list;
+        }
+        void Add(string key, string name, List<Solid> solids) { if (solids.Count > 0) o.Add((key, name, solids)); }
+        Add("rail:top", "Top rail", Rail(p["top"] as JsonObject, true));
+        Add("rail:hand", "Handrail", Rail(p["hand"] as JsonObject, true));
+        Add("rail:bottom", "Bottom rail", Rail(p["bottom"] as JsonObject, false));
+        // Posts: at each segment's ends and every spacing between; balusters between them.
+        var posts = new List<Solid>();
+        var balusters = new List<Solid>();
+        var brackets = new List<Solid>();
+        var pp = p["posts"] as JsonObject;
+        var bj = p["balusters"] as JsonObject;
+        var hand = p["hand"] as JsonObject;
+        for (var i = 0; i + 1 < path.Count; i++)
+        {
+            var spacing = Math.Max(0.1, N(pp?["spacing"], 1.0));
+            var bays = Math.Max(1, (int)Math.Round(lens[i] / spacing));
+            for (var j = 0; j <= bays; j++)
+            {
+                if (j == 0 && i > 0) continue;
+                var at = path[i] + (path[i + 1] - path[i]) * ((double)j / bays);
+                if (pp != null)
+                {
+                    var (size, top) = (N(pp["size"], 0.04), N(pp["top"], 1));
+                    if (Prism.Box(new Vec3(at.X, at.Y, at.Z + top / 2), size, size, top, "post") is { } post) posts.Add(post);
+                    // A bracket from the post to the handrail beside it.
+                    if (hand != null && Math.Abs(N(hand["offset"])) > 1e-6 && (hand["brackets"] is not JsonValue hb || !hb.TryGetValue<bool>(out var hbr) || hbr))
+                    {
+                        var side = dirs[i].Perp * N(hand["offset"]);
+                        var mid = Up(at, N(hand["height"]) - N(hand["size"], 0.04) / 2 - 0.01);
+                        if (Prism.SweepBox(mid, mid + new Vec3(side.X, side.Y, 0), 0.02, 0.02, "bracket") is { } br) brackets.Add(br);
+                    }
+                }
+                if (bj != null && j < bays)
+                {
+                    var (size, bs, from, to) = (N(bj["size"], 0.02), Math.Max(0.05, N(bj["spacing"], 0.11)), N(bj["from"]), N(bj["to"], 1));
+                    var bay = lens[i] / bays;
+                    var start = path[i] + (path[i + 1] - path[i]) * ((double)j / bays);
+                    for (var k = 1; k * bs < bay - bs / 2 + 1e-9; k++)
+                    {
+                        var q = start + new Vec3(dirs[i].X, dirs[i].Y, 0) * (k * bs);
+                        if (to - from > 1e-6 && Prism.Box(new Vec3(q.X, q.Y, q.Z + (from + to) / 2), size, size, to - from, "baluster") is { } bal) balusters.Add(bal);
+                    }
+                }
+            }
+        }
+        Add("posts", "Posts", posts);
+        Add("balusters", "Balusters", balusters);
+        Add("brackets", "Brackets", brackets);
+        return o;
+    }
+
+    /// <summary>
+    /// A railing recognised from another program's (decision 982): along its line on its storey, at its base offset, built of the parts
+    /// the source has (<see cref="Built"/>); its GlobalId kept when free.
+    /// </summary>
+    public static string PlaceRecognised(IEdit edit, string storeyId, IReadOnlyList<Vec2> points, double baseOffset, double height, JsonObject parts, string? name, string? id)
+    {
+        var attrs = new JsonObject
+        {
+            ["exportAs"] = "IfcRailing", ["points"] = SectionPaths.PointsJson(points), ["style"] = "balusters", ["height"] = Math.Round(height, 6),
+            ["baseOffset"] = Math.Round(baseOffset, 6), [PartsKey] = parts.DeepClone(),
+        };
+        var e = new Entity(id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId(), Class, name ?? $"Railing {Numbering.Next(edit.Model.OfClass(Class))}", attrs, "GUARDRAIL");
+        edit.Add(e);
+        Spatial.Contain(edit, storeyId, e.Id);
+        return e.Id;
+    }
+
     // ------------------------------------------------------------ the railing of its own
 
     /// <summary>A railing element's design, from its own fields (the stair railing's defaults where it has none).</summary>
@@ -482,6 +589,15 @@ public static class Railings
         var z = BaseZ(e, m);
         var curved = rises.Any(x => Math.Abs(x) > 1e-6);
         var (path, pieceOf) = curved ? Chorded(pts, rises) : (pts, null);
+        // Built of its parts as another program's (decision 982, Archicad): rails, posts, balusters each a part of its own.
+        if (!curved && e.Attrs[PartsKey] is JsonObject pj && Built(pts.Select(p => p.At(z)).ToList(), pj) is { Count: > 0 } built)
+        {
+            var color = rail.Color ?? "#4a4a4a";
+            var bp = built.Select(x => new GeometryPart(x.Name, color, Openings.Combine(x.Solids, "railing"), null, x.Key)).ToList();
+            var bplan = new List<PlanItem>();
+            for (var i = 0; i + 1 < pts.Count; i++) bplan.Add(new PlanItem("outline", false, [pts[i], pts[i + 1]]));
+            return new ElementGeometry(bp, bplan, [.. pts]);
+        }
         var (metal, glass) = Solids(path.Select(p => p.At(z)).ToList(), rail, null, pieceOf);
         var parts = new List<GeometryPart>();
         if (metal.Count > 0) parts.Add(new GeometryPart("Railing", rail.Color ?? "#4a4a4a", Openings.Combine(metal, "railing"), null, "railing"));

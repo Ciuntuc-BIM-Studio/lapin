@@ -40,7 +40,7 @@ public static class ArchicadRecognition
     /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
     /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
     /// </summary>
-    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall", "Stair"];
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall", "Stair", "Railing"];
 
     /// <summary>
     /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
@@ -49,7 +49,7 @@ public static class ArchicadRecognition
     /// </summary>
     public const string StairKept = "a stair: Lapin's stair configurator does not make Archicad's treads, risers and structures as its body has them";
 
-    /// <summary>Why a railing stays a reference (A4): its posts, rails, balusters and panels are Archicad's own library parts and patterns.</summary>
+    /// <summary>Why a railing stays a reference where no module makes it (A4; a straight one is offered since decision 982).</summary>
     public const string RailingKept = "a railing: Archicad's posts, rails, balusters and panels are not read into Lapin's railings yet";
 
     /// <summary>Why a curtain wall stays a reference (A4): its frames' profiles and its panels are not read into Lapin's curtain walls yet.</summary>
@@ -177,6 +177,8 @@ public static class ArchicadRecognition
                     case "CurtainWall": built = ArchicadForeign.CurtainWall(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     // A stair (AC3, decision 981): Lapin's straight concrete stair, clad as Archicad's.
                     case "Stair": built = ArchicadForeign.Stair(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
+                    // A railing (AC3, decision 982): Lapin's built of its rails, posts and balusters.
+                    case "Railing": built = ArchicadForeign.Railing(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     default: built = ArchicadForeign.Zone(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                 }
                 if (built.fe is not { } fe)
@@ -264,6 +266,8 @@ public static class ArchicadRecognition
                 else if (cls == IfcClass.Stair && Json.Number(native.Attrs["rotation"]) is { } rot)
                     checks.Add(RecognitionFidelity.CheckStair(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services),
                         new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), gate, source: "archicad"));
+                else if (cls == "IfcRailing" && native.Attrs["points"] is System.Text.Json.Nodes.JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
+                    checks.Add(RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad"));
                 else
                 checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
                     source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet));
