@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Pause, Play, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { applySun, hourText, setSun, today, useSun, type SunInfo } from './sun';
+import { SkyFields } from './SkyFields';
 
 const year = new Date().getFullYear();
 export const SUN_DAYS: [string, string][] = [[`${year}-03-21`, 'Equinox (21 March)'], [`${year}-06-21`, 'Summer solstice (21 June)'], [`${year}-12-21`, 'Winter solstice (21 December)']];
@@ -63,6 +64,7 @@ export function SunDialog() {
           <SunFields />
           <p className="muted small">The medium and realistic views (View → Display quality) always have a sun: this day and hour.</p>
           <p className="muted small">After sunset they show the night: the sky darkens, the exposure opens and the light fixtures light the rooms.</p>
+          <SkyFields />
         </div>
         <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
       </div>

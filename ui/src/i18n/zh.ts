@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "天空与景观",
+  "Sky": "天空",
+  "Clear sky": "晴朗",
+  "Scattered clouds": "少云",
+  "Cloudy": "多云",
+  "Overcast": "阴天",
+  "Own picture": "自定义图片",
+  "Horizon": "地平线",
+  "Hills": "丘陵",
+  "Forest edge": "林缘",
+  "Mountains": "山脉",
+  "Haze": "雾霭",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "写实视图上方的云，也出现在其反射和渲染中：它们减弱阳光、柔化阴影（阴天：几乎没有阴影）",
+  "Other clouds: the same cover, other shapes": "换一组云：覆盖率相同，形状不同",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "模型四周地平线上的远景（随视点移动）：从不属于模型，不会被选中、剖切或导出",
+  "Another landscape of the same kind": "同类的另一片景观",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "视点与远处丘陵之间的空气：清澈，或远处山脊几乎融入天空的颜色",
+  "The landscape turned round the horizon": "景观绕地平线旋转",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "在写实视图及其渲染中显示，保存在项目中。自定义图片：全景图（整个天空用 2 : 1；地平线一周用 4 : 1 或更宽）或照片，PNG 或 JPEG；去掉天空的景观（透明 PNG）效果最好。",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': '引擎无法启动。通常是杀毒软件或防火墙拦截了 lapin-host.exe（请允许它，然后重新打开 Lapin）。发生的情况：',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Niebo i krajobraz",
+  "Sky": "Niebo",
+  "Clear sky": "Bezchmurne niebo",
+  "Scattered clouds": "Rozproszone chmury",
+  "Cloudy": "Pochmurno",
+  "Overcast": "Całkowite zachmurzenie",
+  "Own picture": "Własny obraz",
+  "Horizon": "Horyzont",
+  "Hills": "Wzgórza",
+  "Forest edge": "Skraj lasu",
+  "Mountains": "Góry",
+  "Haze": "Mgiełka",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Chmury nad widokiem realistycznym, w jego odbiciach i renderach: osłabiają słońce i zmiękczają jego cienie (całkowite zachmurzenie: prawie żadnych)",
+  "Other clouds: the same cover, other shapes": "Inne chmury: to samo zachmurzenie, inne kształty",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Krajobraz na horyzoncie wokół modelu, daleko (porusza się z okiem): nigdy nie jest częścią modelu, nigdy nie jest zaznaczany, przecinany ani eksportowany",
+  "Another landscape of the same kind": "Inny krajobraz tego samego rodzaju",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "Powietrze między okiem a dalekimi wzgórzami: przejrzyste, albo dalekie grzbiety niemal zatopione w kolorze nieba",
+  "The landscape turned round the horizon": "Krajobraz obrócony wokół horyzontu",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Pokazywane w widoku realistycznym i jego renderach, zapisane w projekcie. Własny obraz: panorama (2 : 1 dla całego nieba; 4 : 1 lub szersza wokół horyzontu) albo zdjęcie, PNG lub JPEG; najlepiej pasuje krajobraz z wyciętym niebem (przezroczysty PNG).",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Silnik nie mógł się uruchomić. Zwykle przyczyną jest program antywirusowy lub zapora blokująca lapin-host.exe (zezwól na niego i uruchom Lapin ponownie). Co się stało:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

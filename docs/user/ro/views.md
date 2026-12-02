@@ -266,6 +266,23 @@ Soarele e al proiectului: unde stă pentru locul proiectului (Gestionare → **A
 
 ![Soare și umbre](shots/sun-dialog.webp)
 
+#### Cer și peisaj
+
+În vederea Realistă și în randările ei, cerul poate avea nori, iar orizontul un peisaj. Le alegi la **Cer și peisaj** în Vedere → **Soare și umbre** (sau în Vedere → **Calitate afișare**, cu Realist ales):
+
+- **Cer**: **Cer senin** (ca până acum), **Nori răzleți**, **Înnorat**, **Acoperit** sau **Imagine proprie**. Norii urmează soarele: părțile lor însorite sunt luminoase, dedesubturile gri, iar discul soarelui pălește în spatele lor. Slăbesc și lumina soarelui, deci umbrele se înmoaie pe măsură ce cerul se închide; un cer acoperit nu lasă aproape deloc, iar expunerea se deschide puțin, cum ar face un aparat foto. Butonul de lângă listă desenează alți nori cu aceeași acoperire.
+- **Orizont**: **Niciunul**, **Dealuri**, **Margine de pădure** sau **Munți**, desenate de Lapin (butonul de lângă listă desenează altul de același fel), sau **Imagine proprie**. **Ceața** pierde crestele îndepărtate în culoarea cerului; **Rotire** întoarce peisajul în jurul orizontului.
+
+Peisajul e departe: rămâne pe loc când te plimbi în jurul modelului, ca dealurile adevărate. Nu face parte din model: nu se selectează, o secțiune nu-l taie, iar exporturile, desenele și cantitățile îl lasă deoparte. Imaginea ta poate fi o panoramă (2 : 1 pentru un cer întreg; 4 : 1 sau mai lată pentru un peisaj de jur împrejurul orizontului) sau o fotografie, PNG sau JPEG; o fotografie mai îngustă se repetă în jurul orizontului, în oglindă ca să se îmbine cu ea însăși, iar partea ei de sus se pierde în cer. Un peisaj cu cerul decupat (un PNG transparent) se potrivește cel mai bine. Imaginile se păstrează în proiect, la fel și alegerea, deci oricine deschide proiectul vede același cer; un proiect care n-a ales păstrează cerul senin și niciun peisaj. Reflexiile și randarea arată aceiași nori și dealuri. Desenul, Mediul și Diagrama nu le arată niciodată.
+
+![Nori răzleți deasupra dealurilor în vederea realistă](shots/sky-scattered-hills.webp)
+
+![Un cer acoperit deasupra unei margini de pădure: lumină moale, aproape fără umbre](shots/sky-overcast-forest.webp)
+
+![Aceeași casă randată sub nori răzleți, cu munți la orizont](shots/sky-render.webp)
+
+![Cer și peisaj în Soare și umbre](shots/sky-dialog.webp)
+
 Un material cu un **set de texturi** sau cu hărți proprii (Gestionare → **Materiale** → Aspect, vezi [Seturi de texturi](materials.md#seturi-de-texturi)) își arată relieful, părțile lucioase și mate și umbra din rosturi în vederile Mediu și Realist. Un soare jos de-a lungul unui zid le arată cel mai bine: rosturile intră în umbră, iar cărămizile prind lumina. Același zid, întâi cu textura de cărămidă pe care Lapin o desenează singur, apoi cu setul **Cărămidă roșie**:
 
 ![Un zid de cărămidă sub un soare jos de seară, cu textura de cărămidă desenată de Lapin](shots/texture-wall-before.webp)

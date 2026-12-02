@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "ທ້ອງຟ້າ ແລະ ພູມສັນຖານ",
+  "Sky": "ທ້ອງຟ້າ",
+  "Clear sky": "ທ້ອງຟ້າແຈ່ມໃສ",
+  "Scattered clouds": "ເມກກະແຈກກະຈາຍ",
+  "Cloudy": "ມີເມກຫຼາຍ",
+  "Overcast": "ເມກປົກຄຸມ",
+  "Own picture": "ຮູບຂອງຕົນເອງ",
+  "Horizon": "ເສັ້ນຂອບຟ້າ",
+  "Hills": "ເນີນພູ",
+  "Forest edge": "ແຄມປ່າ",
+  "Mountains": "ພູເຂົາ",
+  "Haze": "ໝອກມົວ",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "ເມກເທິງມຸມມອງແບບເໝືອນຈິງ, ໃນການສະທ້ອນ ແລະ ການເຣັນເດີຂອງມັນ: ເຮັດໃຫ້ແສງຕາເວັນອ່ອນລົງ ແລະ ເງົາອ່ອນລົງ (ເມກປົກຄຸມ: ເກືອບບໍ່ມີ)",
+  "Other clouds: the same cover, other shapes": "ເມກອື່ນ: ການປົກຄຸມເທົ່າເດີມ, ຮູບຮ່າງອື່ນ",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "ພູມສັນຖານທີ່ເສັ້ນຂອບຟ້າອ້ອມແບບຈຳລອງ, ຢູ່ໄກ (ເຄື່ອນໄປກັບຕາ): ບໍ່ເຄີຍເປັນສ່ວນໜຶ່ງຂອງແບບຈຳລອງ, ບໍ່ຖືກເລືອກ, ຕັດ ຫຼື ສົ່ງອອກ",
+  "Another landscape of the same kind": "ພູມສັນຖານອື່ນປະເພດດຽວກັນ",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "ອາກາດລະຫວ່າງຕາ ແລະ ເນີນພູໄກ: ແຈ່ມໃສ, ຫຼື ສັນພູໄກເກືອບຈາງຫາຍໄປໃນສີຂອງທ້ອງຟ້າ",
+  "The landscape turned round the horizon": "ພູມສັນຖານໝຸນອ້ອມເສັ້ນຂອບຟ້າ",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "ສະແດງໃນມຸມມອງແບບເໝືອນຈິງ ແລະ ການເຣັນເດີຂອງມັນ, ເກັບໄວ້ໃນໂຄງການ. ຮູບຂອງຕົນເອງ: ພາບພາໂນຣາມາ (2 : 1 ສຳລັບທ້ອງຟ້າທັງໝົດ; 4 : 1 ຫຼື ກວ້າງກວ່າ ອ້ອມເສັ້ນຂອບຟ້າ) ຫຼື ຮູບຖ່າຍ, PNG ຫຼື JPEG; ພູມສັນຖານທີ່ຕັດທ້ອງຟ້າອອກ (PNG ໂປ່ງໃສ) ເໝາະທີ່ສຸດ.",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'ເອັນຈິນບໍ່ສາມາດເລີ່ມໄດ້. ສາເຫດທີ່ພົບທົ່ວໄປແມ່ນໂປຣແກຣມຕ້ານໄວຣັສ ຫຼື ໄຟວໍບລັອກ lapin-host.exe (ອະນຸຍາດມັນ ແລ້ວເປີດ Lapin ໃໝ່). ສິ່ງທີ່ເກີດຂຶ້ນ:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

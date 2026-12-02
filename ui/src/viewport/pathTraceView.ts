@@ -35,6 +35,9 @@ export interface TraceSky {
   intensity: number;
   /** Towards the sun (z up) and its light (the DirectionalLight's colour × intensity), or none (night, no sun). */
   sun: { dir: THREE.Vector3; light: THREE.Color } | null;
+  /** How bright the sun's disc is seen behind the clouds (1, or none given: clear), and a key of the clouds and landscape drawn (skyLayers.ts). */
+  discSeen?: number;
+  layers?: string;
 }
 
 export interface TraceLook {
@@ -49,7 +52,9 @@ function setUniforms(sky: Sky, values: Record<string, unknown>): void {
   for (const [k, v] of Object.entries(values)) {
     if (!u[k]) continue;
     const cur = u[k].value as { copy?: (x: unknown) => void };
-    if (cur && typeof cur.copy === 'function' && v && typeof v === 'object') cur.copy(v);
+    // Textures (the clouds', the landscape's) are shared: set, never copied into.
+    const tex = (x: unknown) => Boolean(x && typeof x === 'object' && (x as THREE.Texture).isTexture);
+    if (cur && typeof cur.copy === 'function' && v && typeof v === 'object' && !tex(v) && !tex(cur)) cur.copy(v);
     else u[k].value = v;
   }
   u.sunDisc.value = 0;
@@ -68,6 +73,7 @@ export class PathTraceView {
   private backdrop: THREE.DataTexture | null = null;
   private cubeTarget = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
   private cubeCamera = new THREE.CubeCamera(0.1, 1000, this.cubeTarget);
+  private fineCube: { target: THREE.WebGLCubeRenderTarget; camera: THREE.CubeCamera } | null = null;
   private skyScene = new THREE.Scene();
   private sky = new Sky();
   private unwrap = new FullScreenQuad(new THREE.ShaderMaterial({
@@ -197,7 +203,8 @@ export class PathTraceView {
     const sky = this.skyIn;
     const scene = this.scene;
     if (!sky || !scene) return;
-    const key = JSON.stringify([sky.light, sky.backdrop, sky.backdropColour.getHex(), sky.sun ? [sky.sun.dir.toArray(), sky.sun.light.toArray()] : null, sky.intensity.toFixed(5)]);
+    const textures = (_k: string, v: unknown) => (v && typeof v === 'object' && (v as THREE.Texture).isTexture ? (v as THREE.Texture).uuid : v);
+    const key = JSON.stringify([sky.light, sky.backdrop, sky.backdropColour.getHex(), sky.sun ? [sky.sun.dir.toArray(), sky.sun.light.toArray()] : null, sky.intensity.toFixed(5), sky.discSeen ?? 1, sky.layers ?? ''], textures);
     // The same sky on the same scene: nothing to do (sending it again would start the picture over).
     if (key === this.envKey && this.skyOn === scene) return;
     this.skyOn = scene;
@@ -207,7 +214,10 @@ export class PathTraceView {
       this.backdrop?.dispose();
       const sunLight = sky.sun ? sky.sun.light.clone().multiplyScalar(1 / Math.max(1e-6, sky.intensity)) : null;
       this.env = this.equirect(sky.light, sky.sun && sunLight ? { dir: sky.sun.dir, light: sunLight } : null);
-      this.backdrop = sky.backdrop ? this.equirect(sky.backdrop, sky.sun ? { dir: sky.sun.dir, light: sky.sun.light } : null) : null;
+      // The backdrop with clouds, a picture or a landscape is seen sharp: drawn finer (4096 × 2048 from a cube of 1024).
+      const fine = !!sky.backdrop && ['cloudOn', 'landOn', 'skyImageOn'].some((k) => Number(sky.backdrop![k]) > 0);
+      const disc = sky.discSeen ?? 1;
+      this.backdrop = sky.backdrop ? this.equirect(sky.backdrop, sky.sun && disc > 1e-3 ? { dir: sky.sun.dir, light: sky.sun.light.clone().multiplyScalar(disc) } : null, fine) : null;
     }
     scene.environment = this.env;
     scene.environmentIntensity = sky.intensity;
@@ -217,15 +227,20 @@ export class PathTraceView {
   }
 
   /** A sky drawn into the cube and laid out (2048 × 1024 floats), the sun's disc added. */
-  private equirect(values: Record<string, unknown>, sun: { dir: THREE.Vector3; light: THREE.Color } | null): THREE.DataTexture {
-    const W = 2048, H = 1024;
+  private equirect(values: Record<string, unknown>, sun: { dir: THREE.Vector3; light: THREE.Color } | null, fine = false): THREE.DataTexture {
+    const W = fine ? 4096 : 2048, H = W / 2;
     setUniforms(this.sky, values);
     const r = this.renderer;
     const keepTarget = r.getRenderTarget(), keepTone = r.toneMapping;
     r.toneMapping = THREE.NoToneMapping;
-    this.withoutClipping(() => this.cubeCamera.update(r, this.skyScene));
+    if (fine && !this.fineCube) {
+      const t = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType });
+      this.fineCube = { target: t, camera: new THREE.CubeCamera(0.1, 1000, t) };
+    }
+    const cube = fine ? this.fineCube! : { target: this.cubeTarget, camera: this.cubeCamera };
+    this.withoutClipping(() => cube.camera.update(r, this.skyScene));
     const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType });
-    (this.unwrap.material as THREE.ShaderMaterial).uniforms.cube.value = this.cubeTarget.texture;
+    (this.unwrap.material as THREE.ShaderMaterial).uniforms.cube.value = cube.target.texture;
     r.setRenderTarget(target);
     this.unwrap.render(r);
     const data = new Float32Array(W * H * 4);
@@ -493,6 +508,7 @@ export class PathTraceView {
     this.env?.dispose();
     this.backdrop?.dispose();
     this.cubeTarget.dispose();
+    this.fineCube?.target.dispose();
     for (const t of [this.albedo, this.normals, this.depth, this.guide, this.ping, this.pong]) t.dispose();
     for (const m of [...this.albedoMats.values(), ...this.normalMats.values()]) m.dispose();
     for (const q of [this.unwrap, this.pack, this.demod, this.noise, this.atrous, this.out]) { q.dispose(); (q.material as THREE.Material).dispose(); }

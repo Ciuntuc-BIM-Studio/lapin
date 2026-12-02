@@ -11,6 +11,7 @@ import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
+import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
 
 const RENDERING: { id: RenderProfile; label: string; note: string }[] = [
@@ -102,6 +103,7 @@ export function DisplayQualityDialog() {
               </>}
             </dl>
           )}
+          {profile === 'realistic' && <SkyFields />}
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Precision</h4>
           <p className="muted small">How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.</p>
           {CHOICES.map((c) => (

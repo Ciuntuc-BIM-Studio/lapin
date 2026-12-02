@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The sky and landscape of the realistic view (View → Sun and shadows)
+  "Sky and landscape": "Небо і краєвид",
+  "Sky": "Небо",
+  "Clear sky": "Ясне небо",
+  "Scattered clouds": "Невелика хмарність",
+  "Cloudy": "Хмарно",
+  "Overcast": "Похмуро",
+  "Own picture": "Власне зображення",
+  "Horizon": "Горизонт",
+  "Hills": "Пагорби",
+  "Forest edge": "Узлісся",
+  "Mountains": "Гори",
+  "Haze": "Серпанок",
+  "The clouds over the realistic view, in its reflections and its renders: they dim the sun and soften its shadows (overcast: nearly none)": "Хмари над реалістичним виглядом, у його відбиттях і рендерах: вони послаблюють сонце й пом'якшують його тіні (похмуро: майже жодних)",
+  "Other clouds: the same cover, other shapes": "Інші хмари: та сама хмарність, інші форми",
+  "A landscape on the horizon round the model, far away (it moves with the eye): never part of the model, never selected, cut or exported": "Краєвид на горизонті навколо моделі, вдалині (рухається разом з оком): ніколи не частина моделі, ніколи не вибирається, не розрізається й не експортується",
+  "Another landscape of the same kind": "Інший краєвид того ж роду",
+  "The air between the eye and the far hills: clear, or the far ridges nearly lost in the sky's colour": "Повітря між оком і далекими пагорбами: прозоре, або далекі хребти майже розчиняються в кольорі неба",
+  "The landscape turned round the horizon": "Краєвид, повернутий по горизонту",
+  "Shown in the Realistic view and its renders, kept in the project. A picture of your own: a panorama (2 : 1 for a whole sky; 4 : 1 or wider round the horizon) or a photo, PNG or JPEG; a landscape with its sky cut out (transparent PNG) fits best.": "Показується в реалістичному вигляді та його рендерах, зберігається в проєкті. Власне зображення: панорама (2 : 1 для всього неба; 4 : 1 або ширша по горизонту) або фотографія, PNG чи JPEG; найкраще пасує краєвид з вирізаним небом (прозорий PNG).",
   // The engine could not start on desktop (report #200)
   'The engine could not start. The usual cause is an antivirus or a firewall blocking lapin-host.exe (allow it, then reopen Lapin). What happened:': 'Рушій не вдалося запустити. Звичайна причина: антивірус або брандмауер блокує lapin-host.exe (дозвольте його й знову відкрийте Lapin). Що сталося:',
   // DXF import: 3D surfaces as a terrain, blocks' heights (decision 960)

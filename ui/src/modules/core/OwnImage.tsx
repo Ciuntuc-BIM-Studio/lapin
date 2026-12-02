@@ -16,12 +16,12 @@ import { commitDecimalField } from '../../shell/parseDecimal';
 
 const MAX = 2048;
 
-/** The file as base64, its longer side at most 2048 px (a PNG stays a PNG, so its transparency stays). */
-export async function prepareImage(file: File): Promise<{ mime: string; data: string; aspect: number }> {
+/** The file as base64, its longer side at most 2048 px (or `max`: a panorama's 4096) (a PNG stays a PNG, so its transparency stays). */
+export async function prepareImage(file: File, max = MAX): Promise<{ mime: string; data: string; aspect: number }> {
   const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
   const bitmap = await createImageBitmap(file);
   const aspect = bitmap.height / Math.max(1, bitmap.width);
-  const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   if (scale === 1 && (file.type === 'image/png' || file.type === 'image/jpeg')) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let bin = '';
