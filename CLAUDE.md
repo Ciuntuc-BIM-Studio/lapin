@@ -71,7 +71,7 @@ Subagents default to Sonnet. Every code change in `engine/`, geometry, licence a
 
 ## Standing principles
 
-- An IFC import reproduces the file: nothing of Lapin's own is added to recognised elements (lintels, reveals, automatic joins), and what differs from the file by more than 1 mm or 0.5 % stays a reference (`RecognitionFidelity`, enforced). A door or window is measured by its parts (frame, sash or leaf, glass each within 1 mm; its volume said, not gated: the user's choice of 02.12.2026, decisions 971–972). An existing IFC file is never written to.
+- An IFC import reproduces the file: nothing of Lapin's own is added to recognised elements (lintels, reveals, automatic joins), and what differs from the file by more than 1 mm or 0.5 % stays a reference (`RecognitionFidelity`, enforced). A door or window is measured by its parts (frame, sash or leaf, glass each within 1 mm; its volume said, not gated: the user's choice of 02.12.2026, decisions 971–973). An existing IFC file is never written to.
 - One rule for every curve: `Lapin.Geometry/Chords`. Coarser copies are for the screen only; the model, drawings, exports, quantities and picking use the parts themselves.
 - Drawings are made by the engine, so sheets and the PDF print what the view shows. One resolver decides what a view shows (`VisibilityGraphics`) for drawings, sheets, 3D and mesh exports.
 - A configurator's preview is the engine's, built by the same code as the element.

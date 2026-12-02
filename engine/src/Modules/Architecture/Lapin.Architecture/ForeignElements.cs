@@ -555,12 +555,14 @@ public sealed class ForeignElements : IIfcRecognizer
     {
         var size = $"{w * 1000:0}×{h * 1000:0}";
         var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}"
-            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}" : "");
+            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Operation}/{ft.Handle}" : "");
         var key = fill.TypeName is { Length: > 0 } tn ? $"{kind}:type:{tn}:{size}:{how}" : $"{kind}:{size}:{how}";
         if (ctx.TypeIds.TryGetValue(key, out var id) && edit.Model.Get(id) is { } known) return known;
         var name = fill.TypeName is { Length: > 0 } n ? n : kind == "door" ? $"Door {size}" : $"Window {size}";
         var cls = kind == "door" ? IfcClass.DoorType : IfcClass.WindowType;
-        var existing = edit.Model.OfClass(cls).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && JoinerySpec.From(t.Attrs["spec"]) is { } s && Math.Abs(s.Width - w) < 1e-6 && Math.Abs(s.Height - h) < 1e-6);
+        // One read from its body (decision 970) is the project's type of that name only when it is that type exactly (its frame, its
+        // way of opening, its parts); any other, by its name and size, as before.
+        var existing = fill.Fit != null ? null : edit.Model.OfClass(cls).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && JoinerySpec.From(t.Attrs["spec"]) is { } s && Math.Abs(s.Width - w) < 1e-6 && Math.Abs(s.Height - h) < 1e-6);
         if (existing != null) { ctx.TypeIds[key] = existing.Id; return existing; }
         // No reveal finish of Lapin's: the file's opening is the hole through every layer as it draws it, its finishes cut
         // flush there; a reveal would widen the wall's hole by the finish and take the jambs' masonry (docs/spec-ifc.md).
@@ -599,6 +601,13 @@ public sealed class ForeignElements : IIfcRecognizer
                 };
             }
         }
+        if (fill.Fit != null)
+        {
+            var json = spec.ToJson().ToJsonString();
+            if (edit.Model.OfClass(cls).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && t.Attrs["spec"] is JsonObject ts
+                && JoinerySpec.From(ts) is { } s2 && (s2 with { Name = spec.Name, Mark = spec.Mark }).ToJson().ToJsonString() == json) is { } same)
+            { ctx.TypeIds[key] = same.Id; return same; }
+        }
         var type = Openings.CreateType(edit, spec);
         ctx.CreatedTypes.Add(type.Id);
         ctx.TypeIds[key] = type.Id;
@@ -627,6 +636,9 @@ public sealed class ForeignElements : IIfcRecognizer
             if (door && fit.Glass == null) infill = "solid";
         }
         else if (door) return null;
+        // How it opens, as the source says (decision 973), where that agrees with the body: a sash for every operation but fixed.
+        if (fit.Operation is { } said && (door ? Joinery.DoorOperations.Contains(said) : Joinery.WindowOperations.Contains(said) && (said == "fixed") == (fit.Sash == null)))
+            op = said;
         if (fit.Glass is { } g) sash = sash with { GlassThickness = g.Thickness, Glazing = null };
         // Its lining and architraves as the body has them (decision 972); the exterior is the wall's right.
         var details = (spec.Details ?? new JoineryDetails()) with
@@ -642,7 +654,8 @@ public sealed class ForeignElements : IIfcRecognizer
             Sash = sash,
             Columns = [1], Rows = [1],
             Panels = [new JoineryPanel(0, 0, op, Glazed: door && fit.Glass != null, Infill: infill)],
-            Hardware = new JoineryHardware("none"),
+            // A handle only where the source says it has one (its body's handle parts are left to the gate's hardware).
+            Hardware = fit.Handle == true ? null : new JoineryHardware("none"),
             Profile = null,
         };
     }
