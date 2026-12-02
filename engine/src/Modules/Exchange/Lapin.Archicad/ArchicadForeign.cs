@@ -566,6 +566,100 @@ public static class ArchicadForeign
         return (new ForeignElement(id, "IfcFurniture", null, o.IdText is { Length: > 0 } idText ? idText : libPart, null, storeyId, [], null, [], libPart, null, null, null, new JsonObject(), Mesh: mesh), null);
     }
 
+    /// <summary>
+    /// A curtain wall as Lapin's (docs/plan-bim-bridge.md AC3, decision 979), from its frames and panels as Archicad details them: a
+    /// straight, plumb curtain wall's panels' plane is Lapin's axis, its grid the lines its vertical frames stand on (along) and its
+    /// horizontal frames lie on (up), the outer ones its boundary; its boundary frames, mullions and transoms each a section of their
+    /// own: width a1 + a2 (centred on its line), depth b1 + b2, standing off the panels' plane as Archicad's (b1 towards the frame's
+    /// orientation, b2 away), the panels running into each as deep as its panel connection hole. Lapin's edge members lie inside its
+    /// extent, so the axis runs half a boundary frame past Archicad's end lines and the base and top likewise. Null, with why, for a
+    /// curtain wall Lapin's cannot be (curved or polygonal, slanted, frames of an uneven width, no frames given).
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) CurtainWall(ArchicadModel m, ArchicadElement cw, string id, string storeyId, double storeyLevel, Vec3 shift)
+    {
+        var d = cw.Details;
+        if (d["referenceLine"] is not JsonArray { Count: 2 } rl) return (null, "a curtain wall along more than one straight segment (in a later stage)");
+        if (Math.Abs(N(d, "angle", 90) - 90) > 1e-6) return (null, "a slanted curtain wall (in a later stage)");
+        var r0 = P(rl[0]!) + shift.Xy;
+        var r1 = P(rl[1]!) + shift.Xy;
+        var dir = (r1 - r0).Normalized();
+        var length = (r1 - r0).Length;
+        var left = new Vec2(-dir.Y, dir.X);
+        // Its frames: on its line (within its depth across, its length along), within its height.
+        var height = N(d, "height");
+        var z0 = N(d, "zCoordinate");
+        static Vec3 V3(JsonNode? n) => new(Json.Number(n?["x"]) ?? 0, Json.Number(n?["y"]) ?? 0, Json.Number(n?["z"]) ?? 0);
+        var frames = new List<(Vec3 A, Vec3 B, Vec2 O, JsonObject C, double Hole, string Kind)>();
+        foreach (var sub in m.Subelements.Where(x => x.Type == "CurtainWallFrame"))
+        {
+            var fd = sub.Details;
+            var (a, b) = (V3(fd["begCoordinate"]) + shift, V3(fd["endCoordinate"]) + shift);
+            double Along(Vec3 p) => Vec2.Dot(p.Xy - r0, dir);
+            double Across(Vec3 p) => Vec2.Dot(p.Xy - r0, left);
+            if (Math.Abs(Across(a)) > 1 || Math.Abs(Across(b)) > 1 || Along(a) < -0.01 || Along(a) > length + 0.01 || Along(b) < -0.01 || Along(b) > length + 0.01) continue;
+            if (Math.Min(a.Z, b.Z) - shift.Z < z0 - 0.01 || Math.Max(a.Z, b.Z) - shift.Z > z0 + height + 0.01) continue;
+            if (fd["frameContour"] is not JsonObject contour) continue;
+            var ov = V3(fd["orientationVector"]).Xy;
+            var vertical = Math.Abs(a.Z - b.Z) > 1e-6 && (a.Xy - b.Xy).Length < 1e-6;
+            var kind = (string?)fd["type"] == "Boundary" ? "boundary" : vertical ? "mullion" : "transom";
+            frames.Add((a, b, ov, contour, Json.Number(fd["panelConnectionHole"]?["d"]) ?? 0, kind));
+        }
+        if (frames.Count == 0) return (null, "a curtain wall whose frames Archicad did not give");
+        // The panels' plane: where the frames' lines lie across.
+        var plane = frames.Average(f => Vec2.Dot(f.A.Xy - r0, left));
+        if (frames.Any(f => Math.Abs(Vec2.Dot(f.A.Xy - r0, left) - plane) > 1e-4 || Math.Abs(Vec2.Dot(f.B.Xy - r0, left) - plane) > 1e-4))
+            return (null, "a curtain wall whose frames do not stand in one plane");
+        // Each kind's section (the first frame of the kind): width, depth, its centre out of the building (Lapin's: the axis's right), its panels' hold.
+        var outward = -left;
+        // As Lapin's curtain wall spec writes a section (Lapin.Architecture's CurtainSection): {width, depth, offset, engage}.
+        JsonObject? Section(string kind)
+        {
+            if (frames.FirstOrDefault(f => f.Kind == kind) is not { C: not null } f) return null;
+            double C(string k) => Json.Number(f.C[k]) ?? 0;
+            if (Math.Abs(C("a1") - C("a2")) > 1e-6) return null;
+            var s = Vec2.Dot(f.O, outward) >= 0 ? 1 : -1;
+            return new JsonObject
+            {
+                ["width"] = Math.Round(C("a1") + C("a2"), 6), ["depth"] = Math.Round(C("b1") + C("b2"), 6),
+                ["offset"] = Math.Round(s * (C("b1") - C("b2")) / 2, 6), ["engage"] = Math.Round(f.Hole, 6),
+            };
+        }
+        if (Section("boundary") is not { } boundary) return (null, "a curtain wall without boundary frames, or with frames of an uneven width");
+        var mullion = Section("mullion") ?? (JsonObject)boundary.DeepClone();
+        var transom = Section("transom") ?? (JsonObject)boundary.DeepClone();
+        var half = (double)boundary["width"]! / 2;
+        // Its grid: the vertical frames' lines along, the horizontal frames' heights up, the outer ones its ends.
+        var ts = frames.Where(f => (f.A.Xy - f.B.Xy).Length < 1e-6).Select(f => Math.Round(Vec2.Dot(f.A.Xy - r0, dir), 5)).Distinct().Order().ToList();
+        var zs = frames.Where(f => Math.Abs(f.A.Z - f.B.Z) < 1e-6).Select(f => Math.Round(f.A.Z - shift.Z, 5)).Distinct().Order().ToList();
+        if (ts.Count < 2 || zs.Count < 2) return (null, "a curtain wall without frames at both its ends, its bottom and its top");
+        var (t0, t1, zb, zt) = (ts[0] - half, ts[^1] + half, zs[0] - half, zs[^1] + half);
+        var spec = new JsonObject
+        {
+            ["u"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. ts.Skip(1).SkipLast(1).Select(t => (JsonNode)Math.Round(t - t0, 6))]) },
+            ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. zs.Skip(1).SkipLast(1).Select(z => (JsonNode)Math.Round(z - zb, 6))]) },
+            ["mullion"] = mullion, ["transom"] = transom, ["boundary"] = boundary, ["edge"] = true,
+            ["panel"] = new JsonObject { ["thickness"] = PanelThickness(cw) ?? 0.024, ["kind"] = "glass" },
+        };
+        var origin = r0 + left * plane;
+        var intent = new JsonObject
+        {
+            ["kind"] = "curtainWall", ["spec"] = spec,
+            ["start"] = new JsonArray((origin + dir * t0).X, (origin + dir * t0).Y), ["end"] = new JsonArray((origin + dir * t1).X, (origin + dir * t1).Y),
+            ["base"] = Math.Round(storeyLevel + zb + shift.Z, 6), ["height"] = Math.Round(zt - zb, 6),
+        };
+        return (new ForeignElement(id, "IfcCurtainWall", null, cw.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, null, new JsonObject(), Intent: intent), null);
+    }
+
+    /// <summary>A curtain wall's panels' thickness: its thinnest bodies' across its line (Archicad's panels), null when none reads.</summary>
+    static double? PanelThickness(ArchicadElement cw)
+    {
+        if (cw.Details["referenceLine"] is not JsonArray { Count: 2 } rl) return null;
+        var dir = (P(rl[1]!) - P(rl[0]!)).Normalized();
+        var left = new Vec2(-dir.Y, dir.X);
+        var across = cw.Bodies.Where(b => b.Vertices.Count > 0).Select(b => b.Vertices.Max(v => Vec2.Dot(v.Xy, left)) - b.Vertices.Min(v => Vec2.Dot(v.Xy, left))).Where(x => x > 1e-4).ToList();
+        return across.Count == 0 ? null : Math.Round(across.Min(), 6);
+    }
+
     /// <summary>The intersection of two lines in plan (each a point and a direction); null when they are parallel.</summary>
     static Vec2? Meet(Vec2 a, Vec2 da, Vec2 b, Vec2 db)
     {

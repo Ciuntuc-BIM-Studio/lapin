@@ -72,7 +72,11 @@ public sealed record CurtainGrid(string Mode, int Count = 1, double Spacing = 1.
 /// the library profile it was made of (a section's JSON, decision 417): its body takes that profile's real outline, its x across
 /// the member, its y out of the building; its width and depth are then the profile's.
 /// </summary>
-public readonly record struct CurtainSection(double Width, double Depth, JsonObject? Profile = null, MemberPlace? Place = null);
+/// <para>
+/// <see cref="Offset"/> (decision 979): a plain member's centre across the wall, + out of the building (Archicad's frames stand off the
+/// panels' plane); <see cref="Engage"/>: how far the panels run into it (Archicad's panel connection hole). Both 0: as before.
+/// </para>
+public readonly record struct CurtainSection(double Width, double Depth, JsonObject? Profile = null, MemberPlace? Place = null, double Offset = 0, double Engage = 0);
 
 /// <summary>
 /// How a member's profile sits on its member (report #128): turned (degrees, counter-clockwise, in the profile's own x across the
@@ -132,7 +136,10 @@ public sealed record MemberPlace(double Rotate = 0, bool Mirror = false, string 
 
 /// <summary>What a curtain wall type holds: its grid, its members and panels, their colours.</summary>
 public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mullion, CurtainSection Transom, bool Edge, double PanelThickness, string PanelKind,
-    string FrameColor, string GlassColor, string OpaqueColor, string? FrameMaterial = null, string? GlassMaterial = null, string? OpaqueMaterial = null)
+    string FrameColor, string GlassColor, string OpaqueColor, string? FrameMaterial = null, string? GlassMaterial = null, string? OpaqueMaterial = null,
+    // The edge members' own section (decision 979: Archicad's boundary frames, wider and deeper than its mullions); null: the mullions'
+    // up the ends and the transoms' along the bottom and top, as before.
+    CurtainSection? Boundary = null)
 {
     public static readonly CurtainSpec Default = new(new CurtainGrid("max", Spacing: 1.5), new CurtainGrid("max", Spacing: 1.5),
         new CurtainSection(0.05, 0.15), new CurtainSection(0.05, 0.15), true, 0.024, "glass", "#3f3f46", "#9cc3e6", "#a1a1aa");
@@ -147,8 +154,9 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
             var place = s["place"] is JsonObject po && MemberPlace.From(po) is { IsDefault: false } mp ? mp : null;
             // A profile turned a quarter turn stands with its width and depth exchanged.
             var quarter = place != null && Math.Abs(Math.Abs(Math.Sin(place.Rotate * Math.PI / 180)) - 1) < 1e-9;
-            if (s["profile"] is JsonObject p && Json.Number(p["width"]) is { } pw && Json.Number(p["depth"]) is { } pd) return quarter ? new(pd, pw, p, place) : new(pw, pd, p, place);
-            return new(Json.Number(s["width"]) ?? f.Width, Json.Number(s["depth"]) ?? f.Depth, null, place);
+            var (off, engage) = (Json.Number(s["offset"]) ?? 0, Math.Max(0, Json.Number(s["engage"]) ?? 0));
+            if (s["profile"] is JsonObject p && Json.Number(p["width"]) is { } pw && Json.Number(p["depth"]) is { } pd) return quarter ? new(pd, pw, p, place, off, engage) : new(pw, pd, p, place, off, engage);
+            return new(Json.Number(s["width"]) ?? f.Width, Json.Number(s["depth"]) ?? f.Depth, null, place, off, engage);
         }
         static string Colour(JsonNode? x, string f) => HexColor.Read(x, f);
         static string? Named(JsonNode? x) => x is JsonValue v && v.TryGetValue<string>(out var t) && t.Trim().Length > 0 ? t.Trim() : null;
@@ -157,7 +165,8 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
             o["edge"] is JsonValue e && e.TryGetValue<bool>(out var edge) ? edge : d.Edge,
             Json.Number(panel?["thickness"]) ?? d.PanelThickness, (string?)panel?["kind"] is "glass" or "opaque" ? (string)panel!["kind"]! : d.PanelKind,
             Colour(o["frameColor"], d.FrameColor), Colour(o["glassColor"], d.GlassColor), Colour(o["opaqueColor"], d.OpaqueColor),
-            Named(o["frameMaterial"]), Named(o["glassMaterial"]), Named(o["opaqueMaterial"]));
+            Named(o["frameMaterial"]), Named(o["glassMaterial"]), Named(o["opaqueMaterial"]),
+            o["boundary"] is JsonObject bo ? Sec(bo, d.Mullion) : null);
     }
 
     public JsonObject ToJson() => WithMaterials(new()
@@ -175,6 +184,8 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
         var o = new JsonObject { ["width"] = s.Width, ["depth"] = s.Depth };
         if (s.Profile != null) o["profile"] = s.Profile.DeepClone();
         if (s.Place is { IsDefault: false } place) o["place"] = place.ToJson();
+        if (Math.Abs(s.Offset) > 1e-9) o["offset"] = Math.Round(s.Offset, 6);
+        if (s.Engage > 1e-9) o["engage"] = Math.Round(s.Engage, 6);
         return o;
     }
 
@@ -184,6 +195,7 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
         if (FrameMaterial != null) o["frameMaterial"] = FrameMaterial;
         if (GlassMaterial != null) o["glassMaterial"] = GlassMaterial;
         if (OpaqueMaterial != null) o["opaqueMaterial"] = OpaqueMaterial;
+        if (Boundary is { } b) o["boundary"] = SectionJson(b);
         return o;
     }
 
@@ -211,7 +223,8 @@ public sealed record CurtainLayout(IReadOnlyList<double> U, IReadOnlyList<double
 /// plane, (along the wall, up), which the rectangle only boxes. <c>Plain</c>: a piece round a curtain wall door (report #133),
 /// a plain box between <c>A0</c> and <c>A1</c> of its bay (a mullion there too), never a library profile.
 /// </summary>
-public readonly record struct CurtainPiece(string Role, string Key, int I0, int I1, double A0, double A1, double Z0, double Z1, double Depth, IReadOnlyList<Vec2>? Outline = null, bool Plain = false);
+public readonly record struct CurtainPiece(string Role, string Key, int I0, int I1, double A0, double A1, double Z0, double Z1, double Depth, IReadOnlyList<Vec2>? Outline = null, bool Plain = false,
+    double Offset = 0);
 
 /// <summary>
 /// Curtain walls (the old Lapin's configurator): an IfcCurtainWall drawn
@@ -495,6 +508,29 @@ public static class CurtainWalls
         return w.Id;
     }
 
+    /// <summary>
+    /// A curtain wall recognised from another program's (decision 979, Archicad): its type the project's of that spec exactly, else a
+    /// new one named after the source's; the wall along its axis, its base over its storey, its height; its GlobalId kept when free.
+    /// </summary>
+    public static string PlaceRecognised(IEdit edit, string storeyId, CurtainSpec spec, string? typeName, Vec2 s, Vec2 e, double height, double baseOffset, string? id)
+    {
+        var json = spec.ToJson().ToJsonString();
+        var type = edit.Model.OfClass(TypeClass).FirstOrDefault(t => SpecOf(edit.Model, t).ToJson().ToJsonString() == json);
+        if (type == null)
+        {
+            var name = typeName is { Length: > 0 } tn ? tn : $"Curtain wall {Numbering.Next(edit.Model.OfClass(TypeClass))}";
+            type = new Entity(edit.NewId(), TypeClass, name, new JsonObject { ["spec"] = spec.ToJson() }, "NOTDEFINED");
+            edit.Add(type);
+        }
+        var attrs = new JsonObject { ["start"] = new JsonArray(s.X, s.Y), ["end"] = new JsonArray(e.X, e.Y), ["height"] = Math.Round(height, 6), ["baseOffset"] = Math.Round(baseOffset, 6) };
+        var w = new Entity(id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId(), Class, type.Name, attrs, "NOTDEFINED");
+        CheckFits(spec, w);
+        edit.Add(w);
+        Spatial.Contain(edit, storeyId, w.Id);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, w.Id);
+        return w.Id;
+    }
+
     /// <summary>The project's first curtain wall type, made (the default) when it has none.</summary>
     public static Entity EnsureType(IEdit edit)
     {
@@ -565,27 +601,34 @@ public static class CurtainWalls
     {
         var u = spec.U.Lines(length).Prepend(0).Append(length).ToList();
         var v = spec.V.Lines(height).Prepend(0).Append(height).ToList();
-        var (mw, tw) = (spec.Mullion.Width, spec.Transom.Width);
+        // The members up each line along (mullions; the ends' the boundary's when the spec has one, decision 979) and across each
+        // level (transoms; the bottom's and top's likewise).
+        var b = spec.Boundary;
+        CurtainSection Up(int i) => b is { } bu && (i == 0 || i == u.Count - 1) ? bu : spec.Mullion;
+        CurtainSection Across(int j) => b is { } ba && (j == 0 || j == v.Count - 1) ? ba : spec.Transom;
         var pieces = new List<CurtainPiece>();
         // Half a member's reach on each side of a line (an edge member lies wholly inside).
-        double Left(int i) => i == 0 ? 0 : i == u.Count - 1 ? (spec.Edge ? mw : 0) : mw / 2;
-        double Right(int i) => i == u.Count - 1 ? 0 : i == 0 ? (spec.Edge ? mw : 0) : mw / 2;
-        double Below(int j) => j == 0 ? 0 : j == v.Count - 1 ? (spec.Edge ? tw : 0) : tw / 2;
-        double Above(int j) => j == v.Count - 1 ? 0 : j == 0 ? (spec.Edge ? tw : 0) : tw / 2;
+        double Left(int i) => i == 0 ? 0 : i == u.Count - 1 ? (spec.Edge ? Up(i).Width : 0) : Up(i).Width / 2;
+        double Right(int i) => i == u.Count - 1 ? 0 : i == 0 ? (spec.Edge ? Up(i).Width : 0) : Up(i).Width / 2;
+        double Below(int j) => j == 0 ? 0 : j == v.Count - 1 ? (spec.Edge ? Across(j).Width : 0) : Across(j).Width / 2;
+        double Above(int j) => j == v.Count - 1 ? 0 : j == 0 ? (spec.Edge ? Across(j).Width : 0) : Across(j).Width / 2;
+        // How far a panel runs into the member at a line (no member, nothing).
+        double EngU(int i) => (i == 0 || i == u.Count - 1) && !spec.Edge ? 0 : Up(i).Engage;
+        double EngV(int j) => (j == 0 || j == v.Count - 1) && !spec.Edge ? 0 : Across(j).Engage;
         for (var i = 0; i < u.Count; i++)
         {
             if ((i == 0 || i == u.Count - 1) && !spec.Edge) continue;
-            pieces.Add(new CurtainPiece("mullion", $"mullion:{i}", i, i, Left(i), Right(i), 0, height, spec.Mullion.Depth));
+            pieces.Add(new CurtainPiece("mullion", $"mullion:{i}", i, i, Left(i), Right(i), 0, height, Up(i).Depth, Offset: Up(i).Offset));
         }
         for (var i = 0; i + 1 < u.Count; i++)
         {
             for (var j = 0; j < v.Count; j++)
             {
                 if ((j == 0 || j == v.Count - 1) && !spec.Edge) continue;
-                pieces.Add(new CurtainPiece("transom", $"transom:{i}:{j}", i, i + 1, Right(i), Left(i + 1), v[j] - Below(j), v[j] + Above(j), spec.Transom.Depth));
+                pieces.Add(new CurtainPiece("transom", $"transom:{i}:{j}", i, i + 1, Right(i), Left(i + 1), v[j] - Below(j), v[j] + Above(j), Across(j).Depth, Offset: Across(j).Offset));
             }
             for (var j = 0; j + 1 < v.Count; j++)
-                pieces.Add(new CurtainPiece("panel", $"panel:{i}:{j}", i, i + 1, Right(i), Left(i + 1), v[j] + Above(j), v[j + 1] - Below(j + 1), spec.PanelThickness));
+                pieces.Add(new CurtainPiece("panel", $"panel:{i}:{j}", i, i + 1, Right(i) - EngU(i), Left(i + 1) - EngU(i + 1), v[j] + Above(j) - EngV(j), v[j + 1] - Below(j + 1) + EngV(j + 1), spec.PanelThickness));
         }
         return new CurtainLayout(u, v, pieces);
     }
@@ -746,7 +789,7 @@ public static class CurtainWalls
     /// straight along its bay's chord; <paramref name="depth"/> across the wall (null: the piece's own), its centre
     /// <paramref name="offset"/> out of the building.
     /// </summary>
-    static Vec2[] Footprint(PathCurve c, CurtainLayout l, CurtainPiece p, double? depth = null, double offset = 0)
+    static Vec2[] Footprint(PathCurve c, CurtainLayout l, CurtainPiece p, double? depth = null, double? offset = null)
     {
         Vec2 a, d;
         double x0, x1;
@@ -763,7 +806,7 @@ public static class CurtainWalls
             (x0, x1) = (p.A0, (pb - pa).Length - p.A1);
         }
         var n = d.Perp * ((depth ?? p.Depth) / 2);
-        a -= d.Perp * offset;
+        a -= d.Perp * (offset ?? p.Offset);
         return [a + d * x0 - n, a + d * x1 - n, a + d * x1 + n, a + d * x0 + n];
     }
 

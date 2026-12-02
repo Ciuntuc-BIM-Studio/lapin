@@ -19,7 +19,7 @@ public sealed class ForeignElements : IIfcRecognizer
 {
     const double MinThickness = 0.01, MaxThickness = 1.2, MinSlabThickness = 0.03, MaxSlabThickness = 1.5;
 
-    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof;
+    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class;
 
     public string? Recognize(IEdit edit, ForeignElement e, RecognitionContext ctx) => e.IfcClass switch
     {
@@ -27,8 +27,30 @@ public sealed class ForeignElements : IIfcRecognizer
         IfcClass.Slab => Slab(edit, e, ctx),
         IfcClass.Space => Room(edit, e, ctx),
         IfcClass.Roof => Roofs.ForeignRoofs.Recognize(edit, e, ctx),
+        CurtainWalls.Class => CurtainWall(edit, e, ctx),
         _ => null,
     };
+
+    /// <summary>
+    /// A curtain wall its program describes (decision 979, Archicad: <see cref="ForeignElement.Intent"/> <c>{kind: "curtainWall", spec,
+    /// start, end, base, height}</c>, the axis in the panels' plane, the spec its grid, members and panels): Lapin's curtain wall of that spec.
+    /// One only its body describes stays the reference it is.
+    /// </summary>
+    static string? CurtainWall(IEdit edit, ForeignElement e, RecognitionContext ctx)
+    {
+        if (e.Intent is not { } it || (string?)it["kind"] != "curtainWall" || it["spec"] is not JsonObject sj) { ctx.Skip("a curtain wall only its body describes"); return null; }
+        static Vec2 P(JsonNode? n) => n is JsonArray { Count: 2 } a ? new Vec2(Json.Number(a[0]) ?? 0, Json.Number(a[1]) ?? 0) : default;
+        var spec = CurtainSpec.From(sj);
+        if (spec.Problem() is { } problem) { ctx.Skip($"a curtain wall Lapin cannot make so ({problem.TrimEnd('.')})"); return null; }
+        var storey = edit.Model.Get(e.StoreyId);
+        if (storey == null) { ctx.Skip("a curtain wall without a storey"); return null; }
+        try
+        {
+            return CurtainWalls.PlaceRecognised(edit, storey.Id, spec, e.TypeName, P(it["start"]), P(it["end"]), Json.Number(it["height"]) ?? 0,
+                (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), e.GlobalId);
+        }
+        catch (CommandException ex) { ctx.Skip($"a curtain wall Lapin cannot make so ({ex.Message.TrimEnd('.')})"); return null; }
+    }
 
     // ─── Rooms ────────────────────────────────────────────────────────────────
 

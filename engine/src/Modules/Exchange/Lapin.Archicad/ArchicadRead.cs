@@ -15,6 +15,9 @@ public sealed record ArchicadBody(IReadOnlyList<Vec3> Vertices, IReadOnlyList<Ar
 
 public sealed record ArchicadFace(int[] Outer, int[][] Holes, string? Surface);
 
+/// <summary>A part of a hierarchical element whose details a translation reads (a curtain wall's frame or panel, decision 979).</summary>
+public sealed record ArchicadSubelement(string Guid, string Type, JsonObject Details);
+
 /// <summary>A surface attribute: its name, its colour (#rrggbb) and how much light it lets through (0–1).</summary>
 public sealed record ArchicadSurface(string Name, string Color, double Transparency);
 
@@ -75,6 +78,9 @@ public sealed record ArchicadModel(ArchicadSource Source, IReadOnlyList<Archicad
 
     /// <summary>Each building material's intersection priority (its <c>connPriority</c>, 0–999: where two elements meet, the higher cuts the lower), by guid.</summary>
     public IReadOnlyDictionary<string, int> MaterialPriorities { get; init; } = new Dictionary<string, int>();
+
+    /// <summary>The curtain walls' frames and panels, with their details (decision 979); which wall each is of, their place says.</summary>
+    public IReadOnlyList<ArchicadSubelement> Subelements { get; init; } = [];
 
     /// <summary>The stories' IFC ids, sorted: what tells this Archicad project from another when its name does not (an untitled one).</summary>
     public IReadOnlyList<string> StoryIds => [.. Stories.Select(s => s.IfcId).OfType<string>().Order(StringComparer.Ordinal)];
@@ -154,9 +160,12 @@ public static class ArchicadRead
         }
         // The elements received: not a subelement (its owner brings its 3D), with details.
         var keep = new List<(string Guid, JsonObject Detail)>();
+        // A curtain wall's frames and panels (decision 979): their details kept, as its translation reads them.
+        var subelements = new List<ArchicadSubelement>();
         for (var i = 0; i < all.Count; i++)
         {
             if (details[i] is not JsonObject d || (string?)d["type"] is not { } type) { Skip("no details (an error)"); continue; }
+            if (type is "CurtainWallFrame" or "CurtainWallPanel" && d["details"] is JsonObject sd) subelements.Add(new(all[i], type, (JsonObject)sd.DeepClone()));
             if (Subelement(type)) { Skip("a part of another element (its owner brings it)"); continue; }
             keep.Add((all[i], d));
         }
@@ -291,6 +300,7 @@ public static class ArchicadRead
         return new ArchicadModel(source, stories, elements, composites, materials, surfaces, profiles, layers, zoneBoundaries, systems, toSurvey, skipped, notes, sw.Elapsed.TotalMilliseconds)
         {
             ProjectInfoFields = infoFields, GeoLocation = geo, Drawing = drawing, MaterialPriorities = priorities, Scope = scope == null ? null : all.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            Subelements = subelements,
         };
     }
 

@@ -228,6 +228,57 @@ public static class RecognitionFidelity
     }
 
     /// <summary>
+    /// A curtain wall measured by its parts (decision 979, as doors and windows are, decision 971): in the wall's frame (along
+    /// <paramref name="dir"/>, across it, up), its whole box; each of the file's panels (its thinnest bodies) against the native panel
+    /// standing where it does, box for box; each of the file's frames against the native member it lies in, the same across the wall
+    /// and as wide. How members meet (which runs through) is the program's own and not compared; the volume is said, not gated.
+    /// </summary>
+    public static FidelityCheck CheckCurtain(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, ElementGeometry? native, Vec2 dir, FidelityOptions o, string source = "ifc")
+    {
+        var fv = file.Where(m => m.T.Count > 0).ToList();
+        var np = (native?.Parts ?? []).Where(p => p.Solid.Faces.Length > 0).ToList();
+        if (fv.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the file gives it no body", null, source);
+        if (np.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the native element has no body", null, source);
+        var left = new Vec2(-dir.Y, dir.X);
+        (double U0, double U1, double N0, double N1, double Z0, double Z1) Box(IEnumerable<Vec3> vs)
+        {
+            var l = vs.ToList();
+            return (l.Min(v => Vec2.Dot(v.Xy, dir)), l.Max(v => Vec2.Dot(v.Xy, dir)), l.Min(v => Vec2.Dot(v.Xy, left)), l.Max(v => Vec2.Dot(v.Xy, left)), l.Min(v => v.Z), l.Max(v => v.Z));
+        }
+        double Off((double U0, double U1, double N0, double N1, double Z0, double Z1) a, (double U0, double U1, double N0, double N1, double Z0, double Z1) b) =>
+            new[] { a.U0 - b.U0, a.U1 - b.U1, a.N0 - b.N0, a.N1 - b.N1, a.Z0 - b.Z0, a.Z1 - b.Z1 }.Max(Math.Abs);
+        var fails = new List<string>();
+        var worst = 0.0;
+        void Note(double d, string what) { worst = Math.Max(worst, d); if (d * 1000 > o.Mm) fails.Add($"{what} {d * 1000:0.#} mm off"); }
+        Note(Off(Box(fv.SelectMany(m => m.V)), Box(np.SelectMany(p => p.Solid.Vertices))), "its box");
+        var fileBoxes = fv.Select(m => Box(m.V)).ToList();
+        var thin = fileBoxes.Min(b => b.N1 - b.N0);
+        var filePanels = fileBoxes.Where(b => b.N1 - b.N0 <= thin + 1e-4).OrderBy(b => b.U0 + b.U1).ThenBy(b => b.Z0 + b.Z1).ToList();
+        var nativePanels = np.Where(p => (p.Key ?? "").StartsWith("panel", StringComparison.Ordinal)).Select(p => Box(p.Solid.Vertices)).OrderBy(b => b.U0 + b.U1).ThenBy(b => b.Z0 + b.Z1).ToList();
+        if (filePanels.Count != nativePanels.Count) fails.Add($"{nativePanels.Count} panels where the file has {filePanels.Count}");
+        else for (var i = 0; i < filePanels.Count; i++) Note(Off(filePanels[i], nativePanels[i]), "a panel");
+        var nativeFrames = np.Where(p => !(p.Key ?? "").StartsWith("panel", StringComparison.Ordinal)).Select(p => Box(p.Solid.Vertices)).ToList();
+        foreach (var f in fileBoxes.Where(b => b.N1 - b.N0 > thin + 1e-4))
+        {
+            var (cu, cz) = ((f.U0 + f.U1) / 2, (f.Z0 + f.Z1) / 2);
+            var host = nativeFrames.Where(n => cu >= n.U0 - 1e-6 && cu <= n.U1 + 1e-6 && cz >= n.Z0 - 1e-6 && cz <= n.Z1 + 1e-6).ToList();
+            if (host.Count == 0) { fails.Add("a frame where it has no member"); continue; }
+            var upright = f.Z1 - f.Z0 > f.U1 - f.U0;
+            var best = host.Min(n => Math.Max(Math.Max(Math.Abs(f.N0 - n.N0), Math.Abs(f.N1 - n.N1)),
+                upright ? Math.Max(Math.Abs(f.U0 - n.U0), Math.Abs(f.U1 - n.U1)) : Math.Max(Math.Abs(f.Z0 - n.Z0), Math.Abs(f.Z1 - n.Z1))));
+            Note(best, "a frame");
+        }
+        var welded = fv.Select(m => m.Welded()).ToList();
+        var at = welded.SelectMany(m => m.V).Aggregate((a, b) => new Vec3(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Min(a.Z, b.Z)));
+        var fileVolume = welded.Sum(m => Math.Abs(SignedVolume(m, at)));
+        var nativeVolume = np.Select(p => MeshBuilder.FromSolid(p.Solid)).Sum(m => Math.Abs(SignedVolume(m, at)));
+        var pass = fails.Count == 0;
+        var said = $"measured by its parts (its box, its panels, its frames' sections and places; how its members meet is its program's own); volume {(fileVolume > 1e-9 ? $"{(nativeVolume - fileVolume) / fileVolume * 100:+0.##;-0.##} %" : "not read")}";
+        return new(id, ifcClass, cls, name, true, pass, null, worst * 1000, pass ? null : "parts", null, pass ? said : string.Join("; ", fails.Distinct()),
+            pass ? null : "a curtain wall whose panels or frames stand otherwise than the file's", source, FileVolume: fileVolume, NativeVolume: nativeVolume);
+    }
+
+    /// <summary>
     /// The native element measured against the file's body. <paramref name="clipped"/>: the file's body was cut by a boolean
     /// (a top under a roof or a slope), which says why the two differ when they do; <paramref name="joinedTo"/>: the elements it
     /// is joined to, for <see cref="Settle"/>.

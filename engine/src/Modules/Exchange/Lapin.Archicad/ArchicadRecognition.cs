@@ -40,7 +40,7 @@ public static class ArchicadRecognition
     /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
     /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
     /// </summary>
-    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object"];
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object", "CurtainWall"];
 
     /// <summary>
     /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
@@ -173,6 +173,8 @@ public static class ArchicadRecognition
                     case "Roof": built = ArchicadForeign.Roof(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     // An object (AC2, decision 975): a piece of the product's furniture of a model made from its body, where a module makes one.
                     case "Object": built = ArchicadForeign.Object(a, el, id, storeyId, shift); break;
+                    // A curtain wall (AC3, decision 979): Lapin's of its grid, frames and panels.
+                    case "CurtainWall": built = ArchicadForeign.CurtainWall(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                     default: built = ArchicadForeign.Zone(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                 }
                 if (built.fe is not { } fe)
@@ -254,6 +256,10 @@ public static class ArchicadRecognition
                 var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services));
                 // A curved wall: Archicad's facets and Lapin's chords are two facetings of the arc its intent describes (decision 955).
                 var facet = PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
+                // A curtain wall by its parts (decision 979): its members meet as Archicad's or Lapin's own do, not compared.
+                if (cls == "IfcCurtainWall" && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
+                    checks.Add(RecognitionFidelity.CheckCurtain(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (ce - cs).Normalized(), gate, source: "archicad"));
+                else
                 checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
                     source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet));
             }
