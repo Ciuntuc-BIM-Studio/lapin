@@ -262,15 +262,15 @@ public static class ArchicadRecognition
                 var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services));
                 // A curved wall: Archicad's facets and Lapin's chords are two facetings of the arc its intent describes (decision 955).
                 var facet = PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
-                // A morph turned about an upright axis (decision 987): its facets and Lapin's chords two facetings of one turn, as a curved wall's.
-                if (native.Str("operation") == "revolve" && Revolutions.Read([.. body.SelectMany(x => x.V)], [.. body.SelectMany((x, k) => x.T.Select(t => (t.A + body.Take(k).Sum(y => y.V.Count), t.B + body.Take(k).Sum(y => y.V.Count), t.C + body.Take(k).Sum(y => y.V.Count))))]) is { } rev)
-                    facet = RecognitionFidelity.ArcFacet(body, nativeMeshes, rev.Centre);
                 // A curtain wall by its parts (decision 979): its members meet as Archicad's or Lapin's own do, not compared.
                 if (cls == "IfcCurtainWall" && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
                     checks.Add(RecognitionFidelity.CheckCurtain(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (ce - cs).Normalized(), gate, source: "archicad"));
                 else if (cls == IfcClass.Stair && Json.Number(native.Attrs["rotation"]) is { } rot)
                     checks.Add(RecognitionFidelity.CheckStair(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services),
                         new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), gate, source: "archicad"));
+                // A morph turned about an axis (decisions 987, 990): measured in its axis's frame, its facets and Lapin's chords one turn.
+                else if (native.Str("operation") == "revolve" && RecognitionFidelity.RevolutionOf(body) is { } rev)
+                    checks.Add(RecognitionFidelity.CheckRevolution(id, cls, native.Class, native.Name, body, nativeMeshes, rev, gate, source: "archicad"));
                 else if (cls == "IfcRailing" && native.Attrs["points"] is System.Text.Json.Nodes.JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
                     checks.Add(RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad"));
                 else

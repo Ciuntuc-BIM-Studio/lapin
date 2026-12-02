@@ -3,11 +3,33 @@ using Lapin.Geometry;
 namespace Lapin.Platform;
 
 /// <summary>
-/// A solid of revolution about an upright axis as a faceted mesh gives it (an Archicad morph, decision 987): its axis in plan
-/// (<see cref="Centre"/>), its profile (<see cref="Profile"/>: a closed ring of points (radius, height) in the half plane, those on the
-/// axis at radius 0), how many facets it was turned in (<see cref="Segments"/>).
+/// A solid of revolution as a faceted mesh gives it (an Archicad morph, decisions 987, 990): its axis through <see cref="Origin"/> along
+/// <see cref="Axis"/> (upright, or tilted), <see cref="Radial"/> the direction its profile is read in (square to the axis, level when
+/// the axis is not upright), its profile (<see cref="Profile"/>: a closed ring of points (radius, distance along the axis from the
+/// origin) in the half plane, those on the axis at radius 0), how many facets it was turned in (<see cref="Segments"/>).
 /// </summary>
-public sealed record Revolution(Vec2 Centre, IReadOnlyList<Vec2> Profile, int Segments);
+public sealed record Revolution(Vec3 Origin, Vec3 Axis, Vec3 Radial, IReadOnlyList<Vec2> Profile, int Segments)
+{
+    /// <summary>Whether its axis stands upright.</summary>
+    public bool Upright => Axis.Z > 1 - 1e-9;
+
+    /// <summary>Its axis in plan (an upright one's).</summary>
+    public Vec2 Centre => Origin.Xy;
+
+    /// <summary>A profile point (radius, along) in the world.</summary>
+    public Vec3 World(Vec2 p) => Origin + Radial * p.X + Axis * p.Y;
+
+    /// <summary>The turn that stands its axis upright (about its origin), for measuring it as an upright one; the identity when it is.</summary>
+    public Func<Vec3, Vec3> ToUpright()
+    {
+        if (Upright) return v => v;
+        var k = Vec3.Cross(Axis, new Vec3(0, 0, 1)).Normalized();
+        var c = Vec3.Dot(Axis, new Vec3(0, 0, 1));
+        var sn = Math.Sqrt(Math.Max(0, 1 - c * c));
+        var o = Origin;
+        return v => { var p = v - o; return o + p * c + Vec3.Cross(k, p) * sn + k * (Vec3.Dot(k, p) * (1 - c)); };
+    }
+}
 
 public static class Revolutions
 {
@@ -24,6 +46,34 @@ public static class Revolutions
     /// </summary>
     public static Revolution? Read(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles)
     {
+        // Upright first, then square to each flat face (a cap, a revolution's end, faces its axis).
+        var tried = new List<Vec3> { new(0, 0, 1) };
+        // Its flat faces' directions, the largest first (a cap, an end), at most 64.
+        var areas = new List<(Vec3 N, double Area)>();
+        foreach (var (a, b, c) in triangles)
+        {
+            var n = Vec3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+            var area = n.Length / 2;
+            if (area < 1e-12) continue;
+            n = n.Normalized();
+            if (n.Z < -1e-9 || Math.Abs(n.Z) <= 1e-9 && (n.Y < -1e-9 || Math.Abs(n.Y) <= 1e-9 && n.X < 0)) n = -n;
+            var k = areas.FindIndex(x => (x.N - n).Length < 1e-6);
+            if (k < 0) areas.Add((n, area)); else areas[k] = (areas[k].N, areas[k].Area + area);
+        }
+        foreach (var (n, _) in areas.OrderByDescending(x => x.Area))
+        {
+            if (!tried.Any(t => (t - n).Length < 1e-6)) tried.Add(n);
+            if (tried.Count > 64) break;
+        }
+        foreach (var axis in tried) if (About(vertices, triangles, axis) is { } r) return r;
+        return null;
+    }
+
+    /// <summary>The revolution a closed mesh is about an axis along <paramref name="axis"/> (a unit vector), when it is one.</summary>
+    public static Revolution? About(IReadOnlyList<Vec3> vertices, IReadOnlyList<(int A, int B, int C)> triangles, Vec3 axis)
+    {
+        var radial = Math.Abs(axis.Z) > 1 - 1e-9 ? new Vec3(1, 0, 0) : Vec3.Cross(new Vec3(0, 0, 1), axis).Normalized();
+        var side = Vec3.Cross(axis, radial);
         // Welded by place.
         var key = new Dictionary<(long, long, long), int>();
         var pts = new List<Vec3>();
@@ -36,11 +86,19 @@ public static class Revolutions
             map[i] = j;
         }
         if (pts.Count < MinSegments + 2) return null;
-        // The axis: through the middle of the level with the most points (a ring's equal angles centre on it).
-        var levels = pts.GroupBy(p => Math.Round(p.Z, 5)).ToList();
+        // The axis: through the middle of the level (along it) with the most points (a ring's equal angles centre on it).
+        var levels = pts.GroupBy(p => Math.Round(Vec3.Dot(p, axis), 5)).ToList();
         var widest = levels.MaxBy(g => g.Count())!.ToList();
-        var centre = new Vec2(widest.Average(p => p.X), widest.Average(p => p.Y));
-        var polar = pts.Select(p => { var d = p.Xy - centre; return (R: d.Length, A: Math.Atan2(d.Y, d.X), p.Z); }).ToList();
+        var mid = new Vec3(widest.Average(p => p.X), widest.Average(p => p.Y), widest.Average(p => p.Z));
+        // The origin: on the axis, level with the world's origin along it (an upright one's at height 0, so its heights are the world's).
+        var origin = mid - axis * Vec3.Dot(mid, axis);
+        var polar = pts.Select(p =>
+        {
+            var q = p - origin;
+            var along = Vec3.Dot(q, axis);
+            var w = q - axis * along;
+            return (R: w.Length, A: Math.Atan2(Vec3.Dot(w, side), Vec3.Dot(w, radial)), Z: along);
+        }).ToList();
         var off = Enumerable.Range(0, pts.Count).Where(i => polar[i].R > Tol).ToList();
         if (off.Count == 0) return null;
         // The facets: profile points are the distinct (radius, height); each appears at n angles.
@@ -84,9 +142,9 @@ public static class Revolutions
         int Degree(int j) => links.Count(l => l.Item1 == j || l.Item2 == j);
         foreach (var j in Enumerable.Range(0, at.Count).Where(j => at[j].X > 0 && Degree(j) == 1).ToList()) Link(j, Node(new Vec2(0, at[j].Y)));
         // The axis points joined bottom to top where the profile leaves them open.
-        var axis = Enumerable.Range(0, at.Count).Where(j => at[j].X == 0).OrderBy(j => at[j].Y).ToList();
-        for (var k = 0; k + 1 < axis.Count; k++)
-            if (Degree(axis[k]) == 1 && Degree(axis[k + 1]) == 1) Link(axis[k], axis[k + 1]);
+        var onAxis2 = Enumerable.Range(0, at.Count).Where(j => at[j].X == 0).OrderBy(j => at[j].Y).ToList();
+        for (var k = 0; k + 1 < onAxis2.Count; k++)
+            if (Degree(onAxis2[k]) == 1 && Degree(onAxis2[k + 1]) == 1) Link(onAxis2[k], onAxis2[k + 1]);
         if (at.Count < 3 || Enumerable.Range(0, at.Count).Any(j => Degree(j) != 2)) return null;
         // One ring through every point.
         var ring = new List<Vec2>();
@@ -98,6 +156,6 @@ public static class Revolutions
             (prev, cur) = (cur, next);
         } while (cur != 0 && ring.Count <= at.Count);
         if (ring.Count != at.Count || Math.Abs(Polygon2.SignedArea(ring)) < 1e-9) return null;
-        return new Revolution(centre, ring, n);
+        return new Revolution(origin, axis, radial, ring, n);
     }
 }

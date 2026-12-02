@@ -141,22 +141,26 @@ public sealed class ForeignSolids : IIfcRecognizer
     }
 
     /// <summary>
-    /// A revolution about an upright axis as Studio's (decision 987): its profile drawn as a closed polyline (role <c>profile</c>) and its
-    /// axis as a line (role <c>axis</c>) on a reference plane through the axis, along x, of its own (named after the element, marked
+    /// A revolution as Studio's (decisions 987, 990): its profile drawn as a closed polyline (role <c>profile</c>) and its
+    /// axis as a line (role <c>axis</c>) on a reference plane through the axis (upright or tilted), along the profile's radius, of its own (named after the element, marked
     /// with <see cref="SketchesKey"/> as the storey's), the solid turned a whole turn; Lapin turns it by its own chords, the gate allowing
     /// the source's facets as a curved wall's (decision 955).
     /// </summary>
     static JsonObject? SketchRevolution(IEdit edit, Revolution rev, string owner, string name, Entity storey)
     {
-        var level = storey.Num("elevation");
-        // A vertical plane through the axis along x: bearing -90° turns its x to the world's x, its y up.
+        // A plane through the axis, along its profile's radius: its normal square to both.
+        var normal = Vec3.Cross(rev.Radial, rev.Axis).Normalized();
+        var (lo, hi) = (rev.Profile.Min(p => p.Y), rev.Profile.Max(p => p.Y));
+        var at = rev.World(new Vec2(0, lo));
         var view = new Entity(edit.NewId(), Views.Class, $"Sketch – {name}", new JsonObject
         {
-            ["kind"] = RefPlanes.Kind, ["scale"] = 50, ["x"] = R(rev.Centre.X), ["y"] = R(rev.Centre.Y), ["z"] = R(level), ["bearing"] = -90, ["tilt"] = 0, ["spin"] = 0,
+            ["kind"] = RefPlanes.Kind, ["scale"] = 50, ["x"] = R(at.X), ["y"] = R(at.Y), ["z"] = R(at.Z),
+            ["bearing"] = R(Math.Atan2(normal.Y, normal.X) * 180 / Math.PI), ["tilt"] = R(Math.Asin(Math.Clamp(normal.Z, -1, 1)) * 180 / Math.PI), ["spin"] = 0,
             [SketchesKey] = storey.Id, [ForeignMesh.SketchOfKey] = owner,
         });
         edit.Add(view);
-        if (Sketches.PlaneOf(edit.Model, view) is not { } plane || Math.Abs(plane.Up.Z - 1) > 1e-9 || Math.Abs(plane.Right.X - 1) > 1e-9) { edit.Remove(view.Id); return null; }
+        if (Sketches.PlaneOf(edit.Model, view) is not { } plane || Math.Abs(Math.Abs(Vec3.Dot(plane.Normal, normal)) - 1) > 1e-9) { edit.Remove(view.Id); return null; }
+        JsonArray Local(Vec2 p) { var d = rev.World(p) - plane.Origin; return new JsonArray(R(Vec3.Dot(d, plane.Right)), R(Vec3.Dot(d, plane.Up))); }
         Entity Draw(JsonObject shape, string role, string word)
         {
             var d = new Entity(edit.NewId(), IfcClass.Annotation, Drafts.UniqueName(edit.Model, view.Id, word),
@@ -164,13 +168,8 @@ public sealed class ForeignSolids : IIfcRecognizer
             edit.Add(d);
             return d;
         }
-        // The profile's heights over the plane's origin (the storey's level).
-        var profile = Draw(new JsonObject
-        {
-            ["type"] = "polyline", ["pts"] = new JsonArray([.. rev.Profile.Select(p => (JsonNode)new JsonArray(R(p.X), R(p.Y - level)))]), ["closed"] = true,
-        }, "profile", "Profile");
-        var (lo, hi) = (rev.Profile.Min(p => p.Y) - level, rev.Profile.Max(p => p.Y) - level);
-        var axis = Draw(new JsonObject { ["type"] = "line", ["a"] = new JsonArray(0, R(lo)), ["b"] = new JsonArray(0, R(hi)) }, "axis", "Axis");
+        var profile = Draw(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray([.. rev.Profile.Select(p => (JsonNode)Local(p))]), ["closed"] = true }, "profile", "Profile");
+        var axis = Draw(new JsonObject { ["type"] = "line", ["a"] = Local(new Vec2(0, lo)), ["b"] = Local(new Vec2(0, hi)) }, "axis", "Axis");
         return new JsonObject { ["operation"] = "revolve", ["profile"] = profile.Id, ["guide"] = axis.Id, ["angle"] = 360 };
     }
 
@@ -183,12 +182,20 @@ public sealed class ForeignSolids : IIfcRecognizer
     static Prism? ReadPrism(List<Vec3> verts, List<(int A, int B, int C)> tris)
     {
         var tried = new List<Vec3> { new(0, 0, 1) };
+        // Its flat faces' directions, the largest first (a cap, an end), at most 64.
+        var areas = new List<(Vec3 N, double Area)>();
         foreach (var (a, b, c) in tris)
         {
             var n = Vec3.Cross(verts[b] - verts[a], verts[c] - verts[a]);
-            if (n.Length < 1e-12) continue;
+            var area = n.Length / 2;
+            if (area < 1e-12) continue;
             n = n.Normalized();
             if (n.Z < -1e-9 || Math.Abs(n.Z) <= 1e-9 && (n.Y < -1e-9 || Math.Abs(n.Y) <= 1e-9 && n.X < 0)) n = -n;
+            var k = areas.FindIndex(x => (x.N - n).Length < 1e-6);
+            if (k < 0) areas.Add((n, area)); else areas[k] = (areas[k].N, areas[k].Area + area);
+        }
+        foreach (var (n, _) in areas.OrderByDescending(x => x.Area))
+        {
             if (!tried.Any(t => (t - n).Length < 1e-6)) tried.Add(n);
             if (tried.Count > 64) break;
         }

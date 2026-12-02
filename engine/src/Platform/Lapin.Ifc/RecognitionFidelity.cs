@@ -379,6 +379,29 @@ public static class RecognitionFidelity
             pass ? null : "a railing whose rails, posts or balusters stand otherwise than the file's", source, FileVolume: fileVolume, NativeVolume: nativeVolume);
     }
 
+    /// <summary>The revolution a body is (its meshes together), when it is one (<see cref="Revolutions.Read"/>).</summary>
+    public static Revolution? RevolutionOf(IReadOnlyList<MeshBuilder> body)
+    {
+        var v = new List<Vec3>();
+        var t = new List<(int, int, int)>();
+        foreach (var m in body) { var off = v.Count; v.AddRange(m.V); t.AddRange(m.T.Select(x => (x.A + off, x.B + off, x.C + off))); }
+        return t.Count == 0 ? null : Revolutions.Read(v, t);
+    }
+
+    /// <summary>
+    /// A solid turned about an axis (decisions 987, 990) measured as any element, in its axis's frame (both bodies turned so its axis
+    /// stands upright): the file's facets and Lapin's chords two facetings of one turn, allowed in plan as a curved wall's
+    /// (<see cref="ArcFacet"/>, decision 955); its volume within the gate's share.
+    /// </summary>
+    public static FidelityCheck CheckRevolution(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native,
+        Revolution rev, FidelityOptions o, string source = "ifc")
+    {
+        var turn = rev.ToUpright();
+        List<MeshBuilder> Turned(IReadOnlyList<MeshBuilder> ms) => [.. ms.Select(m => { var b = new MeshBuilder(); foreach (var p in m.V) b.V.Add(turn(p)); b.T.AddRange(m.T); return b; })];
+        var (f, n) = (Turned(file), Turned(native));
+        return Check(id, ifcClass, cls, name, f, n, o, source: source, facet: ArcFacet(f, n, rev.Origin.Xy));
+    }
+
     /// <summary>
     /// The native element measured against the file's body. <paramref name="clipped"/>: the file's body was cut by a boolean
     /// (a top under a roof or a slope), which says why the two differ when they do; <paramref name="joinedTo"/>: the elements it
