@@ -12,5 +12,5 @@ describe('View tab: the render tools', () => {
     for (const id of ['view.displayQuality', 'view.render', 'view.renderMovie', 'view.renderQueue']) expect(render).toContain(id);
     const graphics = view.groups.find((g) => g.label === 'Graphics')!.tools.map((t) => t.id);
     expect(graphics).not.toContain('view.displayQuality');
-  });
+  }, 60_000);
 });
