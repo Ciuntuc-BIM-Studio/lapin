@@ -82,10 +82,10 @@ public static class Images
     /// <summary>The file's bytes.</summary>
     public static byte[] Bytes(Entity image) => Convert.FromBase64String(image.Str("data") ?? "");
 
-    /// <summary>The attributes an entity names an image by: a material's maps (<see cref="MaterialKeys"/>), an orthophoto's or an entourage kind's <c>image</c>.</summary>
-    static readonly string[] Uses = [.. MaterialKeys, "image"];
+    /// <summary>The attributes an entity names an image by: a material's maps (<see cref="MaterialKeys"/>), an orthophoto's or an entourage kind's <c>image</c>, the project's sky and landscape (<see cref="SkyScene.ImageKeys"/>).</summary>
+    static readonly string[] Uses = [.. MaterialKeys, "image", .. SkyScene.ImageKeys];
 
-    /// <summary>Removes the image when nothing refers to it (but <paramref name="except"/>, the one changing): no material, orthophoto or entourage kind.</summary>
+    /// <summary>Removes the image when nothing refers to it (but <paramref name="except"/>, the one changing): no material, orthophoto, entourage kind, sky or landscape.</summary>
     public static void DropIfUnused(ICommandContext ctx, string? imageId, string except)
     {
         if (imageId == null || ctx.Model.Get(imageId) is not { Class: Class }) return;
