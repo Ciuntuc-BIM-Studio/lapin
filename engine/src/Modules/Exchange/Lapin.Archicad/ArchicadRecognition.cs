@@ -40,7 +40,7 @@ public static class ArchicadRecognition
     /// The types offered natively, in the order they are offered: slabs first (so a wall is measured with the slabs about it
     /// native), then walls with their doors and windows, columns, beams, zones, roofs (A4).
     /// </summary>
-    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof"];
+    public static readonly string[] Offered = ["Slab", "Wall", "Column", "Beam", "Zone", "Roof", "Object"];
 
     /// <summary>
     /// Why a stair stays a reference (A4, measured on the demo model's stair: 45 bodies, 715 faces): Lapin's stair configurator
@@ -171,6 +171,8 @@ public static class ArchicadRecognition
                         if (built.fe == null && !ArchicadForeign.Basic(el.Details)) { fromBodies.Add(id); continue; }
                         break;
                     case "Roof": built = ArchicadForeign.Roof(a, el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
+                    // An object (AC2, decision 975): a piece of the product's furniture of a model made from its body, where a module makes one.
+                    case "Object": built = ArchicadForeign.Object(a, el, id, storeyId, shift); break;
                     default: built = ArchicadForeign.Zone(el, id, storeyId, a.Story(el.Floor)?.Level ?? level - shift.Z, shift); break;
                 }
                 if (built.fe is not { } fe)

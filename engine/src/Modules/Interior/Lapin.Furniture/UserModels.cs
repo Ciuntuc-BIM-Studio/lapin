@@ -150,6 +150,28 @@ public static class UserModels
         edit.Add(new Entity(edit.NewId(), Class, name, attrs));
     }
 
+    /// <summary>
+    /// The project's model made from a foreign element's mesh (decision 975), found by the shape's key it keeps (<c>sourceKey</c>), else
+    /// added: its GLB written from the pieces, its natural size their extent, each piece a slot of the body, the licence the source's.
+    /// </summary>
+    public static Entity FromMesh(IEdit edit, string name, string key, byte[] glb, double[] natural, IEnumerable<string> slots, string licence, string? source)
+    {
+        if (edit.Model.OfClass(Class).FirstOrDefault(x => x.Str("sourceKey") == key) is { } known) { Register(known); return known; }
+        var attrs = new JsonObject
+        {
+            ["glb"] = Convert.ToBase64String(glb), ["natural"] = new JsonArray([.. natural.Select(x => (JsonNode)Math.Round(x, 6))]),
+            ["slots"] = new JsonObject(slots.Distinct().Select(n => KeyValuePair.Create(n, (JsonNode?)"body"))),
+            ["licence"] = licence, ["group"] = "Imported",
+        };
+        if (source != null) attrs["source"] = source;
+        attrs["code"] = CodeOf((string)attrs["glb"]!, attrs);
+        attrs["sourceKey"] = key;
+        var e = new Entity(edit.NewId(), Class, name, attrs);
+        edit.Add(e);
+        Register(e);
+        return e;
+    }
+
     public static void Register(IModuleRegistry r)
     {
         r.Class(new(Class, "Furniture model", [], "#8a6a48", Kind: "resource"));
