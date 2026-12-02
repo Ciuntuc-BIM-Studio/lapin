@@ -7,10 +7,11 @@ namespace Lapin.Analysis.Design;
 
 /// <summary>
 /// The design checks' own values (docs/plan-fem.md §12.6): the project's on the IfcProject (<c>analysisDesign</c>: the timber's
-/// service class, the concrete cover, the bars' and stirrups' diameters, fyk, γc, γs, αcc, the steel's γM0, γM1, γM2, the masonry's
-/// mortar and γM, its seismic γM, the timber's deflection limits), and an element's on it (<c>analysisDesign</c>: the buckling length
-/// factors or lengths about each axis, the laterally unrestrained length, the service class, the span/depth system, the timber's
-/// deflection limits), set by <c>analysis.setDesign</c> (one undo step; null back to the default).
+/// service class, the concrete NDP profile, the cover, the bars' and stirrups' diameters, fyk, γc, γs, αcc, the steel's γM0,
+/// γM1, γM2, the masonry's mortar and γM, its seismic γM, the timber's deflection limits), and an element's on it
+/// (<c>analysisDesign</c>: the buckling length factors or lengths about each axis, the laterally unrestrained length, the
+/// service class, the span/depth system, the timber's deflection limits), set by <c>analysis.setDesign</c> (one undo step; null
+/// back to the default).
 /// </summary>
 public static class DesignSettings
 {
@@ -58,19 +59,23 @@ public static class DesignSettings
     /// <summary>A project's choice by name, or its default.</summary>
     public static string Choice(JsonObject? project, string key, string[] choices) => (string?)project?[key] is { } v && choices.Contains(v) ? v : choices[0];
 
-    /// <summary>The project's choices: a key, its choices (the first the default).</summary>
-    static readonly (string Key, string[] Choices, string What)[] ProjectChoices =
+    /// <summary>An element's choices (null: the project's).</summary>
+    static readonly ChoiceSpec[] ElementChoices =
     [
-        ("steelInteraction", SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
-        ("snowDuration", SnowDurations, "The snow's load duration for timber is short or medium."),
-        ("bucklingLengths", BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new("system", () => Systems, $"The system is one of {string.Join(", ", Systems)}."),
+        new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
     ];
 
-    /// <summary>An element's choices (null: the project's).</summary>
-    static readonly (string Key, string[] Choices, string What)[] ElementChoices =
+    /// <summary>A choice a project (or an element) may name: its key, its choices (read when asked, the first the default), and what a wrong one must be.</summary>
+    sealed record ChoiceSpec(string Key, Func<string[]> Choices, string What);
+
+    /// <summary>The project's choices: a key, its choices (the first the default).</summary>
+    static readonly ChoiceSpec[] ProjectChoices =
     [
-        ("system", Systems, $"The system is one of {string.Join(", ", Systems)}."),
-        ("bucklingLengths", BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new("steelInteraction", () => SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
+        new("snowDuration", () => SnowDurations, "The snow's load duration for timber is short or medium."),
+        new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)}."),
     ];
 
     /// <summary>Whether a member's checks take the lengths from αcr (§14.24): its own choice, else the project's.</summary>
@@ -93,10 +98,11 @@ public static class DesignSettings
         {
             foreach (var k in keys)
             {
-                if ((element ? ElementChoices : ProjectChoices).FirstOrDefault(x => x.Key == k) is { Key: not null } pc)
+                if ((element ? ElementChoices : ProjectChoices).FirstOrDefault(x => x.Key == k) is { } pc)
                 {
+                    var choices = pc.Choices();
                     if (a[k] is null) own.Remove(k);
-                    else if (a[k] is JsonValue jv && jv.TryGetValue<string>(out var s) && pc.Choices.Contains(s)) own[k] = s;
+                    else if (a[k] is JsonValue jv && jv.TryGetValue<string>(out var s) && choices.Contains(s)) own[k] = s;
                     else throw new CommandException(pc.What);
                     continue;
                 }
@@ -133,19 +139,25 @@ public static class DesignSettings
         return e.With(attrs: attrs);
     }
 
-    public static JsonObject ToJson(IModelView m) => new()
+    public static JsonObject ToJson(IModelView m)
     {
-        ["project"] = Project(m)?.DeepClone(), ["indicative"] = true,
-        ["defaults"] = new JsonObject
+        var project = Project(m);
+        var ndp = ConcreteNdp.Of(Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        return new JsonObject
         {
-            ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = "A", ["snowDuration"] = "short", ["bucklingLengths"] = "k",
-            ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = 1.5, ["gammaS"] = 1.15, ["alphaCc"] = 1.0,
-            ["gammaM0"] = SteelDesign.GammaM0, ["gammaM1"] = SteelDesign.GammaM1, ["gammaM2"] = SteelDesign.GammaM2,
-            ["timberInst"] = TimberDesign.InstLimit, ["timberFin"] = TimberDesign.FinLimit,
-        },
-        ["systems"] = new JsonArray(Systems.Select(s => (JsonNode)s).ToArray()),
-        ["steelInteraction"] = new JsonArray(SteelMethods.Select(s => (JsonNode)s).ToArray()),
-        ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
-        ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
-    };
+            ["project"] = project?.DeepClone(), ["indicative"] = true,
+            ["defaults"] = new JsonObject
+            {
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = "A", ["snowDuration"] = "short", ["bucklingLengths"] = "k",
+                ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
+                ["gammaM0"] = SteelDesign.GammaM0, ["gammaM1"] = SteelDesign.GammaM1, ["gammaM2"] = SteelDesign.GammaM2,
+                ["timberInst"] = TimberDesign.InstLimit, ["timberFin"] = TimberDesign.FinLimit,
+            },
+            ["systems"] = new JsonArray(Systems.Select(s => (JsonNode)s).ToArray()),
+            ["steelInteraction"] = new JsonArray(SteelMethods.Select(s => (JsonNode)s).ToArray()),
+            ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
+            ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
+            [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.Names.Select(s => (JsonNode)s).ToArray()),
+        };
+    }
 }

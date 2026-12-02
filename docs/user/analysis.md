@@ -123,7 +123,7 @@ After a run, the **Checks** section of the **Analysis results** dialog checks th
 
 ![The masonry walls of a storey](shots/analysis-walls.webp)
 
-**Design values.** The project's values (concrete cover, bars' and stirrups' diameters, fyk, the masonry's fvk0 and γM, the timber's service class, the **steel interaction** method and the **snow on timber** duration) are under **Design values of the project** in the Checks section; an element's own are in its properties (below). An empty field takes the default; each change is one undo step, and **Run again** checks with it.
+**Design values.** The project's values (concrete cover, bars' and stirrups' diameters, fyk, the masonry's fvk0 and γM, the timber's service class, the **steel interaction** method and the **snow on timber** duration) are under **Design values of the project** in the Checks section; an element's own are in its properties (below). An empty field takes the default; each change is one undo step, and **Run again** checks with it. The concrete checks take EN 1992-1-1's recommended national values; a project can name another profile through the scripting API (**analysis.setDesign**, `concreteNdp`), and the project's own γc, γs and αcc still win over the profile's. A project without one, or with a name Lapin does not know, takes the recommended values, so an older project opens unchanged.
 
 **Colours by utilisation.** **Colour the model by utilisation** (here, or **Utilisation** on the card over the 3D view) colours each checked bar, slab and wall from green (0) through yellow and orange (1) to red (over 1), and grey where nothing was checked; the plans of a storey show the same colours on its slabs and bars. The diagrams give way to them while it is on.
 
