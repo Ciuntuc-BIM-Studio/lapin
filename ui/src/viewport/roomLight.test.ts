@@ -226,8 +226,9 @@ describe('the glow', () => {
 
   it('keeps its settings, a bad one falling back', () => {
     expect(readLiveLight(null)).toEqual(LIVE_DEFAULT);
-    expect(LIVE_DEFAULT).toEqual({ glow: true, bounce: 'lamps' });
-    expect(readLiveLight({ glow: false, bounce: 'all' })).toEqual({ glow: false, bounce: 'all' });
+    expect(LIVE_DEFAULT).toEqual({ glow: true, bounce: 'lamps', vegetation: true });
+    expect(readLiveLight({ glow: false, bounce: 'all' })).toEqual({ glow: false, bounce: 'all', vegetation: true });
+    expect(readLiveLight({ vegetation: false }).vegetation).toBe(false);
     expect(readLiveLight({ glow: 'yes', bounce: 'sky' })).toEqual(LIVE_DEFAULT);
   });
 });
