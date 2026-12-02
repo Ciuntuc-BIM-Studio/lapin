@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
-import { useSunlight } from '../platform/sunlight';
+import { setSunlight, useSunlight } from '../platform/sunlight';
 import { doubleClickHandlers, pickable, pickHandlers } from '../platform/scope';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -40,6 +40,7 @@ import { useDiagramSettings } from './diagramProject';
 import { nightOf, Realism, sunColour, useCameraLook, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
+import type { Shot } from './cameraPath';
 import { fitSize, planTiles, stitch, TILE_MARGIN, TILE_SIDE, to16, viewOffsetOf } from './stillTiles';
 import { stillFileName } from './renderQueue';
 import type { PathTraceView, TraceLook, TraceSky } from './pathTraceView';
@@ -1259,11 +1260,20 @@ export function Viewport3D() {
      */
     const renderStill = async (job: StillJob): Promise<StillResult | null> => {
       if (!useRenderMode.getState().on) setRendering(true);
-      // Built again from what this view draws now (a queue has just changed the view).
-      traceDirtyAt = 1;
-      invalidate.current();
-      // The tracer loaded and its scene built (the first time Render is pressed it compiles its shaders).
-      for (let i = 0; i < 600 && (!tracer || !tracerScene || traceDirtyAt || tracer.compiling); i++) await new Promise((r) => setTimeout(r, 100));
+      // A camera of its own (a panorama's face, a frame of a video) and its own sun.
+      const shotCam = job.shot ? cameraOf(job.shot, job.width / job.height) : null;
+      if (job.sun !== undefined) setSunlight({ dir: job.sun });
+      if (job.same && tracer && tracerScene && !tracer.compiling) {
+        // Only the camera and the sun changed since the last picture: the model is not built again, the sky is laid out anew.
+        traceDirtyAt = 0;
+        tracer.setSky(traceSky());
+      } else {
+        // Built again from what this view draws now (a queue has just changed the view).
+        traceDirtyAt = 1;
+        invalidate.current();
+        // The tracer loaded and its scene built (the first time Render is pressed it compiles its shaders).
+        for (let i = 0; i < 600 && (!tracer || !tracerScene || traceDirtyAt || tracer.compiling); i++) await new Promise((r) => setTimeout(r, 100));
+      }
       const t = tracer;
       if (!t || !tracerScene) return null;
       const size = fitSize(job.width, job.height);
@@ -1292,7 +1302,7 @@ export function Viewport3D() {
           if (!reuse) {
             t.setSize({ width: piece.rw, height: piece.rh });
             t.setTiles(Math.max(2, Math.ceil(Math.sqrt((piece.rw * piece.rh) / 500_000))));
-            t.syncCamera(cam, dofOf(), size.width / size.height, tiled ? viewOffsetOf(piece, size.width, size.height) : null);
+            t.syncCamera(shotCam ?? cam, dofOf(), size.width / size.height, tiled ? viewOffsetOf(piece, size.width, size.height) : null);
             t.reset();
             const p0 = performance.now();
             // A time limit is shared by the pieces.
@@ -1341,6 +1351,7 @@ export function Viewport3D() {
           useRenderMode.setState({ phase: 'still', still: { ...size, progress: here(1) } });
         }
         useRenderMode.setState({ phase: 'denoising' });
+        if (job.raw) return { bytes: new Uint8Array(0), raw: picture as Uint8Array, width: size.width, height: size.height, format: job.format, meta: { project: projectTitle(useSession.getState().doc?.path), view: job.view, date: new Date().toISOString(), sun: sunText(), width: size.width, height: size.height, samples } };
         const meta: StillMeta = { project: projectTitle(useSession.getState().doc?.path), view: job.view, date: new Date().toISOString(), sun: sunText(), width: size.width, height: size.height, samples };
         let bytes: Uint8Array;
         if (canvas) {
@@ -1361,6 +1372,40 @@ export function Viewport3D() {
         useRenderMode.setState({ phase: 'tracing', still: null });
         invalidate.current();
       }
+    };
+    /** A perspective camera for a shot (Z up), the width over its height given. */
+    const cameraOf = (shot: Shot, aspect: number): THREE.PerspectiveCamera => {
+      const c = new THREE.PerspectiveCamera(shot.fov, aspect, persp.near, persp.far);
+      c.up.set(...(shot.up ?? [0, 0, 1]));
+      c.position.set(...shot.position);
+      c.lookAt(new THREE.Vector3(...shot.target));
+      c.updateMatrixWorld(true);
+      return c;
+    };
+    /**
+     * The view drawn live from a camera and read back (the medium or realistic profile as the window shows it: no path
+     * tracing). A square picture (a panorama's face) is the middle of the window's, the field of view held on its short side.
+     */
+    const readLive = (shot: Shot, options?: { sun?: [number, number, number] | null; square?: boolean }) => {
+      if (stillBusy || useRenderMode.getState().on) return null;
+      const w = renderer.domElement.width, h = renderer.domElement.height;
+      if (!w || !h) return null;
+      if (options?.sun !== undefined) setSunlight({ dir: options.sun });
+      let fov = shot.fov;
+      if (options?.square && h > w) fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (h / w)) * 180) / Math.PI;
+      const camShot = cameraOf({ ...shot, fov }, w / h);
+      fitShadow();
+      realism.render(camShot, new THREE.Vector3(...shot.target).distanceTo(camShot.position));
+      const side = options?.square ? Math.min(w, h) : 0;
+      const out = document.createElement('canvas');
+      out.width = side || w; out.height = side || h;
+      const ctx = out.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      if (side) ctx.drawImage(renderer.domElement, Math.floor((w - side) / 2), Math.floor((h - side) / 2), side, side, 0, 0, side, side);
+      else ctx.drawImage(renderer.domElement, 0, 0);
+      const px = ctx.getImageData(0, 0, out.width, out.height);
+      invalidate.current();
+      return { width: out.width, height: out.height, rgba: new Uint8Array(px.data.buffer, px.data.byteOffset, px.data.byteLength) };
     };
     /** The sun as the picture says it: its day and hour as the view labels them, and where it stands. */
     const sunText = (): string => {
@@ -1394,8 +1439,11 @@ export function Viewport3D() {
       saveImage,
       render: renderStill,
       cancel: () => { stillCancel = true; },
+      live: readLive,
       still: async () => (await renderStill({ ...jobOfSettings(), format: 'png8' }))?.bytes ?? null,
     };
+    // Offered from the start: a live panorama or video needs no tracer (S7).
+    useRenderApi.setState({ api: renderApi });
     /** Intel Open Image Denoise beside the engine (the desktop's): the light, albedo and normals sent, the light back; undefined where there is none. */
     const denoiseElsewhere = async (t: PathTraceView): Promise<THREE.Texture | undefined> => {
       if (useRenderApi.getState().denoiser !== 'oidn') return undefined;

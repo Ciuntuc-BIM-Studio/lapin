@@ -55,6 +55,25 @@ O vedere care eșuează (placa video a rămas fără memorie, de pildă) e marca
 
 Lista cozii (vederile bifate, mărimile, calitățile și fișierele lor) se păstrează pe acest calculator.
 
+## Panorame
+
+View → **Panorama and video** (Panoramă și video), fila **Panoramă**. Lapin randează vederea 3D de șase ori din locul unde stă camera 3D (cele patru laturi, tavanul și podeaua, fiecare de 90°) și le îmbină într-o singură imagine de 360°, 4096 × 2048 sau 8192 × 4096, cu mijlocul imaginii pe direcția în care privește camera. Fișierul (JPEG sau PNG) poartă metadatele de sferă foto (GPano) de care au nevoie vizualizatoare ca Facebook, Google Photos, Windows și căștile VR ca să-l arate ca pe o sferă în care te uiți în jur.
+
+**Făcut prin** alege cum se randează fiecare față: **Urmărirea razelor** (același randor ca vederea Randare, cu eșantioanele alese și denoise-ul din Setările randării; fețele se randează pe bucăți ca o imagine statică mare, deci 8K se poate) sau **Vederea live** (vederea cum o desenează fereastra, mult mai repede; fețele ei sunt cât fereastra).
+
+## Video
+
+Fila **Video** randează câte o imagine pe cadru și le scrie ca **MP4 (H.264)**, codificat de codificatorul propriu al browserului sau, unde browserul nu are unul, ca imagini PNG numerotate (dialogul spune asta). Ce se mișcă se alege la **Se mișcă**:
+
+- **Traseu de cameră.** Pune vederea 3D unde începe video-ul și apasă **Adaugă o cheie din vedere**; mută vederea, adaugă următoarea cheie și tot așa. Fiecare cheie are timpul ei în secunde. Camera zboară lin (o curbă Catmull-Rom) prin chei, trecând prin fiecare la timpul ei, iar câmpul vizual o urmează. Pictograma camerei de lângă o cheie duce vederea la ea. Cheile se păstrează pe acest calculator, pentru fiecare vedere 3D.
+- **Soarele în time-lapse.** Camera rămâne unde e, iar soarele merge de la o zi și o oră la alta (aceeași zi de dimineață până seara, sau zilele unui anotimp la aceeași oră), în secundele date.
+
+Alege mărimea (720p, 1080p, 4K), cadrele pe secundă și, la urmărirea razelor, eșantioanele pe cadru; dialogul arată numărul de cadre și un timp aproximativ. **Oprește** renunță la video și nu scrie nimic. Fiecare panoramă și video făcut, sau eșuat, apare în [Coada de randare](#imagini-statice).
+
+Imaginile sunt ale celor ce arată vederea 3D (straturile, fazele și caseta de secțiune ei), iar modelul doar se citește: nimic din proiect nu se schimbă.
+
+![Dialogul Panoramă și video](shots/render-movie.webp)
+
 ## Noaptea
 
 Pune o oră după apus în Vedere → **Soare și umbre**: cerul se întunecă, expunerea se deschide și corpurile de iluminat luminează camerele (vezi [Lumini și noaptea](views.md#lumini-și-noaptea)). O randare arată atunci camerele cum le luminează lămpile, lumina reflectată de pereți și de tavan; la amurg fereastra mai arată ultima lumină a cerului.

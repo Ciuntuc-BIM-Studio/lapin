@@ -15,7 +15,11 @@ export const QUALITIES: readonly Quality[] = ['draft', 'normal', 'high'];
 
 export type ItemStatus = 'waiting' | 'running' | 'done' | 'error';
 
+/** What an item is: a still of a saved view (the queue's own), or a panorama or a video made in the Panorama and video dialog (S7), listed with its result. */
+export type ItemKind = 'still' | 'panorama' | 'video';
+
 export interface QueueItem {
+  kind?: ItemKind;
   /** A saved 3D view's id (the project's), or null: the plain 3D view. */
   viewId: string | null;
   name: string;
@@ -166,7 +170,7 @@ function stored(): QueueItem[] {
 export const useRenderQueue = create<QueueState>(() => ({ items: stored(), running: false, rate: 0, index: -1 }));
 
 function keep(): void {
-  try { localStorage.setItem(KEY, JSON.stringify(useRenderQueue.getState().items.map(({ viewId, name, on, width, height, quality, format }) => ({ viewId, name, on, width, height, quality, format })))); } catch { /* kept for the session */ }
+  try { localStorage.setItem(KEY, JSON.stringify(useRenderQueue.getState().items.filter((i) => !i.kind || i.kind === 'still').map(({ viewId, name, on, width, height, quality, format }) => ({ viewId, name, on, width, height, quality, format })))); } catch { /* kept for the session */ }
 }
 
 export function setItems(items: QueueItem[]): void { useRenderQueue.setState({ items }); keep(); }
@@ -182,9 +186,17 @@ export function patchItem(index: number, patch: Partial<QueueItem>): void {
  * that is gone from the project leaves the list.
  */
 export function syncViews(items: readonly QueueItem[], views: readonly { id: string | null; name: string }[]): QueueItem[] {
-  const known = new Map(items.map((i) => [itemKey(i), i]));
-  return views.map((v) => {
+  const stills = items.filter((i) => !i.kind || i.kind === 'still');
+  const known = new Map(stills.map((i) => [itemKey(i), i]));
+  // The panoramas and videos made stay below the views (this session's: they are not kept).
+  return [...views.map((v) => {
     const old = known.get(v.id ?? '3d');
     return old ? { ...old, name: v.name } : newItem(v.id, v.name, { on: false });
-  });
+  }), ...items.filter((i) => i.kind === 'panorama' || i.kind === 'video')];
+}
+
+/** A panorama or a video made: listed in the queue with what it was saved as (or why it failed). */
+export function addResult(kind: 'panorama' | 'video', name: string, width: number, height: number, outcome: { file?: string; error?: string; seconds?: number }): void {
+  const item: QueueItem = { ...newItem(null, name, { width, height, on: false }), kind, status: outcome.error ? 'error' : 'done', ...outcome };
+  setItems([...useRenderQueue.getState().items, item]);
 }

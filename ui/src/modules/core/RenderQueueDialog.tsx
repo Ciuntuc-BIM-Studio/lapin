@@ -41,6 +41,17 @@ export function RenderQueueDialog() {
           <div role="table" className="render-queue" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(120px, 1fr) 170px 170px 130px 84px', gap: '4px 8px', alignItems: 'center', marginTop: 8 }}>
             <span /><b className="eyebrow">View</b><b className="eyebrow">Size</b><b className="eyebrow">Quality</b><b className="eyebrow">File</b><b className="eyebrow">Time</b>
             {items.map((it, n) => {
+              if (it.kind === 'panorama' || it.kind === 'video') {
+                // Made in View → Panorama and video: listed with what it was saved as.
+                return (
+                  <div key={`${it.kind}-${n}`} role="row" style={{ display: 'contents' }} data-testid="render-queue-movie">
+                    <span />
+                    <span style={{ gridColumn: '2 / 5', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={it.error ?? it.file ?? it.name}><span>{it.kind === 'panorama' ? 'Panorama' : 'Video'}</span> <span data-no-i18n>{`${it.name.replace(/^(Panorama|Video) /, '')} · ${it.width} × ${it.height}${it.file ? ` · ${it.file}` : ''}`}</span></span>
+                    <span />
+                    <span className={`num ${it.status === 'error' ? 'danger' : 'muted'}`} title={it.error}>{it.status === 'error' ? 'Failed' : 'Done'}</span>
+                  </div>
+                );
+              }
               const preset = SIZES.find(([, w, h]) => w === it.width && h === it.height)?.[0] ?? 'custom';
               const status = it.status === 'running' ? 'Rendering…' : it.status === 'done' ? 'Done' : it.status === 'error' ? 'Failed' : '';
               return (

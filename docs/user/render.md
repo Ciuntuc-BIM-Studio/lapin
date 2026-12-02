@@ -55,6 +55,25 @@ A view that fails (the graphics card ran out of memory, say) is marked **Failed*
 
 The queue's list (the views ticked, their sizes, qualities and files) is kept on this computer.
 
+## Panoramas
+
+View → **Panorama and video**, the **Panorama** tab. Lapin renders the 3D view six times from where the 3D camera stands (the four sides, the top and the bottom, each 90°) and joins them into one 360° picture, 4096 × 2048 or 8192 × 4096, with the middle of the picture on the way the camera looks. The file (a JPEG or a PNG) carries the photo-sphere metadata (GPano) that viewers such as Facebook, Google Photos, Windows and VR headsets need to show it as a sphere you look around in.
+
+**Made by** chooses how each face is rendered: **Path tracing** (the same renderer as the Render view, with the samples you pick and the denoise of the Render settings; the faces are rendered in pieces like a large still, so 8K is possible) or **The live view** (the view as the window draws it, much faster; its faces are as large as the window).
+
+## Video
+
+The **Video** tab renders one picture a frame and writes them as an **MP4 (H.264)**, encoded by the browser's own encoder, or, where the browser has none, as numbered PNG pictures (the dialog says so). What moves is chosen under **Moves**:
+
+- **Camera path.** Put the 3D view where the video begins and press **Add a key from the view**; move the view, add the next key, and so on. Each key has its time in seconds. The camera flies a smooth path (a Catmull-Rom curve) through the keys, passing through each at its time, and its field of view follows too. The camera icon beside a key takes the view to it. The keys are kept on this computer for each 3D view.
+- **Sun time-lapse.** The camera stays where it is and the sun runs from one day and hour to another (the same day from morning to evening, or the days of a season at the same hour), over the seconds you give.
+
+Choose the size (720p, 1080p, 4K), the frames a second and, for path tracing, the samples a frame; the dialog shows the number of frames and a rough time. **Stop** gives up the video and writes nothing. Every panorama and video made, or failed, is listed in the [Render queue](#still-images).
+
+The pictures are of what the 3D view shows (its layers, phases and section box), and the model is only read: nothing in the project changes.
+
+![The Panorama and video dialog](shots/render-movie.webp)
+
 ## By night
 
 Set an hour after sunset in View → **Sun and shadows**: the sky darkens, the exposure opens and the light fixtures light the rooms (see [Lights and the night](views.md#lights-and-the-night)). A render then shows the rooms as their lamps light them, the light bouncing off the walls and the ceiling; at dusk the window still shows the sky's last light.

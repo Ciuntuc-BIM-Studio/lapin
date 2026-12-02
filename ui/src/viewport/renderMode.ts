@@ -8,6 +8,7 @@
 import { create } from 'zustand';
 import type { ResolutionChoice, TraceStats } from './pathTrace';
 import type { StillFormat, StillMeta } from './stillImage';
+import type { Shot } from './cameraPath';
 
 export interface RenderSettings {
   resolution: ResolutionChoice;
@@ -109,6 +110,14 @@ export interface StillJob {
   fresh?: boolean;
   /** The side of a piece (px, margin included), for the tests: smaller than the GPU's, so a small picture is cut too. */
   tileSide?: number;
+  /** Not the view's camera: this one (a panorama's face, a frame of a video; S7). */
+  shot?: Shot;
+  /** The sun's direction (towards it, a unit vector) instead of the view's, null for no sun; undefined: the view's. */
+  sun?: [number, number, number] | null;
+  /** The pixels (RGB, 8 bit, top row first) instead of a file: what a panorama and a video put together. */
+  raw?: boolean;
+  /** The same scene as the last picture (only the camera and the sun changed): the model is not built again. */
+  same?: boolean;
 }
 
 export interface StillResult {
@@ -117,6 +126,8 @@ export interface StillResult {
   height: number;
   format: StillFormat;
   meta: StillMeta;
+  /** With `raw`: the picture's RGB pixels, top row first (and `bytes` is empty). */
+  raw?: Uint8Array;
 }
 
 /** What the 3D view does for the dialog and the queue (set while a 3D view is open). */
@@ -128,6 +139,8 @@ export interface RenderApi {
   /** A still image rendered and written, not saved; null when stopped. */
   render(job: StillJob): Promise<StillResult | null>;
   cancel(): void;
+  /** The view as it is drawn live from a camera, a size and a sun, read back (S7: a panorama's faces and a video's frames in the medium and realistic views). */
+  live(shot: Shot, options?: { sun?: [number, number, number] | null; square?: boolean }): { width: number; height: number; rgba: Uint8Array } | null;
   /** A still image rendered into memory (the PNG's bytes), not saved: the guide's scenes and the tests take it. */
   still(): Promise<Uint8Array | null>;
 }

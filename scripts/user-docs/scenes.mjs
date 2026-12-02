@@ -11042,6 +11042,96 @@ export const scenes = [
     },
   },
   {
+    // Panoramas and video (docs/plan-render.md, S7): a 360° panorama (six faces joined; GPano metadata in the file) and a video
+    // of ten frames along a camera path (path traced, then the sun's time-lapse live), written as an MP4 the browser's encoder
+    // made through Lapin's own muxer (or as numbered PNG pictures where the browser has no H.264 encoder); the dialog.
+    id: 'render-movie',
+    touches: ['architecture'],
+    async run(t) {
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const pose = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), p);
+      const folder = mkdtempSync(join(tmpdir(), 'lapin-movie-'));
+      const saved = [];
+      t.page.on('download', (d) => { saved.push(d.saveAs(join(folder, d.suggestedFilename())).then(() => d.suggestedFilename())); });
+      try {
+        await t.fresh();
+        const s = await t.storey();
+        const plaster = (await t.cmd('architecture.createWallType', { name: 'Plastered 250', layers: [{ material: 'Plaster', thickness: 0.25, core: true }] })).id;
+        const room = [[0, 0], [6, 0], [6, 5], [0, 5]];
+        const sides = [];
+        for (let i = 0; i < 4; i++) sides.push((await t.cmd('architecture.addWall', { storeyId: s, x1: room[i][0], y1: room[i][1], x2: room[(i + 1) % 4][0], y2: room[(i + 1) % 4][1], typeId: plaster })).id);
+        await t.cmd('architecture.addWindow', { wallId: sides[0], x: 3, y: 0 });
+        await t.cmd('architecture.addSlab', { storeyId: s, points: room });
+        await t.wait(1200);
+        await t.ui({ view: '3d', keyPlan: false });
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 15 }));
+        await profile('realistic');
+        await pose({ azimuth: 0.7, pitch: -0.1, distance: 0.5, target: { x: 3, y: 2.5, z: 1.4 } });
+        await t.wait(2500);
+        const run = (fn, arg) => t.page.evaluate(fn, arg);
+        const names = async (before) => { await t.wait(1500); const all = await Promise.all(saved); return all.slice(before); };
+        const probe = async (name) => {
+          const { execFileSync } = await import('node:child_process');
+          try { return JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', join(folder, name)], { encoding: 'utf8' })); } catch { return null; }
+        };
+        // A panorama, live and traced.
+        for (const engine of ['live', 'trace']) {
+          const before = saved.length;
+          const r = await run(async (e) => {
+            const m = await import('/src/viewport/movieRun.ts');
+            return await m.makePanorama({ engine: e, width: 1024, format: 'jpeg', samples: 6, denoise: false }, () => {});
+          }, engine);
+          const got = await names(before);
+          t.expect(Boolean(r) && got.length === 1 && /\.jpg$/.test(got[0]), `a ${engine} panorama was saved (${got.join(', ')})`);
+          const info = await probe(got[0]);
+          t.expect(info?.streams?.[0]?.width === 1024 && info.streams[0].height === 512, `its picture is 1024 × 512 (${JSON.stringify(info?.streams?.[0]?.width)})`);
+          const { readFileSync } = await import('node:fs');
+          const text = readFileSync(join(folder, got[0])).toString('latin1');
+          t.expect(text.includes('GPano:ProjectionType="equirectangular"') && text.includes('GPano:FullPanoWidthPixels="1024"'), 'the file carries the GPano metadata');
+        }
+        // A video of ten frames along a path of two keys (path traced), and the sun's time-lapse (live).
+        const jobs = {
+          path: { engine: 'trace', track: { kind: 'path', keys: [{ time: 0, position: [1, 1, 1.5], target: [5, 4, 1.2], fov: 60 }, { time: 0.3, position: [5, 1, 1.5], target: [3, 5, 1.2], fov: 60 }] }, width: 320, aspect: 0.5625, fps: 30, samples: 6, denoise: false, format: 'mp4' },
+          sun: { engine: 'live', track: { kind: 'sun', sun: { from: { date: '2026-06-21', hour: 8 }, to: { date: '2026-06-21', hour: 18 } }, seconds: 0.3, shot: { position: [1, 1, 1.5], target: [5, 4, 1.2], fov: 60 } }, width: 320, aspect: 0.5625, fps: 30, samples: 6, denoise: false, format: 'mp4' },
+        };
+        for (const [id, job] of Object.entries(jobs)) {
+          const before = saved.length;
+          let last = null;
+          const r = await run(async (j) => {
+            const m = await import('/src/viewport/movieRun.ts');
+            let progress = 0;
+            const out = await m.makeVideo(j, (p) => { progress = Math.max(progress, p.done); });
+            return { out, progress, frames: m.framesOf(j) };
+          }, job);
+          last = r;
+          const got = await names(before);
+          console.log('video', id, JSON.stringify(last), got.length);
+          t.expect(last.frames === 10, `the video has ten frames (${last.frames})`);
+          const mp4 = got.find((n) => /\.mp4$/.test(n));
+          if (mp4) {
+            const info = await probe(mp4);
+            const v = info?.streams?.find((x) => x.codec_type === 'video');
+            console.log('mp4', id, JSON.stringify({ codec: v?.codec_name, w: v?.width, h: v?.height, frames: v?.nb_frames, fps: v?.r_frame_rate }));
+            t.expect(v?.codec_name === 'h264' && v.width === 320 && v.height === 180 && Number(v.nb_frames) === 10, `${id}: ffprobe reads a 320 × 180 H.264 video of ten frames`);
+          } else t.expect(got.length === 10 && got.every((n) => /\.png$/.test(n)), `${id}: ten numbered PNG pictures where there is no encoder (${got.length})`);
+        }
+        await t.ui({ dialog: 'renderMovie' });
+        await t.page.waitForSelector('[data-testid=render-movie-dialog]');
+        await t.page.locator('[data-testid=movie-tab-video]').click();
+        await t.page.locator('[data-testid=movie-add-key]').click();
+        await t.wait(500);
+        await t.shot('render-movie', { of: '[data-testid=render-movie-dialog]', pad: 0 });
+        await t.ui({ dialog: 'renderQueue' });
+        await t.page.waitForSelector('[data-testid=render-queue-dialog]');
+        t.expect(await t.page.locator('[data-testid=render-queue-movie]').count() >= 4, 'the panoramas and videos made are listed in the queue');
+        await t.ui({ dialog: null });
+      } finally {
+        await profile('drawing');
+      }
+    },
+  },
+  {
     // Reflections (docs/plan-render.md, S3): a living room of 6 × 4.5 m with two windows and a lacquered oak floor, its room
     // placed (the probes stand on rooms), in the realistic view. First the floor matt as the oak set leaves it, then glossy
     // (roughness 0.15): the room's probe bakes and the floor reflects the room, its windows and furniture where they are

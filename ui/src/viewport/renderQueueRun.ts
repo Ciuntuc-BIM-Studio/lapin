@@ -24,6 +24,9 @@ export function viewsOfProject(): { id: string | null; name: string }[] {
   return out;
 }
 
+/** The project's name, as a picture's file name begins. */
+export const projectName = (): string => useSession.getState().doc?.path?.split(/[\\/]/).pop()?.replace(/\.[^.]+$/, '') || 'New project';
+
 /** The queue's list brought up to the project's views (the ones listed keep their settings). */
 export function refreshQueue(): void {
   const { items } = useRenderQueue.getState();
@@ -51,7 +54,7 @@ async function bringForward(item: QueueItem): Promise<void> {
 }
 
 /** A file written into the chosen folder (the desktop), or downloaded. */
-async function put(folder: string | null, name: string, bytes: Uint8Array, mime: string): Promise<string> {
+export async function put(folder: string | null, name: string, bytes: Uint8Array, mime: string): Promise<string> {
   if (folder) {
     const path = `${folder.replace(/[\\/]+$/, '')}${folder.includes('\\') ? '\\' : '/'}${name}`;
     await engine.call('file.write', { path, data: toBase64(bytes) }, { timeoutMs: LONG_TIMEOUT_MS });
@@ -82,7 +85,7 @@ export async function runRenderQueue(): Promise<void> {
   if (folder === null) return;
   stopping = false;
   useRenderQueue.setState({ running: true });
-  const project = useSession.getState().doc?.path?.split(/[\\/]/).pop()?.replace(/\.[^.]+$/, '') || 'New project';
+  const project = projectName();
   try {
     const result = await runQueue(useRenderQueue.getState().items, {
       render: async (item) => {
