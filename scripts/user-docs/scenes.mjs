@@ -11007,6 +11007,7 @@ export const scenes = [
           const whole = await api.render(job);
           const again = await api.render(job);
           const pieces = await api.render({ ...job, tileSide: 256 });
+          const pieceCount = Number(document.querySelector('[data-testid=view3d]')?.dataset.stillPieces ?? 0);
           const a = await pixels(whole.bytes, 'image/png'), b = await pixels(again.bytes, 'image/png'), c = await pixels(pieces.bytes, 'image/png');
           const grey = (d, i) => (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3;
           // Mean absolute difference over the picture, and along the seams of the pieces (x or y at a core's edge ± 3 px).
@@ -11017,7 +11018,7 @@ export const scenes = [
           const jpeg = await api.render({ ...job, width: 160, height: 100, samples: 8, format: 'jpeg' });
           return {
             noise: diff(a, b), tiled: diff(a, c), tiledSeams: diff(a, c, seam), tiledElsewhere: diff(a, c, (x, y) => !seam(x, y)),
-            pieces: Number(document.querySelector('[data-testid=view3d]')?.dataset.stillPieces ?? 0),
+            pieces: pieceCount,
             project: text.get('Lapin:Project'), view: text.get('Lapin:View'), sun: text.get('Lapin:Sun'), date: text.get('Lapin:Date'), size: text.get('Lapin:Size'),
             png16: [sixteen.bytes[24], sixteen.width], jpegSig: [jpeg.bytes[0], jpeg.bytes[1]], jpegComment: image.readJpegComment(jpeg.bytes),
           };
