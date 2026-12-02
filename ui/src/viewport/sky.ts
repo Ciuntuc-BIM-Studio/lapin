@@ -5,7 +5,7 @@
  * (always +Y): Lapin's world is Z-up, and the realistic view keeps the sky its users know.
  */
 
-import { BackSide, BoxGeometry, Mesh, ShaderMaterial, UniformsUtils, Vector3 } from 'three';
+import { BackSide, BoxGeometry, Mesh, ShaderMaterial, UniformsUtils, Vector2, Vector3 } from 'three';
 
 const SkyShader = {
 
@@ -23,7 +23,27 @@ const SkyShader = {
 		'nightAdd': { value: new Vector3() },
 		'starLevel': { value: 0 },
 		// Lapin's path tracer (docs/plan-render.md, S4) draws the sky without its sun's disc and lays its own sun in, of a known size and light.
-		'sunDisc': { value: 1 }
+		'sunDisc': { value: 1 },
+		// Lapin's clouds and landscape (skyScene.ts, render3d.ts): all off draws the sky as it was. Lapin's world is Z-up.
+		// The clouds: a map baked over the upper half of the sky (clouds.ts: opacity, sunlight through, thickness), lit here.
+		'cloudOn': { value: 0 },
+		'cloudMap': { value: null },
+		'cloudSun': { value: new Vector3() },
+		// The user's own sky: 1 a panorama (equirectangular, the whole sphere), 2 a picture over the dome (its foot on the horizon).
+		'skyImageOn': { value: 0 },
+		'skyImage': { value: null },
+		'skyImageGain': { value: 1 },
+		// The landscape on the horizon: its colours (alpha what it covers) and how far each texel is, in a band of
+		// elevations (radians), turned (a fraction of the circle), repeated (a photo strip), its top faded (a photo's sky).
+		'landOn': { value: 0 },
+		'landMap': { value: null },
+		'landFar': { value: null },
+		'landBand': { value: new Vector2( - 0.1745, 0.2443 ) },
+		'landTurn': { value: 0 },
+		'landRepeat': { value: 1 },
+		'landFade': { value: 0 },
+		'landHaze': { value: 0.5 },
+		'landLight': { value: new Vector3( 1, 1, 1 ) }
 	},
 
 	vertexShader: /* glsl */`
@@ -115,6 +135,21 @@ const SkyShader = {
 		uniform vec3 nightAdd;
 		uniform float starLevel;
 		uniform float sunDisc;
+		uniform float cloudOn;
+		uniform sampler2D cloudMap;
+		uniform vec3 cloudSun;
+		uniform float skyImageOn;
+		uniform sampler2D skyImage;
+		uniform float skyImageGain;
+		uniform float landOn;
+		uniform sampler2D landMap;
+		uniform sampler2D landFar;
+		uniform vec2 landBand;
+		uniform float landTurn;
+		uniform float landRepeat;
+		uniform float landFade;
+		uniform float landHaze;
+		uniform vec3 landLight;
 
 		// constants for atmospheric scattering
 		const float pi = 3.141592653589793238462643383279502884197169;
@@ -183,12 +218,61 @@ const SkyShader = {
 
 			vec3 retColor = pow( texColor, vec3( 1.0 / ( 1.2 + ( 1.2 * vSunfade ) ) ) );
 
-			// Lapin: the night's sky (its stars a hash of the direction, above the horizon only).
+			// Lapin: the clouds, the user's sky and the landscape (none of them: the sky as it was, to the bit).
+			float lapinCover = 0.0;
+			vec4 lapinLand = vec4( 0.0 );
+			float lapinHaze = 0.0;
+			if ( cloudOn > 0.5 || skyImageOn > 0.5 || landOn > 0.5 ) {
+				// The sky without its sun's disc: the light on the clouds' shaded sides, the haze the hills fade into.
+				vec3 base = pow( ( Lin + vec3( 0.1 ) * Fex ) * 0.04 + vec3( 0.0, 0.0003, 0.00075 ), vec3( 1.0 / ( 1.2 + ( 1.2 * vSunfade ) ) ) );
+				vec3 disc = retColor - base;
+				float h = dot( up, direction );
+				float azimuth = atan( direction.y, direction.x ) / ( 2.0 * pi ) + 0.5;
+				if ( skyImageOn > 0.5 ) {
+					float v = skyImageOn < 1.5 ? asin( clamp( h, - 1.0, 1.0 ) ) / pi + 0.5 : clamp( asin( clamp( h, 0.0, 1.0 ) ) / ( 0.5 * pi ), 0.0, 1.0 );
+					base = texture2D( skyImage, vec2( azimuth, v ) ).rgb * skyImageGain;
+					retColor = base;
+					disc = vec3( 0.0 );
+				}
+				if ( cloudOn > 0.5 && h > - 0.01 ) {
+					// The upper half of the sky as the map lays it (Lambert's equal-area projection round the zenith).
+					vec2 q = direction.xy * sqrt( 2.0 / ( 1.0 + max( h, 0.0 ) ) );
+					vec4 cm = texture2D( cloudMap, q * 0.35355339 + 0.5 );
+					float a = cm.r * smoothstep( 0.0, 0.04, h );
+					// Their shaded sides take the sky's light, greyed; their sunlit sides the sun's, brighter towards it through thin edges.
+					float grey = dot( base, vec3( 0.2126, 0.7152, 0.0722 ) );
+					vec3 shade = mix( base, vec3( grey ), 0.6 ) * ( 0.75 + 0.3 * cm.g ) * ( 1.0 - 0.35 * cm.b );
+					float towards = hgPhase( cosTheta, 0.6 ) * 4.0 * pi;
+					vec3 lit = cloudSun * cm.g * ( 0.75 + 0.35 * towards * ( 1.0 - cm.b ) );
+					vec3 cloud = shade + lit;
+					// The far ones fade into the horizon's haze.
+					cloud = mix( cloud, base, ( 1.0 - smoothstep( 0.0, 0.25, h ) ) * 0.55 );
+					retColor = mix( base, cloud, a ) + disc * pow( 1.0 - a, 4.0 );
+					lapinCover = a;
+				}
+				if ( landOn > 0.5 ) {
+					float el = asin( clamp( h, - 1.0, 1.0 ) );
+					float v = ( el - landBand.x ) / ( landBand.y - landBand.x );
+					if ( v < 1.0 ) {
+						vec2 luv = vec2( ( azimuth + landTurn ) * landRepeat, max( v, 0.0 ) );
+						vec4 land = texture2D( landMap, luv );
+						float far = texture2D( landFar, luv ).r;
+						// Lit as the ground is, then lost in the air's haze by how far it is: the far ridges nearly the sky's colour.
+						lapinHaze = clamp( landHaze * far * far * 1.5, 0.0, 0.96 );
+						lapinLand = vec4( mix( land.rgb * landLight, base, lapinHaze ), land.a * ( landFade > 0.0 ? 1.0 - smoothstep( 1.0 - landFade, 1.0, v ) : 1.0 ) );
+						lapinCover = max( lapinCover, lapinLand.a );
+					}
+				}
+			}
+
+			// Lapin: the night's sky (its stars a hash of the direction, above the horizon only, not behind a cloud or a hill).
 			retColor = retColor * skyGain + nightAdd;
+			// The landscape at night: dark as the ground, only its haze taking the night sky's blue.
+			if ( lapinLand.a > 0.0 ) retColor = mix( retColor, lapinLand.rgb * skyGain + nightAdd * lapinHaze, lapinLand.a );
 			if ( starLevel > 0.0 && dot( up, direction ) > 0.02 ) {
 				vec3 q = floor( direction * 420.0 );
 				float h = fract( sin( dot( q, vec3( 12.9898, 78.233, 45.164 ) ) ) * 43758.5453 );
-				retColor += vec3( starLevel * smoothstep( 0.9975, 1.0, h ) );
+				retColor += vec3( starLevel * smoothstep( 0.9975, 1.0, h ) ) * ( 1.0 - lapinCover );
 			}
 
 			gl_FragColor = vec4( retColor, 1.0 );

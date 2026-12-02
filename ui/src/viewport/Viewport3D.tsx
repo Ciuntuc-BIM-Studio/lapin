@@ -38,6 +38,7 @@ import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
 import { useDiagramSettings } from './diagramProject';
 import { nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
+import { skySettingsOf } from './skyScene';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
 import type { Shot } from './cameraPath';
@@ -1069,7 +1070,8 @@ export function Viewport3D() {
       const up = dir[2] > 0.005;
       const altitude = (Math.asin(Math.max(-1, Math.min(1, dir[2]))) * 180) / Math.PI;
       // The drawing keeps its even light under the sun; the others take most of theirs from the sky (render3d.ts).
-      sun.intensity = up ? (spec.diagram ? 0.9 : spec.skyLight ? 3.2 : 2.6) : 0;
+      // Under clouds (the realistic view's, skyLayers.ts) less of the sun comes through: weaker shadows, an overcast day nearly none.
+      sun.intensity = up ? (spec.diagram ? 0.9 : spec.skyLight ? 3.2 * realism.layers.sunFactor : 2.6) : 0;
       hemi.intensity = spec.diagram ? 2.6 : spec.skyLight ? (up ? 0.25 : 0.4) : up ? 1.1 : 0.6;
       // The night's sky light: what is left of it under the opened exposure, a faint glow (the drawing keeps its even light).
       if (realism.night > 0) hemi.intensity *= (1 - realism.night) + (realism.night * 0.04) / realism.gain;
@@ -1110,6 +1112,24 @@ export function Viewport3D() {
     const unlook = useCameraLook.subscribe(() => { realism.applyLook(); repaintTrace.current(); invalidate.current(); });
     const unlive = useLiveLight.subscribe(() => { realism.applyGlow(); roomLight.configure(giBudget(useRenderProfile.getState().profile, weak), useLiveLight.getState().bounce); invalidate.current(); });
     const unsunlight = useSunlight.subscribe(aimSun);
+    // The project's clouds and landscape (View → Sun and shadows; skyScene.ts): laid on the sky, the sun's light and the probes again.
+    let skyKey = '';
+    const imageUrl = (id: string) => {
+      const n = useSession.getState().nodes.get(id);
+      return n && typeof n.props.data === 'string' && typeof n.props.mime === 'string' ? `data:${n.props.mime};base64,${n.props.data}` : null;
+    };
+    const applySkyScene = () => {
+      const nodes = useSession.getState().nodes;
+      const st = skySettingsOf(nodes);
+      const key = JSON.stringify(st) + [st.skyImage, st.landscapeImage].map((id) => (id ? String((nodes.get(id)?.props.data as string | undefined)?.length ?? 0) : '')).join();
+      if (key === skyKey) return;
+      skyKey = key;
+      realism.setSkyScene(st, imageUrl);
+      aimSun();
+    };
+    realism.layers.onLoad = () => aimSun();
+    const unskyscene = useSession.subscribe((st, before) => { if (st.nodes !== before.nodes) applySkyScene(); });
+    applySkyScene();
     applyProfile();
     s.add(groundGrid(currentViewTheme(), elevationRef.current));
     const layer = new InstanceLayer(EDGES);
@@ -1243,7 +1263,7 @@ export function Viewport3D() {
       const st = useRenderSettings.getState(), look = useCameraLook.getState();
       const wb = st.wb === 'view' ? look.wb : st.wb;
       const spec = realism.spec;
-      return { exposure: exposureFactor(spec.exposure, realism.gain, st.ev ?? look.ev), gains: whiteBalanceGains(whiteBalanceKelvin(wb, realism.night)), toneMapping: spec.toneMapping };
+      return { exposure: exposureFactor(spec.exposure, realism.gain, (st.ev ?? look.ev) + realism.layers.exposureEv), gains: whiteBalanceGains(whiteBalanceKelvin(wb, realism.night)), toneMapping: spec.toneMapping };
     };
     const dofOf = () => { const st = useRenderSettings.getState(); return st.dof ? { fStop: st.fStop, focus: st.focus } : null; };
     const disposeOwned = (sc: THREE.Scene | null) => sc?.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g?.userData.traceOwned) g.dispose(); });
@@ -2160,6 +2180,7 @@ export function Viewport3D() {
     window.addEventListener('keydown', onKey);
     return () => {
       unsunlight();
+      unskyscene();
       unprofile();
       unlook();
       unlive();

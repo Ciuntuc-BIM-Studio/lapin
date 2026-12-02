@@ -23,6 +23,8 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Sky } from './sky';
 import { whiteBalanceGains } from './lights3d';
 import { GlowPass } from './glow';
+import { SkyLayers } from './skyLayers';
+import { DEFAULT_SKY, type SkySettings } from './skyScene';
 
 export type RenderProfile = 'drawing' | 'medium' | 'realistic' | 'diagram';
 export const PROFILES: readonly RenderProfile[] = ['drawing', 'medium', 'realistic', 'diagram'];
@@ -214,6 +216,11 @@ export class Realism {
   private env: THREE.WebGLRenderTarget | null = null;
   private envKey = '';
   private pmrem: THREE.PMREMGenerator | null = null;
+  /** The clouds, the user's sky and the landscape on both skies (skyLayers.ts): the project's choice, shown where the profile shows the sky. */
+  readonly layers: SkyLayers;
+  private chosenSky: SkySettings = { ...DEFAULT_SKY };
+  private imageUrl: (id: string) => string | null = () => null;
+  private sunDir: readonly [number, number, number] = [0.4, -0.6, 0.7];
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene) {
     for (const s of [this.sky, this.envSky]) {
@@ -233,6 +240,22 @@ export class Realism {
     scene.add(this.sky);
     this.envSky.scale.setScalar(100);
     this.envScene.add(this.envSky);
+    this.layers = new SkyLayers(renderer, [this.sky, this.envSky]);
+  }
+
+  /** The project's sky and landscape (skyScene.ts), and how its images are read. */
+  setSkyScene(settings: SkySettings, imageUrl: (id: string) => string | null): void {
+    this.chosenSky = settings;
+    this.imageUrl = imageUrl;
+    this.applyLayers();
+  }
+
+  /** The layers for the profile (the realistic view's only: the others keep their sky), lit by the sun, the environment again. */
+  private applyLayers(): void {
+    this.layers.set(this.spec.sky ? this.chosenSky : DEFAULT_SKY, this.imageUrl);
+    this.layers.light(this.sunDir, this.night);
+    this.applyLook();
+    this.applyEnvironment();
   }
 
   get spec(): ProfileSpec { return SPECS[this.profile]; }
@@ -244,8 +267,7 @@ export class Realism {
     if (profile !== 'drawing' && !this.composer) this.build();
     if (this.occlusion) { this.occlusion.enabled = spec.ao; this.occlusion.blendIntensity = spec.diagram ? 0.45 : 0.9; }
     this.applyGlow();
-    this.applyLook();
-    this.applyEnvironment();
+    this.applyLayers();
   }
 
   /** The glow on or off: the medium and realistic views, when the viewer keeps it (View → Display quality). */
@@ -258,6 +280,7 @@ export class Realism {
 
   setNight(night: number): void {
     this.night = this.profile === 'drawing' || this.profile === 'diagram' ? 0 : night;
+    this.layers.light(this.sunDir, this.night);
     this.applyLook();
     this.applyEnvironment();
   }
@@ -270,7 +293,7 @@ export class Realism {
     const spec = this.spec;
     const look = useCameraLook.getState();
     const drawing = this.profile === 'drawing';
-    this.renderer.toneMappingExposure = drawing ? spec.exposure : spec.exposure * this.gain * Math.pow(2, look.ev);
+    this.renderer.toneMappingExposure = drawing ? spec.exposure : spec.exposure * this.gain * Math.pow(2, look.ev + this.layers.exposureEv);
     if (this.balance) {
       const [r, g, b] = whiteBalanceGains(whiteBalanceKelvin(look.wb, this.night));
       this.balance.uniforms.gains.value.set(r, g, b);
@@ -287,6 +310,8 @@ export class Realism {
   setSun(dir: readonly [number, number, number] | null): void {
     const d = dir ?? [0.4, -0.6, 0.7];
     for (const s of [this.sky, this.envSky]) s.material.uniforms.sunPosition.value.set(d[0], d[1], d[2]);
+    this.sunDir = d;
+    this.layers.light(d, this.night);
     this.applyEnvironment(dir ? d : null);
   }
 
@@ -294,12 +319,13 @@ export class Realism {
    * The sky as the path tracer takes it (pathTraceView.ts, docs/plan-render.md S4): the light-giving sky's and the backdrop's
    * uniforms as they are now (the backdrop only where the profile shows the sky), and the sky light's strength.
    */
-  traceSky(): { light: Record<string, unknown>; backdrop: Record<string, unknown> | null; intensity: number } {
+  traceSky(): { light: Record<string, unknown>; backdrop: Record<string, unknown> | null; intensity: number; discSeen: number; layers: string } {
     const values = (s: Sky) => {
       const out: Record<string, unknown> = {};
       for (const [k, u] of Object.entries(s.material.uniforms)) {
-        const v = u.value as { clone?: () => unknown } | number;
-        out[k] = typeof v === 'object' && v && typeof v.clone === 'function' ? v.clone() : v;
+        const v = u.value as { clone?: () => unknown; isTexture?: boolean } | number;
+        // The clouds' and the landscape's textures are shared, not copied.
+        out[k] = typeof v === 'object' && v && !v.isTexture && typeof v.clone === 'function' ? v.clone() : v;
       }
       return out;
     };
@@ -307,6 +333,8 @@ export class Realism {
       light: values(this.envSky),
       backdrop: this.spec.sky ? values(this.sky) : null,
       intensity: this.scene.environment ? this.scene.environmentIntensity : 0,
+      discSeen: this.layers.discSeen,
+      layers: this.layers.key,
     };
   }
 
@@ -314,7 +342,7 @@ export class Realism {
     const spec = this.spec;
     if (!spec.skyLight) { this.scene.environment = null; return; }
     const sun = this.envSky.material.uniforms.sunPosition.value as THREE.Vector3;
-    const key = dir === null ? 'none' : `${sun.x.toFixed(3)},${sun.y.toFixed(3)},${sun.z.toFixed(3)}`;
+    const key = (dir === null ? 'none' : `${sun.x.toFixed(3)},${sun.y.toFixed(3)},${sun.z.toFixed(3)}`) + `|${this.layers.key}`;
     if (key !== this.envKey || !this.env) {
       this.pmrem ??= new THREE.PMREMGenerator(this.renderer);
       this.env?.dispose();
@@ -401,6 +429,7 @@ export class Realism {
     this.sky.material.dispose();
     this.envSky.geometry.dispose();
     this.envSky.material.dispose();
+    this.layers.dispose();
     this.env?.dispose();
     this.pmrem?.dispose();
     this.composer?.dispose();
