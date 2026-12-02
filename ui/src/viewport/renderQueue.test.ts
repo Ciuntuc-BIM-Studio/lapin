@@ -118,3 +118,22 @@ describe('the list', () => {
     expect(stillFileName('', '', 10, 10, 'jpg')).toBe('render 10x10.jpg');
   });
 });
+
+describe('the Size list', () => {
+  const it0 = { width: 1920, height: 1080, status: 'waiting' as const };
+  it('choosing Custom keeps the size, opens the boxes and shows Custom even at a preset size', async () => {
+    const { sizeChoice, sizePatch } = await import('./renderQueue');
+    expect(sizeChoice(it0)).toBe('1080p');
+    const p = sizePatch(it0, 'custom')!;
+    expect(p).toMatchObject({ custom: true, width: 1920, height: 1080 });
+    expect(sizeChoice({ ...it0, ...p })).toBe('custom');
+  });
+  it('a preset sets its size and closes the boxes; an odd size is Custom by itself', async () => {
+    const { sizeChoice, sizePatch } = await import('./renderQueue');
+    const p = sizePatch({ ...it0, status: 'done' }, '4K')!;
+    expect(p).toMatchObject({ custom: false, width: 3840, height: 2160, status: 'waiting' });
+    expect(sizeChoice({ ...p, width: 3840, height: 2160 } as never)).toBe('4K');
+    expect(sizeChoice({ width: 1000, height: 700 })).toBe('custom');
+    expect(sizePatch(it0, 'nope')).toBeNull();
+  });
+});

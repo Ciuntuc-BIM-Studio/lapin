@@ -10,7 +10,7 @@ import { backdropClose } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { useRenderProfile } from '../../viewport/render3d';
-import { DEFAULT_RATE, duration, estimateSeconds, patchItem, QUALITIES, QUALITY_SAMPLES, totalSeconds, useRenderQueue, type Quality } from '../../viewport/renderQueue';
+import { DEFAULT_RATE, duration, estimateSeconds, patchItem, QUALITIES, SIZE_PRESETS, sizeChoice, sizePatch, QUALITY_SAMPLES, totalSeconds, useRenderQueue, type Quality } from '../../viewport/renderQueue';
 import { refreshQueue, runRenderQueue, stopQueue } from '../../viewport/renderQueueRun';
 import type { StillFormat } from '../../viewport/stillImage';
 
@@ -20,7 +20,6 @@ const QUALITY_LABEL: Record<Quality, string> = {
   high: `High quality (${QUALITY_SAMPLES.high} samples)`,
 };
 const FORMAT_LABEL: Record<StillFormat, string> = { png8: 'PNG, 8 bit', png16: 'PNG, 16 bit', jpeg: 'JPEG' };
-const SIZES: [string, number, number][] = [['1080p', 1920, 1080], ['4K', 3840, 2160], ['8K', 7680, 4320]];
 
 export function RenderQueueDialog() {
   const { items, running, rate, index } = useRenderQueue();
@@ -52,15 +51,15 @@ export function RenderQueueDialog() {
                   </div>
                 );
               }
-              const preset = SIZES.find(([, w, h]) => w === it.width && h === it.height)?.[0] ?? 'custom';
+              const preset = sizeChoice(it);
               const status = it.status === 'running' ? 'Rendering…' : it.status === 'done' ? 'Done' : it.status === 'error' ? 'Failed' : '';
               return (
                 <div key={it.viewId ?? '3d'} role="row" style={{ display: 'contents' }}>
                   <input type="checkbox" checked={it.on} disabled={running} onChange={(e) => patchItem(n, { on: e.target.checked, status: it.status === 'done' ? 'waiting' : it.status })} aria-label="Render this view" />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={it.error ?? it.file ?? it.name} data-no-i18n>{it.name}</span>
                   <span className="row" style={{ gap: 4 }}>
-                    <select value={preset} disabled={running} aria-label="Size" onChange={(e) => { const s = SIZES.find(([k]) => k === e.target.value); if (s) patchItem(n, { width: s[1], height: s[2], status: it.status === 'done' ? 'waiting' : it.status }); }}>
-                      {SIZES.map(([k]) => <option key={k} value={k} data-no-i18n>{k}</option>)}
+                    <select value={preset} disabled={running} aria-label="Size" onChange={(e) => { const p = sizePatch(it, e.target.value); if (p) patchItem(n, p); }}>
+                      {SIZE_PRESETS.map(([k]) => <option key={k} value={k} data-no-i18n>{k}</option>)}
                       <option value="custom">Custom</option>
                     </select>
                     {preset === 'custom' && <>

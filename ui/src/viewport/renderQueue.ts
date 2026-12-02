@@ -27,6 +27,8 @@ export interface QueueItem {
   on: boolean;
   width: number;
   height: number;
+  /** Size set to Custom: its width and height boxes stay open, whatever size they hold. */
+  custom?: boolean;
   quality: Quality;
   format: StillFormat;
   status: ItemStatus;
@@ -174,6 +176,21 @@ function keep(): void {
 }
 
 export function setItems(items: QueueItem[]): void { useRenderQueue.setState({ items }); keep(); }
+
+/** The sizes the Size list offers besides Custom. */
+export const SIZE_PRESETS: [string, number, number][] = [['1080p', 1920, 1080], ['4K', 3840, 2160], ['8K', 7680, 4320]];
+
+/** What the Size list shows for an item: its preset, or 'custom' (chosen, or a size no preset has). */
+export const sizeChoice = (it: Pick<QueueItem, 'width' | 'height' | 'custom'>): string =>
+  it.custom ? 'custom' : SIZE_PRESETS.find(([, w, h]) => w === it.width && h === it.height)?.[0] ?? 'custom';
+
+/** The patch for choosing `key` in the Size list: a preset sets its size; Custom keeps the row's size and opens the boxes. */
+export function sizePatch(it: Pick<QueueItem, 'width' | 'height' | 'status'>, key: string): Partial<QueueItem> | null {
+  const status = it.status === 'done' ? 'waiting' : it.status;
+  if (key === 'custom') return { custom: true, width: it.width, height: it.height, status };
+  const s = SIZE_PRESETS.find(([k]) => k === key);
+  return s ? { custom: false, width: s[1], height: s[2], status } : null;
+}
 
 export function patchItem(index: number, patch: Partial<QueueItem>): void {
   const items = useRenderQueue.getState().items.map((x, i) => (i === index ? { ...x, ...patch } : x));
