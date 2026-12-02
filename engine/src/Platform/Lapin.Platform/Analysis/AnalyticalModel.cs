@@ -27,7 +27,7 @@ public sealed record AFrame(string Id, AnalyticalFrame Source, int Piece, int Pi
     public Vec3 OffI { get; init; }
     public Vec3 OffJ { get; init; }
     public bool Eccentric => OffI.Length > 1e-9 || OffJ.Length > 1e-9;
-    /// <summary>What the eccentric ends connect to (a connection's name, or the member the end bears on).</summary>
+    /// <summary>What an eccentric end or a tie connects to (a connection's name, or the member it bears on).</summary>
     public string? Connection { get; init; }
 }
 
@@ -41,9 +41,10 @@ public sealed record FreeEnd(AFrame Frame, ANode Node, bool Cantilever, string? 
 /// The analytical model derived from the physical one (docs/jg-structures.md, The analytical model): the modules' members
 /// (<see cref="IAnalyticalElements"/>) laid on shared nodes. Horizontal bars move into the mid-plane of the slab they carry,
 /// column and wall ends to the beam or slab they meet, beam ends onto column axes, wall ends onto the walls they meet in a T,
-/// slab corners onto the nodes of their supports; points closer than <see cref="Tolerance"/> are one node. Eccentric
-/// connections (a purlin on a rafter, a rail on a column, any bar end or crossing near another member's axis or a shell)
-/// put the node on the supporting member and keep the eccentricity as the bar's end offset. Shells are cut into convex
+/// slab corners onto the nodes of their supports; points closer than <see cref="Tolerance"/> are one node. Eccentric ends
+/// (a purlin on a rafter, a rail on a column, any bar end near another member's axis or a shell) put the node on the
+/// supporting member and keep the eccentricity as the bar's end offset; an eccentric crossing keeps the bar on its own axis
+/// node and joins it to the supporting member's node with a zero-length tie (piece 0). Shells are cut into convex
 /// pieces without holes (<see cref="ShellPieces"/>): at re-entrant corners, along the supports crossing them, round their
 /// openings; a wall's top follows the roof or slab over it. Supports hold the lowest column and wall ends on a footing, or a
 /// steel column base as its connection says. Ids come from the elements' GlobalIds (a piece's with #n).
@@ -925,6 +926,8 @@ public sealed class AnalyticalModel
 
         // The bars, split at every node on their span and at their eccentric crossings.
         var made = new List<(Bar Bar, ANode I, ANode J, Vec3 OffI, Vec3 OffJ, string? On)>();
+        // A crossing's tie to the member it bears on eccentrically (a ring beam over a wall's top): a side element, not a piece.
+        var ties = new List<(Bar Bar, ANode Axis, ANode Node, Vec3 OffI, Vec3 OffJ, string? On)>();
         foreach (var b in bars)
         {
             var chain = new List<(ANode N, Vec3 Off, string? On)>();
@@ -950,8 +953,14 @@ public sealed class AnalyticalModel
                     var a = at - b.Shift;
                     var t = l2 > 0 ? Vec3.Dot(a - p, ab) / l2 : 0;
                     if (t <= 1e-9 || t >= 1 - 1e-9 || (p + ab * t - a).Length > Tolerance) continue;
-                    var n = Node(node);
-                    stops.Add((t * l2, n, at - n.At, on));
+                    // The chain stays on the bar's own axis (the node on the slab it is laid in), not on the member it crosses
+                    // eccentrically: the piece beside the crossing is keyed to the axis node, so the slab's mesh cuts it there and
+                    // the design takes it as the slab's T beam. The crossing's own node is reached by a tie beside it (issue #164).
+                    var axis = Node(at);
+                    var host = Node(node);
+                    if (!ReferenceEquals(host, axis))
+                        ties.Add((b, axis, host, at - axis.At, at - host.At, on));
+                    stops.Add((t * l2, axis, at - axis.At, on));
                 }
                 foreach (var s in stops.OrderBy(s => s.T)) Add(s.N, s.Off, s.On);
                 if (i + 1 == b.Pts.Count - 1)
@@ -966,9 +975,28 @@ public sealed class AnalyticalModel
                 made.Add((b, chain[i].N, chain[i + 1].N, chain[i].Off, chain[i + 1].Off, chain[i].On ?? chain[i + 1].On));
             if (made.Count == before) LeftOut.Add(new(b.Src.SourceId, b.Src.Name, b.Src.IfcClass, "shorter than the node tolerance"));
         }
+        void Tie(Bar b, ANode axis, ANode host, Vec3 oi, Vec3 oj, string? on, string id)
+        {
+            // A tie, not a piece: its own ends meet, so the analysis turns it into the rigid link between the axis node and the
+            // crossed member's node; piece 0 tells the exporters and the solver that it takes no piece number.
+            var frame = new AFrame(id, b.Src, 0, 0, axis, host, Rotation(axis.At + oi, host.At + oj, b.Src.DepthDir), b.OffsetZ)
+            { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null };
+            Frames.Add(frame);
+            _barOf[frame] = b;
+        }
         foreach (var g in made.GroupBy(x => x.Bar.Src.SourceId))
         {
             var list = g.ToList();
+            var sourceTies = ties.Where(x => x.Bar.Src.SourceId == g.Key).ToList();
+            var placed = new bool[sourceTies.Count];
+            var tieNo = 0;
+            void Place(int t, ANode? j)
+            {
+                if (placed[t] || (j != null && sourceTies[t].Axis != j)) return;
+                placed[t] = true;
+                var (b, axis, host, ti, tj, ton) = sourceTies[t];
+                Tie(b, axis, host, ti, tj, ton, sourceTies.Count == 1 ? $"{g.Key}#tie" : $"{g.Key}#tie{++tieNo}");
+            }
             for (var k = 0; k < list.Count; k++)
             {
                 var (b, i, j, oi, oj, on) = list[k];
@@ -976,7 +1004,12 @@ public sealed class AnalyticalModel
                 { OffI = oi, OffJ = oj, Connection = oi.Length > 0 || oj.Length > 0 ? on : null };
                 Frames.Add(frame);
                 _barOf[frame] = b;
+                // The ties of the crossing this piece ends at, right after it: a bar's frames still run from its first end to its
+                // last with the tie between, as the releases read them (the first's I and the last's J are its ends).
+                for (var t = 0; t < sourceTies.Count; t++) Place(t, j);
             }
+            // A tie whose crossing became no piece's node (its stops coincided) still needs its link.
+            for (var t = 0; t < sourceTies.Count; t++) Place(t, null);
         }
 
         ApplySupports(supports, options);
@@ -1065,10 +1098,10 @@ public sealed class AnalyticalModel
                 foreach (var n in g.Where(n => n.At.Z <= low + Tolerance && n.Restraints == null)) Hold(n, spec, sup);
             }
         }
-        // A connection's support on its member's end overrides the footing's.
+        // A connection's support on its member's end overrides the footing's (a tie's side element is no piece of it).
         foreach (var sup in supports.Where(s => s.ForFrame != null))
         {
-            var pieces = Frames.Where(f => f.Source.SourceId == sup.ForFrame).OrderBy(f => f.Piece).ToList();
+            var pieces = Frames.Where(f => f.Source.SourceId == sup.ForFrame && f.Piece > 0).OrderBy(f => f.Piece).ToList();
             if (pieces.Count == 0) continue;
             var node = sup.AtEnd ? pieces[^1].J : pieces[0].I;
             Hold(node, sup.Spec, sup);
@@ -1097,14 +1130,17 @@ public sealed class AnalyticalModel
         var uses = new Dictionary<ANode, int>();
         foreach (var f in Frames) { uses[f.I] = uses.GetValueOrDefault(f.I) + 1; uses[f.J] = uses.GetValueOrDefault(f.J) + 1; }
         foreach (var s in Shells) foreach (var n in s.Nodes) uses[n] = uses.GetValueOrDefault(n) + 1;
-        var piecesOf = _barOf.GroupBy(x => x.Value).ToDictionary(g => g.Key, g => g.Select(x => x.Key).ToList());
+        var piecesOf = _barOf.Where(x => x.Key.Piece > 0).GroupBy(x => x.Value).ToDictionary(g => g.Key, g => g.Select(x => x.Key).ToList());
         var bars = piecesOf.Keys.ToList();
-        foreach (var f in Frames)
+        foreach (var f in Frames.Where(f => f.Piece > 0))
             foreach (var (n, off) in new[] { (f.I, f.OffI), (f.J, f.OffJ) })
             {
                 if (uses[n] != 1 || n.Restraints != null || FreeBases.Contains(n)) continue;
                 var bar = _barOf[f];
-                var mine = piecesOf[bar].SelectMany(x => new[] { x.I, x.J }).ToHashSet();
+                // The nodes of the bar's pieces and of the crossings it is tied to: a member it bears on is joined to it.
+                var mine = piecesOf[bar].SelectMany(x => new[] { x.I, x.J })
+                    .Concat(_barOf.Where(x => x.Value == bar && x.Key.Piece == 0).SelectMany(x => new[] { x.Key.I, x.Key.J }))
+                    .ToHashSet();
                 var p = n.At + off;
                 var near = bars.Where(o => o != bar && piecesOf[o].All(x => !mine.Contains(x.I) && !mine.Contains(x.J)))
                     .Where(o => Closest(p, o.Physical).D <= bar.Half + o.Half + EccentricMargin).Select(o => o.Src.Name).FirstOrDefault();

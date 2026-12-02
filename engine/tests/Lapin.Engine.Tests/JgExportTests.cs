@@ -694,16 +694,18 @@ public class JgExportTests
         Valid(doc);
         Assert.Equal(0, (int)report["counts"]!["freeEnds"]!);
         Assert.DoesNotContain(report["warnings"]!.AsArray(), w => ((string)w!).Contains("No support holds"));
-        var members = FramesOf(doc, roof).ToList();
+        // The roof's own pieces are numbered #1…#n in order; a crossing's tie (piece 0) is a side element beside them.
+        var members = FramesOf(doc, roof).Where(x => (int)x["lapin"]!["piece"]! > 0).ToList();
         Assert.NotEmpty(members);
         Assert.Equal(members.Select((_, k) => $"{roof}#{k + 1}"), members.Select(x => (string)x["id"]!));
         // The wall plates lie on the eaves walls' tops, their own axis 7 cm up kept as their offsets.
         var plate = members.First(x => (string?)x["lapin"]!["role"] == "plate");
         Assert.Equal(7, (double)plate["end_offsets"]!["i"]![2]!, 6);
-        // The purlins and the ridge beam bear on the gable walls: nodes of the gables' tops.
+        // The purlins and the ridge beam bear on the gable walls: a node of the gables' tops, their own or their crossing's tie.
+        var roofFrames = FramesOf(doc, roof).ToList();
         var gableNodes = ShellsOf(doc, walls[1]).Concat(ShellsOf(doc, walls[3])).SelectMany(s => s["node_ids"]!.AsArray().Select(x => (string)x!)).ToHashSet();
         foreach (var role in new[] { "purlin", "ridge" })
-            Assert.Contains(members.Where(x => (string?)x["lapin"]!["role"] == role), x => gableNodes.Contains((string)x["node_i"]!) || gableNodes.Contains((string)x["node_j"]!));
+            Assert.Contains(roofFrames.Where(x => (string?)x["lapin"]!["role"] == role), x => gableNodes.Contains((string)x["node_i"]!) || gableNodes.Contains((string)x["node_j"]!));
         // Their timber grade is a material read from its class: C24 by EN 338.
         var c24 = Items(doc, "materials").Single(x => (string?)x["name"] == "C24");
         Assert.Equal("timber", (string?)c24["kind"]);
