@@ -675,7 +675,7 @@ async function measure(t, label) {
     for (let i = 0; i < 60; i++) once();
     return { ms: (performance.now() - t0) / 60, w: canvas.width, h: canvas.height };
   });
-  const probes = await t.page.evaluate(() => document.querySelector('[data-testid=view3d]')?.dataset.probes);
+  const probes = await t.page.evaluate(() => { const d = document.querySelector('[data-testid=view3d]')?.dataset; return d?.bounce ? `${d.probes}, bounced light ${d.bounce}` : d?.probes; });
   if (!process.env.LAPIN_S3_SHOTS) { console.log(`  ${label}: ${JSON.stringify(ms)}, probes ${probes}`); return; }
   (await import('node:fs')).appendFileSync(`${process.env.LAPIN_S3_SHOTS}/measure.txt`, `${t.lang} ${label}: ${JSON.stringify(ms)} probes ${probes}\n`);
   await t.page.locator('[data-testid=view3d]').screenshot({ path: `${process.env.LAPIN_S3_SHOTS}/${t.lang}-${label}.png` });
@@ -11218,6 +11218,132 @@ export const scenes = [
         await t.shot('reflections-dusk', { of: '[data-testid=view3d]', pad: 0 });
         if (process.env.LAPIN_S3_MEASURE) await measure(t, 'dusk');
       } finally {
+        await profile('drawing');
+      }
+    },
+  },
+  {
+    // Light in the live view beyond the lamps themselves (docs/plan-render.md, the live view after S4): two rooms side by side
+    // at night in the realistic view, six downlights and a pendant in the living room, none in the study next door. The
+    // pendant has no shadow map (the view draws four): kept to its room's box, it no longer lights the study through the wall;
+    // the light bounced off the floor lights the ceiling; the diffusers glow. First with the bounced light and the glow off
+    // (as before), then on; the study's side of the wall stays dark.
+    id: 'live-light',
+    touches: ['architecture', 'mep', 'furniture'],
+    async run(t) {
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const live = (v) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setLiveLight(v), v);
+      const bounce = () => t.page.evaluate(() => (document.querySelector('[data-testid=view3d]')?.dataset.bounce ?? '0/0/0/0').split('/').map(Number));
+      const settled = async (what) => {
+        await t.wait(400);
+        await t.until(async () => { const [on, b, rooms, w] = await bounce(); return on === 0 || (rooms > 0 && b === rooms && w === 0); }, what, 60_000);
+        await t.wait(800);
+      };
+      const look = (eye, at) => t.page.evaluate(async ([eye, at]) => {
+        const c = await import('/src/viewport/camera.ts');
+        c.useCamera.getState().api?.orbitTo(c.poseOf(eye, at), false);
+      }, [eye, at]);
+      const living = () => look({ x: 5.7, y: 4.25, z: 1.6 }, { x: 1.6, y: 0.8, z: 1.3 });
+      const study = () => look({ x: 9.7, y: 4.2, z: 1.6 }, { x: 6.0, y: 1.2, z: 1.1 });
+      try {
+        await t.fresh();
+        const g = await t.storey();
+        const plaster = (await t.cmd('architecture.createWallType', { name: 'Plastered 250', layers: [{ material: 'Plaster', thickness: 0.25, core: true }] })).id;
+        const outline = [[0, 0], [10, 0], [10, 4.5], [0, 4.5]];
+        const sides = [];
+        for (let i = 0; i < 4; i++) sides.push((await t.cmd('architecture.addWall', { storeyId: g, x1: outline[i][0], y1: outline[i][1], x2: outline[(i + 1) % 4][0], y2: outline[(i + 1) % 4][1], typeId: plaster })).id);
+        await t.cmd('architecture.addWall', { storeyId: g, x1: 6, y1: 0, x2: 6, y2: 4.5, typeId: plaster });
+        await t.cmd('architecture.addWindow', { wallId: sides[0], x: 2.2, y: 0 });
+        await t.cmd('architecture.addWindow', { wallId: sides[0], x: 8, y: 0 });
+        await t.cmd('architecture.addSlab', { storeyId: g, points: outline });
+        const storeys = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => (a.props.elevation ?? 0) - (b.props.elevation ?? 0));
+        const above = storeys.find((x) => (x.props.elevation ?? 0) > 0.5);
+        if (above) await t.cmd('architecture.addSlab', { storeyId: above.id, points: outline });
+        await t.cmd('architecture.addRoom', { storeyId: g, x: 3, y: 2.2 });
+        await t.cmd('architecture.addRoom', { storeyId: g, x: 8, y: 2.2 });
+        await t.cmd('furniture.place', { storeyId: g, kind: 'sofa', x: 3.2, y: 4.0, rotation: 180, against: false });
+        await t.cmd('furniture.place', { storeyId: g, kind: 'coffeeTable', x: 3.2, y: 2.9, against: false });
+        const system = (await t.cmd('mep.placeSystem', { service: 'electrical', storeyId: g, x: 0.4, y: 4.2, to: [0.3, 1.2] })).id;
+        const lamp = async (x, y) => (await t.cmd('mep.placeNode', { systemId: system, role: 'light', storeyId: g, x, y })).id;
+        const downlights = [];
+        for (const x of [1.2, 3, 4.8]) for (const y of [1.3, 3.2]) downlights.push(await lamp(x, y));
+        const pendant = await lamp(5.2, 2.2);
+        await t.cmd('light.set', { ids: downlights, kind: 'spot', profile: 'builtin:downlight-medium', lumens: 700, kelvin: 3000 });
+        await t.cmd('light.set', { ids: [pendant], profile: 'builtin:pendant', lumens: 1500, kelvin: 2700, at: 'centre' });
+        await t.wait(1200);
+        t.expect((await t.nodes()).filter((n) => n.type === 'IfcSpace').length === 2, 'the two rooms are rooms');
+        await t.ui({ view: '3d', keyPlan: false });
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-10-15', hour: 22 }));
+        await live({ glow: false, bounce: 'off' });
+        await profile('realistic');
+        await living();
+        await t.wait(3500);
+        await t.shot('live-light-before', { of: '[data-testid=view3d]', pad: 0 });
+        await live({ glow: true, bounce: 'lamps' });
+        await living();
+        await settled('the rooms\' probes are baked');
+        const [on, baked, rooms] = await bounce();
+        t.expect(on === 1 && baked === 2 && rooms === 2, `both rooms hold bounced light (${on}/${baked}/${rooms})`);
+        await t.shot('live-light-night', { of: '[data-testid=view3d]', pad: 0 });
+        // The study next door, its partition seen from its side: dark (before, the pendant lit it through the wall).
+        await study();
+        await t.wait(800);
+        const study_ = await t.page.evaluate(async () => {
+          const canvas = (await import('/src/viewport/camera.ts')).useCamera.getState().api?.canvas?.();
+          const gl = canvas?.getContext('webgl2');
+          if (!gl) return null;
+          const w = 64, h = 64, px = new Uint8Array(w * h * 4);
+          gl.readPixels(Math.floor(canvas.width * 0.55), Math.floor(canvas.height * 0.4), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          let sum = 0;
+          for (let i = 0; i < px.length; i += 4) sum += (px[i] + px[i + 1] + px[i + 2]) / 3;
+          return sum / (w * h);
+        });
+        t.expect(study_ != null && study_ < 25, `the study's wall stays dark at night (${study_?.toFixed(1)} of 255)`);
+        if (process.env.LAPIN_S3_MEASURE) {
+          // Interleaved, three rounds of each (the machine's own noise is a few ms from one minute to the next).
+          const bench = async (when, configs) => {
+            for (let round = 1; round <= 3; round++) for (const [label, v] of configs) {
+              await live(v); await living(); await settled(label); await t.wait(600);
+              await measure(t, `${when}, ${label}, round ${round}`);
+            }
+          };
+          // The frames while the probes bake again (rAF intervals over 2 s after the light changed), and how long it takes.
+          const baking = async (label, change) => {
+            const r = await t.page.evaluate(async (change) => {
+              const sun = await import('/src/modules/core/sun.ts');
+              const times = [];
+              let on = true;
+              const tick = (now) => { times.push(now); if (on) requestAnimationFrame(tick); };
+              requestAnimationFrame(tick);
+              const t0 = performance.now();
+              sun.setSun(change);
+              const host = document.querySelector('[data-testid=view3d]');
+              let done = 0;
+              while (performance.now() - t0 < 20000) {
+                await new Promise((res) => setTimeout(res, 50));
+                const [, b, rooms, w] = (host?.dataset.bounce ?? '0/0/0/0').split('/').map(Number);
+                if (b === rooms && w === 0 && performance.now() - t0 > 300) { done = performance.now() - t0; break; }
+              }
+              on = false;
+              const d = times.slice(1).map((x, i) => x - times[i]);
+              return { bakeMs: Math.round(done), frames: d.length, meanMs: +(d.reduce((a, b) => a + b, 0) / Math.max(1, d.length)).toFixed(1), maxMs: +Math.max(...d).toFixed(1) };
+            }, change);
+            console.log(`  ${label}: ${JSON.stringify(r)}`);
+            if (process.env.LAPIN_S3_SHOTS) (await import('node:fs')).appendFileSync(`${process.env.LAPIN_S3_SHOTS}/measure.txt`, `${t.lang} ${label}: ${JSON.stringify(r)}\n`);
+          };
+          const OFF = { glow: false, bounce: 'off' }, GLOW = { glow: true, bounce: 'off' };
+          await bench('realistic night', [['off', OFF], ['glow', GLOW], ['lamps bounce', { glow: false, bounce: 'lamps' }], ['glow and lamps bounce', { glow: true, bounce: 'lamps' }]]);
+          await live({ glow: true, bounce: 'all' }); await living(); await settled('all');
+          await baking('realistic, all bounce, baked again (night to 15:00)', { hour: 15 });
+          await bench('realistic day', [['off', OFF], ['all bounce', { glow: false, bounce: 'all' }], ['glow and all bounce', { glow: true, bounce: 'all' }]]);
+          await profile('medium');
+          await bench('medium day', [['off', OFF], ['glow and all bounce', { glow: true, bounce: 'all' }]]);
+          await baking('medium, all bounce, baked again (15:00 to 22:00)', { hour: 22 });
+          await bench('medium night', [['off', OFF], ['glow and lamps bounce', { glow: true, bounce: 'lamps' }]]);
+        }
+      } finally {
+        await live({ glow: true, bounce: 'lamps' });
         await profile('drawing');
       }
     },

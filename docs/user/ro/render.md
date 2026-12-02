@@ -8,6 +8,8 @@ summary: Randezi vederea 3D ca pe o fotografie, cu lumina urmărită cum se refl
 
 Vederea 3D se poate **randa**: lumina e urmărită cum călătorește de fapt, de la soare, de la cer și de la fiecare lampă, reflectată de pereți, pardoseli și tavane și trecând prin sticlă, până când imaginea arată ca o fotografie. Lapin randează exact ce arată vederea (aceleași elemente, materiale și texturi, aceeași tăietură a unei secțiuni sau a cutiei de secțiune, aceleași niveluri și elemente ascunse), cu cerul și soarele vederii la ziua și ora proiectului, și cu expunerea și balansul ei de alb.
 
+Vederea live se apropie de ea cu strălucirea și lumina reflectată (vezi [Lumini și noaptea](views.md#lumini-și-noaptea)); randarea rămâne imaginea exactă: fiecare lumină cu umbra ei, fiecare reflexie, oglinzile și sticla.
+
 Randarea cere vederea **Mediu** sau **Realist** (Vedere → **Calitate afișare**, vezi [Realist, cu soarele](views.md#realist-cu-soarele)).
 
 ## Randarea vederii

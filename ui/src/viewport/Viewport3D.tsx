@@ -37,7 +37,7 @@ import { xrayLooks } from './xray';
 import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
 import { useDiagramSettings } from './diagramProject';
-import { nightOf, Realism, sunColour, useCameraLook, useRenderProfile, whiteBalanceKelvin } from './render3d';
+import { nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
 import type { Shot } from './cameraPath';
@@ -45,10 +45,12 @@ import { fitSize, planTiles, stitch, TILE_MARGIN, TILE_SIDE, to16, viewOffsetOf 
 import { stillFileName } from './renderQueue';
 import type { PathTraceView, TraceLook, TraceSky } from './pathTraceView';
 import { finished, progressOf, readout, setRenderSettings, setRendering, toggleRendering, useRenderApi, useRenderMode, useRenderSettings, type StillJob, type StillResult } from './renderMode';
-import { projectTitle, saveFile } from '../engine/files';
-import { LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
+import { projectTitle, safeFileName, saveFile } from '../engine/files';
+import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
+import { giActive, giBudget } from './roomLight';
+import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
 import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose } from './camera';
@@ -400,8 +402,8 @@ function highlight(group: THREE.Object3D, on: boolean, hex: string = selectionCo
     // Linework has no faces to glow: its lines take the selection's colour.
     if (typeof c.userData.linework === 'string') { (c as THREE.LineSegments).material = on ? lineworkMaterial(hex) : c.userData.linework ? lineworkMaterial(c.userData.linework) : UNSEEN_LINE; return; }
     const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-    // Off, a glowing material gets its own glow back.
-    const own = m?.userData.emissive as { hex: number; intensity: number } | undefined;
+    // Off, a glowing material gets its own glow back (or a light fixture's body the glow of its lamp: lampGlow).
+    const own = (m?.userData.emissive ?? m?.userData.lampGlow) as { hex: number; intensity: number } | undefined;
     if (m && 'emissive' in m) m.emissive = on ? lit : new THREE.Color(own?.hex ?? 0);
     if (m && 'emissiveIntensity' in m) m.emissiveIntensity = on ? glow : own?.intensity ?? 0;
   });
@@ -756,18 +758,23 @@ export function Viewport3D() {
         return weakGpu(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), renderer.capabilities.maxTextureSize);
       } catch { return false; }
     })();
+    realism.weak = weak;
+    // The lamps without shadows kept to their rooms, and the light bounced in the rooms (roomLight.ts, roomLight3d.ts).
+    const roomLight = new RoomLight(renderer, s);
     // Room volumes, openings, drafted shapes and grids: aids of the screen, neither reflected nor reflecting.
     const PROBE_SKIP = new Set(['IfcSpace', 'IfcOpeningElement', 'IfcAnnotation', 'IfcGrid']);
     let probeTimer = 0;
     const placeProbesNow = () => {
-      if (!probes.on) return;
+      const p = useRenderProfile.getState().profile;
+      if (p !== 'medium' && p !== 'realistic') return;
       const rooms = [];
       const shiny: ProbeVec3[] = [];
       for (const { item, object } of items.current.values()) {
         if (item.type === 'IfcSpace') { const r = roomOfObject(item.nodeId, object); if (r) rooms.push(r); continue; }
-        if (object.visible && !PROBE_SKIP.has(item.type)) glossySamples(object, shiny);
+        if (probes.on && object.visible && !PROBE_SKIP.has(item.type)) glossySamples(object, shiny);
       }
-      probes.place(placeProbes(rooms, onVoxels(shiny, 0.5)));
+      roomLight.setRooms(rooms);
+      if (probes.on) probes.place(placeProbes(rooms, onVoxels(shiny, 0.5)));
     };
     const placeProbesSoon = () => {
       clearTimeout(probeTimer);
@@ -790,6 +797,37 @@ export function Viewport3D() {
       sky.position.set(at[0], at[1], at[2]);
       return () => { for (const o of hidden) o.visible = true; sky.visible = shown; sky.position.copy(where); };
     };
+    /**
+     * A bounced-light probe's capture: what the reflection probes' leaves out, the sky's dome away (the sky's light comes as
+     * the background, as strong as it lights the faces, so the probe takes what the faces outside take), glossy faces
+     * reflecting nothing; the lamps' mode: the lamps alone (no sun, no sky, a black background).
+     */
+    const BLACK = new THREE.Color(0, 0, 0);
+    const prepareBounce = (mode: 'off' | 'lamps' | 'all') => {
+      const restore = prepareCapture([0, 0, 0]);
+      const sky = realism.sky, skyShown = sky.visible;
+      sky.visible = false;
+      const background = s.background, bgIntensity = s.backgroundIntensity, envIntensity = s.environmentIntensity;
+      const sunI = sun.intensity, hemiI = hemi.intensity;
+      const pu = probes.uniforms, outside = pu.probeOutside.value, count = pu.probeCount.value;
+      pu.probeOutside.value = 0; pu.probeCount.value = 0;
+      // A glowing diffuser's look is not its light (that is its lamp's, in lumens): a strength of 1 is hundreds of times a lit wall at night.
+      const glowing: [THREE.MeshStandardMaterial, number][] = [];
+      s.traverseVisible((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
+        for (const x of Array.isArray(m) ? m : m ? [m] : []) if (x.emissiveIntensity > 0 && x.emissive && (x.emissive.r || x.emissive.g || x.emissive.b)) { glowing.push([x, x.emissiveIntensity]); x.emissiveIntensity = 0; }
+      });
+      if (mode === 'lamps') { s.background = BLACK; sun.intensity = 0; hemi.intensity = 0; s.environmentIntensity = 0; }
+      else { s.background = s.environment ?? BLACK; s.backgroundIntensity = s.environment ? s.environmentIntensity : 1; }
+      return () => {
+        s.background = background; s.backgroundIntensity = bgIntensity; s.environmentIntensity = envIntensity;
+        sun.intensity = sunI; hemi.intensity = hemiI;
+        pu.probeOutside.value = outside; pu.probeCount.value = count;
+        for (const [x, i] of glowing) x.emissiveIntensity = i;
+        sky.visible = skyShown;
+        restore();
+      };
+    };
     let lightSources: LightSourceDto[] = [];
     const lightProfiles = new Map<string, LightProfileDto>();
     let lightsAsked = 0;
@@ -798,16 +836,18 @@ export function Viewport3D() {
       clearTimeout(lightTimer);
       lightTimer = window.setTimeout(async () => {
         const n = ++lightsAsked;
-        if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { lightSources = []; rig.setProfile('drawing', []); useLightBudget.setState({ total: 0, drawn: 0, shadowed: 0 }); invalidate.current(); return; }
+        if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { glowFixtures(false); lightSources = []; rig.setProfile('drawing', []); useLightBudget.setState({ total: 0, drawn: 0, shadowed: 0 }); invalidate.current(); return; }
         const list = await query<LightSourceDto[]>('light.sources', {}).catch(() => null);
         if (n !== lightsAsked || !list) return;
         for (const key of new Set(list.map((x) => x.profile).filter((k): k is string => !!k)))
           if (!lightProfiles.has(key)) { const p = await query<LightProfileDto | null>('light.profile', { key }).catch(() => null); if (p) lightProfiles.set(key, p); }
         if (n !== lightsAsked) return;
+        glowFixtures(false);
         lightSources = list;
         rig.setProfile(useRenderProfile.getState().profile, list, lightProfiles);
         rig.markDirty();
         probes.stale();
+        roomLight.stale();
         traceDirty.current();
         invalidate.current();
       }, 120);
@@ -1014,6 +1054,7 @@ export function Viewport3D() {
       realism.setNight(night);
       realism.setSun(dir);
       probes.stale();
+      roomLight.stale();
       placeGround();
       fitted = '';
       // The diagram's light is neutral and even: a white fill from every side (a face turned from the sun is about three quarters as bright as a lit one), the sun a lesser share.
@@ -1051,6 +1092,7 @@ export function Viewport3D() {
       const { profile } = useRenderProfile.getState();
       realism.setProfile(profile);
       probes.configure(probeBudget(profile, weak));
+      roomLight.configure(giBudget(profile, weak), useLiveLight.getState().bounce);
       placeProbesSoon();
       glassThrough(s, realism.spec.glass);
       // The roughness and occlusion maps in the medium and realistic views; the drawing keeps its flat look (docs/plan-render.md, S1).
@@ -1066,6 +1108,7 @@ export function Viewport3D() {
     };
     const unprofile = useRenderProfile.subscribe(applyProfile);
     const unlook = useCameraLook.subscribe(() => { realism.applyLook(); repaintTrace.current(); invalidate.current(); });
+    const unlive = useLiveLight.subscribe(() => { realism.applyGlow(); roomLight.configure(giBudget(useRenderProfile.getState().profile, weak), useLiveLight.getState().bounce); invalidate.current(); });
     const unsunlight = useSunlight.subscribe(aimSun);
     applyProfile();
     s.add(groundGrid(currentViewTheme(), elevationRef.current));
@@ -1119,11 +1162,40 @@ export function Viewport3D() {
     };
     let frame = 0;
     // The lights drawn this frame (the budget, from the eye), their fixtures' own bodies casting no shadow over them.
+    /**
+     * A light fixture's body glows with its lamp in the medium and realistic views (its lumens out of its biggest face:
+     * lights3d.ts fixtureGlow), so it shines at night and blooms (glow.ts); kept apart from a material's own glow
+     * (userData.lampGlow, not emissive): the path tracer takes the lamp's light, not the body's, and a bake leaves both out.
+     */
+    const glowFixtures = (on: boolean) => {
+      for (const x of lightSources) {
+        const object = items.current.get(x.id)?.object;
+        if (!object || x.material) continue;
+        const lit = on && x.on && x.lumens > 0;
+        const key = lit ? `${x.lumens}:${x.kelvin}` : '';
+        if (object.userData.lampGlowKey === key) continue;
+        object.userData.lampGlowKey = key;
+        const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+        const [r, g, b] = kelvinRgb(x.kelvin);
+        const colour = new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+        const intensity = fixtureGlow(x.lumens, [size.x, size.y, size.z]);
+        object.traverse((o) => {
+          const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
+          for (const mm of Array.isArray(m) ? m : m ? [m] : []) {
+            if (!('emissive' in mm) || mm.userData.emissive) continue;
+            if (lit) { mm.userData.lampGlow = { hex: colour.getHex(), intensity }; mm.emissive.copy(colour); mm.emissiveIntensity = intensity; }
+            else if (mm.userData.lampGlow) { delete mm.userData.lampGlow; mm.emissive.setHex(0); mm.emissiveIntensity = 0; }
+          }
+        });
+      }
+    };
     const placeLights = () => {
+      glowFixtures(rig.active);
       if (!rig.active) return;
       const shown = lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false);
       for (const x of shown) items.current.get(x.id)?.object.traverse((o) => { if (o.castShadow) o.castShadow = false; });
       const c = rig.update(shown, lightProfiles, [cam.position.x, cam.position.y, cam.position.z], [controls.target.x, controls.target.y, controls.target.z]);
+      roomLight.boxes(rig.pooled());
       const b = useLightBudget.getState();
       if (b.total !== c.total || b.drawn !== c.drawn || b.shadowed !== c.shadowed) useLightBudget.setState({ total: c.total, drawn: c.drawn, shadowed: c.shadowed });
     };
@@ -1465,6 +1537,10 @@ export function Viewport3D() {
       // A few faces of the rooms' probes, before the frame that reads them (not while the path tracer draws).
       const eye = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.position : controls.target;
       const baking = probes.on && !useRenderMode.getState().on && probes.step([eye.x, eye.y, eye.z], prepareCapture);
+      // A few of the rooms' irradiance probes (the bounced light), nearest rooms first; on while its mode and the lamps ask for it.
+      const tracing = useRenderMode.getState().on;
+      const giWanted = !tracing && giActive(useLiveLight.getState().bounce, giBudget(useRenderProfile.getState().profile, weak), rig.last.drawn);
+      const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce);
       if (!traceFrame()) realism.render(cam, controls.target.distanceTo(cam.position));
       if (host.current) {
         host.current.dataset.cloudPoints = String(clouds.drawn());
@@ -1472,8 +1548,10 @@ export function Viewport3D() {
         host.current.dataset.splatSh = String(splats.shDrawn());
         const p = probes.stats();
         host.current.dataset.probes = `${p.baked}/${p.slots}/${p.probes}/${p.waiting}`;
+        const g = roomLight.stats();
+        host.current.dataset.bounce = `${g.on ? 1 : 0}/${g.baked}/${g.rooms}/${g.waiting}`;
       }
-      if (baking) invalidate.current();
+      if (baking || giBaking) invalidate.current();
     };
     invalidate.current = () => {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
@@ -2084,6 +2162,7 @@ export function Viewport3D() {
       unsunlight();
       unprofile();
       unlook();
+      unlive();
       unlights();
       unrender();
       unrenderSettings();
@@ -2100,6 +2179,7 @@ export function Viewport3D() {
       clearTimeout(probeTimer);
       probesDirty.current = () => undefined;
       probes.dispose();
+      roomLight.dispose();
       useLightBudget.setState({ total: 0, drawn: 0, shadowed: 0 });
       realism.dispose();
       cancelAnimationFrame(frame);

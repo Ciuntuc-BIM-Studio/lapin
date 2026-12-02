@@ -295,7 +295,13 @@ Pune o oră după apus în Vedere → **Soare și umbre** și vederea arată noa
 
 Vedere → **Calitate afișare** are, pentru Mediu și Realist, **Expunerea** camerei (trepte mai luminos sau mai întunecat decât expunerea automată) și **Balansul de alb** (automat: lumina zilei ziua și 4000 K noaptea, ca lămpile calde să rămână calde; sau o temperatură aleasă de tine). Amândouă se păstrează pe acest calculator.
 
-Vederea desenează întâi luminile cele mai apropiate de tine și de ce privești, câteva cu umbre, celelalte fără, și niciuna mai departe de 30 m (Mediu) sau 60 m (Realist); colțul din dreapta jos spune câte (*12 / 48 lumini, 4 cu umbre*). O lumină desenată fără umbre trece prin pereți, iar în vederea live lumina nu se reflectă din pereți: un tavan deasupra spoturilor rămâne întunecat. O [randare](render.md) le ia pe toate, fiecare cu umbra ei, și lumina reflectată de pereți și de tavan.
+Vederea desenează întâi luminile cele mai apropiate de tine și de ce privești, câteva cu umbre, celelalte fără, și niciuna mai departe de 30 m (Mediu) sau 60 m (Realist); colțul din dreapta jos spune câte (*12 / 48 lumini, 4 cu umbre*). O lumină desenată fără umbre luminează doar încăperea în care stă (încăperile puse în model, vezi Încăperi): nu luminează prin perete încăperea vecină, nici pardoseala de deasupra. O lampă în afara oricărei încăperi, sau într-un model fără încăperi, luminează cât ajunge.
+
+Vedere → **Calitate afișare** are și **Strălucire** (un halou moale în jurul lămpilor noaptea, al soarelui și al sclipirilor lui, ca prin obiectivul unui aparat foto; niciodată în jurul unui perete în soare sau al cerului) și **Lumina reflectată**: **De la lămpi** (implicit), **De la soare, cer și lămpi** sau **Oprit**. Cu ea pornită, lumina pe care o aruncă înapoi pardoselile, pereții și tavanele luminează și ea încăperea: tavanul de deasupra spoturilor nu mai e întunecat, iar corpurile de iluminat strălucesc. Lapin o măsoară în câteva puncte în fiecare încăpere din apropiere (cam unul la 1,5 m), câteva odată, când se schimbă lumina sau modelul, niciodată cât te miști, deci imaginea stă pe loc. **De la lămpi** adaugă doar lumina reflectată a lămpilor, deci un proiect fără lămpi arată ca înainte; **De la soare, cer și lămpi** ia și lumina zilei prin ferestre: o încăpere e luminată de ferestrele ei și mai întunecată departe de ele, în loc să fie luminată cât cerul de afară. Are nevoie de încăperi; o placă grafică slabă primește mai puține puncte, mai rare. Setările rămân pe acest calculator. O [randare](render.md) urmărește în continuare exact fiecare lumină, fiecare cu umbra ei, reflectată de câte ori se reflectă.
+
+![O sufragerie noaptea: tavanul luminat de lumina aruncată înapoi de pardoseală, corpurile de iluminat strălucind](shots/live-light-night.webp)
+
+![Aceeași încăpere cu Strălucirea și Lumina reflectată oprite](shots/live-light-before.webp)
 
 ### Reflexii
 

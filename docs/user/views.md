@@ -295,9 +295,15 @@ Set an hour after sunset in View → **Sun and shadows** and the view shows the 
 
 ![The same room at 13:00](shots/lights-day.webp)
 
-View → **Display quality** has, for the Medium and Realistic views, the camera's **Exposure** (stops brighter or darker than the automatic exposure) and its **White balance** (automatic: daylight by day and 4000 K at night, so warm lamps stay warm; or a colour temperature of your own). Both are kept on this computer.
+View → **Display quality** has, for the Medium and Realistic views, the camera's **Exposure** (stops brighter or darker than the automatic exposure) and its **White balance** (automatic: daylight by day and 4000 K at night, so warm lamps stay warm; or a colour temperature of your own), **Glow** (a soft halo round lamps at night, the sun and its glints, as a camera's lens gives; never round a sunlit wall or the sky) and **Bounced light**: **From the lamps** (the default), **From the sun, the sky and the lamps**, or **Off**. All are kept on this computer.
 
-The view draws the lights nearest to you and to what you look at first, a few of them with shadows, the others without, and none farther than 30 m (Medium) or 60 m (Realistic); its lower right corner says how many (*12 / 48 lights, 4 with shadows*). A light drawn without shadows lights through walls, and in the live view light does not bounce off walls: a ceiling above downlights stays dark. A [render](render.md) takes every light, each with its shadow, and the light bouncing off the walls and the ceiling.
+The view draws the lights nearest to you and to what you look at first, a few of them with shadows, the others without, and none farther than 30 m (Medium) or 60 m (Realistic); its lower right corner says how many (*12 / 48 lights, 4 with shadows*). A light drawn without shadows lights only the room it stands in (the rooms placed in the model, see Rooms): it does not light the next room through the wall, nor the floor above. A lamp outside every room, or in a model without rooms, lights as far as it reaches.
+
+With **Bounced light** on, the light that the floors, walls and ceilings throw back lights the room too: a ceiling above downlights is no longer dark, and the light fixtures themselves shine. Lapin measures it at a few points in each room near you (about one every 1.5 m), a few at a time, when the light or the model changes, never as you move, so the picture stays still. **From the lamps** adds only the lamps' bounced light, so a project without lamps looks as it always did; **From the sun, the sky and the lamps** also takes the daylight through the windows, so a room is lit by its windows and darker away from them, instead of as much as the sky outside. It needs rooms; a weak graphics chip gets fewer, coarser points. A [render](render.md) still traces every light exactly, each with its shadow, bouncing as often as it does.
+
+![A living room at night: the ceiling lit by the light the floor throws back, the fixtures glowing](shots/live-light-night.webp)
+
+![The same room with Glow and Bounced light off](shots/live-light-before.webp)
 
 ### Reflections
 
