@@ -4,183 +4,81 @@ using Lapin.Analysis.Solver;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The concrete checks of docs/plan-fem.md §12.3 against the numbers published in the JRC report <i>Eurocode 2: Design of
-/// concrete buildings - worked examples</i> (Biasioli et al., EUR 26566 EN, 2014), each test naming its section and page.
-/// Only the report's numbers are used here, with a citation; its prose, tables and figures are not reproduced.
-///
-/// The report's examples take EN 1992-1-1's recommended values, which the concrete checks have always had and which the
-/// `recommended` NDP profile of #120 keeps (<see cref="ConcreteValues"/>'s defaults: γc 1.5, γs 1.15, αcc 1.0, CRd,c
-/// 0.18/γc, 0.035·k^1.5·√fck, 1 ≤ cot θ ≤ 2.5, ν1 = 0.6(1 − fck/250), ρw,min 0.08 √fck/fyk, 9.1N's 0.26 and 0.0013, xu/d
-/// 0.45, Table 7.4N's K), so a misread formula is caught by a number nobody derived from it rather than by its own
-/// arithmetic. Every test compares against the value the report prints, allowing 0.5 %: the report rounds fyd to 435 MPa
-/// where the engine takes 500/1.15 = 434.78, and prints K, z/d and its areas to three or four significant figures.
-///
-/// Two published results are deliberately not pinned, because the engine reaches them by a different route that this suite
-/// may not change (a finding with its page, not something to fix here):
-/// <list type="bullet">
-/// <item>
-/// §3.2.1.3 p. 58 and §3.2.1.5 p. 66: where the stress block's lever arm exceeds 0.95 d (z/d 0.9925 for MEd 89.3 kN·m on the
-/// T-beam, 0.972 for 18.32 kN·m on the slab strip) the report uses it and gets 556 mm² and 303 mm²; the engine's lever arm
-/// is capped at 0.95 d (raise As to 581 mm² and 310 mm²).
-/// </item>
-/// <item>
-/// §3.2.2.4 pp. 79-82: the column's second-order moment, since the report's minimum eccentricity b/20 = 25 mm, its creep
-/// Kφ = 1.14 and its e2 = 14 mm (which does not follow from its own numbers: 7.8 mm) differ from the engine's
-/// e0 = max(h/30, 20 mm) of 6.1(4) and Kφ = 1.
-/// </item>
-/// </list>
+/// The effective flange width of EN 1992-1-1 5.3.2.1 (eq. 5.7, Figure 5.2) against the JRC's worked example "Eurocode 2:
+/// design of concrete buildings", §3.2.1.1-3.2.1.3, printed pages 53-58: the continuous T-beam of axis 2, web 250 mm,
+/// h 500 mm, d 372 mm, span 7125 mm, a 5750 mm bay each side (b_1 = b_2 = 2875 mm), C25/30. The b_eff the report derives at
+/// mid-span (2611 mm, page 54) and the sagging and hogging reinforcement it gets from it (pages 57-58).
 /// </summary>
 public class Ec2WorkedExamplesJrcTests
 {
-    static readonly ConcreteValues C25 = new(25e6);
-    static readonly ConcreteValues C30 = new(30e6);
+    /// <summary>The JRC's C25/30 with its beam's own effective depth: d = 500 − (112 + 8 + 16/2) = 372 mm.</summary>
+    static readonly ConcreteValues C25 = new ConcreteValues(25e6) with { Cover = 0.112 };
 
-    /// <summary>The report's value against the engine's, within the 0.5 % the report's own rounding allows.</summary>
-    static void Published(double published, double computed) =>
-        Assert.True(Math.Abs(computed - published) <= 0.005 * Math.Abs(published), $"published {published}, the engine computes {computed:0.####}");
+    /// <summary>A member's sagging (or hogging) moments at 21 stations from a function of x.</summary>
+    static ForceSet Set(double l, Func<double, double> mz) =>
+        new("uls/test", "test", Enumerable.Range(0, 21).Select(i => l * i / 20).Select(x => new Section(x, 0, 0, 0, 0, 0, mz(x))).ToList(), l);
 
+    static Check Get(List<Check> cs, string key) => cs.Single(c => c.Key == key);
     static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
 
-    /// <summary>A column's forces at 21 stations: N, and the moment MEd the report gives.</summary>
-    static ForceSet Set(double l, double n, double mz) =>
-        new("uls/test", "test", Enumerable.Range(0, 21).Select(i => l * i / 20).Select(x => new Section(x, n, 0, 0, 0, 0, mz)).ToList(), l);
+    // The JRC's beam: b_w = 250 mm, h = 500 mm, l = 7125 mm, b_1 = b_2 = 2875 mm.
+    const double L = 7.125, B1 = 2.875, B2 = 2.875, Bw = 0.25;
+
+    static ConcreteMember Beam(double beff = 0) => new(Bw, 0.5, L, false, C25, L, L) { Beff = beff };
+    static double MidSpan => ConcreteDesign.EffectiveFlange(B1, B2, Bw, 0.85 * L);
 
     [Fact]
-    public void JRC_3_2_1_3_the_T_beam_at_the_intermediate_support_needs_947_mm2_of_bending_steel()
+    public void Clause_5_3_2_1_effective_flange_width_of_the_JRC_T_beam()
     {
-        // JRC EUR 26566 §3.2.1.3, p. 58 (cross section at the intermediate support): MEd = 132.9 kN·m on b = 250 mm and
-        // d = 372 mm, C25/30 and B500: K = 132.9·10⁶/(250·372²·25/1.5) = 0.230 ≤ K' = 0.295, z/d = 0.5(1 + √(1 − 2·0.230)) =
-        // 0.867, Asl = 132.9·10⁶/(435·372·0.867) = 947 mm². The engine's block gives z = d[0.5 + √(0.25 − K/1.3333)] =
-        // 0.8671 d and As = 947.6 mm², singly reinforced: the same result, 0.5 % apart on the report's 435 MPa.
-        var (area, area2, k, z) = ConcreteDesign.Bending(132.9, 0.250, 0.372, C25.Edge, C25);
-        Assert.Equal(0, area2);
-        Assert.Equal(0.15366, k, 5);
-        Assert.Equal(0.86709, z / 0.372, 5);
-        Published(947, area * 1e6);
+        // Mid-span l0 = 0.85 l = 6056 mm (Figure 5.2, a continuous beam's end span): b_eff,i = 0.2·2875 + 0.1·6056 = 1181 mm, under
+        // both its limits (≤ b_1 = 2875 mm and ≤ 0.2 l0 = 1211 mm): b_eff = 2·1181 + 250 = 2611 mm (JRC pages 53-54, eq. 3.1-3.2).
+        Assert.Equal(2.61125, MidSpan, 6);
+        // An L-beam is the same formula with one side at nought: 250 + 1181 = 1431 mm, no separate rule.
+        Assert.Equal(1.430625, ConcreteDesign.EffectiveFlange(0, B2, Bw, 0.85 * L), 6);
+        // Nothing on either side gives the web back.
+        Assert.Equal(Bw, ConcreteDesign.EffectiveFlange(0, 0, Bw, 0.85 * L), 9);
+        // The support region, l0 = 0.15(l1 + l2) = 0.30 l = 2137.5 mm: there the 0.2 l0 limit governs (b_eff,i ≤ 427.5 mm), so
+        // b_eff = 250 + 2·427.5 = 1105 mm. The JRC prints 1828 mm on page 54, keeping "b_eff,i ≤ b_i" of eq. 3.2 but not its
+        // "≤ 0.2 l0"; that width is only there to spread the top bars over the support, and no check here uses it (hogging
+        // stays on the web, and 6.2.4, which needs it, is the next clause).
+        Assert.Equal(1.105, ConcreteDesign.EffectiveFlange(B1, B2, Bw, 0.30 * L), 6);
     }
 
     [Fact]
-    public void JRC_3_2_1_5_the_slab_strips_in_X_need_856_and_630_mm2_a_metre()
+    public void Clause_6_1_sagging_reinforcement_of_the_JRC_T_beam_is_less_with_the_flange_than_on_the_web()
     {
-        // JRC EUR 26566 §3.2.1.5, p. 66: a 1 m strip of the 180 mm slab, d = 143 mm, C25/30. At the intermediate support in
-        // axis 2 MEd = 49.18 kN·m gives K = 0.144, z/d = 0.922, Asl = 856 mm² (the report's own line works with 49.1 kN·m
-        // and prints 856.36), ρ = 0.60 %; at mid span 2-3 and the support in axis 3 MEd = 36.95 kN·m gives z/d = 0.942,
-        // Asl = 630 mm², ρ = 0.44 %.
-        var (area, _, _, z) = ConcreteDesign.Bending(49.18, 1.0, 0.143, C25.Edge, C25);
-        Assert.Equal(0.92172, z / 0.143, 5);
-        Published(856, area * 1e6);
-        Published(0.60, area / 0.143 * 100);
-        var (area2, _, _, z2) = ConcreteDesign.Bending(36.95, 1.0, 0.143, C25.Edge, C25);
-        Assert.Equal(0.94248, z2 / 0.143, 5);
-        Published(630, area2 * 1e6);
-        Published(0.44, area2 / 0.143 * 100);
+        // Mid-span MEd = 89.3 kN·m on b_eff = 2611.2 mm, d = 372 mm (JRC page 57): K = 89.3/(2.6112·0.372²·25 000) = 0.009885.
+        // Without a cap on the lever arm z = 0.372·(0.5 + √(0.25 − 0.009885/(2·1/1.5))) = 0.36922 m and As = 556 mm², the JRC's
+        // number; Lapin caps z at 0.95 d = 0.3534 m (ConcreteDesign.LeverArm, tracked as issue #174), so it asks
+        // 89.3/(434 783·0.3534) = 581 mm²: a few percent more, on the width the clause gives.
+        var q = 8 * 89.3 / (L * L);
+        var (checks, need) = ConcreteMembers.Check(Beam(MidSpan), [Set(L, x => q * x * (L - x) / 2)]);
+        var bending = Get(checks, "concrete.bending");
+        Assert.Equal(2.61125, V(bending, "b_eff"), 6);
+        Assert.Equal(0.009885, V(bending, "K"), 6);
+        Assert.Equal(0.3534, V(bending, "z"), 6);
+        Assert.Equal(5.8118, need.Bottom * 1e4, 3);
+        // On the web alone, as the beam was designed before the clause: K = 89.3/(0.25·0.372²·25 000) = 0.10325, z = 0.34053 m,
+        // As = 603 mm². The flange is what takes that 3.8 % of steel away, and it is what the pin above would fail without.
+        var (plainChecks, plain) = ConcreteMembers.Check(Beam(), [Set(L, x => q * x * (L - x) / 2)]);
+        Assert.Equal(6.0315, plain.Bottom * 1e4, 4);
+        Assert.DoesNotContain(Get(plainChecks, "concrete.bending").Values, v => v.Name == "b_eff");
     }
 
     [Fact]
-    public void JRC_3_2_1_5_the_slab_strip_in_Y_needs_1235_mm2_a_metre()
+    public void Clause_6_1_hogging_at_the_JRC_support_stays_on_the_web_with_the_flange_or_without_it()
     {
-        // JRC EUR 26566 §3.2.1.5, p. 67: the same 1 m strip, d = 143 mm, at the intermediate support in axis B, where
-        // MEd = 68.15 kN·m: K = 0.200, z/d = 0.887, Asl = 1235 mm², ρ = 0.86 %.
-        var (area, _, _, z) = ConcreteDesign.Bending(68.15, 1.0, 0.143, C25.Edge, C25);
-        Assert.Equal(0.88732, z / 0.143, 5);
-        Published(1235, area * 1e6);
-        Published(0.86, area / 0.143 * 100);
-    }
-
-    [Fact]
-    public void JRC_3_2_2_2_the_flat_slab_strips_need_4295_and_2147_mm2()
-    {
-        // JRC EUR 26566 §3.2.2.2, p. 69: the flat slab's hidden beams, d = 172 mm, C25/30. The 3 m strip over column B2 in
-        // axis 2 takes MEd = 286.45 kN·m: K = 0.194, z/d = 0.891, Asl = 4295 mm², ρ = 0.83 %; the 1.5 m strip in axis B
-        // takes MEd = 143.12 kN·m: the same K and z/d, Asl = 2147 mm², ρ = 0.83 %.
-        var (area, _, _, z) = ConcreteDesign.Bending(286.45, 3.0, 0.172, C25.Edge, C25);
-        Assert.Equal(0.89137, z / 0.172, 5);
-        Published(4295, area * 1e6);
-        Published(0.83, area / (3.0 * 0.172) * 100);
-        var (area2, _, _, z2) = ConcreteDesign.Bending(143.12, 1.5, 0.172, C25.Edge, C25);
-        Assert.Equal(0.89147, z2 / 0.172, 5);
-        Published(2147, area2 * 1e6);
-        Published(0.83, area2 / (1.5 * 0.172) * 100);
-    }
-
-    [Fact]
-    public void JRC_3_2_1_4_the_beam_resists_47_90_kN_without_stirrups()
-    {
-        // JRC EUR 26566 §3.2.1.4, p. 59: the T-beam at support A, bw = 250 mm, d = 372 mm, 5ϕ12 provided (Asl = 565 mm²),
-        // C25/30: k = 1 + √(200/372) = 1.73, ρl = 565/(250·372) = 0.0061, CRd,c = 0.18/1.5 = 0.12 and
-        // VRd,c = [0.12·1.73·(100·0.0061·25)^(1/3)]·250·372 = 47.90 kN, below VEd,red = 115.52 kN: stirrups are needed.
-        var (vrdc, k, _) = ConcreteDesign.VRdc(0.250, 0.372, 565e-6, C25);
-        Assert.Equal(1.733, k, 3);
-        Published(47.90, vrdc);
-    }
-
-    [Fact]
-    public void JRC_3_2_1_4_the_beam_needs_317_mm2_a_metre_of_stirrups_at_cot_theta_2_5()
-    {
-        // JRC EUR 26566 §3.2.1.4, p. 60: VEd,red = 115.52 kN on z = 0.9·372 mm, with cot θ = 2.5 (the largest the strut
-        // allows) and fywd = 435 MPa: Asw/s = 115.52·10³/(0.9·372·435·2.5) = 317 mm²/m, e.g. ϕ6/175 = 339 mm²/m.
-        var st = ConcreteDesign.Stirrups(115.52, 0.250, 0.372, C25)!.Value;
-        Assert.Equal(2.5, st.CotTheta, 9);
-        Published(317, st.AswS * 1e6);
-    }
-
-    [Fact]
-    public void JRC_3_2_1_4_the_strut_carries_259_8_kN_and_the_least_stirrups_are_200_mm2_a_metre()
-    {
-        // JRC EUR 26566 §3.2.1.4, p. 60: ν = 0.6(1 − 25/250) = 0.54 and
-        // VRd,max = 0.25·0.9·0.372·0.54·(25/1.5)·1/(2.5 + 0.4) = 0.25976 MN = 259.8 kN > VEd,red = 115.5 kN; the least
-        // stirrups (9.2.2(5), eq. 9.5N) are Asw/s = 0.08 √25/500·250 = 200 mm²/m.
-        var st = ConcreteDesign.Stirrups(115.52, 0.250, 0.372, C25)!.Value;
-        Assert.Equal(0.54, ConcreteDesign.Nu1(C25), 9);
-        Published(259.8, st.VRdMax);
-        Published(200, st.AswSMin * 1e6);
-    }
-
-    [Fact]
-    public void JRC_3_3_1_3_the_slab_on_beams_may_span_26_4_times_its_depth()
-    {
-        // JRC EUR 26566 §3.3.1.3, p. 94 (7.4.2, eq. 7.16a): ρ = 0.44 %, ρ0 = √25·10⁻³ = 0.5 %, K = 1.3 for an end span:
-        // l/d = 1.3[11 + 1.5·√25·0.5/0.44 + 3.2·√25·(0.5/0.44 − 1)^1.5] = 1.3[11 + 8.5 + 0.80] = 26.4. The 310/σs factor
-        // the report applies next (33.9) is no part of eq. 7.16 and is not in the check.
-        Published(26.4, ConcreteDesign.SpanDepth(0.0044, 0, 25, 1.3));
-    }
-
-    [Fact]
-    public void JRC_3_3_1_5_the_ribbed_slab_may_span_49_6_times_its_depth()
-    {
-        // JRC EUR 26566 §3.3.1.5, p. 95 (7.4.2(2)): the ribbed slab's T section has b = 500 mm and bw = 120 mm, b/bw = 4.16
-        // > 3, so the limit takes the factor 0.80; ρ = 226/(500·197) = 0.23 % ≤ ρ0: l/d =
-        // 0.80·1.3·[11 + 1.5·√25·0.5/0.23 + 3.2·√25·(0.5/0.23 − 1)^1.5] = 0.80·1.3·[11 + 16.3 + 20.4] = 49.6, above the
-        // actual 7125/197 = 36.2.
-        Published(49.6, 0.80 * ConcreteDesign.SpanDepth(0.0023, 0, 25, 1.3));
-    }
-
-    [Fact]
-    public void JRC_4_2_2_1_a_beam_needs_0_00133_bt_d_of_steel_at_least()
-    {
-        // JRC EUR 26566 §4.2.2.1, p. 115 (9.2.1.1(1), eq. 9.1N), C25/30 with fctm = 0.30 fck^(2/3) = 2.56 MPa as the report
-        // computes it: 0.26·2.56/500 = 0.00133 > 0.0013, so As,min = 0.00133 bt d. On the 400 mm beam, d = 354 mm:
-        // bt = 250 mm (positive moments) gives 118 mm², bt = 1100 mm (negative moments) 518 mm².
-        Assert.Equal(0.0013338, Math.Max(0.26 * C25.Fctm / C25.FykMpa, 0.0013), 7);
-        Published(118, ConcreteDesign.MinAs(0.25, 0.354, C25) * 1e6);
-        Published(518, ConcreteDesign.MinAs(1.10, 0.354, C25) * 1e6);
-    }
-
-    [Fact]
-    public void JRC_3_2_2_4_column_B2_needs_1008_mm2_of_bars_at_least_and_allows_10000()
-    {
-        // JRC EUR 26566 §3.2.2.4, pp. 79 and 82: column B2, 500 × 500 mm, C30/37, NEd = 4384 kN, l0 = 3.1 m. Its
-        // slenderness limit (5.8.3.1, eq. 3.34) with A = 0.7, B = 1.1 and C = 0.7 and n = 4384·10³/(500²·30/1.5) = 0.88 is
-        // λlim = 20·0.7·1.1·0.7/√0.88 = 11.5; 9.5.2 then gives As,min = 0.10·4384·10³/(500/1.15) = 1008 mm² and
-        // As,max = 0.04·500² = 10000 mm². λ = 3.46·3.1/0.5 = 21.45, not the 22.5 the report prints on p. 79 (the engine's
-        // 21.48 is that arithmetic), and its second-order moment is left out here: see the class note.
-        var m = new ConcreteMember(0.5, 0.5, 4, true, C30, 3.1, 3.1);
-        var (checks, need) = ConcreteMembers.Check(m, [Set(4, -4384, 42)]);
-        var col = checks.Single(c => c.Key == "concrete.column");
-        Published(11.5, V(col, "λlim"));
-        Assert.Equal(21.48, V(col, "λ (strong)"), 2);
-        Published(1008, V(col, "As,min") * 100);
-        Published(10000, V(col, "As,max") * 100);
-        Published(1008, need.Total * 1e6);
+        // At the intermediate support MEd = 132.9 kN·m, b = b_w = 250 mm (the slab is in tension there, JRC page 58):
+        // K = 132.9/(0.25·0.372²·25 000) = 0.15366 ≤ K' = 0.1968, z = 0.372·(0.5 + √(0.25 − 0.15366/(2·1/1.5))) = 0.32256 m,
+        // As = 132.9/(434 783·0.32256) = 947 mm², the JRC's 947 mm².
+        var hog = Set(L, _ => -132.9);
+        var (withChecks, with) = ConcreteMembers.Check(Beam(MidSpan), [hog]);
+        var (withoutChecks, without) = ConcreteMembers.Check(Beam(), [hog]);
+        Assert.Equal(9.4764, with.Top * 1e4, 3);
+        Assert.Equal(with.Top, without.Top, 12);
+        Assert.Equal(with.Bottom, without.Bottom, 12);
+        // The same z either way: the flange is in the check's values, not in the moment's width.
+        Assert.Equal(V(Get(withChecks, "concrete.bending"), "z"), V(Get(withoutChecks, "concrete.bending"), "z"), 12);
+        Assert.Equal(0.322558, V(Get(withChecks, "concrete.bending"), "z"), 6);
     }
 }

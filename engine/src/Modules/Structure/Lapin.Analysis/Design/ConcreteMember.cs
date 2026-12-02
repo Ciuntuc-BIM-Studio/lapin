@@ -14,6 +14,13 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public IReadOnlyList<StirrupZone>? ProvidedStirrups { get; init; }
     public double? ProvidedBars { get; init; }
     public string LengthsSource { get; init; } = "";
+    /// <summary>
+    /// The effective flange width of 5.3.2.1 for sagging bending (m): the slab the beam carries as its compression flange and
+    /// the beam's own l0, or 0 when it is a plain rectangle. Hogging, shear, VRd,c, As,min and the depth ratio stay on <see cref="B"/>.
+    /// </summary>
+    public double Beff { get; init; }
+    /// <summary>The width the sagging bending takes: the flange when the slab gives one, else the web.</summary>
+    public double SaggingB => Beff > B ? Beff : B;
     public double Ac => B * H;
 }
 
@@ -91,7 +98,7 @@ public static class ConcreteMembers
         var c = m.C;
         var d = m.H - c.Edge;
         var asMin = ConcreteDesign.MinAs(m.B, d, c);
-        var sag = ConcreteDesign.Bending(Math.Max(0, f.Sections.Max(s => s.Mz)), m.B, d, c.Edge, c);
+        var sag = ConcreteDesign.Bending(Math.Max(0, f.Sections.Max(s => s.Mz)), m.SaggingB, d, c.Edge, c);
         var hog = ConcreteDesign.Bending(Math.Max(0, -f.Sections.Min(s => s.Mz)), m.B, d, c.Edge, c);
         return (Math.Max(asMin, Math.Max(sag.As, hog.As2)), Math.Max(asMin, Math.Max(hog.As, sag.As2)));
     }
@@ -112,20 +119,27 @@ public static class ConcreteMembers
         var d = m.H - c.Edge;
         var asMin = ConcreteDesign.MinAs(m.B, d, c);
         var asMax = 0.04 * m.Ac;
-        // Bending about the strong axis (Lapin's Mz: sagging positive, the bottom in tension).
+        // Bending about the strong axis (Lapin's Mz: sagging positive, the bottom in tension). The compression flange counts in
+        // sagging (5.3.2); hogging has the slab in tension, so it stays a rectangle on the web, as do the checks that follow.
         var sag = f.Sections.MaxBy(s => s.Mz);
         var hog = f.Sections.MinBy(s => s.Mz);
-        var (asB, as2B, kB, zB) = ConcreteDesign.Bending(Math.Max(0, sag.Mz), m.B, d, c.Edge, c);
+        var (asB, as2B, kB, zB) = ConcreteDesign.Bending(Math.Max(0, sag.Mz), m.SaggingB, d, c.Edge, c);
         var (asT, as2T, kT, zT) = ConcreteDesign.Bending(Math.Max(0, -hog.Mz), m.B, d, c.Edge, c);
         double bottom = Math.Max(asMin, Math.Max(asB, as2T)), top = Math.Max(asMin, Math.Max(asT, as2B));
         need[0] = Math.Max(need[0], bottom);
         need[1] = Math.Max(need[1], top);
         need[2] = Math.Max(need[2], bottom + top);
         var gov = asB >= asT ? (sag, asB, as2B, kB, zB, "bottom") : (hog, asT, as2T, kT, zT, "top");
+        var values = new List<Shown>
+        {
+            new("MEd", gov.Item1.Mz, "kN·m"), new("K", gov.Item4, ""), new("K'", c.KPrime, ""), new("z", gov.Item5, "m"),
+            new("As bottom", Cm2(bottom), "cm²"), new("As top", Cm2(top), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²"),
+        };
+        if (m.SaggingB > m.B) values.Add(new("b_eff", m.SaggingB, "m"));
         yield return new Check("concrete.bending", "Bending reinforcement", $"{N} 6.1, 9.2.1.1", (bottom + top) / asMax,
-            [new("MEd", gov.Item1.Mz, "kN·m"), new("K", gov.Item4, ""), new("K'", c.KPrime, ""), new("z", gov.Item5, "m"), new("As bottom", Cm2(bottom), "cm²"), new("As top", Cm2(top), "cm²"),
-             new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
-            (kB > c.KPrime || kT > c.KPrime ? "Doubly reinforced (K > K'). " : "") + "Utilisation: the bars needed over As,max = 0.04 Ac.") { X = gov.Item1.X };
+            values,
+            (kB > c.KPrime || kT > c.KPrime ? "Doubly reinforced (K > K'). " : "") + "Utilisation: the bars needed over As,max = 0.04 Ac."
+            + (m.SaggingB > m.B ? $" Sagging on the effective flange b_eff = {F(m.SaggingB, "0.###")} m (EN 1992-1-1 5.3.2), hogging on the web b_w = {F(m.B, "0.###")} m." : "")) { X = gov.Item1.X };
         // About the weak axis (My), the same rule across the width.
         var myMax = f.MaxAbs(4);
         if (myMax > 1e-6)

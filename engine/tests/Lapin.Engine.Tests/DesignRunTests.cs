@@ -136,6 +136,72 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.All(punching, c => Assert.Contains("node N", (string?)c["name"]));
         // The four corner columns stay out and the surface's note says how many.
         Assert.Contains(slab["notes"]!.AsArray(), n => ((string?)n)!.StartsWith("Punching (6.4) is checked at the interior columns only: 4 edge or corner columns"));
+
+    }
+
+    [Fact]
+    public void The_slab_a_concrete_frame_beam_carries_counts_as_its_compression_flange()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        // The 0.30 × 0.50 beam on the edge of the 6 × 4 m floor, the slab at its top (the analysis lays it in the slab's plane):
+        // towards the floor, half the 4 m to the parallel beam on the other edge (b_i = 2.0 m); outwards, the 0.15 m the slab runs
+        // past its axis (its outline at −0.15). No parallel beam continues it, so it is simply supported, l0 = l = 6 m, and
+        // b_eff = 0.30 + (0.2·2.0 + 0.1·6 = 1.0) + 0.15 = 1.45 m (EN 1992-1-1 5.3.2.1, Figure 5.2).
+        var bending = Q(f, "check", new JsonObject { ["id"] = t.Beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        Assert.Equal(1.45, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "b_eff")!["value"]!, 6);
+        // Hogging, shear, VRd,c, As,min and the depth ratio keep the web: one bending width, and the column beside it has none.
+        Assert.DoesNotContain(Q(f, "check", new JsonObject { ["id"] = t.Columns[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray(),
+            c => c!["values"]!.AsArray().Any(v => (string?)v!["name"] == "b_eff"));
+    }
+
+    [Fact]
+    public void A_slab_running_past_the_reach_on_an_open_side_counts_as_the_0_2_l0_cap()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        f.Run("element.delete", new JsonObject { ["id"] = t.Beams[2] });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        // Outwards the slab overhangs 0.15 m past the axis; inwards, with the opposite beam gone, it runs 4.15 m to its outline,
+        // past the 0.5 l0 = 3 m search, so the 0.2 l0 = 1.2 m cap governs that side: b_eff = 0.30 + 1.2 + 0.15 = 1.65 m.
+        var bending = Q(f, "check", new JsonObject { ["id"] = t.Beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        Assert.Equal(1.65, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "b_eff")!["value"]!, 6);
+    }
+
+    [Fact]
+    public void A_short_span_with_a_slab_edge_inside_the_reach_takes_the_edge_not_the_neighbour()
+    {
+        // A beam whose span is under 2 m searches only 0.5 l0 < 1 m of slab (Figure 5.2). The metre/parameter mix once passed
+        // hi = reach into InsideIntervals, which treats it as a parameter in [0, 1], so a slab edge whose parameter lies in
+        // [reach, 1) (distance in [0.25 l0, 0.5 l0)) was dropped and read as "slab continues", and the side took the parallel
+        // neighbour's half-distance instead of the closer edge. Here the edge beam spans 1 m (reach = 0.5 m, l0 = 1 m) and the
+        // slab ends 0.3 m inwards (parameter 0.6, inside the reach): b_eff = 0.30 + min(0.3, 0.2·0.3 + 0.1·1.0) + min(0.15,
+        // 0.2·0.15 + 0.1·1.0) = 0.59 m. The parallel neighbour at 2 m (half 1 m) is farther out than the edge; a dropped edge
+        // would have taken the side as 0.2 l0 = 0.2 m and given 0.63 m.
+        var f = LoadCaseTests.F();
+        var ground = f.Storey;
+        var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        var colType = (string)f.Run("structure.createColumnType", new JsonObject { ["name"] = "C30x30", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 }, ["material"] = AnalysisRunTests.Concrete })!["id"]!;
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject { ["name"] = "B30x50", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.5 }, ["material"] = AnalysisRunTests.Concrete })!["id"]!;
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject { ["name"] = "Floor 20", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }) })!["id"]!;
+        (double X, double Y)[] corners = [(0, 0), (1.0, 0), (1.0, 2.0), (0, 2.0)];
+        foreach (var c in corners) f.Run("structure.addColumn", new JsonObject { ["storeyId"] = ground, ["x"] = c.X, ["y"] = c.Y, ["typeId"] = colType });
+        var beams = Enumerable.Range(0, 4).Select(i => (string)f.Run("structure.addBeam", new JsonObject
+        {
+            ["storeyId"] = ground, ["x1"] = corners[i].X, ["y1"] = corners[i].Y, ["x2"] = corners[(i + 1) % 4].X, ["y2"] = corners[(i + 1) % 4].Y, ["typeId"] = beamType,
+        })!["id"]!).ToArray();
+        // The slab overhangs 0.15 m outwards and ends 0.3 m inwards from the 1 m edge beam's axis.
+        f.Run("architecture.addSlab", new JsonObject
+        {
+            ["storeyId"] = first, ["points"] = new JsonArray(new JsonArray(-0.15, -0.15), new JsonArray(1.15, -0.15), new JsonArray(1.15, 0.3), new JsonArray(-0.15, 0.3)), ["typeId"] = slabType,
+        });
+        foreach (var (x, y) in corners) f.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = ground, ["x"] = x, ["y"] = y });
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = first, ["points"] = AnalysisRunTests.Rect(0, 0, 1.0, 0.3), ["value"] = 5 });
+        var bending = Q(f, "check", new JsonObject { ["id"] = beams[0] })["members"]!.AsArray()[0]!["checks"]!.AsArray().Select(c => c!.AsObject()).Single(c => (string?)c["key"] == "concrete.bending");
+        output.WriteLine(bending.ToJsonString());
+        Assert.Equal(0.59, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "b_eff")!["value"]!, 6);
     }
 
     [Fact]
