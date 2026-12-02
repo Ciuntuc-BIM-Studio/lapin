@@ -12,8 +12,8 @@ namespace Lapin.Engine.Tests;
 /// <summary>
 /// Archicad's curtain walls as Lapin's (docs/plan-bim-bridge.md AC3, decision 979; fixtures/curtain, recorded on 02.12.2026 from Archicad 29
 /// through Tapir 2.0.1): a curtain wall 6 m long and 3 m high from (0, 8) to (6, 8), columns of 1.5 m, rows of 1 m and 2 m, Archicad's
-/// default frames (boundary 100 × 300 mm, mullions 80 × 250, transoms 60 × 100 standing 10 mm off the panels) and 20 mm panels; with a stair and a railing, which stay
-/// references, and the models of fixtures/objects.
+/// default frames (boundary 100 × 300 mm, mullions 80 × 250, transoms 60 × 100 standing 10 mm off the panels) and 20 mm panels; with a stair (native, decision 981) and a railing, which stays a
+/// reference, and the models of fixtures/objects.
 /// </summary>
 public sealed class ArchicadCurtainTests(ITestOutputHelper output)
 {
@@ -43,7 +43,7 @@ public sealed class ArchicadCurtainTests(ITestOutputHelper output)
         // The frames stand into the building from the panels' plane as Archicad's: a boundary from 7.70 to 8.00, its centre 0.1 in.
         Assert.Equal(-0.1, spec.Boundary.Value.Offset, 6);
         Assert.Equal(0.02, spec.PanelThickness, 6);
-        // The stair and the railing stay Archicad's bodies, said why.
-        Assert.Equal("reference", (string?)((JsonObject)f.Model.OfClass(IfcClass.Stair).Single().Attrs[ArchicadReceive.Key]!)["recognition"]);
+        // The straight stair native too (decision 981, ArchicadStairTests); the railing stays Archicad's body.
+        Assert.Equal("native", (string?)((JsonObject)f.Model.OfClass(IfcClass.Stair).Single().Attrs[ArchicadReceive.Key]!)["recognition"]);
     }
 }

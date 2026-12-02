@@ -42,7 +42,17 @@ public sealed record StairConstruction(string Kind, double Waist, double Landing
     double? FootingDepth = null, double FootingWidth = 0.3);
 
 /// <summary>What the architect sees: the finish on the treads (the riser is measured on the finished surfaces, what people walk on) and the nosing.</summary>
-public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing);
+public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing, StairCladding? Clad = null);
+
+/// <summary>
+/// A straight flight clad as Archicad's are (decision 981, docs/plan-bim-bridge.md AC3): each tread a board <see cref="StairFinish.TreadThickness"/>
+/// thick on a bed of <see cref="Bed"/>, its nose <see cref="Nosing"/> proud of a riser board <see cref="RiserThickness"/> thick
+/// standing <see cref="RiserBed"/> off the concrete riser, the board running back under the next riser board; a last tread at the top
+/// floor (<see cref="TopTread"/>); the slab's foot cut <see cref="Foot"/> under the floor; its first riser set back
+/// <see cref="FirstRiserSetBack"/> behind the others' line. Null on a type: the finish as before (treads only).
+/// </summary>
+public sealed record StairCladding(double Bed = 0.01, double RiserThickness = 0.01, double RiserBed = 0.01, double Nosing = 0.015, bool TopTread = true, double Foot = 0.1,
+    double FirstRiserSetBack = 0);
 
 /// <summary>
 /// The railing the type proposes: on which sides (left and right as one climbs the first flight), its

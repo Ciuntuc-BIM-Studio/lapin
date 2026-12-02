@@ -511,7 +511,34 @@ public static class StairsModule
     public static Entity DefaultType(ICommandContext ctx) =>
         FirstStoreyType(ctx.Model) ?? CreateType(ctx, StairSpec.Default());
 
-    static void EnsureMaterials(ICommandContext ctx, StairSpec spec)
+    /// <summary>
+    /// A stair recognised from another program's (decision 981, Archicad): its type the project's of that spec exactly, else a new one;
+    /// standing with the foot of its first riser at <paramref name="at"/>, climbing <paramref name="rotation"/>°, its risers and tread
+    /// fixed as the source has them, its GlobalId kept when free. One undo step with the receive.
+    /// </summary>
+    public static string PlaceRecognised(IEdit edit, string storeyId, StairSpec spec, Vec2 at, double rotation, int risers, double tread, double width, double baseOffset, double height, string? id)
+    {
+        var json = spec.ToJson().ToJsonString();
+        var type = edit.Model.OfClass(spec.TypeClass).FirstOrDefault(t => StairSpec.From(t.Attrs["spec"]) is { } ts && ts.ToJson().ToJsonString() == json);
+        if (type == null)
+        {
+            EnsureMaterials(edit, spec);
+            type = new Entity(edit.NewId(), spec.TypeClass, spec.Name, new JsonObject { ["spec"] = spec.ToJson() }, spec.PredefinedType);
+            edit.Add(type);
+        }
+        var attrs = new JsonObject
+        {
+            ["at"] = new JsonArray(Math.Round(at.X, 6), Math.Round(at.Y, 6)), ["rotation"] = Math.Round(rotation, 6), ["turn"] = "left",
+            ["baseOffset"] = Math.Round(baseOffset, 6), ["topOffset"] = 0.0, ["risers"] = risers, ["tread"] = Math.Round(tread, 6), ["width"] = Math.Round(width, 6), ["height"] = Math.Round(height, 6),
+        };
+        var stair = new Entity(id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId(), spec.ElementClass, spec.Name, attrs, spec.PredefinedType);
+        edit.Add(stair);
+        Spatial.Contain(edit, storeyId, stair.Id);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, stair.Id);
+        return stair.Id;
+    }
+
+    static void EnsureMaterials(IEdit ctx, StairSpec spec)
     {
         Materials.Ensure(ctx, spec.Construction.Concrete);
         if (spec.Finish.TreadThickness > 0) Materials.Ensure(ctx, spec.Finish.TreadMaterial);

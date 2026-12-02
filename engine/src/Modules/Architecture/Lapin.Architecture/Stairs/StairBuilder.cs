@@ -163,7 +163,19 @@ public static class StairBuilder
         // Open treads (floating from a wall, or on stringers): each step a plate of the waist's thickness, no slab under them.
         var plates = spec.Construction.Kind is "treads" or "stringers";
 
-        for (var i = 0; i < r.Flights.Count; i++)
+        // A straight flight clad as Archicad's (decision 981): its slab, its tread boards and its riser boards, as a part each.
+        var cladded = false;
+        if (spec.Finish.Clad is { } clad && r.Flights.Count == 1 && r.Landings.Count == 0 && r.Winders.Count == 0 && r.Arc == null && spec.Construction.Kind == "rc"
+            && r.Flights[0].Risers >= 2)
+        {
+            var (slab, treadBoards, riserBoards) = Clad(r, r.Flights[0], place, spec, clad);
+            if (slab != null) parts.Add(new GeometryPart("Flight 1", concreteColor, slab, concrete, "flight:0"));
+            else problems.Add("Flight 1 could not be built.");
+            if (treadBoards.Count > 0) parts.Add(new GeometryPart("Tread finish", finishColor, Openings.Combine(treadBoards, "finish"), finishMat, "finish"));
+            if (riserBoards.Count > 0) parts.Add(new GeometryPart("Riser finish", finishColor, Openings.Combine(riserBoards, "risers"), finishMat, "risers"));
+            cladded = true;
+        }
+        for (var i = 0; !cladded && i < r.Flights.Count; i++)
         {
             var fl = r.Flights[i];
             var fw = r.WidthOf(fl);
@@ -194,7 +206,7 @@ public static class StairBuilder
                 }
         }
         // The first flight's foot on a footing of its own: a strip across the flight under its first tread, flush with the first riser.
-        if (spec.Construction.FootingDepth is { } fd && fd > 0 && r.Flights.Count > 0 && r.Flights[0].Risers >= 2 && !solidKind)
+        if (!cladded && spec.Construction.FootingDepth is { } fd && fd > 0 && r.Flights.Count > 0 && r.Flights[0].Risers >= 2 && !solidKind)
         {
             var fl = r.Flights[0];
             var l = fl.Left * (r.WidthOf(fl) / 2);
@@ -252,6 +264,57 @@ public static class StairBuilder
         foreach (var c in r.Checks.Where(c => !c.Ok)) problems.Add($"{c.Label} {Fmt(c.Value)} is outside {Fmt(c.Min)} … {Fmt(c.Max)}.");
         if (TooHigh(m, stair) is { } high) problems.Add(high);
         return new ElementGeometry(parts, plan, snaps, problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>
+    /// A straight flight clad as Archicad's (decision 981, <see cref="StairCladding"/>): along it from its first riser's line (u), up from
+    /// its floor (z). The concrete risers stand every tread from u = 0 (the first set back), each step's top a tread board and its bed
+    /// under the finished step; the slab's soffit a waist (square to the slope) under the steps' inner corners, its foot cut under the
+    /// floor; past the last riser the slab runs on under the top tread. Each tread board runs from its nose (a riser board, its bed
+    /// and the nosing in front of the concrete riser) back to the next riser board's back; each riser board from the step below to
+    /// under its tread board. Returns the slab, the tread boards and the riser boards.
+    /// </summary>
+    static (Solid? Slab, List<Solid> Treads, List<Solid> Risers) Clad(Resolved r, Flight fl, StairPlacement place, StairSpec spec, StairCladding c)
+    {
+        var (k, h, b) = (fl.Risers, r.RiserHeight, r.Tread);
+        var t = spec.Finish.TreadThickness;
+        var fb = t + c.Bed;
+        var q = c.RiserBed + c.RiserThickness + c.Nosing;
+        var wv = spec.Construction.Waist * Math.Sqrt(h * h + b * b) / b;
+        double Soffit(double u) => u * h / b - wv - fb;
+        var uTop = c.TopTread ? (k - 1) * b - q + b : (k - 1) * b;
+        var s1 = c.FirstRiserSetBack;
+        var profile = new List<(double U, double Z)> { (s1, -c.Foot), (s1, h - fb) };
+        for (var i = 1; i < k; i++) { profile.Add((i * b, i * h - fb)); profile.Add((i * b, (i + 1) * h - fb)); }
+        profile.Add((uTop, k * h - fb));
+        profile.Add((uTop, Soffit(uTop)));
+        var uFoot = (-c.Foot + wv + fb) * b / h;
+        profile.Add((Math.Max(uFoot, s1 + 1e-3), -c.Foot));
+        var w = r.WidthOf(fl);
+        var right = fl.Start - fl.Left * (w / 2);
+        var ring = profile.Select(p => place.World(right + fl.Dir * p.U, fl.Z0 + p.Z)).ToList();
+        var across = place.World(fl.Left * w, 0) - place.World(new Vec2(0, 0), 0);
+        var slab = Oriented(ring, across, "flight");
+        var l = fl.Left * (w / 2);
+        Solid? Board(double u0, double u1, double z0, double z1, string tag)
+        {
+            if (!(u1 - u0 > 1e-6 && z1 - z0 > 1e-6)) return null;
+            Vec2[] fp = [place.World(fl.Start + fl.Dir * u0 - l), place.World(fl.Start + fl.Dir * u1 - l), place.World(fl.Start + fl.Dir * u1 + l), place.World(fl.Start + fl.Dir * u0 + l)];
+            return Prism.ExtrudeFootprint(fp, place.Z0 + fl.Z0 + z0, z1 - z0, tag);
+        }
+        var treads = new List<Solid>();
+        var risers = new List<Solid>();
+        for (var j = 1; j <= k; j++)
+        {
+            var face = (j - 1) * b;
+            if (j < k || c.TopTread)
+            {
+                var back = j < k ? j * b - c.RiserBed : face - q + b;
+                if (t > 0 && Board(face - q, back, j * h - t, j * h, "finish") is { } tb) treads.Add(tb);
+            }
+            if (c.RiserThickness > 0 && Board(face - c.RiserBed - c.RiserThickness, face - c.RiserBed, (j - 1) * h, j * h - t, "riser") is { } rb) risers.Add(rb);
+        }
+        return (slab, treads, risers);
     }
 
     /// <summary>

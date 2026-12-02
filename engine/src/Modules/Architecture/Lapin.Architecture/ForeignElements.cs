@@ -19,7 +19,7 @@ public sealed class ForeignElements : IIfcRecognizer
 {
     const double MinThickness = 0.01, MaxThickness = 1.2, MinSlabThickness = 0.03, MaxSlabThickness = 1.5;
 
-    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class;
+    public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class or IfcClass.Stair;
 
     public string? Recognize(IEdit edit, ForeignElement e, RecognitionContext ctx) => e.IfcClass switch
     {
@@ -28,8 +28,39 @@ public sealed class ForeignElements : IIfcRecognizer
         IfcClass.Space => Room(edit, e, ctx),
         IfcClass.Roof => Roofs.ForeignRoofs.Recognize(edit, e, ctx),
         CurtainWalls.Class => CurtainWall(edit, e, ctx),
+        IfcClass.Stair => Stair(edit, e, ctx),
         _ => null,
     };
+
+    /// <summary>
+    /// A stair its program describes (decision 981, Archicad: <see cref="ForeignElement.Intent"/> <c>{kind: "stair", at, rotation, risers,
+    /// tread, width, base, height, waist, treadThickness, clad: {bed, riserThickness, riserBed, nosing, topTread, foot, firstRiserSetBack}}</c>):
+    /// Lapin's straight concrete stair, clad as the source's, no railing of its own (the source's railings are their own elements).
+    /// </summary>
+    static string? Stair(IEdit edit, ForeignElement e, RecognitionContext ctx)
+    {
+        if (e.Intent is not { } it || (string?)it["kind"] != "stair" || it["clad"] is not JsonObject cj) { ctx.Skip("a stair only its body describes"); return null; }
+        double N(JsonNode? n) => Json.Number(n) ?? 0;
+        var storey = edit.Model.Get(e.StoreyId);
+        if (storey == null) { ctx.Skip("a stair without a storey"); return null; }
+        var clad = new Stairs.StairCladding(N(cj["bed"]), N(cj["riserThickness"]), N(cj["riserBed"]), N(cj["nosing"]), cj["topTread"] is JsonValue tv && tv.TryGetValue<bool>(out var top) && top,
+            N(cj["foot"]), N(cj["firstRiserSetBack"]));
+        var d = Stairs.StairSpec.Default(e.TypeName is { Length: > 0 } tn ? tn : "Stair");
+        var spec = d with
+        {
+            Shape = "straight", Width = N(it["width"]),
+            Construction = d.Construction with { Kind = "rc", Waist = N(it["waist"]) },
+            Finish = new Stairs.StairFinish(N(it["treadThickness"]), d.Finish.TreadMaterial, clad.Nosing, clad),
+            Railing = d.Railing with { Sides = "none" },
+        };
+        var at = it["at"] is JsonArray { Count: 2 } aa ? new Vec2(N(aa[0]), N(aa[1])) : default;
+        try
+        {
+            return Stairs.StairsModule.PlaceRecognised(edit, storey.Id, spec, at, N(it["rotation"]), (int)N(it["risers"]), N(it["tread"]), N(it["width"]),
+                N(it["base"]) - storey.Num("elevation"), N(it["height"]), e.GlobalId);
+        }
+        catch (CommandException ex) { ctx.Skip($"a stair Lapin cannot make so ({ex.Message.TrimEnd('.')})"); return null; }
+    }
 
     /// <summary>
     /// A curtain wall its program describes (decision 979, Archicad: <see cref="ForeignElement.Intent"/> <c>{kind: "curtainWall", spec,

@@ -183,7 +183,9 @@ public sealed class ArchicadTests
         Assert.Equal(3, (int)s["native"]!["columns"]!);
         Assert.Equal(1, (int)s["native"]!["openings"]!);
         Assert.Equal(1, (int)s["native"]!["roofs"]!);
-        Assert.Equal(1, (int)s["references"]!);
+        // The stair is a candidate now (decision 981): offered, though the demo's of several flights stays a reference.
+        Assert.Equal(1, (int)s["native"]!["stairs"]!);
+        Assert.Equal(0, (int)s["references"]!);
         Assert.Equal(49, (int)s["skipped"]!["a part of another element (its owner brings it)"]!);
         Assert.Equal(4, (int)s["skipped"]!["2D only, or no 3D body (Elevation)"]!);
         Assert.Equal(3, ((JsonArray)s["storeys"]!).Count);
@@ -214,7 +216,8 @@ public sealed class ArchicadTests
         // The roof native (A4); the stair stays a reference, said why.
         Assert.False(StoredBodies.Has(m.Get(Roof)!));
         Assert.Equal("IfcStair", m.Get(Stair)!.Class);
-        Assert.Equal(1, (int)r["recognition"]!["kept"]![ArchicadRecognition.StairKept]!);
+        // A stair is offered now (decision 981), the demo's of several flights not yet.
+        Assert.Equal(1, (int)r["recognition"]!["kept"]!["a stair of more than one straight flight (in a later stage)"]!);
         Assert.Equal(10, (int)r["native"]!);           // 3 walls, 3 columns, a slab, a beam, the roof, the window (decision 971)
         Assert.Equal(1, (int)r["references"]!);        // the stair
         // The beam on the story above: its storey made with Archicad's IFC id for the story; the ground floor matched to the project's.

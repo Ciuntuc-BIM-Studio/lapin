@@ -650,6 +650,64 @@ public static class ArchicadForeign
         return (new ForeignElement(id, "IfcCurtainWall", null, cw.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, null, new JsonObject(), Intent: intent), null);
     }
 
+    /// <summary>
+    /// A stair as Lapin's (docs/plan-bim-bridge.md AC3, decision 981): a straight flight of one run (no landing, no winders, no arc) on a
+    /// visible monolithic structure under it, no side stringers. Its risers, tread, width, height and base Archicad's; its first nose on
+    /// its baseline's start, so the foot of Lapin's first riser (its concrete riser's line) the tread's nosing, the riser board and its
+    /// bed behind it; the boards' thicknesses and beds Archicad's tread and riser settings; the slab's thickness its structure's; the
+    /// foot's depth and the first riser's set back read from its structure's body. Null, with why, for any other stair.
+    /// </summary>
+    public static (ForeignElement? Element, string? Why) Stair(ArchicadElement st, string id, string storeyId, double storeyLevel, Vec3 shift)
+    {
+        var d = st.Details;
+        if (d["baseLinePoints"] is not JsonArray { Count: 2 } bl || d["baseLineEdges"] is JsonArray { Count: > 1 } || d["baseLineArcs"] is JsonArray { Count: > 0 })
+            return (null, "a stair of more than one straight flight (in a later stage)");
+        var structures = (d["structures"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var under = structures.FirstOrDefault(x => (string?)x["side"] == "UnderSide" && (string?)x["role"] == "Run");
+        if (under == null || !(under["visible"] is JsonValue uv && uv.TryGetValue<bool>(out var vis) && vis) || (string?)under["structureType"] != "Monolith")
+            return (null, "a stair without a monolithic structure under it (in a later stage)");
+        if (structures.Any(x => (string?)x["side"] is "LeftSide" or "RightSide" && x["visible"] is JsonValue sv && sv.TryGetValue<bool>(out var side) && side))
+            return (null, "a stair with stringers at its sides (in a later stage)");
+        var tread = (d["treads"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => (string?)x["role"] == "Run");
+        var riser = (d["risers"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => (string?)x["role"] == "Run");
+        if (tread == null || riser == null) return (null, "a stair without its tread and riser settings");
+        var risers = (int)N(d, "stepNum");
+        var (going, width, height) = (N(d, "treadDepth"), N(d, "flightWidth"), N(d, "totalHeight"));
+        if (risers < 2 || !(going > 0 && width > 0 && height > 0)) return (null, "a stair without its risers, tread, width and height");
+        var p0 = P(bl[0]) + shift.Xy;
+        var dir = (P(bl[1]) - P(bl[0])).Normalized();
+        // Its centre line: halfway between its boundaries at its start.
+        if (d["leftBoundary"]?["points"] is JsonArray { Count: > 0 } lb && d["rightBoundary"]?["points"] is JsonArray { Count: > 0 } rb)
+            p0 = (P(lb[0]) + P(rb[0])) * 0.5 + shift.Xy;
+        bool On(JsonObject o, string k) => o[k] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+        var nosing = On(tread, "visible") ? N(tread, "nosingValue") : 0;
+        var treadT = On(tread, "visible") ? N(tread, "thickness") : 0;
+        var bed = N(tread, "offset");
+        var riserT = On(riser, "visible") ? N(riser, "thickness") : 0;
+        var riserBed = N(riser, "offset");
+        var q = riserBed + riserT + nosing;
+        var at = p0 + dir * q;
+        var baseZ = storeyLevel + N(d, "zCoordinate") + shift.Z;
+        // The structure's body (the largest): how far its foot goes under the floor, how far its first riser stands back.
+        var body = st.Bodies.Where(b => b.Vertices.Count > 0).MaxBy(b => b.Vertices.Count);
+        if (body == null) return (null, "a stair without a body");
+        var verts = body.Vertices.Select(v => v + shift).ToList();
+        var foot = Math.Round(baseZ - verts.Min(v => v.Z), 6);
+        var setBack = Math.Round(Math.Max(0, verts.Min(v => Vec2.Dot(v.Xy - at, dir))), 6);
+        var intent = new JsonObject
+        {
+            ["kind"] = "stair", ["at"] = new JsonArray(Math.Round(at.X, 6), Math.Round(at.Y, 6)), ["rotation"] = Math.Round(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI, 6),
+            ["risers"] = risers, ["tread"] = going, ["width"] = width, ["base"] = Math.Round(baseZ, 6), ["height"] = height,
+            ["waist"] = N(under, "thickness"), ["treadThickness"] = treadT,
+            ["clad"] = new JsonObject
+            {
+                ["bed"] = bed, ["riserThickness"] = riserT, ["riserBed"] = riserBed, ["nosing"] = nosing,
+                ["topTread"] = On(d, "extraTopTread"), ["foot"] = foot, ["firstRiserSetBack"] = setBack,
+            },
+        };
+        return (new ForeignElement(id, IfcClass.Stair, null, st.IdText is { Length: > 0 } t ? t : null, null, storeyId, [], null, [], null, null, null, null, new JsonObject(), Intent: intent), null);
+    }
+
     /// <summary>A curtain wall's panels' thickness: its thinnest bodies' across its line (Archicad's panels), null when none reads.</summary>
     static double? PanelThickness(ArchicadElement cw)
     {

@@ -273,9 +273,72 @@ public static class RecognitionFidelity
         var fileVolume = welded.Sum(m => Math.Abs(SignedVolume(m, at)));
         var nativeVolume = np.Select(p => MeshBuilder.FromSolid(p.Solid)).Sum(m => Math.Abs(SignedVolume(m, at)));
         var pass = fails.Count == 0;
-        var said = $"measured by its parts (its box, its panels, its frames' sections and places; how its members meet is its program's own); volume {(fileVolume > 1e-9 ? $"{(nativeVolume - fileVolume) / fileVolume * 100:+0.##;-0.##} %" : "not read")}";
+        var said = $"measured by its parts (its box, its panels, its frames' sections and places; how its members meet is its program's own); volume {(fileVolume > 1e-9 ? $"{(nativeVolume - fileVolume) / fileVolume * 100:+0.##;-0.##;0} %" : "not read")}";
         return new(id, ifcClass, cls, name, true, pass, null, worst * 1000, pass ? null : "parts", null, pass ? said : string.Join("; ", fails.Distinct()),
             pass ? null : "a curtain wall whose panels or frames stand otherwise than the file's", source, FileVolume: fileVolume, NativeVolume: nativeVolume);
+    }
+
+    /// <summary>How many separate pieces a welded mesh is made of (triangles sharing a vertex are one piece).</summary>
+    static int Components(MeshBuilder m)
+    {
+        var parent = Enumerable.Range(0, m.V.Count).ToArray();
+        int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+        void Join(int a, int b) { var (ra, rb) = (Find(a), Find(b)); if (ra != rb) parent[ra] = rb; }
+        foreach (var (a, b, c) in m.T) { Join(a, b); Join(b, c); }
+        return m.T.Select(t => Find(t.A)).Distinct().Count();
+    }
+
+    /// <summary>
+    /// A stair measured by its parts (decision 981, the user's choice of 02.12.2026, as doors and windows are): its structure (the file's
+    /// largest body), its tread boards and its riser boards (the file's bodies thin along <paramref name="dir"/>), each role's box within
+    /// the gate's millimetres, as many boards of each as the file has, the structure's volume within the gate's share (its profile:
+    /// steps, waist, foot); the boards' volume said, not gated.
+    /// </summary>
+    public static FidelityCheck CheckStair(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, ElementGeometry? native, Vec2 dir, FidelityOptions o, string source = "ifc")
+    {
+        var fv = file.Where(m => m.T.Count > 0).ToList();
+        var np = (native?.Parts ?? []).Where(p => p.Solid.Faces.Length > 0).ToList();
+        if (fv.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the file gives it no body", null, source);
+        if (np.Count == 0) return new(id, ifcClass, cls, name, false, true, null, null, null, null, "the native element has no body", null, source);
+        double Along(MeshBuilder m) => m.V.Max(v => Vec2.Dot(v.Xy, dir)) - m.V.Min(v => Vec2.Dot(v.Xy, dir));
+        var structure = fv.MaxBy(m => m.V.Count)!;
+        var rest = fv.Where(m => m != structure).ToList();
+        var fileRisers = rest.Where(m => Along(m) < 0.03).ToList();
+        var fileTreads = rest.Where(m => Along(m) >= 0.03).ToList();
+        var roles = new (string Role, List<MeshBuilder> File, List<MeshBuilder> Native)[]
+        {
+            ("structure", [structure], [.. np.Where(p => (p.Key ?? "").StartsWith("flight", StringComparison.Ordinal)).Select(p => MeshBuilder.FromSolid(p.Solid))]),
+            ("treads", fileTreads, [.. np.Where(p => p.Key == "finish").Select(p => MeshBuilder.FromSolid(p.Solid))]),
+            ("risers", fileRisers, [.. np.Where(p => p.Key == "risers").Select(p => MeshBuilder.FromSolid(p.Solid))]),
+        };
+        var fails = new List<string>();
+        var worst = (D: 0.0, Role: (string?)null);
+        foreach (var (role, f, n) in roles)
+        {
+            if (f.Count == 0 && n.Count == 0) continue;
+            if (f.Count == 0 || n.Count == 0) { fails.Add(f.Count == 0 ? $"{role} the file has not" : $"no {role} where the file has some"); continue; }
+            var (a0, a1) = Box(f);
+            var (b0, b1) = Box(n);
+            var dd = new[] { a0.X - b0.X, a0.Y - b0.Y, a0.Z - b0.Z, a1.X - b1.X, a1.Y - b1.Y, a1.Z - b1.Z }.Max(Math.Abs);
+            if (dd > worst.D) worst = (dd, role);
+            if (dd * 1000 > o.Mm) fails.Add($"its {role} {dd * 1000:0.#} mm off");
+        }
+        // As many boards as the file's: the native boards are one solid each kind, counted by their separate pieces' tops.
+        static int Pieces(IEnumerable<MeshBuilder> ms) => ms.Sum(m => Components(m.Welded()));
+        if (fileTreads.Count > 0 && Pieces(roles[1].Native) is var nt && nt != fileTreads.Count) fails.Add($"{nt} treads where the file has {fileTreads.Count}");
+        if (fileRisers.Count > 0 && Pieces(roles[2].Native) is var nr && nr != fileRisers.Count) fails.Add($"{nr} risers where the file has {fileRisers.Count}");
+        var at = Box(fv).Min;
+        var sw = structure.Welded();
+        var fileStructure = Math.Abs(SignedVolume(sw, at));
+        var nativeStructure = roles[0].Native.Sum(m => Math.Abs(SignedVolume(m, at)));
+        double? sv = sw.Closed() && fileStructure > 1e-9 ? (nativeStructure - fileStructure) / fileStructure : null;
+        if (sv is { } v && Math.Abs(v) > o.Volume) fails.Add($"its structure's volume {(v > 0 ? "+" : "")}{v * 100:0.##} %");
+        var fileVolume = fv.Sum(m => Math.Abs(SignedVolume(m.Welded(), at)));
+        var nativeVolume = np.Sum(p => Math.Abs(SignedVolume(MeshBuilder.FromSolid(p.Solid), at)));
+        var pass = fails.Count == 0;
+        var said = $"measured by its parts (its structure, treads and risers); structure volume {(sv is { } s2 ? $"{s2 * 100:+0.##;-0.##;0} %" : "not read")}, all {(fileVolume > 1e-9 ? $"{(nativeVolume - fileVolume) / fileVolume * 100:+0.##;-0.##;0} %" : "not read")}";
+        return new(id, ifcClass, cls, name, true, pass, sv, worst.D * 1000, pass ? null : worst.Role, null, pass ? said : string.Join("; ", fails),
+            pass ? null : "a stair whose structure, treads or risers stand otherwise than the file's", source, FileVolume: fileVolume, NativeVolume: nativeVolume);
     }
 
     /// <summary>
