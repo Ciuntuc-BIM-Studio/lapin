@@ -284,14 +284,6 @@ public static class ArchicadRead
             var (guid, d) = keep[i];
             var type = (string)d["type"]!;
             var det = d["details"] as JsonObject ?? new JsonObject();
-            // Tapir 2.0.2 writes an element's floor plan cut polygons beside its details ("floorPlanPolygons" on the element, as
-            // GetDetailsOfElements' schema has it), not in them: read from the details only, every wall came in without the
-            // footprint Archicad cuts at its junctions, as a bare strip. Taken from either place; the details win when both have it.
-            if (det["floorPlanPolygons"] == null && d["floorPlanPolygons"] is JsonArray fpp)
-            {
-                det = (JsonObject)det.DeepClone();
-                det["floorPlanPolygons"] = fpp.DeepClone();
-            }
             var ids = ifcIds[i] as JsonObject;
             var props = Properties(values[i], defs);
             // Its GDL parameters among its properties, in a group of their own.

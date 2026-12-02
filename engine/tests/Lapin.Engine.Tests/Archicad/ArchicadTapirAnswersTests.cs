@@ -5,7 +5,7 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// What Tapir sends that the connector read wrongly, measured on Archicad 25 build 5010 with Tapir 2.0.2 (Windows, a real project
-/// of 760 elements, 02.12.2026): a member with no value, the floor plan polygons beside the details, composites with several cores.
+/// of 760 elements, 02.12.2026): a member with no value, composites with several cores.
 /// </summary>
 public sealed class ArchicadTapirAnswersTests
 {
@@ -38,16 +38,5 @@ public sealed class ArchicadTapirAnswersTests
 
         var single = new List<ArchicadSkin> { new(0.1, "Brick", true), new(0.02, "Plaster", false) };
         Assert.Same(single, ArchicadForeign.OneCore(single));
-    }
-
-    [Fact]
-    public void The_floor_plan_polygons_Tapir_writes_beside_the_details_reach_the_wall()
-    {
-        // fixtures/gdl-joinery, recorded from Tapir: "floorPlanPolygons" is on the element, beside "details", not in them.
-        var a = ArchicadAnswers.Load("gdl-joinery");
-        var model = ArchicadRead.Read(new ArchicadClient(a.Transport(), ArchicadClient.FirstPort));
-        var walls = model.Elements.Where(e => e.Type == "Wall").ToList();
-        Assert.NotEmpty(walls);
-        Assert.Contains(walls, w => w.Details["floorPlanPolygons"] is JsonArray { Count: > 0 });
     }
 }
