@@ -260,6 +260,34 @@ public static class Plantings
     static Solid? Dome(Vec2 at, double z, double height, double r, int sides, string tag) =>
         Lathe(at, z, [.. new[] { 0, 0.2, 0.45, 0.7, 0.88, 1.0 }.Select(t => (height * t, r * Math.Max(t == 0 ? 0.4 : 0.03, Math.Sqrt(Math.Max(0, 1 - Math.Pow(2 * t - 1, 2))))))], sides, tag);
 
+    /// <summary>
+    /// A planting's plants for the realistic view's detailed vegetation (the interface grows each one from its seed): its
+    /// species (name, the body's kind as <see cref="PlantMaquette.Kind"/> names it, colour, height, crown) and, per plant,
+    /// seven numbers: the species' index, x, y, z (the ground under it), its height and crown radius (the species' times its
+    /// scale) and its seed. Read only; the bodies, quantities and exports stay as they are.
+    /// </summary>
+    public static JsonObject Instances(IModelView m, Entity e)
+    {
+        var species = SpeciesOf(e);
+        var flat = new JsonArray();
+        foreach (var p in Plants(m, e))
+        {
+            var k = species.FindIndex(s => s.Name == p.Species.Name);
+            if (k < 0) continue;
+            foreach (var v in new[] { k, Math.Round(p.At.X, 4), Math.Round(p.At.Y, 4), Math.Round(p.Z, 4), Math.Round(p.Species.Height * p.Scale, 4), Math.Round(p.Species.Crown / 2 * p.Scale, 4), p.Seed })
+                flat.Add((JsonNode)JsonValue.Create(v));
+        }
+        return new JsonObject
+        {
+            ["id"] = e.Id,
+            ["species"] = new JsonArray([.. species.Select(s => (JsonNode)new JsonObject
+            {
+                ["name"] = s.Name, ["kind"] = PlantMaquette.Kind(s), ["color"] = s.Color, ["height"] = s.Height, ["crown"] = s.Crown,
+            })]),
+            ["plants"] = flat,
+        };
+    }
+
     public static IEnumerable<QuantitySet> Quantities(Entity e, ElementGeometry? g, IModelView m)
     {
         if (g == null) yield break;
