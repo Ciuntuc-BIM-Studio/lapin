@@ -10966,6 +10966,81 @@ export const scenes = [
     },
   },
   {
+    // Still images (docs/plan-render.md, S5): a picture rendered whole and again in pieces (the camera seen through
+    // setViewOffset, each piece with its own samples and denoise, a margin around it) must be the same picture apart from the
+    // tracer's noise; a 16-bit PNG, a JPEG, the metadata in the files; the Render queue's dialog.
+    id: 'render-stills',
+    touches: ['architecture'],
+    async run(t) {
+      const profile = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/render3d.ts')).setRenderProfile(v), p);
+      const pose = (p) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), p);
+      try {
+        await t.fresh();
+        const s = await t.storey();
+        const plaster = (await t.cmd('architecture.createWallType', { name: 'Plastered 250', layers: [{ material: 'Plaster', thickness: 0.25, core: true }] })).id;
+        const room = [[0, 0], [6, 0], [6, 5], [0, 5]];
+        const sides = [];
+        for (let i = 0; i < 4; i++) sides.push((await t.cmd('architecture.addWall', { storeyId: s, x1: room[i][0], y1: room[i][1], x2: room[(i + 1) % 4][0], y2: room[(i + 1) % 4][1], typeId: plaster })).id);
+        await t.cmd('architecture.addWindow', { wallId: sides[0], x: 3, y: 0 });
+        await t.cmd('architecture.addSlab', { storeyId: s, points: room });
+        await t.wait(1200);
+        await t.ui({ view: '3d', keyPlan: false });
+        await t.page.waitForSelector('[data-testid=view3d] canvas');
+        await t.page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 15 }));
+        await profile('realistic');
+        await pose({ azimuth: 0.7, pitch: -0.3, distance: 14, target: { x: 3, y: 2.5, z: 1.2 } });
+        await t.wait(2500);
+        await t.page.locator('[data-testid=render-button]').click();
+        await t.page.waitForFunction(() => Number(document.querySelector('[data-testid=view3d]')?.dataset.traceSamples ?? 0) >= 4, null, { timeout: 300_000, polling: 500 });
+        const r = await t.page.evaluate(async () => {
+          const { useRenderApi } = await import('/src/viewport/renderMode.ts');
+          const image = await import('/src/viewport/stillImage.ts');
+          const api = useRenderApi.getState().api;
+          const job = { width: 640, height: 400, limit: 'samples', samples: 96, seconds: 60, denoise: false, format: 'png8', view: 'Room', fresh: true };
+          const pixels = async (bytes, type) => {
+            const bmp = await createImageBitmap(new Blob([bytes], { type }));
+            const c = new OffscreenCanvas(bmp.width, bmp.height);
+            const ctx = c.getContext('2d');
+            ctx.drawImage(bmp, 0, 0);
+            return ctx.getImageData(0, 0, bmp.width, bmp.height);
+          };
+          const whole = await api.render(job);
+          const again = await api.render(job);
+          const pieces = await api.render({ ...job, tileSide: 256 });
+          const a = await pixels(whole.bytes, 'image/png'), b = await pixels(again.bytes, 'image/png'), c = await pixels(pieces.bytes, 'image/png');
+          const grey = (d, i) => (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3;
+          // Mean absolute difference over the picture, and along the seams of the pieces (x or y at a core's edge ± 3 px).
+          const diff = (p, q, on) => { let sum = 0, n = 0; for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) { if (on && !on(x, y)) continue; const i = (y * p.width + x) * 4; sum += Math.abs(grey(p, i) - grey(q, i)); n++; } return sum / Math.max(1, n); };
+          const seam = (x, y) => { const k = 256 - 2 * 32; return [x % k, y % k].some((v) => v < 3 || v > k - 4); };
+          const text = new Map(image.readPngText(pieces.bytes));
+          const sixteen = await api.render({ ...job, width: 160, height: 100, samples: 8, format: 'png16' });
+          const jpeg = await api.render({ ...job, width: 160, height: 100, samples: 8, format: 'jpeg' });
+          return {
+            noise: diff(a, b), tiled: diff(a, c), tiledSeams: diff(a, c, seam), tiledElsewhere: diff(a, c, (x, y) => !seam(x, y)),
+            pieces: Number(document.querySelector('[data-testid=view3d]')?.dataset.stillPieces ?? 0),
+            project: text.get('Lapin:Project'), view: text.get('Lapin:View'), sun: text.get('Lapin:Sun'), date: text.get('Lapin:Date'), size: text.get('Lapin:Size'),
+            png16: [sixteen.bytes[24], sixteen.width], jpegSig: [jpeg.bytes[0], jpeg.bytes[1]], jpegComment: image.readJpegComment(jpeg.bytes),
+          };
+        });
+        console.log('still pieces', JSON.stringify(r));
+        t.expect(r.pieces > 1, `the picture was rendered in pieces (${r.pieces})`);
+        t.expect(r.tiled < r.noise * 1.5 + 1, `the pieces equal the whole picture but for noise (mean difference ${r.tiled.toFixed(2)}, two whole pictures differ by ${r.noise.toFixed(2)})`);
+        t.expect(r.tiledSeams < r.tiledElsewhere * 1.5 + 1, `no seam shows where the pieces join (${r.tiledSeams.toFixed(2)} on the seams, ${r.tiledElsewhere.toFixed(2)} elsewhere)`);
+        t.expect(r.view === 'Room' && r.size === '640 x 400' && /azimuth/.test(r.sun ?? '') && Boolean(r.date), `the PNG says what it is (${r.view}, ${r.size}, ${r.sun})`);
+        t.expect(r.png16[0] === 16 && r.png16[1] === 160, 'a 16-bit PNG is written');
+        t.expect(r.jpegSig[0] === 0xff && r.jpegSig[1] === 0xd8 && /Project:/.test(r.jpegComment ?? ''), 'a JPEG is written with its comment');
+        await t.ui({ dialog: 'renderQueue' });
+        await t.page.waitForSelector('[data-testid=render-queue-dialog]');
+        await t.wait(500);
+        await t.shot('render-queue', { of: '[data-testid=render-queue-dialog]', pad: 0 });
+        await t.ui({ dialog: null });
+        await t.page.locator('[data-testid=render-chip] .mode-close').click();
+      } finally {
+        await profile('drawing');
+      }
+    },
+  },
+  {
     // Reflections (docs/plan-render.md, S3): a living room of 6 × 4.5 m with two windows and a lacquered oak floor, its room
     // placed (the probes stand on rooms), in the realistic view. First the floor matt as the oak set leaves it, then glossy
     // (roughness 0.15): the room's probe bakes and the floor reflects the room, its windows and furniture where they are

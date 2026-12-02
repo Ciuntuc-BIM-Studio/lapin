@@ -107,6 +107,8 @@ export interface StillJob {
   view: string;
   /** Not the picture the live view has already traced (a queue has changed the view). */
   fresh?: boolean;
+  /** The side of a piece (px, margin included), for the tests: smaller than the GPU's, so a small picture is cut too. */
+  tileSide?: number;
 }
 
 export interface StillResult {

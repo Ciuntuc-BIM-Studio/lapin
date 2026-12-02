@@ -1268,8 +1268,8 @@ export function Viewport3D() {
       if (!t || !tracerScene) return null;
       const size = fitSize(job.width, job.height);
       const st = { ...useRenderSettings.getState(), limit: job.limit, samples: job.samples, seconds: job.seconds };
-      const side = Math.min(TILE_SIDE, renderer.capabilities.maxTextureSize);
-      const pieces = planTiles(size.width, size.height, side, TILE_MARGIN);
+      const side = Math.min(job.tileSide ?? TILE_SIDE, renderer.capabilities.maxTextureSize);
+      const pieces = planTiles(size.width, size.height, side, job.tileSide ? Math.round(job.tileSide / 8) : TILE_MARGIN);
       const tiled = pieces.length > 1;
       const target = t.pt.target as THREE.WebGLRenderTarget;
       const reuse = !job.fresh && !tiled && target.width === size.width && target.height === size.height && finished(st, t.samples, (performance.now() - traceT0) / 1000);

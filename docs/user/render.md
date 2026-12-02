@@ -29,15 +29,31 @@ The chip's **Settings…** (or View → **Render settings**) opens the Render di
 
 ![The Render dialog](shots/render-dialog.webp)
 
-- **Size**: the window's, **1080p** (1920 wide), **4K** (3840 wide) or your own, up to 8192 pixels a side; 1080p and 4K keep the view's proportion. The saved image is rendered at that size, whatever the window's.
+- **Size**: the window's, **1080p** (1920 wide), **4K** (3840 wide) **8K** (7680 wide), **16K** (15360 wide) or your own, up to 16384 pixels a side; the sizes keep the view's proportion. The saved image is rendered at that size, whatever the window's.
 - **Done after**: so many **samples** (64 to 4096: more is cleaner and slower) or so many seconds.
 - **Denoise** clears the last grain. In the view Lapin's own denoiser does it, guided by the picture's colours, normals and depth so edges, joints and textures stay sharp. A saved image on the desktop app is denoised by Intel Open Image Denoise, which comes with Lapin; in the browser, by Lapin's own.
 - **Depth of field**: the near and the far go soft, as through a camera's lens. **Pick in the view** and click what should be sharp; the **aperture** sets how soft the rest goes (f/1.4 a lot, f/16 hardly).
 - **Exposure** and **White balance**: the view's (View → **Display quality**), or the image's own.
 
-**Save image…** renders the image at its size and saves it as a PNG. While it renders, the view shows it coming and the dialog says how far it is (**Stop** gives it up).
+- **File**: **PNG, 8 bit**, **PNG, 16 bit** (finer gradients, for grading afterwards) or **JPEG** (smaller).
+
+**Save image…** renders the image at its size and saves it. While it renders, the view shows it coming and the dialog says how far it is (**Stop** gives it up).
 
 The settings are kept on this computer; nothing of them goes into the project.
+
+## Still images
+
+**Any size.** A picture larger than the graphics card can hold (8K, 16K, a print at 300 dpi) is rendered in pieces: the camera looks at one part of the picture at a time, each piece gets its own samples and its own denoising, and the pieces are joined. Each piece is rendered a little larger than the part kept, so the denoiser has real neighbours at its edges and no seam shows; only the tracer's grain differs from one piece to the next, and that is the grain of the whole picture. The progress counts the pieces, and a time limit is shared between them. A JPEG is as large as the browser's canvas allows; where it is too large, save a PNG.
+
+**What is in the file.** Every picture carries what it is: the project, the view, the date and time, the sun (its day and hour, azimuth and altitude) and the size and samples. A PNG keeps them as text chunks, a JPEG as a comment; any image program that shows a file's text shows them.
+
+**The render queue.** View → **Render queue** (or **Render queue…** in the Render dialog) lists the project's 3D views. Tick the ones to render and give each its own **size** (1080p, 4K, 8K or your own), **quality** (draft 64 samples, normal 256, high 1024) and **file**. **Render** puts each view in front, one after another, and saves its picture, named after the project, the view and the size, in the folder you choose (the browser downloads them). The time shown beside each view is estimated from the last picture this computer rendered; before the first one, from a recent laptop's speed.
+
+![The Render queue](shots/render-queue.webp)
+
+A view that fails (the graphics card ran out of memory, say) is marked **Failed** with the reason, and the queue goes on with the next; run it again and it takes up where it was: the pictures done are not rendered again, the one that failed is tried again. **Stop** gives up the picture in progress and leaves the rest waiting. The queue works while the app is open and its window is in view (a window that is minimized or hidden may be paused by the system).
+
+The queue's list (the views ticked, their sizes, qualities and files) is kept on this computer.
 
 ## By night
 
@@ -49,4 +65,4 @@ Set an hour after sunset in View → **Sun and shadows**: the sky darkens, the e
 
 A small house renders at 1080p and 256 samples in about a minute on a recent computer; a room at night, where the light bounces more, takes longer. The picture in the view is rendered at the screen's own pixels (on a high-density screen, half its device pixels), so it clears faster; a saved image is rendered at its full size.
 
-The sky is the view's: the project's place, day and hour. A sky photographed (an HDRI) is for a later version, as is rendering an image in tiles larger than the graphics card allows and a queue of views rendered one after another.
+The sky is the view's: the project's place, day and hour. A sky photographed (an HDRI) is for a later version.

@@ -45,7 +45,7 @@ export function RenderQueueDialog() {
               const status = it.status === 'running' ? 'Rendering…' : it.status === 'done' ? 'Done' : it.status === 'error' ? 'Failed' : '';
               return (
                 <div key={it.viewId ?? '3d'} role="row" style={{ display: 'contents' }}>
-                  <input type="checkbox" checked={it.on} disabled={running} onChange={(e) => patchItem(n, { on: e.target.checked, status: it.status === 'done' ? 'waiting' : it.status })} aria-label={`Render ${it.name}`} />
+                  <input type="checkbox" checked={it.on} disabled={running} onChange={(e) => patchItem(n, { on: e.target.checked, status: it.status === 'done' ? 'waiting' : it.status })} aria-label="Render this view" />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={it.error ?? it.file ?? it.name} data-no-i18n>{it.name}</span>
                   <span className="row" style={{ gap: 4 }}>
                     <select value={preset} disabled={running} aria-label="Size" onChange={(e) => { const s = SIZES.find(([k]) => k === e.target.value); if (s) patchItem(n, { width: s[1], height: s[2], status: it.status === 'done' ? 'waiting' : it.status }); }}>
