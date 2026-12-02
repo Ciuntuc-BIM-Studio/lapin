@@ -11,7 +11,7 @@ import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
-import { setCameraLook, setRenderProfile, useCameraLook, useRenderProfile, type RenderProfile } from '../../viewport/render3d';
+import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
 
 const RENDERING: { id: RenderProfile; label: string; note: string }[] = [
   { id: 'drawing', label: 'Drawing', note: 'The sheet’s palette and an even light: quick on any computer.' },
@@ -25,6 +25,12 @@ const DIAGRAM_VARIANTS: { id: 'white' | 'pastel'; label: string; note: string }[
   { id: 'pastel', label: 'Pastel by category', note: 'Walls, floors, roofs, structure, doors and windows, site, greenery each a muted pastel (Preferences → Display edits them).' },
 ];
 
+const BOUNCES: { id: Bounce; label: string }[] = [
+  { id: 'off', label: 'Off' },
+  { id: 'lamps', label: 'From the lamps' },
+  { id: 'all', label: 'From the sun, the sky and the lamps' },
+];
+
 const CHOICES: { id: DisplayQuality; label: string; note: string }[] = [
   { id: 'fast', label: 'Fast', note: 'Far parts drawn coarser, up to 3 pixels off: for large models and slower computers.' },
   { id: 'balanced', label: 'Balanced', note: 'Far parts drawn coarser where the difference is under a pixel.' },
@@ -35,6 +41,7 @@ export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
   const look = useCameraLook();
+  const live = useLiveLight();
   const variant = useDiagram((st) => st.variant);
   const close = () => useUi.setState({ dialog: null });
   return (
@@ -79,6 +86,16 @@ export function DisplayQualityDialog() {
                   <span className="num" style={{ width: 56 }}>{`${look.wb} K`}</span>
                 </>}
               </dd>
+              {profile !== 'diagram' && <>
+                <dt title="A soft halo round what is far brighter than a sunlit wall: lamps at night, the sun, its glints on metal">Glow</dt>
+                <dd className="row"><label><input type="checkbox" checked={live.glow} onChange={(e) => setLiveLight({ glow: e.target.checked })} aria-label="Glow" /> Lamps and the sun glow</label></dd>
+                <dt title="The light that bounces off the floors, walls and ceilings of the rooms (rooms placed in the model), made again when the light or the model changes">Bounced light</dt>
+                <dd className="row">
+                  <select value={live.bounce} onChange={(e) => setLiveLight({ bounce: e.target.value as Bounce })} aria-label="Bounced light" data-testid="bounce-light">
+                    {BOUNCES.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+                  </select>
+                </dd>
+              </>}
             </dl>
           )}
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Precision</h4>
