@@ -1072,6 +1072,7 @@
     {"name":"civil.gradingShape","module":"civil","args":[{"name":"id","type":"str"}]},
     {"name":"civil.hardscapeEdges","module":"civil","args":[{"name":"id","type":"str"}]},
     {"name":"civil.landXml","module":"civil","args":[{"name":"ids","type":"list"}]},
+    {"name":"civil.plantInstances","module":"civil","args":[{"name":"ids","type":"list"}]},
     {"name":"civil.pointCloudTerrainInfo","module":"civil","args":[{"name":"linkId","type":"str"}]},
     {"name":"civil.portalValues","module":"civil","args":[{"name":"spec","type":"dict"},{"name":"axis","type":"dict"},{"name":"origin"},{"name":"towards"},{"name":"direction"}]},
     {"name":"civil.profile","module":"civil","args":[{"name":"id","type":"str"}]},
