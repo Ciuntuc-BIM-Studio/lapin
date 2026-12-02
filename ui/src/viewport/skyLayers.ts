@@ -147,9 +147,9 @@ export class SkyLayers {
         const panorama = a >= 3.5;
         const tall = panorama ? Math.min(PHOTO_MAX_DEG, 360 / a) : PHOTO_STRIP_DEG;
         const repeat = panorama ? 1 : Math.max(2, 2 * Math.round(360 / (a * PHOTO_STRIP_DEG) / 2));
-        p.tex.wrapS = panorama ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
-        p.tex.wrapT = THREE.ClampToEdgeWrapping;
-        p.tex.needsUpdate = true;
+        // Uploaded again only when its wrap changes (not with every move of the sun).
+        const wrap = panorama ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
+        if (p.tex.wrapS !== wrap) { p.tex.wrapS = wrap; p.tex.wrapT = THREE.ClampToEdgeWrapping; p.tex.needsUpdate = true; }
         values.landMap = p.tex; values.landFar = this.photoFar;
         values.landBand = new THREE.Vector2(PHOTO_FOOT * RAD, (PHOTO_FOOT + tall) * RAD);
         values.landRepeat = repeat; values.landFade = PHOTO_FADE;
