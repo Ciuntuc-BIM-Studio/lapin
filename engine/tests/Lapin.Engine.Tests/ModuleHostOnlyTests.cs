@@ -92,4 +92,56 @@ public sealed class ModuleHostOnlyTests
         Assert.True(ModuleCatalog.Create([new Connector("conn", r => r.HostOnly("conn.receive"))]).IsHostOnly("conn.receive"));
         Assert.Throws<InvalidOperationException>(() => ModuleCatalog.Create([new Connector("conn", r => r.HostOnly(" "))]));
     }
+
+    [Fact]
+    public void An_extensions_commands_are_refused_to_every_guest_an_editor_too()
+    {
+        // Decision 1005 (docs/plan-extension-modules.md §2.1): an extension's commands are the host's; its queries stay readable.
+        var catalog = ModuleCatalog.Create([new Connector("builtin")], [new Connector("conn")], (_, e) => throw e);
+        Assert.Equal(["conn"], catalog.ExtensionModules);
+        Assert.True(catalog.IsExtensionCommand("conn.tidy"));
+        Assert.False(catalog.IsExtensionCommand("builtin.tidy"));
+        Assert.False(catalog.IsExtensionCommand("conn.accounts"));
+        Assert.False(catalog.IsExtensionCommand("conn.none"));
+        var batch = new JsonObject { ["command"] = "edit.batch", ["args"] = new JsonObject { ["steps"] = new JsonArray(Execute("builtin.tidy"), Execute("conn.tidy")) } };
+        Assert.True(EngineDispatcher.ExtensionCommand("doc.execute", Execute("conn.tidy"), catalog));
+        Assert.True(EngineDispatcher.ExtensionCommand("doc.execute", batch, catalog));
+        Assert.False(EngineDispatcher.ExtensionCommand("doc.execute", Execute("builtin.tidy"), catalog));
+        Assert.False(EngineDispatcher.ExtensionCommand("doc.query", Query("conn.tidy"), catalog));
+
+        var session = new Session(catalog, new ProductManifest("test", "Test", ["core", "builtin", "conn"]));
+        var d = new EngineDispatcher(session, PackageFiles.Create());
+        foreach (var role in new[] { "editor", "owner" })
+        {
+            var guest = new Caller("p1", role);
+            Assert.Equal(EngineDispatcher.ExtensionRefused, (string?)Reply(d, "doc.execute", Execute("conn.tidy"), guest)["error"]);
+            Assert.Equal(EngineDispatcher.ExtensionRefused, (string?)Reply(d, "doc.execute", batch.DeepClone().AsObject(), guest)["error"]);
+        }
+        // A viewer is refused any edit before that.
+        Assert.Equal("You joined to look: ask the host to let you edit.", (string?)Reply(d, "doc.execute", Execute("conn.tidy"), new Caller("p1", "viewer"))["error"]);
+        Assert.Equal(EngineDispatcher.ExtensionRefused, (string?)Reply(d, "doc.execute", Execute("conn.tidy"), Guest)["error"]);
+        // An editor guest runs a built-in module's command, and reads the extension's queries.
+        Assert.Null(Reply(d, "doc.execute", Execute("builtin.tidy"), Guest)["error"]);
+        Assert.Null(Reply(d, "doc.query", Query("conn.open"), Guest)["error"]);
+        // The host runs it, alone or in a batch.
+        Assert.Null(Reply(d, "doc.execute", Execute("conn.tidy"), Caller.Local)["error"]);
+        Assert.Null(Reply(d, "doc.execute", batch.DeepClone().AsObject(), Caller.Local)["error"]);
+    }
+
+    [Fact]
+    public void An_extensions_command_refuses_a_guests_call_however_it_is_reached()
+    {
+        // Behind the dispatcher: the handler itself, as a table import's row or another command would reach it.
+        var catalog = ModuleCatalog.Create([new Connector("builtin")], [new Connector("conn")], (_, e) => throw e);
+        var before = HostFiles.GuestCall;
+        try
+        {
+            HostFiles.GuestCall = true;
+            Assert.Equal(ModuleCatalog.GuestRefused, Assert.Throws<CommandException>(() => catalog.Command("conn.tidy")!.Handler(null!, [])).Message);
+            Assert.Null(catalog.Command("builtin.tidy")!.Handler(null!, []));
+            HostFiles.GuestCall = false;
+            Assert.Null(catalog.Command("conn.tidy")!.Handler(null!, []));
+        }
+        finally { HostFiles.GuestCall = before; }
+    }
 }

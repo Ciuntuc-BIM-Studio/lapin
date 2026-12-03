@@ -734,6 +734,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             var p = msg["params"] as JsonObject ?? [];
             if (caller.Remote && AllowedRemote(method, p, caller.Role) is { } refused) throw new CommandException(refused);
             if (caller.Remote && HostOnlyByModule(method, p, session.Catalog)) throw new CommandException("Only the host can do that.");
+            if (caller.Remote && ExtensionCommand(method, p, session.Catalog)) throw new CommandException(ExtensionRefused);
             session.Author = caller.Author;
             session.Connection = caller.Connection;
             session.Progress = ReportProgress;
@@ -889,6 +890,23 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         if (method != "doc.execute") return false;
         if (catalog.IsHostOnly((string?)p["command"])) return true;
         return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsHostOnly((string?)o["command"]));
+    }
+
+    /// <summary>What a guest is told when they ask for an extension's command.</summary>
+    public const string ExtensionRefused = ModuleCatalog.GuestRefused;
+
+    /// <summary>
+    /// Whether a <c>doc.execute</c> runs a command an extension module registered, itself or as a step of its batch
+    /// (<see cref="ModuleCatalog.IsExtensionCommand"/>). No guest of a shared session runs one, an editor neither
+    /// (docs/plan-extension-modules.md §2.1, decision 1005): an extension's code is the host's choice, reviewed for the host's
+    /// computer, and is not in <see cref="AllowedRemote"/>'s list. A guest still edits what an extension made with the app's
+    /// own commands (move, delete, properties), and reads its queries but those it keeps to the host.
+    /// </summary>
+    public static bool ExtensionCommand(string method, JsonObject p, ModuleCatalog catalog)
+    {
+        if (method != "doc.execute" || catalog.ExtensionModules.Count == 0) return false;
+        if (catalog.IsExtensionCommand((string?)p["command"])) return true;
+        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsExtensionCommand((string?)o["command"]));
     }
 
     /// <summary>Whether a <c>doc.execute</c> names a host-only command, itself or as a step of its batch.</summary>

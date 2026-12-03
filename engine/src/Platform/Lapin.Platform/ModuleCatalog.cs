@@ -27,6 +27,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly List<(OverrideInfo Info, Delegate Handler)> _pending = [];
     readonly List<OverrideInfo> _overrides = [];
     readonly Dictionary<string, (string Id, string Version)> _extensions = new(StringComparer.Ordinal);
+    readonly HashSet<string> _extensionModules = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> _hostOnly = new(StringComparer.Ordinal);
 
     public IReadOnlyList<ILapinModule> Modules => _modules;
@@ -47,6 +48,18 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
 
     /// <summary>The modules loaded from extensions (docs/plan-extension-modules.md §2.1), by module id: the extension's id and version, recorded in the projects they save.</summary>
     public IReadOnlyDictionary<string, (string Id, string Version)> Extensions => _extensions;
+
+    /// <summary>What a guest of a shared session is told when a call reaches an extension's command.</summary>
+    public const string GuestRefused = "Only the host can do that: it is an extension's command.";
+
+    /// <summary>The modules registered as extensions (<see cref="Create(IEnumerable{ILapinModule}, IEnumerable{ILapinModule}, Action{ILapinModule, Exception})"/>'s second list) whose <c>Register</c> held.</summary>
+    public IReadOnlySet<string> ExtensionModules => _extensionModules;
+
+    /// <summary>
+    /// Whether <paramref name="name"/> is a command an extension module registered: no guest of a shared session runs one
+    /// (docs/plan-extension-modules.md §2.1, decision 1005), whatever their role; the host and this computer's own interface do.
+    /// </summary>
+    public bool IsExtensionCommand(string? name) => name != null && _commands.TryGetValue(name, out var e) && _extensionModules.Contains(e.Module);
 
     /// <summary>A loaded module marked as the one an extension brought (the extension loader calls it once the module registered).</summary>
     public void MarkExtension(string moduleId, string extensionId, string version)
@@ -87,6 +100,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                 var r = new Registry(c, x.Id, undo);
                 foreach (var call in recorded.Calls) call(r);
                 c._modules.Add(x);
+                c._extensionModules.Add(x.Id);
             }
             catch (Exception e)
             {
@@ -392,6 +406,13 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         {
             var q = Qualified(name);
             if (c._commands.ContainsKey(q)) throw new InvalidOperationException($"Command {q} is registered twice.");
+            // An extension's command refuses a guest's call however it is reached (a batch's step, a table import's row, another
+            // command's), behind the dispatcher's own refusal (EngineDispatcher.ExtensionCommand, decision 1005).
+            if (Extension)
+            {
+                var inner = handler;
+                handler = (ctx, a) => HostFiles.GuestCall ? throw new CommandException(GuestRefused) : inner(ctx, a);
+            }
             Set(c._commands, q, new CommandEntry(q, label, module, handler));
         }
 
