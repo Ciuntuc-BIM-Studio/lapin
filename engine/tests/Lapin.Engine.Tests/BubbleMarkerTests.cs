@@ -58,7 +58,7 @@ public sealed class BubbleMarkerTests
     [Fact]
     public void The_presets_are_offered_and_added_as_the_projects_own_and_a_new_project_is_as_before()
     {
-        Assert.Equal(["door", "window", "room", "fire", "acoustic", "thermal", "buildup"], Standards.Read(null).TagTypes.Select(t => t.Id));
+        Assert.Equal(["door", "window", "room", "fire", "acoustic", "thermal", "buildup", "stair"], Standards.Read(null).TagTypes.Select(t => t.Id));
         // The defaults written as before: none of the new fields in their JSON.
         var written = Standards.ToJson(Standards.Read(null))["tagTypes"]!.AsArray().OfType<JsonObject>().ToList();
         Assert.All(written, t => Assert.False(t.ContainsKey("layout") || t.ContainsKey("lineLength") || t.ContainsKey("above")));
