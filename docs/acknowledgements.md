@@ -95,6 +95,15 @@ The 3D view's **Render** (docs/plan-render.md, S4) traces light with [three-gpu-
 
 No code, data or files from it are used. Lapin's SubD solids (decision 780: `engine/src/Geometry/Lapin.Geometry/SubD.cs`, `StudioModule.SubD.cs`, the cage edit mode in `ui/src/modules/studio/`) and the exact surfaces that follow them are written from the published methods (Catmull–Clark with DeRose's semi-sharp creases; Piegl and Tiller's *The NURBS Book* for B-splines).
 
+## tree.js
+
+[tree.js](https://github.com/Casmo/tree.js) by Mathieu (Casmo) is a procedural tree generator for three.js, released under the MIT licence. It is a reference for the realistic view's detailed vegetation (decision 983, `ui/src/viewport/vegetation.ts`), and we credit it as an inspiration:
+- a species is plain data (a tree definition in JSON: the trunk, branch levels with their count, angle and length, the crown's profile, gravity and bend, roots and root flare) and a seed picks a variation within its ranges, so the same definition and seed always give the same tree;
+- presets per species (broadleaf and conifer), seasons (leaf colour, bare branches), wind, snow and wetness;
+- a forest drawn from a few variants with instancing and detail levels down to impostors.
+
+No code, data or files from it are used. tree.js draws with three.js's WebGPU renderer and TSL node materials, while Lapin's view and its path tracer use the WebGL renderer, so it could not be taken as a dependency in any case. Lapin's generator stays its own: pure (no three.js), tested in vitest, its plants placed and seeded by the engine (`civil.plantInstances`).
+
 ## Published methods
 
 The methods below are credited the way BimGo credits them:
