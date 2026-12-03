@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Linjeafstand",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Fra én linje til den næste, i teksthøjder: 1,5 som Lapin tegner den, tættere for et kompakt rumstempel",
+  "Area decimals": "Arealdecimaler",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Decimalerne arealet skrives med; som projektet afrunder arealer: Administrer → Tegningsstandarder → Projekt → Arealafrunding",
+  "As the project rounds areas": "Som projektet afrunder arealer",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Decimaltegn",
+  "The decimal mark of the area, perimeter, height and volume": "Decimaltegnet for areal, omkreds, højde og volumen",
+  "Point (4.36)": "Punktum (4.36)",
+  "Comma (4,36)": "Komma (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "I DXF ligger hver linjes tekst på sit eget lag: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (et lag skrevet for en linje går forud)",
+  "Each line on its own DXF layer": "Hver linje på sit eget DXF-lag",
+  "Shown from 1:": "Vist fra 1:",
+  "to 1:": "til 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "De målestoksforhold linjen vises ved, fra 1:… til 1:…; tom: alle",
+  "DXF layer": "DXF-lag",
+  "The layer its text goes to in DXF": "Laget dens tekst lægges på i DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Jern",
   "rebar|Spiral": "Spiral",

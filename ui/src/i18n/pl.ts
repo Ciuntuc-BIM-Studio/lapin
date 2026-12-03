@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Odstęp wierszy",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Od jednego wiersza do następnego, w wysokościach tekstu: 1,5 tak jak rysuje Lapin, mniej dla zwartej pieczątki",
+  "Area decimals": "Miejsca dziesiętne powierzchni",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Miejsca dziesiętne, z jakimi zapisuje się powierzchnię; jak projekt zaokrągla powierzchnie: Zarządzaj → Standardy rysunkowe → Projekt → Zaokrąglanie powierzchni",
+  "As the project rounds areas": "Jak projekt zaokrągla powierzchnie",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Separator dziesiętny",
+  "The decimal mark of the area, perimeter, height and volume": "Separator dziesiętny powierzchni, obwodu, wysokości i objętości",
+  "Point (4.36)": "Kropka (4.36)",
+  "Comma (4,36)": "Przecinek (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "W DXF tekst każdego wiersza na własnej warstwie: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (warstwa wpisana dla wiersza ma pierwszeństwo)",
+  "Each line on its own DXF layer": "Każdy wiersz na własnej warstwie DXF",
+  "Shown from 1:": "Widoczny od 1:",
+  "to 1:": "do 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Skale, w których wiersz jest widoczny, od 1:… do 1:…; puste: dowolna",
+  "DXF layer": "Warstwa DXF",
+  "The layer its text goes to in DXF": "Warstwa, na którą trafia jego tekst w DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Pręty",
   "rebar|Spiral": "Spirala",

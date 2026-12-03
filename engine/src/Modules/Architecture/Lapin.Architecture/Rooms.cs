@@ -400,19 +400,60 @@ public static class Rooms
 
     static string FormatLength(double m, string units) => units is "ft-in" or "in" ? Standards.FormatImperial(m, units == "ft-in", 2) : Standards.FormatFixed(m, 2) + " m";
 
-    /// <summary>What a stamp's template can read of a room besides its attributes: {area}, {grossArea}, {perimeter}, {height}, {volume}; the area, perimeter and volume to its finishes.</summary>
-    public static Dictionary<string, string> Values(Entity room, Outline o, IModelView m, string units, double? areaStep = null)
+    /// <summary>
+    /// What a stamp's template can read of a room besides its attributes: {area}, {grossArea}, {perimeter}, {height}, {volume}; the
+    /// area, perimeter and volume to its finishes. A stamp's <paramref name="type"/> may write its areas with decimals of its own
+    /// and its measures with a decimal comma (report #215); without one, or without either set, as before.
+    /// </summary>
+    public static Dictionary<string, string> Values(Entity room, Outline o, IModelView m, string units, double? areaStep = null, TagType? type = null)
     {
         var x = MeasuresOf(room, o, m);
-        return new()
+        var decimals = type?.AreaDecimals;
+        var values = new Dictionary<string, string>
         {
-            ["area"] = FormatArea(x.NetArea, units, areaStep),
-            ["grossArea"] = FormatArea(x.GrossArea, units, areaStep),
+            ["area"] = AreaRounding.Text(x.NetArea, areaStep, units, decimals: decimals),
+            ["grossArea"] = AreaRounding.Text(x.GrossArea, areaStep, units, decimals: decimals),
             ["perimeter"] = FormatLength(x.Perimeter, units),
             ["height"] = FormatLength(x.Height, units),
             ["volume"] = units is "ft-in" or "in" ? (x.NetVolume * 35.314666721).ToString("0.0", CultureInfo.InvariantCulture) + " ft³" : x.NetVolume.ToString("0.00", CultureInfo.InvariantCulture) + " m³",
         };
+        // A decimal comma (the Nordic countries', report #215): the measures' points become commas; a formula still reads them.
+        if (type?.DecimalMark is "," && units is not ("ft-in" or "in"))
+            foreach (var k in values.Keys.ToList()) values[k] = values[k].Replace('.', ',');
+        return values;
     }
+
+    /// <summary>
+    /// A stamp's lines as a view at 1:<paramref name="scale"/> writes them (report #215): the template's lines that show at that
+    /// scale, each filled from the room; each with the layer its text goes to in DXF (null: TEXT, as before), empty lines dropped.
+    /// </summary>
+    public static List<(string Text, string? Layer)> StampLines(TagType type, double scale, IModelView m, Entity room, IReadOnlyDictionary<string, string> values, string units)
+    {
+        var shown = type.LinesAt(scale);
+        var o = new List<(string, string?)>();
+        for (var i = 0; i < shown.Count; i++)
+        {
+            var (line, index, opt) = shown[i];
+            // The prefix opens the first line written, the suffix closes the last (decision 737).
+            var written = (i == 0 ? type.Prefix ?? "" : "") + line + (i == shown.Count - 1 ? type.Suffix ?? "" : "");
+            var layer = opt?.Layer ?? (type.LineLayers == true ? LineLayer(line, index) : null);
+            // A bar a value or the prefix brings still parts lines, as the whole template's did.
+            foreach (var part in TagText.Fill(written, m, room, values, units).Split('|'))
+                if (part.Trim() is { Length: > 0 } text) o.Add((text, layer));
+        }
+        return o;
+    }
+
+    /// <summary>The layer a stamp's line goes to when its type puts each line on its own: ROOM-TAG-NUMBER for {number}, ROOM-TAG-LINE3 for a text of one's own.</summary>
+    public static string LineLayer(string line, int index)
+    {
+        var field = System.Text.RegularExpressions.Regex.Match(line.Trim(), @"^\{([A-Za-z][A-Za-z0-9_.]*)\}$");
+        var name = field.Success ? new string(field.Groups[1].Value.Select(ch => char.IsLetterOrDigit(ch) ? char.ToUpperInvariant(ch) : '-').ToArray()) : $"LINE{index + 1}";
+        return $"{StampLayer}-{name}";
+    }
+
+    /// <summary>The layer a room stamp's lines (a symbol's) go to; its lines' own layers start with it.</summary>
+    public const string StampLayer = "ROOM-TAG";
 
     /// <summary>
     /// A plan's rooms: on its storey, each filled as the view's colour scheme
@@ -523,18 +564,18 @@ public static class Rooms
     static ViewMark Stamp(ViewContext c, Entity room, Outline o, TagType type, TextStyle style)
     {
         var at = StampPoint(room, o);
-        var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding);
+        var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type);
         // A stamp drawn by a symbol of the user's (decision 552): the symbol at the stamp's point, its texts the room's fields.
         if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, 0, room, values) is { } laid)
         {
             var drawn = new ViewMark(room.Id);
-            TagSymbols.Into(c, drawn, laid, at, 0, "ROOM-TAG", o.Lost ? "#c0392b" : style.Color ?? "#000000");
+            TagSymbols.Into(c, drawn, laid, at, 0, StampLayer, o.Lost ? "#c0392b" : style.Color ?? "#000000");
             drawn.Snaps.Add(at);
             return drawn;
         }
-        var lines = TagText.Lines(type.Written, c.Model, room, values, c.Book.Units);
+        var lines = StampLines(type, c.Scale, c.Model, room, values, c.Book.Units);
         var h = style.Height * c.Mm;
-        var step = h * 1.5;
+        var step = h * type.LineSpacingOrDefault;
         var color = o.Lost ? "#c0392b" : style.Color ?? "#000000";
         var mark = new ViewMark(room.Id);
         var top = at.Y + step * (lines.Count - 1) / 2;
@@ -542,8 +583,9 @@ public static class Rooms
         for (var i = 0; i < lines.Count; i++)
         {
             var y = top - step * i;
-            mark.Text(new PenText(new Vec2(at.X, y), lines[i], style.Height, 0, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic), color);
-            var w = lines[i].Length * h * 0.6;
+            var (text, layer) = lines[i];
+            mark.Text(new PenText(new Vec2(at.X, y), text, style.Height, 0, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = layer }, color);
+            var w = text.Length * h * 0.6;
             width = Math.Max(width, w);
             mark.Line(new Vec2(at.X - w / 2, y), new Vec2(at.X + w / 2, y), "PICK", 0);
         }
@@ -574,10 +616,10 @@ public static class Rooms
             var own = TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled ? ruled : type;
             var style = Standards.TextOf(c.Book, own.TextStyle);
             var at = StampPoint(room, outline);
-            var lines = TagText.Lines(own.Written, m, room, Values(room, outline, m, c.Book.Units, c.Book.AreaRounding), c.Book.Units);
+            var lines = StampLines(own, c.Scale, m, room, Values(room, outline, m, c.Book.Units, c.Book.AreaRounding, own), c.Book.Units);
             var h = style.Height * c.Mm;
-            var step = h * 1.5;
-            var width = lines.Count == 0 ? 4 * h : lines.Max(l => l.Length * h * 0.6);
+            var step = h * own.LineSpacingOrDefault;
+            var width = lines.Count == 0 ? 4 * h : lines.Max(l => l.Text.Length * h * 0.6);
             var top = at.Y + step * (Math.Max(lines.Count, 1) - 1) / 2;
             o.Add((new Vec2(at.X - width / 2 - h * 0.3, top - step * (Math.Max(lines.Count, 1) - 1) - h * 0.7), new Vec2(at.X + width / 2 + h * 0.3, top + h * 0.7)));
         }

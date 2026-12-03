@@ -67,6 +67,15 @@ In an [apartment type](groups.md) these doors and windows go with the room: ever
 
 A line may also show the room's own parameters, its storey's and the project's: the list offers them under **Parameters**, **Its storey** and **The project** once a room has them. A storey's parameter is read by every room on it: give the storey a parameter *code* = K1 and a room's line `{storey.code}.{number}` writes *K1.1*; change it to K2 and every stamp follows. A room's parameter may be worked out by a formula from them (*Room index* = `{storey.code}.{Hall}.{Flat}.{number}`), and the room schedule has a column for each room parameter: see [Parameters worked out by formulas](interface.md#texts-worked-out).
 
+**Compact stamps, decimals, scales and DXF layers.** Above the lines:
+- **Line spacing**: from one line to the next, in text heights. Lapin draws 1.5; 1.0–1.2 gives a compact stamp.
+- **Area decimals**: 0, 1 or 2 (*4 m²*, *4.3 m²*, *4.36 m²*). **As the project rounds areas** follows **Manage → Drafting standards → Project → Area rounding**, which rounds to 0.1, 0.5 or 1 m² first. Both together: the area is rounded to the step, then written with these decimals.
+- **Decimal mark**: **Comma** writes *4,36 m²*, as the Nordic countries and most of Europe do. It changes the area, perimeter, height and volume of the stamp; a formula on the stamp still reads them as numbers.
+
+Each line has its scales, **Shown from 1:** … **to 1:** (empty: any). For example: the number always, the name to 1:200, the area to 1:100. The stamp then shows the number alone at 1:500, the number and name at 1:200, and all three at 1:100 and larger, and it adapts as you change the view's scale. **Each line on its own DXF layer** puts each line's text on a layer named after its field: *ROOM-TAG-NUMBER*, *ROOM-TAG-NAME*, *ROOM-TAG-AREA* (*ROOM-TAG-LINE4* for a text of your own). A layer typed under **DXF layer** wins for that line. Without either, the texts stay on *TEXT*, as before. The screen, sheets, PDF and DXF all show the same stamp.
+
+![Room tag: a compact stamp with the area to one decimal and a decimal comma](shots/room-tag-format.webp)
+
 **Drawn as** a symbol of your own, the stamp looks as you drew it: boxes, lines, and texts that hold the fields (`{storey.code}.{number}`, `{name}`, `{area}`, `{Floor finish}`). Draw it in **Symbols…**, then choose it in **Drawn as**; **The lines below** goes back to the lines. See [A tag drawn by a symbol](drafting.md#a-tag-drawn-by-a-symbol).
 
 ![A room stamp drawn by a symbol of one's own](shots/room-tag-symbol.webp)

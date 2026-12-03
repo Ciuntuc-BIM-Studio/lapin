@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Interlineado",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "De una línea a la siguiente, en alturas de texto: 1,5 como lo dibuja Lapin, menos para un sello compacto",
+  "Area decimals": "Decimales del área",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Los decimales con que se escribe el área; como redondea el proyecto las áreas: Gestionar → Normas de dibujo → Proyecto → Redondeo de áreas",
+  "As the project rounds areas": "Como redondea el proyecto las áreas",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Separador decimal",
+  "The decimal mark of the area, perimeter, height and volume": "El separador decimal del área, perímetro, altura y volumen",
+  "Point (4.36)": "Punto (4.36)",
+  "Comma (4,36)": "Coma (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "En DXF, el texto de cada línea en su propia capa: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (una capa escrita para una línea manda)",
+  "Each line on its own DXF layer": "Cada línea en su propia capa DXF",
+  "Shown from 1:": "Visible desde 1:",
+  "to 1:": "hasta 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Las escalas en que se ve la línea, de 1:… a 1:…; vacío: cualquiera",
+  "DXF layer": "Capa DXF",
+  "The layer its text goes to in DXF": "La capa a la que va su texto en DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Barras",
   "rebar|Spiral": "Espiral",

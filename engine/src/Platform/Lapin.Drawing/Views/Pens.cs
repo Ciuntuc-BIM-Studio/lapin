@@ -139,6 +139,8 @@ public sealed record PenText(Vec2 At, string Text, double Height, double Angle =
 {
     /// <summary>A live text's attribute tag in its pen's DXF block (PROJECT_NAME); null: a plain text.</summary>
     public string? Tag { get; init; }
+    /// <summary>The layer the text goes to in DXF (report #215: a room stamp's number and area on layers of their own); null: TEXT.</summary>
+    public string? Layer { get; init; }
 
     public JsonObject ToJson()
     {

@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Interligne",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "D’une ligne à la suivante, en hauteurs de texte : 1,5 comme Lapin le dessine, moins pour une étiquette compacte",
+  "Area decimals": "Décimales de la surface",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Les décimales de la surface ; comme le projet arrondit les surfaces : Gérer → Normes de dessin → Projet → Arrondi des surfaces",
+  "As the project rounds areas": "Comme le projet arrondit les surfaces",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Séparateur décimal",
+  "The decimal mark of the area, perimeter, height and volume": "Le séparateur décimal de la surface, du périmètre, de la hauteur et du volume",
+  "Point (4.36)": "Point (4.36)",
+  "Comma (4,36)": "Virgule (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "En DXF, le texte de chaque ligne sur son propre calque : ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (un calque saisi pour une ligne l’emporte)",
+  "Each line on its own DXF layer": "Chaque ligne sur son propre calque DXF",
+  "Shown from 1:": "Affichée de 1:",
+  "to 1:": "à 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Les échelles où la ligne s’affiche, de 1:… à 1:… ; vide : toutes",
+  "DXF layer": "Calque DXF",
+  "The layer its text goes to in DXF": "Le calque où va son texte en DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Barres",
   "rebar|Spiral": "Spirale",

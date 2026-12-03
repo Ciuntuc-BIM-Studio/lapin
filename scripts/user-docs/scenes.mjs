@@ -17512,6 +17512,35 @@ export const scenes = [
     },
   },
   {
+    // Report #215 (decision 1057): a compact stamp (line spacing 1.1), the area to one decimal with a decimal comma, the name
+    // and the area shown only at the larger scales, and each line on a DXF layer of its own; the Room tag dialog's settings.
+    id: 'room-tag-format',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      // 5 × 4.87 m: 24.35 m².
+      await t.cmd('architecture.addRoom', { storeyId: storey, x1: 0.8, y1: 1.5, x2: 5.8, y2: 6.37, name: 'Living', function: 'Living', number: '101' });
+      await t.cmd('standards.set', { kind: 'tag', entry: {
+        id: 'room', template: '{number}|{name}|{area}', lineSpacing: 1.1, areaDecimals: 1, decimalSeparator: 'comma', lineLayers: true,
+        lines: [null, { to: 200 }, { to: 100 }],
+      } });
+      const plan = await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Ground floor plan', scale: 100 });
+      await t.ui({ planViewId: plan.id, keyPlan: false });
+      await t.wait(1200);
+      const drawn = JSON.stringify(await t.call('doc.query', { name: 'view.drawing', args: { id: plan.id } }));
+      t.expect(drawn.includes('24,4 m²') && drawn.includes('Living'), 'the stamp writes its area to one decimal with a comma');
+      await t.fit();
+      await t.shot('room-tag-format-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.tool('architecture.roomTag');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=room-tag-format]').count() === 1, 'the Room tag dialog has the line spacing, decimals and decimal mark');
+      t.expect(await t.page.locator('[data-testid=room-tag-to-2]').count() === 1, 'each line has its scales');
+      await t.shot('room-tag-format', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Issue #72 (forum topic 114): the door markers drawn by a symbol of one's own (the mark and width in a box beyond the line's
     // exterior end), the tag rules in Drafting standards → Tags (a door with a fire rating takes the fire door's marker), and a
     // marker's Shown and Tag type in its properties.

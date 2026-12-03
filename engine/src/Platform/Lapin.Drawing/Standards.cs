@@ -121,14 +121,17 @@ public sealed record TagType(string Id, string Name, string Template, IReadOnlyL
     string? Header = null, string? Footer = null, string? Order = null, bool? ZeroLayers = null, string? Leaders = null, string? Bullet = null, double? Width = null,
     string? LeaderShape = null, string? Underline = null, double? Extension = null, string? Symbol = null, string? Prefix = null, string? Suffix = null,
     string? Layout = null, string? Above = null, string? Below = null, string? Centre = null, double? LineLength = null, double? LineOffset = null,
-    double? LineInside = null, double? BubbleSize = null, double? CentreOffset = null, double? InnerOffset = null)
+    double? LineInside = null, double? BubbleSize = null, double? CentreOffset = null, double? InnerOffset = null,
+    double? LineSpacing = null, int? AreaDecimals = null, string? DecimalSeparator = null, IReadOnlyList<TagLine?>? Lines = null, bool? LineLayers = null)
 {
     public bool Equals(TagType? o) => o is not null && Id == o.Id && Name == o.Name && Template == o.Template && Classes.SequenceEqual(o.Classes)
         && Shape == o.Shape && Inner == o.Inner && Unit == o.Unit && Reach == o.Reach && TextStyle == o.TextStyle && TextOrientation == o.TextOrientation
         && Header == o.Header && Footer == o.Footer && Order == o.Order && ZeroLayers == o.ZeroLayers && Leaders == o.Leaders && Bullet == o.Bullet && Width == o.Width
         && LeaderShape == o.LeaderShape && Underline == o.Underline && Extension == o.Extension && Symbol == o.Symbol && Prefix == o.Prefix && Suffix == o.Suffix
         && Layout == o.Layout && Above == o.Above && Below == o.Below && Centre == o.Centre && LineLength == o.LineLength && LineOffset == o.LineOffset
-        && LineInside == o.LineInside && BubbleSize == o.BubbleSize && CentreOffset == o.CentreOffset && InnerOffset == o.InnerOffset;
+        && LineInside == o.LineInside && BubbleSize == o.BubbleSize && CentreOffset == o.CentreOffset && InnerOffset == o.InnerOffset
+        && LineSpacing == o.LineSpacing && AreaDecimals == o.AreaDecimals && DecimalSeparator == o.DecimalSeparator && LineLayers == o.LineLayers
+        && (Lines ?? []).SequenceEqual(o.Lines ?? []);
     public override int GetHashCode() => HashCode.Combine(Id, Name, Template, Shape, Inner, Header, Footer, Order);
 
     /// <summary>
@@ -160,6 +163,38 @@ public sealed record TagType(string Id, string Name, string Template, IReadOnlyL
     [JsonIgnore] public double LineLengthOrDefault => LineLength is > 0 ? LineLength.Value : Standards.BubbleLine;
     /// <summary>A bubble marker's bubble across, model metres (30 cm by default; 0: no circle, the mark alone).</summary>
     [JsonIgnore] public double BubbleSizeOrDefault => BubbleSize is >= 0 ? BubbleSize.Value : Standards.BubbleSize;
+
+    /// <summary>A room stamp's distance from one line to the next, in its text's heights (report #215: 1.5 by default, as stamps were drawn).</summary>
+    [JsonIgnore] public double LineSpacingOrDefault => LineSpacing is > 0 ? LineSpacing.Value : Standards.DefaultLineSpacing;
+    /// <summary>The decimal mark a room stamp writes its measures with (report #215): a comma when the type says so, else a point.</summary>
+    [JsonIgnore] public string DecimalMark => DecimalSeparator == "comma" ? "," : ".";
+
+    /// <summary>
+    /// The template's lines a view at 1:<paramref name="scale"/> shows (report #215), each with its options: those whose
+    /// <see cref="TagLine.From"/>–<see cref="TagLine.To"/> range holds the scale; a line without options always shows.
+    /// </summary>
+    public IReadOnlyList<(string Line, int Index, TagLine? Options)> LinesAt(double scale)
+    {
+        var lines = Standards.TemplateLines(Template);
+        var o = new List<(string, int, TagLine?)>();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var opt = Lines is { } l && i < l.Count ? l[i] : null;
+            if (opt == null || opt.Shows(scale)) o.Add((lines[i], i, opt));
+        }
+        return o;
+    }
+}
+
+/// <summary>
+/// A room stamp's line options (report #215), by the line's place in its type's template: the scales it shows at (1:<see cref="From"/>
+/// to 1:<see cref="To"/>, each end open when null: a line To 100 shows at 1:50 and 1:100, not at 1:200), and the layer its text goes
+/// to in DXF (null: TEXT, or the line's own layer when its type puts each line on one, <see cref="TagType.LineLayers"/>).
+/// </summary>
+public sealed record TagLine(int? From = null, int? To = null, string? Layer = null)
+{
+    /// <summary>Whether a view at 1:<paramref name="scale"/> shows the line.</summary>
+    public bool Shows(double scale) => (From is not { } f || scale >= f - 1e-9) && (To is not { } t || scale <= t + 1e-9);
 }
 
 /// <summary>
@@ -427,8 +462,51 @@ public static class Standards
             Text("symbol"), Text("prefix"), Text("suffix"),
             Choice("layout", MarkerLayouts) is "bubble" ? "bubble" : null, Text("above"), Text("below"), Text("centre"),
             Metres(v["lineLength"], 0.01, MaxMarkerReach), Metres(v["lineOffset"], -MaxMarkerReach, MaxMarkerReach), Metres(v["lineInside"], -MaxMarkerReach, MaxMarkerReach),
-            Metres(v["bubbleSize"], 0, MaxMarkerReach), Metres(v["centreOffset"], -MaxMarkerReach, MaxMarkerReach), Metres(v["innerOffset"], -MaxMarkerReach, MaxMarkerReach));
+            Metres(v["bubbleSize"], 0, MaxMarkerReach), Metres(v["centreOffset"], -MaxMarkerReach, MaxMarkerReach), Metres(v["innerOffset"], -MaxMarkerReach, MaxMarkerReach),
+            Lapin.Model.Json.Number(v["lineSpacing"]) is { } ls && double.IsFinite(ls) && ls > 0 ? Math.Round(Math.Clamp(ls, MinLineSpacing, MaxLineSpacing), 3) : null,
+            Lapin.Model.Json.Number(v["areaDecimals"]) is { } ad && double.IsFinite(ad) ? (int)Math.Clamp(Math.Round(ad), 0, 3) : null,
+            Choice("decimalSeparator", DecimalSeparators) is "comma" ? "comma" : null,
+            ReadTagLines(v["lines"]), v["lineLayers"] is JsonValue llv && llv.TryGetValue<bool>(out var ll) && ll ? true : null);
     }
+
+    /// <summary>A room stamp's line options as a file gives them: one per template line, null (or nothing set) for a line as it always was.</summary>
+    static IReadOnlyList<TagLine?>? ReadTagLines(JsonNode? v)
+    {
+        if (v is not JsonArray arr || arr.Count == 0) return null;
+        int? Scale(JsonNode? n) => Lapin.Model.Json.Number(n) is { } x && double.IsFinite(x) && x >= 1 ? (int)Math.Min(Math.Round(x), MaxViewScale) : null;
+        var list = arr.Select(x =>
+        {
+            if (x is not JsonObject o) return null;
+            var layer = o["layer"] is JsonValue lv && lv.TryGetValue<string>(out var l) && l.Trim().Length > 0 ? l.Trim() : null;
+            var line = new TagLine(Scale(o["from"]), Scale(o["to"]), layer);
+            return line == new TagLine() ? null : line;
+        }).ToList();
+        return list.Any(x => x != null) ? list : null;
+    }
+
+    /// <summary>
+    /// A template's lines ("|" parts them) as written, before their fields are filled: a bar inside a field (a formula's format,
+    /// <c>{= area | 0.0}</c>) is not a line's end. Blank lines kept, so a line's place matches its options'.
+    /// </summary>
+    public static IReadOnlyList<string> TemplateLines(string template)
+    {
+        var o = new List<string>();
+        var (depth, start) = (0, 0);
+        for (var i = 0; i < template.Length; i++)
+        {
+            var ch = template[i];
+            if (ch == '{') depth++;
+            else if (ch == '}' && depth > 0) depth--;
+            else if (ch == '|' && depth == 0) { o.Add(template[start..i]); start = i + 1; }
+        }
+        o.Add(template[start..]);
+        return o;
+    }
+
+    /// <summary>A room stamp's line spacing bounds (text heights) and its default, as stamps were drawn before report #215.</summary>
+    public const double MinLineSpacing = 0.8, MaxLineSpacing = 4, DefaultLineSpacing = 1.5;
+    /// <summary>The decimal marks a room stamp may write its measures with: a point (the default) or a comma.</summary>
+    public static readonly string[] DecimalSeparators = ["point", "comma"];
 
     /// <summary>A bubble marker's length (model metres) within its bounds, to the tenth of a millimetre; null when not a number.</summary>
     static double? Metres(JsonNode? v, double min, double max) =>

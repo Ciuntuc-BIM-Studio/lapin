@@ -49,11 +49,14 @@ public static class AreaRounding
     /// An area (m²) as a stamp, a legend or a schedule writes it, with its unit: m² to the hundredth (ft² to the tenth in an
     /// imperial project), or to the project's step.
     /// </summary>
-    public static string Text(double m2, double? step, string units, bool withUnit = true)
+    /// <param name="decimals">The decimals to write it with (a room stamp's own, report #215: 0–3, rounded half up after the step);
+    /// null: the step's, else two (one in ft²), as before.</param>
+    public static string Text(double m2, double? step, string units, bool withUnit = true, int? decimals = null)
     {
         var imperial = Imperial(units);
         var v = Shown(m2, step, units) * (imperial ? SquareFeet : 1);
-        var text = Math.Round(v, 6).ToString("F" + Decimals(step, imperial ? 1 : 2), CultureInfo.InvariantCulture);
+        var text = decimals is { } d ? Standards.FormatFixed(v, Math.Clamp(d, 0, 3))
+            : Math.Round(v, 6).ToString("F" + Decimals(step, imperial ? 1 : 2), CultureInfo.InvariantCulture);
         return withUnit ? text + (imperial ? " ft²" : " m²") : text;
     }
 }

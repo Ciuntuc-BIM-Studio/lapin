@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "ໄລຍະຫ່າງແຖວ",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "ຈາກແຖວໜຶ່ງຫາແຖວຕໍ່ໄປ, ເປັນຄວາມສູງຂອງຕົວໜັງສື: 1.5 ຕາມທີ່ Lapin ແຕ້ມ, ໃກ້ກວ່ານີ້ສຳລັບປ້າຍທີ່ກະທັດຮັດ",
+  "Area decimals": "ຕຳແໜ່ງທົດສະນິຍົມຂອງເນື້ອທີ່",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "ຕຳແໜ່ງທົດສະນິຍົມທີ່ໃຊ້ຂຽນເນື້ອທີ່; ຕາມການປັດເນື້ອທີ່ຂອງໂຄງການ: ຈັດການ → ມາດຕະຖານການແຕ້ມ → ໂຄງການ → ການປັດເນື້ອທີ່",
+  "As the project rounds areas": "ຕາມການປັດເນື້ອທີ່ຂອງໂຄງການ",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4.3 m²)",
+  "2 (4.36 m²)": "2 (4.36 m²)",
+  "Decimal mark": "ເຄື່ອງໝາຍທົດສະນິຍົມ",
+  "The decimal mark of the area, perimeter, height and volume": "ເຄື່ອງໝາຍທົດສະນິຍົມຂອງເນື້ອທີ່, ເສັ້ນຮອບວົງ, ຄວາມສູງ ແລະ ບໍລິມາດ",
+  "Point (4.36)": "ຈຸດ (4.36)",
+  "Comma (4,36)": "ເຄື່ອງໝາຍຈຸດ (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "ໃນ DXF, ຂໍ້ຄວາມຂອງແຕ່ລະແຖວຢູ່ໃນຊັ້ນຂອງມັນເອງ: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (ຊັ້ນທີ່ພິມໃຫ້ແຖວໃດໜຶ່ງມີຄວາມສຳຄັນກວ່າ)",
+  "Each line on its own DXF layer": "ແຕ່ລະແຖວຢູ່ໃນຊັ້ນ DXF ຂອງມັນເອງ",
+  "Shown from 1:": "ສະແດງຈາກ 1:",
+  "to 1:": "ຫາ 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "ມາດຕາສ່ວນທີ່ແຖວສະແດງ, ຈາກ 1:… ຫາ 1:…; ວ່າງ: ທຸກອັນ",
+  "DXF layer": "ຊັ້ນ DXF",
+  "The layer its text goes to in DXF": "ຊັ້ນທີ່ຂໍ້ຄວາມຂອງມັນໄປໃນ DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "ເຫຼັກ",
   "rebar|Spiral": "ກ້ຽວ",

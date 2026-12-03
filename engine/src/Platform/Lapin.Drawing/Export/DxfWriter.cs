@@ -457,7 +457,9 @@ public sealed class DxfWriter(double patternScale)
                 foreach (var t in pen.Texts.Where(keep))
                 {
                     var (at, align) = Placed(t);
-                    w.Text(at, t.Text, t.Height, layer, t.Angle, align, pen.Stroke, t.Italic ? 12 : 0);
+                    // A text with a layer of its own (a room stamp's line, report #215) goes there; the others to TEXT, as always.
+                    var own = t.Layer is { Length: > 0 } tl ? w.Layer(tl, pen.Stroke ?? "#000000", 0.18, null) : layer;
+                    w.Text(at, t.Text, t.Height, own, t.Angle, align, pen.Stroke, t.Italic ? 12 : 0);
                 }
             }
         }

@@ -1,6 +1,26 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "ระยะห่างบรรทัด",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "จากบรรทัดหนึ่งถึงบรรทัดถัดไป เป็นความสูงของตัวอักษร: 1.5 ตามที่ Lapin วาด ชิดกว่านั้นสำหรับป้ายแบบกะทัดรัด",
+  "Area decimals": "ทศนิยมของพื้นที่",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "จำนวนทศนิยมที่ใช้เขียนพื้นที่; ตามการปัดพื้นที่ของโครงการ: จัดการ → มาตรฐานการเขียนแบบ → โครงการ → การปัดพื้นที่",
+  "As the project rounds areas": "ตามการปัดพื้นที่ของโครงการ",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4.3 m²)",
+  "2 (4.36 m²)": "2 (4.36 m²)",
+  "Decimal mark": "เครื่องหมายทศนิยม",
+  "The decimal mark of the area, perimeter, height and volume": "เครื่องหมายทศนิยมของพื้นที่ เส้นรอบรูป ความสูง และปริมาตร",
+  "Point (4.36)": "จุด (4.36)",
+  "Comma (4,36)": "จุลภาค (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "ใน DXF ข้อความของแต่ละบรรทัดอยู่บนเลเยอร์ของตัวเอง: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (เลเยอร์ที่พิมพ์ให้บรรทัดมีลำดับก่อน)",
+  "Each line on its own DXF layer": "แต่ละบรรทัดบนเลเยอร์ DXF ของตัวเอง",
+  "Shown from 1:": "แสดงจาก 1:",
+  "to 1:": "ถึง 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "มาตราส่วนที่บรรทัดแสดง จาก 1:… ถึง 1:…; ว่าง: ทุกมาตราส่วน",
+  "DXF layer": "เลเยอร์ DXF",
+  "The layer its text goes to in DXF": "เลเยอร์ที่ข้อความของบรรทัดไปอยู่ใน DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "เหล็ก",
   "rebar|Spiral": "เหล็กปลอกเกลียว",

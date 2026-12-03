@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Межстрочный интервал",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "От одной строки до следующей, в высотах текста: 1,5 как рисует Lapin, меньше для компактного штампа",
+  "Area decimals": "Знаки после запятой площади",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Число знаков после запятой у площади; как проект округляет площади: Управление → Стандарты чертежей → Проект → Округление площадей",
+  "As the project rounds areas": "Как проект округляет площади",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Десятичный разделитель",
+  "The decimal mark of the area, perimeter, height and volume": "Десятичный разделитель площади, периметра, высоты и объёма",
+  "Point (4.36)": "Точка (4.36)",
+  "Comma (4,36)": "Запятая (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "В DXF текст каждой строки на собственном слое: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (слой, заданный для строки, важнее)",
+  "Each line on its own DXF layer": "Каждая строка на своём слое DXF",
+  "Shown from 1:": "Показана с 1:",
+  "to 1:": "до 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Масштабы, в которых строка видна, от 1:… до 1:…; пусто: любой",
+  "DXF layer": "Слой DXF",
+  "The layer its text goes to in DXF": "Слой, на который в DXF попадает её текст",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Стержни",
   "rebar|Spiral": "Спираль",

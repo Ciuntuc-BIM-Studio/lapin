@@ -11,6 +11,26 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Tarpai tarp eilučių",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Nuo vienos eilutės iki kitos, teksto aukščiais: 1,5 kaip piešia Lapin, mažiau – kompaktiškam spaudui",
+  "Area decimals": "Ploto dešimtainės",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Kiek dešimtainių rašoma plotui; kaip projektas apvalina plotus: Tvarkyti → Brėžinių standartai → Projektas → Plotų apvalinimas",
+  "As the project rounds areas": "Kaip projektas apvalina plotus",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Dešimtainis skirtukas",
+  "The decimal mark of the area, perimeter, height and volume": "Ploto, perimetro, aukščio ir tūrio dešimtainis skirtukas",
+  "Point (4.36)": "Taškas (4.36)",
+  "Comma (4,36)": "Kablelis (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "DXF faile kiekvienos eilutės tekstas savo sluoksnyje: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (eilutei įrašytas sluoksnis turi pirmenybę)",
+  "Each line on its own DXF layer": "Kiekviena eilutė savo DXF sluoksnyje",
+  "Shown from 1:": "Rodoma nuo 1:",
+  "to 1:": "iki 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Masteliai, kuriais eilutė rodoma, nuo 1:… iki 1:…; tuščia: bet kuris",
+  "DXF layer": "DXF sluoksnis",
+  "The layer its text goes to in DXF": "Sluoksnis, į kurį DXF faile patenka jos tekstas",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Strypai",
   "rebar|Spiral": "Spiralė",

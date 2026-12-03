@@ -1,6 +1,26 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Διάστιχο",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Από μία γραμμή στην επόμενη, σε ύψη κειμένου: 1,5 όπως το σχεδιάζει το Lapin, πιο κοντά για συμπαγή σφραγίδα",
+  "Area decimals": "Δεκαδικά εμβαδού",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Τα δεκαδικά με τα οποία γράφεται το εμβαδόν· όπως στρογγυλεύει το έργο τα εμβαδά: Διαχείριση → Πρότυπα σχεδίασης → Έργο → Στρογγύλευση εμβαδών",
+  "As the project rounds areas": "Όπως στρογγυλεύει το έργο τα εμβαδά",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Υποδιαστολή",
+  "The decimal mark of the area, perimeter, height and volume": "Η υποδιαστολή του εμβαδού, της περιμέτρου, του ύψους και του όγκου",
+  "Point (4.36)": "Τελεία (4.36)",
+  "Comma (4,36)": "Κόμμα (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "Στο DXF, το κείμενο κάθε γραμμής σε δικό του επίπεδο: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (ένα επίπεδο γραμμένο για μια γραμμή υπερισχύει)",
+  "Each line on its own DXF layer": "Κάθε γραμμή στο δικό της επίπεδο DXF",
+  "Shown from 1:": "Εμφανίζεται από 1:",
+  "to 1:": "έως 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Οι κλίμακες στις οποίες εμφανίζεται η γραμμή, από 1:… έως 1:…· κενό: οποιαδήποτε",
+  "DXF layer": "Επίπεδο DXF",
+  "The layer its text goes to in DXF": "Το επίπεδο όπου πηγαίνει το κείμενό της στο DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Ράβδοι",
   "rebar|Spiral": "Σπείρα",

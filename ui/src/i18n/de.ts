@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Zeilenabstand",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Von einer Zeile zur nächsten, in Texthöhen: 1,5 wie Lapin es zeichnet, enger für einen kompakten Raumstempel",
+  "Area decimals": "Flächen-Nachkommastellen",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Die Nachkommastellen der Fläche; wie das Projekt Flächen rundet: Verwalten → Zeichnungsstandards → Projekt → Flächenrundung",
+  "As the project rounds areas": "Wie das Projekt Flächen rundet",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Dezimalzeichen",
+  "The decimal mark of the area, perimeter, height and volume": "Das Dezimalzeichen von Fläche, Umfang, Höhe und Volumen",
+  "Point (4.36)": "Punkt (4.36)",
+  "Comma (4,36)": "Komma (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "In DXF der Text jeder Zeile auf einem eigenen Layer: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (ein für eine Zeile eingegebener Layer hat Vorrang)",
+  "Each line on its own DXF layer": "Jede Zeile auf eigenem DXF-Layer",
+  "Shown from 1:": "Gezeigt ab 1:",
+  "to 1:": "bis 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Die Maßstäbe, in denen die Zeile erscheint, von 1:… bis 1:…; leer: jeder",
+  "DXF layer": "DXF-Layer",
+  "The layer its text goes to in DXF": "Der Layer, auf den ihr Text in DXF kommt",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Stäbe",
   "rebar|Spiral": "Wendel",

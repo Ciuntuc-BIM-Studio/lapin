@@ -1,6 +1,26 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Radavstånd",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Från en rad till nästa, i texthöjder: 1,5 som Lapin ritar den, tätare för en kompakt rumsstämpel",
+  "Area decimals": "Areadecimaler",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Decimalerna arean skrivs med; som projektet avrundar areor: Hantera → Ritningsstandarder → Projekt → Areaavrundning",
+  "As the project rounds areas": "Som projektet avrundar areor",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Decimaltecken",
+  "The decimal mark of the area, perimeter, height and volume": "Decimaltecknet för area, omkrets, höjd och volym",
+  "Point (4.36)": "Punkt (4.36)",
+  "Comma (4,36)": "Komma (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "I DXF hamnar varje rads text på ett eget lager: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (ett lager angivet för en rad går före)",
+  "Each line on its own DXF layer": "Varje rad på eget DXF-lager",
+  "Shown from 1:": "Visas från 1:",
+  "to 1:": "till 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Skalorna raden visas i, från 1:… till 1:…; tomt: alla",
+  "DXF layer": "DXF-lager",
+  "The layer its text goes to in DXF": "Lagret dess text hamnar på i DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Järn",
   "rebar|Spiral": "Spiral",

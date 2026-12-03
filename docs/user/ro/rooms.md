@@ -67,6 +67,15 @@ Fiecare rând face o ușă sau o fereastră obișnuită în peretele de pe acea 
 
 Un rând poate arăta și parametrii proprii ai încăperii, ai nivelului ei și ai proiectului: lista îi oferă la **Parametri**, **Nivelul lui** și **Proiectul** de îndată ce o încăpere îi are. Parametrul unui nivel e citit de toate încăperile de pe el: dă nivelului un parametru *code* = K1, iar rândul `{storey.code}.{number}` al unei încăperi scrie *K1.1*; schimbă-l în K2 și toate etichetele urmează. Un parametru al încăperii poate fi calculat dintr-o formulă din ele (*Room index* = `{storey.code}.{Hall}.{Flat}.{number}`), iar extrasul încăperilor are câte o coloană pentru fiecare parametru al încăperilor: vezi [Parametri calculați prin formule](interface.md#texte-calculate).
 
+**Etichete compacte, zecimale, scări și straturi DXF.** Deasupra rândurilor:
+- **Distanța între rânduri**: de la un rând la următorul, în înălțimi de text. Lapin desenează 1,5; 1,0–1,2 dă o etichetă compactă.
+- **Zecimalele ariei**: 0, 1 sau 2 (*4 m²*, *4,3 m²*, *4,36 m²*). **Ca rotunjirea ariilor din proiect** urmează **Gestionare → Standarde de desen → Proiect → Rotunjirea ariilor**, care rotunjește întâi la 0,1, 0,5 sau 1 m². Amândouă: aria se rotunjește la pas, apoi se scrie cu aceste zecimale.
+- **Separatorul zecimal**: **Virgulă** scrie *4,36 m²*, ca în țările nordice și în cea mai mare parte a Europei. Schimbă aria, perimetrul, înălțimea și volumul din etichetă; o formulă din etichetă le citește în continuare ca numere.
+
+Fiecare rând are scările lui, **Arătat de la 1:** … **până la 1:** (gol: oricare). De exemplu: numărul mereu, numele până la 1:200, aria până la 1:100. Eticheta arată atunci doar numărul la 1:500, numărul și numele la 1:200 și toate trei la 1:100 și mai mare, și se schimbă singură când schimbi scara vederii. **Fiecare rând pe stratul lui DXF** pune textul fiecărui rând pe un strat numit după câmpul lui: *ROOM-TAG-NUMBER*, *ROOM-TAG-NAME*, *ROOM-TAG-AREA* (*ROOM-TAG-LINE4* pentru un text al tău). Un strat scris la **Strat DXF** are prioritate pentru acel rând. Fără ele, textele rămân pe *TEXT*, ca înainte. Ecranul, planșele, PDF-ul și DXF-ul arată aceeași etichetă.
+
+![Eticheta încăperii: o etichetă compactă, cu aria la o zecimală și virgulă](shots/room-tag-format.webp)
+
 **Desenat ca** un simbol al tău, eticheta arată cum ai desenat-o: casete, linii și texte care țin câmpurile (`{storey.code}.{number}`, `{name}`, `{area}`, `{Floor finish}`). Desenează-l în **Simboluri…**, apoi alege-l la **Desenat ca**; **Rândurile de mai jos** te întoarce la rânduri. Vezi [O etichetă desenată ca simbol](drafting.md#o-etichetă-desenată-ca-simbol).
 
 ![Eticheta unei încăperi desenată ca simbol propriu](shots/room-tag-symbol.webp)

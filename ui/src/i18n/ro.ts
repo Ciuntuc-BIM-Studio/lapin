@@ -1,6 +1,26 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "Distanța între rânduri",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "De la un rând la următorul, în înălțimi de text: 1,5 cum desenează Lapin, mai puțin pentru o etichetă compactă",
+  "Area decimals": "Zecimalele ariei",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "Zecimalele cu care se scrie aria; ca rotunjirea ariilor din proiect: Gestionare → Standarde de desen → Proiect → Rotunjirea ariilor",
+  "As the project rounds areas": "Ca rotunjirea ariilor din proiect",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4,3 m²)",
+  "2 (4.36 m²)": "2 (4,36 m²)",
+  "Decimal mark": "Separatorul zecimal",
+  "The decimal mark of the area, perimeter, height and volume": "Separatorul zecimal al ariei, perimetrului, înălțimii și volumului",
+  "Point (4.36)": "Punct (4.36)",
+  "Comma (4,36)": "Virgulă (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "În DXF, textul fiecărui rând pe un strat al lui: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (un strat scris pentru un rând are prioritate)",
+  "Each line on its own DXF layer": "Fiecare rând pe stratul lui DXF",
+  "Shown from 1:": "Arătat de la 1:",
+  "to 1:": "până la 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "Scările la care se arată rândul, de la 1:… la 1:…; gol: oricare",
+  "DXF layer": "Strat DXF",
+  "The layer its text goes to in DXF": "Stratul în care merge textul lui în DXF",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "Bare",
   "rebar|Spiral": "Spirală",

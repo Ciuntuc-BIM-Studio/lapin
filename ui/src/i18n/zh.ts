@@ -3,6 +3,26 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
+  "Line spacing": "行距",
+  "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "从一行到下一行，以文字高度计：Lapin 默认 1.5，更小则印章更紧凑",
+  "Area decimals": "面积小数位",
+  "The decimals the area is written with; as the project rounds areas: Manage → Drafting standards → Project → Area rounding": "面积书写的小数位；按项目的面积取整：管理 → 制图标准 → 项目 → 面积取整",
+  "As the project rounds areas": "按项目的面积取整",
+  "0 (4 m²)": "0 (4 m²)",
+  "1 (4.3 m²)": "1 (4.3 m²)",
+  "2 (4.36 m²)": "2 (4.36 m²)",
+  "Decimal mark": "小数点符号",
+  "The decimal mark of the area, perimeter, height and volume": "面积、周长、高度和体积的小数点符号",
+  "Point (4.36)": "点 (4.36)",
+  "Comma (4,36)": "逗号 (4,36)",
+  "In DXF, each line's text on a layer of its own: ROOM-TAG-NUMBER, ROOM-TAG-NAME, ROOM-TAG-AREA… (a layer typed for a line wins)": "在 DXF 中每行文字位于自己的图层：ROOM-TAG-NUMBER、ROOM-TAG-NAME、ROOM-TAG-AREA…（为某行填写的图层优先）",
+  "Each line on its own DXF layer": "每行使用自己的 DXF 图层",
+  "Shown from 1:": "显示自 1:",
+  "to 1:": "至 1:",
+  "The scales the line shows at, from 1:… to 1:…; empty: any": "该行显示的比例范围，从 1:… 到 1:…；留空：任意",
+  "DXF layer": "DXF 图层",
+  "The layer its text goes to in DXF": "其文字在 DXF 中所在的图层",
   // Pile soil stiffness and load tests, pile cages (decisions 1034, 1035)
   "rebar|Bars": "钢筋",
   "rebar|Spiral": "螺旋箍筋",
