@@ -36,7 +36,7 @@ import { previousRef } from './angleDims';
 import { placedAt, reasonLines, requestFor, resetPlacement, setPlacing, usePlacement, verdictFor } from '../platform/placement';
 import { useGripEditor } from './GripLayer';
 import { LiveBar, LiveBox } from './LiveBox';
-import { liveBegin, liveCursor, liveEnd, livePoint, liveTaken, useLive } from './liveInput';
+import { liveBegin, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
 import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
@@ -85,7 +85,7 @@ import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
 import { arcFromCenterStartEnd, arcLength, arcOf, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
-import { PICKED, arrivingDir, circleOutline, ellipseOutline, loopOf, pickOutline, rectangleOutline, tangentRise, useOutlineShape } from './outlineShape';
+import { PICKED, arrivingDir, circleOutline, ellipseOutline, loopOf, pickOutline, rectangleOutline, rotatedRectangleOutline, rotatedWidth, tangentRise, useOutlineShape } from './outlineShape';
 import { useLang } from '../i18n';
 import { others, reportPresence, useShare } from '../engine/share';
 import { useInterface } from '../app/interface';
@@ -691,6 +691,13 @@ export function PlanView() {
           if (e) void complete(e.pts, undefined, undefined, undefined, undefined, e.ellipses);
           break;
         }
+        // A rotated rectangle (forum topic 353): the start, the direction and first side, then the width (typed, or the third point's distance).
+        if (shaped?.shape === 'rotated') {
+          if (pts.length < 2) { if (!pts.length || Math.hypot(p.x - pts[0].x, p.y - pts[0].y) > 1e-4) setPts([...pts, p]); break; }
+          const r = rotatedRectangleOutline(pts[0], pts[1], rotatedWidth(pts[0], pts[1], p, typed));
+          if (r) void complete(r);
+          break;
+        }
         if (shaped?.shape === 'rectangle' || shaped?.shape === 'circle') {
           if (!pts.length) { setPts([p]); break; }
           if (shaped.shape === 'rectangle') void complete(rectangleOutline(pts[0], p));
@@ -1254,6 +1261,17 @@ export function PlanView() {
         const seg = axisLine({ a, b: ps[(i + 1) % ps.length], rise: rs[i] ?? 0 });
         return seg.slice(0, -1);
       });
+      if (shape === 'rotated') {
+        // The first side, then the rectangle at the width the cursor (or the length typed) gives.
+        const typedW = pts.length >= 2 && live.owner === 'tool' && live.mode === 'polar' ? parseLength(live.len) : null;
+        const w = pts.length >= 2 ? rotatedWidth(pts[0], pts[1], cur, typedW) : 0;
+        const r = pts.length >= 2 ? rotatedRectangleOutline(pts[0], pts[1], w) : null;
+        const ps = (r ?? [pts[0], pts.length >= 2 ? pts[1] : cur]).map(toScreen);
+        if (r) ps.push(ps[0]);
+        const side = pts.length >= 2 ? pts[1] : cur;
+        const label = r ? `${formatLength(Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y))} × ${lengthText(Math.abs(w))}` : lengthText(Math.hypot(side.x - pts[0].x, side.y - pts[0].y));
+        return <g className="plan-preview" data-testid="outline-preview"><polyline points={ps.map((p) => `${p.x},${p.y}`).join(' ')} /><text x={toScreen(cur).x + 10} y={toScreen(cur).y - 8}>{label}</text></g>;
+      }
       if (shape === 'ellipse') {
         const e = pts.length >= 2 ? ellipseOutline(pts[0], pts[1], cur) : null;
         const ps = (e ? loopOf(e) : [pts[0], cur]).map(toScreen);

@@ -22,7 +22,9 @@ Ca să mărești sau să micșorezi tot conturul deodată, fiecare latură cu ac
 
 ### Laturi curbe, racordări și plăci rotunde
 
-Bara uneltei **Placă**, din linia de comandă, desenează conturul ca **Poligon** (îi dai clic pe colțuri), **Dreptunghi** (două colțuri opuse), **Cerc** (centrul, apoi un punct pe el) sau **În interiorul pereților** (un clic în interiorul pereților care o închid; placa ajunge până la fețele lor). Într-un poligon, **Linii (Spațiu)** devine **Arce (Spațiu)**: laturile următoare sunt arce, fiecare continuând tangent din latura dinainte, până apeși iar <kbd>Spațiu</kbd>. **Gol în placă** și **Tavan** au aceeași bară, fără **În interiorul pereților**.
+Bara uneltei **Placă**, din linia de comandă, desenează conturul ca **Poligon** (îi dai clic pe colțuri), **Dreptunghi** (două colțuri opuse), **Dreptunghi rotit** (trei clicuri: începutul primei laturi, un punct care dă direcția și lungimea ei, apoi lățimea, tastată sau cu clic; lungimea și unghiul primei laturi și lățimea se pot tasta în caseta de lângă cursor), **Cerc** (centrul, apoi un punct pe el) sau **În interiorul pereților** (un clic în interiorul pereților care o închid; placa ajunge până la fețele lor). Într-un poligon, **Linii (Spațiu)** devine **Arce (Spațiu)**: laturile următoare sunt arce, fiecare continuând tangent din latura dinainte, până apeși iar <kbd>Spațiu</kbd>. **Gol în placă** și **Tavan** au aceeași bară, fără **În interiorul pereților**.
+
+![O placă desenată ca dreptunghi rotit: prima latură dată cu clic, lățimea urmează cursorul](shots/rotated-rectangle.webp)
 
 ![Unealta Placă desenând un cerc lângă o placă](shots/floor-shapes.webp)
 

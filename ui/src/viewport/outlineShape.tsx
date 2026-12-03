@@ -1,7 +1,8 @@
 /**
  * How an outline tool draws (forum topic 97, stage 2; one gesture for every outline tool, audit S4): a floor, a floor opening, a
  * ceiling, a drawn room or balcony, a platform, a parcel, a hole. Its bar offers Polygon (corners clicked; with Arcs on, or Space,
- * the next edges are arcs going on tangent from the edge before), Rectangle (two corners), Circle (its centre, then a point on it
+ * the next edges are arcs going on tangent from the edge before), Rectangle (two corners), Rotated rectangle (three clicks: the
+ * start, a point giving the direction and the first side's length, then the width; forum topic 353), Circle (its centre, then a point on it
  * or its radius typed), and three sources a click takes the whole outline from: Inside walls, From drawn shape, From room. The plan's polygon gesture with `shapes` reads it; the outline comes to the tool as its corners and, when an edge is
  * curved, their rises (`arcs`, as the engine keeps them).
  */
@@ -12,14 +13,14 @@ import { tangentAt, arcLength, type Arc } from './arc';
 import { useSession, query, engine } from '../engine/session';
 import { arcsOf, fromPairs, outlinePoints } from './contour';
 import { Building2, Circle, MousePointerClick, PenLine, Pentagon, RectangleHorizontal, Spline } from 'lucide-react';
-import { EllipseIcon, RoomIcon } from '../icons';
+import { EllipseIcon, MethodRotatedRectangleIcon, RoomIcon } from '../icons';
 import { barMethods, type DrawMethod, type DrawMethods, type MethodState } from '../platform/drawMethods';
 
 /**
  * The outline's source (audit S4, one gesture for every outline tool): drawn (a polygon whose edges may be arcs, a rectangle, a
  * circle) or taken with a click: inside the walls that close round it, from a closed drafted shape, from a room.
  */
-export type OutlineShape = 'polygon' | 'rectangle' | 'circle' | 'ellipse' | 'inside' | 'drawn' | 'room' | 'building';
+export type OutlineShape = 'polygon' | 'rectangle' | 'rotated' | 'circle' | 'ellipse' | 'inside' | 'drawn' | 'room' | 'building';
 /** The sources a click takes the whole outline from. */
 export const PICKED: readonly OutlineShape[] = ['inside', 'drawn', 'room', 'building'];
 
@@ -34,6 +35,30 @@ export function rectangleOutline(a: Vec2, b: Vec2): Vec2[] {
   const pts = [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];
   const area = (b.x - a.x) * (b.y - a.y);
   return area >= 0 ? pts : [pts[0], pts[3], pts[2], pts[1]];
+}
+
+/**
+ * The width of a rotated rectangle (forum topic 353, decision 1055) whose first side goes from a to b, at the third point c: the
+ * signed distance of c from that side (positive to its left), or the length typed with the side the cursor is on. 0 when the side
+ * has no length.
+ */
+export function rotatedWidth(a: Vec2, b: Vec2, c: Vec2, typed?: number | null): number {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (!(l > 1e-9)) return 0;
+  const d = ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / l;
+  return typed != null && typed > 0 ? (d < 0 ? -typed : typed) : d;
+}
+
+/**
+ * A rotated rectangle (forum topic 353, decision 1055): its first side from a to b (the direction and the length), the opposite
+ * side at the width given (signed: positive to the left of a → b); anticlockwise. Null when a side has no length.
+ */
+export function rotatedRectangleOutline(a: Vec2, b: Vec2, width: number): Vec2[] | null {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (!(l > 1e-4) || !(Math.abs(width) > 1e-4)) return null;
+  const n = { x: (-(b.y - a.y) / l) * width, y: ((b.x - a.x) / l) * width };
+  const pts = [a, b, { x: b.x + n.x, y: b.y + n.y }, { x: a.x + n.x, y: a.y + n.y }];
+  return width > 0 ? pts : [pts[0], pts[3], pts[2], pts[1]];
 }
 
 /** A circle as an outline: four corners a quarter turn apart from the point clicked on it, each edge a quarter arc bulging out. */
@@ -98,6 +123,7 @@ export function outlineChoices({ ellipse = false, building = false }: { ellipse?
   return [
     { id: 'polygon', label: 'Polygon', hint: 'Click the corners, then the first one again (or Enter)', icon: Pentagon },
     { id: 'rectangle', label: 'Rectangle', hint: 'Two opposite corners', icon: RectangleHorizontal },
+    { id: 'rotated', label: 'Rotated rectangle', hint: 'The start, a point giving the direction and the first side, then the width', icon: MethodRotatedRectangleIcon },
     { id: 'circle', label: 'Circle', hint: 'Its centre, then a point on it (or its radius typed)', icon: Circle },
     ...(ellipse ? [{ id: 'ellipse', label: 'Ellipse', hint: 'Its centre, the end of one semi-axis, then the other semi-axis', icon: EllipseIcon }] : []),
     { id: 'inside', label: 'Inside walls', hint: 'Click inside the walls that close round it', icon: MousePointerClick },

@@ -158,12 +158,14 @@ interface CadState {
   trimFace: 'axis' | 'near' | 'far';
   /** PLINE draws its next side as an arc going on tangent to the side before (A), or straight (L) (decision 998, stage 2). */
   plineArc: boolean;
+  /** RECTANGLE draws by three clicks, turned by its first side (R), or by two opposite corners (C) (forum topic 353); kept for the next one. */
+  rectRotated: boolean;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false,
 }));
 
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
@@ -458,10 +460,58 @@ function pline(): Step {
 }
 
 const rectOf = (a: Vec2, b: Vec2): Shape => ({ type: 'polyline', pts: [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }], closed: true });
+/**
+ * A rectangle turned by its first side (forum topic 353, decision 1055): the side from a to b, the opposite one at `w` (signed:
+ * positive to the left of a → b); null when a side has no length.
+ */
+export function rotatedRectOf(a: Vec2, b: Vec2, w: number): Shape | null {
+  const l = dist(a, b);
+  if (!(l > 1e-9) || !(Math.abs(w) > 1e-9)) return null;
+  const n = { x: (-(b.y - a.y) / l) * w, y: ((b.x - a.x) / l) * w };
+  return { type: 'polyline', pts: [a, b, { x: b.x + n.x, y: b.y + n.y }, { x: a.x + n.x, y: a.y + n.y }], closed: true };
+}
+/** The signed distance of c from the line a → b (positive to its left). */
+const sideOf = (a: Vec2, b: Vec2, c: Vec2) => { const l = dist(a, b); return l > 1e-12 ? ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / l : 0; };
+
+/** RECTANGLE: two opposite corners, or Rotated (R): three clicks, the way chosen kept for the next one (forum topic 353). */
 function rectangle(): Step {
+  return useCad.getState().rectRotated ? rotatedRectangle() : cornerRectangle();
+}
+const rectMode = (rotated: boolean) => (): Next => { useCad.setState({ rectRotated: rotated }); return rotated ? rotatedRectangle() : cornerRectangle(); };
+function cornerRectangle(): Step {
   return {
-    prompt: 'First corner', want: 'point',
+    prompt: 'First corner [Rotated]', want: 'point',
+    keywords: { R: rectMode(true), ROTATED: rectMode(true) },
     point: (a) => ({ prompt: 'Other corner (or @width,height)', want: 'point', base: a, rect: 'RECTANGLE', preview: (c) => [rectOf(a, c)], point: async (b) => { await draw([rectOf(a, b)], { rect: true }); return null; } }),
+  };
+}
+/** The rotated rectangle: its start, the direction and the first side's length (a point, or typed), then the width (a point, or typed; the cursor gives the side). */
+function rotatedRectangle(): Step {
+  return {
+    prompt: 'Start of the first side [Corners]', want: 'point',
+    keywords: { C: rectMode(false), CORNERS: rectMode(false) },
+    point: (a) => {
+      const second = (): Step => ({
+        prompt: 'End of the first side (its direction and length)', want: 'point', base: a, angles: true,
+        preview: (c) => [{ type: 'polyline', pts: [a, c], closed: false }],
+        point: (b) => (dist(a, b) < 1e-9 ? second() : width(b)),
+      });
+      const width = (b: Vec2): Step => {
+        const done = async (w: number): Promise<Step | null> => {
+          const r = rotatedRectOf(a, b, w);
+          if (!r) { log('The width is nought: pick a point off the first side, or type the width.'); return width(b); }
+          await draw([r]);
+          return null;
+        };
+        return {
+          prompt: 'Width (a point, or a value; the cursor gives the side)', want: 'point', base: b,
+          preview: (c) => { const r = rotatedRectOf(a, b, sideOf(a, b, c)); return r ? [r] : [{ type: 'polyline', pts: [a, b], closed: false }]; },
+          point: (c) => { const typed = typedAt(c)?.length; const d = sideOf(a, b, c); return done(typed != null && typed > 0 ? (d < 0 ? -typed : typed) : d); },
+          value: (w) => { const c = useCad.getState().cursor; return done((c && sideOf(a, b, c) < 0 ? -1 : 1) * Math.abs(w)); },
+        };
+      };
+      return second();
+    },
   };
 }
 

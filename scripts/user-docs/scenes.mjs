@@ -1281,6 +1281,37 @@ export const scenes = [
     },
   },
   {
+    // The rotated rectangle (forum topic 353, decision 1055): a floor drawn by three clicks from the methods palette (the start,
+    // the first side's direction and length, the width), the preview shown before the last click; then RECTANGLE's R the same way.
+    id: 'rotated-rectangle',
+    touches: ['architecture', 'drafting', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ methodPalette: true, methodPaletteFollow: false, methodPaletteFolded: false, methodPalettePos: null }));
+      await t.tool('architecture.slab');
+      await t.wait(300);
+      const palette = t.page.locator('[data-testid=method-palette]');
+      t.expect(await palette.locator('[data-method=rotated]').count() === 1, 'the Floor tool offers Rotated rectangle');
+      await palette.locator('[data-method=rotated]').click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=rotated]').getAttribute('aria-pressed') === 'true', 'the palette and the bar are one choice');
+      const [ax, ay] = await t.planPoint(0, 0), [bx, by] = await t.planPoint(4, 3), [cx, cy] = await t.planPoint(2.2, 5.4);
+      await t.page.mouse.click(ax, ay);
+      await t.page.mouse.move(bx, by, { steps: 6 });
+      await t.page.mouse.click(bx, by);
+      await t.page.mouse.move(cx, cy, { steps: 8 });
+      await t.wait(300);
+      await t.shot('rotated-rectangle', { of: '.plan-svg', pad: 0 });
+      await t.page.mouse.click(cx, cy);
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcSlab' && Array.isArray(n.props.contour) && n.props.contour.length === 4), 'a four-cornered floor');
+      const slab = (await t.nodes()).find((n) => n.type === 'IfcSlab');
+      t.expect(slab.props.contour.some((q) => Math.abs(q[0] - 4) < 0.05 && Math.abs(q[1] - 3) < 0.05), 'turned along its first side: a corner at the second click');
+      await palette.locator('[data-method=polygon]').click();
+      await t.keys('Escape');
+      await t.ui({ tool: null });
+    },
+  },
+  {
     // A wall's layer through the floor's layers by priority (the forum's topic #30): the brick core ticked ↓ in Wall types goes
     // through the floor finish and the screed onto the concrete; the section shows it, the floor loses what the wall takes.
     id: 'wall-into-floor',

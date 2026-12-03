@@ -103,3 +103,5 @@ export const MethodArc3ptIcon = icon('methodArc3pt');
 export const MethodArcCentreIcon = icon('methodArcCentre');
 export const MethodArcTangentIcon = icon('methodArcTangent');
 export const MethodArcTwoTangentsIcon = icon('methodArcTwoTangents');
+/** The rotated rectangle (forum topic 353): the start, the direction and first side, then the width; three clicks. */
+export const MethodRotatedRectangleIcon = icon('methodRotatedRectangle');

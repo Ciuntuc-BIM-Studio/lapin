@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrivingDir, circleOutline, ellipseOutline, inLoop, loopOf, outlineOfDraft, rectangleOutline, tangentRise } from './outlineShape';
+import { arrivingDir, circleOutline, ellipseOutline, inLoop, loopOf, outlineOfDraft, rectangleOutline, rotatedRectangleOutline, rotatedWidth, tangentRise } from './outlineShape';
 
 describe('outline tools\' shapes (forum topic 97, stage 2)', () => {
   it('draws a rectangle anticlockwise whichever corners are clicked', () => {
@@ -8,6 +8,27 @@ describe('outline tools\' shapes (forum topic 97, stage 2)', () => {
     let a = 0;
     back.forEach((p, i) => { const q = back[(i + 1) % 4]; a += p.x * q.y - q.x * p.y; });
     expect(a).toBeGreaterThan(0);
+  });
+
+  it('draws a rotated rectangle by its first side and a width, anticlockwise on either side (forum topic 353)', () => {
+    const a = { x: 0, y: 0 }, b = { x: 3, y: 4 };
+    // A point 2 to the left of a → b (its normal is (-0.8, 0.6)), wherever along it.
+    const c = { x: -1.6 + 6, y: 1.2 + 8 };
+    expect(rotatedWidth(a, b, c)).toBeCloseTo(2);
+    expect(rotatedWidth(a, b, { x: 1.6, y: -1.2 })).toBeCloseTo(-2);
+    // A typed width keeps the cursor's side.
+    expect(rotatedWidth(a, b, { x: 1.6, y: -1.2 }, 0.5)).toBe(-0.5);
+    expect(rotatedWidth(a, a, c)).toBe(0);
+    const left = rotatedRectangleOutline(a, b, 2)!;
+    [[0, 0], [3, 4], [1.4, 5.2], [-1.6, 1.2]].forEach(([x, y], i) => { expect(left[i].x).toBeCloseTo(x); expect(left[i].y).toBeCloseTo(y); });
+    for (const w of [2, -2]) {
+      const r = rotatedRectangleOutline(a, b, w)!;
+      let s2 = 0;
+      r.forEach((p, i) => { const q = r[(i + 1) % 4]; s2 += p.x * q.y - q.x * p.y; });
+      expect(s2 / 2).toBeCloseTo(10);
+    }
+    expect(rotatedRectangleOutline(a, b, 0)).toBeNull();
+    expect(rotatedRectangleOutline(a, a, 1)).toBeNull();
   });
 
   it('makes a circle of four quarter arcs bulging out, from its centre and a point on it', () => {

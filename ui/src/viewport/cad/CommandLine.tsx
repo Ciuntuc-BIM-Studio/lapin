@@ -21,6 +21,7 @@ import { setPrefs, usePrefs } from '../../app/prefs';
 import { toggleThinLines, useDisplay } from '../../app/display';
 import { t } from '../../i18n';
 import './PlineOptions';
+import './RectangleOptions';
 
 /** The prompt, what is typed, the switches and the layer: the part both kinds of line have. */
 export function CadPrompt({ inline }: { inline?: boolean }) {

@@ -93,6 +93,49 @@ describe('LINE', () => {
   });
 });
 
+describe('RECTANGLE (forum topic 353)', () => {
+  const polys = () => engine.execute.mock.calls.filter(([c]) => c === 'drafting.draw').map(([, a]) => (a as { shapes: { pts: number[][]; closed?: boolean }[] }).shapes[0]);
+  afterEach(() => useCad.setState({ rectRotated: false }));
+
+  it('draws by two opposite corners', async () => {
+    await startCommand('RECTANGLE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(4, 3));
+    expect(polys()).toEqual([{ type: 'polyline', pts: [[0, 0], [4, 0], [4, 3], [0, 3]], closed: true }]);
+  });
+
+  it('R draws a rotated one by three clicks: the start, the first side, then the width on the cursor\'s side; the way is kept', async () => {
+    await startCommand('RECTANGLE');
+    await submit('R');
+    expect(useCad.getState().rectRotated).toBe(true);
+    await feedPoint(P(0, 0));
+    await feedPoint(P(3, 4));
+    // 2 to the left of the side (0,0) → (3,4): its normal is (-0.8, 0.6).
+    await feedPoint(P(-1.6 + 1.5, 1.2 + 2));
+    const r = polys()[0];
+    expect(r.closed).toBe(true);
+    const want = [[0, 0], [3, 4], [1.4, 5.2], [-1.6, 1.2]];
+    r.pts.forEach((p, i) => { expect(p[0]).toBeCloseTo(want[i][0]); expect(p[1]).toBeCloseTo(want[i][1]); });
+    expect(useCad.getState().command).toBeNull();
+    await startCommand('RECTANGLE');
+    expect(useCad.getState().step?.prompt).toBe('Start of the first side [Corners]');
+  });
+
+  it('takes a typed width, signed by the cursor\'s side; a nought width asks again', async () => {
+    useCad.setState({ rectRotated: true });
+    await startCommand('RECTANGLE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(5, 0));
+    await feedPoint(P(2, 0));
+    expect(polys()).toEqual([]);
+    expect(useCad.getState().step?.prompt).toMatch(/^Width/);
+    useCad.setState({ cursor: P(2, -1) });
+    await submit('2000');
+    const r = polys()[0];
+    expect(r.pts.map((p) => p.map((v) => Math.round(v * 1000) / 1000))).toEqual([[0, 0], [5, 0], [5, -2], [0, -2]]);
+  });
+});
+
 describe('PLINE', () => {
   it('collects points and draws one polyline on Enter', async () => {
     await startCommand('PLINE');

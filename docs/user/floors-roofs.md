@@ -24,7 +24,9 @@ To grow or shrink the whole outline at once, every edge by the same distance (Ar
 
 ### Curved edges, fillets and round floors
 
-The **Floor** tool's bar, in the command line, draws the outline as a **Polygon** (its corners clicked), a **Rectangle** (two opposite corners), a **Circle** (its centre, then a point on it) or **Inside walls** (a click inside the walls that close round it; the floor goes up to their faces). In a polygon, **Lines (Space)** turns into **Arcs (Space)**: the next edges are arcs, each going on tangent from the edge before, until you press <kbd>Space</kbd> again. **Floor opening** and **Ceiling** have the same bar.
+The **Floor** tool's bar, in the command line, draws the outline as a **Polygon** (its corners clicked), a **Rectangle** (two opposite corners), a **Rotated rectangle** (three clicks: the start of its first side, a point giving that side's direction and length, then the width, typed or clicked; the length and angle of the first side and the width can be typed in the box by the cursor), a **Circle** (its centre, then a point on it) or **Inside walls** (a click inside the walls that close round it; the floor goes up to their faces). In a polygon, **Lines (Space)** turns into **Arcs (Space)**: the next edges are arcs, each going on tangent from the edge before, until you press <kbd>Space</kbd> again. **Floor opening** and **Ceiling** have the same bar.
+
+![A floor drawn as a rotated rectangle: the first side clicked, the width following the cursor](shots/rotated-rectangle.webp)
 
 ![The Floor tool drawing a circle beside a floor](shots/floor-shapes.webp)
 

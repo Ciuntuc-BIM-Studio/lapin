@@ -5,6 +5,7 @@ import { barMethods, methodsOf, methodTitle, type DrawMethods } from '../platfor
 import { chainMethods, chainMode, CHAIN_METHODS, setChainMode } from '../modules/core/chainTool';
 import { EllipseShapeBar, FloorShapeBar, PLAIN_OUTLINE_METHODS, PlainShapeBar, useOutlineShape } from '../viewport/outlineShape';
 import { plineMethods } from '../viewport/cad/PlineOptions';
+import { rectangleMethods } from '../viewport/cad/RectangleOptions';
 import { findCommand, useCad } from '../viewport/cad/session';
 import { setPrefs } from '../app/prefs';
 
@@ -13,7 +14,7 @@ const ids = (m: DrawMethods) => m.get().items.map((i) => i.id);
 describe('the drawing methods palette (forum topic 352, decision 1021)', () => {
   afterEach(() => {
     useOutlineShape.setState({ shape: 'polygon', arcs: false });
-    useCad.setState({ plineArc: false });
+    useCad.setState({ plineArc: false, rectRotated: false });
     setPrefs({ methodPaletteFolded: false, methodPaletteFollow: false, methodPalettePos: null });
   });
 
@@ -33,7 +34,7 @@ describe('the drawing methods palette (forum topic 352, decision 1021)', () => {
   it('finds an outline tool\'s methods by its bar, Arcs offered while drawing a polygon', () => {
     const plain = methodsOf({ options: PlainShapeBar });
     expect(plain).toBe(PLAIN_OUTLINE_METHODS);
-    expect(ids(plain!)).toEqual(['polygon', 'rectangle', 'circle', 'inside', 'drawn', 'room', 'arcs']);
+    expect(ids(plain!)).toEqual(['polygon', 'rectangle', 'rotated', 'circle', 'inside', 'drawn', 'room', 'arcs']);
     expect(ids(methodsOf({ options: EllipseShapeBar })!)).toContain('ellipse');
     expect(ids(methodsOf({ options: FloorShapeBar })!)).toEqual(expect.arrayContaining(['ellipse', 'building']));
     plain!.choose('arcs');
@@ -66,6 +67,16 @@ describe('the drawing methods palette (forum topic 352, decision 1021)', () => {
     expect(ids(plineMethods)).toEqual(['line', 'arc', 'A', 'D', 'S', 'R', 'CE']);
     expect(plineMethods.get().on).toEqual(['arc']);
     expect(plineMethods.get().items.map((i) => i.key)).toEqual(['L', 'A', 'A', 'D', 'S', 'R', 'CE']);
+  });
+
+  it('gives RECTANGLE Corners and Rotated, the way chosen kept for the next one (forum topic 353)', () => {
+    expect(findCommand('RECTANGLE')?.methods).toBe(rectangleMethods);
+    expect(ids(rectangleMethods)).toEqual(['corners', 'rotated']);
+    expect(rectangleMethods.get().on).toEqual(['corners']);
+    rectangleMethods.choose('rotated');
+    expect(useCad.getState().rectRotated).toBe(true);
+    expect(rectangleMethods.get().on).toEqual(['rotated']);
+    expect(rectangleMethods.get().items.map((i) => i.key)).toEqual(['C', 'R']);
   });
 
   it('says each method\'s name, what it asks for and its key', () => {
