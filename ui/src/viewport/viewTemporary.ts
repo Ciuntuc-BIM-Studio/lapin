@@ -11,7 +11,7 @@ import { notify, select, useUi } from '../app/store';
 import { activeStorey, execute, useSession } from '../engine/session';
 import { shownSelection } from '../platform/groups';
 import { planViewIdOf } from './storeyPlan';
-import { hideSelection, isolateSelection, resetTemporary } from './temporary';
+import { addedIds, hideSelection, isolateSelection, resetTemporary } from './temporary';
 
 export interface ViewTemp { hidden: string[]; isolated: string[] | null; reveal: boolean }
 
@@ -50,6 +50,22 @@ function setTemp(viewId: string, change: (t: ViewTemp) => ViewTemp): void {
     return { byView };
   });
 }
+
+/** Each view's isolated set with these ids added (what was drawn while isolating stays shown, issue #179); the same state when none isolates. */
+export function withAdded(byView: Record<string, ViewTemp>, ids: string[]): Record<string, ViewTemp> {
+  if (!ids.length || !Object.values(byView).some((t) => t.isolated)) return byView;
+  const out: Record<string, ViewTemp> = {};
+  for (const [k, t] of Object.entries(byView)) out[k] = t.isolated ? { ...t, isolated: [...new Set([...t.isolated, ...ids])] } : t;
+  return out;
+}
+
+useSession.subscribe((s, was) => {
+  if (s.nodes === was.nodes) return;
+  const { byView } = useViewTemporary.getState();
+  if (!Object.values(byView).some((t) => t.isolated)) return;
+  const next = withAdded(byView, addedIds(was.nodes, s.nodes));
+  if (next !== byView) useViewTemporary.setState({ byView: next });
+});
 
 const selection = (): string[] => [...shownSelection(useUi.getState().selected)];
 

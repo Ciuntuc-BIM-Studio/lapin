@@ -25,7 +25,7 @@ public static class ViewHiding
 
     /// <summary>
     /// The view as a drawing asked for with its temporary state shows it: <c>temp: {hide: [ids], isolate: [ids]}</c> (isolate:
-    /// every element on a storey but those left out) and <c>reveal: true</c> (what it hides kept, and drawn revealed). The view
+    /// every element on a storey and everything drafted on the view but those left out) and <c>reveal: true</c> (what it hides kept, and drawn revealed). The view
     /// itself when nothing is asked; the copy is never kept.
     /// </summary>
     public static Entity Temporary(IModelView m, Entity view, JsonObject args)
@@ -38,9 +38,11 @@ public static class ViewHiding
         var own = Hidden(view);
         var hidden = reveal ? new HashSet<string>() : new HashSet<string>(own);
         hidden.UnionWith(hide);
+        // Isolate: every element on a storey, and what is drafted on the view itself (a line, a polyline, a placed symbol, a
+        // text: issue #179), but those isolated.
         if (isolate != null)
             foreach (var e in m.Entities)
-                if (!isolate.Contains(e.Id) && Spatial.StoreyOf(m, e.Id) != null) hidden.Add(e.Id);
+                if (!isolate.Contains(e.Id) && (e.Str("viewId") == view.Id || Spatial.StoreyOf(m, e.Id) != null)) hidden.Add(e.Id);
         var attrs = view.CloneAttrs();
         attrs[Key] = new JsonArray(hidden.Order(StringComparer.Ordinal).Select(x => (JsonNode)x).ToArray());
         if (reveal) attrs[RevealKey] = new JsonArray(own.Where(id => !hidden.Contains(id)).Order(StringComparer.Ordinal).Select(x => (JsonNode)x).ToArray());

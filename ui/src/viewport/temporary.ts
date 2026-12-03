@@ -54,12 +54,25 @@ export function resetTemporary(): void {
 /** Whether anything is hidden for now (the 3D shows a chip to bring it back). */
 export const temporaryOn = (t: Temporary): boolean => t.hidden.size > 0 || t.isolated !== null;
 
-// Elements drawn anew while isolating stay hidden only if they were not isolated: kept in step with the model.
-let last = useSession.getState().render;
-useSession.subscribe((s) => {
-  if (s.render === last) return;
-  last = s.render;
-  if (temporaryOn(useTemporary.getState())) apply();
+/** The ids in `next` that `prev` did not have: what an edit made (issue #179). */
+export function addedIds(prev: ReadonlyMap<string, unknown>, next: ReadonlyMap<string, unknown>): string[] {
+  const out: string[] = [];
+  if (prev.size === 0) return out; // A project opened: nothing drawn.
+  for (const id of next.keys()) if (!prev.has(id)) out.push(id);
+  return out;
+}
+
+// Elements drawn anew while isolating are shown, taken into the isolated set (as Revit's and Archicad's temporary
+// isolate, issue #179); the looks kept in step with the model.
+useSession.subscribe((s, was) => {
+  if (s.render === was.render && s.nodes === was.nodes) return;
+  const t = useTemporary.getState();
+  if (!temporaryOn(t)) return;
+  if (t.isolated && s.nodes !== was.nodes) {
+    const added = addedIds(was.nodes, s.nodes);
+    if (added.length) useTemporary.setState({ isolated: new Set([...t.isolated, ...added]) });
+  }
+  apply();
 });
 
 /** Everything but these hidden for now (a clash report's item shown alone in 3D, decision 293). */

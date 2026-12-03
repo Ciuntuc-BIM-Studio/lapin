@@ -81,6 +81,41 @@ public class ViewHidingTests
         Assert.Contains(a, Shown(f, plan));
     }
 
+    static string Line(Fixture f, string view, double y) => (string)f.Run("drafting.draw", new JsonObject
+    {
+        ["viewId"] = view,
+        ["shape"] = new JsonObject { ["type"] = "line", ["a"] = new JsonArray(0, y), ["b"] = new JsonArray(10, y) },
+    })!["ids"]![0]!;
+
+    [Fact]
+    public void Isolate_for_now_takes_the_views_drafting_too_issue_179()
+    {
+        var (f, a, b, _) = Walls();
+        var plan = "plan:" + f.Storey;
+        var l1 = Line(f, plan, 20);
+        var l2 = Line(f, plan, 25);
+        Assert.Contains(l1, Shown(f, plan));
+        Assert.Contains(l2, Shown(f, plan));
+        // A drafted line isolated: the other line and the walls left out.
+        var one = Shown(f, plan, new JsonObject { ["temp"] = new JsonObject { ["isolate"] = new JsonArray(l1) } });
+        Assert.Contains(l1, one);
+        Assert.DoesNotContain(l2, one);
+        Assert.DoesNotContain(a, one);
+        // A wall and a line isolated: the other line left out with the other walls.
+        var wall = Shown(f, plan, new JsonObject { ["temp"] = new JsonObject { ["isolate"] = new JsonArray(a, l2) } });
+        Assert.Contains(a, wall);
+        Assert.Contains(l2, wall);
+        Assert.DoesNotContain(l1, wall);
+        Assert.DoesNotContain(b, wall);
+        // A saved plan view's own drafting, the same.
+        var own = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        var l3 = Line(f, own, 30);
+        var l4 = Line(f, own, 35);
+        var shown = Shown(f, own, new JsonObject { ["temp"] = new JsonObject { ["isolate"] = new JsonArray(l4) } });
+        Assert.Contains(l4, shown);
+        Assert.DoesNotContain(l3, shown);
+    }
+
     [Fact]
     public void Reveal_hidden_draws_what_the_view_hides_in_its_colour_so_it_can_be_picked()
     {

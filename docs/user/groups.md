@@ -124,4 +124,4 @@ In Lapin's own navigation style <kbd>Alt</kbd> + left drag draws the same region
 
 ## Hiding for now
 
-**View → Hide** (<kbd>HH</kbd>) hides the selection in the 3D view. **Isolate** (<kbd>HI</kbd>) hides everything else. **Show all** (<kbd>HR</kbd>), or the **×** on the chip, brings everything back. Nothing is saved or deleted: it is a way to reach what lies inside an imported model while you clear it up. Right-click in the 3D view for the same entries (**Hide**, **Isolate**, and **Show all** while something is hidden): what is under the cursor is selected first when it is not selected yet.
+**View → Hide** (<kbd>HH</kbd>) hides the selection in the 3D view. **Isolate** (<kbd>HI</kbd>) hides everything else; what you draw while it is on is shown, taken into the isolation. **Show all** (<kbd>HR</kbd>), or the **×** on the chip, brings everything back. Nothing is saved or deleted: it is a way to reach what lies inside an imported model while you clear it up. Right-click in the 3D view for the same entries (**Hide**, **Isolate**, and **Show all** while something is hidden): what is under the cursor is selected first when it is not selected yet.

@@ -10,7 +10,7 @@ import { Box, Copy, CopyCheck, Eye, EyeOff, Footprints, Maximize, Move, RotateCw
 import { useUi } from '../app/store';
 import { bindingText, runCommand, useBindings } from '../app/commands';
 import { activate, findTool } from '../platform/modules';
-import { hideSelection, isolateSelection } from '../viewport/temporary';
+import { hideHere, isolateHere } from '../viewport/viewTemporary';
 import { startCommand } from '../viewport/cad/session';
 import { toggleQuickWalk } from '../app/quickWalk';
 import { SectionIcon } from '../icons';
@@ -66,8 +66,8 @@ export function pieSectors(hasSelection: boolean): PieSector[] {
       { id: 'copy', label: 'Copy', command: 'modify.copy', icon: Copy, run: () => void startCommand('COPY') },
       { id: 'rotate', label: 'Rotate', command: 'modify.rotate', icon: RotateCw, run: () => void startCommand('ROTATE') },
       { id: 'similar', label: 'Create similar', command: 'app.eyedropper', icon: CopyCheck, run: () => runCommand('app.eyedropper') },
-      { id: 'isolate', label: 'Isolate', command: 'view.isolate', icon: Eye, run: isolateSelection },
-      { id: 'hide', label: 'Hide', command: 'view.hide', icon: EyeOff, run: hideSelection },
+      { id: 'isolate', label: 'Isolate', command: 'view.isolate', icon: Eye, run: isolateHere },
+      { id: 'hide', label: 'Hide', command: 'view.hide', icon: EyeOff, run: hideHere },
       { id: 'zoomSel', label: 'Zoom selection', command: 'app.zoomSelection', icon: Maximize, run: () => runCommand('app.zoomSelection') },
       // The Delete key's own command: a sheet's viewports, a roof window's grip and the dependents' question as it asks them.
       { id: 'delete', label: 'Delete', command: 'app.delete', icon: Trash2, run: () => runCommand('app.delete') },
