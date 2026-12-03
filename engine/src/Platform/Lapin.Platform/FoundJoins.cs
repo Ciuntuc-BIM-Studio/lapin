@@ -151,11 +151,17 @@ public static class FoundJoins
         return mine.All(p => theirs.Any(q => (p - q).Length <= tolerance)) && theirs.All(q => mine.Any(p => (p - q).Length <= tolerance));
     }
 
-    /// <summary>The footprint's vertices on the half of the element at <paramref name="end"/>.</summary>
+    /// <summary>
+    /// The footprint's vertices on the half of it at <paramref name="end"/>: split halfway along the footprint itself, not along the
+    /// element's line (decision 1017: Archicad's foundation wall whose body is its line moved half a metre along, cut back at its
+    /// start and running on at its end, had every corner past its line's middle, and its start read nothing).
+    /// </summary>
     static List<Vec2> Half(JoinWall w, Connection end, IReadOnlyList<Vec2> footprint)
     {
         var dir = (w.End - w.Start).Normalized();
-        var half = (w.End - w.Start).Length / 2;
+        if (footprint.Count == 0) return [];
+        var along = footprint.Select(p => Vec2.Dot(p - w.Start, dir)).ToList();
+        var half = (along.Min() + along.Max()) / 2;
         return [.. footprint.Where(p => end == Connection.AtStart ? Vec2.Dot(p - w.Start, dir) < half : Vec2.Dot(p - w.Start, dir) >= half)];
     }
 

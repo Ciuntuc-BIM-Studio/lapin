@@ -303,6 +303,27 @@ public sealed class ArchicadTests
     }
 
     [Fact]
+    public void A_wall_whose_body_stands_moved_along_its_line_comes_native_with_its_bodys_ends()
+    {
+        // Hillside House's foundation walls (decision 1017): a body cut back at its start and running on at its end, its corners all
+        // past its line's middle. Here SW - 003's line moved along itself by 60 % of its length, its body where it was: Lapin's wall stands where
+        // the body does, both its ends read from it.
+        var answers = ArchicadAnswers.Demo();
+        var d = answers.DetailsOf(Wall3Guid);
+        var (b, e) = ((JsonObject)d["begCoordinate"]!, (JsonObject)d["endCoordinate"]!);
+        var (bx, by, ex, ey) = ((double)b["x"]!, (double)b["y"]!, (double)e["x"]!, (double)e["y"]!);
+        var len = Math.Sqrt((ex - bx) * (ex - bx) + (ey - by) * (ey - by));
+        var (ux, uy) = ((ex - bx) * 0.6, (ey - by) * 0.6);
+        d["begCoordinate"] = new JsonObject { ["x"] = bx - ux, ["y"] = by - uy };
+        d["endCoordinate"] = new JsonObject { ["x"] = ex - ux, ["y"] = ey - uy };
+        var f = Project(answers);
+        Receive(f);
+        var wall = f.Model.Get(Wall3)!;
+        Assert.Equal("native", (string?)Meta(wall)["recognition"]);
+        Assert.False(StoredBodies.Has(wall));
+    }
+
+    [Fact]
     public void A_native_element_that_differs_from_its_body_comes_back_a_reference()
     {
         var answers = ArchicadAnswers.Demo();
