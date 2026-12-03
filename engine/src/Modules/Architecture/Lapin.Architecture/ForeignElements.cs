@@ -634,7 +634,7 @@ public sealed class ForeignElements : IIfcRecognizer
     {
         var size = $"{w * 1000:0}×{h * 1000:0}";
         var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}"
-            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Operation}/{ft.Handle}" : "");
+            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Board}/{ft.Threshold}/{(ft.Shutters is { } fs ? $"{string.Join(",", fs.Leaves)}/{fs.Gap}/{fs.Thickness}/{fs.Rise}/{fs.Height}" : "")}/{ft.Operation}/{ft.Handle}" : "");
         var key = fill.TypeName is { Length: > 0 } tn ? $"{kind}:type:{tn}:{size}:{how}" : $"{kind}:{size}:{how}";
         if (ctx.TypeIds.TryGetValue(key, out var id) && edit.Model.Get(id) is { } known) return known;
         var name = fill.TypeName is { Length: > 0 } n ? n : kind == "door" ? $"Door {size}" : $"Window {size}";
@@ -700,6 +700,21 @@ public sealed class ForeignElements : IIfcRecognizer
     /// frame as much, its glass as thick; or the glass straight in the frame (fixed). No handle: the file's body shows none
     /// that Lapin would place (its hardware parts are left to the file). Null when the read gives no frame Lapin can make.
     /// </summary>
+    /// <summary>
+    /// Shutters open beside the opening as a body has them (decision 1001): plank leaves, one on a side moved to where it stands, two
+    /// about the opening's centre, as wide as the file's.
+    /// </summary>
+    static JoineryShutters Shutters(double width, JoineryFitShutters sh)
+    {
+        var (first, last) = (sh.Leaves[0], sh.Leaves[^1]);
+        var lw = first.B - first.A;
+        var common = new JoineryShutters(On: true, Style: "planks", Open: true, Thickness: sh.Thickness, Gap: Math.Max(0, sh.Gap), Rise: sh.Rise, Height: sh.Height, Width: lw);
+        // One leaf goes open to the type's +X side of its centre: that centre put where the leaf starts, less half the opening.
+        if (sh.Leaves.Count == 1) return common with { Leaves = 1, Overlap = 0, Along = first.A - width / 2 };
+        var (b0, a1) = (first.B, last.A);
+        return common with { Leaves = 2, Along = (a1 + b0) / 2, Overlap = Math.Max(0, (a1 - b0 - width) / 2) };
+    }
+
     static JoinerySpec? Fitted(JoinerySpec spec, JoineryFit fit, bool door)
     {
         if (!(fit.FrameWidth > 0 && fit.FrameDepth > 0)) return null;
@@ -723,7 +738,8 @@ public sealed class ForeignElements : IIfcRecognizer
         var details = (spec.Details ?? new JoineryDetails()) with
         {
             Lining = fit.Lining is { } lw ? new JoineryLining(true, lw) : null,
-            Architrave = fit.Architrave is { } a ? new JoineryArchitrave(a.Left, a.Right, a.Width, a.Thickness, a.Overlap) : null,
+            Architrave = fit.Architrave is { } a ? new JoineryArchitrave(a.Left, a.Right, a.Width, a.Thickness, a.Overlap, Foot: a.Foot) : null,
+            Shutters = fit.Shutters is { } sh ? Shutters(spec.Width, sh) : null,
         };
         return spec with
         {
@@ -731,6 +747,10 @@ public sealed class ForeignElements : IIfcRecognizer
             Frame = new JoineryFrame(fit.FrameDepth, fit.FrameWidth, fit.FrameWidth, fit.FrameWidth, 0),
             Position = new JoineryPosition("exterior", fit.FrameFromRight),
             Sash = sash,
+            // Its window boards as the body has them (decision 1001); none where it has none, as an import adds none.
+            Board = fit.Board is { } b ? new JoineryBoard(b.Interior, b.Exterior, b.Thickness, b.Bottom) : spec.Board,
+            // A door's leaf on its threshold, as high as the body's (decision 1001).
+            Threshold = door && fit.Threshold is { } th ? th : spec.Threshold,
             Columns = [1], Rows = [1],
             Panels = [new JoineryPanel(0, 0, op, Glazed: door && fit.Glass != null, Infill: infill)],
             // A handle only where the source says it has one (its body's handle parts are left to the gate's hardware).

@@ -64,6 +64,26 @@ public sealed class ArchicadRecognitionTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_window_s_sill_is_over_its_wall_s_base_however_it_is_linked()
+    {
+        // Tapir's sillHeight is Archicad's own, over the wall's base, whatever the sill or head is linked to (decision 1001, measured on
+        // Hillside House's walls set off their stories): linked otherwise, Casa Verde's windows stand where their bodies do.
+        var answers = ArchicadAnswers.Load("casa-verde");
+        var relinked = 0;
+        foreach (var d in answers.Details.OfType<JsonObject>().Where(d => (string?)d["type"] == "Window"))
+        {
+            d["details"]!["verticalLink"] = relinked++ % 2 == 0 ? "HeaderToWallBottom" : "SillToStory";
+            d["details"]!["verticalLinkStoryIndex"] = 2;
+        }
+        Assert.True(relinked > 0);
+        var f = Project(answers);
+        var r = Receive(f);
+        AssertNative(f, r, 71, 74);
+        var openings = f.Model.RelatedOf(Named(f, "SW - 071").Id, IfcClass.RelVoidsElement).ToList();
+        Assert.All(openings, o => Assert.Equal(0.9, o.Num("sill"), 6));
+    }
+
+    [Fact]
     public void First_floor_windows_stand_on_their_own_story_so_its_walls_keep_their_volume()
     {
         // verticalLinkStoryIndex counts from the opening's home story: a first-floor window "SillToStory 0" stands 0.9 m over the

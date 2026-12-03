@@ -202,12 +202,11 @@ public static class ArchicadForeign
             var width = N(fd, "width"); var h = N(fd, "height");
             if (!(width > 0 && h > 0)) continue;
             var along = N(fd, "centerOffset");
-            var link = S(fd, "verticalLink") ?? "SillToWallBottom";
-            // The story a sill or head is linked to: verticalLinkStoryIndex counts from the opening's own story (0 its home story,
-            // measured on Casa Verde: a first-floor window says 0 and stands at 3.9 m over a 3 m story), not from the ground.
-            var anchor = link.EndsWith("ToStory", StringComparison.Ordinal) && m.Story(f.Floor + (int)N(fd, "verticalLinkStoryIndex")) is { } ls ? ls.Level + shift.Z
-                : link.EndsWith("ToWallTop", StringComparison.Ordinal) ? baseZ + height : baseZ;
-            var sill = link.StartsWith("Header", StringComparison.Ordinal) ? anchor + N(fd, "sillHeight") - h : anchor + N(fd, "sillHeight");
+            // Its sill over the wall's base, however it is linked (measured on Hillside House, decision 1001: walls set off their story
+            // by bottomOffset, sills linked to the story, to the wall's bottom and heads to it, each body at the wall's base plus
+            // sillHeight): Tapir gives Archicad's `lower`, the link only how the user anchored it. Casa Verde's walls stand on their
+            // stories, so reading it from the story gave the same there.
+            var sill = baseZ + N(fd, "sillHeight");
             var c = beg + dir * along;
             var outline = Strip(c - dir * (width / 2), c + dir * (width / 2), section.Right - 0.01, section.Left + 0.01);
             var cls = f.Type == "Door" ? IfcClass.Door : IfcClass.Window;

@@ -135,7 +135,12 @@ public sealed record JoineryPosition(string From = "exterior", double Distance =
     public JsonObject ToJson() => new() { ["from"] = From, ["distance"] = Distance };
 }
 
-public sealed record JoineryBoard(double Interior, double Exterior);
+/// <summary>
+/// A window's boards: how far the inside one reaches past the frame's inner face and the outside one past its outer face;
+/// <see cref="Thickness"/> (null: 25 mm) and <see cref="Bottom"/>, its underside over the window's bottom (null: on it), as a file
+/// gives a window board set lower or thicker (Archicad's Window 27, decision 1001).
+/// </summary>
+public sealed record JoineryBoard(double Interior, double Exterior, double? Thickness = null, double? Bottom = null);
 
 public sealed record JoineryColors(string Frame, string Glass, string Leaf);
 
@@ -205,9 +210,10 @@ public sealed record JoineryLining(bool On = true, double Width = 0.025, string?
 /// <summary>
 /// Architraves (decision 972): a moulding around the opening on the wall's faces, <see cref="Inside"/> and/or <see cref="Outside"/>,
 /// <see cref="Width"/> wide, standing <see cref="Thickness"/> proud, reaching <see cref="Overlap"/> into the opening over the lining
-/// or frame; a door's stop at the floor, a window's run under its bottom too.
+/// or frame; a door's stop at the floor, a window's run under its bottom too. <see cref="Foot"/>: where its jambs stand over the
+/// opening's bottom with no piece across under it (a window whose board takes its place, Archicad's Window 27, decision 1001); null: as said.
 /// </summary>
-public sealed record JoineryArchitrave(bool Inside = true, bool Outside = true, double Width = 0.05, double Thickness = 0.019, double Overlap = 0.013, string? Material = null);
+public sealed record JoineryArchitrave(bool Inside = true, bool Outside = true, double Width = 0.05, double Thickness = 0.019, double Overlap = 0.013, string? Material = null, double? Foot = null);
 
 /// <summary>The details of a door or window type; a null field keeps the default (the reveal from the wall, the boards as before, no surround, the frame's threshold, no dressings: shutters, grille, window box, canopy).</summary>
 public sealed record JoineryDetails(JoineryReveal? Reveal = null, JoinerySill? SillInside = null, JoinerySill? SillOutside = null, JoinerySurround? Surround = null, JoineryThreshold? Threshold = null,
@@ -1341,8 +1347,9 @@ public static class Joinery
             }
             yield break;
         }
-        if (s.Board.Interior > 0) yield return new("board", new(outer.X0, y0 - s.Board.Interior, 0), new(outer.X1, y0, t));
-        if (s.Board.Exterior > 0) yield return new("board", new(outer.X0, y1, 0), new(outer.X1, y1 + s.Board.Exterior, t));
+        var (bz, bt) = (s.Board.Bottom ?? 0, s.Board.Thickness is > 0 and var given ? given : t);
+        if (s.Board.Interior > 0) yield return new("board", new(outer.X0, y0 - s.Board.Interior, bz), new(outer.X1, y0, bz + bt));
+        if (s.Board.Exterior > 0) yield return new("board", new(outer.X0, y1, bz), new(outer.X1, y1 + s.Board.Exterior, bz + bt));
     }
 
     /// <summary>The glazing bars of one pane (its glass's rectangle), each across the glass, standing proud of it both sides.</summary>

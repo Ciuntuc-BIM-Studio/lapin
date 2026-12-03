@@ -115,5 +115,84 @@ public class JoineryFitTests
         Assert.Equal(0.3 + 2 * 0.019, arc.Max.Y - arc.Min.Y, 6);
         Assert.Equal(2.1 + 0.037, arc.Max.Z - arc.Min.Z, 6);
     }
+
+    [Fact]
+    public void A_window_s_board_architrave_without_a_bottom_and_shutters_beside_it_are_read_from_its_parts()
+    {
+        // Archicad's Window 27 as Hillside House has it (decision 1001): a 1.5 × 1.4 window in a 0.3 m wall (faces at y = ±0.15), its
+        // frame 50 mm, 70 mm deep; a window board inside, two flat pieces under it from the frame's inner face, 55 mm thick from
+        // 5 mm under the frame; architraves on the left face on its jambs and head only, the jambs from 20 mm up; a panel of 18 boards
+        // slid open beside it on the right face, 25 mm proud; a rose on the left face.
+        var parts = new List<IReadOnlyList<Vec3>>
+        {
+            B(0, 0.05, -0.1, -0.03, 0, 1.4), B(1.45, 1.5, -0.1, -0.03, 0, 1.4), B(0.05, 1.45, -0.1, -0.03, 1.35, 1.4), B(0.05, 1.45, -0.1, -0.03, 0, 0.05),
+            B(0.025, 1.475, -0.115, -0.065, 0.025, 1.375),
+            B(0.075, 1.425, -0.1, -0.08, 0.075, 1.325),
+            B(0, 1.5, -0.03, 0.13, 0, 0.005), B(0, 1.5, -0.03, 0.18, -0.005, 0.05),
+            B(0, 0.025, 0.15, 0.175, 0.02, 1.4), B(1.475, 1.5, 0.15, 0.175, 0.02, 1.4), B(0, 1.5, 0.15, 0.175, 1.375, 1.4),
+            B(1.3, 1.35, 0.15, 0.16, 0.6, 0.73),
+        };
+        for (var i = 0; i < 18; i++) parts.Add(B(1.5 + i * 0.081, 1.5 + i * 0.081 + 0.076, -0.175, -0.15, 0.057, 1.38));
+        var fit = JoineryFits.Read(parts, default(Vec2), new Vec2(1, 0), new Vec2(0, 1), -0.15, door: false, leftFace: 0.15)!;
+        Assert.Equal(["frame", "frame", "frame", "frame", "sash", "glass", "board", "board", "architrave", "architrave", "architrave", "hardware", .. Enumerable.Repeat("shutters", 18)], fit.Roles);
+        Assert.Null(fit.Lining);
+        Assert.Equal(new JoineryFitBoard(0.21, 0, 0.055, -0.005), fit.Board);
+        Assert.Equal(new JoineryFitArchitrave(false, true, 0.025, 0.025, 0.025, 0.02), fit.Architrave);
+        var sh = fit.Shutters!;
+        Assert.Equal([(0.75, 0.75 + 17 * 0.081 + 0.076)], sh.Leaves.Select(l => (Math.Round(l.A, 6), Math.Round(l.B, 6))));
+        Assert.Equal((0, 0.025, 0.057, 1.323), (sh.Gap, sh.Thickness, sh.Rise, sh.Height));
+        // Flipped (it opens to the wall's right, Lapin's type turned round): the panel on the type's other side.
+        var flipped = JoineryFits.Read(parts.Select(p => (IReadOnlyList<Vec3>)[.. p.Select(v => new Vec3(v.X, -v.Y, v.Z))]).ToList(), default(Vec2), new Vec2(1, 0), new Vec2(0, -1), -0.15, door: false, leftFace: 0.15)!;
+        Assert.Equal([(-0.75 - 17 * 0.081 - 0.076, -0.75)], flipped.Shutters!.Leaves.Select(l => (Math.Round(l.A, 6), Math.Round(l.B, 6))));
+    }
+
+    [Fact]
+    public void A_door_s_threshold_is_read_and_the_far_side_rose_is_hardware_not_an_architrave()
+    {
+        // Archicad's Door 27 as Hillside House has it (decision 1001): a 1.0 × 2.1 door, its frame 40 mm, a 12 mm threshold across the
+        // wall under the leaf, the leaf on it; the handle's rose and lever on the far face, past the wall.
+        IReadOnlyList<IReadOnlyList<Vec3>> parts =
+        [
+            B(0, 1, -0.15, 0.15, 0, 0.012), B(0, 0.04, -0.03, 0.02, 0, 2.06), B(0.96, 1, -0.03, 0.02, 0, 2.06), B(0, 1, -0.03, 0.02, 2.06, 2.1),
+            B(0.04, 0.96, -0.02, 0.02, 0.012, 2.06),
+            B(0.8, 0.85, 0.15, 0.16, 0.95, 1.08), B(0.72, 0.85, 0.16, 0.21, 1.0, 1.02),
+        ];
+        var fit = JoineryFits.Read(parts, default(Vec2), new Vec2(1, 0), new Vec2(0, 1), -0.15, door: true, leftFace: 0.15)!;
+        Assert.Equal(["frame", "frame", "frame", "frame", "leaf", "hardware", "hardware"], fit.Roles);
+        Assert.Null(fit.Architrave);
+        Assert.Equal(0.012, fit.Threshold!.Value, 9);
+    }
+
+    [Fact]
+    public void A_window_board_set_low_an_architrave_on_its_jambs_and_a_narrow_shutter_dress_a_window_in_its_wall()
+    {
+        var d = new Fixture(new ArchitectureModule());
+        var type = d.Type("Wall 300", ("Brick", 0.3, true));
+        var wall = d.Wall(0, 0, 6, 0, type);
+        var spec = JoinerySpec.DefaultWindow() with
+        {
+            Width = 1.5, Height = 1.4, SillHeight = 0.9, Frame = new JoineryFrame(0.07, 0.05, 0.05, 0.05, 0), Position = new JoineryPosition("exterior", 0.05),
+            Board = new JoineryBoard(0.21, 0, 0.055, -0.005),
+            Details = new JoineryDetails(Reveal: new JoineryReveal("none"), Architrave: new JoineryArchitrave(true, false, 0.025, 0.025, 0.025, Foot: 0.02),
+                Shutters: new JoineryShutters(On: true, Style: "planks", Leaves: 1, Open: true, Thickness: 0.025, Gap: 0, Overlap: 0, Rise: 0.057, Height: 1.323, Width: 1.453)),
+        };
+        var typeId = (string)d.Run("architecture.createJoineryType", new System.Text.Json.Nodes.JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
+        var window = (string)d.Run("architecture.addWindow", new System.Text.Json.Nodes.JsonObject { ["wallId"] = wall, ["along"] = 2, ["typeId"] = typeId, ["sill"] = 0.9 })!["id"]!;
+        var g = d.Session.Geometry(window)!;
+        (Vec3 Min, Vec3 Max) Of(string key) { var vs = g.Parts.Where(p => p.Key == key).SelectMany(p => p.Solid.Vertices).ToList(); return (new(vs.Min(v => v.X), vs.Min(v => v.Y), vs.Min(v => v.Z)), new(vs.Max(v => v.X), vs.Max(v => v.Y), vs.Max(v => v.Z))); }
+        // The board 55 mm thick from 5 mm under the window's bottom, across its width.
+        var board = Of("board");
+        Assert.Equal((0.895, 0.95), (Math.Round(board.Min.Z, 6), Math.Round(board.Max.Z, 6)));
+        Assert.Equal((1.25, 2.75), (Math.Round(board.Min.X, 6), Math.Round(board.Max.X, 6)));
+        Assert.Equal(0.21, board.Max.Y - board.Min.Y, 6);
+        // The architrave on its jambs and head only, the jambs from 20 mm up: nothing under the window.
+        var arc = Of("architrave");
+        Assert.Equal((0.92, 2.3), (Math.Round(arc.Min.Z, 6), Math.Round(arc.Max.Z, 6)));
+        // The shutter 1.453 m wide from the window's end, as high as asked.
+        var sh = Of("shutters");
+        Assert.Equal((2.75, 4.203), (Math.Round(sh.Min.X, 6), Math.Round(sh.Max.X, 6)));
+        Assert.Equal((0.957, 2.28), (Math.Round(sh.Min.Z, 6), Math.Round(sh.Max.Z, 6)));
+        Assert.Equal(0.025, sh.Max.Y - sh.Min.Y, 6);
+    }
 }
 

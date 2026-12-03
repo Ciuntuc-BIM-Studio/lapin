@@ -17,13 +17,14 @@ namespace Lapin.Architecture;
 /// (folded flat against the wall beside the opening) or closed over it. <see cref="Gap"/>:
 /// from the wall's exterior face (or the surround's) to the leaves; <see cref="Overlap"/>: how
 /// far each leaf runs past the jamb when closed; <see cref="Along"/>, <see cref="Rise"/>: moved
-/// by hand from the window's axis and its bottom; <see cref="Height"/>: null, the opening's.
+/// by hand from the window's axis and its bottom; <see cref="Height"/>: null, the opening's; <see cref="Width"/>: each leaf's, null
+/// its share of the opening and overlaps (a file's panel slid or folded beside a window, narrower than it, decision 1001).
 /// </summary>
 public sealed record JoineryShutters(
     bool On = false, string Style = "louvred", int Leaves = 2, bool Open = true,
     double Thickness = 0.03, double Gap = 0.01, double Overlap = 0.03,
     double Along = 0, double Rise = 0, double? Height = null,
-    double Pitch = 0.05, string? Material = null, string Color = "#4f6f52");
+    double Pitch = 0.05, string? Material = null, string Color = "#4f6f52", double? Width = null);
 
 /// <summary>
 /// A safety grille: bars across the opening, horizontal, vertical or both, in a flat-bar frame.
@@ -203,7 +204,7 @@ public static class WindowDressings
         var y1 = y0 + t;
         var lap = Math.Max(0, sh.Overlap);
         var span = s.Width + 2 * lap;
-        var lw = span / leaves;
+        var lw = sh.Width is > 0.05 and var given ? given : span / leaves;
         var (z0, z1) = (sh.Rise, sh.Rise + Math.Max(0.2, sh.Height ?? s.Height));
         var cx = sh.Along;
         // Each leaf's x range: closed, side by side over the opening; open, turned about its hinge onto the wall beside it.

@@ -1078,7 +1078,7 @@ public static class Openings
                 var (aw, at, ov) = (Math.Max(0.01, arc.Width), Math.Max(0.003, arc.Thickness), Math.Clamp(arc.Overlap, 0, arc.Width));
                 var id = MaterialNamed(_m, arc.Material);
                 var out_ = aw - ov;
-                var z0 = _spec.IsDoor ? 0 : -out_;
+                var z0 = arc.Foot ?? (_spec.IsDoor ? 0 : -out_);
                 var solids = new List<Solid?>();
                 foreach (var (on, y0, y1) in new[] { (arc.Outside, YExt, YExt + at), (arc.Inside, YInt - at, YInt) })
                 {
@@ -1086,7 +1086,7 @@ public static class Openings
                     solids.Add(Box(-W / 2 - out_, -W / 2 + ov, y0, y1, z0, H + out_, "architrave"));
                     solids.Add(Box(W / 2 - ov, W / 2 + out_, y0, y1, z0, H + out_, "architrave"));
                     solids.Add(Box(-W / 2 + ov, W / 2 - ov, y0, y1, H - ov, H + out_, "architrave"));
-                    if (!_spec.IsDoor) solids.Add(Box(-W / 2 + ov, W / 2 - ov, y0, y1, -out_, ov, "architrave"));
+                    if (!_spec.IsDoor && arc.Foot == null) solids.Add(Box(-W / 2 + ov, W / 2 - ov, y0, y1, -out_, ov, "architrave"));
                 }
                 var made = solids.OfType<Solid>().ToList();
                 if (made.Count > 0) yield return new GeometryPart("Architrave", ColorOf(id, arc.Material, "#ece6da"), Combine(made, "architrave"), id, "architrave");

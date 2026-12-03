@@ -16,6 +16,9 @@ namespace Lapin.Platform;
 /// <item><see cref="Glass"/>: its thickness and its centre's offset from the frame's centre towards the right; null when none.</item>
 /// <item><see cref="Lining"/>: the width of boards lining the opening from the frame's faces to the wall's, when there are some.</item>
 /// <item><see cref="Architrave"/>: mouldings on the wall's faces around the opening, when there are some.</item>
+/// <item><see cref="Board"/>: a window's boards under it, inside and/or outside, when there are some.</item>
+/// <item><see cref="Threshold"/>: a door's frame member across its bottom, under the leaf: its height; null when none.</item>
+/// <item><see cref="Shutters"/>: panels on the exterior face beside the opening (shutters slid or folded open), when there are some.</item>
 /// </list>
 /// <see cref="Roles"/>: each part's role as read (frame, lining, architrave, sash, leaf, glass, hardware), in the order the parts
 /// were given, so the fidelity gate compares the native element's parts with the file's role by role.
@@ -26,14 +29,27 @@ namespace Lapin.Platform;
 /// it has a handle; null: not said.
 /// </para>
 public sealed record JoineryFit(double FrameWidth, double FrameDepth, double FrameFromRight, JoineryFitSash? Sash, JoineryFitGlass? Glass, IReadOnlyList<string> Roles,
-    double? Lining = null, JoineryFitArchitrave? Architrave = null, string? Operation = null, bool? Handle = null);
+    double? Lining = null, JoineryFitArchitrave? Architrave = null, string? Operation = null, bool? Handle = null, JoineryFitBoard? Board = null, double? Threshold = null, JoineryFitShutters? Shutters = null);
 
 public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null);
 
 public sealed record JoineryFitGlass(double Thickness, double Offset);
 
 /// <summary>Architraves: on the wall's right face (<c>Right</c>, Lapin's exterior unflipped) and/or its left, their width, thickness and overlap into the opening.</summary>
-public sealed record JoineryFitArchitrave(bool Right, bool Left, double Width, double Thickness, double Overlap);
+public sealed record JoineryFitArchitrave(bool Right, bool Left, double Width, double Thickness, double Overlap, double? Foot = null);
+
+/// <summary>
+/// A window's boards (decision 1001): how far the inside one reaches past the frame's inner face (towards the wall's left) and the
+/// outside one past its outer face, their thickness and their underside over the frame's bottom.
+/// </summary>
+public sealed record JoineryFitBoard(double Interior, double Exterior, double Thickness, double Bottom);
+
+/// <summary>
+/// Shutters standing open beside the opening on the exterior face (decision 1001): each leaf's stretch along the type's X (from the
+/// opening's centre, as Lapin places the type: along the wall, or against it when flipped), their gap off the exterior face, their
+/// thickness, and their bottom and height over the frame's bottom.
+/// </summary>
+public sealed record JoineryFitShutters(IReadOnlyList<(double A, double B)> Leaves, double Gap, double Thickness, double Rise, double Height);
 
 public static class JoineryFits
 {
@@ -60,7 +76,7 @@ public static class JoineryFits
     /// and <paramref name="leftFace"/> along <paramref name="left"/>. Null when no frame is seen: parts at the body's outer edges,
     /// along both sides and over the top.
     /// <para>
-    /// Architraves are the parts on the wall's faces, outside it; the frame and a lining are the parts reaching the outer box's sides,
+    /// Architraves are the parts on the wall's faces, outside it, long beside the opening (short ones there are hardware); the frame and a lining are the parts reaching the outer box's sides,
     /// top or (a window's) bottom, the frame those standing across where the sash or leaf does, the lining the others; small parts
     /// (under a twentieth of the inside's face: handles, hinges) are hardware; of the large ones the thinnest are the glass, the
     /// rest the sash (a window) or the leaf (a door).
@@ -86,7 +102,14 @@ public static class JoineryFits
         var inWall = boxes.Where((b, i) => b.Real && roles[i] == "").ToList();
         if (inWall.Count == 0) return null;
         var all = Union(inWall);
-        bool Edge(Box b) => Math.Abs(b.U0 - all.U0) < Tol || Math.Abs(b.U1 - all.U1) < Tol || Math.Abs(b.Z1 - all.Z1) < Tol || !door && Math.Abs(b.Z0 - all.Z0) < Tol;
+        // What stands on a face but is short beside the opening (under half its narrower side: a handle's rose or escutcheon on the
+        // far face, measured on Hillside House's doors, decision 1001) is hardware, not an architrave.
+        var shortest = Math.Min(all.U1 - all.U0, all.Z1 - all.Z0) / 2;
+        for (var i = 0; i < boxes.Count; i++)
+            if (roles[i] == "architrave" && Math.Max(boxes[i].U1 - boxes[i].U0, boxes[i].Z1 - boxes[i].Z0) < shortest) roles[i] = "hardware";
+        // A window's bottom where its jambs stand (a board set under it, decision 1001, reaches lower): a low member there is its frame's.
+        var standing = inWall.Where(b => Math.Abs(b.U0 - all.U0) < Tol && b.Z1 - b.Z0 > (all.Z1 - all.Z0) / 2).Select(b => b.Z0).DefaultIfEmpty(all.Z0).Min();
+        bool Edge(Box b) => Math.Abs(b.U0 - all.U0) < Tol || Math.Abs(b.U1 - all.U1) < Tol || Math.Abs(b.Z1 - all.Z1) < Tol || !door && (Math.Abs(b.Z0 - all.Z0) < Tol || Math.Abs(b.Z0 - standing) < Tol && b.Z1 - b.Z0 < (all.Z1 - all.Z0) / 5);
         for (var i = 0; i < boxes.Count; i++) if (boxes[i].Real && roles[i] == "" && Edge(boxes[i])) roles[i] = "edge";
         var edges = boxes.Where((b, i) => roles[i] == "edge").ToList();
         if (edges.Count == 0) return null;
@@ -119,6 +142,24 @@ public static class JoineryFits
         if (!(width > Tol && width < (all.U1 - all.U0) / 3)) return null;
         var frame = Union(frames);
         var fc = frame.NC;
+        // A window's boards (decision 1001): what lines it only at its bottom (no jamb of it), flat, past the frame's inner or outer
+        // face, is a board (Archicad's Window 27: a window board inside, set a little under the frame).
+        JoineryFitBoard? board = null;
+        var lined = Enumerable.Range(0, boxes.Count).Where(i => roles[i] == "lining").ToList();
+        if (!door && lined.Count > 0 && !lined.Any(i => boxes[i].Z1 - boxes[i].Z0 > (all.Z1 - all.Z0) / 2))
+        {
+            var bottom = lined.Where(i => boxes[i].Z1 - boxes[i].Z0 < 0.1 && boxes[i].Z1 < frame.Z0 + 0.1).ToList();
+            var inside = bottom.Where(i => boxes[i].N0 >= frame.N1 - Tol).ToList();
+            var outside = bottom.Where(i => boxes[i].N1 <= frame.N0 + Tol).ToList();
+            if (inside.Count + outside.Count > 0)
+            {
+                foreach (var i in inside.Concat(outside)) roles[i] = "board";
+                var all2 = Union(inside.Concat(outside).Select(i => boxes[i]));
+                board = new JoineryFitBoard(inside.Count > 0 ? Math.Round(Union(inside.Select(i => boxes[i])).N1 - frame.N1, 5) : 0,
+                    outside.Count > 0 ? Math.Round(frame.N0 - Union(outside.Select(i => boxes[i])).N0, 5) : 0,
+                    Math.Round(all2.Z1 - all2.Z0, 5), Math.Round(all2.Z0 - frame.Z0, 5));
+            }
+        }
         JoineryFitGlass? glass = glassBoxes.Count == 0 ? null : new JoineryFitGlass(Math.Round(glassBoxes.Max(g => g.Across), 5), Math.Round(fc - glassBoxes.Average(g => g.NC), 5));
         JoineryFitSash? sash = null;
         if (sashBoxes.Count > 0)
@@ -139,18 +180,45 @@ public static class JoineryFits
                 sash = new JoineryFitSash(Math.Round(Math.Max(0, face), 5), Math.Round(s.Across, 5), Math.Round(fc - s.NC, 5), Math.Round(lap, 5));
             }
         }
+        // A door's threshold (decision 1001): its frame's low member across its whole width at the bottom, the leaf standing on it.
+        double? threshold = null;
+        if (door && frames.Where(b => Math.Abs(b.Z0 - all.Z0) < Tol && Math.Abs(b.U0 - all.U0) < Tol && Math.Abs(b.U1 - all.U1) < Tol && b.Z1 - b.Z0 < 0.05).ToList() is { Count: > 0 } sill)
+            threshold = Math.Round(sill.Max(b => b.Z1) - all.Z0, 5);
         var linings = boxes.Where((b, i) => roles[i] == "lining").ToList();
         double? lining = linings.Count == 0 ? null
             : Math.Round(linings.Where(b => Math.Abs(b.U0 - all.U0) < Tol && b.Z1 - b.Z0 > (all.Z1 - all.Z0) / 2).Select(b => b.U1 - b.U0).DefaultIfEmpty(linings.Min(b => Math.Min(b.U1 - b.U0, b.Z1 - b.Z0))).Min(), 5);
+        // Shutters (decision 1001): what stands on the exterior face beside the opening, not around it (Archicad's Window 27's
+        // sliding panels of boards pushed aside): their leaves, each the run of parts on one side.
+        JoineryFitShutters? shutters = null;
+        var beside = Enumerable.Range(0, boxes.Count).Where(i => roles[i] == "architrave" && boxes[i].N1 <= rightFace + Tol
+            && ((boxes[i].U0 + boxes[i].U1) / 2 < frame.U0 || (boxes[i].U0 + boxes[i].U1) / 2 > frame.U1)).ToList();
+        // A side counts only where it reaches well past the frame (an architrave's jamb, out a few centimetres, does not).
+        var mid0 = (frame.U0 + frame.U1) / 2;
+        foreach (var side in beside.GroupBy(i => (boxes[i].U0 + boxes[i].U1) / 2 > mid0).ToList())
+            if (side.Key ? side.Max(i => boxes[i].U1) - frame.U1 < 0.15 : frame.U0 - side.Min(i => boxes[i].U0) < 0.15) beside.RemoveAll(side.Contains);
+        if (beside.Count > 0)
+        {
+            foreach (var i in beside) roles[i] = "shutters";
+            var hand = dir.X * left.Y - dir.Y * left.X >= 0 ? 1 : -1;
+            var mid = (frame.U0 + frame.U1) / 2;
+            var sides = beside.GroupBy(i => (boxes[i].U0 + boxes[i].U1) / 2 > mid).Select(g => Union(g.Select(i => boxes[i])))
+                .Select(b => hand > 0 ? (A: b.U0 - mid, B: b.U1 - mid) : (A: mid - b.U1, B: mid - b.U0)).OrderBy(x => x.A)
+                .Select(x => (Math.Round(x.A, 5), Math.Round(x.B, 5))).ToList();
+            var sb = Union(beside.Select(i => boxes[i]));
+            shutters = new JoineryFitShutters(sides, Math.Round(rightFace - sb.N1, 5), Math.Round(sb.Across, 5), Math.Round(sb.Z0 - frame.Z0, 5), Math.Round(sb.Z1 - sb.Z0, 5));
+        }
         var archs = boxes.Where((b, i) => roles[i] == "architrave").ToList();
         JoineryFitArchitrave? architrave = null;
         if (archs.Count > 0)
         {
             // Its left jamb: the part reaching furthest out at the opening's start; its width out past the opening and in over it.
             var jamb = archs.MinBy(b => b.U0);
+            // A window's without a piece across under it (decision 1001): its jambs' foot over the frame's bottom.
+            var under = archs.Any(b => b.U1 - b.U0 > (all.U1 - all.U0) / 2 && b.Z1 < (frame.Z0 + frame.Z1) / 2);
+            double? foot = door || under ? null : Math.Round(archs.Min(b => b.Z0) - frame.Z0, 5);
             architrave = new JoineryFitArchitrave(archs.Any(b => b.N1 <= rightFace + Tol), leftFace is { } lf2 && archs.Any(b => b.N0 >= lf2 - Tol),
-                Math.Round(jamb.U1 - jamb.U0, 5), Math.Round(archs.Max(b => b.Across), 5), Math.Round(Math.Max(0, jamb.U1 - all.U0), 5));
+                Math.Round(jamb.U1 - jamb.U0, 5), Math.Round(archs.Max(b => b.Across), 5), Math.Round(Math.Max(0, jamb.U1 - all.U0), 5), foot);
         }
-        return new JoineryFit(Math.Round(width, 5), Math.Round(frame.Across, 5), Math.Round(frame.N0 - rightFace, 5), sash, glass, roles, lining, architrave);
+        return new JoineryFit(Math.Round(width, 5), Math.Round(frame.Across, 5), Math.Round(frame.N0 - rightFace, 5), sash, glass, roles, lining, architrave, Board: board, Threshold: threshold, Shutters: shutters);
     }
 }
