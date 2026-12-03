@@ -29,8 +29,9 @@ public static class PythonFinder
 
     /// <summary>
     /// What to ask, in order, each once (by its full path): the commands and places <see cref="ScriptHost.FindPython"/> tries,
-    /// the Pythons used before, the conda roots and their environments (<paramref name="condaEnvs"/>: what conda lists, and the
-    /// prefixes in <c>~/.conda/environments.txt</c>), pyenv's versions, virtualenvwrapper's and Poetry's environments. Only
+    /// the conda roots and their environments (<paramref name="condaEnvs"/>: what conda lists, and the
+    /// prefixes in <c>~/.conda/environments.txt</c>), pyenv's versions, virtualenvwrapper's and Poetry's environments, then the
+    /// Pythons used before. Only
     /// what exists is listed. Pure but for the file system, so the tests give it a home of their own.
     /// </summary>
     public static List<Candidate> Candidates(string home, IEnumerable<string> used, IEnumerable<string> condaEnvs, bool windows)
@@ -69,7 +70,6 @@ public static class PythonFinder
                 Add(f, f.StartsWith("/Library", StringComparison.Ordinal) ? "python.org" : f.StartsWith("/usr/bin", StringComparison.Ordinal) ? "system" : "Homebrew");
             Add(System.IO.Path.Combine(home, ".local/bin/python3"), "user");
         }
-        foreach (var u in used) Add(u, "used before");
 
         // conda, mamba and micromamba: each root's own Python (its base) and its environments.
         var condaPrefixes = new List<string>();
@@ -95,6 +95,8 @@ public static class PythonFinder
         foreach (var d in Dirs(System.IO.Path.Combine(home, ".virtualenvs"))) Add(InVenv(d), "venv", System.IO.Path.GetFileName(d));
         foreach (var poetry in new[] { System.IO.Path.Combine(home, "Library", "Caches", "pypoetry", "virtualenvs"), System.IO.Path.Combine(home, ".cache", "pypoetry", "virtualenvs") })
             foreach (var d in Dirs(poetry)) Add(InVenv(d), "poetry", System.IO.Path.GetFileName(d));
+        // Last, so one found above keeps the name of where it is (conda: topology), not only that it was used.
+        foreach (var u in used) Add(u, "used before");
         return list;
     }
 

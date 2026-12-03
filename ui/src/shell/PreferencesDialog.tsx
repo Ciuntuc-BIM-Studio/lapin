@@ -201,7 +201,9 @@ function Radio<T extends string | number>({ name, value, options, onChange }: { 
 }
 
 export function PreferencesDialog() {
-  const [page, setPage] = useState<Page>(() => { const p = prefsStart.page as Page | null; prefsStart.page = null; return p && PAGES.some((x) => x.id === p) ? p : 'general'; });
+  // The page a link asked for (prefsStart), read as the dialog opens and forgotten after: not in the initializer, which React may run twice.
+  const [page, setPage] = useState<Page>(() => { const p = prefsStart.page as Page | null; return p && PAGES.some((x) => x.id === p) ? p : 'general'; });
+  useEffect(() => { prefsStart.page = null; }, []);
   const p = usePrefs();
   const display = useDisplay();
   const hl = useHighlight();
