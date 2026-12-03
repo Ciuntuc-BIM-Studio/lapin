@@ -700,8 +700,40 @@ public static class Standards
         if (precision < 0) precision = UsualPrecision(unit);
         if (unit is "ft-in" or "in") return FormatImperial(metres, unit == "ft-in", precision);
         var factor = unit == "mm" ? 1000 : unit == "cm" ? 100 : 1;
-        var text = (metres * factor).ToString("F" + Math.Clamp(precision, 0, 6), CultureInfo.InvariantCulture);
+        var text = FormatFixed(metres * factor, precision);
         return suppressZeros ? TrimZeros(text) : text;
+    }
+
+    /// <summary>
+    /// The nearest whole number to <paramref name="x"/>, a half rounded away from zero (2.5 → 3, −2.5 → −3), after its
+    /// floating-point noise is dropped: <paramref name="x"/> is first snapped to a ten-thousandth, so 28.499999999999996
+    /// (0.285 m in hundredths of a metre) and 28.50000001 both round to 29 (issue #180, decision 996). Never −0.
+    /// </summary>
+    public static double RoundHalfUp(double x)
+    {
+        if (!double.IsFinite(x)) return x;
+        var a = Math.Abs(x);
+        if (a < 1e11) a = Math.Round(a * 1e4) / 1e4;
+        var n = Math.Floor(a + 0.5);
+        return n == 0 ? 0 : Math.CopySign(n, x);
+    }
+
+    /// <summary><paramref name="value"/> to <paramref name="decimals"/> (0–6), a half up on the shown digit, its noise below it dropped first (<see cref="RoundHalfUp(double)"/>).</summary>
+    public static double RoundHalfUp(double value, int decimals)
+    {
+        var scale = Math.Pow(10, Math.Clamp(decimals, 0, 6));
+        return RoundHalfUp(value * scale) / scale;
+    }
+
+    /// <summary>
+    /// A number written with <paramref name="decimals"/> (0–6) as every dimension, level, angle and slope is (issue #180,
+    /// decision 996): rounded half up on the written digit (<see cref="RoundHalfUp(double, int)"/>), never "-0.00". Equal
+    /// lengths write alike whichever way and wherever they were measured.
+    /// </summary>
+    public static string FormatFixed(double value, int decimals)
+    {
+        decimals = Math.Clamp(decimals, 0, 6);
+        return RoundHalfUp(value, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
     }
 
     /// <summary>A number's trailing zeros after its point dropped, and the point when nothing is left after it (2.500 → 2.5, 3.000 → 3, 120 stays); "-0" is "0".</summary>
@@ -720,7 +752,7 @@ public static class Standards
     {
         var denominator = 1 << Math.Clamp(precision + 2, 0, 6);
         var totalInches = Math.Abs(metres) / 0.0254;
-        var sixteenths = (long)Math.Round(totalInches * denominator);
+        var sixteenths = (long)RoundHalfUp(totalInches * denominator);
         var whole = sixteenths / denominator;
         var num = sixteenths % denominator;
         var den = denominator;
@@ -754,7 +786,7 @@ public static class Standards
     public static string FormatLevel(double z, int decimals, bool suppressZeros, bool plusAtZero = false)
     {
         decimals = Math.Clamp(decimals, 0, MaxLevelDecimals);
-        var text = Math.Abs(z).ToString("F" + decimals, CultureInfo.InvariantCulture);
+        var text = FormatFixed(Math.Abs(z), decimals);
         if (suppressZeros) text = TrimZeros(text);
         var zero = text.All(ch => ch is '0' or '.');
         return (zero ? (plusAtZero ? "+" : "±") : z > 0 ? "+" : "\u2212") + text;

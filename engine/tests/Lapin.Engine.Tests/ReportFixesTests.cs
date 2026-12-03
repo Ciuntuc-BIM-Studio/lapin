@@ -54,7 +54,9 @@ public class ReportFixesTests
         // The precision is the fraction: 0 → quarters, 2 → sixteenths, 4 → sixty-fourths.
         Assert.Equal("3 1/4\"", Standards.FormatDimension(3.1875 * 0.0254, "in", 0));
         Assert.Equal("1/32\"", Standards.FormatDimension(0.03125 * 0.0254, "in", 4));
-        Assert.Equal("0\"", Standards.FormatDimension(0.03125 * 0.0254, "in", 2));
+        // 1/32" to sixteenths is half of one: up, as every dimension rounds (issue #180, decision 996), not to the even 0".
+        Assert.Equal("1/16\"", Standards.FormatDimension(0.03125 * 0.0254, "in", 2));
+        Assert.Equal("0\"", Standards.FormatDimension(0.03 * 0.0254, "in", 2));
         Assert.Equal("2500.00", Standards.FormatDimension(2.5, "mm", 2));
     }
 

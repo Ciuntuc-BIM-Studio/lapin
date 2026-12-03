@@ -233,6 +233,42 @@ public class AnnotationTests
     }
 
     [Fact]
+    public void Equal_lengths_round_alike_half_up_whatever_their_floating_point_noise()
+    {
+        // Issue #180: the exterior dimensions of a symmetrical building, all 0.285 at three decimals, split into 0.28 and
+        // 0.29 at two: 0.285 is 0.28499999999999998 in binary, and a length measured between two coordinates carries noise
+        // either way. Every length is rounded half up on its shown value, its noise well below the last digit dropped first.
+        foreach (var len in new[] { 0.285, 10.285 - 10.0, 3.0 - 2.715, 0.285 - 1e-9, 0.285 + 1e-9, 0.28499999, 0.28500001 })
+        {
+            Assert.Equal("0.285", Lapin.Drawing.Standards.FormatDimension(len, "m", 3));
+            Assert.Equal("0.29", Lapin.Drawing.Standards.FormatDimension(len, "m", 2));
+            Assert.Equal("28.5", Lapin.Drawing.Standards.FormatDimension(len, "cm", 1));
+            Assert.Equal("285", Lapin.Drawing.Standards.FormatDimension(len, "mm", 0));
+        }
+        // Half up in every unit, not to the even digit; a length truly below the half still rounds down.
+        Assert.Equal("2.13", Lapin.Drawing.Standards.FormatDimension(2.125, "m", 2));
+        Assert.Equal("1.01", Lapin.Drawing.Standards.FormatDimension(1.005, "m", 2));
+        Assert.Equal("13", Lapin.Drawing.Standards.FormatDimension(0.0125, "mm", 0));
+        Assert.Equal("0.28", Lapin.Drawing.Standards.FormatDimension(0.28499, "m", 2));
+        Assert.Equal("0.00", Lapin.Drawing.Standards.FormatDimension(-0.0001, "m", 2));
+        Assert.Equal("1/8\"", Lapin.Drawing.Standards.FormatImperial(0.0254 / 32 * 3, false, 2)); // 3/32" to 1/16": up, not to the even 1/16
+        Assert.Equal("+0.29", Lapin.Drawing.Standards.FormatLevel(0.285, 2, false));
+        Assert.Equal("−0.29", Lapin.Drawing.Standards.FormatLevel(-0.285, 2, false));
+        Assert.Equal("0.3°", DimensionKinds.FormatAngle(0.25));
+        Assert.Equal("0.29°", DimensionKinds.FormatAngle(0.285, 2));
+
+        // Drawn: the same lengths, one measured left to right from 10 m, one right to left towards −3 m, write alike.
+        var f = F();
+        var view = "plan:" + f.Storey;
+        f.Run("drafting.addDimension", new JsonObject { ["viewId"] = view, ["a"] = new JsonArray(10.0, 0), ["b"] = new JsonArray(10.285, 0), ["at"] = new JsonArray(10, 1) });
+        f.Run("drafting.addDimension", new JsonObject { ["viewId"] = view, ["a"] = new JsonArray(-2.715, 3), ["b"] = new JsonArray(-3.0, 3), ["at"] = new JsonArray(-3, 4) });
+        f.Run("standards.set", new JsonObject { ["kind"] = "dim", ["entry"] = new JsonObject { ["id"] = "standard", ["unit"] = "m", ["precision"] = 2 } });
+        var texts = Texts(Draw(f, view));
+        Assert.Equal(2, texts.Count(t => t == "0.29"));
+        Assert.DoesNotContain("0.28", texts);
+    }
+
+    [Fact]
     public void Levels_take_the_project_s_decimals_and_trailing_zeros()
     {
         // Follow-up to forum #81: 2 decimals kept +3.00, suppressed +3; 3 decimals +3.150, suppressed +3.15; a true minus below ±0.

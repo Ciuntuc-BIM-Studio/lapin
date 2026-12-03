@@ -398,7 +398,7 @@ public static class Rooms
     /// </summary>
     public static string FormatArea(double m2, string units, double? step = null) => AreaRounding.Text(m2, step, units);
 
-    static string FormatLength(double m, string units) => units is "ft-in" or "in" ? Standards.FormatImperial(m, units == "ft-in", 2) : m.ToString("0.00", CultureInfo.InvariantCulture) + " m";
+    static string FormatLength(double m, string units) => units is "ft-in" or "in" ? Standards.FormatImperial(m, units == "ft-in", 2) : Standards.FormatFixed(m, 2) + " m";
 
     /// <summary>What a stamp's template can read of a room besides its attributes: {area}, {grossArea}, {perimeter}, {height}, {volume}; the area, perimeter and volume to its finishes.</summary>
     public static Dictionary<string, string> Values(Entity room, Outline o, IModelView m, string units, double? areaStep = null)

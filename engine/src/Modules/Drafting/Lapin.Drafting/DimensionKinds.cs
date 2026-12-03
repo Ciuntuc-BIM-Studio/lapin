@@ -38,7 +38,7 @@ public static class DimensionKinds
     /// </summary>
     public static (string First, string Second) CoordinateText(IModelView m, Vec2 p, string? system, string unit = "m")
     {
-        string F(double v) => Standards.IsImperial(unit) ? Standards.FormatImperial(v, unit == "ft-in", 2) : v.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+        string F(double v) => Standards.IsImperial(unit) ? Standards.FormatImperial(v, unit == "ft-in", 2) : Standards.FormatFixed(v, 3);
         switch (system)
         {
             case "map" when Location.Survey(m) != null:
@@ -184,8 +184,8 @@ public static class DimensionKinds
     {
         if (double.IsInfinity(ratio)) return "∞";
         var f = format == "auto" ? (ratio < 0.15 ? "%" : "deg") : format;
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
-        string N(double v, string usual) => v.ToString(precision >= 0 ? "F" + Math.Min(precision, 6) : usual, inv);
+        // Half up on the written digit, as lengths (issue #180, decision 996): "0.0" one decimal, "0.#" up to one.
+        string N(double v, string usual) => precision >= 0 ? Standards.FormatFixed(v, precision) : usual == "0.#" ? Standards.TrimZeros(Standards.FormatFixed(v, 1)) : Standards.FormatFixed(v, 1);
         return f switch
         {
             "deg" => $"{N(Math.Atan(ratio) * 180 / Math.PI, "0.0")}°",
@@ -196,7 +196,7 @@ public static class DimensionKinds
 
     /// <summary>An angle as written: the style's <paramref name="precision"/> (0–6 decimals) when it gives one, else (−1) up to one decimal, as before.</summary>
     public static string FormatAngle(double degrees, int precision = -1) =>
-        degrees.ToString(precision >= 0 ? "F" + Math.Min(precision, 6) : "0.#", System.Globalization.CultureInfo.InvariantCulture) + "°";
+        (precision >= 0 ? Standards.FormatFixed(degrees, precision) : Standards.TrimZeros(Standards.FormatFixed(degrees, 1))) + "°";
 
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
