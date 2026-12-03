@@ -131,6 +131,17 @@ public class ProtocolBytesTests
     }
 
     [Fact]
+    public void A_report_carries_the_graphics_diagnostics_when_given_an_object()
+    {
+        var p = new JsonObject { ["kind"] = "bug", ["title"] = "Slow", ["description"] = "Lags on Wayland" };
+        Assert.Null(SupportReport.Body(p, "1", "desktop", "linux")["context"]!["graphics"]);
+        p["graphics"] = "not an object";
+        Assert.Null(SupportReport.Body(p, "1", "desktop", "linux")["context"]!["graphics"]);
+        p["graphics"] = new JsonObject { ["gl"] = new JsonObject { ["renderer"] = "llvmpipe", ["software"] = true } };
+        Assert.Equal("""{"gl":{"renderer":"llvmpipe","software":true}}""", SupportReport.Body(p, "1", "desktop", "linux")["context"]!["graphics"]!.ToJsonString());
+    }
+
+    [Fact]
     public void A_report_carries_a_reply_contact_only_when_asked_and_only_a_key_id()
     {
         var p = new JsonObject { ["kind"] = "bug", ["title"] = "Roofs", ["description"] = "Gaps" };

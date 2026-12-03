@@ -20,14 +20,14 @@ The **?** button next to Ask Me opens the help menu:
 
 - **Ask Lapin…** opens Ask Me.
 - **User guide** opens this guide, in the interface's language.
-- **Report an issue…** tells us what went wrong, or sends an idea or a question. Say what happened and what you expected, and add a screenshot if it helps. The app's version and its last error messages go with the report.
+- **Report an issue…** tells us what went wrong, or sends an idea or a question. Say what happened and what you expected, and add a screenshot if it helps. The app's version, its last error messages and what draws Lapin on your computer (the graphics card and its driver, the screen's scale, and in the desktop app the system and its web view) go with the report.
 - **Messages…** shows the replies to your reports. It appears once you have asked for a reply.
 - **Forum** opens Lapin's forum (forum.lapinbim.com), where users and fans talk, show their work and help each other. The forum is in English, but you can write in your own language.
 - **Ask on the forum…** opens a new topic on the forum, in Lapin's category, with the app's version filled in below your text. Nothing else about your computer or your project goes with it. You sign in on the forum and post the topic there.
 - **Community (Skool)** is where the courses and the team's other material are.
 - **Connect an AI agent…** (desktop app only) gives the commands that connect Claude Code, Claude Desktop, Gemini CLI or another MCP client to the open Lapin: see [Connect an AI agent](mcp.md).
 - **Check for updates…** is in the desktop app only.
-- **About Lapin…** shows the version, the licence, a link to the source code, and what helpware means.
+- **About Lapin…** shows the version, the licence, a link to the source code, and what helpware means. Under **Graphics and system** it shows what draws Lapin on this computer: the graphics card and its driver, whether the drawing is done in software (by the processor, with no graphics card: much slower), the screen's scale and, in the desktop app, the system and the web view the window draws in. On Linux it adds the session (Wayland or X11), the desktop and the WebKitGTK switches that are set. **Copy** copies all of it as text. Paste it into your report or forum post when Lapin is slow or draws wrongly, especially on Linux: it often shows the cause at once.
 
   ![About Lapin](shots/about.webp)
 - **English · Română · Español · Deutsch · Français · Dansk · Italiano · Polski · Português · ພາສາລາວ** chooses the interface's language. Your choice is remembered on this computer. This guide is in the first nine (in Lao it opens in English), and **User guide** opens it in the one you chose; the menu at the top of each page of the guide switches it to another.

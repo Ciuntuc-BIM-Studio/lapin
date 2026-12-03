@@ -61,6 +61,8 @@ export const UK: Record<string, string> = {
   "Pile type": "Тип палі",
   "Length (own)": "Довжина (власна)",
   "Into the footing": "У фундамент",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Графіка і система", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Що відмальовує Lapin на цьому комп'ютері. Скопіюйте це у звіт або issue про повільну роботу чи проблеми з відображенням.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Розмірні стилі", "Text and value": "Текст і значення", "Arrows and extension lines": "Стрілки й виносні лінії", "Values that do not fit": "Значення, що не вміщуються", "More info": "Докладніше", "Less": "Згорнути", "Back to Materials": "Назад до Матеріалів", "Back to Drafting standards": "Назад до Стандартів оформлення", "Pick a style to change it; point at a label for what it does.": "Виберіть стиль, щоб змінити його; наведіть на підпис, щоб побачити, що він робить.",
   // Polylines with arc sides (forum topic 344, decision 998)

@@ -61,6 +61,8 @@ export const IT: Record<string, string> = {
   "Pile type": "Tipo di palo",
   "Length (own)": "Lunghezza (propria)",
   "Into the footing": "Nella fondazione",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Grafica e sistema", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Ciò che disegna Lapin su questo computer. Copialo in una segnalazione o in una issue su lentezza o problemi di visualizzazione.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Stili di quota", "Text and value": "Testo e valore", "Arrows and extension lines": "Frecce e linee di richiamo", "Values that do not fit": "Valori che non ci stanno", "More info": "Più info", "Less": "Meno", "Back to Materials": "Torna a Materiali", "Back to Drafting standards": "Torna a Standard di disegno", "Pick a style to change it; point at a label for what it does.": "Scegli uno stile per modificarlo; passa su un’etichetta per vedere cosa fa.",
   // Polylines with arc sides (forum topic 344, decision 998)

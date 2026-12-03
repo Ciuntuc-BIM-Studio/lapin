@@ -14311,6 +14311,7 @@ export const scenes = [
       await t.page.getByRole('menuitem', { name: 'About Lapin…' }).click();
       await t.wait(200);
       t.expect(await t.page.getByText('Helpware', { exact: true }).count() > 0, 'About Lapin says what helpware means');
+      t.expect(await t.page.locator('.dialog.about .about-diag').count() === 1, 'About Lapin shows the graphics and system, to copy into a report (issue #183)');
       await t.shot('about', { of: '.dialog.about', pad: 0 });
       // The report form with a reply asked for (decision 177): the nickname and what is kept. Nothing is sent: the form is cancelled.
       await t.keys('Escape');

@@ -29,6 +29,8 @@ public static class SupportReport
             {
                 ["version"] = $"lapin-pro {version}", ["url"] = url, ["userAgent"] = userAgent,
                 ["screen"] = (string?)p["screen"], ["errors"] = p["errors"]?.DeepClone() ?? new JsonArray(),
+                // What renders Lapin (issue #183): the graphics chip, software rendering, the webview, the Linux session.
+                ["graphics"] = p["graphics"] is JsonObject g ? g.DeepClone() : null,
             },
         };
     }

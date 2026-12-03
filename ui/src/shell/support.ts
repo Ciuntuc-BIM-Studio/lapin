@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { notify } from '../app/store';
 import { engine, engineInBrowser, useSession } from '../engine/session';
 import { type Lang, useLang } from '../i18n';
+import { collectDiagnostics } from '../app/diagnostics';
 
 /** The app's last errors, newest last (at most 20). */
 export const RECENT: string[] = [];
@@ -120,12 +121,14 @@ export function reportParams(f: ReportForm, errors: string[], screen: string, co
 }
 
 /**
- * Send a report; its number back. The desktop's engine posts it; in the
+ * Send a report, with the graphics diagnostics (diagnostics.ts); its number back. The desktop's engine posts it; in the
  * browser the engine hands back the same body (a worker cannot wait for the
  * network inside a call) and the page posts it.
  */
 export async function sendReport(params: Record<string, unknown>, post: typeof fetch = fetch): Promise<number> {
-  const r = await engine.call<{ number?: number; send?: unknown }>('support.report', { ...params, userAgent: navigator.userAgent });
+  // What renders Lapin (issue #183): the graphics chip, software rendering, the webview and, on Linux, the session.
+  const graphics = params.graphics ?? (await collectDiagnostics().catch(() => undefined));
+  const r = await engine.call<{ number?: number; send?: unknown }>('support.report', { ...params, userAgent: navigator.userAgent, graphics });
   if (r.send === undefined) return r.number ?? 0;
   let res: Response;
   try {

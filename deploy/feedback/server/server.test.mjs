@@ -52,6 +52,14 @@ describe('the feedback service', () => {
     assert.equal(kept.visitor, 'local');
   });
 
+  it("keeps a report's graphics diagnostics, cleaned: two levels, plain values only", async () => {
+    const graphics = { where: 'desktop', devicePixelRatio: 2, gl: { renderer: 'llvmpipe', software: true, deep: { no: 1 } }, system: { os: 'linux', sessionType: 'wayland' }, list: [1] };
+    const r = await post('', report({ context: { version: 'lapin-pro 1', graphics } }));
+    assert.equal(r.status, 201);
+    const kept = await findReport(dataDir, r.body.number);
+    assert.deepEqual(kept.context.graphics, { where: 'desktop', devicePixelRatio: 2, gl: { renderer: 'llvmpipe', software: true }, system: { os: 'linux', sessionType: 'wayland' } });
+  });
+
   it('keeps a report with a contact: its nickname, its key id and an empty thread; never the secret', async () => {
     const r = await post('', report({ title: 'Roof gaps', contact: { nickname: ' Ana\u0007 B ', keyId } }));
     assert.equal(r.status, 201);

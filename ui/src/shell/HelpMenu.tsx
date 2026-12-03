@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { HelpCircle, X } from 'lucide-react';
+import { Copy, HelpCircle, X } from 'lucide-react';
 import { notify } from '../app/store';
 import { useSession } from '../engine/session';
 import { RECENT, openForumTopic, openLink, reportParams, sendReport, useReportRequest, type ReportStart } from './support';
@@ -18,6 +18,7 @@ import { useDialogFocus, useEscapeClose } from './dialogFocus';
 import { isGuest } from '../engine/share';
 import { isDesktop } from '../engine/files';
 import { checkForUpdates } from '../app/updates';
+import { collectDiagnostics, diagnosticsText } from '../app/diagnostics';
 import { LANGUAGES, setLang, useLang } from '../i18n';
 import { BunnyIcon } from '../icons';
 import { modules, productInfo, replacements } from '../platform/modules';
@@ -202,6 +203,28 @@ function Replaced({ overrides }: { overrides?: { kind: string; name: string; mod
   );
 }
 
+/**
+ * What renders Lapin here (issue #183): the graphics chip, software rendering, the webview and, on Linux, the session,
+ * with Copy to paste it into a report or an issue (diagnostics.ts; reports carry it too).
+ */
+function GraphicsInfo({ version }: { version?: string }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void collectDiagnostics().then((d) => { if (live) setText(`Lapin ${version ?? ''}\n${diagnosticsText(d)}`); }, () => { if (live) setText(''); });
+    return () => { live = false; };
+  }, [version]);
+  const copy = () => { if (text) void navigator.clipboard?.writeText(text).then(() => notify('Copied.'), () => notify('Select it and copy it by hand.')); };
+  return (
+    <>
+      <h4>Graphics and system</h4>
+      <p className="muted small">What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.</p>
+      <pre className="about-diag" data-no-i18n>{text ?? '…'}</pre>
+      <button type="button" className="btn" disabled={!text} onClick={copy}><Copy size={13} /> Copy</button>
+    </>
+  );
+}
+
 function AboutDialog({ version, overrides, onClose }: { version?: string; overrides?: { kind: string; name: string; module: string }[]; onClose: () => void }) {
   const focus = useDialogFocus<HTMLDivElement>();
   useEscapeClose(onClose);
@@ -222,6 +245,7 @@ function AboutDialog({ version, overrides, onClose }: { version?: string; overri
           <p>If Lapin helps you in any way, we encourage you, without obliging you, to help anyone who needs help, in any way you can: your time, your skills, a hand to someone nearby, a gift to people or a cause you trust.</p>
           <p className="muted small">Lapin asks nothing for itself and takes no donations. This is a request, not a condition of the licence.</p>
           <Replaced overrides={overrides} />
+          <GraphicsInfo version={version} />
         </div>
       </div>
     </div>

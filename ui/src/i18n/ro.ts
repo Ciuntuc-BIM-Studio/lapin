@@ -59,6 +59,8 @@ export const RO: Record<string, string> = {
   "Pile type": "Tip de piloț",
   "Length (own)": "Lungime (proprie)",
   "Into the footing": "În fundație",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Grafică și sistem", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Ce desenează Lapin pe acest calculator. Copiază-l într-un raport sau o problemă despre lentoare ori afișare greșită.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Stiluri de cotare", "Text and value": "Text și valoare", "Arrows and extension lines": "Săgeți și linii ajutătoare", "Values that do not fit": "Valori care nu încap", "More info": "Mai multe", "Less": "Mai puțin", "Back to Materials": "Înapoi la Materiale", "Back to Drafting standards": "Înapoi la Standarde de desen", "Pick a style to change it; point at a label for what it does.": "Alege un stil ca să-l schimbi; ține cursorul pe o etichetă ca să vezi ce face.",
   // Polylines with arc sides (forum topic 344, decision 998)

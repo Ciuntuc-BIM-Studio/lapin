@@ -69,6 +69,8 @@ export const LT: Record<string, string> = {
   "Pile type": "Polio tipas",
   "Length (own)": "Ilgis (savas)",
   "Into the footing": "Į pamatą",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Grafika ir sistema", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Kas piešia Lapin šiame kompiuteryje. Nukopijuokite tai į pranešimą ar problemą apie lėtumą arba rodymo klaidas.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Matmenų stiliai", "Text and value": "Tekstas ir reikšmė", "Arrows and extension lines": "Rodyklės ir iškėlimo linijos", "Values that do not fit": "Netelpančios reikšmės", "More info": "Daugiau informacijos", "Less": "Mažiau", "Back to Materials": "Atgal į medžiagas", "Back to Drafting standards": "Atgal į braižymo standartus", "Pick a style to change it; point at a label for what it does.": "Pasirinkite stilių, kad jį pakeistumėte; užveskite ant etiketės, kad pamatytumėte, ką ji daro.",
   // Polylines with arc sides (forum topic 344, decision 998)

@@ -883,6 +883,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .about-name { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--accent); }
 .about-name b { color: var(--ink); }
 .dialog.about button.link { color: var(--accent); }
+.about-diag { margin: 0 0 8px; padding: 8px; max-height: 180px; overflow: auto; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; background: var(--panel-2, rgba(127, 127, 127, 0.08)); border-radius: 4px; user-select: text; }
 /* Replies to reports: the form's opt-in, the help menu's badge, Help → Messages. */
 .report .reply-note { margin: 0; }
 .badge { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 6px; border-radius: 8px; background: var(--accent); color: var(--panel); font-size: 10px; line-height: 16px; text-align: center; font-weight: 600; }

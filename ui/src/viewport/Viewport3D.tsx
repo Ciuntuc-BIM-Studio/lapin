@@ -49,6 +49,7 @@ import { finished, progressOf, readout, setRenderSettings, setRendering, toggleR
 import { projectTitle, saveFile } from '../engine/files';
 import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
+import { setViewportGl } from '../app/diagnostics';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
 import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
@@ -746,6 +747,8 @@ export function Viewport3D() {
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setClearColor(CLEAR[currentViewTheme()]);
     rendererRef.current = renderer;
+    // Help → About and reports read the graphics from this context rather than making one of their own (diagnostics.ts).
+    setViewportGl(renderer.getContext());
     // The room metals and glossy faces reflect (materialLook.ts), made once.
     reflections(renderer);
     el.appendChild(renderer.domElement);
@@ -2294,6 +2297,7 @@ export function Viewport3D() {
       vegetation.current = null;
       scene.current = null;
       rendererRef.current = null;
+      setViewportGl(null);
       renderer.dispose();
       renderer.forceContextLoss();
       el.removeChild(renderer.domElement);

@@ -61,6 +61,8 @@ export const ES: Record<string, string> = {
   "Pile type": "Tipo de pilote",
   "Length (own)": "Longitud (propia)",
   "Into the footing": "Dentro de la zapata",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Gráficos y sistema", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Lo que dibuja Lapin en este ordenador. Cópialo en un informe o una incidencia sobre lentitud o problemas de visualización.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Estilos de cota", "Text and value": "Texto y valor", "Arrows and extension lines": "Flechas y líneas auxiliares", "Values that do not fit": "Valores que no caben", "More info": "Más información", "Less": "Menos", "Back to Materials": "Volver a Materiales", "Back to Drafting standards": "Volver a Normas de dibujo", "Pick a style to change it; point at a label for what it does.": "Elige un estilo para cambiarlo; señala una etiqueta para ver qué hace.",
   // Polylines with arc sides (forum topic 344, decision 998)

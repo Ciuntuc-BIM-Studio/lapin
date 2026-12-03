@@ -61,6 +61,8 @@ export const FR: Record<string, string> = {
   "Pile type": "Type de pieu",
   "Length (own)": "Longueur (propre)",
   "Into the footing": "Dans la semelle",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Graphismes et système", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Ce qui dessine Lapin sur cet ordinateur. Copiez-le dans un rapport ou un ticket sur une lenteur ou un problème d'affichage.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Styles de cote", "Text and value": "Texte et valeur", "Arrows and extension lines": "Flèches et lignes d’attache", "Values that do not fit": "Valeurs qui ne tiennent pas", "More info": "Plus d’infos", "Less": "Moins", "Back to Materials": "Retour à Matériaux", "Back to Drafting standards": "Retour à Normes de dessin", "Pick a style to change it; point at a label for what it does.": "Choisissez un style pour le modifier ; survolez une étiquette pour voir ce qu’elle fait.",
   // Polylines with arc sides (forum topic 344, decision 998)

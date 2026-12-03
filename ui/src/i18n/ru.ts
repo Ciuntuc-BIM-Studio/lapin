@@ -61,6 +61,8 @@ export const RU: Record<string, string> = {
   "Pile type": "Тип сваи",
   "Length (own)": "Длина (своя)",
   "Into the footing": "В фундамент",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Графика и система", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Что отрисовывает Lapin на этом компьютере. Скопируйте это в отчёт или issue о медленной работе или проблемах отображения.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Размерные стили", "Text and value": "Текст и значение", "Arrows and extension lines": "Стрелки и выносные линии", "Values that do not fit": "Значения, которые не помещаются", "More info": "Подробнее", "Less": "Свернуть", "Back to Materials": "Назад к Материалам", "Back to Drafting standards": "Назад к Стандартам оформления", "Pick a style to change it; point at a label for what it does.": "Выберите стиль, чтобы изменить его; наведите на подпись, чтобы увидеть, что она делает.",
   // Polylines with arc sides (forum topic 344, decision 998)

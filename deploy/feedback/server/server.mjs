@@ -52,6 +52,24 @@ const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 /** A nickname: one line, no control characters, at most MAX_NICKNAME characters; '' when none. */
 export const cleanNickname = (v) => clip(typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ') : '', MAX_NICKNAME);
 
+/**
+ * A report's graphics diagnostics (the app's diagnostics.ts, issue #183): an object of at most two levels, at most 40
+ * keys a level, keeping strings (clipped to 300), finite numbers and booleans; anything else left out. Undefined when none.
+ */
+export const cleanGraphics = (v, depth = 0) => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const out = {};
+  for (const [k, x] of Object.entries(v).slice(0, 40)) {
+    const key = clip(k, 60);
+    if (!key) continue;
+    if (typeof x === 'string') out[key] = clip(x, 300);
+    else if (typeof x === 'number' && Number.isFinite(x)) out[key] = x;
+    else if (typeof x === 'boolean') out[key] = x;
+    else if (depth < 1) { const o = cleanGraphics(x, depth + 1); if (o) out[key] = o; }
+  }
+  return Object.keys(out).length ? out : undefined;
+};
+
 /** Whether the bytes are what the data URL claims: a PNG or a JPEG. */
 const isImage = (bytes, type) => (type === 'png'
   ? bytes.length > 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
@@ -146,6 +164,7 @@ export function feedbackService(options = {}) {
       context: {
         version: clip(ctx.version, 80), url: clip(ctx.url, 300), userAgent: clip(ctx.userAgent, 300), screen: clip(ctx.screen, 40),
         errors: Array.isArray(ctx.errors) ? ctx.errors.slice(-20).map((e) => clip(e, 400)).filter(Boolean) : [],
+        graphics: cleanGraphics(ctx.graphics),
       },
       visitor,
       thread: contact

@@ -61,6 +61,8 @@ export const ZH: Record<string, string> = {
   "Pile type": "桩类型",
   "Length (own)": "长度(自身)",
   "Into the footing": "伸入基础",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "图形与系统", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "在这台电脑上绘制 Lapin 的是什么。将其复制到关于卡顿或显示问题的报告或 issue 中。",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "尺寸样式", "Text and value": "文字与数值", "Arrows and extension lines": "箭头与尺寸界线", "Values that do not fit": "放不下的数值", "More info": "更多信息", "Less": "收起", "Back to Materials": "返回材料", "Back to Drafting standards": "返回绘图标准", "Pick a style to change it; point at a label for what it does.": "选择一个样式来修改；指向标签可查看其作用。",
   // Polylines with arc sides (forum topic 344, decision 998)

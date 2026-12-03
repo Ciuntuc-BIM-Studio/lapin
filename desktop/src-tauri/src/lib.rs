@@ -339,6 +339,94 @@ fn open_path(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// What renders Lapin, as only the shell knows it (Help → About and in-app reports; issue #183, a slow view in a Wayland
+/// session): the system, the webview engine and its version, and on Linux the distribution, the session (Wayland or X11),
+/// the desktop and the WebKitGTK / Mesa switches set. Read from the environment and a small file: cheap.
+#[derive(serde::Serialize, Debug, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+struct SystemInfo {
+    os: String,
+    arch: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    distro: Option<String>,
+    webview: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    webview_version: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    desktop: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    wayland_display: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    x11_display: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    webkit_disable_dmabuf_renderer: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    webkit_disable_compositing_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    gdk_backend: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    libgl_always_software: Option<String>,
+}
+
+/// The webview engine the shell draws in on an OS (wry's).
+fn webview_of(os: &str) -> &'static str {
+    match os {
+        "linux" => "WebKitGTK",
+        "windows" => "WebView2",
+        "macos" => "WKWebView",
+        _ => "webview",
+    }
+}
+
+/// A distribution's name from /etc/os-release: its PRETTY_NAME, else its NAME, unquoted.
+fn os_release_name(text: &str) -> Option<String> {
+    let field = |key: &str| text.lines().find_map(|l| l.strip_prefix(key).and_then(|v| v.strip_prefix('=')))
+        .map(|v| v.trim().trim_matches(|c| c == '"' || c == '\'').to_string())
+        .filter(|v| !v.is_empty());
+    field("PRETTY_NAME").or_else(|| field("NAME"))
+}
+
+/// The system info for an OS, from its environment (`env` gives a set, non-empty variable), its os-release text and
+/// the webview's version; the session, desktop and switches on Linux only.
+fn system_info_from(os: &str, arch: &str, env: impl Fn(&str) -> Option<String>, os_release: Option<&str>, webview_version: Option<String>) -> SystemInfo {
+    let mut info = SystemInfo { os: os.to_string(), arch: arch.to_string(), webview: webview_of(os).to_string(), webview_version, ..Default::default() };
+    if os == "linux" {
+        info.distro = os_release.and_then(os_release_name);
+        info.wayland_display = Some(env("WAYLAND_DISPLAY").is_some());
+        info.x11_display = Some(env("DISPLAY").is_some());
+        // XDG_SESSION_TYPE is missing in some sessions (started by hand, some display managers): then the display set says.
+        info.session_type = env("XDG_SESSION_TYPE").or_else(|| match (info.wayland_display, info.x11_display) {
+            (Some(true), _) => Some("wayland".into()),
+            (_, Some(true)) => Some("x11".into()),
+            _ => None,
+        });
+        info.desktop = env("XDG_CURRENT_DESKTOP");
+        info.webkit_disable_dmabuf_renderer = env("WEBKIT_DISABLE_DMABUF_RENDERER");
+        info.webkit_disable_compositing_mode = env("WEBKIT_DISABLE_COMPOSITING_MODE");
+        info.gdk_backend = env("GDK_BACKEND");
+        info.libgl_always_software = env("LIBGL_ALWAYS_SOFTWARE");
+    }
+    info
+}
+
+#[tauri::command]
+fn system_info() -> SystemInfo {
+    let os_release = if cfg!(target_os = "linux") {
+        std::fs::read_to_string("/etc/os-release").or_else(|_| std::fs::read_to_string("/usr/lib/os-release")).ok()
+    } else {
+        None
+    };
+    system_info_from(
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        |k| std::env::var(k).ok().filter(|v| !v.is_empty()),
+        os_release.as_deref(),
+        tauri::webview_version().ok(),
+    )
+}
+
 /// Stop the engine for good, before an update is installed (the app restarts after it).
 #[tauri::command]
 fn stop_engine(engine: State<'_, Arc<Engine>>) {
@@ -837,7 +925,7 @@ pub fn run() {
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, mcp_script_path, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
+        .invoke_handler(tauri::generate_handler![engine_url, mcp_script_path, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
         .setup({
             let engine = engine.clone();
             move |app| {
@@ -873,8 +961,40 @@ mod tests {
     use super::{
         secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
-        write_atomic, Engine, PROJECT_FILES,
+        os_release_name, system_info_from, write_atomic, Engine, PROJECT_FILES,
     };
+
+    #[test]
+    fn system_info_reads_the_linux_session_and_switches_and_nothing_of_them_elsewhere() {
+        let env = |k: &str| match k {
+            "WAYLAND_DISPLAY" => Some("wayland-1".to_string()),
+            "XDG_CURRENT_DESKTOP" => Some("COSMIC".to_string()),
+            "WEBKIT_DISABLE_DMABUF_RENDERER" => Some("1".to_string()),
+            _ => None,
+        };
+        let release = "NAME=\"Pop!_OS\"\nPRETTY_NAME=\"Pop!_OS 24.04 LTS\"\n";
+        let linux = system_info_from("linux", "x86_64", env, Some(release), Some("2.48.1".into()));
+        assert_eq!(linux.webview, "WebKitGTK");
+        assert_eq!(linux.webview_version.as_deref(), Some("2.48.1"));
+        assert_eq!(linux.distro.as_deref(), Some("Pop!_OS 24.04 LTS"));
+        // No XDG_SESSION_TYPE: the Wayland display set says it.
+        assert_eq!(linux.session_type.as_deref(), Some("wayland"));
+        assert_eq!(linux.desktop.as_deref(), Some("COSMIC"));
+        assert_eq!((linux.wayland_display, linux.x11_display), (Some(true), Some(false)));
+        assert_eq!(linux.webkit_disable_dmabuf_renderer.as_deref(), Some("1"));
+        assert_eq!(linux.webkit_disable_compositing_mode, None);
+        let json = serde_json::to_value(&linux).unwrap();
+        assert_eq!(json["sessionType"], "wayland");
+        assert!(json.get("webkitDisableCompositingMode").is_none());
+
+        let x11 = system_info_from("linux", "x86_64", |k| (k == "XDG_SESSION_TYPE").then(|| "x11".to_string()), None, None);
+        assert_eq!((x11.session_type.as_deref(), x11.distro), (Some("x11"), None));
+
+        let mac = system_info_from("macos", "aarch64", env, None, Some("21621".into()));
+        assert_eq!((mac.webview.as_str(), mac.session_type, mac.desktop, mac.wayland_display), ("WKWebView", None, None, None));
+        assert_eq!(system_info_from("windows", "x86_64", |_| None, None, None).webview, "WebView2");
+        assert_eq!(os_release_name("NAME=Ubuntu\n"), Some("Ubuntu".into()));
+    }
 
     #[test]
     fn opens_folders_and_documents_only_never_programs() {

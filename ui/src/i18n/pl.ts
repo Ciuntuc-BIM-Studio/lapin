@@ -61,6 +61,8 @@ export const PL: Record<string, string> = {
   "Pile type": "Typ pala",
   "Length (own)": "Długość (własna)",
   "Into the footing": "W fundament",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Grafika i system", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Co rysuje Lapin na tym komputerze. Skopiuj to do zgłoszenia lub issue o spowolnieniu albo problemach z wyświetlaniem.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Style wymiarów", "Text and value": "Tekst i wartość", "Arrows and extension lines": "Groty i linie pomocnicze", "Values that do not fit": "Wartości, które się nie mieszczą", "More info": "Więcej informacji", "Less": "Mniej", "Back to Materials": "Wróć do Materiałów", "Back to Drafting standards": "Wróć do Standardów rysunkowych", "Pick a style to change it; point at a label for what it does.": "Wybierz styl, aby go zmienić; wskaż etykietę, aby zobaczyć, co robi.",
   // Polylines with arc sides (forum topic 344, decision 998)

@@ -59,6 +59,8 @@ export const SV: Record<string, string> = {
   "Pile type": "Påltyp",
   "Length (own)": "Längd (egen)",
   "Into the footing": "In i fundamentet",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "Grafik och system", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "Vad som ritar Lapin på den här datorn. Kopiera det till en rapport eller ett ärende om långsamhet eller visningsfel.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Måttstilar", "Text and value": "Text och värde", "Arrows and extension lines": "Pilar och hjälplinjer", "Values that do not fit": "Värden som inte får plats", "More info": "Mer info", "Less": "Mindre", "Back to Materials": "Tillbaka till Material", "Back to Drafting standards": "Tillbaka till Ritningsstandarder", "Pick a style to change it; point at a label for what it does.": "Välj en stil för att ändra den; peka på en etikett för att se vad den gör.",
   // Polylines with arc sides (forum topic 344, decision 998)

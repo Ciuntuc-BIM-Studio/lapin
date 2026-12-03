@@ -20,14 +20,14 @@ Butonul **?** de lângă Ask Me deschide meniul de ajutor:
 
 - **Întreabă Lapin…** deschide Ask Me.
 - **Ghidul utilizatorului** deschide acest ghid, în limba interfeței.
-- **Raportează o problemă…** ne spune ce n-a mers, sau ne trimite o idee ori o întrebare. Spune ce s-a întâmplat și ce te așteptai, și adaugă o captură de ecran dacă ajută. Versiunea aplicației și ultimele ei mesaje de eroare pleacă împreună cu raportul.
+- **Raportează o problemă…** ne spune ce n-a mers, sau ne trimite o idee ori o întrebare. Spune ce s-a întâmplat și ce te așteptai, și adaugă o captură de ecran dacă ajută. Versiunea aplicației, ultimele ei mesaje de eroare și ce desenează Lapin pe calculatorul tău (placa grafică și driverul ei, scara ecranului, iar în aplicația desktop sistemul și vizualizatorul web) pleacă împreună cu raportul.
 - **Mesaje…** arată răspunsurile la rapoartele tale. Apare după ce ai cerut prima dată un răspuns.
 - **Forum** deschide forumul Lapin (forum.lapinbim.com), unde utilizatorii și fanii vorbesc, își arată lucrările și se ajută între ei. Forumul e în engleză, dar poți scrie în limba ta.
 - **Întreabă pe forum…** deschide un subiect nou pe forum, în categoria Lapin, cu versiunea aplicației trecută sub textul tău. Nimic altceva despre calculatorul sau proiectul tău nu pleacă odată cu el. Te autentifici pe forum și publici subiectul acolo.
 - **Comunitatea (Skool)** e locul cursurilor și al celorlalte materiale ale echipei.
 - **Conectează un agent AI…** (doar în aplicația desktop) dă comenzile care leagă Claude Code, Claude Desktop, Gemini CLI sau alt client MCP de Lapin-ul deschis: vezi [Conectează un agent AI](mcp.md).
 - **Caută actualizări…** există doar în aplicația desktop.
-- **Despre Lapin…** arată versiunea, licența, un link spre codul sursă și ce înseamnă helpware.
+- **Despre Lapin…** arată versiunea, licența, un link spre codul sursă și ce înseamnă helpware. La **Grafică și sistem** arată ce desenează Lapin pe acest calculator: placa grafică și driverul ei, dacă desenul se face în software (de procesor, fără placa grafică: mult mai încet), scara ecranului și, în aplicația desktop, sistemul și vizualizatorul web în care se desenează fereastra. Pe Linux adaugă sesiunea (Wayland sau X11), mediul desktop și comutatoarele WebKitGTK setate. **Copiază** copiază totul ca text. Lipește-l în raport sau în postarea de pe forum când Lapin merge greu sau desenează greșit, mai ales pe Linux: de multe ori arată cauza imediat.
 
   ![Despre Lapin](shots/about.webp)
 - **English · Română · Español · Deutsch · Français · Dansk · Italiano · Polski · Português · ພາສາລາວ** alege limba interfeței. Alegerea ta se ține minte pe acest calculator. Ghidul e în primele nouă (în laoțiană se deschide în engleză), iar **Ghidul utilizatorului** îl deschide în limba aleasă; meniul din capul fiecărei pagini a ghidului îl trece în altă limbă.

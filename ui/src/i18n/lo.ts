@@ -61,6 +61,8 @@ export const LO: Record<string, string> = {
   "Pile type": "ຊະນິດເສົາເຂັມ",
   "Length (own)": "ຄວາມຍາວ (ຂອງມັນເອງ)",
   "Into the footing": "ເຂົ້າໃນຖານຮາກ",
+  // Graphics and system in About (issue #183)
+  "Graphics and system": "ກາຟິກ ແລະ ລະບົບ", "What draws Lapin on this computer. Copy it into a report or an issue about slowness or display problems.": "ສິ່ງທີ່ແຕ້ມ Lapin ໃນຄອມພິວເຕີນີ້. ສຳເນົາໄປໃສ່ລາຍງານ ຫຼື ບັນຫາ ກ່ຽວກັບຄວາມຊ້າ ຫຼື ບັນຫາການສະແດງຜົນ.",
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "ຮູບແບບຂະໜາດ", "Text and value": "ຂໍ້ຄວາມ ແລະ ຄ່າ", "Arrows and extension lines": "ລູກສອນ ແລະ ເສັ້ນຕໍ່", "Values that do not fit": "ຄ່າທີ່ບໍ່ພໍບ່ອນ", "More info": "ຂໍ້ມູນເພີ່ມເຕີມ", "Less": "ໜ້ອຍລົງ", "Back to Materials": "ກັບໄປວັດສະດຸ", "Back to Drafting standards": "ກັບໄປມາດຕະຖານການຂຽນແບບ", "Pick a style to change it; point at a label for what it does.": "ເລືອກຮູບແບບເພື່ອປ່ຽນມັນ; ຊີ້ໃສ່ປ້າຍເພື່ອເບິ່ງວ່າມັນເຮັດຫຍັງ.",
   // Polylines with arc sides (forum topic 344, decision 998)
