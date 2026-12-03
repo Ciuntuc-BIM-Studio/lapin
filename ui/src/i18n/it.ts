@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Incernierata",
+  "pile|Fixed": "Incastrata",
+  "Head in the footing": "Testa nella fondazione",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Come la testa del palo è tenuta nella fondazione: incernierata (compressione, piccole forze orizzontali) o incastrata (sfilamento, grandi forze orizzontali)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Quanto la testa di calcestruzzo integro entra nella fondazione; vuoto: il valore della norma per il collegamento",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Indicativo, secondo NP 123 9.4.4: una testa incernierata entra 5 cm nella fondazione, una incastrata 15 cm; puoi cambiarli.",
+  "A pile's head goes into its footing, not out of it.": "La testa di un palo entra nella sua fondazione, non ne esce.",
+  "How the head is held in the footing: the pile type's": "Come la testa è tenuta nella fondazione: secondo il tipo di palo",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Quanto la testa di calcestruzzo integro entra nella fondazione: il valore proprio del palo in Nella fondazione, altrimenti quello del tipo, altrimenti quello di NP 123 9.4.4 (indicativo: 5 cm incernierata, 15 cm incastrata)",
+  "Head embedded": "Testa inglobata",
+  "the pile's own": "del palo",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "L'ancoraggio minimo delle barre longitudinali del palo nella fondazione, a titolo informativo: Lapin non modella le armature dei pali",
+  "Bars into the footing:": "Barre nella fondazione:",
+  "by calculation": "da calcolo",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Un palo sotto nessuna fondazione è un vincolo a sé: la testa incernierata o incastrata secondo il tipo, sulla sua molla assiale E·A/L. Le molle date qui la sostituiscono; un palo sotto una fondazione dà invece la sua molla alla fondazione.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Una fondazione su pali poggia sulle molle assiali dei suoi pali; le molle date qui le sostituiscono.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Palo",
   "Pile cap": "Plinto su pali",

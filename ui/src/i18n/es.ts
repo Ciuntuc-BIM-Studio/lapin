@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Articulado",
+  "pile|Fixed": "Empotrado",
+  "Head in the footing": "Cabeza en la cimentación",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Cómo se sujeta la cabeza del pilote en la cimentación: articulada (compresión, fuerzas horizontales pequeñas) o empotrada (arranque, fuerzas horizontales grandes)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Cuánto entra la cabeza de hormigón sano en la cimentación; vacío: el valor de la norma para la unión",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Indicativo, según NP 123 9.4.4: una cabeza articulada entra 5 cm en la cimentación, una empotrada 15 cm; puedes cambiarlo.",
+  "A pile's head goes into its footing, not out of it.": "La cabeza de un pilote entra en su cimentación, no sale de ella.",
+  "How the head is held in the footing: the pile type's": "Cómo se sujeta la cabeza en la cimentación: según el tipo de pilote",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Cuánto entra la cabeza de hormigón sano en la cimentación: el valor propio del pilote en En la cimentación, si no el de su tipo, si no el de NP 123 9.4.4 (indicativo: 5 cm articulado, 15 cm empotrado)",
+  "Head embedded": "Cabeza embebida",
+  "the pile's own": "del pilote",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "El anclaje mínimo de las barras longitudinales del pilote en la cimentación, como información: Lapin no modela las armaduras de los pilotes",
+  "Bars into the footing:": "Barras en la cimentación:",
+  "by calculation": "por cálculo",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Un pilote bajo ninguna cimentación es un apoyo por sí mismo: su cabeza articulada o empotrada según su tipo, sobre su muelle axial E·A/L. Los muelles dados aquí lo sustituyen; un pilote bajo una cimentación da en cambio su muelle a la cimentación.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Una cimentación sobre pilotes se apoya en los muelles axiales de sus pilotes; los muelles dados aquí los sustituyen.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Pilote",
   "Pile cap": "Encepado",

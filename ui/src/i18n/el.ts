@@ -1,6 +1,23 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Αρθρωτή",
+  "pile|Fixed": "Πακτωμένη",
+  "Head in the footing": "Κεφαλή στο θεμέλιο",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Πώς συγκρατείται η κεφαλή του πασσάλου στο θεμέλιο: αρθρωτή (θλίψη, μικρές οριζόντιες δυνάμεις) ή πακτωμένη (εξόλκευση, μεγάλες οριζόντιες δυνάμεις)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Πόσο εισέρχεται η υγιής κεφαλή σκυροδέματος στο θεμέλιο· κενό: η τιμή του κανονισμού για τη σύνδεση",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Ενδεικτικά, κατά NP 123 9.4.4: μια αρθρωτή κεφαλή 5 cm μέσα στο θεμέλιο, μια πακτωμένη 15 cm· μπορείτε να τα αλλάξετε.",
+  "A pile's head goes into its footing, not out of it.": "Η κεφαλή ενός πασσάλου μπαίνει στο θεμέλιό του, δεν βγαίνει από αυτό.",
+  "How the head is held in the footing: the pile type's": "Πώς συγκρατείται η κεφαλή στο θεμέλιο: κατά τον τύπο πασσάλου",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Πόσο εισέρχεται η υγιής κεφαλή σκυροδέματος στο θεμέλιο: η δική του τιμή του πασσάλου στο Μέσα στο θεμέλιο, αλλιώς του τύπου του, αλλιώς κατά NP 123 9.4.4 (ενδεικτικά: 5 cm αρθρωτή, 15 cm πακτωμένη)",
+  "Head embedded": "Κεφαλή εγκιβωτισμένη",
+  "the pile's own": "του πασσάλου",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Η ελάχιστη αγκύρωση των διαμήκων ράβδων του πασσάλου στο θεμέλιο, για πληροφορία: το Lapin δεν μοντελοποιεί τον οπλισμό των πασσάλων",
+  "Bars into the footing:": "Ράβδοι μέσα στο θεμέλιο:",
+  "by calculation": "με υπολογισμό",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Ένας πάσσαλος κάτω από κανένα θεμέλιο είναι στήριξη από μόνος του: η κεφαλή αρθρωτή ή πακτωμένη κατά τον τύπο του, πάνω στο αξονικό ελατήριό του E·A/L. Ελατήρια που δίνονται εδώ το αντικαθιστούν· ένας πάσσαλος κάτω από θεμέλιο δίνει αντίθετα το ελατήριό του στο θεμέλιο.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Ένα θεμέλιο σε πασσάλους εδράζεται στα αξονικά ελατήρια των πασσάλων του· ελατήρια που δίνονται εδώ τα αντικαθιστούν.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Πάσσαλος",
   "Pile cap": "Κεφαλόδεσμος",

@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Przegubowe",
+  "pile|Fixed": "Utwierdzone",
+  "Head in the footing": "Głowica w fundamencie",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Jak głowica pala jest trzymana w fundamencie: przegubowo (ściskanie, małe siły poziome) lub utwierdzona (wyrywanie, duże siły poziome)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Jak głęboko nienaruszona betonowa głowica wchodzi w fundament; puste: wartość normy dla połączenia",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Orientacyjnie, wg NP 123 9.4.4: głowica przegubowa 5 cm w fundament, utwierdzona 15 cm; możesz to zmienić.",
+  "A pile's head goes into its footing, not out of it.": "Głowica pala wchodzi w jego fundament, nie wychodzi z niego.",
+  "How the head is held in the footing: the pile type's": "Jak głowica jest trzymana w fundamencie: według typu pala",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Jak głęboko nienaruszona betonowa głowica wchodzi w fundament: własna wartość pala w W fundament, inaczej jego typu, inaczej wg NP 123 9.4.4 (orientacyjnie: 5 cm przegubowo, 15 cm utwierdzona)",
+  "Head embedded": "Głowica zatopiona",
+  "the pile's own": "własna pala",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Minimalne zakotwienie prętów podłużnych pala w fundamencie, informacyjnie: Lapin nie modeluje zbrojenia pali",
+  "Bars into the footing:": "Pręty w fundament:",
+  "by calculation": "z obliczeń",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Pal pod żadnym fundamentem jest podporą sam w sobie: głowica przegubowa lub utwierdzona wg typu, na swojej sprężynie osiowej E·A/L. Podane tu sprężyny ją zastępują; pal pod fundamentem daje zamiast tego swoją sprężynę fundamentowi.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Fundament na palach opiera się na osiowych sprężynach swoich pali; podane tu sprężyny je zastępują.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Pal",
   "Pile cap": "Oczep",

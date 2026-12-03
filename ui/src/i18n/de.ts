@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Gelenkig",
+  "pile|Fixed": "Eingespannt",
+  "Head in the footing": "Kopf im Fundament",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Wie der Pfahlkopf im Fundament gehalten wird: gelenkig (Druck, kleine Horizontalkräfte) oder eingespannt (Zug, große Horizontalkräfte)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Wie weit der intakte Betonkopf in das Fundament reicht; leer: der Normwert für die Verbindung",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Richtwert nach NP 123 9.4.4: ein gelenkiger Kopf 5 cm in das Fundament, ein eingespannter 15 cm; änderbar.",
+  "A pile's head goes into its footing, not out of it.": "Der Kopf eines Pfahls reicht in sein Fundament, nicht heraus.",
+  "How the head is held in the footing: the pile type's": "Wie der Kopf im Fundament gehalten wird: nach dem Pfahltyp",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Wie weit der intakte Betonkopf in das Fundament reicht: der eigene Wert des Pfahls unter Ins Fundament, sonst der seines Typs, sonst der nach NP 123 9.4.4 (Richtwert: 5 cm gelenkig, 15 cm eingespannt)",
+  "Head embedded": "Kopf eingebunden",
+  "the pile's own": "des Pfahls",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Die Mindestverankerung der Längsstäbe des Pfahls im Fundament, zur Information: Lapin modelliert keine Pfahlbewehrung",
+  "Bars into the footing:": "Stäbe ins Fundament:",
+  "by calculation": "nach Berechnung",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Ein Pfahl unter keinem Fundament ist ein eigenes Auflager: sein Kopf gelenkig oder eingespannt nach seinem Typ, auf seiner Axialfeder E·A/L. Hier angegebene Federn ersetzen sie; ein Pfahl unter einem Fundament gibt seine Feder stattdessen dem Fundament.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Ein Fundament auf Pfählen ruht auf den Axialfedern seiner Pfähle; hier angegebene Federn ersetzen sie.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Pfahl",
   "Pile cap": "Pfahlkopfplatte",

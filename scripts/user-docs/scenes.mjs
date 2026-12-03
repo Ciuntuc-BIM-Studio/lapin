@@ -6637,6 +6637,9 @@ export const scenes = [
       await t.wait(600);
       t.expect(await dialog.locator('[data-testid=pile-fields]').count() === 1, 'the pile type shows its fields');
       t.expect(await dialog.locator('input[data-field=pile-bell]').isChecked(), 'the type has its bell');
+      // Decision 1026: the head's connection and its embedment, blank for NP 123 9.4.4's.
+      t.expect(await dialog.locator('select[data-field=pile-connection]').inputValue() === 'pinned', 'the type\'s head is pinned');
+      t.expect(await dialog.locator('[data-testid=pile-embed-note]').count() === 1, 'the type cites NP 123 9.4.4');
       await t.wait(1500);
       await tallShot(t, 'structure-types-piles', '.dialog', { pad: 0 });
       await t.ui({ dialog: null });

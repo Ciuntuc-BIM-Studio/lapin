@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Charnier",
+  "pile|Fixed": "Indspændt",
+  "Head in the footing": "Hoved i fundamentet",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Hvordan pælens hoved holdes i fundamentet: charnier (tryk, små vandrette kræfter) eller indspændt (træk, store vandrette kræfter)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Hvor langt det intakte betonhoved går ind i fundamentet; tomt: normens værdi for samlingen",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Vejledende, efter NP 123 9.4.4: et charnierhoved 5 cm ind i fundamentet, et indspændt 15 cm; du kan ændre det.",
+  "A pile's head goes into its footing, not out of it.": "En pæls hoved går ind i sit fundament, ikke ud af det.",
+  "How the head is held in the footing: the pile type's": "Hvordan hovedet holdes i fundamentet: efter pæletypen",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Hvor langt det intakte betonhoved går ind i fundamentet: pælens egen værdi i Ind i fundamentet, ellers typens, ellers NP 123 9.4.4's (vejledende: 5 cm charnier, 15 cm indspændt)",
+  "Head embedded": "Hoved indstøbt",
+  "the pile's own": "pælens egen",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Den mindste forankring af pælens længdejern i fundamentet, til information: Lapin modellerer ikke pælearmering",
+  "Bars into the footing:": "Jern ind i fundamentet:",
+  "by calculation": "ved beregning",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "En pæl under intet fundament er en understøtning i sig selv: hovedet charnier eller indspændt efter typen, på sin aksiale fjeder E·A/L. Fjedre angivet her erstatter den; en pæl under et fundament giver i stedet fundamentet sin fjeder.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Et fundament på pæle hviler på pælenes aksiale fjedre; fjedre angivet her erstatter dem.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Pæl",
   "Pile cap": "Pæledæk",

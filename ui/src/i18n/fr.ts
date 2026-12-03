@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Articulé",
+  "pile|Fixed": "Encastré",
+  "Head in the footing": "Tête dans la semelle",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Comment la tête du pieu est tenue dans la semelle : articulée (compression, faibles efforts horizontaux) ou encastrée (arrachement, efforts horizontaux importants)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Jusqu'où la tête en béton sain entre dans la semelle ; vide : la valeur de la norme pour la liaison",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Indicatif, d'après NP 123 9.4.4 : une tête articulée entre de 5 cm dans la semelle, une tête encastrée de 15 cm ; à vous de les changer.",
+  "A pile's head goes into its footing, not out of it.": "La tête d'un pieu entre dans sa semelle, elle n'en sort pas.",
+  "How the head is held in the footing: the pile type's": "Comment la tête est tenue dans la semelle : selon le type de pieu",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Jusqu'où la tête en béton sain entre dans la semelle : la valeur propre du pieu dans Dans la semelle, sinon celle de son type, sinon celle de NP 123 9.4.4 (indicatif : 5 cm articulé, 15 cm encastré)",
+  "Head embedded": "Tête encastrée",
+  "the pile's own": "du pieu",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "L'ancrage minimal des barres longitudinales du pieu dans la semelle, pour information : Lapin ne modélise pas les armatures des pieux",
+  "Bars into the footing:": "Barres dans la semelle :",
+  "by calculation": "par calcul",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Un pieu sous aucune semelle est un appui à lui seul : sa tête articulée ou encastrée selon son type, sur son ressort axial E·A/L. Les ressorts donnés ici le remplacent ; un pieu sous une semelle donne plutôt son ressort à la semelle.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Une semelle sur pieux repose sur les ressorts axiaux de ses pieux ; les ressorts donnés ici les remplacent.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Pieu",
   "Pile cap": "Semelle sur pieux",

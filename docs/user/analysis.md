@@ -178,13 +178,15 @@ The lowest αcr is highlighted. Pick a combination and a mode, then **Show buckl
 
 ## Supports on springs, and members that work one way
 
-Select a footing, a slab on the ground or a steel column base: its properties have an **Analysis support** section.
+Select a footing, a slab on the ground, a steel column base or a pile: its properties have an **Analysis support** section.
 
 - **Springs**: a stiffness for each of the six freedoms (kx, ky, kz in kN/m; krx, kry, krz in kN·m/rad). Empty means as the support holds it, 0 means free.
 - **Winkler's bed** (footings and slabs): the modulus of subgrade reaction **ks** (kN/m³) of the ground. A pad footing takes kz = ks·B·L and the matching rotational stiffnesses, a strip footing each node its length, a slab on the ground each node its share of the area. The list under it gives typical ks values by soil, **indicative only: ks is the geotechnical engineer's to give**.
 - **Compression only (lifts)**: a support that would pull is lifted off the ground, and the combination is solved again without it. The section lists the stiffness each node got in the last analysis.
 
 The forces in the springs are reactions. A slab takes ks only; a column base takes springs only (it has no footprint).
+
+**Piles.** A footing carried by piles rests on its piles' axial springs: each pile gives k = E·A/L, its body alone with the soil taken as rigid (the stiffest bound), and a group under a rigid cap gives kz = Σk and Σk·d² against turning about the group's centroid (Poulos & Davis 1980, Bowles §18); ux, uy and the turn about z stay held. One pile or a single row gives no stiffness against turning across it, so those turns stay held, and the run's notes say so. Springs given on the footing replace its piles': the soil's give is the geotechnical engineer's. A pile under no footing is a support of its own, its head pinned or fixed as its type's **Head in the footing** says, on its axial spring; select it to give it springs of its own.
 
 ![A footing's Analysis support](shots/analysis-support.webp)
 

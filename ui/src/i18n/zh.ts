@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "铰接",
+  "pile|Fixed": "固接",
+  "Head in the footing": "桩头在基础中",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "桩头在基础中的连接方式:铰接(受压,水平力小)或固接(抗拔,水平力大)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "完好混凝土桩头伸入基础的长度;留空:按连接方式取规范值",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "参考值,依据 NP 123 9.4.4:铰接桩头伸入基础 5 cm,固接 15 cm;可自行修改。",
+  "A pile's head goes into its footing, not out of it.": "桩头伸入其基础,而不是伸出。",
+  "How the head is held in the footing: the pile type's": "桩头在基础中的连接方式:取桩类型的",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "完好混凝土桩头伸入基础的长度:桩自身的“伸入基础”值,否则取其类型的,否则取 NP 123 9.4.4 的(参考:铰接 5 cm,固接 15 cm)",
+  "Head embedded": "桩头嵌入",
+  "the pile's own": "桩自身的",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "桩纵向钢筋锚入基础的最小长度,仅供参考:Lapin 不建模桩的钢筋",
+  "Bars into the footing:": "钢筋锚入基础:",
+  "by calculation": "经计算",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "不在任何基础下的桩是一个独立支座:桩头按其类型铰接或固接,位于其轴向弹簧 E·A/L 上。此处给出的弹簧将其替代;基础下的桩则把弹簧交给基础。",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "桩上基础支承在其各桩的轴向弹簧上;此处给出的弹簧将其替代。",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "桩",
   "Pile cap": "承台",

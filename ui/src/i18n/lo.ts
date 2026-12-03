@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "ຂໍ້ຕໍ່ໝູນໄດ້",
+  "pile|Fixed": "ຍຶດແໜ້ນ",
+  "Head in the footing": "ຫົວໃນຖານຮາກ",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "ຫົວເສົາເຂັມຖືກຍຶດໃນຖານຮາກແນວໃດ: ຂໍ້ຕໍ່ໝູນໄດ້ (ແຮງອັດ, ແຮງຕາມລວງນອນນ້ອຍ) ຫຼື ຍຶດແໜ້ນ (ແຮງດຶງຂຶ້ນ, ແຮງຕາມລວງນອນໃຫຍ່)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "ຫົວຄອນກຣີດທີ່ສົມບູນເຂົ້າໄປໃນຖານຮາກເລິກເທົ່າໃດ; ວ່າງ: ຄ່າຂອງມາດຕະຖານສຳລັບການຍຶດ",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "ຄ່າແນະນຳ, ຕາມ NP 123 9.4.4: ຫົວຂໍ້ຕໍ່ໝູນໄດ້ເຂົ້າໄປໃນຖານຮາກ 5 cm, ຫົວຍຶດແໜ້ນ 15 cm; ທ່ານປ່ຽນໄດ້.",
+  "A pile's head goes into its footing, not out of it.": "ຫົວເສົາເຂັມເຂົ້າໄປໃນຖານຮາກຂອງມັນ, ບໍ່ແມ່ນອອກຈາກມັນ.",
+  "How the head is held in the footing: the pile type's": "ຫົວຖືກຍຶດໃນຖານຮາກແນວໃດ: ຕາມປະເພດເສົາເຂັມ",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "ຫົວຄອນກຣີດທີ່ສົມບູນເຂົ້າໄປໃນຖານຮາກເລິກເທົ່າໃດ: ຄ່າຂອງເສົາເຂັມເອງໃນ ເຂົ້າໃນຖານຮາກ, ຖ້າບໍ່ມີແມ່ນຂອງປະເພດ, ຖ້າບໍ່ມີແມ່ນຕາມ NP 123 9.4.4 (ຄ່າແນະນຳ: 5 cm ຂໍ້ຕໍ່ໝູນໄດ້, 15 cm ຍຶດແໜ້ນ)",
+  "Head embedded": "ຫົວຝັງໃນ",
+  "the pile's own": "ຂອງເສົາເຂັມເອງ",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "ການຍຶດຢ່າງໜ້ອຍຂອງເຫຼັກຕາມລວງຍາວຂອງເສົາເຂັມເຂົ້າໃນຖານຮາກ, ເພື່ອເປັນຂໍ້ມູນ: Lapin ບໍ່ໄດ້ສ້າງແບບເຫຼັກເສົາເຂັມ",
+  "Bars into the footing:": "ເຫຼັກເຂົ້າໃນຖານຮາກ:",
+  "by calculation": "ຕາມການຄິດໄລ່",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "ເສົາເຂັມທີ່ບໍ່ຢູ່ໃຕ້ຖານຮາກໃດເປັນຈຸດຮອງຮັບຂອງມັນເອງ: ຫົວຂໍ້ຕໍ່ໝູນໄດ້ ຫຼື ຍຶດແໜ້ນຕາມປະເພດ, ເທິງສະປຣິງຕາມແກນ E·A/L. ສະປຣິງທີ່ໃຫ້ຢູ່ນີ້ແທນມັນ; ເສົາເຂັມໃຕ້ຖານຮາກໃຫ້ສະປຣິງຂອງມັນແກ່ຖານຮາກແທນ.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "ຖານຮາກເທິງເສົາເຂັມວາງຢູ່ເທິງສະປຣິງຕາມແກນຂອງເສົາເຂັມ; ສະປຣິງທີ່ໃຫ້ຢູ່ນີ້ແທນພວກມັນ.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "ເສົາເຂັມ",
   "Pile cap": "ຫົວເສົາເຂັມ",

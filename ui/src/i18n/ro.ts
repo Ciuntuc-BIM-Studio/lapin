@@ -1,6 +1,23 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Articulat",
+  "pile|Fixed": "Încastrat",
+  "Head in the footing": "Capul în fundație",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Cum e prins capul piloțului în fundație: articulat (compresiune, forțe orizontale mici) sau încastrat (smulgere, forțe orizontale mari)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Cât intră capul de beton sănătos în fundație; gol: valoarea normativului pentru prindere",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Orientativ, după NP 123 9.4.4: un cap articulat intră 5 cm în fundație, unul încastrat 15 cm; le poți schimba.",
+  "A pile's head goes into its footing, not out of it.": "Capul unui piloț intră în fundație, nu iese din ea.",
+  "How the head is held in the footing: the pile type's": "Cum e prins capul în fundație: după tipul piloțului",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Cât intră capul de beton sănătos în fundație: valoarea proprie a piloțului din În fundație, altfel a tipului, altfel cea din NP 123 9.4.4 (orientativ: 5 cm articulat, 15 cm încastrat)",
+  "Head embedded": "Cap înglobat",
+  "the pile's own": "a piloțului",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Ancorajul minim al barelor longitudinale ale piloțului în fundație, informativ: Lapin nu modelează armăturile piloților",
+  "Bars into the footing:": "Barele în fundație:",
+  "by calculation": "prin calcul",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Un piloț sub nicio fundație e un reazem în sine: capul articulat sau încastrat după tipul lui, pe arcul lui axial E·A/L. Arcurile date aici îl înlocuiesc; un piloț sub o fundație dă în schimb arcul lui fundației.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "O fundație pe piloți reazemă pe arcurile axiale ale piloților ei; arcurile date aici le înlocuiesc.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Piloț",
   "Pile cap": "Radier pe piloți",

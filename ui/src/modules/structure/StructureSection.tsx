@@ -9,7 +9,7 @@ import { describeType } from './describe';
 import { sameKind } from '../../shell/params';
 import { LengthField } from '../../shell/cells';
 import type { PadLevel } from './padLevel';
-import type { PileLevel } from './piles';
+import { anchorageParts, embedSource, type PileLevel } from './piles';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { typeMaterialName } from './typeMaterial';
 
@@ -87,14 +87,19 @@ function PadLevelFields({ node }: { node: NodeDto }) {
 
 /**
  * A pile's level (decision 1018): its top and toe as absolute elevations, and what decides them: the footing it carries (its
- * head that far into it, following it), or its level plus its Top offset; and a way to free it from its footing.
+ * head that far into it, following it), or its level plus its Top offset; and a way to free it from its footing. How its head is
+ * held in the footing, how far it goes in (its own Into the footing, else its type's, else NP 123 9.4.4's) and its bars' least
+ * anchorage there (decision 1026): information, Lapin models no pile bars.
  */
 function PileLevelFields({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
+  const relations = useSession((s) => s.relations);
   const [level, setLevel] = useState<PileLevel | null>(null);
   useEffect(() => { let live = true; void query<PileLevel>('structure.pileLevel', { id: node.id }).then((r) => { if (live) setLevel(r); }); return () => { live = false; }; }, [node.id, nodes]);
   if (!level) return null;
   const editable = node.editable !== false;
+  const bars = anchorageParts(level.barAnchorage);
+  const source = embedSource(node, typeOf({ nodes, relations }, node.id));
   return (
     <div className="pad-level" data-testid="pile-level">
       <span className="eyebrow">Level</span>
@@ -108,7 +113,22 @@ function PileLevelFields({ node }: { node: NodeDto }) {
         <dd><LengthField metres={level.top} readOnly testId="pile-top" onCommit={() => undefined} /></dd>
         <dt>Toe elevation</dt>
         <dd><LengthField metres={level.bottom} readOnly testId="pile-toe" onCommit={() => undefined} /></dd>
+        {level.connection && <>
+          <dt title="How the head is held in the footing: the pile type's">Head in the footing</dt>
+          <dd data-testid="pile-connection" data-i18n-ctx="pile">{level.connection === 'fixed' ? <span>Fixed</span> : <span>Pinned</span>}</dd>
+        </>}
+        {typeof level.embed === 'number' && <>
+          <dt title="How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)">Head embedded</dt>
+          <dd><LengthField metres={level.embed} readOnly testId="pile-embed-effective" onCommit={() => undefined} />{' '}
+            <span className="muted small" data-testid="pile-embed-source">{source === 'own' ? <span>the pile&apos;s own</span> : source === 'type' ? <span>the type&apos;s</span> : <span data-no-i18n>NP 123 9.4.4</span>}</span></dd>
+        </>}
       </dl>
+      {bars && (
+        <p className="muted small" data-testid="pile-bar-anchorage" title="The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars">
+          <span>Bars into the footing:</span> <span>at least</span> <span data-no-i18n>{bars.amount}</span>{' '}
+          {bars.calculated ? <><span>by calculation</span> <span data-no-i18n>({bars.clause})</span></> : <span data-no-i18n>({bars.clause})</span>}
+        </p>
+      )}
       {editable && level.rule === 'cap' && (
         <button type="button" className="btn" data-testid="pile-detach" title="The pile no longer follows the footing: its top stands from its level by its Top offset"
           onClick={() => void execute('structure.updatePile', { id: node.id, capId: null })}>Free from the footing</button>

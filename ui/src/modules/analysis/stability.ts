@@ -122,7 +122,7 @@ export const SPRING_UNITS = ['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', '
 export type SpringValues = (number | null)[];
 
 export interface SupportOptionsDto {
-  id: string; name: string; kind: 'footing' | 'slab' | 'base';
+  id: string; name: string; kind: 'footing' | 'slab' | 'base' | 'pile';
   own: { springs?: SpringValues | null; winkler?: number | null; compressionOnly?: boolean | null } | null;
   typical: { soil: string; min: number; max: number }[]; indicative: boolean;
   nodes: { node: string; at: number[]; k: number[]; held: boolean[]; compressionOnly: boolean }[];
@@ -175,5 +175,9 @@ export const actsIn = (only: unknown): ActsIn => (only === 'tension' || only ===
 /** The analysis.setOnly argument for a choice. */
 export const onlyArg = (a: ActsIn): 'tension' | 'compression' | null => (a === 'both' ? null : a);
 
-/** The classes whose supports can take springs: footings, slabs on the ground and the steel module's column base node. */
-export const SUPPORT_CLASSES = ['IfcFooting', 'IfcSlab', 'LapinSteelNode'] as const;
+/** The classes whose supports can take springs: footings, slabs on the ground, the steel module's column base node and piles (decision 1027). */
+export const SUPPORT_CLASSES = ['IfcFooting', 'IfcSlab', 'LapinSteelNode', 'IfcPile'] as const;
+
+/** What kind of support an element is (analysis.supportOptions' kind): a slab takes Winkler's ks only, a base or a pile springs only, a footing both. */
+export const supportKind = (cls: string): SupportOptionsDto['kind'] =>
+  cls === 'IfcSlab' ? 'slab' : cls === 'IfcFooting' ? 'footing' : cls === 'IfcPile' ? 'pile' : 'base';

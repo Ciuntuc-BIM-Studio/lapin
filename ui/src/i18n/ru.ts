@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Шарнирное",
+  "pile|Fixed": "Жёсткое",
+  "Head in the footing": "Оголовок в фундаменте",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Как оголовок сваи закреплён в фундаменте: шарнирно (сжатие, малые горизонтальные силы) или жёстко (выдёргивание, большие горизонтальные силы)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Насколько неповреждённый бетонный оголовок входит в фундамент; пусто: значение норм для сопряжения",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Ориентировочно, по NP 123 9.4.4: шарнирный оголовок входит в фундамент на 5 см, жёсткий на 15 см; можно изменить.",
+  "A pile's head goes into its footing, not out of it.": "Оголовок сваи входит в её фундамент, а не выходит из него.",
+  "How the head is held in the footing: the pile type's": "Как оголовок закреплён в фундаменте: по типу сваи",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Насколько неповреждённый бетонный оголовок входит в фундамент: собственное значение сваи в В фундамент, иначе её типа, иначе по NP 123 9.4.4 (ориентировочно: 5 см шарнирно, 15 см жёстко)",
+  "Head embedded": "Заделка оголовка",
+  "the pile's own": "собственное сваи",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Минимальная анкеровка продольных стержней сваи в фундаменте, для сведения: Lapin не моделирует армирование свай",
+  "Bars into the footing:": "Стержни в фундамент:",
+  "by calculation": "по расчёту",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Свая не под фундаментом — самостоятельная опора: оголовок шарнирный или жёсткий по её типу, на осевой пружине E·A/L. Заданные здесь пружины её заменяют; свая под фундаментом вместо этого отдаёт свою пружину фундаменту.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Фундамент на сваях опирается на осевые пружины своих свай; заданные здесь пружины их заменяют.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Свая",
   "Pile cap": "Ростверк",

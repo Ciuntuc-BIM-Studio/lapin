@@ -176,13 +176,15 @@ Cel mai mic αcr e evidențiat. Alegeți o combinație și un mod, apoi **Arată
 
 ## Reazeme elastice și bare care lucrează într-un singur sens
 
-Selectați o fundație, o placă pe sol sau baza unui stâlp de oțel: proprietățile lor au o secțiune **Reazem de analiză**.
+Selectați o fundație, o placă pe sol, baza unui stâlp de oțel sau un piloț: proprietățile lor au o secțiune **Reazem de analiză**.
 
 - **Arcuri**: o rigiditate pentru fiecare din cele șase grade de libertate (kx, ky, kz în kN/m; krx, kry, krz în kN·m/rad). Gol înseamnă cum îl ține reazemul, 0 înseamnă liber.
 - **Mediu Winkler** (fundații și plăci): coeficientul de pat **ks** (kN/m³) al terenului. O fundație izolată ia kz = ks·B·L și rigiditățile de rotire corespunzătoare, o fundație continuă fiecare nod pe lungimea lui, o placă pe sol fiecare nod pe cota lui de arie. Lista de dedesubt dă valori tipice ale lui ks pe tipuri de teren, **doar orientative: ks e al geotehnicianului**.
 - **Numai compresiune (se dezlipește)**: un reazem care ar trage se ridică de pe teren, iar combinația se rezolvă din nou fără el. Secțiunea arată rigiditatea primită de fiecare nod în ultima analiză.
 
 Forțele din arcuri sunt reacțiuni. O placă ia doar ks, baza unui stâlp doar arcuri (nu are talpă).
+
+**Piloți.** O fundație purtată de piloți reazemă pe arcurile axiale ale piloților ei: fiecare piloț dă k = E·A/L, numai corpul lui, cu terenul luat rigid (limita cea mai rigidă), iar un grup sub un radier rigid dă kz = Σk și Σk·d² la rotire în jurul centrului grupului (Poulos & Davis 1980, Bowles §18); ux, uy și rotirea în jurul lui z rămân blocate. Un singur piloț sau un singur rând nu dă rigiditate la rotirea de-a curmezișul lui, așa că acele rotiri rămân blocate, iar notele rulării o spun. Arcurile date pe fundație le înlocuiesc pe ale piloților: cedarea terenului e a geotehnicianului. Un piloț sub nicio fundație e un reazem în sine, cu capul articulat sau încastrat cum spune **Capul în fundație** al tipului, pe arcul lui axial; selectați-l ca să-i dați arcuri proprii.
 
 ![Reazemul de analiză al unei fundații](shots/analysis-support.webp)
 

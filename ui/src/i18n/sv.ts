@@ -1,6 +1,23 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Ledad",
+  "pile|Fixed": "Fast inspänd",
+  "Head in the footing": "Huvud i fundamentet",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Hur pålens huvud hålls i fundamentet: ledat (tryck, små horisontella krafter) eller fast inspänt (lyft, stora horisontella krafter)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Hur långt det intakta betonghuvudet går in i fundamentet; tomt: normens värde för infästningen",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Vägledande, enligt NP 123 9.4.4: ett ledat huvud 5 cm in i fundamentet, ett fast inspänt 15 cm; du kan ändra det.",
+  "A pile's head goes into its footing, not out of it.": "En påles huvud går in i sitt fundament, inte ut ur det.",
+  "How the head is held in the footing: the pile type's": "Hur huvudet hålls i fundamentet: enligt påltypen",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Hur långt det intakta betonghuvudet går in i fundamentet: pålens eget värde i In i fundamentet, annars typens, annars enligt NP 123 9.4.4 (vägledande: 5 cm ledat, 15 cm fast inspänt)",
+  "Head embedded": "Huvud ingjutet",
+  "the pile's own": "pålens eget",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Den minsta förankringen av pålens längsgående stänger i fundamentet, som information: Lapin modellerar ingen pålarmering",
+  "Bars into the footing:": "Stänger in i fundamentet:",
+  "by calculation": "genom beräkning",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "En påle under inget fundament är ett eget stöd: huvudet ledat eller fast inspänt enligt typen, på sin axiella fjäder E·A/L. Fjädrar som anges här ersätter den; en påle under ett fundament ger i stället fundamentet sin fjäder.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Ett fundament på pålar vilar på pålarnas axiella fjädrar; fjädrar som anges här ersätter dem.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Påle",
   "Pile cap": "Pålplatta",

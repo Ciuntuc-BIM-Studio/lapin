@@ -1,6 +1,23 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "ข้อต่อหมุน",
+  "pile|Fixed": "ยึดแน่น",
+  "Head in the footing": "หัวในฐานราก",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "หัวเสาเข็มยึดในฐานรากอย่างไร: ข้อต่อหมุน (แรงอัด, แรงแนวราบน้อย) หรือยึดแน่น (แรงถอน, แรงแนวราบมาก)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "หัวคอนกรีตที่สมบูรณ์ฝังเข้าไปในฐานรากลึกเท่าใด; ว่าง: ค่าตามมาตรฐานสำหรับการยึด",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "ค่าแนะนำ ตาม NP 123 9.4.4: หัวแบบข้อต่อหมุนฝังเข้าฐานราก 5 cm แบบยึดแน่น 15 cm; คุณเปลี่ยนได้.",
+  "A pile's head goes into its footing, not out of it.": "หัวเสาเข็มฝังเข้าไปในฐานรากของมัน ไม่ใช่ยื่นออกมา.",
+  "How the head is held in the footing: the pile type's": "หัวยึดในฐานรากอย่างไร: ตามประเภทเสาเข็ม",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "หัวคอนกรีตที่สมบูรณ์ฝังเข้าไปในฐานรากลึกเท่าใด: ค่าของเสาเข็มเองใน เข้าในฐานราก มิฉะนั้นของประเภท มิฉะนั้นตาม NP 123 9.4.4 (ค่าแนะนำ: 5 cm ข้อต่อหมุน, 15 cm ยึดแน่น)",
+  "Head embedded": "หัวฝังใน",
+  "the pile's own": "ของเสาเข็มเอง",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "ระยะฝังยึดน้อยที่สุดของเหล็กยืนของเสาเข็มในฐานราก เพื่อเป็นข้อมูล: Lapin ไม่ได้จำลองเหล็กเสริมเสาเข็ม",
+  "Bars into the footing:": "เหล็กเข้าในฐานราก:",
+  "by calculation": "ตามการคำนวณ",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "เสาเข็มที่ไม่อยู่ใต้ฐานรากใดเป็นจุดรองรับของตัวเอง: หัวเป็นข้อต่อหมุนหรือยึดแน่นตามประเภท บนสปริงตามแกน E·A/L. สปริงที่ให้ไว้ที่นี่แทนที่มัน; เสาเข็มใต้ฐานรากให้สปริงของมันแก่ฐานรากแทน.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "ฐานรากบนเสาเข็มวางอยู่บนสปริงตามแกนของเสาเข็ม; สปริงที่ให้ไว้ที่นี่แทนที่สปริงเหล่านั้น.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "เสาเข็ม",
   "Pile cap": "ฐานรากบนเสาเข็ม",

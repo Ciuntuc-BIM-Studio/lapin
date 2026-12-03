@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   actsIn, classTone, formatAlpha, formatAmplifier, formatPhi, hasPurlinMode, imperfectionsText, variantLabel, variantsTitle, formatSoilRange, formatStiffness, globalText, modeCells, onlyArg, ownCompressionOnly, ownSprings, ownWinkler,
-  parseSpring, parseWinkler, slackNames, withSpring, type BucklingComboDto,
+  parseSpring, parseWinkler, slackNames, supportKind, withSpring, type BucklingComboDto,
 } from './stability';
 import { orderNotes } from './results';
 
@@ -116,5 +116,14 @@ describe('the sheeting', () => {
   it('offers itself when a mode is a roof purlin\'s own', () => {
     expect(hasPurlinMode([combo()])).toBe(false);
     expect(hasPurlinMode([combo({ modes: [{ alpha: 3, local: { sourceId: 'p1', name: 'Purlin', share: 0.9, purlin: true } }] })])).toBe(true);
+  });
+});
+
+describe('a support\'s kind (decision 1027)', () => {
+  it('a slab takes ks, a footing ks and springs, a pile or a base springs', () => {
+    expect(supportKind('IfcSlab')).toBe('slab');
+    expect(supportKind('IfcFooting')).toBe('footing');
+    expect(supportKind('IfcPile')).toBe('pile');
+    expect(supportKind('LapinSteelNode')).toBe('base');
   });
 });

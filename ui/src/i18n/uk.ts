@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Шарнірне",
+  "pile|Fixed": "Жорстке",
+  "Head in the footing": "Оголовок у фундаменті",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Як оголовок палі закріплений у фундаменті: шарнірно (стиск, малі горизонтальні сили) або жорстко (висмикування, великі горизонтальні сили)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Наскільки непошкоджений бетонний оголовок входить у фундамент; порожньо: значення норм для з'єднання",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Орієнтовно, за NP 123 9.4.4: шарнірний оголовок входить у фундамент на 5 см, жорсткий на 15 см; можна змінити.",
+  "A pile's head goes into its footing, not out of it.": "Оголовок палі входить у її фундамент, а не виходить з нього.",
+  "How the head is held in the footing: the pile type's": "Як оголовок закріплений у фундаменті: за типом палі",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Наскільки непошкоджений бетонний оголовок входить у фундамент: власне значення палі в У фундамент, інакше її типу, інакше за NP 123 9.4.4 (орієнтовно: 5 см шарнірно, 15 см жорстко)",
+  "Head embedded": "Заробка оголовка",
+  "the pile's own": "власне палі",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Мінімальна анкеровка поздовжніх стрижнів палі у фундаменті, для відома: Lapin не моделює армування паль",
+  "Bars into the footing:": "Стрижні у фундамент:",
+  "by calculation": "за розрахунком",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Паля не під фундаментом — самостійна опора: оголовок шарнірний або жорсткий за її типом, на осьовій пружині E·A/L. Задані тут пружини її замінюють; паля під фундаментом натомість віддає свою пружину фундаменту.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Фундамент на палях спирається на осьові пружини своїх паль; задані тут пружини їх замінюють.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Паля",
   "Pile cap": "Ростверк",

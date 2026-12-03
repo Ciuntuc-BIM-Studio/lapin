@@ -6,7 +6,7 @@ import { execute } from '../../engine/session';
 import { selectionWith } from '../../shell/params';
 import { useAnalysis } from './hooks';
 import {
-  formatSoilRange, formatStiffness, ownCompressionOnly, ownSprings, ownWinkler, parseSpring, parseWinkler, SPRING_LABELS, SPRING_UNITS, SUPPORT_CLASSES, withSpring,
+  formatSoilRange, formatStiffness, ownCompressionOnly, ownSprings, ownWinkler, parseSpring, parseWinkler, SPRING_LABELS, SPRING_UNITS, SUPPORT_CLASSES, supportKind, withSpring,
   type SupportOptionsDto,
 } from './stability';
 
@@ -37,7 +37,7 @@ export function SupportSection({ node }: { node: NodeDto }) {
   const springs = ownSprings(support);
   const ks = ownWinkler(support);
   const opt = useAnalysis<SupportOptionsDto>('analysis.supportOptions', ids.length === 1, { id: node.id });
-  const kind = node.type === 'IfcSlab' ? 'slab' : node.type === 'IfcFooting' ? 'footing' : 'base';
+  const kind = supportKind(node.type);
   const set = (args: Record<string, unknown>) => void execute('analysis.setSupport', { ids, ...args });
   const mine = opt && opt.id === node.id ? opt : null;
   return (
@@ -53,7 +53,7 @@ export function SupportSection({ node }: { node: NodeDto }) {
           </div>
         </>
       )}
-      {kind !== 'base' && (
+      {(kind === 'slab' || kind === 'footing') && (
         <>
           <span className="eyebrow">Winkler&apos;s bed</span>
           <ValueField label="ks" unit="kN/m³" test="support-winkler" value={ks} parse={parseWinkler}
@@ -86,6 +86,8 @@ export function SupportSection({ node }: { node: NodeDto }) {
           </tbody>
         </table>
       )}
+      {kind === 'pile' && <p className="muted small" data-testid="support-pile">A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.</p>}
+      {kind === 'footing' && <p className="muted small" data-testid="support-footing-piles">A footing on piles rests on its piles&apos; axial springs; springs given here replace theirs.</p>}
       <p className="muted small">Indicative: a spring or ks is the engineer&apos;s own to give; the forces in the springs are reactions. A slab takes Winkler&apos;s ks only, a column base springs only.</p>
     </div>
   );

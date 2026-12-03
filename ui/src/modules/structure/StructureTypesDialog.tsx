@@ -38,7 +38,7 @@ import { TypeStructuralField } from '../core/StructuralSection';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { CONCRETE, defaultTypeMaterial, libraryMaterialName, typeMaterialName } from './typeMaterial';
 import { TypePreview } from '../core/TypePreview';
-import { NEW_PILE, PILE_CONSTRUCTIONS, PILE_KINDS, bellFor, pileDraftOf, pileProblem, pileTypeArgs, type PileBell } from './piles';
+import { NEW_PILE, PILE_CONNECTIONS, PILE_CONSTRUCTIONS, PILE_KINDS, bellFor, defaultEmbedHint, pileDraftOf, pileProblem, pileTypeArgs, type PileBell, type PileConnection } from './piles';
 import { NO_HEAD, headArgs, headDraftOf, type CapitalShape, type HeadDraft } from './columnHeads';
 
 type Kind = 'column' | 'beam' | 'pile' | 'strip' | 'pad';
@@ -93,6 +93,9 @@ export function StructureTypesDialog() {
   const [pileKind, setPileKind] = useState(NEW_PILE.kind);
   const [construction, setConstruction] = useState(NEW_PILE.construction);
   const [bell, setBell] = useState<PileBell | null>(null);
+  // How its head is held in the footing and how far it goes in (decision 1026); null: NP 123 9.4.4's by the connection.
+  const [connection, setConnection] = useState<PileConnection>(NEW_PILE.connection);
+  const [embed, setEmbed] = useState<number | null>(NEW_PILE.embed);
   // A column type's capital and drop panel (decision 1019).
   const [head, setHead] = useState<HeadDraft>(NO_HEAD);
   const putHead = (h: Partial<HeadDraft>) => setHead((x) => ({ ...x, ...h }));
@@ -115,7 +118,7 @@ export function StructureTypesDialog() {
     if (t.type === 'IfcColumnType') setHead(headDraftOf(t.props));
     if (t.type === 'IfcPileType') {
       const p = pileDraftOf(t);
-      setPileLength(p.length); setPileKind(p.kind); setConstruction(p.construction); setBell(p.bell);
+      setPileLength(p.length); setPileKind(p.kind); setConstruction(p.construction); setBell(p.bell); setConnection(p.connection); setEmbed(p.embed);
     }
     // None (a type read from an IFC without one): left empty, so saving its size does not give it one.
     const own = typeMaterialName(t, nodes);
@@ -158,7 +161,7 @@ export function StructureTypesDialog() {
 
   const sectionOf = () => shape === 'polygon' ? { kind: shape, width: w, depth: w, sides } : { kind: shape, width: w, depth: shape === 'circle' ? w : d };
   /** The pile type as the fields have it. */
-  const pileDraft = () => ({ shape: shape === 'rectangle' ? 'rectangle' as const : 'circle' as const, width: w, depth: d, length: pileLength, kind: pileKind, construction, bell: shape === 'circle' ? bell : null });
+  const pileDraft = () => ({ shape: shape === 'rectangle' ? 'rectangle' as const : 'circle' as const, width: w, depth: d, length: pileLength, kind: pileKind, construction, bell: shape === 'circle' ? bell : null, connection, embed });
   /** The column's head as sent (none for a library profile, which takes none). */
   const headOf = () => (shape === 'library' ? {} : headArgs(head, shape));
   const libraryArgs = () => (lib.picked ? { profile: lib.picked.profile, library: lib.picked.library } : {});
@@ -279,7 +282,7 @@ export function StructureTypesDialog() {
             </>}
             {sectioned(kind) && materialField}
             {kind === 'pile' && <PileFields length={pileLength} setLength={setPileLength} kind={pileKind} setKind={setPileKind} construction={construction} setConstruction={setConstruction}
-              round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} />}
+              round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} connection={connection} setConnection={setConnection} embed={embed} setEmbed={setEmbed} />}
             {kind === 'pile' && pileProblem(pileDraft()) && <p className="error-text small" data-testid="pile-problem">{pileProblem(pileDraft())}</p>}
             {kind === 'column' && shape !== 'library' && <ColumnHeadEditor head={head} put={putHead} round={shape === 'circle'} />}
             {edited && kind === 'beam' && <>
@@ -363,10 +366,14 @@ function ColumnLayersEditor({ wraps, onChange, materials }: { wraps: Wrap[]; onC
   );
 }
 
-/** A pile type's length, kind, construction and bell (decision 1018); the bell only for a round pile. */
+/**
+ * A pile type's length, kind, construction and bell (decision 1018), the bell only for a round pile; how its head is held in the
+ * footing and how far it goes in (decision 1026), left blank for NP 123 9.4.4's.
+ */
 function PileFields(p: {
   length: number; setLength: (m: number) => void; kind: string; setKind: (k: string) => void; construction: string; setConstruction: (c: string) => void;
   round: boolean; shaft: number; bell: PileBell | null; setBell: (b: PileBell | null) => void;
+  connection: PileConnection; setConnection: (c: PileConnection) => void; embed: number | null; setEmbed: (m: number | null) => void;
 }) {
   const { bell, setBell } = p;
   return (
@@ -390,6 +397,15 @@ function PileFields(p: {
         <Len label="Bell height" value={bell.height} min={0} onChange={(m) => setBell({ ...bell, height: m })} />
         <Len label="Bell foot" value={bell.foot} min={0} onChange={(m) => setBell({ ...bell, foot: m })} />
       </>}
+      <label className="field-line" title="How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)">
+        <span className="eyebrow">Head in the footing</span>
+        <select data-field="pile-connection" data-i18n-ctx="pile" value={p.connection} onChange={(e) => p.setConnection(e.target.value as PileConnection)}>
+          {PILE_CONNECTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        </select></label>
+      <label className="field-line" title="How far the intact concrete head goes into the footing; blank: the code's default for the connection">
+        <span className="eyebrow">Into the footing</span>
+        <LengthField metres={p.embed} blank min={0} testId="pile-embed" placeholder={defaultEmbedHint(p.connection)} onCommit={(m) => p.setEmbed(m ?? null)} /></label>
+      <p className="muted small" data-testid="pile-embed-note">Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.</p>
     </div>
   );
 }

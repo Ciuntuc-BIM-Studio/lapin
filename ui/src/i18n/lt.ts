@@ -11,6 +11,23 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Šarnyrinis",
+  "pile|Fixed": "Standus",
+  "Head in the footing": "Galva pamate",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Kaip polio galva laikoma pamate: šarnyriškai (gniuždymas, mažos horizontalios jėgos) ar standžiai (ištraukimas, didelės horizontalios jėgos)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Kiek sveika betono galva įeina į pamatą; tuščia: normos vertė jungčiai",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Orientacinė, pagal NP 123 9.4.4: šarnyrinė galva įeina į pamatą 5 cm, standi 15 cm; galite pakeisti.",
+  "A pile's head goes into its footing, not out of it.": "Polio galva įeina į jo pamatą, o ne išeina iš jo.",
+  "How the head is held in the footing: the pile type's": "Kaip galva laikoma pamate: pagal polio tipą",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Kiek sveika betono galva įeina į pamatą: paties polio vertė lauke Į pamatą, kitaip jo tipo, kitaip pagal NP 123 9.4.4 (orientacinė: 5 cm šarnyrinė, 15 cm standi)",
+  "Head embedded": "Galva įleista",
+  "the pile's own": "paties polio",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "Mažiausias polio išilginių strypų inkaravimas pamate, informacijai: Lapin nemodeliuoja polių armatūros",
+  "Bars into the footing:": "Strypai į pamatą:",
+  "by calculation": "pagal skaičiavimą",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Polis ne po pamatu yra savarankiška atrama: jo galva šarnyrinė ar standi pagal tipą, ant jo ašinės spyruoklės E·A/L. Čia nurodytos spyruoklės ją pakeičia; polis po pamatu vietoj to atiduoda savo spyruoklę pamatui.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Pamatas ant polių remiasi į savo polių ašines spyruokles; čia nurodytos spyruoklės jas pakeičia.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Polis",
   "Pile cap": "Rostverkas",

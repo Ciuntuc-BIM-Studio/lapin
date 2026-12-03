@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Pile head connection and embedment, bar anchorage, piles in the analysis (decisions 1026, 1027)
+  "pile|Pinned": "Articulada",
+  "pile|Fixed": "Engastada",
+  "Head in the footing": "Cabeça na fundação",
+  "How the pile's head is held in the footing: pinned (compression, small horizontal forces) or fixed (uplift, large horizontal forces)": "Como a cabeça da estaca é presa na fundação: articulada (compressão, forças horizontais pequenas) ou engastada (arrancamento, forças horizontais grandes)",
+  "How far the intact concrete head goes into the footing; blank: the code's default for the connection": "Quanto a cabeça de concreto íntegro entra na fundação; vazio: o valor da norma para a ligação",
+  "Indicative, after NP 123 9.4.4: a pinned head 5 cm into the footing, a fixed one 15 cm; yours to change.": "Indicativo, conforme NP 123 9.4.4: uma cabeça articulada entra 5 cm na fundação, uma engastada 15 cm; você pode mudar.",
+  "A pile's head goes into its footing, not out of it.": "A cabeça de uma estaca entra na sua fundação, não sai dela.",
+  "How the head is held in the footing: the pile type's": "Como a cabeça é presa na fundação: conforme o tipo de estaca",
+  "How far the intact concrete head goes into the footing: the pile's own Into the footing, else its type's, else NP 123 9.4.4's (indicative: 5 cm pinned, 15 cm fixed)": "Quanto a cabeça de concreto íntegro entra na fundação: o valor próprio da estaca em Na fundação, senão o do seu tipo, senão o da NP 123 9.4.4 (indicativo: 5 cm articulada, 15 cm engastada)",
+  "Head embedded": "Cabeça embutida",
+  "the pile's own": "da estaca",
+  "The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars": "A ancoragem mínima das barras longitudinais da estaca na fundação, como informação: o Lapin não modela as armaduras das estacas",
+  "Bars into the footing:": "Barras na fundação:",
+  "by calculation": "por cálculo",
+  "A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.": "Uma estaca sob nenhuma fundação é um apoio por si só: sua cabeça articulada ou engastada conforme o tipo, sobre sua mola axial E·A/L. Molas dadas aqui a substituem; uma estaca sob uma fundação dá em vez disso sua mola à fundação.",
+  "A footing on piles rests on its piles' axial springs; springs given here replace theirs.": "Uma fundação sobre estacas apoia-se nas molas axiais de suas estacas; molas dadas aqui as substituem.",
   // Piles and pile caps, column capitals and drop panels (decisions 1018, 1019)
   "Pile": "Estaca",
   "Pile cap": "Bloco de coroamento",
