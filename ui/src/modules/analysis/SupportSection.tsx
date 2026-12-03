@@ -88,6 +88,7 @@ export function SupportSection({ node }: { node: NodeDto }) {
       )}
       {kind === 'pile' && <p className="muted small" data-testid="support-pile">A pile under no footing is a support of its own: its head pinned or fixed by its type, on its axial spring E·A/L. Springs given here replace it; a pile under a footing gives the footing its spring instead.</p>}
       {kind === 'footing' && <p className="muted small" data-testid="support-footing-piles">A footing on piles rests on its piles&apos; axial springs; springs given here replace theirs.</p>}
+      {(kind === 'pile' || kind === 'footing') && <p className="muted small" data-testid="support-pile-soil">Each pile&apos;s spring is E·A/L, or the study&apos;s soil stiffness in series with it, or a load test&apos;s Q/s, as its type or the pile gives (Structure types → Piles → Soil).</p>}
       <p className="muted small">Indicative: a spring or ks is the engineer&apos;s own to give; the forces in the springs are reactions. A slab takes Winkler&apos;s ks only, a column base springs only.</p>
     </div>
   );

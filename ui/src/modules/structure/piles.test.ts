@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { NEW_PILE, anchorageParts, bellFor, connectionOf, defaultEmbed, defaultEmbedHint, describePile, embedOf, embedSource, pileCapArgs, pileDraftOf, pileProblem, pileTypeArgs, underFootingsArgs, underFootingsIds } from './piles';
+import { NEW_PILE, NO_SOIL, anchorageParts, describeSoil, headStiffness, soilDraftOf, soilFromDraft, soilOf, soilProblem, soilSource, bellFor, connectionOf, defaultEmbed, defaultEmbedHint, describePile, embedOf, embedSource, pileCapArgs, pileDraftOf, pileProblem, pileTypeArgs, underFootingsArgs, underFootingsIds } from './piles';
 
 const node = (id: string, type: string, props: Record<string, unknown> = {}): NodeDto => ({ id, type, name: id, props } as unknown as NodeDto);
 const mm = (m: number) => String(Math.round(m * 1000));
@@ -8,7 +8,7 @@ const mm = (m: number) => String(Math.round(m * 1000));
 describe('a pile type in the structure types dialog', () => {
   it('reads a type back: its section, length, kind, construction and bell', () => {
     const t = node('pt', 'IfcPileType', { section: { kind: 'circle', width: 0.8, depth: 0.8 }, length: 15, predefinedType: 'DRIVEN', construction: 'PRECAST_CONCRETE', bell: { diameter: 1.6, height: 0.8, foot: 0.2 }, connection: 'fixed', embed: 0.2 });
-    expect(pileDraftOf(t)).toEqual({ shape: 'circle', width: 0.8, depth: 0.8, length: 15, kind: 'DRIVEN', construction: 'PRECAST_CONCRETE', bell: { diameter: 1.6, height: 0.8, foot: 0.2 }, connection: 'fixed', embed: 0.2 });
+    expect(pileDraftOf(t)).toEqual({ shape: 'circle', width: 0.8, depth: 0.8, length: 15, kind: 'DRIVEN', construction: 'PRECAST_CONCRETE', bell: { diameter: 1.6, height: 0.8, foot: 0.2 }, connection: 'fixed', embed: 0.2, soil: NO_SOIL });
     expect(pileDraftOf(node('r', 'IfcPileType', { section: { kind: 'rectangle', width: 0.3, depth: 0.4 } }))).toMatchObject({ shape: 'rectangle', width: 0.3, depth: 0.4, length: 12, kind: 'BORED', bell: null, connection: 'pinned', embed: null });
   });
 
@@ -23,7 +23,7 @@ describe('a pile type in the structure types dialog', () => {
 
   it('takes the bell away on a save, and leaves the section to a library profile', () => {
     expect(pileTypeArgs(NEW_PILE, { save: true }).bell).toBeNull();
-    expect(pileTypeArgs({ ...NEW_PILE, bell: bellFor(0.6) }, { library: true, save: true })).toEqual({ length: 12, predefinedType: 'BORED', construction: 'CAST_IN_PLACE', bell: null, connection: 'pinned', embed: null });
+    expect(pileTypeArgs({ ...NEW_PILE, bell: bellFor(0.6) }, { library: true, save: true })).toEqual({ length: 12, predefinedType: 'BORED', construction: 'CAST_IN_PLACE', bell: null, connection: 'pinned', embed: null, soil: null });
   });
 
   it('sends the head\'s connection, and its embedment only when typed (a save without one goes back to NP 123\'s)', () => {
@@ -97,5 +97,53 @@ describe('the pile tools', () => {
     expect(anchorageParts({ metres: null, diameters: 20, rule: '…' })).toEqual({ amount: '20 Ø', calculated: true, clause: 'EN 1992-1-1 8.4.4' });
     expect(anchorageParts(undefined)).toBeNull();
     expect(anchorageParts({ rule: '' })).toBeNull();
+  });
+});
+
+describe('a pile\'s soil stiffness or load test (decision 1034)', () => {
+  it('reads what the engine keeps, and nothing that is not positive', () => {
+    expect(soilOf({ kind: 'soil', k: 80000 })).toEqual({ kind: 'soil', k: 80000 });
+    expect(soilOf({ kind: 'test', load: 1200, settlement: 0.008 })).toEqual({ kind: 'test', load: 1200, settlement: 0.008 });
+    expect(soilOf({ kind: 'soil', k: 0 })).toBeNull();
+    expect(soilOf({ kind: 'test', load: 1200 })).toBeNull();
+    expect(soilOf(null)).toBeNull();
+    expect(soilOf('soil')).toBeNull();
+  });
+
+  it('edits it in fields and sends it only when complete', () => {
+    expect(soilDraftOf({ kind: 'soil', k: 80000 })).toEqual({ kind: 'soil', k: 80000, load: null, settlement: null });
+    expect(soilDraftOf(undefined)).toEqual(NO_SOIL);
+    expect(soilFromDraft(NO_SOIL)).toBeNull();
+    expect(soilFromDraft({ ...NO_SOIL, kind: 'soil' })).toBeUndefined();
+    expect(soilFromDraft({ ...NO_SOIL, kind: 'test', load: 1200, settlement: 0.008 })).toEqual({ kind: 'test', load: 1200, settlement: 0.008 });
+    expect(soilProblem({ ...NO_SOIL, kind: 'soil' })).toMatch(/kN\/m/);
+    expect(soilProblem({ ...NO_SOIL, kind: 'test', load: 1200 })).toMatch(/settlement/);
+    expect(soilProblem(NO_SOIL)).toBeNull();
+    expect(pileProblem({ ...NEW_PILE, soil: { ...NO_SOIL, kind: 'soil' } })).toMatch(/stiffness/);
+  });
+
+  it('goes with the type: sent when given, null on a save takes it away, left out when new without one', () => {
+    expect(pileTypeArgs({ ...NEW_PILE, soil: { ...NO_SOIL, kind: 'soil', k: 50000 } }).soil).toEqual({ kind: 'soil', k: 50000 });
+    expect('soil' in pileTypeArgs(NEW_PILE)).toBe(false);
+    expect(pileTypeArgs(NEW_PILE, { save: true }).soil).toBeNull();
+    // Incomplete: not sent at all (the dialog says what is missing).
+    expect('soil' in pileTypeArgs({ ...NEW_PILE, soil: { ...NO_SOIL, kind: 'test', load: 900 } }, { save: true })).toBe(false);
+  });
+
+  it('gives the head\'s stiffness as the analysis does: the soil in series with E·A/L, a test\'s Q/s as it is, else E·A/L', () => {
+    const body = 30e6 * Math.PI * 0.3 * 0.3 / 12; // C30/37's 33 GPa near enough, Ø600, 12 m: kN/m
+    expect(headStiffness(null, body)).toBe(body);
+    expect(headStiffness({ kind: 'soil', k: body }, body)).toBeCloseTo(body / 2, 6);
+    expect(headStiffness({ kind: 'test', load: 1200, settlement: 0.008 }, body)).toBeCloseTo(150000, 6);
+  });
+
+  it('says whose it is and in a few words', () => {
+    const typed = node('t', 'IfcPileType', { soil: { kind: 'soil', k: 60000 } });
+    expect(soilSource(node('p', 'IfcPile', { soil: { kind: 'test', load: 1000, settlement: 0.01 } }), typed)).toBe('own');
+    expect(soilSource(node('p', 'IfcPile', {}), typed)).toBe('type');
+    expect(soilSource(node('p', 'IfcPile', {}), node('t', 'IfcPileType', {}))).toBe('none');
+    expect(describeSoil({ kind: 'soil', k: 60000 })).toBe('k = 60000 kN/m');
+    expect(describeSoil({ kind: 'test', load: 1000, settlement: 0.0125 })).toBe('Q/s = 1000 kN / 12.5 mm');
+    expect(describeSoil(null)).toBe('E·A/L');
   });
 });

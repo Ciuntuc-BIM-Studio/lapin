@@ -31,6 +31,67 @@ export const defaultEmbed = (c: PileConnection): number => (c === 'fixed' ? 0.15
 /** The type dialog's placeholder for an embedment left to the code. */
 export const defaultEmbedHint = (c: PileConnection): string => `${Math.round(defaultEmbed(c) * 100)} cm (NP 123)`;
 
+/**
+ * What the geotechnical study says of a pile's give (decision 1034), kN and m: the soil's axial stiffness k (kN/m), taken in series
+ * with the pile's body (1/k = 1/(E·A/L) + 1/k_soil), or a static load test's load Q (kN) and its head's settlement s (m), whose Q/s
+ * is the head's stiffness as it is (SR EN 1997-1 7.5, 7.6.4; NP 123 ch. 7). None: the body alone, E·A/L.
+ */
+export type PileSoil = { kind: 'soil'; k: number } | { kind: 'test'; load: number; settlement: number };
+
+const positive = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+/** A stored soil as the engine keeps it (the pile's or the type's `soil`), else null. */
+export function soilOf(v: unknown): PileSoil | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (o.kind === 'test') return positive(o.load) && positive(o.settlement) ? { kind: 'test', load: o.load, settlement: o.settlement } : null;
+  return positive(o.k) ? { kind: 'soil', k: o.k } : null;
+}
+
+/** The soil as its fields edit it: which (none, the study's k, a load test) and the values typed so far; the settlement in metres. */
+export interface SoilDraft { kind: 'none' | 'soil' | 'test'; k: number | null; load: number | null; settlement: number | null }
+
+export const NO_SOIL: SoilDraft = { kind: 'none', k: null, load: null, settlement: null };
+
+/** A stored soil in its fields. */
+export const soilDraftOf = (v: unknown): SoilDraft => {
+  const s = soilOf(v);
+  return !s ? NO_SOIL : s.kind === 'soil' ? { ...NO_SOIL, kind: 'soil', k: s.k } : { ...NO_SOIL, kind: 'test', load: s.load, settlement: s.settlement };
+};
+
+/** What the fields make: null for none, the soil when its values are all given, undefined while one is missing. */
+export function soilFromDraft(d: SoilDraft): PileSoil | null | undefined {
+  if (d.kind === 'none') return null;
+  if (d.kind === 'soil') return positive(d.k) ? { kind: 'soil', k: d.k } : undefined;
+  return positive(d.load) && positive(d.settlement) ? { kind: 'test', load: d.load, settlement: d.settlement } : undefined;
+}
+
+/** What is missing from the soil's fields; null when nothing is. */
+export function soilProblem(d: SoilDraft): string | null {
+  if (soilFromDraft(d) !== undefined) return null;
+  return d.kind === 'soil' ? 'Give the soil\'s stiffness k from the geotechnical study, in kN/m.' : 'Give the load test\'s load Q (kN) and the settlement s it gave (mm).';
+}
+
+/**
+ * The head's axial stiffness (kN/m) with a body of E·A/L = `body` (kN/m), as the analysis takes it: a load test's Q/s as it is (the
+ * body's shortening already in it), the soil's in series with the body, else the body alone.
+ */
+export function headStiffness(soil: PileSoil | null, body: number): number {
+  if (!soil) return body;
+  if (soil.kind === 'test') return soil.load / soil.settlement;
+  return 1 / (1 / body + 1 / soil.k);
+}
+
+/** Whose the soil is: the pile's own, its type's, or none (E·A/L alone). */
+export const soilSource = (pile: NodeDto, type?: NodeDto | null): 'own' | 'type' | 'none' =>
+  soilOf(pile.props.soil) ? 'own' : soilOf(type?.props.soil) ? 'type' : 'none';
+
+/** A soil in a few words (kN/m, kN, mm). */
+export function describeSoil(s: PileSoil | null): string {
+  if (!s) return 'E·A/L';
+  return s.kind === 'soil' ? `k = ${Math.round(s.k)} kN/m` : `Q/s = ${Math.round(s.load * 10) / 10} kN / ${Math.round(s.settlement * 10000) / 10} mm`;
+}
+
 /** A pile type as edited: a round or rectangular section (a library profile is sent apart), its length, kind and construction, its bell. */
 export interface PileDraft {
   shape: 'circle' | 'rectangle';
@@ -45,9 +106,11 @@ export interface PileDraft {
   connection: PileConnection;
   /** How far the head goes into the footing (m); null: NP 123 9.4.4's by the connection. */
   embed: number | null;
+  /** The study's soil stiffness or a load test (decision 1034); none: E·A/L alone. Optional: a draft without it has none. */
+  soil?: SoilDraft;
 }
 
-export const NEW_PILE: PileDraft = { shape: 'circle', width: 0.6, depth: 0.6, length: 12, kind: 'BORED', construction: 'CAST_IN_PLACE', bell: null, connection: 'pinned', embed: null };
+export const NEW_PILE: PileDraft = { shape: 'circle', width: 0.6, depth: 0.6, length: 12, kind: 'BORED', construction: 'CAST_IN_PLACE', bell: null, connection: 'pinned', embed: null, soil: NO_SOIL };
 /** A bell's sizes when it is ticked for a shaft (twice the shaft, 0.6 m of cone on 0.3 m of foot). */
 export const bellFor = (shaft: number): PileBell => ({ diameter: Math.round(shaft * 2 * 1000) / 1000, height: 0.6, foot: 0.3 });
 
@@ -67,6 +130,7 @@ export function pileDraftOf(t: NodeDto): PileDraft {
     bell: b && typeof b.diameter === 'number' ? { diameter: b.diameter, height: num(b.height, 0.6), foot: num(b.foot, 0) } : null,
     connection: connectionOf(t.props.connection),
     embed: typeof t.props.embed === 'number' && Number.isFinite(t.props.embed) ? t.props.embed : null,
+    soil: soilDraftOf(t.props.soil),
   };
 }
 
@@ -87,6 +151,10 @@ export function pileTypeArgs(d: PileDraft, opts: { library?: boolean; material?:
   out.connection = d.connection;
   if (d.embed != null) out.embed = d.embed;
   else if (opts.save) out.embed = null;
+  // The study's soil (decision 1034): sent when given (and complete); null on a save takes the type's away.
+  const soil = d.soil ? soilFromDraft(d.soil) : null;
+  if (soil) out.soil = soil;
+  else if (opts.save && soil === null) out.soil = null;
   if (opts.material?.trim()) out.material = opts.material.trim();
   return out;
 }
@@ -94,6 +162,7 @@ export function pileTypeArgs(d: PileDraft, opts: { library?: boolean; material?:
 /** What is wrong with a draft before it goes to the engine (the engine says it too); null when nothing is. */
 export function pileProblem(d: PileDraft): string | null {
   if (!(d.length > 0)) return 'A pile\'s length must be positive.';
+  if (d.soil && soilProblem(d.soil)) return soilProblem(d.soil);
   if (d.embed != null && !(d.embed >= 0)) return 'A pile\'s head goes into its footing, not out of it.';
   if (d.shape === 'circle' && d.bell) {
     if (!(d.bell.diameter > d.width)) return 'A pile\'s bell is wider than its shaft.';
@@ -128,7 +197,7 @@ export function underFootingsIds(s: Pick<ModelState, 'nodes'>, selected: string[
 /** What pilesUnderFootings is sent: the footings, the pattern (1 to 20 each way). */
 export const underFootingsArgs = (ids: string[], columns: number, rows: number): Record<string, unknown> => ({ ids, columns: count(columns), rows: count(rows) });
 
-/** The least anchorage of a pile's longitudinal bars into its footing (NP 123 9.4.4), as structure.pileLevel gives it: information, Lapin models no pile bars. */
+/** The least anchorage of a pile's longitudinal bars into its footing (NP 123 9.4.4), as structure.pileLevel gives it: information (the rebar module's pile cage lays its bars by it, decision 1035). */
 export interface BarAnchorage { metres?: number | null; diameters?: number | null; rule: string }
 
 /** A pile's level as the engine works it out (structure.pileLevel): absolute elevations. */

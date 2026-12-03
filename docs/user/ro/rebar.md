@@ -78,6 +78,19 @@ Etrierii nu se desenează unul câte unul: țin de **tip**. În Structură → T
 
 **Bare în 3D** (Vedere → Bare în 3D, sau butonul din acest tab) arată sau ascunde categoria **Armături** a vederii 3D, la fel ca rândul ei din Vizibilitate / Grafică (<kbd>VV</kbd>): fiecare bară din spațiu ca un tub de diametrul ei măturat pe forma ei îndoită, în culoarea ei, etrierii tipului la stațiile lor, barele stâlpului, barele desenate de tine cu copiile lor. Orice vedere 3D lasă barele deoparte până le arăți, oricare i-ar fi stilul; o grindă ascunsă își ia etrierii cu ea. Barele unui IFC de structură legat sau importat (IfcReinforcingBar) sunt în aceeași categorie: se arată și se ascund cu acestea, comune unde se repetă, așa că mii de bare se rotesc fluent, iar planurile și secțiunile le desenează doar la LOD 400 (al stilului de structură). Barele acestui tab sunt un desen pentru ecran, cerut motorului cât se văd: nu se selectează, nu se exportă, iar peste două milioane de triunghiuri se desenează doar primele. Barele ca elemente proprii în model, generate din tipuri, cu optimizatoare și configuratoare, sunt ale variantei premium Rebar BIM.
 
+## Carcasele piloților
+
+Carcasa unui piloț stă pe **tipul** lui, ca barele unui stâlp. În Structură → Tipuri structurale → Piloți, un tip de piloț rotund sau dreptunghiular își primește **Barele**: bifează **O carcasă pe acest tip**, apoi dă **Barele longitudinale** (câte, între 4 și 60, și diametrul lor; implicit 8 × Ø16), **Acoperirea** (75 mm, a unui piloț forat), **Oțelul** (B500C, B500B, BST 500S, PC52 sau OB37, o bară netedă) și cât intră barele **În fundație**. Un piloț rotund are **o spirală în jurul barelor** (implicit Ø8 cu pasul de 200 mm), unul dreptunghiular **etrieri** la acel pas; debifeaz-o pentru niciuna.
+
+Barele merg de la acoperirea de deasupra vârfului (peste un bulb, care nu primește bare) până la fața de jos a fundației și mai departe în fundație cu ancorajul lor. Lăsat gol, ancorajul urmează NP 123 9.4.4 pentru **Capul în fundație** al tipului (orientativ, îl poți schimba):
+
+- **Articulat** (9.4.4.1): cel puțin 25 cm.
+- **Încastrat** (9.4.4.2): prin calcul, lungimea de ancorare de calcul lbd din SR EN 1992-1-1 8.4.4 cu clasa betonului fundației (C25/30 când materialul ei nu o spune), dar cel puțin 20 Ø pentru barele profilate sau 40 Ø pentru cele netede (OB37).
+
+Nota câmpului spune ce regulă se aplică; o lungime scrisă în el se folosește în locul ei. Selectează un piloț: secțiunea **Carcasa piloțului** din Proprietăți spune câte bare are și cât e de lungă fiecare, cât intră în fundație și după ce regulă (cu lbd și fck-ul betonului pentru un cap încastrat) și lungimea spiralei sau numărul de etrieri. Un piloț al cărui tip nu are bare o spune, cu un buton spre tip.
+
+Carcasa se desenează ca barele unui stâlp: puncte și inelul spiralei în tăietura unui plan, linii în sus într-o secțiune (subcategoriile **longitudinale** și **etrieri** din Vizibilitate / Grafică), tuburi în **Bare în 3D**, și se numără în extrasul de armare sub mărcile tipului: barele ca *Bară dreaptă*, spirala ca o singură *Spirală* cu lungimea ei desfășurată, etrierii ca *Etrier*. Ca barele unui stâlp, nu se exportă în IFC.
+
 ## Etrieri pe o grindă
 
 **Etrieri pe traseu** ia cele două capete ale unui traseu; etrierii se întind așa încât unul să stea la fiecare capăt, la pasul ales (150 mm implicit). **Zonele** schimbă pasul pe parcurs: **Treimi** pune la fiecare capăt un pas de două ori mai des, cum cere o grindă seismică; eticheta spune `25Ø8/100-200`. Îi arăți pe toți, doar capetele și mijlocul cu o linie întreruptă între ele, sau unul.

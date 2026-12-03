@@ -78,6 +78,19 @@ A beam's **longitudinal bars** are not on the type (they run over several spans)
 
 **Bars in 3D** (View → Bars in 3D, or the button in this tab) shows or hides the 3D view's **Rebar** category, the same as its row in Visibility / Graphics (<kbd>VV</kbd>): every bar in space as a tube of its diameter swept along its bent shape, in its colour, the type's stirrups at their stations, the column's bars, the bars you drew with their copies. Every 3D view leaves the bars out until you show them, whatever its style; a hidden beam takes its stirrups with it. A linked or imported structural IFC's bars (IfcReinforcingBar) are in the same category: they show and hide with these, shared where they repeat so thousands turn smoothly, and plans and sections draw them only at LOD 400 (a structural style's). The bars of this tab are a picture for the screen, asked of the engine while they show: they are not picked, not exported, and past two million triangles only the first are drawn. Bars of their own in the model, generated from the types, with optimisers and configurators, are for the premium Rebar BIM.
 
+## Pile cages
+
+A pile's cage is on its **type**, as a column's bars are. In Structure → Structure types → Piles, a round or rectangular pile type takes its **Bars**: tick **A cage on this type**, then give the **Longitudinal bars** (how many, 4 to 60, and their diameter; 8 × Ø16 by default), the **Cover** (75 mm, a bored pile's), the **Steel** (B500C, B500B, BST 500S, PC52 or OB37, a plain bar) and how far the bars go **Into the footing**. A round pile has **a spiral round the bars** (Ø8 at a 200 mm pitch by default), a rectangular one **hoops** at that step; untick it for neither.
+
+The bars run from the cover over the toe (above a bell, which takes none) up to the footing's underside, and on into the footing by their anchorage. Left empty, the anchorage follows NP 123 9.4.4 for the type's **Head in the footing** (indicative, yours to change):
+
+- **Pinned** (9.4.4.1): at least 25 cm.
+- **Fixed** (9.4.4.2): by calculation, the design anchorage length lbd of SR EN 1992-1-1 8.4.4 with the footing's concrete class (C25/30 when its material does not say), but at least 20 Ø for ribbed bars or 40 Ø for plain ones (OB37).
+
+The field's note says which rule applies; a length typed in it is used instead. Select a pile: its **Pile cage** section in Properties says how many bars it has and how long each is, how far they go into the footing and by which rule (with lbd and the concrete's fck for a fixed head), and the spiral's length or the number of hoops. A pile whose type has no bars says so, with a button to the type.
+
+The cage is drawn like a column's bars: dots and the spiral's ring in a plan's cut, lines up a section (the **longitudinal** and **stirrup** subcategories of Visibility / Graphics), tubes in **Bars in 3D**, and it is counted in the bar schedule under the type's marks: the bars as a *Straight bar*, the spiral as one *Spiral* of its developed length, hoops as *Stirrup*. Like a column's bars, it is not exported to IFC.
+
 ## Stirrups along a beam
 
 **Stirrups along** takes the two ends of a path; the stirrups are spread so one stands at each end, at the step you set (150 mm by default). **Zones** change the step along the way: **Thirds** puts a step half as close at each end, as a seismic beam asks; the label says `25Ø8/100-200`. Show all of them, only the ends and the middle with a dashed line between, or one.

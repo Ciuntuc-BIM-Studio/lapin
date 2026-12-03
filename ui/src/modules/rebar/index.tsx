@@ -19,6 +19,7 @@ import { setArgs, useSetOptions } from './setOptions';
 import { BarDotIcon, LBarIcon, PolylineBarIcon, StirrupIcon, StirrupsIcon, TieIcon, UBarIcon } from './icons';
 import { structureHooks } from '../structure/hooks';
 import { StirrupsFields } from './StirrupsFields';
+import { PileBarsFields, PileCageSection } from './PileBarsFields';
 import { bars3d } from './bars3d';
 import { labelPlaceGrips, type LabelData } from './labelGrips';
 import { anchorGrips, type AnchorData } from './anchors';
@@ -38,6 +39,8 @@ const RebarSettingsDialog = lazyPart(() => import('./RebarDialogs').then((m) => 
 
 // The stirrups of a beam's or a column's type are set in the Structure types dialog (decision 215).
 structureHooks.typeExtras.push(StirrupsFields);
+// A pile type's cage (decision 1035), in Structure types → Piles.
+structureHooks.typeExtras.push(PileBarsFields);
 
 /** What a section can be cut across: anything with an axis, or standing at a point. */
 export const ACROSS = ['IfcBeam', 'IfcColumn', 'IfcWall', 'IfcFooting', 'IfcMember', 'IfcPile'];
@@ -269,6 +272,7 @@ export const rebarModule: LapinModule = {
     { id: 'rebar.bar', label: 'Bar', classes: ['LapinRebar'], component: RebarSection },
     { id: 'rebar.run', label: 'Distribution', classes: ['LapinRebarRun'], component: RebarRunSection },
     { id: 'rebar.set', label: 'Rebar set', classes: ['LapinRebarSet'], component: RebarSetSection },
+    { id: 'rebar.pileCage', label: 'Pile cage', classes: ['IfcPile'], component: PileCageSection },
   ],
   dialogs: { rebarSettings: RebarSettingsDialog, barShapes: BarShapesDialog, bendingSchedule: BendingScheduleDialog },
 };

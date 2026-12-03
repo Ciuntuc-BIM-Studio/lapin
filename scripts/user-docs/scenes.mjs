@@ -6619,6 +6619,8 @@ export const scenes = [
       await t.cmd('structure.createPileType', {
         name: 'Bored Ø600 L10, bell Ø1200', section: { kind: 'circle', width: 0.6, depth: 0.6 }, length: 10, predefinedType: 'BORED', construction: 'CAST_IN_PLACE',
         bell: { diameter: 1.2, height: 0.6, foot: 0.3 },
+        // Decision 1034: the geotechnical study's soil stiffness, in series with E·A/L.
+        soil: { kind: 'soil', k: 120000 },
       });
       const cap = await t.cmd('structure.addPileCap', { storeyId: f, typeId: plain, x: 0, y: 0, columns: 2, rows: 2, depth: 0.8 });
       t.expect((cap.piles ?? []).length === 4, `four piles under the cap (${(cap.piles ?? []).length})`);
@@ -6640,6 +6642,7 @@ export const scenes = [
       // Decision 1026: the head's connection and its embedment, blank for NP 123 9.4.4's.
       t.expect(await dialog.locator('select[data-field=pile-connection]').inputValue() === 'pinned', 'the type\'s head is pinned');
       t.expect(await dialog.locator('[data-testid=pile-embed-note]').count() === 1, 'the type cites NP 123 9.4.4');
+      t.expect(await dialog.locator('select[data-field=pile-soil-kind]').inputValue() === 'soil', 'the type takes the study\'s soil stiffness');
       await t.wait(1500);
       await tallShot(t, 'structure-types-piles', '.dialog', { pad: 0 });
       await t.ui({ dialog: null });

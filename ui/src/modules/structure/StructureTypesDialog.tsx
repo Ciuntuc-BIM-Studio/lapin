@@ -38,7 +38,8 @@ import { TypeStructuralField } from '../core/StructuralSection';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { CONCRETE, defaultTypeMaterial, libraryMaterialName, typeMaterialName } from './typeMaterial';
 import { TypePreview } from '../core/TypePreview';
-import { NEW_PILE, PILE_CONNECTIONS, PILE_CONSTRUCTIONS, PILE_KINDS, bellFor, defaultEmbedHint, pileDraftOf, pileProblem, pileTypeArgs, type PileBell, type PileConnection } from './piles';
+import { SoilFields } from './PileSoilFields';
+import { NEW_PILE, NO_SOIL, PILE_CONNECTIONS, PILE_CONSTRUCTIONS, PILE_KINDS, bellFor, defaultEmbedHint, pileDraftOf, pileProblem, pileTypeArgs, type PileBell, type PileConnection, type SoilDraft } from './piles';
 import { NO_HEAD, headArgs, headDraftOf, type CapitalShape, type HeadDraft } from './columnHeads';
 
 type Kind = 'column' | 'beam' | 'pile' | 'strip' | 'pad';
@@ -96,6 +97,8 @@ export function StructureTypesDialog() {
   // How its head is held in the footing and how far it goes in (decision 1026); null: NP 123 9.4.4's by the connection.
   const [connection, setConnection] = useState<PileConnection>(NEW_PILE.connection);
   const [embed, setEmbed] = useState<number | null>(NEW_PILE.embed);
+  // What the geotechnical study says of its give (decision 1034): none, the soil's stiffness k, or a load test.
+  const [soil, setSoil] = useState<SoilDraft>(NO_SOIL);
   // A column type's capital and drop panel (decision 1019).
   const [head, setHead] = useState<HeadDraft>(NO_HEAD);
   const putHead = (h: Partial<HeadDraft>) => setHead((x) => ({ ...x, ...h }));
@@ -118,7 +121,7 @@ export function StructureTypesDialog() {
     if (t.type === 'IfcColumnType') setHead(headDraftOf(t.props));
     if (t.type === 'IfcPileType') {
       const p = pileDraftOf(t);
-      setPileLength(p.length); setPileKind(p.kind); setConstruction(p.construction); setBell(p.bell); setConnection(p.connection); setEmbed(p.embed);
+      setPileLength(p.length); setPileKind(p.kind); setConstruction(p.construction); setBell(p.bell); setConnection(p.connection); setEmbed(p.embed); setSoil(p.soil ?? NO_SOIL);
     }
     // None (a type read from an IFC without one): left empty, so saving its size does not give it one.
     const own = typeMaterialName(t, nodes);
@@ -161,7 +164,7 @@ export function StructureTypesDialog() {
 
   const sectionOf = () => shape === 'polygon' ? { kind: shape, width: w, depth: w, sides } : { kind: shape, width: w, depth: shape === 'circle' ? w : d };
   /** The pile type as the fields have it. */
-  const pileDraft = () => ({ shape: shape === 'rectangle' ? 'rectangle' as const : 'circle' as const, width: w, depth: d, length: pileLength, kind: pileKind, construction, bell: shape === 'circle' ? bell : null, connection, embed });
+  const pileDraft = () => ({ shape: shape === 'rectangle' ? 'rectangle' as const : 'circle' as const, width: w, depth: d, length: pileLength, kind: pileKind, construction, bell: shape === 'circle' ? bell : null, connection, embed, soil });
   /** The column's head as sent (none for a library profile, which takes none). */
   const headOf = () => (shape === 'library' ? {} : headArgs(head, shape));
   const libraryArgs = () => (lib.picked ? { profile: lib.picked.profile, library: lib.picked.library } : {});
@@ -283,6 +286,7 @@ export function StructureTypesDialog() {
             {sectioned(kind) && materialField}
             {kind === 'pile' && <PileFields length={pileLength} setLength={setPileLength} kind={pileKind} setKind={setPileKind} construction={construction} setConstruction={setConstruction}
               round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} connection={connection} setConnection={setConnection} embed={embed} setEmbed={setEmbed} />}
+            {kind === 'pile' && <SoilFields value={soil} onChange={setSoil} none="none" quiet />}
             {kind === 'pile' && pileProblem(pileDraft()) && <p className="error-text small" data-testid="pile-problem">{pileProblem(pileDraft())}</p>}
             {kind === 'column' && shape !== 'library' && <ColumnHeadEditor head={head} put={putHead} round={shape === 'circle'} />}
             {edited && kind === 'beam' && <>
@@ -292,7 +296,7 @@ export function StructureTypesDialog() {
                 <Cell value={formatLengths(lengths)} title="Millimetres, separated by spaces or |" onCommit={(t) => { const l = parseLengths(t); if (!l) return false; setLengths(l); }} /></label>
             </>}
             {kind === 'column' && <ColumnLayersEditor wraps={wraps} onChange={setWraps} materials={ofClass(model, 'IfcMaterial').map((m) => m.name)} />}
-            {edited && (kind === 'column' || kind === 'beam') && structureHooks.typeExtras.map((Extra, i) => <Extra key={i} type={edited} kind={kind} />)}
+            {edited && (kind === 'column' || kind === 'beam' || kind === 'pile') && structureHooks.typeExtras.map((Extra, i) => <Extra key={i} type={edited} kind={kind} />)}
             {kind === 'strip' && <label className="field-line"><span className="eyebrow">Shape</span>
               <select data-field="strip-shape" value={stripShape} onChange={(e) => setStripShape(e.target.value as 'standard' | 'profile')}>
                 <option value="standard">Standard (stem on a footing)</option>
@@ -317,9 +321,9 @@ export function StructureTypesDialog() {
             {(kind === 'strip' || kind === 'pad') && materialField}
             {(kind === 'strip' || kind === 'pad') && <Len label="Bottom" value={bottom} onChange={setBottom} />}
             {/* The engine's preview (decisions 1018, 1019): a pile cap on one pile of the type; a column of the type with its head. */}
-            {kind === 'pile' && !pileProblem(pileDraft()) && (shape !== 'library' || lib.picked) && (
+            {kind === 'pile' && !pileProblem({ ...pileDraft(), soil: undefined }) && (shape !== 'library' || lib.picked) && (
               <TypePreview typeClass="IfcPileType" caption="Drawn by the engine, as the drawings draw it: a pile of the type under a pile cap."
-                type={{ name: name.trim() || 'Preview', ...pileTypeArgs(pileDraft(), { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}) }} />
+                type={{ name: name.trim() || 'Preview', ...pileTypeArgs({ ...pileDraft(), soil: undefined }, { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}) }} />
             )}
             {kind === 'column' && (shape !== 'library' || lib.picked) && (
               <TypePreview typeClass="IfcColumnType" caption="Drawn by the engine, as the drawings draw it: a column of the type, its capital and drop panel under the level above."

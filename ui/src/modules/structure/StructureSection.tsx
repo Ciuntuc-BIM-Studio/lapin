@@ -12,6 +12,7 @@ import type { PadLevel } from './padLevel';
 import { anchorageParts, embedSource, type PileLevel } from './piles';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { typeMaterialName } from './typeMaterial';
+import { PileSoilOverride } from './PileSoilFields';
 
 const TYPE_CLASS: Record<string, string> = { IfcColumn: 'IfcColumnType', IfcBeam: 'IfcBeamType', IfcFooting: 'IfcFootingType', IfcPile: 'IfcPileType' };
 /** A footing at a point: a pad, or a pile cap (decision 1018), whose level is a pad's. */
@@ -46,6 +47,7 @@ export function StructureSection({ node }: { node: NodeDto }) {
       )}
       {pad && node.type === 'IfcFooting' && <PadLevelFields node={node} />}
       {node.type === 'IfcPile' && <PileLevelFields node={node} />}
+      {node.type === 'IfcPile' && <PileSoilOverride node={node} />}
     </div>
   );
 }
@@ -89,7 +91,7 @@ function PadLevelFields({ node }: { node: NodeDto }) {
  * A pile's level (decision 1018): its top and toe as absolute elevations, and what decides them: the footing it carries (its
  * head that far into it, following it), or its level plus its Top offset; and a way to free it from its footing. How its head is
  * held in the footing, how far it goes in (its own Into the footing, else its type's, else NP 123 9.4.4's) and its bars' least
- * anchorage there (decision 1026): information, Lapin models no pile bars.
+ * anchorage there (decision 1026): information; the rebar module's pile cage (decision 1035) lays the bars by it.
  */
 function PileLevelFields({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -124,7 +126,7 @@ function PileLevelFields({ node }: { node: NodeDto }) {
         </>}
       </dl>
       {bars && (
-        <p className="muted small" data-testid="pile-bar-anchorage" title="The least anchorage of the pile's longitudinal bars into the footing, for information: Lapin models no pile bars">
+        <p className="muted small" data-testid="pile-bar-anchorage" title="The least anchorage of the pile's longitudinal bars into the footing, for information; the rebar module lays a pile cage by it (Structure types → Piles → Bars)">
           <span>Bars into the footing:</span> <span>at least</span> <span data-no-i18n>{bars.amount}</span>{' '}
           {bars.calculated ? <><span>by calculation</span> <span data-no-i18n>({bars.clause})</span></> : <span data-no-i18n>({bars.clause})</span>}
         </p>
