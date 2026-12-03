@@ -13,7 +13,7 @@ Ortho and guide lines from points are new in lapin-pro.
 
 - A draft entity: `{id, viewId, layerId, shape, params}`, in the view's coordinates (m). Angles are in radians, counter-clockwise.
 - **Shapes:**
-  - `line {a,b}`, `polyline {pts, closed}` (a rectangle is a closed polyline), `circle {c,r}`, `arc {c,r,start,end}` (counter-clockwise);
+  - `line {a,b}`, `polyline {pts, closed, bulges?}` (a rectangle is a closed polyline; `bulges`, one a vertex, bend sides into arcs, see *Polylines with arc sides* below), `circle {c,r}`, `arc {c,r,start,end}` (counter-clockwise);
   - `text {p,text,height,rotation}`, `leader {pts,text,height}`;
   - `dimension {aligned|linear, pts[≥2], refs?, at, dir?, texts?}`: a string of points on one dimension line, one object (a two-point dimension is a string of one segment; an older `a`, `b`, `refA`, `refB` still reads), `radial {diameter}`, `angular {c,a,b,at}`;
   - `level {p,value,ref?}`;
@@ -84,6 +84,34 @@ Ortho and guide lines from points are new in lapin-pro.
   - A click picks; Shift adds or toggles.
   - A drag to the right is a window (fully inside); to the left, crossing (touching).
 
+## Polylines with arc sides (forum topic 344, decision 998)
+
+Asked on the forum (topic 344, Leo9idas): JOIN cut an arc into many lines, losing its centre and radius, its editing and a clean DXF; a manufacturer's frame or jamb profile (lines and arcs) could not become one clean outline.
+
+- **Storage.** `polyline {pts, closed, bulges?}`: `bulges[i]` bends the side from vertex i to the next (a closed one's last: back to the first) into an arc, as DXF's LWPOLYLINE group 42: tan(θ/4), θ the angle it turns, positive anticlockwise; 0 straight, 1 a half circle. Absent when every side is straight, so a project saved before reads and writes the same (no upgrade). The engine's `Polyline(Pts, Closed, Bulges)` and `Bulge` (centre, radius, points, length, segment area) in `Lapin.Drafting/Cad/Shapes.cs`; the interface's `shapes.ts` mirrors them.
+- **Exact until drawn.** The arcs stay exact; they are laid in chords only to be drawn, hatched or handed to a reader of points, by the one rule (`Chords`, `Polyline.Flat()`).
+
+**Stage 1 (done, 03.12.2026):**
+
+- Snaps, picking and crossings see each arc side as an arc (`Geo.Prims`: an `ArcP` a bent side); key points: an arc side's middle and centre; bounds, length and area with the arcs (the vertices' polygon plus each side's circular segment, signed).
+- Move, rotate, scale keep the bulges; mirror turns them round; a DXF import through a similarity keeps them (mirrored: turned round), through any other map lays them in chords.
+- **JOIN** takes lines, arcs and open polylines; an arc is a side of two points and its bulge; a piece taken backwards turns its bulges round; two sides close a ring when one is bent. The tolerance: given, or 0.5 mm, or a hundredth of the shortest piece when less (a profile of a few millimetres read in other units still joins).
+- **EXPLODE** gives lines and arcs (an arc side its anticlockwise arc).
+- **OFFSET** of a polyline with arc sides: straight sides square to themselves, arcs about their centres (null when one shrinks to nothing); corners that no longer meet are met where the two sides' lines or circles cross nearest the old corner, else bridged by a straight piece.
+- **HATCH** and drafting's loops read the outline in chords; Studio's exact profiles take arc sides as arcs (`ExactProfiles`); its sketches, part sketches, converters (Convert to…), symbols and title blocks take the chords; a stair sketch's side its rise from the bulge; the sketch solve and Studio's push-pull keep the bulges.
+- **DXF in:** an LWPOLYLINE (or POLYLINE) with bulges is one polyline with its arcs (it was lines and arcs apart). **DXF out:** the arc sides are written as ARCs (drawing exports write lines and arcs, not polylines); `DxfWriter.Polyline` writes group 42 for a writer that keeps polylines.
+- **Interface:** grips (a vertex moves and its arcs follow; an arc side's middle bends it; Ctrl/⌘ adds a vertex, halving an arc, or takes one out), properties (Arc sides, length, area), snaps and previews.
+- **Refused for now:** TRIM, EXTEND and trim-or-extend-to-a-boundary on a polyline with arc sides say so (explode, trim, join again).
+
+**Stage 2 (planned):**
+
+1. PLINE's arc mode (`A`: tangent arc, `L`: back to lines, as AutoCAD), and a straight side's middle grip that bends it (a key or a modifier, beside the push-square drag).
+2. TRIM and EXTEND on arc sides (a path parameter over sides, an arc side cut at angles), FILLET and CHAMFER between a polyline's sides.
+3. DXF export of drafting as LWPOLYLINE with bulges (pens that keep a polyline's identity, written once instead of lines and arcs).
+4. A JOIN fuzz distance offered in the command (a typed number), and the DXF import's units from `$INSUNITS` proposed in its dialog when the file's extents look wrong.
+5. Converters (walls, floors, rooms, roofs) along arc sides as curved elements, not chords; symbols and title blocks keeping arc sides; heights (`heights`) on a polyline with arcs.
+6. Sketch constraints on arc sides (tangency, radius) in Edit sketch.
+
 ## Tests (to port)
 
 - **`snaps-input`:** lines (0,0)-(10,0) and (5,-5)-(5,5), a circle (20,0) r3:
@@ -116,4 +144,5 @@ Ortho and guide lines from points are new in lapin-pro.
   - formatLevel: `±0.00`, `+3.06`, `−3.98`.
 - **`styles`:** readableDeg: 0→0, 180→0, 90→-90, -90→-90, 135→-45, -135→45. formatDimension of 3.2456: `3.25` m, `3246` mm, `324.6` cm.
 - **`measure`:** a line's length 5; a rectangle's length 10 and area 6; a circle's area π; an arc's length π and angle 90.
+- **Arc sides** (`PolylineArcTests`, `bulges.test.ts`): a 2 × 2 square whose bottom bends out by bulge 1: area 4 + π/2, length 6 + π, bottom at y = −1, middle snap (1, −1), centre (1, 0); bent in: area 4 − π/2. Three lines and a half-circle arc joined: one closed polyline, area 2 + π/2; exploded: the arc again, r 1, centre (1, 1); offset 0.1 out: 2.2 × 1.1 + π·1.1²/2. A 0.2 mm square joins with no tolerance given.
 - **DXF:** ACI #000 → 7, rgb(224,80,80) → 1. Line weights: 0.25 → 25, 0.7 → 70, 0.33 → 35.

@@ -3141,6 +3141,36 @@ export const scenes = [
     },
   },
   {
+    // Polylines with arc sides (forum topic 344, decision 998): a jamb-like outline drawn as three lines and a half-circle arc,
+    // joined into one closed polyline that keeps the arc as an arc side; selected, its grips show on the vertices and the arc's middle.
+    id: 'drafting-polyline-arcs',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, -1], [8, -1], [8, 5], [0, 5]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const line = (a, b) => ({ type: 'line', a, b });
+      const drawn = await t.cmd('drafting.draw', { viewId: `plan:${storey}`, shapes: [
+        line([2, 0], [2, 2]), line([2, 0], [6, 0]), line([6, 0], [6, 2]),
+        { type: 'arc', c: [4, 2], r: 2, start: 0, end: Math.PI },
+      ] });
+      const joined = await t.cmd('drafting.join', { ids: drawn.ids });
+      t.expect(joined.joined === 1, 'the lines and the arc join into one polyline');
+      const id = joined.ids[0];
+      await t.until(async () => (await t.nodes()).some((n) => n.id === id && n.props.shape?.type === 'polyline' && Array.isArray(n.props.shape?.bulges)), 'the joined polyline keeps its arc as an arc side');
+      await select(t, id);
+      await t.wait(400);
+      await t.shot('polyline-arcs', { of: '.plan-svg', pad: 0 });
+      await t.ui({ selection: null, selected: [] });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A wall opening of its own outline (audit S4): an arch drafted on an elevation, Convert to… → Wall opening cuts that outline
     // through the wall the elevation looks at.
     id: 'wall-opening-outline',

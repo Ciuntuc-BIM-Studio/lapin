@@ -39,7 +39,7 @@ public static class Sketches
     /// <summary>A closed shape's points (a circle as 64 sides); null for an open one.</summary>
     public static IReadOnlyList<Vec2>? Loop(Shape? s) => s switch
     {
-        Polyline { Closed: true } p when p.Pts.Count >= 3 => p.Pts,
+        Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs => p.Flat().Pts,
         Circle c => Geo.Polylines(c)[0].SkipLast(1).ToList(),
         _ => null,
     };

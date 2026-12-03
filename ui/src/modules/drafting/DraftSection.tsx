@@ -15,7 +15,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { execute, query, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import type { Vec2 } from '../../platform/module';
-import { fromJson, toJson, type Shape } from '../../viewport/cad/shapes';
+import { fromJson, hasArcs, polylineAreaOf, polylineLengthOf, toJson, type Shape } from '../../viewport/cad/shapes';
 import { ROLES, roleLabel } from '../../viewport/cad/session';
 import { sideLengths, withSideLength } from '../../viewport/cad/sides';
 import { formatLength, lengthText, unitLabel, useStandards } from '../../engine/unitsStore';
@@ -93,10 +93,12 @@ function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
         <>
           <Row label="Vertices" value={String(shape.pts.length)} />
           <dt>Closed</dt><dd><input type="checkbox" checked={shape.closed} onChange={(e) => set({ ...shape, closed: e.target.checked })} /></dd>
-          <Row label="Length" value={lengthText(polylineLength(shape.pts, shape.closed))} />
-          {shape.closed && shape.pts.length > 2 && <Row label="Area" value={m2(polygonArea(shape.pts))} />}
-          {/* Each side's length, typed: its end moves along it and the vertices after it follow, up to the next side running the same way (a Studio solid on it follows). */}
-          {shape.pts.length <= 24 && sideLengths(shape.pts, shape.closed).map((l, i) => (
+          {/* Arc sides measured as arcs (forum topic 344, decision 998). */}
+          {hasArcs(shape) && <Row label="Arc sides" value={String(shape.bulges!.filter((b, i) => Math.abs(b) > 1e-12 && (shape.closed || i < shape.pts.length - 1)).length)} />}
+          <Row label="Length" value={lengthText(hasArcs(shape) ? polylineLengthOf(shape) : polylineLength(shape.pts, shape.closed))} />
+          {shape.closed && (shape.pts.length > 2 || hasArcs(shape)) && <Row label="Area" value={m2(hasArcs(shape) ? polylineAreaOf(shape) : polygonArea(shape.pts))} />}
+          {/* Each side's length, typed: its end moves along it and the vertices after it follow, up to the next side running the same way (a Studio solid on it follows). Not with arc sides. */}
+          {shape.pts.length <= 24 && !hasArcs(shape) && sideLengths(shape.pts, shape.closed).map((l, i) => (
             <Fragment key={i}>
               <dt title="Type a length: the side's end moves along it, the sides after it follow up to the next one running the same way">Side {i + 1}</dt>
               <dd><Len value={l} onCommit={(v) => { const next = withSideLength(shape.pts, shape.closed, i, v); if (next) set({ ...shape, pts: next }); }} /></dd>

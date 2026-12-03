@@ -3,6 +3,9 @@
 export const EL: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Στυλ διαστάσεων", "Text and value": "Κείμενο και τιμή", "Arrows and extension lines": "Βέλη και βοηθητικές γραμμές", "Values that do not fit": "Τιμές που δεν χωρούν", "More info": "Περισσότερα", "Less": "Λιγότερα", "Back to Materials": "Επιστροφή στα Υλικά", "Back to Drafting standards": "Επιστροφή στα Πρότυπα σχεδίασης", "Pick a style to change it; point at a label for what it does.": "Επίλεξε ένα στυλ για να το αλλάξεις· στάσου σε μια ετικέτα για να δεις τι κάνει.",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "Πλευρές τόξου",
+  "Drag to bend the arc side": "Σύρετε για να καμπυλώσετε την πλευρά τόξου",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Ουρανός και τοπίο",
   "Sky": "Ουρανός",

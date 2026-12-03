@@ -162,12 +162,17 @@ public sealed class DxfWriter(double patternScale)
         Target.AddRange(["100", "AcDbLine", "10", Fmt(a.X), "20", Fmt(a.Y), "30", "0", "11", Fmt(b.X), "21", Fmt(b.Y), "31", "0"]);
     }
 
-    public void Polyline(IReadOnlyList<Vec2> pts, string layer, bool closed, string? color = null, double? width = null)
+    /// <summary>An LWPOLYLINE; <paramref name="bulges"/>, one a vertex, bend its sides into arcs (group 42, written where not 0; forum topic 344).</summary>
+    public void Polyline(IReadOnlyList<Vec2> pts, string layer, bool closed, string? color = null, double? width = null, IReadOnlyList<double>? bulges = null)
     {
         if (pts.Count < 2) return;
         Head("LWPOLYLINE", layer, color, width);
         Target.AddRange(["100", "AcDbPolyline", "90", pts.Count.ToString(CultureInfo.InvariantCulture), "70", closed ? "1" : "0"]);
-        foreach (var p in pts) Target.AddRange(["10", Fmt(p.X), "20", Fmt(p.Y)]);
+        for (var i = 0; i < pts.Count; i++)
+        {
+            Target.AddRange(["10", Fmt(pts[i].X), "20", Fmt(pts[i].Y)]);
+            if (bulges != null && i < bulges.Count && Math.Abs(bulges[i]) > 1e-12) Target.AddRange(["42", Fmt6(bulges[i])]);
+        }
     }
 
     public void Circle(Vec2 c, double r, string layer, string? color = null, double? width = null, double[]? dash = null)

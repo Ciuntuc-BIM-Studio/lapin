@@ -30,6 +30,23 @@ public static class Ops
                 var r = (side - a.C).Length > a.R ? a.R + d : a.R - d;
                 return r > 1e-9 ? a with { R = r } : null;
             }
+            // A polyline with arc sides: each side offset (a line moved square to itself, an arc about its own centre) and the
+            // corners met again (forum topic 344, decision 998); the side is found against the true sides, the inside of the curved outline.
+            case Polyline { HasArcs: true } bp:
+            {
+                double sign;
+                if (bp.Closed)
+                {
+                    var ring = bp.Flat().Pts;
+                    sign = Polygon2.Contains(ring, side) == Polygon2.SignedArea(ring) > 0 ? 1 : -1;
+                }
+                else
+                {
+                    var i = Enumerable.Range(0, bp.SideCount).MinBy(k => Geo.NearestOnPrim(Geo.SidePrim(bp, k), side).Dist);
+                    sign = SideOf(bp, i, side);
+                }
+                return OffsetBent(bp, d * sign);
+            }
             case Polyline p:
             {
                 var pts = Polyline2.Dedupe(p.Pts, p.Closed, 1e-9);
@@ -97,6 +114,101 @@ public static class Ops
         }
         if (e.Whole) pts.RemoveAt(pts.Count - 1);
         return pts.All(q => double.IsFinite(q.X) && double.IsFinite(q.Y)) ? new Polyline(pts, e.Whole) : null;
+    }
+
+    /// <summary>+1 when <paramref name="p"/> lies left of side i as it runs (inside its arc when it bends anticlockwise), −1 right.</summary>
+    static double SideOf(Polyline pl, int i, Vec2 p)
+    {
+        var (a, b) = pl.Side(i);
+        var bulge = pl.BulgeOf(i);
+        if (Math.Abs(bulge) <= Bulge.Straight) return Vec2.Cross(b - a, p - a) >= 0 ? 1 : -1;
+        var (c, r, _, sweep) = Bulge.Arc(a, b, bulge);
+        var inside = (p - c).Length < r;
+        // An anticlockwise arc has its centre on its left.
+        return inside == sweep > 0 ? 1 : -1;
+    }
+
+    /// <summary>
+    /// A polyline with arc sides offset to its left by <paramref name="d"/> (right when negative): a straight side moved square to
+    /// itself, a bent one about its centre (its radius less on its inside, more outside; null when an arc would shrink to nothing).
+    /// Where two offset sides no longer meet (a corner), they are met again where their lines or circles cross nearest the corner;
+    /// where they never cross, a straight piece closes the gap. An open polyline's ends move square to their sides.
+    /// </summary>
+    public static Polyline? OffsetBent(Polyline p, double d)
+    {
+        var n = p.Pts.Count;
+        var sides = p.SideCount;
+        // Each side as offset: its ends, and its circle (null: straight).
+        var segs = new List<(Vec2 A, Vec2 B, Vec2? C, double R, double Sweep, Vec2 Corner)>();
+        for (var i = 0; i < sides; i++)
+        {
+            var (a, b) = p.Side(i);
+            if ((b - a).Length < 1e-12) continue;
+            var bulge = p.BulgeOf(i);
+            if (Math.Abs(bulge) <= Bulge.Straight)
+            {
+                var left = Geo.Norm(b - a).Perp * d;
+                segs.Add((a + left, b + left, null, 0, 0, a));
+                continue;
+            }
+            var (c, r, _, sweep) = Bulge.Arc(a, b, bulge);
+            var r2 = sweep > 0 ? r - d : r + d;
+            if (!(r2 > 1e-9)) return null;
+            segs.Add((c + (a - c) * (r2 / r), c + (b - c) * (r2 / r), c, r2, sweep, a));
+        }
+        if (segs.Count == 0) return null;
+        // Where side j's figure (its line or circle) meets side k's, nearest the corner they shared.
+        Vec2? Meet(int j, int k, Vec2 corner)
+        {
+            var (x, y) = (segs[j], segs[k]);
+            var hits = new List<Vec2>();
+            if (x.C == null && y.C == null)
+            {
+                if (Polyline2.LineIntersection(x.A, x.B - x.A, y.A, y.B - y.A) is { } q) hits.Add(q);
+            }
+            else
+            {
+                var px = x.C is { } xc ? (Prim)new ArcP(xc, x.R, 0, 0, true) : new SegP(x.A - (x.B - x.A) * 1e4, x.B + (x.B - x.A) * 1e4);
+                var py = y.C is { } yc ? (Prim)new ArcP(yc, y.R, 0, 0, true) : new SegP(y.A - (y.B - y.A) * 1e4, y.B + (y.B - y.A) * 1e4);
+                hits.AddRange(Geo.Intersect(px, py));
+            }
+            return hits.Count == 0 ? null : hits.MinBy(q => (q - corner).Length);
+        }
+        var pts = new List<Vec2>();
+        var bulges = new List<double>();
+        var m = segs.Count;
+        // The start of each side and its end, as the corners move them.
+        var starts = segs.Select(x => x.A).ToArray();
+        var ends = segs.Select(x => x.B).ToArray();
+        var bridge = new bool[m]; // a straight piece after side j, to the next
+        for (var j = 0; j < m; j++)
+        {
+            if (!p.Closed && j == m - 1) break;
+            var k = (j + 1) % m;
+            if ((ends[j] - starts[k]).Length < 1e-9) continue;
+            var corner = segs[k].Corner;
+            if (Meet(j, k, corner) is { } q && (q - corner).Length <= Math.Max(Math.Abs(d) * 50, 1e-6)) { ends[j] = q; starts[k] = q; }
+            else bridge[j] = true;
+        }
+        for (var j = 0; j < m; j++)
+        {
+            var x = segs[j];
+            pts.Add(starts[j]);
+            if (x.C is { } c)
+            {
+                // The arc kept turning the same way, from its new start to its new end.
+                var (a0, a1) = (Math.Atan2(starts[j].Y - c.Y, starts[j].X - c.X), Math.Atan2(ends[j].Y - c.Y, ends[j].X - c.X));
+                var sweep = x.Sweep > 0 ? Geo.NormAngle(a1 - a0) : -Geo.NormAngle(a0 - a1);
+                if (Math.Abs(sweep) < 1e-12) sweep = x.Sweep;
+                bulges.Add(Bulge.Of(sweep));
+            }
+            else bulges.Add(0);
+            if (bridge[j] || (!p.Closed && j == m - 1)) { pts.Add(ends[j]); bulges.Add(0); }
+        }
+        // Closed: the bridge after the last side is its closing side; the last point added for it is not needed when it is back on the first.
+        if (p.Closed && pts.Count > 1 && (pts[^1] - pts[0]).Length < 1e-9) { pts.RemoveAt(pts.Count - 1); bulges.RemoveAt(bulges.Count - 1); }
+        if (pts.Any(q => !double.IsFinite(q.X) || !double.IsFinite(q.Y))) return null;
+        return new Polyline(pts, p.Closed, bulges);
     }
 
     /// <summary>

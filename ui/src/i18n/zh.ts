@@ -5,6 +5,9 @@ import type { Language } from './index';
 export const ZH: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "尺寸样式", "Text and value": "文字与数值", "Arrows and extension lines": "箭头与尺寸界线", "Values that do not fit": "放不下的数值", "More info": "更多信息", "Less": "收起", "Back to Materials": "返回材料", "Back to Drafting standards": "返回绘图标准", "Pick a style to change it; point at a label for what it does.": "选择一个样式来修改；指向标签可查看其作用。",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "圆弧边",
+  "Drag to bend the arc side": "拖动以弯曲圆弧边",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "天空与景观",
   "Sky": "天空",

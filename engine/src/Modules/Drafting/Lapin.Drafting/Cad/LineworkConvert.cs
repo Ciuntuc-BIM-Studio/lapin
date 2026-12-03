@@ -23,6 +23,8 @@ public static class LineworkConvert
         switch (Drafts.ShapeOf(e))
         {
             case Line l: return new(e.Id, "line", l.ToJson(), [l.A, l.B], false, layer, Heights: Heights(2));
+            // Arc sides as their points by the one rule for curves (forum topic 344): a converter reads the outline as drawn.
+            case Polyline { HasArcs: true } bp: return new(e.Id, "polyline", bp.ToJson(), bp.Flat().Pts, bp.Closed, layer);
             case Polyline p: return new(e.Id, "polyline", p.ToJson(), p.Pts, p.Closed && p.Pts.Count >= 3, layer, Heights: Heights(p.Pts.Count));
             case Circle c:
             {

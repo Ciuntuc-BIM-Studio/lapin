@@ -20,12 +20,23 @@ public static class ExactProfiles
         return s switch
         {
             Line l => ([new LineSeg(P(l.A), P(l.B))], false),
-            Polyline { Closed: false } p => ([.. p.Pts.Zip(p.Pts.Skip(1), (a, b) => (ExactSeg)new LineSeg(P(a), P(b)))], false),
-            Polyline { Closed: true } p => ([.. p.Pts.Select((a, i) => (ExactSeg)new LineSeg(P(a), P(p.Pts[(i + 1) % p.Pts.Count])))], true),
+            // A polyline's arc sides exact (forum topic 344): a side bending clockwise is its anticlockwise arc taken backwards.
+            Polyline p => ([.. Enumerable.Range(0, p.SideCount).Select(i => Side(p, i))], p.Closed),
             Circle c => ([new ArcSeg(P(c.C), x, y, c.R, 0, 2 * Math.PI)], true),
             Arc a => ([new ArcSeg(P(a.C), x, y, a.R, a.Start, a.Sweep)], false),
             _ => null,
         };
+    }
+
+    static ExactSeg Side(Polyline p, int i)
+    {
+        static Vec3 P(Vec2 q) => new(q.X, q.Y, 0);
+        var (a, b) = p.Side(i);
+        var bulge = p.BulgeOf(i);
+        if (Math.Abs(bulge) <= Bulge.Straight || (b - a).Length < 1e-15) return new LineSeg(P(a), P(b));
+        var arc = Bulge.ArcShape(a, b, bulge);
+        var seg = new ArcSeg(P(arc.C), new Vec3(1, 0, 0), new Vec3(0, 1, 0), arc.R, arc.Start, arc.Sweep);
+        return bulge > 0 ? seg : seg.Reversed();
     }
 
     /// <summary>

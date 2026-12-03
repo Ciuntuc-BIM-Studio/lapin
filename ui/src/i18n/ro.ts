@@ -3,6 +3,9 @@
 export const RO: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Stiluri de cotare", "Text and value": "Text și valoare", "Arrows and extension lines": "Săgeți și linii ajutătoare", "Values that do not fit": "Valori care nu încap", "More info": "Mai multe", "Less": "Mai puțin", "Back to Materials": "Înapoi la Materiale", "Back to Drafting standards": "Înapoi la Standarde de desen", "Pick a style to change it; point at a label for what it does.": "Alege un stil ca să-l schimbi; ține cursorul pe o etichetă ca să vezi ce face.",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "Laturi în arc",
+  "Drag to bend the arc side": "Trage pentru a curba latura în arc",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Cer și peisaj",
   "Sky": "Cer",

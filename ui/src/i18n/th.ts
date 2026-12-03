@@ -3,6 +3,9 @@
 export const TH: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "รูปแบบมิติ", "Text and value": "ข้อความและค่า", "Arrows and extension lines": "หัวลูกศรและเส้นช่วย", "Values that do not fit": "ค่าที่ไม่พอที่", "More info": "ข้อมูลเพิ่มเติม", "Less": "น้อยลง", "Back to Materials": "กลับไปที่วัสดุ", "Back to Drafting standards": "กลับไปที่มาตรฐานการเขียนแบบ", "Pick a style to change it; point at a label for what it does.": "เลือกรูปแบบเพื่อเปลี่ยน; ชี้ที่ป้ายเพื่อดูว่าทำอะไร.",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "ด้านโค้ง",
+  "Drag to bend the arc side": "ลากเพื่อดัดด้านโค้ง",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "ท้องฟ้าและภูมิทัศน์",
   "Sky": "ท้องฟ้า",

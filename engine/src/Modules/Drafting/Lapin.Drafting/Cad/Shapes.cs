@@ -6,7 +6,7 @@ namespace Lapin.Drafting.Cad;
 
 /// <summary>
 /// A drafted shape, in a view's coordinates (metres): a line, a polyline (a
-/// rectangle is a closed one), a circle, or an arc running counter-clockwise
+/// rectangle is a closed one; its sides straight or arcs, by a bulge a vertex), a circle, or an arc running counter-clockwise
 /// from <c>Start</c> to <c>End</c> (radians).
 /// </summary>
 public abstract record Shape
@@ -19,7 +19,8 @@ public abstract record Shape
         {
             "line" when P(o["a"]) is { } a && P(o["b"]) is { } b => new Line(a, b),
             "polyline" when o["pts"] is JsonArray pts && pts.Select(P).ToList() is var l && l.All(p => p != null) && l.Count >= 2
-                => new Polyline(l.Select(p => p!.Value).ToList(), o["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c),
+                => new Polyline(l.Select(p => p!.Value).ToList(), o["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c,
+                    o["bulges"] is JsonArray bs ? bs.Select(b => Json.Number(b) is { } x && double.IsFinite(x) ? x : 0).ToList() : null),
             "circle" when P(o["c"]) is { } c && Json.Number(o["r"]) is { } r && r > 0 => new Circle(c, r),
             "arc" when P(o["c"]) is { } c && Json.Number(o["r"]) is { } r && r > 0 => new Arc(c, r, Json.Number(o["start"]) ?? 0, Json.Number(o["end"]) ?? 0),
             "ellipse" when P(o["c"]) is { } c && P(o["m"]) is { } m && m.Length > 1e-12 && Json.Number(o["ratio"]) is { } q && q > 1e-9 && q <= 1 + 1e-9
@@ -37,11 +38,137 @@ public sealed record Line(Vec2 A, Vec2 B) : Shape
     public override JsonObject ToJson() => new() { ["type"] = "line", ["a"] = J(A), ["b"] = J(B) };
 }
 
-public sealed record Polyline(IReadOnlyList<Vec2> Pts, bool Closed) : Shape
+/// <summary>
+/// A polyline: its vertices, whether it closes back to the first, and its sides' bulges (forum topic 344, decision 998), as DXF's
+/// LWPOLYLINE has them: <c>Bulges[i]</c> bends the side from vertex i to the next into an arc, tan(¼ of the angle it turns),
+/// positive anticlockwise (0: straight; 1: a half circle); a closed one's last is the side back to the first. Null when every
+/// side is straight, as every polyline was before (its JSON then has no <c>bulges</c>, so a project saved before reads the same).
+/// The arcs stay exact; they are laid in chords only to be drawn, by the one rule (<see cref="Chords"/>).
+/// </summary>
+public sealed record Polyline : Shape
 {
-    public override JsonObject ToJson() => new() { ["type"] = "polyline", ["pts"] = new JsonArray(Pts.Select(p => (JsonNode)J(p)).ToArray()), ["closed"] = Closed };
-    public bool Equals(Polyline? o) => o != null && Closed == o.Closed && Pts.SequenceEqual(o.Pts);
-    public override int GetHashCode() => HashCode.Combine(Closed, Pts.Count);
+    public Polyline(IReadOnlyList<Vec2> pts, bool closed, IReadOnlyList<double>? bulges = null)
+    {
+        Pts = pts;
+        Closed = closed;
+        Bulges = bulges != null && bulges.Take(Sides(pts.Count, closed)).Any(b => Math.Abs(b) > Bulge.Straight)
+            ? [.. Enumerable.Range(0, pts.Count).Select(i => i < bulges.Count && i < Sides(pts.Count, closed) && Math.Abs(bulges[i]) > Bulge.Straight ? bulges[i] : 0)]
+            : null;
+    }
+
+    public IReadOnlyList<Vec2> Pts { get; init; }
+    public bool Closed { get; init; }
+    /// <summary>One a vertex (the side from it to the next), or null: all straight.</summary>
+    public IReadOnlyList<double>? Bulges { get; init; }
+
+    static int Sides(int n, bool closed) => closed ? n : Math.Max(0, n - 1);
+    /// <summary>How many sides it has (a closed one one more, back to its first vertex).</summary>
+    public int SideCount => Sides(Pts.Count, Closed);
+    /// <summary>The bulge of side i (from vertex i to the next): 0 when straight.</summary>
+    public double BulgeOf(int i) => Bulges != null && i >= 0 && i < Bulges.Count ? Bulges[i] : 0;
+    /// <summary>Whether any side is an arc.</summary>
+    public bool HasArcs => Bulges != null;
+    /// <summary>Side i's ends.</summary>
+    public (Vec2 A, Vec2 B) Side(int i) => (Pts[i], Pts[(i + 1) % Pts.Count]);
+
+    /// <summary>The same outline all straight: its arcs laid in chords by the one rule (itself when it has none).</summary>
+    public Polyline Flat()
+    {
+        if (!HasArcs) return this;
+        var pts = new List<Vec2> { Pts[0] };
+        for (var i = 0; i < SideCount; i++)
+        {
+            var (a, b) = Side(i);
+            var run = Bulge.Points(a, b, BulgeOf(i));
+            for (var k = 1; k < run.Count; k++) pts.Add(run[k]);
+        }
+        if (Closed && pts.Count > 1) pts.RemoveAt(pts.Count - 1);
+        return new Polyline(pts, Closed);
+    }
+
+    public override JsonObject ToJson()
+    {
+        var o = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(Pts.Select(p => (JsonNode)J(p)).ToArray()), ["closed"] = Closed };
+        if (Bulges != null) o["bulges"] = new JsonArray(Bulges.Select(b => (JsonNode)Math.Round(b, 12)).ToArray());
+        return o;
+    }
+    public bool Equals(Polyline? o) => o != null && Closed == o.Closed && Pts.SequenceEqual(o.Pts)
+        && (Bulges == null ? o.Bulges == null : o.Bulges != null && Bulges.SequenceEqual(o.Bulges));
+    public override int GetHashCode() => HashCode.Combine(Closed, Pts.Count, Bulges?.Count ?? 0);
+}
+
+/// <summary>
+/// A polyline's side bent by a bulge (DXF's group 42): tan(θ/4), θ the angle the arc turns from the side's start to its end,
+/// anticlockwise when positive. Its centre, radius and angles, its points (by the one rule, <see cref="Chords"/>), its length and
+/// the area it adds to the polygon of the vertices.
+/// </summary>
+public static class Bulge
+{
+    /// <summary>A bulge this small is a straight side.</summary>
+    public const double Straight = 1e-12;
+
+    /// <summary>The angle a side of this bulge turns (radians, anticlockwise when positive).</summary>
+    public static double Turn(double bulge) => 4 * Math.Atan(bulge);
+
+    /// <summary>The bulge of an arc turning <paramref name="sweep"/> (radians, anticlockwise when positive).</summary>
+    public static double Of(double sweep) => Math.Tan(sweep / 4);
+
+    /// <summary>The arc of a bent side: its centre, radius, the angle at its start and the signed angle it turns to its end.</summary>
+    public static (Vec2 C, double R, double From, double Sweep) Arc(Vec2 a, Vec2 b, double bulge)
+    {
+        var theta = Turn(bulge);
+        var chord = (b - a).Length;
+        var r = chord / (2 * Math.Sin(Math.Abs(theta) / 2));
+        var left = chord > 0 ? ((b - a) * (1 / chord)).Perp : new Vec2(0, 0);
+        var c = (a + b) * 0.5 + left * (chord / 2 / Math.Tan(theta / 2));
+        return (c, r, Math.Atan2(a.Y - c.Y, a.X - c.X), theta);
+    }
+
+    /// <summary>A bent side as Lapin's anticlockwise arc (its ends swapped when the side runs clockwise).</summary>
+    public static Arc ArcShape(Vec2 a, Vec2 b, double bulge)
+    {
+        var (c, r, from, sweep) = Arc(a, b, bulge);
+        var to = from + sweep;
+        return sweep >= 0 ? new Arc(c, r, Geo.NormAngle(from), Geo.NormAngle(to)) : new Arc(c, r, Geo.NormAngle(to), Geo.NormAngle(from));
+    }
+
+    /// <summary>The point halfway along a side (on its arc when it is bent).</summary>
+    public static Vec2 Middle(Vec2 a, Vec2 b, double bulge)
+    {
+        if (Math.Abs(bulge) <= Straight || (b - a).Length < 1e-15) return (a + b) * 0.5;
+        var (c, r, from, sweep) = Arc(a, b, bulge);
+        return c + new Vec2(Math.Cos(from + sweep / 2), Math.Sin(from + sweep / 2)) * r;
+    }
+
+    /// <summary>A side's points from its start to its end, both included: its two ends when straight, else its arc by the one rule.</summary>
+    public static List<Vec2> Points(Vec2 a, Vec2 b, double bulge)
+    {
+        if (Math.Abs(bulge) <= Straight || (b - a).Length < 1e-15) return [a, b];
+        var (c, r, from, sweep) = Arc(a, b, bulge);
+        var pts = Chords.Arc(c, r, from, sweep, 2);
+        pts[0] = a; pts[^1] = b;
+        return pts;
+    }
+
+    /// <summary>A side's length: its chord, or its arc's.</summary>
+    public static double Length(Vec2 a, Vec2 b, double bulge)
+    {
+        var chord = (b - a).Length;
+        if (Math.Abs(bulge) <= Straight || chord < 1e-15) return chord;
+        var (_, r, _, sweep) = Arc(a, b, bulge);
+        return r * Math.Abs(sweep);
+    }
+
+    /// <summary>
+    /// The signed area between a bent side and its chord, added to the polygon of the vertices (anticlockwise positive): a side
+    /// bending anticlockwise bulges to its right, out of an anticlockwise ring.
+    /// </summary>
+    public static double Segment(Vec2 a, Vec2 b, double bulge)
+    {
+        if (Math.Abs(bulge) <= Straight || (b - a).Length < 1e-15) return 0;
+        var (_, r, _, sweep) = Arc(a, b, bulge);
+        return r * r / 2 * (sweep - Math.Sin(sweep));
+    }
 }
 
 public sealed record Circle(Vec2 C, double R) : Shape
@@ -123,7 +250,8 @@ public static class Geo
     public static List<Prim> Prims(Shape s) => s switch
     {
         Line l => [new SegP(l.A, l.B)],
-        Polyline p => Enumerable.Range(0, p.Closed ? p.Pts.Count : p.Pts.Count - 1).Select(i => (Prim)new SegP(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count])).ToList(),
+        // A bent side is an arc of its own (forum topic 344): snaps, picks and crossings meet the true curve.
+        Polyline p => Enumerable.Range(0, p.SideCount).Select(i => SidePrim(p, i)).ToList(),
         Circle c => [new ArcP(c.C, c.R, 0, 0, true)],
         Arc a => [new ArcP(a.C, a.R, a.Start, a.End, false)],
         // An ellipse as its chords (within a millimetre): what snaps, picks and intersections meet.
@@ -131,13 +259,22 @@ public static class Geo
         _ => [],
     };
 
+    /// <summary>A polyline's side i as a piece: a segment, or the arc it bends into.</summary>
+    public static Prim SidePrim(Polyline p, int i)
+    {
+        var (a, b) = p.Side(i);
+        if (Math.Abs(p.BulgeOf(i)) <= Bulge.Straight || (b - a).Length < 1e-15) return new SegP(a, b);
+        var ar = Bulge.ArcShape(a, b, p.BulgeOf(i));
+        return new ArcP(ar.C, ar.R, ar.Start, ar.End, false);
+    }
+
     public static (Vec2 Min, Vec2 Max) Bounds(Shape s)
     {
         var pts = new List<Vec2>();
         switch (s)
         {
             case Line l: pts.AddRange([l.A, l.B]); break;
-            case Polyline p: pts.AddRange(p.Pts); break;
+            case Polyline p: pts.AddRange(p.Flat().Pts); break;
             case Circle c: pts.AddRange([c.C - new Vec2(c.R, c.R), c.C + new Vec2(c.R, c.R)]); break;
             case Arc a:
                 pts.AddRange([a.At(a.Start), a.At(a.End)]);
@@ -188,7 +325,13 @@ public static class Geo
             case Line l: k.Endpoints.AddRange([l.A, l.B]); k.Midpoints.Add((l.A + l.B) * 0.5); break;
             case Polyline p:
                 k.Endpoints.AddRange(p.Pts);
-                foreach (var pr in Prims(p).Cast<SegP>()) k.Midpoints.Add((pr.A + pr.B) * 0.5);
+                for (var i = 0; i < p.SideCount; i++)
+                {
+                    var (a, b) = p.Side(i);
+                    k.Midpoints.Add(Bulge.Middle(a, b, p.BulgeOf(i)));
+                    // A bent side's centre, as an arc's.
+                    if (Math.Abs(p.BulgeOf(i)) > Bulge.Straight && (b - a).Length > 1e-15) k.Centers.Add(Bulge.Arc(a, b, p.BulgeOf(i)).C);
+                }
                 break;
             case Circle c:
                 k.Centers.Add(c.C);
@@ -372,7 +515,8 @@ public static class Geo
     public static Shape Map(Shape s, Func<Vec2, Vec2> f) => s switch
     {
         Line l => new Line(f(l.A), f(l.B)),
-        Polyline p => new Polyline(p.Pts.Select(f).ToList(), p.Closed),
+        // Its bulges kept: right under a move, a turn or a scale (a mirror turns them round, Mirror).
+        Polyline p => p with { Pts = p.Pts.Select(f).ToList() },
         _ => s,
     };
 
@@ -413,6 +557,8 @@ public static class Geo
             // arc runs from π − end to π − start.
             Ellipse e => new Ellipse(Mirror(e.C, a, b), (Mirror(e.C + e.M, a, b) - Mirror(e.C, a, b)) * -1, e.Ratio,
                 e.Whole ? 0 : NormAngle(Math.PI - e.End), e.Whole ? 0 : NormAngle(Math.PI - e.Start)),
+            // A bent side bends the other way round.
+            Polyline p => p with { Pts = p.Pts.Select(q => Mirror(q, a, b)).ToList(), Bulges = p.Bulges?.Select(x => -x).ToList() },
             _ => Map(s, p => Mirror(p, a, b)),
         };
     }
@@ -422,7 +568,7 @@ public static class Geo
     public static double Length(Shape s) => s switch
     {
         Line l => (l.B - l.A).Length,
-        Polyline p => Prims(p).Cast<SegP>().Sum(x => (x.B - x.A).Length),
+        Polyline p => Enumerable.Range(0, p.SideCount).Sum(i => Bulge.Length(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count], p.BulgeOf(i))),
         Circle c => 2 * Math.PI * c.R,
         Arc a => a.R * a.Sweep,
         Ellipse e => EllipseLength(e),
@@ -440,7 +586,8 @@ public static class Geo
     /// <summary>The area a closed shape encloses (null for an open one).</summary>
     public static double? Area(Shape s) => s switch
     {
-        Polyline { Closed: true } p => Math.Abs(Polygon2.SignedArea(p.Pts)),
+        // The vertices' polygon and what each bent side adds to it, or takes from it (forum topic 344).
+        Polyline { Closed: true } p => Math.Abs(Polygon2.SignedArea(p.Pts) + Enumerable.Range(0, p.SideCount).Sum(i => Bulge.Segment(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count], p.BulgeOf(i)))),
         Circle c => Math.PI * c.R * c.R,
         Ellipse { Whole: true } e => Math.PI * e.A * e.B,
         _ => null,
@@ -455,6 +602,11 @@ public static class Geo
         switch (s)
         {
             case Line l: return [[l.A, l.B]];
+            case Polyline { HasArcs: true } bp:
+            {
+                var flat = bp.Flat();
+                return [flat.Closed ? [.. flat.Pts, flat.Pts[0]] : flat.Pts.ToList()];
+            }
             case Polyline p: return [p.Closed ? [.. p.Pts, p.Pts[0]] : p.Pts.ToList()];
             case Circle c:
             {

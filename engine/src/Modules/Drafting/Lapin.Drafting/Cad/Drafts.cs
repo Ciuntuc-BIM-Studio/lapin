@@ -116,7 +116,7 @@ public static class Drafts
         var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? LayerOf(m, e.Str("layer")).Color;
         if (e.Attrs["heights"] is JsonArray za)
         {
-            var pts = shape switch { Line l => new List<Vec2> { l.A, l.B }, Polyline p => [.. p.Pts, .. p.Closed ? new[] { p.Pts[0] } : []], _ => null };
+            var pts = shape switch { Line l => new List<Vec2> { l.A, l.B }, Polyline { HasArcs: false } p => [.. p.Pts, .. p.Closed ? new[] { p.Pts[0] } : []], _ => null };
             if (pts == null) return null;
             var zs = za.Select(z => Json.Number(z) ?? 0).ToList();
             if (zs.Count == pts.Count - 1 && pts.Count >= 3) zs.Add(zs[0]); // a closed polyline's return to its start
@@ -161,7 +161,7 @@ public static class Drafts
         return s switch
         {
             Line l => [[l.A, l.B]],
-            Polyline { Pts.Count: >= 2 } p => [[.. p.Pts, .. p.Closed ? new[] { p.Pts[0] } : []]],
+            Polyline { Pts.Count: >= 2 } p => [[.. p.Flat().Pts, .. p.Closed ? new[] { p.Pts[0] } : []]],
             Circle c when c.R > 1e-9 => [Round(c.C, c.R, 0, 2 * Math.PI)],
             Arc a when a.R > 1e-9 => [Round(a.C, a.R, a.Start, a.Sweep)],
             // An ellipse by the one rule for curves (audit S4).
@@ -242,7 +242,8 @@ public static class Drafts
         foreach (var s in On(ctx.Model, view.Id).Where(e => e.Attrs["hatch"] == null).Select(ShapeOf))
             switch (s)
             {
-                case Polyline { Closed: true } p when p.Pts.Count >= 3: loops.Add(p.Pts); break;
+                // Arc sides in chords by the one rule (forum topic 344).
+                case Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs: loops.Add(p.Flat().Pts); break;
                 case Circle c: loops.Add(Geo.Polylines(c)[0].SkipLast(1).ToList()); break;
                 case Ellipse { Whole: true } el: loops.Add(el.Points().SkipLast(1).ToList()); break;
             }
@@ -318,6 +319,8 @@ public static class Drafts
                 else if (cloud > 0) mk.Polyline(Cloud(line, cloud * c.Mm), false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
                 else mk.Polyline(line, false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
             if (cloud == 0 && CurveOf(shape) is { } curve) mk.Curves.Add(curve);
+            // A polyline's arc sides are exact curves too: DXF writes them as arcs (forum topic 344, decision 998).
+            if (cloud == 0 && shape is Polyline { HasArcs: true } bent) mk.Curves.AddRange(SideCurves(bent));
             var k = Geo.Keys(shape);
             mk.Snaps.AddRange([.. k.Endpoints, .. k.Midpoints, .. k.Centers, .. k.Quadrants]);
             mk.Shapes.Add(shape.ToJson());
@@ -335,6 +338,13 @@ public static class Drafts
         Ellipse e when e.A > 1e-9 && e.Ratio > 0 => PenCurve.Ellipse(e.C, e.M, e.Ratio, e.Whole ? 0 : e.Start, e.Sweep),
         _ => null,
     };
+
+    /// <summary>A polyline's arc sides as the exact curves under their chords.</summary>
+    public static IEnumerable<PenCurve> SideCurves(Polyline p)
+    {
+        for (var i = 0; i < p.SideCount; i++)
+            if (Geo.SidePrim(p, i) is ArcP a && a.R > 1e-9) yield return PenCurve.Arc(a.C, a.R, a.Start, Geo.Sweep(a.Start, a.End));
+    }
 
     /// <summary>
     /// A closed ring drawn as a revision cloud: each side cut into scallops about <paramref name="arc"/> long (view units), each

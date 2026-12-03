@@ -393,8 +393,9 @@ public class DxfImportTests
         // The line, in metres.
         var line = shapes.Single(x => x.S is Line l && l.A == new Vec2(0, 0) && l.B == new Vec2(1, 0));
         Assert.Equal("WALLS", line.E.Str("layer"));
-        // The bulged polyline: a line, an arc (bulge 1: a half circle), and the closing line.
-        Assert.Contains(shapes, x => x.S is Arc a && Math.Abs(a.R - 1) < 1e-9 && Math.Abs(a.C.X - 2) < 1e-9 && Math.Abs(a.C.Y - 1) < 1e-9);
+        // The bulged polyline: one closed polyline, its second side a half circle (bulge 1) about (2, 1), kept exact (decision 998).
+        Assert.Contains(shapes, x => x.S is Polyline { Closed: true } p && Math.Abs(p.BulgeOf(1) - 1) < 1e-9
+            && Geo.SidePrim(p, 1) is ArcP a && Math.Abs(a.R - 1) < 1e-9 && Math.Abs(a.C.X - 2) < 1e-9 && Math.Abs(a.C.Y - 1) < 1e-9);
         // The circle keeps its own colour; the arc its angles.
         var circle = shapes.Single(x => x.S is Circle);
         Assert.Equal("#0000ff", circle.E.Str("color"));

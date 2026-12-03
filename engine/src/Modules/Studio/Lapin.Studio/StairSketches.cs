@@ -38,8 +38,9 @@ public static class StairSketches
         switch (s)
         {
             case Line l: yield return P(l.A, l.B, 0); break;
+            // An arc side's rise from its bulge: half its chord times the bulge, negative bending anticlockwise (as an arc's).
             case Polyline p:
-                for (var i = 0; i < (p.Closed ? p.Pts.Count : p.Pts.Count - 1); i++) yield return P(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count], 0);
+                for (var i = 0; i < p.SideCount; i++) yield return P(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count], -(p.Pts[(i + 1) % p.Pts.Count] - p.Pts[i]).Length / 2 * p.BulgeOf(i));
                 break;
             // Anticlockwise from its start: bulging to the right of start → end, a negative rise.
             case Arc a: yield return P(a.At(a.Start), a.At(a.End), -a.R * (1 - Math.Cos(a.Sweep / 2))); break;

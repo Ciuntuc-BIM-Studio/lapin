@@ -263,7 +263,7 @@ public static partial class SketchConstraints
         switch (s.Now[id])
         {
             case Line: return new Line(P(0), P(1));
-            case Polyline pl: return new Polyline(Enumerable.Range(0, count).Select(P).ToList(), pl.Closed);
+            case Polyline pl: return new Polyline(Enumerable.Range(0, count).Select(P).ToList(), pl.Closed, pl.Bulges);
             case Circle: return new Circle(P(0), r.Radii[e0]);
             case Arc was:
             {

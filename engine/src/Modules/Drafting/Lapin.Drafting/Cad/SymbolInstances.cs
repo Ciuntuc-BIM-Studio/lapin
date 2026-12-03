@@ -177,7 +177,8 @@ public static class SymbolInstances
                 switch (Drafts.ShapeOf(e))
                 {
                     case Line l: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "line", ["a"] = Pt(l.A), ["b"] = Pt(l.B) }, "w")); break;
-                    case Polyline p: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(p.Pts.Select(q => (JsonNode)Pt(q)).ToArray()), ["closed"] = p.Closed })); break;
+                    // A symbol's polyline has no arc sides: they are its points by the one rule for curves.
+                    case Polyline p: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(p.Flat().Pts.Select(q => (JsonNode)Pt(q)).ToArray()), ["closed"] = p.Closed })); break;
                     case Circle ci: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "circle", ["c"] = Pt(ci.C), ["r"] = N(ci.R / unit) })); break;
                     case Arc ar: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "arc", ["c"] = Pt(ar.C), ["r"] = N(ar.R / unit), ["start"] = N(Deg(ar.Start)), ["end"] = N(Deg(ar.End)) }, "w")); break;
                     // A symbol has no ellipses: one is its points by the one rule for curves (a whole one closed).

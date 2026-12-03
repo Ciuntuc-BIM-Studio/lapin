@@ -257,7 +257,7 @@ public sealed partial class StudioModule
                 if (along2.Min() < -1e-4 || along2.Max() > dir.Length + 1e-4) continue;
                 Drafts.Require(ctx.Model, draft.Id);
                 var moved = MoveEdge(pl.Pts, i, fn2 * d);
-                Drafts.Set(ctx, draft, new Polyline(moved, true));
+                Drafts.Set(ctx, draft, new Polyline(moved, true, pl.Bulges));
                 if (e.Attrs["features"] is JsonArray fs && fs.Count > 0)
                 {
                     var attrs = e.CloneAttrs();

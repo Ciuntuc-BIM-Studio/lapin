@@ -5,6 +5,9 @@ import type { Language } from './index';
 export const UK: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Розмірні стилі", "Text and value": "Текст і значення", "Arrows and extension lines": "Стрілки й виносні лінії", "Values that do not fit": "Значення, що не вміщуються", "More info": "Докладніше", "Less": "Згорнути", "Back to Materials": "Назад до Матеріалів", "Back to Drafting standards": "Назад до Стандартів оформлення", "Pick a style to change it; point at a label for what it does.": "Виберіть стиль, щоб змінити його; наведіть на підпис, щоб побачити, що він робить.",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "Дугові сторони",
+  "Drag to bend the arc side": "Перетягніть, щоб вигнути дугову сторону",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Небо і краєвид",
   "Sky": "Небо",

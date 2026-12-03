@@ -52,11 +52,11 @@ public static partial class PartSketches
             var (id, s) = shapes[i];
             switch (s)
             {
-                case Polyline { Closed: true } p when p.Pts.Count >= 3: found.Add((i, new Loop([id], [.. p.Pts]))); break;
+                case Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs: found.Add((i, new Loop([id], [.. p.Flat().Pts]))); break;
                 case Circle c: found.Add((i, new Loop([id], CircleRing(c)))); break;
                 case Line l when !Near(l.A, l.B): pieces.Add((i, id, [l.A, l.B])); break;
                 case Arc a when a.Sweep > 1e-9: pieces.Add((i, id, ArcPoints(a))); break;
-                case Polyline { Closed: false } p when p.Pts.Count >= 2: pieces.Add((i, id, [.. p.Pts])); break;
+                case Polyline { Closed: false } p when p.Pts.Count >= 2: pieces.Add((i, id, [.. p.Flat().Pts])); break;
             }
         }
         var used = new bool[pieces.Count];

@@ -5,6 +5,9 @@ import type { Language } from './index';
 export const IT: Record<string, string> = {
   // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
   "Dimension styles": "Stili di quota", "Text and value": "Testo e valore", "Arrows and extension lines": "Frecce e linee di richiamo", "Values that do not fit": "Valori che non ci stanno", "More info": "Più info", "Less": "Meno", "Back to Materials": "Torna a Materiali", "Back to Drafting standards": "Torna a Standard di disegno", "Pick a style to change it; point at a label for what it does.": "Scegli uno stile per modificarlo; passa su un’etichetta per vedere cosa fa.",
+  // Polylines with arc sides (forum topic 344, decision 998)
+  "Arc sides": "Lati ad arco",
+  "Drag to bend the arc side": "Trascina per curvare il lato ad arco",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Cielo e paesaggio",
   "Sky": "Cielo",

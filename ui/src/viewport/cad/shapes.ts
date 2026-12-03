@@ -9,7 +9,11 @@ import { cross2, ptStrict } from '../../platform/vec';
 
 export type Shape =
   | { type: 'line'; a: Vec2; b: Vec2 }
-  | { type: 'polyline'; pts: Vec2[]; closed: boolean }
+  /**
+   * A polyline; `bulges` (forum topic 344, decision 998), one a vertex, bend the side from it to the next into an arc as DXF's
+   * LWPOLYLINE does: tan(¼ of the angle it turns), positive anticlockwise, 0 straight. Absent: every side straight.
+   */
+  | { type: 'polyline'; pts: Vec2[]; closed: boolean; bulges?: number[] }
   | { type: 'circle'; c: Vec2; r: number }
   | { type: 'arc'; c: Vec2; r: number; start: number; end: number }
   /**
@@ -52,7 +56,9 @@ export function fromJson(o: Json): Shape | null {
     case 'line': { const a = ptStrict(o.a), b = ptStrict(o.b); return a && b ? { type: 'line', a, b } : null; }
     case 'polyline': {
       const pts = Array.isArray(o.pts) ? o.pts.map(ptStrict) : [];
-      return pts.length >= 2 && pts.every(Boolean) ? { type: 'polyline', pts: pts as Vec2[], closed: !!o.closed } : null;
+      if (!(pts.length >= 2 && pts.every(Boolean))) return null;
+      const bulges = Array.isArray(o.bulges) ? o.bulges.map((b) => (typeof b === 'number' && Number.isFinite(b) ? b : 0)) : null;
+      return { type: 'polyline', pts: pts as Vec2[], closed: !!o.closed, ...(bulges && bulges.some((b) => Math.abs(b) > 1e-12) ? { bulges } : {}) };
     }
     case 'circle': { const c = ptStrict(o.c); return c && typeof o.r === 'number' ? { type: 'circle', c, r: o.r } : null; }
     case 'arc': { const c = ptStrict(o.c); return c && typeof o.r === 'number' ? { type: 'arc', c, r: o.r, start: Number(o.start) || 0, end: Number(o.end) || 0 } : null; }
@@ -68,7 +74,7 @@ const arr = (p: Vec2) => [p.x, p.y];
 export function toJson(s: Shape): Json {
   switch (s.type) {
     case 'line': return { type: 'line', a: arr(s.a), b: arr(s.b) };
-    case 'polyline': return { type: 'polyline', pts: s.pts.map(arr), closed: s.closed };
+    case 'polyline': return { type: 'polyline', pts: s.pts.map(arr), closed: s.closed, ...(hasArcs(s) ? { bulges: s.pts.map((_, i) => bulgeOf(s, i)) } : {}) };
     case 'circle': return { type: 'circle', c: arr(s.c), r: s.r };
     case 'arc': return { type: 'arc', c: arr(s.c), r: s.r, start: s.start, end: s.end };
     case 'ellipse': return { type: 'ellipse', c: arr(s.c), m: arr(s.m), ratio: s.ratio, ...(ellipseWhole(s) ? {} : { start: s.start, end: s.end }) };
@@ -77,13 +83,85 @@ export function toJson(s: Shape): Json {
 
 export type Prim = { kind: 'seg'; a: Vec2; b: Vec2 } | { kind: 'arc'; c: Vec2; r: number; start: number; end: number; full: boolean };
 
+type Poly = Extract<Shape, { type: 'polyline' }>;
+/** A polyline side's bulge (0: straight). */
+export const bulgeOf = (s: Poly, i: number): number => s.bulges?.[i] ?? 0;
+/** Whether any side of a polyline is an arc. */
+export const hasArcs = (s: Poly): boolean => !!s.bulges?.some((b, i) => i < sideCount(s) && Math.abs(b) > 1e-12);
+/** How many sides a polyline has (a closed one one more, back to its first vertex). */
+export const sideCount = (s: Poly): number => (s.closed ? s.pts.length : Math.max(0, s.pts.length - 1));
+/** The bulge of an arc turning `sweep` radians (anticlockwise when positive). */
+export const bulgeOfSweep = (sweep: number): number => Math.tan(sweep / 4);
+
+/** A bent side's arc: its centre, radius, the angle at its start and the signed angle it turns to its end (as the engine's Bulge.Arc). */
+export function bulgeArc(a: Vec2, b: Vec2, bulge: number): { c: Vec2; r: number; from: number; sweep: number } {
+  const theta = 4 * Math.atan(bulge), chord = dist(a, b);
+  const r = chord / (2 * Math.sin(Math.abs(theta) / 2));
+  const left = chord > 0 ? P(-(b.y - a.y) / chord, (b.x - a.x) / chord) : P(0, 0);
+  const h = chord / 2 / Math.tan(theta / 2);
+  const c = P((a.x + b.x) / 2 + left.x * h, (a.y + b.y) / 2 + left.y * h);
+  return { c, r, from: Math.atan2(a.y - c.y, a.x - c.x), sweep: theta };
+}
+
+/** The point halfway along a side (on its arc when it is bent). */
+export function sideMiddle(a: Vec2, b: Vec2, bulge: number): Vec2 {
+  if (Math.abs(bulge) <= 1e-12 || dist(a, b) < 1e-15) return P((a.x + b.x) / 2, (a.y + b.y) / 2);
+  const k = bulgeArc(a, b, bulge);
+  return at(k.c, k.r, k.from + k.sweep / 2);
+}
+
+/** A side's points from its start to its end (its arc every few degrees on screen; the engine draws it by the chord rule). */
+export function sidePoints(a: Vec2, b: Vec2, bulge: number): Vec2[] {
+  if (Math.abs(bulge) <= 1e-12 || dist(a, b) < 1e-15) return [a, b];
+  const k = bulgeArc(a, b, bulge), n = Math.max(2, Math.ceil(Math.abs(k.sweep) / (Math.PI / 36)));
+  const pts = Array.from({ length: n + 1 }, (_, i) => at(k.c, k.r, k.from + (k.sweep * i) / n));
+  pts[0] = a; pts[n] = b;
+  return pts;
+}
+
+/** A polyline's side i as a piece: a segment, or its arc (anticlockwise, its ends swapped when the side runs clockwise). */
+function sidePrim(s: Poly, i: number): Prim {
+  const a = s.pts[i], b = s.pts[(i + 1) % s.pts.length], bulge = bulgeOf(s, i);
+  if (Math.abs(bulge) <= 1e-12 || dist(a, b) < 1e-15) return { kind: 'seg', a, b };
+  const k = bulgeArc(a, b, bulge), to = k.from + k.sweep;
+  return k.sweep >= 0
+    ? { kind: 'arc', c: k.c, r: k.r, start: normAngle(k.from), end: normAngle(to), full: false }
+    : { kind: 'arc', c: k.c, r: k.r, start: normAngle(to), end: normAngle(k.from), full: false };
+}
+
+/** A side's length: its chord, or its arc's. */
+export const sideLength = (a: Vec2, b: Vec2, bulge: number): number => {
+  if (Math.abs(bulge) <= 1e-12) return dist(a, b);
+  const k = bulgeArc(a, b, bulge);
+  return k.r * Math.abs(k.sweep);
+};
+
+/** A polyline's length along its sides, arcs as arcs. */
+export function polylineLengthOf(s: Poly): number {
+  let l = 0;
+  for (let i = 0; i < sideCount(s); i++) l += sideLength(s.pts[i], s.pts[(i + 1) % s.pts.length], bulgeOf(s, i));
+  return l;
+}
+
+/** A closed polyline's area: its vertices' polygon and what each arc side adds or takes (as the engine's Geo.Area). */
+export function polylineAreaOf(s: Poly): number {
+  let a = 0;
+  const n = s.pts.length;
+  for (let i = 0; i < n; i++) { const p = s.pts[i], q = s.pts[(i + 1) % n]; a += p.x * q.y - q.x * p.y; }
+  a /= 2;
+  for (let i = 0; i < sideCount(s); i++) {
+    const bulge = bulgeOf(s, i);
+    if (Math.abs(bulge) <= 1e-12) continue;
+    const k = bulgeArc(s.pts[i], s.pts[(i + 1) % n], bulge);
+    a += (k.r * k.r / 2) * (k.sweep - Math.sin(k.sweep));
+  }
+  return Math.abs(a);
+}
+
 export function prims(s: Shape): Prim[] {
   switch (s.type) {
     case 'line': return [{ kind: 'seg', a: s.a, b: s.b }];
-    case 'polyline': {
-      const n = s.closed ? s.pts.length : s.pts.length - 1;
-      return Array.from({ length: Math.max(0, n) }, (_, i) => ({ kind: 'seg' as const, a: s.pts[i], b: s.pts[(i + 1) % s.pts.length] }));
-    }
+    case 'polyline': return Array.from({ length: sideCount(s) }, (_, i) => sidePrim(s, i));
     case 'circle': return [{ kind: 'arc', c: s.c, r: s.r, start: 0, end: 0, full: true }];
     case 'arc': return [{ kind: 'arc', c: s.c, r: s.r, start: s.start, end: s.end, full: false }];
     case 'ellipse': { const pts = ellipsePoints(s); return pts.slice(1).map((b, i) => ({ kind: 'seg' as const, a: pts[i], b })); }
@@ -94,7 +172,7 @@ export function bounds(s: Shape): { min: Vec2; max: Vec2 } {
   let pts: Vec2[];
   switch (s.type) {
     case 'line': pts = [s.a, s.b]; break;
-    case 'polyline': pts = s.pts; break;
+    case 'polyline': pts = hasArcs(s) ? polylines(s)[0] : s.pts; break;
     case 'circle': pts = [P(s.c.x - s.r, s.c.y - s.r), P(s.c.x + s.r, s.c.y + s.r)]; break;
     case 'arc':
       pts = [at(s.c, s.r, s.start), at(s.c, s.r, s.end)];
@@ -137,7 +215,11 @@ export function keyPoints(s: Shape): KeyPoints {
     case 'line': k.endpoints.push(s.a, s.b); k.midpoints.push(P((s.a.x + s.b.x) / 2, (s.a.y + s.b.y) / 2)); break;
     case 'polyline':
       k.endpoints.push(...s.pts);
-      for (const pr of prims(s)) if (pr.kind === 'seg') k.midpoints.push(P((pr.a.x + pr.b.x) / 2, (pr.a.y + pr.b.y) / 2));
+      for (let i = 0; i < sideCount(s); i++) {
+        const a = s.pts[i], b = s.pts[(i + 1) % s.pts.length], bulge = bulgeOf(s, i);
+        k.midpoints.push(sideMiddle(a, b, bulge));
+        if (Math.abs(bulge) > 1e-12 && dist(a, b) > 1e-15) k.centers.push(bulgeArc(a, b, bulge).c);
+      }
       break;
     case 'circle':
       k.centers.push(s.c);
@@ -227,7 +309,12 @@ export function intersectShapes(a: Shape, b: Shape): Vec2[] {
 export function polylines(s: Shape): Vec2[][] {
   switch (s.type) {
     case 'line': return [[s.a, s.b]];
-    case 'polyline': return [s.closed ? [...s.pts, s.pts[0]] : s.pts];
+    case 'polyline': {
+      if (!hasArcs(s)) return [s.closed ? [...s.pts, s.pts[0]] : s.pts];
+      const out: Vec2[] = [s.pts[0]];
+      for (let i = 0; i < sideCount(s); i++) out.push(...sidePoints(s.pts[i], s.pts[(i + 1) % s.pts.length], bulgeOf(s, i)).slice(1));
+      return [out];
+    }
     case 'circle': return [Array.from({ length: 65 }, (_, i) => at(s.c, s.r, (i / 64) * TWO_PI))];
     case 'arc': {
       const sw = sweepOf(s.start, s.end), n = Math.max(4, Math.ceil(sw / (Math.PI / 36)));
@@ -282,13 +369,13 @@ export function arcThrough(p1: Vec2, p2: Vec2, p3: Vec2): Shape | null {
 /** A straight line by its two points. */
 export type Line = [Vec2, Vec2];
 
-/** A shape's straight pieces: a line, a polyline's segments, an ellipse's chords; a circle or an arc has none. */
+/** A shape's straight pieces: a line, a polyline's straight sides, an ellipse's chords; a circle or an arc (or an arc side) has none. */
 export function segmentsOf(s: Shape): Line[] {
   if (s.type === 'line') return [[s.a, s.b]];
   if (s.type === 'ellipse') return segmentsOf({ type: 'polyline', pts: ellipsePoints(s), closed: false });
   if (s.type === 'polyline') {
     const n = s.pts.length, out: Line[] = [];
-    for (let i = 0; i < (s.closed ? n : n - 1); i++) out.push([s.pts[i], s.pts[(i + 1) % n]]);
+    for (let i = 0; i < (s.closed ? n : n - 1); i++) if (Math.abs(bulgeOf(s, i)) <= 1e-12) out.push([s.pts[i], s.pts[(i + 1) % n]]);
     return out;
   }
   return [];

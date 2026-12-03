@@ -17,7 +17,7 @@ import { stackedAt, stackSpacingMm } from './dimStack';
 import { DimensionOptions, isSamePoint, pickDirection, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
 import { DIM_KINDS, SmartDimensionOptions, setDimensionExtras, startDimension, useSmartDim, type DimKind } from './smartDimension';
 import { DraftSection } from './DraftSection';
-import { arcThrough, ellipseAt, fromJson, keyPoints, toJson, type Shape } from '../../viewport/cad/shapes';
+import { arcThrough, bulgeOf, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
 import { sketchPartOf } from '../../viewport/cad/constraints';
 import { viewHasConstraints } from '../../viewport/cad/sketchStore';
 import { frontView } from '../../viewport/frontView';
@@ -688,17 +688,17 @@ function lineworkReset(): Step {
   return step();
 }
 
-/** JOIN: lines and open polylines welded end to end into polylines (ends within 0.5 mm meet); a chain that comes back closes. */
+/** JOIN: lines, arcs and open polylines welded end to end into polylines, arcs kept as arc sides (ends within 0.5 mm meet, less for tiny pieces); a chain that comes back closes. */
 registerCommand({ names: ['JOIN', 'J'], label: 'Join', start: () => withSelection(async (ids) => {
   const r = await execute('drafting.join', { ids }) as { joined?: number; pieces?: number } | null;
   cadLog(r?.joined ? `${r.joined} polyline${r.joined === 1 ? '' : 's'} from ${r.pieces} pieces.` : 'Nothing met end to end.');
   return null;
 }) });
 
-/** EXPLODE: polylines and rectangles split into lines, the way back from JOIN; circles, arcs, hatches and dimensions stay (report #121). */
+/** EXPLODE: polylines and rectangles split into lines (an arc side into its arc), the way back from JOIN; circles, arcs, hatches and dimensions stay (report #121). */
 registerCommand({ names: ['EXPLODE', 'X'], label: 'Explode', start: () => withSelection(async (ids) => {
   const r = await execute('drafting.explode', { ids }) as { exploded?: number; pieces?: number; kept?: number } | null;
-  if (r) cadLog(`${r.exploded} shape${r.exploded === 1 ? '' : 's'} into ${r.pieces} lines${r.kept ? ` (${r.kept} left as they are)` : ''}.`);
+  if (r) cadLog(`${r.exploded} shape${r.exploded === 1 ? '' : 's'} into ${r.pieces} lines and arcs${r.kept ? ` (${r.kept} left as they are)` : ''}.`);
   return null;
 }) });
 
@@ -710,6 +710,59 @@ registerCommand({ names: ['LWRESET', 'LWR'], label: 'Linework reset', start: lin
 
 /** A CAD command started from the ribbon, as if typed. */
 const cad = (id: string, label: string, icon: ToolDef['icon'], command: string): ToolDef => ({ id: `cad.${id}`, label, icon, run: () => void startCommand(command) });
+
+/**
+ * A polyline with arc sides' grips (forum topic 344, decision 998): its vertices (the arcs on either side keep their bulge, so
+ * they follow; Ctrl/⌘ takes one out, the side left straight) and each side's middle: a straight side pushed square to itself, an
+ * arc side's middle dragged to bend it more or less (or the other way); Ctrl/⌘ on a middle adds a vertex there (an arc halved).
+ */
+function bentGrips(s: Extract<Shape, { type: 'polyline' }>, save: (next: Shape) => GripStep): Grip[] {
+  const n = s.pts.length;
+  const bulges = s.pts.map((_, i) => bulgeOf(s, i));
+  const out: Grip[] = s.pts.map((q, i) => ({
+    key: `p${i}`, kind: 'vertex' as const, at: q,
+    step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
+    ...(s.closed ? {} : keepLine(alongOfChain(s.pts, i))),
+    remove: () => {
+      if (n <= 2) return null;
+      const next = bulges.slice();
+      next[(i - 1 + n) % n] = 0;
+      next.splice(i, 1);
+      return save({ ...s, pts: s.pts.filter((_, j) => j !== i), bulges: next });
+    },
+  }));
+  for (let i = 0; i < sideCount(s); i++) {
+    const a = s.pts[i], b = s.pts[(i + 1) % n], bulge = bulges[i], m = sideMiddle(a, b, bulge);
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, left = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+    const bent = Math.abs(bulge) > 1e-12;
+    out.push({
+      key: `e${i}`, kind: 'edgeMid', at: m,
+      ...(bent ? { title: 'Drag to bend the arc side' } : {}),
+      step: (p: Vec2) => {
+        if (bent) {
+          // The arc through the side's ends and the point dragged to: its bulge, twice its rise over its chord, rising to the right.
+          const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          const rise = -((p.x - mid.x) * left.x + (p.y - mid.y) * left.y);
+          const next = bulges.slice();
+          next[i] = Math.abs(rise) < 1e-9 ? 0 : (2 * rise) / len;
+          return save({ ...s, bulges: next });
+        }
+        // The straight side moved parallel to itself.
+        const d = (p.x - m.x) * left.x + (p.y - m.y) * left.y;
+        return save({ ...s, pts: s.pts.map((x, j) => (j === i || j === (i + 1) % n ? { x: x.x + left.x * d, y: x.y + left.y * d } : x)) });
+      },
+      insert: () => {
+        const next = bulges.slice();
+        // An arc halved: each half turns half as far, tan(θ/8) from tan(θ/4).
+        const half = bent ? bulge / (1 + Math.sqrt(1 + bulge * bulge)) : 0;
+        next.splice(i + 1, 0, half);
+        next[i] = half;
+        return save({ ...s, pts: [...s.pts.slice(0, i + 1), m, ...s.pts.slice(i + 1)], bulges: next });
+      },
+    });
+  }
+  return out;
+}
 
 /**
  * A drafted shape's grips, drawn in the view it is on: a line's ends and
@@ -741,6 +794,7 @@ function draftGrips(node: NodeDto): Grip[] {
         ];
       }
       case 'polyline': {
+        if (hasArcs(s)) return bentGrips(s, save);
         if (s.closed && s.pts.length >= 3) return outlineGrips({ pts: s.pts }, (o) => save({ ...s, pts: o.pts }));
         const out: Grip[] = s.pts.map((q, i) => ({
           key: `p${i}`, kind: 'vertex' as const, at: q,

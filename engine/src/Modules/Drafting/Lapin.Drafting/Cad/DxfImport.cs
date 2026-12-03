@@ -463,6 +463,8 @@ public static class DxfImport
         // A flat line's zeros are no heights: a plan drawing stays a drawing, not lines in space at ±0.00.
         static IReadOnlyList<double>? Heights(DxfEntity entity, Shape shape) => entity switch
         {
+            // A polyline with arc sides stays on its view's plane, as its arcs did when they came in apart.
+            DxfPolyline when shape is Polyline { HasArcs: true } => null,
             DxfLine l when shape is Line && (l.ZA ?? l.ZB) != null => [l.ZA ?? l.ZB ?? 0, l.ZB ?? l.ZA ?? 0],
             DxfPolyline { Zs: { } zs } when shape is Polyline sp && sp.Pts.Count == zs.Count => zs,
             // A vertex repeated (common in a survey's contours) went from the shape: its height goes with it.
@@ -1101,38 +1103,27 @@ public static class DxfImport
         run.AddText(at, t.Value, h / scaleMm, angle, layer, color);
     }
 
-    /// <summary>A DXF polyline as Lapin shapes: one polyline when every segment is straight; else straight runs as polylines (or lines) and each bulged segment as an arc.</summary>
+    /// <summary>
+    /// A DXF polyline as Lapin shapes: one polyline, its bulged sides kept as arc sides (forum topic 344, decision 998; they were
+    /// split into lines and arcs before), or a line when it is one straight side. Repeated vertices are dropped, the bulge of the
+    /// side going on from them kept.
+    /// </summary>
     public static List<Shape> PolylineShapes(DxfPolyline p)
     {
-        var verts = p.Vertices;
-        var n = verts.Count;
-        var segs = p.Closed ? n : n - 1;
-        if (verts.All(v => Math.Abs(v.Bulge) < 1e-12))
-        {
-            var pts = Dedupe(verts.Select(v => v.P).ToList(), p.Closed);
-            return pts.Count < 2 ? [] : pts.Count == 2 && !p.Closed ? [new Line(pts[0], pts[1])] : [new Polyline(pts, p.Closed && pts.Count >= 3)];
-        }
-        var o = new List<Shape>();
-        var run = new List<Vec2> { verts[0].P };
-        void Flush()
-        {
-            var pts = Dedupe(run, false);
-            if (pts.Count == 2) o.Add(new Line(pts[0], pts[1]));
-            else if (pts.Count > 2) o.Add(new Polyline(pts, false));
-            run = [];
-        }
-        for (var i = 0; i < segs; i++)
-        {
-            var (a, b) = (verts[i], verts[(i + 1) % n]);
-            if ((b.P - a.P).Length < 1e-12) continue;
-            if (Math.Abs(a.Bulge) < 1e-12) { if (run.Count == 0) run.Add(a.P); run.Add(b.P); continue; }
-            Flush();
-            var arc = DxfCurves.BulgeArc(a.P, b.P, a.Bulge);
-            o.Add(new Arc(arc.C, arc.R, arc.StartDeg * Math.PI / 180, arc.EndDeg * Math.PI / 180));
-            run = [b.P];
-        }
-        Flush();
-        return o;
+        var kept = new List<(Vec2 P, double B)>();
+        foreach (var (pt, b) in p.Vertices)
+            if (kept.Count > 0 && (kept[^1].P - pt).Length <= 1e-12) kept[^1] = (kept[^1].P, b);
+            else kept.Add((pt, b));
+        if (p.Closed && kept.Count > 2 && (kept[0].P - kept[^1].P).Length <= 1e-12) kept.RemoveAt(kept.Count - 1);
+        var pts = kept.Select(v => v.P).ToList();
+        var bulges = kept.Select(v => double.IsFinite(v.B) ? v.B : 0).ToList();
+        var sides = p.Closed ? pts.Count : pts.Count - 1;
+        var bent = bulges.Take(sides).Any(b => Math.Abs(b) > Bulge.Straight);
+        if (pts.Count < 2) return [];
+        if (pts.Count == 2 && !p.Closed && !bent) return [new Line(pts[0], pts[1])];
+        // Two vertices closed: a ring of two arcs, or nothing but a line back and forth.
+        if (pts.Count == 2 && p.Closed && !bent) return [new Line(pts[0], pts[1])];
+        return [new Polyline(pts, p.Closed && (pts.Count >= 3 || bent), bent ? bulges : null)];
     }
 
     /// <summary>A straight polyline's heights for the vertices <see cref="Dedupe"/> keeps of it (the first of a repeated vertex).</summary>
@@ -1185,6 +1176,10 @@ public static class DxfImport
                 if (closed) pts.RemoveAt(pts.Count - 1);
                 return new Polyline(pts, closed);
             }
+            // A polyline's arc sides stay arcs under a similarity (bending the other way when it mirrors); under any other map they are laid in chords.
+            case Polyline { HasArcs: true } bp when f.Uniform:
+                return new Polyline(bp.Pts.Select(f.Apply).ToList(), bp.Closed, f.Flips ? bp.Bulges!.Select(b => -b).ToList() : bp.Bulges);
+            case Polyline { HasArcs: true } bp: return Geo.Map(bp.Flat(), f.Apply);
             default: return Geo.Map(s, f.Apply);
         }
     }

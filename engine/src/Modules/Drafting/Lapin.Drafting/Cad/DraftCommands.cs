@@ -27,6 +27,9 @@ public static class DraftCommands
         _ => null,
     };
 
+    /// <summary>What TRIM and EXTEND say of a polyline with arc sides, until they cut arcs too (decision 998, its second stage).</summary>
+    const string ArcsNotYet = "A polyline with arc sides is not trimmed or extended yet: explode it, trim or extend its pieces, and join them again.";
+
     static Shape ShapeArg(JsonNode? n) => Shape.From(n) ?? throw new CommandException("A shape is a line {a, b}, a polyline {pts, closed}, a circle {c, r} or an arc {c, r, start, end}.");
 
     /// <summary>
@@ -41,6 +44,7 @@ public static class DraftCommands
         var e = Drafts.Require(ctx.Model, (string?)a["id"]);
         var s = Drafts.ShapeOf(e);
         if (s is not (Line or Polyline { Closed: false })) throw new CommandException("Lines and open polylines are trimmed or extended to a boundary.");
+        if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
         if (a["boundary"] != null && a["line"] == null && a["arc"] == null && View(ctx, e.Str("viewId")).Str("kind") is not (null or "plan"))
             throw new CommandException("A drafted line goes to an element's axis or face in a plan; here, pick a line.");
         var pick = Args.TryPoint(a["at"]);
@@ -346,6 +350,7 @@ public static class DraftCommands
         {
             var e = Drafts.Require(ctx.Model, (string?)a["id"]);
             var s = Drafts.ShapeOf(e) ?? throw new CommandException("Only lines, polylines, circles and arcs trim.");
+            if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
             var view = View(ctx, e.Str("viewId"));
             var pieces = Ops.Trim(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick")) ?? throw new CommandException("Nothing crosses it there.");
             if (pieces.Count == 0) { ctx.Remove(e.Id); return new JsonObject { ["ids"] = new JsonArray() }; }
@@ -364,6 +369,7 @@ public static class DraftCommands
         {
             var e = Drafts.Require(ctx.Model, (string?)a["id"]);
             var s = Drafts.ShapeOf(e) ?? throw new CommandException("Only lines, open polylines and arcs extend.");
+            if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
             var view = View(ctx, e.Str("viewId"));
             var o = Ops.Extend(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick")) ?? throw new CommandException("It meets nothing that way.");
             Drafts.Set(ctx, e, o);
@@ -379,44 +385,51 @@ public static class DraftCommands
         r.Command("fillet", "Fillet", (ctx, a) => Corner(ctx, a, false));
         r.Command("chamfer", "Chamfer", (ctx, a) => Corner(ctx, a, true));
 
-        // Lines and open polylines welded end to end into polylines (ends within the tolerance meet; a chain that comes back closes).
-        // Each polyline keeps the first piece's entity (its layer and colour); the other pieces go.
+        // Lines, arcs and open polylines welded end to end into polylines (ends within the tolerance meet; a chain that comes back
+        // closes). An arc stays an arc: a side of the polyline bent by its bulge, its centre and radius kept (forum topic 344,
+        // decision 998); a piece taken backwards turns its bulges round. The tolerance (m): given, or half a millimetre, less for
+        // small pieces (a hundredth of the shortest), so a profile of a few millimetres is not taken for points. Each polyline keeps
+        // the first piece's entity (its layer and colour); the other pieces go.
         r.Command("join", "Join", (ctx, a) =>
         {
-            var tol = Json.Number(a["tolerance"]) ?? 5e-4;
             var ids = Ids(a);
             if (ids.Count == 0) throw new CommandException("Which shapes?");
-            var pieces = new List<(Entity E, IReadOnlyList<Vec2> Pts)>();
+            var pieces = new List<(Entity E, IReadOnlyList<Vec2> Pts, IReadOnlyList<double>? Bulges)>();
             foreach (var id in ids)
             {
                 var e = Drafts.Require(ctx.Model, id);
                 switch (Drafts.ShapeOf(e))
                 {
-                    case Line l: pieces.Add((e, [l.A, l.B])); break;
-                    case Polyline { Closed: false } p: pieces.Add((e, p.Pts)); break;
-                    case Arc arc: pieces.Add((e, Chords.Arc(arc.C, arc.R, arc.Start, arc.Sweep))); break;
+                    case Line l: pieces.Add((e, [l.A, l.B], null)); break;
+                    case Polyline { Closed: false } p: pieces.Add((e, p.Pts, p.Bulges)); break;
+                    case Arc arc: pieces.Add((e, [arc.At(arc.Start), arc.At(arc.End)], [Bulge.Of(arc.Sweep)])); break;
                 }
             }
-            if (pieces.Count == 0) throw new CommandException("Join welds lines and open polylines.");
+            if (pieces.Count == 0) throw new CommandException("Join welds lines, arcs and open polylines.");
+            var tol = Json.Number(a["tolerance"]) is { } given && given > 0 ? given : JoinTolerance(pieces.Select(p => Enumerable.Range(0, p.Pts.Count - 1)
+                .Select(i => Bulge.Length(p.Pts[i], p.Pts[i + 1], p.Bulges is { } b && i < b.Count ? b[i] : 0)).DefaultIfEmpty(0).Sum()));
             var made = new JsonArray();
             var joined = 0;
-            foreach (var chain in Joins.Chains(pieces.Select(p => p.Pts).ToList(), tol))
+            foreach (var chain in Joins.Chains(pieces.Select(p => p.Pts).ToList(), pieces.Select(p => p.Bulges).ToList(), tol))
             {
                 if (chain.Members.Count < 2 && !chain.Closed) continue;
                 if (chain.Pts.Count < 2) continue;
                 var keep = pieces[chain.Members.Min()].E;
-                Drafts.Set(ctx, keep, chain.Pts.Count == 2 && !chain.Closed ? new Line(chain.Pts[0], chain.Pts[1]) : new Polyline(chain.Pts, chain.Closed && chain.Pts.Count >= 3));
+                var bent = chain.Bulges.Any(b => Math.Abs(b) > Bulge.Straight);
+                Shape joinedShape = chain.Pts.Count == 2 && !chain.Closed && !bent ? new Line(chain.Pts[0], chain.Pts[1])
+                    : new Polyline(chain.Pts, chain.Closed && (chain.Pts.Count >= 3 || bent), chain.Bulges);
+                Drafts.Set(ctx, keep, joinedShape);
                 foreach (var m in chain.Members) if (pieces[m].E.Id != keep.Id) ctx.Remove(pieces[m].E.Id);
                 made.Add((JsonNode)keep.Id);
                 joined++;
             }
-            return new JsonObject { ["ids"] = made, ["joined"] = joined, ["pieces"] = pieces.Count };
+            return new JsonObject { ["ids"] = made, ["joined"] = joined, ["pieces"] = pieces.Count, ["tolerance"] = tol };
         });
 
-        // Polylines (a rectangle is one) split into their lines, the way back from JOIN (report #121, decision 430). Each piece is a
-        // shape of its own on the same layer, with the same colour, role and attributes (a DXF's heights split with it), in the
-        // group the polyline was in; the first keeps the polyline's entity. Circles and arcs, hatches and dimension strings are not
-        // polylines and stay as they are; one undo step.
+        // Polylines (a rectangle is one) split into their lines, the way back from JOIN (report #121, decision 430); a bent side
+        // comes out as the arc it is (forum topic 344, decision 998). Each piece is a shape of its own on the same layer, with the
+        // same colour, role and attributes (a DXF's heights split with it), in the group the polyline was in; the first keeps the
+        // polyline's entity. Circles and arcs, hatches and dimension strings are not polylines and stay as they are; one undo step.
         r.Command("explode", "Explode", (ctx, a) =>
         {
             var ids = Ids(a);
@@ -432,13 +445,14 @@ public static class DraftCommands
                 var n = p.Pts.Count;
                 var heights = e.Attrs["heights"] is JsonArray ha ? ha.Select(z => Json.Number(z) ?? 0).ToList() : null;
                 if (heights != null && heights.Count == n - 1 && p.Closed) heights.Add(heights[0]);
-                var count = p.Closed ? n : n - 1;
-                var pieces = new List<(Vec2 A, Vec2 B, double? Za, double? Zb)>();
-                for (var i = 0; i < count; i++)
+                var pieces = new List<(Shape S, double? Za, double? Zb)>();
+                for (var i = 0; i < p.SideCount; i++)
                 {
                     var (ia, ib) = (i, (i + 1) % n);
                     if ((p.Pts[ib] - p.Pts[ia]).Length < 1e-9) continue;
-                    pieces.Add((p.Pts[ia], p.Pts[ib], heights != null && ia < heights.Count ? heights[ia] : null, heights != null && ib < heights.Count ? heights[ib] : null));
+                    var bulge = p.BulgeOf(i);
+                    Shape piece = Math.Abs(bulge) > Bulge.Straight ? Bulge.ArcShape(p.Pts[ia], p.Pts[ib], bulge) : new Line(p.Pts[ia], p.Pts[ib]);
+                    pieces.Add((piece, heights != null && ia < heights.Count ? heights[ia] : null, heights != null && ib < heights.Count ? heights[ib] : null));
                 }
                 if (pieces.Count == 0) { kept++; continue; }
                 var view = e.Str("viewId") ?? "";
@@ -446,25 +460,24 @@ public static class DraftCommands
                 var more = new List<string>();
                 for (var k = 0; k < pieces.Count; k++)
                 {
-                    var (pa, pb, za, zb) = pieces[k];
+                    var (piece, za, zb) = pieces[k];
                     var attrs = e.CloneAttrs();
-                    var line = new Line(pa, pb);
-                    attrs["shape"] = line.ToJson();
-                    if (heights != null) { if (za is { } z1 && zb is { } z2) attrs["heights"] = new JsonArray(z1, z2); else attrs.Remove("heights"); }
-                    var name = Drafts.UniqueName(ctx.Model, view, "Line");
+                    attrs["shape"] = piece.ToJson();
+                    if (heights != null) { if (piece is Line && za is { } z1 && zb is { } z2) attrs["heights"] = new JsonArray(z1, z2); else attrs.Remove("heights"); }
+                    var name = Drafts.UniqueName(ctx.Model, view, piece is Arc ? "Arc" : "Line");
                     if (k == 0) { ctx.Replace(e.With(name: name, attrs: attrs)); made.Add((JsonNode)e.Id); }
                     else
                     {
-                        var piece = new Entity(ctx.NewId(), IfcClass.Annotation, name, attrs, Drafts.Predefined);
-                        ctx.Add(piece);
-                        more.Add(piece.Id);
-                        made.Add((JsonNode)piece.Id);
+                        var entity = new Entity(ctx.NewId(), IfcClass.Annotation, name, attrs, Drafts.Predefined);
+                        ctx.Add(entity);
+                        more.Add(entity.Id);
+                        made.Add((JsonNode)entity.Id);
                     }
                 }
                 if (group != null && more.Count > 0) ctx.RelateAll(Groups.Rel, group.Id, more);
                 exploded++;
             }
-            if (exploded == 0) throw new CommandException("Explode splits polylines and rectangles into lines; circles, arcs, hatches and dimensions stay as they are.");
+            if (exploded == 0) throw new CommandException("Explode splits polylines and rectangles into lines and arcs; circles, arcs, hatches and dimensions stay as they are.");
             return new JsonObject { ["ids"] = made, ["exploded"] = exploded, ["pieces"] = made.Count, ["kept"] = kept };
         });
 
@@ -529,6 +542,16 @@ public static class DraftCommands
             Drafts.WriteLayers(ctx, layers);
             return null;
         });
+    }
+
+    /// <summary>
+    /// JOIN's tolerance when none is given (forum topic 344): half a millimetre, or a hundredth of the shortest piece when that is
+    /// less, so the few-millimetre sides of a profile read in the wrong units still meet end to end rather than fold into points.
+    /// </summary>
+    public static double JoinTolerance(IEnumerable<double> pieceLengths)
+    {
+        var shortest = pieceLengths.Where(l => l > 1e-12).DefaultIfEmpty(double.PositiveInfinity).Min();
+        return Math.Max(1e-9, Math.Min(5e-4, shortest / 100));
     }
 
     static JsonNode? Corner(ICommandContext ctx, JsonObject a, bool chamfer)

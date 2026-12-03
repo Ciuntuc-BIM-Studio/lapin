@@ -346,7 +346,7 @@ public static class ItemBoards
         }
         if (e.Attrs["hatch"] is JsonObject hatch)
         {
-            var loop = Drafts.HatchLoops(e).FirstOrDefault() ?? (shape is Polyline hp ? hp.Pts : null);
+            var loop = Drafts.HatchLoops(e).FirstOrDefault() ?? (shape is Polyline hp ? hp.Flat().Pts : null);
             if (loop is { Count: >= 3 })
             {
                 var was = LoopOf(item);
@@ -371,7 +371,8 @@ public static class ItemBoards
         switch (shape)
         {
             case Line l: Geometry("line"); o["a"] = Pt(l.A); o["b"] = Pt(l.B); break;
-            case Polyline p: Points(p.Pts, p.Closed); break;
+            // A symbol or a title block has no arc sides: they are its points by the one rule for curves.
+            case Polyline p: Points(p.Flat().Pts, p.Closed); break;
             case Circle c when curves: Geometry("circle"); o["c"] = Pt(c.C); o["r"] = N(c.R); break;
             case Arc a when curves:
                 Geometry("arc"); o["c"] = Pt(a.C); o["r"] = N(a.R);
