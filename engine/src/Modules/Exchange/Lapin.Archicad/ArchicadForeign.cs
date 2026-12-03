@@ -295,28 +295,37 @@ public static class ArchicadForeign
         var left = new Vec2(-dir.Y, dir.X);
         var all = w.Bodies.SelectMany(b => b.Vertices).ToList();
         if (all.Count == 0) return null;
-        var z0 = all.Min(v => v.Z);
-        // The base faces' edges, in the wall's frame (along from beg, across left positive).
-        var edges = new List<((double U, double V) P, (double U, double V) Q)>();
+        // The level faces' edges, in the wall's frame (along from beg, across left positive), by height: a skin is read at the lowest
+        // that crosses it, its base, which is the body's base unless something took the skin's foot (Hillside House: a footing
+        // where the insulation would stand, decision 1008).
+        var levels = new SortedDictionary<double, List<((double U, double V) P, (double U, double V) Q)>>();
         (double U, double V) Frame(Vec3 v) { var q = v.Xy + shift.Xy - beg; return (Vec2.Dot(q, dir), Vec2.Dot(q, left)); }
         foreach (var b in w.Bodies)
             foreach (var f in b.Faces)
             {
-                if (f.Outer.Any(i => Math.Abs(b.Vertices[i].Z - z0) > eps)) continue;
+                if (f.Outer.Length < 3) continue;
+                var z = b.Vertices[f.Outer[0]].Z;
+                if (f.Outer.Any(i => Math.Abs(b.Vertices[i].Z - z) > eps)) continue;
+                var at = levels.Keys.FirstOrDefault(k => Math.Abs(k - z) <= eps, double.NaN);
+                if (double.IsNaN(at)) levels[at = z] = [];
                 foreach (var ring in f.Holes.Prepend(f.Outer))
-                    for (var i = 0; i < ring.Length; i++) edges.Add((Frame(b.Vertices[ring[i]]), Frame(b.Vertices[ring[(i + 1) % ring.Length]])));
+                    for (var i = 0; i < ring.Length; i++) levels[at].Add((Frame(b.Vertices[ring[i]]), Frame(b.Vertices[ring[(i + 1) % ring.Length]])));
             }
-        if (edges.Count == 0) return null;
+        if (levels.Count == 0) return null;
         (double Min, double Max)? Reach(double y)
         {
-            double lo = double.MaxValue, hi = double.MinValue;
-            foreach (var (p, q) in edges)
+            foreach (var edges in levels.Values)
             {
-                if ((p.V - y) * (q.V - y) > 0 || Math.Abs(q.V - p.V) < 1e-12) continue;
-                var u = p.U + (q.U - p.U) * (y - p.V) / (q.V - p.V);
-                lo = Math.Min(lo, u); hi = Math.Max(hi, u);
+                double lo = double.MaxValue, hi = double.MinValue;
+                foreach (var (p, q) in edges)
+                {
+                    if ((p.V - y) * (q.V - y) > 0 || Math.Abs(q.V - p.V) < 1e-12) continue;
+                    var u = p.U + (q.U - p.U) * (y - p.V) / (q.V - p.V);
+                    lo = Math.Min(lo, u); hi = Math.Max(hi, u);
+                }
+                if (lo <= hi) return (lo, hi);
             }
-            return lo <= hi ? (lo, hi) : null;
+            return null;
         }
         var length = Vec2.Dot((w.Details["endCoordinate"] is { } ec ? P(ec) + shift.Xy : beg) - beg, dir);
         // Each skin's two faces, just inside it: (across, reach past the start, reach past the end).

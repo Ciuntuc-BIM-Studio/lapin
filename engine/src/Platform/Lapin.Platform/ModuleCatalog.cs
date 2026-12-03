@@ -184,10 +184,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     {
         // An element of a material that stays out of joins (forum topic 59) is cut by nothing, and cuts nothing (below).
         if (PriorityOf(target, model) is not { } mine || !Materials.Joins(model, target)) return [];
+        var o = new List<Solid>();
+        // References whose bodies cut as they stand (decision 1008), whatever their rank: what the source took off the element. The
+        // cut order says whether there are any (read as the priorities are, so marking it rebuilds what takes part in cutting).
+        if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
+            foreach (var (e, solid, b) in BodyCutters(model))
+            {
+                const double eps = 1e-6;
+                if (e.Id == target.Id || b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
+                model.Get(e.Id);
+                o.Add(solid);
+            }
         // Elements joined to the target (two walls at a corner, a T or a crossing) settle their meeting layer by layer
         // in their join (testers' report #81): the higher one's envelope, square at its axis' end, would cut into the other's core.
         var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
-        var o = new List<Solid>();
         foreach (var (cls, (_, envelope)) in _cutters)
         {
             // A class that ranks without an envelope (MEP runs) cuts by its own means: not read here.
@@ -344,7 +354,60 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     }
 
     /// <summary>The cutters' list is let go once the builds that used it are done: it holds a solid for each possible cutter.</summary>
-    public void ForgetCutters() => Volatile.Write(ref _candidates, null);
+    public void ForgetCutters() { Volatile.Write(ref _candidates, null); Volatile.Write(ref _bodyCutters, null); }
+
+    sealed record BodyCutterList(object Model, long Revision, List<(Entity E, Solid Solid, (Vec3 Min, Vec3 Max) Bounds)> All);
+    BodyCutterList? _bodyCutters;
+    /// <summary>One solid of a body's parts, their faces together, their corners welded where they stand (to a micrometre).</summary>
+    static Solid? Whole(IReadOnlyList<Solid> parts)
+    {
+        var vs = new List<Vec3>();
+        var at = new Dictionary<(long, long, long), int>();
+        int I(Vec3 v)
+        {
+            var k = ((long)Math.Round(v.X * 1e6), (long)Math.Round(v.Y * 1e6), (long)Math.Round(v.Z * 1e6));
+            if (!at.TryGetValue(k, out var i)) { at[k] = i = vs.Count; vs.Add(v); }
+            return i;
+        }
+        var fs = new List<Face>();
+        foreach (var p in parts)
+        {
+            var map = p.Vertices.Select(I).ToArray();
+            int[] Ring(int[] r) => [.. r.Select(i => map[i])];
+            fs.AddRange(p.Faces.Select(f => f with { Outer = Ring(f.Outer), Holes = [.. f.Holes.Select(Ring)] }));
+        }
+        return fs.Count > 0 ? new Solid([.. vs], [.. fs], StoredBodies.CutterTag) : null;
+    }
+
+    /// <summary>A stored body's whole solid, once for as long as its first part is the same solid.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, System.Runtime.CompilerServices.StrongBox<Solid?>> _bodyWhole = [];
+
+    static bool Closed(Solid s) => StoredBodies.Watertight(s.Faces.SelectMany(f => f.Holes.Prepend(f.Outer)).Select(r => r.Select(i => s.Vertices[i]).ToArray()));
+
+    /// <summary>A stored body's part's box, once for as long as it is the same solid (the edit's views find them again for each element).</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, System.Runtime.CompilerServices.StrongBox<(Vec3 Min, Vec3 Max)?>> _bodyBounds = [];
+
+    /// <summary>
+    /// The references cutting as their bodies stand (<see cref="StoredBodies.CutsKey"/>, decision 1008), each its body as one solid with
+    /// its box: found once per revision of the model read (every element built at it shares the list), none at all unless the cut order
+    /// says the project has some (<see cref="CutOrder.BodiesCut"/>: a source's translator marks it; a project without them never looks).
+    /// </summary>
+    IReadOnlyList<(Entity E, Solid Solid, (Vec3 Min, Vec3 Max) Bounds)> BodyCutters(IModelView model)
+    {
+        IModelView plain = model is TrackingView { Inner: ModelStore s } ? s : model;
+        if (Volatile.Read(ref _bodyCutters) is { } c && ReferenceEquals(c.Model, plain) && c.Revision == plain.Revision) return c.All;
+        var all = new List<(Entity, Solid, (Vec3, Vec3))>();
+        foreach (var e in CutOrder.BodiesCut(plain) ? plain.AnyOrder : [])
+        {
+            if (!StoredBodies.Cuts(e) || StoredBodies.Geometry(e, plain, this) is not { Parts.Count: > 0 } g) continue;
+            // Its parts are its faces by surface (a stored body keeps a part per material): together they are its solid. Only a
+            // closed one cuts: one open shell makes the boolean refuse the whole cut.
+            var whole = _bodyWhole.GetValue(g.Parts[0].Solid, _ => new(Whole(g.Parts.Select(p => p.Solid).ToList()))).Value;
+            if (whole != null && _bodyBounds.GetValue(whole, x => new(Closed(x) ? Measure.Bounds(x) : null)).Value is { } b) all.Add((e, whole, b));
+        }
+        Volatile.Write(ref _bodyCutters, new BodyCutterList(plain, plain.Revision, all));
+        return all;
+    }
 
     /// <summary>Whether a class ranks in the cut order but cuts by provision openings (MEP runs, decision 293): its edits build again the hosts near it (decision 296).</summary>
     public bool CutsByProvisions(string ifcClass) => _cutters.TryGetValue(ifcClass, out var c) && c.Envelope == null;

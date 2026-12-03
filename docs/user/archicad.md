@@ -70,6 +70,8 @@ A project georeferenced already keeps its own. The dialog says before the receiv
 
 Where Lapin's cut order takes more out of an element than Archicad does (a roof ranked over walls takes the skins Archicad runs up into it), the element is measured against Archicad's body cut the same way, so the model counts what the two share once, in the one ranked higher.
 
+A wall, slab, column, beam or roof that stays a reference **cuts the native elements it overlaps as its Archicad body stands**. Archicad settles where its elements meet, skin by skin by the priorities of their building materials, so its bodies never overlap: a footing that takes a wall's insulation down to it, or a slab that takes the top of a wall's brick, does the same to the native wall in Lapin, even while the footing or the slab itself is still Archicad's. Elements that may cut walls (roofs, slabs, beams, columns) are measured first, so a wall is measured as it stands among them; an element measured before something it is joined to or overlaps went back to a reference is measured again, so what the report says native is native in the received model. Objects, stairs, doors and windows cut nothing.
+
 The elements keep **Archicad's own IFC ids** as their GlobalIds, so they are the same ids as in Archicad's IFC export. Receiving again leaves what did not change as it is, updates in place what changed (it keeps its GlobalId, and is measured again), and removes what is gone from Archicad. Each element keeps its Archicad guid, layer and ID in the **Archicad** property set, Archicad's custom properties in sets named as their groups, the IFC property sets Archicad maps to it under their IFC names, and its classification.
 
 ### The 2D drawing

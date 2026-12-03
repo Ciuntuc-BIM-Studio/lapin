@@ -30,13 +30,16 @@ public static class CutPriorities
             // A cutter's faces lying on the part's (a column flush with a wall's face, both turned) moved out a hair, so no sliver is left (decision 519).
             try
             {
-                if (booleans.Difference(part.Solid, mine.Select(t => Flush.Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)
-                    o.Add(part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, (t, s) => Flush.Proud(t, s)) });
+                if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)
+                    o.Add(part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) });
             }
             catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
         }
         return o;
     }
+
+    /// <summary>A cutter made proud of a part's faces it lies on: a reference's body within its looser reach (decision 1008), any other to a micrometre.</summary>
+    static Solid Proud(Solid tool, Solid part) => Flush.Proud(tool, part, tol: tool.Tag == StoredBodies.CutterTag ? StoredBodies.CutterFlush : Flush.On);
 
     /// <summary>
     /// A cut part's pieces (a roof covering's slopes, issue #139) cut by the tools that reach each (<paramref name="prepare"/>

@@ -46,6 +46,47 @@ public static class StoredBodies
     /// <summary>The attributes a stored body's element keeps for the export alone: never sent as props, never carried into a solid made of it.</summary>
     public static readonly string[] ExportOnly = [UncutKey, OpeningsKey];
 
+    /// <summary>
+    /// A reference whose body cuts the native elements it overlaps, as it stands (decision 1008): a source that settles every
+    /// intersection itself gives bodies that never overlap (Archicad's walls, slabs, columns, beams and roofs, each skin by its
+    /// building material's priority), so what a native element shares with one is what the source took off it. Set by the source's
+    /// translator, which marks the cut order too (<see cref="CutOrder.MarkBodiesCut"/>), so a project without any never looks for them;
+    /// a reference without it cuts nothing, as before.
+    /// </summary>
+    public const string CutsKey = "cutsByBody";
+
+    /// <summary>
+    /// The tag of a reference's body cutting as it stands: its faces within <see cref="CutterFlush"/> of a part's are that face (a
+    /// source giving one element's corners to 0.1 mm and another's to the micrometre, Archicad's footing under a wall's insulation:
+    /// a 37 µm sliver of the skin was left along it).
+    /// </summary>
+    public const string CutterTag = "reference-body";
+    public const double CutterFlush = 1e-4;
+
+    /// <summary>
+    /// Whether loops of corners (a body's faces, outer and holes) close it watertight: each edge met once the other way, corners
+    /// matched where they stand to a micrometre. A body cuts only so (decision 1008): one open edge, or a corner of one face on
+    /// another's edge, and the boolean refuses the cut.
+    /// </summary>
+    public static bool Watertight(IEnumerable<Vec3[]> loops)
+    {
+        var key = new Dictionary<(long, long, long), int>();
+        int K(Vec3 v) { var k = ((long)Math.Round(v.X * 1e6), (long)Math.Round(v.Y * 1e6), (long)Math.Round(v.Z * 1e6)); if (!key.TryGetValue(k, out var i)) key[k] = i = key.Count; return i; }
+        var edges = new Dictionary<(int, int), int>();
+        foreach (var loop in loops)
+            for (var i = 0; i < loop.Length; i++)
+            {
+                var (a, b) = (K(loop[i]), K(loop[(i + 1) % loop.Length]));
+                if (a != b) edges[(a, b)] = edges.GetValueOrDefault((a, b)) + 1;
+            }
+        foreach (var ((a, b), n) in edges)
+            if (n != 1 || edges.GetValueOrDefault((b, a)) != 1) return false;
+        return edges.Count > 0;
+    }
+
+    /// <summary>Whether an element cuts as its stored body stands (<see cref="CutsKey"/>).</summary>
+    public static bool Cuts(Entity e) => e.Attrs[CutsKey] is JsonValue v && v.TryGetValue(out bool b) && b && Has(e);
+
     /// <summary>An element drawn from a stored body: its own, or a shared one.</summary>
     public static bool Has(Entity e) => e.Class != SharedClass && (e.Attrs[Key] is JsonObject || e.Attrs[BodyOf] is JsonValue);
 

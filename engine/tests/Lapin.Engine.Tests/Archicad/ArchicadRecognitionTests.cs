@@ -64,6 +64,26 @@ public sealed class ArchicadRecognitionTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void References_of_what_Archicad_intersects_cut_as_their_bodies_stand()
+    {
+        // Decision 1008: a wall, slab, column, beam or roof left a reference cuts the native elements it overlaps as its body stands
+        // (Archicad's bodies never overlap); anything else, a stair, an object, a door, cuts nothing. Casa Verde with one garden wall
+        // of a complex profile, which Lapin leaves Archicad's.
+        var answers = ArchicadAnswers.Load("casa-verde");
+        var wall = answers.Details.OfType<JsonObject>().First(d => (string?)d["type"] == "Wall" && (string?)d["id"] == "SW - 071");
+        wall["details"]!["profileType"] = "Complex";
+        var f = Project(answers);
+        Receive(f);
+        var refs = f.Model.Entities.Where(e => e.Attrs[ArchicadReceive.Key] is JsonObject meta && (string?)meta["recognition"] == "reference" && (string?)meta["role"] == null && StoredBodies.Has(e)).ToList();
+        string TypeOf(Entity e) => (string?)((JsonObject)e.Attrs[ArchicadReceive.Key]!)["type"] ?? "";
+        var construction = new[] { "Wall", "Slab", "Column", "Beam", "Roof", "Shell" };
+        output.WriteLine(string.Join(", ", refs.Select(e => $"{TypeOf(e)} {e.Name}")));
+        Assert.True(StoredBodies.Cuts(Named(f, "SW - 071")));
+        Assert.All(refs, e => Assert.Equal(construction.Contains(TypeOf(e)), StoredBodies.Cuts(e)));
+        Assert.DoesNotContain(f.Model.Entities, e => e.Attrs.ContainsKey(StoredBodies.CutsKey) && (string?)((JsonObject?)e.Attrs[ArchicadReceive.Key])?["recognition"] == "native");
+    }
+
+    [Fact]
     public void A_window_s_sill_is_over_its_wall_s_base_however_it_is_linked()
     {
         // Tapir's sillHeight is Archicad's own, over the wall's base, whatever the sill or head is linked to (decision 1001, measured on

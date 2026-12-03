@@ -29,6 +29,9 @@ public static class ArchicadRecognition
     const int UnderWallsCutPriority = 40;
 
     public const string Differs = "differs from Archicad's body by more than 1 mm or 0.5 %";
+    /// <summary>The Archicad types whose bodies Archicad intersects with each other by priority: their references cut as they stand (decision 1008).</summary>
+    static readonly HashSet<string> CutsByBody = ["Wall", "Slab", "Column", "Beam", "Roof", "Shell", "ColumnSegment", "BeamSegment"];
+
     public const string FillDiffers = "a door or window Lapin's configurator does not make as Archicad's body is (its opening native, it a reference in it)";
     public const string NoModule = "no module of this product makes it";
     /// <summary>Structure's beam attribute (Beams.ThroughColumnsKey): the beam does not stop at the faces of the columns on its axis.</summary>
@@ -86,6 +89,15 @@ public static class ArchicadRecognition
             next["recognition"] = how;
             next["why"] = why;
             attrs[ArchicadReceive.Key] = next;
+            // A reference of what Archicad intersects (walls, slabs, columns, beams, roofs, shells) cuts the native elements it overlaps
+            // as its body stands (decision 1008): Archicad's bodies never overlap, so what one shares with a native element is what
+            // Archicad took off it (a footing under a wall's insulation, a slab over its brick, each skin by its material's priority).
+            if (how == "reference" && CutsByBody.Contains((string?)mt["type"] ?? "") && StoredBodies.Has(e))
+            {
+                attrs[StoredBodies.CutsKey] = true;
+                CutOrder.MarkBodiesCut(edit);
+            }
+            else attrs.Remove(StoredBodies.CutsKey);
             edit.Replace(e.With(attrs: attrs));
         }
         double LevelOf(string storeyId) => m.Get(storeyId)?.Num("elevation") ?? 0;
@@ -257,26 +269,32 @@ public static class ArchicadRecognition
         if (gated.Count > 0)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var checks = new List<FidelityCheck>();
+            var checks = new FidelityCheck[gated.Count];
             var cutters = services.Get<ICutters>();
             var booleans = services.Get<ISolidBooleans>();
-            foreach (var (id, cls, body, _) in gated)
+            // Measured by rank, the higher first (decision 1008): what cuts an element is settled before it is measured, so a slab or a
+            // roof that stays a reference cuts the walls under it as Archicad's body does. A slab's rank is Archicad's (its top skin
+            // against the walls'); here what may cut walls goes first whatever its own priority: roofs, slabs, beams and columns.
+            var ranks = Enumerable.Range(0, gated.Count).GroupBy(i => gated[i].Cls is "IfcWall" or "IfcWallStandardCase" or "IfcCurtainWall" ? 0 : 1)
+                .OrderByDescending(g => g.Key).Select(g => g.ToList()).ToList();
+            FidelityCheck Measure(int gi)
             {
-                if (m.Get(id) is not { } native) { checks.Add(new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element", null, "archicad")); continue; }
+                var (id, cls, body, _) = gated[gi];
+                if (m.Get(id) is not { } native) { return new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element", null, "archicad"); }
                 var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services));
                 // A curved wall: Archicad's facets and Lapin's chords are two facetings of the arc its intent describes (decision 955).
                 var facet = PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
                 // A curtain wall by its parts (decision 979): its members meet as Archicad's or Lapin's own do, not compared.
                 if (cls == "IfcCurtainWall" && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
-                    checks.Add(RecognitionFidelity.CheckCurtain(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (ce - cs).Normalized(), gate, source: "archicad"));
+                    return RecognitionFidelity.CheckCurtain(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (ce - cs).Normalized(), gate, source: "archicad");
                 else if (cls == IfcClass.Stair && Json.Number(native.Attrs["rotation"]) is { } rot)
-                    checks.Add(RecognitionFidelity.CheckStair(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services),
-                        new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), gate, source: "archicad"));
+                    return RecognitionFidelity.CheckStair(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services),
+                        new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), gate, source: "archicad");
                 // A morph turned about an axis (decisions 987, 990): measured in its axis's frame, its facets and Lapin's chords one turn.
                 else if (native.Str("operation") == "revolve" && RecognitionFidelity.RevolutionOf(body) is { } rev)
-                    checks.Add(RecognitionFidelity.CheckRevolution(id, cls, native.Class, native.Name, body, nativeMeshes, rev, gate, source: "archicad"));
+                    return RecognitionFidelity.CheckRevolution(id, cls, native.Class, native.Name, body, nativeMeshes, rev, gate, source: "archicad");
                 else if (cls == "IfcRailing" && native.Attrs["points"] is System.Text.Json.Nodes.JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
-                    checks.Add(RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad"));
+                    return RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad");
                 else
                 {
                     var check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
@@ -288,13 +306,11 @@ public static class ArchicadRecognition
                         && RecognitionFidelity.CutAsNative(native, m, body, cutters, booleans) is var cut && !ReferenceEquals(cut, body))
                         check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, cut, nativeMeshes, gate,
                             source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet);
-                    checks.Add(check);
+                    return check;
                 }
             }
-            checks = RecognitionFidelity.Settle(checks, gate);
-            for (var i = 0; i < checks.Count && gate.Enforcing; i++)
+            void Revert(int i)
             {
-                if (!checks[i].Measured || checks[i].Pass) continue;
                 var (id, _, _, saved) = gated[i];
                 edit.Remove(id);
                 ForeignMesh.RemoveSketches(edit, id);
@@ -310,8 +326,34 @@ public static class ArchicadRecognition
                 foreach (var s in saved) Stamp(s.E.Id, "reference", why);
                 checks[i] = checks[i] with { Reverted = true };
             }
+            var reverted = new HashSet<int>();
+            foreach (var group in ranks)
+            {
+                var measured = RecognitionFidelity.Settle([.. group.Select(Measure)], gate);
+                for (var k = 0; k < group.Count; k++) checks[group[k]] = measured[k];
+                foreach (var i in group)
+                    if (gate.Enforcing && checks[i].Measured && !checks[i].Pass) { Revert(i); reverted.Add(i); }
+            }
+            // Settled (decision 1008): one that passed measured again where something it is joined to, or reaches into, went back
+            // after it was measured (its join gone, its end where its line ends; a reference's body cutting it), and taken back too
+            // when it no longer passes, until nothing more goes back: each element's verdict is the one the received model has.
+            for (var round = 0; round < 4 && gate.Enforcing && reverted.Count > 0; round++)
+            {
+                var gone = reverted.Select(i => gated[i].Id).ToHashSet();
+                var boxes = reverted.Select(i => Bounds(gated[i].Body)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+                var again = Enumerable.Range(0, gated.Count).Where(i => checks[i] is { Measured: true, Pass: true, Reverted: false } c
+                    && ((c.JoinedTo ?? []).Any(gone.Contains) || Bounds(gated[i].Body) is { } b && boxes.Any(o => Meets(o, b)))).ToList();
+                if (again.Count == 0) break;
+                var measured = RecognitionFidelity.Settle([.. again.Select(Measure)], gate);
+                reverted = [];
+                for (var k = 0; k < again.Count; k++)
+                {
+                    checks[again[k]] = measured[k];
+                    if (measured[k].Measured && !measured[k].Pass) { Revert(again[k]); reverted.Add(again[k]); }
+                }
+            }
             RecognitionFidelity.DropUnusedTypes(edit, ctx);
-            report = new FidelityReport(gate, checks, checks.Count(c => c.Reverted), sw.Elapsed.TotalMilliseconds);
+            report = new FidelityReport(gate, [.. checks], checks.Count(c => c.Reverted), sw.Elapsed.TotalMilliseconds);
         }
         if (fillChecks.Count > 0)
         {
@@ -355,6 +397,18 @@ public static class ArchicadRecognition
             foreach (var op in m.RelatedOf(id, IfcClass.RelVoidsElement).ToList()) Tag(edit, op.Id, mo);
         }
         return new ArchicadRecognitionReport(recognized, offeredCount, byClass, kept, report) { CreatedTypes = new HashSet<string>(ctx.CreatedTypes) };
+    }
+
+    static (Vec3 Min, Vec3 Max)? Bounds(List<MeshBuilder> meshes)
+    {
+        var vs = meshes.SelectMany(x => x.V).ToList();
+        return vs.Count == 0 ? null : (new Vec3(vs.Min(v => v.X), vs.Min(v => v.Y), vs.Min(v => v.Z)), new Vec3(vs.Max(v => v.X), vs.Max(v => v.Y), vs.Max(v => v.Z)));
+    }
+
+    static bool Meets((Vec3 Min, Vec3 Max) a, (Vec3 Min, Vec3 Max) b)
+    {
+        const double eps = 1e-6;
+        return a.Min.X < b.Max.X - eps && a.Max.X > b.Min.X + eps && a.Min.Y < b.Max.Y - eps && a.Max.Y > b.Min.Y + eps && a.Min.Z < b.Max.Z - eps && a.Max.Z > b.Min.Z + eps;
     }
 
     static void Restore(IEdit edit, Saved s)

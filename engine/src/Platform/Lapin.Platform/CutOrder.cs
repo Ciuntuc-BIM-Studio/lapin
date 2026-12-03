@@ -54,6 +54,25 @@ public static class CutOrder
     public static MepCut Mep(IModelView m) => MepCut.From(m.OfClass(Class).FirstOrDefault()?.Attrs["mep"]);
 
     /// <summary>The cut order's attributes kept when a part of it changes (the MEP rule beside the priorities).</summary>
+    /// <summary>
+    /// Whether the project has references cutting as their bodies stand (decision 1008, <see cref="StoredBodies.CutsKey"/>): said on
+    /// the cut order, which every element taking part in cutting reads already, so marking it rebuilds them and nothing else, and a
+    /// project without any never looks for them.
+    /// </summary>
+    public static bool BodiesCut(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs[StoredBodies.CutsKey] is JsonValue v && v.TryGetValue(out bool b) && b;
+
+    /// <summary>Marks the project's cut order as having references cutting as their bodies stand (made when it has none).</summary>
+    public static void MarkBodiesCut(IEdit edit)
+    {
+        if (BodiesCut(edit.Model)) return;
+        var existing = edit.Model.OfClass(Class).FirstOrDefault();
+        var attrs = Kept(existing);
+        if (!attrs.ContainsKey("priorities")) attrs["priorities"] = new JsonObject();
+        attrs[StoredBodies.CutsKey] = true;
+        if (existing == null) edit.Add(new Entity(edit.NewId(), Class, "Cut order", attrs));
+        else edit.Replace(existing.With(attrs: attrs));
+    }
+
     static JsonObject Kept(Entity? existing, params string[] except)
     {
         var o = new JsonObject();
@@ -139,7 +158,15 @@ public static class CutOrder
         {
             foreach (var e in ctx.Model.OfClass(Class).ToList())
             {
-                if (e.Attrs["mep"] is JsonObject mep) ctx.Replace(e.With(attrs: new JsonObject { ["priorities"] = new JsonObject(), ["mep"] = mep.DeepClone() }));
+                // What the received references say of themselves (decision 1008) is no priority: it stays.
+                var bodies = e.Attrs[StoredBodies.CutsKey]?.DeepClone();
+                if (e.Attrs["mep"] is JsonObject mep || bodies != null)
+                {
+                    var attrs = new JsonObject { ["priorities"] = new JsonObject() };
+                    if (e.Attrs["mep"] is JsonObject m2) attrs["mep"] = m2.DeepClone();
+                    if (bodies != null) attrs[StoredBodies.CutsKey] = bodies;
+                    ctx.Replace(e.With(attrs: attrs));
+                }
                 else ctx.Remove(e.Id);
             }
             return null;
