@@ -56,8 +56,12 @@ Lapin.Package.PackageBases.Sweep(new FileJournalStore(Path.Combine(userDir, "rec
 var extensionHost = new ExtensionHostInfo(Path.Combine(userDir, "extensions"), StoreKeys.All,
     product.Modules.Append(CoreModule.ModuleId).ToHashSet(), ModuleLoader.Apis(Arg("--modules-dir"), product.Modules),
     Directory.Exists(Arg("--modules-dir")) ? Directory.EnumerateDirectories(Arg("--modules-dir")).Select(Path.GetFileName).OfType<string>().ToHashSet() : null);
+// The developer mode (decision 1006): only when LAPIN_DEV_EXTENSIONS names a folder, said loudly; never on by itself.
+var devExtensions = Environment.GetEnvironmentVariable(ExtensionLoader.DevVariable) is { Length: > 0 } devFolder ? Path.GetFullPath(devFolder) : null;
+if (devExtensions != null)
+    Console.Error.WriteLine($"lapin: DEVELOPER MODE: {ExtensionLoader.DevVariable}={devExtensions}: its extension modules load WITHOUT the store's signature check. Never use it for anything but testing your own extension.");
 List<ExtensionState> extensions;
-try { extensions = ExtensionLoader.Load(extensionHost); }
+try { extensions = ExtensionLoader.Load(extensionHost, devExtensions); }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 {
     Console.Error.WriteLine($"lapin: extension modules not loaded: {e.Message}");
@@ -67,6 +71,7 @@ var catalog = ModuleCatalog.Create(modules, extensions.Where(x => x.Module != nu
 // The modules an extension brought are marked, so the projects saved here name their extension (docs/plan-extension-modules.md §4.4).
 foreach (var x in extensions.Where(x => x.Module != null && catalog.Modules.Any(m => m.Id == x.Module.Id))) catalog.MarkExtension(x.Module!.Id, x.Id, x.Version);
 foreach (var x in extensions.Where(x => x.Problem != null)) Console.Error.WriteLine($"lapin: extension {x.Id} {x.Version} not loaded: {x.Problem}");
+foreach (var x in extensions.Where(x => x.Dev && x.Problem == null)) Console.Error.WriteLine($"lapin: DEVELOPER MODE: extension {x.Id} {x.Version} {x.Status}, unsigned, from {devExtensions}");
 var session = new Session(catalog, product);
 using var recovery = new Recovery(userDir, session);
 

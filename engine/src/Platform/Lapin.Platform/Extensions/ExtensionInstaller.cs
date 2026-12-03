@@ -147,6 +147,7 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
     JsonObject Change(JsonObject p, Func<ExtensionEntry, ExtensionEntry> change)
     {
         var id = Str(p, "id");
+        if (started.Any(x => x.Id == id && x.Dev)) throw new ExtensionException($"„{id}” is loaded by the developer mode ({ExtensionLoader.DevVariable}): start Lapin without it to change the installed one.");
         var list = ExtensionLoader.ReadList(host.Root);
         var i = list.FindIndex(e => e.Id == id);
         if (i < 0) throw new ExtensionException($"„{id}” is not an installed extension module.");
@@ -187,8 +188,15 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
                 ["enabled"] = e?.Enabled ?? false,
                 ["pendingRemoval"] = e == null || e.PendingRemoval,
             };
+            // The developer mode's (LAPIN_DEV_EXTENSIONS): loaded from its folder at this start, unsigned; nothing installed changes it.
+            if (s?.Dev == true)
+            {
+                o["dev"] = true;
+                o["enabled"] = true;
+                o["pendingRemoval"] = false;
+            }
             // What the next start does differently from this one.
-            var changes = e == null || e.PendingRemoval || s == null || e.Version != s.Version || e.Enabled != s.Entry.Enabled;
+            var changes = s?.Dev != true && (e == null || e.PendingRemoval || s == null || e.Version != s.Version || e.Enabled != s.Entry.Enabled);
             if (changes) { o["restart"] = true; restart = true; }
             if (e != null && s != null && e.Version != s.Version) o["nextVersion"] = e.Version;
             if (s?.Problem is { } problem) o["problem"] = problem;

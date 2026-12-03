@@ -36,7 +36,11 @@ public sealed class ExtensionLoaderTests : IDisposable
     static StoreKey KeyOf(byte[] seed) { var pub = Ed25519.PublicKey(seed); return new StoreKey(StoreKey.IdOf(pub), Convert.ToBase64String(pub)); }
     static readonly StoreKey TestKey = KeyOf(Seed);
 
-    public void Dispose() { try { Directory.Delete(_root, true); } catch (DirectoryNotFoundException) { } }
+    public void Dispose()
+    {
+        foreach (var dir in new[] { _root, _root + "-dev" })
+            try { Directory.Delete(dir, true); } catch (DirectoryNotFoundException) { }
+    }
 
     ExtensionHostInfo Host(params string[] modules) => new(_root, [TestKey],
         (modules.Length == 0 ? ["core", "phases", "planning", "cost", "architecture"] : modules).ToHashSet(),
@@ -458,6 +462,86 @@ public sealed class ExtensionLoaderTests : IDisposable
         // A host without a user folder (no desktop): none.
         var bare = new Lapin.Host.EngineHub(new Fixture().Session, Lapin.Host.PackageFiles.Create());
         Assert.Contains("desktop app only", Header((await bare.Handle(list))!).GetProperty("error").GetString());
+    }
+
+    /// <summary>A package as an extension's pack script leaves it for the developer mode: its manifest and its .lapinext side by side.</summary>
+    string DevFolder(params Package[] packages)
+    {
+        var dir = Path.Combine(_root + "-dev", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        foreach (var p in packages)
+        {
+            var id = (string)p.Manifest["id"]!;
+            var version = (string)p.Manifest["version"]!;
+            var file = (string)p.Manifest["contents"]!["file"]!;
+            File.WriteAllText(Path.Combine(dir, $"{id}-{version}.json"), p.Manifest.ToJsonString());
+            File.WriteAllBytes(Path.Combine(dir, file), p.Zip);
+        }
+        // Not a manifest: left alone.
+        File.WriteAllText(Path.Combine(dir, "test-key.json"), """{"keyId":"0000000000000000","publicKey":"x"}""");
+        return dir;
+    }
+
+    /// <summary>A package whose manifest names its file (contents.file), as a pack script writes it; unsigned unless a key is given.</summary>
+    static Package DevPack(string moduleId = "fixture", string version = "1.0.0", byte[]? signWith = null,
+        Action<SortedDictionary<string, byte[]>>? edit = null, Action<SortedDictionary<string, byte[]>>? afterList = null) =>
+        Pack(moduleId, version, edit: edit, afterList: afterList, sign: signWith != null, signWith: signWith,
+            manifest: m => m["contents"] = new JsonObject { ["file"] = $"ro.test.{moduleId}-{version}.lapinext" });
+
+    [Fact]
+    public void The_developer_mode_loads_an_unsigned_or_test_key_package_from_its_folder_and_only_when_asked()
+    {
+        // Unsigned, and signed with a key Lapin does not carry: both load from the developer folder, marked.
+        var unsigned = DevPack();
+        var testKey = DevPack(moduleId: "other", signWith: OtherSeed);
+        var dev = DevFolder(unsigned, testKey);
+        var states = ExtensionLoader.Load(Host(), dev);
+        Assert.All(states, s => { Assert.True(s.Dev); Assert.Null(s.Problem); Assert.Equal("loaded", s.Status); });
+        var catalog = ModuleCatalog.Create([], states.Select(s => s.Module!), (m, e) => throw e);
+        Assert.NotNull(catalog.Command("fixture.ping"));
+        Assert.NotNull(catalog.Command("other.ping"));
+        // Nothing of it is installed or kept.
+        Assert.Empty(ExtensionLoader.ReadList(_root));
+        // Its interface halves are served, marked, and nothing waits for a restart; the installed ones' changes are not its.
+        var list = new ExtensionInstaller(Host(), states).Modules([]);
+        Assert.Equal(2, list["modules"]!.AsArray().Count);
+        Assert.All(list["installed"]!.AsArray(), e => { Assert.True((bool)e!["dev"]!); Assert.False((bool)e["pendingRemoval"]!); });
+        Assert.False((bool)list["restart"]!);
+        Assert.Contains("developer mode", Assert.Throws<ExtensionException>(() => new ExtensionInstaller(Host(), states).Disable(new JsonObject { ["id"] = "ro.test.fixture" })).Message);
+
+        // Without the folder, as every start without the variable: nothing of it.
+        Assert.Empty(ExtensionLoader.Load(Host()));
+        Assert.Empty(ExtensionLoader.Load(Host(), null));
+    }
+
+    [Fact]
+    public void The_developer_mode_still_checks_everything_but_the_signature_and_replaces_an_installed_copy()
+    {
+        // A file other than its list says, a zip other than its manifest says: refused, with why.
+        var changed = DevPack(afterList: f => f["ui/plugin.js"] = Encoding.UTF8.GetBytes("changed"));
+        var other = DevPack(moduleId: "other");
+        var states = ExtensionLoader.Load(Host(), DevFolder(changed, other with { Zip = DevPack(moduleId: "other", edit: f => f["LICENSE.txt"] = [1]).Zip }));
+        Assert.Contains("not the file", states.Single(s => s.Id == "ro.test.fixture").Problem);
+        Assert.Contains("SHA-256", states.Single(s => s.Id == "ro.test.other").Problem);
+        Assert.All(states, s => Assert.Null(s.Module));
+        // A package whose zip is missing.
+        var dir = DevFolder(DevPack());
+        File.Delete(Path.Combine(dir, "ro.test.fixture-1.0.0.lapinext"));
+        Assert.Contains("not beside its manifest", Assert.Single(ExtensionLoader.Load(Host(), dir)).Problem);
+
+        // Installed and signed 1.0.0, a developer copy 1.1.0: the copy loads, the installed one waits for a start without the mode.
+        Install(Pack());
+        var both = ExtensionLoader.Load(Host(), DevFolder(DevPack(version: "1.1.0")));
+        var s = Assert.Single(both);
+        Assert.True(s.Dev);
+        Assert.Equal("1.1.0", s.Version);
+        Assert.Equal("loaded", s.Status);
+        Assert.Equal("1.0.0", Assert.Single(ExtensionLoader.ReadList(_root)).Version);
+        var again = Assert.Single(ExtensionLoader.Load(Host()));
+        Assert.False(again.Dev);
+        Assert.Equal("1.0.0", again.Version);
+        // A developer copy of a built-in module's id is refused as an installed one is.
+        Assert.Contains("has the id of a module", Assert.Single(ExtensionLoader.Load(Host(), DevFolder(DevPack(moduleId: "planning"))), x => x.Dev).Problem);
     }
 
     sealed class HubGuest : Lapin.Host.EngineHub.Client

@@ -33,6 +33,9 @@ public sealed class ExtensionState(ExtensionEntry entry)
     /// <summary>Its engine assemblies' checked bytes, by simple name (engine/&lt;name&gt;.dll and its .pdb).</summary>
     internal IReadOnlyDictionary<string, (byte[] Dll, byte[]? Pdb)>? Assemblies { get; set; }
 
+    /// <summary>Loaded by the developer mode from <see cref="ExtensionLoader.DevVariable"/>'s folder, without the store's signature.</summary>
+    public bool Dev { get; internal set; }
+
     internal void Fail(string why, string? kind = null) { Status = "failed"; Problem = why; ProblemKind = kind; Module = null; Js = null; Css = null; Phrases.Clear(); Assemblies = null; }
 }
 
@@ -119,12 +122,14 @@ public static class ExtensionLoader
     }
 
     /// <summary>The installed extensions, swept, checked and (those that pass) loaded. Their modules then go to <see cref="ModuleCatalog.Create(IEnumerable{ILapinModule}, IEnumerable{ILapinModule}, Action{ILapinModule, Exception})"/>.</summary>
+    /// <param name="devFolder">The developer mode's folder (<see cref="DevVariable"/>), null without it: its packages are loaded unsigned, an installed extension of the same id not at all.</param>
     [RequiresUnreferencedCode(Untrimmed)]
-    public static List<ExtensionState> Load(ExtensionHostInfo host)
+    public static List<ExtensionState> Load(ExtensionHostInfo host, string? devFolder = null)
     {
         var o = new List<ExtensionState>();
         var moduleIds = new HashSet<string>(host.Modules);
-        var entries = Sweep(host.Root);
+        var dev = devFolder != null ? ReadDev(host, devFolder) : [];
+        var entries = Sweep(host.Root).Where(e => !dev.Any(d => d.State.Id == e.Id)).ToList();
         // The newest revocation list the engine verified (§4.3), kept from an earlier start: offline, it is the one used.
         var revoked = entries.Count > 0 ? ExtensionRevocations.ReadStored(host.Root, host.Keys) : null;
         foreach (var entry in entries)
@@ -144,26 +149,93 @@ public static class ExtensionLoader
                 }
                 var c = Verify(host, entry, state);
                 if (!entry.Enabled) { state.Status = "disabled"; continue; }
-                // Its module id (its id's last part) names its commands, its CSS and its interface module: one of a kind.
-                var mid = c.Manifest.ModuleId;
-                if (host.Reserved?.Contains(mid) == true || !moduleIds.Add(mid)) throw new ExtensionException($"Its module „{mid}” has the id of a module Lapin has already (built in, or another extension's).");
-                if (c.Module is { } m)
-                {
-                    if (LapinContract.Problem(m.Contract) is { } contract) throw new ExtensionException(contract);
-                    foreach (var r in m.RequiredIds())
-                    {
-                        if (!host.Modules.Contains(r) && r != CoreModule.ModuleId) throw new ExtensionException($"It needs „{r}”, which this edition does not have.");
-                        if (LapinContract.ApiProblem(r, m.RangeOf(r), host.Apis.TryGetValue(r, out var api) ? api : null) is { } apiProblem) throw new ExtensionException(apiProblem);
-                    }
-                    state.Module = Instantiate(state, m);
-                }
-                state.Status = "loaded";
+                Admit(host, state, c, moduleIds);
             }
             catch (ExtensionException e) { state.Fail(e.Message); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or BadImageFormatException or TypeLoadException or MissingMethodException or System.Reflection.ReflectionTypeLoadException or System.Reflection.TargetInvocationException or InvalidOperationException or InvalidCastException or FileLoadException)
+            catch (Exception e) when (Loading(e)) { state.Fail($"It could not be loaded: {e.GetType().Name}: {e.Message}"); }
+        }
+        foreach (var (state, c) in dev)
+        {
+            o.Add(state);
+            if (c == null) continue;
+            try { Admit(host, state, c, moduleIds); }
+            catch (ExtensionException e) { state.Fail(e.Message); }
+            catch (Exception e) when (Loading(e)) { state.Fail($"It could not be loaded: {e.GetType().Name}: {e.Message}"); }
+        }
+        return o;
+    }
+
+    static bool Loading(Exception e) => e is IOException or UnauthorizedAccessException or BadImageFormatException or TypeLoadException or MissingMethodException
+        or System.Reflection.ReflectionTypeLoadException or System.Reflection.TargetInvocationException or InvalidOperationException or InvalidCastException or FileLoadException;
+
+    /// <summary>A checked extension let in: its module id one of a kind, its contract and requirements met, its module made.</summary>
+    [RequiresUnreferencedCode(Untrimmed)]
+    static void Admit(ExtensionHostInfo host, ExtensionState state, ExtensionPackage.Checked c, HashSet<string> moduleIds)
+    {
+        // Its module id (its id's last part) names its commands, its CSS and its interface module: one of a kind.
+        var mid = c.Manifest.ModuleId;
+        if (host.Reserved?.Contains(mid) == true || !moduleIds.Add(mid)) throw new ExtensionException($"Its module „{mid}” has the id of a module Lapin has already (built in, or another extension's).");
+        if (c.Module is { } m)
+        {
+            if (LapinContract.Problem(m.Contract) is { } contract) throw new ExtensionException(contract);
+            foreach (var r in m.RequiredIds())
             {
-                state.Fail($"It could not be loaded: {e.GetType().Name}: {e.Message}");
+                if (!host.Modules.Contains(r) && r != CoreModule.ModuleId) throw new ExtensionException($"It needs „{r}”, which this edition does not have.");
+                if (LapinContract.ApiProblem(r, m.RangeOf(r), host.Apis.TryGetValue(r, out var api) ? api : null) is { } apiProblem) throw new ExtensionException(apiProblem);
             }
+            state.Module = Instantiate(state, m);
+        }
+        state.Status = "loaded";
+    }
+
+    /// <summary>
+    /// The environment variable of the developer mode (docs/plan-extension-modules.md §4.1, decision 1006): a folder of packed
+    /// extensions (each a catalogue manifest <c>&lt;id&gt;-&lt;version&gt;.json</c> beside the <c>.lapinext</c> its <c>contents.file</c>
+    /// names, as an extension's pack script writes them), loaded at this start without the store's signature, signed with a test
+    /// key or not at all. Nothing of it is installed or kept. Never on unless the variable is set: the host reads it and says so
+    /// loudly at start (Program.cs); an installed extension of the same id is left for that start.
+    /// </summary>
+    public const string DevVariable = "LAPIN_DEV_EXTENSIONS";
+
+    /// <summary>
+    /// The developer mode's packages read and checked as an install checks them but for the signature (the zip's SHA-256 and size
+    /// against its manifest when it gives them, every entry against FILES.sha256, safe paths, no native code). A package that fails
+    /// is a refused state with why (no module); an unreadable folder, none.
+    /// </summary>
+    internal static List<(ExtensionState State, ExtensionPackage.Checked? Checked)> ReadDev(ExtensionHostInfo host, string folder)
+    {
+        var o = new List<(ExtensionState, ExtensionPackage.Checked?)>();
+        if (!Directory.Exists(folder)) { Console.Error.WriteLine($"lapin: {DevVariable}: no folder {folder}"); return o; }
+        foreach (var path in Directory.EnumerateFiles(folder, "*.json").Order(StringComparer.Ordinal))
+        {
+            JsonObject? j;
+            try { j = JsonNode.Parse(File.ReadAllText(path)) as JsonObject; }
+            catch (Exception e) when (e is System.Text.Json.JsonException or IOException or UnauthorizedAccessException) { continue; }
+            // Only a module's manifest naming its package beside it; any other JSON in the folder (a key, a report) is not one.
+            if (j == null || (string?)j["kind"] != ExtensionPackage.Kind || j["contents"]?["file"] is not JsonValue fv || !fv.TryGetValue<string>(out var file)
+                || ExtensionPackage.SafePath(file) is null || file.Contains('/')) continue;
+            var id = (string?)j["id"] ?? "";
+            var version = (string?)j["version"] ?? "";
+            if (!ExtensionPackage.IsId(id) || !ExtensionPackage.IsVersion(version) || o.Any(x => x.Item1.Id == id)) continue;
+            var state = new ExtensionState(new ExtensionEntry(id, version)) { Dev = true };
+            try
+            {
+                var zipPath = Path.Combine(folder, file);
+                if (!File.Exists(zipPath)) throw new ExtensionException($"Its package {file} is not beside its manifest.");
+                var zip = File.ReadAllBytes(zipPath);
+                // A manifest the pack script wrote before the catalogue signed it may not say the zip's SHA-256 and size yet.
+                var signed = (JsonObject)j.DeepClone();
+                if (signed["package"] is not JsonObject package) signed["package"] = package = [];
+                if (package["sha256"] == null) package["sha256"] = ExtensionPackage.Sha256Hex(zip);
+                if (package["size"] == null) package["size"] = zip.LongLength;
+                var manifest = ExtensionManifest.Parse(signed);
+                state.Manifest = manifest;
+                var c = ExtensionPackage.Check(zip, manifest, host.Keys, unsigned: true);
+                Fill(state, c.Entries, c);
+                o.Add((state, c));
+            }
+            catch (ExtensionException e) { state.Fail(e.Message); o.Add((state, null)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { state.Fail($"It could not be read: {e.Message}"); o.Add((state, null)); }
         }
         return o;
     }
@@ -201,6 +273,13 @@ public static class ExtensionLoader
         foreach (var rel in c.Files.Keys)
             if (!bytes.ContainsKey(rel)) throw new ExtensionException($"Its file „{rel}” is missing: install it again.");
 
+        Fill(state, bytes, c);
+        return c;
+    }
+
+    /// <summary>A checked package's texts and assemblies on its state, from its checked bytes by path.</summary>
+    static void Fill(ExtensionState state, IReadOnlyDictionary<string, byte[]> bytes, ExtensionPackage.Checked c)
+    {
         state.Contract = c.Module?.Contract;
         state.ModuleId = c.Module?.Id;
         state.Js = bytes.TryGetValue("ui/plugin.js", out var js) ? Encoding.UTF8.GetString(js) : null;
@@ -211,7 +290,6 @@ public static class ExtensionLoader
         state.License = bytes.TryGetValue("LICENSE.txt", out var lic) ? Encoding.UTF8.GetString(lic) : null;
         state.Assemblies = bytes.Where(x => x.Key.StartsWith("engine/", StringComparison.Ordinal) && x.Key.Count(ch => ch == '/') == 1 && x.Key.EndsWith(".dll", StringComparison.Ordinal))
             .ToDictionary(x => x.Key["engine/".Length..^".dll".Length], x => (x.Value, bytes.GetValueOrDefault(x.Key[..^".dll".Length] + ".pdb")), StringComparer.OrdinalIgnoreCase);
-        return c;
     }
 
     /// <summary>The catalogue manifest kept beside an installed version, read as it is (not checked: Verify does that); null when it cannot be read.</summary>

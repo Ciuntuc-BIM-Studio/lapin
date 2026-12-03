@@ -84,7 +84,8 @@ public static partial class ExtensionPackage
     /// The package <paramref name="zip"/>, as the catalogue manifest <paramref name="signed"/> describes and signs it, checked whole; an
     /// <see cref="ExtensionException"/> says what is wrong. Never runs anything of it.
     /// </summary>
-    public static Checked Check(byte[] zip, ExtensionManifest signed, IReadOnlyList<StoreKey> keys)
+    /// <param name="unsigned">The developer mode's (<see cref="ExtensionLoader.DevVariable"/>): the store's signature is not asked for; everything else is checked.</param>
+    public static Checked Check(byte[] zip, ExtensionManifest signed, IReadOnlyList<StoreKey> keys, bool unsigned = false)
     {
         if (!IsId(signed.Id)) throw new ExtensionException("The manifest's id is not an extension id.");
         if (!IsVersion(signed.Version)) throw new ExtensionException("The manifest's version is not a semantic version.");
@@ -92,8 +93,8 @@ public static partial class ExtensionPackage
         if (!signed.Permissions.Contains(FullPermission)) throw new ExtensionException($"„{signed.Id}” runs code but does not say so (permission „{FullPermission}”).");
         if (!ShaPattern().IsMatch(signed.Sha256) || signed.Size <= 0 || signed.Size > MaxPackage) throw new ExtensionException("The manifest's package.sha256 or package.size is wrong.");
         // The signature first, on what the catalogue says: an unsigned module never loads (§4.1), whatever catalogue listed it.
-        if (signed.KeyId == null || signed.Signature == null) throw new ExtensionException($"„{signed.Id}” is not signed by the store: an extension module must be.");
-        if (!StoreKeys.Verify(keys, signed.KeyId, signed.Signature, StoreKeys.PackageMessage(signed.Id, signed.Version, signed.Sha256, signed.Size)))
+        if (!unsigned && (signed.KeyId == null || signed.Signature == null)) throw new ExtensionException($"„{signed.Id}” is not signed by the store: an extension module must be.");
+        if (!unsigned && !StoreKeys.Verify(keys, signed.KeyId, signed.Signature, StoreKeys.PackageMessage(signed.Id, signed.Version, signed.Sha256, signed.Size)))
             throw new ExtensionException($"The store's signature of „{signed.Id}” {signed.Version} does not hold: it may have been changed.");
         if (zip.LongLength != signed.Size || Sha256Hex(zip) != signed.Sha256) throw new ExtensionException($"The package of „{signed.Id}” is not the one the store signed (its SHA-256 or size differs).");
 
