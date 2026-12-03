@@ -124,7 +124,7 @@ public sealed class ArchicadTests
     const string Wall1 = "0lUYYA0Qg_Jv6L5E_XGz4q", Wall2 = "2XGKthhAKIG8jRkpv60a_O", Wall3 = "1dcL4MxemWJx$zEQdTz95t";
     const string Column1 = "0JCtKV3JjvIAaX7XCZH0OK", Beam = "3ya42F4gwrGOt5Ap5I9XcS", Window = "20oNm40eM6HhRbOKvv6LKg", Slab = "1QhMteRc3bJgiVxKrfRnn4";
     const string Roof = "0lrUJ38HFGJhSzwlw9HemN", Stair = "32RrCq83n3JBdmpyOnubaZ";
-    const string Wall3Guid = "67995116-EE8C-204F-BFFD-39A9DDF49177", Column1Guid = "1333751F-0D3B-7948-A921-1E1323440614";
+    const string Wall3Guid = "67995116-EE8C-204F-BFFD-39A9DDF49177", Column1Guid = "1333751F-0D3B-7948-A921-1E1323440614", SlabGuid = "5AAD6DE8-6E60-E54E-AB1F-ED4D696F1C44";
     const string Story1 = "2F0V3QPDDFMRTpJqxqPeZR";
 
     static Fixture Project(ArchicadAnswers? answers = null) => Project(answers, out _);
@@ -300,6 +300,32 @@ public sealed class ArchicadTests
         var check = ((JsonArray)r["recognition"]!["fidelity"]!["elements"]!).OfType<JsonObject>().Last(c => (string?)c["id"] == window.Id);
         Assert.True((bool)check["pass"]!);
         Assert.Contains("measured by its parts", (string)check["reason"]!);
+    }
+
+    [Fact]
+    public void A_thin_finish_slab_comes_native()
+    {
+        // Hillside House's ceilings and finish floors, 20 to 25 mm (decision 1024): a floor from 10 mm, as a wall is, the gate
+        // measuring it. Here the demo's slab made 20 mm thick, its top where it was.
+        var answers = ArchicadAnswers.Demo();
+        var vs = ((JsonArray)answers.GeometryOf(SlabGuid)["bodies"]!).OfType<JsonObject>().SelectMany(b => ((JsonArray)b["vertices"]!).OfType<JsonObject>()).ToList();
+        var top = vs.Max(v => (double)v["z"]!);
+        foreach (var v in vs) if ((double)v["z"]! < top - 1e-6) v["z"] = top - 0.02;
+        // A basic slab, as Hillside's ceilings are: its top its reference, one building material.
+        var sd = answers.DetailsOf(SlabGuid);
+        sd["structureType"] = "Basic";
+        sd["thickness"] = 0.02;
+        sd["referencePlaneLocation"] = "Top";
+        sd["offsetFromTop"] = 0;
+        sd["level"] = top;
+        sd["zCoordinate"] = top;
+        sd.Remove("compositeId");
+        sd["buildingMaterialId"] = new JsonObject { ["guid"] = "0222FAA1-342E-4681-A7EA-383B8461D499" };
+        var f = Project(answers);
+        Receive(f);
+        var slab = f.Model.Get(Slab)!;
+        Assert.True((string?)Meta(slab)["recognition"] == "native", (string?)Meta(slab)["why"]);
+        Assert.False(StoredBodies.Has(slab));
     }
 
     [Fact]

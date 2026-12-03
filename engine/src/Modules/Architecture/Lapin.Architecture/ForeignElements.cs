@@ -17,7 +17,8 @@ namespace Lapin.Architecture;
 /// </summary>
 public sealed class ForeignElements : IIfcRecognizer
 {
-    const double MinThickness = 0.01, MaxThickness = 1.2, MinSlabThickness = 0.03, MaxSlabThickness = 1.5;
+    // A floor from 10 mm, as a wall (decision 1024: a ceiling or a finish floor of 20 mm, Archicad's slabs); the gate measures it.
+    const double MinThickness = 0.01, MaxThickness = 1.2, MinSlabThickness = 0.01, MaxSlabThickness = 1.5;
 
     public bool Takes(string ifcClass) => ifcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Space or IfcClass.Roof or CurtainWalls.Class or IfcClass.Stair or "IfcRailing";
 
