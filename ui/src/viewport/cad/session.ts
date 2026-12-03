@@ -332,7 +332,8 @@ function line(): Step {
 /**
  * PLINE: points one after another into one polyline. Its sides are straight, or, in arc mode (A, as CAD's PLINE; L back to
  * lines), arcs going on tangent to the side before (forum topic 344, decision 998, stage 2): each arc only its end point is
- * picked, and it is stored as the side's bulge. Close (C) closes it (with a tangent arc in arc mode), Undo (U) takes back the
+ * picked, and it is stored as the side's bulge; in arc mode A (Angle) and D (Direction) take an included angle or a start
+ * direction first (stage 4). Close (C) closes it (with a tangent arc in arc mode), Undo (U) takes back the
  * last point, Enter finishes it open.
  */
 function pline(): Step {
@@ -405,9 +406,34 @@ function pline(): Step {
       point: (q) => { const k = bulgeAboutCentre(last(), heading(), c, q); return add(k?.end ?? q, k?.bulge ?? null, 'Pick the centre away from the last point, and the end away from the centre.'); },
     }),
   });
+  // PLINE's Angle and Direction arc options (decision 998, stage 4), as CAD's: an included angle (degrees, anticlockwise when
+  // positive), then the end; a start direction (a point, or degrees from X), then the end of the arc tangent to it.
+  const angle = (): Step => ({
+    prompt: 'Included angle of the arc (degrees, anticlockwise when positive)', want: 'point', base: last(),
+    scalar: (deg) => (Math.abs(deg) > 1e-9 && Math.abs(deg) < 360 - 1e-9 ? byAngle(deg) : (log('The included angle lies between 0° and 360°, not either.'), angle())),
+  });
+  const byAngle = (deg: number): Step => {
+    const b = Math.tan((deg * Math.PI) / 180 / 4);
+    return {
+      prompt: tp('End point of the arc (included angle {0}°)', String(deg)), want: 'point', base: last(),
+      preview: (c) => [shape(false, [c], [b])],
+      point: (e) => add(e, b, 'Pick the end away from the last point.'),
+    };
+  };
+  const direction = (): Step => ({
+    prompt: 'Direction of the arc at its start (a point, or degrees from X)', want: 'point', base: last(),
+    preview: (c) => [{ type: 'line', a: last(), b: c }],
+    point: (p) => (dist(p, last()) > 1e-12 ? byDirection({ x: p.x - last().x, y: p.y - last().y }) : direction()),
+    scalar: (deg) => { const a = ((deg + ucsDegrees()) * Math.PI) / 180; return byDirection({ x: Math.cos(a), y: Math.sin(a) }); },
+  });
+  const byDirection = (dir: Vec2): Step => ({
+    prompt: 'End point of the arc', want: 'point', base: last(),
+    preview: (c) => [shape(false, [c], [tangentBulge(last(), dir, c) ?? 0])],
+    point: (e) => add(e, tangentBulge(last(), dir, e), 'The end point lies behind the direction given: pick it ahead.'),
+  });
   const next = (): Step => ({
-    prompt: arcMode() ? 'Arc end point [Line/Second point/Radius/CEntre/Close/Undo], Enter to finish' : 'Next point [Arc/Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
-    hint: arcMode() ? 'Arc mode: each point ends an arc tangent to the side before · L back to lines' : 'A: arc sides · C closes · Enter finishes',
+    prompt: arcMode() ? 'Arc end point [Angle/Direction/Line/Second point/Radius/CEntre/Close/Undo], Enter to finish' : 'Next point [Arc/Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
+    hint: arcMode() ? 'Arc mode: each point ends an arc tangent to the side before · A angle · D direction · L back to lines' : 'A: arc sides · C closes · Enter finishes',
     angles: true, ...(pts.length >= 2 ? { angleFrom: pts[pts.length - 2] } : {}),
     preview: (c) => { const b = bend(c); return [shape(false, [c], [b ?? 0])]; },
     point: (p) => {
@@ -421,7 +447,8 @@ function pline(): Step {
     keywords: {
       A: mode(true), ARC: mode(true), L: mode(false), LINE: mode(false),
       C: () => finish(true), CLOSE: () => finish(true),
-      ...(arcMode() ? { S: second, SECOND: second, R: radius, RADIUS: radius, CE: centre, CENTRE: centre, CENTER: centre } : {}),
+      // In arc mode A is Angle, as in CAD's PLINE (arc mode is already on; ARC still says so).
+      ...(arcMode() ? { A: angle, ANGLE: angle, D: direction, DIRECTION: direction, S: second, SECOND: second, R: radius, RADIUS: radius, CE: centre, CENTRE: centre, CENTER: centre } : {}),
       U: () => { pts.pop(); bulges.length = Math.max(0, pts.length - 1); return pts.length ? next() : pline(); },
     },
     enter: () => finish(false),

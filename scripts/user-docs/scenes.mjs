@@ -3177,6 +3177,91 @@ export const scenes = [
     },
   },
   {
+    // Polylines with arc sides, stages 2–4 (forum topic 344, decision 998): PLINE's arc options in the command bar (Angle,
+    // Direction, Second point, Radius, Centre), Make arc on a side's middle grip, FILLET P rounding every corner at once, JOIN's
+    // Tolerance field, and the DXF import saying what the file's $INSUNITS says with the drawing's size.
+    id: 'drafting-polyline-arcs-tools',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, -1], [8, -1], [8, 5], [0, 5]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      const drafts = async () => (await t.nodes()).filter((n) => n.props.predefinedType === 'DRAFT' && n.props.shape?.type === 'polyline');
+
+      // PLINE: a straight side, then arc mode; the command bar offers the arc's options, the arc follows the mouse.
+      await cad('startCommand', 'PLINE');
+      // Its points typed (millimetres, the project's unit), so the straight side is straight whatever the snaps.
+      await cad('submit', '4500,500');
+      await cad('submit', '6500,500');
+      await cad('submit', 'A');
+      await t.until(async () => (await t.page.locator('[data-testid=pline-bar] [data-action=pline-angle]').count()) > 0, 'arc mode offers Angle and Direction in the command bar');
+      const [ax, ay] = await t.planPoint(7.5, 2.5);
+      await t.page.mouse.move(ax, ay, { steps: 6 });
+      await t.wait(300);
+      await t.shot('pline-arc-options', { of: '[data-testid=command-line]', pad: 4 });
+      // Angle: 120° anticlockwise, then the end.
+      await cad('submit', 'A');
+      await cad('submit', '120');
+      await cad('submit', '6500,3000');
+      await cad('submit', '');
+      await t.until(async () => (await drafts()).some((n) => (n.props.shape.bulges ?? []).some((b) => Math.abs(b - Math.tan(Math.PI / 6)) < 1e-6)), 'Angle 120° draws an arc side of that turn');
+      await t.keys('Escape');
+
+      // Make arc: a right-click on a straight side's middle grip of a rectangle.
+      const rect = (await t.cmd('drafting.draw', { viewId: `plan:${storey}`, shape: { type: 'polyline', pts: [[1, -0.5], [7, -0.5], [7, -0.1], [1, -0.1]], closed: true } })).ids[0];
+      const box = (await t.cmd('drafting.draw', { viewId: `plan:${storey}`, shape: { type: 'polyline', pts: [[1, 1.5], [3, 1.5], [3, 3.5], [1, 3.5]], closed: true } })).ids[0];
+      await select(t, box);
+      await t.wait(500);
+      const target = await t.planPoint(3, 2.5);
+      const grips = await t.page.locator('[data-testid=plan] [data-grip^="e"]').evaluateAll((gs) => gs.map((g) => { const r = g.getBoundingClientRect(); return { key: g.getAttribute('data-grip'), x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      const grip = grips.sort((a, b) => Math.hypot(a.x - target[0], a.y - target[1]) - Math.hypot(b.x - target[0], b.y - target[1]))[0];
+      t.expect(grip && Math.hypot(grip.x - target[0], grip.y - target[1]) < 12, 'the right side has its middle grip');
+      await t.page.mouse.click(grip.x, grip.y, { button: 'right' });
+      await t.until(async () => (await t.page.locator('.context-menu .context-item', { hasText: 'Make arc' }).count()) > 0, 'a straight side\'s middle grip offers Make arc');
+      // The grip and its menu together (the menu stands beside the plan's own picture).
+      const menu = await t.page.locator('.context-menu').first().boundingBox();
+      const x0 = Math.max(0, grip.x - 260), y0 = Math.max(0, Math.min(grip.y - 160, menu.y - 10));
+      await t.shot('polyline-make-arc', { clip: { x: x0, y: y0, width: Math.max(menu.x + menu.width + 10, grip.x + 60) - x0, height: Math.max(Math.min(menu.y + menu.height, menu.y + 320), grip.y + 160) - y0 + 10 } });
+      await t.page.locator('.context-menu .context-item', { hasText: 'Make arc' }).first().click();
+      await t.until(async () => (await t.nodes()).some((n) => n.id === box && (n.props.shape?.bulges ?? []).some((b) => Math.abs(b) > 1e-9)), 'Make arc bends the side');
+
+      // FILLET P: every corner of the thin rectangle at once.
+      const r = await t.cmd('drafting.fillet', { a: rect, polyline: true, radius: 0.15 });
+      t.expect(r?.filleted === 4, `FILLET P rounds the four corners (${r?.filleted})`);
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(500);
+      await t.shot('polyline-fillet-all', { of: '.plan-svg', pad: 0 });
+
+      // JOIN's Tolerance in the command bar.
+      await cad('startCommand', 'JOIN');
+      await t.until(async () => (await t.page.locator('[data-testid=join-tolerance]').count()) > 0, 'JOIN shows its Tolerance field');
+      await t.page.locator('[data-testid=join-tolerance]').fill('2');
+      await t.wait(300);
+      await t.shot('join-tolerance', { of: '[data-testid=command-line]', pad: 4 });
+      await t.page.locator('[data-testid=join-tolerance]').fill('');
+      await t.keys('Escape');
+
+      // DXF import: the units the file says ($INSUNITS 4, millimetres) and the drawing's size in them.
+      const dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES',
+        '0', 'LINE', '8', 'WALLS', '10', '0', '20', '0', '11', '12000', '21', '0', '0', 'LINE', '8', 'WALLS', '10', '12000', '20', '0', '11', '12000', '21', '8000',
+        '0', 'ENDSEC', '0', 'EOF'].join('\n');
+      await t.page.evaluate(async (data) => {
+        (await import('/src/engine/files.ts')).dxfFile.current = { name: 'plan.dxf', data };
+        (await import('/src/app/store.ts')).useUi.setState({ dialog: 'importDxf' });
+      }, Buffer.from(dxf).toString('base64'));
+      await t.until(async () => (await t.page.locator('[role=dialog][aria-label="Import DXF"] [data-field=dxf-size]').count()) > 0, 'the DXF dialog says the drawing\'s size in the units chosen');
+      await t.shot('dxf-import-units', { of: '[role=dialog][aria-label="Import DXF"]', pad: 4 });
+      await t.ui({ dialog: null });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A wall opening of its own outline (audit S4): an arch drafted on an elevation, Convert to… → Wall opening cuts that outline
     // through the wall the elevation looks at.
     id: 'wall-opening-outline',

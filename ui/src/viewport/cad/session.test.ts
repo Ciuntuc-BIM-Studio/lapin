@@ -169,6 +169,52 @@ describe('PLINE', () => {
     expect(Math.abs(shapes[0].bulges?.[3] ?? 0)).toBeCloseTo(1, 9);
   });
 
+  it('A (Angle) and D (Direction) in arc mode take an included angle or a start direction, then the end (decision 998, stage 4)', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(2, 0));
+    await submit('A');
+    expect(useCad.getState().plineArc).toBe(true);
+    expect(useCad.getState().step?.prompt).toContain('Angle');
+    // A in arc mode is Angle: 90° anticlockwise to (2, 2), not tangent to the side before.
+    await submit('A');
+    expect(useCad.getState().step?.prompt).toContain('Included angle');
+    await submit('90');
+    await feedPoint(P(2, 2));
+    // D: leaving (2, 2) along +y (typed 90°), ending at (0, 4): a quarter circle about (0, 2)... tangent +y at (2, 2).
+    await submit('D');
+    await submit('90');
+    await feedPoint(P(0, 4));
+    // D by a point: leaving (0, 4) toward (0, 5) (+y), ending at (-2, 4): a half circle turning left.
+    await submit('D');
+    await feedPoint(P(0, 5));
+    await feedPoint(P(-2, 4));
+    await submit('');
+    const shapes = plines();
+    expect((shapes[0] as unknown as { pts: number[][] }).pts).toEqual([[0, 0], [2, 0], [2, 2], [0, 4], [-2, 4]]);
+    expect(useCad.getState().plineArc).toBe(true);
+    expect(shapes[0].bulges?.[1]).toBeCloseTo(Math.tan(Math.PI / 8), 12);
+    expect(shapes[0].bulges?.[2]).toBeCloseTo(Math.tan(Math.PI / 8), 12);
+    expect(shapes[0].bulges?.[3]).toBeCloseTo(1, 12);
+  });
+
+  it('Angle refuses 0° and a whole turn; Direction an end behind it', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await submit('A');
+    await submit('A');
+    await submit('0');
+    expect(useCad.getState().history.at(-1)).toContain('360');
+    await submit('-90');
+    await feedPoint(P(1, 0));
+    await submit('D');
+    await submit('0');
+    await feedPoint(P(-3, 0));
+    expect(useCad.getState().history.at(-1)).toContain('behind');
+    await submit('');
+    expect(plines()[0].bulges?.[0]).toBeCloseTo(-Math.tan(Math.PI / 8), 12);
+  });
+
   it('R refuses an end farther than a diameter, S three points in a line', async () => {
     await startCommand('PLINE');
     await feedPoint(P(0, 0));
