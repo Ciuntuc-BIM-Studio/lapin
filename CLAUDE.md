@@ -99,7 +99,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - IFC (import, recognition, the fidelity gate, export): `docs/spec-ifc.md`, `docs/ifc-optimize.md`
 - Archicad (through Tapir and Archicad's JSON API; proposed): `docs/plan-archicad.md`
 - Revit and Archicad to Lapin (one bridge: per-category translators into native elements, shared name maps for family/GDL parameters, Revit and GDL formulas as Lapin formulas, the fidelity gate against the source's own geometry; readers: rvt-rs's JSON as a bench then our own, Tapir live then `.gsm`/`.pln` offline; proposed): `docs/plan-bim-bridge.md`
-- Other formats: `docs/dxf-import.md`, `docs/fragments.md`, `docs/bos.md`, `docs/sdnf.md`, `docs/plan-mesh-export.md`, `docs/html-export.md`
+- Other formats: `docs/dxf-import.md`, `docs/fragments.md`, `docs/bos.md`, `docs/sdnf.md`, `docs/plan-mesh-export.md`, `docs/html-export.md`; Twinmotion and D5 (Send to renderer, a live GLB; FBX in a store extension; proposed): `docs/plan-render-bridge.md`
 - Large models, display: `docs/plan-instancing.md`, `docs/plan-display-precision.md`
 - Browser engine, multiplayer, assistant, MCP: `docs/plan-browser-engine.md`, `docs/plan-multiplayer.md`, `docs/plan-assistant.md`, `docs/mcp.md`
 - CDE, documents, tags: `docs/plan-cde.md`, `docs/plan-documents.md`, `docs/plan-buildup-tags.md`; reference documents (certificates, permits), folders, the generator's CDE fields and MCP on Atrium Server (proposed): `docs/plan-cde-references.md`
