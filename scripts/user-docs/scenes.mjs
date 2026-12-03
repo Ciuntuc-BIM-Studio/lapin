@@ -5527,6 +5527,44 @@ export const scenes = [
     },
   },
   {
+    // An architect's in-app reports #218–#220 (decisions 1050–1052): the steps numbered only under the plan's cut, a top tread
+    // flush with the upper floor, and a stair tag whose template reads the stair's numbers (by default the plan's label).
+    id: 'stair-top-tread-tag',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const storey = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const stair = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'concrete', x: 0, y: 0, x2: 1, y2: 0 });
+      const before = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id }), stair.id);
+      await t.tool('architecture.stairTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('.type-list').getByText('Concrete stair', { exact: false }).first().click();
+      await t.wait(800);
+      await dialog.locator('input[data-field=symbols-numbers]').check();
+      await dialog.locator('input[data-field=symbols-label]').check();
+      await t.wait(300);
+      await dialog.locator('input[data-field=symbols-numbers-above-cut]').uncheck();
+      await t.wait(1200);
+      await t.shot('stair-numbers-under-cut-type', { of: '.dialog', pad: 0 });
+      await dialog.locator('.stair-tabs .tab').nth(2).click();
+      await t.wait(300);
+      await dialog.locator('input[data-field=stair-top-tread]').check();
+      await t.wait(1500);
+      t.expect(await dialog.locator('input[data-field=stair-top-tread]').isChecked(), 'the type ends with a top tread');
+      await t.shot('stair-top-tread-type', { of: '.dialog', pad: 0 });
+      await dialog.locator('.btn.primary').last().evaluate((el) => el.click());
+      await t.wait(800);
+      await t.ui({ dialog: null });
+      const after = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id }), stair.id);
+      t.expect(after.risers === before.risers && Math.abs(after.run - before.run - after.tread) < 1e-6, `the same risers, the run one tread longer (${before.run} → ${after.run})`);
+      // A stair tag beside it: the plan's label, by the project's Stair tag type.
+      await t.cmd('drafting.addTag', { viewId: `plan:${storey.id}`, element: stair.id, tagType: 'stair', at: [2.5, 2] });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('stair-top-tread-plan', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Ramps in the stair configurator (decision 252): a switchback ramp up to the floor above and an entrance ramp from the ground.
     id: 'ramps',
     async run(t) {

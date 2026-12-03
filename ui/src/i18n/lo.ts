@@ -8537,6 +8537,15 @@ export const LO: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} ທັນສະໄໝແລ້ວ: ບໍ່ມີຫຍັງທີ່ມັນມີປ່ຽນແປງ",
   "{file} is written at the next save": "{file} ຈະຖືກຂຽນເມື່ອບັນທຶກຄັ້ງຕໍ່ໄປ",
   "{file} is not kept up to date: Write now rewrites it": "{file} ບໍ່ຖືກຮັກສາໃຫ້ທັນສະໄໝ: ຂຽນດຽວນີ້ ຈະຂຽນມັນຄືນ",
+  "Number the steps over the cut plane too": "ໃສ່ເລກຂັ້ນໄດທີ່ຢູ່ເໜືອລະນາບຕັດນຳ",
+  "Top tread at the upper floor": "ຂັ້ນໄດເທິງສຸດລະດັບດຽວກັບພື້ນຊັ້ນເທິງ",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "ເພີ່ມອີກໜຶ່ງຂັ້ນຫຼັງຂັ້ນຕັ້ງສຸດທ້າຍ, ໜ້າຂອງມັນຢູ່ລະດັບພື້ນຊັ້ນເທິງ, ຄືກັບຂັ້ນອື່ນໆ; ຂັ້ນຕັ້ງຄືເກົ່າ, ຂັ້ນໄດຍາວຂຶ້ນໜຶ່ງຂັ້ນ",
+  "Stair: risers": "ຂັ້ນໄດ: ຂັ້ນຕັ້ງ",
+  "Stair: riser height (mm)": "ຂັ້ນໄດ: ຄວາມສູງຂັ້ນຕັ້ງ (ມມ)",
+  "Stair: tread going (mm)": "ຂັ້ນໄດ: ຄວາມເລິກຂັ້ນ (ມມ)",
+  "Stair: treads": "ຂັ້ນໄດ: ຂັ້ນຢຽບ",
+  "Stair: width (mm)": "ຂັ້ນໄດ: ຄວາມກວ້າງ (ມມ)",
+  "Stair: height it climbs (mm)": "ຂັ້ນໄດ: ຄວາມສູງທີ່ຂຶ້ນ (ມມ)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -8484,6 +8484,15 @@ export const PL: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} jest aktualny: nic, co przenosi, się nie zmieniło",
   "{file} is written at the next save": "{file} zostanie zapisany przy następnym zapisie",
   "{file} is not kept up to date: Write now rewrites it": "{file} nie jest utrzymywany jako aktualny: Zapisz teraz zapisze go ponownie",
+  "Number the steps over the cut plane too": "Numeruj też stopnie nad płaszczyzną przekroju",
+  "Top tread at the upper floor": "Stopień wyjściowy na poziomie wyższej kondygnacji",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Jeszcze jeden stopień za ostatnim podstopniem, jego wierzch na poziomie wyższej kondygnacji, jak pozostałe stopnie; podstopnie bez zmian, schody o stopień dłuższe",
+  "Stair: risers": "Schody: podstopnie",
+  "Stair: riser height (mm)": "Schody: wysokość podstopnia (mm)",
+  "Stair: tread going (mm)": "Schody: głębokość stopnia (mm)",
+  "Stair: treads": "Schody: stopnie",
+  "Stair: width (mm)": "Schody: szerokość (mm)",
+  "Stair: height it climbs (mm)": "Schody: pokonywana wysokość (mm)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

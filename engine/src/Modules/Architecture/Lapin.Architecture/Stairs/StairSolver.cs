@@ -63,9 +63,18 @@ public sealed record Resolved(
             if (Arc is { } a) { var end = a.Angle(a.Steps); return (a.At(end, a.Walk), a.Tangent(end)); }
             if (Sketch is { } sk) return sk.Across(sk.Walk.Length - 1);
             var f = Flights[^1];
-            return (f.Start + f.Dir * ((f.Risers - 1) * Tread), f.Dir);
+            return (f.Start + f.Dir * RunOf(f), f.Dir);
         }
     }
+    /// <summary>
+    /// Whether the stair ends with a tread of its own at the upper floor (<see cref="StairFinish.TopTread"/>, in-app report #220):
+    /// a stair of flights (not round, not by sketch, not clad as Archicad's, which has its own), never a ramp.
+    /// </summary>
+    public bool TopTread => Spec.Finish.TopTread && !Spec.IsRamp && Arc == null && Sketch == null && Spec.Finish.Clad == null && Flights.Count > 0;
+    /// <summary>Whether <paramref name="f"/> is a flight that reaches the top and ends with the top tread: one more tread past its last riser, flush with the floor above.</summary>
+    public bool EndsWithTread(Flight f) => TopTread && f.Risers >= 2 && f.Z0 + f.Risers * RiserHeight >= Risers * RiserHeight - 1e-6;
+    /// <summary>A flight's run in plan, from its first riser to the back of its last tread: its last riser's line, or a tread past it with the top tread.</summary>
+    public double RunOf(Flight f) => (f.Risers - 1 + (EndsWithTread(f) ? 1 : 0)) * Tread;
     /// <summary>The foot: the middle of the first riser and the way one sets off.</summary>
     public (Vec2 At, Vec2 Dir, Vec2 Left, double Width) Foot =>
         Sketch is { } sk ? (sk.Across(0).At, sk.Across(0).Dir, sk.Across(0).Dir.Perp, (sk.Risers[0][^1] - sk.Risers[0][0]).Length) :
@@ -74,7 +83,7 @@ public sealed record Resolved(
     /// <summary>The outline of a flight in plan.</summary>
     public Vec2[] FlightOutline(Flight f)
     {
-        var run = (f.Risers - 1) * Tread;
+        var run = RunOf(f);
         var l = f.Left * (WidthOf(f) / 2);
         return [f.Start - l, f.Start + f.Dir * run - l, f.Start + f.Dir * run + l, f.Start + l];
     }

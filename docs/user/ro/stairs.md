@@ -62,9 +62,19 @@ La o scară în L, în U sau bifurcată, și la una dreaptă cu podest, locul po
 
 La o scară în L, în U sau bifurcată, și la una dreaptă cu podest, locul podestului îl alegi tu. **Podest după treapta** (în **Tipuri de scări**, în fila **Formă**, și în proprietățile scării) spune după care contratreaptă a primei rampe vine podestul; gol, vine la jumătate. La o scară **în L** cu podest (nu cu trepte balansate), **Lățimea podestului** dă cât se întinde podestul în sensul întoarcerii, separat: gol sau 0, e cât lățimea scării. **Lungimea podestului** rămâne cât se întinde pe lungul primei rampe. Scara în spirală și cea curbă n-au podest, deci n-au nici unul dintre aceste câmpuri.
 
+### Treapta de sosire
+
+Când placa de sus are o alcătuire groasă (încălzire în pardoseală, izolație la zgomot de impact) care nu poate prelua ultima contratreaptă, scara se poate termina cu o treaptă a ei la nivelul acelui etaj. În fila **Construcție**, la **Finisajul treptei**, bifează **Treaptă de sosire la nivelul etajului**: după ultima contratreaptă mai vine o treaptă, cu fața la nivelul etajului de sus, cu același finisaj și aceeași grosime ca celelalte trepte, pe betonul scării. Contratreptele rămân aceleași; scara e cu o treaptă mai lungă în plan, iar sosirea ei și golul din placa de deasupra se mută cu o treaptă mai departe. Planul desenează treapta și marginea ei din spate, de unde începe pardoseala; numărul ultimei trepte stă pe ea. Cantitățile o numără (o treaptă în plus în rampă, lungimea și finisajul treptelor mai mari), iar Pset_StairCommon din IFC are o treaptă în plus. Termină ultima rampă a unei scări drepte, în L, în U sau bifurcate; scara în spirală, cea curbă și cea din schiță n-o au.
+
+![Un tip de scară care se termină cu o treaptă de sosire la nivelul etajului](shots/stair-top-tread-type.webp)
+
+![Scara în plan: treapta de sosire după ultima contratreaptă, treptele numerotate sub tăietură, eticheta ei și o etichetă de scară](shots/stair-top-tread-plan.webp)
+
 ### Treptele numerotate
 
 La **În plan**, în fila **Formă**: **Numerotează treptele** scrie numărul fiecărei trepte într-un cerc, de la prima contratreaptă în sus; **Etichetă** scrie contratreptele, înălțimea și lățimea treptei și lățimea scării lângă picior; **„UP” la piciorul săgeții** arată de unde pornește. Planurile și planșele le arată. Numerele stau lângă linia de pas, niciodată pe ea: în dreapta ei la urcare pe o scară dreaptă, pe partea exterioară a unei întoarceri, spre exterior pe o scară în spirală.
+
+**Eticheta** scrie ce spune tipul de etichetă **Scară** al proiectului, implicit `Risers {stairRisers} × {stairRiserHeight}|Tread {stairTread}|Width {stairWidth}`: aceleași rânduri ca până acum. Schimbă acel șablon în **Gestionare → Standarde de desen → Etichete** și eticheta fiecărei scări îl urmează. Același tip de etichetă etichetează o scară în orice vedere: **Adnotări → Etichetă**, cu **Scară** aleasă în lista din bară, scrie acele rânduri într-o casetă cu linie de indicație. Câmpurile ei sunt calculate din scara așa cum e acum: `{stairRisers}` (contratreptele), `{stairRiserHeight}` (înălțimea contratreptei), `{stairTread}` (lățimea treptei), `{stairTreads}` (treptele), `{stairWidth}` (lățimea) și `{stairHeight}` (înălțimea urcată), lungimile în milimetri; rezistența la foc e `{Pset_StairCommon.FireRating}` (sau parametrul tău **Fire rating**, `{FireRating}`), iar orice alt parametru sau formulă se citește ca în orice etichetă. Un proiect ale cărui tipuri de etichete au fost schimbate înainte n-are tipul **Scară**: adaugă unul pentru **IfcStair** cu acel șablon.
 
 ![Trepte numerotate în plan, o scară bifurcată și una cu trepte în consolă](shots/stair-numbers-plan.webp)
 
@@ -74,7 +84,9 @@ La **În plan**, în fila **Formă**: **Numerotează treptele** scrie numărul f
 
 Un plan taie scara acolo unde o traversează planul lui de secționare (1,20 m peste etaj, dacă vederea nu are altă înălțime de tăiere), ca în standardele de desen. Treptele de sub tăietură se desenează văzute; o linie de întrerupere traversează rampa, oblic, acolo unde nasurile treptelor ajung la înălțimea tăieturii; treptele de deasupra se desenează cu linie întreruptă, ca tot ce e deasupra tăieturii. Linia de pas continuă până sus, întreruptă după linia de întrerupere, cu săgeata sus. Când tăietura cade pe trepte balansate sau pe o scară în spirală, linia de întrerupere traversează drept linia de pas în acel loc. O scară aflată toată sub tăietură (treptele de la intrare) se desenează întreagă.
 
-La **În plan**, **Deasupra planului de secționare** alege **Cu linie întreruptă**, **Nedesenat** (scara se oprește la linia de întrerupere, cu săgeata pe ea, iar numerele de deasupra tăieturii lipsesc) sau **Scara întreagă, fără tăietură**; **Linia de întrerupere** e **În zigzag** sau **Două linii paralele**. Planul de pe ecran, planșele și PDF-ul lor sunt desenate de același motor, deci arată aceeași scară.
+La **În plan**, **Deasupra planului de secționare** alege **Cu linie întreruptă**, **Nedesenat** (scara se oprește la linia de întrerupere, cu săgeata pe ea, iar numerele de deasupra tăieturii lipsesc) sau **Scara întreagă, fără tăietură**; **Linia de întrerupere** e **În zigzag** sau **Două linii paralele**. Cu **Cu linie întreruptă** și treptele numerotate, debifează **Numerotează și treptele de deasupra planului de secționare** ca să numerotezi doar treptele de sub tăietură: cele de deasupra se desenează mai departe, cu linie întreruptă, fără numere. Planul de pe ecran, planșele și PDF-ul lor sunt desenate de același motor, deci arată aceeași scară.
+
+![Tipul care numerotează doar treptele de sub tăietură](shots/stair-numbers-under-cut-type.webp)
 
 ### Scara pe etajul de deasupra
 

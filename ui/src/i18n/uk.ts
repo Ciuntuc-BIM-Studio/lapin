@@ -14588,6 +14588,15 @@ export const UK: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} актуальний: нічого з переданого не змінилося",
   "{file} is written at the next save": "{file} буде записано під час наступного збереження",
   "{file} is not kept up to date: Write now rewrites it": "{file} не тримається актуальним: «Записати зараз» перезапише його",
+  "Number the steps over the cut plane too": "Нумерувати й сходинки над січною площиною",
+  "Top tread at the upper floor": "Верхня проступь на рівні верхнього поверху",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Ще одна проступь за останнім підступенком, її верх на рівні верхнього поверху, як в інших сходинок; підступенки ті самі, сходи на проступь довші",
+  "Stair: risers": "Сходи: підступенки",
+  "Stair: riser height (mm)": "Сходи: висота підступенка (мм)",
+  "Stair: tread going (mm)": "Сходи: ширина проступі (мм)",
+  "Stair: treads": "Сходи: проступі",
+  "Stair: width (mm)": "Сходи: ширина (мм)",
+  "Stair: height it climbs (mm)": "Сходи: висота, яку долають (мм)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

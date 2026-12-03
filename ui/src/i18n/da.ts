@@ -8479,6 +8479,15 @@ export const DA: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} er opdateret: intet af det, den medtager, er ændret",
   "{file} is written at the next save": "{file} skrives ved næste gem",
   "{file} is not kept up to date: Write now rewrites it": "{file} holdes ikke opdateret: Skriv nu skriver den igen",
+  "Number the steps over the cut plane too": "Nummerér også trinene over snitplanet",
+  "Top tread at the upper floor": "Øverste trin i niveau med etagen over",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Ét trin mere efter den sidste stigning, oversiden i niveau med etagen over, som de andre trin; stigningerne er de samme, trappen et trin længere",
+  "Stair: risers": "Trappe: stigninger",
+  "Stair: riser height (mm)": "Trappe: stigningshøjde (mm)",
+  "Stair: tread going (mm)": "Trappe: grund (mm)",
+  "Stair: treads": "Trappe: trin",
+  "Stair: width (mm)": "Trappe: bredde (mm)",
+  "Stair: height it climbs (mm)": "Trappe: højde den overvinder (mm)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

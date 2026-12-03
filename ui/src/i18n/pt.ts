@@ -8482,6 +8482,15 @@ export const PT: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} está atualizado: nada do que leva mudou",
   "{file} is written at the next save": "{file} é gravado ao próximo salvamento",
   "{file} is not kept up to date: Write now rewrites it": "{file} não é mantido atualizado: Gravar agora o regrava",
+  "Number the steps over the cut plane too": "Numerar também os degraus acima do plano de corte",
+  "Top tread at the upper floor": "Degrau de chegada ao nível do piso superior",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Mais um degrau depois do último espelho, o topo ao nível do piso superior, como os outros degraus; os espelhos são os mesmos, a escada um degrau mais longa",
+  "Stair: risers": "Escada: espelhos",
+  "Stair: riser height (mm)": "Escada: altura do espelho (mm)",
+  "Stair: tread going (mm)": "Escada: cobertor (mm)",
+  "Stair: treads": "Escada: degraus",
+  "Stair: width (mm)": "Escada: largura (mm)",
+  "Stair: height it climbs (mm)": "Escada: altura vencida (mm)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

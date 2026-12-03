@@ -14578,6 +14578,15 @@ export const LT: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} atnaujintas: niekas, ką jis perduoda, nepasikeitė",
   "{file} is written at the next save": "{file} bus įrašytas kitą kartą įrašant",
   "{file} is not kept up to date: Write now rewrites it": "{file} nelaikomas atnaujintu: Įrašyti dabar jį perrašys",
+  "Number the steps over the cut plane too": "Numeruoti ir pakopas virš pjūvio plokštumos",
+  "Top tread at the upper floor": "Viršutinė pakopa viršutinio aukšto lygyje",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Dar viena pakopa už paskutinio pakylos, jos viršus viršutinio aukšto lygyje, kaip kitų pakopų; pakylos tos pačios, laiptai viena pakopa ilgesni",
+  "Stair: risers": "Laiptai: pakylos",
+  "Stair: riser height (mm)": "Laiptai: pakylos aukštis (mm)",
+  "Stair: tread going (mm)": "Laiptai: pakopos gylis (mm)",
+  "Stair: treads": "Laiptai: pakopos",
+  "Stair: width (mm)": "Laiptai: plotis (mm)",
+  "Stair: height it climbs (mm)": "Laiptai: įveikiamas aukštis (mm)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

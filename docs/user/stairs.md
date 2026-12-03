@@ -64,9 +64,19 @@ On an L, U or split stair, and a straight stair with a landing, the landing's pl
 
 On an L, U or split stair, and a straight stair with a landing, the landing's place is yours. **Landing after step** (in **Stair types**, on the **Shape** tab, and in a stair's own properties) says after which riser of the first flight the landing comes; empty, it comes halfway. On an **L shape** with a landing (not winders), **Landing width** sets how far the landing runs across the turn, on its own: empty or 0, it is as wide as the stair. **Landing length** keeps setting how far it runs along the first flight. A spiral and a curved stair have no landing, so they have neither field.
 
+### The top tread
+
+Where the upper floor has a thick build-up (underfloor heating, impact insulation) that cannot carry the last riser, the stair can end with a tread of its own at that floor's level. On the **Construction** tab, under **Tread finish**, tick **Top tread at the upper floor**: past the last riser comes one more tread, its top flush with the upper floor, of the same finish and thickness as the other treads, on the stair's concrete. The risers stay the same; the stair is one tread longer in plan, its arrival and the opening in the floor above one tread further on. The plan draws the tread and its back edge, where the floor starts; the last step's number stands on it. The quantities count it (one more tread in the flight, the run and the tread finish longer), and IFC's Pset_StairCommon has one more tread. It ends the last flight of a straight, L, U or split stair; a spiral, a curved stair and a stair by sketch have none.
+
+![A stair type ending with a top tread at the upper floor](shots/stair-top-tread-type.webp)
+
+![The stair in plan: the top tread past the last riser, the steps numbered under the cut, its label and a stair tag](shots/stair-top-tread-plan.webp)
+
 ### Numbered steps
 
 Under **In plan** on the **Shape** tab: **Number the steps** writes each step's number in a circle, from the first riser up; **Label** writes the risers, the riser and the tread, and the width by the foot; **"UP" at the foot of the arrow** marks where it starts. Plans and sheets show them. The numbers stand beside the walking line, never on it: on the right going up a straight stair, on the outer side of a turn, outwards on a spiral.
+
+The **Label** writes what the project's **Stair** tag type says, by default `Risers {stairRisers} × {stairRiserHeight}|Tread {stairTread}|Width {stairWidth}`: the same lines as always. Change that template in **Manage → Drafting standards → Tags** and every stair's label follows. The same tag type tags a stair in any view: **Annotate → Tag**, **Stair** chosen in the bar's list, writes those lines in a box with a leader. Its fields are worked out from the stair as it is now: `{stairRisers}`, `{stairRiserHeight}`, `{stairTread}` (the going), `{stairTreads}`, `{stairWidth}` and `{stairHeight}`, lengths in millimetres; its fire rating is `{Pset_StairCommon.FireRating}` (or your own **Fire rating** parameter, `{FireRating}`), and any other parameter or formula reads as in any tag. A project whose tag types were changed before has no **Stair** tag type: add one for **IfcStair** with that template.
 
 ![Numbered steps in plan, a split stair and a cantilever stair](shots/stair-numbers-plan.webp)
 
@@ -76,7 +86,9 @@ Under **In plan** on the **Shape** tab: **Number the steps** writes each step's 
 
 A plan cuts a stair where its cut plane crosses it (1.20 m above the storey, unless the view sets another cut height), as drawing standards do. The steps under the cut are drawn as seen; a break line crosses the flight, slanted, where the nosings reach the cut height; the steps above it are dashed, in the style of what lies over the cut. The walking line goes on to the top, dashed past the break, with its arrow at the top. Where the cut falls on winders or on a spiral, the break goes straight across the walking line there. A stair wholly under the cut (entrance steps) is drawn whole.
 
-Under **In plan**, **Over the cut plane** chooses **Dashed**, **Not drawn** (the stair stops at the break line, the arrow on it, and the numbers above the cut are left out) or **Whole stair, no cut**; **Break line** is a **Zigzag** or **Two parallel lines**. The plan on screen, the sheets and their PDF are drawn by the same engine, so they show the same stair.
+Under **In plan**, **Over the cut plane** chooses **Dashed**, **Not drawn** (the stair stops at the break line, the arrow on it, and the numbers above the cut are left out) or **Whole stair, no cut**; **Break line** is a **Zigzag** or **Two parallel lines**. With **Dashed** and numbered steps, untick **Number the steps over the cut plane too** to number only the steps under the cut: the steps over it are still drawn, dashed, with no numbers. The plan on screen, the sheets and their PDF are drawn by the same engine, so they show the same stair.
+
+![The type numbering only the steps under the cut](shots/stair-numbers-under-cut-type.webp)
 
 ### The stair on the floor above
 

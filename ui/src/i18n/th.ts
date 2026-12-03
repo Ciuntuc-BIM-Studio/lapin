@@ -14610,6 +14610,15 @@ export const TH: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} เป็นปัจจุบัน: ไม่มีสิ่งใดที่มันมีเปลี่ยนไป",
   "{file} is written at the next save": "{file} จะถูกเขียนเมื่อบันทึกครั้งถัดไป",
   "{file} is not kept up to date: Write now rewrites it": "{file} ไม่ถูกคงให้เป็นปัจจุบัน: เขียนตอนนี้ จะเขียนใหม่",
+  "Number the steps over the cut plane too": "ใส่เลขขั้นบันไดที่อยู่เหนือระนาบตัดด้วย",
+  "Top tread at the upper floor": "ลูกนอนบนสุดเสมอระดับพื้นชั้นบน",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "เพิ่มลูกนอนอีกหนึ่งขั้นถัดจากลูกตั้งสุดท้าย ผิวบนอยู่ระดับพื้นชั้นบน เหมือนลูกนอนอื่น; จำนวนลูกตั้งเท่าเดิม บันไดยาวขึ้นหนึ่งลูกนอน",
+  "Stair: risers": "บันได: ลูกตั้ง",
+  "Stair: riser height (mm)": "บันได: ความสูงลูกตั้ง (mm)",
+  "Stair: tread going (mm)": "บันได: ความลึกลูกนอน (mm)",
+  "Stair: treads": "บันได: ลูกนอน",
+  "Stair: width (mm)": "บันได: ความกว้าง (mm)",
+  "Stair: height it climbs (mm)": "บันได: ความสูงที่ขึ้น (mm)",
 };
 
 /** Phrases with a number or a name in them. */

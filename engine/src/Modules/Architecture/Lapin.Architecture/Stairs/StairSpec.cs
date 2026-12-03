@@ -41,8 +41,14 @@ public sealed record StairRules(
 public sealed record StairConstruction(string Kind, double Waist, double LandingThickness, string Concrete, double? LandingBeamWidth = null, double? LandingBeamDepth = null,
     double? FootingDepth = null, double FootingWidth = 0.3);
 
-/// <summary>What the architect sees: the finish on the treads (the riser is measured on the finished surfaces, what people walk on) and the nosing.</summary>
-public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing, StairCladding? Clad = null);
+/// <summary>
+/// What the architect sees: the finish on the treads (the riser is measured on the finished surfaces, what people walk on) and the nosing.
+/// <para><see cref="TopTread"/> (in-app report #220, decision 1051): the stair ends with a tread of its own at the upper floor, flush with
+/// it, as its other treads are (the same finish and thickness, on the concrete), instead of the last riser climbing onto the floor's edge;
+/// the risers are the same, the run in plan one tread longer. For where the upper floor's build-up (underfloor heating, impact insulation)
+/// cannot carry the last riser. A stair of flights only (not a spiral, a curved stair or one by sketch); off by default.</para>
+/// </summary>
+public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing, StairCladding? Clad = null, bool TopTread = false);
 
 /// <summary>
 /// A straight flight clad as Archicad's are (decision 981, docs/plan-bim-bridge.md AC3): each tread a board <see cref="StairFinish.TreadThickness"/>
@@ -71,8 +77,10 @@ public sealed record StairRailing(string Sides, double Height, double BarSize, d
 /// its foot, "UP" at the foot of the arrow; and how it draws the stair where the plan's cut crosses it (report #143):
 /// <see cref="AboveCut"/> "dashed" (over the cut in the overhead style), "hidden" (not drawn) or "whole" (no cut, the
 /// stair entire), <see cref="Break"/> "zigzag" or "double" (<see cref="StairPlan"/>).
+/// <para><see cref="NumbersAboveCut"/> (in-app report #219, decision 1050): false numbers only the steps under the cut, the part over
+/// it drawn but not numbered; true (the default) numbers them all. Over the cut and not drawn ("hidden"), they are never numbered.</para>
 /// </summary>
-public sealed record StairPlanSymbols(bool Numbers = false, bool Label = false, bool Up = true, string AboveCut = "dashed", string Break = "zigzag");
+public sealed record StairPlanSymbols(bool Numbers = false, bool Label = false, bool Up = true, string AboveCut = "dashed", string Break = "zigzag", bool NumbersAboveCut = true);
 
 /// <summary>
 /// A stair type as the configurator edits it: the shape (a straight run, a

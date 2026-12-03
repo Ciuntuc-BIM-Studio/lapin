@@ -506,11 +506,14 @@ public static class Standards
     /// <summary>A room's stamp in plan (shape "room"): its name, number and net area, one line each; what a project without a room tag type uses.</summary>
     public static readonly TagType DefaultRoomTag = new("room", "Room stamp", "{name}|{number}|{area}", ["IfcSpace"], "room");
 
+    /// <summary>A stair's tag: its risers and riser, its tread, its width, a line each (the plan's stair label, report #218).</summary>
+    public static readonly TagType DefaultStairTag = new("stair", "Stair", "Risers {stairRisers} × {stairRiserHeight}|Tread {stairTread}|Width {stairWidth}", ["IfcStair"]);
+
     /// <summary>
     /// The tag types a project starts with: a door's and a window's marker,
     /// the mark at the exterior end, width/height (and a window's sill
     /// height) at the interior end, in centimetres; a room's stamp; boxes for
-    /// the fire and acoustic ratings and the thermal transmittance.
+    /// the fire and acoustic ratings and the thermal transmittance; a stair's tag.
     /// </summary>
     public static readonly IReadOnlyList<TagType> DefaultTagTypes =
     [
@@ -522,6 +525,9 @@ public static class Standards
         new("acoustic", "Acoustic rating", "{AcousticRating}", []),
         new("thermal", "Thermal transmittance", "U = {ThermalTransmittance}", []),
         DefaultBuildupTag,
+        // A stair's tag (in-app report #218): by default what the plan's stair label always wrote, its fields the stair's own numbers
+        // (the architecture module's StairFields); edited, the plan's label follows it.
+        DefaultStairTag,
     ];
 
     /// <summary>

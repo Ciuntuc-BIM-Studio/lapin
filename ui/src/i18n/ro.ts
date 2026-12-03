@@ -8438,6 +8438,15 @@ export const RO: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} e la zi: nimic din ce duce nu s-a schimbat",
   "{file} is written at the next save": "{file} se scrie la următoarea salvare",
   "{file} is not kept up to date: Write now rewrites it": "{file} nu e ținut la zi: Rescrie acum îl rescrie",
+  "Number the steps over the cut plane too": "Numerotează și treptele de deasupra planului de secționare",
+  "Top tread at the upper floor": "Treaptă de sosire la nivelul etajului",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Încă o treaptă după ultima contratreaptă, cu fața la nivelul etajului de sus, ca celelalte trepte; contratreptele rămân aceleași, scara e cu o treaptă mai lungă",
+  "Stair: risers": "Scară: contratrepte",
+  "Stair: riser height (mm)": "Scară: înălțimea contratreptei (mm)",
+  "Stair: tread going (mm)": "Scară: lățimea treptei (mm)",
+  "Stair: treads": "Scară: trepte",
+  "Stair: width (mm)": "Scară: lățime (mm)",
+  "Stair: height it climbs (mm)": "Scară: înălțimea urcată (mm)",
 };
 
 /** Phrases with a number or a name in them. */

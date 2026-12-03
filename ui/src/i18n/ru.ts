@@ -14588,6 +14588,15 @@ export const RU: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} актуален: ничего из передаваемого не изменилось",
   "{file} is written at the next save": "{file} будет записан при следующем сохранении",
   "{file} is not kept up to date: Write now rewrites it": "{file} не поддерживается актуальным: «Записать сейчас» перезапишет его",
+  "Number the steps over the cut plane too": "Нумеровать и ступени выше секущей плоскости",
+  "Top tread at the upper floor": "Верхняя проступь на уровне верхнего этажа",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Ещё одна проступь за последним подступенком, её верх на уровне верхнего этажа, как у остальных ступеней; подступенки те же, лестница на проступь длиннее",
+  "Stair: risers": "Лестница: подступенки",
+  "Stair: riser height (mm)": "Лестница: высота подступенка (мм)",
+  "Stair: tread going (mm)": "Лестница: ширина проступи (мм)",
+  "Stair: treads": "Лестница: проступи",
+  "Stair: width (mm)": "Лестница: ширина (мм)",
+  "Stair: height it climbs (mm)": "Лестница: преодолеваемая высота (мм)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

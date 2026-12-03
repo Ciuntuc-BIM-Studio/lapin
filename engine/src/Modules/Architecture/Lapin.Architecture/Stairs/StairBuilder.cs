@@ -184,7 +184,8 @@ public static class StairBuilder
             if (plates)
             {
                 var treadSolids = new List<Solid>();
-                for (var j = 1; j < fl.Risers; j++)
+                // With the top tread (report #220), one more plate past the last riser, level with the floor above.
+                for (var j = 1; j < fl.Risers + (r.EndsWithTread(fl) ? 1 : 0); j++)
                 {
                     var l = fl.Left * (fw / 2);
                     Vec2[] tp = [place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread - spec.Finish.Nosing) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) + l), place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread - spec.Finish.Nosing) + l)];
@@ -195,10 +196,10 @@ public static class StairBuilder
                         if (Stringer(r, fl, place, sgn, f) is { } st) treadSolids.Add(st);
                 if (treadSolids.Count > 0) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, Openings.Combine(treadSolids, "flight"), concrete, $"flight:{i}"));
             }
-            else if (FlightSolid(r, fl, place, f, waist, solidKind, LandingAbove(r, fl, spec), LandingBelow(r, fl, spec)) is { } solid) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, solid, concrete, $"flight:{i}"));
+            else if (FlightSolid(r, fl, place, f, waist, solidKind, LandingAbove(r, fl, spec), LandingBelow(r, fl, spec), r.EndsWithTread(fl)) is { } solid) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, solid, concrete, $"flight:{i}"));
             else problems.Add($"Flight {i + 1} could not be built.");
             if (f > 0)
-                for (var j = 1; j < fl.Risers; j++)
+                for (var j = 1; j < fl.Risers + (r.EndsWithTread(fl) ? 1 : 0); j++)
                 {
                     var l = fl.Left * (fw / 2);
                     Vec2[] tread = [place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) + l), place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread) + l)];
@@ -373,9 +374,9 @@ public static class StairBuilder
     /// </para>
     /// </summary>
     public static Solid? FlightSolid(Resolved r, Flight fl, StairPlacement place, double finish, double waist, bool solid = false,
-        (double Thickness, double Reach)? above = null, double? below = null)
+        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false)
     {
-        if (FlightProfile(r, fl, finish, waist, solid, above, below) is not { } profile) return null;
+        if (FlightProfile(r, fl, finish, waist, solid, above, below, topTread) is not { } profile) return null;
         var right = fl.Start - fl.Left * (r.WidthOf(fl) / 2);
         var ring = profile.Select(p => place.World(right + fl.Dir * p.U, fl.Z0 + p.Z)).ToList();
         var across = place.World(fl.Left * r.WidthOf(fl), 0) - place.World(new Vec2(0, 0), 0);
@@ -384,10 +385,11 @@ public static class StairBuilder
 
     /// <summary>
     /// A flight's profile in its own plane: u along it from its first riser, z up from the floor it starts from (finished);
-    /// see <see cref="FlightSolid"/>.
+    /// see <see cref="FlightSolid"/>. With <paramref name="topTread"/> (report #220) the top runs on level a tread past the last riser,
+    /// under the top tread flush with the floor above, and the flight ends there.
     /// </summary>
     public static List<(double U, double Z)>? FlightProfile(Resolved r, Flight fl, double finish, double waist, bool solid = false,
-        (double Thickness, double Reach)? above = null, double? below = null)
+        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false)
     {
         var (k, h, b) = (fl.Risers, r.RiserHeight, r.Tread);
         if (k < 2) return null;
@@ -402,6 +404,7 @@ public static class StairBuilder
             if (i < k) profile.Add((i * b, i * h - finish));
         }
         var uEnd = (k - 1) * b;
+        if (topTread) { uEnd += b; profile.Add((uEnd, k * h - finish)); above = null; }
         if (solid) { profile.Add((uEnd, -finish)); return profile; }
         // The top: down the landing's edge to its soffit, then under it to where the flight's soffit meets it.
         if (above is var (t, reach) && t > 0)
@@ -695,7 +698,7 @@ public static class StairBuilder
             var d = p - fl.Start;
             var (u, v) = (Vec2.Dot(d, fl.Dir), Vec2.Dot(d, fl.Left));
             if (Math.Abs(v) > r.WidthOf(fl) / 2 + eps) continue;
-            if (u < -eps || u > (fl.Risers - 1) * r.Tread + eps) continue;
+            if (u < -eps || u > r.RunOf(fl) + eps) continue;
             // Tread s + 1 lies between nosings s and s + 1; the last nosing is the floor above (or the landing).
             var s = Math.Clamp((int)Math.Floor(u / r.Tread + eps), 0, fl.Risers - 1);
             Take(fl.Z0 + (s + 1) * r.RiserHeight);
@@ -780,15 +783,17 @@ public static class StairBuilder
         for (var i = 0; i < r.Flights.Count; i++)
         {
             var fl = r.Flights[i];
-            var length = (fl.Risers - 1) * r.Tread;
+            // With the top tread (report #220), one more tread at the top: the run a tread longer, the risers the same.
+            var length = r.RunOf(fl);
+            var flightTreads = fl.Risers - 1 + (r.EndsWithTread(fl) ? 1 : 0);
             run += length;
             // Solid on the ground, a flight has no soffit to form: its two sides instead.
             var fw = r.WidthOf(fl);
             soffit += spec.Construction.Kind == "solid" ? 2 * length * fl.Risers * r.RiserHeight / 2 : fw * length * Math.Sqrt(1 + r.RiserHeight * r.RiserHeight / (r.Tread * r.Tread));
-            treads += (fl.Risers - 1) * r.Tread * fw;
+            treads += flightTreads * r.Tread * fw;
             flights.Add(new QuantitySet("Qto_StairFlightBaseQuantities",
             [
-                new("Length", length, "LENGTH"), new("NumberOfRiser", fl.Risers, "COUNT"), new("NumberOfTreads", fl.Risers - 1, "COUNT"),
+                new("Length", length, "LENGTH"), new("NumberOfRiser", fl.Risers, "COUNT"), new("NumberOfTreads", flightTreads, "COUNT"),
                 new("RiserHeight", r.RiserHeight, "LENGTH"), new("TreadLength", r.Tread, "LENGTH"),
                 new("GrossVolume", Vol($"flight:{i}"), "VOLUME"), new("NetVolume", Vol($"flight:{i}"), "VOLUME"),
             ], $"flight:{i}", $"Flight {i + 1}", MaterialOf($"flight:{i}")));
@@ -845,7 +850,7 @@ public static class StairBuilder
                 if (fl.Z0 + i * r.RiserHeight > limit)
                 {
                     var l = fl.Left * (r.WidthOf(fl) / 2);
-                    var u0 = (i - 1) * r.Tread; var u1 = Math.Min(i, fl.Risers - 1) * r.Tread;
+                    var u0 = (i - 1) * r.Tread; var u1 = Math.Min(i * r.Tread, r.RunOf(fl));
                     pts.AddRange([fl.Start + fl.Dir * u0 - l, fl.Start + fl.Dir * u0 + l, fl.Start + fl.Dir * u1 - l, fl.Start + fl.Dir * u1 + l]);
                 }
         foreach (var ld in r.Landings) if (ld.Z > limit) pts.AddRange(ld.Outline);
@@ -894,8 +899,9 @@ public static class StairBuilder
 /// How a plan draws its storey's stairs: the symbol cut at the view's own cut plane (report #143, <see cref="StairPlan"/>),
 /// in the stairs' line styles (seen under the cut, overhead over it), and what it writes on them, as the type asks
 /// (<see cref="StairPlanSymbols"/>; report #46, decision 190): each step's number in a circle beside the walking line, from
-/// the first riser up (the last one on what it climbs to), "UP" at the foot of the arrow, and a label by the foot with the
-/// risers, the riser and tread, and the width. Drawn by the engine as marks, so the plan on screen, a sheet and its PDF are one.
+/// the first riser up (the last one on what it climbs to; only those under the cut when the type says so, report #219), "UP" at
+/// the foot of the arrow, and a label by the foot with the risers, the riser and tread, and the width (a stair tag's default
+/// template writes the same, its fields the stair's own: <see cref="StairFields"/>, report #218). Drawn by the engine as marks, so the plan on screen, a sheet and its PDF are one.
 /// </summary>
 public static class StairMarks
 {
@@ -948,8 +954,9 @@ public static class StairMarks
                 var nh = radius / (c.Mm * 0.9);
                 foreach (var (at, n) in NumberSpots(r, radius, gap, plan.Paths))
                 {
-                    // Over the cut and not drawn: no number either.
-                    if (!site && symbols.AboveCut == "hidden" && hc is { } top && n * r.RiserHeight > top + 1e-9) continue;
+                    // Over the cut and not drawn: no number either; drawn, numbered unless the type numbers only the steps under the cut (report #219).
+                    if (!site && hc is { } top && n * r.RiserHeight > top + 1e-9
+                        && (symbols.AboveCut == "hidden" || (!symbols.NumbersAboveCut && symbols.AboveCut != "whole"))) continue;
                     var p = V(at);
                     mark.Polyline(ViewMark.Circle(p, radius, 20), true, "STAIR-NUMBERS", Pens.Default.Hatch, color);
                     mark.Text(new PenText(p, n.ToString(System.Globalization.CultureInfo.InvariantCulture), nh, 0, "middle", "middle", false, style.Font), color);
@@ -961,7 +968,7 @@ public static class StairMarks
                 if (upper && r.Flights.Count > 0)
                 {
                     var topFl = r.Flights[^1];
-                    var topAt = topFl.Start + topFl.Dir * ((topFl.Risers - 1) * r.Tread + r.Tread * 0.8);
+                    var topAt = topFl.Start + topFl.Dir * (r.RunOf(topFl) + r.Tread * 0.8);
                     mark.Text(new PenText(V(topAt), "DN", h, 0, "middle", "middle", true, style.Font), color);
                 }
                 else if (!upper)
@@ -969,12 +976,11 @@ public static class StairMarks
             }
             if (symbols.Label && !upper)
             {
-                var Mm = Schedules.ScheduleLayout.Mm;
-                string[] lines = [$"{r.Risers} × {Mm(r.RiserHeight)}", $"{Mm(r.Tread)}", $"{Mm(r.Width)}"];
-                string[] keys = ["Risers", "Tread", "Width"];
+                // The project's stair tag type's template (report #218), by default the label it always was: risers × riser, tread, width.
+                var lines = StairFields.LabelLines(m, c.Book, stair);
                 var at = V(foot.At - foot.Left * (foot.Width / 2 + 0.25) - foot.Dir * 0.2);
-                for (var i = 0; i < lines.Length; i++)
-                    mark.Text(new PenText(at + new Vec2(0, -h * c.Mm * 1.5 * i), $"{keys[i]} {lines[i]}", h, 0, "end", "middle", i == 0, style.Font), color);
+                for (var i = 0; i < lines.Count; i++)
+                    mark.Text(new PenText(at + new Vec2(0, -h * c.Mm * 1.5 * i), lines[i], h, 0, "end", "middle", i == 0, style.Font), color);
             }
             // Each railing a mark of its own (forum topic 102): its handrail's line in plan, which a click selects on its own
             // (stairId#railing:side); seen up to the cut, over it as the stair's lines are. Before the stair's own lines, so a

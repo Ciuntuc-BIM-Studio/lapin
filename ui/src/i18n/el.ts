@@ -14603,6 +14603,15 @@ export const EL: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "Το {file} είναι ενημερωμένο: τίποτα από όσα μεταφέρει δεν άλλαξε",
   "{file} is written at the next save": "Το {file} γράφεται στην επόμενη αποθήκευση",
   "{file} is not kept up to date: Write now rewrites it": "Το {file} δεν διατηρείται ενημερωμένο: η Εγγραφή τώρα το ξαναγράφει",
+  "Number the steps over the cut plane too": "Αρίθμηση και των βαθμίδων πάνω από το επίπεδο τομής",
+  "Top tread at the upper floor": "Τελευταίο πάτημα στη στάθμη του επάνω ορόφου",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Ένα ακόμη πάτημα μετά το τελευταίο ρίχτι, η επάνω επιφάνειά του στη στάθμη του επάνω ορόφου, όπως τα άλλα πατήματα· τα ρίχτια μένουν ίδια, η σκάλα ένα πάτημα μακρύτερη",
+  "Stair: risers": "Σκάλα: ρίχτια",
+  "Stair: riser height (mm)": "Σκάλα: ύψος ριχτιού (mm)",
+  "Stair: tread going (mm)": "Σκάλα: πάτημα (mm)",
+  "Stair: treads": "Σκάλα: πατήματα",
+  "Stair: width (mm)": "Σκάλα: πλάτος (mm)",
+  "Stair: height it climbs (mm)": "Σκάλα: ύψος που ανεβαίνει (mm)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

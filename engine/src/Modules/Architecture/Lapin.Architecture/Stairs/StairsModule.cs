@@ -16,6 +16,8 @@ public static class StairsModule
 {
     public static void Register(IModuleRegistry r)
     {
+        // A stair's numbers as fields for tags, live text and formulas (report #218).
+        StairFields.Register();
         r.Class(new(IfcClass.StairType, "Stair type", [], "#b9a68a", Kind: "type"));
         // The stairs' rules in the project's rule pack (docs/plan-user-extensibility.md §5.4).
         StairRuleSection.Register(r);
@@ -416,7 +418,7 @@ public static class StairsModule
             ["landing"] = r.LandingLength, ["flights"] = new JsonArray(r.Flights.Select(f => (JsonNode)f.Risers).ToArray()), ["winders"] = r.Winders.Count,
             // A turn by winders (report #109): how it turns, the winders at each corner, the straight treads between a U's.
             ["turn"] = spec.Turn, ["corners"] = r.Corners is { } cw ? new JsonArray(cw.Select(x => (JsonNode)x).ToArray()) : null, ["between"] = r.Between,
-            ["run"] = r.Flights.Sum(f => (f.Risers - 1) * r.Tread) + (r.Arc?.Steps ?? 0) * r.Tread + (r.Sketch?.Length ?? 0),
+            ["run"] = r.Flights.Sum(r.RunOf) + (r.Arc?.Steps ?? 0) * r.Tread + (r.Sketch?.Length ?? 0),
             ["sketch"] = r.Sketch != null,
             ["sweep"] = r.Arc is { } arc ? Math.Abs(arc.Step * arc.Steps) * 180 / Math.PI : null,
             ["numbers"] = new JsonArray(StairMarks.StepCentres(r).Select(x => { var p = place.World(x.At); return (JsonNode)new JsonArray(p.X, p.Y, x.Number); }).ToArray()), ["ok"] = r.Ok, ["checks"] = checks, ["outlines"] = outlines, ["risersLines"] = risers,

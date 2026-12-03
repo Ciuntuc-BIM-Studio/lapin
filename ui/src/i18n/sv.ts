@@ -14610,6 +14610,15 @@ export const SV: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} är uppdaterad: inget av det den tar med har ändrats",
   "{file} is written at the next save": "{file} skrivs vid nästa sparning",
   "{file} is not kept up to date: Write now rewrites it": "{file} hålls inte uppdaterad: Skriv nu skriver om den",
+  "Number the steps over the cut plane too": "Numrera även stegen ovanför snittplanet",
+  "Top tread at the upper floor": "Översta steget i nivå med våningen ovanför",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "Ett steg till efter den sista sättningen, ovansidan i nivå med våningen ovanför, som de andra stegen; sättningarna är desamma, trappan ett steg längre",
+  "Stair: risers": "Trappa: sättningar",
+  "Stair: riser height (mm)": "Trappa: sättningshöjd (mm)",
+  "Stair: tread going (mm)": "Trappa: stegdjup (mm)",
+  "Stair: treads": "Trappa: steg",
+  "Stair: width (mm)": "Trappa: bredd (mm)",
+  "Stair: height it climbs (mm)": "Trappa: höjd den övervinner (mm)",
 };
 
 /** Phrases with a number or a name in them. */

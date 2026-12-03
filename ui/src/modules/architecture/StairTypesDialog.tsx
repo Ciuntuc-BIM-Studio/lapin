@@ -34,7 +34,8 @@ interface Spec {
   windersEnd?: number | null; between?: number;
   rules: Rules;
   construction: { kind: string; waist: number; landingThickness: number; concrete: string; landingBeamWidth?: number | null; landingBeamDepth?: number | null; footingDepth?: number | null; footingWidth?: number };
-  finish: { treadThickness: number; treadMaterial: string; nosing: number };
+  /** topTread (report #220): one more tread at the top, flush with the upper floor; the risers the same. */
+  finish: { treadThickness: number; treadMaterial: string; nosing: number; topTread?: boolean };
   railing: { sides: string; height: number; barSize: number; postSize: number; postSpacing: number; style?: string; profile?: string; balusterSpacing?: number; inset?: number; extension?: number; color?: string | null };
   slope: number;
   /** A rise of its own (entrance steps); null: up to the storey above. Climbed from below the storey's level up to it, or from the level up. */
@@ -47,8 +48,9 @@ interface Spec {
   symbols?: Symbols | null;
   landingWidth?: number; landingRiser?: number | null;
 }
-interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'dashed' | 'hidden' | 'whole'; break?: 'zigzag' | 'double' }
-const SYMBOLS: Symbols = { numbers: false, label: false, up: true, aboveCut: 'dashed', break: 'zigzag' };
+/** numbersAboveCut (report #219): false numbers only the steps under the plan's cut. */
+interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'dashed' | 'hidden' | 'whole'; break?: 'zigzag' | 'double'; numbersAboveCut?: boolean }
+const SYMBOLS: Symbols = { numbers: false, label: false, up: true, aboveCut: 'dashed', break: 'zigzag', numbersAboveCut: true };
 interface Defaults { spec: Spec; ramp?: Spec; rampShapes?: string[]; rules: Record<string, Rules>; shapes: string[]; turns: string[]; sides: string[]; constructions?: string[]; railingStyles?: string[]; library?: { key: string; spec: Spec }[] }
 
 const SHAPES: Record<string, string> = { straight: 'Straight', 'straight-landing': 'Straight with landing', l: 'L shape', u: 'U shape (dog-leg with no gap)', spiral: 'Spiral', curved: 'Curved', split: 'Split (bifurcated)' };
@@ -254,6 +256,14 @@ export function StairTypesDialog() {
                     <option value="dashed">Dashed</option><option value="hidden">Not drawn</option><option value="whole">Whole stair, no cut</option>
                   </select>
                 </label>
+                {/* Report #219: the steps over the cut drawn (dashed) but not numbered. */}
+                {(spec.symbols ?? SYMBOLS).numbers && (spec.symbols?.aboveCut ?? 'dashed') === 'dashed' && (
+                  <label className="row small">
+                    <input type="checkbox" data-field="symbols-numbers-above-cut" checked={spec.symbols?.numbersAboveCut ?? true}
+                      onChange={(e) => set({ symbols: { ...SYMBOLS, ...spec.symbols, numbersAboveCut: e.target.checked } })} />
+                    Number the steps over the cut plane too
+                  </label>
+                )}
                 {(spec.symbols?.aboveCut ?? 'dashed') !== 'whole' && <label className="field-line"><span className="eyebrow">Break line</span>
                   <select data-field="symbols-break" value={spec.symbols?.break ?? 'zigzag'} onChange={(e) => set({ symbols: { ...SYMBOLS, ...spec.symbols, break: e.target.value as Symbols['break'] } })}>
                     <option value="zigzag">Zigzag</option><option value="double">Two parallel lines</option>
@@ -345,6 +355,13 @@ export function StairTypesDialog() {
                 <Mm label="Thickness" value={spec.finish.treadThickness} onChange={(v) => set({ finish: { ...spec.finish, treadThickness: Math.max(0, v) } })} />
                 <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.finish.treadMaterial} onChange={(treadMaterial) => set({ finish: { ...spec.finish, treadMaterial } })} /></label>
                 {!ramp && <Mm label="Nosing" value={spec.finish.nosing} onChange={(v) => set({ finish: { ...spec.finish, nosing: Math.max(0, v) } })} />}
+                {/* Report #220: the last tread at the upper floor's level, as the other treads, where its build-up cannot carry the last riser. */}
+                {!ramp && spec.shape !== 'spiral' && spec.shape !== 'curved' && (
+                  <label className="row small" title="One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer">
+                    <input type="checkbox" data-field="stair-top-tread" checked={spec.finish.topTread ?? false} onChange={(e) => set({ finish: { ...spec.finish, topTread: e.target.checked } })} />
+                    Top tread at the upper floor
+                  </label>
+                )}
                 <p className="eyebrow">Railing</p>
                 <label className="field-line"><span className="eyebrow">Sides</span>
                   <select value={spec.railing.sides} onChange={(e) => set({ railing: { ...spec.railing, sides: e.target.value } })}>{defaults.sides.map((s) => <option key={s} value={s}>{s}</option>)}</select>

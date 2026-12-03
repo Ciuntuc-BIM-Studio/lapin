@@ -21,6 +21,7 @@ public sealed record StairPlanSymbol(List<StairPlanLine> Lines, List<StairPlanLi
 /// the part over the cut is hidden). A stair the cut does not reach draws whole, as before; <c>whole</c> draws every stair so.
 /// Where the cut falls in a turn of winders or on a spiral, the break goes square across the walking line there (radial on
 /// a spiral). The plan's elements (<see cref="StairBuilder"/>'s pick lines) are the symbol with no cut.
+/// A stair ending with a top tread (report #220) draws that tread past its last riser, its back edge where the floor above starts.
 /// </summary>
 public static class StairPlan
 {
@@ -116,6 +117,13 @@ public static class StairPlan
             if (run < 1e-9) continue;
             foreach (var side in new[] { -l, l })
                 foreach (var s in Split(fl.Start + side, fl.Start + fl.Dir * run + side, fl.Z0 + h, fl.Z0 + fl.Risers * h, i)) lines.Add(new([s.A, s.B], false, s.Above));
+            // The top tread (report #220): one more tread past the last riser, level with the floor above; its back edge where the floor starts.
+            if (r.EndsWithTread(fl))
+            {
+                var (end, back, z) = (fl.Start + fl.Dir * run, fl.Start + fl.Dir * (run + b), fl.Z0 + fl.Risers * h);
+                foreach (var side in new[] { -l, l }) lines.Add(new([end + side, back + side], false, Above(z)));
+                lines.Add(new([back - l, back + l], false, Above(z)));
+            }
         }
         // Landings and winders edge by edge, each edge once: an edge two of them share (or a riser's line) is seen when either
         // is under the cut, and a dashed edge is never drawn twice out of step.

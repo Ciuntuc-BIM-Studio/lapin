@@ -8476,6 +8476,15 @@ export const ZH: Record<string, string> = {
   "{file} is up to date: nothing it carries changed": "{file} 已是最新：其内容没有变化",
   "{file} is written at the next save": "{file} 将在下次保存时写入",
   "{file} is not kept up to date: Write now rewrites it": "{file} 不保持最新：“立即写入”会重写它",
+  "Number the steps over the cut plane too": "对剖切面以上的踏步也编号",
+  "Top tread at the upper floor": "顶部踏步与上层楼面齐平",
+  "One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer": "在最后一个踢面之后再加一级踏步，其顶面与上层楼面齐平，与其他踏步相同；踢面数不变，楼梯长一级踏步",
+  "Stair: risers": "楼梯:踢面数",
+  "Stair: riser height (mm)": "楼梯:踢面高度（mm）",
+  "Stair: tread going (mm)": "楼梯:踏面宽度（mm）",
+  "Stair: treads": "楼梯:踏步数",
+  "Stair: width (mm)": "楼梯:宽度（mm）",
+  "Stair: height it climbs (mm)": "楼梯:攀升高度（mm）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
