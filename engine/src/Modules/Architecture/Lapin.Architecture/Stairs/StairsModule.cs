@@ -531,7 +531,15 @@ public static class StairsModule
             ["at"] = new JsonArray(Math.Round(at.X, 6), Math.Round(at.Y, 6)), ["rotation"] = Math.Round(rotation, 6), ["turn"] = "left",
             ["baseOffset"] = Math.Round(baseOffset, 6), ["topOffset"] = 0.0, ["risers"] = risers, ["tread"] = Math.Round(tread, 6), ["width"] = Math.Round(width, 6), ["height"] = Math.Round(height, 6),
         };
-        var stair = new Entity(id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId(), spec.ElementClass, spec.Name, attrs, spec.PredefinedType);
+        var gid = id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId();
+        var stair = new Entity(gid, spec.ElementClass, spec.Name, (JsonObject)attrs.DeepClone(), spec.PredefinedType);
+        // It climbs what the source's does: to the storey above, offset so its top is the source's (decision 1028: a Revit stair of
+        // three risers between two levels 8 mm apart from the storeys' climbed to the storey above, each riser 3 mm taller).
+        if (edit.Model.Get(storeyId) is { } storey && StairBuilder.TopStorey(edit.Model, stair, storey) is { } top)
+        {
+            attrs["topOffset"] = Math.Round(storey.Num("elevation") + baseOffset + height - top.Num("elevation"), 6) + 0.0;
+            stair = new Entity(gid, spec.ElementClass, spec.Name, attrs, spec.PredefinedType);
+        }
         edit.Add(stair);
         Spatial.Contain(edit, storeyId, stair.Id);
         edit.Relate(IfcClass.RelDefinesByType, type.Id, stair.Id);

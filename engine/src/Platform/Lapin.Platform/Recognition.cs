@@ -113,6 +113,17 @@ public sealed record ForeignElement(
     /// </summary>
     ForeignMesh? Mesh = null);
 
+/// <summary>
+/// The intent a file carries for an element its program describes better than its body (decision 1028, Revit import B5): a property
+/// set <see cref="SetName"/> whose property <see cref="Property"/> holds <see cref="ForeignElement.Intent"/> as JSON text, written by
+/// the program's translator (an extension that makes the IFC, as Revit import does) in the shapes the recognisers read. The IFC
+/// import hands it to the recognisers as Archicad's intent is handed; the fidelity gate still measures what they make.
+/// </summary>
+public static class ForeignIntents
+{
+    public const string SetName = "Lapin_SourceIntent", Property = "Intent";
+}
+
 /// <summary>A part aggregated under a foreign element: its body as prisms, its material, its extents and its profile (<see cref="PartProfile"/>) in the whole's axis frame.</summary>
 public sealed record ForeignPart(string GlobalId, string? Name, IReadOnlyList<ShapePrism> Prisms, string? Material, AxisExtents? Extents = null, PartProfile? Profile = null);
 

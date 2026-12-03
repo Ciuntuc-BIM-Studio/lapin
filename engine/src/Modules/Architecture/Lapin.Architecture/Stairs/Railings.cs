@@ -179,10 +179,11 @@ public static class Railings
     /// <summary>
     /// A railing built of its parts as another program describes them (decision 982, docs/plan-bim-bridge.md AC3; Archicad's): along its
     /// straight line (its foot), heights over it, metres; <c>top</c> and <c>bottom</c> rails ({size, height: the bar's centre}), a second
-    /// handrail <c>hand</c> ({size, height, offset: to the left of the line, brackets}), each rail running <c>extension</c> past both ends
-    /// (the bottom rail not); <c>posts</c> ({size, spacing, top}) standing from the line, the line's ends and every spacing between (as
+    /// handrail <c>hand</c> ({size, height, offset: to the left of the line, brackets}), <c>middle</c> rails between the top and the bottom
+    /// one (a list of rails as the top's: Revit's horizontal rails, decision 1028), each rail running <c>extension</c> past both ends (the
+    /// bottom and middle rails not); <c>posts</c> ({size, spacing, top}) standing from the line, the line's ends and every spacing between (as
     /// near the spacing as divides each segment evenly); <c>balusters</c> ({size, spacing, from, to}) in each bay between posts, a spacing
-    /// apart from each post. Each kind a part (<c>rail:top</c>, <c>rail:hand</c>, <c>rail:bottom</c>, <c>posts</c>, <c>balusters</c>,
+    /// apart from each post, or where <c>at</c> says (distances along the line from its start, decision 1028). Each kind a part (<c>rail:top</c>, <c>rail:hand</c>, <c>rail:middle</c>, <c>rail:bottom</c>, <c>posts</c>, <c>balusters</c>,
     /// <c>brackets</c>).
     /// </summary>
     public static List<(string Key, string Name, List<Solid> Solids)> Built(IReadOnlyList<Vec3> path, JsonObject p)
@@ -216,6 +217,7 @@ public static class Railings
         void Add(string key, string name, List<Solid> solids) { if (solids.Count > 0) o.Add((key, name, solids)); }
         Add("rail:top", "Top rail", Rail(p["top"] as JsonObject, true));
         Add("rail:hand", "Handrail", Rail(p["hand"] as JsonObject, true));
+        Add("rail:middle", "Middle rails", [.. (p["middle"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(r => Rail(r, false))]);
         Add("rail:bottom", "Bottom rail", Rail(p["bottom"] as JsonObject, false));
         // Posts: at each segment's ends and every spacing between; balusters between them.
         var posts = new List<Solid>();
@@ -244,7 +246,7 @@ public static class Railings
                         if (Prism.SweepBox(mid, mid + new Vec3(side.X, side.Y, 0), 0.02, 0.02, "bracket") is { } br) brackets.Add(br);
                     }
                 }
-                if (bj != null && j < bays)
+                if (bj != null && j < bays && bj["at"] is not JsonArray)
                 {
                     var (size, bs, from, to) = (N(bj["size"], 0.02), Math.Max(0.05, N(bj["spacing"], 0.11)), N(bj["from"]), N(bj["to"], 1));
                     var bay = lens[i] / bays;
@@ -255,6 +257,18 @@ public static class Railings
                         if (to - from > 1e-6 && Prism.Box(new Vec3(q.X, q.Y, q.Z + (from + to) / 2), size, size, to - from, "baluster") is { } bal) balusters.Add(bal);
                     }
                 }
+            }
+        }
+        // Balusters where the source has them (<c>at</c>: distances along the line from its start), when its spacing does not say it.
+        if (bj?["at"] is JsonArray atList)
+        {
+            var (size, from, to) = (N(bj["size"], 0.02), N(bj["from"]), N(bj["to"], 1));
+            foreach (var u in atList.Select(x => Json.Number(x)).OfType<double>())
+            {
+                var (i, rest) = (0, u);
+                while (i + 1 < lens.Count && rest > lens[i]) { rest -= lens[i]; i++; }
+                var q = path[i] + new Vec3(dirs[i].X, dirs[i].Y, 0) * rest;
+                if (to - from > 1e-6 && Prism.Box(new Vec3(q.X, q.Y, q.Z + (from + to) / 2), size, size, to - from, "baluster") is { } bal) balusters.Add(bal);
             }
         }
         Add("posts", "Posts", posts);

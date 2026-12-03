@@ -1531,6 +1531,8 @@ public static partial class IfcImport
             var json = new JsonObject();
             foreach (var (set, props) in model.Properties(product, o.SkipSets == null ? null : name => o.Keeps(name), o.Numbers))
             {
+                // A translator's intent for the recognisers (decision 1028) is no property of the element.
+                if (set == ForeignIntents.SetName) continue;
                 var p = new JsonObject();
                 foreach (var (k, v) in props) p[k] = v;
                 json[set] = p;

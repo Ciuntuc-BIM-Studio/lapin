@@ -271,7 +271,9 @@ public static partial class IfcImport
                 // A wall that took finishes as layers: their bodies are its own now.
                 foreach (var a in Absorbed(native))
                     if (byGid.TryGetValue(a, out var fg)) file = [.. file, .. bodies.GetValueOrDefault(fg.E.Id) ?? []];
-                var mine = RecognitionFidelity.Meshes(geometry(native));
+                var built = geometry(native);
+                if (ByParts(g.IfcClass, native, file, built, name) is { } byParts) { measured[i] = byParts; return; }
+                var mine = RecognitionFidelity.Meshes(built);
                 var joinedTo = RecognitionFidelity.JoinedTo(m, g.Id);
                 var check = RecognitionFidelity.Check(g.Id, g.IfcClass, native.Class, name, file, mine, o.Gate, g.Clipped, joinedTo: joinedTo);
                 // The cut order only for what differs as it is (the booleans are the gate's dearest part): measured again against the file's body cut so.
@@ -283,6 +285,39 @@ public static partial class IfcImport
             if (parallel) Parallel.For(0, gated.Count, One);
             else for (var i = 0; i < gated.Count; i++) One(i);
             return RecognitionFidelity.Settle(measured, o.Gate);
+        }
+
+        /// <summary>
+        /// A curtain wall, a stair or a railing measured by its parts, as Archicad's are (decisions 979, 981, 982): the IFC import makes
+        /// them only from an intent the file carries (<see cref="ForeignIntents"/>, decision 1028). The file's railing body read as its
+        /// separate pieces (a program may write it as one mesh). Null for any other element, measured whole.
+        /// </summary>
+        FidelityCheck? ByParts(string ifcClass, Entity native, IReadOnlyList<MeshBuilder> file, ElementGeometry? built, string? name)
+        {
+            if (ifcClass == "IfcCurtainWall" && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
+                return RecognitionFidelity.CheckCurtain(native.Id, ifcClass, native.Class, name, file, built, (ce - cs).Normalized(), o.Gate);
+            if (ifcClass == IfcClass.Stair && Lapin.Model.Json.Number(native.Attrs["rotation"]) is { } rot)
+                return RecognitionFidelity.CheckStair(native.Id, ifcClass, native.Class, name, file, built, new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), o.Gate);
+            if (ifcClass == "IfcRailing" && native.Attrs["points"] is JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
+                return RecognitionFidelity.CheckRailing(native.Id, ifcClass, native.Class, name, [.. file.SelectMany(Pieces)], built, (r1 - r0).Normalized(), o.Gate);
+            return null;
+        }
+
+        /// <summary>A mesh's separate pieces (its triangles that share a corner, once welded), each a mesh of its own.</summary>
+        static IEnumerable<MeshBuilder> Pieces(MeshBuilder mesh)
+        {
+            var w = mesh.Welded();
+            var parent = Enumerable.Range(0, w.V.Count).ToArray();
+            int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+            foreach (var (a, b, c) in w.T) { parent[Find(a)] = Find(b); parent[Find(b)] = Find(c); }
+            foreach (var group in w.T.GroupBy(t => Find(t.A)))
+            {
+                var piece = new MeshBuilder();
+                var index = new Dictionary<int, int>();
+                int At(int v) { if (!index.TryGetValue(v, out var k)) { k = index[v] = piece.V.Count; piece.V.Add(w.V[v]); } return k; }
+                foreach (var (a, b, c) in group) piece.T.Add((At(a), At(b), At(c)));
+                yield return piece;
+            }
         }
 
         /// <summary>The file's GlobalIds of the finishes a recognised wall took as layers.</summary>
@@ -479,6 +514,19 @@ public static partial class IfcImport
             return any;
         }
 
+        /// <summary>
+        /// The intent the file's program wrote for the element (<see cref="ForeignIntents"/>, decision 1028), taken out of its property
+        /// sets (it is the translator's, not the element's: <see cref="PropertiesJson"/> leaves it out); null when it has none or it
+        /// does not read as a JSON object.
+        /// </summary>
+        JsonObject? SourceIntent(int product)
+        {
+            var sets = model.Properties(product, name => name == ForeignIntents.SetName, false);
+            if (sets.GetValueOrDefault(ForeignIntents.SetName)?.GetValueOrDefault(ForeignIntents.Property) is not { Length: > 0 } text) return null;
+            try { return JsonNode.Parse(text) as JsonObject; }
+            catch (System.Text.Json.JsonException) { return null; }
+        }
+
         readonly System.Collections.Concurrent.ConcurrentDictionary<int, bool> foreignFailed = [];
 
         /// <summary>The element read for the recognisers, or null when the file is malformed there (it is then tried as a reference, once).</summary>
@@ -540,7 +588,7 @@ public static partial class IfcImport
                     origin is { } o3 && dir is { } d3 ? model.PartProfile(part.Id, o3, d3, s.Catalog.Get<ISolidBooleans>()) : null));
             }
             return new ForeignElement(Str(e[0]) ?? "", cls, predefined, Str(e[2]), Str(e[4]), storey, prisms, why, openings,
-                type == null ? null : Str(type[2]), type == null ? null : Str(type[0]), layers, material, PropertiesJson(e.Id),
+                type == null ? null : Str(type[2]), type == null ? null : Str(type[0]), layers, material, PropertiesJson(e.Id), Intent: SourceIntent(e.Id),
                 Axis: axis, Box: prisms.Count == 0 || unswept ? model.Bounds(e.Id) : null, Usage: usage, Parts: parts,
                 Extents: origin is { } o2 && dir is { } d2 ? model.Extents(e.Id, o2, d2) : null,
                 LongName: space && e.Args.Count > 7 ? Str(e[7]) : null,

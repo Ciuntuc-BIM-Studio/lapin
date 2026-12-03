@@ -5,7 +5,7 @@ namespace Lapin.Platform;
 
 /// <summary>
 /// What a foreign railing's body says of its parts (docs/plan-bim-bridge.md AC3, decision 982), read along its straight line:
-/// <see cref="Roles"/>, each body's role in the order given (<c>rail:top</c>, <c>rail:hand</c>, <c>rail:bottom</c>, <c>posts</c>,
+/// <see cref="Roles"/>, each body's role in the order given (<c>rail:top</c>, <c>rail:hand</c>, <c>rail:middle</c>, <c>rail:bottom</c>, <c>posts</c>,
 /// <c>balusters</c>, <c>hardware</c>; a rail's extension pieces its rail's); <see cref="From"/> and <see cref="To"/>, its line
 /// (the posts' centres, else the balusters'), in plan; <see cref="Parts"/>, Lapin's railing parts (<c>Railings.Built</c>) with
 /// heights over <c>baseZ</c>.
@@ -17,7 +17,7 @@ public static class RailingFits
     const double Tol = 1e-3;
 
     /// <summary>The roles measured by the gate (hardware, brackets and plates, left out).</summary>
-    public static readonly string[] Measured = ["rail:top", "rail:hand", "rail:bottom", "posts", "balusters"];
+    public static readonly string[] Measured = ["rail:top", "rail:hand", "rail:middle", "rail:bottom", "posts", "balusters"];
 
     readonly record struct Box(double U0, double U1, double N0, double N1, double Z0, double Z1)
     {
@@ -70,9 +70,12 @@ public static class RailingFits
         // Rails: on the line (top, bottom) or beside it (the handrail).
         var on = rails.Where(i => Math.Abs(boxes[i]!.Value.Nc - line) < Math.Max(Tol, boxes[i]!.Value.Dn / 2)).OrderByDescending(i => boxes[i]!.Value.Zc).ToList();
         var beside = rails.Except(on).ToList();
-        if (on.Count > 2 || beside.Count > 1) return (null, "a railing of more rails than a top rail, a handrail and a bottom rail");
+        if (beside.Count > 1) return (null, "a railing of more than one handrail beside its line");
         if (on.Count > 0) roles[on[0]] = "rail:top";
-        if (on.Count > 1) roles[on[1]] = "rail:bottom";
+        if (on.Count > 1) roles[on[^1]] = "rail:bottom";
+        // Rails between the top and the bottom one (Revit's horizontal rails, decision 1028): its middle rails.
+        var middle = on.Skip(1).SkipLast(1).ToList();
+        foreach (var i in middle) roles[i] = "rail:middle";
         if (beside.Count == 1) roles[beside[0]] = "rail:hand";
         // Extensions: short bars at a rail's height and side, past its ends.
         var extension = 0.0;
@@ -86,7 +89,7 @@ public static class RailingFits
                 var past = b.U1 <= rb.U0 + Tol || b.U0 >= rb.U1 - Tol;
                 if (!inLine || !past) continue;
                 roles[i] = roles[r];
-                if (roles[r] != "rail:bottom") extension = Math.Max(extension, Math.Max(rb.U0 - b.U0, b.U1 - rb.U1));
+                if (roles[r] is "rail:top" or "rail:hand") extension = Math.Max(extension, Math.Max(rb.U0 - b.U0, b.U1 - rb.U1));
             }
         }
         // Hardware is small (brackets, plates, caps): anything larger, a panel or an infill, Lapin's railing of parts does not make.
@@ -99,7 +102,8 @@ public static class RailingFits
         JsonObject Rail(int i) { var b = boxes[i]!.Value; return new JsonObject { ["size"] = R(b.Dn), ["height"] = R(b.Zc - baseZ), ["offset"] = R(b.Nc - line) }; }
         if (on.Count > 0) parts["top"] = Rail(on[0]);
         if (beside.Count == 1) parts["hand"] = Rail(beside[0]);
-        if (on.Count > 1) parts["bottom"] = Rail(on[1]);
+        if (on.Count > 1) parts["bottom"] = Rail(on[^1]);
+        if (middle.Count > 0) parts["middle"] = new JsonArray([.. middle.Select(i => (JsonNode)Rail(i))]);
         parts["extension"] = R(extension);
         var pb = boxes[posts[0]]!.Value;
         parts["posts"] = new JsonObject { ["size"] = R(pb.Du), ["spacing"] = R((u1 - u0) / (posts.Count - 1)), ["top"] = R(posts.Max(i => boxes[i]!.Value.Z1) - baseZ) };
@@ -113,6 +117,17 @@ public static class RailingFits
             {
                 ["size"] = R(bb.Du), ["spacing"] = R(spacing), ["from"] = R(balusters.Min(i => boxes[i]!.Value.Z0) - baseZ), ["to"] = R(balusters.Max(i => boxes[i]!.Value.Z1) - baseZ),
             };
+            // Where they stand when a spacing from each post does not say it (Revit's laid to the run's end, the last one by the end post,
+            // decision 1028): along the line from its start.
+            var bays = Math.Max(1, (int)Math.Round((u1 - u0) / ((u1 - u0) / (posts.Count - 1))));
+            var laid = new List<double>();
+            for (var j = 0; j < bays; j++)
+            {
+                var (b0, bay) = (u0 + (u1 - u0) * j / bays, (u1 - u0) / bays);
+                for (var k = 1; k * spacing < bay - spacing / 2 + 1e-9; k++) laid.Add(b0 + k * spacing);
+            }
+            if (laid.Count != cs.Count || laid.Zip(cs).Any(p => Math.Abs(p.First - p.Second) > Tol))
+                parts["balusters"]!["at"] = new JsonArray([.. cs.Select(c => (JsonNode)R(c - u0))]);
         }
         var from = dir * u0 + left * line;
         var to = dir * u1 + left * line;

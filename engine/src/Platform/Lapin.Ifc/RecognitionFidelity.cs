@@ -368,7 +368,7 @@ public static class RecognitionFidelity
             var dd = new[] { a0.X - b0.X, a0.Y - b0.Y, a0.Z - b0.Z, a1.X - b1.X, a1.Y - b1.Y, a1.Z - b1.Z }.Max(Math.Abs);
             if (dd > worst.D) worst = (dd, role);
             if (dd * 1000 > o.Mm) fails.Add($"its {role} {dd * 1000:0.#} mm off");
-            if (role is "posts" or "balusters" && n.Sum(m => Components(m.Welded())) is var nc && nc != f.Count) fails.Add($"{nc} {role} where the file has {f.Count}");
+            if (role is "posts" or "balusters" or "rail:middle" && n.Sum(m => Components(m.Welded())) is var nc && nc != f.Count) fails.Add($"{nc} {role} where the file has {f.Count}");
         }
         var at = Box(fv).Min;
         var fileVolume = fv.Sum(m => Math.Abs(SignedVolume(m.Welded(), at)));

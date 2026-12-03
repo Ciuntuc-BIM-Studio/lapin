@@ -24,8 +24,9 @@ public static class ForeignRoofs
     {
         var storey = edit.Model.Get(e.StoreyId);
         if (storey == null) { ctx.Skip("a roof without a storey"); return null; }
-        if (e.Intent is { } intent && (string?)intent["kind"] == "roof") return FromIntent(edit, e, intent, storey, ctx);
-        if (Bands(e) is not { Count: >= 2 } bands) { ctx.Skip("a roof that is not a flat deck under a covering (two stacked slabs, or a layer set)"); return null; }
+        var flat = e.Intent is { } fi && (string?)fi["kind"] == "roof" && (string?)fi["shape"] == "flat" ? fi : null;
+        if (flat == null && e.Intent is { } intent && (string?)intent["kind"] == "roof") return FromIntent(edit, e, intent, storey, ctx);
+        if ((flat != null ? FlatBands(flat) : Bands(e)) is not { Count: >= 2 } bands) { ctx.Skip("a roof that is not a flat deck under a covering (two stacked slabs, or a layer set)"); return null; }
         var covering = bands[^1];
         var under = bands.Take(bands.Count - 1).ToList();
         var deck = under[0];
@@ -121,6 +122,24 @@ public static class ForeignRoofs
         }
         ctx.Made.Add(roof.Id);
         return roof.Id;
+    }
+
+    /// <summary>
+    /// A flat roof its program describes (decision 1028, Revit's footprint roof: <c>{kind: "roof", shape: "flat", contour, z, layers}</c>,
+    /// its outline, its underside's height and its layers bottom up): its bands, each over the whole outline; null when it says none.
+    /// </summary>
+    static List<Band>? FlatBands(JsonObject intent)
+    {
+        var contour = (intent["contour"] as JsonArray ?? []).OfType<JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
+        if (contour.Count < 3 || Json.Number(intent["z"]) is not { } z) return null;
+        var bands = new List<Band>();
+        foreach (var l in (intent["layers"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (Json.Number(l["thickness"]) is not { } t || t <= 1e-4) continue;
+            bands.Add(new Band(contour, 0, z, t, (string?)l["material"]));
+            z += t;
+        }
+        return bands;
     }
 
     /// <summary>The roof's layers bottom up: its slabs when it aggregates two or more stacked flat ones, else its body's layer set; null when neither.</summary>
