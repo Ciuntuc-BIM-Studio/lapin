@@ -1,6 +1,6 @@
 # Grădina și ferma mică: „test-fit 5D” (propus, decizia 1003)
 
-Stare: **propus, nimic făcut** (03.12.2026); răspunsurile lui Ionuț în §6: o extensie gratuită și experimentală în store. Cerut de Ionuț: specii uzuale de legume (porumbul inclus) și flori, un design al grădinii după climă, umbrire, sol și compatibilitatea plantelor, și predicția producției și a consumului de apă pe sezon; un fel de test-fit 5D pentru grădină și fermă.
+Stare: **G1 făcut** (03.12.2026) în extensia `../lapin-garden` (`ro.ciuntucbimstudio.garden`, locală, nepublicată), cu SDK 1.2 (decizia 1004) în lapin-pro; G2–G7 propuse; răspunsurile lui Ionuț în §6: o extensie gratuită și experimentală în store. Cerut de Ionuț: specii uzuale de legume (porumbul inclus) și flori, un design al grădinii după climă, umbrire, sol și compatibilitatea plantelor, și predicția producției și a consumului de apă pe sezon; un fel de test-fit 5D pentru grădină și fermă.
 
 ## 1. Ținta
 
@@ -59,7 +59,7 @@ Culturi uzuale în România, pentru tabelul de pornire: roșii, ardei, vinete, c
 
 ## 5. Etapele propuse
 
-- **G1. Straturi și culturi.** Stratul, biblioteca de ~60 de culturi, distanțele și numărătoarea, simbolurile în plan, rânduri de legume și porumb în vederea realistă (generatoare noi în `vegetation.ts`), tabelul (cultură, plante, arie).
+- **G1. Straturi și culturi** (făcut 03.12.2026: 74 de culturi, straturi, rânduri și parcele de câmp, tabelul Garden schedule, generatoarele de legume, porumb și flori prin SDK 1.2). Stratul, biblioteca de ~60 de culturi, distanțele și numărătoarea, simbolurile în plan, rânduri de legume și porumb în vederea realistă (generatoare noi în `vegetation.ts`), tabelul (cultură, plante, arie).
 - **G2. Calendarul.** Datele de îngheț ale locului, semănat / plantat / recoltat pe cultură, succesiunea pe strat, rotația pe ani (familii de plante).
 - **G3. Soarele și locul.** Orele de soare pe strat din umbrele modelului (pe zile, pe sezon), potrivirea cu nevoile culturii, colorată în plan; solul (SoilGrids sau analiza utilizatorului) față de pH-ul culturii.
 - **G4. Vecinii.** Tabelul de compatibilitate cu tăria dovezii, avertismente în plan, plus efectele fizice din geometrie (umbra plantelor înalte, înălțimea).
