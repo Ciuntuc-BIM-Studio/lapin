@@ -36,6 +36,7 @@ public static class StandardPsets
         new("Pset_MemberCommon", ["IfcMember"], P(("Reference", T), ("Status", T), ("Span", L), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_PlateCommon", ["IfcPlate"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("ThermalTransmittance", N), ("IsExternal", B), ("LoadBearing", B))),
         new("Pset_FootingCommon", ["IfcFooting"], P(("Reference", T), ("Status", T), ("LoadBearing", B))),
+        new("Pset_PileCommon", [IfcClass.Pile], P(("Reference", T), ("Status", T), ("LoadBearing", B))),
         new("Pset_DoorCommon", ["IfcDoor"], P(("Reference", T), ("Status", T), ("FireRating", T), ("AcousticRating", T), ("SecurityRating", T), ("DurabilityRating", T),
             ("HygrothermalRating", T), ("WaterTightnessRating", T), ("MechanicalLoadRating", T), ("WindLoadRating", T), ("Infiltration", N), ("IsExternal", B),
             ("ThermalTransmittance", N), ("GlazingAreaFraction", N), ("HandicapAccessible", B), ("FireExit", B), ("HasDrive", B), ("SelfClosing", B), ("SmokeStop", B))),

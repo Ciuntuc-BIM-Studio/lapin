@@ -18,6 +18,8 @@ public static class IfcPredefinedTypes
         [IfcClass.Column] = ["COLUMN", "PILASTER"],
         [IfcClass.Beam] = ["BEAM", "JOIST", "HOLLOWCORE", "LINTEL", "SPANDREL", "T_BEAM"],
         [IfcClass.Footing] = ["CAISSON_FOUNDATION", "FOOTING_BEAM", "PAD_FOOTING", "PILE_CAP", "STRIP_FOOTING"],
+        // Piles (decision 1018): IfcPileTypeEnum, the same in IFC 4.3.
+        [IfcClass.Pile] = ["BORED", "DRIVEN", "JETGROUTING", "COHESION", "FRICTION", "SUPPORT"],
         [IfcClass.Door] = ["DOOR", "GATE", "TRAPDOOR"],
         [IfcClass.Window] = ["WINDOW", "SKYLIGHT", "LIGHTDOME"],
         ["IfcMember"] = ["BRACE", "CHORD", "COLLAR", "MEMBER", "MULLION", "PLATE", "POST", "PURLIN", "RAFTER", "STRINGER", "STRUT", "STUD"],

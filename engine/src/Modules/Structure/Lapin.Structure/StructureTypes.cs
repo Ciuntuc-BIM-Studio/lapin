@@ -23,6 +23,7 @@ public static class StructureTypes
         IfcClass.FootingType when StripFootings.ProfileOf(m, type) is { } p => $"SF {p.Name}",
         IfcClass.FootingType when StripFootings.IsStrip(type) => LayerSets.LayersOf(m, type.Id) is { Count: > 0 } layers
             ? $"SF {(layers.FirstOrDefault(l => l.Core) ?? layers.MaxBy(l => l.Thickness)!).Thickness * 100:0}" : null,
+        IfcClass.PileType => Section.From(type.Attrs["section"]) is { } ps ? Piles.AutoName(ps, type.Num("length", 12)) : null,
         IfcClass.FootingType when PadFootings.IsPad(type) => PadFootings.Steps(type) is { Count: > 0 } steps ? $"PF {steps[0].Length * 100:0}×{steps[0].Width * 100:0}" : null,
         _ => null,
     };
@@ -45,6 +46,9 @@ public static class StructureTypes
                     if (Json.Number(a["height"]) is { } h) attrs["height"] = h > 0 ? h : throw new CommandException("A column's height must be positive.");
                     else attrs.Remove("height");
                 }
+                // A column's capital and drop panel (decision 1019): {shape, length, width, height}, {length, width, thickness}; null none.
+                if (type.Class == IfcClass.ColumnType && (a.ContainsKey(ColumnHeads.CapitalKey) || a.ContainsKey(ColumnHeads.DropKey) || a["section"] != null || a["profile"] != null))
+                    ColumnHeads.Apply(attrs, a, Section.From(attrs["section"]) ?? Section.Rectangle(0.3, 0.3));
                 // A column's finish layers round its core (decision 719): [{material, thickness, name?, category?, faces?}]; null or [] none.
                 if (type.Class == IfcClass.ColumnType && a.ContainsKey(ColumnLayers.Key))
                 {
@@ -90,8 +94,23 @@ public static class StructureTypes
                 }
                 if (Json.Number(a["bottom"]) is { } pb) attrs["bottom"] = pb;
                 break;
+            case IfcClass.PileType:
+                if (a["section"] != null || a["profile"] != null) attrs["section"] = Section.FromArgs(edit, a, out _).ToJson();
+                if (Json.Number(a["length"]) is { } pl) attrs["length"] = pl > 0 ? pl : throw new CommandException("A pile's length must be positive.");
+                if (a.ContainsKey(Piles.ConstructionKey)) { if (Piles.Construction((string?)a[Piles.ConstructionKey]) is { } c) attrs[Piles.ConstructionKey] = c; else attrs.Remove(Piles.ConstructionKey); }
+                if (a.ContainsKey(Piles.BellKey)) { if (PileBell.From(a[Piles.BellKey]) is { } b) attrs[Piles.BellKey] = b.ToJson(); else attrs.Remove(Piles.BellKey); }
+                if (PileBell.From(attrs[Piles.BellKey]) is { } bell) Piles.Checked(bell, Section.From(attrs["section"]) ?? Section.Circle(0.6), Json.Number(attrs["length"]) ?? 12);
+                // Its kind (BORED, DRIVEN…): the type's and its piles'.
+                if ((string?)a["predefinedType"] is { Length: > 0 } kind)
+                {
+                    var k = Piles.Kind(kind);
+                    type = type.With(predefinedType: k);
+                    foreach (var p in edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(e => e.Class == IfcClass.Pile && e.PredefinedType != k).ToList())
+                        edit.Replace(p.With(predefinedType: k));
+                }
+                break;
             default:
-                throw new CommandException($"„{type.Name}” is not a column, beam or footing type.");
+                throw new CommandException($"„{type.Name}” is not a column, beam, footing or pile type.");
         }
         // Its material by name (forum topic 190: a beam of timber or steel, not concrete), made in the project when it is new:
         // a column's or beam's body, a footing's concrete (a strip's footing; its stem keeps its layers). Left out or empty: kept.

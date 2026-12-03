@@ -186,7 +186,7 @@ public static partial class IfcExport
     /// <summary>The classes with a Pset_…Common the export can answer.</summary>
     static readonly HashSet<string> CommonSets =
     [
-        IfcClass.Wall, IfcClass.Slab, IfcClass.Roof, IfcClass.Column, IfcClass.Beam, IfcClass.Footing, IfcClass.Door, IfcClass.Window,
+        IfcClass.Wall, IfcClass.Slab, IfcClass.Roof, IfcClass.Column, IfcClass.Beam, IfcClass.Footing, IfcClass.Pile, IfcClass.Door, IfcClass.Window,
         "IfcMember", "IfcPlate", "IfcCovering", "IfcRailing", "IfcStair", "IfcRamp", "IfcChimney", IfcClass.BuildingElementProxy, "IfcTransportElement",
     ];
 
@@ -950,7 +950,8 @@ public static partial class IfcExport
             // A foreign element: its class and attributes as its file wrote them.
             var src = e.Attrs[IfcSource.Key] as JsonObject;
             // Its Tag: its own mark (IFC's identifier at the occurrence, forum topic 177), else its category's rule's (decision 737), else its id as before.
-            var entity = (src != null ? Carried(src, e, place, shape) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"));
+            var entity = (src != null ? Carried(src, e, place, shape) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"),
+                construction: kind.Class == IfcClass.Pile ? e.Str("construction") ?? type?.Str("construction") : null);
             written[e.Id] = entity;
             if (at == null) placeOf[e.Id] = (place, z0);
             Contain(spatial, entity);
@@ -1445,7 +1446,7 @@ public static partial class IfcExport
         }
 
         /// <summary>The product entity with the attributes its class has: the eight every element shares, then what the class adds.</summary>
-        string Product(Kind k, string gid, string? name, string? objectType, string place, string shape, string tag, double? height = null, double? width = null, IfcJoineryType? terms = null, StairFlightNumbers? flight = null, string? operationOfType = null)
+        string Product(Kind k, string gid, string? name, string? objectType, string place, string shape, string tag, double? height = null, double? width = null, IfcJoineryType? terms = null, StairFlightNumbers? flight = null, string? operationOfType = null, string? construction = null)
         {
             string[] common = [gid, Null, S(name), Null, S(objectType), place, shape, S(tag)];
             var up = k.Class.ToUpperInvariant();
@@ -1458,6 +1459,8 @@ public static partial class IfcExport
                 IfcClass.Door => f.Add(up, [.. common, Opt(height), Opt(width), E(k.Predefined), operation, userDefined]),
                 IfcClass.Window => f.Add(up, [.. common, Opt(height), Opt(width), E(k.Predefined), operation, userDefined]),
                 "IfcElementAssembly" => f.Add(up, [.. common, Null, E(k.Predefined)]),
+                // A pile (decision 1018): its ConstructionType after its PredefinedType (IFC4's, kept deprecated in IFC 4.3).
+                IfcClass.Pile => f.Add(up, [.. common, E(k.Predefined), construction is { Length: > 0 } c ? E(c) : Null]),
                 // NominalDiameter and NominalLength, left to the part's properties.
                 "IfcMechanicalFastener" => f.Add(up, [.. common, Null, Null, E(k.Predefined)]),
                 IfcClass.StairFlight => f.Add(up, [.. common, flight?.Risers is { } nr ? nr.ToString(System.Globalization.CultureInfo.InvariantCulture) : Null, flight?.Treads is { } nt ? nt.ToString(System.Globalization.CultureInfo.InvariantCulture) : Null, Opt(flight?.RiserHeight), Opt(flight?.TreadLength), E(k.Predefined)]),
@@ -2216,7 +2219,7 @@ public static partial class IfcExport
             // LoadBearing: what the element or its type says (the Structural tick, a Pset value; the user's own value in the set still
             // wins below), else true on columns, beams and footings as before, else the views' rule when asked (DerivedLoadBearing).
             if (StructuralUsage.Classes.Contains(e.Class) && StructuralUsage.SaidOf(m, e) is { } said) common.Add(("LoadBearing", Typed("IFCBOOLEAN", said.Value ? True : False)));
-            else if (kind.Class is IfcClass.Column or IfcClass.Beam or IfcClass.Footing) common.Add(("LoadBearing", Typed("IFCBOOLEAN", True)));
+            else if (kind.Class is IfcClass.Column or IfcClass.Beam or IfcClass.Footing or IfcClass.Pile) common.Add(("LoadBearing", Typed("IFCBOOLEAN", True)));
             else if (o.DerivedLoadBearing && StructuralUsage.Classes.Contains(e.Class)) common.Add(("LoadBearing", Typed("IFCBOOLEAN", StructuralUsage.ForViews(m, e).Effective ? True : False)));
             if (e.Class is IfcClass.Door or IfcClass.Window && type?.Attrs["spec"] is JsonObject spec && spec["isExternal"] is JsonValue ext && ext.TryGetValue<bool>(out var isExternal))
                 common.Add(("IsExternal", Typed("IFCBOOLEAN", isExternal ? True : False)));

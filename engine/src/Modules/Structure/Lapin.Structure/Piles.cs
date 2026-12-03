@@ -1,0 +1,293 @@
+using System.Text.Json.Nodes;
+using Lapin.Geometry;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Structure;
+
+/// <summary>
+/// A pile's enlarged base (a bored pile's bell, round piles only): from the toe up, a cylinder <see cref="Foot"/> tall of the
+/// bell's <see cref="Diameter"/>, then a cone <see cref="Height"/> tall narrowing to the shaft.
+/// </summary>
+public sealed record PileBell(double Diameter, double Height, double Foot)
+{
+    public double Total => Height + Foot;
+
+    public JsonObject ToJson() => new() { ["diameter"] = Diameter, ["height"] = Height, ["foot"] = Foot };
+
+    public static PileBell? From(JsonNode? n) =>
+        n is JsonObject o && Json.Number(o["diameter"]) is { } d && d > 0 && Json.Number(o["height"]) is { } h && h >= 0
+            ? new PileBell(d, h, Math.Max(0, Json.Number(o["foot"]) ?? 0)) : null;
+}
+
+/// <summary>
+/// Piles (decision 1018): an IfcPile stands at a point, its section (round, square or rectangular, or a steel profile) and
+/// length from its IfcPileType, with an optional bell at its toe. Its top is under the footing or pile cap it carries (that
+/// footing's bottom, plus how far its head goes into it, <see cref="EmbedKey"/>), worked out on every ask; a pile under no
+/// footing hangs from its storey's elevation plus its <c>topOffset</c>. Its kind is IFC's PredefinedType (BORED, DRIVEN…),
+/// how it is made IFC4's ConstructionType (CAST_IN_PLACE…), both on its type.
+/// </summary>
+public static class Piles
+{
+    /// <summary>IFC4's and IFC 4.3's IfcPileTypeEnum (USERDEFINED and NOTDEFINED aside).</summary>
+    public static readonly string[] Kinds = ["BORED", "DRIVEN", "JETGROUTING", "COHESION", "FRICTION", "SUPPORT"];
+    /// <summary>IFC4's IfcPileConstructionEnum (USERDEFINED and NOTDEFINED aside).</summary>
+    public static readonly string[] Constructions = ["CAST_IN_PLACE", "COMPOSITE", "PRECAST_CONCRETE", "PREFAB_STEEL"];
+
+    public const string BellKey = "bell";
+    public const string ConstructionKey = "construction";
+    /// <summary>The footing (a pile cap, a pad or a strip) the pile carries: its top follows that footing's bottom.</summary>
+    public const string CapKey = "cap";
+    /// <summary>How far the pile's head goes up into its footing (m); <see cref="DefaultEmbed"/> when not said.</summary>
+    public const string EmbedKey = "embed";
+    public const double DefaultEmbed = 0.1;
+
+    public static Entity CreateType(IEdit edit, string? name, Section section, double length, string? kind, string? construction, PileBell? bell, string material)
+    {
+        if (!(length > 0)) throw new CommandException("A pile's length must be positive.");
+        var pre = Kind(kind);
+        var attrs = new JsonObject { ["section"] = section.ToJson(), ["length"] = length, ["material"] = Materials.Ensure(edit, material).Id };
+        if (Construction(construction) is { } c) attrs[ConstructionKey] = c;
+        if (Checked(bell, section, length) is { } b) attrs[BellKey] = b.ToJson();
+        var type = new Entity(edit.NewId(), IfcClass.PileType, string.IsNullOrWhiteSpace(name) ? AutoName(section, length) : name.Trim(), attrs, pre);
+        edit.Add(type);
+        return type;
+    }
+
+    public static Entity DefaultType(IEdit edit) => CreateType(edit, null, Section.Circle(0.6), 12, "BORED", "CAST_IN_PLACE", null, "Reinforced concrete");
+
+    public static string AutoName(Section section, double length) => $"Pile {section.Label} L{length:0.##}";
+
+    /// <summary>The kind as IFC writes it (upper case), BORED when none is given; refused when IFC has no such kind.</summary>
+    public static string Kind(string? kind)
+    {
+        var k = string.IsNullOrWhiteSpace(kind) ? "BORED" : kind.Trim().ToUpperInvariant();
+        return Kinds.Contains(k) || k is "USERDEFINED" or "NOTDEFINED" ? k : throw new CommandException($"A pile is {string.Join(", ", Kinds)}.");
+    }
+
+    /// <summary>How it is made, as IFC writes it; null when not said.</summary>
+    public static string? Construction(string? construction)
+    {
+        if (string.IsNullOrWhiteSpace(construction)) return null;
+        var c = construction.Trim().ToUpperInvariant();
+        return Constructions.Contains(c) || c is "USERDEFINED" or "NOTDEFINED" ? c : throw new CommandException($"A pile is made {string.Join(", ", Constructions)}.");
+    }
+
+    /// <summary>A bell checked against its pile: round piles only, wider than the shaft, shorter than the pile.</summary>
+    public static PileBell? Checked(PileBell? bell, Section section, double length)
+    {
+        if (bell == null) return null;
+        if (section.Kind != "circle") throw new CommandException("Only a round pile has a bell.");
+        if (!(bell.Diameter > section.Width)) throw new CommandException("A pile's bell is wider than its shaft.");
+        if (!(bell.Total < length)) throw new CommandException("A pile's bell is shorter than the pile.");
+        return bell;
+    }
+
+    public static (Section Section, string? Material, double Length, PileBell? Bell) Spec(IModelView m, Entity pile)
+    {
+        var type = Place.TypeOf(m, pile.Id);
+        var section = Section.From(type?.Attrs["section"]) ?? Section.Circle(0.6);
+        var length = pile.NumOrNull("length") ?? type?.NumOrNull("length") ?? 12;
+        var bell = section.Kind == "circle" ? PileBell.From(type?.Attrs[BellKey]) : null;
+        if (bell != null && !(bell.Diameter > section.Width && bell.Total < length)) bell = null;
+        return (section, type?.Str("material"), length, bell);
+    }
+
+    /// <summary>Where a pile's top and toe are (absolute, m), by which rule ("cap": under its footing; "storey"), and its footing.</summary>
+    public sealed record PileLevel(double Top, double Bottom, string Rule, Entity? Cap);
+
+    /// <summary>A pile's level, worked out on every ask: under its footing when it has one still there, else from its storey.</summary>
+    public static PileLevel Level(Entity pile, IModelView m)
+    {
+        var length = Spec(m, pile).Length;
+        if (pile.Str(CapKey) is { Length: > 0 } capId && m.Get(capId) is { Class: IfcClass.Footing } cap && FootingBottom(m, cap) is { } bottom)
+        {
+            var top = bottom + pile.Num(EmbedKey, DefaultEmbed);
+            return new(top, top - length, "cap", cap);
+        }
+        var t = (Spatial.StoreyOf(m, pile.Id)?.Num("elevation") ?? 0) + pile.Num("topOffset");
+        return new(t, t - length, "storey", null);
+    }
+
+    /// <summary>A footing's underside (absolute, m): a pad's as its level says, a strip's its type's bottom under its level.</summary>
+    public static double? FootingBottom(IModelView m, Entity footing)
+    {
+        if (PadFootings.Level(footing, m) is { } pad) return pad.Bottom;
+        if (Place.TypeOf(m, footing.Id) is { } t && StripFootings.IsStrip(t)) return Place.Elevation(m, footing) + t.Num("bottom", -1.8);
+        return null;
+    }
+
+    /// <summary>The footing a point stands under: of the pads whose lowest step and the strips whose footing holds it, the lowest; null when none.</summary>
+    public static Entity? FootingOver(IModelView m, Vec2 p)
+    {
+        Entity? best = null;
+        var low = double.PositiveInfinity;
+        foreach (var f in m.OfClass(IfcClass.Footing))
+        {
+            if (Place.TypeOf(m, f.Id) is not { } t) continue;
+            bool holds;
+            if (PadFootings.IsPad(t))
+            {
+                var s = PadFootings.Steps(t)[0];
+                holds = Polygon2.Inside([Place.Placed(Section.Rectangle(s.Length + 2e-3, s.Width + 2e-3).Outline(), Place.Point(f), f.Num("rotation"))], p);
+            }
+            else if (StripFootings.IsStrip(t) && f.Attrs["start"] != null)
+            {
+                var width = t.Num("footingWidth", 0.6);
+                if (StripFootings.ProfileOf(m, t) is { } pr) { var (u0, u1, _, _) = pr.Bounds; width = u1 - u0; }
+                var c = PathCurve.Of(f);
+                holds = c.Distance(p) <= width / 2 + 1e-3 && (c.IsArc || InSpan(c.Start, c.End, p));
+            }
+            else continue;
+            if (!holds || FootingBottom(m, f) is not { } b || b >= low) continue;
+            (best, low) = (f, b);
+        }
+        return best;
+    }
+
+    static bool InSpan(Vec2 a, Vec2 b, Vec2 p)
+    {
+        var ab = b - a;
+        var t = Vec2.Dot(p - a, ab) / Math.Max(1e-12, Vec2.Dot(ab, ab));
+        return t >= -1e-6 && t <= 1 + 1e-6;
+    }
+
+    /// <summary>A ring of <paramref name="n"/> corners round a circle (the first on +x), as the chord rule makes one.</summary>
+    static List<Vec2> Ring(Vec2 at, double r, int n) =>
+        [.. Enumerable.Range(0, n).Select(k => new Vec2(at.X + r * Math.Cos(2 * Math.PI * k / n), at.Y + r * Math.Sin(2 * Math.PI * k / n)))];
+
+    /// <summary>The pile's body: its section extruded from its toe to its top, or, with a bell, one solid lofted through its rings (each as many corners as the chord rule gives the bell).</summary>
+    public static Solid? Body(IModelView m, Entity pile)
+    {
+        var (section, _, length, bell) = Spec(m, pile);
+        var level = Level(pile, m);
+        var at = Place.Point(pile);
+        if (bell == null)
+        {
+            var holes = section.Holes();
+            var outline = Place.Placed(section.Outline(), at, pile.Num("rotation"));
+            if (holes.Count == 0) return Prism.ExtrudeFootprint(outline, level.Bottom, length, "pile");
+            IReadOnlyList<Vec3> Up(IEnumerable<Vec2> ring) => Place.Placed(ring, at, pile.Num("rotation")).Select(p => p.At(level.Bottom)).ToList();
+            return Prism.Extrude(Up(section.Outline()), holes.Select(Up).ToList(), new Vec3(0, 0, length), "pile");
+        }
+        var n = Chords.Circle(bell.Diameter / 2);
+        var (rb, rs) = (bell.Diameter / 2, section.Width / 2);
+        var z = level.Bottom;
+        var rings = new List<IReadOnlyList<Vec3>> { Ring(at, rb, n).Select(p => p.At(z)).ToList() };
+        if (bell.Foot > 1e-9) rings.Add(Ring(at, rb, n).Select(p => p.At(z + bell.Foot)).ToList());
+        rings.Add(Ring(at, rs, n).Select(p => p.At(z + bell.Total)).ToList());
+        rings.Add(Ring(at, rs, n).Select(p => p.At(level.Top)).ToList());
+        return Lofts.Rings(rings, "pile");
+    }
+
+    /// <summary>What a pile cuts others with (its footing round its head): its body.</summary>
+    public static Solid? Envelope(Entity pile, IModelView m) => Body(m, pile);
+
+    public static ElementGeometry? Geometry(Entity pile, IModelView m, IServices? services)
+    {
+        var (section, material, _, bell) = Spec(m, pile);
+        if (Body(m, pile) is not { } solid) return new ElementGeometry([], Diagnostics: ["The pile has no body."]);
+        var problems = new List<string>();
+        var parts = CutPriorities.Apply(pile, m, services, [new GeometryPart(pile.Name, Materials.ColorOf(m, material), solid, material, "body")], problems);
+        var at = Place.Point(pile);
+        var rotation = pile.Num("rotation");
+        var footprint = Place.Placed(section.Outline(), at, rotation);
+        var plan = new List<PlanItem> { new("outline", true, footprint) };
+        // A pile's symbol in plan: its outline crossed corner to corner (a round one across its box).
+        var (w, d) = (section.Width / 2, section.Depth / 2);
+        var box = Place.Placed([new Vec2(-w, -d), new Vec2(w, -d), new Vec2(w, d), new Vec2(-w, d)], at, rotation);
+        if (section.Kind == "circle")
+        {
+            var k = Math.Sqrt(0.5);
+            box = Place.Placed([new Vec2(-w * k, -w * k), new Vec2(w * k, -w * k), new Vec2(w * k, w * k), new Vec2(-w * k, w * k)], at, rotation);
+        }
+        plan.Add(new PlanItem("symbol", false, [box[0], box[2]]));
+        plan.Add(new PlanItem("symbol", false, [box[1], box[3]]));
+        if (bell != null) plan.Add(new PlanItem("dashed", true, Chords.Ring(at, bell.Diameter / 2)));
+        return new ElementGeometry(parts, plan, [at], problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>The bell's volume and its side's area, worked out from its sizes (the true cone and cylinder, not their chords).</summary>
+    static (double Volume, double Side) BellOf(PileBell b, double shaft)
+    {
+        var (R, r) = (b.Diameter / 2, shaft / 2);
+        var volume = Math.PI * b.Height / 3 * (R * R + R * r + r * r) + Math.PI * R * R * b.Foot;
+        var slant = Math.Sqrt(b.Height * b.Height + (R - r) * (R - r));
+        return (volume, Math.PI * (R + r) * slant + 2 * Math.PI * R * b.Foot);
+    }
+
+    public static IEnumerable<QuantitySet> Quantities(Entity pile, ElementGeometry? g, IModelView m)
+    {
+        if (g == null || g.Parts.Count == 0) yield break;
+        var (section, _, length, bell) = Spec(m, pile);
+        var shaft = length - (bell?.Total ?? 0);
+        var perimeter = section.Kind == "circle" ? Math.PI * section.Width : Perimeter(section.Outline());
+        var (bellVolume, bellSide) = bell != null ? BellOf(bell, section.Width) : (0, 0);
+        var gross = section.Area * shaft + bellVolume;
+        var net = g.Parts.Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
+        var toe = bell != null ? Math.PI * bell.Diameter * bell.Diameter / 4 : section.Area;
+        yield return new QuantitySet("Qto_PileBaseQuantities",
+        [
+            new("Length", length, "LENGTH"),
+            new("CrossSectionArea", section.Area, "AREA", "Cross section"),
+            new("OuterSurfaceArea", perimeter * shaft + bellSide, "AREA", "Outer surface"),
+            new("GrossSurfaceArea", perimeter * shaft + bellSide + toe, "AREA", "Gross surface"),
+            new("GrossVolume", gross, "VOLUME", "Gross volume"),
+            new("NetVolume", net, "VOLUME", "Net volume"),
+        ]);
+    }
+
+    static double Perimeter(IReadOnlyList<Vec2> ring)
+    {
+        var p = 0.0;
+        for (var i = 0; i < ring.Count; i++) p += (ring[(i + 1) % ring.Count] - ring[i]).Length;
+        return p;
+    }
+
+    /// <summary>A pile's body in IFC: its section (a circle as IfcCircleProfileDef) extruded from its toe; null with a bell (its faces).</summary>
+    public static IfcSweptBody? IfcBody(IModelView m, Entity pile)
+    {
+        if (pile.Class != IfcClass.Pile || StoredBodies.Has(pile)) return null;
+        var (section, _, length, bell) = Spec(m, pile);
+        if (bell != null) return null;
+        var r = pile.Num("rotation") * Math.PI / 180;
+        var level = Level(pile, m);
+        return new IfcSweptBody(section.Sweep(m, Place.Point(pile).At(level.Bottom), new Vec3(Math.Cos(r), Math.Sin(r), 0), Vec3.UnitZ, length, false), [], []);
+    }
+
+    /// <summary>
+    /// The points of a pattern of <paramref name="columns"/> × <paramref name="rows"/> piles, along and across a footing turned
+    /// <paramref name="rotation"/>° at <paramref name="at"/>, <paramref name="along"/> and <paramref name="across"/> apart.
+    /// </summary>
+    public static List<Vec2> Pattern(Vec2 at, double rotation, int columns, int rows, double along, double across)
+    {
+        var local = new List<Vec2>();
+        for (var j = 0; j < rows; j++)
+            for (var i = 0; i < columns; i++)
+                local.Add(new Vec2((i - (columns - 1) / 2.0) * along, (j - (rows - 1) / 2.0) * across));
+        return [.. Place.Placed(local, at, rotation)];
+    }
+
+    /// <summary>A pile of the type at the point, on the storey, under the footing given (or the one over the point), as one entity.</summary>
+    public static Entity Add(IEdit edit, Entity storey, Entity type, Vec2 at, double rotation, Entity? cap, double? topOffset, double? embed)
+    {
+        var attrs = new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation };
+        if (cap != null) attrs[CapKey] = cap.Id;
+        if (topOffset is { } to && to != 0) attrs["topOffset"] = to;
+        if (embed is { } em) attrs[EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
+        var pile = new Entity(edit.NewId(), IfcClass.Pile, type.Name, attrs, type.PredefinedType ?? "BORED");
+        edit.Add(pile);
+        Spatial.Contain(edit, storey.Id, pile.Id);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, pile.Id);
+        return pile;
+    }
+
+    /// <summary>The piles that carry a footing.</summary>
+    public static IEnumerable<Entity> Under(IModelView m, string footingId) => m.OfClass(IfcClass.Pile).Where(p => p.Str(CapKey) == footingId);
+}
+
+/// <summary>Piles without a bell written to IFC as their section extruded (an IfcCircleProfileDef for a round one).</summary>
+sealed class PileIfcBodies : IIfcSweptBodies
+{
+    public IfcSweptBody? BodyOf(IModelView model, Entity element) => Piles.IfcBody(model, element);
+}

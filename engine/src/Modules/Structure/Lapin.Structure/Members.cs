@@ -60,7 +60,9 @@ public static class Columns
     {
         var (section, material, _) = Spec(m, column);
         var built = Built(m, column, services);
-        if (built.Shaped) return Attached(column, m, services, built);
+        // Its capital and drop panel (decision 1019): the shaft stops under them, the column's top where it was.
+        var head = ColumnHeads.Of(m, column);
+        if (built.Shaped) return Attached(column, m, services, built, head);
         if (Envelope(column, m, false) is not { } solid) return new ElementGeometry([], Diagnostics: ["The column has no height."]);
         // At LOD 400 the real section (decision 415); every other reader the light one, with the same box.
         var fine = services?.Get<GeometryOptions>()?.Fine == true;
@@ -78,25 +80,53 @@ public static class Columns
             solid = Prism.Extrude(Up(outlineOf), holes.Select(Up).ToList(), new Vec3(0, 0, Spec(m, column).Height), "column") ?? solid;
         }
         var problems = new List<string>(built.Problems);
-        return Finish(column, m, services, section, material, solid, problems);
+        double? top = null;
+        if (head != null)
+        {
+            var (z, h) = (Place.Elevation(m, column) + column.Num("baseOffset"), Spec(m, column).Height);
+            if (h - head.Height > 0.01 && Prism.ExtrudeFootprint(Place.Placed(ColumnHeads.ShaftOutline(section, head), Place.Point(column), column.Num("rotation")), z, h - head.Height, "column") is { } shaft)
+                (solid, top) = (shaft, z + h);
+            else { problems.Add("The column is not taller than its capital and drop panel: they are left off."); head = null; }
+        }
+        return Finish(column, m, services, section, material, solid, problems, head, top);
     }
 
-    static ElementGeometry Finish(Entity column, IModelView m, IServices? services, Section section, string? material, Solid solid, List<string> problems)
+    static ElementGeometry Finish(Entity column, IModelView m, IServices? services, Section section, string? material, Solid solid, List<string> problems, ColumnHead? head = null, double? top = null)
     {
         var own = new List<GeometryPart> { new(column.Name, Materials.ColorOf(m, material), solid, material, "body") };
-        own.AddRange(LayerParts(column, m, services, section, problems));
+        var plan = new List<PlanItem>();
+        if (head != null && top is { } t)
+            foreach (var (key, name, s, outline) in ColumnHeads.Solids(section, head, Place.Point(column), column.Num("rotation"), t))
+            {
+                own.Add(new GeometryPart(name, Materials.ColorOf(m, material), s, material, key));
+                // Over the plan's cut, drawn as overhead (a drop panel's outline dashed in a floor plan).
+                plan.Add(new PlanItem("overhead", true, outline));
+            }
+        own.AddRange(LayerParts(column, m, services, section, problems, head != null && top is { } t2 ? t2 - head.Height : null));
         var parts = CutPriorities.Apply(column, m, services, own, problems);
         // The walls' and floors' layers reaching into it and set to cut (forum topic 89).
         parts = LayerExtentCuts.Apply(column, m, services, parts, problems);
         var footprint = Place.Placed(section.Outline(), Place.Point(column), column.Num("rotation"));
-        return new ElementGeometry(parts, [new PlanItem("cut", true, footprint)], [Place.Point(column)], problems.Count > 0 ? problems : null) { FineShape = section.HasRealShape };
+        plan.Insert(0, new PlanItem("cut", true, footprint));
+        return new ElementGeometry(parts, plan, [Place.Point(column)], problems.Count > 0 ? problems : null) { FineShape = section.HasRealShape };
+    }
+
+    /// <summary>A solid less what is over <paramref name="z"/> (an attached shaft under its head, a finish layer stopping there), by the boolean library; whole, with a problem, without it.</summary>
+    static Solid? Below(Solid solid, double z, IServices? services, List<string> problems)
+    {
+        if (Measure.Bounds(solid) is not { } b || b.Max.Z <= z + 1e-9) return solid;
+        if (services?.Get<ISolidBooleans>() is not { } booleans) { problems.Add("A column's head over an attached or layered shaft needs the boolean library (manifold), missing here."); return solid; }
+        var box = Prism.ExtrudeFootprint([new Vec2(b.Min.X - 1, b.Min.Y - 1), new Vec2(b.Max.X + 1, b.Min.Y - 1), new Vec2(b.Max.X + 1, b.Max.Y + 1), new Vec2(b.Min.X - 1, b.Max.Y + 1)], z, b.Max.Z - z + 1, "head");
+        if (box == null) return solid;
+        try { return booleans.Difference(solid, [box], solid.Tag); }
+        catch (InvalidOperationException ex) { problems.Add($"The column's shaft could not be cut under its head ({ex.Message})."); return solid; }
     }
 
     /// <summary>
     /// Its finish layers as parts (decision 719): each layer's rings round the core (<see cref="ColumnWraps.Shapes"/>) between the
     /// column's ends as built (attached ends cut them as they cut the core), keyed layer:1, layer:2… outward, in their materials.
     /// </summary>
-    static IEnumerable<GeometryPart> LayerParts(Entity column, IModelView m, IServices? services, Section section, List<string> problems)
+    static IEnumerable<GeometryPart> LayerParts(Entity column, IModelView m, IServices? services, Section section, List<string> problems, double? under = null)
     {
         var layers = Layers(m, column);
         if (layers.Count == 0) yield break;
@@ -109,21 +139,27 @@ public static class Columns
             foreach (var region in shapes[i])
             {
                 var placed = region.Select(r => ColumnWraps.Placed(column, r)).ToList();
-                if (ColumnEnds.Body(built, placed[0], placed.Skip(1).ToList(), services, problems) is { } ring)
+                if (ColumnEnds.Body(built, placed[0], placed.Skip(1).ToList(), services, problems) is { } whole && (under is { } u ? Below(whole, u, services, problems) : whole) is { } ring)
                     yield return new GeometryPart(name, Materials.ColorOf(m, l.Material), ring, l.Material, ColumnLayers.PartKey(i));
             }
         }
     }
 
-    /// <summary>A column whose ends are attached (docs/plan-attach-to.md §3.3): the prism between its ends as built, cut by the cut order as any column.</summary>
-    static ElementGeometry Attached(Entity column, IModelView m, IServices? services, BuiltColumn built)
+    /// <summary>A column whose ends are attached (docs/plan-attach-to.md §3.3): the prism between its ends as built, cut by the cut order as any column; under its head, its shaft cut level where the head starts.</summary>
+    static ElementGeometry Attached(Entity column, IModelView m, IServices? services, BuiltColumn built, ColumnHead? head)
     {
         var problems = new List<string>(built.Problems);
         var fine = services?.Get<GeometryOptions>()?.Fine == true;
         var (outer, holes) = ColumnEnds.Rings(column, built.Section, fine);
         if (ColumnEnds.Body(built, outer, holes, services, problems) is not { } solid)
             return new ElementGeometry([], Diagnostics: [.. problems, "The column has no height."]);
-        return Finish(column, m, services, built.Section, built.Material, solid, problems);
+        double? top = null;
+        if (head != null)
+        {
+            if (built.Height - head.Height > 0.01 && Below(solid, built.Top.Axis - head.Height, services, problems) is { } shaft) (solid, top) = (shaft, built.Top.Axis);
+            else { problems.Add("The column is not taller than its capital and drop panel: they are left off."); head = null; }
+        }
+        return Finish(column, m, services, built.Section, built.Material, solid, problems, head, top);
     }
 
     public static IEnumerable<QuantitySet> Quantities(Entity column, ElementGeometry? g, IModelView m)
@@ -134,13 +170,27 @@ public static class Columns
         var (section, height) = (built.Section, built.Height);
         // The body the views draw has sharp corners: the real section holds RealRatio more (decision 418).
         var net = g.Parts.Where(p => !IsLayer(p.Key)).Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
+        // A head (decision 1019): the shaft under it, the head's own volume worked out from its sizes.
+        var head = g.Parts.Any(p => p.Key is ColumnHeads.CapitalKey or ColumnHeads.DropKey) ? ColumnHeads.Of(m, column) : null;
+        var gross = head != null ? section.Area * (height - head.Height) + ColumnHeads.Volume(section, head) : section.Area * height;
         yield return new QuantitySet("Qto_ColumnBaseQuantities",
         [
             new("Length", height, "LENGTH"),
             new("CrossSectionArea", section.Area, "AREA", "Cross section"),
-            new("GrossVolume", section.Area * height, "VOLUME", "Gross volume"),
+            new("GrossVolume", gross, "VOLUME", "Gross volume"),
             new("NetVolume", net, "VOLUME", "Net volume"),
         ]);
+        if (head != null)
+            foreach (var (key, l, w, h) in new[] { (ColumnHeads.CapitalKey, head.Capital?.Length, head.Capital?.Width, head.Capital?.Height), (ColumnHeads.DropKey, head.Drop?.Length, head.Drop?.Width, head.Drop?.Thickness) })
+            {
+                var mine = g.Parts.Where(p => p.Key == key).ToList();
+                if (mine.Count == 0 || l == null) continue;
+                yield return new QuantitySet("Lapin_ColumnHeadQuantities",
+                [
+                    new("Length", l.Value, "LENGTH"), new("Width", w!.Value, "LENGTH"), new("Height", h!.Value, "LENGTH"),
+                    new("NetVolume", mine.Sum(p => Measure.Volume(p.Solid)), "VOLUME", "Net volume"),
+                ], key, mine[0].Name, mine[0].Material);
+            }
         // Its finish layers (decision 719), each measured from its own parts: thickness, the area it covers, its volume.
         var layers = Layers(m, column);
         for (var i = 0; i < layers.Count; i++)
@@ -455,10 +505,12 @@ sealed class FrameIfcBodies : IIfcSweptBodies
     /// </summary>
     public IfcSweptBody? BodyOf(IModelView m, IServices? services, Entity e)
     {
-        if (services != null && e.Class == IfcClass.Column && e.Attrs["at"] is not null && !StoredBodies.Has(e) && e.Attrs["steelEnds"] is not JsonObject && Columns.Layers(m, e).Count == 0
+        if (services != null && e.Class == IfcClass.Column && e.Attrs["at"] is not null && !StoredBodies.Has(e) && e.Attrs["steelEnds"] is not JsonObject && Columns.Layers(m, e).Count == 0 && ColumnHeads.Of(m, e) == null
             && Columns.Built(m, e, services) is { Shaped: true } built)
             return Clipped(m, services, e, built);
         if (e.Class is not (IfcClass.Column or IfcClass.Beam) || StoredBodies.Has(e) || e.Attrs["steelEnds"] is JsonObject) return null;
+        // A column with a capital or a drop panel (decision 1019): its body is its parts, written as they are built.
+        if (e.Class == IfcClass.Column && ColumnHeads.Of(m, e) != null) return null;
         if (e.Class == IfcClass.Column)
         {
             // With finish layers (decision 719) its body is several solids, written as they are built.

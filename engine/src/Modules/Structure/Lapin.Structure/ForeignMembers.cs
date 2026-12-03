@@ -23,11 +23,12 @@ namespace Lapin.Structure;
 /// </summary>
 public sealed class ForeignMembers : IIfcRecognizer
 {
-    public bool Takes(string ifcClass) => ifcClass is IfcClass.Column or IfcClass.Beam or "IfcMember" or IfcClass.Footing;
+    public bool Takes(string ifcClass) => ifcClass is IfcClass.Column or IfcClass.Beam or "IfcMember" or IfcClass.Footing or IfcClass.Pile;
 
     public string? Recognize(IEdit edit, ForeignElement e, RecognitionContext ctx) => e.IfcClass switch
     {
-        IfcClass.Column => Column(edit, e, ctx),
+        IfcClass.Column => Headed(edit, e, ctx) ?? (Stacked(e) ? null : Column(edit, e, ctx)),
+        IfcClass.Pile => Pile(edit, e, ctx),
         IfcClass.Beam or "IfcMember" => Beam(edit, e, ctx),
         IfcClass.Footing => Footing(edit, e, ctx),
         _ => null,
@@ -338,12 +339,117 @@ public sealed class ForeignMembers : IIfcRecognizer
         var step = new PadStep(Round(r.Width), Round(r.Depth), height);
         var type = Sized(edit, ctx, e, $"pad:{step.Length}:{step.Width}:{step.Height}:{bottom}", $"PF {step.Length * 100:0}×{step.Width * 100:0}",
             name => PadFootings.CreateType(edit, name, [step], bottom, e.Material ?? "Reinforced concrete"));
-        var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["at"] = Place.Json2(r.Centre), ["rotation"] = Math.Round(r.RotationDeg, 3), [PadFootings.FollowKey] = false }, "PAD_FOOTING");
+        // A pile cap stays one (decision 1018): a pad footing of one step, PILE_CAP as the file has it.
+        var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["at"] = Place.Json2(r.Centre), ["rotation"] = Math.Round(r.RotationDeg, 3), [PadFootings.FollowKey] = false }, e.PredefinedType == "PILE_CAP" ? "PILE_CAP" : "PAD_FOOTING");
         edit.Add(footing);
         Spatial.Contain(edit, storey.Id, footing.Id);
         edit.Relate(IfcClass.RelDefinesByType, type.Id, footing.Id);
         ctx.Made.Add(footing.Id);
         return footing.Id;
+    }
+
+    /// <summary>
+    /// A pile (decision 1018): one vertical prism, round, square, rectangular or a regular polygon, its top where the file has it
+    /// (its storey's elevation plus its offset; it carries no footing of Lapin's, an import reproduces the file), its kind the
+    /// file's PredefinedType (BORED when it says none). The piles of one file type share a native type while their section and
+    /// length are the same. A pile with a bell (not a prism) stays a reference.
+    /// </summary>
+    string? Pile(IEdit edit, ForeignElement e, RecognitionContext ctx)
+    {
+        if (!One(e, ctx, p => p.Vertical, "a pile whose body is not one vertical prism", out var prism)) return null;
+        if (prism.Holes.Count > 0 && !ctx.OutlineSections) { ctx.Skip("a pile with holes in its section"); return null; }
+        if (ColumnSection(Footprints.Plan(prism.Outer)) is not { } read) { ctx.Skip("a pile whose section is not a rectangle, a regular polygon or a circle"); return null; }
+        var (section, at, rotation) = read;
+        var storey = edit.Model.Get(e.StoreyId);
+        if (storey == null) { ctx.Skip("a pile without a storey"); return null; }
+        var length = Round(prism.Height);
+        var kind = e.PredefinedType is { } k && Piles.Kinds.Contains(k) ? k : "BORED";
+        var turned = section.Kind == "rectangle" ? Section.Rectangle(section.Depth, section.Width) : null;
+        var type = Type(edit, ctx, IfcClass.PileType, e, $"pile:{KeyOf(section)}:{length}:{kind}:{e.Material}", Piles.AutoName(section, length), section.Label,
+            name => Piles.CreateType(edit, name, section, length, kind, null, null, e.Material ?? "Reinforced concrete"),
+            t => Section.From(t.Attrs["section"]) is var ts && (Same(ts, section) || turned != null && Same(ts, turned)));
+        if (turned != null && !Same(Section.From(type.Attrs["section"]), section)) rotation = Math.Round(((rotation + 90) % 360 + 360) % 360, 3);
+        var attrs = new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation };
+        var topOffset = Math.Round(prism.TopZ - storey.Num("elevation"), 6);
+        if (Math.Abs(topOffset) > 1e-6) attrs["topOffset"] = topOffset;
+        if (Math.Abs(type.Num("length", 12) - length) > 1e-6) attrs["length"] = length;
+        var pile = new Entity(e.GlobalId, IfcClass.Pile, e.Name ?? type.Name, attrs, kind);
+        edit.Add(pile);
+        Spatial.Contain(edit, storey.Id, pile.Id);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, pile.Id);
+        ctx.Made.Add(pile.Id);
+        return pile.Id;
+    }
+
+    /// <summary>Whether a column's body is extruded prisms stacked one on another (a shaft with a capital or a drop panel Lapin could not read): no one prism of it is the column.</summary>
+    static bool Stacked(ForeignElement e)
+    {
+        var vs = e.Prisms.Where(p => p.Source != "brep").ToList();
+        return vs.Count > 1 && vs.All(p => p.Vertical) && e.Prisms.All(p => p.Source != "brep")
+            && vs.OrderBy(p => p.BaseZ).Zip(vs.OrderBy(p => p.BaseZ).Skip(1)).All(x => Math.Abs(x.Second.BaseZ - x.First.TopZ) <= 1e-3);
+    }
+
+    /// <summary>
+    /// A column with a head (decision 1019): its body two or three vertical extrusions stacked, the lowest its shaft (a section
+    /// Lapin has), the others rectangles (a stepped capital may be round on a round shaft) centred on it and square to it (a
+    /// round shaft's turn is theirs): the top one its drop panel, the one between its stepped capital. A flared capital is no
+    /// prism: such a column stays a reference. Null when the body is not that (the plain column's reading goes on).
+    /// </summary>
+    string? Headed(IEdit edit, ForeignElement e, RecognitionContext ctx)
+    {
+        if (!Stacked(e)) return null;
+        var vs = e.Prisms.OrderBy(p => p.BaseZ).ToList();
+        if (vs.Count > 3) { ctx.Skip("a column of more than three stacked bodies"); return null; }
+        if (vs.Any(p => p.Holes.Count > 0)) { ctx.Skip("a column with holes in its section"); return null; }
+        if (ColumnSection(Footprints.Plan(vs[0].Outer)) is not { } shaftRead || !ColumnHeads.Takes(shaftRead.Section)) { ctx.Skip("a column with a head whose shaft is not a rectangle, a regular polygon or a circle"); return null; }
+        var (section, at, rotation) = shaftRead;
+        // Each block over the shaft in the shaft's own frame: its sizes along the shaft's x and y.
+        (double L, double W, bool Round)? Block(ShapePrism p)
+        {
+            var plan = Footprints.Plan(p.Outer);
+            if (section.Kind == "circle" && p != vs[^1] && Footprints.Circle(plan) is { } c && (c.Centre - at).Length <= 1e-3) return (Round(c.Diameter), Round(c.Diameter), true);
+            if (Footprints.Rectangle(plan) is not { } r || (r.Centre - at).Length > 1e-3) return null;
+            var turn = ((r.RotationDeg - rotation) % 90 + 90) % 90;
+            if (section.Kind == "circle" && p == vs[1]) { rotation = Math.Round(r.RotationDeg, 3); turn = 0; }
+            if (Math.Min(turn, 90 - turn) > 0.05) return null;
+            var quarter = (int)Math.Round((((r.RotationDeg - rotation) % 360 + 360) % 360) / 90) % 2 == 1;
+            return quarter ? (Round(r.Depth), Round(r.Width), false) : (Round(r.Width), Round(r.Depth), false);
+        }
+        var blocks = vs.Skip(1).Select(Block).ToList();
+        if (blocks.Any(b => b == null)) { ctx.Skip("a column whose head is not centred rectangles on its shaft"); return null; }
+        var drop = blocks[^1]!.Value;
+        if (drop.Round) { ctx.Skip("a column whose drop panel is round"); return null; }
+        var head = new JsonObject { [ColumnHeads.DropKey] = new DropPanel(drop.L, drop.W, Round(vs[^1].Height)).ToJson() };
+        if (blocks.Count == 2 && blocks[0] is { } cap)
+            head[ColumnHeads.CapitalKey] = new ColumnCapital("stepped", cap.L, cap.W, Round(vs[1].Height)).ToJson();
+        var attrsOfType = new JsonObject();
+        try { ColumnHeads.Apply(attrsOfType, head, section); }
+        catch (CommandException) { ctx.Skip("a column whose head is smaller than its shaft"); return null; }
+        var storey = edit.Model.Get(e.StoreyId);
+        if (storey == null) { ctx.Skip("a column without a storey"); return null; }
+        var height = Round(vs[^1].TopZ - vs[0].BaseZ);
+        var headKey = attrsOfType.ToJsonString();
+        var wanted = ColumnHeads.Read(new Entity("probe", IfcClass.ColumnType, "", (JsonObject)attrsOfType.DeepClone()));
+        var type = Type(edit, ctx, IfcClass.ColumnType, e, $"column:{KeyOf(section)}:{height}:{headKey}:{e.Material}", $"Column {section.Label} with head", section.Label + " " + headKey,
+            name =>
+            {
+                var t = Columns.CreateType(edit, name, section, height, e.Material ?? "Reinforced concrete");
+                var ta = t.CloneAttrs();
+                foreach (var (k, v) in attrsOfType) ta[k] = v?.DeepClone();
+                edit.Replace(t.With(attrs: ta));
+                return edit.Model.Get(t.Id)!;
+            },
+            t => Same(Section.From(t.Attrs["section"]), section) && ColumnHeads.Read(t) == wanted);
+        var attrs = new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation };
+        var baseOffset = Math.Round(vs[0].BaseZ - storey.Num("elevation"), 6);
+        if (Math.Abs(baseOffset) > 1e-6) attrs["baseOffset"] = baseOffset;
+        if (Math.Abs((type.NumOrNull("height") ?? 0) - height) > 1e-6) attrs["height"] = height;
+        var column = new Entity(e.GlobalId, IfcClass.Column, e.Name ?? type.Name, attrs, "COLUMN");
+        edit.Add(column);
+        Spatial.Contain(edit, storey.Id, column.Id);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, column.Id);
+        ctx.Made.Add(column.Id);
+        return column.Id;
     }
 
     /// <summary>The key of the element's file type among the types this import made, when it has one.</summary>

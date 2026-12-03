@@ -5,7 +5,7 @@ using Lapin.Platform;
 
 namespace Lapin.Structure;
 
-/// <summary>Structure: columns, beams, strip and pad foundations.</summary>
+/// <summary>Structure: columns (with capitals and drop panels), beams, strip and pad foundations, piles and pile caps.</summary>
 public sealed class StructureModule : ILapinModule
 {
     public string Id => "structure";
@@ -27,22 +27,32 @@ public sealed class StructureModule : ILapinModule
         r.Class(new(IfcClass.BeamType, "Beam type", [], "#a8a8a8", Kind: "type"));
         r.Class(new(IfcClass.Footing, "Footing", [new("offset", "Offset from level", "length"), new("rotation", "Rotation", "angle"), new(PathCurve.Key, "Arc rise (strip)", "length"), priority], "#a8a8a8"));
         r.Class(new(IfcClass.FootingType, "Footing type", [new("bottom", "Bottom level", "length")], "#a8a8a8", Kind: "type"));
+        // Piles (decision 1018): their top under the footing they carry, else their storey's elevation plus their offset.
+        r.Class(new(IfcClass.Pile, "Pile", [new("topOffset", "Top offset (no footing)", "length"), new("length", "Length (own)", "length", Min: 0.1), new(Piles.EmbedKey, "Into the footing", "length", Min: 0), new("rotation", "Rotation", "angle")], "#a8a8a8"));
+        r.Class(new(IfcClass.PileType, "Pile type", [new("length", "Length", "length", Min: 0.1)], "#a8a8a8", Kind: "type"));
 
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IElementFaces>(new StructureFaces());
         r.Service<IIfcSweptBodies>(new FootingIfcBodies());
         r.Service<IIfcSweptBodies>(new FrameIfcBodies());
+        r.Service<IIfcSweptBodies>(new PileIfcBodies());
+        // The configurators' previews (decision 529): a pile type, a column type with its capital and drop panel.
+        r.Service<ITypePreview>(new PileTypePreview());
+        r.Service<ITypePreview>(new ColumnTypePreview());
         // A column's top and bottom attached to bodies (docs/plan-attach-to.md, stage A2).
         r.Service<IAttachable>(new ColumnAttach());
         r.Service<IProjectUpgrade>(new CatalogueSectionUpgrade());
         r.Geometry(IfcClass.Column, Columns.Geometry);
         r.Geometry(IfcClass.Beam, Beams.Geometry);
+        r.Geometry(IfcClass.Pile, Piles.Geometry);
         r.Geometry(IfcClass.Footing, (f, m, s) => IsPad(m, f) ? PadFootings.Geometry(f, m, s) : StripFootings.Geometry(f, m, s));
         r.Quantities(IfcClass.Column, Columns.Quantities);
         r.Quantities(IfcClass.Beam, Beams.Quantities);
+        r.Quantities(IfcClass.Pile, Piles.Quantities);
         r.Quantities(IfcClass.Footing, (f, g, m) => IsPad(m, f) ? PadFootings.Quantities(f, g, m) : StripFootings.Quantities(f, g, m));
 
-        // Cut priorities (the old Lapin's): footing 95, column 90, beam 80.
+        // Cut priorities (the old Lapin's): footing 95, column 90, beam 80; a pile 96, so its head stays whole in the footing it carries.
+        r.Cutter(IfcClass.Pile, 96, Piles.Envelope);
         r.Cutter(IfcClass.Footing, 95, (f, m) => IsPad(m, f) ? PadFootings.Envelope(f, m) : StripFootings.Envelope(f, m));
         r.Cutter(IfcClass.Column, 90, Columns.Envelope);
         r.Cutter(IfcClass.Beam, 80, Beams.Envelope);
@@ -65,6 +75,15 @@ public sealed class StructureModule : ILapinModule
                 var attrs = type.CloneAttrs();
                 attrs[ColumnLayers.Key] = ColumnLayers.Write(layers);
                 ctx.Replace(type.With(attrs: attrs));
+                type = ctx.Model.Get(type.Id)!;
+            }
+            // Its capital and drop panel (decision 1019).
+            if (a.ContainsKey(ColumnHeads.CapitalKey) || a.ContainsKey(ColumnHeads.DropKey))
+            {
+                var attrs = type.CloneAttrs();
+                ColumnHeads.Apply(attrs, a, cs);
+                ctx.Replace(type.With(attrs: attrs));
+                type = ctx.Model.Get(type.Id)!;
             }
             return NewTypeArgs.Made(ctx, type, given);
         });
@@ -327,15 +346,135 @@ public sealed class StructureModule : ILapinModule
                 var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
                 var fits = (e.Class, type.Class) switch
                 {
-                    (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) => true,
-                    (IfcClass.Footing, IfcClass.FootingType) => (e.PredefinedType == "PAD_FOOTING") == PadFootings.IsPad(type),
+                    (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) or (IfcClass.Pile, IfcClass.PileType) => true,
+                    // A pad (or a pile cap, decision 1018) stands at a point, a strip along an axis.
+                    (IfcClass.Footing, IfcClass.FootingType) => (e.Attrs["at"] != null) == PadFootings.IsPad(type),
                     _ => false,
                 };
                 if (!fits) throw new CommandException($"„{type.Name}” is not a type for „{e.Name}”.");
                 if (e.Class == IfcClass.Footing && StripFootings.IsStrip(type)) StripFootings.SetType(ctx, e, type);
                 else ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
+                // A pile is of its type's kind (BORED, DRIVEN…).
+                if (e.Class == IfcClass.Pile && type.PredefinedType is { } kind && ctx.Model.Get(e.Id) is { } p && p.PredefinedType != kind) ctx.Replace(p.With(predefinedType: kind));
             }
             return null;
+        });
+
+        // ------------------------------------------------------------ piles and pile caps (decision 1018)
+        r.Command("createPileType", "New pile type", (ctx, a) =>
+        {
+            var given = NewTypeArgs.Read(a, IfcClass.PileType);
+            var ps = a["section"] == null && a["profile"] == null ? Section.Circle(0.6) : Section.FromArgs(ctx, a, out var pm);
+            var length = Json.Number(a["length"]) ?? 12;
+            var type = Piles.CreateType(ctx, (string?)a["name"], ps, length, (string?)a["predefinedType"], (string?)a[Piles.ConstructionKey] ?? (ps.IsProfile ? "PREFAB_STEEL" : "CAST_IN_PLACE"),
+                PileBell.From(a[Piles.BellKey]), StructureTypes.MaterialOr((string?)a["material"], ps.IsProfile ? "Steel" : "Reinforced concrete"));
+            return NewTypeArgs.Made(ctx, type, given);
+        });
+
+        // A pile at a point: under the footing given (capId), else the one over the point, else hanging from its storey (topOffset).
+        r.Command("addPile", "Pile", (ctx, a) =>
+        {
+            var storey = Place.Storey(ctx, a);
+            var type = Place.TypeFor(ctx, a, IfcClass.PileType, () => Piles.DefaultType(ctx));
+            var at = Place.P(a, "x", "y");
+            var cap = (string?)a["capId"] is { Length: > 0 } capId
+                ? ctx.Model.Get(capId) is { Class: IfcClass.Footing } f ? f : throw new CommandException("There is no such footing.")
+                : a["capId"] is null && a.ContainsKey("capId") ? null : Piles.FootingOver(ctx.Model, at);
+            var p = Piles.Add(ctx, storey, type, at, Json.Number(a["rotation"]) ?? cap?.Num("rotation") ?? 0, cap, Json.Number(a["topOffset"]), Json.Number(a[Piles.EmbedKey]));
+            return new JsonObject { ["id"] = p.Id };
+        });
+
+        // A pile moved or turned, its offset, its own length, how far it goes into its footing, or its footing changed (capId null: none).
+        r.Command("updatePile", "Change pile", (ctx, a) =>
+        {
+            var p = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.Pile);
+            var attrs = p.CloneAttrs();
+            var at = Place.Point(p);
+            if (a["x"] != null || a["y"] != null) attrs["at"] = Place.Json2(new Vec2(Json.Number(a["x"]) ?? at.X, Json.Number(a["y"]) ?? at.Y));
+            if (Json.Number(a["rotation"]) is { } rot) attrs["rotation"] = rot;
+            if (Json.Number(a["topOffset"]) is { } to) attrs["topOffset"] = to;
+            if (a.ContainsKey("length")) { if (Json.Number(a["length"]) is { } l) attrs["length"] = l > 0 ? l : throw new CommandException("A pile's length must be positive."); else attrs.Remove("length"); }
+            if (Json.Number(a[Piles.EmbedKey]) is { } em) attrs[Piles.EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
+            if (a.ContainsKey("capId"))
+            {
+                if ((string?)a["capId"] is { Length: > 0 } capId)
+                    attrs[Piles.CapKey] = ctx.Model.Get(capId) is { Class: IfcClass.Footing } ? capId : throw new CommandException("There is no such footing.");
+                else attrs.Remove(Piles.CapKey);
+            }
+            ctx.Replace(p.With(attrs: attrs));
+            return null;
+        });
+
+        // Piles under footings: each footing given (a pad or a pile cap) gets a pattern of columns × rows piles under its lowest step,
+        // `edge` from its sides (default: half the pile and 150 mm), unless piles carry it already; in the footing's storey.
+        r.Command("pilesUnderFootings", "Piles under footings", (ctx, a) =>
+        {
+            var m = ctx.Model;
+            var footings = Args.Ids(a).Select(m.Get).OfType<Entity>().Where(e => e.Class == IfcClass.Footing && Place.TypeOf(m, e.Id) is { } t && PadFootings.IsPad(t)).ToList();
+            if (footings.Count == 0) throw new CommandException("Select the pad footings or pile caps to put piles under.");
+            var type = Place.TypeFor(ctx, a, IfcClass.PileType, () => Piles.DefaultType(ctx));
+            var (cols, rows) = ((int)(Json.Number(a["columns"]) ?? 1), (int)(Json.Number(a["rows"]) ?? 1));
+            if (cols is < 1 or > 20 || rows is < 1 or > 20) throw new CommandException("A footing takes 1 to 20 piles each way.");
+            var ids = new JsonArray();
+            foreach (var f in footings)
+            {
+                if (Piles.Under(m, f.Id).Any()) continue;
+                var step = PadFootings.Steps(Place.TypeOf(m, f.Id)!)[0];
+                var section = Section.From(type.Attrs["section"]) ?? Section.Circle(0.6);
+                var edge = Json.Number(a["edge"]) ?? Math.Max(section.Width, section.Depth) / 2 + 0.15;
+                var along = cols > 1 ? (step.Length - 2 * edge) / (cols - 1) : 0;
+                var across = rows > 1 ? (step.Width - 2 * edge) / (rows - 1) : 0;
+                if (cols > 1 && along < Math.Max(section.Width, section.Depth) || rows > 1 && across < Math.Max(section.Width, section.Depth))
+                    throw new CommandException($"„{f.Name}” is too small for {cols} × {rows} piles {edge * 1000:0} mm from its edges.");
+                var storey = Spatial.StoreyOf(m, f.Id) ?? throw new CommandException("The footing has no storey.");
+                foreach (var p in Piles.Pattern(Place.Point(f), f.Num("rotation"), cols, rows, along, across))
+                    ids.Add((JsonNode)Piles.Add(ctx, storey, type, p, f.Num("rotation"), f, null, Json.Number(a[Piles.EmbedKey])).Id);
+            }
+            if (ids.Count == 0) throw new CommandException("Every footing given has piles under it already.");
+            return new JsonObject { ["ids"] = ids };
+        });
+
+        // A pile cap (an IfcFooting PILE_CAP, one step) on columns × rows piles `spacing` apart (default three piles' widths), `edge`
+        // from its sides, `depth` deep (0.8 m), its top on the storey's elevation plus `top` (0), or on the base of a column over it as
+        // a pad's (decision 507); its piles follow it. One step to undo.
+        r.Command("addPileCap", "Pile cap", (ctx, a) =>
+        {
+            var storey = Place.Storey(ctx, a);
+            var type = Place.TypeFor(ctx, a, IfcClass.PileType, () => Piles.DefaultType(ctx));
+            var section = Section.From(type.Attrs["section"]) ?? Section.Circle(0.6);
+            var size = Math.Max(section.Width, section.Depth);
+            var (cols, rows) = ((int)(Json.Number(a["columns"]) ?? 2), (int)(Json.Number(a["rows"]) ?? 2));
+            if (cols is < 1 or > 20 || rows is < 1 or > 20) throw new CommandException("A pile cap takes 1 to 20 piles each way.");
+            var spacing = Json.Number(a["spacing"]) ?? 3 * size;
+            var edge = Json.Number(a["edge"]) ?? size / 2 + 0.15;
+            var depth = Json.Number(a["depth"]) ?? 0.8;
+            if (!(spacing >= size && edge >= size / 2 && depth > 0)) throw new CommandException("Piles stand at least their width apart, their axes at least half of it in from the cap's sides, and a cap has a depth.");
+            var (length, width) = ((cols - 1) * spacing + 2 * edge, (rows - 1) * spacing + 2 * edge);
+            var bottom = Json.Number(a["top"]) ?? 0;
+            bottom -= depth;
+            var capType = (string?)a["capTypeId"] is { } ct ? ctx.Model.Get(ct) is { Class: IfcClass.FootingType } t && PadFootings.IsPad(t) ? t : throw new CommandException("There is no such pad footing type.")
+                : ctx.Model.OfClass(IfcClass.FootingType).FirstOrDefault(t => t.PredefinedType == "PILE_CAP" && PadFootings.IsPad(t) && PadFootings.Steps(t) is [var s] && Math.Abs(s.Length - length) < 1e-6 && Math.Abs(s.Width - width) < 1e-6 && Math.Abs(s.Height - depth) < 1e-6 && Math.Abs(t.Num("bottom") - bottom) < 1e-6)
+                  ?? PileCapType(ctx, length, width, depth, bottom, StructureTypes.MaterialOr((string?)a["material"], "Reinforced concrete"));
+            var at = Place.P(a, "x", "y");
+            var rotation = Json.Number(a["rotation"]) ?? 0;
+            var cap = new Entity(ctx.NewId(), IfcClass.Footing, capType.Name, new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation }, "PILE_CAP");
+            ctx.Add(cap);
+            Spatial.Contain(ctx, storey.Id, cap.Id);
+            ctx.Relate(IfcClass.RelDefinesByType, capType.Id, cap.Id);
+            var piles = new JsonArray();
+            foreach (var p in Piles.Pattern(at, rotation, cols, rows, spacing, spacing))
+                piles.Add((JsonNode)Piles.Add(ctx, storey, type, p, rotation, cap, null, Json.Number(a[Piles.EmbedKey])).Id);
+            return new JsonObject { ["id"] = cap.Id, ["piles"] = piles };
+        });
+
+        // A pile's level as the properties panel shows it: top and toe (absolute), the rule, the footing it carries.
+        r.Query("pileLevel", (q, a) =>
+        {
+            if (q.Model.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Pile } pile) return null;
+            var level = Piles.Level(pile, q.Model);
+            var o = new JsonObject { ["top"] = level.Top, ["bottom"] = level.Bottom, ["rule"] = level.Rule, ["length"] = Piles.Spec(q.Model, pile).Length };
+            if (level.Cap is { } c) o["cap"] = new JsonObject { ["id"] = c.Id, ["name"] = c.Name };
+            return o;
         });
 
         r.Catalog("defaults", new JsonObject
@@ -344,6 +483,14 @@ public sealed class StructureModule : ILapinModule
             ["beam"] = Section.Rectangle(0.25, 0.4).ToJson(),
         });
         r.Catalog("profiles", new JsonArray(Section.Catalogue.Values.Select(p => (JsonNode)p.ToJson()).ToArray()));
+    }
+
+    /// <summary>A pile cap's type: one step, PILE_CAP, named after its size.</summary>
+    static Entity PileCapType(ICommandContext ctx, double length, double width, double depth, double bottom, string material)
+    {
+        var t = PadFootings.CreateType(ctx, $"PC {length * 100:0}×{width * 100:0}×{depth * 100:0}", [new PadStep(length, width, depth)], bottom, material);
+        ctx.Replace(t.With(predefinedType: "PILE_CAP"));
+        return ctx.Model.Get(t.Id)!;
     }
 
     static bool IsPad(IModelView m, Entity footing) => footing.PredefinedType == "PAD_FOOTING" || Place.TypeOf(m, footing.Id) is { } t && PadFootings.IsPad(t);
@@ -360,6 +507,7 @@ sealed class Levels : IStoreyLevels
     {
         IfcClass.Column => [("baseOffset", false)],
         IfcClass.Beam => [("topOffset", true)],
+        IfcClass.Pile => [("topOffset", false)],
         _ => [],
     };
 }

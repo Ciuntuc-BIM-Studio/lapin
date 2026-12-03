@@ -25,6 +25,8 @@ public static class IfcClass
     public const string BeamType = "IfcBeamType";
     public const string Footing = "IfcFooting";
     public const string FootingType = "IfcFootingType";
+    public const string Pile = "IfcPile";
+    public const string PileType = "IfcPileType";
     public const string OpeningElement = "IfcOpeningElement";
     public const string Door = "IfcDoor";
     public const string DoorType = "IfcDoorType";
