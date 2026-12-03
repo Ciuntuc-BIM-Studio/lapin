@@ -12,10 +12,10 @@ neither ships it nor needs it, and this script imports it only when it runs::
 
 In Lapin's Script panel choose that environment's Python in Preferences → Python, open this file and Run it.
 
-1. The rooms of the storey (the selected rooms, else every room of the ground floor) and its walls become topologicpy
-   Cells (``lapin.to_topologic``, from the engine's exact faces), joined in one CellComplex: where a room meets a wall the
-   two share a face. Two rooms are neighbours when they share a face, or a wall between them does. Each room's
-   neighbours are printed, with the walls between them.
+1. The rooms of the storey (the selected rooms, else every room of the ground floor): each room's neighbours, with the
+   walls between them (``lapin.room_adjacency``, from the engine's exact faces, without topologicpy); then the rooms and
+   the walls as topologicpy Cells joined in one CellComplex (``lapin.to_topologic``), where a room meets a wall the two
+   share a face, for what topologicpy does beyond.
 2. A prism made by topologicpy (an L-shaped CellComplex of two cells, its dictionary naming it) goes into Lapin beside
    the rooms as one element with a part per cell (``lapin.from_topologic``). Its GlobalId is made from a name, so running
    the script again updates the same element rather than adding another.
@@ -43,62 +43,11 @@ def rooms_and_walls(storey_name: str | None):
     return storey, rooms, walls
 
 
-def neighbours(rooms, walls) -> dict[str, list[tuple[str, list[str]]]]:
-    """Each room's neighbouring rooms, and the walls between each two (none: they touch). A room and a wall are adjacent
-    in the CellComplex when they share a face; two rooms are neighbours through a wall when their faces on it lie on its
-    two sides, one across from the other (two rooms along the same side of a long wall are not)."""
-    from topologicpy.Dictionary import Dictionary
-    from topologicpy.Face import Face
-    from topologicpy.Topology import Topology
-    from topologicpy.Vertex import Vertex
-
+def complex_of(rooms, walls):
+    """The rooms and walls as one topologicpy CellComplex: how many cells, and how many pairs share a face."""
     cc = lapin.to_topologic([*rooms, *walls], kind="cellcomplex")
-    adjacency = lapin.topologic_adjacency(cc)
-    cells = {}
-    for c in Topology.Cells(cc):
-        d = Topology.Dictionary(c)
-        gid = (d if isinstance(d, dict) else Dictionary.PythonDictionary(d)).get("IFC_global_id")
-        if gid:
-            cells[gid] = c
-
-    def faces_on(room, wall):
-        out = []
-        for f in Topology.SharedFaces(cells[room], cells[wall], silent=True) or []:
-            n = Face.Normal(f)
-            out.append((n, [Vertex.Coordinates(v) for v in Topology.Vertices(f)]))
-        return out
-
-    def across(a, b) -> bool:
-        """Two faces parallel, on planes apart, overlapping when one is seen through the other."""
-        (n, pa), (m, pb) = a, b
-        if abs(sum(x * y for x, y in zip(n, m))) < 0.99:
-            return False
-        if abs(sum((q - p) * x for p, q, x in zip(pa[0], pb[0], n))) < 0.001:
-            return False  # the same plane: the same side of the wall
-        ref = (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0)
-        u = [n[1] * ref[2] - n[2] * ref[1], n[2] * ref[0] - n[0] * ref[2], n[0] * ref[1] - n[1] * ref[0]]
-        v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]
-        span = lambda pts, axis: (min(sum(p[i] * axis[i] for i in range(3)) for p in pts), max(sum(p[i] * axis[i] for i in range(3)) for p in pts))  # noqa: E731
-        overlap = 1.0
-        for axis in (u, v):
-            (a0, a1), (b0, b1) = span(pa, axis), span(pb, axis)
-            overlap *= max(0.0, min(a1, b1) - max(a0, b0))
-        return overlap > 0.01  # m²
-
-    room_ids = {r.id for r in rooms}
-    out: dict[str, list[tuple[str, list[str]]]] = {}
-    for r in rooms:
-        near: dict[str, list[str]] = {}
-        for other in adjacency.get(r.id, []):
-            if other in room_ids:
-                near.setdefault(other, [])
-                continue
-            mine = faces_on(r.id, other)
-            for beyond in adjacency.get(other, []):
-                if beyond in room_ids and beyond != r.id and any(across(a, b) for a in mine for b in faces_on(beyond, other)):
-                    near.setdefault(beyond, []).append(other)
-        out[r.id] = sorted(near.items())
-    return out
+    pairs = sum(len(v) for v in lapin.topologic_adjacency(cc).values()) // 2
+    return cc, pairs
 
 
 def prism(at: tuple[float, float, float]):
@@ -135,10 +84,16 @@ def main() -> None:
     storey, rooms, walls = rooms_and_walls(args.storey)
     print(f"{storey.name}: {len(rooms)} rooms, {len(walls)} walls")
     if len(rooms) >= 2:
-        names = {e.id: e.name for e in [*rooms, *walls]}
-        for room, near in neighbours(rooms, walls).items():
-            said = ", ".join(f"{names[o]}" + (f" (through {', '.join(names[w] for w in ws)})" if ws else " (touching)") for o, ws in near)
+        # The neighbours, through what: lapinbim alone (lapin.room_adjacency reads the exact faces; no topologicpy).
+        adjacency = lapin.room_adjacency(rooms)
+        names = {e.id: e.name for e in lapin.model}
+        for room, near in adjacency.items():
+            said = ", ".join(names.get(n["room"], n["room"]) + (f" (through {', '.join(names.get(w, w) for w in n['through'])})" if n["through"] else " (touching)")
+                             + ("" if n["direction"] == "horizontal" else f", {n['direction']}") for n in near)
             print(f"  {names[room]}: {said or 'no neighbour'}")
+        # The same rooms and their walls in topologicpy, for what it does beyond (graphs, energy, its own analysis).
+        _, pairs = complex_of(rooms, walls)
+        print(f"  In topologicpy: a CellComplex of {len(rooms) + len(walls)} cells, {pairs} pairs sharing a face.")
     else:
         print("  Fewer than two rooms: nothing to compare (Architecture → Room places one with a click).")
 

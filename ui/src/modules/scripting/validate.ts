@@ -21,7 +21,7 @@ const BUILTIN_NS = new Set([
   'model', 'ui', 'execute', 'query', 'undo', 'redo', 'save', 'info', 'batch', 'step',
   'selection', 'selected', 'on', 'quantities', 'snapshot', 'state', 'catalogue', 'call',
   'create_body', 'set_body', 'global_id', 'measure_value', 'client', 'close',
-  'bodies', 'from_topologic', 'to_topologic', 'topologic_adjacency', 'export_mesh',
+  'bodies', 'from_topologic', 'to_topologic', 'topologic_adjacency', 'room_adjacency', 'export_mesh',
 ]);
 
 interface CommandEntry {
