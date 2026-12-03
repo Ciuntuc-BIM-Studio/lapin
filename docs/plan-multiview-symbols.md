@@ -138,3 +138,16 @@ A type's `picture` slot (a project picture, as entourage picture kinds) with a h
 4. **An RCP slot?** Recommended: yes in stage 2 (light fittings, ceiling fans). Today RCPs draw no furniture symbols.
 5. **Symbols with live text in elevations** (a tag inside the symbol)? Recommended: drawn as linework only in stage 1, as the plan slot does. Texts follow when the silhouette path carries `DText`.
 6. **Parts: slots on the Part's def or on each set of values?** Recommended: on the def. Values change the body, not the symbols, as with furniture.
+
+## 12. The requester's answers (forum topic 350, 03.12.2026)
+
+Leo9idas agreed with the six recommendations, with these additions, taken into the stages:
+
+1. **Elevation symbols per LOD:** one per side for now, but the data keeps a level key so elevation LODs can come later without a redesign. Views at LOD 350 or 400 use the LOD 300 symbol (the nearest coarser one), as the plan rule already does.
+2. **Left side:** mirroring stays the default, never a limit. The slot list leaves room for an explicit left (and any side) symbol when an asymmetric object needs one.
+3. **Sections:** the body is cut and the symbol shows only what is seen beyond the plane, as recommended. A section symbol stays optional; with none, the body is drawn.
+4. **RCP slot:** yes, in stage 2.
+5. **Text in elevation symbols:** linework in stage 1; live text, formulas and tables, as plan symbols have them, wanted in a later stage.
+6. **Parts:** symbols on the Part's definition, optional; the body stays the default. When instance values change the body much, how a symbol follows (scaled to the body's box, or one per value set) is to be decided in stage 2.
+
+General principle, adopted: custom representations are available when needed, never mandatory for an object or a view. The end point is one container of representations (plan, elevation and section, 3D, pictures) on any type, not separate fields per family; it is the foundation for multi-view DXF blocks and IFC objects (stages 3 and 4).
