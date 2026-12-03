@@ -9,7 +9,8 @@ It reads one JSON object per line on stdin and writes one per line on stdout:
 - in: ``{"op": "run", "id": n, "code": "...", "name": "walls.py", "console": false}``; ``{"op": "interrupt"}`` (Stop:
   ``KeyboardInterrupt`` in the running code); ``{"op": "exit"}``. The end of stdin ends it too.
 - out: ``{"type": "ready", "python", "lapinbim"}`` once; ``{"type": "out"|"err", "id", "text"}`` for what the code
-  prints; ``{"type": "done", "id", "ok", "interrupted", "kept", "error", "line", "traceback", "seconds"}`` when a run ends.
+  prints; ``{"type": "done", "id", "ok", "interrupted", "kept", "error", "line", "traceback", "seconds"}`` when a run ends,
+  with ``"missing": {"module", "python", "hint"}`` when it ended on an ``import`` this Python cannot satisfy.
 
 The code runs in one namespace kept from run to run (the console's names stay), with ``lapin`` bound to this package.
 With an engine to connect to (``LAPIN_PORT``) each run is one step held open on it (``doc.begin {label: name}``):
@@ -155,6 +156,15 @@ def _failure(e: BaseException, filename: str) -> dict:
     return {"error": "".join(traceback.format_exception_only(type(e), e)).strip(), "line": line, "traceback": text}
 
 
+def _missing(name: str) -> dict:
+    """A module the script imports that this Python lacks: its top-level name, this Python, and how to install it when
+    Lapin knows (the panel says so, with a link to Preferences → Python)."""
+    from ._topologic import INSTALL_HINTS
+
+    module = name.split(".")[0]
+    return {"module": module, "python": sys.executable, "hint": INSTALL_HINTS.get(module)}
+
+
 def _run(job: dict, namespace: dict, step: bool) -> dict:
     global _armed
     code = str(job.get("code") or "")
@@ -213,6 +223,8 @@ def _run(job: dict, namespace: dict, step: bool) -> dict:
             result.update(ok=False, error=f"SystemExit: {e.code}")
     except BaseException as e:  # noqa: BLE001 - the script's own error, shown in the panel
         result.update(ok=False, **_failure(e, filename))
+        if isinstance(e, ModuleNotFoundError) and e.name:
+            result["missing"] = _missing(e.name)
     finally:
         _armed = False
         if began:

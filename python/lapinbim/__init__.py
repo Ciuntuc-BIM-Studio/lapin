@@ -32,6 +32,7 @@ __all__ = [
     "connect", "engines", "client", "close", "call", "execute", "query", "undo", "redo", "save", "export_mesh", "info", "quantities",
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
+    "bodies", "from_topologic", "to_topologic", "topologic_adjacency",
 ]
 
 _default: Lapin | None = None
@@ -116,6 +117,54 @@ def create_body(ifc_class: str, body: Any, **options: Any) -> Any:
 def set_body(id: Any, body: Any, **options: Any) -> Any:
     """A new body for an element made by ``create_body`` (``element.setBody``), its GlobalId kept."""
     return client().set_body(id, body, **options)
+
+
+def bodies(ids: Any, layers: str | None = None) -> Any:
+    """The elements' bodies, exact: their parts' points and planar faces with holes (``element.bodies``)."""
+    return client().bodies(ids, layers)
+
+
+def from_topologic(topology: Any, ifc_class: str = "IfcBuildingElementProxy", *, storey: Any = None, name: Any = None,
+                   global_id: Any = None, attrs: dict | None = None, material: Any = None, owner: str = "script:topologic",
+                   as_parts: bool = False, **options: Any) -> Any:
+    """A topologicpy topology as a Lapin element of ``ifc_class`` (docs/python.md, *Using topologicpy*).
+
+    - A Face, Shell or Cell is one element: its faces as they are, holes kept; a face that is not planar (a sphere's) goes
+      as its triangles. A CellComplex is one element with a part per cell, each named by its cell's dictionary.
+    - A list or a Cluster is one element per member (a list of results); ``as_parts=True`` makes it one element with a part
+      per member. ``name`` and ``global_id`` may then be lists; a single ``global_id`` is a namespace each member's
+      stable id is made in (``lapinbim.global_id(str(i), global_id)``).
+    - The topology's dictionary goes with the element as its ``attrs`` (``attrs`` given here win); its ``name`` key names
+      the element when ``name`` is not given.
+    - ``global_id`` naming an element the model has (made by an earlier run): its body is set again (``set_body``), its
+      GlobalId kept, renamed if ``name`` differs; ``attrs`` stay those it was made with. So a script run again updates
+      what it made instead of adding a copy.
+
+    topologicpy is the user's own, imported only now; without it, ``ModuleNotFoundError`` says which Python runs and how
+    to install it. Other options go to ``create_body`` (``placement``, ``units``, ``type``, ``predefined_type``…).
+    """
+    return client().from_topologic(topology, ifc_class, storey=storey, name=name, global_id=global_id, attrs=attrs,
+                                   material=material, owner=owner, as_parts=as_parts, **options)
+
+
+def to_topologic(ids: Any, kind: str = "cells", *, layers: str | None = None, tolerance: float = 0.0001) -> Any:
+    """Lapin's elements as topologicpy topologies, from their exact faces (``element.bodies``; docs/python.md).
+
+    ``ids``: GlobalIds, elements, or a storey's id (what it contains). Each element is a Cell when its body closes (a
+    wall's layers one Cell of them), else a Shell or a Cluster of its faces, with the dictionary ``IFC_global_id``,
+    ``IFC_name``, ``IFC_type`` (topologicpy's own IFC keys) and ``lapin_storey``. ``kind``: ``"cells"`` (a list, one per
+    element), ``"cellcomplex"`` (one CellComplex of the Cells, the faces where they touch shared, each cell keeping its
+    dictionary: rooms and the walls between them for adjacency) or ``"cluster"``. ``layers``: ``"core"`` or
+    ``"noFinishes"`` takes layered elements without their finishes.
+    """
+    return client().to_topologic(ids, kind, layers=layers, tolerance=tolerance)
+
+
+def topologic_adjacency(cellcomplex: Any) -> dict[str, list[str]]:
+    """Each cell of a CellComplex made by ``to_topologic`` (by its GlobalId) and the GlobalIds of the cells it shares a face with."""
+    from ._topologic import _tp, adjacency
+
+    return adjacency(_tp(), cellcomplex)
 
 
 def snapshot() -> Obj:

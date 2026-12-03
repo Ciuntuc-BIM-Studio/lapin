@@ -448,6 +448,30 @@ class Lapin:
             a["units"] = units
         return self.execute("element.setBody", a)
 
+    # ------------------------------------------------------------------ topologicpy (the user's own; docs/python.md)
+
+    def bodies(self, ids: Any, layers: str | None = None) -> Any:
+        """The elements' bodies as the engine builds them, exact (``element.bodies``): for each, its ``id``, ``ifcClass``,
+        ``name``, ``storey`` and ``parts``, each part's ``vertices`` and planar ``faces`` (``outer`` and ``holes``, indices
+        into the vertices). A storey's id brings what it contains; rooms come as their volume of air. ``layers``:
+        ``"all"`` (the default), ``"noFinishes"`` or ``"core"``."""
+        from ._topologic import bodies
+
+        return bodies(self, ids, layers)
+
+    def from_topologic(self, topology: Any, ifc_class: str = "IfcBuildingElementProxy", **options: Any) -> Any:
+        """A topologicpy topology as a Lapin element (``create_body``), or the same element's body set again (``set_body``)
+        when ``global_id`` names one the model has: see ``lapinbim.from_topologic``."""
+        from ._topologic import from_topologic
+
+        return from_topologic(self, topology, ifc_class, **options)
+
+    def to_topologic(self, ids: Any, kind: str = "cells", **options: Any) -> Any:
+        """Lapin's elements as topologicpy topologies: see ``lapinbim.to_topologic``."""
+        from ._topologic import to_topologic
+
+        return to_topologic(self, ids, kind, **options)
+
     def snapshot(self) -> Obj:
         """The whole model as the engine sends it to a window (``doc.snapshot``): nodes, relations, render, state.
 
