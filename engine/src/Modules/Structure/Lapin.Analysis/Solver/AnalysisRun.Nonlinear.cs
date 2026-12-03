@@ -190,7 +190,7 @@ public sealed partial class AnalysisRun
             if (!sp.Settings.Imperfections)
                 notes.Add("The global imperfections (EN 1993-1-1 5.3.2) are off: analysis.setOptions {imperfections: true} adds them to each ultimate combination as ±X and ±Y variants, or give them as loads (equivalent horizontal forces φ·NEd).");
             if (p.Shells.Count > 0) notes.Add("The shells have no geometric stiffness: second order and buckling are the bars' only.");
-            var amp = o.Where(s => s.Ok).MaxBy(s => s.Result.Amplification);
+            var amp = MostAmplified(o.Where(s => s.Ok));
             if (amp != null && amp.Result.Amplification > 1 + 1e-6) notes.Add($"Second order amplifies the sway most in „{amp.Name}”: × {amp.Result.Amplification:0.###}.");
         }
         else if (every) notes.Add("Each static combination solved on its own (one-way members, supports that lift): the cases stay linear, every member in, every support seated.");
@@ -231,6 +231,24 @@ public sealed partial class AnalysisRun
         return o;
     }
 
+    /// <summary>
+    /// Amplifications this close (relative) are equal: the noise between machines moves one by up to 1.5·10⁻⁷ (docs/plan-fem.md
+    /// §14.23), and a combination's imperfection variants often differ by less (a few 10⁻⁹ when the imperfection is negligible).
+    /// </summary>
+    const double AmplificationTie = 5e-7;
+
+    /// <summary>
+    /// The set whose sway second order amplifies most; among sets amplified alike (within <see cref="AmplificationTie"/>) the
+    /// first in their order (the combinations' order, a combination's variants +X, −X, +Y, −Y), so every machine names the same.
+    /// </summary>
+    static NonlinearSet? MostAmplified(IEnumerable<NonlinearSet> sets)
+    {
+        var list = sets as IReadOnlyList<NonlinearSet> ?? sets.ToList();
+        if (list.Count == 0) return null;
+        var max = list.Max(s => s.Result.Amplification);
+        return list.FirstOrDefault(s => s.Result.Amplification >= max - AmplificationTie * Math.Abs(max)) ?? list.MaxBy(s => s.Result.Amplification);
+    }
+
     // ------------------------------------------------------------ analysis.run
 
     JsonObject? NonlinearJson()
@@ -248,7 +266,7 @@ public sealed partial class AnalysisRun
         {
             var sets = g.ToList();
             var s0 = sets[0];
-            var gov = sets.Where(s => s.Ok).MaxBy(s => s.Result.Amplification) ?? s0;
+            var gov = MostAmplified(sets.Where(s => s.Ok)) ?? s0;
             var failed = sets.FirstOrDefault(s => !s.Ok);
             var row = new JsonObject
             {
