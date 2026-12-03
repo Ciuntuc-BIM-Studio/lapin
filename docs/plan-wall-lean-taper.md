@@ -5,6 +5,8 @@ Asked on 25.11.2026 in in-app report #191 (how to make a wall of variable thickn
 **Order: 4 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse).
 **Status: L1 and L1b done (branch `feat/wall-lean`, 25.11.2026); L2 done (branch `feat/wall-taper`, 25.11.2026); L3–L4 not started. L3 designed in detail on 02.12.2026 (below, "L3 in detail"), awaiting the user's answers.**
 
+**03.12.2026 (decision 1060): `docs/plan-tapered-walls.md` takes L3 further after forum 336's second message (Archicad's trapezoid and polygonal walls). It replaces L3's questions, corrects L3's IFC export (IFC 4.3: a wall of changing thickness has no `IfcMaterialLayerSetUsage`), makes the taper follow the kept reference line (`plumbFace: centre` new) and adds the four-corner wall (L3g) and Archicad (L3h).**
+
 **Forum 336** (01.12.2026, an Italian user): "variable-thickness walls, very important for historic buildings". That is L3, the thickness changing along the wall's length (`thicknessEnd`). Old masonry walls thin or thicken from one corner to the next, and a survey gives an outline, not a constant thickness. So L3 now comes before L4, and it has a section of its own on surveyed walls (L3f).
 
 ## What exists today
