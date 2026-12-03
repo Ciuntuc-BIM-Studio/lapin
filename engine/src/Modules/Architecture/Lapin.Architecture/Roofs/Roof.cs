@@ -566,6 +566,14 @@ public static class Roof
             Vec3 Lift(Vec3 q) => q with { Z = q.Z + below };
             var holes = openings.Where(x => x.Host.PlaneIndex == i).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
             var profile = p.Points.Select(Lift).ToArray();
+            // Planes of another pitch beside it (decision 1031): the band meets theirs on its true joint, not on a plumb cut over the
+            // undersides' ridge or hip, where the steeper band's top would stand above the other's.
+            if (holes.Count == 0 && Joined(shape, i, from, depth) is { } joined)
+            {
+                List<(Vec3 Point, Vec3 Normal)> cuts = [.. joined.Cuts];
+                if (SquareEave(r, shape, p) is { } se) cuts.Add(se);
+                if (Prism.ExtrudeClipped(joined.Profile, new Vec3(0, 0, depth / cos), cuts, tag) is { } j) { o.Add((i, j)); continue; }
+            }
             if (holes.Count == 0 && SquareEave(r, shape, p) is { } cut)
             {
                 if (Prism.ExtrudeClipped(profile, new Vec3(0, 0, depth / cos), [cut], tag) is { } c) o.Add((i, c));
@@ -574,6 +582,89 @@ public static class Roof
             if (Prism.Extrude(profile, holes, new Vec3(0, 0, depth / cos), tag) is { } s) o.Add((i, s));
         }
         return o;
+    }
+
+    /// <summary>
+    /// A plane's band where it meets planes of another pitch (decision 1031: Revit's extrusion roof of 43.9° and 46.1°): its profile
+    /// (the plane's polygon lifted to the band's underside) carried past each edge it shares with such a plane, as far as the joint
+    /// goes, and the joints that cut it. Two bands of one thickness square to their slopes meet on the plane through the line where
+    /// their undersides cross and the line where their tops cross (parallel lines); of one pitch that plane is plumb over their shared
+    /// edge, as every band was cut before, so a plane whose neighbours all have its pitch keeps its band as it was (null).
+    /// </summary>
+    static (Vec3[] Profile, List<(Vec3 Point, Vec3 Normal)> Cuts)? Joined(RoofShape shape, int i, double from, double depth)
+    {
+        var p = shape.Planes[i];
+        var n = p.Points.Count;
+        if (n < 3) return null;
+        static (Vec3 N, double D)? PlaneOf(RoofPlane q)
+        {
+            var nn = VecMath.NewellNormal(q.Points);
+            if (nn.Length < 1e-12) return null;
+            nn = nn * (1 / nn.Length);
+            if (nn.Z < 0) nn = -nn;
+            return nn.Z < 1e-6 ? null : (nn, Vec3.Dot(nn, q.Points[0]));
+        }
+        if (PlaneOf(p) is not { } pi) return null;
+        static double ZOn((Vec3 N, double D) q, Vec2 xy) => (q.D - q.N.X * xy.X - q.N.Y * xy.Y) / q.N.Z;
+        static double Cos(RoofPlane q) => Math.Cos(q.Pitch * Math.PI / 180);
+        var ring = p.Points.Select(q => q.Xy).ToList();
+        var ccw = Polygon2.SignedArea(ring) > 0;
+        var reach = new double[n];
+        var cuts = new List<(Vec3 Point, Vec3 Normal)>();
+        var any = false;
+        for (var e = 0; e < n; e++)
+        {
+            var (a, b) = (p.Points[e], p.Points[(e + 1) % n]);
+            if ((b.Xy - a.Xy).Length < 1e-9) continue;
+            // The plane across this edge: one with an edge along the same line, overlapping it (a hip runs on to an eave corner of
+            // its own on each side when their eaves stand at other heights).
+            bool Along(Vec3 c, Vec3 dd)
+            {
+                var u = (b - a) * (1 / (b - a).Length);
+                double Off(Vec3 x) => ((x - a) - u * Vec3.Dot(x - a, u)).Length;
+                if (Off(c) > 1e-6 || Off(dd) > 1e-6) return false;
+                var (t0, t1) = (Vec3.Dot(c - a, u), Vec3.Dot(dd - a, u));
+                return Math.Min(Math.Max(t0, t1), (b - a).Length) - Math.Max(Math.Min(t0, t1), 0) > 1e-6;
+            }
+            var j = shape.Planes.ToList().FindIndex(q => q != p && q.Points.Count >= 3 && Enumerable.Range(0, q.Points.Count).Any(k => Along(q.Points[k], q.Points[(k + 1) % q.Points.Count])));
+            if (j < 0) continue;
+            var other = shape.Planes[j];
+            if (Math.Abs(other.Pitch - p.Pitch) < 1e-9 || PlaneOf(other) is not { } pj) continue;
+            // Across the edge in plan, towards the other plane (outward of this ring), and where the two surfaces cross along it.
+            var along = (b.Xy - a.Xy).Normalized();
+            var w = ccw ? new Vec2(along.Y, -along.X) : new Vec2(-along.Y, along.X);
+            var m = (a.Xy + b.Xy) * 0.5;
+            double G(double s) => ZOn(pi, m + w * s) - ZOn(pj, m + w * s);
+            var g1 = G(1) - G(0);
+            if (Math.Abs(g1) < 1e-9) continue;
+            var (ci, cj) = (Cos(p), Cos(other));
+            Vec3 Cross(double lift)
+            {
+                // Where this plane lifted by lift / cos and the other by the same, square to their slopes, are as high.
+                var s = (lift / cj - lift / ci - G(0)) / g1;
+                var xy = m + w * s;
+                return xy.At(ZOn(pi, xy) + lift / ci);
+            }
+            var (low, high) = (Cross(from), Cross(from + depth));
+            var dir = Vec3.Cross(pi.N, pj.N);
+            var nrm = Vec3.Cross(dir, high - low);
+            if (nrm.Length < 1e-12) continue;
+            // Kept: this plane's side (its middle, well inside it: the joint may lie either side of the shared edge).
+            var mid = Polygon2.Centroid(ring);
+            var test = mid.At(ZOn(pi, mid) + (from + depth / 2) / ci);
+            if (Vec3.Dot(test - low, nrm) < 0) nrm = -nrm;
+            cuts.Add((low, nrm));
+            reach[e] = Math.Max(Math.Abs(Vec2.Dot(low.Xy - m, w)), Math.Abs(Vec2.Dot(high.Xy - m, w))) + 0.05;
+            any = true;
+        }
+        if (!any) return null;
+        // The ring carried past those edges (Offset takes a counter-clockwise ring, outward positive), onto the plane lifted to the band's underside.
+        var ccwRing = ccw ? ring : Enumerable.Reverse(ring).ToList();
+        var dist = ccw ? reach.ToList() : Enumerable.Range(0, n).Select(k => reach[(2 * n - 2 - k) % n]).ToList();
+        var grown = Polygon2.Offset(ccwRing, dist);
+        if (!ccw) Array.Reverse(grown);
+        var lift0 = from / Cos(p);
+        return ([.. grown.Select(q => q.At(ZOn(pi, q) + lift0))], cuts);
     }
 
     /// <summary>

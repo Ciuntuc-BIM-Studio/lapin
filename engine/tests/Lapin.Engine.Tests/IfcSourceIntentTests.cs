@@ -132,12 +132,13 @@ public partial class IfcRecognitionTests
 
     /// <summary>
     /// A gable roof, one body (Revit's extrusion roof), said by its contour and planes: Lapin's roof of the roof configurator, its ridge
-    /// where the file's is. Of two pitches, Lapin's planes meet over the undersides' ridge, the steeper one's top standing above the
-    /// file's ridge (12 mm here): the gate keeps it as the file has it.
+    /// where the file's is, of one pitch or of two (decision 1031: planes of other pitches meet on their true joint, where before the
+    /// steeper one's top stood 12 mm above the file's ridge and the gate kept it as the file has it).
     /// </summary>
     [Theory]
     [InlineData(40, true)]
-    [InlineData(45, false)]
+    [InlineData(45, true)]
+    [InlineData(60, true)]
     public void A_sloped_roof_said_by_its_planes_comes_in_as_lapins_roof(double north, bool native)
     {
         var x = new Foreign();
