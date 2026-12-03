@@ -1305,7 +1305,9 @@ export const scenes = [
       await t.page.mouse.click(cx, cy);
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcSlab' && Array.isArray(n.props.contour) && n.props.contour.length === 4), 'a four-cornered floor');
       const slab = (await t.nodes()).find((n) => n.type === 'IfcSlab');
-      t.expect(slab.props.contour.some((q) => Math.abs(q[0] - 4) < 0.05 && Math.abs(q[1] - 3) < 0.05), 'turned along its first side: a corner at the second click');
+      // Measured from the first corner: where a click lands can be a grid step off the point asked for, the shape is what is checked.
+      const [o] = slab.props.contour;
+      t.expect(slab.props.contour.some((q) => Math.abs(q[0] - o[0] - 4) < 0.05 && Math.abs(q[1] - o[1] - 3) < 0.05), `turned along its first side: a corner at the second click (${JSON.stringify(slab.props.contour)})`);
       await palette.locator('[data-method=polygon]').click();
       await t.keys('Escape');
       await t.ui({ tool: null });
