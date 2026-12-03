@@ -14084,7 +14084,8 @@ export const scenes = [
     },
   },
   {
-    // Decision 489, stage 2: Python in Lapin. Preferences → Developer extras switched on; View → Script opens the panel; the
+    // Decision 489, stage 2: Python in Lapin. Preferences → Developer extras switched on, its Python page photographed
+    // (decision 1029); View → Script opens the panel; the
     // editor's script (four walls round a room), named and saved in Mine, runs as one undo step named after it; the console
     // reads the model; one Undo takes the four walls away. Python is this computer's own (3.11 or newer): with none, the
     // panel's message is photographed and the run is left out, saying so.
@@ -14097,9 +14098,18 @@ export const scenes = [
         await t.ui({ dialog: 'preferences' });
         await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
         await t.page.locator('[data-field=prefs-developer-extras]').check();
-        await t.page.locator('[data-field=prefs-python]').waitFor({ timeout: 5000 });
-        // The section's end in view: the switch, the Python and the editor it names.
-        await t.page.locator('.prefs-page').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+        // Decision 1029: the Python page, the Pythons found on this computer to pick from. The list the host found is
+        // replaced, for the picture only, by a generic one (no user's folders or environment names in the guide).
+        await t.page.locator('[data-field=prefs-go-python]').click();
+        await t.page.locator('[data-testid=prefs-pythons]').waitFor({ timeout: 5000 });
+        await t.until(async () => t.page.evaluate(async () => { const s = (await import('/src/app/pythons.ts')).usePythons.getState(); return s.list !== null && !s.loading; }), 'the Pythons are listed', 30_000);
+        await t.page.evaluate(async () => (await import('/src/app/pythons.ts')).usePythons.setState({ list: [
+          { path: '/opt/homebrew/bin/python3', executable: '/opt/homebrew/bin/python3', version: '3.13.1', usable: true, source: 'Homebrew' },
+          { path: '/Users/me/miniconda3/bin/python', executable: '/Users/me/miniconda3/bin/python', version: '3.12.7', usable: true, source: 'conda', env: 'base' },
+          { path: '/Users/me/miniconda3/envs/topology/bin/python', executable: '/Users/me/miniconda3/envs/topology/bin/python', version: '3.11.9', usable: true, source: 'conda', env: 'topology' },
+          { path: '/Users/me/.pyenv/versions/3.12.4/bin/python', executable: '/Users/me/.pyenv/versions/3.12.4/bin/python', version: '3.12.4', usable: true, source: 'pyenv', env: '3.12.4' },
+          { path: '/usr/bin/python3', executable: '/usr/bin/python3', version: '3.9.6', usable: false, source: 'system' },
+        ] }));
         await t.wait(300);
         await t.shot('python-preferences', { of: '.prefs-dialog', pad: 0 });
         await t.ui({ dialog: null });

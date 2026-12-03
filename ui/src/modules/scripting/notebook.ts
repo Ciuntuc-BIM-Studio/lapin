@@ -15,6 +15,10 @@ export type CellKind = 'code' | 'markdown' | 'prompt';
 export interface CellOutput {
   kind: 'out' | 'err' | 'ok';
   text: string;
+  /** Lapin's own words (translated), not the script's. */
+  own?: boolean;
+  /** What the output links to: Preferences → Python (a module the Python lacks). */
+  action?: 'python-prefs';
 }
 
 export interface NotebookCell {

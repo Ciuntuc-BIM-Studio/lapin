@@ -13,7 +13,8 @@ import { runMessages } from './messages';
 import { engine, engineInBrowser, execute, query, useSession } from '../../engine/session';
 import { usePrefs } from '../../app/prefs';
 import { focusPane, notify, useUi } from '../../app/store';
-import { foldOutput, own, remember as rememberLine, stepName, type Catalogue, type ConsoleLine, type History, type ScriptEvent } from './logic';
+import { foldOutput, missingText, own, remember as rememberLine, stepName, type Catalogue, type ConsoleLine, type History, type ScriptEvent } from './logic';
+import { prefsStart } from '../core/firmFolders';
 import { Recording, type RecordedCall } from './recorder';
 import { asksTrust, EMPTY_TRUST, remember, sha256, type ScriptSource, type TrustState } from './trust';
 import {
@@ -211,6 +212,8 @@ export function listen(): void {
           }
           const errText = e.traceback?.trim() || e.error || 'The cell failed.';
           outputs.push({ kind: 'err', text: errText });
+          // A module the Python lacks: said under the cell too, with the way to Preferences → Python.
+          if (e.missing?.module) outputs.push({ kind: 'err', text: missingText(e.missing), action: 'python-prefs', own: true }, ...(e.missing.hint ? [{ kind: 'out' as const, text: e.missing.hint }] : []));
           return { ...c, outputs, errorLine: e.line ?? null, lastError: errText };
         }
         return c;
@@ -264,6 +267,23 @@ export async function openPanel(): Promise<void> {
 }
 
 export const closePanel = () => set({ open: false });
+
+/**
+ * Preferences → Python chose another Python: the host looks for it again, and a Python already started (idle) is
+ * started again with the new one, so the next Run uses it; a run going on is left to end (its next Restart takes it).
+ */
+export async function pythonChanged(): Promise<void> {
+  if (engineInBrowser) return;
+  const python = usePrefs.getState().pythonPath;
+  try {
+    let status = await engine.call<ScriptStatus>('script.status', { python, refresh: true });
+    if (status.alive && !status.running) {
+      status = await engine.call<ScriptStatus>('script.restart', { python });
+      say('info', 'Python restarted with the one chosen in Preferences.');
+    }
+    set({ status });
+  } catch (e) { set({ status: { enabled: false, ok: false, message: message(e) } }); }
+}
 
 export async function refreshStatus(refresh = false): Promise<void> {
   try { set({ status: await engine.call<ScriptStatus>('script.status', { python: usePrefs.getState().pythonPath, refresh }) }); }
@@ -458,7 +478,14 @@ export async function restart(): Promise<void> {
 
 export const clearConsole = () => set({ lines: [] });
 
-export async function showScriptAt(target: { script?: string; line?: number } | undefined): Promise<void> {
+/** Preferences, on its Python page: where a missing module's message sends the user (another Python, a conda environment). */
+export function openPythonPrefs(): void {
+  prefsStart.page = 'python';
+  useUi.setState({ dialog: 'preferences' });
+}
+
+export async function showScriptAt(target: { script?: string; line?: number; prefs?: string } | undefined): Promise<void> {
+  if (target?.prefs === 'python') { openPythonPrefs(); return; }
   const name = target?.script;
   if (!name) return;
   const base = (x: string) => x.replace(/\.py$/i, '');

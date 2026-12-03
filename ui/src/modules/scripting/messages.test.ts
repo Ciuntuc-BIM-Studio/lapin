@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lastLine, runMessages, tracebackSite } from './messages';
+import { foldOutput, missingText, NOTHING_KEPT } from './logic';
 
 const TRACE = `Traceback (most recent call last):
   File "Walls.py", line 7, in <module>
@@ -42,5 +43,25 @@ describe('the Script panel messages', () => {
   it('leaves out a console run, and tells that Python ended', () => {
     expect(runMessages({ type: 'start', id: 4, console: true }, null)).toEqual([]);
     expect(runMessages({ type: 'exit' }, null)).toMatchObject([{ kind: 'warning', source: 'Python' }]);
+  });
+});
+
+describe('a module the Python lacks (decision 1029)', () => {
+  const missing = { module: 'topologicpy', python: '/x/envs/t/bin/python', hint: 'conda install -c conda-forge pythonocc-core' };
+  const done = { type: 'done', id: 3, ok: false, error: "ModuleNotFoundError: No module named 'topologicpy'", traceback: 'Traceback…\nModuleNotFoundError: No module named \'topologicpy\'', missing };
+
+  it('is said in the console with the way to Preferences → Python, and how to install it', () => {
+    const lines = foldOutput([], done);
+    const said = lines.find((l) => l.action === 'python-prefs');
+    expect(said?.text).toBe(missingText(missing));
+    expect(said?.own).toBe(true);
+    expect(said?.text).toContain('/x/envs/t/bin/python');
+    expect(lines.some((l) => l.text === missing.hint && !l.own)).toBe(true);
+    expect(lines.at(-1)?.text).toBe(NOTHING_KEPT);
+  });
+
+  it('is a message row whose click opens Preferences → Python', () => {
+    const [row] = runMessages(done, 'Rooms');
+    expect(row).toMatchObject({ kind: 'error', source: 'Rooms', text: missingText(missing), target: { prefs: 'python' } });
   });
 });

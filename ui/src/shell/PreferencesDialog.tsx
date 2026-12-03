@@ -5,7 +5,8 @@
  * off, polar tracking's angle, where temporary dimensions measure from (decision 733). Coordinates: what the status line reads at the cursor, the project's points shown in
  * plans and 3D, the UCS. Display: the switches of View → Graphics and the 3D view's navigation, in one place.
  * Profiles: the profile standards a new project offers and those the pickers show (decision 457). General also chooses the
- * project template File → New starts from (decision 470), and Developer extras (decision 489: the Script panel, its Python and editor).
+ * project template File → New starts from (decision 470), and Developer extras (decision 489: the Script panel). Python: the
+ * Python the Script panel runs, picked among those found on this computer (conda environments too), and the editor.
  */
 
 import { setKeymap, useKeymap } from '../app/shortcuts';
@@ -36,11 +37,12 @@ import { isDesktop } from '../engine/files';
 import { pickFolder } from '../modules/core/cde/cde';
 import { TempDimSettings } from '../viewport/TempDimSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
+import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 
-type Page = 'general' | 'grid' | 'coords' | 'display' | 'colours' | 'profiles' | 'libraries';
+type Page = 'general' | 'grid' | 'coords' | 'display' | 'colours' | 'profiles' | 'libraries' | 'python';
 const PAGES: { id: Page; label: string }[] = [
   { id: 'general', label: 'General' }, { id: 'grid', label: 'Grid and snaps' }, { id: 'coords', label: 'Coordinates' }, { id: 'display', label: 'Display' }, { id: 'colours', label: 'Colours' },
-  { id: 'profiles', label: 'Profiles' }, { id: 'libraries', label: 'Libraries' },
+  { id: 'profiles', label: 'Profiles' }, { id: 'libraries', label: 'Libraries' }, { id: 'python', label: 'Python' },
 ];
 
 /** What each Flow extra is (docs/plan-ux-game-like.md); the Flow preset turns them all on. */
@@ -117,6 +119,61 @@ function LibrariesPage() {
     {problems.length > 0 && <p className="muted small" data-no-i18n>{problems.join(' ')}</p>}
   </>;
 }
+/** A Python chosen: kept, and the Script panel's Python started again with it when one is idle. */
+function choosePython(path: string | null) {
+  if ((usePrefs.getState().pythonPath ?? null) === path) return;
+  setPrefs({ pythonPath: path });
+  if (usePrefs.getState().developerExtras) void import('../modules/scripting/store').then((m) => m.pythonChanged());
+}
+
+/**
+ * Preferences → Python: the Python the Script panel runs, picked among those on this computer (the host's list: the usual
+ * places, conda's, mamba's and micromamba's environments, pyenv's, virtual environments, those used before), or another
+ * by its path; and the external editor.
+ */
+function PythonPage() {
+  const p = usePrefs();
+  const { list, loading, error } = usePythons();
+  useEffect(() => { if (!engineInBrowser && usePythons.getState().list === null && !usePythons.getState().loading) void loadPythons(); }, []);
+  if (engineInBrowser) return <p className="muted small">Python runs in the desktop app.</p>;
+  const rows = list ?? [];
+  const chosen = chosenRow(rows, p.pythonPath);
+  const other = !!p.pythonPath && !chosen;
+  return <>
+    {!p.developerExtras && <p className="muted small" data-testid="prefs-python-off">The Script panel is a developer extra: turn on Developer extras on General to use it. Tools from scripts run with this Python too.</p>}
+    <h4>Python</h4>
+    <p className="muted small">Your own Python, 3.11 or newer, with the packages you installed in it (topologicpy, numpy…): Lapin installs none. Each is asked only its version.</p>
+    <div className="pref-radios python-list" role="radiogroup" aria-label="Python" data-testid="prefs-pythons">
+      <label className="row small"><input type="radio" name="python" checked={!p.pythonPath} onChange={() => choosePython(null)} data-python="" /> Found automatically</label>
+      {rows.map((r) => (
+        <label key={r.executable} className={`row small python-row${r.usable ? '' : ' muted'}`} title={r.executable}>
+          <input type="radio" name="python" disabled={!r.usable} checked={chosen?.executable === r.executable} onChange={() => choosePython(r.path)} data-python={r.path} />
+          <b data-no-i18n>{r.version}</b>
+          {r.source === 'used before' ? <span className="muted">used before</span> : <span className="muted" data-no-i18n>{sourceLabel(r)}</span>}
+          <span className="grow python-path" data-no-i18n>{shortPath(r.path)}</span>
+          {!r.usable && <span className="muted">too old</span>}
+        </label>
+      ))}
+      <label className="row small"><input type="radio" name="python" checked={other} onChange={() => document.querySelector<HTMLInputElement>('[data-field=prefs-python-path]')?.focus()} /> Other
+        <input type="text" className="grow" data-field="prefs-python-path" key={other ? p.pythonPath ?? '' : ''} defaultValue={other ? p.pythonPath ?? '' : ''} placeholder="A path or a command" spellCheck={false}
+          onBlur={(e) => { const v = e.target.value.trim(); if (v || other) choosePython(v || null); }} /></label>
+    </div>
+    <p className="row small">
+      <button type="button" className="btn" data-field="prefs-python-refresh" disabled={loading} onClick={() => void loadPythons(true)}>Look again</button>
+      {loading && <span className="muted">Looking for Pythons…</span>}
+      {error && <span className="error-text" data-no-i18n>{error}</span>}
+      {list !== null && !loading && rows.length === 0 && <span className="muted">No Python was found on this computer: install Python 3.11 or newer from python.org, or name one under Other.</span>}
+    </p>
+    <p className="muted small">Found: python3 and python, python.org's, Homebrew's, conda's, mamba's and micromamba's environments (miniconda3, anaconda3, miniforge3, micromamba), pyenv's versions, virtual environments in ~/.virtualenvs and Poetry's, and the Pythons used before. A virtual environment elsewhere: its python under Other; once used, it is listed.</p>
+    <h4>External editor</h4>
+    <dl className="fields">
+      <dt>Editor</dt><dd><input type="text" data-field="prefs-external-editor" defaultValue={p.externalEditor ?? ''} placeholder="The system's text editor" spellCheck={false}
+        onBlur={(e) => setPrefs({ externalEditor: e.target.value.trim() || null })} /></dd>
+    </dl>
+    <p className="muted small">A command such as code; empty, the system's text editor.</p>
+  </>;
+}
+
 const VIEWPORT_CHOICES: { id: ViewportTheme; label: string }[] = [{ id: 'same', label: 'Same as the panels' }, { id: 'paper', label: 'Paper (light)' }, { id: 'graphite', label: 'Graphite (dark)' }];
 const THEMES: { id: ThemeChoice; label: string }[] = [{ id: 'paper', label: 'Light theme' }, { id: 'graphite', label: 'Dark theme' }, { id: 'classic', label: 'Classic theme' }, { id: 'contrast', label: 'High contrast theme' }, { id: 'system', label: 'As the system' }];
 const DISPLAY: { key: keyof Display; label: string }[] = [
@@ -202,15 +259,7 @@ export function PreferencesDialog() {
               <h4>Developer extras</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-developer-extras" checked={p.developerExtras} onChange={(e) => setPrefs({ developerExtras: e.target.checked })} /> Developer extras: the Script panel, to drive Lapin with Python</label>
               <p className="muted small">Off by default. On: View → Script opens a Python console and an editor; each Run is one undo step. A script can do anything you can do on this computer.</p>
-              {p.developerExtras && (engineInBrowser ? <p className="muted small">Python runs in the desktop app.</p> : (
-                <dl className="fields">
-                  <dt>Python</dt><dd><input type="text" data-field="prefs-python" defaultValue={p.pythonPath ?? ''} placeholder="Found on this computer" spellCheck={false}
-                    onBlur={(e) => setPrefs({ pythonPath: e.target.value.trim() || null })} /></dd>
-                  <dt>External editor</dt><dd><input type="text" data-field="prefs-external-editor" defaultValue={p.externalEditor ?? ''} placeholder="The system's text editor" spellCheck={false}
-                    onBlur={(e) => setPrefs({ externalEditor: e.target.value.trim() || null })} /></dd>
-                </dl>
-              ))}
-              {p.developerExtras && !engineInBrowser && <p className="muted small">Python 3.11 or newer, from python.org or your system: a path or a command (python3, py -3 is tried on Windows); empty, Lapin looks for it. The editor is a command such as code; empty, the system's text editor.</p>}
+              {p.developerExtras && !engineInBrowser && <p className="row small"><button type="button" className="btn" data-field="prefs-go-python" onClick={() => setPage('python')}>Python…</button></p>}
               <FlowExtras />
             </>}
             {page === 'grid' && <>
@@ -327,6 +376,7 @@ export function PreferencesDialog() {
             </>}
             {page === 'profiles' && <ProfilesPage />}
             {page === 'libraries' && <LibrariesPage />}
+            {page === 'python' && <PythonPage />}
           </section>
         </div>
         <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>

@@ -2586,6 +2586,8 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .prefs-page h4 { margin: 8px 0 2px; }
 .prefs-page h4:first-child { margin-top: 0; }
 .pref-radios, .pref-checks { display: flex; flex-direction: column; gap: 3px; }
+.python-list .row { gap: 6px; align-items: baseline; }
+.python-list .python-path { font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .pref-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 @media (max-width: 560px) { .prefs-body { flex-direction: column; } .prefs-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--rule); } }
 .status-coords { font-family: var(--mono); font-variant-numeric: tabular-nums; }

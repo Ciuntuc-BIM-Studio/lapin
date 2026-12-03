@@ -23,14 +23,27 @@ export interface ScriptEvent {
   traceback?: string | null;
   seconds?: number;
   code?: number;
+  /** A run that ended on an `import` this Python cannot satisfy: the module, the Python, and how to install it when Lapin knows. */
+  missing?: MissingModule | null;
 }
+
+/** A module a script imports that the Python Lapin runs lacks (python/lapinbim/kernel.py, `_missing`). */
+export interface MissingModule { module: string; python: string; hint?: string | null }
+
+/** What the panel says of a missing module: which Python, where to install it, or which preference chooses another. */
+export const missingText = (m: MissingModule): string =>
+  `${m.module} is not installed in the Python Lapin uses (${m.python}). Install it there, or choose another Python in Preferences → Python.`;
 
 /**
  * A line of the console: what was typed, what the script printed, its errors, and how each run ended. `own`: Lapin's
  * own words (how a run ended, the engine's refusals), translated as the interface is; the rest is the script's, shown
  * as it is.
  */
-export interface ConsoleLine { kind: 'in' | 'out' | 'err' | 'info' | 'ok'; text: string; run?: number; own?: boolean }
+export interface ConsoleLine {
+  kind: 'in' | 'out' | 'err' | 'info' | 'ok'; text: string; run?: number; own?: boolean;
+  /** What the line links to: Preferences → Python (a module the Python lacks). */
+  action?: 'python-prefs';
+}
 
 /** A line of Lapin's own. */
 export const own = (kind: ConsoleLine['kind'], text: string, run?: number): ConsoleLine => ({ kind, text, own: true, ...(run !== undefined ? { run } : {}) });
@@ -62,7 +75,10 @@ export function foldOutput(lines: readonly ConsoleLine[], e: ScriptEvent): Conso
       // A traceback is the script's; a message without one (Stopped., the engine's refusal, a Python that ended) is Lapin's.
       const trace = e.traceback?.trim();
       const first: ConsoleLine = trace ? { kind: 'err', text: trace, run: e.id } : own('err', e.error || 'The script failed.', e.id);
-      return e.killed ? add(first) : add(first, own('err', NOTHING_KEPT, e.id));
+      // A module this Python lacks: which Python, and the way to Preferences → Python; how to install it, when Lapin knows (the script's words, a command).
+      const missing: ConsoleLine[] = e.missing?.module ? [{ ...own('err', missingText(e.missing), e.id), action: 'python-prefs' },
+        ...(e.missing.hint ? [{ kind: 'info' as const, text: e.missing.hint, run: e.id }] : [])] : [];
+      return e.killed ? add(first, ...missing) : add(first, ...missing, own('err', NOTHING_KEPT, e.id));
     }
     case 'exit': return add(own('info', 'Python ended; the next Run starts it again.'));
     // Lapin's own line: a project script watching the model was not run again, and why.

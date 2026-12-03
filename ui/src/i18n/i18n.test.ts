@@ -410,7 +410,7 @@ describe('a view\'s level of development (decision 404)', () => {
 describe('the Script panel’s messages (decision 489, stage 3)', () => {
   const samples = [
     'Done in 0.12 s: one undo step.',
-    'Python was not found on this computer. Install Python 3.11 or newer from python.org, or choose it in Preferences → Developer extras.',
+    'Python was not found on this computer. Install Python 3.11 or newer from python.org, or choose it in Preferences → Python.',
     'A script is editing the model: wait for it to finish, or stop it.',
     '„walls.py” came with the project „house.lapin”.',
   ];

@@ -5,7 +5,7 @@
  */
 
 import type { MessageInput } from '../../platform/messages';
-import { doneText, type ScriptEvent } from './logic';
+import { doneText, missingText, type ScriptEvent } from './logic';
 
 /** The last non-empty line of an error or traceback: the error itself (`ValueError: …`). */
 export function lastLine(text: string | null | undefined): string {
@@ -32,6 +32,8 @@ export function runMessages(e: ScriptEvent, name: string | null): MessageInput[]
   if (e.type !== 'done') return [];
   if (e.ok) return [{ ...run, kind: 'info', text: doneText(e) }];
   if (e.interrupted) return [{ ...run, kind: 'warning', text: e.error || 'Stopped.', textPlain: !!e.traceback }];
+  // A module the Python lacks: Lapin's words, and a click opens Preferences → Python.
+  if (e.missing?.module) return [{ kind: 'error', sourcePlain: true, source: name, text: missingText(e.missing), target: { prefs: 'python' } }];
   const site = tracebackSite(e.traceback, name);
   const line = site?.line ?? e.line ?? null;
   const error = lastLine(e.error) || lastLine(e.traceback) || 'The script failed.';

@@ -86,6 +86,7 @@ import {
   scriptLog,
   setActiveCell,
   setHeight,
+  openPythonPrefs,
   showScriptAt,
   startRecording,
   stop,
@@ -163,13 +164,18 @@ function Library() {
   );
 }
 
+/** The way from a missing module's message to Preferences → Python. */
+function PrefsLink() {
+  return <> <button type="button" className="link" data-action="script-python-prefs" onClick={openPythonPrefs}>Choose another Python…</button></>;
+}
+
 function Lines() {
   const lines = useScripting((s) => s.lines);
   const out = useRef<HTMLDivElement>(null);
   useEffect(() => { out.current?.scrollTo({ top: out.current.scrollHeight }); }, [lines]);
   return (
     <div className="script-output" ref={out} data-field="script-output">
-      {lines.map((l, i) => <pre key={i} className={`script-line ${l.kind}`} {...(l.own ? {} : { 'data-no-i18n': '' })}>{l.kind === 'in' ? `>>> ${l.text.replace(/\n/g, '\n... ')}` : l.text}</pre>)}
+      {lines.map((l, i) => <pre key={i} className={`script-line ${l.kind}`} {...(l.own ? {} : { 'data-no-i18n': '' })}>{l.kind === 'in' ? `>>> ${l.text.replace(/\n/g, '\n... ')}` : l.text}{l.action && <PrefsLink />}</pre>)}
     </div>
   );
 }
@@ -441,7 +447,7 @@ function CellCard({ cell, index, total, active, spaces }: {
             <button type="button" className="icon" title="Clear the cell's output" onClick={() => clearCellOutputs(cell.id)}><Eraser size={12} /></button>
           </div>
           {cell.outputs.map((o, i) => (
-            <pre key={i} className={`script-line ${o.kind}`} data-no-i18n>{o.text}</pre>
+            <pre key={i} className={`script-line ${o.kind}`} {...(o.own ? {} : { 'data-no-i18n': '' })}>{o.text}{o.action && <PrefsLink />}</pre>
           ))}
         </div>
       )}
@@ -569,7 +575,7 @@ export function ScriptPanel() {
               </div>
             </div>
             {s.terminalOpen && <TerminalPane />}
-            <MessageStrip log={scriptLog} onOpen={(m) => void showScriptAt(m.target as { script?: string; line?: number } | undefined)} />
+            <MessageStrip log={scriptLog} onOpen={(m) => void showScriptAt(m.target as { script?: string; line?: number; prefs?: string } | undefined)} />
           </div>
         </div>
       )}
