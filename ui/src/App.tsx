@@ -29,6 +29,7 @@ import { CursorCoords } from './shell/CursorCoords';
 import { NavStyleMenu } from './shell/NavStyleMenu';
 import { CdeServerStatus } from './shell/CdeStart';
 import { ReferencesStatus } from './shell/ReferencesStatus';
+import { RenderLinksStatus } from './shell/RenderLinksStatus';
 import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
@@ -149,6 +150,7 @@ function StatusBar() {
       <span className="status-file" title={`${projectTitle(doc?.path)}${doc?.dirty ? ' · unsaved' : ''}`}>{projectTitle(doc?.path)}{doc?.dirty ? ' · unsaved' : ''}</span>
       <CdeServerStatus />
       <ReferencesStatus />
+      <RenderLinksStatus />
       {statusItems().map((S, i) => <S key={i} />)}
       <span>{elements} elements</span>
       <button type="button" className="status-link" title="The project's units: change them in Drafting standards → Project" onClick={() => openStandards('project')}>Units: {unitLabel(units) || units}</button>

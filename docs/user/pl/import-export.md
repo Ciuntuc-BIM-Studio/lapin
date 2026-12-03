@@ -143,6 +143,8 @@ Chmura nie jest eksportowana z modelem: IFC i Fragments niosą model, nie skan, 
 
 Rozszerzenie ze sklepu może dodać własny format (na przykład FBX dla D5 Render): pojawia się na liście pod swoją nazwą. Opcja, której wybrany format nie przenosi, na przykład krawędzie w OBJ, jest wyszarzona.
 
+Aby scena Twinmotion lub D5 Render nadążała za modelem, z jednym plikiem zapisywanym ponownie przy każdym zapisie, zobacz [Wysyłanie do Twinmotion lub D5](send-to-renderer.md).
+
 **Importuj siatkę (OBJ, STL, glTF)…** wprowadza siatkę z innego programu 3D (OBJ, STL, glTF lub GLB) jako odniesienia na aktywnym poziomie. glTF podaje swoją jednostkę i kierunek do góry; dla OBJ i STL Lapin o to pyta. Mebel lub dekoracja wprowadzone w ten sposób są umieszczane jak każdy element: **Przesuń**, **Kopiuj**, **Obróć**, **Lustro** i **Szyk** w Modyfikuj, **Przesuń 3D** w Studio dla jego wysokości. Jego kopie dzielą jego trójkąty, więc rząd krzeseł waży tyle, co jedno. Polecenie Studio **Utwórz bryłę Studio** czyni kształt odniesienia edytowalnym (zobacz [Studio](studio.md)).
 
 ![Sześć krzeseł z pliku OBJ wokół stołu, zrobionych przez Modyfikuj → Szyk](shots/reference-array.webp)

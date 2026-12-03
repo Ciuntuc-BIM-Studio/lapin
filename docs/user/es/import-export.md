@@ -143,6 +143,8 @@ Una nube no se exporta con el modelo: IFC y Fragments llevan el modelo, no el es
 
 Una extensión de la tienda puede añadir un formato propio (por ejemplo, FBX para D5 Render): aparece en la lista con su nombre. Una opción que el formato elegido no incluye, como las aristas en OBJ, aparece en gris.
 
+Para mantener una escena de Twinmotion o D5 Render al día con el modelo, con un archivo reescrito en cada guardado, consulta [Enviar a Twinmotion o D5](send-to-renderer.md).
+
 **Importar malla (OBJ, STL, glTF)…** trae una malla de otro programa 3D (OBJ, STL, glTF o GLB) como referencias en la planta activa. glTF indica su unidad y qué eje va hacia arriba; para OBJ y STL, Lapin lo pregunta. Un mueble o una decoración traídos así se colocan como cualquier elemento: **Desplazar**, **Copiar**, **Girar**, **Simetría** y **Matriz** en Modificar, **Desplazar 3D** en Studio para su altura. Sus copias comparten sus triángulos, así que una fila de sillas pesa lo que una. **Convertir en sólido Studio** en Studio hace editable la forma de una referencia (consulte [Studio](studio.md)).
 
 ![Seis sillas de un archivo OBJ alrededor de una mesa, hechas con Modificar → Matriz](shots/reference-array.webp)

@@ -23,7 +23,7 @@ import { CATEGORY_ORDER, countByKind, filterCatalogue, sizeText, updatesOf, type
 import { compareVersions, compatibility, isNonCommercial, isPaid, isPermissive, KIND_INFO, PERMISSION_LABELS, PROVIDERS, runnable, type ExtensionKind, type Manifest } from '../platform/extensions/manifest';
 import { cleanKey, isRevoked, LICENCE_MESSAGES } from '../platform/extensions/licence';
 import { FULL_ACCESS, isModuleKind, moduleStatus, refreshEngineModules, restartNow, setModuleEnabled, useEngineModules } from '../platform/extensions/moduleKind';
-import { takeExtensionsTab } from '../platform/extensions/absent';
+import { takeExtensionsEntry, takeExtensionsTab } from '../platform/extensions/absent';
 import { usePluginReport } from '../platform/extensions/plugins';
 import { revocationOf } from '../platform/extensions/revoked';
 import { saveProject } from '../engine/files';
@@ -161,9 +161,11 @@ function Trust() {
 
 function Browse() {
   const { list, loading, error, installed } = useExtensions();
-  const [search, setSearch] = useState('');
+  // Opened on one entry (Send to renderer → D5's FBX extension): searched for, and picked.
+  const [entry] = useState(takeExtensionsEntry);
+  const [search, setSearch] = useState(entry?.search ?? '');
   const [kind, setKind] = useState<ExtensionKind | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(entry?.id ?? null);
   const shown = useMemo(() => filterCatalogue(list, { search, kind }), [list, search, kind]);
   const counts = countByKind(list);
   const current = shown.find((m) => m.id === picked) ?? shown[0];

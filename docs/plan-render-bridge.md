@@ -1,6 +1,6 @@
 # Plan: legătura cu Twinmotion și D5 Render (propus, decizia 1009)
 
-Stare: **în lucru** (03.12.2026): R1, R4 și R2 (motorul) făcute, R3 (interfața) și extensia FBX rămân; răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
+Stare: **în lucru** (03.12.2026): R1, R4, R2 (motorul) și R3 (interfața) făcute, extensia FBX rămâne; răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
 
 ## 1. Ținta
 
@@ -87,7 +87,7 @@ Protocolul pentru R3 (comenzile prin `doc.execute`, interogarea prin `doc.query`
 - Legătura: `{id, name, target, format, path, file, viewId, phase, origin, lights, cameras, sun, sunDate, sunHour, flat, live, renamedMaterials, state}`.
 - Starea, și evenimentul `render.linkState` (trimis ferestrelor proprii, nu oaspeților, la fiecare schimbare: `writing` când pleacă o scriere, apoi `written`, `unchanged` sau `failed`): `{id, state: none|writing|written|unchanged|failed, at, writtenAt, message, notes, reparented, path, exists, bytes}` (`at`: când a ajuns în starea asta; `writtenAt`: ultima scriere reală a fișierului; `notes`: ale exportului; `reparented`: numele nodurilor; `exists`, `bytes`: fișierul acum).
 
-Teste: `RenderLinkTests` (11). Rămân: R3 (dialogul, starea în bara de jos, ghidul), măsurarea pe `modele/Bloc-P-4.ifc` și verificarea de mână în Twinmotion.
+Teste: `RenderLinkTests` (11). Rămân: măsurarea pe `modele/Bloc-P-4.ifc` și verificarea de mână în Twinmotion.
 
 ### R3. Interfața
 
@@ -96,6 +96,8 @@ Teste: `RenderLinkTests` (11). Rămân: R3 (dialogul, starea în bara de jos, gh
 - Starea, în bara de jos: „Twinmotion · proiect.glb · actualizat 12:03”, cu meniu (Rescrie acum, Oprește, Deschide dosarul).
 - Șirurile noi în toate limbile din `ui/src/i18n`.
 - Ghidul: pagina „Send to Twinmotion or D5” în `docs/user` și `docs/user/ro`, cu scena ei în `scripts/user-docs/scenes.mjs` (dialogul și starea; programele de randare nu apar în poze).
+
+**Făcut (03.12.2026).** **File → Export → Send to renderer…** (`SendToRendererDialog.tsx`, ascuns în browser, unde `render.links` dă `available: false`): programul (Twinmotion, D5 Render, Other (GLB)); D5 e activ doar dacă `mesh.formats` are `fbx`, altfel e gri cu „Needs the FBX extension” și butonul **Install from store**, care deschide File → Extensions… pe Browse, căutat „FBX” și cu intrarea `lapin-fbx` aleasă (`requestExtensionsEntry`, nou în `absent.ts`; până apare extensia în catalog, căutarea nu găsește nimic). Fișierul: implicit `<proiect>.render.glb`/`.fbx` lângă proiect, scris de mână sau ales cu **Choose…** (dialogul de salvare al desktopului). Vederea (tot modelul sau o vedere 3D salvată), faza (cu modulul de faze), originea, bifele **model lights**, **view cameras**, **the sun** (gri unde formatul nu le duce; soarele cu ziua și ora din `useSun`, panoul View → Sun and shadows), **Flat (no storeys)** cu rândul lui de explicație și **Keep up to date (rewrite on save)** bifat implicit; rândul „After saving in Lapin, press Reimport in Twinmotion or Reload in D5…”. OK: `render.link`; un program care are deja o legătură e editat (`render.update`, apoi `render.write`), calea arătată doar de citit, cu **New link…** pentru alta; notele scrierii (lumini de suprafață ca spoturi) rămân în dialog, o scriere eșuată arată mesajul. În bara de jos (`RenderLinksStatus.tsx`, lângă documentele de referință): un cip pe legătură, „Twinmotion · casa.render.glb · 12:03” (ora ultimei scrieri reale), care se învârte la `writing`, e roșu la `failed` cu mesajul ca descriere și are un semn de avertisment când `reparented` nu e gol (elementele în descriere). Meniul cipului: Write now, Edit…, Rename materials in renderer… (întâi o confirmare cu avertismentul, apoi `render.renameMaterials` și lista „din → în” într-o notificare; motorul nu are o probă fără schimbare, deci numele înghețate care diferă nu pot fi arătate înainte), Show in folder și Open in Twinmotion / D5 Render prin comanda Tauri `open_path` (dosarul; fișierul cu programul pe care sistemul îl dă acelui fel de fișier: fără detectarea programului instalat; `fbx` adăugat la documentele pe care `open_path` le deschide), Stop (`render.unlink`, fișierul rămâne). Legăturile se cer (`render.links`) la conectare și ori de câte ori se schimbă un nod `LapinRenderLink` (deschiderea proiectului, o comandă de legătură și undo/redo-ul ei); stările vin din `render.linkState` (`reduceLinkState`: o scriere care pleacă păstrează ora și notele celei de dinainte). Șirurile noi (45) în toate cele 16 limbi. Teste: `renderLinks.test.ts` (9). Ghidul: `send-to-renderer.md` în engleză, română și celelalte opt limbi ale ghidului, legat din Import și export; scena `send-to-renderer` (dialogul cu Twinmotion ales, cipul cu meniul lui). Rămân: verificarea de mână în Twinmotion și, cu extensia FBX, în D5.
 
 ### R4. Hook-ul pentru formate din extensii
 
@@ -135,7 +137,7 @@ Teste (în extensie, ca la `lapin-revit`): antetul și subsolul la octet; un cit
 
 1. **R1** luminile și camerele în GLB (folosesc și S6/Blender). **Făcut 03.12.2026.**
 2. **R4** hook-ul de format. **Făcut 03.12.2026.**
-3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”. **R2 (motorul) făcut 03.12.2026**; R3 rămâne.
+3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”. **R2 (motorul) și R3 (interfața) făcute 03.12.2026.**
 4. **F0** proba în D5.
 5. **F1 + F2** extensia FBX.
 6. Ghidul și, la sfârșit, un tutorial video (Lapin → Twinmotion, Lapin → D5).

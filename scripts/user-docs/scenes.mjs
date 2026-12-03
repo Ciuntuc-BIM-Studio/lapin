@@ -13454,6 +13454,58 @@ export const scenes = [
     },
   },
   {
+    // Send to renderer (docs/plan-render-bridge.md R3, decision 1009): the dialog with Twinmotion chosen (D5 greyed without the FBX
+    // extension), then the link's chip in the bottom bar with its menu. The renderers themselves never appear.
+    id: 'send-to-renderer',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t);
+      // A short path for the picture (the engine makes the folder); Windows has no /tmp.
+      const { tmpdir } = await import('node:os');
+      const { join } = await import('node:path');
+      const file = process.platform === 'win32' ? join(tmpdir(), 'Lapin renders', 'House.render.glb') : '/tmp/Lapin renders/House.render.glb';
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.locator('[data-menu="send-to-renderer"]').click();
+      const dialog = t.page.locator('[aria-label="Send to renderer"]');
+      await dialog.waitFor({ timeout: 20_000 });
+      await t.wait(500);
+      t.expect(await dialog.locator('input[data-render-target="twinmotion"]').isChecked(), 'Twinmotion is chosen first');
+      t.expect(await dialog.locator('input[data-render-target="d5"]').isDisabled(), 'D5 is greyed without the FBX extension');
+      t.expect(await dialog.locator('[data-action="install-fbx"]').count() === 1, 'D5 offers the FBX extension from the store');
+      t.expect(await dialog.locator('input[data-field="render-live"]').isChecked(), 'Keep up to date is ticked by default');
+      await dialog.locator('input[data-field="render-path"]').fill(file);
+      await t.shot('send-to-renderer', { of: '[aria-label="Send to renderer"]', pad: 0 });
+      await dialog.locator('[data-action="render-send"]').click();
+      await t.until(async () => (await t.page.locator('[data-testid="render-chip"]').count()) === 1, 'the link\'s chip in the bottom bar');
+      await t.until(async () => /\d\d:\d\d/.test(await t.page.locator('[data-testid="render-chip"]').innerText()), 'the chip says when the file was written');
+      const links = await t.call('doc.query', { name: 'render.links', args: {} });
+      t.expect(links?.links?.length === 1 && links.links[0].target === 'twinmotion' && links.links[0].state?.exists, 'one Twinmotion link, its file written');
+      // Sending to Twinmotion again edits the link: the dialog shows its file, read-only, and a way to make another.
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.locator('[data-menu="send-to-renderer"]').click();
+      await dialog.waitFor({ timeout: 20_000 });
+      t.expect(await dialog.locator('input[data-field="render-path"]').getAttribute('readonly') !== null, 'a renderer already linked is edited, its file kept');
+      t.expect(await dialog.locator('[data-action="render-new-link"]').count() === 1, 'New link… makes another');
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await t.wait(300);
+      // The chip's menu, with the chip (room on the right for the menu's longer words in other languages).
+      const chip = t.page.locator('[data-testid="render-chip"]');
+      await chip.click();
+      const menu = t.page.locator('.context-menu');
+      await menu.waitFor({ timeout: 5_000 });
+      await t.wait(300);
+      const a = await chip.boundingBox();
+      const b = await menu.boundingBox();
+      const vp = t.page.viewportSize();
+      const x = Math.max(0, Math.min(a.x, b.x) - 12), y = Math.max(0, Math.min(a.y, b.y) - 12);
+      await t.shot('send-to-renderer-status', { clip: { x, y, width: Math.min(vp.width - x, Math.max(a.x + a.width, b.x + b.width) - x + 140), height: Math.min(vp.height - y, Math.max(a.y + a.height, b.y + b.height) - y + 12) } });
+      await t.page.keyboard.press('Escape');
+    },
+  },
+  {
     // File → Speckle → Send… (docs/plan-speckle.md, S1): the account asked for the first time. The guide's runs have no Speckle
     // server, so the picture is the sign-in; what follows a sign-in is checked against a server by SpeckleTests and by hand.
     id: 'speckle',

@@ -1,0 +1,54 @@
+---
+title: Trimite în Twinmotion sau D5
+order: 110.5
+summary: O scenă Twinmotion sau D5 Render ține pasul cu modelul: Lapin rescrie un fișier la fiecare salvare, iar programul de randare îl reîncarcă dintr-un clic, cu materialele lui.
+---
+
+**Fișier → Export → Trimite la randare…** scrie modelul într-un fișier pe care îl citește un program de randare și îl ține la zi. De fiecare dată când salvezi proiectul, Lapin scrie din nou fișierul în același loc, cu același nume. În programul de randare apeși un singur buton ca să-l reîncarci, iar ce ai pus acolo (materiale, plante, oameni, lumini) rămâne.
+
+- **Twinmotion** citește un fișier GLB. Merge cu Lapin așa cum e.
+- **D5 Render** citește un fișier FBX, pe care Lapin îl scrie prin **extensia FBX**, gratuită. Fără ea, D5 e gri în dialog; **Instalează din store** deschide extensia în Fișier → Extensii…, apoi trimiți din nou la D5.
+- **Altul (GLB)** scrie același GLB pentru orice alt program care reîncarcă un fișier (Blender, un vizualizator web).
+
+Trimite la randare merge doar în aplicația desktop: browserul nu are un fișier pe care să-l țină la zi. În browser folosește **Exportă 3D…** (vezi [Import și export](import-export.md)).
+
+![Trimite la randare, cu Twinmotion ales](shots/send-to-renderer.webp)
+
+## Trimiterea modelului
+
+1. Salvează proiectul o dată, ca fișierul să aibă un dosar în care să meargă. Implicit merge lângă proiect, ca *Casa.render.glb* pentru *Casa.lapin*; **Alege…** îl pune în altă parte.
+2. Alege **Programul de randare**.
+3. Alege **Vederea**: **tot modelul**, sau o vedere 3D salvată, care trimite ce arată vederea. Cu faze, alege **Faza** ca să trimiți clădirea cum e la sfârșitul ei. **Originea** e punctul de bază al proiectului dacă nu alegi altfel, ca modelul să rămână pe loc în randare când se mută punctul de topografie.
+4. **Include**: **luminile modelului** (luminile de panou devin spoturi, iar dialogul o spune), **camerele vederilor** (câte una pe vedere 3D salvată, cu numele ei) și **soarele**, la ziua și ora din **Vedere → Soare și umbre**.
+5. Lasă bifat **Ține la zi (rescrie la salvare)** și apasă **Trimite**.
+
+Prima dată, importă fișierul în programul de randare cum imporți orice model. După aceea, de fiecare dată când salvezi în Lapin, apasă **Reimport** în Twinmotion sau **Reload** în D5. Lapin nu cere niciodată singur reîncărcarea: niciunul dintre programe nu lasă alt program să facă asta fără pluginul lui.
+
+Dacă trimiți la un program care are deja o legătură, dialogul editează legătura: fișierul rămâne unde e, iar **Actualizează și scrie** îl scrie imediat cu noile opțiuni. Pentru o a doua copie în altă parte, apasă **Legătură nouă…** lângă fișier.
+
+## Ce păstrează programul de randare
+
+Twinmotion și D5 recunosc ce ai pus după numele obiectului, numele materialului și locul obiectului în arborele fișierului. Lapin le ține pe toate trei la fel de la o scriere la alta:
+
+- **Obiectele își păstrează numele.** Fiecare element primește la prima scriere numele lui și GlobalId-ul, și păstrează numele chiar dacă îl redenumești în Lapin.
+- **Materialele își păstrează numele.** Un material păstrează numele pe care l-a avut la prima scriere a fișierului, chiar dacă îl redenumești în Lapin, ca programul de randare să nu piardă ce i-ai pus. Un material nou intră cu numele lui. Ca fișierul să primească totuși numele noi, alege **Redenumește materialele în randare…** din starea legăturii (mai jos): programul de randare vede atunci fiecare material redenumit ca pe unul nou, fără ce i-ai pus acolo. Undo anulează redenumirea.
+- **Arborele rămâne același**: proiectul, clădirea, un grup pe etaj, elementele. Un element mutat pe alt etaj își schimbă locul în arbore, iar Twinmotion resetează ce ai schimbat pe acel obiect. După o asemenea scriere, starea legăturii arată un avertisment, cu elementele numite în descrierea lui. Dacă muți des elemente între etaje, bifează **Plat (fără etaje)**: fiecare element stă atunci direct sub clădire, iar o mutare între etaje nu schimbă nimic în arbore.
+
+Materialele pleacă din Lapin complete (culoare, texturi, rugozitate, metalicitate, sticlă), așa că și un material resetat de programul de randare arată bine.
+
+## Legătura în bara de stare
+
+![Starea legăturii în bara de jos](shots/send-to-renderer-status.webp)
+
+Fiecare legătură apare în bara de jos ca *Twinmotion · Casa.render.glb · 12:03*: programul, fișierul și ora ultimei scrieri. Se învârte cât se scrie fișierul și se face roșie dacă nu a putut fi scris (un fișier blocat de alt program, un dosar fără drept de scriere); descrierea ei spune de ce. Salvarea nu eșuează niciodată din cauza unei legături.
+
+Clic pe ea pentru meniul ei:
+
+- **Rescrie acum** scrie fișierul imediat, chiar dacă nu s-a schimbat nimic.
+- **Editează…** deschide dialogul pe această legătură.
+- **Redenumește materialele în randare…** dă fișierului numele de acum ale materialelor (vezi mai sus).
+- **Arată în dosar** deschide dosarul fișierului.
+- **Deschide în Twinmotion** sau **Deschide în D5 Render** deschide fișierul cu programul cu care calculatorul tău deschide acel fel de fișier.
+- **Oprește** scoate legătura. Fișierul rămâne unde e; programul de randare își păstrează scena.
+
+O legătură face parte din proiect: se salvează cu el, revine când proiectul se deschide și se anulează ca orice schimbare.

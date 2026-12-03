@@ -16,6 +16,14 @@ export const useAbsentExtensions = create<{ list: AbsentExtension[] }>(() => ({ 
 /** The Extensions dialog's tab asked for (Installed when the extension is installed but off), taken once by the dialog. */
 let requestedTab: 'browse' | 'installed' | null = null;
 export const requestExtensionsTab = (tab: 'browse' | 'installed' | null): void => { requestedTab = tab; };
+/** The catalogue entry Browse is to open on (Send to renderer's "Install from store" for the FBX extension), taken once. */
+let requestedEntry: { id: string; search: string } | null = null;
+export const requestExtensionsEntry = (entry: { id: string; search: string } | null): void => { requestedEntry = entry; };
+export function takeExtensionsEntry(): { id: string; search: string } | null {
+  const e = requestedEntry;
+  requestedEntry = null;
+  return e;
+}
 export function takeExtensionsTab(): 'browse' | 'installed' {
   const t = requestedTab ?? 'browse';
   requestedTab = null;

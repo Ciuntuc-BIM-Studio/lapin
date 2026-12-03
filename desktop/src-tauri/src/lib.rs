@@ -135,7 +135,7 @@ const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf"];
 /// The documents the system may open with their own program (`open_path`): drawings, models,
 /// sheets, tables, pictures, text and archives; never a program, a script or an app bundle.
 const DOCUMENT_FILES: &[&str] = &[
-    "pdf", "lapin", "ifc", "ifczip", "ifcxml", "bcf", "bcfzip", "dxf", "dwg", "frag", "glb", "gltf", "obj", "stl", "step", "stp",
+    "pdf", "lapin", "ifc", "ifczip", "ifcxml", "bcf", "bcfzip", "dxf", "dwg", "frag", "glb", "gltf", "fbx", "obj", "stl", "step", "stp",
     "e57", "las", "laz", "xlsx", "xls", "ods", "csv", "tsv", "docx", "doc", "odt", "pptx", "rtf", "png", "jpg", "jpeg", "gif",
     "webp", "tif", "tiff", "bmp", "svg", "txt", "md", "json", "xml", "html", "htm", "zip", "mp4", "mov", "webm",
 ];

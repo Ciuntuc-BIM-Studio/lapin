@@ -1366,6 +1366,20 @@ input.invalid { outline: 1px solid var(--err); }
 .status-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .status-link:hover { color: var(--accent); }
 .status-link.status-warn { color: var(--warn, #b26a00); font-weight: 600; }
+/* Send to renderer's chips (docs/plan-render-bridge.md R3): writing spins, a failed write in the error colour. */
+.status-link.render-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap; }
+.status-link.render-chip .spin { animation: cde-spin 1s linear infinite; }
+.status-link.render-chip.render-failed { color: var(--danger, #c0392b); font-weight: 600; }
+.status-link.render-chip.render-idle { opacity: 0.8; }
+.render-dialog { width: min(640px, calc(100vw - 32px)); }
+.render-targets { display: flex; flex-direction: column; gap: 4px; }
+.render-targets label, .render-carry label { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+.render-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 0 22px; }
+.render-path { display: flex; gap: 6px; align-items: center; }
+.render-path input { flex: 1; min-width: 0; }
+.render-failed { color: var(--danger, #c0392b); }
+.render-notes { margin: 4px 0 0 16px; padding: 0; }
+.render-chip-warn { display: inline-flex; color: var(--warn, #b26a00); margin-left: 2px; }
 
 /* A material's own image (Materials). */
 .own-image { display: grid; gap: 4px; margin: 6px 0; }
