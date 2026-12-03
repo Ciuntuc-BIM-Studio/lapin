@@ -8352,6 +8352,9 @@ export const DA: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Vis et tegneværktøjs metoder (linje, buer, rektangel…) som ikoner over visningen",
   "Fixed, where it was dragged": "Fast, hvor den blev trukket hen",
   "Follows the cursor, beside the last point clicked": "Følger markøren, ved siden af det sidst klikkede punkt",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "ikke i dette format",
+  "This format does not carry edges": "Dette format medtager ikke kanter",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

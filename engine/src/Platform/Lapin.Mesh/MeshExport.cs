@@ -6,6 +6,9 @@ namespace Lapin.Mesh;
 /// <summary>What a mesh export wrote: its format, how many elements and triangles, and what it left out (with ids asked for: those the model lacks, those it did not carry).</summary>
 public sealed record MeshExportResult(string Format, int Elements, int Triangles, int Materials, IReadOnlyList<string> Notes)
 {
+    /// <summary>The file's extension (OBJ's "zip", a registered format's first); not in <see cref="ToJson"/>, which answers as before.</summary>
+    public string? Extension { get; init; }
+
     public IReadOnlyList<string>? UnknownIds { get; init; }
     public IReadOnlyList<string>? SkippedIds { get; init; }
 
@@ -28,7 +31,12 @@ public static class MeshExport
 {
     public static (byte[] Bytes, MeshExportResult Result) Write(Session session, MeshExportOptions o)
     {
+        // A format a module registered (docs/plan-render-bridge.md R4): its scene carries only what it honours.
+        var registered = MeshFormats.IsBuiltIn(o.Format) ? null : MeshFormats.Registered(session.Catalog, o.Format) ?? throw new CommandException(MeshFormats.NotHere(o.Format));
+        var left = new List<string>();
+        if (registered != null) o = MeshFormats.For(registered, o, left);
         var scene = MeshScene.Build(session, o);
+        scene.Notes.AddRange(left);
         // The point clouds, only when asked (decision 396): a sample of each shown, its classes hidden in the 3D view left out.
         if (o.PointClouds) scene = WithClouds(session, scene, o);
         if (scene.ElementCount == 0 && scene.Clouds.Count == 0)
@@ -46,12 +54,14 @@ public static class MeshExport
             "frag" => Fragments.FragWriter.Write(scene, context: Fragments.FragContext.Of(session, scene, o)),
             "bos" => Bos.BosWriter.Write(scene, Fragments.FragContext.Of(session, scene, o),
                 Lapin.Platform.Coordination.OpeningVoids.Of(session.Model, session.Catalog, Lapin.Platform.Coordination.VoidOptions.All)),
-            _ => throw new CommandException($"„{o.Format}” is not a 3D format."),
+            _ => MeshFormats.Run(registered!, scene, o),
         };
+        if (registered != null && !registered.Honours.HasFlag(MeshOptions.Textures) && scene.Materials.Any(m => m.Texture != null))
+            scene.Notes.Add($"{registered.Name} does not carry the materials' own images: their textures go out in GLB, glTF and USDZ.");
         // One file with no room for an image: the materials' own textures go out in GLB, glTF and USDZ.
         if (o.Format is "usda" or "dae" or "frag" or "bos" && scene.Materials.Any(m => m.Texture != null))
             scene.Notes.Add($"{o.Format.ToUpperInvariant()} is one file without the materials' own images: their textures go out in GLB, glTF and USDZ.");
-        return (bytes, new MeshExportResult(o.Format, scene.ElementCount, scene.TriangleCount, scene.Materials.Count, scene.Notes) { UnknownIds = scene.UnknownIds, SkippedIds = scene.SkippedIds });
+        return (bytes, new MeshExportResult(o.Format, scene.ElementCount, scene.TriangleCount, scene.Materials.Count, scene.Notes) { UnknownIds = scene.UnknownIds, SkippedIds = scene.SkippedIds, Extension = registered?.Extensions[0] ?? o.Extension });
     }
 
     /// <summary>The most points an export carries, all clouds together.</summary>
@@ -74,7 +84,7 @@ public static class MeshExport
             }
             list.Add(new MeshCloud(link.Name, pos, col));
         }
-        if (o.Format is not ("glb" or "gltf")) scene.Notes.Add("Point clouds go out in GLB and glTF only: this format leaves them out.");
+        if (o.Format is not ("glb" or "gltf") && !o.Registered) scene.Notes.Add("Point clouds go out in GLB and glTF only: this format leaves them out.");
         else scene.Notes.Add($"Point clouds: {list.Sum(c => c.Positions.Length / 3):N0} points of {list.Count} cloud(s), a sample of each of at most {MaxCloudPoints / clouds.Count:N0}.");
         return scene with { Clouds = list };
     }

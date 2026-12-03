@@ -141,6 +141,8 @@ Un nuage n'est pas exporté avec le modèle : IFC et Fragments portent le modèl
 | DAE | COLLADA, pour SketchUp et des outils plus anciens. |
 | OBJ + MTL | Un .zip pour Twinmotion, Lumion, 3ds Max et tout logiciel de rendu. Images comprises. |
 
+Une extension de la boutique peut ajouter un format à elle (FBX pour D5 Render, par exemple) : il apparaît dans la liste sous son nom. Une option que le format choisi ne transporte pas, comme les arêtes en OBJ, est grisée.
+
 **Importer un maillage (OBJ, STL, glTF)…** fait entrer un maillage d’un autre logiciel 3D (OBJ, STL, glTF ou GLB) sous forme de références sur le niveau actif. glTF indique son unité et l’axe vers le haut ; pour OBJ et STL, Lapin le demande. Un meuble ou une décoration importés ainsi se placent comme n’importe quel élément : **Déplacer**, **Copier**, **Faire pivoter**, **Symétrie** et **Réseau** dans Modifier, **Déplacer 3D** dans Studio pour sa hauteur. Ses copies partagent ses triangles, donc une rangée de chaises pèse comme une seule. **Faire un solide Studio** dans Studio rend modifiable la forme d’une référence (voir [Studio](studio.md)).
 
 ![Six chaises d’un fichier OBJ autour d’une table, faites avec Modifier → Réseau](shots/reference-array.webp)

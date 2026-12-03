@@ -14476,6 +14476,9 @@ export const EL: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Εμφάνιση των μεθόδων ενός εργαλείου σχεδίασης (γραμμή, τόξα, ορθογώνιο…) ως εικονίδια πάνω από την προβολή",
   "Fixed, where it was dragged": "Σταθερή, εκεί όπου σύρθηκε",
   "Follows the cursor, beside the last point clicked": "Ακολουθεί τον κέρσορα, δίπλα στο τελευταίο σημείο που πατήθηκε",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "όχι σε αυτή τη μορφή",
+  "This format does not carry edges": "Αυτή η μορφή δεν μεταφέρει ακμές",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

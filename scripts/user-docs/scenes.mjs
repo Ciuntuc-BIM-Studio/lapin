@@ -13430,6 +13430,8 @@ export const scenes = [
       const dialog = t.page.locator('[aria-label="Export 3D"]');
       t.expect(await dialog.locator('select.export-what').inputValue() === 'view', 'a 3D view that leaves something out is exported as it shows it');
       t.expect(await dialog.locator('input.export-cuts').isChecked(), 'the export is cut as the view is cut');
+      // The formats come from the engine (mesh.formats): Lapin's own six, GLB first, with no extension installed.
+      t.expect((await dialog.locator('select').first().locator('option').allTextContents()).length === 6, 'Export 3D lists the engine\'s six formats');
       await t.shot('export-3d', { of: '[aria-label="Export 3D"]', pad: 0 });
       // The engine cuts the model at the view's planes and closes the cuts.
       const out = await t.call('project.exportMesh', { format: 'glb', viewId: '3d', planes: [{ normal: [0, 0, -1], constant: 1.2 }] });

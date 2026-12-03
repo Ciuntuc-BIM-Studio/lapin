@@ -14451,6 +14451,9 @@ export const LT: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Rodyti braižymo įrankio būdus (linija, lankai, stačiakampis…) kaip piktogramas virš vaizdo",
   "Fixed, where it was dragged": "Fiksuota, ten, kur nuvilkta",
   "Follows the cursor, beside the last point clicked": "Seka žymeklį, šalia paskutinio spustelėto taško",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "ne šiame formate",
+  "This format does not carry edges": "Šis formatas neperduoda briaunų",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

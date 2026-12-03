@@ -22,7 +22,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly Dictionary<string, GeometryProducer> _geometry = [];
     readonly Dictionary<string, QuantityProducer> _quantities = [];
     readonly Dictionary<string, JsonNode> _catalogs = [];
-    readonly List<(Type Contract, object Implementation)> _services = [];
+    readonly List<(Type Contract, object Implementation, string? Module)> _services = [];
     readonly List<ILapinModule> _modules = [];
     readonly List<(OverrideInfo Info, Delegate Handler)> _pending = [];
     readonly List<OverrideInfo> _overrides = [];
@@ -113,8 +113,8 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         c._pending.Clear();
         // What modules this edition lacks own in a project is kept as it is (ModuleOwned), asked after every module.
         var absent = new AbsentModules(c._modules.Select(x => x.Id).ToHashSet());
-        c._services.Add((typeof(IDrivenElements), absent));
-        c._services.Add((typeof(IIfcExportFilter), absent));
+        c._services.Add((typeof(IDrivenElements), absent, null));
+        c._services.Add((typeof(IIfcExportFilter), absent, null));
         return c;
     }
 
@@ -415,6 +415,9 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
 
     public IReadOnlyList<T> All<T>() where T : class => _services.Where(s => s.Contract == typeof(T)).Select(s => (T)s.Implementation).ToList();
 
+    /// <summary>The module that registered <paramref name="implementation"/> as a service; null for one the platform added itself.</summary>
+    public string? ModuleOf(object implementation) => _services.FirstOrDefault(s => ReferenceEquals(s.Implementation, implementation)).Module;
+
     /// <summary>What an extension's <c>Register</c> asks for, kept until it returns (docs/plan-extension-modules.md §2.1, step 5).</summary>
     sealed class RecordingRegistry : IModuleRegistry
     {
@@ -514,9 +517,13 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
 
         public void Service<T>(T implementation) where T : class
         {
+            // A keyed service (a 3D format, contract 1.2) is one per key: a second, from this module or another, is refused.
+            if (implementation is IKeyedService keyed
+                && c._services.FirstOrDefault(s => s.Contract == typeof(T) && s.Implementation is IKeyedService k && k.Key == keyed.Key) is { Implementation: not null } clash)
+                throw new InvalidOperationException($"The {keyed.What} „{keyed.Key}” is registered already, by „{clash.Module ?? CoreModule.ModuleId}”; „{module}” cannot register it too.");
             // Undone last-first, so the index still holds this one.
             var at = c._services.Count;
-            c._services.Add((typeof(T), implementation));
+            c._services.Add((typeof(T), implementation, module));
             undo?.Add(() => c._services.RemoveAt(at));
         }
 

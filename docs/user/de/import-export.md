@@ -141,6 +141,8 @@ Eine Wolke wird nicht mit dem Modell exportiert: IFC und Fragments tragen das Mo
 | DAE | COLLADA, für SketchUp und ältere Werkzeuge. |
 | OBJ + MTL | Eine .zip für Twinmotion, Lumion, 3ds Max und jeden Renderer. Mit Bildern. |
 
+Eine Erweiterung aus dem Store kann ein eigenes Format hinzufügen (zum Beispiel FBX für D5 Render): Es erscheint in der Liste unter seinem Namen. Eine Option, die das gewählte Format nicht enthält, etwa die Kanten in OBJ, ist ausgegraut.
+
 **Netz importieren (OBJ, STL, glTF)…** holt ein Netz aus einem anderen 3D-Programm (OBJ, STL, glTF oder GLB) als Referenzen auf das aktive Geschoss. glTF nennt seine Einheit und welche Achse oben ist; bei OBJ und STL fragt Lapin. Ein so geholtes Möbelstück oder Dekor wird wie jedes Element platziert: **Verschieben**, **Kopieren**, **Drehen**, **Spiegeln** und **Reihe** unter Ändern, **3D verschieben** in Studio für seine Höhe. Seine Kopien teilen sich seine Dreiecke, eine Stuhlreihe wiegt also so viel wie ein Stuhl. **Zu Studio-Körper machen** in Studio macht die Form einer Referenz bearbeitbar (siehe [Studio](studio.md)).
 
 ![Sechs Stühle aus einer OBJ-Datei um einen Tisch, mit Ändern → Reihe erzeugt](shots/reference-array.webp)

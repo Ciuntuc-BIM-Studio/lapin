@@ -14461,6 +14461,9 @@ export const RU: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Показывать способы инструмента рисования (линия, дуги, прямоугольник…) значками над видом",
   "Fixed, where it was dragged": "Закреплена там, куда её перетащили",
   "Follows the cursor, beside the last point clicked": "Следует за курсором, рядом с последней указанной точкой",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "не в этом формате",
+  "This format does not carry edges": "Этот формат не передаёт рёбра",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

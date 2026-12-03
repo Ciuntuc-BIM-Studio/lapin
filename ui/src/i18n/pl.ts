@@ -8357,6 +8357,9 @@ export const PL: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Pokazuj metody narzędzia rysowania (linia, łuki, prostokąt…) jako ikony nad widokiem",
   "Fixed, where it was dragged": "Stała, tam gdzie została przeciągnięta",
   "Follows the cursor, beside the last point clicked": "Podąża za kursorem, obok ostatnio klikniętego punktu",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "nie w tym formacie",
+  "This format does not carry edges": "Ten format nie przenosi krawędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

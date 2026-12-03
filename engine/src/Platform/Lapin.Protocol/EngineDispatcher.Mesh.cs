@@ -25,7 +25,7 @@ public sealed partial class EngineDispatcher
     [MethodImpl(MethodImplOptions.NoInlining)]
     (object? Result, Diff? Diff) ExportMesh(JsonObject p, Func<ArraySegment<byte>, string, JsonObject> deliver)
     {
-        var options = Lapin.Mesh.MeshExportOptions.From(p);
+        var options = Lapin.Mesh.MeshExportOptions.From(p, session.Catalog);
         // The kinds and storeys chosen (the export survey's), left out as the hidden are.
         if (p["kinds"] is JsonArray || p["storeys"] is JsonArray)
         {
@@ -35,11 +35,15 @@ public sealed partial class EngineDispatcher
             options = options with { Hidden = Lapin.Ifc.ModelSurvey.Excluded(session, q) };
         }
         var (bytes, result) = Lapin.Mesh.MeshExport.Write(session, options);
-        var name = $"{(session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project")}.{options.Extension}";
+        var name = $"{(session.Path is { } sp ? Path.GetFileNameWithoutExtension(sp) : "project")}.{result.Extension ?? options.Extension}";
         var delivered = deliver(bytes, name);
         foreach (var (k, v) in result.ToJson()) delivered[k] = v?.DeepClone();
         return (delivered, null);
     }
+
+    /// <summary>The 3D formats (docs/plan-render-bridge.md R4): Lapin's own in their order, then those the product's modules registered.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    (object? Result, Diff? Diff) MeshFormats() => (Lapin.Mesh.MeshFormats.ToJson(session.Catalog), null);
 
     /// <summary>What a Fragments file holds, in the IFC survey's shape, kept read for the import that follows.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]

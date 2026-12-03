@@ -8410,6 +8410,9 @@ export const LO: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "ສະແດງວິທີຂອງເຄື່ອງມືແຕ້ມ (ເສັ້ນ, ເສັ້ນໂຄ້ງ, ສີ່ແຈ…) ເປັນໄອຄອນເທິງມຸມມອງ",
   "Fixed, where it was dragged": "ຄົງທີ່, ບ່ອນທີ່ມັນຖືກລາກໄປ",
   "Follows the cursor, beside the last point clicked": "ຕິດຕາມເຄີເຊີ, ຂ້າງຈຸດທີ່ຄລິກລ່າສຸດ",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "ບໍ່ມີໃນຮູບແບບນີ້",
+  "This format does not carry edges": "ຮູບແບບນີ້ບໍ່ມີຂອບ",
 };
 
 /** Phrases with a number or a name in them. */

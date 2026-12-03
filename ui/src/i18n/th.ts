@@ -14483,6 +14483,9 @@ export const TH: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "แสดงวิธีการของเครื่องมือวาด (เส้น ส่วนโค้ง สี่เหลี่ยม…) เป็นไอคอนเหนือมุมมอง",
   "Fixed, where it was dragged": "คงที่ ตรงที่ลากไปวาง",
   "Follows the cursor, beside the last point clicked": "ตามเคอร์เซอร์ ข้างจุดที่คลิกล่าสุด",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "ไม่มีในรูปแบบนี้",
+  "This format does not carry edges": "รูปแบบนี้ไม่มีเส้นขอบ",
 };
 
 /** Phrases with a number or a name in them. */

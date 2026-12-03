@@ -8315,6 +8315,9 @@ export const DE: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Die Methoden eines Zeichenwerkzeugs (Linie, Bögen, Rechteck…) als Symbole über der Ansicht zeigen",
   "Fixed, where it was dragged": "Fest, wohin sie gezogen wurde",
   "Follows the cursor, beside the last point clicked": "Folgt dem Cursor, neben dem zuletzt geklickten Punkt",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "nicht in diesem Format",
+  "This format does not carry edges": "Dieses Format enthält keine Kanten",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

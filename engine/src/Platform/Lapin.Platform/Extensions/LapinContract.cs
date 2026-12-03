@@ -11,7 +11,7 @@ namespace Lapin.Platform;
 public static partial class LapinContract
 {
     public const int Major = 1;
-    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 952). 1.2: <see cref="ExtensionTools"/>, an extension's own programs (decision 1011).</summary>
+    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 952). 1.2: <see cref="ExtensionTools"/>, an extension's own programs (decision 1011); <see cref="IKeyedService"/> and Lapin.Mesh's 3D formats (<c>MeshExportHooks</c>, decision 1009).</summary>
     public const int Minor = 2;
 
     /// <summary>"1.0": what <c>extensions.modules</c> tells the interface.</summary>

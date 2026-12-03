@@ -8311,6 +8311,9 @@ export const RO: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Arată metodele unui instrument de desenare (linie, arce, dreptunghi…) ca pictograme peste vedere",
   "Fixed, where it was dragged": "Fixă, unde a fost trasă",
   "Follows the cursor, beside the last point clicked": "Urmează cursorul, lângă ultimul punct dat",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "nu în acest format",
+  "This format does not carry edges": "Acest format nu duce muchiile",
 };
 
 /** Phrases with a number or a name in them. */

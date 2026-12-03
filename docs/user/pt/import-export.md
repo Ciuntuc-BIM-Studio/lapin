@@ -141,6 +141,8 @@ Uma nuvem não é exportada com o modelo: IFC e Fragments levam o modelo, não a
 | DAE | COLLADA, para o SketchUp e ferramentas mais antigas. |
 | OBJ + MTL | Um .zip para Twinmotion, Lumion, 3ds Max e qualquer programa de renderização. Com as imagens. |
 
+Uma extensão da loja pode adicionar um formato próprio (por exemplo, FBX para o D5 Render): ele aparece na lista com o seu nome. Uma opção que o formato escolhido não leva, como as arestas em OBJ, fica em cinza.
+
 **Importar malha (OBJ, STL, glTF)…** traz uma malha de outro programa 3D (OBJ, STL, glTF ou GLB) como referências no nível ativo. O glTF diz a sua unidade e qual lado é para cima; para OBJ e STL o Lapin pergunta. Um móvel ou uma decoração trazidos assim são colocados como qualquer elemento: **Mover**, **Copiar**, **Girar**, **Espelhar** e **Matriz** em Modificar, **Mover 3D** no Studio para a sua altura. As cópias dele compartilham os seus triângulos, então uma fileira de cadeiras pesa o mesmo que uma. **Tornar sólido Studio**, do Studio, torna editável a forma de uma referência (veja [Studio](studio.md)).
 
 ![Seis cadeiras de um ficheiro OBJ à volta de uma mesa, feitas com Modificar → Matriz](shots/reference-array.webp)

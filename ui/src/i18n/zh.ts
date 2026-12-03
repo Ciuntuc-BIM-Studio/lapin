@@ -8349,6 +8349,9 @@ export const ZH: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "将绘制工具的方法（直线、圆弧、矩形…）以图标显示在视图上方",
   "Fixed, where it was dragged": "固定，在拖动到的位置",
   "Follows the cursor, beside the last point clicked": "跟随光标，停在最后单击的点旁边",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "此格式不支持",
+  "This format does not carry edges": "此格式不带边线",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -141,6 +141,8 @@ Una nuvola non viene esportata con il modello: IFC e Fragments portano il modell
 | DAE | COLLADA, per SketchUp e strumenti più vecchi. |
 | OBJ + MTL | Uno .zip per Twinmotion, Lumion, 3ds Max e qualsiasi programma di rendering. Con le immagini. |
 
+Un'estensione dallo store può aggiungere un formato proprio (per esempio FBX per D5 Render): compare nell'elenco con il suo nome. Un'opzione che il formato scelto non porta, come gli spigoli in OBJ, è in grigio.
+
 **Importa mesh (OBJ, STL, glTF)…** porta dentro una mesh da un altro programma 3D (OBJ, STL, glTF o GLB) come riferimenti sul livello attivo. glTF dice la sua unità e quale verso è l’alto; per OBJ e STL Lapin lo chiede. Un mobile o una decorazione portati così si posizionano come qualsiasi elemento: **Sposta**, **Copia**, **Ruota**, **Specchia** e **Serie** in Modifica, **Sposta 3D** in Studio per la sua altezza. Le sue copie condividono i suoi triangoli, quindi una fila di sedie pesa quanto una. **Rendi solido Studio** di Studio rende modificabile la forma di un riferimento (vedi [Studio](studio.md)).
 
 ![Sei sedie da un file OBJ attorno a un tavolo, fatte con Modifica → Serie](shots/reference-array.webp)

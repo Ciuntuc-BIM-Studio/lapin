@@ -31,16 +31,20 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false,
     IReadOnlyList<string>? Ids = null, bool Lights = false, bool Cameras = false, bool Sun = false, string? SunDate = null, double? SunHour = null)
 {
-    /// <summary>Whether the format carries lights and cameras: glTF's.</summary>
-    public bool CarriesLights => Format is "glb" or "gltf";
+    /// <summary>Whether the format carries lights and cameras: glTF's, and a registered format's (those it honours, <see cref="MeshFormats"/>).</summary>
+    public bool CarriesLights => Format is "glb" or "gltf" || Registered;
+
+    /// <summary>A format a module registered (<see cref="MeshExportHooks"/>), its options already narrowed to those it honours.</summary>
+    public bool Registered { get; init; }
 
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
 
-    public static MeshExportOptions From(JsonObject p)
+    /// <summary>The options a call asks for; <paramref name="services"/>, the product's, to take a format a module registered (<see cref="MeshExportHooks"/>).</summary>
+    public static MeshExportOptions From(JsonObject p, IServices? services = null)
     {
         var format = ((string?)p["format"] ?? "glb").ToLowerInvariant();
-        if (!Formats.Contains(format)) throw new CommandException($"„{format}” is not a 3D format: {string.Join(", ", Formats)}.");
+        if (!Formats.Contains(format) && (services == null || MeshFormats.Registered(services, format) == null)) throw new CommandException(MeshFormats.NotHere(format));
         var origin = (string?)p["origin"] ?? "base";
         if (!Origins.Contains(origin)) throw new CommandException($"„{origin}” is not base, internal or survey.");
         var hidden = (p["hidden"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet();
@@ -76,7 +80,7 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
         return o;
     }
 
-    /// <summary>The file's extension: OBJ goes out as a zip with its MTL and images.</summary>
+    /// <summary>The file's extension: OBJ goes out as a zip with its MTL and images; a registered format's is its first (<see cref="MeshExport.Write"/> answers it).</summary>
     public string Extension => Format == "obj" ? "zip" : Format;
 }
 

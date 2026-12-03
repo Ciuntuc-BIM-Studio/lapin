@@ -141,6 +141,8 @@ En sky eksporteres ikke med modellen: IFC og Fragments bærer modellen, ikke sca
 | DAE | COLLADA, til SketchUp og ældre værktøjer. |
 | OBJ + MTL | En .zip til Twinmotion, Lumion, 3ds Max og ethvert renderprogram. Med billeder. |
 
+En udvidelse fra butikken kan tilføje sit eget format (for eksempel FBX til D5 Render): det vises i listen under sit navn. En indstilling, som det valgte format ikke medtager, såsom kanterne i OBJ, er gråtonet.
+
 **Importér mesh (OBJ, STL, glTF)…** henter et mesh fra et andet 3D-program (OBJ, STL, glTF eller GLB) ind som referencer på den aktive etage. glTF siger sin enhed og hvilken akse der vender op; for OBJ og STL spørger Lapin. Et møbel eller en dekoration, der er hentet på den måde, placeres som ethvert element: **Flyt**, **Kopiér**, **Rotér**, **Spejl** og **Række** under Redigér, **Flyt 3D** i Studio for dens højde. Dens kopier deler dens trekanter, så en række stole vejer det samme som én. **Gør til Studio-legeme** i Studio gør en referencens form redigerbar (se [Studio](studio.md)).
 
 ![Seks stole fra en OBJ-fil omkring et bord, lavet med Redigér → Række](shots/reference-array.webp)

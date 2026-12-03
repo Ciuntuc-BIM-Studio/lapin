@@ -14461,6 +14461,9 @@ export const UK: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Показувати способи інструмента креслення (лінія, дуги, прямокутник…) значками над видом",
   "Fixed, where it was dragged": "Закріплена там, куди її перетягли",
   "Follows the cursor, beside the last point clicked": "Слідує за курсором, поруч з останньою вказаною точкою",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "не в цьому форматі",
+  "This format does not carry edges": "Цей формат не передає ребра",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

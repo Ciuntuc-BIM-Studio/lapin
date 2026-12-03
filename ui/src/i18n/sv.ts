@@ -14483,6 +14483,9 @@ export const SV: Record<string, string> = {
   "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Visa ett ritverktygs metoder (linje, bågar, rektangel…) som ikoner över vyn",
   "Fixed, where it was dragged": "Fast, där den drogs",
   "Follows the cursor, beside the last point clicked": "Följer markören, bredvid den senast klickade punkten",
+  // Export 3D: an option the format does not carry (decision 1009, R4)
+  "not in this format": "inte i det här formatet",
+  "This format does not carry edges": "Det här formatet tar inte med kanter",
 };
 
 /** Phrases with a number or a name in them. */

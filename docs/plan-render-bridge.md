@@ -79,6 +79,8 @@ Twinmotion citește luminile din GLB (documentația lui); camerele sunt de verif
 
 În nucleu doar punctul de extensie: `MeshExportHooks.Register(format, writer)` în motor (un scriitor primește `MeshScene` și întoarce octeții sau fișierele) și formatul declarat de extensie în lista de formate din dialogurile Export 3D și Send to renderer. `project.exportMesh` și `render.link` cer formatul înregistrat; unul lipsă dă eroarea „install the extension …”.
 
+**Făcut (03.12.2026).** Formatul e un serviciu al catalogului de module (`MeshExportHooks.Register(registry, new MeshFormat(id, nume, extensii, scriitor, binary, honours))`, în `Lapin.Mesh`, contractul 1.2), nu un registru static: trăiește cât produsul încărcat (modulele nu se descarcă, deci nu e nevoie de dezînregistrare), fiecare test are catalogul lui și o extensie care cade nu lasă nimic. Extensia trimite la `Lapin.Platform` și `Lapin.Mesh`. Un id al Lapin (glb, gltf, usdz, usda, dae, obj, frag, bos; și ifc, step, zip) e refuzat; al doilea format cu același id, din orice modul, e refuzat de `IModuleRegistry.Service` prin `IKeyedService` („The 3D format „fbx” is registered already, by „…””). `project.exportMesh` cu id-ul lui îi dă scriitorului scena făcută pentru el: luminile, camerele, soarele, muchiile și norii de puncte doar dacă le duce (`MeshOptions`), cu notă pentru cele cerute și lăsate; un scriitor cu mai multe fișiere le dă la zip (prima extensie „zip”); fișierul ia prima extensie. Un format necunoscut: „„fbx” is not a 3D format here: install the extension that adds it.” Interogarea `mesh.formats` (metodă a protocolului, ca `session.catalogue`, deci nu în `catalogue.json`, care ține comenzile și interogările modulelor) dă formatele Lapin în ordine, apoi pe cele înregistrate (`id`, `name`, `extensions`, `binary`, `options`, `builtIn`, `from`); orice oaspete al unei sesiuni partajate o poate citi, ca `session.info` (nimic al gazdei în ea), și poate exporta în formatul unei extensii, cum îi citește interogările (un export e doar octeți). Dialogul Export 3D ia lista de la motor (`meshFormats.ts`): formatele Lapin cu etichetele de azi, în aceeași ordine, cel înregistrat sub numele lui; muchiile și norii de puncte sunt gri unde formatul nu le duce; un motor mai vechi dă lista de azi. Teste: `MeshExportHooksTests` (6), `meshFormats.test.ts` (3). Send to renderer (R3) și `render.link` (R2) vor citi aceeași listă.
+
 ## 6. Extensia FBX (D5)
 
 Depozit separat, `../lapin-fbx`, extensie gratuită în store, `kind: "module"`, MIT, cu `engine.assembly` `Lapin.Fbx.dll` și `ProjectReference` la `Lapin.Platform` și `Lapin.Mesh`, ca `lapin-revit`.
@@ -110,7 +112,7 @@ Teste (în extensie, ca la `lapin-revit`): antetul și subsolul la octet; un cit
 ## 7. Etapele, în ordine
 
 1. **R1** luminile și camerele în GLB (folosesc și S6/Blender). **Făcut 03.12.2026.**
-2. **R4** hook-ul de format.
+2. **R4** hook-ul de format. **Făcut 03.12.2026.**
 3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”.
 4. **F0** proba în D5.
 5. **F1 + F2** extensia FBX.

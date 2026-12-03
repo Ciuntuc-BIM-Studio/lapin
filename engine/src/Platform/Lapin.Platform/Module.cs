@@ -84,6 +84,19 @@ public interface IModuleRegistry
     void HostOnly(string name);
 }
 
+/// <summary>
+/// A service there is one of per key in a product (contract 1.2): <see cref="IModuleRegistry.Service{T}"/> refuses a second with
+/// the same <see cref="Key"/> under the same contract, whichever module registers it (an extension's whole registration then
+/// fails and leaves nothing). Lapin.Mesh's <c>MeshFormat</c> (a 3D format an extension adds) is one.
+/// </summary>
+public interface IKeyedService
+{
+    /// <summary>Its key, unique among the services of its contract ("fbx").</summary>
+    string Key { get; }
+    /// <summary>What it is, as a refusal names it ("3D format").</summary>
+    string What { get; }
+}
+
 public delegate JsonNode? CommandHandler(ICommandContext context, JsonObject args);
 
 public delegate JsonNode? QueryHandler(IQueryContext context, JsonObject args);
