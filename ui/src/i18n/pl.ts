@@ -8518,6 +8518,14 @@ export const PL: Record<string, string> = {
   "Stair: treads": "Schody: stopnie",
   "Stair: width (mm)": "Schody: szerokość (mm)",
   "Stair: height it climbs (mm)": "Schody: pokonywana wysokość (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Utwórz przekrój tutaj",
+  "Create elevation here": "Utwórz elewację tutaj",
+  "Create floor plan here": "Utwórz rzut kondygnacji tutaj",
+  "Create ceiling plan here": "Utwórz rzut sufitu tutaj",
+  "Turn the box square to north, south, east or west first": "Najpierw obróć pudełko prostopadle do północy, południa, wschodu lub zachodu",
+  "only what is inside the section box": "tylko to, co jest wewnątrz pudełka przekroju",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Elementy, których część bryły jest wewnątrz pudełka przekroju widoku 3D, w całości i bez zmian; reszta zostaje pominięta. Plik → Eksportuj 3D zamiast tego tnie model na pudełku",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

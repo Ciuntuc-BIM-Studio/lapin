@@ -43,7 +43,7 @@ public static class ModelSurvey
         return o;
     }
 
-    /// <summary>The elements an export leaves out: of a kind or on a storey not chosen ("" for those on none), and those given as hidden.</summary>
+    /// <summary>The elements an export leaves out: of a kind or on a storey not chosen ("" for those on none), those given as hidden, and those outside the section box given.</summary>
     public static HashSet<string> Excluded(Session s, JsonObject p)
     {
         static IReadOnlySet<string>? Set(JsonNode? n) => n is JsonArray a ? a.Select(x => (string?)x ?? "").ToHashSet() : null;
@@ -53,6 +53,8 @@ public static class ModelSurvey
         // Entourage (people, cars) is left out unless the kinds chosen take it or it is asked for (`entourage: true`).
         if (kinds == null && !(p["entourage"] is JsonValue ev && ev.TryGetValue<bool>(out var withEntourage) && withEntourage))
             foreach (var e in s.Model.Entities) if (OffByDefault.Contains(e.Class)) o.Add(e.Id);
+        // Only what is inside the 3D view's section box (`sectionBox: {min, max, rot}`, report #222): the elements wholly outside it left out.
+        if (p["sectionBox"] is JsonObject box) o.UnionWith(SectionBoxSelection.Outside(s, SectionBoxViews.BoxOf(box)));
         if (kinds == null && storeys == null) return o;
         foreach (var e in s.Model.Entities)
         {

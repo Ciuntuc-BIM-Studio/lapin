@@ -26,8 +26,8 @@ public sealed partial class EngineDispatcher
     (object? Result, Diff? Diff) ExportMesh(JsonObject p, Func<ArraySegment<byte>, string, JsonObject> deliver)
     {
         var options = Lapin.Mesh.MeshExportOptions.From(p, session.Catalog);
-        // The kinds and storeys chosen (the export survey's), left out as the hidden are.
-        if (p["kinds"] is JsonArray || p["storeys"] is JsonArray)
+        // The kinds and storeys chosen (the export survey's), and what lies outside a section box (Fragments, BOS: whole elements, as IFC; report #222), left out as the hidden are.
+        if (p["kinds"] is JsonArray || p["storeys"] is JsonArray || p["sectionBox"] is JsonObject)
         {
             // A mesh is for showing the model: its entourage goes with it unless the kinds chosen leave it out.
             var q = (JsonObject)p.DeepClone();

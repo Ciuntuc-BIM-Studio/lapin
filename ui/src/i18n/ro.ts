@@ -8472,6 +8472,14 @@ export const RO: Record<string, string> = {
   "Stair: treads": "Scară: trepte",
   "Stair: width (mm)": "Scară: lățime (mm)",
   "Stair: height it climbs (mm)": "Scară: înălțimea urcată (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Creează secțiune aici",
+  "Create elevation here": "Creează fațadă aici",
+  "Create floor plan here": "Creează plan de nivel aici",
+  "Create ceiling plan here": "Creează plan de tavan aici",
+  "Turn the box square to north, south, east or west first": "Întoarce întâi cutia drept spre nord, sud, est sau vest",
+  "only what is inside the section box": "doar ce e în cutia de secțiune",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Elementele care au o parte din corp în cutia de secțiune a vederii 3D, întregi și cum sunt; restul rămâne pe dinafară. Fișier → Export 3D taie modelul la cutie",
 };
 
 /** Phrases with a number or a name in them. */

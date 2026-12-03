@@ -11,6 +11,8 @@
  * show, by storeys3d.ts, and what is hidden for now, all through the looks)
  * and the planes it cuts by (the cut above the storeys shown, a section, the
  * section box), cut in the export too and closed by caps in the materials.
+ * Or only what is inside the section box (report #222): the model cut at the box's six faces and closed in its materials,
+ * whatever else the view leaves out, for another program (a thermal bridge study) that needs only that piece.
  * Fragments (.frag) is not here: it exchanges the model, with IFC (File → Export IFC or Fragments…).
  * The layers the view shows (without finishes, the cores only) the engine reads
  * off the view too, so the export has the same layers as the screen.
@@ -30,6 +32,7 @@ import { engine, useSession } from '../../engine/session';
 import { exportFile, projectTitle } from '../../engine/files';
 import { useLooks } from '../../platform/looks';
 import { useClip3d } from '../../viewport/section3d';
+import { boxPlanes, useSectionBox } from '../../viewport/sectionBox';
 import { view3dProps } from '../../viewport/storeys3d';
 import { layers3dOf } from '../../viewport/layers3d';
 import { ORIGINS, usePhaseList } from './format';
@@ -56,7 +59,9 @@ export function ExportMeshDialog() {
   const hasEdges = honours(formats, format, 'edges');
   const takesClouds = honours(formats, format, 'pointClouds');
   const builtIn = formats.find((f) => f.id === format)?.builtIn ?? true;
-  const [what, setWhat] = useState<'model' | 'view'>(hidesAny ? 'view' : 'model');
+  // The section box as it is now: "inside the section box" cuts at its faces alone (none: not offered).
+  const [box] = useState(() => useSectionBox.getState().box);
+  const [what, setWhat] = useState<'model' | 'view' | 'box'>(hidesAny ? 'view' : 'model');
   const [cuts, setCuts] = useState(true);
   const [phase, setPhase] = useState('');
   const phases = usePhaseList();
@@ -70,7 +75,8 @@ export function ExportMeshDialog() {
   const close = () => useUi.setState({ dialog: null });
   const run = async () => {
     setBusy(true);
-    const view = what === 'view' ? { viewId: view3dId ?? '3d', hidden, ...(cuts && planes.length ? { planes } : {}) } : {};
+    const view = what === 'view' ? { viewId: view3dId ?? '3d', hidden, ...(cuts && planes.length ? { planes } : {}) }
+      : what === 'box' && box ? { planes: boxPlanes(box) } : {};
     await exportFile('project.exportMesh', { format, edges: edges && hasEdges, origin, ...view, ...(phase ? { phase } : {}), ...(voids ? { voids: true } : {}), ...(clouds && hasClouds && takesClouds ? { pointClouds: true } : {}) }, `${projectTitle(path)}.${ext}`, ext);
     setBusy(false);
     close();
@@ -84,10 +90,11 @@ export function ExportMeshDialog() {
             <dt>Format</dt>
             <dd><select value={format} onChange={(e) => setFormat(e.target.value)}>{formats.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select></dd>
             <dt>What</dt>
-            <dd><select className="export-what" value={what} onChange={(e) => setWhat(e.target.value as 'model' | 'view')}
+            <dd><select className="export-what" value={what} onChange={(e) => setWhat(e.target.value as 'model' | 'view' | 'box')}
               title="As the view shows it: its storeys shown, its hidden elements and categories left out, the layers it shows, cut as it is cut">
               <option value="model">everything</option>
               <option value="view">as the view shows it</option>
+              {box && <option value="box">only what is inside the section box</option>}
             </select></dd>
             {what === 'view' && planes.length > 0 && (
               <>

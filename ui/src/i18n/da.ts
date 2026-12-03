@@ -8513,6 +8513,14 @@ export const DA: Record<string, string> = {
   "Stair: treads": "Trappe: trin",
   "Stair: width (mm)": "Trappe: bredde (mm)",
   "Stair: height it climbs (mm)": "Trappe: højde den overvinder (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Opret snit her",
+  "Create elevation here": "Opret facade her",
+  "Create floor plan here": "Opret plan her",
+  "Create ceiling plan here": "Opret loftplan her",
+  "Turn the box square to north, south, east or west first": "Drej først boksen vinkelret på nord, syd, øst eller vest",
+  "only what is inside the section box": "kun det, der er inde i snitboksen",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "De elementer, der har en del af deres legeme inde i 3D-visningens snitboks, hele og som de er; resten udelades. Filer → Eksportér 3D skærer i stedet modellen ved boksen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -14612,6 +14612,14 @@ export const LT: Record<string, string> = {
   "Stair: treads": "Laiptai: pakopos",
   "Stair: width (mm)": "Laiptai: plotis (mm)",
   "Stair: height it climbs (mm)": "Laiptai: įveikiamas aukštis (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Sukurti pjūvį čia",
+  "Create elevation here": "Sukurti fasadą čia",
+  "Create floor plan here": "Sukurti aukšto planą čia",
+  "Create ceiling plan here": "Sukurti lubų planą čia",
+  "Turn the box square to north, south, east or west first": "Pirmiausia pasukite dėžę statmenai šiaurei, pietums, rytams ar vakarams",
+  "only what is inside the section box": "tik tai, kas yra pjūvio dėžėje",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Elementai, kurių kūno dalis yra 3D vaizdo pjūvio dėžėje, visi ir tokie, kokie yra; kiti neįtraukiami. Failas → Eksportuoti 3D vietoj to pjauna modelį ties dėže",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

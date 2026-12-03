@@ -8476,6 +8476,14 @@ export const DE: Record<string, string> = {
   "Stair: treads": "Treppe: Stufen",
   "Stair: width (mm)": "Treppe: Breite (mm)",
   "Stair: height it climbs (mm)": "Treppe: überwundene Höhe (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Schnitt hier erstellen",
+  "Create elevation here": "Ansicht hier erstellen",
+  "Create floor plan here": "Grundriss hier erstellen",
+  "Create ceiling plan here": "Deckenspiegel hier erstellen",
+  "Turn the box square to north, south, east or west first": "Drehe den Schnittbereich zuerst rechtwinklig nach Nord, Süd, Ost oder West",
+  "only what is inside the section box": "nur was im Schnittbereich liegt",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Die Elemente, von deren Körper etwas im Schnittbereich der 3D-Ansicht liegt, ganz und unverändert; der Rest bleibt draußen. Datei → 3D exportieren schneidet das Modell stattdessen am Bereich",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

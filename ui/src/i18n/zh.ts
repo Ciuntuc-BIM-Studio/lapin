@@ -8510,6 +8510,14 @@ export const ZH: Record<string, string> = {
   "Stair: treads": "楼梯:踏步数",
   "Stair: width (mm)": "楼梯:宽度（mm）",
   "Stair: height it climbs (mm)": "楼梯:攀升高度（mm）",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "在此创建剖面",
+  "Create elevation here": "在此创建立面",
+  "Create floor plan here": "在此创建楼层平面",
+  "Create ceiling plan here": "在此创建天花板平面",
+  "Turn the box square to north, south, east or west first": "请先将剖切框转正，对准北、南、东或西",
+  "only what is inside the section box": "仅剖切框内的内容",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "实体有任何部分位于三维视图剖切框内的构件，完整且保持原样；其余的不包括在内。文件 → 导出 3D 则会在剖切框处切割模型",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

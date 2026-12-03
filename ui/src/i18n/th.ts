@@ -14644,6 +14644,14 @@ export const TH: Record<string, string> = {
   "Stair: treads": "บันได: ลูกนอน",
   "Stair: width (mm)": "บันได: ความกว้าง (mm)",
   "Stair: height it climbs (mm)": "บันได: ความสูงที่ขึ้น (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "สร้างรูปตัดที่นี่",
+  "Create elevation here": "สร้างรูปด้านที่นี่",
+  "Create floor plan here": "สร้างแปลนพื้นที่นี่",
+  "Create ceiling plan here": "สร้างแปลนฝ้าเพดานที่นี่",
+  "Turn the box square to north, south, east or west first": "หมุนกล่องให้ตั้งฉากกับทิศเหนือ ใต้ ตะวันออก หรือตะวันตกก่อน",
+  "only what is inside the section box": "เฉพาะสิ่งที่อยู่ในกล่องตัด",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "องค์ประกอบที่มีส่วนใดของตัวอยู่ในกล่องตัดของมุมมอง 3D ทั้งชิ้นและตามที่เป็น ส่วนที่เหลือไม่รวม ไฟล์ → ส่งออก 3D จะตัดโมเดลที่กล่องแทน",
 };
 
 /** Phrases with a number or a name in them. */

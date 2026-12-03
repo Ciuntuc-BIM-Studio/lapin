@@ -8,6 +8,8 @@
  * and steel members of the storeys and kinds chosen, their connections' plates, the grids, for steel detailing programs.
  * STEP (AP214, docs/plan-studio-freeform.md §9): the bodies as solids for CAD programs, on their exact surfaces where Lapin knows them
  * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default).
+ * With the section box on, only what is inside it (report #222, decision 1059): the elements any of whose body is in the box,
+ * whole and as they are (their type, layers, axis, quantities and GlobalId kept); File → Export 3D cuts at the box instead.
  */
 
 import { backdropClose } from '../../shell/Dialog';
@@ -21,6 +23,7 @@ import { exportFile, isDesktop, projectTitle, saveFile } from '../../engine/file
 import { hasModule } from '../../platform/brand';
 import { choiceOf, type ExchangeFormat, type Survey } from '../../engine/ifcImport';
 import { useLooks } from '../../platform/looks';
+import { useSectionBox } from '../../viewport/sectionBox';
 import { nothingChosen, SurveyChoice } from './SurveyChoice';
 import { ORIGINS, usePhaseList } from './format';
 
@@ -37,6 +40,9 @@ export function ExchangeExportDialog() {
   // What the 3D view does not draw (the storeys it does not show, what is hidden for now), by the looks.
   const [hidden] = useState(() => Object.entries(useLooks.getState().looks).filter(([, l]) => l.hidden).map(([id]) => id));
   const [onlyShown, setOnlyShown] = useState(false);
+  // The section box as it is now: only the elements inside it, when ticked (off: the export is as it was).
+  const [box] = useState(() => useSectionBox.getState().box);
+  const [inBox, setInBox] = useState(false);
   const [schema, setSchema] = useState('IFC4');
   const [detail, setDetail] = useState('group');
   const [geometry, setGeometry] = useState('brep');
@@ -82,6 +88,7 @@ export function ExchangeExportDialog() {
     const common = {
       ...(choice.kinds ? { kinds: choice.kinds } : {}), ...(choice.storeys ? { storeys: choice.storeys } : {}),
       ...(phase ? { phase } : {}), ...(onlyShown ? { hidden } : {}), ...(voids ? { voids: true } : {}),
+      ...(inBox && box ? { sectionBox: box } : {}),
     };
     // The kinds ticked decide; all of them ticked takes the entourage too (the engine leaves it out when not told).
     if (format === 'sdnf') {
@@ -134,6 +141,12 @@ export function ExchangeExportDialog() {
               <>
                 <dt title="What the 3D view does not draw now (the storeys it does not show, what is hidden for now) left out">3D view</dt>
                 <dd><label><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={onlyShown} onChange={(e) => setOnlyShown(e.target.checked)} /> only what it shows</label></dd>
+              </>
+            )}
+            {box && format !== 'sdnf' && (
+              <>
+                <dt title="The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead">Section box</dt>
+                <dd><label><input type="checkbox" data-testid="export-in-box" style={{ width: 'auto', marginRight: 6 }} checked={inBox} onChange={(e) => setInBox(e.target.checked)} /> only what is inside the section box</label></dd>
               </>
             )}
             {format !== 'sdnf' && format !== 'step' && (

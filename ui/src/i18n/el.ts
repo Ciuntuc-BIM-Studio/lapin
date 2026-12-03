@@ -14637,6 +14637,14 @@ export const EL: Record<string, string> = {
   "Stair: treads": "Σκάλα: πατήματα",
   "Stair: width (mm)": "Σκάλα: πλάτος (mm)",
   "Stair: height it climbs (mm)": "Σκάλα: ύψος που ανεβαίνει (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Δημιουργία τομής εδώ",
+  "Create elevation here": "Δημιουργία όψης εδώ",
+  "Create floor plan here": "Δημιουργία κάτοψης εδώ",
+  "Create ceiling plan here": "Δημιουργία κάτοψης οροφής εδώ",
+  "Turn the box square to north, south, east or west first": "Στρέψτε πρώτα το κουτί κάθετα προς βορρά, νότο, ανατολή ή δύση",
+  "only what is inside the section box": "μόνο ό,τι είναι μέσα στο κουτί τομής",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Τα στοιχεία που έχουν μέρος του σώματός τους μέσα στο κουτί τομής της προβολής 3D, ολόκληρα και όπως είναι· τα υπόλοιπα εξαιρούνται. Αρχείο → Εξαγωγή 3D αντίθετα κόβει το μοντέλο στο κουτί",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

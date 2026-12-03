@@ -8571,6 +8571,14 @@ export const LO: Record<string, string> = {
   "Stair: treads": "ຂັ້ນໄດ: ຂັ້ນຢຽບ",
   "Stair: width (mm)": "ຂັ້ນໄດ: ຄວາມກວ້າງ (ມມ)",
   "Stair: height it climbs (mm)": "ຂັ້ນໄດ: ຄວາມສູງທີ່ຂຶ້ນ (ມມ)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "ສ້າງພາກຕັດຢູ່ນີ້",
+  "Create elevation here": "ສ້າງດ້ານຢູ່ນີ້",
+  "Create floor plan here": "ສ້າງແຜນຜັງຊັ້ນຢູ່ນີ້",
+  "Create ceiling plan here": "ສ້າງແຜນຜັງເພດານຢູ່ນີ້",
+  "Turn the box square to north, south, east or west first": "ໝຸນກ່ອງໃຫ້ຕັ້ງສາກກັບທິດເໜືອ, ໃຕ້, ຕາເວັນອອກ ຫຼື ຕາເວັນຕົກກ່ອນ",
+  "only what is inside the section box": "ສະເພາະສິ່ງທີ່ຢູ່ໃນກ່ອງຕັດ",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "ອົງປະກອບທີ່ມີສ່ວນໃດໜຶ່ງຂອງຕົວຢູ່ໃນກ່ອງຕັດຂອງມຸມມອງ 3D, ທັງໝົດ ແລະ ຕາມທີ່ເປັນ; ສ່ວນທີ່ເຫຼືອບໍ່ລວມ. ໄຟລ໌ → ສົ່ງອອກ 3D ຈະຕັດໂມເດວຢູ່ກ່ອງແທນ",
 };
 
 /** Phrases with a number or a name in them. */

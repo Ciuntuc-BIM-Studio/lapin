@@ -14622,6 +14622,14 @@ export const UK: Record<string, string> = {
   "Stair: treads": "Сходи: проступі",
   "Stair: width (mm)": "Сходи: ширина (мм)",
   "Stair: height it climbs (mm)": "Сходи: висота, яку долають (мм)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Створити розріз тут",
+  "Create elevation here": "Створити фасад тут",
+  "Create floor plan here": "Створити план поверху тут",
+  "Create ceiling plan here": "Створити план стелі тут",
+  "Turn the box square to north, south, east or west first": "Спершу поверніть рамку розрізу під прямим кутом до півночі, півдня, сходу чи заходу",
+  "only what is inside the section box": "лише те, що всередині рамки розрізу",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Елементи, частина тіла яких усередині рамки розрізу 3D-вигляду, цілком і як є; решта не входить. Файл → Експорт 3D натомість ріже модель по рамці",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

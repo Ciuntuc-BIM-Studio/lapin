@@ -14644,6 +14644,14 @@ export const SV: Record<string, string> = {
   "Stair: treads": "Trappa: steg",
   "Stair: width (mm)": "Trappa: bredd (mm)",
   "Stair: height it climbs (mm)": "Trappa: höjd den övervinner (mm)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Skapa sektion här",
+  "Create elevation here": "Skapa fasad här",
+  "Create floor plan here": "Skapa planritning här",
+  "Create ceiling plan here": "Skapa takplan här",
+  "Turn the box square to north, south, east or west first": "Vrid först lådan vinkelrätt mot norr, söder, öster eller väster",
+  "only what is inside the section box": "bara det som är inne i sektionslådan",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "De element som har någon del av sin kropp inne i 3D-vyns sektionslåda, hela och som de är; resten lämnas utanför. Arkiv → Exportera 3D skär i stället modellen vid lådan",
 };
 
 /** Phrases with a number or a name in them. */

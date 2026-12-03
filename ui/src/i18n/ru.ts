@@ -14622,6 +14622,14 @@ export const RU: Record<string, string> = {
   "Stair: treads": "Лестница: проступи",
   "Stair: width (mm)": "Лестница: ширина (мм)",
   "Stair: height it climbs (mm)": "Лестница: преодолеваемая высота (мм)",
+  // The section box: views from its faces (report #217), exports of what is inside it (report #222).
+  "Create section here": "Создать разрез здесь",
+  "Create elevation here": "Создать фасад здесь",
+  "Create floor plan here": "Создать план этажа здесь",
+  "Create ceiling plan here": "Создать план потолка здесь",
+  "Turn the box square to north, south, east or west first": "Сначала поверните рамку разреза под прямым углом к северу, югу, востоку или западу",
+  "only what is inside the section box": "только то, что внутри рамки разреза",
+  "The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead": "Элементы, часть тела которых внутри рамки разреза 3D-вида, целиком и как есть; остальное не включается. Файл → Экспорт 3D вместо этого режет модель по рамке",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
