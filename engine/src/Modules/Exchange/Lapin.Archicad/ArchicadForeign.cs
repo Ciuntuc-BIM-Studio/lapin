@@ -312,20 +312,19 @@ public static class ArchicadForeign
                     for (var i = 0; i < ring.Length; i++) levels[at].Add((Frame(b.Vertices[ring[i]]), Frame(b.Vertices[ring[(i + 1) % ring.Length]])));
             }
         if (levels.Count == 0) return null;
+        // Its whole reach over every level: a foot notched by what took a corner (a slab's edge under a partition running on into its
+        // junction, a partition through an outer wall's brick, decision 1010) is the cutters' to take, not the wall's end.
         (double Min, double Max)? Reach(double y)
         {
+            double lo = double.MaxValue, hi = double.MinValue;
             foreach (var edges in levels.Values)
-            {
-                double lo = double.MaxValue, hi = double.MinValue;
                 foreach (var (p, q) in edges)
                 {
                     if ((p.V - y) * (q.V - y) > 0 || Math.Abs(q.V - p.V) < 1e-12) continue;
                     var u = p.U + (q.U - p.U) * (y - p.V) / (q.V - p.V);
                     lo = Math.Min(lo, u); hi = Math.Max(hi, u);
                 }
-                if (lo <= hi) return (lo, hi);
-            }
-            return null;
+            return lo <= hi ? (lo, hi) : null;
         }
         var length = Vec2.Dot((w.Details["endCoordinate"] is { } ec ? P(ec) + shift.Xy : beg) - beg, dir);
         // Each skin's two faces, just inside it: (across, reach past the start, reach past the end).

@@ -93,4 +93,22 @@ public class ReferenceBodyCutTests
         Assert.Equal(length * 0.3 * 3 - 1 * 0.3 * 1, g.Parts.Sum(p => Measure.Volume(p.Solid)), 6);
         Assert.DoesNotContain(faces, v => v.X > 27 + 1e-9 && v.X < 28 - 1e-9 && v.Z < 1 - 1e-9);
     }
+
+    [Fact]
+    public void The_gate_measures_the_box_of_what_the_triangles_span_not_of_corners_no_face_uses()
+    {
+        // A solid cut by a boolean keeps the corners it lost (decision 1010: a partition cut back 50 mm by a reference's body
+        // measured 50 mm long): the same box with a corner no triangle uses 50 mm out passes.
+        static Lapin.Ifc.MeshBuilder Cube(bool stray)
+        {
+            var m = new Lapin.Ifc.MeshBuilder();
+            foreach (var v in new Vec3[] { new(0, 0, 0), new(1, 0, 0), new(1, 1, 0), new(0, 1, 0), new(0, 0, 1), new(1, 0, 1), new(1, 1, 1), new(0, 1, 1) }) m.V.Add(v);
+            m.T.AddRange([(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]);
+            if (stray) m.V.Add(new Vec3(-0.05, 0, 0));
+            return m;
+        }
+        var c = Lapin.Ifc.RecognitionFidelity.Check("x", IfcClass.Wall, IfcClass.Wall, "W", [Cube(false)], [Cube(true)], Lapin.Ifc.FidelityOptions.Default);
+        Assert.True(c.Pass, c.Reason);
+        Assert.Equal(0, c.BoxMm ?? 0, 6);
+    }
 }

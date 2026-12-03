@@ -545,11 +545,15 @@ public static class RecognitionFidelity
         return list;
     }
 
+    /// <summary>
+    /// The box of what the meshes' triangles span: a vertex no triangle uses is no part of the body (a solid cut by a boolean keeps
+    /// the corners it lost: a partition cut back 50 mm by a reference's body measured 50 mm long, decision 1010).
+    /// </summary>
     static (Vec3 Min, Vec3 Max) Box(IEnumerable<MeshBuilder> meshes)
     {
         double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
         foreach (var m in meshes)
-            foreach (var p in m.V)
+            foreach (var p in m.T.SelectMany(t => new[] { m.V[t.A], m.V[t.B], m.V[t.C] }))
             {
                 x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); z0 = Math.Min(z0, p.Z);
                 x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); z1 = Math.Max(z1, p.Z);

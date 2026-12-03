@@ -105,6 +105,17 @@ public static class ArchicadRecognition
         var gated = new List<(string Id, string Cls, List<MeshBuilder> Body, List<Saved> Saved)>();
         // The lowest intersection priority of the walls' building materials: a slab whose top skin ranks under it is cut by them.
         var wallPriorities = offered.Where(x => x.El.Type == "Wall").SelectMany(x => ArchicadForeign.SkinPriorities(a, x.El.Details)).ToList();
+        // A column standing in a wall ranks with the walls, as Archicad merges them; elsewhere with columns, over the beams Archicad
+        // cuts at it (decision 1010). Set when it is made, before the gate measures what stands about it.
+        var wallBoxes = offered.Where(x => x.El.Type == "Wall").Select(x => Bounds(ArchicadRead.Meshes(x.El.Bodies, shift))).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+        bool InWall(ArchicadElement el) => Bounds(ArchicadRead.Meshes(el.Bodies, shift)) is { } cb && wallBoxes.Any(w => Meets(w, cb));
+        void RankColumn(string id, ArchicadElement el)
+        {
+            if (m.Get(id) is not { Class: IfcClass.Column } column || StoredBodies.Has(column) || column.Attrs["cutPriority"] != null || !InWall(el)) return;
+            var ca = column.CloneAttrs();
+            ca["cutPriority"] = WallCutPriority;
+            edit.Replace(column.With(attrs: ca));
+        }
         int? lowestWall = wallPriorities.Count > 0 ? wallPriorities.Min() : null;
         var fromBodies = new List<string>();
         // The doors' and windows' own checks (decision 970, AC1), said in the report beside the gated elements'.
@@ -213,6 +224,7 @@ public static class ArchicadRecognition
                     sa["cutPriority"] = top < lowestWall ? UnderWallsCutPriority : WallCutPriority;
                     edit.Replace(slab.With(attrs: sa));
                 }
+                if (made != null && type == "Column") RankColumn(made, el);
                 if (made == null)
                 {
                     foreach (var f in fillIds) { Keep("in a wall that stays a reference"); Stamp(f, "reference", "in a wall that stays a reference"); }
@@ -264,8 +276,22 @@ public static class ArchicadRecognition
 
         foreach (var r in recognizers) r.Finish(edit, ctx);
 
-        // The gate: each native element measured against Archicad's body, joins settled, what differs taken back under "enforce".
         FidelityReport? report = null;
+        // Columns and beams of a profile or several segments: their own sections, read from Archicad's body, before the gate (decision
+        // 1010): read after it, one that had cut a wall as a reference's body stood native, cut by its rank, and the wall measured whole
+        // no longer was.
+        if (fromBodies.Count > 0)
+        {
+            foreach (var id in fromBodies) if (m.Get(id) is { } e) Remember(e);
+            var r = MeshRecognition.Recognize(edit, services, fromBodies, gate, outlineSections: true);
+            foreach (var (why, n) in r.Skipped) Keep($"{why} (read from its body)", n);
+            if (r.Fidelity?.Checks.Count(c => c.Reverted) is > 0 and var rv) Keep($"{Differs} (read from its body)", rv);
+            report = report == null ? r.Fidelity : report.Then(r.Fidelity);
+            foreach (var id in fromBodies) if (m.Get(id) is { } e && StoredBodies.Has(e)) Stamp(id, "reference", "its section read from its body is no section Lapin has");
+            foreach (var id in fromBodies) if (elOf.TryGetValue(id, out var fe)) RankColumn(id, fe);
+        }
+
+        // The gate: each native element measured against Archicad's body, joins settled, what differs taken back under "enforce".
         if (gated.Count > 0)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -309,9 +335,27 @@ public static class ArchicadRecognition
                     return check;
                 }
             }
+            var indexOf = Enumerable.Range(0, gated.Count).GroupBy(k => gated[k].Id).ToDictionary(g => g.Key, g => g.First());
             void Revert(int i)
             {
                 var (id, _, _, saved) = gated[i];
+                // A native wall joined to it by an end ran its line on to meet it (Lapin's join, at the other wall's axis): with the
+                // join gone that end goes back to where its Archicad body ends, not left on in the reference (decision 1010: a
+                // partition 50 mm into the wall it met, a sliver of it over that wall's top).
+                foreach (var r in Joins.Of(m, id).ToList())
+                {
+                    var other = Joins.Other(r, id);
+                    var end = (string?)r.Attrs?[r.Relating == other ? "relatingConnection" : "relatedConnection"];
+                    if (end is not ("ATSTART" or "ATEND") || m.Get(other) is not { Class: IfcClass.Wall } w || !indexOf.TryGetValue(other, out var k) || checks[k] is not { Pass: true }) continue;
+                    if (Args.TryPoint(w.Attrs["start"]) is not { } ws || Args.TryPoint(w.Attrs["end"]) is not { } we || (we - ws).Length < 1e-9) continue;
+                    var dir = (we - ws).Normalized();
+                    var along = gated[k].Body.SelectMany(x => x.T.SelectMany(t => new[] { x.V[t.A], x.V[t.B], x.V[t.C] })).Select(v => Vec2.Dot(v.Xy - ws, dir)).ToList();
+                    if (along.Count == 0) continue;
+                    var wa = w.CloneAttrs();
+                    if (end == "ATSTART") { var q = ws + dir * along.Min(); wa["start"] = new JsonArray(Math.Round(q.X, 9), Math.Round(q.Y, 9)); }
+                    else { var q = ws + dir * along.Max(); wa["end"] = new JsonArray(Math.Round(q.X, 9), Math.Round(q.Y, 9)); }
+                    edit.Replace(w.With(attrs: wa));
+                }
                 edit.Remove(id);
                 ForeignMesh.RemoveSketches(edit, id);
                 foreach (var s in saved)
@@ -337,12 +381,14 @@ public static class ArchicadRecognition
             // Settled (decision 1008): one that passed measured again where something it is joined to, or reaches into, went back
             // after it was measured (its join gone, its end where its line ends; a reference's body cutting it), and taken back too
             // when it no longer passes, until nothing more goes back: each element's verdict is the one the received model has.
-            for (var round = 0; round < 4 && gate.Enforcing && reverted.Count > 0; round++)
+            for (var round = 0; round < 6 && gate.Enforcing && reverted.Count > 0; round++)
             {
                 var gone = reverted.Select(i => gated[i].Id).ToHashSet();
                 var boxes = reverted.Select(i => Bounds(gated[i].Body)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+                // The first round takes every native element again (what went back may have cut or joined it any way: a native wall's
+                // join, a native slab's cut, gone with them), the later ones what touches what went back in the round before.
                 var again = Enumerable.Range(0, gated.Count).Where(i => checks[i] is { Measured: true, Pass: true, Reverted: false } c
-                    && ((c.JoinedTo ?? []).Any(gone.Contains) || Bounds(gated[i].Body) is { } b && boxes.Any(o => Meets(o, b)))).ToList();
+                    && (round == 0 || (c.JoinedTo ?? []).Any(gone.Contains) || Bounds(gated[i].Body) is { } b && boxes.Any(o => Meets(o, b)))).ToList();
                 if (again.Count == 0) break;
                 var measured = RecognitionFidelity.Settle([.. again.Select(Measure)], gate);
                 reverted = [];
@@ -353,7 +399,8 @@ public static class ArchicadRecognition
                 }
             }
             RecognitionFidelity.DropUnusedTypes(edit, ctx);
-            report = new FidelityReport(gate, [.. checks], checks.Count(c => c.Reverted), sw.Elapsed.TotalMilliseconds);
+            var gateReport = new FidelityReport(gate, [.. checks], checks.Count(c => c.Reverted), sw.Elapsed.TotalMilliseconds);
+            report = report == null ? gateReport : report.Then(gateReport);
         }
         if (fillChecks.Count > 0)
         {
@@ -363,17 +410,6 @@ public static class ArchicadRecognition
             report = report == null ? more : report.Then(more);
         }
         TypeMappings.AfterImport(edit, services, ctx.CreatedTypes, null);
-
-        // Columns and beams of a profile or several segments: their own sections, read from Archicad's body.
-        if (fromBodies.Count > 0)
-        {
-            foreach (var id in fromBodies) if (m.Get(id) is { } e) Remember(e);
-            var r = MeshRecognition.Recognize(edit, services, fromBodies, gate, outlineSections: true);
-            foreach (var (why, n) in r.Skipped) Keep($"{why} (read from its body)", n);
-            if (r.Fidelity?.Checks.Count(c => c.Reverted) is > 0 and var rv) Keep($"{Differs} (read from its body)", rv);
-            report = report == null ? r.Fidelity : report.Then(r.Fidelity);
-            foreach (var id in fromBodies) if (m.Get(id) is { } e && StoredBodies.Has(e)) Stamp(id, "reference", "its section read from its body is no section Lapin has");
-        }
 
         // Native: provenance kept (the Archicad attribute, properties, classifications, source), cut priorities as Archicad's bodies show.
         var recognized = 0;
@@ -389,7 +425,7 @@ public static class ArchicadRecognition
             if (props != null) attrs["properties"] = props.DeepClone();
             if (source != null) attrs["source"] = source.DeepClone();
             if (classes != null) attrs[Classifications.Key] = classes.DeepClone();
-            if (now.Class is IfcClass.Slab or IfcClass.Column && attrs["cutPriority"] == null) attrs["cutPriority"] = WallCutPriority;
+            // A slab's rank is set when it is offered, a column's too (in a wall), before the gate: none is changed after it.
             edit.Replace(now.With(attrs: attrs));
             recognized++;
             byClass[now.Class] = byClass.GetValueOrDefault(now.Class) + 1;
