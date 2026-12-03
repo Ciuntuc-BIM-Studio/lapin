@@ -4178,6 +4178,8 @@ export const UK: Record<string, string> = {
   "Arc rise": "Стріла дуги",
   "Type parameters": "Параметри типу",
   "Placement": "Розміщення",
+  "Cut by layers": "Різати за шарами",
+  "Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.": "Там, де зустрічаються два елементи, кожна частина (облицювання стіни, шар перекриття) ріжеться лише шарами іншого елемента, матеріал яких має вищий пріоритет у цій таблиці; якщо таких немає, вирішує пріоритет елемента.",
   "By material": "За матеріалом",
   "Priority": "Пріоритет",
   "by class": "за класом",

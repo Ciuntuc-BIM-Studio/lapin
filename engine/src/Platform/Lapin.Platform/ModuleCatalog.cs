@@ -354,7 +354,74 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     }
 
     /// <summary>The cutters' list is let go once the builds that used it are done: it holds a solid for each possible cutter.</summary>
-    public void ForgetCutters() { Volatile.Write(ref _candidates, null); Volatile.Write(ref _bodyCutters, null); }
+    public void ForgetCutters() { Volatile.Write(ref _candidates, null); Volatile.Write(ref _bodyCutters, null); Volatile.Write(ref _layerCutters, null); }
+
+    /// <summary>
+    /// The cut order "by layers" (decision 1036): every element of a class that cuts, laid layer by layer (its module's
+    /// <see cref="ILayeredEnvelopes"/>, else its whole envelope), each layer with its material's priority (else its element's), that
+    /// reach into <paramref name="bounds"/>; the target's own, those joined to it and those of a material out of joins left out; the
+    /// references cutting as their bodies stand over everything.
+    /// </summary>
+    public IReadOnlyList<(Solid Solid, double Priority)> ForLayers(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
+    {
+        if (!CutOrder.ByLayers(model)) return [.. For(target, model, bounds).Select(s => (s, double.MaxValue))];
+        if (PriorityOf(target, model) is null || !Materials.Joins(model, target)) return [];
+        const double eps = 1e-6;
+        static bool Meets((Vec3 Min, Vec3 Max) b, (Vec3 Min, Vec3 Max) a) =>
+            b.Min.X < a.Max.X - eps && b.Max.X > a.Min.X + eps && b.Min.Y < a.Max.Y - eps && b.Max.Y > a.Min.Y + eps && b.Min.Z < a.Max.Z - eps && b.Max.Z > a.Min.Z + eps;
+        var o = new List<(Solid, double)>();
+        if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
+            foreach (var (e, solid, b) in BodyCutters(model))
+                if (e.Id != target.Id && Meets(b, bounds)) { model.Get(e.Id); o.Add((solid, double.MaxValue)); }
+        var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
+        // What the list reads, for the targets it may cut to note: the classes' listings (one added or removed), and each one used.
+        if (model is TrackingView tv) foreach (var cls in _cutters.Keys) tv.Read.Add(TrackingView.ClassKey(cls));
+        foreach (var c in LayerCutters(model))
+        {
+            if (c.E.Id == target.Id || joined.Contains(c.E.Id) || !Meets(c.Bounds, bounds)) continue;
+            model.Get(c.E.Id);
+            foreach (var (solid, priority, b) in c.Layers) if (Meets(b, bounds)) o.Add((solid, priority));
+        }
+        return o;
+    }
+
+    sealed record LayerCutter(Entity E, (Vec3 Min, Vec3 Max) Bounds, List<(Solid Solid, double Priority, (Vec3 Min, Vec3 Max) Bounds)> Layers);
+    sealed record LayerCutterList(object Model, long Revision, List<LayerCutter> All);
+    LayerCutterList? _layerCutters;
+
+    /// <summary>Every element of a class that cuts, laid layer by layer with its layers' priorities: found once per revision of the model read.</summary>
+    List<LayerCutter> LayerCutters(IModelView model)
+    {
+        IModelView plain = model is TrackingView { Inner: ModelStore s } ? s : model;
+        if (Volatile.Read(ref _layerCutters) is { } c && ReferenceEquals(c.Model, plain) && c.Revision == plain.Revision) return c.All;
+        var table = CutOrder.MaterialsOf(plain);
+        var layered = All<ILayeredEnvelopes>();
+        var all = new List<LayerCutter>();
+        foreach (var (cls, (_, envelope)) in _cutters)
+        {
+            if (envelope == null) continue;
+            foreach (var e in plain.OfClass(cls))
+            {
+                if (StoredBodies.Has(e) || PriorityOf(e, plain) is not { } own || !Materials.Joins(plain, e)) continue;
+                IReadOnlyList<(Solid Solid, string? Material)>? layers = null;
+                foreach (var l in layered) if ((layers = l.Layers(e, plain)) != null) break;
+                if (layers == null) layers = envelope(e, plain) is { } whole ? [(whole, null)] : [];
+                var list = new List<(Solid, double, (Vec3, Vec3))>();
+                // Two materials ranked alike: the element's class decides (a floor's concrete over a wall's brick of the same rank, as
+                // Archicad cuts them), a thousandth so it never outweighs a step of the materials' own.
+                var tie = (ClassPriority(e.Class, plain) ?? 0) / 1000.0;
+                foreach (var (solid, material) in layers)
+                    if (Measure.Bounds(solid) is { } b)
+                        list.Add((solid, (material != null && Json.Number(table?[material]) is { } p ? p : own) + tie, b));
+                if (list.Count == 0) continue;
+                var box = (new Vec3(list.Min(x => x.Item3.Item1.X), list.Min(x => x.Item3.Item1.Y), list.Min(x => x.Item3.Item1.Z)),
+                    new Vec3(list.Max(x => x.Item3.Item2.X), list.Max(x => x.Item3.Item2.Y), list.Max(x => x.Item3.Item2.Z)));
+                all.Add(new LayerCutter(e, box, list));
+            }
+        }
+        Volatile.Write(ref _layerCutters, new LayerCutterList(plain, plain.Revision, all));
+        return all;
+    }
 
     sealed record BodyCutterList(object Model, long Revision, List<(Entity E, Solid Solid, (Vec3 Min, Vec3 Max) Bounds)> All);
     BodyCutterList? _bodyCutters;

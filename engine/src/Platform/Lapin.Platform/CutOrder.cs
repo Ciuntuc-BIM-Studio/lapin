@@ -61,6 +61,31 @@ public static class CutOrder
     /// </summary>
     public static bool BodiesCut(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs[StoredBodies.CutsKey] is JsonValue v && v.TryGetValue(out bool b) && b;
 
+    /// <summary>
+    /// Whether the project cuts by layers (decision 1036): where two elements meet, each part (a wall's skin, a floor's layer) is cut
+    /// only by the other's layers whose material ranks over its own in the materials table (a material it does not list: its
+    /// element's priority), as Archicad intersects building materials. Off unless the cut order says so; a project without it cuts
+    /// whole elements by their ranks, as always.
+    /// </summary>
+    public static bool ByLayers(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs["layers"] is JsonValue v && v.TryGetValue(out bool b) && b;
+
+    /// <summary>Sets the cut order's materials (material id → priority) and turns cutting by layers on or off (the cut order made when it has none).</summary>
+    public static void SetLayers(IEdit edit, bool on, IReadOnlyDictionary<string, double>? materials = null)
+    {
+        var existing = edit.Model.OfClass(Class).FirstOrDefault();
+        var attrs = Kept(existing);
+        if (!attrs.ContainsKey("priorities")) attrs["priorities"] = new JsonObject();
+        if (materials is { Count: > 0 })
+        {
+            var table = attrs["materials"] as JsonObject ?? new JsonObject();
+            foreach (var (id, p) in materials) table[id] = Math.Round(p, 3);
+            attrs["materials"] = table;
+        }
+        if (on) attrs["layers"] = true; else attrs.Remove("layers");
+        if (existing == null) edit.Add(new Entity(edit.NewId(), Class, "Cut order", attrs));
+        else edit.Replace(existing.With(attrs: attrs));
+    }
+
     /// <summary>Marks the project's cut order as having references cutting as their bodies stand (made when it has none).</summary>
     public static void MarkBodiesCut(IEdit edit)
     {
@@ -111,6 +136,9 @@ public static class CutOrder
             return rows;
         });
 
+        // Whether the project cuts by layers (decision 1036).
+        r.Query("cutOrder.layers", (q, _) => ByLayers(q.Model));
+
         // The project's materials, with the priority each is given (null: its elements rank by their class).
         r.Query("cutOrder.materials", (q, _) =>
         {
@@ -125,7 +153,7 @@ public static class CutOrder
         r.Command("cutOrder.set", "Change the cut order", (ctx, a) =>
         {
             var cutters = ctx.Services.Get<ICutters>() ?? throw new CommandException("No cut priorities in this product.");
-            if (a["priorities"] is not JsonObject && a["materials"] is not JsonObject) throw new CommandException("Give the priorities by class or by material.");
+            if (a["priorities"] is not JsonObject && a["materials"] is not JsonObject && a["layers"] is not JsonValue) throw new CommandException("Give the priorities by class or by material, or whether to cut by layers.");
             var existing = ctx.Model.OfClass(Class).FirstOrDefault();
             static double Priority(JsonNode v, string what)
             {
@@ -148,6 +176,8 @@ public static class CutOrder
             var attrs = Kept(existing, "priorities", "materials");
             attrs["priorities"] = table;
             if (materials.Count > 0) attrs["materials"] = materials;
+            // Cutting by layers (decision 1036): each part by the other's layers whose material ranks over its own.
+            if (a["layers"] is JsonValue lv && lv.TryGetValue(out bool layers)) { if (layers) attrs["layers"] = true; else attrs.Remove("layers"); }
             if (existing == null) ctx.Add(new Entity(ctx.NewId(), Class, "Cut order", attrs));
             else ctx.Replace(existing.With(attrs: attrs));
             return null;

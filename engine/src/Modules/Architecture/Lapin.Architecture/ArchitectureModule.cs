@@ -444,6 +444,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // Cut priorities (the old Lapin's): a slab (60) over a wall (50) cuts its head.
         r.Cutter(IfcClass.Wall, 50, (wall, model) => Walls.Envelope(wall, model));
         r.Cutter(IfcClass.Slab, 60, (slab, model) => Slabs.Envelope(slab, model));
+        // Their envelopes layer by layer, for the cut order "by layers" (decision 1036).
+        r.Service<ILayeredEnvelopes>(new LayeredEnvelopes());
         r.Class(new(IfcClass.SlabType, "Floor type", [], "#a8a8a8", Kind: "type"));
         r.Geometry(IfcClass.Slab, (slab, model, services) => Slabs.Geometry(slab, model, services));
         r.Quantities(IfcClass.Slab, Slabs.Quantities);

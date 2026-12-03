@@ -299,6 +299,17 @@ public interface ICommandFollowUp
     JsonNode? After(ICommandContext ctx, Lapin.Model.IEdit edit, string command, JsonObject args, JsonNode? result);
 }
 
+/// <summary>
+/// An element's cutting envelope layer by layer (decision 1036, the cut order "by layers"): each layer's solid with its material (a
+/// wall's skins across it, a floor's layers through it), so a part of another element is cut only by the layers whose material
+/// outranks its own. Null for an element it does not lay so (its class's, or a tapered or leaning wall: its whole envelope stands).
+/// A module registers one as a service for the classes it owns.
+/// </summary>
+public interface ILayeredEnvelopes
+{
+    IReadOnlyList<(Solid Solid, string? Material)>? Layers(Entity element, IModelView model);
+}
+
 public interface ICutters
 {
     /// <summary>The classes that take part in cutting, with the priority their module gives them.</summary>
@@ -311,6 +322,14 @@ public interface ICutters
     IReadOnlyList<Solid> For(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds);
     /// <summary>An element's envelope as its class gives it (its body from its attributes, without the openings); null when its class cuts nothing.</summary>
     Solid? EnvelopeOf(Entity element, IModelView model) => null;
+    /// <summary>
+    /// The cut order "by layers" (decision 1036): the layers of the elements that reach into <paramref name="bounds"/>, each with the
+    /// priority its material has in the cut order (else its element's), whatever the elements' own ranks; a part of the target is
+    /// cut by those ranked over its own material's. A reference cutting as its body stands ranks over everything. Without the
+    /// cut order's switch: <see cref="For"/>'s envelopes, each over everything.
+    /// </summary>
+    IReadOnlyList<(Solid Solid, double Priority)> ForLayers(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) =>
+        [.. For(target, model, bounds).Select(s => (s, double.MaxValue))];
 }
 
 /// <summary>An entity's quantity sets, from its built geometry (null: none) and the model.</summary>

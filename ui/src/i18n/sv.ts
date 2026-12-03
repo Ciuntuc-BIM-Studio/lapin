@@ -4264,6 +4264,8 @@ export const SV: Record<string, string> = {
   "Arc rise": "Bågpil",
   "Type parameters": "Typparametrar",
   "Placement": "Placering",
+  "Cut by layers": "Skär efter skikt",
+  "Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.": "Där två element möts skärs varje del (en väggs skal, ett bjälklags skikt) bara av det andra elementets skikt vars material har högre rang i den här tabellen; finns inget sådant avgör elementets rang.",
   "By material": "Efter material",
   "Priority": "Prioritet",
   "by class": "efter klass",

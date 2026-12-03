@@ -15,6 +15,8 @@ public static class CutPriorities
         if (parts.Count == 0 || services?.Get<ICutters>() is not { } cutters) return parts;
         var bounds = parts.Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
         var all = (new Vec3(bounds.Min(b => b.Min.X), bounds.Min(b => b.Min.Y), bounds.Min(b => b.Min.Z)), new Vec3(bounds.Max(b => b.Max.X), bounds.Max(b => b.Max.Y), bounds.Max(b => b.Max.Z)));
+        // By layers (decision 1036): each part by the other elements' layers ranked over its own material (else its element's rank).
+        if (CutOrder.ByLayers(m)) return ByLayers(e, m, services, cutters, parts, bounds, all, problems);
         var by = cutters.For(e, m, all);
         if (by.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
@@ -28,6 +30,34 @@ public static class CutPriorities
             var mine = by.Where((_, k) => boxes[k] is { } b && Meets(b, bounds[i])).ToList();
             if (mine.Count == 0) { o.Add(part); continue; }
             // A cutter's faces lying on the part's (a column flush with a wall's face, both turned) moved out a hair, so no sliver is left (decision 519).
+            try
+            {
+                if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)
+                    o.Add(part with { Solid = cut, Pieces = CutPieces(part.Pieces, mine, booleans, Proud) });
+            }
+            catch (InvalidOperationException ex) { problems.Add($"{part.Name}: could not be cut ({ex.Message})."); o.Add(part); }
+        }
+        return o;
+    }
+
+    static List<GeometryPart> ByLayers(Entity e, IModelView m, IServices services, ICutters cutters, List<GeometryPart> parts, List<(Vec3 Min, Vec3 Max)> bounds,
+        (Vec3 Min, Vec3 Max) all, List<string> problems)
+    {
+        var layers = cutters.ForLayers(e, m, all);
+        if (layers.Count == 0) return parts;
+        if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
+        var table = CutOrder.MaterialsOf(m);
+        double own = cutters.PriorityOf(e, m) ?? 0;
+        // Two materials ranked alike: the element's class decides, as in the cutters' list (ModuleCatalog.ForLayers).
+        var tie = (cutters.ClassPriority(e.Class, m) ?? 0) / 1000.0;
+        var boxes = layers.Select(l => Measure.Bounds(l.Solid)).ToList();
+        var o = new List<GeometryPart>();
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var part = parts[i];
+            var rank = (part.Material != null && Json.Number(table?[part.Material]) is { } p ? p : own) + tie;
+            var mine = layers.Where((l, k) => l.Priority > rank && boxes[k] is { } b && Meets(b, bounds[i])).Select(l => l.Solid).ToList();
+            if (mine.Count == 0) { o.Add(part); continue; }
             try
             {
                 if (booleans.Difference(part.Solid, mine.Select(t => Proud(t, part.Solid)).ToList(), part.Solid.Tag) is { } cut)

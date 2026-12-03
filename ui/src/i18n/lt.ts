@@ -4273,6 +4273,8 @@ export const LT: Record<string, string> = {
   "Arc rise": "Lanko aukštis",
   "Type parameters": "Tipo parametrai",
   "Placement": "Išdėstymas",
+  "Cut by layers": "Pjauti pagal sluoksnius",
+  "Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.": "Kur susitinka du elementai, kiekviena dalis (sienos apdaila, perdangos sluoksnis) pjaunama tik kito elemento sluoksnių, kurių medžiaga šioje lentelėje turi aukštesnį prioritetą; jei tokių nėra, lemia paties elemento prioritetas.",
   "By material": "Pagal medžiagą",
   "Priority": "Pirmenybė",
   "by class": "pagal klasę",

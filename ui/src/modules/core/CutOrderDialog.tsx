@@ -22,17 +22,20 @@ export function CutOrderDialog() {
   const error = useSession((s) => s.error);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [materials, setMaterials] = useState<MaterialRow[]>([]);
+  const [layers, setLayers] = useState(false);
   const [mep, setMep] = useState<MepCut>(DEFAULT_MEP_CUT);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
     let live = true;
     void query<Row[]>('cutOrder.list').then((r) => { if (live) setRows(r ?? []); });
     void query<MaterialRow[]>('cutOrder.materials').then((r) => { if (live) setMaterials(r ?? []); });
+    void query<boolean>('cutOrder.layers').then((r) => { if (live) setLayers(r === true); });
     void loadMepCut().then((r) => { if (live) setMep(r); });
     return () => { live = false; };
   }, [nodes]);
   // The MEP rule as changed, shown at once, kept in the project (one step).
   const setRule = (patch: Partial<MepCut>) => { setMep((m) => ({ ...m, ...patch })); void saveMepCut(patch); };
+  const setCutLayers = (on: boolean) => { setLayers(on); void execute('cutOrder.set', { layers: on }); };
   const setMaterial = (id: string, value: number | null) => void execute('cutOrder.set', { materials: { [id]: value } });
   if (!rows) return <PendingDialog title="Cut order" />;
   const sorted = [...rows].sort((a, b) => b.priority - a.priority || a.label.localeCompare(b.label));
@@ -66,6 +69,10 @@ export function CutOrderDialog() {
           </table>
           <p className="eyebrow">By material</p>
           <p className="muted small">A material given a priority ranks the elements made mainly of it (a wall's or a floor's core, a beam's or a column's material) over their class: concrete over masonry, whatever the class.</p>
+          <p>
+            <label><input type="checkbox" data-testid="cut-by-layers" style={{ width: 'auto', marginRight: 6 }} checked={layers} onChange={(e) => setCutLayers(e.target.checked)} /> Cut by layers</label>
+          </p>
+          <p className="muted small">Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.</p>
           <table className="layer-table cut-order">
             <thead><tr><th>Material</th><th className="num">Priority</th><th /></tr></thead>
             <tbody>

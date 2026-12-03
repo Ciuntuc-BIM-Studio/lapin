@@ -3113,7 +3113,7 @@ export const EL: Record<string, string> = {
   'Arc rise': 'Βέλος τόξου',
   'Type parameters': 'Παράμετροι τύπου',
   'Placement': 'Τοποθέτηση',
-  'By material': 'Ανά υλικό',
+  'Cut by layers': 'Κοπή ανά στρώση', 'Where two elements meet, each part (a wall\'s skin, a floor\'s layer) is cut only by the other element\'s layers whose material ranks higher in this table; with none, the element\'s rank decides.': 'Εκεί που συναντώνται δύο στοιχεία, κάθε τμήμα (το περίβλημα ενός τοίχου, η στρώση μιας πλάκας) κόβεται μόνο από τις στρώσεις του άλλου στοιχείου των οποίων το υλικό έχει υψηλότερη σειρά σε αυτόν τον πίνακα· αν δεν υπάρχουν, αποφασίζει η σειρά του στοιχείου.', 'By material': 'Ανά υλικό',
   'Priority': 'Προτεραιότητα',
   'by class': 'ανά κλάση',
   'Rank by class again': 'Ξανά ταξινόμηση ανά κλάση',

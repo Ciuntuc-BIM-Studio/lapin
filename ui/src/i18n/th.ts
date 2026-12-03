@@ -4264,6 +4264,8 @@ export const TH: Record<string, string> = {
   "Arc rise": "ความสูงเส้นโค้ง",
   "Type parameters": "พารามิเตอร์ของชนิด",
   "Placement": "การวาง",
+  "Cut by layers": "ตัดตามชั้นวัสดุ",
+  "Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.": "เมื่อสององค์ประกอบมาพบกัน แต่ละส่วน (ผิวของผนัง ชั้นของพื้น) จะถูกตัดโดยชั้นของอีกองค์ประกอบเท่านั้น หากวัสดุของชั้นนั้นมีลำดับสูงกว่าในตารางนี้ ถ้าไม่มี ให้ใช้ลำดับของตัวองค์ประกอบ.",
   "By material": "ตามวัสดุ",
   "Priority": "ลำดับความสำคัญ",
   "by class": "ตามประเภท",

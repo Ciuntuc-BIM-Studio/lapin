@@ -276,6 +276,17 @@ public static class ArchicadRecognition
 
         foreach (var r in recognizers) r.Finish(edit, ctx);
 
+        // Archicad's building materials' intersection priorities (0–999) as the cut order's materials (0–100), and cutting by layers
+        // (decision 1036): where a wall meets a floor, each skin and each layer cut as Archicad cuts them, before the gate measures.
+        if (a.MaterialPriorities.Count > 0)
+        {
+            var byName = m.OfClass(IfcClass.Material).GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+            var table = new Dictionary<string, double>();
+            foreach (var (guid, priority) in a.MaterialPriorities)
+                if (a.BuildingMaterials.TryGetValue(guid, out var name) && byName.TryGetValue(name, out var mid)) table[mid] = Math.Round(Math.Clamp(priority, 0, 999) / 10.0);
+            if (table.Count > 0) CutOrder.SetLayers(edit, true, table);
+        }
+
         FidelityReport? report = null;
         // Columns and beams of a profile or several segments: their own sections, read from Archicad's body, before the gate (decision
         // 1010): read after it, one that had cut a wall as a reference's body stood native, cut by its rank, and the wall measured whole
