@@ -99,7 +99,7 @@ For a whole view, **Small-scale cut** in **View settings** (and each style in **
 
 ## Material standards
 
-A standard is a list of rules, each matching material names (in several languages, or a category) and giving graphics. **Manage → Material standards…** (also **Materials → Material standards…**) lists them.
+A standard is a list of rules, each matching material names (in several languages, or a category) and giving graphics. **Manage → Material standards…** (also **Materials → Material standards…**) lists them. A standard's description shows its first line; **More info** unfolds the rest. Opened from **Materials** or from **Drafting standards → Materials**, the dialog has **Back to Materials** (on the material you were on) or **Back to Drafting standards** beside its title, and like Materials it can be resized by its bottom right corner.
 
 ![The standards: Lapin's own and four norms](shots/material-standards.webp)
 

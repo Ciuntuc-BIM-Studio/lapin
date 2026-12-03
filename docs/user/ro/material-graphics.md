@@ -99,7 +99,7 @@ Pentru o vedere întreagă, **Tăietura la scară mică** din **Setările vederi
 
 ## Standarde de materiale
 
-Un standard e o listă de reguli; fiecare potrivește nume de materiale (în mai multe limbi sau o categorie) și dă grafică. **Gestionare → Standarde de materiale…** (și **Materiale → Standarde de materiale…**) le listează.
+Un standard e o listă de reguli; fiecare potrivește nume de materiale (în mai multe limbi sau o categorie) și dă grafică. **Gestionare → Standarde de materiale…** (și **Materiale → Standarde de materiale…**) le listează. Descrierea unui standard își arată primul rând; **Mai multe** desface restul. Deschis din **Materiale** sau din **Standarde de desen → Materiale**, dialogul are lângă titlu **Înapoi la Materiale** (pe materialul la care erai) sau **Înapoi la Standarde de desen** și, ca Materialele, se poate redimensiona trăgând de colțul din dreapta jos.
 
 ![Standardele: cel al Lapin și patru norme](shots/material-standards.webp)
 

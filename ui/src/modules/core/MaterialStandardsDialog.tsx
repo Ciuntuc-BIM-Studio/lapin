@@ -4,10 +4,12 @@
  * current one marked) with Apply…, Duplicate, Edit, Remove, Export…, Import… and "Save the project's graphics as a standard…";
  * the rule table editor; the apply with its preview; and the store's standards. A standard is never chosen by language or
  * country: the project says which one it uses (default Lapin).
+ * A standard's description is folded to its first line, "More info" unfolding it (issue #171, decision 999); opened from
+ * Materials or Drafting standards, "Back to …" returns there, and the dialog may be resized.
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, FileDown, FileUp, Pencil, Plus, Save, Trash2, Wand2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy, FileDown, FileUp, Pencil, Plus, Save, Trash2, Wand2 } from 'lucide-react';
 import { Dialog } from '../../shell/Dialog';
 import { confirmAction } from '../../shell/prompts';
 import { notify, useUi } from '../../app/store';
@@ -19,7 +21,8 @@ import { MaterialStandardEditor, newStandardDraft } from './MaterialStandardEdit
 import { MaterialStandardApply } from './MaterialStandardApply';
 import { MaterialStandardStore } from './MaterialStandardStore';
 import { currentOf, standardMeta, type MaterialStandard, type StandardList, type StandardSummary } from './materialStandardsModel';
-import { takeMaterialStandardsTab } from './materialStandardsOpen';
+import { backFromMaterialStandards, backLabel, clearMaterialStandardsFrom, materialStandardsFrom, takeMaterialStandardsTab } from './materialStandardsOpen';
+import { dropStash } from './dialogReturn';
 import type { StandardsPack } from './standardsLibraryModel';
 
 type Tab = 'project' | 'store';
@@ -53,6 +56,19 @@ function SaveFromProject({ onDone }: { onDone: (id?: string) => void }) {
   );
 }
 
+/** A standard's description: its first line, with the rest under "More info" (issue #171), so a long one does not swell the list. */
+function StandardDescription({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={`standard-description${open ? ' open' : ''}`}>
+      <span className="muted small standard-description-text" title={open ? undefined : text} data-no-i18n>{text}</span>
+      <button type="button" className="link small" data-action="standard-more-info" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}{open ? 'Less' : 'More info'}
+      </button>
+    </span>
+  );
+}
+
 export function MaterialStandardsDialog() {
   const version = useSession((s) => s.version);
   const [tab, setTab] = useState<Tab>(() => { return takeMaterialStandardsTab() ?? 'project'; });
@@ -61,6 +77,11 @@ export function MaterialStandardsDialog() {
   const reload = useCallback(async () => { const r = await ask<StandardList>('standards.materialList', {}); if (r) setList(r); }, []);
   useEffect(() => { void reload(); }, [reload, version]);
   const close = () => useUi.setState({ dialog: null });
+  // Opened from Materials or Drafting standards (issue #171): a way back there.
+  const [from] = useState(() => materialStandardsFrom());
+  useEffect(() => { clearMaterialStandardsFrom(); }, []);
+  // Left otherwise than back to Materials: what a type dialog kept for Materials' "Back to …" is dropped.
+  useEffect(() => () => { if (from?.dialog === 'materials' && useUi.getState().dialog !== 'materials') dropStash(); }, [from]);
 
   const remove = async (s: StandardSummary) => {
     if (!confirmAction(`Remove the standard „${s.name}” from the project?`)) return;
@@ -85,7 +106,8 @@ export function MaterialStandardsDialog() {
   };
 
   return (
-    <Dialog title="Material standards" onClose={close} className="wide material-standards-dialog" dataDialog="materialStandards">
+    <Dialog title="Material standards" onClose={close} className="wide material-standards-dialog" dataDialog="materialStandards" resizable
+      back={from ? { label: backLabel(from), onBack: () => backFromMaterialStandards(from) } : null}>
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'project'} data-tab="project" className={`tab${tab === 'project' ? ' on' : ''}`} onClick={() => setTab('project')}>This project</button>
         <button type="button" role="tab" aria-selected={tab === 'store'} data-tab="store" className={`tab${tab === 'store' ? ' on' : ''}`} onClick={() => setTab('store')}>From the store</button>
@@ -113,7 +135,7 @@ export function MaterialStandardsDialog() {
                       <span className="catalog-name"><span data-no-i18n>{s.name}</span>{s.builtin && <span className="badge" data-testid="standard-badge-builtin">Built in</span>}{s.indicative && <span className="badge" title="Drawn from general principles: check it against the norm">Indicative</span>}
                         {list?.current === s.id && <span className="badge on" data-testid="standard-current"><Check size={10} />In use</span>}</span>
                       <span className="muted small" data-no-i18n>{standardMeta(s)}</span>
-                      {s.description && <span className="muted small" data-no-i18n>{s.description}</span>}
+                      {s.description && <StandardDescription text={s.description} />}
                     </span>
                     <span className="row">
                       <button type="button" className="btn compact primary" data-action="standard-apply-open" onClick={() => setPanel({ kind: 'apply', id: s.id, name: s.name })}><Wand2 size={12} />Apply…</button>

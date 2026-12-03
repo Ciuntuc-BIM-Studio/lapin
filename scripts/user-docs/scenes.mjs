@@ -16325,9 +16325,9 @@ export const scenes = [
       const dialog = t.page.locator('.dialog');
       await dialog.getByText('Dimensions', { exact: true }).first().click();
       await t.wait(400);
-      t.expect(await dialog.locator('th', { hasText: 'Opening height' }).count() === 1, 'the dimension styles have an Opening height column');
+      t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: 'Opening height' }).count() === 1, 'the dimension style has an Opening height field');
       t.expect(await dialog.locator('select').filter({ has: t.page.locator('option[value=hp]') }).first().inputValue() === 'number', 'a new project writes the height alone');
-      await t.shot('dimension-opening-height-style', { of: '.standards-table', pad: 6 });
+      await t.shot('dimension-opening-height-style', { of: '[data-dim-styles]', pad: 6 });
       await t.keys('Escape');
     },
   },
@@ -16404,10 +16404,13 @@ export const scenes = [
       const dialog = t.page.locator('.dialog');
       await dialog.getByText('Dimensions', { exact: true }).first().click();
       await t.wait(400);
+      // The styles in a list, the one picked in groups (issue #171, decision 999): pick the fixed-extensions style.
+      await dialog.locator('[data-dim-style=fixed]').click();
+      await t.wait(300);
       for (const col of ['Extension lines off', 'Fixed extension mm', 'Extension pen mm', 'Dimension line pen mm'])
-        t.expect(await dialog.locator('th', { hasText: col }).count() === 1, `the dimension styles have a ${col} column`);
-      t.expect(await dialog.locator('select').filter({ has: t.page.locator('option[value=second]') }).nth(1).inputValue() === 'both', 'the style leaves out both end extension lines');
-      await t.shot('dimension-extension-lines-style', { of: '.standards-table', pad: 6 });
+        t.expect(await dialog.locator('[data-dim-style-form] dt', { hasText: col }).count() === 1, `the dimension style has a ${col} field`);
+      t.expect(await dialog.locator('[data-dim-field=extSuppress] select').inputValue() === 'both', 'the style leaves out both end extension lines');
+      await t.shot('dimension-extension-lines-style', { of: '[data-dim-styles]', pad: 6 });
       await t.keys('Escape');
     },
   },

@@ -4,7 +4,7 @@ order: 90
 summary: Setezi culoarea, hașurile și rosturile fiecărui material, pui pe el o imagine proprie și îți aduci propriile hașuri .pat.
 ---
 
-**Gestionare → Materiale** listează materialele proiectului. Alege unul ca să-l modifici.
+**Gestionare → Materiale** listează materialele proiectului. Alege unul ca să-l modifici. Trage de colțul din dreapta jos al ferestrei ca s-o mărești: lista materialelor crește odată cu ea, iar câmpurile din dreapta se rearanjează. **Standarde de materiale…**, sus, deschide standardele; **Înapoi la Materiale** de acolo te aduce înapoi pe același material.
 
 ![Fereastra Materiale](shots/materials-dialog.webp)
 

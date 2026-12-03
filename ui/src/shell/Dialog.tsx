@@ -7,23 +7,26 @@
  *  - Escape closes it, also from a field (app/keys.ts), unless the field took the key first.
  * `Dialog` is the markup with the existing class names (`dialog-backdrop`, `dialog`, `dialog-head`, `dialog-body`,
  * `dialog-foot`) so tests and guide scenes keep finding what they drive.
+ * `resizable` lets the user drag the dialog's corner to a size of their own, its body scrolling and its content reflowing
+ * (issue #171); `back` puts a way back to the dialog this one was opened from beside the title.
  */
 
 import { useEffect, type HTMLAttributes, type MouseEvent as RMouseEvent, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 
 /** The backdrop's press handler: closes when the press began on the backdrop itself. */
 export const backdropClose = (close: () => void) => (e: RMouseEvent<HTMLElement>) => { if (e.target === e.currentTarget) close(); };
 
-export function Dialog({ title, onClose, children, footer, className, backdropClassName, dataDialog, testId, ...rest }: {
+export function Dialog({ title, onClose, children, footer, className, backdropClassName, dataDialog, testId, resizable, back, ...rest }: {
   title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; className?: string; backdropClassName?: string;
-  dataDialog?: string; testId?: string;
+  dataDialog?: string; testId?: string; resizable?: boolean; back?: { label: string; onBack: () => void } | null;
 } & Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onClick'>) {
   return (
     <div className={`dialog-backdrop${backdropClassName ? ` ${backdropClassName}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}
       tabIndex={-1} data-dialog={dataDialog} onMouseDown={backdropClose(onClose)}>
-      <div className={`dialog${className ? ` ${className}` : ''}`} data-testid={testId} {...rest}>
+      <div className={`dialog${resizable ? ' resizable' : ''}${className ? ` ${className}` : ''}`} data-testid={testId} {...rest}>
         <header className="dialog-head">
+          {back && <button type="button" className="btn compact" data-action="dialog-back" onClick={back.onBack}><ArrowLeft size={13} />{back.label}</button>}
           <span className="panel-title">{title}</span>
           <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>

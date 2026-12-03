@@ -3752,3 +3752,35 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 /* Help → Connect an AI agent: a command to copy, with its Copy button. */
 .agent-snippet { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 10px; }
 .agent-snippet pre { flex: 1; min-width: 0; margin: 0; padding: 6px 8px; overflow-x: auto; white-space: pre; font-size: 12px; user-select: text; border: 1px solid var(--border, #8884); border-radius: 4px; }
+
+/* Issue #171 (decision 999): dialogs the user may resize by their corner, their body scrolling and their content reflowing. */
+.dialog.resizable { resize: both; overflow: hidden; min-width: min(480px, calc(100vw - 32px)); min-height: 320px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); }
+.dialog.resizable > .dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.dialog.material-standards-dialog.resizable { width: min(900px, calc(100vw - 32px)); height: min(680px, calc(100vh - 64px)); }
+.dialog-head > [data-action=dialog-back] + .panel-title { margin: 0 auto 0 10px; }
+/* A standard's description folded to its first line; More info unfolds it. */
+.standard-description { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.standard-description-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.standard-description.open { flex-direction: column; align-items: flex-start; gap: 2px; }
+.standard-description.open .standard-description-text { white-space: normal; }
+.standard-description button.link { display: inline-flex; align-items: center; gap: 2px; flex: none; white-space: nowrap; }
+.standard-row .catalog-text { flex: 1 1 auto; }
+.standard-row > .row { flex: none; }
+/* Materials: the list grows with the dialog when it is made taller. */
+.materials-dialog .dialog-body.split { container-type: size; }
+.materials-dialog .material-list { max-height: max(160px, 50cqh); }
+/* Drafting standards → Dimensions as a form: the styles listed, the one picked in groups that reflow with the dialog's width. */
+.dim-style-edit { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
+.dim-style-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dim-style-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.dim-style-list .tree-item { width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dim-style-list li.lit .tree-item { background: var(--accent-wash); }
+.dim-style-form { min-width: 0; }
+.dim-style-form > p { margin: 0 0 8px; }
+.dim-style-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.dim-style-group { border: 1px solid var(--rule); border-radius: 3px; padding: 6px 10px 10px; margin: 0; min-width: 0; }
+.dim-style-group legend { padding: 0 4px; }
+.dim-style-group .fields { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.2fr); }
+.dim-style-group .fields dd > input:not([type]) { width: 100%; text-align: left; box-sizing: border-box; }
+.dim-style-group .fields dd > input.num { width: 70px; text-align: right; }
+.dim-style-group .fields select { min-width: 0; }

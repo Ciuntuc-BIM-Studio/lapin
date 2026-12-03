@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "ຮູບແບບຂະໜາດ", "Text and value": "ຂໍ້ຄວາມ ແລະ ຄ່າ", "Arrows and extension lines": "ລູກສອນ ແລະ ເສັ້ນຕໍ່", "Values that do not fit": "ຄ່າທີ່ບໍ່ພໍບ່ອນ", "More info": "ຂໍ້ມູນເພີ່ມເຕີມ", "Less": "ໜ້ອຍລົງ", "Back to Materials": "ກັບໄປວັດສະດຸ", "Back to Drafting standards": "ກັບໄປມາດຕະຖານການຂຽນແບບ", "Pick a style to change it; point at a label for what it does.": "ເລືອກຮູບແບບເພື່ອປ່ຽນມັນ; ຊີ້ໃສ່ປ້າຍເພື່ອເບິ່ງວ່າມັນເຮັດຫຍັງ.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "ທ້ອງຟ້າ ແລະ ພູມສັນຖານ",
   "Sky": "ທ້ອງຟ້າ",

@@ -9,6 +9,7 @@
 
 import { ColourField } from '../../shell/ColourField';
 import { clearStandardsTab, standardsFocus, standardsTab } from './standardsTab';
+import { openMaterialStandards } from './materialStandardsOpen';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -115,6 +116,20 @@ const TABS: Tab[] = [
     { key: 'lineType', label: 'Line', kind: 'choice', choices: LINE_TYPES }, { key: 'group', label: 'Group', kind: 'group' }, { key: 'visible', label: 'On', kind: 'bool' }, { key: 'locked', label: 'Lock', kind: 'bool' }] },
 ];
 
+/**
+ * The Dimensions tab as a form (issue #171, decision 999): its many columns read badly as one table, so the styles stand in a
+ * list and the one picked shows its settings in groups, labels aligned. Each key is a column of the dimension tab above.
+ */
+const DIM_GROUPS: { label: string; keys: string[] }[] = [
+  { label: 'Text and value', keys: ['name', 'textStyle', 'textColor', 'placement', 'unit', 'precision', 'zeros'] },
+  { label: 'Arrows and extension lines', keys: ['arrow', 'arrowSize', 'extGap', 'extOver', 'extSuppress', 'extFixed', 'extWeight', 'extColor', 'extLineType'] },
+  { label: 'Dimension line', keys: ['dimLineWeight', 'dimLineColor', 'dimLineType'] },
+  { label: 'Values that do not fit', keys: ['autoText', 'textLeader'] },
+  { label: 'Openings', keys: ['openingHeight', 'openingText'] },
+];
+/** A column's label where the form says it better than the table's short heading. */
+const DIM_FORM_LABELS: Record<string, string> = { textStyle: 'Text style' };
+
 /** The markers' sizes on the Project tab (decision 460): a section's and an elevation's apart, each its symbol and its name. */
 type MarkKey = 'sectionMarkSize' | 'sectionMarkText' | 'elevationMarkSize' | 'elevationMarkText';
 const MARK_ROWS: { key: MarkKey; field: string; size: boolean; label: string; title: string }[] = [
@@ -163,7 +178,9 @@ export function StandardsDialog() {
   const [presets, setPresets] = useState<{ id: string; name: string }[]>([]);
   // The style it was opened on from an annotation's properties (forum topic 173): picked out in its row, scrolled to.
   const [focus] = useState(() => standardsFocus());
-  const focused = useRef<HTMLTableRowElement | null>(null);
+  const focused = useRef<HTMLElement | null>(null);
+  // The dimension style shown in the Dimensions tab's form (issue #171): the one it was opened on, else the first.
+  const [dimPick, setDimPick] = useState<string | null>(() => (standardsTab() === 'dim' ? standardsFocus() : null));
   useEffect(() => { clearStandardsTab(); }, []);
   const ready = book != null;
   useEffect(() => { if (ready) focused.current?.scrollIntoView?.({ block: 'nearest' }); }, [ready]);
@@ -256,6 +273,42 @@ export function StandardsDialog() {
     else if (n !== was) void execute('standards.options', { [key]: n });
   };
   const rows = book[tab.list] as Entry[];
+  const dimStyle = tab.id === 'dim' ? rows.find((r) => r.id === dimPick) ?? rows[0] ?? null : null;
+  const dimForm = dimStyle && (
+    <div className="dim-style-edit" data-dim-styles>
+      <div className="dim-style-side">
+        <span className="eyebrow">Dimension styles</span>
+        <ul className="type-list dim-style-list">
+          {rows.map((e) => (
+            <li key={e.id} className={e.id === focus ? 'lit' : undefined}>
+              <button type="button" className={`tree-item${e.id === dimStyle.id ? ' on' : ''}`} data-dim-style={e.id} data-focused={e.id === focus ? true : undefined}
+                ref={e.id === focus ? (el) => { focused.current = el; } : undefined} onClick={() => setDimPick(e.id)}><span data-no-i18n>{e.name}</span></button>
+            </li>
+          ))}
+        </ul>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => set({ ...tab.fresh, name: `${tab.fresh.name} ${rows.length + 1}` })}><Plus size={14} />New</button>
+          {!fixed(dimStyle) && <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => { void execute('standards.remove', { kind: tab.id, id: dimStyle.id }); setDimPick(null); }}><Trash2 size={13} /></button>}
+        </div>
+      </div>
+      <div className="dim-style-form" data-dim-style-form={dimStyle.id}>
+        <p className="muted small">Pick a style to change it; point at a label for what it does.</p>
+        <div className="dim-style-groups">
+          {DIM_GROUPS.map((g) => (
+            <fieldset key={g.label} className="dim-style-group">
+              <legend className="eyebrow">{g.label}</legend>
+              <dl className="fields">
+                {g.keys.map((k) => tab.cols.find((c) => c.key === k)).filter((c): c is Col => !!c).map((c) => [
+                  <dt key={`${c.key}t`} title={c.title}>{DIM_FORM_LABELS[c.key] ?? c.label}</dt>,
+                  <dd key={`${c.key}d`} data-dim-field={c.key}>{cell(dimStyle, c)}</dd>,
+                ])}
+              </dl>
+            </fieldset>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
   const options = (
     <dl className="fields standards-options">
       <dt title="Lengths are shown and typed in this unit everywhere; the engine keeps metres">Units</dt>
@@ -343,7 +396,7 @@ export function StandardsDialog() {
   );
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Drafting standards">
-      <div className="dialog wide standards-dialog">
+      <div className="dialog wide standards-dialog resizable">
         <header className="dialog-head">
           <span className="panel-title">Drafting standards</span>
           <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
@@ -356,7 +409,7 @@ export function StandardsDialog() {
             <button type="button" className={`tab-chip${tables ? ' on' : ''}`} data-field="standards-tab-tables" onClick={() => { setTables(true); setLines(false); setProject(false); setPack(null); }}>Tables</button>
             <button type="button" className={`tab-chip${project ? ' on' : ''}`} onClick={() => { setProject(true); setLines(false); setTables(false); setPack(null); }}>Project</button>
             {/* How materials draw in cuts, plans and facades: the material standards (stage 3 of the material graphics). */}
-            <button type="button" className="tab-chip" data-field="standards-tab-materials" title="How materials draw in cuts, plans and facades: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => useUi.setState({ dialog: 'materialStandards' })}>Materials</button>
+            <button type="button" className="tab-chip" data-field="standards-tab-materials" title="How materials draw in cuts, plans and facades: Lapin's, ISO, DIN, BS, your own or the store's" onClick={() => openMaterialStandards(undefined, { dialog: 'standards' })}>Materials</button>
             <span className="grow" />
             <StandardsLibraryButtons onRead={setPack} />
           </div>
@@ -366,12 +419,13 @@ export function StandardsDialog() {
             ? <BuildupEditor entry={rows.find((r) => r.id === editing) as unknown as BuildupEntry} onClose={() => setEditing(null)} />
             : tab.id === 'tag' && rows.some((r) => r.id === editing)
             ? <LeaderEditor entry={rows.find((r) => r.id === editing) as unknown as LeaderEntry} onClose={() => setEditing(null)} />
+            : tab.id === 'dim' && dimForm ? dimForm
             : <>
           <table className="standards-table">
             <thead><tr>{tab.id === 'axis' && <th title="New axes and the BIM grids use it">Default</th>}{tab.cols.map((c) => <th key={c.key} title={c.title}>{c.label}</th>)}{tab.id === 'tag' && <th />}<th /></tr></thead>
             <tbody>
               {rows.map((e) => (
-                <tr key={e.id} className={e.id === focus ? 'lit' : undefined} data-focused={e.id === focus ? true : undefined} ref={e.id === focus ? focused : undefined}>
+                <tr key={e.id} className={e.id === focus ? 'lit' : undefined} data-focused={e.id === focus ? true : undefined} ref={e.id === focus ? (el) => { focused.current = el; } : undefined}>
                   {tab.id === 'axis' && <td><input type="radio" name="default-axis" checked={book.defaultAxisStyle === e.id} onChange={() => set({ id: e.id }, { default: true })} /></td>}
                   {tab.cols.map((c) => <td key={c.key}>{cell(e, c)}</td>)}
                   {tab.id === 'tag' && <td>{e.shape === 'buildup'

@@ -131,7 +131,7 @@ export interface UiState extends Pane {
   balconyStyle: string | null;
   dialog: Dialog;
   /** Where Manage → Materials opens: on that material and tab (Wall types' "Open in Materials…", forum #45); consumed when it opens. */
-  materialFocus: { name: string; tab: 'graphics' } | null;
+  materialFocus: { name: string; tab: 'appearance' | 'graphics' | 'data' } | null;
   /** The dialog Materials came from, that "Back to" returns to with its unsaved edits (modules/core/dialogReturn.ts). */
   returnTo: string | null;
   /** A message for the user (saved, recovered…), cleared by the next one. */

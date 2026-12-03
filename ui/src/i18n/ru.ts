@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "Размерные стили", "Text and value": "Текст и значение", "Arrows and extension lines": "Стрелки и выносные линии", "Values that do not fit": "Значения, которые не помещаются", "More info": "Подробнее", "Less": "Свернуть", "Back to Materials": "Назад к Материалам", "Back to Drafting standards": "Назад к Стандартам оформления", "Pick a style to change it; point at a label for what it does.": "Выберите стиль, чтобы изменить его; наведите на подпись, чтобы увидеть, что она делает.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Небо и пейзаж",
   "Sky": "Небо",

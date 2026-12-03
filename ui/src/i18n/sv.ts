@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "Måttstilar", "Text and value": "Text och värde", "Arrows and extension lines": "Pilar och hjälplinjer", "Values that do not fit": "Värden som inte får plats", "More info": "Mer info", "Less": "Mindre", "Back to Materials": "Tillbaka till Material", "Back to Drafting standards": "Tillbaka till Ritningsstandarder", "Pick a style to change it; point at a label for what it does.": "Välj en stil för att ändra den; peka på en etikett för att se vad den gör.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel och landskap",
   "Sky": "Himmel",

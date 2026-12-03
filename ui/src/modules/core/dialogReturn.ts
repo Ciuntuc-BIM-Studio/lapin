@@ -33,6 +33,8 @@ export function dropStash(): void {
   const to = useUi.getState().returnTo;
   const dialog = useUi.getState().dialog;
   if (dialog === 'materials') return; // a remount of the dialog itself, not a way out
+  // On to Material standards, which comes back to Materials (issue #171): what was kept waits; it drops it if it closes instead.
+  if (dialog === 'materialStandards') return;
   if (to && dialog !== to) stash.delete(to);
   useUi.setState({ returnTo: null, materialFocus: null });
 }

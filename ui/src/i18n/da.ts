@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "Målestile", "Text and value": "Tekst og værdi", "Arrows and extension lines": "Pile og hjælpelinjer", "Values that do not fit": "Værdier der ikke er plads til", "More info": "Mere info", "Less": "Mindre", "Back to Materials": "Tilbage til Materialer", "Back to Drafting standards": "Tilbage til Tegningsstandarder", "Pick a style to change it; point at a label for what it does.": "Vælg en stil for at ændre den; peg på en etiket for at se, hvad den gør.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel og landskab",
   "Sky": "Himmel",

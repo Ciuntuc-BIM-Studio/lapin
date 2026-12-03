@@ -4,7 +4,7 @@ order: 90
 summary: Set each material's colour, hatches and joints, put your own image on it, and bring your own .pat hatch patterns.
 ---
 
-**Manage → Materials** lists the project's materials. Pick one to change it.
+**Manage → Materials** lists the project's materials. Pick one to change it. Drag the dialog's bottom right corner to make it larger: the list of materials grows with it and the fields on the right reflow. **Material standards…** at its top opens the standards; their **Back to Materials** brings you back on the same material.
 
 ![The Materials dialog](shots/materials-dialog.webp)
 

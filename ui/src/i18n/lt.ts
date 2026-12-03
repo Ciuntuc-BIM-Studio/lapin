@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "Matmenų stiliai", "Text and value": "Tekstas ir reikšmė", "Arrows and extension lines": "Rodyklės ir iškėlimo linijos", "Values that do not fit": "Netelpančios reikšmės", "More info": "Daugiau informacijos", "Less": "Mažiau", "Back to Materials": "Atgal į medžiagas", "Back to Drafting standards": "Atgal į braižymo standartus", "Pick a style to change it; point at a label for what it does.": "Pasirinkite stilių, kad jį pakeistumėte; užveskite ant etiketės, kad pamatytumėte, ką ji daro.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Dangus ir kraštovaizdis",
   "Sky": "Dangus",

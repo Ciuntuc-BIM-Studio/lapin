@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Dialogs reworked (issue #171, decision 999): Drafting standards → Dimensions as a form, More info, the way back
+  "Dimension styles": "Bemaßungsstile", "Text and value": "Text und Wert", "Arrows and extension lines": "Pfeile und Hilfslinien", "Values that do not fit": "Werte ohne Platz", "More info": "Mehr Infos", "Less": "Weniger", "Back to Materials": "Zurück zu Materialien", "Back to Drafting standards": "Zurück zu Zeichnungsstandards", "Pick a style to change it; point at a label for what it does.": "Wähle einen Stil, um ihn zu ändern; zeige auf eine Beschriftung, um zu sehen, was sie bewirkt.",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel und Landschaft",
   "Sky": "Himmel",
