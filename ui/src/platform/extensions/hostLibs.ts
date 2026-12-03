@@ -16,7 +16,8 @@ import * as JsxRuntime from 'react/jsx-runtime';
 import * as Zustand from 'zustand';
 import * as Lucide from 'lucide-react';
 import * as THREE from 'three';
-import loaded from 'virtual:lapin-modules';
+// The product alone, not its modules: importing those here, before boot, would make the module list without the plug-ins.
+import { product } from 'virtual:lapin-product';
 import { isGuest } from '../../engine/share';
 import { notify } from '../../app/store';
 import { addPhrases } from '../../i18n';
@@ -53,7 +54,7 @@ export async function installPlugins(list: PluginFiles[]): Promise<void> {
   // A shared session's guest works in the host's engine, through the relay: no plug-ins of this computer's own.
   if (!pluginsWanted({ inBrowser: false, guest: isGuest() })) { setPlugins({ modules: [], loaded: [], left: [] }); return; }
   publishHost();
-  const result = await loadPlugins(list, { importModule: importBlob, taken: loaded.map((m) => m.id), addStyle, addPhrases, sdk });
+  const result = await loadPlugins(list, { importModule: importBlob, taken: product.modules, addStyle, addPhrases, sdk });
   setPlugins(result);
   for (const l of result.left) console.warn(`Extension ${l.id} ${l.version} was left out: ${l.reason}`);
   if (result.left.length) notify(`Some extensions were left out: ${result.left.map((l) => l.id).join(', ')}.`);

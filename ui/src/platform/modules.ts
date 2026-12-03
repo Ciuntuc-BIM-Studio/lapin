@@ -19,11 +19,13 @@ import { askPlacement as ask } from './placement';
 import { replacementsOf, replacesAny, through, withReplacedTools, type Replacement } from './replaces';
 import { extraTools } from './extraTools';
 import { extensionModules } from './extensions/plugins';
+import { setBuiltInModules } from './builtInModules';
 
 /**
  * The product's modules, then the extensions' (their interface plug-ins, loaded before this file is evaluated: main.tsx,
  * platform/extensions/host.ts; docs/plan-extension-modules.md §3.1). None in the browser edition.
  */
+setBuiltInModules(builtIn);
 const loaded: readonly LapinModule[] = [...builtIn, ...extensionModules()];
 
 /** The product's modules, with the tools some of them replace in place (docs/overrides.md); as loaded when none does. */

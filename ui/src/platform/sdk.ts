@@ -19,7 +19,7 @@
  * engine query that places them, viewport/plantSources.ts). Each returns what takes it out again.
  */
 
-import loaded from 'virtual:lapin-modules';
+import { builtInModules } from './builtInModules';
 import { engine, execute, query, useSession } from '../engine/session';
 import { LONG_TIMEOUT_MS } from '../engine/client';
 import { focusPane, notify, notifyProblem, select, useUi } from '../app/store';
@@ -39,9 +39,9 @@ import { addPlantSource } from '../viewport/plantSources';
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
 export interface ModuleExports { id: string; api: number; exports: Readonly<Record<string, unknown>> }
 
-/** An open module's exports for extensions, or null when this edition does not have the module. */
+/** An open module's exports for extensions, or null when this edition does not have the module (asked once the app has started: not while a plug-in loads). */
 export function module(id: string): ModuleExports | null {
-  const m = [...loaded, ...extensionModules()].find((x) => x.id === id);
+  const m = [...builtInModules(), ...extensionModules()].find((x) => x.id === id);
   return m ? { id: m.id, api: m.api ?? 1, exports: Object.freeze({ ...(m.exports ?? {}) }) } : null;
 }
 
