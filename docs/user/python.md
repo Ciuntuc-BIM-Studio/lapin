@@ -237,7 +237,7 @@ A script can follow what it is built from. Run from outside Lapin, it updates it
 
 2. In **Preferences → Python**, choose that environment (*conda: topology*).
 3. In the Script panel, `lapin` has three helpers:
-   - `lapin.from_topologic(shape, "IfcBuildingElementProxy", name="…")` puts a shape topologicpy made into the model as an element: a Cell as one element, a CellComplex as one element with a part per cell, a list or a Cluster as one element each. Its dictionary goes with it as the script's values (Properties shows them). Give it a `global_id` made with `lapin.global_id("my-shape", "my-script")` and running the script again updates the same element instead of adding another.
+   - `lapin.from_topologic(shape, "IfcBuildingElementProxy", name="…")` puts a shape topologicpy made into the model as an element: a Cell as one element, a CellComplex as one element with a part per cell, a list or a Cluster as one element each. Its dictionary goes with it as the script's values (Properties shows them). Give it a `global_id` made with `lapin.global_id("my-shape", "my-script")` and running the script again updates the same element, its shape and its values, instead of adding another.
    - `lapin.to_topologic(elements)` gives topologicpy Cells of Lapin's elements (walls, slabs, rooms…), each with its GlobalId, class and name in its dictionary; `kind="cellcomplex"` joins them in one CellComplex where touching faces are shared.
    - `lapin.topologic_adjacency(cellcomplex)` says which cells share a face.
 
@@ -253,7 +253,22 @@ cc = lapin.to_topologic([*rooms, *lapin.model.walls], kind="cellcomplex")
 lapin.topologic_adjacency(cc)
 ```
 
-Rooms end at the walls' faces, so two rooms with a wall between them do not touch: put the walls in the CellComplex too. The example `topologic_bridge.py` (in `python/examples` of Lapin's repository) prints each room's neighbours and the walls between them, and puts an L-shaped shape made by topologicpy beside them.
+Rooms end at the walls' faces, so two rooms with a wall between them do not touch: put the walls in the CellComplex too.
+
+### Which rooms are next to which
+
+To know which rooms are neighbours you do not need topologicpy: `lapin.room_adjacency()` says, for every room, the rooms beside it and the walls between them, and the rooms above and below it and the floor between them.
+
+```python
+names = {e.id: e.name for e in lapin.model}
+for room, near in lapin.room_adjacency().items():
+    for n in near:
+        print(names[room], "→", names[n["room"]], [names[x] for x in n["through"]], n["direction"])
+```
+
+Each neighbour comes with `through` (the walls, slabs or roofs between the two; empty when the rooms touch, across a room divider), `area` (how many m² of them face each other) and `direction` (`horizontal`, `up` or `down`). Give it rooms or a storey to look at only those (`lapin.room_adjacency(lapin.model.storey())`). A wall or floor thicker than 1 m is not looked through (`max_gap=1.5` to change it).
+
+The example `topologic_bridge.py` (in `python/examples` of Lapin's repository) prints each room's neighbours and the walls between them, makes the same rooms and walls a topologicpy CellComplex, and puts an L-shaped shape made by topologicpy beside them.
 
 When a script imports a package its Python does not have, the panel says so: *topologicpy is not installed in the Python Lapin uses (…). Install it there, or choose another Python in Preferences → Python.*, with how to install it when Lapin knows, and **Choose another Python…** opens that page. The same goes for any package (numpy, ifcopenshell…).
 

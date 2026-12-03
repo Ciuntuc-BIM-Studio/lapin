@@ -235,7 +235,7 @@ Un script poate urmări din ce e făcut. Rulat din afara lui Lapin, își actual
 
 2. În **Preferințe → Python**, alege mediul acela (*conda: topology*).
 3. În panoul Script, `lapin` are trei ajutoare:
-   - `lapin.from_topologic(forma, "IfcBuildingElementProxy", name="…")` pune în model, ca element, o formă făcută de topologicpy: o Cell ca un element, un CellComplex ca un element cu câte o parte pentru fiecare celulă, o listă sau un Cluster ca câte un element. Dicționarul ei merge cu ea ca valorile scriptului (Proprietăți le arată). Dă-i un `global_id` făcut cu `lapin.global_id("forma-mea", "scriptul-meu")` și, rulat din nou, scriptul actualizează același element în loc să adauge altul.
+   - `lapin.from_topologic(forma, "IfcBuildingElementProxy", name="…")` pune în model, ca element, o formă făcută de topologicpy: o Cell ca un element, un CellComplex ca un element cu câte o parte pentru fiecare celulă, o listă sau un Cluster ca câte un element. Dicționarul ei merge cu ea ca valorile scriptului (Proprietăți le arată). Dă-i un `global_id` făcut cu `lapin.global_id("forma-mea", "scriptul-meu")` și, rulat din nou, scriptul actualizează același element, forma și valorile lui, în loc să adauge altul.
    - `lapin.to_topologic(elemente)` dă celule topologicpy din elementele Lapin (pereți, plăci, încăperi…), fiecare cu GlobalId-ul, clasa și numele în dicționarul ei; `kind="cellcomplex"` le unește într-un CellComplex în care fețele care se ating sunt comune.
    - `lapin.topologic_adjacency(cellcomplex)` spune ce celule au o față comună.
 
@@ -251,7 +251,22 @@ cc = lapin.to_topologic([*rooms, *lapin.model.walls], kind="cellcomplex")
 lapin.topologic_adjacency(cc)
 ```
 
-Încăperile se opresc la fețele pereților, așa că două încăperi cu un perete între ele nu se ating: pune și pereții în CellComplex. Exemplul `topologic_bridge.py` (în `python/examples` din depozitul Lapin) scrie vecinii fiecărei încăperi și pereții dintre ele, și pune lângă ele o formă în L făcută de topologicpy.
+Încăperile se opresc la fețele pereților, așa că două încăperi cu un perete între ele nu se ating: pune și pereții în CellComplex.
+
+### Ce încăperi sunt vecine
+
+Ca să afli ce încăperi sunt vecine nu ai nevoie de topologicpy: `lapin.room_adjacency()` spune, pentru fiecare încăpere, încăperile de lângă ea și pereții dintre ele, apoi încăperile de deasupra și de dedesubt și planșeul dintre ele.
+
+```python
+names = {e.id: e.name for e in lapin.model}
+for room, near in lapin.room_adjacency().items():
+    for n in near:
+        print(names[room], "→", names[n["room"]], [names[x] for x in n["through"]], n["direction"])
+```
+
+Fiecare vecin vine cu `through` (pereții, planșeele sau acoperișurile dintre cele două; gol când încăperile se ating, peste un separator de încăperi), `area` (câți m² din ele stau față în față) și `direction` (`horizontal`, `up` sau `down`). Dă-i încăperi sau un etaj ca să le privească doar pe acelea (`lapin.room_adjacency(lapin.model.storey())`). Un perete sau un planșeu mai gros de 1 m nu e privit prin el (`max_gap=1.5` ca să schimbi asta).
+
+Exemplul `topologic_bridge.py` (în `python/examples` din depozitul Lapin) scrie vecinii fiecărei încăperi și pereții dintre ele, face din aceleași încăperi și pereți un CellComplex topologicpy și pune lângă ele o formă în L făcută de topologicpy.
 
 Când un script importă un pachet pe care Python-ul lui nu îl are, panoul spune asta: *topologicpy nu este instalat în Python-ul folosit de Lapin (…). Instalează-l acolo sau alege alt Python în Preferințe → Python.*, cu felul în care se instalează când Lapin îl știe, iar **Alege alt Python…** deschide pagina din Preferințe. La fel pentru orice pachet (numpy, ifcopenshell…).
 
