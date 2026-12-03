@@ -8281,6 +8281,32 @@ export const IT: Record<string, string> = {
   "The video could not be made.": "Non è stato possibile creare il video.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Nessuno (foglio vuoto)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Tratti dritti, la fine di ciascuno l'inizio del successivo",
+  "A start, an end and a point the arc passes through": "Un inizio, una fine e un punto per cui passa l'arco",
+  "Its centre, a start and an end (click the start again for a full circle)": "Il centro, un inizio e una fine (clicca di nuovo sull'inizio per un cerchio intero)",
+  "A start at an element end, then the end: tangent to what it starts from": "Un inizio all'estremità di un elemento, poi la fine: tangente a ciò da cui parte",
+  "Two lines it is tangent to, then a point on the arc": "Due linee a cui è tangente, poi un punto sull'arco",
+  "Straight sides: each point ends a line": "Lati dritti: ogni punto chiude una linea",
+  "Arc sides: each point ends an arc tangent to the side before": "Lati ad arco: ogni punto chiude un arco tangente al lato precedente",
+  "An included angle, then the end": "Un angolo al centro, poi la fine",
+  "The direction the arc leaves in, then the end": "La direzione in cui parte l'arco, poi la fine",
+  "A point the arc goes through, then the end": "Un punto per cui passa l'arco, poi la fine",
+  "A radius, then the end": "Un raggio, poi la fine",
+  "A centre, then the end": "Un centro, poi la fine",
+  "Drawing methods": "Metodi di disegno",
+  "Drawing methods palette": "Tavolozza dei metodi di disegno",
+  "Drag to move the palette": "Trascina per spostare la tavolozza",
+  "Click to show all the methods": "Clicca per mostrare tutti i metodi",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Segue il cursore: sta accanto all'ultimo punto cliccato. Clicca per tenerla in un posto",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Resta in un posto. Clicca perché segua il cursore, accanto all'ultimo punto cliccato",
+  "Fold the palette to the method on": "Riduci la tavolozza al metodo attivo",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Nascondi la tavolozza (Vista → Tavolozza dei metodi di disegno la mostra di nuovo)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "La tavolozza dei metodi di disegno è nascosta: Vista → Tavolozza dei metodi di disegno la mostra di nuovo.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "La tavolozza dei metodi di disegno mostra i metodi di uno strumento di disegno mentre è attivo.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Mostra i metodi di uno strumento di disegno (linea, archi, rettangolo…) come icone sopra la vista",
+  "Fixed, where it was dragged": "Fissa, dove è stata trascinata",
+  "Follows the cursor, beside the last point clicked": "Segue il cursore, accanto all'ultimo punto cliccato",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

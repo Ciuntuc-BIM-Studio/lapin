@@ -14,7 +14,7 @@ import type { Grip, Grip3D, GripView, LapinModule, RefLine, ToolDef, Vec2 } from
 import type { NodeDto } from '../../engine/protocol';
 import { curvedOutlineGrips, holeGrips, outlineGrips, outlineRef, toPairs } from '../../viewport/gripKit';
 import { arcsOf, edgeMiddles, fromPairs, insertVertex, moveVertex, removeVertex } from '../../viewport/contour';
-import { PlainShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
+import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../viewport/outlineShape';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
@@ -335,6 +335,7 @@ const terrainOnOutline: ToolDef = {
   id: 'civil.terrainOutline', label: 'Terrain on outline', icon: Hexagon, shortcut: 'TO',
   gesture: { kind: 'polygon', shapes: true },
   options: OutlineTerrainBar,
+  methods: PLAIN_OUTLINE_METHODS,
   space: toggleOutlineArcs,
   complete: async ({ points, arcs }, ctx) => {
     if (points.length < 3) return;

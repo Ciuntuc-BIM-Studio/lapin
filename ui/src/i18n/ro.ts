@@ -8274,6 +8274,32 @@ export const RO: Record<string, string> = {
   "The video could not be made.": "Video-ul nu a putut fi făcut.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Niciunul (planșă goală)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Bucăți drepte, capătul fiecăreia începutul următoarei",
+  "A start, an end and a point the arc passes through": "Un început, un capăt și un punct prin care trece arcul",
+  "Its centre, a start and an end (click the start again for a full circle)": "Centrul, un început și un capăt (clic din nou pe început pentru un cerc întreg)",
+  "A start at an element end, then the end: tangent to what it starts from": "Un început la capătul unui element, apoi capătul: tangent la ce pornește",
+  "Two lines it is tangent to, then a point on the arc": "Două linii la care e tangent, apoi un punct pe arc",
+  "Straight sides: each point ends a line": "Laturi drepte: fiecare punct încheie o linie",
+  "Arc sides: each point ends an arc tangent to the side before": "Laturi în arc: fiecare punct încheie un arc tangent la latura dinainte",
+  "An included angle, then the end": "Un unghi la centru, apoi capătul",
+  "The direction the arc leaves in, then the end": "Direcția în care pleacă arcul, apoi capătul",
+  "A point the arc goes through, then the end": "Un punct prin care trece arcul, apoi capătul",
+  "A radius, then the end": "O rază, apoi capătul",
+  "A centre, then the end": "Un centru, apoi capătul",
+  "Drawing methods": "Metode de desenare",
+  "Drawing methods palette": "Paleta metodelor de desenare",
+  "Drag to move the palette": "Trage pentru a muta paleta",
+  "Click to show all the methods": "Clic pentru a arăta toate metodele",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Urmează cursorul: stă lângă ultimul punct dat. Clic pentru a o ține într-un loc",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Stă într-un loc. Clic pentru a urma cursorul, lângă ultimul punct dat",
+  "Fold the palette to the method on": "Strânge paleta la metoda activă",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Ascunde paleta (Vedere → Paleta metodelor de desenare o arată din nou)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Paleta metodelor de desenare e ascunsă: Vedere → Paleta metodelor de desenare o arată din nou.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Paleta metodelor de desenare arată metodele unui instrument de desenare cât timp e pornit.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Arată metodele unui instrument de desenare (linie, arce, dreptunghi…) ca pictograme peste vedere",
+  "Fixed, where it was dragged": "Fixă, unde a fost trasă",
+  "Follows the cursor, beside the last point clicked": "Urmează cursorul, lângă ultimul punct dat",
 };
 
 /** Phrases with a number or a name in them. */

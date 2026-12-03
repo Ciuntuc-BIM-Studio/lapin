@@ -7,6 +7,7 @@
  */
 
 import type { ComponentType } from 'react';
+import type { DrawMethods } from '../../platform/drawMethods';
 import { create } from 'zustand';
 import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
@@ -1097,7 +1098,7 @@ export const roleLabel = (r: string) => ({ draft: 'construction', endProfile: 'e
 
 export type Starter = () => Step | null | void | Promise<Step | null | void>;
 /** A command: its words, its label, how it starts, and what it lets one choose while it runs (TAG's field), shown in the command line's bar. */
-export interface CommandDef { names: string[]; label: string; start: Starter; options?: ComponentType }
+export interface CommandDef { names: string[]; label: string; start: Starter; options?: ComponentType; /** Its geometry methods (PLINE's Line or Arc), also in the methods palette (decision 1021). */ methods?: DrawMethods }
 export const COMMANDS: CommandDef[] = [
   { names: ['LINE', 'L'], label: 'Line', start: line },
   { names: ['PLINE', 'PL'], label: 'Polyline', start: pline },

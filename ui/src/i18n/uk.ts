@@ -14424,6 +14424,32 @@ export const UK: Record<string, string> = {
   "The video could not be made.": "Не вдалося створити відео.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Немає (порожній аркуш)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Прямі ділянки, кінець кожної — початок наступної",
+  "A start, an end and a point the arc passes through": "Початок, кінець і точка, через яку проходить дуга",
+  "Its centre, a start and an end (click the start again for a full circle)": "Її центр, початок і кінець (клацніть початок ще раз для повного кола)",
+  "A start at an element end, then the end: tangent to what it starts from": "Початок біля кінця елемента, потім кінець: дотична до того, звідки вона йде",
+  "Two lines it is tangent to, then a point on the arc": "Дві лінії, яких вона торкається, потім точка на дузі",
+  "Straight sides: each point ends a line": "Прямі сторони: кожна точка завершує лінію",
+  "Arc sides: each point ends an arc tangent to the side before": "Дугові сторони: кожна точка завершує дугу, дотичну до попередньої сторони",
+  "An included angle, then the end": "Центральний кут, потім кінець",
+  "The direction the arc leaves in, then the end": "Напрямок, у якому виходить дуга, потім кінець",
+  "A point the arc goes through, then the end": "Точка, через яку проходить дуга, потім кінець",
+  "A radius, then the end": "Радіус, потім кінець",
+  "A centre, then the end": "Центр, потім кінець",
+  "Drawing methods": "Способи побудови",
+  "Drawing methods palette": "Палітра способів побудови",
+  "Drag to move the palette": "Перетягніть, щоб перемістити палітру",
+  "Click to show all the methods": "Клацніть, щоб показати всі способи",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Слідує за курсором: стоїть поруч з останньою вказаною точкою. Клацніть, щоб закріпити її на місці",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Стоїть на місці. Клацніть, щоб вона слідувала за курсором, поруч з останньою вказаною точкою",
+  "Fold the palette to the method on": "Згорнути палітру до поточного способу",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Сховати палітру (Вигляд → Палітра способів побудови покаже її знову)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Палітру способів побудови сховано: Вигляд → Палітра способів побудови покаже її знову.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Палітра способів побудови показує способи інструмента креслення, поки він увімкнений.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Показувати способи інструмента креслення (лінія, дуги, прямокутник…) значками над видом",
+  "Fixed, where it was dragged": "Закріплена там, куди її перетягли",
+  "Follows the cursor, beside the last point clicked": "Слідує за курсором, поруч з останньою вказаною точкою",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

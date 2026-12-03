@@ -8320,6 +8320,32 @@ export const PL: Record<string, string> = {
   "The video could not be made.": "Nie udało się wykonać wideo.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Brak (pusty arkusz)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Proste odcinki, koniec każdego początkiem następnego",
+  "A start, an end and a point the arc passes through": "Początek, koniec i punkt, przez który przechodzi łuk",
+  "Its centre, a start and an end (click the start again for a full circle)": "Jego środek, początek i koniec (kliknij ponownie początek, aby uzyskać pełny okrąg)",
+  "A start at an element end, then the end: tangent to what it starts from": "Początek na końcu elementu, potem koniec: styczny do tego, od czego wychodzi",
+  "Two lines it is tangent to, then a point on the arc": "Dwie linie, do których jest styczny, potem punkt na łuku",
+  "Straight sides: each point ends a line": "Proste boki: każdy punkt kończy linię",
+  "Arc sides: each point ends an arc tangent to the side before": "Boki łukowe: każdy punkt kończy łuk styczny do poprzedniego boku",
+  "An included angle, then the end": "Kąt środkowy, potem koniec",
+  "The direction the arc leaves in, then the end": "Kierunek, w którym wychodzi łuk, potem koniec",
+  "A point the arc goes through, then the end": "Punkt, przez który przechodzi łuk, potem koniec",
+  "A radius, then the end": "Promień, potem koniec",
+  "A centre, then the end": "Środek, potem koniec",
+  "Drawing methods": "Metody rysowania",
+  "Drawing methods palette": "Paleta metod rysowania",
+  "Drag to move the palette": "Przeciągnij, aby przesunąć paletę",
+  "Click to show all the methods": "Kliknij, aby pokazać wszystkie metody",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Podąża za kursorem: stoi obok ostatnio klikniętego punktu. Kliknij, aby trzymać ją w jednym miejscu",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Stoi w jednym miejscu. Kliknij, aby podążała za kursorem, obok ostatnio klikniętego punktu",
+  "Fold the palette to the method on": "Zwiń paletę do aktywnej metody",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Ukryj paletę (Widok → Paleta metod rysowania pokaże ją ponownie)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Paleta metod rysowania jest ukryta: Widok → Paleta metod rysowania pokaże ją ponownie.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Paleta metod rysowania pokazuje metody narzędzia rysowania, gdy jest ono włączone.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Pokazuj metody narzędzia rysowania (linia, łuki, prostokąt…) jako ikony nad widokiem",
+  "Fixed, where it was dragged": "Stała, tam gdzie została przeciągnięta",
+  "Follows the cursor, beside the last point clicked": "Podąża za kursorem, obok ostatnio klikniętego punktu",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -67,6 +67,7 @@ import { AskBox } from './shell/AskBox';
 import { setBrowserFindHooks, useBrowserFind, viewIdOfTab, viewSheetItems } from './shell/browserFind';
 import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog';
 import { PartBoundary } from './shell/PartBoundary';
+import { MethodPalette } from './shell/MethodPalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
 import { PieMenu, usePiePointer } from './shell/PieMenu';
@@ -550,6 +551,7 @@ function Workspace() {
       <GuestBar />
       <PresenceReporter />
       <AskBox />
+      <PartBoundary part="Drawing methods palette" overlay><MethodPalette /></PartBoundary>
       <PartBoundary part="Missions" overlay><OnboardingMissions /></PartBoundary>
       <PartBoundary part="Radial menu" overlay><PieMenu /></PartBoundary>
       <PartBoundary part="Build replay" overlay><BuildReplay /></PartBoundary>

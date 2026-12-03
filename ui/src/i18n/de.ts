@@ -8278,6 +8278,32 @@ export const DE: Record<string, string> = {
   "The video could not be made.": "Das Video konnte nicht erstellt werden.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Kein (leeres Blatt)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Gerade Stücke, jedes Ende der Anfang des nächsten",
+  "A start, an end and a point the arc passes through": "Ein Anfang, ein Ende und ein Punkt, durch den der Bogen geht",
+  "Its centre, a start and an end (click the start again for a full circle)": "Sein Mittelpunkt, ein Anfang und ein Ende (erneut auf den Anfang klicken für einen Vollkreis)",
+  "A start at an element end, then the end: tangent to what it starts from": "Ein Anfang an einem Elementende, dann das Ende: tangential zu dem, wovon er ausgeht",
+  "Two lines it is tangent to, then a point on the arc": "Zwei Linien, die er berührt, dann ein Punkt auf dem Bogen",
+  "Straight sides: each point ends a line": "Gerade Seiten: jeder Punkt beendet eine Linie",
+  "Arc sides: each point ends an arc tangent to the side before": "Bogenseiten: jeder Punkt beendet einen Bogen tangential zur vorigen Seite",
+  "An included angle, then the end": "Ein eingeschlossener Winkel, dann das Ende",
+  "The direction the arc leaves in, then the end": "Die Richtung, in die der Bogen abgeht, dann das Ende",
+  "A point the arc goes through, then the end": "Ein Punkt, durch den der Bogen geht, dann das Ende",
+  "A radius, then the end": "Ein Radius, dann das Ende",
+  "A centre, then the end": "Ein Mittelpunkt, dann das Ende",
+  "Drawing methods": "Zeichenmethoden",
+  "Drawing methods palette": "Palette der Zeichenmethoden",
+  "Drag to move the palette": "Ziehen, um die Palette zu verschieben",
+  "Click to show all the methods": "Klicken, um alle Methoden zu zeigen",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Folgt dem Cursor: steht neben dem zuletzt geklickten Punkt. Klicken, um sie an einem Ort zu halten",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Bleibt an einem Ort. Klicken, damit sie dem Cursor folgt, neben dem zuletzt geklickten Punkt",
+  "Fold the palette to the method on": "Palette auf die aktive Methode einklappen",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Palette ausblenden (Ansicht → Palette der Zeichenmethoden zeigt sie wieder)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Die Palette der Zeichenmethoden ist ausgeblendet: Ansicht → Palette der Zeichenmethoden zeigt sie wieder.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Die Palette der Zeichenmethoden zeigt die Methoden eines Zeichenwerkzeugs, solange es aktiv ist.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Die Methoden eines Zeichenwerkzeugs (Linie, Bögen, Rechteck…) als Symbole über der Ansicht zeigen",
+  "Fixed, where it was dragged": "Fest, wohin sie gezogen wurde",
+  "Follows the cursor, beside the last point clicked": "Folgt dem Cursor, neben dem zuletzt geklickten Punkt",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

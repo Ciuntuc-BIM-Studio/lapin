@@ -10,6 +10,8 @@ import { useUi } from '../../app/store';
 import { activate, useToolTick } from '../../platform/modules';
 import type { Gesture, ToolContext, ToolDef, ToolInput, Vec2 } from '../../platform/module';
 import { circleAsTwoArcs, middle } from '../../viewport/arc';
+import type { DrawMethod, DrawMethods, MethodState } from '../../platform/drawMethods';
+import { MethodArc3ptIcon, MethodArcCentreIcon, MethodArcTangentIcon, MethodArcTwoTangentsIcon, MethodLineIcon } from '../../icons';
 
 export type ChainMode = 'line' | 'arc' | 'arcCenter' | 'arcTangent' | 'arcTanTanPt';
 
@@ -23,17 +25,32 @@ export function setChainMode(id: string, mode: ChainMode): void {
 }
 
 
+/** The chain tools' methods (forum topic 293), one list for the bar's choice and the methods palette (decision 1021). */
+export const CHAIN_METHODS: readonly DrawMethod[] = [
+  { id: 'line', label: 'Line', hint: 'Straight pieces, each end the start of the next', icon: MethodLineIcon },
+  { id: 'arc', label: 'Arc (3-point)', hint: 'A start, an end and a point the arc passes through', icon: MethodArc3ptIcon },
+  { id: 'arcCenter', label: 'Arc / Circle (Centre)', hint: 'Its centre, a start and an end (click the start again for a full circle)', icon: MethodArcCentreIcon },
+  { id: 'arcTangent', label: 'Arc (Tangent)', hint: 'A start at an element end, then the end: tangent to what it starts from', icon: MethodArcTangentIcon },
+  { id: 'arcTanTanPt', label: 'Arc (2 Tangents + Pt)', hint: 'Two lines it is tangent to, then a point on the arc', icon: MethodArcTwoTangentsIcon },
+];
+
+/** A chain tool's methods, read from and set in its mode. */
+export function chainMethods(id: string): DrawMethods {
+  const state = (mode: ChainMode): MethodState => ({ items: CHAIN_METHODS, on: [mode] });
+  return {
+    use: () => state(useChain((s) => s[id] ?? 'line')),
+    get: () => state(chainMode(id)),
+    choose: (m) => { if (CHAIN_METHODS.some((c) => c.id === m)) setChainMode(id, m as ChainMode); },
+  };
+}
+
 /** The Line / Arc mode choice in the command line's bar (forum topic 293). */
 function ModeOption({ id }: { id: string }) {
   const mode = useChain((s) => s[id] ?? 'line');
   return (
     <select className={`cad-layer${mode !== 'line' ? ' on' : ''}`} value={mode} data-testid={`chain-mode-${id}`} title="Choose straight line or curve drawing mode (3-point, centre-start-end, tangent, or 2 tangents + point)"
       onChange={(e) => setChainMode(id, e.target.value as ChainMode)}>
-      <option value="line">Line</option>
-      <option value="arc">Arc (3-point)</option>
-      <option value="arcCenter">Arc / Circle (Centre)</option>
-      <option value="arcTangent">Arc (Tangent)</option>
-      <option value="arcTanTanPt">Arc (2 Tangents + Pt)</option>
+      {CHAIN_METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
     </select>
   );
 }
@@ -95,6 +112,7 @@ export function chainTool(spec: ChainSpec): ToolDef {
       else if (b) await line(a, b, ctx);
     },
     options: () => <><ModeOption id={id} />{More && <More />}</>,
+    methods: chainMethods(id),
   };
   return tool;
 }

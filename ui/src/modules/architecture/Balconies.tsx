@@ -14,7 +14,7 @@ import { execute, useSession } from '../../engine/session';
 import { fromPairs } from '../../viewport/contour';
 import { typeOf } from '../../engine/model';
 import { curvedOutlineGrips, toPairs } from '../../viewport/gripKit';
-import { PlainShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
+import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../viewport/outlineShape';
 import { t, useLang } from '../../i18n';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 
@@ -88,6 +88,7 @@ export const balconyOutline: ToolDef = {
   id: 'architecture.balconyOutline', label: 'Balcony by outline', icon: BalconyIcon,
   gesture: { kind: 'polygon', shapes: true },
   options: BalconyOutlineOptions,
+  methods: PLAIN_OUTLINE_METHODS,
   space: toggleOutlineArcs,
   complete: async ({ points, arcs }, ctx) => {
     if (points.length < 3) return;

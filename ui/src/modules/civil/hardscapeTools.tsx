@@ -15,7 +15,7 @@ import { execute, useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
 import { promptText } from '../../shell/prompts';
 import { NumberField } from '../../shell/cells';
-import { PlainShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
+import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../viewport/outlineShape';
 import { curvedOutlineGrips, outlineRef, toPairs } from '../../viewport/gripKit';
 import { arcsOf, fromPairs } from '../../viewport/contour';
 import { formatLength, lengthText, levelUnit, parseLength, parseLevel } from '../../engine/unitsStore';
@@ -80,6 +80,7 @@ export const hardscape: ToolDef = {
   id: 'civil.hardscape', label: 'Hardscape', icon: Grid2x2, shortcut: 'HS',
   gesture: { kind: 'polygon', shapes: true },
   options: HardscapeBar,
+  methods: PLAIN_OUTLINE_METHODS,
   space: toggleOutlineArcs,
   complete: async ({ points, arcs }, ctx) => {
     if (points.length < 3) return;

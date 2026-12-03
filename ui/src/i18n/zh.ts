@@ -8312,6 +8312,32 @@ export const ZH: Record<string, string> = {
   "The video could not be made.": "无法生成视频。",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "无(空白图纸)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "直线段，每段的终点即下一段的起点",
+  "A start, an end and a point the arc passes through": "起点、终点以及圆弧经过的一点",
+  "Its centre, a start and an end (click the start again for a full circle)": "圆心、起点和终点（再次单击起点可得整圆）",
+  "A start at an element end, then the end: tangent to what it starts from": "起点位于某构件的端点，然后是终点：与其出发处相切",
+  "Two lines it is tangent to, then a point on the arc": "与之相切的两条直线，然后是圆弧上的一点",
+  "Straight sides: each point ends a line": "直线边：每个点结束一条直线",
+  "Arc sides: each point ends an arc tangent to the side before": "圆弧边：每个点结束一段与前一边相切的圆弧",
+  "An included angle, then the end": "包含角，然后是终点",
+  "The direction the arc leaves in, then the end": "圆弧离开的方向，然后是终点",
+  "A point the arc goes through, then the end": "圆弧经过的一点，然后是终点",
+  "A radius, then the end": "半径，然后是终点",
+  "A centre, then the end": "圆心，然后是终点",
+  "Drawing methods": "绘制方法",
+  "Drawing methods palette": "绘制方法面板",
+  "Drag to move the palette": "拖动以移动面板",
+  "Click to show all the methods": "单击以显示所有方法",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "跟随光标：停在最后单击的点旁边。单击可使其固定在一处",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "固定在一处。单击可使其跟随光标，停在最后单击的点旁边",
+  "Fold the palette to the method on": "将面板折叠为当前方法",
+  "Hide the palette (View → Drawing methods palette shows it again)": "隐藏面板（视图 → 绘制方法面板 可再次显示）",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "绘制方法面板已隐藏：视图 → 绘制方法面板 可再次显示。",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "绘制工具启用时，绘制方法面板会显示其方法。",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "将绘制工具的方法（直线、圆弧、矩形…）以图标显示在视图上方",
+  "Fixed, where it was dragged": "固定，在拖动到的位置",
+  "Follows the cursor, beside the last point clicked": "跟随光标，停在最后单击的点旁边",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

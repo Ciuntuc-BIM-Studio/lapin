@@ -10,6 +10,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type * as THREE from 'three';
 import type { NodeDto } from '../engine/protocol';
 import type { Icon } from '../icons';
+import type { DrawMethods } from './drawMethods';
 
 export interface Vec2 { x: number; y: number }
 
@@ -144,6 +145,8 @@ export interface ToolDef {
   cursorInfo?: ComponentType;
   /** What the tool lets one choose while it is on (the line a wall is drawn on), shown in the command line's bar. */
   options?: ComponentType;
+  /** Its geometry methods (a wall's Line or Arc kinds), shown in the bar and in the floating methods palette (decision 1021); a bar of the outline tools gives them itself. */
+  methods?: DrawMethods;
   /** What it puts down, shown in Properties while it is on (the type a wall is drawn with), before the first click. */
   properties?: ComponentType;
   /** The types it puts down: their class, and its current one read and set, so a quick slot holds the tool with a type (decision 260). */

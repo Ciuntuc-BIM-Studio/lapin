@@ -97,3 +97,9 @@ export const WallRevealIcon = icon('wallReveal');
 export const ProfileIcon = icon('profile');
 /** The ellipse tool: an ellipse, not lucide's egg. */
 export const EllipseIcon = icon('ellipse');
+/** The drawing methods (decision 1021): a straight piece, an arc by three points, by its centre, tangent, tangent to two lines. */
+export const MethodLineIcon = icon('methodLine');
+export const MethodArc3ptIcon = icon('methodArc3pt');
+export const MethodArcCentreIcon = icon('methodArcCentre');
+export const MethodArcTangentIcon = icon('methodArcTangent');
+export const MethodArcTwoTangentsIcon = icon('methodArcTwoTangents');

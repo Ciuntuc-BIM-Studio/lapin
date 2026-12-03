@@ -3785,3 +3785,15 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .dim-style-group .fields dd > input:not([type]) { width: 100%; text-align: left; box-sizing: border-box; }
 .dim-style-group .fields dd > input.num { width: 70px; text-align: right; }
 .dim-style-group .fields select { min-width: 0; }
+
+/* The drawing methods palette (forum topic 352, decision 1021): a drawing tool's methods as icons, floating over the view. */
+.method-palette { position: fixed; z-index: 30; display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px; border: 1px solid var(--rule); border-radius: 6px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); user-select: none; }
+.method-palette .method-grip { display: inline-flex; padding: 2px 0; color: var(--ink-muted); cursor: grab; touch-action: none; }
+.method-palette .method-grip:active { cursor: grabbing; }
+.method-palette .method-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
+.method-palette .method-btn:hover { background: var(--accent-wash); }
+.method-palette .method-btn.on { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
+.method-palette .method-sep { width: 1px; align-self: stretch; margin: 2px 2px; background: var(--rule); }
+.method-palette .method-tiny { display: inline-flex; padding: 3px; border: none; border-radius: 3px; background: none; color: var(--ink-muted); cursor: pointer; }
+.method-palette .method-tiny:hover { color: var(--ink); background: var(--accent-wash); }
+.method-palette .method-tiny.on { color: var(--accent); }

@@ -248,6 +248,12 @@ export function PreferencesDialog() {
               <p className="muted small">F3 turns snapping on and off; a right click on SNAP under the view opens this list. Divisions and Distance from an end are off until you tick them: they add points along every edge.</p>
               <h4>Cursor</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
+              <h4>Drawing methods palette</h4>
+              <label className="row small"><input type="checkbox" data-field="prefs-method-palette" checked={p.methodPalette} onChange={(e) => setPrefs({ methodPalette: e.target.checked })} /> Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view</label>
+              <label className="row small">Position <select value={p.methodPaletteFollow ? 'follow' : 'fixed'} data-field="prefs-method-palette-follow" onChange={(e) => setPrefs({ methodPaletteFollow: e.target.value === 'follow' })}>
+                <option value="fixed">Fixed, where it was dragged</option>
+                <option value="follow">Follows the cursor, beside the last point clicked</option>
+              </select></label>
               <h4>Polar tracking</h4>
               <label className="row small">Every <select value={p.polarStep} data-field="prefs-polar" onChange={(e) => setPrefs({ polarStep: Number(e.target.value) })}>
                 {POLAR_STEPS.map((a) => <option key={a} value={a} data-no-i18n>{a}°</option>)}

@@ -8315,6 +8315,32 @@ export const DA: Record<string, string> = {
   "The video could not be made.": "Videoen kunne ikke laves.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Ingen (tomt ark)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Lige stykker, hvert stykkes ende det næstes start",
+  "A start, an end and a point the arc passes through": "En start, en ende og et punkt, buen går gennem",
+  "Its centre, a start and an end (click the start again for a full circle)": "Dens centrum, en start og en ende (klik på starten igen for en hel cirkel)",
+  "A start at an element end, then the end: tangent to what it starts from": "En start ved et elements ende, derefter enden: tangent til det, den starter fra",
+  "Two lines it is tangent to, then a point on the arc": "To linjer, den er tangent til, derefter et punkt på buen",
+  "Straight sides: each point ends a line": "Lige sider: hvert punkt afslutter en linje",
+  "Arc sides: each point ends an arc tangent to the side before": "Buesider: hvert punkt afslutter en bue tangent til siden før",
+  "An included angle, then the end": "En indesluttet vinkel, derefter enden",
+  "The direction the arc leaves in, then the end": "Retningen buen går ud i, derefter enden",
+  "A point the arc goes through, then the end": "Et punkt buen går gennem, derefter enden",
+  "A radius, then the end": "En radius, derefter enden",
+  "A centre, then the end": "Et centrum, derefter enden",
+  "Drawing methods": "Tegnemetoder",
+  "Drawing methods palette": "Palet med tegnemetoder",
+  "Drag to move the palette": "Træk for at flytte paletten",
+  "Click to show all the methods": "Klik for at vise alle metoderne",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Følger markøren: den står ved siden af det sidst klikkede punkt. Klik for at holde den ét sted",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Bliver ét sted. Klik for at lade den følge markøren, ved siden af det sidst klikkede punkt",
+  "Fold the palette to the method on": "Fold paletten sammen til den aktive metode",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Skjul paletten (Vis → Palet med tegnemetoder viser den igen)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Paletten med tegnemetoder er skjult: Vis → Palet med tegnemetoder viser den igen.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Paletten med tegnemetoder viser et tegneværktøjs metoder, mens det er aktivt.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Vis et tegneværktøjs metoder (linje, buer, rektangel…) som ikoner over visningen",
+  "Fixed, where it was dragged": "Fast, hvor den blev trukket hen",
+  "Follows the cursor, beside the last point clicked": "Følger markøren, ved siden af det sidst klikkede punkt",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

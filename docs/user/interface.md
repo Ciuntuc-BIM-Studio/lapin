@@ -72,6 +72,19 @@ Two more stand on their own, off until chosen there: **Quick tools chosen for th
 
 Whatever the mode, Commands… (<kbd>Ctrl</kbd> <kbd>K</kbd>) holds **Radial menu** (<kbd>Alt</kbd> <kbd>Q</kbd>: the common tools, or the selection's actions, in a ring at the pointer), **Pick & create similar** (<kbd>Alt</kbd> <kbd>I</kbd>: the selected element's tool with its type), **Build replay (time-lapse)** and the camera bookmarks: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> keeps the 3D view in a bookmark, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> goes back to it. All of them can be bound to other keys in Keyboard shortcuts….
 
+## The drawing methods palette
+
+While a drawing tool that has several ways of drawing is on, its methods float over the view as icons, as Archicad's pet palette does: a wall, a beam, a strip footing or a room separation line offers **Line**, **Arc (3-point)**, **Arc / Circle (Centre)**, **Arc (Tangent)** and **Arc (2 Tangents + Pt)**; a floor, a ceiling, a floor opening, a room by outline, a terrain, a hardscape or a balcony offers **Polygon** (with **Arcs**, <kbd>Space</kbd>), **Rectangle**, **Circle**, **Ellipse** where the tool has it, **Inside walls**, **From drawn shape** and **From room**; **Polyline** (PLINE) offers **Line** and **Arc**, and in arc mode the arc's **Angle**, **Direction**, **Second point**, **Radius** and **Centre**. A click on an icon chooses the method, exactly as the list or the buttons in the command line's bar do (they are the same choice: change it in one and the other follows); hover an icon for what it asks for and its key. A tool with only one way of drawing shows no palette.
+
+![The Wall tool's methods palette over the plan while a wall is drawn](shots/method-palette.webp)
+
+- Drag it by its grip (the dots on its left) and it stays there, for every tool, on this computer.
+- The pointer button beside the icons makes it **follow the cursor**: it then stands beside the last point you clicked, so the methods are always a short move away; click it again to keep it in one place.
+- The double arrow folds it to a single icon, the method on; click that icon to see them all again.
+- The cross hides it. **View → Drawing methods palette** shows it again (and hides it), and **Preferences → Drawing methods palette** has the same switch and the choice between fixed and following the cursor.
+
+![Folded to the method on](shots/method-palette-folded.webp)
+
 ## Quick tools
 
 The quick tools are the numbered slots on the view's left edge, against the project browser, so they move with it; small and see-through until the pointer comes to them (View → Interface… can float them at the bottom of the view instead); the keys <kbd>1</kbd>–<kbd>9</kbd> start them. Each workspace has its own: they start as your edition gives them, and you choose them yourself:

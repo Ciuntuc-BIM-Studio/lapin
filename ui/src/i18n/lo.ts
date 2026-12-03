@@ -8373,6 +8373,32 @@ export const LO: Record<string, string> = {
   "The video could not be made.": "ສ້າງວິດີໂອບໍ່ໄດ້.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "ບໍ່ມີ (ແຜ່ນເປົ່າ)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "ທ່ອນຊື່, ປາຍຂອງແຕ່ລະທ່ອນແມ່ນຈຸດເລີ່ມຂອງທ່ອນຕໍ່ໄປ",
+  "A start, an end and a point the arc passes through": "ຈຸດເລີ່ມ, ຈຸດປາຍ ແລະ ຈຸດທີ່ເສັ້ນໂຄ້ງຜ່ານ",
+  "Its centre, a start and an end (click the start again for a full circle)": "ຈຸດສູນກາງ, ຈຸດເລີ່ມ ແລະ ຈຸດປາຍ (ຄລິກຈຸດເລີ່ມອີກຄັ້ງສຳລັບວົງມົນເຕັມ)",
+  "A start at an element end, then the end: tangent to what it starts from": "ຈຸດເລີ່ມທີ່ປາຍຂອງອົງປະກອບ, ຈາກນັ້ນຈຸດປາຍ: ສຳຜັດກັບສິ່ງທີ່ມັນເລີ່ມຈາກ",
+  "Two lines it is tangent to, then a point on the arc": "ສອງເສັ້ນທີ່ມັນສຳຜັດ, ຈາກນັ້ນຈຸດໜຶ່ງເທິງເສັ້ນໂຄ້ງ",
+  "Straight sides: each point ends a line": "ດ້ານຊື່: ແຕ່ລະຈຸດຈົບເສັ້ນໜຶ່ງ",
+  "Arc sides: each point ends an arc tangent to the side before": "ດ້ານໂຄ້ງ: ແຕ່ລະຈຸດຈົບເສັ້ນໂຄ້ງທີ່ສຳຜັດກັບດ້ານກ່ອນໜ້າ",
+  "An included angle, then the end": "ມຸມທີ່ລວມ, ຈາກນັ້ນຈຸດປາຍ",
+  "The direction the arc leaves in, then the end": "ທິດທາງທີ່ເສັ້ນໂຄ້ງອອກໄປ, ຈາກນັ້ນຈຸດປາຍ",
+  "A point the arc goes through, then the end": "ຈຸດທີ່ເສັ້ນໂຄ້ງຜ່ານ, ຈາກນັ້ນຈຸດປາຍ",
+  "A radius, then the end": "ລັດສະໝີ, ຈາກນັ້ນຈຸດປາຍ",
+  "A centre, then the end": "ຈຸດສູນກາງ, ຈາກນັ້ນຈຸດປາຍ",
+  "Drawing methods": "ວິທີແຕ້ມ",
+  "Drawing methods palette": "ແຖບວິທີແຕ້ມ",
+  "Drag to move the palette": "ລາກເພື່ອຍ້າຍແຖບ",
+  "Click to show all the methods": "ຄລິກເພື່ອສະແດງທຸກວິທີ",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "ຕິດຕາມເຄີເຊີ: ຢູ່ຂ້າງຈຸດທີ່ຄລິກລ່າສຸດ. ຄລິກເພື່ອໃຫ້ມັນຢູ່ບ່ອນດຽວ",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "ຢູ່ບ່ອນດຽວ. ຄລິກເພື່ອໃຫ້ມັນຕິດຕາມເຄີເຊີ, ຂ້າງຈຸດທີ່ຄລິກລ່າສຸດ",
+  "Fold the palette to the method on": "ພັບແຖບໃຫ້ເຫຼືອວິທີທີ່ເປີດຢູ່",
+  "Hide the palette (View → Drawing methods palette shows it again)": "ເຊື່ອງແຖບ (ມຸມມອງ → ແຖບວິທີແຕ້ມ ສະແດງມັນອີກ)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "ແຖບວິທີແຕ້ມຖືກເຊື່ອງ: ມຸມມອງ → ແຖບວິທີແຕ້ມ ສະແດງມັນອີກ.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "ແຖບວິທີແຕ້ມສະແດງວິທີຂອງເຄື່ອງມືແຕ້ມໃນຂະນະທີ່ມັນເປີດຢູ່.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "ສະແດງວິທີຂອງເຄື່ອງມືແຕ້ມ (ເສັ້ນ, ເສັ້ນໂຄ້ງ, ສີ່ແຈ…) ເປັນໄອຄອນເທິງມຸມມອງ",
+  "Fixed, where it was dragged": "ຄົງທີ່, ບ່ອນທີ່ມັນຖືກລາກໄປ",
+  "Follows the cursor, beside the last point clicked": "ຕິດຕາມເຄີເຊີ, ຂ້າງຈຸດທີ່ຄລິກລ່າສຸດ",
 };
 
 /** Phrases with a number or a name in them. */

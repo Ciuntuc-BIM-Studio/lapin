@@ -72,6 +72,19 @@ Flow este și al patrulea mod din **View → Interfață…**: alegerea lui porn
 
 În orice mod, Comenzi… (<kbd>Ctrl</kbd> <kbd>K</kbd>) are **Meniu radial** (<kbd>Alt</kbd> <kbd>Q</kbd>: uneltele obișnuite sau acțiunile selecției, într-un cerc la cursor), **Preia și creează similar** (<kbd>Alt</kbd> <kbd>I</kbd>: unealta elementului selectat, cu tipul lui), **Reluare construcție (time-lapse)** și pozițiile de cameră: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> păstrează vederea 3D ca poziție, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> revine la ea. Toate se pot lega de alte taste din Scurtături de tastatură….
 
+## Paleta metodelor de desenare
+
+Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, metodele ei plutesc peste vedere ca pictograme, cum face paleta „pet palette” din Archicad: un perete, o grindă, o fundație continuă sau o linie de separare a încăperilor oferă **Linie**, **Arc (3 puncte)**, **Arc / Cerc (Centru)**, **Arc (Tangent)** și **Arc (2 Tangente + Punct)**; un planșeu, un tavan, un gol în planșeu, o încăpere după contur, un teren, o amenajare dură sau un balcon oferă **Poligon** (cu **Arce**, <kbd>Space</kbd>), **Dreptunghi**, **Cerc**, **Elipsă** unde unealta o are, **În interiorul pereților**, **Din formă desenată** și **Din încăpere**; **Polilinia** (PLINE) oferă **Linie** și **Arc**, iar în modul arc opțiunile arcului: **Unghi**, **Direcție**, **Al doilea punct**, **Rază** și **Centru**. Un clic pe o pictogramă alege metoda exact ca lista sau butoanele din bara liniei de comandă (e aceeași alegere: schimb-o într-una și cealaltă o urmează); ține cursorul pe o pictogramă ca să vezi ce cere și tasta ei. O unealtă cu un singur fel de a desena nu arată paleta.
+
+![Paleta metodelor uneltei Perete peste plan, cât se desenează un perete](shots/method-palette.webp)
+
+- Trage-o de mâner (punctele din stânga ei) și rămâne acolo, pentru toate uneltele, pe acest calculator.
+- Butonul cu săgeata de cursor de lângă pictograme o face să **urmeze cursorul**: stă atunci lângă ultimul punct pe care ai dat clic, așa că metodele sunt mereu la o mișcare scurtă; un nou clic pe el o ține într-un loc.
+- Săgeata dublă o strânge la o singură pictogramă, metoda activă; un clic pe ea le arată din nou pe toate.
+- Crucea o ascunde. **Vedere → Paleta metodelor de desenare** o arată din nou (și o ascunde), iar **Preferințe → Paleta metodelor de desenare** are același comutator și alegerea între fixă și care urmează cursorul.
+
+![Strânsă la metoda activă](shots/method-palette-folded.webp)
+
 ## Uneltele rapide
 
 Uneltele rapide sunt locurile numerotate de pe marginea din stânga a vederii, lipite de browserul proiectului, așa că se mută odată cu el; sunt mici și semi-transparente până când vine cursorul peste ele (View → Interface… le poate pune și plutind jos în vedere); tastele <kbd>1</kbd>–<kbd>9</kbd> le pornesc. Fiecare spațiu de lucru are uneltele lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:

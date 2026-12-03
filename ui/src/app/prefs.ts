@@ -92,6 +92,15 @@ export interface Prefs {
   dynamicInput: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
+  /**
+   * The drawing methods palette (forum topic 352, decision 1021): while a tool with geometry methods is on (a wall's Line or Arc
+   * kinds, a floor's shapes, PLINE's), their icons float over the view. Shown or not; fixed where it was dragged (`methodPalettePos`,
+   * window pixels; null: the view's top left) or beside the last point clicked (`methodPaletteFollow`); folded to one icon.
+   */
+  methodPalette: boolean;
+  methodPaletteFollow: boolean;
+  methodPaletteFolded: boolean;
+  methodPalettePos: { x: number; y: number } | null;
   /** The arrow keys' nudge step, metres (forum topic 212): 0 follows the zoom (about four pixels), else this one; Shift is ten times as far. */
   nudgeStep: number;
   /** Subtle synthetic tactile sounds on snap, placement, undo and mission completion (docs/plan-ux-game-like.md, P9); off by default. */
@@ -143,6 +152,10 @@ export const DEFAULT_PREFS: Prefs = {
   crosshair: false,
   dynamicInput: true,
   showArcCenters: false,
+  methodPalette: true,
+  methodPaletteFollow: false,
+  methodPaletteFolded: false,
+  methodPalettePos: null,
   tactileSounds: false,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
@@ -196,6 +209,10 @@ export function readPrefs(stored: unknown): Prefs {
     crosshair: o.crosshair === true,
     dynamicInput: o.dynamicInput !== false,
     showArcCenters: o.showArcCenters === true,
+    methodPalette: o.methodPalette !== false,
+    methodPaletteFollow: o.methodPaletteFollow === true,
+    methodPaletteFolded: o.methodPaletteFolded === true,
+    methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
@@ -206,6 +223,12 @@ export function readPrefs(stored: unknown): Prefs {
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),
     },
   };
+}
+
+/** A palette's kept position: two finite numbers, else none. */
+function palettePos(v: unknown): { x: number; y: number } | null {
+  const p = v as { x?: unknown; y?: unknown } | null;
+  return p && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
 }
 
 function read(): Prefs {

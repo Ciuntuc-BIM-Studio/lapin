@@ -14439,6 +14439,32 @@ export const EL: Record<string, string> = {
   "The video could not be made.": "Το βίντεο δεν μπόρεσε να δημιουργηθεί.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Κανένα (κενό φύλλο)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Ευθέα τμήματα, το τέλος του καθενός η αρχή του επόμενου",
+  "A start, an end and a point the arc passes through": "Μια αρχή, ένα τέλος και ένα σημείο από το οποίο περνά το τόξο",
+  "Its centre, a start and an end (click the start again for a full circle)": "Το κέντρο του, μια αρχή και ένα τέλος (κλικ ξανά στην αρχή για πλήρη κύκλο)",
+  "A start at an element end, then the end: tangent to what it starts from": "Μια αρχή στο άκρο ενός στοιχείου, έπειτα το τέλος: εφαπτόμενο σε αυτό από το οποίο ξεκινά",
+  "Two lines it is tangent to, then a point on the arc": "Δύο γραμμές στις οποίες εφάπτεται, έπειτα ένα σημείο πάνω στο τόξο",
+  "Straight sides: each point ends a line": "Ευθείες πλευρές: κάθε σημείο τελειώνει μια γραμμή",
+  "Arc sides: each point ends an arc tangent to the side before": "Πλευρές τόξου: κάθε σημείο τελειώνει ένα τόξο εφαπτόμενο στην προηγούμενη πλευρά",
+  "An included angle, then the end": "Μια περιεχόμενη γωνία, έπειτα το τέλος",
+  "The direction the arc leaves in, then the end": "Η διεύθυνση προς την οποία φεύγει το τόξο, έπειτα το τέλος",
+  "A point the arc goes through, then the end": "Ένα σημείο από το οποίο περνά το τόξο, έπειτα το τέλος",
+  "A radius, then the end": "Μια ακτίνα, έπειτα το τέλος",
+  "A centre, then the end": "Ένα κέντρο, έπειτα το τέλος",
+  "Drawing methods": "Μέθοδοι σχεδίασης",
+  "Drawing methods palette": "Παλέτα μεθόδων σχεδίασης",
+  "Drag to move the palette": "Σύρετε για να μετακινήσετε την παλέτα",
+  "Click to show all the methods": "Κλικ για να εμφανιστούν όλες οι μέθοδοι",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Ακολουθεί τον κέρσορα: στέκεται δίπλα στο τελευταίο σημείο που πατήθηκε. Κλικ για να μείνει σε ένα σημείο",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Μένει σε ένα σημείο. Κλικ για να ακολουθεί τον κέρσορα, δίπλα στο τελευταίο σημείο που πατήθηκε",
+  "Fold the palette to the method on": "Σύμπτυξη της παλέτας στην ενεργή μέθοδο",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Απόκρυψη της παλέτας (Προβολή → Παλέτα μεθόδων σχεδίασης την εμφανίζει ξανά)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Η παλέτα μεθόδων σχεδίασης είναι κρυφή: Προβολή → Παλέτα μεθόδων σχεδίασης την εμφανίζει ξανά.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Η παλέτα μεθόδων σχεδίασης δείχνει τις μεθόδους ενός εργαλείου σχεδίασης όσο είναι ενεργό.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Εμφάνιση των μεθόδων ενός εργαλείου σχεδίασης (γραμμή, τόξα, ορθογώνιο…) ως εικονίδια πάνω από την προβολή",
+  "Fixed, where it was dragged": "Σταθερή, εκεί όπου σύρθηκε",
+  "Follows the cursor, beside the last point clicked": "Ακολουθεί τον κέρσορα, δίπλα στο τελευταίο σημείο που πατήθηκε",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

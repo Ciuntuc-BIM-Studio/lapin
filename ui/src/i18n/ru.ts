@@ -14424,6 +14424,32 @@ export const RU: Record<string, string> = {
   "The video could not be made.": "Не удалось создать видео.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Нет (пустой лист)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Прямые участки, конец каждого — начало следующего",
+  "A start, an end and a point the arc passes through": "Начало, конец и точка, через которую проходит дуга",
+  "Its centre, a start and an end (click the start again for a full circle)": "Её центр, начало и конец (щёлкните начало ещё раз для полной окружности)",
+  "A start at an element end, then the end: tangent to what it starts from": "Начало у конца элемента, затем конец: по касательной к тому, откуда она идёт",
+  "Two lines it is tangent to, then a point on the arc": "Две линии, которых она касается, затем точка на дуге",
+  "Straight sides: each point ends a line": "Прямые стороны: каждая точка завершает линию",
+  "Arc sides: each point ends an arc tangent to the side before": "Дуговые стороны: каждая точка завершает дугу, касательную к предыдущей стороне",
+  "An included angle, then the end": "Центральный угол, затем конец",
+  "The direction the arc leaves in, then the end": "Направление, в котором выходит дуга, затем конец",
+  "A point the arc goes through, then the end": "Точка, через которую проходит дуга, затем конец",
+  "A radius, then the end": "Радиус, затем конец",
+  "A centre, then the end": "Центр, затем конец",
+  "Drawing methods": "Способы построения",
+  "Drawing methods palette": "Палитра способов построения",
+  "Drag to move the palette": "Перетащите, чтобы переместить палитру",
+  "Click to show all the methods": "Щёлкните, чтобы показать все способы",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Следует за курсором: стоит рядом с последней указанной точкой. Щёлкните, чтобы закрепить её на месте",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Стоит на месте. Щёлкните, чтобы она следовала за курсором, рядом с последней указанной точкой",
+  "Fold the palette to the method on": "Свернуть палитру до текущего способа",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Скрыть палитру (Вид → Палитра способов построения покажет её снова)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Палитра способов построения скрыта: Вид → Палитра способов построения покажет её снова.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Палитра способов построения показывает способы инструмента рисования, пока он включён.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Показывать способы инструмента рисования (линия, дуги, прямоугольник…) значками над видом",
+  "Fixed, where it was dragged": "Закреплена там, куда её перетащили",
+  "Follows the cursor, beside the last point clicked": "Следует за курсором, рядом с последней указанной точкой",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

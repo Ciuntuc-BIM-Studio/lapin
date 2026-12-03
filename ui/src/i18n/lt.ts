@@ -14414,6 +14414,32 @@ export const LT: Record<string, string> = {
   "The video could not be made.": "Vaizdo įrašo nepavyko sukurti.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Jokio (tuščias lapas)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Tiesios atkarpos, kiekvienos pabaiga yra kitos pradžia",
+  "A start, an end and a point the arc passes through": "Pradžia, pabaiga ir taškas, per kurį eina lankas",
+  "Its centre, a start and an end (click the start again for a full circle)": "Jo centras, pradžia ir pabaiga (dar kartą spustelėkite pradžią, kad gautumėte visą apskritimą)",
+  "A start at an element end, then the end: tangent to what it starts from": "Pradžia elemento gale, tada pabaiga: liečiantis tai, nuo ko prasideda",
+  "Two lines it is tangent to, then a point on the arc": "Dvi linijos, kurias jis liečia, tada taškas ant lanko",
+  "Straight sides: each point ends a line": "Tiesios kraštinės: kiekvienas taškas užbaigia liniją",
+  "Arc sides: each point ends an arc tangent to the side before": "Lanko kraštinės: kiekvienas taškas užbaigia lanką, liečiantį ankstesnę kraštinę",
+  "An included angle, then the end": "Įbrėžtinis kampas, tada pabaiga",
+  "The direction the arc leaves in, then the end": "Kryptis, kuria išeina lankas, tada pabaiga",
+  "A point the arc goes through, then the end": "Taškas, per kurį eina lankas, tada pabaiga",
+  "A radius, then the end": "Spindulys, tada pabaiga",
+  "A centre, then the end": "Centras, tada pabaiga",
+  "Drawing methods": "Braižymo būdai",
+  "Drawing methods palette": "Braižymo būdų paletė",
+  "Drag to move the palette": "Vilkite, kad perkeltumėte paletę",
+  "Click to show all the methods": "Spustelėkite, kad matytumėte visus būdus",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Seka žymeklį: stovi šalia paskutinio spustelėto taško. Spustelėkite, kad liktų vienoje vietoje",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Lieka vienoje vietoje. Spustelėkite, kad sektų žymeklį, šalia paskutinio spustelėto taško",
+  "Fold the palette to the method on": "Suskleisti paletę iki įjungto būdo",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Slėpti paletę (Vaizdas → Braižymo būdų paletė vėl ją parodo)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Braižymo būdų paletė paslėpta: Vaizdas → Braižymo būdų paletė vėl ją parodo.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Braižymo būdų paletė rodo braižymo įrankio būdus, kol jis įjungtas.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Rodyti braižymo įrankio būdus (linija, lankai, stačiakampis…) kaip piktogramas virš vaizdo",
+  "Fixed, where it was dragged": "Fiksuota, ten, kur nuvilkta",
+  "Follows the cursor, beside the last point clicked": "Seka žymeklį, šalia paskutinio spustelėto taško",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

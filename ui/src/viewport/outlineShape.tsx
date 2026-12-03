@@ -11,6 +11,9 @@ import type { Vec2 } from '../platform/module';
 import { tangentAt, arcLength, type Arc } from './arc';
 import { useSession, query, engine } from '../engine/session';
 import { arcsOf, fromPairs, outlinePoints } from './contour';
+import { Building2, Circle, MousePointerClick, PenLine, Pentagon, RectangleHorizontal, Spline } from 'lucide-react';
+import { EllipseIcon, RoomIcon } from '../icons';
+import { barMethods, type DrawMethod, type DrawMethods, type MethodState } from '../platform/drawMethods';
 
 /**
  * The outline's source (audit S4, one gesture for every outline tool): drawn (a polygon whose edges may be arcs, a rectangle, a
@@ -90,25 +93,49 @@ export function wholeEllipse(c: Vec2, m: Vec2, ratio: number): { pts: Vec2[]; el
   return { pts, ellipses: [e, e, e, e] };
 }
 
+/** The outline methods (decision 1021: one list for the bar and the methods palette): the shapes drawn, then the sources a click takes. */
+export function outlineChoices({ ellipse = false, building = false }: { ellipse?: boolean; building?: boolean } = {}): DrawMethod[] {
+  return [
+    { id: 'polygon', label: 'Polygon', hint: 'Click the corners, then the first one again (or Enter)', icon: Pentagon },
+    { id: 'rectangle', label: 'Rectangle', hint: 'Two opposite corners', icon: RectangleHorizontal },
+    { id: 'circle', label: 'Circle', hint: 'Its centre, then a point on it (or its radius typed)', icon: Circle },
+    ...(ellipse ? [{ id: 'ellipse', label: 'Ellipse', hint: 'Its centre, the end of one semi-axis, then the other semi-axis', icon: EllipseIcon }] : []),
+    { id: 'inside', label: 'Inside walls', hint: 'Click inside the walls that close round it', icon: MousePointerClick },
+    { id: 'drawn', label: 'From drawn shape', hint: 'Click inside a closed drafted shape: a polyline, a rectangle, a circle', icon: PenLine },
+    { id: 'room', label: 'From room', hint: 'Click inside a room: its outline', icon: RoomIcon },
+    ...(building ? [{ id: 'building', label: 'Trace building', hint: 'Click anywhere on the storey: the exterior face of the core of the walls that enclose the building (stubs, fences and finishes left out)', icon: Building2 }] : []),
+  ];
+}
+
+/** A polygon's Arcs switch (Space), offered while the shape is a polygon. */
+export const ARCS_METHOD: DrawMethod = { id: 'arcs', label: 'Arcs', hint: 'The next edges are arcs, each going on tangent from the edge before', icon: Spline, key: 'Space' };
+
+/** An outline bar's methods: its shapes, and Arcs while drawing a polygon. */
+export function outlineMethods(opts: { ellipse?: boolean; building?: boolean } = {}): DrawMethods {
+  const choices = outlineChoices(opts);
+  const withArcs = [...choices, ARCS_METHOD];
+  const state = ({ shape, arcs }: { shape: OutlineShape; arcs: boolean }): MethodState => shape === 'polygon'
+    ? { items: withArcs, on: arcs ? [shape, 'arcs'] : [shape] }
+    : { items: choices, on: [shape] };
+  return {
+    use: () => state(useOutlineShape()),
+    get: () => state(useOutlineShape.getState()),
+    choose: (id) => {
+      if (id === 'arcs') toggleOutlineArcs();
+      else if (choices.some((c) => c.id === id)) setOutlineShape(id as OutlineShape);
+    },
+  };
+}
+
 /** The tool's bar: the shape it draws, and in a polygon whether the next edges are arcs (Space); or where a click takes it from. */
 export function OutlineShapeBar({ ellipse = false, building = false }: { ellipse?: boolean; building?: boolean }) {
   const { shape, arcs } = useOutlineShape();
-  const choices: [OutlineShape, string, string][] = [
-    ['polygon', 'Polygon', 'Click the corners, then the first one again (or Enter)'],
-    ['rectangle', 'Rectangle', 'Two opposite corners'],
-    ['circle', 'Circle', 'Its centre, then a point on it (or its radius typed)'],
-    ...(ellipse ? [['ellipse', 'Ellipse', 'Its centre, the end of one semi-axis, then the other semi-axis'] as [OutlineShape, string, string]] : []),
-    ['inside', 'Inside walls', 'Click inside the walls that close round it'],
-    ['drawn', 'From drawn shape', 'Click inside a closed drafted shape: a polyline, a rectangle, a circle'],
-    ['room', 'From room', 'Click inside a room: its outline'],
-    ...(building ? [['building', 'Trace building', 'Click anywhere on the storey: the exterior face of the core of the walls that enclose the building (stubs, fences and finishes left out)'] as [OutlineShape, string, string]] : []),
-  ];
   return (
     <span className="outline-shape" data-testid="outline-shape">
-      {choices.map(([id, label, title]) => (
-        <button key={id} type="button" className={`cad-toggle${shape === id ? ' on' : ''}`} data-shape={id} aria-pressed={shape === id} title={title} onClick={() => setOutlineShape(id)}>{label}</button>
+      {outlineChoices({ ellipse, building }).map(({ id, label, hint }) => (
+        <button key={id} type="button" className={`cad-toggle${shape === id ? ' on' : ''}`} data-shape={id} aria-pressed={shape === id} title={hint} onClick={() => setOutlineShape(id as OutlineShape)}>{label}</button>
       ))}
-      {shape === 'polygon' && <button type="button" className={`cad-toggle${arcs ? ' on' : ''}`} data-shape="arcs" aria-pressed={arcs} title="The next edges are arcs, each going on tangent from the edge before" onClick={toggleOutlineArcs}>{arcs ? 'Arcs (Space)' : 'Lines (Space)'}</button>}
+      {shape === 'polygon' && <button type="button" className={`cad-toggle${arcs ? ' on' : ''}`} data-shape="arcs" aria-pressed={arcs} title={ARCS_METHOD.hint} onClick={toggleOutlineArcs}>{arcs ? 'Arcs (Space)' : 'Lines (Space)'}</button>}
     </span>
   );
 }
@@ -117,6 +144,12 @@ export const PlainShapeBar = () => <OutlineShapeBar />;
 export const EllipseShapeBar = () => <OutlineShapeBar ellipse />;
 /** The Floor tool's bar: an ellipse too, and the whole building traced (forum topic 158). */
 export const FloorShapeBar = () => <OutlineShapeBar ellipse building />;
+// The palette finds a tool's methods by its bar (decision 1021).
+/** The plain bar's methods, for a tool whose bar holds it beside its own choices (a hardscape, a balcony by outline). */
+export const PLAIN_OUTLINE_METHODS = outlineMethods();
+barMethods(PlainShapeBar, PLAIN_OUTLINE_METHODS);
+barMethods(EllipseShapeBar, outlineMethods({ ellipse: true }));
+barMethods(FloorShapeBar, outlineMethods({ ellipse: true, building: true }));
 
 /** Whether a point lies inside a closed loop (even-odd). */
 export function inLoop(loop: Vec2[], p: Vec2): boolean {

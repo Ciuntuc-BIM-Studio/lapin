@@ -1245,6 +1245,42 @@ export const scenes = [
     },
   },
   {
+    // The drawing methods palette (forum topic 352, decision 1021): the Wall tool's methods as icons over the plan, chosen as
+    // the bar's list chooses them (the same state), folded to the method on.
+    id: 'method-palette',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ methodPalette: true, methodPaletteFollow: false, methodPaletteFolded: false, methodPalettePos: null }));
+      await t.keys('w', 'a');
+      await t.wait(300);
+      const palette = t.page.locator('[data-testid=method-palette]');
+      t.expect(await palette.count() === 1, 'the Wall tool shows its methods palette');
+      t.expect(await palette.locator('[data-method]').count() === 5, 'Line and the four Arc methods');
+      await palette.locator('[data-method=arcTangent]').click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid="chain-mode-architecture.wall"]').inputValue() === 'arcTangent', 'the palette and the bar\'s list are one choice');
+      await palette.locator('[data-method=line]').click();
+      // A wall being drawn under it, as a user sees it.
+      const [ax, ay] = await t.planPoint(0, 0);
+      await t.page.mouse.move(ax, ay, { steps: 3 });
+      await t.page.mouse.click(ax, ay);
+      await t.wait(250);
+      const [bx, by] = await t.planPoint(4, 1);
+      await t.page.mouse.move(bx, by, { steps: 8 });
+      await t.wait(300);
+      await t.shot('method-palette', { of: '[data-testid=method-palette]', pad: 40 });
+      await palette.locator('[data-action=method-fold]').click();
+      await t.wait(200);
+      t.expect(await palette.locator('[data-action=method-unfold]').count() === 1, 'folded to one icon');
+      await t.shot('method-palette-folded', { of: '[data-testid=method-palette]', pad: 12 });
+      await palette.locator('[data-action=method-unfold]').click();
+      await t.keys('Escape', 'Escape');
+      await t.wait(200);
+      t.expect(await palette.count() === 0, 'no palette once the tool is off');
+    },
+  },
+  {
     // A wall's layer through the floor's layers by priority (the forum's topic #30): the brick core ticked ↓ in Wall types goes
     // through the floor finish and the screed onto the concrete; the section shows it, the floor loses what the wall takes.
     id: 'wall-into-floor',

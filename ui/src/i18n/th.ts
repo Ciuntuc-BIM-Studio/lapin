@@ -14446,6 +14446,32 @@ export const TH: Record<string, string> = {
   "The video could not be made.": "สร้างวิดีโอไม่ได้.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "ไม่มี (แผ่นเปล่า)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "ช่วงตรง ปลายของแต่ละช่วงคือจุดเริ่มของช่วงถัดไป",
+  "A start, an end and a point the arc passes through": "จุดเริ่ม จุดปลาย และจุดที่ส่วนโค้งผ่าน",
+  "Its centre, a start and an end (click the start again for a full circle)": "จุดศูนย์กลาง จุดเริ่ม และจุดปลาย (คลิกจุดเริ่มอีกครั้งเพื่อได้วงกลมเต็ม)",
+  "A start at an element end, then the end: tangent to what it starts from": "จุดเริ่มที่ปลายของชิ้นส่วน แล้วจุดปลาย: สัมผัสกับสิ่งที่มันเริ่มจาก",
+  "Two lines it is tangent to, then a point on the arc": "เส้นสองเส้นที่มันสัมผัส แล้วจุดหนึ่งบนส่วนโค้ง",
+  "Straight sides: each point ends a line": "ด้านตรง: แต่ละจุดจบเส้นหนึ่ง",
+  "Arc sides: each point ends an arc tangent to the side before": "ด้านโค้ง: แต่ละจุดจบส่วนโค้งที่สัมผัสกับด้านก่อนหน้า",
+  "An included angle, then the end": "มุมที่รวม แล้วจุดปลาย",
+  "The direction the arc leaves in, then the end": "ทิศทางที่ส่วนโค้งออกไป แล้วจุดปลาย",
+  "A point the arc goes through, then the end": "จุดที่ส่วนโค้งผ่าน แล้วจุดปลาย",
+  "A radius, then the end": "รัศมี แล้วจุดปลาย",
+  "A centre, then the end": "จุดศูนย์กลาง แล้วจุดปลาย",
+  "Drawing methods": "วิธีการวาด",
+  "Drawing methods palette": "แผงวิธีการวาด",
+  "Drag to move the palette": "ลากเพื่อย้ายแผง",
+  "Click to show all the methods": "คลิกเพื่อแสดงวิธีการทั้งหมด",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "ตามเคอร์เซอร์: อยู่ข้างจุดที่คลิกล่าสุด คลิกเพื่อให้อยู่กับที่",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "อยู่กับที่ คลิกเพื่อให้ตามเคอร์เซอร์ ข้างจุดที่คลิกล่าสุด",
+  "Fold the palette to the method on": "พับแผงให้เหลือวิธีที่เปิดอยู่",
+  "Hide the palette (View → Drawing methods palette shows it again)": "ซ่อนแผง (มุมมอง → แผงวิธีการวาด จะแสดงอีกครั้ง)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "แผงวิธีการวาดถูกซ่อน: มุมมอง → แผงวิธีการวาด จะแสดงอีกครั้ง.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "แผงวิธีการวาดแสดงวิธีการของเครื่องมือวาดขณะที่เปิดอยู่.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "แสดงวิธีการของเครื่องมือวาด (เส้น ส่วนโค้ง สี่เหลี่ยม…) เป็นไอคอนเหนือมุมมอง",
+  "Fixed, where it was dragged": "คงที่ ตรงที่ลากไปวาง",
+  "Follows the cursor, beside the last point clicked": "ตามเคอร์เซอร์ ข้างจุดที่คลิกล่าสุด",
 };
 
 /** Phrases with a number or a name in them. */

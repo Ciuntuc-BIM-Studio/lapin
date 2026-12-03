@@ -14446,6 +14446,32 @@ export const SV: Record<string, string> = {
   "The video could not be made.": "Videon kunde inte göras.",
   // A sheet with no title block (decision 993, forum topic 346).
   "None (blank sheet)": "Inget (tomt blad)",
+  // The drawing methods palette (forum topic 352, decision 1021).
+  "Straight pieces, each end the start of the next": "Raka bitar, varje bits slut nästa bits början",
+  "A start, an end and a point the arc passes through": "En början, ett slut och en punkt bågen går genom",
+  "Its centre, a start and an end (click the start again for a full circle)": "Dess centrum, en början och ett slut (klicka på början igen för en hel cirkel)",
+  "A start at an element end, then the end: tangent to what it starts from": "En början vid ett elements ände, sedan slutet: tangent till det den börjar från",
+  "Two lines it is tangent to, then a point on the arc": "Två linjer den tangerar, sedan en punkt på bågen",
+  "Straight sides: each point ends a line": "Raka sidor: varje punkt avslutar en linje",
+  "Arc sides: each point ends an arc tangent to the side before": "Bågsidor: varje punkt avslutar en båge tangent till sidan före",
+  "An included angle, then the end": "En innesluten vinkel, sedan slutet",
+  "The direction the arc leaves in, then the end": "Riktningen bågen lämnar i, sedan slutet",
+  "A point the arc goes through, then the end": "En punkt bågen går genom, sedan slutet",
+  "A radius, then the end": "En radie, sedan slutet",
+  "A centre, then the end": "Ett centrum, sedan slutet",
+  "Drawing methods": "Ritmetoder",
+  "Drawing methods palette": "Palett med ritmetoder",
+  "Drag to move the palette": "Dra för att flytta paletten",
+  "Click to show all the methods": "Klicka för att visa alla metoder",
+  "Follows the cursor: it stands beside the last point clicked. Click to keep it in one place": "Följer markören: den står bredvid den senast klickade punkten. Klicka för att hålla den på ett ställe",
+  "Stays in one place. Click to have it follow the cursor, beside the last point clicked": "Stannar på ett ställe. Klicka för att låta den följa markören, bredvid den senast klickade punkten",
+  "Fold the palette to the method on": "Fäll ihop paletten till den aktiva metoden",
+  "Hide the palette (View → Drawing methods palette shows it again)": "Dölj paletten (Vy → Palett med ritmetoder visar den igen)",
+  "The drawing methods palette is hidden: View → Drawing methods palette shows it again.": "Paletten med ritmetoder är dold: Vy → Palett med ritmetoder visar den igen.",
+  "The drawing methods palette shows the methods of a drawing tool while it is on.": "Paletten med ritmetoder visar ett ritverktygs metoder medan det är på.",
+  "Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view": "Visa ett ritverktygs metoder (linje, bågar, rektangel…) som ikoner över vyn",
+  "Fixed, where it was dragged": "Fast, där den drogs",
+  "Follows the cursor, beside the last point clicked": "Följer markören, bredvid den senast klickade punkten",
 };
 
 /** Phrases with a number or a name in them. */
