@@ -30,7 +30,8 @@ public static class Railings
     /// lies on: a railing's arc laid in chords by the one rule is one segment, its posts and balusters spaced along it whole (at
     /// most their spacing apart, as along a straight one), not chord by chord. None: each piece a segment of its own.
     /// </param>
-    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null)
+    /// <param name="stations">When given, where each post (or baluster) stands on the line is added to it.</param>
+    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null)
     {
         var metal = Bars(path, rail);
         var glass = new List<Solid>();
@@ -66,6 +67,7 @@ public static class Railings
                 {
                     if (j == count && !last) continue;
                     var on = At(run, lens, total * j / count, total);
+                    stations?.Add(on);
                     var top = on.Z + height;
                     var foot = Math.Min(ground?.Invoke(on, size / 2) ?? on.Z, top - 0.05);
                     if (Prism.Box(new Vec3(on.X, on.Y, (foot + top) / 2), size, size, top - foot, tag) is { } post) metal.Add(post);

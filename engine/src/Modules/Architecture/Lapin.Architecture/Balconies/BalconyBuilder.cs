@@ -33,7 +33,16 @@ public sealed class BalconyLayout
     public List<Vec2> Outline { get; } = [];
     /// <summary>For each edge (point i to i + 1): "wall", "side" or "front".</summary>
     public List<string> Roles { get; } = [];
+    /// <summary>
+    /// For each edge, the piece of the outline it lies on: an arc laid in chords by the one rule (<see cref="Chords"/>) is one
+    /// piece, each straight edge a piece of its own (issue #182, decision 1020).
+    /// </summary>
+    public List<int> Pieces { get; } = [];
     public List<List<Vec2>> Rails { get; } = [];
+    /// <summary>For each rail run, for each of its chords, the piece of the outline it lies on: its posts spaced along an arc whole.</summary>
+    public List<List<int>> RailPieces { get; } = [];
+    /// <summary>Where the railing's posts (or balusters) stand, in the frame: at its corners and ends and at its spacing between, never at an arc's chord joints.</summary>
+    public List<Vec2> RailPosts { get; } = [];
     public List<Vec2> Posts { get; } = [];
     public List<double> Brackets { get; } = [];
     public List<Vec2> Hangers { get; } = [];
@@ -103,16 +112,21 @@ public static class BalconyBuilder
     {
         public readonly List<Vec2> P = [];
         public readonly List<string> R = [];
-        public void Add(double u, double v, string role) { P.Add(new Vec2(u, v)); R.Add(role); }
+        /// <summary>The piece each edge lies on: one for all of an arc's chords (the edge from its last point closes it), one for each straight edge.</summary>
+        public readonly List<int> E = [];
+        int next;
+        public void Add(double u, double v, string role) => Add(u, v, role, next++);
+        public void Add(double u, double v, string role, int piece) { P.Add(new Vec2(u, v)); R.Add(role); E.Add(piece); }
         public void Arc(Vec2 c, double radius, double from, double to, string role)
         {
             var n = Math.Max(2, Chords.Count(radius, Math.Abs(to - from)));
-            for (var i = 0; i < n; i++) { var t = from + (to - from) * i / n; Add(c.X + radius * Math.Cos(t), c.Y + radius * Math.Sin(t), role); }
+            var piece = next++;
+            for (var i = 0; i < n; i++) { var t = from + (to - from) * i / n; Add(c.X + radius * Math.Cos(t), c.Y + radius * Math.Sin(t), role, piece); }
         }
     }
 
     /// <summary>The outline in the frame, counter-clockwise, with each edge's role.</summary>
-    static (List<Vec2> P, List<string> R) Outline(BalconyLayout l, BalconyFrame f, Entity e)
+    static (List<Vec2> P, List<string> R, List<int> E) Outline(BalconyLayout l, BalconyFrame f, Entity e)
     {
         var w = Math.Max(0.3, l.Num("width"));
         var d = Math.Max(0, l.Num("depth"));
@@ -153,10 +167,11 @@ public static class BalconyBuilder
                     var local = laid.Select(f.Local).ToList();
                     var roles = edgeOf.Select(k => k == 0 ? "wall" : "front").ToList();
                     if (rises != null) l.ExactArea = Math.Abs(ArcOutline.SignedArea(pts, rises));
-                    if (Polygon2.SignedArea(local) > 0) { for (var i = 0; i < local.Count; i++) ring.Add(local[i].X, local[i].Y, roles[i]); break; }
+                    // Each chord's piece the edge it was drawn as (an arc's chords one piece, issue #182).
+                    if (Polygon2.SignedArea(local) > 0) { for (var i = 0; i < local.Count; i++) ring.Add(local[i].X, local[i].Y, roles[i], edgeOf[i]); break; }
                     // Reversed: point j is the old n-1-j, and the edge from it the old edge n-2-j run back (the wall edge ends at the first point).
                     var n = local.Count;
-                    for (var j = 0; j < n; j++) ring.Add(local[n - 1 - j].X, local[n - 1 - j].Y, roles[((n - 2 - j) % n + n) % n]);
+                    for (var j = 0; j < n; j++) { var k = ((n - 2 - j) % n + n) % n; ring.Add(local[n - 1 - j].X, local[n - 1 - j].Y, roles[k], edgeOf[k]); }
                     break;
                 }
                 d = Math.Max(0.05, d);
@@ -194,35 +209,38 @@ public static class BalconyBuilder
                 break;
             }
         }
-        return Clean(ring.P, ring.R);
+        return Clean(ring.P, ring.R, ring.E);
     }
 
     /// <summary>Mirrored across v (a corner on the left): the points reversed so it stays counter-clockwise, each edge keeping its role.</summary>
-    static (List<Vec2>, List<string>) Mirror(Ring ring)
+    static (List<Vec2>, List<string>, List<int>) Mirror(Ring ring)
     {
         var n = ring.P.Count;
         var p = new List<Vec2>();
         var r = new List<string>();
+        var e = new List<int>();
         for (var j = 0; j < n; j++)
         {
             var src = n - 1 - j;
             p.Add(new Vec2(-ring.P[src].X, ring.P[src].Y));
             r.Add(ring.R[((n - 2 - j) % n + n) % n]);
+            e.Add(ring.E[((n - 2 - j) % n + n) % n]);
         }
-        return Clean(p, r);
+        return Clean(p, r, e);
     }
 
-    static (List<Vec2>, List<string>) Clean(List<Vec2> p, List<string> r)
+    static (List<Vec2>, List<string>, List<int>) Clean(List<Vec2> p, List<string> r, List<int> e)
     {
         var op = new List<Vec2>();
         var or = new List<string>();
+        var oe = new List<int>();
         for (var i = 0; i < p.Count; i++)
         {
-            if (op.Count > 0 && (p[i] - op[^1]).Length < 1e-6) { or[^1] = r[i]; continue; }
-            op.Add(p[i]); or.Add(r[i]);
+            if (op.Count > 0 && (p[i] - op[^1]).Length < 1e-6) { or[^1] = r[i]; oe[^1] = e[i]; continue; }
+            op.Add(p[i]); or.Add(r[i]); oe.Add(e[i]);
         }
-        if (op.Count > 2 && (op[0] - op[^1]).Length < 1e-6) { op.RemoveAt(op.Count - 1); or.RemoveAt(or.Count - 1); }
-        return (op, or);
+        if (op.Count > 2 && (op[0] - op[^1]).Length < 1e-6) { op.RemoveAt(op.Count - 1); or.RemoveAt(or.Count - 1); oe.RemoveAt(oe.Count - 1); }
+        return (op, or, oe);
     }
 
     // ------------------------------------------------------------ the build
@@ -237,9 +255,10 @@ public static class BalconyBuilder
     {
         var kind = (string?)fields["kind"] is { } k && BalconySpec.Kinds.Contains(k) ? k : "cantilever";
         var l = new BalconyLayout { Kind = kind, Fields = fields, Top = f.Top };
-        var (pts, roles) = Outline(l, f, e);
+        var (pts, roles, pieces) = Outline(l, f, e);
         l.Outline.AddRange(pts);
         l.Roles.AddRange(roles);
+        l.Pieces.AddRange(pieces);
         if (pts.Count < 3) { l.Notes.Add("The outline needs three points at least."); return l; }
 
         double vMin = pts.Min(p => p.Y), vMax = pts.Max(p => p.Y), span = Math.Max(1e-3, vMax - vMin);
@@ -316,7 +335,7 @@ public static class BalconyBuilder
         if (railStyle != "none")
         {
             var inset = railStyle == "parapet" ? Math.Max(0.05, l.Num("parapetThickness")) / 2 : Math.Max(0, l.Num("railInset"));
-            l.Rails.AddRange(Runs(pts, roles, Railed, inset));
+            foreach (var (run, of) in Runs(pts, roles, pieces, Railed, inset)) { l.Rails.Add(run); l.RailPieces.Add(of); }
             var height = Math.Max(0.3, l.Num("railHeight"));
             if (railStyle == "parapet")
             {
@@ -341,9 +360,13 @@ public static class BalconyBuilder
                     StairSpec.RailingStyles.Contains(railStyle) ? railStyle : "bar", l.Str("railProfile") == "square" ? "square" : "round", l.Num("balusterSpacing"), 0, 0, railColor);
                 var metal = new List<Solid>();
                 var glass = new List<Solid>();
-                foreach (var run in l.Rails)
+                for (var ri = 0; ri < l.Rails.Count; ri++)
                 {
-                    var (mm, gg) = Railings.Solids(run.Select(p => p.At(l.Walk(p))).ToList(), rail);
+                    // An arc's chords one segment (issue #182): its posts at the spacing along it, none at the chords' joints.
+                    var run = l.Rails[ri];
+                    var stations = new List<Vec3>();
+                    var (mm, gg) = Railings.Solids(run.Select(p => p.At(l.Walk(p))).ToList(), rail, null, l.RailPieces[ri], stations);
+                    l.RailPosts.AddRange(stations.Select(s => s.Xy));
                     metal.AddRange(mm);
                     glass.AddRange(gg);
                 }
@@ -471,29 +494,49 @@ public static class BalconyBuilder
     }
 
     /// <summary>The runs of consecutive edges <paramref name="take"/> keeps, as polylines on the outline moved in by <paramref name="inset"/>.</summary>
-    public static List<List<Vec2>> Runs(IReadOnlyList<Vec2> pts, IReadOnlyList<string> roles, Func<string, bool> take, double inset)
+    public static List<List<Vec2>> Runs(IReadOnlyList<Vec2> pts, IReadOnlyList<string> roles, Func<string, bool> take, double inset) =>
+        [.. Runs(pts, roles, null, take, inset).Select(r => r.Run)];
+
+    /// <summary>
+    /// The runs, each with the piece of the outline (<paramref name="pieces"/>, one per edge) each of its chords lies on; a ring
+    /// railed all round starts where a piece starts, so no arc is split at the seam.
+    /// </summary>
+    public static List<(List<Vec2> Run, List<int> PieceOf)> Runs(IReadOnlyList<Vec2> pts, IReadOnlyList<string> roles, IReadOnlyList<int>? pieces, Func<string, bool> take, double inset)
     {
         var n = pts.Count;
-        var runs = new List<List<Vec2>>();
+        var runs = new List<(List<Vec2>, List<int>)>();
         if (n < 3) return runs;
+        int Piece(int i) => pieces != null && i < pieces.Count ? pieces[i] : i;
         var inner = inset > 0 ? Polygon2.Offset(pts, [-inset]) : [.. pts];
         var keep = roles.Select(take).ToArray();
-        if (keep.All(k => k)) { var all = inner.ToList(); all.Add(inner[0]); runs.Add(all); return runs; }
+        if (keep.All(k => k))
+        {
+            var from = Enumerable.Range(0, n).FirstOrDefault(i => Piece(i) != Piece((i - 1 + n) % n));
+            var all = new List<Vec2>();
+            var of = new List<int>();
+            for (var s = 0; s < n; s++) { all.Add(inner[(from + s) % n]); of.Add(Piece((from + s) % n)); }
+            all.Add(inner[from]);
+            runs.Add((all, of));
+            return runs;
+        }
         if (!keep.Any(k => k)) return runs;
         // Start just after an edge not kept, so no run is split across the ring's seam.
         var start = Enumerable.Range(0, n).First(i => !keep[i]);
         List<Vec2>? run = null;
+        List<int>? pieceOf = null;
         for (var s = 1; s <= n; s++)
         {
             var i = (start + s) % n;
             if (keep[i])
             {
                 run ??= [inner[i]];
+                pieceOf ??= [];
                 run.Add(inner[(i + 1) % n]);
+                pieceOf.Add(Piece(i));
             }
-            else if (run != null) { runs.Add(run); run = null; }
+            else if (run != null) { runs.Add((run, pieceOf!)); run = null; pieceOf = null; }
         }
-        if (run != null) runs.Add(run);
+        if (run != null) runs.Add((run, pieceOf!));
         return runs;
     }
 

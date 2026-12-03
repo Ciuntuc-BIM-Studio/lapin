@@ -210,7 +210,7 @@ O balustradă se împarte, se taie, se prelungește și se copiază paralel cu u
 
 **Architecture → Balcony** (<kbd>BY</kbd>) prinde un balcon de un perete: alegi stilul în bara liniei de comandă și dai clic în afara feței peretelui, acolo unde vine; balconul stă pe acea parte a peretelui, la cota pardoselii etajului. Un **balcon franțuzesc** (Juliet) pus lângă o ușă sau o fereastră se centrează pe ea, cu 200 mm mai lat. Unde nu e niciun perete aproape, balconul stă unde dai clic. **Balcony by outline** desenează orice formă: dai clic pe colțuri, prima latură e lipită de clădire. **Gallery edge** desenează marginea unui mezanin peste un spațiu cu înălțime dublă, din două puncte (golul la stânga, galeria la dreapta).
 
-Laturile unui balcon desenat pot fi și ele arce: **Balcony by outline** are aceleași forme ca bara instrumentului Floor, iar colțurile și laturile balconului selectat primesc **Fillet corner…**, **Chamfer corner…** și **Make arc** din clicul dreapta; placa lui se construiește după arce, iar aria se măsoară pe ele.
+Laturile unui balcon desenat pot fi și ele arce: **Balcony by outline** are aceleași forme ca bara instrumentului Floor, iar colțurile și laturile balconului selectat primesc **Fillet corner…**, **Chamfer corner…** și **Make arc** din clicul dreapta; placa lui se construiește după arce, iar aria se măsoară pe ele. Balustrada urmează o latură în arc (și un front curb sau rotunjit) cu stâlpii sau balustrii la distanța dintre stâlpi de-a lungul arcului, ca pe o latură dreaptă: la colțuri, la capete și la distanța dată între ele, nu la fiecare bucată dreaptă scurtă în care e desenată curba.
 
 Stilurile predefinite acoperă felurile de balcoane cerute:
 

@@ -212,7 +212,7 @@ A railing is split, trimmed, extended and offset with the walls' tools: **Modify
 
 **Architecture → Balcony** (<kbd>BY</kbd>) hangs a balcony on a wall: choose its style in the command line's bar and click outside the wall's face, where it goes; it stands on that side of the wall at the storey's floor level. A **Juliet balcony** clicked by a door or window centres on it, 200 mm wider. Where no wall is near, the balcony stands where you click. **Balcony by outline** draws any shape: click its corners, the first edge lies against the building. **Gallery edge** draws a mezzanine's edge over a double-height space with two points (the void on the left, the gallery on the right).
 
-A drawn balcony's edges can be arcs too: **Balcony by outline** has the same shapes as the Floor tool's bar, and the selected balcony's corners and edges take **Fillet corner…**, **Chamfer corner…** and **Make arc** from the right-click; its slab is built along the arcs and its area measured on them.
+A drawn balcony's edges can be arcs too: **Balcony by outline** has the same shapes as the Floor tool's bar, and the selected balcony's corners and edges take **Fillet corner…**, **Chamfer corner…** and **Make arc** from the right-click; its slab is built along the arcs and its area measured on them. Its railing follows an arc edge (and a curved or rounded front) with its posts or balusters at the post spacing along the arc, as along a straight edge: at the corners, the ends and the spacing between, not at every short straight piece the curve is drawn in.
 
 The built-in styles cover the kinds people ask for:
 
