@@ -110,6 +110,7 @@ import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 import { inWorld } from '../engine/instances';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
+import { plantSourceOf } from './plantSources';
 import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
@@ -2449,16 +2450,26 @@ export function Viewport3D() {
     const todo = [...render.values()].filter((it) => planting(it) && !vegAsked.current.has(it));
     if (!todo.length) return;
     let stale = false;
-    // A moment after the last change; a changed planting comes back as a new render item, so only it is asked again.
+    // A moment after the last change; a changed planting comes back as a new render item, so only it is asked again. Each
+    // source of plants (plantSources.ts: the plantings', an extension's) is asked for its own elements.
+    const bySource = new Map<string, RenderItem[]>();
+    for (const t of todo) {
+      const q = (plantSourceOf(t.type) ?? plantSourceOf(nodesNow.get(t.nodeId)?.type))?.query;
+      if (!q) continue;
+      const list = bySource.get(q);
+      if (list) list.push(t); else bySource.set(q, [t]);
+    }
     const timer = setTimeout(() => {
-      void query<{ items: PlantingPlants[] }>('civil.plantInstances', { ids: todo.map((t) => t.nodeId) }).then((r) => {
-        if (stale || !r) return;
-        const got = new Set<string>();
-        for (const it of r.items ?? []) { veg.set(it.id, plantsOf(it)); got.add(it.id); }
-        for (const t of todo) { vegAsked.current.add(t); if (!got.has(t.nodeId)) veg.remove(t.nodeId); }
-        setVegVersion((v) => v + 1);
-        invalidate.current();
-      });
+      for (const [q, items] of bySource) {
+        void query<{ items: PlantingPlants[] }>(q, { ids: items.map((t) => t.nodeId) }).then((r) => {
+          if (stale || !r) return;
+          const got = new Set<string>();
+          for (const it of r.items ?? []) { veg.set(it.id, plantsOf(it)); got.add(it.id); }
+          for (const t of items) { vegAsked.current.add(t); if (!got.has(t.nodeId)) veg.remove(t.nodeId); }
+          setVegVersion((v) => v + 1);
+          invalidate.current();
+        });
+      }
     }, 60);
     return () => { stale = true; clearTimeout(timer); };
   }, [render, vegOn, visualStyle]);
@@ -2509,7 +2520,7 @@ export function Viewport3D() {
       // Drafted shapes (View → Drafts in 3D).
       if (!drafts3d && item.type === 'IfcAnnotation') object.visible = false;
       // A planting drawn by its detailed plants: its own body unseen, still picked.
-      if (isPlanting(item.type) || vegetation.current?.has(id)) hideBody(object, vegOn && !!vegetation.current?.has(id));
+      if (isPlanting(item.type) || vegetation.current?.has(id)) hideBody(object, vegOn && !!vegetation.current?.has(id), plantSourceOf(item.type ?? useSession.getState().nodes.get(id)?.type)?.keepParts);
     }
     // The detailed plants: those of a planting hidden (a look, a filter) left out, a selected one's tinted.
     vegetation.current?.restyle([...live].filter(([id, e]) => vegetation.current?.has(id) && !e.object.visible).map(([id]) => id), [...shown], selectionColour());

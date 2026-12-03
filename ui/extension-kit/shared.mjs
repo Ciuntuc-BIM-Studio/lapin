@@ -7,7 +7,7 @@
 /** The imports the app shares, by the name a plug-in imports. */
 export const SHARED = ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'zustand', 'lucide-react', 'three', '@lapin/sdk'];
 
-/** What `@lapin/sdk` v1 exports (1.1 added the second group) (ui/src/platform/sdk.ts, `sdk`; kept equal by sdk.test.ts). */
+/** What `@lapin/sdk` v1 exports (1.1 added the second group, 1.2 the third) (ui/src/platform/sdk.ts, `sdk`; kept equal by sdk.test.ts). */
 export const SDK_EXPORTS = [
   'version', 'versionParts',
   'execute', 'query', 'useSession',
@@ -22,6 +22,8 @@ export const SDK_EXPORTS = [
   'call', 'isDesktop', 'pickPath', 'projectTitle', 'notifyProblem',
   'beginProgress', 'endProgress', 'openIfcImport',
   'readSecret', 'writeSecret', 'deleteSecret',
+  // 1.2
+  'addPlantKind', 'addPlantSource',
 ];
 
 const PREFIX = '\0lapin-shared:';

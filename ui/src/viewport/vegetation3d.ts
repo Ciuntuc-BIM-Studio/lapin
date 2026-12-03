@@ -11,12 +11,18 @@
 
 import * as THREE from 'three';
 import { pixelsPerMetre, type LodCamera } from './lod';
-import { chooseLevels, LEVELS, placementOf, prototype, prototypeKey, screenSize, triangles, type MeshData, type PlantInstance, type PlantKind, type Placement, type Prototype } from './vegetation';
+import { addedKind, chooseLevels, LEVELS, placementOf, prototype, prototypeKey, screenSize, triangles, type BuiltinPlantKind, type MeshData, type PlantInstance, type PlantKind, type Placement, type Prototype } from './vegetation';
+import { plantSourceOf } from './plantSources';
 import { barkTexture, foliageAtlas } from './vegetationTextures';
 import type { TraceInstance } from './pathTrace';
 
 /** The bark's colour by kind (the bark picture is neutral): a pine's warmer, a birch-less broadleaf's grey-brown. */
-const BARK: Record<PlantKind, string> = { broadleaf: '#7a6e62', fruit: '#6b5a4c', fir: '#6e6157', pine: '#9a6a4a', shrub: '#6f6455', hedge: '#6a5d4f', ground: '#6a5d4f' };
+const BARK: Record<BuiltinPlantKind, string> = { broadleaf: '#7a6e62', fruit: '#6b5a4c', fir: '#6e6157', pine: '#9a6a4a', shrub: '#6f6455', hedge: '#6a5d4f', ground: '#6a5d4f' };
+const barkOf = (kind: PlantKind): string => BARK[kind as BuiltinPlantKind] ?? addedKind(kind)?.bark ?? '#6a5d4f';
+/** Leaves drawn in their vertex colours alone (grass, an added kind's 'plain' leaves), not with the foliage atlas. */
+const plainLeaves = (kind: PlantKind): boolean => kind === 'ground' || addedKind(kind)?.leaves === 'plain';
+/** A plant's leaves' colour: its species', or white for an added kind that grew in it already (`coloured`). */
+const leafColour = (p: PlantInstance): string => (addedKind(p.species.kind)?.coloured ? '#ffffff' : p.species.color);
 
 /** Foliage and grass lit as the crown is from either side: three's double-sided normal turned over on a back face is left out. */
 function bothSides(m: THREE.MeshStandardMaterial, key: string): THREE.MeshStandardMaterial {
@@ -104,7 +110,7 @@ export class VegetationLayer {
       const place = placementOf(plant);
       const s = place.scale;
       const matrix = new THREE.Matrix4().compose(new THREE.Vector3(plant.x, plant.y, plant.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), place.turn), new THREE.Vector3(s, s, s));
-      return { plant, place, matrix, key: prototypeKey(plant.species.kind, plant.species.height, plant.species.crown, place.variant) };
+      return { plant, place, matrix, key: prototypeKey(plant.species.kind, plant.species.height, plant.species.crown, place.variant, plant.species.color) };
     }));
     this.dirty = true;
   }
@@ -127,7 +133,7 @@ export class VegetationLayer {
   private meshesOf(key: string, plant: PlantInstance, variant: number): ProtoMeshes {
     let pm = this.protos.get(key);
     if (!pm) {
-      const proto = prototype(plant.species.kind, plant.species.height, plant.species.crown, variant);
+      const proto = prototype(plant.species.kind, plant.species.height, plant.species.crown, variant, plant.species.color);
       pm = { proto, levels: proto.levels.map((l) => ({ wood: l.wood && l.wood.indices.length ? geometryOf(l.wood) : null, leaves: geometryOf(l.leaves), tris: triangles(l.wood) + triangles(l.leaves) })) };
       this.protos.set(key, pm);
     }
@@ -188,9 +194,9 @@ export class VegetationLayer {
       idx.forEach((i, j) => {
         const p = this.placed[i];
         b.leaves.setMatrixAt(j, p.matrix);
-        colour.set(p.plant.species.color);
+        colour.set(leafColour(p.plant));
         colour.r *= p.place.tint[0]; colour.g *= p.place.tint[1]; colour.b *= p.place.tint[2];
-        bark.set(BARK[p.plant.species.kind]).multiplyScalar(p.place.tint[1]);
+        bark.set(barkOf(p.plant.species.kind)).multiplyScalar(p.place.tint[1]);
         if (this.selected.has(p.plant.node)) { colour.lerp(this.selColour, 0.65); bark.lerp(this.selColour, 0.65); }
         b.leaves.setColorAt(j, colour);
         if (b.wood) { b.wood.setMatrixAt(j, p.matrix); b.wood.setColorAt(j, bark); }
@@ -214,9 +220,9 @@ export class VegetationLayer {
     if (b) { this.group.remove(b.leaves); b.leaves.dispose(); if (b.wood) { this.group.remove(b.wood); b.wood.dispose(); } }
     const capacity = Math.max(8, 1 << Math.ceil(Math.log2(need)));
     const lv = pm.levels[level];
-    const grass = kind === 'ground';
-    const leaves = new THREE.InstancedMesh(lv.leaves, grass ? grassMaterial() : foliageMaterial(), capacity);
-    leaves.castShadow = !grass;
+    const plain = plainLeaves(kind);
+    const leaves = new THREE.InstancedMesh(lv.leaves, plain ? grassMaterial() : foliageMaterial(), capacity);
+    leaves.castShadow = kind !== 'ground';
     leaves.receiveShadow = true;
     // The occlusion pass draws faces whole (its own material): the cards would be squares in it.
     leaves.userData.noAo = true;
@@ -248,11 +254,10 @@ export class VegetationLayer {
       const level = Math.max(0, (this.levels[i] ?? 1) - 1);
       const pm = this.meshesOf(p.key, p.plant, p.place.variant);
       const lv = pm.levels[level];
-      colour.set(p.plant.species.color);
+      colour.set(leafColour(p.plant));
       colour.r *= p.place.tint[0]; colour.g *= p.place.tint[1]; colour.b *= p.place.tint[2];
-      bark.set(BARK[p.plant.species.kind]).multiplyScalar(p.place.tint[1]);
-      const grass = p.plant.species.kind === 'ground';
-      out.push({ geometry: lv.leaves, material: grass ? grassMaterial() : foliageMaterial(), matrix: p.matrix, colour: colour.clone() });
+      bark.set(barkOf(p.plant.species.kind)).multiplyScalar(p.place.tint[1]);
+      out.push({ geometry: lv.leaves, material: plainLeaves(p.plant.species.kind) ? grassMaterial() : foliageMaterial(), matrix: p.matrix, colour: colour.clone() });
       if (lv.wood) out.push({ geometry: lv.wood, material: woodMaterial(), matrix: p.matrix, colour: bark.clone() });
     }
     return out;
@@ -276,16 +281,22 @@ export { LEVELS };
 const UNSEEN = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
 UNSEEN.userData.shared = true;
 
-/** Whether an element is a planting (its plants drawn detailed). */
-export const isPlanting = (type: string | undefined): boolean => type === 'LapinPlanting';
+/** Whether an element is a planting (its plants drawn detailed): a class one of the plant sources names (plantSources.ts). */
+export const isPlanting = (type: string | undefined): boolean => !!plantSourceOf(type);
 
 /**
  * A planting's own body (its coloured meshes) unseen while its detailed plants are drawn, still the one a click meets;
  * given back as it was when they are not. Its edges hidden with it.
  */
-export function hideBody(object: THREE.Object3D, on: boolean): void {
+export function hideBody(object: THREE.Object3D, on: boolean, keep?: (part: string) => boolean): void {
   object.traverse((c) => {
     const m = c as THREE.Mesh;
+    // A part its source keeps seen (a raised bed's soil), its faces and edges: left as they are.
+    if (keep && (m.isMesh || (c as THREE.LineSegments).isLineSegments)) {
+      let part: string | undefined;
+      for (let o: THREE.Object3D | null = c; o && o !== object.parent; o = o.parent) if (typeof o.userData.part === 'string') { part = o.userData.part; break; }
+      if (part !== undefined && keep(part)) return;
+    }
     if (m.isMesh) {
       if (on && !c.userData.vegOwn) {
         c.userData.vegOwn = m.material;

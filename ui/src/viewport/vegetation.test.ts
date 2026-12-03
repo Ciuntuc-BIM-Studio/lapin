@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, KINDS, LEVEL_PX, LIVE_TRIANGLES, VARIANTS, chooseLevels, levelOf, placementOf, plantsOf, prototype, random, triangles, type PlantKind } from './vegetation';
+import { KINDS, addPlantKind, addedKind, budgetOf, kindOf, prototypeKey, type MeshData, LEVEL_PX, LIVE_TRIANGLES, VARIANTS, chooseLevels, levelOf, placementOf, plantsOf, prototype, random, triangles, type PlantKind } from './vegetation';
 
 /** The library's sizes (Plantings.Catalog), one or two of each kind: height, crown (diameter). */
 const SIZES: [PlantKind, number, number][] = [
@@ -43,7 +43,7 @@ describe('detailed vegetation', () => {
       for (let v = 0; v < VARIANTS; v++) {
         const p = prototype(kind, h, crown, v);
         const tris = p.levels.map((l) => triangles(l.leaves) + triangles(l.wood));
-        expect(tris[0], `${kind} ${h} m`).toBeLessThanOrEqual(BUDGET[kind]);
+        expect(tris[0], `${kind} ${h} m`).toBeLessThanOrEqual(budgetOf(kind));
         expect(tris[1]).toBeLessThan(tris[0]);
         expect(tris[2]).toBeLessThan(tris[1]);
         expect(tris[2], `${kind} far`).toBeLessThanOrEqual(kind === 'ground' ? 8 : 260);
@@ -107,5 +107,39 @@ describe('detailed vegetation', () => {
     // An unknown kind drawn as a broadleaf, as the engine draws it.
     expect(plants[1].species.kind).toBe('broadleaf');
     expect(KINDS).toContain('ground');
+  });
+});
+
+describe('a kind of plant an extension adds (SDK 1.2)', () => {
+  /** A tuft: one triangle per level, its colour the species'. */
+  const tuft = (h: number, r: number, level: number, rnd: () => number, colour: string): { wood: MeshData | null; leaves: MeshData } => {
+    const c = parseInt(colour.slice(1, 3), 16) / 255;
+    return { wood: null, leaves: { positions: new Float32Array([0, 0, 0, r, 0, 0, 0, 0, h * (1 + level + rnd())]), normals: new Float32Array(9), uvs: new Float32Array(6), colors: new Float32Array([c, c, c, c, c, c, c, c, c]), indices: new Uint32Array([0, 1, 2]) } };
+  };
+
+  it('is grown by its own function, kept per colour when coloured, chosen like grass when small, and taken out again', () => {
+    expect(kindOf('garden-test')).toBe('broadleaf');
+    const off = addPlantKind('garden-test', { grow: tuft, budget: 10, leaves: 'plain', small: true, coloured: true });
+    expect(kindOf('garden-test')).toBe('garden-test');
+    expect(budgetOf('garden-test')).toBe(10);
+    expect(addedKind('garden-test')?.leaves).toBe('plain');
+    const red = prototype('garden-test', 0.5, 0.3, 1, '#ff0000');
+    expect(red.levels).toHaveLength(3);
+    expect(triangles(red.levels[0].leaves)).toBe(1);
+    expect(red.levels[0].leaves.colors[0]).toBeCloseTo(1);
+    // The same plant at every level (one seed), another variant another; its colour in its key.
+    expect(prototype('garden-test', 0.5, 0.3, 1, '#ff0000').levels[0].leaves.positions).toEqual(red.levels[0].leaves.positions);
+    expect(prototypeKey('garden-test', 0.5, 0.3, 1, '#ff0000')).not.toBe(prototypeKey('garden-test', 0.5, 0.3, 1, '#00ff00'));
+    expect(prototypeKey('broadleaf', 9, 6, 1, '#ff0000')).toBe(prototypeKey('broadleaf', 9, 6, 1, '#00ff00'));
+    // Small: its level by the tuft's size on screen, as grass.
+    expect(levelOf('garden-test', 10)).toBe(levelOf('ground', 10));
+    off();
+    expect(kindOf('garden-test')).toBe('broadleaf');
+  });
+
+  it('never replaces one of the app\'s kinds, and needs a name, grow() and a budget', () => {
+    expect(() => addPlantKind('broadleaf', { grow: tuft, budget: 10 })).toThrow(/Lapin's own/);
+    expect(() => addPlantKind('Bad Name', { grow: tuft, budget: 10 })).toThrow();
+    expect(() => addPlantKind('garden-x', { grow: tuft, budget: 0 })).toThrow();
   });
 });

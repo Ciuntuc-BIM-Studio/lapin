@@ -22,10 +22,50 @@
  * itself, a lighter copy (a quarter of the cards, twice as large, no sub-branches) and a far one of a few large cards;
  * which one by the plant's size on screen (levelOf), within a budget of triangles for the whole view (chooseLevels).
  * Pure (no three.js, no DOM), so it is tested in vitest.
+ *
+ * Other kinds come from extensions (SDK 1.2, `addPlantKind`): a kind's name, the function that grows a prototype's level
+ * (in the plant's own frame, its foot at the origin, z up), its budget of triangles and how it is drawn. The app's own
+ * kinds cannot be replaced. Plants whose kind no one knows are drawn as broadleaves, as the engine draws them.
  */
 
-export type PlantKind = 'broadleaf' | 'fruit' | 'fir' | 'pine' | 'shrub' | 'hedge' | 'ground';
-export const KINDS: readonly PlantKind[] = ['broadleaf', 'fruit', 'fir', 'pine', 'shrub', 'hedge', 'ground'];
+/** The app's own kinds of plant. */
+export type BuiltinPlantKind = 'broadleaf' | 'fruit' | 'fir' | 'pine' | 'shrub' | 'hedge' | 'ground';
+/** A kind of plant: one of the app's (KINDS) or one an extension added (addPlantKind). */
+export type PlantKind = BuiltinPlantKind | (string & {});
+export const KINDS: readonly BuiltinPlantKind[] = ['broadleaf', 'fruit', 'fir', 'pine', 'shrub', 'hedge', 'ground'];
+
+/**
+ * A kind of plant an extension adds (SDK 1.2): `grow` makes one level (0 the plant itself, 1 a lighter copy, 2 a far one) of a
+ * prototype `h` high and `r` round, from `rnd` (the same numbers for every level, so the copies are the same plant) and, for
+ * a `coloured` kind, its species' colour (a flower's bloom). Its wood is drawn with the bark, its leaves with the foliage
+ * atlas (`leaves: 'foliage'`, alpha-cut cards whose uvs name a cell, `cellRect`) or in their vertex colours alone (`'plain'`,
+ * as grass is). A coloured kind's prototypes are kept per colour and its plants are not tinted by it again.
+ */
+export interface PlantKindDef {
+  grow: (h: number, r: number, level: number, rnd: () => number, colour: string) => { wood: MeshData | null; leaves: MeshData };
+  /** The most triangles a level 0 may have (its prototypes are held to it, as the app's are). */
+  budget: number;
+  leaves?: 'foliage' | 'plain';
+  /** Its level chosen by its width on screen, as a tuft of grass is (small plants: a row of lettuce). */
+  small?: boolean;
+  coloured?: boolean;
+  /** Its bark's colour (the bark picture is neutral). */
+  bark?: string;
+}
+
+const ADDED = new Map<string, PlantKindDef>();
+
+/** Adds a kind of plant (an extension's); returns what takes it out again. The app's own kinds are refused. */
+export function addPlantKind(kind: string, def: PlantKindDef): () => void {
+  if ((KINDS as readonly string[]).includes(kind)) throw new Error(`"${kind}" is one of Lapin's own kinds of plant.`);
+  if (!/^[a-z][a-z0-9-]{1,40}$/.test(kind)) throw new Error(`"${kind}" is not a kind's name (lower case letters, digits and dashes).`);
+  if (typeof def?.grow !== 'function' || !(def.budget > 0)) throw new Error(`The kind "${kind}" needs grow() and a budget.`);
+  ADDED.set(kind, def);
+  return () => { if (ADDED.get(kind) === def) ADDED.delete(kind); };
+}
+
+/** An added kind's definition; undefined for the app's own and unknown ones. */
+export const addedKind = (kind: string): PlantKindDef | undefined => ADDED.get(kind);
 
 /** A species as civil.plantInstances sends it. */
 export interface PlantSpecies { name: string; kind: PlantKind; color: string; height: number; crown: number }
@@ -37,7 +77,7 @@ export interface PlantInstance { node: string; species: PlantSpecies; x: number;
 export interface PlantingPlants { id: string; species: { name: string; kind: string; color: string; height: number; crown: number }[]; plants: number[] }
 
 /** A kind as sent, or the nearest the interface knows (an unknown one a broadleaf's, as the engine draws it). */
-export function kindOf(k: string): PlantKind { return (KINDS as readonly string[]).includes(k) ? k as PlantKind : 'broadleaf'; }
+export function kindOf(k: string): PlantKind { return (KINDS as readonly string[]).includes(k) || ADDED.has(k) ? k : 'broadleaf'; }
 
 /** A planting's reply as plants: seven numbers each (species, x, y, z, height, crown radius, seed). */
 export function plantsOf(reply: PlantingPlants): PlantInstance[] {
@@ -293,27 +333,42 @@ export interface Prototype {
 }
 
 /** The most triangles a prototype's level 0 may have, by kind (the tests hold every prototype to it). */
-export const BUDGET: Record<PlantKind, number> = { broadleaf: 7000, fruit: 5600, fir: 8000, pine: 4800, shrub: 3200, hedge: 3000, ground: 1300 };
+export const BUDGET: Record<BuiltinPlantKind, number> = { broadleaf: 7000, fruit: 5600, fir: 8000, pine: 4800, shrub: 3200, hedge: 3000, ground: 1300 };
+
+/** A kind's budget: the app's, or the one its extension gave. */
+export const budgetOf = (kind: PlantKind): number => BUDGET[kind as BuiltinPlantKind] ?? ADDED.get(kind)?.budget ?? BUDGET.broadleaf;
 
 /** How many levels there are, and the cards of each level against the first. */
 export const LEVELS = 3;
 
 /** A prototype's key: its kind, its nominal size and its variant. */
-export const prototypeKey = (kind: PlantKind, height: number, crown: number, variant: number) => `${kind}|${height.toFixed(2)}|${crown.toFixed(2)}|${variant}`;
+export const prototypeKey = (kind: PlantKind, height: number, crown: number, variant: number, colour?: string) =>
+  `${kind}|${height.toFixed(2)}|${crown.toFixed(2)}|${variant}${ADDED.get(kind)?.coloured && colour ? `|${colour}` : ''}`;
+
+/** A kind's index in the seeds: the app's own by their place, an added one by its name. */
+function kindSalt(kind: PlantKind): number {
+  const i = (KINDS as readonly string[]).indexOf(kind);
+  if (i >= 0) return i;
+  let h = 7;
+  for (let k = 0; k < kind.length; k++) h = (Math.imul(h, 31) + kind.charCodeAt(k)) | 0;
+  return 100 + (h >>> 0) % 100000;
+}
 
 /** A prototype: a plant of a kind at a species' nominal height and crown (its diameter), the variant's own. */
-export function prototype(kind: PlantKind, height: number, crown: number, variant: number): Prototype {
+export function prototype(kind: PlantKind, height: number, crown: number, variant: number, colour = '#5a9440'): Prototype {
   const h = Math.max(0.05, height), r = Math.max(0.05, crown / 2);
   const levels: Prototype['levels'] = [];
   for (let level = 0; level < LEVELS; level++) {
     // The same seed for every level: the lighter copies are the same plant, its limbs where they were.
-    const rnd = random(mixSeed(variant * 7919 + 101, KINDS.indexOf(kind)));
-    levels.push(grow(kind, h, r, level, rnd));
+    const rnd = random(mixSeed(variant * 7919 + 101, kindSalt(kind)));
+    levels.push(grow(kind, h, r, level, rnd, colour));
   }
-  return { key: prototypeKey(kind, height, crown, variant), kind, levels };
+  return { key: prototypeKey(kind, height, crown, variant, colour), kind, levels };
 }
 
-function grow(kind: PlantKind, h: number, r: number, level: number, rnd: () => number): { wood: MeshData | null; leaves: MeshData } {
+function grow(kind: PlantKind, h: number, r: number, level: number, rnd: () => number, colour: string): { wood: MeshData | null; leaves: MeshData } {
+  const added = ADDED.get(kind);
+  if (added) return added.grow(h, r, level, rnd, colour);
   switch (kind) {
     case 'fir': return fir(h, r, level, rnd);
     case 'pine': return pine(h, r, level, rnd);
@@ -634,12 +689,12 @@ export const GRASS_PX: readonly number[] = [9, 3];
 
 /** The level a plant takes for its size on screen (pixels). */
 export function levelOf(kind: PlantKind, px: number): number {
-  const t = kind === 'ground' ? GRASS_PX : LEVEL_PX;
+  const t = kind === 'ground' || ADDED.get(kind)?.small ? GRASS_PX : LEVEL_PX;
   return px >= t[0] ? 0 : px >= t[1] ? 1 : 2;
 }
 
 /** The plant's size that its level is chosen by: a tree's height or crown, a tuft's width. */
-export const screenSize = (p: Pick<PlantInstance, 'h' | 'r' | 'species'>): number => (p.species.kind === 'ground' ? 2.7 * p.r : Math.max(p.h, 2 * p.r));
+export const screenSize = (p: Pick<PlantInstance, 'h' | 'r' | 'species'>): number => (p.species.kind === 'ground' || ADDED.get(p.species.kind)?.small ? 2.7 * p.r : Math.max(p.h, 2 * p.r));
 
 /** The triangles the live view gives its vegetation at most; past it the farthest plants step down a level. */
 export const LIVE_TRIANGLES = 2_400_000;

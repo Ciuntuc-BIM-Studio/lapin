@@ -13,6 +13,10 @@
  * engine's own calls, failures thrown), `isDesktop`, `pickPath`, `projectTitle`, `notifyProblem`, the progress overlay
  * (`beginProgress`, `endProgress`), `openIfcImport` (a file on this computer into the Import IFC dialog) and the desktop's
  * secure store (`readSecret`, `writeSecret`, `deleteSecret`). A plug-in's File-menu entries are its module's `fileActions`.
+ *
+ * 1.2 (the garden extension, docs/plan-garden.md) adds the realistic view's detailed vegetation: `addPlantKind` (a kind of
+ * plant grown by the plug-in, viewport/vegetation.ts) and `addPlantSource` (a class whose elements are drawn as plants, and the
+ * engine query that places them, viewport/plantSources.ts). Each returns what takes it out again.
  */
 
 import loaded from 'virtual:lapin-modules';
@@ -29,6 +33,8 @@ import { openImportTable } from '../modules/core/tables/tables';
 import { extensionModules } from './extensions/plugins';
 import { SDK_VERSION, SDK_VERSION_TEXT } from './sdkVersion';
 import { secretKeyOf } from './sdkSecrets';
+import { addPlantKind } from '../viewport/vegetation';
+import { addPlantSource } from '../viewport/plantSources';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
 export interface ModuleExports { id: string; api: number; exports: Readonly<Record<string, unknown>> }
@@ -108,6 +114,8 @@ export const sdk = {
   call, isDesktop, pickPath, projectTitle, notifyProblem,
   beginProgress, endProgress, openIfcImport,
   readSecret, writeSecret, deleteSecret,
+  // 1.2
+  addPlantKind, addPlantSource,
 };
 
 export type LapinSdk = typeof sdk;
