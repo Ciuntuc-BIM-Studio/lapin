@@ -1,7 +1,7 @@
-/** Structure: columns, beams, strip and pad foundations (the engine's structure module). */
+/** Structure: columns (their capitals and drop panels), beams, strip and pad foundations, piles and pile caps (the engine's structure module). */
 
 import { ArrowLeftRight, CornerDownRight, Grid3x3, Layers3, Slash } from 'lucide-react';
-import { BeamIcon, ColumnIcon, CurvedBeamIcon, PadFootingIcon, PadsUnderColumnsIcon, StripFootingIcon } from '../../icons';
+import { BeamIcon, ColumnIcon, CurvedBeamIcon, PadFootingIcon, PadsUnderColumnsIcon, PileCapIcon, PileIcon, PilesUnderFootingsIcon, StripFootingIcon } from '../../icons';
 import { columnSnapPoints, underColumnsArgs } from './padLevel';
 import type { Grip, LapinModule, RefLine, ToolDef } from '../../platform/module';
 import { flipAcross, pathGrips, pathRef, pt } from '../../viewport/gripKit';
@@ -24,6 +24,9 @@ import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
 import { BeamOffsetOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
+import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
+import { underFootingsArgs, underFootingsIds } from './piles';
+import { ask, numberField } from '../../shell/AskBox';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
@@ -67,6 +70,39 @@ const padsUnderColumns: ToolDef = {
   }),
 };
 /** A column on every grid crossing of the storey (none twice). */
+/**
+ * A pile (decision 1018): under a footing (a pile cap, a pad or a strip) it carries it, its head 100 mm into it, following it;
+ * where none is over the point it hangs from its level by the bar's top offset.
+ */
+const pile: ToolDef = {
+  id: 'structure.pile', label: 'Pile', icon: PileIcon, shortcut: 'PI',
+  gesture: { kind: 'point' },
+  options: () => <><TypeOption kind="pile" /><PileOffsetOption /></>,
+  complete: async ({ points: [p] }, ctx) => { await ctx.execute('structure.addPile', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('pile'), ...pileArgs() }); },
+};
+/** A pile cap on piles along × across of the type picked, its top on the level (on a column's base when one stands over it), one step. */
+const pileCap: ToolDef = {
+  id: 'structure.pileCap', label: 'Pile cap', icon: PileCapIcon, shortcut: 'PK',
+  gesture: { kind: 'point' },
+  snapPoints: (storeyId) => columnSnapPoints(useSession.getState(), storeyId),
+  options: () => <><TypeOption kind="pile" /><PileCapOption /></>,
+  complete: async ({ points: [p] }, ctx) => { await ctx.execute('structure.addPileCap', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('pile'), ...capArgs() }); },
+};
+/** Piles under each selected pad footing or pile cap that has none: piles along × across, asked beside the cursor (the last kept). */
+const pilesUnderFootings: ToolDef = {
+  id: 'structure.pilesUnderFootings', label: 'Piles under footings', icon: PilesUnderFootingsIcon,
+  run: () => {
+    const ids = underFootingsIds(useSession.getState(), useUi.getState().selected);
+    if (!ids) { notify('Select the pad footings or pile caps to put piles under.'); return; }
+    const { underColumns, underRows } = usePilePrefs.getState();
+    void ask('Piles under footings', [numberField('columns', 'Piles along', underColumns), numberField('rows', 'Piles across', underRows)]).then((r) => {
+      if (!r) return;
+      const columns = Number(r.columns), rows = Number(r.rows);
+      setPilePrefs({ underColumns: columns, underRows: rows });
+      void execute('structure.pilesUnderFootings', { ...underFootingsArgs(ids, columns, rows), ...typeArg('pile') });
+    });
+  },
+};
 const atGrid: ToolDef = {
   id: 'structure.columnsAtGrid', label: 'Columns at grid', icon: Grid3x3,
   run: () => void ensureStorey().then((storeyId) => storeyId && execute('structure.addColumnsAtGrid', { storeyId })),
@@ -102,40 +138,41 @@ function memberGrips(node: NodeDto): Grip[] {
   ];
 }
 const pathRefs = (node: NodeDto): RefLine[] => { const c = arcOf(node.props); return c ? [pathRef(c)] : []; };
-/** A column: its point, and a handle 0.8 m out along its rotation that turns it. */
-function pointGrip(node: NodeDto): Grip[] {
+/** A column (or a pile, through its own command): its point, and a handle 0.8 m out along its rotation that turns it. */
+const pointGrip = (node: NodeDto): Grip[] => pointGrips(node, 'structure.updateColumn');
+function pointGrips(node: NodeDto, command: string): Grip[] {
   const at = pt(node.props.at);
   if (!at) return [];
   const rot = (Number(node.props.rotation ?? 0) * Math.PI) / 180;
   const handle = { x: at.x + Math.cos(rot) * 0.8, y: at.y + Math.sin(rot) * 0.8 };
   return [
-    { key: 'at', kind: 'centre', at, step: (p) => ({ command: 'structure.updateColumn', args: { id: node.id, x: p.x, y: p.y } }) },
-    { key: 'rotate', kind: 'rotate', at: handle, step: (p) => ({ command: 'structure.updateColumn', args: { id: node.id, rotation: Math.round(((Math.atan2(p.y - at.y, p.x - at.x) * 180) / Math.PI) * 100) / 100 } }) },
+    { key: 'at', kind: 'centre', at, step: (p) => ({ command, args: { id: node.id, x: p.x, y: p.y } }) },
+    { key: 'rotate', kind: 'rotate', at: handle, step: (p) => ({ command, args: { id: node.id, rotation: Math.round(((Math.atan2(p.y - at.y, p.x - at.x) * 180) / Math.PI) * 100) / 100 } }) },
   ];
 }
 
 const structure: LapinModule = {
   id: 'structure',
   name: 'Structure',
-  summary: 'Columns, beams, strip and pad foundations, ring beams, lintels.',
+  summary: 'Columns with capitals and drop panels, beams, strip and pad foundations, piles and pile caps, ring beams, lintels.',
   tabs: [{
     // Architecture's walls and floors drawn structural (docs/plan-structural-usage.md), when it is in the product.
     id: 'structure', label: 'Structure', order: 30, include: ['structuralBuild', 'modify', 'groups', 'joins'],
     groups: [
       { label: 'Frame', tools: [column, beam], small: [atGrid] },
-      { label: 'Foundation', tools: [strip, pad, padsUnderColumns] },
+      { label: 'Foundation', tools: [strip, pad, padsUnderColumns, pile, pileCap, pilesUnderFootings] },
       { label: 'Types', tools: [types] },
     ],
   }],
   legacyTools: [curvedBeam, curvedStrip, mitre, butt, swap],
   hotbar: [column, beam],
-  propertySections: [{ id: 'structure', label: 'Structure', classes: ['IfcColumn', 'IfcBeam', 'IfcFooting'], component: StructureSection }],
+  propertySections: [{ id: 'structure', label: 'Structure', classes: ['IfcColumn', 'IfcBeam', 'IfcFooting', 'IfcPile'], component: StructureSection }],
   dialogs: { structureTypes: StructureTypesDialog },
   // Edit type… (decision 735): the dialog opened on the element's type.
-  editType: Object.fromEntries(['IfcColumnType', 'IfcBeamType', 'IfcFootingType'].map((c) => [c, (id: string) => openTypeDialog('structureTypes', id)])),
+  editType: Object.fromEntries(['IfcColumnType', 'IfcBeamType', 'IfcFootingType', 'IfcPileType'].map((c) => [c, (id: string) => openTypeDialog('structureTypes', id)])),
   // A selected column's or beam's temporary dimensions, read-only while one is placed or drawn (decision 733).
   planOverlays: [MemberDims],
-  grips: { IfcBeam: memberGrips, IfcFooting: (n) => (n.props.start ? memberGrips(n) : []), IfcColumn: pointGrip },
+  grips: { IfcBeam: memberGrips, IfcFooting: (n) => (n.props.start ? memberGrips(n) : []), IfcColumn: pointGrip, IfcPile: (n) => pointGrips(n, 'structure.updatePile') },
   references: { IfcBeam: pathRefs, IfcFooting: (n) => (n.props.start ? pathRefs(n) : []) },
   // Create similar: the element's tool with its type (a beam's or a strip's arc too; a strip with its wall when its type has one).
   similar: {
@@ -143,17 +180,21 @@ const structure: LapinModule = {
     IfcBeam: (n) => { useTypePick.setState({ beam: typeOf(useSession.getState(), n.id)?.id ?? null }); setChainMode(beam.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(beam); },
     IfcFooting: (n) => {
       const type = typeOf(useSession.getState(), n.id);
+      // A pile cap: the Pile cap tool with its piles' type (its own type follows its size).
+      if (n.props.predefinedType === 'PILE_CAP') { activate(pileCap); return; }
       if (!n.props.start) { useTypePick.setState({ pad: type?.id ?? null }); activate(pad); return; }
       const withWall = !!type && wallTypes(useSession.getState().nodes).some((t) => t.id === type.id);
       useStripPrefs.setState(withWall ? { wall: true, typeId: type!.id } : { wall: false, typeId: useStripPrefs.getState().typeId });
       setChainMode(strip.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line');
       activate(strip);
     },
+    IfcPile: (n) => { useTypePick.setState({ pile: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(pile); },
   },
   setType: {
     IfcColumn: (ids, typeId) => execute('structure.setType', { ids, typeId }),
     IfcBeam: (ids, typeId) => execute('structure.setType', { ids, typeId }),
     IfcFooting: (ids, typeId) => execute('structure.setType', { ids, typeId }),
+    IfcPile: (ids, typeId) => execute('structure.setType', { ids, typeId }),
   },
 };
 

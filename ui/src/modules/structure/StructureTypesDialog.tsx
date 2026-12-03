@@ -1,5 +1,6 @@
 /**
- * Structure types: columns and beams (their section), strip foundations
+ * Structure types: columns (their section, capital and drop panel) and beams (their section), piles (section, length, kind,
+ * construction, bell; decision 1018), strip foundations
  * (the stem's layers, the footing's size, its level) and pad footings (the
  * steps, bottom up). A strip foundation is the standard stem on a footing, or any
  * profile of the project swept along its axis (decision 297). A new type is made here, and a type clicked in the list
@@ -36,8 +37,13 @@ import { TypeParamsBlock, useNewTypeDraft } from '../../shell/TypeParamsBlock';
 import { TypeStructuralField } from '../core/StructuralSection';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { CONCRETE, defaultTypeMaterial, libraryMaterialName, typeMaterialName } from './typeMaterial';
+import { TypePreview } from '../core/TypePreview';
+import { NEW_PILE, PILE_CONSTRUCTIONS, PILE_KINDS, bellFor, pileDraftOf, pileProblem, pileTypeArgs, type PileBell } from './piles';
+import { NO_HEAD, headArgs, headDraftOf, type CapitalShape, type HeadDraft } from './columnHeads';
 
-type Kind = 'column' | 'beam' | 'strip' | 'pad';
+type Kind = 'column' | 'beam' | 'pile' | 'strip' | 'pad';
+/** A kind whose type has a section (a column, a beam, a pile). */
+const sectioned = (k: Kind) => k === 'column' || k === 'beam' || k === 'pile';
 type Shape = 'rectangle' | 'circle' | 'polygon' | 'library';
 const num = (m: unknown, fallback: number) => (typeof m === 'number' ? m : fallback);
 
@@ -82,8 +88,16 @@ export function StructureTypesDialog() {
   const [materialChosen, setMaterialChosen] = useState(false);
   // A new type's mark and parameters (issues #146, #147), sent with it by Create type.
   const draft = useNewTypeDraft();
+  // A pile type's length, kind (IFC's PredefinedType), construction and bell (decision 1018).
+  const [pileLength, setPileLength] = useState(NEW_PILE.length);
+  const [pileKind, setPileKind] = useState(NEW_PILE.kind);
+  const [construction, setConstruction] = useState(NEW_PILE.construction);
+  const [bell, setBell] = useState<PileBell | null>(null);
+  // A column type's capital and drop panel (decision 1019).
+  const [head, setHead] = useState<HeadDraft>(NO_HEAD);
+  const putHead = (h: Partial<HeadDraft>) => setHead((x) => ({ ...x, ...h }));
   const [steps, setSteps] = useState<Step[]>([{ length: 1.8, width: 1.8, height: 0.5 }, { length: 1, width: 1, height: 0.4 }]);
-  const list = kind === 'column' ? ofClass(model, 'IfcColumnType') : kind === 'beam' ? ofClass(model, 'IfcBeamType')
+  const list = kind === 'column' ? ofClass(model, 'IfcColumnType') : kind === 'beam' ? ofClass(model, 'IfcBeamType') : kind === 'pile' ? ofClass(model, 'IfcPileType')
     : ofClass(model, 'IfcFootingType').filter((t) => t.props.kind === kind);
 
   const edited = editing ? nodes.get(editing) ?? null : null;
@@ -98,6 +112,11 @@ export function StructureTypesDialog() {
       if (sec.kind === 'polygon') setSides(num(sec.sides, 8));
     }
     setWraps(t.type === 'IfcColumnType' ? wrapsOf(t, nodes) : []);
+    if (t.type === 'IfcColumnType') setHead(headDraftOf(t.props));
+    if (t.type === 'IfcPileType') {
+      const p = pileDraftOf(t);
+      setPileLength(p.length); setPileKind(p.kind); setConstruction(p.construction); setBell(p.bell);
+    }
     // None (a type read from an IFC without one): left empty, so saving its size does not give it one.
     const own = typeMaterialName(t, nodes);
     setMaterial(own);
@@ -120,7 +139,7 @@ export function StructureTypesDialog() {
   };
   const fresh = (k: Kind = kind) => {
     setEditing(null); setName(''); setWraps([]); setMaterialChosen(false);
-    setMaterial(defaultTypeMaterial((k === 'column' || k === 'beam') && shape === 'library', lib.picked?.profile.material));
+    setMaterial(defaultTypeMaterial(sectioned(k) && shape === 'library', lib.picked?.profile.material));
   };
   /** A section's shape or a library profile changed: the material follows it until one is chosen. */
   const changeShape = (next: Shape) => { setShape(next); if (!materialChosen) setMaterial(defaultTypeMaterial(next === 'library', lib.picked?.profile.material)); };
@@ -130,22 +149,29 @@ export function StructureTypesDialog() {
     const id = typeToEdit('structureTypes');
     const t = id ? nodes.get(id) : undefined;
     if (!t) return;
-    setKind(t.type === 'IfcColumnType' ? 'column' : t.type === 'IfcBeamType' ? 'beam' : t.props.kind === 'strip' ? 'strip' : 'pad');
+    setKind(t.type === 'IfcColumnType' ? 'column' : t.type === 'IfcBeamType' ? 'beam' : t.type === 'IfcPileType' ? 'pile' : t.props.kind === 'strip' ? 'strip' : 'pad');
     pick(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const switchKind = (k: Kind) => { setKind(k); fresh(k); };
+  // A pile is round or rectangular (or a library profile): a polygon becomes a 600 mm round pile.
+  const switchKind = (k: Kind) => { setKind(k); if (k === 'pile' && shape === 'polygon') { setShape('circle'); setW(0.6); } fresh(k); };
 
   const sectionOf = () => shape === 'polygon' ? { kind: shape, width: w, depth: w, sides } : { kind: shape, width: w, depth: shape === 'circle' ? w : d };
+  /** The pile type as the fields have it. */
+  const pileDraft = () => ({ shape: shape === 'rectangle' ? 'rectangle' as const : 'circle' as const, width: w, depth: d, length: pileLength, kind: pileKind, construction, bell: shape === 'circle' ? bell : null });
+  /** The column's head as sent (none for a library profile, which takes none). */
+  const headOf = () => (shape === 'library' ? {} : headArgs(head, shape));
+  const libraryArgs = () => (lib.picked ? { profile: lib.picked.profile, library: lib.picked.library } : {});
 
   const save = async () => {
     if (!edited) return;
     const section = sectionOf();
     const args: Record<string, unknown> = { id: edited.id, name };
-    if ((kind === 'column' || kind === 'beam') && shape === 'library') { if (lib.picked) Object.assign(args, { profile: lib.picked.profile, library: lib.picked.library }); }
+    if (sectioned(kind) && shape === 'library') Object.assign(args, libraryArgs());
     else if (kind === 'column' || kind === 'beam') args.section = section;
     if (kind === 'column' || kind === 'beam') Object.assign(args, { ...(kind === 'beam' ? { bearing, lengths } : {}) });
-    if (kind === 'column') args.finishLayers = wrapsArg(wraps);
+    if (kind === 'pile') Object.assign(args, pileTypeArgs(pileDraft(), { library: shape === 'library', save: true }));
+    else if (kind === 'column') Object.assign(args, { finishLayers: wrapsArg(wraps), ...headOf() });
     else if (kind === 'strip' && stripShape === 'profile') Object.assign(args, { bottom, ...(profileId ? { profileId } : {}) });
     else if (kind === 'strip') Object.assign(args, { stemHeight: stem, footingWidth: fw, footingHeight: fh, bottom, ...(edited.props.profile ? { profile: null } : { core }) });
     else Object.assign(args, { bottom, steps });
@@ -161,10 +187,16 @@ export function StructureTypesDialog() {
     // The mark and parameters typed for the new type (issues #146, #147), with it in the same step.
     const extra = draft.args();
     let r: unknown;
-    if ((kind === 'column' || kind === 'beam') && shape === 'library') {
+    if (kind === 'pile') {
+      if (shape === 'library' && !lib.picked) return;
+      r = await execute('structure.createPileType', { name, ...pileTypeArgs(pileDraft(), { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}), ...extra });
+    } else if ((kind === 'column' || kind === 'beam') && shape === 'library') {
       if (!lib.picked) return;
       r = await execute(kind === 'column' ? 'structure.createColumnType' : 'structure.createBeamType', { name, profile: lib.picked.profile, library: lib.picked.library, material, ...extra });
-    } else if (kind === 'column') r = await execute('structure.createColumnType', { name, section, material, ...(wrapsArg(wraps).length ? { finishLayers: wrapsArg(wraps) } : {}), ...extra });
+    } else if (kind === 'column') {
+      const h = headArgs(head, shape);
+      r = await execute('structure.createColumnType', { name, section, material, ...(wrapsArg(wraps).length ? { finishLayers: wrapsArg(wraps) } : {}), ...(h.capital ? { capital: h.capital } : {}), ...(h.dropPanel ? { dropPanel: h.dropPanel } : {}), ...extra });
+    }
     else if (kind === 'beam') r = await execute('structure.createBeamType', { name, section, material, ...extra });
     else if (kind === 'strip' && stripShape === 'profile') {
       if (!profileId) return;
@@ -203,8 +235,8 @@ export function StructureTypesDialog() {
         <div className="dialog-body split">
           <div>
             <div className="row tabs-mini">
-              {(['column', 'beam', 'strip', 'pad'] as const).map((k) => (
-                <button type="button" key={k} className={`tree-item${kind === k ? ' on' : ''}`} onClick={() => switchKind(k)}>{{ column: 'Columns', beam: 'Beams', strip: 'Strip', pad: 'Pad' }[k]}</button>
+              {(['column', 'beam', 'pile', 'strip', 'pad'] as const).map((k) => (
+                <button type="button" key={k} data-kind={k} className={`tree-item${kind === k ? ' on' : ''}`} onClick={() => switchKind(k)}>{{ column: 'Columns', beam: 'Beams', pile: 'Piles', strip: 'Strip', pad: 'Pad' }[k]}</button>
               ))}
             </div>
             <ul className="type-list">
@@ -229,7 +261,7 @@ export function StructureTypesDialog() {
             <TypeStructuralField typeId={editing} />
             {/* Duplicate, and the type's place in every list of its types (forum #71). */}
             <TypeListActions id={edited?.id ?? null} onDuplicated={(id) => { const t = useSession.getState().nodes.get(id); if (t) pick(t); }} {...endsOf(list, edited?.id ?? null)} />
-            {(kind === 'column' || kind === 'beam') && <>
+            {sectioned(kind) && <>
               <label className="field-line"><span className="eyebrow">Section</span>
                 <select value={shape} onChange={(e) => changeShape(e.target.value as Shape)}><option value="rectangle">Rectangle</option><option value="circle">Circle</option>
                   {(kind === 'column' || shape === 'polygon') && <option value="polygon">Polygon</option>}<option value="library">From a profile library…</option></select>
@@ -243,9 +275,13 @@ export function StructureTypesDialog() {
               {shape !== 'library' && <Len label={shape === 'rectangle' ? 'Width' : 'Diameter'} value={w} min={0.01} onChange={setW} />}
               {shape === 'polygon' && <label className="field-line"><span className="eyebrow">Sides</span>
                 <NumberField min={3} max={64} integer value={sides} onCommit={(v) => { if (v != null) setSides(v); }} /></label>}
-              {shape === 'rectangle' && <Len label={kind === 'beam' ? 'Depth' : 'Length'} value={d} min={0.01} onChange={setD} />}
+              {shape === 'rectangle' && <Len label={kind === 'column' ? 'Length' : 'Depth'} value={d} min={0.01} onChange={setD} />}
             </>}
-            {(kind === 'column' || kind === 'beam') && materialField}
+            {sectioned(kind) && materialField}
+            {kind === 'pile' && <PileFields length={pileLength} setLength={setPileLength} kind={pileKind} setKind={setPileKind} construction={construction} setConstruction={setConstruction}
+              round={shape === 'circle'} shaft={w} bell={bell} setBell={setBell} />}
+            {kind === 'pile' && pileProblem(pileDraft()) && <p className="error-text small" data-testid="pile-problem">{pileProblem(pileDraft())}</p>}
+            {kind === 'column' && shape !== 'library' && <ColumnHeadEditor head={head} put={putHead} round={shape === 'circle'} />}
             {edited && kind === 'beam' && <>
               <p className="muted small">As a lintel (a door's or window's precast product): the bearing its lintels take unless the rule says its own, and the lengths it is made in (none: cut to length).</p>
               <label className="field-line"><span className="eyebrow">Bearing</span><LengthField metres={bearing} blank min={0} onCommit={(m) => setBearing(m ?? null)} /></label>
@@ -277,7 +313,16 @@ export function StructureTypesDialog() {
                 onCommit={(t) => { const s = parseSteps(t, units); if (!s?.length) return false; setSteps(s); }} /></label>}
             {(kind === 'strip' || kind === 'pad') && materialField}
             {(kind === 'strip' || kind === 'pad') && <Len label="Bottom" value={bottom} onChange={setBottom} />}
-            <TypeParamsBlock typeClass={kind === 'column' ? 'IfcColumnType' : kind === 'beam' ? 'IfcBeamType' : 'IfcFootingType'} typeId={editing} draft={draft} />
+            {/* The engine's preview (decisions 1018, 1019): a pile cap on one pile of the type; a column of the type with its head. */}
+            {kind === 'pile' && !pileProblem(pileDraft()) && (shape !== 'library' || lib.picked) && (
+              <TypePreview typeClass="IfcPileType" caption="Drawn by the engine, as the drawings draw it: a pile of the type under a pile cap."
+                type={{ name: name.trim() || 'Preview', ...pileTypeArgs(pileDraft(), { library: shape === 'library', material }), ...(shape === 'library' ? libraryArgs() : {}) }} />
+            )}
+            {kind === 'column' && (shape !== 'library' || lib.picked) && (
+              <TypePreview typeClass="IfcColumnType" caption="Drawn by the engine, as the drawings draw it: a column of the type, its capital and drop panel under the level above."
+                type={{ name: name.trim() || 'Preview', ...(shape === 'library' ? libraryArgs() : { section: sectionOf() }), ...(material.trim() ? { material: material.trim() } : {}), ...(wrapsArg(wraps).length ? { finishLayers: wrapsArg(wraps) } : {}), ...headOf() }} />
+            )}
+            <TypeParamsBlock typeClass={kind === 'column' ? 'IfcColumnType' : kind === 'beam' ? 'IfcBeamType' : kind === 'pile' ? 'IfcPileType' : 'IfcFootingType'} typeId={editing} draft={draft} />
             <div className="row"><span className="grow" />{edited
               ? <button type="button" className="btn primary" title="Its elements follow the type" onClick={() => void save()}>Save type</button>
               : <button type="button" className="btn primary" onClick={() => void create()}>Create type</button>}</div>
@@ -314,6 +359,66 @@ function ColumnLayersEditor({ wraps, onChange, materials }: { wraps: Wrap[]; onC
         ))}</tbody>
       </table>}
       <button type="button" className="btn small" data-action="column-layer-add" onClick={() => onChange([...wraps, { material: wraps.length ? 'Fire board' : 'Plaster', thickness: wraps.length ? 0.025 : 0.015, faces: [...FACES] }])}><Plus size={12} />Add layer</button>
+    </div>
+  );
+}
+
+/** A pile type's length, kind, construction and bell (decision 1018); the bell only for a round pile. */
+function PileFields(p: {
+  length: number; setLength: (m: number) => void; kind: string; setKind: (k: string) => void; construction: string; setConstruction: (c: string) => void;
+  round: boolean; shaft: number; bell: PileBell | null; setBell: (b: PileBell | null) => void;
+}) {
+  const { bell, setBell } = p;
+  return (
+    <div className="pile-fields" data-testid="pile-fields">
+      <Len label="Pile length" value={p.length} min={0.1} onChange={p.setLength} />
+      <label className="field-line" title="IFC's PredefinedType: how the pile is put in the ground or how it carries"><span className="eyebrow">Kind</span>
+        <select data-field="pile-kind" value={p.kind} onChange={(e) => p.setKind(e.target.value)}>
+          {PILE_KINDS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        </select></label>
+      <label className="field-line" title="IFC's ConstructionType: how the pile is made"><span className="eyebrow">Construction</span>
+        <select data-field="pile-construction" value={p.construction} onChange={(e) => p.setConstruction(e.target.value)}>
+          <option value="">Not said</option>
+          {PILE_CONSTRUCTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        </select></label>
+      {p.round && <label className="field-line" title="An enlarged base at the toe: a cone from the shaft out to the bell, on a cylinder (its foot)">
+        <span className="eyebrow">Bell</span>
+        <input type="checkbox" data-field="pile-bell" checked={!!bell} onChange={(e) => setBell(e.target.checked ? bellFor(p.shaft) : null)} />
+      </label>}
+      {p.round && bell && <>
+        <Len label="Bell diameter" value={bell.diameter} min={0.01} onChange={(m) => setBell({ ...bell, diameter: m })} />
+        <Len label="Bell height" value={bell.height} min={0} onChange={(m) => setBell({ ...bell, height: m })} />
+        <Len label="Bell foot" value={bell.foot} min={0} onChange={(m) => setBell({ ...bell, foot: m })} />
+      </>}
+    </div>
+  );
+}
+
+/**
+ * A column type's capital and drop panel (decision 1019): the capital flared (its sides running out from the shaft) or stepped (a
+ * block), its top's length and width (a round column's: its diameter) and its height; the drop panel's length, width and thickness.
+ * The shaft stops under them; the column's top stays.
+ */
+function ColumnHeadEditor({ head, put, round }: { head: HeadDraft; put: (h: Partial<HeadDraft>) => void; round: boolean }) {
+  return (
+    <div className="column-head" data-testid="column-head">
+      <p className="eyebrow">Capital and drop panel</p>
+      <label className="field-line"><span className="eyebrow">Capital</span>
+        <select data-field="column-capital" value={head.capital} onChange={(e) => put({ capital: e.target.value as CapitalShape })}>
+          <option value="none">None</option><option value="flared">Flared</option><option value="stepped">Stepped</option>
+        </select></label>
+      {head.capital !== 'none' && <>
+        <Len label={round ? 'Capital diameter' : 'Capital length'} value={head.capLength} min={0.01} onChange={(m) => put({ capLength: m })} />
+        {!round && <Len label="Capital width" value={head.capWidth} min={0.01} onChange={(m) => put({ capWidth: m })} />}
+        <Len label="Capital height" value={head.capHeight} min={0.01} onChange={(m) => put({ capHeight: m })} />
+      </>}
+      <label className="field-line" title="A plate at the column's top, under the slab"><span className="eyebrow">Drop panel</span>
+        <input type="checkbox" data-field="column-drop-panel" checked={head.drop} onChange={(e) => put({ drop: e.target.checked })} /></label>
+      {head.drop && <>
+        <Len label="Drop panel length" value={head.dropLength} min={0.01} onChange={(m) => put({ dropLength: m })} />
+        <Len label="Drop panel width" value={head.dropWidth} min={0.01} onChange={(m) => put({ dropWidth: m })} />
+        <Len label="Drop panel thickness" value={head.dropThickness} min={0.01} onChange={(m) => put({ dropThickness: m })} />
+      </>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-/** A column, beam or footing in the inspector: its type (and the structure types dialog), what it is made of; a pad footing's level. */
+/** A column, beam, footing or pile in the inspector: its type (and the structure types dialog), what it is made of; a pad footing's or a pile's level. */
 
 import { useEffect, useState } from 'react';
 import { Settings2 } from 'lucide-react';
@@ -9,17 +9,20 @@ import { describeType } from './describe';
 import { sameKind } from '../../shell/params';
 import { LengthField } from '../../shell/cells';
 import type { PadLevel } from './padLevel';
+import type { PileLevel } from './piles';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { typeMaterialName } from './typeMaterial';
 
-const TYPE_CLASS: Record<string, string> = { IfcColumn: 'IfcColumnType', IfcBeam: 'IfcBeamType', IfcFooting: 'IfcFootingType' };
+const TYPE_CLASS: Record<string, string> = { IfcColumn: 'IfcColumnType', IfcBeam: 'IfcBeamType', IfcFooting: 'IfcFootingType', IfcPile: 'IfcPileType' };
+/** A footing at a point: a pad, or a pile cap (decision 1018), whose level is a pad's. */
+const AT_POINT = ['PAD_FOOTING', 'PILE_CAP'];
 
 export function StructureSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
   const model = { nodes, relations };
   const type = typeOf(model, node.id);
-  const pad = node.props.predefinedType === 'PAD_FOOTING';
+  const pad = AT_POINT.includes(String(node.props.predefinedType));
   const types = ofClass(model, TYPE_CLASS[node.type] ?? '').filter((t) => node.type !== 'IfcFooting' || (t.props.kind === 'pad') === pad);
   return (
     <div className="layers">
@@ -41,7 +44,8 @@ export function StructureSection({ node }: { node: NodeDto }) {
           <button type="button" className="btn small" title="The material is the type's: change it in Structure types, and every element of the type follows" onClick={() => openTypeDialog('structureTypes', type.id)}>Change in type…</button>
         </p>
       )}
-      {pad && <PadLevelFields node={node} />}
+      {pad && node.type === 'IfcFooting' && <PadLevelFields node={node} />}
+      {node.type === 'IfcPile' && <PileLevelFields node={node} />}
     </div>
   );
 }
@@ -55,7 +59,7 @@ function PadLevelFields({ node }: { node: NodeDto }) {
   const [level, setLevel] = useState<PadLevel | null>(null);
   useEffect(() => { let live = true; void query<PadLevel>('structure.padLevel', { id: node.id }).then((r) => { if (live) setLevel(r); }); return () => { live = false; }; }, [node.id, nodes]);
   if (!level) return null;
-  const pads = () => sameKind(node).filter((id) => nodes.get(id)?.props.predefinedType === 'PAD_FOOTING');
+  const pads = () => sameKind(node).filter((id) => AT_POINT.includes(String(nodes.get(id)?.props.predefinedType)));
   const editable = node.editable !== false;
   return (
     <div className="pad-level" data-testid="pad-level">
@@ -76,6 +80,38 @@ function PadLevelFields({ node }: { node: NodeDto }) {
       </dl>
       {editable && (level.rule === 'own' || !level.follows) && (
         <button type="button" className="btn" data-testid="pad-follow" onClick={() => void execute('structure.setPadLevel', { ids: pads(), follow: true })}>At the column's base</button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A pile's level (decision 1018): its top and toe as absolute elevations, and what decides them: the footing it carries (its
+ * head that far into it, following it), or its level plus its Top offset; and a way to free it from its footing.
+ */
+function PileLevelFields({ node }: { node: NodeDto }) {
+  const nodes = useSession((s) => s.nodes);
+  const [level, setLevel] = useState<PileLevel | null>(null);
+  useEffect(() => { let live = true; void query<PileLevel>('structure.pileLevel', { id: node.id }).then((r) => { if (live) setLevel(r); }); return () => { live = false; }; }, [node.id, nodes]);
+  if (!level) return null;
+  const editable = node.editable !== false;
+  return (
+    <div className="pad-level" data-testid="pile-level">
+      <span className="eyebrow">Level</span>
+      <p className="muted small" data-testid="pile-level-rule">
+        {level.rule === 'cap' && level.cap
+          ? <><span>Carries the footing</span> <span data-no-i18n>„{level.cap.name}”</span>. <span>Its head goes into the footing and follows it.</span></>
+          : <span>Under no footing: its level plus its Top offset.</span>}
+      </p>
+      <dl className="fields">
+        <dt>Top elevation</dt>
+        <dd><LengthField metres={level.top} readOnly testId="pile-top" onCommit={() => undefined} /></dd>
+        <dt>Toe elevation</dt>
+        <dd><LengthField metres={level.bottom} readOnly testId="pile-toe" onCommit={() => undefined} /></dd>
+      </dl>
+      {editable && level.rule === 'cap' && (
+        <button type="button" className="btn" data-testid="pile-detach" title="The pile no longer follows the footing: its top stands from its level by its Top offset"
+          onClick={() => void execute('structure.updatePile', { id: node.id, capId: null })}>Free from the footing</button>
       )}
     </div>
   );

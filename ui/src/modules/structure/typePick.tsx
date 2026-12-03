@@ -1,5 +1,5 @@
 /**
- * The type a column, beam or pad footing is placed with: the project's default unless one is picked in the command line's bar, or
+ * The type a column, beam, pad footing or pile (or a pile cap's piles) is placed with: the project's default unless one is picked in the command line's bar, or
  * set by Create similar from an element (audit 2026-11-15: Create similar for every class that has a placing tool).
  */
 import { create } from 'zustand';
@@ -7,10 +7,10 @@ import { useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
 
-export type PickKind = 'column' | 'beam' | 'pad';
-const CLASS: Record<PickKind, string> = { column: 'IfcColumnType', beam: 'IfcBeamType', pad: 'IfcFootingType' };
+export type PickKind = 'column' | 'beam' | 'pad' | 'pile';
+const CLASS: Record<PickKind, string> = { column: 'IfcColumnType', beam: 'IfcBeamType', pad: 'IfcFootingType', pile: 'IfcPileType' };
 
-export const useTypePick = create<Record<PickKind, string | null>>(() => ({ column: null, beam: null, pad: null }));
+export const useTypePick = create<Record<PickKind, string | null>>(() => ({ column: null, beam: null, pad: null, pile: null }));
 
 const typesFor = (kind: PickKind, model: Parameters<typeof ofClass>[0]): NodeDto[] =>
   ofClass(model, CLASS[kind]).filter((t) => kind !== 'pad' || t.props.kind === 'pad');

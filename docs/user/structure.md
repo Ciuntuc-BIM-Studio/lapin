@@ -52,6 +52,26 @@ In **Properties** a pad footing shows its **Top** and **Bottom** as elevations a
 
 Beams and strip footings are cut and moved with the same tools as walls (see [Trimming, extending, splitting and offsetting walls](walls.md)): **Modify → Split element** cuts one where you click it into two, **Modify → Trim/Extend elements** trims it back to a boundary or carries it on to one (a curved strip footing goes on round its circle; brought to another beam's axis, the two are joined), and **Modify → Offset element** copies it parallel, by its axis or between its faces.
 
+## Piles and pile caps
+
+Three tools in the **Foundation** group place piles (IFC's *IfcPile*):
+
+- **Pile** (<kbd>PI</kbd>): click where it stands. The bar offers the pile type and a **Top offset (no footing)**.
+- **Pile cap** (<kbd>PK</kbd>): click where the cap's centre goes. It places a pile cap (an *IfcFooting* PILE_CAP) on piles along × across (**Piles**, 2 × 2 by default), three piles' widths apart, **Cap depth** deep (800 mm), its top on the level; one step to undo. Like the pad footing tool, it snaps to the columns of the plan's level and of the level above.
+- **Piles under footings**: select pad footings or pile caps, run it, and give the piles along and across: each footing that has no piles yet gets that pattern under its lowest step, turned with it. The last numbers are kept.
+
+**A pile carries the footing over it.** A pile placed under a pile cap, a pad or a strip footing carries it: its head goes 100 mm into the footing (**Into the footing** in Properties), and its top follows the footing when the footing moves or changes level; its toe is its length lower. A pile under no footing hangs from its level: its top is the level plus its **Top offset**. In **Properties** a pile shows its **Top elevation** and **Toe elevation**, the footing it carries, and **Free from the footing**, which makes it hang from its level instead. **Length (own)** gives one pile a length other than its type's. Drag a pile's grip to move it, the round one to turn it.
+
+**Pile types** are in **Structure types → Piles**: a round or rectangular section (or one from a profile library), the **Pile length**, the **Kind** (IFC's PredefinedType: bored, driven, jet grouting, cohesion, friction, support) and the **Construction** (IFC's ConstructionType: cast in place, composite, precast concrete, prefabricated steel). A round pile can have a **Bell**, an enlarged base at its toe: its diameter, the height of the cone that widens to it, and its foot. The preview beside the fields draws a pile of the type under a pile cap, as the drawings draw it.
+
+![Structure types: a bored pile type with a bell](shots/structure-types-piles.webp)
+
+- **Plans.** A pile lies under the floor: the plan of its level draws it dashed, as it draws footings, its outline crossed corner to corner; a bell shows as a dashed circle. A foundation plan cuts it.
+- **Quantities.** *Qto_PileBaseQuantities*: length, cross-section area, outer and gross surface, gross and net volume (the bell measured as its true cone).
+- **IFC.** A pile goes out as an *IfcPile* typed by its *IfcPileType*, with its kind and construction; a pile cap as an *IfcFooting* PILE_CAP. An imported IFC file's piles come in as native piles where the file gives their shape.
+
+![A pile cap on four piles in 3D](shots/pile-cap-3d.webp)
+
 ## Types and corners
 
 **Structure types** sets the sections of columns, beams and footings: concrete sections and steel profiles. A column's **Section** is a **Rectangle**, a **Circle** or a **Polygon**, a regular one given by its **Sides** and its **Diameter** across the corners (an octagonal post, as an imported IFC may have it). Click a type in the list to change its size or its name, then **Save type**: every element of that type follows; **New type** goes back to making one.
@@ -87,6 +107,19 @@ A column type has **Finish layers, outward** in **Structure types** (the **Colum
 - **Walls.** A wall that meets a column stops at its outermost layer.
 
 ![A plan with two columns cut, their layers hatched round the core](shots/column-layers-plan.webp)
+
+## Capitals and drop panels
+
+A column type of a rectangular, round or polygonal section can carry a **Capital** and a **Drop panel** (**Structure types → Columns**, **Capital and drop panel**). A capital is **Flared**, its sides running straight out from the column's section to its top, or **Stepped**, a block; give its length and width (a round column's: its diameter) and its height. A drop panel is a plate at the column's top, under the slab: its length, width and thickness. A capital is at least as large as the column's section, and a drop panel at least as large as the capital's top. A column of a profile from a library takes neither.
+
+![Structure types: a column type with a flared capital and a drop panel](shots/column-capital-types.webp)
+
+The column's top stays where it was (under the slab): the drop panel sits under it, the capital under the drop panel, and the shaft stops under them. Every column of the type follows.
+
+- **Quantities.** The shaft keeps the column's quantities; the capital and the drop panel are measured each in *Lapin_ColumnHeadQuantities* (volume and size).
+- **IFC.** The column stays one *IfcColumn* whose body holds the shaft, the capital and the drop panel. An imported column whose body is a shaft with a stepped capital and a drop panel stacked as extrusions comes in as a native column with its head; a flared one from another program stays a reference.
+
+![A column with a flared capital and a drop panel in 3D](shots/column-capital-3d.webp)
 
 ## Beam types as lintels
 

@@ -52,6 +52,26 @@ Desenează fundațiile pe nivelul **Foundations** sau dă-le un plan propriu.
 
 Grinzile și fundațiile continue se taie și se mută cu aceleași unelte ca pereții (vezi [Tăierea, prelungirea, împărțirea și paralela pereților](walls.md)): **Modifică → Împarte elementul** taie una în două unde dai clic, **Modifică → Taie/Prelungește elemente** o taie până la o limită sau o prelungește până la ea (o fundație continuă curbă continuă pe cercul ei; adusă pe axa altei grinzi, cele două se îmbină), iar **Modifică → Paralelă din element** o copiază paralel, de la axă sau între fețe.
 
+## Piloți și radiere pe piloți
+
+Trei unelte din grupul **Fundații** pun piloți (*IfcPile* în IFC):
+
+- **Piloț** (<kbd>PI</kbd>): dă clic unde stă. Bara oferă tipul de piloț și un **Decalaj sus (fără fundație)**.
+- **Radier pe piloți** (<kbd>PK</kbd>): dă clic unde vine centrul radierului. Pune un radier pe piloți (un *IfcFooting* PILE_CAP) pe piloți pe lungime × pe lățime (**Piloți**, 2 × 2 implicit), la trei lățimi de piloț unul de altul, gros cât **Grosimea radierului** (800 mm), cu fața de sus la nivel; un singur pas de anulat. Ca unealta de fundație izolată, se agață de stâlpii nivelului planului și ai nivelului de deasupra.
+- **Piloți sub fundații**: selectează fundații izolate sau radiere pe piloți, pornește unealta și dă numărul de piloți pe lungime și pe lățime: fiecare fundație care nu are încă piloți primește acest model sub treapta ei de jos, rotit cu ea. Ultimele numere se țin minte.
+
+**Un piloț poartă fundația de deasupra lui.** Un piloț pus sub un radier, o fundație izolată sau una continuă o poartă: capul lui intră 100 mm în fundație (**În fundație** în Proprietăți), iar partea lui de sus urmează fundația când aceasta se mută sau își schimbă cota; vârful e cu lungimea lui mai jos. Un piloț sub nicio fundație atârnă de nivelul lui: partea lui de sus e nivelul plus **Decalajul sus**. În **Proprietăți** un piloț își arată **Cota superioară** și **Cota vârfului**, fundația pe care o poartă și **Desprinde de fundație**, care îl face să atârne de nivelul lui. **Lungime (proprie)** dă unui piloț altă lungime decât a tipului. Trage de mânerul unui piloț ca să-l muți, de cel rotund ca să-l rotești.
+
+**Tipurile de piloți** sunt în **Tipuri structurale → Piloți**: o secțiune rotundă sau dreptunghiulară (sau una dintr-o bibliotecă de profile), **Lungimea piloțului**, **Felul** (PredefinedType din IFC: forat, bătut, jet grouting, prin coeziune, prin frecare, suport) și **Construcția** (ConstructionType din IFC: turnat pe loc, compozit, beton prefabricat, oțel prefabricat). Un piloț rotund poate avea un **Bulb**, o bază lărgită la vârf: diametrul lui, înălțimea trunchiului de con care se lărgește până la el și piciorul lui. Previzualizarea de lângă câmpuri desenează un piloț al tipului sub un radier, cum îl desenează desenele.
+
+![Tipuri structurale: un tip de piloț forat cu bulb](shots/structure-types-piles.webp)
+
+- **Planuri.** Un piloț stă sub planșeu: planul nivelului lui îl desenează întrerupt, ca pe fundații, cu conturul tăiat în cruce de la colț la colț; un bulb apare ca un cerc întrerupt. Un plan de fundații îl secționează.
+- **Cantități.** *Qto_PileBaseQuantities*: lungime, aria secțiunii, suprafața exterioară și cea brută, volumul brut și cel net (bulbul măsurat ca trunchiul de con adevărat).
+- **IFC.** Un piloț iese ca *IfcPile* cu tipul lui *IfcPileType*, cu felul și construcția; un radier pe piloți ca *IfcFooting* PILE_CAP. Piloții unui fișier IFC importat intră ca piloți nativi acolo unde fișierul le dă forma.
+
+![Un radier pe patru piloți în 3D](shots/pile-cap-3d.webp)
+
 ## Tipuri și colțuri
 
 **Tipuri structurale** setează secțiunile stâlpilor, grinzilor și fundațiilor: secțiuni de beton și profile metalice. **Secțiunea** unui stâlp e un **Dreptunghi**, un **Cerc** sau un **Poligon**, unul regulat, dat de **Laturi** și **Diametru** (prin colțuri) (un stâlpișor octogonal, cum îl poate avea un IFC importat). Dă clic pe un tip din listă ca să-i schimbi dimensiunea sau numele, apoi **Salvează tipul**: toate elementele de acel tip îl urmează; **Tip nou** te întoarce la crearea unui tip.
@@ -87,6 +107,19 @@ Un tip de stâlp are **Finish layers, outward** (straturi de finisaj, spre exter
 - **Pereți.** Un perete care întâlnește un stâlp se oprește la stratul lui cel mai exterior.
 
 ![Un plan cu doi stâlpi secționați, straturile lor hașurate în jurul miezului](shots/column-layers-plan.webp)
+
+## Capiteluri și îngroșări de placă
+
+Un tip de stâlp cu secțiune dreptunghiulară, rotundă sau poligonală poate avea un **Capitel** și o **Îngroșare de placă** (**Tipuri structurale → Stâlpi**, **Capitel și îngroșare de placă**). Un capitel e **Evazat**, cu laturile ducând drept de la secțiunea stâlpului până la fața lui de sus, sau **În trepte**, un bloc; dă-i lungimea și lățimea (la un stâlp rotund: diametrul) și înălțimea. O îngroșare de placă e o placă la capul stâlpului, sub planșeu: lungimea, lățimea și grosimea ei. Un capitel e cel puțin cât secțiunea stâlpului, iar o îngroșare cel puțin cât fața de sus a capitelului. Un stâlp cu profil dintr-o bibliotecă nu le primește.
+
+![Tipuri structurale: un tip de stâlp cu capitel evazat și îngroșare de placă](shots/column-capital-types.webp)
+
+Capul stâlpului rămâne unde era (sub planșeu): îngroșarea stă sub el, capitelul sub îngroșare, iar fusul se oprește sub ele. Toți stâlpii tipului urmează.
+
+- **Cantități.** Fusul păstrează cantitățile stâlpului; capitelul și îngroșarea se măsoară fiecare în *Lapin_ColumnHeadQuantities* (volum și dimensiuni).
+- **IFC.** Stâlpul rămâne un singur *IfcColumn* al cărui corp cuprinde fusul, capitelul și îngroșarea. Un stâlp importat al cărui corp e un fus cu un capitel în trepte și o îngroșare suprapuse ca extrudări intră ca stâlp nativ cu capul lui; unul evazat dintr-un alt program rămâne o referință.
+
+![Un stâlp cu capitel evazat și îngroșare de placă în 3D](shots/column-capital-3d.webp)
 
 ## Tipuri de grinzi ca buiandrugi
 

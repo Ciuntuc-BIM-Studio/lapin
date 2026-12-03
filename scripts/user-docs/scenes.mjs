@@ -6571,6 +6571,70 @@ export const scenes = [
     },
   },
   {
+    // Decision 1018: piles. A pile cap on 2 × 2 piles (the Pile cap tool's command), the piles carrying it; a bored pile type with a bell in Structure types.
+    id: 'structure-piles',
+    touches: ['core', 'structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const f = await t.storey('Foundations');
+      await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0 });
+      const plain = (await t.cmd('structure.createPileType', { name: 'Bored Ø600 L6', section: { kind: 'circle', width: 0.6, depth: 0.6 }, length: 6, predefinedType: 'BORED', construction: 'CAST_IN_PLACE' })).id;
+      await t.cmd('structure.createPileType', {
+        name: 'Bored Ø600 L10, bell Ø1200', section: { kind: 'circle', width: 0.6, depth: 0.6 }, length: 10, predefinedType: 'BORED', construction: 'CAST_IN_PLACE',
+        bell: { diameter: 1.2, height: 0.6, foot: 0.3 },
+      });
+      const cap = await t.cmd('structure.addPileCap', { storeyId: f, typeId: plain, x: 0, y: 0, columns: 2, rows: 2, depth: 0.8 });
+      t.expect((cap.piles ?? []).length === 4, `four piles under the cap (${(cap.piles ?? []).length})`);
+      const level = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('structure.pileLevel', { id }), cap.piles[0]);
+      t.expect(level?.rule === 'cap' && level?.cap?.id === cap.id, 'a pile carries its cap');
+      await t.wait(800);
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.35, distance: 16, target: { x: 0, y: 0, z: -4 } }, false));
+      await t.wait(1500);
+      await t.shot('pile-cap-3d', { of: 'canvas', pad: 0 });
+      // The pile type in Structure types → Piles, its bell, and the engine's preview.
+      await t.tool('structure.types');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('button[data-kind=pile]').click();
+      await dialog.locator('li.tree-item', { hasText: 'bell' }).first().click();
+      await t.wait(600);
+      t.expect(await dialog.locator('[data-testid=pile-fields]').count() === 1, 'the pile type shows its fields');
+      t.expect(await dialog.locator('input[data-field=pile-bell]').isChecked(), 'the type has its bell');
+      await t.wait(1500);
+      await tallShot(t, 'structure-types-piles', '.dialog', { pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
+    // Decision 1019: a column type with a flared capital and a drop panel, in 3D and in Structure types → Columns.
+    id: 'structure-column-capital',
+    touches: ['core', 'structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('structure.createColumnType', {
+        name: 'C40 flared, drop panel', section: { kind: 'rectangle', width: 0.4, depth: 0.4 },
+        capital: { shape: 'flared', length: 1.2, width: 1.2, height: 0.6 }, dropPanel: { length: 2.4, width: 2.4, thickness: 0.25 },
+      })).id;
+      await t.cmd('structure.addColumn', { storeyId: s, typeId: type, x: 0, y: 0 });
+      await t.wait(800);
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.3, distance: 7, target: { x: 0, y: 0, z: 1.6 } }, false));
+      await t.wait(1500);
+      await t.shot('column-capital-3d', { of: 'canvas', pad: 0 });
+      await t.tool('structure.types');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('li.tree-item', { hasText: 'C40 flared' }).first().click();
+      await t.wait(600);
+      t.expect(await dialog.locator('[data-testid=column-head]').count() === 1, 'the column type shows its capital and drop panel');
+      t.expect(await dialog.locator('select[data-field=column-capital]').inputValue() === 'flared', 'the capital is flared');
+      await t.wait(1500);
+      await tallShot(t, 'column-capital-types', '.dialog', { pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Decision 866 (forum topic 256, docs/plan-structural-usage.md): the Structural (load-bearing) tick in Properties, the Structure
     // tab's Structural wall and floor, and a Structure plan drawing what is not structural halftone.
     id: 'structural-usage',
