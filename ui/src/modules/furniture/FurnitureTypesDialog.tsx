@@ -23,7 +23,7 @@ import { ParamField } from './ParamField';
 import { saveTypeToLibrary } from './library';
 import { cutListRows, type CaseworkCatalog } from './casework';
 import {
-  CHOICE_LABELS, ROLE_FALLBACK, ROLE_LABELS, TYPE_CLASS, appliesTo, chooseType, kindOf, planBox, planPaths, sizeIndex, sizeLabel, sizeOf, specOf, useTypesDialog,
+  CHOICE_LABELS, PLAN_LEVELS, ROLE_FALLBACK, ROLE_LABELS, SIDES, TYPE_CLASS, appliesTo, chooseType, kindOf, planBox, planPaths, sizeIndex, sizeLabel, sizeOf, slotOf, slotPatch, specOf, useTypesDialog,
   type FurnitureKind, type FurnitureSpec, type KitchenLayout, type PreviewDto,
 } from './furniture';
 
@@ -51,7 +51,10 @@ function CutList({ p }: { p: PreviewDto }) {
   );
 }
 
-/** The engine's picture of a spec: the plan symbol above, the front below. */
+/** The sides a type's elevation symbols are set for (decision 1022). */
+const SIDE_LABELS: Record<string, string> = { front: 'Front elevation', side: 'Side elevation', back: 'Back elevation' };
+
+/** The engine's picture of a spec: the plan symbol above, the front below (its elevation symbol when it has one). */
 export function FurniturePreview({ kind, spec, length }: { kind: string; spec: FurnitureSpec; length?: number }) {
   const nodes = useSession((s) => s.nodes);
   const [p, setP] = useState<PreviewDto | null>(null);
@@ -64,10 +67,14 @@ export function FurniturePreview({ kind, spec, length }: { kind: string; spec: F
   if (!p) return <div className="furniture-preview muted small">…</div>;
   const [bx, by, bw, bh] = planBox(p);
   // A model's front is its triangles (decision 477): x, z of each.
-  const tris = p.elevation ?? [];
-  const ex = tris.flatMap((t) => [t.points[0], t.points[2], t.points[4]]), ez = tris.flatMap((t) => [t.points[1], t.points[3], t.points[5]]);
-  const fx0 = Math.min(...p.front.map((f) => f.x0), ...ex, -0.1) - 0.08, fx1 = Math.max(...p.front.map((f) => f.x1), ...ex, 0.1) + 0.08;
-  const fz1 = Math.max(...p.front.map((f) => f.z1), ...ez, 0.1) + 0.08;
+  // Its front elevation symbol (decision 1022), when it has one, is what elevations draw: shown in place of the body.
+  const sym = p.frontSymbol?.length ? p.frontSymbol : null;
+  const tris = sym ? [] : p.elevation ?? [];
+  const fronts = sym ? [] : p.front;
+  const sx = sym?.flatMap((s) => s.points.filter((_, i) => i % 2 === 0)) ?? [], sz = sym?.flatMap((s) => s.points.filter((_, i) => i % 2 === 1)) ?? [];
+  const ex = [...tris.flatMap((t) => [t.points[0], t.points[2], t.points[4]]), ...sx], ez = [...tris.flatMap((t) => [t.points[1], t.points[3], t.points[5]]), ...sz];
+  const fx0 = Math.min(...fronts.map((f) => f.x0), ...ex, -0.1) - 0.08, fx1 = Math.max(...fronts.map((f) => f.x1), ...ex, 0.1) + 0.08;
+  const fz1 = Math.max(...fronts.map((f) => f.z1), ...ez, 0.1) + 0.08;
   const stroke = Math.max(bw, bh) / 260;
   return (
     <div className="furniture-preview" data-testid="furniture-preview">
@@ -77,12 +84,17 @@ export function FurniturePreview({ kind, spec, length }: { kind: string; spec: F
         ))}
       </svg>
       <svg viewBox={`${fx0} ${-fz1} ${fx1 - fx0} ${fz1 + 0.04}`} className="furniture-front" role="img" aria-label="Front">
-        {p.front.map((f, i) => (
+        {fronts.map((f, i) => (
           <rect key={i} x={f.x0} y={-f.z1} width={f.x1 - f.x0} height={f.z1 - f.z0} fill={f.color} stroke="rgba(0,0,0,.35)" strokeWidth={(fx1 - fx0) / 500} />
         ))}
         {tris.map((t, i) => (
           <polygon key={`e${i}`} points={`${t.points[0]},${-t.points[1]} ${t.points[2]},${-t.points[3]} ${t.points[4]},${-t.points[5]}`} fill={t.color} stroke={t.color} strokeWidth={(fx1 - fx0) / 900} strokeLinejoin="round" />
         ))}
+        {sym?.map((s, i) => {
+          const pts = s.points.reduce<string[]>((a, v, k) => (k % 2 === 0 ? [...a, `${v},${-s.points[k + 1]}`] : a), []).join(' ');
+          return s.closed ? <polygon key={`s${i}`} points={pts} fill="none" stroke="currentColor" strokeWidth={(fx1 - fx0) / 400} data-testid="furniture-front-symbol" />
+            : <polyline key={`s${i}`} points={pts} fill="none" stroke="currentColor" strokeWidth={(fx1 - fx0) / 400} data-testid="furniture-front-symbol" />;
+        })}
         <line x1={fx0} x2={fx1} y1={0} y2={0} stroke="currentColor" strokeWidth={(fx1 - fx0) / 300} />
       </svg>
       <p className="muted small" data-no-i18n>{Math.round(p.width * 1000)} × {Math.round(p.depth * 1000)} × {Math.round(p.height * 1000)} mm</p>
@@ -232,6 +244,22 @@ export function FurnitureTypesDialog() {
                     {typeof spec.planFill === 'string' && <input type="color" data-field="furniture-plan-fill" value={spec.planFill} disabled={spec.planMask === false}
                       onChange={(e) => update({ planFill: e.target.value })} />}
                   </dd>
+                  {/* Its symbols by view (decision 1022): a plan symbol per level of development and its sides in elevations and sections. */}
+                  <dt className="section-dt">Symbols by view</dt><dd />
+                  {PLAN_LEVELS.map((lod) => (
+                    <div key={lod} style={{ display: 'contents' }}>
+                      <dt title="The symbol a plan at this level of development draws the piece with; none: the coarser level's, else the Plan symbol, else its body seen from above">{`Plan at LOD ${lod}`}</dt>
+                      <dd><SymbolPicker field={`furniture-plan-symbol-${lod}`} value={slotOf(spec, 'planSymbols', lod)} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
+                        noneLabel="From the coarser level" onChange={(id) => update(slotPatch('planSymbols', lod, id))} /></dd>
+                    </div>
+                  ))}
+                  {SIDES.map((side) => (
+                    <div key={side} style={{ display: 'contents' }}>
+                      <dt title="The symbol elevations and sections draw this side with, in place of its body; none: its body projected">{SIDE_LABELS[side]}</dt>
+                      <dd><SymbolPicker field={`furniture-elevation-symbol-${side}`} value={slotOf(spec, 'elevationSymbols', side)} list={symbols} category={kind.group === 'Sanitary' ? 'sanitary' : 'furniture'}
+                        noneLabel="Projected from the body" onChange={(id) => update(slotPatch('elevationSymbols', side, id))} /></dd>
+                    </div>
+                  ))}
                   <dt className="section-dt">Materials</dt><dd />
                   {rolesOf(spec, kind.roles, modelsCat?.models).map((role) => (
                     <div key={role} style={{ display: 'contents' }}>

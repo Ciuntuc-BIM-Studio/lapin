@@ -1460,7 +1460,7 @@ public sealed partial class Session
         // piece's mask (forum topic 294) is no line of its own: the engine's drawings use it.
         var plan = (g?.Plan ?? []).Where(i => i.In(ViewStyles.EntourageModes[0]) && i.Kind != PlanMasks.Kind).Select(i => new PlanItemDto(i.Kind, i.Closed, i.Points.SelectMany(v => new[] { v.X, v.Y }).ToArray(), null,
             i.MinDetail == PlanDetail.Coarse ? null : i.MinDetail, i.MaxDetail == PlanDetail.Fine ? null : i.MaxDetail, i.Style?.Pattern, i.Sub,
-            i.Paper is { } pa ? [pa.At.X, pa.At.Y, pa.Scale] : null)).ToList();
+            i.Paper is { } pa ? [pa.At.X, pa.At.Y, pa.Scale] : null, i.Lods is { } lr ? [lr.Min, lr.Max] : null)).ToList();
         var snaps = (g?.Snaps ?? []).SelectMany(v => new[] { v.X, v.Y }).ToArray();
         // Lines in space (CAD linework with heights): each polyline as segments.
         float[]? lines = null;

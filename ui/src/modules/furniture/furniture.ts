@@ -110,6 +110,8 @@ export interface PreviewDto {
   elevation?: { color: string; points: number[] }[];
   /** The roles the type's materials are asked for. */
   roles?: string[];
+  /** Its front as its elevation symbol draws it (decision 1022): strokes [x, y, …] metres from its foot's middle; null: its body. */
+  frontSymbol?: { closed: boolean; points: number[] }[] | null;
 }
 
 export function planPaths(p: PreviewDto): { d: string; kind: string }[] {
@@ -159,3 +161,28 @@ export const CHOICE_LABELS: Record<string, string> = {
 /** Whether a parameter applies to the type's layout (a parameter without layouts applies to all). */
 export const appliesTo = (p: KindParam, spec: FurnitureSpec, defaults: Record<string, unknown>): boolean =>
   !p.layouts || p.layouts.includes(String(spec.layout ?? defaults.layout ?? ''));
+
+/**
+ * A type's drawn representations (decision 1022, docs/plan-multiview-symbols.md): its plan symbol for each level of development
+ * and its elevation symbols by side, each slot a saved symbol's id. A view at a level draws that level's symbol, else the nearest
+ * coarser one set, else the single Plan symbol, else the body; a side with no symbol is drawn by the body.
+ */
+export const PLAN_LEVELS = ['100', '200', '300'] as const;
+export const SIDES = ['front', 'side', 'back'] as const;
+export type SlotKey = 'planSymbols' | 'elevationSymbols';
+
+/** The symbol a slot names, or null. */
+export function slotOf(spec: FurnitureSpec, key: SlotKey, slot: string): string | null {
+  const v = (spec[key] as Record<string, unknown> | undefined)?.[slot];
+  return typeof v === 'string' && v ? v : null;
+}
+
+/** The change a slot set or cleared sends (the engine merges the slots; null clears one). */
+export const slotPatch = (key: SlotKey, slot: string, id: string | null): Record<string, unknown> => ({ [key]: { [slot]: id } });
+
+/** The symbol a view at a level draws the plan by, as the engine picks it: the level's, else the nearest coarser, else the single one; null: the body. */
+export function planSymbolAt(spec: FurnitureSpec, lod: number): string | null {
+  for (let i = PLAN_LEVELS.length - 1; i >= 0; i--)
+    if (Number(PLAN_LEVELS[i]) <= Math.max(lod, 100) && slotOf(spec, 'planSymbols', PLAN_LEVELS[i])) return slotOf(spec, 'planSymbols', PLAN_LEVELS[i]);
+  return typeof spec.planSymbol === 'string' && spec.planSymbol ? spec.planSymbol : null;
+}

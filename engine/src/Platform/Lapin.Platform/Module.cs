@@ -548,6 +548,16 @@ public sealed record PlanItem(string Kind, bool Closed, IReadOnlyList<Vec2> Poin
     public bool In(string mode) => Mode == null || Mode == mode;
 
     /// <summary>
+    /// The levels of development (<see cref="PlanDetail.Lods"/>, inclusive) a view must draw at for the item to draw (decision 1022:
+    /// a furniture type's plan symbol for LOD 100, 200 or 300); null: every level. Judged against the view's level, never its scale,
+    /// besides <see cref="MinDetail"/> and <see cref="MaxDetail"/>.
+    /// </summary>
+    public (int Min, int Max)? Lods { get; init; }
+
+    /// <summary>Whether a view at level of development <paramref name="lod"/> draws it (<see cref="Lods"/>).</summary>
+    public bool AtLod(int lod) => Lods is not { } r || (lod >= r.Min && lod <= r.Max);
+
+    /// <summary>
     /// The heights (world metres, lowest and highest) of what the item stands for, when the plan should draw it by where it lies
     /// (an MEP run under the ceiling): wholly above a plan's cut it draws as overhead, wholly under the plan's level as beyond,
     /// both in <see cref="AboveStyle"/>; null: drawn as its kind says, wherever it is.
@@ -685,6 +695,45 @@ public sealed record ElementGeometry(IReadOnlyList<GeometryPart> Parts, IReadOnl
     /// export and every coloured view, keep this one.
     /// </summary>
     public bool VegetationShape { get; init; }
+
+    /// <summary>
+    /// What an elevation or a section draws of the element from each side instead of its body's edges (decision 1022: a furniture
+    /// type's elevation symbols); null: its body, from every side.
+    /// </summary>
+    public ElementElevations? Elevations { get; init; }
+}
+
+/// <summary>
+/// An element's drawn sides (decision 1022): the strokes an elevation or a section draws of it when it sees its front, its side
+/// or its back, in place of its body's edges. Each side's strokes are (across, up) metres from <see cref="Foot"/>, drawn as seen:
+/// the front's across runs along <see cref="X"/>, the back's against it, the side's along <see cref="Y"/> (towards its back, so a
+/// side is drawn as seen from its right, and mirrored from its left). A side with no strokes is drawn by the body.
+/// </summary>
+/// <param name="Foot">The middle of its footprint at its lowest (world metres).</param>
+/// <param name="X">Its local x in the plan (its width, to the right of one facing its front).</param>
+/// <param name="Y">Its local y in the plan (from its front to its back).</param>
+public sealed record ElementElevations(Vec3 Foot, Vec2 X, Vec2 Y,
+    IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke>? Front, IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke>? Side, IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke>? Back)
+{
+    /// <summary>
+    /// Which side a view looking along <paramref name="dir"/>, with <paramref name="right"/> to its right, sees (front, side or
+    /// back: the nearest of its four faces) and that side's strokes laid in the view: across scaled by how square the side stands
+    /// to the view, mirrored when seen against its axis. Null when the view looks down or up, or that side is drawn by the body.
+    /// </summary>
+    public (string Side, IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke> Strokes)? Seen(Vec3 dir, Vec3 right)
+    {
+        var d = new Vec2(dir.X, dir.Y);
+        if (d.Length < 0.2) return null;
+        var (dx, dy) = (Vec2.Dot(d, X), Vec2.Dot(d, Y));
+        // The front is seen looking along +y (from in front of it), the back along −y, a side along ±x.
+        var (side, strokes, axis) = Math.Abs(dy) >= Math.Abs(dx)
+            ? dy > 0 ? ("front", Front, X) : ("back", Back, -X)
+            : ("side", Side, Y);
+        if (strokes is not { Count: > 0 }) return null;
+        var k = axis.X * right.X + axis.Y * right.Y;
+        if (Math.Abs(k) < 1e-9) return null;
+        return (side, [.. strokes.Select(s => s with { Points = [.. s.Points.Select(p => new Vec2(p.X * k, p.Y))] })]);
+    }
 }
 
 /// <summary>

@@ -86,6 +86,8 @@ export function withOpacity(color: string, percent: number | null | undefined): 
 export interface DrawingDto {
   kind?: string;
   scale?: number;
+  /** The view's level of development (100…400): the plan items drawn only at some levels follow it (decision 1022). */
+  lod?: number;
   /** How lines end and meet (the project's standards): round, or square with mitred corners. */
   lineCap?: 'round' | 'square';
   units?: string;

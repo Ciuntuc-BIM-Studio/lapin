@@ -225,7 +225,7 @@ public sealed class FurnitureModule : ILapinModule
             return null;
         });
 
-        // What a spec looks like, for the types dialog: {kind, spec?, length?} → {plan: [{kind, closed, points}], front: [{role, color, x0, x1, z0, z1}], width, depth, height}.
+        // What a spec looks like, for the types dialog: {kind, spec?, length?, lod?} → {plan: [{kind, closed, points}], front: [{role, color, x0, x1, z0, z1}], width, depth, height}.
         r.Query("preview", (q, a) =>
         {
             var kind = FurnitureKinds.Find((string?)a["kind"]) ?? throw new CommandException("Which kind?");
@@ -238,11 +238,13 @@ public sealed class FurnitureModule : ILapinModule
             var length = Json.Number(a["length"]) ?? (s.Kind.Key == "kitchen" && s.List(KitchenUnits.BaseKey) is { Count: > 0 } ? Math.Max(s.W, KitchenUnits.RequiredLength(s)) : null);
             FurnitureBodies.Build(b, s, length);
             PlanSymbol(q.Model, b, s);
+            // The plan as a view at a level draws it (decision 1022): the level asked, else the view styles' 350.
+            var lod = PlanDetail.LodOf(a["lod"]) ?? PlanDetail.Lod350;
             var colors = FurnitureKinds.RoleOrder.ToDictionary(role => role, role => Materials.Find(q.Model, s.MaterialName(role))?.Str("color") ?? FurnitureKinds.RoleDefaults[role].Color);
             var handed = FurnitureBodies.Handed(s);
             return new JsonObject
             {
-                ["plan"] = new JsonArray([.. b.Plan.Where(i => i.Kind != PlanMasks.Kind).Select(i => (JsonNode)new JsonObject
+                ["plan"] = new JsonArray([.. b.Plan.Where(i => i.Kind != PlanMasks.Kind && i.AtLod(lod)).Select(i => (JsonNode)new JsonObject
                 {
                     ["kind"] = i.Kind, ["closed"] = i.Closed, ["points"] = new JsonArray([.. i.Points.SelectMany(p => new[] { (JsonNode)R(p.X), R(p.Y) })]),
                 })]),
@@ -267,6 +269,13 @@ public sealed class FurnitureModule : ILapinModule
                 // A model's body seen from the front (decision 477): its triangles far to near, each its role's colour shaded by how it faces.
                 ["elevation"] = Elevation(b, colors),
                 ["roles"] = new JsonArray([.. FurnitureModels.RolesOf(s).Select(x => (JsonNode)x)]),
+                // Its front as its elevation symbol draws it (decision 1022), [x, y, …] metres from its foot's middle; null: its body.
+                ["frontSymbol"] = TypeRepresentations.SideSymbol(s.Raw, "front", id => Symbols.DefOf(q.Model, id) != null) is { } fs
+                    ? new JsonArray([.. TypeRepresentations.Strokes(q.Model, fs).Select(st => (JsonNode)new JsonObject
+                    {
+                        ["closed"] = st.Closed, ["points"] = new JsonArray([.. st.Points.SelectMany(p => new[] { (JsonNode)R(p.X), R(p.Y) })]),
+                    })])
+                    : null,
             };
         });
     }
@@ -372,21 +381,42 @@ public sealed class FurnitureModule : ILapinModule
 
     /// <summary>
     /// A type's plan drawn by a symbol of the user's (<c>planSymbol</c>, docs/plan-user-extensibility.md §3.5): the symbol's lines in the
-    /// building's mm about the piece's middle, in place of the body seen from above; none named, or one gone, the plan stays.
+    /// building's mm about the piece's middle, in place of the body seen from above; none named, or one gone, the plan stays. With
+    /// symbols by level of development (<c>planSymbols</c>, decision 1022) each run of levels draws its own
+    /// (<see cref="TypeRepresentations.PlanBands"/>: the level's, else the nearest coarser, else the single one, else the body), its
+    /// items drawn only by a view at those levels (<see cref="PlanItem.Lods"/>).
     /// </summary>
     static void PlanSymbol(IModelView m, Builder b, Spec spec)
     {
-        if (spec.Str("planSymbol") is not { Length: > 0 } id || Symbols.DefOf(m, id) is not { } def) return;
-        var sd = SymbolRender.Render(m, def, Symbols.Resolver(m, def, null, null), 0.001);
-        var overhead = b.Plan.Any(p => p.Kind == "overhead") && b.Plan.All(p => p.Kind != "symbol");
-        b.Plan.RemoveAll(p => p.Kind is "symbol" or "overhead");
-        var kind = overhead ? "overhead" : "symbol";
-        foreach (var s in sd.Strokes)
+        var bands = TypeRepresentations.PlanBands(spec.Raw, id => Symbols.DefOf(m, id) != null);
+        var body = b.Plan.Where(p => p.Kind is "symbol" or "overhead").ToList();
+        var overhead = body.Any(p => p.Kind == "overhead") && body.All(p => p.Kind != "symbol");
+        if (bands.Count == 1)
         {
-            var pts = s.Pts.Select(p => (p.X * 0.001, p.Y * 0.001)).ToArray();
-            if (s.Closed) b.Loop(kind, pts); else b.Line(kind, pts);
+            if (bands[0].Symbol is { } only) { b.Plan.RemoveAll(p => p.Kind is "symbol" or "overhead"); Draw(only, null); }
+            return;
         }
-        foreach (var f in sd.Fills) foreach (var loop in f.Loops) b.Loop(kind, loop.Select(p => (p.X * 0.001, p.Y * 0.001)));
+        b.Plan.RemoveAll(p => p.Kind is "symbol" or "overhead");
+        foreach (var (min, max, symbol) in bands)
+        {
+            if (symbol == null) b.Plan.AddRange(body.Select(p => p with { Lods = (min, max) }));
+            else Draw(symbol, (min, max));
+        }
+
+        void Draw(string id, (int, int)? lods)
+        {
+            if (Symbols.DefOf(m, id) is not { } def) return;
+            var sd = SymbolRender.Render(m, def, Symbols.Resolver(m, def, null, null), 0.001);
+            var kind = overhead ? "overhead" : "symbol";
+            var from = b.Plan.Count;
+            foreach (var s in sd.Strokes)
+            {
+                var pts = s.Pts.Select(p => (p.X * 0.001, p.Y * 0.001)).ToArray();
+                if (s.Closed) b.Loop(kind, pts); else b.Line(kind, pts);
+            }
+            foreach (var f in sd.Fills) foreach (var loop in f.Loops) b.Loop(kind, loop.Select(p => (p.X * 0.001, p.Y * 0.001)));
+            if (lods != null) for (var i = from; i < b.Plan.Count; i++) b.Plan[i] = b.Plan[i] with { Lods = lods };
+        }
     }
 
     /// <summary>The type's own plan fill (forum topic 294): a colour #rrggbb, or none.</summary>
@@ -401,9 +431,20 @@ public sealed class FurnitureModule : ILapinModule
     /// </summary>
     static void PlanMask(Builder b, Spec spec)
     {
-        if (!spec.BoolOr(PlanMaskKey, true) || PlanMasks.Outline(b.Plan) is not { } outline) return;
+        if (!spec.BoolOr(PlanMaskKey, true)) return;
         var fill = spec.Str(PlanFillKey) is { Length: 7 } c && c[0] == '#' ? c : null;
-        b.Plan.Add(new PlanItem(PlanMasks.Kind, true, outline, Style: fill != null ? new Lapin.Drawing.LineStyleSpec(Color: fill) : null));
+        var style = fill != null ? new Lapin.Drawing.LineStyleSpec(Color: fill) : null;
+        // A plan drawn by level (decision 1022): each level's mask the outline of what it draws.
+        var bands = b.Plan.Select(p => p.Lods).OfType<(int, int)>().Distinct().ToList();
+        if (bands.Count == 0)
+        {
+            if (PlanMasks.Outline(b.Plan) is { } outline) b.Plan.Add(new PlanItem(PlanMasks.Kind, true, outline, Style: style));
+            return;
+        }
+        var items = b.Plan.ToList();
+        foreach (var band in bands)
+            if (PlanMasks.Outline([.. items.Where(p => p.Lods == null || p.Lods == band)]) is { } outline)
+                b.Plan.Add(new PlanItem(PlanMasks.Kind, true, outline, Style: style) { Lods = band });
     }
 
     public static ElementGeometry? Geometry(Entity e, IModelView m)
@@ -417,6 +458,8 @@ public sealed class FurnitureModule : ILapinModule
         FurnitureBodies.Build(b, spec, length);
         PlanSymbol(m, b, spec);
         PlanMask(b, spec);
+        // Its front, side and back as the type's symbols draw them in elevations and sections (decision 1022).
+        var elevations = TypeRepresentations.Elevations(m, spec.Raw, b.Foot, b.XAxis, b.YAxis);
         var parts = new List<GeometryPart>();
         foreach (var role in FurnitureKinds.RoleOrder)
         {
@@ -428,7 +471,7 @@ public sealed class FurnitureModule : ILapinModule
         if (parts.Count == 0) return new ElementGeometry([], b.Plan, [at], ["The piece has no body."]);
         var (w, d) = FurnitureBodies.Footprint(spec, length);
         Vec2[] snaps = [at, b.Q(-w / 2, -d / 2), b.Q(w / 2, -d / 2), b.Q(w / 2, d / 2), b.Q(-w / 2, d / 2), b.Q(0, -d / 2), b.Q(0, d / 2)];
-        return new ElementGeometry(parts, b.Plan, snaps, b.Warnings.Count > 0 ? b.Warnings : null);
+        return new ElementGeometry(parts, b.Plan, snaps, b.Warnings.Count > 0 ? b.Warnings : null) { Elevations = elevations };
     }
 
     /// <summary>Several solids as one part, as they are (they do not overlap much and are never merged).</summary>

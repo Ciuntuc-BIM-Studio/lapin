@@ -1170,7 +1170,7 @@
     {"name":"fields.values","module":"core","args":[{"name":"field","type":"str"},{"name":"filter"},{"name":"limit"},{"name":"max"}]},
     {"name":"furniture.libraryItem","module":"furniture","args":[{"name":"typeId","type":"str"}]},
     {"name":"furniture.models","module":"furniture","args":[]},
-    {"name":"furniture.preview","module":"furniture","args":[{"name":"kind","type":"str"},{"name":"spec","type":"dict"},{"name":"length","type":"float"}]},
+    {"name":"furniture.preview","module":"furniture","args":[{"name":"kind","type":"str"},{"name":"spec","type":"dict"},{"name":"length","type":"float"},{"name":"lod"}]},
     {"name":"graphs.evaluate","module":"graphs","args":[{"name":"values","type":"dict"},{"name":"storey","type":"str"},{"name":"graph","type":"dict"},{"name":"id","type":"str"}]},
     {"name":"graphs.get","module":"graphs","args":[{"name":"id","type":"str"}]},
     {"name":"graphs.list","module":"graphs","args":[]},

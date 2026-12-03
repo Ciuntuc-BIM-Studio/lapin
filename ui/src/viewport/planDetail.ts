@@ -10,7 +10,13 @@ export const COARSE = 0, MEDIUM = 1, FINE = 2;
 
 export const planDetail = (scale: number): number => (scale >= 1000 - 1e-9 ? COARSE : scale <= 200 + 1e-9 ? FINE : MEDIUM);
 
-export const shownAt = (it: PlanItemDto, detail: number): boolean => detail >= (it.minDetail ?? COARSE) && detail <= (it.maxDetail ?? FINE);
+/**
+ * Whether a plan draws an item: by its scale's level (minDetail, maxDetail) and, when the view's level of development is known, by
+ * the levels the item is drawn at (lods, inclusive: a furniture type's plan symbol per LOD, decision 1022).
+ */
+export const shownAt = (it: PlanItemDto, detail: number, lod?: number | null): boolean =>
+  detail >= (it.minDetail ?? COARSE) && detail <= (it.maxDetail ?? FINE)
+  && (lod == null || !it.lods || it.lods.length < 2 || (lod >= it.lods[0] && lod <= it.lods[1]));
 
 /**
  * A plan item as a plan at 1:scale draws it (the engine's PlanItem.OnPaper): one sized on paper (an MEP device's symbol, a

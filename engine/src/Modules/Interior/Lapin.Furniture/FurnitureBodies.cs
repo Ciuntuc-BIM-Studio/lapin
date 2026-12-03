@@ -33,6 +33,11 @@ public sealed class Builder(Vec2 at, double z, double rotationDeg, bool mirror)
     /// <summary>Whether it is built mirrored (its spans and plan turned over about its middle).</summary>
     public bool Mirrored => mirror;
 
+    /// <summary>Its local x in the plan (turned over when mirrored), its local y (front to back), its point at its foot (decision 1022).</summary>
+    public Vec2 XAxis => new Vec2(c, s) * (mirror ? -1 : 1);
+    public Vec2 YAxis => new(-s, c);
+    public Vec3 Foot => new(at.X, at.Y, z);
+
     double Mx(double x) => mirror ? -x : x;
     Vec3 W(double x, double y, double zz) => new(at.X + c * x - s * y, at.Y + s * x + c * y, z + zz);
     public Vec2 Q(double x, double y) { x = Mx(x); return new(at.X + c * x - s * y, at.Y + s * x + c * y); }

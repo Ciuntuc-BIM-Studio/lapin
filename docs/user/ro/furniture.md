@@ -206,11 +206,22 @@ Un model făcut de tine, cumpărat sau descărcat (o canapea dintr-un catalog, o
 
 ### Un simbol pentru plan
 
-Implicit, un plan desenează o piesă ca pe corpul ei văzut de sus. Un tip poate folosi în schimb un simbol al tău (vezi [Desen](drafting.md), Simboluri): în **Tipuri de mobilier**, **Simbol în plan** arată întâi simbolurile din categoria **Mobilier**, apoi pe celelalte; **Desenat de sus** se întoarce la corp. Simbolul e scalat la dimensiunea piesei, deci fiecare piesă a tipului urmează când tipul sau simbolul se schimbă. E pentru plan: secțiunile, fațadele și 3D arată în continuare modelul.
+Implicit, un plan desenează o piesă ca pe corpul ei văzut de sus. Un tip poate folosi în schimb un simbol al tău (vezi [Desen](drafting.md), Simboluri): în **Tipuri de mobilier**, **Simbol în plan** arată întâi simbolurile din categoria **Mobilier**, apoi pe celelalte; **Desenat de sus** se întoarce la corp. Simbolul e scalat la dimensiunea piesei, deci fiecare piesă a tipului urmează când tipul sau simbolul se schimbă. E pentru plan; **Simboluri pe vederi**, mai jos, dă și celorlalte niveluri și fațadelor simbolurile lor.
 
 ![Un tip dintr-un model propriu, cu simbolul lui în plan](shots/furniture-plan-symbol-field.webp)
 
 ![O canapea dintr-un model propriu, în plan, desenată de simbolul ei](shots/furniture-plan-symbol.webp)
+
+### Simboluri pe vederi
+
+Un singur tip poate ține toate desenele unui obiect: un contur simplu în planurile generale, unul detaliat în planurile de detaliu, linii curate în fațade și corpul lui în 3D. Desenează-le pe fiecare și păstrează-l cu **Salvează ca simbol…**: un simbol de plan cu punctul de inserție în mijlocul piesei, un simbol de fațadă cu punctul de inserție la mijlocul bazei piesei. Apoi alege-le în **Tipuri de mobilier**, la **Simboluri pe vederi**:
+
+- **Plan la LOD 100**, **Plan la LOD 200** și **Plan la LOD 300**: simbolul pe care îl desenează un plan la acel nivel de dezvoltare (Setările vederii sau Vizibilitate / Grafică → nivelul de dezvoltare). Un plan la LOD 350 sau 400 desenează simbolul de la LOD 300. Un nivel fără simbol ia simbolul nivelului mai grosier, apoi **Simbol în plan**, apoi corpul văzut de sus.
+- **Fațadă din față**, **Fațadă laterală** și **Fațadă din spate**: ce desenează fațadele și secțiunile în locul corpului, după latura pe care o văd. Simbolul lateral e desenat cum se vede din dreapta piesei și în oglindă din stânga ei. O latură fără simbol arată corpul proiectat, ca înainte.
+
+O secțiune al cărei plan trece prin piesă îi taie în continuare corpul. Vederile 3D și desenele de execuție arată corpul. Previzualizarea arată simbolul din față în locul feței corpului. Planșele și PDF-ul tipăresc ce arată fiecare vedere, iar fiecare piesă a tipului urmează o schimbare a lui. Un tip fără niciunul dintre ele se desenează ca înainte.
+
+![Simbolurile pe vederi ale unui tip de canapea: un contur pentru planurile la LOD 100 și fața ei pentru fațade](shots/furniture-symbols-by-view.webp)
 
 ### O mască sub piesă
 

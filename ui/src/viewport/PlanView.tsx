@@ -250,8 +250,10 @@ export function PlanView() {
   const detail = planDetail(drawing?.scale ?? 100);
   // What is sized on paper (an MEP device's symbol) at the plan's scale, as its drawing has it, so the selection and the picks lie on it.
   const paperScale = drawing?.scale ?? 100;
+  // A furniture type's plan symbol per level of development (decision 1022): the one the drawing's level draws.
+  const lod = drawing?.lod ?? null;
   const items = useMemo(() => [...render.values()].filter((r) => r.storeyId === storey?.id)
-    .map((r) => (r.plan.every((it) => shownAt(it, detail) && !it.paper) ? r : { ...r, plan: r.plan.filter((it) => shownAt(it, detail)).map((it) => onPaper(it, paperScale)) })), [render, storey?.id, detail, paperScale]);
+    .map((r) => (r.plan.every((it) => shownAt(it, detail, lod) && !it.paper) ? r : { ...r, plan: r.plan.filter((it) => shownAt(it, detail, lod)).map((it) => onPaper(it, paperScale)) })), [render, storey?.id, detail, lod, paperScale]);
   // What the snaps and the selection take: only the elements the view's drawing shows (forum #31, decisions 491 and 498), all
   // of them over modelling lines; a part of a whole drawn as one keeps its own lines (drilling into assemblies).
   const snapItems = useMemo(() => shownItems(items, drawing, shownWholeOf(relations, (id) => wholeOf(id, nodes, relations))), [items, drawing, nodes, relations]);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { appliesTo, furnitureGrips, planBox, planPaths, sizeIndex, sizeLabel, sizeOf, typesOfKind, type FurnitureKind, type KindParam, type KindSize, type PreviewDto } from './furniture';
+import { appliesTo, furnitureGrips, planBox, planPaths, planSymbolAt, sizeIndex, sizeLabel, sizeOf, slotOf, slotPatch, typesOfKind, type FurnitureKind, type KindParam, type KindSize, type PreviewDto } from './furniture';
 
 const node = (id: string, type: string, props: Record<string, unknown>, name = id): NodeDto => ({ id, type, name, props } as unknown as NodeDto);
 
@@ -70,5 +70,15 @@ describe('a sanitary kind’s common sizes (forum topic #245)', () => {
     expect(sizeIndex(sizes, { width: 0.36, depth: 0.54, height: 0.4, mount: 'wallHung' })).toBe(0);
     expect(sizeIndex(sizes, { width: 0.37, depth: 0.54, height: 0.4, mount: 'wallHung' })).toBe(-1);
     expect(sizeIndex(undefined, {})).toBe(-1);
+  });
+
+  it('picks a plan symbol per level as the engine does, and sends a slot set or cleared (decision 1022)', () => {
+    const spec = { planSymbol: 'C', planSymbols: { 100: 'A', 300: 'B' } };
+    expect([100, 200, 300, 350, 400].map((l) => planSymbolAt(spec, l))).toEqual(['A', 'A', 'B', 'B', 'B']);
+    expect([100, 200, 300].map((l) => planSymbolAt({ planSymbol: 'C', planSymbols: { 300: 'B' } }, l))).toEqual(['C', 'C', 'B']);
+    expect(planSymbolAt({}, 350)).toBeNull();
+    expect(slotOf({ elevationSymbols: { front: 'F' } }, 'elevationSymbols', 'front')).toBe('F');
+    expect(slotOf({ elevationSymbols: { front: '' } }, 'elevationSymbols', 'front')).toBeNull();
+    expect(slotPatch('planSymbols', '200', null)).toEqual({ planSymbols: { 200: null } });
   });
 });

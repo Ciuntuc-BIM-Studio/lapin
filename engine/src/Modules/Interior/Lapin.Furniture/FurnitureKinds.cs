@@ -297,6 +297,12 @@ public static class FurnitureKinds
                 if ((string?)v is { Length: > 0 } sym) spec[key] = sym.Trim(); else spec.Remove(key);
                 continue;
             }
+            // Its plan symbols by level of development and its elevation symbols by side (decision 1022): slots merged, null clears.
+            if (key is TypeRepresentations.PlanSymbolsKey or TypeRepresentations.ElevationSymbolsKey)
+            {
+                if (TypeRepresentations.MergeSlots(spec[key], v, key) is { } slots) spec[key] = slots; else spec.Remove(key);
+                continue;
+            }
             // Its plan mask and fill (forum topic 294): planMask false leaves what lies under its pieces drawn (null or true: masked);
             // planFill a colour #rrggbb drawn inside the mask, null, "" or "none" for none.
             if (key == FurnitureModule.PlanMaskKey)
@@ -380,6 +386,10 @@ public static class FurnitureKinds
 public sealed class Spec(JsonObject? o)
 {
     readonly JsonObject s = o ?? [];
+    /// <summary>The spec's own value (its kind's defaults not asked).</summary>
+    public JsonNode? this[string key] => s[key];
+    /// <summary>The spec as stored, for what reads it whole (its drawn representations, decision 1022).</summary>
+    public JsonObject Raw => s;
     public FurnitureKind Kind => FurnitureKinds.Find(s["kind"] is JsonValue k && k.TryGetValue<string>(out var key) ? key : null) ?? FurnitureKinds.All[0];
     public double W => Num("width", Kind.Width);
     public double D => Num("depth", Kind.Depth);

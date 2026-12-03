@@ -208,11 +208,22 @@ Back in **Furniture types**, the models are in the gallery after Lapin's, in the
 
 ### A symbol for the plan
 
-By default a plan draws a piece as its body seen from above. A type can use a symbol of yours instead (see [Drafting](drafting.md), Symbols): in **Furniture types**, **Plan symbol** lists the symbols of the **Furniture** category first, then the others; **Drawn from above** goes back to the body. The symbol is scaled to the piece's size, so every piece of the type follows when the type or the symbol changes. It is for the plan: sections, elevations and 3D still show the model.
+By default a plan draws a piece as its body seen from above. A type can use a symbol of yours instead (see [Drafting](drafting.md), Symbols): in **Furniture types**, **Plan symbol** lists the symbols of the **Furniture** category first, then the others; **Drawn from above** goes back to the body. The symbol is scaled to the piece's size, so every piece of the type follows when the type or the symbol changes. It is for the plan; **Symbols by view** below gives the other levels and the elevations theirs.
 
 ![A type of a model of your own with its plan symbol](shots/furniture-plan-symbol-field.webp)
 
 ![A sofa of a model of your own in plan, drawn by its symbol](shots/furniture-plan-symbol.webp)
+
+### Symbols by view
+
+One type can hold every drawing of an object: a simple outline in coarse plans, a detailed one in fine plans, clean linework in elevations, and its body in 3D. Draw each one and keep it with **Save as symbol…**: a plan symbol with its insertion point at the piece's middle, an elevation symbol with its insertion point at the middle of the piece's foot. Then set them in **Furniture types**, under **Symbols by view**:
+
+- **Plan at LOD 100**, **Plan at LOD 200** and **Plan at LOD 300**: the symbol a plan at that level of development draws (View settings or Visibility / Graphics → level of development). A plan at LOD 350 or 400 draws the LOD 300 symbol. A level with none set takes the coarser level's symbol, then the **Plan symbol**, then the body seen from above.
+- **Front elevation**, **Side elevation** and **Back elevation**: what elevations and sections draw in place of the body, by the side they see. The side symbol is drawn as seen from the piece's right, and mirrored from its left. A side with none set shows the body projected, as before.
+
+A section whose plane passes through the piece still cuts its body. 3D views and shop drawings show the body. The preview shows the front symbol in place of the body's front. Sheets and the PDF print what each view shows, and every piece of the type follows a change to it. A type with none of these set draws as before.
+
+![A sofa type's symbols by view: an outline for LOD 100 plans and its front for elevations](shots/furniture-symbols-by-view.webp)
 
 ### A mask under the piece
 

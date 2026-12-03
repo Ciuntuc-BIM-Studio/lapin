@@ -653,13 +653,20 @@ public static class Views
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
                     if (sh.Mode == null || sh.Mode == entourage) silhouettes.Add(new DrawSilhouette(sh, e.Id, e.Class, style.EntourageFill, thin));
+            // A type's drawn side (decision 1022: a furniture type's elevation symbol) in place of its body's edges, when the view
+            // sees that side and does not cut the body; its parts still size the view.
+            if (!bySilhouette && !plan && !stored && g.Elevations is { } elevations && DrawnSide(e, g, elevations) is { } drawnSide)
+            {
+                for (var i = parts.Count - 1; i >= 0 && parts[i].Element == e.Id; i--) parts[i] = parts[i] with { BySilhouette = true };
+                silhouettes?.Add(new DrawSilhouette(new Silhouette(elevations.Foot, drawnSide), e.Id, e.Class));
+            }
             var symbolsHere = spanned ? span!.PlanOn(m, e, planStorey!) ?? g.Plan : Spatial.StoreyOf(m, e.Id)?.Id is { } s && s == storey ? g.Plan : null;
             if (symbolsHere != null && !spanned && atCut.FirstOrDefault(x => x.Handles(e)) is { } hook && hook.PlanAt(m, e, planCut) is { } cutHere) symbolsHere = cutHere;
             if (symbolsHere != null && inView.Count > 0 && inView.FirstOrDefault(x => x.Handles(e)) is { } drawsIn) symbolsHere = drawsIn.PlanIn(m, view, e, symbolsHere);
             if (view.Str("kind") == "plan" && !stored && Generator.SymbolicInPlan.Contains(e.Class) && symbolsHere != null)
                 foreach (var item0 in symbolsHere)
                 {
-                    if (!item0.At(e.Class is IfcClass.Door or IfcClass.Window ? joinerySymbols : detail) || !item0.In(entourage)) continue;
+                    if (!item0.At(e.Class is IfcClass.Door or IfcClass.Window ? joinerySymbols : detail) || !item0.In(entourage) || !item0.AtLod(building)) continue;
                     var item = item0.OnPaper(paperScale);
                     // A drawn symbol's letter (an MEP symbol of the user's own): a text of the element's.
                     if (item.Kind == "text")
@@ -697,6 +704,22 @@ public static class Views
                 }
         }
         return (parts, symbols, fills, texts);
+
+        // The side of an element with drawn sides (decision 1022) an elevation or a section sees, laid in the view; null where its
+        // body draws: a 3D or an element view, a side it has no strokes for, or a body the view's plane cuts.
+        IReadOnlyList<SilhouetteStroke>? DrawnSide(Entity e, ElementGeometry g, ElementElevations ev)
+        {
+            if (view.Str("kind") is not ("elevation" or "section") || ElementViews.Is(view)) return null;
+            frame ??= StickFrame(q, view);
+            if (frame == null || ev.Seen(frame.Dir, frame.Right) is not { } seen) return null;
+            if (view.Str("kind") == "section" || view.NumOrNull("originX") != null)
+                foreach (var p in g.Parts)
+                    if (p.Bounds() is { } pb)
+                        foreach (var x in new[] { pb.Min.X, pb.Max.X })
+                            foreach (var y in new[] { pb.Min.Y, pb.Max.Y })
+                                if (Vec3.Dot(new Vec3(x, y, pb.Min.Z) - frame.Origin, frame.Dir) < -1e-6) return null;
+            return seen.Strokes;
+        }
 
         // A member's axis as the view sees it (its role worked out by the drawing: cut, seen or overhead); none when it is seen end
         // on (a column in plan, a beam across a section), its body drawing then.
@@ -1224,6 +1247,8 @@ public static class Views
             ["hiddenSubs"] = new JsonArray(hiddenSubs.Select(c => (JsonNode)c).ToArray()),
             ["kind"] = r.Kind,
             ["scale"] = r.Scale,
+            // Its level of development: the plan items drawn only at some levels (decision 1022) are picked and snapped to by it.
+            ["lod"] = ViewDetail.Of(q.Model, view),
             ["lineCap"] = book.LineCap,
             ["units"] = book.Units,
             ["pens"] = new JsonArray(r.Pens.Select(p => (JsonNode)p.ToJson()).ToArray()),

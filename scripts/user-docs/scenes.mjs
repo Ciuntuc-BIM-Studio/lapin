@@ -17812,6 +17812,28 @@ export const scenes = [
       await t.fit();
       await t.wait(1200);
       await t.shot('furniture-plan-symbol', { of: '[data-testid=plan]', pad: 0 });
+      // Symbols by view (decision 1022): a plain outline for plans at LOD 100 and the front drawn for elevations and sections.
+      const coarse = (await t.cmd('drafting.draw', { viewId: view, shapes: [
+        { type: 'line', a: [25, 20], b: [27.6, 20] }, { type: 'line', a: [27.6, 20], b: [27.6, 20.9] }, { type: 'line', a: [27.6, 20.9], b: [25, 20.9] }, { type: 'line', a: [25, 20.9], b: [25, 20] }] })).ids;
+      await t.cmd('drafting.toSymbol', { viewId: view, ids: coarse, base: [26.3, 20.45], name: 'Sofa plan LOD 100', category: 'Furniture', scale: 'model' });
+      const front = (await t.cmd('drafting.draw', { viewId: view, shapes: [
+        { type: 'line', a: [30, 20], b: [32.6, 20] }, { type: 'line', a: [32.6, 20], b: [32.6, 20.85] }, { type: 'line', a: [32.6, 20.85], b: [30, 20.85] }, { type: 'line', a: [30, 20.85], b: [30, 20] },
+        { type: 'line', a: [30.15, 20.42], b: [32.45, 20.42] }, { type: 'line', a: [30.15, 20.42], b: [30.15, 20.7] }, { type: 'line', a: [32.45, 20.42], b: [32.45, 20.7] }] })).ids;
+      await t.cmd('drafting.toSymbol', { viewId: view, ids: front, base: [31.3, 20], name: 'Sofa front', category: 'Furniture', scale: 'model' });
+      const syms = (await t.call('doc.query', { name: 'symbols.list', args: {} })).items;
+      const lod100 = syms.find((i) => i.name === 'Sofa plan LOD 100'), frontSym = syms.find((i) => i.name === 'Sofa front');
+      t.expect(lod100 && frontSym, 'the two symbols are saved');
+      await t.cmd('furniture.updateType', { id: type, spec: { planSymbols: { 100: lod100.id }, elevationSymbols: { front: frontSym.id } } });
+      await t.tool('furniture.types');
+      await t.wait(800);
+      await page.locator('.dialog [data-furniture-type]').filter({ hasText: 'Studio sofa 2600' }).first().click();
+      await t.wait(1500);
+      t.expect(await page.locator('.dialog [data-field=furniture-plan-symbol-100]').count() === 1, 'the type has a plan symbol per level');
+      t.expect(await page.locator('.dialog [data-field=furniture-elevation-symbol-front]').count() === 1, 'the type has its elevation symbols');
+      await page.locator('.dialog [data-field=furniture-elevation-symbol-back]').scrollIntoViewIfNeeded();
+      await t.shot('furniture-symbols-by-view', { of: '.dialog', pad: 0 });
+      await page.locator('.dialog button[title="Close"]').first().click();
+      await t.wait(300);
     },
   },
   {
