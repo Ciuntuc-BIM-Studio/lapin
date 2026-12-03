@@ -308,7 +308,8 @@ def _push(lapin, body, d, ifc_class, storey, name, gid, attrs, material, owner, 
     values = {**d, **(attrs or {})}
     name = name or _name_in(d)
     if gid and gid in lapin.model:
-        r = lapin.set_body(gid, body, **{k: v for k, v in options.items() if k in ("placement", "units")})
+        # Run again: the same element, its body and its values as the topology has them now (decision 1030).
+        r = lapin.set_body(gid, body, attrs=values or None, **{k: v for k, v in options.items() if k in ("placement", "units")})
         el = lapin.model.get(gid)
         if name and el is not None and el.name != name:
             lapin.execute("element.rename", {"id": gid, "name": name})

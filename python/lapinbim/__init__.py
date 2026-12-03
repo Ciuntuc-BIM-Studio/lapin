@@ -32,7 +32,7 @@ __all__ = [
     "connect", "engines", "client", "close", "call", "execute", "query", "undo", "redo", "save", "export_mesh", "info", "quantities",
     "snapshot", "state", "batch", "step", "selection", "on", "catalogue", "ns", "command", "ui", "UI",
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
-    "bodies", "from_topologic", "to_topologic", "topologic_adjacency",
+    "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
 ]
 
 _default: Lapin | None = None
@@ -114,6 +114,23 @@ def create_body(ifc_class: str, body: Any, **options: Any) -> Any:
     return client().create_body(ifc_class, body, **options)
 
 
+def room_adjacency(ids: Any = None, *, through: Any = None, max_gap: float = 1.0, min_area: float = 0.1,
+                   tolerance: float = 0.002) -> dict[str, list[dict]]:
+    """Each room's neighbours and the elements between them, worked out from the rooms' and the elements' exact faces
+    (``element.bodies``), without topologicpy (docs/python.md, *Rooms and their neighbours*).
+
+    ``{room GlobalId: [{"room": its neighbour's GlobalId, "through": [GlobalIds of the walls, slabs… between them],
+    "area": m² of the faces across from each other, "direction": "horizontal" | "up" | "down"}, …]}``, every room asked
+    for listed (an empty list: no neighbour). Two rooms are neighbours when a face of one looks at a face of the other,
+    parallel, at most ``max_gap`` apart (the thickest wall or floor counted), across at least ``min_area``; what stands
+    between them is what ``through`` names (default: walls, curtain walls, slabs, roofs and coverings) found there;
+    ``through`` empty: whatever element is there. Rooms that touch (a room divider) have nothing between them.
+
+    ``ids``: rooms, a storey (its rooms), or None (every room of the model).
+    """
+    return client().room_adjacency(ids, through=through, max_gap=max_gap, min_area=min_area, tolerance=tolerance)
+
+
 def set_body(id: Any, body: Any, **options: Any) -> Any:
     """A new body for an element made by ``create_body`` (``element.setBody``), its GlobalId kept."""
     return client().set_body(id, body, **options)
@@ -137,8 +154,8 @@ def from_topologic(topology: Any, ifc_class: str = "IfcBuildingElementProxy", *,
     - The topology's dictionary goes with the element as its ``attrs`` (``attrs`` given here win); its ``name`` key names
       the element when ``name`` is not given.
     - ``global_id`` naming an element the model has (made by an earlier run): its body is set again (``set_body``), its
-      GlobalId kept, renamed if ``name`` differs; ``attrs`` stay those it was made with. So a script run again updates
-      what it made instead of adding a copy.
+      GlobalId kept, renamed if ``name`` differs, its ``attrs`` set again from the dictionary (and ``attrs``). So a script
+      run again updates what it made instead of adding a copy.
 
     topologicpy is the user's own, imported only now; without it, ``ModuleNotFoundError`` says which Python runs and how
     to install it. Other options go to ``create_body`` (``placement``, ``units``, ``type``, ``predefined_type``…).

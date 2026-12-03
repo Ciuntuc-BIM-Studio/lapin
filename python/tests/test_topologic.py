@@ -280,6 +280,10 @@ class StandInTests(unittest.TestCase):
             r = T.from_topologic(l, Top("Cell", faces=box_faces(2)), global_id="0Lapin$Topologic0000001", name="Bigger box")
         kinds = [c[0] for c in l.calls]
         self.assertEqual(kinds, ["create", "set", "execute"])
+        self.assertEqual(l.calls[1][3]["attrs"], None)  # its dictionary (empty here) set again with the body (decision 1030)
+        with topologicpy():
+            T.from_topologic(l, Top("Cell", faces=box_faces(3), d={"zone": 5}), global_id="0Lapin$Topologic0000001", attrs={"by": "me"})
+        self.assertEqual(l.calls[-1][3]["attrs"], {"zone": 5, "by": "me"})
         self.assertEqual(l.calls[2], ("execute", "element.rename", {"id": "0Lapin$Topologic0000001", "name": "Bigger box"}))
         self.assertTrue(r["updated"])
 
@@ -343,9 +347,11 @@ ROUND_TRIP = textwrap.dedent('''
     assert abs(e.quantity("NetVolume") - 18.0) < 1e-6, e.quantity("NetVolume")
     assert e.name == "Prism" and e.attrs["externalAttrs"]["zone"] == 7, (e.name, e.attrs)
     q = Cell.Prism(origin=Vertex.ByCoordinates(5, 5, 1.5), width=2, length=4, height=3)
+    q = Topology.SetDictionary(q, Dictionary.ByKeysValues(["zone"], [8]))
     r2 = lapin.from_topologic(q, global_id=gid, name="Prism")
     assert r2.updated and len([x for x in lapin.model.of("IfcBuildingElementProxy")]) == 1
     assert abs(lapin.model[gid].quantity("NetVolume") - 24.0) < 1e-6
+    assert lapin.model[gid].attrs["externalAttrs"] == {"zone": 8}, lapin.model[gid].attrs  # its values set again too
 
     # Rooms between walls: two rooms 4 x 4 m with a wall between them, as Cells, then a CellComplex and its adjacency.
     with lapin.batch("Walls"):
@@ -401,6 +407,7 @@ class RealTopologicTests(unittest.TestCase):
             self.assertIn("Room 1", lines["Room 2"])
             self.assertIn("Room 3", lines["Room 2"])
             self.assertIn("Updated the topologicpy L", r.stdout)
+            self.assertIn("In topologicpy: a CellComplex of 9 cells", r.stdout)
             made = l.model.of("IfcBuildingElementProxy")
             self.assertEqual(len(made), 1)
             self.assertAlmostEqual(made[0].quantity("NetVolume"), 10.0, places=6)

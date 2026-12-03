@@ -438,14 +438,17 @@ class Lapin:
                 a[key] = value
         return self.execute("element.createBody", a)
 
-    def set_body(self, id: str | Element, body: Any, *, placement: Any = None, units: str | None = None) -> Any:
+    def set_body(self, id: str | Element, body: Any, *, placement: Any = None, units: str | None = None, attrs: Any = ...) -> Any:
         """A new body for an element made by ``create_body`` (``element.setBody``): one undo step, its GlobalId kept;
-        without ``placement`` it stays where it stood."""
+        without ``placement`` it stays where it stood. ``attrs``: the program's own values set again with it (a dict
+        replaces them, ``None`` takes them off; not given, they stay)."""
         a: dict[str, Any] = {"id": id, "body": body}
         if placement is not None:
             a["placement"] = placement
         if units is not None:
             a["units"] = units
+        if attrs is not ...:
+            a["attrs"] = attrs
         return self.execute("element.setBody", a)
 
     # ------------------------------------------------------------------ topologicpy (the user's own; docs/python.md)
@@ -471,6 +474,12 @@ class Lapin:
         from ._topologic import to_topologic
 
         return to_topologic(self, ids, kind, **options)
+
+    def room_adjacency(self, ids: Any = None, **options: Any) -> dict:
+        """Each room's neighbours and what is between them, from the rooms' exact faces: see ``lapinbim.room_adjacency``."""
+        from ._adjacency import room_adjacency
+
+        return room_adjacency(self, ids, **options)
 
     def snapshot(self) -> Obj:
         """The whole model as the engine sends it to a window (``doc.snapshot``): nodes, relations, render, state.

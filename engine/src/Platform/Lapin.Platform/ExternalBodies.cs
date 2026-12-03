@@ -118,6 +118,13 @@ public static class ExternalBodies
         attrs.Remove(StoredBodies.Key);
         attrs[StoredBodies.BodyOf] = sharedId;
         attrs[StoredBodies.XfKey] = StoredBodies.WriteXf(xf);
+        // The program's own values set again with its body (a script run again, decision 1030): an object replaces them, null takes them off.
+        if (a.ContainsKey("attrs"))
+        {
+            if (a["attrs"] is JsonObject extra) attrs[ExtraKey] = extra.DeepClone();
+            else if (a["attrs"] == null) attrs.Remove(ExtraKey);
+            else throw new CommandException("attrs is an object of the program's own values, or null to take them off.");
+        }
         ctx.Replace(e.With(attrs: attrs));
         // The body it had goes when no element uses it any more (as element.delete leaves none behind).
         if (old != null && old != sharedId && !ctx.Model.Entities.Any(x => x.Str(StoredBodies.BodyOf) == old)) ctx.Remove(old);

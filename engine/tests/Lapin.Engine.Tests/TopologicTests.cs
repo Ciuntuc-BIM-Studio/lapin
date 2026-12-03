@@ -72,6 +72,32 @@ public sealed class TopologicTests : IDisposable
         Assert.Throws<CommandException>(() => f.Session.Query("element.bodies", new JsonObject()));
     }
 
+    [Fact]
+    public void Set_body_sets_the_programs_values_with_the_body_in_one_undo_step()
+    {
+        var f = new Fixture();
+        JsonObject Box(double a) => new()
+        {
+            ["faces"] = new JsonArray(
+                Ring([0, 0, 0], [0, 1, 0], [a, 1, 0], [a, 0, 0]), Ring([0, 0, 1], [a, 0, 1], [a, 1, 1], [0, 1, 1]),
+                Ring([0, 0, 0], [a, 0, 0], [a, 0, 1], [0, 0, 1]), Ring([a, 0, 0], [a, 1, 0], [a, 1, 1], [a, 0, 1]),
+                Ring([a, 1, 0], [0, 1, 0], [0, 1, 1], [a, 1, 1]), Ring([0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1])),
+        };
+        static JsonObject Ring(params double[][] pts) => new() { ["outer"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(p[0], p[1], p[2]))]) };
+        var id = (string)f.Run("element.createBody", new JsonObject { ["ifcClass"] = "IfcMember", ["body"] = Box(1), ["attrs"] = new JsonObject { ["zone"] = 1 } })!["id"]!;
+        JsonNode? Extra() => f.Model.Get(id)!.Attrs[ExternalBodies.ExtraKey];
+
+        f.Run("element.setBody", new JsonObject { ["id"] = id, ["body"] = Box(2) });
+        Assert.Equal(1, (int)Extra()!["zone"]!);
+        f.Run("element.setBody", new JsonObject { ["id"] = id, ["body"] = Box(3), ["attrs"] = new JsonObject { ["zone"] = 2 } });
+        Assert.Equal(2, (int)Extra()!["zone"]!);
+        f.Session.Undo();
+        Assert.Equal(1, (int)Extra()!["zone"]!);
+        f.Run("element.setBody", new JsonObject { ["id"] = id, ["body"] = Box(1), ["attrs"] = null });
+        Assert.Null(Extra());
+        Assert.ThrowsAny<Exception>(() => f.Run("element.setBody", new JsonObject { ["id"] = id, ["body"] = Box(1), ["attrs"] = 5 }));
+    }
+
     static void Touch(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
