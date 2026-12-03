@@ -96,7 +96,8 @@ public static partial class SketchConstraints
                 if (part == "end" && !p.Closed) return (RefKind.Point, $"vertex:{n - 1}");
                 if (part == "whole") return (RefKind.Shape, "whole");
                 if (Index("vertex:") is { } v && v < n) return (RefKind.Point, $"vertex:{v}");
-                if (Index("edge:") is { } e && e < edges) return (RefKind.Line, $"edge:{e}");
+                // An arc side is a curve (decision 998, stage 3): tangent, radius, diameter, equal and point on take it.
+                if (Index("edge:") is { } e && e < edges) return (ArcSide(p, e) != null ? RefKind.Curve : RefKind.Line, $"edge:{e}");
                 return null;
             }
             case Circle:
@@ -117,6 +118,20 @@ public static partial class SketchConstraints
         (Arc a, "center") => a.C,
         (Circle c, "center") => c.C,
         (Polyline p, _) when part.StartsWith("vertex:", StringComparison.Ordinal) && int.TryParse(part[7..], out var i) && i >= 0 && i < p.Pts.Count => p.Pts[i],
+        // An arc side's centre (the solver's point for it).
+        (Polyline p, _) when part.StartsWith("center:", StringComparison.Ordinal) && int.TryParse(part[7..], out var i) && ArcSide(p, i) is { } a => a.C,
+        _ => null,
+    };
+
+    /// <summary>A polyline's side i as the anticlockwise arc it is when it is bent; null when straight or no such side.</summary>
+    public static Arc? ArcSide(Polyline p, int i) =>
+        i >= 0 && i < p.SideCount && Math.Abs(p.BulgeOf(i)) > Bulge.Straight && (p.Side(i).B - p.Side(i).A).Length > 1e-15 ? Bulge.ArcShape(p.Side(i).A, p.Side(i).B, p.BulgeOf(i)) : null;
+
+    /// <summary>A curve part: a circle, an arc, or a polyline's arc side.</summary>
+    static Shape? CurveOf(Shape s, string part) => (s, part) switch
+    {
+        (Circle or Arc, "whole") => s,
+        (Polyline p, _) when part.StartsWith("edge:", StringComparison.Ordinal) && int.TryParse(part[5..], out var i) => ArcSide(p, i),
         _ => null,
     };
 
@@ -125,7 +140,7 @@ public static partial class SketchConstraints
     {
         (Line l, "whole") => (l.A, l.B),
         (Polyline p, _) when part.StartsWith("edge:", StringComparison.Ordinal) && int.TryParse(part[5..], out var i) && i >= 0 && i < (p.Closed ? p.Pts.Count : p.Pts.Count - 1)
-            => (p.Pts[i], p.Pts[(i + 1) % p.Pts.Count]),
+            && Math.Abs(p.BulgeOf(i)) <= Bulge.Straight => (p.Pts[i], p.Pts[(i + 1) % p.Pts.Count]),
         _ => null,
     };
 
@@ -143,7 +158,7 @@ public static partial class SketchConstraints
     static IEnumerable<string> EdgeParts(Shape s) => s switch
     {
         Line => ["whole"],
-        Polyline p => Enumerable.Range(0, p.Closed ? p.Pts.Count : p.Pts.Count - 1).Select(i => $"edge:{i}"),
+        Polyline p => Enumerable.Range(0, p.Closed ? p.Pts.Count : p.Pts.Count - 1).Where(i => Math.Abs(p.BulgeOf(i)) <= Bulge.Straight).Select(i => $"edge:{i}"),
         _ => [],
     };
 
@@ -358,7 +373,7 @@ public static partial class SketchConstraints
                 if (PointOf(s, part) is { } p) r["at"] = J(p);
                 else if (SegmentOf(s, part) is (var a, var b)) { r["a"] = J(a); r["b"] = J(b); }
                 else if (part == "whole" && s is Circle ci) { r["c"] = J(ci.C); r["r"] = ci.R; }
-                else if (part == "whole" && s is Arc ar) { r["c"] = J(ar.C); r["r"] = ar.R; r["start"] = J(ar.At(ar.Start)); r["end"] = J(ar.At(ar.End)); }
+                else if (CurveOf(s, part) is Arc ar) { r["c"] = J(ar.C); r["r"] = ar.R; r["start"] = J(ar.At(ar.Start)); r["end"] = J(ar.At(ar.End)); }
                 else if (part == "whole" && s is Polyline pl) r["pts"] = new JsonArray(pl.Pts.Select(q => (JsonNode)J(q)).ToArray());
             }
             else r["missing"] = true;
@@ -415,7 +430,7 @@ public static partial class SketchConstraints
                 return null;
             case "radius" or "diameter":
             {
-                var r = shapes[0].S switch { Circle ci => ci.R, Arc ar => ar.R, _ => double.NaN };
+                var r = CurveOf(shapes[0].S, shapes[0].Part) switch { Circle ci => ci.R, Arc ar => ar.R, _ => double.NaN };
                 return double.IsNaN(r) ? null : (string?)c["kind"] == "diameter" ? 2 * r : r;
             }
             case "angle":

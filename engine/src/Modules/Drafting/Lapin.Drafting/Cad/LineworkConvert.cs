@@ -23,8 +23,15 @@ public static class LineworkConvert
         switch (Drafts.ShapeOf(e))
         {
             case Line l: return new(e.Id, "line", l.ToJson(), [l.A, l.B], false, layer, Heights: Heights(2));
-            // Arc sides as their points by the one rule for curves (forum topic 344): a converter reads the outline as drawn.
-            case Polyline { HasArcs: true } bp: return new(e.Id, "polyline", bp.ToJson(), bp.Flat().Pts, bp.Closed, layer);
+            // Arc sides (forum topic 344, decision 998): its chords by the one rule for a converter that takes points, and its
+            // vertices with each side's rise for one that makes arcs (floors, ceilings, rooms, openings, railings, curtain walls;
+            // walls read the bulges themselves).
+            case Polyline { HasArcs: true } bp:
+                return new(e.Id, "polyline", bp.ToJson(), bp.Flat().Pts, bp.Closed, layer)
+                {
+                    ArcCorners = bp.Pts,
+                    ArcRises = [.. Enumerable.Range(0, bp.Pts.Count).Select(i => i < bp.SideCount ? -bp.BulgeOf(i) * (bp.Side(i).B - bp.Side(i).A).Length / 2 : 0)],
+                };
             case Polyline p: return new(e.Id, "polyline", p.ToJson(), p.Pts, p.Closed && p.Pts.Count >= 3, layer, Heights: Heights(p.Pts.Count));
             case Circle c:
             {

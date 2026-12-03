@@ -70,7 +70,22 @@ public static partial class SketchConstraints
                 {
                     for (var i = 0; i < pl.Pts.Count; i++) P(pl.Pts[i], $"vertex:{i}");
                     var n = pl.Pts.Count;
-                    for (var i = 0; i < (pl.Closed ? n : n - 1); i++) E(new SketchLine(first + i, first + (i + 1) % n), $"edge:{i}");
+                    // An arc side (decision 998, stage 3): a centre point after the vertices and a solver arc, counter-clockwise (its
+                    // ends taken the other way for a side bending clockwise), so tangent, radius and the rest hold on it.
+                    var centres = new Dictionary<int, int>();
+                    for (var i = 0; i < pl.SideCount; i++)
+                        if (ArcSide(pl, i) is { } arc) { centres[i] = Points.Count; P(arc.C, $"center:{i}"); }
+                    for (var i = 0; i < pl.SideCount; i++)
+                    {
+                        var (a, b) = (first + i, first + (i + 1) % n);
+                        if (centres.TryGetValue(i, out var c))
+                        {
+                            var bent = Bulge.Arc(pl.Pts[i], pl.Pts[(i + 1) % n], pl.BulgeOf(i));
+                            var r = now is Polyline np && np.Pts.Count == n && ArcSide(np, i) is { } na ? na.R : bent.R;
+                            E(bent.Sweep >= 0 ? new SketchArc(c, a, b, r) : new SketchArc(c, b, a, r), $"edge:{i}");
+                        }
+                        else E(new SketchLine(a, b), $"edge:{i}");
+                    }
                     break;
                 }
                 case Circle c:
@@ -96,7 +111,8 @@ public static partial class SketchConstraints
     static bool Pairs(Shape a, Shape b) => (a, b) switch
     {
         (Line, Line) or (Circle, Circle) or (Arc, Arc) => true,
-        (Polyline p, Polyline q) => p.Closed == q.Closed && p.Pts.Count == q.Pts.Count,
+        (Polyline p, Polyline q) => p.Closed == q.Closed && p.Pts.Count == q.Pts.Count
+            && Enumerable.Range(0, p.SideCount).All(i => (Math.Abs(p.BulgeOf(i)) > Bulge.Straight) == (Math.Abs(q.BulgeOf(i)) > Bulge.Straight)),
         _ => false,
     };
 
@@ -224,7 +240,8 @@ public static partial class SketchConstraints
     {
         Line when part is "start" or "end" => 'L',
         Arc when part is "start" or "end" => 'C',
-        Polyline { Closed: false } p when part == "vertex:0" || part == $"vertex:{p.Pts.Count - 1}" => 'L',
+        Polyline { Closed: false } p when part == "vertex:0" => Math.Abs(p.BulgeOf(0)) > Bulge.Straight ? 'C' : 'L',
+        Polyline { Closed: false } p when part == $"vertex:{p.Pts.Count - 1}" => Math.Abs(p.BulgeOf(p.Pts.Count - 2)) > Bulge.Straight ? 'C' : 'L',
         _ => null,
     };
 
@@ -263,7 +280,24 @@ public static partial class SketchConstraints
         switch (s.Now[id])
         {
             case Line: return new Line(P(0), P(1));
-            case Polyline pl: return new Polyline(Enumerable.Range(0, count).Select(P).ToList(), pl.Closed, pl.Bulges);
+            case Polyline pl:
+            {
+                var n = pl.Pts.Count;
+                var pts = Enumerable.Range(0, n).Select(P).ToList();
+                if (!pl.HasArcs) return new Polyline(pts, pl.Closed);
+                // Each arc side's bulge from where the solve left its centre and ends, turning the way it turned.
+                var bulges = Enumerable.Range(0, n).Select(pl.BulgeOf).ToList();
+                var k = n;
+                for (var i = 0; i < pl.SideCount; i++)
+                {
+                    if (Math.Abs(bulges[i]) <= Bulge.Straight) continue;
+                    var c = P(k++);
+                    var (a, b) = (pts[i], pts[(i + 1) % n]);
+                    var (aa, ab) = (Math.Atan2(a.Y - c.Y, a.X - c.X), Math.Atan2(b.Y - c.Y, b.X - c.X));
+                    bulges[i] = bulges[i] > 0 ? Bulge.Of(Geo.Sweep(aa, ab)) : -Bulge.Of(Geo.Sweep(ab, aa));
+                }
+                return new Polyline(pts, pl.Closed, bulges);
+            }
             case Circle: return new Circle(P(0), r.Radii[e0]);
             case Arc was:
             {
@@ -283,7 +317,8 @@ public static partial class SketchConstraints
         return (a, b) switch
         {
             (Line x, Line y) => Far(x.A, y.A) || Far(x.B, y.B),
-            (Polyline x, Polyline y) => x.Pts.Count != y.Pts.Count || x.Pts.Zip(y.Pts).Any(z => Far(z.First, z.Second)),
+            (Polyline x, Polyline y) => x.Pts.Count != y.Pts.Count || x.Pts.Zip(y.Pts).Any(z => Far(z.First, z.Second))
+                || Enumerable.Range(0, x.Pts.Count).Any(i => Math.Abs(x.BulgeOf(i) - y.BulgeOf(i)) > 1e-9),
             (Circle x, Circle y) => Far(x.C, y.C) || Math.Abs(x.R - y.R) > 1e-9,
             (Arc x, Arc y) => Far(x.C, y.C) || Math.Abs(x.R - y.R) > 1e-9 || Far(x.At(x.Start), y.At(y.Start)) || Far(x.At(x.End), y.At(y.End)),
             _ => true,

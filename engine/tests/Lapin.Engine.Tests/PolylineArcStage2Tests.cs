@@ -197,7 +197,7 @@ public class PolylineArcStage2Tests
     }
 
     [Fact]
-    public void Fillet_refuses_sides_of_one_polyline_that_do_not_meet_and_chamfer_refuses_arcs()
+    public void Fillet_refuses_sides_of_one_polyline_that_do_not_meet_and_chamfer_too_long_for_an_arc()
     {
         var f = F();
         var plan = Plan(f);
@@ -205,8 +205,9 @@ public class PolylineArcStage2Tests
         var e = Assert.Throws<CommandException>(() => f.Run("drafting.fillet", new JsonObject { ["a"] = id, ["atA"] = J(1, 0), ["b"] = id, ["atB"] = J(1, 2), ["radius"] = 0.2 }));
         Assert.Contains("meet", e.Message);
         var bent = Draw(f, plan, Pl(false, [0, 1], (5, 2), (1, 2), (-1, 2)))[0];
-        e = Assert.Throws<CommandException>(() => f.Run("drafting.chamfer", new JsonObject { ["a"] = bent, ["atA"] = J(3, 2), ["b"] = bent, ["atB"] = J(0, 3), ["d1"] = 0.2 }));
-        Assert.Contains("straight", e.Message);
+        // Stage 3 chamfers along arc sides; past the arc's length it is refused.
+        e = Assert.Throws<CommandException>(() => f.Run("drafting.chamfer", new JsonObject { ["a"] = bent, ["atA"] = J(3, 2), ["b"] = bent, ["atB"] = J(0, 3), ["d1"] = 0.2, ["d2"] = 3.5 }));
+        Assert.Contains("too short", e.Message);
     }
 
     [Fact]

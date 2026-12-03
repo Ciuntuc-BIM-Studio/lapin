@@ -131,19 +131,26 @@ public static class Corners
         var (s2, fix2) = Piece(sb, pb);
         Vec2 t1, t2;
         Vec2? o = null;
-        if (chamfer)
+        var crossing = PathEdits.Cross(s1, s2).OrderBy(x => (x - pa).Length + (x - pb).Length).Cast<Vec2?>().FirstOrDefault();
+        Moved? e1 = null, e2 = null;
+        if (chamfer && (s1.IsCircle || s2.IsCircle))
         {
-            if (s1.IsCircle || s2.IsCircle) throw new CommandException("Chamfer joins straight lines and sides; fillet rounds arcs.");
-            (t1, t2) = ChamferPoints(s1, pa, s2, pb, d1, d2) ?? throw new CommandException("The lines are parallel, or too short for that chamfer.");
+            // An arc chamfered (decision 998, stage 3): each distance measured along the piece from where the two meet, round its circle.
+            var x = crossing ?? throw new CommandException("The two do not meet: there is no corner to chamfer.");
+            e1 = fix1(x, x) ?? throw new CommandException("The first shape is too short for that corner.");
+            e2 = fix2(x, x) ?? throw new CommandException("The second shape is too short for that corner.");
+            t1 = Back(e1.End, x, d1) ?? throw new CommandException("Too short for that chamfer.");
+            t2 = Back(e2.End, x, d2) ?? throw new CommandException("Too short for that chamfer.");
         }
+        else if (chamfer)
+            (t1, t2) = ChamferPoints(s1, pa, s2, pb, d1, d2) ?? throw new CommandException("The lines are parallel, or too short for that chamfer.");
         else
         {
             var k = Touch(s1, pa, s2, pb, r) ?? throw new CommandException("No circle of that radius touches both on the sides picked.");
             (t1, t2, o) = (k.T1, k.T2, k.O);
         }
-        var crossing = PathEdits.Cross(s1, s2).OrderBy(x => (x - pa).Length + (x - pb).Length).Cast<Vec2?>().FirstOrDefault();
-        var e1 = fix1(t1, crossing) ?? throw new CommandException("The first shape is too short for that corner.");
-        var e2 = fix2(t2, crossing) ?? throw new CommandException("The second shape is too short for that corner.");
+        e1 ??= fix1(t1, crossing) ?? throw new CommandException("The first shape is too short for that corner.");
+        e2 ??= fix2(t2, crossing) ?? throw new CommandException("The second shape is too short for that corner.");
         if (!Ahead(e1.End, t1) || !Ahead(e2.End, t2)) throw new CommandException(chamfer ? "Too short for that chamfer." : "Too short for that radius.");
         Drafts.Set(ctx, ea, e1.Make(t1));
         Drafts.Set(ctx, eb, e2.Make(t2));
@@ -270,9 +277,10 @@ public static class Corners
         double between = 0;
         if (chamfer)
         {
-            if (s1.IsCircle || s2.IsCircle) throw new CommandException("Chamfer joins straight sides; fillet rounds arc sides.");
+            // Each distance back along its side from the corner: round an arc side's circle (decision 998, stage 3).
             var x = p.Pts[v];
-            (t1, t2) = (x + Geo.Norm(ai - x) * di, x + Geo.Norm(bj - x) * dj);
+            t1 = Back(e1, x, di) ?? throw new CommandException("The sides are too short for that chamfer.");
+            t2 = Back(e2, x, dj) ?? throw new CommandException("The sides are too short for that chamfer.");
         }
         else
         {
@@ -311,5 +319,115 @@ public static class Corners
         }
         Drafts.Set(ctx, e, new Polyline(outPts, p.Closed, outB));
         return null;
+    }
+
+    /// <summary>
+    /// The point <paramref name="d"/> back from the corner <paramref name="x"/> along a piece, toward its end that stays: along a
+    /// straight one's line, round an arc's circle (its length, not its chord); null when the piece is shorter than that.
+    /// </summary>
+    static Vec2? Back(End e, Vec2 x, double d)
+    {
+        if (!e.Round) return x + Geo.Norm(e.Fixed - x) * d;
+        var (c, r) = (e.Support.P, e.Support.R);
+        if (d > Math.Abs(e.SweepTo(x)) * r + 1e-12) return null;
+        var a = Math.Atan2(x.Y - c.Y, x.X - c.X) - e.Sense * d / r;
+        return c + new Vec2(Math.Cos(a), Math.Sin(a)) * r;
+    }
+
+    /// <summary>Whether t lies on a piece between its end that stays and the corner x (not at the end that stays), so a cut there leaves some of it.</summary>
+    static bool Within(End e, Vec2 x, Vec2 t)
+    {
+        if (!e.Round)
+        {
+            var (along, full) = (Vec2.Dot(t - e.Fixed, x - e.Fixed), Vec2.Dot(x - e.Fixed, x - e.Fixed));
+            return along > Tiny && along <= full + 1e-12;
+        }
+        var (st, sx) = (Math.Abs(e.SweepTo(t)), Math.Abs(e.SweepTo(x)));
+        return st > Tiny && st <= sx + 1e-9;
+    }
+
+    /// <summary>The bulge of the part of a side's circle (its centre <paramref name="c"/>, turning <paramref name="sense"/>) from a to b; 0 for a straight side.</summary>
+    static double BulgeOn(Vec2 c, int sense, Vec2 a, Vec2 b)
+    {
+        if (sense == 0) return 0;
+        var (aa, ab) = (Math.Atan2(a.Y - c.Y, a.X - c.X), Math.Atan2(b.Y - c.Y, b.X - c.X));
+        return Bulge.Of(sense > 0 ? Geo.NormAngle(ab - aa) : -Geo.NormAngle(aa - ab));
+    }
+
+    /// <summary>
+    /// FILLET's (and CHAMFER's) Polyline option, as CAD's FILLET P (decision 998, stage 3): every corner of a polyline at once, an
+    /// arc side (or a straight one) put in at each, arc sides kept on their circles. Corners are taken in order on the polyline as
+    /// it is; one whose cut would reach past what a corner before it left of a side (too short for the radius or the distances)
+    /// is skipped and counted; corners where the sides already run on tangent are no corners. One undo step.
+    /// </summary>
+    public static JsonObject AllCorners(ICommandContext ctx, Entity e, Polyline p, bool chamfer, double r, double d1, double d2)
+    {
+        if (!chamfer && !(r > 1e-12)) throw new CommandException("Give a radius above nothing to fillet every corner of a polyline.");
+        if (chamfer && (!(d1 > 1e-12) || !(d2 > 1e-12))) throw new CommandException("Give distances above nothing to chamfer every corner of a polyline.");
+        var n = p.Pts.Count;
+        var sides = p.SideCount;
+        if (sides < 2) throw new CommandException("The polyline has no corner.");
+        var bulges = Enumerable.Range(0, n).Select(p.BulgeOf).ToList();
+        int Sense(int k) => Math.Abs(bulges[k]) <= Bulge.Straight ? 0 : Math.Sign(Bulge.Turn(bulges[k]));
+        var supports = Enumerable.Range(0, sides).Select(k => { var (a, b) = p.Side(k); return SupportOf(a, b, bulges[k]); }).ToList();
+        // Each side's ends once the corners are cut (null: as it was), and the side put in at each vertex (its bulge).
+        var from = new Vec2?[sides];
+        var to = new Vec2?[sides];
+        var put = new double?[n];
+        var (made, skipped) = (0, 0);
+        for (var v = p.Closed ? 0 : 1; v < (p.Closed ? n : n - 1); v++)
+        {
+            var (i, j) = ((v - 1 + n) % n, v);
+            var x = p.Pts[v];
+            var (ai, bj) = (p.Pts[i], p.Pts[(j + 1) % n]);
+            if ((x - ai).Length < Tiny || (bj - x).Length < Tiny) continue;
+            var e1 = new End(supports[i], from[i] ?? ai, x, Sense(i));
+            var e2 = new End(supports[j], to[j] ?? bj, x, -Sense(j));
+            // Sides running on tangent (a fillet already there) make no corner.
+            var (h1, h2) = (e1.Heading(x), -e2.Heading(x));
+            if (Math.Abs(Vec2.Cross(h1, h2)) < 1e-9 && Vec2.Dot(h1, h2) > 0) continue;
+            Vec2 t1, t2;
+            var between = 0.0;
+            if (chamfer)
+            {
+                if (Back(e1, x, d1) is not { } c1 || Back(e2, x, d2) is not { } c2) { skipped++; continue; }
+                (t1, t2) = (c1, c2);
+            }
+            else
+            {
+                var (pi, pj) = (Bulge.Middle(ai, x, bulges[i]), Bulge.Middle(x, bj, bulges[j]));
+                if (Touch(supports[i], pi, supports[j], pj, r) is not { } k) { skipped++; continue; }
+                (t1, t2) = (k.T1, k.T2);
+                if ((t2 - t1).Length > Tiny) between = Bulge.Of(FilletSweep(t1, t2, k.O, e1.Heading(t1)));
+            }
+            if (!Within(e1, x, t1) || !Within(e2, x, t2)) { skipped++; continue; }
+            (to[i], from[j], put[v]) = (t1, t2, between);
+            made++;
+        }
+        if (made == 0)
+            throw new CommandException(skipped == 0 ? "The polyline has no corner to round or cut."
+                : $"No corner was {(chamfer ? "chamfered" : "filleted")}: {skipped} {(skipped == 1 ? "is" : "are")} too short for {(chamfer ? "those distances" : "that radius")}.");
+        double SideBulge(int k)
+        {
+            var (a, b) = p.Side(k);
+            return Sense(k) == 0 ? 0 : BulgeOn(supports[k].P, Sense(k), from[k] ?? a, to[k] ?? b);
+        }
+        var pts = new List<Vec2>();
+        var nbs = new List<double>();
+        for (var v = 0; v < n; v++)
+        {
+            var side = v < sides ? SideBulge(v) : 0;
+            if (put[v] is { } bv)
+            {
+                var i = (v - 1 + n) % n;
+                pts.Add(to[i]!.Value); nbs.Add(bv);
+                if ((from[v]!.Value - to[i]!.Value).Length > Tiny) { pts.Add(from[v]!.Value); nbs.Add(side); }
+                else nbs[^1] = side;
+                continue;
+            }
+            pts.Add(p.Pts[v]); nbs.Add(side);
+        }
+        Drafts.Set(ctx, e, new Polyline(pts, p.Closed, nbs));
+        return new JsonObject { ["id"] = e.Id, [chamfer ? "chamfered" : "filleted"] = made, ["skipped"] = skipped };
     }
 }

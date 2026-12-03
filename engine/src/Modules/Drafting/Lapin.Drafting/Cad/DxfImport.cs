@@ -342,7 +342,12 @@ public static class DxfImport
         return new JsonObject
         {
             ["version"] = doc.Version,
-            ["units"] = new JsonObject { ["factor"] = factor, ["name"] = DxfUnits.Name(factor), ["guessed"] = guessed },
+            // What $INSUNITS says (its code, and its unit's name; null: unitless, 0 or none), beside what the import takes (decision 998, stage 3).
+            ["units"] = new JsonObject
+            {
+                ["factor"] = factor, ["name"] = DxfUnits.Name(factor), ["guessed"] = guessed,
+                ["insunits"] = doc.Units, ["declared"] = doc.UnitFactor is { } df ? DxfUnits.Name(df) : null,
+            },
             ["extents"] = ext is { } x ? new JsonObject { ["min"] = new JsonArray(x.Min.X, x.Min.Y), ["max"] = new JsonArray(x.Max.X, x.Max.Y) } : null,
             ["counts"] = new JsonObject(counts.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),
             ["unsupported"] = new JsonObject(other.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))),

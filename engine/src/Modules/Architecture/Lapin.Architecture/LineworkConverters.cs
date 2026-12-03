@@ -216,6 +216,14 @@ public static class LineworkConverters
         (q, view, s, _) =>
         {
             var storey = LineworkConversion.PlanStorey(q.Model, view);
+            // A polyline's arc sides stay arcs (decision 998, stage 3).
+            if (s.ArcCorners != null)
+            {
+                var (corners, rises) = s.Outline();
+                var args = new JsonObject { ["storeyId"] = storey.Id, ["points"] = LineworkConversion.Points(corners) };
+                if (rises != null) args["arcs"] = new JsonArray([.. rises.Select(r => (JsonNode)Math.Round(r, 9))]);
+                return [new("architecture.addRoom", args, $"A room of {corners.Count} corners on {storey.Name}")];
+            }
             return [new("architecture.addRoom", new JsonObject { ["storeyId"] = storey.Id, ["points"] = LineworkConversion.Points(s.Points) }, $"A room of {s.Points.Count} corners on {storey.Name}")];
         }, "A room bounded by each closed outline.");
 
@@ -230,9 +238,13 @@ public static class LineworkConverters
         var storey = LineworkConversion.PlanStorey(q.Model, view);
         // An arc (a fillet's) stays one: its ends and its rise, built along the true arc.
         var arc = s.Kind == "arc" && s.Mid is { } mid && s.Points.Count >= 2;
-        List<Lapin.Geometry.Vec2> pts = arc ? [s.Points[0], s.Points[^1]] : s.Closed ? [.. s.Points, s.Points[0]] : [.. s.Points];
+        // A polyline's arc sides stay arcs (decision 998, stage 3): its vertices, each segment's rise.
+        var bent = !arc && s.ArcCorners != null && s.ArcRises != null;
+        var src = bent ? s.ArcCorners! : s.Points;
+        List<Lapin.Geometry.Vec2> pts = arc ? [s.Points[0], s.Points[^1]] : s.Closed ? [.. src, src[0]] : [.. src];
         var args = new JsonObject { ["storeyId"] = storey.Id, ["points"] = LineworkConversion.Points(pts), ["style"] = (string?)o["style"] ?? "balusters" };
         if (arc) args["arcs"] = new JsonArray(Math.Round(PathCurve.RiseThrough(pts[0], pts[1], s.Mid!.Value), 9));
+        if (bent) args["arcs"] = new JsonArray([.. s.ArcRises!.Take(pts.Count - 1).Select(r => (JsonNode)Math.Round(r, 9))]);
         if (LineworkConversion.Num(o, "height") is { } h) args["height"] = h;
         // Lines, arcs and polylines meeting end to end (a polyline filleted: line, arc, line) become one railing.
         if ((o["join"] ?? JsonValue.Create(true)) is JsonValue jv && jv.TryGetValue<bool>(out var join) && join) args["join"] = true;
@@ -269,7 +281,7 @@ public static class LineworkConverters
     /// A shape as a curtain wall path: its points, each segment's rise (0 straight) and whether it closes. A polyline's edges are
     /// straight; an arc is one segment, or as many as keep each under a half turn; a circle four quarter arcs.
     /// </summary>
-    internal static (List<Vec2> Points, List<double> Rises, bool Closed) CurtainPath(LineworkShape s)
+    public static (List<Vec2> Points, List<double> Rises, bool Closed) CurtainPath(LineworkShape s)
     {
         if (s.Kind == "circle" && s.Centre is { } cc && s.Radius is { } cr)
         {
@@ -289,6 +301,33 @@ public static class LineworkConverters
             var pts = Enumerable.Range(0, n + 1).Select(k => k == 0 ? p0 : k == n ? p1 : At((double)k / n)).ToList();
             var rises = Enumerable.Range(0, n).Select(k => PathCurve.RiseThrough(pts[k], pts[k + 1], At((k + 0.5) / n))).ToList();
             return (pts, rises, false);
+        }
+        if (s.ArcCorners is { } ac && s.ArcRises is { } ar)
+        {
+            // A polyline's arc sides (decision 998, stage 3): one curtain wall each, one past a half turn in two.
+            var bentClosed = s.Closed;
+            var outPts = new List<Vec2> { ac[0] };
+            var outRises = new List<double>();
+            var sides = bentClosed ? ac.Count : ac.Count - 1;
+            for (var k = 0; k < sides; k++)
+            {
+                var (a, b) = (ac[k], ac[(k + 1) % ac.Count]);
+                var rise = ar[k];
+                var chord = (b - a).Length;
+                if (Math.Abs(rise) > chord / 2 + 1e-9)
+                {
+                    // Its middle on the arc, and each half's rise on the same circle.
+                    var arcMid = (a + b) * 0.5 + (b - a).Normalized().Perp * rise;
+                    var rad = (chord * chord / 4 + rise * rise) / (2 * Math.Abs(rise));
+                    var half = (arcMid - a).Length;
+                    var hr = Math.Sign(rise) * (rad - Math.Sqrt(Math.Max(0, rad * rad - half * half / 4)));
+                    outPts.Add(arcMid); outRises.Add(hr);
+                    outRises.Add(hr);
+                }
+                else outRises.Add(rise);
+                if (k < sides - 1 || !bentClosed) outPts.Add(b);
+            }
+            return (outPts, outRises, bentClosed);
         }
         var closed = s.Closed && s.Points.Count > 2;
         return ([.. s.Points], [.. Enumerable.Repeat(0.0, closed ? s.Points.Count : Math.Max(0, s.Points.Count - 1))], closed);

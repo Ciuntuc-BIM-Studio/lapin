@@ -21,6 +21,15 @@ public sealed record LineworkShape(string Id, string Kind, JsonObject Shape, IRe
         if (Closed && Points.Count > 2) yield return (Points[^1], Points[0]);
     }
 
+    /// <summary>
+    /// A drafted polyline with arc sides (forum topic 344, decision 998, stage 3): its vertices, <see cref="Points"/> being its
+    /// chords by the one rule; null for any other shape.
+    /// </summary>
+    public IReadOnlyList<Vec2>? ArcCorners { get; init; }
+
+    /// <summary>Beside <see cref="ArcCorners"/>, each side's rise (as <see cref="ArcOutline"/> keeps them: to the left of the way it runs when positive; 0 straight).</summary>
+    public IReadOnlyList<double>? ArcRises { get; init; }
+
     /// <summary>The middle of what it covers: a circle's or an arc's centre, else the mean of its corners.</summary>
     public Vec2 Middle => Centre ?? (Points.Count == 0 ? default : new Vec2(Points.Average(p => p.X), Points.Average(p => p.Y)));
 
@@ -28,12 +37,13 @@ public sealed record LineworkShape(string Id, string Kind, JsonObject Shape, IRe
     public bool Curved => Kind is "circle" or "arc" or "ellipse";
 
     /// <summary>
-    /// A closed shape as an outline with arcs (decision 589): a polyline's corners, straight; a circle as four quarter arcs
+    /// A closed shape as an outline with arcs (decision 589): a polyline's corners, its arc sides as arcs (decision 998); a circle as four quarter arcs
     /// (<see cref="ArcOutline.Circle"/>), so a floor or a ceiling made from it is round, not its chords.
     /// </summary>
     public (IReadOnlyList<Vec2> Corners, IReadOnlyList<double>? Rises) Outline() =>
         Kind == "circle" && Centre is { } c && Radius is { } r ? ArcOutline.Circle(c, r)
         : WholeEllipse() is { } e ? (e.Corners, null)
+        : Closed && ArcCorners is { } ac && ArcRises is { } ar ? (ac, ar)
         : (Points, null);
 
     /// <summary>A whole drafted ellipse (audit S4) as an outline's corners (its axes' ends) and elliptical edges; null for any other shape.</summary>

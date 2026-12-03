@@ -400,7 +400,8 @@ public static class DraftCommands
         // brought to a wall, a beam or a grid axis, to its line carried on when it does not reach the element as it lies.
         r.Command("trimExtend", "Trim or extend to a boundary", (ctx, a) => TrimExtend(ctx, a));
 
-        // Two lines joined by an arc (radius 0: a sharp corner) or by a line (chamfer).
+        // Two lines joined by an arc (radius 0: a sharp corner) or by a line (chamfer). {a, polyline: true, radius | d1, d2}: every
+        // corner of the polyline a at once, as CAD's FILLET P (decision 998, stage 3) → {id, filleted | chamfered, skipped}.
         r.Command("fillet", "Fillet", (ctx, a) => Corner(ctx, a, false));
         r.Command("chamfer", "Chamfer", (ctx, a) => Corner(ctx, a, true));
 
@@ -575,6 +576,14 @@ public static class DraftCommands
 
     static JsonNode? Corner(ICommandContext ctx, JsonObject a, bool chamfer)
     {
+        // The Polyline option: every corner of one polyline (decision 998, stage 3).
+        if (a["polyline"] is JsonValue pv && pv.TryGetValue<bool>(out var whole) && whole)
+        {
+            var pe = Drafts.Require(ctx.Model, (string?)a["a"] ?? (string?)a["id"]);
+            if (Drafts.ShapeOf(pe) is not Polyline poly) throw new CommandException(chamfer ? "Chamfer's Polyline option takes a polyline." : "Fillet's Polyline option takes a polyline.");
+            var dd = Json.Number(a["d1"]) ?? Json.Number(a["distance"]) ?? 0;
+            return Corners.AllCorners(ctx, pe, poly, chamfer, Json.Number(a["radius"]) ?? 0, dd, Json.Number(a["d2"]) ?? dd);
+        }
         var (ea, eb) = (Drafts.Require(ctx.Model, (string?)a["a"]), Drafts.Require(ctx.Model, (string?)a["b"]));
         var (pa, pb) = (P(a["atA"], "first pick"), P(a["atB"], "second pick"));
         // A line and an ellipse (either first): filleted on the ellipse's own curve.
