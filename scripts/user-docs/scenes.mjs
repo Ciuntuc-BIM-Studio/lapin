@@ -9657,6 +9657,23 @@ export const scenes = [
       await t.shot('section-box-hatches', { of: '[data-testid=view3d]', pad: 0 });
       await page.locator('.view3d-modes').getByRole('button', { name: 'Hatches' }).click();
       t.expect(await page.locator('.section-box-turn').count() === 1, 'the box has a handle to turn it');
+      // A face's right-click: the 2D views made from that side of the box (report #217); a section on the west face opens at once.
+      const westFace = await page.locator('.section-box-handle[data-face="x0"] circle').last().boundingBox();
+      await page.mouse.click(westFace.x + westFace.width / 2, westFace.y + westFace.height / 2, { button: 'right' });
+      await t.wait(300);
+      const faceMenu = page.locator('.context-menu');
+      t.expect(await faceMenu.getByRole('menuitem', { name: 'Create section here' }).count() === 1, 'a side face offers a section');
+      t.expect(await faceMenu.getByRole('menuitem', { name: 'Create elevation here' }).count() === 1, 'a side face square to the compass offers an elevation');
+      await t.shot('section-box-views-menu', { clip: { x: Math.max(0, westFace.x - 300), y: Math.max(0, westFace.y - 160), width: 640, height: 360 } });
+      const viewsBefore = (await t.nodes()).filter((n) => n.type === 'LapinView').length;
+      await faceMenu.getByRole('menuitem', { name: 'Create section here' }).click();
+      await t.wait(2000);
+      const fromBox = (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.fromSectionBox);
+      t.expect(fromBox.length === 1 && (await t.nodes()).filter((n) => n.type === 'LapinView').length === viewsBefore + 1, 'the face made one section');
+      t.expect(fromBox[0].props.kind === 'section' && fromBox[0].props.crop?.on === true, 'the section is cropped to the box');
+      t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().view) === 'drawing', 'the new section opens');
+      await t.ui({ view: '3d' });
+      await t.wait(1200);
       await page.locator('.view3d-modes button.mode-close').click();
       await t.wait(300);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RenderItem } from '../engine/protocol';
-import { alongAxis, boxCentre, boxEdges, boxPlanes, faceHandle, modelBounds, moveFace, MIN_SIZE, rotateBox, runOf, toBox, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
+import { alongAxis, boxCentre, boxEdges, boxPlanes, faceHandle, faceViews, modelBounds, moveFace, MIN_SIZE, rotateBox, runOf, toBox, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
 
 const box: SectionBox = { min: [0, 0, 0], max: [10, 6, 3] };
 const keeps = (b: SectionBox, p: number[]) => boxPlanes(b).every((pl) => pl.normal[0] * p[0] + pl.normal[1] * p[1] + pl.normal[2] * p[2] + pl.constant >= -1e-9);
@@ -84,5 +84,15 @@ describe('the model\'s bounds with instances (docs/plan-instancing.md)', () => {
     expect(useSectionBox.getState().hidden).toBe(false);
     useSectionBox.setState({ box: null, hidden: false });
   });
-});
 
+  it('offers from a face the views it can make: a section and an elevation on a side, a plan on top, a ceiling plan under (report #217)', () => {
+    expect(faceViews(box, 'x0').map((v) => [v.kind, v.enabled])).toEqual([['section', true], ['elevation', true]]);
+    expect(faceViews(box, 'z1')).toEqual([{ kind: 'plan', ceiling: false, enabled: true }]);
+    expect(faceViews(box, 'z0')).toEqual([{ kind: 'plan', ceiling: true, enabled: true }]);
+    // Turned off the compass: no elevation looks that way, a section still does.
+    const turned = rotateBox(box, Math.PI / 6);
+    expect(faceViews(turned, 'y1').map((v) => [v.kind, v.enabled])).toEqual([['section', true], ['elevation', false]]);
+    // A quarter turn is square to the compass again.
+    expect(faceViews(rotateBox(box, Math.PI / 2), 'y1')[1].enabled).toBe(true);
+  });
+});

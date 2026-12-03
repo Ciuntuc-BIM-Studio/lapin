@@ -170,5 +170,20 @@ export function runOf(item: RenderItem | undefined): number | null {
   return angle;
 }
 
+/** A 2D view a face of the box makes (view.fromSectionBox, report #217): a section or an elevation on a side, a plan on the top or bottom. */
+export type FaceViewKind = 'section' | 'elevation' | 'plan';
+
+/**
+ * The views a face offers, in the order its menu lists them: a side face a section and an elevation (the elevation
+ * only when the face looks north, south, east or west: `elevation: false` otherwise), the top face a plan, the bottom
+ * face a ceiling plan.
+ */
+export function faceViews(b: SectionBox, f: FaceKey): { kind: FaceViewKind; ceiling?: boolean; enabled: boolean }[] {
+  if (f[0] === 'z') return [{ kind: 'plan', ceiling: f === 'z0', enabled: true }];
+  const { out } = faceHandle(b, f);
+  const square = Math.abs(out.x) < 1e-6 || Math.abs(out.y) < 1e-6;
+  return [{ kind: 'section', enabled: true }, { kind: 'elevation', enabled: square }];
+}
+
 /** A stable key of a list of planes, to know when they changed. */
 export const planesKey = (planes: ClipPlane[]) => planes.map((p) => [...p.normal, p.constant].map((v) => v.toFixed(4)).join(',')).join(';');

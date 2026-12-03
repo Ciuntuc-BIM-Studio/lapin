@@ -13,9 +13,9 @@ public static class StoreyPlans
 {
     public const string Prefix = "plan:";
 
-    /// <summary>Whether a view is a level's floor plan: a plan on it, not a site or location plan, not a foundation plan, not a callout's detail.</summary>
+    /// <summary>Whether a view is a level's floor plan: a plan on it, not a site or location plan, not a foundation plan, not a callout's detail, not a plan of a section box (<see cref="SectionBoxViews"/>).</summary>
     public static bool IsFloorPlan(Entity v, string storeyId) =>
-        v.Class == Views.Class && (v.Str("kind") ?? "plan") == "plan" && v.Str("storeyId") == storeyId && v.Str("site") == null && !v.Bool("foundation") && !Callouts.IsDetail(v);
+        v.Class == Views.Class && (v.Str("kind") ?? "plan") == "plan" && v.Str("storeyId") == storeyId && v.Str("site") == null && !v.Bool("foundation") && !Callouts.IsDetail(v) && !v.Bool(SectionBoxViews.Key);
 
     /// <summary>The level's own floor plan view, the first made; null while it has none.</summary>
     public static Entity? Of(IModelView m, string storeyId) => m.OfClass(Views.Class).FirstOrDefault(v => IsFloorPlan(v, storeyId));

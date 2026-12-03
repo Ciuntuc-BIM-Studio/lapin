@@ -1857,6 +1857,7 @@ public static class Views
         ShopDrawings.Register(r);
         ViewBoundaries.Register(r);
         ViewCrops.Register(r);
+        SectionBoxViews.Register(r);
         ViewHiding.Register(r);
         QuickSelect.Register(r);
         SectionMarkers.Register(r);

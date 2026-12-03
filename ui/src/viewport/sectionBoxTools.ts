@@ -3,7 +3,7 @@
 import { notify, useUi } from '../app/store';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { num } from '../engine/model';
-import { modelBounds, rotateBox, runOf, useSectionBox, type SectionBox } from './sectionBox';
+import { modelBounds, rotateBox, runOf, useSectionBox, type FaceKey, type FaceViewKind, type SectionBox } from './sectionBox';
 
 /** The saved 3D view in front, if one is (not {3D}, which keeps no box). */
 const savedView = (): string | null => {
@@ -48,6 +48,20 @@ export function alignSectionBox(): void {
   const now = box.rot ?? 0;
   const quarter = Math.PI / 2;
   set(rotateBox(box, angle + Math.round((now - angle) / quarter) * quarter));
+}
+
+/**
+ * A 2D view made from a face of the box (report #217): a section looking into the box, an elevation, a plan or a
+ * ceiling plan, as deep as the box and cropped to it (one undo step, view.fromSectionBox); the new view opens.
+ */
+export async function viewFromFace(face: FaceKey, kind: FaceViewKind): Promise<void> {
+  const box = useSectionBox.getState().box;
+  if (!box) return;
+  // A refusal (an elevation on a face that looks along no compass side) lands in the session's error, as any command's.
+  const r = await execute('view.fromSectionBox', { box, face, kind }) as { id?: string; storeyId?: string } | null;
+  if (!r?.id) return;
+  if (r.storeyId) useUi.setState({ view: 'plan', storeyId: r.storeyId, planViewId: r.id, selection: r.id, selected: [r.id] });
+  else useUi.setState({ view: 'drawing', drawingViewId: r.id, selection: r.id, selected: [r.id] });
 }
 
 /**
