@@ -320,6 +320,119 @@ public sealed class DxfWriter(double patternScale)
         return (runs, [.. segments.Where((_, i) => !used[i])]);
     }
 
+    /// <summary>
+    /// A HATCH (in-app report #216, decision 1054): its boundary as polyline paths with their bulges, its pattern's lines as laid
+    /// (base point, angle, the step to the next line as a vector, dashes), or solid; not associative, no seed points.
+    /// </summary>
+    public void Hatch(PenHatch h, string layer, string? color = null)
+    {
+        var loops = h.Boundary.Where(b => b.Pts.Count >= 2).ToList();
+        if (loops.Count == 0) return;
+        Head("HATCH", layer, color);
+        var name = Safe(h.Pattern).Replace(' ', '_').ToUpperInvariant();
+        Target.AddRange(["100", "AcDbHatch", "10", "0", "20", "0", "30", "0", "210", "0", "220", "0", "230", "1",
+            "2", h.Solid ? "SOLID" : name, "70", h.Solid ? "1" : "0", "71", "0", "91", loops.Count.ToString(CultureInfo.InvariantCulture)]);
+        foreach (var b in loops)
+        {
+            var bent = b.Bulges.Any(x => Math.Abs(x) > 1e-12);
+            Target.AddRange(["92", "2", "72", bent ? "1" : "0", "73", "1", "93", b.Pts.Count.ToString(CultureInfo.InvariantCulture)]);
+            for (var i = 0; i < b.Pts.Count; i++)
+            {
+                Target.AddRange(["10", Fmt6(b.Pts[i].X), "20", Fmt6(b.Pts[i].Y)]);
+                if (bent) Target.AddRange(["42", Fmt6(i < b.Bulges.Count ? b.Bulges[i] : 0)]);
+            }
+            Target.AddRange(["97", "0"]);
+        }
+        // Odd parity (islands are holes); a pattern of the user's (its lines are all here).
+        Target.AddRange(["75", "0", "76", h.Solid ? "1" : "2"]);
+        if (!h.Solid)
+        {
+            Target.AddRange(["52", Fmt6(Deg(h.Angle)), "41", Fmt6(h.Scale), "77", "0", "78", h.Lines.Count.ToString(CultureInfo.InvariantCulture)]);
+            foreach (var l in h.Lines)
+            {
+                var k = l.Dir.Length;
+                Target.AddRange(["53", Fmt6(Deg(Math.Atan2(l.Dir.Y, l.Dir.X) * 180 / Math.PI)), "43", Fmt6(l.Base.X), "44", Fmt6(l.Base.Y),
+                    "45", Fmt6(l.Offset.X), "46", Fmt6(l.Offset.Y), "79", l.Dashes.Count.ToString(CultureInfo.InvariantCulture)]);
+                foreach (var d in l.Dashes) Target.AddRange(["49", Fmt6(d)]);
+            }
+        }
+        Target.AddRange(["98", "0"]);
+        static double Deg(double d) { d %= 360; return d < 0 ? d + 360 : d; }
+    }
+
+    static (long, long) PointKey(Vec2 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6));
+
+    /// <summary>
+    /// The hatches whose strokes are all among <paramref name="segments"/> (end for end, either way) and the segments left
+    /// without them: those strokes are written as the hatch (decision 1054).
+    /// </summary>
+    public static (List<PenHatch> Hatches, List<(Vec2 A, Vec2 B)> Left) Hatched(IReadOnlyList<(Vec2 A, Vec2 B)> segments, IReadOnlyList<PenHatch> hatches)
+    {
+        var strokes = hatches.Where(h => !h.Solid && h.Strokes.Count > 0).Distinct().ToList();
+        if (strokes.Count == 0) return ([], [.. segments]);
+        static ((long, long), (long, long)) Key(Vec2 a, Vec2 b)
+        {
+            var (ka, kb) = (PointKey(a), PointKey(b));
+            return ka.CompareTo(kb) <= 0 ? (ka, kb) : (kb, ka);
+        }
+        var index = new Dictionary<((long, long), (long, long)), List<int>>();
+        for (var i = 0; i < segments.Count; i++)
+        {
+            var k = Key(segments[i].A, segments[i].B);
+            if (!index.TryGetValue(k, out var l)) index[k] = l = [];
+            l.Add(i);
+        }
+        var used = new bool[segments.Count];
+        var found = new List<PenHatch>();
+        foreach (var h in strokes)
+        {
+            var take = new List<int>();
+            var whole = true;
+            foreach (var (a, b) in h.Strokes)
+            {
+                var hit = index.TryGetValue(Key(a, b), out var l) ? l.FirstOrDefault(i => !used[i], -1) : -1;
+                if (hit < 0) { whole = false; break; }
+                used[hit] = true;
+                take.Add(hit);
+            }
+            if (whole) found.Add(h);
+            else foreach (var i in take) used[i] = false;
+        }
+        return (found, [.. segments.Where((_, i) => !used[i])]);
+    }
+
+    /// <summary>The solid hatches whose loops are all among <paramref name="loops"/> (point for point) and the loops left without them.</summary>
+    public static (List<PenHatch> Hatches, List<IReadOnlyList<Vec2>> Left) Filled(IReadOnlyList<IReadOnlyList<Vec2>> loops, IReadOnlyList<PenHatch> hatches)
+    {
+        var solids = hatches.Where(h => h.Solid && h.Loops.Count > 0).Distinct().ToList();
+        if (solids.Count == 0) return ([], [.. loops]);
+        static string Key(IReadOnlyList<Vec2> l) => string.Join(";", l.Select(p => PointKey(p).ToString()));
+        var index = new Dictionary<string, List<int>>();
+        for (var i = 0; i < loops.Count; i++)
+        {
+            var k = Key(loops[i]);
+            if (!index.TryGetValue(k, out var l)) index[k] = l = [];
+            l.Add(i);
+        }
+        var used = new bool[loops.Count];
+        var found = new List<PenHatch>();
+        foreach (var h in solids)
+        {
+            var take = new List<int>();
+            var whole = true;
+            foreach (var loop in h.Loops)
+            {
+                var hit = index.TryGetValue(Key(loop), out var l) ? l.FirstOrDefault(i => !used[i], -1) : -1;
+                if (hit < 0) { whole = false; break; }
+                used[hit] = true;
+                take.Add(hit);
+            }
+            if (whole) found.Add(h);
+            else foreach (var i in take) used[i] = false;
+        }
+        return (found, [.. loops.Where((_, i) => !used[i])]);
+    }
+
     /// <summary>A filled triangle (SOLID takes its corners 1, 2, 4, 3; a triangle repeats its last).</summary>
     public void Solid(Vec2 a, Vec2 b, Vec2 c, string layer, string? color = null)
     {
@@ -435,7 +548,10 @@ public sealed class DxfWriter(double patternScale)
             {
                 var layer = w.Layer(pen.Layer, pen.Fill, 0, null);
                 var failed = new List<Vec2[]>();
-                foreach (var (a, b, c) in Triangles(pen.Loops, failed)) w.Solid(P(a), P(b), P(c), layer, pen.Fill);
+                // A filled shape's or a solid hatch's loops, all there: one solid HATCH on its boundary (decision 1054); the rest as triangles.
+                var (solids, loops) = Filled(pen.Loops, pen.Hatches);
+                foreach (var h in solids) if (h.Map(P) is { } mapped) w.Hatch(mapped, layer, pen.Fill); else loops.AddRange(h.Loops);
+                foreach (var (a, b, c) in Triangles(loops, failed)) w.Solid(P(a), P(b), P(c), layer, pen.Fill);
                 // A fill that would not triangulate: its outline and holes, in its colour, rather than nothing.
                 foreach (var loop in failed) w.Polyline(loop.Select(P).ToList(), layer, true, pen.Fill);
                 if (failed.Count > 0) warnings?.Add($"A fill on layer {pen.Layer} could not be filled in the DXF: its outline ({failed.Count} loop{(failed.Count == 1 ? "" : "s")}) is written instead.");
@@ -445,7 +561,12 @@ public sealed class DxfWriter(double patternScale)
                 var layer = w.Layer(pen.Layer, pen.Stroke, pen.Width, pen.Dash);
                 // A drafted polyline whose chords are all still there as one LWPOLYLINE with its bulges (forum topic 344, decision 998);
                 // the chords along an exact curve as that curve (a CIRCLE, an ARC, an ELLIPSE); the rest as lines.
-                var (paths, rest) = Paths(pen.Segments, pen.Paths);
+                // A hatch's strokes, all there, as one HATCH (decision 1054).
+                var (hatches, unhatched) = Hatched(pen.Segments, pen.Hatches);
+                foreach (var h in hatches)
+                    if (h.Map(P) is { } mapped) w.Hatch(mapped, layer, pen.Stroke);
+                    else unhatched.AddRange(h.Strokes);
+                var (paths, rest) = Paths(unhatched, pen.Paths);
                 foreach (var path in paths) w.Polyline([.. path.Pts.Select(P)], layer, path.Closed, pen.Stroke, pen.Width, [.. path.Bulges.Select(b => -b)], pen.Dash);
                 var (runs, lines) = Split(rest, pen.Curves);
                 foreach (var (k, from, to) in runs) w.Curve(k.Map(P), from, to, layer, pen.Stroke, pen.Width, pen.Dash);

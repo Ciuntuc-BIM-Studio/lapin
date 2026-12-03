@@ -29,6 +29,7 @@ import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
 import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dimensionLines';
 import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../core/hatchUnits';
+import { closesShape, infillArgs, type HatchField } from './draftHatch';
 import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, alignAttr, alignOf, styleOptions, type StyleEntry } from './textProps';
 
 /**
@@ -38,6 +39,8 @@ import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, alignAttr, alignOf, styleOptions, type 
 const isDrafted = (n: NodeDto) => n.type === 'IfcAnnotation' && (!!n.props.shape || !!n.props.hatch);
 const drafted = (node: NodeDto) => selectionWith(node, isDrafted);
 const hatches = (node: NodeDto) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && !!n.props.hatch);
+/** The selected closed shapes with a fill of their own (or, `any`, every selected closed shape: a fill put on all of them). */
+const filled = (node: NodeDto, any = false) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === 'DRAFT' && closesShape(n.props.shape as Record<string, unknown>) && (any || !!n.props.infill));
 const alike = (node: NodeDto) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === node.props.predefinedType && !n.props.shape && !n.props.hatch);
 
 type Layer = DraftLayer;
@@ -137,13 +140,15 @@ function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
  * changed, the engine turns the scale by the view's so it looks as it did), scale and angle, and where its pattern starts
  * (the origin; empty: the view's).
  */
-function HatchFields({ node, hatch }: { node: NodeDto; hatch: Record<string, unknown> }) {
+function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: Record<string, unknown>; field?: HatchField }) {
   useStandards((s) => s.units);
   const [patterns, setPatterns] = useState<PatternInfo[]>([]);
   useEffect(() => { void query<PatternInfo[]>('hatch.list').then((r) => r && setPatterns(r)); }, []);
   const loops = Array.isArray(hatch.loops) ? (hatch.loops as unknown[][]).map((l) => l.map(ptStrict).filter((p): p is Vec2 => !!p)) : [];
   const area = loops.length ? loops.reduce((a, l, i) => a + (i === 0 ? 1 : -1) * polygonArea(l), 0) : null;
-  const set = (patch: Record<string, unknown>) => void execute('drafting.updateDraft', { ids: patch.origin !== undefined ? [node.id] : hatches(node), hatch: patch });
+  // The origin goes to this one alone; the rest to every selected hatch (or every selected filled shape) like it.
+  const like = field === 'hatch' ? hatches(node) : filled(node);
+  const set = (patch: Record<string, unknown>) => void execute('drafting.updateDraft', { ids: patch.origin !== undefined ? [node.id] : like, [field]: patch });
   const pattern = String(hatch.pattern ?? 'SOLID');
   const origin = ptStrict(hatch.origin);
   const bg = typeof hatch.background === 'string' ? hatch.background : null;
@@ -152,7 +157,10 @@ function HatchFields({ node, hatch }: { node: NodeDto; hatch: Record<string, unk
   return (
     <>
       <dt>Pattern</dt>
-      <dd><select value={pattern} onChange={(e) => set({ pattern: e.target.value })}><PatternOptions patterns={patterns} current={pattern} /></select></dd>
+      <dd className="pair">
+        <select data-field={`draft-${field}-pattern`} value={pattern} onChange={(e) => set({ pattern: e.target.value })}><PatternOptions patterns={patterns} current={pattern} /></select>
+        {field === 'infill' && <button type="button" className="link" data-testid="draft-infill-remove" onClick={() => void execute('drafting.updateDraft', infillArgs(like, null))}>remove</button>}
+      </dd>
       <dt title="Pattern's own: as the pattern says. Drafting: the spacing is paper millimetres, the same on every scale. Real size: it is the real object's millimetres, so it follows the view's scale">Units</dt>
       <dd><select data-field="draft-hatch-units" value={own ?? ''} onChange={(e) => set({ units: e.target.value || null })}>
         <option value="">pattern's own</option>
@@ -173,7 +181,7 @@ function HatchFields({ node, hatch }: { node: NodeDto; hatch: Record<string, unk
         )}
       </dd>
       <dt title="Where the pattern starts; empty: the view's origin">Origin</dt>
-      <dd className="pair">
+      <dd className="pair" data-field={`draft-${field}-origin`}>
         <Len noUnit value={origin?.x ?? null} onCommit={(x) => set({ origin: [x, origin?.y ?? 0] })} />
         <Len value={origin?.y ?? null} onCommit={(y) => set({ origin: [origin?.x ?? 0, y] })} />
         {origin && <button type="button" className="link" onClick={() => set({ origin: null })}>view's</button>}
@@ -194,6 +202,7 @@ function Drafted({ node }: { node: NodeDto }) {
   const ownWeight = typeof node.props.weight === 'number' ? node.props.weight : null;
   const shape = node.props.shape && typeof node.props.shape === 'object' ? fromJson(node.props.shape as Record<string, unknown>) : null;
   const hatch = node.props.hatch && typeof node.props.hatch === 'object' ? (node.props.hatch as Record<string, unknown>) : null;
+  const infill = node.props.infill && typeof node.props.infill === 'object' ? (node.props.infill as Record<string, unknown>) : null;
   const kind = hatch ? 'Hatch' : shape ? { line: 'Line', polyline: 'Polyline', circle: 'Circle', arc: 'Arc', ellipse: 'Ellipse' }[shape.type] : 'Shape';
   return (
     <dl className="fields">
@@ -234,6 +243,15 @@ function Drafted({ node }: { node: NodeDto }) {
       </>}
       {/* A closed shape may be drawn as a revision cloud (decision 620). */}
       {!hatch && shape && (shape.type === 'circle' || (shape.type === 'polyline' && shape.closed)) && <CloudFields node={node} ids={drafted(node)} />}
+      {/* A closed shape's own fill or hatch (in-app report #216, decision 1054): one object with its outline. */}
+      {!hatch && shape && closesShape(node.props.shape as Record<string, unknown>) && (infill
+        ? <><dt title="The shape's own fill or hatch: it moves and reshapes with the outline; DXF writes a polyline and a HATCH">Fill</dt><dd className="muted small">with its outline</dd><HatchFields node={node} hatch={infill} field="infill" /></>
+        : <><dt title="Fill the shape with a colour or a hatch pattern, kept with its outline as one object">Fill</dt>
+          <dd><select data-field="draft-infill" value="" onChange={(e) => { if (e.target.value) void execute('drafting.updateDraft', infillArgs(filled(node, true), e.target.value)); }}>
+            <option value="">none</option>
+            <option value="SOLID">solid</option>
+            <option value="LINES45">hatch</option>
+          </select></dd></>)}
       {hatch ? <HatchFields node={node} hatch={hatch} /> : shape ? <ShapeFields node={node} shape={shape} /> : null}
     </dl>
   );

@@ -162,6 +162,32 @@ public static class DraftCommands
             }
             default: throw new CommandException($"„{op}” is not move, copy, rotate, mirror or scale.");
         }
+        // A hatch's pattern goes with its outline (in-app report #221, decision 1053): its origin (the view's 0,0 when it had none)
+        // moved as its points are, turned by the turn, its angle mirrored across the mirror's line, its scale scaled.
+        JsonObject Carry(JsonObject h)
+        {
+            var o = point(Args.TryPoint(h["origin"]) ?? new Vec2(0, 0));
+            h["origin"] = new JsonArray(Math.Round(o.X, 9), Math.Round(o.Y, 9));
+            var angle = Json.Number(h["angle"]) ?? 0;
+            switch (op)
+            {
+                case "rotate": angle += turn * 180 / Math.PI; break;
+                case "mirror":
+                {
+                    var d = P(a["b"]) - P(a["a"]);
+                    angle = 2 * Math.Atan2(d.Y, d.X) * 180 / Math.PI - angle;
+                    break;
+                }
+                case "scale" when Json.Number(a["factor"]) is { } k && Math.Abs(k) > 1e-9:
+                    h["scale"] = Math.Round((Json.Number(h["scale"]) ?? 1) * Math.Abs(k), 9);
+                    if (k < 0) angle += 180;
+                    break;
+            }
+            angle %= 360;
+            if (angle < 0) angle += 360;
+            h["angle"] = Math.Round(angle, 9);
+            return h;
+        }
         var copy = op == "copy" || (a["copy"] is JsonValue cv && cv.TryGetValue<bool>(out var cb) && cb);
         var made = new JsonArray();
         foreach (var id in Ids(a))
@@ -186,8 +212,9 @@ public static class DraftCommands
                     var loops = Drafts.HatchLoops(e).Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)new JsonArray(point(q).X, point(q).Y)).ToArray())).ToArray();
                     var nh = (JsonObject)h.DeepClone();
                     nh["loops"] = new JsonArray(loops);
-                    attrs["hatch"] = nh;
+                    attrs["hatch"] = Carry(nh);
                 }
+                if (e.Attrs[Drafts.InfillKey] is JsonObject fill) attrs[Drafts.InfillKey] = Carry((JsonObject)fill.DeepClone());
             }
             else if (e.PredefinedType == SymbolInstances.Predefined)
             {
@@ -252,6 +279,44 @@ public static class DraftCommands
         return new JsonObject { ["ids"] = made };
     }
 
+    /// <summary>A hatch's fields (pattern, scale, units, angle, origin, background) given in <paramref name="hp"/> merged into <paramref name="had"/>.</summary>
+    static void MergeHatch(ICommandContext ctx, Entity e, JsonObject had, JsonObject hp)
+    {
+        if ((string?)hp["pattern"] is { } pn)
+        {
+            var name = pn.Trim().ToUpperInvariant();
+            had["pattern"] = HatchLibrary.Find(name, DraftingResources.Patterns(ctx.Model))?.Name ?? throw new CommandException($"There is no hatch pattern „{name}”.");
+        }
+        if (hp.ContainsKey("scale")) had["scale"] = Json.Number(hp["scale"]) is { } hs && hs > 0 ? hs : throw new CommandException("The hatch scale must be positive.");
+        // Its size, on paper or real (report #157); null: as its pattern is. Changed without a scale, the scale is turned
+        // by the view's so the hatch looks as it did at that scale (1 on paper at 1:50 is 50 real).
+        if (hp.ContainsKey("units"))
+        {
+            var pattern = HatchLibrary.Find((string?)had["pattern"] ?? "LINES45", DraftingResources.Patterns(ctx.Model));
+            var was = pattern == null ? null : (HatchUnits?)HatchScale.UnitsOf(pattern, Drafts.UnitsOf(had));
+            HatchUnits? over = hp["units"] is null ? null : HatchScale.Parse((string?)hp["units"]) ?? throw new CommandException("A hatch's units are paper or model.");
+            if (over is { } u) had["units"] = HatchScale.Name(u); else had.Remove("units");
+            var now = pattern == null ? null : (HatchUnits?)HatchScale.UnitsOf(pattern, over);
+            if (!hp.ContainsKey("scale") && was != null && now != null && was != now)
+            {
+                var viewScale = Views.Find(ctx.Model, e.Str("viewId") ?? "")?.NumOrNull("scale") is > 0 and var vs ? vs : 100;
+                var s0 = Json.Number(had["scale"]) ?? 1;
+                had["scale"] = Math.Round(now == HatchUnits.Model ? s0 * viewScale : s0 / viewScale, 9);
+            }
+        }
+        if (hp.ContainsKey("angle")) had["angle"] = Json.Number(hp["angle"]) ?? 0;
+        if (hp.ContainsKey("origin")) { if (hp["origin"] is JsonArray ho && ho.Count >= 2) had["origin"] = new JsonArray(Json.Number(ho[0]) ?? 0, Json.Number(ho[1]) ?? 0); else had.Remove("origin"); }
+        if (hp.ContainsKey("background"))
+        {
+            if ((string?)hp["background"] is { } bg)
+            {
+                if (!HexColor.IsColour(bg)) throw new CommandException("The hatch background must be a colour (#rrggbb).");
+                had["background"] = bg.Trim();
+            }
+            else had.Remove("background");
+        }
+    }
+
     public static void Register(IModuleRegistry r)
     {
         // One or more shapes on a view, on a layer.
@@ -306,41 +371,19 @@ public static class DraftCommands
                         ? known : throw new CommandException($"„{(string?)a["lineType"]}” is not a line type (Manage → Drafting standards → Line types).");
                 }
                 // A hatch's pattern, scale, angle (°) and origin (where its pattern starts, in the view), merged into what it had.
-                if (a["hatch"] is JsonObject hp && attrs["hatch"] is JsonObject had)
+                if (a["hatch"] is JsonObject hp && attrs["hatch"] is JsonObject had) MergeHatch(ctx, e, had, hp);
+                // A closed shape's own fill or hatch (in-app report #216, decision 1054): the same fields, merged; null takes it off.
+                if (a.ContainsKey(Drafts.InfillKey))
                 {
-                    if ((string?)hp["pattern"] is { } pn)
+                    if (a[Drafts.InfillKey] is JsonObject ip)
                     {
-                        var name = pn.Trim().ToUpperInvariant();
-                        had["pattern"] = HatchLibrary.Find(name, DraftingResources.Patterns(ctx.Model))?.Name ?? throw new CommandException($"There is no hatch pattern „{name}”.");
+                        if (Drafts.InfillLoops(Drafts.ShapeOf(e)) is null) throw new CommandException("Only a closed polyline, a rectangle, a circle or a whole ellipse takes a fill.");
+                        var fill = attrs[Drafts.InfillKey] as JsonObject ?? new JsonObject { ["pattern"] = "SOLID", ["scale"] = 1, ["angle"] = 0 };
+                        if (ip["pattern"] == null && fill["pattern"] == null) fill["pattern"] = "SOLID";
+                        MergeHatch(ctx, e, fill, ip);
+                        attrs[Drafts.InfillKey] = fill;
                     }
-                    if (hp.ContainsKey("scale")) had["scale"] = Json.Number(hp["scale"]) is { } hs && hs > 0 ? hs : throw new CommandException("The hatch scale must be positive.");
-                    // Its size, on paper or real (report #157); null: as its pattern is. Changed without a scale, the scale is turned
-                    // by the view's so the hatch looks as it did at that scale (1 on paper at 1:50 is 50 real).
-                    if (hp.ContainsKey("units"))
-                    {
-                        var pattern = HatchLibrary.Find((string?)had["pattern"] ?? "LINES45", DraftingResources.Patterns(ctx.Model));
-                        var was = pattern == null ? null : (HatchUnits?)HatchScale.UnitsOf(pattern, Drafts.UnitsOf(had));
-                        HatchUnits? over = hp["units"] is null ? null : HatchScale.Parse((string?)hp["units"]) ?? throw new CommandException("A hatch's units are paper or model.");
-                        if (over is { } u) had["units"] = HatchScale.Name(u); else had.Remove("units");
-                        var now = pattern == null ? null : (HatchUnits?)HatchScale.UnitsOf(pattern, over);
-                        if (!hp.ContainsKey("scale") && was != null && now != null && was != now)
-                        {
-                            var viewScale = Views.Find(ctx.Model, e.Str("viewId") ?? "")?.NumOrNull("scale") is > 0 and var vs ? vs : 100;
-                            var s0 = Json.Number(had["scale"]) ?? 1;
-                            had["scale"] = Math.Round(now == HatchUnits.Model ? s0 * viewScale : s0 / viewScale, 9);
-                        }
-                    }
-                    if (hp.ContainsKey("angle")) had["angle"] = Json.Number(hp["angle"]) ?? 0;
-                    if (hp.ContainsKey("origin")) { if (hp["origin"] is JsonArray ho && ho.Count >= 2) had["origin"] = new JsonArray(Json.Number(ho[0]) ?? 0, Json.Number(ho[1]) ?? 0); else had.Remove("origin"); }
-                    if (hp.ContainsKey("background"))
-                    {
-                        if ((string?)hp["background"] is { } bg)
-                        {
-                            if (!HexColor.IsColour(bg)) throw new CommandException("The hatch background must be a colour (#rrggbb).");
-                            had["background"] = bg.Trim();
-                        }
-                        else had.Remove("background");
-                    }
+                    else attrs.Remove(Drafts.InfillKey);
                 }
                 if (a.ContainsKey("role")) { if (Drafts.CheckRole(a["role"]) is { } role) attrs["role"] = role; else attrs.Remove("role"); }
                 // A revision cloud's scallop (paper mm), or none: a closed shape drawn plain again.
@@ -483,6 +526,8 @@ public static class DraftCommands
                     var (piece, za, zb) = pieces[k];
                     var attrs = e.CloneAttrs();
                     attrs["shape"] = piece.ToJson();
+                    // Lines and arcs hold no fill (decision 1054).
+                    attrs.Remove(Drafts.InfillKey);
                     if (heights != null) { if (piece is Line && za is { } z1 && zb is { } z2) attrs["heights"] = new JsonArray(z1, z2); else attrs.Remove("heights"); }
                     var name = Drafts.UniqueName(ctx.Model, view, piece is Arc ? "Arc" : "Line");
                     if (k == 0) { ctx.Replace(e.With(name: name, attrs: attrs)); made.Add((JsonNode)e.Id); }

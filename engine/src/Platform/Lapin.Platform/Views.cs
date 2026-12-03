@@ -959,11 +959,20 @@ public static class Views
                 }
             return ownHatch[element] = h;
         }
+        // An element's own hatch origin (decision 679) where its cut is hatched from the view's origin (in-app report #221, decision
+        // 1053): the point its grip shows, in a plan along its axis (or from its lowest left corner), in a section along it and up from its base.
+        var origins = new Dictionary<string, Vec2?>();
+        Vec2? OriginOf(string element)
+        {
+            if (origins.TryGetValue(element, out var o)) return o;
+            o = m.Get(element) is { } e && HatchOrigins.Of(e) is { } own ? HatchOrigins.PointIn(q, e, spec.Frame, kind == "plan", own) : null;
+            return origins[element] = o;
+        }
         // A coarse view (decision 401): a layered element's layers one area, no membranes drawn between them.
         // A small-scale cut drawn solid or as outlines (decision 680) merges them the same way.
         var coarse = ViewDetail.Of(m, view) <= PlanDetail.Lod100 || viewMaterials.MergesBands;
         var materials = MaterialDrawing.Apply(drawing, viewMaterials.Band, coarse ? null : LayersOf,
-            l => l.Thickness < MaterialGraphics.MembraneThickness || viewMaterials.Material(l.Material)?.Membrane == true, joins: ViewStyles.Of(m, view).Joins, elementHatch: OwnHatch, mergeOwn: coarse, elementAxis: AxisOf);
+            l => l.Thickness < MaterialGraphics.MembraneThickness || viewMaterials.Material(l.Material)?.Membrane == true, joins: ViewStyles.Of(m, view).Joins, elementHatch: OwnHatch, mergeOwn: coarse, elementAxis: AxisOf, elementOrigin: OriginOf);
         // A cut left without a fill: the fill a module gives its elements (a Studio solid's white), asked once per element.
         if (q.Services.All<ICutFill>() is { Count: > 0 } cutFills)
         {
@@ -1121,8 +1130,10 @@ public static class Views
                 var key = "FILL:" + color;
                 if (!into.TryGetValue(key, out var pen)) into[key] = pen = new Pen(fillLayer, null, 0, color, null);
                 pen.Loops.AddRange(loops);
+                // A solid hatch goes with the fill pens: DXF finds its loops there (decision 1054).
+                if (mk.Hatches.Count > 0) foreach (var h in mk.Hatches.Where(h => h.Solid)) if (!pen.Hatches.Contains(h)) pen.Hatches.Add(h);
             }
-            HashSet<Pen>? curved = mk.Curves.Count > 0 || mk.Paths.Count > 0 ? [] : null;
+            HashSet<Pen>? curved = mk.Curves.Count > 0 || mk.Paths.Count > 0 || mk.Hatches.Count > 0 ? [] : null;
             foreach (var (la, lb, layer, width, color, dash) in mk.Lines)
             {
                 if (layer == "PICK" || (print && layer == ConstructionLayer)) continue;
@@ -1132,7 +1143,7 @@ public static class Views
                 curved?.Add(pen);
             }
             // The mark's exact curves go with every pen its lines went to: DXF finds which of their chords lie on them.
-            if (curved != null) foreach (var pen in curved) { pen.Curves.AddRange(mk.Curves); pen.Paths.AddRange(mk.Paths); }
+            if (curved != null) foreach (var pen in curved) { pen.Curves.AddRange(mk.Curves); pen.Paths.AddRange(mk.Paths); pen.Hatches.AddRange(mk.Hatches.Where(h => !h.Solid)); }
             foreach (var (t, color) in mk.Texts)
             {
                 var key = "TEXT:" + color;
@@ -1325,6 +1336,7 @@ public static class Views
             o.Segments.AddRange(p.Segments.Select(s => (place(s.A), place(s.B))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(place)));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(place)).OfType<PenPath>());
+            o.Hatches.AddRange(p.Hatches.Select(x => x.Map(place)).OfType<PenHatch>());
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(place).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = place(t.At), Height = t.Height * r.Scale * unit / 1000, Angle = t.Angle + turn }));
             return o;
@@ -1336,6 +1348,7 @@ public static class Views
             o.Segments.AddRange(p.Segments.Select(s => (new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(v => new Vec2(v.X, -v.Y))));
             o.Paths.AddRange(p.Paths.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenPath>());
+            o.Hatches.AddRange(p.Hatches.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenHatch>());
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(v => new Vec2(v.X, -v.Y)).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = new Vec2(t.At.X, -t.At.Y) }));
             return o;

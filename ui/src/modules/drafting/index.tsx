@@ -1,5 +1,6 @@
 /** Drafting: CAD drawing on views (lines, polylines, circles, arcs, hatches on layers, and their edits), dimensions that follow the elements, texts, grid axes. */
 
+import { hatchOriginGrip } from './draftHatch';
 import { promptText } from '../../shell/prompts';
 import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
@@ -782,6 +783,9 @@ function bentGrips(s: Extract<Shape, { type: 'polyline' }>, save: (next: Shape) 
  * middle; a polyline's vertices and edge middles (Ctrl/⌘ inserts or removes a
  * vertex); a circle's centre and quadrants; an arc's centre, ends and middle.
  */
+/** A drafted hatch's or a filled shape's pattern origin, as a grip (in-app report #221, decision 1053). */
+const originGrips = (node: NodeDto): Grip[] => { const g = hatchOriginGrip(node); return g ? [g] : []; };
+
 function draftGrips(node: NodeDto): Grip[] {
   if (node.props.predefinedType !== 'DRAFT' || !node.props.shape) return [];
   const s = fromJson(node.props.shape as Record<string, unknown>);
@@ -1026,7 +1030,7 @@ function leaderGrips(node: NodeDto): Grip[] {
   });
 }
 
-const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...leaderGrips(node), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
+const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...originGrips(node), ...leaderGrips(node), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
 
 /** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag). */
 function gridGrips(node: NodeDto): Grip[] {

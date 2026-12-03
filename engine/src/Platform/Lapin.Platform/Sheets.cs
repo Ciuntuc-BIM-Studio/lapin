@@ -224,6 +224,8 @@ public static class Sheets
         // The exact curves go along: DXF writes only the chords the box kept as them, a cut one's piece as a line.
         if (o.Segments.Count > 0) o.Curves.AddRange(pen.Curves.Select(c => c.Map(toPaper)));
         if (o.Segments.Count > 0) o.Paths.AddRange(pen.Paths.Select(x => x.Map(toPaper)).OfType<PenPath>());
+        // Its hatches too: DXF writes one as a HATCH only when the box kept all its strokes or loops as they were.
+        o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(toPaper)).OfType<PenHatch>());
         foreach (var loop in pen.Loops)
             if (ClipLoop(loop.Select(toPaper).ToList(), x0, y0, x1, y1) is { Count: >= 3 } c) o.Loops.Add(c);
         foreach (var t0 in pen.Texts)

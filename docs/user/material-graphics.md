@@ -74,6 +74,8 @@ A real-size pattern starts its courses at the element's base, so the bricks of o
 
 In a plan, an elevation or a section, a selected element also shows a **hatch origin grip**: drag it to where a course should start.
 
+The origin moves the cut hatch in a plan too: along a wall's axis when its hatch runs with the element, and, when the hatch is *Fixed to the view*, from the point the grip shows (along the axis and to its left for a wall or a beam, right and up from the lowest left corner for a column or a slab), so a custom pattern lines up with the element instead of the drawing's origin. Without an origin the hatch is drawn as before.
+
 A room has one too, for its floor finish's hatch in plan: right and up from the lowest left corner of its outline, with **At the corner** to start the tiles at its corner (see [Rooms](rooms.md#room-finishes)).
 
 ![The hatch origin grip on a selected wall](shots/hatch-origin-grip.webp)

@@ -215,8 +215,10 @@ public static class MaterialDrawing
     /// <param name="elementHatch">An element's own hatch alignment (its <c>hatchAlign</c>, decision 369), over its materials'; null: theirs.</param>
     /// <param name="elementAxis">An element's axis in the drawing (a wall's in a plan): the angle and origin a hatch aligned with
     /// the element takes (<see cref="HatchAlign.Element"/>, decision 725), and the frame its batts are laid along; null: none.</param>
+    /// <param name="elementOrigin">An element's own hatch origin in the drawing (its <c>hatchOrigin</c>, in-app report #221, decision 1053):
+    /// where a hatch laid from the view's origin starts instead (one along its axis or its layer keeps its own); null: the view's.</param>
     public static MaterialDrawingResult Apply(ViewDrawing d, Func<DPolygon, ResolvedMaterial?> graphics, Func<string, IReadOnlyList<LayerRef>?>? layers = null, Func<LayerRef, bool>? membrane = null, bool joins = true,
-        Func<string, ElementHatch?>? elementHatch = null, bool mergeOwn = false, Func<string, ElementHatch?>? elementAxis = null)
+        Func<string, ElementHatch?>? elementHatch = null, bool mergeOwn = false, Func<string, ElementHatch?>? elementAxis = null, Func<string, Vec2?>? elementOrigin = null)
     {
         // Without joins each element's bands join only its own: the key carries the element.
         string? Key(DPolygon p, ResolvedMaterial? g) => JoinKey(p, g) is { } k ? (joins ? k : k + "\u0000" + p.Element) : null;
@@ -253,6 +255,12 @@ public static class MaterialDrawing
             // The element's own alignment over its material's; a material aligned with the element takes its axis (one angle
             // and origin for all its bands, so courses run on from one layer to the next), an element with none the view's.
             var mine = elementHatch?.Invoke(p.Element) ?? (g.HatchAlign == HatchAlign.Element ? axis : null);
+            // An element's own origin moves a hatch laid from the view's origin (decision 1053): the element's "view" alignment, or a material's.
+            if (elementOrigin?.Invoke(p.Element) is { } eo)
+            {
+                if (mine is { Origin: null }) mine = mine with { Origin = eo };
+                else if (mine == null && g.HatchAlign == HatchAlign.View) mine = new ElementHatch(null, eo);
+            }
             // A material's background hatch (decision 678) under its own, laid as it is: from the element's alignment or the band's.
             if (g.Background is { Hatch: { } bh } bg)
             {

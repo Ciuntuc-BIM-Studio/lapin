@@ -1,0 +1,74 @@
+/**
+ * A drafted hatch's pattern fields and the closed shapes that carry one of their own (in-app reports #216 and #221, decisions
+ * 1053–1054). A drafted hatch keeps its fields under `hatch` (with its loops); a closed polyline, rectangle, circle or whole
+ * ellipse may carry the same fields under `infill`, laid inside its outline, so the two are one object: its grips move both, and
+ * DXF writes the outline (LWPOLYLINE) and a HATCH on its layer. `origin` is where the pattern starts, in the view's coordinates;
+ * none: the view's origin.
+ */
+
+import type { NodeDto } from '../../engine/protocol';
+import type { Grip, Vec2 } from '../../platform/module';
+import { ptStrict } from '../../platform/vec';
+import { ellipseWhole, fromJson, hasArcs } from '../../viewport/cad/shapes';
+
+export type HatchField = 'hatch' | 'infill';
+
+/** A shape that closes, so it can carry a fill: a closed polyline (a rectangle is one), a circle, a whole ellipse. */
+export function closesShape(shape: Record<string, unknown> | null | undefined): boolean {
+  const s = shape ? fromJson(shape) : null;
+  if (!s) return false;
+  if (s.type === 'circle') return true;
+  if (s.type === 'polyline') return s.closed && (s.pts.length >= 3 || (s.pts.length >= 2 && hasArcs(s)));
+  if (s.type === 'ellipse') return ellipseWhole(s);
+  return false;
+}
+
+/** The pattern fields a drafted entity holds: a hatch's, or a closed shape's own fill; null: none. */
+export function hatchOf(node: NodeDto): { field: HatchField; spec: Record<string, unknown> } | null {
+  const h = node.props.hatch;
+  if (h && typeof h === 'object' && !Array.isArray(h)) return { field: 'hatch', spec: h as Record<string, unknown> };
+  const f = node.props.infill;
+  if (f && typeof f === 'object' && !Array.isArray(f)) return { field: 'infill', spec: f as Record<string, unknown> };
+  return null;
+}
+
+/** drafting.updateDraft's arguments for a closed shape's fill: a pattern (SOLID a plain fill) put on, or null taken off. */
+export function infillArgs(ids: readonly string[], pattern: string | null): Record<string, unknown> {
+  return { ids: [...ids], infill: pattern ? { pattern } : null };
+}
+
+/** Where a grip of the pattern's origin stands: the origin, else the outline's first point (the view's origin is far away). */
+export function originGripAt(node: NodeDto): Vec2 | null {
+  const held = hatchOf(node);
+  if (!held) return null;
+  const own = ptStrict(held.spec.origin);
+  if (own) return own;
+  if (held.field === 'hatch') {
+    const loops = Array.isArray(held.spec.loops) ? (held.spec.loops as unknown[][]) : [];
+    return loops.length && Array.isArray(loops[0]) && loops[0].length ? ptStrict(loops[0][0]) : null;
+  }
+  const s = node.props.shape ? fromJson(node.props.shape as Record<string, unknown>) : null;
+  if (!s) return null;
+  if (s.type === 'polyline') return s.pts[0] ?? null;
+  if (s.type === 'circle' || s.type === 'ellipse') return s.c;
+  return null;
+}
+
+/**
+ * The grip of a drafted hatch's (or a filled shape's) pattern origin: dragged and dropped, the pattern starts there
+ * (`drafting.updateDraft` with its `origin`, one undo step). It gives way to the outline's own grips under the pointer.
+ */
+export function hatchOriginGrip(node: NodeDto): Grip | null {
+  if (node.props.predefinedType !== 'DRAFT') return null;
+  const held = hatchOf(node);
+  const at = originGripAt(node);
+  if (!held || !at) return null;
+  const pattern = String(held.spec.pattern ?? 'SOLID').toUpperCase();
+  if (pattern === 'SOLID') return null;
+  const view = typeof node.props.viewId === 'string' ? node.props.viewId : undefined;
+  return {
+    key: 'hatchOrigin', kind: 'anchor', at, yields: true, view,
+    title: 'Hatch origin: drag to where the pattern starts',
+    step: (to: Vec2) => ({ command: 'drafting.updateDraft', args: { ids: [node.id], [held.field]: { origin: [to.x, to.y] } } }),
+  };
+}

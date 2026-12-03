@@ -74,6 +74,8 @@ Un model în mărime reală își începe rândurile la baza elementului, deci c
 
 Într-un plan, o fațadă sau o secțiune, un element selectat arată și un **mâner al originii hașurii**: trage-l unde trebuie să înceapă un rând.
 
+Originea mută și hașura secțiunii într-un plan: de-a lungul axei peretelui când hașura merge cu elementul, iar când hașura e *Fixă față de vedere*, din punctul arătat de mâner (de-a lungul axei și la stânga ei pentru un perete sau o grindă, spre dreapta și în sus de la colțul din stânga jos pentru un stâlp sau un planșeu), ca un model propriu să se alinieze cu elementul, nu cu originea desenului. Fără origine, hașura se desenează ca înainte.
+
 O încăpere are și ea una, pentru hașura finisajului pardoselii în plan: spre dreapta și în sus de la colțul din stânga jos al conturului ei, cu **La colț** ca plăcile să înceapă din colțul ei (vezi [Încăperi](rooms.md#finisajele-incaperilor)).
 
 ![Mânerul originii hașurii pe un perete selectat](shots/hatch-origin-grip.webp)

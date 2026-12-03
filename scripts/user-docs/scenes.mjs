@@ -2011,6 +2011,32 @@ export const scenes = [
     },
   },
   {
+    // A closed shape with its own fill (in-app report #216, decision 1054) and a hatch's origin (report #221, decision 1053): a
+    // polyline with an arc side hatched as one object, its pattern started at a picked origin, its Fill fields and origin grip.
+    id: 'draft-filled-shape',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const storey = await t.storey();
+      const view = `plan:${storey}`;
+      const r = await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[0, 0], [4, 0], [4, 3], [0, 3]], bulges: [0, 0.4, 0, 0], closed: true } });
+      const id = r.ids[0];
+      await t.cmd('drafting.updateDraft', { ids: [id], infill: { pattern: 'LINES45', scale: 1, origin: [0.2, 0] } });
+      const square = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[6, 0], [9, 0], [9, 3], [6, 3]], closed: true } })).ids[0];
+      await t.cmd('drafting.updateDraft', { ids: [square], infill: { pattern: 'SOLID' } });
+      await t.ui({ view: 'plan', storeyId: storey, keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await select(t, id);
+      await t.wait(1200);
+      t.expect(await t.page.locator('[data-grip=hatchOrigin]').count() === 1, 'the filled shape shows its hatch origin grip');
+      t.expect(await t.page.locator('aside.props [data-field=draft-infill-pattern]').count() === 1, 'the properties panel has the shape\'s Fill fields');
+      await t.shot('draft-filled-shape', { of: '[data-testid=plan]', pad: 0 });
+      await t.page.locator('aside.props [data-field=draft-infill-origin]').scrollIntoViewIfNeeded();
+      await t.shot('draft-filled-shape-panel', { of: 'aside.props', pad: 0, maxHeight: 900 });
+    },
+  },
+  {
     // A double door (decision 466): the Double door preset, its middle mullion picked in the elevation (none), the meeting section.
     id: 'joinery-double-door',
     async run(t) {

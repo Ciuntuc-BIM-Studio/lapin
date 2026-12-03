@@ -28,6 +28,8 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
     public List<PenCurve> Curves { get; } = [];
     /// <summary>The polylines some of the segments were laid along, with their arc sides (a drafted polyline): only DXF reads them, writing one whose chords are all there as one LWPOLYLINE.</summary>
     public List<PenPath> Paths { get; } = [];
+    /// <summary>The hatches some of the segments (a pattern's strokes) or loops (a solid fill) were laid as (a drafted hatch, a filled shape): only DXF reads them, writing one whose strokes or loops are all there as one HATCH (in-app report #216, decision 1054).</summary>
+    public List<PenHatch> Hatches { get; } = [];
     /// <summary>Pictures laid on the drawing by their corners (an orthophoto under a site plan).</summary>
     public List<PenImage> Images { get; } = [];
     /// <summary>The box the pen is clipped to (x0, y0, x1, y1), as a sheet's viewport clips its view; null: none.</summary>
@@ -115,6 +117,72 @@ public sealed record PenPath(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulg
         if (!(lx > 1e-15) || Math.Abs(lx - ly) > 1e-6 * lx || Math.Abs(Vec2.Dot(ex, ey)) > 1e-6 * lx * ly) return null;
         var flip = Vec2.Cross(ex, ey) < 0;
         return new PenPath([.. Pts.Select(f)], flip ? [.. Bulges.Select(b => -b)] : Bulges, Closed, [.. Chords.Select(f)]);
+    }
+}
+
+/// <summary>One line family of a laid hatch, as DXF's HATCH holds it: a point a line passes through, the lines' direction (its
+/// length the map's scale: 1 as laid), the step to the next line (a vector), and the dashes (lengths; negative a gap, 0 a dot).</summary>
+public sealed record PenHatchLine(Vec2 Base, Vec2 Dir, Vec2 Offset, IReadOnlyList<double> Dashes);
+
+/// <summary>
+/// A hatch under a pen's strokes or fill loops (in-app report #216, decision 1054): its pattern's name, its boundary (closed
+/// polylines with their arc sides), its line families as laid (none: a solid fill), and the strokes (a pattern) or the loops (a
+/// solid) it was drawn as, so DXF can find them in the pen and write one HATCH instead. The screen, PDF and SVG draw the
+/// strokes and loops; DXF writes them as before when they are not all there (a viewport cut the hatch).
+/// </summary>
+public sealed record PenHatch(string Pattern, IReadOnlyList<PenPath> Boundary, IReadOnlyList<PenHatchLine> Lines, IReadOnlyList<(Vec2 A, Vec2 B)> Strokes,
+    IReadOnlyList<IReadOnlyList<Vec2>> Loops, double Angle = 0, double Scale = 1)
+{
+    public bool Solid => Lines.Count == 0;
+
+    /// <summary>A pattern's hatch: its families laid by <paramref name="o"/> (as <see cref="HatchFill"/> lays them); null for a pattern of tiles or batts, which HATCH cannot hold.</summary>
+    public static PenHatch? Laid(HatchPattern p, HatchOptions o, IReadOnlyList<PenPath> boundary, IReadOnlyList<(Vec2 A, Vec2 B)> strokes)
+    {
+        if (p.Tile != null || p.Families.Count == 0 || BattHatch.Is(p)) return null;
+        var s = o.Scale;
+        var rot = o.AngleDeg * Math.PI / 180;
+        var (cr, sr) = (Math.Cos(rot), Math.Sin(rot));
+        var origin = o.Origin ?? new Vec2(0, 0);
+        var lines = new List<PenHatchLine>();
+        foreach (var f in p.Families)
+        {
+            var (fx, fy) = (f.Origin.X * s, f.Origin.Y * s);
+            var b = new Vec2(origin.X + fx * cr - fy * sr, origin.Y + fx * sr + fy * cr);
+            var a = (f.AngleDeg + o.AngleDeg) * Math.PI / 180;
+            var d = new Vec2(Math.Cos(a), Math.Sin(a));
+            lines.Add(new PenHatchLine(b, d, d * (f.DeltaX * s) + d.Perp * (f.DeltaY * s), [.. f.Dashes.Select(v => v * s)]));
+        }
+        return new PenHatch(p.Name, boundary, lines, strokes, [], o.AngleDeg, s);
+    }
+
+    /// <summary>A solid fill of <paramref name="loops"/> (as the pen's fill holds them).</summary>
+    public static PenHatch Filled(IReadOnlyList<PenPath> boundary, IReadOnlyList<IReadOnlyList<Vec2>> loops) => new("SOLID", boundary, [], [], loops);
+
+    /// <summary>Closed loops of points as a boundary (straight sides).</summary>
+    public static List<PenPath> Straight(IEnumerable<IReadOnlyList<Vec2>> loops) =>
+        [.. loops.Where(l => l.Count >= 3).Select(l => new PenPath(l, new double[l.Count], true, [.. l, l[0]]))];
+
+    /// <summary>Through a map that keeps shapes (a move, a turn, a uniform scale, a mirror); null through any other.</summary>
+    public PenHatch? Map(Func<Vec2, Vec2> f)
+    {
+        var boundary = new List<PenPath>();
+        foreach (var b in Boundary) if (b.Map(f) is { } m) boundary.Add(m); else return null;
+        var lines = new List<PenHatchLine>();
+        var k = 1.0;
+        foreach (var l in Lines)
+        {
+            var b = f(l.Base);
+            var d = f(l.Base + l.Dir) - b;
+            k = l.Dir.Length > 1e-15 ? d.Length / l.Dir.Length : 1;
+            lines.Add(new PenHatchLine(b, d, f(l.Base + l.Offset) - b, [.. l.Dashes.Select(v => v * k)]));
+        }
+        var o = f(new Vec2(0, 0));
+        var (x, y) = (f(new Vec2(1, 0)) - o, f(new Vec2(0, 1)) - o);
+        var turned = Math.Atan2(x.Y, x.X) * 180 / Math.PI;
+        if (Lines.Count == 0) k = x.Length;
+        // Through a mirror an angle turns the other way.
+        var angle = Vec2.Cross(x, y) < 0 ? turned - Angle : turned + Angle;
+        return new PenHatch(Pattern, boundary, lines, [.. Strokes.Select(s => (f(s.A), f(s.B)))], [.. Loops.Select(l => (IReadOnlyList<Vec2>)[.. l.Select(f)])], angle, Scale * k);
     }
 }
 
@@ -211,6 +279,7 @@ public static class Turning
         o.Segments.AddRange(pen.Segments.Select(s => (Turn(s.A, radians), Turn(s.B, radians))));
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(p => Turn(p, radians))));
         o.Paths.AddRange(pen.Paths.Select(x => x.Map(p => Turn(p, radians))).OfType<PenPath>());
+        o.Hatches.AddRange(pen.Hatches.Select(x => x.Map(p => Turn(p, radians))).OfType<PenHatch>());
         o.Loops.AddRange(pen.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(p => Turn(p, radians)).ToList()));
         o.Texts.AddRange(pen.Texts.Select(t => { var u = Upright(t, deg, unitsPerMm); return u with { At = Turn(u.At, radians) }; }));
         o.Images.AddRange(pen.Images.Select(i => i with { Corners = [.. i.Corners.Select(p => Turn(p, radians))] }));

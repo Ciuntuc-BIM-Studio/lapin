@@ -267,6 +267,57 @@ public static class Drafts
         (e.Attrs["hatch"]?["loops"] as JsonArray)?.OfType<JsonArray>()
             .Select(l => (IReadOnlyList<Vec2>)Args.StoredPoints(l)).ToList() ?? [];
 
+    /// <summary>A closed shape's own fill or hatch (decision 1054): <c>{pattern, scale, angle, origin?, units?, background?}</c>, as a drafted hatch's without its loops.</summary>
+    public const string InfillKey = "infill";
+
+    /// <summary>The loops a closed shape's fill lies in (arc sides in chords by the one rule); null for a shape that does not close.</summary>
+    public static IReadOnlyList<IReadOnlyList<Vec2>>? InfillLoops(Shape? s) => s switch
+    {
+        Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs && p.Pts.Count >= 2 => [p.Flat().Pts],
+        Circle c => [Geo.Polylines(c)[0].SkipLast(1).ToList()],
+        Ellipse { Whole: true } el => [el.Points().SkipLast(1).ToList()],
+        _ => null,
+    };
+
+    /// <summary>A closed shape as DXF's HATCH boundary: a polyline with its bulges, a circle as two half-circle sides, an ellipse in chords.</summary>
+    static List<PenPath> InfillBoundary(Shape s) => s switch
+    {
+        Polyline p => [new PenPath(p.Pts, [.. Enumerable.Range(0, p.Pts.Count).Select(p.BulgeOf)], true, [])],
+        Circle c => [new PenPath([c.C + new Vec2(c.R, 0), c.C - new Vec2(c.R, 0)], [1, 1], true, [])],
+        _ => PenHatch.Straight(InfillLoops(s) ?? []),
+    };
+
+    /// <summary>
+    /// A hatch's fields (<paramref name="h"/>: pattern, scale, angle, origin, units, background) laid over <paramref name="loops"/> on
+    /// <paramref name="mk"/>: its background and solid fills, its batts or its pattern's strokes, and what DXF writes it as (a HATCH on
+    /// <paramref name="boundary"/>). Its pattern; null when the library has none of that name (drawn solid).
+    /// </summary>
+    static HatchPattern? Lay(ViewContext c, ViewMark mk, JsonObject h, IReadOnlyList<IReadOnlyList<Vec2>> loops, List<PenPath> boundary, string layer, string color, IReadOnlyList<HatchPattern> patterns)
+    {
+        var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
+        var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
+        if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, bg)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
+        if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, color)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
+        else if (BattHatch.Is(pattern))
+        {
+            foreach (var s in BattHatch.Segments(loops, 1.2 * c.Mm, 20_000)) mk.Line(s.A, s.B, layer, Pens.Default.Hatch, color);
+        }
+        else
+        {
+            var scale = Json.Number(h["scale"]) ?? 1;
+            var origin = Args.TryPoint(h["origin"]);
+            // Its size: on paper (the same at every scale) or real (following the view's scale), as the hatch says, else
+            // as its pattern is (report #157); a real-size one too dense on paper at this scale is left out, as an element's.
+            if (HatchScale.Lay(pattern, c.Scale, scale, Json.Number(h["angle"]) ?? 0, origin, 20_000, UnitsOf(h), ViewStyles.Of(c.Model, c.View).MinHatchSpacing) is { } laid)
+            {
+                var (segments, truncated) = HatchFill.Segments(loops, pattern, laid);
+                foreach (var s in segments) mk.Line(s.A, s.B, layer, Pens.Default.Hatch, color);
+                if (!truncated && PenHatch.Laid(pattern, laid, boundary, [.. segments.Select(s => (s.A, s.B))]) is { } ph) mk.Hatches.Add(ph);
+            }
+        }
+        return pattern;
+    }
+
     /// <summary>The view's drafted shapes, on their layers' pens.</summary>
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
@@ -293,23 +344,8 @@ public static class Drafts
             {
                 var loops = HatchLoops(e);
                 if (loops.Count == 0) continue;
-                var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
+                var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns);
                 var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
-                if (bg != null && pattern is { Solid: false }) mk.Fills.Add((loops, bg));
-                if (pattern == null || pattern.Solid) mk.Fills.Add((loops, color));
-                else if (BattHatch.Is(pattern))
-                {
-                    foreach (var s in BattHatch.Segments(loops, 1.2 * c.Mm, 20_000)) mk.Line(s.A, s.B, layer.Name, Pens.Default.Hatch, color);
-                }
-                else
-                {
-                    var scale = Json.Number(h["scale"]) ?? 1;
-                    var origin = Args.TryPoint(h["origin"]);
-                    // Its size: on paper (the same at every scale) or real (following the view's scale), as the hatch says, else
-                    // as its pattern is (report #157); a real-size one too dense on paper at this scale is left out, as an element's.
-                    if (HatchScale.Lay(pattern, c.Scale, scale, Json.Number(h["angle"]) ?? 0, origin, 20_000, UnitsOf(h), ViewStyles.Of(c.Model, c.View).MinHatchSpacing) is { } laid)
-                        foreach (var s in HatchFill.Segments(loops, pattern, laid).Segments) mk.Line(s.A, s.B, layer.Name, Pens.Default.Hatch, color);
-                }
                 foreach (var l in loops) mk.Shapes.Add(new Polyline(l, true).ToJson().Also(j => j["hatch"] = true));
                 // A hatch is taken by its outline and by a click inside it: a solid one has no lines to click (report #122, decision 429).
                 foreach (var l in loops) for (var i = 0; i < l.Count; i++) mk.Edges.Add((l[i], l[(i + 1) % l.Count]));
@@ -321,6 +357,14 @@ public static class Drafts
             if (ShapeOf(e) is not { } shape) continue;
             // Construction lines: thin, dashed, grey, on a layer of their own that sheets and exports leave out.
             var construction = e.Str("role") == "draft";
+            // A closed shape's own fill or hatch (in-app report #216, decision 1054), under its outline: one object, laid inside it
+            // wherever its points go; DXF writes the outline and a HATCH on its layer.
+            if (!construction && e.Attrs[InfillKey] is JsonObject infill && InfillLoops(shape) is { } inside)
+            {
+                var pattern = Lay(c, mk, infill, inside, InfillBoundary(shape), layer.Name, color, patterns);
+                var bg = HexColor.IsColour((string?)infill["background"]) ? ((string)infill["background"]!).Trim() : null;
+                mk.Hit = (inside, pattern == null || pattern.Solid || bg != null);
+            }
             // A revision cloud (decision 620): a closed shape drawn as scallops about as long as its arc (paper mm), bulging outwards.
             var cloud = e.NumOrNull("cloud") is double arc && arc > 0 && shape is Polyline { Closed: true } or Circle ? arc : 0;
             foreach (var line in Geo.Polylines(shape))

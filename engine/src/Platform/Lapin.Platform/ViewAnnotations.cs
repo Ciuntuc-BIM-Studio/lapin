@@ -90,6 +90,8 @@ public sealed class ViewMark(string? owner)
     public List<PenCurve> Curves { get; } = [];
     /// <summary>The drafted polylines the mark's lines were laid along, with their arc sides, for DXF's LWPOLYLINE (<see cref="PenPath"/>).</summary>
     public List<PenPath> Paths { get; } = [];
+    /// <summary>The hatches the mark's strokes or fills were laid as (a drafted hatch, a filled shape), for DXF's HATCH (<see cref="PenHatch"/>).</summary>
+    public List<PenHatch> Hatches { get; } = [];
     /// <summary>What the mark tells the interface of itself (a dimension string: its points as drawn now, for its grips).</summary>
     public System.Text.Json.Nodes.JsonObject? Data { get; set; }
 
