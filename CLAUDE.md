@@ -89,7 +89,7 @@ Subagents default to Sonnet. Every code change in `engine/`, geometry, licence a
 
 The history of what was built, decision by decision, is in `docs/history.md`; the register is `docs/decisions-pending.md` (both are long: search them, never read them whole). Add a finished piece of work as a paragraph at the end of `docs/history.md` and a row in `docs/decisions-pending.md`, not here.
 
-- Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`
+- Walls, joins, layers, seams, view styles: `docs/view-styles.md`, `docs/plan-direct-editing.md`; curtain grids on horizontal and sloped planes (pergolas, louvres, skylights; proposed): `docs/plan-curtain-systems.md`
 - Doors, windows, views, sheets: `docs/plan-views-and-joinery.md`, `docs/plan-title-blocks.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`
