@@ -98,6 +98,13 @@ public static class StructureTypes
                 if (a["section"] != null || a["profile"] != null) attrs["section"] = Section.FromArgs(edit, a, out _).ToJson();
                 if (Json.Number(a["length"]) is { } pl) attrs["length"] = pl > 0 ? pl : throw new CommandException("A pile's length must be positive.");
                 if (a.ContainsKey(Piles.ConstructionKey)) { if (Piles.Construction((string?)a[Piles.ConstructionKey]) is { } c) attrs[Piles.ConstructionKey] = c; else attrs.Remove(Piles.ConstructionKey); }
+                if (a.ContainsKey(Piles.ConnectionKey)) { if (Piles.Connection((string?)a[Piles.ConnectionKey]) is { } cn) attrs[Piles.ConnectionKey] = cn; else attrs.Remove(Piles.ConnectionKey); }
+                // How far the head goes into the footing: a length, or null for its connection's default (NP 123 9.4.4).
+                if (a.ContainsKey(Piles.EmbedKey))
+                {
+                    if (Json.Number(a[Piles.EmbedKey]) is { } em) attrs[Piles.EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
+                    else attrs.Remove(Piles.EmbedKey);
+                }
                 if (a.ContainsKey(Piles.BellKey)) { if (PileBell.From(a[Piles.BellKey]) is { } b) attrs[Piles.BellKey] = b.ToJson(); else attrs.Remove(Piles.BellKey); }
                 if (PileBell.From(attrs[Piles.BellKey]) is { } bell) Piles.Checked(bell, Section.From(attrs["section"]) ?? Section.Circle(0.6), Json.Number(attrs["length"]) ?? 12);
                 // Its kind (BORED, DRIVEN…): the type's and its piles'.

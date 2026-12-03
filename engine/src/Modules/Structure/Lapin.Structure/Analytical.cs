@@ -9,7 +9,8 @@ namespace Lapin.Structure;
 /// The structure's members in the analytical model (docs/jg-structures.md): each column from its foot up its height on its
 /// point, its section's depth along its rotation; each beam on its whole axis (column centre to column centre), its centroid
 /// half its depth under its top, a curved one as chords; pad footings as supports under their footprint, strip footings
-/// along their axis, fixed (a footing cast with what stands on it).
+/// along their axis, fixed (a footing cast with what stands on it); piles (decision 1027) as axial springs under the footing they
+/// carry, or a support of their own under none.
 /// </summary>
 public sealed class StructureAnalytical : IAnalyticalElements
 {
@@ -47,18 +48,46 @@ public sealed class StructureAnalytical : IAnalyticalElements
                 Spatial.StoreyOf(m, b.Id)?.Id, section.Depth, section.Width, Mirrored: b.Bool("flipped"),
                 Note: curve.IsArc ? $"curved: {pts.Count - 1} chords, at most 1 mm off the arc" : taper != null ? TaperNote(section) : null));
         }
+        // The piles (decision 1027): each its axial stiffness, gathered under the footing it carries; one under none holds the model itself.
+        var piles = new Dictionary<string, List<PileSpring>>();
+        foreach (var p in m.OfClass(IfcClass.Pile))
+        {
+            if (PileSpringOf(m, p) is not { } spring) { into.LeftOut.Add(new(p.Id, p.Name, p.Class, "no material stiffness (E) for its axial spring")); continue; }
+            var level = Piles.Level(p, m);
+            if (level.Cap is { } cap) { (piles.TryGetValue(cap.Id, out var l) ? l : piles[cap.Id] = []).Add(spring); continue; }
+            var connection = Piles.ConnectionOf(Place.TypeOf(m, p.Id));
+            var (section, _, _, _) = Piles.Spec(m, p);
+            var spec = connection == "fixed" ? SupportSpec.Fixed($"pile „{p.Name}”: its head fixed, on its axial spring") : SupportSpec.Pinned($"pile „{p.Name}”: its head pinned, on its axial spring");
+            var region = Place.Placed(section.Outline(), Place.Point(p), p.Num("rotation"));
+            into.Supports.Add(new AnalyticalSupport(p.Id, p.Name, spec, Region: region, Bottom: level.Top - 0.05, Top: level.Top) { Piles = [spring] });
+        }
         foreach (var f in m.OfClass(IfcClass.Footing))
         {
             var pad = f.PredefinedType == "PAD_FOOTING" || Place.TypeOf(m, f.Id) is { } t && PadFootings.IsPad(t);
             var solid = pad ? PadFootings.Envelope(f, m) : StripFootings.Envelope(f, m);
             if (solid == null || Measure.Bounds(solid) is not { } box) { into.LeftOut.Add(new(f.Id, f.Name, f.Class, "no body")); continue; }
             var spec = SupportSpec.Fixed($"footing „{f.Name}” ({(pad ? "pad" : "strip")}): fixed, cast with what stands on it");
+            var mine = piles.GetValueOrDefault(f.Id);
             if (pad)
                 into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, Region: [box.Min.Xy, new Vec2(box.Max.X, box.Min.Y), box.Max.Xy, new Vec2(box.Min.X, box.Max.Y)],
-                    Bottom: box.Min.Z, Top: box.Max.Z));
+                    Bottom: box.Min.Z, Top: box.Max.Z) { Piles = mine });
             else if (StripFootings.Frame(f, m) is { } frame)
-                into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, LineA: frame.Start, LineB: frame.End, Width: frame.YMax - frame.YMin, Bottom: box.Min.Z, Top: box.Max.Z));
+                into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, LineA: frame.Start, LineB: frame.End, Width: frame.YMax - frame.YMin, Bottom: box.Min.Z, Top: box.Max.Z) { Piles = mine });
         }
+    }
+
+    /// <summary>
+    /// A pile's axial spring (decision 1027): k = E·A/L, its body shortening elastically under its load as a bar fixed at its toe
+    /// (an end-bearing pile; the stiffest it can be, the soil taken as rigid), E its material's (EN 1992-1-1 Table 3.1 by its class,
+    /// or the project's own), A its section's (with a bell, the shaft's), L its length; kN/m. The soil's give (EN 1997-1 7.6.4,
+    /// NP 123's settlement) is the geotechnical engineer's: springs given on the footing (analysisSupport) take its place.
+    /// </summary>
+    public static PileSpring? PileSpringOf(IModelView m, Entity pile)
+    {
+        var (section, materialId, length, _) = Piles.Spec(m, pile);
+        if (materialId == null || m.Get(materialId) is not { } material || StructuralMaterials.Of(m, material).ForBars().E is not { } e || !(length > 0)) return null;
+        var k = e.Value * section.Area / length / 1000;
+        return new PileSpring(pile.Id, Place.Point(pile), k, $"pile „{pile.Name}”: E·A/L = {e.Value / 1e9:0.#} GPa × {section.Area:0.####} m² / {length:0.##} m");
     }
 
     /// <summary>A member's section, keyed by its type (one section a type), its catalogue name kept when its dimensions are the catalogue's.</summary>

@@ -93,7 +93,17 @@ public sealed record AnalyticalLink(string HostId, string MemberId, string Sourc
 /// </summary>
 public sealed record AnalyticalSupport(
     string SourceId, string Name, SupportSpec Spec, IReadOnlyList<Vec2>? Region = null, Vec2? LineA = null, Vec2? LineB = null,
-    double Width = 0, double Bottom = 0, double Top = 0, string? ForFrame = null, bool AtEnd = false);
+    double Width = 0, double Bottom = 0, double Top = 0, string? ForFrame = null, bool AtEnd = false)
+{
+    /// <summary>The piles that carry it (decision 1027): each its axis in plan and its axial stiffness; null or none: it rests on the ground.</summary>
+    public IReadOnlyList<PileSpring>? Piles { get; init; }
+}
+
+/// <summary>
+/// A pile under a support (decision 1027): its axis in plan, its axial stiffness <see cref="Kz"/> (kN/m; the pile's body, E·A/L) and
+/// where that came from. A group under a rigid cap holds the cap as springs: kz = Σkᵢ, the turns Σkᵢ·yᵢ² and Σkᵢ·xᵢ² about the group's centroid.
+/// </summary>
+public sealed record PileSpring(string Id, Vec2 At, double Kz, string Source);
 
 /// <summary>
 /// A roof framed in bars (a timber roof's members, which the frames give): its planes as its roof module solves them, each

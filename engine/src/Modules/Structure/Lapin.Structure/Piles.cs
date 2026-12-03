@@ -23,7 +23,7 @@ public sealed record PileBell(double Diameter, double Height, double Foot)
 /// <summary>
 /// Piles (decision 1018): an IfcPile stands at a point, its section (round, square or rectangular, or a steel profile) and
 /// length from its IfcPileType, with an optional bell at its toe. Its top is under the footing or pile cap it carries (that
-/// footing's bottom, plus how far its head goes into it, <see cref="EmbedKey"/>), worked out on every ask; a pile under no
+/// footing's bottom, plus how far its head goes into it, <see cref="EmbedOf"/>: NP 123 9.4.4 by its connection, decision 1026), worked out on every ask; a pile under no
 /// footing hangs from its storey's elevation plus its <c>topOffset</c>. Its kind is IFC's PredefinedType (BORED, DRIVEN…),
 /// how it is made IFC4's ConstructionType (CAST_IN_PLACE…), both on its type.
 /// </summary>
@@ -38,15 +38,64 @@ public static class Piles
     public const string ConstructionKey = "construction";
     /// <summary>The footing (a pile cap, a pad or a strip) the pile carries: its top follows that footing's bottom.</summary>
     public const string CapKey = "cap";
-    /// <summary>How far the pile's head goes up into its footing (m); <see cref="DefaultEmbed"/> when not said.</summary>
+    /// <summary>How far the pile's intact concrete head goes up into its footing (m): the pile's own, else its type's, else <see cref="DefaultEmbed"/> by its head's connection.</summary>
     public const string EmbedKey = "embed";
-    public const double DefaultEmbed = 0.1;
+    /// <summary>How the pile's head is held in its footing (a pile type's): <c>pinned</c> (articulated, the default) or <c>fixed</c> (încastrat).</summary>
+    public const string ConnectionKey = "connection";
+    public static readonly string[] Connections = ["pinned", "fixed"];
 
-    public static Entity CreateType(IEdit edit, string? name, Section section, double length, string? kind, string? construction, PileBell? bell, string material)
+    /// <summary>
+    /// The intact concrete head's length inside the footing, by the head's connection (decision 1026), indicative (the user's to
+    /// change on the type or the pile): NP 123 (Normativ privind proiectarea geotehnică a fundațiilor pe piloți) 9.4.4.1, piles
+    /// held as articulated in the cap (compression, small horizontal forces): 5 cm; 9.4.4.2, piles held as fixed (uplift, large
+    /// horizontal forces): 15 cm. The longitudinal bars go further into the cap (9.4.4: at least 25 cm articulated; fixed, by
+    /// calculation, EN 1992-1-1 8.4, but at least 40 Ø plain or 20 Ø ribbed bars): <see cref="BarAnchorage"/>.
+    /// </summary>
+    public static double DefaultEmbed(string connection) => connection == "fixed" ? 0.15 : 0.05;
+
+    /// <summary>
+    /// The least anchorage of the pile's longitudinal bars into its footing, NP 123 9.4.4.1–2 (indicative): articulated, 0.25 m;
+    /// fixed, by calculation (EN 1992-1-1 8.4.3–8.4.4, lbd) but not under 20 bar diameters (ribbed bars) or 40 (plain bars).
+    /// </summary>
+    public static (double? Metres, int? Diameters, string Rule) BarAnchorage(string connection, bool ribbed = true) =>
+        connection == "fixed" ? (null, ribbed ? 20 : 40, $"by calculation (EN 1992-1-1 8.4.4, lbd), at least {(ribbed ? 20 : 40)} Ø ({(ribbed ? "ribbed" : "plain")} bars), NP 123 9.4.4.2")
+            : (0.25, null, "at least 25 cm, NP 123 9.4.4.1");
+
+    /// <summary>A pile type's head connection: as it says, else pinned.</summary>
+    public static string ConnectionOf(Entity? type) => (string?)type?.Attrs[ConnectionKey] == "fixed" ? "fixed" : "pinned";
+
+    /// <summary>How far a pile's head goes into its footing: its own, its type's, else its connection's default (NP 123 9.4.4).</summary>
+    public static double EmbedOf(IModelView m, Entity pile)
+    {
+        if (pile.NumOrNull(EmbedKey) is { } own) return own;
+        var type = Place.TypeOf(m, pile.Id);
+        return type?.NumOrNull(EmbedKey) ?? DefaultEmbed(ConnectionOf(type));
+    }
+
+    /// <summary>
+    /// How far a pile's axis stands in from its footing's sides by default: NP 123 9.4.3, the pile's outer face at least one
+    /// pile width (d) from the cap's edge, and not less than 25 cm: d/2 + max(d, 0.25) (indicative).
+    /// </summary>
+    public static double DefaultEdge(Section s) { var d = Math.Max(s.Width, s.Depth); return d / 2 + Math.Max(d, 0.25); }
+
+    /// <summary>
+    /// The least distance between piles' axes by default, NP 123 9.3.1 (indicative): 3d for driven piles (de îndesare), 2d + D/100
+    /// for bored ones (de dislocuire), D the pile's length; d the diameter or the section's smaller side.
+    /// </summary>
+    public static double DefaultSpacing(Section s, double length, string kind)
+    {
+        var d = Math.Min(s.Width, s.Depth);
+        return kind == "DRIVEN" ? 3 * d : 2 * d + length / 100;
+    }
+
+    public static Entity CreateType(IEdit edit, string? name, Section section, double length, string? kind, string? construction, PileBell? bell, string material,
+        string? connection = null, double? embed = null)
     {
         if (!(length > 0)) throw new CommandException("A pile's length must be positive.");
         var pre = Kind(kind);
         var attrs = new JsonObject { ["section"] = section.ToJson(), ["length"] = length, ["material"] = Materials.Ensure(edit, material).Id };
+        if (Connection(connection) is { } cn) attrs[ConnectionKey] = cn;
+        if (embed is { } em) attrs[EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
         if (Construction(construction) is { } c) attrs[ConstructionKey] = c;
         if (Checked(bell, section, length) is { } b) attrs[BellKey] = b.ToJson();
         var type = new Entity(edit.NewId(), IfcClass.PileType, string.IsNullOrWhiteSpace(name) ? AutoName(section, length) : name.Trim(), attrs, pre);
@@ -71,6 +120,14 @@ public static class Piles
         if (string.IsNullOrWhiteSpace(construction)) return null;
         var c = construction.Trim().ToUpperInvariant();
         return Constructions.Contains(c) || c is "USERDEFINED" or "NOTDEFINED" ? c : throw new CommandException($"A pile is made {string.Join(", ", Constructions)}.");
+    }
+
+    /// <summary>The head's connection, as given (pinned or fixed); null when not said.</summary>
+    public static string? Connection(string? connection)
+    {
+        if (string.IsNullOrWhiteSpace(connection)) return null;
+        var c = connection.Trim().ToLowerInvariant();
+        return Connections.Contains(c) ? c : throw new CommandException("A pile's head is pinned or fixed in its footing.");
     }
 
     /// <summary>A bell checked against its pile: round piles only, wider than the shaft, shorter than the pile.</summary>
@@ -102,7 +159,7 @@ public static class Piles
         var length = Spec(m, pile).Length;
         if (pile.Str(CapKey) is { Length: > 0 } capId && m.Get(capId) is { Class: IfcClass.Footing } cap && FootingBottom(m, cap) is { } bottom)
         {
-            var top = bottom + pile.Num(EmbedKey, DefaultEmbed);
+            var top = bottom + EmbedOf(m, pile);
             return new(top, top - length, "cap", cap);
         }
         var t = (Spatial.StoreyOf(m, pile.Id)?.Num("elevation") ?? 0) + pile.Num("topOffset");
@@ -290,4 +347,55 @@ public static class Piles
 sealed class PileIfcBodies : IIfcSweptBodies
 {
     public IfcSweptBody? BodyOf(IModelView model, Entity element) => Piles.IfcBody(model, element);
+}
+
+/// <summary>
+/// Piles go with the footing they carry (decision 1026, the user's answer of 03.12.2026): after any command that moved, turned or
+/// mirrored a footing (a pad or pile cap by its point and rotation, a strip by its axis), each pile under it the command did not
+/// move itself is carried the same way, in the same undo step; its GlobalId stays. A pile keeps its place in the pad's frame, and
+/// along a strip its share of the axis and its distance across it.
+/// </summary>
+sealed class PilesFollowFootings : ICommandFollowUp
+{
+    public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
+    {
+        var changes = edit.EntityChanges;
+        if (changes.Count == 0) return result;
+        var moved = changes.Where(c => c.Before is { Class: IfcClass.Footing } && c.After is { Class: IfcClass.Footing }).ToList();
+        if (moved.Count == 0) return result;
+        var touched = changes.Select(c => c.Id).ToHashSet();
+        foreach (var c in moved)
+        {
+            var (was, now) = (c.Before!, c.After!);
+            Func<Vec2, Vec2>? carry = null;
+            var turn = 0.0;
+            if (now.Attrs["at"] != null && was.Attrs["at"] != null)
+            {
+                var (a0, a1) = (Place.Point(was), Place.Point(now));
+                turn = now.Num("rotation") - was.Num("rotation");
+                if ((a1 - a0).Length < 1e-9 && Math.Abs(turn) < 1e-9) continue;
+                var (cs, sn) = (Math.Cos(turn * Math.PI / 180), Math.Sin(turn * Math.PI / 180));
+                carry = p => { var d = p - a0; return a1 + new Vec2(d.X * cs - d.Y * sn, d.X * sn + d.Y * cs); };
+            }
+            else if (now.Attrs["start"] != null && was.Attrs["start"] != null)
+            {
+                var (s0, e0, s1, e1) = (Joins.Start(was), Joins.End(was), Joins.Start(now), Joins.End(now));
+                if ((s1 - s0).Length < 1e-9 && (e1 - e0).Length < 1e-9) continue;
+                var (l0, l1) = ((e0 - s0).Length, (e1 - s1).Length);
+                if (l0 < 1e-9 || l1 < 1e-9) continue;
+                var (d0, d1) = ((e0 - s0) * (1 / l0), (e1 - s1) * (1 / l1));
+                turn = (Math.Atan2(d1.Y, d1.X) - Math.Atan2(d0.Y, d0.X)) * 180 / Math.PI;
+                carry = p => { var q = p - s0; return s1 + d1 * (Vec2.Dot(q, d0) / l0 * l1) + d1.Perp * Vec2.Dot(q, d0.Perp); };
+            }
+            if (carry == null) continue;
+            foreach (var pile in Piles.Under(ctx.Model, c.Id).Where(p => !touched.Contains(p.Id)).ToList())
+            {
+                var attrs = pile.CloneAttrs();
+                attrs["at"] = Place.Json2(carry(Place.Point(pile)));
+                if (Math.Abs(turn) > 1e-9) attrs["rotation"] = Math.Round(((pile.Num("rotation") + turn) % 360 + 360) % 360, 9);
+                ctx.Replace(pile.With(attrs: attrs));
+            }
+        }
+        return result;
+    }
 }

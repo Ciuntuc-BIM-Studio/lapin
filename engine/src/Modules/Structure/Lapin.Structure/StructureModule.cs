@@ -38,6 +38,8 @@ public sealed class StructureModule : ILapinModule
         r.Service<IIfcSweptBodies>(new PileIfcBodies());
         // The configurators' previews (decision 529): a pile type, a column type with its capital and drop panel.
         r.Service<ITypePreview>(new PileTypePreview());
+        // A footing moved, turned or mirrored takes the piles it carries with it, in the same undo step (decision 1026).
+        r.Service<ICommandFollowUp>(new PilesFollowFootings());
         r.Service<ITypePreview>(new ColumnTypePreview());
         // A column's top and bottom attached to bodies (docs/plan-attach-to.md, stage A2).
         r.Service<IAttachable>(new ColumnAttach());
@@ -367,7 +369,8 @@ public sealed class StructureModule : ILapinModule
             var ps = a["section"] == null && a["profile"] == null ? Section.Circle(0.6) : Section.FromArgs(ctx, a, out var pm);
             var length = Json.Number(a["length"]) ?? 12;
             var type = Piles.CreateType(ctx, (string?)a["name"], ps, length, (string?)a["predefinedType"], (string?)a[Piles.ConstructionKey] ?? (ps.IsProfile ? "PREFAB_STEEL" : "CAST_IN_PLACE"),
-                PileBell.From(a[Piles.BellKey]), StructureTypes.MaterialOr((string?)a["material"], ps.IsProfile ? "Steel" : "Reinforced concrete"));
+                PileBell.From(a[Piles.BellKey]), StructureTypes.MaterialOr((string?)a["material"], ps.IsProfile ? "Steel" : "Reinforced concrete"),
+                (string?)a[Piles.ConnectionKey], Json.Number(a[Piles.EmbedKey]));
             return NewTypeArgs.Made(ctx, type, given);
         });
 
@@ -394,7 +397,12 @@ public sealed class StructureModule : ILapinModule
             if (Json.Number(a["rotation"]) is { } rot) attrs["rotation"] = rot;
             if (Json.Number(a["topOffset"]) is { } to) attrs["topOffset"] = to;
             if (a.ContainsKey("length")) { if (Json.Number(a["length"]) is { } l) attrs["length"] = l > 0 ? l : throw new CommandException("A pile's length must be positive."); else attrs.Remove("length"); }
-            if (Json.Number(a[Piles.EmbedKey]) is { } em) attrs[Piles.EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
+            if (a.ContainsKey(Piles.EmbedKey))
+            {
+                // null: back to its type's (or its connection's default).
+                if (Json.Number(a[Piles.EmbedKey]) is { } em) attrs[Piles.EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
+                else attrs.Remove(Piles.EmbedKey);
+            }
             if (a.ContainsKey("capId"))
             {
                 if ((string?)a["capId"] is { Length: > 0 } capId)
@@ -406,7 +414,7 @@ public sealed class StructureModule : ILapinModule
         });
 
         // Piles under footings: each footing given (a pad or a pile cap) gets a pattern of columns × rows piles under its lowest step,
-        // `edge` from its sides (default: half the pile and 150 mm), unless piles carry it already; in the footing's storey.
+        // `edge` from its sides (default NP 123 9.4.3's, Piles.DefaultEdge), unless piles carry it already; in the footing's storey.
         r.Command("pilesUnderFootings", "Piles under footings", (ctx, a) =>
         {
             var m = ctx.Model;
@@ -421,7 +429,7 @@ public sealed class StructureModule : ILapinModule
                 if (Piles.Under(m, f.Id).Any()) continue;
                 var step = PadFootings.Steps(Place.TypeOf(m, f.Id)!)[0];
                 var section = Section.From(type.Attrs["section"]) ?? Section.Circle(0.6);
-                var edge = Json.Number(a["edge"]) ?? Math.Max(section.Width, section.Depth) / 2 + 0.15;
+                var edge = Json.Number(a["edge"]) ?? Piles.DefaultEdge(section);
                 var along = cols > 1 ? (step.Length - 2 * edge) / (cols - 1) : 0;
                 var across = rows > 1 ? (step.Width - 2 * edge) / (rows - 1) : 0;
                 if (cols > 1 && along < Math.Max(section.Width, section.Depth) || rows > 1 && across < Math.Max(section.Width, section.Depth))
@@ -434,8 +442,8 @@ public sealed class StructureModule : ILapinModule
             return new JsonObject { ["ids"] = ids };
         });
 
-        // A pile cap (an IfcFooting PILE_CAP, one step) on columns × rows piles `spacing` apart (default three piles' widths), `edge`
-        // from its sides, `depth` deep (0.8 m), its top on the storey's elevation plus `top` (0), or on the base of a column over it as
+        // A pile cap (an IfcFooting PILE_CAP, one step) on columns × rows piles `spacing` apart and `edge` from its sides (defaults
+        // NP 123 9.3.1 and 9.4.3's, Piles.DefaultSpacing and DefaultEdge), `depth` deep (0.8 m), its top on the storey's elevation plus `top` (0), or on the base of a column over it as
         // a pad's (decision 507); its piles follow it. One step to undo.
         r.Command("addPileCap", "Pile cap", (ctx, a) =>
         {
@@ -445,8 +453,8 @@ public sealed class StructureModule : ILapinModule
             var size = Math.Max(section.Width, section.Depth);
             var (cols, rows) = ((int)(Json.Number(a["columns"]) ?? 2), (int)(Json.Number(a["rows"]) ?? 2));
             if (cols is < 1 or > 20 || rows is < 1 or > 20) throw new CommandException("A pile cap takes 1 to 20 piles each way.");
-            var spacing = Json.Number(a["spacing"]) ?? 3 * size;
-            var edge = Json.Number(a["edge"]) ?? size / 2 + 0.15;
+            var spacing = Json.Number(a["spacing"]) ?? Piles.DefaultSpacing(section, type.Num("length", 12), type.PredefinedType ?? "BORED");
+            var edge = Json.Number(a["edge"]) ?? Piles.DefaultEdge(section);
             var depth = Json.Number(a["depth"]) ?? 0.8;
             if (!(spacing >= size && edge >= size / 2 && depth > 0)) throw new CommandException("Piles stand at least their width apart, their axes at least half of it in from the cap's sides, and a cap has a depth.");
             var (length, width) = ((cols - 1) * spacing + 2 * edge, (rows - 1) * spacing + 2 * edge);
@@ -472,7 +480,15 @@ public sealed class StructureModule : ILapinModule
         {
             if (q.Model.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Pile } pile) return null;
             var level = Piles.Level(pile, q.Model);
-            var o = new JsonObject { ["top"] = level.Top, ["bottom"] = level.Bottom, ["rule"] = level.Rule, ["length"] = Piles.Spec(q.Model, pile).Length };
+            var connection = Piles.ConnectionOf(Place.TypeOf(q.Model, pile.Id));
+            var (am, ad, rule) = Piles.BarAnchorage(connection);
+            var o = new JsonObject
+            {
+                ["top"] = level.Top, ["bottom"] = level.Bottom, ["rule"] = level.Rule, ["length"] = Piles.Spec(q.Model, pile).Length,
+                ["embed"] = Piles.EmbedOf(q.Model, pile), ["connection"] = connection,
+                // The bars' least anchorage into the footing (NP 123 9.4.4), indicative.
+                ["barAnchorage"] = new JsonObject { ["metres"] = am, ["diameters"] = ad, ["rule"] = rule },
+            };
             if (level.Cap is { } c) o["cap"] = new JsonObject { ["id"] = c.Id, ["name"] = c.Name };
             return o;
         });

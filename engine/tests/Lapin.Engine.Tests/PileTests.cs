@@ -43,19 +43,19 @@ public class PileTests
         Assert.Equal("BORED", e.PredefinedType);
         Assert.Equal(pad, e.Str(Piles.CapKey));
 
-        // Its top 100 mm into the pad, whose bottom is 1 m under the storey; its toe 12 m down.
+        // Its top 50 mm into the pad (NP 123 9.4.4.1, a pinned head), whose bottom is 1 m under the storey; its toe 12 m down.
         var bottom = Elevation(f) - 1.0;
         var level = Piles.Level(e, f.Model);
         Assert.Equal("cap", level.Rule);
-        Assert.Equal(bottom + 0.1, level.Top, 9);
+        Assert.Equal(bottom + 0.05, level.Top, 9);
         var (min, max) = f.Bounds(pile);
-        Assert.Equal(bottom + 0.1, max.Z, 6);
-        Assert.Equal(bottom + 0.1 - 12, min.Z, 6);
+        Assert.Equal(bottom + 0.05, max.Z, 6);
+        Assert.Equal(bottom + 0.05 - 12, min.Z, 6);
         Assert.Equal(0.6, max.X - min.X, 2);
 
         // The pad moves up: the pile follows (its level is never stored).
         f.Run("structure.setPadLevel", new JsonObject { ["id"] = pad, ["top"] = Elevation(f) });
-        Assert.Equal(Elevation(f) - 0.6 + 0.1, Piles.Level(f.Model.Get(pile)!, f.Model).Top, 9);
+        Assert.Equal(Elevation(f) - 0.6 + 0.05, Piles.Level(f.Model.Get(pile)!, f.Model).Top, 9);
 
         // Quantities: its length, its true section, its gross volume worked out, its net from its body (the chords' circle).
         Assert.Equal(12, Q(f, pile, "Qto_PileBaseQuantities", "Length"), 9);
@@ -64,9 +64,9 @@ public class PileTests
         Assert.Equal(Math.PI * 0.6 * 12, Q(f, pile, "Qto_PileBaseQuantities", "OuterSurfaceArea"), 9);
         Assert.InRange(Q(f, pile, "Qto_PileBaseQuantities", "NetVolume") / (Math.PI * 0.09 * 12), 0.99, 1.0);
 
-        // The pad is cut round the pile's head (a pile cuts before a footing): it loses the head's 100 mm.
+        // The pad is cut round the pile's head (a pile cuts before a footing): it loses the head's 50 mm.
         var padVolume = f.Session.Geometry(pad)!.Parts.Sum(p => Measure.Volume(p.Solid));
-        Assert.InRange(1.5 * 1.5 * 0.6 - padVolume, Math.PI * 0.09 * 0.1 * 0.99, Math.PI * 0.09 * 0.1 * 1.001);
+        Assert.InRange(1.5 * 1.5 * 0.6 - padVolume, Math.PI * 0.09 * 0.05 * 0.99, Math.PI * 0.09 * 0.05 * 1.001);
 
         // In plan: its outline, crossed, as a pile's symbol.
         var plan = f.Session.Geometry(pile)!.Plan!;
@@ -128,16 +128,16 @@ public class PileTests
         var cap = f.Model.Get((string)r["id"]!)!;
         Assert.Equal("PILE_CAP", cap.PredefinedType);
         var capType = f.Model.RelatingOf(cap.Id, IfcClass.RelDefinesByType)!;
-        // Three piles' widths apart (1.8 m), their axes 450 mm in from the cap's sides: 2.7 × 2.7, 0.8 deep.
+        // NP 123: 2d + D/100 = 1.32 m apart (9.3.1), the outer face d from the sides (9.4.3): 3.12 × 3.12, 0.8 deep.
         var step = PadFootings.Steps(capType).Single();
-        Assert.Equal((2.7, 2.7, 0.8), (Math.Round(step.Length, 9), Math.Round(step.Width, 9), Math.Round(step.Height, 9)));
+        Assert.Equal((3.12, 3.12, 0.8), (Math.Round(step.Length, 9), Math.Round(step.Width, 9), Math.Round(step.Height, 9)));
         var piles = ((JsonArray)r["piles"]!).Select(x => f.Model.Get((string)x!)!).ToList();
         Assert.Equal(4, piles.Count);
         Assert.All(piles, p => Assert.Equal(cap.Id, p.Str(Piles.CapKey)));
         var xs = piles.Select(p => Math.Round(Place2(p).X, 6)).Distinct().OrderBy(x => x).ToList();
-        Assert.Equal([4.1, 5.9], xs);
-        // The cap's top on the storey, the piles 100 mm into its bottom.
-        Assert.Equal(Elevation(f) - 0.8 + 0.1, Piles.Level(piles[0], f.Model).Top, 9);
+        Assert.Equal([4.34, 5.66], xs);
+        // The cap's top on the storey, the piles 50 mm into its bottom.
+        Assert.Equal(Elevation(f) - 0.8 + 0.05, Piles.Level(piles[0], f.Model).Top, 9);
 
         // One step: undone, the cap and its piles go together.
         f.Session.Undo();

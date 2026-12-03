@@ -6,7 +6,11 @@ using Lapin.Platform.Analysis;
 namespace Lapin.Analysis.Solver;
 
 /// <summary>What the supports' springs came to (§14.2): how many supports and nodes, on springs, on Winkler's bed, lifting.</summary>
-public sealed record SpringSummary(int Supports, int Nodes, int Winkler, int Slabs, int SlabNodes, int CompressionOnly);
+public sealed record SpringSummary(int Supports, int Nodes, int Winkler, int Slabs, int SlabNodes, int CompressionOnly)
+{
+    /// <summary>The supports on piles' springs (decision 1027).</summary>
+    public int Piles { get; init; }
+}
 
 public sealed partial class StructuralProblem
 {
@@ -25,7 +29,8 @@ public sealed partial class StructuralProblem
         var p = Problem;
         var settings = new Dictionary<string, SupportSettings?>();
         SupportSettings? Of(string id) => settings.TryGetValue(id, out var s) ? s : settings[id] = SupportSettings.Of(m.Get(id));
-        var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().Where(s => Of(s.SourceId) != null).ToList();
+        // A support on springs: its own (analysisSupport), else the piles that carry it (decision 1027).
+        var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().Where(s => Of(s.SourceId) != null || s.Piles is { Count: > 0 }).ToList();
         var nodesOf = new Dictionary<AnalyticalSupport, List<int>>();
         var anode = NodeIndex.ToDictionary(x => x.Value, x => x.Key);
         if (supports.Count > 0)
@@ -39,10 +44,17 @@ public sealed partial class StructuralProblem
             }
         var (count, winkler, lifting) = (0, 0, 0);
         var noFootprint = new List<string>();
+        var onPiles = 0;
+        var pileNotes = new List<string>();
         foreach (var (sup, nodes) in nodesOf)
         {
-            var st = Of(sup.SourceId)!;
             count += nodes.Count;
+            if (Of(sup.SourceId) is not { } st)
+            {
+                OnPiles(sup, nodes, pileNotes);
+                onPiles++;
+                continue;
+            }
             // A strip's nodes: each its length along the line, half way to its neighbours, the ends to the strip's.
             var lengths = new Dictionary<int, double>();
             Vec2 dir = default;
@@ -138,13 +150,54 @@ public sealed partial class StructuralProblem
             if (unseen.Count > 0) Notes.Add($"Winkler's bed under {string.Join(", ", unseen.Take(6))}: the slab is not analysed as a shell (the analysis options), so the bed does nothing.");
             return;
         }
-        Springs = new SpringSummary(nodesOf.Count, count, winkler, slabs, slabNodes, lifting);
+        Springs = new SpringSummary(nodesOf.Count, count, winkler, slabs, slabNodes, lifting) { Piles = onPiles };
+        if (onPiles > 0)
+            Notes.Add($"{onPiles} support{(onPiles == 1 ? "" : "s")} on piles: each pile an axial spring k = E·A/L (its body alone, the soil taken as rigid: the stiffest it can be), a group under its cap kz = Σk and Σk·d² against turning about its centroid; ux, uy and the turn about z held. The soil's give is the geotechnical engineer's: give the footing its springs (analysisSupport) instead." +
+                (pileNotes.Count > 0 ? " " + string.Join(" ", pileNotes.Distinct().Take(6)) : ""));
         if (nodesOf.Count > 0)
             Notes.Add($"{nodesOf.Count} support{(nodesOf.Count == 1 ? "" : "s")} on springs ({string.Join(", ", nodesOf.Keys.Select(s => s.Name).Distinct().Take(6))}{(nodesOf.Count > 6 ? "…" : "")}): {count} node{(count == 1 ? "" : "s")}" +
                 (winkler > 0 ? $", {winkler} on Winkler's bed (kz = ks·A, the footprint's ks·I against turning; across and along a strip each node its length)" : "") + "; the springs' forces are reactions.");
         if (slabs > 0) Notes.Add($"{slabs} slab{(slabs == 1 ? "" : "s")} on the ground on Winkler's bed: {slabNodes} nodes, kz = ks × each node's share of the area; ux and uy held there (the ground's friction).");
         if (lifting > 0) Notes.Add($"{lifting} support node{(lifting == 1 ? "" : "s")} in compression only: each combination solved again where one would pull, lifted (free).");
         if (noFootprint.Count > 0) Notes.Add($"Winkler's ks on {string.Join(", ", noFootprint.Take(6))}: no footprint to take it on (a column base); give its springs instead.");
+    }
+
+    /// <summary>
+    /// A support on piles (decision 1027): a rigid cap on the piles' axial springs, shared by the nodes it holds, as Winkler's bed
+    /// is: kz = Σkᵢ, krx = Σkᵢ(yᵢ − ȳ)², kry = Σkᵢ(xᵢ − x̄)², krxy = −Σkᵢ(xᵢ − x̄)(yᵢ − ȳ) about the group's stiffness centroid
+    /// (Poulos and Davis, "Pile Foundation Analysis and Design", 1980, ch. 6: a rigid cap on piles; Bowles, "Foundation Analysis
+    /// and Design", 5th ed., §18: the pile group's springs). A turn the group gives no stiffness against (one pile, a row) stays
+    /// held, said; ux, uy and the turn about z stay held (the piles' lateral give is not modelled).
+    /// </summary>
+    void OnPiles(AnalyticalSupport sup, List<int> nodes, List<string> notes)
+    {
+        var p = Problem;
+        var piles = sup.Piles!;
+        var sum = piles.Sum(x => x.Kz);
+        if (!(sum > 0)) return;
+        var c = new Vec2(piles.Sum(x => x.At.X * x.Kz) / sum, piles.Sum(x => x.At.Y * x.Kz) / sum);
+        double kxx = 0, kyy = 0, kxy = 0;
+        foreach (var x in piles) { var d = x.At - c; kxx += x.Kz * d.Y * d.Y; kyy += x.Kz * d.X * d.X; kxy += x.Kz * d.X * d.Y; }
+        var share = 1.0 / nodes.Count;
+        // A turn the group holds stiffly enough against to free (a pile's spring at least a hundredth of a metre off the centroid).
+        var tiny = sum * 1e-4;
+        foreach (var n in nodes)
+        {
+            var held = (bool[])p.Held[n]!.Clone();
+            var k = new double[36];
+            k[2 * 6 + 2] = sum * share;
+            held[2] = false;
+            if (kxx > tiny && kyy > tiny)
+            {
+                k[3 * 6 + 3] = kxx * share;
+                k[4 * 6 + 4] = kyy * share;
+                k[3 * 6 + 4] = k[4 * 6 + 3] = -kxy * share;
+                held[3] = held[4] = false;
+            }
+            else notes.Add($"„{sup.Name}”: {(piles.Count == 1 ? "one pile" : "piles in a row")} give no stiffness against turning: its turns stay as the footing holds them.");
+            p.Held[n] = held;
+            p.Links.Add(Link.Spring(n, k, $"support:{sup.SourceId}:{p.NodeIds[n]}"));
+        }
     }
 
     /// <summary>

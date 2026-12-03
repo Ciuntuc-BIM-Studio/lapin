@@ -436,11 +436,11 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
     static JsonObject SupportJson(IQueryContext q, string? id)
     {
         var e = q.Model.Get(id ?? "") ?? throw new CommandException("Say the support (id).");
-        if (!SupportSettings.Classes.Contains(e.Class)) throw new CommandException($"„{e.Name}” is no footing, column base or slab.");
+        if (!SupportSettings.Classes.Contains(e.Class)) throw new CommandException($"„{e.Name}” is no footing, pile, column base or slab.");
         var st = SupportSettings.Of(e);
         var o = new JsonObject
         {
-            ["id"] = e.Id, ["name"] = e.Name, ["kind"] = e.Class == IfcClass.Slab ? "slab" : e.Class == IfcClass.Footing ? "footing" : "base",
+            ["id"] = e.Id, ["name"] = e.Name, ["kind"] = e.Class == IfcClass.Slab ? "slab" : e.Class == IfcClass.Footing ? "footing" : e.Class == IfcClass.Pile ? "pile" : "base",
             ["own"] = st?.ToJson(), ["typical"] = SupportSettings.Typical(), ["indicative"] = true,
         };
         var run = AnalysisRun.Of(q);

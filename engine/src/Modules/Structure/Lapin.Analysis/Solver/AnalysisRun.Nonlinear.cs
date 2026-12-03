@@ -321,10 +321,13 @@ public sealed partial class AnalysisRun
     JsonObject? SupportsJson()
     {
         if (Problem.Springs is not { } s) return null;
-        return new JsonObject
+        var o = new JsonObject
         {
             ["supports"] = s.Supports, ["nodes"] = s.Nodes, ["winkler"] = s.Winkler, ["slabs"] = s.Slabs, ["slabNodes"] = s.SlabNodes, ["compressionOnly"] = s.CompressionOnly,
         };
+        // The supports on piles' springs (decision 1027), when there are any.
+        if (s.Piles > 0) o["piles"] = s.Piles;
+        return o;
     }
 
     // ------------------------------------------------------------ buckling (§14.3)
