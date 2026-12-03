@@ -207,7 +207,8 @@ public static partial class SketchConstraints
                 if (PointOf(s, part) is { } p) r["at"] = J(p);
                 else if (SegmentOf(s, part) is (var a, var b)) { r["a"] = J(a); r["b"] = J(b); }
                 else if (part == "whole" && s is Circle ci) { r["c"] = J(ci.C); r["r"] = ci.R; }
-                else if (part == "whole" && s is Arc ar) { r["c"] = J(ar.C); r["r"] = ar.R; r["start"] = J(ar.At(ar.Start)); r["end"] = J(ar.At(ar.End)); }
+                // An arc, or a polyline's arc side (decision 998, stage 4): its centre, radius and ends, as a view's.
+                else if (CurveOf(s, part) is Arc ar) { r["c"] = J(ar.C); r["r"] = ar.R; r["start"] = J(ar.At(ar.Start)); r["end"] = J(ar.At(ar.End)); }
                 else if (part == "whole" && s is Polyline pl) r["pts"] = new JsonArray(pl.Pts.Select(q => (JsonNode)J(q)).ToArray());
             }
             else r["missing"] = true;

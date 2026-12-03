@@ -86,6 +86,13 @@ public sealed record Polyline : Shape
         return new Polyline(pts, Closed);
     }
 
+    /// <summary>
+    /// <see cref="Flat"/>'s points, each with a height (decision 998, stage 4): <paramref name="zs"/> one a vertex (a drafted
+    /// polyline's <c>heights</c>), an arc side's chords between its ends' heights by the length along the arc.
+    /// </summary>
+    public (List<Vec2> Pts, List<double> Zs) FlatWith(IReadOnlyList<double> zs) =>
+        Lapin.Platform.ItemArcs.ChordedWithHeights(Pts, [.. Enumerable.Range(0, Pts.Count).Select(BulgeOf)], Closed, zs);
+
     public override JsonObject ToJson()
     {
         var o = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(Pts.Select(p => (JsonNode)J(p)).ToArray()), ["closed"] = Closed };

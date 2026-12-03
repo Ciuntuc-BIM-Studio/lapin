@@ -124,13 +124,20 @@ public static class ItemBoards
                 return [new(x, y), new(x + w, y), new(x + w, y + h), new(x, y + h)];
             }
             case "polyline" when item["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c:
-                return [.. (item["pts"] as JsonArray ?? []).Select(P)];
+                return Bent(item, true).Flat().Pts.ToList();
             case "circle":
                 var loop = Drafts.Flatten(new Circle(P(item["c"]), Num(item, "r") * Mm))[0];
                 loop.RemoveAt(loop.Count - 1);
                 return loop;
             default: return null;
         }
+    }
+
+    /// <summary>A polyline item as a drafted polyline (board metres), its arc sides kept (decision 998, stage 4).</summary>
+    static Polyline Bent(JsonObject item, bool closed)
+    {
+        var pts = (item["pts"] as JsonArray ?? []).Select(P).ToList();
+        return new Polyline(pts, closed, ItemArcs.Of(item, pts.Count));
     }
 
     /// <summary>The drafted thing an item is laid as on the board (not yet added), or null for an item the board cannot show.</summary>
@@ -153,7 +160,8 @@ public static class ItemBoards
                 ["loops"] = new JsonArray((JsonNode)new JsonArray([.. loop.Select(p => (JsonNode)J(p))])),
             };
             if (f.Color != null) hatch["color"] = f.Color;
-            return Draft(new Polyline(loop, true), "Hatch", hatch);
+            // A polyline's arc sides stay arcs on the board's hatch outline; its loop is their chords.
+            return Draft(type == "polyline" && Bent(item, true) is { HasArcs: true } bh ? bh : new Polyline(loop, true), "Hatch", hatch);
         }
         switch (type)
         {
@@ -161,7 +169,7 @@ public static class ItemBoards
             case "rect": return Draft(new Polyline(LoopOf(item)!, true), "Polygon");
             case "polyline" when item["pts"] is JsonArray { Count: >= 2 } pts:
                 var closed = item["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c;
-                return Draft(new Polyline([.. pts.Select(P)], closed), closed ? "Polygon" : "Polyline");
+                return Draft(Bent(item, closed), closed ? "Polygon" : "Polyline");
             case "circle": return Draft(new Circle(P(item["c"]), Num(item, "r") * Mm), "Circle");
             case "arc": return Draft(new Arc(P(item["c"]), Num(item, "r") * Mm, Geo.NormAngle(Num(item, "start") * Math.PI / 180), Geo.NormAngle(Num(item, "end") * Math.PI / 180)), "Arc");
             case "text":
@@ -279,7 +287,7 @@ public static class ItemBoards
         return new Collected(items, fresh, images);
     }
 
-    static readonly string[] GeometryKeys = ["a", "b", "x", "y", "w", "h", "pts", "closed", "c", "r", "start", "end"];
+    static readonly string[] GeometryKeys = ["a", "b", "x", "y", "w", "h", "pts", "closed", "bulges", "c", "r", "start", "end"];
 
     /// <summary>An item changed on the board: its look kept, its place and shape the drafted thing's.</summary>
     static JsonObject Patch(IModelView m, JsonObject item, Entity e, bool curves)
@@ -330,9 +338,9 @@ public static class ItemBoards
             o["type"] = kind;
             if (width != null) o[kind is "line" or "arc" ? "w" : "stroke"] = width;
         }
-        void Points(IReadOnlyList<Vec2> pts, bool closed)
+        void Points(IReadOnlyList<Vec2> pts, bool closed, IReadOnlyList<double>? bulges = null)
         {
-            var axis = closed && pts.Count == 4 && Enumerable.Range(0, 4).All(k => { var (p, q) = (pts[k], pts[(k + 1) % 4]); return Math.Abs(p.X - q.X) < 1e-9 || Math.Abs(p.Y - q.Y) < 1e-9; });
+            var axis = bulges == null && closed && pts.Count == 4 && Enumerable.Range(0, 4).All(k => { var (p, q) = (pts[k], pts[(k + 1) % 4]); return Math.Abs(p.X - q.X) < 1e-9 || Math.Abs(p.Y - q.Y) < 1e-9; });
             if (type == "rect" && axis)
             {
                 var (x0, y0, x1, y1) = (pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y));
@@ -343,6 +351,7 @@ public static class ItemBoards
             Geometry("polyline");
             o["pts"] = new JsonArray([.. pts.Select(p => (JsonNode)Pt(p))]);
             o["closed"] = closed;
+            if (bulges != null) o["bulges"] = new JsonArray([.. pts.Select((_, i) => (JsonNode)Math.Round(i < bulges.Count ? bulges[i] : 0, 12))]);
         }
         if (e.Attrs["hatch"] is JsonObject hatch)
         {
@@ -350,8 +359,13 @@ public static class ItemBoards
             if (loop is { Count: >= 3 })
             {
                 var was = LoopOf(item);
-                var same = was != null && was.Count == loop.Count && was.Zip(loop).All(x => (x.First - x.Second).Length < 1e-9);
-                if (!same) Points(loop, true);
+                static bool Same(IReadOnlyList<Vec2>? a, IReadOnlyList<Vec2> b) => a != null && a.Count == b.Count && a.Zip(b).All(x => (x.First - x.Second).Length < 1e-9);
+                // A hatch whose outline is a polyline with arc sides keeps them while its loop is still their chords (decision 998, stage 4).
+                if (!Same(was, loop))
+                {
+                    if (shape is Polyline { HasArcs: true, Closed: true } bent && Same(bent.Flat().Pts, loop)) Points(bent.Pts, true, bent.Bulges);
+                    else Points(loop, true);
+                }
             }
             var pattern = (string?)hatch["pattern"] ?? "SOLID";
             if (HatchLibrary.Find(pattern, DraftingResources.Patterns(m)) is null or { Solid: true })
@@ -371,8 +385,8 @@ public static class ItemBoards
         switch (shape)
         {
             case Line l: Geometry("line"); o["a"] = Pt(l.A); o["b"] = Pt(l.B); break;
-            // A symbol or a title block has no arc sides: they are its points by the one rule for curves.
-            case Polyline p: Points(p.Flat().Pts, p.Closed); break;
+            // A polyline keeps its arc sides (decision 998, stage 4).
+            case Polyline p: Points(p.Pts, p.Closed, p.Bulges); break;
             case Circle c when curves: Geometry("circle"); o["c"] = Pt(c.C); o["r"] = N(c.R); break;
             case Arc a when curves:
                 Geometry("arc"); o["c"] = Pt(a.C); o["r"] = N(a.R);

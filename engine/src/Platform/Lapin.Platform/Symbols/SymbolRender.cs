@@ -9,7 +9,10 @@ namespace Lapin.Platform;
 
 /// <summary>A symbol's outline: its points (mm of the symbol, y up), closed or not, its pen (paper mm) and colour (null: the instance's).</summary>
 /// <remarks>Each part carries the opacity of its layer (<c>Alpha</c>, 0–1; forum #120), laid on its colour when it is drawn.</remarks>
-public sealed record SymStroke(IReadOnlyList<Vec2> Pts, bool Closed, double Width, string? Color, double[]? Dash, double Alpha = 1);
+/// <remarks>A polyline item with arc sides keeps them in <c>Bent</c> (its points and bulges, decision 998 stage 4): <c>Pts</c> are its chords.</remarks>
+public sealed record SymStroke(IReadOnlyList<Vec2> Pts, bool Closed, double Width, string? Color, double[]? Dash, double Alpha = 1, SymBent? Bent = null);
+/// <summary>A stroke's polyline with its arc sides: its points (mm of the symbol) and one bulge a point (DXF's group 42).</summary>
+public sealed record SymBent(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulges);
 /// <summary>A filled area (even-odd loops) and its colour (null: the instance's).</summary>
 public sealed record SymFill(IReadOnlyList<IReadOnlyList<Vec2>> Loops, string? Color, double Alpha = 1);
 /// <summary>A hatched area: its loops, the pattern, its scale and angle as a drafted hatch has them (on paper), its colour.</summary>
@@ -83,13 +86,13 @@ public static class SymbolRender
         // The layers as this instance's attributes make them: those hidden leave their items out, the others lend their opacity.
         var layers = SymbolLayers.Of(d, resolve);
         var alpha = 1.0;
-        void Area(JsonObject item, List<Vec2> loop, bool closed)
+        void Area(JsonObject item, List<Vec2> loop, bool closed, SymBent? bent = null)
         {
             if (closed && (string?)item["fill"] is { Length: > 0 } fill && fill != "none") o.Fills.Add(new SymFill([loop], fill == "byInstance" ? null : fill, alpha));
             if (closed && item["hatch"] is JsonObject h && (string?)h["pattern"] is { Length: > 0 } pattern)
                 o.Hatches.Add(new SymHatch([loop], pattern, Json.Number(h["scale"]) ?? 1, Json.Number(h["angle"]) ?? 0, (string?)h["color"], alpha));
             var w = Json.Number(item["stroke"]) ?? Json.Number(item["w"]) ?? 0.25;
-            if (w > 0) o.Strokes.Add(new SymStroke(loop, closed, w, (string?)item["color"], Dash(item["dash"]), alpha));
+            if (w > 0) o.Strokes.Add(new SymStroke(loop, closed, w, (string?)item["color"], Dash(item["dash"]), alpha, bent));
         }
         foreach (var item in d.Items.OfType<JsonObject>())
         {
@@ -116,7 +119,11 @@ public static class SymbolRender
                 case "polyline":
                 {
                     var pts = (item["pts"] as JsonArray ?? []).Select(P).ToList();
-                    if (pts.Count >= 2) Area(item, pts, item["closed"] is JsonValue c && c.TryGetValue<bool>(out var closed) && closed);
+                    if (pts.Count < 2) break;
+                    var closed = item["closed"] is JsonValue c && c.TryGetValue<bool>(out var cl) && cl;
+                    // Its arc sides (decision 998, stage 4) in chords where the symbol lands, by the one rule; kept for DXF and explode.
+                    if (ItemArcs.Of(item, pts.Count) is { } bulges) Area(item, ItemArcs.Chorded(pts, bulges, closed, metresPerMm), closed, new SymBent(pts, bulges));
+                    else Area(item, pts, closed);
                     break;
                 }
                 case "circle":
@@ -225,6 +232,13 @@ public static class SymbolRender
         {
             var pts = s.Pts.Select(x.Point).ToList();
             mk.Polyline(pts, s.Closed, layer, s.Width, Seen(s.Color ?? color, s.Alpha), s.Dash);
+            // Arc sides go to DXF as the polyline with its bulges, or (cut by a viewport) as arcs (decision 998, stage 4).
+            if (s.Bent is { } b)
+            {
+                var path = ItemArcs.Path(b.Pts, b.Bulges, s.Closed, s.Pts).Map(x.Point);
+                if (path != null) mk.Paths.Add(path);
+                mk.Curves.AddRange(ItemArcs.Curves(b.Pts, b.Bulges, s.Closed).Select(k => k.Map(x.Point)));
+            }
         }
         foreach (var f in sd.Fills)
         {
@@ -282,6 +296,12 @@ public static class SymbolRender
             var pen = Line(s.Width, Seen(s.Color ?? color, s.Alpha), s.Dash);
             for (var i = 0; i + 1 < pts.Count; i++) pen.Segments.Add((pts[i], pts[i + 1]));
             if (s.Closed && pts.Count > 2) pen.Segments.Add((pts[^1], pts[0]));
+            if (s.Bent is { } b)
+            {
+                Vec2 F(Vec2 p) => Down(x.Point(p));
+                if (ItemArcs.Path(b.Pts, b.Bulges, s.Closed, s.Pts).Map(F) is { } path) pen.Paths.Add(path);
+                pen.Curves.AddRange(ItemArcs.Curves(b.Pts, b.Bulges, s.Closed).Select(k => k.Map(F)));
+            }
         }
         foreach (var f in sd.Fills)
         {

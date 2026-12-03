@@ -26,8 +26,9 @@ public static class LineworkConvert
             // Arc sides (forum topic 344, decision 998): its chords by the one rule for a converter that takes points, and its
             // vertices with each side's rise for one that makes arcs (floors, ceilings, rooms, openings, railings, curtain walls;
             // walls read the bulges themselves).
+            // Its heights (stage 4): one a chord point, between a side's ends by the length along its arc.
             case Polyline { HasArcs: true } bp:
-                return new(e.Id, "polyline", bp.ToJson(), bp.Flat().Pts, bp.Closed, layer)
+                return new(e.Id, "polyline", bp.ToJson(), bp.Flat().Pts, bp.Closed, layer, Heights: Heights(bp.Pts.Count) is { } vz ? bp.FlatWith(vz).Zs : null)
                 {
                     ArcCorners = bp.Pts,
                     ArcRises = [.. Enumerable.Range(0, bp.Pts.Count).Select(i => i < bp.SideCount ? -bp.BulgeOf(i) * (bp.Side(i).B - bp.Side(i).A).Length / 2 : 0)],

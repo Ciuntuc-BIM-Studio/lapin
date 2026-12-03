@@ -115,6 +115,12 @@ public static class LineworkElements
         };
         if (pts == null || pts.Count < 2) return null;
         var zs = e.Attrs["heights"] is JsonArray za && za.Count == pts.Count ? za.Select(z => Json.Number(z) ?? double.NaN).ToList() : null;
+        // A polyline's arc sides (decision 998, stage 4): their chords by the one rule, the heights between a side's ends along its arc.
+        if ((string?)shape["type"] == "polyline" && ItemArcs.Of(shape, pts.Count) is { } bulges)
+        {
+            var (cp, cz) = ItemArcs.ChordedWithHeights(pts, bulges, false, zs ?? [.. pts.Select(_ => double.NaN)]);
+            return cp.Select((p, i) => new Vec3(p.X, p.Y, cz[i])).ToList();
+        }
         return pts.Select((p, i) => new Vec3(p.X, p.Y, zs?[i] ?? double.NaN)).ToList();
     }
 

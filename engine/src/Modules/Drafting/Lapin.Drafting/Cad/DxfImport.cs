@@ -468,8 +468,7 @@ public static class DxfImport
         // A flat line's zeros are no heights: a plan drawing stays a drawing, not lines in space at ±0.00.
         static IReadOnlyList<double>? Heights(DxfEntity entity, Shape shape) => entity switch
         {
-            // A polyline with arc sides stays on its view's plane, as its arcs did when they came in apart.
-            DxfPolyline when shape is Polyline { HasArcs: true } => null,
+            // A polyline with arc sides keeps its heights too (decision 998, stage 4: between a side's ends along its arc).
             DxfLine l when shape is Line && (l.ZA ?? l.ZB) != null => [l.ZA ?? l.ZB ?? 0, l.ZB ?? l.ZA ?? 0],
             DxfPolyline { Zs: { } zs } when shape is Polyline sp && sp.Pts.Count == zs.Count => zs,
             // A vertex repeated (common in a survey's contours) went from the shape: its height goes with it.

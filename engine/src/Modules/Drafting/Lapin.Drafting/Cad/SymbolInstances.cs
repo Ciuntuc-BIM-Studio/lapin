@@ -177,8 +177,14 @@ public static class SymbolInstances
                 switch (Drafts.ShapeOf(e))
                 {
                     case Line l: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "line", ["a"] = Pt(l.A), ["b"] = Pt(l.B) }, "w")); break;
-                    // A symbol's polyline has no arc sides: they are its points by the one rule for curves.
-                    case Polyline p: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(p.Flat().Pts.Select(q => (JsonNode)Pt(q)).ToArray()), ["closed"] = p.Closed })); break;
+                    // A polyline keeps its arc sides (decision 998, stage 4): its bulges, as the turn and the scale leave them.
+                    case Polyline p:
+                    {
+                        var o = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(p.Pts.Select(q => (JsonNode)Pt(q)).ToArray()), ["closed"] = p.Closed };
+                        if (p.HasArcs) o["bulges"] = new JsonArray([.. Enumerable.Range(0, p.Pts.Count).Select(i => (JsonNode)Math.Round(p.BulgeOf(i), 12))]);
+                        items.Add((JsonNode)Pen(o));
+                        break;
+                    }
                     case Circle ci: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "circle", ["c"] = Pt(ci.C), ["r"] = N(ci.R / unit) })); break;
                     case Arc ar: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "arc", ["c"] = Pt(ar.C), ["r"] = N(ar.R / unit), ["start"] = N(Deg(ar.Start)), ["end"] = N(Deg(ar.End)) }, "w")); break;
                     // A symbol has no ellipses: one is its points by the one rule for curves (a whole one closed).
@@ -292,6 +298,8 @@ public static class SymbolInstances
         var sd = SymbolRender.Render(m, def with { Items = rest }, Symbols.Resolver(m, def, e, view, at), unit);
         foreach (var s in sd.Strokes)
         {
+            // A polyline with arc sides comes out with them (decision 998, stage 4), turned round when the symbol is turned over.
+            if (s.Bent is { } b) { Add(new Polyline([.. b.Pts.Select(x.Point)], s.Closed, x.Mirrors ? [.. b.Bulges.Select(v => -v)] : b.Bulges)); continue; }
             var pts = s.Pts.Select(x.Point).ToList();
             Add(pts.Count == 2 && !s.Closed ? new Line(pts[0], pts[1]) : new Polyline(pts, s.Closed));
         }

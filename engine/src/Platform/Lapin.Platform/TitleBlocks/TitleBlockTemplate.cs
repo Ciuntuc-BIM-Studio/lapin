@@ -89,6 +89,7 @@ public sealed record TitleBlockTemplate(double W, double H, string Anchor, Title
             case "polyline":
                 if (item["pts"] is not JsonArray { Count: >= 2 } pts || pts.Any(p => p is not JsonArray { Count: 2 } q || Json.Number(q[0]) is null || Json.Number(q[1]) is null))
                     throw new CommandException($"Item {index} (polyline) needs two points at least, each [x, y].");
+                ItemArcs.Check(item, index, pts.Count);
                 break;
             case "text":
                 Pt("at");

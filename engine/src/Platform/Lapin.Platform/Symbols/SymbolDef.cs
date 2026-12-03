@@ -95,6 +95,7 @@ public sealed record SymbolDef(string Scale, string Category, JsonArray Items, I
             case "polyline":
                 if (item["pts"] is not JsonArray { Count: >= 2 } pts) throw new CommandException($"Item {index} (polyline) needs two points at least.");
                 foreach (var p in pts) Pt(p, "points");
+                ItemArcs.Check(item, index, pts.Count);
                 break;
             case "circle":
                 Pt(item["c"], "centre");

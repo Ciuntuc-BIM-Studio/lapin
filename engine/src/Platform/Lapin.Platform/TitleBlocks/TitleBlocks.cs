@@ -357,7 +357,25 @@ public static partial class TitleBlocks
                 case "polyline":
                 {
                     var pts = (item["pts"] as JsonArray ?? []).Select(Pt).ToList();
-                    if (pts.Count >= 2) Outline(item, pts, item["closed"] is JsonValue c && c.TryGetValue<bool>(out var closed) && closed);
+                    if (pts.Count < 2) break;
+                    var closed = item["closed"] is JsonValue c && c.TryGetValue<bool>(out var cl) && cl;
+                    // Arc sides (decision 998, stage 4): in chords on paper by the one rule (a paper mm as a symbol's on a sheet), and
+                    // to DXF as the polyline with its bulges and as arcs (the page's y down turns them round, PenPath.Map).
+                    if (ItemArcs.Of(item, pts.Count) is { } bulges)
+                    {
+                        var own = (item["pts"] as JsonArray ?? []).Select(n => n is JsonArray a && a.Count >= 2 ? new Vec2(Json.Number(a[0]) ?? 0, Json.Number(a[1]) ?? 0) : default).ToList();
+                        var chords = ItemArcs.Chorded(own, bulges, closed, 0.001);
+                        Outline(item, [.. chords.Select(q => P(q.X, q.Y))], closed);
+                        var w = Json.Number(item["stroke"]) ?? Json.Number(item["w"]) ?? 0.25;
+                        if (w > 0)
+                        {
+                            var pen = LinePen(w, (string?)item["color"], Dash(item["dash"]));
+                            Vec2 F(Vec2 q) => P(q.X, q.Y);
+                            if (ItemArcs.Path(own, bulges, closed, chords).Map(F) is { } path) pen.Paths.Add(path);
+                            pen.Curves.AddRange(ItemArcs.Curves(own, bulges, closed).Select(k => k.Map(F)));
+                        }
+                    }
+                    else Outline(item, pts, closed);
                     break;
                 }
                 case "text":

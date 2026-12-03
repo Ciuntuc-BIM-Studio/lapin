@@ -116,6 +116,15 @@ public static class Drafts
         var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? LayerOf(m, e.Str("layer")).Color;
         if (e.Attrs["heights"] is JsonArray za)
         {
+            // Arc sides (decision 998, stage 4): their chords, the heights between a side's ends by the length along its arc.
+            if (shape is Polyline { HasArcs: true } bp)
+            {
+                var vz = za.Select(z => Json.Number(z) ?? 0).ToList();
+                if (vz.Count != bp.Pts.Count && !(bp.Closed && vz.Count == bp.Pts.Count + 1)) return null;
+                var (cp, cz) = bp.FlatWith(vz);
+                if (bp.Closed) { cp.Add(cp[0]); cz.Add(cz[0]); }
+                return new ElementGeometry([], Lines: [cp.Select((p, i) => new Vec3(p.X, p.Y, cz[i])).ToList()], LineColor: color);
+            }
             var pts = shape switch { Line l => new List<Vec2> { l.A, l.B }, Polyline { HasArcs: false } p => [.. p.Pts, .. p.Closed ? new[] { p.Pts[0] } : []], _ => null };
             if (pts == null) return null;
             var zs = za.Select(z => Json.Number(z) ?? 0).ToList();
