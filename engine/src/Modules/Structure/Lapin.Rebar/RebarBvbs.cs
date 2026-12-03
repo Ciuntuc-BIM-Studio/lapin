@@ -159,7 +159,7 @@ public static class RebarBvbs
                 sb.Append(Record(project, (string?)a["plan"] ?? plan, (string?)a["index"] ?? "", mark, s, n, first.Str("steel") ?? RebarShapes.DefaultSteel)).Append("\r\n");
                 count++;
             }
-            var laid = TypeStirrups.Entries(m).Count() + ColumnBars.Entries(m).Count();
+            var laid = TypeStirrups.Entries(m).Count() + ColumnBars.Entries(m).Count() + PileBars.Entries(m).Count();
             if (count == 0) throw new CommandException(laid > 0 ? "Only bars laid by types: they have no drawn shape to write." : "There are no bars to write.");
             return new JsonObject { ["text"] = sb.ToString(), ["file"] = (Clean(project) is { Length: > 0 } p ? p : "bars") + ".abs", ["records"] = count, ["leftOut"] = laid };
         });

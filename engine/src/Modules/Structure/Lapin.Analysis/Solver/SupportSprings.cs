@@ -152,8 +152,15 @@ public sealed partial class StructuralProblem
         }
         Springs = new SpringSummary(nodesOf.Count, count, winkler, slabs, slabNodes, lifting) { Piles = onPiles };
         if (onPiles > 0)
-            Notes.Add($"{onPiles} support{(onPiles == 1 ? "" : "s")} on piles: each pile an axial spring k = E·A/L (its body alone, the soil taken as rigid: the stiffest it can be), a group under its cap kz = Σk and Σk·d² against turning about its centroid; ux, uy and the turn about z held. The soil's give is the geotechnical engineer's: give the footing its springs (analysisSupport) instead." +
+        {
+            // Which stiffness each pile took (decision 1034): the study's soil in series with its body, a load test's, or its body alone.
+            var all = nodesOf.Keys.Where(x => x.Piles is { Count: > 0 } && Of(x.SourceId) == null).SelectMany(x => x.Piles!).DistinctBy(x => x.Id).ToList();
+            var (bySoil, byTest, byBody) = (all.Count(x => x.Basis == "soil"), all.Count(x => x.Basis == "test"), all.Count(x => x.Basis == "body"));
+            var basis = string.Join(", ", new[] { bySoil > 0 ? $"{bySoil} the study's soil stiffness in series with E·A/L" : null, byTest > 0 ? $"{byTest} a load test's Q/s" : null,
+                byBody > 0 ? $"{byBody} E·A/L alone (no soil stiffness given: the soil taken as rigid, the stiffest bound)" : null }.OfType<string>());
+            Notes.Add($"{onPiles} support{(onPiles == 1 ? "" : "s")} on piles ({all.Count} pile{(all.Count == 1 ? "" : "s")}: {basis}); a group under its cap kz = Σk and Σk·d² against turning about its centroid; ux, uy and the turn about z held. Springs given to the footing (analysisSupport) replace its piles'." +
                 (pileNotes.Count > 0 ? " " + string.Join(" ", pileNotes.Distinct().Take(6)) : ""));
+        }
         if (nodesOf.Count > 0)
             Notes.Add($"{nodesOf.Count} support{(nodesOf.Count == 1 ? "" : "s")} on springs ({string.Join(", ", nodesOf.Keys.Select(s => s.Name).Distinct().Take(6))}{(nodesOf.Count > 6 ? "…" : "")}): {count} node{(count == 1 ? "" : "s")}" +
                 (winkler > 0 ? $", {winkler} on Winkler's bed (kz = ks·A, the footprint's ks·I against turning; across and along a strip each node its length)" : "") + "; the springs' forces are reactions.");

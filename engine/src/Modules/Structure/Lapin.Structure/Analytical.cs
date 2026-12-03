@@ -77,7 +77,7 @@ public sealed class StructureAnalytical : IAnalyticalElements
     }
 
     /// <summary>
-    /// A pile's axial spring (decision 1027): k = E·A/L, its body shortening elastically under its load as a bar fixed at its toe
+    /// A pile's axial spring (decision 1027; the soil, decision 1034: the study's soil stiffness in series, or a load test's Q/s): k = E·A/L, its body shortening elastically under its load as a bar fixed at its toe
     /// (an end-bearing pile; the stiffest it can be, the soil taken as rigid), E its material's (EN 1992-1-1 Table 3.1 by its class,
     /// or the project's own), A its section's (with a bell, the shaft's), L its length; kN/m. The soil's give (EN 1997-1 7.6.4,
     /// NP 123's settlement) is the geotechnical engineer's: springs given on the footing (analysisSupport) take its place.
@@ -86,8 +86,15 @@ public sealed class StructureAnalytical : IAnalyticalElements
     {
         var (section, materialId, length, _) = Piles.Spec(m, pile);
         if (materialId == null || m.Get(materialId) is not { } material || StructuralMaterials.Of(m, material).ForBars().E is not { } e || !(length > 0)) return null;
-        var k = e.Value * section.Area / length / 1000;
-        return new PileSpring(pile.Id, Place.Point(pile), k, $"pile „{pile.Name}”: E·A/L = {e.Value / 1e9:0.#} GPa × {section.Area:0.####} m² / {length:0.##} m");
+        var body = e.Value * section.Area / length / 1000;
+        var bodyText = $"E·A/L = {e.Value / 1e9:0.#} GPa × {section.Area:0.####} m² / {length:0.##} m = {body:0} kN/m";
+        // The study's (decision 1034): a load test's head stiffness as it is, the soil's in series with the body; else the body alone.
+        return Piles.SoilOf(m, pile) switch
+        {
+            { Kind: "test" } t => new PileSpring(pile.Id, Place.Point(pile), t.Head(body), $"pile „{pile.Name}”: load test Q/s = {t.Load:0.#} kN / {t.Settlement * 1000:0.#} mm = {t.Head(body):0} kN/m", "test"),
+            { } s2 => new PileSpring(pile.Id, Place.Point(pile), s2.Head(body), $"pile „{pile.Name}”: soil {s2.K:0} kN/m in series with {bodyText} = {s2.Head(body):0} kN/m", "soil"),
+            _ => new PileSpring(pile.Id, Place.Point(pile), body, $"pile „{pile.Name}”: {bodyText}"),
+        };
     }
 
     /// <summary>A member's section, keyed by its type (one section a type), its catalogue name kept when its dimensions are the catalogue's.</summary>

@@ -161,6 +161,7 @@ public static class Rebars
         [.. m.OfClass(Class).Concat(m.OfClass(RunClass)).Concat(m.OfClass(RebarSets.Class)).Select(Partition)
             .Concat(m.OfClass(IfcClass.BeamType).Concat(m.OfClass(IfcClass.ColumnType)).Where(t => StirrupSpec.Of(t) is { Enabled: true }).Select(t => t.Str(StirrupsPartitionKey)?.Trim() ?? ""))
             .Concat(m.OfClass(IfcClass.ColumnType).Where(t => ColumnBarsSpec.Of(t) is { Enabled: true }).Select(t => t.Str(ColumnBarsPartitionKey)?.Trim() ?? ""))
+            .Concat(m.OfClass(IfcClass.PileType).Where(t => PileBarsSpec.Of(t) is { Enabled: true }).Select(t => t.Str(ColumnBarsPartitionKey)?.Trim() ?? ""))
             .Distinct().Order(StringComparer.OrdinalIgnoreCase)];
 }
 
@@ -220,6 +221,8 @@ public sealed class RebarSchedule : IScheduleSource
         o.AddRange(RebarSets.Owned(m, st, geometry));
         o.AddRange(TypeStirrups.Owned(m));
         o.AddRange(ColumnBars.Owned(m));
+        // The piles' cages (decision 1035).
+        o.AddRange(PileBars.Owned(m));
         return o;
     }
 
@@ -610,6 +613,9 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         r.Command("setTypeStirrups", "Stirrups on type", (ctx, a) => { TypeStirrups.Set(ctx, a); return null; });
         // A column type's longitudinal bars (decision 218): {id, enabled, perFace, diameter, lap, mark}.
         r.Command("setColumnBars", "Column bars", (ctx, a) => { ColumnBars.Set(ctx, a); return null; });
+        // A pile type's cage (decision 1035): its bars, spiral or hoops, and their anchorage into the footing.
+        r.Command("setPileBars", "Pile bars", (ctx, a) => { PileBars.Set(ctx, a); return null; });
+        r.Query("pileBars", (q, a) => q.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.Pile } p ? PileBars.Info(q.Model, p) : null);
 
         // What a bar or a distribution is: its length, developed length, mass, label, positions.
         // The partitions the model's bars are in, for the schedule's and the tool's lists.
@@ -888,6 +894,8 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
         // Bars drawn on other views, where they stand in space: dots where they run into this view, lines along.
         marks.AddRange(Rebar3D.Marks(c, st, labels, vis.Hides));
         if (!vis.Longitudinal) marks.AddRange(ColumnBars.Marks(c, st, labels));
+        // The piles' cages (decision 1035): their bars and spirals by the same subcategories.
+        marks.AddRange(PileBars.Marks(c, st, vis));
         // The rebar sets (decision 730), wherever their hosts are seen.
         if (!vis.Sets) marks.AddRange(RebarSets.Marks(c, st, labels, vis.Hides));
         RebarLabels.Draw(c, st, labels);

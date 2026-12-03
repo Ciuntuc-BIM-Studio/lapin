@@ -130,6 +130,12 @@ public static class Piles
         return Connections.Contains(c) ? c : throw new CommandException("A pile's head is pinned or fixed in its footing.");
     }
 
+    /// <summary>The soil's stiffness under a pile (decision 1034): the pile's own, else its type's; null when the study gives none.</summary>
+    public const string SoilKey = "soil";
+
+    /// <summary>The soil's stiffness a pile has (its own <see cref="SoilKey"/>, else its type's), or null.</summary>
+    public static PileSoil? SoilOf(IModelView m, Entity pile) => PileSoil.From(pile.Attrs[SoilKey]) ?? PileSoil.From(Place.TypeOf(m, pile.Id)?.Attrs[SoilKey]);
+
     /// <summary>A bell checked against its pile: round piles only, wider than the shaft, shorter than the pile.</summary>
     public static PileBell? Checked(PileBell? bell, Section section, double length)
     {
@@ -397,5 +403,85 @@ sealed class PilesFollowFootings : ICommandFollowUp
             }
         }
         return result;
+    }
+}
+
+/// <summary>
+/// What the geotechnical study says of a pile's give (decision 1034, the user's answer of 03.12.2026), kN and m: <c>soil</c>, the soil's
+/// axial stiffness k (kN/m: the shaft's friction and the base together, the study's), taken in series with the pile's body
+/// (1/k = 1/(E·A/L) + 1/k_soil); or <c>test</c>, a static load test's load Q (kN) and the settlement s (m) of the pile's head under it
+/// (SR EN 1997-1 7.5 and 7.6.4, NP 123 ch. 7: load tests and settlement), whose secant Q/s is the head's stiffness, the body's
+/// shortening already in it. Either is the user's (their study's), never Lapin's.
+/// </summary>
+public sealed record PileSoil(string Kind, double? K, double? Load, double? Settlement)
+{
+    public static PileSoil? From(JsonNode? n)
+    {
+        if (n is not JsonObject o) return null;
+        if ((string?)o["kind"] == "test")
+            return Json.Number(o["load"]) is { } q && q > 0 && Json.Number(o["settlement"]) is { } s && s > 0 ? new PileSoil("test", null, q, s) : null;
+        return Json.Number(o["k"]) is { } k && k > 0 && double.IsFinite(k) ? new PileSoil("soil", k, null, null) : null;
+    }
+
+    /// <summary>A command's value checked: {kind: soil, k} or {kind: test, load, settlement}; null clears it.</summary>
+    public static JsonObject? Parse(JsonNode? n)
+    {
+        if (n is null) return null;
+        if (From(n) is not { } p) throw new CommandException("The soil's stiffness is {kind: \"soil\", k (kN/m) > 0} or a load test's {kind: \"test\", load (kN) > 0, settlement (m) > 0}.");
+        return p.ToJson();
+    }
+
+    public JsonObject ToJson() => Kind == "test" ? new() { ["kind"] = "test", ["load"] = Load, ["settlement"] = Settlement } : new() { ["kind"] = "soil", ["k"] = K };
+
+    /// <summary>The head's stiffness with a body of <paramref name="body"/> (kN/m): a test's Q/s as it is, the soil's in series with the body.</summary>
+    public double Head(double body) => Kind == "test" ? Load!.Value / Settlement!.Value : 1 / (1 / body + 1 / K!.Value);
+}
+
+/// <summary>
+/// Piles with their footing through element.transform (decision 1034): a footing moved, turned or mirrored carries the piles under it
+/// exactly as it goes (a mirror mirrors them: their places across the line, their rotation reflected); a footing copied takes copies of
+/// its piles, under the copy. Piles selected themselves go as the command takes them. What other commands move (a grip, Properties)
+/// is <see cref="PilesFollowFootings"/>'s.
+/// </summary>
+sealed class PilesWithFootings : ITransformFollowers
+{
+    public object? Before(ICommandContext ctx, IReadOnlySet<string> moving, IReadOnlySet<string> selected)
+    {
+        var m = ctx.Model;
+        var carried = new List<(string Footing, string Pile)>();
+        foreach (var p in m.OfClass(IfcClass.Pile))
+            if (p.Str(Piles.CapKey) is { } cap && moving.Contains(cap) && !moving.Contains(p.Id) && !selected.Contains(p.Id)) carried.Add((cap, p.Id));
+        return carried.Count > 0 ? carried : null;
+    }
+
+    public void After(ICommandContext ctx, object? state, Placement2D t, Placement2D plan, IReadOnlySet<string> moving, IReadOnlySet<string> selected, IReadOnlyDictionary<string, string> copies)
+    {
+        if (state is not List<(string Footing, string Pile)> carried) return;
+        var m = ctx.Model;
+        JsonObject Carried(Entity pile)
+        {
+            var attrs = pile.CloneAttrs();
+            attrs["at"] = Place.Json2(plan.Point(Place.Point(pile)));
+            var turned = plan.Angle(pile.Num("rotation") * Math.PI / 180) * 180 / Math.PI;
+            attrs["rotation"] = Math.Round((turned % 360 + 360) % 360, 9);
+            return attrs;
+        }
+        foreach (var (footing, id) in carried)
+        {
+            if (m.Get(id) is not { } pile) continue;
+            if (copies.Count > 0)
+            {
+                // A copy: the footing's copy takes copies of its piles, where the copy stands; the piles themselves stay.
+                if (!copies.TryGetValue(footing, out var copyId)) continue;
+                var attrs = Carried(pile);
+                attrs[Piles.CapKey] = copyId;
+                var twin = new Entity(ctx.NewId(), IfcClass.Pile, pile.Name, attrs, pile.PredefinedType);
+                ctx.Add(twin);
+                if (Spatial.StoreyOf(m, pile.Id) is { } storey) Spatial.Contain(ctx, storey.Id, twin.Id);
+                if (m.RelatingOf(pile.Id, IfcClass.RelDefinesByType) is { } type) ctx.Relate(IfcClass.RelDefinesByType, type.Id, twin.Id);
+                continue;
+            }
+            ctx.Replace(pile.With(attrs: Carried(pile)));
+        }
     }
 }

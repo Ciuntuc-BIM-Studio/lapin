@@ -102,6 +102,13 @@ public static class RebarBodies
             if (vis?.Longitudinal != true && ColumnBars.Of(m, e, bases, services) is { } bars)
                 foreach (var bar in bars.Bars) yield return new Chain(bar, bars.Spec.Diameter, Color(bars.Spec.Diameter));
         }
+        // The piles' cages (decision 1035).
+        foreach (var e in m.OfClass(IfcClass.Pile))
+        {
+            if ((ids != null && !ids.Contains(e.Id)) || hides?.Invoke(e) == true || PileBars.Of(m, e) is not { } cage) continue;
+            if (vis?.Longitudinal != true) foreach (var bar in cage.Bars) yield return new Chain(bar, cage.Spec.Diameter, Color(cage.Spec.Diameter));
+            if (vis?.Stirrups != true) foreach (var turn in cage.Spiral) yield return new Chain(turn, cage.Spec.SpiralDiameter, Color(cage.Spec.SpiralDiameter));
+        }
         // The rebar sets (decision 730).
         if (vis?.Sets != true)
             foreach (var chain in RebarSets.Chains(m, geometry, st, ids, hides)) yield return chain;

@@ -40,6 +40,8 @@ public sealed class StructureModule : ILapinModule
         r.Service<ITypePreview>(new PileTypePreview());
         // A footing moved, turned or mirrored takes the piles it carries with it, in the same undo step (decision 1026).
         r.Service<ICommandFollowUp>(new PilesFollowFootings());
+        // Through element.transform exactly, a mirror and a copy too (decision 1034).
+        r.Service<ITransformFollowers>(new PilesWithFootings());
         r.Service<ITypePreview>(new ColumnTypePreview());
         // A column's top and bottom attached to bodies (docs/plan-attach-to.md, stage A2).
         r.Service<IAttachable>(new ColumnAttach());
@@ -371,6 +373,14 @@ public sealed class StructureModule : ILapinModule
             var type = Piles.CreateType(ctx, (string?)a["name"], ps, length, (string?)a["predefinedType"], (string?)a[Piles.ConstructionKey] ?? (ps.IsProfile ? "PREFAB_STEEL" : "CAST_IN_PLACE"),
                 PileBell.From(a[Piles.BellKey]), StructureTypes.MaterialOr((string?)a["material"], ps.IsProfile ? "Steel" : "Reinforced concrete"),
                 (string?)a[Piles.ConnectionKey], Json.Number(a[Piles.EmbedKey]));
+            // The study's soil stiffness or a load test (decision 1034): {kind: soil, k} | {kind: test, load, settlement}.
+            if (a["soil"] is JsonObject soil)
+            {
+                var ta = type.CloneAttrs();
+                ta[Piles.SoilKey] = PileSoil.Parse(soil);
+                ctx.Replace(type.With(attrs: ta));
+                type = ctx.Model.Get(type.Id)!;
+            }
             return NewTypeArgs.Made(ctx, type, given);
         });
 
@@ -403,6 +413,8 @@ public sealed class StructureModule : ILapinModule
                 if (Json.Number(a[Piles.EmbedKey]) is { } em) attrs[Piles.EmbedKey] = em >= 0 ? em : throw new CommandException("A pile's head goes into its footing, not out of it.");
                 else attrs.Remove(Piles.EmbedKey);
             }
+            // Its own soil stiffness or load test (decision 1034); null: its type's.
+            if (a.ContainsKey("soil")) { if (PileSoil.Parse(a["soil"]) is { } soil) attrs[Piles.SoilKey] = soil; else attrs.Remove(Piles.SoilKey); }
             if (a.ContainsKey("capId"))
             {
                 if ((string?)a["capId"] is { Length: > 0 } capId)

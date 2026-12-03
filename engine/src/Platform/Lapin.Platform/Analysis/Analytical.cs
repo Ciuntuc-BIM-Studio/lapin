@@ -103,7 +103,9 @@ public sealed record AnalyticalSupport(
 /// A pile under a support (decision 1027): its axis in plan, its axial stiffness <see cref="Kz"/> (kN/m; the pile's body, E·A/L) and
 /// where that came from. A group under a rigid cap holds the cap as springs: kz = Σkᵢ, the turns Σkᵢ·yᵢ² and Σkᵢ·xᵢ² about the group's centroid.
 /// </summary>
-public sealed record PileSpring(string Id, Vec2 At, double Kz, string Source);
+/// <remarks><see cref="Basis"/> (decision 1034): <c>body</c> (E·A/L alone, the stiffest bound), <c>soil</c> (the study's soil stiffness in series with
+/// the body), <c>test</c> (a load test's head stiffness, which already holds the body's shortening).</remarks>
+public sealed record PileSpring(string Id, Vec2 At, double Kz, string Source, string Basis = "body");
 
 /// <summary>
 /// A roof framed in bars (a timber roof's members, which the frames give): its planes as its roof module solves them, each

@@ -109,8 +109,8 @@ public static class RebarMarks
     {
         foreach (var e in m.OfClass(Rebars.Class).Concat(m.OfClass(Rebars.RunClass)).Concat(m.OfClass(RebarSets.Class)))
             if (Rebars.Partition(e) == partition && PrefixOf(st, e) == prefix) yield return Rebars.Mark(e);
-        if (PrefixOf(st, "stirrup") == prefix) yield return TypeStirrups.HighestMark(m, partition);
-        if (PrefixOf(st, "straight") == prefix) yield return ColumnBars.HighestMark(m, partition);
+        if (PrefixOf(st, "stirrup") == prefix) { yield return TypeStirrups.HighestMark(m, partition); yield return PileBars.HighestMark(m, partition, true); }
+        if (PrefixOf(st, "straight") == prefix) { yield return ColumnBars.HighestMark(m, partition); yield return PileBars.HighestMark(m, partition, false); }
     }
 
     /// <summary>

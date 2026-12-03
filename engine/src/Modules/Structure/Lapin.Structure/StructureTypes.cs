@@ -98,6 +98,7 @@ public static class StructureTypes
                 if (a["section"] != null || a["profile"] != null) attrs["section"] = Section.FromArgs(edit, a, out _).ToJson();
                 if (Json.Number(a["length"]) is { } pl) attrs["length"] = pl > 0 ? pl : throw new CommandException("A pile's length must be positive.");
                 if (a.ContainsKey(Piles.ConstructionKey)) { if (Piles.Construction((string?)a[Piles.ConstructionKey]) is { } c) attrs[Piles.ConstructionKey] = c; else attrs.Remove(Piles.ConstructionKey); }
+                if (a.ContainsKey("soil")) { if (PileSoil.Parse(a["soil"]) is { } soil) attrs[Piles.SoilKey] = soil; else attrs.Remove(Piles.SoilKey); }
                 if (a.ContainsKey(Piles.ConnectionKey)) { if (Piles.Connection((string?)a[Piles.ConnectionKey]) is { } cn) attrs[Piles.ConnectionKey] = cn; else attrs.Remove(Piles.ConnectionKey); }
                 // How far the head goes into the footing: a length, or null for its connection's default (NP 123 9.4.4).
                 if (a.ContainsKey(Piles.EmbedKey))
