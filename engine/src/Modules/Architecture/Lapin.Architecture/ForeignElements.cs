@@ -361,6 +361,8 @@ public sealed class ForeignElements : IIfcRecognizer
         List<(double U, double V)>? topProfile = null;
         // How far each layer's faces run on past the wall's ends, when they end in steps or at a slant (ForeignWallParts).
         List<double[]>? layerEnds = null;
+        // The file's plan outline of one upright prism, unclipped (its ends as the file draws them): read per layer after the layers are laid out.
+        IReadOnlyList<Vec2>? ownEnds = null;
         // Where the parts cut an opening's hole down further than its opening element goes (ForeignWallParts.HoleFloors).
         IReadOnlyDictionary<ForeignOpening, double>? holeFloors = null;
         List<LayerSpec> layers;
@@ -410,6 +412,7 @@ public sealed class ForeignElements : IIfcRecognizer
             // Its layers ending each their own way at its ends, as its program says (Archicad's composite corners, decision 955).
             if (e.Intent?["layerEnds"] is JsonArray given && e.Layers is { } gl && given.Count == gl.Count)
                 layerEnds = [.. given.OfType<JsonArray>().Select(x => x.Select(v => Json.Number(v) ?? 0).ToArray())];
+            else if (!prism.Clipped && prism.Holes.Count == 0) ownEnds = Footprints.Plan(prism.Outer);
         }
         else if (OnePrismOrNull(e, p => !p.Vertical && p.Sweep.Z > 1e-3 && p.Outer.Count >= 3 && p.Outer.All(q => Math.Abs(q.Z - p.Outer[0].Z) < 1e-6)) is { } slanted)
         {
@@ -515,6 +518,14 @@ public sealed class ForeignElements : IIfcRecognizer
         edit.Relate(IfcClass.RelDefinesByType, type.Id, wall.Id);
         // The layers where the file has them: the usage's sense and offset against the reference line.
         LayerSets.LayOut(edit, wall, type, "AXIS2", (_, _) => Math.Round(usage.Offset, 6), usage.Negative);
+        // One prism whose plan ends are stepped per layer or cut at a slant (Revit's walls as rvt-rs exports them: a partition's core
+        // running into the finish of the wall it meets, decision 1013): each layer's two faces end where the file's outline does.
+        if (layerEnds == null && ownEnds is { Count: >= 3 } && OwnLayerEnds(edit, wall.Id, start, end, ownEnds) is { } stepped && edit.Model.Get(wall.Id) is { } laid)
+        {
+            var la = laid.CloneAttrs();
+            la[Walls.LayerEndsKey] = new JsonArray([.. stepped.Select(x => (JsonNode)new JsonArray([.. x.Select(v => (JsonNode)v)]))]);
+            edit.Replace(laid.With(attrs: la));
+        }
         ctx.Made.Add(wall.Id);
         var d = (end - start).Normalized();
         foreach (var op in e.Openings) Opening(edit, wall, start, d, storey.Num("elevation") + baseOffset, height, op, ctx, holeFloors?.GetValueOrDefault(op) ?? op.Floor);
@@ -522,6 +533,56 @@ public sealed class ForeignElements : IIfcRecognizer
     }
 
     static Vec2 P(Vec3 v) => new(v.X, v.Y);
+
+    /// <summary>
+    /// How far each layer runs past a wall's ends (<see cref="Walls.LayerEndsKey"/>) where one upright prism's outline <paramref name="plan"/>
+    /// ends in steps between its layers (decision 1013: a Revit partition's core running on into the finish of the wall it meets,
+    /// as rvt-rs exports it): along each face (a hair inside its band) the outline's extent against the axis. Null unless the wall
+    /// has two layers or more, each ends square (its two faces together) and they do not all end alike: a square end, a mitre, a
+    /// slant or a single layer's notch stay the joins' and the gate's, as before.
+    /// </summary>
+    static List<double[]>? OwnLayerEnds(IEdit edit, string wallId, Vec2 start, Vec2 end, IReadOnlyList<Vec2> plan)
+    {
+        const double tol = 5e-4;
+        if (edit.Model.Get(wallId) is not { } wall) return null;
+        var bands = Walls.Section(edit.Model, wall);
+        var length = (end - start).Length;
+        // Steps between layers need two of them; a single layer's notch or slant is the joins' and the gate's (as before).
+        if (bands.Count < 2 || length < 1e-3) return null;
+        var dir = (end - start).Normalized();
+        var left = dir.Perp;
+        var uv = plan.Select(p => (U: Vec2.Dot(p - start, dir), V: Vec2.Dot(p - start, left))).ToList();
+        var (y0, y1) = (bands.Min(b => b.From), bands.Max(b => b.To));
+        if (uv.Any(q => q.V < y0 - tol || q.V > y1 + tol)) return null;
+        // The outline's extent along the axis on the line across = v.
+        (double Min, double Max)? Along(double v)
+        {
+            var xs = new List<double>();
+            for (var i = 0; i < uv.Count; i++)
+            {
+                var (a, b) = (uv[i], uv[(i + 1) % uv.Count]);
+                if ((a.V - v) * (b.V - v) > 0 || Math.Abs(a.V - b.V) < 1e-12) continue;
+                xs.Add(a.U + (b.U - a.U) * (v - a.V) / (b.V - a.V));
+            }
+            return xs.Count >= 2 ? (xs.Min(), xs.Max()) : null;
+        }
+        var count = bands.Max(b => b.Index) + 1;
+        var o = Enumerable.Range(0, count).Select(_ => new double[4]).ToList();
+        var any = false;
+        foreach (var b in bands)
+        {
+            var eps = Math.Min(2e-4, (b.To - b.From) / 4);
+            if (Along(b.From + eps) is not { } f || Along(b.To - eps) is not { } t) return null;
+            var r = new[] { -f.Min, -t.Min, f.Max - length, t.Max - length }.Select(x => Math.Abs(x) < tol ? 0 : Math.Round(x, 6)).ToArray();
+            // Each layer square at each end (its two faces end together): a step, not a mitre or a slant (those stay the joins').
+            if (Math.Abs(r[0] - r[1]) > tol || Math.Abs(r[2] - r[3]) > tol) return null;
+            o[b.Index] = r;
+            any |= r.Any(x => x != 0);
+        }
+        // A step: the layers do not all end alike at some end (all alike is the wall's own end, longer or shorter: the axis's).
+        var steps = Enumerable.Range(0, 4).Any(k => o.Select(x => x[k]).Distinct().Count() > 1);
+        return any && steps ? o : null;
+    }
 
     /// <summary>The outline round a wall's body as the file cuts it, at its base (its ends as a boolean trims them), when the file's body gave one.</summary>
     static IReadOnlyList<Vec2>? BodyFootprint(ForeignElement e) =>

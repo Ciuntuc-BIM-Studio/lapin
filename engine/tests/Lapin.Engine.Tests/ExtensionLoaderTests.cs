@@ -418,6 +418,65 @@ public sealed class ExtensionLoaderTests : IDisposable
         Assert.Equal("ui/i18n/ro.json", ExtensionPackage.SafePath("ui/i18n/ro.json"));
     }
 
+    /// <summary>A "program" for every platform: Mach-O, ELF or PE bytes as the platform has them (never run by the tests).</summary>
+    static void AddTools(SortedDictionary<string, byte[]> f, string name, string mark = "1")
+    {
+        foreach (var rid in ExtensionTools.Rids)
+        {
+            byte[] head = rid.StartsWith("osx") ? [0xCF, 0xFA, 0xED, 0xFE] : rid.StartsWith("linux") ? [0x7F, (byte)'E', (byte)'L', (byte)'F'] : [(byte)'M', (byte)'Z', 0, 0];
+            f[$"tools/{rid}/{name}{(rid.StartsWith("win") ? ".exe" : "")}"] = [.. head, .. Encoding.UTF8.GetBytes($"{rid} {name} {mark}")];
+        }
+    }
+
+    static Action<JsonObject> WithTools(params string[] names) => m =>
+    {
+        m["tools"] = new JsonArray(names.Select(n => (JsonNode)n).ToArray());
+        m["permissions"] = new JsonArray("full", "process");
+    };
+
+    [Fact]
+    public void An_extension_carries_its_declared_tools_and_finds_them_checked_installed_or_in_the_developer_mode()
+    {
+        // Native programs under tools/<rid>/, named by the manifest, with the permission to run programs: installed and found.
+        Install(Pack("tooled", manifest: WithTools("reader"), edit: f => AddTools(f, "reader")));
+        var (states, _) = Start();
+        Assert.Equal("loaded", Assert.Single(states).Status);
+        var rid = ExtensionTools.CurrentRid!;
+        var path = ExtensionTools.Find("tooled", "reader")!;
+        Assert.Equal(Path.Combine(VersionDir("tooled"), "tools", rid, "reader" + (rid.StartsWith("win") ? ".exe" : "")), path);
+        Assert.EndsWith($"{rid} reader 1", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
+        if (!OperatingSystem.IsWindows()) Assert.True((File.GetUnixFileMode(path) & UnixFileMode.UserExecute) != 0);
+        Assert.Null(ExtensionTools.Find("tooled", "other"));
+        Assert.Null(ExtensionTools.Find("nobody", "reader"));
+        // Changed after the start: not run.
+        File.WriteAllBytes(path, [1, 2, 3]);
+        Assert.Contains("was changed", Assert.Throws<ExtensionException>(() => ExtensionTools.Find("tooled", "reader")).Message);
+
+        // The developer mode installs nothing: the tool is written to a folder of its own, by its hash.
+        var dev = ExtensionLoader.Load(Host(), DevFolder(Pack("devtool", manifest: m => { WithTools("reader")(m); m["contents"] = new JsonObject { ["file"] = "ro.test.devtool-1.0.0.lapinext" }; },
+            edit: f => AddTools(f, "reader", "dev"), sign: false)));
+        Assert.Equal("loaded", dev.Single(s => s.Id == "ro.test.devtool").Status);
+        var devPath = ExtensionTools.Find("devtool", "reader")!;
+        Assert.StartsWith(Path.Combine(Path.GetTempPath(), "lapin-extension-tools", "ro.test.devtool"), devPath);
+        Assert.EndsWith($"{rid} reader dev", Encoding.UTF8.GetString(File.ReadAllBytes(devPath)));
+        // Changed there: written again from the checked bytes.
+        File.WriteAllBytes(devPath, [9]);
+        Assert.EndsWith($"{rid} reader dev", Encoding.UTF8.GetString(File.ReadAllBytes(ExtensionTools.Find("devtool", "reader")!)));
+    }
+
+    [Fact]
+    public void Tools_not_declared_without_the_permission_or_outside_tools_are_refused()
+    {
+        Assert.Contains("tools/ holds only", Assert.Throws<ExtensionException>(() => Install(Pack("t1", manifest: WithTools("reader"), edit: f => AddTools(f, "other")))).Message);
+        Assert.Contains("tools/ holds only", Assert.Throws<ExtensionException>(() => Install(Pack("t2", manifest: WithTools("reader"), edit: f => f["tools/amiga-m68k/reader"] = [1]))).Message);
+        Assert.Contains("tools/ holds only", Assert.Throws<ExtensionException>(() => Install(Pack("t3", manifest: WithTools("reader"), edit: f => f["tools/osx-arm64/sub/reader"] = [1]))).Message);
+        Assert.Contains("permission „process”", Assert.Throws<ExtensionException>(() => Install(Pack("t4", manifest: m => { WithTools("reader")(m); m["permissions"] = new JsonArray("full"); }, edit: f => AddTools(f, "reader")))).Message);
+        Assert.Contains("plain names", Assert.Throws<ExtensionException>(() => Install(Pack("t5", manifest: WithTools("../x")))).Message);
+        // A program anywhere else is still native code.
+        Assert.Contains("native code", Assert.Throws<ExtensionException>(() => Install(Pack("t6", manifest: WithTools("reader"), edit: f => { AddTools(f, "reader"); f["engine/reader"] = [0xCF, 0xFA, 0xED, 0xFE]; }))).Message);
+        Assert.Empty(Directory.Exists(_root) ? Directory.GetDirectories(_root) : []);
+    }
+
     [Fact]
     public void A_licence_agreement_must_be_accepted_to_install()
     {

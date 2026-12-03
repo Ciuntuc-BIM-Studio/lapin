@@ -184,6 +184,8 @@ public static class ExtensionLoader
                 if (LapinContract.ApiProblem(r, m.RangeOf(r), host.Apis.TryGetValue(r, out var api) ? api : null) is { } apiProblem) throw new ExtensionException(apiProblem);
             }
             state.Module = Instantiate(state, m);
+            // Its tools for this computer (decision 1011): from its unpacked folder, or in the developer mode from the checked bytes.
+            ExtensionTools.Register(c, state.Dev ? null : Path.Combine(host.Root, state.Id, state.Version));
         }
         state.Status = "loaded";
     }

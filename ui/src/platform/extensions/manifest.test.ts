@@ -188,6 +188,16 @@ describe('the module kind (docs/plan-extension-modules.md)', () => {
     expect(errs(mod({ eula: { file: 'EULA.txt' } }))).toMatch(/eula must be/);
   });
 
+  it('carries tools, programs of its own, only by name, with its engine half and the permission to run programs (decision 1011)', () => {
+    expect(validateManifest(mod({ tools: ['rvt-elements', 'rvt-info'], permissions: ['full', 'process'] }))).toEqual([]);
+    expect(errs(mod({ tools: ['rvt-elements'] }))).toMatch(/permissions must include process/);
+    expect(errs(mod({ tools: ['../x'], permissions: ['full', 'process'] }))).toMatch(/tools must be/);
+    expect(errs(mod({ tools: ['a', 'A'], permissions: ['full', 'process'] }))).toMatch(/tools must be/);
+    expect(errs(mod({ tools: [], permissions: ['full', 'process'] }))).toMatch(/tools must be/);
+    expect(errs(mod({ tools: ['a'], permissions: ['full', 'process'], engine: undefined, contract: undefined }))).toMatch(/tools go with engine/);
+    expect(errs(furniturePack({ tools: ['a'] } as never))).toMatch(/tools is for an extension module only/);
+  });
+
   it('is not for sale (not a paid kind) and its fields and full access are for modules only', () => {
     expect(PAID_KINDS).not.toContain('module');
     const sold = mod({ purchase: { provider: 'gumroad', productId: '1', checkoutUrl: 'https://x.ro', terms: 'https://x.ro' }, package: { url: 'https://store.lapinbim.com/api/licensed/ro.ciuntucbimstudio.planning-plus/1.0.0', sha256: 'a'.repeat(64), size: 9 } });

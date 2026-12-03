@@ -238,6 +238,36 @@ public partial class IfcRecognitionTests
     }
 
     [Fact]
+    public void A_partition_whose_core_runs_on_past_its_finishes_comes_in_with_those_steps()
+    {
+        // Revit's partition as rvt-rs exports it (decision 1013): 10 + 100 + 10 mm, the core running 13 mm past the finishes at
+        // each end, into the finish of the wall it meets. One prism, stepped at both ends: each layer's ends are the file's.
+        var x = new Foreign();
+        var f = x.F;
+        var pts = new (double X, double Y)[] { (0, -50), (0, -60), (6000, -60), (6000, -50), (6013, -50), (6013, 50), (6000, 50), (6000, 60), (0, 60), (0, 50), (-13, 50), (-13, -50) };
+        var loop = f.Add("IFCPOLYLINE", L(pts.Append(pts[0]).Select(p => f.Add("IFCCARTESIANPOINT", $"({R(p.X)},{R(p.Y)})"))));
+        var solid = f.Add("IFCEXTRUDEDAREASOLID", f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, loop),
+            f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", "(0.,0.,0.)"), Null, Null), f.Add("IFCDIRECTION", "(0.,0.,1.)"), "2800.");
+        var w = x.Element("IFCWALL", "a", "a", x.Place(0, 0, 0), x.Shape(solid), E("STANDARD"));
+        var gypsum = f.Add("IFCMATERIAL", S("Gypsum"), Null, Null);
+        var stud = f.Add("IFCMATERIAL", S("Stud layer"), Null, Null);
+        string Layer(string m, double t) => f.Add("IFCMATERIALLAYER", m, R(t), Null, Null, Null, Null, Null);
+        var set = f.Add("IFCMATERIALLAYERSET", L([Layer(gypsum, 10), Layer(stud, 100), Layer(gypsum, 10)]), S("Partition"), Null);
+        f.Add("IFCRELASSOCIATESMATERIAL", x.G("mat-a"), Null, Null, Null, L([w]), f.Add("IFCMATERIALLAYERSETUSAGE", set, E("AXIS2"), E("NEGATIVE"), R(60), Null));
+        var (g, r, _) = Imported(x, "stepped-partition.ifc");
+        var e = g.Model.Get(Guid("foreign-test", "a"))!;
+        Assert.False(StoredBodies.Has(e), CheckOf(r, e.Id).Reason);
+        AllFaithful(r);
+        var ends = e.Attrs[Walls.LayerEndsKey]!.AsArray();
+        Assert.Equal(3, ends.Count);
+        // The finishes 13 mm short of the core's ends at both ends, the core at them.
+        var byLayer = ends.Select(n => n!.AsArray().Select(v => (double)v!).ToArray()).ToList();
+        Assert.Equal([0, 0, 0, 0], byLayer[1]);
+        Assert.All(new[] { byLayer[0], byLayer[2] }, l => Assert.All(l, v => Assert.Equal(-0.013, v, 6)));
+        Assert.Equal(6.026, (Walls.End(e) - Walls.Start(e)).Length, 6);
+    }
+
+    [Fact]
     public void A_window_in_a_rendered_facade_takes_no_reveal_the_file_has_not()
     {
         // A 300 facade with a window 1200 × 1500 and its render, 25 mm, exported as a wall of its own with the same opening

@@ -19,6 +19,9 @@ public sealed record ExtensionManifest(
     string Sha256, long Size, string? KeyId, string? Signature, string? EulaFile, string? EulaVersion,
     string? EngineAssembly = null, string? Contract = null, string? Sdk = null)
 {
+    /// <summary>The names of its tools (decision 1011, <see cref="ExtensionTools"/>): native programs at <c>tools/&lt;rid&gt;/&lt;name&gt;</c>.</summary>
+    public string[] Tools { get; init; } = [];
+
     /// <summary>The manifest as the catalogue gave it: the package's manifest.json must be the same but for <c>package</c>.</summary>
     public JsonObject? Json { get; init; }
 
@@ -41,7 +44,7 @@ public sealed record ExtensionManifest(
             Str(p["sha256"]), size, sig == null ? null : Str(sig["keyId"]), sig == null ? null : Str(sig["value"]),
             eula == null ? null : Str(eula["file"]), eula == null ? null : Str(eula["version"]),
             o["engine"] is JsonObject engine ? Str(engine["assembly"]) : null, o["contract"] is JsonValue ? Str(o["contract"]) : null,
-            o["sdk"] is JsonValue ? Str(o["sdk"]) : null) { Json = o };
+            o["sdk"] is JsonValue ? Str(o["sdk"]) : null) { Json = o, Tools = (o["tools"] as JsonArray)?.Select(Str).ToArray() ?? [] };
     }
 }
 
@@ -49,13 +52,16 @@ public sealed record ExtensionManifest(
 /// A <c>.lapinext</c> package (docs/plan-extension-modules.md §1.1): a zip with manifest.json, module.json, engine/*.dll (managed
 /// only), ui/plugin.js, ui/plugin.css, ui/i18n/&lt;lang&gt;.json, LICENSE.txt and FILES.sha256 (every other file's SHA-256 and size,
 /// one per line: <c>&lt;sha256&gt; &lt;size&gt; &lt;path&gt;</c>). Checked whole: the store's signature over the zip's id, version, SHA-256
-/// and size, every entry against FILES.sha256 and no entry unlisted, safe paths, and no native code.
+/// and size, every entry against FILES.sha256 and no entry unlisted, safe paths, and no native code but the tools its manifest
+/// names under tools/&lt;rid&gt;/ (decision 1011, <see cref="ExtensionTools"/>).
 /// </summary>
 public static partial class ExtensionPackage
 {
     public const string Kind = "module";
     /// <summary>The permission a module must declare: nothing restricts a C# module (§4.2).</summary>
     public const string FullPermission = "full";
+    /// <summary>The permission a module carrying tools must declare too (decision 1011): it starts programs of its own.</summary>
+    public const string ToolPermission = "process";
     public const string FilesList = "FILES.sha256";
     /// <summary>The bookkeeping files the engine keeps beside an unpacked version: the zip as signed and the catalogue's manifest.</summary>
     public const string KeptZip = "package.lapinext", KeptManifest = "signed.json";
@@ -91,6 +97,10 @@ public static partial class ExtensionPackage
         if (!IsVersion(signed.Version)) throw new ExtensionException("The manifest's version is not a semantic version.");
         if (signed.Kind != Kind) throw new ExtensionException($"„{signed.Id}” is not an extension module (kind „{signed.Kind}”).");
         if (!signed.Permissions.Contains(FullPermission)) throw new ExtensionException($"„{signed.Id}” runs code but does not say so (permission „{FullPermission}”).");
+        // Tools (decision 1011): plain names, each once, and only with the permission to start programs.
+        if (signed.Tools.Any(t => !ExtensionTools.IsName(t)) || signed.Tools.Distinct(StringComparer.OrdinalIgnoreCase).Count() != signed.Tools.Length || signed.Tools.Length > 16)
+            throw new ExtensionException("The manifest's tools must be plain names (letters, digits, - and _), each once.");
+        if (signed.Tools.Length > 0 && !signed.Permissions.Contains(ToolPermission)) throw new ExtensionException($"„{signed.Id}” carries tools but does not say it runs programs (permission „{ToolPermission}”).");
         if (!ShaPattern().IsMatch(signed.Sha256) || signed.Size <= 0 || signed.Size > MaxPackage) throw new ExtensionException("The manifest's package.sha256 or package.size is wrong.");
         // The signature first, on what the catalogue says: an unsigned module never loads (§4.1), whatever catalogue listed it.
         if (!unsigned && (signed.KeyId == null || signed.Signature == null)) throw new ExtensionException($"„{signed.Id}” is not signed by the store: an extension module must be.");
@@ -128,7 +138,12 @@ public static partial class ExtensionPackage
             if (path is KeptZip or KeptManifest) throw new ExtensionException($"„{path}” is a name the engine keeps for itself.");
             if (!files.TryGetValue(path, out var want)) throw new ExtensionException($"„{path}” is in the package but not in {FilesList}.");
             if (want.Size != bytes.LongLength || want.Sha256 != Sha256Hex(bytes)) throw new ExtensionException($"„{path}” is not the file {FilesList} lists.");
-            if (NativeCode(path, bytes) is { } why) throw new ExtensionException($"„{path}” is native code ({why}): extension modules carry managed code only.");
+            // tools/ holds the declared tools only (decision 1011), the one place native code may be: programs run apart, never loaded.
+            if (path.StartsWith("tools/", StringComparison.Ordinal))
+            {
+                if (!ExtensionTools.IsToolPath(path, signed.Tools)) throw new ExtensionException($"„{path}”: tools/ holds only the tools the manifest names, as tools/<platform>/<name>.");
+            }
+            else if (NativeCode(path, bytes) is { } why) throw new ExtensionException($"„{path}” is native code ({why}): extension modules carry managed code only, and programs of their own as tools.");
             // engine/ holds flat managed assemblies, their portable .pdb and the module's command catalogue: nothing else.
             if (path.StartsWith("engine/", StringComparison.Ordinal))
             {

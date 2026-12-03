@@ -162,6 +162,8 @@ export interface Manifest {
   sdk?: string;
   /** A licence the user accepts before installing (I accept / Cancel): a text file at the package's root, and its version (a new one asks again). */
   eula?: { file: string; version: string };
+  /** Programs of its own (decision 1011): native, at tools/<platform>/<name> in the package, run apart by its engine half; needs `process`. */
+  tools?: string[];
 }
 
 export interface CatalogueIndex {
@@ -273,7 +275,7 @@ export function validateManifest(m: unknown, opts: { local?: boolean } = {}): st
   if (kind === 'module') validateModule(o, e);
   else {
     if (Array.isArray(perms) && perms.includes('full')) e.push('Only an extension module asks for full access.');
-    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula'] as const) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
+    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula', 'tools'] as const) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
   }
   if (o.requires !== undefined && (!Array.isArray(o.requires) || o.requires.some((r) => !str(r) || !ID.test(r)))) e.push('requires must be module ids.');
   const c = o.contents as Record<string, unknown> | undefined;
@@ -336,6 +338,12 @@ function validateModule(o: Record<string, unknown>, e: string[]): void {
     if (!u || typeof u !== 'object' || Array.isArray(u) || Object.keys(u).some((k) => k !== 'css') || (u.css !== undefined && typeof u.css !== 'boolean')) e.push('ui must be { css? }: the plug-in is ui/plugin.js, its styles ui/plugin.css when css is true.');
     if (typeof o.sdk !== 'string' || !CONTRACT.test(o.sdk)) e.push('sdk must be the interface SDK it is built against (1.x, 1.2).');
   } else if (o.sdk !== undefined) e.push('sdk goes with ui.');
+  if (o.tools !== undefined) {
+    const t = o.tools as unknown[];
+    if (!Array.isArray(t) || t.length === 0 || t.length > 16 || t.some((x) => typeof x !== 'string' || !TOOL_NAME.test(x)) || new Set(t.map((x) => String(x).toLowerCase())).size !== t.length) e.push('tools must be the names of its programs (letters, digits, - and _), each once.');
+    else if (o.engine === undefined) e.push('tools go with engine: its engine half runs them.');
+    if (!Array.isArray(o.permissions) || !o.permissions.includes('process')) e.push('An extension module with tools runs programs: permissions must include process.');
+  }
   if (o.eula !== undefined) {
     const l = o.eula as Record<string, unknown> | null;
     if (!l || typeof l !== 'object' || Array.isArray(l) || typeof l.file !== 'string' || !EULA_FILE.test(l.file) || RESERVED_ROOT.includes(l.file) || !str(l.version) || l.version.length > 40) e.push('eula must be { file, version }: a .txt or .md file at the package\'s root (not LICENSE.txt) and its version.');
@@ -344,6 +352,8 @@ function validateModule(o: Record<string, unknown>, e: string[]): void {
 
 /** A file or folder name inside a .lapinext: letters, digits, dots, dashes and underscores. */
 export const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+/** A tool's name (decision 1011): the engine's ExtensionTools.IsName. */
+const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const EULA_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:txt|md)$/;
 /** The fixed files at a .lapinext's root. */
 export const RESERVED_ROOT = ['manifest.json', 'module.json', 'LICENSE.txt', 'FILES.sha256'];
