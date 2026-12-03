@@ -75,6 +75,7 @@ A Revit family is its author's: one maker's "Door Panel Width" is another's "Wid
 - **B3. Components** for the other family instances, one per type.
   - **Done (03.12.2026, decision 1015):** an IFC element marked `Lapin_Component` comes in as Lapin's furniture of a model of its body, one per shape (`IfcImport.ComponentSet`, as Archicad's objects, decision 975); the Revit import marks its family instances. Sample: 116 of 119 components, 61 types.
 - **B4. Formulas**: the research on families, then the translator to `{= …}`.
+  - **Done (03.12.2026, decision 1016):** Revit keeps a formula as an expression tree (`../lapin-revit/docs/revit-formulas.md`: `NamedParam.m_oExpression`, operators 1–4 `+ - * /`, functions 1 `sin` 2 `cos` measured on public Revit 2020 families; Autodesk's sample family has none). The extension translates trees into Lapin's language (SI, degrees) and writes them as `Lapin_Parameters` with the formula in the description, which Lapin's IFC import now reads back (and its export writes). rvt-rs 0.27.0 prints no formulas; the prepared contribution adds `rvt-info --formulas` for family files; a project's loaded families stay unread upstream. Not translated: unknown codes (comparisons, `if`, …) keep their value and Revit's text in a note.
 - **B5. Curtain walls, roofs, stairs, railings** through their configurators.
 - **B6. Our own reader** replaces the bench for the releases the corpus shows; File → Open takes `.rvt`, `.rfa`.
 - **B7. A family file (.rfa) as a Lapin type** (a joinery or member type through the name map, else a component).

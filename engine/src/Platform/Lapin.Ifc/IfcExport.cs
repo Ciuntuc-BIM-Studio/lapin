@@ -105,6 +105,8 @@ public static partial class IfcExport
     public const string ProvisionSetName = "Lapin_ProvisionOpening";
     public const string PhaseSetName = "Lapin_Phase";
     public const string ParamsSetName = "Lapin_Parameters";
+    /// <summary>How a <see cref="ParamsSetName"/> property's description says the formula that works it out (decision 1016): "= Height * 2".</summary>
+    public const string FormulaPrefix = "= ";
     /// <summary>The project's information on IfcProject (decision 340).</summary>
     public const string ProjectInfoSetName = "Lapin_ProjectInformation";
     /// <summary>An opening void's own set (decision 289): its mark, kind, host, opening, fill and offset.</summary>
@@ -2342,7 +2344,9 @@ public static partial class IfcExport
             {
                 // A type's instance default is each element's, not the type's (TypeDefaults).
                 if (Params.SetOf(p) != null || Params.IsInstanceDefault(p) || (string?)p["name"] is not { } pname || ParamValue(p, false) is not { } value) continue;
-                own.Add(Single(pname, value));
+                // A parameter worked out by a formula keeps its formula as the property's description (decision 1016), so Lapin's own
+                // import makes it the same formula again; other programs read the value.
+                own.Add(Single(pname, value, ParamFormulas.IsFormula(p) ? FormulaPrefix + (string?)p[ParamFormulas.Key] : null));
             }
             return own.Count > 0 ? f.Add("IFCPROPERTYSET", gid, Null, S(ParamsSetName), Null, L(own)) : null;
         }

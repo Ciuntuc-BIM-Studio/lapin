@@ -94,7 +94,16 @@ public static partial class IfcImport
                         ["properties"] = foreign.Properties.DeepClone(),
                         ["shape"] = model.Describe(e.Id),
                     };
+                    // Lapin's own parameters back (decision 1016): the file's Lapin_Parameters, the element's and its type's, formulas
+                    // with them; never over a parameter the element or its type has already.
+                    MergeParams(attrs, LapinParams((definitions.GetValueOrDefault(e.Id) ?? []).Select(f.Entities.GetValueOrDefault).OfType<StepEntity>()));
                     edit.Replace(made.With(attrs: attrs));
+                    if (typeOf?.GetValueOrDefault(e.Id) is { } fileType && fileType.Args.Count > 5 && LapinParams(Items(fileType[5])) is { Count: > 0 } typeParams
+                        && edit.Model.RelatingOf(id, IfcClass.RelDefinesByType) is { } lapinType)
+                    {
+                        var ta = lapinType.CloneAttrs();
+                        if (MergeParams(ta, typeParams)) edit.Replace(lapinType.With(attrs: ta));
+                    }
                     seen.Add(id);
                 }
                 recognized++;
@@ -409,6 +418,65 @@ public static partial class IfcImport
             var key = Hashes.Sha256Hex(sb.ToString())[..24];
             var at = origin + new Vec2(cx * c - cy * sn, cx * sn + cy * c);
             return new ForeignMesh(pieces, at, z0, angle * 180 / Math.PI, key, cls, source);
+        }
+
+        /// <summary>
+        /// Lapin's own parameters as its export writes them (<see cref="IfcExport.ParamsSetName"/>, decision 1016): each property a
+        /// parameter of its kind (a length, an area, an angle in degrees, a number, yes or no, a text), in SI; one whose description
+        /// starts with <see cref="IfcExport.FormulaPrefix"/> worked out by that formula (its value is then the formula's, not kept).
+        /// </summary>
+        JsonArray LapinParams(IEnumerable<StepEntity> sets)
+        {
+            var o = new JsonArray();
+            foreach (var set in sets)
+            {
+                if (set.Type != "IFCPROPERTYSET" || Str(set[2]) != IfcExport.ParamsSetName) continue;
+                foreach (var p in Items(set[4]))
+                {
+                    if (p.Type != "IFCPROPERTYSINGLEVALUE" || Str(p[0]) is not { Length: > 0 } name || o.OfType<JsonObject>().Any(x => Params.Same(x, null, name))) continue;
+                    double Si(StepTyped t, string unitType) => Math.Round(Num(t.Value) * model.UnitOf(p[3], unitType), 9);
+                    var (kind, value) = p[2] switch
+                    {
+                        StepTyped { Type: "IFCLENGTHMEASURE" or "IFCPOSITIVELENGTHMEASURE" } t => ("length", (JsonNode?)Si(t, "LENGTHUNIT")),
+                        StepTyped { Type: "IFCAREAMEASURE" } t => ("area", (JsonNode?)Si(t, "AREAUNIT")),
+                        StepTyped { Type: "IFCPLANEANGLEMEASURE" } t => ("angle", (JsonNode?)Math.Round(Si(t, "PLANEANGLEUNIT") * 180 / Math.PI, 9)),
+                        StepTyped { Type: "IFCBOOLEAN" or "IFCLOGICAL", Value: StepEnum en } => ("bool", (JsonNode?)(en.Value == "T")),
+                        StepTyped { Value: double or long } t => ("number", (JsonNode?)Num(t.Value)),
+                        StepTyped { Value: string text } => ("text", (JsonNode?)text),
+                        _ => ("", null),
+                    };
+                    if (kind == "" || value is null) continue;
+                    var entry = new JsonObject { ["name"] = name, ["kind"] = kind };
+                    if (Str(p[1]) is { } d && d.StartsWith(IfcExport.FormulaPrefix.Trim(), StringComparison.Ordinal) && d.TrimStart('=').Trim() is { Length: > 0 } formula)
+                    {
+                        try { entry[ParamFormulas.Key] = ParamFormulas.Check(formula); }
+                        catch (CommandException) { entry["value"] = Params.Check(kind, value, null); entry["note"] = $"Formula not read: {formula}"; }
+                    }
+                    else
+                    {
+                        try { entry["value"] = Params.Check(kind, value, null); }
+                        catch (CommandException) { continue; }
+                    }
+                    o.Add((JsonNode)entry);
+                }
+            }
+            return o;
+        }
+
+        /// <summary>Parameters added to an entity's own (attrs["params"]), each only where it has none of that name; whether any was.</summary>
+        static bool MergeParams(JsonObject attrs, JsonArray add)
+        {
+            if (add.Count == 0) return false;
+            var list = attrs["params"] as JsonArray ?? [];
+            var any = false;
+            foreach (var p in add.OfType<JsonObject>().ToList())
+            {
+                if (list.OfType<JsonObject>().Any(x => Params.Same(x, null, (string?)p["name"] ?? ""))) continue;
+                list.Add((JsonNode)p.DeepClone());
+                any = true;
+            }
+            if (any) attrs["params"] = list;
+            return any;
         }
 
         readonly System.Collections.Concurrent.ConcurrentDictionary<int, bool> foreignFailed = [];
