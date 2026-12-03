@@ -3355,6 +3355,28 @@ export const scenes = [
     },
   },
   {
+    // Archicad library parts read without Archicad (AC4, decision 1061): Lapin's own test parts (engine tests' fixtures/gsm, written by
+    // Lapin as XML and compiled by Archicad's converter), so no Graphisoft file is needed. The window's formulas show; Load makes the types.
+    id: 'archicad-library-parts',
+    touches: ['archicad', 'architecture', 'structure'],
+    async run(t) {
+      await t.fresh();
+      const { readFileSync } = await import('node:fs');
+      const folder = new URL('../../engine/tests/Lapin.Engine.Tests/Archicad/fixtures/gsm/gsm/', import.meta.url);
+      const sources = ['Lapin Test Window', 'Lapin Test Door', 'Lapin Test Column', 'Lapin Test Beam IPE', 'Lapin Test Chair']
+        .map((n) => ({ name: `${n}.gsm`, data: readFileSync(new URL(encodeURIComponent(`${n}.gsm`), folder)).toString('base64') }));
+      await t.page.evaluate(async (given) => (await import('/src/modules/archicad/libraryParts.ts')).openLibraryParts(given, false), sources);
+      await t.until(async () => (await t.page.locator('[data-testid=archicad-part]').count()) === 5, 'the dialog lists the five parts');
+      t.expect(await t.page.locator('[data-testid=archicad-part-formula]').count() === 8, 'the window\'s eight formulas show');
+      await t.shot('archicad-library-parts', { of: '[role=dialog][data-testid=archicad-library-parts]', pad: 4 });
+      await t.page.locator('[data-action=archicad-parts-load]').click();
+      await t.until(async () => (await t.page.locator('[data-testid=archicad-parts-made]').count()) > 0, 'Load makes the types');
+      const made = await t.page.locator('[data-testid=archicad-parts-made]').innerText();
+      t.expect((made.match(/Lapin Test/g) ?? []).length === 4, `four types are made (${made})`);
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // A wall opening of its own outline (audit S4): an arch drafted on an elevation, Convert to… → Wall opening cuts that outline
     // through the wall the elevation looks at.
     id: 'wall-opening-outline',

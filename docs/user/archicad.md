@@ -4,7 +4,7 @@ order: 128
 summary: Take the model of a running Archicad into Lapin through the free Tapir add-on, as native elements where Lapin rebuilds Archicad's own bodies and as references for the rest, and send Archicad's IFC to your project's Atrium server.
 ---
 
-**File → Collaborate → Archicad: Receive…** brings the elements of an Archicad that is running on the same computer into the project, live, with no IFC file in between. **Get latest from Archicad** then brings only what changed in Archicad since, and the status bar says when it changed. **Archicad: Send to Atrium…** has Archicad save an IFC and puts it on the project's server as a reference model. Both are in the desktop app, not in Lapin for the browser, and both need Archicad to be running.
+**File → Collaborate → Archicad: Receive…** brings the elements of an Archicad that is running on the same computer into the project, live, with no IFC file in between. **Get latest from Archicad** then brings only what changed in Archicad since, and the status bar says when it changed. **Archicad: Send to Atrium…** has Archicad save an IFC and puts it on the project's server as a reference model. Both are in the desktop app, not in Lapin for the browser, and both need Archicad to be running. **File → Import → Archicad library part…** needs no Archicad: it reads library parts (`.gsm`) and makes their doors, windows, columns and beams the project's types ([Library parts](#library-parts)).
 
 ## Setting up
 
@@ -108,11 +108,34 @@ While the project is linked to an Archicad model and the window is visible, the 
 
 Lapin has Archicad save the IFC with the translator, puts the file in the project's store on the server, makes its reference document there (a model, received) and updates the project's register of reference documents. With **Also propose the project information** (on by default), Archicad's Project Info then goes to the server as a **proposal** for the project's information: an owner applies it, in part or whole, in **Publishing → Project information** ([CDE server](cde-server.md#project-information)); nothing on the server changes until then. When Archicad says nothing the server lacks, nothing is proposed. The dialog tells each step and, at the end, where the model is. A copy of Archicad that cannot save (a demo or education copy may refuse; Archicad 29's demo did save IFC when this was tested) gives Archicad's own message, and the dialog offers the other route: receive the model, then **File → Collaborate → Save to server**.
 
+## Library parts
+
+**File → Import → Archicad library part…** reads one or more Archicad library parts (`.gsm`, as Archicad saves them or a maker publishes them) without Archicad, and shows what each would become in Lapin:
+
+- a **door** or **window** becomes a door or window type of Lapin's configurator: its width (A) and height (B), its frame's width and depth, its sash's, its leaf's thickness and its glass, read from the part's parameters through the name map (below); it opens as the part's opening type says (Graphisoft's Side Hung, Top Hung, Tilt-Turn…, and the opening side), with no handle when the part has none;
+- a **column** or **beam** becomes a column or beam type: of the catalogue profile the part names (IPE 300, HEA 200…), else of its sizes (a column A × B, a beam B × ZZYZX). A profile Lapin's catalogue does not have is skipped and said;
+- an **object** (furniture, equipment), a macro, a label or a marker is listed with why it is not made: an object's body is drawn by its GDL 3D script, which Lapin does not run. Its elements come in with Archicad's own bodies when you receive the model from Archicad, or by IFC.
+
+![The Archicad library parts dialog: a window, a door, a column and a beam that become Lapin types, a chair listed with why, and the window's formulas in Lapin's language](shots/archicad-library-parts.webp)
+
+Click a part to see its formulas: the parameters its master and parameter scripts work out (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), each in Lapin's formula language when it can be said safely (arithmetic, comparisons, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), else its GDL with why (it reads an Archicad global such as `WALL_THICKNESS`, asks Archicad with `REQUEST`, runs in a loop or a subroutine, or sets the parameter only under a condition). **Add library parts…** adds more; **Load into the project's types** makes every type Lapin can, in one undo step. Each type has the part's visible parameters (named as in GDL; a text with a list of values becomes a choice) with its formulas, so changing the frame's width of a window type made from a part moves its clear width as in Archicad. Hidden parameters, Archicad's attribute numbers (surfaces, pens, fills, line types) and arrays stay out, counted in the dialog.
+
+**The name map.** A library part is its maker's: Graphisoft's frame depth is `gs_frame_thk`, another maker's may be `FrameDepth`. Lapin reads the parts through a name map, a JSON file of the names each field may have, Graphisoft's standard library built in. **Name map…** chooses a map of yours, read before Lapin's:
+
+```json
+{ "format": "lapin-archicad-name-map", "version": 1,
+  "joinery": { "frameDepth": ["FrameDepth"], "frameWidth": ["FrameWidth"] },
+  "windowOperations": [{ "parameter": "OpenType", "equals": "Kipp", "operation": "bottom-hung" }] }
+```
+
+Its fields: `joinery` (width, height, frameWidth, frameDepth, sashWidth, sashDepth, leafThickness, glassThickness, windowOperation, doorOperation, hand, windowHandle, doorHandle), `column` (width, depth, height, profile, diameter), `beam` (length, width, depth, profile), and rules for the opening (`windowOperations`, `doorOperations`: a parameter, `equals` or `contains`, and the configurator's operation, such as `side-left`, `tilt-turn-right`, `top-hung`, `swing-left`). Receiving from Archicad asks Tapir for the same names.
+
 ## Limits
 
 - Open morphs (surfaces) and shells stay references, and so do railings of several segments, curved, slanted or rising along a stair, and so do stairs of several flights, with landings, winders, curves or stringers, and so do curved, polygonal and slanted curtain walls, and so do the doors and windows themselves whose parts Lapin's configurator does not make where Archicad's stand (their openings are native). See [What becomes native](#what-becomes-native).
 - Curved and slanted walls with doors or windows, walls slanted differently on their two faces (Trapez), polygonal and complex-profile walls, and roofs of several levels, with holes or curved edges stay references.
 - Of the 2D, splines, symbol labels, and radial, angle and level dimensions are left out (counted in the report); markers and drawings are not received.
 - Hotlinked modules are flattened: their elements come in as the project's own.
-- Archicad must be running, on the same computer, with Tapir installed.
+- Receive, Get latest and Send to Atrium need Archicad running, on the same computer, with Tapir installed; library parts do not.
+- Library parts: objects are listed, not made (Lapin does not run GDL's scripts); profiles not in Lapin's catalogue are skipped; dictionaries' defaults are not read; parts stored inside a `.pla` archive or an `.lcf` container are not read (save them as `.gsm` first).
 - It is in the desktop app only.

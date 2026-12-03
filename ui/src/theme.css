@@ -3813,3 +3813,19 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .method-palette .method-tiny { display: inline-flex; padding: 3px; border: none; border-radius: 3px; background: none; color: var(--ink-muted); cursor: pointer; }
 .method-palette .method-tiny:hover { color: var(--ink); background: var(--accent-wash); }
 .method-palette .method-tiny.on { color: var(--accent); }
+
+/* File → Import → Archicad library part… (AC4, decision 1061): the parts read and what each becomes, the chosen part's formulas. */
+.archicad-parts-dialog { width: min(820px, 94vw); }
+.archicad-parts-table { max-height: 40vh; overflow: auto; border: 1px solid var(--rule); border-radius: 4px; }
+.archicad-parts-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.archicad-parts-table th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+.archicad-parts-table td { padding: 3px 6px; vertical-align: top; }
+.archicad-parts-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.archicad-parts-table tr[data-testid=archicad-part] { cursor: pointer; }
+.archicad-parts-table tr[data-testid=archicad-part]:hover { background: var(--accent-wash); }
+.archicad-parts-table tr.selected { background: var(--accent-wash); }
+.archicad-parts-table code { font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+.archicad-part-preview { width: 32px; }
+.archicad-part-preview img { display: block; border-radius: 2px; background: #fff; }
+.archicad-part-detail { margin-top: 10px; }
+.archicad-part-detail .archicad-parts-table { max-height: 28vh; }

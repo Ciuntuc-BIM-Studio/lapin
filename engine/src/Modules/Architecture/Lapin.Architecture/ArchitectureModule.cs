@@ -1124,6 +1124,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return null;
         });
         r.Query("openingDefaults", (q, _) => new JsonObject { ["sillFrom"] = OpeningSills.ProjectDefault(q.Model) });
+        // The configurator's default door or window ({kind: "door" | "window", name?}) as its spec: what an importer starts a type from
+        // and changes (an Archicad library part's sizes and opening, docs/plan-bim-bridge.md AC4, decision 1061).
+        r.Query("joineryDefault", (_, a) => ((string?)a["kind"] == "door" ? JoinerySpec.DefaultDoor((string?)a["name"] ?? "Door") : JoinerySpec.DefaultWindow((string?)a["name"] ?? "Window")).ToJson());
 
         // Whether openings cut every wall they pass through or their own wall alone (forum topic 64): {id | ids (openings, or the doors
         // and windows filling them), on}. Off, an opening must fit its own wall again.

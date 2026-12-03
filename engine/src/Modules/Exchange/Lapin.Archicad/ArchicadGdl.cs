@@ -11,12 +11,19 @@ namespace Lapin.Archicad;
 /// </summary>
 public static class ArchicadGdl
 {
-    /// <summary>The parameters asked for (Tapir answers only these): the opening type and hand, the handle, and the sizes kept as properties.</summary>
+    /// <summary>
+    /// The parameters asked for (Tapir answers only these): the opening type and hand, the handle, and the sizes kept as properties; with
+    /// them every name the built-in name map gives a door's or window's field (<c>Rules/archicad-name-map.json</c>, the rule pack library
+    /// parts are read through, AC4), but A and B, which the details say.
+    /// </summary>
     public static readonly string[] Names =
     [
-        "gs_optype_01", "gs_leaf_optype", "ac_OpeningSide", "gs_window_handle", "gs_handle_type",
-        "gs_frame_width", "gs_frame_thk", "gs_sash_width", "gs_sash_thk", "gs_leaf_thk", "gs_glass_thk", "gs_fw_side", "gs_fw_lower", "gs_fw_upper",
-        "gs_rebate_width", "gs_trim_inside", "gs_trim_outside", "gs_sill_outside", "gs_board_inside",
+        .. new[]
+        {
+            "gs_optype_01", "gs_leaf_optype", "ac_OpeningSide", "gs_window_handle", "gs_handle_type",
+            "gs_frame_width", "gs_frame_thk", "gs_sash_width", "gs_sash_thk", "gs_leaf_thk", "gs_glass_thk", "gs_fw_side", "gs_fw_lower", "gs_fw_upper",
+            "gs_rebate_width", "gs_trim_inside", "gs_trim_outside", "gs_sill_outside", "gs_board_inside",
+        }.Concat(Gsm.GdlNameMap.Load().AllNames("joinery").Where(n => n is not ("A" or "B"))).Distinct(StringComparer.OrdinalIgnoreCase),
     ];
 
     /// <summary>The parameters of an element's answer as name → value.</summary>
@@ -33,7 +40,7 @@ public static class ArchicadGdl
     /// left (measured on Archicad 29's Door through its plan swing, 02.12.2026: a door opening towards the wall's right with its
     /// hinge at the wall's start says L, the same door reflected R, the same opening the other way L); null when not said.
     /// </summary>
-    public static string? Hand(JsonObject gdl) => (string?)gdl["ac_OpeningSide"] switch { "L" => "right", "R" => "left", _ => null };
+    public static string? Hand(JsonObject gdl) => Text(gdl["ac_OpeningSide"]) switch { "L" => "right", "R" => "left", _ => null };
 
     /// <summary>
     /// How it opens in the configurator's operations: a window's first sash (<c>gs_optype_01</c>, Archicad 29's list: Fixed Glass, Fixed
@@ -43,7 +50,7 @@ public static class ArchicadGdl
     /// </summary>
     public static string? Operation(JsonObject gdl, bool door)
     {
-        var text = ((string?)gdl[door ? "gs_leaf_optype" : "gs_optype_01"] ?? "").Trim().ToLowerInvariant();
+        var text = (Text(gdl[door ? "gs_leaf_optype" : "gs_optype_01"]) ?? "").Trim().ToLowerInvariant();
         if (text.Length == 0) return null;
         // "… Mirrored" is already in the opening side (measured: Side Hung Mirrored says R), so the hand is that side's alone.
         var hand = Hand(gdl) ?? "right";
@@ -78,7 +85,10 @@ public static class ArchicadGdl
     /// <summary>Whether it has a handle: a window's <c>gs_window_handle</c>, a door's <c>gs_handle_type</c> other than None; null when not said.</summary>
     public static bool? Handle(JsonObject gdl, bool door)
     {
-        if (door) return (string?)gdl["gs_handle_type"] is { } t ? !string.Equals(t.Trim(), "None", StringComparison.OrdinalIgnoreCase) : null;
+        if (door) return Text(gdl["gs_handle_type"]) is { } t ? !string.Equals(t.Trim(), "None", StringComparison.OrdinalIgnoreCase) : null;
         return gdl["gs_window_handle"] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
     }
+
+    /// <summary>A parameter's text; null when it holds none (a library part of another maker may hold a number where Graphisoft's holds a text).</summary>
+    static string? Text(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 }

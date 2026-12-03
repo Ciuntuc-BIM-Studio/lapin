@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Symbol IsArchivable="false" IsPlaceable="true" MainGUID="2CAE2869-246D-4B3E-9AD0-81ADDD35908D" MigrationValue="Normal" Owner="0" Signature="0" Version="46">
+<Ancestry SectVersion="1" SectionFlags="0" SubIdent="0" Template="false">
+	<MainGUID>F938E33A-329D-4A36-BE3E-85E126820996</MainGUID>
+	<MainGUID>103E8D2C-8230-42E1-9597-46F84CCE28C0</MainGUID>
+	<MainGUID>6ACDA889-69B2-4EC5-936C-CB1DA7032A92</MainGUID>
+	<MainGUID>F6AE9687-2BC7-4D47-88C9-8F793E1DE2D6</MainGUID>
+	<MainGUID>11E85B84-8DD1-491B-A2FE-337454A91545</MainGUID>
+</Ancestry>
+<CalledMacros SectVersion="2" SectionFlags="0" SubIdent="0">
+</CalledMacros>
+<Script_3D SectVersion="20" SectionFlags="0" SubIdent="0">
+<![CDATA[
+BLOCK A, gs_frame_thk, B
+]]>
+</Script_3D>
+<Script_VL SectVersion="20" SectionFlags="0" SubIdent="0">
+<![CDATA[
+PARAMETERS leafWidth = A - 2 * gs_frame_width
+]]>
+</Script_VL>
+<ParamSection SectVersion="27" SectionFlags="0" SubIdent="0">
+	<ParamSectHeader>
+		<AutoHotspots>false</AutoHotspots>
+		<StatBits>
+			<STBit_FixSize/>
+		</StatBits>
+		<WDLeftFrame>0</WDLeftFrame>
+		<WDRightFrame>0</WDRightFrame>
+		<WDTopFrame>0</WDTopFrame>
+		<WDBotFrame>0</WDBotFrame>
+		<LayFlags>65535</LayFlags>
+		<WDMirrorThickness>0</WDMirrorThickness>
+		<WDWallInset>0</WDWallInset>
+	</ParamSectHeader>
+	<Parameters>
+		<Length Name="A">
+			<Description><![CDATA["Width"]]></Description>
+			<Fix/>
+			<Value>0.9</Value>
+		</Length>
+		<Length Name="B">
+			<Description><![CDATA["Height"]]></Description>
+			<Fix/>
+			<Value>2.1</Value>
+		</Length>
+		<Length Name="ZZYZX">
+			<Description><![CDATA["Height"]]></Description>
+			<Fix/>
+			<Flags>
+				<ParFlg_Hidden/>
+			</Flags>
+			<Value>1.0</Value>
+		</Length>
+		<String Name="gs_leaf_optype">
+			<Description><![CDATA["Opening Type"]]></Description>
+			<Value><![CDATA["Side Hung"]]></Value>
+		</String>
+		<String Name="ac_OpeningSide">
+			<Description><![CDATA["Opening Side"]]></Description>
+			<Flags>
+				<ParFlg_Hidden/>
+			</Flags>
+			<Value><![CDATA["R"]]></Value>
+		</String>
+		<String Name="gs_handle_type">
+			<Description><![CDATA["Opening Handle"]]></Description>
+			<Value><![CDATA["None"]]></Value>
+		</String>
+		<Length Name="gs_leaf_thk">
+			<Description><![CDATA["Leaf Thickness"]]></Description>
+			<Value>0.045</Value>
+		</Length>
+		<Length Name="gs_frame_thk">
+			<Description><![CDATA["Frame Thickness"]]></Description>
+			<Value>0.12</Value>
+		</Length>
+		<Length Name="gs_frame_width">
+			<Description><![CDATA["Frame Width"]]></Description>
+			<Value>0.05</Value>
+		</Length>
+		<Length Name="leafWidth">
+			<Description><![CDATA["Leaf Width"]]></Description>
+			<Value>0.8</Value>
+		</Length>
+
+	</Parameters>
+</ParamSection>
+<Copyright SectVersion="1" SectionFlags="0" SubIdent="0">
+	<Author>Lapin tests</Author>
+	<License>
+		<Type>MIT</Type>
+		<Version>1.0</Version>
+	</License>
+</Copyright>
+</Symbol>

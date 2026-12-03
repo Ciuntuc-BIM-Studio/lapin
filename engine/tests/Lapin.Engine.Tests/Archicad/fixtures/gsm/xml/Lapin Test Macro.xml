@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Symbol IsArchivable="false" IsPlaceable="false" MainGUID="413C6589-E3BD-4753-99FC-D363B781024D" MigrationValue="Normal" Owner="0" Signature="0" Version="46">
+<Ancestry SectVersion="1" SectionFlags="0" SubIdent="0" Template="false">
+	<MainGUID>F938E33A-329D-4A36-BE3E-85E126820996</MainGUID>
+</Ancestry>
+<CalledMacros SectVersion="2" SectionFlags="0" SubIdent="0">
+</CalledMacros>
+<Script_2D SectVersion="20" SectionFlags="0" SubIdent="0">
+<![CDATA[
+LINE2 0, 0, A, B
+]]>
+</Script_2D>
+<ParamSection SectVersion="27" SectionFlags="0" SubIdent="0">
+	<ParamSectHeader>
+		<AutoHotspots>false</AutoHotspots>
+		<StatBits>
+			<STBit_FixSize/>
+		</StatBits>
+		<WDLeftFrame>0</WDLeftFrame>
+		<WDRightFrame>0</WDRightFrame>
+		<WDTopFrame>0</WDTopFrame>
+		<WDBotFrame>0</WDBotFrame>
+		<LayFlags>65535</LayFlags>
+		<WDMirrorThickness>0</WDMirrorThickness>
+		<WDWallInset>0</WDWallInset>
+	</ParamSectHeader>
+	<Parameters>
+		<Length Name="A">
+			<Description><![CDATA["Width"]]></Description>
+			<Fix/>
+			<Value>1</Value>
+		</Length>
+		<Length Name="B">
+			<Description><![CDATA["Depth"]]></Description>
+			<Fix/>
+			<Value>1</Value>
+		</Length>
+		<Length Name="ZZYZX">
+			<Description><![CDATA["Height"]]></Description>
+			<Fix/>
+			<Value>1.0</Value>
+		</Length>
+		<Dictionary Name="settings">
+			<Description><![CDATA["Settings"]]></Description>
+			<Value>
+				<Integer Name="show">1</Integer>
+				<Dictionary Name="fill">
+					<Integer Name="type">2</Integer>
+				</Dictionary>
+			</Value>
+		</Dictionary>
+		<Length Name="after">
+			<Description><![CDATA["After The Dictionary"]]></Description>
+			<Value>0.5</Value>
+		</Length>
+	</Parameters>
+</ParamSection>
+<Copyright SectVersion="1" SectionFlags="0" SubIdent="0">
+	<Author>Lapin tests</Author>
+	<License>
+		<Type>MIT</Type>
+		<Version>1.0</Version>
+	</License>
+</Copyright>
+</Symbol>

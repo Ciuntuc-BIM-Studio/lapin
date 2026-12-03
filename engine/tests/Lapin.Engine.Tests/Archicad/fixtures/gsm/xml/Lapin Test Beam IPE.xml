@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Symbol IsArchivable="false" IsPlaceable="true" MainGUID="11E37573-B154-4D68-981E-C95C9F6252DB" MigrationValue="Normal" Owner="0" Signature="0" Version="46">
+<Ancestry SectVersion="1" SectionFlags="0" SubIdent="0" Template="false">
+	<MainGUID>F938E33A-329D-4A36-BE3E-85E126820996</MainGUID>
+	<MainGUID>103E8D2C-8230-42E1-9597-46F84CCE28C0</MainGUID>
+	<MainGUID>37669729-B714-4F9B-B074-6C4DE055DAE0</MainGUID>
+</Ancestry>
+<CalledMacros SectVersion="2" SectionFlags="0" SubIdent="0">
+</CalledMacros>
+<Script_3D SectVersion="20" SectionFlags="0" SubIdent="0">
+<![CDATA[
+BLOCK A, B, ZZYZX
+]]>
+</Script_3D>
+<ParamSection SectVersion="27" SectionFlags="0" SubIdent="0">
+	<ParamSectHeader>
+		<AutoHotspots>false</AutoHotspots>
+		<StatBits>
+			<STBit_FixSize/>
+		</StatBits>
+		<WDLeftFrame>0</WDLeftFrame>
+		<WDRightFrame>0</WDRightFrame>
+		<WDTopFrame>0</WDTopFrame>
+		<WDBotFrame>0</WDBotFrame>
+		<LayFlags>65535</LayFlags>
+		<WDMirrorThickness>0</WDMirrorThickness>
+		<WDWallInset>0</WDWallInset>
+	</ParamSectHeader>
+	<Parameters>
+		<Length Name="A">
+			<Description><![CDATA["Width"]]></Description>
+			<Fix/>
+			<Value>4.0</Value>
+		</Length>
+		<Length Name="B">
+			<Description><![CDATA["Depth"]]></Description>
+			<Fix/>
+			<Value>0.15</Value>
+		</Length>
+		<Length Name="ZZYZX">
+			<Description><![CDATA["Height"]]></Description>
+			<Fix/>
+			<Value>0.3</Value>
+		</Length>
+		<String Name="stCurrentProfile">
+			<Description><![CDATA["Serial Size"]]></Description>
+			<Value><![CDATA["IPE 300"]]></Value>
+		</String>
+
+	</Parameters>
+</ParamSection>
+<Copyright SectVersion="1" SectionFlags="0" SubIdent="0">
+	<Author>Lapin tests</Author>
+	<License>
+		<Type>MIT</Type>
+		<Version>1.0</Version>
+	</License>
+</Copyright>
+</Symbol>

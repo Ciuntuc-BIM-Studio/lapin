@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Archicad.Gsm;
 using Lapin.Model;
 using Lapin.Platform;
 
@@ -113,6 +114,35 @@ public sealed class ArchicadModule : ILapinModule
         // Send to Atrium's first step: Archicad saves the open model as IFC (with the translator asked for) to a temporary file, whose
         // bytes come back (the interface puts them on the project's server as a reference model) and which is then deleted.
         r.Query("archicad.saveIfc", (q, a) => SaveIfc(Client(a, q.Cancellation), (string?)a["translator"], q.Progress, q.Cancellation));
+
+        // AC4 (docs/plan-bim-bridge.md §8, decision 1061): Archicad library parts (.gsm) read without Archicad, {sources: [{name, path | data}],
+        // nameMaps?: [the user's packs' texts]} → what each becomes (a door, window, column or beam type, or why not), its parameters and formulas.
+        r.Query("archicad.libraryParts", (q, a) => GdlTypes.Report(LibraryPlans(q, a)));
+        // The same parts made the project's types ({sources, only?: [part names], nameMaps?}), each by its module's command, one undo step.
+        r.Command("loadLibraryParts", "Load Archicad library parts as types", (ctx, a) =>
+        {
+            var only = a["only"] is JsonArray names ? names.Select(x => (string?)x).OfType<string>().ToHashSet(StringComparer.Ordinal) : null;
+            var (made, skipped) = GdlTypes.Load(ctx, LibraryPlans(ctx.Query, a), only);
+            return new JsonObject { ["made"] = made, ["skipped"] = skipped };
+        });
+    }
+
+    /// <summary>What the library parts given become here: the configurator's default door or window asked of the module that has them.</summary>
+    static List<GdlTypes.TypePlan> LibraryPlans(IQueryContext q, JsonObject a)
+    {
+        var catalog = q.Services as ModuleCatalog;
+        // The user's maps: a pack's text, or (on the host) the path of its file.
+        static string Text(string m)
+        {
+            if (m.TrimStart().StartsWith('{')) return m;
+            try { return File.ReadAllText(HostFiles.Check(m)); }
+            catch (IOException e) { throw new CommandException($"The name map could not be read ({e.Message})."); }
+            catch (UnauthorizedAccessException) { throw new CommandException("The name map could not be read (no access)."); }
+        }
+        var map = GdlNameMap.Load((a["nameMaps"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Where(x => x.Length > 0).Select(Text));
+        JsonObject? Spec(string kind, string name) =>
+            catalog?.Query("architecture.joineryDefault") is { } query ? query(q, new JsonObject { ["kind"] = kind, ["name"] = name }) as JsonObject : null;
+        return GdlTypes.Plan(GdlTypes.ReadSources(a["sources"]), map, Spec, c => catalog?.Command(c) != null);
     }
 
     internal static JsonObject SaveIfc(ArchicadClient c, string? translator, Action<string, int, int>? progress, CancellationToken ct)

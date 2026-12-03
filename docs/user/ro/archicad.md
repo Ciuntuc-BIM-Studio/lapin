@@ -4,7 +4,7 @@ order: 128
 summary: Iei în Lapin modelul unui Archicad deschis, prin add-on-ul gratuit Tapir, ca elemente native acolo unde Lapin refă corpurile proprii ale Archicad și ca referințe pentru restul, și trimiți IFC-ul din Archicad pe serverul Atrium al proiectului.
 ---
 
-**Fișier → Colaborare → Archicad: Primește…** aduce în proiect elementele unui Archicad care rulează pe același calculator, în direct, fără un fișier IFC între ele. **Ia ultima versiune din Archicad** aduce apoi doar ce s-a schimbat în Archicad între timp, iar bara de stare spune când s-a schimbat. **Archicad: Trimite în Atrium…** pune Archicad să salveze un IFC și îl urcă pe serverul proiectului ca model de referință. Ambele sunt în aplicația desktop, nu în Lapin pentru browser, și ambele cer ca Archicad să fie deschis.
+**Fișier → Colaborare → Archicad: Primește…** aduce în proiect elementele unui Archicad care rulează pe același calculator, în direct, fără un fișier IFC între ele. **Ia ultima versiune din Archicad** aduce apoi doar ce s-a schimbat în Archicad între timp, iar bara de stare spune când s-a schimbat. **Archicad: Trimite în Atrium…** pune Archicad să salveze un IFC și îl urcă pe serverul proiectului ca model de referință. Ambele sunt în aplicația desktop, nu în Lapin pentru browser, și ambele cer ca Archicad să fie deschis. **Fișier → Importă → Obiect de bibliotecă Archicad…** nu cere Archicad: citește obiecte de bibliotecă (`.gsm`) și face din ușile, ferestrele, stâlpii și grinzile lor tipuri ale proiectului ([Obiecte de bibliotecă](#obiecte-de-biblioteca)).
 
 ## Pregătirea
 
@@ -108,11 +108,34 @@ Cât timp proiectul e legat de un model Archicad și fereastra se vede, bara de 
 
 Lapin pune Archicad să salveze IFC-ul cu traducătorul ales, pune fișierul în depozitul proiectului de pe server, face acolo documentul lui de referință (un model, primit) și actualizează registrul documentelor de referință ale proiectului. Cu **Propune și datele proiectului** (bifat implicit), Project Info din Archicad merge apoi pe server ca **propunere** pentru datele proiectului: un proprietar o aplică, în parte sau toată, în **Publicare → Datele proiectului** ([Serverul CDE](cde-server.md#datele-proiectului)); până atunci nimic nu se schimbă pe server. Când Archicad nu spune nimic ce serverul nu are deja, nu se propune nimic. Dialogul spune fiecare pas și, la sfârșit, unde se află modelul. Un Archicad care nu poate salva (o copie demo sau educațională poate refuza; demo-ul Archicad 29 a salvat IFC când a fost încercat) dă mesajul lui, iar dialogul oferă celălalt drum: primești modelul, apoi **Fișier → Colaborare → Salvează pe server**.
 
+## Obiecte de bibliotecă
+
+**Fișier → Importă → Obiect de bibliotecă Archicad…** citește unul sau mai multe obiecte de bibliotecă Archicad (`.gsm`, cum le salvează Archicad sau le publică un producător) fără Archicad și arată ce ar deveni fiecare în Lapin:
+
+- o **ușă** sau o **fereastră** devine un tip de ușă sau fereastră al configuratorului Lapin: lățimea (A) și înălțimea (B), lățimea și adâncimea tocului, ale cercevelei, grosimea foii și geamul, citite din parametrii obiectului prin harta de nume (mai jos); se deschide cum spune tipul de deschidere al obiectului (Side Hung, Top Hung, Tilt-Turn… ale Graphisoft și latura deschiderii), fără mâner când obiectul nu are;
+- un **stâlp** sau o **grindă** devine un tip de stâlp sau grindă: cu profilul de catalog pe care îl numește obiectul (IPE 300, HEA 200…), altfel cu dimensiunile lui (un stâlp A × B, o grindă B × ZZYZX). Un profil pe care catalogul Lapin nu îl are e sărit și spus;
+- un **obiect** (mobilier, echipament), un macro, o etichetă sau un marcaj e listat cu motivul pentru care nu e făcut: corpul unui obiect e desenat de scriptul lui 3D GDL, pe care Lapin nu îl rulează. Elementele lui vin cu corpurile Archicad când primești modelul din Archicad, sau prin IFC.
+
+![Dialogul Obiecte de bibliotecă Archicad: o fereastră, o ușă, un stâlp și o grindă care devin tipuri Lapin, un scaun listat cu motivul, și formulele ferestrei în limbajul Lapin](shots/archicad-library-parts.webp)
+
+Un clic pe un obiect îi arată formulele: parametrii pe care îi calculează scriptul master și cel de parametri (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), fiecare în limbajul de formule Lapin când poate fi spus sigur (aritmetică, comparații, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), altfel textul GDL cu motivul (citește o variabilă globală Archicad ca `WALL_THICKNESS`, întreabă Archicad cu `REQUEST`, rulează într-o buclă sau un subprogram, ori setează parametrul doar sub o condiție). **Adaugă obiecte de bibliotecă…** adaugă altele; **Încarcă în tipurile proiectului** face toate tipurile pe care le poate face Lapin, într-un singur pas de anulare. Fiecare tip are parametrii vizibili ai obiectului (cu numele din GDL; un text cu listă de valori devine o alegere) cu formulele lor, așa că schimbarea lățimii tocului unui tip de fereastră făcut dintr-un obiect îi mută lumina cum ar face Archicad. Parametrii ascunși, numerele de atribute Archicad (suprafețe, peniţe, hașuri, tipuri de linie) și tablourile rămân pe dinafară, numărate în dialog.
+
+**Harta de nume.** Un obiect de bibliotecă e al producătorului său: adâncimea tocului la Graphisoft e `gs_frame_thk`, la alt producător poate fi `FrameDepth`. Lapin citește obiectele printr-o hartă de nume, un fișier JSON cu numele pe care le poate avea fiecare câmp, cu biblioteca standard Graphisoft inclusă. **Hartă de nume…** alege o hartă a ta, citită înaintea celei din Lapin:
+
+```json
+{ "format": "lapin-archicad-name-map", "version": 1,
+  "joinery": { "frameDepth": ["FrameDepth"], "frameWidth": ["FrameWidth"] },
+  "windowOperations": [{ "parameter": "OpenType", "equals": "Kipp", "operation": "bottom-hung" }] }
+```
+
+Câmpurile ei: `joinery` (width, height, frameWidth, frameDepth, sashWidth, sashDepth, leafThickness, glassThickness, windowOperation, doorOperation, hand, windowHandle, doorHandle), `column` (width, depth, height, profile, diameter), `beam` (length, width, depth, profile), și reguli pentru deschidere (`windowOperations`, `doorOperations`: un parametru, `equals` sau `contains`, și operația configuratorului, ca `side-left`, `tilt-turn-right`, `top-hung`, `swing-left`). Primirea din Archicad îi cere lui Tapir aceleași nume.
+
 ## Limite
 
 - Morph-urile deschise (suprafețe) și shell-urile rămân referințe, la fel balustradele cu mai multe segmente, curbe, înclinate sau care urcă pe o scară, la fel scările cu mai multe rampe, podeste, trepte balansate, curbe sau vange, la fel pereții cortină curbi, poligonali sau înclinați, la fel ușile și ferestrele însele ale căror piese configuratorul Lapin nu le face unde le are Archicad (golurile lor sunt native). Vezi [Ce devine nativ](#ce-devine-nativ).
 - Pereții curbi și înclinați cu uși sau ferestre, pereții înclinați diferit pe cele două fețe (Trapez), cei poligonali și cei cu profil complex, precum și acoperișurile pe mai multe niveluri, cu goluri sau laturi curbe rămân referințe.
 - Din 2D, curbele spline, etichetele cu simbol și cotele radiale, unghiulare și de nivel sunt lăsate deoparte (numărate în raport); marcajele și desenele nu se primesc.
 - Modulele legate prin hotlink sunt aplatizate: elementele lor vin ca ale proiectului.
-- Archicad trebuie să fie deschis, pe același calculator, cu Tapir instalat.
+- Primirea, Ia ultima versiune și Trimiterea în Atrium cer Archicad deschis, pe același calculator, cu Tapir instalat; obiectele de bibliotecă nu.
+- Obiecte de bibliotecă: obiectele sunt listate, nu făcute (Lapin nu rulează scripturile GDL); profilele absente din catalogul Lapin sunt sărite; valorile implicite ale dicționarelor nu se citesc; obiectele păstrate într-o arhivă `.pla` sau într-un container `.lcf` nu se citesc (salvează-le întâi ca `.gsm`).
 - Există doar în aplicația desktop.

@@ -1,0 +1,41 @@
+{
+  "format": "lapin-archicad-name-map",
+  "version": 1,
+  "name": "Lapin's built-in name map: Graphisoft's standard library (Archicad 29)",
+  "note": "For each Lapin field, the GDL parameter names that mean it, most likely first (names compared without case; a name of a hidden parameter counts too). A user's map is read before this one: a maker's library part is one more name, not new code. What no map names comes in as the type's parameter, never lost. Operation rules are tried in order before Lapin's own reading of Graphisoft's opening types.",
+  "joinery": {
+    "width": ["A"],
+    "height": ["B"],
+    "frameWidth": ["gs_frame_width", "gs_fw_side"],
+    "frameDepth": ["gs_frame_thk", "gs_fthk"],
+    "sashWidth": ["gs_sash_width"],
+    "sashDepth": ["gs_sash_thk"],
+    "leafThickness": ["gs_leaf_thk"],
+    "glassThickness": ["gs_glass_thk"],
+    "windowOperation": ["gs_optype_01"],
+    "doorOperation": ["gs_leaf_optype"],
+    "hand": ["ac_OpeningSide"],
+    "windowHandle": ["gs_window_handle"],
+    "doorHandle": ["gs_handle_type"]
+  },
+  "windowOperations": [],
+  "doorOperations": [],
+  "column": {
+    "width": ["A"],
+    "depth": ["B"],
+    "height": ["ZZYZX"],
+    "profile": ["stCurrentProfile", "gs_profile", "profileName"],
+    "diameter": ["gs_diameter", "diameter"]
+  },
+  "beam": {
+    "length": ["A"],
+    "width": ["B"],
+    "depth": ["ZZYZX"],
+    "profile": ["stCurrentProfile", "gs_profile", "profileName"]
+  },
+  "object": {
+    "width": ["A"],
+    "depth": ["B"],
+    "height": ["ZZYZX"]
+  }
+}
