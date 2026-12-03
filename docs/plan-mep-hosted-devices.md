@@ -300,6 +300,8 @@ Each stage is tests first, then code; the tests are listed per stage.
 
 The first usable result is **S1 + S2, about 9 days**: hosted lights, switches and outlets, with their plan and RCP symbols. **S1–S6 come to about 3.5 weeks.**
 
+The asker's first choice (forum 329, mxw, 02.12.2026): of the four plans, **switch-to-light layout plans** first, to try hosted devices and the connection arcs in practice. So after S1 + S2, the switch legs (§5.3) come before elevation tags and schedules.
+
 ### Tests per stage
 
 They are written before the code, in `engine/tests/Lapin.Engine.Tests`, as `MepHostedDeviceTests.cs`, `MepSwitchLegTests.cs` and `MepDeviceScheduleTests.cs`, using `MepFixture`.
