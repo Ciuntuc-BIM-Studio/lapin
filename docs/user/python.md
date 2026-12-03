@@ -10,11 +10,11 @@ summary: Drive Lapin with Python from the Script panel, a developer extra: a not
 
 Lapin can be driven with Python: every tool is a command, and a script sends the same commands. The **Script** panel is a *developer extra*, off until you turn it on, so nothing of it shows otherwise.
 
-Open **File → Preferences…** and, on **General**, tick **Developer extras**.
+Open **File → Preferences…** and, on **General**, tick **Developer extras**. Then choose the Python on the **Python** page (**Python…** under the switch opens it).
 
-![Preferences: Developer extras](shots/python-preferences.webp)
+![Preferences → Python: the Pythons found on this computer](shots/python-preferences.webp)
 
-- **Python**: the Python the panel runs. Empty, Lapin looks for one on this computer (`python3`, `py -3` on Windows, python.org's and Homebrew's). It must be **Python 3.11 or newer**; Lapin does not install Python. Get it from [python.org](https://www.python.org/downloads/) if you have none, or type the path of the one you want (a virtual environment's, for example).
+- **Python**: the Python the panel runs, your own, **3.11 or newer**; Lapin does not install Python nor any package. The page lists the Pythons found on this computer, each with its version: `python3`, python.org's and Homebrew's, the environments of **conda**, **mamba** and **micromamba** (`miniconda3`, `anaconda3`, `miniforge3`, `micromamba`), pyenv's versions, virtual environments, and those used before. One older than 3.11 is listed but cannot be chosen. Pick one, keep **Found automatically**, or type a path or a command under **Other** (a virtual environment's `python`, for example); **Look again** looks once more after you install one. Get Python from [python.org](https://www.python.org/downloads/) if you have none.
 - **External editor**: the editor **Open in external editor** uses, as a command (`code` for Visual Studio Code). Empty, the system's text editor.
 
 Python runs in the desktop app only: in Lapin for the browser the panel says so.
@@ -223,6 +223,39 @@ A script, or a program on your computer such as a Python script in VS Code, can 
 A script can say what its shape is made of and what it is in IFC. Each part may name its material (a pier's concrete, its bearing's elastomer); a part that names none is of the element's material. Plans, sections and elevations then hatch, fill and join its cut by those materials, as they do a wall's, and the IFC export writes them. A material's **Draws as** (Manage → Materials) sets what it draws as whatever language its name is in, so an Italian *Conglomerato bituminoso* is asphalt, not a membrane; a script can set it too when it makes the material. The script can also give the element its IFC predefined type and object type (a beam that is a pier cap), and the IFC 4.3 bridge part it stands in (a pier, the deck, the superstructure); those, and nothing of its shape, can also be changed later. Properties shows the element's material and its parts', read only, and the script's own values.
 
 A script can follow what it is built from. Run from outside Lapin, it updates its elements itself when you change the room or wall it watches. A project's script that watches elements is run again by Lapin after your change, only if you trust it on this computer, as an undo step of its own named *“<script> regenerated”*: Ctrl+Z takes back the regeneration alone. A script that is not trusted is not run; the Script panel says so.
+
+## Using topologicpy
+
+[topologicpy](https://github.com/wassimj/topologicpy) works with space as cells that share faces: which rooms touch, graphs of a building, energy and spatial analysis. Lapin works with it, but it is **yours to install**: Lapin does not ship it.
+
+1. Install it in a Python of its own. It runs on PythonOCC, which comes from conda-forge, so a conda environment is the easy way:
+
+   ```sh
+   conda create -n topology -c conda-forge python=3.11 pythonocc-core
+   conda run -n topology python -m pip install topologicpy
+   ```
+
+2. In **Preferences → Python**, choose that environment (*conda: topology*).
+3. In the Script panel, `lapin` has three helpers:
+   - `lapin.from_topologic(shape, "IfcBuildingElementProxy", name="…")` puts a shape topologicpy made into the model as an element: a Cell as one element, a CellComplex as one element with a part per cell, a list or a Cluster as one element each. Its dictionary goes with it as the script's values (Properties shows them). Give it a `global_id` made with `lapin.global_id("my-shape", "my-script")` and running the script again updates the same element instead of adding another.
+   - `lapin.to_topologic(elements)` gives topologicpy Cells of Lapin's elements (walls, slabs, rooms…), each with its GlobalId, class and name in its dictionary; `kind="cellcomplex"` joins them in one CellComplex where touching faces are shared.
+   - `lapin.topologic_adjacency(cellcomplex)` says which cells share a face.
+
+```python
+from topologicpy.Cell import Cell
+from topologicpy.Vertex import Vertex
+
+prism = Cell.Prism(origin=Vertex.ByCoordinates(5, 5, 1.5), width=2, length=3, height=3)
+lapin.from_topologic(prism, name="Prism", global_id=lapin.global_id("prism", "my-script"))
+
+rooms = lapin.model.of("IfcSpace")
+cc = lapin.to_topologic([*rooms, *lapin.model.walls], kind="cellcomplex")
+lapin.topologic_adjacency(cc)
+```
+
+Rooms end at the walls' faces, so two rooms with a wall between them do not touch: put the walls in the CellComplex too. The example `topologic_bridge.py` (in `python/examples` of Lapin's repository) prints each room's neighbours and the walls between them, and puts an L-shaped shape made by topologicpy beside them.
+
+When a script imports a package its Python does not have, the panel says so: *topologicpy is not installed in the Python Lapin uses (…). Install it there, or choose another Python in Preferences → Python.*, with how to install it when Lapin knows, and **Choose another Python…** opens that page. The same goes for any package (numpy, ifcopenshell…).
 
 ## Safety
 

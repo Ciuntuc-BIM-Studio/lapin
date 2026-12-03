@@ -8,11 +8,11 @@ summary: Conduci Lapin cu Python din panoul Script, un extra pentru dezvoltatori
 
 Lapin poate fi condus cu Python: fiecare unealtă e o comandă, iar un script trimite aceleași comenzi. Panoul **Script** e un *extra pentru dezvoltatori*, oprit până îl pornești, așa că altfel nu se vede nimic din el.
 
-Deschide **Fișier → Preferințe…** și, la **General**, bifează **Extra pentru dezvoltatori**.
+Deschide **Fișier → Preferințe…** și, la **General**, bifează **Extra pentru dezvoltatori**. Apoi alege Python-ul pe pagina **Python** (**Python…**, sub comutator, o deschide).
 
-![Preferințe: Extra pentru dezvoltatori](shots/python-preferences.webp)
+![Preferințe → Python: Python-urile găsite pe acest calculator](shots/python-preferences.webp)
 
-- **Python**: Python-ul pe care îl rulează panoul. Gol, Lapin caută unul pe acest calculator (`python3`, `py -3` pe Windows, cel de la python.org și cel din Homebrew). Trebuie să fie **Python 3.11 sau mai nou**; Lapin nu instalează Python. Ia-l de pe [python.org](https://www.python.org/downloads/) dacă nu ai, sau scrie calea celui pe care îl vrei (al unui mediu virtual, de exemplu).
+- **Python**: Python-ul pe care îl rulează panoul, al tău, **3.11 sau mai nou**; Lapin nu instalează nici Python, nici pachete. Pagina listează Python-urile găsite pe acest calculator, fiecare cu versiunea lui: `python3`, cel de la python.org și cel din Homebrew, mediile **conda**, **mamba** și **micromamba** (`miniconda3`, `anaconda3`, `miniforge3`, `micromamba`), versiunile pyenv, mediile virtuale și cele folosite înainte. Unul mai vechi de 3.11 apare în listă, dar nu poate fi ales. Alege unul, lasă **Găsit automat** sau scrie o cale ori o comandă la **Altele** (`python`-ul unui mediu virtual, de exemplu); **Caută din nou** caută încă o dată după ce instalezi unul. Ia Python de pe [python.org](https://www.python.org/downloads/) dacă nu ai.
 - **Editor extern**: editorul pe care îl folosește **Deschide în editorul extern**, ca o comandă (`code` pentru Visual Studio Code). Gol, editorul de text al sistemului.
 
 Python rulează doar în aplicația desktop: în Lapin pentru browser, panoul spune asta.
@@ -221,6 +221,39 @@ Un script, sau un program de pe calculatorul tău (un script Python în VS Code,
 Un script poate spune din ce e făcută forma lui și ce e ea în IFC. Fiecare parte își poate numi materialul (betonul unei pile, elastomerul reazemului ei); o parte care nu numește niciunul e din materialul elementului. Planurile, secțiunile și fațadele hașurează, umplu și unesc atunci tăietura după aceste materiale, ca la un perete, iar exportul IFC le scrie. **Se desenează ca** al unui material (Gestionare → Materiale) spune cum se desenează oricare ar fi limba numelui său, așa că un *Conglomerato bituminoso* italian e asfalt, nu membrană; un script îl poate da și el când face materialul. Scriptul poate da elementului și tipul predefinit și tipul de obiect IFC (o grindă care e un cap de pilă) și partea de pod IFC 4.3 în care stă (o pilă, tablierul, suprastructura); acestea, și nimic din forma lui, pot fi schimbate și după. Proprietățile arată materialul elementului și pe ale părților lui, doar pentru citire, și valorile proprii ale scriptului.
 
 Un script poate urmări din ce e făcut. Rulat din afara lui Lapin, își actualizează singur elementele când schimbi încăperea sau peretele pe care îl urmărește. Un script al proiectului care urmărește elemente e rulat din nou de Lapin după schimbarea ta, doar dacă are încrederea ta pe acest calculator, ca pas de anulare propriu numit *„<script> regenerated”*: Ctrl+Z ia înapoi doar regenerarea. Un script fără încredere nu e rulat; panoul Script spune asta.
+
+## Cu topologicpy
+
+[topologicpy](https://github.com/wassimj/topologicpy) lucrează cu spațiul ca celule care au fețe comune: ce încăperi se ating, grafuri ale clădirii, analize energetice și spațiale. Lapin lucrează cu el, dar **îl instalezi tu**: Lapin nu îl aduce.
+
+1. Instalează-l într-un Python al lui. Rulează pe PythonOCC, care vine din conda-forge, așa că un mediu conda e calea ușoară:
+
+   ```sh
+   conda create -n topology -c conda-forge python=3.11 pythonocc-core
+   conda run -n topology python -m pip install topologicpy
+   ```
+
+2. În **Preferințe → Python**, alege mediul acela (*conda: topology*).
+3. În panoul Script, `lapin` are trei ajutoare:
+   - `lapin.from_topologic(forma, "IfcBuildingElementProxy", name="…")` pune în model, ca element, o formă făcută de topologicpy: o Cell ca un element, un CellComplex ca un element cu câte o parte pentru fiecare celulă, o listă sau un Cluster ca câte un element. Dicționarul ei merge cu ea ca valorile scriptului (Proprietăți le arată). Dă-i un `global_id` făcut cu `lapin.global_id("forma-mea", "scriptul-meu")` și, rulat din nou, scriptul actualizează același element în loc să adauge altul.
+   - `lapin.to_topologic(elemente)` dă celule topologicpy din elementele Lapin (pereți, plăci, încăperi…), fiecare cu GlobalId-ul, clasa și numele în dicționarul ei; `kind="cellcomplex"` le unește într-un CellComplex în care fețele care se ating sunt comune.
+   - `lapin.topologic_adjacency(cellcomplex)` spune ce celule au o față comună.
+
+```python
+from topologicpy.Cell import Cell
+from topologicpy.Vertex import Vertex
+
+prism = Cell.Prism(origin=Vertex.ByCoordinates(5, 5, 1.5), width=2, length=3, height=3)
+lapin.from_topologic(prism, name="Prism", global_id=lapin.global_id("prism", "my-script"))
+
+rooms = lapin.model.of("IfcSpace")
+cc = lapin.to_topologic([*rooms, *lapin.model.walls], kind="cellcomplex")
+lapin.topologic_adjacency(cc)
+```
+
+Încăperile se opresc la fețele pereților, așa că două încăperi cu un perete între ele nu se ating: pune și pereții în CellComplex. Exemplul `topologic_bridge.py` (în `python/examples` din depozitul Lapin) scrie vecinii fiecărei încăperi și pereții dintre ele, și pune lângă ele o formă în L făcută de topologicpy.
+
+Când un script importă un pachet pe care Python-ul lui nu îl are, panoul spune asta: *topologicpy nu este instalat în Python-ul folosit de Lapin (…). Instalează-l acolo sau alege alt Python în Preferințe → Python.*, cu felul în care se instalează când Lapin îl știe, iar **Alege alt Python…** deschide pagina din Preferințe. La fel pentru orice pachet (numpy, ifcopenshell…).
 
 ## Siguranța
 
