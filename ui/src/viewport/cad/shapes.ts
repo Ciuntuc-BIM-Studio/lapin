@@ -115,6 +115,51 @@ export function tangentBulge(p: Vec2, dir: Vec2, to: Vec2): number | null {
   return Math.tan(alpha / 2);
 }
 
+/**
+ * PLINE's other arc options (decision 998, stage 3). The bulge of the arc from `a` through `s` to `e` (Second point, S); null
+ * when the three lie on one line or two of them coincide.
+ */
+export function bulgeThrough(a: Vec2, s: Vec2, e: Vec2): number | null {
+  const c = dist(a, e);
+  const side = cross2(P(e.x - a.x, e.y - a.y), P(s.x - a.x, s.y - a.y));
+  if (c < 1e-12 || dist(a, s) < 1e-12 || dist(s, e) < 1e-12 || Math.abs(side) < 1e-12 * Math.max(1, c * c)) return null;
+  const k = arcThrough(a, s, e);
+  if (!k || k.type !== 'arc') return null;
+  // How far the arc stands off its chord toward s: the centre's place across the chord, plus the radius.
+  const m = P((a.x + e.x) / 2, (a.y + e.y) / 2), n0 = P(-(e.y - a.y) / c, (e.x - a.x) / c);
+  const n = side > 0 ? n0 : P(-n0.x, -n0.y);
+  const sag = (k.c.x - m.x) * n.x + (k.c.y - m.y) * n.y + k.r;
+  // A positive bulge bends anticlockwise, standing off to the right of the chord.
+  return ((side < 0 ? 1 : -1) * (2 * sag)) / c;
+}
+
+/**
+ * The bulge of an arc of radius `r` from `a` to `e` (Radius, R): the shorter way round, turning the way `dir` (the heading
+ * at `a`) turns toward `e`; null when `e` is farther than a diameter, or on `a`.
+ */
+export function bulgeOfRadius(a: Vec2, dir: Vec2, e: Vec2, r: number): number | null {
+  const c = dist(a, e);
+  if (c < 1e-12 || !(r > 0) || c > 2 * r + 1e-12) return null;
+  const theta = 2 * Math.asin(Math.min(1, c / (2 * r)));
+  const sense = cross2(dir, P(e.x - a.x, e.y - a.y)) >= 0 ? 1 : -1;
+  return sense * Math.tan(theta / 4);
+}
+
+/**
+ * The bulge of an arc from `a` round the centre `c` to where the ray toward `e` meets its circle (Centre, CE), and that end:
+ * it goes the way `dir` (the heading at `a`) leaves round the centre, anticlockwise when that says nothing; null when `a` or
+ * `e` is on the centre.
+ */
+export function bulgeAboutCentre(a: Vec2, dir: Vec2, c: Vec2, e: Vec2): { bulge: number; end: Vec2 } | null {
+  const r = dist(a, c);
+  if (r < 1e-12 || dist(e, c) < 1e-12) return null;
+  const a0 = Math.atan2(a.y - c.y, a.x - c.x), a1 = Math.atan2(e.y - c.y, e.x - c.x);
+  const turn = cross2(P(a.x - c.x, a.y - c.y), dir);
+  const sweep = turn < -1e-12 ? -normAngle(a0 - a1) : normAngle(a1 - a0);
+  if (Math.abs(sweep) < 1e-12) return null;
+  return { bulge: Math.tan(sweep / 4), end: at(c, r, a1) };
+}
+
 /** The way a side runs as it reaches its end `b` (an arc's tangent there: the chord turned by half the arc's turn). */
 export function sideHeading(a: Vec2, b: Vec2, bulge: number): Vec2 {
   const d = P(b.x - a.x, b.y - a.y), half = 2 * Math.atan(bulge);

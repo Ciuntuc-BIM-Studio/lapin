@@ -139,6 +139,49 @@ describe('PLINE', () => {
     expect(shapes[0].bulges?.[1]).toBeCloseTo(1, 12);
     expect(shapes[0].bulges?.[2]).toBeCloseTo(Math.tan(Math.PI / 8), 12);
   });
+
+  it('S, R and CE draw arc sides through a second point, of a radius and about a centre (decision 998, stage 3)', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(2, 0));
+    await submit('A');
+    expect(useCad.getState().step?.prompt).toContain('Second point');
+    // Through (3, 1) to (2, 2): a half circle about (2, 1), turning left (anticlockwise).
+    await submit('S');
+    await feedPoint(P(3, 1));
+    await feedPoint(P(2, 2));
+    // Radius 1 to (0, 2): heading −x, the end straight ahead, so a half circle's chord is 2... the shorter way, turning left.
+    await submit('R');
+    await submit('1000');
+    await feedPoint(P(0, 2));
+    // About the centre (0, 3) to the ray toward (0, 10): a half turn round to (0, 4).
+    await submit('CE');
+    await feedPoint(P(0, 3));
+    await feedPoint(P(0, 10));
+    await submit('');
+    const shapes = plines();
+    const pts = (shapes[0] as unknown as { pts: number[][] }).pts;
+    expect(pts.slice(0, 4)).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+    expect(pts[4][0]).toBeCloseTo(0, 12);
+    expect(pts[4][1]).toBeCloseTo(4, 12);
+    expect(shapes[0].bulges?.[1]).toBeCloseTo(1, 9);
+    expect(Math.abs(shapes[0].bulges?.[2] ?? 0)).toBeCloseTo(1, 9);
+    expect(Math.abs(shapes[0].bulges?.[3] ?? 0)).toBeCloseTo(1, 9);
+  });
+
+  it('R refuses an end farther than a diameter, S three points in a line', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await submit('A');
+    await submit('R');
+    await submit('1000');
+    await feedPoint(P(5, 0));
+    expect(useCad.getState().history.at(-1)).toContain('diameter');
+    await submit('S');
+    await feedPoint(P(1, 0));
+    await feedPoint(P(2, 0));
+    expect(useCad.getState().history.at(-1)).toContain('one line');
+  });
 });
 
 describe('typed values and the project\'s unit', () => {
@@ -388,6 +431,18 @@ describe('FILLET and CHAMFER on walls and railings', () => {
     expect(useCad.getState().step?.prompt).toMatch(/differ/);
     await submit('Y');
     expect(engine.execute).toHaveBeenLastCalledWith('architecture.chamferWalls', expect.objectContaining({ a: 'w1', b: 'w2', matchFirst: true }));
+  });
+
+  it('P (Polyline) rounds every corner of the polyline picked, and says how many were skipped (decision 998, stage 3)', async () => {
+    engine.execute.mockImplementation(() => Promise.resolve({ id: 'd1', filleted: 3, skipped: 1 }));
+    useCad.getState().host!.pickDraft = () => ({ id: 'd1', shape: { type: 'polyline', pts: [P(0, 0), P(2, 0), P(2, 2), P(0, 2)], closed: true } });
+    await startCommand('FILLET');
+    await submit('500');
+    await submit('P');
+    pickAt(null as unknown as string);
+    await feedPoint(P(1, 0));
+    expect(engine.execute).toHaveBeenCalledWith('drafting.fillet', { a: 'd1', polyline: true, radius: 0.5 });
+    expect(useCad.getState().history.at(-1)).toContain('3 corners filleted, 1 skipped');
   });
 
   it('a railing picked twice rounds the corner between the segments picked; a wall after it is not taken', async () => {

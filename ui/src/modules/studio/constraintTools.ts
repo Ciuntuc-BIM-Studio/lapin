@@ -11,7 +11,7 @@ import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import { AngleIcon, CoincidentIcon, DiameterIcon, DimensionIcon, RadiusIcon } from '../../icons';
 import {
-  candidatesAt, choose, dimensionFor, dimensionIsFinal, dimensionText, isComplete, isFinal, measure, parseDimensionInput, partLabel, pointOf, segmentOf, wantedWords,
+  candidatesAt, choose, curveOf, dimensionFor, dimensionIsFinal, dimensionText, isComplete, isFinal, measure, parseDimensionInput, partLabel, pointOf, segmentOf, wantedWords,
   PATTERNS, type Candidate, type Ref, type RefKind,
 } from '../../viewport/cad/constraints';
 import { orList, tp } from '../../viewport/cad/prompts';
@@ -81,6 +81,8 @@ function pickAt(kind: string, picks: readonly Pick[], at: Vec2, allowed?: (kinds
 function lit(p: Pick, scale: number): Shape[] {
   if (p.kind === 'point') { const at = pointOf(p.shape, p.ref.part); return at ? [{ type: 'circle', c: at, r: 5 / scale }] : []; }
   if (p.kind === 'line') { const s = segmentOf(p.shape, p.ref.part); return s ? [{ type: 'line', a: s[0], b: s[1] }] : []; }
+  // A polyline's arc side lit alone (decision 998, stage 3).
+  if (p.kind === 'curve') return [curveOf(p.shape, p.ref.part) ?? p.shape];
   return [p.shape];
 }
 

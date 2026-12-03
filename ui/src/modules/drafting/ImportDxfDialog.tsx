@@ -14,7 +14,8 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { dxfFile } from '../../engine/files';
 import { execute, useSession } from '../../engine/session';
-import { readDxfInfo, surfaceCounts, surfacesTo, terrainSummary, type DxfTerrain, type SurfacesTo } from './dxfInfo';
+import { readDxfInfo, sizeInMetres, surfaceCounts, surfacesTo, terrainSummary, unitFactor, unitsReading, type DxfTerrain, type DxfUnitsInfo, type SurfacesTo } from './dxfInfo';
+import { tp } from '../../viewport/cad/prompts';
 import { hasModule } from '../../platform/brand';
 import { frontView } from '../../viewport/frontView';
 import { zoomHost } from '../../viewport/zoom';
@@ -23,7 +24,7 @@ import { shortNumber } from '../../platform/vec';
 
 interface Info {
   version: string;
-  units: { factor: number; name: string; guessed: boolean };
+  units: DxfUnitsInfo;
   extents: { min: number[]; max: number[] } | null;
   counts: Record<string, number>;
   unsupported: Record<string, number>;
@@ -160,9 +161,14 @@ export function ImportDxfDialog() {
                 <dt>Units</dt>
                 <dd>
                   <select value={units} onChange={(e) => setUnits(e.target.value)}>
-                    {UNITS.map(([v, l]) => <option key={v} value={v}>{v === 'auto' ? (byMap ? (info.map?.units && info.map.units !== 'm' ? `${info.map.units} (map coordinates)` : 'metres (map coordinates)') : `${info.units.guessed ? 'guessed' : 'the file says'}: ${info.units.name}`) : l}</option>)}
+                    {UNITS.map(([v, l]) => <option key={v} value={v}>{v === 'auto' ? (byMap ? (info.map?.units && info.map.units !== 'm' ? `${info.map.units} (map coordinates)` : 'metres (map coordinates)') : tp(unitsReading(info.units).phrase, ...unitsReading(info.units).args)) : l}</option>)}
                   </select>
                 </dd>
+                {/* The drawing's size in the units chosen (decision 998, stage 3): a wrong unit shows before importing. */}
+                {!byMap && sizeInMetres(info.extents, unitFactor(units, info.units), shortNumber) && <>
+                  <dt title="The drawing's size in the units chosen: change them if it is far from what was drawn">Size</dt>
+                  <dd className="muted small" data-field="dxf-size">{sizeInMetres(info.extents, unitFactor(units, info.units), shortNumber)}</dd>
+                </>}
                 {!byMap && <>
                   <dt title="Where the drawing's origin lands, in the view (mm)">Origin at</dt>
                   <dd className="pair"><input className="num" value={at.x} onChange={(e) => setAt({ ...at, x: e.target.value })} /><input className="num" value={at.y} onChange={(e) => setAt({ ...at, y: e.target.value })} /><span className="muted"> mm</span></dd>

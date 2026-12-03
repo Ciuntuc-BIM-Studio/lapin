@@ -28,7 +28,11 @@ import { RenumberAxesDialog } from './RenumberAxesDialog';
 import { DimensionRulesDialog } from './DimensionRulesDialog';
 import { drawableElement } from '../core/shopDrawing';
 import { openStandards } from '../core/standardsTab';
-import { formatLength, formatLevel, parseLength } from '../../engine/unitsStore';
+import { formatLength, formatLevel, lengthText, parseLength } from '../../engine/unitsStore';
+import { JoinOptions, currentJoinTolerance, setJoinTolerance, useJoinTolerance } from './joinTolerance';
+import { withBendsAndCorners } from './polylineGrips';
+import { tp } from '../../viewport/cad/prompts';
+import { t } from '../../i18n';
 import { SCALE_IMAGE_TOOL, scaleTarget, trueDistance } from './scaleImage';
 import { ScaleImageSection, scaleImageShows } from './ScaleImageSection';
 import { TagOptions, setTagSource, tagCommand, tagGrips, tagOpenings } from './tag';
@@ -688,12 +692,21 @@ function lineworkReset(): Step {
   return step();
 }
 
-/** JOIN: lines, arcs and open polylines welded end to end into polylines, arcs kept as arc sides (ends within 0.5 mm meet, less for tiny pieces); a chain that comes back closes. */
-registerCommand({ names: ['JOIN', 'J'], label: 'Join', start: () => withSelection(async (ids) => {
-  const r = await execute('drafting.join', { ids }) as { joined?: number; pieces?: number } | null;
-  cadLog(r?.joined ? `${r.joined} polyline${r.joined === 1 ? '' : 's'} from ${r.pieces} pieces.` : 'Nothing met end to end.');
+/**
+ * JOIN: lines, arcs and open polylines welded end to end into polylines, arcs kept as arc sides; a chain that comes back closes.
+ * Ends meet within the tolerance typed in the command bar or while selecting (decision 998, stage 3), else the engine's default
+ * (0.5 mm, less for tiny pieces).
+ */
+registerCommand({ names: ['JOIN', 'J'], label: 'Join', options: JoinOptions, start: () => withSelection(async (ids) => {
+  const tolerance = currentJoinTolerance();
+  const r = await execute('drafting.join', { ids, ...(tolerance != null ? { tolerance } : {}) }) as { joined?: number; pieces?: number; tolerance?: number } | null;
+  const within = r?.tolerance != null ? ` (${lengthText(r.tolerance)})` : '';
+  cadLog(r?.joined ? `${r.joined} polyline${r.joined === 1 ? '' : 's'} from ${r.pieces} pieces${within}.` : `Nothing met end to end${within}.`);
   return null;
-}) });
+}, () => ({
+  prompt: tp('Select the pieces to join (tolerance {0}; type a length to change it, 0 for the default), Enter to join', useJoinTolerance.getState().text.trim() || t('auto')),
+  value: (v: number) => { setJoinTolerance(v); },
+})) });
 
 /** EXPLODE: polylines and rectangles split into lines (an arc side into its arc), the way back from JOIN; circles, arcs, hatches and dimensions stay (report #121). */
 registerCommand({ names: ['EXPLODE', 'X'], label: 'Explode', start: () => withSelection(async (ids) => {
@@ -794,8 +807,14 @@ function draftGrips(node: NodeDto): Grip[] {
         ];
       }
       case 'polyline': {
-        if (hasArcs(s)) return bentGrips(s, save);
-        if (s.closed && s.pts.length >= 3) return outlineGrips({ pts: s.pts }, (o) => save({ ...s, pts: o.pts }));
+        // Make arc / Make straight on a side, fillet and chamfer on a corner (decision 998, stage 3); a component's detail drawn
+        // here (its points this view's, not its own) only bends.
+        const extras = (g: Grip[]) => {
+          const out = withBendsAndCorners(g, s, node.id, save);
+          return typeof node.props.detailSet === 'string' ? out.map((x) => (x.corner ? { ...x, corner: undefined } : x)) : out;
+        };
+        if (hasArcs(s)) return extras(bentGrips(s, save));
+        if (s.closed && s.pts.length >= 3) return extras(outlineGrips({ pts: s.pts }, (o) => save({ ...s, pts: o.pts })));
         const out: Grip[] = s.pts.map((q, i) => ({
           key: `p${i}`, kind: 'vertex' as const, at: q,
           step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
@@ -815,7 +834,7 @@ function draftGrips(node: NodeDto): Grip[] {
             insert: () => save({ ...s, pts: [...s.pts.slice(0, i + 1), m, ...s.pts.slice(i + 1)] }),
           });
         }
-        return out;
+        return extras(out);
       }
       case 'circle': {
         const norm = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);

@@ -6,7 +6,7 @@ vi.mock('../../engine/session', () => ({ engine: { call: vi.fn() } }));
 vi.mock('../../engine/client', () => ({ LONG_TIMEOUT_MS: 600_000 }));
 
 import { engine } from '../../engine/session';
-import { NO_ANSWER, readDxfInfo, surfaceCounts, surfacesTo, terrainSummary } from './dxfInfo';
+import { NO_ANSWER, readDxfInfo, sizeInMetres, surfaceCounts, surfacesTo, terrainSummary, unitFactor, unitsReading } from './dxfInfo';
 
 const call = engine.call as unknown as ReturnType<typeof vi.fn>;
 
@@ -118,5 +118,24 @@ describe('the summary’s surfaces', () => {
   it('counts the 3D faces and the meshes, none when the file has none', () => {
     expect(surfaceCounts({ lines: 4, faces3d: 120, meshes: 2 })).toEqual({ faces3d: 120, meshes: 2 });
     expect(surfaceCounts({ lines: 4 })).toEqual({ faces3d: 0, meshes: 0 });
+  });
+});
+
+/** The units the import dialog proposes (decision 998, stage 3): what $INSUNITS says, or unitless, and the size they give. */
+describe('the units read from a DXF', () => {
+  it('says what $INSUNITS says, that the file is unitless, or that its size reads otherwise', () => {
+    expect(unitsReading({ factor: 0.001, name: 'mm', guessed: false, insunits: 4, declared: 'mm' })).toEqual({ phrase: 'the file says {0}', args: ['mm'] });
+    expect(unitsReading({ factor: 0.001, name: 'mm', guessed: true, insunits: 0, declared: null })).toEqual({ phrase: 'unitless ($INSUNITS 0): guessed {0}', args: ['mm'] });
+    expect(unitsReading({ factor: 1, name: 'm', guessed: true, insunits: 4, declared: 'mm' })).toEqual({ phrase: 'the file says {0}, its size reads as {1}', args: ['mm', 'm'] });
+    // An older engine's summary, without them: as before.
+    expect(unitsReading({ factor: 0.01, name: 'cm', guessed: false })).toEqual({ phrase: 'the file says {0}', args: ['cm'] });
+  });
+
+  it('gives the drawing\'s size in metres in the unit chosen, the file\'s when left as it says', () => {
+    const ext = { min: [0, 0], max: [12000, 8000] };
+    const r = (n: number) => String(Math.round(n * 100) / 100);
+    expect(sizeInMetres(ext, unitFactor('auto', { factor: 0.001 }), r)).toBe('12 × 8 m');
+    expect(sizeInMetres(ext, unitFactor('cm', { factor: 0.001 }), r)).toBe('120 × 80 m');
+    expect(sizeInMetres(null, 1, r)).toBeNull();
   });
 });

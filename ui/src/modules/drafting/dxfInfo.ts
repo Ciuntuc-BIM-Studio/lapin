@@ -51,3 +51,28 @@ export async function readDxfInfo<T>(file: DxfSource, viewId: string): Promise<D
     return detail ? { problem: NO_ANSWER, detail } : { problem: NO_ANSWER };
   }
 }
+
+/** The units the summary gives (decision 998, stage 3): what the import takes, whether it guessed, and what $INSUNITS says (null: unitless). */
+export interface DxfUnitsInfo { factor: number; name: string; guessed: boolean; insunits?: number; declared?: string | null }
+
+/**
+ * What the Units list's first choice says: what the file's $INSUNITS says, or that it says nothing (unitless), and the unit the
+ * import takes when it guessed from the drawing's size. A phrase with `{n}` to translate, and what fills it.
+ */
+export function unitsReading(u: DxfUnitsInfo): { phrase: string; args: string[] } {
+  const declared = u.declared === undefined ? (u.guessed ? null : u.name) : u.declared;
+  if (declared == null) return { phrase: 'unitless ($INSUNITS 0): guessed {0}', args: [u.name] };
+  if (u.guessed && declared !== u.name) return { phrase: 'the file says {0}, its size reads as {1}', args: [declared, u.name] };
+  return { phrase: 'the file says {0}', args: [declared] };
+}
+
+/** Metres per drawing unit for a choice of the Units list ('auto': what the summary takes). */
+export function unitFactor(choice: string, u: { factor: number }): number {
+  return ({ mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 } as Record<string, number>)[choice] ?? u.factor;
+}
+
+/** The drawing's size in metres in the units chosen, so a wrong unit shows before importing ("12.4 × 8.1 m"); null without extents. */
+export function sizeInMetres(extents: { min: number[]; max: number[] } | null, factor: number, round: (n: number) => string): string | null {
+  if (!extents) return null;
+  return `${round((extents.max[0] - extents.min[0]) * factor)} × ${round((extents.max[1] - extents.min[1]) * factor)} m`;
+}

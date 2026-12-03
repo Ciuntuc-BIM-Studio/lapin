@@ -18,8 +18,9 @@ import { ucsOf, useLocation } from '../../app/location';
 import { directionFrom, directionOf, normalizeTurn, rotatedShape, rotationFromReference } from './rotate';
 import { applyOrtho, parseCoordinateInput, parseScalar, pointAlong } from './input';
 import { lengthText, parseLength } from '../../engine/unitsStore';
-import { arcThrough, arcTangent, bounds, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
+import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeThrough, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
 import { mapShape } from '../insetMap';
+import { tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { liveBegin, liveEnd } from '../liveInput';
 import { previousRef } from '../angleDims';
@@ -368,8 +369,44 @@ function pline(): Step {
     return null;
   };
   const mode = (arc: boolean) => () => { useCad.setState({ plineArc: arc }); return next(); };
+  // An arc side ending at `to` with bulge `b` (or refused with why), then on as before.
+  const add = (to: Vec2, b: number | null, why: string): Step => {
+    if (b == null || dist(to, pts[pts.length - 1]) < 1e-12) { log(why); return next(); }
+    bulges[pts.length - 1] = b;
+    pts.push(to);
+    return next();
+  };
+  const last = () => pts[pts.length - 1];
+  // PLINE's other arc options (decision 998, stage 3): through a second point (S), of a radius (R), about a centre (CE).
+  const second = (): Step => ({
+    prompt: 'Second point of the arc', want: 'point', base: last(),
+    preview: (c) => [shape(false, [c], [0])],
+    point: (s) => ({
+      prompt: 'End point of the arc', want: 'point', base: s,
+      preview: (c) => [shape(false, [c], [bulgeThrough(last(), s, c) ?? 0])],
+      point: (e) => add(e, bulgeThrough(last(), s, e), 'The three points lie on one line: no arc goes through them.'),
+    }),
+  });
+  const radius = (): Step => ({
+    prompt: 'Radius of the arc', want: 'point', base: last(),
+    point: (p) => (dist(p, last()) > 1e-9 ? byRadius(dist(p, last())) : radius()),
+    value: (r) => (r > 0 ? byRadius(r) : radius()),
+  });
+  const byRadius = (r: number): Step => ({
+    prompt: tp('End point of the arc (radius {0})', len(r)), want: 'point', base: last(),
+    preview: (c) => [shape(false, [c], [bulgeOfRadius(last(), heading(), c, r) ?? 0])],
+    point: (e) => add(e, bulgeOfRadius(last(), heading(), e, r), 'The end point is farther than a diameter of that radius.'),
+  });
+  const centre = (): Step => ({
+    prompt: 'Centre of the arc', want: 'point', base: last(),
+    point: (c) => ({
+      prompt: 'End of the arc (a point on the ray from the centre)', want: 'point', base: c,
+      preview: (q) => { const k = bulgeAboutCentre(last(), heading(), c, q); return k ? [shape(false, [k.end], [k.bulge]), { type: 'line', a: c, b: q }] : [{ type: 'line', a: c, b: q }]; },
+      point: (q) => { const k = bulgeAboutCentre(last(), heading(), c, q); return add(k?.end ?? q, k?.bulge ?? null, 'Pick the centre away from the last point, and the end away from the centre.'); },
+    }),
+  });
   const next = (): Step => ({
-    prompt: arcMode() ? 'Arc end point [Line/Close/Undo], Enter to finish' : 'Next point [Arc/Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
+    prompt: arcMode() ? 'Arc end point [Line/Second point/Radius/CEntre/Close/Undo], Enter to finish' : 'Next point [Arc/Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
     hint: arcMode() ? 'Arc mode: each point ends an arc tangent to the side before · L back to lines' : 'A: arc sides · C closes · Enter finishes',
     angles: true, ...(pts.length >= 2 ? { angleFrom: pts[pts.length - 2] } : {}),
     preview: (c) => { const b = bend(c); return [shape(false, [c], [b ?? 0])]; },
@@ -384,6 +421,7 @@ function pline(): Step {
     keywords: {
       A: mode(true), ARC: mode(true), L: mode(false), LINE: mode(false),
       C: () => finish(true), CLOSE: () => finish(true),
+      ...(arcMode() ? { S: second, SECOND: second, R: radius, RADIUS: radius, CE: centre, CENTRE: centre, CENTER: centre } : {}),
       U: () => { pts.pop(); bulges.length = Math.max(0, pts.length - 1); return pts.length ? next() : pline(); },
     },
     enter: () => finish(false),
@@ -505,11 +543,13 @@ function arc(): Step {
 
 /** The selection a modify command works on: what is selected, else picked now (Enter when done). */
 /** The selection, or the objects clicked one by one until Enter; then what to do with them. */
-export function withSelection(then: (ids: string[]) => Next): Step | Promise<Step | null | void> | null | void {
+export function withSelection(then: (ids: string[]) => Next, extra?: () => Partial<Step>): Step | Promise<Step | null | void> | null | void {
   const sel = useUi.getState().selected;
   if (sel.length) return then(sel);
+  // What a command adds while it selects (JOIN's tolerance typed, decision 998 stage 3): its prompt and a typed value.
+  const more = (): Partial<Step> => { const x = extra?.() ?? {}; return { ...x, ...(x.value ? { value: (v: number) => { const r = x.value!(v); return r ?? collect(); } } : {}) }; };
   const collect = (): Step => ({
-    prompt: `Select objects (${useUi.getState().selected.length} selected) [WPolygon/CPolygon], Enter when done`, want: 'select',
+    prompt: `Select objects (${useUi.getState().selected.length} selected) [WPolygon/CPolygon], Enter when done`, want: 'select', ...more(),
     point: (p) => { const id = useCad.getState().host?.pickAny(p); if (id) select(id, true); return collect(); },
     keywords: { WP: () => selectPolygon(true, collect), CP: () => selectPolygon(false, collect) },
     enter: () => { const ids = useUi.getState().selected; if (!ids.length) return null; return then(ids); },
@@ -945,17 +985,31 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
     };
     return second;
   };
+  // The Polyline option (P, as CAD's FILLET P; decision 998, stage 3): every corner of one polyline at once.
+  const whole = (): Step => ({
+    prompt: fillet ? tp('The polyline whose every corner is rounded (radius {0})', len(size())) : tp('The polyline whose every corner is cut (distance {0})', len(size())),
+    want: 'pick',
+    value: (v) => { if (v > 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return whole(); },
+    pick: async (hit) => {
+      if (hit.shape.type !== 'polyline') { log('Pick a polyline.'); return whole(); }
+      const r = await execute(`drafting.${kind}`, fillet ? { a: hit.id, polyline: true, radius: size() } : { a: hit.id, polyline: true, d1: size(), d2: size() }) as { filleted?: number; chamfered?: number; skipped?: number } | null;
+      if (r) log(fillet ? tp('{0} corners filleted, {1} skipped (too short for the radius).', String(r.filleted ?? 0), String(r.skipped ?? 0)) : tp('{0} corners chamfered, {1} skipped (too short for the distance).', String(r.chamfered ?? 0), String(r.skipped ?? 0)));
+      else { const e = useSession.getState().error; if (e) log(e); }
+      return null;
+    },
+  });
   const first = (): Step => ({
     prompt: fillet
-      ? `First line, wall or railing (radius ${len(size())}; type a value to change) [Axis/Inside/Outside: ${lineWord()}]`
-      : `First line, wall or railing (distance ${len(size())}; type a value to change)`,
+      ? `First line, wall or railing (radius ${len(size())}; type a value to change) [Polyline/Axis/Inside/Outside: ${lineWord()}]`
+      : `First line, wall or railing (distance ${len(size())}; type a value to change) [Polyline]`,
     want: 'pick',
     value: (v) => { if (v >= 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return first(); },
     keywords: fillet ? {
       A: () => { useCad.setState({ filletLine: 'axis' }); return first(); }, AXIS: () => { useCad.setState({ filletLine: 'axis' }); return first(); },
       I: () => { useCad.setState({ filletLine: 'inside' }); return first(); }, INSIDE: () => { useCad.setState({ filletLine: 'inside' }); return first(); },
       O: () => { useCad.setState({ filletLine: 'outside' }); return first(); }, OUTSIDE: () => { useCad.setState({ filletLine: 'outside' }); return first(); },
-    } : undefined,
+      P: whole, POLYLINE: whole,
+    } : { P: whole, POLYLINE: whole },
     pick: (a, atA) => ({
       prompt: 'Second line', want: 'pick',
       pick: async (b, atB) => {

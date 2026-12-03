@@ -24,7 +24,7 @@ Constraints belong to the sketch and are saved with the project. They are not wr
 | Point on object | a point, then a line, circle or arc | the point stays on it |
 | Horizontal, Vertical | a line, or two points | level, plumb |
 | Parallel, Perpendicular | two lines | |
-| Tangent | a line and an arc, two arcs, or two ends | touching, not crossing |
+| Tangent | a line and an arc, two arcs, or two ends (an arc side of a polyline counts as an arc here and for Equal, Point on object, Radius and Diameter) | touching, not crossing |
 | Equal | two lines, or two circles or arcs | the same length or radius |
 | Symmetric | two points, then a line or a point | mirrored about it |
 | Midpoint | a point, then a line | at its middle |

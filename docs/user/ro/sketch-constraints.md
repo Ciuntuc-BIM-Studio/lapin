@@ -24,7 +24,7 @@ Constrângerile aparțin schiței și se salvează cu proiectul. Nu se scriu în
 | Punct pe obiect | un punct, apoi o dreaptă, un cerc sau un arc | punctul rămâne pe el |
 | Orizontală, Verticală | o dreaptă sau două puncte | la nivel, la plumb |
 | Paralelă, Perpendiculară | două drepte | |
-| Tangentă | o dreaptă și un arc, două arce sau două capete | se ating, nu se taie |
+| Tangentă | o dreaptă și un arc, două arce sau două capete (o latură în arc a unei polilinii contează ca arc aici și la Egală, Punct pe obiect, Rază și Diametru) | se ating, nu se taie |
 | Egală | două drepte sau două cercuri ori arce | aceeași lungime sau rază |
 | Simetrică | două puncte, apoi o dreaptă sau un punct | oglindite față de ea |
 | Mijloc | un punct, apoi o dreaptă | la mijlocul ei |

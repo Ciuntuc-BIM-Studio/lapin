@@ -6,7 +6,7 @@
  */
 
 import type { Vec2 } from '../../platform/module';
-import { angleInArc, dist, nearestOnSegment, normAngle, polylines, prims, sweepOf, type Shape } from './shapes';
+import { angleInArc, bulgeOf, dist, nearestOnSegment, normAngle, polylines, prims, sweepOf, type Shape } from './shapes';
 
 /** What a pick is: a point, a straight edge, a circle or an arc, a polyline as a whole. */
 export type RefKind = 'point' | 'line' | 'curve' | 'shape';
@@ -99,7 +99,8 @@ export function classify(s: Shape, part: string): { kind: RefKind; part: string 
       if (part === 'whole') return { kind: 'shape', part };
       const v = index('vertex:'), e = index('edge:');
       if (v != null && v < n) return { kind: 'point', part: `vertex:${v}` };
-      if (e != null && e < edges) return { kind: 'line', part: `edge:${e}` };
+      // An arc side is a curve (decision 998, stage 3): tangent, radius, diameter, equal and point on take it.
+      if (e != null && e < edges) return { kind: Math.abs(bulgeOf(s, e)) > 1e-12 ? 'curve' : 'line', part: `edge:${e}` };
       return null;
     }
     case 'circle': return part === 'center' ? { kind: 'point', part } : part === 'whole' ? { kind: 'curve', part } : null;
@@ -123,9 +124,18 @@ export function segmentOf(s: Shape, part: string): [Vec2, Vec2] | null {
   if (s.type === 'polyline') {
     const m = /^edge:(\d+)$/.exec(part);
     const i = m ? Number(m[1]) : -1, edges = s.closed ? s.pts.length : s.pts.length - 1;
-    return i >= 0 && i < edges ? [s.pts[i], s.pts[(i + 1) % s.pts.length]] : null;
+    return i >= 0 && i < edges && Math.abs(bulgeOf(s, i)) <= 1e-12 ? [s.pts[i], s.pts[(i + 1) % s.pts.length]] : null;
   }
   return null;
+}
+
+/** A curve part as a shape: a circle or an arc whole, or a polyline's arc side as its (anticlockwise) arc; null otherwise. */
+export function curveOf(s: Shape, part: string): Shape | null {
+  if ((s.type === 'circle' || s.type === 'arc') && part === 'whole') return s;
+  if (s.type !== 'polyline') return null;
+  const m = /^edge:(\d+)$/.exec(part);
+  const pr = m ? prims(s)[Number(m[1])] : undefined;
+  return pr && pr.kind === 'arc' ? { type: 'arc', c: pr.c, r: pr.r, start: pr.start, end: pr.end } : null;
 }
 
 export interface Candidate { part: string; kind: RefKind; at?: Vec2; d: number }
@@ -147,7 +157,12 @@ export function candidatesAt(s: Shape, p: Vec2, tol: number): Candidate[] {
     let best: Candidate | null = null;
     const list = prims(s);
     list.forEach((pr, i) => {
-      if (pr.kind !== 'seg') return;
+      if (pr.kind !== 'seg') {
+        // A polyline's arc side: a curve (decision 998, stage 3).
+        const d = Math.abs(dist(p, pr.c) - pr.r);
+        if (s.type === 'polyline' && d <= tol && angleInArc(Math.atan2(p.y - pr.c.y, p.x - pr.c.x), pr.start, pr.end) && (!best || d < best.d)) best = { part: `edge:${i}`, kind: 'curve', d };
+        return;
+      }
       const d = nearestOnSegment(p, pr.a, pr.b).dist;
       if (d <= tol && (!best || d < best.d)) best = { part: s.type === 'line' ? 'whole' : `edge:${i}`, kind: 'line', d };
     });
@@ -229,7 +244,7 @@ export function measure(kind: string, picks: readonly Picked[]): number | null {
       return null;
     }
     case 'radius': case 'diameter': {
-      const s = picks[0]?.shape;
+      const s = picks[0] ? curveOf(picks[0].shape, picks[0].part) : null;
       if (!s || (s.type !== 'circle' && s.type !== 'arc')) return null;
       return kind === 'diameter' ? 2 * s.r : s.r;
     }
