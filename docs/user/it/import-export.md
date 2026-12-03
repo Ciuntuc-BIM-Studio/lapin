@@ -135,7 +135,7 @@ Una nuvola non viene esportata con il modello: IFC e Fragments portano il modell
 
 | Formato | Per |
 |---|---|
-| GLB, glTF | Blender, three.js, visualizzatori web. Le immagini dei tuoi materiali sono incluse. |
+| GLB, glTF | Blender, three.js, visualizzatori web. Le immagini dei tuoi materiali sono incluse, così come le luci del modello (quelle ad area come faretti) e le telecamere delle viste 3D salvate, con il nome delle viste. |
 | USDZ | AR Quick Look di Apple, Reality Composer, Omniverse. Immagini incluse. |
 | USDA | OpenUSD come testo, un solo file. |
 | DAE | COLLADA, per SketchUp e strumenti più vecchi. |

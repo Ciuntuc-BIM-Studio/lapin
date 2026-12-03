@@ -135,7 +135,7 @@ En sky eksporteres ikke med modellen: IFC og Fragments bærer modellen, ikke sca
 
 | Format | Til |
 |---|---|
-| GLB, glTF | Blender, three.js, webfremvisere. Dine materialers egne billeder kommer med. |
+| GLB, glTF | Blender, three.js, webfremvisere. Dine materialers egne billeder kommer med, og det gør modellens lys (fladelys som spots) og de gemte 3D-visningers kameraer, navngivet efter visningerne, også. |
 | USDZ | Apples AR Quick Look, Reality Composer, Omniverse. Billeder kommer med. |
 | USDA | OpenUSD som tekst, én fil. |
 | DAE | COLLADA, til SketchUp og ældre værktøjer. |

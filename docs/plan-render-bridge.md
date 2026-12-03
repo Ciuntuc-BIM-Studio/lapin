@@ -58,6 +58,8 @@ Partea din S6 (plan-render) care nu ține de Blender:
 
 Twinmotion citește luminile din GLB (documentația lui); camerele sunt de verificat (Î2).
 
+**Făcut (03.12.2026).** `MeshScene` duce luminile elementelor exportate (`MeshLights.Of`, după `Lights.Sources`: doar cele aprinse, ale elementelor pe care exportul le duce, deci filtrate ca geometria) și camerele vederilor 3D salvate; `GltfWriter` le scrie ca `KHR_lights_punctual` (declarată doar când există lumini) și `cameras`. Unitățile, ca în vederea 3D (`lights3d.ts`): punctul Φ/4π cd; spotul Φ/(2π(1−cos(câmp/2))) cd, conul exterior jumătate din câmp (2°–170°), cel interior jumătate din fascicul; lumina de suprafață ca spot pe o emisferă (exterior π/2, interior 0) cu Φ/2π cd, cu nota „N area light(s) written as spots”; un profil IES ca spot cu conul profilului (Φ/4π × vârful lui) sau punct, cu notă; culoarea după kelvin (`Kelvin.Rgb`, liniar). Nodul unei lumini stă sub nodul elementului ei și se numește „Light <GlobalId>”; camerele și soarele stau sub rădăcină, lângă clădire, deci originea (bază, intern, survey) le mută ca pe geometrie. Camera: ochiul ca în `camera.ts` (ținta minus privirea ori distanța), −Z spre țintă, +Y în sus fără rotire, `yfov` din vedere (45° implicit), `aspectRatio` dacă vederea îl știe, `znear` 0,05, fără `zfar`; vederea ortogonală ca `orthographic` (`ymag` = distanța × tan(fov/2), `xmag` după aspect). Soarele (opțiunea `sun`, cu `sunDate` și `sunHour`, implicit azi la 14:00 ca panoul Sun) e o lumină direcțională „Sun” de 100 000 lx, culoarea după înălțime ca în `render3d.ts`. `project.exportMesh` primește `lights` și `cameras` (implicit da) și `sun` (implicit nu), doar pentru GLB și glTF. Teste: `MeshLightsCamerasTests` (8). Dialogul (bifele) vine cu R3; verificarea în Twinmotion rămâne de făcut de mână.
+
 ### R2. Fișierul viu
 
 - Comanda `render.link {target: "twinmotion"|"d5"|"other", path, viewId?, phase?, origin?, live}`: salvează legătura în proiect (`LapinRenderLink`, una sau mai multe, ca să supraviețuiască închiderii) și scrie fișierul prima dată. `render.unlink`, `render.links`.
@@ -107,7 +109,7 @@ Teste (în extensie, ca la `lapin-revit`): antetul și subsolul la octet; un cit
 
 ## 7. Etapele, în ordine
 
-1. **R1** luminile și camerele în GLB (folosesc și S6/Blender).
+1. **R1** luminile și camerele în GLB (folosesc și S6/Blender). **Făcut 03.12.2026.**
 2. **R4** hook-ul de format.
 3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”.
 4. **F0** proba în D5.

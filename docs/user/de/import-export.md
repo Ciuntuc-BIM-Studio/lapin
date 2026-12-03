@@ -135,7 +135,7 @@ Eine Wolke wird nicht mit dem Modell exportiert: IFC und Fragments tragen das Mo
 
 | Format | Für |
 |---|---|
-| GLB, glTF | Blender, three.js, Web-Viewer. Die eigenen Bilder Ihrer Materialien sind enthalten. |
+| GLB, glTF | Blender, three.js, Web-Viewer. Die eigenen Bilder Ihrer Materialien sind enthalten, ebenso die Lichter des Modells (Flächenlichter als Spots) und die Kameras der gespeicherten 3D-Ansichten, nach den Ansichten benannt. |
 | USDZ | Apples AR Quick Look, Reality Composer, Omniverse. Bilder enthalten. |
 | USDA | OpenUSD als Text, eine Datei. |
 | DAE | COLLADA, für SketchUp und ältere Werkzeuge. |

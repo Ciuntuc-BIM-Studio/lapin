@@ -135,7 +135,7 @@ Chmura nie jest eksportowana z modelem: IFC i Fragments niosą model, nie skan, 
 
 | Format | Do czego |
 |---|---|
-| GLB, glTF | Blender, three.js, przeglądarki internetowe. Obrazy twoich materiałów są dołączone. |
+| GLB, glTF | Blender, three.js, przeglądarki internetowe. Obrazy twoich materiałów są dołączone, a także światła modelu (powierzchniowe jako reflektory) i kamery zapisanych widoków 3D, nazwane jak widoki. |
 | USDZ | AR Quick Look Apple, Reality Composer, Omniverse. Obrazy dołączone. |
 | USDA | OpenUSD jako tekst, jeden plik. |
 | DAE | COLLADA, dla SketchUpa i starszych narzędzi. |

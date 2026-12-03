@@ -255,7 +255,7 @@ A PLY that holds faces (a mesh, such as MeshSplatting's output) is not a point c
 
 | Format | For |
 |---|---|
-| GLB, glTF | Blender, three.js, web viewers. Your materials' own images are included. |
+| GLB, glTF | Blender, three.js, web viewers. Your materials' own images are included, and so are the model's lights (panel lights as spots) and the saved 3D views' cameras, named after the views. |
 | USDZ | Apple's AR Quick Look, Reality Composer, Omniverse. Images included. |
 | USDA | OpenUSD as text, one file. |
 | DAE | COLLADA, for SketchUp and older tools. |

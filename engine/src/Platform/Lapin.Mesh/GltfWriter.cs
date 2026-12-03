@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
+using Lapin.Geometry;
 using Lapin.Platform;
 
 namespace Lapin.Mesh;
@@ -16,6 +17,9 @@ namespace Lapin.Mesh;
 /// KHR_materials_transmission and KHR_materials_ior, blended where a material is
 /// transparent, a material's own image as its base colour texture and its normal map as its normalTexture.
 /// Edges, when the scene has them, are a LINES primitive.
+/// The elements' lights go as KHR_lights_punctual (a node under the element's, named after its GlobalId), the saved 3D views'
+/// cameras as glTF cameras and the sun as a directional light (nodes under the project's, beside the building): glTF's lights
+/// and cameras look down their −Z with +Y up (docs/plan-render-bridge.md, R1).
 /// GLB is one binary file (JSON chunk, BIN chunk); .gltf keeps the buffer
 /// inside as a data URI, so either is one file.
 /// </summary>
@@ -164,6 +168,7 @@ public static class GltfWriter
             w.WriteStartObject("asset"); w.WriteString("version", "2.0"); w.WriteString("generator", "Lapin"); w.WriteEndObject();
             // The material extensions the materials use (glass, an index of refraction, a light's strength): a reader without them still reads the core values.
             var used = Extensions(scene);
+            if (scene.Lights.Count > 0) used.Add(LightsExtension);
             if (used.Count > 0) { w.WriteStartArray("extensionsUsed"); foreach (var x in used) w.WriteStringValue(x); w.WriteEndArray(); }
             w.WriteNumber("scene", 0);
             w.WriteStartArray("scenes"); w.WriteStartObject(); w.WriteString("name", scene.Project); w.WriteStartArray("nodes"); w.WriteNumberValue(0); w.WriteEndArray(); w.WriteEndObject(); w.WriteEndArray();
@@ -171,11 +176,28 @@ public static class GltfWriter
             // Nodes: the project (0), the building (1), then each group, its elements, and an assembly's parts under it.
             // Every node takes its index before its children are numbered, then all are written in order.
             var nodes = new List<Action<Utf8JsonWriter>>();
+            // The lights by element (the sun has none: it goes under the project), each its index in the extension's list.
+            var lightsOf = scene.Lights.Select((l, i) => (l, i)).Where(x => x.l.ElementId.Length > 0).ToLookup(x => x.l.ElementId, x => x.i);
+            int LightNode(int i)
+            {
+                var l = scene.Lights[i];
+                nodes.Add(w =>
+                {
+                    w.WriteStartObject(); w.WriteString("name", l.Name);
+                    if (l.Kind == "directional" || l.Kind == "spot") Rotation(w, l.Aim, l.Across);
+                    if (l.Kind != "directional") Translation(w, l.Position);
+                    w.WriteStartObject("extensions"); w.WriteStartObject(LightsExtension); w.WriteNumber("light", i); w.WriteEndObject(); w.WriteEndObject();
+                    w.WriteStartObject("extras"); w.WriteString("kind", "light"); if (l.ElementId.Length > 0) w.WriteString("globalId", l.ElementId); w.WriteString("source", l.Source); w.WriteEndObject();
+                    w.WriteEndObject();
+                });
+                return nodes.Count - 1;
+            }
             int Node(MeshElement e, MeshGroup g)
             {
                 var index = nodes.Count;
                 nodes.Add(null!);
                 var children = (e.Children ?? []).Select(c => Node(c, g)).ToList();
+                foreach (var li in lightsOf[e.GlobalId]) children.Add(LightNode(li));
                 nodes[index] = w =>
                 {
                     w.WriteStartObject(); w.WriteString("name", e.Name);
@@ -203,13 +225,32 @@ public static class GltfWriter
                 };
             }
             var cloudNodes = new List<int>();
+            // The cameras and the sun, under the project beside the building (so the root's offset carries them as the geometry).
+            var viewNodes = new List<int>();
+            for (var ci = 0; ci < scene.Cameras.Count; ci++)
+            {
+                var (cam, camera) = (scene.Cameras[ci], ci);
+                viewNodes.Add(nodes.Count);
+                nodes.Add(w =>
+                {
+                    w.WriteStartObject(); w.WriteString("name", cam.Name); w.WriteNumber("camera", camera);
+                    // Up is the model's Z, as the 3D view's camera has it; looking straight down, the way it faced in plan.
+                    var look = cam.Target - cam.Eye;
+                    Rotation(w, look, Vec3.UnitZ, new Vec3(look.X, look.Y, 0));
+                    Translation(w, cam.Eye);
+                    w.WriteStartObject("extras"); w.WriteString("kind", "camera"); w.WriteString("viewId", cam.ViewId); w.WriteEndObject();
+                    w.WriteEndObject();
+                });
+            }
+            for (var li = 0; li < scene.Lights.Count; li++)
+                if (scene.Lights[li].ElementId.Length == 0) viewNodes.Add(LightNode(li));
             nodes[0] = w =>
             {
                 w.WriteStartObject();
                 w.WriteString("name", scene.Project);
                 var (rx, ry, rz) = MeshMath.ToYUp(scene.RootOffset.X, scene.RootOffset.Y, scene.RootOffset.Z);
                 if (rx != 0 || ry != 0 || rz != 0) { w.WriteStartArray("translation"); w.WriteNumberValue(rx); w.WriteNumberValue(ry); w.WriteNumberValue(rz); w.WriteEndArray(); }
-                w.WriteStartArray("children"); w.WriteNumberValue(1); foreach (var n in cloudNodes) w.WriteNumberValue(n); w.WriteEndArray();
+                w.WriteStartArray("children"); w.WriteNumberValue(1); foreach (var n in cloudNodes) w.WriteNumberValue(n); foreach (var n in viewNodes) w.WriteNumberValue(n); w.WriteEndArray();
                 w.WriteEndObject();
             };
             nodes[1] = w =>
@@ -229,6 +270,50 @@ public static class GltfWriter
             w.WriteStartArray("nodes");
             foreach (var node in nodes) node(w);
             w.WriteEndArray();
+
+            if (scene.Cameras.Count > 0)
+            {
+                w.WriteStartArray("cameras");
+                foreach (var cam in scene.Cameras)
+                {
+                    w.WriteStartObject(); w.WriteString("name", cam.Name);
+                    if (cam.Ortho)
+                    {
+                        // ymag: half the height the view sees; xmag by its window (the 3D view's 16:9 when the view keeps none).
+                        var aspect = cam.Aspect ?? MeshLights.DefaultAspect;
+                        w.WriteString("type", "orthographic");
+                        w.WriteStartObject("orthographic");
+                        w.WriteNumber("xmag", cam.HalfHeight * aspect); w.WriteNumber("ymag", cam.HalfHeight);
+                        w.WriteNumber("znear", MeshLights.ZNear); w.WriteNumber("zfar", MeshLights.OrthoZFar);
+                        w.WriteEndObject();
+                    }
+                    else
+                    {
+                        // No zfar: an infinite projection, as the spec allows.
+                        w.WriteString("type", "perspective");
+                        w.WriteStartObject("perspective");
+                        if (cam.Aspect is { } a) w.WriteNumber("aspectRatio", a);
+                        w.WriteNumber("yfov", cam.YFov); w.WriteNumber("znear", MeshLights.ZNear);
+                        w.WriteEndObject();
+                    }
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+            }
+
+            if (scene.Lights.Count > 0)
+            {
+                w.WriteStartObject("extensions"); w.WriteStartObject(LightsExtension); w.WriteStartArray("lights");
+                foreach (var l in scene.Lights)
+                {
+                    w.WriteStartObject(); w.WriteString("name", l.Name); w.WriteString("type", l.Kind);
+                    w.WriteStartArray("color"); w.WriteNumberValue(Math.Round(l.Color.R, 6)); w.WriteNumberValue(Math.Round(l.Color.G, 6)); w.WriteNumberValue(Math.Round(l.Color.B, 6)); w.WriteEndArray();
+                    w.WriteNumber("intensity", l.Intensity);
+                    if (l.Kind == "spot") { w.WriteStartObject("spot"); w.WriteNumber("innerConeAngle", l.Inner); w.WriteNumber("outerConeAngle", l.Outer); w.WriteEndObject(); }
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray(); w.WriteEndObject(); w.WriteEndObject();
+            }
 
             w.WriteStartArray("meshes");
             foreach (var (name, prims, edges) in meshes)
@@ -342,6 +427,67 @@ public static class GltfWriter
             bin.CopyTo(o, b + 8);
         }
         return o;
+    }
+
+    public const string LightsExtension = "KHR_lights_punctual";
+
+    /// <summary>A node's translation: a point of the model (Z up) turned Y up.</summary>
+    static void Translation(Utf8JsonWriter w, Vec3 p)
+    {
+        var (x, y, z) = MeshMath.ToYUp(p.X, p.Y, p.Z);
+        w.WriteStartArray("translation"); w.WriteNumberValue(x); w.WriteNumberValue(y); w.WriteNumberValue(z); w.WriteEndArray();
+    }
+
+    /// <summary>A node's rotation (a quaternion x, y, z, w) turning its −Z to <paramref name="forward"/> and its +Y towards <paramref name="up"/> (both Z up, turned Y up).</summary>
+    static void Rotation(Utf8JsonWriter w, Vec3 forward, Vec3 up, Vec3 fallbackUp = default)
+    {
+        var q = LookRotation(forward, up, fallbackUp);
+        w.WriteStartArray("rotation"); foreach (var v in q) w.WriteNumberValue(Math.Round(v, 9) == 0 ? 0 : Math.Round(v, 9)); w.WriteEndArray();
+    }
+
+    /// <summary>
+    /// The quaternion (x, y, z, w) of a glTF node whose local −Z looks along <paramref name="forward"/> and whose +Y leans to
+    /// <paramref name="up"/>, both given in the model's frame (Z up) and turned Y up as the file is. When the forward runs along
+    /// the up (a light aimed straight down with the Z axis as up), <paramref name="fallbackUp"/> takes its place, else any square to it.
+    /// </summary>
+    public static double[] LookRotation(Vec3 forward, Vec3 up, Vec3 fallbackUp = default)
+    {
+        static Vec3 Y(Vec3 v) { var (x, y, z) = MeshMath.ToYUp(v.X, v.Y, v.Z); return new Vec3(x, y, z); }
+        var f = Y(forward).Normalized();
+        if (f == Vec3.Zero) return [0, 0, 0, 1];
+        var zAxis = -f;
+        Vec3 Right(Vec3 u) => Vec3.Cross(Y(u), zAxis);
+        var x = Right(up);
+        if (x.Length < 1e-9) x = Right(fallbackUp);
+        if (x.Length < 1e-9) x = Vec3.Cross(Math.Abs(zAxis.X) < 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0), zAxis);
+        x = x.Normalized();
+        var y = Vec3.Cross(zAxis, x);
+        // The rotation matrix's columns are x, y, zAxis: to a quaternion (Shepperd's method).
+        double m00 = x.X, m01 = y.X, m02 = zAxis.X, m10 = x.Y, m11 = y.Y, m12 = zAxis.Y, m20 = x.Z, m21 = y.Z, m22 = zAxis.Z;
+        var trace = m00 + m11 + m22;
+        double qx, qy, qz, qw;
+        if (trace > 0)
+        {
+            var s = Math.Sqrt(trace + 1) * 2;
+            (qw, qx, qy, qz) = (0.25 * s, (m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s);
+        }
+        else if (m00 > m11 && m00 > m22)
+        {
+            var s = Math.Sqrt(1 + m00 - m11 - m22) * 2;
+            (qw, qx, qy, qz) = ((m21 - m12) / s, 0.25 * s, (m01 + m10) / s, (m02 + m20) / s);
+        }
+        else if (m11 > m22)
+        {
+            var s = Math.Sqrt(1 + m11 - m00 - m22) * 2;
+            (qw, qx, qy, qz) = ((m02 - m20) / s, (m01 + m10) / s, 0.25 * s, (m12 + m21) / s);
+        }
+        else
+        {
+            var s = Math.Sqrt(1 + m22 - m00 - m11) * 2;
+            (qw, qx, qy, qz) = ((m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25 * s);
+        }
+        var n = Math.Sqrt(qx * qx + qy * qy + qz * qz + qw * qw);
+        return [qx / n, qy / n, qz / n, qw / n];
     }
 
     /// <summary>The glTF extensions a scene's materials need.</summary>

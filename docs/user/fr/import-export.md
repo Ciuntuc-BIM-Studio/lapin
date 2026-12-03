@@ -135,7 +135,7 @@ Un nuage n'est pas exporté avec le modèle : IFC et Fragments portent le modèl
 
 | Format | Pour |
 |---|---|
-| GLB, glTF | Blender, three.js, visionneuses web. Les images propres à vos matériaux sont incluses. |
+| GLB, glTF | Blender, three.js, visionneuses web. Les images propres à vos matériaux sont incluses, ainsi que les lumières du modèle (les panneaux en spots) et les caméras des vues 3D enregistrées, nommées comme les vues. |
 | USDZ | AR Quick Look d’Apple, Reality Composer, Omniverse. Images incluses. |
 | USDA | OpenUSD en texte, un seul fichier. |
 | DAE | COLLADA, pour SketchUp et des outils plus anciens. |

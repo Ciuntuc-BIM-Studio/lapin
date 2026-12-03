@@ -257,7 +257,7 @@ Un PLY cu fețe (o rețea, cum e rezultatul MeshSplatting) nu e un nor de puncte
 
 | Format | Pentru |
 |---|---|
-| GLB, glTF | Blender, three.js, vizualizatoare web. Imaginile proprii ale materialelor sunt incluse. |
+| GLB, glTF | Blender, three.js, vizualizatoare web. Imaginile proprii ale materialelor sunt incluse, la fel luminile modelului (cele de suprafață ca spoturi) și camerele vederilor 3D salvate, cu numele vederilor. |
 | USDZ | AR Quick Look de la Apple, Reality Composer, Omniverse. Imagini incluse. |
 | USDA | OpenUSD ca text, un singur fișier. |
 | DAE | COLLADA, pentru SketchUp și programe mai vechi. |

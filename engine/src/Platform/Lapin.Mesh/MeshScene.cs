@@ -22,11 +22,18 @@ namespace Lapin.Mesh;
 /// view's export takes the view's own layers mode, and the whole model every layer.
 /// <see cref="Ids"/>: only these elements (their GlobalIds, which are Lapin's element ids; an assembly brings the parts it
 /// aggregates), on top of everything else that filters; null, the default, is everything, exactly as without the option.
+/// <see cref="Lights"/>, <see cref="Cameras"/>, <see cref="Sun"/> (GLB and glTF only, docs/plan-render-bridge.md R1): the lights of the
+/// elements carried (KHR_lights_punctual), the saved 3D views' cameras, and the project's sun on <see cref="SunDate"/> at
+/// <see cref="SunHour"/> as a directional light. Off here, so a scene built for something else (an HTML page, Speckle) stays as it
+/// was; <c>project.exportMesh</c> turns the lights and cameras on unless asked otherwise (<see cref="From"/>).
 /// </summary>
 public sealed record MeshExportOptions(string Format = "glb", string? ViewId = null, string? Phase = null, bool Edges = false, string Origin = "base",
     IReadOnlySet<string>? Hidden = null, IReadOnlyList<ClipPlane>? Planes = null, bool Caps = true, string? Layers = null, bool Voids = false, bool PointClouds = false,
-    IReadOnlyList<string>? Ids = null)
+    IReadOnlyList<string>? Ids = null, bool Lights = false, bool Cameras = false, bool Sun = false, string? SunDate = null, double? SunHour = null)
 {
+    /// <summary>Whether the format carries lights and cameras: glTF's.</summary>
+    public bool CarriesLights => Format is "glb" or "gltf";
+
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
 
@@ -45,8 +52,13 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
             p["voids"] is JsonValue vv && vv.TryGetValue<bool>(out var voids) && voids,
             p["pointClouds"] is JsonValue pv && pv.TryGetValue<bool>(out var clouds) && clouds,
             // The elements chosen (a client syncing a few, decision 931): an array, even empty, chooses; no array is everything.
-            (p["ids"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().ToList());
+            (p["ids"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().ToList(),
+            // The lights and the saved views' cameras go unless asked not to; the sun only when asked (R1).
+            Flag(p, "lights", true), Flag(p, "cameras", true), Flag(p, "sun", false),
+            (string?)p["sunDate"] is { Length: > 0 } sd ? sd : null, Json.Number(p["sunHour"]) is { } sh && double.IsFinite(sh) ? sh : null);
     }
+
+    static bool Flag(JsonObject p, string key, bool fallback) => p[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
 
     /// <summary>Clipping planes as the 3D view gives them: [{normal: [x, y, z], constant}] (at most twelve; a malformed one is skipped).</summary>
     public static List<ClipPlane> PlanesOf(JsonNode? n)
@@ -146,6 +158,12 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     /// <summary>The elements with a body (an assembly counts its parts, not itself).</summary>
     public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0));
     public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)));
+
+    /// <summary>The lights of the elements carried, and the sun when asked (GLB and glTF, R1): in the export's coordinates.</summary>
+    public List<MeshLight> Lights { get; init; } = [];
+
+    /// <summary>The saved 3D views' cameras (GLB and glTF, R1): in the export's coordinates.</summary>
+    public List<MeshCamera> Cameras { get; init; } = [];
 
     /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids asked for that the model does not have; null without them.</summary>
     public IReadOnlyList<string>? UnknownIds { get; init; }
@@ -290,9 +308,14 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();
         if (siteGroup.Elements.Count > 0) list.Insert(0, siteGroup);
         if (voidGroup is { Elements.Count: > 0 }) list.Add(voidGroup);
-        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz));
-        if (o.Ids == null) return scene;
         var carried = list.SelectMany(g => g.Elements).SelectMany(e => e.Flatten()).Select(e => e.GlobalId).ToHashSet();
+        // The lights of what goes out (filtered as the geometry is: by the view, the phase, the hidden and the ids), the saved views' cameras, the sun (R1).
+        var lights = new List<MeshLight>();
+        if (o.CarriesLights && o.Lights) lights.AddRange(MeshLights.Of(q, carried, (ox, oy, oz), notes));
+        if (o.CarriesLights && o.Sun && MeshLights.Sun(m, o.SunDate, o.SunHour, notes) is { } sun) lights.Add(sun);
+        var cameras = o.CarriesLights && o.Cameras ? MeshLights.Cameras(m, (ox, oy, oz)) : [];
+        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz)) { Lights = lights, Cameras = cameras };
+        if (o.Ids == null) return scene;
         return scene with
         {
             UnknownIds = o.Ids.Where(id => m.Get(id) == null).ToList(),
