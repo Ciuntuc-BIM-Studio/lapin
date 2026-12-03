@@ -14,6 +14,9 @@ namespace Lapin.Ifc;
 /// </summary>
 public static partial class IfcImport
 {
+    /// <summary>Lapin's own property set marking an element a component (decision 1015): its body becomes a model of the project's own.</summary>
+    public const string ComponentSet = "Lapin_Component";
+
     sealed partial class Reader
     {
         RecognitionContext? recognition;
@@ -358,6 +361,56 @@ public static partial class IfcImport
             });
         }
 
+        /// <summary>
+        /// The element's body as a mesh to be placed (<see cref="ForeignMesh"/>) when the file marks it a component (<see cref="ComponentSet"/>):
+        /// its triangles turned back by its placement's angle about the vertical into its own frame, centred there in plan, standing from
+        /// its lowest point; placed where that centre lies, at that height, turned as its placement turns it. One piece per colour. Its
+        /// key is its shape in that frame (to a tenth of a millimetre) and its source's name (the set's <c>Source</c>, else its type's),
+        /// so elements of one shape share a model wherever they stand. Null for any other element, or one whose placement is not
+        /// upright, or with no body.
+        /// </summary>
+        ForeignMesh? ComponentMesh(StepEntity e, string cls)
+        {
+            var props = model.Properties(e.Id);
+            if (!props.TryGetValue(ComponentSet, out var set)) return null;
+            if (e.Args.Count < 7 || e[5] == null) return null;
+            var xf = model.Placement(e[5]);
+            if (Math.Abs(xf.Z.Z - 1) > 1e-6) return null;
+            var angle = Math.Atan2(xf.X.Y, xf.X.X);
+            var (c, sn) = (Math.Cos(angle), Math.Sin(angle));
+            var origin = new Vec2(xf.O.X, xf.O.Y);
+            Vec3 Local(Vec3 v) { var q = new Vec2(v.X, v.Y) - origin; return new Vec3(q.X * c + q.Y * sn, -q.X * sn + q.Y * c, v.Z); }
+            var body = model.Shape(e.Id).Body.Where(b => b.Mesh.T.Count > 0).ToList();
+            if (body.Count == 0) return null;
+            var local = body.Select(b => (Slot: b.Colour ?? "body", V: b.Mesh.V.Select(Local).ToList(), T: b.Mesh.T)).ToList();
+            var all = local.SelectMany(p => p.V).ToList();
+            double x0 = all.Min(v => v.X), x1 = all.Max(v => v.X), y0 = all.Min(v => v.Y), y1 = all.Max(v => v.Y), z0 = all.Min(v => v.Z);
+            var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+            static double R6(double x) => Math.Round(x, 6);
+            var pieces = local.GroupBy(p => p.Slot).Select(g =>
+            {
+                var verts = new List<Vec3>(); var tris = new List<(int, int, int)>();
+                foreach (var p in g)
+                {
+                    var b0 = verts.Count;
+                    verts.AddRange(p.V.Select(v => new Vec3(R6(v.X - cx), R6(v.Y - cy), R6(v.Z - z0))));
+                    tris.AddRange(p.T.Select(t => (t.A + b0, t.B + b0, t.C + b0)));
+                }
+                return new ForeignMeshPiece(g.Key, verts, tris);
+            }).ToList();
+            var source = set.GetValueOrDefault("Source") is { Length: > 0 } src ? src : typeOf?.GetValueOrDefault(e.Id) is { } t ? Str(t[2]) : Str(e[4]);
+            var sb = new System.Text.StringBuilder(source ?? "");
+            foreach (var p in pieces)
+            {
+                sb.Append('|').Append(p.Slot);
+                foreach (var v in p.Vertices) sb.Append(';').Append(Math.Round(v.X, 4)).Append(',').Append(Math.Round(v.Y, 4)).Append(',').Append(Math.Round(v.Z, 4));
+                foreach (var tr in p.Triangles) sb.Append(':').Append(tr.A).Append(',').Append(tr.B).Append(',').Append(tr.C);
+            }
+            var key = Hashes.Sha256Hex(sb.ToString())[..24];
+            var at = origin + new Vec2(cx * c - cy * sn, cx * sn + cy * c);
+            return new ForeignMesh(pieces, at, z0, angle * 180 / Math.PI, key, cls, source);
+        }
+
         readonly System.Collections.Concurrent.ConcurrentDictionary<int, bool> foreignFailed = [];
 
         /// <summary>The element read for the recognisers, or null when the file is malformed there (it is then tried as a reference, once).</summary>
@@ -371,6 +424,12 @@ public static partial class IfcImport
         ForeignElement Foreign(StepEntity e, string defaultStorey)
         {
             var cls = ClassName(e.Type);
+            // An element its file marks as a component (Lapin's set Lapin_Component, decision 1015: a Revit family instance as the
+            // Revit import writes it) is offered as a mesh to be placed, as Archicad's objects are (decision 975): Lapin's furniture of a
+            // model of its body, the instances of one shape sharing it.
+            if (ComponentMesh(e, cls) is { } component)
+                return new ForeignElement(Str(e[0]) ?? "", "IfcFurniture", null, Str(e[2]), Str(e[4]), StoreyFor(e.Id) ?? defaultStorey, [], null, [],
+                    typeOf?.GetValueOrDefault(e.Id) is { } ct ? Str(ct[2]) : null, typeOf?.GetValueOrDefault(e.Id) is { } ct2 ? Str(ct2[0]) : null, null, null, PropertiesJson(e.Id), Mesh: component);
             var prisms = model.Prisms(e.Id, out var why);
             var openings = new List<ForeignOpening>();
             foreach (var op in openingsOf?.GetValueOrDefault(e.Id) ?? [])
