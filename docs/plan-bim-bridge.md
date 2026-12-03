@@ -193,3 +193,30 @@ Questions for the user on Archicad:
 5. AC1 first (doors and windows native: what users see most), before the Revit stages?
 6. Which window and door libraries matter: Graphisoft's standard library, or makers' (on BIMcomponents.com)?
 7. May the user's own `.pln` files serve as the corpus for AC5 (kept outside the repo)?
+
+## 9. Fidelity (Revit → Lapin, decision 1039, 03.12.2026)
+
+The user's goal: a Revit file into **parametric** Lapin geometry, keeping as much of what Revit holds as can be kept. Each kind of
+data, ranked by what the user sees most: what Revit stores, what the pinned rvt-rs 0.27.0 gives (and by which CLI), what our local
+upstream draft adds (`../_scratch/rvt-rs-contribution.md`, nothing posted), what Lapin holds, and the gap. Measured on Autodesk's
+`racbasicsampleproject.rvt` (468 elements) and VTT's NordicLCA office, concrete (12 974 elements, CC BY-SA 4.0).
+
+| # | Data | Revit stores | rvt-rs 0.27.0 gives | Upstream draft adds | Lapin holds | Carried now / gap |
+|---|---|---|---|---|---|---|
+| 1 | Geometry, parametric | walls, floors, roofs, stairs, railings, curtain walls, doors/windows as system and family elements | `rvt-ifc`: every body (walls/slabs swept, family instances as Revit's saved meshes), openings, layer sets; `rvt-elements`: locations, sizes, types, parameters | `--vector-items`: outlines, room boundaries, curtain grids, stair runs/landings, railing paths, roof footprints | walls, slabs, roofs (configurator), stairs, railings, curtain walls, joinery (configurator), columns, beams, footings, components | sample 271 native / 116 components / 73 references / 8 left out of 468; office 10 897 native, 473 components, 1 285 references, 319 left out of 12 974. Gap: curtain walls with doors, stairs with landings, railings along stairs, curved/multi-run elements (need vector items) |
+| 2 | Materials: name, graphics colour, transparency | MaterialElem colour, transparency, smoothness, shininess | `rvt-elements` (m_color, m_transparency, built-ins -1002553 smoothness, -1002554 shininess, -1010103 description); `rvt-ifc` writes each IfcMaterial with an IfcSurfaceStyleRendering | appearance asset (render colour, glossiness, refraction) | material colour, transparency, roughness, transmission, ior, description | **Carried:** name, colour, transparency (IFC), roughness and description (extension, after the import); element bodies styled by their material (extension) so references show them. Gap: render appearance assets |
+| 3 | Glass | glass materials on panels, window/door glazing | as row 2; a window's saved mesh is one item with one constituent (its glass) | per-face materials of saved meshes | joinery and curtain wall glazing material, see-through materials | **Carried (decision 1038):** office windows 269/269 see-through (0 before), curtain panels 232/234 (0 before), native curtain walls 10/10 glass (0); glass mapped to Lapin's glazing by default. Gap: a reference window's frame is glass too (one mesh, one material); doors of several materials stay grey |
+| 4 | Material mapping | — | — | — | project materials by name | **Carried:** the Import Revit dialog maps each Revit material to a new one, the project's, or Lapin's glazing, remembered per computer |
+| 5 | Cut and surface patterns | FillPatternElem per material (surface/cut, fore/background, colours) | not printed (schema class known) | `FillPattern`, material pattern ids and colours | material graphics (DrawsAs kinds, standards' hatches, SR ISO 128-50; the flexible hatch configurator planned) | **Carried in part:** what a material draws as in a cut told from its name (concrete, masonry, timber, insulation, glass…, decision 1039). Gap: Revit's own patterns and their colours |
+| 6 | Object Styles: line weights, colours, patterns per category | GStyle per category/subcategory (projection, cut weights 1–16, colour, pattern) | the category's material only (RE-91, inside rvt-ifc) | `--object-styles` | view styles, Visibility/Graphics per category (`docs/plan-visibility-graphics.md`) | Gap: Lapin's defaults draw imported elements |
+| 7 | Line patterns | LinePatternElem segments | not printed | `LinePattern` | line patterns of view styles and drafting | Gap |
+| 8 | Wall/floor layers | compound structure: function, material, thickness, wraps | `rvt-ifc` layer sets (material, thickness), no function; `rvt-elements` layer count | `--vector-items` with functions | layer sets with core flag, functions | **Carried:** materials and thicknesses through the IFC. Gap: layer functions (core is guessed) |
+| 9 | Levels and grids | levels with elevations; grids | levels (rvt-ifc storeys); no grids | grids' curves | storeys, grids | **Carried:** levels. Gap: grids |
+| 10 | Rooms and their parameters | rooms, boundaries, parameters | rvt-ifc spaces; parameters | room boundary loops | rooms with outline, height, parameters | **Carried:** 14/14 on the sample |
+| 11 | Type and instance parameters | family, shared, built-in | `rvt-elements` parameters | — | element and type parameters, property sets | **Carried:** joinery, columns, beams, footings, components (B2, B3) |
+| 12 | Family formulas | expression trees | — | `rvt-info --formulas` (family files) | parameters worked out by formulas | **Carried** from family files (B4, B7); projects' loaded families need upstream |
+| 13 | Phases | phases, phase created/demolished | `rvt-elements` phase names per element | — | the phases module | Gap: not carried yet (next) |
+| 14 | Worksets, design options | worksets, options | names only (schema) | — | layers/groups, versions | Gap, low priority |
+
+**Next (in this order):** the upstream reads 5–7 (patterns, object styles) carried into Lapin's material graphics and view styles;
+phases (13) from `rvt-elements`; per-face materials of saved meshes; the vector items (1) for the remaining configurators.
