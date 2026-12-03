@@ -8,6 +8,14 @@ export const ZH: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "圆弧边",
   "Drag to bend the arc side": "拖动以弯曲圆弧边",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "直线边：每个点结束一条直线 (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "圆弧边：每个点结束一段与前一边相切的圆弧 (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "下一点 [圆弧/闭合/撤销]，按 Enter 结束",
+  "Arc end point [Line/Close/Undo], Enter to finish": "圆弧终点 [直线/闭合/撤销]，按 Enter 结束",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "圆弧模式：每个点结束一段与前一边相切的圆弧 · L 返回直线",
+  "A: arc sides · C closes · Enter finishes": "A：圆弧边 · C 闭合 · Enter 结束",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "终点位于圆弧切线的后方：请在前方选取，或改用直线继续 (L)。",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "天空与景观",
   "Sky": "天空",

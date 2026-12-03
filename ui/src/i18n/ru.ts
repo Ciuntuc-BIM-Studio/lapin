@@ -8,6 +8,14 @@ export const RU: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Дуговые стороны",
   "Drag to bend the arc side": "Перетащите, чтобы изогнуть дуговую сторону",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Прямые стороны: каждая точка завершает линию (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Дуговые стороны: каждая точка завершает дугу, касательную к предыдущей стороне (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Следующая точка [Дуга/Замкнуть/Отменить], Enter — завершить",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Конец дуги [Линия/Замкнуть/Отменить], Enter — завершить",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Режим дуги: каждая точка завершает дугу, касательную к предыдущей стороне · L — обратно к линиям",
+  "A: arc sides · C closes · Enter finishes": "A: дуговые стороны · C замыкает · Enter завершает",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Конечная точка лежит позади касательной дуги: выберите её впереди или продолжите линией (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Небо и пейзаж",
   "Sky": "Небо",

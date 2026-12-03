@@ -150,9 +150,8 @@ public class PolylineArcTests
         Assert.Equal(1, o.Pts[^1].Y, 9);
         // Inwards by more than an arc's radius: nothing.
         Assert.Throws<CommandException>(() => f.Run("drafting.offset", new JsonObject { ["id"] = id, ["distance"] = 1.5, ["side"] = J(1, 0.5) }));
-        // Trim does not cut arc sides yet, and says so.
-        var e = Assert.Throws<CommandException>(() => f.Run("drafting.trim", new JsonObject { ["id"] = id, ["at"] = J(1, 0) }));
-        Assert.Contains("explode", e.Message);
+        // Trim cuts arc sides too (stage 2, PolylineArcStage2Tests); here nothing crosses the outline: nothing to trim.
+        Assert.Throws<CommandException>(() => f.Run("drafting.trim", new JsonObject { ["id"] = id, ["at"] = J(1, 0) }));
     }
 
     [Fact]
@@ -168,7 +167,7 @@ public class PolylineArcTests
     }
 
     [Fact]
-    public void A_dxf_bulged_polyline_comes_in_as_one_polyline_and_its_arcs_go_out_as_arcs_that_join_back()
+    public void A_dxf_bulged_polyline_comes_in_as_one_polyline_and_goes_out_as_one_again()
     {
         // An LWPOLYLINE written with a bulge, read back.
         var w = new DxfWriter { Units = 6 };
@@ -182,17 +181,14 @@ public class PolylineArcTests
         Assert.Equal(1, p.BulgeOf(2), 9);
         Assert.Equal(2 + Math.PI / 2, Geo.Area(p)!.Value, 9);
 
-        // A view with the arch exported: its arc side written as an ARC; imported and joined, the same outline again.
+        // A view with the arch exported: one LWPOLYLINE with its bulge since stage 2 (it was lines and an ARC); imported, the same outline again.
         var f = F();
         var plan = Plan(f);
         f.Run("drafting.join", new JsonObject { ["ids"] = Ids(Draw(f, plan, Arch())) });
         var dxf = Encoding.UTF8.GetString(Views.Dxf(f.Session.Reader, f.Model.Get(plan)!));
-        Assert.Contains("\nARC\n", dxf.Replace("\r", ""));
+        Assert.Contains("\nLWPOLYLINE\n", dxf.Replace("\r", ""));
         var other = Plan(f);
         f.Run("drafting.importDxf", new JsonObject { ["viewId"] = other, ["name"] = "arch.dxf", ["data"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(dxf)) });
-        var imported = Drafts.On(f.Model, other).Select(e => e.Id).ToList();
-        Assert.Contains(Shapes(f, other), s => s is Arc a && Math.Abs(a.R - 1) < 1e-6);
-        f.Run("drafting.join", new JsonObject { ["ids"] = Ids(imported) });
         var again = Assert.IsType<Polyline>(Assert.Single(Shapes(f, other)));
         Assert.True(again.Closed);
         Assert.Equal(2 + Math.PI / 2, Geo.Area(again)!.Value, 6);

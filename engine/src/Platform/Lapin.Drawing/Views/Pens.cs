@@ -26,6 +26,8 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
     /// chords that still lie on one as that curve; the screen, PDF and SVG draw the chords (one rule: Chords).
     /// </summary>
     public List<PenCurve> Curves { get; } = [];
+    /// <summary>The polylines some of the segments were laid along, with their arc sides (a drafted polyline): only DXF reads them, writing one whose chords are all there as one LWPOLYLINE.</summary>
+    public List<PenPath> Paths { get; } = [];
     /// <summary>Pictures laid on the drawing by their corners (an orthophoto under a site plan).</summary>
     public List<PenImage> Images { get; } = [];
     /// <summary>The box the pen is clipped to (x0, y0, x1, y1), as a sheet's viewport clips its view; null: none.</summary>
@@ -89,6 +91,30 @@ public sealed record PenCurve(Vec2 C, Vec2 M, Vec2 N, double T0, double Sweep)
         var t = (Math.Atan2(v, u) - T0) % (2 * Math.PI);
         if (t < 0) t += 2 * Math.PI;
         return T0 + t;
+    }
+}
+
+/// <summary>
+/// A polyline under a pen's chords (forum topic 344, decision 998): its vertices, its sides' bulges (DXF's group 42: tan of a
+/// quarter of each side's turn, anticlockwise positive), whether it closes, and the points its chords were laid through (the
+/// closing point again at the end of a closed one), so DXF can find them among the pen's segments and write the polyline instead.
+/// </summary>
+public sealed record PenPath(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulges, bool Closed, IReadOnlyList<Vec2> Chords)
+{
+    /// <summary>
+    /// Through a map that keeps shapes (a move, a turn, a uniform scale, a mirror: its bulges turned round); null through any
+    /// other, whose arcs would be ellipses (its chords then go as lines and arcs).
+    /// </summary>
+    public PenPath? Map(Func<Vec2, Vec2> f)
+    {
+        if (Pts.Count == 0) return null;
+        var p0 = Pts[0];
+        var o = f(p0);
+        var (ex, ey) = (f(p0 + new Vec2(1, 0)) - o, f(p0 + new Vec2(0, 1)) - o);
+        var (lx, ly) = (ex.Length, ey.Length);
+        if (!(lx > 1e-15) || Math.Abs(lx - ly) > 1e-6 * lx || Math.Abs(Vec2.Dot(ex, ey)) > 1e-6 * lx * ly) return null;
+        var flip = Vec2.Cross(ex, ey) < 0;
+        return new PenPath([.. Pts.Select(f)], flip ? [.. Bulges.Select(b => -b)] : Bulges, Closed, [.. Chords.Select(f)]);
     }
 }
 
@@ -182,6 +208,7 @@ public static class Turning
         var o = new Pen(pen.Layer, pen.Stroke, pen.Width, pen.Fill, pen.Dash) { Viewport = pen.Viewport, Block = pen.Block, Clip = pen.Clip };
         o.Segments.AddRange(pen.Segments.Select(s => (Turn(s.A, radians), Turn(s.B, radians))));
         o.Curves.AddRange(pen.Curves.Select(c => c.Map(p => Turn(p, radians))));
+        o.Paths.AddRange(pen.Paths.Select(x => x.Map(p => Turn(p, radians))).OfType<PenPath>());
         o.Loops.AddRange(pen.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(p => Turn(p, radians)).ToList()));
         o.Texts.AddRange(pen.Texts.Select(t => { var u = Upright(t, deg, unitsPerMm); return u with { At = Turn(u.At, radians) }; }));
         o.Images.AddRange(pen.Images.Select(i => i with { Corners = [.. i.Corners.Select(p => Turn(p, radians))] }));

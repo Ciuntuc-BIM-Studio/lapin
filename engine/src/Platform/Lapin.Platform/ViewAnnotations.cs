@@ -88,6 +88,8 @@ public sealed class ViewMark(string? owner)
     public List<System.Text.Json.Nodes.JsonObject> Shapes { get; } = [];
     /// <summary>The exact curves the mark's lines were laid along (a drafted circle, arc or ellipse), for DXF (<see cref="PenCurve"/>).</summary>
     public List<PenCurve> Curves { get; } = [];
+    /// <summary>The drafted polylines the mark's lines were laid along, with their arc sides, for DXF's LWPOLYLINE (<see cref="PenPath"/>).</summary>
+    public List<PenPath> Paths { get; } = [];
     /// <summary>What the mark tells the interface of itself (a dimension string: its points as drawn now, for its grips).</summary>
     public System.Text.Json.Nodes.JsonObject? Data { get; set; }
 

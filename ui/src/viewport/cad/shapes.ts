@@ -103,6 +103,24 @@ export function bulgeArc(a: Vec2, b: Vec2, bulge: number): { c: Vec2; r: number;
   return { c, r, from: Math.atan2(a.y - c.y, a.x - c.x), sweep: theta };
 }
 
+/**
+ * The bulge of the arc leaving `p` along `dir` and ending at `to` (PLINE's arc mode, decision 998 stage 2): it turns twice the
+ * angle from `dir` to the chord. Null when `to` lies on the tangent line behind `p` (no such arc) or on `p`.
+ */
+export function tangentBulge(p: Vec2, dir: Vec2, to: Vec2): number | null {
+  const ch = P(to.x - p.x, to.y - p.y);
+  if (Math.hypot(ch.x, ch.y) < 1e-12 || Math.hypot(dir.x, dir.y) < 1e-15) return null;
+  const alpha = Math.atan2(cross2(dir, ch), dir.x * ch.x + dir.y * ch.y);
+  if (Math.abs(alpha) > Math.PI - 1e-9) return null;
+  return Math.tan(alpha / 2);
+}
+
+/** The way a side runs as it reaches its end `b` (an arc's tangent there: the chord turned by half the arc's turn). */
+export function sideHeading(a: Vec2, b: Vec2, bulge: number): Vec2 {
+  const d = P(b.x - a.x, b.y - a.y), half = 2 * Math.atan(bulge);
+  return P(d.x * Math.cos(half) - d.y * Math.sin(half), d.x * Math.sin(half) + d.y * Math.cos(half));
+}
+
 /** The point halfway along a side (on its arc when it is bent). */
 export function sideMiddle(a: Vec2, b: Vec2, bulge: number): Vec2 {
   if (Math.abs(bulge) <= 1e-12 || dist(a, b) < 1e-15) return P((a.x + b.x) / 2, (a.y + b.y) / 2);

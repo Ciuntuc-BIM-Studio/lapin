@@ -33,7 +33,7 @@ Ortho and guide lines from points are new in lapin-pro.
 | Annotate | `TEXT T`, `LEADER LE`, `DIMALIGNED DAL`, `DIMLINEAR DLI`, `DIMADD DAP`, `DIMRADIUS DRA`, `DIMDIAMETER DDI`, `DIMANGULAR DAN`, `LEVEL LV`, `HATCH H` |
 
 - **Draw:**
-  - LINE and PLINE: `C` closes the shape, `U` undoes the last vertex.
+  - LINE and PLINE: `C` closes the shape, `U` undoes the last vertex; PLINE's `A` draws tangent arc sides, `L` straight ones again (decision 998).
   - CIRCLE: a typed number is the radius.
   - ARC: through three points.
 - **Modify:**
@@ -101,16 +101,23 @@ Asked on the forum (topic 344, Leo9idas): JOIN cut an arc into many lines, losin
 - **HATCH** and drafting's loops read the outline in chords; Studio's exact profiles take arc sides as arcs (`ExactProfiles`); its sketches, part sketches, converters (Convert to…), symbols and title blocks take the chords; a stair sketch's side its rise from the bulge; the sketch solve and Studio's push-pull keep the bulges.
 - **DXF in:** an LWPOLYLINE (or POLYLINE) with bulges is one polyline with its arcs (it was lines and arcs apart). **DXF out:** the arc sides are written as ARCs (drawing exports write lines and arcs, not polylines); `DxfWriter.Polyline` writes group 42 for a writer that keeps polylines.
 - **Interface:** grips (a vertex moves and its arcs follow; an arc side's middle bends it; Ctrl/⌘ adds a vertex, halving an arc, or takes one out), properties (Arc sides, length, area), snaps and previews.
-- **Refused for now:** TRIM, EXTEND and trim-or-extend-to-a-boundary on a polyline with arc sides say so (explode, trim, join again).
+- **Refused in stage 1** (stage 2 does them): TRIM, EXTEND and trim-or-extend-to-a-boundary on arc sides.
 
-**Stage 2 (planned):**
+**Stage 2 (done, 03.12.2026):**
 
-1. PLINE's arc mode (`A`: tangent arc, `L`: back to lines, as AutoCAD), and a straight side's middle grip that bends it (a key or a modifier, beside the push-square drag).
-2. TRIM and EXTEND on arc sides (a path parameter over sides, an arc side cut at angles), FILLET and CHAMFER between a polyline's sides.
-3. DXF export of drafting as LWPOLYLINE with bulges (pens that keep a polyline's identity, written once instead of lines and arcs).
-4. A JOIN fuzz distance offered in the command (a typed number), and the DXF import's units from `$INSUNITS` proposed in its dialog when the file's extents look wrong.
-5. Converters (walls, floors, rooms, roofs) along arc sides as curved elements, not chords; symbols and title blocks keeping arc sides; heights (`heights`) on a polyline with arcs.
-6. Sketch constraints on arc sides (tangency, radius) in Edit sketch.
+- **TRIM** and **EXTEND** on arc sides. A polyline's parameter runs over its sides, an arc side by the part of its turn (`Ops.PathParam`, `SubPath`), so a piece of an arc side is an arc of the same circle, its bulge `tan(θ'/4)` of the turn kept. EXTEND carries an arc end round its circle to the nearest crossing ahead (less than the rest of the circle); a straight end runs on as before, the other sides' bulges kept. **Trim or extend to a boundary** (`drafting.trimExtend`) takes an arc end either way round its circle (on past its end, or back along it), the end that moves less going.
+- **FILLET** and **CHAMFER** beyond two lines (`Cad/Corners.cs`): each piece is taken by its support (a line or a circle, `PathEdits.Curve`). The fillet's centre lies where the supports' offsets by r cross, on the side of each support the other's pick is on, the one touching nearest the picks; each piece is cut or carried on to its touching point. Two sides of one polyline that meet (both picks on it): an arc side is put in between, bent by its bulge (tangent to the side it leaves), the sides' own arcs kept on their circles; chamfer puts a straight side (straight sides only). Between lines, arcs and an open polyline's end side (straight or bent): the pieces moved, the fillet a separate arc. Two lines alone and a line with an ellipse keep their older code. One undo step each.
+- **PLINE's arc mode:** `A` (or **Arc** in the command bar) and each point ends an arc tangent to the side before (its bulge `tan(α/2)`, α the angle from the heading to the chord); `L` (**Line**) back to straight sides; `C` in arc mode closes with a tangent arc; the first side's heading is the last drawn line's or arc's when the polyline starts at its end, else +x. A point straight behind the tangent is refused.
+- **DXF out:** a drafted polyline is written as one LWPOLYLINE with group 42 (its bulges; turned round under a mirror, such as the page's y flip). The mark carries the polyline (`ViewMark.Paths` → `Pen.Paths`, `PenPath`, mapped through the same similarities as its chords, a non-similar map dropping it); `DxfWriter.Paths` finds all its chords among the pen's segments and writes it instead of them; one cut by a sheet's viewport keeps its chords (lines and arcs, as before). DXF import reads it back as the same polyline.
+- **$INSUNITS** was already read on import (`DxfReader`); a JOIN tolerance is taken by `drafting.join` (`tolerance`, metres).
+
+**Still later:**
+
+1. A straight side's middle grip that bends it (a key or a modifier, beside the push-square drag); PLINE's other arc options (second point, centre, radius, angle).
+2. FILLET's Polyline option (every corner of a polyline at once) and chamfer of arc sides (distances along an arc).
+3. A JOIN fuzz distance typed in the command (the engine takes it already), and the DXF import's units proposed in its dialog when the file's extents look wrong.
+4. Converters (walls, floors, rooms, roofs) along arc sides as curved elements, not chords; symbols and title blocks keeping arc sides; heights (`heights`) on a polyline with arcs.
+5. Sketch constraints on arc sides (tangency, radius) in Edit sketch.
 
 ## Tests (to port)
 
@@ -144,5 +151,5 @@ Asked on the forum (topic 344, Leo9idas): JOIN cut an arc into many lines, losin
   - formatLevel: `±0.00`, `+3.06`, `−3.98`.
 - **`styles`:** readableDeg: 0→0, 180→0, 90→-90, -90→-90, 135→-45, -135→45. formatDimension of 3.2456: `3.25` m, `3246` mm, `324.6` cm.
 - **`measure`:** a line's length 5; a rectangle's length 10 and area 6; a circle's area π; an arc's length π and angle 90.
-- **Arc sides** (`PolylineArcTests`, `bulges.test.ts`): a 2 × 2 square whose bottom bends out by bulge 1: area 4 + π/2, length 6 + π, bottom at y = −1, middle snap (1, −1), centre (1, 0); bent in: area 4 − π/2. Three lines and a half-circle arc joined: one closed polyline, area 2 + π/2; exploded: the arc again, r 1, centre (1, 1); offset 0.1 out: 2.2 × 1.1 + π·1.1²/2. A 0.2 mm square joins with no tolerance given.
+- **Arc sides** (`PolylineArcTests`, `bulges.test.ts`): a 2 × 2 square whose bottom bends out by bulge 1: area 4 + π/2, length 6 + π, bottom at y = −1, middle snap (1, −1), centre (1, 0); bent in: area 4 − π/2. Three lines and a half-circle arc joined: one closed polyline, area 2 + π/2; exploded: the arc again, r 1, centre (1, 1); offset 0.1 out: 2.2 × 1.1 + π·1.1²/2. A 0.2 mm square joins with no tolerance given. **Stage 2** (`PolylineArcStage2Tests`, `session.test.ts`): a straight side (−1, 0)→(0, 0) and a half circle bulging down to (2, 0) trimmed by x = 1 on the right ends at (1, −1) with bulge tan(π/8), length 1 + π/2; the square bent out at its bottom, cut by y = −0.5 and picked at (1, −1), opens with length 6 + π/3. A quarter arc about (0, 1) from (0, 0) to (1, 1) extended to y = 1.5 ends at (cos 30°, 1.5), bulge tan(π/6). (0, 0), (2, 0), (2, 2) filleted r 0.5: (1.5, 0), (2, 0.5), bulge tan(π/8), length 3 + π/4; a closed 2 × 2 square at its first corner: area 4 − 0.25 + π/16; chamfer 0.5: length 3 + √0.5. A line along y = 0 and an arc side over a circle (0, 2) r 1 filleted r 1: the fillet about (√3, 1) from 150° to 270°, the arc side carried on to −30° (bulge −tan(7π/24)). PLINE (0, 0), (1, 0), A, (1, 2): bulge 1.
 - **DXF:** ACI #000 → 7, rgb(224,80,80) → 1. Line weights: 0.25 → 25, 0.7 → 70, 0.33 → 35.

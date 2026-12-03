@@ -6,6 +6,14 @@ export const EL: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Πλευρές τόξου",
   "Drag to bend the arc side": "Σύρετε για να καμπυλώσετε την πλευρά τόξου",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Ευθείες πλευρές: κάθε σημείο τελειώνει μια γραμμή (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Πλευρές τόξου: κάθε σημείο τελειώνει ένα τόξο εφαπτόμενο στην προηγούμενη πλευρά (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Επόμενο σημείο [Τόξο/Κλείσιμο/Αναίρεση], Enter για τέλος",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Τέλος τόξου [Γραμμή/Κλείσιμο/Αναίρεση], Enter για τέλος",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Λειτουργία τόξου: κάθε σημείο τελειώνει ένα τόξο εφαπτόμενο στην προηγούμενη πλευρά · L πίσω σε γραμμές",
+  "A: arc sides · C closes · Enter finishes": "A: πλευρές τόξου · C κλείνει · Enter τελειώνει",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Το τελικό σημείο βρίσκεται πίσω από την εφαπτομένη του τόξου: επιλέξτε το μπροστά ή συνεχίστε με γραμμή (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Ουρανός και τοπίο",
   "Sky": "Ουρανός",

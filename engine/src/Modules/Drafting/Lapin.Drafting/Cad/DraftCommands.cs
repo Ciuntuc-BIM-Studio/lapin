@@ -27,9 +27,6 @@ public static class DraftCommands
         _ => null,
     };
 
-    /// <summary>What TRIM and EXTEND say of a polyline with arc sides, until they cut arcs too (decision 998, its second stage).</summary>
-    const string ArcsNotYet = "A polyline with arc sides is not trimmed or extended yet: explode it, trim or extend its pieces, and join them again.";
-
     static Shape ShapeArg(JsonNode? n) => Shape.From(n) ?? throw new CommandException("A shape is a line {a, b}, a polyline {pts, closed}, a circle {c, r} or an arc {c, r, start, end}.");
 
     /// <summary>
@@ -44,7 +41,6 @@ public static class DraftCommands
         var e = Drafts.Require(ctx.Model, (string?)a["id"]);
         var s = Drafts.ShapeOf(e);
         if (s is not (Line or Polyline { Closed: false })) throw new CommandException("Lines and open polylines are trimmed or extended to a boundary.");
-        if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
         if (a["boundary"] != null && a["line"] == null && a["arc"] == null && View(ctx, e.Str("viewId")).Str("kind") is not (null or "plan"))
             throw new CommandException("A drafted line goes to an element's axis or face in a plan; here, pick a line.");
         var pick = Args.TryPoint(a["at"]);
@@ -73,28 +69,53 @@ public static class DraftCommands
             case Polyline p:
             {
                 var pts = p.Pts.ToList();
+                var bulges = Enumerable.Range(0, pts.Count).Select(p.BulgeOf).ToList();
                 var n = pts.Count;
                 var boundary = PathEdits.BoundaryOf(ctx, a, e, "boundary", pick ?? pts[n / 2]);
-                // Each end's segment, from its inner point out to its end: where its line meets the boundary, metres from the inner point.
-                (double Move, Vec2 To)? EndOf(Vec2 inner, Vec2 end)
+                // Each end's side, out to its end: where it meets the boundary, how far the end moves, and the side's bulge then. A
+                // straight side runs on along its line; an arc side round its circle, either way (forum topic 344, decision 998).
+                (double Move, Vec2 To, double Bulge)? EndOf(int side, bool atEnd)
                 {
-                    var len = (end - inner).Length;
-                    if (len < tiny) return null;
-                    var d = (end - inner) * (1 / len);
-                    var best = PathEdits.Cross(PathEdits.Curve.Line(inner, end), boundary).Select(x => Vec2.Dot(x - inner, d))
-                        .Where(t => t > 1e-6).OrderBy(t => Math.Abs(t - len)).Cast<double?>().FirstOrDefault();
-                    return best is { } t ? (Math.Abs(t - len), inner + d * t) : null;
+                    var (sa, sb) = p.Side(side);
+                    var (inner, end) = atEnd ? (sa, sb) : (sb, sa);
+                    var bulge = bulges[side];
+                    if (Math.Abs(bulge) <= Bulge.Straight)
+                    {
+                        var len = (end - inner).Length;
+                        if (len < tiny) return null;
+                        var d = (end - inner) * (1 / len);
+                        var best = PathEdits.Cross(PathEdits.Curve.Line(inner, end), boundary).Select(x => Vec2.Dot(x - inner, d))
+                            .Where(t => t > 1e-6).OrderBy(t => Math.Abs(t - len)).Cast<double?>().FirstOrDefault();
+                        return best is { } t ? (Math.Abs(t - len), inner + d * t, 0) : null;
+                    }
+                    var (c, r, from, sweep) = Bulge.Arc(sa, sb, bulge);
+                    var turn = Math.Abs(sweep);
+                    var dir = Math.Sign(sweep) * (atEnd ? 1 : -1);
+                    var endAngle = atEnd ? from + sweep : from;
+                    (double Move, Vec2 To, double Bulge)? found = null;
+                    foreach (var x in PathEdits.Cross(PathEdits.Curve.Round(c, r), boundary))
+                    {
+                        var on = Geo.NormAngle(dir * (Math.Atan2(x.Y - c.Y, x.X - c.X) - endAngle));
+                        // On past the end (less than the rest of the circle), or back along the arc (less than all of it).
+                        foreach (var (angle, now) in new[] { (on, turn + on), (2 * Math.PI - on, turn - (2 * Math.PI - on)) })
+                        {
+                            if (on < 1e-12) { if (found == null || found.Value.Move > 0) found = (0, x, bulge); continue; }
+                            if (now <= 1e-6 || now >= 2 * Math.PI - 1e-6) continue;
+                            if (found == null || r * angle < found.Value.Move) found = (r * angle, x, Bulge.Of(Math.Sign(sweep) * now));
+                        }
+                    }
+                    return found;
                 }
-                var first = EndOf(pts[1], pts[0]);
-                var last = EndOf(pts[n - 2], pts[n - 1]);
+                var first = EndOf(0, false);
+                var last = EndOf(p.SideCount - 1, true);
                 if (first == null && last == null) throw new CommandException($"„{e.Name}” never meets the boundary, carried on as its end segments run.");
                 // The end that comes nearer the boundary; equal, the one nearer the pick.
                 var atStart = last == null || first != null && (first.Value.Move < last.Value.Move - 1e-9
                     || Math.Abs(first.Value.Move - last.Value.Move) <= 1e-9 && pick is { } k && (k - pts[0]).Length < (k - pts[n - 1]).Length);
                 var to = atStart ? first!.Value : last!.Value;
                 if (to.Move < tiny) throw new CommandException($"„{e.Name}” already ends at the boundary.");
-                if (atStart) pts[0] = to.To; else pts[n - 1] = to.To;
-                Drafts.Set(ctx, e, new Polyline(pts, false));
+                if (atStart) { pts[0] = to.To; bulges[0] = to.Bulge; } else { pts[n - 1] = to.To; bulges[p.SideCount - 1] = to.Bulge; }
+                Drafts.Set(ctx, e, new Polyline(pts, false, bulges));
                 break;
             }
         }
@@ -350,7 +371,6 @@ public static class DraftCommands
         {
             var e = Drafts.Require(ctx.Model, (string?)a["id"]);
             var s = Drafts.ShapeOf(e) ?? throw new CommandException("Only lines, polylines, circles and arcs trim.");
-            if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
             var view = View(ctx, e.Str("viewId"));
             var pieces = Ops.Trim(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick")) ?? throw new CommandException("Nothing crosses it there.");
             if (pieces.Count == 0) { ctx.Remove(e.Id); return new JsonObject { ["ids"] = new JsonArray() }; }
@@ -369,7 +389,6 @@ public static class DraftCommands
         {
             var e = Drafts.Require(ctx.Model, (string?)a["id"]);
             var s = Drafts.ShapeOf(e) ?? throw new CommandException("Only lines, open polylines and arcs extend.");
-            if (s is Polyline { HasArcs: true }) throw new CommandException(ArcsNotYet);
             var view = View(ctx, e.Str("viewId"));
             var o = Ops.Extend(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick")) ?? throw new CommandException("It meets nothing that way.");
             Drafts.Set(ctx, e, o);
@@ -569,7 +588,15 @@ public static class DraftCommands
             Drafts.Set(ctx, le, fe.Line); Drafts.Set(ctx, ee, fe.Ellipse);
             return fe.Arc is { } ea2 ? new JsonObject { ["id"] = Drafts.Add(ctx, le.Str("viewId")!, le.Str("layer"), ea2).Id } : null;
         }
-        if (Drafts.ShapeOf(ea) is not Line la || Drafts.ShapeOf(eb) is not Line lb) throw new CommandException(chamfer ? "Chamfer joins two lines." : "Fillet joins two lines, or a line and an ellipse.");
+        // Beyond two lines: a polyline's two sides that meet, arcs, an open polyline's end sides, straight or bent (forum topic 344, decision 998).
+        if (ea.Id == eb.Id || Drafts.ShapeOf(ea) is not Line || Drafts.ShapeOf(eb) is not Line)
+        {
+            if (Drafts.ShapeOf(ea) is not (Line or Arc or Polyline) || Drafts.ShapeOf(eb) is not (Line or Arc or Polyline))
+                throw new CommandException(chamfer ? "Chamfer joins lines and polylines' straight sides." : "Fillet joins lines, arcs and polylines' sides, or a line and an ellipse.");
+            return Corners.Run(ctx, ea, Drafts.ShapeOf(ea)!, pa, eb, Drafts.ShapeOf(eb)!, pb, chamfer, Json.Number(a["radius"]) ?? 0,
+                Json.Number(a["d1"]) ?? 0, Json.Number(a["d2"]) ?? Json.Number(a["d1"]) ?? 0);
+        }
+        var (la, lb) = ((Line)Drafts.ShapeOf(ea)!, (Line)Drafts.ShapeOf(eb)!);
         if (chamfer)
         {
             var c = Ops.Chamfer(la, pa, lb, pb, Json.Number(a["d1"]) ?? 0, Json.Number(a["d2"]) ?? Json.Number(a["d1"]) ?? 0)

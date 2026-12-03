@@ -8,6 +8,14 @@ export const PL: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Boki łukowe",
   "Drag to bend the arc side": "Przeciągnij, aby wygiąć bok łukowy",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Boki proste: każdy punkt kończy linię (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Boki łukowe: każdy punkt kończy łuk styczny do poprzedniego boku (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Następny punkt [Łuk/Zamknij/Cofnij], Enter, aby zakończyć",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Koniec łuku [Linia/Zamknij/Cofnij], Enter, aby zakończyć",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Tryb łuku: każdy punkt kończy łuk styczny do poprzedniego boku · L wraca do linii",
+  "A: arc sides · C closes · Enter finishes": "A: boki łukowe · C zamyka · Enter kończy",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Punkt końcowy leży za styczną łuku: wybierz go z przodu lub kontynuuj linią (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Niebo i krajobraz",
   "Sky": "Niebo",

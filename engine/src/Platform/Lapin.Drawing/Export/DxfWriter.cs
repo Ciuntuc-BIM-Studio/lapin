@@ -163,10 +163,10 @@ public sealed class DxfWriter(double patternScale)
     }
 
     /// <summary>An LWPOLYLINE; <paramref name="bulges"/>, one a vertex, bend its sides into arcs (group 42, written where not 0; forum topic 344).</summary>
-    public void Polyline(IReadOnlyList<Vec2> pts, string layer, bool closed, string? color = null, double? width = null, IReadOnlyList<double>? bulges = null)
+    public void Polyline(IReadOnlyList<Vec2> pts, string layer, bool closed, string? color = null, double? width = null, IReadOnlyList<double>? bulges = null, double[]? dash = null)
     {
         if (pts.Count < 2) return;
-        Head("LWPOLYLINE", layer, color, width);
+        Head("LWPOLYLINE", layer, color, width, dash);
         Target.AddRange(["100", "AcDbPolyline", "90", pts.Count.ToString(CultureInfo.InvariantCulture), "70", closed ? "1" : "0"]);
         for (var i = 0; i < pts.Count; i++)
         {
@@ -229,6 +229,45 @@ public sealed class DxfWriter(double patternScale)
         Ellipse(k.C, p, ratio, e0, e0 + (s1 - s0), layer, color, width, dash);
         static double Norm(double a) { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; }
         static double Deg(double rad) { var d = rad * 180 / Math.PI % 360; return d < 0 ? d + 360 : d; }
+    }
+
+    /// <summary>
+    /// The polylines of a pen all of whose chords are among its segments (a sheet's viewport may have cut some: those stay
+    /// segments, their arcs found by <see cref="Split"/>), and the segments left. A chord matches a segment end for end, either way.
+    /// </summary>
+    public static (List<PenPath> Paths, List<(Vec2 A, Vec2 B)> Left) Paths(IReadOnlyList<(Vec2 A, Vec2 B)> segments, IReadOnlyList<PenPath> paths)
+    {
+        if (paths.Count == 0) return ([], [.. segments]);
+        static (long, long, long, long) Key(Vec2 a, Vec2 b)
+        {
+            var (ka, kb) = ((Math.Round(a.X * 1e6), Math.Round(a.Y * 1e6)), (Math.Round(b.X * 1e6), Math.Round(b.Y * 1e6)));
+            if (ka.CompareTo(kb) > 0) (ka, kb) = (kb, ka);
+            return ((long)ka.Item1, (long)ka.Item2, (long)kb.Item1, (long)kb.Item2);
+        }
+        var index = new Dictionary<(long, long, long, long), List<int>>();
+        for (var i = 0; i < segments.Count; i++)
+        {
+            var k = Key(segments[i].A, segments[i].B);
+            if (!index.TryGetValue(k, out var l)) index[k] = l = [];
+            l.Add(i);
+        }
+        var used = new bool[segments.Count];
+        var found = new List<PenPath>();
+        foreach (var path in paths)
+        {
+            var take = new List<int>();
+            var whole = path.Chords.Count >= 2;
+            for (var c = 0; whole && c + 1 < path.Chords.Count; c++)
+            {
+                if ((path.Chords[c + 1] - path.Chords[c]).Length < 1e-12) continue;
+                var hit = index.TryGetValue(Key(path.Chords[c], path.Chords[c + 1]), out var l) ? l.FirstOrDefault(i => !used[i] && !take.Contains(i), -1) : -1;
+                if (hit < 0) whole = false; else take.Add(hit);
+            }
+            if (!whole || take.Count == 0) continue;
+            foreach (var i in take) used[i] = true;
+            found.Add(path);
+        }
+        return (found, [.. segments.Where((_, i) => !used[i])]);
     }
 
     /// <summary>
@@ -404,8 +443,11 @@ public sealed class DxfWriter(double patternScale)
             if (pen.Stroke != null && pen.Segments.Count > 0)
             {
                 var layer = w.Layer(pen.Layer, pen.Stroke, pen.Width, pen.Dash);
-                // The chords along an exact curve as that curve (a CIRCLE, an ARC, an ELLIPSE); the rest as lines.
-                var (runs, lines) = Split(pen.Segments, pen.Curves);
+                // A drafted polyline whose chords are all still there as one LWPOLYLINE with its bulges (forum topic 344, decision 998);
+                // the chords along an exact curve as that curve (a CIRCLE, an ARC, an ELLIPSE); the rest as lines.
+                var (paths, rest) = Paths(pen.Segments, pen.Paths);
+                foreach (var path in paths) w.Polyline([.. path.Pts.Select(P)], layer, path.Closed, pen.Stroke, pen.Width, [.. path.Bulges.Select(b => -b)], pen.Dash);
+                var (runs, lines) = Split(rest, pen.Curves);
                 foreach (var (k, from, to) in runs) w.Curve(k.Map(P), from, to, layer, pen.Stroke, pen.Width, pen.Dash);
                 foreach (var (a, b) in lines) w.Line(P(a), P(b), layer, pen.Stroke, pen.Width, pen.Dash);
             }

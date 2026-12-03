@@ -6,6 +6,14 @@ export const RO: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Laturi în arc",
   "Drag to bend the arc side": "Trage pentru a curba latura în arc",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Laturi drepte: fiecare punct încheie o linie (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Laturi în arc: fiecare punct încheie un arc tangent la latura dinainte (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Punctul următor [Arc/Închide/Anulează], Enter pentru a termina",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Capătul arcului [Linie/Închide/Anulează], Enter pentru a termina",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Mod arc: fiecare punct încheie un arc tangent la latura dinainte · L înapoi la linii",
+  "A: arc sides · C closes · Enter finishes": "A: laturi în arc · C închide · Enter termină",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Capătul e în spatele tangentei arcului: alege-l în față sau continuă cu o linie (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Cer și peisaj",
   "Sky": "Cer",

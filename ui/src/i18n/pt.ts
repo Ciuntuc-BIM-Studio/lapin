@@ -8,6 +8,14 @@ export const PT: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Lados em arco",
   "Drag to bend the arc side": "Arraste para curvar o lado em arco",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Lados retos: cada ponto termina uma linha (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Lados em arco: cada ponto termina um arco tangente ao lado anterior (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Próximo ponto [Arco/Fechar/Desfazer], Enter para terminar",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Fim do arco [Linha/Fechar/Desfazer], Enter para terminar",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Modo arco: cada ponto termina um arco tangente ao lado anterior · L volta às linhas",
+  "A: arc sides · C closes · Enter finishes": "A: lados em arco · C fecha · Enter termina",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "O ponto final está atrás da tangente do arco: escolha-o à frente ou continue com uma linha (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Céu e paisagem",
   "Sky": "Céu",

@@ -101,6 +101,44 @@ describe('PLINE', () => {
     const shapes = engine.execute.mock.calls.filter(([c]) => c === 'drafting.draw').map(([, a]) => (a as { shapes: unknown[] }).shapes[0]);
     expect(shapes).toEqual([{ type: 'polyline', pts: [[0, 0], [1, 0], [1, 1]], closed: false }]);
   });
+
+  const plines = () => engine.execute.mock.calls.filter(([c]) => c === 'drafting.draw').map(([, a]) => (a as { shapes: { bulges?: number[]; closed?: boolean }[] }).shapes[0]);
+
+  it('A draws arc sides tangent to the side before, L goes back to lines; the bulges go with the polyline (decision 998)', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(1, 0));
+    await submit('A');
+    expect(useCad.getState().plineArc).toBe(true);
+    expect(useCad.getState().step?.prompt).toContain('Arc end point');
+    // Leaving (1, 0) along x, ending at (1, 2): a half circle turning left.
+    await feedPoint(P(1, 2));
+    await submit('L');
+    await feedPoint(P(0, 2));
+    await submit('');
+    const shapes = plines();
+    expect(shapes).toHaveLength(1);
+    expect(shapes[0]).toMatchObject({ type: 'polyline', pts: [[0, 0], [1, 0], [1, 2], [0, 2]], closed: false });
+    expect(shapes[0].bulges?.[0]).toBe(0);
+    expect(shapes[0].bulges?.[1]).toBeCloseTo(1, 12);
+    expect(shapes[0].bulges?.[2]).toBe(0);
+  });
+
+  it('Close in arc mode closes with a tangent arc; a point behind the tangent is refused', async () => {
+    await startCommand('PLINE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(2, 0));
+    await submit('A');
+    // A half circle up to (2, 2), round (2, 1): it arrives heading along −x, so (5, 2) lies behind it.
+    await feedPoint(P(2, 2));
+    await feedPoint(P(5, 2));
+    expect(useCad.getState().history.at(-1)).toContain('behind');
+    await submit('C');
+    const shapes = plines();
+    expect(shapes[0].closed).toBe(true);
+    expect(shapes[0].bulges?.[1]).toBeCloseTo(1, 12);
+    expect(shapes[0].bulges?.[2]).toBeCloseTo(Math.tan(Math.PI / 8), 12);
+  });
 });
 
 describe('typed values and the project\'s unit', () => {

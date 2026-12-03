@@ -8,6 +8,14 @@ export const DE: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Bogenseiten",
   "Drag to bend the arc side": "Ziehen, um die Bogenseite zu krümmen",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Gerade Seiten: jeder Punkt beendet eine Linie (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Bogenseiten: jeder Punkt beendet einen Bogen tangential zur vorigen Seite (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Nächster Punkt [Bogen/Schließen/Zurück], Enter zum Beenden",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Bogenendpunkt [Linie/Schließen/Zurück], Enter zum Beenden",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Bogenmodus: jeder Punkt beendet einen Bogen tangential zur vorigen Seite · L zurück zu Linien",
+  "A: arc sides · C closes · Enter finishes": "A: Bogenseiten · C schließt · Enter beendet",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Der Endpunkt liegt hinter der Bogentangente: wähle ihn davor oder fahre mit einer Linie fort (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel und Landschaft",
   "Sky": "Himmel",

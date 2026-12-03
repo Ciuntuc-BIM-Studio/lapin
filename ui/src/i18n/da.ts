@@ -8,6 +8,14 @@ export const DA: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Buesider",
   "Drag to bend the arc side": "Træk for at bue buesiden",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Lige sider: hvert punkt afslutter en linje (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Buesider: hvert punkt afslutter en bue tangent til siden før (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Næste punkt [Bue/Luk/Fortryd], Enter for at afslutte",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Buens slutpunkt [Linje/Luk/Fortryd], Enter for at afslutte",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Buetilstand: hvert punkt afslutter en bue tangent til siden før · L tilbage til linjer",
+  "A: arc sides · C closes · Enter finishes": "A: buesider · C lukker · Enter afslutter",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Slutpunktet ligger bag buens tangent: vælg det foran, eller fortsæt med en linje (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel og landskab",
   "Sky": "Himmel",

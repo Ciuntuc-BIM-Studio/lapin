@@ -1099,7 +1099,7 @@ public static class Views
                 if (!into.TryGetValue(key, out var pen)) into[key] = pen = new Pen(fillLayer, null, 0, color, null);
                 pen.Loops.AddRange(loops);
             }
-            HashSet<Pen>? curved = mk.Curves.Count > 0 ? [] : null;
+            HashSet<Pen>? curved = mk.Curves.Count > 0 || mk.Paths.Count > 0 ? [] : null;
             foreach (var (la, lb, layer, width, color, dash) in mk.Lines)
             {
                 if (layer == "PICK" || (print && layer == ConstructionLayer)) continue;
@@ -1109,7 +1109,7 @@ public static class Views
                 curved?.Add(pen);
             }
             // The mark's exact curves go with every pen its lines went to: DXF finds which of their chords lie on them.
-            if (curved != null) foreach (var pen in curved) pen.Curves.AddRange(mk.Curves);
+            if (curved != null) foreach (var pen in curved) { pen.Curves.AddRange(mk.Curves); pen.Paths.AddRange(mk.Paths); }
             foreach (var (t, color) in mk.Texts)
             {
                 var key = "TEXT:" + color;
@@ -1299,6 +1299,7 @@ public static class Views
             var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash?.Select(v => v * r.Scale * unit / 1000).ToArray());
             o.Segments.AddRange(p.Segments.Select(s => (place(s.A), place(s.B))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(place)));
+            o.Paths.AddRange(p.Paths.Select(x => x.Map(place)).OfType<PenPath>());
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(place).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = place(t.At), Height = t.Height * r.Scale * unit / 1000, Angle = t.Angle + turn }));
             return o;
@@ -1309,6 +1310,7 @@ public static class Views
             var o = new Pen(p.Layer, p.Stroke, p.Width, p.Fill, p.Dash);
             o.Segments.AddRange(p.Segments.Select(s => (new Vec2(s.A.X, -s.A.Y), new Vec2(s.B.X, -s.B.Y))));
             o.Curves.AddRange(p.Curves.Select(c => c.Map(v => new Vec2(v.X, -v.Y))));
+            o.Paths.AddRange(p.Paths.Select(x => x.Map(v => new Vec2(v.X, -v.Y))).OfType<PenPath>());
             o.Loops.AddRange(p.Loops.Select(l => (IReadOnlyList<Vec2>)l.Select(v => new Vec2(v.X, -v.Y)).ToList()));
             o.Texts.AddRange(p.Texts.Select(t => t with { At = new Vec2(t.At.X, -t.At.Y) }));
             return o;

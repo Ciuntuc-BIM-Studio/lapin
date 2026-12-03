@@ -321,6 +321,9 @@ public static class Drafts
             if (cloud == 0 && CurveOf(shape) is { } curve) mk.Curves.Add(curve);
             // A polyline's arc sides are exact curves too: DXF writes them as arcs (forum topic 344, decision 998).
             if (cloud == 0 && shape is Polyline { HasArcs: true } bent) mk.Curves.AddRange(SideCurves(bent));
+            // And the polyline itself, so DXF writes it as one LWPOLYLINE with its bulges, not lines and arcs (decision 998, stage 2).
+            if (cloud == 0 && shape is Polyline { Pts.Count: >= 2 } whole && Geo.Polylines(whole) is [var chords])
+                mk.Paths.Add(new PenPath(whole.Pts, [.. Enumerable.Range(0, whole.Pts.Count).Select(whole.BulgeOf)], whole.Closed, chords));
             var k = Geo.Keys(shape);
             mk.Snaps.AddRange([.. k.Endpoints, .. k.Midpoints, .. k.Centers, .. k.Quadrants]);
             mk.Shapes.Add(shape.ToJson());

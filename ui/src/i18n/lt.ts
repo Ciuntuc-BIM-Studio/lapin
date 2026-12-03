@@ -16,6 +16,14 @@ export const LT: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Lanko kraštinės",
   "Drag to bend the arc side": "Vilkite, kad išlenktumėte lanko kraštinę",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Tiesios kraštinės: kiekvienas taškas užbaigia liniją (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Lanko kraštinės: kiekvienas taškas užbaigia lanką, liečiantį ankstesnę kraštinę (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Kitas taškas [Lankas/Uždaryti/Atšaukti], Enter – baigti",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Lanko galas [Linija/Uždaryti/Atšaukti], Enter – baigti",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Lanko režimas: kiekvienas taškas užbaigia lanką, liečiantį ankstesnę kraštinę · L – atgal į linijas",
+  "A: arc sides · C closes · Enter finishes": "A: lanko kraštinės · C uždaro · Enter baigia",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Galinis taškas yra už lanko liestinės: pasirinkite jį priekyje arba tęskite linija (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Dangus ir kraštovaizdis",
   "Sky": "Dangus",

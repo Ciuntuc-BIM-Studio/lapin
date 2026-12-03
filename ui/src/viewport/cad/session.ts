@@ -18,7 +18,7 @@ import { ucsOf, useLocation } from '../../app/location';
 import { directionFrom, directionOf, normalizeTurn, rotatedShape, rotationFromReference } from './rotate';
 import { applyOrtho, parseCoordinateInput, parseScalar, pointAlong } from './input';
 import { lengthText, parseLength } from '../../engine/unitsStore';
-import { arcThrough, arcTangent, bounds, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, toJson, type Shape } from './shapes';
+import { arcThrough, arcTangent, bounds, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
 import { mapShape } from '../insetMap';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { liveBegin, liveEnd } from '../liveInput';
@@ -154,12 +154,14 @@ interface CadState {
   offsetFrom: 'axis' | 'face';
   /** Where Trim/Extend elements brings an end on an element boundary: its axis, or its face nearer (or farther from) the part kept. */
   trimFace: 'axis' | 'near' | 'far';
+  /** PLINE draws its next side as an arc going on tangent to the side before (A), or straight (L) (decision 998, stage 2). */
+  plineArc: boolean;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false,
 }));
 
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
@@ -326,15 +328,64 @@ function line(): Step {
   return { prompt: 'First point', want: 'point', point: (a) => { pts.push(a); return from(a); } };
 }
 
+/**
+ * PLINE: points one after another into one polyline. Its sides are straight, or, in arc mode (A, as CAD's PLINE; L back to
+ * lines), arcs going on tangent to the side before (forum topic 344, decision 998, stage 2): each arc only its end point is
+ * picked, and it is stored as the side's bulge. Close (C) closes it (with a tangent arc in arc mode), Undo (U) takes back the
+ * last point, Enter finishes it open.
+ */
 function pline(): Step {
   const pts: Vec2[] = [];
-  const finish = async (closed: boolean) => { if (pts.length >= (closed ? 3 : 2)) await draw([{ type: 'polyline', pts: [...pts], closed }]); return null; };
+  const bulges: number[] = [];
+  useCad.setState({ plineArc: false });
+  const arcMode = () => useCad.getState().plineArc;
+  // The way the polyline runs at its last point: its last side's (an arc's tangent there); with one point, the last line or arc
+  // drawn when the polyline starts at its end, else along x.
+  const heading = (): Vec2 => {
+    const n = pts.length;
+    if (n >= 2) return sideHeading(pts[n - 2], pts[n - 1], bulges[n - 2] ?? 0);
+    const h = useCad.getState().host;
+    const k = h ? continuation(h.viewId) : null;
+    return k && dist(k.p, pts[0]) < 1e-9 ? k.dir : { x: 1, y: 0 };
+  };
+  // The bulge of a side from the last point to `to`: a tangent arc's in arc mode, else none.
+  const bend = (to: Vec2): number | null => (arcMode() ? tangentBulge(pts[pts.length - 1], heading(), to) : 0);
+  const shape = (closed: boolean, more: Vec2[] = [], moreBulges: number[] = []): Shape => {
+    const all = [...bulges, ...moreBulges];
+    return { type: 'polyline', pts: [...pts, ...more], closed, ...(all.some((b) => Math.abs(b) > 1e-12) ? { bulges: [...all, 0].slice(0, pts.length + more.length) } : {}) };
+  };
+  const finish = async (closed: boolean) => {
+    if (closed) {
+      const b = pts.length >= 2 ? bend(pts[0]) : null;
+      const bent = b != null && Math.abs(b) > 1e-12;
+      if (pts.length >= 3 || (pts.length === 2 && (bent || bulges.some((x) => Math.abs(x) > 1e-12)))) {
+        const closing = [...bulges, b ?? 0];
+        await draw([{ type: 'polyline', pts: [...pts], closed: true, ...(closing.some((x) => Math.abs(x) > 1e-12) ? { bulges: closing } : {}) }]);
+      }
+      return null;
+    }
+    if (pts.length >= 2) await draw([shape(false)]);
+    return null;
+  };
+  const mode = (arc: boolean) => () => { useCad.setState({ plineArc: arc }); return next(); };
   const next = (): Step => ({
-    prompt: 'Next point [Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
+    prompt: arcMode() ? 'Arc end point [Line/Close/Undo], Enter to finish' : 'Next point [Arc/Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
+    hint: arcMode() ? 'Arc mode: each point ends an arc tangent to the side before · L back to lines' : 'A: arc sides · C closes · Enter finishes',
     angles: true, ...(pts.length >= 2 ? { angleFrom: pts[pts.length - 2] } : {}),
-    preview: (c) => [{ type: 'polyline', pts: [...pts, c], closed: false }],
-    point: (p) => { pts.push(p); return next(); },
-    keywords: { C: () => finish(true), U: () => { pts.pop(); return pts.length ? next() : pline(); } },
+    preview: (c) => { const b = bend(c); return [shape(false, [c], [b ?? 0])]; },
+    point: (p) => {
+      if (dist(p, pts[pts.length - 1]) < 1e-12) return next();
+      const b = bend(p);
+      if (b == null) { log('The end point lies behind the arc\'s tangent: pick it ahead, or go on with a line (L).'); return next(); }
+      bulges[pts.length - 1] = b;
+      pts.push(p);
+      return next();
+    },
+    keywords: {
+      A: mode(true), ARC: mode(true), L: mode(false), LINE: mode(false),
+      C: () => finish(true), CLOSE: () => finish(true),
+      U: () => { pts.pop(); bulges.length = Math.max(0, pts.length - 1); return pts.length ? next() : pline(); },
+    },
     enter: () => finish(false),
   });
   return { prompt: 'First point', want: 'point', point: (p) => { pts.push(p); return next(); } };

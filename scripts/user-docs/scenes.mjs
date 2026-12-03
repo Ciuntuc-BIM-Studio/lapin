@@ -3166,6 +3166,12 @@ export const scenes = [
       await select(t, id);
       await t.wait(400);
       await t.shot('polyline-arcs', { of: '.plan-svg', pad: 0 });
+      // Stage 2: its bottom left corner filleted, an arc side put in between the two straight sides of the same polyline.
+      await t.cmd('drafting.fillet', { a: id, atA: [4, 0], b: id, atB: [2, 1], radius: 0.6 });
+      await t.until(async () => (await t.nodes()).some((n) => n.id === id && (n.props.shape?.bulges ?? []).filter((b) => Math.abs(b) > 1e-9).length === 2), 'the fillet puts a second arc side into the polyline');
+      await select(t, id);
+      await t.wait(400);
+      await t.shot('polyline-fillet', { of: '.plan-svg', pad: 0 });
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },

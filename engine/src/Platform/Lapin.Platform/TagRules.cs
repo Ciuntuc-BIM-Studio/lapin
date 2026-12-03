@@ -113,6 +113,7 @@ public static class TagRules
         mk.Texts.Clear();
         mk.Fills.Clear();
         mk.Curves.Clear();
+        mk.Paths.Clear();
         mk.Data ??= [];
         mk.Data["off"] = true;
         return mk;

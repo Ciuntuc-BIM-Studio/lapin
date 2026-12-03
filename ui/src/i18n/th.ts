@@ -6,6 +6,14 @@ export const TH: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "ด้านโค้ง",
   "Drag to bend the arc side": "ลากเพื่อดัดด้านโค้ง",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "ด้านตรง: แต่ละจุดจบเส้นตรงหนึ่งเส้น (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "ด้านโค้ง: แต่ละจุดจบส่วนโค้งที่สัมผัสกับด้านก่อนหน้า (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "จุดถัดไป [โค้ง/ปิด/ย้อนกลับ], Enter เพื่อจบ",
+  "Arc end point [Line/Close/Undo], Enter to finish": "จุดปลายส่วนโค้ง [เส้น/ปิด/ย้อนกลับ], Enter เพื่อจบ",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "โหมดส่วนโค้ง: แต่ละจุดจบส่วนโค้งที่สัมผัสกับด้านก่อนหน้า · L กลับไปเป็นเส้นตรง",
+  "A: arc sides · C closes · Enter finishes": "A: ด้านโค้ง · C ปิด · Enter จบ",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "จุดปลายอยู่หลังเส้นสัมผัสของส่วนโค้ง: เลือกจุดด้านหน้า หรือต่อด้วยเส้นตรง (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "ท้องฟ้าและภูมิทัศน์",
   "Sky": "ท้องฟ้า",

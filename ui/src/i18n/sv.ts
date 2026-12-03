@@ -6,6 +6,14 @@ export const SV: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "Bågsidor",
   "Drag to bend the arc side": "Dra för att böja bågsidan",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "Raka sidor: varje punkt avslutar en linje (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "Bågsidor: varje punkt avslutar en båge som tangerar sidan före (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "Nästa punkt [Båge/Stäng/Ångra], Enter för att avsluta",
+  "Arc end point [Line/Close/Undo], Enter to finish": "Bågens slutpunkt [Linje/Stäng/Ångra], Enter för att avsluta",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "Bågläge: varje punkt avslutar en båge som tangerar sidan före · L tillbaka till linjer",
+  "A: arc sides · C closes · Enter finishes": "A: bågsidor · C stänger · Enter avslutar",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "Slutpunkten ligger bakom bågens tangent: välj den framför, eller fortsätt med en linje (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "Himmel och landskap",
   "Sky": "Himmel",

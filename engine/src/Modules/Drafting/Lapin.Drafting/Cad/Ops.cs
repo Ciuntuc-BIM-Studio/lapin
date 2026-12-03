@@ -241,21 +241,21 @@ public static class Ops
                 var pieces = Pieces(ts, 0, 1, T(l.A, l.B, Geo.NearestOnSegment(pick, l.A, l.B).Point));
                 return pieces.Select(x => (Shape)new Line(l.A + (l.B - l.A) * x.From, l.A + (l.B - l.A) * x.To)).ToList();
             }
+            // A polyline's parameter runs over its sides (an arc side by its turn), so a piece of an arc side stays an arc (forum topic 344).
             case Polyline p when !p.Closed:
             {
-                var pts = p.Pts;
-                var ts = Params(others, target, q => PathParam(pts, false, q)).Where(t => t > 1e-9 && t < pts.Count - 1 - 1e-9).ToList();
+                var sides = p.SideCount;
+                var ts = Params(others, target, q => PathParam(p, q)).Where(t => t > 1e-9 && t < sides - 1e-9).ToList();
                 if (ts.Count == 0) return null;
-                var pieces = Pieces(ts, 0, pts.Count - 1, PathParam(pts, false, pick));
-                return pieces.Select(x => (Shape)new Polyline(SubPath(pts, false, x.From, x.To), false)).ToList();
+                var pieces = Pieces(ts, 0, sides, PathParam(p, pick));
+                return pieces.Select(x => (Shape)SubPath(p, x.From, x.To)).ToList();
             }
             case Polyline p:
             {
-                var pts = p.Pts;
-                var n = pts.Count;
-                var ts = Params(others, target, q => PathParam(pts, true, q)).Select(t => t >= n - 1e-9 ? 0 : t).Distinct(new Near()).OrderBy(t => t).ToList();
+                var n = p.Pts.Count;
+                var ts = Params(others, target, q => PathParam(p, q)).Select(t => t >= n - 1e-9 ? 0 : t).Distinct(new Near()).OrderBy(t => t).ToList();
                 if (ts.Count < 2) return null;
-                return CyclicPieces(ts, n, PathParam(pts, true, pick)).Select(x => (Shape)new Polyline(SubPath(pts, true, x.From, x.To), false)).ToList();
+                return CyclicPieces(ts, n, PathParam(p, pick)).Select(x => (Shape)SubPath(p, x.From, x.To)).ToList();
             }
             case Circle c:
             {
@@ -308,39 +308,74 @@ public static class Ops
     static List<double> Params(List<Shape> others, Shape target, Func<Vec2, double> param) =>
         others.SelectMany(o => Geo.Intersect(target, o)).Select(param).Distinct(new Near()).OrderBy(t => t).ToList();
 
-    /// <summary>Where a point lies along a path: the segment's index plus how far along it.</summary>
-    static double PathParam(IReadOnlyList<Vec2> pts, bool closed, Vec2 p)
+    /// <summary>
+    /// Where a point lies along a polyline: the side's index plus how far along it, an arc side by the part of its turn (forum
+    /// topic 344, decision 998), so a piece between two parameters is an arc of the same circle.
+    /// </summary>
+    static double PathParam(Polyline p, Vec2 q)
     {
-        var n = closed ? pts.Count : pts.Count - 1;
         var best = (Dist: double.PositiveInfinity, S: 0.0);
-        for (var i = 0; i < n; i++)
+        for (var i = 0; i < p.SideCount; i++)
         {
-            var (a, b) = (pts[i], pts[(i + 1) % pts.Count]);
-            var (q, dist) = Geo.NearestOnSegment(p, a, b);
-            if (dist < best.Dist - 1e-12) best = (dist, i + T(a, b, q));
+            var (at, dist) = Geo.NearestOnPrim(Geo.SidePrim(p, i), q);
+            if (dist < best.Dist - 1e-12) best = (dist, i + SideFraction(p, i, at));
         }
         return best.S;
     }
 
-    static Vec2 PointAt(IReadOnlyList<Vec2> pts, bool closed, double s)
+    /// <summary>How far along side i a point on it lies, 0 to 1 (of its turn when it is an arc).</summary>
+    static double SideFraction(Polyline p, int i, Vec2 q)
     {
-        var n = pts.Count;
-        var i = Math.Min((int)Math.Floor(s), closed ? n - 1 : n - 2);
-        var t = s - i;
-        var (a, b) = (pts[i % n], pts[(i + 1) % n]);
-        return a + (b - a) * t;
+        var (a, b) = p.Side(i);
+        var bulge = p.BulgeOf(i);
+        if (Math.Abs(bulge) <= Bulge.Straight || (b - a).Length < 1e-15) return Math.Clamp(T(a, b, q), 0, 1);
+        var (c, _, from, sweep) = Bulge.Arc(a, b, bulge);
+        var ang = Math.Atan2(q.Y - c.Y, q.X - c.X);
+        var rel = sweep > 0 ? Geo.NormAngle(ang - from) : Geo.NormAngle(from - ang);
+        var turn = Math.Abs(sweep);
+        if (rel > turn) rel = rel - turn < 2 * Math.PI - rel ? turn : 0;
+        return rel / turn;
     }
 
-    /// <summary>The path from parameter <paramref name="from"/> to <paramref name="to"/> (a loop's parameters may wrap past its count).</summary>
-    static List<Vec2> SubPath(IReadOnlyList<Vec2> pts, bool closed, double from, double to)
+    /// <summary>The point at fraction t of side i (on its arc when it is bent; its ends exactly).</summary>
+    static Vec2 SidePoint(Polyline p, int i, double t)
     {
-        var n = pts.Count;
-        var o = new List<Vec2> { PointAt(pts, closed, closed ? from % n : from) };
-        for (var k = (int)Math.Floor(from) + 1; k < to - 1e-9; k++) o.Add(pts[k % n]);
-        var end = PointAt(pts, closed, closed ? (to >= n ? to - n : to) : to);
-        if (closed && Math.Abs(to - n) < 1e-9) end = pts[0];
-        if ((end - o[^1]).Length > 1e-12) o.Add(end);
-        return o;
+        var (a, b) = p.Side(i);
+        if (t <= 0) return a;
+        if (t >= 1) return b;
+        var bulge = p.BulgeOf(i);
+        if (Math.Abs(bulge) <= Bulge.Straight || (b - a).Length < 1e-15) return a + (b - a) * t;
+        var (c, r, from, sweep) = Bulge.Arc(a, b, bulge);
+        var ang = from + sweep * t;
+        return c + new Vec2(Math.Cos(ang), Math.Sin(ang)) * r;
+    }
+
+    /// <summary>
+    /// The open polyline from parameter <paramref name="from"/> to <paramref name="to"/> (a closed one's may wrap past its count):
+    /// its whole sides, and the parts of the sides it starts and ends in, an arc's part bent by its share of the turn.
+    /// </summary>
+    static Polyline SubPath(Polyline p, double from, double to)
+    {
+        var n = p.SideCount;
+        var pts = new List<Vec2>();
+        var bulges = new List<double>();
+        var s = from;
+        var first = true;
+        while (s < to - 1e-9)
+        {
+            var k = (int)Math.Floor(s + 1e-9);
+            var next = Math.Min(k + 1.0, to);
+            var side = p.Closed ? k % n : Math.Min(k, n - 1);
+            var (t0, t1) = (Math.Max(0, s - k), Math.Min(1, next - k));
+            if (first) { pts.Add(SidePoint(p, side, t0)); first = false; }
+            var bulge = p.BulgeOf(side);
+            bulges.Add(Math.Abs(bulge) <= Bulge.Straight ? 0 : Bulge.Of(Bulge.Turn(bulge) * (t1 - t0)));
+            pts.Add(SidePoint(p, side, t1));
+            s = next;
+        }
+        if (pts.Count == 0) pts.Add(SidePoint(p, Math.Min((int)from, n - 1) % n, from - Math.Floor(from)));
+        bulges.Add(0);
+        return new Polyline(pts, false, bulges);
     }
 
     /// <summary>The intervals between cuts on [lo, hi], without the one holding <paramref name="pick"/>.</summary>
@@ -394,7 +429,29 @@ public static class Ops
             case Polyline p when !p.Closed && p.Pts.Count >= 2:
             {
                 var pts = p.Pts.ToList();
-                if ((pick - pts[^1]).Length <= (pick - pts[0]).Length)
+                var bulges = Enumerable.Range(0, pts.Count).Select(p.BulgeOf).ToList();
+                var atEnd = (pick - pts[^1]).Length <= (pick - pts[0]).Length;
+                var side = atEnd ? p.SideCount - 1 : 0;
+                // An arc side carried on round its circle (forum topic 344): its free end, the way the side runs there.
+                if (Math.Abs(bulges[side]) > Bulge.Straight)
+                {
+                    var (a, b) = p.Side(side);
+                    var (c, r, from, sweep) = Bulge.Arc(a, b, bulges[side]);
+                    var circle = new ArcP(c, r, 0, 0, true);
+                    var dir = Math.Sign(sweep) * (atEnd ? 1 : -1);
+                    var endAngle = atEnd ? from + sweep : from;
+                    var room = 2 * Math.PI - Math.Abs(sweep);
+                    var deltas = others.SelectMany(o => Geo.Prims(o)).SelectMany(pr => Geo.Intersect(circle, pr))
+                        .Select(q => Geo.NormAngle(dir * (Math.Atan2(q.Y - c.Y, q.X - c.X) - endAngle))).Where(x => x > 1e-9 && x < room - 1e-9).ToList();
+                    if (deltas.Count == 0) return null;
+                    var d = deltas.Min();
+                    var to = endAngle + dir * d;
+                    var q = c + new Vec2(Math.Cos(to), Math.Sin(to)) * r;
+                    if (atEnd) pts[^1] = q; else pts[0] = q;
+                    bulges[side] = Bulge.Of(sweep + Math.Sign(sweep) * d);
+                    return new Polyline(pts, false, bulges);
+                }
+                if (atEnd)
                 {
                     if (Hit(pts[^1], pts[^1] - pts[^2]) is not { } h) return null;
                     pts[^1] = h;
@@ -404,7 +461,7 @@ public static class Ops
                     if (Hit(pts[0], pts[0] - pts[1]) is not { } h) return null;
                     pts[0] = h;
                 }
-                return new Polyline(pts, false);
+                return new Polyline(pts, false, p.Bulges);
             }
             // An elliptical arc carried on round its ellipse, as an arc round its circle.
             case Ellipse e when !e.Whole:

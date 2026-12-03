@@ -8,6 +8,14 @@ export const LO: Record<string, string> = {
   // Polylines with arc sides (forum topic 344, decision 998)
   "Arc sides": "ດ້ານໂຄ້ງ",
   "Drag to bend the arc side": "ລາກເພື່ອໂຄ້ງດ້ານໂຄ້ງ",
+  // PLINE arc mode (decision 998, stage 2)
+  "Straight sides: each point ends a line (L)": "ດ້ານຊື່: ແຕ່ລະຈຸດຈົບເສັ້ນຊື່ໜຶ່ງເສັ້ນ (L)",
+  "Arc sides: each point ends an arc tangent to the side before (A)": "ດ້ານໂຄ້ງ: ແຕ່ລະຈຸດຈົບສ່ວນໂຄ້ງທີ່ສຳຜັດກັບດ້ານກ່ອນໜ້າ (A)",
+  "Next point [Arc/Close/Undo], Enter to finish": "ຈຸດຕໍ່ໄປ [ໂຄ້ງ/ປິດ/ຍົກເລີກ], Enter ເພື່ອຈົບ",
+  "Arc end point [Line/Close/Undo], Enter to finish": "ຈຸດປາຍສ່ວນໂຄ້ງ [ເສັ້ນ/ປິດ/ຍົກເລີກ], Enter ເພື່ອຈົບ",
+  "Arc mode: each point ends an arc tangent to the side before · L back to lines": "ໂໝດສ່ວນໂຄ້ງ: ແຕ່ລະຈຸດຈົບສ່ວນໂຄ້ງທີ່ສຳຜັດກັບດ້ານກ່ອນໜ້າ · L ກັບໄປເປັນເສັ້ນຊື່",
+  "A: arc sides · C closes · Enter finishes": "A: ດ້ານໂຄ້ງ · C ປິດ · Enter ຈົບ",
+  "The end point lies behind the arc's tangent: pick it ahead, or go on with a line (L).": "ຈຸດປາຍຢູ່ຫຼັງເສັ້ນສຳຜັດຂອງສ່ວນໂຄ້ງ: ເລືອກຈຸດດ້ານໜ້າ ຫຼື ສືບຕໍ່ດ້ວຍເສັ້ນຊື່ (L).",
   // The sky and landscape of the realistic view (View → Sun and shadows)
   "Sky and landscape": "ທ້ອງຟ້າ ແລະ ພູມສັນຖານ",
   "Sky": "ທ້ອງຟ້າ",
