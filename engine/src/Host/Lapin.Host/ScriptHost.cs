@@ -9,7 +9,7 @@ namespace Lapin.Host;
 
 /// <summary>
 /// Python in Lapin (docs/plan-python-scripting.md, stage 2; decision 489): the user's own CPython (3.11 or newer, found
-/// on this computer or chosen in Preferences → Developer extras), run as a child of the engine with
+/// on this computer or chosen in Preferences → Python), run as a child of the engine with
 /// <c>python -I -B -u</c> and the kernel of the <c>lapinbim</c> package that ships with the app
 /// (<c>lapinbim.kernel</c>). The kernel connects back to this engine over the protocol like any script, so what it does
 /// is ordinary commands; each Run is one step held open on the engine (<c>doc.begin</c>/<c>doc.commit</c>, one undo
@@ -17,7 +17,8 @@ namespace Lapin.Host;
 /// <para>
 /// The host's methods, never a guest's (<see cref="EngineHub"/> refuses them to the network): <c>script.run {code,
 /// name?, console?, python?}</c>, <c>script.stop</c> (an interrupt, then the process killed after
-/// <see cref="KillAfter"/>), <c>script.restart {python?}</c>, <c>script.status {python?, refresh?}</c>, and the user's
+/// <see cref="KillAfter"/>), <c>script.restart {python?}</c>, <c>script.status {python?, refresh?}</c>, <c>script.pythons
+/// {refresh?}</c> (the Pythons on this computer, <see cref="PythonFinder"/>), and the user's
 /// own scripts in <c>&lt;user-dir&gt;/scripts</c>: <c>script.files</c>, <c>script.load {name}</c>, <c>script.save
 /// {name, code}</c>, <c>script.delete {name}</c>, <c>script.reveal {name, editor?}</c> (opened in an external editor).
 /// What the kernel prints and how each run ends go to the computer's own windows as <c>script.output</c> events.
@@ -168,12 +169,12 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             older ??= p;
         }
         return (null, older != null
-            ? $"Python {older.Version} was found ({older.Executable}); Lapin needs Python {Minimum} or newer: install it from python.org, or choose it in Preferences → Developer extras."
-            : $"Python was not found on this computer. Install Python {Minimum} or newer from python.org, or choose it in Preferences → Developer extras.");
+            ? $"Python {older.Version} was found ({older.Executable}); Lapin needs Python {Minimum} or newer: install it from python.org, or choose it in Preferences → Python."
+            : $"Python was not found on this computer. Install Python {Minimum} or newer from python.org, or choose it in Preferences → Python.");
     }
 
     /// <summary>Its version and where it is, asked of it (five seconds at most); null when it does not start or answer.</summary>
-    static PythonFound? Probe(string cmd, string[] args)
+    internal static PythonFound? Probe(string cmd, string[] args)
     {
         try
         {
@@ -209,6 +210,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             case "script.stop": return await Stop();
             case "script.restart": await Kill(null); return await Status((string?)p["python"], refresh: true);
             case "script.files": return Files();
+            // Preferences → Python: the Pythons on this computer, each with its version (PythonFinder).
+            case "script.pythons": return await PythonFinder.List(userDir, p["refresh"] is JsonValue pr && pr.TryGetValue<bool>(out var rf) && rf);
             case "script.load":
             {
                 var path = PathOf(p);
@@ -382,6 +385,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
         if (ScriptsDir is { } dir) { Directory.CreateDirectory(dir); psi.WorkingDirectory = dir; }
         var proc = Process.Start(psi) ?? throw new CommandException($"Python ({python.Executable}) did not start.");
         _proc = proc;
+        // Listed in Preferences → Python from now on, whatever the preference becomes (a venv named once).
+        PythonFinder.Remember(userDir, python.Executable);
         _ = Task.Run(() => Pump(proc, proc.StandardOutput, err: false));
         _ = Task.Run(() => Pump(proc, proc.StandardError, err: true));
     }

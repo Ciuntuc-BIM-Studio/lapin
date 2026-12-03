@@ -179,6 +179,8 @@ public sealed class CoreModule : ILapinModule
         ViewStyles.Register(r);
         Coordination.VoidDrawings.Register(r);
         ElementFaces.Register(r);
+        // Elements' bodies as exact planar faces, for programs working on solids (topologicpy; docs/python.md).
+        ElementBodies.Register(r);
         Profiles.Register(r);
         ProfileLibraries.ProfileLibraryCommands.Register(r);
         Dependencies.Register(r);

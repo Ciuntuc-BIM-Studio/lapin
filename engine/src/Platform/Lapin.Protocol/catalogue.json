@@ -1160,6 +1160,7 @@
     {"name":"drawing.rules","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"element.attachPreview","module":"core","args":[{"name":"end","type":"str"},{"name":"targets","type":"list"},{"name":"level","type":"dict"},{"name":"offset","type":"float"},{"name":"mode","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"element.attachments","module":"core","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"element.bodies","module":"core","args":[{"name":"layers"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"element.features","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"element.frame","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"element.hatchOriginAt","module":"core","args":[{"name":"point","type":"list"},{"name":"id","type":"str"},{"name":"view","type":"str"}]},
