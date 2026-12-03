@@ -8210,6 +8210,8 @@ export const PL: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Nie udało się narysować widoku: zamknij widok Render i spróbuj ponownie.",
   "The panorama could not be made.": "Nie udało się wykonać panoramy.",
   "The video could not be made.": "Nie udało się wykonać wideo.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Brak (pusty arkusz)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

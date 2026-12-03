@@ -8263,6 +8263,8 @@ export const LO: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "ແຕ້ມມຸມມອງບໍ່ໄດ້: ປິດມຸມມອງເຣັນເດີ ແລ້ວລອງໃໝ່.",
   "The panorama could not be made.": "ສ້າງພາໂນຣາມາບໍ່ໄດ້.",
   "The video could not be made.": "ສ້າງວິດີໂອບໍ່ໄດ້.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "ບໍ່ມີ (ແຜ່ນເປົ່າ)",
 };
 
 /** Phrases with a number or a name in them. */

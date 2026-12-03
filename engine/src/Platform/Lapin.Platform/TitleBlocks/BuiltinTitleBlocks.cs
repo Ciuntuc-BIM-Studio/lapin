@@ -13,6 +13,13 @@ public static class BuiltinTitleBlocks
     public const string Prefix = "builtin:";
     public const string Standard = Prefix + "standard", Cartus = Prefix + "cartus", Iso7200 = Prefix + "iso7200";
 
+    /// <summary>
+    /// No title block (decision 993, forum topic 346): the blank paper, no frame, no block, no revision table, for a sheet the user
+    /// frames and titles with what they draw on it. Kept on the sheet as its <c>titleBlockId</c>, so it differs from inheriting the
+    /// project's default; not listed among the title blocks (there is nothing to see or copy), and not one to duplicate.
+    /// </summary>
+    public const string None = Prefix + "none", NoneName = "None (blank sheet)";
+
     public static readonly (string Id, string Name, string Description)[] All =
     [
         (Standard, "Lapin standard", "180 × 50 mm: project, sheet, revision and status, number, scale, date, drawn and checked by; the revision table above."),
@@ -22,7 +29,7 @@ public static class BuiltinTitleBlocks
 
     public static bool Is(string? id) => id != null && id.StartsWith(Prefix, StringComparison.Ordinal);
 
-    public static string? NameOf(string id) => All.FirstOrDefault(b => b.Id == id).Name;
+    public static string? NameOf(string id) => id == None ? NoneName : All.FirstOrDefault(b => b.Id == id).Name;
 
     /// <summary>A built-in's template, a new copy each call; null when there is no such built-in.</summary>
     public static TitleBlockTemplate? Template(string id) => id switch
@@ -30,8 +37,12 @@ public static class BuiltinTitleBlocks
         Standard => StandardItems(),
         Cartus => CartusItems(),
         Iso7200 => IsoItems(),
+        None => Blank(),
         _ => null,
     };
+
+    /// <summary>The blank sheet: an empty box in the corner, the frame's margins kept (where views are placed) but the frame not drawn, no revision table.</summary>
+    static TitleBlockTemplate Blank() => new(0, 0, "bottomRight", new TitleBlockFrame(Show: false), "none", []);
 
     /// <summary>Lapin standard as items: the layout <see cref="Sheets.Compose"/> draws (180 × 50, y up from the block's bottom).</summary>
     static TitleBlockTemplate StandardItems()

@@ -392,4 +392,49 @@ public sealed class TitleBlockTests : IDisposable
         // No table above the block: the template has its own.
         Assert.DoesNotContain("REV", texts);
     }
+    [Fact]
+    public void A_blank_sheet_draws_no_frame_no_title_block_and_prints_what_is_drawn_on_its_paper()
+    {
+        // Forum topic 346, decision 993: None (blank sheet), kept on the sheet so it differs from inheriting the project's default.
+        var f = F();
+        f.Wall(0, 0, 8, 0);
+        var s = Sheet(f);
+        var inherits = Sheet(f, name: "Sections");
+        f.Run("titleBlock.setDefault", new JsonObject { ["id"] = BuiltinTitleBlocks.Cartus });
+        f.Run("sheet.titleBlock", new JsonObject { ["id"] = s, ["fields"] = new JsonObject { ["revision"] = "P01" } });
+        f.Run("sheet.addViewport", new JsonObject { ["id"] = s, ["viewId"] = "plan:" + f.Storey, ["x"] = 380, ["y"] = 260 });
+        f.Run("sheet.setTitleBlock", new JsonObject { ["id"] = s, ["titleBlockId"] = BuiltinTitleBlocks.None });
+        var sheet = f.Model.Get(s)!;
+        Assert.Equal(BuiltinTitleBlocks.None, sheet.Str(TitleBlocks.SheetKey));
+        Assert.Equal(BuiltinTitleBlocks.None, TitleBlocks.AssignedId(f.Model, sheet));
+        Assert.Equal("None (blank sheet)", TitleBlocks.NameOf(f.Model, BuiltinTitleBlocks.None));
+        Assert.Equal(BuiltinTitleBlocks.Cartus, TitleBlocks.AssignedId(f.Model, f.Model.Get(inherits)!));
+        // No frame, no block, no revision table: only the view and its title.
+        var pens = Sheets.Compose(f.Session.Reader, sheet).Pens;
+        Assert.DoesNotContain(pens, p => p.Layer == "FRAME" || p.Block != null);
+        Assert.DoesNotContain(pens.SelectMany(p => p.Texts), t => t.Text is "P01" or "Proiect nr." or "REV");
+        Assert.Contains(pens, p => p.Viewport != null);
+        // A view in the corner where a block would sit is fine: there is none to sit over.
+        var placed = Sheets.Place(f.Session.Reader, sheet).Single();
+        Assert.DoesNotContain("titleBlock", Sheets.Problems(f.Model, sheet, placed));
+        Assert.Contains("titleBlock", Sheets.Problems(sheet, placed));
+        // The user's own frame drawn on the paper prints, in the PDF too.
+        f.Run("drafting.draw", new JsonObject { ["viewId"] = PaperViews.IdOf(s), ["shape"] = new JsonObject
+        {
+            ["type"] = "polyline", ["closed"] = true,
+            ["pts"] = new JsonArray(new JsonArray(0.005, 0.005), new JsonArray(0.415, 0.005), new JsonArray(0.415, 0.292), new JsonArray(0.005, 0.292)),
+        } });
+        Assert.Contains(Sheets.Compose(f.Session.Reader, f.Model.Get(s)!).Pens.SelectMany(p => p.Segments), sg => Math.Abs(sg.A.X - 5) < 1e-6 && Math.Abs(sg.A.Y - 292) < 1e-6);
+        Assert.NotEmpty(Sheets.Pdf(f.Session.Reader, [f.Model.Get(s)!]));
+        // One undo step brings the inherited default back; nothing to duplicate; a new sheet may start blank.
+        f.Session.Undo();
+        f.Session.Undo();
+        Assert.Null(f.Model.Get(s)!.Str(TitleBlocks.SheetKey));
+        Assert.Equal(BuiltinTitleBlocks.Cartus, TitleBlocks.AssignedId(f.Model, f.Model.Get(s)!));
+        Assert.Throws<CommandException>(() => f.Run("titleBlock.create", new JsonObject { ["from"] = BuiltinTitleBlocks.None }));
+        Assert.DoesNotContain((f.Session.Query("titleBlock.list", [])!["items"] as JsonArray)!, x => (string?)x!["id"] == BuiltinTitleBlocks.None);
+        var blank = (string)f.Run("sheet.create", new JsonObject { ["name"] = "Sketch", ["paper"] = "A3", ["titleBlockId"] = BuiltinTitleBlocks.None })!["id"]!;
+        Assert.DoesNotContain(Sheets.Compose(f.Session.Reader, f.Model.Get(blank)!).Pens, p => p.Layer == "FRAME");
+        Assert.Throws<CommandException>(() => f.Run("sheet.create", new JsonObject { ["name"] = "X", ["titleBlockId"] = "nothing" }));
+    }
 }

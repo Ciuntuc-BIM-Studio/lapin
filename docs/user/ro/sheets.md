@@ -66,6 +66,8 @@ Planșele, PDF-ul lor, Tipărirea și emiterea îl desenează cu valorile fiecă
 
 ![Planșa cu cartușul ei](shots/sheet-title-block.webp)
 
+**Planșă goală.** Ca să-ți desenezi singur chenarul și cartușul pe o planșă, în loc să folosești unul, alege **Niciunul (planșă goală)** la **Cartuș** în proprietățile planșei. Planșa e atunci doar hârtia ei: fără chenar, fără cartuș și fără tabel de revizii, la fel pe ecran, în PDF, la Tipărire și în DXF, iar o vedere poate sta oriunde pe ea. Apasă **Adnotări** în bara planșei ca să desenezi pe hârtie chenarul, cartușul și textele lui, cu câmpuri vii cu tot (`{sheet.number}`, `{project.name}`). **Implicit al proiectului** îi redă planșei cartușul proiectului; o planșă care nu și-a ales niciodată unul rămâne pe cel implicit, ca până acum.
+
 În aplicația desktop, **Cartușe** are și un bloc **Folderele firmei**: fișierele `.lapintitleblock` din folderele firmei, un clic adăugând un cartuș în proiect, iar **Salvează în folderul firmei…** scriind cartușul ales într-un folder care poate fi scris, ca toate proiectele biroului să pornească din aceleași cartușe.
 
 ![Cartușe: fișierul din folderul firmei](shots/title-blocks-firm-folder.webp)

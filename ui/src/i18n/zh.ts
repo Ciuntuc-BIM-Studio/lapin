@@ -8202,6 +8202,8 @@ export const ZH: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "无法绘制视图：请关闭“渲染”视图后重试。",
   "The panorama could not be made.": "无法生成全景。",
   "The video could not be made.": "无法生成视频。",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "无(空白图纸)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

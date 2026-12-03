@@ -8210,6 +8210,8 @@ export const ES: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "No se pudo dibujar la vista: cierra la vista Render e inténtalo de nuevo.",
   "The panorama could not be made.": "No se pudo hacer el panorama.",
   "The video could not be made.": "No se pudo hacer el vídeo.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Ninguno (hoja en blanco)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

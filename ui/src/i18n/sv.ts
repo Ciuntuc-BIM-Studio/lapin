@@ -14336,6 +14336,8 @@ export const SV: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Vyn kunde inte ritas: stäng Render-vyn och försök igen.",
   "The panorama could not be made.": "Panoramat kunde inte göras.",
   "The video could not be made.": "Videon kunde inte göras.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Inget (tomt blad)",
 };
 
 /** Phrases with a number or a name in them. */

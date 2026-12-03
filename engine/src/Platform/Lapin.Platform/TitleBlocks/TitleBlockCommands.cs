@@ -200,6 +200,7 @@ public static partial class TitleBlocks
             string name;
             if ((string?)a["from"] is { Length: > 0 } from)
             {
+                if (from == BuiltinTitleBlocks.None) throw new CommandException("A blank sheet has no title block to copy: start a new one.");
                 t = TemplateById(ctx.Model, from) ?? throw new CommandException("There is no such title block to copy.");
                 name = (string?)a["name"] is { Length: > 0 } n0 ? n0 : NameOf(ctx.Model, from) + " copy";
             }
@@ -268,7 +269,7 @@ public static partial class TitleBlocks
             return null;
         });
 
-        // A sheet's own title block; none (null or empty): the project's default.
+        // A sheet's own title block; none (null or empty): the project's default; builtin:none: no title block at all, a blank sheet (decision 993).
         r.Command("sheet.setTitleBlock", "Sheet title block", (ctx, a) =>
         {
             var ids = a["ids"] is JsonArray arr ? arr.Select(x => (string?)x).OfType<string>().ToList() : [(string?)a["id"] ?? ""];

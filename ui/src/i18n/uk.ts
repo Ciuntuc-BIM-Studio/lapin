@@ -14314,6 +14314,8 @@ export const UK: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Вигляд не вдалося намалювати: закрийте вигляд Рендер і спробуйте знову.",
   "The panorama could not be made.": "Не вдалося створити панораму.",
   "The video could not be made.": "Не вдалося створити відео.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Немає (порожній аркуш)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

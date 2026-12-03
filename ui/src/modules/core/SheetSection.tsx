@@ -2,6 +2,7 @@
  * A sheet in the inspector: its discipline (the browser's set it sits in), its title block (the project's default or one of
  * its own, decision 340) and its title block fields: the usual ones, then every other {sheet.*} field its title block uses
  * (forum 90), each empty one showing greyed what prints instead (the project information's, the project's name, today's date).
+ * None (blank sheet) draws the paper with no frame and no title block (decision 993, forum topic 346): the user draws their own.
  */
 
 import { useEffect, useState } from 'react';
@@ -10,7 +11,7 @@ import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { t as tr } from '../../i18n';
 import { DisciplinePicker } from './DisciplinePicker';
-import { listTitleBlocks, setSheetTitleBlock, type TbList } from './titleBlocks/titleBlocks';
+import { BLANK, listTitleBlocks, setSheetTitleBlock, type TbList } from './titleBlocks/titleBlocks';
 import { titleBlocksDialog } from './titleBlocks/TitleBlocksDialog';
 import { VIEW_LEVEL_MODES, viewDatumPatch } from '../../shell/levelDatum';
 
@@ -43,10 +44,11 @@ export function SheetSection({ node }: { node: NodeDto }) {
       <dd className="row">
         <select value={own} disabled={!node.editable} data-field="sheet-title-block" onChange={(e) => void setSheetTitleBlock(node.id, e.target.value || null)}>
           <option value="">{`${tr('Project default')} (${def?.name ?? 'Lapin standard'})`}</option>
-          {(blocks?.items ?? []).map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
+          <option value={BLANK}>None (blank sheet)</option>
+          {(blocks?.items ?? []).filter((b) => b.id !== BLANK).map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
         </select>
         <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
-          onClick={() => { titleBlocksDialog.open = own || blocks?.default || null; useUi.setState({ dialog: 'titleBlocks' }); }}>…</button>
+          onClick={() => { titleBlocksDialog.open = (own !== BLANK && own) || blocks?.default || null; useUi.setState({ dialog: 'titleBlocks' }); }}>…</button>
       </dd>
       <dt title="How every view placed on the sheet writes its levels: each view keeps it, and may change it again">Levels in its views</dt>
       <dd>

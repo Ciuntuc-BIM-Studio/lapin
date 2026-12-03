@@ -14304,6 +14304,8 @@ export const LT: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Vaizdo nepavyko nupiešti: uždarykite Atvaizdavimo vaizdą ir bandykite dar kartą.",
   "The panorama could not be made.": "Panoramos nepavyko sukurti.",
   "The video could not be made.": "Vaizdo įrašo nepavyko sukurti.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Jokio (tuščias lapas)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

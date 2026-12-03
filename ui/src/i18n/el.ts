@@ -14329,6 +14329,8 @@ export const EL: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Η προβολή δεν μπόρεσε να σχεδιαστεί: κλείσε την προβολή Απόδοση και δοκίμασε ξανά.",
   "The panorama could not be made.": "Το πανόραμα δεν μπόρεσε να δημιουργηθεί.",
   "The video could not be made.": "Το βίντεο δεν μπόρεσε να δημιουργηθεί.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Κανένα (κενό φύλλο)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

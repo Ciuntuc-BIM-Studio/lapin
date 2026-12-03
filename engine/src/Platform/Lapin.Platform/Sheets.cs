@@ -407,7 +407,8 @@ public static class Sheets
         var (bx0, by0, bx1, by1) = l.Block;
         var o = new List<string>();
         if (p.X0 < fx0 - 0.5 || p.Y0 < fy0 - 0.5 || p.X1 > fx1 + 0.5 || p.Y1 > fy1 + 0.5) o.Add("outside");
-        if (p.X1 > bx0 + 0.5 && p.X0 < bx1 - 0.5 && p.Y1 > by0 + 0.5 && p.Y0 < by1 - 0.5) o.Add("titleBlock");
+        // A blank sheet's block has no area (decision 993): nothing to sit over.
+        if (bx1 > bx0 && by1 > by0 && p.X1 > bx0 + 0.5 && p.X0 < bx1 - 0.5 && p.Y1 > by0 + 0.5 && p.Y0 < by1 - 0.5) o.Add("titleBlock");
         return o;
     }
 
@@ -722,6 +723,9 @@ public static class Sheets
             });
             if ((string?)a["discipline"] is { Length: > 0 } discipline) sheet.Attrs["discipline"] = discipline;
             if (paper == Custom) CustomSize(sheet.Attrs, a);
+            // With {titleBlockId}: its own title block from the start, builtin:none a blank sheet (decision 993); none: the project's default.
+            if ((string?)a["titleBlockId"] is { Length: > 0 } tbId)
+                sheet.Attrs[TitleBlocks.SheetKey] = TitleBlocks.TemplateById(ctx.Model, tbId) != null ? tbId : throw new CommandException("There is no such title block.");
             ctx.Add(sheet);
             // With {viewId}: the view placed on the new sheet in the same step (Place on sheet… → New sheet, forum topic 207), one undo.
             if ((string?)a["viewId"] is { Length: > 0 })

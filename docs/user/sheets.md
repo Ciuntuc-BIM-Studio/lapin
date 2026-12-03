@@ -66,6 +66,8 @@ The sheets, their PDF, Print and the issue draw it with each sheet's values. In 
 
 ![The sheet with its own title block](shots/sheet-title-block.webp)
 
+**A blank sheet.** To draw your own frame and title block on a sheet rather than use one, choose **None (blank sheet)** under **Title block** in the sheet's properties. The sheet is then only its paper: no frame, no title block and no revision table, on screen, in the PDF, in Print and in DXF alike, and a view may go anywhere on it. Click **Annotate** in the sheet's bar to draw the frame, the block and its texts on the paper, live fields included (`{sheet.number}`, `{project.name}`). **Project default** gives the sheet back the project's title block; a sheet that never chose stays on the default, as before.
+
 In the desktop app, **Title blocks** also has a **Firm folders** block: the `.lapintitleblock` files in your firm's folders, one click adding a block to the project, and **Save to firm folder…** writing the chosen block into a writable folder, so every drawing office project starts from the same blocks.
 
 ![Title blocks: the firm folder's file](shots/title-blocks-firm-folder.webp)

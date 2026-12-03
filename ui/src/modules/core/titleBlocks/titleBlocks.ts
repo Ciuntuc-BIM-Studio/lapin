@@ -8,6 +8,8 @@ export interface TbList { items: { id: string; name: string; builtin: boolean; d
 export interface TbFields { sheetId: string | null; fields: TbField[]; textStyles: { id: string; name: string; height: number; bold: boolean; italic: boolean; font: string }[]; patterns: string[] }
 
 export const STANDARD = 'builtin:standard';
+/** No title block: the blank paper, no frame (decision 993), kept on the sheet apart from inheriting the project's default. */
+export const BLANK = 'builtin:none';
 
 export const listTitleBlocks = () => query<TbList>('titleBlock.list').then((r) => r ?? { items: [], default: STANDARD });
 export const getTitleBlock = (id: string) => query<{ id: string; name: string; builtin: boolean; template: TbTemplate }>('titleBlock.get', { id })

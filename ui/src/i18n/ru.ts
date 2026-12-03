@@ -14314,6 +14314,8 @@ export const RU: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Вид не удалось нарисовать: закройте вид Рендер и попробуйте снова.",
   "The panorama could not be made.": "Не удалось создать панораму.",
   "The video could not be made.": "Не удалось создать видео.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Нет (пустой лист)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

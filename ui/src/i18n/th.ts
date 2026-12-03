@@ -14336,6 +14336,8 @@ export const TH: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "วาดมุมมองไม่ได้ ปิดมุมมองเรนเดอร์แล้วลองอีกครั้ง.",
   "The panorama could not be made.": "สร้างพาโนรามาไม่ได้.",
   "The video could not be made.": "สร้างวิดีโอไม่ได้.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "ไม่มี (แผ่นเปล่า)",
 };
 
 /** Phrases with a number or a name in them. */

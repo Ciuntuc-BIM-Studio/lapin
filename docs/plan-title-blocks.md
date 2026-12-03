@@ -65,6 +65,11 @@ An entity of the project (not exported to IFC), named, holding its template:
 
 - The project's default (`titleBlock` on the IfcProject; none: Lapin standard) and each sheet's own (`titleBlockId` on the
   sheet; none: the project's). Sheet properties: Title block; Manage → Title blocks…: Set as project default.
+- None (blank sheet), decision 993 (forum topic 346): the sheet keeps `titleBlockId: "builtin:none"`, a built-in template with
+  no items, no frame drawn (its margins kept, where views are placed) and no revision table, so the sheet is only its paper
+  on screen, in the PDF, Print and DXF, and the user draws their own frame and block on it (Annotate). It differs from
+  inheriting (no `titleBlockId`); not listed among the title blocks, and not one to duplicate. `sheet.create` takes a
+  `titleBlockId` too, so a new sheet may start blank in one step.
 - The sheet, its PDF, Print, DXF and the issue draw it; the views' warnings ("over the title block") and a schedule's page
   size use the template's box and frame. The revision table goes where the template puts it (`revisions` item), else above
   the block as before (`revisions: "above"`), or nowhere (`"none"`).

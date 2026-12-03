@@ -8205,6 +8205,8 @@ export const DA: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Visningen kunne ikke tegnes: luk Render-visningen og prøv igen.",
   "The panorama could not be made.": "Panoramaet kunne ikke laves.",
   "The video could not be made.": "Videoen kunne ikke laves.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Ingen (tomt ark)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

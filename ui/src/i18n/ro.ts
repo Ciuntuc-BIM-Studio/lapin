@@ -8164,6 +8164,8 @@ export const RO: Record<string, string> = {
   "The view could not be drawn: close the Render view and try again.": "Vederea nu a putut fi desenată: închide vederea Randare și încearcă din nou.",
   "The panorama could not be made.": "Panorama nu a putut fi făcută.",
   "The video could not be made.": "Video-ul nu a putut fi făcut.",
+  // A sheet with no title block (decision 993, forum topic 346).
+  "None (blank sheet)": "Niciunul (planșă goală)",
 };
 
 /** Phrases with a number or a name in them. */
