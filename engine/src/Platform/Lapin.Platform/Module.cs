@@ -384,6 +384,8 @@ public interface IQueryContext
     Cde.References.IReferenceFiles? ReferenceFiles => null;
     /// <summary>What this copy keeps apart from the model and its commits (a connector's link: <see cref="ICopyState"/>); null where there is no session.</summary>
     ICopyState? CopyState => null;
+    /// <summary>What writes the project's render links' files (docs/plan-render-bridge.md R2): the desktop's; null in the browser and where there is no host.</summary>
+    IRenderLinkWriter? RenderLinks => null;
     /// <summary>Something that went wrong beside a call that still went through (a module that could not draw on a sheet), for the reply to tell (<see cref="Session.TakeWarnings"/>).</summary>
     void Warn(string message) { }
 }

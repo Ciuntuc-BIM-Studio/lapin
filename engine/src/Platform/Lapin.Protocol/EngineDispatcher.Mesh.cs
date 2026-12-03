@@ -41,6 +41,10 @@ public sealed partial class EngineDispatcher
         return (delivered, null);
     }
 
+    /// <summary>The render links' writer (docs/plan-render-bridge.md R2): Lapin.Mesh's, made only off the browser.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static IRenderLinkWriter NewRenderWriter(Session session) => new Lapin.Mesh.RenderLinkWriter(session);
+
     /// <summary>The 3D formats (docs/plan-render-bridge.md R4): Lapin's own in their order, then those the product's modules registered.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     (object? Result, Diff? Diff) MeshFormats() => (Lapin.Mesh.MeshFormats.ToJson(session.Catalog), null);

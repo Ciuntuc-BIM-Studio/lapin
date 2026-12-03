@@ -566,6 +566,15 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <summary>The session's copy state (a connector's link, docs/plan-archicad.md A2) kept with the project's history, through <paramref name="files"/>.</summary>
     readonly Lapin.Platform.ICopyState _copyState = session.CopyState = files.CopyStateOf(session);
 
+    /// <summary>
+    /// What writes the render links' files (docs/plan-render-bridge.md R2): this dispatcher's, the session's too; none in the browser,
+    /// which has no files (its commands say so). The host sets how its background work runs and where its states go.
+    /// </summary>
+    readonly IRenderLinkWriter? _render = session.RenderLinks = OperatingSystem.IsBrowser() ? null : NewRenderWriter(session);
+
+    /// <summary>The render links' writer (null in the browser): the host sets its <see cref="IRenderLinkWriter.Between"/> and <see cref="IRenderLinkWriter.Told"/>.</summary>
+    public IRenderLinkWriter? RenderLinks => _render;
+
     /// <summary>Frames written by the generated contracts alone, as a trimmed engine writes them (for tests).</summary>
     public bool ContractsOnly { get; init; }
 
@@ -868,17 +877,19 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// (<c>markRules.renumber</c>, decision 737), and receiving from Speckle (<c>speckle.receive</c>, docs/plan-speckle.md, S2:
     /// it downloads with the host's account), and renumbering the material keys (<c>material.renumberKeys</c>, forum topic 255: it
     /// changes the keys other people's sheets show), and deleting a reference document outright (<c>references.delete</c>,
-    /// docs/plan-cde-references.md §3.4: an owner's; a guest withdraws or supersedes one instead).
+    /// docs/plan-cde-references.md §3.4: an owner's; a guest withdraws or supersedes one instead), and the render links
+    /// (<c>render.*</c>, docs/plan-render-bridge.md R2: each names a file on the host's disk and writes it there).
     /// </summary>
-    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete"];
+    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete", "render."];
 
     /// <summary>
     /// The namespaces of queries no guest asks: a project's graphs (their evaluation runs the host's commands on a copy of the
     /// model), the Speckle connector's (docs/plan-speckle.md): its account is the host's, signed in with the host's token, and
     /// the scan of the project folder for reference documents (<c>references.scan</c>): it reads the host's disk. The other
     /// <c>references.*</c> queries (list, get, file, text, suggest, checklist, folders, types) are open to every guest through <c>doc.query</c>.
+    /// The render links (<c>render.links</c>): their paths are the host's disk's, and their state what the host's renderer reads.
     /// </summary>
-    public static readonly string[] HostOnlyQueries = ["graphs.", "speckle.", "archicad.", "references.scan"];
+    public static readonly string[] HostOnlyQueries = ["graphs.", "speckle.", "archicad.", "references.scan", "render."];
 
     /// <summary>
     /// Whether a call names a query or command a module keeps to the host (<see cref="IModuleRegistry.HostOnly"/>, decision 952: an
@@ -982,7 +993,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         // A script's step open: the project is not saved half way through it (a rollback would leave the file ahead of the model).
         if (method is "project.save" or "project.saveBytes" or "project.saveVersion" or "project.updateVersion") session.RefuseDuringStep(ownerToo: true);
         // Another project: a file surveyed for this one (its bytes, its index) is not kept for it.
-        if (method is "project.new" or "project.newFromTemplate" or "project.open" or "project.openBytes" or "recovery.restore") { _surveyed = null; _fragSurveyed = null; _bosSurveyed = null; _ids = null; }
+        if (method is "project.new" or "project.newFromTemplate" or "project.open" or "project.openBytes" or "recovery.restore") { _surveyed = null; _fragSurveyed = null; _bosSurveyed = null; _ids = null; _render?.Reset(); }
+        // What the render links' last writes left goes into the file with the project (this copy's state, never the model).
+        if (method is "project.save" or "project.saveBytes" or "project.saveVersion" or "project.updateVersion") _render?.Flush();
         // A file written where asked (the desktop's save dialog), else handed back to download (a browser): as a buffer of the reply's
         // frame when the caller asks for it so (`binary`, the interface does), else as base64, which JSON caps (report #156).
         JsonObject Deliver(ArraySegment<byte> bytes, string name)
@@ -1160,7 +1173,13 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 var diff = files.Open(session, PathParam());
                 return (new JsonObject { ["notes"] = new JsonArray(files.LastNotes.Select(n => (JsonNode)n).ToArray()), ["page"] = files.LastPage, ["absent"] = new JsonArray([.. session.AbsentModules().Select(x => (JsonNode)x)]), ["absentExtensions"] = ProjectPackage.AbsentExtensions(session) }, diff);
             }
-            case "project.save": return (null, files.Save(session, (string?)p["path"] is { } savePath ? HostFiles.Check(savePath) : null));
+            case "project.save":
+            {
+                var saved = files.Save(session, (string?)p["path"] is { } savePath ? HostFiles.Check(savePath) : null);
+                // Saved: the live render links' files written again, in the background (docs/plan-render-bridge.md R2), never per command.
+                _render?.Saved();
+                return (null, saved);
+            }
             case "project.openBytes":
             {
                 // A project from its bytes (a host without files: the browser), base64 in `data`.

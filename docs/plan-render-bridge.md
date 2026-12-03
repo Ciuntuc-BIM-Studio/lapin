@@ -1,6 +1,6 @@
 # Plan: legătura cu Twinmotion și D5 Render (propus, decizia 1009)
 
-Stare: **propus, nimic făcut** (03.12.2026); răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
+Stare: **în lucru** (03.12.2026): R1, R4 și R2 (motorul) făcute, R3 (interfața) și extensia FBX rămân; răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
 
 ## 1. Ținta
 
@@ -67,6 +67,28 @@ Twinmotion citește luminile din GLB (documentația lui); camerele sunt de verif
 - Originea implicită: punctul de bază, ca modelul să nu fugă când se mută punctul de survey.
 - În browser: nu există fișier viu (fără sistem de fișiere), doar descărcarea simplă.
 
+**Făcut în motor (03.12.2026).** Legătura e o resursă a proiectului, clasa `LapinRenderLink` (`RenderLinks.cs`, în nucleu; `Kind: "resource"`, fără geometrie, deci nu intră în exportul IFC; nu intră nici în șabloane). Ce ține: `target` (`twinmotion`, `d5`, `other`), `format` (`glb` implicit; pentru D5 `fbx`, al extensiei), `path` (absolută, fixă cât trăiește legătura), `viewId`, `phase`, `origin` (`base` implicit), `lights`, `cameras` (implicit da), `sun`, `sunDate`, `sunHour`, `flat`, `live` (implicit da) și `materialNames`, numele luate în fișier la cerere („Rename in renderer too”). Ce rămâne de la fiecare scriere (numele de materiale scrise prima dată, numele și părintele fiecărui nod, hash-ul fișierului, starea) nu e în model și nici în undo: e starea acestei copii (`ICopyState`, cheia `renderLink:<id>`, în `history/remotes.json` din fișierul proiectului), ținută în memorie de scriitor și pusă acolo înaintea fiecărei salvări. Scrierea e `RenderLinkWriter` (`Lapin.Mesh`), făcut de dispecerul desktop; în browser nu există.
+
+- *Numele.* Nodul unui element se numește „Nume [GlobalId]” la prima scriere și își păstrează numele (redenumit în Lapin, rămâne cel vechi în fișier, ca drumul lui în programul de randare să nu se schimbe); la fel grupurile etajelor, rădăcina și clădirea. Un material păstrează numele de la prima scriere (cheia: id-ul materialului Lapin, sau „colour:#rrggbb” pentru o parte fără material, `MeshMaterial.Key`); unul nou intră cu numele lui, făcut unic între ale fișierului („Stone (2)”); unul șters nu mai apare. Numele se pun pe scenă (`MeshExport.Write(session, options, shape)`), deci GLB și orice format înregistrat le primesc la fel.
+- *Ierarhia.* Rădăcina (proiectul), clădirea, un grup pe etaj, elementele (părțile unui ansamblu sub el); `flat`: elementele direct sub clădire (`MeshScene.Flat`, citit de GLB/glTF și de scriitorii înregistrați). Starea numește elementele al căror părinte s-a schimbat față de scrierea de dinainte (`reparented`); în modul flat, o mutare între etaje nu schimbă părintele.
+- *Cheia scenei.* Nu există una pentru randarea S4, deci: întâi revizia modelului plus opțiunile legăturii (doar în sesiunea curentă; dacă nu s-a schimbat nimic și fișierul de pe disc are lungimea și ora scrierii, nici scena nu se construiește), apoi SHA-256 al octeților: aceiași octeți și același fișier pe disc, fișierul nu se atinge (starea `unchanged`).
+- *Scrierea* e atomică (`AtomicFile`: alături, cu nume temporar, apoi mutat peste); dosarul lipsă se face. O eroare (fișier blocat pe Windows, fără drept de scriere) e starea `failed` cu mesajul, niciodată o eroare a salvării sau a comenzii.
+- *Când.* După `project.save` reușit (și după salvarea automată a sesiunii partajate, care trece prin el), pentru fiecare legătură `live`: scena se construiește între apelurile gazdei (`EngineHub`, după răspunsul salvării; sesiunea are un singur fir), fișierul se scrie pe alt fir; o scriere nouă a aceleiași legături o oprește pe una mai veche care așteaptă sau rulează. Niciodată la o comandă. Și la cerere: `render.write`.
+- *Oaspeții* unei sesiuni partajate nu ajung la nimic din `render.*` (comenzi și interogare, în `HostOnlyCommands`/`HostOnlyQueries`): fiecare legătură numește un fișier de pe discul gazdei și scrie acolo.
+
+Protocolul pentru R3 (comenzile prin `doc.execute`, interogarea prin `doc.query`; toate în `catalogue.json`):
+
+- `render.link {target, path, format?, name?, viewId?, phase?, origin?, lights?, cameras?, sun?, sunDate?, sunHour?, flat?, live?}` (un pas de undo) → `{link, write}`: legătura (forma de mai jos) și starea primei scrieri. O cale fără extensie o primește pe a formatului; cu alta, refuz („This renderer's file is .glb, not .ifc.”); o cale relativă, un fișier pe care proiectul îl citește (o legătură, sursa unui import) sau pe care îl scrie deja altă legătură, refuz. D5 fără extensia FBX: „D5 Render reads FBX, which Lapin writes through the free FBX extension (lapin-fbx): install it from the store (Extensions → Store), then send to D5 again.” În browser: „Send to renderer needs the desktop app …”.
+- `render.update {id, name?, viewId?, phase?, origin?, lights?, cameras?, sun?, sunDate?, sunHour?, flat?, live?}` (un pas; `viewId`/`phase` goale: tot modelul, fără fază) → legătura. Nu primește `path`, `target`, `format` (altă legătură). Nu scrie: la următoarea salvare, sau `render.write`.
+- `render.unlink {id}` (un pas) → `{id, path}`; fișierul rămâne pe disc.
+- `render.renameMaterials {id, materialIds?}` (un pas, doar dacă redenumește ceva) → `{renamed: [{id, from, to}], warning}`; `warning` („Twinmotion will see this material as a new one at the next reload: what was set on it there is not carried over.”) e de arătat înainte sau după, cu undo.
+- `render.write {id}` (nu schimbă modelul) → starea: scrie acum, chiar dacă nimic nu s-a schimbat.
+- `render.links` → `{available, links: [legătura]}`; `available` e fals în browser (lista vine atunci din starea păstrată în fișier).
+- Legătura: `{id, name, target, format, path, file, viewId, phase, origin, lights, cameras, sun, sunDate, sunHour, flat, live, renamedMaterials, state}`.
+- Starea, și evenimentul `render.linkState` (trimis ferestrelor proprii, nu oaspeților, la fiecare schimbare: `writing` când pleacă o scriere, apoi `written`, `unchanged` sau `failed`): `{id, state: none|writing|written|unchanged|failed, at, writtenAt, message, notes, reparented, path, exists, bytes}` (`at`: când a ajuns în starea asta; `writtenAt`: ultima scriere reală a fișierului; `notes`: ale exportului; `reparented`: numele nodurilor; `exists`, `bytes`: fișierul acum).
+
+Teste: `RenderLinkTests` (11). Rămân: R3 (dialogul, starea în bara de jos, ghidul), măsurarea pe `modele/Bloc-P-4.ifc` și verificarea de mână în Twinmotion.
+
 ### R3. Interfața
 
 - **File → Send to renderer…**: alegerea programului (Twinmotion, D5, Altul), dosarul, vederea sau tot modelul, „Keep up to date”. D5 apare activ doar dacă extensia FBX e instalată; altfel are un link „Install from store” spre extensie.
@@ -113,7 +135,7 @@ Teste (în extensie, ca la `lapin-revit`): antetul și subsolul la octet; un cit
 
 1. **R1** luminile și camerele în GLB (folosesc și S6/Blender). **Făcut 03.12.2026.**
 2. **R4** hook-ul de format. **Făcut 03.12.2026.**
-3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”.
+3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”. **R2 (motorul) făcut 03.12.2026**; R3 rămâne.
 4. **F0** proba în D5.
 5. **F1 + F2** extensia FBX.
 6. Ghidul și, la sfârșit, un tutorial video (Lapin → Twinmotion, Lapin → D5).

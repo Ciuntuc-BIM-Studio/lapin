@@ -48,6 +48,19 @@ public sealed class EngineHub
         session.History.AuthorName = id => Participant(id)?.Name;
         // A module's background result (docs/overrides.md) waits for the calls' queue like a call, then goes out as a diff.
         session.DeliveryWaiting += () => _ = Deliveries();
+        // The render links' files after a save (docs/plan-render-bridge.md R2): their scenes built between calls, after the save's
+        // reply, then written on another thread; each change of a link's state told to this computer's interfaces.
+        if (_dispatcher.RenderLinks is { } render)
+        {
+            render.Between = work => _ = Task.Run(async () =>
+            {
+                await _gate.WaitAsync();
+                try { work(); }
+                catch (Exception ex) { Console.Error.WriteLine($"[engine] render link: {ex}"); }
+                finally { _gate.Release(); }
+            });
+            render.Told = state => _ = TellLocal("render.linkState", state);
+        }
     }
 
     /// <summary>

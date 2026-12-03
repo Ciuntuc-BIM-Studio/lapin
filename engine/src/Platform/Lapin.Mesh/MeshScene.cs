@@ -95,6 +95,12 @@ public sealed record MeshMaterial(string Name, float R, float G, float B, float 
 {
     public MaterialLook Pbr => Look ?? MaterialLook.Plain;
 
+    /// <summary>
+    /// What it is in the project: the Lapin material's id, or "colour:#rrggbb" for a part without a material; null for one the
+    /// export adds (the opening voids'). A render link keeps the name it first wrote under it (docs/plan-render-bridge.md R2).
+    /// </summary>
+    public string? Key { get; init; }
+
     /// <summary>Its normal map (tangent space, OpenGL's green up, as glTF takes it), laid on as its texture is; null for none.</summary>
     public MeshTexture? NormalMap { get; init; }
 
@@ -169,6 +175,13 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     /// <summary>The saved 3D views' cameras (GLB and glTF, R1): in the export's coordinates.</summary>
     public List<MeshCamera> Cameras { get; init; } = [];
 
+    /// <summary>
+    /// The elements straight under the building, without a node per storey (a render link's "Flat", docs/plan-render-bridge.md R2:
+    /// an element moved to another storey keeps its parent, so a renderer keeps what was set on it). GLB and glTF honour it; a
+    /// registered format's writer reads it.
+    /// </summary>
+    public bool Flat { get; init; }
+
     /// <summary>With <see cref="MeshExportOptions.Ids"/>: the ids asked for that the model does not have; null without them.</summary>
     public IReadOnlyList<string>? UnknownIds { get; init; }
 
@@ -240,6 +253,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             var texture = ImageOf("textureImage", "image");
             materials.Add(new MeshMaterial(mat?.Name ?? "Colour " + p.Color.TrimStart('#'), r, g, b, (float)alpha, mat?.Str("category"), texture, look)
             {
+                Key = key,
                 NormalMap = ImageOf("normalImage", "normal map"), BumpMap = ImageOf("bumpImage", "bump map"),
                 RoughnessMap = ImageOf("roughnessImage", "roughness map"), OcclusionMap = ImageOf("aoImage", "occlusion map"),
             });

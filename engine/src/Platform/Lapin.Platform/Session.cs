@@ -420,6 +420,9 @@ public sealed partial class Session
     /// <summary>What this copy keeps apart from the model and its commits (<see cref="ICopyState"/>): in memory on its own, with the project's history when a host's dispatcher holds the session (it sets this).</summary>
     public ICopyState CopyState { get; set; } = new MemoryCopyState();
 
+    /// <summary>What writes the render links' files (docs/plan-render-bridge.md R2): the desktop dispatcher's (it sets this); null in the browser.</summary>
+    public IRenderLinkWriter? RenderLinks { get; set; }
+
     /// <summary>A command made by <paramref name="author"/> (a guest of a shared session: their participant id).</summary>
     public Diff Execute(string command, JsonObject args, string author, out JsonNode? result)
     {
@@ -1498,6 +1501,7 @@ public sealed partial class Session
         public IDeliveries Deliveries => s.Deliveries;
         public Cde.References.IReferenceFiles ReferenceFiles => s.ReferenceFiles;
         public ICopyState CopyState => s.CopyState;
+        public IRenderLinkWriter? RenderLinks => s.RenderLinks;
         public Action<string, int, int>? Progress => s.Progress;
         public CancellationToken Cancellation => s.Cancellation;
         public void Warn(string message) => s.Warn(message);

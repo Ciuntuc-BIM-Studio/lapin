@@ -212,6 +212,8 @@ public static class GltfWriter
             var groupNodes = new List<int>();
             foreach (var g in scene.Groups)
             {
+                // Flat (a render link's): the elements straight under the building, their storey only in their extras.
+                if (scene.Flat) { groupNodes.AddRange(g.Elements.Select(e => Node(e, g))); continue; }
                 var index = nodes.Count;
                 nodes.Add(null!);
                 groupNodes.Add(index);

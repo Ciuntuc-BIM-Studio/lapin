@@ -29,7 +29,13 @@ public sealed record MeshExportResult(string Format, int Elements, int Triangles
 /// <summary>A session as a 3D mesh file (docs/plan-mesh-export.md): glTF 2.0 / GLB, OpenUSD (USDA, USDZ), COLLADA 1.4.1, OBJ with its MTL (zipped), That Open Fragments (docs/fragments.md) or BIM Open Schema (docs/bos.md).</summary>
 public static class MeshExport
 {
-    public static (byte[] Bytes, MeshExportResult Result) Write(Session session, MeshExportOptions o)
+    public static (byte[] Bytes, MeshExportResult Result) Write(Session session, MeshExportOptions o) => Write(session, o, null);
+
+    /// <summary>
+    /// As <see cref="Write(Session, MeshExportOptions)"/>, the scene given to <paramref name="shape"/> before any writer has it: what
+    /// a render link changes of every format alike (the names it first wrote, a flat hierarchy; docs/plan-render-bridge.md R2).
+    /// </summary>
+    public static (byte[] Bytes, MeshExportResult Result) Write(Session session, MeshExportOptions o, Func<MeshScene, MeshScene>? shape)
     {
         // A format a module registered (docs/plan-render-bridge.md R4): its scene carries only what it honours.
         var registered = MeshFormats.IsBuiltIn(o.Format) ? null : MeshFormats.Registered(session.Catalog, o.Format) ?? throw new CommandException(MeshFormats.NotHere(o.Format));
@@ -43,6 +49,7 @@ public static class MeshExport
             throw new CommandException(scene.UnknownIds is { Count: > 0 } unknown
                 ? $"There is nothing to export: none of the elements asked for is shown, and the model has no {string.Join(", ", unknown.Take(10))}{(unknown.Count > 10 ? $" (and {unknown.Count - 10} more)" : "")}."
                 : o.Ids != null ? "There is nothing to export: none of the elements asked for is shown." : "There is nothing to export: no element is shown.");
+        if (shape != null) scene = shape(scene);
         var bytes = o.Format switch
         {
             "glb" => GltfWriter.Glb(scene),
