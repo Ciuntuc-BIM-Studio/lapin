@@ -40,7 +40,7 @@ public sealed record ReceivedLevel(string Name, double? Elevation, string? Globa
 /// </summary>
 public sealed record ReceivedElement(string? ApplicationId, string? ObjectId, string Name, string? SpeckleType, string IfcClass, string Path, JsonObject Properties,
     List<ReceivedPart> Parts, (string Definition, double[] Xf)? Instance, List<Plan2dItem>? Lines, ReceivedLevel? Level, ReceivedHints? Hints = null,
-    List<(Vec3 A, Vec3 B)>? BodyLines = null, ReceivedHost? Host = null);
+    List<(Vec3 A, Vec3 B)>? BodyLines = null, ReceivedHost? Host = null, List<Lapin.Ifc.SourceLayer>? Layers = null);
 
 /// <summary>
 /// The object an object came in as a part of (its <c>elements</c>): a Revit curtain wall, which has no body of its own, for its mullions
@@ -344,6 +344,26 @@ public static class SpeckleRead
             public readonly HashSet<string> Left = [];
         }
 
+        /// <summary>
+        /// Its type's compound structure as Revit's v3 connector writes it (<c>Parameters › Type Parameters › Structure</c>: one entry
+        /// per layer, "Material (i)" → {function, material, thickness, units}; decision 1097), in metres; null without one.
+        /// </summary>
+        static object? Get(IDictionary<string, object?>? d, string key) => d != null && d.TryGetValue(key, out var v) ? v : null;
+
+        static List<Lapin.Ifc.SourceLayer>? Structure(IDictionary<string, object?>? props)
+        {
+            if (Get(props, "Parameters") is not IDictionary<string, object?> ps || Get(ps, "Type Parameters") is not IDictionary<string, object?> tp
+                || Get(tp, "Structure") is not IDictionary<string, object?> st) return null;
+            var o = new List<Lapin.Ifc.SourceLayer>();
+            foreach (var (key, v) in st)
+            {
+                if (v is not IDictionary<string, object?> l || Lapin.Ifc.RevitStructure.IndexOf(key) is not { } i) continue;
+                if (Number(Get(l, "thickness")) is not { } t || SpeckleHints.Metres(Get(l, "units") as string ?? "mm") is not { } k) continue;
+                o.Add(new Lapin.Ifc.SourceLayer(i, Get(l, "function") as string, Get(l, "material") as string, t * k));
+            }
+            return o.Count > 0 ? o : null;
+        }
+
         /// <summary>An object as the host of its parts: its ids, name, Revit's category, family and type, its properties.</summary>
         ReceivedHost HostOf(Base b, List<string> path)
         {
@@ -366,7 +386,7 @@ public static class SpeckleRead
             List<(Vec3, Vec3)>? Beside() => g.Curves.Count == 0 ? null : [.. g.Curves.Where(x => x.Count >= 2).SelectMany(x => x.Zip(x.Skip(1)))];
             ReceivedElement Make(List<ReceivedPart> parts, (string, double[])? instance, List<Plan2dItem>? lines) =>
                 new(b.applicationId, b.id, name, b.speckle_type, cls, string.Join(" / ", path), sets, parts, instance, lines, LevelOf(b), SpeckleHints.Read(b, props, cls, notes),
-                    lines == null ? Beside() : null, host);
+                    lines == null ? Beside() : null, host, Structure(props));
 
             foreach (var l in g.Left) Skip(l);
             if (g.Parts.Count == 0 && g.Instances.Count == 1)

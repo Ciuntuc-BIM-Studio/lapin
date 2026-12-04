@@ -116,7 +116,9 @@ public static class SpeckleComposites
                 CurtainClass => BodyIntents.CurtainWall([.. bodies.Select(b => new CurtainPart(KindOf(b.E), b.Mesh.V, b.E.Str(MeshRecognition.TypeNameKey) ?? b.E.Name))]),
                 "IfcRailing" => BodyIntents.Railing([.. bodies.Select(b => b.Mesh)]),
                 IfcClass.Stair => refs.Count > 1 ? (null, "a stair of several parts (runs and landings: a later stage)") : BodyIntents.Stair(bodies[0].Mesh),
-                _ => refs.Count > 1 ? (null, "a roof of several parts (a later stage)") : BodyIntents.Roof(bodies[0].Mesh, null),
+                // Its layers bottom up, as Revit's type lists them top down (decision 1097): a flat roof is a deck under its covering.
+                _ => refs.Count > 1 ? (null, "a roof of several parts (a later stage)") : BodyIntents.Roof(bodies[0].Mesh,
+                    g.Main.Attrs[MeshRecognition.LayersKey] is JsonArray rl ? [.. rl.OfType<JsonObject>().Select(l => ((string?)l["material"], Json.Number(l["thickness"]) ?? 0)).Reverse()] : null),
             };
             var label = g.IfcClass switch { CurtainClass => "a curtain wall", "IfcRailing" => "a railing", IfcClass.Stair => "a stair", _ => "a roof" };
             if (intent == null)

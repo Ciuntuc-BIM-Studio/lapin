@@ -14,7 +14,8 @@ namespace Lapin.Speckle;
 /// (Revit's <c>location</c>; <see cref="Curved"/> when it is an arc or another curve), its thickness and its height, each
 /// with the parameter it was read from. Recognition checks the body against them and never builds from them: the mesh wins.
 /// </summary>
-public sealed record ReceivedHints(Vec3? Start, Vec3? End, bool Curved, double? Thickness, string? ThicknessFrom, double? Height, string? HeightFrom);
+/// <para><see cref="Arc"/>: a curved wall's location arc (its start, a point on it, its end; decision 1097), when Revit sends one.</para>
+public sealed record ReceivedHints(Vec3? Start, Vec3? End, bool Curved, double? Thickness, string? ThicknessFrom, double? Height, string? HeightFrom, (Vec3 Start, Vec3 Mid, Vec3 End)? Arc = null);
 
 /// <summary>
 /// The hints a wall's or a slab's Speckle object carries (docs/plan-speckle.md, S3). Revit's v3 connector writes a
@@ -49,6 +50,7 @@ public static class SpeckleHints
     {
         if (!IsWall(cls) && cls != IfcClass.Slab) return null;
         Vec3? start = null, end = null;
+        (Vec3, Vec3, Vec3)? arc = null;
         var curved = false;
         switch (SpeckleRead.Member(b, "location"))
         {
@@ -56,6 +58,11 @@ public static class SpeckleHints
                 var k = SpeckleRead.Metres(l.units ?? l.start.units, notes);
                 start = new Vec3(l.start.x * k, l.start.y * k, l.start.z * k);
                 end = new Vec3(l.end.x * k, l.end.y * k, l.end.z * k);
+                break;
+            case Arc a when a.startPoint != null && a.midPoint != null && a.endPoint != null:
+                curved = true;
+                Vec3 P(Point q) { var m = SpeckleRead.Metres(q.units ?? a.units, notes); return new Vec3(q.x * m, q.y * m, q.z * m); }
+                arc = (P(a.startPoint), P(a.midPoint), P(a.endPoint));
                 break;
             case Arc or Circle or Curve or Polycurve or Polyline:
                 curved = true;
@@ -92,7 +99,7 @@ public static class SpeckleHints
                 if (height == null && found.FirstOrDefault(f => string.Equals(f.Name, n, StringComparison.OrdinalIgnoreCase)) is { Name: not null } f) (height, heightFrom) = (f.Metres, f.Name);
         if (thickness is not > 0) (thickness, thicknessFrom) = (null, null);
         if (height is not > 0 || !IsWall(cls)) (height, heightFrom) = (null, null);
-        return start == null && !curved && thickness == null && height == null ? null : new ReceivedHints(start, end, curved, thickness, thicknessFrom, height, heightFrom);
+        return start == null && !curved && thickness == null && height == null ? null : new ReceivedHints(start, end, curved, thickness, thicknessFrom, height, heightFrom, arc);
     }
 
     /// <summary>Every parameter with a value and a unit Speckle knows, in metres: {name, value, units, internalDefinitionName} wherever it is.</summary>
@@ -118,7 +125,7 @@ public static class SpeckleHints
     }
 
     /// <summary>A unit's metres, from Speckle's names and Revit's own (Millimeters…); null when it names none.</summary>
-    static double? Metres(string? units)
+    internal static double? Metres(string? units)
     {
         if (string.IsNullOrWhiteSpace(units)) return null;
         switch (units.Trim().ToLowerInvariant())
@@ -363,7 +370,7 @@ public static class SpeckleRecognition
         var snapshot = walls.Where(id => m.Get(id) != null).ToDictionary(id => id, id => (E: m.Get(id)!, Storey: Spatial.StoreyOf(m, id)?.Id, Group: Groups.Of(m, id)?.Id));
         if (walls.Count > 0)
         {
-            var report = MeshRecognition.Recognize(edit, services, walls, gate);
+            var report = MeshRecognition.Recognize(edit, services, walls, gate, joinsAsBodies: true);
             var fills = walls.Where(id => Is(id, IfcClass.Door, IfcClass.Window) && m.Get(id) is { } f && !StoredBodies.Has(f)).ToList();
             var failed = new HashSet<string>();
             foreach (var id in fills)
@@ -398,7 +405,7 @@ public static class SpeckleRecognition
                 report = report with { Fidelity = report.Fidelity == null ? null : report.Fidelity with { Checks = [.. report.Fidelity.Checks.Where(c => !again.Contains(c.Id))] } };
                 reports.Add(report);
                 var redo = members.Where(id => !failed.Contains(id) && m.Get(id) != null).ToList();
-                if (redo.Count > 0) reports.Add(MeshRecognition.Recognize(edit, services, redo, gate));
+                if (redo.Count > 0) reports.Add(MeshRecognition.Recognize(edit, services, redo, gate, joinsAsBodies: true));
             }
             else reports.Add(report);
         }

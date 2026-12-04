@@ -36,6 +36,45 @@ public static class MeshRecognition
     /// <summary>A reference's attribute: the name of the type its file gives it (Revit's "W18x55"), which a recogniser names a native type after and keys it by.</summary>
     public const string TypeNameKey = "fileTypeName";
 
+    /// <summary>
+    /// A reference's attributes for what its program says of its build-up and line (decision 1097: Revit's through Speckle): its type's
+    /// layers [{material, thickness, core}], a wall's exterior (or a floor's top) first; a straight wall's line [[x, y, z], [x, y, z]],
+    /// run with its exterior on its right; a curved wall's arc {start, end, rise} (rise off the chord, left positive). Offered to the
+    /// recognisers as the file's layers, axis and intent; the gate still measures the body.
+    /// </summary>
+    public const string LayersKey = "fileLayers", AxisKey = "fileAxis", ArcKey = "fileArc";
+
+    static IReadOnlyList<(string Material, double Thickness, bool Core)>? FileLayers(Entity e) =>
+        e.Attrs[LayersKey] is JsonArray a && a.Count > 0
+            ? [.. a.OfType<JsonObject>().Select(l => ((string?)l["material"] ?? "Layer", Json.Number(l["thickness"]) ?? 0, l["core"] is JsonValue c && c.TryGetValue<bool>(out var b) && b))]
+            : null;
+
+    static Vec3? Point3(JsonNode? n) => n is JsonArray { Count: >= 3 } p && Json.Number(p[0]) is { } x && Json.Number(p[1]) is { } y && Json.Number(p[2]) is { } z ? new Vec3(x, y, z) : null;
+
+    /// <summary>
+    /// A curved wall's foreign element from its arc and its body (no prism reads it): its axis the arc's chord, its rise, its base and height
+    /// the body's, its layers laid from the face nearest the axis's right (the body's least offset across the arc, left positive).
+    /// </summary>
+    static ForeignElement? CurvedWall(Entity e, string cls, string storey, IReadOnlyList<Vec3> body, JsonObject properties)
+    {
+        if (e.Attrs[ArcKey] is not JsonObject arc || Point3(arc["start"]) is not { } a || Point3(arc["end"]) is not { } b || Json.Number(arc["rise"]) is not { } rise || Math.Abs(rise) < 1e-6 || body.Count == 0) return null;
+        var chord = b.Xy - a.Xy;
+        var half = chord.Length / 2;
+        if (half < 1e-6) return null;
+        var s = Math.Abs(rise);
+        var r = (half * half + s * s) / (2 * s);
+        var centre = (a.Xy + b.Xy) * 0.5 + chord.Normalized().Perp * (rise - Math.Sign(rise) * r);
+        // Left of the way along it: away from the centre when the arc bulges left, towards it when it bulges right.
+        double Across(Vec3 p) => rise > 0 ? (p.Xy - centre).Length - r : r - (p.Xy - centre).Length;
+        var (nMin, nMax) = (body.Min(Across), body.Max(Across));
+        var (z0, z1) = (body.Min(p => p.Z), body.Max(p => p.Z));
+        var thickness = nMax - nMin;
+        var layers = FileLayers(e) is { } ls && Math.Abs(ls.Sum(l => l.Thickness) - thickness) < 0.002 ? ls : [("Masonry", Math.Round(thickness, 4), true)];
+        return new ForeignElement(e.Id, cls, e.PredefinedType, e.Name, e.Str("objectType"), storey, [], null, [], e.Str(TypeNameKey), null, layers, null, properties,
+            Axis: [new Vec3(a.X, a.Y, z0), new Vec3(b.X, b.Y, z0)], Usage: (false, nMin),
+            Intent: new JsonObject { ["rise"] = rise, ["base"] = z0, ["height"] = z1 - z0 });
+    }
+
     static readonly HashSet<string> Fillers = [IfcClass.Door, IfcClass.Window];
 
     /// <summary>
@@ -43,7 +82,9 @@ public static class MeshRecognition
     /// each then measured against the triangles it was (<paramref name="fidelity"/>, docs/spec-ifc.md, Poarta de fidelitate; null: enforced, what differs coming back the reference it was).
     /// </summary>
     /// <param name="outlineSections">A column or beam of no parametric section made with its body's own (<see cref="RecognitionContext.OutlineSections"/>).</param>
-    public static MeshRecognitionReport Recognize(IEdit edit, IServices services, IEnumerable<string> ids, FidelityOptions? fidelity = null, bool outlineSections = false)
+    /// <param name="joinsAsBodies">The joins found end every layer where the join cuts the whole body (<see cref="RecognitionContext.JoinsAsBodies"/>): a source whose
+    /// bodies are each wall's whole section cut where it meets another (Revit's through Speckle, decision 1097).</param>
+    public static MeshRecognitionReport Recognize(IEdit edit, IServices services, IEnumerable<string> ids, FidelityOptions? fidelity = null, bool outlineSections = false, bool joinsAsBodies = false)
     {
         var gate = fidelity ?? FidelityOptions.Default;
         var gated = new List<(string Id, string Class, List<MeshBuilder> Body, List<(Entity E, List<(string Class, string Relating)> By)> Saved)>();
@@ -51,7 +92,7 @@ public static class MeshRecognition
         // What no prism reads (an open-web joist), offered whole first to the module that makes it (decision 827).
         var bodies = services.All<IBodyRecognizer>();
         if (recognizers.Count == 0 && bodies.Count == 0) return MeshRecognitionReport.None;
-        var ctx = new RecognitionContext(services) { OutlineSections = outlineSections, GateEnforced = gate.Enforcing };
+        var ctx = new RecognitionContext(services) { OutlineSections = outlineSections, GateEnforced = gate.Enforcing, JoinsAsBodies = joinsAsBodies };
         var byClass = new Dictionary<string, int>();
         var count = 0;
         // Only what a recogniser takes (a wall, a slab, a column…) and the doors and windows the walls take with them: a federated
@@ -100,10 +141,14 @@ public static class MeshRecognition
             var whole = bodies.Count == 0 ? null : new ForeignBody(current.Id, cls, current.Name, current.Str(TypeNameKey), current.Str("objectType"), storey,
                 [.. g.Parts.Select(p => p.Solid)], BodyLines.Read(current), Properties(current));
             var bodyRecognizers = whole == null ? [] : bodies.Where(r => r.Takes(cls) && r.Takes(whole)).ToList();
-            if (prisms.Count == 0 && bodyRecognizers.Count == 0) { ctx.Skip("its body is no prism"); continue; }
+            // A curved wall its program describes by its arc (decision 1097): no prism reads it.
+            var curved = cls is IfcClass.Wall or "IfcWallStandardCase" && openings.Count == 0 ? CurvedWall(current, cls, storey, all, Properties(current)) : null;
+            if (prisms.Count == 0 && bodyRecognizers.Count == 0 && curved == null) { ctx.Skip("its body is no prism"); continue; }
             var box = (new Vec3(all.Min(p => p.X), all.Min(p => p.Y), all.Min(p => p.Z)), new Vec3(all.Max(p => p.X), all.Max(p => p.Y), all.Max(p => p.Z)));
-            var foreign = prisms.Count == 0 ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
-                current.Str(TypeNameKey), null, null, null, Properties(current), Box: box);
+            // Its program's layers and line (decision 1097), when it gave them.
+            var fileAxis = current.Attrs[AxisKey] is JsonArray { Count: 2 } ax && Point3(ax[0]) is { } ax0 && Point3(ax[1]) is { } ax1 ? new[] { ax0, ax1 } : null;
+            var foreign = (prisms.Count == 0 ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
+                current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box));
             // The reference and its fills go; a recogniser makes them anew with the same ids, or they come back as they were.
             var saved = new[] { current }.Concat(fills).Select(x => (E: x, By: Related(edit.Model, x.Id))).ToList();
             foreach (var (x, _) in saved) edit.Remove(x.Id);
@@ -114,13 +159,23 @@ public static class MeshRecognition
                 catch (CommandException ex) { ctx.Skip(ex.Message); made = null; }
                 if (made != null) break;
             }
-            if (made == null && foreign != null)
+            // Its prisms first (as before); then, for a curved wall, its arc (what the prisms' attempt skipped not counted when it is made).
+            var skippedBefore = curved != null ? new Dictionary<string, int>(ctx.Skipped) : null;
+            foreach (var candidate in new[] { foreign, curved })
+            {
+                if (made != null || candidate == null) continue;
+                if (candidate == curved && made == null && skippedBefore != null)
+                {
+                    ctx.Skipped.Clear();
+                    foreach (var (k, v) in skippedBefore) ctx.Skipped[k] = v;
+                }
                 foreach (var r in recognizers)
                 {
-                    try { made = r.Recognize(edit, foreign, ctx); }
+                    try { made = r.Recognize(edit, candidate, ctx); }
                     catch (CommandException ex) { ctx.Skip(ex.Message); made = null; }
                     if (made != null) break;
                 }
+            }
             // Measured once every wall is joined; what came back native (it and the fills made with it) kept to undo under "enforce".
             if (made != null && gate.On && edit.Model.Get(made) != null) gated.Add((made, cls, RecognitionFidelity.Meshes(g), [.. saved.Where(x => edit.Model.Get(x.E.Id) != null)]));
             foreach (var (x, by) in saved)
@@ -156,8 +211,11 @@ public static class MeshRecognition
                     checks.Add(new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element (a finish made a layer of its wall)", null, "triangles"));
                     continue;
                 }
-                checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, edit.Model, services)), gate,
-                    source: "triangles", joinedTo: RecognitionFidelity.JoinedTo(edit.Model, id)));
+                var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, edit.Model, services));
+                // A curved wall: the file's facets and Lapin's chords two facetings of one arc (decision 955).
+                var facet = native.Class == IfcClass.Wall && PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
+                checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
+                    source: "triangles", joinedTo: RecognitionFidelity.JoinedTo(edit.Model, id), facet: facet));
             }
             checks = RecognitionFidelity.Settle(checks, gate);
             var reverted = 0;

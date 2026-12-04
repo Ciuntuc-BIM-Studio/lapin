@@ -378,6 +378,8 @@ public static class SpeckleReceive
             if ((el.Properties["Speckle"] as JsonObject)?["type"] is JsonValue tv && tv.TryGetValue<string>(out var typeName) && typeName.Length > 0
                 || (el.Properties["Speckle"] as JsonObject)?["Type"] is JsonValue tv2 && tv2.TryGetValue<string>(out typeName) && typeName.Length > 0)
                 attrs[Lapin.Ifc.MeshRecognition.TypeNameKey] = typeName;
+            // What Revit says of its build-up and line (decision 1097): its type's layers and its location line or arc, for recognition.
+            RevitIntent(attrs, el, shift);
             attrs[Key] = Meta(el.ApplicationId, el.ObjectId, el.SpeckleType, el.Path);
             // The object it came in as a part of (a curtain wall's mullion, a railing's top rail): what makes them one element (S4.1).
             if (el.Host?.ApplicationId is { } hostApp) ((JsonObject)attrs[Key]!)["host"] = hostApp;
@@ -437,6 +439,54 @@ public static class SpeckleReceive
             notes.Add($"No storey of the project is at the level of {string.Join(", ", unmatchedLevels.Order().Select(l => $"„{l}”"))}: its objects went on the storey below them.");
         if (r.Definitions.Count > 0 && shared > 0) notes.Add($"{shared} definition(s) shared by their instances.");
         return new SpeckleReceiveResult(added, updated, unchanged, removed, shared, triangles, lines, skipped, perStorey, notes, groupId, recognition, nativeNow, now.Count - nativeNow, levels?.Report);
+    }
+
+    /// <summary>
+    /// What Revit's connector says of a wall's, floor's or roof's build-up and line, written on its reference for recognition (S4.2,
+    /// decision 1097): its type's layers (<see cref="Lapin.Ifc.MeshRecognition.LayersKey"/>, exterior or top first, as Revit lists them,
+    /// through the bridge's <see cref="Lapin.Ifc.RevitStructure"/>); a straight wall's location line (<see cref="Lapin.Ifc.MeshRecognition.AxisKey"/>)
+    /// or a curved one's arc (<see cref="Lapin.Ifc.MeshRecognition.ArcKey"/>), run so that Lapin's right (its exterior, its first layer's
+    /// side) is Revit's exterior: the left of Revit's line, or its right where the faces' materials show the wall flipped. Nothing is built
+    /// from it here; the recognisers do, and the gate measures the body.
+    /// </summary>
+    static void RevitIntent(JsonObject attrs, ReceivedElement el, Vec3 shift)
+    {
+        var layers = el.Layers is { } given ? Lapin.Ifc.RevitStructure.Layers(given) : null;
+        if (layers != null && el.IfcClass is IfcClass.Wall or "IfcWallStandardCase" or IfcClass.Slab or IfcClass.Roof)
+            attrs[Lapin.Ifc.MeshRecognition.LayersKey] = new JsonArray([.. layers.Select(l => (JsonNode)new JsonObject { ["material"] = l.Material, ["thickness"] = l.Thickness, ["core"] = l.Core })]);
+        if (el.IfcClass is not (IfcClass.Wall or "IfcWallStandardCase") || el.Hints is not { } h) return;
+        static JsonArray P(Vec3 v) => new(Math.Round(v.X, 6), Math.Round(v.Y, 6), Math.Round(v.Z, 6));
+        bool ExteriorLeft(Vec2 a, Vec2 dir)
+        {
+            // Its faces' materials: the side whose own material is its last layer's, not its first's, is its interior.
+            if (layers is not { Count: > 1 } ls || ls[0].Material == ls[^1].Material || el.Parts.Count < 2) return true;
+            var n = dir.Perp;
+            double Across(Vec3 v) => Vec2.Dot(v.Xy - a, n);
+            var all = el.Parts.SelectMany(p => p.Vertices).ToList();
+            var (lo, hi) = (all.Min(Across), all.Max(Across));
+            // The materials of the triangles lying on each face.
+            HashSet<string?> On(double side) => [.. el.Parts.Where(p => p.Triangles.Any(t => new[] { t.A, t.B, t.C }.All(i => Math.Abs(Across(p.Vertices[i]) - side) < 1e-3))).Select(p => p.Material)];
+            var (left, right) = (On(hi), On(lo));
+            return !(left.Contains(ls[^1].Material) && !left.Contains(ls[0].Material) && right.Contains(ls[0].Material));
+        }
+        if (h.Start is { } a && h.End is { } b && (b.Xy - a.Xy).Length > 1e-3)
+        {
+            var d = (b.Xy - a.Xy).Normalized();
+            var left = ExteriorLeft(a.Xy, d);
+            // Revit's line runs to the joins' centres; the wall as long as its body is (no join of Lapin's runs it on).
+            var along = el.Parts.SelectMany(p => p.Vertices).Select(v => Vec2.Dot(v.Xy - a.Xy, d)).ToList();
+            if (along.Count > 0) (a, b) = (new Vec3(a.X + d.X * along.Min(), a.Y + d.Y * along.Min(), a.Z), new Vec3(a.X + d.X * along.Max(), a.Y + d.Y * along.Max(), a.Z));
+            var (s0, s1) = left ? (b, a) : (a, b);
+            attrs[Lapin.Ifc.MeshRecognition.AxisKey] = new JsonArray(P(s0 + shift), P(s1 + shift));
+        }
+        else if (h.Arc is var (sa, sm, se) && (se.Xy - sa.Xy).Length > 1e-3)
+        {
+            var left = ExteriorLeft(sa.Xy, (se.Xy - sa.Xy).Normalized());
+            var (s0, s1) = left ? (se, sa) : (sa, se);
+            var dir = (s1.Xy - s0.Xy).Normalized();
+            var rise = Vec2.Dot(sm.Xy - (s0.Xy + s1.Xy) * 0.5, dir.Perp);
+            attrs[Lapin.Ifc.MeshRecognition.ArcKey] = new JsonObject { ["start"] = P(s0 + shift), ["end"] = P(s1 + shift), ["rise"] = Math.Round(rise, 6) };
+        }
     }
 
     /// <summary>An id derived from a model's key and what it is for (an object's applicationId): the same every time.</summary>
