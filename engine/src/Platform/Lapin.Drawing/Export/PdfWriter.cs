@@ -10,7 +10,8 @@ namespace Lapin.Drawing.Export;
 /// Pages as a PDF (after BubbleBIM Pro's writer): vectors, no library.
 /// Fills even-odd, lines with their colour, paper width and dashes, texts in
 /// the PDF standard Helvetica (Times for a text whose font is "times", a
-/// document's) with the Romanian letters added to its encoding;
+/// document's) in WinAnsi, the Romanian letters it lacks (ă ș ț and their
+/// capitals) in a small embedded font (<see cref="PdfRomanianFont"/>);
 /// pictures (an orthophoto) as image XObjects laid by their corners, clipped
 /// to their pen's box, as transparent as they are drawn.
 /// </summary>
@@ -50,7 +51,10 @@ public static class PdfWriter
         var streams = pages.Select(p => Deflate(Encoding.Latin1.GetBytes(Content(p, Picture, Alpha)))).ToList();
         var times = pages.Any(p => p.Pens.Any(pen => pen.Texts.Any(t => t.Font == "times")));
         var symbols = pages.Any(p => p.Pens.Any(pen => pen.Texts.Any(t => t.Text.Any(Greek.ContainsKey))));
-        return File(pages, streams, pictures, alphas, info, times, symbols);
+        // The Romanian fonts' faces the texts use, each embedded once.
+        var romanian = pages.SelectMany(p => p.Pens).SelectMany(pen => pen.Texts).Where(t => t.Text.Any(ch => PdfRomanianFont.Letter(ch) != null))
+            .Select(t => PdfRomanianFont.Face(t.Font == "times", t.Bold)).Distinct().Order().ToList();
+        return File(pages, streams, pictures, alphas, info, times, symbols, romanian);
     }
 
     static string F(double v) => double.IsFinite(v) ? v.ToString("0.###", CultureInfo.InvariantCulture) : "0";
@@ -146,24 +150,32 @@ public static class PdfWriter
         // Italic: the text slanted 12° along its baseline (Helvetica-Oblique's lean), the same font's shapes.
         var k = t.Italic ? Math.Tan(12 * Math.PI / 180) : 0;
         var font = times ? t.Bold ? "F4" : "F3" : t.Bold ? "F2" : "F1";
-        c.Append("BT /").Append(runs.Count > 0 && runs[0].Greek ? "F5" : font).Append(' ').Append(F(size * Pt)).Append(" Tf ")
+        var face = PdfRomanianFont.Face(times, t.Bold);
+        string FontOf(Script s) => s switch { Script.Greek => "F5", Script.Romanian => $"F{6 + face}", _ => font };
+        c.Append("BT /").Append(runs.Count > 0 ? FontOf(runs[0].Script) : font).Append(' ').Append(F(size * Pt)).Append(" Tf ")
          .Append(F(cos)).Append(' ').Append(F(sin)).Append(' ').Append(F(k * cos - sin)).Append(' ').Append(F(k * sin + cos)).Append(' ')
          .Append(X(x)).Append(' ').Append(Y(y)).Append(" Tm");
         for (var i = 0; i < runs.Count; i++)
         {
-            if (i > 0) c.Append(" /").Append(runs[i].Greek ? "F5" : font).Append(' ').Append(F(size * Pt)).Append(" Tf");
-            c.Append(" (").Append(runs[i].Greek ? EncodeGreek(runs[i].Text) : Encode(runs[i].Text)).Append(") Tj");
+            if (i > 0) c.Append(" /").Append(FontOf(runs[i].Script)).Append(' ').Append(F(size * Pt)).Append(" Tf");
+            c.Append(' ').Append(runs[i].Script switch
+            {
+                Script.Greek => "(" + EncodeGreek(runs[i].Text) + ")",
+                Script.Romanian => PdfRomanianFont.Get(face).Encode(runs[i].Text),
+                _ => "(" + Encode(runs[i].Text) + ")",
+            }).Append(" Tj");
         }
         c.Append(" ET\n");
     }
 
-    /// <summary>Text in WinAnsi, the Romanian letters it lacks put in its unused codes (the font's /Differences names their glyphs).</summary>
+    /// <summary>
+    /// Text in WinAnsi: its typographic signs by their codes. The Romanian letters it lacks are not given its unused codes
+    /// under glyph names (tcommaaccent is ţ to most viewers): <see cref="PdfRomanianFont"/> prints them.
+    /// </summary>
     static readonly Dictionary<char, int> Extra = new()
     {
-        ['ă'] = 0x81, ['Ă'] = 0x8D, ['ș'] = 0x8F, ['ş'] = 0x8F, ['Ș'] = 0x90, ['Ş'] = 0x90, ['ț'] = 0x9D, ['ţ'] = 0x9D, ['Ț'] = 0x7F, ['Ţ'] = 0x7F,
         ['„'] = 0x84, ['”'] = 0x94, ['“'] = 0x93, ['’'] = 0x92, ['‘'] = 0x91, ['–'] = 0x96, ['—'] = 0x97, ['…'] = 0x85, ['•'] = 0x95, ['€'] = 0x80, ['−'] = '-', ['·'] = 0xB7, ['×'] = 0xD7,
     };
-    const string Differences = "[127 /Tcommaaccent 129 /abreve 141 /Abreve 143 /scommaaccent 144 /Scommaaccent 157 /tcommaaccent]";
 
     /// <summary>The Greek letters a drawing writes (λ, μ, ρ…), by their code in the standard Symbol font, and their widths (em).</summary>
     static readonly Dictionary<char, (char Code, double Width)> Greek = new()
@@ -177,27 +189,29 @@ public static class PdfWriter
     /// <summary>A Greek letter's width (em) in the Symbol font the PDF prints it in; null for any other letter.</summary>
     internal static double? GreekWidth(char ch) => Greek.TryGetValue(ch, out var g) ? g.Width : null;
 
-    /// <summary>A text in runs: those the text font prints, and those of Greek letters the Symbol font prints.</summary>
-    static List<(string Text, bool Greek)> Runs(string s)
+    enum Script { Text, Greek, Romanian }
+
+    /// <summary>A text in runs: those the text font prints, those of Greek letters the Symbol font prints, and those of the Romanian letters the embedded font prints.</summary>
+    static List<(string Text, Script Script)> Runs(string s)
     {
-        var o = new List<(string, bool)>();
+        var o = new List<(string, Script)>();
         var b = new StringBuilder();
-        var greek = false;
+        var script = Script.Text;
         foreach (var ch in s)
         {
-            var g = Greek.ContainsKey(ch);
-            if (b.Length > 0 && g != greek) { o.Add((b.ToString(), greek)); b.Clear(); }
-            greek = g;
+            var k = Greek.ContainsKey(ch) ? Script.Greek : PdfRomanianFont.Letter(ch) != null ? Script.Romanian : Script.Text;
+            if (b.Length > 0 && k != script) { o.Add((b.ToString(), script)); b.Clear(); }
+            script = k;
             b.Append(ch);
         }
-        if (b.Length > 0) o.Add((b.ToString(), greek));
+        if (b.Length > 0) o.Add((b.ToString(), script));
         return o;
     }
 
     static string EncodeGreek(string s) => new(s.Select(ch => Greek[ch].Code).ToArray());
 
     /// <summary>Whether a letter prints as itself (else as '?').</summary>
-    public static bool CanEncode(char ch) => ch < 256 || Extra.ContainsKey(ch) || Greek.ContainsKey(ch);
+    public static bool CanEncode(char ch) => ch < 256 || Extra.ContainsKey(ch) || Greek.ContainsKey(ch) || PdfRomanianFont.Letter(ch) != null;
 
     static string Encode(string s)
     {
@@ -219,12 +233,13 @@ public static class PdfWriter
         return ms.ToArray();
     }
 
-    static byte[] File(IReadOnlyList<PaperPage> pages, List<byte[]> streams, List<Raster> pictures, List<double> alphas, PdfInfo? info, bool times = false, bool symbols = false)
+    static byte[] File(IReadOnlyList<PaperPage> pages, List<byte[]> streams, List<Raster> pictures, List<double> alphas, PdfInfo? info, bool times = false, bool symbols = false, IReadOnlyList<int>? romanian = null)
     {
         // 1 catalog, 2 pages, 3 and 4 the fonts, then a page and its content for each, then the pictures (each with its alpha, if any).
         var objects = new List<byte[]>();
         void Obj(string s) => objects.Add(Encoding.ASCII.GetBytes(s));
-        var encoding = $"<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences {Differences} >>";
+        const string encoding = "/WinAnsiEncoding";
+        romanian ??= [];
         // The Info and the bookmarks come after the pictures: their numbers are known before the catalog is written.
         var afterPictures = 5 + 2 * pages.Count + pictures.Sum(r => r.Alpha != null ? 2 : 1);
         var outline = info?.Outline?.Where(o => o.Page >= 0 && o.Page < pages.Count).ToList() ?? [];
@@ -243,6 +258,9 @@ public static class PdfWriter
         var timesFonts = times ? $" /F3 {timesFirst} 0 R /F4 {timesFirst + 1} 0 R" : "";
         // The Symbol font (Greek letters) after them, only in a PDF that writes one.
         if (symbols) timesFonts += $" /F5 {timesFirst + (times ? 2 : 0)} 0 R";
+        // The Romanian letters' fonts last, five objects each (F6 to F9, by face), only those a text uses.
+        var romanianFirst = timesFirst + (times ? 2 : 0) + (symbols ? 1 : 0);
+        for (var k = 0; k < romanian.Count; k++) timesFonts += $" /F{6 + romanian[k]} {romanianFirst + 5 * k} 0 R";
         byte[] Stream(string dict, byte[] data) => [.. Encoding.ASCII.GetBytes($"<< /Length {data.Length} {dict} >>\nstream\n"), .. data, .. Encoding.ASCII.GetBytes("\nendstream")];
         for (var i = 0; i < pages.Count; i++)
         {
@@ -275,6 +293,8 @@ public static class PdfWriter
             Obj($"<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding {encoding} >>");
         }
         if (symbols) Obj("<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>");
+        for (var k = 0; k < romanian.Count; k++)
+            objects.AddRange(PdfRomanianFont.Get(romanian[k]).Objects(romanianFirst + 5 * k, "LAPRO" + (char)('A' + romanian[k])));
         using var f = new MemoryStream();
         void W(string s) => f.Write(Encoding.ASCII.GetBytes(s));
         W("%PDF-1.4\n");

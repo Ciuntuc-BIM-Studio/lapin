@@ -143,6 +143,28 @@ if (existsSync(textureRegister)) {
   licences.add('CC0-1.0 (textures)');
 }
 
+// The fonts the PDF writer embeds for the Romanian letters (decision 1066): cut out of Liberation and renamed, under the
+// SIL OFL 1.1, which binds the font only (documents made with it and the software beside it are not its terms'); allowed
+// for these fonts alone, each one in the register with its hash as shipped, the licence file beside them, no font unlisted.
+const FONT_ALLOWED = new Set(['OFL-1.1']);
+const fontDir = join(root, 'engine/src/Platform/Lapin.Drawing/Export/Fonts');
+const fontRegister = join(fontDir, 'pdf-fonts.json');
+if (existsSync(fontRegister)) {
+  const reg = JSON.parse(readFileSync(fontRegister, 'utf8'));
+  const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+  if (!FONT_ALLOWED.has(reg.licence)) bad.push(`PDF fonts: ${reg.licence ?? 'no licence'}`);
+  if (!reg.licenceFile || !existsSync(join(fontDir, reg.licenceFile))) bad.push('PDF fonts: their licence file is missing');
+  const listed = new Set(Object.values(reg.files ?? {}).map((f) => f.file));
+  for (const f of Object.values(reg.files ?? {})) {
+    assets++;
+    const p = join(fontDir, f.file);
+    if (!existsSync(p)) bad.push(`PDF font ${f.file}: listed but missing`);
+    else if (sha(p) !== f.sha256) bad.push(`PDF font ${f.file}: not the file registered (its hash differs)`);
+  }
+  for (const f of readdirSync(fontDir)) if (/\.(ttf|otf)$/i.test(f) && !listed.has(f)) bad.push(`PDF font ${f}: shipped but not in its register`);
+  licences.add(`${reg.licence} (PDF fonts)`);
+}
+
 // Intel Open Image Denoise (docs/plan-render.md, S4), shipped beside the engine: its register's licence and its bundled
 // parts' allowed, each platform's release pinned by its SHA-256; a fetched copy holds the licence and nothing of the GPU
 // runtimes left out (SYCL, CUDA, HIP), whose terms are not the core's.

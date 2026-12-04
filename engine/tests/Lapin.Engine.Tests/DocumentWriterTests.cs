@@ -239,9 +239,12 @@ public class DocumentWriterTests
         Assert.True(pages >= 4, $"{pages} pages");
         var streams = Streams(pdf);
         Assert.Equal(pages, streams.Count);
+        // The Romanian letters are the embedded font's (decision 1066): the header read back as text.
+        var read = PdfPageText.Read(pdf).Pages;
         for (var i = 0; i < pages; i++)
         {
-            Assert.Contains("(Memoriu tehnic - Cas\\201 unifamilial\\201, Hu\\217i)", streams[i]);
+            Assert.Contains("(Memoriu tehnic - Cas) Tj", streams[i]);
+            Assert.Contains("Memoriu tehnic - Casă unifamilială, Huși", read[i].Text);
             Assert.Contains($"(Pagina {i + 1} din {pages})", streams[i]);
         }
         // The long table runs over pages, its header row on each.
@@ -258,7 +261,8 @@ public class DocumentWriterTests
         // The missing field is not printed.
         Assert.DoesNotContain(streams, s => s.Contains("project.designer"));
         // The picture's pens: its fill and its text.
-        Assert.Contains(streams, s => s.Contains("(Camer\\201 de zi 24,50 m\\262)"));
+        Assert.Contains(streams, s => s.Contains("( de zi 24,50 m\\262) Tj"));
+        Assert.Contains(read, p => p.Text.Contains("Cameră de zi 24,50 m²"));
     }
 
     [Fact]

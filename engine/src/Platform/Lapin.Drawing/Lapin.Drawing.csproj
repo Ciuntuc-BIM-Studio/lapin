@@ -6,6 +6,8 @@
   -->
   <ItemGroup>
     <EmbeddedResource Include="Export/dxf-r2000-skeleton.dxf" LogicalName="Lapin.Drawing.Export.dxf-r2000-skeleton.dxf" />
+    <!-- The PDF's Romanian letters (decision 1066): fonts cut out of Liberation (OFL 1.1, Export/Fonts/pdf-fonts.json). -->
+    <EmbeddedResource Include="Export/Fonts/*.ttf" LogicalName="Lapin.Drawing.Export.Fonts.%(Filename)%(Extension)" />
     <!-- The material standards Lapin ships (decision 681), as data. -->
     <EmbeddedResource Include="MaterialStandards/*.json" LogicalName="Lapin.Drawing.MaterialStandards.%(Filename)%(Extension)" />
   </ItemGroup>

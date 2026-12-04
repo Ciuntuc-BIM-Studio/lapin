@@ -13,6 +13,9 @@ with its own B-rep kernel (`engine/src/Geometry`) and manifold for the booleans.
 > (Apache-2.0) and Clipper2 (BSL-1.0) are described in `engine/native/README.md`.
 > The LAZ decoder is a C# port of laz-rs (Apache-2.0): its notice is in
 > `engine/src/Platform/Lapin.PointClouds/Laz/NOTICE.md`.
+> The PDF writer embeds the Romanian letters from small fonts cut out of
+> Liberation Sans and Serif (SIL OFL 1.1, renamed Lapin Ro Sans/Serif): their
+> licence and register are in `engine/src/Platform/Lapin.Drawing/Export/Fonts/`.
 
 ## Layout
 
