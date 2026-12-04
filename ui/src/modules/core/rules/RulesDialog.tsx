@@ -45,6 +45,8 @@ export function RulesDialog() {
   // pack's values would write them into the one just selected (docs/plan-fem.md §12.13).
   const [loaded, setLoaded] = useState<{ id: string; pack: RulePack } | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
+  // A count, so an editor waiting for its refreshed pack can lift its lock when the read that would have brought it failed.
+  const [readFailures, setReadFailures] = useState(0);
   const [section, setSection] = useState<string>('stairs');
   const [findings, setFindings] = useState<{ pack: string; findings: Finding[] } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export function RulesDialog() {
     void ask<RulePack>('rules.get', { id: selected }).then((r) => {
       if (!live) return;
       if (r) setLoaded({ id: selected, pack: r });
-      else setReadError(useSession.getState().error ?? 'The engine did not answer.');
+      else { setReadError(useSession.getState().error ?? 'The engine did not answer.'); setReadFailures((n) => n + 1); }
     });
     return () => { live = false; };
   }, [selected, version]);
@@ -133,7 +135,7 @@ export function RulesDialog() {
           </aside>
           {/* A refused read leaves no pack to edit: the list stays, so another pack can be picked, and the reason stays until one is. */}
           {!pack
-            ? <main className="tpl-detail"><p className="error-text" role="alert" data-testid="rules-read-error">{readError ?? 'Reading…'}</p></main>
+            ? <main className="tpl-detail"><p className={readError ? 'error-text' : 'muted'} role={readError ? 'alert' : 'status'} data-testid="rules-read-error">{readError ?? 'Reading…'}</p></main>
             : <main className="tpl-detail">
             <p className="muted small rules-note" data-testid="rules-note">Every value here is indicative and yours to check against the norm in force: Lapin's tools propose and warn from these rules, they never refuse.</p>
             {readOnly
@@ -166,8 +168,8 @@ export function RulesDialog() {
             {section === 'loads' && pack.sections.loads && <LoadsEditor values={pack.sections.loads as unknown as LoadsSection} readOnly={readOnly} onChange={(v) => void update('loads', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'climate' && pack.sections.climate && <ClimateEditor values={pack.sections.climate as unknown as ClimateSection} readOnly={readOnly} onChange={(v) => void update('climate', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
-            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} />}
-            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} />}
+            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} readFailures={readFailures} />}
+            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} readFailures={readFailures} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>}
         </div>
@@ -241,13 +243,14 @@ function Draft({ value, onCommit, disabled, numeric, className, style, placehold
  * project's `concreteNdp` takes, a label and the lever arm cap (the rest of the values, such as CRd,c or γc, go in the
  * `.lapinrules` file or through `rules.update`). A profile with no cap uses the block's own arm.
  */
-function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
+function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void; readFailures: number }) {
   const profiles = ndpProfiles(values);
   // One edit at a time: a rules update replaces the section whole, so a second edit built from the list as it stood before the first
   // came back would put the first one's field back to what it was. The lock lifts when the refreshed pack is in hand (a new
-  // `values`), or at once when the engine refuses; not when the command returns, which is a round trip before the refresh.
+  // `values`), when the read that would have brought it fails (`readFailures`), or at once when the engine refuses; not when the
+  // command returns, which is a round trip before the refresh.
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setBusy(false); }, [values]);
+  useEffect(() => { setBusy(false); }, [values, readFailures]);
   const send = (next: Section) => {
     setBusy(true);
     void Promise.resolve(onChange(next)).then((ok) => { if (ok === false) setBusy(false); });
@@ -293,12 +296,12 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
  * and who asks for it. Advisory data: the checks report pass or fail and change nothing. Lapin's pack lists none, so this table
  * starts empty. Asked by is the user's own text and starts empty too: no office, client or practice is named for them (issue #185).
  */
-export function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
+export function BestPracticesEditor({ values, readOnly, onChange, setProblem, readFailures = 0 }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void; readFailures?: number }) {
   const items = bestPracticeItems(values);
-  // As the NDP editor: one edit at a time, since a rules update replaces the section whole, the lock lifting on the refreshed pack
-  // or on a refusal.
+  // As the NDP editor: one edit at a time, since a rules update replaces the section whole, the lock lifting on the refreshed pack,
+  // on a read that failed, or on a refusal.
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setBusy(false); }, [values]);
+  useEffect(() => { setBusy(false); }, [values, readFailures]);
   const send = (next: Section) => {
     setBusy(true);
     void Promise.resolve(onChange(next)).then((ok) => { if (ok === false) setBusy(false); });
