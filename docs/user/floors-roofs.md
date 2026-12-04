@@ -74,6 +74,13 @@ A floor drawn outside the walls, in front of a door, is a porch. For the steps u
 
 A floor's layer can also go on past its outline, or stop short of it, all round or at one edge, typed in its properties or dragged in a plan or a section with **Edit layers**, and a floor type can give its floors their extents: see [Layer extents](walls.md#layer-extents). Roofs have no layer set yet (their covering, deck and framing are parts of their own), so they have no layer extents.
 
+### A finish on a floor's edge
+
+A floor's edge shows its layers, each in its own material, in 3D, sections and elevations. To give the edge a finish of its own (a paint, a render, a stone or metal cover over the slab's front), paint it with the **finish painter**: **Interior → Finish painter** (<kbd>FP</kbd>), choose a finish in the palette (a surface finish, a room finish's walls, or **A material** with its thickness and **Paint with it**), then click the floor's edge in the 3D view. With **Whole face** on, the brush paints the whole edge, corner to corner, top to bottom; otherwise it paints the part under the cursor, and **Split by line** or **Split by rectangle** on the edge divides it first (only the concrete band, say). Each edge of the outline is a face of its own. The finish is a body of its own material from the edge outward, drawn and hatched in sections and elevations, measured (its area and volume, in **Interior → Surface finishes schedule** and the estimate) and exported to IFC as an IfcCovering (CLADDING) related to the floor; each click is one undo step. It stays on its edge when the outline changes: a corner moved, added or taken away, an arc, a fillet, a split (each part along the painted edge keeps it). On a curved edge each of its facets is painted on its own. See [Finish painter](rooms.md#finish-painter).
+
+![A floor's edges painted with a render of their own, in the finish painter](shots/floor-edge-finish.webp)
+
+
 ### Beam-and-block floors
 
 A floor type can be of **beam and block** instead of plain layers: precast joists (a POT joist, say) laid side by side at a spacing, ceramic infill blocks (MIAKO) between them, and a cast concrete topping over them. In **Floor types**, set **Kind** to **Beam and block** and fill in:

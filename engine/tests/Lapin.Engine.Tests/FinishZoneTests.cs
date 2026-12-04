@@ -443,4 +443,90 @@ public class FinishZoneTests : IDisposable
         var under = Polygon2.ClipBox(ring, 0.5, 2, 3.5, 8);
         Assert.Equal(Math.Abs(Polygon2.SignedArea(under)), Net(f, zone), 4);
     }
+    // ─── A floor's edges (forum topic 370, decision 1122) ───────────────────────
+
+    static JsonArray Ring(params (double X, double Y)[] pts) => new([.. pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y))]);
+
+    static string Slab4x3(Fixture f) => (string)f.Run("architecture.addSlab", new JsonObject
+    {
+        ["storeyId"] = f.Storey, ["points"] = Ring((0, 0), (4, 0), (4, 3), (0, 3)),
+    })!["id"]!;
+
+    static string Edge(Fixture f, string id) => f.Model.Get(id)!.Str("face")!;
+
+    [Fact]
+    public void A_floors_edge_is_painted_with_a_material_by_a_click_on_it_in_3d()
+    {
+        var f = new Fixture();
+        var slab = Slab4x3(f);
+        var sb = f.Bounds(slab);
+        var t = sb.Max.Z - sb.Min.Z;
+        // A click on the edge along y = 0, seen from outside (its normal towards -y), with one material 2 mm thick.
+        var zone = (string)f.Run("architecture.paintFinish", new JsonObject
+        {
+            ["hostId"] = slab, ["point"] = P(2, 0, (sb.Min.Z + sb.Max.Z) / 2), ["normal"] = P(0, -1, 0), ["whole"] = true,
+            ["layers"] = new JsonArray(new JsonObject { ["material"] = "Edge paint", ["thickness"] = 0.002 }),
+        })!["id"]!;
+        Assert.Equal("Edge[0]", Edge(f, zone));
+        Assert.Equal("CLADDING", f.Model.Get(zone)!.PredefinedType);
+        Assert.Equal(4 * t, Net(f, zone), 6);
+        Assert.Equal(4 * t * 0.002, Material(f, zone, "Edge paint"), 9);
+        var b = f.Bounds(zone);
+        Assert.Equal(-0.002, b.Min.Y, 6);
+        Assert.Equal(0, b.Max.Y, 6);
+        Assert.Equal(sb.Min.Z, b.Min.Z, 6);
+        Assert.Equal(sb.Max.Z, b.Max.Z, 6);
+    }
+
+    [Fact]
+    public void A_floors_edge_finish_stays_on_its_edge_when_corners_are_added_moved_or_taken_away()
+    {
+        var f = new Fixture();
+        var slab = Slab4x3(f);
+        var sb = f.Bounds(slab);
+        var t = sb.Max.Z - sb.Min.Z;
+        var paint = Library(f, "Paint");
+        var south = (string)f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[0]", ["whole"] = true, ["finishType"] = paint })!["id"]!;
+        var north = (string)f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[2]", ["whole"] = true, ["finishType"] = Library(f, "Stone cladding 30") })!["id"]!;
+        // A corner added on the south edge: the north edge is now the fourth; the south edge's finish on both its halves.
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["points"] = Ring((0, 0), (2, 0), (4, 0), (4, 3), (0, 3)) });
+        Assert.Equal("Edge[3]", Edge(f, north));
+        Assert.Equal(4 * t, Net(f, north), 6);
+        var southern = Zones(f, slab).Where(z => z.Str("finishType") == paint).ToList();
+        Assert.Equal(["Edge[0]", "Edge[1]"], southern.Select(z => z.Str("face")!).Order());
+        Assert.Equal(4 * t, southern.Sum(z => Net(f, z.Id)), 6);
+        // The corner taken away again: one finish on the south edge, the north one back to the third.
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["points"] = Ring((0, 0), (4, 0), (4, 3), (0, 3)) });
+        Assert.Equal("Edge[2]", Edge(f, north));
+        southern = Zones(f, slab).Where(z => z.Str("finishType") == paint).ToList();
+        Assert.Equal("Edge[0]", Assert.Single(southern).Str("face"));
+        // A corner moved (the north edge slanting now): the same edge, at its new length.
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["points"] = Ring((0, 0), (4, 0), (4, 4), (0, 3)) });
+        Assert.Equal("Edge[2]", Edge(f, north));
+        Assert.Equal(Math.Sqrt(17) * t, Net(f, north), 6);
+        // Undone, the finishes are where they were.
+        f.Session.Undo();
+        Assert.Equal(4 * t, Net(f, north), 6);
+    }
+
+    [Fact]
+    public void A_floor_split_across_a_painted_edge_keeps_the_finish_on_both_parts()
+    {
+        var f = new Fixture();
+        var slab = Slab4x3(f);
+        var sb = f.Bounds(slab);
+        var t = sb.Max.Z - sb.Min.Z;
+        var paint = Library(f, "Paint");
+        f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[0]", ["whole"] = true, ["finishType"] = paint });
+        f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[1]", ["whole"] = true, ["finishType"] = paint });
+        var r = f.Run("architecture.splitOutline", new JsonObject { ["id"] = slab, ["a"] = new JsonArray(1, -1), ["b"] = new JsonArray(1, 4), ["keep"] = new JsonArray(0.5, 1) });
+        var ids = ((JsonArray)r!["ids"]!).Select(n => (string)n!).ToList();
+        Assert.Equal(2, ids.Count);
+        var all = ids.SelectMany(id => Zones(f, id)).ToList();
+        // The south edge on both parts (1 m and 3 m), the east edge on the part that has it.
+        Assert.Equal(4 * t + 3 * t, all.Sum(z => Net(f, z.Id)), 6);
+        Assert.Single(Zones(f, ids[0]));
+        Assert.Equal(2, Zones(f, ids[1]).Count);
+        Assert.All(all, z => Assert.True(f.Session.Geometry(z.Id)!.Parts.Count > 0));
+    }
 }

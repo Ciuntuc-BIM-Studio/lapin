@@ -72,6 +72,13 @@ O placă desenată în afara pereților, în fața unei uși, e o terasă. Pentr
 
 Un strat al plăcii poate și să treacă de contur, ori să se oprească înaintea lui, pe tot conturul sau la o latură, scris în proprietățile ei sau tras în plan ori în secțiune cu **Editează straturile**, iar un tip de placă le poate da plăcilor lui prelungirile: vezi [Prelungirile straturilor](walls.md#prelungirile-straturilor). Acoperișurile nu au încă un set de straturi (învelitoarea, placa și șarpanta lor sunt părți proprii), deci nu au prelungiri de straturi.
 
+### Un finisaj pe muchia plăcii
+
+Muchia unei plăci își arată straturile, fiecare în materialul lui, în 3D, secțiuni și fațade. Ca muchia să aibă un finisaj al ei (o vopsea, o tencuială, o placare de piatră sau de tablă pe fruntea plăcii), pictează-l cu **pictorul de finisaje**: **Interior → Pictorul de finisaje** (<kbd>FP</kbd>), alege un finisaj din paletă (un finisaj de suprafață, pereții unui finisaj de încăpere, sau **Un material** cu grosimea lui și **Pictează cu el**), apoi dă clic pe muchia plăcii în vederea 3D. Cu **Toată fața** pornit, pensula pictează toată muchia, de la un colț la altul, de sus până jos; altfel pictează partea de sub cursor, iar **Împarte cu linie** sau **Împarte cu dreptunghi** pe muchie o împarte întâi (doar banda de beton, de pildă). Fiecare latură a conturului e o față a ei. Finisajul e un corp din materialul lui, de la muchie spre exterior, desenat și hașurat în secțiuni și fațade, măsurat (aria și volumul, în **Interior → Extrasul finisajelor de suprafață** și în deviz) și exportat în IFC ca IfcCovering (CLADDING) legat de placă; fiecare clic e un pas de anulare. Rămâne pe latura lui când conturul se schimbă: un colț mutat, adăugat sau scos, un arc, o racordare, o tăiere (fiecare parte de-a lungul laturii pictate îl păstrează). Pe o latură curbă fiecare fațetă a ei se pictează separat. Vezi [Pictorul de finisaje](rooms.md#pictorul-de-finisaje).
+
+![Muchiile unei plăci pictate cu o tencuială a lor, în pictorul de finisaje](shots/floor-edge-finish.webp)
+
+
 ### Planșee din grinzi și blocuri
 
 Un tip de placă poate fi din **grinzi și blocuri** în loc de straturi simple: grinzi prefabricate (de pildă POT) puse una lângă alta la o distanță, blocuri ceramice de umplutură (MIAKO) între ele și o suprabetonare turnată peste. În **Tipuri de plăci**, alege la **Fel** **Grinzi și blocuri** și completează:

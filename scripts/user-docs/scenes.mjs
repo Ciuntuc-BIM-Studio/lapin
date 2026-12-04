@@ -6110,6 +6110,33 @@ export const scenes = [
     },
   },
   {
+    // A floor's edge painted (forum topic 370, decision 1122): two edges of a floor clad with a material of their own by a
+    // click on each in 3D, then a corner added on one of them, the finish kept on both halves; the painter open.
+    id: 'floor-edge-finish',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [5, 0], [5, 3], [0, 3]] })).id;
+      const layers = [{ material: 'Edge render', thickness: 0.01 }];
+      await t.cmd('architecture.paintFinish', { hostId: slab, point: [2.5, 0, -0.1], normal: [0, -1, 0], whole: true, layers });
+      await t.cmd('architecture.paintFinish', { hostId: slab, point: [5, 1.5, -0.1], normal: [1, 0, 0], whole: true, layers });
+      // A corner added on the south edge: its finish on both halves.
+      await t.cmd('architecture.updateSlab', { id: slab, points: [[0, 0], [2, 0], [5, 0], [5, 3], [0, 3]] });
+      await t.wait(800);
+      const zones = (await t.nodes()).filter((n) => n.type === 'LapinFinishZone');
+      t.expect(zones.length === 3, `the south edge's halves and the east edge painted (${zones.length})`);
+      await open3d(t);
+      await t.tool('architecture.finishPainter');
+      await t.page.waitForSelector('[data-testid=finish-painter]', { timeout: 10_000 });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.35, distance: 9, target: { x: 2.5, y: 1.5, z: 0 } }, false));
+      await t.wait(1800);
+      await t.shot('floor-edge-finish');
+      await t.page.locator('[data-testid=finish-painter-done]').click();
+      await t.wait(400);
+    },
+  },
+  {
     // Apartment types (docs/plan-units.md): a flat drawn inside the building's walls made a type, mirrored into the next
     // slot: a change in one reaches the other, each stopping in the building's walls and each with its room's door in the facade.
     id: 'units',

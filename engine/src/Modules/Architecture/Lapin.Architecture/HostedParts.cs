@@ -78,6 +78,94 @@ public sealed class HostedParts : ISplitFollower
 
     // ─── Finishes on faces ────────────────────────────────────────────────────
 
+    /// <summary>The edge index of a floor's edge face (<c>Edge[i]</c>, <see cref="Faces"/>); null for any other face.</summary>
+    public static int? EdgeIndex(string? role) =>
+        role is { Length: > 6 } r && r.StartsWith("Edge[", StringComparison.Ordinal) && r.EndsWith(']') && int.TryParse(r[5..^1], out var i) ? i : null;
+
+    /// <summary>
+    /// The finishes painted on a floor's edges (forum topic 370, decision 1122) after its outline changed — a corner moved, added
+    /// or taken away, an arc, a fillet, a split or a trim: an edge face is named by its index in the built outline
+    /// (<c>Edge[i]</c>), which such an edit renumbers. Each zone and split line goes to the new edge lying along its old one (the
+    /// same line and direction, overlapping it), on every part that has one (a zone with a seed: the one holding the seed), its
+    /// points re-measured so they stay where they were in plan. When no edge lies along the old one: on the same outline with as
+    /// many edges, the edge of the same index (it was moved; its points kept from the edge's start); otherwise the nearest edge
+    /// facing the same way. One left with no edge at all goes.
+    /// </summary>
+    public static void SlabEdges(ICommandContext ctx, Entity was, IReadOnlyList<string> parts)
+    {
+        static bool Same(JsonObject x, JsonObject y) => new[] { "finishType", "part", "layers", "bare" }.All(k => JsonNode.DeepEquals(x[k], y[k]));
+        var m = ctx.Model;
+        var all = OnHost(m, was.Id).Where(z => EdgeIndex(z.Str("face")) != null).ToList();
+        if (all.Count == 0) return;
+        static (IReadOnlyList<Vec2> Ring, Vec2 O) Outline(Entity e) =>
+            Slabs.Contour(e) is { Count: >= 3 } c ? (Polygon2.EnsureCcw(c), c[0]) : ([], default);
+        var (old, oldO) = Outline(was);
+        if (old.Count == 0) return;
+        var news = parts.Select(m.Get).OfType<Entity>().Select(e => (e.Id, Outline: Outline(e))).Where(x => x.Outline.Ring.Count >= 3).ToList();
+        static (Vec2 A, Vec2 B, Vec2 D, double L) Edge(IReadOnlyList<Vec2> r, int i)
+        {
+            var (a, b) = (r[i], r[(i + 1) % r.Count]);
+            var l = (b - a).Length;
+            return (a, b, l > 1e-12 ? (b - a) * (1 / l) : default, l);
+        }
+        static bool OnLine((Vec2 A, Vec2 B, Vec2 D, double L) o, (Vec2 A, Vec2 B, Vec2 D, double L) n) =>
+            o.L > 1e-9 && n.L > 1e-9 && Vec2.Dot(o.D, n.D) > 0.999 && Math.Abs(Vec2.Cross(o.D, n.A - o.A)) < 0.005 && Math.Abs(Vec2.Cross(o.D, n.B - o.A)) < 0.005
+            && Math.Min(o.L, Vec2.Dot(n.B - o.A, o.D)) - Math.Max(0, Vec2.Dot(n.A - o.A, o.D)) > 1e-3;
+        foreach (var z in all)
+        {
+            var i = EdgeIndex(z.Str("face"))!.Value;
+            if (i >= old.Count) continue;
+            var oe = Edge(old, i);
+            // Where the zone or line goes: each part and edge, and how its u is re-measured there.
+            var targets = new List<(string Part, int Index, Func<Vec2, Vec2> Shift)>();
+            foreach (var (id, (ring, o)) in news)
+                for (var k = 0; k < ring.Count; k++)
+                    if (OnLine(oe, Edge(ring, k)))
+                    {
+                        var du = Vec2.Dot(oldO - o, oe.D);
+                        targets.Add((id, k, q => new Vec2(q.X + du, q.Y)));
+                    }
+            if (targets.Count == 0 && news.Count == 1)
+            {
+                var (only, o) = news[0].Outline;
+                var k = only.Count == old.Count ? i
+                    : Enumerable.Range(0, only.Count).Where(j => Vec2.Dot(Edge(only, j).D, oe.D) > 0.5)
+                        .OrderBy(j => ((Edge(only, j).A + Edge(only, j).B) * 0.5 - (oe.A + oe.B) * 0.5).Length).Cast<int?>().FirstOrDefault() ?? -1;
+                if (k >= 0 && Edge(only, k) is { L: > 1e-9 } ne)
+                {
+                    // Moved off its line: kept from the edge's start.
+                    var (from, to) = (Vec2.Dot(oe.A - oldO, oe.D), Vec2.Dot(ne.A - o, ne.D));
+                    targets.Add((news[0].Id, k, q => new Vec2(q.X - from + to, q.Y)));
+                }
+            }
+            if (z.Class == FinishZones.Class && Uv(z.Attrs["seed"]) is { } seed && targets.Count > 1)
+            {
+                // A part of the face: on the edge holding its seed (in plan), else the first.
+                var p = oldO + oe.D * seed.X;
+                var home = targets.FindIndex(t => Edge(news.First(n => n.Id == t.Part).Outline.Ring, t.Index) is var ne
+                    && Vec2.Dot(p - ne.A, ne.D) is var s && s >= -1e-6 && s <= ne.L + 1e-6);
+                targets = [targets[Math.Max(0, home)]];
+            }
+            var first = true;
+            foreach (var (part, k, shift) in targets)
+            {
+                var a = z.CloneAttrs();
+                a["hostId"] = part;
+                a["face"] = $"Edge[{k}]";
+                if (z.Class == FinishZones.Class) a["covers"] = part;
+                if (Uv(a["seed"]) is { } sd) a["seed"] = J(shift(sd));
+                if (a["points"] is JsonArray pts) a["points"] = new JsonArray([.. pts.Select(n => Uv(n) is { } q ? (JsonNode)J(shift(q)) : n?.DeepClone())]);
+                if (first && JsonNode.DeepEquals(a, z.Attrs)) { first = false; continue; }
+                // Two edges merged into one, painted alike: one finish on it.
+                if (z.Class == FinishZones.Class && a["seed"] == null && m.OfClass(FinishZones.Class).Any(y => y.Id != z.Id && y.Str("hostId") == part
+                    && y.Str("face") == (string?)a["face"] && y.Attrs["seed"] == null && Same(y.Attrs, a))) continue;
+                if (first) { ctx.Replace(z.With(attrs: a)); first = false; }
+                else Copy(ctx, z, a);
+            }
+            if (first) ctx.Remove(z.Id);
+        }
+    }
+
     /// <summary>The finish zones and split lines on the host's faces.</summary>
     static IEnumerable<Entity> OnHost(IModelView m, string id) =>
         m.Entities.Where(x => x.Class is FinishZones.Class or FinishZones.SplitClass && x.Str("hostId") == id).ToList();
@@ -206,6 +294,7 @@ public sealed class HostedParts : ISplitFollower
     static void SlabFinishes(ICommandContext ctx, Entity was, IReadOnlyList<PathPiece> pieces)
     {
         var m = ctx.Model;
+        SlabEdges(ctx, was, pieces.Select(p => p.Id).ToList());
         var zones = OnHost(m, was.Id).ToList();
         if (zones.Count == 0) return;
         var oldO = Slabs.Contour(was) is { Count: > 0 } oc ? oc[0] : default;

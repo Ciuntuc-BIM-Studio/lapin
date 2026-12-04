@@ -672,6 +672,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a[OutlineHoles.Key] != null || a["points"] != null || a["x1"] != null) OutlineHoles.Apply(attrs, a);
             if (Json.Number(a["offset"]) is { } offset) attrs["offset"] = offset;
             ctx.Replace(slab.With(attrs: attrs));
+            // The finishes painted on its edges, on the edges they were on (forum topic 370).
+            HostedParts.SlabEdges(ctx, slab, [slab.Id]);
             return null;
         });
 
@@ -2074,6 +2076,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         if (e.Class == IfcClass.Slab) RemapExtents(e, attrs, c);
         OutlineHoles.Apply(attrs, new JsonObject());
         ctx.Replace(e.With(attrs: attrs));
+        if (e.Class == IfcClass.Slab) HostedParts.SlabEdges(ctx, e, [e.Id]);
     }
 
     /// <summary>Refused when a layer's extents would leave nothing of it: a wall's layer shorter than nothing along or up, a floor's outline crossing itself.</summary>
