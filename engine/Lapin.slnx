@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/src/Relay/">
     <Project Path="src/Relay/Lapin.Relay/Lapin.Relay.csproj" />
+    <Project Path="src/Relay/Lapin.RelayCore/Lapin.RelayCore.csproj" />
   </Folder>
   <Folder Name="/src/Model/">
     <Project Path="src/Model/Lapin.Model/Lapin.Model.csproj" />

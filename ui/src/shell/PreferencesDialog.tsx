@@ -33,17 +33,39 @@ import { standardsOf } from '../modules/core/profileLibraries/model';
 import { StandardChecks } from '../modules/core/profileLibraries/StandardChecks';
 import { refreshTemplates, useTemplates } from '../engine/templates';
 import { engineInBrowser } from '../engine/session';
+import { DEFAULT_RELAY } from '../engine/share';
 import { isDesktop } from '../engine/files';
 import { pickFolder } from '../modules/core/cde/cde';
 import { TempDimSettings } from '../viewport/TempDimSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 
-type Page = 'general' | 'grid' | 'coords' | 'display' | 'colours' | 'profiles' | 'libraries' | 'python';
+type Page = 'general' | 'grid' | 'coords' | 'display' | 'colours' | 'profiles' | 'libraries' | 'python' | 'sharing';
 const PAGES: { id: Page; label: string }[] = [
   { id: 'general', label: 'General' }, { id: 'grid', label: 'Grid and snaps' }, { id: 'coords', label: 'Coordinates' }, { id: 'display', label: 'Display' }, { id: 'colours', label: 'Colours' },
-  { id: 'profiles', label: 'Profiles' }, { id: 'libraries', label: 'Libraries' }, { id: 'python', label: 'Python' },
+  { id: 'profiles', label: 'Profiles' }, { id: 'libraries', label: 'Libraries' }, { id: 'python', label: 'Python' }, { id: 'sharing', label: 'Sharing' },
 ];
+
+/** File → Share session…'s settings (decision 1115): a relay of one's own, and the port a session on the local network tries first. */
+function SharingPage() {
+  const p = usePrefs();
+  const [relay, setRelay] = useState(p.shareRelay ?? '');
+  const valid = !relay.trim() || /^wss?:\/\/\S+$/i.test(relay.trim());
+  return (
+    <>
+      <h4>Your own relay</h4>
+      <p className="muted small">File → Share session… through a relay goes through Lapin's by default. A firm can run its own (Lapin.Relay, on any server with an address the others reach) and set it here: guests then join through it, with the same code and the same end-to-end encryption. Empty: Lapin's relay (or the one named by the LAPIN_RELAY environment variable, when set).</p>
+      <label className="row small"><input type="text" size={40} value={relay} placeholder={DEFAULT_RELAY} data-field="prefs-share-relay" data-no-i18n
+        onChange={(e) => setRelay(e.target.value)} onBlur={() => { if (valid) setPrefs({ shareRelay: relay.trim() || null }); }} /></label>
+      {!valid && <p className="error-text">A relay's address starts with wss:// (or ws:// on a local network), for example wss://relay.example.com/relay.</p>}
+      <h4>On this local network</h4>
+      <dl className="fields">
+        <dt>Port</dt><dd><NumberField value={p.shareLanPort} min={1024} max={65535} testId="prefs-share-port" onCommit={(v) => { if (v != null && Number.isInteger(v) && v >= 1024 && v <= 65535) setPrefs({ shareLanPort: v }); }} /></dd>
+      </dl>
+      <p className="muted small">The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.</p>
+    </>
+  );
+}
 
 /** What each Flow extra is (docs/plan-ux-game-like.md); the Flow preset turns them all on. */
 const FLOW_EXTRA_LABELS: Record<FlowExtra, string> = {
@@ -379,6 +401,7 @@ export function PreferencesDialog() {
             {page === 'profiles' && <ProfilesPage />}
             {page === 'libraries' && <LibrariesPage />}
             {page === 'python' && <PythonPage />}
+            {page === 'sharing' && <SharingPage />}
           </section>
         </div>
         <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>

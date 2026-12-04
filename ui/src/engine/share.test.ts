@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const notices: (string | null)[] = [];
 vi.mock('../app/store', () => ({ notify: (m: string | null) => notices.push(m) }));
 
-import { GuestCrypto, PROTOCOL, parseInvitation, relayTransport, useShare, type Invitation } from './share';
+import { GuestCrypto, LAN_PORT, PROTOCOL, blockedHere, lanRelay, parseInvitation, parseJoin, relayTransport, relayUrlFor, useShare, type Invitation } from './share';
 
 const inv = parseInvitation('abcdefgh23.AAECAwQFBgcICQoLDA0ODw')!;
 
@@ -141,5 +141,45 @@ describe('the relay transport', () => {
     await expect(connected).rejects.toThrow(/update Lapin/);
     expect(t.retries).toBe(false);
     expect(useShare.getState().ended).toMatch(/update Lapin/);
+  });
+});
+
+describe('Join session on a local network (decision 1115)', () => {
+  const code = 'abcdefgh23.AAECAwQFBgcICQoLDA0ODw';
+
+  it('a host\'s address, with or without its port, is its relay on the local network', () => {
+    expect(lanRelay('192.168.0.31:43555')).toBe('ws://192.168.0.31:43555/relay');
+    expect(lanRelay(' 192.168.0.31 ')).toBe(`ws://192.168.0.31:${LAN_PORT}/relay`);
+    expect(lanRelay('Office-PC.local:47831')).toBe('ws://office-pc.local:47831/relay');
+    expect(lanRelay('ws://10.0.0.5:47830/relay')).toBe('ws://10.0.0.5:47830/relay');
+    expect(lanRelay('192.168.0.31:99999')).toBeNull();
+    expect(lanRelay('not an address')).toBeNull();
+  });
+
+  it('the address and the code, in two fields or in one, give the invitation through the host\'s own relay', () => {
+    for (const inv of [parseJoin(code, '192.168.0.31:47830'), parseJoin(`192.168.0.31:47830 ${code}`), parseJoin(`${code}  192.168.0.31:47830`)]) {
+      expect(inv?.room).toBe('abcdefgh23');
+      expect(inv?.relay).toBe('ws://192.168.0.31:47830/relay');
+      // The code it keeps names the relay, so a reload joins the same host.
+      expect(parseInvitation(inv!.code)?.relay).toBe('ws://192.168.0.31:47830/relay');
+    }
+    // A code alone goes through its relay, as before; a link too.
+    expect(parseJoin(code)?.relay).toBe('wss://lapin.ciuntucbimstudio.ro/relay');
+    expect(parseJoin(`https://lapinbim.com/app/#join=${code}`)?.room).toBe('abcdefgh23');
+    // A wrong address or code is no invitation.
+    expect(parseJoin(code, 'nowhere at all')).toBeNull();
+    expect(parseJoin('nonsense', '192.168.0.31')).toBeNull();
+  });
+
+  it('a browser on https cannot reach a ws:// host; the desktop app goes through its own engine', async () => {
+    const lan = parseJoin(code, '192.168.0.31:47830')!;
+    expect(blockedHere(lan, 'https:', false)).toBe(true);
+    expect(blockedHere(lan, 'http:', false)).toBe(false);
+    expect(blockedHere(lan, 'https:', true)).toBe(false);
+    expect(blockedHere(parseJoin(code)!, 'https:', false)).toBe(false);
+    const viaEngine = await relayUrlFor(lan, true, async () => 'ws://127.0.0.1:14912/ws');
+    expect(viaEngine).toBe(`ws://127.0.0.1:14912/relay-proxy?to=${encodeURIComponent('ws://192.168.0.31:47830/relay/join?room=abcdefgh23')}`);
+    expect(await relayUrlFor(lan, false)).toBe('ws://192.168.0.31:47830/relay/join?room=abcdefgh23');
+    expect(await relayUrlFor(parseJoin(code)!, true)).toBe('wss://lapin.ciuntucbimstudio.ro/relay/join?room=abcdefgh23');
   });
 });

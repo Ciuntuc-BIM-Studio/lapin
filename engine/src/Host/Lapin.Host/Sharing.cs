@@ -14,6 +14,9 @@ namespace Lapin.Host;
 /// (docs/plan-multiplayer.md): this engine stays the one that decides, the
 /// project stays on this computer, and guests join through a relay with the
 /// invitation: a link (the browser) or its code (the desktop's Join session).
+/// The relay is Lapin's, the user's own (Preferences → Sharing), or, on this
+/// local network, this engine's (<see cref="LanRelay"/>, opened only while
+/// shared): the protocol is the same, only its address differs.
 /// <para>
 /// The relay only pairs and moves frames. Each guest's frames are encrypted
 /// end to end (AES-256-GCM) with a key drawn from the invitation's secret,
@@ -40,6 +43,9 @@ public sealed class Sharing(EngineHub hub)
     /// <summary>The participants who joined with this invitation, by token; changed from the relay's loop and from the host's calls, under its own lock.</summary>
     readonly Dictionary<string, Participant> _known = [];
     ClientWebSocket? _relay;
+    /// <summary>The relay this engine serves itself while sharing on the local network; null otherwise (no port open).</summary>
+    LanRelay? _lan;
+    string _mode = "relay";
     CancellationTokenSource? _stop;
     string? _room;
     byte[]? _secret;
@@ -87,15 +93,31 @@ public sealed class Sharing(EngineHub hub)
 
     JsonObject Status()
     {
-        var code = _room != null && _secret != null ? Code(_room, _secret, _relayUrl) : null;
+        var lan = _lan;
+        // On the local network the code is the room and the secret alone: the guest types the address and the port beside it.
+        var code = _room != null && _secret != null ? Code(_room, _secret, lan != null ? DefaultRelay : _relayUrl) : null;
         var page = Environment.GetEnvironmentVariable("LAPIN_JOIN_PAGE") ?? DefaultJoinPage;
         return new JsonObject
         {
-            ["active"] = Active, ["code"] = code, ["link"] = code == null ? null : $"{page}#join={code}",
-            ["role"] = _role, ["host"] = Host.Name, ["relay"] = _relayUrl,
+            ["active"] = Active, ["mode"] = _mode, ["code"] = code,
+            // A browser on Lapin's site (https) cannot open a ws:// address: the local network's invitation has no web link.
+            ["link"] = code == null || lan != null ? null : $"{page}#join={code}",
+            ["role"] = _role, ["host"] = Host.Name, ["relay"] = lan != null ? null : _relayUrl,
+            ["lan"] = lan == null || _room == null || _secret == null ? null : new JsonObject
+            {
+                ["port"] = lan.Port,
+                ["addresses"] = new JsonArray(lan.Addresses.Select(a => (JsonNode)new JsonObject
+                {
+                    ["address"] = a.Address, ["interface"] = a.Interface,
+                    ["invitation"] = Code(_room, _secret, LanUrl(a.Address, lan.Port)),
+                }).ToArray()),
+            },
             ["guests"] = new JsonArray(Guests().Where(g => g.Participant != null).Select(g => (JsonNode)g.Participant!.ToJson()).ToArray()),
         };
     }
+
+    /// <summary>The relay's address on the local network, as a guest there reaches it.</summary>
+    public static string LanUrl(string address, int port) => $"ws://{address}:{port}/relay";
 
     /// <summary>
     /// The invitation's code: the room, then the secret (base64url); the
@@ -111,18 +133,42 @@ public sealed class Sharing(EngineHub hub)
         if (Active) return Status();
         if ((string?)p["name"] is { Length: > 0 } name) Host.Name = name.Trim();
         _role = (string?)p["role"] == "viewer" ? "viewer" : "editor";
-        _relayUrl = (string?)p["relay"] ?? Environment.GetEnvironmentVariable("LAPIN_RELAY") ?? DefaultRelay;
+        _mode = (string?)p["mode"] == "lan" ? "lan" : "relay";
+        // The relay the user chose (Preferences → Sharing → Your own relay) wins; else LAPIN_RELAY (a server's or a test's); else Lapin's.
+        _relayUrl = (string?)p["relay"] is { Length: > 0 } chosen ? chosen.Trim()
+            : Environment.GetEnvironmentVariable("LAPIN_RELAY") is { Length: > 0 } env ? env : DefaultRelay;
         // A new invitation each time: the last one's guests cannot come back with it.
         _room = RandomRoom();
         _secret = RandomNumberGenerator.GetBytes(16);
         lock (_known) _known.Clear();
+        if (_mode == "lan")
+        {
+            // This computer's own relay, on its local network's addresses, opened now and closed with the session.
+            var port = (int?)p["port"] is { } asked and > 0 and <= 65535 ? asked : LanRelay.DefaultPort;
+            // Every private address of this computer, unless the call names its own (a test: none, this computer only).
+            IReadOnlyList<LanRelay.LanAddress>? only = p["addresses"] is JsonArray named
+                ? [.. named.Select(x => (string?)x).Where(x => System.Net.IPAddress.TryParse(x, out var ip) && LanRelay.IsPrivate(ip)).Select(x => new LanRelay.LanAddress(x!, ""))]
+                : null;
+            try { _lan = await LanRelay.Start(_room, port, only); }
+            catch { _room = null; _secret = null; throw; }
+            _relayUrl = _lan.HostUrl;
+        }
         var ws = new ClientWebSocket();
         ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
-        try { await ws.ConnectAsync(new Uri($"{_relayUrl.TrimEnd('/')}/host?room={_room}"), CancellationToken.None); }
-        catch (Exception ex) when (ex is WebSocketException or HttpRequestException or UriFormatException)
+        try
+        {
+            using var within = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await ws.ConnectAsync(new Uri($"{_relayUrl.TrimEnd('/')}/host?room={_room}"), within.Token);
+        }
+        catch (Exception ex) when (ex is WebSocketException or HttpRequestException or UriFormatException or OperationCanceledException)
         {
             ws.Dispose();
-            throw new CommandException($"The relay could not be reached ({_relayUrl}): {ex.Message}");
+            var lan = _lan;
+            _lan = null;
+            if (lan != null) await lan.DisposeAsync();
+            _room = null;
+            _secret = null;
+            throw new CommandException(Unreachable(_mode, _relayUrl, ex));
         }
         _relay = ws;
         _stop = new CancellationTokenSource();
@@ -133,6 +179,24 @@ public sealed class Sharing(EngineHub hub)
         await hub.TellLocal("share", status);
         return status;
     }
+
+    /// <summary>Why sharing did not start, in words that say what to do: Lapin's relay or one's own out of reach suggests the local network and one's own relay.</summary>
+    public static string Unreachable(string mode, string relay, Exception ex)
+    {
+        var why = ex switch
+        {
+            OperationCanceledException => "it did not answer in time",
+            UriFormatException => "that is not a relay's address (wss://…/relay)",
+            _ when ex.Message.Contains("status code", StringComparison.OrdinalIgnoreCase) => "it is not running there (the server answered without it)",
+            _ => ex.Message.TrimEnd('.'),
+        };
+        if (mode == "lan") return $"This computer's own sharing could not start: {why}.";
+        var whose = relay == DefaultRelay ? "Lapin's relay" : $"The relay {relay}";
+        return $"{whose} could not be reached: {why}. {UnreachableHint}";
+    }
+
+    /// <summary>What to do when a relay is out of reach (the interface puts its own buttons in this sentence's place).</summary>
+    public const string UnreachableHint = "To work with people in the same office, share On this local network instead; to work between offices, set your own relay in Preferences → Sharing.";
 
     static string RandomRoom()
     {
@@ -150,10 +214,18 @@ public sealed class Sharing(EngineHub hub)
         lock (_guests) _guests.Clear();
         if (ws != null)
         {
-            try { if (ws.State == WebSocketState.Open) await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None); }
-            catch (Exception ex) when (ex is WebSocketException or ObjectDisposedException) { }
+            try
+            {
+                using var within = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                if (ws.State == WebSocketState.Open) await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, null, within.Token);
+            }
+            catch (Exception ex) when (ex is WebSocketException or ObjectDisposedException or OperationCanceledException) { }
             ws.Dispose();
         }
+        // The local network's port closed with the session.
+        var lan = _lan;
+        _lan = null;
+        if (lan != null) await lan.DisposeAsync();
         _room = null;
         _secret = null;
         await hub.BroadcastPresence();

@@ -119,6 +119,19 @@ WebApplication Build(int listenPort)
         using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
         await hub.Serve(ws, ctx.RequestAborted, site);
     });
+    // A guest of a session shared on the local network (decision 1115): the window may only talk to this computer, so this
+    // engine carries its frames, still sealed end to end, to the host's address. The app's own windows only, a relay's join
+    // on a private address only (LanProxy).
+    web.Map("/relay-proxy", async ctx =>
+    {
+        if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+        if (!EngineHub.AllowedHost(ctx.Request.Host.Host, ctx.Request.Host.Port, listenPort)
+            || EngineHub.Classify(ctx.Request.Headers.Origin.ToString(), out _) != EngineHub.OriginKind.Own) { ctx.Response.StatusCode = 403; return; }
+        var (target, refused) = await LanProxy.Check(ctx.Request.Query["to"].ToString());
+        if (target == null) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsync(refused ?? ""); return; }
+        using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+        await LanProxy.Pipe(ws, target, ctx.RequestAborted);
+    });
     return web;
 }
 

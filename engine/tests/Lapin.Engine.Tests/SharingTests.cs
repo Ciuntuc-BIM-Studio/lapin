@@ -366,4 +366,124 @@ public sealed class SharingTests : IAsyncLifetime
         Assert.Equal([1, (byte)Sharing.Protocol], await ReceiveRaw(next));
         await hub.Sharing.Stop("done");
     }
+
+    static int FreePort()
+    {
+        var l = new TcpListener(IPAddress.Loopback, 0);
+        l.Start();
+        var port = ((IPEndPoint)l.LocalEndpoint).Port;
+        l.Stop();
+        return port;
+    }
+
+    static bool Listening(int port)
+    {
+        using var c = new TcpClient();
+        try { c.Connect(IPAddress.Loopback, port); return true; }
+        catch (SocketException) { return false; }
+    }
+
+    /// <summary>Shared on this computer's own relay (decision 1115), reached here on 127.0.0.1 as a guest on the network reaches its address.</summary>
+    static async Task<(JsonObject Status, string Relay)> ShareOnLan(EngineHub hub, int port, string role = "editor")
+    {
+        var status = (JsonObject)(await hub.Sharing.Handle("share.start", new JsonObject { ["name"] = "Ionuț", ["mode"] = "lan", ["port"] = port, ["role"] = role, ["addresses"] = new JsonArray() }))!;
+        return (status, $"ws://127.0.0.1:{(int)status["lan"]!["port"]!}/relay");
+    }
+
+    [Fact]
+    public async Task OnTheLocalNetworkAHostAndTwoGuestsEditAndEachUndoesTheirOwn()
+    {
+        var f = new Fixture();
+        var hub = new EngineHub(f.Session, PackageFiles.Create());
+        var port = FreePort();
+        var (status, relay) = await ShareOnLan(hub, port);
+        Assert.True((bool)status["active"]!);
+        Assert.Equal("lan", (string)status["mode"]!);
+        Assert.Equal(port, (int)status["lan"]!["port"]!);
+        // The code is the room and the secret alone (the address is typed beside it), and there is no web link.
+        var code = (string)status["code"]!;
+        Assert.Equal(2, code.Split('.').Length);
+        Assert.Null(status["link"]);
+
+        await using var ana = await TestGuest.Join(code, relay, "Ana");
+        await using var ion = await TestGuest.Join(code, relay, "Ion");
+        Assert.Equal("p1", (string)ana.Welcome["id"]!);
+        Assert.Equal("p2", (string)ion.Welcome["id"]!);
+
+        var mine = f.Wall(0, 0, 5, 0);
+        JsonObject Wall(double y) => new() { ["command"] = "architecture.addWall", ["args"] = new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = y, ["x2"] = 5, ["y2"] = y } };
+        var hers = (string)(await ana.Call("doc.execute", Wall(10)))["result"]!["id"]!;
+        var his = (string)(await ion.Call("doc.execute", Wall(20)))["result"]!["id"]!;
+        Assert.Equal("p2", f.Session.History.Done[^1].Author);
+
+        // Ana's undo takes her wall only: Ion's, done after, and mine stay.
+        await ana.Call("doc.undo");
+        Assert.Null(f.Model.Get(hers));
+        Assert.NotNull(f.Model.Get(his));
+        Assert.NotNull(f.Model.Get(mine));
+
+        // A viewer looks and does not edit.
+        await hub.Sharing.Handle("share.setRole", new JsonObject { ["id"] = "p2", ["role"] = "viewer" });
+        var refused = await ion.Call("doc.execute", Wall(30));
+        Assert.Contains("look", (string)refused["error"]!);
+        // Nor reaches the host's files, as through a relay.
+        Assert.NotNull((await ion.Call("project.open", new JsonObject { ["path"] = "/etc/passwd" }))["error"]);
+
+        await hub.Sharing.Stop("done");
+        Assert.False(hub.Sharing.Active);
+    }
+
+    [Fact]
+    public async Task OnTheLocalNetworkNoPortIsOpenWithoutASessionAndATakenPortMovesToTheNext()
+    {
+        var f = new Fixture();
+        var hub = new EngineHub(f.Session, PackageFiles.Create());
+        var port = FreePort();
+        Assert.False(Listening(port));
+
+        // Taken by another program: the next free one.
+        var other = new TcpListener(IPAddress.Loopback, port);
+        other.Start();
+        try
+        {
+            var (status, relay) = await ShareOnLan(hub, port);
+            var bound = (int)status["lan"]!["port"]!;
+            Assert.True(bound > port && bound < port + LanRelay.Tries, $"port {bound}");
+            Assert.True(Listening(bound));
+
+            // Nobody else hosts on it: another room, even from this computer, is refused.
+            using var stranger = new ClientWebSocket();
+            await Assert.ThrowsAnyAsync<WebSocketException>(() => stranger.ConnectAsync(new Uri($"{relay}/host?room=otherroom1"), CancellationToken.None));
+
+            await hub.Sharing.Stop("done");
+            // Closed with the session.
+            Assert.False(Listening(bound));
+        }
+        finally { other.Stop(); }
+    }
+
+    [Fact]
+    public async Task AGuestsEngineCarriesFramesOnlyToALocalNetworksSession()
+    {
+        Assert.NotNull((await LanProxy.Check("ws://192.168.0.31:47830/relay/join?room=abcdefgh12")).Target);
+        Assert.NotNull((await LanProxy.Check("ws://10.1.2.3:47830/relay/join?room=abcdefgh12")).Target);
+        Assert.Null((await LanProxy.Check("ws://8.8.8.8:47830/relay/join?room=abcdefgh12")).Target);
+        Assert.Null((await LanProxy.Check("wss://192.168.0.31:47830/relay/join")).Target);
+        Assert.Null((await LanProxy.Check("ws://192.168.0.31:47830/relay/host?room=abcdefgh12")).Target);
+        Assert.Null((await LanProxy.Check("http://192.168.0.31/")).Target);
+        Assert.True(LanRelay.IsPrivate(IPAddress.Parse("172.20.0.1")));
+        Assert.False(LanRelay.IsPrivate(IPAddress.Parse("172.32.0.1")));
+    }
+
+    [Fact]
+    public async Task ARelayOutOfReachSuggestsTheLocalNetworkAndOnesOwnRelay()
+    {
+        var f = new Fixture();
+        var hub = new EngineHub(f.Session, PackageFiles.Create());
+        var ex = await Assert.ThrowsAsync<Lapin.Platform.CommandException>(() => hub.Sharing.Handle("share.start", new JsonObject { ["relay"] = $"ws://127.0.0.1:{FreePort()}/relay" }));
+        Assert.Contains("On this local network", ex.Message);
+        Assert.Contains("Preferences → Sharing", ex.Message);
+        Assert.False(hub.Sharing.Active);
+        Assert.Null((await hub.Sharing.Handle("share.status", []))!["code"]);
+    }
 }

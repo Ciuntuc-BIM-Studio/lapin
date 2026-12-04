@@ -3,11 +3,15 @@
     The relay of shared sessions (docs/plan-multiplayer.md): pairs a host and
     its guests by room and moves their frames, end-to-end encrypted, without
     reading them. No project, no engine, no state beyond the open sockets.
-    Self-hostable; references nothing of Lapin's.
+    Self-hostable; references nothing of Lapin's but the relay's own rooms
+    (Lapin.RelayCore), which the desktop host maps too to share on a LAN.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Lapin.Relay</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Lapin.RelayCore/Lapin.RelayCore.csproj" />
+  </ItemGroup>
 </Project>

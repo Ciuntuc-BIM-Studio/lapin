@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The relay's rooms and pairing (docs/plan-multiplayer.md), as a library: the
+    relay on the server (Lapin.Relay) and the desktop host sharing on its local
+    network (Lapin.Host, LanRelay) map the same endpoints, so the protocol is
+    one whatever the address. References nothing of Lapin's.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Lapin.Relay</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

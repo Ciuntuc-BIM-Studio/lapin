@@ -125,6 +125,10 @@ export interface Prefs {
   roleHotbars: boolean;
   /** The user chose the Flow extras (any of them switched): until then they are all on, whatever settings kept from before they were on by default say. */
   flowChosen: boolean;
+  /** File → Share session… through a relay of the user's own (decision 1115; wss://…/relay); null: Lapin's (or LAPIN_RELAY when set). */
+  shareRelay: string | null;
+  /** The port File → Share session… on this local network tries first (the next free when taken). */
+  shareLanPort: number;
 }
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
@@ -160,6 +164,8 @@ export const DEFAULT_PREFS: Prefs = {
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
+  shareRelay: null,
+  shareLanPort: 47830,
 };
 
 const names = (v: unknown): string[] | null => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()))] : null);
@@ -218,6 +224,8 @@ export function readPrefs(stored: unknown): Prefs {
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,
     flowChosen: o.flowChosen === true,
+    shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
+    shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     openingAlong: {
       from: pick((o.openingAlong as { from?: unknown } | undefined)?.from, ['start', 'face', 'core'] as const, d.openingAlong.from),
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),

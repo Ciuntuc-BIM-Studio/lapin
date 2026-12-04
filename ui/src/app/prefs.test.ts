@@ -16,6 +16,15 @@ describe('preferences (decision 445)', () => {
     expect(readPrefs({ theme: 'neon', gridStep: -1, polarStep: 7, gridMajor: 0.5 })).toMatchObject({ theme: 'paper', gridStep: 1, polarStep: 45, gridMajor: 5 });
   });
 
+  it('keeps one\'s own relay only as a ws(s) address, and the local network\'s port in range (decision 1115)', () => {
+    expect(readPrefs({}).shareRelay).toBeNull();
+    expect(readPrefs({}).shareLanPort).toBe(47830);
+    expect(readPrefs({ shareRelay: ' wss://relay.firm.ro/relay ' }).shareRelay).toBe('wss://relay.firm.ro/relay');
+    expect(readPrefs({ shareRelay: 'https://relay.firm.ro' }).shareRelay).toBeNull();
+    expect(readPrefs({ shareLanPort: 47900 }).shareLanPort).toBe(47900);
+    expect(readPrefs({ shareLanPort: 80 }).shareLanPort).toBe(47830);
+  });
+
   it('keeps Developer extras off unless switched on, with the Python and the editor it names (decision 489)', () => {
     expect(readPrefs(null)).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });
     expect(readPrefs({ developerExtras: 'yes', pythonPath: '  ', externalEditor: 7 })).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });

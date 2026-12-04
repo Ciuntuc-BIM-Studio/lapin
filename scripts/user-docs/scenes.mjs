@@ -8648,7 +8648,7 @@ export const scenes = [
       await t.button('File', { exact: true });
       await t.sub('Collaborate');
       await t.page.getByRole('menuitem', { name: 'Share session…' }).click();
-      await t.page.locator('.share-dialog input').first().fill('Ionuț');
+      await t.page.locator('[data-field=share-name]').fill('Ionuț');
       await t.page.locator('.share-dialog .btn.primary').click();
       await t.page.waitForSelector('.share-secret input', { timeout: 10000 });
       const link = await t.page.locator('.share-secret input').first().inputValue();
@@ -8689,6 +8689,54 @@ export const scenes = [
       await t.sub('Collaborate');
       await t.page.getByRole('menuitem', { name: 'Join session…' }).click();
       await t.shot('join-dialog', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
+    // On this local network (forum topic 202, decision 1115): the choice in Share session…, the address, the port and the code,
+    // Join session… with a host's address, and Preferences → Sharing (your own relay, the port). Shared here on this computer
+    // only (no port on the guide machine's network), the address in the pictures an example's.
+    id: 'sharing-lan',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.call('share.stop');
+      await t.button('File', { exact: true });
+      await t.sub('Collaborate');
+      await t.page.getByRole('menuitem', { name: 'Share session…' }).click();
+      await t.page.locator('[data-field=share-mode-lan]').check();
+      await t.page.locator('[data-field=share-name]').fill('Ionuț');
+      t.expect(await t.page.locator('[data-field=share-lan-port]').count() === 1, 'the port to share on');
+      await t.shot('share-lan-choice', { of: '.share-dialog', pad: 0 });
+      const status = await t.call('share.start', { name: 'Ionuț', mode: 'lan', port: 47830, addresses: [] });
+      try {
+        t.expect(status.mode === 'lan' && status.lan?.port >= 47830 && status.code.split('.').length === 2, 'shared on the local network, with a code of its own');
+        await t.page.evaluate(async (s) => {
+          const relay = `ws://192.168.0.31:${s.lan.port}/relay`;
+          const invitation = `${s.code}.${btoa(relay).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+          (await import('/src/engine/share.ts')).useShare.setState({ status: { ...s, lan: { port: s.lan.port, addresses: [{ address: '192.168.0.31', interface: 'en0', invitation }] } } });
+        }, status);
+        await t.page.waitForSelector('[data-field=share-code]', { timeout: 5000 });
+        await t.shot('share-lan-dialog', { of: '.share-dialog', pad: 0 });
+      } finally {
+        await t.call('share.stop');
+      }
+      await t.ui({ dialog: null });
+      // A guest on the same network: the address and the code.
+      await t.button('File', { exact: true });
+      await t.sub('Collaborate');
+      await t.page.getByRole('menuitem', { name: 'Join session…' }).click();
+      await t.page.locator('[data-field=join-code]').fill(status.code);
+      await t.page.locator('[data-field=join-address]').fill(`192.168.0.31:${status.lan.port}`);
+      t.expect(await t.page.locator('.dialog .btn.primary').isDisabled() === false, 'the address and the code make an invitation');
+      await t.shot('join-lan-dialog', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      // Preferences → Sharing: your own relay, the local network's port.
+      await t.ui({ dialog: 'preferences' });
+      await t.page.locator('[data-field=prefs-sharing]').click();
+      await t.page.waitForSelector('[data-field=prefs-share-relay]', { timeout: 5000 });
+      await t.shot('prefs-sharing', { of: '[data-testid=preferences]', pad: 0 });
       await t.ui({ dialog: null });
     },
   },

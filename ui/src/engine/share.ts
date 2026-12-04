@@ -21,13 +21,22 @@ import { notify } from '../app/store';
 
 export const PROTOCOL = 2;
 export const DEFAULT_RELAY = 'wss://lapin.ciuntucbimstudio.ro/relay';
+/** The port a host sharing on its local network tries first (the engine's LanRelay.DefaultPort; the next free when taken). */
+export const LAN_PORT = 47830;
 
 export interface Participant {
   id: string; name: string; color: string; role: 'owner' | 'editor' | 'viewer'; host: boolean;
   presence: Presence;
 }
 export interface Presence { view?: string; storeyId?: string | null; planViewId?: string | null; cursor?: [number, number] | null; selection?: string[] }
-export interface ShareStatus { active: boolean; code: string | null; link: string | null; role: 'editor' | 'viewer'; host: string; relay: string; guests: Participant[] }
+export interface LanAddress { address: string; interface: string; invitation: string }
+export interface ShareStatus {
+  active: boolean; code: string | null; link: string | null; role: 'editor' | 'viewer'; host: string; relay: string | null; guests: Participant[];
+  /** Through a relay (Lapin's or one's own), or on this local network (this computer's own relay, decision 1115). */
+  mode?: 'relay' | 'lan';
+  /** On the local network: the port, and each address of this computer with the invitation that names it. */
+  lan?: { port: number; addresses: LanAddress[] } | null;
+}
 export interface Welcome { id: string; name: string; color: string; role: 'editor' | 'viewer'; token: string; host: string; app: string; product: string; modules: string[] }
 
 interface ShareState {
@@ -47,6 +56,7 @@ export const useShare = create<ShareState>(() => ({ participants: [], status: nu
 
 export interface Invitation { room: string; secret: Uint8Array; relay: string; code: string }
 
+const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
 
 /** An invitation from a link (…#join=<code>) or its code alone; null when it is neither. */
@@ -59,6 +69,70 @@ export function parseInvitation(text: string): Invitation | null {
     if (key.length < 16) return null;
     return { room, secret: key, relay: relay ? new TextDecoder().decode(unb64url(relay)) : DEFAULT_RELAY, code };
   } catch { return null; }
+}
+
+/**
+ * A host on the local network: its address with or without the port ("192.168.0.31:47830", "192.168.0.31",
+ * "office-pc.local:47831", "ws://…/relay"), as its relay's address; null when it is not one.
+ */
+export function lanRelay(address: string): string | null {
+  const a = address.trim().replace(/^ws:\/\//i, '').replace(/\/relay\/?$/i, '').replace(/\/$/, '');
+  const m = a.match(/^(\[[0-9a-f:]+\]|[a-z0-9]([a-z0-9.-]*[a-z0-9])?)(?::(\d{1,5}))?$/i);
+  if (!m) return null;
+  const port = m[3] ? Number(m[3]) : LAN_PORT;
+  if (port < 1 || port > 65535) return null;
+  return `ws://${m[1]!.toLowerCase()}:${port}/relay`;
+}
+
+/**
+ * What Join session… was given: a link or a code (through its relay), or a host's address on the local network and the
+ * code ("192.168.0.31:47830" and "abc….xyz", in two fields or in one, separated by a space).
+ */
+export function parseJoin(text: string, address = ''): Invitation | null {
+  let code = text.trim();
+  let where = address.trim();
+  if (!where) {
+    const parts = code.split(/\s+/);
+    if (parts.length === 2) {
+      // Either order: the one with a dot and no colon is the code.
+      const [a, b] = parts as [string, string];
+      const isCode = (x: string) => /^[a-z0-9]{8,32}\.[A-Za-z0-9_-]{16,}/i.test(x);
+      if (isCode(b) && !isCode(a)) { where = a; code = b; } else if (isCode(a) && !isCode(b)) { where = b; code = a; }
+    }
+  }
+  const inv = parseInvitation(code);
+  if (!inv || !where) return inv;
+  const relay = lanRelay(where);
+  if (!relay) return null;
+  const [room, secret] = inv.code.split('.');
+  return { ...inv, relay, code: `${room}.${secret}.${b64url(new TextEncoder().encode(relay))}` };
+}
+
+const joinUrl = (inv: Invitation) => `${inv.relay.replace(/\/$/, '')}/join?room=${inv.room}`;
+const proxied = (inv: Invitation, desktop = isTauri()) => desktop && /^ws:/i.test(inv.relay);
+const isTauri = () => typeof window !== 'undefined' && !!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+
+/**
+ * Whether this window cannot reach the invitation's relay itself: a page served over https (Lapin's website) may not
+ * open a ws:// address (mixed content). The desktop app goes through its own engine instead (relayUrlFor).
+ */
+export function blockedHere(inv: Invitation, protocol = typeof location !== 'undefined' ? location.protocol : 'http:', desktop = isTauri()): boolean {
+  return !desktop && protocol === 'https:' && /^ws:/i.test(inv.relay);
+}
+
+/** Why a browser on https cannot join a session on the local network, and what to do. */
+export const BLOCKED_HERE = 'This session is shared on a local network: join it from the Lapin desktop app (File → Join session…). A browser on Lapin\'s website cannot reach an address on the local network.';
+
+/**
+ * Where this window opens the connection to the relay: the relay's join itself, or, in the desktop app for a ws://
+ * relay (a host on the local network), this computer's engine, which carries the frames there still sealed (the app's
+ * windows may only talk to this computer).
+ */
+export async function relayUrlFor(inv: Invitation, desktop = isTauri(), localEngine?: () => Promise<string>): Promise<string> {
+  const join = joinUrl(inv);
+  if (!proxied(inv, desktop)) return join;
+  const engineWs = await (localEngine ?? (async () => (await import('./client')).engineUrl()))();
+  return `${engineWs.replace(/\/ws$/, '')}/relay-proxy?to=${encodeURIComponent(join)}`;
 }
 
 const JOIN_KEY = 'lapin.join';
@@ -165,8 +239,13 @@ export function relayTransport(inv: Invitation, name: () => string): EngineTrans
   let misses = 0;
   return {
     get retries() { return !fatal; },
-    connect: ({ onOpen, onMessage, onClose }) => new Promise<void>((resolve, reject) => {
-      const ws = new WebSocket(`${inv.relay.replace(/\/$/, '')}/join?room=${inv.room}`);
+    connect: ({ onOpen, onMessage, onClose }) => {
+      if (blockedHere(inv)) { fatal = true; useShare.setState({ ended: BLOCKED_HERE }); return Promise.reject(new Error(BLOCKED_HERE)); }
+      // Straight to the relay at once; through this computer's engine once its address is known.
+      return proxied(inv) ? relayUrlFor(inv).then(start) : start(joinUrl(inv));
+      function start(url: string) {
+      return new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(url);
       ws.binaryType = 'arraybuffer';
       const salt = crypto.getRandomValues(new Uint8Array(16));
       let box: GuestCrypto | null = null;
@@ -241,7 +320,9 @@ export function relayTransport(inv: Invitation, name: () => string): EngineTrans
         if (!welcomed) { fail(hostSalted ? 'The session is not open: the host may have stopped sharing.' : 'The session is not open: the host may have stopped sharing, or runs another version of Lapin.'); return; }
         onClose();
       };
-    }),
+      });
+      }
+    },
   };
 }
 

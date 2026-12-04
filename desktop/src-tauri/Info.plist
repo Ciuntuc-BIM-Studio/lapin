@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged by Tauri into the app's Info.plist. macOS asks before an app reaches its local network (macOS 15); this is what it says why:
+     File → Share session… → On this local network, and Join session… with a host's address (decision 1115). -->
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Lapin connects to other computers on your local network only when you share a session on it or join one there (File → Share session…, Join session…).</string>
+</dict>
+</plist>
