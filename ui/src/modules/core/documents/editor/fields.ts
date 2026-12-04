@@ -8,7 +8,9 @@
 export interface DocFieldInfo { key: string; label: string; value?: string | null }
 export interface DocCollectionInfo { key: string; label: string; itemPrefix: string; fields: string[]; count: number }
 export interface DocTableInfo { source: string; label: string }
-export interface DocFieldsInfo { fields: DocFieldInfo[]; collections: DocCollectionInfo[]; tables: DocTableInfo[] }
+/** A function a formula may call, with how it is called. */
+export interface DocFunctionInfo { name: string; signature: string }
+export interface DocFieldsInfo { fields: DocFieldInfo[]; collections: DocCollectionInfo[]; tables: DocTableInfo[]; functions?: DocFunctionInfo[] }
 
 /** A repeat around the cursor: its collection and the prefix its items are read by. */
 export interface ScopeInfo { collection: string; prefix: string }

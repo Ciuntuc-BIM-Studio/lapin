@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Формула…",
+  "Does not read:": "Не обчислюється:",
+  "Value now:": "Значення зараз:",
+  "A formula that does not read: change it in Edit": "Формула, що не обчислюється: змініть її в режимі редагування",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "Поля за їхнім ключем, поля елемента всередині повторення (room.area); колекція з усіма її елементами всередині функції: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "Після риски — як записати число: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Міжрядковий інтервал",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Від одного рядка до наступного, у висотах тексту: 1,5 як малює Lapin, менше для компактного штампа",

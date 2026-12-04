@@ -7,7 +7,7 @@
 import { splitAlpha, type PenDto } from '../../../viewport/drawing';
 
 /** A piece of text: bold, italic, a page field ("page", "pages") or a field the project leaves empty (its key as text). */
-export interface DocRun { text: string; bold?: boolean; italic?: boolean; field?: 'page' | 'pages'; missing?: boolean }
+export interface DocRun { text: string; bold?: boolean; italic?: boolean; field?: 'page' | 'pages'; missing?: boolean; note?: string }
 
 /** A picture: its size in paper mm and its pens in paper mm (y down), as `schedule.layout` gives them. */
 export interface DocImage { key: string; w: number; h: number; caption?: string; pens: PenDto[] }
@@ -85,7 +85,7 @@ export const isChanged = (i: DocInput) => (i.value ?? '') !== (i.default ?? '');
  * What is left to complete, each with a label and where it is written: an input (`input.<key>`) in the Inputs tab, a project
  * field (`project.<key>`) in Project information, the rest (a document's own, a table or a view the project lacks) in the model.
  */
-export function toComplete(missing: string[], inputs: DocInput[], info: { key: string; label: string }[]): { key: string; label: string; where: 'inputs' | 'info' | 'model'; kind?: 'table' | 'view' }[] {
+export function toComplete(missing: string[], inputs: DocInput[], info: { key: string; label: string }[]): { key: string; label: string; where: 'inputs' | 'info' | 'model'; kind?: 'table' | 'view' | 'formula' }[] {
   return missing.map((key) => {
     if (key.startsWith('input.')) {
       const k = key.slice(6);
@@ -99,6 +99,8 @@ export function toComplete(missing: string[], inputs: DocInput[], info: { key: s
     }
     if (key.startsWith('table:')) return { key, label: key.slice(6), where: 'model' as const, kind: 'table' as const };
     if (key.startsWith('view:')) return { key, label: key.slice(5), where: 'model' as const, kind: 'view' as const };
+    // A formula that does not read (decision 1064): its text, fixed in the editor.
+    if (key.startsWith('= ')) return { key, label: key.slice(2), where: 'model' as const, kind: 'formula' as const };
     return { key, label: key, where: 'model' as const };
   });
 }

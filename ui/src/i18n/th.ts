@@ -1,6 +1,13 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "สูตร…",
+  "Does not read:": "คำนวณไม่ได้:",
+  "Value now:": "ค่าตอนนี้:",
+  "A formula that does not read: change it in Edit": "สูตรที่คำนวณไม่ได้: แก้ไขในโหมดแก้ไข",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "ฟิลด์ตามคีย์ของมัน ของรายการภายในการทำซ้ำ (room.area); คอลเลกชันพร้อมทุกรายการภายในฟังก์ชัน: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "หลังขีดตั้ง วิธีเขียนตัวเลข: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "ระยะห่างบรรทัด",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "จากบรรทัดหนึ่งถึงบรรทัดถัดไป เป็นความสูงของตัวอักษร: 1.5 ตามที่ Lapin วาด ชิดกว่านั้นสำหรับป้ายแบบกะทัดรัด",

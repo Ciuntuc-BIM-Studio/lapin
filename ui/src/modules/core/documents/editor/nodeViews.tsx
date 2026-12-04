@@ -1,6 +1,7 @@
 /**
  * The editor's node views (docs/plan-documents.md, Etapa 2): a field as a chip with its label and its value now (an item's field,
- * inside a repeat, with the first item's value); the project's blocks as atoms drawn with their real content by
+ * inside a repeat, with the first item's value); a formula as a chip with its value worked out by the engine where it stands, or
+ * marked when it does not read (decision 1064); the project's blocks as atoms drawn with their real content by
  * `document.block` (tables, pictures, key–value fields, the text to complete), the contents from the document's headings, the
  * page break as a line; repeats and conditions as zones with a band over them ("For each Storeys", "Only if … has a value") and
  * the other branch's band ("Otherwise", "When there are none"). The editor's own text is never translated (contenteditable): the
@@ -11,10 +12,11 @@ import type { Editor } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
-import { ChevronLeft, ChevronRight, GitBranch, Repeat, SeparatorHorizontal, TextCursorInput } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GitBranch, Repeat, SeparatorHorizontal, Sigma, TextCursorInput } from 'lucide-react';
 import { t } from '../../../../i18n';
 import { Block as PreviewBlock } from '../DocumentPreview';
-import { scopeKey, scopeOf, type Block, type DocScopeArg } from './convert';
+import { formulaText, scopeKey, scopeOf, type Block, type DocScopeArg } from './convert';
+import { formulaResult } from './formulas';
 import { useDocEditor, useFilled } from './editorStore';
 import { labelOf, type DocFieldsInfo, type ScopeInfo } from './fields';
 import { tableBase } from './referenceTable';
@@ -73,6 +75,24 @@ function FieldChip({ node, editor, getPos, selected }: NodeViewProps) {
   );
 }
 
+function FormulaChip({ node, editor, getPos, selected }: NodeViewProps) {
+  const expr = String(node.attrs.expr ?? '');
+  const info = useDocEditor((s) => s.info);
+  useDocEditor((s) => s.tick);
+  useDocEditor((s) => s.picks);
+  const { chain } = chainAt(editor.state.doc, posOf(getPos), info);
+  // Filled by the engine as a paragraph holding it alone, in every repeat around it (it may read any of their items).
+  const part = useFilled({ kind: 'paragraph', text: formulaText(expr) }, chain);
+  const r = part ? formulaResult(part.blocks) : null;
+  return (
+    <NodeViewWrapper as="span" className={`doc-chip formula${r?.error ? ' empty' : ''}${selected ? ' selected' : ''}`} data-formula={expr.trim()}
+      title={`${formulaText(expr)}${r?.error ? ` · ${r.error}` : ''}`}>
+      <span className="doc-chip-label"><Sigma size={9} /></span>
+      <span className="doc-chip-value">{!r ? '…' : r.error ? `⟨= ${expr.trim()}⟩` : r.value || '—'}</span>
+    </NodeViewWrapper>
+  );
+}
+
 /** The headings of the document edited (levels 2 and 3), for its contents: a field as its key. */
 function headings(doc: PMNode): { level: number; text: string }[] {
   const o: { level: number; text: string }[] = [];
@@ -80,7 +100,7 @@ function headings(doc: PMNode): { level: number; text: string }[] {
     if (n.type.name !== 'heading') return true;
     if (n.attrs.level >= 2) {
       let text = '';
-      n.forEach((c) => { text += c.isText ? c.text ?? '' : c.type.name === 'field' ? `{{${c.attrs.key}}}` : ''; });
+      n.forEach((c) => { text += c.isText ? c.text ?? '' : c.type.name === 'field' ? `{{${c.attrs.key}}}` : c.type.name === 'formula' ? formulaText(String(c.attrs.expr)) : ''; });
       o.push({ level: n.attrs.level, text });
     }
     return false;
@@ -202,6 +222,7 @@ function ZoneView({ node, editor, getPos }: NodeViewProps) {
 
 export const docNodeViews: DocNodeViews = {
   field: ReactNodeViewRenderer(FieldChip, { as: 'span' }),
+  formula: ReactNodeViewRenderer(FormulaChip, { as: 'span' }),
   atom: ReactNodeViewRenderer(AtomView),
   repeat: ReactNodeViewRenderer(RepeatView),
   cond: ReactNodeViewRenderer(CondView),

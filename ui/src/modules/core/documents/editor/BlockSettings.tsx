@@ -3,7 +3,7 @@
  * table's source, columns (from its header), title and total; a picture's view, scale or width and caption; key–value rows; the
  * contents' title; a text to complete's label, group, default and lines (the document's input definitions); a repeat's
  * collection and where (a field of its items = a value, often an outer item's field); a condition's field and whether it tests
- * empty; the other branch of either. Each change is a step of the editor's (Ctrl+Z), saved with the document.
+ * empty; the other branch of either; a formula's text, with its suggestions and value (decision 1064). Each change is a step of the editor's (Ctrl+Z), saved with the document.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +13,8 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { useDocEditor, useFilled, type SelectedPart } from './editorStore';
 import { searchFields } from './fields';
 import { chainAt } from './nodeViews';
-import { useViews } from './DocumentEditor';
+import { useCursorScopes, useViews } from './DocumentEditor';
+import { FormulaForm } from './FormulaForm';
 import type { Block } from './convert';
 import { readReferenceFilter, REFERENCE_LIST, tableBase, withReferenceFilter, type ReferenceFilter } from './referenceTable';
 import { flattenFolders, folderLanguage, folderTree, nameIn, typeList, type RefFolder, type RefType } from '../../references/references';
@@ -47,7 +48,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function setAttrs(editor: Editor, sel: SelectedPart, attrs: Record<string, unknown>) {
   editor.commands.command(({ tr }) => {
     tr.setNodeMarkup(sel.pos, undefined, attrs);
-    if (sel.type === 'docAtom') tr.setSelection(NodeSelection.create(tr.doc, sel.pos));
+    if (sel.type === 'docAtom' || sel.type === 'formula') tr.setSelection(NodeSelection.create(tr.doc, sel.pos));
     return true;
   });
 }
@@ -254,7 +255,17 @@ function IfSettings({ src, set, editor, sel }: { src: Record<string, unknown>; s
   );
 }
 
-const TITLES: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break', docRepeat: 'Repeat', docIf: 'Condition' };
+/** A formula selected in the text: its body changed in place (one step of the editor's), with what it reads where it stands. */
+function FormulaSettings({ editor, sel }: { editor: Editor; sel: SelectedPart }) {
+  const info = useDocEditor((s) => s.info);
+  const { scopes, values } = useCursorScopes();
+  const { chain } = chainAt(editor.state.doc, sel.pos, info);
+  const expr = String(sel.attrs.expr ?? '');
+  return <FormulaForm key={sel.pos} initial={expr.trim()} chain={chain} scopes={scopes} values={values} action="Apply" autoFocus={false}
+    onDone={(v) => setAttrs(editor, sel, { ...sel.attrs, expr: ` ${v}` })} />;
+}
+
+const TITLES: Record<string, string> = { table: 'Table', image: 'Picture', fields: 'Key–value fields', input: 'Text to complete', toc: 'Contents', pageBreak: 'Page break', docRepeat: 'Repeat', docIf: 'Condition', formula: 'Formula' };
 
 export function BlockSettings() {
   const editor = useDocEditor((s) => s.editor);
@@ -268,7 +279,7 @@ export function BlockSettings() {
   const src = (sel.attrs.src ?? {}) as Record<string, unknown>;
   const setBlock = (nb: Block) => setAttrs(editor, sel, { ...sel.attrs, block: nb });
   const setSrc = (ns: Record<string, unknown>) => setAttrs(editor, sel, { ...sel.attrs, src: ns });
-  const container = sel.type !== 'docAtom';
+  const container = sel.type === 'docRepeat' || sel.type === 'docIf';
   const toggleAlt = () => editor.commands.command(({ tr, state }) => {
     const n = tr.doc.nodeAt(sel.pos);
     if (!n) return false;
@@ -281,6 +292,15 @@ export function BlockSettings() {
   const unwrap = () => editor.commands.command(({ tr }) => { tr.replaceWith(sel.pos, sel.pos + node.nodeSize, node.child(0).content); return true; });
   const remove = () => editor.chain().focus().command(({ tr }) => { tr.delete(sel.pos, sel.pos + node.nodeSize); return true; }).run();
   const kind = sel.type === 'docAtom' ? b.kind : sel.type;
+  if (sel.type === 'formula') {
+    return (
+      <div className="doc-block-settings" data-field="doc-block-settings">
+        <h4>{TITLES.formula}</h4>
+        <FormulaSettings editor={editor} sel={sel} />
+        <div className="doc-settings-actions"><button type="button" className="btn" data-field="doc-set-remove" onClick={remove}><Trash2 size={12} /> Remove</button></div>
+      </div>
+    );
+  }
   return (
     <div className="doc-block-settings" data-field="doc-block-settings">
       <h4>{TITLES[kind] ?? kind}</h4>

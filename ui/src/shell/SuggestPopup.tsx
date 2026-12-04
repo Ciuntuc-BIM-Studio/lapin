@@ -21,8 +21,11 @@ export interface Suggest {
   popup: JSX.Element | null;
 }
 
-/** `ask` gives the suggestions for a text and its caret; `set` puts an accepted one's text into the input (its state). */
-export function useSuggest(ask: (text: string, caret: number) => Promise<SuggestResult | null>, set: (text: string) => void, delay = 80): Suggest {
+/**
+ * `ask` gives the suggestions for a text and its caret; `set` puts an accepted one's text into the input (its state).
+ * `anywhere`: the input holds a formula's body alone (a document's formula, decision 1064), so it asks wherever the caret is.
+ */
+export function useSuggest(ask: (text: string, caret: number) => Promise<SuggestResult | null>, set: (text: string) => void, delay = 80, anywhere = false): Suggest {
   const [result, setResult] = useState<SuggestResult | null>(null);
   const [index, setIndex] = useState(0);
   const anchor = useRef<Field | null>(null);
@@ -40,7 +43,7 @@ export function useSuggest(ask: (text: string, caret: number) => Promise<Suggest
     const text = el.value, caret = el.selectionStart ?? text.length;
     window.clearTimeout(timer.current);
     const n = ++seq.current;
-    if (!inBraces(text, caret)) { setResult(null); return; }
+    if (!anywhere && !inBraces(text, caret)) { setResult(null); return; }
     anchor.current = el;
     timer.current = window.setTimeout(() => {
       void askRef.current(text, caret).then((r) => {
@@ -49,7 +52,7 @@ export function useSuggest(ask: (text: string, caret: number) => Promise<Suggest
         setIndex(0);
       });
     }, delay);
-  }, [delay]);
+  }, [delay, anywhere]);
 
   const take = (item: SuggestItem) => {
     const el = anchor.current;

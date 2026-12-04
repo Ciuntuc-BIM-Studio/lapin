@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "ສູດ…",
+  "Does not read:": "ຄິດໄລ່ບໍ່ໄດ້:",
+  "Value now:": "ຄ່າຕອນນີ້:",
+  "A formula that does not read: change it in Edit": "ສູດທີ່ຄິດໄລ່ບໍ່ໄດ້: ປ່ຽນມັນໃນ ແກ້ໄຂ",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "ຊ່ອງຂໍ້ມູນຕາມກະແຈຂອງມັນ, ຂອງລາຍການພາຍໃນການຊ້ຳ (room.area); ຊຸດທີ່ມີທຸກລາຍການພາຍໃນຟັງຊັນ: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "ຫຼັງຂີດຕັ້ງ, ວິທີຂຽນຕົວເລກ: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "ໄລຍະຫ່າງແຖວ",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "ຈາກແຖວໜຶ່ງຫາແຖວຕໍ່ໄປ, ເປັນຄວາມສູງຂອງຕົວໜັງສື: 1.5 ຕາມທີ່ Lapin ແຕ້ມ, ໃກ້ກວ່ານີ້ສຳລັບປ້າຍທີ່ກະທັດຮັດ",

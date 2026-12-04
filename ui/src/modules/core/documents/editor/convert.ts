@@ -1,7 +1,7 @@
 /**
  * A document's blocks as kept (docs/plan-documents.md, Blocurile) and the editor's ProseMirror document, both ways, pure (no
  * schema, no DOM: TipTap's JSON). Headings, paragraphs and lists are text with the blocks' markup read into marks and nodes:
- * `**bold**`, `*italic*` and `{{key}}` as an inline `field` node; tables, pictures, key–value fields, inputs, contents and page
+ * `**bold**`, `*italic*`, `{{key}}` as an inline `field` node and `{= …}` as an inline `formula` node (decision 1064); tables, pictures, key–value fields, inputs, contents and page
  * breaks are atoms (`docAtom`) holding their block whole; a repeat and an if are containers (`docRepeat`, `docIf`) of one or two
  * zones (`docZone`: `main` their blocks, `alt` the repeat's `empty` or the if's `else`). Every key of a block the editor does not
  * show is kept on its node (`src`), so a document read and written back without an edit is the same.
@@ -33,7 +33,19 @@ function srcOf(b: Block, ...omit: string[]): Record<string, unknown> {
 
 // ─── Text ↔ inline nodes ───────────────────────────────────────────────────
 
-/** Text with the blocks' markup as inline nodes: text with bold and italic marks, a field node for each {{key}}. */
+/** Where a formula's closing brace is, from `from`: the first one outside quotes; -1 when none (the engine's LiveText.CloseOf). */
+export function formulaEnd(text: string, from: number): number {
+  let quote: string | null = null;
+  for (let k = from; k < text.length; k++) {
+    const c = text[k];
+    if (quote) { if (c === quote) quote = null; continue; }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '}') return k;
+  }
+  return -1;
+}
+
+/** Text with the blocks' markup as inline nodes: text with bold and italic marks, a field node for each {{key}}, a formula node for each {= …} (its text as written, spaces kept). */
 export function textToInline(text: string | null | undefined): PmNode[] {
   const out: PmNode[] = [];
   if (!text) return out;
@@ -42,6 +54,15 @@ export function textToInline(text: string | null | undefined): PmNode[] {
   const withMarks = (n: PmNode): PmNode => { const m = marks(); if (m.length) n.marks = m; return n; };
   const flush = () => { if (buf) out.push(withMarks({ type: 'text', text: buf })); buf = ''; };
   for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{' && text[i + 1] === '=') {
+      const end = formulaEnd(text, i + 2);
+      if (end > 0 && text.slice(i + 2, end).trim()) {
+        flush();
+        out.push(withMarks({ type: 'formula', attrs: { expr: text.slice(i + 2, end) } }));
+        i = end;
+        continue;
+      }
+    }
     if (text[i] === '{' && text[i + 1] === '{') {
       const end = text.indexOf('}}', i + 2);
       if (end > 0) {
@@ -75,11 +96,15 @@ export function inlineToText(nodes: PmNode[] | undefined): string {
     const m = new Set((n.marks ?? []).map((x) => x.type));
     if (n.type === 'text') { if (!n.text) continue; to(m.has('bold'), m.has('italic')); s += n.text; }
     else if (n.type === 'field') { to(m.has('bold'), m.has('italic')); s += `{{${String(n.attrs?.key ?? '')}}}`; }
+    else if (n.type === 'formula') { to(m.has('bold'), m.has('italic')); s += formulaText(String(n.attrs?.expr ?? '')); }
     else if (n.type === 'hardBreak') s += ' ';
   }
   to(false, false);
   return s;
 }
+
+/** A formula as the text keeps it: `{=` and its body as written (a formula made in the editor is given a space before it). */
+export const formulaText = (expr: string) => `{=${expr}}`;
 
 // ─── Blocks → ProseMirror ──────────────────────────────────────────────────
 

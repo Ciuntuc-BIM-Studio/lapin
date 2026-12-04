@@ -1,6 +1,13 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Τύπος…",
+  "Does not read:": "Δεν υπολογίζεται:",
+  "Value now:": "Τιμή τώρα:",
+  "A formula that does not read: change it in Edit": "Ένας τύπος που δεν υπολογίζεται: αλλάξτε τον στην Επεξεργασία",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "Τα πεδία με το κλειδί τους, του στοιχείου μέσα σε επανάληψη (room.area)· μια συλλογή με όλα τα στοιχεία της μέσα σε συνάρτηση: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "Μετά από κάθετο, πώς γράφεται ο αριθμός: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Διάστιχο",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Από μία γραμμή στην επόμενη, σε ύψη κειμένου: 1,5 όπως το σχεδιάζει το Lapin, πιο κοντά για συμπαγή σφραγίδα",

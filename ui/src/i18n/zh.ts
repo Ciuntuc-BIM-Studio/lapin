@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "公式…",
+  "Does not read:": "无法计算：",
+  "Value now:": "当前值：",
+  "A formula that does not read: change it in Edit": "无法计算的公式：请在编辑中修改",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "字段用其键名，重复内用该项的字段（room.area）；在函数中用集合的全部项：sum(rooms.area)、count(rooms)。",
+  "After a bar, how the number is written: | 0.00": "竖线之后写数字的格式：| 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "行距",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "从一行到下一行，以文字高度计：Lapin 默认 1.5，更小则印章更紧凑",

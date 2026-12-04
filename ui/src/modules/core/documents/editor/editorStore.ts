@@ -31,11 +31,11 @@ interface EditorState {
   editor: Editor | null;
   /** The item each repeat shows its fields and blocks with (from 0), by its chain without indexes. */
   picks: Record<string, number>;
-  /** The atom selected, else the innermost repeat or condition the cursor is in: its position, type and attributes. */
+  /** The atom or formula selected, else the innermost repeat or condition the cursor is in: its position, type and attributes. */
   sel: SelectedPart | null;
 }
 
-export interface SelectedPart { pos: number; type: 'docAtom' | 'docRepeat' | 'docIf'; attrs: Record<string, unknown>; alt: boolean }
+export interface SelectedPart { pos: number; type: 'docAtom' | 'docRepeat' | 'docIf' | 'formula'; attrs: Record<string, unknown>; alt: boolean }
 
 export const useDocEditor = create<EditorState>(() => ({ docId: null, info: null, k: 2.6, width: 165, inputDefs: [], filled: {}, tick: 0, editor: null, sel: null, picks: {} }));
 

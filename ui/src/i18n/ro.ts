@@ -1,6 +1,13 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Formulă…",
+  "Does not read:": "Nu se poate calcula:",
+  "Value now:": "Valoarea acum:",
+  "A formula that does not read: change it in Edit": "O formulă care nu se poate calcula: schimb-o în Editare",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "Câmpurile după cheia lor, ale elementului într-o repetare (room.area); o colecție cu toate elementele ei într-o funcție: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "După o bară, cum se scrie numărul: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Distanța între rânduri",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "De la un rând la următorul, în înălțimi de text: 1,5 cum desenează Lapin, mai puțin pentru o etichetă compactă",

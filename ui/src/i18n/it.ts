@@ -3,6 +3,13 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Formula…",
+  "Does not read:": "Non si calcola:",
+  "Value now:": "Valore attuale:",
+  "A formula that does not read: change it in Edit": "Una formula che non si calcola: modificala in Modifica",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "I campi per chiave, quelli dell'elemento dentro una ripetizione (room.area); una raccolta con tutti i suoi elementi dentro una funzione: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "Dopo una barra, come si scrive il numero: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Interlinea",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Da una riga alla successiva, in altezze di testo: 1,5 come la disegna Lapin, meno per un timbro compatto",

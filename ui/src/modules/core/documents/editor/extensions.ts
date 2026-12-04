@@ -1,15 +1,16 @@
 /**
  * The editor's schema (TipTap over ProseMirror): StarterKit's paragraphs, headings 1–3, lists, bold, italic and history (no code,
  * quotes, strike, rules or line breaks: a document's blocks have none), every text block keeping the block's own keys (`src`) and a
- * paragraph its style; the inline `field` atom ({{key}}); the block atoms (`docAtom`: a table, a picture, key–value fields, an
+ * paragraph its style; the inline `field` atom ({{key}}) and `formula` atom ({= …}, decision 1064); the block atoms (`docAtom`: a table, a picture, key–value fields, an
  * input, the contents, a page break); the containers `docRepeat` and `docIf` of their zones (`docZone`, main and alt). The node
  * views are given by the editor (React); without them (a test) the schema is the same.
  */
 
 import { Extension, Node, mergeAttributes, type NodeViewRenderer } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { formulaText } from './convert';
 
-export interface DocNodeViews { field?: NodeViewRenderer; atom?: NodeViewRenderer; repeat?: NodeViewRenderer; cond?: NodeViewRenderer; zone?: NodeViewRenderer }
+export interface DocNodeViews { field?: NodeViewRenderer; formula?: NodeViewRenderer; atom?: NodeViewRenderer; repeat?: NodeViewRenderer; cond?: NodeViewRenderer; zone?: NodeViewRenderer }
 
 /** What a text block keeps of its block, and a paragraph's style. */
 const BlockAttrs = Extension.create({
@@ -50,6 +51,18 @@ export function docExtensions(views: DocNodeViews = {}) {
     renderText: ({ node }) => `{{${node.attrs.key}}}`,
     ...(views.field ? { addNodeView: () => views.field! } : {}),
   });
+  const Formula = Node.create({
+    name: 'formula',
+    group: 'inline',
+    inline: true,
+    atom: true,
+    selectable: true,
+    addAttributes: () => ({ expr: { default: '', parseHTML: (el) => el.getAttribute('data-expr') ?? '', renderHTML: (a) => ({ 'data-expr': a.expr }) } }),
+    parseHTML: () => [{ tag: 'span[data-doc-formula]' }],
+    renderHTML: ({ HTMLAttributes, node }) => ['span', mergeAttributes(HTMLAttributes, { 'data-doc-formula': '' }), formulaText(String(node.attrs.expr))],
+    renderText: ({ node }) => formulaText(String(node.attrs.expr)),
+    ...(views.formula ? { addNodeView: () => views.formula! } : {}),
+  });
   const Atom = Node.create({
     name: 'docAtom',
     group: 'block',
@@ -85,6 +98,6 @@ export function docExtensions(views: DocNodeViews = {}) {
   });
   return [
     StarterKit.configure({ heading: { levels: [1, 2, 3] }, blockquote: false, code: false, codeBlock: false, hardBreak: false, horizontalRule: false, strike: false }),
-    BlockAttrs, Field, Atom, Zone, container('docRepeat', views.repeat), container('docIf', views.cond),
+    BlockAttrs, Field, Formula, Atom, Zone, container('docRepeat', views.repeat), container('docIf', views.cond),
   ];
 }

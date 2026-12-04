@@ -32,6 +32,8 @@ const ALL: Block[] = [
   { kind: 'input', key: 'structura' },
   { kind: 'toc', title: 'Cuprins' },
   { kind: 'pageBreak' },
+  // Formulas (decision 1064): as written, spaces and a quoted brace kept.
+  { kind: 'paragraph', text: 'Raport {= areas.usable / areas.built | 0.00}, **{= count(rooms)}** {=1+1} {= concat("}"; room.name)}' },
 ];
 
 describe('the markup of a block\'s text', () => {
@@ -47,8 +49,19 @@ describe('the markup of a block\'s text', () => {
     expect(textToInline('a {{b')).toEqual([{ type: 'text', text: 'a {{b' }]);
   });
 
+  it('makes a formula node of each {= …}, its body as written, a brace in quotes its own', () => {
+    expect(textToInline('R {= a / b | 0.00} x')).toEqual([
+      { type: 'text', text: 'R ' }, { type: 'formula', attrs: { expr: ' a / b | 0.00' } }, { type: 'text', text: ' x' },
+    ]);
+    expect(textToInline('**{= upper("}")}**')).toEqual([{ type: 'formula', attrs: { expr: ' upper("}")' }, marks: [{ type: 'bold' }] }]);
+    // Unclosed, or empty: text, as the engine keeps it.
+    expect(textToInline('a {= b')).toEqual([{ type: 'text', text: 'a {= b' }]);
+    expect(textToInline('{=}')).toEqual([{ type: 'text', text: '{=}' }]);
+    expect(inlineToText([{ type: 'formula', attrs: { expr: ' x*2' } }])).toBe('{= x*2}');
+  });
+
   it('is written back the same', () => {
-    for (const s of ['plain', '**b**', '*i*', '**a *b* c**', '***both***', '*a***b**', '{{x}}**{{y}}**', 'a **b** c *d* e', '']) expect(inlineToText(textToInline(s))).toBe(s);
+    for (const s of ['plain', '**b**', '*i*', '**a *b* c**', '***both***', '*a***b**', '{{x}}**{{y}}**', 'a **b** c *d* e', '{= a | 0.0} and {=b}', '**{= x}**', '']) expect(inlineToText(textToInline(s))).toBe(s);
   });
 
   it('closes what an edit leaves open and drops empty text', () => {

@@ -3,7 +3,7 @@
  * (TipTap over ProseMirror). The toolbar has the text's styles (paragraph, headings 1–3, bold, italic, lists, undo and redo; the
  * usual keys too) and Insert: a field from `document.fields` (with the items' fields of the repeats around the cursor), a table
  * of the project, a picture of a view, key–value fields, a repeat over a collection, a condition on a field, a text to complete
- * (an input the document declares), the contents and a page break. What is typed is saved a moment after the typing stops, and
+ * (an input the document declares), a formula worked out from the model's data (decision 1064), the contents and a page break. What is typed is saved a moment after the typing stops, and
  * when the editor is left, as one undo step of the engine's (`document.update {blocks, inputDefs}`).
  */
 
@@ -12,7 +12,7 @@ import type { Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
 import { EditorContent, useEditor } from '@tiptap/react';
 import {
-  Bold, Braces, GitBranch, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, KeyRound, List, ListOrdered, ListTree, Pilcrow, Plus, Redo2, Repeat, SeparatorHorizontal, Table2, TextCursorInput, Undo2,
+  Bold, Braces, GitBranch, Heading1, Heading2, Heading3, Image as ImageIcon, Italic, KeyRound, List, ListOrdered, ListTree, Pilcrow, Plus, Redo2, Repeat, SeparatorHorizontal, Sigma, Table2, TextCursorInput, Undo2,
 } from 'lucide-react';
 import { execute, query, useSession } from '../../../../engine/session';
 import { blocksToDoc, docToBlocks, inputKey, type Block, type PmNode } from './convert';
@@ -20,6 +20,7 @@ import { useDocEditor, useFilled, type InputDef, type SelectedPart } from './edi
 import { docExtensions } from './extensions';
 import { searchFields, type DocFieldsInfo, type ScopeInfo } from './fields';
 import { chainAt, docNodeViews } from './nodeViews';
+import { FormulaForm } from './FormulaForm';
 
 /** How long the typing rests before the document is saved. */
 const SAVE_MS = 800;
@@ -30,6 +31,7 @@ interface DocSource { id: string; blocks: Block[]; inputDefs: InputDef[] }
 function selectedPart(editor: Editor): SelectedPart | null {
   const s = editor.state.selection;
   if (s instanceof NodeSelection && s.node.type.name === 'docAtom') return { pos: s.from, type: 'docAtom', attrs: { ...s.node.attrs }, alt: false };
+  if (s instanceof NodeSelection && s.node.type.name === 'formula') return { pos: s.from, type: 'formula', attrs: { ...s.node.attrs }, alt: false };
   const $f = s.$from;
   for (let d = $f.depth; d >= 1; d--) {
     const n = $f.node(d);
@@ -83,7 +85,15 @@ export function useViews(): { id: string; name: string; kind: string }[] {
     .map((n) => ({ id: n.id, name: n.name, kind: String(n.props.kind ?? '') })).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)), [nodes]);
 }
 
-type Menu = null | 'root' | 'field' | 'table' | 'image' | 'repeat' | 'if' | 'input';
+type Menu = null | 'root' | 'field' | 'formula' | 'table' | 'image' | 'repeat' | 'if' | 'input';
+
+/** Insert → Formula…: typed where the cursor is, with what it reads there. */
+function InsertFormula({ editor, onDone }: { editor: Editor; onDone: (expr: string) => void }) {
+  const info = useDocEditor((s) => s.info);
+  const { scopes, values } = useCursorScopes();
+  const { chain } = chainAt(editor.state.doc, editor.state.selection.from, info);
+  return <FormulaForm chain={chain} scopes={scopes} values={values} onDone={onDone} />;
+}
 
 function InputForm({ onDone }: { onDone: (d: InputDef) => void }) {
   const [label, setLabel] = useState('');
@@ -112,8 +122,9 @@ function InsertMenu({ editor }: { editor: Editor }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
-    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setMenu(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };
+    // A formula's suggestions are a list of their own, over the page: a click there, or Esc closing it, keeps the menu.
+    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node) && !(e.target as Element | null)?.closest?.('.suggest-list')) setMenu(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setMenu(null); };
     document.addEventListener('mousedown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
@@ -142,6 +153,7 @@ function InsertMenu({ editor }: { editor: Editor }) {
         <div className="doc-menu" role="menu">
           {menu === 'root' && <>
             {item('doc-insert-field', <Braces size={13} />, 'Field…', () => setMenu('field'), true)}
+            {item('doc-insert-formula', <Sigma size={13} />, 'Formula…', () => setMenu('formula'), true)}
             {item('doc-insert-table', <Table2 size={13} />, 'Table from project…', () => setMenu('table'), true)}
             {item('doc-insert-image', <ImageIcon size={13} />, 'Picture of a view…', () => setMenu('image'), true)}
             {item('doc-insert-fields', <KeyRound size={13} />, 'Key–value fields', () => atom({ kind: 'fields', rows: [['', '']] }))}
@@ -154,6 +166,7 @@ function InsertMenu({ editor }: { editor: Editor }) {
           {menu !== 'root' && <button type="button" className="link small doc-menu-back" onMouseDown={(e) => e.preventDefault()} onClick={() => setMenu('root')}>‹ <span>Insert</span></button>}
           {menu === 'field' && <FieldPicker onPick={(key) => put({ type: 'field', attrs: { key } })} />}
           {menu === 'if' && <FieldPicker onPick={cond} />}
+          {menu === 'formula' && <InsertFormula editor={editor} onDone={(expr) => put({ type: 'formula', attrs: { expr: ` ${expr}` } })} />}
           {menu === 'table' && (
             <div className="doc-picker-list">
               {(info?.tables ?? []).length === 0 && <p className="muted small">The project has no tables yet.</p>}

@@ -11,6 +11,13 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Formulė…",
+  "Does not read:": "Neapskaičiuojama:",
+  "Value now:": "Reikšmė dabar:",
+  "A formula that does not read: change it in Edit": "Formulė, kurios neįmanoma apskaičiuoti: pakeiskite ją Redaguoti",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "Laukai pagal raktą, elemento laukai kartojime (room.area); rinkinys su visais jo elementais funkcijoje: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "Po brūkšnio – kaip rašomas skaičius: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Tarpai tarp eilučių",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Nuo vienos eilutės iki kitos, teksto aukščiais: 1,5 kaip piešia Lapin, mažiau – kompaktiškam spaudui",

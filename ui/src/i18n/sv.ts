@@ -1,6 +1,13 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Formulas in written documents (decision 1064).
+  "Formula…": "Formel…",
+  "Does not read:": "Kan inte beräknas:",
+  "Value now:": "Värde nu:",
+  "A formula that does not read: change it in Edit": "En formel som inte kan beräknas: ändra den i Redigera",
+  "Fields by their key, an item's inside a repeat (room.area); a collection over all its items inside a function: sum(rooms.area), count(rooms).": "Fält med sin nyckel, elementets inuti en upprepning (room.area); en samling med alla dess element inuti en funktion: sum(rooms.area), count(rooms).",
+  "After a bar, how the number is written: | 0.00": "Efter ett streck, hur talet skrivs: | 0.00",
   // Room tag: line spacing, area decimals and mark, lines per scale, DXF layers (report #215).
   "Line spacing": "Radavstånd",
   "From one line to the next, in text heights: 1.5 as Lapin draws it, closer for a compact stamp": "Från en rad till nästa, i texthöjder: 1,5 som Lapin ritar den, tätare för en kompakt rumsstämpel",

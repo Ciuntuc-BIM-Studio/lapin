@@ -2262,6 +2262,10 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .doc-chip.item { background: #eaf4ea; border-color: #b6d6b6; color: #1f4a1f; }
 .doc-chip.empty { background: #fbe3c8; border: 1px dashed #d9894f; color: #8a3b12; }
 .doc-chip.selected { outline: 2px solid var(--accent); }
+.doc-chip.formula { background: #f1ebf8; border-color: #cdbde4; color: #3d2463; }
+.doc-chip.formula.empty { background: #fbe3c8; border: 1px dashed #d9894f; color: #8a3b12; }
+.doc-formula-value { margin: 0.3em 0; }
+.doc-formula-value.error { color: #a4401a; }
 .doc-chip-label { font-size: 0.72em; opacity: 0.75; }
 .doc-chip-value { font-weight: inherit; }
 .doc-atom { position: relative; margin: 0.4em 0 0.8em; padding: 0.3em 0.4em 0.1em; border: 1px dashed #c8d0da; border-radius: 4px; cursor: pointer; }

@@ -247,8 +247,8 @@ export function DocumentsDialog() {
                         {missing.map((m) => (
                           <li key={m.key}>
                             <button type="button" className="link small" data-field={`doc-missing-${m.key}`} onClick={() => goTo(m)}
-                              title={m.where === 'inputs' ? 'Written in Inputs' : m.where === 'info' ? 'Written in Project information' : 'Comes from the model'}>
-                              {m.kind === 'table' ? <span>Table</span> : m.kind === 'view' ? <span>View</span> : null}
+                              title={m.kind === 'formula' ? 'A formula that does not read: change it in Edit' : m.where === 'inputs' ? 'Written in Inputs' : m.where === 'info' ? 'Written in Project information' : 'Comes from the model'}>
+                              {m.kind === 'table' ? <span>Table</span> : m.kind === 'view' ? <span>View</span> : m.kind === 'formula' ? <span>Formula</span> : null}
                               <span data-no-i18n={m.where === 'inputs' || m.kind ? '' : undefined}>{m.label}</span>
                             </button>
                           </li>

@@ -19,7 +19,7 @@ function Runs({ runs, page = 1, pages = 1 }: { runs: DocRun[]; page?: number; pa
   return (
     <>
       {runs.map((r, i) => {
-        if (r.missing) return <mark key={i} className="doc-missing" data-missing={r.text} title={r.text}>⟨{r.text}⟩</mark>;
+        if (r.missing) return <mark key={i} className="doc-missing" data-missing={r.text} title={r.note ? `${r.text}: ${r.note}` : r.text}>⟨{r.text}⟩</mark>;
         const t = runText(r, page, pages);
         if (!r.bold && !r.italic) return <Fragment key={i}>{t}</Fragment>;
         return <span key={i} style={{ fontWeight: r.bold ? 700 : undefined, fontStyle: r.italic ? 'italic' : undefined }}>{t}</span>;
