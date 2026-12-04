@@ -58,6 +58,8 @@ public static class StairPlan
         var breaks = new List<Vec2[]>();
         var (h, b) = (r.RiserHeight, r.Tread);
         bool Above(double z) => hc is { } c && z > c + 1e-9;
+        // The nosing modelled on the tread finish (report #213): what is seen from above is each tread's nose, over its riser line.
+        var nose = StairBuilder.FinishOf(r, r.Spec).Nosing;
 
         // The flights the cut crosses: each its break line through the point of its centre line whose nosing line is at the cut.
         var planes = new (Vec2 P, Vec2 N)?[r.Flights.Count];
@@ -107,16 +109,16 @@ public static class StairPlan
             var fl = r.Flights[i];
             var l = fl.Left * (r.WidthOf(fl) / 2);
             var run = (fl.Risers - 1) * b;
-            // Each riser's line, the front of the tread it climbs to.
+            // Each riser's line, the front of the tread it climbs to (its nose, when the nosing is modelled).
             for (var k = 1; k <= fl.Risers; k++)
             {
-                var u = (k - 1) * b;
+                var u = (k - 1) * b - (fl.Risers >= 2 ? nose : 0);
                 var z = fl.Z0 + k * h;
                 foreach (var s in Split(fl.Start + fl.Dir * u - l, fl.Start + fl.Dir * u + l, z, z, i)) lines.Add(new([s.A, s.B], false, s.Above));
             }
             if (run < 1e-9) continue;
             foreach (var side in new[] { -l, l })
-                foreach (var s in Split(fl.Start + side, fl.Start + fl.Dir * run + side, fl.Z0 + h, fl.Z0 + fl.Risers * h, i)) lines.Add(new([s.A, s.B], false, s.Above));
+                foreach (var s in Split(fl.Start - fl.Dir * nose + side, fl.Start + fl.Dir * run + side, fl.Z0 + h, fl.Z0 + fl.Risers * h, i)) lines.Add(new([s.A, s.B], false, s.Above));
             // The top tread (report #220): one more tread past the last riser, level with the floor above; its back edge where the floor starts.
             if (r.EndsWithTread(fl))
             {
@@ -135,7 +137,7 @@ public static class StairPlan
             return k1.CompareTo(k2) <= 0 ? (k1.Item1, k1.Item2, k2.Item1, k2.Item2) : (k2.Item1, k2.Item2, k1.Item1, k1.Item2);
         }
         for (var i = 0; i < lines.Count; i++) if (lines[i].Points.Length == 2) drawn.TryAdd(Key(lines[i].Points[0], lines[i].Points[1]), i);
-        foreach (var (outline, z) in r.Landings.Select(x => (x.Outline, x.Z)).Concat(r.Winders.Select(x => (x.Outline, x.Z))))
+        foreach (var (outline, z) in r.Landings.Select(x => (StairBuilder.LandingOutline(r, x, -nose, -nose), x.Z)).Concat(r.Winders.Select(x => (x.Outline, x.Z))))
             for (var i = 0; i < outline.Length; i++)
             {
                 var (a, c2) = (outline[i], outline[(i + 1) % outline.Length]);

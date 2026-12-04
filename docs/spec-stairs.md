@@ -53,6 +53,10 @@ n contratrepte desenate = n contratrepte de H / n; fiecare treaptă e forma dint
 
 Rămase: grips pe laturi și contratrepte direct în plan (acum: Edit sketch), rampele din schiță, placa continuă (intradosul) sub treptele din schiță (acum în trepte, ca la treptele balansate), contratreptele generate perpendicular pe linia de urcare desenată (acum: între punctele egale ale laturilor).
 
+## Finisajul așa cum se execută (raportul din aplicație #213, 04.12.2026; decizia 1087)
+
+Nasul se poate modela pe finisajul treptei (placa = treapta + nasul, peste linia contratreptei), contratreapta are un finisaj al ei (grosime, material), iar sub finisajul treptei și în spatele celui al contratreptei e un strat de pozare (mortar sau adeziv). Liniile scării rămân fețele finite: betonul coboară cu finisaj + strat și se retrage cu finisajul contratreptei + strat, deci treptele finite păstrează contratreapta și treapta; placa podestului se retrage unde sosește o rampă. Implicit totul e oprit. Finisajul contratreptei doar la rampele și podestele de beton (nu la trepte balansate, spirală, curbă, schiță, trepte libere).
+
 ## Principii
 
 1. **Se pleacă de la ce știe utilizatorul:** de unde pleacă scara, până unde urcă și cât loc are. Motorul propune contratreapta, treapta și numărul de trepte după normă; utilizatorul corectează doar ce vrea.

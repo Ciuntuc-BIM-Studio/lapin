@@ -5615,6 +5615,43 @@ export const scenes = [
     },
   },
   {
+    // An architect's in-app report #213 (decision 1087): the nosing modelled on the tread finish, a riser finish of its own and a
+    // bed of mortar under the finishes, the concrete set back by them; seen on the type's Construction tab and in a section.
+    id: 'stair-finish-layers',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const storey = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const stair = await t.cmd('architecture.addStair', { storeyId: storey.id, library: 'concrete', x: 0, y: 0, x2: 1, y2: 0 });
+      const length = (m) => t.page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const commit = async (field, value) => { await field.fill(value); await field.press('Enter'); await t.wait(300); };
+      await t.tool('architecture.stairTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('.type-list').getByText('Concrete stair', { exact: false }).first().click();
+      await t.wait(800);
+      await dialog.locator('.stair-tabs .tab').nth(2).click();
+      await t.wait(300);
+      await dialog.locator('input[data-field=stair-nosing-on-finish]').check();
+      await commit(dialog.locator('label[data-field=stair-riser-thickness] input'), await length(0.015));
+      await commit(dialog.locator('label[data-field=stair-bed] input'), await length(0.02));
+      await t.wait(1200);
+      t.expect(await dialog.locator('input[data-field=stair-nosing-on-finish]').isChecked(), 'the nosing is modelled on the tread finish');
+      await t.shot('stair-finish-layers-type', { of: '.dialog', pad: 0 });
+      await dialog.locator('.btn.primary').last().evaluate((el) => el.click());
+      await t.wait(800);
+      await t.ui({ dialog: null });
+      const check = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id }), stair.id);
+      t.expect(check.risers > 0, 'the stair still builds');
+      // A section along the stair's middle (it climbs along x from its foot at the origin), looking at its side: the finished
+      // steps, the riser finish, the bed and the concrete set back.
+      await t.cmd('view.create', { kind: 'section', name: 'S-1', start: [-0.5, 0], end: [6.5, 0], depth: 0.6, scale: 20 });
+      await openFromBrowser(t, 'S-1', 2500);
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('stair-finish-layers-section', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
     // Ramps in the stair configurator (decision 252): a switchback ramp up to the floor above and an entrance ramp from the ground.
     id: 'ramps',
     async run(t) {

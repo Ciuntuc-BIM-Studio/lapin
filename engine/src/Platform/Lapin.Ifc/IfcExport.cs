@@ -2037,6 +2037,9 @@ public static partial class IfcExport
                 (IfcClass.Stair, "railing-glass") => new("IfcPlate", "SHEET", null),
                 (IfcClass.Stair, "footing") => new(IfcClass.Footing, "STRIP_FOOTING", null),
                 (IfcClass.Stair, "finish") => new("IfcCovering", "FLOORING", null),
+                // Report #213: the riser finish and the mortar or adhesive under the finishes.
+                (IfcClass.Stair, "risers") => new("IfcCovering", "CLADDING", "Riser finish"),
+                (IfcClass.Stair, "bed") => new("IfcCovering", "USERDEFINED", "Bedding"),
                 (IfcClass.Ramp, "flight") => new(IfcClass.RampFlight, "STRAIGHT", null),
                 (IfcClass.Ramp, "landing") => new(IfcClass.Slab, "LANDING", null),
                 (IfcClass.Ramp, "railing") => new("IfcRailing", "HANDRAIL", null),
@@ -2232,6 +2235,8 @@ public static partial class IfcExport
                 common.Add(("NumberOfTreads", Typed("IFCCOUNTMEASURE", ((int)treads).ToString(System.Globalization.CultureInfo.InvariantCulture))));
                 if (Q("RiserHeight") is { } rh && rh > 0) common.Add(("RiserHeight", Typed("IFCPOSITIVELENGTHMEASURE", R(rh))));
                 if (Q("TreadLength") is { } tl && tl > 0) common.Add(("TreadLength", Typed("IFCPOSITIVELENGTHMEASURE", R(tl))));
+                // The nosing, when it is modelled on the tread finish (report #213).
+                if (Q("NosingLength") is { } nl && nl > 0) common.Add(("NosingLength", Typed("IFCPOSITIVELENGTHMEASURE", R(nl))));
             }
             // A foreign element's own sets, as its file wrote them, stand for what Lapin would answer.
             var src = e.Attrs[IfcSource.Key] as JsonObject;

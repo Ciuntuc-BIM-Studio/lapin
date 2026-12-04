@@ -272,7 +272,9 @@ public static class UnderStairs
         var (k, h, b) = (fl.Risers, r.RiserHeight, r.Tread);
         if (k < 2) return (null, "The flight has no treads to go under.");
         var run = (k - 1) * b;
-        var f = spec.Finish.TreadThickness;
+        // Under the finish and its bed, the concrete risers set back by the riser finish (report #213), as the flight's solid is.
+        var fin = StairBuilder.FinishOf(r, spec);
+        var (f, setBack) = (fin.Depth, fin.SetBack);
         var waist = spec.Construction.Waist;
         List<(double S, double Z)> soffit;
         switch (spec.Construction.Kind)
@@ -293,8 +295,8 @@ public static class UnderStairs
             {
                 // The waist's underside, as the flight's solid has it: level where it bears, then up to the top riser's.
                 var wv = waist * Math.Sqrt(h * h + b * b) / b;
-                var uA = Math.Min(wv * b / h, Math.Max(run - 0.01, 0));
-                soffit = [(0, -f), (uA, -f), (run, (k - 1) * h - wv - f)];
+                var uA = Math.Min(wv * b / h + setBack, Math.Max(run - 0.01, 0));
+                soffit = [(0, -f), (uA, -f), (run, (run - setBack) * h / b - wv - f)];
                 break;
             }
         }

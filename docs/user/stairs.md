@@ -72,6 +72,20 @@ Where the upper floor has a thick build-up (underfloor heating, impact insulatio
 
 ![The stair in plan: the top tread past the last riser, the steps numbered under the cut, its label and a stair tag](shots/stair-top-tread-plan.webp)
 
+### Nosing, riser finish and bedding
+
+The stair's riser and going are measured on the finished steps, what people walk on. On the **Construction** tab you say how the finish is built, and the concrete follows:
+
+- **Model the nosing on the tread finish**: each tread's finish runs past its riser line by the **Nosing**, so the board is the going plus the nosing deep (plus what it runs back under the next riser's finish). Off, the nosing is only written in the properties, as before.
+- **Riser finish**: a thickness and a material of its own (by default the tread's). Each riser's finish stands on the step below, its face on the riser line, up under its tread's finish.
+- **Bedding (mortar or adhesive)**: a thickness (and a material, Mortar by default) under the tread finish and behind the riser finish.
+
+The concrete is set down by the tread finish and its bed, and back by the riser finish and its bed, so the finished steps keep the riser height and the going you see in the checks, from the first step on the floor to the last one onto the floor above. A landing's slab steps back where a flight arrives, its finish running over the last riser by the nosing. Sections and 3D show the layers; the plan draws each tread's front at its nose. The quantities add the tread finish's depth to make, the nosing, the riser finish's height and area, and the bedding's volume, apart from the concrete; IFC exports the riser finish as an IfcCovering (CLADDING), the bedding as an IfcCovering of its own, and the nosing in Pset_StairCommon. The riser finish is for concrete flights and landings (a waist slab or solid); winders, a spiral, a curved stair and a stair by sketch get the bedding under their tread finish only. Everything is off by default, so a stair drawn before stays as it was.
+
+![A stair type with the nosing on the tread finish, a riser finish and a bed of mortar](shots/stair-finish-layers-type.webp)
+
+![A section along the stair: the finished steps, the riser finish, the bedding and the concrete set back](shots/stair-finish-layers-section.webp)
+
 ### Numbered steps
 
 Under **In plan** on the **Shape** tab: **Number the steps** writes each step's number in a circle, from the first riser up; **Label** writes the risers, the riser and the tread, and the width by the foot; **"UP" at the foot of the arrow** marks where it starts. Plans and sheets show them. The numbers stand beside the walking line, never on it: on the right going up a straight stair, on the outer side of a turn, outwards on a spiral.

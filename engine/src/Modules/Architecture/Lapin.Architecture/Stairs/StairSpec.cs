@@ -47,8 +47,21 @@ public sealed record StairConstruction(string Kind, double Waist, double Landing
 /// it, as its other treads are (the same finish and thickness, on the concrete), instead of the last riser climbing onto the floor's edge;
 /// the risers are the same, the run in plan one tread longer. For where the upper floor's build-up (underfloor heating, impact insulation)
 /// cannot carry the last riser. A stair of flights only (not a spiral, a curved stair or one by sketch); off by default.</para>
+/// <para>In-app report #213 (decision 1087), the finish as it is built: <see cref="NosingOnFinish"/> models the nosing on the tread
+/// finish (its board the going plus the nosing deep, its nose over the riser line; off, the nosing is a property only, as before);
+/// <see cref="RiserThickness"/> a riser finish of its own (<see cref="RiserMaterial"/>, null: the tread's); <see cref="Bed"/> the
+/// mortar or adhesive under the tread finish and behind the riser finish (<see cref="BedMaterial"/>, null: "Mortar"). The finished
+/// steps keep the riser and the going: the concrete is set down by the tread finish and its bed and back by the riser finish and
+/// its bed (<see cref="StairBuilder.FinishOf"/>). All off or 0 by default, so a type made before builds as it did.</para>
 /// </summary>
-public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing, StairCladding? Clad = null, bool TopTread = false);
+public sealed record StairFinish(double TreadThickness, string TreadMaterial, double Nosing, StairCladding? Clad = null, bool TopTread = false,
+    bool NosingOnFinish = false, double RiserThickness = 0, string? RiserMaterial = null, double Bed = 0, string? BedMaterial = null)
+{
+    /// <summary>The bedding's material when the type names none.</summary>
+    public const string DefaultBedMaterial = "Mortar";
+    [System.Text.Json.Serialization.JsonIgnore] public string RiserMaterialName => string.IsNullOrWhiteSpace(RiserMaterial) ? TreadMaterial : RiserMaterial;
+    [System.Text.Json.Serialization.JsonIgnore] public string BedMaterialName => string.IsNullOrWhiteSpace(BedMaterial) ? DefaultBedMaterial : BedMaterial;
+}
 
 /// <summary>
 /// A straight flight clad as Archicad's are (decision 981, docs/plan-bim-bridge.md AC3): each tread a board <see cref="StairFinish.TreadThickness"/>
@@ -256,6 +269,11 @@ public sealed record StairSpec(
             if (s.Kind == "ramp" && s.Construction.Kind is not ("rc" or "solid")) s = s with { Construction = s.Construction with { Kind = "rc" } };
             return s with
             {
+                Finish = s.Finish with
+                {
+                    RiserThickness = Math.Clamp(s.Finish.RiserThickness, 0, 0.1), Bed = Math.Clamp(s.Finish.Bed, 0, 0.1),
+                    TreadMaterial = s.Finish.TreadMaterial ?? "Stone",
+                },
                 Kind = s.Kind == "ramp" ? "ramp" : "stair",
                 RiseFrom = RiseAnchors.Contains(s.RiseFrom) ? s.RiseFrom : "below",
                 MaxRun = Math.Clamp(s.MaxRun, 0, 100),

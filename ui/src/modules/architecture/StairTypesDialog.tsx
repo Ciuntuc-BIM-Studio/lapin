@@ -35,7 +35,11 @@ interface Spec {
   rules: Rules;
   construction: { kind: string; waist: number; landingThickness: number; concrete: string; landingBeamWidth?: number | null; landingBeamDepth?: number | null; footingDepth?: number | null; footingWidth?: number };
   /** topTread (report #220): one more tread at the top, flush with the upper floor; the risers the same. */
-  finish: { treadThickness: number; treadMaterial: string; nosing: number; topTread?: boolean };
+  /**
+   * Report #213: nosingOnFinish models the nosing on the tread finish; riserThickness and riserMaterial a riser finish; bed (and
+   * bedMaterial) the mortar or adhesive under and behind the finishes. The concrete is set back by them, the finished steps the same.
+   */
+  finish: { treadThickness: number; treadMaterial: string; nosing: number; topTread?: boolean; nosingOnFinish?: boolean; riserThickness?: number; riserMaterial?: string | null; bed?: number; bedMaterial?: string | null };
   railing: { sides: string; height: number; barSize: number; postSize: number; postSpacing: number; style?: string; profile?: string; balusterSpacing?: number; inset?: number; extension?: number; color?: string | null };
   slope: number;
   /** A rise of its own (entrance steps); null: up to the storey above. Climbed from below the storey's level up to it, or from the level up. */
@@ -60,9 +64,9 @@ const CONSTRUCTIONS: Record<string, string> = { rc: 'Waist slab under the steps'
 const RAILINGS: Record<string, string> = { bar: 'Posts and a handrail', balusters: 'Balusters', glass: 'Glass panels', cable: 'Cables', panel: 'Solid balustrade' };
 
 /** A labelled length (the shared field: the project's unit, one commit on blur or Enter). */
-function Mm({ label, value, onChange }: { label: string; value: number; onChange: (m: number) => void; step?: number }) {
+function Mm({ label, value, onChange, field }: { label: string; value: number; onChange: (m: number) => void; step?: number; field?: string }) {
   return (
-    <label className="field-line"><span className="eyebrow">{label}</span>
+    <label className="field-line" data-field={field}><span className="eyebrow">{label}</span>
       <LengthField metres={value} onCommit={(m) => { if (m != null) onChange(m); }} />
     </label>
   );
@@ -355,6 +359,23 @@ export function StairTypesDialog() {
                 <Mm label="Thickness" value={spec.finish.treadThickness} onChange={(v) => set({ finish: { ...spec.finish, treadThickness: Math.max(0, v) } })} />
                 <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.finish.treadMaterial} onChange={(treadMaterial) => set({ finish: { ...spec.finish, treadMaterial } })} /></label>
                 {!ramp && <Mm label="Nosing" value={spec.finish.nosing} onChange={(v) => set({ finish: { ...spec.finish, nosing: Math.max(0, v) } })} />}
+                {/* Report #213: the nosing built on the tread finish, a riser finish, and the bed under the finishes; the concrete set back by them. */}
+                {!ramp && spec.shape !== 'spiral' && spec.shape !== 'curved' && (
+                  <label className="row small" title="The tread finish runs past the riser line by the nosing, its depth the going plus the nosing; off, the nosing is only a property">
+                    <input type="checkbox" data-field="stair-nosing-on-finish" checked={spec.finish.nosingOnFinish ?? false} onChange={(e) => set({ finish: { ...spec.finish, nosingOnFinish: e.target.checked } })} />
+                    Model the nosing on the tread finish
+                  </label>
+                )}
+                {!ramp && (spec.construction.kind === 'rc' || spec.construction.kind === 'solid') && spec.shape !== 'spiral' && spec.shape !== 'curved' && <>
+                  <p className="eyebrow">Riser finish</p>
+                  <Mm label="Thickness" field="stair-riser-thickness" value={spec.finish.riserThickness ?? 0} onChange={(v) => set({ finish: { ...spec.finish, riserThickness: Math.min(0.1, Math.max(0, v)) } })} />
+                  {(spec.finish.riserThickness ?? 0) > 0 && <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.finish.riserMaterial || spec.finish.treadMaterial} onChange={(riserMaterial) => set({ finish: { ...spec.finish, riserMaterial } })} /></label>}
+                </>}
+                {!ramp && <>
+                  <p className="eyebrow" title="Mortar or adhesive under the tread finish and behind the riser finish; the concrete steps are set back by it and by the finishes, so the finished steps keep their riser and going">Bedding (mortar or adhesive)</p>
+                  <Mm label="Thickness" field="stair-bed" value={spec.finish.bed ?? 0} onChange={(v) => set({ finish: { ...spec.finish, bed: Math.min(0.1, Math.max(0, v)) } })} />
+                  {(spec.finish.bed ?? 0) > 0 && <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.finish.bedMaterial || 'Mortar'} onChange={(bedMaterial) => set({ finish: { ...spec.finish, bedMaterial } })} /></label>}
+                </>}
                 {/* Report #220: the last tread at the upper floor's level, as the other treads, where its build-up cannot carry the last riser. */}
                 {!ramp && spec.shape !== 'spiral' && spec.shape !== 'curved' && (
                   <label className="row small" title="One more tread past the last riser, its top at the upper floor's level, as the other treads are; the risers stay the same, the stair one tread longer">

@@ -70,6 +70,20 @@ Când placa de sus are o alcătuire groasă (încălzire în pardoseală, izola�
 
 ![Scara în plan: treapta de sosire după ultima contratreaptă, treptele numerotate sub tăietură, eticheta ei și o etichetă de scară](shots/stair-top-tread-plan.webp)
 
+### Nasul treptei, finisajul contratreptei și stratul de pozare
+
+Înălțimea contratreptei și lățimea treptei se măsoară pe treptele finite, pe care se calcă. În fila **Construcție** spui cum e alcătuit finisajul, iar betonul se ia după el:
+
+- **Nasul treptei modelat pe finisaj**: finisajul fiecărei trepte trece de linia contratreptei cu **Nasul treptei**, deci placa are adâncimea treptei plus nasul (plus cât intră sub finisajul contratreptei următoare). Debifat, nasul e doar scris în proprietăți, ca până acum.
+- **Finisajul contratreptei**: o grosime și un material al lui (implicit cel al treptei). Finisajul fiecărei contratrepte stă pe treapta de dedesubt, cu fața pe linia contratreptei, până sub finisajul treptei ei.
+- **Strat de pozare (mortar sau adeziv)**: o grosime (și un material, implicit Mortar) sub finisajul treptei și în spatele finisajului contratreptei.
+
+Betonul coboară cu finisajul treptei și stratul lui și se retrage cu finisajul contratreptei și stratul lui, astfel încât treptele finite păstrează înălțimea și lățimea din verificări, de la prima treaptă de pe pardoseală până la ultima, spre etajul de sus. Placa podestului se retrage acolo unde ajunge o rampă, iar finisajul lui trece peste ultima contratreaptă cu nasul. Secțiunile și 3D arată straturile; planul desenează fața fiecărei trepte la nasul ei. Cantitățile adaugă adâncimea finisajului treptei de executat, nasul, înălțimea și aria finisajului contratreptelor și volumul stratului de pozare, separat de beton; IFC exportă finisajul contratreptelor ca IfcCovering (CLADDING), stratul de pozare ca un IfcCovering separat, iar nasul în Pset_StairCommon. Finisajul contratreptei e pentru rampele și podestele de beton (placă sau plină); treptele balansate, scara în spirală, cea curbă și cea din schiță primesc doar stratul de pozare sub finisajul treptei. Totul e oprit implicit, deci o scară desenată înainte rămâne cum era.
+
+![Un tip de scară cu nasul pe finisajul treptei, finisaj de contratreaptă și strat de mortar](shots/stair-finish-layers-type.webp)
+
+![O secțiune de-a lungul scării: treptele finite, finisajul contratreptelor, stratul de pozare și betonul retras](shots/stair-finish-layers-section.webp)
+
 ### Treptele numerotate
 
 La **În plan**, în fila **Formă**: **Numerotează treptele** scrie numărul fiecărei trepte într-un cerc, de la prima contratreaptă în sus; **Etichetă** scrie contratreptele, înălțimea și lățimea treptei și lățimea scării lângă picior; **„UP” la piciorul săgeții** arată de unde pornește. Planurile și planșele le arată. Numerele stau lângă linia de pas, niciodată pe ea: în dreapta ei la urcare pe o scară dreaptă, pe partea exterioară a unei întoarceri, spre exterior pe o scară în spirală.

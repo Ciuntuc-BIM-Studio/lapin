@@ -149,7 +149,10 @@ public static class StairBuilder
     {
         if (SketchProblem(m, stair) is { } wrong) return new ElementGeometry([], Diagnostics: [$"The stair's sketch makes no stair: {wrong}"]);
         if (Resolve(m, stair) is not var (r, place, spec)) return new ElementGeometry([], Diagnostics: ["The stair stands on no storey."]);
-        var f = spec.Finish.TreadThickness;
+        // The concrete stands under the finish and its bed (report #213): f is how far under the finished treads its top is.
+        var fin = FinishOf(r, spec);
+        var f = fin.Depth;
+        var (t, bed, nose, e) = (fin.Tread, fin.Bed, fin.Nosing, fin.SetBack);
         var waist = spec.Construction.Waist;
         var concrete = Materials.Find(m, spec.Construction.Concrete)?.Id;
         var finishMat = Materials.Find(m, spec.Finish.TreadMaterial)?.Id;
@@ -158,6 +161,8 @@ public static class StairBuilder
         var parts = new List<GeometryPart>();
         var problems = new List<string>();
         var finish = new List<Solid>();
+        var beds = new List<Solid>();
+        var riserFinish = new List<Solid>();
         var w = r.Width;
         var solidKind = spec.Construction.Kind == "solid";
         // Open treads (floating from a wall, or on stringers): each step a plate of the waist's thickness, no slab under them.
@@ -189,21 +194,39 @@ public static class StairBuilder
                 {
                     var l = fl.Left * (fw / 2);
                     Vec2[] tp = [place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread - spec.Finish.Nosing) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) + l), place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread - spec.Finish.Nosing) + l)];
-                    if (Prism.ExtrudeFootprint(tp, place.Z0 + fl.Z0 + j * r.RiserHeight - f - waist, waist, "tread") is { } t) treadSolids.Add(t);
+                    if (Prism.ExtrudeFootprint(tp, place.Z0 + fl.Z0 + j * r.RiserHeight - f - waist, waist, "tread") is { } plate) treadSolids.Add(plate);
                 }
                 if (spec.Construction.Kind == "stringers")
                     foreach (var sgn in new[] { -1.0, 1.0 })
                         if (Stringer(r, fl, place, sgn, f) is { } st) treadSolids.Add(st);
                 if (treadSolids.Count > 0) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, Openings.Combine(treadSolids, "flight"), concrete, $"flight:{i}"));
             }
-            else if (FlightSolid(r, fl, place, f, waist, solidKind, LandingAbove(r, fl, spec), LandingBelow(r, fl, spec), r.EndsWithTread(fl)) is { } solid) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, solid, concrete, $"flight:{i}"));
+            else if (FlightSolid(r, fl, place, f, waist, solidKind, LandingAbove(r, fl, spec), LandingBelow(r, fl, spec), r.EndsWithTread(fl), e) is { } solid) parts.Add(new GeometryPart($"Flight {i + 1}", concreteColor, solid, concrete, $"flight:{i}"));
             else problems.Add($"Flight {i + 1} could not be built.");
-            if (f > 0)
-                for (var j = 1; j < fl.Risers + (r.EndsWithTread(fl) ? 1 : 0); j++)
+            var (k, h, b) = (fl.Risers, r.RiserHeight, r.Tread);
+            var half = fl.Left * (fw / 2);
+            Solid? Board(double u0, double u1, double z0, double z1, string tag)
+            {
+                if (!(u1 - u0 > 1e-9 && z1 - z0 > 1e-9)) return null;
+                Vec2[] fp = [place.World(fl.Start + fl.Dir * u0 - half), place.World(fl.Start + fl.Dir * u1 - half), place.World(fl.Start + fl.Dir * u1 + half), place.World(fl.Start + fl.Dir * u0 + half)];
+                return Prism.ExtrudeFootprint(fp, place.Z0 + fl.Z0 + z0, z1 - z0, tag);
+            }
+            // Each tread's finish from its nose (the nosing over the riser line, when modelled) back under the next riser's finish to
+            // the concrete; its bed under it, on the concrete; the top tread (report #220) to where the floor above starts.
+            for (var j = 1; j < k + (r.EndsWithTread(fl) ? 1 : 0); j++)
+            {
+                var back = j < k ? j * b + e : k * b;
+                if (t > 0 && Board((j - 1) * b - nose, back, j * h - t, j * h, "finish") is { } s) finish.Add(s);
+                var bedFront = plates ? (j - 1) * b - spec.Finish.Nosing : (j - 1) * b + e;
+                if (bed > 0 && Board(bedFront, back, j * h - t - bed, j * h - t, "bed") is { } bs) beds.Add(bs);
+            }
+            // Each riser's finish on the finished step below (the floor, a landing or the tread before), up under its tread's finish,
+            // its face on the riser line; its bed behind it, against the concrete riser set back by both.
+            if (fin.Riser > 0 && !plates)
+                for (var j = 1; j <= k; j++)
                 {
-                    var l = fl.Left * (fw / 2);
-                    Vec2[] tread = [place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) - l), place.World(fl.Start + fl.Dir * (j * r.Tread) + l), place.World(fl.Start + fl.Dir * ((j - 1) * r.Tread) + l)];
-                    if (Prism.ExtrudeFootprint(tread, place.Z0 + fl.Z0 + j * r.RiserHeight - f, f, "finish") is { } s) finish.Add(s);
+                    if (Board((j - 1) * b, (j - 1) * b + fin.Riser, (j - 1) * h, j * h - t, "riser") is { } rs) riserFinish.Add(rs);
+                    if (fin.RiserBed > 0 && Board((j - 1) * b + fin.Riser, (j - 1) * b + e, (j - 1) * h, j * h - t, "bed") is { } rb) beds.Add(rb);
                 }
         }
         // The first flight's foot on a footing of its own: a strip across the flight under its first tread, flush with the first riser.
@@ -212,7 +235,8 @@ public static class StairBuilder
             var fl = r.Flights[0];
             var l = fl.Left * (r.WidthOf(fl) / 2);
             var fw = Math.Clamp(spec.Construction.FootingWidth, 0.1, Math.Max(0.1, (fl.Risers - 1) * r.Tread));
-            Vec2[] pad = [place.World(fl.Start - l), place.World(fl.Start + fl.Dir * fw - l), place.World(fl.Start + fl.Dir * fw + l), place.World(fl.Start + l)];
+            var s0 = fl.Start + fl.Dir * e;
+            Vec2[] pad = [place.World(s0 - l), place.World(s0 + fl.Dir * fw - l), place.World(s0 + fl.Dir * fw + l), place.World(s0 + l)];
             if (Prism.ExtrudeFootprint(pad, place.Z0 + fl.Z0 - f - fd, fd, "footing") is { } footing) parts.Add(new GeometryPart("Footing", concreteColor, footing, concrete, "footing"));
         }
         var winders = new List<Solid>();
@@ -228,7 +252,8 @@ public static class StairBuilder
                 var bottom = plates ? top - waist : top - r.RiserHeight - waist;
                 if (Prism.ExtrudeFootprint(outline, bottom, top - bottom, "winder") is { } s) winders.Add(s);
             }
-            if (f > 0 && Prism.ExtrudeFootprint(outline, top, f, "finish") is { } fs) finish.Add(fs);
+            if (t > 0 && Prism.ExtrudeFootprint(outline, top + bed, t, "finish") is { } fs) finish.Add(fs);
+            if (bed > 0 && Prism.ExtrudeFootprint(outline, top, bed, "bed") is { } bs) beds.Add(bs);
         }
         if (winders.Count > 0) parts.Add(new GeometryPart(r.Arc != null ? "Treads" : "Winders", concreteColor, Openings.Combine(winders, "winders"), concrete, "winders"));
         // A spiral turns round a pole from the floor to the handrail's height over its top.
@@ -242,12 +267,26 @@ public static class StairBuilder
         for (var i = 0; i < r.Landings.Count; i++)
         {
             var ld = r.Landings[i];
-            var outline = ld.Outline.Select(p => place.World(p)).ToArray();
-            var t = spec.Construction.LandingThickness;
-            if (Prism.ExtrudeFootprint(outline, place.Z0 + ld.Z - f - t, t, "landing") is { } s) parts.Add(new GeometryPart($"Landing {i + 1}", concreteColor, s, concrete, $"landing:{i}"));
-            if (f > 0 && Prism.ExtrudeFootprint(outline, place.Z0 + ld.Z - f, f, "finish") is { } fs) finish.Add(fs);
+            // Report #213: the slab set back where a flight arrives, for its last riser's finish and bed; the bed run back under
+            // the first riser's finish of a flight leaving it; the finish over the arriving riser by the nosing.
+            Vec2[] World(Vec2[] o) => o.Select(p => place.World(p)).ToArray();
+            var outline = World(LandingOutline(r, ld, e, 0));
+            var lt = spec.Construction.LandingThickness;
+            if (Prism.ExtrudeFootprint(outline, place.Z0 + ld.Z - f - lt, lt, "landing") is { } s) parts.Add(new GeometryPart($"Landing {i + 1}", concreteColor, s, concrete, $"landing:{i}"));
+            if (bed > 0 && Prism.ExtrudeFootprint(World(LandingOutline(r, ld, e, e)), place.Z0 + ld.Z - f, bed, "bed") is { } bs) beds.Add(bs);
+            if (t > 0 && Prism.ExtrudeFootprint(World(LandingOutline(r, ld, -nose, e)), place.Z0 + ld.Z - t, t, "finish") is { } fs) finish.Add(fs);
         }
         if (finish.Count > 0) parts.Add(new GeometryPart("Tread finish", finishColor, Openings.Combine(finish, "finish"), finishMat, "finish"));
+        if (riserFinish.Count > 0)
+        {
+            var riserMat = Materials.Find(m, spec.Finish.RiserMaterialName)?.Id;
+            parts.Add(new GeometryPart("Riser finish", riserMat != null ? Materials.ColorOf(m, riserMat) : finishColor, Openings.Combine(riserFinish, "risers"), riserMat, "risers"));
+        }
+        if (beds.Count > 0)
+        {
+            var bedMat = Materials.Find(m, spec.Finish.BedMaterialName)?.Id;
+            parts.Add(new GeometryPart("Bedding", bedMat != null ? Materials.ColorOf(m, bedMat) : "#d6cfc2", Openings.Combine(beds, "bed"), bedMat, "bed"));
+        }
         var treads = r.Flights.Sum(x => x.Risers - 1) + r.Winders.Count;
         foreach (var side in new[] { "left", "right" })
             if (treads > 0 && RailingOn(stair, spec, side) is var (rail, kind))
@@ -374,9 +413,9 @@ public static class StairBuilder
     /// </para>
     /// </summary>
     public static Solid? FlightSolid(Resolved r, Flight fl, StairPlacement place, double finish, double waist, bool solid = false,
-        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false)
+        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false, double setBack = 0)
     {
-        if (FlightProfile(r, fl, finish, waist, solid, above, below, topTread) is not { } profile) return null;
+        if (FlightProfile(r, fl, finish, waist, solid, above, below, topTread, setBack) is not { } profile) return null;
         var right = fl.Start - fl.Left * (r.WidthOf(fl) / 2);
         var ring = profile.Select(p => place.World(right + fl.Dir * p.U, fl.Z0 + p.Z)).ToList();
         var across = place.World(fl.Left * r.WidthOf(fl), 0) - place.World(new Vec2(0, 0), 0);
@@ -387,30 +426,36 @@ public static class StairBuilder
     /// A flight's profile in its own plane: u along it from its first riser, z up from the floor it starts from (finished);
     /// see <see cref="FlightSolid"/>. With <paramref name="topTread"/> (report #220) the top runs on level a tread past the last riser,
     /// under the top tread flush with the floor above, and the flight ends there.
+    /// <para><paramref name="setBack"/> (report #213): the concrete risers stand that far behind the riser lines (the finished faces), for
+    /// the riser finish and its bed; the treads keep their going, the soffit stays a waist under the concrete's inner corners, and
+    /// where the flight leaves a landing the concrete under the landing's finish runs on to the landing's edge.</para>
     /// </summary>
     public static List<(double U, double Z)>? FlightProfile(Resolved r, Flight fl, double finish, double waist, bool solid = false,
-        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false)
+        (double Thickness, double Reach)? above = null, double? below = null, bool topTread = false, double setBack = 0)
     {
         var (k, h, b) = (fl.Risers, r.RiserHeight, r.Tread);
         if (k < 2) return null;
-        // The waist measured upright, and the soffit: a waist under the steps' inner corners (z = u·h/b).
+        var e = Math.Clamp(setBack, 0, b / 2);
+        // The waist measured upright, and the soffit: a waist under the steps' inner corners (z = (u − e)·h/b).
         var wv = waist * Math.Sqrt(h * h + b * b) / b;
-        double Soffit(double u) => u * h / b - wv - finish;
-        double SoffitAt(double z) => (z + wv + finish) * b / h;
-        var profile = new List<(double U, double Z)> { (0, -finish) };
+        double Soffit(double u) => (u - e) * h / b - wv - finish;
+        double SoffitAt(double z) => (z + wv + finish) * b / h + e;
+        var profile = new List<(double U, double Z)>();
+        if (e > 0 && below is { } lb && lb > 0) profile.Add((0, -finish));
+        profile.Add((e, -finish));
         for (var i = 1; i <= k; i++)
         {
-            profile.Add(((i - 1) * b, i * h - finish));
-            if (i < k) profile.Add((i * b, i * h - finish));
+            profile.Add(((i - 1) * b + e, i * h - finish));
+            if (i < k) profile.Add((i * b + e, i * h - finish));
         }
-        var uEnd = (k - 1) * b;
-        if (topTread) { uEnd += b; profile.Add((uEnd, k * h - finish)); above = null; }
+        var uEnd = (k - 1) * b + e;
+        if (topTread) { uEnd = k * b; profile.Add((uEnd, k * h - finish)); above = null; }
         if (solid) { profile.Add((uEnd, -finish)); return profile; }
         // The top: down the landing's edge to its soffit, then under it to where the flight's soffit meets it.
         if (above is var (t, reach) && t > 0)
         {
             var under = k * h - finish - t;
-            var meet = Math.Clamp(SoffitAt(under), Math.Max(wv * b / h, 0) + 0.01, uEnd + Math.Max(reach, 0));
+            var meet = Math.Clamp(SoffitAt(under), Math.Max(wv * b / h, 0) + e + 0.01, (k - 1) * b + Math.Max(reach, 0));
             profile.Add((uEnd, under));
             if (Math.Abs(meet - uEnd) > 1e-9) profile.Add((meet, under));
             // A landing too short for the soffit to reach its underside: the flight ends square under its far edge.
@@ -424,8 +469,87 @@ public static class StairBuilder
             profile.Add((0, -finish - t0));
         }
         else if (below is { } t1 && t1 > 0) profile.Add((0, Soffit(0)));
-        else profile.Add((Math.Min(wv * b / h, Math.Max(uEnd - 0.01, 0)), -finish));
+        else profile.Add((Math.Min(wv * b / h + e, Math.Max(uEnd - 0.01, 0)), -finish));
         return profile;
+    }
+
+    /// <summary>
+    /// What a stair's finish asks of its concrete (in-app report #213, decision 1087): the tread finish's thickness and the bed under
+    /// it (<see cref="Depth"/>: how far under the finished treads the concrete's top is), the nosing modelled on the tread finish, the
+    /// riser finish and the bed behind it (<see cref="SetBack"/>: how far behind the riser lines the concrete risers stand). The riser
+    /// finish and its set-back are for flights and landings of concrete (a waist slab or solid; not open treads, winders, a spiral, a
+    /// curved stair or one by sketch); the nosing for flights; the bed under every tread finish. With none asked for, the finish as
+    /// before: <see cref="Depth"/> the tread finish's thickness, nothing set back.
+    /// </summary>
+    public readonly record struct FinishLayers(double Tread, double Bed, double Nosing, double Riser, double RiserBed)
+    {
+        public double Depth => Tread + Bed;
+        public double SetBack => Riser > 0 ? Riser + RiserBed : 0;
+    }
+
+    public static FinishLayers FinishOf(Resolved r, StairSpec spec)
+    {
+        var fin = spec.Finish;
+        var t = Math.Max(0, fin.TreadThickness);
+        if (spec.IsRamp) return new(t, 0, 0, 0, 0);
+        var bed = t > 0 ? Math.Max(0, fin.Bed) : 0;
+        var flights = r.Arc == null && r.Sketch == null;
+        var nose = fin.NosingOnFinish && flights && t > 0 ? Math.Max(0, fin.Nosing) : 0;
+        var concrete = flights && r.Winders.Count == 0 && spec.Construction.Kind is "rc" or "solid";
+        var riser = concrete ? Math.Max(0, fin.RiserThickness) : 0;
+        return new(t, bed, nose, riser, riser > 0 ? Math.Max(0, fin.Bed) : 0);
+    }
+
+    /// <summary>
+    /// A landing's outline with the edges where flights meet it moved along each flight (report #213), over the flight's width
+    /// only: where a flight arrives (its last riser's line) by <paramref name="arrive"/>, where one leaves (its first riser's line)
+    /// by <paramref name="depart"/>; positive up the flight. The outline itself when both are 0.
+    /// </summary>
+    public static Vec2[] LandingOutline(Resolved r, Landing ld, double arrive, double depart)
+    {
+        var o = ld.Outline;
+        if (Math.Abs(arrive) < 1e-12 && Math.Abs(depart) < 1e-12) return o;
+        foreach (var fl in r.Flights)
+        {
+            if (fl.Risers < 2) continue;
+            var half = r.WidthOf(fl) / 2;
+            var end = fl.Start + fl.Dir * ((fl.Risers - 1) * r.Tread);
+            if (Math.Abs(arrive) > 1e-12 && Math.Abs(ld.Z - (fl.Z0 + fl.Risers * r.RiserHeight)) < 1e-6 && Polygon2.Contains(ld.Outline, end + fl.Dir * 0.01))
+                o = Push(o, end, fl.Dir, fl.Left, half, arrive);
+            if (Math.Abs(depart) > 1e-12 && Math.Abs(ld.Z - fl.Z0) < 1e-6 && Polygon2.Contains(ld.Outline, fl.Start - fl.Dir * 0.01))
+                o = Push(o, fl.Start, fl.Dir, fl.Left, half, depart);
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// An outline with the part of its edges on the line through <paramref name="origin"/> square to <paramref name="dir"/>, within
+    /// <paramref name="half"/> of it along <paramref name="left"/>, moved <paramref name="by"/> along <paramref name="dir"/>: points
+    /// are put in where the stretch ends inside an edge, so the rest of that edge stays and the outline steps there.
+    /// </summary>
+    public static Vec2[] Push(Vec2[] outline, Vec2 origin, Vec2 dir, Vec2 left, double half, double by)
+    {
+        const double eps = 1e-6;
+        bool On(Vec2 p) => Math.Abs(Vec2.Dot(p - origin, dir)) < eps;
+        double Lat(Vec2 p) => Vec2.Dot(p - origin, left);
+        var pts = new List<(Vec2 P, bool In)>();
+        for (var i = 0; i < outline.Length; i++)
+        {
+            var (a, c) = (outline[i], outline[(i + 1) % outline.Length]);
+            pts.Add((a, On(a) && Math.Abs(Lat(a)) <= half + eps));
+            if (!On(a) || !On(c)) continue;
+            var (la, lc) = (Lat(a), Lat(c));
+            var sgn = Math.Sign(lc - la);
+            if (sgn == 0) continue;
+            foreach (var bound in sgn > 0 ? new[] { -half, half } : [half, -half])
+                if ((bound - la) * sgn > eps && (lc - bound) * sgn > eps)
+                {
+                    var p = a + (c - a) * ((bound - la) / (lc - la));
+                    pts.Add((p, Math.Abs(bound - sgn * 1e-4) <= half));
+                    pts.Add((p, Math.Abs(bound + sgn * 1e-4) <= half));
+                }
+        }
+        return pts.Select(x => x.In ? x.P + dir * by : x.P).ToArray();
     }
 
     /// <summary>
@@ -778,7 +902,10 @@ public static class StairBuilder
         // A part's material as the geometry has it (an id, what material rules and the estimate read; audit M2).
         string? MaterialOf(string key) => g.Parts.FirstOrDefault(p => p.Key == key)?.Material ?? Materials.Find(m, spec.Construction.Concrete)?.Id;
         var w = r.Width;
-        var run = 0.0; var soffit = 0.0; var treads = 0.0;
+        var fin = FinishOf(r, spec);
+        // The tread finish's board as made (report #213): the going, the nosing in front, and back under the next riser's finish.
+        var boardDepth = r.Tread + fin.Nosing + fin.SetBack;
+        var run = 0.0; var soffit = 0.0; var treads = 0.0; var riserFaces = 0.0;
         var flights = new List<QuantitySet>();
         for (var i = 0; i < r.Flights.Count; i++)
         {
@@ -790,7 +917,8 @@ public static class StairBuilder
             // Solid on the ground, a flight has no soffit to form: its two sides instead.
             var fw = r.WidthOf(fl);
             soffit += spec.Construction.Kind == "solid" ? 2 * length * fl.Risers * r.RiserHeight / 2 : fw * length * Math.Sqrt(1 + r.RiserHeight * r.RiserHeight / (r.Tread * r.Tread));
-            treads += flightTreads * r.Tread * fw;
+            treads += (fl.Risers - 1) * boardDepth * fw + (r.EndsWithTread(fl) ? (r.Tread + fin.Nosing) * fw : 0);
+            if (fl.Risers >= 2) riserFaces += fl.Risers * fw;
             flights.Add(new QuantitySet("Qto_StairFlightBaseQuantities",
             [
                 new("Length", length, "LENGTH"), new("NumberOfRiser", fl.Risers, "COUNT"), new("NumberOfTreads", flightTreads, "COUNT"),
@@ -829,7 +957,20 @@ public static class StairBuilder
             new("FormworkArea", soffit + r.Risers * r.RiserHeight * w + landingArea + winderArea, "AREA", "Formwork"),
             new("FinishArea", treads + landingArea + winderArea, "AREA", "Tread finish"),
             new("RailingLength", railing, "LENGTH", "Railing"),
+            .. Layers(),
         ]);
+        // What the finish adds when it is built so (report #213): the board sizes to make, the riser finish's area, the bedding.
+        IEnumerable<Quantity> Layers()
+        {
+            if (fin.Nosing > 0 || fin.SetBack > 0) yield return new("TreadFinishDepth", boardDepth, "LENGTH", "Tread finish depth");
+            if (fin.Nosing > 0) yield return new("NosingLength", fin.Nosing, "LENGTH", "Nosing");
+            if (fin.Riser > 0)
+            {
+                yield return new("RiserFinishHeight", r.RiserHeight - fin.Tread, "LENGTH", "Riser finish height");
+                yield return new("RiserFinishArea", riserFaces * (r.RiserHeight - fin.Tread), "AREA", "Riser finish");
+            }
+            if (Vol("bed") is var bedVolume && bedVolume > 0) yield return new("BeddingVolume", bedVolume, "VOLUME", "Bedding");
+        }
         foreach (var x in flights) yield return x;
     }
 

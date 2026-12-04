@@ -552,6 +552,8 @@ public static class StairsModule
     {
         Materials.Ensure(ctx, spec.Construction.Concrete);
         if (spec.Finish.TreadThickness > 0) Materials.Ensure(ctx, spec.Finish.TreadMaterial);
+        if (spec.Finish.RiserThickness > 0) Materials.Ensure(ctx, spec.Finish.RiserMaterialName);
+        if (spec.Finish.Bed > 0 && (spec.Finish.TreadThickness > 0 || spec.Finish.RiserThickness > 0)) Materials.Ensure(ctx, spec.Finish.BedMaterialName, "#d6cfc2");
     }
 }
 

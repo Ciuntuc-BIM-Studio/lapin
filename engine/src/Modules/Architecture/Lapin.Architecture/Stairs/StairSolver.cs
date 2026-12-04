@@ -293,7 +293,7 @@ public static class StairSolver
             var perTurn = 2 * Math.PI / Math.Abs(arc.Step);
             if (steps + 1 > perTurn)
             {
-                var clear = perTurn * h - spec.Construction.Waist - spec.Finish.TreadThickness;
+                var clear = perTurn * h - spec.Construction.Waist - spec.Finish.TreadThickness - (spec.Finish.TreadThickness > 0 ? spec.Finish.Bed : 0);
                 checks.Add(new("headroom", "Headroom", clear, r.Headroom, null, clear >= r.Headroom - 1e-6));
             }
         }
