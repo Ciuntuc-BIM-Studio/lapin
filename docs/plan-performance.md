@@ -27,7 +27,8 @@ Fiecare punct a fost citit în codul de pe `origin/main` (0ae22becb). Auditul in
 - S5.2: liniile citate în `MeshRecognition.cs:152-161` sunt logica de umplere uși/ferestre; poarta e bucla secvențială de la `MeshRecognition.cs:230-250`. Refolosirea build-urilor din `Enforce` cere invalidarea vecinilor după un revert (îmbinările lor se schimbă).
 - S5.4: corpurile stocate sunt deja base64 compact (`v64`/`t64`, `StoredBodies.cs:117-156`); o coloană Arrow `BinaryArray` schimbă schema formatului 3 (ar cere versiune nouă + `IProjectUpgrade`). Varianta sigură: aceleași intrări, necomprimate.
 - S7.1: proiecția o singură dată per `LapinSharedBody` nu e sigură pentru HLR: ocluzia dintre instanțe cere fețele fiecărei instanțe; câștigul de la 62 s nu e măsurat.
-- S1.5 (descoperit la verificare): `ForeignFurniture.Recognize` nu verifică clasa, iar `IfcImport` oferă fiecare element tuturor recunoscătorilor, deci nota de import „N left as reference: furniture given without its body as a mesh” numără practic toate elementele ne-mobilier. Pre-filtrul pe `Takes` o elimină.
+- S1.5 (descoperit la verificare): `ForeignFurniture.Recognize` nu verifică clasa, iar `IfcImport` oferă fiecare element tuturor recunoscătorilor, deci nota de import „N left as reference: furniture given without its body as a mesh” număra practic toate elementele ne-mobilier. Corectat în S1 (recunoscătorul refuză alte clase fără să le numere).
+- Descoperit la măsurare (nu era în audit): `RenderLod.Of` (`MeshSimplify.Levels`) durează ~66 s pe o foaie plană în V de 115.200 triunghiuri (grilă regulată), iar sesiunea o plătește la `Load` și din nou la `Snapshot`; un dom închis de 1,2M triunghiuri e rapid. Un teren sau un mesh importat cu zone plane mari poate cădea în același caz: de investigat (propus înaintea S2).
 
 **Planuri existente pe care se sprijină:** `docs/plan-instancing.md` („Still open”: BVH pe instanțe, planul la 1M, solidul unei părți-mesh care rămâne în cache — exact S1.2), `docs/plan-display-precision.md` (LOD-urile, pick pe copie pentru instanțe îndepărtate), `docs/experiment-editing-speed.md` (`sendcut`, `diskcache`, `BoxGrid` 2–3 ms per diff pe gen-10, memo-uri).
 
@@ -193,6 +194,21 @@ Efort redus, risc mic, impact imediat vizibil atât pe modele native cât și pe
 3. ~ **Cache opțional de geometrie/LOD (`derived/`)**: există doar ca prototip în commit-ul fedc6bdf9 (`LAPIN_EXP=diskcache`, `docs/experiment-editing-speed.md:74-86`), nu pe main. `docs/format-lapin.md:78/139` și `PackageForeign.cs:26` rezervă deja `derived/`. Trebuie să rămână opțional, în afara listei SHA, reconstruit liber.
 
 ---
+
+## 3b. S1 făcut (04.12.2026, decizia 1101, branch `perf/s1`)
+
+Toate cele 13 puncte confirmate din S1 sunt făcute. Măsurat pe M1 Max (10 nuclee), Release, cu alte sesiuni pe mașină (load average 5–160 în timpul lucrului; numerele de mai jos sunt luate la load 5–13, mediane din 3 runde alternate bază/fix, bază = 0ae22becb):
+
+| Punct | Măsurătoare | Înainte | După |
+|---|---|---|---|
+| S1.1 | ștergerea unui element cu un corp de 1,2M triunghiuri al cărui solid nu fusese cerut | 126 ms, +169 MB alocați | 0 ms, 0 MB |
+| S1.2 | memorie managed rămasă după ce un consumator a cerut solidul acelui corp și l-a lăsat | +165 MB | +23 MB |
+| S1.3 | `Load` (construiește) 64 de corpuri partajate × ~20k triunghiuri × 4 instanțe | 3,47 s | 1,25 s |
+| S1.4 | o diferență manifold (dom de ~9.000 fețe minus 12 domuri) | 47,3 MB alocați, ~160 ms | 44,7 MB, ~155 ms (timpul e al manifold, în zgomot); rezultatele identice bit cu bit |
+| S1.5 | import Bloc-P-4 (`IfcBenchmarkTests`) | 2,18 s | 2,14 s (în zgomot: fișierul are puține elemente pe care nu le ia niciun recunoscător); modelul identic entitate cu entitate |
+| S1.9 | `ifcTree` pe un etaj de 100.000 de elemente (vitest) | 31,2 s | 0,28 s |
+
+Nemăsurate aici: `cubes_1m_fixed.ifc` și `02767_…ifc` nu sunt pe acest Mac; S1.6–S1.8 (viewport) sunt verificate prin `tsc` și vitest, nu în aplicație cu DevTools (de făcut înainte de release: orbitare cu soare, selecție pe gen-10, X-ray, umbre după mutarea unui element și după schimbarea soarelui).
 
 ## 4. Matrice de benchmark-uri și ținte
 
