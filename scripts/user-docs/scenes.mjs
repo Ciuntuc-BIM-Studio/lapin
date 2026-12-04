@@ -15312,7 +15312,8 @@ export const scenes = [
       await chip.click();
       await t.wait(500);
       t.expect(await t.page.locator('[data-field=doc-block-settings] [data-field=doc-formula-text]').count() === 1, 'a formula selected shows its settings');
-      await t.shot('documents-formula-chip', { of: t.page.locator('[data-field=doc-editor] p', { hasText: 'Raportul lor' }).first(), pad: 10 });
+      // The page around it (the editor's own paragraphs are redrawn by ProseMirror, which drops a mark put on them).
+      await t.shot('documents-formula-chip', { of: '[data-field=doc-editor] .doc-edit-sheet', pad: 0, maxHeight: 260 });
       // Preview: the values written in the document's language, each room's share in the repeat.
       await t.page.locator('[data-field=doc-edit]').click();
       await t.page.waitForSelector('[data-dialog=documents] .doc-sheet:not(.doc-measure)', { timeout: 90_000 });
