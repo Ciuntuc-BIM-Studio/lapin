@@ -15,9 +15,8 @@ public sealed record CurtainPart(string Kind, IReadOnlyList<Vec3> Vertices, stri
 /// The bridge's readers of intent from bodies (docs/plan-bim-bridge.md, docs/plan-speckle.md S4.1; decision 1028): what a program gives
 /// of a curtain wall (its mullions' and panels' bodies), a stair (its run's body), a railing (its pieces) and a roof (its planes), said as
 /// the intent Lapin's recognisers read (<see cref="ForeignElement.Intent"/>, the shapes Archicad's translator writes: a curtain wall's
-/// grid and sections, a stair's risers and going, a railing's line and parts, a roof's contour and planes), or why not. Shared by every
-/// route that carries Revit's bodies: the Speckle receive (Revit's v3 connector) and the Revit import extension (rvt-rs's IFC), so work on
-/// one benefits the other. Nothing is taken beyond the bodies and the parts' kinds: the sections, the grid, the risers and the planes
+/// grid and sections, a stair's risers and going, a railing's line and parts, a roof's contour and planes), or why not. Serving the Speckle
+/// receive first (Revit's v3 connector, the route users have: decision 1095); the local Revit bench (rvt-rs's IFC, never published) may use them too. Nothing is taken beyond the bodies and the parts' kinds: the sections, the grid, the risers and the planes
 /// are measured, and the fidelity gate still measures what the recognisers make.
 /// </summary>
 public static class BodyIntents
