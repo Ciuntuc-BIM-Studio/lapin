@@ -15256,6 +15256,77 @@ export const scenes = [
     },
   },
   {
+    // Formulas in a written document (decision 1064): a report's line computed from the model, Insert → Formula… with its
+    // suggestions and its value now, the chip in the text, then the same line in preview and a room's share inside a repeat.
+    id: 'documents-formulas',
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t);
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 3, y: 4, name: 'Living room', function: 'Living' });
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Bedroom', function: 'Bedroom' });
+      await t.cmd('project.setInfo', { name: 'Locuință unifamilială P', client: 'Popescu Ion și Maria' });
+      await t.cmd('document.create', { name: 'Indicatori', template: {
+        id: 'indicatori', title: 'Indicatori', lang: 'ro', blocks: [
+          { kind: 'heading', level: 1, text: 'Indicatori {{project.name}}' },
+          { kind: 'paragraph', text: 'Aria utilă {{areas.usable}}, aria construită {{areas.built}}. Raportul lor: ' },
+          { kind: 'repeat', over: 'rooms', blocks: [{ kind: 'paragraph', text: '{{room.name}}: {{room.area}}, {= room.area * 100 / sum(rooms.area) | 0.0} % din aria utilă' }] },
+        ] } });
+      await t.tool('manage.documents');
+      await t.page.waitForSelector('[data-dialog=documents] .doc-sheet:not(.doc-measure)', { timeout: 90_000 });
+      await t.page.locator('[data-field=doc-edit]').click();
+      await t.page.waitForSelector('[data-field=doc-editor] .doc-chip', { timeout: 90_000 });
+      await t.wait(800);
+      // The caret at the end of the line "Raportul lor: ".
+      t.expect(await t.page.evaluate(async () => {
+        const { useDocEditor } = await import('/src/modules/core/documents/editor/editorStore.ts');
+        const ed = useDocEditor.getState().editor;
+        let end = -1;
+        ed.state.doc.descendants((n, pos) => { if (end < 0 && n.type.name === 'paragraph' && n.textContent.includes('Raportul lor')) end = pos + n.nodeSize - 1; return end < 0; });
+        if (end < 0) return false;
+        ed.chain().focus().setTextSelection(end).run();
+        return true;
+      }), 'the line to compute is in the editor');
+      await t.page.locator('[data-field=doc-insert]').click();
+      await t.page.locator('[data-field=doc-insert-formula]').click();
+      const input = t.page.locator('[data-field=doc-formula-text]');
+      await input.waitFor({ timeout: 10_000 });
+      await input.pressSequentially('areas.usable / areas.b', { delay: 30 });
+      await t.page.waitForSelector('[data-testid=suggest-list] [data-suggest="areas.built"]', { timeout: 10_000 });
+      // The menu and its suggestions together (the list stands over the page, outside the menu).
+      const a = await t.page.locator('[data-field=doc-editor] .doc-insert .doc-menu').boundingBox();
+      const b = await t.page.locator('[data-testid=suggest-list]').boundingBox();
+      const x = Math.max(0, Math.min(a.x, b.x) - 8), y = Math.max(0, Math.min(a.y, b.y) - 8);
+      await t.shot('documents-formula-suggest', { clip: { x, y, width: Math.max(a.x + a.width, b.x + b.width) + 8 - x, height: Math.max(a.y + a.height, b.y + b.height) + 8 - y } });
+      await input.press('Enter');
+      await input.pressSequentially(' | 0.00', { delay: 30 });
+      await t.page.waitForFunction(() => /Valoarea acum|Value now/.test(document.querySelector('[data-field=doc-formula-value]')?.textContent ?? ''), null, { timeout: 10_000 });
+      const value = await t.page.locator('[data-field=doc-formula-value] b').innerText();
+      t.expect(/^\d+[.,]\d\d$/.test(value.trim()), `the form shows the formula's value now (${value})`);
+      await t.shot('documents-formula', { of: '[data-field=doc-editor] .doc-insert .doc-menu', pad: 8 });
+      await t.page.locator('[data-field=doc-formula-insert]').click();
+      await t.wait(800);
+      const chip = t.page.locator('[data-field=doc-editor] .doc-chip.formula[data-formula="areas.usable / areas.built | 0.00"]');
+      t.expect(await chip.count() === 1, 'the formula stands in the line as a chip');
+      t.expect((await chip.innerText()).includes(value.trim()), 'the chip shows the same value');
+      // A click on the chip: its settings on the right, to change it.
+      await chip.click();
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-field=doc-block-settings] [data-field=doc-formula-text]').count() === 1, 'a formula selected shows its settings');
+      await t.shot('documents-formula-chip', { of: t.page.locator('[data-field=doc-editor] p', { hasText: 'Raportul lor' }).first(), pad: 10 });
+      // Preview: the values written in the document's language, each room's share in the repeat.
+      await t.page.locator('[data-field=doc-edit]').click();
+      await t.page.waitForSelector('[data-dialog=documents] .doc-sheet:not(.doc-measure)', { timeout: 90_000 });
+      await t.wait(800);
+      const sheet = t.page.locator('[data-dialog=documents] .doc-sheet:not(.doc-measure)').first();
+      const text = await sheet.innerText();
+      t.expect(text.includes(`Raportul lor: ${value.trim()}`), 'the preview writes the value');
+      t.expect(/Living room: .*, \d+,\d % din aria utilă/.test(text), 'each room\'s share is written in the repeat');
+      t.expect(await t.page.locator('[data-dialog=documents] .doc-missing').count() === 0, 'no formula is left to complete');
+      await t.shot('documents-formula-preview', { of: sheet, pad: 0, maxHeight: 360 });
+      await t.page.locator('[data-dialog=documents] .dialog-head button[title=Close]').click(); await t.wait(300);
+    },
+  },
+  {
     // Remarks on the model as BCF (docs/plan-cde.md, stage 2): a tiny BCF 2.1 file made here (a topic on a wall, a comment, a viewpoint
     // looking at the house) is imported, the list shown, and the remark opened at its viewpoint in the 3D view.
     id: 'remarks',

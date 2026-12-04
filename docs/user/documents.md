@@ -67,6 +67,7 @@ Saving is automatic: a moment after you stop typing, and when you go back to **P
 
   ![Insert → Field…: "client" searched, the fields with their values](shots/documents-insert-field.webp)
 
+- **Formula…**: a value worked out from the model's data, as `areas.usable / areas.built | 0.00`: see [Formulas](#formulas) below.
 - **Table from project…**: a schedule or a list of the project (the joinery schedule, the rooms, the materials…). In its settings: the **Source**, the **Title**, the columns to show and the total row.
 - **Picture of a view…**: a plan, section, elevation or 3D view. In its settings: **Scale 1:** or **Width (mm)** (never wider than the text) and a **Caption**.
 - **Key–value fields**: a two-column table of labels and values; a value may hold fields, as `{{project.name}}`.
@@ -78,6 +79,34 @@ Saving is automatic: a moment after you stop typing, and when you go back to **P
 ![A repeat over the storeys, a condition inside it and the rooms of the storey shown, stepped with ‹ ›](shots/documents-repeat.webp)
 
 In a block's settings, **Remove** takes it away; for a repeat or a condition, **Keep the content only** takes away the band and keeps what is in it.
+
+### Formulas
+
+A formula computes a value from the model's data where it stands in the text: a ratio, a percentage, a sum over the rooms. It is written as in a title block or a drafting table, between `{=` and `}`, with how its number is written after a bar:
+
+| Formula | Writes |
+|---|---|
+| `{= areas.usable / areas.built \| 0.00}` | the usable area over the built area, two decimals: *1,42* |
+| `{= areas.usable / areas.gross * 100 \| 0.0} %` | a percentage: *71,3 %* |
+| `{= sum(rooms.area) \| #,##0.00} m²` | the rooms' areas added up |
+| `{= count(rooms)}` | how many rooms the project has |
+| `{= room.area * 100 / sum(rooms.area) \| 0.0} %` | inside a repeat over the rooms: this room's share |
+| `{= upper(project.client)}` | the client's name in capitals |
+
+- **Names** are the fields' keys, as **Insert → Field…** shows them (`areas.built`, `project.name`, `counts.doors`); inside a repeat, its item's too (`room.area`, `storey.name`). A value such as *120,50 m²* is read as its number, 120.5.
+- **A collection over all its items** goes inside a function: `sum(rooms.area)`, `average(rooms.area)`, `max(storeys.height)`, `count(rooms)`.
+- **The functions** are those of every Lapin formula: `round`, `min`, `max`, `abs`, `if`, `sum`, `average`, `count`, the texts' `upper`, `lower`, `concat`… [Parameters worked out by formulas](interface.md#parameters-worked-out-by-formulas) lists them.
+- **The format** after the bar writes the number with the document's decimal mark: `0.00` gives *1,42* in a Romanian document and *1.42* in an English one; `#,##0` groups the thousands. Without a format, a computed number has up to three decimals, and a field's own value is written as it is.
+
+**Insert → Formula…** offers, as you type, the fields, the collections and the functions that fit, and shows the formula's value now; **Insert** puts it at the cursor. In the text a formula is a violet chip with its value; click it to change it in the settings on the right.
+
+![Insert → Formula…: the fields that fit what is typed](shots/documents-formula-suggest.webp)
+
+![The formula with its value now, before it is inserted](shots/documents-formula.webp)
+
+![In preview, the ratio and each room's share written as numbers](shots/documents-formula-preview.webp)
+
+A formula that cannot be worked out — a field still empty, a name that does not exist, a division by zero — is marked like an empty field and listed in **To complete** with its text; hovering over it says why. Nothing of it is written in DOCX, ODT or PDF.
 
 ## Reference documents in a document
 

@@ -67,6 +67,7 @@ Salvarea e automată: la o clipă după ce te oprești din scris și când treci
 
   ![Inserează → Câmp…: „client” căutat, câmpurile cu valorile lor](shots/documents-insert-field.webp)
 
+- **Formulă…**: o valoare calculată din datele modelului, ca `areas.usable / areas.built | 0.00`: vezi [Formule](#formule) mai jos.
 - **Tabel din proiect…**: un extras sau o listă a proiectului (extrasul de tâmplărie, încăperile, materialele…). În setările lui: **Sursa**, **Titlu**, coloanele afișate și rândul de total.
 - **Imaginea unei vederi…**: un plan, o secțiune, o fațadă sau o vedere 3D. În setările ei: **Scara 1:** sau **Lățimea (mm)** (niciodată mai lată decât textul) și **Legenda**.
 - **Câmpuri cheie–valoare**: un tabel pe două coloane, cu etichete și valori; o valoare poate conține câmpuri, ca `{{project.name}}`.
@@ -78,6 +79,34 @@ Salvarea e automată: la o clipă după ce te oprești din scris și când treci
 ![O repetare pe niveluri, o condiție în ea și încăperile nivelului arătat, schimbat cu ‹ ›](shots/documents-repeat.webp)
 
 În setările unui bloc, **Elimină** îl scoate; la o repetare sau o condiție, **Păstrează doar conținutul** scoate banda și păstrează ce e în ea.
+
+### Formule
+
+O formulă calculează o valoare din datele modelului acolo unde stă în text: un raport, un procent, o sumă pe încăperi. Se scrie ca într-un cartuș sau într-un tabel desenat, între `{=` și `}`, cu felul în care se scrie numărul după o bară:
+
+| Formula | Scrie |
+|---|---|
+| `{= areas.usable / areas.built \| 0.00}` | aria utilă împărțită la aria construită, cu două zecimale: *1,42* |
+| `{= areas.usable / areas.gross * 100 \| 0.0} %` | un procent: *71,3 %* |
+| `{= sum(rooms.area) \| #,##0.00} m²` | ariile încăperilor adunate |
+| `{= count(rooms)}` | câte încăperi are proiectul |
+| `{= room.area * 100 / sum(rooms.area) \| 0.0} %` | într-o repetare pe încăperi: partea acestei încăperi |
+| `{= upper(project.client)}` | numele beneficiarului cu majuscule |
+
+- **Numele** sunt cheile câmpurilor, cum le arată **Inserează → Câmp…** (`areas.built`, `project.name`, `counts.doors`); într-o repetare, și ale elementului ei (`room.area`, `storey.name`). O valoare ca *120,50 m²* e citită ca numărul ei, 120,5.
+- **O colecție cu toate elementele ei** stă într-o funcție: `sum(rooms.area)`, `average(rooms.area)`, `max(storeys.height)`, `count(rooms)`.
+- **Funcțiile** sunt cele ale oricărei formule Lapin: `round`, `min`, `max`, `abs`, `if`, `sum`, `average`, `count`, pentru texte `upper`, `lower`, `concat`… [Parametri calculați prin formule](interface.md#parametri-calculați-prin-formule) le enumeră.
+- **Formatul** de după bară scrie numărul cu separatorul zecimal al documentului: `0.00` dă *1,42* într-un document în română și *1.42* într-unul în engleză; `#,##0` grupează miile. Fără format, un număr calculat are până la trei zecimale, iar valoarea unui câmp se scrie așa cum e.
+
+**Inserează → Formulă…** oferă, pe măsură ce scrii, câmpurile, colecțiile și funcțiile care se potrivesc și arată valoarea formulei acum; **Inserează** o pune la cursor. În text, o formulă e o etichetă violet cu valoarea ei; un clic pe ea o deschide în setările din dreapta, ca s-o schimbi.
+
+![Inserează → Formulă…: câmpurile care se potrivesc cu ce e scris](shots/documents-formula-suggest.webp)
+
+![Formula cu valoarea ei acum, înainte de a fi inserată](shots/documents-formula.webp)
+
+![În previzualizare, raportul și partea fiecărei încăperi scrise ca numere](shots/documents-formula-preview.webp)
+
+O formulă care nu se poate calcula — un câmp încă gol, un nume care nu există, o împărțire la zero — e marcată ca un câmp gol și apare în **De completat** cu textul ei; ținând mouse-ul pe ea afli de ce. Nimic din ea nu se scrie în DOCX, ODT sau PDF.
 
 ## Documentele de referință într-un document
 
