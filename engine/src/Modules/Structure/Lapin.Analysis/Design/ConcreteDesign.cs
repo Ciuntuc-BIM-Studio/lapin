@@ -40,10 +40,15 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double KPrime => BlockRatio * Lambda * XuMax * (1 - Lambda * XuMax / 2);
     /// <summary>
     /// The lever arm z (m) at K (≤ K'), the same block's own equilibrium: z = d [0.5 + √(0.25 − K/(2 η αcc/γc))], which is d at K = 0
-    /// and 0.82 d at K'. No cap is applied: 6.1's block has none, and the ductility limit the norm does impose is carried by K'
-    /// (5.5(4) on xu/d), so a lightly reinforced section uses the arm the block gives.
+    /// and 0.82 d at K'. No cap is applied by default: 6.1's block has none, and the ductility limit the norm does impose is carried
+    /// by K' (5.5(4) on xu/d), so a lightly reinforced section uses the arm the block gives. A profile that keeps a cap names it in
+    /// <see cref="ConcreteNdp.LeverArmMax"/> (0.95 for z ≤ 0.95 d).
     /// </summary>
-    public double LeverArm(double k, double d) => d * (0.5 + Math.Sqrt(Math.Max(0, 0.25 - k / (2 * BlockRatio))));
+    public double LeverArm(double k, double d)
+    {
+        var z = d * (0.5 + Math.Sqrt(Math.Max(0, 0.25 - k / (2 * BlockRatio))));
+        return Ndp.LeverArmMax is { } max ? Math.Min(max * d, z) : z;
+    }
 }
 
 /// <summary>

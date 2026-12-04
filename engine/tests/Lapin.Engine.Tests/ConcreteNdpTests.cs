@@ -41,6 +41,7 @@ public class ConcreteNdpTests
         Assert.Equal(1.5, n.GammaC, 12);             // 2.4.2.4(1)
         Assert.Equal(1.15, n.GammaS, 12);
         Assert.Equal(1.0, n.AlphaCc, 12);            // 3.1.6(1)
+        Assert.Null(n.LeverArmMax);                  // no cap on z: the block's own arm (issue #174, PR #184)
         // The sections' numbers are the same as with the literals: K' at αcc 0.85 the UK annex's 0.167, at 1.0 the 0.1968.
         Assert.Equal(0.1968, C25.KPrime, 9);
         Assert.Equal(0.16728, (C25 with { AlphaCc = 0.85 }).KPrime, 5);

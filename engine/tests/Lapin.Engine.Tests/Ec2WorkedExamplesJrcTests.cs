@@ -66,6 +66,29 @@ public class Ec2WorkedExamplesJrcTests
     }
 
     [Fact]
+    public void Clause_6_1_a_profile_that_keeps_z_at_most_0_95_d_brings_the_JRC_T_beam_back_to_581_mm2()
+    {
+        // The cap is a profile's choice (ConcreteNdp.LeverArmMax), none by default. The same mid-span section, K = 0.009885,
+        // under a profile registered with 0.95: z = min(0.36922, 0.95·0.372 = 0.3534) = 0.3534 m and As = 89.3/(434 783·0.3534)
+        // = 581 mm², the number Lapin gave before issue #174; the recommended profile still gives the block's 556 mm².
+        Assert.Null(ConcreteNdp.RecommendedProfile.LeverArmMax);
+        var capped = ConcreteNdp.Register(new ConcreteNdp("test-z-0.95d", "Test: z ≤ 0.95 d", LeverArmMax: 0.95));
+        var q = 8 * 89.3 / (L * L);
+        var member = new ConcreteMember(Bw, 0.5, L, false, C25 with { Ndp = capped }, L, L) { Beff = MidSpan };
+        var (checks, need) = ConcreteMembers.Check(member, [Set(L, x => q * x * (L - x) / 2)]);
+        var bending = Get(checks, "concrete.bending");
+        Assert.Equal(0.009885, V(bending, "K"), 6);
+        Assert.Equal(0.3534, V(bending, "z"), 6);
+        Assert.Equal(5.8118, need.Bottom * 1e4, 3);
+        var (_, open) = ConcreteMembers.Check(Beam(MidSpan), [Set(L, x => q * x * (L - x) / 2)]);
+        Assert.Equal(5.563, open.Bottom * 1e4, 3);
+        // The cap only bites above it: d at K = 0 becomes 0.95 d, and 0.82 d at K' stays the block's.
+        var c = C25 with { Ndp = capped };
+        Assert.Equal(0.95 * 0.372, c.LeverArm(0, 0.372), 12);
+        Assert.Equal(C25.LeverArm(C25.KPrime, 0.372), c.LeverArm(c.KPrime, 0.372), 12);
+    }
+
+    [Fact]
     public void Clause_6_1_hogging_at_the_JRC_support_stays_on_the_web_with_the_flange_or_without_it()
     {
         // At the intermediate support MEd = 132.9 kN·m, b = b_w = 250 mm (the slab is in tension there, JRC page 58):

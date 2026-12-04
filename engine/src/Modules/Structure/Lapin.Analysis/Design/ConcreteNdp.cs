@@ -31,6 +31,10 @@ namespace Lapin.Analysis.Design;
 /// <param name="GammaC">γc, 2.4.2.4(1): the concrete's partial factor (the project's own wins).</param>
 /// <param name="GammaS">γs, 2.4.2.4(1): the reinforcement's partial factor (the project's own wins).</param>
 /// <param name="AlphaCc">αcc, 3.1.6(1): the concrete's long-term coefficient (the project's own wins).</param>
+/// <param name="LeverArmMax">
+/// An upper bound on the bending lever arm z, as a fraction of d (0.95 for the z ≤ 0.95 d a national annex, a code of practice
+/// or an office's rule may keep); null, the default, applies none, so z is the stress block's own (6.1, issue #174).
+/// </param>
 public sealed record ConcreteNdp(
     string Name, string Label,
     double Crdc = 0.18, double Vmin = 0.035,
@@ -39,7 +43,8 @@ public sealed record ConcreteNdp(
     double RhoWMin = 0.08, double AsMinRatio = 0.26, double AsMinFloor = 0.0013,
     double XuMax = 0.45,
     double KSimple = 1.0, double KEnd = 1.3, double KInterior = 1.5, double KCantilever = 0.4, double KFlat = 1.2,
-    double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0)
+    double GammaC = 1.5, double GammaS = 1.15, double AlphaCc = 1.0,
+    double? LeverArmMax = null)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";
