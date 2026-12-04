@@ -339,6 +339,36 @@ public sealed class SpeckleMembersTests
         Assert.Equal(Measure.Volume(body), Volume(f, w1.Id), 5);
     }
 
+    /// <summary>
+    /// A pocket the plan cut crosses (decision 1103) is taken out of the wall's plan as its outline, not as a gap through the wall; one
+    /// below the cut leaves the plan whole, as any opening there.
+    /// </summary>
+    [Fact]
+    public async Task A_pocket_at_the_plan_cut_is_drawn_as_its_outline_and_one_below_it_not_at_all()
+    {
+        var (f, module) = Project();
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var cut = Views.DefaultCut;
+        double PlanArea(double pocketZ)
+        {
+            var wallBox = Prism.ExtrudeFootprint([new(0, 0), new(3, 0), new(3, 0.25), new(0, 0.25)], 0, 3, "w");
+            var pocket = Prism.ExtrudeFootprint([new(1, -0.05), new(1.3, -0.05), new(1.3, 0.1), new(1, 0.1)], pocketZ, 0.4, "p");
+            var body = booleans.Difference(wallBox!, [pocket!], "w")!;
+            var (g, mod) = Project();
+            var wall = new DataObject { applicationId = "w1", name = "Walls - Concrete", displayValue = [MeshOf("w1/mesh", body)], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 250" } };
+            Receive(g, mod, RoundTrip(Version(wall)).GetAwaiter().GetResult(), "v1");
+            var w1 = ByApp(g, "w1")!;
+            Assert.True(Native(w1));
+            var items = g.Session.Geometry(w1.Id)!.Plan!.Where(p => p.Kind == "cut").ToList();
+            return items.Sum(p => Math.Abs(Polygon2.SignedArea(p.Points)));
+        }
+        // Crossing the cut: the wall's plan less the pocket's 0.3 × 0.1 (no gap through its 0.25).
+        Assert.Equal(3 * 0.25 - 0.3 * 0.1, PlanArea(cut - 0.2), 6);
+        // Under the cut: whole.
+        Assert.Equal(3 * 0.25, PlanArea(0.2), 6);
+        await Task.CompletedTask;
+    }
+
     [Fact]
     public async Task A_column_moved_comes_in_again_native_with_its_id_and_one_removed_goes()
     {

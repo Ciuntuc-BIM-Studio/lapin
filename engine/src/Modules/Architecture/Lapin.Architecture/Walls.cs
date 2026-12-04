@@ -367,7 +367,12 @@ public static partial class Walls
         var layered = LayerSets.BandsOf(m, wall.Id);
         // At a node of three walls or more, the gap the cores leave there, filled by one of them.
         var fills = paths != null ? new[] { NodeFill(m, wall, 0, ranked), NodeFill(m, wall, 1, ranked) } : new (int Band, Vec2[] Insert)?[2];
-        var gaps = openings.Concat(through).Where(o => o.Sill < PlanCutAbove(m, wall) && o.Sill + o.Height > PlanCutAbove(m, wall))
+        // A recess of its own outline (decision 1103) leaves no gap through the wall at the cut: what the cut crosses of it is taken out of the
+        // bands it reaches (below, Recessed); one below or above the cut, nothing, as any opening there.
+        bool Recess(Openings.Placed o) => o.Fill == null && o.Opening.Attrs[Openings.OutlineKey] is JsonArray { Count: >= 3 };
+        var atCut = openings.Concat(through).Where(o => o.Sill < PlanCutAbove(m, wall) && o.Sill + o.Height > PlanCutAbove(m, wall)).ToList();
+        var recesses = atCut.Where(Recess).Select(o => Openings.RecessOutline(Openings.FrameOf(m, wall), o)).OfType<List<Vec2>>().ToList();
+        var gaps = atCut.Where(o => !Recess(o))
             .Select(o => (From: o.Along - o.Width / 2 - Vec2.Dot(start - Start(wall), dir), To: o.Along + o.Width / 2 - Vec2.Dot(start - Start(wall), dir))).OrderBy(g => g.From).ToList();
         foreach (var band in bands)
         {
@@ -433,7 +438,9 @@ public static partial class Walls
                 {
                     var piece = ClipX(planFootprint, start, dir, at, g.From);
                     // With its layer's subcategory, so a plan without the finishes snaps to what it draws (topic #30).
-                    if (piece.Count >= 3) plan.Add(new PlanItem("cut", true, piece, Sub: layered != null && band.Index < layered.Count ? LayerSets.SubOf(m, layered[band.Index]) : null));
+                    if (piece.Count >= 3)
+                        foreach (var rest in Recessed(piece, recesses))
+                            plan.Add(new PlanItem("cut", true, rest, Sub: layered != null && band.Index < layered.Count ? LayerSets.SubOf(m, layered[band.Index]) : null));
                     at = Math.Max(at, g.To);
                 }
             }
@@ -1528,6 +1535,58 @@ public static partial class Walls
     }
 
     /// <summary>The plan's cut above the wall's base: the storey's cut height less the wall's base offset.</summary>
+    /// <summary>
+    /// A band's piece at the plan cut less the recesses the cut crosses (decision 1103), each convex: the piece clipped outside one edge
+    /// and inside the ones before it, edge by edge (a convex piece less a convex outline). A recess not convex leaves the piece whole.
+    /// </summary>
+    static IEnumerable<List<Vec2>> Recessed(List<Vec2> piece, IReadOnlyList<List<Vec2>> recesses)
+    {
+        var pieces = new List<List<Vec2>> { piece };
+        foreach (var r in recesses)
+        {
+            if (!Convex(r)) continue;
+            var next = new List<List<Vec2>>();
+            foreach (var p in pieces)
+            {
+                var inside = p;
+                for (var i = 0; i < r.Count && inside.Count >= 3; i++)
+                {
+                    var (a, b) = (r[i], r[(i + 1) % r.Count]);
+                    var outside = Half(inside, a, b, keepLeft: false);
+                    if (outside.Count >= 3 && Math.Abs(Polygon2.SignedArea(outside)) > 1e-10) next.Add(outside);
+                    inside = Half(inside, a, b, keepLeft: true);
+                }
+            }
+            pieces = next;
+        }
+        return pieces;
+        static bool Convex(List<Vec2> r)
+        {
+            var sign = 0;
+            for (var i = 0; i < r.Count; i++)
+            {
+                var c = Vec2.Cross(r[(i + 1) % r.Count] - r[i], r[(i + 2) % r.Count] - r[(i + 1) % r.Count]);
+                if (Math.Abs(c) < 1e-12) continue;
+                if (sign == 0) sign = Math.Sign(c); else if (Math.Sign(c) != sign) return false;
+            }
+            return true;
+        }
+        // The polygon's part left of a→b (the inside of an anticlockwise outline) or right of it.
+        static List<Vec2> Half(List<Vec2> poly, Vec2 a, Vec2 b, bool keepLeft)
+        {
+            double S(Vec2 q) => (keepLeft ? 1 : -1) * Vec2.Cross(b - a, q - a);
+            var o = new List<Vec2>();
+            for (var i = 0; i < poly.Count; i++)
+            {
+                var (p, q) = (poly[i], poly[(i + 1) % poly.Count]);
+                var (sp, sq) = (S(p), S(q));
+                if (sp >= 0) o.Add(p);
+                if (sp >= 0 != sq >= 0) o.Add(p + (q - p) * (sp / (sp - sq)));
+            }
+            return o;
+        }
+    }
+
     static double PlanCutAbove(IModelView m, Entity wall) => Openings.PlanCut - wall.Num("baseOffset");
 
     /// <summary>The part of a convex plan polygon between two distances along the wall (from <paramref name="origin"/>, along <paramref name="dir"/>).</summary>

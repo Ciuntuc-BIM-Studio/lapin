@@ -569,6 +569,27 @@ public static class Openings
     }
 
     /// <summary>The box an opening takes out of its wall, through the whole thickness and a little past it.</summary>
+    /// <summary>A recess's outline in plan (decision 1103), anticlockwise, its corners on a face run on past it along their edge; null without one.</summary>
+    public static List<Vec2>? RecessOutline(WallFrame f, Placed p)
+    {
+        if (p.Fill != null || p.Opening.Attrs[OutlineKey] is not System.Text.Json.Nodes.JsonArray { Count: >= 3 } given) return null;
+        var pts = given.OfType<System.Text.Json.Nodes.JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
+        bool OnFace(Vec2 q) => q.Y <= f.YMin + 1e-4 || q.Y >= f.YMax - 1e-4;
+        // A corner on a face runs on past it along its edge from inside the wall (a chamfered pocket keeps its slope).
+        var moved = pts.Select((q, i) =>
+        {
+            if (!OnFace(q)) return q;
+            var inner = new[] { pts[(i + pts.Count - 1) % pts.Count], pts[(i + 1) % pts.Count] }.FirstOrDefault(r => !OnFace(r), new Vec2(double.NaN, 0));
+            var outY = q.Y <= f.YMin + 1e-4 ? f.YMin - 0.05 : f.YMax + 0.05;
+            if (double.IsNaN(inner.X) || Math.Abs(q.Y - inner.Y) < 1e-9) return new Vec2(q.X, outY);
+            return new Vec2(q.X + (q.X - inner.X) * (outY - q.Y) / (q.Y - inner.Y), outY);
+        }).ToList();
+        var ring = moved.Select(q => f.Start + f.Dir * (p.Along + q.X) + f.Left * q.Y).ToList();
+        if (ring.Count < 3) return null;
+        if (Polygon2.SignedArea(ring) < 0) ring.Reverse();
+        return ring;
+    }
+
     public static Solid? Cutter(WallFrame f, Placed p)
     {
         // An arched or round door or window, or a bare opening with a shaped head (decision 253), takes its own outline out of the wall.
@@ -581,26 +602,7 @@ public static class Openings
             return Prism.Extrude(outline, null, f.At(0, f.YMax + 0.05, 0) - f.At(0, near, 0), "opening");
         }
         // A recess of its own outline (decision 1103): what reaches a face runs on a little past it, so the face is cut clean.
-        if (p.Fill == null && p.Opening.Attrs[OutlineKey] is System.Text.Json.Nodes.JsonArray { Count: >= 3 } given)
-        {
-            var pts = given.OfType<System.Text.Json.Nodes.JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
-            bool OnFace(Vec2 q) => q.Y <= f.YMin + 1e-4 || q.Y >= f.YMax - 1e-4;
-            // A corner on a face runs on past it along its edge from inside the wall (a chamfered pocket keeps its slope).
-            var moved = pts.Select((q, i) =>
-            {
-                if (!OnFace(q)) return q;
-                var inner = new[] { pts[(i + pts.Count - 1) % pts.Count], pts[(i + 1) % pts.Count] }.FirstOrDefault(r => !OnFace(r), new Vec2(double.NaN, 0));
-                var outY = q.Y <= f.YMin + 1e-4 ? f.YMin - 0.05 : f.YMax + 0.05;
-                if (double.IsNaN(inner.X) || Math.Abs(q.Y - inner.Y) < 1e-9) return new Vec2(q.X, outY);
-                return new Vec2(q.X + (q.X - inner.X) * (outY - q.Y) / (q.Y - inner.Y), outY);
-            }).ToList();
-            var ring = moved.Select(q => f.Start + f.Dir * (p.Along + q.X) + f.Left * q.Y).ToList();
-            if (ring.Count >= 3)
-            {
-                if (Polygon2.SignedArea(ring) < 0) ring.Reverse();
-                return Prism.ExtrudeFootprint(ring, f.Base + p.Sill, p.Height, "opening");
-            }
-        }
+        if (RecessOutline(f, p) is { } recessRing) return Prism.ExtrudeFootprint(recessRing, f.Base + p.Sill, p.Height, "opening");
         double x0 = p.Along - p.Width / 2, x1 = p.Along + p.Width / 2, y0 = f.YMin - 0.05, y1 = f.YMax + 0.05;
         Vec2[] footprint = [(f.Start + f.Dir * x0 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y1), (f.Start + f.Dir * x0 + f.Left * y1)];
         return Prism.ExtrudeFootprint(footprint, f.Base + p.Sill, p.Height, "opening");
