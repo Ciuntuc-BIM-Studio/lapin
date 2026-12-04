@@ -531,7 +531,10 @@ public static class MeshRecognition
     /// <summary>Inside a polygon or on its edge (within <paramref name="tol"/>).</summary>
     static bool InPolygon(IReadOnlyList<Vec2> poly, Vec2 p, double tol) => Polygon2.Contains(poly, p, tol);
 
-    /// <summary>What an entity is related by (its storey, group, type…), to relate it again.</summary>
+    /// <summary>
+    /// What an entity is related by (its storey, group, type…), to relate it again: the model's index of it, in creation order as
+    /// before, not every relationship sorted and searched for each element (docs/plan-performance.md, S1.5).
+    /// </summary>
     static List<(string Class, string Relating)> Related(IModelView m, string id) =>
-        [.. m.Relations.Where(x => x.Related.Contains(id)).Select(x => (x.Class, x.Relating))];
+        [.. m.RelatedBy(id).Select(x => (x.Class, x.Relating))];
 }

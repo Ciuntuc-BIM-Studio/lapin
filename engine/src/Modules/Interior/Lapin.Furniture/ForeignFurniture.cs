@@ -18,6 +18,9 @@ public sealed class ForeignFurniture : IIfcRecognizer
 
     public string? Recognize(IEdit edit, ForeignElement e, RecognitionContext ctx)
     {
+        // Another class declined without a word, as the other recognisers do: an import offers every element it reads to each of
+        // them, and each wall or column no other one made was counted "furniture given without its body as a mesh".
+        if (e.IfcClass != FurnitureModule.Class) return null;
         if (e.Mesh is not { } mesh) { ctx.Skip("furniture given without its body as a mesh"); return null; }
         var verts = mesh.Pieces.SelectMany(p => p.Vertices).ToList();
         if (verts.Count == 0) { ctx.Skip("furniture without a body"); return null; }

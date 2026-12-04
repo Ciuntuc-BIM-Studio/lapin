@@ -85,6 +85,7 @@ public static partial class IfcImport
                 edit.Remove(gid);
                 again = true;
             }
+            if (!Offered(e)) return false;
             var foreign = foreignReady.TryRemove(e.Id, out var ready) ? ready : ForeignOrNull(e, DefaultStorey(edit) ?? "");
             if (foreign == null) { recognition!.Skip("a body the file describes in a way that could not be read"); return false; }
             foreach (var r in recognizers)
@@ -399,6 +400,21 @@ public static partial class IfcImport
         readonly System.Collections.Concurrent.ConcurrentDictionary<int, ForeignElement> foreignReady = [];
 
         /// <summary>
+        /// Whether any recogniser may make something of the element (<see cref="IIfcRecognizer.Takes"/>), read from its class alone; one
+        /// the file marks a component is offered as furniture (<see cref="Foreign"/>). What none takes is not read for them at all: a file's
+        /// pipes, ducts and proxies were read (prisms, openings, materials, bodies) only for every recogniser to decline them
+        /// (docs/plan-performance.md, S1.5). They decline them as before: the elements made are the same.
+        /// </summary>
+        bool Offered(StepEntity e)
+        {
+            if (o.OfferEveryElement) return true;
+            var cls = ClassName(e.Type);
+            foreach (var r in recognizers) if (r.Takes(cls)) return true;
+            if (!recognizers.Any(r => r.Takes("IfcFurniture"))) return false;
+            return model.Properties(e.Id, name => name == ComponentSet, false).ContainsKey(ComponentSet);
+        }
+
+        /// <summary>
         /// The elements the recognisers will be offered read from the file on every core (their prisms,
         /// openings, fills, materials, parts): the heavy part of recognising, which reads only the file.
         /// The recognisers then make them one by one, in order.
@@ -412,7 +428,7 @@ public static partial class IfcImport
             var done = 0;
             Parallel.ForEach(candidates, e =>
             {
-                if (e.Type is "IFCOPENINGELEMENT" || !GlobalId.IsValid(Str(e[0]) ?? "")) return;
+                if (e.Type is "IFCOPENINGELEMENT" || !GlobalId.IsValid(Str(e[0]) ?? "") || !Offered(e)) return;
                 if (ForeignOrNull(e, storey) is { } read) foreignReady[e.Id] = read;
                 var n = Interlocked.Increment(ref done);
                 if (Due(n, candidates.Count)) Report("Reading the elements", n, candidates.Count);

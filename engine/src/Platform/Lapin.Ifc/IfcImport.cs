@@ -39,6 +39,8 @@ public sealed record IfcImportOptions(string Mode = "auto", IReadOnlySet<string>
     public bool Filtered => Kinds != null || Storeys != null;
     /// <summary>Whether a set of this name comes in.</summary>
     public bool Keeps(string? set) => SkipSets == null || set == null || !SkipSets.Contains(set);
+    /// <summary>Every element offered to every recogniser, as before the pre-filter by class (docs/plan-performance.md, S1.5): for the tests that compare the two.</summary>
+    internal bool OfferEveryElement { get; init; }
 }
 
 public sealed record IfcImportResult(int Elements, int Updated, int References, int Storeys, IReadOnlyList<string> Notes, int Recognized = 0, IReadOnlyDictionary<string, int>? RecognizedByClass = null, IReadOnlyDictionary<string, int>? ReferencesByClass = null, IReadOnlyDictionary<string, int>? Skipped = null, string? LinkId = null, EditableReport? Editable = null, FidelityReport? Fidelity = null, StoreyReplacement? Replaced = null, IReadOnlyDictionary<string, string>? SkippedWhy = null)

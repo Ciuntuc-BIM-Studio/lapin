@@ -178,6 +178,8 @@ public sealed partial class IfcModel
             }
             case "IFCPOLYGONALFACESET":
             {
+                // As a B-rep's: thousands of faces are a mesh, not a prism (docs/plan-performance.md, S1.5).
+                if (item[2] is List<object?> { Count: > MaxPrismFaces }) { reasons.Add("a face set of too many faces to be a prism"); return; }
                 var faces = FaceSetFaces(item, at);
                 var found = PrismsOfFaces(faces, clipped);
                 if (found.Count == 0) reasons.Add("a face set that is not a prism"); else o.AddRange(found);
