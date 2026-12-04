@@ -592,6 +592,9 @@ public static class Views
         // a floor seen under it, a soffit over it, shows as it is, so a plan without the finishes still sees its floors.
         double? structureCut = plan && !site && planStorey != null && (style.Layers != "all" || vg.FinishesHidden.Count > 0) ? Range(m, view).Cut : null;
         // A separate finish element (decision 502: a room's floor, a skirting) is ruled the same way, all its parts.
+        // A plan looking down on a roof (forum topic 367, decision 1100): its cut and its range's bottom, for a roof wholly under the
+        // cut to draw by its body seen from above (its covering, gutters, roof windows) rather than its overhead symbols.
+        var lookingDown = plan && !site && planStorey != null ? PlanRoofs.LookingDown(m, view) : null;
         bool Cut(GeometryPart p, bool wholeFinish) => structureCut is not { } sc || !(wholeFinish || p.Key is { } pk && pk.StartsWith("layer:", StringComparison.Ordinal))
             || Measure.Bounds(p.Solid) is not { } pb || (pb.Min.Z <= sc + 1e-9 && pb.Max.Z >= sc - 1e-9);
         foreach (var e in m.Entities)
@@ -600,8 +603,10 @@ public static class Views
             if (e.Class is IfcClass.OpeningElement or IfcClass.Space || hiddenElements.Contains(e.Id)) continue;
             var span = planStorey != null && spans.Count > 0 ? spans.FirstOrDefault(x => x.Handles(e)) : null;
             var spanned = span != null && span.On(m, e, planStorey!);
-            // A plan shows its own storey's elements, and the other storeys' only as it says (StoreyDisplay).
-            if (plan && !spanned && display.Shows(storey, Spatial.StoreyOf(m, e.Id)?.Id) == null) continue;
+            // A plan shows its own storey's elements, and the other storeys' only as it says (StoreyDisplay); a roof of another
+            // storey also when the plan looks down on it (decided once its body is known, below).
+            var shownHere = !plan || spanned || display.Shows(storey, Spatial.StoreyOf(m, e.Id)?.Id) != null;
+            if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof)) continue;
             if (filters.Select(f => f.For(q, view, e)).FirstOrDefault(x => x != null) is { Hide: true }) continue;
             if (vg.Hides(e)) continue;
             var stored = StoredBodies.Has(e);
@@ -613,6 +618,8 @@ public static class Views
             // The plants as the view's vegetation style has them (decision 818): coloured, or the maquette's bodies.
             if (vg.Shaped(q, e.Id, building >= PlanDetail.Lod400 ? q.FineGeometry(e.Id) : q.Geometry(e.Id)) is not { } g) continue;
             var smooth = building >= PlanDetail.Lod400 && g.FineShape;
+            var fromAbove = lookingDown is { } ld && e.Class == IfcClass.Roof && PlanRoofs.SeenFromAbove(g, ld.Cut, ld.Bottom);
+            if (!shownHere && !fromAbove) continue;
             if (cutZ is { } cz && stored && Plan2d.Read(e) is { Count: > 0 } own)
             {
                 OwnPlan(e, g, own, cz, symbols, fills, texts);
@@ -649,7 +656,12 @@ public static class Views
             }
             var wholeFinish = structureCut != null && style.FinishElements && ViewStyles.FinishElementSub(m, e) != null;
             foreach (var p in g.Parts)
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan) { BySilhouette = bySilhouette, Smooth = smooth });
+            {
+                // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
+                // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
+                if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove) { BySilhouette = bySilhouette, Smooth = smooth, NoHidden = fromAbove && !stored });
+            }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
                     if (sh.Mode == null || sh.Mode == entourage) silhouettes.Add(new DrawSilhouette(sh, e.Id, e.Class, style.EntourageFill, thin));
@@ -660,7 +672,10 @@ public static class Views
                 for (var i = parts.Count - 1; i >= 0 && parts[i].Element == e.Id; i--) parts[i] = parts[i] with { BySilhouette = true };
                 silhouettes?.Add(new DrawSilhouette(new Silhouette(elevations.Foot, drawnSide), e.Id, e.Class));
             }
-            var symbolsHere = spanned ? span!.PlanOn(m, e, planStorey!) ?? g.Plan : Spatial.StoreyOf(m, e.Id)?.Id is { } s && s == storey ? g.Plan : null;
+            // A roof seen from above draws by its body, not its symbols; one of a storey the plan shows (StoreyDisplay) by its
+            // symbols as one of its own storey does (its eaves overhead, its ridges and hips).
+            var symbolsHere = fromAbove ? null : spanned ? span!.PlanOn(m, e, planStorey!) ?? g.Plan
+                : Spatial.StoreyOf(m, e.Id)?.Id is { } s && (s == storey || e.Class == IfcClass.Roof && shownHere) ? g.Plan : null;
             if (symbolsHere != null && !spanned && atCut.FirstOrDefault(x => x.Handles(e)) is { } hook && hook.PlanAt(m, e, planCut) is { } cutHere) symbolsHere = cutHere;
             if (symbolsHere != null && inView.Count > 0 && inView.FirstOrDefault(x => x.Handles(e)) is { } drawsIn) symbolsHere = drawsIn.PlanIn(m, view, e, symbolsHere);
             if (view.Str("kind") == "plan" && !stored && Generator.SymbolicInPlan.Contains(e.Class) && symbolsHere != null)

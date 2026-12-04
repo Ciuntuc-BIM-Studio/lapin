@@ -17,6 +17,11 @@ public sealed record DrawPart(Solid Solid, string Element, string Class, string?
     /// and real edges, a low ridge or a slab's fall keeps its line.
     /// </summary>
     public bool Smooth { get; init; }
+    /// <summary>
+    /// A part drawn only where it is seen, never by its hidden lines: a roof a plan looks down on (forum topic 367, decision 1100),
+    /// whose covering's underside and the layers under it would otherwise draw dashed under every slope.
+    /// </summary>
+    public bool NoHidden { get; init; }
 }
 
 /// <summary>One stroke of a silhouette, in its own (across, up) metres from the figure's foot: a closed contour or an open line.</summary>
@@ -160,7 +165,8 @@ public sealed record ViewSpec(string Kind, ViewFrame Frame, bool Cut, double Bel
 /// Pro's exact hidden-line removal): the cut areas of every part, their
 /// outlines as cut lines, what is seen beyond the cut, the hidden lines, the
 /// overhead band of a plan and what lies beyond its range's bottom. In a plan
-/// doors and windows draw their symbols, and roofs their outline overhead.
+/// doors and windows draw their symbols, and roofs their outline overhead (a roof
+/// wholly under the cut, its body as seen from above: Views.Gather).
 /// </summary>
 public static class Generator
 {
@@ -239,7 +245,7 @@ public static class Generator
                 var beyond = v.BeyondFrom is { } bf && (plan ? Z(p.Solid).Max < cutZ - bf - 1e-4 : Far(p.Solid, bf));
                 lines.Add(new DLine(s.A, s.B, beyond ? LineRole.Beyond : LineRole.Projection, p.Element, p.Class));
             }
-            foreach (var s in behind) { var p = primary[s.Owner]; lines.Add(new DLine(s.A, s.B, LineRole.Hidden, p.Element, p.Class)); }
+            foreach (var s in behind) { var p = primary[s.Owner]; if (!p.NoHidden) lines.Add(new DLine(s.A, s.B, LineRole.Hidden, p.Element, p.Class)); }
         }
 
         if (plan && v.Above > 0)

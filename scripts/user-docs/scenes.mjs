@@ -2948,6 +2948,35 @@ export const scenes = [
     },
   },
   {
+    // A roof plan (forum topic 367, decision 1100): a level over the roof, its plan's range down to the level under it, draws the
+    // roof seen from above with an arrow and the pitch on each slope, and the gutters' falls.
+    id: 'floors-roofs-plan',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      await house(t);
+      const roof = (await t.nodes()).find((n) => n.type === 'IfcRoof');
+      t.expect(roof, 'the house has its roof');
+      await t.cmd('architecture.updateRoof', { id: roof.id, attrs: { gutterFall: 5 } });
+      // A level well over the ridge, its plan seeing down to the level under it.
+      const level = await t.cmd('storey.create', { name: 'Roof plan', elevation: 9, height: 3 });
+      const plan = await t.cmd('view.create', { kind: 'plan', storeyId: level.id, name: 'Roof plan' });
+      await t.cmd('view.setRange', { id: plan.id, bottom: { level: 'below', offset: 0 } });
+      await t.ui({ view: 'plan', planViewId: plan.id, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      const d = await query('view.drawing', { id: plan.id });
+      const texts = (d?.pens ?? []).flatMap((p) => p.texts ?? []).map((x) => x.text);
+      t.expect(texts.filter((x) => /°$/.test(x)).length >= 2, `an arrow with its pitch on each slope (${texts.filter((x) => /°$/.test(x)).join(', ')})`);
+      t.expect(texts.includes('0.50 %'), 'the gutters\' falls');
+      await t.shot('roof-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A flat roof's deck under its covering (decision 329): two parts, two bands in a section, each hatched by its material.
     id: 'floors-roofs-deck',
     async run(t) {

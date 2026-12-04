@@ -196,6 +196,19 @@ The walls on the roof's level stop under it and rise to its gables by themselves
 
 **Unfolded covering.** **Unfolded covering** in the roof's properties makes a drafting view of the covering laid flat at 1:50: each roof plane at its true size (a barrel roof unrolled), with its edge lengths, the openings cut out and the area of each plane and of the whole. It opens at once and stays in the project browser.
 
+### Roof plan
+
+A roof plan is the plan of a level above the roof, with its view range reaching down to the roof:
+
+1. Add a level above the roof's top: **+** next to **Levels** in the project browser adds one above the highest. Its elevation, in the level's properties, must be above the ridge.
+2. Open that level's plan, and click **View range** in the plan's bar (or **View → View settings → View range…**). Set **Bottom** to **the level below** (or **unlimited**), so the range reaches down to the roof.
+
+The plan then draws the roof as seen from above, whatever level it stands on: the covering's outline, the eaves, ridges, hips and valleys as seen lines, and the gutters, roof windows, dormers and downpipes. The rafters and the rest of the framing stay hidden under the covering. Each slope gets an arrow pointing downhill with its pitch (for example 30°). A gutter with a fall gets an arrow beside it on each side of every downpipe, pointing towards the downpipe, with its fall (0.50 % for 5 mm/m). The arrows show at 1:200 and larger. The roof's lines are the drawing's own, so the **Dimension** tool snaps to the eaves, the ridge and the hips to dimension the overhangs and the plan, and a click on the roof selects it.
+
+![A roof plan: the roof seen from above, a slope arrow with its pitch on each slope](shots/roof-plan.webp)
+
+The roof's own level's plan, cut under the roof, still draws it dashed: its eave outline and its ridges and hips, as overhead lines. A plan of another level that shows the roof's level (**Storeys shown** in the plan's properties) draws the roof that way too when the roof stands over its cut.
+
 ### Timber framing
 
 **Structure** sets how the roof is framed:

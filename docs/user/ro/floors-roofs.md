@@ -194,6 +194,19 @@ Pereții de pe nivelul acoperișului se opresc singuri sub el și urcă la front
 
 **Învelitoarea desfășurată.** **Învelitoare desfășurată** din proprietățile acoperișului face o vedere de desen a învelitorii întinse la 1:50: fiecare apă în mărime reală (acoperișul boltit desfăcut), cu lungimile laturilor, golurile decupate și aria fiecărei ape și a întregii învelitori. Se deschide pe loc și rămâne în browserul proiectului.
 
+### Planul învelitorii
+
+Planul învelitorii e planul unui nivel de deasupra acoperișului, cu domeniul vederii coborât până la acoperiș:
+
+1. Adaugă un nivel deasupra acoperișului: **+** de lângă **Niveluri**, în browserul proiectului, adaugă unul peste cel mai înalt. Cota lui, din proprietățile nivelului, trebuie să fie peste coamă.
+2. Deschide planul acelui nivel și apasă **Domeniul vederii** în bara planului (sau **Vedere → Setările vederii → Intervalul vederii…**). Pune **Jos** pe **nivelul de dedesubt** (sau **nelimitat**), ca domeniul să ajungă până la acoperiș.
+
+Planul desenează atunci acoperișul văzut de sus, pe orice nivel ar sta: conturul învelitorii, streșinile, coamele, coamele înclinate și dolile ca linii văzute, plus jgheaburile, ferestrele de acoperiș, lucarnele și burlanele. Căpriorii și restul șarpantei rămân ascunși sub învelitoare. Fiecare apă primește o săgeată spre vale, cu panta ei (de exemplu 30°). Un jgheab cu pantă primește câte o săgeată alături, de o parte și de alta a fiecărui burlan, îndreptată spre burlan, cu panta lui (0.50 % pentru 5 mm/m). Săgețile apar la 1:200 și la scări mai mari. Liniile acoperișului sunt ale desenului, așa că unealta **Cote** se prinde de streșini, de coamă și de coamele înclinate (pentru streașini și dimensiunile în plan), iar un clic pe acoperiș îl selectează.
+
+![Planul învelitorii: acoperișul văzut de sus, cu o săgeată și panta ei pe fiecare apă](shots/roof-plan.webp)
+
+Planul nivelului pe care stă acoperișul, tăiat sub acoperiș, îl desenează în continuare întrerupt: conturul streșinii, coamele și coamele înclinate, ca linii de deasupra. Un plan al altui nivel care arată nivelul acoperișului (**Etaje afișate** în proprietățile planului) îl desenează la fel când acoperișul e deasupra tăieturii lui.
+
 ### Șarpanta din lemn
 
 **Structură** spune cum e făcută șarpanta:
