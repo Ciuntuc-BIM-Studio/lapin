@@ -89,10 +89,10 @@ public partial class IfcRecognitionTests(ITestOutputHelper output) : IDisposable
 
         public void Material(string element, string material) => F.Add("IFCRELASSOCIATESMATERIAL", G("mat-" + element), Null, Null, Null, L([element]), material);
 
-        public string Write(string path)
+        public string Write(string path, string schema = "IFC4")
         {
             F.Add("IFCRELCONTAINEDINSPATIALSTRUCTURE", G("contained"), Null, Null, Null, L(_contained), Storey);
-            F.Write(path, Path.GetFileName(path), "ViewDefinition [ReferenceView_V1.2]");
+            F.Write(path, Path.GetFileName(path), "ViewDefinition [ReferenceView_V1.2]", schema);
             return path;
         }
     }

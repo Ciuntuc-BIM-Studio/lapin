@@ -207,7 +207,22 @@ public sealed class JoineryIfc : IJoineryIfc
         }
         if (leaves == null || leaves.Length == 0) return null;
         widths ??= leaves.Length == 2 && leaves.Contains("fixed") ? leaves.Select(l => l == "fixed" ? 1.0 : 2.0).ToArray() : leaves.Select(_ => 1.0).ToArray();
-        return s with { Columns = widths, Rows = [1], Panels = [.. leaves.Select((op, i) => new JoineryPanel(i, 0, op))] };
+        return s with { Columns = widths, Rows = [1], Panels = [.. leaves.Select((op, i) => new JoineryPanel(i, 0, op))], Mullions = LeafMullions(leaves), Meeting = null };
+    }
+
+    /// <summary>
+    /// The mullions between a file's door leaves (in-app report #214, decision 1089): none where two leaves meet. IFC's door has no
+    /// mullion (IfcDoorLiningProperties has none, unlike a window's lining), so a pair of doors (DOUBLE_DOOR_SINGLE_SWING…, or two
+    /// panels side by side) is two leaves meeting, butt: the left one hinged (or running, folding) to its left, the right one to its
+    /// right, their free edges together. A leaf beside a fixed pane or a sash, or two hinged on the same side (an opposite swing,
+    /// one hung on the middle), keeps the frame's mullion. Null when no two leaves meet (every boundary the frame's, as before).
+    /// </summary>
+    static double?[]? LeafMullions(string[] leaves)
+    {
+        static bool ToLeft(string op) => op is "swing-left" or "double-acting-left" or "door-sliding-left" or "folding-left";
+        static bool ToRight(string op) => op is "swing-right" or "double-acting-right" or "door-sliding-right" or "folding-right";
+        var bars = Enumerable.Range(0, Math.Max(0, leaves.Length - 1)).Select(i => ToLeft(leaves[i]) && ToRight(leaves[i + 1]) ? 0.0 : (double?)null).ToArray();
+        return bars.Any(b => b == 0) ? bars : null;
     }
 
     static JoinerySpec? Window(JoinerySpec s, string? partitioning, IReadOnlyList<IfcJoineryPanel> panels)
