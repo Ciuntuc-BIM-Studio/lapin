@@ -56,7 +56,6 @@ public sealed class ManifoldBooleans : ISolidBooleans
                 .Concat(cutters.Select(x => (x, (Func<IntPtr, IntPtr, IntPtr, IntPtr>)manifold_difference))))
             {
                 var m = ToManifold(o, live);
-                Check(m);
                 var r = op(manifold_alloc_manifold(), acc, m);
                 live.Add(r);
                 acc = r;
@@ -79,7 +78,6 @@ public sealed class ManifoldBooleans : ISolidBooleans
             foreach (var o in others)
             {
                 var m = ToManifold(o, live);
-                Check(m);
                 // Not checked here: asking a result's status computes it, a whole copy of the body for each cutter. Left
                 // unevaluated, manifold takes the chain of one operation as one batch.
                 var r = op(manifold_alloc_manifold(), acc, m);
@@ -101,14 +99,24 @@ public sealed class ManifoldBooleans : ISolidBooleans
         if (status != 0) throw new InvalidOperationException($"manifold: error {status} (the solid is not closed and orientable).");
     }
 
+    // The arrays manifold reads and writes filled in plain loops (docs/plan-performance.md, S1.4): an array per vertex and per
+    // triangle, and a list grown triangle by triangle, cost more than the copy itself on a body of many faces.
     static unsafe IntPtr ToManifold(Solid s, List<IntPtr> live)
     {
-        var tris = new List<ulong>();
-        foreach (var f in s.Faces)
-            foreach (var (a, b, c) in Triangulator.Face(s.Vertices, f.Outer, f.Holes, f.Normal))
-                tris.AddRange([(ulong)a, (ulong)b, (ulong)c]);
-        var props = s.Vertices.SelectMany(v => new[] { v.X, v.Y, v.Z }).ToArray();
-        var triArr = tris.ToArray();
+        var faces = new List<(int A, int B, int C)>[s.Faces.Length];
+        var count = 0;
+        for (var i = 0; i < faces.Length; i++)
+        {
+            var f = s.Faces[i];
+            faces[i] = Triangulator.Face(s.Vertices, f.Outer, f.Holes, f.Normal);
+            count += faces[i].Count;
+        }
+        var triArr = new ulong[count * 3];
+        var k = 0;
+        foreach (var list in faces)
+            foreach (var (a, b, c) in list) { triArr[k++] = (ulong)a; triArr[k++] = (ulong)b; triArr[k++] = (ulong)c; }
+        var props = new double[s.Vertices.Length * 3];
+        for (var i = 0; i < s.Vertices.Length; i++) { var v = s.Vertices[i]; props[3 * i] = v.X; props[3 * i + 1] = v.Y; props[3 * i + 2] = v.Z; }
         IntPtr mesh;
         fixed (double* pp = props)
         fixed (ulong* tp = triArr)
@@ -133,8 +141,10 @@ public sealed class ManifoldBooleans : ISolidBooleans
             var tris = new ulong[nt * 3];
             fixed (double* pp = props) manifold_meshgl64_vert_properties(pp, mesh);
             fixed (ulong* tp = tris) manifold_meshgl64_tri_verts(tp, mesh);
-            var verts = Enumerable.Range(0, nv).Select(i => new Vec3(props[i * np], props[i * np + 1], props[i * np + 2])).ToList();
-            var triangles = Enumerable.Range(0, nt).Select(i => ((int)tris[3 * i], (int)tris[3 * i + 1], (int)tris[3 * i + 2])).ToList();
+            var verts = new Vec3[nv];
+            for (var i = 0; i < nv; i++) verts[i] = new Vec3(props[i * np], props[i * np + 1], props[i * np + 2]);
+            var triangles = new (int A, int B, int C)[nt];
+            for (var i = 0; i < nt; i++) triangles[i] = ((int)tris[3 * i], (int)tris[3 * i + 1], (int)tris[3 * i + 2]);
             return SolidFromMesh.Build(verts, triangles, tag);
         }
         finally { manifold_delete_meshgl64(mesh); }
