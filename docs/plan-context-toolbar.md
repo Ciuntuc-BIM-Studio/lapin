@@ -97,3 +97,13 @@ This is the "self-learning" Andras asks for, done the way Lapin's other personal
 6. **Learning per project or per user?** Recommended: per user on this computer, all projects together; a project-specific habit is rare and would make the order jump between projects.
 7. **Decay?** Recommended: a count halves after 30 days unused; no decay would freeze old habits, a faster one makes the order restless.
 8. **Should ribbon tools be offered automatically when `enabled`?** Recommended: only those marked `contextual: true` by their module, so the toolbar stays short and chosen.
+
+## 9. The requester's answer (forum topic 354, 03.12.2026)
+
+Andras wants the basic tools of drafting, modelling and annotating, with a section of the last or most used tools, and learning that is aware of the situation:
+
+- "in this situation you usually used this tool after what you are doing now" (the next tool after the current one);
+- "if you select that element you usually do this" (per selected element kind);
+- "if you select these kinds of elements, the most logical next step is that" (per selection mix).
+
+So the first use shows a predefined set based on general BIM logic, and the set then becomes personal from use. This matches stages 1–3 above. It adds one input to §5: counts keyed by the previous command as well as by the selection kind (a first-order "what came next"), still local and resettable.
