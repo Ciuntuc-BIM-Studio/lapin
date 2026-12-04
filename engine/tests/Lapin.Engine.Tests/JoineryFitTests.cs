@@ -261,4 +261,87 @@ public class JoineryFitTests
         Assert.True(Math.Abs(w0.Y - (wv.Min(v => v.Y) - 0.03)) < 1e-6 || Math.Abs(w1.Y - (wv.Max(v => v.Y) + 0.03)) < 1e-6);
         Assert.Equal(0.058, Of(winged, "leaf").Min.Z, 6);
     }
+
+    /// <summary>
+    /// Revit's fire-exit door as its body really is (decision 1102, measured on "revit model"): a 1010 × 2110 opening in a wall whose right
+    /// face is y = 0, its frame one piece: jambs and head of an L section (70 × 89 mm, 25 mm in from that face, a 22 × 47 mm rebate on the
+    /// face side), a 55 mm threshold across, feet 25 mm past the opening and 30 mm proud at the bottom (47 mm high); a 44 mm leaf 19 mm
+    /// over the frame, 3 mm over the threshold.
+    /// </summary>
+    internal static List<IReadOnlyList<Vec3>> FireExitDoorAsBuilt()
+    {
+        IReadOnlyList<Vec3> M(params IReadOnlyList<Vec3>[] bs) => [.. bs.SelectMany(b => b)];
+        return
+        [
+            M(B(0, 0.048, 0.025, 0.114, 0.055, 2.11), B(0.048, 0.07, 0.072, 0.114, 0.055, 2.11), B(0.94, 0.962, 0.072, 0.114, 0.055, 2.11), B(0.962, 1.01, 0.025, 0.114, 0.055, 2.11),
+              B(0.07, 0.94, 0.072, 0.114, 2.015, 2.11), B(0.048, 0.962, 0.025, 0.072, 2.036, 2.11),
+              B(0, 1.01, 0.025, 0.114, 0, 0.055), B(0, 1.01, 0, 0.025, 0, 0.047),
+              B(-0.025, 0, -0.03, 0, 0, 0.047), B(1.01, 1.035, -0.03, 0, 0, 0.047)),
+            M(B(0.051, 0.959, 0.025, 0.069, 0.058, 2.034)),
+            M(B(0.88, 0.93, -0.03, -0.025, 1.0, 1.05)),
+        ];
+    }
+
+    [Fact]
+    public void A_one_piece_frame_s_section_threshold_and_feet_are_read_from_its_parts()
+    {
+        var fit = JoineryFits.Read(FireExitDoorAsBuilt(), default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.3)!;
+        Assert.Equal(["frame", "leaf", "hardware"], fit.Roles);
+        Assert.Equal(0.07, fit.FrameWidth, 9);
+        Assert.Equal(0.089, fit.FrameDepth, 9);
+        Assert.Equal(0.025, fit.FrameFromRight, 9);
+        Assert.Equal(0.055, fit.Threshold!.Value, 9);
+        Assert.Equal(new JoineryFitWings(true, 0.025, 0.03, 0, false, 0.047), fit.Wings);
+        Assert.Equal(0.003, fit.Sash!.Rise!.Value, 9);
+        // Its section: the L of the jambs, 70 × 89, the rebate on the face side.
+        var section = fit.FrameSection!;
+        Assert.Equal("outline", (string?)section["kind"]);
+        Assert.Equal(0.07, (double)section["width"]!, 9);
+        Assert.Equal(0.089, (double)section["depth"]!, 9);
+        var ring = section["rings"]![0]!.AsArray();
+        Assert.True(ring.Count >= 6);
+        var outline = ring.Select(p => new Vec2((double)p![0]!, (double)p[1]!)).ToList();
+        Assert.Equal(0.07 * 0.089 - 0.022 * 0.047, Polygon2.SignedArea(outline), 6);
+    }
+
+    [Fact]
+    public void A_door_takes_its_frame_s_section_a_plain_threshold_short_wings_and_a_head_lap_of_its_own()
+    {
+        // The section read from Revit's fire-exit door (70 × 89, its rebate on the exterior side), a 55 mm threshold, feet 47 mm high.
+        var section = new System.Text.Json.Nodes.JsonObject
+        {
+            ["kind"] = "outline", ["name"] = "Read from its body", ["width"] = 0.07, ["depth"] = 0.089, ["threshold"] = "plain",
+            ["rings"] = System.Text.Json.Nodes.JsonNode.Parse("[[[-0.035,0.0445],[-0.035,-0.0445],[0.035,-0.0445],[0.035,-0.0025],[0.013,-0.0025],[0.013,0.0445]]]"),
+        };
+        var spec = JoinerySpec.DefaultDoor() with
+        {
+            Width = 1.01, Height = 2.11, Threshold = 0.055, Frame = new JoineryFrame(0.089, 0.07, 0.07, 0.07, 0), FrameSection = section,
+            Columns = [1], Rows = [1], Panels = [new JoineryPanel(0, 0, "swing-left")], Hardware = new JoineryHardware("none"),
+            Sash = JoinerySpec.DefaultDoor().Sash with { LeafThickness = 0.044, Lap = 0.019, LapTop = 0.018, Rise = 0.003 },
+        };
+        (Vec3 Min, Vec3 Max) Of(string role)
+        {
+            var bs = Joinery.Boxes(spec).Where(b => b.Role == role).ToList();
+            return (new(bs.Min(b => b.Min.X), bs.Min(b => b.Min.Y), bs.Min(b => b.Min.Z)), new(bs.Max(b => b.Max.X), bs.Max(b => b.Max.Y), bs.Max(b => b.Max.Z)));
+        }
+        // The threshold a plain bar on the floor, not the jamb's section turned (which hung 8 mm under it).
+        Assert.Equal(0, Of("frame").Min.Z, 9);
+        var leaf = Of("leaf");
+        Assert.Equal(0.058, leaf.Min.Z, 9);
+        Assert.Equal(2.11 - 0.07 + 0.018, leaf.Max.Z, 9);
+        Assert.Equal(-1.01 / 2 + 0.07 - 0.019, leaf.Min.X, 9);
+        // Without "plain" the threshold keeps the frame's section, as before.
+        var turned = spec with { FrameSection = (System.Text.Json.Nodes.JsonObject)section.DeepClone() };
+        turned.FrameSection!.Remove("threshold");
+        Assert.True(Joinery.Boxes(turned).Where(b => b.Role == "frame").Count() >= Joinery.Boxes(spec).Count(b => b.Role == "frame"));
+        // Short wings: up to their height only.
+        var d = new Fixture(new ArchitectureModule());
+        var wall = d.Wall(0, 0, 4, 0, d.Type("Wall 300", ("Block", 0.3, true)));
+        var winged = spec with { Details = (spec.Details ?? new JoineryDetails()) with { Wings = new JoineryWings(true, 0.025, 0.03, 0, false, 0.047) } };
+        var typeId = (string)d.Run("architecture.createJoineryType", new System.Text.Json.Nodes.JsonObject { ["spec"] = winged.ToJson() })!["id"]!;
+        var door = (string)d.Run("architecture.addDoor", new System.Text.Json.Nodes.JsonObject { ["wallId"] = wall, ["along"] = 2, ["typeId"] = typeId })!["id"]!;
+        var wings = d.Session.Geometry(door)!.Parts.Single(p => p.Name == "Frame wings").Solid.Vertices;
+        Assert.Equal(0.047, wings.Max(v => v.Z) - wings.Min(v => v.Z), 6);
+        Assert.Equal(1.01 + 0.05, wings.Max(v => v.X) - wings.Min(v => v.X), 6);
+    }
 }

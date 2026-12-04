@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Висота крил",
+  "How high the wings stand from the bottom; empty: the opening's height": "Як високо крила піднімаються від низу; порожньо: висота отвору",
+  "Leaf over the head": "Полотно над верхом",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Наскільки полотно заходить на верхній брус, якщо не як з боків; порожньо: так само",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Підпис рядка",
   "The row's label on this schedule; empty: the default, in the drawing language": "Підпис рядка в цій специфікації; порожньо: за замовчуванням, мовою креслень",

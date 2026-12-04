@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "ຄວາມສູງປີກ",
+  "How high the wings stand from the bottom; empty: the opening's height": "ປີກສູງຈາກດ້ານລຸ່ມເທົ່າໃດ; ຫວ່າງ: ຄວາມສູງຊ່ອງເປີດ",
+  "Leaf over the head": "ບານທັບວົງກົບເທິງ",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "ບານທັບວົງກົບເທິງເທົ່າໃດເມື່ອບໍ່ເທົ່າດ້ານຂ້າງ; ຫວ່າງ: ເທົ່າກັນ",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "ປ້າຍຂອງແຖວ",
   "The row's label on this schedule; empty: the default, in the drawing language": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ",

@@ -1,6 +1,11 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Vingarnas höjd",
+  "How high the wings stand from the bottom; empty: the opening's height": "Hur högt vingarna når från botten; tomt: öppningens höjd",
+  "Leaf over the head": "Dörrblad över överstycket",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Hur långt dörrbladet går över överstycket, när inte som vid sidorna; tomt: samma",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Radens etikett",
   "The row's label on this schedule; empty: the default, in the drawing language": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket",

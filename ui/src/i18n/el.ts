@@ -1,6 +1,11 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  'Wings height': 'Ύψος φτερών',
+  'How high the wings stand from the bottom; empty: the opening\'s height': 'Πόσο ψηλά φτάνουν τα φτερά από κάτω· κενό: το ύψος του ανοίγματος',
+  'Leaf over the head': 'Φύλλο πάνω από την κεφαλή',
+  'How far the leaf runs over the head, when not as far as at its sides; empty: the same': 'Πόσο περνά το φύλλο πάνω από την πάνω τραβέρσα, όταν όχι όσο στα πλάγια· κενό: το ίδιο',
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Η ετικέτα της γραμμής",
   "The row's label on this schedule; empty: the default, in the drawing language": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων",

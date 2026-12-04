@@ -1096,11 +1096,11 @@ public static class Openings
             {
                 var (past, proud, ov) = (Math.Max(0, wg.Past), Math.Max(0.001, wg.Proud), Math.Max(0, wg.Overlap));
                 var (y0, y1) = wg.Exterior ? (YExt, YExt + proud) : (YInt - proud, YInt);
-                var top = wg.Head ? H + past : H;
+                var top = wg.Height is > 0 and var wh ? Math.Min(wh, H) : wg.Head ? H + past : H;
                 var made = new[]
                 {
                     Box(-W / 2 - past, -W / 2 + ov, y0, y1, 0, top, "frame"), Box(W / 2 - ov, W / 2 + past, y0, y1, 0, top, "frame"),
-                    wg.Head ? Box(-W / 2 + ov, W / 2 - ov, y0, y1, H - ov, H + past, "frame") : null,
+                    wg.Head && wg.Height is null ? Box(-W / 2 + ov, W / 2 - ov, y0, y1, H - ov, H + past, "frame") : null,
                 }.OfType<Solid>().ToList();
                 var fm = MaterialOfPart(_m, _spec, "frame");
                 if (made.Count > 0) yield return new GeometryPart("Frame wings", RoleColor(_m, _spec, "frame", fm), Combine(made, "frame"), fm, "frame");

@@ -11,6 +11,11 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Sparnų aukštis",
+  "How high the wings stand from the bottom; empty: the opening's height": "Kaip aukštai sparnai kyla nuo apačios; tuščia: angos aukštis",
+  "Leaf over the head": "Varčia virš viršaus",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Kiek varčia užeina ant viršutinio skersinio, kai ne tiek kiek šonuose; tuščia: tiek pat",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Eilutės etiketė",
   "The row's label on this schedule; empty: the default, in the drawing language": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba",

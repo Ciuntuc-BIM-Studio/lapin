@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Высота крыльев",
+  "How high the wings stand from the bottom; empty: the opening's height": "Как высоко крылья поднимаются от низа; пусто: высота проёма",
+  "Leaf over the head": "Полотно над верхом",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Насколько полотно заходит на верхний брус, если не как по бокам; пусто: так же",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Подпись строки",
   "The row's label on this schedule; empty: the default, in the drawing language": "Подпись строки в этой спецификации; пусто: по умолчанию, на языке чертежей",

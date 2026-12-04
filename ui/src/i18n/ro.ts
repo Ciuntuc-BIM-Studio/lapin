@@ -1,6 +1,11 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Înălțimea aripilor",
+  "How high the wings stand from the bottom; empty: the opening's height": "Cât de sus urcă aripile de la bază; gol: înălțimea golului",
+  "Leaf over the head": "Foaia peste buiandrug",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Cât trece foaia peste traversa de sus, când nu cât pe laterale; gol: la fel",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Eticheta rândului",
   "The row's label on this schedule; empty: the default, in the drawing language": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor",

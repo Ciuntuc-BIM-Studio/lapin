@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Vingehøjde",
+  "How high the wings stand from the bottom; empty: the opening's height": "Hvor højt vingerne går fra bunden; tom: åbningens højde",
+  "Leaf over the head": "Dørblad over overstykket",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Hvor langt dørbladet går over overstykket, når ikke som ved siderne; tom: det samme",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Rækkens etiket",
   "The row's label on this schedule; empty: the default, in the drawing language": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget",

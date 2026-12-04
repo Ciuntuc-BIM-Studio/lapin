@@ -70,7 +70,9 @@ public sealed record JoineryPair(int Boundary, JoineryPanel Left, JoineryPanel R
 /// <para><see cref="Rise"/> (decision 1098): how far a door's leaf stands off the floor, or off its threshold (Revit's fire-exit door's,
 /// 58 mm); null or 0: on it, as before.</para>
 public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null,
-    double? GlassBottom = null, double? GlassTop = null, double? Rise = null);
+    double? GlassBottom = null, double? GlassTop = null, double? Rise = null,
+    /// <summary>The leaf's lap over the head when not its lap at the sides (decision 1102); null: the same.</summary>
+    double? LapTop = null);
 
 /// <summary>
 /// A glazing build-up read from its text (forum topic 34): the panes' thicknesses (a laminated pane "33.1" is two 3 mm sheets and
@@ -223,7 +225,8 @@ public sealed record JoineryArchitrave(bool Inside = true, bool Outside = true, 
 /// <see cref="Exterior"/> face (Lapin's +Y) or the interior one; <see cref="Past"/> how far past the opening's sides, <see cref="Proud"/>
 /// how far off the face, <see cref="Overlap"/> how far into the opening; <see cref="Head"/>: across the head too, else they stop at its top.
 /// </summary>
-public sealed record JoineryWings(bool Exterior = true, double Past = 0.025, double Proud = 0.03, double Overlap = 0.048, bool Head = false);
+/// <para><see cref="Height"/> (decision 1102): how high they stand from the bottom (Revit's fire-exit door's feet, 39 mm); null: the opening's height.</para>
+public sealed record JoineryWings(bool Exterior = true, double Past = 0.025, double Proud = 0.03, double Overlap = 0.048, bool Head = false, double? Height = null);
 
 /// <summary>The details of a door or window type; a null field keeps the default (the reveal from the wall, the boards as before, no surround, the frame's threshold, no dressings: shutters, grille, window box, canopy).</summary>
 public sealed record JoineryDetails(JoineryReveal? Reveal = null, JoinerySill? SillInside = null, JoinerySill? SillOutside = null, JoinerySurround? Surround = null, JoineryThreshold? Threshold = null,
@@ -1119,7 +1122,9 @@ public static class Joinery
         boxes.AddRange(WithSection(new("frame", new(inner.X1, y0, 0), new(outer.X1, y1, jambTop)), s.FrameSection, true, -1));
         if (headed) boxes.AddRange(JoineryShapes.HeadBoxes(s, y0, y1));
         else boxes.AddRange(WithSection(new("frame", new(inner.X0, y0, inner.Z1), new(inner.X1, y1, s.Height)), s.FrameSection, false, -1));
-        if (inner.Z0 > 1e-6) boxes.AddRange(WithSection(new("frame", new(inner.X0, y0, 0), new(inner.X1, y1, inner.Z0)), s.FrameSection, false, 1));
+        // A door's threshold a plain bar when the frame's own section says so (decision 1102: one read from a body, whose threshold is no jamb).
+        var plainThreshold = s.IsDoor && s.FrameSection?["threshold"] is System.Text.Json.Nodes.JsonValue pt && pt.TryGetValue<string>(out var ptv) && ptv == "plain";
+        if (inner.Z0 > 1e-6) boxes.AddRange(WithSection(new("frame", new(inner.X0, y0, 0), new(inner.X1, y1, inner.Z0)), plainThreshold ? null : s.FrameSection, false, 1));
         // What a library profile is the real shape of is not added over it (the system's beads stay: they are pieces of their own).
         bool frameStop = s.FrameSection == null, sashLip = s.SashSection == null;
         var panels = Normalised(s);
@@ -1174,7 +1179,7 @@ public static class Joinery
                 var t = sh.LeafThickness;
                 // A leaf stood off the frame's centre (decision 970, AC1), lapping over the frame at its sides and head, not at the floor (decision 972).
                 var lc = f.Offset + (sh.Offset ?? 0);
-                if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + leafLap };
+                if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + (sh.LapTop ?? leafLap) };
                 // A leaf standing off the floor (decision 1098).
                 if (sh.Rise is > 0 and var rise && r.Z0 + rise < r.Z1 - 0.1) r = r with { Z0 = r.Z0 + rise };
                 double ly0 = lc - t / 2, ly1 = lc + t / 2;

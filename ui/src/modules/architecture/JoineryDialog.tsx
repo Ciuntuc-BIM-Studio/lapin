@@ -72,7 +72,9 @@ interface Spec {
     /** Decisions 971–972: the sash or leaf stood off the frame's centre (+ towards the exterior), lapping over the frame; a door leaf's glass set in from its bottom and top. Null: as before. */
     offset?: number | null; lap?: number | null; glassBottom?: number | null; glassTop?: number | null;
     /** Decision 1098: a door leaf standing this far off the floor (or its threshold); null: on it. */
-    rise?: number | null };
+    rise?: number | null;
+    /** Decision 1099: the leaf's lap over the head when not its lap at the sides; null: the same. */
+    lapTop?: number | null };
   columns: number[]; rows: number[]; panels: Panel[];
   /** One width per column boundary (left to right) and per row boundary (bottom up), metres: null the frame's, 0 none (decision 466). */
   mullions?: Bars; transoms?: Bars;
@@ -143,7 +145,7 @@ interface Architrave { inside: boolean; outside: boolean; width: number; thickne
 const LINING: Lining = { on: true, width: 0.025 };
 const ARCHITRAVE: Architrave = { inside: true, outside: false, width: 0.06, thickness: 0.019, overlap: 0.013 };
 /** Decision 1098: the frame's jambs running on past the opening over the wall's face, one piece with the frame. */
-interface Wings { exterior: boolean; past: number; proud: number; overlap: number; head: boolean }
+interface Wings { exterior: boolean; past: number; proud: number; overlap: number; head: boolean; /** Decision 1099: how high from the bottom; null: the opening's height. */ height?: number | null }
 const WINGS: Wings = { exterior: true, past: 0.025, proud: 0.03, overlap: 0.048, head: false };
 interface Details { wings?: Wings | null; lining?: Lining | null; architrave?: Architrave | null; reveal?: Reveal | null; sillInside?: Sill | null; sillOutside?: Sill | null; surround?: Surround | null; threshold?: Threshold | null; shutters?: Shutters | null; grille?: Grille | null; windowBox?: WindowBox | null; canopy?: Canopy | null; keystone?: Keystone | null; head?: Head | null; apron?: Apron | null }
 const SILL_IN: Sill = { on: true, projection: 0.03, thickness: 0.02, overhang: 0.02, slope: 0 };
@@ -1133,6 +1135,8 @@ export function JoineryDialog() {
                 <LengthField metres={spec.sash.lap ?? null} min={0} blank placeholder="—" testId="joinery-sash-lap" onCommit={(m) => set({ sash: { ...spec.sash, lap: m } })} /></label>
               {spec.kind === 'door' && <label className="field-line" title="How far the leaf stands off the floor, or off its threshold; empty: on it"><span className="eyebrow">Leaf off the floor</span>
                 <LengthField metres={spec.sash.rise ?? null} min={0} blank placeholder="—" testId="joinery-leaf-rise" onCommit={(m) => set({ sash: { ...spec.sash, rise: m } })} /></label>}
+              {spec.kind === 'door' && <label className="field-line" title="How far the leaf runs over the head, when not as far as at its sides; empty: the same"><span className="eyebrow">Leaf over the head</span>
+                <LengthField metres={spec.sash.lapTop ?? null} min={0} blank placeholder="—" testId="joinery-leaf-lap-top" onCommit={(m) => set({ sash: { ...spec.sash, lapTop: m } })} /></label>}
               <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</label>
               {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
@@ -1213,6 +1217,8 @@ export function JoineryDialog() {
                 <Mm label="Wings proud of the face" value={details.wings.proud} onChange={(v) => setDetails({ wings: { ...details.wings!, proud: v } })} />
                 <Mm label="Wings over the opening" value={details.wings.overlap} onChange={(v) => setDetails({ wings: { ...details.wings!, overlap: v } })} />
                 <label className="field-line check"><input type="checkbox" checked={details.wings.head} onChange={(e) => setDetails({ wings: { ...details.wings!, head: e.target.checked } })} /><span>Wings across the head</span></label>
+                <label className="field-line" title="How high the wings stand from the bottom; empty: the opening's height"><span className="eyebrow">Wings height</span>
+                  <LengthField metres={details.wings.height ?? null} min={0} blank placeholder="—" testId="joinery-wings-height" onCommit={(m) => setDetails({ wings: { ...details.wings!, height: m } })} /></label>
               </>}
               {details.architrave && (details.architrave.inside || details.architrave.outside) && <>
                 <Mm label="Architrave width" value={details.architrave.width} onChange={(v) => setDetails({ architrave: { ...details.architrave!, width: v } })} />

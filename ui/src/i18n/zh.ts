@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "翼高度",
+  "How high the wings stand from the bottom; empty: the opening's height": "翼从底部起的高度；空：洞口高度",
+  "Leaf over the head": "门扇压门头",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "门扇压过门头的量（与两侧不同时）；空：相同",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "行的标签",
   "The row's label on this schedule; empty: the default, in the drawing language": "此表中该行的标签；留空：默认值，使用图纸语言",

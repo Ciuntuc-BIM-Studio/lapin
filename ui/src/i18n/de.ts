@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "Flügelhöhe",
+  "How high the wings stand from the bottom; empty: the opening's height": "Wie hoch die Flügel von unten reichen; leer: die Höhe der Öffnung",
+  "Leaf over the head": "Türblatt über dem Kopf",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "Wie weit das Türblatt über das obere Rahmenholz reicht, wenn anders als an den Seiten; leer: gleich",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "Die Beschriftung der Zeile",
   "The row's label on this schedule; empty: the default, in the drawing language": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache",

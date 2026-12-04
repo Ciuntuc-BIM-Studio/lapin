@@ -30,16 +30,18 @@ namespace Lapin.Platform;
 /// </para>
 public sealed record JoineryFit(double FrameWidth, double FrameDepth, double FrameFromRight, JoineryFitSash? Sash, JoineryFitGlass? Glass, IReadOnlyList<string> Roles,
     double? Lining = null, JoineryFitArchitrave? Architrave = null, string? Operation = null, bool? Handle = null, JoineryFitBoard? Board = null, double? Threshold = null, JoineryFitShutters? Shutters = null,
-    JoineryFitWings? Wings = null);
+    JoineryFitWings? Wings = null, System.Text.Json.Nodes.JsonObject? FrameSection = null);
 
 /// <summary>A door leaf's <c>Rise</c> (decision 1098): how far it stands off the floor (or its threshold); null on it.</summary>
-public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null, double? Rise = null);
+/// <c>LapTop</c> (decision 1102): a leaf's lap over the head when it is not its lap at the sides; null: the same.
+public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null, double? Rise = null, double? LapTop = null);
 
 /// <summary>
 /// A one-piece frame's wings (decision 1098): its jambs running on past the opening over a face of the wall: on its right face
 /// (<c>Right</c>, Lapin's exterior unflipped) or its left, how far past the opening, how far proud, how far into it, across the head or not.
 /// </summary>
-public sealed record JoineryFitWings(bool Right, double Past, double Proud, double Overlap, bool Head);
+/// <para><c>Height</c> (decision 1102): how high they stand from the bottom when short of the top (Revit's fire-exit door's feet); null: the frame's height.</para>
+public sealed record JoineryFitWings(bool Right, double Past, double Proud, double Overlap, bool Head, double? Height = null);
 
 public sealed record JoineryFitGlass(double Thickness, double Offset);
 
@@ -90,6 +92,55 @@ public static class JoineryFits
     /// rest the sash (a window) or the leaf (a door).
     /// </para>
     /// </summary>
+    /// <summary>
+    /// A section's corners (every edge along x or y, as a frame's rebated section is) in order round it: each column's points paired
+    /// bottom up for the edges along y, each row's left to right for those along x, then walked; null when they do not close so.
+    /// </summary>
+    static List<Vec2>? Rectilinear(List<Vec2> pts)
+    {
+        const double t = 1e-4;
+        var p = pts.Distinct().ToList();
+        // A point on an edge's run (where two boxes of one section meet): its row and its column both odd, it inside one of them.
+        for (var guard = 0; guard < 8; guard++)
+        {
+            var drop = p.FirstOrDefault(q =>
+            {
+                var row = p.Where(r => Math.Abs(r.Y - q.Y) < t).Select(r => r.X).ToList();
+                var col = p.Where(r => Math.Abs(r.X - q.X) < t).Select(r => r.Y).ToList();
+                return row.Count % 2 == 1 && col.Count % 2 == 1 && (q.X > row.Min() + t && q.X < row.Max() - t || q.Y > col.Min() + t && q.Y < col.Max() - t);
+            }, new Vec2(double.NaN, 0));
+            if (double.IsNaN(drop.X)) break;
+            p.Remove(drop);
+        }
+        if (p.Count < 4 || p.Count % 2 != 0) return null;
+        var next = new Dictionary<int, List<int>>();
+        void Link(int a, int b) { (next.TryGetValue(a, out var la) ? la : next[a] = []).Add(b); (next.TryGetValue(b, out var lb) ? lb : next[b] = []).Add(a); }
+        foreach (var g in Enumerable.Range(0, p.Count).GroupBy(i => Math.Round(p[i].X / t)))
+        {
+            var col = g.OrderBy(i => p[i].Y).ToList();
+            if (col.Count % 2 != 0) return null;
+            for (var k = 0; k < col.Count; k += 2) Link(col[k], col[k + 1]);
+        }
+        foreach (var g in Enumerable.Range(0, p.Count).GroupBy(i => Math.Round(p[i].Y / t)))
+        {
+            var row = g.OrderBy(i => p[i].X).ToList();
+            if (row.Count % 2 != 0) return null;
+            for (var k = 0; k < row.Count; k += 2) Link(row[k], row[k + 1]);
+        }
+        if (next.Values.Any(l => l.Count != 2)) return null;
+        var o = new List<Vec2> { p[0] };
+        var (prev, at) = (-1, 0);
+        while (true)
+        {
+            var go = next[at][0] != prev ? next[at][0] : next[at][1];
+            if (go == 0) break;
+            if (o.Count > p.Count) return null;
+            o.Add(p[go]);
+            (prev, at) = (at, go);
+        }
+        return o.Count == p.Count ? o : null;
+    }
+
     public static JoineryFit? Read(IReadOnlyList<IReadOnlyList<Vec3>> parts, Vec2 origin, Vec2 dir, Vec2 left, double rightFace, bool door, double? leftFace = null)
     {
         var boxes = new List<Box>();
@@ -99,6 +150,10 @@ public static class JoineryFits
         // A one-piece frame with wings (decision 1098: Revit's): the part reaching past the opening on both sides only outside the wall's
         // faces is read by what stands in the wall (its box there) and its wings by what stands outside.
         JoineryFitWings? wings = null;
+        // Only a part as wide and as high as the body nearly is can be a frame with wings (a handle's rose is wider than its stem).
+        var spanU = parts.Where(p => p.Count > 0).SelectMany(p => p).Select(U).DefaultIfEmpty(0).ToList();
+        var spanZ = parts.Where(p => p.Count > 0).SelectMany(p => p).Select(v => v.Z).DefaultIfEmpty(0).ToList();
+        var (bodyU, bodyZ) = (spanU.Max() - spanU.Min(), spanZ.Max() - spanZ.Min());
         for (var i = 0; i < parts.Count; i++)
         {
             var p = parts[i];
@@ -107,7 +162,8 @@ public static class JoineryFits
             bool In(Vec3 v) => N(v) > rightFace + Tol && (leftFace is not { } lf0 || N(v) < lf0 - Tol);
             var inside = p.Where(In).ToList();
             var outside = p.Where(v => N(v) < rightFace - Tol || leftFace is { } lf1 && N(v) > lf1 + Tol).ToList();
-            if (wings == null && inside.Count >= 4 && outside.Count >= 4 && BoxOf(inside, U, N) is var ib && BoxOf(outside, U, N) is var ob && ob.U0 < ib.U0 - Tol && ob.U1 > ib.U1 + Tol)
+            if (wings == null && inside.Count >= 4 && outside.Count >= 4 && BoxOf(inside, U, N) is var ib && BoxOf(outside, U, N) is var ob && ob.U0 < ib.U0 - Tol && ob.U1 > ib.U1 + Tol
+                && ib.U1 - ib.U0 > bodyU / 2 && ib.Z1 - ib.Z0 > bodyZ / 2)
             {
                 // In the wall: the inside's run along and up; across, every point at or within the faces over that run.
                 var across = p.Where(v => N(v) >= rightFace - Tol && (leftFace is not { } lf2 || N(v) <= lf2 + Tol) && U(v) >= ib.U0 - Tol && U(v) <= ib.U1 + Tol).ToList();
@@ -115,7 +171,8 @@ public static class JoineryFits
                 var right = ob.N1 <= rightFace + Tol;
                 var mid = (ib.U0 + ib.U1) / 2;
                 var reach = outside.Where(v => U(v) < mid).Select(U).DefaultIfEmpty(ib.U0).Max() - ib.U0;
-                wings = new JoineryFitWings(right, Math.Round(ib.U0 - ob.U0, 5), Math.Round(right ? rightFace - ob.N0 : ob.N1 - leftFace!.Value, 5), Math.Round(Math.Max(0, reach), 5), ob.Z1 > ib.Z1 + Tol);
+                wings = new JoineryFitWings(right, Math.Round(ib.U0 - ob.U0, 5), Math.Round(right ? rightFace - ob.N0 : ob.N1 - leftFace!.Value, 5), Math.Round(Math.Max(0, reach), 5), ob.Z1 > ib.Z1 + Tol,
+                    ob.Z1 < ib.Z1 - 0.1 ? Math.Round(ob.Z1 - whole.Z0, 5) : null);
                 continue;
             }
             boxes.Add(whole);
@@ -168,6 +225,9 @@ public static class JoineryFits
         var head = frames.Where(b => Math.Abs(b.Z1 - all.Z1) < Tol && b.U1 - b.U0 > (all.U1 - all.U0) / 2).ToList();
         if (jambL.Count == 0 || jambR.Count == 0 || head.Count == 0) return null;
         var width = Math.Min(jambL.Min(b => b.U1) - all.U0, all.U1 - jambR.Max(b => b.U0));
+        System.Text.Json.Nodes.JsonObject? section = null;
+        (double, double)? sectionN = null;
+        double? oneThreshold = null;
         // A one-piece frame (its jambs and head one part): its face width from its own inner faces, the head's too.
         if (jambL.Count == 1 && jambR.Count == 1 && head.Count == 1 && jambL[0] == jambR[0] && jambL[0] == head[0]
             && Enumerable.Range(0, boxes.Count).FirstOrDefault(i => roles[i] == "frame" && boxes[i] == jambL[0], -1) is var fi and >= 0)
@@ -178,9 +238,36 @@ public static class JoineryFits
             var r = all.U1 - vs.Where(v => U(v) > mid && v.Z < (all.Z0 + all.Z1) / 2).Select(U).DefaultIfEmpty(all.U1).Min();
             var h = all.Z1 - vs.Where(v => v.Z > (all.Z0 + all.Z1) / 2 && U(v) >= all.U0 + Math.Min(l, r) - Tol && U(v) <= all.U1 - Math.Min(l, r) + Tol).Select(v => v.Z).DefaultIfEmpty(all.Z1).Min();
             width = Math.Min(l, Math.Min(r, h));
+            // Its own section (decision 1102): the jamb's points where it starts over the bottom (a threshold's top, else the floor), read as
+            // the outline of a frame profile: across it from the opening's side (x, towards the glass), out of the building (y: the wall's right).
+            var jambFace = all.U0 + width;
+            // Where the jamb starts: its lowest point within it (not on its outer edge) over the bottom.
+            var foot = vs.Where(v => U(v) > all.U0 + 0.01 && U(v) < jambFace + Tol && v.Z > all.Z0 + Tol && v.Z < all.Z0 + 0.15).Select(v => v.Z).DefaultIfEmpty(double.NaN).Min();
+            if (!double.IsNaN(foot)) oneThreshold = Math.Round(foot - all.Z0, 5);
+            var level = double.IsNaN(foot) ? vs.Where(v => U(v) < mid && v.Z > all.Z0 + Tol).Select(v => v.Z).DefaultIfEmpty(all.Z0).Min() : foot;
+            var ring = vs.Where(v => Math.Abs(v.Z - level) < Tol && U(v) < mid).Select(v => (X: U(v) - all.U0, Y: rightFace - N(v))).Distinct().ToList();
+            if (ring.Count >= 4)
+            {
+                var (x0, x1, y0, y1) = (ring.Min(q => q.X), ring.Max(q => q.X), ring.Min(q => q.Y), ring.Max(q => q.Y));
+                var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+                var ordered = Rectilinear([.. ring.Select(q => new Vec2(q.X - cx, q.Y - cy))]);
+                var area = ordered == null ? 0 : Polygon2.SignedArea(ordered);
+                if (ordered != null && Math.Abs(area) > 0.5 * (x1 - x0) * (y1 - y0) && Math.Abs(x1 - x0 - width) < 2 * Tol)
+                {
+                    if (area < 0) ordered.Reverse();
+                    section = new System.Text.Json.Nodes.JsonObject
+                    {
+                        ["kind"] = "outline", ["name"] = "Read from its body", ["width"] = Math.Round(x1 - x0, 5), ["depth"] = Math.Round(y1 - y0, 5), ["threshold"] = "plain",
+                        ["rings"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonArray([.. ordered.Select(q => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonArray(Math.Round(q.X, 6), Math.Round(q.Y, 6)))])),
+                    };
+                    // Its jambs across the wall as the section stands (a threshold deeper than them is its own).
+                    sectionN = (rightFace - y1, rightFace - y0);
+                }
+            }
         }
         if (!(width > Tol && width < (all.U1 - all.U0) / 3)) return null;
         var frame = Union(frames);
+        if (sectionN is var (sn0, sn1)) frame = frame with { N0 = sn0, N1 = sn1 };
         var fc = frame.NC;
         // A window's boards (decision 1001): what lines it only at its bottom (no jamb of it), flat, past the frame's inner or outer
         // face, is a board (Archicad's Window 27: a window board inside, set a little under the frame).
@@ -221,7 +308,7 @@ public static class JoineryFits
             }
         }
         // A door's threshold (decision 1001): its frame's low member across its whole width at the bottom, the leaf standing on it.
-        double? threshold = null;
+        double? threshold = oneThreshold;
         if (door && frames.Where(b => Math.Abs(b.Z0 - all.Z0) < Tol && Math.Abs(b.U0 - all.U0) < Tol && Math.Abs(b.U1 - all.U1) < Tol && b.Z1 - b.Z0 < 0.05).ToList() is { Count: > 0 } sill)
             threshold = Math.Round(sill.Max(b => b.Z1) - all.Z0, 5);
         var linings = boxes.Where((b, i) => roles[i] == "lining").ToList();
@@ -261,7 +348,9 @@ public static class JoineryFits
         }
         // A leaf standing off the floor or its threshold (decision 1098).
         if (door && sash != null && Union(sashBoxes).Z0 - all.Z0 - (threshold ?? 0) is var rise && rise > Tol) sash = sash with { Rise = Math.Round(rise, 5) };
+        // Over the head otherwise than at the sides (decision 1102: Revit's fire-exit leaf, 19 mm at the sides, 18 over the head).
+        if (door && sash != null && Union(sashBoxes).Z1 - (all.Z1 - width) is var top && Math.Abs(top - sash.Lap) > Tol / 2) sash = sash with { LapTop = Math.Round(Math.Max(0, top), 5) };
         return new JoineryFit(Math.Round(width, 5), Math.Round(frame.Across, 5), Math.Round(frame.N0 - rightFace, 5), sash, glass, roles, lining, architrave, Board: board, Threshold: threshold, Shutters: shutters,
-            Wings: wings);
+            Wings: wings, FrameSection: section);
     }
 }

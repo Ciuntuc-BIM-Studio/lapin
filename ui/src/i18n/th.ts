@@ -1,6 +1,11 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
+  "Wings height": "ความสูงปีก",
+  "How high the wings stand from the bottom; empty: the opening's height": "ปีกสูงจากด้านล่างเท่าใด; ว่าง: ความสูงช่องเปิด",
+  "Leaf over the head": "บานทับวงกบบน",
+  "How far the leaf runs over the head, when not as far as at its sides; empty: the same": "บานทับวงกบบนเท่าใดเมื่อไม่เท่าด้านข้าง; ว่าง: เท่ากัน",
   // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
   "The row's label": "ป้ายของแถว",
   "The row's label on this schedule; empty: the default, in the drawing language": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ",
