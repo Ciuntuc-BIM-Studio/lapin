@@ -50,6 +50,11 @@ export type HatchAlign = 'element' | 'view' | 'layer';
 export const ALIGN_LABEL: Record<HatchAlign, string> = { element: 'With the element', view: 'Fixed to the view', layer: 'Each layer' };
 export const HATCH_ALIGNS: readonly HatchAlign[] = ['element', 'view', 'layer'];
 
+/** Where a hatch along each layer starts (decision 1073): the band's longest edge (none), or the layer's exterior or interior face. */
+export type HatchFace = 'exterior' | 'interior';
+export const FACE_LABEL: Record<HatchFace, string> = { exterior: 'Exterior face', interior: 'Interior face' };
+export const FACE_HELP = 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly';
+
 /** The alignments as <option>s. */
 export function AlignOptions() {
   return <>{HATCH_ALIGNS.map((a) => <option key={a} value={a}>{ALIGN_LABEL[a]}</option>)}</>;

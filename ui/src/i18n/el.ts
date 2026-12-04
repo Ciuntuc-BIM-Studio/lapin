@@ -14796,6 +14796,8 @@ export const EL: Record<string, string> = {
   "Corner: drag it, both walls follow": "Γωνία: σύρετέ την, ακολουθούν και οι δύο τοίχοι",
   "Layer face": "Όψη στρώσης",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Η γραμμή που κάνετε κλικ: το κέντρο του πυρήνα (ο άξονας), μια όψη του πυρήνα, μια όψη επένδυσης, μια όψη μεταξύ δύο στρώσεων ή μια μετατόπιση από το κέντρο του πυρήνα· εξωτερικό είναι η δεξιά πλευρά του τοίχου κατά τη σχεδίαση",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': 'Ξεκινά από', 'Longest edge': 'Μεγαλύτερη ακμή', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': 'Πού ξεκινά μια διαγράμμιση κατά μήκος κάθε στρώσης: από τη μεγαλύτερη ακμή της ζώνης ή από την έδρα της στρώσης προς την πρώτη στρώση του στοιχείου (την εξωτερική πλευρά ενός τοίχου, την άνω πλευρά μιας πλάκας ή μιας στέγης) ή προς την τελευταία· το μοτίβο απλώνεται από αυτή την έδρα προς το εσωτερικό της στρώσης, ώστε μια σειρά όσο ψηλή είναι η στρώση να τη γεμίζει ακριβώς',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

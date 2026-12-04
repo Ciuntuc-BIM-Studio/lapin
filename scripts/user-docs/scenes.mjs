@@ -19299,6 +19299,44 @@ export const scenes = [
     },
   },
   {
+    // A layer's hatch started on its face (in-app report #211, decision 1073): a block wall cut in a section, the blocks' hatch
+    // on Each layer from the exterior face, so a course as high as the layer fills it.
+    id: 'matgfx-layer-face',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Blocks 250', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Concrete block', thickness: 0.2, core: true }, { material: 'Plaster', thickness: 0.015 },
+      ] })).id;
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: type });
+      await t.cmd('view.create', { kind: 'section', name: 'B-B', start: [3, -2], end: [3, 2], depth: 1, scale: 20 });
+      await t.wait(800);
+      await t.tool('manage.materials');
+      const dialog = t.page.locator('.dialog');
+      await dialog.locator('[data-material="Concrete block"]').click();
+      await t.wait(400);
+      await dialog.locator('[data-tab=graphics]').click();
+      await t.wait(800);
+      const align = dialog.locator('.gfx-row:has(> .gfx-label:text-is("Align")) select').first();
+      await align.selectOption('layer');
+      await t.wait(600);
+      await t.until(async () => await dialog.locator('[data-field=material-hatch-face-section]').count() === 1, 'Each layer shows Start on');
+      await dialog.locator('[data-field=material-hatch-face-section]').selectOption('exterior');
+      await t.wait(600);
+      const m = (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === 'Concrete block');
+      t.expect(m?.props.section?.hatchFace === 'exterior', 'the face is the material\'s own (material.update)');
+      const row = dialog.locator('[data-field=material-hatch-face-section]').locator('xpath=ancestor::*[contains(@class,"gfx-row")][1]');
+      await row.scrollIntoViewIfNeeded();
+      await t.shot('material-graphics-layer-face', { of: '[data-section=hatch]', pad: 8 });
+      await dialog.locator('button[title="Close"]').first().click();
+      await t.wait(400);
+      await openFromBrowser(t, 'B-B', 2500);
+      await t.fit();
+      await t.shot('material-graphics-layer-face-section', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
     // Material standards (docs/plan-material-graphics.md, stage 3): the built-in packs, chosen at a new project, applied with a
     // preview, edited as a copy, saved from the project, and the store tab.
     id: 'matgfx-standards',

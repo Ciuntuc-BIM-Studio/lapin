@@ -51,7 +51,7 @@ public static class DraftingResources
 
     static Entity Project(ICommandContext ctx) => Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
 
-    static readonly HashSet<string> GraphicsFields = ["hatch", "hatchScale", "fill", "hatchPen", "hatchAngle", "hatchAlign", .. ViewGraphics.FlexFields, "hatchUnits", "byScale", "reset"];
+    static readonly HashSet<string> GraphicsFields = ["hatch", "hatchScale", "fill", "hatchPen", "hatchAngle", "hatchAlign", "hatchFace", .. ViewGraphics.FlexFields, "hatchUnits", "byScale", "reset"];
 
     /// <summary>The most steps by scale a kind of view keeps (decision 680).</summary>
     const int MaxScaleSteps = 20;
@@ -201,6 +201,9 @@ public static class DraftingResources
                     break;
                 case "hatchAngle":
                     o[k] = Json.Number(v) is { } ang && double.IsFinite(ang) ? ang : throw new CommandException($"{where}: the hatch angle is in degrees.");
+                    break;
+                case "hatchFace":
+                    o[k] = (string?)v is { } hf && HatchAlign.Faces.Contains(hf) ? hf : throw new CommandException($"{where}: a hatch along its layer starts on its \"exterior\" or its \"interior\" face.");
                     break;
                 case "hatchAlign":
                     o[k] = (string?)v is { } al && HatchAlign.All.Contains(al) ? al : throw new CommandException($"{where}: a hatch aligns to the \"element\", to the \"view\" or to the \"layer\".");

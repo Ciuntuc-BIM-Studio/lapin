@@ -14805,6 +14805,8 @@ export const TH: Record<string, string> = {
   "Corner: drag it, both walls follow": "มุม: ลากได้ ผนังทั้งสองตามไป",
   "Layer face": "ผิวชั้น",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "เส้นที่คุณคลิก: กึ่งกลางแกน (แกนผนัง) ผิวของแกน ผิววัสดุตกแต่ง ผิวระหว่างสองชั้น หรือระยะเยื้องจากกึ่งกลางแกน ด้านนอกคือด้านขวาของผนังตามทิศที่วาด",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  "Start on": "เริ่มที่", "Longest edge": "ขอบที่ยาวที่สุด", "Where a hatch along each layer starts: the band's longest edge, or the face of the layer toward the element's first layer (a wall's exterior, a floor's or a roof's top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly": "จุดเริ่มของลายแรเงาตามแต่ละชั้นวัสดุ: ขอบที่ยาวที่สุดของแถบ หรือผิวของชั้นด้านที่หันไปทางชั้นแรกขององค์ประกอบ (ด้านนอกของผนัง ด้านบนของพื้นหรือหลังคา) หรือด้านที่หันไปทางชั้นสุดท้าย; ลายจะวางจากผิวนั้นเข้าไปในชั้น ทำให้แถวที่สูงเท่าความหนาของชั้นเต็มชั้นพอดี",
 };
 
 /** Phrases with a number or a name in them. */

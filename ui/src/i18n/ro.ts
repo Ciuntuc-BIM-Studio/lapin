@@ -8631,6 +8631,8 @@ export const RO: Record<string, string> = {
   "Corner: drag it, both walls follow": "Colț: trage-l, ambii pereți urmează",
   "Layer face": "Fața de strat",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linia pe care dai clic: axul miezului (axa), o față a miezului, o față a finisajului, o față dintre două straturi sau un decalaj față de axul miezului; exteriorul e dreapta peretelui în sensul desenării",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': 'Pornește de pe', 'Longest edge': 'Latura cea mai lungă', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': 'Unde începe o hașură de-a lungul fiecărui strat: latura cea mai lungă a benzii, sau fața stratului dinspre primul strat al elementului (exteriorul unui perete, fața de sus a unui planșeu sau a unui acoperiș) ori dinspre ultimul; modelul pornește de pe acea față spre interiorul stratului, astfel încât un rând cât grosimea stratului îl umple exact',
 };
 
 /** Phrases with a number or a name in them. */

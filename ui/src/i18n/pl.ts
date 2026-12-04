@@ -8677,6 +8677,8 @@ export const PL: Record<string, string> = {
   "Corner: drag it, both walls follow": "Narożnik: przeciągnij, obie ściany podążają",
   "Layer face": "Lico warstwy",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linia, którą klikasz: środek rdzenia (oś), lico rdzenia, lico wykończenia, lico między dwiema warstwami lub odsunięcie od środka rdzenia; strona zewnętrzna to prawa strona ściany w kierunku rysowania",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': 'Zaczyna się od', 'Longest edge': 'Najdłuższa krawędź', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': 'Gdzie zaczyna się kreskowanie wzdłuż każdej warstwy: od najdłuższej krawędzi pasa albo od lica warstwy od strony pierwszej warstwy elementu (zewnętrzna strona ściany, wierzch stropu lub dachu) lub od strony ostatniej; wzór biegnie od tego lica w głąb warstwy, więc warstwa muru tak wysoka jak grubość warstwy wypełnia ją dokładnie',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

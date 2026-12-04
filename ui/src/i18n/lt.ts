@@ -14773,6 +14773,8 @@ export const LT: Record<string, string> = {
   "Corner: drag it, both walls follow": "Kampas: vilkite, abi sienos seka",
   "Layer face": "Sluoksnio paviršius",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linija, ant kurios spustelite: šerdies centras (ašis), šerdies paviršius, apdailos paviršius, paviršius tarp dviejų sluoksnių arba poslinkis nuo šerdies centro; išorė yra dešinė sienos pusė braižymo kryptimi",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  "Start on": "Pradėti nuo", "Longest edge": "Ilgiausia kraštinė", "Where a hatch along each layer starts: the band's longest edge, or the face of the layer toward the element's first layer (a wall's exterior, a floor's or a roof's top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly": "Kur prasideda brūkšniuotė išilgai kiekvieno sluoksnio: ilgiausia juostos kraštinė arba sluoksnio paviršius, atsuktas į pirmąjį elemento sluoksnį (sienos išorė, perdangos ar stogo viršus), arba į paskutinį; raštas eina nuo to paviršiaus į sluoksnio vidų, todėl eilė, aukšta kaip sluoksnis, jį užpildo tiksliai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -14783,6 +14783,8 @@ export const RU: Record<string, string> = {
   "Corner: drag it, both walls follow": "Угол: перетащите, обе стены следуют",
   "Layer face": "Грань слоя",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Линия, по которой вы щёлкаете: центр сердцевины (ось), грань сердцевины, грань отделки, грань между двумя слоями или смещение от центра сердцевины; наружная сторона — справа от стены по направлению рисования",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  "Start on": "Начинать от", "Longest edge": "Самый длинный край", "Where a hatch along each layer starts: the band's longest edge, or the face of the layer toward the element's first layer (a wall's exterior, a floor's or a roof's top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly": "Где начинается штриховка вдоль каждого слоя: от самого длинного края полосы или от грани слоя со стороны первого слоя элемента (наружная сторона стены, верх перекрытия или кровли) либо со стороны последнего; узор идёт от этой грани внутрь слоя, так что ряд высотой со слой заполняет его точно",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

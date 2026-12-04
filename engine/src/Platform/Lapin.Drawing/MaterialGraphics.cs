@@ -74,6 +74,12 @@ public sealed record ViewGraphics(string? Hatch = null, double? HatchScale = nul
     public MaterialLine? SeparatorLine { get; init; }
     /// <summary>The units its hatch lies in over the pattern's own (decision 679, rare): paper or model; null: the pattern's.</summary>
     public HatchUnits? HatchUnits { get; init; }
+    /// <summary>
+    /// The face of its layer a hatch along the layer starts on (in-app report #211, decision 1073): <see cref="Lapin.Drawing.HatchAlign.Exterior"/>
+    /// (toward its element's first layer: a wall's exterior, a floor's or a roof's top) or <see cref="Lapin.Drawing.HatchAlign.Interior"/>;
+    /// null: the band's longest edge's start, as before. Read only with the <see cref="Lapin.Drawing.HatchAlign.Layer"/> alignment.
+    /// </summary>
+    public string? HatchFace { get; init; }
 
     /// <summary>
     /// Its steps by scale (decision 680, <see cref="ScaleStep"/>): in order, the first whose range holds a view's scale lays its
@@ -99,6 +105,7 @@ public sealed record ViewGraphics(string? Hatch = null, double? HatchScale = nul
             CutLine = MaterialLine.From(o["cutLine"]),
             SeparatorLine = MaterialLine.From(o["separatorLine"]),
             HatchUnits = Lapin.Drawing.Hatch.HatchScale.Parse((string?)o["hatchUnits"]),
+            HatchFace = (string?)o["hatchFace"] is { } hf && Lapin.Drawing.HatchAlign.Faces.Contains(hf) ? hf : null,
             ByScale = o["byScale"] is JsonArray steps && steps.OfType<JsonObject>().Select(ScaleStep.Read).OfType<ScaleStep>().ToList() is { Count: > 0 } l ? l : null,
         }
         : null;
@@ -146,6 +153,14 @@ public static class HatchAlign
     /// </summary>
     public const string Material = "material", Axis = "axis";
     public static readonly string[] ElementChoices = [Material, Axis, View];
+
+    /// <summary>
+    /// The face of its layer a hatch along the layer starts on (a material's <c>hatchFace</c>, in-app report #211, decision 1073):
+    /// the face toward its element's first layer (a wall's exterior, a floor's or a roof's top) or toward its last; the pattern
+    /// lies from that face into the layer, so a course as high as the layer is thick fills it exactly.
+    /// </summary>
+    public const string Exterior = "exterior", Interior = "interior";
+    public static readonly string[] Faces = [Exterior, Interior];
 }
 
 /// <summary>
@@ -180,6 +195,9 @@ public sealed record ResolvedMaterial(string Name, string? Hatch, double HatchSc
 
     /// <summary>The units its hatch lies in over the pattern's own (decision 679): paper or model; null: the pattern's.</summary>
     public HatchUnits? HatchUnits { get; init; }
+
+    /// <summary>The face of its layer a hatch along the layer starts on (<see cref="ViewGraphics.HatchFace"/>); null: the band's longest edge's start.</summary>
+    public string? HatchFace { get; init; }
 
     /// <summary>The step by scale it was resolved with (decision 680): the kind of view whose steps gave it and its index; null: none.</summary>
     public (string Kind, int Index)? Step { get; init; }
@@ -242,6 +260,7 @@ public sealed record ResolvedMaterial(string Name, string? Hatch, double HatchSc
         if (CutLine != null) o["cutLine"] = CutLine.ToJson();
         if (SeparatorLine != null) o["separatorLine"] = SeparatorLine.ToJson();
         if (HatchUnits is { } hu) o["hatchUnits"] = Lapin.Drawing.Hatch.HatchScale.Name(hu);
+        if (HatchFace != null) o["hatchFace"] = HatchFace;
         if (Step is { } st) o["step"] = new JsonObject { ["kind"] = st.Kind, ["index"] = st.Index };
         if (Standard != null) o["standard"] = Standard;
         if (GraphicsSet != null) o["set"] = GraphicsSet;
@@ -467,7 +486,7 @@ public static class MaterialGraphics
             BackgroundHatch = a!.BackgroundHatch is { } ab ? ab.Over(b.BackgroundHatch) : b.BackgroundHatch,
             CutLine = a!.CutLine is { } ac ? ac.Over(b.CutLine) : b.CutLine,
             SeparatorLine = a!.SeparatorLine is { } asl ? asl.Over(b.SeparatorLine) : b.SeparatorLine,
-            HatchUnits = b.HatchUnits ?? a!.HatchUnits,
+            HatchUnits = b.HatchUnits ?? a!.HatchUnits, HatchFace = b.HatchFace ?? a!.HatchFace,
         },
     };
 
@@ -518,7 +537,7 @@ public static class MaterialGraphics
         {
             HatchColor = g?.HatchColor, HatchWeight = g?.HatchWeight, HatchLineType = g?.HatchLineType, HatchOpacity = g?.HatchOpacity is { } ho && ho < 100 ? ho : null,
             Halftone = g?.Halftone == true, FillOpacity = fill != null && g?.FillOpacity is { } fo && fo < 100 ? fo : null,
-            Background = membrane ? null : background, CutLine = g?.CutLine, SeparatorLine = g?.SeparatorLine, HatchUnits = g?.HatchUnits, Step = step,
+            Background = membrane ? null : background, CutLine = g?.CutLine, SeparatorLine = g?.SeparatorLine, HatchUnits = g?.HatchUnits, HatchFace = g?.HatchFace, Step = step,
             Standard = standard.IsLapin ? null : standard.Id,
         };
     }
@@ -551,6 +570,7 @@ public static class MaterialGraphics
         if (o.Fill == null) o = o with { FillOpacity = null };
         if (g.HatchPen is { } pen) o = o with { HatchPen = pen };
         if (g.HatchAlign is { } al) o = o with { HatchAlign = al };
+        if (g.HatchFace is { } hf) o = o with { HatchFace = hf };
         return o with
         {
             HatchColor = g.HatchColor ?? o.HatchColor, HatchWeight = g.HatchWeight ?? o.HatchWeight, HatchLineType = g.HatchLineType ?? o.HatchLineType,

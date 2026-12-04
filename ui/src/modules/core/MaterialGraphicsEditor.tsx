@@ -14,7 +14,7 @@ import { t } from '../../i18n';
 import { ColourField } from '../../shell/ColourField';
 import { execute } from '../../engine/session';
 import { HatchSwatch } from './HatchSwatch';
-import { AlignOptions, PatternOptions, UNITS_LABEL, UnitsBadge, effectiveUnits, scaleLabel, unitsOf, type HatchUnits } from './hatchUnits';
+import { AlignOptions, FACE_HELP, FACE_LABEL, PatternOptions, UNITS_LABEL, UnitsBadge, effectiveUnits, scaleLabel, unitsOf, type HatchUnits } from './hatchUnits';
 import { openHatchPatterns } from './hatchEditorOpen';
 import { useLineTypes } from './lineTypes/lineTypes';
 import { MaterialGraphicsPreview } from './MaterialGraphicsPreview';
@@ -194,6 +194,15 @@ export function MaterialGraphicsEditor({ m, hatches, targets, compact = false }:
         <Row label="Align" title="How the hatch turns: with the element (along a wall's axis in a plan, turning with it), fixed to the view, or from each band it fills (along the band's longest edge)" set={has('hatchAlign')} onReset={() => setField('hatchAlign', undefined)}>
           <select value={r.hatchAlign ?? 'view'} onChange={(e) => setField('hatchAlign', e.target.value)}><AlignOptions /></select>
         </Row>
+        {r.hatchAlign === 'layer' && (
+          <Row label="Start on" title={FACE_HELP} set={has('hatchFace')} onReset={() => setField('hatchFace', undefined)}>
+            <select data-field={`material-hatch-face-${kind}`} value={r.hatchFace ?? ''} onChange={(e) => setField('hatchFace', e.target.value || undefined)}>
+              <option value="">Longest edge</option>
+              <option value="exterior">{FACE_LABEL.exterior}</option>
+              <option value="interior">{FACE_LABEL.interior}</option>
+            </select>
+          </Row>
+        )}
         <Row label="Colour" title="The colour of the hatch; automatic: the category colour" set={has('hatchColor')} onReset={() => setField('hatchColor', undefined)}>
           <ColourControl value={own?.hatchColor} auto={r.hatchColor ?? '#000000'} onSet={(v) => setField('hatchColor', v)} />
         </Row>

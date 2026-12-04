@@ -14783,6 +14783,8 @@ export const UK: Record<string, string> = {
   "Corner: drag it, both walls follow": "Кут: перетягніть, обидві стіни слідують",
   "Layer face": "Грань шару",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Лінія, по якій ви клацаєте: центр осердя (вісь), грань осердя, грань оздоблення, грань між двома шарами або зміщення від центру осердя; зовнішній бік — праворуч від стіни за напрямком креслення",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  "Start on": "Починати від", "Longest edge": "Найдовший край", "Where a hatch along each layer starts: the band's longest edge, or the face of the layer toward the element's first layer (a wall's exterior, a floor's or a roof's top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly": "Де починається штрихування вздовж кожного шару: від найдовшого краю смуги або від грані шару з боку першого шару елемента (зовнішній бік стіни, верх перекриття або покрівлі) чи з боку останнього; візерунок іде від цієї грані всередину шару, тож ряд заввишки як шар заповнює його точно",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

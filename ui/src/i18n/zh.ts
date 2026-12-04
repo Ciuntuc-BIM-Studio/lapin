@@ -8669,6 +8669,8 @@ export const ZH: Record<string, string> = {
   "Corner: drag it, both walls follow": "转角：拖动它，两面墙随之移动",
   "Layer face": "层面",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "您单击的线：核心中心（轴线）、核心面、饰面、两层之间的面或距核心中心的偏移；外侧是绘制方向上墙的右侧",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': '起始于', 'Longest edge': '最长边', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': '沿各层填充图案的起点：色带的最长边，或该层朝向构件第一层的一面（墙的外侧、楼板或屋顶的顶面）或朝向最后一层的一面；图案从该面向层内铺设，因此与层厚等高的一皮砌块恰好填满该层',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

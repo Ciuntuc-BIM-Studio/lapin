@@ -8677,6 +8677,8 @@ export const ES: Record<string, string> = {
   "Corner: drag it, both walls follow": "Esquina: arrástrela, ambos muros la siguen",
   "Layer face": "Cara de capa",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "La línea en la que hace clic: el centro del núcleo (el eje), una cara del núcleo, una cara de acabado, una cara entre dos capas o un desfase desde el centro del núcleo; el exterior es la derecha del muro según se dibuja",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': 'Empieza en', 'Longest edge': 'Borde más largo', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': 'Dónde empieza un rayado a lo largo de cada capa: el borde más largo de la banda, o la cara de la capa hacia la primera capa del elemento (el exterior de un muro, la cara superior de un forjado o de una cubierta) o hacia la última; el patrón parte de esa cara hacia dentro de la capa, de modo que una hilada tan alta como la capa la llena exactamente',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

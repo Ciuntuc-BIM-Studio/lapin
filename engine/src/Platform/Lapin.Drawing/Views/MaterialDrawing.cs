@@ -27,10 +27,21 @@ public sealed record MaterialHatch(IReadOnlyList<Vec2[]> Loops, string Pattern, 
     /// <summary>Whether this hatch's band goes on into <paramref name="other"/>'s (the drawing draws no line between them).</summary>
     public bool Joins(MaterialHatch other) => Join is { } a && other.Join is { } b && a.Key == b.Key && (a.Own || a.Element != b.Element);
 
-    /// <summary>A hatch aligned to the band it fills: its origin at the start of the band's longest edge, its angle along that edge (plus the material's own).</summary>
-    public static MaterialHatch Aligned(IReadOnlyList<Vec2[]> loops, string pattern, double scale, int? pen, string cls, double angle, string align)
+    /// <summary>
+    /// A hatch aligned to the band it fills: its origin at the start of the band's longest edge, its angle along that edge (plus
+    /// the material's own).
+    /// <para>
+    /// With a <paramref name="face"/> (a material's <c>hatchFace</c>, in-app report #211, decision 1073) and the way to its element's
+    /// first layer in the drawing (<paramref name="first"/>), it starts on that face of the band instead, at the band's first point
+    /// along it, and lies from the face into the band (the pattern turned half a turn when it must), so a course as high as the
+    /// layer is thick fits it exactly. An element's own origin (<paramref name="start"/>, in-app report #225, decision 1072) moves
+    /// the start along the band; across, it stays on the face.
+    /// </para>
+    /// </summary>
+    public static MaterialHatch Aligned(IReadOnlyList<Vec2[]> loops, string pattern, double scale, int? pen, string cls, double angle, string align,
+        string? face = null, Vec2? first = null, Vec2? start = null)
     {
-        if (align != HatchAlign.Layer || loops.Count == 0 || loops[0].Length < 2) return new MaterialHatch(loops, pattern, scale, pen, cls, angle);
+        if (align != HatchAlign.Layer || loops.Count == 0 || loops[0].Length < 2) return new MaterialHatch(loops, pattern, scale, pen, cls, angle, start);
         var outer = loops[0];
         var best = 0; var bestLen = -1.0;
         for (var i = 0; i < outer.Length; i++)
@@ -42,7 +53,26 @@ public sealed record MaterialHatch(IReadOnlyList<Vec2[]> Loops, string Pattern, 
         var along = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
         // The band's direction, not its sense: a hatch along a wall reads the same from either end.
         if (along > 90 + 1e-9 || along <= -90 + 1e-9) along += along > 0 ? -180 : 180;
-        return new MaterialHatch(loops, pattern, scale, pen, cls, along + angle, outer[best]);
+        var origin = outer[best];
+        if (bestLen > 1e-12 && face != null && first is { } f && f.Length > 1e-12)
+        {
+            // The pattern's own "up" is the left of its direction: it must point from the face into the band.
+            var r = along * Math.PI / 180;
+            var (u, n) = (new Vec2(Math.Cos(r), Math.Sin(r)), new Vec2(-Math.Sin(r), Math.Cos(r)));
+            var toFace = face == HatchAlign.Interior ? f * -1 : f;
+            if (Vec2.Dot(n, toFace) > 0) { along = along > 0 ? along - 180 : along + 180; (u, n) = (u * -1, n * -1); }
+            var (t0, c0) = (double.PositiveInfinity, double.PositiveInfinity);
+            foreach (var q in outer) { t0 = Math.Min(t0, Vec2.Dot(q, u)); c0 = Math.Min(c0, Vec2.Dot(q, n)); }
+            origin = u * t0 + n * c0;
+        }
+        if (start is { } s && bestLen > 1e-12)
+        {
+            // Along the band from the element's own origin; across, where it was.
+            var r = along * Math.PI / 180;
+            var u = new Vec2(Math.Cos(r), Math.Sin(r));
+            origin += u * Vec2.Dot(s - origin, u);
+        }
+        return new MaterialHatch(loops, pattern, scale, pen, cls, along + angle, origin);
     }
 }
 
@@ -157,6 +187,14 @@ public static class MaterialDrawing
         }
     }
 
+    /// <summary>The middle of a loop's points.</summary>
+    static Vec2 Mid(Vec2[] loop)
+    {
+        var (x, y) = (0.0, 0.0);
+        foreach (var q in loop) { x += q.X; y += q.Y; }
+        return new Vec2(x / loop.Length, y / loop.Length);
+    }
+
     /// <summary>The middle line of a thin band: along its longest edge, halfway across.</summary>
     static (Vec2, Vec2)? Midline(DPolygon p)
     {
@@ -216,7 +254,9 @@ public static class MaterialDrawing
     /// <param name="elementAxis">An element's axis in the drawing (a wall's in a plan): the angle and origin a hatch aligned with
     /// the element takes (<see cref="HatchAlign.Element"/>, decision 725), and the frame its batts are laid along; null: none.</param>
     /// <param name="elementOrigin">An element's own hatch origin in the drawing (its <c>hatchOrigin</c>, in-app report #221, decision 1053):
-    /// where a hatch laid from the view's origin starts instead (one along its axis or its layer keeps its own); null: the view's.</param>
+    /// where a hatch laid from the view's origin starts instead (an element with no axis in the view draws one aligned with it so too,
+    /// in-app report #225, decision 1072); one along its layer starts along the layer from it, across on its own face; one along its
+    /// axis keeps the axis's own; null: the view's.</param>
     public static MaterialDrawingResult Apply(ViewDrawing d, Func<DPolygon, ResolvedMaterial?> graphics, Func<string, IReadOnlyList<LayerRef>?>? layers = null, Func<LayerRef, bool>? membrane = null, bool joins = true,
         Func<string, ElementHatch?>? elementHatch = null, bool mergeOwn = false, Func<string, ElementHatch?>? elementAxis = null, Func<string, Vec2?>? elementOrigin = null)
     {
@@ -237,6 +277,24 @@ public static class MaterialDrawing
             if (g?.Membrane == true || layers != null && membrane != null && layers(p.Element) is { } ls && LayerIndex(p, ls) is var k && k >= 0 && membrane(ls[k]))
                 membraneBands.Add(i);
 
+        // The way from a band to its element's first layer in the drawing (a material's hatchFace, decision 1073): toward the
+        // nearest other band of its element, by their middles, turned round when that band's layer comes after its own.
+        Dictionary<string, List<(int Layer, Vec2 Mid)>>? bandsOf = null;
+        Vec2? FirstWay(DPolygon p)
+        {
+            if (layers?.Invoke(p.Element) is not { } ls) return null;
+            var k = LayerIndex(p, ls);
+            if (k < 0) return null;
+            bandsOf ??= named.Where(n => n.P.Loops.Count > 0 && n.P.Loops[0].Length > 0).GroupBy(n => n.P.Element)
+                .ToDictionary(gr => gr.Key, gr => gr.Select(n => (layers(n.P.Element) is { } l2 ? LayerIndex(n.P, l2) : -1, Mid(n.P.Loops[0]))).Where(x => x.Item1 >= 0).ToList());
+            if (!bandsOf.TryGetValue(p.Element, out var others) || p.Loops.Count == 0) return null;
+            var me = Mid(p.Loops[0]);
+            var near = others.Where(x => x.Layer != k).OrderBy(x => Math.Abs(x.Layer - k)).ThenBy(x => (x.Mid - me).Length).ToList();
+            if (near.Count == 0) return null;
+            var (j, mid) = near[0];
+            return j < k ? mid - me : me - mid;
+        }
+
         // Bands: hatch and fill, or (a membrane's own band) a line along its middle.
         foreach (var (p, i, g) in named)
         {
@@ -255,12 +313,16 @@ public static class MaterialDrawing
             // The element's own alignment over its material's; a material aligned with the element takes its axis (one angle
             // and origin for all its bands, so courses run on from one layer to the next), an element with none the view's.
             var mine = elementHatch?.Invoke(p.Element) ?? (g.HatchAlign == HatchAlign.Element ? axis : null);
-            // An element's own origin moves a hatch laid from the view's origin (decision 1053): the element's "view" alignment, or a material's.
-            if (elementOrigin?.Invoke(p.Element) is { } eo)
+            // An element's own origin moves a hatch laid from the view's origin (decision 1053): the element's "view" alignment, or a
+            // material's, or one aligned with an element that has no axis in the view (a floor, a column, anything in a section),
+            // which is laid from the view's origin too (in-app report #225, decision 1072). One along the layer starts along it there.
+            var eo = elementOrigin?.Invoke(p.Element);
+            if (eo is { } o0)
             {
-                if (mine is { Origin: null }) mine = mine with { Origin = eo };
-                else if (mine == null && g.HatchAlign == HatchAlign.View) mine = new ElementHatch(null, eo);
+                if (mine is { Origin: null }) mine = mine with { Origin = o0 };
+                else if (mine == null && g.HatchAlign != HatchAlign.Layer) mine = new ElementHatch(null, o0);
             }
+            var faceWay = mine == null && g.HatchAlign == HatchAlign.Layer && g.HatchFace != null ? FirstWay(p) : null;
             // A material's background hatch (decision 678) under its own, laid as it is: from the element's alignment or the band's.
             if (g.Background is { Hatch: { } bh } bg)
             {
@@ -268,13 +330,13 @@ public static class MaterialDrawing
                 var bgAngle = bg.HatchAngle ?? 0;
                 o.Hatches.Add((mine is { } bo
                     ? new MaterialHatch(p.Loops, bh, bgScale, null, p.Class, (bo.Angle ?? 0) + bgAngle, bo.Origin)
-                    : MaterialHatch.Aligned(p.Loops, bh, bgScale, null, p.Class, bgAngle, g.HatchAlign)) with { Fill = g.Fill, Look = g, Background = true, Axis = axis?.Axis, Join = join });
+                    : MaterialHatch.Aligned(p.Loops, bh, bgScale, null, p.Class, bgAngle, g.HatchAlign, g.HatchFace, faceWay, eo)) with { Fill = g.Fill, Look = g, Background = true, Axis = axis?.Axis, Join = join });
             }
             if (g.Hatch == null) continue;
             var look = g.Flex ? g : null;
             if (mine is { } own)
                 o.Hatches.Add(new MaterialHatch(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, (own.Angle ?? 0) + g.HatchAngle, own.Origin, g.Fill, look, Units: g.HatchUnits) { Axis = axis?.Axis, Join = join });
-            else o.Hatches.Add(MaterialHatch.Aligned(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, g.HatchAngle, g.HatchAlign) with { Fill = g.Fill, Look = look, Units = g.HatchUnits, Axis = axis?.Axis, Join = join });
+            else o.Hatches.Add(MaterialHatch.Aligned(p.Loops, g.Hatch, g.HatchScale, g.HatchPen, p.Class, g.HatchAngle, g.HatchAlign, g.HatchFace, faceWay, eo) with { Fill = g.Fill, Look = look, Units = g.HatchUnits, Axis = axis?.Axis, Join = join });
         }
 
         // Edges of every band, by join key.

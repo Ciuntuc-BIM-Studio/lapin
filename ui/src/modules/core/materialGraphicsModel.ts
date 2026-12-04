@@ -20,7 +20,7 @@ export type GroupField = 'backgroundHatch' | 'cutLine' | 'separatorLine';
 
 /** What a material stores for a kind of view (material.list's `own`). */
 export type OwnGraphics = {
-  hatch?: string | null; hatchScale?: number; fill?: string | null; hatchPen?: number; hatchUnits?: 'paper' | 'model'; hatchAngle?: number; hatchAlign?: 'element' | 'view' | 'layer';
+  hatch?: string | null; hatchScale?: number; fill?: string | null; hatchPen?: number; hatchUnits?: 'paper' | 'model'; hatchAngle?: number; hatchAlign?: 'element' | 'view' | 'layer'; hatchFace?: 'exterior' | 'interior';
   hatchColor?: string; hatchWeight?: number; hatchLineType?: string; hatchOpacity?: number; halftone?: boolean; fillOpacity?: number;
   backgroundHatch?: BackgroundHatch; cutLine?: LineSpec; separatorLine?: LineSpec;
 };
@@ -150,7 +150,7 @@ export function sameGraphics(rows: readonly MaterialRow[]): boolean {
 /** One step of a kind's `byScale`: a range of scale denominators (inclusive; from 100 = 1:100 and smaller scales, to 50 = 1:50 and larger) and the fields it changes. */
 export type ScaleStep = OwnGraphics & { from?: number; to?: number };
 /** The fields a step may carry (the engine's list; `hatchUnits` is validated like the material's). */
-export const STEP_FIELDS: readonly Field[] = ['hatch', 'hatchScale', 'fill', 'hatchPen', 'hatchAngle', 'hatchAlign', 'hatchColor', 'hatchWeight', 'hatchLineType', 'hatchOpacity', 'halftone', 'fillOpacity', 'backgroundHatch', 'cutLine', 'separatorLine', 'hatchUnits'];
+export const STEP_FIELDS: readonly Field[] = ['hatch', 'hatchScale', 'fill', 'hatchPen', 'hatchAngle', 'hatchAlign', 'hatchFace', 'hatchColor', 'hatchWeight', 'hatchLineType', 'hatchOpacity', 'halftone', 'fillOpacity', 'backgroundHatch', 'cutLine', 'separatorLine', 'hatchUnits'];
 export const MAX_STEPS = 20;
 export const SCALE_RANGE: [number, number] = [1, 100000];
 /** The scales offered as presets for a step's ends (and the preview's). */

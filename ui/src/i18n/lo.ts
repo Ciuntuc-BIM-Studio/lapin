@@ -8730,6 +8730,8 @@ export const LO: Record<string, string> = {
   "Corner: drag it, both walls follow": "ມຸມ: ລາກມັນ, ຝາທັງສອງຕາມໄປ",
   "Layer face": "ໜ້າຊັ້ນ",
   "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "ເສັ້ນທີ່ທ່ານຄລິກ: ກາງແກນຫຼັກ (ແກນ), ໜ້າຂອງແກນຫຼັກ, ໜ້າຜິວສຳເລັດ, ໜ້າລະຫວ່າງສອງຊັ້ນ ຫຼື ໄລຍະຫ່າງຈາກກາງແກນຫຼັກ; ດ້ານນອກແມ່ນເບື້ອງຂວາຂອງຝາຕາມທິດທີ່ແຕ້ມ",
+  // A layer hatch's start (in-app report #211, decision 1073).
+  'Start on': 'ເລີ່ມທີ່', 'Longest edge': 'ຂອບທີ່ຍາວທີ່ສຸດ', 'Where a hatch along each layer starts: the band\'s longest edge, or the face of the layer toward the element\'s first layer (a wall\'s exterior, a floor\'s or a roof\'s top) or toward its last; the pattern lies from that face into the layer, so a course as high as the layer fits it exactly': 'ບ່ອນທີ່ລາຍແຮເງົາຕາມແຕ່ລະຊັ້ນເລີ່ມຕົ້ນ: ຂອບທີ່ຍາວທີ່ສຸດຂອງແຖບ, ຫຼື ໜ້າຂອງຊັ້ນທີ່ຫັນໄປຫາຊັ້ນທຳອິດຂອງອົງປະກອບ (ດ້ານນອກຂອງຝາ, ດ້ານເທິງຂອງພື້ນ ຫຼື ຫຼັງຄາ) ຫຼື ໄປຫາຊັ້ນສຸດທ້າຍ; ລາຍຈະວາງຈາກໜ້ານັ້ນເຂົ້າໄປໃນຊັ້ນ, ດັ່ງນັ້ນແຖວທີ່ສູງເທົ່າຊັ້ນຈະເຕັມຊັ້ນພໍດີ',
 };
 
 /** Phrases with a number or a name in them. */
