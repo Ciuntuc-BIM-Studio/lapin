@@ -195,7 +195,8 @@ export function useGripEditor(o: GripEditorOptions) {
   // Tab over a shared grip: the next owner, then all.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Alt') alt.current = e.type === 'keydown';
+      // Alt while a wall's end is dragged: its join target gives way to "no join" at once (decision 1076).
+      if (e.key === 'Alt') { alt.current = e.type === 'keydown'; again.current?.(); }
       // Ctrl/⌘ while an end grip is dragged: the lock on its own line shows without the mouse moving (decision 865).
       if (e.key === 'Control' || e.key === 'Meta') { ctrl.current = e.type === 'keydown'; again.current?.(); }
       if (e.type !== 'keydown' || e.key !== 'Tab' || !hover || hover.members.length < 2) return;
@@ -270,7 +271,7 @@ export function useGripEditor(o: GripEditorOptions) {
     // Its length and angle can be typed while dragging; Enter puts it there.
     // For radial/angular arc & circle grips with `center` (forum topic 293), measure radius and angle directly from the centre.
     const liveBase = first.center ?? g.at;
-    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
+    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p, { alt: alt.current }); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
     // In 2D the move's trace: the ghost of what the grip moves left where it is (a move grip carries it along).
     if (!o.zOf) traceBegin('grip', g.at, ghostOf(who), who[0].kind === 'move');
     return true;
@@ -417,7 +418,7 @@ export function useGripEditor(o: GripEditorOptions) {
       // Ctrl/⌘ on a move grip: the elements stay, a copy goes where the grip was let go.
       const ids = [...new Set(drag.members.map((m) => m.owner).filter((x): x is string => !!x))];
       if (ids.length) void execute('element.transform', { ids, op: 'copy', by: [drag.at.x - drag.group.at.x, drag.at.y - drag.group.at.y], ...frameArg(drag.group.at) });
-    } else if (drag.moved) void dropGrips(drag.members, drag.at);
+    } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current });
     endPreview();
     setDrag(null);
     liveEnd('grip');
@@ -535,7 +536,7 @@ export function useGripEditor(o: GripEditorOptions) {
       })()}
       {drag?.moved && !drag.offset && !drag.insert && drag.members.length === 1 && drag.members[0].guide && (() => {
         // A guide the grip shows where it is now (a dimension line stacked on a parallel one, forum topic 236).
-        const g = drag.members[0].guide!(drag.at);
+        const g = drag.members[0].guide!(drag.at, { alt: alt.current });
         if (!g) return null;
         const z = zOf(drag.group), a = o.toScreen(g.a, z), b = o.toScreen(g.b, z), q = o.toScreen(drag.at, z);
         return (

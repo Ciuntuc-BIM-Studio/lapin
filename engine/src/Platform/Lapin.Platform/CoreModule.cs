@@ -91,6 +91,7 @@ public sealed class CoreModule : ILapinModule
         r.Service<IProjectUpgrade>(new StoreyPlans.DefaultPlanUpgrade());
         r.Service<IProjectUpgrade>(new ViewDetail.LevelUpgrade());
         r.Service<IProjectUpgrade>(new MaterialHatchUpgrade());
+        r.Service<INewProject>(new Joins.NewProject());
         r.Service<IProjectUpgrade>(new ViewFilterUpgrade());
         r.Service<IProjectUpgrade>(new ViewStyles.StructureUpgrade());
         // A project saved before the floors' plan hatches (forum topic 259) keeps its plans as they were.
@@ -487,6 +488,42 @@ public sealed class CoreModule : ILapinModule
                     try { Joins.Auto(ctx, paths!, e.Id); }
                     catch (CommandException) { }
             return new JsonObject { ["changed"] = changed };
+        });
+
+        // How near an end must come to be joined (forum topic 366, decision 1076): {project?: metres | null} the project's distance
+        // (null: twice the thicker element's thickness, as projects made before keep), and/or {ids, start?, end?} each end's own
+        // (metres, null: the project's again; what is not given stays). Joins are worked out by it when next built; one undo step.
+        r.Command("element.setJoinCapture", "Join capture distance", (ctx, a) =>
+        {
+            var paths = ctx.Services.Get<IPathElements>();
+            var any = false;
+            if (a.ContainsKey("project"))
+            {
+                var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+                var attrs = project.CloneAttrs();
+                if (a["project"] is null) attrs.Remove(Joins.CaptureKey);
+                else if (Json.Number(a["project"]) is { } d && double.IsFinite(d) && d >= 0 && d <= Joins.MaxCapture) attrs[Joins.CaptureKey] = Math.Round(d, 6);
+                else throw new CommandException($"A capture distance is a length from 0 to {Joins.MaxCapture:0.##} m.");
+                ctx.Replace(project.With(attrs: attrs));
+                any = true;
+            }
+            var (startGiven, endGiven) = (a.ContainsKey("start"), a.ContainsKey("end"));
+            if (startGiven || endGiven)
+            {
+                var (ids, _) = Groups.Expand(ctx.Model, Args.Ids(a).ToList());
+                var targets = ids.Select(ctx.Model.Get).OfType<Entity>()
+                    .Where(e => paths?.IsPath(e.Class) == true && e.Attrs["start"] is JsonArray && e.Attrs["end"] is JsonArray).ToList();
+                if (targets.Count == 0) throw new CommandException("Select walls, beams or strip footings.");
+                foreach (var e in targets)
+                {
+                    var attrs = e.CloneAttrs();
+                    Joins.SetCapture(attrs, e, a["start"], a["end"], startGiven, endGiven);
+                    if (!JsonNode.DeepEquals(attrs[Joins.CaptureKey], e.Attrs[Joins.CaptureKey])) ctx.Replace(e.With(attrs: attrs));
+                }
+                any = true;
+            }
+            if (!any) throw new CommandException("Give the project's distance, or an end's.");
+            return null;
         });
 
         r.Command("element.transform", "Transform", (ctx, a) =>

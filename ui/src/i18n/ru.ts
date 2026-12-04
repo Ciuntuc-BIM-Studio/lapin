@@ -14765,6 +14765,21 @@ export const RU: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Деталь добавлена в проект. Редактор деталей открывает её эскизы и параметры.",
   "Opens the part in the Parts editor": "Открывает деталь в редакторе деталей",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Выберите деталь или начните новую. Деталь редактируется в редакторе деталей: её эскизы, тела, шаги, параметры и элементы, которые она содержит. Объекты детали размещаются из Studio → Деталь и получают собственные значения.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Обратить направление",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Меняет местами наружную и внутреннюю стороны стены: её грани остаются на месте, а направление меняется на обратное. «Отразить» зеркалит её относительно оси.",
+  "Join capture distance…": "Расстояние захвата соединений…",
+  "Join capture distance": "Расстояние захвата соединений",
+  "An end joins a wall it touches or comes within": "Конец соединяется со стеной, которой касается или к которой подходит ближе чем на",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Этот проект соединяет конец в пределах двойной толщины более толстой стены от угла, как прежние проекты. Заданное здесь расстояние соединяет концы только там, где они касаются стены или подходят так близко.",
+  "Joins here: corner": "Соединение здесь: угол",
+  "Joins here: T": "Соединение здесь: T",
+  "Joins here: in line": "Соединение здесь: по одной линии",
+  "Joins here: crossing": "Соединение здесь: пересечение",
+  "Alt: no join": "Alt: без соединения",
+  "Corner: drag it, both walls follow": "Угол: перетащите, обе стены следуют",
+  "Layer face": "Грань слоя",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Линия, по которой вы щёлкаете: центр сердцевины (ось), грань сердцевины, грань отделки, грань между двумя слоями или смещение от центра сердцевины; наружная сторона — справа от стены по направлению рисования",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

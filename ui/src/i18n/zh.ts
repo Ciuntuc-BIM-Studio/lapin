@@ -8651,6 +8651,21 @@ export const ZH: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "零件已添加到项目。零件编辑器会打开其草图和参数。",
   "Opens the part in the Parts editor": "在零件编辑器中打开该零件",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "选择零件或新建一个。零件在零件编辑器中编辑：其草图、主体、步骤、参数及其包含的构件。零件的对象从 Studio → 零件放置，并采用各自的值。",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "反转方向",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "交换墙的外侧和内侧：墙面保持原位，方向反转。翻转则是沿轴线镜像。",
+  "Join capture distance…": "连接捕捉距离…",
+  "Join capture distance": "连接捕捉距离",
+  "An end joins a wall it touches or comes within": "端点与其接触或靠近到以下距离内的墙连接",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "此项目在角点两倍较厚墙厚度范围内连接端点，与以前的项目相同。在此设置距离后，仅在端点接触墙或靠近到该距离时才连接。",
+  "Joins here: corner": "在此连接：转角",
+  "Joins here: T": "在此连接：T 形",
+  "Joins here: in line": "在此连接：直线对接",
+  "Joins here: crossing": "在此连接：交叉",
+  "Alt: no join": "Alt：不连接",
+  "Corner: drag it, both walls follow": "转角：拖动它，两面墙随之移动",
+  "Layer face": "层面",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "您单击的线：核心中心（轴线）、核心面、饰面、两层之间的面或距核心中心的偏移；外侧是绘制方向上墙的右侧",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

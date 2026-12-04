@@ -14755,6 +14755,21 @@ export const LT: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Detalė pridėta į projektą. Detalių redaktorius atveria jos eskizus ir parametrus.",
   "Opens the part in the Parts editor": "Atveria detalę detalių redaktoriuje",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Pasirinkite detalę arba pradėkite naują. Detalė redaguojama detalių redaktoriuje: jos eskizai, kūnai, žingsniai, parametrai ir elementai, kuriuos ji talpina. Detalės objektai dedami iš Studio → Detalė ir gauna savo reikšmes.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Apversti kryptį",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Sukeičia sienos išorę ir vidų: jos paviršiai lieka vietoje, o kryptis apsiverčia. Apversti (Flip) ją atspindi ašies atžvilgiu.",
+  "Join capture distance…": "Jungčių pagavimo atstumas…",
+  "Join capture distance": "Jungčių pagavimo atstumas",
+  "An end joins a wall it touches or comes within": "Galas sujungiamas su siena, kurią liečia arba prie kurios priartėja arčiau nei",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Šis projektas sujungia galą, esantį dvigubo storesnės sienos storio atstumu nuo kampo, kaip ankstesni projektai. Čia nustatytas atstumas sujungia galus tik ten, kur jie liečia sieną arba priartėja tiek arti.",
+  "Joins here: corner": "Jungiasi čia: kampas",
+  "Joins here: T": "Jungiasi čia: T",
+  "Joins here: in line": "Jungiasi čia: vienoje linijoje",
+  "Joins here: crossing": "Jungiasi čia: sankirta",
+  "Alt: no join": "Alt: be jungties",
+  "Corner: drag it, both walls follow": "Kampas: vilkite, abi sienos seka",
+  "Layer face": "Sluoksnio paviršius",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linija, ant kurios spustelite: šerdies centras (ašis), šerdies paviršius, apdailos paviršius, paviršius tarp dviejų sluoksnių arba poslinkis nuo šerdies centro; išorė yra dešinė sienos pusė braižymo kryptimi",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

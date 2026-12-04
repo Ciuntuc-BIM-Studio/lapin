@@ -14778,6 +14778,21 @@ export const EL: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Το εξάρτημα προστέθηκε στο έργο. Ο επεξεργαστής εξαρτημάτων ανοίγει τα σκαριφήματα και τις παραμέτρους του.",
   "Opens the part in the Parts editor": "Ανοίγει το εξάρτημα στον επεξεργαστή εξαρτημάτων",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Επιλέξτε ένα εξάρτημα ή ξεκινήστε ένα νέο. Ένα εξάρτημα επεξεργάζεται στον επεξεργαστή εξαρτημάτων: τα σκαριφήματα, τα σώματα, τα βήματα, οι παράμετροι και τα στοιχεία που περιέχει. Τα αντικείμενα ενός εξαρτήματος τοποθετούνται από το Studio → Εξάρτημα και παίρνουν τις δικές τους τιμές.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Αντιστροφή κατεύθυνσης",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Ανταλλάσσει την εξωτερική και την εσωτερική πλευρά του τοίχου: οι όψεις του μένουν στη θέση τους και η κατεύθυνσή του αντιστρέφεται. Η Αναστροφή τον κατοπτρίζει ως προς τον άξονά του.",
+  "Join capture distance…": "Απόσταση σύλληψης συνδέσεων…",
+  "Join capture distance": "Απόσταση σύλληψης συνδέσεων",
+  "An end joins a wall it touches or comes within": "Ένα άκρο συνδέεται με τοίχο που αγγίζει ή πλησιάζει εντός",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Αυτό το έργο συνδέει ένα άκρο εντός του διπλάσιου πάχους του παχύτερου τοίχου από μια γωνία, όπως τα παλαιότερα έργα. Μια απόσταση που ορίζεται εδώ συνδέει άκρα μόνο όπου αγγίζουν τοίχο ή πλησιάζουν τόσο.",
+  "Joins here: corner": "Σύνδεση εδώ: γωνία",
+  "Joins here: T": "Σύνδεση εδώ: T",
+  "Joins here: in line": "Σύνδεση εδώ: στην ίδια ευθεία",
+  "Joins here: crossing": "Σύνδεση εδώ: διασταύρωση",
+  "Alt: no join": "Alt: χωρίς σύνδεση",
+  "Corner: drag it, both walls follow": "Γωνία: σύρετέ την, ακολουθούν και οι δύο τοίχοι",
+  "Layer face": "Όψη στρώσης",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Η γραμμή που κάνετε κλικ: το κέντρο του πυρήνα (ο άξονας), μια όψη του πυρήνα, μια όψη επένδυσης, μια όψη μεταξύ δύο στρώσεων ή μια μετατόπιση από το κέντρο του πυρήνα· εξωτερικό είναι η δεξιά πλευρά του τοίχου κατά τη σχεδίαση",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

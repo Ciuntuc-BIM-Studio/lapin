@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useUi } from '../app/store';
 import { useTemporary } from '../viewport/temporary';
-import { selectSimilarHere, similarItems, temporaryItems } from './selectionMenu';
+import { selectSimilarHere, similarItems, temporaryItems, wallDirectionItems } from './selectionMenu';
 import { useSession } from '../engine/session';
 import type { NodeDto } from '../engine/protocol';
 
@@ -51,5 +51,21 @@ describe('Select similar and Select all with the same… (forum topics 73, 250)'
     useUi.setState({ selected: [], notice: null });
     selectSimilarHere();
     expect(useUi.getState().notice).toMatch(/^Select an element first/);
+  });
+});
+
+describe('Flip and Reverse direction on selected walls (forum topic 366, decision 1075)', () => {
+  const node = (id: string, type: string, props: Record<string, unknown> = { start: [0, 0], end: [1, 0] }): NodeDto => ({ id, type, name: id, parentId: 's', px: 0, py: 0, props, editable: true, module: null, storeyId: 's' } as NodeDto);
+  beforeEach(() => {
+    const nodes = new Map([node('w1', 'IfcWall'), node('w2', 'IfcWall'), node('r1', 'IfcWall', { start: [0, 0], end: [1, 0], reference: true }), node('c1', 'IfcColumn', {})].map((n) => [n.id, n]));
+    useSession.setState({ nodes, relations: new Map() });
+  });
+  it('offers both for walls only', () => {
+    useUi.setState({ selected: ['w1', 'w2'] });
+    expect(wallDirectionItems().map((i) => i.label)).toEqual(['Flip', 'Reverse direction']);
+    useUi.setState({ selected: ['w1', 'c1'] });
+    expect(wallDirectionItems()).toEqual([]);
+    useUi.setState({ selected: ['r1'] });
+    expect(wallDirectionItems()).toEqual([]);
   });
 });

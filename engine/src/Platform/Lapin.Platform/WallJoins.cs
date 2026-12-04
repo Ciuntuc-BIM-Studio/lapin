@@ -50,7 +50,16 @@ public sealed record WallJoin(JoinKind Kind, JoinStyle Style, Vec2 Point, char R
 /// <param name="Style">Corners only: butt (one wall through) or mitre (both on the diagonal). A T and an in-line join are always butt.</param>
 /// <param name="Through">The wall (a or b) that only runs through: a T wherever the other ends on its run, even near its own end, where a free join would make a corner and shorten it (a flat's inner wall stopping in the building's wall, docs/plan-units.md). The other must end there.</param>
 /// <param name="Extend">An end any distance short of the joint is carried on to it, where the joint lies past that end (Join walls clicked on two walls that do not reach each other, forum topic 249); a joint on a wall's run is still on its run. In line, the gap between the tips may be any length.</param>
-public sealed record JoinOptions(double? Tolerance = null, char? Priority = null, JoinStyle Style = JoinStyle.Butt, char? Through = null, bool Extend = false);
+/// <param name="Capture">How each end is taken by a join (decision 1076): an end with a capture distance is at the joint only when its tip
+/// touches the other wall's body, or comes within that distance of it, along its own axis (Archicad's rule: walls join where they
+/// meet); an end without one (null, or no <paramref name="Capture"/> at all) is at the joint within <paramref name="Tolerance"/> of it, as before.</param>
+public sealed record JoinOptions(double? Tolerance = null, char? Priority = null, JoinStyle Style = JoinStyle.Butt, char? Through = null, bool Extend = false, JoinCapture? Capture = null);
+
+/// <summary>Each end's capture distance at a join, metres (decision 1076): wall a's start and end, wall b's; null: by the tolerance, as before.</summary>
+public sealed record JoinCapture(double? AStart, double? AEnd, double? BStart, double? BEnd)
+{
+    public bool Any => AStart != null || AEnd != null || BStart != null || BEnd != null;
+}
 
 /// <summary>A wall body's plan outline in its own frame (origin at Start, X along the axis, Y to the left): right-start, right-end, left-end, left-start.</summary>
 public sealed record WallOutline(Vec2[] Corners, bool Rectangular, double Length);
@@ -131,15 +140,36 @@ public static class WallJoins
         /// on this wall: at a tip (within the tolerance; the nearer one when
         /// both qualify), on the run between the tips, or nowhere (null).
         /// </summary>
-        public Connection? Reach(Vec2 x, double tolerance, bool extend = false)
+        public Connection? Reach(Vec2 x, double tolerance, bool extend = false, Laid? other = null, double? captureStart = null, double? captureEnd = null)
         {
             var toStart = (x - Wall.Start).Length;
             var toEnd = (x - Wall.End).Length;
-            if (Math.Min(toStart, toEnd) <= tolerance) return toStart <= toEnd ? Connection.AtStart : Connection.AtEnd;
+            if (other != null && (captureStart != null || captureEnd != null))
+            {
+                // Contact (decision 1076): a tip is at the joint when it lies in the other's body along this axis, or within its capture of it.
+                var (lo, hi) = other.Across(this);
+                bool Touches(double s, double? capture, double d) => capture is { } c ? s >= lo - c - Tiny && s <= hi + c + Tiny : d <= tolerance;
+                var atStart = Touches(0, captureStart, toStart);
+                var atEnd = Touches(Length, captureEnd, toEnd);
+                if (atStart && atEnd) return toStart <= toEnd ? Connection.AtStart : Connection.AtEnd;
+                if (atStart) return Connection.AtStart;
+                if (atEnd) return Connection.AtEnd;
+            }
+            else if (Math.Min(toStart, toEnd) <= tolerance) return toStart <= toEnd ? Connection.AtStart : Connection.AtEnd;
             var s = Vec2.Dot(x - Wall.Start, Along);
             if (s > 0 && s < Length) return Connection.AtPath;
             // Carried on: the end the joint lies past.
             return extend ? s <= 0 ? Connection.AtStart : Connection.AtEnd : null;
+        }
+
+        /// <summary>Where this wall's body lies along <paramref name="axis"/>'s axis: the stations its two faces cross it at, low then high.</summary>
+        public (double Lo, double Hi) Across(Laid axis)
+        {
+            var a = Face(Wall.YMin).Meet(axis.Axis);
+            var b = Face(Wall.YMax).Meet(axis.Axis);
+            if (a == null || b == null) return (double.PositiveInfinity, double.NegativeInfinity);
+            var (sa, sb) = (Vec2.Dot(a.Value - axis.Wall.Start, axis.Along), Vec2.Dot(b.Value - axis.Wall.Start, axis.Along));
+            return (Math.Min(sa, sb), Math.Max(sa, sb));
         }
 
         /// <summary>
@@ -218,8 +248,9 @@ public static class WallJoins
         if (parallel) return EndToEnd(la, lb, tolerance, options);
 
         var joint = la.Axis.Meet(lb.Axis)!.Value;
-        var onA = la.Reach(joint, tolerance, options.Extend);
-        var onB = lb.Reach(joint, tolerance, options.Extend);
+        var cap = options.Capture;
+        var onA = la.Reach(joint, tolerance, options.Extend, lb, cap?.AStart, cap?.AEnd);
+        var onB = lb.Reach(joint, tolerance, options.Extend, la, cap?.BStart, cap?.BEnd);
         if (options.Through is { } through)
         {
             static Connection? OnRun(Laid wall, Vec2 x) => Vec2.Dot(x - wall.Wall.Start, wall.Along) is var s && s >= -Tiny && s <= wall.Length + Tiny ? Connection.AtPath : null;
@@ -302,6 +333,11 @@ public static class WallJoins
         var reach = Math.Max(la.Length, lb.Length);
         if (Math.Abs(la.Lateral(tipB)) > Tiny + ParallelSin * reach)
             throw new CommandException("The walls are parallel but not in line: a join needs their axes to meet.");
+        // Contact (decision 1076): the facing tips within their capture distance of each other (the nearer one's, when both have one).
+        var cap = options.Capture;
+        double? capA = cap == null ? null : endA == Connection.AtStart ? cap.AStart : cap.AEnd;
+        double? capB = cap == null ? null : endB == Connection.AtStart ? cap.BStart : cap.BEnd;
+        if (capA != null || capB != null) tolerance = Math.Min(capA ?? tolerance, capB ?? tolerance);
         if ((space > tolerance && !options.Extend) || space < -tolerance)
             throw new CommandException($"The walls are in line but their ends are not within {tolerance:0.###} m of each other.");
 

@@ -27,9 +27,11 @@ export function bandsOf(layers: { thickness: number; core?: boolean }[], thickne
 export const mirrorBands = (bands: Band[]): Band[] => bands.map((b) => ({ ...b, from: -b.to, to: -b.from })).reverse();
 
 /** How far left of the axis the line clicked lies. */
-export function lineLeft(bands: Band[], line: WallLine, offset: number): number {
+export function lineLeft(bands: Band[], line: WallLine, offset: number, layer = 0): number {
   if (line === 'offset') return offset;
   if (line === 'core' || !bands.length) return 0;
+  // A layer's face (in-app report #210): face i is layer i's exterior side, the last one the last layer's interior side.
+  if (line === 'layer') return layer < bands.length ? bands[Math.max(0, layer)].from : bands[bands.length - 1].to;
   const core = bands.find((b) => b.core) ?? bands[0];
   const lo = Math.min(...bands.map((b) => b.from)), hi = Math.max(...bands.map((b) => b.to));
   switch (line) {
@@ -37,6 +39,7 @@ export function lineLeft(bands: Band[], line: WallLine, offset: number): number 
     case 'coreInterior': return core.to;
     case 'exterior': return lo;
     case 'interior': return hi;
+    default: return 0;
   }
 }
 

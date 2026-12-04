@@ -90,8 +90,8 @@ export function takeHotRemove(): boolean {
 }
 
 /** A drag let go: each mover goes to the point (its step, else its own move). */
-export async function dropGrips(members: Grip[], to: Vec2): Promise<unknown> {
+export async function dropGrips(members: Grip[], to: Vec2, mods?: { alt?: boolean }): Promise<unknown> {
   const withSteps = members.filter((g) => g.step);
   for (const g of members) if (!g.step && g.move) await g.move(to);
-  return runSteps(withSteps.map((g) => g.step!(to)));
+  return runSteps(withSteps.map((g) => g.step!(to, mods)));
 }

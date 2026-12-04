@@ -331,6 +331,17 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             : new JsonObject { ["problem"] = "The configuration is unreadable." });
 
         // The classification of doors and windows (forum topic 313, decision 943): categories, families and their codes, what applies to each.
+        // What a wall's end would join dropped at a point (decision 1076, the join target shown while it is dragged): {id, end: "start" | "end",
+        // x, y} → {wallId, name, kind (L, T, Butt, X), x, y} or null.
+        r.Query("joinTarget", (q, a) =>
+        {
+            if (q.Model.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Wall } wall || q.Services.Get<IPathElements>() is not { } paths) return null;
+            var end = (string?)a["end"] == "start" ? 0 : 1;
+            if (Json.Number(a["x"]) is not { } x || Json.Number(a["y"]) is not { } y) return null;
+            if (Joins.Target(q.Model, paths, wall, end, new Vec2(x, y)) is not { } t) return null;
+            return new JsonObject { ["wallId"] = t.Other.Id, ["name"] = t.Other.Name, ["kind"] = t.Kind.ToString(), ["x"] = Math.Round(t.Point.X, 9), ["y"] = Math.Round(t.Point.Y, 9) };
+        });
+
         r.Query("joineryTaxonomy", (q, a) => JoineryTaxonomy.Catalogue());
 
         // Every door and window type's classification, for the type manager's list and its filters (decision 943).
@@ -1602,7 +1613,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (floorGiven) OpeningSills.CheckWall(ctx.Model, ctx.Model.Get(wall.Id)!);
             var moveJoined = a["moveJoinedEnds"] is not JsonValue mj || !mj.TryGetValue<bool>(out var keep) || keep;
             if ((start - Walls.Start(wall)).Length > 1e-12 || (end - Walls.End(wall)).Length > 1e-12)
-                Joins.MoveEnds(ctx, Paths(ctx), ctx.Model.Get(wall.Id)!, start, end, moveJoined, a["detachJoinedEnds"] is JsonValue dj && dj.TryGetValue<bool>(out var detach) && detach);
+                // autoJoin false (a grip dragged with Alt, decision 1076): the ends go where they are put, nothing joined.
+                Joins.MoveEnds(ctx, Paths(ctx), ctx.Model.Get(wall.Id)!, start, end, moveJoined, a["detachJoinedEnds"] is JsonValue dj && dj.TryGetValue<bool>(out var detach) && detach,
+                    auto: a["autoJoin"] is not JsonValue aj || !aj.TryGetValue<bool>(out var autoJoin) || autoJoin);
             Openings.KeepPlaces(ctx, places);
             return null;
         });
@@ -1674,6 +1687,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setWallReference", "Reference line", (ctx, a) =>
         {
             WallReference.Set(ctx, Ids(a), WallReference.Parse(a["reference"]?.DeepClone() ?? new JsonObject { ["kind"] = a["kind"]?.DeepClone(), ["offset"] = a["offset"]?.DeepClone(), ["layer"] = a["layer"]?.DeepClone() }));
+            return null;
+        });
+
+        // Reverse direction (forum topic 366, decision 1075): {ids}; each wall's exterior and interior swap while its body stays where it
+        // is (its start and end change places, its layers mirrored across its body, its axis set across to its core): WallReverse.
+        r.Command("reverseWall", "Reverse direction", (ctx, a) =>
+        {
+            WallReverse.Reverse(ctx, Paths(ctx), Ids(a));
             return null;
         });
 

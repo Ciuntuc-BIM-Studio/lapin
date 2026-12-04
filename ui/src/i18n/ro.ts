@@ -8613,6 +8613,21 @@ export const RO: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Piesă adăugată la proiect. Editorul de piese îi deschide schițele și parametrii.",
   "Opens the part in the Parts editor": "Deschide piesa în editorul de piese",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Alege o piesă sau pornește una nouă. O piesă se editează în editorul de piese: schițele, corpurile, pașii, parametrii și elementele pe care le conține. Obiectele unei piese se așază din Studio → Piesă și își iau propriile valori.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Inversează direcția",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Schimbă între ele exteriorul și interiorul peretelui: fețele lui rămân pe loc și direcția i se întoarce. Întoarce îl oglindește față de axă.",
+  "Join capture distance…": "Distanța de prindere a îmbinărilor…",
+  "Join capture distance": "Distanța de prindere a îmbinărilor",
+  "An end joins a wall it touches or comes within": "Un capăt se îmbină cu un perete pe care îl atinge sau de care se apropie la",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Proiectul acesta îmbină un capăt aflat la cel mult de două ori grosimea peretelui mai gros de un colț, ca proiectele făcute înainte. O distanță dată aici îmbină capetele doar unde ating un perete sau ajung atât de aproape.",
+  "Joins here: corner": "Se îmbină aici: colț",
+  "Joins here: T": "Se îmbină aici: T",
+  "Joins here: in line": "Se îmbină aici: în prelungire",
+  "Joins here: crossing": "Se îmbină aici: încrucișare",
+  "Alt: no join": "Alt: fără îmbinare",
+  "Corner: drag it, both walls follow": "Colț: trage-l, ambii pereți urmează",
+  "Layer face": "Fața de strat",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linia pe care dai clic: axul miezului (axa), o față a miezului, o față a finisajului, o față dintre două straturi sau un decalaj față de axul miezului; exteriorul e dreapta peretelui în sensul desenării",
 };
 
 /** Phrases with a number or a name in them. */

@@ -14787,6 +14787,21 @@ export const SV: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Delen har lagts till i projektet. Deleditorn öppnar dess skisser och parametrar.",
   "Opens the part in the Parts editor": "Öppnar delen i Deleditorn",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Välj en del eller starta en ny. En del redigeras i Deleditorn: dess skisser, kroppar, steg, parametrar och de element den innehåller. Objekt av en del placeras från Studio → Del och får sina egna värden.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Vänd riktning",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Byt väggens utsida och insida: dess ytor stannar där de är och dess riktning vänds. Vänd (Flip) speglar den i stället kring axeln.",
+  "Join capture distance…": "Fångavstånd för anslutningar…",
+  "Join capture distance": "Fångavstånd för anslutningar",
+  "An end joins a wall it touches or comes within": "En ände ansluts till en vägg den rör vid eller kommer närmare än",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Detta projekt ansluter en ände inom två gånger den tjockare väggens tjocklek från ett hörn, som tidigare projekt. Ett avstånd som anges här ansluter ändar bara där de rör en vägg eller kommer så nära.",
+  "Joins here: corner": "Ansluts här: hörn",
+  "Joins here: T": "Ansluts här: T",
+  "Joins here: in line": "Ansluts här: i linje",
+  "Joins here: crossing": "Ansluts här: korsning",
+  "Alt: no join": "Alt: ingen anslutning",
+  "Corner: drag it, both walls follow": "Hörn: dra det, båda väggarna följer med",
+  "Layer face": "Skiktyta",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linjen du klickar på: kärnans mitt (axeln), en kärnyta, en ytskiktsyta, en yta mellan två skikt eller en förskjutning från kärnans mitt; utsidan är väggens högra sida i ritriktningen",
 };
 
 /** Phrases with a number or a name in them. */

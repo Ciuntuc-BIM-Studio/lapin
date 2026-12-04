@@ -18,5 +18,5 @@ export function newWallSection(): { bands: Band[]; left: number } {
   // Mirrored by Space on the core's centre (forum topic 238): the exterior to the left.
   const laid = bandsOf(type ? typeLayers(s, type.id) : []);
   const bands = drawsFlipped(prefs) ? mirrorBands(laid) : laid;
-  return { bands, left: lineLeft(bands, line, lineOffset) };
+  return { bands, left: lineLeft(bands, line, lineOffset, prefs.lineLayer) };
 }

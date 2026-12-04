@@ -4,7 +4,7 @@
  * own, report #107), and Flip.
  */
 
-import { FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
+import { ArrowRightLeft, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
 import { execute, useSession } from '../../engine/session';
 import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
@@ -22,6 +22,7 @@ import { WallTaperFields } from './WallTaperFields';
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
 
+const REVERSE_TIP = 'Swap the wall\'s exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.';
 const THICKNESS_TIP = 'The wall\'s thickness comes from its type\'s layers. Type a new one and the selected walls take the type with the same build-up and that thickness (the core resized, the finishes kept): the project\'s, or a new one named after their type, e.g. Partition wall 150mm.';
 
 /** A straight wall's end moved along its axis so the wall is `length` long. */
@@ -110,6 +111,10 @@ export function WallLayers({ node }: { node: NodeDto }) {
         <span className="row" style={{ gap: 6 }}>
           <button type="button" className="btn" title="Swap the wall's faces (its ends stay)" onClick={() => void execute('architecture.flipWall', { ids: sameKind(node) })}>
             <FlipHorizontal2 size={14} />Flip
+          </button>
+          {/* Forum topic 366 (decision 1075): exterior and interior swapped, the wall staying where it is (AutoCAD Architecture's Wall Reverse). */}
+          <button type="button" className="btn" data-action="wall-reverse" title={REVERSE_TIP} onClick={() => void execute('architecture.reverseWall', { ids: sameKind(node) })}>
+            <ArrowRightLeft size={14} />Reverse direction
           </button>
           {!node.props.arc && <button type="button" className="btn" data-action="wall-profile" title="Its top drawn in elevation: a gable, a slope, steps (decision 372)" onClick={() => void openWallProfile(node.id)}>
             <Mountain size={14} />Profile…

@@ -127,6 +127,21 @@ export function wallFromSolidsItems(): MenuItem[] {
   return tool?.run ? [{ label: 'Make a layered wall…', onSelect: () => tool.run!() }] : [];
 }
 
+/**
+ * Flip and Reverse direction on selected walls (forum topic 366, decision 1075): Flip mirrors each across its axis, Reverse direction
+ * swaps its exterior and interior while it stays where it is. Offered when every element selected is a wall drawn along an axis.
+ */
+export function wallDirectionItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  const walls = selected.filter((id) => { const n = nodes.get(id); return n?.type === 'IfcWall' && n.editable && !n.props.reference && !n.props.operation && Array.isArray(n.props.start); });
+  if (!walls.length || walls.length !== selected.length) return [];
+  return [
+    { label: 'Flip', onSelect: () => void execute('architecture.flipWall', { ids: walls }) },
+    { label: 'Reverse direction', onSelect: () => void execute('architecture.reverseWall', { ids: walls }) },
+  ];
+}
+
 /** Scale to a known distance… on a selected image or an imported PDF's group (forum 143), when the product has the tool. */
 export function scaleImageItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -189,7 +204,7 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...explodeRoofItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...explodeRoofItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /** The 3D view's temporary Hide and Isolate (HH, HI) for the selection, and Show all (HR) while something is hidden. */

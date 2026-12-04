@@ -76,6 +76,60 @@ public static class Joins
         attrs[AutoKey] = new JsonObject { ["start"] = start ?? AutoAt(e, 0), ["end"] = end ?? AutoAt(e, 1) };
     }
 
+    /// <summary>
+    /// How near an end must come to another element to be taken by a join (forum topic 366, point 2; decision 1076). On the project,
+    /// a distance in metres: an end joins another element where its axis tip touches that element's body, or comes within the
+    /// distance of it, along its own axis (walls join where they meet, as in Archicad: a wall run 10 cm past another's face stays
+    /// there, the other stopping on it). A new project starts with <see cref="NewProjectCapture"/>; a project made before has none
+    /// and keeps the rule it was drawn with, an end taken within twice the thicker element's thickness of where the axes cross
+    /// (up to 0.70 m for a 35 cm wall). On a path element, <c>{start?, end?}</c>: its own distance at that end, over the project's.
+    /// </summary>
+    public const string CaptureKey = "joinCapture";
+
+    /// <summary>A new project's capture distance, metres: an end drawn a click short of a face still joins it, one drawn past it by more stays there.</summary>
+    public const double NewProjectCapture = 0.02;
+
+    /// <summary>The longest capture distance taken, metres.</summary>
+    public const double MaxCapture = 1.0;
+
+    /// <summary>A new project starts with <see cref="NewProjectCapture"/>, written on it, so it keeps it whatever a later default.</summary>
+    public sealed class NewProject : INewProject
+    {
+        public void Start(JsonObject projectAttrs) => projectAttrs[CaptureKey] = NewProjectCapture;
+    }
+
+    /// <summary>The project's capture distance; null: none set (a project made before, an end taken within twice the thicker's thickness).</summary>
+    public static double? ProjectCapture(IModelView m) => Spatial.Project(m)?.Attrs[CaptureKey] is JsonValue v && v.TryGetValue<double>(out var d) && double.IsFinite(d) && d >= 0 ? d : null;
+
+    /// <summary>The element's own capture distance at an end (0 start, 1 end); null: the project's.</summary>
+    public static double? OwnCapture(Entity e, int end) =>
+        e.Attrs[CaptureKey] is JsonObject o && o[end == 0 ? "start" : "end"] is JsonValue v && v.TryGetValue<double>(out var d) && double.IsFinite(d) && d >= 0 ? d : null;
+
+    /// <summary>The capture distance an end joins by: its own, else the project's; null: by twice the thicker's thickness, as before.</summary>
+    public static double? CaptureAt(IModelView m, Entity e, int end) => OwnCapture(e, end) ?? ProjectCapture(m);
+
+    /// <summary>Both elements' ends' capture distances for a join between them (null when none has one: the rule of before).</summary>
+    public static JoinCapture? CaptureOf(IModelView m, Entity a, Entity b)
+    {
+        var p = ProjectCapture(m);
+        var c = new JoinCapture(OwnCapture(a, 0) ?? p, OwnCapture(a, 1) ?? p, OwnCapture(b, 0) ?? p, OwnCapture(b, 1) ?? p);
+        return c.Any ? c : null;
+    }
+
+    /// <summary>Sets (a number) or clears (null) an element's own capture distance at each end given; what is not given stays.</summary>
+    public static void SetCapture(JsonObject attrs, Entity e, JsonNode? start, JsonNode? end, bool startGiven, bool endGiven)
+    {
+        double? Read(JsonNode? n) => n == null ? null : Json.Number(n) is { } d && double.IsFinite(d) && d >= 0 && d <= MaxCapture ? d
+            : throw new CommandException($"A capture distance is a length from 0 to {MaxCapture:0.##} m.");
+        var s = startGiven ? Read(start) : OwnCapture(e, 0);
+        var t = endGiven ? Read(end) : OwnCapture(e, 1);
+        if (s == null && t == null) { attrs.Remove(CaptureKey); return; }
+        var o = new JsonObject();
+        if (s != null) o["start"] = s;
+        if (t != null) o["end"] = t;
+        attrs[CaptureKey] = o;
+    }
+
     static JoinWall Frame(IPathElements paths, IModelView m, Entity e) =>
         paths.FrameOf(e, m) ?? throw new CommandException($"„{e.Name}” cannot be joined as it is.");
 
@@ -96,7 +150,7 @@ public static class Joins
         var fb = frameFor?.Invoke(b) ?? paths.FrameOf(b, m);
         if (fa == null || fb == null) { problem = "A joined element has no body to join."; return null; }
         (fa, fb) = Tangents(a, b, r, fa, fb);
-        try { return WallJoins.Compute(fa, fb, new JoinOptions(Priority: 'a', Style: StyleOf(r), Through: Stops(r) ? 'a' : null)); }
+        try { return WallJoins.Compute(fa, fb, new JoinOptions(Priority: 'a', Style: StyleOf(r), Through: Stops(r) ? 'a' : null, Capture: CaptureOf(m, a, b))); }
         catch (CommandException ex) { problem = ex.Message; return null; }
     }
 
@@ -351,7 +405,7 @@ public static class Joins
         var (fa, fb) = Tangents(a, b, existing, Frame(paths, edit.Model, a), Frame(paths, edit.Model, b));
         var join = WallJoins.Compute(fa, fb, new JoinOptions(Priority: priority, Style: style ?? (existing != null ? StyleOf(existing) : JoinStyle.Mitre), Through: through,
             // Carried on along a straight axis only: an arc's frame is only a tangent.
-            Extend: extend && !PathCurve.Of(a).IsArc && !PathCurve.Of(b).IsArc));
+            Extend: extend && !PathCurve.Of(a).IsArc && !PathCurve.Of(b).IsArc, Capture: CaptureOf(edit.Model, a, b)));
         // A crossing is worked out on straight axes: an arc's frame is only a tangent, which says nothing of where it crosses.
         if (join.Kind == JoinKind.X && (PathCurve.Of(a).IsArc || PathCurve.Of(b).IsArc))
             throw new CommandException("A curved element is not joined where it crosses another: split it there.");
@@ -404,7 +458,7 @@ public static class Joins
         {
             if (paths.FrameOf(wall, m) is not { } fw) continue;
             WallJoin trial;
-            try { trial = WallJoins.Compute(fw, fe, new JoinOptions(Through: 'a')); }
+            try { trial = WallJoins.Compute(fw, fe, new JoinOptions(Through: 'a', Capture: CaptureOf(m, wall, e))); }
             catch (CommandException) { continue; }
             if (trial.B.Connection != (end == 0 ? Connection.AtStart : Connection.AtEnd)) continue;
             Join(edit, paths, wall, e, JoinStyle.Butt, stop: true);
@@ -475,7 +529,7 @@ public static class Joins
                 var current = m.Get(other.Id)!;
                 if (Pair(paths, m, e, current) is not (var fe, var fo)) continue;
                 WallJoin trial;
-                try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Style: style)); }
+                try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Style: style, Capture: CaptureOf(m, e, current))); }
                 catch (CommandException) { continue; }
                 if (trial.A.Connection != (end == 0 ? Connection.AtStart : Connection.AtEnd)) continue;
                 // An end already joined there: a node of three or more when the two ends are at the same point (each cut as a
@@ -507,7 +561,7 @@ public static class Joins
             e = m.Get(id)!;
             if (Pair(paths, m, e, current) is not (var fe, var fo)) continue;
             WallJoin trial;
-            try { trial = WallJoins.Compute(fe, fo); }
+            try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Capture: CaptureOf(m, e, current))); }
             catch (CommandException) { continue; }
             if (trial.Kind != JoinKind.T || trial.A.Connection != Connection.AtPath) continue;
             var theirEnd = trial.B.Connection == Connection.AtStart ? 0 : 1;
@@ -532,7 +586,7 @@ public static class Joins
             if (PathCurve.Of(e).IsArc || PathCurve.Of(current).IsArc || !AutoAny(current)) continue;
             if (Pair(paths, m, current, e) is not (var fo, var fe)) continue;
             WallJoin trial;
-            try { trial = WallJoins.Compute(fo, fe); }
+            try { trial = WallJoins.Compute(fo, fe, new JoinOptions(Capture: CaptureOf(m, current, e))); }
             catch (CommandException) { continue; }
             if (trial.Kind != JoinKind.X) continue;
             Join(edit, paths, current, e);
@@ -567,7 +621,9 @@ public static class Joins
     /// one that no longer holds goes, and the moved free ends join what they
     /// now meet.
     /// </summary>
-    public static void MoveEnds(IEdit edit, IPathElements paths, Entity e, Vec2 start, Vec2 end, bool moveJoinedEnds = true, bool detach = false)
+    /// <param name="auto">False (a grip dragged with Alt, decision 1076; a wall reversed): the moved ends go where they are put, nothing new is
+    /// joined, and a join at a moved end that would take it elsewhere goes.</param>
+    public static void MoveEnds(IEdit edit, IPathElements paths, Entity e, Vec2 start, Vec2 end, bool moveJoinedEnds = true, bool detach = false, bool auto = true)
     {
         if ((end - start).Length < 1e-3) throw new CommandException("An element needs two different points: it would have no length.");
         var m = edit.Model;
@@ -601,8 +657,55 @@ public static class Joins
         next["start"] = new JsonArray(start.X, start.Y);
         next["end"] = new JsonArray(end.X, end.Y);
         edit.Replace(current.With(attrs: next));
+        if (!auto)
+        {
+            // Put where they are dropped: a join at a moved end that would bring it elsewhere goes.
+            var movedEnd = new[] { (start - oldStart).Length > 1e-12, (end - oldEnd).Length > 1e-12 };
+            foreach (var r in Of(m, e.Id).ToList())
+            {
+                var mine = (string?)r.Attrs?[r.Relating == e.Id ? "relatingConnection" : "relatedConnection"];
+                var i = mine switch { "ATSTART" => 0, "ATEND" => 1, _ => -1 };
+                if (i < 0 || !movedEnd[i]) continue;
+                var join = Compute(m, r, paths, out _);
+                var side = join == null ? null : r.Relating == e.Id ? join.A : join.B;
+                var tip = side == null ? (Vec2?)null : i == 0 ? side.Wall.Start : side.Wall.End;
+                var wanted = i == 0 ? start : end;
+                if (tip == null || (tip.Value - wanted).Length > 1e-6) edit.RemoveRelation(r.Id);
+            }
+        }
         Refresh(edit, paths, moved);
-        foreach (var id in moved) Auto(edit, paths, id);
+        if (auto) foreach (var id in moved) Auto(edit, paths, id);
+    }
+
+    /// <summary>
+    /// What an element's end would join if it were put at <paramref name="at"/> (the join target shown while an end is dragged,
+    /// decision 1076): the nearest element it would be joined to automatically there, the kind of join and the joint; null when
+    /// none (or the end does not join automatically). Nothing changes in the model.
+    /// </summary>
+    public static (Entity Other, JoinKind Kind, Vec2 Point)? Target(IModelView m, IPathElements paths, Entity e, int end, Vec2 at)
+    {
+        if (!paths.IsPath(e.Class) || !AutoAt(e, end) || !Materials.Joins(m, e)) return null;
+        var attrs = e.CloneAttrs();
+        attrs[end == 0 ? "start" : "end"] = new JsonArray(at.X, at.Y);
+        var moved = e.With(attrs: attrs);
+        if ((End(moved) - Start(moved)).Length < 1e-3) return null;
+        var storey = Spatial.StoreyOf(m, e.Id);
+        var others = (storey == null ? m.OfClass(e.Class) : m.RelatedOf(storey.Id, IfcClass.RelContainedInSpatialStructure))
+            .Where(o => o.Class == e.Class && o.Id != e.Id && o.Attrs["start"] is JsonArray && o.Attrs["end"] is JsonArray && Materials.Joins(m, o));
+        // The element joined at this end now stays a candidate: dragged, its join is worked out again.
+        foreach (var other in others.OrderBy(o => DistanceTo(o, at)).Take(24))
+        {
+            if (paths.FrameOf(moved, m) is not { } fe || paths.FrameOf(other, m) is not { } fo) continue;
+            (fe, fo) = Tangents(moved, other, null, fe, fo);
+            WallJoin trial;
+            try { trial = WallJoins.Compute(fe, fo, new JoinOptions(Capture: CaptureOf(m, moved, other))); }
+            catch (CommandException) { continue; }
+            if (trial.A.Connection != (end == 0 ? Connection.AtStart : Connection.AtEnd)) continue;
+            var theirs = trial.B.Connection == Connection.AtStart ? 0 : 1;
+            if (trial.B.Connection != Connection.AtPath && !AutoAt(other, theirs)) continue;
+            return (other, trial.Kind, trial.Point);
+        }
+        return null;
     }
 
     /// <summary>Works out these elements' joins again: still meeting, they are rewritten (axes to the crossing); not, they go.</summary>

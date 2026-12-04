@@ -8621,6 +8621,21 @@ export const FR: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Pièce ajoutée au projet. L’éditeur de pièces ouvre ses esquisses et paramètres.",
   "Opens the part in the Parts editor": "Ouvre la pièce dans l’éditeur de pièces",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Choisissez une pièce ou démarrez-en une nouvelle. Une pièce se modifie dans l’éditeur de pièces : ses esquisses, corps, étapes, paramètres et les éléments qu’elle contient. Les objets d’une pièce se placent depuis Studio → Pièce et prennent leurs propres valeurs.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Inverser le sens",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Échange l'extérieur et l'intérieur du mur : ses faces restent en place et son sens s'inverse. Retourner le symétrise par rapport à son axe.",
+  "Join capture distance…": "Distance de capture des jonctions…",
+  "Join capture distance": "Distance de capture des jonctions",
+  "An end joins a wall it touches or comes within": "Une extrémité se joint à un mur qu'elle touche ou dont elle s'approche à moins de",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Ce projet joint une extrémité à moins de deux fois l'épaisseur du mur le plus épais d'un angle, comme les projets antérieurs. Une distance fixée ici ne joint les extrémités que là où elles touchent un mur ou s'en approchent autant.",
+  "Joins here: corner": "Jonction ici : angle",
+  "Joins here: T": "Jonction ici : T",
+  "Joins here: in line": "Jonction ici : dans l'alignement",
+  "Joins here: crossing": "Jonction ici : croisement",
+  "Alt: no join": "Alt : pas de jonction",
+  "Corner: drag it, both walls follow": "Angle : faites-le glisser, les deux murs suivent",
+  "Layer face": "Face de couche",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "La ligne sur laquelle vous cliquez : le centre du noyau (l'axe), une face du noyau, une face de finition, une face entre deux couches ou un décalage par rapport au centre du noyau ; l'extérieur est à droite du mur dans le sens du tracé",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -8712,6 +8712,21 @@ export const LO: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "ເພີ່ມຊິ້ນສ່ວນເຂົ້າໂຄງການແລ້ວ. ຕົວແກ້ໄຂຊິ້ນສ່ວນຈະເປີດຮ່າງ ແລະ ພາລາມິເຕີຂອງມັນ.",
   "Opens the part in the Parts editor": "ເປີດຊິ້ນສ່ວນໃນຕົວແກ້ໄຂຊິ້ນສ່ວນ",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "ເລືອກຊິ້ນສ່ວນ ຫຼື ເລີ່ມອັນໃໝ່. ຊິ້ນສ່ວນຖືກແກ້ໄຂໃນຕົວແກ້ໄຂຊິ້ນສ່ວນ: ຮ່າງ, ຮູບຊົງ, ຂັ້ນຕອນ, ພາລາມິເຕີ ແລະ ອົງປະກອບທີ່ມັນບັນຈຸ. ວັດຖຸຂອງຊິ້ນສ່ວນຖືກວາງຈາກ Studio → ຊິ້ນສ່ວນ ແລະ ໃຊ້ຄ່າຂອງຕົນເອງ.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "ປີ້ນທິດທາງ",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "ສະຫຼັບດ້ານນອກ ແລະ ດ້ານໃນຂອງຝາ: ໜ້າຂອງມັນຢູ່ບ່ອນເດີມ ແລະ ທິດທາງຂອງມັນປີ້ນກັບ. ພິກດ້ານ ຈະສະທ້ອນມັນຕາມແກນແທນ.",
+  "Join capture distance…": "ໄລຍະຈັບການຕໍ່…",
+  "Join capture distance": "ໄລຍະຈັບການຕໍ່",
+  "An end joins a wall it touches or comes within": "ປາຍໜຶ່ງຕໍ່ກັບຝາທີ່ມັນແຕະ ຫຼື ເຂົ້າໃກ້ພາຍໃນ",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "ໂຄງການນີ້ຕໍ່ປາຍທີ່ຢູ່ພາຍໃນສອງເທົ່າຂອງຄວາມໜາຝາທີ່ໜາກວ່າຈາກມຸມ ຄືກັບໂຄງການກ່ອນໆ. ໄລຍະທີ່ຕັ້ງຢູ່ນີ້ຈະຕໍ່ປາຍສະເພາະບ່ອນທີ່ແຕະຝາ ຫຼື ເຂົ້າໃກ້ເທົ່ານັ້ນ.",
+  "Joins here: corner": "ຕໍ່ຢູ່ນີ້: ມຸມ",
+  "Joins here: T": "ຕໍ່ຢູ່ນີ້: T",
+  "Joins here: in line": "ຕໍ່ຢູ່ນີ້: ຕໍ່ແຖວ",
+  "Joins here: crossing": "ຕໍ່ຢູ່ນີ້: ຕັດກັນ",
+  "Alt: no join": "Alt: ບໍ່ຕໍ່",
+  "Corner: drag it, both walls follow": "ມຸມ: ລາກມັນ, ຝາທັງສອງຕາມໄປ",
+  "Layer face": "ໜ້າຊັ້ນ",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "ເສັ້ນທີ່ທ່ານຄລິກ: ກາງແກນຫຼັກ (ແກນ), ໜ້າຂອງແກນຫຼັກ, ໜ້າຜິວສຳເລັດ, ໜ້າລະຫວ່າງສອງຊັ້ນ ຫຼື ໄລຍະຫ່າງຈາກກາງແກນຫຼັກ; ດ້ານນອກແມ່ນເບື້ອງຂວາຂອງຝາຕາມທິດທີ່ແຕ້ມ",
 };
 
 /** Phrases with a number or a name in them. */

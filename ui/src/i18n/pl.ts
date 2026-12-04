@@ -8659,6 +8659,21 @@ export const PL: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Część dodana do projektu. Edytor części otwiera jej szkice i parametry.",
   "Opens the part in the Parts editor": "Otwiera część w edytorze części",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Wybierz część lub zacznij nową. Część edytuje się w edytorze części: jej szkice, bryły, kroki, parametry i elementy, które zawiera. Obiekty części umieszcza się z Studio → Część i mają własne wartości.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Odwróć kierunek",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Zamienia stronę zewnętrzną i wewnętrzną ściany: jej lica zostają na miejscu, a jej kierunek się odwraca. Odbij zamiast tego odbija ją względem osi.",
+  "Join capture distance…": "Odległość przyciągania połączeń…",
+  "Join capture distance": "Odległość przyciągania połączeń",
+  "An end joins a wall it touches or comes within": "Koniec łączy się ze ścianą, której dotyka lub do której zbliża się na",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Ten projekt łączy koniec w odległości do dwóch grubości grubszej ściany od narożnika, jak wcześniejsze projekty. Ustawiona tu odległość łączy końce tylko tam, gdzie dotykają ściany lub zbliżają się tak blisko.",
+  "Joins here: corner": "Łączy się tu: narożnik",
+  "Joins here: T": "Łączy się tu: T",
+  "Joins here: in line": "Łączy się tu: w linii",
+  "Joins here: crossing": "Łączy się tu: skrzyżowanie",
+  "Alt: no join": "Alt: bez połączenia",
+  "Corner: drag it, both walls follow": "Narożnik: przeciągnij, obie ściany podążają",
+  "Layer face": "Lico warstwy",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linia, którą klikasz: środek rdzenia (oś), lico rdzenia, lico wykończenia, lico między dwiema warstwami lub odsunięcie od środka rdzenia; strona zewnętrzna to prawa strona ściany w kierunku rysowania",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

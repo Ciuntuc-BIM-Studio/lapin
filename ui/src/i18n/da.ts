@@ -8654,6 +8654,21 @@ export const DA: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Del føjet til projektet. Deleditoren åbner dens skitser og parametre.",
   "Opens the part in the Parts editor": "Åbner delen i Deleditoren",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Vælg en del, eller start en ny. En del redigeres i Deleditoren: dens skitser, legemer, trin, parametre og de elementer, den rummer. Objekter af en del placeres fra Studio → Del og får deres egne værdier.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Vend retning",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Byt væggens yder- og inderside: dens flader bliver, hvor de er, og dens retning vendes. Vend spejler den i stedet om dens akse.",
+  "Join capture distance…": "Fangafstand for samlinger…",
+  "Join capture distance": "Fangafstand for samlinger",
+  "An end joins a wall it touches or comes within": "En ende samles med en væg, den rører ved eller kommer nærmere end",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Dette projekt samler en ende inden for to gange den tykkeste vægs tykkelse fra et hjørne, som tidligere projekter. En afstand sat her samler kun ender, hvor de rører en væg eller kommer så tæt på.",
+  "Joins here: corner": "Samles her: hjørne",
+  "Joins here: T": "Samles her: T",
+  "Joins here: in line": "Samles her: i forlængelse",
+  "Joins here: crossing": "Samles her: kryds",
+  "Alt: no join": "Alt: ingen samling",
+  "Corner: drag it, both walls follow": "Hjørne: træk det, begge vægge følger med",
+  "Layer face": "Lagflade",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Linjen du klikker på: kernens midte (aksen), en kerneflade, en overfladeflade, en flade mellem to lag eller en forskydning fra kernens midte; ydersiden er væggens højre side i tegneretningen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -14787,6 +14787,21 @@ export const TH: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "เพิ่มชิ้นส่วนเข้าโครงการแล้ว. ตัวแก้ไขชิ้นส่วนจะเปิดสเก็ตช์และพารามิเตอร์ของมัน.",
   "Opens the part in the Parts editor": "เปิดชิ้นส่วนในตัวแก้ไขชิ้นส่วน",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "เลือกชิ้นส่วน หรือเริ่มอันใหม่. ชิ้นส่วนแก้ไขในตัวแก้ไขชิ้นส่วน: สเก็ตช์ ตัวทรง ขั้นตอน พารามิเตอร์ และองค์ประกอบที่มันบรรจุ. วัตถุของชิ้นส่วนวางจาก Studio → ชิ้นส่วน และใช้ค่าของตัวเอง.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "กลับทิศทาง",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "สลับด้านนอกและด้านในของผนัง: ผิวผนังอยู่ที่เดิมและทิศทางกลับด้าน การพลิกจะสะท้อนผนังตามแกนแทน.",
+  "Join capture distance…": "ระยะจับการเชื่อมต่อ…",
+  "Join capture distance": "ระยะจับการเชื่อมต่อ",
+  "An end joins a wall it touches or comes within": "ปลายจะเชื่อมกับผนังที่สัมผัสหรือเข้าใกล้ภายใน",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "โครงการนี้เชื่อมปลายที่อยู่ภายในสองเท่าของความหนาผนังที่หนากว่าจากมุม เหมือนโครงการก่อนหน้า ระยะที่ตั้งไว้ที่นี่จะเชื่อมปลายเฉพาะที่สัมผัสผนังหรือเข้าใกล้เท่านั้น.",
+  "Joins here: corner": "เชื่อมที่นี่: มุม",
+  "Joins here: T": "เชื่อมที่นี่: T",
+  "Joins here: in line": "เชื่อมที่นี่: ต่อแนว",
+  "Joins here: crossing": "เชื่อมที่นี่: ตัดกัน",
+  "Alt: no join": "Alt: ไม่เชื่อม",
+  "Corner: drag it, both walls follow": "มุม: ลากได้ ผนังทั้งสองตามไป",
+  "Layer face": "ผิวชั้น",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "เส้นที่คุณคลิก: กึ่งกลางแกน (แกนผนัง) ผิวของแกน ผิววัสดุตกแต่ง ผิวระหว่างสองชั้น หรือระยะเยื้องจากกึ่งกลางแกน ด้านนอกคือด้านขวาของผนังตามทิศที่วาด",
 };
 
 /** Phrases with a number or a name in them. */

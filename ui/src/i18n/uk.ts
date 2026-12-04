@@ -14765,6 +14765,21 @@ export const UK: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Деталь додано до проєкту. Редактор деталей відкриває її ескізи та параметри.",
   "Opens the part in the Parts editor": "Відкриває деталь у редакторі деталей",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Виберіть деталь або почніть нову. Деталь редагується в редакторі деталей: її ескізи, тіла, кроки, параметри та елементи, які вона містить. Об’єкти деталі розміщуються з Studio → Деталь і отримують власні значення.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Обернути напрямок",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Міняє місцями зовнішній і внутрішній боки стіни: її грані лишаються на місці, а напрямок змінюється на протилежний. «Віддзеркалити» віддзеркалює її відносно осі.",
+  "Join capture distance…": "Відстань захоплення з'єднань…",
+  "Join capture distance": "Відстань захоплення з'єднань",
+  "An end joins a wall it touches or comes within": "Кінець з'єднується зі стіною, якої торкається або до якої підходить ближче ніж на",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Цей проєкт з'єднує кінець у межах подвійної товщини товщої стіни від кута, як попередні проєкти. Задана тут відстань з'єднує кінці лише там, де вони торкаються стіни або підходять так близько.",
+  "Joins here: corner": "З'єднання тут: кут",
+  "Joins here: T": "З'єднання тут: T",
+  "Joins here: in line": "З'єднання тут: в одну лінію",
+  "Joins here: crossing": "З'єднання тут: перетин",
+  "Alt: no join": "Alt: без з'єднання",
+  "Corner: drag it, both walls follow": "Кут: перетягніть, обидві стіни слідують",
+  "Layer face": "Грань шару",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Лінія, по якій ви клацаєте: центр осердя (вісь), грань осердя, грань оздоблення, грань між двома шарами або зміщення від центру осердя; зовнішній бік — праворуч від стіни за напрямком креслення",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

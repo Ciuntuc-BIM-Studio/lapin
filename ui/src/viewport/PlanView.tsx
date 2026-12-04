@@ -71,6 +71,7 @@ import { setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { snapShapes, useCadCanvas, type Aimed } from './cad/aim';
 import { WALL_CLASSES, elementCenters, elementCurves, gridAxisShapes, wallAxes, wallAxisPoints } from './cad/elementSnaps';
+import { cornerSnapLines } from './wallCorners';
 import { clearShown, hiddenInDrawing, publishShown, shownItems, shownWholeOf } from './cad/shown';
 import { CommandLine } from './cad/CommandLine';
 import './cad/ucs';
@@ -86,7 +87,7 @@ import { actualScale, boundsOf, coreBounds, framing, middleDouble, popHistory, p
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
-import { arcFromCenterStartEnd, arcLength, arcOf, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
+import { arcFromCenterStartEnd, arcLength, arcOf, arcShape, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
 import { PICKED, arrivingDir, circleOutline, ellipseOutline, loopOf, pickOutline, rectangleOutline, rotatedRectangleOutline, rotatedWidth, tangentRise, useOutlineShape } from './outlineShape';
 import { useLang } from '../i18n';
 import { others, reportPresence, useShare } from '../engine/share';
@@ -268,7 +269,9 @@ export function PlanView() {
     const ends = wallAxisPoints([r], nodes);
     return own.filter((q) => !ends.some((e) => Math.hypot(e.x - q.x, e.y - q.y) < 1e-9));
   }), [snapItems, wallAxisOn, nodes]);
-  const snapWallAxes = useMemo(() => wallAxes(snapItems, nodes), [snapItems, nodes]);
+  // And each wall's reference line carried on to the corner it makes with the wall joined to it (forum topic 366, decision 1077).
+  const snapWallAxes = useMemo(() => [...wallAxes(snapItems, nodes),
+    ...cornerSnapLines(nodes, relations, new Set(snapItems.map((r) => r.nodeId))).map((l) => arcShape({ a: l.a, b: l.b, rise: 0 }))], [snapItems, nodes, relations]);
   // The shown grid's axes (an IfcGrid's `axes`, each a line): the Grid axis snap and "Grid only" take them.
   const snapGridAxes = useMemo(() => snapItems.flatMap((r) => (nodes.get(r.nodeId)?.type === 'IfcGrid' ? gridAxisShapes(nodes.get(r.nodeId)?.props.axes) : [])), [snapItems, nodes]);
   const snapCurves = useMemo(() => elementCurves(snapItems, nodes), [snapItems, nodes]);

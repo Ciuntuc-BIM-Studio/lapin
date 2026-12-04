@@ -27,6 +27,14 @@ describe('the line a wall is drawn on, and Space (decision 692)', () => {
     expect(at('offset', 0.3)).toBe(0.3);
   });
 
+  it('finds a layer face counted from the exterior, and tells the engine which (in-app report #210)', () => {
+    const b = bandsOf(layers);
+    const face = (i: number) => Math.round(lineLeft(b, 'layer', 0, i) * 1e6) / 1e6;
+    expect([0, 1, 2, 3].map(face)).toEqual([-0.225, -0.125, 0.125, 0.14]);
+    expect(face(9)).toBe(0.14);
+    expect(wallLineArgs({ line: 'layer', lineOffset: 0, lineLayer: 2, remember: true })).toEqual({ reference: { kind: 'layer', layer: 2 }, rememberReference: true });
+  });
+
   it('Space mirrors the line to the other side: the faces swap, an offset changes sign, the core centre stays', () => {
     expect(mirrorLine('exterior', 0)).toEqual({ line: 'interior', lineOffset: 0 });
     expect(mirrorLine('interior', 0)).toEqual({ line: 'exterior', lineOffset: 0 });

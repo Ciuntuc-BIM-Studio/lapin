@@ -260,8 +260,8 @@ export interface Grip {
   owner?: string;
   /** The view it is drawn in, when it belongs to one (a drafted shape's view); else every 2D view. */
   view?: string;
-  /** What dragging it to a point does, as one engine command. */
-  step?: (to: Vec2) => GripStep | null;
+  /** What dragging it to a point does, as one engine command; `alt`: Alt was held at the drop (a wall's end then joins nothing, decision 1076). */
+  step?: (to: Vec2, mods?: { alt?: boolean }) => GripStep | null;
   /** A point of a drafted shape: its sketch, where a constrained sketch follows the drag (`studio.dragSketch`, previewed live). */
   sketch?: { viewId: string; shape: string; part: string };
   /**
@@ -276,7 +276,7 @@ export interface Grip {
    * A guide shown while it is dragged to `at` (a dimension line stacked at the set distance from a parallel one, forum topic
    * 236: that line, and what the distance is); null: none there.
    */
-  guide?: (at: Vec2) => { a: Vec2; b: Vec2; label?: string } | null;
+  guide?: (at: Vec2, mods?: { alt?: boolean }) => { a: Vec2; b: Vec2; label?: string } | null;
   /** For grips that are not one command: do it. */
   move?: (to: Vec2) => Promise<unknown> | void;
   /** Ctrl/⌘-click: insert a vertex here (an edge's middle). */

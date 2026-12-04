@@ -1,6 +1,6 @@
 /** Architecture: layered walls and their types, doors and windows, floors, roofs, rooms and their colours. */
 
-import { Armchair, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
+import { Armchair, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses } from '../../viewport/gripKit';
@@ -14,7 +14,7 @@ import { createScheduleOf } from '../../shell/fieldSchedule';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
 import type { Shape } from '../../viewport/cad/shapes';
-import { num, ofClass, relatingOf, typeLayers, typeOf, usageOf } from '../../engine/model';
+import { materialName, num, ofClass, relatingOf, typeLayers, typeOf, usageOf } from '../../engine/model';
 import { alongShift, anchorFor, shiftedAlong } from '../../platform/anchor';
 import { AnchorPicker } from '../../shell/AnchorPicker';
 import { fillFlips, fillGhost, flipFillHand, useFillHand, type PanelLike } from './fillPlacing';
@@ -23,9 +23,12 @@ import { pulldownTool } from '../../shell/pulldown';
 import { gateGroup } from './gates/tools';
 import { GateSection } from './gates/GateSection';
 import { CLASS as GATE_CLASS, TYPE_CLASS as GATE_TYPE, gateGrips, overallOf, useGateTypesDialog } from './gates/gates';
-import { drawsFlipped, setJoinStyle, setRememberLine, setWallLine, setWallLineOffset, toggleWallFlip, useWallPrefs, wallLineArgs, type WallLine } from './prefs';
+import { drawsFlipped, setJoinStyle, setRememberLine, setWallLine, setWallLineLayer, setWallLineOffset, toggleWallFlip, useWallPrefs, wallLineArgs, type WallLine } from './prefs';
 import { LengthField } from '../../shell/cells';
 import { axisFromReference, referenceArc } from '../../viewport/wallReference';
+import { withJoinTargets } from './joinTarget';
+import { cornerStep, wallCorners } from '../../viewport/wallCorners';
+import { askLength } from '../../shell/AskBox';
 import { WallLayers } from './WallLayers';
 import { asStructural } from './structuralTools';
 import { mirrorLine, wallGhost } from './wallLine';
@@ -145,6 +148,7 @@ const wall: ToolDef = chainTool({
   space: flipWallLine,
   spaceHint: () => {
     const prefs = useWallPrefs.getState();
+    if (prefs.line === 'layer') return 'the other side';
     const next = mirrorLine(prefs.line, prefs.lineOffset);
     if (next && next.line !== prefs.line) return `the other side (${LINE_NAMES[next.line]})`;
     if (next && Math.abs(next.lineOffset - prefs.lineOffset) > 1e-9) return 'the other side';
@@ -154,7 +158,17 @@ const wall: ToolDef = chainTool({
 });
 
 /** The lines' names, as the bar's list writes them. */
-const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior: 'Core, exterior face', coreInterior: 'Core, interior face', exterior: 'Exterior face', interior: 'Interior face', offset: 'Offset from the core centre' };
+const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior: 'Core, exterior face', coreInterior: 'Core, interior face', exterior: 'Exterior face', interior: 'Interior face', offset: 'Offset from the core centre', layer: 'Layer face' };
+
+/** The faces between the current type's layers (in-app report #210): face i between layer i and layer i + 1, counted from the exterior. */
+function layerFaces(): { i: number; label: string }[] {
+  const s = useSession.getState();
+  const wanted = useUi.getState().wallTypeId;
+  const type = (wanted ? s.nodes.get(wanted) : undefined) ?? ofClass(s, 'IfcWallType')[0];
+  const layers = type ? typeLayers(s, type.id) : [];
+  const name = (l: (typeof layers)[number]) => l.name ?? materialName(s, l.material);
+  return layers.length > 1 ? layers.slice(0, -1).map((l, i) => ({ i: i + 1, label: `${name(l)} | ${name(layers[i + 1])}` })) : [];
+}
 
 /**
  * Space while the Wall tool is on (decision 692): the line drawn on goes to the other side of the wall. The core's centre has no
@@ -162,7 +176,14 @@ const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior
  * the left as drawn, the ghost shows it, and the walls drawn next are built so, until Space again.
  */
 function flipWallLine(): void {
-  const { line, lineOffset } = useWallPrefs.getState();
+  const { line, lineOffset, lineLayer } = useWallPrefs.getState();
+  // A layer face: the face as far from the interior (report #210).
+  if (line === 'layer') {
+    const n = newWallSection().bands.length;
+    setWallLineLayer(Math.max(0, n - lineLayer));
+    useToolTick.setState((t) => ({ n: t.n + 1 }));
+    return;
+  }
   const next = mirrorLine(line, lineOffset);
   if (!next || (next.line === line && Math.abs(next.lineOffset - lineOffset) < 1e-9)) toggleWallFlip();
   else {
@@ -178,16 +199,26 @@ function flipWallLine(): void {
  * are snapped, moved and grown by (forum topic 159, decision 685). Unticked, the line only places them, as before.
  */
 function WallLineOption() {
-  const { line, lineOffset, remember, flipped } = useWallPrefs();
+  const { line, lineOffset, lineLayer, remember, flipped } = useWallPrefs();
+  useSession((s) => s.version);
+  useUi((s) => s.wallTypeId);
+  const faces = layerFaces();
+  const value = line === 'layer' ? `layer:${lineLayer}` : line;
   return (
     <>
-      <select className={`cad-layer${line !== 'core' ? ' on' : ''}`} value={line} data-testid="wall-line" title="The line you click: the core's centre (the axis), a face of the core, a finish face, or an offset from the core's centre; the exterior is the wall's right as you draw"
-        onChange={(e) => { setWallLine(e.target.value as WallLine); useToolTick.setState((t) => ({ n: t.n + 1 })); }}>
+      <select className={`cad-layer${line !== 'core' ? ' on' : ''}`} value={value} data-testid="wall-line" title="The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw"
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v.startsWith('layer:')) { setWallLineLayer(Number(v.slice(6))); setWallLine('layer'); } else setWallLine(v as WallLine);
+          useToolTick.setState((t) => ({ n: t.n + 1 }));
+        }}>
         <option value="core">Core centre</option>
         <option value="coreExterior">Core, exterior face</option>
         <option value="coreInterior">Core, interior face</option>
         <option value="exterior">Exterior face</option>
         <option value="interior">Interior face</option>
+        {faces.map((f) => <option key={f.i} value={`layer:${f.i}`}>{`Layer face: ${f.label}`}</option>)}
+        {line === 'layer' && !faces.some((f) => f.i === lineLayer) && <option value={`layer:${lineLayer}`}>Layer face</option>}
         <option value="offset">Offset from the core centre</option>
       </select>
       <button type="button" className={`btn small${drawsFlipped({ line, lineOffset, flipped }) ? ' on' : ''}`} data-action="wall-line-flip" aria-pressed={drawsFlipped({ line, lineOffset, flipped })} onClick={flipWallLine}
@@ -306,6 +337,19 @@ const chamferTool: ToolDef = { id: 'architecture.chamfer', label: 'Chamfer', ico
 // The walls' Trim and Extend (forum #109) became Modify → Trim/Extend elements (audit 2026-11-15, §6): their ids stay, as aliases.
 const trimTool: ToolDef = { id: 'architecture.trim', label: 'Trim/Extend elements', icon: Scissors, run: () => void startCommand('TRIMEXTEND') };
 const extendTool: ToolDef = { id: 'architecture.extend', label: 'Trim/Extend elements', icon: ArrowRightToLine, run: () => void startCommand('TRIMEXTEND') };
+/**
+ * The project's join capture distance (forum topic 366, decision 1076): how near a wall's end must come to another wall's body to
+ * be joined. A new project has 20 mm; one made before has none and keeps taking ends within twice the thicker wall's thickness.
+ */
+export async function setJoinCaptureDistance(): Promise<void> {
+  const project = [...useSession.getState().nodes.values()].find((n) => n.type === 'IfcProject');
+  const now = typeof project?.props.joinCapture === 'number' ? project.props.joinCapture : null;
+  if (now == null) notify('This project joins an end within twice the thicker wall\'s thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.');
+  const v = await askLength('Join capture distance', 'An end joins a wall it touches or comes within', now ?? 0.02);
+  if (v == null || v < 0) return;
+  await execute('element.setJoinCapture', { project: v });
+}
+const joinCapture: ToolDef = { id: 'architecture.joinCapture', label: 'Join capture distance…', icon: Magnet, run: () => void setJoinCaptureDistance() };
 const mitreNew: ToolDef = {
   id: 'architecture.mitreNew', label: 'Mitre new corners', icon: Slash,
   run: () => {
@@ -336,8 +380,23 @@ function wallGrips(node: NodeDto): Grip[] {
     const axis = ref ? axisFromReference({ a: s, b: e, rise }, ref.left) : { a: s, b: e, rise };
     return { command: 'architecture.updateWall', args: { id: node.id, x1: axis.a.x, y1: axis.a.y, x2: axis.b.x, y2: axis.b.y, arc: axis.rise, detachJoinedEnds: true } };
   };
+  // The axis end a grip on the reference line stands for (the grip is on the axis when the wall keeps none).
+  const line = ref?.arc ?? c;
+  const axisAt = (end: 'start' | 'end', at: Vec2): Vec2 => {
+    if (!ref) return at;
+    const axis = axisFromReference(end === 'start' ? { a: at, b: line.b, rise: 0 } : { a: line.a, b: at, rise: 0 }, ref.left);
+    return end === 'start' ? axis.a : axis.b;
+  };
+  const ends = Math.abs(c.rise) > 1e-6 ? pathGrips(line, update) : withJoinTargets(node.id, pathGrips(line, update), axisAt);
+  // One grip at each L corner it makes, where the two walls' reference lines meet (forum topic 366, decision 1077); only where that is
+  // not already an end grip (walls without reference lines have their corner grip there).
+  const s = useSession.getState();
+  const corners = wallCorners(s.nodes, s.relations, node.id)
+    .filter((k) => [line.a, line.b].every((p) => Math.hypot(p.x - k.at.x, p.y - k.at.y) > 1e-6))
+    .map((k, i): Grip => ({ key: `corner${i}`, kind: 'vertex', at: k.at, title: 'Corner: drag it, both walls follow', step: (to) => cornerStep(k, to) }));
   return [
-    ...withWallCorners(node, ref?.arc ?? c, withAutoJoinMenus(node.id, node.props, pathGrips(ref?.arc ?? c, update))),
+    ...corners,
+    ...withWallCorners(node, line, withAutoJoinMenus(node.id, node.props, ends)),
     flipAcross(c, flipped ? 1 : -1, 'Flip: swap the wall\'s faces (its exterior goes to the other side)', () => ({ command: 'architecture.flipWall', args: { ids: sameKind(node) } })),
   ];
 }
@@ -807,7 +866,7 @@ const architecture: LapinModule = {
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
-      { label: 'Joins', tools: [join], small: [mitreNew, filletChamferTools, attachRoof, detachRoof, editLayers] },
+      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion] },

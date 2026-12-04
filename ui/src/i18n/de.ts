@@ -8617,6 +8617,21 @@ export const DE: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Bauteil zum Projekt hinzugefügt. Der Bauteil-Editor öffnet seine Skizzen und Parameter.",
   "Opens the part in the Parts editor": "Öffnet das Bauteil im Bauteil-Editor",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Wähle ein Bauteil oder starte ein neues. Ein Bauteil wird im Bauteil-Editor bearbeitet: seine Skizzen, Körper, Schritte, Parameter und die Elemente, die es enthält. Objekte eines Bauteils werden über Studio → Bauteil platziert und übernehmen ihre eigenen Werte.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Richtung umkehren",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Außen- und Innenseite der Wand tauschen: ihre Flächen bleiben, wo sie sind, ihre Richtung kehrt sich um. Umkehren spiegelt sie stattdessen an ihrer Achse.",
+  "Join capture distance…": "Fangabstand für Verbindungen…",
+  "Join capture distance": "Fangabstand für Verbindungen",
+  "An end joins a wall it touches or comes within": "Ein Ende verbindet sich mit einer Wand, die es berührt oder der es näher kommt als",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Dieses Projekt verbindet ein Ende innerhalb der doppelten Dicke der dickeren Wand von einer Ecke, wie frühere Projekte. Ein hier gesetzter Abstand verbindet Enden nur, wo sie eine Wand berühren oder so nah kommen.",
+  "Joins here: corner": "Verbindet hier: Ecke",
+  "Joins here: T": "Verbindet hier: T",
+  "Joins here: in line": "Verbindet hier: in Linie",
+  "Joins here: crossing": "Verbindet hier: Kreuzung",
+  "Alt: no join": "Alt: keine Verbindung",
+  "Corner: drag it, both walls follow": "Ecke: ziehen, beide Wände folgen",
+  "Layer face": "Schichtfläche",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "Die Linie, auf die Sie klicken: die Kernmitte (die Achse), eine Kernfläche, eine Oberfläche der Bekleidung, eine Fläche zwischen zwei Schichten oder ein Versatz von der Kernmitte; außen ist rechts der Wand in Zeichenrichtung",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

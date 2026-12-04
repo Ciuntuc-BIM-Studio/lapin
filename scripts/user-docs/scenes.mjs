@@ -883,6 +883,36 @@ export const scenes = [
     },
   },
   {
+    // Reverse direction (forum topic 366, decision 1075): a wall drawn the wrong way round, its insulation inside, reversed from
+    // Properties: its ends change places and its outline stays. The Wall tool offers the faces between the type's layers (report
+    // #210, decision 1078), and a new project joins an end only where it touches a wall or comes within 20 mm (decision 1076).
+    id: 'wall-reverse',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Insulated 365', layers: [
+        { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
+      await t.ui({ wallTypeId: type });
+      await t.keys('w', 'a');
+      await t.wait(300);
+      const options = await t.page.locator('[data-testid=wall-line] option').allTextContents();
+      t.expect(options.some((o) => o.startsWith('Layer face: Insulation | Brick')), `the Wall tool offers the layers' faces (${options.join(', ')})`);
+      await t.keys('Escape', 'Escape');
+      const project = (await t.nodes()).find((n) => n.type === 'IfcProject');
+      t.expect(project?.props.joinCapture === 0.02, `a new project joins ends within 20 mm (${project?.props.joinCapture})`);
+      const id = (await t.cmd('architecture.addWall', { storeyId: await t.storey(), typeId: type, x1: 6, y1: 0, x2: 0, y2: 0 })).id;
+      await select(t, id);
+      await t.wait(400);
+      const button = t.page.locator('[data-action=wall-reverse]');
+      t.expect(await button.count() === 1, 'Properties offers Reverse direction beside Flip');
+      await t.shot('wall-reverse-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
+      await button.click();
+      await t.wait(400);
+      const wall = (await t.nodes()).find((n) => n.id === id);
+      t.expect(wall.props.start[0] === 0 && wall.props.end[0] === 6, `its start and end changed places (${JSON.stringify([wall.props.start, wall.props.end])})`);
+    },
+  },
+  {
     // A wall's length along its faces and the offsets from a corner (forum topic 240): a partition joined to a room's west wall
     // shows its length on each face from the west wall's inner face; the wall turning the corner above gives the offsets from the
     // interior and exterior corners; a click on the length's witness end takes the far face; 3500 typed moves its free end.

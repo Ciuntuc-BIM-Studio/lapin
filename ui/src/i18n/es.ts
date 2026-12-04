@@ -8659,6 +8659,21 @@ export const ES: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Pieza añadida al proyecto. El editor de piezas abre sus bocetos y parámetros.",
   "Opens the part in the Parts editor": "Abre la pieza en el editor de piezas",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Elige una pieza o empieza una nueva. Una pieza se edita en el editor de piezas: sus bocetos, cuerpos, pasos, parámetros y los elementos que contiene. Los objetos de una pieza se colocan desde Studio → Pieza y toman sus propios valores.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Invertir dirección",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Intercambia el exterior y el interior del muro: sus caras se quedan donde están y su dirección se invierte. Voltear lo refleja respecto a su eje.",
+  "Join capture distance…": "Distancia de captura de uniones…",
+  "Join capture distance": "Distancia de captura de uniones",
+  "An end joins a wall it touches or comes within": "Un extremo se une a un muro que toca o al que se acerca a menos de",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Este proyecto une un extremo a menos del doble del espesor del muro más grueso de una esquina, como los proyectos anteriores. Una distancia fijada aquí une los extremos solo donde tocan un muro o se acercan tanto.",
+  "Joins here: corner": "Se une aquí: esquina",
+  "Joins here: T": "Se une aquí: T",
+  "Joins here: in line": "Se une aquí: en línea",
+  "Joins here: crossing": "Se une aquí: cruce",
+  "Alt: no join": "Alt: sin unión",
+  "Corner: drag it, both walls follow": "Esquina: arrástrela, ambos muros la siguen",
+  "Layer face": "Cara de capa",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "La línea en la que hace clic: el centro del núcleo (el eje), una cara del núcleo, una cara de acabado, una cara entre dos capas o un desfase desde el centro del núcleo; el exterior es la derecha del muro según se dibuja",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

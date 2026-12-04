@@ -8620,6 +8620,21 @@ export const IT: Record<string, string> = {
   "Part added to the project. The Parts editor opens its sketches and parameters.": "Componente aggiunto al progetto. L’editor dei componenti apre i suoi schizzi e parametri.",
   "Opens the part in the Parts editor": "Apre il componente nell’editor dei componenti",
   "Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.": "Scegli un componente o avviane uno nuovo. Un componente si modifica nell’editor dei componenti: schizzi, corpi, passi, parametri e gli elementi che contiene. Gli oggetti di un componente si posizionano da Studio → Componente e prendono i propri valori.",
+  // Forum topic 366, in-app report #210 (decisions 1075–1078).
+  "Reverse direction": "Inverti direzione",
+  "Swap the wall's exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.": "Scambia esterno e interno del muro: le sue facce restano dove sono e la sua direzione si inverte. Capovolgi invece lo specchia rispetto al suo asse.",
+  "Join capture distance…": "Distanza di aggancio dei giunti…",
+  "Join capture distance": "Distanza di aggancio dei giunti",
+  "An end joins a wall it touches or comes within": "Un'estremità si unisce a un muro che tocca o a cui si avvicina entro",
+  "This project joins an end within twice the thicker wall's thickness of a corner, as projects made before did. A distance set here joins ends only where they touch a wall, or come that near.": "Questo progetto unisce un'estremità entro il doppio dello spessore del muro più spesso da un angolo, come i progetti precedenti. Una distanza impostata qui unisce le estremità solo dove toccano un muro o vi si avvicinano tanto.",
+  "Joins here: corner": "Si unisce qui: angolo",
+  "Joins here: T": "Si unisce qui: T",
+  "Joins here: in line": "Si unisce qui: in linea",
+  "Joins here: crossing": "Si unisce qui: incrocio",
+  "Alt: no join": "Alt: nessun giunto",
+  "Corner: drag it, both walls follow": "Angolo: trascinalo, entrambi i muri seguono",
+  "Layer face": "Faccia di strato",
+  "The line you click: the core's centre (the axis), a face of the core, a finish face, a face between two layers, or an offset from the core's centre; the exterior is the wall's right as you draw": "La linea su cui fai clic: il centro del nucleo (l'asse), una faccia del nucleo, una faccia di finitura, una faccia tra due strati o uno scostamento dal centro del nucleo; l'esterno è la destra del muro nel verso del disegno",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
