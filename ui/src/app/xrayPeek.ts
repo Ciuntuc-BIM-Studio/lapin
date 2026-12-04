@@ -16,6 +16,7 @@ import { valueOwner } from './valueOwner';
 import { useWalk } from '../viewport/walk';
 import { noteMissionEvent, useOnboarding } from './onboarding';
 import { usePrefs } from './prefs';
+import { shortcutChar } from './shortcuts';
 
 export const XRAY_PEEK_HOLD_MS = 200;
 
@@ -71,7 +72,8 @@ export function endXrayPeek(): void {
 /** Holding X peeks only when chosen (a Flow extra, Preferences → General), or while the missions that teach it are open. */
 const peekAllowed = (): boolean => usePrefs.getState().xrayPeek || useOnboarding.getState().open;
 
-export const isX = (e: Pick<KeyboardEvent, 'code' | 'key'>): boolean => e.code === 'KeyX' || (e.key ?? '').toLowerCase() === 'x';
+/** The key labelled X on this keyboard's layout (decision 1120); its place only where the layout types no Latin letter there. */
+export const isX = (e: Pick<KeyboardEvent, 'code' | 'key'>): boolean => shortcutChar(e) === 'X';
 
 /**
  * Installs the global hold-X listener for the workspace, in the capture phase: the first press goes on to the shortcuts

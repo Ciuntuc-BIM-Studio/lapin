@@ -226,6 +226,8 @@ Mergi cum ar merge un om. Pereții, stâlpii, mobilierul și ferestrele închise
 
 **Zbor** din eticheta plimbării, sau <kbd>F</kbd>, te lasă să zbori: fără gravitație, treci prin pereți și planșee. <kbd>E</kbd> și <kbd>Q</kbd> urcă și coboară. Apasă din nou <kbd>F</kbd> ca să mergi; cobori pe pardoseala de sub tine.
 
+Tastele plimbării (<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Q</kbd>, <kbd>E</kbd>, <kbd>F</kbd>) se iau după locul lor pe tastatură, ca în jocuri, nu după litera scrisă pe ele: pe o tastatură QWERTZ sunt aceleași taste, pe AZERTY sunt <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> pentru mers și <kbd>A</kbd> și <kbd>E</kbd> pentru urcat și coborât în zbor.
+
 <kbd>Esc</kbd> sau **Ieși din plimbare** aduce înapoi camera pe care o aveai.
 
 ### Realist, cu soarele

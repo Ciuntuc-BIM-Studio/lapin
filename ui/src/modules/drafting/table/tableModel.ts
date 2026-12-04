@@ -244,5 +244,8 @@ export const AUTO_FUNCTIONS = [
 /** AutoSum on a selection (the engine finds the numbers: above or left of one empty cell, under each column of several). */
 export const autoSumOp = (s: Sel, fn = 'sum'): TableOp => ({ op: 'autoSum', range: rangeOf(s), fn });
 
-/** Whether a key is AutoSum's (Alt+=, as in a spreadsheet; by the key's place, so the Mac's Option keeps it). */
-export const isAutoSumKey = (e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; code: string }): boolean => e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Equal';
+/**
+ * Whether a key is AutoSum's (Alt+=, as in a spreadsheet): the layout's = (Shift+0 on a German keyboard, decision 1120),
+ * or the key where QWERTY has it, so the Mac's Option, which types ≠ there, keeps it.
+ */
+export const isAutoSumKey = (e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; code: string; key?: string }): boolean => e.altKey && !e.ctrlKey && !e.metaKey && (e.key === '=' || e.code === 'Equal');

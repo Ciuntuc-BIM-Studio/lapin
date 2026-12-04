@@ -22,7 +22,7 @@ import { reach } from './hotbar';
 import { cancel, spaceStep, submit, useCad } from '../viewport/cad/session';
 import { liveAcceptAtCursor, liveClear, liveCommit, liveFields, liveSwitchCoord, liveToggleMode, useLive, type LiveField, type LiveMode } from '../viewport/liveInput';
 import { usePrefs } from './prefs';
-import { chordOf, isBareKey, matchSequence, PendingSequence, type Keymap } from './shortcuts';
+import { chordOf, isBareKey, matchSequence, PendingSequence, readKeyboardLayout, type Keymap } from './shortcuts';
 import { keymap, runCommand } from './commands';
 import { useKeymap } from './shortcuts';
 import { valueOwner } from './valueOwner';
@@ -348,6 +348,10 @@ export function useShortcuts(): void {
     const first = () => { toolAtKeydown = useUi.getState().tool; };
     window.addEventListener('keydown', first, true);
     window.addEventListener('keydown', onKey);
+    // The keyboard layout's letters where the browser tells them (Alt shortcuts on a Mac with QWERTZ, decision 1120); read again on focus, since the layout may have changed.
+    void readKeyboardLayout();
+    const onFocus = () => { void readKeyboardLayout(); };
+    window.addEventListener('focus', onFocus);
     // Holding Tab (issue 110): a tap acts when the key comes up; a hold's list takes what is lit then. The wheel moves through the list.
     const onUp = (e: KeyboardEvent) => { if (e.key === 'Tab' && tabHoldUp() === 'tap') runCommand(TAB_COMMAND); };
     const onWheel = (e: WheelEvent) => { if (holdWheel(e.deltaY)) { e.preventDefault(); e.stopPropagation(); } };
@@ -357,6 +361,6 @@ export function useShortcuts(): void {
     window.addEventListener('wheel', onWheel, { capture: true, passive: false });
     window.addEventListener('pointermove', onMove, true);
     const offClickOut = installClickOut();
-    return () => { window.removeEventListener('keydown', first, true); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onUp); window.removeEventListener('blur', holdCancel); window.removeEventListener('wheel', onWheel, true); window.removeEventListener('pointermove', onMove, true); offClickOut(); };
+    return () => { window.removeEventListener('keydown', first, true); window.removeEventListener('keydown', onKey); window.removeEventListener('focus', onFocus); window.removeEventListener('keyup', onUp); window.removeEventListener('blur', holdCancel); window.removeEventListener('wheel', onWheel, true); window.removeEventListener('pointermove', onMove, true); offClickOut(); };
   }, []);
 }

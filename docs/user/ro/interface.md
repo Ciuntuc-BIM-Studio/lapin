@@ -469,6 +469,10 @@ Acestea sunt scurtăturile în stil Revit, așa cum le are Lapin acum:
 
 Patru combinații în plus sunt la uneltele Modifică, în ambele seturi: <kbd>Ctrl</kbd> <kbd>D</kbd> trage (Mută), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> trage o copie (Copiază), <kbd>Ctrl</kbd> <kbd>E</kbd> rotește (Rotește) și <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotește o copie (**Rotește o copie**, la fel cu Copiază deja pornit). Pe Mac, <kbd>⌘</kbd> ia locul lui <kbd>Ctrl</kbd>. Le poți schimba ca pe oricare altă scurtătură.
 
+### Alte aranjamente de tastatură
+
+Scurtăturile urmează aranjamentul tastaturii tale, așa cum îl are sistemul: o literă este cea scrisă pe tastă. Pe o tastatură germană, elvețiană sau cehă (QWERTZ), <kbd>Ctrl</kbd> <kbd>Z</kbd> anulează și <kbd>Ctrl</kbd> <kbd>Y</kbd> refă, iar pe o tastatură franceză (AZERTY) <kbd>Ctrl</kbd> <kbd>A</kbd>, <kbd>Ctrl</kbd> <kbd>W</kbd> și celelalte sunt acolo unde le sunt literele; literele tastate, precum <kbd>WA</kbd>, au fost mereu așa. Pe un aranjament fără litere latine (rusă, greacă, bulgară…) o scurtătură ia tasta unde o tastatură QWERTY are litera ei, ca alte programe. Două excepții merg după locul tastei: tasta <kbd>`</kbd> a liniei de comandă și tastele plimbării în 3D. Pe Mac, <kbd>⌥</kbd> scrie alte caractere (<kbd>⌥</kbd> <kbd>B</kbd> scrie ∫); aplicația desktop ia atunci locul tastei pe o tastatură QWERTY, așa că pe QWERTZ <kbd>⌥</kbd> <kbd>Z</kbd> și <kbd>⌥</kbd> <kbd>Y</kbd> sunt inversate acolo (Lapin în Chrome sau Edge citește aranjamentul și nu are această excepție). Dacă una dintre aceste scurtături cade pe o tastă incomodă, dă-i alta în acest dialog.
+
 Tastele cu cifre <kbd>1</kbd>–<kbd>9</kbd> aleg uneltele rapide.
 
 ## Mutarea unui dialog

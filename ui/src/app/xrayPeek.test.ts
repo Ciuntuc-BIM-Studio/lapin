@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { beginXrayPeek, canStartXrayPeek, endXrayPeek, useXrayPeek, xrayPeekHandlers, XRAY_PEEK_HOLD_MS } from './xrayPeek';
+import { beginXrayPeek, canStartXrayPeek, endXrayPeek, isX, useXrayPeek, xrayPeekHandlers, XRAY_PEEK_HOLD_MS } from './xrayPeek';
 import { setPrefs } from './prefs';
 import { useUi } from './store';
 import { useCad } from '../viewport/cad/session';
@@ -79,5 +79,12 @@ describe('Hold-to-Peek X-Ray', () => {
     expect(useCad.getState().buffer).toBe('');
     expect(useUi.getState().visualStyle).toBe('shaded');
     h.dispose();
+  });
+
+  it('takes X as the layout labels it (decision 1120)', () => {
+    expect(isX({ key: 'x', code: 'KeyX' })).toBe(true);
+    expect(isX({ key: 'x', code: 'KeyB' })).toBe(true); // Dvorak
+    expect(isX({ key: 'q', code: 'KeyX' })).toBe(false); // Dvorak's Q
+    expect(isX({ key: 'ч', code: 'KeyX' })).toBe(true); // Cyrillic: by place
   });
 });

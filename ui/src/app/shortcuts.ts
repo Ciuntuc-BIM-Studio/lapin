@@ -100,20 +100,60 @@ export function normalizeBinding(text: string): Binding | null {
   return [...MODS.filter((m) => mods.has(m)), key].join('+');
 }
 
+/**
+ * The keyboard layout's own characters by key place (KeyY → "z" on a German keyboard), read where the browser can tell
+ * (`navigator.keyboard.getLayoutMap`: Chromium and WebView2; not WebKit, so not Tauri on macOS or Linux). Only Alt on a
+ * Mac needs it: there the key gives a special character (Ω, ∫) and not its letter (forum topic 371, decision 1120).
+ */
+let layoutMap: ReadonlyMap<string, string> | null = null;
+
+/** Sets the layout map (tests; null forgets it). */
+export function setKeyboardLayoutMap(map: ReadonlyMap<string, string> | null): void { layoutMap = map; }
+
+/** Reads the layout map where the browser offers it; a layout changed since is read again when the window gets the focus back. */
+export async function readKeyboardLayout(): Promise<void> {
+  try {
+    const kb = (globalThis.navigator as { keyboard?: { getLayoutMap?: () => Promise<Iterable<[string, string]>> } } | undefined)?.keyboard;
+    if (kb?.getLayoutMap) layoutMap = new Map(await kb.getLayoutMap());
+  } catch { /* not offered, or refused in a frame: the key's place stands in */ }
+}
+
+const LATIN = /^[a-z0-9]$/;
+
+/**
+ * The letter or digit a key press means for a shortcut with Ctrl or Alt (upper case), or null when it is neither. The
+ * layout's letter first, as printed on the key, so Ctrl+Z is undo on a QWERTZ keyboard (whose Z is where QWERTY has Y)
+ * and on AZERTY (forum topic 371, decision 1120). Where the key gives no Latin letter or digit (a Mac's Alt+B types ∫,
+ * AZERTY's digits need Shift, a Cyrillic or Greek layout), the layout map says what Latin letter the layout puts there,
+ * and else the key's place on a QWERTY keyboard stands in, which is what those layouts' own shortcuts do.
+ */
+export function shortcutChar(e: { key: string; code?: string }): string | null {
+  const k = typeof e.key === 'string' ? e.key.toLowerCase() : '';
+  if (LATIN.test(k)) return k.toUpperCase();
+  const code = e.code ?? '';
+  const mapped = layoutMap?.get(code)?.toLowerCase();
+  if (mapped && LATIN.test(mapped)) return mapped.toUpperCase();
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  return null;
+}
+
 /** What a key press is as a chord, or null for a modifier alone. */
 export function chordOf(e: { key: string; code?: string; ctrlKey: boolean; metaKey: boolean; altKey?: boolean; shiftKey: boolean }): Binding | null {
   const ctrl = e.ctrlKey || e.metaKey, alt = !!e.altKey;
   // The key left of 1 (` and ~): by its place, since it is a dead key or another character on some layouts (the command line's key).
   if (e.code === 'Backquote' && !ctrl && !alt) return 'Backquote';
-  if (['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key)) return null;
+  const code = e.code ?? '';
+  // A Mac's Alt+E, Alt+U, Alt+N are dead keys (accents): with a modifier, the letter key is still the shortcut.
+  const deadLetter = e.key === 'Dead' && (alt || ctrl) && /^(Key[A-Z]|Digit[0-9])$/.test(code);
+  if (!deadLetter && ['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key)) return null;
   if (typeof e.key !== 'string') return null; // autofill and some IMEs send a keydown with no key
   let key = NAMED[e.key.toLowerCase()] ?? e.key;
-  // With Alt (a Mac types ∫ for Alt+B) or Ctrl, the key's place says which letter or digit it is.
-  const code = e.code ?? '';
-  // The brackets too (the draw order's Ctrl+] and Ctrl+Shift+[, decision 339): Shift makes them braces, and other layouts other characters.
+  // The brackets by their place (the draw order's Ctrl+] and Ctrl+Shift+[, decision 339): Shift makes them braces, and other layouts other characters.
   const bracket = (alt || ctrl) && (code === 'BracketLeft' || code === 'BracketRight');
-  if ((alt || ctrl) && /^Key[A-Z]$/.test(code)) key = code.slice(3);
-  else if ((alt || ctrl) && /^Digit[0-9]$/.test(code)) key = code.slice(5);
+  // With Alt or Ctrl, a letter or digit is the layout's (Ctrl+Z on QWERTZ is Z), else the key's place (a Mac's Alt+B types ∫).
+  const char = (alt || ctrl) && !bracket && !NAMED[e.key.toLowerCase()] ? shortcutChar(e) : null;
+  if (char) key = char;
   else if (bracket) key = code === 'BracketLeft' ? '[' : ']';
   if (key.length === 1) key = key.toUpperCase();
   // A character that Shift made (+, <, !) is that character: Shift stays only with letters, digits, the brackets and named keys.

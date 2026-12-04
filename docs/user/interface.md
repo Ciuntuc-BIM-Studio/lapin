@@ -473,6 +473,10 @@ The number keys <kbd>1</kbd>–<kbd>9</kbd> pick the quick tools.
 
 Four more are on the Modify tools in both presets: <kbd>Ctrl</kbd> <kbd>D</kbd> drags (Move), <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> drags a copy (Copy), <kbd>Ctrl</kbd> <kbd>E</kbd> rotates (Rotate) and <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotates a copy (**Rotate a copy**, the same with Copy already on). On a Mac, <kbd>⌘</kbd> takes the place of <kbd>Ctrl</kbd>. Change them like any other shortcut.
 
+### Other keyboard layouts
+
+Shortcuts follow your keyboard's layout, as the system has it: a letter is the one printed on the key. On a German, Swiss or Czech (QWERTZ) keyboard <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes and <kbd>Ctrl</kbd> <kbd>Y</kbd> redoes, and on a French (AZERTY) keyboard <kbd>Ctrl</kbd> <kbd>A</kbd>, <kbd>Ctrl</kbd> <kbd>W</kbd> and the others are where their letters are; typed letters such as <kbd>WA</kbd> always were. On a layout without Latin letters (Russian, Greek, Bulgarian…) a shortcut takes the key where a QWERTY keyboard has its letter, as other programs do. Two exceptions go by the key's place: the <kbd>`</kbd> key of the command line and the walk's keys in 3D. On a Mac, <kbd>⌥</kbd> types other characters (<kbd>⌥</kbd> <kbd>B</kbd> types ∫); the desktop app then takes the key's place on a QWERTY keyboard, so with QWERTZ <kbd>⌥</kbd> <kbd>Z</kbd> and <kbd>⌥</kbd> <kbd>Y</kbd> are swapped there (Lapin in Chrome or Edge reads the layout and has no such exception). If one of those shortcuts falls on an awkward key, give it another in this dialog.
+
 ## Moving a dialog
 
 Every dialog moves by its title bar, as a window does: press on the title and drag, with the mouse or a finger. It stays inside the window, opens again where you left it for as long as the program is open, and a double click on the title puts it back in the middle. That way you can move a dialog off the part of the model you are working on, or look at the model behind it.

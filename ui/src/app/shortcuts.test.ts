@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aliasClash, captureKey, chordOf, normalizeAlias, resolveAlias, conflicts, effectiveBindings, exportKeymap, formatBinding, importKeymap, isBareKey, isSequence, matchSequence, normalizeBinding,
-  PendingSequence, presetBindings, resetAll, resetCommand, resolveKeymap, usersOf, withBinding, withoutBinding, withPreset, type CommandDef,
+  PendingSequence, presetBindings, resetAll, resetCommand, resolveKeymap, setKeyboardLayoutMap, shortcutChar, usersOf, withBinding, withoutBinding, withPreset, type CommandDef,
 } from './shortcuts';
 import { keyIntent, type KeyPress, type KeySnapshot } from './keys';
 
@@ -228,5 +228,41 @@ describe('aliases and the command line key (decision 473)', () => {
     expect(normalizeBinding('`')).toBe('Backquote');
     expect(formatBinding('Backquote')).toBe('`');
     expect(captureKey('', { key: '`', code: 'Backquote', ctrlKey: false, metaKey: false, shiftKey: false })).toEqual({ kind: 'done', binding: 'Backquote' });
+  });
+
+  // Forum topic 371 (decision 1120): Ctrl and Alt shortcuts follow the keyboard's layout, as printed on the keys.
+  it('takes the letter of a chord from the layout, the key\'s place only where it types no Latin letter', () => {
+    const k = (key: string, code: string, more: Partial<Parameters<typeof chordOf>[0]> = {}) => chordOf({ key, code, ctrlKey: false, metaKey: false, shiftKey: false, ...more });
+    // QWERTZ: the key labelled Z sits where QWERTY has Y.
+    expect(k('z', 'KeyY', { ctrlKey: true })).toBe('Ctrl+Z');
+    expect(k('y', 'KeyZ', { ctrlKey: true })).toBe('Ctrl+Y');
+    expect(k('Z', 'KeyY', { metaKey: true, shiftKey: true })).toBe('Ctrl+Shift+Z');
+    // AZERTY: A, Q, W, Z and M are elsewhere; its digits need Shift, so Ctrl+& is Ctrl+1 by place.
+    expect(k('a', 'KeyQ', { ctrlKey: true })).toBe('Ctrl+A');
+    expect(k('w', 'KeyZ', { ctrlKey: true })).toBe('Ctrl+W');
+    expect(k('m', 'Semicolon', { ctrlKey: true })).toBe('Ctrl+M');
+    expect(k('&', 'Digit1', { ctrlKey: true })).toBe('Ctrl+1');
+    // A Mac's Alt types other characters: the key's place, or a dead key's.
+    expect(k('∫', 'KeyB', { altKey: true })).toBe('Alt+B');
+    expect(k('Dead', 'KeyE', { altKey: true })).toBe('Alt+E');
+    expect(k('Dead', 'Quote')).toBeNull();
+    // Cyrillic or Greek: the Latin letter by place, as those layouts' own shortcuts do.
+    expect(k('я', 'KeyZ', { ctrlKey: true })).toBe('Ctrl+Z');
+    expect(k('ζ', 'KeyZ', { ctrlKey: true })).toBe('Ctrl+Z');
+    // Named keys stay themselves.
+    expect(k('Enter', 'Enter', { ctrlKey: true })).toBe('Ctrl+Enter');
+    expect(k('F3', 'F3', { altKey: true })).toBe('Alt+F3');
+  });
+
+  it('reads a Mac\'s Alt with a QWERTZ layout through the layout map where the browser has one', () => {
+    const altZ = { key: 'Ω', code: 'KeyY', ctrlKey: false, metaKey: false, altKey: true, shiftKey: false };
+    expect(chordOf(altZ)).toBe('Alt+Y'); // no map (WebKit): the place stands in
+    try {
+      setKeyboardLayoutMap(new Map([['KeyY', 'z'], ['KeyZ', 'y'], ['KeyQ', 'й']]));
+      expect(chordOf(altZ)).toBe('Alt+Z');
+      expect(shortcutChar({ key: '≈', code: 'KeyZ' })).toBe('Y');
+      expect(shortcutChar({ key: 'œ', code: 'KeyQ' })).toBe('Q'); // a non-Latin map entry: the place
+    } finally { setKeyboardLayoutMap(null); }
+    expect(shortcutChar({ key: '%', code: 'Quote' })).toBeNull();
   });
 });

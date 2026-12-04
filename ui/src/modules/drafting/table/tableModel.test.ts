@@ -149,5 +149,7 @@ describe('the table editor: fields, errors while typing, AutoSum', () => {
     expect(autoSumOp({ r0: 0, c0: 0, r1: 2, c1: 1 }, 'average')).toEqual({ op: 'autoSum', range: 'A1:B3', fn: 'average' });
     expect(isAutoSumKey({ altKey: true, ctrlKey: false, metaKey: false, code: 'Equal' })).toBe(true);
     expect(isAutoSumKey({ altKey: false, ctrlKey: false, metaKey: false, code: 'Equal' })).toBe(false);
+    // A German keyboard's = is Shift+0 (decision 1120).
+    expect(isAutoSumKey({ altKey: true, ctrlKey: false, metaKey: false, code: 'Digit0', key: '=' })).toBe(true);
   });
 });

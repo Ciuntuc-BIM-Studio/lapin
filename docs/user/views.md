@@ -228,6 +228,8 @@ You walk as a person would. Walls, columns, furniture and closed windows stop yo
 
 **Fly** in the walk's chip, or <kbd>F</kbd>, lets you fly instead: no gravity, and you pass through walls and floors. <kbd>E</kbd> and <kbd>Q</kbd> go up and down. Press <kbd>F</kbd> again to walk; you drop onto the floor under you.
 
+The walk's keys (<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Q</kbd>, <kbd>E</kbd>, <kbd>F</kbd>) go by their place on the keyboard, as in games, not by the letter printed on them: on a QWERTZ keyboard they are the same keys, on AZERTY they are <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> to walk and <kbd>A</kbd> and <kbd>E</kbd> to fly up and down.
+
 <kbd>Esc</kbd> or **Exit walk** brings back the camera you had before.
 
 ### Realistic, with the sun
