@@ -68,6 +68,18 @@ Orice extras poate fi completat de mână, ca un tabel de calcul:
 
 Toate se tipăresc: pe o planșă, în PDF și DXF, și în exporturile CSV și XLSX.
 
+## Numele rândurilor și limba lor
+
+Un extras de uși, ferestre sau buiandrugi își scrie singur cuvintele: numele rândurilor (*Denumire*, *Dimensiuni L × H (mm)*, *Deschidere*, *Înălțime parapet (mm)*, *Rezistență la foc*, *Buiandrug*…), valorile pe care le alcătuiește (*oscilobatantă dreapta*, *batantă stânga*, *Prefabricat*, *amortizor de pardoseală 100 kg*…), notele de sub fișe și capul de tabel al CSV-ului și XLSX-ului. Le scrie în limba desenelor proiectului, nu în limba interfeței, pentru că un extras se tipărește:
+
+- **Gestionare → Standarde de desen → Proiect → Limba desenelor** o alege: engleza implicit, deci un proiect făcut înainte se tipărește la fel; *Română* scrie *Marcaj*, *Denumire*, *Dimensiuni L × H (mm)*, *Deschidere*, *Înălțime parapet (mm)*, *oscilobatantă dreapta*. Numerele și unitățile rămân cum sunt. Aceeași setare scrie și celelalte cuvinte pe care desenele le pun singure (cota unei rigole, un punct jos).
+- **Redenumește un rând** pentru un extras: deschide-i **Setările** (din bara extrasului) și scrie numele în căsuța rândului, la **Rânduri**; sau scrie peste numele rândului în **Editorul tabelului** de sub extras. Căsuța goală arată cu gri numele implicit; numele tău are întâietate față de limbă, pe desen, pe planșă, în PDF și în CSV. Golește căsuța, sau apasă **↺** de lângă nume în editorul tabelului, ca să revii la cel implicit. Rândul unui nivel (câte unul pe nivel, cu numele nivelului) și rândul unui parametru (*Manufacturer*) se redenumesc la fel în editorul tabelului, ca și **Marcaj** de deasupra fișelor (prima celulă din capul editorului tabelului). Un rând al tău se redenumește la fel, dar păstrează mereu un nume.
+- **Titlul** unui extras e numele lui: îl redenumești în browserul proiectului. Un extras nou primește numele în limba desenelor (*Tabel uși*); unul făcut înainte își păstrează numele.
+
+![Un extras de tâmplărie în română, cu rândul parapetului redenumit din setări](shots/schedule-row-names.webp)
+
+**Numele de câmpuri nu sunt capete de rând.** **Gestionare → Nume de câmpuri…** dă unei proprietăți un nume folosit peste tot în birou (*Faza* pentru `Pset_Firma.Etapa`), pentru formule, etichete, filtre și extrase de câmpuri (vezi [Numele de câmpuri ale biroului](#numele-de-campuri-ale-biroului)). Nu schimbă ce scrie un extras de uși și ferestre pe rândurile lui: pe acelea le redenumești ca mai sus.
+
 ## Grafice
 
 **Grafice** din bara extrasului deschide graficele lângă tabel. **Grafic nou** face unul din tabel:
@@ -134,7 +146,7 @@ Parametrii publicați ai unei piese Studio puse sunt și ei câmpuri, numite dup
 
 ## Numele de câmpuri ale biroului
 
-Birourile numesc diferit același lucru: *Faza* poate fi `Pset_Firma.Etapa` într-un fișier și `ArchiCADProperties.Faza` în altul. **Gestionare → Nume de câmpuri…** (sau **Nume de câmpuri…** din bara unui extras de câmpuri) ține numele biroului tău: fiecare are un nume, sursele lui în ordine și o descriere. Un nume citește prima sursă pe care o are elementul, deci un extras, o etichetă, o formulă sau un filtru cere **Phase** și primește proprietatea potrivită din orice fișier vine elementul. Un nume care e și o cantitate standard (Length, NetSideArea…) completează acea cantitate pentru elementele importate al căror fișier n-o are, deci o văd antemăsurătoarea și devizul.
+Birourile numesc diferit același lucru: *Faza* poate fi `Pset_Firma.Etapa` într-un fișier și `ArchiCADProperties.Faza` în altul. **Gestionare → Nume de câmpuri…** (sau **Nume de câmpuri…** din bara unui extras de câmpuri) ține numele biroului tău: fiecare are un nume, sursele lui în ordine și o descriere. Un nume citește prima sursă pe care o are elementul, deci un extras, o etichetă, o formulă sau un filtru cere **Phase** și primește proprietatea potrivită din orice fișier vine elementul. Un nume care e și o cantitate standard (Length, NetSideArea…) completează acea cantitate pentru elementele importate al căror fișier n-o are, deci o văd antemăsurătoarea și devizul. Numele de câmpuri sunt nume după care ceri o proprietate; nu redenumesc rândurile unui extras de uși sau ferestre (vezi [Numele rândurilor și limba lor](#numele-randurilor-si-limba-lor)).
 
 ![Tabelul numelor de câmpuri](shots/field-names.webp)
 

@@ -3857,6 +3857,20 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid^=param-Manufacturer]').count() >= 2, 'the types\' Manufacturer is a row');
       t.expect(await toolbarClear(t), 'the schedule\'s toolbar lays out without its controls overlapping (report #65)');
       await t.shot('joinery-schedule', { of: '.schedule-pane', pad: 0 });
+      // Its rows in the drawing language, one renamed in its settings (forum topic 369, decision 1093).
+      await t.cmd('standards.options', { drawingLang: 'ro' });
+      await t.page.locator('.schedule-pane button[title="Rows, card drawings, tables, what to check"]').click();
+      await t.until(async () => (await t.page.locator('[data-testid=schedule-row-label-sill]').count()) === 1, 'the settings list the sill row with a box to rename it');
+      await t.page.locator('[data-testid=schedule-row-label-sill]').fill('Parapet (mm)');
+      await t.page.locator('[data-testid=schedule-row-label-sill]').press('Enter');
+      await t.wait(1500);
+      const renamed = (await t.nodes()).find((n) => n.id === schedule.id);
+      t.expect(renamed?.props?.rowLabels?.sill === 'Parapet (mm)', 'the sill row is renamed on the schedule');
+      t.expect(await t.page.locator('input[data-testid=schedule-row-name][value="Denumire"]').count() === 1, 'the name row is written in Romanian');
+      await t.shot('schedule-row-names', { of: '.schedule-pane', pad: 0 });
+      await t.page.locator('.schedule-pane button[title="Rows, card drawings, tables, what to check"]').click();
+      await t.cmd('architecture.setScheduleRowLabel', { id: schedule.id, row: 'sill', label: '' });
+      await t.cmd('standards.options', { drawingLang: null });
       // The configurator's parameters.
       await t.ui({ dialog: 'joinery' });
       await t.wait(1000);

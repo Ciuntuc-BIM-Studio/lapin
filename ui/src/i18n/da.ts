@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Rækkens etiket",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget (Administrer → Tegningsstandarder → Projekt → Tegningssprog)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "En række pr. niveau, navngivet efter niveauet; omdøb den i tabeleditoren under listen",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "På hjælpelinje",
   "Plane locked: the same key again lets go": "Plan låst: samme tast igen slipper",
@@ -7047,7 +7052,7 @@ export const DA: Record<string, string> = {
   "at 1:200 and larger": "ved 1:200 og større",
   "at every scale": "i alle målforhold",
   "Drawing language": "Tegningssprog",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Sproget for de ord, tegninger selv skriver (en rendes BK, et lavpunkt); en signaturforklaring beholder det sprog, den blev placeret i",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Sproget for de ord, tegninger selv skriver (en rendes BK, et lavpunkt, rækker og værdier i dør-, vindues- og overliggerlister); en signaturforklaring beholder det sprog, den blev placeret i",
   'Open-web joist': 'Gitterligger', 'New type from a preset': 'Ny type fra en forudindstilling', 'The preset sizes are indicative: your own norms and sizes decide.': 'Forudindstillingernes mål er vejledende: dine egne normer og mål afgør.', 'Joist depth': 'Liggerhøjde', 'Chords': 'Flanger', 'Webs': 'Diagonaler', 'Angle webs': 'Diagonaler af vinkelstål', 'Lines only': 'Kun linjer', 'Round bar webs': 'Diagonaler af rundstål', 'Edit the type': 'Redigér typen', 'Webs as the imported file drew them': 'Diagonaler, som den importerede fil tegnede dem', 'Regenerate webs': 'Gendan diagonalerne',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Vend retning",

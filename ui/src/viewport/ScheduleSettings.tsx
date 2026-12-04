@@ -15,7 +15,12 @@ export interface Settings {
   parts: Part[];
   reviewed: string[];
   check: { id: string; name?: string; why: string }[];
+  /** Rows renamed on this schedule (forum topic 369): a row's id → its label, over the drawing language's words. */
+  rowLabels?: Record<string, string>;
 }
+
+/** Renames a row on this schedule: a built-in one's empty label brings back the default (in the drawing language); a row of one's own keeps a label. */
+export const renameRow = (id: string, row: string, label: string) => void execute('architecture.setScheduleRowLabel', { id, row, label: label.trim() });
 
 const DRAWINGS: [string, string][] = [['interior', 'Interior view'], ['exterior', 'Exterior view'], ['plan', 'Plan'], ['section', 'Section']];
 
@@ -26,6 +31,9 @@ export function ScheduleSettings({ id, s, kind }: { id: string; s: Settings; kin
   const move = (i: number, d: number) => { const o = [...order]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; update({ rows: o }); };
   const setPart = (i: number, patch: Partial<Part>) => update({ parts: s.parts.map((p, k) => (k === i ? { ...p, ...patch } : p)) });
   const label = (rid: string) => s.available.find((a) => a.id === rid)?.label ?? rid;
+  const own = (rid: string) => rid.startsWith('custom:');
+  // What the row is called on this schedule: its own label, the user's rename, or empty (the default, shown greyed).
+  const renamed = (rid: string) => (own(rid) ? label(rid) : s.rowLabels?.[rid] ?? '');
   return (
     <aside className="schedule-settings">
       <h4>Rows</h4>
@@ -33,7 +41,12 @@ export function ScheduleSettings({ id, s, kind }: { id: string; s: Settings; kin
         {order.map((r, i) => (
           <li key={r} className="row">
             <input type="checkbox" checked onChange={() => update({ rows: order.filter((x) => x !== r) })} />
-            <span className="grow">{label(r)}</span>
+            {r === 'levels'
+              ? <span className="grow" title="A row per level, named after the level; rename one in the table editor below the schedule">{label(r)}</span>
+              : <input className="grow" key={`${r}:${renamed(r)}`} defaultValue={renamed(r)} placeholder={label(r)} data-testid={`schedule-row-label-${r}`}
+                  title={own(r) ? 'The row\'s label' : 'The row\'s label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)'}
+                  onKeyDown={(ev) => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); }}
+                  onBlur={(ev) => { const v = ev.target.value.trim(); if (v !== renamed(r) && (v || !own(r))) renameRow(id, r, v); }} />}
             <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={11} /></button>
             <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={11} /></button>
           </li>

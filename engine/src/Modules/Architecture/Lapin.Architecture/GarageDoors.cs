@@ -608,8 +608,8 @@ public static class GarageDoors
 
     // ─── Schedules, quantities, IFC ───────────────────────────────────────
 
-    /// <summary>The schedule's Opening words for a garage door's operation.</summary>
-    public static string Label(string op) => op switch
+    /// <summary>The schedule's Opening words for a garage door's operation, in the drawing language (null: English).</summary>
+    public static string Label(string op, string? lang = null) => Schedules.ScheduleWords.Of(op switch
     {
         "sectional-overhead" => "sectional overhead",
         "roller" => "roller",
@@ -617,25 +617,27 @@ public static class GarageDoors
         "sectional-side-left" => "side-sliding sectional, to the left",
         "sectional-side-right" => "side-sliding sectional, to the right",
         _ => op,
-    };
+    }, lang);
 
     static string Mm(double m) => Lapin.Model.Numbers.Mm(m);
 
     /// <summary>The schedule's Hanging row for a garage door: its panels, finish, track or box, wicket, and the room it needs.</summary>
-    public static string Describe(JoinerySpec s)
+    public static string Describe(JoinerySpec s, string? lang = null)
     {
+        string W(string en) => Schedules.ScheduleWords.Of(en, lang);
+        string F(string en, string v) => Schedules.ScheduleWords.Format(en, lang, v);
         var g = G(s);
         var kind = KindOf(s)!;
         var parts = new List<string>();
-        if (Sectional(kind) || Side(kind)) parts.Add($"{SectionCount(s)} panels");
-        if (kind != "roller") parts.Add(g.Finish switch { "glazed-top" => "glazed top", "v-groove" => "V-groove", _ => g.Finish });
-        if (Sectional(kind)) parts.Add(g.Track switch { "low-headroom" => "low-headroom track", "high-lift" => $"high-lift track (+{Mm(g.Lift)} mm)", _ => "standard track" });
-        if (kind == "roller") parts.Add(g.Box == "outside" ? "box outside" : "box inside");
-        if (kind == "up-and-over") parts.Add(g.Mechanism);
-        if (WicketRect(s) != null) parts.Add($"wicket door {Mm(g.WicketWidth)} mm");
-        parts.Add($"headroom {Mm(HeadroomOf(s))} mm");
-        parts.Add($"backroom {Mm(BackroomOf(s))} mm");
-        parts.Add($"sideroom {Mm(SideroomOf(s))} mm");
+        if (Sectional(kind) || Side(kind)) parts.Add(F("{0} panels", SectionCount(s).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        if (kind != "roller") parts.Add(W(g.Finish switch { "glazed-top" => "glazed top", "v-groove" => "V-groove", _ => g.Finish }));
+        if (Sectional(kind)) parts.Add(g.Track switch { "low-headroom" => W("low-headroom track"), "high-lift" => F("high-lift track (+{0} mm)", Mm(g.Lift)), _ => W("standard track") });
+        if (kind == "roller") parts.Add(W(g.Box == "outside" ? "box outside" : "box inside"));
+        if (kind == "up-and-over") parts.Add(W(g.Mechanism));
+        if (WicketRect(s) != null) parts.Add(F("wicket door {0} mm", Mm(g.WicketWidth)));
+        parts.Add(F("headroom {0} mm", Mm(HeadroomOf(s))));
+        parts.Add(F("backroom {0} mm", Mm(BackroomOf(s))));
+        parts.Add(F("sideroom {0} mm", Mm(SideroomOf(s))));
         return string.Join(", ", parts);
     }
 

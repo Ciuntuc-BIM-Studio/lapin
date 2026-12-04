@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "ປ້າຍຂອງແຖວ",
+  "The row's label on this schedule; empty: the default, in the drawing language": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ໂຄງການ → ພາສາແບບແຕ້ມ)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "ໜຶ່ງແຖວຕໍ່ຊັ້ນ, ຕັ້ງຊື່ຕາມຊັ້ນ; ປ່ຽນຊື່ໃນຕົວແກ້ໄຂຕາຕະລາງລຸ່ມຕາຕະລາງ",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "ຢູ່ເສັ້ນນຳທາງ",
   "Plane locked: the same key again lets go": "ລັອກພື້ນແລ້ວ: ກົດປຸ່ມເດີມອີກຄັ້ງເພື່ອປົດ",
@@ -7105,7 +7110,7 @@ export const LO: Record<string, string> = {
   "at 1:200 and larger": "ທີ່ 1:200 ແລະ ໃຫຍ່ກວ່າ",
   "at every scale": "ທຸກມາດຕາສ່ວນ",
   "Drawing language": "ພາສາຂອງແບບແຕ້ມ",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "ພາສາຂອງຄຳທີ່ແບບແຕ້ມຂຽນເອງ (ລະດັບກົ້ນຂອງຮ່ອງ, ຈຸດຕ່ຳ); ຄຳອະທິບາຍສັນຍາລັກຮັກສາພາສາທີ່ມັນຖືກວາງ",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "ພາສາຂອງຄຳທີ່ແບບແຕ້ມຂຽນເອງ (ລະດັບກົ້ນຂອງຮ່ອງ, ຈຸດຕ່ຳ, ແຖວ ແລະ ຄ່າຂອງຕາຕະລາງປະຕູ, ປ່ອງຢ້ຽມ ແລະ ຄານເທິງປະຕູ); ຄຳອະທິບາຍສັນຍາລັກຮັກສາພາສາທີ່ມັນຖືກວາງ",
   'Open-web joist': 'ຄານໂຄງຂື່ (ເຫຼັກ)', 'New type from a preset': 'ປະເພດໃໝ່ຈາກຄ່າທີ່ຕັ້ງໄວ້', 'The preset sizes are indicative: your own norms and sizes decide.': 'ຂະໜາດຂອງຄ່າທີ່ຕັ້ງໄວ້ເປັນພຽງຕົວຢ່າງ: ໃຫ້ຖືຕາມມາດຕະຖານ ແລະ ຂະໜາດຂອງທ່ານເອງ.', 'Joist depth': 'ຄວາມສູງຂອງຄານ', 'Chords': 'ເສັ້ນຂອບ', 'Webs': 'ເສັ້ນຍຶດ', 'Angle webs': 'ເສັ້ນຍຶດເຫຼັກສາກ', 'Lines only': 'ເສັ້ນເທົ່ານັ້ນ', 'Round bar webs': 'ເສັ້ນຍຶດເຫຼັກກົມ', 'Edit the type': 'ແກ້ໄຂປະເພດ', 'Webs as the imported file drew them': 'ເສັ້ນຍຶດຕາມທີ່ໄຟລ໌ທີ່ນຳເຂົ້າໄດ້ແຕ້ມ', 'Regenerate webs': 'ສ້າງເສັ້ນຍຶດຄືນໃໝ່',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "ປີ້ນທິດທາງ",

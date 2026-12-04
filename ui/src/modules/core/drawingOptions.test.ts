@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FLOOR_SLOPE_MARKS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
 
 describe('drawing options in the drafting standards', () => {
   it('offers the usual scales for floors\' slope marks, 1:50 the default kept as none', () => {
@@ -23,6 +23,9 @@ describe('drawing options in the drafting standards', () => {
   it('keeps English drawings as none', () => {
     expect(drawingLangArg('en')).toBeNull();
     expect(drawingLangArg('ro')).toBe('ro');
+  });
+  it('offers the languages the engine writes drawings in', () => {
+    expect(DRAWING_LANGUAGES).toEqual(['en', 'ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh']);
   });
 });
 

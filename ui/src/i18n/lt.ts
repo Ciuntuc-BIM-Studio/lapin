@@ -11,6 +11,11 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Eilutės etiketė",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba (Tvarkyti → Braižymo standartai → Projektas → Brėžinių kalba)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Po eilutę kiekvienam aukštui, pavadintą aukšto vardu; pervadinkite lentelės redaktoriuje po lentele",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Ant pagalbinės linijos",
   "Plane locked: the same key again lets go": "Plokštuma užrakinta: tas pats klavišas ją atleidžia",
@@ -13132,7 +13137,7 @@ export const LT: Record<string, string> = {
   "at 1:200 and larger": "1:200 ir stambesniu masteliu",
   "at every scale": "bet kokiu masteliu",
   "Drawing language": "Brėžinių kalba",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Žodžių, kuriuos brėžiniai rašo patys, kalba (latako IL, žemiausias taškas); legenda išlaiko kalbą, kuria buvo padėta",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Žodžių, kuriuos brėžiniai rašo patys, kalba (latako IL, žemiausias taškas, durų, langų ir sąramų lentelių eilutės ir reikšmės); legenda išlaiko kalbą, kuria buvo padėta",
   "Open-web joist": "Santvarinė sija",
   "New type from a preset": "Naujas tipas iš išankstinio nustatymo",
   "The preset sizes are indicative: your own norms and sizes decide.": "Išankstiniai dydžiai orientaciniai: sprendžia jūsų normos ir dydžiai.",

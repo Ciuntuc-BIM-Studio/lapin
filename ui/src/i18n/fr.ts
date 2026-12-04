@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Le libellé de la ligne",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins (Gérer → Normes de dessin → Projet → Langue des dessins)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Une ligne par niveau, au nom du niveau ; renommez-la dans l'éditeur de tableau sous le tableau",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Sur guide",
   "Plane locked: the same key again lets go": "Plan verrouillé : la même touche le libère",
@@ -7014,7 +7019,7 @@ export const FR: Record<string, string> = {
   "at 1:200 and larger": "au 1:200 et plus grand",
   "at every scale": "à toute échelle",
   "Drawing language": "Langue des dessins",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "La langue des mots que les dessins écrivent d'eux-mêmes (le FE d'un caniveau, un point bas) ; une légende garde la langue dans laquelle elle a été placée",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "La langue des mots que les dessins écrivent d'eux-mêmes (le FE d'un caniveau, un point bas, les lignes et valeurs des tableaux de portes, fenêtres et linteaux) ; une légende garde la langue dans laquelle elle a été placée",
   'Open-web joist': 'Poutrelle à treillis', 'New type from a preset': 'Nouveau type à partir d\'un préréglage', 'The preset sizes are indicative: your own norms and sizes decide.': 'Les dimensions des préréglages sont indicatives : vos propres normes et dimensions font foi.', 'Joist depth': 'Hauteur de la poutrelle', 'Chords': 'Membrures', 'Webs': 'Treillis', 'Angle webs': 'Treillis en cornières', 'Lines only': 'Lignes seulement', 'Round bar webs': 'Treillis en barres rondes', 'Edit the type': 'Modifier le type', 'Webs as the imported file drew them': 'Treillis tel que le fichier importé l\'a dessiné', 'Regenerate webs': 'Régénérer le treillis',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Inverser la direction",

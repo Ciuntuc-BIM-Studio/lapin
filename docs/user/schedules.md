@@ -68,6 +68,18 @@ Every schedule can be filled by hand, as a spreadsheet would be:
 
 All of it prints: on a sheet, in the PDF and DXF, and in the CSV and XLSX exports.
 
+## Row names and their language
+
+A door, window or lintel schedule writes its own words: the rows' names (*Name*, *Size W × H (mm)*, *Opening*, *Sill height (mm)*, *Fire rating*, *Lintel*…), the values it makes up (*tilt & turn right*, *swing left*, *Precast*, *floor spring 100 kg*…), the notes under the cards, and the headers of its CSV and XLSX. They are written in the project's drawing language, never the interface's, because a schedule is printed:
+
+- **Manage → Drafting standards → Project → Drawing language** chooses it: English by default, so a project you made before prints as it did; *Română* writes *Marcaj*, *Denumire*, *Dimensiuni L × H (mm)*, *Deschidere*, *Înălțime parapet (mm)*, *oscilobatantă dreapta*. The numbers and units stay as they are. The same setting writes the other words drawings make by themselves (a drainage channel's level, a low point).
+- **Rename a row** for one schedule: open its **Settings** (the schedule's toolbar) and type the name in the row's box under **Rows**; or type over the row's name in the **Table editor** under the schedule. The empty box shows the default name greyed; your name wins over the language, on the drawing, the sheet, the PDF and the CSV. Empty the box, or click **↺** beside the name in the table editor, to have the default again. A level's row (one per level, named after the level) and a parameter's row (*Manufacturer*) are renamed in the table editor the same way,, and so is **Mark** over the cards (the first cell of the table editor's header). A row of your own is renamed the same way, but always keeps a name.
+- A schedule's **title** is its name: rename it in the project browser. A new schedule is named in the drawing language (*Tabel uși*); one made before keeps its name.
+
+![A joinery schedule in Romanian, its sill row renamed in its settings](shots/schedule-row-names.webp)
+
+**Field names are not headings.** **Manage → Field names…** gives a property one name your office uses everywhere (*Phase* for `Pset_Firma.Etapa`), for formulas, tags, filters and field schedules (see [Field names of your office](#field-names-of-your-office)). It does not change what a door or window schedule writes on its rows: rename those as above.
+
 ## Charts
 
 **Charts** in the schedule's toolbar opens the charts beside the table. **New chart** makes one from the table:
@@ -134,7 +146,7 @@ The **quantity takeoff** can group by any field as well: in its toolbar, the gro
 
 ## Field names of your office
 
-Offices name the same thing differently: *Phase* may be `Pset_Firma.Etapa` in one file and `ArchiCADProperties.Faza` in another. **Manage → Field names…** (or **Field names…** in a field schedule's toolbar) holds your office's names: each one has a name, its sources in order and a description. A name reads the first source an element has, so a schedule, a tag, a formula or a filter asks for **Phase** and gets the right property whichever file the element comes from. A name that is also a standard quantity (Length, NetSideArea…) fills in that quantity for imported elements whose file has none, so the takeoff and the estimate see it.
+Offices name the same thing differently: *Phase* may be `Pset_Firma.Etapa` in one file and `ArchiCADProperties.Faza` in another. **Manage → Field names…** (or **Field names…** in a field schedule's toolbar) holds your office's names: each one has a name, its sources in order and a description. A name reads the first source an element has, so a schedule, a tag, a formula or a filter asks for **Phase** and gets the right property whichever file the element comes from. A name that is also a standard quantity (Length, NetSideArea…) fills in that quantity for imported elements whose file has none, so the takeoff and the estimate see it. Field names are names to ask for a property by; they do not rename a door or window schedule's rows (see [Row names and their language](#row-names-and-their-language)).
 
 ![The field names table](shots/field-names.webp)
 

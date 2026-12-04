@@ -1,6 +1,11 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Η ετικέτα της γραμμής",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων (Διαχείριση → Πρότυπα σχεδίασης → Έργο → Γλώσσα σχεδίων)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Μία γραμμή ανά στάθμη, με το όνομα της στάθμης· μετονομάστε τη στον επεξεργαστή πίνακα κάτω από τον πίνακα",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Σε οδηγό",
   "Plane locked: the same key again lets go": "Επίπεδο κλειδωμένο: το ίδιο πλήκτρο ξανά το απελευθερώνει",
@@ -13123,7 +13128,7 @@ export const EL: Record<string, string> = {
   'at 1:200 and larger': 'στο 1:200 και μεγαλύτερες',
   'at every scale': 'σε κάθε κλίμακα',
   'Drawing language': 'Γλώσσα σχεδίων',
-  'The language of the words drawings write by themselves (a channel\'s IL, a low point); a legend keeps the language it was placed in': 'Η γλώσσα των λέξεων που γράφουν μόνα τους τα σχέδια (το IL μιας αύλακας, ένα χαμηλό σημείο)· ένα υπόμνημα κρατά τη γλώσσα στην οποία τοποθετήθηκε',
+  'The language of the words drawings write by themselves (a channel\'s IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in': 'Η γλώσσα των λέξεων που γράφουν μόνα τους τα σχέδια (το IL μιας αύλακας, ένα χαμηλό σημείο, οι γραμμές και οι τιμές των πινάκων θυρών, παραθύρων και πρεκιών)· ένα υπόμνημα κρατά τη γλώσσα στην οποία τοποθετήθηκε',
   'Open-web joist': 'Δοκός με ανοιχτό κορμό',
   'New type from a preset': 'Νέος τύπος από προεπιλογή',
   'The preset sizes are indicative: your own norms and sizes decide.': 'Τα μεγέθη των προεπιλογών είναι ενδεικτικά: αποφασίζουν οι δικοί σας κανονισμοί και μεγέθη.',

@@ -1,6 +1,11 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Radens etikett",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket (Hantera → Ritstandarder → Projekt → Ritningsspråk)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "En rad per våning, namngiven efter våningen; byt namn i tabellredigeraren under förteckningen",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "På hjälplinje",
   "Plane locked: the same key again lets go": "Planet låst: samma tangent igen släpper det",
@@ -13109,7 +13114,7 @@ export const SV: Record<string, string> = {
   "at 1:200 and larger": "vid 1:200 och större",
   "at every scale": "i alla skalor",
   "Drawing language": "Ritningsspråk",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Språket för de ord ritningar skriver själva (en rännas IL, en lågpunkt); en förklaring behåller det språk den placerades på",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Språket för de ord ritningar skriver själva (en rännas IL, en lågpunkt, rader och värden i dörr-, fönster- och överliggarförteckningar); en förklaring behåller det språk den placerades på",
   "Open-web joist": "Fackverksbjälke",
   "New type from a preset": "Ny typ från en förinställning",
   "The preset sizes are indicative: your own norms and sizes decide.": "Förinställningens dimensioner är riktvärden: dina egna normer och mått avgör.",

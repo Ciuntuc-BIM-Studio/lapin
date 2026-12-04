@@ -7,10 +7,27 @@ using Lapin.Platform;
 
 namespace Lapin.Architecture.Schedules;
 
-/// <summary>A schedule's own rows, typed cells, row order and card order (what its table settings say).</summary>
+/// <summary>
+/// A schedule's own rows, typed cells, row order and card order (what its table settings say); the language its own words are
+/// written in (the project's drawing language, <see cref="ScheduleWords"/>; null: English) and the rows the user renamed
+/// (<c>rowLabels</c>: a row's id → its label, over the language's; forum topic 369, decision 1093).
+/// </summary>
 public sealed record ScheduleTable(IReadOnlyList<string>? Rows, IReadOnlyList<(string Id, string Label)> CustomRows,
-    IReadOnlyDictionary<string, Dictionary<string, string>> Cells, string? Sort, bool? Lintel = null)
+    IReadOnlyDictionary<string, Dictionary<string, string>> Cells, string? Sort, bool? Lintel = null, string? Lang = null,
+    IReadOnlyDictionary<string, string>? RowLabels = null)
 {
+    /// <summary>A schedule's rows renamed by the user: <c>rowLabels</c>, a row's id (name, size, level:P, param:X) → its label.</summary>
+    public static Dictionary<string, string> RenamedRows(Entity schedule) => schedule.Attrs["rowLabels"] is JsonObject o
+        ? o.Where(x => x.Value is JsonValue && ((string?)x.Value)?.Trim() is { Length: > 0 }).ToDictionary(x => x.Key, x => ((string)x.Value!).Trim()) : [];
+
+    /// <summary>A schedule's table, its own words in <paramref name="lang"/> (the project's drawing language; null: English).</summary>
+    public static ScheduleTable Of(Entity schedule, string? lang)
+    {
+        var t = Of(schedule);
+        var renamed = RenamedRows(schedule);
+        return t with { Lang = lang, RowLabels = renamed.Count > 0 ? renamed : null };
+    }
+
     public static ScheduleTable Of(Entity schedule)
     {
         var rows = schedule.Attrs["rows"] is JsonArray r ? r.Select(x => (string?)x).OfType<string>().ToList() : null;
@@ -83,41 +100,43 @@ public static class ScheduleLayout
     /// The Opening row: each operation once, in the schedule's words; a pair of leaves swinging apart from the middle
     /// (one of each IFC hand) is a double door.
     /// </summary>
-    public static string OperationText(JoinerySpec spec)
+    public static string OperationText(JoinerySpec spec, string? lang = null)
     {
+        string W(string en) => ScheduleWords.Of(en, lang);
         // A bay, bow or box window (report #60): its faces' panels, left to right.
         if (BayWindows.Projecting(spec)) spec = BayWindows.Developed(spec);
         var ops = Joinery.Normalised(spec).Select(p => p.Operation).ToList();
         var leaves = ops.Where(o => DoorHand(o) != null).ToList();
         if (spec.IsDoor && leaves.Count == 2 && DoorHand(leaves[0]) != DoorHand(leaves[1]) && leaves.All(o => o.StartsWith("swing", StringComparison.Ordinal) || o.StartsWith("double-acting", StringComparison.Ordinal)))
         {
-            var pair = leaves.All(o => o.StartsWith("double-acting", StringComparison.Ordinal)) ? "double acting, double" : "double swing";
-            return string.Join(" + ", ops.Where(o => !leaves.Contains(o)).Distinct().Select(o => OperationLabel.GetValueOrDefault(o, o)).Prepend(pair));
+            var pair = W(leaves.All(o => o.StartsWith("double-acting", StringComparison.Ordinal)) ? "double acting, double" : "double swing");
+            return string.Join(" + ", ops.Where(o => !leaves.Contains(o)).Distinct().Select(o => W(OperationLabel.GetValueOrDefault(o, o))).Prepend(pair));
         }
-        return string.Join(" + ", ops.Distinct().Select(o => GarageDoors.Is(o) ? GarageDoors.Label(o) : OperationLabel.GetValueOrDefault(o, o)));
+        return string.Join(" + ", ops.Distinct().Select(o => GarageDoors.Is(o) ? GarageDoors.Label(o, lang) : W(OperationLabel.GetValueOrDefault(o, o))));
     }
 
     /// <summary>
     /// The Hanging row (topic #28): what holds a frameless glass door's leaves, in the schedule's words ("floor spring 100 kg
     /// (EN 1–4), double action, pivot 55 mm, heel strap, hold-open 90°"); null for a framed type or a frameless window.
     /// </summary>
-    public static string? HangingText(JoinerySpec spec)
+    public static string? HangingText(JoinerySpec spec, string? lang = null)
     {
+        string W(string en) => ScheduleWords.Of(en, lang);
         // A garage door (topic #48): its panels, finish, track or box, wicket and the room it needs.
-        if (GarageDoors.Of(spec)) return GarageDoors.Describe(spec);
+        if (GarageDoors.Of(spec)) return GarageDoors.Describe(spec, lang);
         if (spec.Frameless is not { } f || !spec.IsDoor) return null;
-        if (f.Fixing == "hinges") return "glass hinges";
-        if (f.Fixing != "floor-spring") return "pivots and patch fittings";
+        if (f.Fixing == "hinges") return W("glass hinges");
+        if (f.Fixing != "floor-spring") return W("pivots and patch fittings");
         var leaves = Joinery.Normalised(spec).Where(p => Frameless.OnSpring(spec, p)).ToList();
-        var parts = new List<string> { Frameless.SpringOf(spec) is { } m ? $"floor spring {m.MaxMass.ToString(CultureInfo.InvariantCulture)} kg ({m.Strength})" : "floor spring" };
+        var parts = new List<string> { Frameless.SpringOf(spec) is { } m ? ScheduleWords.Format("floor spring {0} kg ({1})", lang, m.MaxMass.ToString(CultureInfo.InvariantCulture), m.Strength) : W("floor spring") };
         if (leaves.Count > 0)
         {
             var dbl = leaves.Count(p => p.Operation.StartsWith("double-acting", StringComparison.Ordinal));
-            parts.Add(dbl == leaves.Count ? "double action" : dbl == 0 ? "single action" : "single and double action");
+            parts.Add(W(dbl == leaves.Count ? "double action" : dbl == 0 ? "single action" : "single and double action"));
         }
-        parts.Add($"pivot {Mm(f.Pivot)} mm");
-        parts.Add(f.Bottom == "strap" ? "heel strap" : "bottom patch");
-        if (f.HoldOpen > 0) parts.Add($"hold-open {Math.Round(f.HoldOpen).ToString(CultureInfo.InvariantCulture)}°");
+        parts.Add(ScheduleWords.Format("pivot {0} mm", lang, Mm(f.Pivot)));
+        parts.Add(W(f.Bottom == "strap" ? "heel strap" : "bottom patch"));
+        if (f.HoldOpen > 0) parts.Add(ScheduleWords.Format("hold-open {0}°", lang, Math.Round(f.HoldOpen).ToString(CultureInfo.InvariantCulture)));
         return string.Join(", ", parts);
     }
 
@@ -128,13 +147,16 @@ public static class ScheduleLayout
         var builtIn = lintel ? LintelRows : JoineryRows;
         var paramRows = lintel ? [] : ParamRows(data);
         var order = table.Rows ?? [.. builtIn, .. paramRows, .. table.CustomRows.Select(c => "custom:" + c.Id)];
+        var lang = table.Lang;
+        // A built-in row's label: the user's for this schedule, else the drawing language's (forum topic 369).
+        string L(string id, string en) => table.RowLabels?.GetValueOrDefault(id) ?? ScheduleWords.Of(en, lang);
         var rows = new List<ScheduleRow>();
         foreach (var id in order)
         {
             if (id.StartsWith(ParamPrefix, StringComparison.Ordinal))
             {
                 var name = id[ParamPrefix.Length..];
-                if (!lintel) rows.Add(new ScheduleRow(id, name, e => e.Params?.GetValueOrDefault(name) is { Length: > 0 } v ? v : "—", true, Param: name));
+                if (!lintel) rows.Add(new ScheduleRow(id, table.RowLabels?.GetValueOrDefault(id) ?? name, e => e.Params?.GetValueOrDefault(name) is { Length: > 0 } v ? v : "—", true, Param: name));
                 continue;
             }
             if (id.StartsWith("custom:", StringComparison.Ordinal))
@@ -146,32 +168,32 @@ public static class ScheduleLayout
             if (!builtIn.Contains(id)) continue;
             if (id == "levels")
             {
-                foreach (var level in data.Levels) rows.Add(new ScheduleRow("level:" + level, level, e => e.Counts.TryGetValue(level, out var n) ? n.ToString(CultureInfo.InvariantCulture) : "", true));
+                foreach (var level in data.Levels) rows.Add(new ScheduleRow("level:" + level, table.RowLabels?.GetValueOrDefault("level:" + level) ?? level, e => e.Counts.TryGetValue(level, out var n) ? n.ToString(CultureInfo.InvariantCulture) : "", true));
                 continue;
             }
             ScheduleRow? row = id switch
             {
-                "name" => new(id, "Name", e => e.Name, true),
-                "size" => new(id, "Size W × H (mm)", e => $"{Mm(e.Width)} × {Mm(e.Height)}", true),
+                "name" => new(id, L(id, "Name"), e => e.Name, true),
+                "size" => new(id, L(id, "Size W × H (mm)"), e => $"{Mm(e.Width)} × {Mm(e.Height)}", true),
                 // A bay, bow or box window's projection and faces (report #60): one row per type, as it is ordered.
                 "bay" => data.Entries.Any(e => e.Spec != null && BayWindows.Projecting(e.Spec))
-                    ? new(id, "Projecting", e => e.Spec != null && BayWindows.Projecting(e.Spec) ? BayWindows.Describe(e.Spec) : "—", true) : null,
-                "operation" => new(id, "Opening", e => e.Spec == null ? "—" : OperationText(e.Spec), true),
-                "hanging" => data.Entries.Any(e => e.Spec != null && HangingText(e.Spec) != null)
-                    ? new(id, "Hanging", e => e.Spec != null && HangingText(e.Spec) is { } h ? h : "—", true) : null,
-                "sill" => data.Entries.Any(e => e.Kind == "window") ? new(id, "Sill height (mm)", e => e.Kind == "window" && e.Spec != null ? Mm(e.Spec.SillHeight) : "—", true) : null,
-                "total" => new(id, "Total", e => e.Total.ToString(CultureInfo.InvariantCulture), true, true),
-                "uValue" => new(id, "U (W/m²K)", e => UValue(e) is { Length: > 0 } u ? u : "—", true),
-                "fire" => new(id, "Fire rating", e => FireRating(e) is { Length: > 0 } f ? f : "—", true),
+                    ? new(id, L(id, "Projecting"), e => e.Spec != null && BayWindows.Projecting(e.Spec) ? BayWindows.Describe(e.Spec, lang) : "—", true) : null,
+                "operation" => new(id, L(id, "Opening"), e => e.Spec == null ? "—" : OperationText(e.Spec, lang), true),
+                "hanging" => data.Entries.Any(e => e.Spec != null && HangingText(e.Spec, lang) != null)
+                    ? new(id, L(id, "Hanging"), e => e.Spec != null && HangingText(e.Spec, lang) is { } h ? h : "—", true) : null,
+                "sill" => data.Entries.Any(e => e.Kind == "window") ? new(id, L(id, "Sill height (mm)"), e => e.Kind == "window" && e.Spec != null ? Mm(e.Spec.SillHeight) : "—", true) : null,
+                "total" => new(id, L(id, "Total"), e => e.Total.ToString(CultureInfo.InvariantCulture), true, true),
+                "uValue" => new(id, L(id, "U (W/m²K)"), e => UValue(e) is { Length: > 0 } u ? u : "—", true),
+                "fire" => new(id, L(id, "Fire rating"), e => FireRating(e) is { Length: > 0 } f ? f : "—", true),
                 "lintel" => data.LintelMarks is { Count: > 0 } lm
-                    ? new(id, "Lintel", e => e.Occurrences.Select(o => lm.GetValueOrDefault(o.Id)).OfType<string>().Distinct().Order().ToList() is { Count: > 0 } l ? string.Join(", ", l) : "—", true) : null,
-                "lintelKind" => new(id, "Precast or cast", e => e.Lintel!.Precast ? "Precast" : "Cast in place", true),
-                "product" => new(id, "Product", e => e.Lintel!.Product ?? "—", true),
-                "section" => new(id, "Section W × H (mm)", e => $"{Mm(e.Lintel!.Width)} × {Mm(e.Lintel.Height)}", true),
-                "length" => new(id, "Length (mm; ! no stock length)", e => Mm(e.Lintel!.Length) + (e.Lintel.Fits ? "" : " !"), true),
-                "openings" => new(id, "Over", e => e.Lintel!.Openings.Count > 0 ? string.Join(", ", e.Lintel.Openings) : "—", true),
-                "concrete" => new(id, "Concrete (m³)", e => e.Lintel!.Precast ? "—" : (e.Lintel.Volume * e.Total).ToString("0.000", CultureInfo.InvariantCulture), true),
-                "steel" => new(id, "Steel (kg)", e => e.Lintel!.SteelKg > 0 ? (e.Lintel.SteelKg * e.Total).ToString("0.0", CultureInfo.InvariantCulture) : "—", true),
+                    ? new(id, L(id, "Lintel"), e => e.Occurrences.Select(o => lm.GetValueOrDefault(o.Id)).OfType<string>().Distinct().Order().ToList() is { Count: > 0 } l ? string.Join(", ", l) : "—", true) : null,
+                "lintelKind" => new(id, L(id, "Precast or cast"), e => ScheduleWords.Of(e.Lintel!.Precast ? "Precast" : "Cast in place", lang), true),
+                "product" => new(id, L(id, "Product"), e => e.Lintel!.Product ?? "—", true),
+                "section" => new(id, L(id, "Section W × H (mm)"), e => $"{Mm(e.Lintel!.Width)} × {Mm(e.Lintel.Height)}", true),
+                "length" => new(id, L(id, "Length (mm; ! no stock length)"), e => Mm(e.Lintel!.Length) + (e.Lintel.Fits ? "" : " !"), true),
+                "openings" => new(id, L(id, "Over"), e => e.Lintel!.Openings.Count > 0 ? string.Join(", ", e.Lintel.Openings) : "—", true),
+                "concrete" => new(id, L(id, "Concrete (m³)"), e => e.Lintel!.Precast ? "—" : (e.Lintel.Volume * e.Total).ToString("0.000", CultureInfo.InvariantCulture), true),
+                "steel" => new(id, L(id, "Steel (kg)"), e => e.Lintel!.SteelKg > 0 ? (e.Lintel.SteelKg * e.Total).ToString("0.0", CultureInfo.InvariantCulture) : "—", true),
                 _ => null,
             };
             if (row != null) rows.Add(row);
@@ -319,15 +341,16 @@ public static class ScheduleLayout
     /// report #91; a window's seen from inside, the side it opens to),
     /// where its elevations are seen from, and what a mark's -M is.
     /// </summary>
-    public static List<string> HandNote(ScheduleData data, IReadOnlyList<string> drawings)
+    public static List<string> HandNote(ScheduleData data, IReadOnlyList<string> drawings, string? lang = null)
     {
+        string W(string en) => ScheduleWords.Of(en, lang);
         if (!data.Entries.Any(e => e.Spec != null)) return [];
         var lines = new List<string>();
-        if (data.Entries.Any(e => e.Spec?.IsDoor == true)) lines.Add("Swing left or right: the leaf opens to the left or right of the line from its handle to its hinges.");
-        if (data.Entries.Any(e => e.Spec is { IsDoor: false })) lines.Add("Windows' left and right: the hinges as seen from inside, the side the sashes open to.");
-        if (drawings.Contains("interior") || !drawings.Any(d => d is "interior" or "exterior")) lines.Add("Elevations seen from the interior, the side it opens to" + (drawings.Contains("exterior") ? "; exterior ones from outside." : "."));
-        else if (drawings.Contains("exterior")) lines.Add("Elevations seen from outside, the side it is pushed from.");
-        if (data.Entries.Any(e => e.Mirrored)) lines.Add($"{Schedules.MirroredMark}: the type's mirror image, flipped to the other hand.");
+        if (data.Entries.Any(e => e.Spec?.IsDoor == true)) lines.Add(W("Swing left or right: the leaf opens to the left or right of the line from its handle to its hinges."));
+        if (data.Entries.Any(e => e.Spec is { IsDoor: false })) lines.Add(W("Windows' left and right: the hinges as seen from inside, the side the sashes open to."));
+        if (drawings.Contains("interior") || !drawings.Any(d => d is "interior" or "exterior")) lines.Add(W(drawings.Contains("exterior") ? "Elevations seen from the interior, the side it opens to; exterior ones from outside." : "Elevations seen from the interior, the side it opens to."));
+        else if (drawings.Contains("exterior")) lines.Add(W("Elevations seen from outside, the side it is pushed from."));
+        if (data.Entries.Any(e => e.Mirrored)) lines.Add(ScheduleWords.Format("{0}: the type's mirror image, flipped to the other hand.", lang, Schedules.MirroredMark));
         return lines;
     }
 
@@ -362,7 +385,7 @@ public static class ScheduleLayout
                 s.Line(a, b, FramePen, layer: "SCHEDULE-SYMBOLS");
             s.Line(new Vec2(LabelW, top), new Vec2(LabelW, top + bandH), FramePen);
             s.Line(new Vec2(0, top + MarkRow), new Vec2(w, top + MarkRow), GridPen);
-            s.Text(new Vec2(2, top + 6.5), "Mark", Text, bold: true);
+            s.Text(new Vec2(2, top + 6.5), table.RowLabels?.GetValueOrDefault("mark") ?? ScheduleWords.Of("Mark", table.Lang), Text, bold: true);
             var yRows = top + MarkRow + drawingH;
             for (var r = 0; r < rows.Count; r++)
             {
@@ -436,7 +459,7 @@ public static class ScheduleLayout
     /// a table's title over its first band, "(continued)" atop a new page; bands 8 mm
     /// apart, tables 10. Without a height, one page.
     /// </summary>
-    public static List<(double W, double H, List<Pen> Pens)> Pages(IReadOnlyList<(string Title, List<ScheduleBand> Bands)> tables, double? maxHeight)
+    public static List<(double W, double H, List<Pen> Pens)> Pages(IReadOnlyList<(string Title, List<ScheduleBand> Bands)> tables, double? maxHeight, string? lang = null)
     {
         var pages = new List<(double W, double H, List<Pen> Pens)>();
         var cur = new List<Pen>();
@@ -457,7 +480,7 @@ public static class ScheduleLayout
                 if (cur.Count > 0 && maxHeight is { } mh && y + needs > mh) Flush();
                 if (i == 0 || cur.Count == 0)
                 {
-                    text.Texts.Add(new PenText(new Vec2(0, y + 6), i == 0 ? title : $"{title} (continued)", 5, Anchor: "start", Bold: true));
+                    text.Texts.Add(new PenText(new Vec2(0, y + 6), i == 0 ? title : ScheduleWords.Format("{0} (continued)", lang, title), 5, Anchor: "start", Bold: true));
                     y += TitleH;
                 }
                 var dy = y;

@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Die Beschriftung der Zeile",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache (Verwalten → Zeichenstandards → Projekt → Zeichnungssprache)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Eine Zeile je Ebene, nach der Ebene benannt; umbenennen im Tabelleneditor unter der Liste",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Auf Hilfslinie",
   "Plane locked: the same key again lets go": "Ebene gesperrt: dieselbe Taste noch einmal löst sie",
@@ -7010,7 +7015,7 @@ export const DE: Record<string, string> = {
   "at 1:200 and larger": "ab 1:200 und größer",
   "at every scale": "in jedem Maßstab",
   "Drawing language": "Zeichnungssprache",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Die Sprache der Wörter, die Zeichnungen selbst schreiben (die SH einer Rinne, ein Tiefpunkt); eine Legende behält die Sprache, in der sie platziert wurde",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Die Sprache der Wörter, die Zeichnungen selbst schreiben (die SH einer Rinne, ein Tiefpunkt, Zeilen und Werte der Tür-, Fenster- und Sturzlisten); eine Legende behält die Sprache, in der sie platziert wurde",
   'Open-web joist': 'Fachwerkträger', 'New type from a preset': 'Neuer Typ aus einer Vorlage', 'The preset sizes are indicative: your own norms and sizes decide.': 'Die Maße der Vorlagen sind unverbindlich: Ihre eigenen Normen und Maße entscheiden.', 'Joist depth': 'Trägerhöhe', 'Chords': 'Gurte', 'Webs': 'Streben', 'Angle webs': 'Streben aus Winkelprofilen', 'Lines only': 'Nur Linien', 'Round bar webs': 'Streben aus Rundstäben', 'Edit the type': 'Typ bearbeiten', 'Webs as the imported file drew them': 'Streben, wie die importierte Datei sie zeichnete', 'Regenerate webs': 'Streben neu erzeugen',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Richtung umkehren",

@@ -33,7 +33,7 @@ import type { TagRuleDto } from './tagRules';
 import { FieldPicker } from '../../shell/FieldPicker';
 import { parseDecimal } from '../../shell/parseDecimal';
 import { openingFormat } from './openingFormat';
-import { DEFAULT_FLOOR_SLOPE_MARKS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { LANGUAGES } from '../../i18n';
 
@@ -337,10 +337,10 @@ export function StandardsDialog() {
       <dd><select data-field="floorSlopeMarks" value={String(book.floorSlopeMarks ?? DEFAULT_FLOOR_SLOPE_MARKS)} onChange={(e) => void execute('standards.options', { floorSlopeMarks: floorSlopeMarksArg(Number(e.target.value)) })}>
         {floorSlopeMarkChoices(book.floorSlopeMarks).map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
       </select></dd>
-      {/* The language of the words the engine writes on drawings by itself (a channel's IL, a low point); legends keep their own. */}
-      <dt title="The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in">Drawing language</dt>
+      {/* The language of the words the engine writes on drawings by itself (a channel's IL, a low point, a joinery schedule's rows: forum topic 369); legends keep their own. */}
+      <dt title="The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in">Drawing language</dt>
       <dd><select data-field="drawingLang" value={book.drawingLang ?? 'en'} onChange={(e) => void execute('standards.options', { drawingLang: drawingLangArg(e.target.value) })}>
-        {LANGUAGES.map((l) => <option key={l.id} value={l.id} data-no-i18n>{l.name}</option>)}
+        {LANGUAGES.filter((l) => DRAWING_LANGUAGES.includes(l.id)).map((l) => <option key={l.id} value={l.id} data-no-i18n>{l.name}</option>)}
       </select></dd>
       {/* Forum topic 255: how a material's key is written from its number, where the material has no code of its own. */}
       <dt title="How a material key tag and a keyed legend write a material's number, where the material has no code of its own (Manage → Materials → Data): {n} the number, {n:00} with two digits">Material key format</dt>

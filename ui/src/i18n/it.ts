@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "L'etichetta della riga",
+  "The row's label on this schedule; empty: the default, in the drawing language": "L'etichetta della riga in questo abaco; vuota: quella predefinita, nella lingua dei disegni",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "L'etichetta della riga in questo abaco; vuota: quella predefinita, nella lingua dei disegni (Gestisci → Standard di disegno → Progetto → Lingua dei disegni)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Una riga per livello, col nome del livello; rinominala nell'editor della tabella sotto l'abaco",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Su guida",
   "Plane locked: the same key again lets go": "Piano bloccato: lo stesso tasto lo rilascia",
@@ -7013,7 +7018,7 @@ export const IT: Record<string, string> = {
   "at 1:200 and larger": "a 1:200 e maggiore",
   "at every scale": "a ogni scala",
   "Drawing language": "Lingua dei disegni",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "La lingua delle parole che i disegni scrivono da sé (la QS di una canaletta, un punto basso); una legenda mantiene la lingua in cui è stata posata",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "La lingua delle parole che i disegni scrivono da sé (la QS di una canaletta, un punto basso, le righe e i valori degli abachi di porte, finestre e architravi); una legenda mantiene la lingua in cui è stata posata",
   'Open-web joist': 'Travetto reticolare', 'New type from a preset': 'Nuovo tipo da una preimpostazione', 'The preset sizes are indicative: your own norms and sizes decide.': 'Le dimensioni delle preimpostazioni sono indicative: decidono le vostre norme e misure.', 'Joist depth': 'Altezza del travetto', 'Chords': 'Correnti', 'Webs': 'Diagonali', 'Angle webs': 'Diagonali in angolari', 'Lines only': 'Solo linee', 'Round bar webs': 'Diagonali in tondi', 'Edit the type': 'Modifica il tipo', 'Webs as the imported file drew them': 'Diagonali come le ha disegnate il file importato', 'Regenerate webs': 'Rigenera le diagonali',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Inverti direzione",

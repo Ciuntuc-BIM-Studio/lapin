@@ -1,6 +1,11 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "ป้ายของแถว",
+  "The row's label on this schedule; empty: the default, in the drawing language": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ (จัดการ → มาตรฐานการเขียนแบบ → โครงการ → ภาษาของแบบ)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "หนึ่งแถวต่อชั้น ตั้งชื่อตามชั้น; เปลี่ยนชื่อในตัวแก้ไขตารางใต้ตาราง",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "บนเส้นนำ",
   "Plane locked: the same key again lets go": "ล็อกระนาบแล้ว: กดปุ่มเดิมอีกครั้งเพื่อปลด",
@@ -13109,7 +13114,7 @@ export const TH: Record<string, string> = {
   "at 1:200 and larger": "ที่ 1:200 และใหญ่กว่า",
   "at every scale": "ทุกมาตราส่วน",
   "Drawing language": "ภาษาของแบบ",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "ภาษาของคำที่แบบเขียนขึ้นเอง (IL ของราง จุดต่ำ) คำอธิบายสัญลักษณ์คงภาษาที่วางไว้",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "ภาษาของคำที่แบบเขียนขึ้นเอง (IL ของราง จุดต่ำ แถวและค่าของตารางประตู หน้าต่าง และทับหลัง) คำอธิบายสัญลักษณ์คงภาษาที่วางไว้",
   "Open-web joist": "จันทันโครงเหล็กโปร่ง",
   "New type from a preset": "ชนิดใหม่จากค่าที่ตั้งไว้",
   "The preset sizes are indicative: your own norms and sizes decide.": "ขนาดที่ตั้งไว้เป็นเพียงค่าบ่งชี้: มาตรฐานและขนาดของคุณเองเป็นตัวตัดสิน.",

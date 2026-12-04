@@ -195,15 +195,16 @@ public static class BayWindows
     static string Mm(double v) => Lapin.Model.Numbers.Mm(v);
 
     /// <summary>A bay in a few words, for the schedules and IFC: "Bay 45°, projection 600, 3 faces".</summary>
-    public static string Describe(JoinerySpec s)
+    public static string Describe(JoinerySpec s, string? lang = null)
     {
         var b = s.Bay!;
         var faces = Faces(s, 0);
+        // In the schedule's drawing language (forum topic 369); IFC and the rest keep the English.
         return b.Kind switch
         {
-            "bow" => $"Bow, projection {Mm(b.Projection)}, {faces.Count} faces",
-            "box" => $"Box, projection {Mm(b.Projection)}, {(b.Sides == "solid" ? "solid sides" : "glazed sides")}",
-            _ => $"Bay {b.Angle.ToString("0.#", CultureInfo.InvariantCulture)}°, projection {Mm(b.Projection)}, {faces.Count} faces",
+            "bow" => Schedules.ScheduleWords.Format("Bow, projection {0}, {1} faces", lang, Mm(b.Projection), faces.Count),
+            "box" => Schedules.ScheduleWords.Format(b.Sides == "solid" ? "Box, projection {0}, solid sides" : "Box, projection {0}, glazed sides", lang, Mm(b.Projection)),
+            _ => Schedules.ScheduleWords.Format("Bay {0}°, projection {1}, {2} faces", lang, b.Angle.ToString("0.#", CultureInfo.InvariantCulture), Mm(b.Projection), faces.Count),
         };
     }
 

@@ -1,6 +1,11 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Eticheta rândului",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor (Gestionare → Standarde de desen → Proiect → Limba desenelor)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Câte un rând pe nivel, cu numele nivelului; redenumește-l în editorul de tabel de sub extras",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Pe ghidaj",
   "Plane locked: the same key again lets go": "Plan blocat: aceeași tastă din nou îl eliberează",
@@ -7006,7 +7011,7 @@ export const RO: Record<string, string> = {
   "at 1:200 and larger": "la 1:200 și mai mare",
   "at every scale": "la orice scară",
   "Drawing language": "Limba desenelor",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Limba cuvintelor pe care desenele le scriu singure (CR-ul unei rigole, un punct jos); o legendă își păstrează limba în care a fost pusă",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Limba cuvintelor pe care desenele le scriu singure (CR-ul unei rigole, un punct jos, rândurile și valorile extraselor de uși, ferestre și buiandrugi); o legendă își păstrează limba în care a fost pusă",
   'Open-web joist': 'Grindă cu zăbrele', 'New type from a preset': 'Tip nou dintr-o presetare', 'The preset sizes are indicative: your own norms and sizes decide.': 'Dimensiunile presetărilor sunt orientative: normele și dimensiunile dumneavoastră hotărăsc.', 'Joist depth': 'Înălțimea grinzii', 'Chords': 'Tălpi', 'Webs': 'Zăbrele', 'Angle webs': 'Zăbrele din corniere', 'Lines only': 'Doar linii', 'Round bar webs': 'Zăbrele din bare rotunde', 'Edit the type': 'Editează tipul', 'Webs as the imported file drew them': 'Zăbrele așa cum le-a desenat fișierul importat', 'Regenerate webs': 'Regenerează zăbrelele',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Întoarce direcția",

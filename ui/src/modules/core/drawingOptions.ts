@@ -25,6 +25,12 @@ export const floorSlopeMarksArg = (value: number): number | null => (value === D
 export const drawingLangArg = (lang: string): string | null => (lang === 'en' ? null : lang);
 
 /**
+ * The languages drawings can be written in: the engine's (Lapin.Drawing.DrawingLanguage: the words drawings and schedules
+ * write by themselves are there in these); the interface's other languages are not offered, the engine refuses them.
+ */
+export const DRAWING_LANGUAGES = ['en', 'ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh'];
+
+/**
  * Whether a door's clear height ({clearHeight}) takes its threshold off (forum topic 204): ticked by default, as Lapin wrote it;
  * the Czech rule unticks it (the void less the frame only, 2050 − 50 = 2000). What standards.options is given: null for the default.
  */

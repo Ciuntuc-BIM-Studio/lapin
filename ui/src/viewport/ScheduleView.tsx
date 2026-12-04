@@ -10,7 +10,7 @@ import { promptText } from '../shell/prompts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ChartColumn, ChevronDown, ChevronUp, FileDown, Maximize, Plus, Settings2 } from 'lucide-react';
 import { setScheduleEditor, useBars } from '../app/bars';
-import { ScheduleSettings, type Settings } from './ScheduleSettings';
+import { renameRow, ScheduleSettings, type Settings } from './ScheduleSettings';
 import { ScheduleChartsPanel, type ChartDto } from './ScheduleChartsPanel';
 import { setTypeParam } from './scheduleParams';
 import { notify } from '../app/store';
@@ -32,11 +32,13 @@ interface GridDto {
 
 interface Layout {
   w: number; h: number; pens: PenDto[];
-  rows: { id: string; label: string; fromModel: boolean; param?: string | null }[];
+  rows: { id: string; label: string; fromModel: boolean; param?: string | null; renamed?: boolean }[];
   /** type: the type an entry lists (a mirror image's entry, D-M, is its type's: report #83). */
   entries: { key: string; type?: string; mark: string; name: string; total: number; manual?: boolean; rows: Record<string, string> }[];
   problems: { twice: number; none: number; marks: string[] };
   overridden?: Record<string, string[]>;
+  /** The cards' first row's label as drawn (the drawing language's, or the user's), and the rows renamed on this schedule (forum topic 369). */
+  markLabel?: string; rowLabels?: Record<string, string>;
   /** A module's table, made editable. */
   grid?: GridDto;
   unused?: boolean; unusedCount?: number;
@@ -215,7 +217,10 @@ export function ScheduleView() {
         {d && joinery && d.entries.length > 0 && (
           <div className="schedule-grid">
             <table>
-              <thead><tr><th>Mark</th>{d.entries.map((e) => (
+              <thead><tr><th>
+                <CellInput value={d.markLabel ?? 'Mark'} testId="schedule-row-mark" title="The row's label on this schedule; empty: the default, in the drawing language" onCommit={(t) => renameRow(node.id, 'mark', t)} />
+                {d.rowLabels?.mark && <button type="button" className="icon mini" title="Back to the default" onClick={() => renameRow(node.id, 'mark', '')}>↺</button>}
+              </th>{d.entries.map((e) => (
                 <th key={e.key}>
                   {e.manual
                     ? <><CellInput value={e.mark} title="The column's mark" onCommit={(t) => { if (t.trim()) void execute('architecture.renameScheduleColumn', { id: node.id, column: e.key, label: t }); }} />
@@ -226,7 +231,12 @@ export function ScheduleView() {
               <tbody>
                 {d.rows.map((r) => (
                   <tr key={r.id}>
-                    <th title={r.param ? 'A parameter of the types: what is typed here goes into the type' : undefined}>{r.label}{!r.fromModel && <button type="button" className="icon mini" title="Remove the row" onClick={() => void execute('architecture.removeScheduleRow', { id: node.id, rowId: r.id })}>×</button>}</th>
+                    <th title={r.param ? 'A parameter of the types: what is typed here goes into the type' : undefined}>
+                      {/* The row's label on this schedule (forum topic 369): renamed here, over the drawing language's words. */}
+                      <CellInput value={r.label} testId={`schedule-row-${r.id}`} title={r.fromModel ? 'The row\'s label on this schedule; empty: the default, in the drawing language' : 'The row\'s label'}
+                        onCommit={(t) => { if (t.trim() || r.fromModel) renameRow(node.id, r.id, t); }} />
+                      {r.renamed && <button type="button" className="icon mini" title="Back to the default" onClick={() => renameRow(node.id, r.id, '')}>↺</button>}
+                      {!r.fromModel && <button type="button" className="icon mini" title="Remove the row" onClick={() => void execute('architecture.removeScheduleRow', { id: node.id, rowId: r.id })}>×</button>}</th>
                     {d.entries.map((e) => {
                       const over = d.overridden?.[e.key]?.includes(r.id);
                       const shown = e.rows[r.id] ?? '';

@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // A schedule's rows renamed, in the drawing language (forum topic 369, decision 1093).
+  "The row's label": "Etykieta wiersza",
+  "The row's label on this schedule; empty: the default, in the drawing language": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków",
+  "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków (Zarządzaj → Standardy rysunkowe → Projekt → Język rysunków)",
+  "A row per level, named after the level; rename one in the table editor below the schedule": "Jeden wiersz na poziom, nazwany od poziomu; zmień nazwę w edytorze tabeli pod zestawieniem",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Na linii pomocniczej",
   "Plane locked: the same key again lets go": "Płaszczyzna zablokowana: ten sam klawisz ją zwalnia",
@@ -7052,7 +7057,7 @@ export const PL: Record<string, string> = {
   "at 1:200 and larger": "w 1:200 i większej",
   "at every scale": "w każdej skali",
   "Drawing language": "Język rysunków",
-  "The language of the words drawings write by themselves (a channel's IL, a low point); a legend keeps the language it was placed in": "Język słów, które rysunki piszą same (RD ścieku, punkt najniższy); legenda zachowuje język, w którym ją umieszczono",
+  "The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in": "Język słów, które rysunki piszą same (RD ścieku, punkt najniższy, wiersze i wartości zestawień drzwi, okien i nadproży); legenda zachowuje język, w którym ją umieszczono",
   'Open-web joist': 'Kratownica (dźwigar kratowy)', 'New type from a preset': 'Nowy typ z ustawienia wstępnego', 'The preset sizes are indicative: your own norms and sizes decide.': 'Wymiary ustawień wstępnych są orientacyjne: decydują Twoje własne normy i wymiary.', 'Joist depth': 'Wysokość dźwigara', 'Chords': 'Pasy', 'Webs': 'Krzyżulce', 'Angle webs': 'Krzyżulce z kątowników', 'Lines only': 'Tylko linie', 'Round bar webs': 'Krzyżulce z prętów okrągłych', 'Edit the type': 'Edytuj typ', 'Webs as the imported file drew them': 'Krzyżulce tak, jak narysował je zaimportowany plik', 'Regenerate webs': 'Wygeneruj krzyżulce ponownie',
   // Forum topics 238 and 247: Space mirrors a wall on its core centre; a section's third click and Flip direction.
   "Flip direction": "Odwróć kierunek",

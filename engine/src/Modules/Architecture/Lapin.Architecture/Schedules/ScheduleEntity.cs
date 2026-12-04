@@ -62,7 +62,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
     public static (IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string>> Rows) ChartGrid(IQueryContext q, Entity s)
     {
         if (Source(q.Services, s.Str("kind")) is { } source) { var g = SourceGrid(q, s, source).ToGrid(); return (g.Columns, g.Rows); }
-        var grid = Grid(s, Data(q, s)).Select(r => (IReadOnlyList<string>)r.ToList()).ToList();
+        // Charts name their columns: the English ones, whatever the drawing language and the renamed rows (forum topic 369).
+        var grid = Grid(s, Data(q, s), null, canonical: true).Select(r => (IReadOnlyList<string>)r.ToList()).ToList();
         return (grid[0], grid.Skip(1).ToList());
     }
 
@@ -138,6 +139,12 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
 
     static double Scale(Entity s) => s.NumOrNull("scale") ?? 50;
 
+    /// <summary>
+    /// The language a schedule writes its own words in (forum topic 369, decision 1093): the project's drawing language
+    /// (Manage → Drafting standards → Project → Drawing language); null, English, when none was chosen.
+    /// </summary>
+    public static string? Lang(IModelView m) => DraftingResources.Book(m).DrawingLang;
+
     static readonly Dictionary<string, string> RowLabels = new()
     {
         ["name"] = "Name", ["size"] = "Size", ["operation"] = "Opening", ["sill"] = "Sill height", ["levels"] = "Count by level", ["total"] = "Total",
@@ -181,11 +188,12 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 .. buildUps.Count > 0 ? [("Build-ups", buildUps)] : new List<(string, List<ScheduleBand>)>(), .. Charts(q, e, maxWidth)], maxHeight);
         }
         var data = Data(q, e);
-        var table = ScheduleTable.Of(e);
+        var lang = Lang(q.Model);
+        var table = ScheduleTable.Of(e, lang);
         var drawings = Drawings(e);
         var (convention, hardware) = Joinery.SymbolSettings(q.Model);
-        var tables = Tables(e, data).Select(t => (t.Title, ScheduleLayout.Bands(t.Data, table, Scale(e), maxWidth, _ => drawings, convention, hardware, ScheduleLayout.HandNote(t.Data, drawings)))).ToList();
-        return ScheduleLayout.Pages([.. tables, .. Charts(q, e, maxWidth)], maxHeight);
+        var tables = Tables(e, data).Select(t => (t.Title, ScheduleLayout.Bands(t.Data, table, Scale(e), maxWidth, _ => drawings, convention, hardware, ScheduleLayout.HandNote(t.Data, drawings, lang)))).ToList();
+        return ScheduleLayout.Pages([.. tables, .. Charts(q, e, maxWidth)], maxHeight, lang);
     }
 
     // ------------------------------------------------------------ documents' tables (docs/plan-documents.md)
@@ -211,7 +219,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         if (!source.StartsWith("kind:", StringComparison.Ordinal)) return null;
         var kind = source[5..];
         if (KindLabels.FirstOrDefault(k => k.Kind == kind) is { Label: { } label })
-            return DocumentGrid(q, new Entity("document:" + kind, Class, label, new JsonObject { ["kind"] = kind }));
+            return DocumentGrid(q, new Entity("document:" + kind, Class, ScheduleWords.Of(label, Lang(q.Model)), new JsonObject { ["kind"] = kind }));
         return Source(q.Services, kind) is { } src ? src.Grid(q) : null;
     }
 
@@ -225,7 +233,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             var total = raw.Keys is { Count: > 0 } keys && keys.Count == raw.Rows.Count && keys[^1] == null && g.Rows.Count > 0;
             return g with { Keys = total ? [.. Enumerable.Repeat<string?>("", g.Rows.Count - 1), null] : null };
         }
-        var lines = Grid(s, Data(q, s)).Select(r => (IReadOnlyList<string>)r.ToList()).ToList();
+        var lines = Grid(s, Data(q, s), Lang(q.Model)).Select(r => (IReadOnlyList<string>)r.ToList()).ToList();
         return new ScheduleGrid(s.Name, lines[0], lines.Skip(1).ToList());
     }
 
@@ -237,28 +245,29 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
     /// opening, sill, a column per level, total, U, fire, the custom rows), typed
     /// text over the model's. Lintels: the mark and each shown row.
     /// </summary>
-    public static string ToCsv(Entity s, ScheduleData data) => Csv(Grid(s, data));
+    public static string ToCsv(Entity s, ScheduleData data, string? lang = null) => Csv(Grid(s, data, lang));
 
     /// <summary>A schedule as a workbook: one sheet a table, as the CSV lays it out.</summary>
-    public static byte[] ToXlsx(Entity s, ScheduleData data) =>
-        Lapin.Drawing.Export.XlsxWriter.Write(Tables(s, data).Select(t => (t.Title, (IReadOnlyList<IReadOnlyList<string>>)Grid(s, t.Data).Select(r => (IReadOnlyList<string>)r.ToList()).ToList())).ToList());
+    public static byte[] ToXlsx(Entity s, ScheduleData data, string? lang = null) =>
+        Lapin.Drawing.Export.XlsxWriter.Write(Tables(s, data).Select(t => (t.Title, (IReadOnlyList<IReadOnlyList<string>>)Grid(s, t.Data, lang).Select(r => (IReadOnlyList<string>)r.ToList()).ToList())).ToList());
 
-    /// <summary>The schedule as a grid: a header row, then a row an entry.</summary>
-    static List<IEnumerable<string>> Grid(Entity s, ScheduleData data)
+    /// <summary>The schedule as a grid: a header row (in the drawing language, a renamed row's label over it), then a row an entry.</summary>
+    static List<IEnumerable<string>> Grid(Entity s, ScheduleData data, string? lang = null, bool canonical = false)
     {
-        var table = ScheduleTable.Of(s);
+        var table = canonical ? ScheduleTable.Of(s) : ScheduleTable.Of(s, lang);
+        string H(string row, string en) => table.RowLabels?.GetValueOrDefault(row) ?? ScheduleWords.Of(en, lang);
         var entries = ScheduleLayout.Sort(data.Entries, table.Sort);
         string Typed(ScheduleEntry e, string row, string model) => table.Cells.GetValueOrDefault(e.Key)?.GetValueOrDefault(row) ?? model;
         if (data.Entries.Count > 0 && data.Entries.All(e => e.Kind == "lintel"))
         {
             var rows = ScheduleLayout.Rows(data, table);
-            return [["Mark", .. rows.Select(r => r.Label)], .. entries.Select(e => (IEnumerable<string>)[e.Mark, .. rows.Select(r => r.Value(e))])];
+            return [[H("mark", "Mark"), .. rows.Select(r => r.Label)], .. entries.Select(e => (IEnumerable<string>)[e.Mark, .. rows.Select(r => r.Value(e))])];
         }
         string Mm(double m) => Math.Round(m * 1000).ToString(CultureInfo.InvariantCulture);
-        var head = new List<string> { "Mark", "Name", "Width (mm)", "Height (mm)", "Opening", "Sill" };
-        head.AddRange(data.Levels);
+        var head = new List<string> { H("mark", "Mark"), H("name", "Name"), ScheduleWords.Of("Width (mm)", lang), ScheduleWords.Of("Height (mm)", lang), H("operation", "Opening"), H("sill", "Sill") };
+        head.AddRange(data.Levels.Select(l => table.RowLabels?.GetValueOrDefault("level:" + l) ?? l));
         var ps = ScheduleLayout.ParamRows(data);
-        head.AddRange(["Total", "U", "Fire", .. ps.Select(p => p[ScheduleLayout.ParamPrefix.Length..]), .. table.CustomRows.Select(c => c.Label)]);
+        head.AddRange([H("total", "Total"), H("uValue", "U"), H("fire", "Fire"), .. ps.Select(p => table.RowLabels?.GetValueOrDefault(p) ?? p[ScheduleLayout.ParamPrefix.Length..]), .. table.CustomRows.Select(c => c.Label)]);
         var opening = ScheduleLayout.Rows(data, table with { Rows = ["operation"] }).FirstOrDefault();
         var lines = new List<IEnumerable<string>> { head };
         foreach (var e in entries)
@@ -389,7 +398,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             var kind = (string?)a["kind"] ?? "all";
             var source = Source(ctx.Services, kind);
             if (!Kinds.Contains(kind) && source == null) throw new CommandException("A schedule lists doors, windows, all of them, lintels, or a table another module offers.");
-            var name = (string?)a["name"] ?? source?.Label ?? kind switch { "door" => "Door schedule", "window" => "Window schedule", "lintel" => "Lintel schedule", _ => "Joinery schedule" };
+            // A new joinery schedule's default name in the drawing language (forum topic 369); its name is the user's afterwards.
+            var name = (string?)a["name"] ?? source?.Label ?? ScheduleWords.Of(kind switch { "door" => "Door schedule", "window" => "Window schedule", "lintel" => "Lintel schedule", _ => "Joinery schedule" }, Lang(ctx.Model));
             var attrs = new JsonObject { ["kind"] = kind, ["scale"] = 50 };
             // A new type assemblies schedule draws the build-ups (reports #65–#67); one made before keeps its plain table until asked.
             if (source is TypeAssemblies) attrs["drawings"] = new JsonArray((JsonNode)TypeBuildUps.Drawing);
@@ -489,6 +499,35 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             attrs["rows"] = new JsonArray([.. (t.Rows ?? DefaultRows(s, t)).Append("custom:" + id).Select(x => (JsonNode)x)]);
             ctx.Replace(s.With(attrs: attrs));
             return new JsonObject { ["rowId"] = "custom:" + id };
+        });
+
+        // A row's label on this schedule (forum topic 369, decision 1093): a built-in row (name, size, operation, …, mark for the
+        // cards' first row), a level's (level:<name>) or a parameter's (param:<name>) renamed over the drawing language's words, on
+        // the drawing, the sheet and the CSV; an empty or absent label brings the default back. A row of the schedule's own
+        // (custom:<id>) is renamed in place and needs a label.
+        r.Command("setScheduleRowLabel", "Rename schedule row", (ctx, a) =>
+        {
+            var s = Require(ctx.Model, (string?)a["id"]);
+            if (!Kinds.Contains(s.Str("kind") ?? "all")) throw new CommandException("Only a joinery or lintel schedule has rows to rename; a table's columns are renamed in the table.");
+            var row = ((string?)a["row"])?.Trim() is { Length: > 0 } rw ? rw : throw new CommandException("Which row?");
+            var label = ((string?)a["label"])?.Trim() ?? "";
+            var attrs = s.CloneAttrs();
+            if (row.StartsWith("custom:", StringComparison.Ordinal))
+            {
+                if (label.Length == 0) throw new CommandException("A row of your own needs a label.");
+                var item = (attrs["customRows"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(o => (string?)o["id"] == row[7..]) ?? throw new CommandException("The schedule has no such row of its own.");
+                item["label"] = label;
+                ctx.Replace(s.With(attrs: attrs));
+                return null;
+            }
+            var builtIn = row == "mark" || ScheduleLayout.JoineryRows.Contains(row) || ScheduleLayout.LintelRows.Contains(row)
+                || row.StartsWith("level:", StringComparison.Ordinal) || row.StartsWith(ScheduleLayout.ParamPrefix, StringComparison.Ordinal);
+            if (!builtIn || row == "levels") throw new CommandException($"„{row}” is not a row of the schedule (a level's row is level:<name>).");
+            var labels = attrs["rowLabels"] as JsonObject ?? new JsonObject();
+            if (label.Length == 0) labels.Remove(row); else labels[row] = label;
+            if (labels.Count > 0) attrs["rowLabels"] = labels; else attrs.Remove("rowLabels");
+            ctx.Replace(s.With(attrs: attrs));
+            return null;
         });
 
         r.Command("removeScheduleRow", "Remove schedule row", (ctx, a) =>
@@ -651,6 +690,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 };
             }
             var data = Data(q, s);
+            var lang = Lang(q.Model);
+            var table = ScheduleTable.Of(s, lang);
             var pages = Pages(q, s, Json.Number(a["maxWidth"]) ?? 380, null);
             var (twice, none, marks) = Check(s, data);
             var (w, h, pens) = pages[0];
@@ -660,9 +701,12 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 ["entries"] = new JsonArray(ScheduleLayout.Sort(data.Entries, ScheduleTable.Of(s).Sort).Select(e => (JsonNode)new JsonObject
                 {
                     ["key"] = e.Key, ["type"] = e.TypeKey, ["mark"] = e.Mark, ["name"] = e.Name, ["total"] = e.Total, ["manual"] = e.Kind == ScheduleEntry.Manual,
-                    ["rows"] = new JsonObject(ScheduleLayout.Rows(data, ScheduleTable.Of(s)).Select(r => KeyValuePair.Create(r.Id, (JsonNode?)r.Value(e)))),
+                    ["rows"] = new JsonObject(ScheduleLayout.Rows(data, table).Select(r => KeyValuePair.Create(r.Id, (JsonNode?)r.Value(e)))),
                 }).ToArray()),
-                ["rows"] = new JsonArray(ScheduleLayout.Rows(data, ScheduleTable.Of(s)).Select(r => (JsonNode)new JsonObject { ["id"] = r.Id, ["label"] = r.Label, ["fromModel"] = r.FromModel, ["param"] = r.Param }).ToArray()),
+                // Each row's label as drawn, and whether the user renamed it on this schedule (forum topic 369).
+                ["rows"] = new JsonArray(ScheduleLayout.Rows(data, table).Select(r => (JsonNode)new JsonObject { ["id"] = r.Id, ["label"] = r.Label, ["fromModel"] = r.FromModel, ["param"] = r.Param, ["renamed"] = table.RowLabels?.ContainsKey(r.Id) == true }).ToArray()),
+                ["rowLabels"] = new JsonObject(ScheduleTable.RenamedRows(s).Select(x => KeyValuePair.Create(x.Key, (JsonNode?)x.Value))),
+                ["markLabel"] = table.RowLabels?.GetValueOrDefault("mark") ?? ScheduleWords.Of("Mark", lang),
                 ["unused"] = ShowsUnused(s), ["unusedCount"] = s.Str("kind") == "lintel" ? 0 : Schedules.Of(q, s.Str("kind") ?? "all").Entries.Count(e => e.Total == 0),
                 ["charts"] = ChartsJson(s), ["chartColumns"] = new JsonArray(ChartGrid(q, s).Columns.Select(c => (JsonNode)c).ToArray()),
                 ["problems"] = new JsonObject
@@ -695,7 +739,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
                 var g = SourceGrid(q, s, source).ToGrid();
                 return Convert.ToBase64String(Lapin.Drawing.Export.XlsxWriter.Write([(TitleOf(source, s), (IReadOnlyList<IReadOnlyList<string>>)[g.Columns, .. g.Rows])]));
             }
-            return Convert.ToBase64String(ToXlsx(s, Data(q, s)));
+            return Convert.ToBase64String(ToXlsx(s, Data(q, s), Lang(q.Model)));
         });
 
         // Every kind of schedule this product makes, with its name: the joinery's, then the modules' tables (the Quantities tab, the browser's list).
@@ -737,7 +781,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             var s = Require(q.Model, (string?)a["id"]);
             if (Source(q.Services, s.Str("kind")) is { } source) { var g = SourceGrid(q, s, source).ToGrid(); return Csv([g.Columns, .. g.Rows]); }
-            return ToCsv(s, Data(q, s));
+            return ToCsv(s, Data(q, s), Lang(q.Model));
         });
     }
 }
