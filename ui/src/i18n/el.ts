@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  'Leaf along the wall': 'Φύλλο κατά μήκος του τοίχου',
+  'Moves the leaf along the wall off the frame\'s centre; empty: centred': 'Μετακινεί το φύλλο κατά μήκος του τοίχου από το μέσο της κάσας· κενό: στο κέντρο',
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   'Wings height': 'Ύψος φτερών',
   'How high the wings stand from the bottom; empty: the opening\'s height': 'Πόσο ψηλά φτάνουν τα φτερά από κάτω· κενό: το ύψος του ανοίγματος',

@@ -34,7 +34,8 @@ public sealed record JoineryFit(double FrameWidth, double FrameDepth, double Fra
 
 /// <summary>A door leaf's <c>Rise</c> (decision 1098): how far it stands off the floor (or its threshold); null on it.</summary>
 /// <c>LapTop</c> (decision 1102): a leaf's lap over the head when it is not its lap at the sides; null: the same.
-public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null, double? Rise = null, double? LapTop = null);
+/// <c>Shift</c> (decision 1106): a door leaf's centre along the wall off the frame's, + along it; null: centred.
+public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null, double? Rise = null, double? LapTop = null, double? Shift = null);
 
 /// <summary>
 /// A one-piece frame's wings (decision 1098): its jambs running on past the opening over a face of the wall: on its right face
@@ -348,6 +349,9 @@ public static class JoineryFits
         }
         // A leaf standing off the floor or its threshold (decision 1098).
         if (door && sash != null && Union(sashBoxes).Z0 - all.Z0 - (threshold ?? 0) is var rise && rise > Tol) sash = sash with { Rise = Math.Round(rise, 5) };
+        // A leaf off the frame's centre along the wall (decision 1106): its lap the mean of its two sides', the rest its shift.
+        if (door && sash != null && sashBoxes.Count > 0 && Union(sashBoxes) is var lb && (lb.U0 + lb.U1) / 2 - (all.U0 + all.U1) / 2 is var shiftU && Math.Abs(shiftU) > Tol / 4)
+            sash = sash with { Lap = Math.Round(Math.Max(0, (all.U0 + width - lb.U0 + lb.U1 - (all.U1 - width)) / 2), 5), Shift = Math.Round(shiftU, 5) };
         // Over the head otherwise than at the sides (decision 1102: Revit's fire-exit leaf, 19 mm at the sides, 18 over the head).
         if (door && sash != null && Union(sashBoxes).Z1 - (all.Z1 - width) is var top && Math.Abs(top - sash.Lap) > Tol / 2) sash = sash with { LapTop = Math.Round(Math.Max(0, top), 5) };
         return new JoineryFit(Math.Round(width, 5), Math.Round(frame.Across, 5), Math.Round(frame.N0 - rightFace, 5), sash, glass, roles, lining, architrave, Board: board, Threshold: threshold, Shutters: shutters,

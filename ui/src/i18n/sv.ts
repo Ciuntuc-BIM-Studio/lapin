@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "Dörrblad längs väggen",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "Flyttar dörrbladet längs väggen från karmens mitt; tomt: centrerat",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "Vingarnas höjd",
   "How high the wings stand from the bottom; empty: the opening's height": "Hur högt vingarna når från botten; tomt: öppningens höjd",

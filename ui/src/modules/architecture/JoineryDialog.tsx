@@ -74,7 +74,9 @@ interface Spec {
     /** Decision 1098: a door leaf standing this far off the floor (or its threshold); null: on it. */
     rise?: number | null;
     /** Decision 1099: the leaf's lap over the head when not its lap at the sides; null: the same. */
-    lapTop?: number | null };
+    lapTop?: number | null;
+    /** Decision 1106: the leaf moved along the wall off the frame's centre (+ along the type's X); null: centred. */
+    shift?: number | null };
   columns: number[]; rows: number[]; panels: Panel[];
   /** One width per column boundary (left to right) and per row boundary (bottom up), metres: null the frame's, 0 none (decision 466). */
   mullions?: Bars; transoms?: Bars;
@@ -1137,6 +1139,8 @@ export function JoineryDialog() {
                 <LengthField metres={spec.sash.rise ?? null} min={0} blank placeholder="—" testId="joinery-leaf-rise" onCommit={(m) => set({ sash: { ...spec.sash, rise: m } })} /></label>}
               {spec.kind === 'door' && <label className="field-line" title="How far the leaf runs over the head, when not as far as at its sides; empty: the same"><span className="eyebrow">Leaf over the head</span>
                 <LengthField metres={spec.sash.lapTop ?? null} min={0} blank placeholder="—" testId="joinery-leaf-lap-top" onCommit={(m) => set({ sash: { ...spec.sash, lapTop: m } })} /></label>}
+              {spec.kind === 'door' && <label className="field-line" title="Moves the leaf along the wall off the frame's centre; empty: centred"><span className="eyebrow">Leaf along the wall</span>
+                <LengthField metres={spec.sash.shift ?? null} blank placeholder="—" testId="joinery-leaf-shift" onCommit={(m) => set({ sash: { ...spec.sash, shift: m } })} /></label>}
               <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</label>
               {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />

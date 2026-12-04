@@ -344,4 +344,20 @@ public class JoineryFitTests
         Assert.Equal(0.047, wings.Max(v => v.Z) - wings.Min(v => v.Z), 6);
         Assert.Equal(1.01 + 0.05, wings.Max(v => v.X) - wings.Min(v => v.X), 6);
     }
+
+    [Fact]
+    public void A_leaf_off_the_frame_s_centre_along_the_wall_is_read_and_built()
+    {
+        // The as-built fire-exit door with its leaf 0.9 mm off towards the frame's start: its laps the mean of its sides, the rest its shift.
+        var parts = FireExitDoorAsBuilt();
+        parts[1] = B(0.051 - 0.0009, 0.959 - 0.0009, 0.025, 0.069, 0.058, 2.034);
+        var fit = JoineryFits.Read(parts, default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.3)!;
+        Assert.Equal(-0.0009, fit.Sash!.Shift!.Value, 6);
+        Assert.Equal(0.019, fit.Sash.Lap, 6);
+        // Built: the leaf moved so along the type's X; none without it.
+        var plain = JoinerySpec.DefaultDoor() with { Columns = [1], Rows = [1], Panels = [new JoineryPanel(0, 0, "swing-left")], Hardware = new JoineryHardware("none") };
+        double LeafX(JoinerySpec s) => Joinery.Boxes(s).Where(b => b.Role == "leaf").Min(b => b.Min.X);
+        Assert.Equal(LeafX(plain) + 0.002, LeafX(plain with { Sash = plain.Sash with { Shift = 0.002 } }), 9);
+        Assert.Null(plain.ToJson()["sash"]?["shift"]);
+    }
 }

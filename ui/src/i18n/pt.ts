@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "Folha ao longo da parede",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "Desloca a folha ao longo da parede a partir do centro do aro; vazio: centrada",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "Altura das asas",
   "How high the wings stand from the bottom; empty: the opening's height": "Até que altura sobem as asas a partir de baixo; vazio: a altura do vão",

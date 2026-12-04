@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "บานตามแนวผนัง",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "เลื่อนบานตามแนวผนังจากกึ่งกลางวงกบ; ว่าง: กึ่งกลาง",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "ความสูงปีก",
   "How high the wings stand from the bottom; empty: the opening's height": "ปีกสูงจากด้านล่างเท่าใด; ว่าง: ความสูงช่องเปิด",

@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "门扇沿墙偏移",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "沿墙将门扇偏离门框中心；空：居中",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "翼高度",
   "How high the wings stand from the bottom; empty: the opening's height": "翼从底部起的高度；空：洞口高度",

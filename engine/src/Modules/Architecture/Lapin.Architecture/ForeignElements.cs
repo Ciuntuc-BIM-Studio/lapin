@@ -833,7 +833,7 @@ public sealed class ForeignElements : IIfcRecognizer
         if (fit.Sash is { } s)
         {
             sash = door
-                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop, Rise = s.Rise, LapTop = s.LapTop }
+                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop, Rise = s.Rise, LapTop = s.LapTop, Shift = s.Shift }
                 : sash with { Width = s.Width, Depth = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null };
             if (!door) op = "side-left";
             if (door && fit.Glass == null) infill = "solid";

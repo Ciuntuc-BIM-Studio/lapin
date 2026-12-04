@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "ບານຕາມແນວຝາ",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "ເລື່ອນບານຕາມແນວຝາຈາກກາງວົງກົບ; ຫວ່າງ: ກາງ",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "ຄວາມສູງປີກ",
   "How high the wings stand from the bottom; empty: the opening's height": "ປີກສູງຈາກດ້ານລຸ່ມເທົ່າໃດ; ຫວ່າງ: ຄວາມສູງຊ່ອງເປີດ",

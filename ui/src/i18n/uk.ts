@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "Полотно вздовж стіни",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "Зсуває полотно вздовж стіни від середини коробки; порожньо: по центру",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "Висота крил",
   "How high the wings stand from the bottom; empty: the opening's height": "Як високо крила піднімаються від низу; порожньо: висота отвору",

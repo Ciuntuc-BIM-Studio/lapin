@@ -72,7 +72,9 @@ public sealed record JoineryPair(int Boundary, JoineryPanel Left, JoineryPanel R
 public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null,
     double? GlassBottom = null, double? GlassTop = null, double? Rise = null,
     /// <summary>The leaf's lap over the head when not its lap at the sides (decision 1102); null: the same.</summary>
-    double? LapTop = null);
+    double? LapTop = null,
+    /// <summary>A door leaf moved along the wall off the frame's centre (decision 1106: Revit's, by under a millimetre), + the type's X; null or 0: centred.</summary>
+    double? Shift = null);
 
 /// <summary>
 /// A glazing build-up read from its text (forum topic 34): the panes' thicknesses (a laminated pane "33.1" is two 3 mm sheets and
@@ -1182,6 +1184,8 @@ public static class Joinery
                 if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + (sh.LapTop ?? leafLap) };
                 // A leaf standing off the floor (decision 1098).
                 if (sh.Rise is > 0 and var rise && r.Z0 + rise < r.Z1 - 0.1) r = r with { Z0 = r.Z0 + rise };
+                // A leaf off the frame's centre along the wall (decision 1106).
+                if (sh.Shift is { } shiftX && Math.Abs(shiftX) > 1e-9) r = r with { X0 = r.X0 + shiftX, X1 = r.X1 + shiftX };
                 double ly0 = lc - t / 2, ly1 = lc + t / 2;
                 if (!solid)
                 {

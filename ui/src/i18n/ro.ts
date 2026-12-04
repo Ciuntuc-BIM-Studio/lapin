@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A door leaf moved along the wall (decision 1106).
+  "Leaf along the wall": "Foaia de-a lungul peretelui",
+  "Moves the leaf along the wall off the frame's centre; empty: centred": "Mută foaia de-a lungul peretelui față de mijlocul tocului; gol: centrată",
   // A door frame's section, its wings' height, its leaf's lap over the head (decision 1102).
   "Wings height": "Înălțimea aripilor",
   "How high the wings stand from the bottom; empty: the opening's height": "Cât de sus urcă aripile de la bază; gol: înălțimea golului",
