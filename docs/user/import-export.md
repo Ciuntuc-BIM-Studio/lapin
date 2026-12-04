@@ -284,7 +284,11 @@ With the section box on, **What** also offers **only what is inside the section 
 The first time, Lapin asks for your account:
 
 - **Server**: Speckle's own, `https://app.speckle.systems`, or the one your firm hosts.
-- **Token**: a personal access token you make in Speckle, under your profile: **Developer settings → Access tokens → New token**, with the scopes `streams:read`, `streams:write` and `profile:read`.
+- **Token**: a personal access token you make in Speckle, under your profile: **Developer settings → Access tokens → New token**, with these scopes ticked:
+  - on `app.speckle.systems` and other newer servers (Speckle 2026.12 and later): **Read your profile** (`user.profile.read`) to sign in; **Read your projects, and the models, versions and objects inside them** (`project.core.read`) and **Read versions in your projects' models** (`project.version.read`) to list and receive; and to send, **Create and edit your projects, and the models, versions and objects inside them** (`project.core.write`), **Create and edit models in your projects** (`project.model.write`), **Create and edit versions in your projects' models** (`project.version.write`) and **Create and edit model data ingestion in your projects** (`project.modelIngestion.write`). **Read the email address you registered with** (`user.email.read`) is optional: without it Lapin shows only your name;
+  - on older servers (a firm's self-hosted Speckle 2.x): `profile:read`, `streams:read` and `streams:write`.
+
+  If the server refuses the token, Lapin says what the server answered and which of these scopes that server names, so you can make a new token with them.
 - **Remember**: the token is kept in your computer's secure store (Keychain on macOS, Credential Manager on Windows, the Secret Service, GNOME Keyring or KWallet, on Linux), so Lapin signs you in by itself next time. It is never written into the project, Lapin's settings or a report. **Sign out** forgets it.
 
 Signed in, you choose the **Project** (one of yours on that server), the **Model** to send to, or **a new model…** with its name, a **Message** for the version, and **What** goes:
@@ -293,7 +297,7 @@ Signed in, you choose the **Project** (one of yours on that server), the **Model
 - **as the 3D view shows it**: the 3D view in front, without its hidden elements, categories and storeys, cut as it is cut, as **Export 3D** takes it;
 - **the selection**.
 
-**Send** shows how far it is (converting the model, uploading, making the version); **Cancel** stops it. When it is done, **Open the version in Speckle** opens it in your browser.
+**Send** shows how far it is (converting the model, uploading, making the version); **Cancel** stops it. On `app.speckle.systems` and other newer servers each send uploads the whole model and Lapin waits until Speckle has made the version, so a second send of the same model is as complete as the first. When it is done, **Open the version in Speckle** opens it in your browser.
 
 What arrives is a tree Project → Building → Storey → IFC class, with the site's elements beside the building. Each element is a Speckle object with:
 

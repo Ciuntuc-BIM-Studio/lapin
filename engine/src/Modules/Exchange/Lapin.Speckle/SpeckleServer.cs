@@ -1,7 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json.Nodes;
+using Speckle.Sdk;
 using Speckle.Sdk.Api;
+using Speckle.Sdk.Bundles;
+using Speckle.Sdk.Models.Collections;
 using Speckle.Sdk.Api.GraphQL.Inputs;
 using Speckle.Sdk.Credentials;
+using Speckle.Sdk.Helpers;
 using Speckle.Sdk.Models;
 using Speckle.Sdk.Transports;
 using Lapin.Platform;
@@ -43,7 +48,15 @@ public sealed class SpeckleServer
         get { lock (_lock) return _account == null ? null : new SpeckleAccount(_account.serverInfo.url, _account.userInfo.name, _account.userInfo.email); }
     }
 
-    static IServiceProvider Services => SpeckleSdk.Services;
+    readonly IServiceProvider? _services;
+
+    /// <summary>The SDK's services: the engine's own, or the tests' (a fake HTTP under the SDK and under the sign-in's queries).</summary>
+    IServiceProvider Services => _services ?? SpeckleSdk.Services;
+
+    public SpeckleServer() { }
+
+    /// <summary>A server talked to through <paramref name="services"/> (the tests' way in: their ISpeckleHttp answers as a server would).</summary>
+    internal SpeckleServer(IServiceProvider services) => _services = services;
 
     /// <summary>A server's address as Speckle takes it: http(s), no path, no trailing slash.</summary>
     public static string ServerOf(string? text)
@@ -56,18 +69,36 @@ public sealed class SpeckleServer
         return u.GetLeftPart(UriPartial.Authority);
     }
 
-    /// <summary>Signs in: the token checked against the server (who it is), then held for the calls that follow.</summary>
+    /// <summary>
+    /// Signs in: the token checked against the server (who it is), then held for the calls that follow. Only what is needed
+    /// is asked (<c>activeUser { id name }</c>, the profile scope); the e-mail separately, kept when the token may read it and
+    /// left out when not, so a token without the e-mail scope signs in just the same (Speckle 2026.12's granular scopes,
+    /// decision 1105). A refusal says the server's own words and the scopes this server names, never the token.
+    /// </summary>
     public SpeckleAccount SignIn(string server, string token, CancellationToken ct)
     {
         server = ServerOf(server);
         if (string.IsNullOrWhiteSpace(token)) throw new CommandException("The token is missing: make one in Speckle, under your profile's Developer settings → Access tokens.");
-        var account = new Account { token = token.Trim(), serverInfo = new() { url = server }, userInfo = new() };
+        token = token.Trim();
+        var account = new Account { token = token, serverInfo = new() { url = server }, userInfo = new() };
         var me = Run(async () =>
         {
-            using var client = Services.GetRequiredService<IClientFactory>().Create(account);
-            return await client.ActiveUser.Get(ct).ConfigureAwait(false);
-        }, "sign in", server) ?? throw new CommandException("The server did not accept the token: check it, and that it may read and write projects (streams:read, streams:write, profile:read).");
-        account.userInfo = new UserInfo { id = me.id, name = me.name, email = me.email };
+            var reply = await Graph(server, token, "query LapinSignIn { activeUser { id name } }", ct).ConfigureAwait(false);
+            if (reply.Errors is { Count: > 0 } errors) throw new SpeckleRefusal(errors);
+            return reply.Data?["activeUser"] as JsonObject;
+        }, "sign in", server, SpeckleScopes.Action.SignIn, token);
+        if (me == null || (string?)me["id"] is not { Length: > 0 } id)
+            throw new CommandException($"Speckle ({server}) could not sign in: the server did not recognise the token (it may be mistyped, expired or revoked, or lack the profile scope). {Hint(server, SpeckleScopes.Action.SignIn)}");
+        // The e-mail only shows who is signed in: asked on its own, so a token without its scope is not refused for it.
+        string? email = null;
+        try
+        {
+            var reply = Task.Run(() => Graph(server, token, "query LapinSignInEmail { activeUser { email } }", ct)).GetAwaiter().GetResult();
+            if (reply.Errors is not { Count: > 0 }) email = (string?)reply.Data?["activeUser"]?["email"];
+        }
+        catch (OperationCanceledException) { throw new CommandException("Stopped: not signed in."); }
+        catch (Exception) { /* no e-mail: the name says who it is */ }
+        account.userInfo = new UserInfo { id = id, name = (string?)me["name"], email = email };
         lock (_lock) _account = account;
         return SignedIn!;
     }
@@ -86,7 +117,7 @@ public sealed class SpeckleServer
             var filter = string.IsNullOrWhiteSpace(search) ? null : new UserProjectsFilter(search.Trim(), null, null, null, null);
             var r = await client.ActiveUser.GetProjects(100, null, filter, ct).ConfigureAwait(false);
             return r.items.Select(p => new SpeckleItem(p.id, p.name, p.role, p.updatedAt)).ToList();
-        }, "list the projects", account.serverInfo.url);
+        }, "list the projects", account.serverInfo.url, SpeckleScopes.Action.Read, account.token);
     }
 
     /// <summary>The models of a project, most recently changed first.</summary>
@@ -98,7 +129,7 @@ public sealed class SpeckleServer
             using var client = Services.GetRequiredService<IClientFactory>().Create(account);
             var r = await client.Model.GetModels(projectId, 100, null, null, ct).ConfigureAwait(false);
             return r.items.Select(x => new SpeckleItem(x.id, x.name, null, x.updatedAt)).ToList();
-        }, "list the models", account.serverInfo.url);
+        }, "list the models", account.serverInfo.url, SpeckleScopes.Action.Read, account.token);
     }
 
     /// <summary>A model's versions, the newest first (50 at most).</summary>
@@ -110,7 +141,7 @@ public sealed class SpeckleServer
             using var client = Services.GetRequiredService<IClientFactory>().Create(account);
             var r = await client.Version.GetVersions(modelId, projectId, 50, null, null, ct).ConfigureAwait(false);
             return r.items.Select(Info).ToList();
-        }, "list the versions", account.serverInfo.url);
+        }, "list the versions", account.serverInfo.url, SpeckleScopes.Action.Read, account.token);
     }
 
     static SpeckleVersionInfo Info(global::Speckle.Sdk.Api.GraphQL.Models.Version v) =>
@@ -143,7 +174,7 @@ public sealed class SpeckleServer
             try { await client.Version.Received(new MarkReceivedVersionInput(version.id, projectId, SpeckleConvert.SourceApplication, null), ct).ConfigureAwait(false); }
             catch (Exception) { /* only Speckle's history: a server that refuses it receives just the same */ }
             return new SpeckleFetched(new SpeckleSource(server, projectId, modelId, model.name, version.id, version.sourceApplication, version.message), root);
-        }, "receive", server, "Stopped: nothing was received.");
+        }, "receive", server, SpeckleScopes.Action.Read, account.token, "Stopped: nothing was received.");
     }
 
     /// <summary>
@@ -164,18 +195,60 @@ public sealed class SpeckleServer
                 if (name.Length == 0) throw new CommandException("Choose a model, or name a new one.");
                 modelId = (await client.Model.Create(new CreateModelInput(name, null, projectId), ct).ConfigureAwait(false)).id;
             }
+            var text = string.IsNullOrWhiteSpace(message) ? null : message.Trim();
+            // A server from Speckle 2026.9 on (app.speckle.systems) takes bundles through a model ingestion: each version a
+            // whole bundle of the model sent (SpeckleBundle), so a second send of the same model is as complete as the first.
+            // The legacy send uploads only what the server does not already hold (the SDK's local cache, then the server's own
+            // check), and there a second send gave a version that showed nothing (decision 1105). Older servers (2.x, as firms
+            // host them) have no ingestion: Send2 and Version.Create, as before.
+            if (root is RootCollection tree && await TakesBundles(client, projectId, modelId, ct).ConfigureAwait(false))
+            {
+                progress?.Invoke("Preparing the objects", 0, 0);
+                using var bundle = SpeckleBundle.Build(tree, Services.GetRequiredService<ISpeckleApplication>(), ct);
+                progress?.Invoke("Uploading to Speckle", 0, 0);
+                var ops = Services.GetRequiredService<IOperations>();
+                var sentBundle = await ops.Send3(account, projectId, modelId, bundle, SendOptions.Default with { Message = "Sending from Lapin" }, ct).ConfigureAwait(false);
+                // The version exists once the server has read the bundle: waited for, so its page opens at once; its message
+                // set then (the ingestion has none to give it).
+                progress?.Invoke("Speckle is making the version", 0, 0);
+                var made = await ops.WaitForVersion(account, sentBundle, IngestionTimeout, ct).ConfigureAwait(false);
+                if (text != null)
+                {
+                    try { await client.Version.Update(new UpdateVersionInput(made.id, projectId, text), ct).ConfigureAwait(false); }
+                    catch (Exception) when (!ct.IsCancellationRequested) { /* the version stands without its message */ }
+                }
+                return new SpeckleSent(projectId, modelId, made.id, made.referencedObject ?? sentBundle.BundleReference ?? "", VersionUrl(server, projectId, modelId, made.id), sentBundle.ObjectCount);
+            }
             progress?.Invoke("Sending to Speckle", 0, 0);
-            // Send2 and Version.Create are what every Speckle server takes (2.x, as the self-hosted ones run, and the newer);
-            // the SDK marks them legacy for servers from 2026.9 on, where the version is made once the server has ingested
-            // the objects (the link works a moment later). Its ingestion API (SendPipeline, client.Ingestion) is not on 2.x
-            // servers: moving to it, with this as the fallback, is left for when it is checked against such a server.
+            // Send2 and Version.Create are what every Speckle server takes, the 2.x ones included; a server that has dropped
+            // the legacy send refuses with LEGACY_SEND_UNSUPPORTED, which Run says as it is.
 #pragma warning disable CS0618
             var sent = await Services.GetRequiredService<IOperations>().Send2(new Uri(server), projectId, account.token, root, new Progress(progress), ct).ConfigureAwait(false);
             progress?.Invoke("Making the version", 0, 0);
-            var version = await client.Version.Create(new CreateVersionInput(sent.RootId, modelId, projectId, string.IsNullOrWhiteSpace(message) ? null : message.Trim(), SpeckleConvert.SourceApplication, null, null), ct).ConfigureAwait(false);
+            var version = await client.Version.Create(new CreateVersionInput(sent.RootId, modelId, projectId, text, SpeckleConvert.SourceApplication, null, null), ct).ConfigureAwait(false);
 #pragma warning restore CS0618
             return new SpeckleSent(projectId, modelId, version.id, sent.RootId, VersionUrl(server, projectId, modelId, version.id), sent.ConvertedReferences.Count);
-        }, "send", server);
+        }, "send", server, SpeckleScopes.Action.Send, account.token);
+    }
+
+    /// <summary>How long a send waits for the server to make the version from its bundle.</summary>
+    internal TimeSpan IngestionTimeout { get; init; } = TimeSpan.FromMinutes(15);
+
+    /// <summary>
+    /// Whether the server takes bundles through a model ingestion (Speckle 2026.9 on), as Speckle's own connectors ask it:
+    /// a server whose schema lacks the question is an older one; one that says this token may not make an ingestion is
+    /// told as a refusal.
+    /// </summary>
+    static async Task<bool> TakesBundles(IClient client, string projectId, string modelId, CancellationToken ct)
+    {
+        try
+        {
+            var can = await client.Model.CanCreateModelIngestion(projectId, modelId, ct).ConfigureAwait(false);
+            if (!can.authorized) throw new SpeckleRefusal([$"{can.code ?? "FORBIDDEN"}: {can.message ?? "this token may not send to this model"}"]);
+            return true;
+        }
+        catch (AggregateException ex) when (ex.InnerExceptions.OfType<SpeckleGraphQLInvalidQueryException>().Any()) { return false; }
+        catch (SpeckleGraphQLInvalidQueryException) { return false; }
     }
 
     /// <summary>A version's page on its server (Speckle's web viewer).</summary>
@@ -193,28 +266,118 @@ public sealed class SpeckleServer
 
     /// <summary>
     /// The SDK's async work, waited for on the engine's thread (one call at a time, as every call is); what goes wrong is told
-    /// as a refusal the user reads, never with the token in it.
+    /// as a refusal the user reads: the server's own message and code, and for a refusal the scopes <paramref name="action"/>
+    /// needs as this server names them; never the token (<paramref name="token"/> is taken out of anything said).
     /// </summary>
-    static T Run<T>(Func<Task<T>> work, string what, string server, string stopped = "Stopped: nothing more was sent.")
+    T Run<T>(Func<Task<T>> work, string what, string server, SpeckleScopes.Action action, string token, string stopped = "Stopped: nothing more was sent.")
     {
         try { return Task.Run(work).GetAwaiter().GetResult(); }
         catch (CommandException) { throw; }
         catch (OperationCanceledException) { throw new CommandException(stopped); }
         catch (Exception ex)
         {
-            var inner = ex is AggregateException { InnerException: { } i } ? i : ex;
-            var why = inner switch
-            {
-                HttpRequestException h when h.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden =>
-                    "the server refused the token (check it, and its scopes: streams:read, streams:write, profile:read)",
-                HttpRequestException => $"the server could not be reached ({inner.Message})",
-                _ when inner.Message.Contains("FORBIDDEN", StringComparison.OrdinalIgnoreCase) || inner.Message.Contains("not authorized", StringComparison.OrdinalIgnoreCase) =>
-                    "the server refused (the token may not reach this project, or lacks streams:write)",
-                _ => inner.Message,
-            };
-            throw new CommandException($"Speckle ({server}) could not {what}: {why}");
+            var why = Why(ex, out var refused);
+            if (refused) why = why.TrimEnd('.', ' ') + ". " + Hint(server, action);
+            throw new CommandException(Redact($"Speckle ({server}) could not {what}: {why}", token));
         }
     }
+
+    /// <summary>What went wrong in the server's words (its GraphQL errors' codes and messages, an HTTP status), and whether it refused the token.</summary>
+    internal static string Why(Exception ex, out bool refused)
+    {
+        refused = false;
+        var all = Flatten(ex).ToList();
+        if (all.OfType<HttpRequestException>().FirstOrDefault() is { } h)
+        {
+            if (h.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+            {
+                refused = true;
+                return $"the server refused the token (HTTP {(int)h.StatusCode.Value})";
+            }
+            if (h.StatusCode is { } code) return $"the server answered HTTP {(int)code} ({h.Message})";
+            return $"the server could not be reached ({h.Message})";
+        }
+        var said = all.Where(e => e is SpeckleRefusal or SpeckleGraphQLException).Select(e => e.Message).Distinct().ToList();
+        if (said.Count == 0) said.Add(all.LastOrDefault()?.Message ?? ex.Message);
+        var text = string.Join("; ", said);
+        if (text.Contains("LEGACY_SEND_UNSUPPORTED", StringComparison.Ordinal))
+            return $"the server no longer takes versions sent the way Lapin sends them (the SDK's object upload and version create): {text}";
+        if (Codes.Any(c => text.Contains(c, StringComparison.Ordinal)))
+        {
+            refused = true;
+            return $"the server refused: {text}";
+        }
+        if (text.Contains("STREAM_NOT_FOUND", StringComparison.Ordinal))
+            return $"the project is not there, or this token may not see it: {text}";
+        return text;
+    }
+
+    /// <summary>The codes a Speckle server refuses with (the SDK's GraphQLErrorHandler maps the same to its forbidden exception).</summary>
+    static readonly string[] Codes = ["FORBIDDEN", "UNAUTHENTICATED", "UNAUTHORIZED", "UNAUTHORIZED_ACCESS_ERROR"];
+
+    static IEnumerable<Exception> Flatten(Exception ex)
+    {
+        yield return ex;
+        if (ex is AggregateException a)
+            foreach (var i in a.InnerExceptions)
+                foreach (var e in Flatten(i)) yield return e;
+        else if (ex.InnerException is { } inner)
+            foreach (var e in Flatten(inner)) yield return e;
+    }
+
+    static string Redact(string text, string token) => token.Length >= 4 ? text.Replace(token, "…", StringComparison.Ordinal) : text;
+
+    readonly Dictionary<string, IReadOnlyDictionary<string, string>?> _scopes = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The scopes <paramref name="action"/> needs, named as <paramref name="server"/> names them: its own list
+    /// (<c>serverInfo.scopes</c>, asked without the token, kept for the session) tells the granular names of Speckle 2026.12
+    /// from the older ones; when it does not answer, both are said.
+    /// </summary>
+    internal string Hint(string server, SpeckleScopes.Action action)
+    {
+        IReadOnlyDictionary<string, string>? listed;
+        lock (_lock) _scopes.TryGetValue(server, out listed);
+        if (listed == null)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+                var reply = Task.Run(() => Graph(server, null, "query LapinScopes { serverInfo { scopes { name description } } }", cts.Token)).GetAwaiter().GetResult();
+                listed = (reply.Data?["serverInfo"]?["scopes"] as JsonArray)?.OfType<JsonObject>()
+                    .Where(o => (string?)o["name"] is { Length: > 0 })
+                    .GroupBy(o => (string)o["name"]!).ToDictionary(g => g.Key, g => (string?)g.First()["description"] ?? "");
+                if (listed != null) lock (_lock) _scopes[server] = listed;
+            }
+            catch (Exception) { listed = null; }
+        }
+        return SpeckleScopes.Hint(action, listed);
+    }
+
+    /// <summary>A GraphQL reply as this class reads it: its data and its errors (each "CODE: message").</summary>
+    internal sealed record GraphReply(JsonObject? Data, List<string>? Errors);
+
+    /// <summary>
+    /// A small GraphQL query of our own, through the SDK's HTTP (its proxy and retries; the tests' fake): for the calls the SDK
+    /// asks more of than Lapin needs (its activeUser takes the e-mail and the role) and for the server's list of scopes.
+    /// </summary>
+    async Task<GraphReply> Graph(string server, string? token, string query, CancellationToken ct)
+    {
+        using var http = Services.GetRequiredService<ISpeckleHttp>().CreateHttpClient(null, 30, token);
+        using var body = new StringContent(new JsonObject { ["query"] = query }.ToJsonString(), System.Text.Encoding.UTF8, "application/json");
+        using var response = await http.PostAsync(new Uri(new Uri(server), "/graphql"), body, ct).ConfigureAwait(false);
+        var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        JsonObject? json = null;
+        try { json = JsonNode.Parse(text) as JsonObject; } catch (System.Text.Json.JsonException) { }
+        var errors = (json?["errors"] as JsonArray)?.OfType<JsonObject>().Select(e =>
+            $"{(string?)e["extensions"]?["code"] ?? "ERROR"}: {(string?)e["message"] ?? "(no message)"}").ToList();
+        if (!response.IsSuccessStatusCode && errors is not { Count: > 0 })
+            throw new HttpRequestException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}", null, response.StatusCode);
+        return new GraphReply(json?["data"] as JsonObject, errors);
+    }
+
+    /// <summary>A server's GraphQL errors, as the SDK's own exceptions say them ("CODE: message").</summary>
+    internal sealed class SpeckleRefusal(IEnumerable<string> errors) : Exception(string.Join("; ", errors));
 
     /// <summary>The SDK's progress (objects serialised, bytes uploaded) as the engine's.</summary>
     sealed class Progress(Action<string, int, int>? sink) : IProgress<ProgressArgs>

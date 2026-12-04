@@ -286,7 +286,11 @@ Cu cutia de secțiune pornită, **Ce** oferă și **doar ce e în cutia de secț
 Prima dată, Lapin îți cere contul:
 
 - **Server**: cel al Speckle, `https://app.speckle.systems`, sau cel găzduit de firma ta.
-- **Token**: un token personal de acces pe care îl faci în Speckle, în profilul tău: **Developer settings → Access tokens → New token**, cu drepturile `streams:read`, `streams:write` și `profile:read`.
+- **Token**: un token personal de acces pe care îl faci în Speckle, în profilul tău: **Developer settings → Access tokens → New token**, cu aceste drepturi bifate (pagina Speckle le arată în engleză):
+  - pe `app.speckle.systems` și pe celelalte servere noi (Speckle 2026.12 și mai noi): **Read your profile** (`user.profile.read`) ca să te conectezi; **Read your projects, and the models, versions and objects inside them** (`project.core.read`) și **Read versions in your projects' models** (`project.version.read`) ca să vezi proiectele și să primești; iar ca să trimiți, **Create and edit your projects, and the models, versions and objects inside them** (`project.core.write`), **Create and edit models in your projects** (`project.model.write`), **Create and edit versions in your projects' models** (`project.version.write`) și **Create and edit model data ingestion in your projects** (`project.modelIngestion.write`). **Read the email address you registered with** (`user.email.read`) e opțional: fără el, Lapin arată doar numele tău;
+  - pe serverele mai vechi (un Speckle 2.x găzduit de firmă): `profile:read`, `streams:read` și `streams:write`.
+
+  Dacă serverul refuză tokenul, Lapin spune ce a răspuns serverul și care dintre aceste drepturi le numește acel server, ca să faci un token nou cu ele.
 - **Ține minte**: tokenul e păstrat în spațiul securizat al calculatorului (Keychain pe macOS, Credential Manager pe Windows, Secret Service, adică GNOME Keyring sau KWallet, pe Linux), ca Lapin să te conecteze singur data viitoare. Nu e scris niciodată în proiect, în setările Lapin sau într-un raport. **Deconectează-te** îl uită.
 
 Conectat, alegi **Proiect** (unul dintre ale tale de pe acel server), **Model** (cel în care trimiți) sau **un model nou…** cu numele lui, un **Mesaj** pentru versiune și **Ce** pleacă:
@@ -295,7 +299,7 @@ Conectat, alegi **Proiect** (unul dintre ale tale de pe acel server), **Model** 
 - **cum o arată vederea 3D**: vederea 3D din față, fără elementele, categoriile și etajele ei ascunse, tăiată cum e tăiată, cum o ia **Export 3D**;
 - **selecția**.
 
-**Trimite** arată cât a ajuns (convertește modelul, îl încarcă, face versiunea); **Renunță** îl oprește. La final, **Deschide versiunea în Speckle** o deschide în browser.
+**Trimite** arată cât a ajuns (convertește modelul, îl încarcă, face versiunea); **Renunță** îl oprește. Pe `app.speckle.systems` și pe celelalte servere noi, fiecare trimitere urcă tot modelul, iar Lapin așteaptă până ce Speckle a făcut versiunea, așa că a doua trimitere a aceluiași model e la fel de completă ca prima. La final, **Deschide versiunea în Speckle** o deschide în browser.
 
 Ce ajunge e un arbore Proiect → Clădire → Etaj → clasă IFC, cu elementele sitului lângă clădire. Fiecare element e un obiect Speckle cu:
 

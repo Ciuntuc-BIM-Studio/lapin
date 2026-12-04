@@ -28,7 +28,7 @@ namespace Lapin.Engine.Tests;
 public sealed class SpeckleTests
 {
     /// <summary>Two storeys: a layered wall with a door and a window, a plain wall and a slab on the ground floor, a wall upstairs; glass-like insulation.</summary>
-    static (Fixture F, Dictionary<string, string> Ids) Project()
+    internal static (Fixture F, Dictionary<string, string> Ids) Project()
     {
         var f = new Fixture(new ArchitectureModule(), new SpeckleModule());
         var ground = f.Storey;
@@ -51,7 +51,7 @@ public sealed class SpeckleTests
         return (f, ids);
     }
 
-    static SpeckleConversion Convert(Fixture f, JsonObject? scope = null) => SpeckleConvert.Convert(f.Session.Reader, SpeckleSendScope.From(scope ?? []));
+    internal static SpeckleConversion Convert(Fixture f, JsonObject? scope = null) => SpeckleConvert.Convert(f.Session.Reader, SpeckleSendScope.From(scope ?? []));
 
     static IEnumerable<Base> Walk(Base b)
     {
@@ -66,7 +66,7 @@ public sealed class SpeckleTests
             foreach (var x in Walk(c)) yield return x;
     }
 
-    static List<DataObject> Objects(Base root) => Walk(root).OfType<DataObject>().ToList();
+    internal static List<DataObject> Objects(Base root) => Walk(root).OfType<DataObject>().ToList();
 
     static List<T> Proxies<T>(Base root, string name) => ((System.Collections.IEnumerable?)root[name])?.OfType<T>().ToList() ?? [];
 
