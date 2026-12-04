@@ -32,6 +32,10 @@ import {
 
 const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs' };
 const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps'];
+// A pack with no such section reads as one with none; one object for every render, so a parent's re-render does not look like a
+// refreshed pack and lift an editor's lock.
+const NO_PRACTICES: Section = { items: [] };
+const NO_NDPS: Section = { profiles: [] };
 
 export function RulesDialog() {
   const version = useSession((s) => s.version);
@@ -59,11 +63,14 @@ export function RulesDialog() {
   const sections = list?.sections ?? [];
   useEffect(() => { if (sections.length && !sections.some((s) => s.key === section)) setSection(sections[0].key); }, [sections.map((s) => s.key).join(',')]);
 
-  const update = useCallback(async (key: string, values: Section) => {
-    if (!item || item.builtin) return;
+  // Whether the engine took the edit, so an editor can lift its lock on a refusal rather than wait for a refresh that is not
+  // coming.
+  const update = useCallback(async (key: string, values: Section): Promise<boolean> => {
+    if (!item || item.builtin) return false;
     setProblem(null);
     const r = await execute2('rules.update', { id: item.id, section: key, values });
     if (r === false) setProblem(useSession.getState().error);
+    return r;
   }, [item?.id, item?.builtin]);
 
   if (!list || !pack || !item) return <PendingDialog title="Rules" />;
@@ -147,8 +154,8 @@ export function RulesDialog() {
             {section === 'loads' && pack.sections.loads && <LoadsEditor values={pack.sections.loads as unknown as LoadsSection} readOnly={readOnly} onChange={(v) => void update('loads', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'climate' && pack.sections.climate && <ClimateEditor values={pack.sections.climate as unknown as ClimateSection} readOnly={readOnly} onChange={(v) => void update('climate', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
-            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? { items: [] }} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} />}
-            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? { profiles: [] }} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} />}
+            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} />}
+            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>
         </div>
@@ -206,7 +213,11 @@ function Draft({ value, onCommit, disabled, numeric, className, style, placehold
       onFocus={() => setText(value)}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') setText(null); }}
+      onKeyDown={(e) => {
+        // An IME's own Enter confirms the composition; committing there would send a half-typed name or label.
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') setText(null);
+      }}
     />
   );
 }
@@ -218,17 +229,21 @@ function Draft({ value, onCommit, disabled, numeric, className, style, placehold
  * project's `concreteNdp` takes, a label and the lever arm cap (the rest of the values, such as CRd,c or γc, go in the
  * `.lapinrules` file or through `rules.update`). A profile with no cap uses the block's own arm.
  */
-function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void | Promise<void>; setProblem: (p: string | null) => void }) {
+function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
   const profiles = ndpProfiles(values);
   // One edit at a time: a rules update replaces the section whole, so a second edit built from the list as it stood before the first
-  // came back would put the first one's field back to what it was (the lock lifts when the refreshed pack is in hand).
+  // came back would put the first one's field back to what it was. The lock lifts when the refreshed pack is in hand (a new
+  // `values`), or at once when the engine refuses; not when the command returns, which is a round trip before the refresh.
   const [busy, setBusy] = useState(false);
   useEffect(() => { setBusy(false); }, [values]);
+  const send = (next: Section) => {
+    setBusy(true);
+    void Promise.resolve(onChange(next)).then((ok) => { if (ok === false) setBusy(false); });
+  };
   const put = (at: number, patch: { name?: string; label?: string; values?: { leverArmMax?: number | null } }) => {
     const next = setNdpProfile(values, at, patch);
     setProblem(ndpProblem(next));
-    setBusy(true);
-    void Promise.resolve(onChange(next)).finally(() => setBusy(false));
+    send(next);
   };
   const cap = (p: { values?: { leverArmMax?: number | null } }) => p.values?.leverArmMax;
   const held = readOnly || busy;
@@ -247,13 +262,13 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
                 <td><Draft numeric className="num" disabled={held} style={{ width: 84 }} placeholder="none" testid={`rule-ndp-cap-${i}`}
                   value={cap(p) == null ? '' : String(cap(p))}
                   onCommit={(t) => put(i, { values: { ...p.values, leverArmMax: t.trim() === '' ? null : Number(t) } })} /></td>
-                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); void onChange(next); }}><Trash2 size={13} /></button>}</td>
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); send(next); }}><Trash2 size={13} /></button>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {!readOnly && profiles.length < 20 && <button type="button" className="btn" disabled={busy} data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); void onChange(next); }}><Plus size={13} />Add a profile</button>}
+      {!readOnly && profiles.length < 20 && <button type="button" className="btn" disabled={busy} data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); send(next); }}><Plus size={13} />Add a profile</button>}
       <p className="muted small">The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table&apos;s K, γc, γs, αcc) go in the pack&apos;s file or through <code>rules.update</code>.</p>
     </div>
   );
@@ -266,19 +281,23 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
  * and who asks for it. Advisory data: the checks report pass or fail and change nothing. Lapin's pack lists none, so this table
  * starts empty.
  */
-function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void | Promise<void>; setProblem: (p: string | null) => void }) {
+function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
   const items = bestPracticeItems(values);
-  // As the NDP editor: one edit at a time, since a rules update replaces the section whole.
+  // As the NDP editor: one edit at a time, since a rules update replaces the section whole, the lock lifting on the refreshed pack
+  // or on a refusal.
   const [busy, setBusy] = useState(false);
   useEffect(() => { setBusy(false); }, [values]);
+  const send = (next: Section) => {
+    setBusy(true);
+    void Promise.resolve(onChange(next)).then((ok) => { if (ok === false) setBusy(false); });
+  };
   const put = (key: string, patch: { limit?: number; source?: string }) => {
     const next = setBestPractice(values, key, patch);
     setProblem(bestPracticeProblem(next));
-    setBusy(true);
-    void Promise.resolve(onChange(next)).finally(() => setBusy(false));
+    send(next);
   };
-  const add = () => { const next = addBestPractice(values); setProblem(bestPracticeProblem(next)); onChange(next); };
-  const remove = (key: string) => { const next = removeBestPractice(values, key); setProblem(null); onChange(next); };
+  const add = () => { const next = addBestPractice(values); setProblem(bestPracticeProblem(next)); send(next); };
+  const remove = (key: string) => { const next = removeBestPractice(values, key); setProblem(null); send(next); };
   return (
     <div data-testid="rules-best-practices">
       <p className="muted small">A best practice is the project&apos;s own, not a norm&apos;s: the checks report it as pass or fail beside the design checks and it changes neither the design nor the reinforcement. Lapin&apos;s pack lists none.</p>
