@@ -904,6 +904,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("ridgeFlat", "Ridge beam laid flat", "bool", ShowIf: FramedAs("rafters")),
             new("plateSection", "Wall plate section", "choice", Choices: Roof.BeamSections, ShowIf: Framed),
             new("plateFlat", "Wall plate laid flat", "bool", ShowIf: Framed),
+            // Where the wall plates go (decision 1099, forum topic 367): out from the wall line (inward below zero), past the
+            // ends of an eave no other eave shares (a gable's), to the verge first; and a top bevelled to the pitch, the
+            // rafters lying flat on it without a bird's mouth (not under trusses).
+            new("plateOffset", "Wall plate out from the wall line", "length", Min: -1, Max: 1, ShowIf: Framed),
+            new("plateExtend", "Wall plate past its gable ends", "length", Min: -1, Max: 5, ShowIf: Framed),
+            new("plateToVerge", "Wall plate to the verge", "bool", ShowIf: Framed),
+            new("plateTop", "Wall plate top", "choice", Choices: ["horizontal", "bevelled"], ShowIf: FramedAs("rafters", "collar")),
             new("gutterProfile", "Gutters", "choice", Choices: RoofCatalog.GutterProfiles),
             new("gutterMaterial", "Gutter material", "choice", Choices: RoofCatalog.GutterMaterials),
             new("snowGuards", "Snow guards", "choice", Choices: ["True", "False"]),
@@ -1744,8 +1751,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> Unframed =
         [new Dictionary<string, string[]> { ["shape"] = ["flat", "barrel"] }, new Dictionary<string, string[]> { ["structure"] = ["none"] }];
 
-    static IReadOnlyList<IReadOnlyDictionary<string, string[]>> FramedAs(string? structure = null) =>
-        [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = structure == null ? ["!none"] : [structure] }];
+    static IReadOnlyList<IReadOnlyDictionary<string, string[]>> FramedAs(params string[] structures) =>
+        [new Dictionary<string, string[]> { ["shape"] = ["!flat", "!barrel"], ["structure"] = structures.Length == 0 ? ["!none"] : structures }];
 
     /// <summary>
     /// A roof as a change would make it, one step for the configurator: a <c>style</c> first (its fields replace the roof's, the

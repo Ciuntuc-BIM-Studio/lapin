@@ -237,6 +237,21 @@ describe('roofTemplateLibrary', () => {
     expect(back.attrs.layers).toEqual(layers);
   });
 
+  it('keeps where the wall plates go and their top (decision 1099), and a template saved without them sets their defaults', () => {
+    const saved = saveRoofTemplate('Bevelled plates', { shape: 'gable', pitch: 38, plateOffset: 0.03, plateExtend: 0.25, plateToVerge: true, plateTop: 'bevelled' });
+    expect(saved.status).toBe('kept');
+    if (saved.status !== 'kept') return;
+    const args = applyRoofTemplateArgs('r1', saved.template);
+    expect([args.attrs.plateOffset, args.attrs.plateExtend, args.attrs.plateToVerge, args.attrs.plateTop]).toEqual([0.03, 0.25, true, 'bevelled']);
+    const back = parseRoofTemplatesJson(JSON.parse(exportRoofTemplatesJson([saved.template])))[0];
+    expect(back.attrs.plateTop).toBe('bevelled');
+    // Saved before the fields were: they are cleared, so the roof takes the plates as they always were.
+    const plain = saveRoofTemplate('Plain plates', { shape: 'gable', pitch: 38 });
+    if (plain.status !== 'kept') throw new Error('not kept');
+    const cleared = applyRoofTemplateArgs('r2', plain.template);
+    for (const k of ['plateOffset', 'plateExtend', 'plateToVerge', 'plateTop']) expect(cleared.attrs[k]).toBeNull();
+  });
+
   it('applies a template saved before version 2 as it always did: the roof keeps its layers and sections', () => {
     // As an older build kept it in this computer's library: no version, no outline.
     stored.set('lapin.roofTemplates', JSON.stringify([{ id: 'tpl:old', label: 'Old hip', shape: 'hip', pitch: 30, attrs: { shape: 'hip', pitch: 30, covering: 'clay-tiles' }, added: '2026-11-01' }]));

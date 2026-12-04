@@ -30,9 +30,45 @@ public static class RoofParts
         public Vec3 Side { get; init; }
         /// <summary>A level member along a curved edge (a wall plate, a purlin): its centre line through the chords, A to B (decision 741).</summary>
         public IReadOnlyList<Vec3>? Path { get; init; }
+        /// <summary>
+        /// A wall plate whose top is bevelled to the roof's pitch (decision 1099): the level unit across it, outward, and how far
+        /// its top falls per metre that way. Its <see cref="Depth"/> is then its depth on its centre line (so its volume is
+        /// length × width × depth), its underside level; zero for a member with a level top.
+        /// </summary>
+        public Vec2 Across { get; init; }
+        public double TopFall { get; init; }
+        public bool Bevelled => TopFall != 0;
+        /// <summary>A bevelled member's cross-section at a point of its centre line (at its mid-depth there): outer foot, inner foot, inner top, outer top.</summary>
+        public IReadOnlyList<Vec3> SectionAt(Vec3 p)
+        {
+            var (h, o, z0) = (Width / 2, Across.At(0), p.Z - Depth / 2);
+            double Top(double x) => p.Z + Depth / 2 - x * TopFall;
+            return [(p + o * h) with { Z = z0 }, (p - o * h) with { Z = z0 }, (p - o * h) with { Z = Top(-h) }, (p + o * h) with { Z = Top(h) }];
+        }
         public Solid? Body(string tag) => Profile is { } p ? Prism.Extrude(p, null, Side, tag)
             : Path is { Count: > 2 } path ? RoofCurves.PathBody(path, Width, Depth, tag)
+            : Bevelled ? Prism.Extrude(SectionAt(A), null, B - A, tag)
             : Prism.SweepBox(A, B, Width, Depth, tag);
+    }
+
+    /// <summary>
+    /// Where the wall plates go (decision 1099, forum topic 367): <see cref="Offset"/> across the wall line (outward positive; a
+    /// level-topped plate goes in at most half its width, so the rafters still reach it), <see cref="Extend"/> past an eave's
+    /// ends that no other eave shares (a gable's), or to the verge first when <see cref="ToVerge"/>, and a top bevelled to the
+    /// roof's pitch (<see cref="Bevel"/>; not under trusses, whose bottom chords lie on a level plate). All zero or off: as before.
+    /// </summary>
+    public sealed record PlateSpec(double Offset, double Extend, bool ToVerge, bool Bevel)
+    {
+        public static PlateSpec Of(Roof.Resolved r)
+        {
+            var bevel = r.Roof.Str("plateTop") == "bevelled" && r.Scheme != "trusses";
+            var w = r.WallPlateSection.W;
+            var e = Finite(r.Roof.NumOrNull("plateOffset"));
+            if (!bevel) e = Math.Max(e, -w / 2);
+            return new PlateSpec(e, Finite(r.Roof.NumOrNull("plateExtend")), r.Roof.Bool("plateToVerge"), bevel);
+        }
+
+        static double Finite(double? v) => v is { } x && double.IsFinite(x) ? Math.Clamp(x, -5, 5) : 0;
     }
 
     /// <summary>A level member along a line of points (one member, however many chords).</summary>
@@ -92,8 +128,8 @@ public static class RoofParts
         openings?.Where(o => ReferenceEquals(o.Host.Plane, f.Plane))
             .Select(o => o.Hole.Select(q => q.Xy).ToList()).ToList() ?? [];
 
-    /// <summary>How a rafter is cut: its section, its tail profile, the wall plate's width, and whether it is notched over the wall plate.</summary>
-    sealed record Cut(double W, double D, string Tail, bool Seat, double PlateTop, double PlateW);
+    /// <summary>How a rafter is cut: its section, its tail profile, the wall plate's width and its offset out from the wall line, and whether it is notched over the wall plate.</summary>
+    sealed record Cut(double W, double D, string Tail, bool Seat, double PlateTop, double PlateW, double PlateOff = 0);
 
     /// <summary>The built-in rafter tail cut types.</summary>
     public static readonly string[] TailTypes = ["plumb", "square", "level", "bevel", "stepped", "curved"];
@@ -198,7 +234,7 @@ public static class RoofParts
         if (wall is { } kw && c.Seat && tan > 1e-6)
         {
             var sw = Math.Abs(kw - low);
-            var so = Math.Max(Math.Max(tail, 0), sw - c.PlateW / 2);
+            var so = Math.Max(Math.Max(tail, 0), sw - c.PlateW / 2 - c.PlateOff);
             so = Math.Max(so, sw - v / 3 / tan);
             if (sw > so + 1e-4 && sw < run - 1e-4)
             {
@@ -230,7 +266,9 @@ public static class RoofParts
         var (rgw, rgd) = r.RidgeBeamSection;
         var spacing = Math.Max(0.3, r.Roof.NumOrNull("rafterSpacing") ?? 0.8);
         var purlins = r.Scheme == "rafters" ? Math.Clamp((int)(r.Roof.NumOrNull("purlins") ?? 1), 0, 3) : 0;
-        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none", r.BaseZ, wpw);
+        var plate = PlateSpec.Of(r);
+        // On a plate bevelled to the pitch the rafters lie flat: no bird's mouth (decision 1099).
+        var cut = new Cut(rw, rd, r.Roof.Str("rafterTail") ?? "plumb", r.Roof.Str("rafterSeat") != "none" && !plate.Bevel, r.BaseZ, wpw, plate.Offset);
         var frames = Frames(s);
         var minNz = frames.Count == 0 ? 1 : frames.Min(f => f.Normal.Z);
 
@@ -369,17 +407,82 @@ public static class RoofParts
         // Wall plates on the eave walls: the roof rests on them.
         // A curved eave's plate is one member along the curve (decision 741).
         var plateZ = r.PlateZ + wpd / 2;
+        var lines = new PlateLines(s, plate);
         for (int i = 0; i < s.Outline.Count; i++)
         {
             if (s.Rules[i].Kind != EdgeKind.Eave || chainOf[i] >= 0) continue;
-            o.Add(new Member("plate", s.Outline[i].At(plateZ), s.Outline[(i + 1) % s.Outline.Count].At(plateZ), wpw, wpd));
+            var (pa, pb) = (lines.Start(i), lines.End(i));
+            o.Add(plate.Bevel && BevelOn(r, frames, i, (pa + pb) * 0.5, lines.Out(i), s.Outline[i], s.Outline[(i + 1) % s.Outline.Count]) is var (depth, fall) && depth > 0
+                ? new Member("plate", pa.At(r.PlateZ + depth / 2), pb.At(r.PlateZ + depth / 2), wpw, depth) { Across = lines.Out(i), TopFall = fall }
+                : new Member("plate", pa.At(plateZ), pb.At(plateZ), wpw, wpd));
         }
         foreach (var c in chains)
         {
             if (s.Rules[c[0]].Kind != EdgeKind.Eave) continue;
-            o.Add(Level("plate", [.. c.Select(j => s.Outline[j].At(plateZ)), s.Outline[(c[^1] + 1) % s.Outline.Count].At(plateZ)], wpw, wpd));
+            List<Vec2> pts = [lines.Start(c[0]), .. c.Skip(1).Select(j => lines.Corner(j - 1, j)), lines.End(c[^1])];
+            o.Add(Level("plate", [.. pts.Select(q => q.At(plateZ))], wpw, wpd));
         }
         return o.Where(m => m.Length > 0.05).ToList();
+    }
+
+    /// <summary>
+    /// A bevelled plate on eave i (decision 1099): its top in the plane of that eave's slope (the rafters' underside), its
+    /// underside level on the wall. Its depth on its centre line and its top's fall outward per metre; (0, 0) when the slope
+    /// does not pass over the wall line at the plates' top (it would not bear on it), and it stays level.
+    /// </summary>
+    static (double Depth, double Fall) BevelOn(Roof.Resolved r, List<Frame> frames, int i, Vec2 centre, Vec2 outward, Vec2 a, Vec2 b)
+    {
+        var wall = (a + b) * 0.5;
+        var f = frames.Where(x => x.Plane.Edge == i).MinBy(x => Math.Abs(x.Z(wall) - r.BaseZ));
+        if (f == null || Math.Abs(f.Z(wall) - r.BaseZ) > 0.01) return (0, 0);
+        var fall = f.Z(centre) - f.Z(centre + outward);
+        var depth = f.Z(centre) - r.PlateZ;
+        return fall > 1e-6 && depth > 0.01 ? (depth, fall) : (0, 0);
+    }
+
+    /// <summary>
+    /// The wall plates' centre lines in plan (decision 1099): each eave's wall line moved out by the offset; where two eaves
+    /// meet (a hip corner) the two lines meet; an eave's end no eave shares (a gable's) runs on by the extension, to the
+    /// verge first when asked. With no offset and no extension, the outline's own corners.
+    /// </summary>
+    sealed class PlateLines(RoofShape s, PlateSpec p)
+    {
+        readonly int n = s.Outline.Count;
+        readonly bool ccw = Polygon2.SignedArea(s.Outline) > 0;
+        int M(int j) => ((j % n) + n) % n;
+        Vec2 V(int j) => s.Outline[M(j)];
+        Vec2 D(int i) => (V(i + 1) - V(i)).Normalized();
+        bool Eave(int j) => s.Rules[M(j)].Kind == EdgeKind.Eave;
+        /// <summary>Edge i's outward unit normal, level.</summary>
+        public Vec2 Out(int i) => ccw ? -D(i).Perp : D(i).Perp;
+
+        /// <summary>Where the plate lines of edges a and b (b following a) meet: their shared corner when not offset.</summary>
+        public Vec2 Corner(int a, int b)
+        {
+            if (Math.Abs(p.Offset) < 1e-12) return V(b);
+            var (pa, pb) = (V(b) + Out(a) * p.Offset, V(b) + Out(b) * p.Offset);
+            return Meet(pa, D(a), pb, D(b)) ?? pa;
+        }
+
+        public Vec2 Start(int i) => Eave(i - 1) ? Corner(i - 1, i) : Free(i, V(i), i - 1, -1);
+        public Vec2 End(int i) => Eave(i + 1) ? Corner(i, i + 1) : Free(i, V(i + 1), i + 1, 1);
+
+        /// <summary>A free end of edge i at corner c, beside the edge g that is no eave: on by the extension (to the verge first).</summary>
+        Vec2 Free(int i, Vec2 c, int g, double sign)
+        {
+            var at = c + Out(i) * p.Offset;
+            var d = D(i) * sign;
+            var ext = p.Extend;
+            if (p.ToVerge && Meet(at, d, c + Out(g) * s.Rules[M(g)].Overhang, D(g)) is { } v) ext += Math.Max(0, Vec2.Dot(v - at, d));
+            return Math.Abs(ext) < 1e-12 ? at : at + d * ext;
+        }
+
+        static Vec2? Meet(Vec2 p1, Vec2 d1, Vec2 p2, Vec2 d2)
+        {
+            var den = Vec2.Cross(d1, d2);
+            if (Math.Abs(den) < 1e-9) return null;
+            return p1 + d1 * (Vec2.Cross(p2 - p1, d2) / den);
+        }
     }
 
     /// <summary>How close, as a share of the spacing, two rafters of a fan may come before one of them ends.</summary>
@@ -486,7 +589,7 @@ public static class RoofParts
             var chord = cut with { Seat = false };
             var zb = r.BaseZ + rd / 2;
             var (ww, wd) = r.Web;
-            var (bl, bh) = (w0 - cut.PlateW / 2, w1 + cut.PlateW / 2);
+            var (bl, bh) = (w0 - cut.PlateW / 2 - cut.PlateOff, w1 + cut.PlateW / 2 + cut.PlateOff);
             foreach (var x in segs) o.Add(Rafter("topChord", p, n, x.K0, x.K1, k => Z(x.F, k), chord, null, truss));
             o.Add(new Member("bottomChord", (p + n * bl).At(zb), (p + n * bh).At(zb), rw, rd) { Truss = truss });
             Vec3 Bottom(double k) => (p + n * k).At(zb);
@@ -513,7 +616,7 @@ public static class RoofParts
             else
             {
                 var x = segs[0];
-                var high = Z(x.F, w1) > Z(x.F, w0) ? w1 - cut.PlateW / 2 : w0 + cut.PlateW / 2;
+                var high = Z(x.F, w1) > Z(x.F, w0) ? w1 - cut.PlateW / 2 + cut.PlateOff : w0 + cut.PlateW / 2 - cut.PlateOff;
                 var lowEnd = high > (w0 + w1) / 2 ? w0 : w1;
                 Vec3 Top(double k) => (p + n * k).At(Z(x.F, k));
                 // A mono truss: a post at the high end; over 3 m a post at the middle and two diagonals (N).

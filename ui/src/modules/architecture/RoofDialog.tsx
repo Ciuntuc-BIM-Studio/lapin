@@ -79,10 +79,15 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
     ['ridgeFlat', (v) => (v('structure') ?? 'rafters') === 'rafters'],
     ['plateSection', (v) => v('structure') !== 'none'],
     ['plateFlat', (v) => v('structure') !== 'none'],
+    // Where the plates go, past their gable ends and across the wall, and a top bevelled to the pitch (decision 1099).
+    ['plateOffset', (v) => v('structure') !== 'none'],
+    ['plateExtend', (v) => v('structure') !== 'none'],
+    ['plateToVerge', (v) => v('structure') !== 'none'],
+    ['plateTop', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined)],
     ['webSection', (v) => v('structure') === 'trusses'], ['collarHeight', (v) => v('structure') === 'collar'],
     ['collarSection', (v) => v('structure') === 'collar'],
     ['collarFlat', (v) => v('structure') === 'collar'],
-    ['timberGrade', (v) => v('structure') !== 'none'], ['rafterTail', (v) => v('structure') !== 'none'], ['rafterSeat', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined)],
+    ['timberGrade', (v) => v('structure') !== 'none'], ['rafterTail', (v) => v('structure') !== 'none'], ['rafterSeat', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined) && v('plateTop') !== 'bevelled'],
     // Without framing, the deck under the covering (decision 329).
     ['deckMaterial', unframed], ['deckThickness', unframed]],
   openings: [],
@@ -90,7 +95,7 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
 
 /** What the engine takes for a field the roof does not have yet (a roof made before the field was). */
 const DEFAULTS: Record<string, unknown> = { rafterTail: 'plumb', rafterSeat: 'birdsmouth', collarHeight: 0.66, timberGrade: 'C24', webSection: '45x95 mm', purlinSection: '14x16', ridgeSection: '14x20', plateSection: '14x14',
-  plateFlat: false, ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false,
+  plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false,
   gutterWidth: 0.125, gutterOffset: 0, gutterDrop: 0, gutterFall: 0, gutterEnds: 'True', downpipes: 'auto', downpipeDiameter: 0.1, deckMaterial: 'Reinforced concrete', deckThickness: 0.16 };
 
 const ROLE_FILL: Record<string, string> = {

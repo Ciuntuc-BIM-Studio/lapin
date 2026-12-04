@@ -62,6 +62,11 @@ export const ROOF_TEMPLATE_FIELDS = [
   'ridgeFlat',
   'purlinFlat',
   'collarFlat',
+  // Where the wall plates go and their top (decision 1099); a template saved before leaves them at their defaults.
+  'plateOffset',
+  'plateExtend',
+  'plateToVerge',
+  'plateTop',
 ] as const;
 
 /** The fields a template saved before version 2 did not keep: applying such a template leaves them as the roof has them. */

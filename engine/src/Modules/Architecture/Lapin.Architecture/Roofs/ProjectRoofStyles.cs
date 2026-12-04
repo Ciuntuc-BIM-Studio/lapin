@@ -23,6 +23,8 @@ public static class ProjectRoofStyles
         "shape", "pitch", "overhang", "gableOverhang", "ridgeDirection", "shedFlip", "upperPitch", "mansardInset",
         "covering", RoofCoverings.Key, RoofCoverings.DeckKey, "deckThickness", "layers", "gutterProfile", "gutterMaterial", "gutterColor", "snowGuards",
         "structure", "rafterSection", "rafterSpacing", "purlins", "purlinSection", "ridgeSection", "plateSection", "collarSection", "plateFlat", "ridgeFlat", "purlinFlat", "collarFlat", "webSection", "timberGrade", "collarHeight", "rafterTail", "rafterSeat",
+        // Where the wall plates go and their top (decision 1099).
+        "plateOffset", "plateExtend", "plateToVerge", "plateTop",
     ];
 
     public static bool IsOwn(string? id) => id?.StartsWith(Prefix, StringComparison.Ordinal) == true;

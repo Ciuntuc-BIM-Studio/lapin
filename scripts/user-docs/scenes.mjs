@@ -2862,6 +2862,8 @@ export const scenes = [
       t.expect(await t.page.locator('aside.props dt[title=rafterSpacing]').count() > 0, 'a framed roof shows its rafters');
       // Each beam's section with its tick to lay it flat (forum round 26.11.2026, R1).
       t.expect(await t.page.locator('aside.props dt[title=plateFlat]').count() > 0, 'a framed roof shows the wall plate\'s lay-flat tick');
+      // Where the wall plate goes (forum topic 367, decision 1099): past its gable ends, to the verge, out from the wall line.
+      for (const k of ['plateExtend', 'plateToVerge', 'plateOffset']) t.expect(await t.page.locator(`aside.props dt[title=${k}]`).count() > 0, `a framed roof shows the wall plate's ${k}`);
       await t.shot('roof-properties', { of: 'aside.props', pad: 0, maxHeight: 700 });
       t.expect((await t.nodes()).some((n) => n.type === 'IfcSlab'), 'a floor in the house');
       // The roof configurator (decision 231): the Swedish truss style picked, its framing seen in the section, applied.
