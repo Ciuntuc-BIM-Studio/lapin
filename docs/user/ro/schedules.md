@@ -10,7 +10,7 @@ Tot ce modelează Lapin e măsurat din geometrie: lungimea, înălțimea, aria l
 
 - **Un singur element.** Selectează-l: secțiunea **Cantități** din panoul Proprietăți arată ce măsoară, apoi fiecare strat sau parte a lui.
 - **Tot modelul.** **Execuție → Antemăsurătoare** face (sau deschide) antemăsurătoarea: toate elementele pe care le măsoară modelul, adunate rând cu rând, cu numărul, lungimea, aria brută și netă, volumul brut și net și masa. Bara ei alege ce se adună la un loc: **Pe tip de element și tip** (implicit: pereții fiecărui tip de perete, plăcile fiecărui tip de placă…), **Pe material** (fiecare strat la materialul lui: cărămida, tencuiala și izolația pereților separat, betonul buiandrugilor), pe nivel sau combinate. **Toate elementele** alege ce tipuri de elemente listează (doar pereți și plăci, de exemplu). Antemăsurătoarea urmează modelul ca orice extras și primește rânduri și coloane proprii (o rezervă, un preț unitar).
-- **Orice altă listă.** **Execuție → Extrase…** face orice extras oferă ediția: încăperi, finisaje, tâmplărie, alcătuiri de tipuri, lemn, armături, cofraje, oțel… Aceeași listă e la **+** lângă **Extrase** în navigatorul proiectului.
+- **Orice altă listă.** **Execuție → Extrase…** face orice extras oferă ediția: încăperi, finisaje, tâmplărie, alcătuiri de tipuri, lemn, armături, cofraje, oțel… Aceeași listă e la **+** lângă **Extrase** în navigatorul proiectului, cu extrasele extensiilor instalate (extrasul grădinii unei extensii, de pildă).
 
 ![Antemăsurătoarea grupată pe tip de element și material](shots/quantity-takeoff.webp)
 

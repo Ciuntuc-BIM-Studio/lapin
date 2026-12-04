@@ -457,7 +457,16 @@ public sealed record ClassDescriptor(
     /// storeys and views are kept; elements, annotations and groups are not); false, a resource that is the project's own
     /// content (an issue, a link, an estimate), kept only when something the template keeps uses it.
     /// </summary>
-    bool? Template = null);
+    bool? Template = null)
+{
+    /// <summary>
+    /// Whether plans draw its elements by their plan symbols (<see cref="ElementGeometry.Plan"/>) whatever their height, never cut
+    /// or left out because they stand over the plan's cut, and site plans by them as the site (contract 1.3): site and landscape
+    /// content, as plantings and terrain features are (a garden's raised bed on a slope). Its body still draws in 3D, sections
+    /// and elevations. Adds the class to <c>Generator.SymbolicInPlan</c> and <see cref="SitePlans.SiteClasses"/>.
+    /// </summary>
+    public bool PlanBySymbol { get; init; }
+}
 
 /// <summary>
 /// One coloured part of an element: a wall's layer or zone, a window's frame. <see cref="Key"/> is stable within the element ("layer:0", "zone:ring-beam").

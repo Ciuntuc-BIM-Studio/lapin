@@ -110,6 +110,7 @@ Premium modules today import whatever they need by path (`@lapin/app/store`, `@l
   ```
 
   A writer that makes several files returns `MeshWriteOutput.Zip([new MeshFile("model.x", bytes), …])` and declares `"zip"` as its first extension (the file is named by it). What it throws reaches the user as „The <name> writer failed: …”. Its `module.json` says `"contract": "1.2"` (or newer).
+- **Contract 1.3** (decision 1067, 04.12.2026): `ClassDescriptor.PlanBySymbol` (an init property, so a module built against 1.2 loads unchanged): plans draw the class's elements by their plan symbols (`ElementGeometry.Plan`) whatever their height, never cut away or left out because they stand over the plan's cut, and site plans by them as the site, as plantings and the terrain's features are. The registry adds the class to `Generator.SymbolicInPlan` and `SitePlans.SiteClasses` and takes it out again when an extension's registration fails. The garden's raised bed on a slope (`lapin-garden`) asks for it.
 - CSS: the plug-in's CSS goes in one `<style data-ext="<id>">`. Its class names must start with its id. The validator checks this; the tokens of `theme.css` are the styling API.
 
 ### 3.3 i18n

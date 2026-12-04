@@ -4,11 +4,44 @@
  */
 
 import { notify, useUi } from '../../app/store';
+import { useEffect, useState } from 'react';
 import { execute, query, useSession } from '../../engine/session';
 import { saveFile, safeFileName } from '../../engine/files';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 
 export interface ScheduleKind { kind: string; label: string }
+
+/** The project browser's "+" list of new schedules, Lapin's own kinds first, as it has always named them. */
+export const BROWSER_SCHEDULE_KINDS: ScheduleKind[] = [
+  { kind: 'quantities', label: 'Quantity takeoff' }, { kind: 'all', label: 'Joinery' }, { kind: 'parcel', label: 'Parcel coordinates' },
+  { kind: 'door', label: 'Doors' }, { kind: 'window', label: 'Windows' }, { kind: 'lintel', label: 'Lintels' }, { kind: 'rooms', label: 'Rooms' },
+  { kind: 'skirtings', label: 'Skirtings' }, { kind: 'types', label: 'Type assemblies' }, { kind: 'planting', label: 'Planting' },
+];
+
+/**
+ * The browser's "+" list: Lapin's own kinds, then every other kind the engine makes (schedule.kinds: each module's schedule
+ * sources, an extension's among them, as Construction → Schedules… lists them), each once; the field schedule and the
+ * templates are the list's own entries after them.
+ */
+export function browserScheduleKinds(engine: readonly ScheduleKind[]): ScheduleKind[] {
+  const seen = new Set(['fields', 'template', ...BROWSER_SCHEDULE_KINDS.map((k) => k.kind)]);
+  const more = engine.filter((k) => typeof k?.kind === 'string' && k.kind && !seen.has(k.kind) && (seen.add(k.kind), true))
+    .map((k) => ({ kind: k.kind, label: k.label || k.kind }));
+  return [...BROWSER_SCHEDULE_KINDS, ...more];
+}
+
+/** The kinds of schedule this edition's engine makes (schedule.kinds), asked again when the engine connects. */
+export function useScheduleKinds(enabled = true): ScheduleKind[] {
+  const connected = useSession((s) => s.connected);
+  const [kinds, setKinds] = useState<ScheduleKind[]>([]);
+  useEffect(() => {
+    if (!enabled || !connected) return;
+    let live = true;
+    void query<ScheduleKind[]>('schedule.kinds').then((r) => { if (live) setKinds(Array.isArray(r) ? r : []); }).catch(() => {});
+    return () => { live = false; };
+  }, [enabled, connected]);
+  return kinds;
+}
 
 /** The takeoff's groupings, as the schedule keeps them (groupBy) and as the interface names them. */
 export const TAKEOFF_GROUPINGS: { id: string; label: string; groupBy: string[] }[] = [

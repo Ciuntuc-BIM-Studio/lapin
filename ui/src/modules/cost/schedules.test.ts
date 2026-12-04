@@ -38,3 +38,18 @@ describe('the takeoff groupings', () => {
     expect(groupingOf(['material', 'storey'])).toBe('kind,type');
   });
 });
+
+describe('the project browser\'s list of new schedules', () => {
+  it('keeps Lapin\'s own kinds first and adds every other kind the engine makes, an extension\'s among them, once each', async () => {
+    const { BROWSER_SCHEDULE_KINDS, browserScheduleKinds } = await import('./schedules');
+    const engine = [
+      { kind: 'all', label: 'Joinery schedule' }, { kind: 'door', label: 'Door schedule' }, { kind: 'planting', label: 'Planting schedule' },
+      { kind: 'timber', label: 'Timber schedule' }, { kind: 'garden', label: 'Garden schedule' }, { kind: 'garden', label: 'Garden schedule' },
+      { kind: 'fields', label: 'Field schedule' }, { kind: '', label: 'Nameless' },
+    ];
+    const kinds = browserScheduleKinds(engine);
+    expect(kinds.slice(0, BROWSER_SCHEDULE_KINDS.length)).toEqual(BROWSER_SCHEDULE_KINDS);
+    expect(kinds.slice(BROWSER_SCHEDULE_KINDS.length)).toEqual([{ kind: 'timber', label: 'Timber schedule' }, { kind: 'garden', label: 'Garden schedule' }]);
+    expect(browserScheduleKinds([])).toEqual(BROWSER_SCHEDULE_KINDS);
+  });
+});

@@ -14,6 +14,9 @@ public sealed class ClassSet : IEnumerable<string>
     /// <summary>Adds <paramref name="cls"/>; false when it is there already.</summary>
     public bool Add(string cls) => _classes.TryAdd(cls, 0);
 
+    /// <summary>Takes <paramref name="cls"/> out (a failed extension's registration undone); false when it was not there.</summary>
+    public bool Remove(string cls) => _classes.TryRemove(cls, out _);
+
     public bool Contains(string cls) => _classes.ContainsKey(cls);
 
     public IEnumerator<string> GetEnumerator() => _classes.Select(x => x.Key).GetEnumerator();

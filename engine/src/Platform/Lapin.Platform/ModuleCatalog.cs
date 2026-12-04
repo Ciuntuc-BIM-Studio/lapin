@@ -533,6 +533,13 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             if (c._classes.TryGetValue(d.Class, out var owner)) throw new InvalidOperationException($"{d.Class} is owned by „{owner.Module}”; „{module}” cannot own it too.");
             if (module != CoreModule.ModuleId && CoreModule.Owns(d.Class)) throw new InvalidOperationException($"{d.Class} belongs to the platform.");
             Set(c._classes, d.Class, (d, module));
+            // Drawn in plan by its symbols whatever its height, on site plans as the site (contract 1.3): taken out again when the
+            // module's registration fails, as everything else it registered.
+            if (d.PlanBySymbol)
+            {
+                if (Lapin.Drawing.Views.Generator.SymbolicInPlan.Add(d.Class)) undo?.Add(() => Lapin.Drawing.Views.Generator.SymbolicInPlan.Remove(d.Class));
+                if (SitePlans.SiteClasses.Add(d.Class)) undo?.Add(() => SitePlans.SiteClasses.Remove(d.Class));
+            }
         }
 
         public void Command(string name, string label, CommandHandler handler)

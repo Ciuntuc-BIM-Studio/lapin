@@ -10,7 +10,7 @@ Everything Lapin models is measured from its geometry: a wall's length, height, 
 
 - **One element.** Select it: the **Quantities** section of the Properties panel lists what it measures, then each of its layers or parts.
 - **The whole model.** **Construction → Quantity takeoff** makes (or opens) the takeoff: every element the model measures, added up row by row, with the count, length, gross and net area, gross and net volume and weight. Its toolbar chooses what is added up together: **By kind and type** (the default: the walls of each wall type, the floors of each floor type…), **By material** (each layer under its own material: the brick, the plaster and the insulation of the walls apart, the lintels' concrete), by storey, or a mix of them. **All elements** chooses which kinds it lists (only walls and floors, say). The takeoff follows the model like any schedule, and takes rows and columns of your own (a provision, a unit price).
-- **Any other list.** **Construction → Schedules…** makes any schedule this edition offers: rooms, room finishes, joinery, type assemblies, timber, rebar, formwork, steel… The same list is under **+** beside **Schedules** in the project browser.
+- **Any other list.** **Construction → Schedules…** makes any schedule this edition offers: rooms, room finishes, joinery, type assemblies, timber, rebar, formwork, steel… The same list is under **+** beside **Schedules** in the project browser, with the schedules of the extensions you installed (an extension's garden schedule, say).
 
 ![The quantity takeoff grouped by kind and material](shots/quantity-takeoff.webp)
 

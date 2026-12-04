@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Box, Camera, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, ScanSearch, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, useSession } from '../engine/session';
-import { newSchedule } from '../modules/cost/schedules';
+import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
 import { useCamera } from '../viewport/camera';
@@ -118,6 +118,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const show3d = (id: string | null) => useUi.setState({ view: '3d', view3dId: id, ...(id ? { selection: id, selected: [id] } : {}) });
   const showSheet = (id: string) => useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] });
   const showSchedule = (id: string) => useUi.setState({ view: 'schedule', scheduleId: id, selection: id, selected: [id] });
+  // The "+" list of schedules: Lapin's own kinds, then every module's schedule sources (an extension's too) the engine makes.
+  const scheduleKinds = browserScheduleKinds(useScheduleKinds(hasModule('architecture')));
   const remove = (id: string) => void execute('element.delete', { id }).then(() => {
     const s = useUi.getState();
     if (s.drawingViewId === id || s.planViewId === id) useUi.setState({ view: 'plan', drawingViewId: null, planViewId: null });
@@ -298,7 +300,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           {hasModule('architecture') && <Kind id={`${id}:schedules`} icon={<Table2 size={13} />} label="Schedules" list={of('schedule')}
             plus={set && (
               <select className="mini-select" value="" title="New schedule" onChange={(e) => { const kind = e.target.value; if (kind === 'fields') { void newSchedule('fields'); return; } if (kind === 'template') { useUi.setState({ dialog: 'fieldTemplates' }); return; } if (kind) void createScheduleOf(kind).then((r) => { const n = made(r); if (n) showSchedule(n); }); }}>
-                <option value="">+</option><option value="quantities">Quantity takeoff</option><option value="all">Joinery</option><option value="parcel">Parcel coordinates</option><option value="door">Doors</option><option value="window">Windows</option><option value="lintel">Lintels</option><option value="rooms">Rooms</option><option value="skirtings">Skirtings</option><option value="types">Type assemblies</option><option value="planting">Planting</option><option value="fields">Field schedule</option><option value="template">From template…</option>
+                <option value="">+</option>{scheduleKinds.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}<option value="fields">Field schedule</option><option value="template">From template…</option>
               </select>
             )}>
             {(item) => <Row item={item} on={view === 'schedule' && ui.scheduleId === item.id} open={() => showSchedule(item.id)} />}
