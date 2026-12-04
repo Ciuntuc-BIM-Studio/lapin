@@ -651,6 +651,25 @@ public sealed class ForeignElements : IIfcRecognizer
         if (wallAcross is { } wb && opAcross is { } ob && ob.Min <= wb.Min + 1e-4 && ob.Max >= wb.Max - 1e-4 && PathCurve.Of(wall).Length is var wallLength
             && Math.Max(0, along - w / 2) is var a0 && Math.Min(wallLength, along + w / 2) is var a1 && a1 - a0 > 1e-3 && a1 - a0 < w - 1e-9)
             (along, w) = ((a0 + a1) / 2, a1 - a0);
+        // A recess (decision 1103: a beam pocket): a bare opening across part of a straight wall's thickness only, its own outline in plan
+        // kept, cut from its sill to its head; one at the wall's end stops there (its outline runs on past it, which cuts nothing more).
+        System.Text.Json.Nodes.JsonArray? recess = null;
+        if (kind == "opening" && wall.Attrs[PathCurve.Key] == null && OnePrismOrNull(op.Prisms, p => p.Vertical) is { } rp && Openings.FrameOf(edit.Model, wall, along) is var wf
+            && PathCurve.Of(wall).Length is var len)
+        {
+            var ring = Footprints.Plan(rp.Outer).Select(q => (U: Vec2.Dot(q - wf.Start, wf.Dir), N: Vec2.Dot(q - wf.Start, wf.Left))).ToList();
+            var (n0, n1) = (ring.Min(q => q.N), ring.Max(q => q.N));
+            if (ring.Count >= 3 && (n0 > wf.YMin + 1e-3 || n1 < wf.YMax - 1e-3) && n1 > wf.YMin + 1e-3 && n0 < wf.YMax - 1e-3)
+            {
+                var (u0, u1) = (Math.Max(0, ring.Min(q => q.U)), Math.Min(len, ring.Max(q => q.U)));
+                if (u1 - u0 > 1e-3)
+                {
+                    (along, w) = ((u0 + u1) / 2, u1 - u0);
+                    recess = new System.Text.Json.Nodes.JsonArray([.. ring.Select(q => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonArray(
+                        Math.Round((q.U >= len - 1e-4 ? len + 0.05 : q.U <= 1e-4 ? -0.05 : q.U) - along, 6), Math.Round(q.N, 6)))]);
+                }
+            }
+        }
         // The hole is the file's opening, its own size and sill; its door or window the fill's size (OverallWidth/Height),
         // which may be smaller (a frame set in a larger structural opening) or larger (a door body running past the hole).
         var (fw, fh) = (op.Fill?.Width is double fwv && fwv > 0 ? Math.Round(fwv, 4) : w, op.Fill?.Height is double fhv && fhv > 0 ? Math.Round(fhv, 4) : h);
@@ -666,6 +685,7 @@ public sealed class ForeignElements : IIfcRecognizer
         try { Openings.CheckFits(edit.Model, wall, along, sill, holeWidth, h, alone: true); }
         catch (CommandException ex) { ctx.Skip($"a {kind} that does not fit its wall ({ex.Message.TrimEnd('.')})"); return; }
         var hole = new JsonObject { ["along"] = along, ["sill"] = sill };
+        if (recess != null) hole[Openings.OutlineKey] = recess;
         if (kind == "opening") { hole["width"] = w; hole["height"] = h; }
         else
         {

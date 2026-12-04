@@ -138,6 +138,13 @@ public static class Openings
     /// </summary>
     public const string HoleWidthKey = "holeWidth", HoleHeightKey = "holeHeight", FillOffsetKey = "fillOffset";
 
+    /// <summary>
+    /// A bare opening's own outline in plan (decision 1103: a recess, a beam pocket), [[u, n], …]: along the wall from the opening's
+    /// centre, across it from the wall's line (left positive); taken out from its sill to its head instead of the box through the
+    /// wall. It may run to the wall's end and stop short of a face. Without it, the box through the whole thickness, as before.
+    /// </summary>
+    public const string OutlineKey = "outline";
+
     /// <summary>A bare opening's size when none is said (a door's: 900 × 2100).</summary>
     public const double BareWidth = 0.9, BareHeight = 2.1;
 
@@ -572,6 +579,27 @@ public static class Openings
             var near = f.YMin - 0.05;
             var outline = JoineryShapes.Outline(sized, 0, 0).Select(q => f.At(p.Along + q.X, near, p.Sill + q.Y)).ToList();
             return Prism.Extrude(outline, null, f.At(0, f.YMax + 0.05, 0) - f.At(0, near, 0), "opening");
+        }
+        // A recess of its own outline (decision 1103): what reaches a face runs on a little past it, so the face is cut clean.
+        if (p.Fill == null && p.Opening.Attrs[OutlineKey] is System.Text.Json.Nodes.JsonArray { Count: >= 3 } given)
+        {
+            var pts = given.OfType<System.Text.Json.Nodes.JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
+            bool OnFace(Vec2 q) => q.Y <= f.YMin + 1e-4 || q.Y >= f.YMax - 1e-4;
+            // A corner on a face runs on past it along its edge from inside the wall (a chamfered pocket keeps its slope).
+            var moved = pts.Select((q, i) =>
+            {
+                if (!OnFace(q)) return q;
+                var inner = new[] { pts[(i + pts.Count - 1) % pts.Count], pts[(i + 1) % pts.Count] }.FirstOrDefault(r => !OnFace(r), new Vec2(double.NaN, 0));
+                var outY = q.Y <= f.YMin + 1e-4 ? f.YMin - 0.05 : f.YMax + 0.05;
+                if (double.IsNaN(inner.X) || Math.Abs(q.Y - inner.Y) < 1e-9) return new Vec2(q.X, outY);
+                return new Vec2(q.X + (q.X - inner.X) * (outY - q.Y) / (q.Y - inner.Y), outY);
+            }).ToList();
+            var ring = moved.Select(q => f.Start + f.Dir * (p.Along + q.X) + f.Left * q.Y).ToList();
+            if (ring.Count >= 3)
+            {
+                if (Polygon2.SignedArea(ring) < 0) ring.Reverse();
+                return Prism.ExtrudeFootprint(ring, f.Base + p.Sill, p.Height, "opening");
+            }
         }
         double x0 = p.Along - p.Width / 2, x1 = p.Along + p.Width / 2, y0 = f.YMin - 0.05, y1 = f.YMax + 0.05;
         Vec2[] footprint = [(f.Start + f.Dir * x0 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y0), (f.Start + f.Dir * x1 + f.Left * y1), (f.Start + f.Dir * x0 + f.Left * y1)];

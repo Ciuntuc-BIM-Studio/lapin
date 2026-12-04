@@ -309,6 +309,36 @@ public sealed class SpeckleMembersTests
         Assert.Equal(0.058, spec.Sash.Rise!.Value, 6);
     }
 
+    /// <summary>A solid as a Speckle mesh in mm, each face a polygon (none with holes here).</summary>
+    static SMesh MeshOf(string appId, Solid s)
+    {
+        var f = new List<int>();
+        foreach (var face in s.Faces) f.AddRange([face.Outer.Length, .. face.Outer]);
+        return new SMesh { applicationId = appId, units = "mm", vertices = [.. s.Vertices.SelectMany(v => new[] { v.X * 1000, v.Y * 1000, v.Z * 1000 })], faces = f };
+    }
+
+    /// <summary>
+    /// snowdon's "Concrete 10"" (decision 1103): a wall with beam pockets at its end, each a recess 101 mm into one face, chamfered in plan
+    /// (279 mm wide on the face, 178 mm at its back), 483 mm high: the wall comes in native with its pockets, its body the received one.
+    /// </summary>
+    [Fact]
+    public async Task A_wall_with_beam_pockets_at_its_end_comes_in_native_with_them()
+    {
+        var (f, module) = Project();
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var wallBox = Prism.ExtrudeFootprint([new(0, 0), new(3.0988, 0), new(3.0988, 0.254), new(0, 0.254)], 0, 3, "w");
+        var pockets = new[] { 1.0, 2.0 }.Select(z => Prism.ExtrudeFootprint([new(3.0988 - 0.279, -0.05), new(3.2, -0.05), new(3.2, 0.101), new(3.0988 - 0.178, 0.101), new(3.0988 - 0.279, 0)], z, 0.483, "p")).ToList();
+        var body = booleans.Difference(wallBox!, [.. pockets.OfType<Solid>()], "w")!;
+        var wall = new DataObject { applicationId = "w1", name = "Walls - Concrete 10\"", displayValue = [MeshOf("w1/mesh", body)], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 10\"" } };
+        var r = Receive(f, module, await RoundTrip(Version(wall)), "v1");
+        var w1 = ByApp(f, "w1")!;
+        Assert.True(Native(w1), r["recognition"]!.ToJsonString());
+        var openings = f.Model.RelatedOf(w1.Id, IfcClass.RelVoidsElement).ToList();
+        Assert.Equal(2, openings.Count);
+        Assert.All(openings, o => Assert.NotNull(o.Attrs[Openings.OutlineKey]));
+        Assert.Equal(Measure.Volume(body), Volume(f, w1.Id), 5);
+    }
+
     [Fact]
     public async Task A_column_moved_comes_in_again_native_with_its_id_and_one_removed_goes()
     {
