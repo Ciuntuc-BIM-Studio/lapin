@@ -19,7 +19,9 @@ namespace Lapin.Drafting;
 /// <item><c>radial</c> and <c>diameter</c>: a circle's or arc's radius (R) or diameter (Ø), its centre <c>c</c> and a point <c>a</c> on it, the text at <c>at</c>; held on a drafted circle or arc (<c>shape</c>), it follows the shape and drives its radius;</item>
 /// <item><c>arc</c>: an arc's length (⌒), held on a drafted arc (<c>shape</c>) or its centre, radius and angles;</item>
 /// <item><c>slope</c>: the slope of the line from <c>a</c> to <c>b</c>, in % or degrees (<c>format</c>: auto, %, deg, ratio; auto: % under 15 %, degrees above), its arrow pointing down the slope;</item>
-/// <item><c>level</c>: the level at <c>a</c> (in a section or elevation its height; in a plan its storey's, or <c>z</c> when given), with the level mark;</item>
+/// <item><c>level</c>: the level at <c>a</c> (in a section or elevation its height; in a plan the top of the element it stands on,
+/// <c>host</c>, at that point, following the element's offsets and slopes (forum topic 364, decision 1070), else its storey's;
+/// <c>z</c> when given), with the level mark;</item>
 /// <item><c>ordinate</c>: how far <c>a</c> lies from the origin <c>o</c> along x or y (<c>axis</c>), its leader to <c>at</c>;</item>
 /// <item><c>coordinate</c> (a spot coordinate, decision 447): where <c>a</c> lies on a plan, its leader to <c>at</c> and two lines of text, in the
 /// system it keeps (<c>system</c>): the map's eastings and northings (through the survey point, turned to true north), the project base
@@ -73,8 +75,12 @@ public static class DimensionKinds
         };
     }
 
-    /// <summary>The value a dimension of these kinds shows, in its own unit (m, degrees or the slope's number), and whether it lost what it held on.</summary>
-    public static (double Value, bool Orphan) Measure(ViewContext? c, IModelView m, Entity dim)
+    /// <summary>
+    /// The value a dimension of these kinds shows, in its own unit (m, degrees or the slope's number), and whether it lost what it
+    /// held on. <paramref name="services"/> (else the view's) read a spot level's element; <paramref name="viewKind"/> (else the
+    /// view's) says whether it stands on a plan.
+    /// </summary>
+    public static (double Value, bool Orphan) Measure(ViewContext? c, IModelView m, Entity dim, IServices? services = null, string? viewKind = null)
     {
         var kind = dim.Str("dimKind");
         var round = Round(m, dim);
@@ -113,7 +119,14 @@ public static class DimensionKinds
             case "level":
             {
                 if (dim.NumOrNull("z") is { } z) return (z, orphan);
-                if (c != null && c.Kind == "plan") return (m.Get(c.View.Str("storeyId") ?? "")?.Num("elevation") ?? 0, orphan);
+                var plan = (c?.Kind ?? viewKind) == "plan";
+                // On an element (forum topic 364): its top at the point, read from its body on every drawing, so it follows the element.
+                if (plan && dim.Str(HostKey) is { } hid && (services ?? c?.Services) is { } sv)
+                {
+                    if (m.Get(hid) is { } host && TopAt(m, sv, host, a) is { } top) return (top, orphan);
+                    orphan = true;
+                }
+                if (plan) return (m.Get((c?.View ?? Views.Find(m, dim.Str("viewId") ?? ""))?.Str("storeyId") ?? "")?.Num("elevation") ?? 0, orphan);
                 return (a.Y, orphan);
             }
             case "ordinate":
@@ -123,6 +136,34 @@ public static class DimensionKinds
             }
         }
         return (0, orphan);
+    }
+
+    /// <summary>The element a spot level stands on (forum topic 364, decision 1070): its top at the point is the level written.</summary>
+    public const string HostKey = "host";
+
+    /// <summary>What a spot level never stands on: annotations, rooms and zones, openings, grids.</summary>
+    static readonly HashSet<string> NoSurface = [IfcClass.Annotation, IfcClass.Space, IfcClass.OpeningElement, IfcClass.Grid];
+
+    /// <summary>The highest face of <paramref name="e"/>'s body looking up over the plan point (its top there, slopes and offsets as built); null when the point is off it.</summary>
+    public static double? TopAt(IModelView m, IServices services, Entity e, Vec2 p) =>
+        BodySampler.OverAt(BodySampler.TrianglesOf(e, m, services), p, double.PositiveInfinity);
+
+    /// <summary>
+    /// The element a spot level placed at <paramref name="p"/> on a plan stands on: of the plan's storey's elements, the one whose
+    /// top there is highest under the plan's cut (what the plan shows from above: a floor, a stair's tread, a table); null when none is.
+    /// </summary>
+    public static Entity? SurfaceUnder(IModelView m, IServices services, Entity view, Vec2 p)
+    {
+        if (view.Str("storeyId") is not { } sid || m.Get(sid) is null) return null;
+        var cut = Views.Range(m, view).Cut;
+        Entity? best = null;
+        var bestZ = double.NegativeInfinity;
+        foreach (var e in m.RelatedOf(sid, IfcClass.RelContainedInSpatialStructure))
+        {
+            if (NoSurface.Contains(e.Class)) continue;
+            if (BodySampler.OverAt(BodySampler.TrianglesOf(e, m, services), p, cut) is { } z && z > bestZ) (best, bestZ) = (e, z);
+        }
+        return best;
     }
 
     /// <summary>
@@ -412,6 +453,13 @@ public static class DimensionKinds
             case "level":
                 if (a["a"] is null) throw new CommandException("A level needs its point.");
                 if (Json.Number(a["z"]) is { } z) attrs["z"] = z;
+                // On a plan, without a typed level: the element under the point (given, or the one the plan shows there) holds it (forum topic 364).
+                else if (Views.Find(ctx.Model, viewId) is { } lv && (lv.Str("kind") ?? "plan") == "plan")
+                {
+                    if (a[HostKey] is JsonValue hv && hv.TryGetValue<string>(out var hid) && hid.Length > 0)
+                        attrs[HostKey] = ctx.Model.Get(hid) is { } he && TopAt(ctx.Model, ctx.Services, he, P(a["a"])) != null ? he.Id : throw new CommandException("The point is not on that element.");
+                    else if (a[HostKey] is null && SurfaceUnder(ctx.Model, ctx.Services, lv, P(a["a"])) is { } under) attrs[HostKey] = under.Id;
+                }
                 // Its own decimals and trailing zeros over the project's levels' (follow-up to forum #81).
                 if (a["decimals"] is { } dn) attrs["levelDecimals"] = Standards.LevelDecimalsOf(dn) ?? throw new CommandException($"A level is written with 0 to {Standards.MaxLevelDecimals} decimals.");
                 if ((string?)a["zeros"] is { } zs && zs != "project") attrs["levelZeros"] = zs is "keep" or "suppress" ? zs : throw new CommandException("A level's trailing zeros are kept, suppressed or as the project's.");

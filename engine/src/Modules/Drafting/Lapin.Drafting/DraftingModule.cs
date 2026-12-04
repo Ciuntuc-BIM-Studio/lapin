@@ -19,7 +19,11 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
         r.Class(new(IfcClass.Grid, "Grid", [new("axisStyle", "Axis style", "text")], "#555555", Kind: "annotation"));
         r.Class(new(IfcClass.Annotation, "Annotation",
             [new("text", "Text", "text"), new("textStyle", "Text style", "text"), new("dimStyle", "Dimension style", "text"), new("angle", "Angle", "angle"),
-             new("format", "Slope written as", "choice", Choices: DimensionKinds.SlopeFormats), new("z", "Level written", "length"), new("textHeight", "Text height", "number", Min: 0.5, Max: 50),
+             new("format", "Slope written as", "choice", Choices: DimensionKinds.SlopeFormats), new("z", "Level written", "length"),
+             // A level dimension's own datum over the view's (decision 867; forum topic 364: the panel sent it and the engine refused
+             // it), and the element a spot level stands on (decision 1070; null frees it).
+             new("datum", "Written as", "choice", Choices: LevelDatum.Modes, ShowIf: FieldDescriptor.When("dimKind", "level")),
+             new(DimensionKinds.HostKey, "On element", "text", ShowIf: FieldDescriptor.When("dimKind", "level")), new("textHeight", "Text height", "number", Min: 0.5, Max: 50),
              // A dimension's extension lines left out (issue #66), over its style's.
              new("extSuppress", "Extension lines left out", "choice", Choices: Standards.ExtSuppressChoices),
              // A text's box width (its lines wrap at it), its lines' alignment, and its leader taken off (forum topic 148: the
@@ -507,7 +511,17 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
             var freed = 0;
             foreach (var id in ids)
             {
-                if (ctx.Model.Get(id) is not { } dim || !Dimensions.IsLinear(dim)) continue;
+                if (ctx.Model.Get(id) is not { } dim) continue;
+                // A spot level that lost its element (forum topic 364): it writes its storey's level again.
+                if (dim.Str("dimKind") == "level" && dim.Str(DimensionKinds.HostKey) != null && DimensionKinds.Measure(null, ctx.Model, dim, ctx.Services, "plan").Orphan)
+                {
+                    var own = dim.CloneAttrs();
+                    own.Remove(DimensionKinds.HostKey);
+                    ctx.Replace(dim.With(attrs: own));
+                    freed++;
+                    continue;
+                }
+                if (!Dimensions.IsLinear(dim)) continue;
                 var view = Views.Find(ctx.Model, dim.Str("viewId") ?? "");
                 var (drawing, spec, _) = view == null ? (null, null, null) : Views.Generate(ctx.Query, view);
                 var st = Dimensions.Stations(dim);
@@ -529,7 +543,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
             if (q.Model.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Annotation, PredefinedType: "DIMENSION" } dim || Views.Find(q.Model, dim.Str("viewId") ?? "") is not { } view) return null;
             if (DimensionKinds.IsKind(dim))
             {
-                var (v, lost) = DimensionKinds.Measure(null, q.Model, dim);
+                var (v, lost) = DimensionKinds.Measure(null, q.Model, dim, q.Services, view.Str("kind") ?? "plan");
                 var info = new JsonObject { ["value"] = double.IsInfinity(v) ? null : v, ["orphan"] = lost, ["driving"] = (dim.Str("dimKind") is "radial" or "diameter" && dim.Str("shape") != null) || (dim.Str("dimKind") == "angular" && dim.Attrs["holds"] != null), ["kind"] = dim.Str("dimKind") };
                 // An angle held on two elements: where it stands now (its vertex and its arc's middle, for the padlock) and whether it is locked (decision 739).
                 if (dim.Str("dimKind") == "angular" && dim.Attrs["holds"] != null)
@@ -537,6 +551,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
                     info["locked"] = AngleLocks.IsLocked(dim);
                     if (DimensionKinds.Held(q.Model, dim) is { } held) (info["vertex"], info["at"]) = (J(held.C), J(held.At));
                 }
+                // A spot level on an element (forum topic 364): which one, by its name.
+                if (dim.Str(DimensionKinds.HostKey) is { } hid) info["host"] = new JsonObject { ["id"] = hid, ["name"] = q.Model.Get(hid)?.Name };
                 return info;
             }
             var (drawing, spec, _) = Views.Generate(q, view);

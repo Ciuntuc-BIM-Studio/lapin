@@ -54,6 +54,10 @@ export function DimensionSection({ node }: { node: NodeDto }) {
         <option value="">as the view's</option>
         {VIEW_LEVEL_MODES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
       </select></dd></>}
+      {kind === 'level' && d.host && <><dt title="The level written is this element's top at the point: it follows the element when it moves or its offset changes">On element</dt><dd data-field="dimension-level-host">
+        {d.host.name || d.host.id}{' '}
+        <button type="button" title="Write the storey's level instead, as before" onClick={() => set({ host: null })}>Free it</button>
+      </dd></>}
       {values.map((v, i) => (
         <SegmentRow key={`${i}:${v}`} label={unit ? (string ? `Segment ${i + 1} (${unit})` : `Value (${unit})`) : string ? <>Segment {i + 1}</> : 'Value'}
           value={v} length={!unit} disabled={d.orphan || !(d.drives?.[i] ?? d.driving)} title={title}

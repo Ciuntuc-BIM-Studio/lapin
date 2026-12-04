@@ -20,6 +20,8 @@ export interface DimensionInfo {
   /** Whether each segment drives (an end of it holds on something). */
   drives?: boolean[];
   kind?: string;
+  /** A spot level's element (forum topic 364): its top at the point is the level written. */
+  host?: { id: string; name: string | null };
 }
 
 /** `at`: where the double-click was (model coordinates): the segment nearest it is the one edited. */
