@@ -431,6 +431,15 @@ export interface NdpsSection { profiles?: NdpProfileItem[] }
 export const NDP_RESERVED = ['recommended'];
 export const NDP_LEVER_ARM = { min: 0.5, max: 1 };
 
+/**
+ * The pack the editors may read: only the one read for the pack on show (docs/plan-fem.md §12.13). A pack arrives a round trip
+ * after the pick, so until it does the editors would be drawing the previous pack's values beside the newly chosen pack's identity,
+ * and an edit made then would write those older values into the pack just selected.
+ */
+export function packReadFor<T>(loaded: { id: string; pack: T } | null, selected: string | null): T | null {
+  return loaded && loaded.id === selected ? loaded.pack : null;
+}
+
 export function ndpProfiles(section: Section): NdpProfileItem[] {
   const profiles = (section as NdpsSection).profiles;
   return Array.isArray(profiles) ? profiles : [];

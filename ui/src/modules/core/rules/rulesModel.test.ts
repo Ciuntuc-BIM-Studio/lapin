@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addNdpProfile, ndpProblem, ndpProfiles, removeNdpProfile, setNdpProfile,
   addBestPractice, addStairSet, addStep, addSteel, bestPracticeItems, bestPracticeProblem, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel,
-  setBestPractice, setPitch, setStairValue, setStep, stairProblem, stepsProblem, findingsByModule,
+  setBestPractice, setPitch, setStairValue, setStep, stairProblem, stepsProblem, findingsByModule, packReadFor,
 } from './rulesModel';
 import {
   addLoadSet, addSnowZone, languageFrom, loadSetProblem, removeLoadSet, removeSafetyClass, removeSnowZone, setLoadSet, setPsi, setSafetyClass, setSnowZone, sourcesFrom,
@@ -201,5 +201,21 @@ describe('concrete NDP profiles (docs/plan-fem.md §12.13)', () => {
     expect(ndpProfiles(addNdpProfile({ profiles: [{ name: 'office ', values: {} }] })).map((p) => p.name)).toEqual(['office ', 'office 2']);
     expect(ndpProblem(setNdpProfile(one, 0, { values: { leverArmMax: 1.2 } }))).toContain('between 0.5 and 1');
     expect(ndpProblem({ profiles: [{ name: 'es' }, { name: 'ES' }] })).toContain('used twice');
+  });
+});
+
+/**
+ * Issue #185: a project's NDP profiles depend on the pack in use, so the Rules dialog must never draw one pack's values beside
+ * another pack's identity while the picked pack is still on its way from the engine.
+ */
+describe('the pack the editors read', () => {
+  it('is the one read for the pack on show, and none while another arrives', () => {
+    const a = { sections: { concreteNdps: { profiles: [{ name: 'es' }] } } };
+    const b = { sections: { concreteNdps: { profiles: [{ name: 'de' }] } } };
+    expect(packReadFor(null, 'a')).toBeNull();
+    expect(packReadFor({ id: 'a', pack: a }, 'a')).toBe(a);
+    expect(packReadFor({ id: 'a', pack: a }, 'b')).toBeNull();
+    expect(packReadFor({ id: 'a', pack: a }, null)).toBeNull();
+    expect(packReadFor({ id: 'b', pack: b }, 'b')).toBe(b);
   });
 });

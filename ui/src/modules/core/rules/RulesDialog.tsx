@@ -26,7 +26,7 @@ import type { AccessibilitySection, ClimateSection } from './rulesModel';
 import {
   BEST_PRACTICE_METRICS, BUILTIN_SETS, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
   setNdpProfile, addStairSet, addStep, bestPracticeItems, bestPracticeProblem,
-  diametersText, findingsByModule, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
+  diametersText, findingsByModule, packReadFor, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
 } from './rulesModel';
 
@@ -41,7 +41,9 @@ export function RulesDialog() {
   const version = useSession((s) => s.version);
   const [list, setList] = useState<RulesList | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [pack, setPack] = useState<RulePack | null>(null);
+  // The pack and the identity it was read for: a pack arrives a round trip after the pick, and an editor drawn from the previous
+  // pack's values would write them into the one just selected (docs/plan-fem.md §12.13).
+  const [loaded, setLoaded] = useState<{ id: string; pack: RulePack } | null>(null);
   const [section, setSection] = useState<string>('stairs');
   const [findings, setFindings] = useState<{ pack: string; findings: Finding[] } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -55,7 +57,7 @@ export function RulesDialog() {
   useEffect(() => {
     if (!selected) return;
     let live = true;
-    void ask<RulePack>('rules.get', { id: selected }).then((r) => { if (live && r) setPack(r); });
+    void ask<RulePack>('rules.get', { id: selected }).then((r) => { if (live && r) setLoaded({ id: selected, pack: r }); });
     return () => { live = false; };
   }, [selected, version]);
 
@@ -73,7 +75,8 @@ export function RulesDialog() {
     return r;
   }, [item?.id, item?.builtin]);
 
-  if (!list || !pack || !item) return <PendingDialog title="Rules" />;
+  const pack = packReadFor(loaded, selected);
+  if (!list || !item || !pack) return <PendingDialog title="Rules" />;
   const readOnly = item.builtin;
 
   const duplicate = async () => {
