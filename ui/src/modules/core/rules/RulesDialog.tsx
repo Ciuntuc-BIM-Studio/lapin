@@ -44,6 +44,7 @@ export function RulesDialog() {
   // The pack and the identity it was read for: a pack arrives a round trip after the pick, and an editor drawn from the previous
   // pack's values would write them into the one just selected (docs/plan-fem.md §12.13).
   const [loaded, setLoaded] = useState<{ id: string; pack: RulePack } | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
   const [section, setSection] = useState<string>('stairs');
   const [findings, setFindings] = useState<{ pack: string; findings: Finding[] } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -57,7 +58,12 @@ export function RulesDialog() {
   useEffect(() => {
     if (!selected) return;
     let live = true;
-    void ask<RulePack>('rules.get', { id: selected }).then((r) => { if (live && r) setLoaded({ id: selected, pack: r }); });
+    setReadError(null);
+    void ask<RulePack>('rules.get', { id: selected }).then((r) => {
+      if (!live) return;
+      if (r) setLoaded({ id: selected, pack: r });
+      else setReadError(useSession.getState().error ?? 'The engine did not answer.');
+    });
     return () => { live = false; };
   }, [selected, version]);
 
@@ -76,7 +82,9 @@ export function RulesDialog() {
   }, [item?.id, item?.builtin]);
 
   const pack = packReadFor(loaded, selected);
-  if (!list || !item || !pack) return <PendingDialog title="Rules" />;
+  if (!list || !item) return <PendingDialog title="Rules" />;
+  // A refused read leaves no pack to edit: say why rather than wait on a read that is not coming.
+  if (!pack) return <PendingDialog title="Rules" error={readError} />;
   const readOnly = item.builtin;
 
   const duplicate = async () => {
