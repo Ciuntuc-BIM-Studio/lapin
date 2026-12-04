@@ -136,7 +136,7 @@ Lapin keeps My tools on this computer, for you (the desktop app and the browser 
 
 One rule in every view, for every tool and command:
 
-- <kbd>Enter</kbd> **finishes**: it closes an outline (a floor, a room, a floor opening: three points or more), ends a polyline or a run, ends a chain (walls, beams: the pieces drawn stay), ends a tool that picks an element and then a point at the pick, and ends a drafting command.
+- <kbd>Enter</kbd> **finishes**: it closes an outline (a floor, a room, a floor opening: three points or more), ends a polyline or a run, ends a chain (walls, beams: the pieces drawn stay), ends a tool that picks an element and then a point at the pick, and ends a drafting command. A right-click while you draw does the same; with nothing placed yet it opens the view's menu.
 - <kbd>Esc</kbd> **cancels the step in progress**: the points of what is not made yet go, what a chain or a command already made stays. With nothing in progress, <kbd>Esc</kbd> leaves the tool; with no tool on, it lets the selection go.
 
 ## The Place catalogue

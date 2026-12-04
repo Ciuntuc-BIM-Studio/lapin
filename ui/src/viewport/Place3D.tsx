@@ -26,6 +26,8 @@ import { useCamera, type Vec3 } from './camera';
 import { useCad } from './cad/session';
 import { formatLength, parseLength } from './liveInput';
 import { completeTool } from './tools';
+import { chainClick, closeTarget, isChain, type ChainRun } from './chainClose';
+import { t } from '../i18n';
 import { clickStep, constrained, enterStep, isPointGesture, previewOf, storeyAt, typedPoint, type PointGesture } from './gesture3d';
 import { insideView, projector, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3, type Lock3, type Snapped3 } from './snap3d';
@@ -75,6 +77,9 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   useToolTick((s) => s.n);
   const toolMode = tool?.mode?.();
   useEffect(() => { setPts([]); setText(''); setLock(null); setAt(null); }, [toolId, toolMode]);
+  /** A chain tool's run (a wall drawn piece after piece): its first point, to close the perimeter on (forum topic 373). */
+  const chainRun = useRef<ChainRun | null>(null);
+  useEffect(() => { if (!pts.length) chainRun.current = null; }, [pts.length, toolId]);
 
   const cursor2 = (s: Snapped3 | null): Vec2 | null => (s ? { x: s.point.x, y: s.point.y } : null);
   const placeAt = (p: Vec2, typed?: number, hit?: Snapped3 | null) => {
@@ -83,7 +88,11 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
     const tol = 8 / pxPerM();
     const hz = hit && hit.kind !== 'On level' ? hit.point.z : level();
     const gg = g.kind === 'polyline' && g.closes && tool.inSpace && Math.abs(hz - (zs.current[0] ?? level())) > tol ? { ...g, closes: false } : g;
-    const step = clickStep(gg, state.current.pts, constrained(g, state.current.pts, p), tol);
+    const q = constrained(g, state.current.pts, p);
+    // A chain (a wall): back on its first point it closes and ends (forum topic 373).
+    let step: { pts: Vec2[]; done: Vec2[] | null };
+    if (isChain(g)) { const c = chainClick(chainRun.current, state.current.pts, q, tol); chainRun.current = c.run; step = c; }
+    else step = clickStep(gg, state.current.pts, q, tol);
     setPts(step.pts);
     // The height of the point clicked (a snap off the level), kept for a tool that measures in space.
     const prev = state.current.pts.length;
@@ -148,7 +157,17 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
       last = { x: e.clientX, y: e.clientY };
       if (!frame) frame = requestAnimationFrame(follow);
     };
+    // A right-click that did not turn the view, with points placed: Enter (forum topic 373), before the view's own menu.
+    let rightDown: { x: number; y: number } | null = null;
+    const onMenu = (e: MouseEvent) => {
+      const r = rightDown;
+      rightDown = null;
+      if (!r || !state.current.pts.length || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4 || !insideView(canvas.current, e.clientX, e.clientY)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      enterRef.current();
+    };
     const onDown = (e: PointerEvent) => {
+      if (e.button === 2) { rightDown = { x: e.clientX, y: e.clientY }; return; }
       if (e.button !== 0 || !insideView(canvas.current, e.clientX, e.clientY)) return;
       if ((e.target as Element | null)?.closest?.('.mode-chip, .axis-drag-value, input, button')) return;
       down = { x: e.clientX, y: e.clientY };
@@ -181,7 +200,9 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('contextmenu', onMenu, true);
     return () => {
+      window.removeEventListener('contextmenu', onMenu, true);
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
@@ -193,6 +214,9 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
 
   if (!active || !g || !tool) return null;
   const z = level();
+  // The cursor on a chain's first point: a click closes it, the snap's name says so (forum topic 373).
+  const closeAt = isChain(g) ? closeTarget(chainRun.current, pts) : null;
+  const closing3 = !!closeAt && !!at && Math.hypot(at.point.x - closeAt.x, at.point.y - closeAt.y) < 8 / pxPerM();
   const project = projector(refs);
   // A tool that measures in space (Measure): its points drawn at the heights they were snapped at, the cursor's at its own.
   const space = !!tool.inSpace;
@@ -246,7 +270,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
         {cur && <circle cx={cur.x} cy={cur.y} r={at && at.kind !== 'On face' && at.kind !== 'On level' ? 5 : 3} className={markClass} />}
         {legs.map((l, i) => l.s && <text key={`leg-${i}`} x={l.s.x + 6} y={l.s.y - 6} className="measure-leg" data-place3d="leg">{formatLength(l.length)}</text>)}
       </svg>
-      {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{at.kind}</div>}
+      {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{closing3 ? t('Close') : at.kind}</div>}
       {cur && pts.length > 0 && (
         <PrecisionPill
           x={cur.x + 18}

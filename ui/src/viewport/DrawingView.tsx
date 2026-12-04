@@ -18,7 +18,8 @@ import { execute, useSession } from '../engine/session';
 import type { Vec2 } from '../platform/module';
 import type { NodeDto } from '../engine/protocol';
 import { findTool, useToolTick } from '../platform/modules';
-import { gestureKey } from './gestureKeys';
+import { gestureKey, type GestureKeyAction } from './gestureKeys';
+import { chainClick, type ChainRun } from './chainClose';
 import { completeTool } from './tools';
 import { DrawingLayer } from './DrawingLayer';
 import { drawsOnDark, useDrawing } from './drawing';
@@ -60,7 +61,7 @@ import { boxOutcome, dragTo, regionTestOf, SelectRegion, useLassoKey, type Selec
 import { useGripEditor } from './GripLayer';
 import { DrawingOverlays } from './DrawingOverlays';
 import { LiveBar, LiveBox } from './LiveBox';
-import { liveBegin, liveCursor, liveEnd, livePoint, liveTaken, useLive } from './liveInput';
+import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLive } from './liveInput';
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
@@ -199,6 +200,9 @@ export function DrawingView() {
   /** The element a pick-then-point gesture took with its first click. */
   const picked = useRef<NodeDto | undefined>(undefined);
   useEffect(() => { picked.current = undefined; }, [toolId, id]);
+  /** A chain tool's run: its first point, to close on (forum topic 373). */
+  const chainRun = useRef<ChainRun | null>(null);
+  useEffect(() => { if (!pts.length) chainRun.current = null; }, [pts.length, toolId]);
 
   const complete = useCallback(async (points: Vec2[], entity?: NodeDto, typed?: number) => {
     if (!tool) return;
@@ -210,6 +214,13 @@ export function DrawingView() {
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) setPts([points[points.length - 1]]);
     else setPts([]);
   }, [tool, insetUnder]);
+
+  /** Enter's (or a right-click's, forum topic 373) finishing of the gesture: a chain ends, a polyline ends, an outline closes. */
+  const finishGesture = (act: GestureKeyAction) => {
+    if (act === 'completePick') void complete([pts[0]], picked.current!);
+    else if (act === 'clear') { setPts([]); picked.current = undefined; }
+    else if (act === 'complete') void complete(pts);
+  };
 
   /** The element under the cursor that a tool may work on (picked by what it drew), or null. */
   const pickFor = useCallback((raw: Vec2, types: string[]): NodeDto | null => {
@@ -246,6 +257,15 @@ export function DrawingView() {
       }
       case 'twoPoints':
       case 'rectangle':
+        // A chain: back on its first point it closes and ends (forum topic 373).
+        if (g.kind === 'twoPoints' && g.repeat && !g.drag) {
+          const step = chainClick(chainRun.current, pts, p, 8 / v.scale);
+          chainRun.current = step.run;
+          if (step.closed) void complete(step.done!).then(() => { chainRun.current = null; setPts([]); });
+          else if (step.done) void complete(step.done);
+          else setPts(step.pts);
+          break;
+        }
         // A measuring gesture hands on the true distance typed (Scale image, forum 143).
         if (pts.length === 0) setPts([p]); else void complete([pts[0], p], undefined, g.kind === 'twoPoints' && g.measure ? typed : undefined);
         break;
@@ -284,9 +304,8 @@ export function DrawingView() {
         void complete([pts[0]], picked.current!);
         return;
       }
-      if (act === 'clear') { setPts([]); picked.current = undefined; }
-      else if (act === 'exit') setTool(null);
-      else if (act === 'complete') void complete(pts);
+      if (act === 'exit') setTool(null);
+      else finishGesture(act);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -526,6 +545,13 @@ export function DrawingView() {
           // A right-click on drafting: its draw order (decision 339), what is under the cursor (its group when in one) selected
           // first; then grouping the selection (report #98).
           if (d && !d.moved && e.button === 2 && useCad.getState().step?.enter) { void finishStep(); return; }
+          // A right-click while a tool draws is its Enter (forum topic 373): a chain ends with the pieces drawn, a polyline ends, an outline closes.
+          if (d && !d.moved && e.button === 2 && !useCad.getState().step && tool?.gesture && pts.length) {
+            const l = useLive.getState();
+            if (l.owner === 'tool' && (l.len || l.ang || l.rel)) liveCommit();
+            else finishGesture(gestureKey('Enter', tool.gesture, pts.length, !!picked.current));
+            return;
+          }
           if (d && !d.moved && e.button === 2 && !useCad.getState().step) {
             const under = pickAny(at(e).raw);
             const target = under ? pickTarget(under) : null;

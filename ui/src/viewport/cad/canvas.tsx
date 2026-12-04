@@ -60,8 +60,11 @@ const GLYPH: Record<SnapMode, (x: number, y: number) => JSX.Element> = {
 /** What the marker says beside it: the snap's name (a wall axis's in two words). */
 const TIP: Partial<Record<SnapMode, string>> = { wallAxis: 'wall axis', gridAxis: 'grid axis' };
 
-/** The snap marker, the guides and the running command's preview, in screen coordinates. */
-export function CadOverlay({ aimed, toScreen }: { aimed: Aimed | null; toScreen: ToScreen }) {
+/** Whether the cursor (screen) is on the point a click closes what is drawn on (within 8 px): its marker says "Close" (forum topic 373). */
+const onClosePoint = (cursor: Vec2, close: Vec2 | null | undefined): boolean => !!close && Math.hypot(cursor.x - close.x, cursor.y - close.y) < 8;
+
+/** The snap marker, the guides and the running command's preview, in screen coordinates; `closeAt`: where a click closes the chain or outline. */
+export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; toScreen: ToScreen; closeAt?: Vec2 | null }) {
   const step = useCad((s) => s.step);
   const override = useCad((s) => s.snapOverride);
   const live = useLive();
@@ -84,7 +87,9 @@ export function CadOverlay({ aimed, toScreen }: { aimed: Aimed | null; toScreen:
       {labels.map((l, i) => { const q = toScreen(l.at); return <text key={`t${i}`} className="cad-preview-text" x={q.x} y={q.y - 4} textAnchor="middle">{l.text}</text>; })}
       {!aimed.mode && (aimed.lock === 'parallel' || aimed.lock === 'tangent') && <text className="cad-preview-text" x={c.x + 9} y={c.y - 9}>{t(aimed.lock === 'parallel' ? 'Parallel' : 'Tangent')}</text>}
       {override && <text className="cad-preview-text cad-snap-override" data-testid="snap-override" x={c.x + 9} y={c.y + 22}>{`${t('Snap')}: ${t(overrideLabel(override))} · ${t('Esc cancels')}`}</text>}
-      {aimed.mode && <g className="cad-snap">{GLYPH[aimed.mode](c.x, c.y)}<text x={c.x + 9} y={c.y - 9}>{TIP[aimed.mode] ?? aimed.mode}</text></g>}
+      {closeAt && onClosePoint(c, toScreen(closeAt))
+        ? <g className="cad-snap cad-snap-close" data-testid="snap-close">{GLYPH.endpoint(c.x, c.y)}<text x={c.x + 9} y={c.y - 9}>{t('Close')}</text></g>
+        : aimed.mode && <g className="cad-snap">{GLYPH[aimed.mode](c.x, c.y)}<text x={c.x + 9} y={c.y - 9}>{TIP[aimed.mode] ?? aimed.mode}</text></g>}
     </g>
   );
 }

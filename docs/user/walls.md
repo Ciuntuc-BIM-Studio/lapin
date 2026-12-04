@@ -14,7 +14,11 @@ While the tool is on, the properties panel shows **New element**: the type the w
 
 ![The Architecture tab](shots/ribbon-architecture.webp)
 
-Click where the wall starts, then click at each corner. The next wall follows the mouse. While you draw, you can type a length and an angle in the boxes above the view instead of clicking. Press <kbd>Enter</kbd> to end the chain (the walls drawn stay; the next click starts a new one), or <kbd>Esc</kbd> to drop the wall in progress; a second <kbd>Esc</kbd> leaves the tool (see [Enter and Esc](interface.md#enter-and-esc)).
+Click where the wall starts, then click at each corner. The next wall follows the mouse. While you draw, you can type a length and an angle in the boxes above the view instead of clicking. Press <kbd>Enter</kbd> or right-click to end the chain (the walls drawn stay; the next click starts a new one), or <kbd>Esc</kbd> to drop the wall in progress; a second <kbd>Esc</kbd> leaves the tool (see [Enter and Esc](interface.md#enter-and-esc)).
+
+The clicks snap: near a wall's end, its middle, a corner or a crossing, a small marker shows where the point goes and says which it is (endpoint, midpoint, wall axis…), and the click takes that point exactly. Snapping is on by default: **SNAP** under the view, or <kbd>F3</kbd>, turns it on and off, and a right click on **SNAP** chooses which snaps are on. To close a room, come back to the chain's first point: after two walls, the marker there says **Close**, and a click on it draws the last wall to that point and ends the chain; <kbd>C</kbd> does the same from wherever the mouse is. A right-click ends a beam's, a strip footing's or a room separation line's chain the same way, and finishes a polyline, a floor's outline or a drafting command (as <kbd>Enter</kbd> does).
+
+![Closing a room: the chain's first point says Close](shots/wall-close.webp)
 
 ![Drawing walls: the next wall follows the mouse, with its length and angle shown](shots/wall-drawing.webp)
 

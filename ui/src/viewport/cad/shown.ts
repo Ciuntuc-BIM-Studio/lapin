@@ -58,9 +58,11 @@ export function isShown(id: string, shown: ReadonlySet<string>, wholeOf?: WholeO
  * shown, the cut pieces of finish layers the view leaves out (its style by its kind, forum #30: DrawingDto.hiddenFinishes) are
  * left out too, so a wall without its plaster snaps to its core's faces, the outline the plan draws.
  */
-export function shownItems<T extends { nodeId: string; type?: string; plan?: PlanItemDto[] }>(items: readonly T[], drawing: DrawingDto | null | undefined, wholeOf?: WholeOf): readonly T[] {
+export function shownItems<T extends { nodeId: string; type?: string; plan?: PlanItemDto[] }>(items: readonly T[], drawing: DrawingDto | null | undefined, wholeOf?: WholeOf, fresh?: (id: string) => boolean): readonly T[] {
   const shown = drawnElements(drawing);
-  const kept = shown ? items.filter((r) => isShown(r.nodeId, shown, wholeOf)) : items;
+  // `fresh`: an element made since the drawing was asked for (the wall just drawn, forum topic 373: drawing.ts' drawnFrom) snaps
+  // and picks until the next drawing, which says whether the view shows it.
+  const kept = shown ? items.filter((r) => isShown(r.nodeId, shown, wholeOf) || !!fresh?.(r.nodeId)) : items;
   const hidden = drawing?.hiddenFinishes;
   // The roles the view's partial structure display leaves out of every layered element (decision 500).
   const subs = drawing?.hiddenSubs;

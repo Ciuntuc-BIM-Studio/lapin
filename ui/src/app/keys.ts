@@ -31,6 +31,7 @@ import { autoholdCancel, autoholdOn, autoholdTab, enterEffect, tabMeaning } from
 import { isNudgeCommand, nudgeReady, OWN_KEYS } from './nudge';
 import { nudgeState } from '../viewport/nudge';
 import { holdCancel, holdPointer, holdWheel, tabHoldDown, tabHoldUp } from '../viewport/tabHold';
+import { chainLetters } from '../viewport/chainClose';
 
 /** What `keyIntent` needs to know about the key press. */
 export interface KeyPress {
@@ -243,7 +244,8 @@ function snapshot(): KeySnapshot {
     hotbar: reach(hotbarIds()), keymap: keymap(), letters: useKeymap.getState().letters, takeAll: cad.takeAll, dynamicInput: usePrefs.getState().dynamicInput,
     live: (() => { const l = useLive.getState(); return { active: !!l.owner, owner: l.owner, autohold: autoholdOn(), text: l[l.focus], typed: !!(l.len || l.ang || l.rel), rect: !!l.rect, mode: l.mode, focus: l.focus, measure: !!l.measure, lock: !!l.lock }; })(),
     value: (() => { const o = valueOwner(); return o ? { text: o.text() } : null; })(),
-    toolLetters: (ui.tool ? findTool(ui.tool)?.letters?.keys() : undefined) || undefined,
+    // The tool's option letters, and C for a chain that can close (forum topic 373).
+    toolLetters: (ui.tool ? chainLetters(findTool(ui.tool))?.keys : undefined) || undefined,
     nudge: nudgeReady(nudgeState()),
     project: (() => { const d = useSession.getState().doc; return !!d && (!!d.path || d.canUndo); })(),
   };
@@ -268,7 +270,7 @@ export function carryOut(intent: KeyIntent): void {
       }, pending.delay + 10);
       break;
     }
-    case 'toolLetter': { const t = useUi.getState().tool; if (t) findTool(t)?.letters?.take(intent.key); break; }
+    case 'toolLetter': { const t = useUi.getState().tool; if (t) chainLetters(findTool(t))?.take(intent.key); break; }
     case 'toolSpace': { const t = useUi.getState().tool; if (t) findTool(t)?.space?.(); useToolTick.setState((s) => ({ n: s.n + 1 })); break; }
     case 'backToProject': useUi.setState({ screen: 'workspace' }); break;
     case 'closeDialog': useUi.setState({ dialog: null }); break;

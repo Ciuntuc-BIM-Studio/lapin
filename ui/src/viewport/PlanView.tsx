@@ -30,13 +30,13 @@ import { ownPlanOf } from './storeyPlan';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
-import { gestureKey } from './gestureKeys';
+import { gestureKey, type GestureKeyAction } from './gestureKeys';
 import { setDrawnPath } from './drawnPath';
 import { previousRef } from './angleDims';
 import { placedAt, reasonLines, requestFor, resetPlacement, setPlacing, usePlacement, verdictFor } from '../platform/placement';
 import { useGripEditor } from './GripLayer';
 import { LiveBar, LiveBox } from './LiveBox';
-import { liveBegin, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
+import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
 import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
 import { legLabels } from '../modules/core/measure';
@@ -60,7 +60,7 @@ import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
 import { exportFile } from '../engine/files';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth } from '../app/location';
 import { UcsIcon } from './UcsIcon';
-import { drawsOnDark, useDrawing } from './drawing';
+import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
 import { setUnderlay, useUnderlay } from './underlay';
 import { editDimension } from './dimensionEdit';
 import { openPickedView } from './openView';
@@ -101,6 +101,7 @@ function radiusOf(a: Vec2, b: Vec2, p: Vec2): number {
   return rise === 0 ? Infinity : (c * c / 4 + rise * rise) / (2 * Math.abs(rise));
 }
 import { KeyPlan } from './KeyPlan';
+import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, useChainClose, type ChainRun } from './chainClose';
 
 type View = View2; // scale = px per metre
 /** Pixels per metre: from a site of kilometres (a railway, a road) to a detail. */
@@ -259,7 +260,11 @@ export function PlanView() {
     .map((r) => (r.plan.every((it) => shownAt(it, detail, lod) && !it.paper) ? r : { ...r, plan: r.plan.filter((it) => shownAt(it, detail, lod)).map((it) => onPaper(it, paperScale)) })), [render, storey?.id, detail, lod, paperScale]);
   // What the snaps and the selection take: only the elements the view's drawing shows (forum #31, decisions 491 and 498), all
   // of them over modelling lines; a part of a whole drawn as one keeps its own lines (drilling into assemblies).
-  const snapItems = useMemo(() => shownItems(items, drawing, shownWholeOf(relations, (id) => wholeOf(id, nodes, relations))), [items, drawing, nodes, relations]);
+  // An element made since the drawing was asked for (the wall just drawn) snaps until the next drawing comes (forum topic 373).
+  const snapItems = useMemo(() => {
+    const known = drawing ? drawnFrom.get(drawing) : undefined;
+    return shownItems(items, drawing, shownWholeOf(relations, (id) => wholeOf(id, nodes, relations)), known ? (id) => nodes.has(id) && !known.has(id) : undefined);
+  }, [items, drawing, nodes, relations]);
   // Forum topic 151: with the Wall axis snap on, a wall's axis ends are its (named so, and taken after the drawn lines' ends and
   // crossings); off, they stay the endpoints they always were.
   const wallAxisOn = usePrefs((p) => p.snapModes.includes('wallAxis'));
@@ -409,7 +414,12 @@ export function PlanView() {
   // ─── Gestures ────────────────────────────────────────────────────────────
 
   const chainKind = tool?.gesture?.kind;
-  const chainStart = (chainKind === 'polyline' || chainKind === 'polygon') && pts.length >= 2 ? pts[0] : null;
+  /** A chain tool's run (a wall drawn piece after piece): its first point, to close the perimeter on (forum topic 373). */
+  const chainRun = useRef<ChainRun | null>(null);
+  const chainClose = isChain(tool?.gesture) ? closeTarget(chainRun.current, pts) : null;
+  const chainStart = (chainKind === 'polyline' || chainKind === 'polygon') && pts.length >= 2 ? pts[0] : chainClose;
+  // Where a click closes what is drawn: the snap marker there says "Close".
+  const closesAt = chainClose ?? (pts.length >= 3 && (chainKind === 'polygon' || (chainKind === 'polyline' && tool?.gesture?.kind === 'polyline' && tool.gesture.closes)) ? pts[0] : null);
   // The modelling lines as shapes to snap to (the drawing's own lines come from the canvas).
   const extra = useMemo(() => {
     const o: Shape[] = [];
@@ -486,10 +496,10 @@ export function PlanView() {
   const tangentDir = useRef<Vec2 | null>(null);
   /** The two picked tangent lines for 2-tangents+point arc mode (forum topic 293). */
   const tanLines = useRef<{ a: Vec2; b: Vec2 }[]>([]);
-  useEffect(() => { if (pts.length === 0) { chainPrev.current = null; tangentDir.current = null; tanLines.current = []; } }, [pts.length]);
+  useEffect(() => { if (pts.length === 0) { chainPrev.current = null; chainRun.current = null; tangentDir.current = null; tanLines.current = []; } }, [pts.length]);
   /** Counts tool changes: a completion that ends after another tool was picked leaves that tool's points alone. */
   const toolEpoch = useRef(0);
-  useEffect(() => { toolEpoch.current++; chainPrev.current = null; tangentDir.current = null; tanLines.current = []; }, [toolId]);
+  useEffect(() => { toolEpoch.current++; chainPrev.current = null; chainRun.current = null; tangentDir.current = null; tanLines.current = []; }, [toolId]);
 
   /**
    * The departing tangent direction at point `at` when it is the end of a shown line or arc element (forum topic 293): of all the
@@ -585,6 +595,33 @@ export function PlanView() {
     } else setPts([]);
   }, [tool, drawing, rot]);
 
+  /** The chain's last piece to its first point, then the chain ends there (forum topic 373). */
+  const closeChain = async (piece: [Vec2, Vec2]) => {
+    const epoch = toolEpoch.current;
+    await complete(piece);
+    if (epoch === toolEpoch.current) { chainRun.current = null; setPts([]); }
+  };
+
+  // C closes a chain that can close (forum topic 373): the view in front says when it can (keys.ts offers the letter then), and closes when asked.
+  const canClose = active && !!chainClose;
+  useEffect(() => { if (!active) return; setChainClosable(canClose); return () => setChainClosable(false); }, [active, canClose]);
+  const closeAsks = useChainClose((st) => st.asks);
+  const closeAsksSeen = useRef(closeAsks);
+  useEffect(() => {
+    if (closeAsks === closeAsksSeen.current) return;
+    closeAsksSeen.current = closeAsks;
+    const step = active ? chainCloseStep(chainRun.current, pts) : null;
+    if (step) void closeChain(step.done!);
+  }, [closeAsks]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Enter's (or a right-click's, forum topic 373) finishing of the gesture: a chain ends, a polyline ends, an outline closes. */
+  const finishGesture = (act: GestureKeyAction) => {
+    if (act === 'completePick') void complete([pts[0]], picked.current!);
+    else if (act === 'clear') { setPts([]); picked.current = undefined; }
+    else if (act === 'complete' && tool?.gesture?.kind === 'polygon') void complete(pts, undefined, undefined, undefined, polygonArcs(tool.gesture.shapes && useOutlineShape.getState().arcs ? nextRise(pts[0]) : 0));
+    else if (act === 'complete') void complete(pts, undefined, undefined, undefined, tool?.gesture?.kind === 'polyline' && tool.gesture.arcs ? polylineArcs() : undefined);
+  };
+
   /** The rise of the edge from the last point to q: an arc going on tangent from the edge before (straight after the first point). */
   const nextRise = (q: Vec2): number => {
     const dir = arrivingDir(pts, rises.current);
@@ -649,6 +686,15 @@ export function PlanView() {
       }
       case 'twoPoints':
       case 'rectangle':
+        // A chain (a wall): back on its first point it closes and ends (forum topic 373).
+        if (g.kind === 'twoPoints' && g.repeat && !g.drag) {
+          const step = chainClick(chainRun.current, pts, p, 8 / view.scale);
+          chainRun.current = step.run;
+          if (step.closed) void closeChain(step.done!);
+          else if (step.done) void complete(step.done);
+          else setPts(step.pts);
+          break;
+        }
         if (pts.length === 0) setPts([p]);
         // A measuring gesture hands on the true distance typed (Scale image, forum 143).
         else void complete([pts[0], p], undefined, undefined, g.kind === 'twoPoints' && g.measure ? typed : undefined);
@@ -779,10 +825,8 @@ export function PlanView() {
       // A reference point being set or picked (forum #126): Esc drops it before the gesture's own rule.
       if (e.key === 'Escape' && pickRef) { setPickRef(false); return; }
       if (e.key === 'Escape' && refPt) { setRefPt(null); return; }
-      if (act === 'clear') { setPts([]); picked.current = undefined; }
-      else if (act === 'exit' || (e.key === 'Escape' && !tool?.gesture)) setTool(null);
-      else if (act === 'complete' && tool?.gesture?.kind === 'polygon') void complete(pts, undefined, undefined, undefined, polygonArcs(tool.gesture.shapes && useOutlineShape.getState().arcs ? nextRise(pts[0]) : 0));
-      else if (act === 'complete') void complete(pts, undefined, undefined, undefined, tool?.gesture?.kind === 'polyline' && tool.gesture.arcs ? polylineArcs() : undefined);
+      if (act === 'exit' || (e.key === 'Escape' && !tool?.gesture)) setTool(null);
+      else finishGesture(act);
     };
     const onUp = (e: KeyboardEvent) => { if (e.key === 'Shift') setOrtho(false); };
     window.addEventListener('keydown', onKey);
@@ -1003,6 +1047,13 @@ export function PlanView() {
     }
     // A right-click while a command asks for points is its Enter: it finishes (a dimension string, a polyline).
     if (d && !d.moved && e.button === 2 && useCad.getState().step?.enter) { void finishStep(); return; }
+    // A right-click while a tool draws is its Enter (forum topic 373): a chain (a wall) ends with the pieces drawn, a polyline ends, an outline closes.
+    if (d && !d.moved && e.button === 2 && tool?.gesture && pts.length) {
+      const l = useLive.getState();
+      if (l.owner === 'tool' && (l.len || l.ang || l.rel)) { liveCommit(); return; }
+      finishGesture(gestureKey('Enter', tool.gesture, pts.length, !!picked.current));
+      return;
+    }
     if (d && !d.moved && e.button === 2 && canRef) {
       const snapped = snapAt(e.clientX, e.clientY).point;
       openContextMenu(e.clientX, e.clientY, [
@@ -1572,7 +1623,7 @@ export function PlanView() {
         {marker && hover && !hover.mode && (hover.kind === 'point' && !hover.guides.length
           ? <rect x={marker.x - 5} y={marker.y - 5} width={10} height={10} className="plan-snap point" />
           : <path d={`M${marker.x - 6},${marker.y}H${marker.x + 6}M${marker.x},${marker.y - 6}V${marker.y + 6}`} className="plan-snap" />)}
-        {marker && <CadOverlay aimed={hover} toScreen={toScreen} />}
+        {marker && <CadOverlay aimed={hover} toScreen={toScreen} closeAt={closesAt} />}
         {box && <SelectRegion d={box} />}
       </svg>
       {active && <LiveBox toScreen={toScreen} />}

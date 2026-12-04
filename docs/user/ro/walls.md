@@ -14,7 +14,11 @@ Cât timp unealta e activă, panoul de proprietăți arată **Element nou**: tip
 
 ![Tabul Arhitectură](shots/ribbon-architecture.webp)
 
-Dă clic unde începe peretele, apoi la fiecare colț. Peretele următor urmează mouse-ul. În timp ce desenezi, poți scrie o lungime și un unghi în căsuțele de deasupra vederii în loc să dai clic. <kbd>Enter</kbd> termină lanțul (pereții desenați rămân; următorul clic începe altul), iar <kbd>Esc</kbd> renunță la peretele în curs; un al doilea <kbd>Esc</kbd> iese din unealtă (vezi [Enter și Esc](interface.md#enter-si-esc)).
+Dă clic unde începe peretele, apoi la fiecare colț. Peretele următor urmează mouse-ul. În timp ce desenezi, poți scrie o lungime și un unghi în căsuțele de deasupra vederii în loc să dai clic. <kbd>Enter</kbd> sau clic dreapta termină lanțul (pereții desenați rămân; următorul clic începe altul), iar <kbd>Esc</kbd> renunță la peretele în curs; un al doilea <kbd>Esc</kbd> iese din unealtă (vezi [Enter și Esc](interface.md#enter-si-esc)).
+
+Clicurile se agață: lângă capătul unui perete, mijlocul lui, un colț sau o intersecție, un mic marcaj arată unde cade punctul și spune ce e (capăt, mijloc, axa peretelui…), iar clicul ia exact acel punct. Agățarea e pornită implicit: **SNAP** de sub vedere, sau <kbd>F3</kbd>, o pornește și o oprește, iar un clic dreapta pe **SNAP** alege ce agățări sunt pornite. Ca să închizi o încăpere, întoarce-te la primul punct al lanțului: după doi pereți, marcajul de acolo spune **Închide**, iar un clic pe el trage ultimul perete până în acel punct și termină lanțul; <kbd>C</kbd> face la fel de oriunde ar fi mouse-ul. Clicul dreapta termină la fel lanțul unei grinzi, al unei fundații continue sau al unei linii de separare a încăperilor și încheie o polilinie, conturul unei plăci sau o comandă de desen (cum face <kbd>Enter</kbd>).
+
+![Închiderea unei încăperi: primul punct al lanțului spune Închide](shots/wall-close.webp)
 
 ![Desenarea pereților: peretele următor urmează mouse-ul, cu lungimea și unghiul afișate](shots/wall-drawing.webp)
 

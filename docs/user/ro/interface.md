@@ -134,7 +134,7 @@ Lapin păstrează Uneltele mele pe acest calculator, pentru tine (aplicația des
 
 O singură regulă în orice vedere, pentru orice unealtă și comandă:
 
-- <kbd>Enter</kbd> **termină**: închide un contur (o placă, o încăpere, un gol în placă: trei puncte sau mai multe), termină o polilinie sau un traseu, termină un lanț (pereți, grinzi: bucățile desenate rămân), termină la alegerea elementului o unealtă care alege un element și apoi un punct și termină o comandă de desen.
+- <kbd>Enter</kbd> **termină**: închide un contur (o placă, o încăpere, un gol în placă: trei puncte sau mai multe), termină o polilinie sau un traseu, termină un lanț (pereți, grinzi: bucățile desenate rămân), termină la alegerea elementului o unealtă care alege un element și apoi un punct și termină o comandă de desen. Un clic dreapta în timp ce desenezi face la fel; fără niciun punct pus încă, deschide meniul vederii.
 - <kbd>Esc</kbd> **anulează pasul în curs**: punctele a ce nu e încă făcut pleacă, ce a făcut deja un lanț sau o comandă rămâne. Fără nimic în curs, <kbd>Esc</kbd> iese din unealtă; fără unealtă, lasă selecția.
 
 ## Catalogul de pus

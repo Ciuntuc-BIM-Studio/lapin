@@ -1607,6 +1607,51 @@ export const scenes = [
     },
   },
   {
+    // Closing a perimeter (forum topic 373, decision 1121): after two walls the chain's first point snaps with "Close", a click
+    // there draws the last wall to it and ends the chain; C does the same; a right-click ends a chain as Enter does.
+    id: 'wall-close',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.storey();
+      await t.ui({ keyPlan: false });
+      await t.wait(500);
+      await t.tool('architecture.wall');
+      const at = async (x, y) => t.planPoint(x, y);
+      const click = async (x, y) => { const [px, py] = await at(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(350); };
+      const walls = async () => (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
+      for (const [x, y] of [[0, 0], [6, 0], [6, 4], [0, 4]]) await click(x, y);
+      // Near the first point, a little off it: the marker snaps there and says Close.
+      const [fx, fy] = await at(0.05, 0.04);
+      await t.page.mouse.move(fx, fy, { steps: 8 });
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=snap-close]').count() === 1, 'the chain\'s first point says Close');
+      await t.shot('wall-close', { clip: { x: 250, y: 120, width: 1190, height: 700 } });
+      await t.page.mouse.click(fx, fy);
+      await t.until(async () => (await walls()) === 4, 'a click on Close draws the fourth wall');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=snap-close]').count() === 0, 'the chain ended: nothing to close');
+      // C closes from anywhere.
+      for (const [x, y] of [[10, 0], [14, 0], [14, 3]]) await click(x, y);
+      const [cx, cy] = await at(12, 6);
+      await t.page.mouse.move(cx, cy, { steps: 4 });
+      await t.keys('c');
+      await t.until(async () => (await walls()) === 7, 'C draws the closing wall');
+      // A right-click ends a chain, the walls drawn staying.
+      await click(0, 8);
+      await click(6, 8);
+      const [rx, ry] = await at(6, 10);
+      await t.page.mouse.move(rx, ry, { steps: 4 });
+      await t.page.mouse.click(rx, ry, { button: 'right' });
+      await t.wait(400);
+      await click(0, 12);
+      await t.wait(400);
+      t.expect((await walls()) === 8, `a right-click ends the chain: eight walls (${await walls()})`);
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'architecture.wall', 'the tool stays on');
+      await t.keys('Escape', 'Escape');
+    },
+  },
+  {
     // Enter and Esc (audit 2026-11-15): Enter ends a chain of walls (what it drew stays), Esc cancels the piece in progress, then leaves the tool.
     id: 'enter-esc',
     touches: ['architecture'],
@@ -1622,7 +1667,7 @@ export const scenes = [
       const [mx, my] = await t.planPoint(6, 4);
       await t.page.mouse.move(mx, my);
       await t.wait(400);
-      t.expect((await t.page.locator('.hud-hint').textContent())?.includes('Enter ends the chain'), 'the hint says Enter ends the chain');
+      t.expect((await t.page.locator('.hud-hint').textContent())?.includes('Enter or right-click ends the chain'), 'the hint says Enter or a right-click ends the chain');
       await t.keys('Enter');
       await click(0, 3);
       await click(6, 3);

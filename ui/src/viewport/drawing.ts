@@ -112,6 +112,12 @@ export interface DrawingDto {
   frames?: { origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number }[];
 }
 
+/**
+ * The elements the model held when a drawing was asked for (forum topic 373): an element made since (the wall just drawn) is not
+ * in it yet, and is not hidden by it; the plan's snaps take it until the next drawing comes.
+ */
+export const drawnFrom = new WeakMap<DrawingDto, ReadonlyMap<string, unknown>>();
+
 /** The drawing of a view, fetched again (debounced) after every edit, with the view's temporary hide, isolate and Reveal hidden (viewTemporary.ts). */
 export function useDrawing(viewId: string | null, enabled = true): DrawingDto | null {
   const nodes = useSession((s) => s.nodes);
@@ -121,7 +127,7 @@ export function useDrawing(viewId: string | null, enabled = true): DrawingDto | 
     if (!viewId || !enabled) { setDrawing(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}) }).then((d) => { if (live && d) setDrawing({ id: viewId, d }); });
+      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}) }).then((d) => { if (live && d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } });
     }, 120);
     return () => { live = false; clearTimeout(t); };
   }, [viewId, nodes, enabled, temp]);
