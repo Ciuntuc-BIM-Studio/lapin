@@ -286,7 +286,11 @@ function meshOf(item: RenderItem): THREE.Group {
     if (edges.length) {
       const e = new THREE.BufferGeometry();
       e.setAttribute('position', new THREE.BufferAttribute(edges, 3));
-      into.add(new THREE.LineSegments(e, EDGES));
+      const lines = new THREE.LineSegments(e, EDGES);
+      // An element's edges pick nothing (no element of their own: pickAt drops what they meet), yet every click and hover tested
+      // each segment within a few pixels (docs/plan-performance.md, S1.7). Its linework (below) is picked as before.
+      lines.raycast = NO_RAYCAST;
+      into.add(lines);
     }
   };
   add(group, item.positions, item.normals, item.indices, item.edges, item.color);
@@ -971,7 +975,7 @@ export function Viewport3D() {
         const refPlanes = s.getObjectByName('ref-planes');
         const shown = refPlanes?.visible ?? false;
         if (refPlanes) refPlanes.visible = false;
-        try { realism.render(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
+        try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
         return renderer.domElement;
       },
       // Drawn once more right before it is read: the drawing buffer is not kept between frames.
@@ -981,7 +985,7 @@ export function Viewport3D() {
           const refPlanes = s.getObjectByName('ref-planes');
           const shown = refPlanes?.visible ?? false;
           if (refPlanes) refPlanes.visible = false;
-          try { realism.render(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
+          try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
           const src = renderer.domElement;
           const scale = Math.min(1, maxWidth / Math.max(src.width, 1));
           if (scale >= 1) return src.toDataURL('image/png');
@@ -1008,6 +1012,17 @@ export function Viewport3D() {
     // A module's sun (the sun study): aimed from its direction over the model, casting shadows; none: the fixed light back.
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap; // three folded PCFSoftShadowMap into it (0.182 already fell back to it with a warning)
+    // The shadows are drawn again when what casts them may have changed, not on every frame (docs/plan-performance.md, S1.6): the
+    // sun's are fitted to the model, not to the camera, so turning round the model drew the whole scene again from the sun for
+    // nothing. Stale after any change but the camera's (invalidate), a level of detail swapped, the sun's frame fitted again, and
+    // on every frame while the rooms' lamps cast shadows (their pooled lights follow the eye). See draw().
+    renderer.shadowMap.autoUpdate = false;
+    let shadowsStale = true;
+    /** The view drawn, its shadows first drawn again when they are stale: every drawing of the scene goes through it. */
+    const drawScene = (camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, distance: number) => {
+      if (shadowsStale) { renderer.shadowMap.needsUpdate = true; shadowsStale = false; }
+      realism.render(camera, distance);
+    };
     // The ground the shadows fall on where there is no terrain: invisible but for them.
     const shadowOnly = new THREE.ShadowMaterial({ opacity: 0.28 });
     // The realistic view's ground where the model has no terrain: a dry meadow's colour, rough, taking the shadows.
@@ -1060,6 +1075,7 @@ export function Viewport3D() {
       const key = `${centre.x.toFixed(1)},${centre.y.toFixed(1)},${centre.z.toFixed(1)},${radius.toFixed(1)},${dir.join(',')}`;
       if (key === fitted) return;
       fitted = key;
+      shadowsStale = true;
       sun.target.position.copy(centre);
       sun.position.set(centre.x + dir[0] * radius * 2, centre.y + dir[1] * radius * 2, centre.z + dir[2] * radius * 2);
       const c = sun.shadow.camera;
@@ -1195,12 +1211,12 @@ export function Viewport3D() {
         if (!sets) continue;
         for (const set of sets) {
           const k = levelFor(set.errors, pixelsPerMetre(c, set.centre, set.radius), q);
-          set.levels.forEach((g, i) => { g.visible = i === k; });
+          set.levels.forEach((g, i) => { if (g.visible !== (i === k)) { g.visible = i === k; shadowsStale = true; } });
         }
       }
       if (!layer.hasCopies()) return;
       const now = performance.now();
-      if (now - lastInstanceLod >= LOD_EVERY) { lastInstanceLod = now; layer.relevel(c, q); }
+      if (now - lastInstanceLod >= LOD_EVERY) { lastInstanceLod = now; if (layer.relevel(c, q)) shadowsStale = true; }
       else if (!trailing) trailing = window.setTimeout(() => { trailing = 0; invalidate.current(); }, LOD_EVERY);
     };
     let frame = 0;
@@ -1238,6 +1254,7 @@ export function Viewport3D() {
       const shown = lightSources.filter((x) => items.current.get(x.id)?.object.visible !== false);
       for (const x of shown) items.current.get(x.id)?.object.traverse((o) => { if (o.castShadow) o.castShadow = false; });
       const c = rig.update(shown, lightProfiles, [cam.position.x, cam.position.y, cam.position.z], [controls.target.x, controls.target.y, controls.target.z]);
+      if (c.shadowed > 0) shadowsStale = true;
       roomLight.boxes(rig.pooled());
       const b = useLightBudget.getState();
       if (b.total !== c.total || b.drawn !== c.drawn || b.shadowed !== c.shadowed) useLightBudget.setState({ total: c.total, drawn: c.drawn, shadowed: c.shadowed });
@@ -1510,7 +1527,7 @@ export function Viewport3D() {
       if (options?.square && h > w) fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (h / w)) * 180) / Math.PI;
       const camShot = cameraOf({ ...shot, fov }, w / h);
       fitShadow();
-      realism.render(camShot, new THREE.Vector3(...shot.target).distanceTo(camShot.position));
+      drawScene(camShot, new THREE.Vector3(...shot.target).distanceTo(camShot.position));
       const side = options?.square ? Math.min(w, h) : 0;
       const out = document.createElement('canvas');
       out.width = side || w; out.height = side || h;
@@ -1578,7 +1595,7 @@ export function Viewport3D() {
     const draw = () => {
       relevel();
       if (veg.group.visible) {
-        veg.relevel(lodCamera());
+        if (veg.relevel(lodCamera())) shadowsStale = true;
         if (host.current) host.current.dataset.vegetation = `${veg.last.plants}/${veg.last.triangles}/${veg.last.batches}/${veg.last.levels.join(',')}`;
       }
       clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(); placeLights();
@@ -1589,7 +1606,7 @@ export function Viewport3D() {
       const tracing = useRenderMode.getState().on;
       const giWanted = !tracing && giActive(useLiveLight.getState().bounce, giBudget(useRenderProfile.getState().profile, weak), rig.last.drawn);
       const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce);
-      if (!traceFrame()) realism.render(cam, controls.target.distanceTo(cam.position));
+      if (!traceFrame()) drawScene(cam, controls.target.distanceTo(cam.position));
       if (host.current) {
         host.current.dataset.cloudPoints = String(clouds.drawn());
         host.current.dataset.splats = String(splats.drawn());
@@ -1601,10 +1618,15 @@ export function Viewport3D() {
       }
       if (baking || giBaking) invalidate.current();
     };
-    invalidate.current = () => {
+    const schedule = () => {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
     };
-    controls.addEventListener('change', invalidate.current);
+    // Anything drawn again but the camera's own move may change what casts a shadow.
+    invalidate.current = () => {
+      shadowsStale = true;
+      schedule();
+    };
+    controls.addEventListener('change', schedule);
     controls.addEventListener('change', publish);
     // A material's image arrives after its mesh: draw again then.
     const unlisten = whenImagesLoad(() => invalidate.current());
@@ -2554,10 +2576,48 @@ export function Viewport3D() {
   }, [render, vegOn, visualStyle]);
   // Fog: the model fades into the background with distance (a display rule for linked context, big sites).
   useEffect(() => { const s = scene.current; if (s) s.fog = fog ? new THREE.FogExp2(CLEAR[theme], 0.012) : null; }, [fog, theme]);
+  /** What the last full pass drew with (the effect below): a change of the selection alone is drawn from it. */
+  const lastStyle = useRef<{ deps: unknown[]; shown: Set<string>; selected: readonly string[]; seen: Record<string, Look | undefined> } | null>(null);
   useEffect(() => {
     const s = scene.current;
     if (!s) return;
     const live = items.current;
+    const deps: unknown[] = [render, meshes, layers, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion];
+    const last = lastStyle.current;
+    // The selection changed and nothing else (docs/plan-performance.md, S1.8): only the elements it took or let go lit again, their
+    // looks, styles and visibility as the last pass left them (a highlight is the emissive, a look the colour and opacity: apart).
+    // Not under X-ray, where every element's look depends on the selection.
+    if (last && visualStyle !== 'xray' && deps.every((d, i) => Object.is(d, last.deps[i]))) {
+      const shown = shownSelection(selected);
+      const changed = new Set<string>();
+      for (const id of shown) if (!last.shown.has(id)) changed.add(id);
+      for (const id of last.shown) if (!shown.has(id)) changed.add(id);
+      for (const id of changed) {
+        const object = live.get(id)?.object;
+        if (object) highlight(object, shown.has(id));
+        const cap = caps.current.get(id);
+        if (cap) highlight(cap, shown.has(id));
+      }
+      // A part selected on its own: its owner lit again as a whole, then the parts selected now.
+      const owners = new Set<string>();
+      for (const id of [...last.selected, ...selected]) { const hash = id.indexOf('#'); if (hash > 0) owners.add(id.slice(0, hash)); }
+      for (const ownerId of owners) {
+        const owner = live.get(ownerId);
+        if (!owner) continue;
+        highlight(owner.object, shown.has(ownerId));
+        for (const id of selected) {
+          if (!id.startsWith(`${ownerId}#`)) continue;
+          const tag = id.slice(ownerId.length + 1);
+          owner.object.traverse((c) => { if (typeof c.userData.part === 'string' && partSelected(c.userData.part as string, tag)) highlight(c, true); });
+        }
+      }
+      vegetation.current?.restyle([...live].filter(([id, e]) => vegetation.current?.has(id) && !e.object.visible).map(([id]) => id), [...shown], selectionColour());
+      instances.current?.restyle(last.seen, [...shown], visualStyle, layers);
+      lastStyle.current = { ...last, shown, selected };
+      traceDirty.current();
+      invalidate.current();
+      return;
+    }
     for (const [id, entry] of live) {
       const now = render.get(id);
       if (now && !now.instance && shownIn(fineShown(now, fineBodies.on), layers) === entry.item) continue;
@@ -2619,6 +2679,7 @@ export function Viewport3D() {
     boxDirty.current();
     traceDirty.current();
     invalidate.current();
+    lastStyle.current = { deps, shown, selected, seen };
   }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion]);
   // The rooms' reflection probes again when the model or its looks change, not the selection (docs/plan-render.md, S3).
   useEffect(() => { probesDirty.current(); }, [render, meshes, layers, expansion, looks, visualStyle, capsShown, drafts3d, fineBodies.on, fineBodies.version]);
