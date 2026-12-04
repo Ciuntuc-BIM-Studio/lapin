@@ -39,7 +39,7 @@ export function ifcTree(s: ModelState): TreeStorey[] {
   const fills = new Set<string>();
   for (const r of s.relations.values()) {
     if (r.class === 'IfcRelDefinesByType') { const t = s.nodes.get(r.relating); if (t) for (const id of r.related) typeOfId.set(id, t); }
-    else if (r.class === 'IfcRelVoidsElement') openingsOf.set(r.relating, [...(openingsOf.get(r.relating) ?? []), ...r.related]);
+    else if (r.class === 'IfcRelVoidsElement') { const list = openingsOf.get(r.relating); if (list) list.push(...r.related); else openingsOf.set(r.relating, [...r.related]); }
     else if (r.class === 'IfcRelFillsElement') for (const id of r.related) { fillOf.set(r.relating, id); fills.add(id); }
   }
   const levels = storeys(s).slice().reverse();
@@ -47,7 +47,8 @@ export function ifcTree(s: ModelState): TreeStorey[] {
   for (const n of s.nodes.values()) {
     if (!isElement(n) || fills.has(n.id)) continue; // a door or window hangs under its wall's opening
     const key = n.parentId && s.nodes.get(n.parentId)?.type === 'IfcBuildingStorey' ? n.parentId : null;
-    byStorey.set(key, [...(byStorey.get(key) ?? []), n]);
+    const list = byStorey.get(key);
+    if (list) list.push(n); else byStorey.set(key, [n]);
   }
   const element = (n: NodeDto): TreeElement => ({
     node: n,
@@ -56,7 +57,8 @@ export function ifcTree(s: ModelState): TreeStorey[] {
   });
   const classesOf = (list: NodeDto[]): TreeClass[] => {
     const byClass = new Map<string, NodeDto[]>();
-    for (const n of list) byClass.set(n.type, [...(byClass.get(n.type) ?? []), n]);
+    // Each list grown in place: a copy per element made a storey of 100,000 elements quadratic (docs/plan-performance.md, S1.9).
+    for (const n of list) { const of = byClass.get(n.type); if (of) of.push(n); else byClass.set(n.type, [n]); }
     return [...byClass.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([cls, ns]) => {
       const byType = new Map<string, { node: NodeDto | null; name: string; elements: NodeDto[] }>();
       for (const n of ns) {

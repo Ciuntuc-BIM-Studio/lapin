@@ -7,9 +7,10 @@
  * browsed by what you draw on.
  */
 
+import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
 import { openProfile } from '../modules/civil/profileStore';
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Box, Camera, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListPlus, Frame, Layers, Map as MapIcon, Plus, ScanSearch, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, useSession } from '../engine/session';
@@ -51,6 +52,16 @@ function cameraNow(): Record<string, unknown> {
 
 const made = (r: unknown): string | null => (r as { id?: string } | null)?.id ?? null;
 
+/**
+ * A component written in the browser's render (it reads the render's state) that keeps one identity across renders, its latest body
+ * called: made anew each render, React took every row down and built it again on every change of the model (docs/plan-performance.md, S1.9).
+ */
+function useStable<P>(render: (p: P) => ReactNode): (p: P) => ReactNode {
+  const latest = useRef(render);
+  latest.current = render;
+  return useMemo(() => function Stable(p: P) { return latest.current(p); }, []);
+}
+
 /** `show`: a folded browser opened over the view on one of its parts (the rail's icons): the project, its levels alone, or the IFC tree. */
 export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' } = {}) {
   useStandards((s) => s.units);
@@ -58,7 +69,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   useUi((s) => s.storeyId);
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
-  const ui = useUi();
+  // The fields it shows, not the whole store: any change of it (the pointer's tool, a dialog's field) drew it again (docs/plan-performance.md, S1.9).
+  const ui = useUi(useShallow((s) => ({ planViewId: s.planViewId, drawingViewId: s.drawingViewId, view3dId: s.view3dId, sheetId: s.sheetId, scheduleId: s.scheduleId, dialog: s.dialog })));
   const levels = storeys({ nodes, relations }).slice().reverse();
   const active = activeStorey();
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
@@ -198,7 +210,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       { label: 'Show this level and below in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'below') },
     ]);
   };
-  const Row = ({ item, on, open, children }: { item: BrowserItem; on: boolean; open: () => void; children?: React.ReactNode }) => (
+  const Row = useStable(({ item, on, open, children }: { item: BrowserItem; on: boolean; open: () => void; children?: React.ReactNode }) => (
     // The drag handle is the row, not the button: Firefox does not start a drag from a <button> (forum topic 206).
     <span className={`tree-row${found === item.id ? ' found' : ''}`} data-browser-row={item.id}
       {...(SHEETABLE.has(item.kind) ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(VIEW_DRAG, item.id); e.dataTransfer.effectAllowed = 'copy'; }, title: 'Drag onto an open sheet to place it there' } : {})}>
@@ -211,15 +223,15 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       {children}
       {item.node && <button type="button" className="icon mini" title={item.kind === 'sheet' ? 'Delete the sheet' : item.kind === 'schedule' ? 'Delete the schedule' : 'Delete the view'} onClick={() => remove(item.id)}><Trash2 size={13} /></button>}
     </span>
-  );
-  const Dup = ({ item }: { item: BrowserItem }) => (
+  ));
+  const Dup = useStable(({ item }: { item: BrowserItem }) => (
     <>
       <button type="button" className="icon mini" title="Duplicate the view (its settings)" onClick={() => duplicateView(item, false)}><Copy size={13} /></button>
       {item.kind !== '3d' && <button type="button" className="icon mini" title="Duplicate with detailing (dimensions, texts, line edits)" onClick={() => duplicateView(item, true)}><CopyPlus size={13} /></button>}
     </>
-  );
+  ));
 
-  const Kind = ({ id, icon, label, list, plus, children }: { id: string; icon: React.ReactNode; label: string; list: BrowserItem[]; plus?: React.ReactNode; children: (item: BrowserItem) => React.ReactNode }) => {
+  const Kind = useStable(({ id, icon, label, list, plus, children }: { id: string; icon: React.ReactNode; label: string; list: BrowserItem[]; plus?: React.ReactNode; children: (item: BrowserItem) => React.ReactNode }) => {
     const closed = collapsed.has(id);
     return (
       <div className="tree-group">
@@ -230,9 +242,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         {!closed && list.map((item) => <span key={item.id}>{children(item)}</span>)}
       </div>
     );
-  };
+  });
 
-  const SetGroup = ({ set, list }: { set: BrowserSet | null; list: BrowserItem[] }) => {
+  const SetGroup = useStable(({ set, list }: { set: BrowserSet | null; list: BrowserItem[] }) => {
     const id = set?.id ?? 'other';
     const closed = collapsed.has('set:' + id);
     const discipline = disciplineOf(set);
@@ -312,7 +324,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         </>}
       </div>
     );
-  };
+  });
 
   return (
     <nav ref={navRef} className="panel browser" aria-label="Project browser">

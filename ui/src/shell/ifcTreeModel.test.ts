@@ -45,4 +45,21 @@ describe('the IFC tree', () => {
     expect(shapeOf(nodes.get('w2')!)).toEqual([]);
     expect(ownParameters(nodes.get('w2')!)).toEqual([['height', '3']]);
   });
+
+  it('builds a storey of 100,000 elements in linear time, each list in order (docs/plan-performance.md, S1.9)', () => {
+    const big = new Map<string, NodeDto>([['s', node('s', 'IfcBuildingStorey', 'Ground', 'b', { elevation: 0 })]]);
+    for (let i = 0; i < 100_000; i++) big.set(`e${i}`, node(`e${i}`, i % 2 ? 'IfcWall' : 'IfcColumn', `E${String(i).padStart(6, '0')}`, 's'));
+    big.set('o1', node('o1', 'IfcOpeningElement', 'O1')); big.set('o2', node('o2', 'IfcOpeningElement', 'O2')); big.set('o3', node('o3', 'IfcOpeningElement', 'O3'));
+    // One wall voided by two relationships: its openings in the order they come.
+    const rels = new Map<string, RelationDto>([['v1', rel('v1', 'IfcRelVoidsElement', 'e1', ['o2'])], ['v2', rel('v2', 'IfcRelVoidsElement', 'e1', ['o1', 'o3'])]]);
+    const t0 = performance.now();
+    const t = ifcTree({ nodes: big, relations: rels });
+    const ms = performance.now() - t0;
+    expect(t[0].count).toBe(100_000);
+    expect(t[0].classes.map((c) => [c.cls, c.count])).toEqual([['IfcColumn', 50_000], ['IfcWall', 50_000]]);
+    expect(t[0].classes[1].types[0].elements[0].node.id).toBe('e1');
+    expect(t[0].classes[1].types[0].elements[0].openings.map((o) => o.opening.id)).toEqual(['o2', 'o1', 'o3']);
+    // Quadratic, it took tens of seconds; linear, well under one (a loaded machine given room).
+    expect(ms).toBeLessThan(5000);
+  });
 });

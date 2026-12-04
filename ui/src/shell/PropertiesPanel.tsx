@@ -5,6 +5,7 @@
  * command (element.rename, element.update, or the module's own).
  */
 
+import { useShallow } from 'zustand/react/shallow';
 import { useScope } from '../platform/scope';
 import { ColourField } from './ColourField';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -262,7 +263,9 @@ function SelectionPanel({ selection }: { selection: string | null }) {
  * plan without a view of its own draws with the defaults, and offers to make one.
  */
 function FrontViewPanel() {
-  const ui = useUi();
+  // The fields it shows, not the whole store: any change of it (the pointer's tool, a dialog's field) drew it again (docs/plan-performance.md, S1.9).
+  // The active storey (activeStorey reads it) among them.
+  const ui = useUi(useShallow((s) => ({ view: s.view, planViewId: s.planViewId, drawingViewId: s.drawingViewId, sheetId: s.sheetId, view3dId: s.view3dId, storeyId: s.storeyId })));
   const nodes = useSession((s) => s.nodes);
   const storey = activeStorey();
   const id = ui.view === 'plan' ? (storey ? ownPlanOf(nodes, storey.id, ui.planViewId) : null)
