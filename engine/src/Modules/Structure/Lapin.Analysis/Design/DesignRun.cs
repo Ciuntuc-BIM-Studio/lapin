@@ -102,6 +102,11 @@ public sealed class DesignRun
         Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         var project = DesignSettings.Project(m);
         var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
+        // A project keeps the profile it named even when the pack in use no longer lists it (it switched packs, or the profile was
+        // removed): the checks then take the recommended values, which changes the reinforcement, so the run says so.
+        if (project?[ConcreteNdp.Key] is JsonValue nv && nv.TryGetValue<string>(out var named) && named.Trim() is { Length: > 0 } stored
+            && !ConcreteNdp.NamesFor(m).Contains(stored, StringComparer.Ordinal))
+            Notes.Add($"The project names the concrete NDP profile „{stored}”, which the rules in use do not list: the recommended values are taken.");
         if (ndp.Name != ConcreteNdp.RecommendedName)
             Notes.Add($"The concrete checks take the „{ndp.Label}” NDP profile (analysis.setDesign {ConcreteNdp.Key}).");
         Run.SnowDuration = DesignSettings.Choice(project, "snowDuration", DesignSettings.SnowDurations);

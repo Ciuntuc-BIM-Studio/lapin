@@ -54,6 +54,8 @@ export interface DesignOptionsDto {
   bucklingLengths?: string[];
   /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
   concreteNdp?: string[];
+  /** The profile a project takes when it names none (the engine's own values); the list's empty choice says so. */
+  concreteNdpFallback?: string;
 }
 
 // ── The buckling lengths (k·L or from αcr) ──
@@ -83,6 +85,11 @@ export const lengthsTitle = (l: LengthsDto): string => `${lengthAxisText('y-y', 
 /** A practice's verdict as the checklist words it. */
 export function practiceVerdict(ok: boolean): 'Pass' | 'Fail' {
   return ok ? 'Pass' : 'Fail';
+}
+
+/** The practices of the elements the filters leave shown: a practice of a bar the material or storey filter hides is hidden too. */
+export function practicesFor(rows: BestPracticeDto[], shown: Set<string>): BestPracticeDto[] {
+  return rows.filter((r) => shown.has(r.elementId));
 }
 
 /** A practice's value against its limit, three decimals: "0.972 ≤ 0.950". */

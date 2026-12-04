@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
+  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -157,5 +157,14 @@ describe('the project best practices (docs/plan-fem.md §12.12)', () => {
     expect(practiceText({ value: 0.9724, limit: 0.95 })).toBe('0.972 ≤ 0.950');
     expect(practiceVerdict(true)).toBe('Pass');
     expect(practiceVerdict(false)).toBe('Fail');
+  });
+  it('follows the material and storey filters: a practice of a bar they hide is hidden with it', () => {
+    const rows = [
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', elementId: 'beam-1', elementName: 'B30x50', value: 0.997, limit: 0.95, ok: false },
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', elementId: 'beam-2', elementName: 'B30x50', value: 0.95, limit: 0.95, ok: true },
+    ];
+    expect(practicesFor(rows, new Set(['beam-1', 'beam-2']))).toEqual(rows);
+    expect(practicesFor(rows, new Set(['beam-1']))).toEqual([rows[0]]);
+    expect(practicesFor(rows, new Set())).toEqual([]);
   });
 });

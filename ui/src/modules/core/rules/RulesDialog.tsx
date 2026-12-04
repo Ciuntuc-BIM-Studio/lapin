@@ -7,7 +7,7 @@
  */
 
 import { backdropClose } from '../../../shell/Dialog';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Check, Copy, FileDown, FileUp, ListChecks, Plus, Stamp, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
@@ -24,7 +24,7 @@ import {
 import { AccessibilityEditor, ClimateEditor } from './ClimateAccessEditors';
 import type { AccessibilitySection, ClimateSection } from './rulesModel';
 import {
-  BEST_PRACTICE_METRICS, BUILTIN_SETS, NDP_LEVER_ARM, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
+  BEST_PRACTICE_METRICS, BUILTIN_SETS, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
   setNdpProfile, addStairSet, addStep, bestPracticeItems, bestPracticeProblem,
   diametersText, findingsByModule, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
@@ -147,8 +147,8 @@ export function RulesDialog() {
             {section === 'loads' && pack.sections.loads && <LoadsEditor values={pack.sections.loads as unknown as LoadsSection} readOnly={readOnly} onChange={(v) => void update('loads', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'climate' && pack.sections.climate && <ClimateEditor values={pack.sections.climate as unknown as ClimateSection} readOnly={readOnly} onChange={(v) => void update('climate', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
-            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? { items: [] }} readOnly={readOnly} onChange={(v) => void update('bestPractices', v)} setProblem={setProblem} />}
-            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? { profiles: [] }} readOnly={readOnly} onChange={(v) => void update('concreteNdps', v)} setProblem={setProblem} />}
+            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? { items: [] }} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} />}
+            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? { profiles: [] }} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>
         </div>
@@ -186,6 +186,31 @@ function FindingsList({ f }: { f: { pack: string; findings: Finding[] } }) {
   );
 }
 
+/**
+ * A field that keeps what is typed and sends it on blur or Enter (docs/plan-fem.md §12.13). A rules edit reaches the pack a round
+ * trip later, so sending each keystroke would show "0" for the "0.95" on its way in and be refused, and an edit sent from the
+ * props as they then stood would carry the other fields' older values.
+ */
+function Draft({ value, onCommit, disabled, numeric, className, style, placeholder, testid }: {
+  value: string; onCommit: (text: string) => void; disabled?: boolean; numeric?: boolean;
+  className?: string; style?: CSSProperties; placeholder?: string; testid: string;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? value;
+  const commit = () => { const t = text; setText(null); if (t !== null && t !== value) onCommit(t); };
+  return (
+    <input
+      {...(numeric ? { type: 'number', step: 0.01 } : {})}
+      className={className} style={style} placeholder={placeholder} disabled={disabled}
+      data-testid={testid} value={shown}
+      onFocus={() => setText(value)}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); else if (e.key === 'Escape') setText(null); }}
+    />
+  );
+}
+
 // ─── Concrete NDP profiles ──────────────────────────────────────────────────
 
 /**
@@ -193,14 +218,20 @@ function FindingsList({ f }: { f: { pack: string; findings: Finding[] } }) {
  * project's `concreteNdp` takes, a label and the lever arm cap (the rest of the values, such as CRd,c or γc, go in the
  * `.lapinrules` file or through `rules.update`). A profile with no cap uses the block's own arm.
  */
-function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void; setProblem: (p: string | null) => void }) {
+function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void | Promise<void>; setProblem: (p: string | null) => void }) {
   const profiles = ndpProfiles(values);
+  // One edit at a time: a rules update replaces the section whole, so a second edit built from the list as it stood before the first
+  // came back would put the first one's field back to what it was (the lock lifts when the refreshed pack is in hand).
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setBusy(false); }, [values]);
   const put = (at: number, patch: { name?: string; label?: string; values?: { leverArmMax?: number | null } }) => {
     const next = setNdpProfile(values, at, patch);
     setProblem(ndpProblem(next));
-    onChange(next);
+    setBusy(true);
+    void Promise.resolve(onChange(next)).finally(() => setBusy(false));
   };
   const cap = (p: { values?: { leverArmMax?: number | null } }) => p.values?.leverArmMax;
+  const held = readOnly || busy;
   return (
     <div data-testid="rules-ndps">
       <p className="muted small">A nation&apos;s annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in <b>Design values</b> (<code>concreteNdp</code>). A value left out is the recommended one&apos;s; every value is the pack writer&apos;s, indicative.</p>
@@ -211,18 +242,18 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
           <tbody>
             {profiles.map((p, i) => (
               <tr key={i} data-ndp={p.name}>
-                <td><input value={p.name} disabled={readOnly} style={{ width: 110 }} data-testid={`rule-ndp-name-${i}`} onChange={(e) => put(i, { name: e.target.value })} /></td>
-                <td><input value={p.label ?? ''} disabled={readOnly} style={{ width: 220 }} placeholder="Spain (Código Estructural)" data-testid={`rule-ndp-label-${i}`} onChange={(e) => put(i, { label: e.target.value })} /></td>
-                <td><input className="num" type="number" step="0.01" min={NDP_LEVER_ARM.min} max={NDP_LEVER_ARM.max} disabled={readOnly} style={{ width: 84 }}
-                  value={cap(p) ?? ''} placeholder="none" data-testid={`rule-ndp-cap-${i}`}
-                  onChange={(e) => put(i, { values: { ...p.values, leverArmMax: e.target.value === '' ? null : Number(e.target.value) } })} /></td>
-                <td>{!readOnly && <button type="button" className="btn" title="Remove it" data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); onChange(next); }}><Trash2 size={13} /></button>}</td>
+                <td><Draft value={p.name} disabled={held} style={{ width: 110 }} testid={`rule-ndp-name-${i}`} onCommit={(t) => put(i, { name: t })} /></td>
+                <td><Draft value={p.label ?? ''} disabled={held} style={{ width: 220 }} placeholder="Spain (Código Estructural)" testid={`rule-ndp-label-${i}`} onCommit={(t) => put(i, { label: t })} /></td>
+                <td><Draft numeric className="num" disabled={held} style={{ width: 84 }} placeholder="none" testid={`rule-ndp-cap-${i}`}
+                  value={cap(p) == null ? '' : String(cap(p))}
+                  onCommit={(t) => put(i, { values: { ...p.values, leverArmMax: t.trim() === '' ? null : Number(t) } })} /></td>
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); void onChange(next); }}><Trash2 size={13} /></button>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {!readOnly && profiles.length < 20 && <button type="button" className="btn" data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); onChange(next); }}><Plus size={13} />Add a profile</button>}
+      {!readOnly && profiles.length < 20 && <button type="button" className="btn" disabled={busy} data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); void onChange(next); }}><Plus size={13} />Add a profile</button>}
       <p className="muted small">The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table&apos;s K, γc, γs, αcc) go in the pack&apos;s file or through <code>rules.update</code>.</p>
     </div>
   );
@@ -235,12 +266,16 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
  * and who asks for it. Advisory data: the checks report pass or fail and change nothing. Lapin's pack lists none, so this table
  * starts empty.
  */
-function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void; setProblem: (p: string | null) => void }) {
+function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void | Promise<void>; setProblem: (p: string | null) => void }) {
   const items = bestPracticeItems(values);
+  // As the NDP editor: one edit at a time, since a rules update replaces the section whole.
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setBusy(false); }, [values]);
   const put = (key: string, patch: { limit?: number; source?: string }) => {
     const next = setBestPractice(values, key, patch);
     setProblem(bestPracticeProblem(next));
-    onChange(next);
+    setBusy(true);
+    void Promise.resolve(onChange(next)).finally(() => setBusy(false));
   };
   const add = () => { const next = addBestPractice(values); setProblem(bestPracticeProblem(next)); onChange(next); };
   const remove = (key: string) => { const next = removeBestPractice(values, key); setProblem(null); onChange(next); };
@@ -257,18 +292,18 @@ function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { value
               return (
                 <tr key={i.key} data-best-practice={i.key}>
                   <td data-no-i18n>{m?.label ?? i.key}</td>
-                  <td><input className="num" type="number" step="0.01" min={m?.min} max={m?.max} value={i.limit} disabled={readOnly} style={{ width: 84 }}
-                    data-testid={`rule-best-practice-limit-${i.key}`} onChange={(e) => put(i.key, { limit: Number(e.target.value) })} /></td>
-                  <td><input value={i.source ?? ''} placeholder="Office rule" disabled={readOnly} style={{ width: 180 }}
-                    data-testid={`rule-best-practice-source-${i.key}`} onChange={(e) => put(i.key, { source: e.target.value })} /></td>
-                  <td>{!readOnly && <button type="button" className="btn" title="Remove it" data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
+                  <td><Draft numeric className="num" value={String(i.limit)} disabled={readOnly || busy} style={{ width: 84 }}
+                    testid={`rule-best-practice-limit-${i.key}`} onCommit={(t) => put(i.key, { limit: Number(t) })} /></td>
+                  <td><Draft value={i.source ?? ''} placeholder="Office rule" disabled={readOnly || busy} style={{ width: 180 }}
+                    testid={`rule-best-practice-source-${i.key}`} onCommit={(t) => put(i.key, { source: t })} /></td>
+                  <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       )}
-      {!readOnly && items.length < BEST_PRACTICE_METRICS.length && <button type="button" className="btn" data-field="rule-best-practice-add" onClick={add}><Plus size={13} />Add a best practice</button>}
+      {!readOnly && items.length < BEST_PRACTICE_METRICS.length && <button type="button" className="btn" disabled={busy} data-field="rule-best-practice-add" onClick={add}><Plus size={13} />Add a best practice</button>}
       <p className="muted small">Every value is the pack writer&apos;s, indicative: check it against the practice in force.</p>
     </div>
   );

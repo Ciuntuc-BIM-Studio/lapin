@@ -197,6 +197,8 @@ describe('concrete NDP profiles (docs/plan-fem.md §12.13)', () => {
     expect(ndpProblem(setNdpProfile(one, 0, { name: '' }))).toContain('needs a name');
     expect(ndpProblem(setNdpProfile(one, 0, { name: 'recommended' }))).toContain("Lapin's own");
     expect(ndpProblem(setNdpProfile(one, 0, { name: 'x'.repeat(41) }))).toContain('at most 40');
+    // A name with spaces round it is the same name: the next free one is office 2, not a duplicate office.
+    expect(ndpProfiles(addNdpProfile({ profiles: [{ name: 'office ', values: {} }] })).map((p) => p.name)).toEqual(['office ', 'office 2']);
     expect(ndpProblem(setNdpProfile(one, 0, { values: { leverArmMax: 1.2 } }))).toContain('between 0.5 and 1');
     expect(ndpProblem({ profiles: [{ name: 'es' }, { name: 'ES' }] })).toContain('used twice');
   });

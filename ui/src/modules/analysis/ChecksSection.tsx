@@ -7,7 +7,7 @@ import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
   filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
-  practiceText, practiceVerdict, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
+  practiceText, practiceVerdict, practicesFor, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
   type BestPracticeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
 } from './checks';
 import { useAnalysis } from './hooks';
@@ -43,6 +43,9 @@ export function ChecksSection() {
   const shownMembers = filterRows(members, material, storey);
   const shownSlabs = filterRows(slabs, material, storey);
   const sum = summary(shownMembers);
+  // The practice table follows the filters above it: a practice of a bar they hide is hidden with it.
+  const shownIds = useMemo(() => new Set([...shownMembers.map((r) => r.sourceId), ...shownSlabs.map((r) => r.sourceId)]), [shownMembers, shownSlabs]);
+  const shownPractices = useMemo(() => practicesFor(checks?.bestPractices ?? [], shownIds), [checks, shownIds]);
 
   if (!run?.ok) return null;
   return (
@@ -98,7 +101,7 @@ export function ChecksSection() {
           ) : <p className="muted small">No bar is checked here: steel, concrete and timber bars with a section and a material are.</p>}
           {shownSlabs.length > 0 && <Surfaces rows={shownSlabs} />}
           <MasonryWalls storey={storey} />
-          <BestPractices rules={checks.bestPracticeRules ?? 0} rows={checks.bestPractices ?? []} />
+          <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} />
           {checks.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
         </>
       )}
@@ -138,13 +141,15 @@ function Surfaces({ rows }: { rows: SurfaceRow[] }) {
  * from, pass or fail. Advisory only: they never change the design or the utilisation above, and a project that lists none sees
  * nothing here.
  */
-function BestPractices({ rules, rows }: { rules: number; rows: BestPracticeDto[] }) {
+function BestPractices({ rules, rows, total }: { rules: number; rows: BestPracticeDto[]; total: number }) {
   if (rules === 0) return null;
   return (
     <div data-testid="checks-best-practices-block">
       <span className="eyebrow">Project best practices</span>
       {rows.length === 0
-        ? <p className="muted small" data-testid="checks-best-practices-empty">The project lists {rules === 1 ? 'a best practice' : `${rules} best practices`}, and no element here gives the value it reads.</p>
+        ? <p className="muted small" data-testid="checks-best-practices-empty">{total > 0
+          ? 'The filters above hide every element these practices read.'
+          : <>The project lists {rules === 1 ? 'a best practice' : `${rules} best practices`}, and no element here gives the value it reads.</>}</p>
         : (
           <div className="seismic-scroll">
             <table className="standards-table" data-testid="checks-best-practices">
@@ -269,7 +274,7 @@ function DesignValues() {
         <label className="row small" title="EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)">
           <span>Concrete NDPs</span>
           <select aria-label="Concrete NDP profile" data-testid="design-concreteNdp" value={(own.concreteNdp as string | undefined) ?? ''} onChange={(e) => set('concreteNdp', e.target.value === '' ? null : e.target.value)}>
-            <option value="">Default ({o.defaults.concreteNdp})</option>
+            <option value="">Default ({o.concreteNdpFallback ?? o.defaults.concreteNdp})</option>
             {(o.concreteNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
           </select>
         </label>

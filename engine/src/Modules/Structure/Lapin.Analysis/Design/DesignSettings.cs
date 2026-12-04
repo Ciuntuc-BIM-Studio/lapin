@@ -159,6 +159,8 @@ public static class DesignSettings
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
             [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
+            // The profile a project takes when it names none (the checks' own values): the list's empty choice says so.
+            ["concreteNdpFallback"] = ConcreteNdp.RecommendedName,
         };
     }
 }

@@ -71,7 +71,8 @@ public sealed class NdpRuleSection : IRuleSection
         foreach (var n in given)
         {
             if (n is not JsonObject r) throw new CommandException("A concrete NDP profile is {name, label, values}.");
-            var name = (string?)r["name"] is { } nm && nm.Trim() is { Length: > 0 and <= MaxName } nt ? nt : throw new CommandException($"A profile's name is 1 to {MaxName} characters.");
+            var name = r["name"] is JsonValue nv && nv.TryGetValue<string>(out var nm) && nm.Trim() is { Length: > 0 and <= MaxName } nt
+                ? nt : throw new CommandException($"A profile's name is 1 to {MaxName} characters.");
             if (string.Equals(name, ConcreteNdp.RecommendedName, StringComparison.OrdinalIgnoreCase))
                 throw new CommandException($"„{ConcreteNdp.RecommendedName}” is Lapin's own profile and stays as it is: give the profile another name.");
             if (!seen.Add(name)) throw new CommandException($"The profile „{name}” is listed twice.");
@@ -88,6 +89,10 @@ public sealed class NdpRuleSection : IRuleSection
                     values[key] = RulePacks.Num(v, new JsonObject(), key, spec.Min, spec.Max, $"{name}: {spec.What}");
                 }
             }
+            // cot θ's bounds are each right but the pair can be wrong (2.0 as the least and 1.5 as the largest): no strut angle is
+            // left to take, so the pair is refused here rather than silently read as the largest.
+            if (Json.Number(values["cotThetaMin"]) is { } min && Json.Number(values["cotThetaMax"]) is { } max && min > max)
+                throw new CommandException($"{name}: the least cot θ ({min}) is above the largest ({max}).");
             var item = new JsonObject { ["name"] = name, ["values"] = values };
             if (label != null) item["label"] = label;
             profiles.Add((JsonNode)item);
@@ -104,11 +109,22 @@ public sealed class NdpRuleSection : IRuleSection
 
     static readonly ConditionalWeakTable<JsonObject, IReadOnlyList<ConcreteNdp>> Cache = new();
 
-    /// <summary>The NDP profiles of the project's pack (none for Lapin's, or for a section that does not read; a wrong one throws).</summary>
+    /// <summary>
+    /// The NDP profiles of the project's pack (none for Lapin's, or for a section that does not read). A section a command wrote is
+    /// checked before it is stored, but one a project file carries can be wrong: it then reads as no profile of its own, because a
+    /// wrong row of a rule pack must not fail the checks a project is reading them for (<see cref="DesignRun"/> says which name it
+    /// could not take).
+    /// </summary>
     public static IReadOnlyList<ConcreteNdp> Profiles(IModelView m)
     {
         if (RulePacks.RawSection(m, SectionKey) is not { } raw) return [];
-        return Cache.GetValue(raw, r => Read(Instance.Check(r)));
+        return Cache.GetValue(raw, r => Stored(r));
+    }
+
+    static IReadOnlyList<ConcreteNdp> Stored(JsonObject raw)
+    {
+        try { return Read(Instance.Check(raw)); }
+        catch (CommandException) { return []; }
     }
 
     static IReadOnlyList<ConcreteNdp> Read(JsonObject section) =>

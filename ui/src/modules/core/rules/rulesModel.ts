@@ -440,7 +440,8 @@ export function ndpProfiles(section: Section): NdpProfileItem[] {
 export function addNdpProfile(section: Section): Section {
   const profiles = ndpProfiles(section);
   if (profiles.length >= 20) return section;
-  const taken = new Set(profiles.map((p) => p.name.toLowerCase()));
+  // Trimmed like the check reads them, so "office " in a pack's file makes the new one "office 2" rather than a duplicate.
+  const taken = new Set(profiles.map((p) => p.name.trim().toLowerCase()));
   let name = 'office';
   for (let i = 2; taken.has(name); i++) name = `office ${i}`;
   return { ...section, profiles: [...profiles, { name, label: '', values: {} }] };

@@ -109,6 +109,57 @@ public class NdpRuleSectionTests
         }));
     }
 
+    [Fact]
+    public void A_value_that_is_not_text_and_a_pair_of_angles_the_wrong_way_round_are_refused_with_why()
+    {
+        var s = NdpRuleSection.Instance;
+        JsonObject One(JsonObject profile) => Profiles(profile);
+        // A number where the name goes: refused as a rule pack's row is, never as an unhandled conversion (the pack's load keeps a
+        // good pack when a command refuses it, so the refusal must be the one it catches).
+        var e = Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = 7 })));
+        Assert.Contains("1 to 40 characters", e.Message);
+        // Each bound is right but the pair is not: no strut angle is left to take.
+        var pair = Assert.Throws<CommandException>(() => s.Check(One(new JsonObject
+        {
+            ["name"] = "es", ["values"] = new JsonObject { ["cotThetaMin"] = 2.0, ["cotThetaMax"] = 1.5 },
+        })));
+        Assert.Contains("the least cot θ (2) is above the largest (1.5)", pair.Message);
+        // The right way round is read as given.
+        var ok = s.Check(One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["cotThetaMin"] = 1.0, ["cotThetaMax"] = 2.5 } }));
+        Assert.Equal(1.0, (double)ok["profiles"]![0]!["values"]!["cotThetaMin"]!, 9);
+    }
+
+    [Fact]
+    public void A_profile_written_by_hand_that_does_not_read_leaves_the_checks_working_and_the_run_says_which_name_it_could_not_take()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["leverArmMax"] = 0.95 } }),
+        });
+        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "es" });
+        // The pack's file edited by hand: a profile without a name. No command would store it, but a project may carry it.
+        f.Session.Edit("by hand", e =>
+        {
+            var p = e.Model.Get(pack)!;
+            var a = p.CloneAttrs();
+            a["def"] = new JsonObject { ["concreteNdps"] = new JsonObject { ["profiles"] = new JsonArray(new JsonObject { ["values"] = new JsonObject { ["leverArmMax"] = 0.95 } }) } };
+            e.Replace(p.With(attrs: a));
+        });
+        // The names are the code's again, and the queries answer instead of failing.
+        Assert.Equal(ConcreteNdp.Names, ConcreteNdp.NamesFor(f.Session.Reader.Model));
+        var options = f.Session.Query("analysis.designOptions", [])!.AsObject();
+        Assert.Equal(ConcreteNdp.Names, options["concreteNdp"]!.AsArray().Select(n => (string)n!).ToArray());
+        var checks = f.Session.Query("analysis.checks", [])!.AsObject();
+        Assert.NotEmpty(checks["members"]!.AsArray());
+        // And the run says the profile it keeps is not one the rules in use list: the recommended values are taken.
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("„es”, which the rules in use do not list"));
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(f.Session.Reader.Model, "es"));
+    }
+
     /// <summary>The span/depth limit (L/d) a beam's deflection check took.</summary>
     static double DeflectionLimit(Fixture f, string id)
     {

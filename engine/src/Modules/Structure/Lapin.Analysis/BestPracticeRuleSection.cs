@@ -56,7 +56,8 @@ public sealed class BestPracticeRuleSection : IRuleSection
         foreach (var n in given)
         {
             if (n is not JsonObject r) throw new CommandException("A best practice is {key, limit, label, source}.");
-            var key = (string?)r["key"] is { } k && k.Trim() is { Length: > 0 } kt ? kt : throw new CommandException("A best practice names its key.");
+            var key = r["key"] is JsonValue kv && kv.TryGetValue<string>(out var k) && k.Trim() is { Length: > 0 } kt
+                ? kt : throw new CommandException("A best practice names its key.");
             var metric = MetricOf(key) ?? throw new CommandException($"Lapin cannot measure „{key}”: {string.Join(", ", Metrics.Select(m => m.Key))}.");
             if (!seen.Add(key)) throw new CommandException($"The best practice „{metric.Name}” is listed twice: give it one limit.");
             if (r["limit"] is null) throw new CommandException($"{metric.Name}: give its limit.");
