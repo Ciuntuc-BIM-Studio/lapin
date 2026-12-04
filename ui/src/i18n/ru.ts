@@ -8,6 +8,16 @@ export const RU: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Подпись строки в этой спецификации; пусто: по умолчанию, на языке чертежей",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Подпись строки в этой спецификации; пусто: по умолчанию, на языке чертежей (Управление → Стандарты оформления → Проект → Язык чертежей)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "По строке на уровень, с именем уровня; переименуйте её в редакторе таблицы под спецификацией",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Полотно над полом",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "На сколько полотно поднято над полом или порогом; пусто: стоит на них",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Стойки коробки выходят за проём на поверхность стены, одним целым с коробкой",
+  "Frame wings over the wall": "Крылья коробки на стене",
+  "Wings on the face": "Крылья на стороне",
+  "Wings past the opening": "Крылья за проёмом",
+  "Wings proud of the face": "Выступ крыльев от поверхности",
+  "Wings over the opening": "Крылья над проёмом",
+  "Wings across the head": "Крылья и над перемычкой",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Собственные нижний и верхний ригели",
   "Bottom and top member width": "Ширина нижнего и верхнего ригелей",

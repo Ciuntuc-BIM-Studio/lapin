@@ -6,6 +6,16 @@ export const TH: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ (จัดการ → มาตรฐานการเขียนแบบ → โครงการ → ภาษาของแบบ)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "หนึ่งแถวต่อชั้น ตั้งชื่อตามชั้น; เปลี่ยนชื่อในตัวแก้ไขตารางใต้ตาราง",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "บานประตูยกจากพื้น",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "บานประตูยกสูงจากพื้นหรือธรณีเท่าใด; ว่าง: วางบนนั้น",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "เสาวงกบยื่นเลยช่องเปิดไปบนผิวผนัง เป็นชิ้นเดียวกับวงกบ",
+  "Frame wings over the wall": "ปีกวงกบบนผนัง",
+  "Wings on the face": "ปีกบนด้าน",
+  "Wings past the opening": "ปีกเลยช่องเปิด",
+  "Wings proud of the face": "ปีกยื่นจากผิว",
+  "Wings over the opening": "ปีกเข้าช่องเปิด",
+  "Wings across the head": "ปีกพาดข้ามทับหลังด้วย",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "คานล่างและคานบนแยกเฉพาะ",
   "Bottom and top member width": "ความกว้างคานล่างและคานบน",

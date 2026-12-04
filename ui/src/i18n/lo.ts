@@ -8,6 +8,16 @@ export const LO: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ໂຄງການ → ພາສາແບບແຕ້ມ)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "ໜຶ່ງແຖວຕໍ່ຊັ້ນ, ຕັ້ງຊື່ຕາມຊັ້ນ; ປ່ຽນຊື່ໃນຕົວແກ້ໄຂຕາຕະລາງລຸ່ມຕາຕະລາງ",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "ບານປະຕູຍົກຈາກພື້ນ",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "ບານປະຕູຍົກສູງຈາກພື້ນ ຫຼື ທໍລະນີເທົ່າໃດ; ຫວ່າງ: ວາງເທິງ",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "ເສົາວົງກົບຍື່ນເລີຍຊ່ອງເປີດໄປເທິງໜ້າຝາ ເປັນຊິ້ນດຽວກັບວົງກົບ",
+  "Frame wings over the wall": "ປີກວົງກົບເທິງຝາ",
+  "Wings on the face": "ປີກເທິງດ້ານ",
+  "Wings past the opening": "ປີກເລີຍຊ່ອງເປີດ",
+  "Wings proud of the face": "ປີກຍື່ນຈາກໜ້າ",
+  "Wings over the opening": "ປີກເຂົ້າຊ່ອງເປີດ",
+  "Wings across the head": "ປີກຂ້າມຂື່ປະຕູດ້ວຍ",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "ຄານລຸ່ມ ແລະ ຄານເທິງແຍກສະເພາະ",
   "Bottom and top member width": "ຄວາມກວ້າງຂອງຄານລຸ່ມ ແລະ ຄານເທິງ",

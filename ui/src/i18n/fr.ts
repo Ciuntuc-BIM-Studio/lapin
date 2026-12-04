@@ -8,6 +8,16 @@ export const FR: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins (Gérer → Normes de dessin → Projet → Langue des dessins)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Une ligne par niveau, au nom du niveau ; renommez-la dans l'éditeur de tableau sous le tableau",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Vantail au-dessus du sol",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Hauteur du vantail au-dessus du sol ou du seuil ; vide : posé dessus",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Les montants du dormant dépassent l’ouverture sur la face du mur, d’une seule pièce avec le dormant",
+  "Frame wings over the wall": "Ailes du dormant sur le mur",
+  "Wings on the face": "Ailes sur la face",
+  "Wings past the opening": "Ailes au-delà de l’ouverture",
+  "Wings proud of the face": "Saillie des ailes",
+  "Wings over the opening": "Ailes sur l’ouverture",
+  "Wings across the head": "Ailes aussi sur le linteau",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Traverses basse et haute propres",
   "Bottom and top member width": "Largeur des traverses basse et haute",

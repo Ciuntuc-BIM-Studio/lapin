@@ -194,5 +194,71 @@ public class JoineryFitTests
         Assert.Equal((0.957, 2.28), (Math.Round(sh.Min.Z, 6), Math.Round(sh.Max.Z, 6)));
         Assert.Equal(0.025, sh.Max.Y - sh.Min.Y, 6);
     }
-}
 
+    /// <summary>
+    /// Revit's fire-exit door (decision 1098) as its body comes: a 910 × 2110 opening in a 125 mm wall whose right face is y = 0; its frame
+    /// one piece, 70 mm jambs and head 114 mm deep flush with that face, its jambs running on 25 mm past the opening over it, 30 mm
+    /// proud, 73 mm wide from the frame's outer edge (48 mm into the opening), at the sides only; a 44 mm leaf 19 mm over the frame, 58
+    /// mm off the floor; a handle each side.
+    /// </summary>
+    internal static List<IReadOnlyList<Vec3>> FireExitDoor(double x0 = 0)
+    {
+        IReadOnlyList<Vec3> M(params IReadOnlyList<Vec3>[] bs) => [.. bs.SelectMany(b => b).Select(v => new Vec3(v.X + x0, v.Y, v.Z))];
+        return
+        [
+            M(B(-0.025, 0.048, -0.03, 0, 0, 2.11), B(0, 0.07, 0, 0.114, 0, 2.11), B(0.07, 0.84, 0, 0.114, 2.04, 2.11), B(0.84, 0.91, 0, 0.114, 0, 2.11), B(0.862, 0.935, -0.03, 0, 0, 2.11)),
+            M(B(0.051, 0.859, 0.025, 0.069, 0.058, 2.059)),
+            M(B(0.78, 0.83, -0.03, -0.025, 1.0, 1.05)),
+            M(B(0.78, 0.83, 0.075, 0.08, 1.0, 1.05)),
+        ];
+    }
+
+    [Fact]
+    public void A_one_piece_frame_with_wings_and_a_raised_leaf_are_read_from_its_parts()
+    {
+        var fit = JoineryFits.Read(FireExitDoor(), default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.125)!;
+        Assert.Equal(["frame", "leaf", "hardware", "hardware"], fit.Roles);
+        Assert.Equal(0.07, fit.FrameWidth, 9);
+        Assert.Equal(0.114, fit.FrameDepth, 9);
+        Assert.Equal(0, fit.FrameFromRight, 9);
+        Assert.Equal(new JoineryFitWings(true, 0.025, 0.03, 0.048, false), fit.Wings);
+        Assert.Equal(0.019, fit.Sash!.Lap, 9);
+        Assert.Equal(0.058, fit.Sash.Rise!.Value, 9);
+        Assert.Equal(0.044, fit.Sash.Depth, 9);
+    }
+
+    [Fact]
+    public void A_door_s_frame_may_have_wings_and_its_leaf_stand_off_the_floor_and_none_without_them()
+    {
+        var d = new Fixture(new ArchitectureModule());
+        var type = d.Type("Wall 125", ("Block", 0.125, true));
+        var wall = d.Wall(0, 0, 4, 0, type);
+        var plain = JoinerySpec.DefaultDoor() with { Width = 0.91, Height = 2.11, Frame = new JoineryFrame(0.114, 0.07, 0.07, 0.07, 0), Threshold = 0 };
+        Assert.Null(plain.ToJson()["details"]?["wings"]);
+        Assert.Null(plain.ToJson()["sash"]?["rise"]);
+        var winged = plain with
+        {
+            Details = (plain.Details ?? new JoineryDetails()) with { Wings = new JoineryWings(true, 0.025, 0.03, 0.048, false) },
+            Sash = plain.Sash with { Rise = 0.058 },
+        };
+        Assert.Equal(winged.ToJson().ToJsonString(), JoinerySpec.From(winged.ToJson())!.ToJson().ToJsonString());
+        (Vec3 Min, Vec3 Max) Of(JoinerySpec spec, string key)
+        {
+            var typeId = (string)d.Run("architecture.createJoineryType", new System.Text.Json.Nodes.JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
+            var door = (string)d.Run("architecture.addDoor", new System.Text.Json.Nodes.JsonObject { ["wallId"] = wall, ["along"] = 2, ["typeId"] = typeId })!["id"]!;
+            var vs = d.Session.Geometry(door)!.Parts.Where(p => p.Key == key).SelectMany(p => p.Solid.Vertices).ToList();
+            d.Run("element.delete", new System.Text.Json.Nodes.JsonObject { ["ids"] = new System.Text.Json.Nodes.JsonArray(door) });
+            return (new(vs.Min(v => v.X), vs.Min(v => v.Y), vs.Min(v => v.Z)), new(vs.Max(v => v.X), vs.Max(v => v.Y), vs.Max(v => v.Z)));
+        }
+        var (p0, p1) = Of(plain, "frame");
+        Assert.Equal(1.545, p0.X, 6); Assert.Equal(2.455, p1.X, 6);
+        Assert.Equal(0, Of(plain, "leaf").Min.Z, 6);
+        // The wings: 25 mm past the opening each side, 30 mm off the exterior face, as high as the opening, one part with the frame.
+        var (w0, w1) = Of(winged, "frame");
+        Assert.Equal(1.52, w0.X, 6); Assert.Equal(2.48, w1.X, 6);
+        Assert.Equal(2.11, w1.Z, 6);
+        var wv = d.Session.Geometry(wall)!.Parts.SelectMany(p => p.Solid.Vertices).ToList();
+        Assert.True(Math.Abs(w0.Y - (wv.Min(v => v.Y) - 0.03)) < 1e-6 || Math.Abs(w1.Y - (wv.Max(v => v.Y) + 0.03)) < 1e-6);
+        Assert.Equal(0.058, Of(winged, "leaf").Min.Z, 6);
+    }
+}

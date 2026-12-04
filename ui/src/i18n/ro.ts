@@ -6,6 +6,16 @@ export const RO: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor (Gestionare → Standarde de desen → Proiect → Limba desenelor)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Câte un rând pe nivel, cu numele nivelului; redenumește-l în editorul de tabel de sub extras",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Foaia deasupra pardoselii",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Cât stă foaia deasupra pardoselii sau a pragului; gol: pe ele",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Montanții tocului trec de gol peste fața peretelui, dintr-o bucată cu tocul",
+  "Frame wings over the wall": "Aripi ale tocului peste perete",
+  "Wings on the face": "Aripile pe fața",
+  "Wings past the opening": "Aripile dincolo de gol",
+  "Wings proud of the face": "Aripile ieșite din față",
+  "Wings over the opening": "Aripile peste gol",
+  "Wings across the head": "Aripile și peste buiandrug",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Bare de jos și de sus proprii",
   "Bottom and top member width": "Lățimea barelor de jos și de sus",

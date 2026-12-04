@@ -8,6 +8,16 @@ export const DE: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache (Verwalten → Zeichenstandards → Projekt → Zeichnungssprache)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Eine Zeile je Ebene, nach der Ebene benannt; umbenennen im Tabelleneditor unter der Liste",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Türblatt über dem Boden",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Wie weit das Türblatt über dem Boden oder der Schwelle steht; leer: darauf",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Die Zargenpfosten laufen über die Öffnung hinaus auf die Wandfläche, aus einem Stück mit der Zarge",
+  "Frame wings over the wall": "Zargenflügel über der Wand",
+  "Wings on the face": "Flügel auf der Seite",
+  "Wings past the opening": "Flügel über die Öffnung hinaus",
+  "Wings proud of the face": "Flügel vor der Wandfläche",
+  "Wings over the opening": "Flügel in die Öffnung",
+  "Wings across the head": "Flügel auch über dem Sturz",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Eigene untere und obere Riegel",
   "Bottom and top member width": "Breite der unteren und oberen Riegel",

@@ -723,7 +723,7 @@ public sealed class ForeignElements : IIfcRecognizer
     {
         var size = $"{w * 1000:0}×{h * 1000:0}";
         var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}"
-            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Board}/{ft.Threshold}/{(ft.Shutters is { } fs ? $"{string.Join(",", fs.Leaves)}/{fs.Gap}/{fs.Thickness}/{fs.Rise}/{fs.Height}" : "")}/{ft.Operation}/{ft.Handle}" : "");
+            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Board}/{ft.Threshold}/{(ft.Shutters is { } fs ? $"{string.Join(",", fs.Leaves)}/{fs.Gap}/{fs.Thickness}/{fs.Rise}/{fs.Height}" : "")}/{ft.Operation}/{ft.Handle}/{ft.Wings}" : "");
         var key = fill.TypeName is { Length: > 0 } tn ? $"{kind}:type:{tn}:{size}:{how}" : $"{kind}:{size}:{how}";
         if (ctx.TypeIds.TryGetValue(key, out var id) && edit.Model.Get(id) is { } known) return known;
         var name = fill.TypeName is { Length: > 0 } n ? n : kind == "door" ? $"Door {size}" : $"Window {size}";
@@ -813,7 +813,7 @@ public sealed class ForeignElements : IIfcRecognizer
         if (fit.Sash is { } s)
         {
             sash = door
-                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop }
+                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop, Rise = s.Rise }
                 : sash with { Width = s.Width, Depth = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null };
             if (!door) op = "side-left";
             if (door && fit.Glass == null) infill = "solid";
@@ -829,6 +829,8 @@ public sealed class ForeignElements : IIfcRecognizer
             Lining = fit.Lining is { } lw ? new JoineryLining(true, lw) : null,
             Architrave = fit.Architrave is { } a ? new JoineryArchitrave(a.Left, a.Right, a.Width, a.Thickness, a.Overlap, Foot: a.Foot) : null,
             Shutters = fit.Shutters is { } sh ? Shutters(spec.Width, sh) : null,
+            // A one-piece frame's wings (decision 1098), on the face the body has them; the exterior is the wall's right.
+            Wings = fit.Wings is { } wg ? new JoineryWings(wg.Right, wg.Past, wg.Proud, wg.Overlap, wg.Head) : null,
         };
         return spec with
         {

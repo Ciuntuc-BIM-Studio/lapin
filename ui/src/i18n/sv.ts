@@ -6,6 +6,16 @@ export const SV: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket (Hantera → Ritstandarder → Projekt → Ritningsspråk)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "En rad per våning, namngiven efter våningen; byt namn i tabellredigeraren under förteckningen",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Dörrblad över golvet",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Hur högt dörrbladet står över golvet eller tröskeln; tomt: på det",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Karmens sidor fortsätter förbi öppningen över väggytan, i ett stycke med karmen",
+  "Frame wings over the wall": "Karmvingar över väggen",
+  "Wings on the face": "Vingar på sidan",
+  "Wings past the opening": "Vingar förbi öppningen",
+  "Wings proud of the face": "Vingar utanför ytan",
+  "Wings over the opening": "Vingar över öppningen",
+  "Wings across the head": "Vingar även över överstycket",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Egna nedre och övre reglar",
   "Bottom and top member width": "Bredd på nedre och övre reglar",

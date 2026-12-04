@@ -8,6 +8,16 @@ export const UK: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Підпис рядка в цій специфікації; порожньо: за замовчуванням, мовою креслень",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Підпис рядка в цій специфікації; порожньо: за замовчуванням, мовою креслень (Керування → Стандарти оформлення → Проєкт → Мова креслень)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "По рядку на рівень, з назвою рівня; перейменуйте його в редакторі таблиці під специфікацією",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Полотно над підлогою",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "На скільки полотно піднято над підлогою чи порогом; порожньо: стоїть на них",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Стійки коробки виходять за отвір на поверхню стіни, одним цілим з коробкою",
+  "Frame wings over the wall": "Крила коробки на стіні",
+  "Wings on the face": "Крила на стороні",
+  "Wings past the opening": "Крила за отвором",
+  "Wings proud of the face": "Виступ крил від поверхні",
+  "Wings over the opening": "Крила над отвором",
+  "Wings across the head": "Крила й над перемичкою",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Власні нижній і верхній ригелі",
   "Bottom and top member width": "Ширина нижнього і верхнього ригелів",

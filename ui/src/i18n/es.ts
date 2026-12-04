@@ -8,6 +8,16 @@ export const ES: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "La etiqueta de la fila en este cuadro; vacía: la predeterminada, en el idioma de los planos",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "La etiqueta de la fila en este cuadro; vacía: la predeterminada, en el idioma de los planos (Gestionar → Normas de dibujo → Proyecto → Idioma de los planos)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Una fila por nivel, con el nombre del nivel; renómbrala en el editor de tabla bajo el cuadro",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Hoja sobre el suelo",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Cuánto se separa la hoja del suelo o del umbral; vacío: apoyada",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Los montantes del marco siguen más allá del hueco sobre la cara del muro, de una pieza con el marco",
+  "Frame wings over the wall": "Alas del marco sobre el muro",
+  "Wings on the face": "Alas en la cara",
+  "Wings past the opening": "Alas más allá del hueco",
+  "Wings proud of the face": "Alas salientes de la cara",
+  "Wings over the opening": "Alas sobre el hueco",
+  "Wings across the head": "Alas también sobre el dintel",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Travesaños inferior y superior propios",
   "Bottom and top member width": "Ancho de los travesaños inferior y superior",

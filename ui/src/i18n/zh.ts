@@ -8,6 +8,16 @@ export const ZH: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "此表中该行的标签；留空：默认值，使用图纸语言",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "此表中该行的标签；留空：默认值，使用图纸语言（管理 → 制图标准 → 项目 → 图纸语言）",
   "A row per level, named after the level; rename one in the table editor below the schedule": "每个楼层一行，以楼层命名；在表格下方的表格编辑器中重命名",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "门扇离地",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "门扇离地面或门槛的高度；空：落在上面",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "门框立梃越过洞口伸到墙面上，与门框一体",
+  "Frame wings over the wall": "墙面上的门框翼",
+  "Wings on the face": "翼所在面",
+  "Wings past the opening": "翼超出洞口",
+  "Wings proud of the face": "翼凸出墙面",
+  "Wings over the opening": "翼伸入洞口",
+  "Wings across the head": "翼也跨过门头",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "独立的底部和顶部横框",
   "Bottom and top member width": "底部和顶部横框宽度",

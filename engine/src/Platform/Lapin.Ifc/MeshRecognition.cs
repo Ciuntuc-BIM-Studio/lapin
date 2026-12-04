@@ -8,6 +8,9 @@ namespace Lapin.Ifc;
 /// <summary>What recognition from triangles made native, and why the rest stayed references (reason → how many).</summary>
 public sealed record MeshRecognitionReport(int Recognized, IReadOnlyDictionary<string, int> ByClass, IReadOnlyDictionary<string, int> Skipped, FidelityReport? Fidelity = null)
 {
+    /// <summary>The doors and windows read by their parts (decision 1098), by id: each part of the reference's body with its role, for the gate by parts.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<(string Role, MeshBuilder Mesh)>> FillParts { get; init; } = new Dictionary<string, IReadOnlyList<(string Role, MeshBuilder Mesh)>>();
+
     public static readonly MeshRecognitionReport None = new(0, new Dictionary<string, int>(), new Dictionary<string, int>());
 
     public JsonObject ToJson()
@@ -84,7 +87,10 @@ public static class MeshRecognition
     /// <param name="outlineSections">A column or beam of no parametric section made with its body's own (<see cref="RecognitionContext.OutlineSections"/>).</param>
     /// <param name="joinsAsBodies">The joins found end every layer where the join cuts the whole body (<see cref="RecognitionContext.JoinsAsBodies"/>): a source whose
     /// bodies are each wall's whole section cut where it meets another (Revit's through Speckle, decision 1097).</param>
-    public static MeshRecognitionReport Recognize(IEdit edit, IServices services, IEnumerable<string> ids, FidelityOptions? fidelity = null, bool outlineSections = false, bool joinsAsBodies = false)
+    /// <param name="fillsByParts">A door's or window's frame, leaf or sash and glass read from its body's pieces in the wall's frame (<see cref="JoineryFits"/>,
+    /// decision 1098), the configurator making it so; the caller measures it by its parts (<see cref="MeshRecognitionReport.FillParts"/>).</param>
+    public static MeshRecognitionReport Recognize(IEdit edit, IServices services, IEnumerable<string> ids, FidelityOptions? fidelity = null, bool outlineSections = false, bool joinsAsBodies = false,
+        bool fillsByParts = false)
     {
         var gate = fidelity ?? FidelityOptions.Default;
         var gated = new List<(string Id, string Class, List<MeshBuilder> Body, List<(Entity E, List<(string Class, string Relating)> By)> Saved)>();
@@ -108,6 +114,7 @@ public static class MeshRecognition
         // The doors and windows, by their boxes, for the walls' openings; walls first.
         var fillers = refs.Where(e => Fillers.Contains(ClassOf(e))).Select(e => (E: e, Box: prepared[e.Id].Box)).Where(x => x.Box != null).ToList();
         var taken = new HashSet<string>();
+        var fillParts = new Dictionary<string, IReadOnlyList<(string Role, MeshBuilder Mesh)>>();
         foreach (var e in refs.OrderBy(e => ClassOf(e) is IfcClass.Wall or "IfcWallStandardCase" ? 0 : Fillers.Contains(ClassOf(e)) ? 2 : 1))
         {
             if (taken.Contains(e.Id) || edit.Model.Get(e.Id) is not { } current || !StoredBodies.Has(current)) continue;
@@ -124,6 +131,16 @@ public static class MeshRecognition
                 prisms.Add(joined);
                 // A piece inside the wall over an opening (its lintel) lowers the opening's head to its underside.
                 var undersides = g.Parts.Except(layers).SelectMany(p => p.Solid.Faces.Where(f => f.Normal.Z < -0.999).Select(f => f.Outer.Select(i => p.Solid.Vertices[i]).ToList())).ToList();
+                // The wall's frame for its doors' and windows' parts (decision 1098): its program's line when it gives one along it, else its outline's axis.
+                (Vec2 O, Vec2 D, double R, double L)? wallFrame = null;
+                if (fillsByParts && Footprints.Plan(joined.Outer) is { Count: >= 3 } plan && Footprints.Axis(plan) is { } fa)
+                {
+                    var (o, d) = (fa.Start, (fa.End - fa.Start).Normalized());
+                    if (current.Attrs[AxisKey] is JsonArray { Count: 2 } wa && Point3(wa[0]) is { } w0 && Point3(wa[1]) is { } w1 && (w1.Xy - w0.Xy).Length > 1e-3
+                        && Math.Abs(Vec2.Cross((w1.Xy - w0.Xy).Normalized(), d)) < 0.05) (o, d) = (w0.Xy, (w1.Xy - w0.Xy).Normalized());
+                    var across = plan.Select(q => Vec2.Dot(q - o, d.Perp)).ToList();
+                    wallFrame = (o, d, across.Min(), across.Max());
+                }
                 foreach (var h in JoinHoles([.. read.SelectMany(x => x!.Value.Holes)]).Where(h => !Pocket(h, undersides)).Select(h => UnderPieces(h, undersides)))
                 {
                     var fill = fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && Inside(f.Box!.Value, h.Box));
@@ -132,6 +149,17 @@ public static class MeshRecognition
                     {
                         // As large as its opening (its own box takes its frame's overlap and architraves too).
                         ff = new ForeignFill(fill.E.Id, ClassOf(fill.E), fill.E.Name, h.Width, h.Height, null, null, null, Properties(fill.E));
+                        // Read by its parts (decision 1098): each separate piece of its body, in the wall's frame, opening towards its left.
+                        if (wallFrame is var (fo, fd, fr, fl) && prepared.TryGetValue(fill.E.Id, out var fp) && fp.Geometry is { Parts.Count: > 0 } fg)
+                        {
+                            var pieces = fg.Parts.SelectMany(part => BodyIntents.Pieces(BodyIntents.Merged(RecognitionFidelity.Meshes(new ElementGeometry([part]))))).ToList();
+                            var door = ClassOf(fill.E) == IfcClass.Door;
+                            if (JoineryFits.Read([.. pieces.Select(x => (IReadOnlyList<Vec3>)x.V)], fo, fd, fd.Perp, fr, door, fl) is { } fit && fit.Roles.Count == pieces.Count)
+                            {
+                                ff = ff with { OpensTowards = fd.Perp, Fit = fit };
+                                fillParts[fill.E.Id] = [.. pieces.Select((x, i) => (fit.Roles[i], x))];
+                            }
+                        }
                         fills.Add(fill.E);
                     }
                     openings.Add(new ForeignOpening(edit.NewId(), null, [h.Prism], ff));
@@ -240,7 +268,7 @@ public static class MeshRecognition
             report = new FidelityReport(gate, checks, reverted, sw.Elapsed.TotalMilliseconds);
         }
         TypeMappings.AfterImport(edit, services, ctx.CreatedTypes, null);
-        return new(count, byClass, ctx.Skipped, report);
+        return new(count, byClass, ctx.Skipped, report) { FillParts = fillParts };
     }
 
     /// <summary>The class a reference stands for: its own, or the one it exports as.</summary>

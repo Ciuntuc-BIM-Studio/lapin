@@ -16,6 +16,16 @@ export const LT: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba (Tvarkyti → Braižymo standartai → Projektas → Brėžinių kalba)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Po eilutę kiekvienam aukštui, pavadintą aukšto vardu; pervadinkite lentelės redaktoriuje po lentele",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Varčia virš grindų",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Kiek varčia pakelta virš grindų ar slenksčio; tuščia: ant jų",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Staktos stovai tęsiasi už angos ant sienos paviršiaus, vientisi su stakta",
+  "Frame wings over the wall": "Staktos sparnai ant sienos",
+  "Wings on the face": "Sparnai paviršiuje",
+  "Wings past the opening": "Sparnai už angos",
+  "Wings proud of the face": "Sparnų išsikišimas",
+  "Wings over the opening": "Sparnai virš angos",
+  "Wings across the head": "Sparnai ir virš sąramos",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Atskiri apatiniai ir viršutiniai skersiniai",
   "Bottom and top member width": "Apatinių ir viršutinių skersinių plotis",

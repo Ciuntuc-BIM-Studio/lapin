@@ -266,6 +266,49 @@ public sealed class SpeckleMembersTests
         Assert.Equal(Spatial.StoreyOf(f.Model, w1.Id)!.Id, Spatial.StoreyOf(f.Model, d1.Id)!.Id);
     }
 
+    /// <summary>Boxes (each eight corners in <see cref="JoineryFitTests"/>' order, metres) as one Speckle mesh in mm, joined by the triangles given (box, corner).</summary>
+    static SMesh Boxes(string appId, IReadOnlyList<IReadOnlyList<Vec3>> boxes, params ((int B, int C) A, (int B, int C) B, (int B, int C) C)[] bridges)
+    {
+        var v = boxes.SelectMany(b => b).SelectMany(p => new[] { p.X * 1000, p.Y * 1000, p.Z * 1000 }).ToList();
+        int[][] quads = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+        var f = new List<int>();
+        for (var i = 0; i < boxes.Count; i++) foreach (var q in quads) f.AddRange([4, .. q.Select(k => 8 * i + k)]);
+        foreach (var (x, y, z) in bridges) f.AddRange([3, 8 * x.B + x.C, 8 * y.B + y.C, 8 * z.B + z.C]);
+        return new SMesh { applicationId = appId, units = "mm", vertices = v, faces = f };
+    }
+
+    /// <summary>
+    /// Revit's fire-exit door (decision 1098) in a 125 mm wall: its one-piece frame with wings over the wall's face, its leaf 58 mm off the
+    /// floor, its handles; read by its parts and made Lapin's door with wings and a raised leaf, each part where the body's stands.
+    /// </summary>
+    [Fact]
+    public async Task A_revit_door_with_a_winged_one_piece_frame_comes_in_native_measured_by_its_parts()
+    {
+        var (f, module) = Project();
+        var hole = new (double, double)[] { (0, 0), (1000, 0), (1000, 2110), (1910, 2110), (1910, 0), (4000, 0), (4000, 2800), (0, 2800) };
+        var wall = Obj("w1", "Walls", "Wall-Int_12P-100Blk-12P", Sweep("w1", hole, 0, 125, (u, v, w) => new Vec3(u, w, v)));
+        var parts = JoineryFitTests.FireExitDoor(1.0);
+        // The frame's five boxes one piece, as Revit's is: each wing joined to its jamb.
+        static IReadOnlyList<Vec3> Box(double x0, double x1, double y0, double y1, double z0, double z1) =>
+            [new(x0, y0, z0), new(x1, y0, z0), new(x1, y1, z0), new(x0, y1, z0), new(x0, y0, z1), new(x1, y0, z1), new(x1, y1, z1), new(x0, y1, z1)];
+        var frame = Boxes("d1/frame", [Box(0.975, 1.048, -0.03, 0, 0, 2.11), Box(1, 1.07, 0, 0.114, 0, 2.11), Box(1.07, 1.84, 0, 0.114, 2.04, 2.11), Box(1.84, 1.91, 0, 0.114, 0, 2.11), Box(1.862, 1.935, -0.03, 0, 0, 2.11)],
+            ((0, 2), (1, 0), (1, 4)), ((4, 3), (3, 1), (3, 5)));
+        var door = new DataObject
+        {
+            applicationId = "d1", name = "Doors - 910x2110mm",
+            displayValue = [frame, Boxes("d1/leaf", [Box(1.051, 1.859, 0.025, 0.069, 0.058, 2.059)]), Boxes("d1/h1", [Box(1.78, 1.83, -0.03, -0.025, 1.0, 1.05)]), Boxes("d1/h2", [Box(1.78, 1.83, 0.075, 0.08, 1.0, 1.05)])],
+            properties = new() { ["category"] = "Doors", ["type"] = "910x2110mm" },
+        };
+        Assert.NotNull(parts);
+        var r = Receive(f, module, await RoundTrip(Version(wall, door)), "v1");
+        var d1 = ByApp(f, "d1")!;
+        Assert.True(!StoredBodies.Has(d1), r["recognition"]!.ToJsonString());
+        Assert.Equal(IfcClass.Door, d1.Class);
+        var spec = JoinerySpec.From(f.Model.RelatingOf(d1.Id, IfcClass.RelDefinesByType)!.Attrs["spec"])!;
+        Assert.NotNull(spec.Details?.Wings);
+        Assert.Equal(0.058, spec.Sash.Rise!.Value, 6);
+    }
+
     [Fact]
     public async Task A_column_moved_comes_in_again_native_with_its_id_and_one_removed_goes()
     {

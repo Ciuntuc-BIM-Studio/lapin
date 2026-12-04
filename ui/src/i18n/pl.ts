@@ -8,6 +8,16 @@ export const PL: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków (Zarządzaj → Standardy rysunkowe → Projekt → Język rysunków)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Jeden wiersz na poziom, nazwany od poziomu; zmień nazwę w edytorze tabeli pod zestawieniem",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Skrzydło nad podłogą",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Jak wysoko skrzydło stoi nad podłogą lub progiem; puste: na nich",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Stojaki ościeżnicy biegną poza otwór po licu ściany, z jednego kawałka z ościeżnicą",
+  "Frame wings over the wall": "Skrzydełka ościeżnicy na ścianie",
+  "Wings on the face": "Skrzydełka na licu",
+  "Wings past the opening": "Skrzydełka poza otworem",
+  "Wings proud of the face": "Skrzydełka wysunięte z lica",
+  "Wings over the opening": "Skrzydełka nad otworem",
+  "Wings across the head": "Skrzydełka także nad nadprożem",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Własne rygle dolny i górny",
   "Bottom and top member width": "Szerokość rygli dolnego i górnego",

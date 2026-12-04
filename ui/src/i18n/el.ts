@@ -6,6 +6,16 @@ export const EL: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων (Διαχείριση → Πρότυπα σχεδίασης → Έργο → Γλώσσα σχεδίων)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Μία γραμμή ανά στάθμη, με το όνομα της στάθμης· μετονομάστε τη στον επεξεργαστή πίνακα κάτω από τον πίνακα",
+  // Door frame wings and a raised leaf (decision 1098).
+  'Leaf off the floor': 'Φύλλο πάνω από το δάπεδο',
+  'How far the leaf stands off the floor, or off its threshold; empty: on it': 'Πόσο στέκεται το φύλλο πάνω από το δάπεδο ή το κατώφλι· κενό: πάνω τους',
+  'The frame\'s jambs run on past the opening over the wall\'s face, one piece with the frame': 'Οι ορθοστάτες της κάσας συνεχίζουν πέρα από το άνοιγμα πάνω στην όψη του τοίχου, ενιαίοι με την κάσα',
+  'Frame wings over the wall': 'Φτερά κάσας πάνω στον τοίχο',
+  'Wings on the face': 'Φτερά στην όψη',
+  'Wings past the opening': 'Φτερά πέρα από το άνοιγμα',
+  'Wings proud of the face': 'Προεξοχή φτερών',
+  'Wings over the opening': 'Φτερά πάνω στο άνοιγμα',
+  'Wings across the head': 'Φτερά και πάνω από το πρέκι',
   // A curtain wall's bottom and top members of their own (decision 1094).
   'Bottom and top members of their own': 'Δικά τους κάτω και πάνω οριζόντια μέλη',
   'Bottom and top member width': 'Πλάτος κάτω και πάνω οριζόντιων μελών',

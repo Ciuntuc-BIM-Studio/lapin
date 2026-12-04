@@ -316,6 +316,8 @@ public static class SpeckleRecognition
         var composed = new HashSet<string>();
         var composites = SpeckleComposites.Find(m, offered, composed);
 
+        // The door and window types there were before: one made for a door that then stays a reference goes again (decision 1098).
+        var joineryTypesBefore = m.OfClass(IfcClass.DoorType).Concat(m.OfClass(IfcClass.WindowType)).Select(t => t.Id).ToHashSet();
         var go = new List<string>();
         var bodies = new Dictionary<string, JsonNode>();
         var saved = new Dictionary<string, (JsonNode Meta, JsonNode? Properties, JsonNode? Source)>();
@@ -370,7 +372,7 @@ public static class SpeckleRecognition
         var snapshot = walls.Where(id => m.Get(id) != null).ToDictionary(id => id, id => (E: m.Get(id)!, Storey: Spatial.StoreyOf(m, id)?.Id, Group: Groups.Of(m, id)?.Id));
         if (walls.Count > 0)
         {
-            var report = MeshRecognition.Recognize(edit, services, walls, gate, joinsAsBodies: true);
+            var report = MeshRecognition.Recognize(edit, services, walls, gate, joinsAsBodies: true, fillsByParts: true);
             var fills = walls.Where(id => Is(id, IfcClass.Door, IfcClass.Window) && m.Get(id) is { } f && !StoredBodies.Has(f)).ToList();
             var failed = new HashSet<string>();
             foreach (var id in fills)
@@ -378,7 +380,10 @@ public static class SpeckleRecognition
                 var (before, _, _) = snapshot[id];
                 var native = m.Get(id)!;
                 var body = StoredBodies.Geometry(before, m, services);
-                var check = body is { Parts.Count: > 0 } ? RecognitionFidelity.Check(id, SpeckleHints.ClassOf(before), native.Class, native.Name, RecognitionFidelity.Meshes(body),
+                // Read by its parts (decision 1098): measured part by part, its volume said; else as a whole, as before.
+                var check = report.FillParts.TryGetValue(id, out var fp)
+                    ? RecognitionFidelity.CheckParts(id, SpeckleHints.ClassOf(before), native.Class, native.Name, fp, RecognitionFidelity.NativeGeometry(native, m, services), gate, source: "triangles")
+                    : body is { Parts.Count: > 0 } ? RecognitionFidelity.Check(id, SpeckleHints.ClassOf(before), native.Class, native.Name, RecognitionFidelity.Meshes(body),
                     RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate, source: "triangles") : null;
                 if (check is not { Measured: true, Pass: true }) failed.Add(id);
             }
@@ -405,10 +410,12 @@ public static class SpeckleRecognition
                 report = report with { Fidelity = report.Fidelity == null ? null : report.Fidelity with { Checks = [.. report.Fidelity.Checks.Where(c => !again.Contains(c.Id))] } };
                 reports.Add(report);
                 var redo = members.Where(id => !failed.Contains(id) && m.Get(id) != null).ToList();
-                if (redo.Count > 0) reports.Add(MeshRecognition.Recognize(edit, services, redo, gate, joinsAsBodies: true));
+                if (redo.Count > 0) reports.Add(MeshRecognition.Recognize(edit, services, redo, gate, joinsAsBodies: true, fillsByParts: true));
             }
             else reports.Add(report);
         }
+        foreach (var t in m.OfClass(IfcClass.DoorType).Concat(m.OfClass(IfcClass.WindowType)).Where(t => !joineryTypesBefore.Contains(t.Id) && !m.RelatedOf(t.Id, IfcClass.RelDefinesByType).Any()).ToList())
+            edit.Remove(t.Id);
         // Then the columns and beams, by their own sections where theirs is no parametric one; then the footings. Each made cuts no
         // other as they came (its cut priority the wall's): Revit's columns, floors and walls meet as the bodies show.
         // The columns before the beams: a column made cuts at the wall's priority before any beam is measured, so a beam running into

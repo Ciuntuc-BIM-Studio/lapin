@@ -8,6 +8,16 @@ export const DA: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget (Administrer → Tegningsstandarder → Projekt → Tegningssprog)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "En række pr. niveau, navngivet efter niveauet; omdøb den i tabeleditoren under listen",
+  // Door frame wings and a raised leaf (decision 1098).
+  "Leaf off the floor": "Dørblad over gulvet",
+  "How far the leaf stands off the floor, or off its threshold; empty: on it": "Hvor højt dørbladet står over gulvet eller tærsklen; tom: på det",
+  "The frame's jambs run on past the opening over the wall's face, one piece with the frame": "Karmens sider fortsætter forbi åbningen over vægfladen, i ét stykke med karmen",
+  "Frame wings over the wall": "Karmvinger over væggen",
+  "Wings on the face": "Vinger på siden",
+  "Wings past the opening": "Vinger forbi åbningen",
+  "Wings proud of the face": "Vinger fremspringende fra fladen",
+  "Wings over the opening": "Vinger over åbningen",
+  "Wings across the head": "Vinger også over overliggeren",
   // A curtain wall's bottom and top members of their own (decision 1094).
   "Bottom and top members of their own": "Egne nederste og øverste rigler",
   "Bottom and top member width": "Bredde af nederste og øverste rigler",

@@ -1091,6 +1091,20 @@ public static class Openings
                 var made = solids.OfType<Solid>().ToList();
                 if (made.Count > 0) yield return new GeometryPart("Architrave", ColorOf(id, arc.Material, "#ece6da"), Combine(made, "architrave"), id, "architrave");
             }
+            // The frame's wings (decision 1098): its jambs run on past the opening over the wall's face, one piece with the frame (its part, its material).
+            if (_d.Wings is { } wg && _arc == null && !JoineryShapes.Shaped(_spec))
+            {
+                var (past, proud, ov) = (Math.Max(0, wg.Past), Math.Max(0.001, wg.Proud), Math.Max(0, wg.Overlap));
+                var (y0, y1) = wg.Exterior ? (YExt, YExt + proud) : (YInt - proud, YInt);
+                var top = wg.Head ? H + past : H;
+                var made = new[]
+                {
+                    Box(-W / 2 - past, -W / 2 + ov, y0, y1, 0, top, "frame"), Box(W / 2 - ov, W / 2 + past, y0, y1, 0, top, "frame"),
+                    wg.Head ? Box(-W / 2 + ov, W / 2 - ov, y0, y1, H - ov, H + past, "frame") : null,
+                }.OfType<Solid>().ToList();
+                var fm = MaterialOfPart(_m, _spec, "frame");
+                if (made.Count > 0) yield return new GeometryPart("Frame wings", RoleColor(_m, _spec, "frame", fm), Combine(made, "frame"), fm, "frame");
+            }
             if (ThresholdOn)
             {
                 var th = _d.Threshold!;

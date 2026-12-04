@@ -67,8 +67,10 @@ public sealed record JoineryPair(int Boundary, JoineryPanel Left, JoineryPanel R
 /// <see cref="GlassBottom"/> and <see cref="GlassTop"/> (decision 972): a glazed door leaf's glass set in from the leaf's bottom and
 /// top by these instead of <see cref="Width"/> (a glass panel above a solid bottom rail); null: <see cref="Width"/>, as before.
 /// </para>
+/// <para><see cref="Rise"/> (decision 1098): how far a door's leaf stands off the floor, or off its threshold (Revit's fire-exit door's,
+/// 58 mm); null or 0: on it, as before.</para>
 public sealed record JoinerySash(double Width, double Depth, double LeafThickness, double GlassThickness, string? Glazing = null, double? Offset = null, double? Lap = null,
-    double? GlassBottom = null, double? GlassTop = null);
+    double? GlassBottom = null, double? GlassTop = null, double? Rise = null);
 
 /// <summary>
 /// A glazing build-up read from its text (forum topic 34): the panes' thicknesses (a laminated pane "33.1" is two 3 mm sheets and
@@ -215,11 +217,19 @@ public sealed record JoineryLining(bool On = true, double Width = 0.025, string?
 /// </summary>
 public sealed record JoineryArchitrave(bool Inside = true, bool Outside = true, double Width = 0.05, double Thickness = 0.019, double Overlap = 0.013, string? Material = null, double? Foot = null);
 
+/// <summary>
+/// Wings of the frame (decision 1098): the frame's jambs running on past the opening over the wall's face, one piece with the frame and of
+/// its material (Revit's fire-exit door: 25 mm past the opening, 30 mm proud, reaching 48 mm into it, at the sides only). On the
+/// <see cref="Exterior"/> face (Lapin's +Y) or the interior one; <see cref="Past"/> how far past the opening's sides, <see cref="Proud"/>
+/// how far off the face, <see cref="Overlap"/> how far into the opening; <see cref="Head"/>: across the head too, else they stop at its top.
+/// </summary>
+public sealed record JoineryWings(bool Exterior = true, double Past = 0.025, double Proud = 0.03, double Overlap = 0.048, bool Head = false);
+
 /// <summary>The details of a door or window type; a null field keeps the default (the reveal from the wall, the boards as before, no surround, the frame's threshold, no dressings: shutters, grille, window box, canopy).</summary>
 public sealed record JoineryDetails(JoineryReveal? Reveal = null, JoinerySill? SillInside = null, JoinerySill? SillOutside = null, JoinerySurround? Surround = null, JoineryThreshold? Threshold = null,
     JoineryShutters? Shutters = null, JoineryGrille? Grille = null, JoineryWindowBox? WindowBox = null, JoineryCanopy? Canopy = null,
     JoineryKeystone? Keystone = null, JoineryHead? Head = null, JoineryApron? Apron = null,
-    JoineryLining? Lining = null, JoineryArchitrave? Architrave = null);
+    JoineryLining? Lining = null, JoineryArchitrave? Architrave = null, JoineryWings? Wings = null);
 
 /// <summary>
 /// A door or window type as the configurator edits it (the old Lapin's
@@ -1165,6 +1175,8 @@ public static class Joinery
                 // A leaf stood off the frame's centre (decision 970, AC1), lapping over the frame at its sides and head, not at the floor (decision 972).
                 var lc = f.Offset + (sh.Offset ?? 0);
                 if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + leafLap };
+                // A leaf standing off the floor (decision 1098).
+                if (sh.Rise is > 0 and var rise && r.Z0 + rise < r.Z1 - 0.1) r = r with { Z0 = r.Z0 + rise };
                 double ly0 = lc - t / 2, ly1 = lc + t / 2;
                 if (!solid)
                 {
