@@ -9,7 +9,7 @@ summary: Barras de acero con extremos configurables —prolongados o retranquead
 ![La pestaña Acero](shots/ribbon-steel.webp)
 
 - **Nave de pórticos…**: una nave de acero completa a partir de unas pocas cifras, en el configurador de naves (más abajo).
-- **Barra** (<kbd>SM</kbd>): una barra de acero entre dos puntos, en la cota superior de la planta, con la cara superior de la sección sobre el eje, como una viga. Su tipo se elige en Propiedades antes del primer clic, o desde la pestaña **Catálogo**, donde cada tipo de acero se dibuja por su sección.
+- **Barra** (<kbd>SM</kbd>): una barra de acero entre dos puntos, en la cota superior de la planta, con la cara superior de la sección sobre el eje, como una viga. Su tipo se elige en Propiedades antes del primer clic, o desde la pestaña **Biblioteca**, donde cada tipo de acero se dibuja por su sección.
 - **Convertir en barra**: los contornos dibujados seleccionados se convierten en barras (más abajo).
 - **Inglete** y **Ajustar**: dos barras unidas por sus extremos (más abajo).
 - **Tipos de acero**: los tipos de barra del proyecto, y otros nuevos.

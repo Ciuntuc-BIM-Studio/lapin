@@ -2929,7 +2929,7 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 /* The Catalog's libraries (decision 263 stage 4b) and the firm folders block of the library dialogs. */
 .catalog-library { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .catalog-lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.catalog-lib-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
+.catalog-lib-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
 .catalog-lib-row .sy-thumb { width: 44px; height: 32px; }
 .firm-files { margin-top: 8px; }
 .firm-list li { display: flex; align-items: center; gap: 2px; }
@@ -2944,7 +2944,14 @@ input[aria-invalid="true"] { border-color: var(--err); outline-color: var(--err)
 .nav-style-text { display: flex; flex-direction: column; gap: 1px; }
 .status-nav { display: inline-flex; align-items: center; gap: 3px; }
 /* The part's tree while a part is edited (Studio, decision 517). */
-.sel-card.part-tree { left: 12px; right: auto; top: 132px; bottom: 12px; width: 300px; overflow-y: auto; gap: 8px; }
+/* The Parts editor's panels stand where the browser and the properties do. */
+.part-tree-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 12px 14px; }
+.part-params-panel { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.part-params-panel > :not(.panel-head) { margin: 0 14px; }
+.part-params-head.panel-head { flex-direction: row; align-items: center; justify-content: space-between; padding-right: 34px; }
+.part-category { gap: 8px; }
+.part-category select { flex: 1; min-width: 0; }
+.view-area:has(.parts-editor-bar) :is(.hotbar, .hotbar-handle, .hud-card, .hud-map, .key-plan-button) { display: none; }
 .part-tree .part-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 2px; }
 .part-tree .part-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .part-tree .part-list li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -3123,7 +3130,6 @@ polygon.part-plane { fill: var(--accent); fill-opacity: 0.14; stroke: var(--acce
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 520px) { .msg-time { display: none; } .msg-source { max-width: 30%; } }
 /* The part's parameter table and Flex (stage P1). */
-.sel-card.part-params-panel { left: 324px; right: auto; top: 132px; bottom: auto; width: 520px; max-width: calc(100% - 340px); max-height: calc(100% - 150px); overflow-y: auto; gap: 8px; }
 .part-params.wide { width: 100%; border-collapse: collapse; font-size: 12px; }
 .part-params.wide th { text-align: left; font-weight: 500; opacity: 0.7; padding-bottom: 3px; }
 .part-params.wide td { padding: 2px 6px 2px 0; vertical-align: middle; }
@@ -3263,7 +3269,7 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .board-panel .tb-preview { min-height: 80px; max-height: 180px; overflow: hidden; display: flex; justify-content: center; }
 .board-panel .tb-preview svg { max-width: 100%; max-height: 176px; width: auto; height: auto; }
 .sketch-bar.in3d { top: auto; bottom: 64px; max-width: calc(100% - 120px); }
-.sketch-bar.in3d[data-sketch-bar=part] { left: calc(50% + 162px); max-width: calc(100% - 348px); }
+.sketch-bar.in3d[data-sketch-bar=part] { left: 0; right: 0; top: 38px; bottom: auto; transform: none; width: auto; max-width: none; justify-content: flex-start; border-width: 0 0 1px; border-color: var(--rule); border-radius: 0; box-shadow: none; background: var(--panel, var(--hud)); padding: 6px 10px; }
 .sketch-bar-title { font-weight: 600; white-space: nowrap; }
 .sketch-bar .sketch-chip.inline { position: static; transform: none; padding: 3px 10px; box-shadow: none; }
 .sketch-bar-group { display: inline-flex; align-items: center; gap: 1px; padding-left: 8px; border-left: 1px solid var(--rule); }
@@ -3833,3 +3839,54 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .archicad-part-preview img { display: block; border-radius: 2px; background: #fff; }
 .archicad-part-detail { margin-top: 10px; }
 .archicad-part-detail .archicad-parts-table { max-height: 28vh; }
+
+/* The Parts editor (decision 1068): the bar over the view, the tool strip, the solid forms, the steps, the sizes, the Library's part cards. */
+.parts-editor-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 6; display: flex; flex-direction: column; background: var(--panel, var(--hud)); border-bottom: 1px solid var(--rule); }
+.parts-editor-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; }
+.parts-editor-row > [data-field=part-show-model] { margin-left: auto; }
+.parts-editor-title { font-weight: 600; color: var(--accent); white-space: nowrap; }
+.parts-editor-bar .parts-editor-name { width: 150px; font-weight: 600; }
+.parts-editor-bar .btn.small { width: auto; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; }
+.parts-editor-bar .btn.on { border-color: var(--accent); color: var(--accent); }
+.part-tools { position: relative; border-top: 1px solid var(--rule); }
+.part-tool-strip { display: flex; gap: 6px; padding: 3px 8px; overflow-x: auto; }
+.part-tool { display: grid; justify-items: center; gap: 2px; width: auto; height: auto; min-width: 46px; padding: 4px 5px; font-size: 11px; }
+.part-tool-form { position: absolute; left: 10px; top: calc(100% + 8px); width: 290px; max-height: 60vh; overflow-y: auto; padding: 10px; background: var(--panel, var(--hud)); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+.part-tool-group { display: inline-flex; gap: 1px; padding-right: 8px; border-right: 1px solid var(--rule); }
+.part-tool-group:last-child { border-right: 0; padding-right: 0; }
+.part-tool.on { color: var(--accent); background: var(--accent-wash); }
+.part-solid-form { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; background: var(--wash); border: 1px solid var(--rule); border-radius: 3px; }
+.part-solid-form.inline { margin: 2px 0 4px; }
+.part-form { display: flex; flex-direction: column; gap: 4px; }
+.part-form > label:not(.part-check) { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px; align-items: center; }
+.part-form input:not([type="checkbox"]), .part-form select { min-width: 0; width: 100%; box-sizing: border-box; }
+.part-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.part-profiles { border: 1px solid var(--rule); border-radius: 3px; margin: 0; padding: 2px 6px 4px; }
+.part-tree .part-list li.nested { padding-left: 18px; }
+.part-tree .part-list li.form { display: block; }
+.part-tree .part-list li.nested .part-offset { display: inline-flex; align-items: center; gap: 4px; }
+.part-offset input { width: 64px; }
+.part-step-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 3px 8px; padding: 2px 0 4px 16px; }
+.part-step-field { display: inline-flex; align-items: center; gap: 4px; }
+.part-step-field input { width: 64px; }
+.part-sizes { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.part-size-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.part-size-table th { text-align: left; font-weight: 500; opacity: 0.7; }
+.part-size-table input { width: 64px; }
+.part-card { grid-template-columns: minmax(0, 1fr); cursor: default; position: relative; }
+.part-card-main { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; border: 0; background: none; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+.part-card-actions { display: flex; gap: 2px; justify-content: flex-end; }
+.part-picture { stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; fill: none; }
+.part-picture.empty { display: inline-grid; place-items: center; color: var(--ink-muted); }
+.catalog-parts { display: flex; flex-direction: column; gap: 8px; }
+
+.part-params-panel .part-params { table-layout: fixed; width: calc(100% - 28px); }
+.part-params-panel .part-params th:nth-child(1) { width: 27%; }
+.part-params-panel .part-params th:nth-child(2) { width: 36%; }
+.part-params-panel .part-params th:last-child { width: 24px; }
+.part-params-panel .part-params td { padding: 3px 6px 3px 0; vertical-align: top; overflow-wrap: anywhere; }
+.part-params-panel .part-params .cell { min-width: 0; }
+.part-param-here { font-size: 11px; }
+.view-area:has(.parts-editor-bar) .viewcube-host { top: 104px; }
+.view-area:has(.parts-editor-bar) .hud-hint { top: 46px; z-index: 7; }
+.part-tree .part-list + .part-title { margin-top: 12px; }

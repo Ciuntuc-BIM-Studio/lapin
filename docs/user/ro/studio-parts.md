@@ -1,87 +1,141 @@
 ---
 title: Piese
 order: 87
-summary: Editează pe loc un solid Studio sau o piesă plasată cu Tab — restul modelului se estompează, iar arborele piesei arată originea, schițele, pașii și parametrii.
+summary: Editorul de piese face o piesă din schițe și corpuri conduse de parametri cu nume și formule; fiecare obiect al piesei urmează, iar Biblioteca păstrează piesele de refolosit.
 ---
+
+<!-- video studio-parts -->
 
 ## Ce este o piesă
 
-O **piesă** este un solid Studio cu o definiție în spate: un solid schițat cu pașii lui, sau un obiect propriu ale cărui corpuri urmează **parametri** (ceea ce era înainte o familie). Piesa se plasează de câte ori ai nevoie, iar fiecare obiect își păstrează propriile valori ale parametrilor.
+O **piesă** este un obiect Studio cu o definiție în spate: schițe, corpurile desenate din ele, pașii făcuți asupra lor (racordări, goliri…) și **parametri** care le conduc pe toate. Piesa se plasează de câte ori ai nevoie, iar fiecare obiect își păstrează propriile valori. Revit îi spune familie, Inventor piesă cu iParts; aici e un singur lucru, editat în **Editorul de piese**.
 
-**Familiile sunt acum piese.** Un proiect salvat cu familii se deschide cu aceleași obiecte ca piese, cu aceleași nume, valori și identificatori; colțurile lor sunt schițe proprii ale piesei. **Studio → Piese…** le gestionează (pagina Familii o descrie), iar uneltele vechi funcționează în continuare.
+**Familiile sunt piese.** Un proiect salvat cu familii se deschide cu aceleași obiecte ca piese, cu aceleași nume, valori și identificatori. **Studio → Piese…** le gestionează (o descrie pagina Familii).
 
-## Editarea unei piese
+## Fă o piesă, pas cu pas
 
-Selectează în 3D un solid Studio sau o piesă plasată, apoi fă una dintre acestea:
+O placă cu o fantă și o gaură, a cărei lungime de fantă este un parametru.
 
-- apasă **Tab**;
-- dă **dublu clic** pe piesă în 3D;
-- apasă **Editează piesa** în **Studio → Părți**, sau în secțiunea **Piesă** din Proprietăți.
+1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
 
-Piesa intră atunci în **modul de editare**. Restul modelului se estompează și nu poate fi selectat, dar rămâne acolo ca să te prinzi de el. Piesa se desenează ca de obicei, iar bara de deasupra vederii spune ce editezi.
+   ![Editorul de piese pe o piesă nouă: navigatorul în stânga, Parametri în dreapta, uneltele deasupra vederii](shots/parts-editor-empty.webp)
 
-![Masa în model, selectată](shots/studio-part-model.webp)
+2. **Schiță.** Apasă **Schiță** în bară, alege un plan (și, dacă vrei, cât de departe stă schița de el) și apasă **+ Schiță**. Camera se întoarce drept spre plan. Desenează cu uneltele Desen din bară: un **Dreptunghi** și un **Cerc** înăuntrul lui.
 
-![Masa în modul de editare: modelul estompat, planul din față al originii afișat, arborele piesei în stânga](shots/studio-part-edit.webp)
+3. **Dă nume unei cote.** Alege o unealtă de cotare, alege latura de jos a dreptunghiului, apasă Enter și scrie `Slot = 400`. Piesa are acum un parametru **Slot** de 400 mm, iar cota e legată de el: schimbi parametrul și schița urmează. Numele este cheia folosită în formule.
 
-Ca să ieși, apasă din nou **Tab** sau **Esc**, ori **Termină piesa** în arbore. Ieșirea nu este un pas de anulare; fiecare modificare făcută înăuntru este un pas de anulare, ca peste tot în Lapin.
+   ![O cotă scrisă ca Slot = 400 în schița piesei](shots/studio-part-sketch-named.webp)
 
-Tab nu face nimic special cât timp un câmp de text are focusul, cât timp e deschis un dialog sau cât timp rulează o unealtă: atunci strânge panourile ca înainte.
+   ![Aceeași schiță cu cota făcută: piesa are un parametru Slot](shots/studio-part-sketch-named-done.webp)
 
-## Arborele piesei
+4. **Termină schița** cu **Esc** (sau **Termină schița** în bara ei). Ești înapoi în editor.
 
-Panoul din stânga vederii arată din ce e făcută piesa și se citește din nou după fiecare modificare.
+5. **Extrudează.** Apasă **Extrudare**, scrie o adâncime (`50 mm` sau o formulă, ca `=Slot / 8`) și apasă **Adaugă**. Cercul din interiorul conturului devine o **gaură**: lasă pornit **Găuri din contururile interioare**. Placa e acum piesa, așa că scoate cutia de pornire cu **×** de pe rândul ei din navigator (o piesă păstrează cel puțin un corp).
 
-![Arborele piesei: origine, schițe, pași și parametri](shots/studio-part-tree.webp)
+   ![Formularul Extrudare: schița, Nou, adâncimea](shots/parts-editor-extrude.webp)
 
-- **Origine** are cele trei planuri ale piesei: sus (xy), față (xz) și dreapta (yz). Du cursorul pe unul ca să-l vezi în 3D, sau dă clic pe el ca să rămână afișat; încă un clic îl ascunde.
-- **Schițe** listează schițele piesei. O schiță a unui solid (extrudare, baleiere, revoluție, loft) se deschide pe vederea ei, ca la **Editează schița**; fiindcă schița trăiește pe vederea ei, modul de editare se încheie când o deschizi. O piesă făcută din corpuri se deschide în editorul ei, cu piesa aleasă.
-- **Pași** listează din ce e făcută piesa, în ordine: operația ei sau corpurile, apoi pașii făcuți asupra ei (împinge/trage, racordare, golire, împărțire…). Un pas oprit apare cenușiu; un corp făcut doar când se îndeplinește o condiție o arată (*oprit când nu HasShelf*). La pașii făcuți asupra piesei, butoanele pornesc sau opresc pasul, îl mută mai devreme sau mai târziu ori îl scot. Un clic pe numele unui pas arată piesa în Proprietăți, unde se editează numerele lui.
-- **Parametri** listează fiecare parametru cu valoarea, unitatea și valoarea implicită, și dacă ține de fiecare obiect (*instanță*) și este *publicat*. Scrie o valoare nouă și apasă Enter: obiectul piesei o urmează. Un parametru diferit de cel implicit apare îngroșat; unul derivat își arată formula. **Parametri…** deschide tabelul întreg (secțiunea următoare).
+6. **Taie.** Fă o a doua schiță pe alt plan, desenează un dreptunghi, apoi **Extrudează**-l cu **Operație: Tăiere**: își scade forma din primul corp. **În ambele sensuri față de schiță** taie de ambele părți ale planului schiței.
 
-## Tabelul de parametri
+   ![Formularul de tăiere și tăietura în piesă](shots/parts-editor-cut.webp)
 
-**Parametri…** în arbore deschide lângă el un tabel mai lat, unde parametrii se fac și se pun la punct. Rândurile sunt grupate după *grup*, și fiecare are:
+   ![Piesa cu tăietura făcută](shots/studio-part-cut.webp)
 
-- **Nume**: eticheta și, lângă ea, cheia folosită în formule.
-- **Valoare sau formulă**: valoarea proprie a piesei, de la care pornește fiecare obiect. Scrie o valoare (o lungime în unitatea proiectului sau cu a ei: `1600`, `1.6m`) sau `=` și o formulă din ceilalți parametri (`=W / 2`): parametrul devine **derivat**, valoarea lui se calculează la fiecare cerere și nu se păstrează. O valoare scrisă peste o formulă o ia pe aceasta.
-- **Acest obiect**: valoarea proprie a obiectului, pentru un parametru de *instanță*. Un parametru de *tip* arată doar valoarea implicită, aceeași pentru fiecare obiect, iar unul derivat arată `= valoare`, cu formula la trecerea mouse-ului.
-- **Inst.**: instanță (fiecare obiect poate avea valoarea lui) sau tip (valoarea piesei pentru toate). Dacă schimbi un parametru de instanță în tip, valorile proprii ale obiectelor se pierd, iar tabelul o spune.
-- **Publ.**: publicat, adică apare în Proprietățile obiectului din model. Un parametru nepublicat rămâne treaba internă a piesei.
-- **Măsurat ca**: *Fără măsură* (implicit), sau **Lungime**, **Număr**, **Arie** ori **Volum**: o piesă pusă dă atunci acest parametru ca o cantitate de acel fel, ca devizul să o poată prețui după ea (vezi mai jos). Doar o lungime sau un număr poate fi o măsură.
-- **⋯**: meniul rândului deschide restul: cheia (redenumirea ei o redenumește și în formule), eticheta, descrierea, grupul, minimul și maximul, felul și unitatea, **Mută în sus**, **Mută în jos** și **Șterge**. Motorul refuză **Șterge** cât timp o formulă sau o cotă de schiță încă folosește parametrul, și spune unde, sub rând.
+7. **Formule.** În **Parametri** apasă **+ Parametru** și, în coloana **Formulă** a rândului nou, scrie `Slot / 2`. Parametrul e derivat: valoarea lui se calculează la fiecare cerere.
 
-**+ Parametru** adaugă unul din felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. Fiecare schimbare este un pas de anulare.
+   ![Parametri: Slot și un parametru calculat din el](shots/studio-part-params-formula.webp)
 
-![Tabelul de parametri: grupe, un parametru derivat cu formula lui, tip și instanță, publicat](shots/studio-part-params.webp)
+8. **Finisaj.** Apasă **Termină piesa** (sau Tab, sau Esc). Piesa e în Bibliotecă, gata de plasat.
+
+## Editorul de piese
+
+Selectează în 3D un solid Studio sau o piesă plasată și fă una dintre acestea: apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editorul de piese** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** și **Deschide în editorul de piese** din Bibliotecă îl deschid și ele, fără niciun obiect ales.
+
+![O masă în model, selectată](shots/studio-part-model.webp)
+
+![Editorul de piese: navigatorul în stânga, uneltele și piesa deasupra vederii, Parametri în dreapta](shots/studio-part-edit.webp)
+
+- **Navigatorul** ia locul browserului proiectului, în stânga (secțiunea următoare).
+- **Parametri** iau locul proprietăților, în dreapta: **Nume | Valoare | Formulă**, ca Family Types din Revit.
+- **Bara** de deasupra vederii 3D are numele piesei (îl redenumești acolo), **Arată modelul**, **Salvează în bibliotecă** și **Termină piesa**, iar dedesubt uneltele.
+
+Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de el; **Arată modelul** îl oprește de tot (pornește oprit pentru o piesă deschisă din Bibliotecă). Fiecare modificare e un pas de anulare. Ca să ieși apasă **Termină piesa**, **Tab** sau **Esc**. Tab nu face nimic special cât timp un câmp de text are focusul, cât timp e deschis un dialog sau cât timp rulează o unealtă.
+
+### Uneltele
+
+| Unealtă | Ce face |
+|---|---|
+| **Schiță** | O schiță pe un plan al originii piesei, cu o decalare opțională (o lungime sau `=formulă`). |
+| **Extrudare**, **Revoluție**, **Măturare**, **Loft** | Un corp dintr-o schiță: pe o adâncime (sau în ambele sensuri), în jurul unei axe cu un unghi, de-a lungul unei schițe-traseu sau prin mai multe schițe. Fiecare are **Operație**: **Nou**, **Îmbină** (îl unește cu corpul dinainte sau cu cel ales) sau **Tăiere** (îl scade din ele). **Găuri din contururile interioare** face gaură din orice contur închis din interiorul celui al corpului, și din unul desenat mai târziu. Un corp poate avea **Material** propriu. |
+| **Racordare**, **Teșire**, **Împinge/Trage**, **Coajă**, **Oglindește**, **Repetare** | Uneltele 3D ale Studio. În Editorul de piese ce fac ele e un **pas al piesei**, deci îl are fiecare obiect al piesei și urmează parametrii. |
+
+Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului sau o formulă a parametrilor.
+
+### Navigatorul
+
+![Navigatorul: origine, corpuri cu schițele lor, pași](shots/studio-part-tree.webp)
+
+- **Origine**: cele trei planuri ale piesei, sus (xy), față (xz) și dreapta (yz). Du cursorul pe unul ca să-l vezi în 3D, sau dă clic ca să rămână afișat.
+- **Corpuri**, în ordine, fiecare cu schița lui dedesubt. Butoanele unui corp îl schimbă (operație, adâncime, material, nume), îl mută mai devreme sau mai târziu ori îl scot. Un corp făcut doar când se îndeplinește o condiție o arată (*făcut când HasShelf*) și e cenușiu cât timp e oprit. Un clic pe o schiță o redeschide; lângă ea sunt decalarea, redenumirea și eliminarea.
+- **Pași**: ce au făcut uneltele 3D. Poți opri sau porni un pas, îl muți sau îl scoți; numerele lui se editează în rândul lui.
+- **Elemente**: ce ține piesa (mai jos).
+
+## Parametri
+
+![Parametri: grupe, o valoare, un parametru derivat cu formula lui](shots/studio-part-params.webp)
+
+Fiecare rând are un **Nume** (eticheta și, lângă ea, cheia folosită în formule), o **Valoare** și o **Formulă**.
+
+- **Valoarea** este valoarea proprie a piesei, de la care pornește fiecare obiect. Scrie un număr (o lungime în unitatea proiectului, sau cu unitate: `1600`, `1.6m`).
+- **Formula** face parametrul **derivat**: scrie o formulă a celorlalți parametri (`W / 2`) și valoarea se calculează la fiecare cerere, niciodată stocată. Golește formula ca s-o iei.
+- `Slot = 400` scris în cota unei schițe face parametrul și leagă cota de el, ca în pașii de mai sus.
+- Meniul **⋯** al rândului deschide restul: **Instanță** (fiecare obiect poate avea valoarea lui) sau tip (valoarea piesei pentru toate), **Publicat** (apare în Proprietățile obiectului în model), **Măsurat ca** (mai jos), cheia, eticheta, descrierea, grupa, minimul și maximul, felul și unitatea, **Mută în sus**, **Mută în jos** și **Șterge**. Motorul refuză **Șterge** cât timp o formulă sau o cotă mai folosește parametrul și spune unde.
+- **+ Parametru** adaugă unul de felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. **Clasa IFC** de deasupra rândurilor este ce e piesa în IFC; schimbată, ajunge la obiectele deja plasate.
+
+**Valorile unui obiect** nu se editează aici: selectează obiectul în model și setează-le în Proprietăți (secțiunea următoare). Când obiectul editat are o valoare proprie, rândul spune *here* și valoarea, cu un × ca s-o lase să urmeze din nou piesa.
+
+### Mărimi
+
+O **mărime** este un set cu nume de valori (tipurile de familie din Revit, rândurile iPart din Inventor). Deasupra rândurilor, **Mărime** alege ce arată și ce editează coloana Valoare: **Valori implicite** (valorile proprii ale piesei) sau o mărime, ale cărei valori le editează atunci coloana. **+** adaugă o mărime, pornind de la valorile curente, iar creionul și coșul o redenumesc și o șterg. Butonul de tabel arată valorile tuturor mărimilor alăturat, ca să le editezi acolo. Un obiect plasat își alege mărimea cu selectorul **Mărime** din Proprietăți (și din bară la plasare); ia valorile ei, iar valorile proprii le acoperă pe ale mărimii.
 
 ## Flex
 
-**Flex** (comutatorul din tabel) te lasă să încerci valori fără să schimbi piesa. Cât timp e pornit, schimbarea unei valori cere motorului doar o **previzualizare**: piesa cu acele valori se desenează ca o **fantomă** punctată peste piesă în 3D, iar **volumul** ei apare sub tabel. O valoare care nu dă o piesă (o adâncime nepozitivă, o formulă care eșuează) arată motivul motorului în locul fantomei. Un parametru de instanță flexează în **Acest obiect**, unul de tip în celula valorii lui implicite.
+**Flex** (comutatorul de sus din Parametri) te lasă să încerci valori fără să schimbi piesa. Cât timp e pornit, schimbarea unei valori cere motorului doar o **previzualizare**: piesa cu acele valori se desenează ca o **fantomă** punctată peste piesă în 3D, iar **volumul** ei apare sub tabel. O valoare care nu dă o piesă (o adâncime nepozitivă, o formulă care eșuează) arată motivul motorului în locul fantomei.
 
-**Păstrează** aplică valorile încercate: o valoare de instanță obiectului acesta, valoarea unui parametru de tip ca noua valoare implicită a piesei, totul într-un singur pas de anulare. **Pune înapoi** le uită; oprirea Flex-ului sau închiderea tabelului face la fel.
+**Păstrează** face din valorile încercate noile valori implicite ale piesei, într-un singur pas de anulare. **Pune înapoi** le uită; oprirea Flex-ului face la fel.
 
 ![Flex: lățimea schimbată la 2 m, fantoma punctată peste masă, volumul sub tabel](shots/studio-part-flex.webp)
 
 ## În model: parametrii publicați
 
-Înapoi în model, Proprietățile unei piese puse arată **doar parametrii ei publicați**. Un parametru de instanță este un câmp de editat pentru acest obiect (un câmp gol e valoarea implicită a piesei); unul de tip este doar de citit, cu insigna *tip*, fiindcă ține de piesă; unul derivat este doar de citit, cu insigna *formulă* și formula la trecerea mouse-ului. **Editează piesa (Tab)** intră în modul de editare, unde se pun la punct restul.
+În model, Proprietățile unei piese plasate arată **doar parametrii ei publicați**. Un parametru de instanță e un câmp de editat pentru acest obiect (un câmp gol e valoarea piesei); unul de tip e doar de citit, cu insigna *type*; unul derivat e doar de citit, cu insigna *formula* și formula la trecerea cursorului. **Editorul de piese (Tab)** intră în editor, unde se pregătește restul. Cu mai multe obiecte ale unei piese selectate, o valoare se setează pe toate. Dacă piesa are mărimi, un selector **Mărime** de acolo o alege pentru obiect.
 
 ## Valorile piesei în extrase, filtre și deviz
 
 **Parametrii publicați** ai unei piese puse, și cei derivați, sunt câmpuri ale elementului, numite după cheile lor: coloana **L** a unui extras de câmpuri listează lungimea fiecărei piese puse, **N** numărul ei derivat de stâlpi, o coloană-formulă `= L * N` le calculează, regula unui filtru *L este mai mare decât 10* le ia pe cele mai lungi, iar o etichetă sau un text viu scrie `{L}` (în unitatea proiectului). Se calculează la fiecare cerere din piesă și din valorile proprii ale obiectului, așa că un extras urmărește pe loc o valoare schimbată; nimic nu se păstrează pe element. În alegătorul de câmpuri sunt la **Parametrii lui**, în setul `Lapin_PartParameters` (`Lapin_PartParameters.L` îl numește când alt câmp are același nume). Un parametru nepublicat nu e câmp.
 
-Un parametru marcat în tabel la **Măsurat ca** este și o **cantitate** a piesei puse, în setul propriu Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` într-un extras, la cantități în alegătorul de câmpuri). Articolele de deviz de pe piesă (**Execuție → Atribuie articole…**; piesa e un tip ca oricare altul) o citesc întâi: o piesă de gard al cărei **L** e marcat Lungime, prețuită de un articol pe metru, costă 20 m pentru un gard cu L = 20 m, nu după volumul lui; un număr întreg **N** marcat Număr, prețuit pe bucată, dă N bucăți pe piesă pusă. Un articol după o măsură pe care piesa n-a marcat-o citește corpul piesei, ca înainte (volumul, suprafața). Exportul IFC scrie parametrii marcați ca setul de cantități `Lapin_PartQuantities` al elementului, lângă cantitățile lui de bază.
+Un parametru marcat la **Măsurat ca** în meniul rândului este și o **cantitate** a piesei puse, în setul propriu Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` într-un extras, la cantități în alegătorul de câmpuri). Articolele de deviz de pe piesă (**Execuție → Atribuie articole…**; piesa e un tip ca oricare altul) o citesc întâi: o piesă de gard al cărei **L** e marcat Lungime, prețuită de un articol pe metru, costă 20 m pentru un gard cu L = 20 m, nu după volumul lui; un număr întreg **N** marcat Număr, prețuit pe bucată, dă N bucăți pe piesă pusă. Un articol după o măsură pe care piesa n-a marcat-o citește corpul piesei, ca înainte (volumul, suprafața). Exportul IFC scrie parametrii marcați ca setul de cantități `Lapin_PartQuantities` al elementului, lângă cantitățile lui de bază.
+
+## Piesele din Bibliotecă
+
+Fila **Bibliotecă** a browserului (se numea Catalog) listează piesele sub chip-ul **Piese**, fiecare ca o cartelă cu o imagine mică a piesei.
+
+![Piesele din Bibliotecă: piesele proiectului ca cartele](shots/parts-library.webp)
+
+- **Piesă nouă** face una și o deschide în Editorul de piese.
+- Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Deschide în editorul de piese** o editează, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`.
+- Sub **Din biblioteci**, piesele păstrate (și cele din folderele firmei și din extensii) au aceeași imagine și un buton **Plasează**: piesa e adăugată în proiect și pusă imediat în mână.
+
+O piesă pe care n-a plasat-o nimeni se editează pe un **obiect temporar**, care dispare când se închide editorul; piesa rămâne.
 
 ## Constrânge piesa: schițele proprii ale piesei
 
-O piesă ale cărei corpuri sunt scrise ca colțuri (`[W, D]`, `[W - L, L]`…) poate deveni o piesă cu **schițe proprii**. În arborele piesei apasă **Constrânge piesa** (și în secțiunea **Piesă** din Proprietăți). Conturul fiecărui corp devine o schiță pe planul lui, fiecare colț ținut de cote orizontale și verticale care poartă aceleași formule, așa că piesa își păstrează exact forma și volumul. Arborele listează apoi schițele, cu cât de libere sunt, iar butonul dispare. Este un singur pas de anulare.
+O piesă ale cărei corpuri sunt scrise ca colțuri (`[W, D]`, `[W - L, L]`…) poate deveni o piesă cu **schițe proprii**. În navigator apasă **Constrânge piesa**, sub Corpuri. Conturul fiecărui corp devine o schiță pe planul lui, fiecare colț ținut de cote orizontale și verticale care poartă aceleași formule, așa că piesa își păstrează exact forma și volumul. Navigatorul listează apoi schițele, cu cât de libere sunt, iar butonul dispare. Este un singur pas de anulare.
 
-![Arborele după Constrânge piesa: schițele piesei, fiecare complet constrânsă](shots/studio-part-constrained.webp)
+![Navigatorul după Constrânge piesa: schițele piesei, fiecare complet constrânsă](shots/studio-part-constrained.webp)
 
 ## Editarea schiței unei piese
 
-Apasă o schiță a piesei în arbore (sau dublu clic pe piesă în modul ei de editare, care deschide prima schiță cu un corp). Schița se deschide pe **aceeași planșetă de schiță ca orice altă schiță din Lapin** (desenul pe un plan, Editează schița unei plăci, schița pe o față):
+Apasă o schiță a piesei în navigator. Schița se deschide pe **aceeași planșetă de schiță ca orice altă schiță din Lapin** (desenul pe un plan, Editează schița unei plăci, schița pe o față):
 
 - camera 3D se întoarce lin să privească drept spre planul schiței și revine unde era când ieși;
 - restul piesei rămâne estompat în spate, iar schița e desenată pe planul ei: formele colorate după cât de libere sunt (albastru libere, închis complet fixate, roșu în conflict), glifele constrângerilor și cotele;
@@ -92,19 +146,12 @@ Apasă o schiță a piesei în arbore (sau dublu clic pe piesă în modul ei de 
 
 - **Desenezi și modifici** cu comenzile din Desen, din bară, din fila Desen sau scrise în linia de comandă: **Linie**, **Polilinie**, **Dreptunghi**, **Cerc**, **Arc**, **Paralelă**, **Taie**, **Prelungește**, **Racordare**, **Teșire**, **Șterge**, plus Mută, Copiază, Rotește, Oglindește. Atragerile, urmărirea și lungimile scrise merg ca pe un plan. Un punct pus pe unul existent rămâne **coincident** cu el (ține Ctrl la clic ca să-l pui liber), laturile unui dreptunghi rămân orizontale și verticale. Fiecare comandă e un pas de anulare. Schița unei piese ia linii, polilinii, cercuri și arce: o elipsă, o hașură, un text sau o linie ajutătoare e refuzată la terminare.
 - **Muți un punct** selectând o formă și trăgând de mânerul ei: motorul rezolvă constrângerile când îi dai drumul.
-- **Constrângeri**: aceleași unelte ca în schița unui plan (Coincident, Orizontal, Egal, Fixează… și cotele). Dublu clic pe o cotă îi schimbă valoarea, sau scrii `=` și o formulă a parametrilor piesei (`=W - 2*L`). Vezi [Constrângeri de schiță](sketch-constraints.md).
+- **Constrângeri**: aceleași unelte ca în schița unui plan (Coincident, Orizontal, Egal, Fixează… și cotele). Dublu clic pe o cotă îi schimbă valoarea, sau scrii `=` și o formulă a parametrilor piesei, ori `Nume = valoare` ca să faci un parametru (`=W - 2*L`). Vezi [Constrângerile schiței](sketch-constraints.md).
 - **Deschide în 2D** arată aceeași schiță plat, pe vederea proprie a planului ei; **Înapoi la 3D** te întoarce.
 
 ![O linie desenată cu Linie din Desen pe schița piesei](shots/studio-part-sketch-line.webp)
 
 **Termină schița** (sau **Esc** fără nicio comandă pornită, sau **Tab**) scrie schița în piesă într-un **singur pas de anulare**: toate obiectele piesei urmează, formele care erau își păstrează identitatea (corpurile desenate din ele rămân), iar tu revii în modul de editare al piesei, cu camera ca înainte. Dacă schița nu se poate păstra (nu se rezolvă, un corp își pierde conturul, valorile unui obiect nu s-ar construi), Lapin spune de ce și schița rămâne deschisă. **Renunță** aruncă ce s-a desenat: piesa rămâne cum era. Anularea după Termină readuce schița cum ai lăsat-o.
-
-## Schițe și corpuri în arbore
-
-- **+ Schiță** adaugă o schiță pe planul ales (sus, față sau dreapta). Lângă fiecare schiță a piesei sunt butoane pentru a o redenumi și a o șterge (corpurile desenate din ea pleacă odată cu ea).
-- **+ Corp din schiță** face un corp din forma închisă a unei schițe: alege schița și scrie **adâncimea** lui, o lungime sau o formulă din parametri (`=H - T`). Sub pasul corpului din arbore se pot schimba adâncimea și condiția *făcut când*, iar corpul se poate scoate.
-
-O schiță a unui corp ale cărui colțuri sunt încă formule se deschide cu **Constrânge piesa**, care le face întâi schițe proprii ale piesei.
 
 ## Elemente pe care le ține o piesă
 
@@ -116,13 +163,13 @@ O piesă poate ține **elemente native**: pereți, planșee, mobilier, echipamen
 
 ![O bancă cu un perete în spate, al doilea obiect rotit și mai lat](shots/part-members-3d.webp)
 
-**Editarea.** Deschide modul de editare (**Tab**) și elementele pot fi alese și editate acolo, cu orice comandă: schimbi grosimea peretelui, îl muți, îi dai un tip. Schimbarea se scrie înapoi în piesă și ajunge în fiecare piesă plasată. În afara modului de editare, un clic pe un element al unei piese alege piesa; proprietățile lui spun ce piesă îl ține, cu **Editează piesa**.
+**Editarea.** Deschide editorul de piese (**Tab**) și elementele pot fi alese și editate acolo, cu orice comandă: schimbi grosimea peretelui, îl muți, îi dai un tip. Schimbarea se scrie înapoi în piesă și ajunge în fiecare piesă plasată. În afara editorului, un clic pe un element al unei piese alege piesa; proprietățile lui spun ce piesă îl ține, cu **Editează piesa**.
 
-**Elementele în arbore.** Arborele piesei are o secțiune **Elemente** care listează fiecare element cu clasa lui. **Selectează** îl alege, iar **Eliberează** îl lasă liber: rămâne în acest obiect ca element obișnuit și dispare din celelalte obiecte.
+**Elementele în navigator.** Navigatorul are o secțiune **Elemente** care listează fiecare element cu clasa lui. **Selectează** îl alege, iar **Eliberează** îl lasă liber: rămâne în acest obiect ca element obișnuit și dispare din celelalte obiecte.
 
 **Comenzi (drives).** Un atribut al unui element poate urma o formulă din parametrii piesei: alege atributul (de pildă `length` sau `height` la un perete), scrie formula (`W`, `H / 2`) și apasă **Set**; butonul coș de gunoi o oprește. Cu `length = W`, peretele are lungimea cât lățimea băncii, în fiecare obiect, oricare ar fi lățimea. O valoare comandată urmează formula ei.
 
-![Arborele piesei: peretele sub Elemente, lungimea lui comandată de W](shots/part-members-tree.webp)
+![Navigatorul: peretele sub Elemente, lungimea lui comandată de W](shots/part-members-tree.webp)
 
 **Ce se mișcă odată cu piesa.** Mutarea, rotirea, oglindirea, copierea și ștergerea unui obiect al piesei îi iau elementele cu el. O piesă doar din elemente nu are nevoie de corp propriu.
 
@@ -132,6 +179,4 @@ O piesă poate ține **elemente native**: pereți, planșee, mobilier, echipamen
 
 ## Mai departe
 
-Pagina Studio spune cum modelezi solide, iar pagina Familii cum merg managerul de piese, plasarea și Fă piesă din schiță.
-
-Schițele unei piese pot fi ținute cu **constrângeri** și cote: vezi [Constrângerile schiței](sketch-constraints.md).
+Pagina Studio spune cum modelezi solide, iar pagina Familii cum funcționează managerul de piese, plasarea și Fă piesă din schiță. Schițele dintr-o piesă se țin cu **constrângeri** și cote: vezi [Constrângerile schiței](sketch-constraints.md).

@@ -283,6 +283,25 @@ export function parseDimensionInput(text: string, kind: string, parseLength: (s:
   return { value: v };
 }
 
+/** A parameter's name: a letter or an underscore, then letters, digits and underscores. */
+export const PARAM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * `Width = 1200` typed in a part sketch's dimension: the name of a parameter and what it is worth (a value or `=formula`, read as
+ * a dimension is). Null when the text is not that form (a plain value, a formula starting with `=`, or `=` inside a formula's text).
+ */
+export function parseNamedDimension(text: string, kind: string, parseLength: (s: string) => number | null): { name: string; value: { value: number } | { formula: string } } | { error: string } | null {
+  const m = /^\s*([^=\s][^=]*?)\s*=\s*(.+?)\s*$/.exec(text);
+  if (!m) return null;
+  const name = m[1]!;
+  if (!PARAM_NAME.test(name)) return null;
+  const rhs = m[2]!;
+  const r = parseDimensionInput(rhs, kind, parseLength);
+  // What is no value is a formula of the parameters: `Gap = W - 2*Leg` needs no second equals sign.
+  if ('error' in r) return /[A-Za-z_]/.test(rhs) ? { name, value: { formula: rhs } } : r;
+  return { name, value: r };
+}
+
 /** A dimension as it reads in the view: R and Ø in front, degrees after an angle, driven ones in parentheses. */
 export function dimensionText(c: Pick<ConstraintDto, 'kind' | 'value' | 'measured' | 'driving'>, length: (m: number) => string): string {
   const v = c.driving ? c.value ?? c.measured : c.measured ?? c.value;

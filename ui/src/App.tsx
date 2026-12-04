@@ -42,6 +42,7 @@ import { openStandards } from './modules/core/standardsTab';
 import { isDesktop, projectTitle } from './engine/files';
 import { activate, backgrounds, dialog, findTool, moduleView, modules, overlays, productInfo, statusItems } from './platform/modules';
 import { ProjectBrowser } from './shell/ProjectBrowser';
+import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
 import { ToolPropertiesPanel } from './shell/ToolPropertiesPanel';
 import { Ribbon } from './shell/Ribbon';
@@ -95,6 +96,12 @@ setBrowserFindHooks({
  * the bundler drops the import with the branch).
  */
 const AssistantPanel = import.meta.env.VITE_ENGINE !== 'worker' ? lazy(() => import('./assistant/AssistantPanel')) : null;
+
+/** The left side: the project browser, or the browser of the edit mode that is on (the Parts editor's). */
+function BrowserPanel() {
+  const Own = useScope((s) => s.scope?.browser);
+  return Own ? <Own /> : <ProjectBrowser />;
+}
 
 /** The right side: properties, Tool Properties (opens automatically when a tool is active), and on desktop the assistant. */
 function RightPanel() {
@@ -447,7 +454,7 @@ function SideColumn({ side }: { side: Side }) {
         <Fragment key={p}>
           {i > 0 && open.length > 1 && <StackSep host={host} />}
           <div className={`side ${p === 'browser' ? 'browser-side' : 'props-side'}`} data-panel-id={p} style={{ flex: `${grow(p)} 1 0` }} onPointerDown={(e) => beginPanelDrag(e, p)}>
-            <PanelFold side={p} at={side} />{p === 'browser' ? <ProjectBrowser /> : <RightPanel />}
+            <PanelFold side={p} at={side} />{p === 'browser' ? <BrowserPanel /> : <RightPanel />}
           </div>
         </Fragment>
       ) : <FoldedBar key={p} panel={p} side={side} />)}
@@ -481,6 +488,7 @@ function Rail({ panel: side, side: at, label }: { panel: PanelId; side: Side; la
 
 /** A folded panel shown over the view for a moment: Escape or a click elsewhere puts it away. */
 function PanelOverlay() {
+  const ScopeBrowser = useScope((x) => x.scope?.browser);
   const overlay = usePanels((p) => p.overlay);
   const inset = usePanels((p) => (p.railsHidden ? 0 : 36));
   const browserWidth = usePanels((p) => p.browserWidth);
@@ -507,7 +515,7 @@ function PanelOverlay() {
   return (
     <div ref={ref} className={`panel-overlay side ${at}`} style={at === 'left' ? { left: inset, width } : { right: inset, width }}>
       <PanelFold side={overlay.side} at={at} overlay />
-      {browser ? <ProjectBrowser key={overlay.tab ?? "project"} show={overlay.tab === 'assistant' ? undefined : overlay.tab} /> : <PropertiesPanel />}
+      {browser && ScopeBrowser ? <ScopeBrowser /> : browser ? <ProjectBrowser key={overlay.tab ?? "project"} show={overlay.tab === 'assistant' ? undefined : overlay.tab} /> : <PropertiesPanel />}
     </div>
   );
 }
@@ -544,7 +552,7 @@ function Workspace() {
         <SideColumn side="right" />
         <PanelOverlay />
       </div>
-      <FloatingPanel panel="browser"><ProjectBrowser /></FloatingPanel>
+      <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>
       <FloatingPanel panel="props"><RightPanel /></FloatingPanel>
       <DockOverlay />
       <StatusBar />

@@ -5,6 +5,7 @@
  * command (element.rename, element.update, or the module's own).
  */
 
+import { useScope } from '../platform/scope';
 import { ColourField } from './ColourField';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlignHorizontalJustifyCenter, ChevronRight, Code2, CopyCheck, EyeOff, Focus, ListOrdered, Pipette, Search, Trash2 } from 'lucide-react';
@@ -195,6 +196,7 @@ function useFilter(root: React.RefObject<HTMLElement | null>, text: string, deps
 }
 
 export function PropertiesPanel() {
+  const scope = useScope((s) => s.scope);
   const selection = useUi((s) => s.selection);
   const toolId = useUi((s) => s.tool);
   // A placing tool on: what it will put down (its type), before the first click.
@@ -208,6 +210,7 @@ export function PropertiesPanel() {
       </aside>
     );
   }
+  if (scope?.properties && !(selection && scope.keeps?.(selection))) return <scope.properties />;
   return <SelectionPanel selection={selection} />;
 }
 

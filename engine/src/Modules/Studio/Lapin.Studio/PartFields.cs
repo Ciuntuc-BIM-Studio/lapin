@@ -32,7 +32,7 @@ public static class PartFields
     static bool Published(JsonObject p) => p["published"] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : true;
 
     static (JsonObject Def, PartParams.Resolved Values)? Resolved(IModelView m, Entity e) =>
-        Parts.IsInstance(e) && Parts.DefOf(Parts.TypeOf(m, e)) is { } def ? (def, PartParams.Resolve(def, e.Attrs["values"] as JsonObject)) : null;
+        Parts.IsInstance(e) && Parts.DefOf(Parts.TypeOf(m, e)) is { } def ? (def, PartParams.Resolve(def, Parts.OwnOf(def, e))) : null;
 
     /// <summary>The placed part's published parameters as fields, in its table's order (none for anything else).</summary>
     public static IReadOnlyList<NamedField> Of(IModelView m, Entity e)

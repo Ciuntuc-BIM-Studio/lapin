@@ -201,4 +201,4 @@ A **part** (what used to be a **family**) is a solid of your own with parameters
 
 ## Parts
 
-Select a solid or a placed part in 3D and press **Tab**, double-click it, or use **Studio → Parts → Edit part**: the rest of the model fades and the part's tree lists its origin, sketches, steps and parameters. See the Parts page.
+Select a solid or a placed part in 3D and press **Tab**, double-click it, or use **Studio → Parts → Parts editor**: the rest of the model fades, the browser lists the part's origin, bodies, sketches and steps, Parameters take the properties' place and a bar with the sketch, extrude, fillet and other tools stands over the view. See the Parts page.

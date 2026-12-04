@@ -88,7 +88,7 @@ Lapin conserva I miei strumenti su questo computer, per te (l’app desktop e il
 
 ## Il catalogo
 
-La scheda **Catalogo** del browser di progetto mostra i tipi del progetto per ogni strumento che posa elementi con tipo: muri, porte, finestre, solai, facciate continue, scale, rampe, controsoffitti e battiscopa. Ogni tipo è disegnato in piccolo (gli strati di un muro come la sua sezione in pianta, quelli di un solaio in sezione, il prospetto di una porta o di una finestra, il profilo di un battiscopa), con quello che è in poche parole.
+La scheda **Libreria** (prima Catalogo) del browser di progetto mostra i tipi del progetto per ogni strumento che posa elementi con tipo: muri, porte, finestre, solai, facciate continue, scale, rampe, controsoffitti e battiscopa. Ogni tipo è disegnato in piccolo (gli strati di un muro come la sua sezione in pianta, quelli di un solaio in sezione, il prospetto di una porta o di una finestra, il profilo di un battiscopa), con quello che è in poche parole.
 
 - un clic su una scheda posa elementi di quel tipo: lo strumento parte con esso;
 - trascina una scheda su un posto rapido per tenervi lo strumento con quel tipo;

@@ -40,6 +40,7 @@ Typing a command works too: `CNHORIZONTAL`, `CNFIX`, `CDIM`… are on each tool'
 
 - a number, with its unit if you like (`4 m`, `250 mm`, `45°`);
 - `=formula`, in the parameters of the part whose recipe uses the sketch (`=W / 2`);
+- `Name = value` (`Slot = 400`), in a sketch of a part in the Parts editor: the part gets a parameter of that name with that value, and the dimension is bound to it, in one undo step. If the part has a parameter of that name already, it takes the value;
 - **Enter** to keep the size the shape has now;
 - `Driven`, for a **reference**: it measures and does not drive.
 
@@ -74,7 +75,7 @@ A chip at the bottom of the view says what the solver found, while the view has 
 
 ![Fully constrained: the glyphs, the two dimensions and the chip](shots/sketch-constraints-fixed.webp)
 
-In the part's tree (**Studio → Parts → Edit part**), each sketch shows its number of constraints and the same words.
+In the Parts editor's browser (**Studio → Parts → Parts editor**), each sketch shows its number of constraints and the same words.
 
 ## A dimension drives the solid
 

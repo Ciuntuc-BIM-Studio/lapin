@@ -9,7 +9,7 @@ summary: Stahlstäbe mit einstellbaren Enden – verlängert oder zurückgesetzt
 ![Der Reiter Stahl](shots/ribbon-steel.webp)
 
 - **Rahmenhalle…**: eine ganze Stahlhalle aus wenigen Zahlen, im Hallenkonfigurator (unten).
-- **Stab** (<kbd>SM</kbd>): ein Stahlstab zwischen zwei Punkten, auf der Oberkante des Geschosses, die Oberkante des Querschnitts auf der Achse, wie ein Träger. Sein Typ wird vor dem ersten Klick in den Eigenschaften gewählt, oder im Reiter **Katalog**, wo jeder Stahltyp mit seinem Querschnitt gezeichnet ist.
+- **Stab** (<kbd>SM</kbd>): ein Stahlstab zwischen zwei Punkten, auf der Oberkante des Geschosses, die Oberkante des Querschnitts auf der Achse, wie ein Träger. Sein Typ wird vor dem ersten Klick in den Eigenschaften gewählt, oder im Reiter **Bibliothek**, wo jeder Stahltyp mit seinem Querschnitt gezeichnet ist.
 - **In Stab umwandeln**: die gewählten gezeichneten Umrisse werden Stäbe (unten).
 - **Gehrung** und **Einpassen**: zwei Stäbe an ihren Enden verbunden (unten).
 - **Stahltypen**: die Stabtypen des Projekts, und neue.

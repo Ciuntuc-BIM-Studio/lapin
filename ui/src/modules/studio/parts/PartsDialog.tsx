@@ -1,8 +1,7 @@
 /**
  * Studio → Parts… (audit S6): the parts of this project — each a parametric object of the user's own (what used to be a family) —
  * with how many objects use each. New, Import…, Export… (.lapinpart), Keep on this computer, the firm's folders, Rename, the IFC
- * class, Delete (refused while used), Place on a plan, and Edit part: the part's own edit mode (sketches, steps, parameters,
- * elements) on a placed object, where its content is edited.
+ * class, Delete (refused while used), Place on a plan, and Open in Parts editor (sketches, bodies, steps, parameters, elements).
  */
 
 import { confirmAction } from '../../../shell/prompts';
@@ -41,7 +40,7 @@ export function PartsDialog() {
       const r = await createPart(freeName(tr('Part'), taken), blankFamily());
       if (problem() || !r) return;
       setSelected(r.id);
-      notify('Part added to the project. Edit part opens its sketches and parameters.');
+      notify('Part added to the project. The Parts editor opens its sketches and parameters.');
     } finally { setBusy(false); }
   };
 
@@ -128,13 +127,13 @@ export function PartsDialog() {
               save={{ disabled: !current, get: async () => { if (!current) { notify('Choose a part to save.'); return null; } const r = await exportPart(current.id); return r ? { text: r.text, name: current.name } : null; } }} />
           </aside>
           <main className="tpl-detail" key={current?.id ?? ''}>
-            {!current ? <p className="muted">Choose a part, or start a new one. A part is edited in its own edit mode (Edit part): its sketches, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.</p> : (
+            {!current ? <p className="muted">Choose a part, or start a new one. A part is edited in the Parts editor: its sketches, bodies, steps, parameters and the elements it holds. Objects of a part are placed from Studio → Part, and take their own values.</p> : (
               <>
                 <div className="row wrap">
                   <input className="tpl-title-input" value={name} aria-label="Name" data-field="part-name" data-no-i18n onChange={(e) => setName(e.target.value)} onBlur={() => void rename()}
                     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
                   <span className="grow" />
-                  <button type="button" className="btn primary" disabled={busy} onClick={() => void edit()} data-field="part-edit" title="Opens the part's edit mode on a placed object (one is placed when there is none)"><PencilRuler size={13} />Edit part</button>
+                  <button type="button" className="btn primary" disabled={busy} onClick={() => void edit()} data-field="part-edit" title="Opens the part in the Parts editor"><PencilRuler size={13} />Open in Parts editor</button>
                 </div>
                 <div className="row wrap">
                   <label className="row"><span className="muted small">IFC class</span>

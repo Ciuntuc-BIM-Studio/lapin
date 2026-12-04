@@ -45,7 +45,7 @@ Un rând de deviz vine dintr-un **articol**: un cod din lista ta de prețuri. El
 - **Pe tip.** Fiecare element al tipului e prețuit după el. Articolul spune ce măsoară: elementul întreg sau o parte din el (**miezul** unui tip stratificat sau **finisajele** lui) și după ce măsură (după unitatea prețului, volum net sau brut, arie netă sau brută, lungime, bucăți, masă). Poate adăuga un coeficient și pierderile (%).
 - **Pe material (o regulă).** Fiecare strat din acel material, în orice tip, e prețuit după ea: o singură regulă pentru tencuiala de var prețuiește tencuiala tuturor pereților.
 
-O piesă Studio este și ea un tip. Parametrii ei marcați la **Măsurat ca** în tabelul piesei (Lungime, Număr, Arie, Volum) sunt citiți întâi de un articol al acelei măsuri pe piesa întreagă: o piesă de gard cu L = 20 m, prețuită pe metru, dă 20 m (vezi [Piese](studio-parts.md#valorile-piesei-în-extrase-filtre-și-deviz)).
+O piesă Studio este și ea un tip. Parametrii ei marcați la **Măsurat ca** în Parametri ai piesei (Lungime, Număr, Arie, Volum) sunt citiți întâi de un articol al acelei măsuri pe piesa întreagă: o piesă de gard cu L = 20 m, prețuită pe metru, dă 20 m (vezi [Piese](studio-parts.md#valorile-piesei-în-extrase-filtre-și-deviz)).
 
 Articolul de pe tip are întâietate. Un strat pe care articolele tipului îl măsoară deja nu mai e prețuit de o regulă. Un articol pe elementul întreg îl prețuiește tot, deci regulile se dau la o parte. Pentru un perete stratificat, dă tipului un articol pe **miez** (zidăria, la volum) și reguli pentru finisaje (tencuiala, la arie). Peretele e atunci prețuit strat cu strat: zidăria la **Pereți**, tencuiala la **Finisaje și izolații**.
 

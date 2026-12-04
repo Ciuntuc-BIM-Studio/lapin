@@ -24,6 +24,13 @@ export interface Scope {
   holdsEsc?: () => boolean;
   /** The module's own part of the scope's bar, before Done (an MEP system's open ends). */
   bar?: ComponentType;
+  /** The module's own panels while the scope is on, in place of the project browser and (with nothing outside `keeps` selected) the properties. */
+  browser?: ComponentType;
+  properties?: ComponentType;
+  /** Whether a selected element keeps its ordinary properties. */
+  keeps?: (id: string) => boolean;
+  /** The whole bar over the view, in place of the shell's. */
+  head?: ComponentType;
   /** Called on Done, before the scope closes. */
   onDone?: () => void | Promise<void>;
 }

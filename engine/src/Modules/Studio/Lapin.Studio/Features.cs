@@ -73,6 +73,13 @@ public static class Features
         return (cur, problems);
     }
 
+    /// <summary>One step alone, what stops it told.</summary>
+    internal static (Solid? Solid, string? Problem) Single(Solid cur, JsonObject f, Context c)
+    {
+        try { return One(cur, f, c); }
+        catch (InvalidOperationException ex) { return (null, ex.Message); }
+    }
+
     static (Solid? Solid, string? Problem) One(Solid cur, JsonObject f, Context c)
     {
         string? Need() => c.Booleans == null ? "it needs the boolean library (manifold), missing here." : null;

@@ -150,19 +150,21 @@ public static partial class PartSketches
     {
         var sid = (string)b["sketch"]!;
         var sketch = sketches.OfType<JsonObject>().FirstOrDefault(s => (string?)s["id"] == sid) ?? throw new CommandException($"A body's sketch „{sid}” is not among the part's sketches.");
+        var auto = Auto(b);
         var given = new List<string>();
         foreach (var h in b["holes"] as JsonArray ?? []) given.Add((string?)h ?? throw new CommandException("A body's holes name shapes of its sketch."));
         var shapes = ShapesOf(sketch);
         var what = (string?)b["name"] is { Length: > 0 } bn ? $"„{bn}”" : "A body";
-        var (outer, _) = ProfileLoops(shapes, (string?)b["shape"], given, what);
-        var outline = (string?)b["shape"] ?? outer.Ids[0];
+        if (auto) Outlines(shapes, b, what);
+        var outline = (string?)b["shape"] ?? (auto ? null : ProfileLoops(shapes, null, given, what).Outer.Ids[0]);
+        if (!auto && b["shape"] != null) ProfileLoops(shapes, outline, given, what);
         var holes = new JsonArray(given.Select(h => (JsonNode)h).ToArray());
         var o = (JsonObject)b.DeepClone();
         o.Remove("points");
         o.Remove("plane");
-        o["shape"] = outline;
-        if (holes.Count > 0) o["holes"] = holes; else o.Remove("holes");
-        if (o["depth"] == null) throw new CommandException("A body needs its depth.");
+        if (outline != null) o["shape"] = outline; else o.Remove("shape");
+        if (!auto) { if (holes.Count > 0) o["holes"] = holes; else o.Remove("holes"); }
+        if (o["depth"] == null && ((string?)o["op"] ?? "extrude") == "extrude") throw new CommandException("A body needs its depth.");
         return o;
     }
 
@@ -212,17 +214,6 @@ public static partial class PartSketches
 
     /// <summary>How many times a sketch was solved for its instances (tests: instances sharing values never solve twice).</summary>
     public static int SolveCount(JsonObject sketch) => Caches.TryGetValue(sketch, out var c) ? c.Solves : 0;
-
-    /// <summary>A body drawn from a sketch: its sketch's plane and offset, and its outline and holes solved with the values.</summary>
-    internal static (string Plane, JsonArray? Offset, List<Vec2> Outer, List<List<Vec2>> Holes) Profile(JsonObject def, JsonObject body, IReadOnlyDictionary<string, double> values, string name)
-    {
-        var sketch = Find(def, (string?)body["sketch"]) ?? throw new CommandException($"{name}'s sketch is gone.");
-        var solved = Solve(sketch, values);
-        // In the sketch's order, as solved with these values: a chain closed for the defaults may open for others, and is told.
-        var shapes = ShapesOf(sketch).Select(s => (s.Id, solved.TryGetValue(s.Id, out var sv) ? sv : s.Shape)).ToList();
-        var (outer, holes) = ProfileLoops(shapes, (string?)body["shape"], (body["holes"] as JsonArray ?? []).Select(h => (string?)h).OfType<string>(), name);
-        return ((string?)sketch["plane"] ?? "xy", sketch["offset"] as JsonArray, outer.Ring, [.. holes.Select(h => h.Ring)]);
-    }
 
     // ------------------------------------------------------------ the conversion
 
@@ -368,10 +359,11 @@ public static partial class PartSketches
     /// </summary>
     internal static JsonObject Commit(ICommandContext ctx, Entity type, JsonObject def)
     {
+        PartBodies.Use(ctx.Services);
         var done = Parts.Check(def);
         foreach (var e in ctx.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(Parts.IsInstance))
         {
-            if (e.Attrs["values"] is not JsonObject { Count: > 0 } own) continue;
+            if (Parts.OwnOf(done, e) is not { Count: > 0 } own) continue;
             try { Parts.Bodies(done, Parts.Values(done, own)); }
             catch (CommandException ex)
             {
@@ -379,6 +371,9 @@ public static partial class PartSketches
                 throw new CommandException($"„{e.Name}” ({vals}) would not build: {ex.Message} Nothing was changed.");
             }
         }
+        foreach (var z in (done["sizes"] as JsonArray ?? []).OfType<JsonObject>())
+            try { Parts.Bodies(done, Parts.Values(done, z["values"] as JsonObject)); }
+            catch (CommandException ex) { throw new CommandException($"The size „{(string?)z["name"]}” would not build: {ex.Message} Nothing was changed."); }
         var attrs = type.CloneAttrs();
         attrs["def"] = done;
         ctx.Replace(type.With(attrs: attrs));

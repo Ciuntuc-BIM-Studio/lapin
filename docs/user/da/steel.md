@@ -9,7 +9,7 @@ summary: Stålstænger med indstillelige ender – forlænget eller trukket tilb
 ![Fanen Stål](shots/ribbon-steel.webp)
 
 - **Rammehal…**: en hel stålhal ud fra få tal, i halkonfiguratoren (nedenfor).
-- **Stang** (<kbd>SM</kbd>): en stålstang mellem to punkter, ved etagens overkant med profilets overside på aksen, som en bjælke. Dens type vælges i Egenskaber før første klik, eller fra fanen **Katalog**, hvor hver ståltype er tegnet med sit profil.
+- **Stang** (<kbd>SM</kbd>): en stålstang mellem to punkter, ved etagens overkant med profilets overside på aksen, som en bjælke. Dens type vælges i Egenskaber før første klik, eller fra fanen **Bibliotek**, hvor hver ståltype er tegnet med sit profil.
 - **Konvertér til stang**: de valgte tegnede omrids bliver stænger (nedenfor).
 - **Geringssamling** og **Tilpas**: to stænger samlet ved deres ender (nedenfor).
 - **Ståltyper**: projektets stangtyper, og nye.

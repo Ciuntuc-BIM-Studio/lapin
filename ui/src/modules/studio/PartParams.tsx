@@ -1,12 +1,14 @@
 /**
- * The part's parameters (docs/plan-studio-parametric.md §3.2 and §3.3, stage P1): the table beside the tree in edit mode (name, default
- * or formula, this object's own value, type or instance, published, the measure it is a quantity as, and a row menu), Flex (values changed for a preview drawn as a ghost
- * in 3D, then Keep or Put back), and the published parameters in Properties in model mode. The logic is in partParamModel.ts.
+ * The part's parameters (docs/plan-studio-parametric.md §3.2 and §3.3, docs/plan-parts-editor.md §4): the panel docked on the right
+ * of the Parts editor, open from the start (name, value or formula, this object's own value, and a row menu holding the rarer
+ * columns: type or instance, published, the measure it is a quantity as), the sizes (named sets of values to choose, add, rename,
+ * delete), Flex (values changed for a preview drawn as a ghost in 3D, then Keep or Put back), and the published parameters in
+ * Properties in model mode. The logic is in partParamModel.ts and partsEditorModel.ts.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, MoreHorizontal, PencilRuler, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, MoreHorizontal, PencilRuler, Plus, Trash2 } from 'lucide-react';
 import { create } from 'zustand';
 import type { NodeDto } from '../../engine/protocol';
 import type { Overlay3DProps } from '../../platform/module';
@@ -20,10 +22,14 @@ import { runSteps } from '../../viewport/grips';
 import { useScope } from '../../platform/scope';
 import { setLooks } from '../../platform/looks';
 import { t as tr } from '../../i18n';
+import { updatePart, useFamilies } from './families/familyApi';
+import { IFC_CLASSES, className } from './families/familyModel';
 import { editedPartId, editPart } from './editMode';
+import { PartSizes } from './PartSizes';
 import { usePartTree } from './partTreeStore';
+import { paramChanged } from './partTreeModel';
 import {
-  FLEX_OFF, MEASURE_LABELS, PARAM_KINDS, canMeasure, cellsOf, measureChanges, measureOptions, defaultChanges, flexChanged, flexKeepPlan, flexPreviewValues, flexSet, flexShown, groupParams, isDerived, moveTarget,
+  FLEX_OFF, MEASURE_LABELS, PARAM_KINDS, canMeasure, measureChanges, measureOptions, defaultChanges, flexChanged, flexKeepPlan, flexPreviewValues, flexSet, flexShown, groupParams, isDerived, moveTarget,
   newParam, parseCell, plainValue, previewVolume, publishedRows, unitOf, type CellInput, type FlexState, type ParamDto, type ParamKind, type PreviewDto, type PublishedRow, type ValueDto,
 } from './partParamModel';
 
@@ -86,9 +92,17 @@ function RowDetails({ id, p, params }: { id: string; p: ParamDto; params: ParamD
   const up = moveTarget(params, p.key, -1), down = moveTarget(params, p.key, 1);
   return (
     <tr className="part-param-menu" data-part-param-menu={p.key}>
-      <td colSpan={7}>
+      <td colSpan={4}>
         <div className="part-param-detail">
-          <label>Name<Cell value={p.key} testId="param-key" onCommit={(v) => { if (!v.trim()) return false; void send({ newKey: v.trim() }); return true; }} /></label>
+          <label className="row part-check"><input type="checkbox" aria-label="Instance: each object has its own value" disabled={isDerived(p)} checked={p.instance} data-field="param-instance" onChange={(e) => void send({ instance: e.target.checked })} /><span title="Instance: each object has its own value; off: the part's value for all (type)">Instance: each object has its own value</span></label>
+          <label className="row part-check"><input type="checkbox" aria-label="Published: shown in the object's Properties" checked={p.published} data-field="param-published" onChange={(e) => void send({ published: e.target.checked })} /><span>Published: shown in the object's Properties</span></label>
+          <label>Measure as
+            <select value={p.measure ?? 'none'} aria-label="Measure as" title="A placed part gives this parameter as a quantity of that kind, for cost articles, schedules and IFC"
+              disabled={!canMeasure(p.kind)} data-field="param-measure" onChange={(e) => { const changes = measureChanges(p, e.target.value); if (changes) void send(changes); }}>
+              {measureOptions(p.kind).map((m) => <option key={m} value={m}>{MEASURE_LABELS[m]}</option>)}
+            </select>
+          </label>
+          <label>Name<Cell value={p.key} testId="param-key" onCommit={(v) => { if (!v.trim()) return false; void send({ newKey: v.trim(), ...(p.label === p.key ? { label: v.trim() } : {}) }); return true; }} /></label>
           <label>Label<Cell value={p.label} testId="param-label" onCommit={text('label')} /></label>
           <label>Description<Cell value={p.description ?? ''} testId="param-description" onCommit={text('description')} /></label>
           <label>Group<Cell value={p.group ?? ''} testId="param-group" onCommit={text('group')} /></label>
@@ -109,60 +123,48 @@ function RowDetails({ id, p, params }: { id: string; p: ParamDto; params: ParamD
 
 const KIND_LABELS: Record<ParamKind, string> = { length: 'Length', number: 'Number', angle: 'Angle', bool: 'Yes/no', text: 'Text', integer: 'Whole number' };
 
-function ParamRowView({ id, p, params, flex }: { id: string; p: ParamDto; params: ParamDto[]; flex: boolean }) {
+function ParamRowView({ id, p, params, flex, size }: { id: string; p: ParamDto; params: ParamDto[]; flex: boolean; /** The size chosen: an instance parameter's value is that size's. */ size?: string }) {
   const state = useParamsUi();
-  const cells = cellsOf(p);
   const derived = isDerived(p);
+  const ofSize = !!size && p.instance && !derived;
   const error = state.errors[p.key];
   const send = (changes: Record<string, unknown>) => run(p.key, 'studio.updatePartParam', { partId: id, key: p.key, changes });
   const flexed = p.key in state.flex.values;
   const setFlex = (v: number | string) => useParamsUi.setState((s) => ({ flex: flexSet(params, s.flex, p.key, v) }));
   const onDefault = async (i: GoodInput) => {
     if (flex) { if ('value' in i) setFlex(i.value); return; }
+    if (ofSize && 'value' in i) { void run(p.key, 'studio.updatePartSize', { partId: id, name: size, values: { [p.key]: i.value } }); return; }
     const changes = defaultChanges(i, derived);
     if (!changes) return;
     const r = await send(changes);
     if (r && r.droppedValues) useParamsUi.setState((s) => ({ errors: { ...s.errors, [p.key]: tr('Some objects\' own values were dropped.') } }));
   };
-  const onOwn = (i: GoodInput) => {
-    if (!('value' in i)) return;
-    if (flex) setFlex(i.value);
-    else void run(p.key, 'studio.setPartValues', { ids: [id], values: { [p.key]: i.value } });
-  };
-  // In flex a type parameter flexes in its default's cell, an instance one in the object's cell.
-  const defaultFlexes = flex && !p.instance && !derived;
-  const defaultShown = defaultFlexes ? flexShown(p, state.flex) : derived ? `=${p.formula ?? ''}` : p.default;
+  // The geometry shows this object's own value, not the part's, when it has one.
+  const ownHere = !flex && !ofSize && !derived && p.instance && paramChanged(p.value, p.default);
   const menuOpen = state.menu === p.key;
   return (
     <>
       <tr data-part-param-row={p.key} className={`${flexed ? 'flexed' : ''}${derived ? ' derived' : ''}`}>
         <td title={p.description || p.key}><span data-no-i18n>{p.label}</span>{p.label !== p.key && <span className="muted small"> <span data-no-i18n>{p.key}</span></span>}</td>
         <td>
-          {cells.defaultCell === 'formula'
-            ? <Cell value={defaultShown as string} className="mono" testId="param-default" readOnly={flex} style={{ width: 110 }} title={tr('A formula of the other parameters; a value replaces it')}
-                onCommit={(text) => { const i = parseCell(text, p.kind, (t) => parseLength(t)); if (i === 'bad' || 'clear' in i) return false; void onDefault(i); return true; }} />
-            : <ValueCell p={p} value={defaultShown} readOnly={flex && !defaultFlexes} testId="param-default" onInput={(i) => void onDefault(i)} />}
+          {derived && !flex
+            ? <span className="muted" title={`= ${p.formula ?? ''}`} data-testid="param-derived" data-no-i18n>{cellText(p.value, p.kind)}</span>
+            : <ValueCell p={p} value={flex ? flexShown(p, state.flex) : ofSize ? p.value : p.default} readOnly={flex && derived} testId="param-default" onInput={(i) => void onDefault(i)} />}
+          {ownHere && (
+            <button type="button" className="link small part-param-here" data-field="param-own-drop"
+              onClick={() => void run(p.key, 'studio.setPartValues', { ids: [id], values: { [p.key]: null } })}><span>This object</span> <span data-no-i18n>{p.kind === 'bool' ? tr(Number(p.value) ? 'yes' : 'no') : cellText(p.value, p.kind)} ×</span></button>
+          )}
         </td>
         <td>
-          {cells.showsOwn
-            ? <ValueCell p={p} value={flex ? flexShown(p, state.flex) : p.value} testId="param-own" onInput={onOwn} />
-            : derived
-              ? <span className="muted" title={`= ${p.formula ?? ''}`} data-testid="param-derived" data-no-i18n>= {cellText(p.value, p.kind)}</span>
-              : <span className="muted small">type</span>}
-        </td>
-        <td><input type="checkbox" aria-label="Instance: each object has its own value" title="Instance: each object has its own value; off: the part's value for all (type)" disabled={flex || derived} checked={p.instance} data-field="param-instance" onChange={(e) => void send({ instance: e.target.checked })} /></td>
-        <td><input type="checkbox" aria-label="Published: shown in the object's Properties" title="Published: shown in the object's Properties" disabled={flex} checked={p.published} data-field="param-published" onChange={(e) => void send({ published: e.target.checked })} /></td>
-        <td>
-          <select value={p.measure ?? 'none'} aria-label="Measure as" title="A placed part gives this parameter as a quantity of that kind, for cost articles, schedules and IFC"
-            disabled={flex || !canMeasure(p.kind)} data-field="param-measure"
-            onChange={(e) => { const changes = measureChanges(p, e.target.value); if (changes) void send(changes); }}>
-            {measureOptions(p.kind).map((m) => <option key={m} value={m}>{MEASURE_LABELS[m]}</option>)}
-          </select>
+          {p.kind !== 'text' && (
+            <Cell value={p.formula ?? ''} className="mono" testId="param-formula" readOnly={flex} style={{ width: '100%' }} title={tr('A formula of the other parameters; a value replaces it')}
+              onCommit={(text) => { const f = text.trim().replace(/^=/, '').trim(); void send({ formula: f || null }); return true; }} />
+          )}
         </td>
         <td><button type="button" className="icon mini" aria-label="Row menu" title="Rename, description, limits, group, order, delete" data-field="param-menu" onClick={() => useParamsUi.setState((s) => ({ menu: s.menu === p.key ? null : p.key }))}><MoreHorizontal size={12} /></button></td>
       </tr>
       {menuOpen && !flex && <RowDetails id={id} p={p} params={params} />}
-      {error && <tr><td colSpan={7}><p className="part-param-error" role="alert" data-testid="param-error" data-no-i18n>{error}</p></td></tr>}
+      {error && <tr><td colSpan={4}><p className="part-param-error" role="alert" data-testid="param-error" data-no-i18n>{error}</p></td></tr>}
     </>
   );
 }
@@ -178,7 +180,8 @@ export function PartParamsPanel() {
   const { flex, preview } = useParamsUi();
   const [kind, setKind] = useState<ParamKind>('length');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  useEffect(() => { if (!id) closeParams(); }, [id]);
+  // The panel is there from the start of the edit, and put away with it.
+  useEffect(() => { if (id) useParamsUi.setState({ open: true }); else closeParams(); }, [id]);
   const params = useMemo(() => (tree?.params ?? []) as unknown as ParamDto[], [tree]);
   const groups = useMemo(() => groupParams(params), [params]);
   // The preview, asked a moment after the last change.
@@ -205,8 +208,11 @@ export function PartParamsPanel() {
   const volume = previewVolume(preview);
   const keep = async () => {
     const plan = flexKeepPlan(params, flex);
+    // What was tried is the part's from now on; an own value of this object in its way is let go.
+    const own = Object.keys(plan.instance);
     const steps = [
-      ...(Object.keys(plan.instance).length ? [{ command: 'studio.setPartValues', args: { ids: [id], values: plan.instance } }] : []),
+      ...(own.length ? [{ command: 'studio.setPartValues', args: { ids: [id], values: Object.fromEntries(own.map((k) => [k, null])) } }] : []),
+      ...own.map((key) => ({ command: 'studio.updatePartParam', args: { partId: id, key, changes: { default: plan.instance[key] } } })),
       ...plan.defaults.map((d) => ({ command: 'studio.updatePartParam', args: { partId: id, key: d.key, changes: { default: d.value } } })),
     ];
     const r = await runSteps(steps);
@@ -214,23 +220,24 @@ export function PartParamsPanel() {
     useParamsUi.setState({ flex: { on: true, values: {} }, preview: null });
   };
   return (
-    <div className="sel-card part-params-panel" role="region" aria-label="Parameters" data-testid="part-params">
-      <div className="row between">
-        <b>Parameters</b>
+    <aside className="panel props part-params-panel" aria-label="Parameters" data-testid="part-params">
+      <div className="panel-head part-params-head">
+        <span className="panel-title">Parameters</span>
         <span className="row">
           <label className={`cad-toggle${flex.on ? ' on' : ''}`} title="Flex: change values to see the part change as a ghost, then keep them or put them back"><input type="checkbox" checked={flex.on} data-testid="part-flex"
             onChange={(e) => useParamsUi.setState({ flex: e.target.checked ? { on: true, values: {} } : FLEX_OFF, preview: null, menu: null })} /> Flex</label>
-          <button type="button" className="icon mini" aria-label="Close" title="Close" onClick={closeParams}><X size={13} /></button>
         </span>
       </div>
       {!tree && <p className="muted small">Reading the part…</p>}
+      {tree && !flex.on && <PartCategory typeId={tree.partTypeId} />}
+      {tree && !flex.on && <PartSizes tree={tree} />}
       {tree && (
         <table className="part-params wide">
-          <thead><tr><th>Name</th><th>Default or formula</th><th>This object</th><th title="Instance: each object has its own value">Inst.</th><th title="Published: shown in the object's Properties">Pub.</th><th title="A placed part gives this parameter as a quantity of that kind, for cost articles, schedules and IFC">Measure as</th><th /></tr></thead>
+          <thead><tr><th>Name</th><th>Value</th><th>Formula</th><th /></tr></thead>
           <tbody>
             {groups.map((g) => (
               <ParamGroupRows key={g.group} name={g.group} folded={!!collapsed[g.group]} onFold={() => setCollapsed((c) => ({ ...c, [g.group]: !c[g.group] }))}
-                rows={g.rows.map((p) => <ParamRowView key={p.key} id={id} p={p} params={params} flex={flex.on} />)} />
+                rows={g.rows.map((p) => <ParamRowView key={p.key} id={id} p={p} params={params} flex={flex.on} size={tree?.size ?? undefined} />)} />
             ))}
           </tbody>
         </table>
@@ -254,7 +261,21 @@ export function PartParamsPanel() {
           </span>
         </div>
       )}
-    </div>
+    </aside>
+  );
+}
+
+/** What the part is in the project and in IFC (Revit's family category). */
+function PartCategory({ typeId }: { typeId?: string }) {
+  const { families } = useFamilies();
+  const part = families.find((f) => f.id === typeId);
+  if (!part?.raw) return null;
+  const now = part.def.ifcClass;
+  return (
+    <label className="row part-category"><span className="muted small">IFC class</span>
+      <select value={now} data-field="part-editor-class" onChange={(e) => void updatePart(part.id, { def: { ...part.raw, ifcClass: e.target.value } as never })}>
+        {[...new Set([now, ...IFC_CLASSES])].map((c) => <option key={c} value={c}>{className(c)}</option>)}
+      </select></label>
   );
 }
 
@@ -263,7 +284,7 @@ const formatVolume = (m3: number): string => `${Math.round(m3 * 1e4) / 1e4} m³`
 function ParamGroupRows({ name, folded, onFold, rows }: { name: string; folded: boolean; onFold: () => void; rows: React.ReactNode[] }) {
   return (
     <>
-      {name !== '' && <tr className="part-param-group"><td colSpan={7}><button type="button" className="link" onClick={onFold}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}<span data-no-i18n>{name}</span></button></td></tr>}
+      {name !== '' && <tr className="part-param-group"><td colSpan={4}><button type="button" className="link" onClick={onFold}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}<span data-no-i18n>{name}</span></button></td></tr>}
       {!folded && rows}
     </>
   );
@@ -332,10 +353,19 @@ export function PublishedParamsSection({ node }: { node: NodeDto }) {
   return (
     <dl className="fields" data-section="part-params">
       {tree && !rows.length && <dd className="muted small">The part publishes no parameters.</dd>}
+      {(tree?.sizes?.length ?? 0) > 0 && (
+        <>
+          <dt>Size</dt>
+          <dd><select value={tree!.size ?? ''} data-field="published-size" aria-label={tr('Size')} onChange={(e) => void execute('studio.setPartSize', { ids: ids(), size: e.target.value || null })}>
+            <option value="">Defaults</option>
+            {tree!.sizes!.map((z) => <option key={z.name} value={z.name} data-no-i18n>{z.name}</option>)}
+          </select></dd>
+        </>
+      )}
       {rows.map((r) => <PublishedRowView key={r.key} row={r} onSet={set} />)}
       {error && <dd><p className="part-param-error" role="alert" data-no-i18n>{error}</p></dd>}
       <dt />
-      <dd><button type="button" className="btn small" data-field="edit-part-link" onClick={() => editPart(node.id)}><PencilRuler size={12} />Edit part (Tab)</button></dd>
+      <dd><button type="button" className="btn small" data-field="edit-part-link" onClick={() => editPart(node.id)}><PencilRuler size={12} />Parts editor (Tab)</button></dd>
     </dl>
   );
 }

@@ -297,7 +297,7 @@ public static class PartMembers
         var def = Parts.DefOf(type);
         Dictionary<string, double>? values = null;
         if (def != null && HasMembers(def))
-            try { values = Parts.Values(def, part.Attrs["values"] as JsonObject); }
+            try { values = Parts.Values(def, Parts.OwnOf(def, part)); }
             catch (CommandException) { return; } // its values do not build: its members stay as they were, the part tells why (Problems)
         var was = building;
         building = true;
@@ -477,7 +477,7 @@ public static class PartMembers
     static void Stamp(ICommandContext ctx, Entity part, JsonObject def)
     {
         Dictionary<string, double> values;
-        try { values = Parts.Values(def, part.Attrs["values"] as JsonObject); }
+        try { values = Parts.Values(def, Parts.OwnOf(def, part)); }
         catch (CommandException) { return; }
         var attrs = part.CloneAttrs();
         attrs[BuiltAttr] = Signature(ctx.Model, part, def, values);
@@ -696,7 +696,7 @@ public static class PartMembers
             if (m.Get(id) is not { } part) continue;
             var def = Parts.DefOf(Parts.TypeOf(m, part));
             Dictionary<string, double>? values = null;
-            if (HasMembers(def)) try { values = Parts.Values(def!, part.Attrs["values"] as JsonObject); } catch (CommandException) { continue; }
+            if (HasMembers(def)) try { values = Parts.Values(def!, Parts.OwnOf(def, part)); } catch (CommandException) { continue; }
             if (!UpToDate(m, part, def, values)) Build(ctx, part);
         }
     }

@@ -25,4 +25,4 @@ export function activePartSketch(): { partId: string; sketchId: string } | null 
 }
 
 /** What the sketch editing lends the edit mode (set by PartSketchEdit when it loads): leaving, and opening the part's own sketch for a double click. */
-export const sketchHooks: { leave: () => void; openFor: (partId: string) => Promise<boolean> } = { leave: () => undefined, openFor: async () => false };
+export const sketchHooks: { leave: () => void; openFor: (partId: string) => Promise<boolean>; enter: (partId: string, sketchId: string) => Promise<boolean> } = { leave: () => undefined, openFor: async () => false, enter: async () => false };

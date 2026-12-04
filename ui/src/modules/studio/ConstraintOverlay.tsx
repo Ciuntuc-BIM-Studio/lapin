@@ -15,13 +15,15 @@ import type { Vec2 } from '../../platform/module';
 import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import {
-  constraintState, dimensionDraw, dimensionText, freePoints, glyphAnchor, GLYPHS, isDimension, parseDimensionInput, placeAt, pointOf, shapeStates, spreadGlyphs,
+  constraintState, dimensionDraw, dimensionText, freePoints, glyphAnchor, GLYPHS, isDimension, parseDimensionInput, parseNamedDimension, placeAt, pointOf, shapeStates, spreadGlyphs,
   type ConstraintDto, type DimensionPlace, type SketchStatus,
 } from '../../viewport/cad/constraints';
 import { useCad } from '../../viewport/cad/session';
 import { fromJson, polylines, type Shape } from '../../viewport/cad/shapes';
 import { refreshSketch, useSketch } from '../../viewport/cad/sketchStore';
 import { constraintCommandOn } from './constraintTools';
+import { bindNamedDimension } from './partDimension';
+import { activePartSketch } from './partSketchStore';
 
 /**
  * A sketch the overlay draws that is not a view's drafted shapes: a part's own sketch in its edit mode. Its shapes, constraints and
@@ -74,6 +76,8 @@ function EditField({ c, x, y, done, update }: { c: ConstraintDto; x: number; y: 
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
   const commit = () => {
+    // `Width = 1200` in a part's sketch: the parameter is made and the dimension bound to it (one undo step).
+    if (activePartSketch() && parseNamedDimension(text, c.kind, parseLength)) { done(); void bindNamedDimension(text, c); return; }
     const r = parseDimensionInput(text, c.kind, parseLength);
     if ('error' in r) { useSession.setState({ error: r.error }); return; }
     done();

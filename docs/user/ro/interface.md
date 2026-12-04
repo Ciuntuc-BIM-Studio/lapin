@@ -135,25 +135,26 @@ O singură regulă în orice vedere, pentru orice unealtă și comandă:
 
 ## Catalogul de pus
 
-**Gestionare → Pune din catalog…** e o singură fereastră pentru tot ce se poate pune într-o vedere, din toate modulele ediției: **Tipurile** proiectului (ca în catalogul de mai jos), **Simbolurile** (ale Lapin, ale proiectului, cu blocurile aduse de un fișier DXF, ale acestui calculator), **Componentele** și tipurile de apartament, **Piesele** (cele din Studio, fostele familii), **Mobilierul** (tipurile proiectului, Mobilierul meu, felurile Lapin) și **Echipamentele de instalații**. O singură căutare, sus, le cercetează pe toate (fiecare cuvânt scris trebuie să fie în nume, în grup sau în descriere); butoanele de dedesubt arată o singură sursă. O carte pornește punerea, cu unealta ei. **Simboluri…** (Gestionare și Adnotări), **Componente** (Gestionare), **Piese…** (Studio) și **Mobilierul meu…** (Interior) deschid catalogul pe sursa lor; butonul din dreapta sus (**Simboluri…**, **Componente…**, **Piese…**, **Mobilierul meu…**) deschide dialogul care le face și le modifică.
+**Gestionare → Pune din catalog…** e o singură fereastră pentru tot ce se poate pune într-o vedere, din toate modulele ediției: **Tipurile** proiectului (ca în Biblioteca de mai jos), **Simbolurile** (ale Lapin, ale proiectului, cu blocurile aduse de un fișier DXF, ale acestui calculator), **Componentele** și tipurile de apartament, **Piesele** (cele din Studio, fostele familii), **Mobilierul** (tipurile proiectului, Mobilierul meu, felurile Lapin) și **Echipamentele de instalații**. O singură căutare, sus, le cercetează pe toate (fiecare cuvânt scris trebuie să fie în nume, în grup sau în descriere); butoanele de dedesubt arată o singură sursă. O carte pornește punerea, cu unealta ei. **Simboluri…** (Gestionare și Adnotări), **Componente** (Gestionare), **Piese…** (Studio) și **Mobilierul meu…** (Interior) deschid catalogul pe sursa lor; butonul din dreapta sus (**Simboluri…**, **Componente…**, **Piese…**, **Mobilierul meu…**) deschide dialogul care le face și le modifică.
 
 ![Catalogul de pus: o singură căutare în simboluri, mobilier și echipamente de instalații](shots/place-catalogue.webp)
 
-## Catalogul
+## Biblioteca
 
-Fila **Catalog** din browserul proiectului arată tipurile proiectului pentru fiecare unealtă care pune elemente cu tip: pereți, uși, ferestre, plăci, pereți cortină, scări, rampe, tavane și plinte. Fiecare tip e desenat mic (straturile unui perete ca în secțiunea din plan, ale unei plăci în secțiune, vederea unei uși sau ferestre, profilul unei plinte), cu ce este în câteva cuvinte.
+Fila **Bibliotecă** din browserul proiectului (se numea Catalog) arată tipurile proiectului pentru fiecare unealtă care pune elemente cu tip: pereți, uși, ferestre, plăci, pereți cortină, scări, rampe, tavane și plinte. Fiecare tip e desenat mic (straturile unui perete ca în secțiunea din plan, ale unei plăci în secțiune, vederea unei uși sau ferestre, profilul unei plinte), cu ce este în câteva cuvinte.
 
 - un clic pe o carte pune elemente de acel tip: unealta pornește cu el;
 - trage o carte pe un loc rapid ca să păstrezi acolo unealta cu acel tip;
+- **Piese**, ultimul chip, listează piesele proiectului ca cartele (vezi [Piese](studio-parts.md#piesele-din-bibliotecă)): **Piesă nouă**, **Plasează**, **Deschide în editorul de piese**, **Duplică** și **Salvează în bibliotecă**; piesele păstrate sunt sub **Din biblioteci**, de unde o piesă se poate plasa direct de pe cartelă.
 - **Editează tipurile…**, la capătul rândului de feluri, deschide dialogul în care se fac și se schimbă tipurile; clic dreapta pe o carte dă **Editează tipul…** (dialogul deschis pe acel tip) și **Duplică**.
 
-![Catalogul: tipurile de pereți](shots/catalog.webp)
+![Biblioteca: tipurile de pereți](shots/catalog.webp)
 
 ![Tipurile de ferestre, desenate după vederea lor](shots/catalog-windows.webp)
 
 **Din biblioteci**, în capul filei, arată ce se poate adăuga în proiect din orice sursă: bibliotecile Lapin, **Acest calculator**, **folderele firmei** și **extensiile** instalate. Sunt intrări pentru tipuri, simboluri, tipuri de linie, standarde de desen, pachete de reguli, forme de bare, parametri comuni, hașuri și familii, cu căutare, filtru de fel și de sursă, simbolurile desenate mic și sursa și licența fiecărei intrări. **Adaugă în proiect** o aduce prin importul propriei biblioteci, într-un pas de anulat; un tip aduce și din ce e făcut (materiale, profile).
 
-![Bibliotecile din Catalog: tipurile de linie și simbolul din folderul firmei](shots/catalog-libraries.webp)
+![Bibliotecile din Bibliotecă: tipurile de linie și simbolul din folderul firmei](shots/catalog-libraries.webp)
 
 ### Folderele firmei în dialogurile bibliotecilor
 
@@ -163,7 +164,7 @@ Dialogul fiecărei biblioteci (**Simboluri…**, **Pachete de tipuri…**, **Tip
 
 ### Importul unui fișier de bibliotecă: o singură previzualizare, aceleași alegeri
 
-Orice fișier de bibliotecă intră la fel, oricare ar fi dialogul, folderul firmei sau intrarea din Catalog care îl aduce: simboluri, pachete de tipuri, JSON-ul tipurilor de pereți și plăci, standarde de desen, tipuri de linie `.lin`, hașuri `.pat`, pachete de reguli, parametri comuni, nume de câmpuri, cartușe, forme de bare, piese (și familiile mai vechi), și `.lapinlib` din Mobilierul meu. Când totul e nou pentru proiect, sau există deja la fel, intră direct. Când ceva există deja, dar făcut altfel, **Previzualizarea importului** arată fișierul element cu element: **Nou**, **La fel**, **Același nume** (alt element cu acel nume) sau **Același element, schimbat** (același stil, tip de linie, parametru, formă de bară sau intrare de mobilier, modificat între timp), cu ce diferă. Pentru fiecare care diferă alegi:
+Orice fișier de bibliotecă intră la fel, oricare ar fi dialogul, folderul firmei sau intrarea din Bibliotecă care îl aduce: simboluri, pachete de tipuri, JSON-ul tipurilor de pereți și plăci, standarde de desen, tipuri de linie `.lin`, hașuri `.pat`, pachete de reguli, parametri comuni, nume de câmpuri, cartușe, forme de bare, piese (și familiile mai vechi), și `.lapinlib` din Mobilierul meu. Când totul e nou pentru proiect, sau există deja la fel, intră direct. Când ceva există deja, dar făcut altfel, **Previzualizarea importului** arată fișierul element cu element: **Nou**, **La fel**, **Același nume** (alt element cu acel nume) sau **Același element, schimbat** (același stil, tip de linie, parametru, formă de bară sau intrare de mobilier, modificat între timp), cu ce diferă. Pentru fiecare care diferă alegi:
 
 - **Păstrează-le pe amândouă**: cel din fișier intră lângă cel existent, cu (2) după nume (*Bubble (2)*). Implicit pentru un element cu același nume.
 - **Înlocuiește**: cel existent ia pe loc forma celui din fișier; ce îl folosește îl urmează (simbolurile plasate, pereții unui tip, planșele unui cartuș). Implicit pentru același element schimbat.

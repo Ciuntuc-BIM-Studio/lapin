@@ -6,6 +6,8 @@ import { registerLibraryKind } from '../platform/libraries';
 import { countByKind, fileEntry, filterEntries, namesText, symbolEntries, typeEntries, type CatalogEntry } from './catalogEntries';
 import { BUILTIN_TYPE_PACK } from './builtinTypes';
 
+const drawn = { width: 10, height: 10, lines: [[0, 0, 5, 5]] as [number, number, number, number][] };
+registerLibraryKind({ ext: 'lapinpiece', label: 'Pieces', names: (t) => [JSON.parse(t).name], bring: async () => 'ok', picture: async () => drawn, place: async () => undefined });
 registerLibraryKind({ ext: 'lapinrules', label: 'Rule packs', names: (t) => { const o = JSON.parse(t); if (o.format !== 'lapin-rules') throw new Error('not a rule pack'); return [o.name]; }, bring: async () => 'ok' });
 
 const e = (over: Partial<CatalogEntry>): CatalogEntry => ({ key: over.name ?? 'k', kind: 'lin', name: 'x', source: 'computer', ...over });
@@ -48,5 +50,20 @@ describe('the unified catalog', () => {
     expect(built.length).toBeGreaterThanOrEqual(8);
     expect(built.some((x) => x.source === 'builtin' && x.detail?.startsWith('Wall'))).toBe(true);
     expect(built.some((x) => x.source === 'builtin' && x.detail?.startsWith('Slab'))).toBe(true);
+  });
+});
+
+describe('a kind that draws a picture of its files (parts) and can place them', () => {
+  it('gives the entry its picture to read and a Place beside Add', async () => {
+    const entry = fileEntry({ kind: 'lapinpiece', name: 'Shelf', text: JSON.stringify({ name: 'Shelf' }), source: 'computer' });
+    if ('problem' in entry) throw new Error(entry.problem);
+    expect(typeof entry.place).toBe('function');
+    expect(await entry.pictureOf!()).toEqual(drawn);
+  });
+
+  it('gives none to a kind that does not', () => {
+    const entry = fileEntry({ kind: 'lapinrules', name: 'R', text: JSON.stringify({ format: 'lapin-rules', name: 'R' }), source: 'computer' });
+    expect(entry).not.toHaveProperty('place');
+    expect(entry).not.toHaveProperty('pictureOf');
   });
 });

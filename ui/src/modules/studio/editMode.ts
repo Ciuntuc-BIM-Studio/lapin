@@ -6,7 +6,8 @@
 
 import type { NodeDto } from '../../engine/protocol';
 import { notify, useUi } from '../../app/store';
-import { useSession } from '../../engine/session';
+import { execute, useSession } from '../../engine/session';
+import { runSteps } from '../../viewport/grips';
 import { memberIdsOf } from './partMembersModel';
 import { activePartSketch, sketchHooks, usePartSketch } from './partSketchStore';
 import { doubleClickHandlers, enterScope, exitScope, tabHandlers, useScope, type Scope } from '../../platform/scope';
@@ -18,6 +19,9 @@ const PREFIX = 'part:';
 /** Whether a node is a Studio solid or a placed part: what the edit mode can open. */
 export const isEditable = (node: NodeDto | null | undefined): boolean => !!node && typeof node.props.operation === 'string' && node.props.operation !== '';
 
+/** The editor's own panels and bar, given by the module (index.tsx) so this file knows none of them. */
+export const partPanels: { browser?: Scope['browser']; properties?: Scope['properties']; head?: Scope['head'] } = {};
+
 /**
  * The scope of a part: that element, and the native elements it holds (walls, furniture…; read live from the placed part's
  * `memberIds`, so they can be picked and edited inside the edit mode).
@@ -26,7 +30,10 @@ export function partScope(node: NodeDto): Scope {
   const held = (): Set<string> => new Set(memberIdsOf(useSession.getState().nodes.get(node.id)?.props));
   // The drafts of its sketch's board too (audit S11): the sketch is drawn and picked there while it is open.
   const onBoard = (n: NodeDto) => { const v = usePartSketch.getState().viewId; return !!v && n.props.viewId === v; };
-  return { id: PREFIX + node.id, kind: PART_KIND, label: node.name, includes: (n) => n.id === node.id || held().has(n.id) || onBoard(n), holdsEsc: () => !!activePartSketch() };
+  return { id: PREFIX + node.id, kind: PART_KIND, label: node.name, includes: (n) => n.id === node.id || held().has(n.id) || onBoard(n), holdsEsc: () => !!activePartSketch(),
+    browser: partPanels.browser, head: partPanels.head,
+    // The parameters stand where the properties do; a plain solid has none, and an element the part holds keeps its own properties.
+    ...(node.props.operation === 'part' ? { properties: partPanels.properties, keeps: (id: string) => id !== node.id } : {}) };
 }
 
 /** The part being edited (its element's id), or null. */
@@ -72,20 +79,61 @@ export function editPart(id?: string | null): boolean {
   const scope = useScope.getState().scope;
   if (scope && editedPartId(scope) === node!.id) return true;
   if (scope) { notify('Finish the edit mode that is on first.'); return false; }
+  before = { id: node!.id, size: node!.props.size as string | undefined, values: node!.props.values };
   enterScope(partScope(node!));
   useUi.setState({ selection: node!.id, selected: [node!.id] });
   return true;
 }
 
+/**
+ * The placed part `studio.openPartEditor` gave the editor, to hand back (`studio.closePartEditor`: a temporary one is removed, any other
+ * left) on whichever way the edit mode is left: Finish, Esc, Tab, Done on the scope bar, another scope taking over.
+ */
+let opened: string | null = null;
+export const markEditorOpened = (id: string): void => { opened = id; };
+export const editorOpenedFor = (): string | null => opened;
+
+/** Hands the part back to the engine when the edit mode it was opened for is over. */
+export function releaseEditor(scope: Scope | null): void {
+  if (!opened || editedPartId(scope) === opened) return;
+  const id = opened;
+  opened = null;
+  void execute('studio.closePartEditor', { id });
+}
+
 /** Leaves the part edit mode (not an undo step). */
 export async function finishPart(): Promise<void> {
-  if (editedPartId()) await exitScope(false);
+  if (!editedPartId()) return;
+  useUi.setState({ tool: null });
+  await exitScope(false);
 }
 
 const inField = (): boolean => !!(document.activeElement as HTMLElement | null)?.closest?.('input, select, textarea, [contenteditable="true"], [role="dialog"]');
 
 /** Tab and the double click, taken before the shell's. Registered once, when Studio loads. */
+/** The object edited on, as it was: a size chosen in the editor to see the part is not the object's when the editor closes. */
+let before: { id: string; size?: string; values?: unknown } | null = null;
+
+/** The object's own size and values put back, when the editor changed them and the part still has that size. */
+export function objectBack(was: { id: string; size?: string; values?: unknown }, now: NodeDto | undefined, sizes: readonly string[]): { command: string; args: Record<string, unknown> }[] {
+  if (!now || now.props.partEditor || (now.props.size ?? undefined) === was.size || (was.size && !sizes.includes(was.size))) return [];
+  const values = was.values as Record<string, unknown> | undefined;
+  return [{ command: 'studio.setPartSize', args: { ids: [was.id], size: was.size ?? null } }, ...(values && Object.keys(values).length ? [{ command: 'studio.setPartValues', args: { ids: [was.id], values } }] : [])];
+}
+
+async function putBack(scope: Scope | null): Promise<void> {
+  if (!before || editedPartId(scope) === before.id) return;
+  const was = before;
+  before = null;
+  const st = useSession.getState();
+  const type = [...st.relations.values()].find((r) => r.class === 'IfcRelDefinesByType' && r.related.includes(was.id))?.relating;
+  const sizes = ((type && (st.nodes.get(type)?.props.def as { sizes?: { name: string }[] } | undefined)?.sizes) || []).map((z) => z.name);
+  await runSteps(objectBack(was, st.nodes.get(was.id), sizes));
+}
+
+let watching = false;
 export function registerEditMode(): void {
+  if (!watching) { watching = true; useScope.subscribe((st) => { void putBack(st.scope); releaseEditor(st.scope); }); }
   tabHandlers.add(() => {
     // Tab leaves a part's sketch for the part's edit mode (the sketch's own Esc does the same).
     if (activePartSketch() && !inField()) { sketchHooks.leave(); return true; }

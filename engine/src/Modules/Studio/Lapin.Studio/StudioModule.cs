@@ -137,6 +137,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IProjectUpgrade>(new FamilyPartUpgrade());
         // After it: every part's bodies of formula corners drawn from sketches of its own (audit S6), as the part editor edits them.
         r.Service<IProjectUpgrade>(new PartSketchUpgrade());
+        r.Service<IProjectUpgrade>(new PartEditorUpgrade());
         // A box's walls with its bottom and top: an assembly (IfcElementAssembly) of separate elements, without a body of its own.
         r.Class(new(Boxes.AssemblyClass, "Assembly", [], "#b9b2a6"));
         r.Service<IGeometryFilter>(this);
@@ -227,6 +228,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                     if (Parts.DefOf(type) == null) throw new CommandException($"„{solid.Name}” is a placed part: give it another part, one with a definition.");
                     var attrs = solid.CloneAttrs();
                     if (Parts.Kept(type!, attrs["values"] as JsonObject) is { } kept) attrs["values"] = kept; else attrs.Remove("values");
+                    if (Parts.SizeOf(Parts.DefOf(type), solid.Str("size")) == null) attrs.Remove("size");
                     ctx.Replace(solid.With(attrs: attrs));
                 }
                 ctx.Unrelate(IfcClass.RelDefinesByType, id);

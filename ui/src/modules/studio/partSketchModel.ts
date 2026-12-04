@@ -43,9 +43,11 @@ export const projectSketch = (f: SketchFrame, pts: readonly Vec2[], project: (p:
 
 // ─── The camera looking straight at the plane ───────────────────────────────────
 
-/** The pose that looks at a sketch's plane head on (against its normal, its up up the screen), at `centre` (u, v) from a distance that frames `extent` metres. */
+/** The pose that looks at a sketch's plane head on (its u to the right, its v up the screen), at `centre` (u, v) from a distance that frames `extent` metres. */
 export function poseForSketch(f: SketchFrame, centre: Vec2, extent: number, fov: number): CameraPose {
-  const d = v3(f.normal), look = { x: -d.x, y: -d.y, z: -d.z };
+  // From the side where u runs right and v runs up, whichever way the bodies are pushed (the front plane's normal is +y, away from the eye).
+  const r = v3(f.right), w = v3(f.up);
+  const look = { x: -(r.y * w.z - r.z * w.y), y: -(r.z * w.x - r.x * w.z), z: -(r.x * w.y - r.y * w.x) };
   const target = sketchToWorld(f, centre);
   const flat = Math.hypot(look.x, look.y);
   let azimuth: number, pitch: number;

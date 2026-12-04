@@ -69,7 +69,7 @@ public static class Parts
     }
 
     /// <summary>A body's local frame: its outline's x and y on the plane, its depth along the plane's normal.</summary>
-    static (Vec3 U, Vec3 V, Vec3 N) Frame(string plane) => plane switch
+    internal static (Vec3 U, Vec3 V, Vec3 N) Frame(string plane) => plane switch
     {
         "xz" => (new Vec3(1, 0, 0), Vec3.UnitZ, new Vec3(0, 1, 0)),
         "yz" => (new Vec3(0, 1, 0), Vec3.UnitZ, new Vec3(1, 0, 0)),
@@ -78,42 +78,49 @@ public static class Parts
 
     internal static string BodyName(JsonObject b, int i) => (string?)b["name"] is { Length: > 0 } nm ? nm : $"Body {i}";
 
-    /// <summary>The bodies of a part for some values, in the part's own frame (metres): each with its name and material role.</summary>
-    public static List<(string Name, string? Material, Solid Solid)> Bodies(JsonObject def, IReadOnlyDictionary<string, double> values)
+    /// <summary>An offset [x, y, z] of numbers or formulas; none is nothing.</summary>
+    internal static Vec3 Offset(JsonNode? o, IReadOnlyDictionary<string, double> values, string name) =>
+        o is JsonArray { Count: 3 } a ? new Vec3(Eval(a[0], values, name), Eval(a[1], values, name), Eval(a[2], values, name)) : default;
+
+    /// <summary>The bodies of a part for some values, in the part's own frame (metres): each with its name and material role (<see cref="PartBodies"/>).</summary>
+    public static List<(string Name, string? Material, Solid Solid)> Bodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
+        [.. PartBodies.Build(def, values).Items.Select(i => (i.Name, i.Material, i.Solid))];
+
+    // ------------------------------------------------------------ sizes (docs/plan-parts-editor.md §2)
+
+    /// <summary>The values of a part's size by its name, or null.</summary>
+    internal static JsonObject? SizeOf(JsonObject? def, string? name) =>
+        name == null ? null : (def?["sizes"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(z => string.Equals((string?)z["name"], name, StringComparison.OrdinalIgnoreCase))?["values"] as JsonObject;
+
+    /// <summary>What a placed part says of its parameters: its size's values, its own over them.</summary>
+    public static JsonObject? OwnOf(JsonObject? def, Entity e)
     {
-        var o = new List<(string, string?, Solid)>();
-        var i = 0;
-        foreach (var b in (def["bodies"] as JsonArray ?? []).OfType<JsonObject>())
+        var own = e.Attrs["values"] as JsonObject;
+        if (SizeOf(def, e.Str("size")) is not { } size) return own;
+        var o = (JsonObject)size.DeepClone();
+        foreach (var (k, v) in own ?? [])
         {
-            var name = BodyName(b, ++i);
-            if (b["when"] is { } when && Eval(when, values, $"{name}'s condition") == 0) continue;
-            Vec3 Offset(JsonNode? o) => o is JsonArray oa && oa.Count == 3 ? new Vec3(Eval(oa[0], values, name), Eval(oa[1], values, name), Eval(oa[2], values, name)) : default;
-            var off = Offset(b["offset"]);
-            List<Vec3> outer;
-            List<IReadOnlyList<Vec3>> holes;
-            Vec3 n;
-            if (b["sketch"] != null)
-            {
-                // Drawn from a part's own sketch (§9 point 2): its outline solved with these values, on the sketch's plane.
-                var (plane, sketchOffset, ring, inner) = PartSketches.Profile(def, b, values, name);
-                var (su, sv, sn) = Frame(plane);
-                off += Offset(sketchOffset);
-                n = sn;
-                outer = [.. ring.Select(p => off + su * p.X + sv * p.Y)];
-                holes = [.. inner.Select(h => (IReadOnlyList<Vec3>)h.Select(p => off + su * p.X + sv * p.Y).ToList())];
-            }
-            else
-            {
-                var (u, v, pn) = Frame((string?)b["plane"] ?? "xy");
-                n = pn;
-                List<Vec3> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => off + u * Eval(p[0], values, $"{name}'s corners") + v * Eval(p[1], values, $"{name}'s corners"))];
-                outer = Ring(b["points"]);
-                holes = (b["holes"] as JsonArray ?? []).Select(h => (IReadOnlyList<Vec3>)Ring(h)).Where(h => h.Count >= 3).ToList();
-            }
-            if (outer.Count < 3) continue;
-            var depth = Eval(b["depth"], values, $"{name}'s depth");
-            if (Math.Abs(depth) < 1e-6) continue;
-            if (Prism.Extrude(outer, holes, n * depth, "part") is { } solid) o.Add((name, (string?)b["material"], solid));
+            if (o.Select(x => x.Key).FirstOrDefault(x => x.Equals(k, StringComparison.OrdinalIgnoreCase)) is { } had) o.Remove(had);
+            o[k] = v?.DeepClone();
+        }
+        return o;
+    }
+
+    /// <summary>A part's sizes checked: each a name of its own and values of the part's instance parameters (others are let go: a parameter gone or made the part's).</summary>
+    static JsonArray CheckSizes(JsonArray given, List<JsonObject> ps)
+    {
+        var o = new JsonArray();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var z in given.OfType<JsonObject>())
+        {
+            var name = ((string?)z["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("A size needs a name.");
+            if (!names.Add(name)) throw new CommandException($"The part has a size „{name}” already.");
+            var values = new JsonObject();
+            foreach (var (k, v) in z["values"] as JsonObject ?? [])
+                if (v != null && ps.FirstOrDefault(p => ((string?)p["key"])?.Equals(k, StringComparison.OrdinalIgnoreCase) == true) is { } p && PartParams.IsInstance(p) && !PartParams.IsDerived(p)
+                    && (PartParams.IsText(p) || Num(v) != null))
+                    values[(string)p["key"]!] = v.DeepClone();
+            o.Add((JsonNode)new JsonObject { ["name"] = name, ["values"] = values });
         }
         return o;
     }
@@ -148,6 +155,7 @@ public static class Parts
             if (bo["sketch"] is JsonValue sv && sv.TryGetValue<string>(out _))
             {
                 bodies.Add((JsonNode)PartSketches.CheckBody(bo, sketches ?? []));
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
                 continue;
             }
             var plane = (string?)bo["plane"] ?? "xy";
@@ -162,6 +170,8 @@ public static class Parts
         var def = new JsonObject { ["ifcClass"] = cls, ["params"] = ps };
         if (sketches != null) def["sketches"] = sketches;
         def["bodies"] = bodies;
+        if (o["features"] is JsonArray { Count: > 0 } steps) def["features"] = PartBodies.CheckSteps(steps, bodies, defaults);
+        if (o["sizes"] is JsonArray { Count: > 0 } sizes) def["sizes"] = CheckSizes(sizes, checkedParams);
         if (members != null)
         {
             def["members"] = members;
@@ -292,7 +302,7 @@ public static class Parts
         var type = TypeOf(m, e);
         if (DefOf(type) is not { } def) return ([], ["Its part is gone, or no longer has a definition."], null);
         Dictionary<string, double> values;
-        try { values = Values(def, e.Attrs["values"] as JsonObject); }
+        try { values = Values(def, OwnOf(def, e)); }
         catch (CommandException ex) { return ([], [ex.Message], null); }
         var set = SetOf(type!.Id, def, values);
         if (set.Error is { } error) return ([], [error], null);
@@ -304,7 +314,7 @@ public static class Parts
         var z = Spatial.Elevation(m, e) + e.Num("z");
         var xf = Xf(at, z, rotation);
         var parts = local.Select(p => p with { Solid = StoredBodies.Place(p.Solid, xf) }).ToList();
-        return (parts, [], new SharedInstance(set.KeyOf(mirror, over, fallback), xf) { Local = local });
+        return (parts, [.. set.Problems], new SharedInstance(set.KeyOf(mirror, over, fallback), xf) { Local = local });
     }
 
     /// <summary>A placed part's placement: 12 numbers, the images of x, y, z and the origin (<see cref="StoredBodies.Place"/>), a turn about z and a move.</summary>
@@ -351,17 +361,23 @@ public static class Parts
                 .SelectMany(x => PartParams.NamesIn(x.Text)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var names = cache.Names;
             canonical = Canonical(values.Where(kv => names.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
-            if (cache.By.TryGetValue(canonical, out var hit)) return hit;
+            // Built before the host gave its booleans (cuts and steps left out): built again once they are there.
+            var by = PartBodies.HasBooleans ? canonical : canonical + "|plain";
+            if (cache.By.TryGetValue(by, out var hit)) return hit;
             cache.Hash ??= Hex(def.ToJsonString());
             var frozen = new Dictionary<string, double>(values, StringComparer.OrdinalIgnoreCase);
             var set = new BodySet($"part:{partId}:{Hex(cache.Hash + "|" + canonical)}", () =>
             {
                 Interlocked.Increment(ref cache.Builds);
-                try { return (Bodies(def, frozen), null); }
-                catch (CommandException ex) { return (null, ex.Message); }
+                try
+                {
+                    var made = PartBodies.Build(def, frozen);
+                    return ([.. made.Items.Select(i => (i.Name, i.Material, i.Solid))], null, made.Problems);
+                }
+                catch (CommandException ex) { return (null, ex.Message, []); }
             });
-            cache.By[canonical] = set;
-            cache.Order.Enqueue(canonical);
+            cache.By[by] = set;
+            cache.Order.Enqueue(by);
             while (cache.Order.Count > BodyCacheSize) cache.By.Remove(cache.Order.Dequeue());
             return set;
         }
@@ -415,6 +431,7 @@ public static class Parts
 
     public static JsonNode? Create(ICommandContext ctx, JsonObject a, string fallbackName)
     {
+        PartBodies.Use(ctx.Services);
         var def = Check(a["def"]);
         if (Constrains(a)) def = Sketched(def);
         var e = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : fallbackName, new JsonObject { ["def"] = def });
@@ -426,9 +443,20 @@ public static class Parts
     public static JsonNode? Update(ICommandContext ctx, JsonObject a, Entity e)
     {
         var attrs = e.CloneAttrs();
+        PartBodies.Use(ctx.Services);
         if (a["def"] != null) attrs["def"] = Check(a["def"]);
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : null;
         ctx.Replace(e.With(name: name, attrs: attrs));
+        // The class it is written as follows on the placed parts that had the part's (one given another by hand keeps it).
+        var (was, now) = ((string?)DefOf(e)?["ifcClass"] ?? InstanceClass, (string?)(attrs["def"] as JsonObject)?["ifcClass"] ?? InstanceClass);
+        if (was != now)
+            foreach (var x in ctx.Model.RelatedOf(e.Id, IfcClass.RelDefinesByType).Where(IsInstance).ToList())
+            {
+                if ((x.Str("exportAs") ?? x.Class) != was) continue;
+                var xa = x.CloneAttrs();
+                if (now == x.Class) xa.Remove("exportAs"); else xa["exportAs"] = now;
+                ctx.Replace(x.With(attrs: xa));
+            }
         return null;
     }
 
@@ -451,6 +479,7 @@ public static class Parts
         if (Json.Number(a["z"]) is { } z) attrs["z"] = z;
         if (a["mirror"] is JsonValue mv && mv.TryGetValue<bool>(out var mirror) && mirror) attrs["mirror"] = true;
         if (a["values"] is JsonObject values && Own(type, values, null) is { Count: > 0 } own) attrs["values"] = own;
+        if (((string?)a["size"])?.Trim() is { Length: > 0 } size) attrs["size"] = SizeOf(def, size) != null ? size : throw new CommandException($"„{type.Name}” has no size „{size}”.");
         var e = new Entity(ctx.NewId(), InstanceClass, type.Name, attrs);
         ctx.Add(e);
         Spatial.Contain(ctx, storey.Id, e.Id);
@@ -594,7 +623,7 @@ public static class Parts
         {
             // The stored definition (not checked again, so the sketches' solves stay cached across a flex).
             def = DefOf(TypeOf(m, x)) ?? throw new CommandException("Its part is gone, or no longer has a definition.");
-            own = x.Attrs["values"] as JsonObject;
+            own = OwnOf(def, x);
             place = Placing(x, m).Place;
         }
         else def = DefOf(Require(m, (string?)a["id"]))!;
@@ -669,7 +698,7 @@ public static class Parts
         {
             var def = DefOf(type);
             // Never throws: a value that does not hold shows its problem on its parameter.
-            var resolved = def != null ? PartParams.Resolve(def, e.Attrs["values"] as JsonObject) : null;
+            var resolved = def != null ? PartParams.Resolve(def, OwnOf(def, e)) : null;
             var values = resolved?.Numbers ?? [];
             var (place, dir, _) = Placing(e, m);
             // The part's own sketches (§9 point 2): solved with this instance's values, their constraints and how they stand. Their
@@ -687,6 +716,7 @@ public static class Parts
                     ["id"] = (string?)sk["id"], ["name"] = (string?)sk["name"], ["plane"] = plane, ["local"] = true, ["shapeIds"] = new JsonArray(),
                     ["frame"] = FrameJson(place(off), dir(u), dir(v), dir(n)),
                 };
+                if (sk["offset"] is { } given) o["offset"] = given.DeepClone();
                 foreach (var (key, val) in PartSketches.Describe(sk, values)) o[key] = val?.DeepClone();
                 // The bodies drawn from it, and on each shape whether it is in their outlines (inProfile) or in any closed one (inLoop).
                 PartSketches.Annotate(def!, sk, o);
@@ -701,7 +731,7 @@ public static class Parts
                 var name = BodyName(b, ++i);
                 if ((string?)b["sketch"] is { } bodySketch)
                 {
-                    var made = new JsonObject { ["index"] = k++, ["kind"] = "extrude", ["label"] = name, ["sketch"] = bodySketch };
+                    var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
                     {
                         made["when"] = bw.DeepClone();
@@ -723,12 +753,24 @@ public static class Parts
                     // constraints (PartSketches): every corner given, nothing left free.
                     ["constraintCount"] = 0, ["constraints"] = new JsonArray(), ["status"] = "solved", ["dof"] = 0,
                 });
-                var step = new JsonObject { ["index"] = k++, ["kind"] = "extrude", ["label"] = name, ["sketch"] = $"body:{i}" };
+                var step = new JsonObject { ["index"] = k++, ["kind"] = "extrude", ["label"] = name, ["sketch"] = $"body:{i}", ["body"] = BodyJson(b, name) };
                 if (b["when"] is { } when)
                 {
                     step["when"] = when.DeepClone();
                     try { if (Eval(when, values, name) == 0) step["suppressed"] = true; } catch (CommandException) { }
                 }
+                steps.Add((JsonNode)step);
+            }
+            // The part's own steps (every placed part's), their numbers as stored: a number or a formula.
+            var own = 0;
+            foreach (var feature in (def?["features"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var label = Features.Label(feature);
+                try { label = Features.Label(PartBodies.Evaluated(feature, values, null, "Step")); } catch (CommandException) { }
+                var data = (JsonObject)feature.DeepClone();
+                data.Remove("anchors");
+                var step = new JsonObject { ["index"] = k++, ["kind"] = (string?)feature["op"], ["label"] = label, ["partFeature"] = own++, ["data"] = data };
+                if (Features.Off(feature)) step["suppressed"] = true;
                 steps.Add((JsonNode)step);
             }
             var defaults = def != null ? PartParams.Resolve(def, null) : null;
@@ -807,9 +849,24 @@ public static class Parts
             ["sketches"] = sketches, ["steps"] = steps, ["params"] = ps,
         };
         if (type != null) tree["partTypeId"] = type.Id;
+        if (IsInstance(e))
+        {
+            tree["sizes"] = DefOf(type)?["sizes"]?.DeepClone() ?? new JsonArray();
+            if (e.Str("size") is { } size) tree["size"] = size;
+            if (e.Bool(PartEditor.Temporary)) tree["temporary"] = true;
+        }
         // The native elements it holds (audit S6).
         if (IsInstance(e) && PartMembers.HasMembers(DefOf(type))) tree["members"] = PartMembers.Tree(e, DefOf(type));
         return tree;
+    }
+
+    /// <summary>What makes a body, as its form shows it: the fields its definition has, its outline's corners aside.</summary>
+    static JsonObject BodyJson(JsonObject b, string name)
+    {
+        var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
+        foreach (var key in new[] { "of", "depth", "symmetric", "angle", "axis", "path", "profiles", "shape", "material", "when" }) if (b[key] is { } v) o[key] = v.DeepClone();
+        if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
+        return o;
     }
 
     static string OperationLabel(string op) => op switch
@@ -832,7 +889,7 @@ public static class Parts
                 ["id"] = e.Id, ["name"] = e.Name, ["description"] = e.Str("description"), ["def"] = DefOf(e)?.DeepClone(), ["uses"] = Uses(q.Model, e),
             }).ToArray()),
         });
-        r.Query("partPreview", (q, a) => Preview(a, q.Model, strict: false));
+        r.Query("partPreview", (q, a) => { PartBodies.Use(q.Services); return Preview(a, q.Model, strict: false); });
         r.Query("partTree", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") is { } x && x.Str("operation") != null ? x : throw new CommandException("Not a Studio solid or a placed part.");
@@ -850,6 +907,7 @@ public static class Parts
         r.Command("importPart", "Import part", Import);
         // A part's own sketches: the conversion of formula corners and their editing (§9 point 2).
         PartSketches.Register(r);
+        PartEditor.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
     }
@@ -870,13 +928,15 @@ public static class Parts
     /// One set of values' bodies in the part's own frame, built once on first ask (a failure kept as its reason), with the
     /// geometry parts made of them (by the materials' colours as they stand) and their mirror image, made when first asked.
     /// </summary>
-    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error)> build)
+    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error, List<string> Problems)> build)
     {
-        readonly Lazy<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
+        readonly Lazy<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error, List<string> Problems)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
         readonly Dictionary<(bool Mirror, string? Over, string? Fallback), (string Signature, IReadOnlyList<GeometryPart> Parts)> _local = [];
 
         public string Key { get; } = key;
         public string? Error => _built.Value.Error;
+        /// <summary>The steps that could not be done with these values, each with why.</summary>
+        public IReadOnlyList<string> Problems => _built.Value.Problems;
 
         /// <summary>
         /// The shared body's key: turned over, and in the material the placed part gives every body (<paramref name="over"/>), else

@@ -86,15 +86,15 @@ Lapin behält Meine Werkzeuge auf diesem Rechner, für Dich (Desktop-App und Bro
 
 ![View → Interface → Meine Werkzeuge anpassen…](shots/my-tools-dialog.webp)
 
-## Der Katalog
+## Die Bibliothek
 
-Die Registerkarte **Katalog** im Projektbrowser zeigt die Typen des Projekts für jedes Werkzeug, das Elemente mit Typ setzt: Wände, Türen, Fenster, Decken, Vorhangfassaden, Treppen, Rampen, Unterdecken und Sockelleisten. Jeder Typ ist klein gezeichnet (die Schichten einer Wand als Grundrissschnitt, die einer Decke im Schnitt, die Ansicht einer Tür oder eines Fensters, das Profil einer Sockelleiste), dazu in wenigen Worten, was er ist.
+Die Registerkarte **Bibliothek** (früher Katalog) im Projektbrowser zeigt die Typen des Projekts für jedes Werkzeug, das Elemente mit Typ setzt: Wände, Türen, Fenster, Decken, Vorhangfassaden, Treppen, Rampen, Unterdecken und Sockelleisten. Jeder Typ ist klein gezeichnet (die Schichten einer Wand als Grundrissschnitt, die einer Decke im Schnitt, die Ansicht einer Tür oder eines Fensters, das Profil einer Sockelleiste), dazu in wenigen Worten, was er ist.
 
 - Ein Klick auf eine Karte setzt Elemente dieses Typs: Das Werkzeug startet damit;
 - ziehen Sie eine Karte auf einen Schnellplatz, um dort das Werkzeug mit diesem Typ zu behalten;
 - **Typen bearbeiten…** öffnet den Dialog, in dem diese Typen angelegt und geändert werden.
 
-![Der Katalog: die Wandtypen](shots/catalog.webp)
+![Die Bibliothek: die Wandtypen](shots/catalog.webp)
 
 ![Die Fenstertypen, nach ihrer Ansicht gezeichnet](shots/catalog-windows.webp)
 

@@ -88,7 +88,7 @@ Lapin garde Mes outils sur cet ordinateur, pour vous (l’application de bureau 
 
 ## Le catalogue
 
-L’onglet **Catalogue** du navigateur de projet montre les types du projet pour chaque outil qui pose des éléments typés : murs, portes, fenêtres, dalles, murs-rideaux, escaliers, rampes, plafonds et plinthes. Chaque type est dessiné en petit (les couches d’un mur comme sa coupe en plan, celles d’une dalle en coupe, l’élévation d’une porte ou d’une fenêtre, le profil d’une plinthe), avec ce qu’il est en quelques mots.
+L’onglet **Bibliothèque** (avant Catalogue) du navigateur de projet montre les types du projet pour chaque outil qui pose des éléments typés : murs, portes, fenêtres, dalles, murs-rideaux, escaliers, rampes, plafonds et plinthes. Chaque type est dessiné en petit (les couches d’un mur comme sa coupe en plan, celles d’une dalle en coupe, l’élévation d’une porte ou d’une fenêtre, le profil d’une plinthe), avec ce qu’il est en quelques mots.
 
 - un clic sur une carte pose des éléments de ce type : l’outil démarre avec lui ;
 - glissez une carte sur un emplacement rapide pour y garder l’outil avec ce type ;

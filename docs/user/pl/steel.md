@@ -9,7 +9,7 @@ summary: Pręty stalowe z konfigurowalnymi końcami — przedłużone lub cofni�
 ![Karta Stal](shots/ribbon-steel.webp)
 
 - **Hala ramowa…**: cała hala stalowa z kilku liczb, w konfiguratorze hali (poniżej).
-- **Pręt** (<kbd>SM</kbd>): pręt stalowy między dwoma punktami, na górnym poziomie kondygnacji, górą przekroju na osi, jak belka. Jego typ wybiera się we Właściwościach przed pierwszym kliknięciem albo na karcie **Katalog**, gdzie każdy typ stalowy jest narysowany swoim przekrojem.
+- **Pręt** (<kbd>SM</kbd>): pręt stalowy między dwoma punktami, na górnym poziomie kondygnacji, górą przekroju na osi, jak belka. Jego typ wybiera się we Właściwościach przed pierwszym kliknięciem albo na karcie **Biblioteka**, gdzie każdy typ stalowy jest narysowany swoim przekrojem.
 - **Zamień na pręt**: zaznaczone narysowane obrysy stają się prętami (poniżej).
 - **Na ukos** i **Dopasuj**: dwa pręty połączone końcami (poniżej).
 - **Typy stalowe**: typy prętów projektu i nowe.

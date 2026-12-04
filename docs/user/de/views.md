@@ -227,7 +227,7 @@ Diese Griffe rasten an den Ecken, Mitten und Kanten anderer Elemente ein, die Fl
 
 ![Die Oberkante einer Wand, in 3D gezogen, mit den Flächengriffen auf beiden Seiten](shots/grips-3d-wall.webp)
 
-Ziehen Sie eine Karte aus dem **Catalog** oder ein Werkzeug aus dem Menüband auf die 3D-Ansicht: Sein Werkzeug startet mit diesem Typ. Ein Werkzeug, das mit einem Klick platziert (eine Stütze, ein Einzelfundament, Möbel, ein Aufzug, eine Pflanze), wird sofort dort abgesetzt, wo Sie es loslassen, am Modell eingerastet. Auf eine Decke eines anderen Geschosses gezogen oder geklickt, kommt das Element auf dieses Geschoss: Ein Tisch auf der Decke des Obergeschosses gehört zum Obergeschoss, welche Ebene auch aktiv ist.
+Ziehen Sie eine Karte aus dem **Bibliothek** oder ein Werkzeug aus dem Menüband auf die 3D-Ansicht: Sein Werkzeug startet mit diesem Typ. Ein Werkzeug, das mit einem Klick platziert (eine Stütze, ein Einzelfundament, Möbel, ein Aufzug, eine Pflanze), wird sofort dort abgesetzt, wo Sie es loslassen, am Modell eingerastet. Auf eine Decke eines anderen Geschosses gezogen oder geklickt, kommt das Element auf dieses Geschoss: Ein Tisch auf der Decke des Obergeschosses gehört zum Obergeschoss, welche Ebene auch aktiv ist.
 
 ## Was eine Ansicht zeigt
 

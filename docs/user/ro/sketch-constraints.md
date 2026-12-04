@@ -40,6 +40,8 @@ Merge și tastând comanda: `CNHORIZONTAL`, `CNFIX`, `CDIM`… sunt în indiciul
 
 - un număr, cu unitatea dacă vrei (`4 m`, `250 mm`, `45°`);
 - `=formulă`, în parametrii piesei a cărei rețetă folosește schița (`=W / 2`);
+- `Nume = valoare` (`Slot = 400`), într-o schiță de piesă din Editorul de piese: piesa primește un parametru cu acel nume și acea valoare, iar cota e legată de el, într-un singur pas de anulare. Dacă piesa are deja un parametru cu acel nume, îi ia valoarea;
+- `Nume = valoare` (`Slot = 400`), într-o schiță de piesă din Editorul de piese: piesa primește un parametru cu acel nume și acea valoare, iar cota e legată de el, într-un singur pas de anulare. Dacă piesa are deja un parametru cu acel nume, îi ia valoarea;
 - **Enter** ca să păstrezi mărimea pe care o are forma acum;
 - `Driven`, pentru o **referință**: măsoară și nu conduce.
 
@@ -74,7 +76,7 @@ O insignă în josul vederii spune ce a găsit rezolvitorul, cât timp vederea a
 
 ![Complet constrâns: simbolurile, cele două cote și insigna](shots/sketch-constraints-fixed.webp)
 
-În arborele piesei (**Studio → Părți → Editează piesa**), fiecare schiță arată numărul ei de constrângeri și aceleași cuvinte.
+În navigatorul Editorului de piese (**Studio → Părți → Editorul de piese**), fiecare schiță arată numărul ei de constrângeri și aceleași cuvinte.
 
 ## O cotă conduce solidul
 

@@ -18,11 +18,11 @@ O piesă este un obiect pe care îl definești o dată și îl așezi de câte o
 
 - **Nou** pornește o cutie cu parametrii W, H și D, gata de editat.
 - **Nume**: scrie unul nou și apasă Enter. **Clasa IFC** este ce se exportă obiectul: Element generic de clădire (implicit), Element de mobilier, Stâlp, Grindă, Membru, Placă, Planșeu, Perete, Terminal de flux și altele. Restul definiției se păstrează.
-- **Editează piesa** închide dialogul, trece în 3D și deschide modul de editare al piesei pe un obiect plasat, unde se editează schițele, pașii, parametrii și elementele ei. Dacă piesa nu are încă niciun obiect, se plasează unul în originea nivelului activ, iar o notificare spune asta.
+- **Deschide în editorul de piese** închide dialogul, trece în 3D și deschide piesa în Editorul de piese, unde se editează schițele, corpurile, pașii, parametrii și elementele ei. Dacă piesa nu are încă niciun obiect, se editează pe un obiect temporar care dispare când se închide editorul; nu rămâne nimic în model.
 - **Plasează pe plan**, **Exportă…**, **Păstrează pe acest calculator** și **Șterge** sunt dedesubt; ștergerea e refuzată cât timp în proiect stau obiecte ale piesei.
 - **Importă…** citește un fișier `.lapinpart` sau unul `.lapinfamily` mai vechi, prin previzualizarea importului.
 
-Parametrii, corpurile și formulele lor nu se mai editează aici într-un tabel: sunt arborele piesei în modul ei de editare (vezi Piese). O celulă rămâne un număr sau o formulă din parametri, precum `W - 0.04`, `H / 2` sau `2 * T`, iar condiția **Făcut când** a unui corp îl oprește în continuare (`HasShelf` sau o comparație precum `W > 1.2`).
+Parametrii, corpurile și formulele lor nu se mai editează aici într-un tabel: sunt navigatorul și Parametri din Editorul de piese (vezi Piese). O celulă rămâne un număr sau o formulă din parametri, precum `W - 0.04`, `H / 2` sau `2 * T`, iar condiția **Făcut când** a unui corp îl oprește în continuare (`HasShelf` sau o comparație precum `W > 1.2`).
 
 ## Așezarea obiectelor
 
@@ -36,7 +36,7 @@ Un obiect se mută, se rotește, se oglindește, se copiază și se șterge ca o
 
 ## Proprietățile unui obiect
 
-Selectează un obiect ca să vezi secțiunea **Piesă** din proprietăți. Arată piesa și clasa ei IFC, iar **Piese…** deschide managerul pe ea; butonul **Editează piesa** de mai jos (sau **Tab**) intră în modul de editare. Dedesubt, secțiunea **Parametri** listează doar parametrii pe care piesa îi **publică**: un parametru de instanță e un câmp pentru acest obiect (un câmp gol e valoarea piesei; scrie o valoare ca să dai obiectului una proprie, șterge-o ca să te întorci), un parametru de tip e doar de citit, unul derivat își arată formula. Cu mai multe obiecte ale unei piese selectate, o valoare se pune pe toate. Vezi [Piese](studio-parts.md) pentru configurarea parametrilor. Dedesubt, **Rotire**, **Înălțime deasupra nivelului** și **Oglindit** sunt câmpurile proprii ale obiectului.
+Selectează un obiect ca să vezi secțiunea **Piesă** din proprietăți. Arată piesa și clasa ei IFC, iar **Piese…** deschide managerul pe ea; butonul **Editorul de piese** de mai jos (sau **Tab**) îl deschide. Dedesubt, secțiunea **Parametri** listează doar parametrii pe care piesa îi **publică**: un parametru de instanță e un câmp pentru acest obiect (un câmp gol e valoarea piesei; scrie o valoare ca să dai obiectului una proprie, șterge-o ca să te întorci), un parametru de tip e doar de citit, unul derivat își arată formula. Cu mai multe obiecte ale unei piese selectate, o valoare se pune pe toate. Vezi [Piese](studio-parts.md) pentru configurarea parametrilor. Dedesubt, **Rotire**, **Înălțime deasupra nivelului** și **Oglindit** sunt câmpurile proprii ale obiectului.
 
 ![Proprietățile unui obiect: lățimea lui proprie, raftul oprit, valorile piesei în gri](shots/part-properties.webp)
 
@@ -54,4 +54,4 @@ Desenează contururi închise pe un plan, o secțiune sau o fațadă cu uneltele
 
 ## Fișiere și biblioteci
 
-O piesă se exportă ca fișier **`.lapinpart`** (**Exportă…**) și se citește înapoi cu **Importă…**; un fișier `.lapinfamily` făcut de o versiune mai veche se citește și el. **Păstrează pe acest calculator** păstrează o copie pe care **Catalogul** o oferă în fiecare proiect. În aplicația desktop, **Folderele firmei** din dialog listează piesele din folderele firmei; un clic adaugă una în proiect, iar **Salvează în folderul firmei…** scrie piesa aleasă într-un folder scriptibil. Vezi *Folderele firmei în dialogurile bibliotecilor* în pagina Interfață.
+O piesă se exportă ca fișier **`.lapinpart`** (**Exportă…**) și se citește înapoi cu **Importă…**; un fișier `.lapinfamily` făcut de o versiune mai veche se citește și el. **Păstrează pe acest calculator** păstrează o copie pe care **Biblioteca** o oferă în fiecare proiect (la fel face **Salvează în bibliotecă** din Editorul de piese). În aplicația desktop, **Folderele firmei** din dialog listează piesele din folderele firmei; un clic adaugă una în proiect, iar **Salvează în folderul firmei…** scrie piesa aleasă într-un folder scriptibil. Vezi *Folderele firmei în dialogurile bibliotecilor* în pagina Interfață.

@@ -227,7 +227,7 @@ Essas alças prendem-se aos cantos, meios e arestas de outros elementos, e as da
 
 ![O topo de uma parede arrastado em 3D, com as alças das faces de cada lado](shots/grips-3d-wall.webp)
 
-Arraste um cartão do **Catalog** ou uma ferramenta da faixa para a vista 3D: a ferramenta começa com esse tipo. Uma ferramenta que coloca com um clique (um pilar, uma sapata, mobiliário, um elevador, uma planta) é colocada logo onde a larga, ajustada ao modelo. Largada, ou clicada, sobre a laje de outro piso, o elemento vai para esse piso: uma mesa posta na laje do primeiro andar pertence ao primeiro andar, seja qual for o nível ativo.
+Arraste um cartão do **Biblioteca** ou uma ferramenta da faixa para a vista 3D: a ferramenta começa com esse tipo. Uma ferramenta que coloca com um clique (um pilar, uma sapata, mobiliário, um elevador, uma planta) é colocada logo onde a larga, ajustada ao modelo. Largada, ou clicada, sobre a laje de outro piso, o elemento vai para esse piso: uma mesa posta na laje do primeiro andar pertence ao primeiro andar, seja qual for o nível ativo.
 
 ## O que uma vista mostra
 

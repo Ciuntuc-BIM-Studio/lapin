@@ -354,7 +354,7 @@ public sealed partial class StudioModule
     }
 
     /// <summary>A step's picks turned into what it keeps (an edge's ends, a plane), its numbers checked.</summary>
-    static JsonObject Resolve(ICommandContext ctx, Entity e, JsonObject f)
+    internal static JsonObject Resolve(ICommandContext ctx, Entity e, JsonObject f)
     {
         var op = (string?)f["op"];
         List<Solid> Body() => ctx.Query.Geometry(e.Id)?.Parts.Select(x => x.Solid).ToList() ?? [];

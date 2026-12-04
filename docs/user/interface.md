@@ -137,25 +137,26 @@ One rule in every view, for every tool and command:
 
 ## The Place catalogue
 
-**Manage → Place from catalogue…** is one window for everything that can be put in a view, from every module of the edition: the project's **Types** (as the catalog below), the **Symbols** (Lapin's, the project's with the blocks a DXF file brought, this computer's), the **Components** and apartment types, the **Parts** (Studio's parts, once families), the **Furniture** (the project's types, My furniture, Lapin's kinds) and the **MEP equipment**. One search at the top looks through all of them (every word you type must be in the name, the group or the description); the chips under it show one source. A card starts placing it, with its tool. **Symbols…** (Manage and Annotate), **Components** (Manage), **Parts…** (Studio) and **My furniture…** (Interior) open the catalogue on their source; its button at the top right (**Symbols…**, **Components…**, **Parts…**, **My furniture…**) opens the dialog that makes and edits them.
+**Manage → Place from catalogue…** is one window for everything that can be put in a view, from every module of the edition: the project's **Types** (as the Library below), the **Symbols** (Lapin's, the project's with the blocks a DXF file brought, this computer's), the **Components** and apartment types, the **Parts** (Studio's parts, once families), the **Furniture** (the project's types, My furniture, Lapin's kinds) and the **MEP equipment**. One search at the top looks through all of them (every word you type must be in the name, the group or the description); the chips under it show one source. A card starts placing it, with its tool. **Symbols…** (Manage and Annotate), **Components** (Manage), **Parts…** (Studio) and **My furniture…** (Interior) open the catalogue on their source; its button at the top right (**Symbols…**, **Components…**, **Parts…**, **My furniture…**) opens the dialog that makes and edits them.
 
 ![The Place catalogue: one search over the symbols, the furniture and the MEP equipment](shots/place-catalogue.webp)
 
-## The catalog
+## The Library
 
-The project browser's **Catalog** tab shows the project's types for each tool that places typed elements: walls, doors, windows, floors, curtain walls, stairs, ramps, ceilings and skirtings. Each type is drawn small (a wall's layers as its plan cut, a floor's as its section, a door's or window's elevation, a skirting's profile), with what it is in a few words.
+The project browser's **Library** tab (called Catalog before) shows the project's types for each tool that places typed elements: walls, doors, windows, floors, curtain walls, stairs, ramps, ceilings and skirtings. Each type is drawn small (a wall's layers as its plan cut, a floor's as its section, a door's or window's elevation, a skirting's profile), with what it is in a few words.
 
 - click a card to place elements of that type: the tool starts with it;
 - drag a card onto a quick slot to keep the tool with that type there;
+- **Parts**, the last chip, lists the project's parts as cards (see [Parts](studio-parts.md#the-librarys-parts)): **New part**, **Place**, **Open in Parts editor**, **Duplicate** and **Save to library**; the kept parts are under **From the libraries**, where a part can be placed straight from its card.
 - **Edit types…**, at the end of the row of kinds, opens the dialog where those types are made and changed; right-click a card for **Edit type…** (the dialog opened on that type) and **Duplicate**.
 
-![The catalog: the wall types](shots/catalog.webp)
+![The Library: the wall types](shots/catalog.webp)
 
 ![The window types, drawn by their elevation](shots/catalog-windows.webp)
 
 **From the libraries** at the top of the tab lists what can be added to the project from every source: Lapin's own, **This computer**, the **firm folders** and the installed **extensions**. There are entries for types, symbols, line types, drafting standards, rule packs, bar shapes, shared parameters, hatch patterns and families, with a search, a kind and a source filter, the symbols drawn small, and each entry's source and licence. **Add to project** brings it in through the library's own import, in one step to undo; a type brings what it is made of (materials, profiles).
 
-![The Catalog's libraries: the firm folder's line types and symbol](shots/catalog-libraries.webp)
+![The Library's libraries: the firm folder's line types and symbol](shots/catalog-libraries.webp)
 
 ### Firm folders in the library dialogs
 
@@ -165,7 +166,7 @@ Each library's dialog (**Symbols…**, **Type packs…**, **Line types** in Draf
 
 ### Importing a library file: one preview, the same choices
 
-Every library file comes in the same way, whichever dialog, firm folder or Catalog entry brings it: symbols, type packs, the wall and floor types' JSON, drafting standards, `.lin` line types, `.pat` hatches, rule packs, shared parameters, field names, title blocks, bar shapes, parts (and the older families), and My furniture's `.lapinlib`. When all of it is new to the project, or already there the same, it comes straight in. When something is there already but made otherwise, the **Import preview** lists the file, item by item: **New**, **The same**, **Same name** (another item of that name) or **Same item, changed** (the same style, line type, parameter, bar shape or furniture entry, edited since), with what differs. For each one that differs, choose:
+Every library file comes in the same way, whichever dialog, firm folder or Library entry brings it: symbols, type packs, the wall and floor types' JSON, drafting standards, `.lin` line types, `.pat` hatches, rule packs, shared parameters, field names, title blocks, bar shapes, parts (and the older families), and My furniture's `.lapinlib`. When all of it is new to the project, or already there the same, it comes straight in. When something is there already but made otherwise, the **Import preview** lists the file, item by item: **New**, **The same**, **Same name** (another item of that name) or **Same item, changed** (the same style, line type, parameter, bar shape or furniture entry, edited since), with what differs. For each one that differs, choose:
 
 - **Keep both**: the file's comes in beside the one there, with (2) after its name (*Bubble (2)*). The default for an item of the same name.
 - **Replace**: the one there takes the file's in place; what uses it follows (the symbols placed, the walls of a type, the sheets of a title block). The default for the same item changed.
@@ -179,7 +180,7 @@ A file written by this version says at the top who wrote it: *Written by Lapin 0
 
 ### Save to library at a type configurator
 
-The dialogs that make types (wall, floor, door and window, stair, curtain wall, column and beam, steel and furniture types, room finishes) have **Save to library**: the chosen type is written as a `.lapintypes` with its layers, materials, profiles and parameters, to **This computer** or a writable firm folder. It then appears in the Catalog, ready to add to another project in one click.
+The dialogs that make types (wall, floor, door and window, stair, curtain wall, column and beam, steel and furniture types, room finishes) have **Save to library**: the chosen type is written as a `.lapintypes` with its layers, materials, profiles and parameters, to **This computer** or a writable firm folder. It then appears in the Library, ready to add to another project in one click.
 
 ![Save to library in the wall types](shots/save-type-library.webp)
 
@@ -234,7 +235,7 @@ The theme is kept: Lapin starts again in the one you left it in. **File → Pref
 - **Display**: the switches of View → Graphics (grid, thin lines, drafts and DXF in 3D) and how the 3D view is navigated, in one place. Under **Selection and preselection**: **Preselection highlight** lights up what the cursor is over before you click, in plans, sections, sheets and 3D (drafted shapes, dimensions, tags, symbols, inset views and sheet views too; it is off while a tool is waiting for a point), and the **Preselection colour** and **Selection colour** are yours to choose; **Default colours** brings back the theme's.
 - **Colours**: the swatches the colour fields offer, below.
 - **Profiles**: the profile standards a new project offers and those the pickers show (see [Profile libraries](profiles.md#standards)).
-- **Libraries** (desktop app): the **firm folders**, any number of local, network or synced folders that hold library files (symbols, types, line types, standards, rule packs, bar shapes, parameters, hatches, price lists, profiles, parts). Tick **writable** to let Lapin save into a folder. The library dialogs and the Catalog read them (below).
+- **Libraries** (desktop app): the **firm folders**, any number of local, network or synced folders that hold library files (symbols, types, line types, standards, rule packs, bar shapes, parameters, hatches, price lists, profiles, parts). Tick **writable** to let Lapin save into a folder. The library dialogs and the Library read them (below).
 
 ### Colour swatches
 

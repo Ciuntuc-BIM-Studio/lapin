@@ -227,7 +227,7 @@ Queste maniglie si agganciano agli angoli, ai punti medi e agli spigoli di altri
 
 ![La sommità di un muro trascinata in 3D, con le maniglie delle facce su ciascun lato](shots/grips-3d-wall.webp)
 
-Trascina una scheda dal **Catalog** o uno strumento dalla barra multifunzione sulla vista 3D: il suo strumento parte con quel tipo. Uno strumento che posa con un clic (un pilastro, un plinto, un arredo, un ascensore, una pianta) viene posato subito dove lo rilasci, agganciato al modello. Rilasciato, o con un clic, sul solaio di un altro piano, l'elemento va su quel piano: un tavolo posato sul solaio del primo piano appartiene al primo piano, qualunque sia il livello attivo.
+Trascina una scheda dal **Libreria** o uno strumento dalla barra multifunzione sulla vista 3D: il suo strumento parte con quel tipo. Uno strumento che posa con un clic (un pilastro, un plinto, un arredo, un ascensore, una pianta) viene posato subito dove lo rilasci, agganciato al modello. Rilasciato, o con un clic, sul solaio di un altro piano, l'elemento va su quel piano: un tavolo posato sul solaio del primo piano appartiene al primo piano, qualunque sia il livello attivo.
 
 ## Che cosa mostra una vista
 

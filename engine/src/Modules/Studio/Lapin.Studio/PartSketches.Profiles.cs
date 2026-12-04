@@ -116,6 +116,11 @@ public static partial class PartSketches
         var inProfile = new HashSet<string>();
         foreach (var (_, b) in bodies)
         {
+            if (Auto(b))
+            {
+                foreach (var (o, hs) in AutoLoops(loops, (string?)b["shape"])) { inProfile.UnionWith(o.Ids); foreach (var h in hs) inProfile.UnionWith(h.Ids); }
+                continue;
+            }
             if (LoopOf(loops, (string?)b["shape"]) is { } outer) inProfile.UnionWith(outer.Ids);
             foreach (var h in (b["holes"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>())
                 if (LoopOf(loops, h) is { } hole) inProfile.UnionWith(hole.Ids);
@@ -126,6 +131,72 @@ public static partial class PartSketches
             s["inProfile"] = inProfile.Contains(id);
             s["inLoop"] = inLoop.Contains(id);
         }
+    }
+
+    /// <summary>Whether a body takes every closed outline inside its own as a hole.</summary>
+    static bool Auto(JsonObject body) => body["holes"] is JsonValue v && v.TryGetValue<string>(out var s) && s == PartBodies.AutoHoles;
+
+    /// <summary>
+    /// The outlines of a sketch with the holes in each: an outline inside an odd number of others is a hole, the rest are bodies
+    /// (an island in a hole too); only the one <paramref name="shape"/> is part of, when given.
+    /// </summary>
+    static List<(Loop Outer, List<Loop> Holes)> AutoLoops(List<Loop> loops, string? shape)
+    {
+        double Area(Loop l) => Math.Abs(Polygon2.SignedArea(l.Ring));
+        bool Within(Loop a, Loop b) => a != b && Area(a) < Area(b) && Polygon2.Contains(b.Ring, (a.Ring[0] + a.Ring[1]) * 0.5);
+        var depth = loops.ToDictionary(l => l, l => loops.Count(x => Within(l, x)));
+        var outers = shape != null ? loops.Where(l => l.Ids.Contains(shape)) : loops.Where(l => depth[l] % 2 == 0);
+        return [.. outers.Select(o => (o, loops.Where(h => depth[h] == depth[o] + 1 && Within(h, o)).ToList()))];
+    }
+
+    /// <summary>A part sketch's shapes solved with the values, in the sketch's order.</summary>
+    internal static List<(string Id, Shape Shape)> Solved(JsonObject sketch, IReadOnlyDictionary<string, double> values)
+    {
+        var solved = Solve(sketch, values);
+        return [.. ShapesOf(sketch).Select(s => (s.Id, solved.TryGetValue(s.Id, out var sv) ? sv : s.Shape))];
+    }
+
+    /// <summary>What a body is made from on its sketch: one outline with the holes it names, or with <c>holes: "auto"</c> every one.</summary>
+    internal static List<(List<Vec2> Outer, List<List<Vec2>> Holes)> Outlines(IReadOnlyList<(string Id, Shape Shape)> shapes, JsonObject body, string what)
+    {
+        if (!Auto(body))
+        {
+            var (outer, holes) = ProfileLoops(shapes, (string?)body["shape"], (body["holes"] as JsonArray ?? []).Select(h => (string?)h).OfType<string>(), what);
+            return [(outer.Ring, [.. holes.Select(h => h.Ring)])];
+        }
+        var found = AutoLoops(Loops(shapes), (string?)body["shape"]);
+        if (found.Count == 0) throw new CommandException($"{what} has no closed outline: draw a closed polyline, a circle, or lines and arcs meeting end to end.");
+        return [.. found.Select(f => (f.Outer.Ring, f.Holes.Select(h => h.Ring).ToList()))];
+    }
+
+    /// <summary>The line a body is swept along: the sketch's lines, arcs and polylines met end to end from <paramref name="shape"/> or the first (a closed one comes back to its start).</summary>
+    internal static List<Vec2>? Path(IReadOnlyList<(string Id, Shape Shape)> shapes, string? shape)
+    {
+        List<Vec2>? Points(Shape s) => s switch
+        {
+            Line l when !Near(l.A, l.B) => [l.A, l.B],
+            Arc a when a.Sweep > 1e-9 => ArcPoints(a),
+            Circle c => [.. CircleRing(c), CircleRing(c)[0]],
+            Polyline p when p.Flat().Pts is { Count: >= 2 } pts => p.Closed ? [.. pts, pts[0]] : [.. pts],
+            _ => null,
+        };
+        var pieces = shapes.Select(s => (s.Id, Pts: Points(s.Shape))).Where(x => x.Pts != null).ToList();
+        var first = pieces.FindIndex(x => shape == null || x.Id == shape);
+        if (first < 0) return null;
+        var line = new List<Vec2>(pieces[first].Pts!);
+        pieces.RemoveAt(first);
+        for (var i = 0; i < pieces.Count && !Near(line[0], line[^1]); )
+        {
+            var p = pieces[i].Pts!;
+            if (Near(p[0], line[^1])) line.AddRange(p.Skip(1));
+            else if (Near(p[^1], line[^1])) line.AddRange(Enumerable.Reverse(p).Skip(1));
+            else if (Near(p[^1], line[0])) line.InsertRange(0, p.Take(p.Count - 1));
+            else if (Near(p[0], line[0])) line.InsertRange(0, Enumerable.Reverse(p).Take(p.Count - 1));
+            else { i++; continue; }
+            pieces.RemoveAt(i);
+            i = 0;
+        }
+        return line;
     }
 
     /// <summary>A body's outline and holes on its sketch's shapes: the loops they name, checked distinct.</summary>

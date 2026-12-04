@@ -227,7 +227,7 @@ Disse greb fanger hjørner, midtpunkter og kanter på andre elementer, og fladeg
 
 ![En vægs top trukket i 3D, med fladegrebene på hver side](shots/grips-3d-wall.webp)
 
-Træk et kort fra **Catalog** eller et værktøj fra båndet hen på 3D-visningen: værktøjet starter med den type. Et værktøj, der placeres med ét klik (en søjle, et punktfundament, møbler, en elevator, en plante), placeres straks, hvor du slipper det, fanget af modellen. Sluppet, eller klikket, på et dæk på en anden etage, kommer elementet på den etage: et bord på første sals dæk hører til første sal, uanset hvilken etage der er aktiv.
+Træk et kort fra **Bibliotek** eller et værktøj fra båndet hen på 3D-visningen: værktøjet starter med den type. Et værktøj, der placeres med ét klik (en søjle, et punktfundament, møbler, en elevator, en plante), placeres straks, hvor du slipper det, fanget af modellen. Sluppet, eller klikket, på et dæk på en anden etage, kommer elementet på den etage: et bord på første sals dæk hører til første sal, uanset hvilken etage der er aktiv.
 
 ## Hvad en visning viser
 

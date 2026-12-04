@@ -47,7 +47,7 @@ describe('editing a definition', () => {
   it('adds parameters with free keys and checks keys', () => {
     let d = blankFamily();
     d = addParam(d); d = addParam(d);
-    expect(d.params.map((p) => p.key)).toEqual(['W', 'H', 'D', 'P', 'P2']);
+    expect(d.params.map((p) => p.key)).toEqual(['W', 'D', 'H', 'P', 'P2']);
     expect(keyProblem(setParam(d, 3, { key: 'w' }), 3)).toMatch(/twice|two/i);
     expect(keyProblem(setParam(d, 3, { key: '2x' }), 3)).toMatch(/letters/);
     expect(keyProblem(d, 3)).toBeNull();
@@ -57,7 +57,7 @@ describe('editing a definition', () => {
   it('sets a corner to a number or a formula, adds one between its neighbours and takes one out', () => {
     let d = blankFamily();
     d = setPoint(d, 0, 2, 0, 'W - 0.1');
-    expect(d.bodies[0].points[2]).toEqual(['W - 0.1', 'H']);
+    expect(d.bodies[0].points[2]).toEqual(['W - 0.1', 'D']);
     d = addPoint(d, 0, 0);
     expect(d.bodies[0].points).toHaveLength(5);
     expect(d.bodies[0].points[1]).toEqual([0, 0]);

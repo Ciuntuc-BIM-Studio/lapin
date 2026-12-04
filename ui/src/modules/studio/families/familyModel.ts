@@ -87,10 +87,10 @@ export function blankFamily(): FamilyDef {
     ifcClass: 'IfcBuildingElementProxy',
     params: [
       { key: 'W', label: 'Width', kind: 'length', default: 1 },
-      { key: 'H', label: 'Depth', kind: 'length', default: 0.5 },
-      { key: 'D', label: 'Height', kind: 'length', default: 0.8 },
+      { key: 'D', label: 'Depth', kind: 'length', default: 0.5 },
+      { key: 'H', label: 'Height', kind: 'length', default: 0.8 },
     ],
-    bodies: [{ name: 'Body', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'H'], [0, 'H']], depth: 'D' }],
+    bodies: [{ name: 'Body', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 'H' }],
   };
 }
 

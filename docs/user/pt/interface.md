@@ -88,7 +88,7 @@ O Lapin guarda Minhas ferramentas neste computador, para você (o aplicativo de 
 
 ## O catálogo
 
-A guia **Catálogo** do navegador do projeto mostra os tipos do projeto para cada ferramenta que coloca elementos com tipo: paredes, portas, janelas, lajes, fachadas-cortina, escadas, rampas, forros e rodapés. Cada tipo é desenhado em pequeno (as camadas de uma parede como seu corte em planta, as de uma laje em corte, a elevação de uma porta ou janela, o perfil de um rodapé), com o que ele é em poucas palavras.
+A guia **Biblioteca** (antes Catálogo) do navegador do projeto mostra os tipos do projeto para cada ferramenta que coloca elementos com tipo: paredes, portas, janelas, lajes, fachadas-cortina, escadas, rampas, forros e rodapés. Cada tipo é desenhado em pequeno (as camadas de uma parede como seu corte em planta, as de uma laje em corte, a elevação de uma porta ou janela, o perfil de um rodapé), com o que ele é em poucas palavras.
 
 - um clique num cartão coloca elementos desse tipo: a ferramenta começa com ele;
 - arraste um cartão para um espaço rápido para guardar ali a ferramenta com esse tipo;

@@ -1,0 +1,297 @@
+using System.Text.Json.Nodes;
+using Lapin.Drafting.Cad;
+using Lapin.Geometry;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Studio;
+
+/// <summary>
+/// How a part's definition makes its bodies (docs/plan-parts-editor.md §2, decision 1068): each body extruded, revolved, swept or
+/// lofted from the part's own sketches, then kept as a new body, joined to one before it or cut from those before it; after them the
+/// part's own steps (<c>features</c>), their numbers worked out from the parameters and their picked faces and edges found again by
+/// <see cref="PartAnchors"/>. All in the part's frame, in metres.
+/// </summary>
+public static class PartBodies
+{
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft"];
+    public static readonly string[] Modes = ["new", "join", "cut"];
+    /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
+    public const string AutoHoles = "auto";
+
+    /// <summary>The numbers of a step that may be formulas.</summary>
+    internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle"];
+    /// <summary>The points and directions of a step, each number of them maybe a formula.</summary>
+    internal static readonly string[] StepVectors = ["point", "normal", "a", "b", "centre", "axis", "step", "rowStep", "levelStep", "by"];
+
+    static ISolidBooleans? _booleans;
+
+    /// <summary>The booleans the host gives, remembered: a definition is also built where no services are at hand.</summary>
+    internal static void Use(IServices? services) { if (services?.Get<ISolidBooleans>() is { } b) _booleans = b; }
+    internal static bool HasBooleans => _booleans != null;
+
+    /// <summary>A body on its way: what it is called, its solid so far, and the inner body of a shell.</summary>
+    internal sealed class Item(string name, string? material, Solid solid, Func<JsonObject, (Solid? Inner, string? Problem)>? inner)
+    {
+        public string Name { get; } = name;
+        public string? Material { get; } = material;
+        public Solid Solid { get; set; } = solid;
+        public Func<JsonObject, (Solid? Inner, string? Problem)>? Inner { get; } = inner;
+    }
+
+    internal sealed record Result(List<Item> Items, List<string> Problems, List<PartAnchors.Corner> Corners, Dictionary<string, string> Hosts)
+    {
+        /// <summary>The bodies a name stands for now: its own, or the one it was joined to.</summary>
+        public IEnumerable<Item> Of(string? name) => name == null ? Items : Items.Where(i => i.Name.Equals(Hosts.GetValueOrDefault(name, name), StringComparison.OrdinalIgnoreCase));
+    }
+
+    static IEnumerable<JsonObject> Objects(JsonNode? n) => (n as JsonArray ?? []).OfType<JsonObject>();
+    static bool Flag(JsonNode? n) => n is JsonValue v && (v.TryGetValue<bool>(out var b) ? b : Json.Number(v) is { } x && x != 0);
+
+    /// <summary>The bodies for some values. Throws what does not read or solve; a step that fails is passed over and told.</summary>
+    internal static Result Build(JsonObject def, IReadOnlyDictionary<string, double> values)
+    {
+        var r = new Result([], [], [], new(StringComparer.OrdinalIgnoreCase));
+        var i = 0;
+        foreach (var b in Objects(def["bodies"]))
+        {
+            var name = Parts.BodyName(b, ++i);
+            if (b["when"] is { } when && Parts.Eval(when, values, $"{name}'s condition") == 0) continue;
+            var pieces = Pieces(def, b, values, name, r.Corners);
+            if (pieces.Count > 0) Combine(r, b, name, pieces);
+        }
+        var k = 0;
+        foreach (var f in Objects(def["features"]))
+        {
+            k++;
+            if (Features.Off(f) || f["when"] is { } when && Parts.Eval(when, values, $"Step {k}'s condition") == 0) continue;
+            Step(r, f, k, values);
+        }
+        return r;
+    }
+
+    static void Combine(Result r, JsonObject b, string name, List<Item> pieces)
+    {
+        var mode = (string?)b["mode"] ?? "new";
+        var of = (string?)b["of"];
+        if (mode != "new" && _booleans == null)
+        {
+            r.Problems.Add($"{name}: it needs the boolean library (manifold), missing here.");
+            if (mode == "cut") return;
+            mode = "new";
+        }
+        if (mode == "cut")
+        {
+            foreach (var t in r.Of(of).ToList())
+            {
+                var tools = pieces.Where(p => Meet(p.Solid, t.Solid)).Select(p => Flush.Proud(p.Solid, t.Solid)).ToList();
+                if (tools.Count == 0) continue;
+                if (_booleans!.Difference(t.Solid, tools, t.Solid.Tag) is { } left) t.Solid = left; else r.Items.Remove(t);
+            }
+            return;
+        }
+        if (mode == "join" && (of == null ? r.Items.LastOrDefault() : r.Of(of).FirstOrDefault()) is { } host
+            && _booleans!.Union([host.Solid, .. pieces.Select(p => Flush.Sunk(p.Solid, host.Solid))], host.Solid.Tag) is { } one)
+        {
+            host.Solid = one;
+            r.Hosts[name] = host.Name;
+            return;
+        }
+        r.Items.AddRange(pieces);
+    }
+
+    /// <summary>Whether two bodies' boxes meet (a cut far from a body leaves it as it is).</summary>
+    static bool Meet(Solid a, Solid b) =>
+        Measure.Bounds(a) is { } p && Measure.Bounds(b) is { } q
+        && p.Min.X <= q.Max.X + 1e-6 && q.Min.X <= p.Max.X + 1e-6 && p.Min.Y <= q.Max.Y + 1e-6 && q.Min.Y <= p.Max.Y + 1e-6 && p.Min.Z <= q.Max.Z + 1e-6 && q.Min.Z <= p.Max.Z + 1e-6;
+
+    // ------------------------------------------------------------ the operations
+
+    static List<Item> Pieces(JsonObject def, JsonObject b, IReadOnlyDictionary<string, double> values, string name, List<PartAnchors.Corner> corners)
+    {
+        var material = (string?)b["material"];
+        var own = Parts.Offset(b["offset"], values, name);
+        List<(List<Vec2> Outer, List<List<Vec2>> Holes)> outlines;
+        string plane;
+        JsonObject? sketch = null;
+        var off = own;
+        if (b["sketch"] != null)
+        {
+            sketch = PartSketches.Find(def, (string?)b["sketch"]) ?? throw new CommandException($"{name}'s sketch is gone.");
+            plane = (string?)sketch["plane"] ?? "xy";
+            off += Parts.Offset(sketch["offset"], values, name);
+            outlines = PartSketches.Outlines(PartSketches.Solved(sketch, values), b, name);
+        }
+        else
+        {
+            plane = (string?)b["plane"] ?? "xy";
+            List<Vec2> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners")))];
+            outlines = [(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])];
+        }
+        var (u, v, n) = Parts.Frame(plane);
+        Vec3 World(Vec2 p) => off + u * p.X + v * p.Y;
+        List<Vec3> W(IReadOnlyList<Vec2> ring) => [.. ring.Select(World)];
+        var op = (string?)b["op"] ?? "extrude";
+        var o = new List<Item>();
+        var piece = 0;
+        foreach (var (outer, holes) in outlines)
+        {
+            if (outer.Count < 3) continue;
+            void Corners(int end, Func<Vec3, Vec3> map)
+            {
+                var loop = 0;
+                foreach (var ring in holes.Prepend(outer))
+                {
+                    for (var k = 0; k < ring.Count; k++) corners.Add(new(name, piece, loop, k, ring.Count, end, map(World(ring[k]))));
+                    loop++;
+                }
+            }
+            switch (op)
+            {
+                case "revolve":
+                {
+                    var (at, dir) = Axis(sketch, b, values, name);
+                    var angle = b["angle"] == null ? 360 : Parts.Eval(b["angle"], values, $"{name}'s angle");
+                    // An outline on both sides of its axis would turn through itself.
+                    var across = new Vec2(-dir.Y, dir.X);
+                    if (outer.Min(p => Vec2.Dot(p - at, across)) < -1e-6 && outer.Max(p => Vec2.Dot(p - at, across)) > 1e-6)
+                        throw new CommandException($"{name}: its outline crosses the axis it turns about; keep it on one side.");
+                    var (a3, d3) = (World(at), (u * dir.X + v * dir.Y).Normalized());
+                    var turned = Solids.Revolve(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], a3, d3, angle)
+                        ?? throw new CommandException($"{name} could not be turned about its axis.");
+                    Corners(0, p => p);
+                    Corners(1, p => Features.Turn(p, a3, d3, angle * Math.PI / 180));
+                    o.Add(new(name, material, turned, null));
+                    break;
+                }
+                case "sweep":
+                {
+                    var path = b["path"] as JsonObject ?? throw new CommandException($"{name} needs a path: a sketch with an open line.");
+                    var ps = PartSketches.Find(def, (string?)path["sketch"]) ?? throw new CommandException($"{name}'s path is gone.");
+                    var (pu, pv, _) = Parts.Frame((string?)ps["plane"] ?? "xy");
+                    var po = own + Parts.Offset(ps["offset"], values, name);
+                    var line = PartSketches.Path(PartSketches.Solved(ps, values), (string?)path["shape"]) ?? throw new CommandException($"{name}'s path has no line in its sketch.");
+                    var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], [.. line.Select(p => po + pu * p.X + pv * p.Y)]);
+                    Corners(0, p => p);
+                    o.Add(new(name, material, swept.Solid ?? throw new CommandException($"{name}: {swept.Problem}"), null));
+                    break;
+                }
+                case "loft":
+                {
+                    var rings = new List<IReadOnlyList<Vec2>> { outer };
+                    var worlds = new List<Func<Vec2, Vec3>> { World };
+                    foreach (var id in (b["profiles"] as JsonArray ?? []).Select(x => (string?)x))
+                    {
+                        var s = PartSketches.Find(def, id) ?? throw new CommandException($"A profile of {name} is gone.");
+                        var (su, sv, _) = Parts.Frame((string?)s["plane"] ?? "xy");
+                        var so = own + Parts.Offset(s["offset"], values, name);
+                        rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
+                        worlds.Add(q => so + su * q.X + sv * q.Y);
+                    }
+                    var lofted = Solids.LoftThrough(rings, worlds);
+                    Corners(0, p => p);
+                    o.Add(new(name, material, lofted.Solid ?? throw new CommandException($"{name}: {lofted.Problem}"), null));
+                    break;
+                }
+                default:
+                {
+                    var depth = Parts.Eval(b["depth"], values, $"{name}'s depth");
+                    if (Math.Abs(depth) < 1e-6) continue;
+                    var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
+                    Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
+                        Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
+                    if (Prismatic(outer, holes, start, start + depth) is not { } solid) continue;
+                    Corners(0, p => p + n * start);
+                    Corners(1, p => p + n * (start + depth));
+                    o.Add(new(name, material, solid, f =>
+                    {
+                        // A shell's inner body: the outline moved in, its ends in by the thickness or open.
+                        var t = Json.Number(f["thickness"]) ?? 0;
+                        var open = (string?)f["open"] ?? "none";
+                        const double past = 1e-3;
+                        var sg = Math.Sign(depth);
+                        var s0 = start + sg * (open is "start" or "both" ? -past : t);
+                        var s1 = start + depth - sg * (open is "end" or "both" ? -past : t);
+                        if (Math.Sign(s1 - s0) != sg) return (null, "the walls are thicker than the body is deep.");
+                        if (Solids.Inset(outer, t) is not { } io) return (null, "the walls are too thick for the outline.");
+                        var ih = holes.Select(h => Solids.Inset(h, -t)).ToList();
+                        return ih.Any(h => h == null) ? (null, "the walls are too thick round a hole.") : (Prismatic(io, ih!, s0, s1), null);
+                    }));
+                    break;
+                }
+            }
+            piece++;
+        }
+        return o;
+    }
+
+    /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, or a line of it.</summary>
+    static (Vec2 At, Vec2 Dir) Axis(JsonObject? sketch, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        var axis = (string?)b["axis"] ?? "v";
+        if (axis == "u") return (default, new Vec2(1, 0));
+        if (axis == "v") return (default, new Vec2(0, 1));
+        if (sketch == null || PartSketches.Solved(sketch, values).FirstOrDefault(s => s.Id == axis).Shape is not Line l || (l.B - l.A).Length < 1e-9)
+            throw new CommandException($"{name}'s axis is not a line of its sketch.");
+        return (l.A, (l.B - l.A).Normalized());
+    }
+
+    // ------------------------------------------------------------ the steps
+
+    /// <summary>A step with its numbers worked out and its picks where the parameters put them.</summary>
+    internal static JsonObject Evaluated(JsonObject f, IReadOnlyDictionary<string, double> values, Result? r, string what)
+    {
+        var o = (JsonObject)f.DeepClone();
+        foreach (var key in StepNumbers) if (o[key] != null) o[key] = Parts.Eval(o[key], values, what);
+        foreach (var key in StepVectors)
+            if (o[key] is JsonArray v) o[key] = new JsonArray([.. v.Select(x => (JsonNode)Parts.Eval(x, values, what))]);
+        if (r != null && o["anchors"] is JsonObject anchors) PartAnchors.Put(o, anchors, r);
+        o.Remove("anchors");
+        return o;
+    }
+
+    static void Step(Result r, JsonObject f, int k, IReadOnlyDictionary<string, double> values)
+    {
+        var g = Evaluated(f, values, r, $"Step {k}");
+        string? failed = null;
+        var done = false;
+        foreach (var t in r.Of((string?)f["on"]).ToList())
+        {
+            var (solid, why) = Features.Single(t.Solid, g, new Features.Context(_booleans, t.Inner));
+            if (solid != null) { t.Solid = solid; done = true; }
+            failed ??= why;
+        }
+        if (failed != null && (!done || (string?)f["on"] != null)) r.Problems.Add($"Step {k} ({Features.Label(g)}): {failed}");
+    }
+
+    /// <summary>A definition's steps checked: known, their numbers reading with the defaults, on a body of the part.</summary>
+    internal static JsonArray CheckSteps(JsonArray given, JsonArray bodies, IReadOnlyDictionary<string, double> defaults)
+    {
+        var names = bodies.OfType<JsonObject>().Select((b, i) => Parts.BodyName(b, i + 1)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var o = new JsonArray();
+        foreach (var f in given.OfType<JsonObject>())
+        {
+            var op = (string?)f["op"] ?? "";
+            if (!Features.Ops.Contains(op)) throw new CommandException($"„{op}” is not a step ({string.Join(", ", Features.Ops)}).");
+            if ((string?)f["on"] is { } on && !names.Contains(on)) throw new CommandException($"A {op} is done on „{on}”, which the part has no more: remove the step first.");
+            Evaluated(f, defaults, null, Features.Label(new JsonObject { ["op"] = op }));
+            if (f["when"] is { } when) Parts.Eval(when, defaults, "A step's condition");
+            o.Add((JsonNode)f.DeepClone());
+        }
+        return o;
+    }
+
+    /// <summary>What a body says besides its outline, checked; <c>of</c> names a body before it.</summary>
+    internal static void CheckFields(JsonObject b, int index, JsonArray all, JsonArray sketches)
+    {
+        var name = Parts.BodyName(b, index + 1);
+        if ((string?)b["op"] is { } op && !Ops.Contains(op)) throw new CommandException($"{name}: a body is made by {string.Join(", ", Ops)}.");
+        if ((string?)b["mode"] is { } mode && !Modes.Contains(mode)) throw new CommandException($"{name}: a body is {string.Join(", ", Modes)}.");
+        bool Sketch(string? id) => sketches.OfType<JsonObject>().Any(s => (string?)s["id"] == id);
+        if (b["path"] is JsonObject p && !Sketch((string?)p["sketch"])) throw new CommandException($"{name}'s path is not a sketch of the part.");
+        foreach (var id in (b["profiles"] as JsonArray ?? []).Select(x => (string?)x))
+            if (!Sketch(id)) throw new CommandException($"{name}: a profile is not a sketch of the part.");
+        if ((string?)b["of"] is { } of && !all.OfType<JsonObject>().Take(index).Select((x, i) => Parts.BodyName(x, i + 1)).Contains(of, StringComparer.OrdinalIgnoreCase))
+            throw new CommandException($"{name} acts on „{of}”, which is not a body before it.");
+    }
+}

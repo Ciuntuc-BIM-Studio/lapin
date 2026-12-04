@@ -9,7 +9,7 @@ summary: Barras de aço com extremidades configuráveis — prolongadas ou recua
 ![A aba Aço](shots/ribbon-steel.webp)
 
 - **Galpão de pórticos…**: um galpão de aço inteiro a partir de poucos números, no configurador de galpões (abaixo).
-- **Barra** (<kbd>SM</kbd>): uma barra de aço entre dois pontos, no nível superior do pavimento, com o topo da seção sobre o eixo, como uma viga. Seu tipo é escolhido em Propriedades antes do primeiro clique, ou na aba **Catálogo**, onde cada tipo de aço é desenhado pela sua seção.
+- **Barra** (<kbd>SM</kbd>): uma barra de aço entre dois pontos, no nível superior do pavimento, com o topo da seção sobre o eixo, como uma viga. Seu tipo é escolhido em Propriedades antes do primeiro clique, ou na aba **Biblioteca**, onde cada tipo de aço é desenhado pela sua seção.
 - **Converter em barra**: os contornos desenhados selecionados viram barras (abaixo).
 - **Meia-esquadria** e **Ajustar**: duas barras unidas pelas extremidades (abaixo).
 - **Tipos de aço**: os tipos de barra do projeto, e novos.

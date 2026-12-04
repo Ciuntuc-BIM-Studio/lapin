@@ -10,7 +10,7 @@ summary: Steel members with configurable ends — extended or set back, cut by a
 
 - **Portal frame hall…**: a whole steel hall from a few numbers, in the hall configurator (below).
 - **Column**: a column of the structure, placed with one click on the storey, of a steel profile: an **HEB 200** by default, from the built-in EN catalogue (its column type is made the first time and used again). Change its profile in Properties or in **Structure → Structure types**; the Structure tab's own Column tool places the project's current column type as before.
-- **Member** (SM): a steel member along two points, on the storey's top with its section's top on the axis, as a beam. Its type is chosen in Properties before the first click, or from the **Catalog** tab, where each steel type is drawn by its section.
+- **Member** (SM): a steel member along two points, on the storey's top with its section's top on the axis, as a beam. Its type is chosen in Properties before the first click, or from the **Library** tab, where each steel type is drawn by its section.
 - **Open-web joist**: a bar joist along two points, of a joist type (below).
 - **Convert to member**: the selected drafted outlines made members (below).
 - **Mitre** and **Fit**: two members joined at their ends (below).
@@ -162,7 +162,7 @@ Each purlin and rail sits on a **cleat** on every rafter, column or post it cros
 
 ![A joist in Properties](shots/steel-joist-props.webp)
 
-A joist's **type** holds its rules, and the properties panel edits them as fields when you select the type (**Edit the type** in the joist's own section, or the **Catalog** tab):
+A joist's **type** holds its rules, and the properties panel edits them as fields when you select the type (**Edit the type** in the joist's own section, or the **Library** tab):
 
 - **Depth**, and the **gap** between the chords' angles;
 - the **top** and **bottom chord**: each a pair of angles (leg, height, thickness), with its flange turned up or down, the top chord's **drop** below the axis and the bottom chord's **setback** from the ends;

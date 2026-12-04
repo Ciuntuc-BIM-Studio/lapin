@@ -6,7 +6,7 @@
  * under which licence, a picture where the library has one) with the action that adds it to the project.
  */
 
-import { libraryKind } from '../platform/libraries';
+import { libraryKind, type LibraryPicture } from '../platform/libraries';
 import { readTypePack } from '../platform/extensions/packs';
 import { parsePack, type SymDef, type SymPreview } from '../modules/core/symbols/symbolModel';
 
@@ -30,6 +30,12 @@ export interface CatalogEntry {
   preview?: SymPreview | null;
   /** Adds it to the project (or, for hatch patterns, to the project's materials). */
   add?: () => Promise<unknown>;
+  /** Adds it and puts it in hand to place (parts). */
+  place?: () => Promise<unknown>;
+  /** A picture of it where the kind draws one (parts), read when the Library is gathered; null when it could not be drawn. */
+  picture?: LibraryPicture | null;
+  /** How to read the picture (turned into `picture` by the gathering). */
+  pictureOf?: () => Promise<LibraryPicture | null>;
 }
 
 /** The names a file holds, shortly: the first few and how many more. */
@@ -49,6 +55,7 @@ export function fileEntry(f: { kind: string; name: string; text: string; source:
   return {
     key: `${f.source}:${f.kind}:${f.from ?? ''}:${f.name}`, kind: f.kind, name: f.name, detail: namesText(names), source: f.source,
     ...(f.from ? { from: f.from } : {}), ...(f.license ? { license: f.license } : {}), ...(bring ? { add: () => bring(f.text, file) } : {}),
+    ...(k.place ? { place: () => k.place!(f.text, file) } : {}), ...(k.picture ? { pictureOf: () => k.picture!(f.text) } : {}),
   };
 }
 

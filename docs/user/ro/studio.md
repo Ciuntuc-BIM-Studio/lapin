@@ -201,4 +201,4 @@ O **piesă** (ceea ce se numea **familie**) este un solid propriu cu parametri, 
 
 ## Piese
 
-Selectează în 3D un solid sau o piesă plasată și apasă **Tab**, dă dublu clic pe ea sau folosește **Studio → Părți → Editează piesa**: restul modelului se estompează, iar arborele piesei arată originea, schițele, pașii și parametrii. Vezi pagina Piese.
+Selectează în 3D un solid sau o piesă plasată și apasă **Tab**, dă dublu clic pe ea sau folosește **Studio → Părți → Editorul de piese**: restul modelului se estompează, navigatorul arată originea, corpurile, schițele și pașii, Parametri iau locul proprietăților, iar o bară cu uneltele de schiță, extrudare, racordare și altele stă deasupra vederii. Vezi pagina Piese.

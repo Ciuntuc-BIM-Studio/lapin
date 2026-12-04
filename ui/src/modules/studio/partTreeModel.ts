@@ -1,6 +1,7 @@
 /** The part's tree as `studio.partTree` answers it, and what the panel shows of it (pure, tested in editMode.test.ts). */
 
 import type { PartMember } from './partMembersModel';
+import type { BodyInfo, SizeDto } from './partsEditorModel';
 
 export type PartPlane = 'xy' | 'xz' | 'yz';
 export type PartParamKind = 'length' | 'number' | 'angle' | 'bool' | 'text' | 'integer';
@@ -18,12 +19,22 @@ export interface TreeSketch {
    * constraints, how it stands and its frame for the defaults; the same as the fields above when the object's values are the defaults.
    */
   stored?: StoredSketch;
+  /** The sketch's offset from its plane, [x, y, z]: numbers or formulas (`studio.updatePartSketch`). */
+  offset?: (number | string)[];
 }
 export interface StoredSketch {
   shapes?: Record<string, unknown>[]; constraints?: unknown[]; constraintCount?: number; status?: string; dof?: number;
   freeShapes?: { shape: string; part: string }[]; redundant?: string[]; conflicting?: string[]; problem?: string; frame?: TreeFrame;
 }
-export interface TreeStep { index: number; kind: string; label: string; suppressed?: boolean; when?: string | number; sketch?: string; feature?: number }
+export interface TreeStep {
+  index: number; kind: string; label: string; suppressed?: boolean; when?: string | number; sketch?: string;
+  /** The object's own step's index (`studio.updateFeature`…): done on this object only. */
+  feature?: number;
+  /** The part's own step's index (`studio.updatePartStep`…): in every object of the part, with `data` as it is stored. */
+  partFeature?: number; data?: Record<string, unknown>;
+  /** A body step's operation, mode and numbers. */
+  body?: BodyInfo;
+}
 export interface TreeParam {
   key: string; label: string; kind: PartParamKind; default: number | string; value: number | string; instance: boolean; published: boolean;
   unit?: string; group?: string; description?: string; formula?: string; derived?: boolean; min?: number; max?: number;
@@ -33,6 +44,8 @@ export interface PartTree {
   sketches: TreeSketch[]; steps: TreeStep[]; params: TreeParam[];
   /** The native elements the part holds (audit S6). */
   members?: PartMember[];
+  /** The part's named sets of instance values, the one this object takes, and whether the part was opened with no object placed. */
+  sizes?: SizeDto[]; size?: string | null; temporary?: boolean;
 }
 
 /** The origin's three planes as the panel names them. */
@@ -117,3 +130,6 @@ export function depthInput(text: string, length: (s: string) => number | null): 
   const n = length(t);
   return n != null && Number.isFinite(n) ? n : t;
 }
+
+/** Whether a parameter's value can be set for the object in the tree: an instance one that is not a formula (a type parameter is the part's: its default, in Parameters). */
+export const paramEditable = (p: Pick<TreeParam, 'instance' | 'derived' | 'formula'>): boolean => p.instance && !p.derived && !p.formula;

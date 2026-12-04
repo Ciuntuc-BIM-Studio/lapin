@@ -18377,38 +18377,42 @@ export const scenes = [
       await t.wait(1500);
       await t.fit();
       await t.shot('studio-part-model', { of: '[data-testid=view3d]', pad: 0 });
-      // Tab: the model fades, only the part can be picked, its tree opens.
+      // Tab: the Parts editor opens. Its browser takes the project browser's place, Parameters the properties', the bar and its tools are over the view.
       await t.keys('Tab');
       const tree = page.locator('[data-testid=part-tree]');
       await tree.waitFor({ timeout: 10_000 });
-      await t.until(async () => (await tree.locator('[data-part-param]').count()) === 6, 'the tree lists the six parameters');
-      await tree.locator('[data-part-plane=xz]').hover();
-      await t.wait(600);
-      await t.shot('studio-part-edit', { of: '[data-testid=view3d]', pad: 0 });
-      t.expect((await tree.locator('[data-part-step]').count()) === 6, 'the tree lists the six bodies as steps');
-      t.expect(await tree.locator('[data-part-step="5"].off').count() === 1, 'the shelf, switched off, is greyed');
-      // A value changed in the tree: this object follows.
-      const width = tree.locator('[data-part-param=W] input');
-      await width.fill('1600');
-      await width.press('Enter');
-      await t.until(async () => Math.abs((await t.nodes()).find((n) => n.id === placed.id)?.props.values?.W - 1.6) < 1e-6, 'the width typed in the tree reaches the object');
-      await t.shot('studio-part-tree', { of: '[data-testid=part-tree]', pad: 6 });
-      // The parameter table: a derived parameter (a formula of the others), then Flex: Width tried at 2 m, drawn as a ghost, kept.
-      await tree.locator('[data-testid=part-params-open]').click();
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
+      await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
+      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 11, 'the bar has eleven tools');
+      // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
+      await page.locator('[data-field=part-show-model]').click();
+      await t.wait(600);
+      await t.fit();
+      await tree.locator('[data-part-plane=xz]').hover();
+      await t.wait(600);
+      await t.shot('studio-part-edit');
+      await page.locator('[data-field=part-show-model]').click();
+      await t.wait(400);
+      t.expect((await tree.locator('[data-part-step]').count()) === 6, 'the browser lists the six bodies');
+      t.expect(await tree.locator('[data-part-step="5"].off').count() === 1, 'the shelf, switched off, is greyed');
+      await t.shot('studio-part-tree', { of: '[data-testid=part-tree]', pad: 6 });
+      // Parameters: a value typed in the Value column is the part's own default; a formula goes in the Formula column and makes the parameter derived.
+      await table.locator('[data-part-param-row=W] [data-field=param-default]').fill('1400');
+      await table.locator('[data-part-param-row=W] [data-field=param-default]').press('Enter');
+      await t.until(async () => Math.abs((await t.call('doc.query', { name: 'studio.parts', args: {} })).parts[0].def.params.find((p) => p.key === 'W').default - 1.4) < 1e-6, 'the width typed in Parameters is the part\'s default');
       await table.locator('[data-testid=param-add]').click();
       const added = table.locator('[data-part-param-row=L1]');
       await added.waitFor({ timeout: 10_000 });
-      await added.locator('[data-field=param-default]').fill('=W / 2');
-      await added.locator('[data-field=param-default]').press('Enter');
-      await t.until(async () => (await added.locator('[data-testid=param-derived]').count()) === 1, 'a formula in the default makes the parameter derived');
+      await added.locator('[data-field=param-formula]').fill('W / 2');
+      await added.locator('[data-field=param-formula]').press('Enter');
+      await t.until(async () => (await added.locator('[data-testid=param-derived]').count()) === 1, 'a formula makes the parameter derived');
       await t.shot('studio-part-params', { of: '[data-testid=part-params]', pad: 6 });
-      // The part comes into the free corner of the view, below the table, so the ghost is not drawn behind the panels.
+      // The part comes into the free corner of the view, so the ghost is not drawn behind the panels.
       await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.5, distance: 7.5, target: { x: 4.6, y: 3.4, z: 3.0 } }, false));
       await t.wait(600);
       await table.locator('[data-testid=part-flex]').check();
-      const flexW = table.locator('[data-part-param-row=W] [data-field=param-own]');
+      const flexW = table.locator('[data-part-param-row=W] [data-field=param-default]');
       await flexW.fill('2000');
       await flexW.press('Enter');
       await t.until(async () => (await page.locator('path.part-flex-ghost').count()) === 1, 'the flexed part is drawn as a ghost');
@@ -18416,13 +18420,14 @@ export const scenes = [
       await t.wait(800);
       await t.shot('studio-part-flex', { of: '[data-testid=view3d]', pad: 0 });
       await table.locator('[data-testid=flex-keep]').click();
-      await t.until(async () => Math.abs((await t.nodes()).find((n) => n.id === placed.id)?.props.values?.W - 2) < 1e-6, 'Keep gives the object the flexed width');
+      await t.until(async () => Math.abs((await t.call('doc.query', { name: 'studio.parts', args: {} })).parts[0].def.params.find((p) => p.key === 'W').default - 2) < 1e-6, 'Keep makes the flexed width the part\'s default');
       await table.locator('[data-testid=part-flex]').uncheck();
-      const own = table.locator('[data-part-param-row=W] [data-field=param-own]');
+      const own = table.locator('[data-part-param-row=W] [data-field=param-default]');
       await own.fill('1600');
       await own.press('Enter');
-      await t.until(async () => Math.abs((await t.nodes()).find((n) => n.id === placed.id)?.props.values?.W - 1.6) < 1e-6, 'the width is put back to 1.6 m');
-      await table.locator('[aria-label=Close]').click();
+      await t.until(async () => Math.abs((await t.call('doc.query', { name: 'studio.parts', args: {} })).parts[0].def.params.find((p) => p.key === 'W').default - 1.6) < 1e-6, 'the width is put back to 1.6 m');
+      // This object has a width of its own (set in its Properties in the model), so its sketch shows the part's defaults with a note.
+      await t.cmd('studio.setPartValues', { ids: [placed.id], values: { W: 1.7 } });
       // Constrain part: the corners become sketches of the part's own, listed in the tree.
       await tree.locator('[data-testid=constrain-part]').click();
       await t.until(async () => (await tree.locator('[data-part-sketch]').count()) > 0 && (await tree.locator('[data-testid=constrain-part]').count()) === 0, 'Constrain part turns the corners into sketches of the part');
@@ -18462,12 +18467,138 @@ export const scenes = [
       await t.until(async () => (await shapeCount()) === before + 1, 'the line is in the part\'s sketch');
       t.expect((await tree.count()) === 1, 'the part is still in its edit mode');
       // Finish part: the model is shown again.
-      await tree.locator('[data-testid=part-finish]').click();
-      await t.until(async () => (await tree.count()) === 0, 'Finish part leaves the edit mode');
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
       await t.keys('Tab');
       await tree.waitFor({ timeout: 10_000 });
       await t.keys('Tab');
       await t.until(async () => (await tree.count()) === 0, 'Tab leaves it too');
+    },
+  },
+  {
+    // The Parts editor, task first (decision 1068, docs/plan-parts-editor.md): Library → Parts → New part opens the editor on a temporary object;
+    // a sketch of a slot with a dimension typed `Slot = 400` (the parameter is made and bound), a hole from an inner outline, an extrusion,
+    // a second sketch cut out of it, the Parameters with a formula, the Library's parts. The part is left as one nobody placed.
+    id: 'parts-editor',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', selection: null, selected: [], keyPlan: false });
+      await t.wait(1200);
+      // Library → Parts → New part.
+      await page.locator('nav.browser [data-tab=catalog]').click();
+      await page.locator('[data-testid=catalog] [data-kind=parts]').click();
+      const library = page.locator('[data-testid=catalog-parts]');
+      await library.waitFor({ timeout: 10_000 });
+      await library.locator('[data-action=part-new]').click();
+      const tree = page.locator('[data-testid=part-tree]');
+      await tree.waitFor({ timeout: 15_000 });
+      const table = page.locator('[data-testid=part-params]');
+      await table.waitFor({ timeout: 10_000 });
+      t.expect((await tree.locator('[data-part-body]').count()) === 1, 'a new part starts as a box, one body');
+      await t.shot('parts-editor-empty');
+      // Sketch: a plane, then the sketch canvas.
+      await page.locator('[data-part-tool=sketch]').click();
+      await page.locator('[data-testid=part-add-sketch-button]').click();
+      const bar = page.locator('[data-testid=part-sketch-bar]');
+      await bar.waitFor({ timeout: 15_000 });
+      await t.wait(1500);
+      const box = await page.locator('[data-testid=view3d]').boundingBox();
+      const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
+      const click = async (fx, fy) => { const [x, y] = at(fx, fy); await page.mouse.move(x, y, { steps: 3 }); await page.mouse.click(x, y); await t.wait(250); };
+      const [fx0, fy0, fx1, fy1] = [0.36, 0.36, 0.64, 0.6];
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await click(fx0, fy0);
+      await click(fx1, fy1);
+      // A hole: a circle inside the outline.
+      await bar.locator('[data-sketch-tool=CIRCLE]').click();
+      await click(0.5, 0.48);
+      await click(0.54, 0.48);
+      await t.wait(500);
+      // The dimension: `Slot = 400` makes the parameter Slot and binds the dimension to it.
+      await bar.locator('[data-sketch-constraint=dimension]').click();
+      const boxes = [];
+      for (const el of await page.locator('.sk-shape').all()) { const b = await el.boundingBox(); if (b) boxes.push(b); }
+      const rect = boxes.sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      t.expect(rect, 'the rectangle is drawn');
+      const misses = async () => ((await page.locator('[data-testid=command-line]').innerText()).match(/Nothing drafted/g) ?? []).length;
+      let picked = false;
+      for (const dy of [0, -2, -4, 2, -6, 4]) {
+        const before = await misses();
+        const x = rect.x + rect.width / 2, y = rect.y + rect.height + dy;
+        await page.mouse.move(x - 20, y, { steps: 2 });
+        await page.mouse.move(x, y, { steps: 3 });
+        await t.wait(500);
+        await page.mouse.click(x, y);
+        await t.wait(500);
+        if ((await misses()) === before) { picked = true; break; }
+      }
+      t.expect(picked, 'the rectangle\'s bottom side is picked for the dimension');
+      await t.keys('Enter');
+      await page.keyboard.type('Slot = 400');
+      await t.shot('studio-part-sketch-named', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(900);
+      await t.keys('Escape');
+      await t.until(async () => (await table.locator('[data-part-param-row=Slot]').count()) === 1, 'Slot is a parameter of the part');
+      await t.shot('studio-part-sketch-named-done', { of: '[data-testid=view3d]', pad: 0 });
+      // Finish the sketch (Esc with no command running).
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'Esc finishes the sketch');
+      // Extrude: New, a depth that is a formula; the circle is a hole.
+      await page.locator('[data-part-tool=extrude]').click();
+      const form = page.locator('[data-testid=part-solid-form]');
+      await form.waitFor({ timeout: 10_000 });
+      await form.locator('[data-field=body-sketch]').selectOption({ index: 1 });
+      await form.locator('[data-field=body-depth]').fill('50 mm');
+      await t.shot('parts-editor-extrude', { of: '[data-testid=parts-editor-bar]', pad: 6 });
+      await form.locator('[data-testid=part-solid-add]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the extrusion is a second body of the part');
+      // The starting box goes: the plate is the part.
+      await tree.locator('[data-part-body-remove=Body]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 1, 'the starting box is removed');
+      // A second sketch on the front plane, cut out of the first body.
+      await page.locator('[data-part-tool=sketch]').click();
+      await page.locator('[data-testid=part-add-sketch] select').selectOption('xz');
+      await page.locator('[data-testid=part-add-sketch-button]').click();
+      await bar.waitFor({ timeout: 15_000 });
+      await t.wait(1500);
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await click(0.45, 0.4);
+      await click(0.55, 0.6);
+      await t.wait(400);
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'the second sketch is finished');
+      await page.locator('[data-part-tool=extrude]').click();
+      await form.waitFor({ timeout: 10_000 });
+      await form.locator('[data-field=body-sketch]').selectOption({ index: (await form.locator('[data-field=body-sketch] option').count()) - 1 });
+      await form.locator('[data-field=body-mode]').selectOption('cut');
+      await form.locator('[data-field=body-depth]').fill('100 mm');
+      await form.locator('[data-field=body-symmetric]').check();
+      await t.shot('parts-editor-cut', { of: '[data-testid=parts-editor-bar]', pad: 6 });
+      await form.locator('[data-testid=part-solid-add]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the cut is a second body of the part');
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.7, pitch: -0.5 }, false));
+      await t.wait(800);
+      await t.shot('studio-part-cut');
+      // Parameters: a formula of the other parameters.
+      await table.locator('[data-testid=param-add]').click();
+      const added = table.locator('[data-part-param-row=L1]');
+      await added.waitFor({ timeout: 10_000 });
+      await added.locator('[data-field=param-formula]').fill('Slot / 2');
+      await added.locator('[data-field=param-formula]').press('Enter');
+      await t.until(async () => (await added.locator('[data-testid=param-derived]').count()) === 1, 'a formula makes the parameter derived');
+      await t.shot('studio-part-params-formula', { of: '[data-testid=part-params]', pad: 6 });
+      // Finish: the part, nobody placed, has no object left in the model; the Library lists it.
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
+      await t.until(async () => (await page.locator('[data-testid=catalog-parts] [data-part-card]').count()) === 1, 'the Library lists the part');
+      t.expect((await t.nodes()).filter((n) => n.props.operation === 'part').length === 0, 'the temporary object is gone');
+      await t.wait(1500);
+      await t.shot('parts-library', { of: 'nav.browser', pad: 0 });
     },
   },
   {
@@ -18522,8 +18653,8 @@ export const scenes = [
       await t.wait(1000);
       await t.shot('part-members-tree', { of: '[data-testid=part-tree]', pad: 6 });
       await t.shot('part-members-edit', { of: '[data-testid=view3d]', pad: 0 });
-      await tree.locator('[data-testid=part-finish]').click();
-      await t.until(async () => (await tree.count()) === 0, 'Finish part leaves the edit mode');
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
       // The wall's own Properties say which part holds it.
       const heldWall = (await nodes()).find((n) => n.id === one.id).props.memberIds.wall1 ?? Object.values((await nodes()).find((n) => n.id === one.id).props.memberIds)[0];
       await select(t, heldWall);

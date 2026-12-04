@@ -16,7 +16,7 @@ public static partial class PartSketches
 {
     /// <summary>The values a part's sketch is solved with for a preview: a placed part's own over the defaults, the defaults for the part.</summary>
     static Dictionary<string, double> ValuesFor(IModelView m, string? partId, JsonObject def) =>
-        m.Get(partId ?? "") is { } e && Parts.IsInstance(e) ? Parts.Values(def, e.Attrs["values"] as JsonObject) : Parts.Values(def, null);
+        m.Get(partId ?? "") is { } e && Parts.IsInstance(e) ? Parts.Values(def, Parts.OwnOf(def, e)) : Parts.Values(def, null);
 
     static JsonArray ShapesJson(IReadOnlyList<(string Id, Shape Shape)> order, IReadOnlyDictionary<string, Shape> solved) =>
         new(order.Select(s => (JsonNode)ShapeJson(s.Id, solved.TryGetValue(s.Id, out var sv) ? sv : s.Shape)).ToArray());
@@ -102,12 +102,27 @@ public static partial class PartSketches
         return null;
     }
 
+    /// <summary>{partId, sketchId, name?, plane?, offset? ([x, y, z], numbers or formulas; null: on its origin plane)}: a sketch put elsewhere, its bodies with it.</summary>
+    public static JsonNode? UpdateSketch(ICommandContext ctx, JsonObject a)
+    {
+        var (type, def, sketch) = Target(ctx, a);
+        if (((string?)a["name"])?.Trim() is { Length: > 0 } n) sketch["name"] = n;
+        if ((string?)a["plane"] is { } plane) sketch["plane"] = Parts.Planes.Contains(plane) ? plane : throw new CommandException($"A sketch's plane is {string.Join(", ", Parts.Planes)}.");
+        if (a.ContainsKey("offset"))
+        {
+            if (a["offset"] == null) sketch.Remove("offset");
+            else sketch["offset"] = a["offset"] is JsonArray { Count: 3 } off ? off.DeepClone() : throw new CommandException("A sketch's offset is [x, y, z], numbers or formulas.");
+        }
+        Commit(ctx, type, def);
+        return null;
+    }
+
     /// <summary>{partId, sketchId}: refused while a body is drawn from it (the message names them).</summary>
     public static JsonNode? RemoveSketch(ICommandContext ctx, JsonObject a)
     {
         var (type, def, sketch) = Target(ctx, a);
         var sid = (string?)sketch["id"];
-        var users = Bodies(def).Where(b => (string?)b.Body["sketch"] == sid).Select(b => b.Name).ToList();
+        var users = Bodies(def).Where(b => (string?)b.Body["sketch"] == sid || (string?)b.Body["path"]?["sketch"] == sid || (b.Body["profiles"] as JsonArray ?? []).Any(x => (string?)x == sid)).Select(b => b.Name).ToList();
         if (users.Count > 0)
             throw new CommandException($"„{(string?)sketch["name"]}” is the outline of {string.Join(", ", users.Select(u => $"„{u}”"))}: remove those bodies or draw them from another sketch first.");
         var list = (JsonArray)def["sketches"]!;
@@ -137,6 +152,34 @@ public static partial class PartSketches
         return o;
     }
 
+    /// <summary>How a body is made and what it does to those before it, as given (a null clears): the fields added by the Parts editor.</summary>
+    static void Fields(JsonObject body, JsonObject a, IReadOnlyDictionary<string, double> defaults, string name)
+    {
+        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric" })
+            if (a.ContainsKey(key)) { if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key); }
+        if (a.ContainsKey("angle")) { if (a["angle"] == null) body.Remove("angle"); else body["angle"] = Formula(a["angle"], defaults, $"„{name}”'s angle"); }
+    }
+
+    static void Holes(JsonObject body, JsonNode? given)
+    {
+        if (given is JsonValue v && v.TryGetValue<string>(out var s) && s == PartBodies.AutoHoles) body["holes"] = s;
+        else if (HoleIds(given) is { Count: > 0 } holes) body["holes"] = holes;
+        else body.Remove("holes");
+    }
+
+    /// <summary>{partId, name, to}: a body made earlier or later (0 the first): what it joins or cuts must stay before it.</summary>
+    public static JsonNode? MoveBody(ICommandContext ctx, JsonObject a)
+    {
+        var (type, def, body, _) = BodyTarget(ctx, a);
+        var list = (JsonArray)def["bodies"]!;
+        var to = Json.Number(a["to"]) is { } t && double.IsFinite(t) ? (int)Math.Clamp(Math.Round(t), 0, list.Count - 1) : throw new CommandException("Where to: {to: index}.");
+        foreach (var (n, b) in Bodies(def)) b["name"] = n;
+        list.Remove(body);
+        list.Insert(to, body);
+        Commit(ctx, type, def);
+        return null;
+    }
+
     static JsonArray? HoleIds(JsonNode? n) => n switch
     {
         null => null,
@@ -157,8 +200,9 @@ public static partial class PartSketches
                 if (!names.Contains($"Body {k}")) name = $"Body {k}";
         var body = new JsonObject { ["name"] = name, ["sketch"] = (string?)sketch["id"] };
         if (((string?)a["shape"])?.Trim() is { Length: > 0 } shape) body["shape"] = shape;
-        if (HoleIds(a["holes"]) is { Count: > 0 } holes) body["holes"] = holes;
-        body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");
+        Holes(body, a["holes"]);
+        Fields(body, a, defaults, name);
+        if (a["depth"] != null || ((string?)body["op"] ?? "extrude") == "extrude") body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");
         if (a["when"] != null) body["when"] = Formula(a["when"], defaults, $"„{name}”'s condition");
         var list = def["bodies"] as JsonArray ?? (JsonArray)(def["bodies"] = new JsonArray());
         list.Add((JsonNode)body);
@@ -187,9 +231,17 @@ public static partial class PartSketches
         {
             if (Bodies(def).Any(b => b.Body != body && string.Equals(b.Name, newName, StringComparison.OrdinalIgnoreCase)))
                 throw new CommandException($"The part has a body „{newName}” already.");
+            // What names it follows: the bodies that act on it, the steps done on it.
+            foreach (var (_, b) in Bodies(def)) if (string.Equals((string?)b["of"], name, StringComparison.OrdinalIgnoreCase)) b["of"] = newName;
+            foreach (var f in (def["features"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
+                PartAnchors.Rename(f["anchors"], name, newName);
+            }
             body["name"] = name = newName;
         }
         if (a["depth"] != null) body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");
+        Fields(body, a, defaults, name);
         if (a.ContainsKey("when"))
         {
             if (a["when"] == null) body.Remove("when");
@@ -209,9 +261,7 @@ public static partial class PartSketches
             if (((string?)a["shape"])?.Trim() is { Length: > 0 } shape) body["shape"] = shape; else body.Remove("shape");
         }
         if (a.ContainsKey("holes"))
-        {
-            if (HoleIds(a["holes"]) is { Count: > 0 } holes) body["holes"] = holes; else body.Remove("holes");
-        }
+            Holes(body, a["holes"]);
         Commit(ctx, type, def);
         return new JsonObject { ["name"] = name };
     }
@@ -222,6 +272,8 @@ public static partial class PartSketches
         var (type, def, body, name) = BodyTarget(ctx, a);
         var list = (JsonArray)def["bodies"]!;
         if (list.Count <= 1) throw new CommandException($"„{name}” is the part's last body: a part has one body at least.");
+        if (Bodies(def).Where(b => string.Equals((string?)b.Body["of"], name, StringComparison.OrdinalIgnoreCase)).Select(b => b.Name).FirstOrDefault() is { } acts)
+            throw new CommandException($"„{acts}” acts on „{name}”: change or remove it first.");
         // The bodies after it named by their place keep their names.
         var named = Bodies(def);
         foreach (var (n, b) in named) if (b != body && (string?)b["name"] is not { Length: > 0 }) b["name"] = n;
@@ -238,6 +290,8 @@ public static partial class PartSketches
         // A part's sketches: added (empty, on an origin plane), renamed, removed while no body is drawn from them.
         r.Command("addPartSketch", "New part sketch", AddSketch);
         r.Command("renamePartSketch", "Rename part sketch", RenameSketch);
+        r.Command("updatePartSketch", "Change part sketch", UpdateSketch);
+        r.Command("movePartBody", "Move body", MoveBody);
         r.Command("removePartSketch", "Remove part sketch", RemoveSketch);
         // A part's bodies pushed from its sketches' closed outlines.
         r.Command("addPartBody", "New body", AddBody);

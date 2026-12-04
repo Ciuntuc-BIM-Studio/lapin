@@ -98,7 +98,7 @@ export function PartMemberSection({ node }: { node: NodeDto }) {
       <dt>Part</dt>
       <dd className="row"><span className="muted small">Held by</span> <strong data-no-i18n>{part.name}</strong><span className="grow" />
         <button type="button" className="btn small" data-field="member-edit-part" title="Edit it in the part, for every object of the part"
-          onClick={() => { useUi.setState({ view: '3d' }); editPart(part.id); }}>Edit part</button></dd>
+          onClick={() => { useUi.setState({ view: '3d' }); editPart(part.id); }}>Parts editor</button></dd>
     </dl>
   );
 }

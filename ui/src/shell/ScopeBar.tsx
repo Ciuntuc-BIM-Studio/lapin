@@ -28,6 +28,7 @@ export function ScopeBar() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [scope]);
   if (!scope) return null;
+  if (scope.head) return <scope.head />;
   return (
     <div className="scope-bar" role="status">
       {/* Each word its own text, so the interface's language takes it; capitals by the style. */}

@@ -29,9 +29,13 @@ import { editSketch } from './sketch';
 import { FeatureCard, featureFieldKeys, takeUpTo } from './FeatureCard';
 import { OperationsCard, hasTools } from './OperationsCard';
 import { RefPlaneSection } from './RefPlaneSection';
-import { editPart, finishPart, isEditable, registerEditMode } from './editMode';
+import { editPart, finishPart, isEditable, partPanels, registerEditMode } from './editMode';
 import { EditPartSection, PartPlane3D, PartTreePanel } from './PartTree';
 import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParams';
+import { PartsEditorBar } from './PartsEditorBar';
+import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
+import { pushPullFeature } from './partsEditorModel';
+import { registerPartsCatalog } from './parts/PartsCatalog';
 import { PartSketch3D } from './PartSketchEdit';
 import { ConstraintOverlay } from './ConstraintOverlay';
 import { SketchChip } from './SketchChip';
@@ -319,8 +323,10 @@ const cmd = (id: string, label: string, icon: ToolDef['icon'], command: string):
 
 const SOLID_CLASSES = ['IfcBuildingElementProxy', 'IfcMember', 'IfcPlate', 'IfcCovering', 'IfcRailing', 'IfcStair', 'IfcRamp', 'IfcChimney', 'IfcFurnishingElement'];
 const isSolid = (n?: NodeDto) => !!n && SOLID_CLASSES.includes(n.type) && typeof n.props.operation === 'string';
-/** The Studio solids selected. */
+/** The Studio solids selected; in the Parts editor, the part being edited (whatever its IFC class). */
 const selectedSolids = (): string[] => {
+  const edited = editedPlacedPart();
+  if (edited) return [edited];
   const nodes = useSession.getState().nodes;
   return useUi.getState().selected.filter((id) => isSolid(nodes.get(id)));
 };
@@ -387,6 +393,12 @@ const pushPull: ToolDef = {
       title: 'Push/Pull', at: middleOf(face.outline), axes: [{ dir: face.normal }], preview: { kind: 'prism', outline: face.outline },
       hint: 'Out adds, in takes away',
       commit: async (d) => {
+        // In the Parts editor the push is a step of the part, in every object of it.
+        if (editedPlacedPart() === p.id) {
+          if (Math.abs(d) < 1e-6) return;
+          if (await addStep({ feature: pushPullFeature(p, face.outline[0], d) })) notify('Done as a step of the part: every object of it has it.');
+          return;
+        }
         const r = await execute('studio.pushPull', { ...p, distance: d }) as { how?: string } | null;
         if (r) notify(PUSHED[r.how ?? ''] ?? 'Pushed or pulled.');
       },
@@ -575,13 +587,13 @@ const roundTool = (op: 'chamfer' | 'fillet'): ToolDef => ({
     const p = picked(input);
     if (!p) return;
     const n = useSession.getState().nodes.get(p.id);
-    if (!isSolid(n)) { notify('Chamfers and fillets go on Studio solids: make the element one first (Make Studio solid).'); return; }
+    if (!isSolid(n) && editedPlacedPart() !== p.id) { notify('Chamfers and fillets go on Studio solids: make the element one first (Make Studio solid).'); return; }
     const r = await ask(op === 'chamfer' ? 'Chamfer' : 'Fillet', [
       lengthField('size', op === 'chamfer' ? 'Distance' : 'Radius', 0.05),
       choiceField('which', 'Edges', 'edge', [{ value: 'edge', label: 'the edge picked' }, { value: 'face', label: 'all round the face' }]),
     ]);
     if (!r || !(Number(r.size) > 0)) return;
-    await execute('studio.addFeature', { id: p.id, feature: { op, [op === 'chamfer' ? 'distance' : 'radius']: r.size, point: p.point, normal: p.normal, ...(r.which === 'face' ? { face: true } : {}) } });
+    await addStep({ id: p.id, feature: { op, [op === 'chamfer' ? 'distance' : 'radius']: r.size, point: p.point, normal: p.normal, ...(r.which === 'face' ? { face: true } : {}) } });
   },
 });
 
@@ -607,7 +619,7 @@ const splitTool = (keep: 'split' | 'slice'): ToolDef => ({
         if (keep === 'split') {
           const s = await execute('studio.split', { id: target, point, normal }) as { ids?: string[] } | null;
           if (s?.ids) { useUi.setState({ selected: s.ids, selection: s.ids[1] }); notify('Split in two: both keep the sketch, so changing it changes both.'); }
-        } else await execute('studio.addFeature', { id: target, feature: { op: 'slice', point, normal, keep: side ?? 'back' } });
+        } else await addStep({ id: target, feature: { op: 'slice', point, normal, keep: side ?? 'back' } });
       },
     });
   },
@@ -622,7 +634,7 @@ const rotate3d: ToolDef = {
     if (!p) return;
     const r = await ask('Rotate about the edge picked', [numberField('angle', 'Angle (°)', 90)]);
     if (!r) return;
-    await execute('studio.addFeature', { id: p.id, feature: { op: 'rotate', angle: r.angle, point: p.point, normal: p.normal } });
+    await addStep({ id: p.id, feature: { op: 'rotate', angle: r.angle, point: p.point, normal: p.normal } });
   },
 };
 
@@ -635,7 +647,7 @@ const mirror3d: ToolDef = {
     if (!p) return;
     const target = selectedSolids()[0] ?? (isSolid(useSession.getState().nodes.get(p.id)) ? p.id : null);
     if (!target) { notify('Select the Studio solid first, then pick the face it is mirrored in.'); return; }
-    await execute('studio.addFeature', { id: target, feature: { op: 'mirror', point: p.point, normal: p.normal, onId: p.id } });
+    await addStep({ id: target, feature: { op: 'mirror', point: p.point, normal: p.normal, onId: p.id } });
   },
 };
 
@@ -653,7 +665,7 @@ const shell: ToolDef = {
       lengthField('t', 'Wall thickness', 0.05),
       choiceField('open', 'Left open', 'end', [{ value: 'end', label: 'at its end (the top of one drawn in plan)' }, { value: 'start', label: 'at its sketch' }, { value: 'both', label: 'at both ends' }, { value: 'none', label: 'nowhere (closed)' }]),
     ]);
-    if (r && Number(r.t) > 0) await execute('studio.addFeature', { ids, feature: { op: 'shell', thickness: r.t, open: r.open } });
+    if (r && Number(r.t) > 0) await addStep({ ids, feature: { op: 'shell', thickness: r.t, open: r.open } });
   }),
 };
 
@@ -662,6 +674,9 @@ const shell: ToolDef = {
  * imported mesh's furniture, a group, a wall), which an array copies and Move 3D moves as elements (decision 448).
  */
 const solidsAndOthers = (): { solids: string[]; others: string[] } => {
+  // In the Parts editor the step belongs to the part being edited, and nothing else is moved or copied.
+  const edited = editedPlacedPart();
+  if (edited) return { solids: [edited], others: [] };
   const nodes = useSession.getState().nodes;
   const selected = useUi.getState().selected;
   return {
@@ -683,7 +698,7 @@ const array: ToolDef = {
       const rows = Math.max(1, Math.round(Number(r.rows)));
       const step = [r.dx, r.dy, r.dz], rowStep = [r.rx, r.ry, 0];
       await executeSteps([
-        ...(solids.length ? [{ command: 'studio.addFeature', args: { ids: solids, feature: { op: 'array', count: r.count, step, ...(rows > 1 ? { rows, rowStep } : {}) } } }] : []),
+        ...(solids.length ? [stepRequest({ ids: solids, feature: { op: 'array', count: r.count, step, ...(rows > 1 ? { rows, rowStep } : {}) } })] : []),
         ...(others.length ? [{ command: 'element.array', args: rows > 1 ? { ids: others, kind: 'grid', count: r.count, step, rows, rowStep } : { ids: others, count: r.count, step } }] : []),
       ]);
     })();
@@ -699,7 +714,7 @@ const polarArray: ToolDef = {
       const r = await ask('Array round an upright', [numberField('count', 'Copies (with the first)', 6), numberField('angle', 'Angle filled (°)', 360), lengthField('cx', 'Centre x', 0), lengthField('cy', 'Centre y', 0)]);
       if (!r) return;
       await executeSteps([
-        ...(solids.length ? [{ command: 'studio.addFeature', args: { ids: solids, feature: { op: 'array', kind: 'polar', count: r.count, angle: r.angle, centre: [r.cx, r.cy, 0], axis: [0, 0, 1] } } }] : []),
+        ...(solids.length ? [stepRequest({ ids: solids, feature: { op: 'array', kind: 'polar', count: r.count, angle: r.angle, centre: [r.cx, r.cy, 0], axis: [0, 0, 1] } })] : []),
         ...(others.length ? [{ command: 'element.array', args: { ids: others, kind: 'polar', count: r.count, angle: r.angle, center: [r.cx, r.cy] } }] : []),
       ]);
     })();
@@ -719,7 +734,7 @@ const move3d: ToolDef = {
     if (!ids.length) { notify('Select what to move first, then Move 3D.'); return; }
     const move = async (by: number[]) => {
       await executeSteps([
-        ...(solids.length ? [{ command: 'studio.addFeature', args: { ids: solids, feature: { op: 'move', by } } }] : []),
+        ...(solids.length ? [stepRequest({ ids: solids, feature: { op: 'move', by } })] : []),
         ...(others.length ? [{ command: 'element.transform', args: { ids: others, op: 'move', by: [by[0], by[1]], up: by[2] } }] : []),
       ]);
     };
@@ -837,14 +852,16 @@ const addToPart: ToolDef = {
     void execute('studio.addPartMembers', req).then((r) => {
       const err = useSession.getState().error;
       if (err) notify(err);
-      else if (r) notify('The elements are part of the part now: edit them in its edit mode (Tab).');
+      else if (r) notify('The elements are part of the part now: edit them in the Parts editor (Tab).');
     });
   },
 };
 
 registerSubDEditMode();
 registerEditMode();
-const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Edit part', icon: PencilRuler, run: () => { useUi.setState({ view: '3d' }); editPart(); } };
+registerPartsCatalog();
+Object.assign(partPanels, { browser: PartTreePanel, properties: PartParamsPanel, head: PartsEditorBar });
+const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Parts editor', icon: PencilRuler, run: () => { useUi.setState({ view: '3d' }); editPart(); } };
 const finishPartTool: ToolDef = { id: 'studio.finishPart', label: 'Finish part', icon: CircleCheckBig, run: () => void finishPart() };
 
 const studio: LapinModule = {
@@ -923,7 +940,7 @@ const studio: LapinModule = {
     // Any element some solid cuts, unites or intersects: those solids listed, selectable even when never drawn.
     { id: 'studioOperations', label: 'Boolean', classes: ['*'], shows: hasTools, component: OperationsCard },
   ],
-  overlays: [PartTreePanel, PartParamsPanel, SketchChip, SketchBar2D],
+  overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
   overlays3d: [PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D],

@@ -86,15 +86,15 @@ Lapin gemmer Mine værktøjer på denne computer, til dig (skrivebordsprogrammet
 
 ![View → Interface → Tilpas Mine værktøjer…](shots/my-tools-dialog.webp)
 
-## Kataloget
+## Biblioteket
 
-Fanen **Katalog** i projektbrowseren viser projektets typer for hvert værktøj, der sætter elementer med type: vægge, døre, vinduer, dæk, glasfacader, trapper, ramper, lofter og fodpaneler. Hver type er tegnet lille (en vægs lag som dens plansnit, et dæks i snit, en dørs eller et vindues opstalt, et fodpanels profil) med, hvad den er, i få ord.
+Fanen **Bibliotek** (hed før Katalog) i projektbrowseren viser projektets typer for hvert værktøj, der sætter elementer med type: vægge, døre, vinduer, dæk, glasfacader, trapper, ramper, lofter og fodpaneler. Hver type er tegnet lille (en vægs lag som dens plansnit, et dæks i snit, en dørs eller et vindues opstalt, et fodpanels profil) med, hvad den er, i få ord.
 
 - et klik på et kort sætter elementer af den type: værktøjet starter med den;
 - træk et kort til en hurtigplads for at beholde værktøjet med den type der;
 - **Redigér typer…** åbner dialogen, hvor typerne laves og ændres.
 
-![Kataloget: vægtyperne](shots/catalog.webp)
+![Biblioteket: vægtyperne](shots/catalog.webp)
 
 ![Vinduestyperne, tegnet efter deres opstalt](shots/catalog-windows.webp)
 

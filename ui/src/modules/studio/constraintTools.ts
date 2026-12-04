@@ -5,9 +5,11 @@
  * Escape ends it. A dimension then asks for its value: a number (with its unit), `=formula`, Enter for what it measures now.
  */
 
+import { namedForNew, type BindStep } from './partDimension';
+import { runSteps } from '../../viewport/grips';
 import { ArrowRightLeft, ArrowUpDown, CornerDownRight, Crosshair, Equal, FlipHorizontal2, Lock, Menu, MoveHorizontal, MoveVertical, Spline, SquareDot } from 'lucide-react';
 import type { ToolDef, Vec2 } from '../../platform/module';
-import { execute, useSession } from '../../engine/session';
+import { useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import { AngleIcon, CoincidentIcon, DiameterIcon, DimensionIcon, RadiusIcon } from '../../icons';
 import {
@@ -92,7 +94,7 @@ const where = (raw: Vec2): Vec2 => useCad.getState().cursor ?? raw;
 const scaleOf = () => Math.max(cadHost()?.pxPerMetre?.() ?? 100, 1e-6);
 
 /** Applies a constraint; its refusal (a conflict, a name) goes to the command line too. */
-async function apply(kind: string, picks: readonly Pick[], extra: { value?: number; formula?: string; driving?: boolean } = {}): Promise<boolean> {
+async function apply(kind: string, picks: readonly Pick[], extra: { value?: number; formula?: string; driving?: boolean } = {}, first?: BindStep): Promise<boolean> {
   const host = cadHost();
   if (!host) return false;
   if (host.addConstraint) {
@@ -100,7 +102,8 @@ async function apply(kind: string, picks: readonly Pick[], extra: { value?: numb
     if (!ok) { const e = useSession.getState().error; if (e) cadLog(e); }
     return ok;
   }
-  const r = await execute('studio.addConstraint', { viewId: host.viewId, kind, refs: picks.map((p) => p.ref), ...extra });
+  // With a parameter to make first, both are one undo step.
+  const r = await runSteps([first, { command: 'studio.addConstraint', args: { viewId: host.viewId, kind, refs: picks.map((p) => p.ref), ...extra } }]);
   if (!r) { const e = useSession.getState().error; if (e) cadLog(e); return false; }
   return true;
 }
@@ -136,7 +139,7 @@ function valueStep(kind: string, picks: Pick[], alternatives: string[], smart = 
   const measured = measure(kind, geometry);
   const shown = measured == null ? '?' : dimensionText({ kind, value: measured, driving: true }, lenText);
   const alt = alternatives.map((k) => ({ distanceX: 'X', distanceY: 'Y', diameter: 'D', radius: 'R' } as Record<string, string>)[k]).filter(Boolean).join('/');
-  const make = async (extra: { value?: number; formula?: string; driving?: boolean }) => { await apply(kind, picks, extra); return smart ? dimension() : dimensionOf(kind); };
+  const make = async (extra: { value?: number; formula?: string; driving?: boolean }, first?: BindStep) => { await apply(kind, picks, extra, first); return smart ? dimension() : dimensionOf(kind); };
   const again = (k: string): Step => valueStep(k, picks, [kind, ...alternatives].filter((x) => x !== k), smart);
   return {
     prompt: tp('{0} {1}: type a value, =formula, or Enter to keep it {2}', t(label(kind)), shown, `[Driven${alt ? `/${alt}` : ''}]`), want: 'text',
@@ -145,7 +148,9 @@ function valueStep(kind: string, picks: Pick[], alternatives: string[], smart = 
       const swap = { X: 'distanceX', Y: 'distanceY', D: 'diameter', R: 'radius' }[word];
       if (swap && (alternatives.includes(swap) || swap === kind)) return again(swap);
       if (word === 'DRIVEN' || word === 'REF') return measured == null ? null : make({ value: measured, driving: false });
-      const r = parseDimensionInput(input, kind, parseLength);
+      const named = await namedForNew(input, kind);
+      if (named && 'step' in named) return make({ formula: named.name }, named.step);
+      const r = named ?? parseDimensionInput(input, kind, parseLength);
       if ('error' in r) { cadLog(t(r.error)); return valueStep(kind, picks, alternatives, smart); }
       return make('formula' in r ? { formula: r.formula } : { value: r.value });
     },

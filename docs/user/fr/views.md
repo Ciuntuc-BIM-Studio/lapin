@@ -227,7 +227,7 @@ Ces poignées s'accrochent aux coins, milieux et arêtes des autres éléments, 
 
 ![Le haut d'un mur tiré en 3D, avec les poignées de face de chaque côté](shots/grips-3d-wall.webp)
 
-Faites glisser une carte du **Catalog** ou un outil du ruban sur la vue 3D : son outil démarre avec ce type. Un outil qui pose d'un clic (un poteau, une semelle isolée, un meuble, un ascenseur, une plante) est posé aussitôt là où vous le lâchez, accroché au modèle. Lâché, ou cliqué, sur la dalle d'un autre niveau, l'élément va sur ce niveau : une table posée sur la dalle du premier étage appartient au premier étage, quel que soit le niveau actif.
+Faites glisser une carte du **Bibliothèque** ou un outil du ruban sur la vue 3D : son outil démarre avec ce type. Un outil qui pose d'un clic (un poteau, une semelle isolée, un meuble, un ascenseur, une plante) est posé aussitôt là où vous le lâchez, accroché au modèle. Lâché, ou cliqué, sur la dalle d'un autre niveau, l'élément va sur ce niveau : une table posée sur la dalle du premier étage appartient au premier étage, quel que soit le niveau actif.
 
 ## Ce que montre une vue
 

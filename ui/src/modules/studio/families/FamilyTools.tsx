@@ -9,14 +9,14 @@ import { useEffect, useState } from 'react';
 import { Component, FlipHorizontal2, Pencil, RotateCw, X } from 'lucide-react';
 import type { NodeDto } from '../../../engine/protocol';
 import type { ToolDef } from '../../../platform/module';
-import { useToolTick } from '../../../platform/modules';
+import { activate, useToolTick } from '../../../platform/modules';
 import { notify, select, useUi } from '../../../app/store';
 import { activeStorey, execute, useSession } from '../../../engine/session';
 import { formatLength, parseLength } from '../../../engine/unitsStore';
 import { t as tr } from '../../../i18n';
 import { registerDraftMenu } from '../../../viewport/draftMenu';
 import { registerConvertHandoff } from '../../core/convertHandoffs';
-import { partsDialog, listFamilies, previewFamily, useFamilies, useFromSketch, usePlaceFamily } from './familyApi';
+import { partsDialog, listFamilies, previewFamily, useFamilies, useFromSketch, usePlaceFamily, sizeValues, sizesOf } from './familyApi';
 import { IFC_CLASSES, className, parseValue, placedEdges, planEdges, sketchSources, valuesOf, type FamilyDto } from './familyModel';
 
 /** An object of a family is a placed part (decision 517): a Studio solid of operation `part`, typed by its part (IfcRelDefinesByType). */
@@ -29,6 +29,13 @@ export const partOf = (id: string): string | undefined => {
 };
 
 // ------------------------------------------------------------ the place tool
+
+/** Puts a part in hand: the Part tool set to it (no values, no turn), waiting for a click in a view. */
+export function startPlacingPart(familyId: string): void {
+  usePlaceFamily.setState({ familyId, values: {}, rotation: 0, mirror: false });
+  useUi.setState({ dialog: null });
+  if (useUi.getState().tool !== placeFamilyTool.id) activate(placeFamilyTool);
+}
 
 const redraw = () => useToolTick.setState((s) => ({ n: s.n + 1 }));
 const turn = () => { usePlaceFamily.setState((s) => ({ rotation: (s.rotation + 90) % 360 })); redraw(); };
@@ -53,7 +60,7 @@ export const placeFamilyTool: ToolDef = {
     const values = valuesOf(family.def, s.values, (t) => parseLength(t));
     const r = await ctx.execute('studio.placePart', {
       typeId: family.id, storeyId: ctx.storeyId || activeStorey()?.id, at: [at.x, at.y], ...(s.rotation ? { rotation: s.rotation } : {}),
-      ...(s.mirror ? { mirror: true } : {}), ...(Object.keys(values).length ? { values } : {}),
+      ...(s.mirror ? { mirror: true } : {}), ...(Object.keys(values).length ? { values } : {}), ...(sizesOf(family).some((z) => z.name === s.size) ? { size: s.size } : {}),
     }) as { id?: string } | null;
     if (r?.id) select(r.id); else if (useSession.getState().error) notify(useSession.getState().error);
   },
@@ -67,13 +74,13 @@ function FamilyPlaceOptions() {
   useEffect(() => { if (families.length && !family) usePlaceFamily.setState({ familyId: families[0].id, values: {} }); }, [families, family]);
   // The ghost's edges: asked again when the family, its values or the model change (typed values wait a moment), never on a mouse move.
   const version = useSession((x) => x.version);
-  const typedKey = JSON.stringify(s.values);
+  const typedKey = JSON.stringify([s.values, s.size]);
   useEffect(() => {
     if (!family) { ghostEdges = []; redraw(); return; }
     let live = true;
     const timer = setTimeout(() => {
       const values = valuesOf(family.def, s.values, (t) => parseLength(t));
-      void previewFamily({ id: family.id }, values).then((r) => { if (live) { ghostEdges = 'bodies' in r ? planEdges(r.bodies) : []; redraw(); } });
+      void previewFamily({ id: family.id }, { ...sizeValues(family, s.size), ...values }).then((r) => { if (live) { ghostEdges = 'bodies' in r ? planEdges(r.bodies) : []; redraw(); } });
     }, 250);
     return () => { live = false; clearTimeout(timer); };
   }, [family?.id, typedKey, version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,13 +103,19 @@ function FamilyPlaceOptions() {
       <select className="cad-toggle" value={s.familyId ?? ''} data-family-pick title="The part to place" onChange={(e) => usePlaceFamily.setState({ familyId: e.target.value, values: {} })}>
         {families.map((f) => <option key={f.id} value={f.id} data-no-i18n>{f.name}</option>)}
       </select>
+      {sizesOf(family).length > 0 && (
+        <select className="cad-toggle" value={sizesOf(family).some((z) => z.name === s.size) ? s.size : ''} data-family-size title="Size" onChange={(e) => usePlaceFamily.setState({ size: e.target.value || undefined, values: {} })}>
+          <option value="">Defaults</option>
+          {sizesOf(family).map((z) => <option key={z.name} value={z.name} data-no-i18n>{z.name}</option>)}
+        </select>
+      )}
       <button type="button" className="cad-toggle" title="Turn a quarter (R or Space)" data-family-rotate onClick={turn}><RotateCw size={12} /> {s.rotation}°</button>
       <button type="button" className={`cad-toggle${s.mirror ? ' on' : ''}`} title="Mirror it (M)" data-family-mirror onClick={flip}><FlipHorizontal2 size={12} /></button>
-      {family?.def.params.map((p) => (
+      {family?.def.params.filter((p) => !p.formula && p.instance !== false && p.published !== false).map((p) => (
         <label key={p.key} className="cad-toggle" title={p.label}>
           <span data-no-i18n>{p.label}</span>{' '}
           <input value={s.values[p.key] ?? ''} size={6} data-no-i18n data-family-value={p.key} aria-invalid={parseValue(s.values[p.key] ?? '', p.kind, (t) => parseLength(t)) === 'bad'}
-            placeholder={p.kind === 'bool' ? (p.default ? 'yes' : 'no') : p.kind === 'length' ? formatLength(Number(p.default)) : String(p.default)}
+            placeholder={p.kind === 'bool' ? (p.default ? 'yes' : 'no') : p.kind === 'length' ? formatLength(Number(sizeValues(family, s.size)[p.key] ?? p.default)) : String(sizeValues(family, s.size)[p.key] ?? p.default)}
             onKeyDown={(e) => e.stopPropagation()} onChange={(e) => { const v = e.target.value; usePlaceFamily.setState((x) => ({ values: { ...x.values, [p.key]: v } })); }} />
         </label>
       ))}
@@ -167,7 +180,7 @@ export function PartFromSketchDialog() {
     const r = await execute('studio.partFromSketch', { viewId: request.viewId, ids: request.ids, name: name.trim() || tr('Part'), depth: d, parameterize, ifcClass: cls, constrain: true }) as { id?: string } | null;
     setBusy(false);
     if (!r?.id) { notify(useSession.getState().error ?? 'The part could not be made.'); return; }
-    notify('Part made: its parameters are W, H and D. Edit part opens its sketches.');
+    notify('Part made: its parameters are W, H and D. The Parts editor opens its sketches.');
     close();
     openParts(r.id);
   };

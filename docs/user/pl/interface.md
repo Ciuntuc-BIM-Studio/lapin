@@ -86,15 +86,15 @@ Lapin trzyma Moje narzędzia na tym komputerze, dla Ciebie (aplikacja desktopowa
 
 ![View → Interface → Dostosuj Moje narzędzia…](shots/my-tools-dialog.webp)
 
-## Katalog
+## Biblioteka
 
-Karta **Katalog** w przeglądarce projektu pokazuje typy projektu dla każdego narzędzia, które wstawia elementy z typem: ściany, drzwi, okna, stropy, ściany osłonowe, schody, rampy, sufity i listwy przypodłogowe. Każdy typ jest narysowany w małej skali (warstwy ściany jak w przekroju rzutu, stropu w przekroju, widok drzwi lub okna, profil listwy), z krótkim opisem.
+Karta **Biblioteka** (dawniej Katalog) w przeglądarce projektu pokazuje typy projektu dla każdego narzędzia, które wstawia elementy z typem: ściany, drzwi, okna, stropy, ściany osłonowe, schody, rampy, sufity i listwy przypodłogowe. Każdy typ jest narysowany w małej skali (warstwy ściany jak w przekroju rzutu, stropu w przekroju, widok drzwi lub okna, profil listwy), z krótkim opisem.
 
 - kliknięcie karty wstawia elementy tego typu: narzędzie startuje z nim;
 - przeciągnij kartę na szybkie miejsce, aby zachować tam narzędzie z tym typem;
 - **Edytuj typy…** otwiera okno, w którym te typy się tworzy i zmienia.
 
-![Katalog: typy ścian](shots/catalog.webp)
+![Biblioteka: typy ścian](shots/catalog.webp)
 
 ![Typy okien, narysowane według ich widoku](shots/catalog-windows.webp)
 

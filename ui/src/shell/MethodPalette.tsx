@@ -55,7 +55,9 @@ const winSize = () => ({ w: window.innerWidth, h: window.innerHeight });
 /** Where it starts when it was never dragged: the top left of the view in front. */
 function defaultPos(): Point {
   const r = document.querySelector('.pane.on .view-area')?.getBoundingClientRect();
-  return r ? { x: r.left + 12, y: r.top + 44 } : { x: 16, y: 140 };
+  // Under the bars an edit mode has over the view (the Parts editor's, its sketch's).
+  const bars = [...document.querySelectorAll('.pane.on :is(.parts-editor-bar, .sketch-bar.in3d[data-sketch-bar=part])')].map((b) => b.getBoundingClientRect().bottom);
+  return r ? { x: r.left + 12, y: Math.max(r.top + 44, ...bars.map((b) => b + 8)) } : { x: 16, y: 140 };
 }
 
 /** `look`: folded and following as given, not as the preferences say (a picture of it drawn apart, as the tests draw it). */

@@ -137,7 +137,16 @@ public static class PartParams
                 foreach (var corner in hole.OfType<JsonArray>()) Cell(o, $"the holes of {name}", corner);
             Cell(o, $"the depth of {name}", b, "depth");
             Cell(o, $"the condition of {name}", b, "when");
+            Cell(o, $"the angle of {name}", b, "angle");
             Cell(o, $"the offset of {name}", b["offset"] as JsonArray);
+        }
+        var k = 0;
+        foreach (var f in (def["features"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var step = $"step {++k} ({(string?)f["op"]})";
+            foreach (var key in PartBodies.StepNumbers) Cell(o, step, f, key);
+            foreach (var key in PartBodies.StepVectors) Cell(o, step, f[key] as JsonArray);
+            Cell(o, $"the condition of {step}", f, "when");
         }
         foreach (var sk in PartSketches.SketchesOf(def).OfType<JsonObject>())
         {
@@ -452,6 +461,13 @@ public static class PartParams
             foreach (var site in Sites(def))
                 if (Rename(site.Text, key, final) is var renamed && renamed != site.Text) site.Set(renamed);
             p["key"] = final;
+            foreach (var z in (def["sizes"] as JsonArray ?? []).OfType<JsonObject>())
+                if (z["values"] is JsonObject had && had.Select(x => x.Key).FirstOrDefault(x => x.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } hk)
+                {
+                    var hv = had[hk]?.DeepClone();
+                    had.Remove(hk);
+                    had[final] = hv;
+                }
             EachOwn(ctx, type, (_, own) =>
             {
                 var k = own.Select(x => x.Key).FirstOrDefault(x => x.Equals(key, StringComparison.OrdinalIgnoreCase));
@@ -502,7 +518,7 @@ public static class PartParams
     {
         var e = q.Model.Get((string?)a["id"] ?? "") is { } x && Parts.IsInstance(x) ? x : throw new CommandException("Not a placed part.");
         var def = Parts.DefOf(Parts.TypeOf(q.Model, e)) ?? throw new CommandException("Its part is gone, or no longer has a definition.");
-        var r = Resolve(def, e.Attrs["values"] as JsonObject);
+        var r = Resolve(def, Parts.OwnOf(def, e));
         return new JsonObject { ["values"] = new JsonArray([.. ParamsOf(def).Select(p => (JsonNode)ValueJson(p, r))]) };
     }
 

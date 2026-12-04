@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import { notify } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import { hasModule } from '../platform/brand';
@@ -22,6 +22,7 @@ import { Thumb } from '../modules/core/symbols/Thumb';
 import { t as tr } from '../i18n';
 import { countByKind, fileEntry, filterEntries, SOURCES, symbolEntries, typeEntries, type CatalogEntry, type CatalogSource } from './catalogEntries';
 import { BUILTIN_TYPE_PACK } from './builtinTypes';
+import { PartPicture } from './PartPicture';
 
 const needProject = () => { if (!useSession.getState().connected) { notify('Open a project first.'); return false; } return true; };
 
@@ -92,6 +93,8 @@ export async function gatherCatalog(): Promise<{ entries: CatalogEntry[]; proble
       else keepEntries([fileEntry({ kind: f.kind, name: f.name, text: f.text, ...src, file: `${f.name}.${f.kind}` })]);
     }
   }
+  // The kinds that draw a picture of what a file holds (parts): read together, a failure leaving that card with none.
+  await Promise.all(entries.filter((e) => e.pictureOf).map(async (e) => { e.picture = await e.pictureOf!().catch(() => null); }));
   return { entries, problems };
 }
 
@@ -116,7 +119,8 @@ export function CatalogLibrary() {
   const counts = useMemo(() => countByKind(state.entries), [state.entries]);
   const kinds = libraryKinds().filter((k) => counts[k.ext]);
   const shown = filterEntries(state.entries, { search, kind, source });
-  const add = async (e: CatalogEntry) => { if (!e.add) return; setBusy(e.key); try { await e.add(); } finally { setBusy(null); } };
+  const run = async (e: CatalogEntry, f: () => Promise<unknown>) => { setBusy(e.key); try { await f(); } finally { setBusy(null); } };
+  const add = (e: CatalogEntry) => (e.add ? run(e, e.add) : Promise.resolve());
   return (
     <div className="catalog-library" data-testid="catalog-library">
       <input type="search" placeholder={tr('Find in the libraries')} value={search} onChange={(e) => setSearch(e.target.value)} data-field="catalog-search" />
@@ -134,11 +138,12 @@ export function CatalogLibrary() {
       <ul className="catalog-lib-list">
         {shown.map((e) => (
           <li key={e.key} className="catalog-lib-row" data-entry={e.name} data-source={e.source}>
-            {e.preview !== undefined ? <Thumb p={e.preview} /> : <span className="sy-thumb" aria-hidden />}
+            {e.picture !== undefined ? <PartPicture picture={e.picture} /> : e.preview !== undefined ? <Thumb p={e.preview} /> : <span className="sy-thumb" aria-hidden />}
             <span className="catalog-text">
               <span className="catalog-name" data-no-i18n>{e.name}</span>
               <span className="muted small" data-no-i18n>{[e.detail, `${tr(SOURCES.find((s) => s.id === e.source)!.label)}${e.from ? `: ${e.from}` : ''}`, e.license].filter(Boolean).join(' · ')}</span>
             </span>
+            {e.place && <button type="button" className="icon" disabled={busy === e.key} data-action="catalog-place" title="Add to project and place it" aria-label="Place" onClick={() => void run(e, e.place!)}><MapPin size={15} /></button>}
             {e.add && <button type="button" className="icon" disabled={busy === e.key} data-action="catalog-add" title="Add to project (one step to undo)" aria-label="Add to project" onClick={() => void add(e)}><Plus size={15} /></button>}
           </li>
         ))}

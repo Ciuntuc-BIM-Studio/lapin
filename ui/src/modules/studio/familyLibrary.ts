@@ -5,7 +5,9 @@
  * `studio.exportPart`): the parts' manager and placing are in ./parts and ./families.
  */
 
-import { exportPart } from './families/familyApi';
+import { exportPart, listFamilies, previewFamily } from './families/familyApi';
+import { startPlacingPart } from './families/FamilyTools';
+import { wireframe, type FamilyDef } from './families/familyModel';
 import { readFamily } from '../../platform/extensions/packs';
 import { fileKindInstaller } from '../../platform/extensions/fileKind';
 import { addContentInstaller } from '../../platform/extensions/runtime';
@@ -23,7 +25,24 @@ async function bring(text: string, file = 'part.lapinpart'): Promise<string | nu
   return r ? tallySentence(r) : null;
 }
 
-registerLibraryKind({ ext: 'lapinpart', label: 'Parts', module: 'studio', names: (t) => [readFamily(new TextEncoder().encode(t)).name], bring });
+/** A small picture of the part a file holds, drawn from the engine's preview of its definition (null when it builds to nothing). */
+async function picture(text: string) {
+  const def = (JSON.parse(text) as { def?: FamilyDef }).def;
+  if (!def) return null;
+  const r = await previewFamily({ def });
+  return 'bodies' in r && r.bodies.length ? wireframe(r.bodies, 120, 84, 6) : null;
+}
+
+/** Add to project, then Place: the part just added is put in hand (the one of that name; the newest when it was kept beside another). */
+async function place(text: string, file = 'part.lapinpart'): Promise<void> {
+  const name = readFamily(new TextEncoder().encode(text)).name;
+  if (await bring(text, file) == null) return;
+  const families = await listFamilies();
+  const mine = families.find((f) => f.name === name) ?? families.filter((f) => f.name.startsWith(name)).pop();
+  if (mine) startPlacingPart(mine.id);
+}
+
+registerLibraryKind({ ext: 'lapinpart', label: 'Parts', module: 'studio', names: (t) => [readFamily(new TextEncoder().encode(t)).name], bring, picture, place });
 registerLibraryKind({ ext: 'lapinfamily', label: 'Parts (old .lapinfamily)', module: 'studio', names: (t) => [readFamily(new TextEncoder().encode(t)).name], bring });
 
 const files = {

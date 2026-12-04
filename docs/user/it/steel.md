@@ -9,7 +9,7 @@ summary: Aste in acciaio con estremità configurabili — prolungate o arretrate
 ![La scheda Acciaio](shots/ribbon-steel.webp)
 
 - **Capannone a portali…**: un intero capannone in acciaio da pochi numeri, nel configuratore di capannoni (più sotto).
-- **Asta** (<kbd>SM</kbd>): un’asta in acciaio tra due punti, alla quota superiore del piano, con il lembo superiore della sezione sull’asse, come una trave. Il suo tipo si sceglie in Proprietà prima del primo clic, o dalla scheda **Catalogo**, dove ogni tipo in acciaio è disegnato con la sua sezione.
+- **Asta** (<kbd>SM</kbd>): un’asta in acciaio tra due punti, alla quota superiore del piano, con il lembo superiore della sezione sull’asse, come una trave. Il suo tipo si sceglie in Proprietà prima del primo clic, o dalla scheda **Libreria**, dove ogni tipo in acciaio è disegnato con la sua sezione.
 - **Converti in asta**: i contorni disegnati selezionati diventano aste (più sotto).
 - **A quartabuono** e **Adatta**: due aste unite alle estremità (più sotto).
 - **Tipi in acciaio**: i tipi di asta del progetto, e altri nuovi.

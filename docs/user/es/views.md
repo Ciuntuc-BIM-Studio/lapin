@@ -223,7 +223,7 @@ Estos pinzamientos se ajustan a las esquinas, los centros y los bordes de otros 
 
 ![La coronación de un muro arrastrada en 3D, con los pinzamientos de cara a ambos lados](shots/grips-3d-wall.webp)
 
-Arrastra una tarjeta del **Catalog** o una herramienta de la cinta a la vista 3D: su herramienta empieza con ese tipo. Una herramienta que coloca con un clic (un pilar, una zapata, mobiliario, un ascensor, una planta) se coloca enseguida donde la sueltas, ajustada al modelo. Soltada, o con clic, sobre un forjado de otra planta, el elemento va a esa planta: una mesa puesta sobre el forjado de la primera planta pertenece a la primera planta, sea cual sea el nivel activo.
+Arrastra una tarjeta del **Biblioteca** o una herramienta de la cinta a la vista 3D: su herramienta empieza con ese tipo. Una herramienta que coloca con un clic (un pilar, una zapata, mobiliario, un ascensor, una planta) se coloca enseguida donde la sueltas, ajustada al modelo. Soltada, o con clic, sobre un forjado de otra planta, el elemento va a esa planta: una mesa puesta sobre el forjado de la primera planta pertenece a la primera planta, sea cual sea el nivel activo.
 
 ## Qué muestra una vista
 

@@ -227,7 +227,7 @@ Te uchwyty przyciągają się do narożników, środków i krawędzi innych elem
 
 ![Góra ściany przeciągnięta w 3D, z uchwytami lic po obu stronach](shots/grips-3d-wall.webp)
 
-Przeciągnij kartę z **Catalog** lub narzędzie ze wstążki na widok 3D: jego narzędzie startuje z tym typem. Narzędzie, które umieszcza jednym kliknięciem (słup, stopa fundamentowa, mebel, winda, roślina), umieszcza element od razu tam, gdzie go upuścisz, przyciągnięty do modelu. Upuszczony lub kliknięty na stropie innej kondygnacji, element trafia na tę kondygnację: stół postawiony na stropie piętra należy do piętra, niezależnie od aktywnego poziomu.
+Przeciągnij kartę z **Biblioteka** lub narzędzie ze wstążki na widok 3D: jego narzędzie startuje z tym typem. Narzędzie, które umieszcza jednym kliknięciem (słup, stopa fundamentowa, mebel, winda, roślina), umieszcza element od razu tam, gdzie go upuścisz, przyciągnięty do modelu. Upuszczony lub kliknięty na stropie innej kondygnacji, element trafia na tę kondygnację: stół postawiony na stropie piętra należy do piętra, niezależnie od aktywnego poziomu.
 
 ## Co pokazuje widok
 

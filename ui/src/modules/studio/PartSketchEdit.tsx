@@ -20,6 +20,7 @@ import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { t as tr } from '../../i18n';
 import { useScope } from '../../platform/scope';
+import { modelBounds } from '../../viewport/sectionBox';
 import { poseKey, useCamera } from '../../viewport/camera';
 import { cancel, useCad } from '../../viewport/cad/session';
 import { polylines } from '../../viewport/cad/shapes';
@@ -31,6 +32,22 @@ import { sketchHooks, usePartSketch } from './partSketchStore';
 import type { PartTree, TreeSketch } from './partTreeModel';
 
 // ─── Entering and leaving ─────────────────────────────────────────────────────────
+
+/** A placed part's box as a sketch's plane sees it, or null while it has no body. */
+function partOnPlane(id: string, f: SketchFrame): { centre: Vec2; extent: number } | null {
+  const st = useSession.getState(), item = st.render.get(id);
+  const box = item ? modelBounds([item], 0, 0, st.meshes) : null;
+  if (!box) return null;
+  const [o, r, u] = [f.origin, f.right, f.up] as unknown as number[][];
+  const us: number[] = [], vs: number[] = [];
+  for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) for (const z of [box.min[2], box.max[2]]) {
+    const d = [x - o[0]!, y - o[1]!, z - o[2]!];
+    us.push(d[0]! * r[0]! + d[1]! * r[1]! + d[2]! * r[2]!);
+    vs.push(d[0]! * u[0]! + d[1]! * u[1]! + d[2]! * u[2]!);
+  }
+  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+  return { centre: { x: (u0 + u1) / 2, y: (v0 + v1) / 2 }, extent: Math.max(u1 - u0, v1 - v0, 0.2) };
+}
 
 /** Opens the sketch on its board and turns to it. Enters the part's edit mode first when it is not on. */
 export async function enterPartSketch(partId: string, sketchId: string): Promise<boolean> {
@@ -47,7 +64,9 @@ export async function enterPartSketch(partId: string, sketchId: string): Promise
   if (!r?.viewId) return false;
   const cam = useCamera.getState();
   const saved = { azimuth: cam.azimuth, pitch: cam.pitch, distance: cam.distance, target: { ...cam.target }, ortho: cam.ortho };
-  const { centre, extent } = sketchExtent(localShapes(sk.shapes));
+  // A sketch with nothing on it yet is framed by the part itself, seen on its plane, so there is something to draw by.
+  const own = localShapes(sk.shapes);
+  const { centre, extent } = (!own.length && partOnPlane(partId, sk.frame as SketchFrame)) || sketchExtent(own);
   cam.api?.orbitTo(poseForSketch(sk.frame, centre, extent, cam.fov), true);
   usePartSketch.setState({ partId, sketchId, viewId: r.viewId, saved });
   setWorkPlane({ planeId: r.viewId, name: useSession.getState().nodes.get(r.viewId)?.name ?? found?.name ?? sketchId });
@@ -143,6 +162,7 @@ export function PartSketch3D({ camera, canvas }: Overlay3DProps) {
 }
 
 sketchHooks.leave = leavePartSketch;
+sketchHooks.enter = enterPartSketch;
 sketchHooks.openFor = async (partId) => {
   const tree = await query<PartTree>('studio.partTree', { id: partId });
   const sk = sketchToOpen(tree);

@@ -9,7 +9,7 @@ summary: Barres en acier aux extrémités paramétrables — prolongées ou en r
 ![L’onglet Acier](shots/ribbon-steel.webp)
 
 - **Bâtiment à portiques…** : tout un bâtiment métallique à partir de quelques chiffres, dans le configurateur de bâtiment (ci-dessous).
-- **Barre** (<kbd>SM</kbd>) : une barre en acier entre deux points, au niveau haut de l’étage, le dessus de sa section sur l’axe, comme une poutre. Son type se choisit dans Propriétés avant le premier clic, ou dans l’onglet **Catalogue**, où chaque type acier est dessiné par sa section.
+- **Barre** (<kbd>SM</kbd>) : une barre en acier entre deux points, au niveau haut de l’étage, le dessus de sa section sur l’axe, comme une poutre. Son type se choisit dans Propriétés avant le premier clic, ou dans l’onglet **Bibliothèque**, où chaque type acier est dessiné par sa section.
 - **Convertir en barre** : les contours dessinés sélectionnés deviennent des barres (ci-dessous).
 - **Onglet** et **Ajuster** : deux barres assemblées par leurs extrémités (ci-dessous).
 - **Types acier** : les types de barre du projet, et de nouveaux.

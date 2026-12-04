@@ -20,7 +20,14 @@ export interface LibraryKind {
   names: (text: string) => string[];
   /** The file brought into the open project, through the library's own importer; a sentence of what happened, null when it refused (its message is shown). */
   bring?: (text: string, file: string) => Promise<string | null>;
+  /** A small picture of what a file holds (lines in a box, from the engine's own preview), for the Library's cards; null when there is none. */
+  picture?: (text: string) => Promise<LibraryPicture | null>;
+  /** The file brought in, then put in hand to place (parts). */
+  place?: (text: string, file: string) => Promise<void>;
 }
+
+/** A drawing of a library item: lines in a width × height box (x1, y1, x2, y2). */
+export interface LibraryPicture { width: number; height: number; lines: [number, number, number, number][] }
 
 const kinds = new Map<string, LibraryKind>();
 
