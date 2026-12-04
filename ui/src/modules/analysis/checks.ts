@@ -19,10 +19,15 @@ export interface BestPracticeDto {
   key: string; name: string; source?: string | null; elementId: string; elementName: string;
   value: number; limit: number; ok: boolean; combination?: string | null; combinationName?: string | null;
 }
+/**
+ * What a listed practice reads and what it leaves out (docs/plan-fem.md §12.12): said on every run, so that a table of passes
+ * is never taken for a verdict on the elements the practice does not read yet (issue #185).
+ */
+export interface BestPracticeScopeDto { key: string; name: string; measured: string; notMeasured: string }
 export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
   /** The practices the project's rule pack lists, and each against the design; none when it lists none. */
-  bestPracticeRules?: number; bestPractices?: BestPracticeDto[];
+  bestPracticeRules?: number; bestPractices?: BestPracticeDto[]; bestPracticeScope?: BestPracticeScopeDto[];
 }
 
 export interface CheckValueDto { name: string; value: number; unit: string }
@@ -95,6 +100,14 @@ export function practicesFor(rows: BestPracticeDto[], shown: Set<string>): BestP
 /** A practice's value against its limit, three decimals: "0.972 ≤ 0.950". */
 export function practiceText(r: Pick<BestPracticeDto, 'value' | 'limit'>): string {
   return `${r.value.toFixed(3)} ≤ ${r.limit.toFixed(3)}`;
+}
+
+/**
+ * The line under the practice table, one for each practice the pack lists: what it reads and what it does not read yet, whether
+ * the rows pass or not (issue #185). A Pass covers the rows listed and nothing else, which the caller says once after these.
+ */
+export function practiceScopeLines(scope: BestPracticeScopeDto[] | undefined): string[] {
+  return (scope ?? []).map((s) => `${s.name} is read on ${s.measured} only. Not measured yet: ${s.notMeasured}.`);
 }
 
 // ── The utilisation: its text and its colour ──

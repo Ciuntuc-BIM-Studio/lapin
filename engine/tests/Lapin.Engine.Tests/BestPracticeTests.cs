@@ -105,15 +105,16 @@ public class BestPracticeTests
         var before = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.Equal(0, (int)before["bestPracticeRules"]!);
         Assert.Empty(before["bestPractices"]!.AsArray());
+        Assert.Empty(before["bestPracticeScope"]!.AsArray());
         var utilisations = Utilisations(before);
         var reinforcement = f.Session.Query("analysis.reinforcement", [])!.ToJsonString();
 
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
-        void Practice(double limit) => f.Run("rules.update", new JsonObject
+        void Practice(double limit, string? source = "Office rule") => f.Run("rules.update", new JsonObject
         {
             ["id"] = pack,
             ["section"] = "bestPractices",
-            ["values"] = new JsonObject { ["items"] = new JsonArray(new JsonObject { ["key"] = "concrete.leverArm", ["limit"] = limit, ["source"] = "Office rule" }) },
+            ["values"] = new JsonObject { ["items"] = new JsonArray(new JsonObject { ["key"] = "concrete.leverArm", ["limit"] = limit, ["source"] = source }) },
         });
 
         // At 0.95 d the lightly loaded beams' arms fail, and only the bars in bending are read: no column.
@@ -135,6 +136,22 @@ public class BestPracticeTests
         Assert.All(pass["bestPractices"]!.AsArray(), r => Assert.True((bool)r!["ok"]!));
         Assert.Equal(utilisations, Utilisations(pass));
         Assert.Equal(reinforcement, f.Session.Query("analysis.reinforcement", [])!.ToJsonString());
+
+        // Whether a row fails or every row passes, the run says what the practice leaves out, so a table of passes is not taken for
+        // a verdict on the elements it never reads (issue #185): the columns stand in the model and the slab is over the beams.
+        static string ScopeIn(JsonObject checks) => checks["notes"]!.AsArray().Select(n => (string)n!).Single(n => n.Contains("Not measured yet"));
+        Assert.Contains("Lever arm z/d is read on concrete beams in bending only", ScopeIn(fail));
+        Assert.Contains("Not measured yet: slabs and columns", ScopeIn(pass));
+        Assert.Contains("A Pass covers the rows listed and nothing else", ScopeIn(pass));
+        var scope = pass["bestPracticeScope"]!.AsArray().Single()!.AsObject();
+        Assert.Equal("concrete.leverArm", (string)scope["key"]!);
+        Assert.Equal("Lever arm z/d", (string)scope["name"]!);
+        Assert.Equal("concrete beams in bending", (string)scope["measured"]!);
+        Assert.Equal("slabs and columns", (string)scope["notMeasured"]!);
+
+        // Asked by is the user's own text: a practice given none reports none, and Lapin fills in nothing.
+        Practice(1.0, null);
+        Assert.All(f.Session.Query("analysis.checks", [])!["bestPractices"]!.AsArray(), r => Assert.Null(r!["source"]));
     }
 
     /// <summary>Each checked bar's utilisation by the element it belongs to, as the checks report it.</summary>

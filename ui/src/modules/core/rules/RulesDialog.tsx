@@ -279,9 +279,9 @@ function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Sectio
 /**
  * The project's best practices (docs/plan-fem.md §12.12): the measures the checks report, each with the limit the practice keeps
  * and who asks for it. Advisory data: the checks report pass or fail and change nothing. Lapin's pack lists none, so this table
- * starts empty.
+ * starts empty. Asked by is the user's own text and starts empty too: no office, client or practice is named for them (issue #185).
  */
-function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
+export function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => boolean | Promise<boolean>; setProblem: (p: string | null) => void }) {
   const items = bestPracticeItems(values);
   // As the NDP editor: one edit at a time, since a rules update replaces the section whole, the lock lifting on the refreshed pack
   // or on a refusal.
@@ -313,7 +313,7 @@ function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { value
                   <td data-no-i18n>{m?.label ?? i.key}</td>
                   <td><Draft numeric className="num" value={String(i.limit)} disabled={readOnly || busy} style={{ width: 84 }}
                     testid={`rule-best-practice-limit-${i.key}`} onCommit={(t) => put(i.key, { limit: Number(t) })} /></td>
-                  <td><Draft value={i.source ?? ''} placeholder="Office rule" disabled={readOnly || busy} style={{ width: 180 }}
+                  <td><Draft value={i.source ?? ''} disabled={readOnly || busy} style={{ width: 180 }}
                     testid={`rule-best-practice-source-${i.key}`} onCommit={(t) => put(i.key, { source: t })} /></td>
                   <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
                 </tr>

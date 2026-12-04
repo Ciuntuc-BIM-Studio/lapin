@@ -56,6 +56,8 @@ public sealed class DesignRun
     /// <summary>The project's best practices as its rule pack lists them (§12.12), and each against the design as it stands.</summary>
     public IReadOnlyList<BestPracticeRuleSection.Rule> BestPracticeRules { get; private set; } = [];
     public IReadOnlyList<BestPracticeRuleSection.Result> BestPractices { get; private set; } = [];
+    /// <summary>What each listed practice reads and what it leaves out (§12.12), reported on every run.</summary>
+    public IReadOnlyList<BestPracticeRuleSection.Scope> BestPracticeScope { get; private set; } = [];
     public bool Ok { get; private set; }
     public double Ms { get; private set; }
 
@@ -127,6 +129,11 @@ public sealed class DesignRun
     {
         BestPracticeRules = BestPracticeRuleSection.Rules(m);
         if (BestPracticeRules.Count == 0) return;
+        BestPracticeScope = BestPracticeRuleSection.ScopeOf(BestPracticeRules);
+        // Said whatever came back, so that a table of passes is never taken for a verdict on the elements a practice leaves out
+        // (issue #185).
+        if (BestPracticeScope.Count > 0)
+            Notes.Add($"{string.Join(" ", BestPracticeScope.Select(s => s.Sentence))} A Pass covers the rows listed and nothing else.");
         // One result an element (a bar of several pieces reports its worst piece, as its checks do).
         var worst = _bestPracticeMeasures.GroupBy(x => (x.Key, x.ElementId)).Select(g => g.MaxBy(x => x.Value)!);
         BestPractices = BestPracticeRuleSection.Evaluate(BestPracticeRules, worst);
@@ -839,6 +846,10 @@ public sealed class DesignRun
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
         }).ToArray());
         o["bestPracticeRules"] = BestPracticeRules.Count;
+        o["bestPracticeScope"] = new JsonArray(BestPracticeScope.Select(x => (JsonNode)new JsonObject
+        {
+            ["key"] = x.Key, ["name"] = x.Name, ["measured"] = x.Measured, ["notMeasured"] = x.NotMeasured,
+        }).ToArray());
         o["bestPractices"] = new JsonArray(BestPractices.Select(x => (JsonNode)new JsonObject
         {
             ["key"] = x.Key, ["name"] = x.Label, ["source"] = x.Source, ["elementId"] = x.ElementId, ["elementName"] = x.ElementName,

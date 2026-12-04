@@ -7,8 +7,8 @@ import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
   filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
-  practiceText, practiceVerdict, practicesFor, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
-  type BestPracticeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
+  practiceText, practiceVerdict, practicesFor, practiceScopeLines, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
+  type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
 } from './checks';
 import { useAnalysis } from './hooks';
 
@@ -101,7 +101,7 @@ export function ChecksSection() {
           ) : <p className="muted small">No bar is checked here: steel, concrete and timber bars with a section and a material are.</p>}
           {shownSlabs.length > 0 && <Surfaces rows={shownSlabs} />}
           <MasonryWalls storey={storey} />
-          <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} />
+          <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} scope={checks.bestPracticeScope ?? []} />
           {checks.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
         </>
       )}
@@ -139,9 +139,10 @@ function Surfaces({ rows }: { rows: SurfaceRow[] }) {
 /**
  * The project's best practices (docs/plan-fem.md §12.12): the practices its rule pack lists, each beside the element it was read
  * from, pass or fail. Advisory only: they never change the design or the utilisation above, and a project that lists none sees
- * nothing here.
+ * nothing here. Under the table, whatever the rows say, what each practice reads and what it does not read yet (issue #185).
  */
-function BestPractices({ rules, rows, total }: { rules: number; rows: BestPracticeDto[]; total: number }) {
+export function BestPractices({ rules, rows, total, scope }: { rules: number; rows: BestPracticeDto[]; total: number; scope: BestPracticeScopeDto[] }) {
+  const scopeLines = practiceScopeLines(scope);
   if (rules === 0) return null;
   return (
     <div data-testid="checks-best-practices-block">
@@ -175,6 +176,12 @@ function BestPractices({ rules, rows, total }: { rules: number; rows: BestPracti
           </div>
         )}
       <p className="muted small">Advisory: a best practice is the project&apos;s own, not a norm&apos;s, and it changes neither the checks nor the reinforcement.</p>
+      {scopeLines.length > 0 && (
+        <div data-testid="checks-best-practice-scope">
+          {scopeLines.map((line) => <p key={line} className="muted small" data-no-i18n>{line}</p>)}
+          <p className="muted small">A Pass covers the rows listed and nothing else.</p>
+        </div>
+      )}
     </div>
   );
 }

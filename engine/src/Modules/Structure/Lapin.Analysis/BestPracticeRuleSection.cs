@@ -24,18 +24,31 @@ public sealed class BestPracticeRuleSection : IRuleSection
 
     /// <summary>
     /// A measure the checks can report and a best practice can read: its key (a project's pack names it), the name it shows,
-    /// its unit (none for a ratio), the bounds a limit may take, and what the run measures for it.
+    /// its unit (none for a ratio), the bounds a limit may take, what the run measures for it, and the elements it reads and
+    /// the ones it does not read yet — the last said on every run, so a Pass is never read as covering them (issue #185).
     /// </summary>
-    public sealed record Metric(string Key, string Name, string Unit, double Min, double Max, string Reads);
+    public sealed record Metric(string Key, string Name, string Unit, double Min, double Max, string Reads, string Measured, string NotMeasured);
 
     /// <summary>The measures a best practice may read today; a later clause adds one beside them, never in their place.</summary>
     public static readonly Metric[] Metrics =
     [
         new("concrete.leverArm", "Lever arm z/d", "", 0.5, 1.0,
-            "the largest z/d the bending design of a concrete bar gives over the design sets (the least reinforced section)"),
+            "the largest z/d the bending design of a concrete bar gives over the design sets (the least reinforced section)",
+            "concrete beams in bending", "slabs and columns"),
     ];
 
     public static Metric? MetricOf(string key) => Metrics.FirstOrDefault(m => m.Key == key);
+
+    /// <summary>What a listed practice reads and what it leaves out: the sentence the run's notes and the interface say.</summary>
+    public sealed record Scope(string Key, string Name, string Measured, string NotMeasured)
+    {
+        public string Sentence => $"{Name} is read on {Measured} only. Not measured yet: {NotMeasured}.";
+    }
+
+    /// <summary>Each listed practice's scope, once, in the pack's order.</summary>
+    public static List<Scope> ScopeOf(IReadOnlyList<Rule> rules) =>
+        rules.Select(r => MetricOf(r.Key)).OfType<Metric>().DistinctBy(m => m.Key)
+            .Select(m => new Scope(m.Key, m.Name, m.Measured, m.NotMeasured)).ToList();
 
     public JsonObject Default => new() { ["items"] = new JsonArray() };
 
@@ -106,7 +119,8 @@ public sealed class BestPracticeRuleSection : IRuleSection
 
     /// <summary>
     /// Each practice against each measure it reads: in the pack's order, then the elements' (the design run's), one result an
-    /// element. A practice the model gives no measure for reports nothing (the run's notes say so).
+    /// element. A practice the model gives no measure for reports nothing, while the run's notes still say what it does not
+    /// measure (<see cref="ScopeOf"/>).
     /// </summary>
     public static List<Result> Evaluate(IReadOnlyList<Rule> rules, IEnumerable<Measure> measures)
     {

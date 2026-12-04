@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
+  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -166,5 +166,14 @@ describe('the project best practices (docs/plan-fem.md §12.12)', () => {
     expect(practicesFor(rows, new Set(['beam-1', 'beam-2']))).toEqual(rows);
     expect(practicesFor(rows, new Set(['beam-1']))).toEqual([rows[0]]);
     expect(practicesFor(rows, new Set())).toEqual([]);
+  });
+});
+
+describe('the line under the practice table on what it does not measure (issue #185)', () => {
+  it('names what each listed practice reads and what it leaves out, whatever its rows say', () => {
+    expect(practiceScopeLines(undefined)).toEqual([]);
+    expect(practiceScopeLines([
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', measured: 'concrete beams in bending', notMeasured: 'slabs and columns' },
+    ])).toEqual(['Lever arm z/d is read on concrete beams in bending only. Not measured yet: slabs and columns.']);
   });
 });
