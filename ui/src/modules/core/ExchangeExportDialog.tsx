@@ -60,6 +60,8 @@ export function ExchangeExportDialog() {
   const [spaceBrep, setSpaceBrep] = useState(false);
   const [roofSlopes, setRoofSlopes] = useState(false);
   const [floorBody, setFloorBody] = useState(false);
+  // Issue #188: the plain body out to the outer faces of the floor's edge beams.
+  const [floorEdgeBeams, setFloorEdgeBeams] = useState(false);
   // Pset_…Common.LoadBearing also where only the rule says it (docs/plan-structural-usage.md): off, written where the Structural tick or a Pset value says it.
   const [derivedLoadBearing, setDerivedLoadBearing] = useState(false);
   // Studio solids known exactly as IfcAdvancedBrep (docs/plan-studio-freeform.md §9): off, every body is written as its facets, as before.
@@ -100,7 +102,7 @@ export function ExchangeExportDialog() {
       } catch (e) {
         notify(e instanceof Error ? e.message : String(e));
       }
-    } else if (format === 'ifc') await exportFile('project.exportIfc', { ...common, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
+    } else if (format === 'ifc') await exportFile('project.exportIfc', { ...common, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true, ...(floorEdgeBeams ? { floorBodyEdgeBeams: true } : {}) } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
     else if (format === 'step') {
       const { phase: _phase, voids: _voids, ...chosen } = common as Record<string, unknown>;
       await exportFile('project.exportStep', { ...chosen, entourage: true }, `${projectTitle(path)}.step`, 'step');
@@ -193,6 +195,12 @@ export function ExchangeExportDialog() {
                   <>
                     <dt title="A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own">Floors of parts</dt>
                     <dd><label><input type="checkbox" data-testid="export-floor-body" style={{ width: 'auto', marginRight: 6 }} checked={floorBody} onChange={(e) => setFloorBody(e.target.checked)} /> also a plain body: the outline extruded by the floor's depth</label></dd>
+                    {floorBody && (
+                      <>
+                        <dt title="The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are">Edge beams</dt>
+                        <dd><label><input type="checkbox" data-testid="export-floor-edge-beams" style={{ width: 'auto', marginRight: 6 }} checked={floorEdgeBeams} onChange={(e) => setFloorEdgeBeams(e.target.checked)} /> the plain body covers the floor's edge beams (it overlaps them)</label></dd>
+                      </>
+                    )}
                   </>
                 )}
                 <dt title="Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before">Exact surfaces</dt>

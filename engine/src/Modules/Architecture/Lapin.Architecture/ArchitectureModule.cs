@@ -491,7 +491,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var given = NewTypeArgs.Read(a, IfcClass.SlabType);
             var type = Slabs.CreateType(ctx, (string?)a["name"], LayerSets.Parse(a["layers"], "A floor type"));
             if (a["beamBlock"] is JsonObject bb) BeamBlock.Set(ctx, type, BeamBlockSpec.From(bb));
-            return NewTypeArgs.Made(ctx, type, given);
+            // `predefinedType` (issue #187): what its floors are in IFC, FLOOR by default (Slabs.Kinds).
+            if ((string?)a["predefinedType"] is { Length: > 0 } kind) Slabs.SetTypeKind(ctx, ctx.Model.Get(type.Id)!, kind);
+            return NewTypeArgs.Made(ctx, ctx.Model.Get(type.Id)!, given);
         });
 
         r.Command("updateSlabType", "Change floor type", (ctx, a) =>
@@ -499,6 +501,22 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var type = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.SlabType);
             Slabs.UpdateType(ctx, type, (string?)a["name"], a["layers"] is null ? null : LayerSets.Parse(a["layers"], "A floor type"));
             if (a.ContainsKey("beamBlock")) BeamBlock.Set(ctx, ctx.Model.Get(type.Id)!, a["beamBlock"] is JsonObject bb ? BeamBlockSpec.From(bb) : null);
+            if ((string?)a["predefinedType"] is { Length: > 0 } kind) Slabs.SetTypeKind(ctx, ctx.Model.Get(type.Id)!, kind);
+            return null;
+        });
+
+        // What floors are in IFC (issue #187, decision 1126): {ids (floor types or floors), kind: FLOOR | BASESLAB | ROOF | LANDING;
+        // on a floor, none: its type's again}. A type's floors that do not say their own follow it.
+        r.Command("setSlabKind", "Floor use in IFC", (ctx, a) =>
+        {
+            var kind = (string?)a["kind"] is { Length: > 0 } k ? Slabs.CheckKind(k) : null;
+            foreach (var id in Ids(a))
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException("No such floor or floor type.");
+                if (e.Class == IfcClass.SlabType) Slabs.SetTypeKind(ctx, e, kind ?? "FLOOR");
+                else if (e.Class == IfcClass.Slab) Slabs.SetKind(ctx, e, kind);
+                else throw new CommandException("Only a floor or a floor type says what it is in IFC.");
+            }
             return null;
         });
 
@@ -767,7 +785,11 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setSlabType", "Change type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["typeId"], IfcClass.SlabType);
-            foreach (var id in Ids(a)) Slabs.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Slab), type);
+            foreach (var id in Ids(a))
+            {
+                Slabs.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Slab), type);
+                Slabs.FollowTypeKind(ctx, id);
+            }
             return null;
         });
 

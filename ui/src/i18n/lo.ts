@@ -8515,6 +8515,16 @@ export const LO: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "ໂຄງການຍັງບໍ່ມີຫຍັງເທິງເຊີບເວີ, ແລະ ການອອກອ້າງເຖິງ commit: ບັນທຶກໂຄງການໄປເຊີບເວີໜຶ່ງຄັ້ງກ່ອນ.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "ພື້ນທີ່ເຮັດຈາກຊິ້ນສ່ວນ",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "ໃນ IFC",
+  "Floor (FLOOR)": "ພື້ນ (FLOOR)",
+  "Ground floor slab (BASESLAB)": "ພື້ນເທິງດິນ (BASESLAB)",
+  "Roof slab (ROOF)": "ແຜ່ນພື້ນຫຼັງຄາ (ROOF)",
+  "Landing (LANDING)": "ຊານພັກ (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "ພື້ນແມ່ນຫຍັງໃນ IFC: PredefinedType ຂອງ IfcSlab ແລະ IfcSlabType. ພື້ນເທິງດິນຂຽນເປັນ BASESLAB ເຊິ່ງໂປຣແກຣມຢ່າງ CYPECAD MEP ຖືວ່າເປັນແຜ່ນພື້ນເທິງດິນ",
+  "Edge beams": "ຄານຂອບ",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "ຮູບຊົງແບບງ່າຍຍື່ນໄປເຖິງໜ້າດ້ານນອກຂອງຄານຕາມຂອບພື້ນ (ຄານຂອບອ້ອມພື້ນຄານ ແລະ ບລັອກ) ສຳລັບໂປຣແກຣມອ່ານ IFC ຢ່າງ CYPECAD MEP ທີ່ອ່ານພື້ນຈາກຮູບຊົງແບບງ່າຍເທົ່ານັ້ນ. ຮູບຊົງຈຶ່ງຊ້ອນທັບຄານເຫຼົ່ານັ້ນໃນໄຟລ໌; ສ່ວນປະກອບຂອງພື້ນ, ຄານ ແລະ ປະລິມານທັງໝົດຍັງຄືເກົ່າ",
+  "the plain body covers the floor's edge beams (it overlaps them)": "ຮູບຊົງແບບງ່າຍປົກຄຸມຄານຂອບຂອງພື້ນ (ຊ້ອນທັບພວກມັນ)",
   "also a plain body: the outline extruded by the floor's depth": "ແລະ ເປັນກ້ອນທຳມະດາ: ເສັ້ນຂອບດຶງຂຶ້ນຕາມຄວາມໜາຂອງພື້ນ",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "ພື້ນທີ່ເຮັດຈາກຊິ້ນສ່ວນ (ຄານ ແລະ ບລັອກ, ໄມ້, CLT) ຈະມີກ້ອນທຳມະດາຂອງຕົນເອງເພີ່ມ, ເສັ້ນຂອບດຶງຂຶ້ນຕາມຄວາມໜາ, ຄຽງຂ້າງຊິ້ນສ່ວນ, ສຳລັບໂຕອ່ານ IFC ເຊັ່ນ CYPECAD MEP ທີ່ຂ້າມພື້ນທີ່ບໍ່ມີກ້ອນຂອງຕົນເອງ",
   "Top flange width": "ຄວາມກວ້າງປີກເທິງ",

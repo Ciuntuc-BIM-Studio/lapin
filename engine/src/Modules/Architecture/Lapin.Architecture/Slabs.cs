@@ -124,6 +124,67 @@ public static class Slabs
         return Polygon2.EnsureCcw(clean).ToList();
     }
 
+    /// <summary>
+    /// What a floor is in IFC's terms (issue #187, decision 1126): IfcSlabTypeEnum's values that a floor type and a floor may say,
+    /// written as the PredefinedType of IfcSlab and IfcSlabType and read back. FLOOR (the default) a floor, BASESLAB a ground floor
+    /// slab (CYPECAD MEP proposes it as one; the thermal check takes it as a floor on the ground), ROOF a roof slab, LANDING a landing.
+    /// </summary>
+    public static readonly string[] Kinds = ["FLOOR", "BASESLAB", "ROOF", "LANDING"];
+
+    /// <summary>A floor's attribute (true): its kind is its own, not its type's; a floor without it follows its type's kind.</summary>
+    public const string OwnKindKey = "ownKind";
+
+    /// <summary>A kind given to a command, upper case; refused when IFC's floors do not have it.</summary>
+    public static string CheckKind(string? kind)
+    {
+        var k = (kind ?? "").Trim().ToUpperInvariant();
+        return Kinds.Contains(k) ? k : throw new CommandException($"A floor is one of {string.Join(", ", Kinds)}; \u201e{kind}\u201d is none of them.");
+    }
+
+    /// <summary>The kind a type gives its floors: its own when it is one of <see cref="Kinds"/>, else FLOOR.</summary>
+    public static string KindOf(Entity? type) => type?.PredefinedType is { } p && Kinds.Contains(p) ? p : "FLOOR";
+
+    /// <summary>A floor type's kind, and every floor of the type that does not say its own (<see cref="OwnKindKey"/>) with it.</summary>
+    public static void SetTypeKind(IEdit edit, Entity type, string kind)
+    {
+        kind = CheckKind(kind);
+        if (type.PredefinedType != kind) edit.Replace(type.With(predefinedType: kind));
+        foreach (var slab in edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(s => s.Class == IfcClass.Slab).ToList())
+            FollowKind(edit, slab, kind);
+    }
+
+    /// <summary>A floor's own kind (null: its type's again).</summary>
+    public static void SetKind(IEdit edit, Entity slab, string? kind)
+    {
+        var attrs = slab.CloneAttrs();
+        string pre;
+        if (kind == null)
+        {
+            attrs.Remove(OwnKindKey);
+            pre = KindOf(edit.Model.RelatingOf(slab.Id, IfcClass.RelDefinesByType));
+        }
+        else
+        {
+            attrs[OwnKindKey] = true;
+            pre = CheckKind(kind);
+        }
+        edit.Replace(slab.With(attrs: attrs, predefinedType: pre));
+    }
+
+    /// <summary>A floor that does not say its own kind takes <paramref name="kind"/> (its type's).</summary>
+    static void FollowKind(IEdit edit, Entity slab, string kind)
+    {
+        if (slab.Bool(OwnKindKey) || slab.PredefinedType == kind) return;
+        edit.Replace(slab.With(predefinedType: kind));
+    }
+
+    /// <summary>A floor given another type by the user (Change type): its kind follows the type's unless it says its own.</summary>
+    public static void FollowTypeKind(IEdit edit, string slabId)
+    {
+        if (edit.Model.Get(slabId) is not { } now) return;
+        FollowKind(edit, now, KindOf(edit.Model.RelatingOf(now.Id, IfcClass.RelDefinesByType)));
+    }
+
     public static Entity EnsureDefaultType(IEdit edit) =>
         edit.Model.OfClass(IfcClass.SlabType).FirstOrDefault() ?? CreateType(edit, null, DefaultLayers);
 
@@ -168,7 +229,7 @@ public static class Slabs
         type ??= EnsureDefaultType(edit);
         var attrs = new JsonObject { ["offset"] = offset };
         SetOutline(attrs, pts, arcs);
-        var slab = new Entity(edit.NewId(), IfcClass.Slab, type.Name, attrs, "FLOOR");
+        var slab = new Entity(edit.NewId(), IfcClass.Slab, type.Name, attrs, KindOf(type));
         edit.Add(slab);
         Spatial.Contain(edit, storeyId, slab.Id);
         SetType(edit, slab, type);

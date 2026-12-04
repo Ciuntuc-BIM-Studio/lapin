@@ -8454,6 +8454,16 @@ export const ZH: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "项目在服务器上还没有任何内容，而发布需要指向一个提交：请先将项目保存到服务器一次。",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "分件楼板",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "IFC 中",
+  "Floor (FLOOR)": "楼板 (FLOOR)",
+  "Ground floor slab (BASESLAB)": "地面底板 (BASESLAB)",
+  "Roof slab (ROOF)": "屋面板 (ROOF)",
+  "Landing (LANDING)": "休息平台 (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "楼板在 IFC 中是什么：IfcSlab 与 IfcSlabType 的 PredefinedType。地面底板写为 BASESLAB，CYPECAD MEP 等程序会将其视为地面上的板",
+  "Edge beams": "边梁",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "简单形体延伸到楼板边缘沿线梁的外侧面（梁块楼板四周的边梁），供 CYPECAD MEP 等只按简单形体读取楼板的 IFC 阅读器使用。此时形体在文件中与这些梁重叠；楼板的部件、梁和所有工程量保持不变",
+  "the plain body covers the floor's edge beams (it overlaps them)": "简单形体覆盖楼板的边梁（与其重叠）",
   "also a plain body: the outline extruded by the floor's depth": "同时生成一个简单实体：轮廓按楼板厚度拉伸",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "由构件组成的楼板(梁与砌块、木材、CLT)除构件外，还会另有一个简单实体，其轮廓按厚度拉伸，供 CYPECAD MEP 等会跳过无自身实体楼板的 IFC 读取器使用",
   "Top flange width": "上翼缘宽度",

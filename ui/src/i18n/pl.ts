@@ -8462,6 +8462,16 @@ export const PL: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Projekt nie ma jeszcze nic na serwerze, a wydanie wskazuje commit: najpierw zapisz projekt raz na serwerze.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Stropy z elementów",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "W IFC",
+  "Floor (FLOOR)": "Strop (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Płyta na gruncie (BASESLAB)",
+  "Roof slab (ROOF)": "Płyta dachowa (ROOF)",
+  "Landing (LANDING)": "Spocznik (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Czym są stropy w IFC: PredefinedType IfcSlab i IfcSlabType. Płyta na gruncie jest zapisywana jako BASESLAB, którą programy takie jak CYPECAD MEP traktują jako płytę na gruncie",
+  "Edge beams": "Belki obrzeżne",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Prosta bryła sięga do zewnętrznych lic belek wzdłuż krawędzi stropu (belek obrzeżnych wokół stropu belkowo-pustakowego), dla czytników IFC takich jak CYPECAD MEP, które biorą strop tylko po jego prostej bryle. Bryła nachodzi wtedy w pliku na te belki; elementy stropu, belki i wszystkie ilości pozostają bez zmian",
+  "the plain body covers the floor's edge beams (it overlaps them)": "prosta bryła obejmuje belki obrzeżne stropu (nachodzi na nie)",
   "also a plain body: the outline extruded by the floor's depth": "także jako prosta bryła: obrys wyciągnięty o grubość stropu",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Strop złożony z elementów (belki i pustaki, drewno, CLT) dostaje także własną prostą bryłę, jego obrys wyciągnięty o grubość, obok jego elementów, dla czytników IFC takich jak CYPECAD MEP, które pomijają strop bez własnej bryły",
   "Top flange width": "Szerokość stopki górnej",

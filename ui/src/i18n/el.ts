@@ -14525,6 +14525,16 @@ export const EL: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Το έργο δεν έχει ακόμη τίποτα στον διακομιστή, και μια έκδοση ονομάζει ένα commit: αποθηκεύστε πρώτα το έργο μία φορά στον διακομιστή.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Πλάκες από στοιχεία",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "Σε IFC",
+  "Floor (FLOOR)": "Πλάκα ορόφου (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Πλάκα επί εδάφους (BASESLAB)",
+  "Roof slab (ROOF)": "Πλάκα στέγης (ROOF)",
+  "Landing (LANDING)": "Πλατύσκαλο (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Τι είναι οι πλάκες σε IFC: το PredefinedType των IfcSlab και IfcSlabType. Μια πλάκα επί εδάφους γράφεται BASESLAB, την οποία προγράμματα όπως το CYPECAD MEP θεωρούν πλάκα πάνω στο έδαφος",
+  "Edge beams": "Περιμετρικές δοκοί",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Το απλό σώμα φτάνει έως τις εξωτερικές όψεις των δοκών κατά μήκος των άκρων της πλάκας (περιμετρικές δοκοί γύρω από πλάκα με δοκίδες και πλινθοσώματα), για αναγνώστες IFC όπως το CYPECAD MEP που παίρνουν την πλάκα μόνο από το απλό σώμα της. Το σώμα τότε επικαλύπτει αυτές τις δοκούς στο αρχείο· τα μέρη της πλάκας, οι δοκοί και όλες οι ποσότητες μένουν ως έχουν",
+  "the plain body covers the floor's edge beams (it overlaps them)": "το απλό σώμα καλύπτει τις περιμετρικές δοκούς της πλάκας (τις επικαλύπτει)",
   "also a plain body: the outline extruded by the floor's depth": "και ως απλό σώμα: το περίγραμμα εξωθημένο κατά το πάχος της πλάκας",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Μια πλάκα από στοιχεία (δοκίδες και στοιχεία πλήρωσης, ξύλο, CLT) παίρνει επιπλέον ένα απλό σώμα δικό της, το περίγραμμά της εξωθημένο κατά το πάχος της, δίπλα στα στοιχεία της, για αναγνώστες IFC όπως το CYPECAD MEP που προσπερνούν μια πλάκα χωρίς δικό της σώμα",
   "Top flange width": "Πλάτος άνω πέλματος",

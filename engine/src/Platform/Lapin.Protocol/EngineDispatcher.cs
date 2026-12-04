@@ -1365,7 +1365,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     // `mirroredSameType` (issue #141): a door or window flipped on one axis keeps its type, its hand in its own OperationType.
                     p["mirroredSameType"] is JsonValue mtv && mtv.TryGetValue<bool>(out var sameType) && sameType,
                     // `lintelBeams` (issue #150): lintels IfcBeam LINTEL of their own in either detail, with their quantities and a type.
-                    p["lintelBeams"] is JsonValue lbv && lbv.TryGetValue<bool>(out var lintelBeams) && lintelBeams);
+                    p["lintelBeams"] is JsonValue lbv && lbv.TryGetValue<bool>(out var lintelBeams) && lintelBeams,
+                    // `floorBodyEdgeBeams` (issue #188): with `floorBody`, the plain body out to the outer faces of the beams along the floor's edges.
+                    p["floorBodyEdgeBeams"] is JsonValue fev && fev.TryGetValue<bool>(out var edgeBeams) && edgeBeams);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);

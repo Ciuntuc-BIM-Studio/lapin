@@ -8423,6 +8423,16 @@ export const IT: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Il progetto non ha ancora nulla sul server, e un’emissione nomina un commit: salva prima il progetto una volta sul server.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Solai a elementi",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "In IFC",
+  "Floor (FLOOR)": "Solaio (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Platea a terra (BASESLAB)",
+  "Roof slab (ROOF)": "Soletta di copertura (ROOF)",
+  "Landing (LANDING)": "Pianerottolo (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Che cosa sono i solai in IFC: il PredefinedType di IfcSlab e IfcSlabType. Una platea a terra si scrive BASESLAB, che programmi come CYPECAD MEP prendono come soletta sul terreno",
+  "Edge beams": "Travi di bordo",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Il corpo semplice arriva fino alle facce esterne delle travi lungo i bordi del solaio (le travi di bordo attorno a un solaio a travetti e pignatte), per i lettori IFC come CYPECAD MEP che prendono il solaio solo dal suo corpo semplice. Il corpo si sovrappone allora a quelle travi nel file; gli elementi del solaio, le travi e tutte le quantità restano come sono",
+  "the plain body covers the floor's edge beams (it overlaps them)": "il corpo semplice copre le travi di bordo del solaio (si sovrappone a esse)",
   "also a plain body: the outline extruded by the floor's depth": "anche un corpo semplice: il contorno estruso per lo spessore del solaio",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Un solaio fatto di elementi (travetti e pignatte, legno, CLT) riceve anche un corpo semplice proprio, il suo contorno estruso per lo spessore, accanto ai suoi elementi, per i lettori IFC come CYPECAD MEP che saltano un solaio senza corpo proprio",
   "Top flange width": "Larghezza dell'ala superiore",

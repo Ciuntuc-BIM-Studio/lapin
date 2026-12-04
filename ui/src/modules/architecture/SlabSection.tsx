@@ -8,6 +8,8 @@ import { lengthText } from '../../engine/unitsStore';
 import { sameKind } from '../../shell/params';
 import { beamBlockOf, spanEdges } from './beamBlock';
 import { openTypeDialog } from '../../shell/typeToEdit';
+import { t } from '../../i18n';
+import { SLAB_KINDS, SLAB_KIND_TIP, slabKindLabel, slabKindOf } from './slabKind';
 
 export function SlabSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -19,6 +21,8 @@ export function SlabSection({ node }: { node: NodeDto }) {
   const contour = (node.props.contour as [number, number][] | undefined) ?? [];
   const span = typeof node.props.spanAngle === 'number' ? node.props.spanAngle : null;
   const edges = spanEdges(contour);
+  // Issue #187: its own kind in IFC, or its type's.
+  const ownKind = node.props.ownKind === true ? slabKindOf(node.props.predefinedType) : '';
   return (
     <div className="layers">
       <label className="type-pick">
@@ -38,6 +42,14 @@ export function SlabSection({ node }: { node: NodeDto }) {
           <tr className="total"><td>Total</td><td className="num">{lengthText(layers.reduce((s, l) => s + l.thickness, 0))}</td></tr>
         </tbody>
       </table>
+      <label className="field-line" data-field="ifcKind" title={SLAB_KIND_TIP}>
+        <span className="eyebrow">In IFC</span>
+        <select value={ownKind} disabled={!node.editable} data-testid="floor-ifc-kind"
+          onChange={(e) => void execute('architecture.setSlabKind', { ids: sameKind(node), ...(e.target.value ? { kind: e.target.value } : {}) })}>
+          <option value="">{`${t("The type's")}: ${t(slabKindLabel(slabKindOf(type?.props.predefinedType)))}`}</option>
+          {SLAB_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+      </label>
       {bb && (
         <label className="field-line" data-field="span" title="The joists' way in this floor: the type's, or across the edge they bear on">
           <span className="eyebrow">Span direction</span>

@@ -2708,6 +2708,35 @@ export const scenes = [
     },
   },
   {
+    // What a floor is in IFC (issue #187, decision 1126): In IFC in Floor types, a ground floor slab BASESLAB; and the IFC export's
+    // second tick under Floors of parts, the plain body over the floor's edge beams (issue #188, decision 1127).
+    id: 'floor-ifc-kind',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      await t.tool('architecture.slabTypes');
+      await t.wait(600);
+      const dialog = t.page.locator('.dialog');
+      const kind = dialog.locator('[data-testid=slab-type-ifc-kind]');
+      await kind.waitFor({ timeout: 15000 });
+      t.expect(await kind.inputValue() === 'FLOOR', 'a floor type is a floor in IFC unless it says otherwise');
+      await kind.selectOption('BASESLAB');
+      await t.shot('floor-type-ifc-kind', { of: '.dialog', pad: 0 });
+      await dialog.locator('header [title="Close"]').click();
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.getByRole('menuitem', { name: 'Export IFC, Fragments or BOS…' }).click();
+      const ifc = t.page.locator('[aria-label="Export IFC, Fragments or BOS"]');
+      await ifc.locator('[data-discipline]').first().waitFor({ timeout: 20_000 });
+      t.expect(await ifc.locator('[data-testid=export-floor-edge-beams]').count() === 0, 'the edge beams tick waits for Floors of parts');
+      await ifc.locator('[data-testid=export-floor-body]').check();
+      t.expect(!(await ifc.locator('[data-testid=export-floor-edge-beams]').isChecked()), 'the plain body covers no edge beams unless asked');
+      const written = await t.call('project.exportIfc', { floorBody: true, floorBodyEdgeBeams: true });
+      t.expect(typeof written?.data === 'string', 'the IFC export takes the edge beams option');
+      await ifc.getByRole('button', { name: 'Cancel' }).click();
+    },
+  },
+  {
     // A beam-and-block floor type (report #134): the kind, its fields, the engine's plan and section of a sample floor.
     id: 'beam-block-type',
     touches: ['architecture'],

@@ -8420,6 +8420,16 @@ export const DE: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Das Projekt hat noch nichts auf dem Server, und eine Ausgabe nennt einen Commit: Speichern Sie das Projekt zuerst einmal auf dem Server.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Decken aus Bauteilen",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "In IFC",
+  "Floor (FLOOR)": "Decke (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Bodenplatte (BASESLAB)",
+  "Roof slab (ROOF)": "Dachplatte (ROOF)",
+  "Landing (LANDING)": "Podest (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Was die Decken in IFC sind: der PredefinedType von IfcSlab und IfcSlabType. Eine Bodenplatte wird als BASESLAB geschrieben, die Programme wie CYPECAD MEP als Platte auf dem Erdreich nehmen",
+  "Edge beams": "Randbalken",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Der einfache Körper reicht bis zu den Außenflächen der Balken an den Deckenrändern (Randbalken um eine Balken-Füllkörper-Decke), für IFC-Leser wie CYPECAD MEP, die die Decke nur an ihrem einfachen Körper erkennen. Der Körper überlappt dann diese Balken in der Datei; die Teile der Decke, die Balken und alle Mengen bleiben, wie sie sind",
+  "the plain body covers the floor's edge beams (it overlaps them)": "der einfache Körper deckt die Randbalken der Decke ab (er überlappt sie)",
   "also a plain body: the outline extruded by the floor's depth": "auch als einfacher Körper: der Umriss, um die Deckendicke extrudiert",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Eine Decke aus Bauteilen (Träger und Füllsteine, Holz, CLT) erhält zusätzlich einen eigenen einfachen Körper, ihren Umriss um ihre Dicke extrudiert, neben ihren Teilen, für IFC-Leser wie CYPECAD MEP, die eine Decke ohne eigenen Körper überspringen",
   "Top flange width": "Obergurtbreite",

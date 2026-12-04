@@ -27,6 +27,7 @@ import { TypeMarkField } from '../core/MarkField';
 import { TypeParamsBlock, useNewTypeDraft } from '../../shell/TypeParamsBlock';
 import { TypeStructuralField } from '../core/StructuralSection';
 import { typeToEdit } from '../../shell/typeToEdit';
+import { SLAB_KINDS, SLAB_KIND_TIP, slabKindOf } from './slabKind';
 
 /** A layer as the editor holds it: the thickness in metres; its priority (null: its material's, else 50 for the core and 0 for the rest) and category (null: its material's). */
 /** `graphics`: the layer's own graphics (decision 758), kept as they are when the type is saved again. */
@@ -50,6 +51,8 @@ export function SlabTypesDialog() {
   const [rows, setRows] = useState<Row[]>(k0?.rows ?? blank());
   // Report #134: a layered floor, or one of beam and block (its core the structure).
   const [beamBlock, setBeamBlock] = useState<BeamBlockSpec | null>(() => beamBlockOf(k0?.editing ? model.nodes.get(k0.editing)?.props.beamBlock : types[0] ? types[0].props.beamBlock : null));
+  // Issue #187: what the type's floors are in IFC (IfcSlabTypeEnum), a ground slab BASESLAB.
+  const [kind, setKind] = useState<string>(() => slabKindOf((k0?.editing ? model.nodes.get(k0.editing) : types[0])?.props.predefinedType));
   // A new type's mark and parameters (issues #146, #147), sent with it by Create type.
   const draft = useNewTypeDraft();
   const restoredFor = useRef<string | null | undefined>(k0 ? k0.editing : undefined);
@@ -62,8 +65,9 @@ export function SlabTypesDialog() {
     restoredFor.current = undefined;
     const model = modelRef.current;
     const t = editing ? model.nodes.get(editing) : undefined;
-    if (!t) { setName(''); setRows(blank()); setBeamBlock(null); return; }
+    if (!t) { setName(''); setRows(blank()); setBeamBlock(null); setKind('FLOOR'); return; }
     setName(t.name);
+    setKind(slabKindOf(t.props.predefinedType));
     setBeamBlock(beamBlockOf(t.props.beamBlock));
     setRows(typeLayers(model, t.id).map((l) => ({ material: materialName(model, l.material), thickness: l.thickness, core: l.core === true, note: l.note ?? '',
       priority: typeof l.priority === 'number' ? l.priority : null, category: flagsOf(l).category, graphics: graphicsOf(l.graphics) })));
@@ -78,9 +82,9 @@ export function SlabTypesDialog() {
   const layers = shown.map((r) => ({ material: r.material.trim(), thickness: r.thickness, core: r.core, ...(r.note?.trim() ? { note: r.note.trim() } : {}),
     ...(r.priority != null ? { priority: r.priority } : {}), ...flagsJson({ category: r.category ?? null, down: false, up: false }, false), ...(r.graphics ? { graphics: r.graphics } : {}) }));
   const save = async () => {
-    if (editing) await execute('architecture.updateSlabType', { id: editing, name, layers, beamBlock });
+    if (editing) await execute('architecture.updateSlabType', { id: editing, name, layers, beamBlock, predefinedType: kind });
     else {
-      const r = await execute('architecture.createSlabType', { name, layers, ...(beamBlock ? { beamBlock } : {}), ...draft.args() }) as { id?: string } | null;
+      const r = await execute('architecture.createSlabType', { name, layers, ...(beamBlock ? { beamBlock } : {}), ...(kind !== 'FLOOR' ? { predefinedType: kind } : {}), ...draft.args() }) as { id?: string } | null;
       if (r?.id) { draft.reset(); setEditing(r.id); useUi.setState({ slabTypeId: r.id }); }
     }
   };
@@ -111,6 +115,11 @@ export function SlabTypesDialog() {
               <select value={beamBlock ? 'beamBlock' : 'layered'} data-testid="slab-type-kind" onChange={(e) => setBeamBlock(e.target.value === 'beamBlock' ? (beamBlock ?? BEAM_BLOCK_DEFAULT) : null)}>
                 <option value="layered">Layered</option>
                 <option value="beamBlock">Beam and block</option>
+              </select>
+            </label>
+            <label className="field-line" title={SLAB_KIND_TIP}><span className="eyebrow">In IFC</span>
+              <select value={kind} data-testid="slab-type-ifc-kind" onChange={(e) => setKind(e.target.value)}>
+                {SLAB_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </label>
             {beamBlock && <BeamBlockFields spec={beamBlock} onChange={setBeamBlock} onImported={(names) => { const n = ofClass(useSession.getState(), 'IfcSlabType').find((x) => x.name === names[0]); if (n) setEditing(n.id); }} />}

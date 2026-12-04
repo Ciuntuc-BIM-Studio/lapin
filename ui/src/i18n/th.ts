@@ -14562,6 +14562,16 @@ export const TH: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "โครงการยังไม่มีสิ่งใดบนเซิร์ฟเวอร์ และการออกต้องอ้างถึง commit: บันทึกโครงการไปยังเซิร์ฟเวอร์หนึ่งครั้งก่อน.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "พื้นที่ประกอบจากชิ้นส่วน",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "ใน IFC",
+  "Floor (FLOOR)": "พื้น (FLOOR)",
+  "Ground floor slab (BASESLAB)": "พื้นบนดิน (BASESLAB)",
+  "Roof slab (ROOF)": "แผ่นพื้นหลังคา (ROOF)",
+  "Landing (LANDING)": "ชานพัก (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "พื้นเป็นอะไรใน IFC: PredefinedType ของ IfcSlab และ IfcSlabType พื้นบนดินเขียนเป็น BASESLAB ซึ่งโปรแกรมอย่าง CYPECAD MEP ถือว่าเป็นแผ่นพื้นบนดิน",
+  "Edge beams": "คานขอบ",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "รูปทรงอย่างง่ายยื่นไปถึงผิวด้านนอกของคานตามขอบพื้น (คานขอบรอบพื้นคานและบล็อก) สำหรับโปรแกรมอ่าน IFC อย่าง CYPECAD MEP ที่อ่านพื้นจากรูปทรงอย่างง่ายเท่านั้น รูปทรงจึงซ้อนทับคานเหล่านั้นในไฟล์ ส่วนประกอบของพื้น คาน และปริมาณทั้งหมดยังคงเดิม",
+  "the plain body covers the floor's edge beams (it overlaps them)": "รูปทรงอย่างง่ายคลุมคานขอบของพื้น (ซ้อนทับคานเหล่านั้น)",
   "also a plain body: the outline extruded by the floor's depth": "และเป็นรูปทรงเรียบง่ายด้วย: เส้นขอบที่ดันขึ้นตามความหนาของพื้น",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "พื้นที่ประกอบจากชิ้นส่วน (คานและบล็อก ไม้ CLT) จะได้รูปทรงเรียบง่ายของตัวเองเพิ่มด้วย โดยดันเส้นขอบขึ้นตามความหนา ไว้ข้างชิ้นส่วน สำหรับโปรแกรมอ่าน IFC เช่น CYPECAD MEP ที่ข้ามพื้นที่ไม่มีรูปทรงของตัวเอง",
   "Top flange width": "ความกว้างปีกบน",

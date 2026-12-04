@@ -892,7 +892,16 @@ public sealed class ForeignElements : IIfcRecognizer
         }
         var offset = Math.Round(prism.TopZ - storey.Num("elevation"), 6);
         var type = SlabType(edit, e, thickness, ctx);
-        var slab = new Entity(e.GlobalId, IfcClass.Slab, e.Name ?? type.Name, new JsonObject { ["contour"] = Slabs.ContourJson(contour), ["offset"] = offset }, e.PredefinedType is "ROOF" or "LANDING" or "BASESLAB" ? e.PredefinedType : "FLOOR");
+        var kind = e.PredefinedType is "ROOF" or "LANDING" or "BASESLAB" ? e.PredefinedType : "FLOOR";
+        // Its kind kept (issue #187): a type made here says it; a floor of a type that says another says its own.
+        if (ctx.CreatedTypes.Contains(type.Id) && Slabs.KindOf(type) != kind && !edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Any())
+        {
+            Slabs.SetTypeKind(edit, type, kind);
+            type = edit.Model.Get(type.Id)!;
+        }
+        var floorAttrs = new JsonObject { ["contour"] = Slabs.ContourJson(contour), ["offset"] = offset };
+        if (Slabs.KindOf(type) != kind) floorAttrs[Slabs.OwnKindKey] = true;
+        var slab = new Entity(e.GlobalId, IfcClass.Slab, e.Name ?? type.Name, floorAttrs, kind);
         edit.Add(slab);
         Spatial.Contain(edit, storey.Id, slab.Id);
         Slabs.SetType(edit, slab, type);

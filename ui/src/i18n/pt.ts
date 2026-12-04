@@ -8460,6 +8460,16 @@ export const PT: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "O projeto ainda não tem nada no servidor, e uma emissão nomeia um commit: salve primeiro o projeto uma vez no servidor.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Lajes de peças",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "Em IFC",
+  "Floor (FLOOR)": "Laje (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Laje térrea (BASESLAB)",
+  "Roof slab (ROOF)": "Laje de cobertura (ROOF)",
+  "Landing (LANDING)": "Patamar (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "O que as lajes são em IFC: o PredefinedType de IfcSlab e IfcSlabType. Uma laje térrea é escrita BASESLAB, que programas como o CYPECAD MEP tomam como laje sobre o terreno",
+  "Edge beams": "Vigas de bordo",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "O corpo simples chega às faces exteriores das vigas ao longo das bordas da laje (as vigas de bordo à volta de uma laje de vigotas e blocos), para leitores IFC como o CYPECAD MEP que tomam a laje apenas pelo seu corpo simples. O corpo sobrepõe-se então a essas vigas no ficheiro; as peças da laje, as vigas e todas as quantidades ficam como estão",
+  "the plain body covers the floor's edge beams (it overlaps them)": "o corpo simples cobre as vigas de bordo da laje (sobrepõe-se a elas)",
   "also a plain body: the outline extruded by the floor's depth": "também um corpo simples: o contorno extrudado pela espessura da laje",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Uma laje feita de peças (vigotas e blocos, madeira, CLT) também recebe um corpo simples próprio, seu contorno extrudado pela espessura, ao lado de suas peças, para leitores IFC como o CYPECAD MEP que ignoram uma laje sem corpo próprio",
   "Top flange width": "Largura da mesa superior",

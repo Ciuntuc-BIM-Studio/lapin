@@ -8416,6 +8416,16 @@ export const RO: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Proiectul nu are încă nimic pe server, iar o emitere numește un commit: salvează mai întâi proiectul o dată pe server.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Planșee din elemente",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "În IFC",
+  "Floor (FLOOR)": "Planșeu (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Placă pe sol (BASESLAB)",
+  "Roof slab (ROOF)": "Placă de acoperiș (ROOF)",
+  "Landing (LANDING)": "Podest (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Ce sunt planșeele în IFC: PredefinedType al IfcSlab și IfcSlabType. O placă pe sol se scrie BASESLAB, pe care programe precum CYPECAD MEP o iau drept placă pe teren",
+  "Edge beams": "Grinzi de margine",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Corpul simplu ajunge până la fețele exterioare ale grinzilor de pe marginile planșeului (grinzile de margine din jurul unui planșeu pe grinzi și blocuri), pentru cititoarele IFC precum CYPECAD MEP care iau planșeul doar după corpul simplu. Corpul se suprapune atunci peste acele grinzi în fișier; elementele planșeului, grinzile și toate cantitățile rămân cum sunt",
+  "the plain body covers the floor's edge beams (it overlaps them)": "corpul simplu acoperă grinzile de margine ale planșeului (se suprapune peste ele)",
   "also a plain body: the outline extruded by the floor's depth": "și un corp simplu: conturul extrudat pe grosimea planșeului",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Un planșeu făcut din elemente (grinzi și blocuri, lemn, CLT) primește și un corp simplu propriu, conturul său extrudat pe grosime, alături de elementele sale, pentru cititoarele IFC precum CYPECAD MEP, care sar peste un planșeu fără corp propriu",
   "Top flange width": "Lățimea tălpii superioare",

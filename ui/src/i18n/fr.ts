@@ -8424,6 +8424,16 @@ export const FR: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Le projet n’a encore rien sur le serveur, et une émission nomme un commit : enregistrez d’abord le projet une fois sur le serveur.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Planchers en éléments",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "En IFC",
+  "Floor (FLOOR)": "Plancher (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Dallage sur terre-plein (BASESLAB)",
+  "Roof slab (ROOF)": "Dalle de toiture (ROOF)",
+  "Landing (LANDING)": "Palier (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Ce que sont les planchers en IFC : le PredefinedType d'IfcSlab et d'IfcSlabType. Un dallage sur terre-plein est écrit BASESLAB, que des logiciels comme CYPECAD MEP prennent pour une dalle sur le sol",
+  "Edge beams": "Poutres de rive",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Le corps simple va jusqu'aux faces extérieures des poutres le long des bords du plancher (les poutres de rive autour d'un plancher à poutrelles et entrevous), pour les lecteurs IFC comme CYPECAD MEP qui ne prennent le plancher que par son corps simple. Le corps chevauche alors ces poutres dans le fichier ; les éléments du plancher, les poutres et toutes les quantités restent tels quels",
+  "the plain body covers the floor's edge beams (it overlaps them)": "le corps simple couvre les poutres de rive du plancher (il les chevauche)",
   "also a plain body: the outline extruded by the floor's depth": "aussi un corps simple : le contour extrudé sur l'épaisseur du plancher",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Un plancher fait d'éléments (poutrelles et entrevous, bois, CLT) reçoit aussi un corps simple qui lui est propre, son contour extrudé sur son épaisseur, à côté de ses éléments, pour les lecteurs IFC comme CYPECAD MEP qui ignorent un plancher sans corps propre",
   "Top flange width": "Largeur de la membrure supérieure",

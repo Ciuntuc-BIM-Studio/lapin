@@ -24,8 +24,13 @@ namespace Lapin.Ifc;
 /// <summary><paramref name="Voids"/>: the openings also as solid voids (IfcBuildingElementProxy PROVISIONFORVOID, decision 289), of the kinds asked, their sides moved by the offset; off by default.</summary>
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
-    bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false)
+    bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false,
+    bool FloorBodyEdgeBeams = false)
 {
+    // FloorBodyEdgeBeams (issue #188, decision 1127): with FloorBody, a floor's plain body reaches the outer faces of the beams along its
+    // edges (edge beams round a beam-and-block floor, so the joists' ends do not run into the walls), for readers that take a floor by its
+    // plain body only (CYPECAD MEP showed it smaller than it is). The body overlaps those beams; its parts, the beams and every quantity
+    // stay as they are. Off: the plain body its own outline, as before.
     // RoofSlopes (issue #139): a sloped roof's covering (its deck, its layers) one IfcSlab ROOF per slope (each a part of the IfcRoof,
     // its GlobalId from the roof's and the slope's), for readers that fit one plane to a slab (CYPECAD MEP); a roof written over its
     // parts then even with one body each. Off: the covering one slab of all its slopes, as decisions 328 and 329 have it.
@@ -282,6 +287,7 @@ public static partial class IfcExport
             // The alignments before the elements: an element of the railway is placed along its alignment's curve (IfcLinearPlacement).
             Alignments();
             WriteElements();
+            if (CoveredFloors > 0) Notes.Add($"{CoveredFloors} floor{(CoveredFloors == 1 ? "'s plain body covers its" : "s' plain bodies cover their")} edge beams, overlapping them; the floors' and the beams' quantities are as before.");
             if (ExactBodies > 0) Notes.Add($"{ExactBodies} bod{(ExactBodies == 1 ? "y" : "ies")} written exactly, as IfcAdvancedBrep.");
             ProvisionVoids();
             Assemblies();
@@ -977,11 +983,14 @@ public static partial class IfcExport
         {
             if (s.Catalog.All<IIfcEnvelopes>().Select(x => x.EnvelopeOf(m, e)).FirstOrDefault(x => x != null) is not { } env) return null;
             var style = StyleKey(parts.FirstOrDefault(p => p.Key == "bb-concrete") ?? parts[0]) ?? "#a8a8a8";
-            var corners = e.Attrs["contour"] is JsonArray ? Args.StoredPoints(e.Attrs["contour"]) : [];
+            IReadOnlyList<Vec2> corners = e.Attrs["contour"] is JsonArray ? Args.StoredPoints(e.Attrs["contour"]) : [];
             if (env.Bottom is not { } bottom || env.Depth is not { } depth || depth <= 0 || corners.Count < 3)
                 return BodyOf([Brep(env.Body, style, fr)]);
             var rises = ArcOutline.Rises(e.Attrs[ArcOutline.Key], corners.Count);
             var ellipses = EllipseEdge.Read(e.Attrs[EllipseEdge.Key], corners.Count);
+            // Asked (issue #188): the plain body out to the outer faces of the beams along its edges.
+            if (o.FloorBodyEdgeBeams && (ellipses == null || ellipses.All(x => x == null)) && CoverEdgeBeams(e, fr, corners, rises, bottom, depth) is { } grown)
+                (corners, rises) = grown;
             string Loop(IReadOnlyList<Vec2> c, IReadOnlyList<double>? r, IReadOnlyList<EllipseEdge?>? el) =>
                 r == null && (el == null || el.All(x => x == null)) ? f.Add("IFCPOLYLINE", L(c.Append(c[0]).Select(P2))) : OutlineLoop(c, r, el);
             var outer = Loop(corners, rises, ellipses);
@@ -993,6 +1002,76 @@ public static partial class IfcExport
             var solid = f.Add("IFCEXTRUDEDAREASOLID", profile, origin, f.Add("IFCDIRECTION", "(0.,0.,1.)"), R(depth));
             f.Add("IFCSTYLEDITEM", solid, L(new[] { Style(style) }), Null);
             return f.Add("IFCSHAPEREPRESENTATION", body, S("Body"), S("SweptSolid"), L(new[] { solid }));
+        }
+
+        /// <summary>Every beam's body as points in the model (an element of its own, not a floor's joists), read once for <see cref="CoverEdgeBeams"/>.</summary>
+        List<(string Id, Vec3[] Points)>? beamBodies;
+
+        /// <summary>
+        /// A floor's outline grown over its edge beams (issue #188, <see cref="IfcExportOptions.FloorBodyEdgeBeams"/>): a beam (IfcBeam)
+        /// whose body stands outside the floor, at least half the floor's depth in its height, with a side face on one of the
+        /// floor's straight edges (within 5 mm, parallel, along it for 5 cm or more), is joined to the outline (its face snapped onto
+        /// the edge), so the plain body reaches the beams' outer faces. Null when no beam borders it, or when the joined outline would
+        /// not be one piece (it is left as it is then).
+        /// </summary>
+        (IReadOnlyList<Vec2> Corners, double[]? Rises)? CoverEdgeBeams(Entity slab, Frame fr, IReadOnlyList<Vec2> corners, double[]? rises, double bottom, double depth)
+        {
+            const double Tol = 0.005, Along = 0.05;
+            beamBodies ??= [.. m.OfClass(IfcClass.Beam).Select(b =>
+            {
+                try
+                {
+                    var g = s.Geometry(b.Id, new GeometryOptions(CutOpenings: false));
+                    return (b.Id, Points: g?.Parts.Where(p => p.Instances is not { Count: > 0 }).SelectMany(p => p.Solid.Vertices).ToArray() ?? []);
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return (b.Id, Points: Array.Empty<Vec3>()); }
+            }).Where(x => x.Points.Length >= 3)];
+            var outline = ArcOutline.Points(corners, rises);
+            if (Polygon2.SignedArea(outline) < 0) return null;
+            var loops = new List<OutlineUnion.Loop> { new([.. corners], rises) };
+            var n = corners.Count;
+            foreach (var (_, pts) in beamBodies)
+            {
+                var (zMin, zMax) = (pts.Min(p => p.Z), pts.Max(p => p.Z));
+                if (Math.Min(zMax, bottom + depth) - Math.Max(zMin, bottom) < depth / 2) continue;
+                var hull = Polygon2.ConvexHull(pts.Select(p => fr.Local(p).Xy));
+                if (hull.Length < 3) continue;
+                var middle = new Vec2(hull.Average(p => p.X), hull.Average(p => p.Y));
+                if (Polygon2.Contains(outline, middle)) continue;
+                var touches = false;
+                for (var k = 0; k < n; k++)
+                {
+                    if (rises != null && k < rises.Length && rises[k] != 0) continue;
+                    var (a, b) = (corners[k], corners[(k + 1) % n]);
+                    var length = (b - a).Length;
+                    if (length < Along) continue;
+                    var d = (b - a) * (1 / length);
+                    var outward = new Vec2(d.Y, -d.X);
+                    if (Vec2.Dot(middle - a, outward) <= 0) continue;
+                    for (var j = 0; j < hull.Length; j++)
+                    {
+                        var (p, q) = (hull[j], hull[(j + 1) % hull.Length]);
+                        if ((q - p).Length < Along || Math.Abs(Vec2.Cross(d, (q - p).Normalized())) > 0.02) continue;
+                        var (dp, dq) = (Vec2.Dot(p - a, outward), Vec2.Dot(q - a, outward));
+                        if (Math.Abs(dp) > Tol || Math.Abs(dq) > Tol) continue;
+                        var (tp, tq) = (Vec2.Dot(p - a, d), Vec2.Dot(q - a, d));
+                        if (Math.Min(Math.Max(tp, tq), length) - Math.Max(Math.Min(tp, tq), 0) < Along) continue;
+                        // Its face onto the edge, so the two meet with no sliver between them.
+                        hull[j] = p - outward * dp;
+                        hull[(j + 1) % hull.Length] = q - outward * dq;
+                        touches = true;
+                    }
+                }
+                if (touches) loops.Add(new OutlineUnion.Loop([.. hull], null));
+            }
+            if (loops.Count == 1) return null;
+            if (OutlineUnion.Of(loops)?.Single is not { } joined)
+            {
+                Notes.Add($"„{slab.Name}”: its edge beams and its outline do not join into one outline; its plain body keeps its own outline.");
+                return null;
+            }
+            CoveredFloors++;
+            return (joined.Corners, joined.Rises is { } r && r.Any(x => x != 0) ? r : null);
         }
 
         /// <summary>
@@ -1169,6 +1248,8 @@ public static partial class IfcExport
 
         ExactWriter? exactWriter;
         public int ExactBodies;
+        /// <summary>The floors whose plain body was grown over their edge beams (issue #188).</summary>
+        public int CoveredFloors;
 
         /// <summary>An exact body as an IfcAdvancedBrep in the placement's frame, in its colour: an "AdvancedBrep" representation.</summary>
         string AdvancedRep(ExactBody b, string? hex, Frame fr)
@@ -1563,11 +1644,13 @@ public static partial class IfcExport
                     if (Json.Number(fan["power"]) is { } power) fanProps.Add(Single("NominalPowerRate", Typed("IFCPOWERMEASURE", R(power))));
                     sets.Add(f.Add("IFCPROPERTYSET", Gid(key, "fan-common"), Null, S("Pset_FanTypeCommon"), Null, L(fanProps)));
                 }
-                var pre = E(kind.Predefined.Length == 0 ? "NOTDEFINED" : kind.Predefined);
+                // A floor type says what its floors are itself (issue #187: a ground slab's type BASESLAB), whichever of its floors comes first.
+                var typePre = typeClass == IfcClass.SlabType && kind.Class == IfcClass.Slab && type.PredefinedType is { } tp && Classes[IfcClass.Slab]!.Contains(tp) ? tp : kind.Predefined;
+                var pre = E(typePre.Length == 0 ? "NOTDEFINED" : typePre);
                 var name = mirrored ? $"{type.Name} (mirrored)" : type.Name;
                 // Its body as its representation map (a part's), the map its elements built with its values are mapped items of.
                 var typeMap = !mirrored && typeMaps.GetValueOrDefault(type.Id) is { } tm ? L(new[] { tm }) : Null;
-                string[] common = [gid, Null, S(name), Null, Null, L(sets), typeMap, S(type.Id), S(kind.Predefined == "USERDEFINED" ? kind.ObjectType : null)];
+                string[] common = [gid, Null, S(name), Null, Null, L(sets), typeMap, S(type.Id), S(typePre == "USERDEFINED" ? kind.ObjectType : null)];
                 var up = typeClass.ToUpperInvariant();
                 // A door's operation in the schema written (a garage door's differs, decision 530).
                 var said = terms?.In(o.Ifc43);

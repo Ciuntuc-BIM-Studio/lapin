@@ -14562,6 +14562,16 @@ export const SV: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Projektet har ännu inget på servern, och en utgåva anger en commit: spara först projektet en gång på servern.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Bjälklag av delar",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "I IFC",
+  "Floor (FLOOR)": "Bjälklag (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Platta på mark (BASESLAB)",
+  "Roof slab (ROOF)": "Takbjälklag (ROOF)",
+  "Landing (LANDING)": "Vilplan (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Vad bjälklagen är i IFC: PredefinedType för IfcSlab och IfcSlabType. En platta på mark skrivs BASESLAB, som program som CYPECAD MEP tar som en platta på marken",
+  "Edge beams": "Kantbalkar",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Den enkla kroppen når ut till balkarnas yttre ytor längs bjälklagets kanter (kantbalkar runt ett balk- och blockbjälklag), för IFC-läsare som CYPECAD MEP som bara tar bjälklaget efter dess enkla kropp. Kroppen överlappar då dessa balkar i filen; bjälklagets delar, balkarna och alla mängder förblir som de är",
+  "the plain body covers the floor's edge beams (it overlaps them)": "den enkla kroppen täcker bjälklagets kantbalkar (den överlappar dem)",
   "also a plain body: the outline extruded by the floor's depth": "även som en enkel kropp: konturen extruderad med bjälklagets tjocklek",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Ett bjälklag av delar (balk och block, trä, KL-trä) får också en egen enkel kropp, dess kontur extruderad med dess tjocklek, vid sidan av delarna, för IFC-läsare som CYPECAD MEP som hoppar över ett bjälklag utan egen kropp",
   "Top flange width": "Överflänsbredd",

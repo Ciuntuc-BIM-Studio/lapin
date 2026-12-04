@@ -8457,6 +8457,16 @@ export const DA: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "Projektet har endnu intet på serveren, og en udgivelse nævner et commit: gem først projektet én gang på serveren.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Dæk af dele",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "I IFC",
+  "Floor (FLOOR)": "Dæk (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Terrændæk (BASESLAB)",
+  "Roof slab (ROOF)": "Tagdæk (ROOF)",
+  "Landing (LANDING)": "Repos (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Hvad dækkene er i IFC: PredefinedType for IfcSlab og IfcSlabType. Et terrændæk skrives BASESLAB, som programmer som CYPECAD MEP tager som et dæk på jord",
+  "Edge beams": "Randbjælker",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Det enkle legeme når ud til de ydre flader af bjælkerne langs dækkets kanter (randbjælker omkring et bjælke-og-blok-dæk), for IFC-læsere som CYPECAD MEP, der kun tager dækket efter dets enkle legeme. Legemet overlapper så disse bjælker i filen; dækkets dele, bjælkerne og alle mængder forbliver som de er",
+  "the plain body covers the floor's edge beams (it overlaps them)": "det enkle legeme dækker dækkets randbjælker (det overlapper dem)",
   "also a plain body: the outline extruded by the floor's depth": "også som et enkelt legeme: konturen ekstruderet med dækkets tykkelse",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Et dæk af dele (bjælker og blokke, træ, CLT) får også et enkelt legeme for sig, dets kontur ekstruderet med dets tykkelse, ved siden af delene, til IFC-læsere som CYPECAD MEP, der springer et dæk uden eget legeme over",
   "Top flange width": "Overflangebredde",

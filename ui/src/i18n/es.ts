@@ -8462,6 +8462,16 @@ export const ES: Record<string, string> = {
   "The project has nothing on the server yet, and an issue names a commit: save the project to the server once first.": "El proyecto aún no tiene nada en el servidor, y una emisión nombra un commit: guarda primero el proyecto una vez en el servidor.",
   // GitHub issues #139–#153 (CYPECAD MEP round)
   "Floors of parts": "Forjados de piezas",
+  // Issues #187 and #188: what a floor is in IFC, a plain body over its edge beams
+  "In IFC": "En IFC",
+  "Floor (FLOOR)": "Forjado (FLOOR)",
+  "Ground floor slab (BASESLAB)": "Solera (BASESLAB)",
+  "Roof slab (ROOF)": "Losa de cubierta (ROOF)",
+  "Landing (LANDING)": "Rellano (LANDING)",
+  "What the floors are in IFC: the PredefinedType of IfcSlab and IfcSlabType. A ground floor slab is written BASESLAB, which programs such as CYPECAD MEP take as a slab on the ground": "Qué son los forjados en IFC: el PredefinedType de IfcSlab e IfcSlabType. Una solera se escribe BASESLAB, que programas como CYPECAD MEP toman como losa sobre el terreno",
+  "Edge beams": "Vigas de borde",
+  "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "El cuerpo simple llega hasta las caras exteriores de las vigas a lo largo de los bordes del forjado (las vigas de borde alrededor de un forjado de viguetas y bovedillas), para lectores IFC como CYPECAD MEP que toman el forjado solo por su cuerpo simple. El cuerpo se solapa entonces con esas vigas en el archivo; las piezas del forjado, las vigas y todas las cantidades quedan como están",
+  "the plain body covers the floor's edge beams (it overlaps them)": "el cuerpo simple cubre las vigas de borde del forjado (se solapa con ellas)",
   "also a plain body: the outline extruded by the floor's depth": "y también un cuerpo simple: el contorno extruido por el canto del forjado",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Un forjado hecho de piezas (viguetas y bovedillas, madera, CLT) recibe además un cuerpo simple propio, su contorno extruido por su canto, junto a sus piezas, para lectores IFC como CYPECAD MEP que omiten un forjado sin cuerpo propio",
   "Top flange width": "Ancho del ala superior",
