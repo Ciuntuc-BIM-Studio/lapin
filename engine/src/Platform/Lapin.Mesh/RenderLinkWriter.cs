@@ -97,6 +97,11 @@ public sealed class RenderLinkWriter(Session session) : IRenderLinkWriter
     /// <summary>Moves on when another project opens: a write started for the one before stops.</summary>
     int _generation;
 
+    /// <summary>The realistic look the interface gave (R5): the plants it grew, the textures it draws; let go when another project opens.</summary>
+    public RealisticLook Look { get; } = new();
+
+    public JsonObject Realistic(JsonObject payload) => Look.Apply(payload);
+
     public Action<Action>? Between { get; set; }
     public Action<JsonObject>? Told { get; set; }
 
@@ -167,6 +172,7 @@ public sealed class RenderLinkWriter(Session session) : IRenderLinkWriter
         lock (_lock)
         {
             _generation++;
+            Look.Clear();
             foreach (var cts in _jobs.Values) cts.Cancel();
             _jobs.Clear();
             _written.Clear();
@@ -256,7 +262,7 @@ public sealed class RenderLinkWriter(Session session) : IRenderLinkWriter
 
     /// <summary>What decides the quick check: the model's revision and every option the link writes with.</summary>
     string QuickKey(RenderLink l) =>
-        $"{session.Model.Revision}|{l.Format}|{l.Path}|{l.ViewId}|{l.Phase}|{l.Origin}|{l.Lights}|{l.Cameras}|{l.Sun}|{l.SunDate}|{l.SunHour}|{l.Flat}|{string.Join(",", l.MaterialNames.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "=" + x.Value))}";
+        $"{session.Model.Revision}|{l.Format}|{l.Path}|{l.ViewId}|{l.Phase}|{l.Origin}|{l.Lights}|{l.Cameras}|{l.Sun}|{l.SunDate}|{l.SunHour}|{l.Flat}|{l.Plants}|{Look.Epoch}.{Look.Version}|{string.Join(",", l.MaterialNames.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "=" + x.Value))}";
 
     static bool OnDisk(string path, Written w)
     {
@@ -287,7 +293,11 @@ public sealed class RenderLinkWriter(Session session) : IRenderLinkWriter
             return null;
         }
         var options = new MeshExportOptions(link.Format, link.ViewId, link.Phase, Origin: link.Origin,
-            Lights: link.Lights, Cameras: link.Cameras, Sun: link.Sun, SunDate: link.SunDate, SunHour: link.SunHour);
+            Lights: link.Lights, Cameras: link.Cameras, Sun: link.Sun, SunDate: link.SunDate, SunHour: link.SunHour)
+        {
+            // The realistic look (R5): the drawn textures always, the plants unless the link asks for the simple bodies.
+            Realistic = Look.For(session.Query, link.Plants == "realistic"),
+        };
         var next = before.Copy();
         next.Quick = quick;
         try

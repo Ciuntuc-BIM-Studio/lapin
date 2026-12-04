@@ -307,3 +307,21 @@ export function barkTexture(): THREE.DataTexture | null {
   BARK = texture(ctx, size, THREE.RepeatWrapping);
   return BARK;
 }
+
+/** An image's pixels as a renderer's file takes them: RGBA, rows top first (docs/plan-render-bridge.md R5). */
+export interface Pixels { width: number; height: number; rgba: Uint8Array }
+
+/** A texture of this file's (bottom row first, as made above) as pixels top first; null where there is no canvas. */
+function pixelsOf(t: THREE.DataTexture | null): Pixels | null {
+  if (!t) return null;
+  const { data, width, height } = t.image as { data: Uint8Array; width: number; height: number };
+  const out = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) out.set(data.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
+  return { width, height, rgba: out };
+}
+
+/** The foliage atlas's pixels (the leaves' see-through pixels in their mean colour, as the view has them), for a render link's file. */
+export const atlasPixels = (): Pixels | null => pixelsOf(foliageAtlas());
+
+/** The bark's pixels, for a render link's file. */
+export const barkPixels = (): Pixels | null => pixelsOf(barkTexture());

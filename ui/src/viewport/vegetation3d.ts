@@ -18,11 +18,11 @@ import type { TraceInstance } from './pathTrace';
 
 /** The bark's colour by kind (the bark picture is neutral): a pine's warmer, a birch-less broadleaf's grey-brown. */
 const BARK: Record<BuiltinPlantKind, string> = { broadleaf: '#7a6e62', fruit: '#6b5a4c', fir: '#6e6157', pine: '#9a6a4a', shrub: '#6f6455', hedge: '#6a5d4f', ground: '#6a5d4f' };
-const barkOf = (kind: PlantKind): string => BARK[kind as BuiltinPlantKind] ?? addedKind(kind)?.bark ?? '#6a5d4f';
+export const barkOf = (kind: PlantKind): string => BARK[kind as BuiltinPlantKind] ?? addedKind(kind)?.bark ?? '#6a5d4f';
 /** Leaves drawn in their vertex colours alone (grass, an added kind's 'plain' leaves), not with the foliage atlas. */
-const plainLeaves = (kind: PlantKind): boolean => kind === 'ground' || addedKind(kind)?.leaves === 'plain';
+export const plainLeaves = (kind: PlantKind): boolean => kind === 'ground' || addedKind(kind)?.leaves === 'plain';
 /** A plant's leaves' colour: its species', or white for an added kind that grew in it already (`coloured`). */
-const leafColour = (p: PlantInstance): string => (addedKind(p.species.kind)?.coloured ? '#ffffff' : p.species.color);
+export const leafColour = (p: Pick<PlantInstance, 'species'>): string => (addedKind(p.species.kind)?.coloured ? '#ffffff' : p.species.color);
 
 /** Foliage and grass lit as the crown is from either side: three's double-sided normal turned over on a back face is left out. */
 function bothSides(m: THREE.MeshStandardMaterial, key: string): THREE.MeshStandardMaterial {

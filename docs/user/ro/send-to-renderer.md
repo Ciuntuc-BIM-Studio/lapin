@@ -20,11 +20,26 @@ Trimite la randare merge doar în aplicația desktop: browserul nu are un fișie
 2. Alege **Programul de randare**.
 3. Alege **Vederea**: **tot modelul**, sau o vedere 3D salvată, care trimite ce arată vederea. Cu faze, alege **Faza** ca să trimiți clădirea cum e la sfârșitul ei. **Originea** e punctul de bază al proiectului dacă nu alegi altfel, ca modelul să rămână pe loc în randare când se mută punctul de topografie.
 4. **Include**: **luminile modelului** (luminile de panou devin spoturi, iar dialogul o spune), **camerele vederilor** (câte una pe vedere 3D salvată, cu numele ei) și **soarele**, la ziua și ora din **Vedere → Soare și umbre**.
-5. Lasă bifat **Ține la zi (rescrie la salvare)** și apasă **Trimite**.
+5. **Plante**: **Plantele realiste ale lui Lapin** (implicit) sau **Corpuri simple (de înlocuit în programul de randare)**; vezi [Modelul realist](#modelul-realist) mai jos.
+6. Lasă bifat **Ține la zi (rescrie la salvare)** și apasă **Trimite**.
 
 Prima dată, importă fișierul în programul de randare cum imporți orice model. După aceea, de fiecare dată când salvezi în Lapin, apasă **Reimport** în Twinmotion sau **Reload** în D5. Lapin nu cere niciodată singur reîncărcarea: niciunul dintre programe nu lasă alt program să facă asta fără pluginul lui.
 
 Dacă trimiți la un program care are deja o legătură, dialogul editează legătura: fișierul rămâne unde e, iar **Actualizează și scrie** îl scrie imediat cu noile opțiuni. Pentru o a doua copie în altă parte, apasă **Legătură nouă…** lângă fișier.
+
+## Modelul realist
+
+Fișierul are modelul cum îl arată vederea 3D în **Vedere → Calitate afișare → Realist**, nu corpurile lui simple, colorate:
+
+- **Copacii, arbuștii, gardurile vii, iarba și culturile** sunt chiar plantele vederii realiste, fiecare cum stă în vedere: același trunchi, aceleași ramuri și frunze, același loc, aceeași rotire, mărime și nuanță. Merg și plantele adăugate de o extensie (roșiile, porumbul și florile grădinii). Fișierul ține o singură copie din fiecare fel de plantă și o așază de mai multe ori, așa că un lan de o mie de plante rămâne mic, iar Twinmotion îl ia ca instanțe.
+- **Materialele își poartă texturile**: cărămida, betonul, lemnul, tencuiala, piatra sau plăcile pe care le desenează vederea realistă, în culoarea și la mărimea lor. Un material cu imaginea lui proprie își păstrează imaginea.
+- Materialele plantelor sunt puține și numite după ce sunt, *Leaves (Tei)*, *Grass (Gazon)*, *Bark (broadleaf)*, ca să le poți înlocui în programul de randare ca pe oricare altele.
+
+Fiecare plantă e un obiect al ei, sub plantația ei (*Tei 1*, *Tei 2*…), deci le poți ascunde sau înlocui și acolo. Dacă vrei copacii programului de randare, alege **Corpuri simple (de înlocuit în programul de randare)**: fiecare plantație pleacă atunci ca un corp simplu, cel din celelalte vederi, un loc în care să pui plantele programului de randare.
+
+Plantele realiste merg în fișierele GLB. Fișierul FBX pentru D5 duce deocamdată corpurile simple (cu texturile).
+
+Dacă schimbi o plantație și fișierul se scrie înainte ca Lapin să-i fi crescut plantele noi (salvarea automată a unei sesiuni partajate, imediat după schimbare), plantația pleacă o dată ca un corp simplu, iar notele legăturii o spun; următoarea salvare sau **Rescrie acum** îi pune plantele la loc. Cerul, solul din jurul terenului și efectele de lumină ale vederii realiste sunt ale programului de randare și nu intră în fișier.
 
 ## Ce păstrează programul de randare
 

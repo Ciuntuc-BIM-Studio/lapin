@@ -11,7 +11,14 @@ namespace Lapin.Platform;
 /// and the material names the user had taken into the file on request (<see cref="MaterialNames"/>, "Rename in renderer too").
 /// </summary>
 public sealed record RenderLink(string Id, string Name, string Target, string Format, string Path, string? ViewId, string? Phase, string Origin,
-    bool Lights, bool Cameras, bool Sun, string? SunDate, double? SunHour, bool Flat, bool Live, IReadOnlyDictionary<string, string> MaterialNames);
+    bool Lights, bool Cameras, bool Sun, string? SunDate, double? SunHour, bool Flat, bool Live, IReadOnlyDictionary<string, string> MaterialNames)
+{
+    /// <summary>
+    /// How the plantings go (docs/plan-render-bridge.md R5): <c>realistic</c> (the default), the realistic view's plants the
+    /// interface grew; <c>simple</c>, their simple bodies, to replace with the renderer's own plants.
+    /// </summary>
+    public string Plants { get; init; } = "realistic";
+}
 
 /// <summary>
 /// What writes a render link's file (Lapin.Mesh's <c>RenderLinkWriter</c>, made by the desktop's dispatcher; none in the
@@ -35,6 +42,12 @@ public interface IRenderLinkWriter
 
     /// <summary>The material names the file has (Lapin material id → name), as first written.</summary>
     IReadOnlyDictionary<string, string> WrittenMaterials(string linkId);
+
+    /// <summary>
+    /// The realistic look the interface gives (the protocol's <c>mesh.realistic</c>, docs/plan-render-bridge.md R5): the plants it
+    /// grew and the textures it draws, held for the writes; answers what is held and its epoch.
+    /// </summary>
+    JsonObject Realistic(JsonObject payload);
 
     /// <summary>A write of the link waiting or running, stopped (the link removed, or a newer write asked for).</summary>
     void Cancel(string linkId);
@@ -96,7 +109,7 @@ public static class RenderLinks
         var target = e.Str("target") ?? "other";
         return new(e.Id, e.Name, target, e.Str("format") ?? DefaultFormat(target), e.Str("path") ?? "", e.Str("viewId"), e.Str("phase"), e.Str("origin") ?? "base",
             e.Attrs["lights"] is null || e.Bool("lights"), e.Attrs["cameras"] is null || e.Bool("cameras"), e.Bool("sun"), e.Str("sunDate"), e.NumOrNull("sunHour"),
-            e.Bool("flat"), e.Attrs["live"] is null || e.Bool("live"), names);
+            e.Bool("flat"), e.Attrs["live"] is null || e.Bool("live"), names) { Plants = e.Str("plants") == "simple" ? "simple" : "realistic" };
     }
 
     /// <summary>A link as <c>render.links</c> and the commands answer it, with its state.</summary>
@@ -104,7 +117,7 @@ public static class RenderLinks
     {
         ["id"] = l.Id, ["name"] = l.Name, ["target"] = l.Target, ["format"] = l.Format, ["path"] = l.Path, ["file"] = System.IO.Path.GetFileName(l.Path),
         ["viewId"] = l.ViewId, ["phase"] = l.Phase, ["origin"] = l.Origin, ["lights"] = l.Lights, ["cameras"] = l.Cameras,
-        ["sun"] = l.Sun, ["sunDate"] = l.SunDate, ["sunHour"] = l.SunHour, ["flat"] = l.Flat, ["live"] = l.Live,
+        ["sun"] = l.Sun, ["sunDate"] = l.SunDate, ["sunHour"] = l.SunHour, ["flat"] = l.Flat, ["live"] = l.Live, ["plants"] = l.Plants,
         ["renamedMaterials"] = l.MaterialNames.Count,
         ["state"] = state,
     };
@@ -156,7 +169,8 @@ public static class RenderLinks
         r.Class(new(Class, "Render link", [], "#888888", Kind: "resource", Template: false));
 
         // A file a renderer reloads (Twinmotion: Reimport; D5: Reload), written now and again at each save while live: {target, path,
-        // format?, viewId?, phase?, origin?, lights?, cameras?, sun?, sunDate?, sunHour?, flat?, live?}. The path is absolute and stays
+        // format?, viewId?, phase?, origin?, lights?, cameras?, sun?, sunDate?, sunHour?, flat?, live?, plants?}: plants "realistic" (the
+        // default: the realistic view's plants, R5) or "simple" (the plantings' bodies). The path is absolute and stays
         // the link's: another path is another link. Answers {link, write}: the link with its state, and the first write's state.
         r.Command("render.link", "Send to renderer", (ctx, a) =>
         {
@@ -178,7 +192,7 @@ public static class RenderLinks
         });
 
         // What goes into a link's file, changed: {id, name?, viewId?, phase?, origin?, lights?, cameras?, sun?, sunDate?, sunHour?, flat?,
-        // live?}; an empty viewId or phase, the whole model or no phase. Not its renderer, format or path (another link). Written at the
+        // live?, plants?}; an empty viewId or phase, the whole model or no phase. Not its renderer, format or path (another link). Written at the
         // next save, or now with render.write.
         r.Command("render.update", "Change render link", (ctx, a) =>
         {
@@ -272,6 +286,12 @@ public static class RenderLinks
         }
         foreach (var key in new[] { "lights", "cameras", "sun", "flat", "live" })
             if (a[key] is JsonValue bv && bv.TryGetValue<bool>(out var b)) attrs[key] = b;
+        if (a.ContainsKey("plants"))
+        {
+            var plants = ((string?)a["plants"])?.Trim().ToLowerInvariant() ?? "realistic";
+            if (plants is not ("realistic" or "simple")) throw new CommandException($"„{plants}” is not realistic or simple.");
+            attrs["plants"] = plants;
+        }
         if (a.ContainsKey("sunDate"))
         {
             var date = ((string?)a["sunDate"])?.Trim() is { Length: > 0 } d ? d : null;

@@ -37,6 +37,16 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     /// <summary>A format a module registered (<see cref="MeshExportHooks"/>), its options already narrowed to those it honours.</summary>
     public bool Registered { get; init; }
 
+    /// <summary>
+    /// The realistic look the interface gave (a render link's, docs/plan-render-bridge.md R5): the materials' drawn textures in any
+    /// format, and, in GLB and glTF when <see cref="RealisticLook.Frame.Plants"/>, the plantings' detailed plants in place of their
+    /// bodies (those still the model's). Null, the default, exports as before.
+    /// </summary>
+    public RealisticLook.Frame? Realistic { get; init; }
+
+    /// <summary>Whether the format carries the realistic plants (instanced nodes): glTF's.</summary>
+    public bool CarriesPlants => Format is "glb" or "gltf";
+
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
 
@@ -113,6 +123,9 @@ public sealed record MeshMaterial(string Name, float R, float G, float B, float 
     /// <summary>Its ambient occlusion map (grey: white open, black shut in), laid on as its texture is; null for none.</summary>
     public MeshTexture? OcclusionMap { get; init; }
 
+    /// <summary>Cut out where its image's alpha is under this (glTF's alphaMode MASK: leaves on cards); null, opaque or blended by its opacity.</summary>
+    public float? AlphaCutoff { get; init; }
+
     /// <summary>Whether its faces need texture coordinates: an image of any kind.</summary>
     public bool Mapped => Texture != null || NormalMap != null || BumpMap != null || RoughnessMap != null || OcclusionMap != null;
 
@@ -145,6 +158,9 @@ public sealed record MeshElement(string GlobalId, string Name, string IfcClass, 
 {
     public bool IsAssembly => Children is { Count: > 0 };
 
+    /// <summary>A planting's detailed plants (the realistic look, docs/plan-render-bridge.md R5), each a node under the element's; null for none.</summary>
+    public List<MeshPlant>? Plants { get; init; }
+
     /// <summary>The element and, after it, its children, in depth.</summary>
     public IEnumerable<MeshElement> Flatten() => Children == null ? [this] : new[] { this }.Concat(Children.SelectMany(c => c.Flatten()));
 }
@@ -166,8 +182,12 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     public List<MeshCloud> Clouds { get; init; } = [];
 
     /// <summary>The elements with a body (an assembly counts its parts, not itself).</summary>
-    public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0));
-    public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)));
+    public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0 || e.Plants is { Count: > 0 }));
+    public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)
+        + (e.Plants ?? []).Sum(p => (Prototypes[p.Prototype].Leaves.Indices.Length + (Prototypes[p.Prototype].Wood?.Indices.Length ?? 0)) / 3)));
+
+    /// <summary>The plant prototypes the plantings' plants are drawn by (<see cref="MeshElement.Plants"/>): their geometry written once.</summary>
+    public List<MeshPlantPrototype> Prototypes { get; init; } = [];
 
     /// <summary>The lights of the elements carried, and the sun when asked (GLB and glTF, R1): in the export's coordinates.</summary>
     public List<MeshLight> Lights { get; init; } = [];
@@ -250,7 +270,8 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 try { return new MeshTexture(image.Name, image.Str("mime") ?? "image/png", Images.Bytes(image), size[0], size[1]); }
                 catch (FormatException) { notes.Add($"The {what} of „{mat.Name}” could not be read: the material goes out without it."); return null; }
             }
-            var texture = ImageOf("textureImage", "image");
+            // Its own image, else the texture the realistic view draws it with (a render link's, R5).
+            var texture = ImageOf("textureImage", "image") ?? (mat != null ? o.Realistic?.Look.TextureOf(mat) : null);
             materials.Add(new MeshMaterial(mat?.Name ?? "Colour " + p.Color.TrimStart('#'), r, g, b, (float)alpha, mat?.Str("category"), texture, look)
             {
                 Key = key,
@@ -267,6 +288,9 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var siteGroup = new MeshGroup(site?.Id ?? "site", site?.Name ?? "Site", IfcClass.Site, 0, []);
 
         var elementOf = new Dictionary<string, (MeshGroup Group, MeshElement Element)>();
+        // The realistic plants (R5): in glTF, unless the view draws its plants as a maquette's (decision 818).
+        var realistic = o.Realistic is { Plants: true } frame && !(vg?.Maquette ?? false) ? frame : null;
+        var plantings = new Plantings(materials, materialIndex, o.Realistic);
         foreach (var e in m.Entities.ToList())
         {
             if (only != null && !only.Contains(e.Id)) continue;
@@ -283,8 +307,12 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             // The plants as the view's vegetation style has them (decision 818), as the 3D view shows them.
             try { geo = vg != null ? vg.Shaped(q, e.Id, q.Geometry(e.Id)) : q.Geometry(e.Id); }
             catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { notes.Add($"„{e.Name}” was left out: {ex.Message}"); continue; }
-            var parts = geo?.Parts.Where(p => p.Solid.Faces.Length > 0 && ViewStyles.Shows3d(m, layers, e.Id, p, bands) && !partFilters.Any(f => f.Hides(reader, view!, e, p.Key)) && !(vg?.HidesPart(e, p.Key) ?? false)).ToList() ?? [];
-            if (parts.Count == 0) continue;
+            // A planting the interface grew plants for, still as the model has it: its plants in place of its body, but for the parts it keeps seen.
+            var grown = realistic != null && o.CarriesPlants ? realistic.PlantsOf(e.Id) : null;
+            if (grown == null && o.Realistic?.Look.Holds(e.Id) == true && o.Realistic.Plants && !(vg?.Maquette ?? false)) plantings.Simple++;
+            var parts = geo?.Parts.Where(p => p.Solid.Faces.Length > 0 && ViewStyles.Shows3d(m, layers, e.Id, p, bands) && !partFilters.Any(f => f.Hides(reader, view!, e, p.Key)) && !(vg?.HidesPart(e, p.Key) ?? false)
+                && (grown == null || p.Key != null && grown.Keep.Contains(p.Key))).ToList() ?? [];
+            if (parts.Count == 0 && grown == null) continue;
             // Cut as the view cuts it: each part's cap (in its material) closes what the planes open.
             var caps = planes.Length > 0 && o.Caps ? SectionCaps.Make(parts.Select(p => p.Solid).ToList(), planes) : null;
 
@@ -300,7 +328,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 (byMaterial.TryGetValue(k, out var meshes) ? meshes : byMaterial[k] = []).Add(mesh);
                 if (o.Edges) edges.AddRange(mesh.Edges);
             }
-            if (byMaterial.Count == 0) continue;
+            if (byMaterial.Count == 0 && grown == null) continue;
             var meshParts = byMaterial.OrderBy(kv => kv.Key).Select(kv =>
             {
                 var merged = TriMesh.Merge(kv.Value);
@@ -310,7 +338,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 return new MeshPart(kv.Key, Shift(merged.Positions, ox, oy, oz), merged.Normals, merged.Indices, uvs);
             }).ToList();
             var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType)?.Name;
-            var element = new MeshElement(e.Id, e.Name, ExportClass(e), type, meshParts, Shift([.. edges], ox, oy, oz));
+            var element = new MeshElement(e.Id, e.Name, ExportClass(e), type, meshParts, Shift([.. edges], ox, oy, oz)) { Plants = grown != null ? plantings.Of(grown, realistic!, ox, oy, oz) : null };
             var storey = Spatial.StoreyOf(m, e, followHost: true);
             var group = storey != null && groups.TryGetValue(storey.Id, out var gr) ? gr : siteGroup;
             group.Elements.Add(element);
@@ -321,6 +349,10 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         // The openings as solid voids, for clash tools (decision 289): a group of their own, "Opening voids", each a provision for void.
         var voidGroup = o.Voids ? VoidGroup(q, ox, oy, oz, materials, notes) : null;
 
+        if (plantings.Simple > 0)
+            notes.Add(o.CarriesPlants
+                ? $"{plantings.Simple} planting{(plantings.Simple == 1 ? "" : "s")} went as {(plantings.Simple == 1 ? "its simple body" : "their simple bodies")}: the realistic plants were grown for an earlier state of {(plantings.Simple == 1 ? "it" : "them")} (Write now, or the next save, takes them)."
+                : $"{o.Format.ToUpperInvariant()} carries the plantings as their simple bodies: the realistic plants go out in GLB and glTF.");
         if (layers != "all") notes.Add(layers == "core" ? "The layered elements with their cores only, as the 3D view shows them." : "The layered elements without their finishes, as the 3D view shows them.");
         if (planes.Length > 0) notes.Add($"Cut as the 3D view cuts it ({planes.Length} plane{(planes.Length == 1 ? "" : "s")}){(o.Caps ? ", the cuts closed in their materials" : "")}.");
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();
@@ -332,7 +364,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         if (o.CarriesLights && o.Lights) lights.AddRange(MeshLights.Of(q, carried, (ox, oy, oz), notes));
         if (o.CarriesLights && o.Sun && MeshLights.Sun(m, o.SunDate, o.SunHour, notes) is { } sun) lights.Add(sun);
         var cameras = o.CarriesLights && o.Cameras ? MeshLights.Cameras(m, (ox, oy, oz)) : [];
-        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz)) { Lights = lights, Cameras = cameras };
+        var scene = new MeshScene(project?.Name ?? "Project", Spatial.Building(m)?.Name ?? "Building", list, materials, root, notes, (ox, oy, oz)) { Lights = lights, Cameras = cameras, Prototypes = plantings.Prototypes };
         if (o.Ids == null) return scene;
         return scene with
         {
@@ -392,6 +424,57 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         }
         if (group.Elements.Count > 0) notes.Add($"{group.Elements.Count} opening void{(group.Elements.Count == 1 ? "" : "s")} in the group „Opening voids”.");
         return group;
+    }
+
+    /// <summary>
+    /// The realistic plants of a scene (R5): the prototypes used, each once, and the plants' materials, few so a renderer swaps them
+    /// by name: the leaves by look and colour ("Leaves (Lime)": the foliage atlas cut out at 0.45, both sides; "Grass (…)": their colours
+    /// alone), the bark by colour ("Bark (broadleaf)"). Their keys (plant:…) keep their names in a render link as any material's.
+    /// </summary>
+    sealed class Plantings(List<MeshMaterial> materials, Dictionary<string, int> materialIndex, RealisticLook.Frame? frame)
+    {
+        public readonly List<MeshPlantPrototype> Prototypes = [];
+        readonly Dictionary<string, int> _prototypeIndex = new(StringComparer.Ordinal);
+        /// <summary>The plantings held whose plants no longer match the model (or the format cannot carry them): they go as their bodies.</summary>
+        public int Simple;
+
+        int Material(string key, string name, string hex, MeshTexture? texture, float? cutoff, double roughness)
+        {
+            if (materialIndex.TryGetValue(key, out var i)) return i;
+            var (r, g, b) = Rgb(hex);
+            materials.Add(new MeshMaterial(name, r, g, b, 1, null, texture, MaterialLook.Plain with { Roughness = roughness, Metalness = 0 }) { Key = key, AlphaCutoff = cutoff });
+            return materialIndex[key] = materials.Count - 1;
+        }
+
+        public List<MeshPlant> Of(RealisticLook.Planting p, RealisticLook.Frame f, double ox, double oy, double oz)
+        {
+            var look = frame!.Look;
+            var protos = p.Prototypes.Select(k =>
+            {
+                if (_prototypeIndex.TryGetValue(k, out var i)) return i;
+                Prototypes.Add(f.Prototype(k));
+                return _prototypeIndex[k] = Prototypes.Count - 1;
+            }).ToList();
+            var leaves = p.Species.Select(s => s.Look == "plain"
+                ? Material($"plant:plain:{s.Leaf}", $"Grass ({s.Name})", s.Leaf, null, null, 0.85)
+                : Material($"plant:foliage:{s.Leaf}", $"Leaves ({s.Name})", s.Leaf, look.Foliage, 0.45f, 0.92)).ToList();
+            // The bark only where a plant has wood (grass has none), so no material goes out unused.
+            var bark = new int[p.Species.Count];
+            int BarkOf(int sp) => bark[sp] > 0 ? bark[sp] - 1 : (bark[sp] = Material($"plant:bark:{p.Species[sp].Bark}", $"Bark ({p.Species[sp].Kind})", p.Species[sp].Bark, look.Bark, null, 0.95) + 1) - 1;
+            var o = new List<MeshPlant>(p.Plants.Length / RealisticLook.Stride);
+            var count = new Dictionary<int, int>();
+            for (var i = 0; i + RealisticLook.Stride <= p.Plants.Length; i += RealisticLook.Stride)
+            {
+                var v = p.Plants.AsSpan(i, RealisticLook.Stride);
+                var (proto, sp) = ((int)v[0], (int)v[1]);
+                if (proto < 0 || proto >= protos.Count || sp < 0 || sp >= p.Species.Count) continue;
+                count[sp] = count.GetValueOrDefault(sp) + 1;
+                var species = p.Species[sp];
+                o.Add(new MeshPlant($"{species.Name} {count[sp]}", protos[proto], v[2] - ox, v[3] - oy, v[4] - oz, v[5], v[6], [(float)v[7], (float)v[8], (float)v[9]],
+                    leaves[sp], Prototypes[protos[proto]].Wood != null ? BarkOf(sp) : -1, species.Name, (int)v[10]));
+            }
+            return o;
+        }
     }
 
     /// <summary>

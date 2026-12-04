@@ -20,11 +20,18 @@ An Renderer senden gibt es nur in der Desktop-App: der Browser hat keine Datei, 
 2. Wähle den **Renderer**.
 3. Wähle die **Ansicht**: **das ganze Modell** oder eine gespeicherte 3D-Ansicht, die sendet, was diese Ansicht zeigt. Mit Phasen wähle die **Phase**, um das Gebäude so zu senden, wie es an ihrem Ende steht. Der **Ursprung** ist der Projektbasispunkt, solange du nichts anderes wählst, damit das Modell im Renderer an seinem Platz bleibt, wenn sich der Vermessungspunkt verschiebt.
 4. **Einschließen**: die **Modelllichter** (Flächenleuchten werden Spots, und der Dialog sagt es), die **Ansichtskameras** (eine je gespeicherter 3D-Ansicht, nach ihr benannt) und **die Sonne**, zu Tag und Stunde aus **Ansicht → Sonne und Schatten**.
-5. Lass **Aktuell halten (beim Speichern neu schreiben)** angehakt und klicke auf **Senden**.
+5. **Pflanzen**: **Lapins realistische Pflanzen** / **Einfache Körper (im Renderer zu ersetzen)** ([Das realistische Modell](#das-realistische-modell)).
+6. Lass **Aktuell halten (beim Speichern neu schreiben)** angehakt und klicke auf **Senden**.
 
 Beim ersten Mal importierst du die Datei im Renderer wie jedes Modell. Danach drückst du nach jedem Speichern in Lapin **Reimport** in Twinmotion oder **Reload** in D5. Lapin bittet den Renderer nie selbst, neu zu laden: keines der Programme erlaubt das einem anderen ohne sein eigenes Plugin.
 
 Wenn du an einen Renderer sendest, der schon eine Verknüpfung hat, bearbeitet der Dialog diese Verknüpfung: die Datei bleibt, wo sie ist, und **Aktualisieren und schreiben** schreibt sie sofort mit den neuen Optionen. Für eine zweite Kopie an anderer Stelle klicke auf **Neue Verknüpfung…** neben der Datei.
+
+## Das realistische Modell
+
+Die Datei enthält das Modell so, wie die 3D-Ansicht es unter **Ansicht → Anzeigequalität → Realistisch** zeigt, nicht seine einfachen farbigen Körper. **Bäume, Sträucher, Hecken, Gras und Kulturen** sind die eigenen Pflanzen der realistischen Ansicht, jede so, wie sie dort steht (derselbe Stamm, dieselben Äste und Blätter, derselbe Ort, dieselbe Drehung, Größe und Tönung), auch die, die eine Erweiterung hinzufügt (die Tomaten, der Mais und die Blumen des Gartens). Die Datei hält von jeder Pflanzenart eine Kopie und setzt sie viele Male, sodass ein Feld mit tausend Pflanzen klein bleibt und Twinmotion es als Instanzen übernimmt. **Die Materialien tragen ihre Texturen** (Ziegel, Beton, Holz, Putz, Stein, Fliesen) in ihrer Farbe und Größe; ein Material mit eigenem Bild behält sein Bild. Die Materialien der Pflanzen sind wenige und nach ihrer Art benannt, *Leaves (…)*, *Grass (…)*, *Bark (…)*, sodass du sie im Renderer austauschen kannst.
+
+Jede Pflanze ist ein eigenes Objekt unter ihrer Pflanzung (*Linde 1*, *Linde 2*…). Wenn du lieber die Bäume des Renderers nimmst, wähle **Einfache Körper (im Renderer zu ersetzen)**. Die realistischen Pflanzen gehen in GLB-Dateien; die FBX-Datei für D5 enthält vorerst die einfachen Körper (mit den Texturen). Eine Pflanzung, die kurz vor dem Schreiben geändert wird (ein automatisches Speichern einer geteilten Sitzung), geht einmal als einfacher Körper, und die Hinweise der Verknüpfung sagen es; das nächste Speichern oder **Jetzt schreiben** bringt ihre Pflanzen zurück. Der Himmel, der Boden um das Grundstück und die Lichteffekte gehören dem Renderer.
 
 ## Was der Renderer behält
 

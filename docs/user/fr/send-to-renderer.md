@@ -20,11 +20,18 @@ Envoyer au moteur de rendu ne fonctionne que dans l’application de bureau : le
 2. Choisissez le **Moteur de rendu**.
 3. Choisissez la **Vue** : **tout le modèle**, ou une vue 3D enregistrée, qui envoie ce que cette vue montre. Avec des phases, choisissez la **Phase** pour envoyer le bâtiment tel qu’il est à sa fin. L’**Origine** est le point de base du projet sauf choix contraire, pour que le modèle reste en place dans le moteur de rendu quand le point de topographie bouge.
 4. **Inclure** : les **lumières du modèle** (les luminaires surfaciques deviennent des spots, et la boîte de dialogue le dit), les **caméras des vues** (une par vue 3D enregistrée, nommée d’après elle) et **le soleil**, au jour et à l’heure de **Vue → Soleil et ombres**.
-5. Laissez coché **Tenir à jour (réécrire à l’enregistrement)** et cliquez sur **Envoyer**.
+5. **Plantes**: **Plantes réalistes de Lapin** / **Volumes simples (à remplacer dans le moteur de rendu)** ([Le modèle réaliste](#le-modèle-réaliste)).
+6. Laissez coché **Tenir à jour (réécrire à l’enregistrement)** et cliquez sur **Envoyer**.
 
 La première fois, importez le fichier dans le moteur de rendu comme n’importe quel modèle. Ensuite, après chaque enregistrement dans Lapin, appuyez sur **Reimport** dans Twinmotion ou sur **Reload** dans D5. Lapin ne demande jamais lui-même au moteur de rendu de recharger : aucun des deux programmes ne le permet à un autre sans son propre plugin.
 
 Envoyer vers un moteur de rendu qui a déjà un lien modifie ce lien : le fichier reste où il est, et **Mettre à jour et écrire** le réécrit aussitôt avec les nouvelles options. Pour une deuxième copie ailleurs, cliquez sur **Nouveau lien…** à côté du fichier.
+
+## Le modèle réaliste
+
+Le fichier contient le modèle tel que la vue 3D le montre dans **Vue → Qualité d’affichage → Réaliste**, et non ses volumes simples colorés. **Arbres, arbustes, haies, gazon et cultures** sont les plantes de la vue réaliste elle-même, chacune telle qu’elle s’y trouve (le même tronc, les mêmes branches et feuilles, la même place, la même rotation, taille et teinte), y compris celles qu’ajoute une extension (les tomates, le maïs et les fleurs du potager). Le fichier garde une copie de chaque sorte de plante et la place de nombreuses fois : un champ de mille plantes reste léger, et Twinmotion le reprend en instances. **Les matériaux portent leurs textures** (brique, béton, bois, enduit, pierre, carrelage) dans leur couleur et à leur taille ; un matériau avec sa propre image garde son image. Les matériaux des plantes sont peu nombreux et nommés d’après ce qu’ils sont, *Leaves (…)*, *Grass (…)*, *Bark (…)*, pour que vous puissiez les remplacer dans le moteur de rendu.
+
+Chaque plante est un objet à part sous sa plantation (*Tilleul 1*, *Tilleul 2*…). Si vous préférez les arbres du moteur de rendu, choisissez **Volumes simples (à remplacer dans le moteur de rendu)**. Les plantes réalistes vont dans les fichiers GLB ; le fichier FBX pour D5 porte pour l’instant les volumes simples (avec les textures). Une plantation modifiée juste avant l’écriture du fichier (un enregistrement automatique d’une session partagée) part une fois comme son volume simple, et les notes du lien le disent ; l’enregistrement suivant ou **Écrire maintenant** remet ses plantes. Le ciel, le sol autour du terrain et les effets de lumière appartiennent au moteur de rendu.
 
 ## Ce que le moteur de rendu garde
 

@@ -20,11 +20,18 @@ Enviar para o renderizador funciona só no aplicativo de desktop: o navegador n�
 2. Escolha o **Renderizador**.
 3. Escolha a **Vista**: **todo o modelo**, ou uma vista 3D salva, que envia o que essa vista mostra. Com fases, escolha a **Fase** para enviar o edifício como está ao fim dela. A **Origem** é o ponto base do projeto, a menos que você escolha outra, para que o modelo fique no lugar no renderizador quando o ponto de levantamento se move.
 4. **Incluir**: as **luzes do modelo** (as luminárias de painel viram spots, e a caixa de diálogo diz isso), as **câmeras das vistas** (uma por vista 3D salva, com o nome dela) e **o sol**, no dia e na hora de **Vista → Sol e sombras**.
-5. Deixe marcado **Manter atualizado (reescrever ao salvar)** e clique em **Enviar**.
+5. **Plantas**: **Plantas realistas do Lapin** / **Corpos simples (para substituir no renderizador)** ([O modelo realista](#o-modelo-realista)).
+6. Deixe marcado **Manter atualizado (reescrever ao salvar)** e clique em **Enviar**.
 
 Na primeira vez, importe o arquivo no renderizador como qualquer modelo. Depois, a cada salvamento no Lapin, clique em **Reimport** no Twinmotion ou em **Reload** no D5. O Lapin nunca pede sozinho ao renderizador que recarregue: nenhum dos dois programas deixa outro fazer isso sem o seu próprio plugin.
 
 Enviar para um renderizador que já tem um vínculo edita esse vínculo: o arquivo fica onde está, e **Atualizar e gravar** o grava na hora com as novas opções. Para uma segunda cópia em outro lugar, clique em **Novo vínculo…** ao lado do arquivo.
+
+## O modelo realista
+
+O arquivo contém o modelo como a vista 3D o mostra em **Vista → Qualidade de exibição → Realista**, e não os seus corpos simples coloridos. **Árvores, arbustos, sebes, grama e culturas** são as plantas da própria vista realista, cada uma como está na vista (o mesmo tronco, os mesmos galhos e folhas, o mesmo lugar, giro, tamanho e tom), também as que uma extensão adiciona (os tomates, o milho e as flores da horta). O arquivo guarda uma cópia de cada tipo de planta e a coloca muitas vezes, assim um campo de mil plantas continua pequeno e o Twinmotion o recebe como instâncias. **Os materiais levam as suas texturas** (tijolo, concreto, madeira, reboco, pedra, revestimento) na sua cor e no seu tamanho; um material com imagem própria mantém a sua imagem. Os materiais das plantas são poucos e têm o nome do que são, *Leaves (…)*, *Grass (…)*, *Bark (…)*, para que você os troque no renderizador.
+
+Cada planta é um objeto próprio sob a sua plantação (*Tília 1*, *Tília 2*…). Se preferir as árvores do renderizador, escolha **Corpos simples (para substituir no renderizador)**. As plantas realistas vão nos arquivos GLB; o arquivo FBX para o D5 leva por enquanto os corpos simples (com as texturas). Uma plantação alterada logo antes de o arquivo ser escrito (um salvamento automático de uma sessão compartilhada) vai uma vez como o seu corpo simples, e as notas do vínculo dizem isso; o próximo salvamento ou **Gravar agora** devolve as suas plantas. O céu, o chão ao redor do terreno e os efeitos de luz são do renderizador.
 
 ## O que o renderizador mantém
 

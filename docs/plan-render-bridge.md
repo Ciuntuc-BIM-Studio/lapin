@@ -1,6 +1,6 @@
 # Plan: legătura cu Twinmotion și D5 Render (propus, decizia 1009)
 
-Stare: **în lucru** (03.12.2026): R1, R4, R2 (motorul) și R3 (interfața) făcute, extensia FBX rămâne; răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
+Stare: **în lucru** (04.12.2026): R1, R4, R2 (motorul), R3 (interfața) și R5 (versiunea realistă) făcute, extensia FBX rămâne; răspunsurile lui Ionuț în §8. Cerut de Ionuț: „un bridge între Lapin și D5 și Twinmotion”, în varianta cea mai ușoară pentru utilizator. Varianta aleasă (a): Twinmotion prin GLB, din nucleu; D5 prin FBX, cu un scriitor propriu pus într-o extensie separată din store.
 
 ## 1. Ținta
 
@@ -105,6 +105,36 @@ Teste: `RenderLinkTests` (11). Rămân: măsurarea pe `modele/Bloc-P-4.ifc` și 
 
 **Făcut (03.12.2026).** Formatul e un serviciu al catalogului de module (`MeshExportHooks.Register(registry, new MeshFormat(id, nume, extensii, scriitor, binary, honours))`, în `Lapin.Mesh`, contractul 1.2), nu un registru static: trăiește cât produsul încărcat (modulele nu se descarcă, deci nu e nevoie de dezînregistrare), fiecare test are catalogul lui și o extensie care cade nu lasă nimic. Extensia trimite la `Lapin.Platform` și `Lapin.Mesh`. Un id al Lapin (glb, gltf, usdz, usda, dae, obj, frag, bos; și ifc, step, zip) e refuzat; al doilea format cu același id, din orice modul, e refuzat de `IModuleRegistry.Service` prin `IKeyedService` („The 3D format „fbx” is registered already, by „…””). `project.exportMesh` cu id-ul lui îi dă scriitorului scena făcută pentru el: luminile, camerele, soarele, muchiile și norii de puncte doar dacă le duce (`MeshOptions`), cu notă pentru cele cerute și lăsate; un scriitor cu mai multe fișiere le dă la zip (prima extensie „zip”); fișierul ia prima extensie. Un format necunoscut: „„fbx” is not a 3D format here: install the extension that adds it.” Interogarea `mesh.formats` (metodă a protocolului, ca `session.catalogue`, deci nu în `catalogue.json`, care ține comenzile și interogările modulelor) dă formatele Lapin în ordine, apoi pe cele înregistrate (`id`, `name`, `extensions`, `binary`, `options`, `builtIn`, `from`); orice oaspete al unei sesiuni partajate o poate citi, ca `session.info` (nimic al gazdei în ea), și poate exporta în formatul unei extensii, cum îi citește interogările (un export e doar octeți). Dialogul Export 3D ia lista de la motor (`meshFormats.ts`): formatele Lapin cu etichetele de azi, în aceeași ordine, cel înregistrat sub numele lui; muchiile și norii de puncte sunt gri unde formatul nu le duce; un motor mai vechi dă lista de azi. Teste: `MeshExportHooksTests` (6), `meshFormats.test.ts` (3). Send to renderer (R3) și `render.link` (R2) vor citi aceeași listă.
 
+### R5. Versiunea realistă în fișier (decizia 1090)
+
+Cerut de Ionuț (04.12.2026): fișierul trimis la randare să aibă versiunea realistă a modelului, cea pe care o arată vederea 3D în calitatea Realistic (plantele detaliate, și ale extensiilor, materialele cu texturile lor), nu corpurile simple de azi.
+
+**Ce arată vederea realistă și GLB-ul nu avea** (analiza din 04.12.2026):
+
+| Ce | Unde se face | În GLB până acum |
+|---|---|---|
+| Plantele detaliate: trunchiul, ramurile, cardurile de frunze, iarba (`vegetation.ts`), crescute din sămânța fiecărei plante; și felurile adăugate de extensii (SDK 1.2 `addPlantKind`/`addPlantSource`: roșiile, porumbul, florile grădinii) | interfața: geometria în `vegetation.ts` (pur, fără three.js), atlasul de frunze și scoarța desenate pe canvas (`vegetationTextures.ts`), așezarea în `vegetation3d.ts` | corpul colorat al plantației (`Plantings.Body`) sau macheta (decizia 818) |
+| Texturile desenate ale materialelor (cărămidă, beton, lemn, tencuială, piatră, metal, izolație, pământ, plăci), nuanțate cu culoarea materialului, așezate în metri (`textures.ts`) | interfața (canvas) | doar culoarea; imaginea proprie a materialului da |
+| Rugozitatea, metalul, sticla (transmisie, ior), emisia, hărțile de relief (normală, rugozitate, ocluzie) | motorul (`MaterialLook`) | da, de dinainte |
+| Luminile, camerele vederilor, soarele | motorul | da (R1) |
+| Ortofoto pe teren, figurile de entourage cu poza lor | interfața, din imaginile modelului | nu: rămân pe mai târziu (le poate face motorul singur, fără interfață) |
+| Cerul, norii, pajiștea de sub model unde nu e teren, ocluzia ecranului, strălucirea, sondele de reflexie, ceața | efecte ale vederii | nu, și nici nu trebuie: programul de randare are cerul, solul și efectele lui |
+
+**Decizia: un singur generator, cel din interfață; motorul scrie.** Plantele și texturile desenate se fac numai în interfață, iar fișierul viu îl scrie motorul la salvare, fără interfață pe drum (și la salvarea automată a sesiunii partajate). Variantele cântărite:
+- *Generatorul portat în C#*, ca motorul să crească singur plantele: două generatoare care se despart cu timpul, și imposibil pentru plantele extensiilor, al căror cod e JavaScript. Refuzat.
+- *Motorul cere plantele interfeței la scriere*: scrierea e după salvare, pe firul gazdei, și uneori fără fereastră (salvarea automată). Refuzat.
+- **Ales: interfața dă motorului „aspectul realist”, motorul îl ține și îl folosește la fiecare scriere.** Metoda protocolului `mesh.realistic` (doar gazda; nu începe cu `render.`, pe care gazda le răspunde singură, în afara cozii; nu e comandă, nu intră în undo, în model sau în fișierul proiectului; nu e în `catalogue.json`, ca `mesh.formats`) primește: prototipurile plantelor (geometria nivelului 0, după cheia lor, `prototypeKey`), atlasul de frunze și scoarța (pixelii RGBA, pe care motorul îi face PNG, ca octeții să fie aceiași de la o scriere la alta), plantațiile (pentru fiecare: interogarea din care au venit plantele și răspunsul ei, părțile corpului care rămân văzute, ca pământul unui strat înălțat, speciile cu culoarea frunzelor și a scoarței, și fiecare plantă: prototipul, locul, rotirea, scara, nuanța) și texturile desenate ale materialelor (felul, culoarea, mărimea în metri, pixelii). Răspunsul spune ce ține motorul și `epoch`-ul lui (se schimbă la deschiderea altui proiect, când interfața trimite din nou tot).
+- *Prospețimea*: la fiecare scriere motorul pune din nou întrebarea sursei (`civil.plantInstances`, `garden.plantInstances`…) pentru plantațiile pe care le ține și o compară, număr cu număr, cu răspunsul din care a crescut interfața plantele. O plantație schimbată între timp, sau pe care interfața n-a trimis-o încă, pleacă în fișier cu corpul ei, cu nota „N plantation(s) went as their simple bodies: …”; o textură a cărei culoare nu mai e a materialului nu se pune. Fișierul nu arată niciodată plante în alt loc decât modelul.
+- *Când trimite interfața*: doar dacă proiectul are o legătură cu plantele realiste; la conectare și la deschiderea proiectului, la fiecare schimbare a modelului (după o pauză scurtă), înainte de fiecare salvare din interfață, înainte de `render.link` și „Write now”. Trimite doar ce s-a schimbat (o amprentă pe plantație și pe material).
+
+**Forma în GLB: instanțe glTF din nucleul specificației.** Un prototip are geometria o singură dată (`POSITION`, `NORMAL`, `TEXCOORD_0`, indicii), iar fiecare plantă e un nod care trimite la o plasă: Twinmotion (Unreal) face din fiecare plasă un singur obiect cu instanțe, deci un lan de porumb de o mie de plante costă câteva prototipuri. `EXT_mesh_gpu_instancing` nu: un cititor care nu-l știe ar arăta o singură plantă pe tot lanul. Nuanța fiecărei plante (cele 16 trepte ale `placementOf`) e un `COLOR_0` al combinației prototip × nuanță, lângă aceleași poziții și indici, înmulțit cum îl înmulțește vederea (culoarea speciei liniară în materialul frunzelor, nuanța și umbrirea în vârfuri); un cititor care ignoră `COLOR_0` are frunzele în culoarea speciei. Materialele sunt puține, ca să fie ușor de înlocuit în programul de randare: „Leaves (specie)” (atlasul, `alphaMode: MASK`, `alphaCutoff` 0,45, pe ambele fețe), „Grass (specie)” (fără imagine), „Bark (fel)” (scoarța); numele lor sunt înghețate ca ale celorlalte (cheile `plant:…`). Nodurile: sub nodul plantației („Nume [GlobalId]”), câte unul pe plantă, „Specie n”, cu poziția, rotirea în jurul verticalei și scara, și `extras` (`kind: plant`, specia, sămânța); părțile păstrate ale corpului rămân plasa plantației.
+
+**Opțiunea legăturii:** `plants`: `realistic` (implicit) sau `simple` (corpurile simple, de înlocuit cu plantele programului de randare). Dialogul Send to renderer are rândul **Plants**: „Lapin's realistic plants” / „Simple bodies (to replace in the renderer)”. FBX-ul pentru D5 nu duce plantele realiste (scriitorul lui nu știe de instanțe, F3): plantele pleacă acolo ca corpuri, cu notă; texturile desenate ale materialelor merg în orice format care duce imagini.
+
+**Făcut (04.12.2026).** Motorul: `RealisticLook` (Lapin.Mesh, ținut de `RenderLinkWriter`, lăsat la deschiderea altui proiect), `MeshPng`, plantele în `MeshScene` (`MeshElement.Plants`, `MeshScene.Prototypes`) și în `GltfWriter` (normalele făcute unitare, `TEXCOORD_0` doar unde materialul are imagine, o imagine o singură dată oricâte materiale o poartă), opțiunea `plants` a legăturii. Interfața: `realisticLook.ts` (forma pentru motor, din regulile vederii: `prototype`, `placementOf`, `leafColour`, `barkOf`, `plainLeaves`), `renderRealistic.ts` (ce s-a schimbat, trimis; epoch-ul), rândul **Plants** din dialog. Măsurat pe `garden-farm-test.lapin` (casa, terenul, livada, arbuștii, lanul de porumb, straturile grădinii): 12 plantații și straturi, 2 702 plante din 46 de prototipuri, 13 texturi desenate; GLB-ul de la 8,9 MB (corpurile) la 7,5 MB (plantele realiste și texturile; corpurile cu texturile: 9,3 MB); validatorul Khronos: nicio eroare, niciun avertisment; GLTFLoader-ul din three.js îl arată ca vederea realistă. Trimiterea: 1,1 s; scrierea: 0,3 s. Teste: `RenderRealisticTests` (6), `realisticLook.test.ts` (6). Rămâne verificarea de mână în Twinmotion (Reimport: instanțele, decuparea frunzelor, culorile din vârfuri).
+
+**Ce rămâne:** fețele de capăt și de sus cu textura lor (capătul cărămizii, al lemnului) primesc textura feței lungi, ca să nu se înmulțească materialele; ortofoto-ul și pozele figurilor de entourage (le poate face motorul); exportul simplu File → Export 3D rămâne cum era.
+
 ## 6. Extensia FBX (D5)
 
 Depozit separat, `../lapin-fbx`, extensie gratuită în store, `kind: "module"`, MIT, cu `engine.assembly` `Lapin.Fbx.dll` și `ProjectReference` la `Lapin.Platform` și `Lapin.Mesh`, ca `lapin-revit`.
@@ -138,9 +168,10 @@ Teste (în extensie, ca la `lapin-revit`): antetul și subsolul la octet; un cit
 1. **R1** luminile și camerele în GLB (folosesc și S6/Blender). **Făcut 03.12.2026.**
 2. **R4** hook-ul de format. **Făcut 03.12.2026.**
 3. **R2 + R3** fișierul viu și dialogul, întâi pentru Twinmotion (GLB) și „Altul”. **R2 (motorul) și R3 (interfața) făcute 03.12.2026.**
-4. **F0** proba în D5.
-5. **F1 + F2** extensia FBX.
-6. Ghidul și, la sfârșit, un tutorial video (Lapin → Twinmotion, Lapin → D5).
+4. **R5** versiunea realistă în fișier: plantele detaliate și texturile desenate (decizia 1090). **Făcut 04.12.2026.**
+5. **F0** proba în D5.
+6. **F1 + F2** extensia FBX.
+7. Ghidul și, la sfârșit, un tutorial video (Lapin → Twinmotion, Lapin → D5).
 
 ## 8. Întrebările și răspunsurile lui Ionuț (03.12.2026)
 

@@ -20,11 +20,18 @@ Wyślij do renderera działa tylko w aplikacji desktopowej: przeglądarka nie ma
 2. Wybierz **Renderer**.
 3. Wybierz **Widok**: **cały model** albo zapisany widok 3D, który wysyła to, co ten widok pokazuje. Przy fazach wybierz **Fazę**, aby wysłać budynek taki, jaki jest na jej końcu. **Początek układu** to punkt bazowy projektu, chyba że wybierzesz inaczej, aby model został na miejscu w rendererze, gdy przesunie się punkt pomiarowy.
 4. **Uwzględnij**: **światła modelu** (oprawy panelowe stają się reflektorami, co okno mówi), **kamery widoków** (po jednej na zapisany widok 3D, nazwane jak on) i **słońce** w dniu i godzinie z **Widok → Słońce i cienie**.
-5. Zostaw zaznaczone **Utrzymuj aktualny (zapisuj przy zapisie projektu)** i kliknij **Wyślij**.
+5. **Rośliny**: **Realistyczne rośliny Lapina** / **Proste bryły (do zastąpienia w programie renderującym)** ([Model realistyczny](#model-realistyczny)).
+6. Zostaw zaznaczone **Utrzymuj aktualny (zapisuj przy zapisie projektu)** i kliknij **Wyślij**.
 
 Za pierwszym razem zaimportuj plik w rendererze jak każdy model. Potem po każdym zapisie w Lapin naciśnij **Reimport** w Twinmotion lub **Reload** w D5. Lapin nigdy sam nie prosi renderera o ponowne wczytanie: żaden z tych programów nie pozwala na to innemu bez własnej wtyczki.
 
 Wysyłając do renderera, który ma już połączenie, okno edytuje to połączenie: plik zostaje tam, gdzie jest, a **Zaktualizuj i zapisz** od razu zapisuje go z nowymi opcjami. Aby zrobić drugą kopię gdzie indziej, kliknij **Nowe połączenie…** obok pliku.
+
+## Model realistyczny
+
+Plik zawiera model taki, jak pokazuje go widok 3D w **Widok → Jakość wyświetlania → Realistyczny**, a nie jego proste kolorowe bryły. **Drzewa, krzewy, żywopłoty, trawa i uprawy** to rośliny samego widoku realistycznego, każda tak, jak stoi w widoku (ten sam pień, gałęzie i liście, to samo miejsce, obrót, wielkość i odcień), także te, które dodaje rozszerzenie (pomidory, kukurydza i kwiaty ogrodu). Plik trzyma jedną kopię każdego rodzaju rośliny i umieszcza ją wiele razy, więc pole tysiąca roślin pozostaje małe, a Twinmotion bierze je jako instancje. **Materiały mają swoje tekstury** (cegła, beton, drewno, tynk, kamień, płytki) w swoim kolorze i rozmiarze; materiał z własnym obrazem zachowuje swój obraz. Materiałów roślin jest niewiele i są nazwane od tego, czym są, *Leaves (…)*, *Grass (…)*, *Bark (…)*, więc możesz je podmienić w programie renderującym.
+
+Każda roślina jest osobnym obiektem pod swoim nasadzeniem (*Lipa 1*, *Lipa 2*…). Jeśli wolisz drzewa programu renderującego, wybierz **Proste bryły (do zastąpienia w programie renderującym)**. Realistyczne rośliny trafiają do plików GLB; plik FBX dla D5 zawiera na razie proste bryły (z teksturami). Nasadzenie zmienione tuż przed zapisaniem pliku (automatyczny zapis wspólnej sesji) trafia raz jako prosta bryła, a uwagi połączenia to mówią; następny zapis lub **Zapisz teraz** przywraca jego rośliny. Niebo, grunt wokół działki i efekty świetlne należą do programu renderującego.
 
 ## Co zachowuje renderer
 

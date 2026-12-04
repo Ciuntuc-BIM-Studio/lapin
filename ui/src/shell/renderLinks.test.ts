@@ -4,7 +4,7 @@ import {
   type RenderLinkDto, type RenderOptions,
 } from './renderLinks';
 
-const OPTIONS: RenderOptions = { viewId: null, phase: null, origin: 'base', lights: true, cameras: true, sun: true, sunDate: '2026-06-21', sunHour: 14, flat: false, live: true };
+const OPTIONS: RenderOptions = { viewId: null, phase: null, origin: 'base', lights: true, cameras: true, sun: true, sunDate: '2026-06-21', sunHour: 14, flat: false, live: true, plants: 'realistic' };
 const GLB = [{ id: 'glb' }, { id: 'gltf' }];
 const WITH_FBX = [...GLB, { id: 'fbx' }];
 

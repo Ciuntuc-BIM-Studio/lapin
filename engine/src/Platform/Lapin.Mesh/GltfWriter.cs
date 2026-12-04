@@ -26,7 +26,7 @@ namespace Lapin.Mesh;
 public static class GltfWriter
 {
     const int ArrayBuffer = 34962, ElementArrayBuffer = 34963;
-    const int Float = 5126, UnsignedInt = 5125;
+    const int Float = 5126, UnsignedInt = 5125, UnsignedByte = 5121;
     const int Triangles = 4, Lines = 1;
 
     /// <summary>
@@ -93,6 +93,34 @@ public static class GltfWriter
             return Accessors.Count - 1;
         }
 
+        /// <summary>VEC2 floats with v turned as glTF has it (v' = 1 − v: an image's top row is glTF's v = 0, the view's v = 1).</summary>
+        public int Vec2Top(float[] uv)
+        {
+            var bytes = new byte[uv.Length * 4];
+            for (var i = 0; i < uv.Length; i++) BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(i * 4), i % 2 == 1 ? 1 - uv[i] : uv[i]);
+            var view = View(bytes, ArrayBuffer);
+            Accessors.Add(w => { w.WriteNumber("bufferView", view); w.WriteNumber("componentType", Float); w.WriteNumber("count", uv.Length / 2); w.WriteString("type", "VEC2"); });
+            return Accessors.Count - 1;
+        }
+
+        /// <summary>
+        /// Vertex colours (rgb, linear 0–1) times a tint, as COLOR_0: normalized unsigned bytes, four a vertex (alpha 1), so every
+        /// vertex starts on four bytes as glTF asks.
+        /// </summary>
+        public int Color4(float[] rgb, float tr, float tg, float tb)
+        {
+            var n = rgb.Length / 3;
+            var bytes = new byte[n * 4];
+            static byte B(float v) => (byte)Math.Clamp((int)MathF.Round(v * 255), 0, 255);
+            for (var i = 0; i < n; i++)
+            {
+                bytes[i * 4] = B(rgb[i * 3] * tr); bytes[i * 4 + 1] = B(rgb[i * 3 + 1] * tg); bytes[i * 4 + 2] = B(rgb[i * 3 + 2] * tb); bytes[i * 4 + 3] = 255;
+            }
+            var view = View(bytes, ArrayBuffer);
+            Accessors.Add(w => { w.WriteNumber("bufferView", view); w.WriteNumber("componentType", UnsignedByte); w.WriteBoolean("normalized", true); w.WriteNumber("count", n); w.WriteString("type", "VEC4"); });
+            return Accessors.Count - 1;
+        }
+
         /// <summary>A file's bytes as a view of their own (an image in a GLB): no target.</summary>
         public int Raw(byte[] bytes) => View(bytes, 0);
 
@@ -135,14 +163,69 @@ public static class GltfWriter
             for (var i = 0; i < lin.Length; i++) lin[i] = Linear(c.Colors[i] / 255f);
             return (c.Name, Position: buffers.Vec3(c.Positions, true), Color: buffers.Vec3(lin, false));
         }).ToList();
+        // The realistic plants (docs/plan-render-bridge.md R5): each prototype's geometry once; a COLOR_0 per prototype and tint (the
+        // view's per-plant tint times the prototype's shading), beside the same positions and triangles; a mesh per prototype, tint
+        // and materials, which every plant of that kind is a node of (glTF's own instancing: a reader makes one mesh of it).
+        var plantMeshes = new List<(string Name, List<(int Position, int Normal, int? Uv, int Color, int Indices, int Material)> Prims)>();
+        var plantMeshOf = new Dictionary<MeshPlant, int>(ReferenceEqualityComparer.Instance);
+        {
+            var shared = new Dictionary<(int, bool), (int Position, int Normal, int Indices)>();
+            var uvs = new Dictionary<(int, bool), int>();
+            var colours = new Dictionary<(int, bool, string), int>();
+            var byKey = new Dictionary<string, int>(StringComparer.Ordinal);
+            // The normals made unit as glTF asks (the view's generator leaves some a little long; a light is shaded the same).
+            (int, int, int?, int) Shared(int proto, bool wood, MeshPlantMesh m, int material)
+            {
+                if (!shared.TryGetValue((proto, wood), out var s))
+                    shared[(proto, wood)] = s = (buffers.Vec3(m.Positions, true), buffers.Vec3(UnitNormals(m.Normals), false), buffers.Indices(m.Indices));
+                // Texture coordinates only for a material with an image (plain leaves, grass, have none).
+                int? uv = null;
+                if (scene.Materials[material].Texture != null)
+                    uv = uvs.TryGetValue((proto, wood), out var u) ? u : uvs[(proto, wood)] = buffers.Vec2Top(m.Uvs);
+                return (s.Position, s.Normal, uv, s.Indices);
+            }
+            foreach (var g in scene.Groups)
+                foreach (var e in g.Elements.SelectMany(x => x.Flatten()))
+                    foreach (var p in e.Plants ?? [])
+                    {
+                        var proto = scene.Prototypes[p.Prototype];
+                        var tint = string.Join(",", p.Tint.Select(t => t.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)));
+                        var key = $"{p.Prototype}|{tint}|{p.Leaves}|{p.Bark}";
+                        if (!byKey.TryGetValue(key, out var mesh))
+                        {
+                            var prims = new List<(int, int, int?, int, int, int)>();
+                            if (proto.Wood is { } wood && p.Bark >= 0)
+                            {
+                                var (pos, nor, uv, idx) = Shared(p.Prototype, true, wood, p.Bark);
+                                // The bark takes the tint's green, as the view's.
+                                var ck = (p.Prototype, true, tint);
+                                if (!colours.TryGetValue(ck, out var col)) colours[ck] = col = buffers.Color4(wood.Colors, p.Tint[1], p.Tint[1], p.Tint[1]);
+                                prims.Add((pos, nor, uv, col, idx, p.Bark));
+                            }
+                            {
+                                var (pos, nor, uv, idx) = Shared(p.Prototype, false, proto.Leaves, p.Leaves);
+                                var ck = (p.Prototype, false, tint);
+                                if (!colours.TryGetValue(ck, out var col)) colours[ck] = col = buffers.Color4(proto.Leaves.Colors, p.Tint[0], p.Tint[1], p.Tint[2]);
+                                prims.Add((pos, nor, uv, col, idx, p.Leaves));
+                            }
+                            plantMeshes.Add(($"Plant {proto.Key} {tint}", prims));
+                            byKey[key] = mesh = plantMeshes.Count - 1;
+                        }
+                        plantMeshOf[p] = mesh;
+                    }
+        }
         // The materials' own images: one each, in the buffer (GLB) or as data URIs (.gltf); a texture per image, all on one repeating sampler.
         // Its normal map too (glTF's normalTexture); a bump map has no place in glTF 2.0's core and stays out.
         var textured = new List<MeshTexture>();
         var textureOf = new Dictionary<int, int>();
         var normalOf = new Dictionary<int, int>();
         var imageViews = new List<int>();
+        // One image however many materials wear it (the foliage atlas: every species' leaves).
+        var imageOf = new Dictionary<MeshTexture, int>(ReferenceEqualityComparer.Instance);
         int Image(MeshTexture t)
         {
+            if (imageOf.TryGetValue(t, out var known)) return known;
+            imageOf[t] = textured.Count;
             textured.Add(t);
             imageViews.Add(binary ? buffers.Raw(t.Bytes) : -1);
             return textured.Count - 1;
@@ -173,6 +256,8 @@ public static class GltfWriter
             w.WriteNumber("scene", 0);
             w.WriteStartArray("scenes"); w.WriteStartObject(); w.WriteString("name", scene.Project); w.WriteStartArray("nodes"); w.WriteNumberValue(0); w.WriteEndArray(); w.WriteEndObject(); w.WriteEndArray();
 
+            // The plants' meshes come after the elements' and the clouds'.
+            var element0 = meshes.Count + clouds.Count;
             // Nodes: the project (0), the building (1), then each group, its elements, and an assembly's parts under it.
             // Every node takes its index before its children are numbered, then all are written in order.
             var nodes = new List<Action<Utf8JsonWriter>>();
@@ -192,12 +277,32 @@ public static class GltfWriter
                 });
                 return nodes.Count - 1;
             }
+            // A plant: a node of its prototype's mesh, at its foot, turned about the vertical (the model's Z, glTF's Y), scaled whole.
+            int PlantNode(MeshPlant p, MeshElement e)
+            {
+                var mesh = element0 + plantMeshOf[p];
+                nodes.Add(w =>
+                {
+                    w.WriteStartObject(); w.WriteString("name", p.Name); w.WriteNumber("mesh", mesh);
+                    Translation(w, new Vec3(p.X, p.Y, p.Z));
+                    var (sh, ch) = (Math.Sin(p.Turn / 2), Math.Cos(p.Turn / 2));
+                    if (Math.Abs(sh) > 1e-12)
+                    {
+                        w.WriteStartArray("rotation"); w.WriteNumberValue(0); w.WriteNumberValue(Math.Round(sh, 9)); w.WriteNumberValue(0); w.WriteNumberValue(Math.Round(ch, 9)); w.WriteEndArray();
+                    }
+                    if (Math.Abs(p.Scale - 1) > 1e-9) { w.WriteStartArray("scale"); for (var k = 0; k < 3; k++) w.WriteNumberValue(Math.Round(p.Scale, 6)); w.WriteEndArray(); }
+                    w.WriteStartObject("extras"); w.WriteString("kind", "plant"); w.WriteString("species", p.Species); w.WriteNumber("seed", p.Seed); w.WriteString("planting", e.GlobalId); w.WriteEndObject();
+                    w.WriteEndObject();
+                });
+                return nodes.Count - 1;
+            }
             int Node(MeshElement e, MeshGroup g)
             {
                 var index = nodes.Count;
                 nodes.Add(null!);
                 var children = (e.Children ?? []).Select(c => Node(c, g)).ToList();
                 foreach (var li in lightsOf[e.GlobalId]) children.Add(LightNode(li));
+                foreach (var p in e.Plants ?? []) children.Add(PlantNode(p, e));
                 nodes[index] = w =>
                 {
                     w.WriteStartObject(); w.WriteString("name", e.Name);
@@ -350,6 +455,20 @@ public static class GltfWriter
                 w.WriteEndArray();
                 w.WriteEndObject();
             }
+            foreach (var (name, prims) in plantMeshes)
+            {
+                w.WriteStartObject(); w.WriteString("name", name);
+                w.WriteStartArray("primitives");
+                foreach (var (pos, nor, uv, col, idx, mat) in prims)
+                {
+                    w.WriteStartObject();
+                    w.WriteStartObject("attributes"); w.WriteNumber("POSITION", pos); w.WriteNumber("NORMAL", nor); if (uv is { } u) w.WriteNumber("TEXCOORD_0", u); w.WriteNumber("COLOR_0", col); w.WriteEndObject();
+                    w.WriteNumber("indices", idx); w.WriteNumber("material", mat); w.WriteNumber("mode", Triangles);
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+                w.WriteEndObject();
+            }
             w.WriteEndArray();
 
             if (textured.Count > 0)
@@ -380,8 +499,9 @@ public static class GltfWriter
                 int? normal = normalOf.TryGetValue(mi, out var nt) ? nt : null;
                 int? rough = roughnessOf.TryGetValue(mi, out var rt) ? rt : null;
                 int? occlusion = occlusionOf.TryGetValue(mi, out var ot) ? ot : null;
-                if (textureOf.TryGetValue(mi, out var tex)) Material(w, mat.Name, 1, 1, 1, mat.Alpha, mat.Category, tex, mat.Pbr, normal, rough, occlusion);
-                else Material(w, mat.Name, Linear(mat.R), Linear(mat.G), Linear(mat.B), mat.Alpha, mat.Category, null, mat.Pbr, normal, rough, occlusion);
+                // A plant's leaves and bark: the colour multiplies the (neutral) image, as the view tints them.
+                if (textureOf.TryGetValue(mi, out var tex) && mat.Key?.StartsWith("plant:", StringComparison.Ordinal) != true) Material(w, mat.Name, 1, 1, 1, mat.Alpha, mat.Category, tex, mat.Pbr, normal, rough, occlusion);
+                else Material(w, mat.Name, Linear(mat.R), Linear(mat.G), Linear(mat.B), mat.Alpha, mat.Category, textureOf.TryGetValue(mi, out var own) ? own : null, mat.Pbr, normal, rough, occlusion, mat.AlphaCutoff);
             }
             if (anyEdges) Material(w, "Edges", 0, 0, 0, 1, null);
             w.WriteEndArray();
@@ -432,6 +552,19 @@ public static class GltfWriter
     }
 
     public const string LightsExtension = "KHR_lights_punctual";
+
+    /// <summary>Normals of unit length (Z up, as given); one of no length points up.</summary>
+    static float[] UnitNormals(float[] n)
+    {
+        var o = new float[n.Length];
+        for (var i = 0; i + 2 < n.Length; i += 3)
+        {
+            var l = MathF.Sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]);
+            if (l > 1e-12f && float.IsFinite(l)) { o[i] = n[i] / l; o[i + 1] = n[i + 1] / l; o[i + 2] = n[i + 2] / l; }
+            else o[i + 2] = 1;
+        }
+        return o;
+    }
 
     /// <summary>A node's translation: a point of the model (Z up) turned Y up.</summary>
     static void Translation(Utf8JsonWriter w, Vec3 p)
@@ -507,7 +640,7 @@ public static class GltfWriter
     /// opacity, metallic and roughness from its look; glass with KHR_materials_transmission (and its alpha, for readers without it),
     /// its index of refraction (KHR_materials_ior), a light's emissive colour.
     /// </summary>
-    static void Material(Utf8JsonWriter w, string name, float r, float g, float b, float a, string? category, int? texture = null, MaterialLook? look = null, int? normal = null, int? roughness = null, int? occlusion = null)
+    static void Material(Utf8JsonWriter w, string name, float r, float g, float b, float a, string? category, int? texture = null, MaterialLook? look = null, int? normal = null, int? roughness = null, int? occlusion = null, float? cutoff = null)
     {
         var l = look ?? MaterialLook.Plain;
         w.WriteStartObject();
@@ -526,7 +659,9 @@ public static class GltfWriter
             var (er, eg, eb) = MeshScene.Rgb(l.Emissive);
             w.WriteStartArray("emissiveFactor"); w.WriteNumberValue(Linear(er)); w.WriteNumberValue(Linear(eg)); w.WriteNumberValue(Linear(eb)); w.WriteEndArray();
         }
-        if (a < 1) w.WriteString("alphaMode", "BLEND");
+        // Cut out (leaves on cards), else blended where it is see-through.
+        if (cutoff is { } cut) { w.WriteString("alphaMode", "MASK"); w.WriteNumber("alphaCutoff", Math.Round(cut, 4)); }
+        else if (a < 1) w.WriteString("alphaMode", "BLEND");
         w.WriteBoolean("doubleSided", true);
         var ext = l.Transmission > 0 || Math.Abs(l.Ior - 1.5) > 1e-6 || l.Emissive != null && l.EmissiveStrength > 1;
         if (ext)

@@ -6,6 +6,7 @@
  * and goes back to it (or to a download), as bytes.
  */
 
+import { useRenderLinks } from '../shell/renderLinks';
 import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
@@ -377,6 +378,8 @@ async function writeProject(as: boolean): Promise<boolean> {
   try {
     // Said while it writes (a big project takes a while), until the save is done or fails.
     useUi.setState({ notice: 'Saving the project…', noticeStays: true });
+    // The render links' realistic look brought up to date first, so the files written after the save show the model as saved (R5).
+    if (useRenderLinks.getState().links.length) await import('../shell/renderRealistic').then((m) => m.syncRealistic()).catch(() => undefined);
     const saved = await engine.call('project.save', { path }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(path);
     // The 3D view's small picture for the start screen's recent list; it never holds up or fails the save.

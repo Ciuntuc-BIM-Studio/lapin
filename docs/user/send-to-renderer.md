@@ -20,11 +20,26 @@ Send to renderer works in the desktop app only: the browser has no file it could
 2. Choose the **Renderer**.
 3. Choose the **View**: **the whole model**, or a saved 3D view, which sends what that view shows. With phases, choose the **Phase** to send the building as it stands at its end. The **Origin** is the project base point unless you choose otherwise, so the model stays in place in the renderer when the survey point moves.
 4. **Include**: the **model lights** (panel lights become spots, and the dialog says so), the **view cameras** (one per saved 3D view, named after it) and **the sun**, at the day and hour set in **View → Sun and shadows**.
-5. Leave **Keep up to date (rewrite on save)** ticked, and click **Send**.
+5. **Plants**: **Lapin's realistic plants** (the default) or **Simple bodies (to replace in the renderer)**; see [The realistic model](#the-realistic-model) below.
+6. Leave **Keep up to date (rewrite on save)** ticked, and click **Send**.
 
 The first time, import the file in the renderer as you import any model. After that, each time you save in Lapin, press **Reimport** in Twinmotion or **Reload** in D5. Lapin never asks the renderer to reload by itself: neither program lets another one do that without its own plugin.
 
 Sending to a renderer that already has a link edits that link: the file stays where it is, and **Update and write** writes it again with the new options at once. To send a second copy elsewhere, click **New link…** beside the file.
+
+## The realistic model
+
+The file holds the model as the 3D view shows it in **View → Display quality → Realistic**, not its plain coloured bodies:
+
+- **Trees, shrubs, hedges, grass and crops** are the realistic view's own plants, each one as it stands in the view: the same trunk, limbs and leaves, the same place, turn, size and shade. The plants an extension adds go too (the garden's tomatoes, maize and flowers). The file keeps one copy of each kind of plant and places it many times, so a field of a thousand plants stays small, and Twinmotion takes it as instances.
+- **The materials wear their textures**: the brick, concrete, wood, plaster, stone or tiles the realistic view draws on them, in their colour and at their size. A material with its own image keeps its image.
+- The plants' materials are few and named after what they are, *Leaves (Lime)*, *Grass (Lawn)*, *Bark (broadleaf)*, so you can swap them in the renderer like any other.
+
+Each plant is an object of its own under its planting (*Lime 1*, *Lime 2*…), so you can also hide or replace them there. If you would rather use the renderer's own trees, choose **Simple bodies (to replace in the renderer)**: each planting then goes as the simple body the other views draw, a placeholder to put the renderer's plants on.
+
+The realistic plants go into GLB files. The FBX file for D5 carries the simple bodies for now (with the textures).
+
+If you change a planting and the file is written before Lapin has grown its new plants (an automatic save of a shared session, a moment after the change), that planting goes as its simple body once, and the link's notes say so; the next save or **Write now** puts its plants back. The sky, the ground round the site and the light effects of the realistic view are the renderer's own, and do not go into the file.
 
 ## What the renderer keeps
 

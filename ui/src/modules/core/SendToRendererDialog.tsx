@@ -16,10 +16,11 @@ import { isDesktop, pickPath } from '../../engine/files';
 import { nodesOfType } from '../../shell/nodeIndex';
 import { requestExtensionsEntry, requestExtensionsTab } from '../../platform/extensions/absent';
 import {
-  FBX_EXTENSION, defaultRenderPath, existingLink, formatOf, optionsOfLink, planSend, takeEdit, targetChoices,
+  FBX_EXTENSION, carriesPlants, defaultRenderPath, existingLink, formatOf, optionsOfLink, planSend, takeEdit, targetChoices,
   useRenderLinks, type RenderOptions, type RenderTarget,
 } from '../../shell/renderLinks';
 import { loadRenderLinks } from '../../shell/RenderLinksStatus';
+import { syncRealistic } from '../../shell/renderRealistic';
 import { ORIGINS, usePhaseList } from './format';
 import { honours, useMeshFormats } from './meshFormats';
 import { useSun } from './sun';
@@ -32,7 +33,7 @@ function useViews3d(): { id: string; name: string }[] {
   return useMemo(() => nodesOfType(nodes, 'LapinView').filter((n) => n.props.kind === '3d').map((n) => ({ id: n.id, name: n.name })), [nodes]);
 }
 
-const DEFAULTS: RenderOptions = { viewId: null, phase: null, origin: 'base', lights: true, cameras: true, sun: false, sunDate: null, sunHour: null, flat: false, live: true };
+const DEFAULTS: RenderOptions = { viewId: null, phase: null, origin: 'base', lights: true, cameras: true, sun: false, sunDate: null, sunHour: null, flat: false, live: true, plants: 'realistic' };
 
 export function SendToRendererDialog() {
   const projectPath = useSession((s) => s.doc?.path ?? null);
@@ -83,6 +84,8 @@ export function SendToRendererDialog() {
     setResult(null);
     type State = { notes?: string[]; state?: string; message?: string | null } | null;
     let state: State = null;
+    // The realistic plants and textures the file is to carry, given to the engine first (R5).
+    await syncRealistic(true);
     if (plan.kind === 'create') {
       const r = await execute('render.link', plan.args) as { write?: State } | null;
       state = r?.write ?? null;
@@ -144,6 +147,11 @@ export function SendToRendererDialog() {
               <label title={can('cameras') ? 'A camera for each saved 3D view, named after it' : 'This format does not carry cameras'}><input type="checkbox" data-field="render-cameras" style={{ width: 'auto', marginRight: 6 }} checked={options.cameras && can('cameras')} disabled={!can('cameras')} onChange={(e) => set({ cameras: e.target.checked })} />view cameras</label>
               <label title={can('sun') ? 'The sun at the Sun panel\'s day and hour (View → Sun and shadows)' : 'This format does not carry the sun'}><input type="checkbox" data-field="render-sun" style={{ width: 'auto', marginRight: 6 }} checked={options.sun && can('sun')} disabled={!can('sun')} onChange={(e) => set({ sun: e.target.checked })} />the sun</label>
               {options.sun && can('sun') && <span className="small muted" data-no-i18n> {sun.date} {String(Math.floor(sun.hour)).padStart(2, '0')}:{String(Math.round((sun.hour % 1) * 60)).padStart(2, '0')}</span>}
+            </dd>
+            <dt>Plants</dt>
+            <dd className="render-plants">
+              <div><label title={carriesPlants(format) ? 'Trees, shrubs and crops as the realistic 3D view draws them' : 'This format carries the plantings as their simple bodies'}><input type="radio" name="render-plants" data-field="render-plants-realistic" style={{ width: 'auto', marginRight: 6 }} checked={options.plants === 'realistic' && carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'realistic' })} />Lapin's realistic plants</label></div>
+              <div><label><input type="radio" name="render-plants" data-field="render-plants-simple" style={{ width: 'auto', marginRight: 6 }} checked={options.plants === 'simple' || !carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'simple' })} />Simple bodies (to replace in the renderer)</label></div>
             </dd>
             <dt>Hierarchy</dt>
             <dd><label><input type="checkbox" data-field="render-flat" style={{ width: 'auto', marginRight: 6 }} checked={options.flat} onChange={(e) => set({ flat: e.target.checked })} />Flat (no storeys)</label>

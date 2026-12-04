@@ -20,11 +20,18 @@ Send til renderer virker kun i desktop-appen: browseren har ingen fil, den kan h
 2. Vælg **Renderer**.
 3. Vælg **Visning**: **hele modellen** eller en gemt 3D-visning, som sender det, visningen viser. Med faser vælger du **Fase** for at sende bygningen, som den står ved fasens slutning. **Origo** er projektets basispunkt, medmindre du vælger andet, så modellen bliver på sin plads i rendereren, når opmålingspunktet flytter sig.
 4. **Medtag**: **modellens lys** (panellys bliver til spots, og dialogen siger det), **visningernes kameraer** (et pr. gemt 3D-visning, opkaldt efter den) og **solen** på dagen og timen fra **Vis → Sol og skygger**.
-5. Lad **Hold opdateret (skriv igen ved gem)** være markeret, og klik på **Send**.
+5. **Planter**: **Lapins realistiske planter** / **Enkle legemer (erstattes i rendereren)** ([Den realistiske model](#den-realistiske-model)).
+6. Lad **Hold opdateret (skriv igen ved gem)** være markeret, og klik på **Send**.
 
 Første gang importerer du filen i rendereren som enhver anden model. Derefter trykker du **Reimport** i Twinmotion eller **Reload** i D5, hver gang du har gemt i Lapin. Lapin beder aldrig selv rendereren om at genindlæse: ingen af programmerne lader et andet program gøre det uden deres eget plugin.
 
 Sender du til en renderer, der allerede har et link, redigerer dialogen det link: filen bliver, hvor den er, og **Opdatér og skriv** skriver den straks med de nye indstillinger. For en kopi nummer to et andet sted klikker du på **Nyt link…** ved siden af filen.
+
+## Den realistiske model
+
+Filen indeholder modellen, som 3D-visningen viser den i **Vis → Visningskvalitet → Realistisk**, ikke dens enkle farvede legemer. **Træer, buske, hække, græs og afgrøder** er den realistiske visnings egne planter, hver som den står i visningen (samme stamme, grene og blade, samme sted, drejning, størrelse og nuance), også dem en udvidelse tilføjer (havens tomater, majs og blomster). Filen gemmer én kopi af hver slags plante og placerer den mange gange, så en mark med tusind planter forbliver lille, og Twinmotion læser den som instanser. **Materialerne bærer deres teksturer** (mursten, beton, træ, puds, sten, fliser) i deres farve og størrelse; et materiale med sit eget billede beholder billedet. Plantematerialerne er få og navngivet efter hvad de er, *Leaves (…)*, *Grass (…)*, *Bark (…)*, så du kan udskifte dem i rendereren.
+
+Hver plante er sit eget objekt under sin beplantning (*Lind 1*, *Lind 2*…). Vil du hellere bruge rendererens egne træer, så vælg **Enkle legemer (erstattes i rendereren)**. De realistiske planter går i GLB-filer; FBX-filen til D5 har indtil videre de enkle legemer (med teksturerne). En beplantning, der ændres lige før filen skrives (en automatisk gemning af en delt session), går én gang som sit enkle legeme, og linkets noter siger det; næste gemning eller **Skriv nu** sætter planterne tilbage. Himlen, jorden omkring grunden og lyseffekterne er rendererens egne.
 
 ## Hvad rendereren beholder
 

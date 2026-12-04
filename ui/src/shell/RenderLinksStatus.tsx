@@ -17,6 +17,7 @@ import { useLang } from '../i18n';
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { nodesOfType } from './nodeIndex';
 import { confirmAction, phrase } from './prompts';
+import { keepRealisticInStep, syncRealistic } from './renderRealistic';
 import {
   chipLook, chipName, linkSignature, reduceLinkState, requestEdit, takeLinks, targetName, timeOf, useRenderLinks, type RenderLinkDto,
 } from './renderLinks';
@@ -49,7 +50,7 @@ async function renameMaterials(link: RenderLinkDto): Promise<void> {
 function chipMenu(link: RenderLinkDto, x: number, y: number, available: boolean): void {
   const desktop = isDesktop();
   const items: MenuItem[] = [
-    { label: 'Write now', disabled: !available, onSelect: () => void execute('render.write', { id: link.id }) },
+    { label: 'Write now', disabled: !available, onSelect: () => void syncRealistic().then(() => execute('render.write', { id: link.id })) },
     { label: 'Edit…', disabled: !available, onSelect: () => { requestEdit(link.id); useUi.setState({ dialog: 'sendToRenderer' }); } },
     { label: 'Rename materials in renderer…', disabled: !available, onSelect: () => void renameMaterials(link) },
     { label: 'Show in folder', disabled: !desktop, onSelect: () => void openPath(folderOf(link.path)) },
@@ -84,6 +85,8 @@ export function RenderLinksStatus() {
   const available = useRenderLinks((s) => s.available);
   // Each write's state, as the engine sends it.
   useEffect(() => engine.onEvent('render.linkState', (d) => useRenderLinks.setState((s) => ({ states: reduceLinkState(s.states, d) }))), []);
+  // The realistic look kept in step with the engine while there is a link (R5).
+  useEffect(() => keepRealisticInStep(), []);
   // The links asked again when the project opens and when a link node changes (an undo of a link command too).
   useEffect(() => { if (connected) void loadRenderLinks(); }, [connected, signature]);
   if (!links.length) return null;

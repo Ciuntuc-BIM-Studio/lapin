@@ -20,11 +20,18 @@ Invia al motore di rendering funziona solo nell’app desktop: il browser non ha
 2. Scegli il **Motore di rendering**.
 3. Scegli la **Vista**: **tutto il modello**, o una vista 3D salvata, che invia ciò che quella vista mostra. Con le fasi, scegli la **Fase** per inviare l’edificio com’è alla sua fine. L’**Origine** è il punto base del progetto salvo scelta diversa, così il modello resta al suo posto nel motore di rendering quando il punto di rilievo si sposta.
 4. **Includi**: le **luci del modello** (le luci a pannello diventano spot, e la finestra lo dice), le **camere delle viste** (una per vista 3D salvata, con il suo nome) e **il sole**, al giorno e all’ora di **Vista → Sole e ombre**.
-5. Lascia spuntato **Mantieni aggiornato (riscrivi al salvataggio)** e fai clic su **Invia**.
+5. **Piante**: **Piante realistiche di Lapin** / **Corpi semplici (da sostituire nel renderer)** ([Il modello realistico](#il-modello-realistico)).
+6. Lascia spuntato **Mantieni aggiornato (riscrivi al salvataggio)** e fai clic su **Invia**.
 
 La prima volta, importa il file nel motore di rendering come qualsiasi modello. Poi, a ogni salvataggio in Lapin, premi **Reimport** in Twinmotion o **Reload** in D5. Lapin non chiede mai da sé al motore di rendering di ricaricare: nessuno dei due programmi lo permette a un altro senza il proprio plugin.
 
 Inviando a un motore di rendering che ha già un collegamento, la finestra modifica quel collegamento: il file resta dov’è e **Aggiorna e scrivi** lo riscrive subito con le nuove opzioni. Per una seconda copia altrove, fai clic su **Nuovo collegamento…** accanto al file.
+
+## Il modello realistico
+
+Il file contiene il modello come lo mostra la vista 3D in **Vista → Qualità di visualizzazione → Realistica**, non i suoi semplici corpi colorati. **Alberi, arbusti, siepi, prato e colture** sono le piante della vista realistica stessa, ognuna come sta nella vista (lo stesso tronco, gli stessi rami e foglie, lo stesso posto, la stessa rotazione, dimensione e tonalità), anche quelle aggiunte da un'estensione (i pomodori, il mais e i fiori dell'orto). Il file tiene una copia di ogni tipo di pianta e la colloca molte volte, così un campo di mille piante resta leggero e Twinmotion lo prende come istanze. **I materiali portano le loro texture** (mattone, calcestruzzo, legno, intonaco, pietra, piastrelle) nel loro colore e nella loro dimensione; un materiale con la propria immagine la conserva. I materiali delle piante sono pochi e prendono il nome da ciò che sono, *Leaves (…)*, *Grass (…)*, *Bark (…)*, così puoi sostituirli nel renderer.
+
+Ogni pianta è un oggetto a sé sotto la sua piantagione (*Tiglio 1*, *Tiglio 2*…). Se preferisci gli alberi del renderer, scegli **Corpi semplici (da sostituire nel renderer)**. Le piante realistiche vanno nei file GLB; il file FBX per D5 porta per ora i corpi semplici (con le texture). Una piantagione modificata subito prima che il file venga scritto (un salvataggio automatico di una sessione condivisa) va una volta come il suo corpo semplice, e le note del collegamento lo dicono; il salvataggio successivo o **Scrivi ora** rimette le sue piante. Il cielo, il terreno intorno al lotto e gli effetti di luce sono del renderer.
 
 ## Cosa conserva il motore di rendering
 

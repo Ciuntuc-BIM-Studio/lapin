@@ -13664,7 +13664,8 @@ export const scenes = [
   },
   {
     // Send to renderer (docs/plan-render-bridge.md R3, decision 1009): the dialog with Twinmotion chosen (D5 greyed without the FBX
-    // extension), then the link's chip in the bottom bar with its menu. The renderers themselves never appear.
+    // extension), Lapin's realistic plants by default (R5, decision 1090), then the link's chip in the bottom bar with its menu.
+    // The renderers themselves never appear.
     id: 'send-to-renderer',
     touches: ['core'],
     async run(t) {
@@ -13684,6 +13685,8 @@ export const scenes = [
       t.expect(await dialog.locator('input[data-render-target="d5"]').isDisabled(), 'D5 is greyed without the FBX extension');
       t.expect(await dialog.locator('[data-action="install-fbx"]').count() === 1, 'D5 offers the FBX extension from the store');
       t.expect(await dialog.locator('input[data-field="render-live"]').isChecked(), 'Keep up to date is ticked by default');
+      t.expect(await dialog.locator('input[data-field="render-plants-realistic"]').isChecked(), 'the realistic plants go by default');
+      t.expect(await dialog.locator('input[data-field="render-plants-simple"]').count() === 1, 'simple bodies can be chosen instead');
       await dialog.locator('input[data-field="render-path"]').fill(file);
       await t.shot('send-to-renderer', { of: '[aria-label="Send to renderer"]', pad: 0 });
       await dialog.locator('[data-action="render-send"]').click();
@@ -13691,6 +13694,7 @@ export const scenes = [
       await t.until(async () => /\d\d:\d\d/.test(await t.page.locator('[data-testid="render-chip"]').innerText()), 'the chip says when the file was written');
       const links = await t.call('doc.query', { name: 'render.links', args: {} });
       t.expect(links?.links?.length === 1 && links.links[0].target === 'twinmotion' && links.links[0].state?.exists, 'one Twinmotion link, its file written');
+      t.expect(links.links[0].plants === 'realistic', 'the link carries the realistic plants');
       // Sending to Twinmotion again edits the link: the dialog shows its file, read-only, and a way to make another.
       await t.button('File', { exact: true });
       await t.sub('Export');

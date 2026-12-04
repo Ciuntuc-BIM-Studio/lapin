@@ -43,9 +43,14 @@ export interface RenderLinkDto {
   sunHour: number | null;
   flat: boolean;
   live: boolean;
+  /** How the plantings go (R5): the realistic view's plants, or their simple bodies to replace in the renderer. */
+  plants?: PlantsChoice;
   renamedMaterials: number;
   state: RenderLinkState;
 }
+
+/** How a link's file carries the plantings (docs/plan-render-bridge.md R5). */
+export type PlantsChoice = 'realistic' | 'simple';
 
 export interface RenderLinksState {
   /** False in the browser: no file can be kept up to date there. */
@@ -106,7 +111,11 @@ export interface RenderOptions {
   sunHour: number | null;
   flat: boolean;
   live: boolean;
+  plants: PlantsChoice;
 }
+
+/** Whether a format carries the realistic plants (instanced nodes): GLB and glTF; FBX takes the plantings' bodies. */
+export const carriesPlants = (format: string): boolean => format === 'glb' || format === 'gltf';
 
 /** What OK does: a new link (`render.link`), the existing one changed and written (`render.update`, `render.write`), or nothing. */
 export type SendPlan =
@@ -119,7 +128,7 @@ export const DESKTOP_ONLY = 'Needs the desktop app';
 function optionArgs(o: RenderOptions): Record<string, unknown> {
   return {
     viewId: o.viewId ?? '', phase: o.phase ?? '', origin: o.origin, lights: o.lights, cameras: o.cameras, sun: o.sun,
-    ...(o.sun ? { sunDate: o.sunDate, sunHour: o.sunHour } : {}), flat: o.flat, live: o.live,
+    ...(o.sun ? { sunDate: o.sunDate, sunHour: o.sunHour } : {}), flat: o.flat, live: o.live, plants: o.plants,
   };
 }
 
@@ -142,7 +151,7 @@ export function planSend(input: {
 
 /** A link's options, as the dialog starts from them when it edits it. */
 export function optionsOfLink(l: RenderLinkDto): RenderOptions {
-  return { viewId: l.viewId, phase: l.phase, origin: l.origin, lights: l.lights, cameras: l.cameras, sun: l.sun, sunDate: l.sunDate, sunHour: l.sunHour, flat: l.flat, live: l.live };
+  return { viewId: l.viewId, phase: l.phase, origin: l.origin, lights: l.lights, cameras: l.cameras, sun: l.sun, sunDate: l.sunDate, sunHour: l.sunHour, flat: l.flat, live: l.live, plants: l.plants === 'simple' ? 'simple' : 'realistic' };
 }
 
 const EMPTY_STATE = (id: string): RenderLinkState => ({ id, state: 'none', at: null, writtenAt: null, message: null, notes: [], reparented: [], path: '', exists: false, bytes: null });

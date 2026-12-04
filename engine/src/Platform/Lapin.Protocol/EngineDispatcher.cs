@@ -1031,6 +1031,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "session.catalogue": return (CommandCatalogue.For(session), null);
             // The 3D formats project.exportMesh writes: Lapin's own, then those the product's modules registered (docs/plan-render-bridge.md R4).
             case "mesh.formats": return MeshFormats();
+            // The realistic look of the render links' files (docs/plan-render-bridge.md R5): the plants the interface grew, the
+            // textures it draws; the host's only (a guest is refused; not one of the host's own render.* calls, which are answered past the queue), never in the model or undo.
+            case "mesh.realistic": return ((_render ?? throw new CommandException(Lapin.Platform.RenderLinks.BrowserRefused)).Realistic(p), null);
             case "doc.snapshot": return (session.Snapshot(), null);
             case "doc.execute":
             {

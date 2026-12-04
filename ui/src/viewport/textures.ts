@@ -152,6 +152,16 @@ function draw(kind: TextureKind, color: string): HTMLCanvasElement {
   return cv;
 }
 
+/** A drawn texture's pixels (RGBA, rows top first) in a colour, for a render link's file (docs/plan-render-bridge.md R5); null where there is no canvas. */
+export function drawnPixels(kind: TextureKind, color: string): { width: number; height: number; rgba: Uint8Array } | null {
+  if (typeof document === 'undefined') return null;
+  const cv = draw(kind, color);
+  const ctx = cv.getContext('2d');
+  if (!ctx) return null;
+  const img = ctx.getImageData(0, 0, cv.width, cv.height);
+  return { width: cv.width, height: cv.height, rgba: new Uint8Array(img.data.buffer.slice(0)) };
+}
+
 /** The texture of a kind in a colour (made once). */
 export function textureFor(kind: TextureKind, color: string): THREE.Texture {
   const key = `${kind}:${color}`;
