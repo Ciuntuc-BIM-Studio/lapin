@@ -24,12 +24,14 @@ import {
 import { AccessibilityEditor, ClimateEditor } from './ClimateAccessEditors';
 import type { AccessibilitySection, ClimateSection } from './rulesModel';
 import {
-  BUILTIN_SETS, STAIR_FIELDS, addGrade, removeGrade, renameGrade, addStairSet, addStep, diametersText, findingsByModule, parseDiameters, removeStairSet, removeStep, removeSteel, addSteel,
+  BEST_PRACTICE_METRICS, BUILTIN_SETS, NDP_LEVER_ARM, STAIR_FIELDS, addBestPractice, addGrade, addNdpProfile, ndpProblem, ndpProfiles, removeGrade, removeNdpProfile, renameGrade,
+  setNdpProfile, addStairSet, addStep, bestPracticeItems, bestPracticeProblem,
+  diametersText, findingsByModule, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel, addSteel, setBestPractice,
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
 } from './rulesModel';
 
-const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility' };
-const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility'];
+const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs' };
+const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps'];
 
 export function RulesDialog() {
   const version = useSession((s) => s.version);
@@ -145,6 +147,8 @@ export function RulesDialog() {
             {section === 'loads' && pack.sections.loads && <LoadsEditor values={pack.sections.loads as unknown as LoadsSection} readOnly={readOnly} onChange={(v) => void update('loads', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'climate' && pack.sections.climate && <ClimateEditor values={pack.sections.climate as unknown as ClimateSection} readOnly={readOnly} onChange={(v) => void update('climate', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
+            {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? { items: [] }} readOnly={readOnly} onChange={(v) => void update('bestPractices', v)} setProblem={setProblem} />}
+            {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? { profiles: [] }} readOnly={readOnly} onChange={(v) => void update('concreteNdps', v)} setProblem={setProblem} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>
         </div>
@@ -178,6 +182,94 @@ function FindingsList({ f }: { f: { pack: string; findings: Finding[] } }) {
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+// ─── Concrete NDP profiles ──────────────────────────────────────────────────
+
+/**
+ * A project's own EN 1992-1-1 NDP profiles (docs/plan-fem.md §12.13), as data the way the loads and the climate are: a name the
+ * project's `concreteNdp` takes, a label and the lever arm cap (the rest of the values, such as CRd,c or γc, go in the
+ * `.lapinrules` file or through `rules.update`). A profile with no cap uses the block's own arm.
+ */
+function NdpsEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void; setProblem: (p: string | null) => void }) {
+  const profiles = ndpProfiles(values);
+  const put = (at: number, patch: { name?: string; label?: string; values?: { leverArmMax?: number | null } }) => {
+    const next = setNdpProfile(values, at, patch);
+    setProblem(ndpProblem(next));
+    onChange(next);
+  };
+  const cap = (p: { values?: { leverArmMax?: number | null } }) => p.values?.leverArmMax;
+  return (
+    <div data-testid="rules-ndps">
+      <p className="muted small">A nation&apos;s annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in <b>Design values</b> (<code>concreteNdp</code>). A value left out is the recommended one&apos;s; every value is the pack writer&apos;s, indicative.</p>
+      {profiles.length === 0 && <p className="muted small">No profile of the project&apos;s: the checks take the recommended values.</p>}
+      {profiles.length > 0 && (
+        <table className="standards-table">
+          <thead><tr><th>Name</th><th>Label</th><th title="An upper bound on the bending lever arm z, as a fraction of d; empty: none, the block's own arm">Lever arm cap z/d</th><th /></tr></thead>
+          <tbody>
+            {profiles.map((p, i) => (
+              <tr key={i} data-ndp={p.name}>
+                <td><input value={p.name} disabled={readOnly} style={{ width: 110 }} data-testid={`rule-ndp-name-${i}`} onChange={(e) => put(i, { name: e.target.value })} /></td>
+                <td><input value={p.label ?? ''} disabled={readOnly} style={{ width: 220 }} placeholder="Spain (Código Estructural)" data-testid={`rule-ndp-label-${i}`} onChange={(e) => put(i, { label: e.target.value })} /></td>
+                <td><input className="num" type="number" step="0.01" min={NDP_LEVER_ARM.min} max={NDP_LEVER_ARM.max} disabled={readOnly} style={{ width: 84 }}
+                  value={cap(p) ?? ''} placeholder="none" data-testid={`rule-ndp-cap-${i}`}
+                  onChange={(e) => put(i, { values: { ...p.values, leverArmMax: e.target.value === '' ? null : Number(e.target.value) } })} /></td>
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); onChange(next); }}><Trash2 size={13} /></button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!readOnly && profiles.length < 20 && <button type="button" className="btn" data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); onChange(next); }}><Plus size={13} />Add a profile</button>}
+      <p className="muted small">The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table&apos;s K, γc, γs, αcc) go in the pack&apos;s file or through <code>rules.update</code>.</p>
+    </div>
+  );
+}
+
+// ─── Best practices ─────────────────────────────────────────────────────────
+
+/**
+ * The project's best practices (docs/plan-fem.md §12.12): the measures the checks report, each with the limit the practice keeps
+ * and who asks for it. Advisory data: the checks report pass or fail and change nothing. Lapin's pack lists none, so this table
+ * starts empty.
+ */
+function BestPracticesEditor({ values, readOnly, onChange, setProblem }: { values: Section; readOnly: boolean; onChange: (s: Section) => void; setProblem: (p: string | null) => void }) {
+  const items = bestPracticeItems(values);
+  const put = (key: string, patch: { limit?: number; source?: string }) => {
+    const next = setBestPractice(values, key, patch);
+    setProblem(bestPracticeProblem(next));
+    onChange(next);
+  };
+  const add = () => { const next = addBestPractice(values); setProblem(bestPracticeProblem(next)); onChange(next); };
+  const remove = (key: string) => { const next = removeBestPractice(values, key); setProblem(null); onChange(next); };
+  return (
+    <div data-testid="rules-best-practices">
+      <p className="muted small">A best practice is the project&apos;s own, not a norm&apos;s: the checks report it as pass or fail beside the design checks and it changes neither the design nor the reinforcement. Lapin&apos;s pack lists none.</p>
+      {items.length === 0 && <p className="muted small">No best practice: the checks report none.</p>}
+      {items.length > 0 && (
+        <table className="standards-table">
+          <thead><tr><th>Practice</th><th title="The value the design must keep to">Limit</th><th title="The office, client or practice that asks for it">Asked by</th><th /></tr></thead>
+          <tbody>
+            {items.map((i) => {
+              const m = BEST_PRACTICE_METRICS.find((x) => x.key === i.key);
+              return (
+                <tr key={i.key} data-best-practice={i.key}>
+                  <td data-no-i18n>{m?.label ?? i.key}</td>
+                  <td><input className="num" type="number" step="0.01" min={m?.min} max={m?.max} value={i.limit} disabled={readOnly} style={{ width: 84 }}
+                    data-testid={`rule-best-practice-limit-${i.key}`} onChange={(e) => put(i.key, { limit: Number(e.target.value) })} /></td>
+                  <td><input value={i.source ?? ''} placeholder="Office rule" disabled={readOnly} style={{ width: 180 }}
+                    data-testid={`rule-best-practice-source-${i.key}`} onChange={(e) => put(i.key, { source: e.target.value })} /></td>
+                  <td>{!readOnly && <button type="button" className="btn" title="Remove it" data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {!readOnly && items.length < BEST_PRACTICE_METRICS.length && <button type="button" className="btn" data-field="rule-best-practice-add" onClick={add}><Plus size={13} />Add a best practice</button>}
+      <p className="muted small">Every value is the pack writer&apos;s, indicative: check it against the practice in force.</p>
     </div>
   );
 }

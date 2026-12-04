@@ -53,6 +53,9 @@ public sealed class DesignRun
     public List<SurfaceDesign> Surfaces { get; } = [];
     public List<WallDesign> Walls { get; } = [];
     public List<string> Notes { get; } = [];
+    /// <summary>The project's best practices as its rule pack lists them (§12.12), and each against the design as it stands.</summary>
+    public IReadOnlyList<BestPracticeRuleSection.Rule> BestPracticeRules { get; private set; } = [];
+    public IReadOnlyList<BestPracticeRuleSection.Result> BestPractices { get; private set; } = [];
     public bool Ok { get; private set; }
     public double Ms { get; private set; }
 
@@ -80,6 +83,7 @@ public sealed class DesignRun
     }
 
     readonly Dictionary<string, (StructuralMaterial Mat, Entity Entity)?> _materials = [];
+    readonly List<BestPracticeRuleSection.Measure> _bestPracticeMeasures = [];
     (StructuralMaterial Mat, Entity Entity)? MaterialOf(IModelView m, string? id)
     {
         if (id == null) return null;
@@ -97,7 +101,7 @@ public sealed class DesignRun
         Ok = true;
         Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         var project = DesignSettings.Project(m);
-        var ndp = ConcreteNdp.Of(DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
         if (ndp.Name != ConcreteNdp.RecommendedName)
             Notes.Add($"The concrete checks take the „{ndp.Label}” NDP profile (analysis.setDesign {ConcreteNdp.Key}).");
         Run.SnowDuration = DesignSettings.Choice(project, "snowDuration", DesignSettings.SnowDurations);
@@ -105,7 +109,24 @@ public sealed class DesignRun
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Shells(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
+        try { Practices(m); }
+        catch (CommandException ex) { Notes.Add(ex.Message); }
         Ms = sw.Elapsed.TotalMilliseconds;
+    }
+
+    /// <summary>
+    /// The project's best practices (§12.12) against what the checks measured. Advisory: they only report, so no check, bar or
+    /// utilisation above reads them back (the "extend, never break" rule: a project that lists none reports none).
+    /// </summary>
+    void Practices(IModelView m)
+    {
+        BestPracticeRules = BestPracticeRuleSection.Rules(m);
+        if (BestPracticeRules.Count == 0) return;
+        // One result an element (a bar of several pieces reports its worst piece, as its checks do).
+        var worst = _bestPracticeMeasures.GroupBy(x => (x.Key, x.ElementId)).Select(g => g.MaxBy(x => x.Value)!);
+        BestPractices = BestPracticeRuleSection.Evaluate(BestPracticeRules, worst);
+        if (BestPractices.Count == 0)
+            Notes.Add($"The project's best practices ({string.Join(", ", BestPracticeRules.Select(r => r.Label))}) read no element here: {string.Join("; ", BestPracticeRules.Select(r => BestPracticeRuleSection.MetricOf(r.Key)?.Reads).Distinct())}.");
     }
 
     // ------------------------------------------------------------ bars
@@ -123,7 +144,7 @@ public sealed class DesignRun
         var shellNodes = p.Shells.SelectMany(s => s.Nodes).ToHashSet();
         var slabNodes = sp.Model.Shells.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
-        var cv = Values(project);
+        var cv = Values(m, project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
         for (var k = 0; k < members.Count && k < sp.Frames.Count; k++)
@@ -207,6 +228,8 @@ public sealed class DesignRun
                     var (pst, pbars) = Provided(m, src.SourceId, l);
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
                     (checks, need) = ConcreteMembers.Check(cm, sets);
+                    if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
+                        _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Value, arm.Set.Key, arm.Set.Name));
                     break;
                 }
                 default:
@@ -339,9 +362,9 @@ public sealed class DesignRun
     /// The project's concrete values (analysis.setDesign): its NDP profile's values, with fyk, the cover and diameters, γc, γs and
     /// αcc the project's own when given; the profile defaults to EN 1992-1-1's recommended values.
     /// </summary>
-    static ConcreteValues Values(JsonObject? project)
+    static ConcreteValues Values(IModelView m, JsonObject? project)
     {
-        var ndp = ConcreteNdp.Of(DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
         var d = new ConcreteValues(25e6) { Ndp = ndp };
         return d with
         {
@@ -493,7 +516,7 @@ public sealed class DesignRun
         var p = sp.Problem;
         if (p.Shells.Count == 0) return;
         var byGroup = p.Shells.Select((s, i) => (s, i)).GroupBy(x => x.s.Group ?? "").ToDictionary(g => g.Key, g => g.Select(x => x.i).ToList());
-        var cv = Values(project);
+        var cv = Values(m, project);
         var (sets, durations, seismic, srun) = Run.UlsTerms();
         var keys = Run.ShellKeys();
         List<ShellForces[]>? nodal = null;
@@ -809,6 +832,12 @@ public sealed class DesignRun
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
+        }).ToArray());
+        o["bestPracticeRules"] = BestPracticeRules.Count;
+        o["bestPractices"] = new JsonArray(BestPractices.Select(x => (JsonNode)new JsonObject
+        {
+            ["key"] = x.Key, ["name"] = x.Label, ["source"] = x.Source, ["elementId"] = x.ElementId, ["elementName"] = x.ElementName,
+            ["value"] = Math.Round(x.Value, 4), ["limit"] = x.Limit, ["ok"] = x.Ok, ["combination"] = x.Combination, ["combinationName"] = x.CombinationName,
         }).ToArray());
         o["notes"] = Strings(Notes);
         return o;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, projectText, projectValue, storeysOf, summary,
+  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -149,5 +149,13 @@ describe('the buckling lengths', () => {
       { id: 'b', sourceId: 's', name: 'N', material: 'steel', kind: 'column', utilisation: 0.3, ok: true, lengths: l },
     ]);
     expect(rows[0].lengths).toBe(l);
+  });
+});
+
+describe('the project best practices (docs/plan-fem.md §12.12)', () => {
+  it('words a practice\'s value against its limit and its verdict', () => {
+    expect(practiceText({ value: 0.9724, limit: 0.95 })).toBe('0.972 ≤ 0.950');
+    expect(practiceVerdict(true)).toBe('Pass');
+    expect(practiceVerdict(false)).toBe('Fail');
   });
 });

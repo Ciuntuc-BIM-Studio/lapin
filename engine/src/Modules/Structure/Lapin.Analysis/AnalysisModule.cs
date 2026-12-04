@@ -50,6 +50,10 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         r.Service<IRuleSection>(LoadRuleSection.Instance);
         // The climate's regions (N2): sk and vb,0 by region, picked in Loads → Snow and wind.
         r.Service<IRuleSection>(ClimateRuleSection.Instance);
+        // A project's best practices (§12.12): advisory checks it lists itself, reported beside the design checks.
+        r.Service<IRuleSection>(BestPracticeRuleSection.Instance);
+        // A project's own EN 1992-1-1 NDP profiles as data (§12.13), like the loads and the climate.
+        r.Service<IRuleSection>(NdpRuleSection.Instance);
         r.Service<IElementUpdate>(this);
         r.Service<IDeletion>(this);
         r.Service<IViewAnnotations>(this);

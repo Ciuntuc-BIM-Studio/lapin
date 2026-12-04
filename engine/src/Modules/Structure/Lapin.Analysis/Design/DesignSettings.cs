@@ -75,7 +75,7 @@ public static class DesignSettings
         new("steelInteraction", () => SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
         new("snowDuration", () => SnowDurations, "The snow's load duration for timber is short or medium."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
-        new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)}."),
+        new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
     ];
 
     /// <summary>Whether a member's checks take the lengths from αcr (§14.24): its own choice, else the project's.</summary>
@@ -100,7 +100,8 @@ public static class DesignSettings
             {
                 if ((element ? ElementChoices : ProjectChoices).FirstOrDefault(x => x.Key == k) is { } pc)
                 {
-                    var choices = pc.Choices();
+                    // A pack's own NDP profiles (§12.13) are names a project may take too, so they are read from the model.
+                    var choices = pc.Key == ConcreteNdp.Key ? ConcreteNdp.NamesFor(ctx.Model) : pc.Choices();
                     if (a[k] is null) own.Remove(k);
                     else if (a[k] is JsonValue jv && jv.TryGetValue<string>(out var s) && choices.Contains(s)) own[k] = s;
                     else throw new CommandException(pc.What);
@@ -142,7 +143,7 @@ public static class DesignSettings
     public static JsonObject ToJson(IModelView m)
     {
         var project = Project(m);
-        var ndp = ConcreteNdp.Of(Choice(project, ConcreteNdp.Key, ConcreteNdp.Names));
+        var ndp = ConcreteNdp.Of(m, Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
         return new JsonObject
         {
             ["project"] = project?.DeepClone(), ["indicative"] = true,
@@ -157,7 +158,7 @@ public static class DesignSettings
             ["steelInteraction"] = new JsonArray(SteelMethods.Select(s => (JsonNode)s).ToArray()),
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),
             ["bucklingLengths"] = new JsonArray(BucklingLengths.Select(s => (JsonNode)s).ToArray()),
-            [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.Names.Select(s => (JsonNode)s).ToArray()),
+            [ConcreteNdp.Key] = new JsonArray(ConcreteNdp.NamesFor(m).Select(s => (JsonNode)s).ToArray()),
         };
     }
 }

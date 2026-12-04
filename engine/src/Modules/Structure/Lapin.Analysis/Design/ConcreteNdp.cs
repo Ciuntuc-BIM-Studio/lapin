@@ -1,10 +1,12 @@
 using System.Collections.Concurrent;
+using Lapin.Model;
 
 namespace Lapin.Analysis.Design;
 
 /// <summary>
 /// EN 1992-1-1's nationally determined parameters (NDPs) that the concrete checks use (docs/plan-fem.md §12.3), as a named
-/// profile: <see cref="RecommendedProfile"/> (the values the checks have always had), a national annex's, or a test's. A
+/// profile: <see cref="RecommendedProfile"/> (the values the checks have always had), a national annex's or a test's (the code's
+/// registry, <see cref="Register"/>), or one a project's rule pack holds as data (§12.13). A
 /// project names one in its <c>analysisDesign</c> (<c>concreteNdp</c>, the name only) and a project that names none, or names
 /// one that is not registered, takes the recommended one, so a project saved before this opens unchanged. The project's own
 /// γc, γs and αcc still win over the profile's (<c>analysis.setDesign</c>).
@@ -56,11 +58,22 @@ public sealed record ConcreteNdp(
     /// <summary>The recommended values: EN 1992-1-1's, which the checks have always had.</summary>
     public static readonly ConcreteNdp RecommendedProfile = Register(new ConcreteNdp(RecommendedName, "EN 1992-1-1, recommended values"));
 
-    /// <summary>The profiles a project may name, the recommended one first.</summary>
+    /// <summary>The profiles the code registers, the recommended one first (a project's pack adds its own: <see cref="NamesFor"/>).</summary>
     public static string[] Names => Profiles.Keys.OrderBy(n => n == RecommendedName ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal).ToArray();
 
     /// <summary>The profile of a name (the recommended one for none, or one not registered: a project of before this opens unchanged).</summary>
     public static ConcreteNdp Of(string? name) => name is { } n && Profiles.TryGetValue(n, out var p) ? p : RecommendedProfile;
+
+    /// <summary>
+    /// The profile a project names, its pack's first (a national annex, a client or an office's values as data, §12.13), then
+    /// the code's registry, else the recommended one.
+    /// </summary>
+    public static ConcreteNdp Of(IModelView m, string? name) => NdpRuleSection.Find(m, name) ?? Of(name);
+
+    /// <summary>The profiles a project may name: the recommended one first, then its pack's, then the code's (a name once).</summary>
+    public static string[] NamesFor(IModelView m) =>
+        Names.Concat(NdpRuleSection.Profiles(m).Select(p => p.Name)).Distinct(StringComparer.Ordinal)
+            .OrderBy(n => n == RecommendedName ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal).ToArray();
 
     /// <summary>Registers a profile (a national annex's, a rule pack's or a test's), which projects may then name.</summary>
     public static ConcreteNdp Register(ConcreteNdp profile)

@@ -60,6 +60,32 @@ public static class ConcreteMembers
     }
 
     /// <summary>
+    /// The largest z/d the bending design gives over the sets, with its set — the least reinforced section, which is what a
+    /// project's best practice such as z ≤ 0.95 d reads (docs/plan-fem.md §12.12). Null for a column, whose bars come from strain
+    /// compatibility rather than a lever arm, and for a member whose sets carry no bending moment. It reads the arm the design
+    /// used (so a profile with <see cref="ConcreteNdp.LeverArmMax"/> reports its own cap) and changes nothing.
+    /// </summary>
+    public static (double Value, ForceSet Set)? LeverArmRatio(ConcreteMember m, IReadOnlyList<ForceSet> sets)
+    {
+        if (m.Column) return null;
+        var c = m.C;
+        var d = m.H - c.Edge;
+        (double Value, ForceSet Set)? worst = null;
+        foreach (var f in sets)
+        {
+            void Take(double moment, double b)
+            {
+                if (moment <= 1e-9) return;
+                var ratio = ConcreteDesign.Bending(moment, b, d, c.Edge, c).Z / d;
+                if (worst is null || ratio > worst.Value.Value) worst = (ratio, f);
+            }
+            Take(Math.Max(0, f.Sections.Max(s => s.Mz)), m.SaggingB);
+            Take(Math.Max(0, -f.Sections.Min(s => s.Mz)), m.B);
+        }
+        return worst;
+    }
+
+    /// <summary>
     /// The type's stirrups against what the shear needs where each zone lies: in each zone the largest Asw/s its sections ask for
     /// (its ends' and the stations' inside it) in any combination over the zone's own Asw/s.
     /// </summary>
