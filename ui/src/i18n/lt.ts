@@ -56,6 +56,8 @@ export const LT: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Prievadas, kurį Failas → Bendrinti seansą… → Šiame vietiniame tinkle bando pirmiausia; kai jį užima kita programa, kitas laisvas. Jis atviras tik kol bendrinate.",
   "The address copied.": "Adresas nukopijuotas.",
   "The invitation copied.": "Kvietimas nukopijuotas.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Tarpas tarp varčių",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Banga",
   "Batting": "Izoliacija (vata)",

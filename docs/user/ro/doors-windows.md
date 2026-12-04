@@ -157,7 +157,7 @@ Unde se întâlnesc două canate, **Canate care se întâlnesc** spune cum:
 - **Cu falț**: un montant de întâlnire, canatul activ acoperind canatul pasiv cu **Suprapunere falț**.
 - **Șină de acoperire**: o șină (astragal) peste rost, cu **lățime** și **grosime**.
 
-**Canatul activ** (**Stânga** sau **Dreapta**, așa cum se citește grila, cel stâng având balamalele la stânga, văzut din exterior) se deschide primul și are mânerul; **Zăvoare îngropate în canatul pasiv** pune zăvoare în celălalt. O singură setare servește toate perechile tipului, iar canatele care se deschid în ambele sensuri se întâlnesc mereu cap la cap. Un tip făcut înainte păstrează canatele cap la cap, ambele cu mânere.
+**Canatul activ** (**Stânga** sau **Dreapta**, așa cum se citește grila, cel stâng având balamalele la stânga, văzut din exterior) se deschide primul și are mânerul; **Zăvoare îngropate în canatul pasiv** pune zăvoare în celălalt. O singură setare servește toate perechile tipului, iar canatele care se deschid în ambele sensuri se întâlnesc mereu cap la cap. Un tip făcut înainte păstrează canatele cap la cap, ambele cu mânere. **Rostul dintre canate** lasă atât liber între ele, fiecare canat oprindu-se la jumătatea lui înainte de linia de întâlnire, iar canatele trec peste toc (**Canatul peste toc**) doar la marginile lor exterioare; gol, se ating, ca înainte. La o ușă, **Canatul peste toc** poate fi sub 0: canatul stă atât în interiorul muchiei interioare a tocului (un joc). O ușă dublă primită din Speckle vine cu acestea așa cum le are corpul ei.
 
 ![O ușă dublă: fără montant între canate, cu falț, canatul drept activ](shots/joinery-double-door.webp)
 

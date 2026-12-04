@@ -48,6 +48,8 @@ export const LO: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "ພອດທີ່ ໄຟລ໌ → ແບ່ງປັນເຊສຊັນ… → ໃນເຄືອຂ່າຍທ້ອງຖິ່ນນີ້ ລອງກ່ອນ; ເມື່ອໂປຣແກຣມອື່ນໃຊ້ຢູ່, ພອດວ່າງຖັດໄປ. ມັນເປີດສະເພາະຕອນທີ່ທ່ານແບ່ງປັນ.",
   "The address copied.": "ສຳເນົາທີ່ຢູ່ແລ້ວ.",
   "The invitation copied.": "ສຳເນົາຄຳເຊີນແລ້ວ.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "ຊ່ອງຫວ່າງລະຫວ່າງບານປະຕູ",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "ຄື້ນ",
   "Batting": "ສານກັນຄວາມຮ້ອນ",

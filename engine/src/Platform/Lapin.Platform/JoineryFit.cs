@@ -30,11 +30,19 @@ namespace Lapin.Platform;
 /// </para>
 public sealed record JoineryFit(double FrameWidth, double FrameDepth, double FrameFromRight, JoineryFitSash? Sash, JoineryFitGlass? Glass, IReadOnlyList<string> Roles,
     double? Lining = null, JoineryFitArchitrave? Architrave = null, string? Operation = null, bool? Handle = null, JoineryFitBoard? Board = null, double? Threshold = null, JoineryFitShutters? Shutters = null,
-    JoineryFitWings? Wings = null, System.Text.Json.Nodes.JsonObject? FrameSection = null);
+    JoineryFitWings? Wings = null, System.Text.Json.Nodes.JsonObject? FrameSection = null, JoineryFitPair? Pair = null);
+
+/// <summary>
+/// A door's two leaves side by side with no mullion between them (decision 1128): the frame's inside parted at their meeting line,
+/// <c>Left</c> and <c>Right</c> its two shares along the wall (from the frame's inner edges to the meeting line), and the <c>Gap</c>
+/// between the leaves there. The leaf (<see cref="JoineryFit.Sash"/>) is read from both, its lap at the outer edges.
+/// </summary>
+public sealed record JoineryFitPair(double Left, double Right, double Gap);
 
 /// <summary>A door leaf's <c>Rise</c> (decision 1098): how far it stands off the floor (or its threshold); null on it.</summary>
 /// <c>LapTop</c> (decision 1102): a leaf's lap over the head when it is not its lap at the sides; null: the same.
 /// <c>Shift</c> (decision 1106): a door leaf's centre along the wall off the frame's, + along it; null: centred.
+/// A door leaf's <c>Lap</c> under 0 (decision 1128): a clearance, the leaf that far inside the frame's inner edge.
 public sealed record JoineryFitSash(double Width, double Depth, double Offset, double Lap, double? GlassBottom = null, double? GlassTop = null, double? Rise = null, double? LapTop = null, double? Shift = null);
 
 /// <summary>
@@ -211,8 +219,21 @@ public static class JoineryFits
             if (boxes[i].Face < inner / 20) roles[i] = "hardware"; else large.Add(i);
         }
         var thinnest = large.Count > 0 ? large.Min(i => boxes[i].Across) : 0;
+        // A door's two leaves side by side (decision 1128): the two large parts no other stands within, as thick as each other, across
+        // as each other, as high, a few millimetres apart along the wall; what stands within them is their glass when thinner.
+        (int L, int R)? pair = null;
+        if (door && large.Count >= 2)
+        {
+            static bool Within(Box a, Box b) => a.U0 >= b.U0 - Tol && a.U1 <= b.U1 + Tol && a.Z0 >= b.Z0 - Tol && a.Z1 <= b.Z1 + Tol;
+            var outer = large.Where(i => !large.Any(j => j != i && Within(boxes[i], boxes[j]) && !Within(boxes[j], boxes[i]))).OrderBy(i => boxes[i].U0).ToList();
+            if (outer.Count == 2 && (boxes[outer[0]], boxes[outer[1]]) is var (a, b) && b.U0 - a.U1 is var gap && gap > -Tol && gap < 0.02
+                && Math.Abs(a.N0 - b.N0) < Tol && Math.Abs(a.N1 - b.N1) < Tol && Math.Abs(a.Z0 - b.Z0) < Tol && Math.Abs(a.Z1 - b.Z1) < Tol && a.Z1 - a.Z0 > (all.Z1 - all.Z0) / 2)
+                pair = (outer[0], outer[1]);
+        }
         foreach (var i in large)
-            roles[i] = boxes[i].Across <= MaxGlass && boxes[i].Across <= thinnest + Tol && (large.Count > 1 || !door) ? "glass" : door ? "leaf" : "sash";
+            roles[i] = pair is var (pl, pr)
+                ? i == pl || i == pr || boxes[i].Across > MaxGlass || boxes[i].Across >= boxes[pl].Across - Tol ? "leaf" : "glass"
+                : boxes[i].Across <= MaxGlass && boxes[i].Across <= thinnest + Tol && (large.Count > 1 || !door) ? "glass" : door ? "leaf" : "sash";
         var glassBoxes = boxes.Where((b, i) => roles[i] == "glass").ToList();
         var sashBoxes = boxes.Where((b, i) => roles[i] is "sash" or "leaf").ToList();
         // The frame: the edge parts standing across where the sash or leaf (else the glass) does; the others line the opening.
@@ -294,7 +315,8 @@ public static class JoineryFits
         {
             var s = Union(sashBoxes);
             var innerU0 = all.U0 + width;
-            var lap = Math.Max(0, innerU0 - s.U0);
+            // A door leaf inside the frame's inner edge (decision 1128): its lap under 0, the clearance; a sash's never.
+            var lap = door ? innerU0 - s.U0 : Math.Max(0, innerU0 - s.U0);
             if (door)
             {
                 // A leaf: its glass set in from its own edges (Lapin's leaf is its own rectangle, lapped over the frame).
@@ -351,10 +373,18 @@ public static class JoineryFits
         if (door && sash != null && Union(sashBoxes).Z0 - all.Z0 - (threshold ?? 0) is var rise && rise > Tol) sash = sash with { Rise = Math.Round(rise, 5) };
         // A leaf off the frame's centre along the wall (decision 1106): its lap the mean of its two sides', the rest its shift.
         if (door && sash != null && sashBoxes.Count > 0 && Union(sashBoxes) is var lb && (lb.U0 + lb.U1) / 2 - (all.U0 + all.U1) / 2 is var shiftU && Math.Abs(shiftU) > Tol / 4)
-            sash = sash with { Lap = Math.Round(Math.Max(0, (all.U0 + width - lb.U0 + lb.U1 - (all.U1 - width)) / 2), 5), Shift = Math.Round(shiftU, 5) };
+            sash = sash with { Lap = Math.Round((all.U0 + width - lb.U0 + lb.U1 - (all.U1 - width)) / 2, 5), Shift = Math.Round(shiftU, 5) };
         // Over the head otherwise than at the sides (decision 1102: Revit's fire-exit leaf, 19 mm at the sides, 18 over the head).
-        if (door && sash != null && Union(sashBoxes).Z1 - (all.Z1 - width) is var top && Math.Abs(top - sash.Lap) > Tol / 2) sash = sash with { LapTop = Math.Round(Math.Max(0, top), 5) };
+        if (door && sash != null && Union(sashBoxes).Z1 - (all.Z1 - width) is var top && Math.Abs(top - sash.Lap) > Tol / 2) sash = sash with { LapTop = Math.Round(top, 5) };
+        // The pair's shares of the frame's inside, parted at the middle of the gap between the leaves (decision 1128).
+        JoineryFitPair? leaves = null;
+        if (pair is var (li, ri) && sash != null)
+        {
+            var meet = (boxes[li].U1 + boxes[ri].U0) / 2;
+            leaves = new JoineryFitPair(Math.Round(meet - (all.U0 + width), 5), Math.Round(all.U1 - width - meet, 5), Math.Round(Math.Max(0, boxes[ri].U0 - boxes[li].U1), 5));
+            if (!(leaves.Left > 0.1 && leaves.Right > 0.1)) return null;
+        }
         return new JoineryFit(Math.Round(width, 5), Math.Round(frame.Across, 5), Math.Round(frame.N0 - rightFace, 5), sash, glass, roles, lining, architrave, Board: board, Threshold: threshold, Shutters: shutters,
-            Wings: wings, FrameSection: section);
+            Wings: wings, FrameSection: section, Pair: leaves);
     }
 }

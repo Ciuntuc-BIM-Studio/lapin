@@ -46,6 +46,8 @@ export const EL: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Η θύρα που δοκιμάζει πρώτη το Αρχείο → Κοινή χρήση συνεδρίας… → Σε αυτό το τοπικό δίκτυο· όταν την έχει άλλο πρόγραμμα, η επόμενη ελεύθερη. Είναι ανοιχτή μόνο όσο μοιράζεστε.",
   "The address copied.": "Η διεύθυνση αντιγράφηκε.",
   "The invitation copied.": "Η πρόσκληση αντιγράφηκε.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Διάκενο ανάμεσα στα φύλλα",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Κύμα",
   "Batting": "Μόνωση (υαλοβάμβακας)",

@@ -63,7 +63,9 @@ const HAND_LABELS: Record<string, string> = {
   ...GARAGE_LABELS,
 };
 /** Two leaves meeting: butt, a rebated meeting stile or a cover strip (astragal); the active leaf opens first with the handle, the passive one has flush bolts. */
-export interface Meeting { kind: 'butt' | 'rebated' | 'astragal'; active: 'left' | 'right'; width?: number | null; thickness?: number | null; bolts: boolean }
+export interface Meeting { kind: 'butt' | 'rebated' | 'astragal'; active: 'left' | 'right'; width?: number | null; thickness?: number | null; bolts: boolean;
+  /** Decision 1128: the gap between the leaves, each stopping half of it short and lapping the frame at its outer edge only; null: none, as before. */
+  gap?: number | null }
 interface Spec {
   kind: 'door' | 'window'; name: string; mark: string; width: number; height: number; sillHeight: number;
   frame: { depth: number; width: number; mullion: number; transom: number; offset: number };
@@ -835,6 +837,8 @@ function MeetingFields({ spec, preview, defaults, onChange }: { spec: Spec; prev
         <Mm label="Cover strip width" value={width} onChange={(v) => set({ width: v > 0 ? Math.min(v, 0.12) : null })} />
         <Mm label="Cover strip thickness" value={thickness} onChange={(v) => set({ thickness: v > 0 ? Math.min(v, 0.04) : null })} />
       </>}
+      <label className="field-line"><span className="eyebrow">Gap between the leaves</span>
+        <LengthField metres={m.gap ?? null} min={0} blank placeholder="—" testId="meeting-gap" onCommit={(v) => set({ gap: v != null && v > 0 ? Math.min(v, 0.02) : null })} /></label>
       <label className="field-line check"><input type="checkbox" data-field="meeting-bolts" checked={m.bolts} onChange={(e) => set({ bolts: e.target.checked })} /><span>Flush bolts on the passive leaf</span></label>
       {butt && <p className="muted small">Double-acting leaves always meet butt.</p>}
     </div>
@@ -1134,7 +1138,7 @@ export function JoineryDialog() {
               <label className="field-line" title="Moves the sash or leaf across the wall from the frame's centre: + towards the exterior, − the interior; empty: centred"><span className="eyebrow">{spec.kind === 'door' ? 'Leaf off the frame’s centre' : 'Sash off the frame’s centre'}</span>
                 <LengthField metres={spec.sash.offset ?? null} blank placeholder="—" testId="joinery-sash-offset" onCommit={(m) => set({ sash: { ...spec.sash, offset: m } })} /></label>
               <label className="field-line" title="How far the sash or leaf runs over the frame's inner edge (a door's at its sides and head); empty: inside the frame"><span className="eyebrow">{spec.kind === 'door' ? 'Leaf over the frame' : 'Sash over the frame'}</span>
-                <LengthField metres={spec.sash.lap ?? null} min={0} blank placeholder="—" testId="joinery-sash-lap" onCommit={(m) => set({ sash: { ...spec.sash, lap: m } })} /></label>
+                <LengthField metres={spec.sash.lap ?? null} min={spec.kind === 'door' ? -0.02 : 0} blank placeholder="—" testId="joinery-sash-lap" onCommit={(m) => set({ sash: { ...spec.sash, lap: m } })} /></label>
               {spec.kind === 'door' && <label className="field-line" title="How far the leaf stands off the floor, or off its threshold; empty: on it"><span className="eyebrow">Leaf off the floor</span>
                 <LengthField metres={spec.sash.rise ?? null} min={0} blank placeholder="—" testId="joinery-leaf-rise" onCommit={(m) => set({ sash: { ...spec.sash, rise: m } })} /></label>}
               {spec.kind === 'door' && <label className="field-line" title="How far the leaf runs over the head, when not as far as at its sides; empty: the same"><span className="eyebrow">Leaf over the head</span>

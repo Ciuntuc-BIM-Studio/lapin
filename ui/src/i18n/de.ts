@@ -48,6 +48,8 @@ export const DE: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Der Port, den Datei → Sitzung teilen… → In diesem lokalen Netzwerk zuerst versucht; hat ihn ein anderes Programm, der nächste freie. Er ist nur während des Teilens offen.",
   "The address copied.": "Adresse kopiert.",
   "The invitation copied.": "Einladung kopiert.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Spalt zwischen den Türflügeln",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Welle",
   "Batting": "Dämmung (Watte)",

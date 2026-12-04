@@ -2189,6 +2189,7 @@ export const scenes = [
       await t.wait(400);
       t.expect(await d.locator('[data-testid=bar-field]').count() === 1, 'the picked mullion shows its width');
       t.expect(await d.locator('input[data-field=bar-none]').isChecked(), 'the preset has no mullion between its leaves');
+      t.expect(await d.locator('[data-testid=meeting-gap]').count() === 1, 'the meeting section has the gap between the leaves');
       await d.locator('[data-testid=meeting-fields]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await t.wait(800);
       await t.shot('joinery-double-door', { of: '.dialog', pad: 0 });

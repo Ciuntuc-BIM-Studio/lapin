@@ -34,7 +34,10 @@ public sealed record JoineryFrame(double Depth, double Width, double Mullion, do
 /// it has the handle, the passive one flush bolts at its top and bottom (<see cref="Bolts"/>). One setting for every pair of a
 /// type. Double-acting leaves always meet butt.
 /// </summary>
-public sealed record JoineryMeeting(string Kind = "rebated", string Active = "right", double? Width = null, double? Thickness = null, bool Bolts = true)
+/// <para><see cref="Gap"/> (decision 1128): the clear gap between the two leaves at their meeting line, each leaf stopping half of it short,
+/// and the leaves' lap over the frame (<see cref="JoinerySash.Lap"/>) at their outer edges only (Revit's double doors, 3 mm); null: none, the
+/// leaves' lap at every edge, as before.</para>
+public sealed record JoineryMeeting(string Kind = "rebated", string Active = "right", double? Width = null, double? Thickness = null, bool Bolts = true, double? Gap = null)
 {
     public static readonly string[] Kinds = ["butt", "rebated", "astragal"];
     public static readonly string[] Sides = ["left", "right"];
@@ -770,6 +773,7 @@ public static class Joinery
             if (!JoineryMeeting.Sides.Contains(meet.Active)) return "The active leaf is the left or the right one.";
             if (meet.Width is { } mw && (!double.IsFinite(mw) || mw <= 0 || mw > 0.12)) return "A rebate's overlap or an astragal's width is over 0 and up to 120 mm.";
             if (meet.Thickness is { } mt && (!double.IsFinite(mt) || mt <= 0 || mt > 0.04)) return "An astragal is over 0 and up to 40 mm thick.";
+            if (meet.Gap is { } mg && (!double.IsFinite(mg) || mg < 0 || mg > 0.02)) return "The gap between the leaves is 0 to 20 mm.";
         }
         if (s.Sash.Glazing is { Length: > 0 } glazing)
         {
@@ -1181,7 +1185,14 @@ public static class Joinery
                 var t = sh.LeafThickness;
                 // A leaf stood off the frame's centre (decision 970, AC1), lapping over the frame at its sides and head, not at the floor (decision 972).
                 var lc = f.Offset + (sh.Offset ?? 0);
-                if (sh.Lap is > 0 and var leafLap && Out(0) == null) r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + (sh.LapTop ?? leafLap) };
+                // Under 0, a clearance: the leaf that far inside the frame's inner edge (decision 1128). Of a pair with a gap between
+                // its leaves, not at the meeting edge.
+                if (sh.Lap is { } leafLap && leafLap != 0 && Out(0) == null)
+                {
+                    var keep = r;
+                    r = r with { X0 = r.X0 - leafLap, X1 = r.X1 + leafLap, Z1 = r.Z1 + (sh.LapTop ?? leafLap) };
+                    if (meeting is { OuterLapOnly: true } lm) r = lm.IsLeft ? r with { X1 = keep.X1 } : r with { X0 = keep.X0 };
+                }
                 // A leaf standing off the floor (decision 1098).
                 if (sh.Rise is > 0 and var rise && r.Z0 + rise < r.Z1 - 0.1) r = r with { Z0 = r.Z0 + rise };
                 // A leaf off the frame's centre along the wall (decision 1106).
@@ -1313,7 +1324,9 @@ public static class Joinery
         /// <summary>The meeting line's X, and the way into this leaf from it.</summary>
         public double X => IsLeft ? Cell.X1 : Cell.X0;
         int Into => IsLeft ? -1 : 1;
-        double Half => Pair.Kind == "rebated" ? Setting!.WidthOf / 2 : 0;
+        double Half => (Pair.Kind == "rebated" ? Setting!.WidthOf / 2 : 0) + (Setting?.Gap ?? 0) / 2;
+        /// <summary>Whether the leaf's lap over the frame stops at the meeting edge (a gap between the leaves is set, decision 1128).</summary>
+        public bool OuterLapOnly => Setting?.Gap != null;
         public CellRect Body => IsLeft ? Cell with { X1 = Cell.X1 - Half } : Cell with { X0 = Cell.X0 + Half };
         /// <summary>A meeting setting gives the handle to the active leaf only; without one both keep theirs (as before).</summary>
         public bool HasHandle => Setting == null || IsActive;

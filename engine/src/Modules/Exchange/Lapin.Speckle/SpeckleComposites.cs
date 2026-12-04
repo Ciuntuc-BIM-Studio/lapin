@@ -101,6 +101,7 @@ public static class SpeckleComposites
                 var attrs = e.CloneAttrs();
                 var next = (JsonObject)meta.DeepClone();
                 next["recognition"] = "reference";
+                if (why.Length > 0) next["why"] = why;
                 attrs[SpeckleReceive.Key] = next;
                 edit.Replace(e.With(attrs: attrs));
             }

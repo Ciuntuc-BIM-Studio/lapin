@@ -11,6 +11,9 @@ public sealed record MeshRecognitionReport(int Recognized, IReadOnlyDictionary<s
     /// <summary>The doors and windows read by their parts (decision 1098), by id: each part of the reference's body with its role, for the gate by parts.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<(string Role, MeshBuilder Mesh)>> FillParts { get; init; } = new Dictionary<string, IReadOnlyList<(string Role, MeshBuilder Mesh)>>();
 
+    /// <summary>The first reason given for each reference, by id (<see cref="RecognitionContext.SkippedWhy"/>): why it stayed one.</summary>
+    public IReadOnlyDictionary<string, string> SkippedWhy { get; init; } = new Dictionary<string, string>();
+
     public static readonly MeshRecognitionReport None = new(0, new Dictionary<string, int>(), new Dictionary<string, int>());
 
     public JsonObject ToJson()
@@ -118,6 +121,7 @@ public static class MeshRecognition
         foreach (var e in refs.OrderBy(e => ClassOf(e) is IfcClass.Wall or "IfcWallStandardCase" ? 0 : Fillers.Contains(ClassOf(e)) ? 2 : 1))
         {
             if (taken.Contains(e.Id) || edit.Model.Get(e.Id) is not { } current || !StoredBodies.Has(current)) continue;
+            ctx.Current = current.Id;
             var pre = ReferenceEquals(current, e) && prepared.TryGetValue(e.Id, out var ready) ? ready : Prepare(current, edit.Model, services);
             if (pre.Geometry is not { Parts.Count: > 0 } g) { ctx.Skip("no body"); continue; }
             var storey = Spatial.StoreyOf(edit.Model, current.Id)!.Id;
@@ -226,6 +230,7 @@ public static class MeshRecognition
                 }
             }
         }
+        ctx.Current = null;
         foreach (var r in recognizers) r.Finish(edit, ctx);
         FidelityReport? report = null;
         if (gated.Count > 0)
@@ -268,7 +273,7 @@ public static class MeshRecognition
             report = new FidelityReport(gate, checks, reverted, sw.Elapsed.TotalMilliseconds);
         }
         TypeMappings.AfterImport(edit, services, ctx.CreatedTypes, null);
-        return new(count, byClass, ctx.Skipped, report) { FillParts = fillParts };
+        return new(count, byClass, ctx.Skipped, report) { FillParts = fillParts, SkippedWhy = ctx.SkippedWhy };
     }
 
     /// <summary>The class a reference stands for: its own, or the one it exports as.</summary>

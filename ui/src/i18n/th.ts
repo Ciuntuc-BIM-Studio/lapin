@@ -46,6 +46,8 @@ export const TH: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "พอร์ตที่ ไฟล์ → แชร์เซสชัน… → ในเครือข่ายท้องถิ่นนี้ ลองใช้ก่อน หากโปรแกรมอื่นใช้อยู่ จะใช้พอร์ตว่างถัดไป เปิดเฉพาะขณะที่คุณแชร์.",
   "The address copied.": "คัดลอกที่อยู่แล้ว.",
   "The invitation copied.": "คัดลอกคำเชิญแล้ว.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "ช่องว่างระหว่างบานประตู",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "คลื่น",
   "Batting": "ฉนวนใยแก้ว",

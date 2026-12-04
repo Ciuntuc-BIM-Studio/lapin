@@ -360,4 +360,70 @@ public class JoineryFitTests
         Assert.Equal(LeafX(plain) + 0.002, LeafX(plain with { Sash = plain.Sash with { Shift = 0.002 } }), 9);
         Assert.Null(plain.ToJson()["sash"]?["shift"]);
     }
+
+    /// <summary>
+    /// A double door's parts (decision 1128), 1.81 × 2.11 in a 0.2 m wall whose right face is y = 0: a frame of 50 × 100 mm, 20 mm in
+    /// from that face; two 44 mm leaves, the given lap over the frame's inner edge (under 0: inside it), 3 mm apart; a handle on each.
+    /// </summary>
+    static List<IReadOnlyList<Vec3>> DoubleDoor(double lap)
+    {
+        const double w = 1.81, h = 2.11, f = 0.05, gap = 0.003;
+        var mid = w / 2;
+        return
+        [
+            B(0, f, 0.02, 0.12, 0, h), B(w - f, w, 0.02, 0.12, 0, h), B(f, w - f, 0.02, 0.12, h - f, h),
+            B(f - lap, mid - gap / 2, 0.05, 0.094, 0, h - f + lap), B(mid + gap / 2, w - f + lap, 0.05, 0.094, 0, h - f + lap),
+            B(mid - 0.1, mid - 0.05, 0.094, 0.15, 1.02, 1.08), B(mid + 0.05, mid + 0.1, 0.094, 0.15, 1.02, 1.08),
+        ];
+    }
+
+    [Fact]
+    public void A_double_door_s_two_leaves_are_read_as_a_pair()
+    {
+        var fit = JoineryFits.Read(DoubleDoor(0.019), default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.2)!;
+        Assert.Equal(["frame", "frame", "frame", "leaf", "leaf", "hardware", "hardware"], fit.Roles);
+        Assert.Equal(new JoineryFitPair(0.855, 0.855, 0.003), fit.Pair);
+        Assert.Equal(0.019, fit.Sash!.Lap, 6);
+        Assert.Null(fit.Sash.Shift);
+        Assert.Null(fit.Glass);
+        // Leaves 3 mm inside the frame's inner edge: a clearance, the lap under 0.
+        var inside = JoineryFits.Read(DoubleDoor(-0.003), default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.2)!;
+        Assert.Equal(-0.003, inside.Sash!.Lap, 6);
+        Assert.Equal(new JoineryFitPair(0.855, 0.855, 0.003), inside.Pair);
+        // One leaf with its glass is no pair, as before.
+        var single = JoineryFits.Read([B(0, 0.05, 0.02, 0.12, 0, 2.11), B(0.96, 1.01, 0.02, 0.12, 0, 2.11), B(0.05, 0.96, 0.02, 0.12, 2.06, 2.11),
+            B(0.05, 0.96, 0.05, 0.094, 0, 2.06), B(0.15, 0.86, 0.065, 0.079, 0.3, 1.9)], default(Vec2), new Vec2(1, 0), new Vec2(0, 1), 0, door: true, 0.2)!;
+        Assert.Null(single.Pair);
+        Assert.Equal(["frame", "frame", "frame", "leaf", "glass"], single.Roles);
+    }
+
+    [Fact]
+    public void A_pair_of_leaves_with_a_gap_between_them_is_built_so()
+    {
+        var spec = JoinerySpec.DefaultDoor() with
+        {
+            Width = 1.81, Height = 2.11, Frame = new JoineryFrame(0.1, 0.05, 0.05, 0.05, 0), Columns = [1, 1], Rows = [1], Mullions = [0],
+            Panels = [new JoineryPanel(0, 0, "swing-left", Infill: "solid"), new JoineryPanel(1, 0, "swing-right", Infill: "solid")],
+            Hardware = new JoineryHardware("none"), Sash = JoinerySpec.DefaultDoor().Sash with { Lap = 0.019, LeafThickness = 0.044 },
+        };
+        List<(double X0, double X1)> Leaves(JoinerySpec s) => [.. Joinery.Boxes(s).Where(b => b.Role == "leaf").Select(b => (b.Min.X, b.Max.X)).OrderBy(x => x.Item1)];
+        // A gap between the leaves (butt, no bolts): each stops half of it short of the meeting line, lapping the frame at its outer edge only.
+        var gapped = spec with { Meeting = new JoineryMeeting("butt", Bolts: false, Gap: 0.003) };
+        Assert.Null(Joinery.Problem(gapped));
+        var two = Leaves(gapped);
+        Assert.Equal(2, two.Count);
+        Assert.Equal(-0.905 + 0.05 - 0.019, two[0].X0, 9);
+        Assert.Equal(-0.0015, two[0].X1, 9);
+        Assert.Equal(0.0015, two[1].X0, 9);
+        Assert.Equal(0.905 - 0.05 + 0.019, two[1].X1, 9);
+        // Without a gap the leaves lap at every edge, as before.
+        var before = Leaves(spec);
+        Assert.Equal(0.019, before[0].X1, 9);
+        Assert.Null(spec.ToJson()["meeting"]?["gap"]);
+        // A clearance (a lap under 0): the leaf inside the frame's inner edge.
+        var clear = Leaves(gapped with { Sash = gapped.Sash with { Lap = -0.003 } });
+        Assert.Equal(-0.905 + 0.05 + 0.003, clear[0].X0, 9);
+        Assert.Equal(-0.0015, clear[0].X1, 9);
+        Assert.NotNull(Joinery.Problem(gapped with { Meeting = gapped.Meeting! with { Gap = 0.05 } }));
+    }
 }

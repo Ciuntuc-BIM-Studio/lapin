@@ -157,7 +157,7 @@ Where two leaves meet, **Leaves meeting** says how:
 - **Rebated**: a meeting stile, the active leaf lapping over the passive one by the **Rebate overlap**.
 - **Cover strip**: a strip (astragal) over the joint, with its **width** and **thickness**.
 
-The **Active leaf** (**Left** or **Right**, as the grid reads, the left one hinged on the left, seen from outside) opens first and has the handle; **Flush bolts on the passive leaf** puts bolts in the other one. One setting serves every pair of the type, and leaves that swing both ways always meet butt. A type made before this keeps its leaves butting, both with handles.
+The **Active leaf** (**Left** or **Right**, as the grid reads, the left one hinged on the left, seen from outside) opens first and has the handle; **Flush bolts on the passive leaf** puts bolts in the other one. One setting serves every pair of the type, and leaves that swing both ways always meet butt. A type made before this keeps its leaves butting, both with handles. **Gap between the leaves** leaves that much clear between them, each leaf stopping half of it short of the meeting line, and then the leaves run over the frame (**Leaf over the frame**) at their outer edges only; empty, they touch, as before. A door's **Leaf over the frame** may be under 0: the leaf stands that far inside the frame's inner edge (a clearance). A double door received from Speckle comes with these as its body has them.
 
 ![A double door: no mullion between the leaves, rebated, the right leaf active](shots/joinery-double-door.webp)
 

@@ -743,7 +743,7 @@ public sealed class ForeignElements : IIfcRecognizer
     {
         var size = $"{w * 1000:0}×{h * 1000:0}";
         var how = $"{fill.Operation}:{fill.UserDefined}:{string.Join(",", (fill.Panels ?? []).Select(p => $"{p.Operation}/{p.Position}/{p.Width}"))}"
-            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Board}/{ft.Threshold}/{(ft.Shutters is { } fs ? $"{string.Join(",", fs.Leaves)}/{fs.Gap}/{fs.Thickness}/{fs.Rise}/{fs.Height}" : "")}/{ft.Operation}/{ft.Handle}/{ft.Wings}/{ft.FrameSection?.ToJsonString()}" : "");
+            + (fill.Fit is { } ft ? $":fit:{ft.FrameWidth}/{ft.FrameDepth}/{ft.FrameFromRight}/{ft.Sash}/{ft.Glass}/{ft.Lining}/{ft.Architrave}/{ft.Board}/{ft.Threshold}/{(ft.Shutters is { } fs ? $"{string.Join(",", fs.Leaves)}/{fs.Gap}/{fs.Thickness}/{fs.Rise}/{fs.Height}" : "")}/{ft.Operation}/{ft.Handle}/{ft.Wings}/{ft.FrameSection?.ToJsonString()}/{ft.Pair}" : "");
         var key = fill.TypeName is { Length: > 0 } tn ? $"{kind}:type:{tn}:{size}:{how}" : $"{kind}:{size}:{how}";
         if (ctx.TypeIds.TryGetValue(key, out var id) && edit.Model.Get(id) is { } known) return known;
         var name = fill.TypeName is { Length: > 0 } n ? n : kind == "door" ? $"Door {size}" : $"Window {size}";
@@ -833,7 +833,7 @@ public sealed class ForeignElements : IIfcRecognizer
         if (fit.Sash is { } s)
         {
             sash = door
-                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop, Rise = s.Rise, LapTop = s.LapTop, Shift = s.Shift }
+                ? sash with { Width = fit.Glass != null ? s.Width : sash.Width, LeafThickness = s.Depth, Offset = s.Offset, Lap = s.Lap != 0 ? s.Lap : null, GlassBottom = s.GlassBottom, GlassTop = s.GlassTop, Rise = s.Rise, LapTop = s.LapTop, Shift = s.Shift }
                 : sash with { Width = s.Width, Depth = s.Depth, Offset = s.Offset, Lap = s.Lap > 0 ? s.Lap : null };
             if (!door) op = "side-left";
             if (door && fit.Glass == null) infill = "solid";
@@ -864,8 +864,13 @@ public sealed class ForeignElements : IIfcRecognizer
             Board = fit.Board is { } b ? new JoineryBoard(b.Interior, b.Exterior, b.Thickness, b.Bottom) : spec.Board,
             // A door's leaf on its threshold, as high as the body's (decision 1001).
             Threshold = door && fit.Threshold is { } th ? th : spec.Threshold,
-            Columns = [1], Rows = [1],
-            Panels = [new JoineryPanel(0, 0, op, Glazed: door && fit.Glass != null, Infill: infill)],
+            Columns = door && fit.Pair is { } two ? [two.Left, two.Right] : [1], Rows = [1],
+            Panels = door && fit.Pair != null
+                ? [new JoineryPanel(0, 0, "swing-left", Glazed: fit.Glass != null, Infill: infill), new JoineryPanel(1, 0, "swing-right", Glazed: fit.Glass != null, Infill: infill)]
+                : [new JoineryPanel(0, 0, op, Glazed: door && fit.Glass != null, Infill: infill)],
+            // Two leaves meeting with no mullion, butt, the gap between them as the body has it (decision 1128); no bolts the file has not.
+            Mullions = door && fit.Pair != null ? [0] : spec.Mullions,
+            Meeting = door && fit.Pair is { } met ? new JoineryMeeting("butt", Bolts: false, Gap: met.Gap) : spec.Meeting,
             // A handle only where the source says it has one (its body's handle parts are left to the gate's hardware).
             Hardware = fit.Handle == true ? null : new JoineryHardware("none"),
             Profile = null,

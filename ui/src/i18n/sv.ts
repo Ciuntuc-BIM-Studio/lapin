@@ -46,6 +46,8 @@ export const SV: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Porten som Arkiv → Dela session… → På det här lokala nätverket försöker först; när ett annat program har den, nästa lediga. Den är öppen bara medan du delar.",
   "The address copied.": "Adressen kopierad.",
   "The invitation copied.": "Inbjudan kopierad.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Spalt mellan dörrbladen",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Våg",
   "Batting": "Isolering (matta)",

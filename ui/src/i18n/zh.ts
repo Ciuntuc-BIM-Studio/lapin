@@ -48,6 +48,8 @@ export const ZH: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "文件 → 共享会话… → 在此局域网中 首先尝试的端口；被其他程序占用时，使用下一个空闲端口。仅在共享期间打开。",
   "The address copied.": "地址已复制。",
   "The invitation copied.": "邀请已复制。",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "门扇之间的缝隙",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "波浪",
   "Batting": "保温棉",

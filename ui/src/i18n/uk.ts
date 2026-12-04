@@ -48,6 +48,8 @@ export const UK: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Порт, який Файл → Поділитися сеансом… → У цій локальній мережі пробує першим; якщо його займає інша програма, наступний вільний. Він відкритий лише під час спільної роботи.",
   "The address copied.": "Адресу скопійовано.",
   "The invitation copied.": "Запрошення скопійовано.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Зазор між стулками",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Хвиля",
   "Batting": "Утеплювач (вата)",

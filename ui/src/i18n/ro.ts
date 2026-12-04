@@ -46,6 +46,8 @@ export const RO: Record<string, string> = {
   "The port File → Share session… → On this local network tries first; when another program has it, the next free one. It is open only while you share.": "Portul pe care File → Partajează sesiunea… → În această rețea locală îl încearcă primul; când îl ține alt program, următorul liber. E deschis doar cât partajezi.",
   "The address copied.": "Adresa a fost copiată.",
   "The invitation copied.": "Invitația a fost copiată.",
+  // A pair of door leaves with a gap between them (decision 1128).
+  "Gap between the leaves": "Rostul dintre canate",
   // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
   "Wave": "Val",
   "Batting": "Vată (izolație)",

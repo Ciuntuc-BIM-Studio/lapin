@@ -227,6 +227,9 @@ public static class SpeckleHints
 /// <summary>What recognition made of a receive's walls and slabs: how many became native, how many it offered, and why the rest stayed references.</summary>
 public sealed record SpeckleRecognitionReport(int Recognized, int Offered, IReadOnlyDictionary<string, int> ByClass, IReadOnlyDictionary<string, int> Kept, FidelityReport? Fidelity)
 {
+    /// <summary>Why each element offered stayed a reference, by its id: the first reason said of it (for a measurement element by element).</summary>
+    public IReadOnlyDictionary<string, string> Why { get; init; } = new Dictionary<string, string>();
+
     public JsonObject ToJson()
     {
         var kept = new JsonObject();
@@ -300,7 +303,12 @@ public static class SpeckleRecognition
         var gate = fidelity ?? FidelityOptions.Default;
         var m = edit.Model;
         var kept = new Dictionary<string, int>();
-        void Keep(string why) => kept[why] = kept.GetValueOrDefault(why) + 1;
+        var why = new Dictionary<string, string>();
+        void Keep(string reason, string? id = null)
+        {
+            kept[reason] = kept.GetValueOrDefault(reason) + 1;
+            if (id != null) why.TryAdd(id, reason);
+        }
         void Stamp(string id, string how)
         {
             if (m.Get(id) is not { } e || e.Attrs[SpeckleReceive.Key] is not JsonObject meta) return;
@@ -329,13 +337,13 @@ public static class SpeckleRecognition
             if (el.Properties["Speckle"] is JsonObject main && new[] { "family", "type", "category" }.Any(k => main[k] is JsonValue v && v.TryGetValue<string>(out var t)
                 && t.Contains("Curtain", StringComparison.OrdinalIgnoreCase)))
             {
-                Keep(Curtain);
+                Keep(Curtain, id);
                 Stamp(id, "reference");
                 continue;
             }
-            if (el.Parts.Count > 0 && SpeckleHints.Contradiction(el, gate) is { } why)
+            if (el.Parts.Count > 0 && SpeckleHints.Contradiction(el, gate) is { } contradiction)
             {
-                Keep(Contradicted + ": " + why);
+                Keep(Contradicted + ": " + contradiction, id);
                 Stamp(id, "reference");
                 continue;
             }
@@ -385,7 +393,11 @@ public static class SpeckleRecognition
                     ? RecognitionFidelity.CheckParts(id, SpeckleHints.ClassOf(before), native.Class, native.Name, fp, RecognitionFidelity.NativeGeometry(native, m, services), gate, source: "triangles")
                     : body is { Parts.Count: > 0 } ? RecognitionFidelity.Check(id, SpeckleHints.ClassOf(before), native.Class, native.Name, RecognitionFidelity.Meshes(body),
                     RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate, source: "triangles") : null;
-                if (check is not { Measured: true, Pass: true }) failed.Add(id);
+                if (check is not { Measured: true, Pass: true })
+                {
+                    failed.Add(id);
+                    why.TryAdd(id, check is { Reason: { Length: > 0 } r } ? $"{FillDiffers}: {r}" : FillDiffers);
+                }
             }
             if (failed.Count > 0)
             {
@@ -406,7 +418,7 @@ public static class SpeckleRecognition
                     if (snap.Storey != null && m.Get(snap.Storey) != null) Spatial.Contain(edit, snap.Storey, id);
                     if (snap.Group != null && m.Get(snap.Group) != null) edit.RelateAll(Groups.Rel, snap.Group, [id]);
                 }
-                foreach (var id in failed) Keep(FillDiffers);
+                foreach (var id in failed) Keep(FillDiffers, id);
                 report = report with { Fidelity = report.Fidelity == null ? null : report.Fidelity with { Checks = [.. report.Fidelity.Checks.Where(c => !again.Contains(c.Id))] } };
                 reports.Add(report);
                 var redo = members.Where(id => !failed.Contains(id) && m.Get(id) != null).ToList();
@@ -460,6 +472,7 @@ public static class SpeckleRecognition
             var attrs = now.CloneAttrs();
             var sp = (JsonObject)meta;
             sp["recognition"] = "native";
+            sp.Remove("why");
             attrs[SpeckleReceive.Key] = sp;
             if (props != null) attrs["properties"] = props;
             if (source != null) attrs["source"] = source;
@@ -472,8 +485,10 @@ public static class SpeckleRecognition
         {
             var what = string.Join(", ", (c.Reason ?? "").Split(';').Select(x => System.Text.RegularExpressions.Regex.Replace(x, @"[-+−]?[0-9][0-9.,]*\s*(%|mm)?", "").Trim()).Select(x => System.Text.RegularExpressions.Regex.Replace(x, @"\s+", " ")).Where(x => x.Length > 0).Distinct());
             Keep(what.Length > 0 ? $"{Differs}: {what}" : Differs);
+            why.TryAdd(c.Id, $"{Differs}: {c.Reason}");
         }
-        foreach (var (why, n) in skipped) kept[why] = kept.GetValueOrDefault(why) + n;
+        foreach (var (reason, n) in skipped) kept[reason] = kept.GetValueOrDefault(reason) + n;
+        foreach (var x in reports) foreach (var (id, reason) in x.SkippedWhy) if (m.Get(id) is { } e && StoredBodies.Has(e)) why.TryAdd(id, reason);
         // A reference no recogniser took and no check reverted (counted by why above): what is left over unexplained.
         var explained = kept.Values.Sum();
         var stayed = offered.Count(x => !composed.Contains(x.Id) && SpeckleHints.Offered(x.El.IfcClass) && m.Get(x.Id) is { } e && StoredBodies.Has(e));
@@ -487,7 +502,20 @@ public static class SpeckleRecognition
             checks.AddRange(composite.Checks);
         }
         var fidelityReport = checks.Count > 0 ? new FidelityReport(gate, checks, checks.Count(c => c.Reverted), reports.Sum(x => x.Fidelity?.Milliseconds ?? 0)) : null;
+        foreach (var (id, el) in offered)
+            if (!why.ContainsKey(id) && m.Get(id) is { } e && StoredBodies.Has(e) && SpeckleHints.Offered(el.IfcClass) && !composed.Contains(id))
+                why[id] = go.Contains(id) && Is(id, IfcClass.Door, IfcClass.Window) ? "no recognised wall took it" : "no recogniser took it";
+        // Each reference says why it stayed one (its speckle attribute's "why"), for the inspector and a measurement.
+        foreach (var (id, reason) in why)
+            if (m.Get(id) is { } e && StoredBodies.Has(e) && e.Attrs[SpeckleReceive.Key] is JsonObject meta && (string?)meta["why"] != reason)
+            {
+                var attrs = e.CloneAttrs();
+                var next = (JsonObject)meta.DeepClone();
+                next["why"] = reason;
+                attrs[SpeckleReceive.Key] = next;
+                edit.Replace(e.With(attrs: attrs));
+            }
         return new SpeckleRecognitionReport(recognized, go.Count + kept.Where(k => k.Key.StartsWith(Contradicted, StringComparison.Ordinal) || k.Key == Curtain).Sum(k => k.Value) + (composite?.Offered ?? 0),
-            byClass, kept, fidelityReport);
+            byClass, kept, fidelityReport) { Why = why };
     }
 }

@@ -41,6 +41,13 @@ public sealed class SpeckleMeasureTests(ITestOutputHelper output)
             foreach (var g in all.GroupBy(e => e.Str("exportAs") ?? e.Class).OrderByDescending(g => g.Count()))
                 report.AppendLine($"  {g.Key}: native {g.Count(e => !StoredBodies.Has(e))}, references {g.Count(StoredBodies.Has)}");
             report.AppendLine("  recognition: " + r["recognition"]?.ToJsonString());
+            // LAPIN_SPECKLE_MEASURE_DETAIL (classes, "IfcDoor,IfcWall"): each reference of them with why it stayed one.
+            var detail = (Environment.GetEnvironmentVariable("LAPIN_SPECKLE_MEASURE_DETAIL") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
+            foreach (var e in all.Where(e => StoredBodies.Has(e) && detail.Contains(e.Str("exportAs") ?? e.Class)).OrderBy(e => (string?)(e.Attrs[SpeckleReceive.Key] as JsonObject)?["why"]))
+            {
+                var sp = e.Attrs["properties"]?["Speckle"] as JsonObject;
+                report.AppendLine($"    {e.Str("exportAs") ?? e.Class} {e.Id} \"{e.Name}\" [{sp?["family"]} / {sp?["type"]}]: {(e.Attrs[SpeckleReceive.Key] as JsonObject)?["why"]}");
+            }
         }
         output.WriteLine(report.ToString());
         if (Environment.GetEnvironmentVariable("LAPIN_SPECKLE_MEASURE_OUT") is { Length: > 0 } outPath) File.WriteAllText(outPath, report.ToString());
