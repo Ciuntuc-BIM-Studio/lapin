@@ -8841,6 +8841,28 @@ export const ES: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Con cuánta finura sigue el cuerpo suave a la jaula',
   'Edit one half: the other follows': 'Edite una mitad: la otra la sigue',
   'The thickness of the open surface: a length, or =formula': 'El espesor de la superficie abierta: una longitud, o =fórmula',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Símbolos de cotas de nivel",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "El símbolo con que se dibujan las cotas de nivel, según sobre qué están; el símbolo propio de una cota, en sus propiedades, tiene prioridad",
+  "Polish practice": "Práctica polaca",
+  "An open triangle on finished surfaces, a filled one on structures": "Un triángulo vacío en superficies acabadas, uno relleno en estructuras",
+  "On a finish": "Sobre acabado",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Una cota de nivel sobre el acabado de un suelo, sobre un mueble o en un punto de una sección o un alzado",
+  "On the structure": "Sobre estructura",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Una cota de nivel que lee la estructura de un forjado (la cara superior del núcleo), o sobre una losa sin acabados, una viga, un pilar",
+  "Open triangle (default)": "Triángulo vacío (predeterminado)",
+  "Filled triangle": "Triángulo relleno",
+  "Half-filled triangle": "Triángulo medio relleno",
+  "A symbol…": "Un símbolo…",
+  "Choose a symbol": "Elegir un símbolo",
+  "Reads": "Lee",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Lo que escribe la cota y el símbolo que toma de los estándares: el acabado del forjado (su cara superior) o su estructura (la cara superior del núcleo, sin las capas encima). En una sección o un alzado la cota mide su punto; esto solo elige su símbolo.",
+  "automatic: finish": "automático: acabado",
+  "automatic: structure": "automático: estructura",
+  "finish (top)": "acabado (cara superior)",
+  "structure (core's top)": "estructura (cara superior del núcleo)",
+  "As the standards": "Según los estándares",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "El símbolo con que se dibuja la cota: el suyo, si no el que los estándares de dibujo dan para lo que tiene debajo",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

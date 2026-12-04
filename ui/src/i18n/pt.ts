@@ -8839,6 +8839,28 @@ export const PT: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Com que finura o corpo suave acompanha a gaiola',
   'Edit one half: the other follows': 'Edite uma metade: a outra acompanha',
   'The thickness of the open surface: a length, or =formula': 'A espessura da superfície aberta: um comprimento, ou =fórmula',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Símbolos de cotas de nível",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "O símbolo com que se desenham as cotas de nível, conforme aquilo sobre que estão; o símbolo próprio de uma cota, nas suas propriedades, tem prioridade",
+  "Polish practice": "Prática polaca",
+  "An open triangle on finished surfaces, a filled one on structures": "Um triângulo vazio nas superfícies acabadas, um cheio nas estruturas",
+  "On a finish": "No acabamento",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Uma cota de nível no acabamento de um piso, num móvel ou num ponto de um corte ou alçado",
+  "On the structure": "Na estrutura",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Uma cota de nível que lê a estrutura de uma laje (a face superior do núcleo), ou sobre uma laje sem acabamentos, uma viga, um pilar",
+  "Open triangle (default)": "Triângulo vazio (predefinido)",
+  "Filled triangle": "Triângulo cheio",
+  "Half-filled triangle": "Triângulo meio cheio",
+  "A symbol…": "Um símbolo…",
+  "Choose a symbol": "Escolher um símbolo",
+  "Reads": "Lê",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "O que a cota escreve e o símbolo que toma das normas: o acabamento da laje (a face superior) ou a estrutura (a face superior do núcleo, sem as camadas acima). Num corte ou alçado a cota mede o seu ponto; aqui escolhe apenas o símbolo.",
+  "automatic: finish": "automático: acabamento",
+  "automatic: structure": "automático: estrutura",
+  "finish (top)": "acabamento (topo)",
+  "structure (core's top)": "estrutura (topo do núcleo)",
+  "As the standards": "Como nas normas",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "O símbolo da cota: o seu, senão o que as normas de desenho dão para aquilo sobre que está",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

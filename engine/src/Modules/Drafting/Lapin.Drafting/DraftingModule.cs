@@ -24,6 +24,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
              // it), and the element a spot level stands on (decision 1070; null frees it).
              new("datum", "Written as", "choice", Choices: LevelDatum.Modes, ShowIf: FieldDescriptor.When("dimKind", "level")),
              new(DimensionKinds.HostKey, "On element", "text", ShowIf: FieldDescriptor.When("dimKind", "level")), new("textHeight", "Text height", "number", Min: 0.5, Max: 50),
+             // What a spot level reads, the finish or the structure's top, and its own mark (decision 1123; null: the standards' by what it reads).
+             new(DimensionKinds.ReadsKey, "Reads", "choice", Choices: DimensionKinds.Readings, ShowIf: FieldDescriptor.When("dimKind", "level")),
+             new(DimensionKinds.MarkKey, "Mark", "text", ShowIf: FieldDescriptor.When("dimKind", "level")),
              // A dimension's extension lines left out (issue #66), over its style's.
              new("extSuppress", "Extension lines left out", "choice", Choices: Standards.ExtSuppressChoices),
              // A text's box width (its lines wrap at it), its lines' alignment, and its leader taken off (forum topic 148: the
@@ -553,6 +556,13 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
                 }
                 // A spot level on an element (forum topic 364): which one, by its name.
                 if (dim.Str(DimensionKinds.HostKey) is { } hid) info["host"] = new JsonObject { ["id"] = hid, ["name"] = q.Model.Get(hid)?.Name };
+                // What it stands on and the mark it is drawn with (decision 1123), and how much a reading of the structure takes off (its element's layers over the core).
+                if (dim.Str("dimKind") == "level")
+                {
+                    info["reads"] = DimensionKinds.StandsOn(q.Model, dim);
+                    info["mark"] = DimensionKinds.MarkOf(DraftingResources.Book(q.Model), q.Model, dim);
+                    if (dim.Str(DimensionKinds.HostKey) is { } h2 && q.Model.Get(h2) is { } host) info["finishOver"] = DimensionKinds.FinishOver(q.Model, host);
+                }
                 return info;
             }
             var (drawing, spec, _) = Views.Generate(q, view);

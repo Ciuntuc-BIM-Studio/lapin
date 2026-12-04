@@ -14947,6 +14947,28 @@ export const UK: Record<string, string> = {
   "How finely the smooth body follows the cage": "Наскільки точно гладке тіло слідує каркасу",
   "Edit one half: the other follows": "Редагуйте одну половину: друга слідує за нею",
   "The thickness of the open surface: a length, or =formula": "Товщина відкритої поверхні: довжина або =формула",
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Знаки позначок",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Знак, яким малюються позначки рівня, залежно від того, на чому вони стоять; власний знак позначки, у її властивостях, має перевагу",
+  "Polish practice": "Польська практика",
+  "An open triangle on finished surfaces, a filled one on structures": "Порожній трикутник на оздоблених поверхнях, зафарбований на конструкціях",
+  "On a finish": "На оздобленні",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Позначка на чистій підлозі, на меблях або в точці розрізу чи фасаду",
+  "On the structure": "На конструкції",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Позначка, що читає конструкцію перекриття (верх несучого шару), або стоїть на плиті без оздоблення, балці, колоні",
+  "Open triangle (default)": "Порожній трикутник (типово)",
+  "Filled triangle": "Зафарбований трикутник",
+  "Half-filled triangle": "Наполовину зафарбований трикутник",
+  "A symbol…": "Символ…",
+  "Choose a symbol": "Виберіть символ",
+  "Reads": "Читає",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Що пише позначка і який знак бере зі стандартів: чисту підлогу перекриття (верх) або конструкцію (верх несучого шару, без шарів над ним). У розрізі чи на фасаді позначка вимірює свою точку; тут вибирається лише знак.",
+  "automatic: finish": "автоматично: оздоблення",
+  "automatic: structure": "автоматично: конструкція",
+  "finish (top)": "оздоблення (верх)",
+  "structure (core's top)": "конструкція (верх несучого шару)",
+  "As the standards": "Як у стандартах",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Знак позначки: її власний, інакше той, що стандарти оформлення дають для того, на чому вона стоїть",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

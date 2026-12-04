@@ -14947,6 +14947,28 @@ export const RU: Record<string, string> = {
   "How finely the smooth body follows the cage": "Насколько точно гладкое тело следует каркасу",
   "Edit one half: the other follows": "Редактируйте одну половину: вторая следует за ней",
   "The thickness of the open surface: a length, or =formula": "Толщина открытой поверхности: длина или =формула",
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Знаки отметок",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Знак, которым рисуются отметки уровня, в зависимости от того, на чём они стоят; собственный знак отметки, в её свойствах, важнее",
+  "Polish practice": "Польская практика",
+  "An open triangle on finished surfaces, a filled one on structures": "Пустой треугольник на чистовых поверхностях, залитый на конструкциях",
+  "On a finish": "На отделке",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Отметка на чистом полу, на мебели или в точке разреза или фасада",
+  "On the structure": "На конструкции",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Отметка, читающая конструкцию перекрытия (верх несущего слоя), или стоящая на плите без отделки, балке, колонне",
+  "Open triangle (default)": "Пустой треугольник (по умолчанию)",
+  "Filled triangle": "Залитый треугольник",
+  "Half-filled triangle": "Наполовину залитый треугольник",
+  "A symbol…": "Символ…",
+  "Choose a symbol": "Выберите символ",
+  "Reads": "Читает",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Что пишет отметка и какой знак берёт из стандартов: чистый пол перекрытия (верх) или конструкцию (верх несущего слоя, без слоёв над ним). В разрезе или на фасаде отметка измеряет свою точку; здесь выбирается только знак.",
+  "automatic: finish": "автоматически: отделка",
+  "automatic: structure": "автоматически: конструкция",
+  "finish (top)": "отделка (верх)",
+  "structure (core's top)": "конструкция (верх несущего слоя)",
+  "As the standards": "Как в стандартах",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Знак отметки: её собственный, иначе тот, что стандарты оформления дают для того, на чём она стоит",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

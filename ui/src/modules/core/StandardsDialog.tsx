@@ -17,6 +17,8 @@ import { execute, query, useSession } from '../../engine/session';
 import { PendingDialog } from './PendingDialog';
 import { MarkerSymbolsStandards, SymbolPicker, useSymbolList } from './symbols/SlotPicker';
 import { LineTypesTab } from './lineTypes/LineTypesTab';
+import { SpotMarkPicker } from './symbols/SpotMarkPicker';
+import { POLISH_SPOT_MARKS } from './symbols/spotMark';
 import { FrameLinesStandards } from './frameLine';
 import { useLineTypes } from './lineTypes/lineTypes';
 import { lineTypeNames, withCurrent } from './lineTypes/lineTypeModel';
@@ -38,7 +40,7 @@ import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './mater
 import { LANGUAGES } from '../../i18n';
 
 type Entry = Record<string, string | number | boolean | null | undefined> & { id: string; name: string };
-type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; scales?: number[]; scaleChoices?: number[]; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
+type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
@@ -332,6 +334,13 @@ export function StandardsDialog() {
       <dd><select data-field="levelZeros" value={String(book.levelZeros ?? 'project')} onChange={(e) => void execute('standards.options', { levelZeros: e.target.value })}>
         {[['project', 'as the project'], ['keep', 'keep (+3.150)'], ['suppress', 'suppress (+3.15)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select></dd>
+      {/* A spot level's mark by what it stands on (forum topic 364, decision 1123): open on both unless chosen; a spot's own goes before. */}
+      <dt className="group-title" title="The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before">Spot level marks</dt>
+      <dd><button type="button" className="btn small" data-action="spot-marks-polish" title="An open triangle on finished surfaces, a filled one on structures" onClick={() => void execute('standards.options', { ...POLISH_SPOT_MARKS })}>Polish practice</button></dd>
+      <dt title="A spot level on a floor's finish, on furniture, or at a point of a section or an elevation">On a finish</dt>
+      <dd><SpotMarkPicker field="spotMarkFinish" value={book.spotMarkFinish} inheritLabel="Open triangle (default)" onChange={(m) => void execute('standards.options', { spotMarkFinish: m })} /></dd>
+      <dt title="A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column">On the structure</dt>
+      <dd><SpotMarkPicker field="spotMarkStructure" value={book.spotMarkStructure} inheritLabel="Open triangle (default)" onChange={(m) => void execute('standards.options', { spotMarkStructure: m })} /></dd>
       {/* Floors' fall arrows and levels drawn at this scale and larger (follow-ups of 23.11.2026, plan-floor-slopes Q8): 1:50 by default. */}
       <dt title="Floors' fall arrows, spot levels and drains' levels are drawn in plans at this scale and larger; at smaller scales a floor shows its outline and drains only">Floor slope marks</dt>
       <dd><select data-field="floorSlopeMarks" value={String(book.floorSlopeMarks ?? DEFAULT_FLOOR_SLOPE_MARKS)} onChange={(e) => void execute('standards.options', { floorSlopeMarks: floorSlopeMarksArg(Number(e.target.value)) })}>

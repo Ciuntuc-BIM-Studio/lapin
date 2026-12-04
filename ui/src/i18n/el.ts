@@ -14960,6 +14960,28 @@ export const EL: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Πόσο λεπτομερώς το ομαλό σώμα ακολουθεί τον κλωβό',
   'Edit one half: the other follows': 'Επεξεργαστείτε το ένα μισό: το άλλο ακολουθεί',
   'The thickness of the open surface: a length, or =formula': 'Το πάχος της ανοιχτής επιφάνειας: ένα μήκος ή =τύπος',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Σύμβολα στάθμεων",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Το σύμβολο με το οποίο σχεδιάζονται οι στάθμες, ανάλογα με το πού πατούν· το δικό σύμβολο μιας στάθμης, στις ιδιότητές της, προηγείται",
+  "Polish practice": "Πολωνική πρακτική",
+  "An open triangle on finished surfaces, a filled one on structures": "Ένα κενό τρίγωνο σε τελειωμένες επιφάνειες, ένα γεμάτο στον φέροντα οργανισμό",
+  "On a finish": "Σε τελείωμα",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Μια στάθμη στο τελείωμα ενός δαπέδου, σε έπιπλο ή σε σημείο τομής ή όψης",
+  "On the structure": "Στον φέροντα",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Μια στάθμη που διαβάζει τον φέροντα μιας πλάκας (την άνω παρειά του πυρήνα), ή πατά σε πλάκα χωρίς τελειώματα, δοκό, υποστύλωμα",
+  "Open triangle (default)": "Κενό τρίγωνο (προεπιλογή)",
+  "Filled triangle": "Γεμάτο τρίγωνο",
+  "Half-filled triangle": "Μισογεμάτο τρίγωνο",
+  "A symbol…": "Ένα σύμβολο…",
+  "Choose a symbol": "Επιλέξτε σύμβολο",
+  "Reads": "Διαβάζει",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Τι γράφει η στάθμη και ποιο σύμβολο παίρνει από τα πρότυπα: το τελείωμα της πλάκας (την άνω παρειά) ή τον φέροντα (την άνω παρειά του πυρήνα, χωρίς τις στρώσεις από πάνω). Σε τομή ή όψη η στάθμη μετρά το σημείο της· εδώ επιλέγεται μόνο το σύμβολο.",
+  "automatic: finish": "αυτόματα: τελείωμα",
+  "automatic: structure": "αυτόματα: φέρων",
+  "finish (top)": "τελείωμα (άνω)",
+  "structure (core's top)": "φέρων (άνω παρειά πυρήνα)",
+  "As the standards": "Όπως τα πρότυπα",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Το σύμβολο της στάθμης: το δικό της, αλλιώς αυτό που δίνουν τα πρότυπα σχεδίασης για αυτό στο οποίο πατά",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

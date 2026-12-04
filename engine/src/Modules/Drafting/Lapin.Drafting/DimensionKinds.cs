@@ -123,7 +123,8 @@ public static class DimensionKinds
                 // On an element (forum topic 364): its top at the point, read from its body on every drawing, so it follows the element.
                 if (plan && dim.Str(HostKey) is { } hid && (services ?? c?.Services) is { } sv)
                 {
-                    if (m.Get(hid) is { } host && TopAt(m, sv, host, a) is { } top) return (top, orphan);
+                    // Reading the structure (decision 1123): a layered floor's core top, the layers over its core taken off.
+                    if (m.Get(hid) is { } host && TopAt(m, sv, host, a) is { } top) return (top - (dim.Str(ReadsKey) == "structure" ? FinishOver(m, host) : 0), orphan);
                     orphan = true;
                 }
                 if (plan) return (m.Get((c?.View ?? Views.Find(m, dim.Str("viewId") ?? ""))?.Str("storeyId") ?? "")?.Num("elevation") ?? 0, orphan);
@@ -140,6 +141,56 @@ public static class DimensionKinds
 
     /// <summary>The element a spot level stands on (forum topic 364, decision 1070): its top at the point is the level written.</summary>
     public const string HostKey = "host";
+
+    /// <summary>
+    /// What a spot level reads (forum topic 364, decision 1123): <c>finish</c>, the top of what it stands on, or <c>structure</c>,
+    /// a layered floor's top of its core (the layers over the core taken off: the Polish practice writes it with a filled
+    /// triangle). Its mark is chosen by it unless it names its own (<see cref="MarkKey"/>).
+    /// </summary>
+    public const string ReadsKey = "reads";
+    public static readonly string[] Readings = ["finish", "structure"];
+
+    /// <summary>A spot level's own mark (decision 1123): open, filled, half or a symbol's id; none: the standards' by what it reads.</summary>
+    public const string MarkKey = "levelMark";
+
+    /// <summary>The elements that are the structure themselves, a spot on one reading the structure unless it says otherwise.</summary>
+    static readonly HashSet<string> Structural = [IfcClass.Slab, IfcClass.Beam, IfcClass.Column, IfcClass.Footing, IfcClass.Wall, IfcClass.Pile, "IfcMember", "IfcPlate"];
+
+    /// <summary>
+    /// How thick the layers over a floor's core are (its finishes, screed, insulation): what a spot reading the structure takes off its
+    /// top; 0 for an element whose layers do not lie one over another, or without layers.
+    /// </summary>
+    public static double FinishOver(IModelView m, Entity e)
+    {
+        if (LayerSets.UsageOf(m, e.Id)?.Str("layerSetDirection") != "AXIS3" || LayerSets.BandsOf(m, e.Id) is not { Count: > 0 } bands) return 0;
+        var core = bands.FirstOrDefault(b => b.Core);
+        if (!core.Core) return 0;
+        return Math.Max(0, bands.Max(b => Math.Max(b.From, b.To)) - Math.Max(core.From, core.To));
+    }
+
+    /// <summary>
+    /// What a spot level stands on, to choose its mark (decision 1123): what it says it reads; else, on an element, the structure when
+    /// nothing lies over its core (a floor without finishes, a beam, a column) and a finish when something does or it is not the
+    /// structure (furniture, a stair's tread); else (a section's point, a typed level) a finish.
+    /// </summary>
+    public static string StandsOn(IModelView m, Entity dim)
+    {
+        if (dim.Str(ReadsKey) is { } r && Readings.Contains(r)) return r;
+        if (dim.Str(HostKey) is not { } hid || m.Get(hid) is not { } host) return "finish";
+        if (LayerSets.UsageOf(m, host.Id)?.Str("layerSetDirection") == "AXIS3" && LayerSets.BandsOf(m, host.Id) is { Count: > 0 })
+            return FinishOver(m, host) > 1e-9 ? "finish" : "structure";
+        return Structural.Contains(host.Class) ? "structure" : "finish";
+    }
+
+    static bool MarkUsable(IModelView m, string? mark) => mark is { Length: > 0 } && (Standards.SpotMarkStyles.Contains(mark) || Symbols.DefOf(m, mark) != null);
+
+    /// <summary>The mark a spot level is drawn with (decision 1123): its own, else the standards' for what it stands on, else (or one whose symbol is gone) an open triangle, as before.</summary>
+    public static string MarkOf(StyleBook book, IModelView m, Entity dim)
+    {
+        if (dim.Str(MarkKey) is { } own && MarkUsable(m, own)) return own;
+        var byReading = StandsOn(m, dim) == "structure" ? book.SpotMarkStructure : book.SpotMarkFinish;
+        return MarkUsable(m, byReading) ? byReading! : "open";
+    }
 
     /// <summary>What a spot level never stands on: annotations, rooms and zones, openings, grids.</summary>
     static readonly HashSet<string> NoSurface = [IfcClass.Annotation, IfcClass.Space, IfcClass.OpeningElement, IfcClass.Grid];
@@ -354,13 +405,34 @@ public static class DimensionKinds
                 }
                 case "level":
                 {
-                    // The level mark: a triangle on the point, a line out to the text.
+                    // The level mark: a triangle on the point (open, filled or half black, decision 1123), a line out to the text;
+                    // or a symbol standing on the point, its {point.elevation} the level.
+                    var levelText = LevelText(c.Book, dim, value, style.Unit, LevelDatum.Of(c));
+                    var markOf = MarkOf(c.Book, c.Model, dim);
+                    if (!Standards.SpotMarkStyles.Contains(markOf))
+                    {
+                        var written = dim.Str("text") is { Length: > 0 } over ? over : levelText;
+                        var z = value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                        SymbolSlots.Draw(c, mk, markOf, a, new Vec2(0, 1), false, 1, "DIMENSION", lineColor, key => key switch
+                        {
+                            "point.elevation" or "level.elevation" or "attr.level" => (true, written),
+                            "point.z" or "level.z" => (true, z),
+                            "point.altitude" or "level.altitude" => (true, LevelDatum.Of(c).AltitudeOf(value, c.Book)),
+                            _ => (false, null),
+                        });
+                        mk.Snaps.Add(a);
+                        break;
+                    }
                     var s = 2.5 * mm;
                     var side = at.X >= a.X ? 1 : -1;
-                    mk.Polyline([a, a + new Vec2(-s * 0.6, s), a + new Vec2(s * 0.6, s)], true, "DIMENSION", w, lineColor);
+                    var (tl, tr, top) = (a + new Vec2(-s * 0.6, s), a + new Vec2(s * 0.6, s), a + new Vec2(0, s));
+                    if (markOf == "filled") mk.Fills.Add(([new[] { a, tl, tr }], lineColor));
+                    else if (markOf == "half") mk.Fills.Add(([new[] { a, tl, top }], lineColor));
+                    mk.Polyline([a, tl, tr], true, "DIMENSION", w, lineColor);
+                    if (markOf == "half") mk.Line(a, top, "DIMENSION", w, lineColor);
                     var end = a + new Vec2(side * Math.Max(Math.Abs(at.X - a.X), 12 * mm), s);
                     mk.Line(a + new Vec2(side * s * 0.6, s), end, "DIMENSION", w, lineColor);
-                    Label(a + new Vec2(side * s, s + style.TextGap * mm), LevelText(c.Book, dim, value, style.Unit, LevelDatum.Of(c)), 0, side > 0 ? "start" : "end");
+                    Label(a + new Vec2(side * s, s + style.TextGap * mm), levelText, 0, side > 0 ? "start" : "end");
                     mk.Snaps.Add(a);
                     break;
                 }
@@ -394,7 +466,8 @@ public static class DimensionKinds
                     break;
                 }
             }
-            if (mk.Lines.Count > 0) yield return mk;
+            // A symbol of text alone (a spot level's, decision 1123) draws no line: still drawn.
+            if (mk.Lines.Count > 0 || mk.Texts.Count > 0) yield return mk;
         }
     }
 
@@ -460,6 +533,9 @@ public static class DimensionKinds
                         attrs[HostKey] = ctx.Model.Get(hid) is { } he && TopAt(ctx.Model, ctx.Services, he, P(a["a"])) != null ? he.Id : throw new CommandException("The point is not on that element.");
                     else if (a[HostKey] is null && SurfaceUnder(ctx.Model, ctx.Services, lv, P(a["a"])) is { } under) attrs[HostKey] = under.Id;
                 }
+                // What it reads and its own mark (decision 1123): the structure's top on a layered floor; open, filled, half or a symbol.
+                if ((string?)a["reads"] is { } reads && reads != "auto") attrs[ReadsKey] = Readings.Contains(reads) ? reads : throw new CommandException("A spot level reads the finish or the structure (finish, structure).");
+                if ((string?)a["mark"] is { Length: > 0 } ownMark) attrs[MarkKey] = MarkUsable(ctx.Model, ownMark) ? ownMark : throw new CommandException($"A spot level's mark is {string.Join(", ", Standards.SpotMarkStyles)} or a symbol.");
                 // Its own decimals and trailing zeros over the project's levels' (follow-up to forum #81).
                 if (a["decimals"] is { } dn) attrs["levelDecimals"] = Standards.LevelDecimalsOf(dn) ?? throw new CommandException($"A level is written with 0 to {Standards.MaxLevelDecimals} decimals.");
                 if ((string?)a["zeros"] is { } zs && zs != "project") attrs["levelZeros"] = zs is "keep" or "suppress" ? zs : throw new CommandException("A level's trailing zeros are kept, suppressed or as the project's.");

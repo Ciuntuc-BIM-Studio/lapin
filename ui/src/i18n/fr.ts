@@ -8803,6 +8803,28 @@ export const FR: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Avec quelle finesse le corps lisse suit la cage',
   'Edit one half: the other follows': 'Modifiez une moitié : l\'autre suit',
   'The thickness of the open surface: a length, or =formula': 'L\'épaisseur de la surface ouverte : une longueur, ou =formule',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Symboles des cotes de niveau",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Le symbole des cotes de niveau, selon ce sur quoi elles reposent ; le symbole propre d'une cote, dans ses propriétés, passe avant",
+  "Polish practice": "Pratique polonaise",
+  "An open triangle on finished surfaces, a filled one on structures": "Un triangle vide sur les surfaces finies, un plein sur la structure",
+  "On a finish": "Sur le fini",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Une cote de niveau sur le revêtement d'un plancher, sur un meuble ou en un point d'une coupe ou d'une élévation",
+  "On the structure": "Sur la structure",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Une cote de niveau qui lit la structure d'un plancher (le dessus de son noyau), ou posée sur une dalle sans revêtement, une poutre, un poteau",
+  "Open triangle (default)": "Triangle vide (par défaut)",
+  "Filled triangle": "Triangle plein",
+  "Half-filled triangle": "Triangle à moitié plein",
+  "A symbol…": "Un symbole…",
+  "Choose a symbol": "Choisir un symbole",
+  "Reads": "Lit",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Ce que la cote écrit et le symbole qu'elle prend des standards : le fini du plancher (son dessus) ou sa structure (le dessus du noyau, sans les couches au-dessus). Dans une coupe ou une élévation, la cote mesure son point ; ceci ne choisit que son symbole.",
+  "automatic: finish": "automatique : fini",
+  "automatic: structure": "automatique : structure",
+  "finish (top)": "fini (dessus)",
+  "structure (core's top)": "structure (dessus du noyau)",
+  "As the standards": "Comme les standards",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Le symbole de la cote : le sien, sinon celui que les standards de dessin donnent pour ce sur quoi elle repose",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

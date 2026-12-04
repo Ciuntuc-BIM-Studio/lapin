@@ -14969,6 +14969,28 @@ export const TH: Record<string, string> = {
   "How finely the smooth body follows the cage": "วัตถุเรียบตามโครงกรงละเอียดเพียงใด",
   "Edit one half: the other follows": "แก้ไขครึ่งหนึ่ง: อีกครึ่งจะตาม",
   "The thickness of the open surface: a length, or =formula": "ความหนาของพื้นผิวเปิด: ความยาว หรือ =สูตร",
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "สัญลักษณ์ระดับ",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "สัญลักษณ์ที่ใช้วาดระดับ ตามสิ่งที่ระดับนั้นวางอยู่ สัญลักษณ์ของระดับเองในคุณสมบัติจะมาก่อน",
+  "Polish practice": "แนวปฏิบัติแบบโปแลนด์",
+  "An open triangle on finished surfaces, a filled one on structures": "สามเหลี่ยมโปร่งบนผิวสำเร็จ สามเหลี่ยมทึบบนโครงสร้าง",
+  "On a finish": "บนผิวสำเร็จ",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "ระดับบนผิวพื้นสำเร็จ บนเฟอร์นิเจอร์ หรือที่จุดหนึ่งในรูปตัดหรือรูปด้าน",
+  "On the structure": "บนโครงสร้าง",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "ระดับที่อ่านโครงสร้างของพื้น (ผิวบนของชั้นแกน) หรือวางบนแผ่นพื้นที่ไม่มีผิวสำเร็จ คาน เสา",
+  "Open triangle (default)": "สามเหลี่ยมโปร่ง (ค่าเริ่มต้น)",
+  "Filled triangle": "สามเหลี่ยมทึบ",
+  "Half-filled triangle": "สามเหลี่ยมทึบครึ่งหนึ่ง",
+  "A symbol…": "สัญลักษณ์…",
+  "Choose a symbol": "เลือกสัญลักษณ์",
+  "Reads": "อ่าน",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "สิ่งที่ระดับเขียนและสัญลักษณ์ที่ได้จากมาตรฐาน: ผิวสำเร็จของพื้น (ผิวบน) หรือโครงสร้าง (ผิวบนของชั้นแกน โดยไม่รวมชั้นที่อยู่เหนือ) ในรูปตัดหรือรูปด้าน ระดับวัดที่จุดของมัน ตรงนี้เลือกเพียงสัญลักษณ์.",
+  "automatic: finish": "อัตโนมัติ: ผิวสำเร็จ",
+  "automatic: structure": "อัตโนมัติ: โครงสร้าง",
+  "finish (top)": "ผิวสำเร็จ (ผิวบน)",
+  "structure (core's top)": "โครงสร้าง (ผิวบนของชั้นแกน)",
+  "As the standards": "ตามมาตรฐาน",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "สัญลักษณ์ที่ใช้วาดระดับ: ของมันเอง มิฉะนั้นตามที่มาตรฐานการเขียนแบบกำหนดสำหรับสิ่งที่มันวางอยู่",
 };
 
 /** Phrases with a number or a name in them. */

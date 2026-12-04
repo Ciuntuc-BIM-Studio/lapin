@@ -15,6 +15,7 @@ import { startCommand } from '../../viewport/cad/session';
 import type { DimensionInfo } from '../../viewport/dimensionEdit';
 import { LengthField, NumberField } from '../../shell/cells';
 import { VIEW_LEVEL_MODES, viewDatumChoice } from '../../shell/levelDatum';
+import { SpotMarkPicker } from '../core/symbols/SpotMarkPicker';
 
 export function DimensionSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -57,6 +58,14 @@ export function DimensionSection({ node }: { node: NodeDto }) {
       {kind === 'level' && d.host && <><dt title="The level written is this element's top at the point: it follows the element when it moves or its offset changes">On element</dt><dd data-field="dimension-level-host">
         {d.host.name || d.host.id}{' '}
         <button type="button" title="Write the storey's level instead, as before" onClick={() => set({ host: null })}>Free it</button>
+      </dd></>}
+      {kind === 'level' && <><dt title="What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.">Reads</dt><dd><select data-field="dimension-level-reads" value={typeof node.props.reads === 'string' ? node.props.reads : ''} onChange={(e) => set({ reads: e.target.value || null })}>
+        <option value="">{d.reads === 'structure' ? 'automatic: structure' : 'automatic: finish'}</option>
+        <option value="finish">finish (top)</option>
+        <option value="structure">{d.finishOver ? "structure (core's top)" : 'structure'}</option>
+      </select></dd></>}
+      {kind === 'level' && <><dt title="The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on">Mark</dt><dd data-field="dimension-level-mark">
+        <SpotMarkPicker field="dimension-level-mark-choice" value={typeof node.props.levelMark === 'string' ? node.props.levelMark : null} inheritLabel="As the standards" onChange={(m) => set({ levelMark: m })} />
       </dd></>}
       {values.map((v, i) => (
         <SegmentRow key={`${i}:${v}`} label={unit ? (string ? `Segment ${i + 1} (${unit})` : `Value (${unit})`) : string ? <>Segment {i + 1}</> : 'Value'}

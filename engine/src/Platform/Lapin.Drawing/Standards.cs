@@ -307,6 +307,15 @@ public sealed record StyleBook(
     /// yes, as Lapin wrote it before; only false is stored.
     /// </summary>
     public bool? ClearHeightLessThreshold { get; init; }
+    /// <summary>
+    /// The mark a spot level (a level dimension) is drawn with by default (forum topic 364, decision 1123), by what it stands on:
+    /// on a finish (<see cref="SpotMarkFinish"/>) or on the structure (<see cref="SpotMarkStructure"/>; the Polish practice: an
+    /// open triangle on finished surfaces, a filled one on structures). Each is <c>open</c>, <c>filled</c>, <c>half</c> or a
+    /// symbol's id (Lapin's or the user's, its <c>{point.elevation}</c> the level). Null: an open triangle, as before.
+    /// </summary>
+    public string? SpotMarkFinish { get; init; }
+    /// <inheritdoc cref="SpotMarkFinish"/>
+    public string? SpotMarkStructure { get; init; }
 
     /// <summary>Whether floors' slope marks are drawn at a view's scale (its denominator).</summary>
     public bool ShowsFloorSlopeMarks(double scale) => scale <= (FloorSlopeMarks ?? Standards.DefaultFloorSlopeMarks) + 1e-9;
@@ -681,7 +690,15 @@ public static class Standards
         DrawingLang = DrawingLanguage.Known((string?)(raw?["drawingLang"] as JsonValue)),
         ClearHeightLessThreshold = ClearHeightLessThresholdOf(raw?["clearHeightLessThreshold"]),
         MaterialKeyFormat = raw?["materialKeyFormat"] is JsonValue kf && kf.TryGetValue<string>(out var kfs) && kfs.Trim() is { Length: > 0 and <= 24 } kft && kft.Contains("{n", StringComparison.Ordinal) ? kft : null,
+        SpotMarkFinish = SpotMarkOf(raw?["spotMarkFinish"]),
+        SpotMarkStructure = SpotMarkOf(raw?["spotMarkStructure"]),
     };
+
+    /// <summary>A spot level's drawn marks of Lapin's own (decision 1123): an open triangle (the default), a filled one, one half black.</summary>
+    public static readonly string[] SpotMarkStyles = ["open", "filled", "half"];
+
+    /// <summary>A spot level's mark as stored: one of <see cref="SpotMarkStyles"/> or a symbol's id (checked against the model where it is drawn); null: none given.</summary>
+    public static string? SpotMarkOf(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 and <= 200 } t ? t : null;
 
     /// <summary>The clear-height option as stored: false when it says the threshold stays in, else null (the default, the threshold off).</summary>
     public static bool? ClearHeightLessThresholdOf(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && !b ? false : null;

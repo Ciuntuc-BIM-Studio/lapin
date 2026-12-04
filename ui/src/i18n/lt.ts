@@ -14937,6 +14937,28 @@ export const LT: Record<string, string> = {
   "How finely the smooth body follows the cage": "Kaip tiksliai glotnus kūnas seka narvelį",
   "Edit one half: the other follows": "Redaguokite vieną pusę: kita seka",
   "The thickness of the open surface: a length, or =formula": "Atviro paviršiaus storis: ilgis arba =formulė",
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Altitudžių ženklai",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Ženklas, kuriuo braižomos altitudės, pagal tai, ant ko jos stovi; altitudės savas ženklas, jos savybėse, turi pirmenybę",
+  "Polish practice": "Lenkų praktika",
+  "An open triangle on finished surfaces, a filled one on structures": "Tuščias trikampis ant apdailintų paviršių, užpildytas ant konstrukcijų",
+  "On a finish": "Ant apdailos",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Altitudė ant grindų apdailos, ant baldo arba pjūvio ar fasado taške",
+  "On the structure": "Ant konstrukcijos",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Altitudė, nuskaitanti perdangos konstrukciją (laikančiojo sluoksnio viršų), arba stovinti ant plokštės be apdailos, sijos, kolonos",
+  "Open triangle (default)": "Tuščias trikampis (numatytasis)",
+  "Filled triangle": "Užpildytas trikampis",
+  "Half-filled triangle": "Pusiau užpildytas trikampis",
+  "A symbol…": "Simbolis…",
+  "Choose a symbol": "Pasirinkite simbolį",
+  "Reads": "Nuskaito",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Ką altitudė rašo ir kokį ženklą ima iš standartų: perdangos apdailą (viršų) arba konstrukciją (laikančiojo sluoksnio viršų, be sluoksnių virš jo). Pjūvyje ar fasade altitudė matuoja savo tašką; čia parenkamas tik ženklas.",
+  "automatic: finish": "automatiškai: apdaila",
+  "automatic: structure": "automatiškai: konstrukcija",
+  "finish (top)": "apdaila (viršus)",
+  "structure (core's top)": "konstrukcija (laikančiojo sluoksnio viršus)",
+  "As the standards": "Kaip standartuose",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Ženklas, kuriuo braižoma altitudė: jos pačios, kitaip tas, kurį braižybos standartai nurodo tam, ant ko ji stovi",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

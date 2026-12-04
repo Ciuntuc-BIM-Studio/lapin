@@ -14969,6 +14969,28 @@ export const SV: Record<string, string> = {
   "How finely the smooth body follows the cage": "Hur finmaskigt den mjuka kroppen följer buren",
   "Edit one half: the other follows": "Redigera ena halvan: den andra följer",
   "The thickness of the open surface: a length, or =formula": "Den öppna ytans tjocklek: en längd eller =formel",
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Nivåmarkeringar",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Symbolen nivåer ritas med, efter vad de står på; en nivås egen symbol, i dess egenskaper, går före",
+  "Polish practice": "Polsk praxis",
+  "An open triangle on finished surfaces, a filled one on structures": "En öppen triangel på färdiga ytor, en fylld på stommen",
+  "On a finish": "På färdig yta",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "En nivå på ett golvs ytskikt, på en möbel eller i en punkt i en sektion eller fasad",
+  "On the structure": "På stommen",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "En nivå som läser ett bjälklags stomme (kärnans ovansida), eller står på en platta utan ytskikt, en balk, en pelare",
+  "Open triangle (default)": "Öppen triangel (standard)",
+  "Filled triangle": "Fylld triangel",
+  "Half-filled triangle": "Halvfylld triangel",
+  "A symbol…": "En symbol…",
+  "Choose a symbol": "Välj en symbol",
+  "Reads": "Läser",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Vad nivån skriver och vilken symbol den tar från standarderna: bjälklagets färdiga yta (ovansidan) eller stommen (kärnans ovansida, utan skikten ovanpå). I en sektion eller fasad mäter nivån sin punkt; här väljs bara symbolen.",
+  "automatic: finish": "automatiskt: färdig yta",
+  "automatic: structure": "automatiskt: stomme",
+  "finish (top)": "färdig yta (ovansida)",
+  "structure (core's top)": "stomme (kärnans ovansida)",
+  "As the standards": "Som standarderna",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Symbolen nivån ritas med: dess egen, annars den som ritstandarderna ger för det den står på",
 };
 
 /** Phrases with a number or a name in them. */

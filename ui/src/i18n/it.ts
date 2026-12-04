@@ -8802,6 +8802,28 @@ export const IT: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Quanto finemente il corpo liscio segue la gabbia',
   'Edit one half: the other follows': 'Modificate una metà: l\'altra la segue',
   'The thickness of the open surface: a length, or =formula': 'Lo spessore della superficie aperta: una lunghezza, o =formula',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Simboli delle quote di livello",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Il simbolo con cui si disegnano le quote di livello, secondo ciò su cui stanno; il simbolo proprio di una quota, nelle sue proprietà, ha la precedenza",
+  "Polish practice": "Prassi polacca",
+  "An open triangle on finished surfaces, a filled one on structures": "Un triangolo vuoto sulle superfici finite, uno pieno sulle strutture",
+  "On a finish": "Sulla finitura",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Una quota di livello sulla finitura di un pavimento, su un arredo o in un punto di una sezione o di un prospetto",
+  "On the structure": "Sulla struttura",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Una quota di livello che legge la struttura di un solaio (la faccia superiore del nucleo), o su una soletta senza finiture, una trave, un pilastro",
+  "Open triangle (default)": "Triangolo vuoto (predefinito)",
+  "Filled triangle": "Triangolo pieno",
+  "Half-filled triangle": "Triangolo pieno a metà",
+  "A symbol…": "Un simbolo…",
+  "Choose a symbol": "Scegli un simbolo",
+  "Reads": "Legge",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Cosa scrive la quota e quale simbolo prende dagli standard: la finitura del solaio (la sua faccia superiore) o la struttura (la faccia superiore del nucleo, senza gli strati sopra). In una sezione o un prospetto la quota misura il suo punto; qui sceglie solo il simbolo.",
+  "automatic: finish": "automatico: finitura",
+  "automatic: structure": "automatico: struttura",
+  "finish (top)": "finitura (sopra)",
+  "structure (core's top)": "struttura (sopra il nucleo)",
+  "As the standards": "Come gli standard",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Il simbolo della quota: il suo, altrimenti quello che gli standard di disegno danno per ciò su cui sta",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

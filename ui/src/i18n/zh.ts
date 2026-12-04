@@ -8833,6 +8833,28 @@ export const ZH: Record<string, string> = {
   'How finely the smooth body follows the cage': '平滑形体对控制网的贴合精细程度',
   'Edit one half: the other follows': '编辑一半，另一半随之变化',
   'The thickness of the open surface: a length, or =formula': '开放曲面的厚度：长度或 =公式',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "标高符号",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "按所在位置绘制标高的符号；标高自身属性中的符号优先",
+  "Polish practice": "波兰做法",
+  "An open triangle on finished surfaces, a filled one on structures": "完成面用空心三角形，结构面用实心三角形",
+  "On a finish": "在完成面上",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "位于楼面面层、家具上，或剖面、立面中某点的标高",
+  "On the structure": "在结构上",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "读取楼板结构（核心层顶面）的标高，或位于无面层的板、梁、柱上的标高",
+  "Open triangle (default)": "空心三角形（默认）",
+  "Filled triangle": "实心三角形",
+  "Half-filled triangle": "半实心三角形",
+  "A symbol…": "符号…",
+  "Choose a symbol": "选择符号",
+  "Reads": "读取",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "标高写出的值及其从标准中取得的符号：楼板完成面（顶面）或结构（核心层顶面，扣除其上各层）。在剖面或立面中标高测量其所在点；此处仅选择符号。",
+  "automatic: finish": "自动：完成面",
+  "automatic: structure": "自动：结构",
+  "finish (top)": "完成面（顶面）",
+  "structure (core's top)": "结构（核心层顶面）",
+  "As the standards": "按标准",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "标高绘制所用的符号：其自身的，否则为制图标准对其所在位置给出的符号",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

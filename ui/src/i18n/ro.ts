@@ -8795,6 +8795,28 @@ export const RO: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Cât de fin urmează corpul neted cușca',
   'Edit one half: the other follows': 'Editezi o jumătate: cealaltă o urmează',
   'The thickness of the open surface: a length, or =formula': 'Grosimea suprafeței deschise: o lungime sau =formulă',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Simboluri de cote de nivel",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Simbolul cu care se desenează cotele de nivel, după ce stau: pe finisaj sau pe structură; simbolul propriu al unei cote, din proprietățile ei, are întâietate",
+  "Polish practice": "Practica poloneză",
+  "An open triangle on finished surfaces, a filled one on structures": "Un triunghi gol pe suprafețele finite, unul plin pe structuri",
+  "On a finish": "Pe finisaj",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "O cotă de nivel pe finisajul unei pardoseli, pe mobilier sau într-un punct al unei secțiuni ori fațade",
+  "On the structure": "Pe structură",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "O cotă de nivel care citește structura unei plăci (fața de sus a miezului) sau stă pe o placă fără finisaje, o grindă, un stâlp",
+  "Open triangle (default)": "Triunghi gol (implicit)",
+  "Filled triangle": "Triunghi plin",
+  "Half-filled triangle": "Triunghi pe jumătate plin",
+  "A symbol…": "Un simbol…",
+  "Choose a symbol": "Alege un simbol",
+  "Reads": "Citește",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Ce scrie cota și ce simbol ia din standarde: finisajul plăcii (fața de sus) sau structura ei (fața de sus a miezului, fără straturile de deasupra). Într-o secțiune sau fațadă cota măsoară punctul ei; aici doar alege simbolul.",
+  "automatic: finish": "automat: finisaj",
+  "automatic: structure": "automat: structură",
+  "finish (top)": "finisaj (fața de sus)",
+  "structure (core's top)": "structură (fața de sus a miezului)",
+  "As the standards": "Ca în standarde",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Simbolul cu care se desenează cota: al ei, altfel cel pe care Standardele de desen îl dau pentru ce stă",
 };
 
 /** Phrases with a number or a name in them. */

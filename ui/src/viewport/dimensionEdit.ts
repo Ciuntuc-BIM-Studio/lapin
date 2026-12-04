@@ -22,6 +22,10 @@ export interface DimensionInfo {
   kind?: string;
   /** A spot level's element (forum topic 364): its top at the point is the level written. */
   host?: { id: string; name: string | null };
+  /** A spot level's: what it stands on (finish or structure), the mark it is drawn with, how thick its element's layers over the core are (decision 1123). */
+  reads?: 'finish' | 'structure';
+  mark?: string;
+  finishOver?: number;
 }
 
 /** `at`: where the double-click was (model coordinates): the segment nearest it is the one edited. */

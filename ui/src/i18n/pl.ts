@@ -8841,6 +8841,28 @@ export const PL: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Jak dokładnie gładka bryła podąża za klatką',
   'Edit one half: the other follows': 'Edytuj jedną połowę: druga podąża za nią',
   'The thickness of the open surface: a length, or =formula': 'Grubość powierzchni otwartej: długość lub =formuła',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Znaki rzędnych",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Znak, którym rysowane są rzędne, zależnie od tego, na czym stoją; własny znak rzędnej, w jej właściwościach, ma pierwszeństwo",
+  "Polish practice": "Praktyka polska",
+  "An open triangle on finished surfaces, a filled one on structures": "Pusty trójkąt na powierzchniach wykończonych, zaczerniony na konstrukcji",
+  "On a finish": "Na wykończeniu",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Rzędna na wykończeniu posadzki, na meblu albo w punkcie przekroju lub elewacji",
+  "On the structure": "Na konstrukcji",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Rzędna odczytująca konstrukcję stropu (górę warstwy nośnej) albo stojąca na płycie bez wykończenia, belce, słupie",
+  "Open triangle (default)": "Pusty trójkąt (domyślnie)",
+  "Filled triangle": "Zaczerniony trójkąt",
+  "Half-filled triangle": "Trójkąt w połowie zaczerniony",
+  "A symbol…": "Symbol…",
+  "Choose a symbol": "Wybierz symbol",
+  "Reads": "Odczytuje",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Co rzędna zapisuje i jaki znak bierze ze standardów: wykończenie stropu (jego górę) albo konstrukcję (górę warstwy nośnej, bez warstw nad nią). W przekroju lub elewacji rzędna mierzy swój punkt; tu wybiera tylko znak.",
+  "automatic: finish": "automatycznie: wykończenie",
+  "automatic: structure": "automatycznie: konstrukcja",
+  "finish (top)": "wykończenie (góra)",
+  "structure (core's top)": "konstrukcja (góra warstwy nośnej)",
+  "As the standards": "Jak w standardach",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Znak, którym rysowana jest rzędna: jej własny, inaczej ten, który standardy rysunkowe dają dla tego, na czym stoi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

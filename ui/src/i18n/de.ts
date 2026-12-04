@@ -8799,6 +8799,28 @@ export const DE: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Wie fein der glatte Körper dem Käfig folgt',
   'Edit one half: the other follows': 'Eine Hälfte bearbeiten: die andere folgt',
   'The thickness of the open surface: a length, or =formula': 'Die Dicke der offenen Fläche: eine Länge oder =Formel',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Höhenkotensymbole",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Das Symbol, mit dem Höhenkoten gezeichnet werden, je nachdem, worauf sie stehen; das eigene Symbol einer Kote, in ihren Eigenschaften, geht vor",
+  "Polish practice": "Polnische Praxis",
+  "An open triangle on finished surfaces, a filled one on structures": "Ein offenes Dreieck auf fertigen Oberflächen, ein gefülltes auf dem Rohbau",
+  "On a finish": "Auf der Fertigoberfläche",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "Eine Höhenkote auf dem Bodenbelag, auf einem Möbel oder an einem Punkt eines Schnitts oder einer Ansicht",
+  "On the structure": "Auf dem Rohbau",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "Eine Höhenkote, die den Rohbau einer Decke liest (Oberkante des Kerns), oder auf einer Platte ohne Belag, einem Träger, einer Stütze steht",
+  "Open triangle (default)": "Offenes Dreieck (Standard)",
+  "Filled triangle": "Gefülltes Dreieck",
+  "Half-filled triangle": "Halb gefülltes Dreieck",
+  "A symbol…": "Ein Symbol…",
+  "Choose a symbol": "Symbol wählen",
+  "Reads": "Liest",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Was die Kote schreibt und welches Symbol sie aus den Standards nimmt: die Fertigoberfläche der Decke (ihre Oberkante) oder den Rohbau (Oberkante des Kerns, ohne die Schichten darüber). In einem Schnitt oder einer Ansicht misst die Kote ihren Punkt; dies wählt nur ihr Symbol.",
+  "automatic: finish": "automatisch: Fertigoberfläche",
+  "automatic: structure": "automatisch: Rohbau",
+  "finish (top)": "Fertigoberfläche (oben)",
+  "structure (core's top)": "Rohbau (Oberkante Kern)",
+  "As the standards": "Wie die Standards",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Das Symbol, mit dem die Kote gezeichnet wird: ihr eigenes, sonst das der Zeichenstandards für das, worauf sie steht",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

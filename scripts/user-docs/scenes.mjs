@@ -16864,6 +16864,33 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 364, post 5 (decision 1123): spot levels on a tiled floor, one on its finish (open), one reading its structure
+    // (the core's top, 70 mm lower) drawn filled by the Polish practice set in Drafting standards; the spot's Reads and Mark rows.
+    id: 'spot-level-marks',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      const type = (await t.cmd('architecture.createSlabType', { name: 'Tiled floor', layers: [
+        { material: 'Ceramic tiles', thickness: 0.01 }, { material: 'Screed', thickness: 0.06 }, { material: 'Concrete', thickness: 0.2, core: true },
+      ] })).id;
+      await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [6, 0], [6, 4], [0, 4]], typeId: type });
+      await t.cmd('standards.options', { spotMarkFinish: 'open', spotMarkStructure: 'filled' });
+      await t.cmd('drafting.addDimension', { viewId: plan, dimKind: 'level', a: [1.5, 2], at: [3, 2] });
+      const structure = (await t.cmd('drafting.addDimension', { viewId: plan, dimKind: 'level', a: [4, 1.2], at: [5.5, 1.2], reads: 'structure' })).id;
+      const drawn = async () => JSON.stringify(await t.call('doc.query', { name: 'view.drawing', args: { id: plan } }));
+      t.expect((await drawn()).includes('−0.07'), 'the spot reading the structure writes the core\'s top, −0.07');
+      await t.ui({ view: 'plan', keyPlan: false, selection: structure, selected: [structure] });
+      await t.fit();
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-field=dimension-level-reads]').inputValue() === 'structure', 'its properties say it reads the structure');
+      t.expect(await t.page.locator('[data-field=dimension-level-mark-choice]').count() === 1, 'its properties offer its own mark');
+      const [cx, cy] = await t.planPoint(3, 2);
+      await t.shot('spot-level-marks', { clip: { x: cx - 360, y: cy - 200, width: 720, height: 400 } });
+    },
+  },
+  {
     // One Tag tool (S9): its first choice is what it tags; a room's area tagged by clicking inside the room, a keynote's code.
     id: 'tag-sources',
     touches: ['drafting', 'architecture'],

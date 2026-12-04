@@ -8894,6 +8894,28 @@ export const LO: Record<string, string> = {
   'How finely the smooth body follows the cage': 'ວັດຖຸລຽບຕາມກົງລະອຽດເທົ່າໃດ',
   'Edit one half: the other follows': 'ແກ້ໄຂເຄິ່ງໜຶ່ງ: ອີກເຄິ່ງຈະຕາມ',
   'The thickness of the open surface: a length, or =formula': 'ຄວາມໜາຂອງພື້ນຜິວເປີດ: ຄວາມຍາວ ຫຼື =ສູດ',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "ສັນຍາລັກລະດັບ",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "ສັນຍາລັກທີ່ໃຊ້ແຕ້ມລະດັບ ຕາມສິ່ງທີ່ມັນວາງຢູ່; ສັນຍາລັກຂອງລະດັບເອງ ໃນຄຸນສົມບັດຂອງມັນ ມາກ່ອນ",
+  "Polish practice": "ແນວປະຕິບັດແບບໂປແລນ",
+  "An open triangle on finished surfaces, a filled one on structures": "ສາມຫຼ່ຽມໂປ່ງເທິງພື້ນຜິວສຳເລັດ, ສາມຫຼ່ຽມທຶບເທິງໂຄງສ້າງ",
+  "On a finish": "ເທິງພື້ນຜິວສຳເລັດ",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "ລະດັບເທິງພື້ນຜິວສຳເລັດຂອງພື້ນ, ເທິງເຟີນິເຈີ ຫຼື ທີ່ຈຸດໜຶ່ງຂອງຮູບຕັດ ຫຼື ຮູບດ້ານ",
+  "On the structure": "ເທິງໂຄງສ້າງ",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "ລະດັບທີ່ອ່ານໂຄງສ້າງຂອງພື້ນ (ໜ້າເທິງຂອງຊັ້ນແກນ) ຫຼື ວາງເທິງແຜ່ນພື້ນບໍ່ມີຜິວສຳເລັດ, ຄານ, ເສົາ",
+  "Open triangle (default)": "ສາມຫຼ່ຽມໂປ່ງ (ຄ່າເລີ່ມຕົ້ນ)",
+  "Filled triangle": "ສາມຫຼ່ຽມທຶບ",
+  "Half-filled triangle": "ສາມຫຼ່ຽມທຶບເຄິ່ງໜຶ່ງ",
+  "A symbol…": "ສັນຍາລັກ…",
+  "Choose a symbol": "ເລືອກສັນຍາລັກ",
+  "Reads": "ອ່ານ",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "ສິ່ງທີ່ລະດັບຂຽນ ແລະ ສັນຍາລັກທີ່ມັນເອົາຈາກມາດຕະຖານ: ພື້ນຜິວສຳເລັດຂອງພື້ນ (ໜ້າເທິງ) ຫຼື ໂຄງສ້າງ (ໜ້າເທິງຂອງຊັ້ນແກນ, ບໍ່ລວມຊັ້ນຂ້າງເທິງ). ໃນຮູບຕັດ ຫຼື ຮູບດ້ານ ລະດັບວັດແທກຈຸດຂອງມັນ; ບ່ອນນີ້ເລືອກແຕ່ສັນຍາລັກ.",
+  "automatic: finish": "ອັດຕະໂນມັດ: ພື້ນຜິວສຳເລັດ",
+  "automatic: structure": "ອັດຕະໂນມັດ: ໂຄງສ້າງ",
+  "finish (top)": "ພື້ນຜິວສຳເລັດ (ໜ້າເທິງ)",
+  "structure (core's top)": "ໂຄງສ້າງ (ໜ້າເທິງຂອງຊັ້ນແກນ)",
+  "As the standards": "ຕາມມາດຕະຖານ",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "ສັນຍາລັກທີ່ໃຊ້ແຕ້ມລະດັບ: ຂອງມັນເອງ, ຖ້າບໍ່ດັ່ງນັ້ນ ຕາມທີ່ມາດຕະຖານການແຕ້ມກຳນົດໃຫ້ສິ່ງທີ່ມັນວາງຢູ່",
 };
 
 /** Phrases with a number or a name in them. */

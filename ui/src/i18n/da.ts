@@ -8836,6 +8836,28 @@ export const DA: Record<string, string> = {
   'How finely the smooth body follows the cage': 'Hvor fint den bløde krop følger buret',
   'Edit one half: the other follows': 'Redigér den ene halvdel: den anden følger',
   'The thickness of the open surface: a length, or =formula': 'Den åbne flades tykkelse: en længde eller =formel',
+  // Spot level marks by what they stand on (forum topic 364, decision 1123).
+  "Spot level marks": "Koteringssymboler",
+  "The mark spot levels are drawn with, by what they stand on; a spot level's own mark, in its properties, goes before": "Symbolet koter tegnes med, efter hvad de står på; en kotes eget symbol, i dens egenskaber, går forud",
+  "Polish practice": "Polsk praksis",
+  "An open triangle on finished surfaces, a filled one on structures": "En åben trekant på færdige overflader, en udfyldt på konstruktioner",
+  "On a finish": "På færdig overflade",
+  "A spot level on a floor's finish, on furniture, or at a point of a section or an elevation": "En kote på et gulvs belægning, på et møbel eller i et punkt i et snit eller en facade",
+  "On the structure": "På konstruktionen",
+  "A spot level reading a floor's structure (its core's top), or standing on a slab without finishes, a beam, a column": "En kote der læser et dæks konstruktion (kernens overside), eller står på et dæk uden belægning, en bjælke, en søjle",
+  "Open triangle (default)": "Åben trekant (standard)",
+  "Filled triangle": "Udfyldt trekant",
+  "Half-filled triangle": "Halvt udfyldt trekant",
+  "A symbol…": "Et symbol…",
+  "Choose a symbol": "Vælg et symbol",
+  "Reads": "Læser",
+  "What the spot writes and the mark it takes from the standards: a floor's finish (its top) or its structure (its core's top, the layers over it taken off). In a section or an elevation the spot measures its point; this only chooses its mark.": "Hvad koten skriver og hvilket symbol den tager fra standarderne: dækkets færdige overflade (oversiden) eller konstruktionen (kernens overside, uden lagene ovenpå). I et snit eller en facade måler koten sit punkt; her vælges kun symbolet.",
+  "automatic: finish": "automatisk: færdig overflade",
+  "automatic: structure": "automatisk: konstruktion",
+  "finish (top)": "færdig overflade (top)",
+  "structure (core's top)": "konstruktion (kernens top)",
+  "As the standards": "Som standarderne",
+  "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Symbolet koten tegnes med: dens eget, ellers det tegnestandarderne giver for det, den står på",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
