@@ -5,7 +5,7 @@
  * size matrix, and the small decisions the tree's controls take. Tested in partsEditorModel.test.ts.
  */
 
-import type { PartPlane, PartTree, TreeSketch, TreeStep } from './partTreeModel';
+import type { PartPlane, PartTree, TreeParam, TreeSketch, TreeStep } from './partTreeModel';
 import { depthInput } from './partTreeModel';
 
 // ---------------------------------------------------------------- solid tools
@@ -21,14 +21,24 @@ export const BODY_MODES: { mode: BodyMode; label: string }[] = [{ mode: 'new', l
 
 /** A body as `studio.partTree` lists it on its step (`body`). A depth or an angle is a number or a formula. */
 export interface BodyInfo {
-  name?: string; op?: SolidOp; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
-  path?: { sketch: string; shape?: string }; profiles?: string[]; holes?: string | null; material?: string; when?: string;
+  name?: string; op?: SolidOp | 'subd'; mode?: BodyMode; of?: string; depth?: number | string; symmetric?: boolean; angle?: number | string; axis?: string;
+  path?: PathInfo; profiles?: string[]; holes?: string | null; material?: string; when?: string;
+  taper?: Cell; twist?: Cell; scaleEnd?: Cell; rise?: Cell; turns?: Cell; smooth?: boolean;
+  /** A free-form body's (`op: 'subd'`) own fields. */
+  thickness?: Cell; offset?: Cell[]; side?: string; levels?: number; stretch?: ({ by: string; from: number } | null)[];
 }
+type Cell = number | string;
+/** A sweep's path: a sketch (carried on through `more`), or points in space (corners rounded by `radius`, or one `smooth` curve). */
+export interface PathInfo { sketch?: string; shape?: string; more?: string[]; points?: Cell[][]; radius?: Cell; smooth?: boolean }
 
 /** What a solid tool's form holds, every number as the text typed (a value, or `=formula`). */
 export interface BodyForm {
   op: SolidOp; sketchId: string; mode: BodyMode; of: string; depth: string; symmetric: boolean; angle: string; axis: string;
   pathSketch: string; pathShape: string; profiles: string[]; holes: boolean; material: string; name: string;
+  /** The special shapes: taper and twist in degrees, the sweep's end size (a factor), rise and turns, a smooth loft; every number a value or `=formula`, empty for none. */
+  taper: string; twist: string; scaleEnd: string; rise: string; turns: string; smooth: boolean;
+  /** A sweep's path: a sketch (and the sketches it goes on through), or rows of x, y, z in the part's space. */
+  pathKind: 'sketch' | 'points'; pathMore: string[]; points: string[][]; radius: string; pathSmooth: boolean;
 }
 
 /** The sketches a part has of its own, the ones a body may be drawn from. */
@@ -39,8 +49,12 @@ export function blankBodyForm(op: SolidOp, sketches: readonly TreeSketch[]): Bod
   return {
     op, sketchId: sketches[0]?.id ?? '', mode: 'new', of: '', depth: '', symmetric: false, angle: '360', axis: 'u',
     pathSketch: sketches.find((s) => s.id !== sketches[0]?.id)?.id ?? '', pathShape: '', profiles: [], holes: true, material: '', name: '',
+    taper: '', twist: '', scaleEnd: '', rise: '', turns: '', smooth: false, pathKind: 'sketch', pathMore: [], points: [], radius: '', pathSmooth: false,
   };
 }
+
+/** The points a sweep's path starts with when "Points in space" is picked: up from the origin. */
+export const NEW_PATH_POINTS: string[][] = [['0', '0', '0'], ['0', '0', '1 m']];
 
 /** A number or formula as a field shows it: a number through `length` (or as it is, an angle), a formula with its `=`. */
 export function cellOf(v: number | string | undefined, kind: 'length' | 'angle' | 'number', length: (m: number) => string): string {
@@ -52,10 +66,21 @@ export function cellOf(v: number | string | undefined, kind: 'length' | 'angle' 
 /** The form of an existing body, to edit it. */
 export function formFromBody(b: BodyInfo, sketchId: string, length: (m: number) => string): BodyForm {
   return {
-    op: b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
+    op: b.op === 'subd' ? 'extrude' : b.op ?? 'extrude', sketchId, mode: b.mode ?? 'new', of: b.of ?? '', depth: cellOf(b.depth, 'length', length), symmetric: !!b.symmetric,
     angle: b.angle == null ? '360' : cellOf(b.angle, 'angle', length), axis: b.axis ?? 'u', pathSketch: b.path?.sketch ?? '', pathShape: b.path?.shape ?? '',
     profiles: b.profiles ?? [], holes: b.holes === 'auto', material: b.material ?? '', name: b.name ?? '',
+    taper: cellOf(b.taper, 'angle', length), twist: cellOf(b.twist, 'angle', length), scaleEnd: cellOf(b.scaleEnd, 'number', length),
+    rise: cellOf(b.rise, 'length', length), turns: cellOf(b.turns, 'number', length), smooth: !!b.smooth,
+    pathKind: b.path?.points ? 'points' : 'sketch', pathMore: b.path?.more ?? [], points: (b.path?.points ?? []).map((r) => [0, 1, 2].map((i) => cellOf(r[i], 'length', length))),
+    radius: cellOf(b.path?.radius, 'length', length), pathSmooth: !!b.path?.smooth,
   };
+}
+
+/** Whether the fields kept folded under "More" hold something (then they open by themselves). */
+export function moreHolds(f: BodyForm): boolean {
+  if (f.op === 'extrude') return !!(f.taper.trim() || f.twist.trim());
+  if (f.op === 'sweep') return !!(f.twist.trim() || f.scaleEnd.trim() || f.rise.trim() || f.turns.trim());
+  return false;
 }
 
 /** An angle typed: `=formula`, or degrees (a comma is a decimal point). Null when empty or not a number. */
@@ -78,25 +103,69 @@ export const shapeIds = (sketch: TreeSketch | undefined): string[] => (sketch?.s
 
 type Length = (t: string) => number | null;
 
+/** A plain number typed (a factor, a count): `=formula`, or a number with a comma allowed. Null when empty or not a number. */
+export function plainInput(text: string): number | string | null {
+  const t = text.trim();
+  if (!t) return null;
+  if (t.startsWith('=')) return t.slice(1).trim() || null;
+  const n = Number(t.replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+/** A path point's cell: a length or `=formula` (or a bare formula). */
+const cellInput = (text: string, length: Length): number | string | null => depthInput(text, length);
+
+/** The path of a sweep as the form holds it. */
+export function pathOf(f: BodyForm, length: Length): PathInfo {
+  if (f.pathKind === 'points') {
+    return { points: f.points.map((r) => r.map((c) => cellInput(c, length) ?? 0)), ...(f.pathSmooth ? { smooth: true } : f.radius.trim() ? { radius: cellInput(f.radius, length) ?? 0 } : {}) };
+  }
+  return { sketch: f.pathSketch, ...(f.pathShape ? { shape: f.pathShape } : {}), ...(f.pathMore.length ? { more: f.pathMore } : {}) };
+}
+
+/** A path as stored, with its keys in the order `pathOf` writes them (to compare). */
+const canonPath = (p: PathInfo | undefined): PathInfo | null => (p ? (p.points ? { points: p.points, ...(p.smooth ? { smooth: true } : p.radius != null ? { radius: p.radius } : {}) } : { sketch: p.sketch, ...(p.shape ? { shape: p.shape } : {}), ...(p.more?.length ? { more: p.more } : {}) }) : null);
+
+/** What stops a path in space (null when it can be). */
+function pointsProblem(f: BodyForm, length: Length): string | null {
+  if (f.points.length < 2) return 'A path in space needs two points at least.';
+  if (f.points.some((r) => r.some((c) => cellInput(c, length) == null))) return 'Give every point its X, Y and Z: a length, or =formula.';
+  if (!f.pathSmooth && f.radius.trim() && cellInput(f.radius, length) == null) return 'Type the corner radius as a length, or =formula.';
+  return null;
+}
+
+/** What an angle, a factor or a length typed in a "More" field needs, as a sentence (null when it is fine or empty). */
+function moreProblem(f: BodyForm, length: Length): string | null {
+  const bad = (text: string, read: (t: string) => unknown) => !!text.trim() && read(text) == null;
+  if ((f.op === 'extrude' || f.op === 'sweep') && (bad(f.taper, angleInput) || bad(f.twist, angleInput))) return 'Type the taper and the twist in degrees, or =formula.';
+  if (f.op === 'sweep' && (bad(f.scaleEnd, plainInput) || bad(f.turns, plainInput))) return 'Type the size at the end and the turns as numbers, or =formula.';
+  if (f.op === 'sweep' && bad(f.rise, (t) => depthInput(t, length))) return 'Type the rise as a length, or =formula.';
+  return null;
+}
+
 /** What stops a form from being sent, as a sentence (null when it can be). */
 export function bodyProblem(f: BodyForm, sketches: readonly TreeSketch[], length: Length): string | null {
   if (!sketches.some((s) => s.id === f.sketchId)) return 'Draw a sketch first: a solid is made from one of the part\'s own sketches.';
   if (f.op === 'extrude' && depthInput(f.depth, length) == null) return 'Type the depth: a length, or =formula.';
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return 'Type the angle in degrees, or =formula.';
-  if (f.op === 'sweep' && (!f.pathSketch || f.pathSketch === f.sketchId)) return 'Pick the path: another sketch of the part.';
+  if (f.op === 'sweep' && f.pathKind === 'points') { const p = pointsProblem(f, length); if (p) return p; }
+  else if (f.op === 'sweep' && (!f.pathSketch || f.pathSketch === f.sketchId)) return 'Pick the path: another sketch of the part.';
   if (f.op === 'loft' && !f.profiles.length) return 'Pick the sketches the loft goes through after the first.';
-  return null;
+  return moreProblem(f, length);
 }
 
 /** The fields of a form that depend on its tool, read into the engine's names. Null for what the tool does not take. */
 function toolFields(f: BodyForm, length: Length): Record<string, unknown> {
   switch (f.op) {
-    case 'extrude': return { depth: depthInput(f.depth, length), symmetric: f.symmetric };
+    case 'extrude': return { depth: depthInput(f.depth, length), symmetric: f.symmetric, taper: angleInput(f.taper), twist: angleInput(f.twist) };
     case 'revolve': return { angle: angleInput(f.angle) ?? 360, axis: f.axis || 'u' };
-    case 'sweep': return { path: { sketch: f.pathSketch, ...(f.pathShape ? { shape: f.pathShape } : {}) } };
-    case 'loft': return { profiles: f.profiles };
+    case 'sweep': return { path: pathOf(f, length), twist: angleInput(f.twist), scaleEnd: plainInput(f.scaleEnd), rise: depthInput(f.rise, length), turns: plainInput(f.turns) };
+    case 'loft': return { profiles: f.profiles, smooth: f.smooth || null };
   }
 }
+
+/** The numbers a body may leave out: sent only when given, and cleared with null on an existing body. */
+const OPTIONAL = ['taper', 'twist', 'scaleEnd', 'rise', 'turns', 'smooth'];
 
 /** `studio.addPartBody`'s arguments for a form, or the sentence why not. */
 export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly TreeSketch[], length: Length): { args: Record<string, unknown> } | { problem: string } {
@@ -104,6 +173,7 @@ export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly Tree
   if (problem) return { problem };
   const fields = toolFields(f, length);
   if (f.op === 'extrude' && !fields.symmetric) delete fields.symmetric;
+  for (const k of OPTIONAL) if (fields[k] == null) delete fields[k];
   return {
     args: {
       partId, sketchId: f.sketchId, op: f.op, mode: f.mode, ...(f.mode !== 'new' && f.of ? { of: f.of } : {}), ...fields,
@@ -120,12 +190,15 @@ export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, 
   const wanted: Record<string, unknown> = { mode: f.mode, of: f.mode !== 'new' && f.of ? f.of : null, holes: f.holes ? 'auto' : null, material: f.material.trim() || null, ...toolFields(f, length) };
   if (f.op === 'extrude' && wanted.depth == null) return { problem: 'Type the depth: a length, or =formula.' };
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return { problem: 'Type the angle in degrees, or =formula.' };
-  if (f.op === 'sweep' && !f.pathSketch) return { problem: 'Pick the path: another sketch of the part.' };
+  if (f.op === 'sweep' && f.pathKind === 'sketch' && !f.pathSketch) return { problem: 'Pick the path: another sketch of the part.' };
   if (f.op === 'loft' && !f.profiles.length) return { problem: 'Pick the sketches the loft goes through after the first.' };
+  const other = (f.op === 'sweep' && f.pathKind === 'points' ? pointsProblem(f, length) : null) ?? moreProblem(f, length);
+  if (other) return { problem: other };
   const had: Record<string, unknown> = {
     mode: original.mode ?? 'new', of: original.of ?? null, holes: original.holes ?? null, material: original.material ?? null,
     depth: original.depth ?? null, symmetric: !!original.symmetric, angle: original.angle ?? (f.op === 'revolve' ? 360 : null), axis: original.axis ?? 'u',
-    path: original.path ?? null, profiles: original.profiles ?? [],
+    path: canonPath(original.path), profiles: original.profiles ?? [],
+    taper: original.taper ?? null, twist: original.twist ?? null, scaleEnd: original.scaleEnd ?? null, rise: original.rise ?? null, turns: original.turns ?? null, smooth: original.smooth ? true : null,
   };
   const changes: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(wanted)) if (!same(v, had[k])) changes[k] = v;
@@ -327,4 +400,110 @@ export function sizeValue(text: string, kind: string, length: Length): number | 
   if (kind === 'length') { const v = length(t); return v == null || !Number.isFinite(v) ? 'bad' : v; }
   const n = Number(t.replace(',', '.'));
   return Number.isFinite(n) ? (kind === 'integer' ? Math.round(n) : n) : 'bad';
+}
+
+// ---------------------------------------------------------------- free-form bodies
+
+export type FreeStart = 'box' | 'cylinder' | 'plane' | 'solid';
+export const FREE_STARTS: { start: FreeStart; label: string }[] = [
+  { start: 'box', label: 'Box' }, { start: 'cylinder', label: 'Cylinder' }, { start: 'plane', label: 'Plane' }, { start: 'solid', label: 'A solid of the model' },
+];
+
+/** What the Free form tool's form holds: sizes as typed (a value or `=formula`, empty for the shape's own). */
+export interface FreeForm {
+  start: FreeStart; sourceId: string; width: string; depth: string; height: string; thickness: string; mode: BodyMode; of: string; name: string; material: string;
+}
+
+/** The parameter a size follows by default: W, D and H, when the part has one of that name and of a length. */
+export function sizeParam(params: readonly Pick<TreeParam, 'key' | 'kind'>[], key: 'W' | 'D' | 'H'): string {
+  return params.some((p) => p.key === key && p.kind === 'length') ? `=${key}` : '';
+}
+
+/** The sizes a start takes: a plane has no height; a solid of the model keeps its own size. */
+export function freeSizes(start: FreeStart, params: readonly Pick<TreeParam, 'key' | 'kind'>[]): Pick<FreeForm, 'width' | 'depth' | 'height'> {
+  if (start === 'solid') return { width: '', depth: '', height: '' };
+  return { width: sizeParam(params, 'W'), depth: sizeParam(params, 'D'), height: start === 'plane' ? '' : sizeParam(params, 'H') };
+}
+
+export function blankFreeForm(params: readonly Pick<TreeParam, 'key' | 'kind'>[], solids: readonly { id: string }[]): FreeForm {
+  return { start: 'box', sourceId: solids[0]?.id ?? '', ...freeSizes('box', params), thickness: '', mode: 'new', of: '', name: '', material: '' };
+}
+
+/** `studio.addPartSubD`'s arguments, or the sentence why not. A size left empty is the shape's own (half a metre; a solid's, its own). */
+export function freeArgs(partId: string, f: FreeForm, length: Length): { args: Record<string, unknown> } | { problem: string } {
+  if (f.start === 'solid' && !f.sourceId) return { problem: 'Choose a free-form (SubD) solid of the model to start from.' };
+  const sizes: Record<string, unknown> = {};
+  for (const [key, text] of [['width', f.width], ['depth', f.depth], ['height', f.height]] as const) {
+    if (f.start === 'plane' && key === 'height') continue;
+    if (text.trim() && depthInput(text, length) == null) return { problem: 'Type the sizes as lengths, or =formula.' };
+    const v = depthInput(text, length);
+    if (v != null) sizes[key] = v;
+  }
+  const thickness = f.start === 'plane' && f.thickness.trim() ? depthInput(f.thickness, length) : null;
+  return {
+    args: {
+      partId, ...(f.start === 'solid' ? { sourceId: f.sourceId } : { shape: f.start }), ...sizes, ...(thickness != null ? { thickness } : {}),
+      mode: f.mode, ...(f.mode !== 'new' && f.of ? { of: f.of } : {}), ...(f.material.trim() ? { material: f.material.trim() } : {}), ...(f.name.trim() ? { name: f.name.trim() } : {}),
+    },
+  };
+}
+
+/** A free-form body's step as the browser lists it: no sketch, `op: 'subd'`. */
+export const isFreeBody = (b: BodyInfo | null | undefined): boolean => b?.op === 'subd';
+
+/** The names of a part's free-form bodies, in order. */
+export const freeBodies = (tree: PartTree | null | undefined): string[] => (tree?.steps ?? []).filter((s) => isFreeBody(s.body)).map((s) => s.body?.name ?? s.label);
+
+/** Whether the part is only free-form bodies (a double click then shapes the cage rather than opening a sketch). */
+export function allFree(tree: PartTree | null | undefined): boolean {
+  const bodies = (tree?.steps ?? []).filter((s) => s.body);
+  return bodies.length > 0 && bodies.every((s) => isFreeBody(s.body));
+}
+
+/** A free-form body's own fields, as typed. */
+export interface FreeEdit { name: string; mode: BodyMode; of: string; material: string; thickness: string; offset: string[] }
+
+export function freeEditOf(b: BodyInfo, name: string, length: (m: number) => string): FreeEdit {
+  return {
+    name, mode: b.mode ?? 'new', of: b.of ?? '', material: b.material ?? '', thickness: cellOf(b.thickness, 'length', length),
+    offset: [0, 1, 2].map((i) => cellOf(b.offset?.[i], 'length', length)),
+  };
+}
+
+/** `studio.updatePartBody` for what a free-form body's form changed (a cleared field null), or null when nothing did. */
+export function freeUpdateArgs(partId: string, original: BodyInfo, was: FreeEdit, f: FreeEdit, length: Length): { args: Record<string, unknown> } | { problem: string } | null {
+  const changes: Record<string, unknown> = {};
+  if (f.mode !== was.mode || (f.mode !== 'new' ? f.of : '') !== (was.mode !== 'new' ? was.of : '')) { changes.mode = f.mode; changes.of = f.mode !== 'new' && f.of ? f.of : null; }
+  if (f.material.trim() !== was.material.trim()) changes.material = f.material.trim() || null;
+  if (f.thickness.trim() !== was.thickness.trim()) changes.thickness = f.thickness.trim() ? depthInput(f.thickness, length) : null;
+  if (f.offset.some((c, i) => c.trim() !== was.offset[i]!.trim())) {
+    if (f.offset.some((c) => c.trim() && depthInput(c, length) == null)) return { problem: 'Type the offset as lengths, or =formula.' };
+    changes.offset = f.offset.every((c) => !c.trim()) ? null : f.offset.map((c) => depthInput(c, length) ?? 0);
+  }
+  const rename = f.name.trim() && f.name.trim() !== was.name ? { newName: f.name.trim() } : {};
+  if (!Object.keys(changes).length && !Object.keys(rename).length) return null;
+  return { args: { partId, name: original.name ?? was.name, ...changes, ...rename } };
+}
+
+/** What a free-form body's size field shows: the formula it follows (`=W`), else its size now. */
+export function freeSizeText(size: readonly number[] | null | undefined, stretch: readonly ({ by: string } | null)[] | null | undefined, axis: number, length: (m: number) => string): string {
+  const by = stretch?.[axis]?.by;
+  if (by) return `=${by}`;
+  const v = size?.[axis];
+  return v == null ? '' : length(v);
+}
+
+/** `studio.partSubDSize` for the sizes changed (a value is its size now, a formula its size for good; emptied after a formula: null lets go of it), or null. */
+export function freeSizeArgs(id: string, body: string, was: readonly string[], typed: readonly string[], length: Length): { args: Record<string, unknown> } | { problem: string } | null {
+  const args: Record<string, unknown> = { id, body };
+  ['width', 'depth', 'height'].forEach((key, i) => {
+    const text = typed[i]!.trim();
+    if (text === was[i]!.trim()) return;
+    if (!text) { if (was[i]!.trim().startsWith('=')) args[key] = null; return; }
+    const v = depthInput(text, length);
+    if (v != null) args[key] = v;
+  });
+  if (Object.keys(args).length === 2) return null;
+  if (['width', 'depth', 'height'].some((k) => typeof args[k] === 'number' && !(args[k] as number > 0))) return { problem: 'A size is more than 0.' };
+  return { args };
 }

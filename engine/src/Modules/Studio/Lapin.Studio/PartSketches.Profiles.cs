@@ -54,6 +54,8 @@ public static partial class PartSketches
             {
                 case Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs: found.Add((i, new Loop([id], [.. p.Flat().Pts]))); break;
                 case Circle c: found.Add((i, new Loop([id], CircleRing(c)))); break;
+                case Ellipse { Whole: true } or Spline { Closed: true }: found.Add((i, new Loop([id], [.. Geo.Polylines(s)[0].SkipLast(1)]))); break;
+                case Spline sp: pieces.Add((i, id, sp.Points())); break;
                 case Line l when !Near(l.A, l.B): pieces.Add((i, id, [l.A, l.B])); break;
                 case Arc a when a.Sweep > 1e-9: pieces.Add((i, id, ArcPoints(a))); break;
                 case Polyline { Closed: false } p when p.Pts.Count >= 2: pieces.Add((i, id, [.. p.Flat().Pts])); break;
@@ -165,7 +167,7 @@ public static partial class PartSketches
             return [(outer.Ring, [.. holes.Select(h => h.Ring)])];
         }
         var found = AutoLoops(Loops(shapes), (string?)body["shape"]);
-        if (found.Count == 0) throw new CommandException($"{what} has no closed outline: draw a closed polyline, a circle, or lines and arcs meeting end to end.");
+        if (found.Count == 0) throw new CommandException($"{what} has no closed outline: draw a closed polyline, spline, circle or ellipse, or lines and curves meeting end to end.");
         return [.. found.Select(f => (f.Outer.Ring, f.Holes.Select(h => h.Ring).ToList()))];
     }
 
@@ -177,6 +179,7 @@ public static partial class PartSketches
             Line l when !Near(l.A, l.B) => [l.A, l.B],
             Arc a when a.Sweep > 1e-9 => ArcPoints(a),
             Circle c => [.. CircleRing(c), CircleRing(c)[0]],
+            Ellipse or Spline => Geo.Polylines(s)[0],
             Polyline p when p.Flat().Pts is { Count: >= 2 } pts => p.Closed ? [.. pts, pts[0]] : [.. pts],
             _ => null,
         };
@@ -204,12 +207,12 @@ public static partial class PartSketches
     {
         var loops = Loops(shapes);
         var outer = LoopOf(loops, outline) ?? throw new CommandException(outline == null
-            ? $"{what} has no closed outline: draw a closed polyline, a circle, or lines and arcs meeting end to end."
-            : $"{what}: „{outline}” is not a closed polyline, a circle, or in a closed chain of lines and arcs.");
+            ? $"{what} has no closed outline: draw a closed polyline, spline, circle or ellipse, or lines and curves meeting end to end."
+            : $"{what}: „{outline}” is not a closed shape, or in a closed chain of lines and curves.");
         var hs = new List<Loop>();
         foreach (var h in holes)
         {
-            var hole = LoopOf(loops, h) ?? throw new CommandException($"{what}: the hole „{h}” is not a closed polyline, a circle, or in a closed chain of lines and arcs.");
+            var hole = LoopOf(loops, h) ?? throw new CommandException($"{what}: the hole „{h}” is not a closed shape, or in a closed chain of lines and curves.");
             if (hole == outer || hs.Contains(hole)) throw new CommandException($"{what}: the hole „{h}” is the outline or another hole.");
             hs.Add(hole);
         }

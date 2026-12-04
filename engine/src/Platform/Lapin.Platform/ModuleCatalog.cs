@@ -171,7 +171,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// </summary>
     public int? PriorityOf(Entity e, IModelView model)
     {
-        if (ClassPriority(e.Class, model) is not { } own) return null;
+        if (e.Bool(CutOrder.Out) || ClassPriority(e.Class, model) is not { } own) return null;
         var asClass = e.Str("exportAs") is { } x ? ClassPriority(x, model) : null;
         return (int)(e.NumOrNull("cutPriority") ?? CutOrder.ByMaterial(e, model) ?? asClass ?? own);
     }

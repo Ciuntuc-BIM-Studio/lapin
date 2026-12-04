@@ -80,7 +80,7 @@ export function mapShape(s: Shape, map: (p: Vec2) => Vec2): Shape {
   const k = Math.hypot(u.x - o.x, u.y - o.y);
   switch (s.type) {
     case 'line': return { type: 'line', a: map(s.a), b: map(s.b) };
-    case 'polyline': return { ...s, pts: s.pts.map(map) };
+    case 'polyline': case 'spline': return { ...s, pts: s.pts.map(map) };
     case 'circle': return { type: 'circle', c: map(s.c), r: s.r * k };
     case 'arc': return { type: 'arc', c: map(s.c), r: s.r * k, start: s.start, end: s.end };
     case 'ellipse': { const mm = map({ x: s.c.x + s.m.x, y: s.c.y + s.m.y }), c = map(s.c); return { ...s, c, m: { x: mm.x - c.x, y: mm.y - c.y } }; }

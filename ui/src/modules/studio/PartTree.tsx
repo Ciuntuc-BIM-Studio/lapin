@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowDown, ArrowUp, Box, CircleCheckBig, Eye, EyeOff, Pencil, PenTool, PencilRuler, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Box, CircleCheckBig, Eye, EyeOff, Pencil, PenTool, PencilRuler, Spline, X } from 'lucide-react';
 import { create } from 'zustand';
 import type { Overlay3DProps } from '../../platform/module';
 import { notify } from '../../app/store';
@@ -21,13 +21,15 @@ import { PartMembersSection } from './PartMembersSection';
 import { editSketch } from './sketch';
 import { ConstrainPartButton, LocalSketchActions, SketchOffset } from './PartSketchTree';
 import { EditBodyForm } from './PartBodyForm';
+import { FreeBodyForm } from './PartFreeForm';
+import { enterPartCage } from './subdStore';
 import { PartSteps } from './PartSteps';
 import { enterPartSketch } from './PartSketchEdit';
 import { chipOf, type SketchStatus } from '../../viewport/cad/constraints';
 import { statusOf } from './partSketchModel';
 import { refreshSketch, useSketch } from '../../viewport/cad/sketchStore';
 import { PLANE_LABELS, planeCorners, sketchRows, type PartPlane, type PartTree, type SketchRow } from './partTreeModel';
-import { browserOf, partOriginZ, sketchAfterConstrain, type BodyEntry } from './partsEditorModel';
+import { browserOf, isFreeBody, partOriginZ, sketchAfterConstrain, type BodyEntry } from './partsEditorModel';
 
 /** The origin plane shown in 3D: the one the pointer is over, else the one clicked. */
 export const usePartPlane = create<{ hover: PartPlane | null; pinned: PartPlane | null }>(() => ({ hover: null, pinned: null }));
@@ -82,12 +84,13 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
   const sketch = entry.sketch ? sketches.find((r) => r.id === entry.sketch!.id) : undefined;
   const send = async (command: string, args: Record<string, unknown>) => { await execute(command, args); const e = useSession.getState().error; if (e) notify(e); };
   const mode = entry.body?.mode && entry.body.mode !== 'new' ? entry.body.mode : null;
+  const free = isFreeBody(entry.body);
   return (
     <>
       <li className={entry.step.suppressed ? 'off' : ''} data-part-step={entry.step.index} data-part-body={name}>
-        <Box size={12} />
+        {free ? <Spline size={12} /> : <Box size={12} />}
         <span data-no-i18n>{entry.step.label}</span>
-        {entry.body?.op && entry.body.op !== 'extrude' && <span className="badge small">{OP_LABEL[entry.body.op]}</span>}
+        {free ? <span className="badge small">Free form</span> : entry.body?.op && entry.body.op !== 'extrude' && <span className="badge small">{OP_LABEL[entry.body.op]}</span>}
         {mode && <span className="badge small">{mode === 'join' ? 'Join' : 'Cut'}</span>}
         {entry.step.when != null && <span className="muted small">made when <span data-no-i18n>{entry.step.when}</span></span>}
         <span className="grow" />
@@ -96,7 +99,10 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
         <button type="button" className="icon mini" title="Later" disabled={index >= count - 1} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index + 1 })}><ArrowDown size={11} /></button>
         <button type="button" className="icon mini" data-part-body-remove={name} title="Remove the body" onClick={() => void send('studio.removePartBody', { partId: tree.id, name })}><X size={11} /></button>
       </li>
-      {editing && entry.body && <li className="form"><EditBodyForm tree={tree} body={entry.body} sketch={entry.sketch} name={name} onDone={() => setEditing(false)} /></li>}
+      {editing && entry.body && <li className="form">{free
+        ? <FreeBodyForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />
+        : <EditBodyForm tree={tree} body={entry.body} sketch={entry.sketch} name={name} onDone={() => setEditing(false)} />}</li>}
+      {free && <li className="nested"><button type="button" className="link" data-part-body-shape={name} title="Pull the points of the body's cage in 3D" onClick={() => void enterPartCage(tree.id, name)}><PenTool size={12} />Edit shape</button></li>}
       {sketch && <SketchItem tree={tree} row={sketch} nested />}
     </>
   );

@@ -37,10 +37,13 @@ public sealed partial class StudioModule
         // plane and each point's mirror partner, and what its body took (the level, how far it strays from the limit).
         r.Query("studio.subdCage", (q, a) =>
         {
-            if (q.Model.Get((string?)a["id"] ?? "") is not { } e || e.Str("operation") != SubDOperation || CageOf(e.Attrs["cage"]) is not { } cage) return null;
-            var (at, rot) = Frame(e);
-            var built = SubDBuilt(e);
-            var sym = SymmetryOf(e);
+            if (q.Model.Get((string?)a["id"] ?? "") is not { } e) return null;
+            if ((string?)a["body"] is null && (e.Str("operation") != SubDOperation || CageOf(e.Attrs["cage"]) is null)) return null;
+            CageTarget t;
+            try { t = TargetOf(q.Model, a); }
+            catch (CommandException) when (a["body"] != null) { return null; }
+            var (cage, sym) = (t.Cage, t.Symmetry);
+            var built = t.Built();
             var borders = new JsonArray();
             var uses = new Dictionary<(int, int), int>();
             foreach (var f in cage.Faces)
@@ -51,30 +54,32 @@ public sealed partial class StudioModule
                     uses[k] = uses.GetValueOrDefault(k) + 1;
                 }
             foreach (var ((x, y), n) in uses) if (n == 1) borders.Add((JsonNode)new JsonArray(x, y));
-            return new JsonObject
+            var o = new JsonObject
             {
                 ["id"] = e.Id,
-                ["points"] = new JsonArray(cage.Points.Select(p => (JsonNode)Features.J(World(p, at, rot))).ToArray()),
+                ["points"] = new JsonArray(cage.Points.Select(p => (JsonNode)Features.J(t.World(p))).ToArray()),
                 ["faces"] = new JsonArray(cage.Faces.Select(f => (JsonNode)new JsonArray(f.Select(k => (JsonNode)k).ToArray())).ToArray()),
                 ["edges"] = new JsonArray(cage.Edges().Select(x => (JsonNode)new JsonArray(x.A, x.B)).ToArray()),
                 ["creases"] = new JsonArray(cage.Creases.Select(c => (JsonNode)new JsonArray(c.A, c.B, c.Sharpness)).ToArray()),
                 ["borders"] = borders,
                 ["closed"] = cage.IsClosed,
-                ["symmetry"] = sym is { } s ? new JsonObject { ["point"] = Features.J(World(s.Point, at, rot)), ["normal"] = Features.J(Turn(s.Normal, rot)) } : null,
+                ["symmetry"] = sym is { } s ? new JsonObject { ["point"] = Features.J(t.World(s.Point)), ["normal"] = Features.J(t.Dir(s.Normal)) } : null,
                 ["partners"] = sym is { } s2 ? new JsonArray(SubD.Partners(cage, s2.Point, s2.Normal).Select(k => (JsonNode)k).ToArray()) : null,
                 ["level"] = built.Result?.Level,
                 ["deviation"] = built.Result is { } br && double.IsFinite(br.Deviation) ? Math.Round(br.Deviation, 9) : null,
-                ["levels"] = e.NumOrNull("levels"),
-                ["thickness"] = e.Num("thickness"),
-                ["side"] = e.Str("side") ?? "out",
+                ["levels"] = Json.Number(t.Settings["levels"]),
+                ["thickness"] = t.Options.Thickness,
+                ["side"] = (string?)t.Settings["side"] ?? "out",
                 ["problem"] = built.Problem,
             };
+            t.More?.Invoke(o);
+            return o;
         });
     }
 
     // ------------------------------------------------------------ the body
 
-    sealed record Built(Solid? Solid, SubDResult? Result, string? Problem);
+    internal sealed record Built(Solid? Solid, SubDResult? Result, string? Problem);
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<JsonObject, Built> _subd = [];
 
@@ -113,7 +118,7 @@ public sealed partial class StudioModule
         Thickness: Math.Max(0, e.Num("thickness")),
         Side: SideOf(e.Str("side")));
 
-    static SubDSide SideOf(string? s) => s switch { "in" => SubDSide.In, "centre" or "center" => SubDSide.Centre, _ => SubDSide.Out };
+    internal static SubDSide SideOf(string? s) => s switch { "in" => SubDSide.In, "centre" or "center" => SubDSide.Centre, _ => SubDSide.Out };
 
     // ------------------------------------------------------------ the cage as JSON, the frame
 
@@ -152,11 +157,26 @@ public sealed partial class StudioModule
     static Vec3 Local(Vec3 p, Vec3 at, double rot) => Turn(p - at, -rot);
 
     /// <summary>The mirror plane a SubD keeps, in its own frame: <c>symmetry: {point, normal}</c>.</summary>
-    static (Vec3 Point, Vec3 Normal)? SymmetryOf(Entity e) =>
-        e.Attrs["symmetry"] is JsonObject s && Features.P(s["point"]) is { } p && Features.P(s["normal"]) is { } n && n.Length > 1e-12 ? (p, n.Normalized()) : null;
+    internal static (Vec3 Point, Vec3 Normal)? SymmetryOf(JsonObject attrs) =>
+        attrs["symmetry"] is JsonObject s && Features.P(s["point"]) is { } p && Features.P(s["normal"]) is { } n && n.Length > 1e-12 ? (p, n.Normalized()) : null;
 
-    static Entity SubDSolid(IModelView m, string? id) =>
-        m.Get(id ?? "") is { } e && e.Str("operation") == SubDOperation ? e : throw new CommandException("Not a SubD solid.");
+    /// <summary>
+    /// The cage a command or the edit mode works on: a SubD solid's, or a part's SubD body's (<c>{id: a placed part, body}</c>,
+    /// <see cref="PartSubD"/>), in its own frame, with the way to the world and back and how it is written.
+    /// </summary>
+    internal sealed record CageTarget(SubDCage Cage, (Vec3 Point, Vec3 Normal)? Symmetry, SubDOptions Options, JsonObject Settings,
+        Func<Vec3, Vec3> World, Func<Vec3, Vec3> Local, Func<Vec3, Vec3> Dir, Func<Vec3, Vec3> Back,
+        Action<ICommandContext, SubDCage, Action<JsonObject>?> Write, Func<Built> Built, bool Part = false, Action<JsonObject>? More = null);
+
+    static CageTarget TargetOf(IModelView m, JsonObject a)
+    {
+        if ((string?)a["body"] is { } body) return PartSubD.Target(m, (string?)a["id"], body);
+        var e = m.Get((string?)a["id"] ?? "") is { } x && x.Str("operation") == SubDOperation ? x : throw new CommandException("Not a SubD solid.");
+        var cage = CageOf(e.Attrs["cage"]) ?? throw new CommandException("The SubD solid's cage is missing.");
+        var (at, rot) = Frame(e);
+        return new CageTarget(cage, SymmetryOf(e.Attrs), OptionsOf(e), e.Attrs, p => World(p, at, rot), p => Local(p, at, rot), d => Turn(d, rot), d => Turn(d, -rot),
+            (ctx, next, more) => WriteCage(ctx, e, next, more), () => SubDBuilt(e));
+    }
 
     /// <summary>The cage written back to the solid (same id, same GlobalId), its body checked first.</summary>
     static void WriteCage(ICommandContext ctx, Entity e, SubDCage cage, Action<JsonObject>? more = null)
@@ -180,6 +200,28 @@ public sealed partial class StudioModule
     /// element <c>sourceId</c> as they are built now (it stays). Also <c>thickness</c>, <c>side</c>, <c>levels</c>.
     /// </summary>
     static JsonNode? SubDCreate(ICommandContext ctx, JsonObject a)
+    {
+        var (shape, cage, at, storey) = NewCage(ctx, a);
+        if (shape != "fromSolid")
+        {
+            storey ??= Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
+            if (a["at"] is not JsonArray xy || xy.Count < 2) throw new CommandException("A SubD solid needs the point it stands on [x, y].");
+            at = new Vec3(Json.Number(xy[0]) ?? 0, Json.Number(xy[1]) ?? 0, xy.Count > 2 ? Json.Number(xy[2]) ?? storey.Num("elevation") : storey.Num("elevation"));
+        }
+        storey ??= Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
+        var (cls, exportAs) = ClassOf((string?)a["class"]);
+        var attrs = new JsonObject { ["operation"] = SubDOperation, ["cage"] = CageJson(cage), ["at"] = Features.J(at), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
+        if (exportAs != null) attrs["exportAs"] = exportAs;
+        SettingsInto(attrs, a);
+        var e = new Entity(ctx.NewId(), cls, ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"SubD {ctx.Model.Entities.Count(x => x.Str("operation") == SubDOperation) + 1}", attrs);
+        if (SubD.Build(cage, OptionsOf(e)).Problem is { } bp) throw new CommandException(bp);
+        ctx.Add(e);
+        Spatial.Contain(ctx, storey.Id, e.Id);
+        return new JsonObject { ["id"] = e.Id };
+    }
+
+    /// <summary>The cage a command asks for, in its own frame (as <see cref="SubDCreate"/> says), and where a solid's faces stood.</summary>
+    internal static (string Shape, SubDCage Cage, Vec3 At, Entity? Storey) NewCage(ICommandContext ctx, JsonObject a)
     {
         var shape = ((string?)a["shape"])?.Trim() ?? "box";
         if (!SubDShapes.Contains(shape)) throw new CommandException($"„{shape}” is not a SubD shape ({string.Join(", ", SubDShapes)}).");
@@ -228,26 +270,11 @@ public sealed partial class StudioModule
                 break;
             }
         }
-        if (shape != "fromSolid")
-        {
-            storey ??= Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
-            if (a["at"] is not JsonArray xy || xy.Count < 2) throw new CommandException("A SubD solid needs the point it stands on [x, y].");
-            at = new Vec3(Json.Number(xy[0]) ?? 0, Json.Number(xy[1]) ?? 0, xy.Count > 2 ? Json.Number(xy[2]) ?? storey.Num("elevation") : storey.Num("elevation"));
-        }
-        storey ??= Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey.");
-        var (cls, exportAs) = ClassOf((string?)a["class"]);
-        var attrs = new JsonObject { ["operation"] = SubDOperation, ["cage"] = CageJson(cage), ["at"] = Features.J(at), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
-        if (exportAs != null) attrs["exportAs"] = exportAs;
-        SettingsInto(attrs, a);
-        var e = new Entity(ctx.NewId(), cls, ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"SubD {ctx.Model.Entities.Count(x => x.Str("operation") == SubDOperation) + 1}", attrs);
-        if (SubD.Build(cage, OptionsOf(e)).Problem is { } bp) throw new CommandException(bp);
-        ctx.Add(e);
-        Spatial.Contain(ctx, storey.Id, e.Id);
-        return new JsonObject { ["id"] = e.Id };
+        return (shape, cage, at, storey);
     }
 
     /// <summary>The settings given (<c>levels</c>, <c>thickness</c>, <c>side</c>) checked and written; null clears levels or thickness.</summary>
-    static void SettingsInto(JsonObject attrs, JsonObject a)
+    static void SettingsInto(JsonObject attrs, JsonObject a, bool formulas = false)
     {
         if (a.ContainsKey("levels"))
         {
@@ -255,7 +282,9 @@ public sealed partial class StudioModule
             else if (Json.Number(a["levels"]) is { } l && l >= 1 && l <= SubD.MaxLevels) attrs["levels"] = Math.Round(l);
             else throw new CommandException($"A SubD is subdivided 1 to {SubD.MaxLevels} times at most.");
         }
-        if (a.ContainsKey("thickness"))
+        // A part's may follow a formula of its parameters.
+        if (formulas && a["thickness"] is JsonValue fv && fv.TryGetValue<string>(out var formula) && formula.Trim().Length > 0) attrs["thickness"] = formula.Trim();
+        else if (a.ContainsKey("thickness"))
         {
             var t = a["thickness"] == null ? 0 : Json.Number(a["thickness"]) ?? throw new CommandException("The thickness is a length.");
             if (t < 0) throw new CommandException("The thickness is 0 (a surface) or more.");
@@ -286,12 +315,11 @@ public sealed partial class StudioModule
     /// </summary>
     static JsonNode? SubDEdit(ICommandContext ctx, JsonObject a)
     {
-        var e = SubDSolid(ctx.Model, (string?)a["id"]);
-        var cage = CageOf(e.Attrs["cage"]) ?? throw new CommandException("The SubD solid's cage is missing.");
+        var t = TargetOf(ctx.Model, a);
+        var cage = t.Cage;
         var picked = Selected(cage, a);
         if (picked.Count == 0) throw new CommandException("Pick the cage's points, edges or faces to move.");
-        var (at, rot) = Frame(e);
-        var middle = picked.Aggregate(Vec3.Zero, (s, k) => s + World(cage.Points[k], at, rot)) * (1.0 / picked.Count);
+        var middle = picked.Aggregate(Vec3.Zero, (s, k) => s + t.World(cage.Points[k])) * (1.0 / picked.Count);
         Vec3 scale = new(1, 1, 1);
         if (a["scale"] is JsonArray sc && Features.P(sc) is { } s3) scale = s3;
         else if (Json.Number(a["scale"]) is { } s1) scale = new Vec3(s1, s1, s1);
@@ -312,9 +340,9 @@ public sealed partial class StudioModule
             if (Math.Abs(angle) > 1e-12) d = Features.Turn(middle + d, middle, axis, angle * Math.PI / 180) - middle;
             return middle + d + move;
         }
-        Vec3 LocalFn(Vec3 p) => Local(Fn(World(p, at, rot)), at, rot);
+        Vec3 LocalFn(Vec3 p) => t.Local(Fn(t.World(p)));
         var pts = (Vec3[])cage.Points.Clone();
-        if (SymmetryOf(e) is { } sym)
+        if (t.Symmetry is { } sym)
         {
             // Moved as one half: the side most of the picked points are on; a point picked on the other side moves its partner by
             // the mirrored move, and every point of that half then sets its partner's place.
@@ -337,7 +365,7 @@ public sealed partial class StudioModule
             }
         }
         else foreach (var k in picked) pts[k] = LocalFn(cage.Points[k]);
-        WriteCage(ctx, e, new SubDCage(pts, cage.Faces, cage.Creases));
+        t.Write(ctx, new SubDCage(pts, cage.Faces, cage.Creases), null);
         return new JsonObject { ["moved"] = picked.Count };
     }
 
@@ -349,8 +377,8 @@ public sealed partial class StudioModule
     /// </summary>
     static JsonNode? SubDOp(ICommandContext ctx, JsonObject a)
     {
-        var e = SubDSolid(ctx.Model, (string?)a["id"]);
-        var cage = CageOf(e.Attrs["cage"]) ?? throw new CommandException("The SubD solid's cage is missing.");
+        var t = TargetOf(ctx.Model, a);
+        var cage = t.Cage;
         static List<int> Ints(JsonNode? n) => (n as JsonArray)?.Select(x => Json.Number(x) is { } d ? (int)d : -1).ToList() ?? [];
         var op = (string?)a["op"] ?? "";
         List<int> touched;
@@ -391,14 +419,14 @@ public sealed partial class StudioModule
         }
         if (r.Cage == null) throw new CommandException(r.Problem ?? "The cage could not be changed so.");
         var next = r.Cage;
-        if (SymmetryOf(e) is { } sym)
+        if (t.Symmetry is { } sym)
         {
             double D(Vec3 p) => Vec3.Dot(p - sym.Point, sym.Normal);
             var side = Math.Sign(touched.Sum(k => Math.Sign(Math.Round(D(cage.Points[k]), 9))));
             var (whole, problem) = SubD.Mirror(next, sym.Point, side < 0 ? -sym.Normal : sym.Normal);
             next = whole ?? throw new CommandException(problem!);
         }
-        WriteCage(ctx, e, next);
+        t.Write(ctx, next, null);
         return new JsonObject { ["points"] = next.Points.Length, ["faces"] = next.Faces.Length };
     }
 
@@ -409,9 +437,8 @@ public sealed partial class StudioModule
     /// </summary>
     static JsonNode? SubDSet(ICommandContext ctx, JsonObject a)
     {
-        var e = SubDSolid(ctx.Model, (string?)a["id"]);
-        var cage = CageOf(e.Attrs["cage"]) ?? throw new CommandException("The SubD solid's cage is missing.");
-        var (at, rot) = Frame(e);
+        var t = TargetOf(ctx.Model, a);
+        var cage = t.Cage;
         (Vec3 Point, Vec3 Normal)? plane = null;
         var clear = false;
         if (a.ContainsKey("symmetry"))
@@ -431,7 +458,7 @@ public sealed partial class StudioModule
                     clear = plane == null;
                     break;
                 case JsonObject o when Features.P(o["point"]) is { } p && Features.P(o["normal"]) is { } n && n.Length > 1e-12:
-                    plane = (Local(p, at, rot), Turn(n.Normalized(), -rot));
+                    plane = t.Part ? throw new CommandException("A part's cage is mirrored about its own planes: x, y or z.") : (t.Local(p), t.Back(n.Normalized()));
                     break;
                 default: throw new CommandException("A symmetry plane is x, y, z, a {point, normal} or none.");
             }
@@ -443,9 +470,9 @@ public sealed partial class StudioModule
             var (whole, problem) = SubD.Mirror(cage, pl.Point, normal);
             next = whole ?? throw new CommandException(problem!);
         }
-        WriteCage(ctx, e, next, attrs =>
+        t.Write(ctx, next, attrs =>
         {
-            SettingsInto(attrs, a);
+            SettingsInto(attrs, a, t.Part);
             if (clear) attrs.Remove("symmetry");
             if (plane is { } q) attrs["symmetry"] = new JsonObject { ["point"] = Features.J(q.Point), ["normal"] = Features.J(q.Normal) };
         });

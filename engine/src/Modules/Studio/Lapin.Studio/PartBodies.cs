@@ -14,7 +14,9 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft"];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op];
+    /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
+    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness"];
     public static readonly string[] Modes = ["new", "join", "cut"];
     /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
     public const string AutoHoles = "auto";
@@ -111,6 +113,8 @@ public static class PartBodies
     {
         var material = (string?)b["material"];
         var own = Parts.Offset(b["offset"], values, name);
+        if (PartSubD.Is(b)) return [new(name, material, PartSubD.Build(b, values, name), null)];
+        double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
         List<(List<Vec2> Outer, List<List<Vec2>> Holes)> outlines;
         string plane;
         JsonObject? sketch = null;
@@ -166,12 +170,9 @@ public static class PartBodies
                 }
                 case "sweep":
                 {
-                    var path = b["path"] as JsonObject ?? throw new CommandException($"{name} needs a path: a sketch with an open line.");
-                    var ps = PartSketches.Find(def, (string?)path["sketch"]) ?? throw new CommandException($"{name}'s path is gone.");
-                    var (pu, pv, _) = Parts.Frame((string?)ps["plane"] ?? "xy");
-                    var po = own + Parts.Offset(ps["offset"], values, name);
-                    var line = PartSketches.Path(PartSketches.Solved(ps, values), (string?)path["shape"]) ?? throw new CommandException($"{name}'s path has no line in its sketch.");
-                    var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], [.. line.Select(p => po + pu * p.X + pv * p.Y)]);
+                    var (line, up) = PartPaths.Of(def, b, values, name, own);
+                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1));
+                    var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], line, change, up);
                     Corners(0, p => p);
                     o.Add(new(name, material, swept.Solid ?? throw new CommandException($"{name}: {swept.Problem}"), null));
                     break;
@@ -188,7 +189,7 @@ public static class PartBodies
                         rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
                         worlds.Add(q => so + su * q.X + sv * q.Y);
                     }
-                    var lofted = Solids.LoftThrough(rings, worlds);
+                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]));
                     Corners(0, p => p);
                     o.Add(new(name, material, lofted.Solid ?? throw new CommandException($"{name}: {lofted.Problem}"), null));
                     break;
@@ -200,6 +201,58 @@ public static class PartBodies
                     var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
                     Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
                         Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
+                    var (taper, twist) = (Number("taper"), Number("twist"));
+                    if (taper != 0 || twist != 0)
+                    {
+                        if (Math.Abs(taper) >= 89) throw new CommandException($"{name}: a taper is less than 89°.");
+                        var slope = Math.Tan(taper * Math.PI / 180) * Math.Sign(depth);
+                        var mid = new Vec2((outer.Min(p => p.X) + outer.Max(p => p.X)) / 2, (outer.Min(p => p.Y) + outer.Max(p => p.Y)) / 2);
+                        // The outline at a depth: moved in by the taper (its holes out), turned about its middle by its share of the twist.
+                        IReadOnlyList<Vec2> Section(IReadOnlyList<Vec2> ring, bool hole, double s)
+                        {
+                            var by = slope * (s - start) * (hole ? -1 : 1);
+                            IReadOnlyList<Vec2> r = ring;
+                            if (Math.Abs(by) > 1e-12)
+                            {
+                                r = Solids.Inset(ring, by) ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
+                                if (Polygon2.SignedArea(ring) < 0) r = [.. r.Reverse()];
+                            }
+                            var a = twist * Math.PI / 180 * (s - start) / depth;
+                            var (c, sn) = (Math.Cos(a), Math.Sin(a));
+                            return a == 0 ? r : [.. r.Select(p => new Vec2(mid.X + (p.X - mid.X) * c - (p.Y - mid.Y) * sn, mid.Y + (p.X - mid.X) * sn + (p.Y - mid.Y) * c))];
+                        }
+                        Solid? Changing(IReadOnlyList<Vec2> ring, IReadOnlyList<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
+                            Solids.ExtrudeChanging(ring, inner, (p, s) => World(p) + n * s, n, s0, s1, twist * (s1 - s0) / depth, Section);
+                        var changed = Changing(outer, [.. holes], start, start + depth) ?? throw new CommandException($"{name} could not be pushed so.");
+                        var e = 0;
+                        foreach (var ring in holes.Prepend(outer))
+                        {
+                            var top = Section(ring, e > 0, start + depth);
+                            for (var k = 0; k < ring.Count; k++)
+                            {
+                                corners.Add(new(name, piece, e, k, ring.Count, 0, World(ring[k]) + n * start));
+                                corners.Add(new(name, piece, e, k, ring.Count, 1, World(top[k]) + n * (start + depth)));
+                            }
+                            e++;
+                        }
+                        o.Add(new(name, material, changed, f =>
+                        {
+                            var t = Json.Number(f["thickness"]) ?? 0;
+                            var open = (string?)f["open"] ?? "none";
+                            var sg = Math.Sign(depth);
+                            var s0 = start + sg * (open is "start" or "both" ? -1e-3 : t);
+                            var s1 = start + depth - sg * (open is "end" or "both" ? -1e-3 : t);
+                            if (Math.Sign(s1 - s0) != sg) return (null, "the walls are thicker than the body is deep.");
+                            // The wall measured square to its leaning side.
+                            var across = t / Math.Cos(taper * Math.PI / 180);
+                            if (Solids.Inset(outer, across) is not { } io) return (null, "the walls are too thick for the outline.");
+                            var ih = holes.Select(h => Solids.Inset(h, -across)).ToList();
+                            if (ih.Any(h => h == null)) return (null, "the walls are too thick round a hole.");
+                            try { return (Changing(io, [.. ih.Select(h => h!)], s0, s1), null); }
+                            catch (CommandException) { return (null, "the walls are too thick where its sides come together."); }
+                        }));
+                        break;
+                    }
                     if (Prismatic(outer, holes, start, start + depth) is not { } solid) continue;
                     Corners(0, p => p + n * start);
                     Corners(1, p => p + n * (start + depth));
@@ -288,7 +341,7 @@ public static class PartBodies
         if ((string?)b["op"] is { } op && !Ops.Contains(op)) throw new CommandException($"{name}: a body is made by {string.Join(", ", Ops)}.");
         if ((string?)b["mode"] is { } mode && !Modes.Contains(mode)) throw new CommandException($"{name}: a body is {string.Join(", ", Modes)}.");
         bool Sketch(string? id) => sketches.OfType<JsonObject>().Any(s => (string?)s["id"] == id);
-        if (b["path"] is JsonObject p && !Sketch((string?)p["sketch"])) throw new CommandException($"{name}'s path is not a sketch of the part.");
+        if (b["path"] is JsonObject p && PartPaths.Sketches(p).Any(id => !Sketch(id))) throw new CommandException($"{name}'s path is not a sketch of the part.");
         foreach (var id in (b["profiles"] as JsonArray ?? []).Select(x => (string?)x))
             if (!Sketch(id)) throw new CommandException($"{name}: a profile is not a sketch of the part.");
         if ((string?)b["of"] is { } of && !all.OfType<JsonObject>().Take(index).Select((x, i) => Parts.BodyName(x, i + 1)).Contains(of, StringComparer.OrdinalIgnoreCase))

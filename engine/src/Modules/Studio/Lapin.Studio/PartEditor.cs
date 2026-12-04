@@ -232,6 +232,8 @@ public static class PartEditor
         var e = ctx.Model.Get(id)!;
         var attrs = e.CloneAttrs();
         attrs[Temporary] = true;
+        // It stands at the origin, whatever is there: the part is edited whole, and cuts nothing.
+        attrs[CutOrder.Out] = true;
         ctx.Replace(e.With(attrs: attrs));
         return new JsonObject { ["id"] = id, ["temporary"] = true };
     }

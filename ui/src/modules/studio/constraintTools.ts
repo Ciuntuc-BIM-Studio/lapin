@@ -112,7 +112,7 @@ async function apply(kind: string, picks: readonly Pick[], extra: { value?: numb
 function constrain(kind: string): Step {
   const picks: Pick[] = [];
   const next = (): Step => ({
-    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, picks.map((p) => p.kind))), want: 'pick',
+    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, picks.map((p) => p.kind))), want: 'pick', raw: true,
     preview: (c) => {
       const s = scaleOf(), h = pickAt(kind, picks, c);
       return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s));
@@ -166,7 +166,7 @@ function dimension(): Step {
   const fine = (k: RefKind[]) => (k.length === 1 ? k[0] !== 'shape' : dimensionFor(k) != null);
   const done = (): Step => { const d = dimensionFor(kinds()); return d ? valueStep(d.kind, picks, d.alternatives, true) : dimension(); };
   const next = (): Step => ({
-    prompt: t(picks.length ? 'Dimension: pick a second point or line, or Enter for the length (Esc ends)' : 'Dimension: pick a point, a line or a circle (Esc ends)'), want: 'pick',
+    prompt: t(picks.length ? 'Dimension: pick a second point or line, or Enter for the length (Esc ends)' : 'Dimension: pick a point, a line or a circle (Esc ends)'), want: 'pick', raw: true,
     preview: (c) => { const s = scaleOf(), h = pickAt('dimension', picks, c, fine); return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s)); },
     labels: (c) => { const h = pickAt('dimension', picks, c, fine); return h ? [{ at: c, text: t(partLabel(h.kind, h.ref.part)) }] : []; },
     pick: (_hit, at) => {
@@ -185,7 +185,7 @@ function dimensionOf(kind: string): Step {
   const picks: Pick[] = [];
   const kindsOf = () => picks.map((p) => p.kind);
   const next = (): Step => ({
-    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, kindsOf())), want: 'pick',
+    prompt: tp('{0}: pick {1} (Esc ends)', t(label(kind)), wanted(kind, kindsOf())), want: 'pick', raw: true,
     preview: (c) => { const s = scaleOf(), h = pickAt(kind, picks, c); return [...picks, ...(h ? [h] : [])].flatMap((p) => lit(p, s)); },
     labels: (c) => { const h = pickAt(kind, picks, c); return h ? [{ at: c, text: t(partLabel(h.kind, h.ref.part)) }] : []; },
     pick: (_hit, at) => {

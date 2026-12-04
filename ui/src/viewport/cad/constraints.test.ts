@@ -226,3 +226,40 @@ describe('where a dimension stands', () => {
     expect(t.x).toBeCloseTo(0); expect(t.y).toBeCloseTo(3);
   });
 });
+
+describe('a spline and an ellipse in a sketch (decision 1104)', () => {
+  const spline: Shape = { type: 'spline', pts: [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 0 }], closed: false };
+  const ellipse: Shape = { type: 'ellipse', c: { x: 1, y: 1 }, m: { x: 3, y: 0 }, ratio: 0.5, start: 0, end: 0 };
+  it('names the parts as the engine does', () => {
+    expect(classify(spline, 'vertex:1')).toEqual({ kind: 'point', part: 'vertex:1' });
+    expect(classify(spline, 'end')).toEqual({ kind: 'point', part: 'vertex:2' });
+    expect(classify(spline, 'vertex:3')).toBeNull();
+    expect(classify(spline, 'whole')).toEqual({ kind: 'shape', part: 'whole' });
+    expect(classify(ellipse, 'major')).toEqual({ kind: 'point', part: 'major' });
+    expect(classify(ellipse, 'axis:1')).toEqual({ kind: 'line', part: 'axis:1' });
+    expect(classify(ellipse, 'edge:0')).toBeNull();
+  });
+  it('places the points and the half axes (N is the major a quarter turn on, times the ratio)', () => {
+    expect(pointOf(spline, 'vertex:2')).toEqual({ x: 2, y: 0 });
+    expect(pointOf(ellipse, 'major')).toEqual({ x: 4, y: 1 });
+    expect(pointOf(ellipse, 'minor')).toEqual({ x: 1 - 0, y: 1 + 1.5 });
+    expect(segmentOf(ellipse, 'axis:1')).toEqual([{ x: 1, y: 1 }, { x: 1, y: 2.5 }]);
+    expect(measure('distance', [{ shape: ellipse, part: 'axis:0' }])).toBeCloseTo(3);
+    expect(measure('distance', [{ shape: ellipse, part: 'axis:1' }])).toBeCloseTo(1.5);
+  });
+  it('offers a spline\'s points, and an ellipse\'s ends and half axes, and the half axis nearer a click on the curve', () => {
+    expect(candidatesAt(spline, { x: 1.01, y: 1 }, 0.05)[0]).toMatchObject({ part: 'vertex:1', kind: 'point' });
+    expect(candidatesAt(ellipse, { x: 4, y: 1.01 }, 0.05)[0]).toMatchObject({ part: 'major', kind: 'point' });
+    expect(candidatesAt(ellipse, { x: 2, y: 1.02 }, 0.05).find((c) => c.kind === 'line')?.part).toBe('axis:0');
+    // On the curve near the minor end (1, 2.5): the minor half axis.
+    expect(candidatesAt(ellipse, { x: 1.2, y: 2.49 }, 0.05).find((c) => c.kind === 'line')?.part).toBe('axis:1');
+    // On the curve near the major end on the far side: still the major half axis.
+    expect(candidatesAt(ellipse, { x: -1.99, y: 1.2 }, 0.05).find((c) => c.kind === 'line')?.part).toBe('axis:0');
+  });
+  it('maps the grips to parts', () => {
+    expect(sketchPartOf(spline, 'p2')).toBe('vertex:2');
+    expect(sketchPartOf(ellipse, 'c')).toBe('center');
+    expect(sketchPartOf(ellipse, 'q0')).toBe('major');
+    expect(sketchPartOf(ellipse, 'q1')).toBe('minor');
+  });
+});

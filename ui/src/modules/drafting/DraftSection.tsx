@@ -15,6 +15,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { execute, query, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import type { Vec2 } from '../../platform/module';
+import { splinePoints } from '../../viewport/cad/smoothCurve';
 import { fromJson, hasArcs, polylineAreaOf, polylineLengthOf, toJson, type Shape } from '../../viewport/cad/shapes';
 import { ROLES, roleLabel } from '../../viewport/cad/session';
 import { sideLengths, withSideLength } from '../../viewport/cad/sides';
@@ -109,6 +110,17 @@ function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
           ))}
         </>
       );
+    case 'spline': {
+      const chords = splinePoints(shape.pts, shape.closed);
+      return (
+        <>
+          <Row label="Points" value={String(shape.pts.length)} />
+          <dt>Closed</dt><dd><input type="checkbox" checked={shape.closed} disabled={shape.pts.length < 3} onChange={(e) => set({ ...shape, closed: e.target.checked })} /></dd>
+          <Row label="Length" value={lengthText(polylineLength(chords, false))} />
+          {shape.closed && <Row label="Area" value={m2(polygonArea(chords))} />}
+        </>
+      );
+    }
     case 'circle':
       return (
         <>
@@ -203,7 +215,7 @@ function Drafted({ node }: { node: NodeDto }) {
   const shape = node.props.shape && typeof node.props.shape === 'object' ? fromJson(node.props.shape as Record<string, unknown>) : null;
   const hatch = node.props.hatch && typeof node.props.hatch === 'object' ? (node.props.hatch as Record<string, unknown>) : null;
   const infill = node.props.infill && typeof node.props.infill === 'object' ? (node.props.infill as Record<string, unknown>) : null;
-  const kind = hatch ? 'Hatch' : shape ? { line: 'Line', polyline: 'Polyline', circle: 'Circle', arc: 'Arc', ellipse: 'Ellipse' }[shape.type] : 'Shape';
+  const kind = hatch ? 'Hatch' : shape ? { line: 'Line', polyline: 'Polyline', circle: 'Circle', arc: 'Arc', ellipse: 'Ellipse', spline: 'Spline' }[shape.type] : 'Shape';
   return (
     <dl className="fields">
       <Row label="Kind" value={kind} />

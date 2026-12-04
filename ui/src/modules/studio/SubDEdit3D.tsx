@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Dot, Slash, Square, X } from 'lucide-react';
 import type { Overlay3DProps } from '../../platform/module';
 import { useUi } from '../../app/store';
+import { useScope } from '../../platform/scope';
+import { editedPartId } from './editMode';
 import { claimValue } from '../../app/valueOwner';
 import { useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
@@ -21,6 +23,7 @@ import { arrowLock3, segNearRay, type Snapped3 } from '../../viewport/snap3d';
 import {
   anchorOf, dragBy, edgeClasses, edgeKey, edgeOf, moves, opProblem, pick, pickAt, pointsOf, previewPoints, SHARPNESS, type Lens, type Picked, type PickMode,
 } from './subdModel';
+import { SubDPartFields } from './SubDCard';
 import { applyMove, applyOp, applyTransform, editingCage, leaveCage, redoMoveAs, refreshCage, setMode, useSubD } from './subdStore';
 import { notify } from '../../app/store';
 import { AUTOHOLD_NOTICE } from '../../app/autohold';
@@ -53,6 +56,9 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
     if (!st.id) return;
     if (view !== '3d' || selected.length !== 1 || selected[0] !== st.id || !nodes.get(st.id)) leaveCage();
   }, [st.id, view, selected, nodes]);
+  // A part's cage is shaped inside the Parts editor: when that ends, so does the mode.
+  const scoped = useScope((s) => editedPartId(s.scope));
+  useEffect(() => { if (st.id && st.body && scoped !== st.id) leaveCage(); }, [st.id, st.body, scoped]);
   // The cage asked again when the model changes (an undo, another edit).
   useEffect(() => { if (st.id) void refreshCage(); }, [st.id, version]);
   // The model changed after a drop (an undo, another edit): a typed distance no longer changes that move.
@@ -306,12 +312,13 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
 function SubDBar() {
   const st = useSubD();
   const name = useSession((s) => (st.id ? s.nodes.get(st.id)?.name : '') ?? '');
+  const part = st.body && st.cage ? { id: st.id!, body: st.body, cage: st.cage } : null;
   const n = st.picked.keys.length;
   const run = (op: Parameters<typeof applyOp>[0]) => { const why = opProblem(st.picked, op.op); if (why) { notify(why); return; } void applyOp(op); };
   const sharpness = useSharp();
   return (
     <div className="sketch-bar in3d subd-bar" data-sketch-bar="subd" role="toolbar">
-      <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{name}</span></span>
+      <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{st.body ? `${name} · ${st.body}` : name}</span></span>
       <span className="sketch-bar-group" data-group="filter">
         {FILTERS.map((f) => (
           <button key={f.mode} type="button" className={`icon${st.mode === f.mode ? ' on' : ''}`} title={`${f.label} (${f.key})`} aria-pressed={st.mode === f.mode} data-subd-filter={f.mode} onClick={() => setMode(f.mode)}>
@@ -320,25 +327,27 @@ function SubDBar() {
         ))}
       </span>
       <span className="muted small" data-subd="picked">{n ? <>{n} <span>{FILTERS.find((f) => f.mode === st.mode)!.label}</span></> : 'Pick on the cage'}</span>
-      <span className="sketch-bar-group" data-group="shape">
+      {/* Only what the picked sort takes: faces are extruded and deleted, edges cut and creased. */}
+      {st.mode === 'face' && <span className="sketch-bar-group" data-group="shape">
         <LengthField metres={st.extrude} title="Distance (negative: in); Enter extrudes the picked faces" style={{ width: 64 }}
           onCommit={(m) => { if (m != null) { useSubD.setState({ extrude: m }); run({ op: 'extrude', distance: m }); } }} />
         <button type="button" className="btn small" data-subd-op="extrude" title="Extrude the picked faces by the distance" onClick={() => run({ op: 'extrude', distance: st.extrude })}>Extrude</button>
-        <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
         <button type="button" className="btn small" data-subd-op="delete" title="Delete the picked faces: the cage opens there" onClick={() => run({ op: 'delete' })}>Delete faces</button>
-      </span>
-      <span className="sketch-bar-group" data-group="crease">
+      </span>}
+      {st.mode === 'edge' && <span className="sketch-bar-group" data-group="crease">
+        <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
         <select className="cell" title="The crease's sharpness: smooth takes it off, semi-sharp rounds off after that many subdivisions, sharp stays" value={sharpness.value} onChange={(e) => sharpness.set(Number(e.target.value))} data-subd="sharpness">
           {SHARPNESS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         <button type="button" className="btn small" data-subd-op="crease" title="Crease the picked edges" onClick={() => run({ op: 'crease', sharpness: sharpness.value })}>Crease</button>
-      </span>
+      </span>}
       <span className="sketch-bar-group" data-group="transform">
         <label title="Scale the picked points about their middle; Enter applies"><span className="muted">Scale</span> <NumberField value={st.scale} style={{ width: 52 }}
           onCommit={(v) => { if (v != null) { useSubD.setState({ scale: v }); void applyTransform({ scale: v }); } }} /></label>
         <label title="Turn the picked points about the upright through their middle; Enter applies"><span className="muted">Turn (°)</span> <NumberField value={st.turn} style={{ width: 52 }}
           onCommit={(v) => { if (v != null) { useSubD.setState({ turn: v }); void applyTransform({ rotate: v }); } }} /></label>
       </span>
+      {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
       <span className="sketch-bar-end">
         <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)" onClick={leaveCage}><X size={12} />Done</button>
       </span>

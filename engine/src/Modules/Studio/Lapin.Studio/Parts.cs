@@ -158,6 +158,13 @@ public static class Parts
                 PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
                 continue;
             }
+            if (PartSubD.Is(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartSubD.Check(bo, BodyName(bo, bodies.Count));
+                continue;
+            }
             var plane = (string?)bo["plane"] ?? "xy";
             if (!Planes.Contains(plane)) throw new CommandException($"A body's plane is {string.Join(", ", Planes)}.");
             if (bo["points"] is not JsonArray { Count: >= 3 } pts || pts.Any(p => p is not JsonArray { Count: 2 })) throw new CommandException("A body's outline has three corners at least, each [x, y].");
@@ -250,7 +257,7 @@ public static class Parts
         (Args.TryPoint(e.Attrs["at"]) ?? default, e.Num("rotation"), e.Bool("mirror"));
 
     /// <summary>How an instance takes its part's frame into the world: points and directions, and whether it is turned over.</summary>
-    static (Func<Vec3, Vec3> Place, Func<Vec3, Vec3> Dir, bool Mirror) Placing(Entity e, IModelView m)
+    internal static (Func<Vec3, Vec3> Place, Func<Vec3, Vec3> Dir, bool Mirror) Placing(Entity e, IModelView m)
     {
         var (at, rotation, mirror) = Pose(e);
         var z = Spatial.Elevation(m, e) + e.Num("z");
@@ -729,7 +736,7 @@ public static class Parts
             foreach (var b in (def?["bodies"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var name = BodyName(b, ++i);
-                if ((string?)b["sketch"] is { } bodySketch)
+                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b)))
                 {
                     var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
@@ -864,7 +871,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in new[] { "of", "depth", "symmetric", "angle", "axis", "path", "profiles", "shape", "material", "when" }) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "path", "profiles", "shape", "material", "when", "smooth", "offset", "stretch", "side", "levels", .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }
@@ -908,6 +915,7 @@ public static class Parts
         // A part's own sketches: the conversion of formula corners and their editing (§9 point 2).
         PartSketches.Register(r);
         PartEditor.Register(r);
+        PartSubD.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
     }

@@ -130,7 +130,7 @@ export function tangentPoints(s: Shape, from: Vec2): Vec2[] {
  */
 export function edgePoints(s: Shape, divisions: readonly number[], distance: number): { division: Vec2[]; distance: Vec2[] } {
   const out = { division: [] as Vec2[], distance: [] as Vec2[] };
-  if (s.type === 'ellipse') return out;
+  if (s.type === 'ellipse' || s.type === 'spline') return out;
   const add = (list: Vec2[], q: Vec2) => { if (!list.some((r) => dist(r, q) < 1e-9)) list.push(q); };
   const ns = [...new Set(divisions.filter((n) => Number.isInteger(n) && n >= 2 && n <= 64))];
   for (const pr of prims(s)) {

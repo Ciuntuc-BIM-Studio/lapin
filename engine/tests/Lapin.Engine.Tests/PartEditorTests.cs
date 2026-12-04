@@ -64,6 +64,17 @@ public sealed class PartEditorTests
     }
 
     [Fact]
+    public void A_part_opened_in_the_editor_is_not_cut_by_what_stands_at_the_origin()
+    {
+        var f = F();
+        var part = Box(f);
+        f.Wall(-3, 0.2, 3, 0.2, height: 3);
+        var id = (string)f.Run("studio.openPartEditor", O(("typeId", part), ("storeyId", f.Storey)))!["id"]!;
+        Assert.Equal(0.4, Volume(f, id), 6);
+        Assert.True(Volume(f, Place(f, part)) < 0.39);
+    }
+
+    [Fact]
     public void A_face_pulled_on_a_turned_over_object_is_the_part_s()
     {
         var f = F();

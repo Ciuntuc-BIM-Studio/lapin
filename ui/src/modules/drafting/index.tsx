@@ -2,7 +2,7 @@
 
 import { hatchOriginGrip } from './draftHatch';
 import { promptText } from '../../shell/prompts';
-import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage } from 'lucide-react';
+import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
@@ -840,6 +840,13 @@ function draftGrips(node: NodeDto): Grip[] {
         }
         return extras(out);
       }
+      case 'spline':
+        // Every point drags alone; the curve between follows (decision 1104).
+        return s.pts.map((q, i) => ({
+          key: `p${i}`, kind: 'vertex' as const, at: q,
+          step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
+          remove: () => (s.pts.length > (s.closed ? 3 : 2) ? save({ ...s, pts: s.pts.filter((_, j) => j !== i) }) : null),
+        }));
       case 'circle': {
         const norm = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const angle = (p: Vec2) => norm(Math.atan2(p.y - s.c.y, p.x - s.c.x));
@@ -898,11 +905,11 @@ function draftGrips(node: NodeDto): Grip[] {
       case 'ellipse': {
         // Its centre moves it; the major axis's ends turn and stretch it; the minor axis's ends set its other semi-axis (audit S4).
         const a = Math.hypot(s.m.x, s.m.y);
-        const major = (p: Vec2, sign: number) => ({ ...s, m: { x: (p.x - s.c.x) * sign, y: (p.y - s.c.y) * sign }, ratio: Math.min(1, (s.ratio * a) / Math.max(1e-3, Math.hypot(p.x - s.c.x, p.y - s.c.y))) });
+        const major = (p: Vec2, sign: number) => ({ ...s, m: { x: (p.x - s.c.x) * sign, y: (p.y - s.c.y) * sign }, ratio: (s.ratio * a) / Math.max(1e-3, Math.hypot(p.x - s.c.x, p.y - s.c.y)) });
+        // The ratio may pass 1 (the minor semi-axis longer, decision 1104); the major axis stays where it points.
         const minor = (p: Vec2) => {
           const n = { x: -s.m.y / a, y: s.m.x / a };
-          const b = Math.abs((p.x - s.c.x) * n.x + (p.y - s.c.y) * n.y);
-          return b > a ? { ...s, m: { x: n.x * b, y: n.y * b }, ratio: a / b, start: 0, end: 0 } : { ...s, ratio: Math.max(1e-3, b / a) };
+          return { ...s, ratio: Math.max(1e-3, Math.abs((p.x - s.c.x) * n.x + (p.y - s.c.y) * n.y) / a) };
         };
         const q = [0, 1, 2, 3].map((k) => ellipseAt(s, (k * Math.PI) / 2));
         return [
@@ -1108,7 +1115,7 @@ const drafting: LapinModule = {
       // Core's Modify group is this tab's Modify: its Move, Copy… are drawn once, Scale, Array and Erase stay, and the rest of core's (Pin, Match properties, groups) join them.
       include: ['modify', 'groups'],
       groups: [
-        { label: 'Draw', tools: [cad('line', 'Line', Slash, 'LINE'), cad('pline', 'Polyline', Spline, 'PLINE'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE'), cad('circle', 'Circle', Circle, 'CIRCLE'), cad('arc', 'Arc', Redo2, 'ARC'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE')], small: [revisionCloudTool] },
+        { label: 'Draw', tools: [cad('line', 'Line', Slash, 'LINE'), cad('pline', 'Polyline', Waypoints, 'PLINE'), cad('spline', 'Spline', Spline, 'SPLINE'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE'), cad('circle', 'Circle', Circle, 'CIRCLE'), cad('arc', 'Arc', Redo2, 'ARC'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE')], small: [revisionCloudTool] },
         { label: 'Modify', tools: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR')], small: [cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
         { label: 'Edit', tools: [cad('offset', 'Offset', CopyPlus, 'OFFSET'), cad('trim', 'Trim', Scissors, 'TRIM'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET')], small: [cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER'), cad('join', 'Join', Link2, 'JOIN'), cad('explode', 'Explode', Unlink2, 'EXPLODE')] },
         { label: 'Fill', tools: [cad('hatch', 'Hatch', Hash, 'HATCH')], small: [cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH')] },

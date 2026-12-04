@@ -6,10 +6,13 @@
 
 import type { NodeDto } from '../../engine/protocol';
 import { notify, useUi } from '../../app/store';
-import { execute, useSession } from '../../engine/session';
+import { execute, query, useSession } from '../../engine/session';
 import { runSteps } from '../../viewport/grips';
 import { memberIdsOf } from './partMembersModel';
 import { activePartSketch, sketchHooks, usePartSketch } from './partSketchStore';
+import { editingCage, enterPartCage } from './subdStore';
+import { allFree, freeBodies } from './partsEditorModel';
+import type { PartTree } from './partTreeModel';
 import { doubleClickHandlers, enterScope, exitScope, tabHandlers, useScope, type Scope } from '../../platform/scope';
 
 /** The scope's kind: what the bar says it is editing. */
@@ -30,7 +33,7 @@ export function partScope(node: NodeDto): Scope {
   const held = (): Set<string> => new Set(memberIdsOf(useSession.getState().nodes.get(node.id)?.props));
   // The drafts of its sketch's board too (audit S11): the sketch is drawn and picked there while it is open.
   const onBoard = (n: NodeDto) => { const v = usePartSketch.getState().viewId; return !!v && n.props.viewId === v; };
-  return { id: PREFIX + node.id, kind: PART_KIND, label: node.name, includes: (n) => n.id === node.id || held().has(n.id) || onBoard(n), holdsEsc: () => !!activePartSketch(),
+  return { id: PREFIX + node.id, kind: PART_KIND, label: node.name, includes: (n) => n.id === node.id || held().has(n.id) || onBoard(n), holdsEsc: () => !!activePartSketch() || !!editingCage(),
     browser: partPanels.browser, head: partPanels.head,
     // The parameters stand where the properties do; a plain solid has none, and an element the part holds keeps its own properties.
     ...(node.props.operation === 'part' ? { properties: partPanels.properties, keeps: (id: string) => id !== node.id } : {}) };
@@ -137,6 +140,8 @@ export function registerEditMode(): void {
   tabHandlers.add(() => {
     // Tab leaves a part's sketch for the part's edit mode (the sketch's own Esc does the same).
     if (activePartSketch() && !inField()) { sketchHooks.leave(); return true; }
+    // The cage's own Tab (subdStore) leaves the cage for the Parts editor; this one must not leave the editor with it.
+    if (editingCage()) return false;
     const ui = useUi.getState();
     const scope = useScope.getState().scope;
     const intent = tabIntent({
@@ -150,8 +155,11 @@ export function registerEditMode(): void {
   });
   doubleClickHandlers.add((id) => {
     // A double click on the part in its edit mode opens its own sketch, when it has one (decision 520).
-    if (id && !useUi.getState().tool && editedPartId() === id && !activePartSketch() && useSession.getState().nodes.get(id)?.props.operation === 'part') {
-      void sketchHooks.openFor(id);
+    if (id && !useUi.getState().tool && editedPartId() === id && !activePartSketch() && !editingCage() && useSession.getState().nodes.get(id)?.props.operation === 'part') {
+      // A part made only of free-form bodies has no sketch to open: its cage is shaped instead.
+      void query<PartTree>('studio.partTree', { id }).then((tree) => {
+        if (tree && allFree(tree)) void enterPartCage(id, freeBodies(tree)[0]!); else void sketchHooks.openFor(id);
+      });
       return true;
     }
     if (useScope.getState().scope || useUi.getState().tool || !id) return false;

@@ -6,7 +6,7 @@
  */
 
 import type { Vec2 } from '../../platform/module';
-import { angleInArc, bulgeOf, dist, nearestOnSegment, normAngle, polylines, prims, sweepOf, type Shape } from './shapes';
+import { angleInArc, bulgeOf, dist, nearestOnSegment, nearestOnShape, normAngle, polylines, prims, sweepOf, type Shape } from './shapes';
 
 /** What a pick is: a point, a straight edge, a circle or an arc, a polyline as a whole. */
 export type RefKind = 'point' | 'line' | 'curve' | 'shape';
@@ -105,17 +105,33 @@ export function classify(s: Shape, part: string): { kind: RefKind; part: string 
     }
     case 'circle': return part === 'center' ? { kind: 'point', part } : part === 'whole' ? { kind: 'curve', part } : null;
     case 'arc': return part === 'start' || part === 'end' || part === 'center' ? { kind: 'point', part } : part === 'whole' ? { kind: 'curve', part } : null;
-    // The sketch solver knows no ellipse (audit S4).
-    case 'ellipse': return null;
+    // A spline's points, not the curve between them; an ellipse's centre, the ends of its half axes and the half axes (decision 1104).
+    case 'spline': {
+      const n = s.pts.length, v = index('vertex:');
+      if (part === 'start' && !s.closed) return { kind: 'point', part: 'vertex:0' };
+      if (part === 'end' && !s.closed) return { kind: 'point', part: `vertex:${n - 1}` };
+      if (part === 'whole') return { kind: 'shape', part };
+      return v != null && v < n ? { kind: 'point', part: `vertex:${v}` } : null;
+    }
+    case 'ellipse':
+      return part === 'center' || part === 'major' || part === 'minor' ? { kind: 'point', part }
+        : part === 'axis:0' || part === 'axis:1' ? { kind: 'line', part } : part === 'whole' ? { kind: 'shape', part } : null;
   }
 }
+
+/** An ellipse's minor semi-axis vector: the major turned a quarter anticlockwise, times the ratio (the engine's Ellipse.N). */
+const ellipseN = (s: Extract<Shape, { type: 'ellipse' }>): Vec2 => ({ x: -s.m.y * s.ratio, y: s.m.x * s.ratio });
 
 /** A point part's place. */
 export function pointOf(s: Shape, part: string): Vec2 | null {
   if (s.type === 'line') return part === 'start' ? s.a : part === 'end' ? s.b : null;
   if (s.type === 'polyline') { const m = /^vertex:(\d+)$/.exec(part); return m && Number(m[1]) < s.pts.length ? s.pts[Number(m[1])] : null; }
   if (s.type === 'circle') return part === 'center' ? s.c : null;
-  if (s.type === 'ellipse') return null;
+  if (s.type === 'spline') { const m = /^vertex:(\d+)$/.exec(part); return m && Number(m[1]) < s.pts.length ? s.pts[Number(m[1])] : null; }
+  if (s.type === 'ellipse') {
+    const n = ellipseN(s);
+    return part === 'center' ? s.c : part === 'major' ? { x: s.c.x + s.m.x, y: s.c.y + s.m.y } : part === 'minor' ? { x: s.c.x + n.x, y: s.c.y + n.y } : null;
+  }
   return part === 'start' ? arcAt(s.c, s.r, s.start) : part === 'end' ? arcAt(s.c, s.r, s.end) : part === 'center' ? s.c : null;
 }
 /** A straight edge part's ends. */
@@ -126,6 +142,7 @@ export function segmentOf(s: Shape, part: string): [Vec2, Vec2] | null {
     const i = m ? Number(m[1]) : -1, edges = s.closed ? s.pts.length : s.pts.length - 1;
     return i >= 0 && i < edges && Math.abs(bulgeOf(s, i)) <= 1e-12 ? [s.pts[i], s.pts[(i + 1) % s.pts.length]] : null;
   }
+  if (s.type === 'ellipse' && (part === 'axis:0' || part === 'axis:1')) return [s.c, pointOf(s, part === 'axis:0' ? 'major' : 'minor')!];
   return null;
 }
 
@@ -146,7 +163,7 @@ export interface Candidate { part: string; kind: RefKind; at?: Vec2; d: number }
  */
 export function candidatesAt(s: Shape, p: Vec2, tol: number): Candidate[] {
   const out: Candidate[] = [];
-  const parts: string[] = s.type === 'line' ? ['start', 'end'] : s.type === 'polyline' ? s.pts.map((_, i) => `vertex:${i}`) : s.type === 'circle' ? ['center'] : ['start', 'end', 'center'];
+  const parts: string[] = s.type === 'line' ? ['start', 'end'] : s.type === 'polyline' ? s.pts.map((_, i) => `vertex:${i}`) : s.type === 'circle' ? ['center'] : s.type === 'ellipse' ? ['center', 'major', 'minor'] : s.type === 'spline' ? s.pts.map((_, i) => `vertex:${i}`) : ['start', 'end', 'center'];
   for (const part of parts) {
     const at = pointOf(s, part)!;
     const d = dist(at, p);
@@ -168,7 +185,26 @@ export function candidatesAt(s: Shape, p: Vec2, tol: number): Candidate[] {
     });
     if (best) out.push(best);
     if (s.type === 'polyline') out.push({ part: 'whole', kind: 'shape', d: 0 });
-  } else if (s.type !== 'ellipse') {
+  } else if (s.type === 'spline') {
+    out.push({ part: 'whole', kind: 'shape', d: 0 });
+  } else if (s.type === 'ellipse') {
+    // The half axes: near one, or on the curve (then the half axis whose end is nearer, either side of the centre).
+    let best: Candidate | null = null;
+    for (const [part, end] of [['axis:0', pointOf(s, 'major')!], ['axis:1', pointOf(s, 'minor')!]] as const) {
+      const d = nearestOnSegment(p, s.c, end).dist;
+      if (d <= tol && (!best || d < best.d)) best = { part, kind: 'line', d };
+    }
+    if (!best && nearestOnShape(s, p).dist <= tol) {
+      const ends: [string, Vec2][] = [['axis:0', pointOf(s, 'major')!], ['axis:1', pointOf(s, 'minor')!]];
+      let near = Infinity;
+      for (const [part, end] of ends) for (const sign of [1, -1]) {
+        const d = dist(p, { x: s.c.x + (end.x - s.c.x) * sign, y: s.c.y + (end.y - s.c.y) * sign });
+        if (d < near) { near = d; best = { part, kind: 'line', d: nearestOnShape(s, p).dist }; }
+      }
+    }
+    if (best) out.push(best);
+    out.push({ part: 'whole', kind: 'shape', d: 0 });
+  } else {
     const d = Math.abs(dist(p, s.c) - s.r);
     const onArc = s.type === 'circle' || angleInArc(Math.atan2(p.y - s.c.y, p.x - s.c.x), s.start, s.end);
     if (onArc && d <= tol) out.push({ part: 'whole', kind: 'curve', d });
@@ -192,7 +228,8 @@ export function sketchPartOf(s: Shape, gripKey: string): string | null {
     case 'polyline': { const m = /^[vp](\d+)$/.exec(gripKey); return m && Number(m[1]) < s.pts.length ? `vertex:${m[1]}` : null; }
     case 'circle': return gripKey === 'c' ? 'center' : null;
     case 'arc': return gripKey === 'c' ? 'center' : gripKey === 's' ? 'start' : gripKey === 'e' ? 'end' : null;
-    case 'ellipse': return null;
+    case 'spline': { const m = /^[vp](\d+)$/.exec(gripKey); return m && Number(m[1]) < s.pts.length ? `vertex:${m[1]}` : null; }
+    case 'ellipse': return gripKey === 'c' ? 'center' : gripKey === 'q0' ? 'major' : gripKey === 'q1' ? 'minor' : null;
   }
 }
 
@@ -536,7 +573,7 @@ export function shapeStates(shapeIds: readonly string[], constraints: readonly C
   return out;
 }
 /** The points still free, for small blue dots. */
-export const freePoints = (status: SketchStatus | null): Ref[] => (status?.freeShapes ?? []).filter((f) => /^(start|end|center|vertex:\d+)$/.test(f.part));
+export const freePoints = (status: SketchStatus | null): Ref[] => (status?.freeShapes ?? []).filter((f) => /^(start|end|center|major|minor|vertex:\d+)$/.test(f.part));
 
 export type ConstraintState = 'ok' | 'redundant' | 'conflict';
 export const constraintState = (c: ConstraintDto, status: SketchStatus | null): ConstraintState =>

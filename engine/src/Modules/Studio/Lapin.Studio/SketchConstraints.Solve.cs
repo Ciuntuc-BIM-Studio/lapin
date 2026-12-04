@@ -97,6 +97,17 @@ public static partial class SketchConstraints
                     P(a.C, "center"); P(a.At(a.Start), "start"); P(a.At(a.End), "end");
                     E(new SketchArc(first, first + 1, first + 2, now is Arc an ? an.R : a.R), "whole");
                     break;
+                // A spline is its points; the curve follows them.
+                case Spline sp:
+                    for (var i = 0; i < sp.Pts.Count; i++) P(sp.Pts[i], $"vertex:{i}");
+                    break;
+                // An ellipse is its centre and its half axes, always square to each other (a constraint of its own, nobody's).
+                case Ellipse el:
+                    P(el.C, "center"); P(el.C + el.M, "major"); P(el.C + el.N, "minor");
+                    E(new SketchLine(first, first + 1), "axis:0"); E(new SketchLine(first, first + 2), "axis:1");
+                    Constraints.Add(SketchConstraint.Perpendicular(e0, e0 + 1));
+                    Owner.Add(-1);
+                    break;
                 default:
                     return;
             }
@@ -110,7 +121,8 @@ public static partial class SketchConstraints
     /// <summary>The same sort of shape with as many points: its points can be paired one to one.</summary>
     static bool Pairs(Shape a, Shape b) => (a, b) switch
     {
-        (Line, Line) or (Circle, Circle) or (Arc, Arc) => true,
+        (Line, Line) or (Circle, Circle) or (Arc, Arc) or (Ellipse, Ellipse) => true,
+        (Spline p, Spline q) => p.Closed == q.Closed && p.Pts.Count == q.Pts.Count,
         (Polyline p, Polyline q) => p.Closed == q.Closed && p.Pts.Count == q.Pts.Count
             && Enumerable.Range(0, p.SideCount).All(i => (Math.Abs(p.BulgeOf(i)) > Bulge.Straight) == (Math.Abs(q.BulgeOf(i)) > Bulge.Straight)),
         _ => false,
@@ -299,6 +311,13 @@ public static partial class SketchConstraints
                 return new Polyline(pts, pl.Closed, bulges);
             }
             case Circle: return new Circle(P(0), r.Radii[e0]);
+            case Spline sp: return new Spline([.. Enumerable.Range(0, sp.Pts.Count).Select(P)], sp.Closed);
+            case Ellipse el:
+            {
+                var (major, minor) = (P(1) - P(0), P(2) - P(0));
+                // An axis of nothing is no ellipse: it stays as it was.
+                return major.Length < 1e-9 || minor.Length < 1e-9 ? el : el with { C = P(0), M = major, Ratio = minor.Length / major.Length };
+            }
             case Arc was:
             {
                 var c = P(0);
@@ -319,6 +338,8 @@ public static partial class SketchConstraints
             (Line x, Line y) => Far(x.A, y.A) || Far(x.B, y.B),
             (Polyline x, Polyline y) => x.Pts.Count != y.Pts.Count || x.Pts.Zip(y.Pts).Any(z => Far(z.First, z.Second))
                 || Enumerable.Range(0, x.Pts.Count).Any(i => Math.Abs(x.BulgeOf(i) - y.BulgeOf(i)) > 1e-9),
+            (Spline x, Spline y) => x.Pts.Count != y.Pts.Count || x.Pts.Zip(y.Pts).Any(z => Far(z.First, z.Second)),
+            (Ellipse x, Ellipse y) => Far(x.C, y.C) || Far(x.M, y.M) || Math.Abs(x.Ratio - y.Ratio) > 1e-9,
             (Circle x, Circle y) => Far(x.C, y.C) || Math.Abs(x.R - y.R) > 1e-9,
             (Arc x, Arc y) => Far(x.C, y.C) || Math.Abs(x.R - y.R) > 1e-9 || Far(x.At(x.Start), y.At(y.Start)) || Far(x.At(x.End), y.At(y.End)),
             _ => true,

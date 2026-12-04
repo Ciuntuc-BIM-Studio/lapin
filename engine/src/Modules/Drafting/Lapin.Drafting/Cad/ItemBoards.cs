@@ -397,6 +397,11 @@ public static class ItemBoards
                 if (el.Whole && ep.Count > 1) ep.RemoveAt(ep.Count - 1);
                 Points(ep, el.Whole);
                 break;
+            case Spline sp:
+                var curve = sp.Points();
+                if (sp.Closed) curve.RemoveAt(curve.Count - 1);
+                Points(curve, sp.Closed);
+                break;
             case Circle or Arc:
                 var run = Drafts.Flatten(shape)[0];
                 var whole = shape is Circle;

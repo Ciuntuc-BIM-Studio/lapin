@@ -137,7 +137,14 @@ public static class PartParams
                 foreach (var corner in hole.OfType<JsonArray>()) Cell(o, $"the holes of {name}", corner);
             Cell(o, $"the depth of {name}", b, "depth");
             Cell(o, $"the condition of {name}", b, "when");
-            Cell(o, $"the angle of {name}", b, "angle");
+            foreach (var key in PartBodies.BodyNumbers) Cell(o, $"the {key} of {name}", b, key);
+            if (b["path"] is JsonObject path)
+            {
+                foreach (var p in (path["points"] as JsonArray ?? []).OfType<JsonArray>()) Cell(o, $"the path of {name}", p);
+                Cell(o, $"the path of {name}", path, "radius");
+            }
+            foreach (var p in (b["cage"]?["points"] as JsonArray ?? []).OfType<JsonArray>()) Cell(o, $"the cage of {name}", p);
+            foreach (var s in (b["stretch"] as JsonArray ?? []).OfType<JsonObject>()) Cell(o, $"the size of {name}", s, "by");
             Cell(o, $"the offset of {name}", b["offset"] as JsonArray);
         }
         var k = 0;

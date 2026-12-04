@@ -80,14 +80,32 @@ public static class Solids
         return mesh.Build();
     }
 
+    /// <summary>In how many steps a section turns: none more than 5°.</summary>
+    internal static int TwistSteps(double degrees) => Math.Clamp((int)Math.Ceiling(Math.Abs(degrees) / 5 - 1e-9), 1, 720);
+
+    /// <summary>In how many pieces a turning section's sides are laid, so the warped face between two is smooth: its slope changes by no more than 4° along one.</summary>
+    internal static int[] TwistPieces(IReadOnlyList<double> sides, double degrees, double length) =>
+        [.. sides.Select(s => Math.Clamp((int)Math.Ceiling(s * Math.Abs(degrees) * Math.PI / 180 / Math.Max(length, 1e-9) / 0.07 - 1e-9), 1, 48))];
+
+    static List<Vec3> InPieces(IReadOnlyList<Vec3> ring, int[] pieces) =>
+        [.. ring.SelectMany((p, i) => Enumerable.Range(0, pieces[i]).Select(k => p + (ring[(i + 1) % ring.Count] - p) * ((double)k / pieces[i])))];
+
+    static double[] Sides(IReadOnlyList<Vec3> ring) => [.. ring.Select((p, i) => (ring[(i + 1) % ring.Count] - p).Length)];
+
     /// <summary>
     /// Follow Me (docs/plan-studio-sketch.md, stage C, decision 376): a face's outline (and holes) in the model swept along a
     /// path where it stands, SketchUp's way: the profile is not moved onto the path; each corner of the path is a mitre
     /// the rings are carried to along the segment before it. A closed path makes a ring (the profile carried to the mitre
     /// at the path's first corner first).
     /// </summary>
-    public static SweepResult FollowMe(IReadOnlyList<Vec3> outer, IReadOnlyList<IReadOnlyList<Vec3>> holes, IReadOnlyList<Vec3> path)
+    /// <remarks>
+    /// <paramref name="shape"/> (a part's sweep, decision 1104): turned about the path and grown by its end, and raised along
+    /// <paramref name="up"/>, upright all the way (a circle raised is a helix, round <see cref="SweepShape.Turns"/> times).
+    /// </remarks>
+    public static SweepResult FollowMe(IReadOnlyList<Vec3> outer, IReadOnlyList<IReadOnlyList<Vec3>> holes, IReadOnlyList<Vec3> path, SweepShape? shape = null, Vec3 up = default)
     {
+        shape ??= SweepShape.Plain;
+        var rises = Math.Abs(shape.Rise) > 1e-9;
         if (outer.Count < 3) return new(null, "The profile needs three points at least.");
         var pts = new List<Vec3>();
         foreach (var p in path) if (pts.Count == 0 || (p - pts[^1]).Length > 1e-9) pts.Add(p);
@@ -103,8 +121,42 @@ public static class Solids
             pts = [.. pts.Skip(k0), .. pts.Take(k0)];
             var fwd = Math.Abs(Vec3.Dot((pts[1] - pts[0]).Normalized(), fn));
             var back = Math.Abs(Vec3.Dot((pts[^1] - pts[0]).Normalized(), fn));
-            if (back > fwd + 1e-9) pts = [pts[0], .. pts.Skip(1).Reverse()];
+            // A path that rises leaves the face slanting: its way round stays as drawn.
+            if (!rises && back > fwd + 1e-9) pts = [pts[0], .. pts.Skip(1).Reverse()];
+            if (rises)
+            {
+                var once = pts;
+                var steps = Math.Max(2, (int)Math.Round(Math.Max(shape.Turns, 0.01) * once.Count));
+                pts = [.. Enumerable.Range(0, steps + 1).Select(k => once[k % once.Count])];
+                closed = false;
+            }
         }
+        if (closed && (Math.Abs(shape.Twist % 360) > 1e-9 || Math.Abs(shape.ScaleEnd - 1) > 1e-9))
+            return new(null, "A ring meets itself again: its section may twist by whole turns only, and keeps its size.");
+        if (!(shape.ScaleEnd > 1e-6)) return new(null, "The section's size at the end is more than 0.");
+        if (shape.Twist != 0 || shape.ScaleEnd != 1)
+        {
+            var want = Math.Max(TwistSteps(shape.Twist), (int)Math.Ceiling(Math.Abs(shape.ScaleEnd - 1) / 0.05));
+            var count = closed ? pts.Count : pts.Count - 1;
+            var total = Enumerable.Range(0, count).Sum(k => (pts[(k + 1) % pts.Count] - pts[k]).Length);
+            if (shape.Twist != 0)
+            {
+                List<Vec3> Fine(IReadOnlyList<Vec3> r) => InPieces(r, TwistPieces(Sides(r), shape.Twist, total));
+                (outer, holes) = (Fine(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)Fine(h))]);
+            }
+            var fine = new List<Vec3>();
+            for (var i = 0; i < count; i++)
+            {
+                var (a, b) = (pts[i], pts[(i + 1) % pts.Count]);
+                var k = Math.Max(1, (int)Math.Ceiling((b - a).Length * want / total - 1e-9));
+                for (var j = 0; j < k; j++) fine.Add(a + (b - a) * ((double)j / k));
+            }
+            if (!closed) fine.Add(pts[^1]);
+            pts = fine;
+        }
+        var along = new double[pts.Count + 1];
+        for (var i = 1; i <= pts.Count; i++) along[i] = along[i - 1] + (i < pts.Count || closed ? (pts[i % pts.Count] - pts[i - 1]).Length : 0);
+        if (rises) pts = [.. pts.Select((p, i) => p + up.Normalized() * (shape.Rise * along[i] / along[^1]))];
         var n = pts.Count;
         var segs = closed ? n : n - 1;
         var dirs = Enumerable.Range(0, segs).Select(k => (pts[(k + 1) % n] - pts[k]).Normalized()).ToList();
@@ -120,13 +172,38 @@ public static class Solids
         var first = new List<List<Vec3>> { Turned(outer, false) };
         first.AddRange(holes.Select(h => Turned(h, true)));
         if (Math.Abs(Vec3.Dot(VecMath.NewellNormal(first[0]).Normalized(), dirs[0])) < 1e-3) return new(null, "The path runs along the face: start it across the face (an edge leaving it).");
+        // A raised path's section stays upright: what carrying it round the bends would roll it by, taken back.
+        var roll = new double[segs];
+        if (rises)
+        {
+            Vec3 Upright(Vec3 d) => (up - d * Vec3.Dot(up, d)).Normalized();
+            var w = Upright(dirs[0]);
+            for (var k = 1; k < segs; k++)
+            {
+                var axis = Vec3.Cross(dirs[k - 1], dirs[k]);
+                if (axis.Length > 1e-12) w = Features.Turn(w, Vec3.Zero, axis.Normalized(), Math.Atan2(axis.Length, Vec3.Dot(dirs[k - 1], dirs[k])));
+                var to = Upright(dirs[k]);
+                var a = Math.Atan2(Vec3.Dot(Vec3.Cross(w, to), dirs[k]), Vec3.Dot(w, to));
+                roll[k] = roll[k - 1] + Math.IEEERemainder(a - roll[k - 1], 2 * Math.PI);
+            }
+        }
         var stations = new List<List<IReadOnlyList<Vec3>>>();
         var cur = closed ? first.Select(r => Carry(r, dirs[0], pts[0], Mitre(0))).ToList() : first;
         stations.Add(cur.Select(r => (IReadOnlyList<Vec3>)r).ToList());
         for (var k = 1; k < n; k++)
         {
-            cur = cur.Select(r => Carry(r, dirs[k - 1], pts[k], Mitre(k))).ToList();
-            stations.Add(cur.Select(r => (IReadOnlyList<Vec3>)r).ToList());
+            var f = along[k] / along[^1];
+            var (d, at) = (dirs[k - 1], pts[k]);
+            var turn = shape.Twist * f * Math.PI / 180 + (roll[k - 1] + roll[Math.Min(k, segs - 1)]) / 2;
+            var size = 1 + (shape.ScaleEnd - 1) * f;
+            List<Vec3> Changed(List<Vec3> r) => turn == 0 && size == 1 ? r : [.. r.Select(q =>
+            {
+                var v = q - at;
+                var on = d * Vec3.Dot(v, d);
+                return Features.Turn(at + on + (v - on) * size, at, d, turn);
+            })];
+            stations.Add(cur.Select(r => (IReadOnlyList<Vec3>)Carry(Changed(r), d, at, Mitre(k))).ToList());
+            cur = cur.Select(r => Carry(r, d, at, Mitre(k))).ToList();
         }
         var solid = Loft(stations, closed, dirs[0], dirs[^1]);
         return new(solid, solid == null ? "The solid could not be built along the path." : null);
@@ -618,6 +695,29 @@ public static class Solids
         }
         var solid = Loft([Station(o0, h0, Vec3.Zero), Station(o1, h1, d)], false, dir, dir);
         return new(solid, solid == null ? "The tapered solid could not be built." : null);
+    }
+
+    /// <summary>
+    /// An extrusion whose section changes as it goes (a part's, decision 1104): at the depth s its outline is <paramref name="section"/>(ring, hole, s),
+    /// corner by corner, from <paramref name="s0"/> to <paramref name="s1"/>, turning by <paramref name="twist"/> degrees.
+    /// </summary>
+    public static Solid? ExtrudeChanging(IReadOnlyList<Vec2> outer, IReadOnlyList<IReadOnlyList<Vec2>> holes, Func<Vec2, double, Vec3> world, Vec3 normal,
+        double s0, double s1, double twist, Func<IReadOnlyList<Vec2>, bool, double, IReadOnlyList<Vec2>> section)
+    {
+        var dir = normal * Math.Sign(s1 - s0);
+        var steps = TwistSteps(twist);
+        int[] Pieces(IReadOnlyList<Vec2> r) => TwistPieces([.. r.Select((p, i) => (r[(i + 1) % r.Count] - p).Length)], twist, Math.Abs(s1 - s0));
+        var pieces = holes.Prepend(outer).Select(Pieces).ToList();
+        var stations = new List<List<IReadOnlyList<Vec3>>>();
+        for (var k = 0; k <= steps; k++)
+        {
+            var s = s0 + (s1 - s0) * k / steps;
+            List<Vec3> At(IReadOnlyList<Vec2> r, bool hole, int i) => InPieces([.. section(r, hole, s).Select(p => world(p, s))], pieces[i]);
+            var rings = new List<IReadOnlyList<Vec3>> { Orient(At(outer, false, 0), dir, false) };
+            rings.AddRange(holes.Select((h, i) => Orient(At(h, true, i + 1), dir, true)));
+            stations.Add(rings);
+        }
+        return Loft(stations, false, dir, dir);
     }
 
     /// <summary>

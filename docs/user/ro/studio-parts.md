@@ -46,6 +46,70 @@ O placă cu o fantă și o gaură, a cărei lungime de fantă este un parametru.
 
 8. **Finisaj.** Apasă **Termină piesa** (sau Tab, sau Esc). Piesa e în Bibliotecă, gata de plasat.
 
+## Forme speciale
+
+O piesă nu e doar cutii și extrudări. O schiță poate avea o curbă liberă, o extrudare se poate strânge sau răsuci, o măturare poate urca ca mâna curentă a unei scări, iar un corp poate fi modelat cu mâna ca lutul. Toate urmează în continuare parametrii piesei.
+
+### Un contur liber cu Spline
+
+Un blat de masă în formă de rinichi, gros de 40 mm, cu una dintre cote făcută parametru.
+
+1. În Editorul de piese apasă **Schiță**, alege planul și apasă **+ Schiță**. În bara schiței alege **Spline** (sau **Desen → Spline**, sau scrie `SPL`).
+2. Dă clic pe punctele prin care trebuie să treacă curba, unul după altul. Curba e netedă prin fiecare punct. <kbd>U</kbd> scoate ultimul punct, <kbd>C</kbd> închide curba într-un contur (de la trei puncte), <kbd>Enter</kbd> o lasă deschisă.
+3. Alege unealta de cotare, alege două dintre punctele ei și scrie `Span = 730`: piesa are un parametru **Span**, iar cota ține. Trage apoi un punct: curba îl urmează, iar cota rămâne.
+
+   ![Un spline închis în schița unei piese, două dintre punctele lui cotate ca Span](shots/parts-shapes-spline.webp)
+
+4. Termină schița și **Extrudează**-o. Un spline închis e un contur ca oricare altul, deci poate avea găuri în interior.
+
+   ![Spline-ul extrudat 40 mm: un blat de masă](shots/parts-shapes-spline-body.webp)
+
+Punctele unui spline primesc constrângeri și cote; curba dintre ele nu. **Elipsa** e în aceeași bară: centrul ei și capetele celor două semiaxe primesc constrângeri, iar semiaxele primesc cote.
+
+### Înclinare și răsucire
+
+O coloană pătrată care se răsucește cu 90 de grade pe înălțime și se subțiază ușor spre vârf.
+
+1. Desenează pătratul într-o schiță și apasă **Extrudare**.
+2. Scrie adâncimea, deschide **Mai multe** și completează **Înclinare a laturilor (°)** și **Răsucire (°)**. Înclinarea strânge laturile cu acel unghi (un unghi negativ le desface). Răsucirea întoarce secțiunea cu acel unghi până la capătul îndepărtat, în jurul mijlocului ei. Amândouă primesc o valoare sau o formulă, ca `=A`.
+
+   ![Extrudare cu înclinare și răsucire sub Mai multe](shots/parts-shapes-twist-form.webp)
+
+3. Apasă **Adaugă**.
+
+   ![Coloana răsucită](shots/parts-shapes-twist.webp)
+
+### O mână curentă în spirală
+
+Un cerc care urcă, cu o țeavă rotundă de-a lungul lui.
+
+1. Schițează un cerc pe planul de sus pentru traseu și o altă schiță pe planul frontal, cu un cerc mic acolo unde începe traseul (secțiunea țevii).
+2. Apasă **Măturare**, alege cercul mic ca **Schiță** și pe cel mare ca **Schița traseului**.
+3. Sub **Mai multe** scrie **Diferența de nivel** `=H` (cât urcă traseul) și **Spire** `3`. Un cerc care urcă e o spirală. **Răsucire** întoarce secțiunea pe traseu, iar **Dimensiunea la capăt** o face mai mare sau mai mică spre capăt. **Traseu: Puncte în spațiu** primește un traseu dat prin puncte, în loc de o schiță.
+
+   ![Măturare cu urcare și spire sub Mai multe](shots/parts-shapes-spiral-form.webp)
+
+   ![Piesa plasată în model: o mână curentă în spirală](shots/parts-shapes-spiral.webp)
+
+### Un corp liber
+
+Un scaun care rămâne atât de lat și de adânc cât spune piesa, adâncit la mijloc.
+
+1. Apasă **Formă liberă**. **Pornește de la** o **Cutie** (sau un **Cilindru**, un **Plan** cu grosime sau **Un solid al modelului**). Dimensiunile pornesc ca `=W`, `=D` și `=H`: corpul urmează lățimea, adâncimea și înălțimea piesei. Aici înălțimea e `=H / 6`.
+
+   ![Formularul Formă liberă](shots/parts-shapes-free-form.webp)
+
+2. Apasă **Adaugă și modelează**. Cușca se deschide peste corp, ca la un solid SubD (pagina Studio descrie uneltele cuștii). Alege un punct.
+3. În **X**, **Y** și **Z** din bară scrie o lungime sau o formulă a parametrilor: `=H / 12` în **Z** coboară mijlocul feței de sus la a douăsprezecea parte din înălțime, oricât de mare e piesa. O coordonată ținută de o formulă o spune și nu se mută prin tragere. **Simetria** modelează o jumătate și cealaltă o urmează; **Nivelul** spune cât de neted e corpul; **Grosimea** dă un corp unei suprafețe deschise.
+
+   ![Cușca unui scaun, punctul de sus ținut de =H / 12](shots/parts-shapes-free-cage.webp)
+
+4. Apasă **Gata**. Schimbă **Lățime** în Parametri, sau lățimea unui obiect plasat: toată forma se întinde, iar punctul ținut rămâne la formula lui. **Editează forma**, sub corp în navigator, revine la cușcă.
+
+   ![Același scaun plasat de două ori, unul lat de 1,6 m](shots/parts-shapes-free-wide.webp)
+
+Butonul **Fă o piesă** din fișa unui solid SubD (pagina Studio) face același lucru dintr-un corp pe care l-ai modelat deja în model.
+
 ## Editorul de piese
 
 Selectează în 3D un solid Studio sau o piesă plasată și fă una dintre acestea: apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editorul de piese** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** și **Deschide în editorul de piese** din Bibliotecă îl deschid și ele, fără niciun obiect ales.
@@ -144,7 +208,7 @@ Apasă o schiță a piesei în navigator. Schița se deschide pe **aceeași plan
 
 ![Schița unei piese pe planșeta de schiță: camera drept spre plan, formele, glifele și bara](shots/studio-part-sketch.webp)
 
-- **Desenezi și modifici** cu comenzile din Desen, din bară, din fila Desen sau scrise în linia de comandă: **Linie**, **Polilinie**, **Dreptunghi**, **Cerc**, **Arc**, **Paralelă**, **Taie**, **Prelungește**, **Racordare**, **Teșire**, **Șterge**, plus Mută, Copiază, Rotește, Oglindește. Atragerile, urmărirea și lungimile scrise merg ca pe un plan. Un punct pus pe unul existent rămâne **coincident** cu el (ține Ctrl la clic ca să-l pui liber), laturile unui dreptunghi rămân orizontale și verticale. Fiecare comandă e un pas de anulare. Schița unei piese ia linii, polilinii, cercuri și arce: o elipsă, o hașură, un text sau o linie ajutătoare e refuzată la terminare.
+- **Desenezi și modifici** cu comenzile din Desen, din bară, din fila Desen sau scrise în linia de comandă: **Linie**, **Polilinie**, **Spline**, **Dreptunghi**, **Cerc**, **Arc**, **Elipsă**, **Paralelă**, **Taie**, **Prelungește**, **Racordare**, **Teșire**, **Șterge**, plus Mută, Copiază, Rotește, Oglindește. Atragerile, urmărirea și lungimile scrise merg ca pe un plan. Un punct pus pe unul existent rămâne **coincident** cu el (ține Ctrl la clic ca să-l pui liber), laturile unui dreptunghi rămân orizontale și verticale. Fiecare comandă e un pas de anulare. Schița unei piese ia linii, polilinii, spline-uri, cercuri, arce și elipse: o hașură, un text sau o linie ajutătoare e refuzată la terminare.
 - **Muți un punct** selectând o formă și trăgând de mânerul ei: motorul rezolvă constrângerile când îi dai drumul.
 - **Constrângeri**: aceleași unelte ca în schița unui plan (Coincident, Orizontal, Egal, Fixează… și cotele). Dublu clic pe o cotă îi schimbă valoarea, sau scrii `=` și o formulă a parametrilor piesei, ori `Nume = valoare` ca să faci un parametru (`=W - 2*L`). Vezi [Constrângerile schiței](sketch-constraints.md).
 - **Deschide în 2D** arată aceeași schiță plat, pe vederea proprie a planului ei; **Înapoi la 3D** te întoarce.

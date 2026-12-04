@@ -23,6 +23,13 @@ export interface Cage {
   thickness: number;
   side: 'out' | 'in' | 'centre';
   problem: string | null;
+  /** A part's body (`{id: the placed part, body}`): its name; each point as stored (a number or a formula as text) and in the body's frame; the smooth shape's size; the stretch; the thickness's formula. */
+  body?: string;
+  cells?: (number | string)[][];
+  local?: number[][];
+  size?: number[] | null;
+  stretch?: ({ by: string; from: number } | null)[] | null;
+  thicknessFormula?: string;
 }
 
 /** What the pick filter picks. */
@@ -258,3 +265,36 @@ export const thicknessArgs = (m: number): Record<string, unknown> => ({ thicknes
 
 /** `studio.subdSet` for the symmetry chosen: none clears it. */
 export const symmetryArgs = (v: 'none' | 'x' | 'y' | 'z'): Record<string, unknown> => ({ symmetry: v === 'none' ? null : v });
+
+/** What the X, Y or Z field shows of the picked points of a part's cage: their common value, or `=formula` when one formula holds them all, else nothing. */
+export interface PointField { text: string; formula: boolean; mixed: boolean }
+
+export function pointField(cage: Pick<Cage, 'cells' | 'local'>, points: readonly number[], axis: 0 | 1 | 2, length: (m: number) => string): PointField {
+  const cells = points.map((i) => cage.cells?.[i]?.[axis]);
+  if (!cells.length || cells.some((c) => c == null)) return { text: '', formula: false, mixed: false };
+  const formulas = cells.filter((c) => typeof c === 'string') as string[];
+  if (formulas.length) return formulas.length === cells.length && formulas.every((f) => f === formulas[0]) ? { text: `=${formulas[0]}`, formula: true, mixed: false } : { text: '', formula: formulas.length > 0, mixed: true };
+  const v = points.map((i) => cage.local?.[i]?.[axis]).filter((x): x is number => typeof x === 'number');
+  if (!v.length) return { text: '', formula: false, mixed: false };
+  return v.every((x) => Math.abs(x - v[0]!) < 1e-6) ? { text: length(v[0]!), formula: false, mixed: false } : { text: '', formula: false, mixed: true };
+}
+
+/** `studio.partSubDPoints` for a coordinate typed: a number, `=formula` (as the formula), or empty to let go of a formula; null when nothing changes. */
+export function pointArgs(id: string, body: string, points: readonly number[], axis: 0 | 1 | 2, text: string, was: PointField, length: (t: string) => number | null): Record<string, unknown> | null {
+  const t = text.trim();
+  if (!points.length || t === was.text.trim()) return null;
+  const key = (['x', 'y', 'z'] as const)[axis];
+  if (!t) return was.formula ? { id, body, vertices: [...points], [key]: null } : null;
+  if (t.startsWith('=')) return t.slice(1).trim() ? { id, body, vertices: [...points], [key]: t.slice(1).trim() } : null;
+  const n = length(t);
+  return n != null && Number.isFinite(n) ? { id, body, vertices: [...points], [key]: n } : null;
+}
+
+/** `studio.subdSet`'s thickness for a part's body: a length or `=formula`; empty or 0 takes it off. Null when it cannot be read. */
+export function partThicknessArgs(text: string, length: (t: string) => number | null): Record<string, unknown> | null {
+  const t = text.trim();
+  if (!t) return { thickness: null };
+  if (t.startsWith('=')) return t.length > 1 ? { thickness: t.slice(1).trim() } : null;
+  const n = length(t);
+  return n == null || !Number.isFinite(n) ? null : thicknessArgs(n);
+}

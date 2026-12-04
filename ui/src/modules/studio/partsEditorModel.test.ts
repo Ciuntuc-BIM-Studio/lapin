@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addBodyArgs, angleInput, axisChoices, blankBodyForm, bodyProblem, browserOf, fieldInput, formFromBody, freeSizeName, normalOffset, offsetArg, ownSketches, partOriginZ,
+  addBodyArgs, allFree, angleInput, axisChoices, blankBodyForm, blankFreeForm, bodyProblem, browserOf, fieldInput, formFromBody, freeArgs, freeBodies, freeEditOf, freeSizeArgs, freeSizeName, freeSizeText, freeSizes, freeUpdateArgs, moreHolds, plainInput, normalOffset, offsetArg, ownSketches, partOriginZ,
   partStepRows, pushPullFeature, renameDecision, sizeMatrix, sizeValue, sketchAfterConstrain, sketchRemovable, stepCall, stepFields, stepSet, updateBodyArgs, type BodyForm,
 } from './partsEditorModel';
 import { paramEditable, type PartTree, type TreeSketch } from './partTreeModel';
@@ -272,5 +272,120 @@ describe('sizes', () => {
     expect(sizeValue('2,6', 'integer', mm)).toBe(3);
     expect(sizeValue('yes', 'bool', mm)).toBe(1);
     expect(sizeValue('x', 'number', mm)).toBe('bad');
+  });
+});
+
+describe('the special shapes of a body', () => {
+  const sketches = [sk('s1'), sk('s2'), sk('s3')];
+  const form = (op: BodyForm['op'], over: Partial<BodyForm> = {}): BodyForm => ({ ...blankBodyForm(op, sketches), ...over });
+
+  it('sends a taper and a twist for an extrusion only when typed', () => {
+    expect(addBodyArgs('p', form('extrude', { depth: '1', taper: '5', twist: '=A' }), sketches, mm)).toMatchObject({ args: { op: 'extrude', depth: 1 / 1000, taper: 5, twist: 'A' } });
+    const plain = addBodyArgs('p', form('extrude', { depth: '1' }), sketches, mm);
+    expect('args' in plain && ['taper', 'twist'].some((k) => k in plain.args)).toBe(false);
+    expect(bodyProblem(form('extrude', { depth: '1', taper: 'x' }), sketches, mm)).toMatch(/degrees/);
+  });
+
+  it('sweeps through points in space, values or formulas, corners rounded or one smooth curve', () => {
+    const points = [['0', '0', '0'], ['0', '0', '=H'], ['=W', '0', '=H']];
+    expect(addBodyArgs('p', form('sweep', { pathKind: 'points', points, radius: '100' }), sketches, mm)).toMatchObject({
+      args: { op: 'sweep', path: { points: [[0, 0, 0], [0, 0, 'H'], ['W', 0, 'H']], radius: 0.1 } },
+    });
+    const smooth = addBodyArgs('p', form('sweep', { pathKind: 'points', points, radius: '100', pathSmooth: true }), sketches, mm);
+    expect(smooth).toMatchObject({ args: { path: { smooth: true } } });
+    expect('args' in smooth && 'radius' in (smooth.args.path as object)).toBe(false);
+    expect(bodyProblem(form('sweep', { pathKind: 'points', points: [['0', '0', '0']] }), sketches, mm)).toMatch(/two points/);
+    expect(bodyProblem(form('sweep', { pathKind: 'points', points: [['0', '0', '0'], ['0', '', '1']] }), sketches, mm)).toMatch(/X, Y and Z/);
+  });
+
+  it('carries a sketch path on through other sketches', () => {
+    expect(addBodyArgs('p', form('sweep', { pathSketch: 's2', pathMore: ['s3'] }), sketches, mm)).toMatchObject({ args: { path: { sketch: 's2', more: ['s3'] } } });
+  });
+
+  it('sends the sweep\'s twist, end size, rise and turns, a spiral being a circle that rises', () => {
+    const r = addBodyArgs('p', form('sweep', { pathSketch: 's2', twist: '90', scaleEnd: '0,5', rise: '=H', turns: '3' }), sketches, mm);
+    expect(r).toMatchObject({ args: { twist: 90, scaleEnd: 0.5, rise: 'H', turns: 3 } });
+    expect(plainInput('=K')).toBe('K');
+    expect(plainInput('x')).toBeNull();
+    expect(bodyProblem(form('sweep', { pathSketch: 's2', turns: 'abc' }), sketches, mm)).toMatch(/turns/);
+  });
+
+  it('lofts smoothly', () => {
+    expect(addBodyArgs('p', form('loft', { profiles: ['s2', 's3'], smooth: true }), sketches, mm)).toMatchObject({ args: { smooth: true } });
+    const straight = addBodyArgs('p', form('loft', { profiles: ['s2'] }), sketches, mm);
+    expect('args' in straight && 'smooth' in straight.args).toBe(false);
+  });
+
+  it('opens "More" by itself when a body has any of it', () => {
+    expect(moreHolds(form('extrude'))).toBe(false);
+    expect(moreHolds(form('extrude', { taper: '5' }))).toBe(true);
+    expect(moreHolds(form('sweep', { turns: '2' }))).toBe(true);
+    expect(moreHolds(form('loft', { smooth: true }))).toBe(false);
+  });
+
+  it('reads a body with these fields back, sends only what changed and null for what was cleared', () => {
+    const body = { name: 'Rail', op: 'sweep' as const, path: { sketch: 's2', more: ['s3'] }, twist: 90, rise: 'H', turns: 3, holes: 'auto' };
+    const f = formFromBody(body, 's1', m);
+    expect(f).toMatchObject({ pathKind: 'sketch', pathMore: ['s3'], twist: '90', rise: '=H', turns: '3' });
+    expect(updateBodyArgs('p', body, f, mm)).toBeNull();
+    expect(updateBodyArgs('p', body, { ...f, twist: '', turns: '=N' }, mm)).toEqual({ args: { partId: 'p', name: 'Rail', twist: null, turns: 'N' } });
+    const space = { name: 'Rail', op: 'sweep' as const, path: { points: [[0, 0, 0], [0, 0, 'H']], smooth: true }, holes: 'auto' };
+    const g = formFromBody(space, 's1', m);
+    expect(g).toMatchObject({ pathKind: 'points', pathSmooth: true, points: [['0 mm', '0 mm', '0 mm'], ['0 mm', '0 mm', '=H']] });
+    expect(updateBodyArgs('p', space, g, mm)).toBeNull();
+    expect(updateBodyArgs('p', space, { ...g, pathSmooth: false, radius: '50' }, mm)).toMatchObject({ args: { path: { points: [[0, 0, 0], [0, 0, 'H']], radius: 0.05 } } });
+  });
+});
+
+describe('free-form bodies', () => {
+  const params = [{ key: 'W', kind: 'length' as const }, { key: 'D', kind: 'number' as const }, { key: 'H', kind: 'length' as const }];
+
+  it('follows the parameters W, H of a length, and not the others', () => {
+    expect(blankFreeForm(params, [])).toMatchObject({ start: 'box', width: '=W', depth: '', height: '=H' });
+    expect(freeSizes('plane', params).height).toBe('');
+    expect(freeSizes('solid', params)).toEqual({ width: '', depth: '', height: '' });
+  });
+
+  it('sends the start, the sizes as numbers or formulas, and how it joins', () => {
+    const f = { ...blankFreeForm(params, []), depth: '300', mode: 'cut' as const, of: 'Base', material: ' Oak ' };
+    expect(freeArgs('p', f, mm)).toEqual({ args: { partId: 'p', shape: 'box', width: 'W', depth: 0.3, height: 'H', mode: 'cut', of: 'Base', material: 'Oak' } });
+    expect(freeArgs('p', { ...f, start: 'plane', thickness: '20', mode: 'new' }, mm)).toMatchObject({ args: { shape: 'plane', thickness: 0.02 } });
+    expect('args' in freeArgs('p', { ...f, start: 'plane', mode: 'new' }, mm)! && 'height' in (freeArgs('p', { ...f, start: 'plane', mode: 'new' }, mm) as { args: object }).args).toBe(false);
+  });
+
+  it('starts from a SubD solid of the model, or asks for one', () => {
+    const f = { ...blankFreeForm(params, [{ id: 'solid1' }]), ...freeSizes('solid', params), start: 'solid' as const };
+    expect(freeArgs('p', f, mm)).toEqual({ args: { partId: 'p', sourceId: 'solid1', mode: 'new' } });
+    expect(freeArgs('p', { ...f, sourceId: '' }, mm)).toHaveProperty('problem');
+  });
+
+  it('knows the free-form bodies of a tree', () => {
+    const t = tree({ steps: [{ index: 0, kind: 'extrude', label: 'Base', sketch: 's1', body: { name: 'Base', op: 'extrude' } }, { index: 1, kind: 'subd', label: 'Blob', body: { name: 'Blob', op: 'subd' } }] });
+    expect(freeBodies(t)).toEqual(['Blob']);
+    expect(allFree(t)).toBe(false);
+    expect(allFree(tree({ steps: [t.steps[1]!] }))).toBe(true);
+    expect(allFree(tree())).toBe(false);
+  });
+
+  it('shows a size as the formula it follows, else as it is now', () => {
+    expect(freeSizeText([1, 2, 3], [{ by: 'W' }, null, null], 0, m)).toBe('=W');
+    expect(freeSizeText([1, 2, 3], [{ by: 'W' }, null, null], 1, m)).toBe('2000 mm');
+  });
+
+  it('sends the sizes that changed: a value, a formula, null to let go of one', () => {
+    expect(freeSizeArgs('p', 'B', ['=W', '2000 mm', '3000 mm'], ['=W', '2000 mm', '3000 mm'], mm)).toBeNull();
+    expect(freeSizeArgs('p', 'B', ['=W', '2000 mm', '3000 mm'], ['', '=D', '4000'], mm)).toEqual({ args: { id: 'p', body: 'B', width: null, depth: 'D', height: 4 } });
+    expect(freeSizeArgs('p', 'B', ['1 m', '1 m', '1 m'], ['', '1 m', '1 m'], mm)).toBeNull();
+    expect(freeSizeArgs('p', 'B', ['1 m', '1 m', '1 m'], ['0', '1 m', '1 m'], mm)).toHaveProperty('problem');
+  });
+
+  it('sends a body\'s own fields that changed', () => {
+    const body = { name: 'Blob', op: 'subd' as const, mode: 'new' as const, thickness: 0.02, offset: [0, 0, 0.1] };
+    const was = freeEditOf(body, 'Blob', m);
+    expect(freeUpdateArgs('p', body, was, { ...was }, mm)).toBeNull();
+    expect(freeUpdateArgs('p', body, was, { ...was, thickness: '=T', mode: 'join', offset: ['0 mm', '0 mm', '=H'] }, mm)).toEqual({
+      args: { partId: 'p', name: 'Blob', mode: 'join', of: null, thickness: 'T', offset: [0, 0, 'H'] },
+    });
+    expect(freeUpdateArgs('p', body, was, { ...was, thickness: '' }, mm)).toMatchObject({ args: { thickness: null } });
   });
 });

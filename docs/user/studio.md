@@ -188,6 +188,8 @@ The SubD card lists the cage's points and faces and whether it is open or closed
 
 ![The card of a SubD solid](shots/studio-subd-properties.webp)
 
+**Make a part.** **Make a part** on the card turns the body into a part with the width, depth and height as its parameters and opens it in the Parts editor. A part can also hold a free-form body from the start: its **Free form** tool starts from a box, a cylinder, a plane or a SubD solid, follows the parameters (`=W`, `=D`, `=H`), and lets the cage's points be held by formulas. See [Parts](studio-parts.md#special-shapes).
+
 ## Meshes from other programs
 
 **File → Import → Import mesh (OBJ, STL, glTF, PLY, DAE)…** brings in a mesh as references you can see and snap to. An OBJ, STL or PLY file does not say its unit or which way is up, so Lapin asks. A reference moves, turns, mirrors and is copied as it is, like any element. To change its shape, select it and click **Make Studio solid**. It then takes push/pull, fillets, booleans and the other steps. The same tool works on walls, slabs and elements from IFC files.

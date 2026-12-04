@@ -201,3 +201,23 @@ describe('guide lines', () => {
     expect(arcTangent(P(0, 0), P(1, 0), P(0, 0))).toBeNull();
   });
 });
+
+describe('spline shape (decision 1104)', () => {
+  it('reads, writes, bounds and snaps at its points', async () => {
+    const { fromJson, toJson, bounds, keyPoints, prims } = await import('./shapes');
+    const o = { type: 'spline', pts: [[0, 0], [1, 1], [2, 0]] };
+    const s = fromJson(o)!;
+    expect(s.type).toBe('spline');
+    expect(toJson(s)).toEqual(o);
+    expect(fromJson({ type: 'spline', pts: [[0, 0], [1, 1]], closed: true })).toMatchObject({ closed: false });
+    expect(keyPoints(s).endpoints).toHaveLength(3);
+    expect(prims(s).length).toBeGreaterThan(2);
+    expect(bounds(s).max.y).toBeGreaterThanOrEqual(1);
+  });
+  it('an ellipse whose ratio passes 1 is a whole curve through its half axes', async () => {
+    const { ellipseAt, bounds } = await import('./shapes');
+    const e = { c: { x: 0, y: 0 }, m: { x: 1, y: 0 }, ratio: 2 };
+    expect(ellipseAt(e, Math.PI / 2).y).toBeCloseTo(2);
+    expect(bounds({ type: 'ellipse', ...e, start: 0, end: 0 }).max.y).toBeCloseTo(2, 1);
+  });
+});

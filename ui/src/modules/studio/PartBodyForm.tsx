@@ -5,13 +5,13 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { notify } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import { t as tr } from '../../i18n';
 import {
-  BODY_MODES, SOLID_OPS, addBodyArgs, axisChoices, blankBodyForm, bodyProblem, formFromBody, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type SolidOp,
+  BODY_MODES, NEW_PATH_POINTS, SOLID_OPS, addBodyArgs, axisChoices, blankBodyForm, bodyProblem, formFromBody, moreHolds, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type SolidOp,
 } from './partsEditorModel';
 import type { PartTree, TreeSketch } from './partTreeModel';
 
@@ -24,6 +24,35 @@ async function send(command: string, args: Record<string, unknown>): Promise<boo
 
 const sketchName = (s: TreeSketch): string => s.name ?? s.id;
 
+/** A number field of the form: a value or `=formula`. */
+function Num({ label, value, field, placeholder, hint, onChange }: { label: string; value: string; field: string; placeholder: string; hint?: string; onChange: (v: string) => void }) {
+  return (
+    <label title={hint ? tr(hint) : undefined}><span className="muted small">{label}</span>
+      <input value={value} data-field={field} aria-label={tr(label)} placeholder={placeholder} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+/** A sweep's path in space: rows of X, Y, Z (values or formulas of the parameters), the corners' radius, or one smooth curve. */
+function PathPoints({ form, set }: { form: BodyForm; set: (patch: Partial<BodyForm>) => void }) {
+  const row = (i: number, c: number, v: string) => set({ points: form.points.map((r, j) => (j === i ? r.map((x, k) => (k === c ? v : x)) : r)) });
+  return (
+    <div className="part-points" data-testid="part-path-points">
+      <div className="part-points-head muted small"><span>X</span><span>Y</span><span>Z</span><span /></div>
+      {form.points.map((r, i) => (
+        <div className="part-points-row" key={i} data-path-point={i}>
+          {['X', 'Y', 'Z'].map((a, c) => (
+            <input key={a} value={r[c] ?? ''} data-field={`path-point-${a.toLowerCase()}`} aria-label={`${tr('Point')} ${i + 1} ${a}`} placeholder="0, =W" data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => row(i, c, e.target.value)} />
+          ))}
+          <button type="button" className="icon mini" aria-label={tr('Remove the point')} title={tr('Remove the point')} disabled={form.points.length <= 2} onClick={() => set({ points: form.points.filter((_, j) => j !== i) })}><X size={11} /></button>
+        </div>
+      ))}
+      <div className="row"><button type="button" className="btn small" data-action="path-point-add" onClick={() => set({ points: [...form.points, [...(form.points[form.points.length - 1] ?? ['0', '0', '0'])]] })}><Plus size={12} />Add a point</button></div>
+      <label className="row part-check"><input type="checkbox" checked={form.pathSmooth} data-field="path-smooth" onChange={(e) => set({ pathSmooth: e.target.checked })} /><span>Smooth curve through the points</span></label>
+      {!form.pathSmooth && <Num label="Corner radius" value={form.radius} field="path-radius" placeholder="0, 100 mm, =R" hint="Round the corners of the path with this radius (empty: sharp corners)" onChange={(radius) => set({ radius })} />}
+    </div>
+  );
+}
 /** The fields of a body form. `edit` leaves out what an existing body cannot change (the tool, its sketch). */
 export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; form: BodyForm; set: (patch: Partial<BodyForm>) => void; edit: boolean; own?: string }) {
   const sketches = ownSketches(tree);
@@ -33,6 +62,24 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
   const materialNames = useMemo(() => [...materials.values()].filter((n) => n.type === 'IfcMaterial').map((n) => n.name), [materials]);
   const others = sketches.filter((s) => s.id !== form.sketchId);
   const pathSketch = sketches.find((s) => s.id === form.pathSketch);
+  const [moreOpen] = useState(() => moreHolds(form));
+  const further = sketches.filter((s) => s.id !== form.sketchId && s.id !== form.pathSketch);
+  const more = form.op === 'extrude' ? (
+    <details className="part-more" open={moreOpen} data-testid="part-more">
+      <summary>More</summary>
+      <Num label="Taper (°)" value={form.taper} field="body-taper" placeholder="0, 5, =A" hint="The sides lean in by this angle (out when negative)" onChange={(taper) => set({ taper })} />
+      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the far end, about its middle" onChange={(twist) => set({ twist })} />
+    </details>
+  ) : form.op === 'sweep' ? (
+    <details className="part-more" open={moreOpen} data-testid="part-more">
+      <summary>More</summary>
+      <Num label="Twist (°)" value={form.twist} field="body-twist" placeholder="0, 90, =A" hint="The section turns by this angle by the end of the path, about the path" onChange={(twist) => set({ twist })} />
+      <Num label="Size at the end" value={form.scaleEnd} field="body-scale-end" placeholder="1, 0.5, =K" hint="How many times bigger the section is at the end (1: the same)" onChange={(scaleEnd) => set({ scaleEnd })} />
+      <Num label="Rise" value={form.rise} field="body-rise" placeholder="0, 1 m, =H" hint="How far the path rises, square to its sketch" onChange={(rise) => set({ rise })} />
+      <Num label="Turns" value={form.turns} field="body-turns" placeholder="1, 3, =N" hint="A closed path goes round this many times" onChange={(turns) => set({ turns })} />
+      <p className="muted small">A circle that rises is a spiral: give it a Rise and the Turns.</p>
+    </details>
+  ) : null;
   return (
     <div className="part-form" data-testid="part-body-form" data-op={form.op}>
       {!edit && (
@@ -78,18 +125,36 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
       {form.op === 'sweep' && (
         <>
           <label><span className="muted small">Path</span>
-            <select value={form.pathSketch} data-field="body-path" aria-label={tr('Path')} onChange={(e) => set({ pathSketch: e.target.value, pathShape: '' })}>
-              <option value="">{tr('Pick a sketch')}</option>
-              {others.map((s) => <option key={s.id} value={s.id} data-no-i18n>{sketchName(s)}</option>)}
+            <select value={form.pathKind} data-field="body-path-kind" aria-label={tr('Path')} onChange={(e) => { const pathKind = e.target.value as BodyForm['pathKind']; set({ pathKind, ...(pathKind === 'points' && !form.points.length ? { points: NEW_PATH_POINTS.map((r) => [...r]) } : {}) }); }}>
+              <option value="sketch">{tr('A sketch')}</option><option value="points">{tr('Points in space')}</option>
             </select>
           </label>
-          {shapeIds(pathSketch).length > 1 && (
-            <label><span className="muted small">Path line</span>
-              <select value={form.pathShape} data-field="body-path-shape" aria-label={tr('Path line')} onChange={(e) => set({ pathShape: e.target.value })}>
-                <option value="">{tr('The whole sketch')}</option>
-                {shapeIds(pathSketch).map((id) => <option key={id} value={id} data-no-i18n>{id}</option>)}
-              </select>
-            </label>
+          {form.pathKind === 'points' ? <PathPoints form={form} set={set} /> : (
+            <>
+              <label><span className="muted small">Path sketch</span>
+                <select value={form.pathSketch} data-field="body-path" aria-label={tr('Path sketch')} onChange={(e) => set({ pathSketch: e.target.value, pathShape: '', pathMore: form.pathMore.filter((m) => m !== e.target.value) })}>
+                  <option value="">{tr('Pick a sketch')}</option>
+                  {others.map((s) => <option key={s.id} value={s.id} data-no-i18n>{sketchName(s)}</option>)}
+                </select>
+              </label>
+              {shapeIds(pathSketch).length > 1 && (
+                <label><span className="muted small">Path line</span>
+                  <select value={form.pathShape} data-field="body-path-shape" aria-label={tr('Path line')} onChange={(e) => set({ pathShape: e.target.value })}>
+                    <option value="">{tr('The whole sketch')}</option>
+                    {shapeIds(pathSketch).map((id) => <option key={id} value={id} data-no-i18n>{id}</option>)}
+                  </select>
+                </label>
+              )}
+              {form.pathSketch && further.length > 0 && (
+                <fieldset className="part-profiles" data-field="body-path-more">
+                  <legend className="muted small">Then along</legend>
+                  {further.map((s) => (
+                    <label key={s.id} className="row part-check"><input type="checkbox" checked={form.pathMore.includes(s.id)}
+                      onChange={(e) => set({ pathMore: e.target.checked ? [...form.pathMore, s.id] : form.pathMore.filter((p) => p !== s.id) })} /><span data-no-i18n>{sketchName(s)}</span></label>
+                  ))}
+                </fieldset>
+              )}
+            </>
           )}
         </>
       )}
@@ -103,6 +168,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
           ))}
         </fieldset>
       )}
+      {form.op === 'loft' && <label className="row part-check" title={tr('A smooth surface through three profiles or more, not straight between each two')}><input type="checkbox" checked={form.smooth} data-field="body-smooth" onChange={(e) => set({ smooth: e.target.checked })} /><span>Smooth</span></label>}
       <label className="row part-check" title={tr('Every closed outline inside the sketch\'s own is a hole, also one drawn later')}><input type="checkbox" checked={form.holes} data-field="body-holes" onChange={(e) => set({ holes: e.target.checked })} /><span>Holes from inner outlines</span></label>
       <label><span className="muted small">Material</span>
         <input value={form.material} list="part-materials" data-field="body-material" aria-label={tr('Material')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ material: e.target.value })} />
@@ -113,6 +179,7 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
           <input value={form.name} data-field="body-name" aria-label={tr('Name')} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => set({ name: e.target.value })} />
         </label>
       )}
+      {more}
     </div>
   );
 }

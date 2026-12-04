@@ -23,8 +23,10 @@ export interface SubDDrag { base: Vec3; at: Snapped3 | null; lock: Lock3; text: 
 export interface SubDAfter { by: Vec3; at: Vec3; text: string; version: number }
 
 export interface SubDEditState {
-  /** The SubD solid being edited; null: the mode is off. */
+  /** The SubD solid being edited; null: the mode is off. For a part's free-form body, the placed part. */
   id: string | null;
+  /** The part's body being shaped (the mode is then inside the Parts editor); null for a SubD solid. */
+  body: string | null;
   cage: Cage | null;
   mode: PickMode;
   picked: Picked;
@@ -39,18 +41,24 @@ export interface SubDEditState {
   turn: number;
 }
 
-const idle: SubDEditState = { id: null, cage: null, mode: 'vertex', picked: none('vertex'), hover: null, drag: null, after: null, extrude: 0.3, scale: 1, turn: 15 };
+const idle: SubDEditState = { id: null, body: null, cage: null, mode: 'vertex', picked: none('vertex'), hover: null, drag: null, after: null, extrude: 0.3, scale: 1, turn: 15 };
 export const useSubD = create<SubDEditState>(() => ({ ...idle }));
+
+/** A command's arguments with the part's body when the mode is on one (the same commands serve a SubD solid and a part's free-form body). */
+const withBody = (args: Record<string, unknown>): Record<string, unknown> => {
+  const { id, body } = useSubD.getState();
+  return body && args.id === id ? { ...args, body } : args;
+};
 
 /** The engine's refusal (a symmetry a face crosses, a crease on nothing…), shown. */
 const refused = (): void => { const e = useSession.getState().error; if (e) notify(e); };
 
 /** The cage of the solid being edited, asked again. A reply that comes after another solid was entered is dropped. */
 export async function refreshCage(): Promise<Cage | null> {
-  const id = useSubD.getState().id;
+  const { id, body } = useSubD.getState();
   if (!id) return null;
-  const cage = await query<Cage>('studio.subdCage', { id });
-  if (useSubD.getState().id !== id) return null;
+  const cage = await query<Cage>('studio.subdCage', { id, ...(body ? { body } : {}) });
+  if (useSubD.getState().id !== id || useSubD.getState().body !== body) return null;
   if (!cage) { leaveCage(); return null; }
   useSubD.setState({ cage });
   return cage;
@@ -67,6 +75,20 @@ export function enterCage(id?: string | null): boolean {
   return true;
 }
 
+/**
+ * Enters the mode on a free-form body of a part being edited (the placed part's id, the body's name): asks its cage first, so a body
+ * that is not free-form is refused. Leaving returns to the Parts editor, which stays on.
+ */
+export async function enterPartCage(id: string, body: string): Promise<boolean> {
+  const node = useSession.getState().nodes.get(id);
+  if (node?.props.operation !== 'part') { notify('Shape a part\'s cage on a placed part.'); return false; }
+  const cage = await query<Cage>('studio.subdCage', { id, body });
+  if (!cage) { notify(`„${body}” is not a free-form body.`); return false; }
+  useUi.setState({ view: '3d', selection: id, selected: [id], tool: null });
+  useSubD.setState({ ...idle, id, body, cage });
+  return true;
+}
+
 export function leaveCage(): void { useSubD.setState({ ...idle }); }
 export const editingCage = (): string | null => useSubD.getState().id;
 
@@ -80,7 +102,7 @@ export async function applyMove(by: Vec3): Promise<boolean> {
   const { id, picked } = useSubD.getState();
   const args = id ? moveArgs(id, picked, by) : null;
   if (!args) return false;
-  const r = await execute('studio.subdEdit', args);
+  const r = await execute('studio.subdEdit', withBody(args));
   if (r === null) refused();
   await refreshCage();
   return r !== null;
@@ -104,7 +126,7 @@ export async function applyTransform(t: Transform): Promise<boolean> {
   const { id, picked } = useSubD.getState();
   const args = id ? transformArgs(id, picked, t) : null;
   if (!args) return false;
-  const r = await execute('studio.subdEdit', args);
+  const r = await execute('studio.subdEdit', withBody(args));
   if (r === null) refused();
   await refreshCage();
   return r !== null;
@@ -116,7 +138,7 @@ export async function applyOp(op: Op): Promise<boolean> {
   const { id, picked, mode } = useSubD.getState();
   const args = id ? opArgs(id, picked, op) : null;
   if (!args) return false;
-  const r = await execute('studio.subdOp', args);
+  const r = await execute('studio.subdOp', withBody(args));
   if (r === null) refused();
   else useSubD.setState({ picked: none(mode), hover: null, drag: null });
   await refreshCage();
@@ -125,9 +147,17 @@ export async function applyOp(op: Op): Promise<boolean> {
 
 /** A setting of the solid (levels, thickness, side, symmetry): ONE subdSet. The engine's refusal is shown. Returns whether it was taken. */
 export async function applySet(id: string, args: Record<string, unknown>): Promise<boolean> {
-  const r = await execute('studio.subdSet', { id, ...args });
+  const r = await execute('studio.subdSet', withBody({ id, ...args }));
   if (r === null) refused();
   if (useSubD.getState().id === id) await refreshCage();
+  return r !== null;
+}
+
+/** The picked points' coordinates typed in a part's cage: ONE `studio.partSubDPoints` (a number, a formula, or null to let go of one). */
+export async function applyPoints(args: Record<string, unknown>): Promise<boolean> {
+  const r = await execute('studio.partSubDPoints', args);
+  if (r === null) refused();
+  await refreshCage();
   return r !== null;
 }
 

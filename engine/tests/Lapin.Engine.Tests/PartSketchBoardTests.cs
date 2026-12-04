@@ -147,11 +147,11 @@ public sealed class PartSketchBoardTests
         Assert.Null(f.Model.Get(view));
         Assert.True(JsonNode.DeepEquals(before, Sketch(f, part)));
 
-        // An ellipse: refused, the board left open.
+        // An elliptical arc (a whole ellipse is taken, decision 1104): refused, the board left open.
         view = Open(f, placed);
-        var ell = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = view, ["shape"] = new JsonObject { ["type"] = "ellipse", ["c"] = J(0.5, 0.5), ["m"] = J(0.3, 0), ["ratio"] = 0.5 } })!["ids"]![0]!;
+        var ell = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = view, ["shape"] = new JsonObject { ["type"] = "ellipse", ["c"] = J(0.5, 0.5), ["m"] = J(0.3, 0), ["ratio"] = 0.5, ["start"] = 0, ["end"] = 2 } })!["ids"]![0]!;
         var ex = Assert.Throws<CommandException>(() => f.Run("studio.finishPartSketch", new JsonObject { ["viewId"] = view }));
-        Assert.Contains("lines, polylines, circles and arcs", ex.Message);
+        Assert.Contains("whole ellipses", ex.Message);
         Assert.NotNull(f.Model.Get(view));
         f.Run("element.delete", new JsonObject { ["ids"] = J(ell) });
         // The body's outline deleted: the part refuses it, the board stays.

@@ -93,6 +93,8 @@ public static class ProfileBoards
                 case Arc a: open.Add(ArcPoints(a)); break;
                 case Ellipse { Whole: true } e: { var pts = e.Points(); pts.RemoveAt(pts.Count - 1); closed.Add(pts); break; }
                 case Ellipse e: open.Add(e.Points()); break;
+                case Spline { Closed: true } e: { var pts = e.Points(); pts.RemoveAt(pts.Count - 1); closed.Add(pts); break; }
+                case Spline e: open.Add(e.Points()); break;
             }
         bool Near(Vec2 p, Vec2 q) => (p - q).Length <= Tol;
         var ends = open.SelectMany(p => new[] { p[0], p[^1] }).ToList();
@@ -138,7 +140,7 @@ public static class ProfileBoards
     public static List<Vec2> WallTop(IReadOnlyList<Shape> shapes, double length)
     {
         foreach (var s in shapes)
-            if (s is Circle or Ellipse { Whole: true } or Polyline { Closed: true })
+            if (s is Circle or Ellipse { Whole: true } or Polyline { Closed: true } or Spline { Closed: true })
                 throw new CommandException("The top is one line from the wall's start to its end: a closed shape is not part of it. Erase it, or draw it open.");
         var (closed, open) = Paths(shapes);
         if (closed.Count > 0) throw new CommandException("The top is one line from the wall's start to its end: it closes on itself here. Leave its ends open.");

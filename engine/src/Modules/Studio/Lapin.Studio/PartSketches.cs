@@ -43,6 +43,9 @@ public static partial class PartSketches
     /// <summary>How many parameter sets a sketch keeps solved (a flex run asks many; the oldest go first).</summary>
     const int CacheSize = 256;
 
+    /// <summary>What a part's sketch may be drawn with.</summary>
+    const string Takes = "lines, polylines, splines, circles, arcs and whole ellipses";
+
     public static JsonArray SketchesOf(JsonObject def) => def["sketches"] as JsonArray ?? [];
 
     public static JsonObject? Find(JsonObject def, string? id) =>
@@ -97,7 +100,8 @@ public static partial class PartSketches
             var shapeIds = (so["shapes"] as JsonArray ?? []).OfType<JsonObject>().Select(s => ((string?)s["id"])?.Trim()).OfType<string>().ToList();
             foreach (var sx in so["shapes"] as JsonArray ?? [])
             {
-                var shape = Shape.From(sx) ?? throw new CommandException($"„{name}”: a shape is a line, a polyline, a circle or an arc.");
+                var shape = Shape.From(sx) ?? throw new CommandException($"„{name}”: a sketch takes {Takes}.");
+                if (shape is Ellipse { Whole: false }) throw new CommandException($"„{name}”: a sketch takes {Takes}.");
                 var shid = ((string?)sx!["id"])?.Trim() is { Length: > 0 } s0 ? s0 : Next(shapeIds.Concat(shapes.Select(s => s.Id)), "p");
                 if (!GoodId(shid)) throw new CommandException($"„{name}”: a shape's id is letters and digits („{shid}”).");
                 if (shapes.Any(s => s.Id == shid)) throw new CommandException($"„{name}”: the shape „{shid}” is there twice.");
@@ -478,7 +482,8 @@ public static partial class PartSketches
         var fresh = new List<string>();
         foreach (var sx in given)
         {
-            var shape = Shape.From(sx) ?? throw new CommandException("A shape is a line, a polyline, a circle or an arc.");
+            var shape = Shape.From(sx) ?? throw new CommandException($"A sketch takes {Takes}.");
+            if (shape is Ellipse { Whole: false }) throw new CommandException($"A sketch takes {Takes}.");
             var isNew = ((string?)sx!["id"])?.Trim() is not { Length: > 0 };
             var id = !isNew ? ((string?)sx["id"])!.Trim() : Next(named.Concat(before.Keys).Concat(now.Select(s => s.Id)), "p");
             if (!GoodId(id)) throw new CommandException($"A shape's id is letters and digits („{id}”).");

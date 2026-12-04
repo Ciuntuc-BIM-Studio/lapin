@@ -46,6 +46,70 @@ A plate with a slot and a hole, whose slot length is a parameter.
 
 8. **Finish.** Press **Finish part** (or Tab, or Esc). The part is in the Library, ready to place.
 
+## Special shapes
+
+A part is not only boxes and extrusions. A sketch can have a free curve, an extrusion can lean in or turn, a sweep can climb like a stair rail, and a body can be shaped by hand like clay. All of it still follows the part's parameters.
+
+### A free outline with Spline
+
+A kidney-shaped table top, 40 mm thick, one of its dimensions a parameter.
+
+1. In the Parts editor press **Sketch**, choose the plane and press **+ Sketch**. On the sketch's bar choose **Spline** (or **Draft → Spline**, or type `SPL`).
+2. Click the points the curve must pass through, one after another. The curve is smooth through every point. <kbd>U</kbd> takes back the last point, <kbd>C</kbd> closes the curve into an outline (three points or more), <kbd>Enter</kbd> leaves it open.
+3. Choose the dimension tool, pick two of its points and type `Span = 730`: the part has a parameter **Span**, and the dimension holds. Drag a point afterwards: the curve follows and the dimension stays.
+
+   ![A closed spline in a part's sketch, two of its points dimensioned as Span](shots/parts-shapes-spline.webp)
+
+4. Finish the sketch and **Extrude** it. A closed spline is an outline like any other, so it can have holes inside it.
+
+   ![The spline extruded 40 mm: a table top](shots/parts-shapes-spline-body.webp)
+
+A spline's points take constraints and dimensions; the curve between them does not. **Ellipse** is in the same bar: its centre and the ends of its two half axes take constraints, and the half axes take dimensions.
+
+### Taper and twist
+
+A square column that turns by 90 degrees over its height and gets slightly slimmer towards the top.
+
+1. Draw the square in a sketch and press **Extrude**.
+2. Type the depth, open **More** and fill **Taper (°)** and **Twist (°)**. Taper leans the sides in by that angle (a negative angle leans them out). Twist turns the section by that angle by the far end, about its middle. Both take a value or a formula such as `=A`.
+
+   ![Extrude with Taper and Twist under More](shots/parts-shapes-twist-form.webp)
+
+3. Press **Add**.
+
+   ![The twisted column](shots/parts-shapes-twist.webp)
+
+### A spiral handrail
+
+A circle that climbs, with a round rail along it.
+
+1. Sketch a circle on the top plane for the path, and another sketch on the front plane with a small circle where the path starts (the rail's section).
+2. Press **Sweep**, choose the small circle as **Sketch** and the big one as **Path sketch**.
+3. Under **More** type **Rise** `=H` (how far the path climbs) and **Turns** `3`. A circle that rises is a spiral. **Twist** turns the section along the path and **Size at the end** makes it bigger or smaller by the end. **Path: Points in space** takes a path given as points instead of a sketch.
+
+   ![Sweep with Rise and Turns under More](shots/parts-shapes-spiral-form.webp)
+
+   ![The part placed in the model: a spiral rail](shots/parts-shapes-spiral.webp)
+
+### A free-form body
+
+A seat that stays as wide and deep as the part says, hollowed in the middle.
+
+1. Press **Free form**. **Start from** a **Box** (also a **Cylinder**, a **Plane** with a thickness, or **A solid of the model**). The sizes start as `=W`, `=D` and `=H`: the body follows the part's width, depth and height. Here the height is `=H / 6`.
+
+   ![The Free form form](shots/parts-shapes-free-form.webp)
+
+2. Press **Add and shape**. The cage opens over the body, as for a SubD solid (the Studio page tells the cage's tools). Pick a point.
+3. In the bar's **X**, **Y** and **Z** type a length or a formula of the parameters: `=H / 12` in **Z** lowers the middle of the top to a twelfth of the height, whatever the part's size. A coordinate held by a formula says so and is not moved by dragging. **Symmetry** shapes one half and the other follows; **Level** says how smooth the body is; **Thickness** gives an open surface a body.
+
+   ![The cage of a seat, its top point held by =H / 12](shots/parts-shapes-free-cage.webp)
+
+4. Press **Done**. Change **Width** in Parameters, or the width of one placed object: the whole shape stretches, the held point stays at its formula. **Edit shape** under the body in the browser goes back to the cage.
+
+   ![The same seat placed twice, one of them 1.6 m wide](shots/parts-shapes-free-wide.webp)
+
+The **Make a part** button on a SubD solid's card (Studio page) does the same from a body you already shaped in the model.
+
 ## The Parts editor
 
 Select a Studio solid or a placed part in 3D and do one of these: press **Tab**, **double-click** it, or use **Parts editor** in **Studio → Parts** or in its Properties. **New part** and **Open in Parts editor** in the Library open it too, with no object chosen.
@@ -148,7 +212,7 @@ A part's sketch opens on the **same sketch canvas as every other sketch in Lapin
 
 ![A part's sketch on the sketch canvas: the camera square to its plane, the shapes, the glyphs and the bar](shots/studio-part-sketch.webp)
 
-- **Draw and edit** with Draft's commands: **Line**, **Polyline**, **Rectangle**, **Circle**, **Arc**, **Offset**, **Trim**, **Extend**, **Fillet**, **Chamfer**, **Erase**, and Move, Copy, Rotate, Mirror. A point placed on an existing one stays **coincident** with it (hold Ctrl to place it free). A part's sketch takes lines, polylines, circles and arcs: an ellipse, a hatch, a text or a construction line is refused when you finish.
+- **Draw and edit** with Draft's commands: **Line**, **Polyline**, **Spline**, **Rectangle**, **Circle**, **Arc**, **Ellipse**, **Offset**, **Trim**, **Extend**, **Fillet**, **Chamfer**, **Erase**, and Move, Copy, Rotate, Mirror. A point placed on an existing one stays **coincident** with it (hold Ctrl to place it free). A part's sketch takes lines, polylines, splines, circles, arcs and ellipses: a hatch, a text or a construction line is refused when you finish.
 - **Constraints**: the same tools as in a plan's sketch. Double-click a dimension to change its value, or type `=` and a formula of the parameters (`=W - 2*L`), or `Name = value` to make a parameter. See [Sketch constraints](sketch-constraints.md).
 - **Open in 2D** shows the same sketch flat; **Back to 3D** returns.
 

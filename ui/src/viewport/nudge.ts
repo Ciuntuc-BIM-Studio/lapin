@@ -62,7 +62,7 @@ function anchor(ids: readonly string[]): Vec2 | undefined {
   for (const id of ids) {
     const s = h?.outlinesOf?.(id)?.[0] ?? h?.shapeOf(id);
     if (!s) continue;
-    return s.type === 'line' ? s.a : s.type === 'polyline' ? s.pts[0] : s.c;
+    return s.type === 'line' ? s.a : s.type === 'polyline' || s.type === 'spline' ? s.pts[0] : s.c;
   }
   return undefined;
 }

@@ -3865,6 +3865,27 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .part-form input:not([type="checkbox"]), .part-form select { min-width: 0; width: 100%; box-sizing: border-box; }
 .part-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .part-profiles { border: 1px solid var(--rule); border-radius: 3px; margin: 0; padding: 2px 6px 4px; }
+.part-more { border-top: 1px solid var(--rule); padding-top: 4px; margin-top: 2px; display: flex; flex-direction: column; gap: 4px; }
+.part-more > summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 2px 0; }
+.part-more > label { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px; align-items: center; }
+.part-more input { min-width: 0; width: 100%; box-sizing: border-box; }
+.part-points { display: flex; flex-direction: column; gap: 3px; }
+.part-points-head, .part-points-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 22px; gap: 4px; align-items: center; }
+.part-points-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.part-points-head span { padding-left: 4px; }
+.part-points > label:not(.part-check) { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px; align-items: center; }
+.part-points input:not([type="checkbox"]) { min-width: 0; width: 100%; box-sizing: border-box; }
+.board-3d .board-line { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.subd-bar { width: max-content; }
+.subd-bar label { display: inline-flex; align-items: center; gap: 4px; }
+.subd-bar .sketch-bar-end { order: 1; }
+.subd-bar .subd-part-row { order: 2; }
+.subd-part-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.subd-part-row .subd-note { flex-basis: 100%; text-align: center; }
+.subd-part-row label { display: inline-flex; align-items: center; gap: 4px; }
+.subd-part-row input { width: 86px; box-sizing: border-box; }
+.subd-part-row input.off { opacity: .5; }
+.subd-coord.held input { border-color: var(--accent); background: var(--accent-wash); }
 .part-tree .part-list li.nested { padding-left: 18px; }
 .part-tree .part-list li.form { display: block; }
 .part-tree .part-list li.nested .part-offset { display: inline-flex; align-items: center; gap: 4px; }

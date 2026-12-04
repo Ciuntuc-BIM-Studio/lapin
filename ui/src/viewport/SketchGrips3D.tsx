@@ -16,7 +16,7 @@ import { useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import { useCamera } from './camera';
 import { useCad } from './cad/session';
-import { fromJson, toJson, type Shape } from './cad/shapes';
+import { fromJson, polylines, toJson, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toWorld } from './workPlane';
 import { useDirect } from './sketch/direct';
 import { gripPoints, moveGrip } from './sketch/grips';
@@ -28,6 +28,7 @@ const flat = (s: Shape): Vec2[][] => {
   if (s.type === 'line') return [[s.a, s.b]];
   if (s.type === 'polyline') return [s.closed ? [...s.pts, s.pts[0]] : s.pts];
   if (s.type === 'circle') return [Array.from({ length: 49 }, (_, i) => ({ x: s.c.x + s.r * Math.cos((i * Math.PI) / 24), y: s.c.y + s.r * Math.sin((i * Math.PI) / 24) }))];
+  if (s.type === 'ellipse' || s.type === 'spline') return polylines(s);
   const g = gripPoints(s);
   return [arcPts(g[0], g[1], g[2])];
 };

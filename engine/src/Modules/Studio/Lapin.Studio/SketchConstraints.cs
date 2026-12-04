@@ -102,6 +102,15 @@ public static partial class SketchConstraints
             }
             case Circle:
                 return part switch { "center" => (RefKind.Point, part), "whole" => (RefKind.Curve, part), _ => null };
+            // A spline's points; what runs between them takes no constraint of its own (decision 1104).
+            case Spline sp:
+                if (part == "start" && !sp.Closed) return (RefKind.Point, "vertex:0");
+                if (part == "end" && !sp.Closed) return (RefKind.Point, $"vertex:{sp.Pts.Count - 1}");
+                if (part == "whole") return (RefKind.Shape, "whole");
+                return Index("vertex:") is { } sv && sv >= 0 && sv < sp.Pts.Count ? (RefKind.Point, $"vertex:{sv}") : null;
+            // An ellipse's centre, the ends of its two half axes, and the half axes themselves: lines, so a dimension is their length.
+            case Ellipse:
+                return part switch { "center" or "major" or "minor" => (RefKind.Point, part), "axis:0" or "axis:1" => (RefKind.Line, part), "whole" => (RefKind.Shape, part), _ => null };
             case Arc:
                 return part switch { "start" or "end" or "center" => (RefKind.Point, part), "whole" => (RefKind.Curve, part), _ => null };
         }
@@ -117,6 +126,10 @@ public static partial class SketchConstraints
         (Arc a, "end") => a.At(a.End),
         (Arc a, "center") => a.C,
         (Circle c, "center") => c.C,
+        (Ellipse e, "center") => e.C,
+        (Ellipse e, "major") => e.C + e.M,
+        (Ellipse e, "minor") => e.C + e.N,
+        (Spline sp, _) when part.StartsWith("vertex:", StringComparison.Ordinal) && int.TryParse(part[7..], out var i) && i >= 0 && i < sp.Pts.Count => sp.Pts[i],
         (Polyline p, _) when part.StartsWith("vertex:", StringComparison.Ordinal) && int.TryParse(part[7..], out var i) && i >= 0 && i < p.Pts.Count => p.Pts[i],
         // An arc side's centre (the solver's point for it).
         (Polyline p, _) when part.StartsWith("center:", StringComparison.Ordinal) && int.TryParse(part[7..], out var i) && ArcSide(p, i) is { } a => a.C,
@@ -139,6 +152,8 @@ public static partial class SketchConstraints
     public static (Vec2 A, Vec2 B)? SegmentOf(Shape s, string part) => (s, part) switch
     {
         (Line l, "whole") => (l.A, l.B),
+        (Ellipse e, "axis:0") => (e.C, e.C + e.M),
+        (Ellipse e, "axis:1") => (e.C, e.C + e.N),
         (Polyline p, _) when part.StartsWith("edge:", StringComparison.Ordinal) && int.TryParse(part[5..], out var i) && i >= 0 && i < (p.Closed ? p.Pts.Count : p.Pts.Count - 1)
             && Math.Abs(p.BulgeOf(i)) <= Bulge.Straight => (p.Pts[i], p.Pts[(i + 1) % p.Pts.Count]),
         _ => null,
@@ -150,6 +165,8 @@ public static partial class SketchConstraints
         Line => ["start", "end"],
         Arc => ["start", "end", "center"],
         Circle => ["center"],
+        Ellipse => ["center", "major", "minor"],
+        Spline sp => Enumerable.Range(0, sp.Pts.Count).Select(i => $"vertex:{i}"),
         Polyline p => Enumerable.Range(0, p.Pts.Count).Select(i => $"vertex:{i}"),
         _ => [],
     };
@@ -158,6 +175,7 @@ public static partial class SketchConstraints
     static IEnumerable<string> EdgeParts(Shape s) => s switch
     {
         Line => ["whole"],
+        Ellipse => ["axis:0", "axis:1"],
         Polyline p => Enumerable.Range(0, p.Closed ? p.Pts.Count : p.Pts.Count - 1).Where(i => Math.Abs(p.BulgeOf(i)) <= Bulge.Straight).Select(i => $"edge:{i}"),
         _ => [],
     };

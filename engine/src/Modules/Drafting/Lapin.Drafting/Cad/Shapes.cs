@@ -23,8 +23,10 @@ public abstract record Shape
                     o["bulges"] is JsonArray bs ? bs.Select(b => Json.Number(b) is { } x && double.IsFinite(x) ? x : 0).ToList() : null),
             "circle" when P(o["c"]) is { } c && Json.Number(o["r"]) is { } r && r > 0 => new Circle(c, r),
             "arc" when P(o["c"]) is { } c && Json.Number(o["r"]) is { } r && r > 0 => new Arc(c, r, Json.Number(o["start"]) ?? 0, Json.Number(o["end"]) ?? 0),
-            "ellipse" when P(o["c"]) is { } c && P(o["m"]) is { } m && m.Length > 1e-12 && Json.Number(o["ratio"]) is { } q && q > 1e-9 && q <= 1 + 1e-9
+            "ellipse" when P(o["c"]) is { } c && P(o["m"]) is { } m && m.Length > 1e-12 && Json.Number(o["ratio"]) is { } q && q is > 1e-9 and < 1e9
                 => new Ellipse(c, m, q, Json.Number(o["start"]) ?? 0, Json.Number(o["end"]) ?? 0),
+            "spline" when o["pts"] is JsonArray pts && pts.Select(P).ToList() is var l && l.All(p => p != null) && l.Count >= 2
+                => new Spline(l.Select(p => p!.Value).ToList(), l.Count >= 3 && o["closed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c),
             _ => null,
         };
     }
@@ -214,6 +216,37 @@ public sealed record Ellipse(Vec2 C, Vec2 M, double Ratio, double Start, double 
     public List<Vec2> Points() => Chords.EllipseArc(C, M, Ratio, Whole ? 0 : Start, Sweep, Whole ? 4 : 2);
 }
 
+/// <summary>
+/// A spline (decision 1104): the smooth curve through its points (<see cref="SmoothCurve"/>), closed back to the first or not. Its
+/// points are what is drawn, dragged and constrained; the curve between them is worked out, and laid in chords by the one rule.
+/// </summary>
+public sealed record Spline(IReadOnlyList<Vec2> Pts, bool Closed) : Shape
+{
+    SmoothCurve? _curve;
+    public override JsonObject ToJson()
+    {
+        var o = new JsonObject { ["type"] = "spline", ["pts"] = new JsonArray(Pts.Select(p => (JsonNode)J(p)).ToArray()) };
+        if (Closed) o["closed"] = true;
+        return o;
+    }
+    public SmoothCurve Curve => _curve ??= new SmoothCurve(Pts, Closed);
+    /// <summary>Its points by the one rule, both ends included (a closed one's first again at the end).</summary>
+    public List<Vec2> Points() => Curve.Points();
+    /// <summary>The points of a piece of it, from one parameter to another: its own, three between each two and more by its cut ends (an open spline ends straight), so the curve through them is this one.</summary>
+    public List<Vec2> Piece(double from, double to)
+    {
+        var o = new List<Vec2> { Curve.Point(from) };
+        var near = Math.Min(0.05, (to - from) / 8);
+        var ts = new SortedSet<double> { from + near, from + 2.5 * near, to - 2.5 * near, to - near };
+        for (var k = (int)Math.Floor(from * 4) + 1; k / 4.0 < to; k++) if (k / 4.0 - from > 4 * near && to - k / 4.0 > 4 * near) ts.Add(k / 4.0);
+        o.AddRange(ts.Select(Curve.Point));
+        o.Add(to >= Curve.Spans && !Closed ? Pts[^1] : Curve.Point(to));
+        return o;
+    }
+    public bool Equals(Spline? other) => other != null && Closed == other.Closed && Pts.SequenceEqual(other.Pts);
+    public override int GetHashCode() => HashCode.Combine(Closed, Pts.Count, Pts[0]);
+}
+
 /// <summary>A piece of a shape: a segment, or an arc (a whole circle when <c>Full</c>).</summary>
 public abstract record Prim;
 public sealed record SegP(Vec2 A, Vec2 B) : Prim;
@@ -263,6 +296,7 @@ public static class Geo
         Arc a => [new ArcP(a.C, a.R, a.Start, a.End, false)],
         // An ellipse as its chords (within a millimetre): what snaps, picks and intersections meet.
         Ellipse e => e.Points() is var pts ? Enumerable.Range(0, pts.Count - 1).Select(i => (Prim)new SegP(pts[i], pts[i + 1])).ToList() : [],
+        Spline e => e.Points() is var pts ? Enumerable.Range(0, pts.Count - 1).Select(i => (Prim)new SegP(pts[i], pts[i + 1])).ToList() : [],
         _ => [],
     };
 
@@ -288,6 +322,7 @@ public static class Geo
                 for (var k = 0; k < 4; k++) if (AngleInArc(k * Math.PI / 2, a.Start, a.End)) pts.Add(a.At(k * Math.PI / 2));
                 break;
             case Ellipse e: pts.AddRange(e.Points()); break;
+            case Spline e: pts.AddRange(e.Points()); break;
         }
         return (new Vec2(pts.Min(p => p.X), pts.Min(p => p.Y)), new Vec2(pts.Max(p => p.X), pts.Max(p => p.Y)));
     }
@@ -349,6 +384,10 @@ public static class Geo
                 k.Midpoints.Add(a.At(a.Start + a.Sweep / 2));
                 k.Centers.Add(a.C);
                 for (var i = 0; i < 4; i++) if (AngleInArc(i * Math.PI / 2, a.Start, a.End)) k.Quadrants.Add(a.At(i * Math.PI / 2));
+                break;
+            case Spline e:
+                k.Endpoints.AddRange(e.Pts);
+                for (var i = 0; i < e.Curve.Spans; i++) k.Midpoints.Add(e.Curve.Point(i + 0.5));
                 break;
             case Ellipse e:
                 // Its centre and its axes' four ends (those on an elliptical arc), and an arc's ends.
@@ -524,6 +563,7 @@ public static class Geo
         Line l => new Line(f(l.A), f(l.B)),
         // Its bulges kept: right under a move, a turn or a scale (a mirror turns them round, Mirror).
         Polyline p => p with { Pts = p.Pts.Select(f).ToList() },
+        Spline e => new Spline(e.Pts.Select(f).ToList(), e.Closed),
         _ => s,
     };
 
@@ -579,6 +619,7 @@ public static class Geo
         Circle c => 2 * Math.PI * c.R,
         Arc a => a.R * a.Sweep,
         Ellipse e => EllipseLength(e),
+        Spline e => e.Points() is var pts ? Enumerable.Range(0, pts.Count - 1).Sum(i => (pts[i + 1] - pts[i]).Length) : 0,
         _ => 0,
     };
 
@@ -597,6 +638,7 @@ public static class Geo
         Polyline { Closed: true } p => Math.Abs(Polygon2.SignedArea(p.Pts) + Enumerable.Range(0, p.SideCount).Sum(i => Bulge.Segment(p.Pts[i], p.Pts[(i + 1) % p.Pts.Count], p.BulgeOf(i)))),
         Circle c => Math.PI * c.R * c.R,
         Ellipse { Whole: true } e => Math.PI * e.A * e.B,
+        Spline { Closed: true } e => Math.Abs(Polygon2.SignedArea(e.Points().SkipLast(1).ToList())),
         _ => null,
     };
 
@@ -626,6 +668,7 @@ public static class Geo
                 return [Enumerable.Range(0, n + 1).Select(i => a.At(a.Start + a.Sweep * i / n)).ToList()];
             }
             case Ellipse e: return [e.Points()];
+            case Spline e: return [e.Points()];
         }
         return [];
     }

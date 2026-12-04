@@ -26,7 +26,7 @@ export interface DrawHints { rect?: boolean; radius?: number; /** A tangent arc 
 const EPS = 1e-7;
 const near = (a: Vec2, b: Vec2) => dist(a, b) < EPS;
 
-const pointParts = (s: Shape): string[] => (s.type === 'line' ? ['start', 'end'] : s.type === 'polyline' ? s.pts.map((_, i) => `vertex:${i}`) : s.type === 'circle' ? ['center'] : ['start', 'end', 'center']);
+const pointParts = (s: Shape): string[] => (s.type === 'line' ? ['start', 'end'] : s.type === 'polyline' ? s.pts.map((_, i) => `vertex:${i}`) : s.type === 'circle' ? ['center'] : s.type === 'ellipse' ? ['center', 'major', 'minor'] : s.type === 'spline' ? s.pts.map((_, i) => `vertex:${i}`) : ['start', 'end', 'center']);
 
 /** The point part of a shape lying at `p`. */
 export const partAt = (s: Shape, p: Vec2): string | null => pointParts(s).find((part) => { const q = pointOf(s, part); return !!q && near(q, p); }) ?? null;
@@ -35,6 +35,7 @@ export const partAt = (s: Shape, p: Vec2): string | null => pointParts(s).find((
 export function edgeNear(s: Shape, p: Vec2): { part: string; line: boolean } | null {
   if (s.type === 'circle' || s.type === 'arc') return { part: 'whole', line: false };
   if (s.type === 'line') return { part: 'whole', line: true };
+  if (s.type === 'ellipse' || s.type === 'spline') return null;
   let best = -1, bd = Infinity;
   prims(s).forEach((pr, i) => { if (pr.kind !== 'seg') return; const d = nearestOnSegment(p, pr.a, pr.b).dist; if (d < bd) { bd = d; best = i; } });
   return best < 0 ? null : { part: `edge:${best}`, line: true };

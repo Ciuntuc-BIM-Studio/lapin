@@ -61,7 +61,7 @@ export function takeReturn(viewId: string): Record<string, unknown> | null {
 export const ANNOTATE_TOOLS = ['TEXT', 'HATCH'] as const;
 
 /** The Draft commands every board offers, in the bar's order (the drafting tab's own names). */
-export const DRAW_TOOLS = ['LINE', 'PLINE', 'RECTANGLE', 'CIRCLE', 'ARC', 'ELLIPSE'] as const;
+export const DRAW_TOOLS = ['LINE', 'PLINE', 'SPLINE', 'RECTANGLE', 'CIRCLE', 'ARC', 'ELLIPSE'] as const;
 export const EDIT_TOOLS = ['OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE'] as const;
 export const SKETCH_TOOLS: string[] = [...DRAW_TOOLS, ...EDIT_TOOLS];
 

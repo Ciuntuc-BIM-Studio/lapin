@@ -18,16 +18,17 @@ export function gripPoints(s: Shape): Vec2[] {
     case 'polyline': return [...s.pts];
     case 'circle': return [s.c, { x: s.c.x + s.r, y: s.c.y }];
     case 'arc': return [at(s.c, s.r, s.start), at(s.c, s.r, s.start + sweepOf(s.start, s.end) / 2), at(s.c, s.r, s.end)];
-    // An ellipse (audit S4): its centre moves it.
-    case 'ellipse': return [s.c];
+    // An ellipse (audit S4): its centre moves it, a whole one's half axes' ends set them.
+    case 'ellipse': return s.start || s.end ? [s.c] : [s.c, { x: s.c.x + s.m.x, y: s.c.y + s.m.y }, { x: s.c.x - s.m.y * s.ratio, y: s.c.y + s.m.x * s.ratio }];
+    case 'spline': return [...s.pts];
   }
 }
 
-/** The shape with its grip `i` moved to `p` (a circle's centre moves it, its other grip sets the radius; an arc goes through its three grips); null when it would fold. */
+/** The shape with its grip `i` moved to `p` (a circle's centre moves it, its other grip sets the radius; an ellipse's set its half axes; an arc goes through its three grips); null when it would fold. */
 export function moveGrip(s: Shape, i: number, p: Vec2): Shape | null {
   switch (s.type) {
     case 'line': return i === 0 ? { ...s, a: p } : { ...s, b: p };
-    case 'polyline': return { ...s, pts: s.pts.map((q, k) => (k === i ? p : q)) };
+    case 'polyline': case 'spline': return { ...s, pts: s.pts.map((q, k) => (k === i ? p : q)) };
     case 'circle': {
       if (i === 0) return { ...s, c: p };
       const r = Math.hypot(p.x - s.c.x, p.y - s.c.y);
@@ -38,6 +39,12 @@ export function moveGrip(s: Shape, i: number, p: Vec2): Shape | null {
       g[i] = p;
       return arcThrough(g[0], g[1], g[2]);
     }
-    case 'ellipse': return { ...s, c: p };
+    case 'ellipse': {
+      if (i === 0) return { ...s, c: p };
+      const a = Math.hypot(s.m.x, s.m.y), d = { x: p.x - s.c.x, y: p.y - s.c.y };
+      const r = i === 1 ? Math.hypot(d.x, d.y) : Math.abs(d.y * s.m.x - d.x * s.m.y) / a;
+      if (r < 1e-6) return null;
+      return i === 1 ? { ...s, m: d, ratio: (a * s.ratio) / r } : { ...s, ratio: r / a };
+    }
   }
 }

@@ -14,6 +14,7 @@ public static class Ops
         {
             // An ellipse's offset is no ellipse: a polyline within the one rule's tolerance of the true curve at that distance.
             case Ellipse e: return OffsetEllipse(e, d, side);
+            case Spline e: return OffsetSpline(e, d, side);
             case Line l:
             {
                 var n = Geo.Norm(l.B - l.A).Perp;
@@ -223,6 +224,30 @@ public static class Ops
         _ => Geo.Nearest(s, p).Dist,
     };
 
+    /// <summary>A spline beside another: through points at that distance from it, four a span; null where it would fold (the curve bends tighter than the distance).</summary>
+    public static Spline? OffsetSpline(Spline e, double d, Vec2 side)
+    {
+        var walk = e.Curve.Walk();
+        var near = Enumerable.Range(0, walk.Count - 1).MinBy(i => Geo.NearestOnSegment(side, walk[i].P, walk[i + 1].P).Dist);
+        var sign = Vec2.Cross(walk[near + 1].P - walk[near].P, side - walk[near].P) >= 0 ? 1 : -1;
+        var n = e.Curve.Spans * 4;
+        var ts = Enumerable.Range(0, e.Closed ? n : n + 1).Select(k => k / 4.0).ToList();
+        Vec2 Way(double t) => Geo.Norm(e.Curve.Tangent(e.Closed ? t : Math.Min(t, e.Curve.Spans - 1e-9)));
+        Vec2 P(double t) => e.Curve.Point(t) + Way(t).Perp * (d * sign);
+        for (var i = 0; i + 1 < walk.Count; i++)
+            if (Vec2.Dot(P(walk[i + 1].T) - P(walk[i].T), walk[i + 1].P - walk[i].P) <= 0) return null;
+        return new Spline([.. ts.Select(P)], e.Closed);
+    }
+
+    /// <summary>Where along a spline a point on it lies.</summary>
+    static double SplineParam(Spline e, Vec2 q)
+    {
+        var walk = e.Curve.Walk();
+        var i = Enumerable.Range(0, walk.Count - 1).MinBy(k => Geo.NearestOnSegment(q, walk[k].P, walk[k + 1].P).Dist);
+        var t = Math.Clamp(T(walk[i].P, walk[i + 1].P, q), 0, 1);
+        return walk[i].T + (walk[i + 1].T - walk[i].T) * t;
+    }
+
     // ------------------------------------------------------------ trim
 
     /// <summary>
@@ -273,6 +298,21 @@ public static class Ops
                 var pt = Rel(pick);
                 if (pt > sweep) pt = pt - sweep < 2 * Math.PI - pt ? sweep : 0;
                 return Pieces(ts, 0, sweep, pt).Select(x => (Shape)new Arc(a.C, a.R, Geo.NormAngle(a.Start + x.From), Geo.NormAngle(a.Start + x.To))).ToList();
+            }
+            // A spline's pieces are splines through its points and some between, the curve as it was.
+            case Spline e:
+            {
+                var spans = e.Curve.Spans;
+                var ts = Params(others, target, q => SplineParam(e, q)).ToList();
+                if (!e.Closed)
+                {
+                    ts = ts.Where(t => t > 1e-6 && t < spans - 1e-6).ToList();
+                    if (ts.Count == 0) return null;
+                    return Pieces(ts, 0, spans, SplineParam(e, pick)).Select(x => (Shape)new Spline(e.Piece(x.From, x.To), false)).ToList();
+                }
+                ts = ts.Select(t => t >= spans - 1e-9 ? 0 : t).Distinct(new Near()).OrderBy(t => t).ToList();
+                if (ts.Count < 2) return null;
+                return CyclicPieces(ts, spans, SplineParam(e, pick)).Select(x => (Shape)new Spline(e.Piece(x.From, x.To), false)).ToList();
             }
             // An ellipse (audit S4), as a circle or an arc is, by its own parameter: the pieces elliptical arcs.
             case Ellipse e:

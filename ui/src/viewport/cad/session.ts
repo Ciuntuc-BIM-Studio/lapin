@@ -19,6 +19,7 @@ import { ucsOf, useLocation } from '../../app/location';
 import { directionFrom, directionOf, normalizeTurn, rotatedShape, rotationFromReference } from './rotate';
 import { applyOrtho, parseCoordinateInput, parseScalar, pointAlong } from './input';
 import { lengthText, parseLength } from '../../engine/unitsStore';
+import { splinePoints } from './smoothCurve';
 import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeThrough, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
 import { mapShape } from '../insetMap';
 import { tp } from './prompts';
@@ -112,6 +113,8 @@ export interface Step {
   pickInViews?: boolean;
   /** A pick step whose point matters (SPLITELEMENT's cut): the cursor snaps as for a point, the marker shows, and `pickElement` / `pick` get the snapped point; the element is still the one under the raw cursor. */
   snap?: boolean;
+  /** A pick step on the drafted shapes' own curves (the constraint tools): the cursor is the pointer's own, no snap takes it to a centre far off the curve it is on. */
+  raw?: boolean;
   /**
    * A pick step that takes an element it wants before a drafted line under the point (Split element): a wall traced over an
    * imported DXF is split, not refused for the drawing's line on its face (forum topic 248). Says which elements it wants.
@@ -330,6 +333,33 @@ function line(): Step {
     enter: () => null,
   });
   return { prompt: 'First point', want: 'point', point: (a) => { pts.push(a); return from(a); } };
+}
+
+/**
+ * SPLINE (decision 1104): points one after another into one smooth curve through them (the natural cubic spline, ./smoothCurve),
+ * its preview live as the next point moves. Close (C) joins it back to the first point (three or more), Undo (U) takes back the
+ * last point, Enter finishes it open.
+ */
+function spline(): Step {
+  const pts: Vec2[] = [];
+  const shape = (closed: boolean, more: Vec2[] = []): Shape => ({ type: 'spline', pts: [...pts, ...more], closed });
+  const finish = async (closed: boolean) => {
+    if (closed ? pts.length >= 3 : pts.length >= 2) await draw([shape(closed)]);
+    return null;
+  };
+  const next = (): Step => ({
+    prompt: 'Next point [Close/Undo], Enter to finish', want: 'point', base: pts[pts.length - 1],
+    hint: 'The curve goes through every point · C closes (three or more) · U takes back the last point · Enter finishes',
+    angles: true,
+    preview: (c) => [shape(false, [c])],
+    point: (p) => { if (dist(p, pts[pts.length - 1]) >= 1e-12) pts.push(p); return next(); },
+    keywords: {
+      C: () => (pts.length >= 3 ? finish(true) : next()), CLOSE: () => (pts.length >= 3 ? finish(true) : next()),
+      U: () => { pts.pop(); return pts.length ? next() : spline(); }, UNDO: () => { pts.pop(); return pts.length ? next() : spline(); },
+    },
+    enter: () => finish(false),
+  });
+  return { prompt: 'First point', want: 'point', point: (p) => { pts.push(p); return next(); } };
 }
 
 /**
@@ -671,7 +701,7 @@ export const moved = (s: Shape, d: Vec2): Shape => {
   const m = (p: Vec2) => ({ x: p.x + d.x, y: p.y + d.y });
   switch (s.type) {
     case 'line': return { ...s, a: m(s.a), b: m(s.b) };
-    case 'polyline': return { ...s, pts: s.pts.map(m) };
+    case 'polyline': case 'spline': return { ...s, pts: s.pts.map(m) };
     default: return { ...s, c: m(s.c) };
   }
 };
@@ -913,6 +943,7 @@ export function draftBoundary(shape: Shape, at: Vec2): DraftBoundary {
   if (shape.type === 'line') return { line: [xy(shape.a), xy(shape.b)] };
   // An ellipse (audit S4): the chord of it nearest the pick, as a polyline's segment.
   if (shape.type === 'ellipse') return draftBoundary({ type: 'polyline', pts: ellipsePoints(shape), closed: false }, at);
+  if (shape.type === 'spline') return draftBoundary({ type: 'polyline', pts: splinePoints(shape.pts, shape.closed), closed: false }, at);
   if (shape.type === 'polyline') {
     const n = shape.pts.length, count = shape.closed ? n : n - 1;
     let best = 0, bestD = Infinity;
@@ -1152,6 +1183,7 @@ export interface CommandDef { names: string[]; label: string; start: Starter; op
 export const COMMANDS: CommandDef[] = [
   { names: ['LINE', 'L'], label: 'Line', start: line },
   { names: ['PLINE', 'PL'], label: 'Polyline', start: pline },
+  { names: ['SPLINE', 'SPL'], label: 'Spline', start: spline },
   { names: ['RECTANGLE', 'REC', 'RECT'], label: 'Rectangle', start: rectangle },
   { names: ['CIRCLE', 'C'], label: 'Circle', start: circle },
   { names: ['ARC', 'A'], label: 'Arc', start: arc },

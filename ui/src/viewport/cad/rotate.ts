@@ -42,7 +42,7 @@ export function rotatedShape(s: Shape, c: Vec2, deg: number): Shape {
   const a = (deg * Math.PI) / 180;
   switch (s.type) {
     case 'line': return { ...s, a: turned(s.a, c, deg), b: turned(s.b, c, deg) };
-    case 'polyline': return { ...s, pts: s.pts.map((p) => turned(p, c, deg)) };
+    case 'polyline': case 'spline': return { ...s, pts: s.pts.map((p) => turned(p, c, deg)) };
     case 'circle': return { ...s, c: turned(s.c, c, deg) };
     case 'arc': return { ...s, c: turned(s.c, c, deg), start: s.start + a, end: s.end + a };
     // Its parameters run from its own major axis, which turns with it.

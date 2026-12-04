@@ -13,6 +13,9 @@ public static class CutOrder
 {
     public const string Class = "LapinCutOrder";
 
+    /// <summary>On an element that takes no part in cutting whatever its class: it cuts nothing and nothing cuts it.</summary>
+    public const string Out = "outOfCuts";
+
     /// <summary>The project's table (class → priority), or null when it has none.</summary>
     public static JsonObject? Of(IModelView m) => m.OfClass(Class).FirstOrDefault()?.Attrs["priorities"] as JsonObject;
 

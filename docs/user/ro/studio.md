@@ -188,6 +188,8 @@ Fișa SubD arată punctele și fețele cuștii și dacă este deschisă sau înc
 
 ![Fișa unui solid SubD](shots/studio-subd-properties.webp)
 
+**Fă o piesă.** **Fă o piesă** din fișă face din corp o piesă cu lățimea, adâncimea și înălțimea ca parametri și o deschide în Editorul de piese. O piesă poate ține un corp liber încă de la început: unealta ei **Formă liberă** pornește de la o cutie, un cilindru, un plan sau un solid SubD, urmează parametrii (`=W`, `=D`, `=H`) și lasă punctele cuștii să fie ținute de formule. Vezi [Piese](studio-parts.md#forme-speciale).
+
 ## Rețele din alte programe
 
 **Fișier → Importă → Importă rețea (OBJ, STL, glTF, PLY, DAE)…** aduce o rețea ca referințe pe care le vezi și la care te prinzi. Un fișier OBJ, STL sau PLY nu spune în ce unitate e și care axă e în sus, așa că Lapin întreabă. O referință se mută, se rotește, se oglindește și se copiază așa cum e, ca orice element. Ca să-i schimbi forma, selecteaz-o și apasă **Fă solid Studio**. Primește apoi împinge/trage, racordări, booleene și ceilalți pași. Aceeași unealtă merge pe pereți, plăci și elemente din fișiere IFC.

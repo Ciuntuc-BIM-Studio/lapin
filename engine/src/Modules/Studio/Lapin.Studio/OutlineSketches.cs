@@ -125,6 +125,8 @@ public static class OutlineSketches
             var (c, el) = EllipseEdge.Whole(whole.C, whole.M, whole.Ratio);
             return (c, new double[4], el);
         }
+        // An outline keeps straight edges and arcs: a spline is its chords, by the one rule.
+        if (shapes.Any(s => s is Spline)) shapes = [.. shapes.Select(s => s is Spline sp ? new Polyline(sp.Closed ? sp.Points().SkipLast(1).ToList() : sp.Points(), sp.Closed) : s)];
         var pieces = new List<Piece>();
         foreach (var s in shapes)
             switch (s)
@@ -193,6 +195,7 @@ public static class OutlineSketches
             Line l => [l.A, l.B],
             Polyline p => p.Closed ? p.Pts : [p.Pts[0], p.Pts[^1]],
             Arc a => [a.At(a.Start), a.At(a.End)],
+            Spline p => p.Closed ? p.Pts : [p.Pts[0], p.Pts[^1]],
             Ellipse { Whole: false } e => [e.At(e.Start), e.At(e.End)],
             _ => [],
         };

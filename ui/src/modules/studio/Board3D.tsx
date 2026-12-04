@@ -12,6 +12,7 @@ import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { poseKey, useCamera } from '../../viewport/camera';
 import { useAxisDrag, middleOf } from '../../viewport/axisDrag';
+import { fromJson, polylines } from '../../viewport/cad/shapes';
 import { boardOf } from '../../viewport/sketch/board';
 import { lookAtPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { frameOfView, rayOnPlane, toWorld } from '../../viewport/workPlane';
@@ -26,6 +27,9 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   const dragging = useAxisDrag((s) => !!s.spec);
   const board = plane ? boardOf(plane.planeId, nodes) : null;
   const frame = useMemo(() => (plane ? frameOfView(plane.planeId, nodes) : null), [plane, nodes]);
+  // The sketch's own lines, drawn over the model: a body standing before its plane would hide them.
+  const lines = useMemo(() => (board ? [...nodes.values()].filter((n) => n.props.viewId === board.viewId && n.props.shape)
+    .flatMap((n) => { const s = fromJson(n.props.shape as Parameters<typeof fromJson>[0]); return s ? polylines(s) : []; }) : []), [board?.viewId, nodes]);
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (view !== '3d' || !board || !frame || !cam || !rect || dragging) return null;
   void poseKey();
@@ -46,6 +50,9 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   const look = () => lookAtPlane(frame.normal, plane?.outline?.length ? middleOf(plane.outline) : frame.origin);
   return (
     <>
+      <svg className="grip-overlay face-sketch board-3d" data-board3d="lines" style={{ pointerEvents: 'none' }}>
+        {lines.map((l, i) => <polyline key={i} className="board-line" points={l.map((p) => { const q = toScreen(p); return `${q.x},${q.y}`; }).join(' ')} />)}
+      </svg>
       {board.constraints && (
         <svg className="grip-overlay face-sketch board-3d" data-board3d={board.kind} style={{ pointerEvents: 'none' }}>
           <ConstraintOverlay toScreen={toScreen} toWorld={toPlane} scale={scale} view={{ id: board.viewId }} />

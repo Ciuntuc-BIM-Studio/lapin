@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   anchorOf, dragBy, edgeClasses, edgeKey, edgeOf, middleOf, moveArgs, none, opArgs, opProblem, pick, pickAt, pointsOf, previewPoints, selectionArgs,
-  sharpnessOf, symmetryArgs, symmetryAxis, thicknessArgs, transformArgs, withMode, type Cage, type Lens,
+  partThicknessArgs, pointArgs, pointField, sharpnessOf, symmetryArgs, symmetryAxis, thicknessArgs, transformArgs, withMode, type Cage, type Lens,
 } from './subdModel';
 
 /** A unit square cage lying on the ground: points 0..3, one face, four edges. */
@@ -166,5 +166,38 @@ describe('the settings', () => {
     expect(thicknessArgs(0)).toEqual({ thickness: null });
     expect(symmetryArgs('x')).toEqual({ symmetry: 'x' });
     expect(symmetryArgs('none')).toEqual({ symmetry: null });
+  });
+});
+
+describe('a part\'s cage', () => {
+  const mm = (t: string): number | null => { const n = Number(t.replace(/\s*mm$/, '')); return Number.isFinite(n) ? n / 1000 : null; };
+  const m = (v: number): string => `${Math.round(v * 1000)} mm`;
+  const cage = { cells: [[0.5, 'W', 0], [0.5, 'W', 1], [1, 'D', 1]], local: [[0.5, 2, 0], [0.5, 2, 1], [1, 3, 1]] };
+
+  it('shows the common value of the picked points, a formula with its =, mixed values empty', () => {
+    expect(pointField(cage, [0], 0, m)).toEqual({ text: '500 mm', formula: false, mixed: false });
+    expect(pointField(cage, [0, 1], 0, m).text).toBe('500 mm');
+    expect(pointField(cage, [0, 1], 1, m)).toEqual({ text: '=W', formula: true, mixed: false });
+    expect(pointField(cage, [0, 1, 2], 1, m)).toEqual({ text: '', formula: true, mixed: true });
+    expect(pointField(cage, [0, 1], 2, m)).toEqual({ text: '', formula: false, mixed: true });
+    expect(pointField(cage, [], 0, m).text).toBe('');
+  });
+
+  it('sends a coordinate as a number or a formula, or null to let go of a formula', () => {
+    const was = pointField(cage, [0, 1], 1, m);
+    expect(pointArgs('p', 'B', [0, 1], 1, '=W / 2', was, mm)).toEqual({ id: 'p', body: 'B', vertices: [0, 1], y: 'W / 2' });
+    expect(pointArgs('p', 'B', [0, 1], 1, '300 mm', was, mm)).toEqual({ id: 'p', body: 'B', vertices: [0, 1], y: 0.3 });
+    expect(pointArgs('p', 'B', [0, 1], 1, '', was, mm)).toEqual({ id: 'p', body: 'B', vertices: [0, 1], y: null });
+    expect(pointArgs('p', 'B', [0, 1], 1, '=W', was, mm)).toBeNull();
+    expect(pointArgs('p', 'B', [0, 1], 0, '', pointField(cage, [0, 1], 0, m), mm)).toBeNull();
+    expect(pointArgs('p', 'B', [], 0, '1', was, mm)).toBeNull();
+    expect(pointArgs('p', 'B', [0], 0, 'abc', pointField(cage, [0], 0, m), mm)).toBeNull();
+  });
+
+  it('takes a thickness as a length or a formula; empty takes it off', () => {
+    expect(partThicknessArgs('=H / 100', mm)).toEqual({ thickness: 'H / 100' });
+    expect(partThicknessArgs('20 mm', mm)).toEqual({ thickness: 0.02 });
+    expect(partThicknessArgs('', mm)).toEqual({ thickness: null });
+    expect(partThicknessArgs('abc', mm)).toBeNull();
   });
 });

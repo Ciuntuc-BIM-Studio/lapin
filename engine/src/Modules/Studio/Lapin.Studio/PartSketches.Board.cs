@@ -23,7 +23,7 @@ namespace Lapin.Studio;
 /// constraint brought from the part keeps its id; the sketch is solved with the defaults and the definition kept as every part edit
 /// is (<see cref="Commit"/>: refused, nothing changed and the view left open, when it does not solve, a body loses its outline or a
 /// placed part's values would not build). The view goes. <c>studio.cancelPartSketch {viewId}</c> drops the view: the part as it was.
-/// A part's sketch takes lines, polylines, circles and arcs: an ellipse, a hatch, a text or a construction line is refused at Finish,
+/// A part's sketch takes lines, polylines, splines, circles, arcs and whole ellipses: an elliptical arc, a hatch, a text or a construction line is refused at Finish,
 /// saying which.</para>
 /// </summary>
 public static partial class PartSketches
@@ -119,12 +119,12 @@ public static partial class PartSketches
         var sid = (string?)of["sketchId"];
         var sketch = Find(def, sid) ?? throw new CommandException($"„{type.Name}” has no sketch „{sid}” any more.");
         var drafts = Drafts.On(ctx.Model, view.Id).ToList();
-        // What a part's sketch takes: lines, polylines, circles and arcs.
+        // What a part's sketch takes: lines, polylines, splines, circles, arcs and whole ellipses.
         var taken = new List<(Entity Draft, Shape Shape)>();
         foreach (var d in drafts)
         {
             var s = Drafts.ShapeOf(d);
-            if (s is null or Ellipse) throw new CommandException($"A part's sketch takes lines, polylines, circles and arcs: „{d.Name}” is not one. Delete it, or draw it with those, then Finish.");
+            if (s is null or Ellipse { Whole: false }) throw new CommandException($"A part's sketch takes {Takes}: „{d.Name}” is not one. Delete it, or draw it with those, then Finish.");
             if (d.Str("role") == "draft" || d.Str("layer") == Drafts.ConstructionLayer)
                 throw new CommandException($"A part's sketch has no construction lines: „{d.Name}” is one. Delete it, or draw it as a line, then Finish.");
             taken.Add((d, s));

@@ -148,7 +148,7 @@ public static class Drafts
     public static IReadOnlyList<DraftedRun>? Runs(Entity e, IModelView m, IServices services)
     {
         if (e.Class != IfcClass.Annotation || e.PredefinedType != Predefined || ShapeOf(e) is not { } shape) return null;
-        var closed = shape is Circle || shape is Polyline { Closed: true } || shape is Ellipse { Whole: true };
+        var closed = shape is Circle || shape is Polyline { Closed: true } || shape is Ellipse { Whole: true } || shape is Spline { Closed: true };
         static List<T> Open<T>(List<T> run, bool closed) => closed && run.Count > 2 ? run[..^1] : run;
         if (e.Attrs["heights"] is JsonArray && Geometry3d(e, m, services) is { Lines: { Count: > 0 } lines })
             return [.. lines.Select(l => new DraftedRun(Open(l.ToList(), closed), closed))];
@@ -175,6 +175,7 @@ public static class Drafts
             Arc a when a.R > 1e-9 => [Round(a.C, a.R, a.Start, a.Sweep)],
             // An ellipse by the one rule for curves (audit S4).
             Ellipse el => [el.Points()],
+            Spline sp => [sp.Points()],
             _ => [],
         };
     }
@@ -220,7 +221,7 @@ public static class Drafts
         ctx.Replace(e.With(attrs: attrs));
     }
 
-    static string Name(Shape s) => s switch { Line => "Line", Polyline { Closed: true } => "Polygon", Polyline => "Polyline", Circle => "Circle", Arc => "Arc", Ellipse { Whole: true } => "Ellipse", Ellipse => "Elliptical arc", _ => "Shape" };
+    static string Name(Shape s) => s switch { Line => "Line", Polyline { Closed: true } => "Polygon", Polyline => "Polyline", Circle => "Circle", Arc => "Arc", Ellipse { Whole: true } => "Ellipse", Ellipse => "Elliptical arc", Spline => "Spline", _ => "Shape" };
     static string Title(string role) => role switch { "endProfile" => "End profile", _ => char.ToUpperInvariant(role[0]) + role[1..] };
 
     /// <summary>A name no other drafted shape on the view has: the word and the next number (Line 12, Profile 3).</summary>
@@ -255,6 +256,7 @@ public static class Drafts
                 case Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs: loops.Add(p.Flat().Pts); break;
                 case Circle c: loops.Add(Geo.Polylines(c)[0].SkipLast(1).ToList()); break;
                 case Ellipse { Whole: true } el: loops.Add(el.Points().SkipLast(1).ToList()); break;
+                case Spline { Closed: true } sp: loops.Add(sp.Points().SkipLast(1).ToList()); break;
             }
         if (Views.Generate(ctx.Query, view).Drawing is { } d) loops.AddRange(d.Cuts.SelectMany(c => c.Loops).Select(l => (IReadOnlyList<Vec2>)l));
         return loops;
@@ -276,6 +278,7 @@ public static class Drafts
         Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs && p.Pts.Count >= 2 => [p.Flat().Pts],
         Circle c => [Geo.Polylines(c)[0].SkipLast(1).ToList()],
         Ellipse { Whole: true } el => [el.Points().SkipLast(1).ToList()],
+        Spline { Closed: true } sp => [sp.Points().SkipLast(1).ToList()],
         _ => null,
     };
 
@@ -377,6 +380,12 @@ public static class Drafts
             // And the polyline itself, so DXF writes it as one LWPOLYLINE with its bulges, not lines and arcs (decision 998, stage 2).
             if (cloud == 0 && shape is Polyline { Pts.Count: >= 2 } whole && Geo.Polylines(whole) is [var chords])
                 mk.Paths.Add(new PenPath(whole.Pts, [.. Enumerable.Range(0, whole.Pts.Count).Select(whole.BulgeOf)], whole.Closed, chords));
+            // A spline's chords as one polyline in DXF, not loose lines.
+            if (cloud == 0 && shape is Spline sp && sp.Points() is var run)
+            {
+                var own = sp.Closed ? run.SkipLast(1).ToList() : run;
+                mk.Paths.Add(new PenPath(own, [.. own.Select(_ => 0.0)], sp.Closed, run));
+            }
             var k = Geo.Keys(shape);
             mk.Snaps.AddRange([.. k.Endpoints, .. k.Midpoints, .. k.Centers, .. k.Quadrants]);
             mk.Shapes.Add(shape.ToJson());
@@ -391,6 +400,8 @@ public static class Drafts
     {
         Circle c when c.R > 1e-9 => PenCurve.Circle(c.C, c.R),
         Arc a when a.R > 1e-9 => PenCurve.Arc(a.C, a.R, a.Start, a.Sweep),
+        // DXF's major axis is the longer one (a dimension may have made the other longer): a quarter turn further round.
+        Ellipse e when e.A > 1e-9 && e.Ratio > 1 + 1e-9 => PenCurve.Ellipse(e.C, e.N, 1 / e.Ratio, e.Whole ? 0 : Geo.NormAngle(e.Start - Math.PI / 2), e.Sweep),
         Ellipse e when e.A > 1e-9 && e.Ratio > 0 => PenCurve.Ellipse(e.C, e.M, e.Ratio, e.Whole ? 0 : e.Start, e.Sweep),
         _ => null,
     };

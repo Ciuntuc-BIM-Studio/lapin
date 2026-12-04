@@ -15,6 +15,7 @@ public sealed class AnnotationPlacement : IElementPlacement
         Line l => new Line(t.Point(l.A), t.Point(l.B)),
         // Its arc sides bend the other way round when it is mirrored.
         Polyline p => new Polyline(p.Pts.Select(t.Point).ToList(), p.Closed, t.Mirrored ? p.Bulges?.Select(b => -b).ToList() : p.Bulges),
+        Spline e => new Spline(e.Pts.Select(t.Point).ToList(), e.Closed),
         Circle c => c with { C = t.Point(c.C) },
         Arc a => t.Mirrored
             ? new Arc(t.Point(a.C), a.R, Geo.NormAngle(t.Angle(a.End)), Geo.NormAngle(t.Angle(a.Start)))

@@ -17,7 +17,7 @@ describe('the shared sketch canvas', () => {
   });
 
   it('offers the same Draft tools on every board', () => {
-    expect(SKETCH_TOOLS).toEqual(['LINE', 'PLINE', 'RECTANGLE', 'CIRCLE', 'ARC', 'ELLIPSE', 'OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE']);
+    expect(SKETCH_TOOLS).toEqual(['LINE', 'PLINE', 'SPLINE', 'RECTANGLE', 'CIRCLE', 'ARC', 'ELLIPSE', 'OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE']);
   });
 
   it('keys: Esc lets the selection go, then leaves a board in 3D keeping its work, never flat; Enter finishes in 3D only', () => {

@@ -25,12 +25,12 @@ function outlineBoard(viewId: string, nodes: ReadonlyMap<string, NodeDto>): Boar
   };
 }
 
-/** A part's own sketch (decision 520): Finish writes it into the part's definition; a part's sketch takes no ellipse. */
+/** A part's own sketch (decision 520): Finish writes it into the part's definition; a part's sketch takes an ellipse and a spline (decision 1104). */
 function partBoard(viewId: string, nodes: ReadonlyMap<string, NodeDto>): Board | null {
   const v = nodes.get(viewId);
   if (!v || !v.props.partSketchOf || typeof v.props.partSketchOf !== 'object') return null;
   return {
-    kind: 'part', viewId, title: v.name.replace(/^Sketch: /, ''), hint: HINT, tools: SKETCH_TOOLS.filter((c) => c !== 'ELLIPSE'), constraints: true,
+    kind: 'part', viewId, title: v.name.replace(/^Sketch: /, ''), hint: HINT, tools: SKETCH_TOOLS, constraints: true,
     finish: async () => { await finishPartBoard(viewId); }, cancel: () => cancelPartBoard(viewId), leave: leavePartSketch,
   };
 }

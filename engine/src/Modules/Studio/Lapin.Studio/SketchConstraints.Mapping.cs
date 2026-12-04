@@ -216,7 +216,7 @@ public static partial class SketchConstraints
     static (JsonObject?, string?) Reshaped(JsonObject c, Dictionary<string, (Shape Shape, string Name)> was, Dictionary<string, (Shape Shape, string Name)> now,
         HashSet<string> removed, HashSet<string> changed, List<string> candidates)
     {
-        static int Count(Shape s) => s is Polyline p ? p.Pts.Count * (p.Closed ? -1 : 1) : 0;
+        static int Count(Shape s) => s is Polyline p ? p.Pts.Count * (p.Closed ? -1 : 1) : s is Spline sp ? sp.Pts.Count * (sp.Closed ? -1 : 1) : 0;
         var same = Refs(c).All(r => !removed.Contains(r.Shape) && (!changed.Contains(r.Shape) || was[r.Shape].Shape.GetType() == now[r.Shape].Shape.GetType() && Count(was[r.Shape].Shape) == Count(now[r.Shape].Shape)));
         return same ? (c, null) : Geometric(c, was, now, removed, changed, candidates);
     }

@@ -187,6 +187,11 @@ public static class SymbolInstances
                     }
                     case Circle ci: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "circle", ["c"] = Pt(ci.C), ["r"] = N(ci.R / unit) })); break;
                     case Arc ar: items.Add((JsonNode)Pen(new JsonObject { ["type"] = "arc", ["c"] = Pt(ar.C), ["r"] = N(ar.R / unit), ["start"] = N(Deg(ar.Start)), ["end"] = N(Deg(ar.End)) }, "w")); break;
+                    case Spline sp:
+                        var run = sp.Points();
+                        if (sp.Closed) run.RemoveAt(run.Count - 1);
+                        items.Add((JsonNode)Pen(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(run.Select(q => (JsonNode)Pt(q)).ToArray()), ["closed"] = sp.Closed }));
+                        break;
                     // A symbol has no ellipses: one is its points by the one rule for curves (a whole one closed).
                     case Ellipse el:
                         var ep = el.Points();

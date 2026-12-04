@@ -6,6 +6,7 @@
 
 import type { Vec2 } from '../../platform/module';
 import { cross2, ptStrict } from '../../platform/vec';
+import { splinePoints } from './smoothCurve';
 
 export type Shape =
   | { type: 'line'; a: Vec2; b: Vec2 }
@@ -20,7 +21,9 @@ export type Shape =
    * An ellipse (audit S4): its centre, its major semi-axis `m` (a vector), its minor one `ratio` of it a quarter turn anticlockwise;
    * an elliptical arc runs anticlockwise between the parameters `start` and `end` (equal: the whole ellipse). P(t) = c + m cos t + n sin t.
    */
-  | { type: 'ellipse'; c: Vec2; m: Vec2; ratio: number; start: number; end: number };
+  | { type: 'ellipse'; c: Vec2; m: Vec2; ratio: number; start: number; end: number }
+  /** A smooth curve through its points (decision 1104: the natural cubic spline, periodic when `closed`; ./smoothCurve). */
+  | { type: 'spline'; pts: Vec2[]; closed: boolean };
 
 /** A point of an ellipse at parameter t. */
 export function ellipseAt(s: { c: Vec2; m: Vec2; ratio: number }, t: number): Vec2 {
@@ -66,6 +69,10 @@ export function fromJson(o: Json): Shape | null {
       const c = ptStrict(o.c), m = ptStrict(o.m);
       return c && m && typeof o.ratio === 'number' && o.ratio > 0 ? { type: 'ellipse', c, m, ratio: o.ratio, start: Number(o.start) || 0, end: Number(o.end) || 0 } : null;
     }
+    case 'spline': {
+      const pts = Array.isArray(o.pts) ? o.pts.map(ptStrict) : [];
+      return pts.length >= 2 && pts.every(Boolean) ? { type: 'spline', pts: pts as Vec2[], closed: !!o.closed && pts.length >= 3 } : null;
+    }
   }
   return null;
 }
@@ -78,6 +85,7 @@ export function toJson(s: Shape): Json {
     case 'circle': return { type: 'circle', c: arr(s.c), r: s.r };
     case 'arc': return { type: 'arc', c: arr(s.c), r: s.r, start: s.start, end: s.end };
     case 'ellipse': return { type: 'ellipse', c: arr(s.c), m: arr(s.m), ratio: s.ratio, ...(ellipseWhole(s) ? {} : { start: s.start, end: s.end }) };
+    case 'spline': return { type: 'spline', pts: s.pts.map(arr), ...(s.closed ? { closed: true } : {}) };
   }
 }
 
@@ -228,6 +236,7 @@ export function prims(s: Shape): Prim[] {
     case 'circle': return [{ kind: 'arc', c: s.c, r: s.r, start: 0, end: 0, full: true }];
     case 'arc': return [{ kind: 'arc', c: s.c, r: s.r, start: s.start, end: s.end, full: false }];
     case 'ellipse': { const pts = ellipsePoints(s); return pts.slice(1).map((b, i) => ({ kind: 'seg' as const, a: pts[i], b })); }
+    case 'spline': { const pts = splinePoints(s.pts, s.closed); return pts.slice(1).map((b, i) => ({ kind: 'seg' as const, a: pts[i], b })); }
   }
 }
 
@@ -242,6 +251,7 @@ export function bounds(s: Shape): { min: Vec2; max: Vec2 } {
       for (let k = 0; k < 4; k++) if (angleInArc((k * Math.PI) / 2, s.start, s.end)) pts.push(at(s.c, s.r, (k * Math.PI) / 2));
       break;
     case 'ellipse': pts = ellipsePoints(s); break;
+    case 'spline': pts = splinePoints(s.pts, s.closed); break;
   }
   return {
     min: P(Math.min(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y))),
@@ -295,6 +305,7 @@ export function keyPoints(s: Shape): KeyPoints {
       for (let i = 0; i < 4; i++) if (angleInArc((i * Math.PI) / 2, s.start, s.end)) k.quadrants.push(at(s.c, s.r, (i * Math.PI) / 2));
       break;
     }
+    case 'spline': k.endpoints.push(...s.pts); break;
     case 'ellipse': {
       // Its centre and its axes' ends (those on an arc of it), an arc's ends and middle.
       const whole = ellipseWhole(s);
@@ -384,6 +395,7 @@ export function polylines(s: Shape): Vec2[][] {
       return [Array.from({ length: n + 1 }, (_, i) => at(s.c, s.r, s.start + (sw * i) / n))];
     }
     case 'ellipse': return [ellipsePoints(s)];
+    case 'spline': return [splinePoints(s.pts, s.closed)];
   }
 }
 
@@ -436,6 +448,7 @@ export type Line = [Vec2, Vec2];
 export function segmentsOf(s: Shape): Line[] {
   if (s.type === 'line') return [[s.a, s.b]];
   if (s.type === 'ellipse') return segmentsOf({ type: 'polyline', pts: ellipsePoints(s), closed: false });
+  if (s.type === 'spline') return segmentsOf({ type: 'polyline', pts: splinePoints(s.pts, s.closed), closed: false });
   if (s.type === 'polyline') {
     const n = s.pts.length, out: Line[] = [];
     for (let i = 0; i < (s.closed ? n : n - 1); i++) if (Math.abs(bulgeOf(s, i)) <= 1e-12) out.push([s.pts[i], s.pts[(i + 1) % n]]);

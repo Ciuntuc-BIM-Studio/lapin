@@ -123,7 +123,7 @@ function shapeIn(s: Shape, L: (p: Vec2) => Vec2, angle: number): Shape {
   const a = (angle * Math.PI) / 180;
   switch (s.type) {
     case 'line': return { type: 'line', a: L(s.a), b: L(s.b) };
-    case 'polyline': return { ...s, pts: s.pts.map(L) };
+    case 'polyline': case 'spline': return { ...s, pts: s.pts.map(L) };
     case 'circle': return { type: 'circle', c: L(s.c), r: s.r };
     case 'arc': return { type: 'arc', c: L(s.c), r: s.r, start: s.start - a, end: s.end - a };
     case 'ellipse': { const o = L({ x: 0, y: 0 }), mm = L(s.m); return { ...s, c: L(s.c), m: { x: mm.x - o.x, y: mm.y - o.y } }; }
@@ -322,7 +322,7 @@ export function useCadCanvas(o: {
     const base = from ?? cad.step?.base ?? null;
     const prefs = usePrefs.getState();
     // Object Snap Override (forum topic 154): an armed snap is the only one this point takes.
-    const s = snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly) ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance }) : null;
+    const s = !cad.step?.raw && snapsOn(cad.snapOverride, cad.osnap, cad.gridOnly) ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance }) : null;
     if (s && !isLineSnap(s)) {
       // Resting on a snap acquires it for the guide lines.
       if (!hold.current || Math.hypot(hold.current.p.x - s.point.x, hold.current.p.y - s.point.y) > 1e-9) {

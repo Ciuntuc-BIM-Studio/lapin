@@ -10984,6 +10984,14 @@ export const scenes = [
       t.expect(cage?.points?.[12]?.[2] > 0.5, 'the lifted cage point stands above the others');
       t.expect(await t.page.locator('[data-subd=cage] .subd-edge').count() > 0, 'the cage is drawn over the body');
       await t.shot('studio-subd-cage', { of: '[data-testid=view3d]', pad: 0 });
+      // The bar shows a shaping tool only under its filter: Extrude and Delete faces with Face, Insert loop and Crease with Edge.
+      const op = (name) => t.page.locator(`[data-sketch-bar=subd] [data-subd-op=${name}]`).count();
+      t.expect((await op('extrude')) === 0 && (await op('loop')) === 0, 'with the point filter the bar has no shaping tool');
+      await t.page.locator('[data-subd-filter=face]').click();
+      t.expect((await op('extrude')) === 1 && (await op('delete')) === 1 && (await op('loop')) === 0, 'the Face filter shows Extrude and Delete faces');
+      await t.page.locator('[data-subd-filter=edge]').click();
+      t.expect((await op('loop')) === 1 && (await op('crease')) === 1 && (await op('extrude')) === 0, 'the Edge filter shows Insert loop and Crease');
+      await t.page.locator('[data-subd-filter=vertex]').click().catch(() => {});
       await t.keys('Escape');
       t.expect(await t.page.locator('[data-sketch-bar=subd]').count() === 0, 'Esc leaves the cage edit mode');
     },
@@ -18556,7 +18564,7 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 11, 'the bar has eleven tools');
+      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 12, 'the bar has twelve tools');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);
@@ -18771,6 +18779,290 @@ export const scenes = [
       t.expect((await t.nodes()).filter((n) => n.props.operation === 'part').length === 0, 'the temporary object is gone');
       await t.wait(1500);
       await t.shot('parts-library', { of: 'nav.browser', pad: 0 });
+    },
+  },
+  {
+    // Special shapes in the Parts editor (decision 1104, docs/plan-part-shapes.md): a closed Spline outline, one of its points dimensioned,
+    // extruded; an extrusion with Taper and Twist under More; a sweep that rises (a spiral); the Free form tool, its cage and a formula.
+    id: 'parts-shapes',
+    touches: ['studio', 'core', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', selection: null, selected: [], keyPlan: false });
+      await t.wait(1200);
+      const tree = page.locator('[data-testid=part-tree]');
+      const table = page.locator('[data-testid=part-params]');
+      const bar = page.locator('[data-testid=part-sketch-bar]');
+      const form = page.locator('[data-testid=part-solid-form]');
+      const newPart = async () => {
+        await page.locator('nav.browser [data-tab=catalog]').click();
+        await page.locator('[data-testid=catalog] [data-kind=parts]').click();
+        await page.locator('[data-testid=catalog-parts] [data-action=part-new]').click();
+        await tree.waitFor({ timeout: 15_000 });
+        await table.waitFor({ timeout: 10_000 });
+        await t.wait(800);
+      };
+      const finishPart = async () => {
+        await page.locator('[data-testid=part-bar-finish]').click();
+        await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
+      };
+      const box = async () => page.locator('[data-testid=view3d]').boundingBox();
+      const click = async (fx, fy) => { const b = await box(); const x = b.x + b.width * fx, y = b.y + b.height * fy; await page.mouse.move(x, y, { steps: 3 }); await page.mouse.click(x, y); await t.wait(250); };
+      const board = async () => (await t.nodes()).find((n) => n.props.partSketchOf)?.id ?? null;
+      const drafted = async () => { const id = await board(); return (await t.nodes()).filter((n) => n.props.viewId === id && n.props.shape).map((n) => n.props.shape); };
+      const typed = async (text) => { await page.keyboard.type(text); await t.keys('Enter'); await t.wait(300); };
+      const sketchOn = async (plane) => {
+        await page.locator('[data-part-tool=sketch]').click();
+        if (plane) await page.locator('[data-testid=part-add-sketch] select').selectOption(plane);
+        await page.locator('[data-testid=part-add-sketch-button]').click();
+        await bar.waitFor({ timeout: 15_000 });
+        await t.wait(1500);
+      };
+
+      // (a) A closed Spline outline.
+      await newPart();
+      await sketchOn();
+      // Snap and Polar off: the points land where they are clicked.
+      for (const sel of ['[data-testid=snap-toggle]', '.cad-toggle:text-is("POLAR")']) { const b = page.locator(sel); if (/\bon\b/.test(await b.getAttribute('class') ?? '')) await b.click(); }
+      await bar.locator('[data-sketch-tool=SPLINE]').click();
+      const P = [[0.34, 0.5], [0.4, 0.36], [0.52, 0.32], [0.58, 0.43], [0.68, 0.33], [0.78, 0.46], [0.72, 0.62], [0.55, 0.67], [0.4, 0.62]];
+      await click(...P[0]);
+      await click(0.5, 0.8);
+      await typed('U');
+      for (const p of P.slice(1)) await click(...p);
+      await typed('C');
+      await t.wait(800);
+      const sp = (await drafted()).find((s) => s.type === 'spline');
+      t.expect(sp && sp.closed && sp.pts.length === P.length, 'C closes the spline, and U took back the last point: ' + JSON.stringify(sp));
+      // The dimension: two of its points, a parameter named on the way.
+      await bar.locator('[data-sketch-constraint=dimension]').click();
+      const misses = async () => ((await page.locator('[data-testid=command-line]').innerText()).match(/Nothing drafted/g) ?? []).length;
+      const pick = async (fx, fy) => {
+        const b = await box();
+        for (const [dx, dy] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [6, 0]]) {
+          const before = await misses();
+          const x = b.x + b.width * fx + dx, y = b.y + b.height * fy + dy;
+          await page.mouse.move(x - 15, y - 8, { steps: 2 });
+          await page.mouse.move(x, y, { steps: 3 });
+          await t.wait(500);
+          await page.mouse.click(x, y);
+          await t.wait(500);
+          if ((await misses()) === before) return true;
+        }
+        return false;
+      };
+      t.expect(await pick(...P[0]), 'the first point of the spline is picked');
+      t.expect(await pick(...P[5]), 'the second point of the spline is picked');
+      const prompt = await page.locator('[data-testid=command-line]').innerText();
+      const span = Math.round(Number(/distance ([\d.]+) mm/.exec(prompt)?.[1] ?? 0) / 10) * 10;
+      t.expect(span > 100, 'the dimension asks for its value: ' + prompt.slice(-200));
+      await page.keyboard.type(`Span = ${span}`);
+      await t.keys('Enter');
+      await t.wait(1000);
+      await t.keys('Escape');
+      await t.until(async () => (await table.locator('[data-part-param-row=Span]').count()) === 1, 'Span is a parameter of the part');
+      await t.wait(600);
+      await page.mouse.move(10, 10);
+      await t.shot('parts-shapes-spline', { of: '[data-testid=view3d]', pad: 0 });
+      // A point of the spline dragged in the constrained sketch: the curve follows, the dimension holds.
+      const before = (await drafted()).find((s) => s.type === 'spline').pts;
+      const spId = async () => { const id = await board(); return (await t.nodes()).find((n) => n.props.viewId === id && n.props.shape?.type === 'spline').id; };
+      await t.ui({ selection: await spId(), selected: [await spId()] });
+      await t.wait(800);
+      const grips = page.locator('[data-sketch3d=grip]');
+      t.expect((await grips.count()) === P.length, 'the spline shows a grip on each of its points: ' + (await grips.count()));
+      const dragGrip = async (i, dx, dy) => {
+        const r = await grips.nth(i).boundingBox();
+        const x = r.x + r.width / 2, y = r.y + r.height / 2;
+        await page.mouse.move(x, y, { steps: 3 });
+        await page.mouse.down();
+        await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+        await page.mouse.move(x + dx, y + dy, { steps: 4 });
+        await t.wait(300);
+        await page.mouse.up();
+        await t.wait(900);
+      };
+      const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const a0 = (await drafted()).find((s) => s.type === 'spline').pts;
+      await dragGrip(2, 25, -35);
+      const a1 = (await drafted()).find((s) => s.type === 'spline').pts;
+      t.expect(dist(a0[2], a1[2]) > 0.01, 'dragging a spline point moves it');
+      t.expect(Math.abs(dist(a1[0], a1[5]) - dist(a0[0], a0[5])) < 1e-3, 'the Span dimension holds while a point is dragged');
+      // Finish the sketch, extrude it 40 mm: a table top.
+      await t.ui({ selection: null, selected: [] });
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'Esc finishes the sketch');
+      const frame3d = async (target, distance, azimuth = 0.7, pitch = -0.45) => {
+        await page.evaluate(async (o) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(o, false), { target, distance, azimuth, pitch });
+        await t.wait(900);
+      };
+      // The bar and the form under it, one picture.
+      const formShot = async (name) => {
+        const a = await page.locator('[data-testid=parts-editor-bar]').boundingBox(), f = await form.boundingBox();
+        const top = Math.min(a.y, f.y), bottom = Math.max(a.y + a.height, f.y + f.height), left = Math.min(a.x, f.x), right = Math.max(a.x + a.width, f.x + f.width);
+        await t.shot(name, { clip: { x: left - 6, y: top - 6, width: right - left + 12, height: bottom - top + 12 } });
+      };
+      const extrude = async (depth, pick = 'last') => {
+        await page.locator('[data-part-tool=extrude]').click();
+        await form.waitFor({ timeout: 10_000 });
+        const n = await form.locator('[data-field=body-sketch] option').count();
+        await form.locator('[data-field=body-sketch]').selectOption({ index: pick === 'last' ? n - 1 : pick });
+        await form.locator('[data-field=body-depth]').fill(depth);
+      };
+      await extrude('40 mm');
+      await form.locator('[data-testid=part-solid-add]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the extrusion is a second body');
+      await tree.locator('[data-part-body-remove=Body]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 1, 'the starting box is removed');
+      await frame3d({ x: 0.55, y: 0.45, z: 0.02 }, 1.5);
+      await t.shot('parts-shapes-spline-body', { of: '[data-testid=view3d]', pad: 0 });
+      await finishPart();
+
+      // (b) A twisted, tapering column: an extrusion with Taper and Twist under More.
+      await newPart();
+      await sketchOn();
+      for (const sel of ['[data-testid=snap-toggle]', '.cad-toggle:text-is("POLAR")']) { const b = page.locator(sel); if (/\bon\b/.test(await b.getAttribute('class') ?? '')) await b.click(); }
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await click(0.42, 0.4);
+      await click(0.58, 0.6);
+      await t.wait(400);
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'the column\'s section is finished');
+      await extrude('1800 mm');
+      await form.locator('[data-testid=part-more] summary').click();
+      await form.locator('[data-field=body-twist]').fill('90');
+      await form.locator('[data-field=body-taper]').fill('0.5');
+      await t.wait(300);
+      await t.shot('parts-shapes-twist-form', { of: form, pad: 8 });
+      await form.locator('[data-testid=part-solid-add]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the column is a second body');
+      await tree.locator('[data-part-body-remove=Body]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 1, 'the starting box is removed');
+      await frame3d({ x: 0.5, y: 0.25, z: 0.9 }, 4.6, 0.8, -0.12);
+      await t.shot('parts-shapes-twist', { of: '[data-testid=view3d]', pad: 0 });
+      await finishPart();
+
+      // (c) A spiral handrail: a circle swept along a circle that rises, Rise =H and Turns.
+      await newPart();
+      await sketchOn();
+      await bar.locator('[data-sketch-tool=CIRCLE]').click();
+      await typed('0,0');
+      await typed('300');
+      await t.wait(300);
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'the path circle is finished');
+      await sketchOn('xz');
+      await bar.locator('[data-sketch-tool=CIRCLE]').click();
+      await typed('300,0');
+      await typed('25');
+      await t.wait(300);
+      await t.keys('Escape');
+      await t.until(async () => (await bar.count()) === 0, 'the profile circle is finished');
+      await page.locator('[data-part-tool=sweep]').click();
+      await form.waitFor({ timeout: 10_000 });
+      const optionsOf = (field) => form.locator(`[data-field=${field}] option`).allTextContents();
+      await form.locator('[data-field=body-sketch]').selectOption({ index: (await form.locator('[data-field=body-sketch] option').count()) - 1 });
+      const pathOptions = await optionsOf('body-path');
+      await form.locator('[data-field=body-path]').selectOption({ index: pathOptions.findIndex((o) => /Sketch 2/.test(o)) });
+      await form.locator('[data-testid=part-more] summary').click();
+      await form.locator('[data-field=body-rise]').fill('=H / 2');
+      await form.locator('[data-field=body-turns]').fill('2');
+      await t.wait(300);
+      await t.shot('parts-shapes-spiral-form', { of: form, pad: 8 });
+      await form.locator('[data-testid=part-solid-add]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the sweep is a second body');
+      await tree.locator('[data-part-body-remove=Body]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 1, 'the starting box is removed');
+      await finishPart();
+
+      // The ellipse in a constrained sketch: its grips (the rectangle's constraints make the sketch constrained).
+      await newPart();
+      await sketchOn();
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await click(0.2, 0.3); await click(0.3, 0.4);
+      await bar.locator('[data-sketch-tool=ELLIPSE]').click();
+      await click(0.5, 0.5); await click(0.65, 0.5); await click(0.5, 0.62);
+      await t.wait(800);
+      const ellipse = async () => (await drafted()).find((s) => s.type === 'ellipse');
+      t.expect(await ellipse(), 'an ellipse is drawn in the part sketch');
+      const eid = await (async () => { const id = await board(); return (await t.nodes()).find((n) => n.props.viewId === id && n.props.shape?.type === 'ellipse').id; })();
+      await t.ui({ selection: eid, selected: [eid] });
+      await t.wait(800);
+      const eg = page.locator('[data-sketch3d=grip]');
+      t.expect((await eg.count()) === 3, 'the ellipse has a grip on its centre and one on each half axis');
+      const wide = (await ellipse()).m;
+      await dragGrip(1, 40, 0);
+      t.expect(Math.hypot(...(await ellipse()).m) > Math.hypot(...wide) + 1e-3, 'dragging a half axis makes the ellipse longer');
+      await t.keys('Escape');
+      await t.ui({ selection: null, selected: [] });
+      await bar.locator('[data-testid=part-sketch-cancel]').click().catch(() => {});
+      await page.getByRole('button', { name: 'Cancel' }).first().click().catch(() => {});
+      await t.wait(500);
+      await finishPart();
+
+      // (d) The Free form tool: a seat that follows =W, =D and =H, a point of its cage held by a formula, then the width changed.
+      await newPart();
+      await page.locator('[data-part-tool=free]').click();
+      const free = page.locator('[data-testid=part-free-form]');
+      await free.waitFor({ timeout: 10_000 });
+      await free.locator('[data-field=free-height]').fill('=H / 6');
+      await t.shot('parts-shapes-free-form', { of: free, pad: 8 });
+      await free.locator('[data-testid=part-free-add]').click();
+      await page.locator('[data-subd=cage]').waitFor({ timeout: 15_000 });
+      // The starting box goes (the free-form body is the part), then the cage is entered again with Edit shape.
+      await page.locator('[data-action=leave-cage]').click();
+      await t.until(async () => (await page.locator('[data-subd=cage]').count()) === 0, 'Done leaves the cage');
+      await tree.locator('[data-part-body-remove=Body]').click();
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 1, 'the starting box is removed');
+      await tree.locator('[data-part-body-shape]').click();
+      await page.locator('[data-subd=cage]').waitFor({ timeout: 15_000 });
+      await frame3d({ x: 0.1, y: -0.1, z: -0.15 }, 2.4, 0.7, -0.6);
+      // The middle of the top: found in the cage as the engine holds it, picked by clicking its point.
+      const placed = (await t.nodes()).find((n) => n.props.operation === 'part');
+      const cage = await t.call('doc.query', { name: 'studio.subdCage', args: { id: placed.id, body: 'Body 2' } });
+      const local = cage.local;
+      const zmax = Math.max(...local.map((p) => p[2]));
+      const centre = local.map((p, i) => [i, Math.abs(p[0]) + Math.abs(p[1]) + (zmax - p[2]) * 10]).sort((p, q) => p[1] - q[1])[0][0];
+      const dot = await page.locator(`[data-subd-point="${centre}"]`).boundingBox();
+      await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2, { steps: 3 });
+      await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+      await t.wait(400);
+      await page.locator('[data-field=subd-point-z]').fill('=H / 12');
+      await page.locator('[data-field=subd-point-z]').press('Enter');
+      await t.wait(900);
+      await page.mouse.move(10, 10);
+      await t.shot('parts-shapes-free-cage', { of: '[data-testid=view3d]', pad: 0 });
+      await page.locator('[data-action=leave-cage]').click();
+      await t.until(async () => (await page.locator('[data-subd=cage]').count()) === 0, 'Done leaves the cage');
+      // The width changed in Parameters: the cage, and the smooth body with it, follows.
+      const sizeNow = async () => (await t.call('doc.query', { name: 'studio.subdCage', args: { id: placed.id, body: 'Body 2' } })).size;
+      t.expect(Math.abs((await sizeNow())[0] - 1) < 1e-6, 'the free form is as wide as W: ' + JSON.stringify(await sizeNow()));
+      const w = table.locator('[data-part-param-row=W] [data-field=param-default]');
+      await w.fill('1600');
+      await w.press('Enter');
+      await t.until(async () => Math.abs((await sizeNow())[0] - 1.6) < 1e-6, 'the free form follows W = 1600 mm');
+      await w.fill('1000');
+      await w.press('Enter');
+      await t.until(async () => Math.abs((await sizeNow())[0] - 1) < 1e-6, 'W back to 1000 mm');
+      await finishPart();
+      // The parts placed in the model, away from the house: the handrail, and the seat twice, the second one wider.
+      const parts = (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts;
+      const storey = await t.storey();
+      const byName = (n) => parts.find((p) => p.name === n);
+      const handrail = await t.cmd('studio.placePart', { typeId: byName('Part 3').id, storeyId: storey, at: [30, 30] });
+      const seat1 = await t.cmd('studio.placePart', { typeId: byName('Part 5').id, storeyId: storey, at: [30, 40] });
+      const seat2 = await t.cmd('studio.placePart', { typeId: byName('Part 5').id, storeyId: storey, at: [32.2, 40] });
+      await t.cmd('studio.setPartValues', { ids: [seat1.id], values: { W: 1.6 } });
+      await t.ui({ view: '3d', selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await frame3d({ x: 30, y: 30, z: 0.4 }, 3, 0.7, -0.3);
+      const vb0 = await box();
+      await t.shot('parts-shapes-spiral', { clip: { x: vb0.x + 80, y: vb0.y + 180, width: vb0.width - 80, height: vb0.height - 290 } });
+      await frame3d({ x: 31.2, y: 40, z: 0.1 }, 4.2, 0.7, -0.45);
+      const vb = await box();
+      await t.shot('parts-shapes-free-wide', { clip: { x: vb.x + 80, y: vb.y + 180, width: vb.width - 80, height: vb.height - 290 } });
     },
   },
   {

@@ -20,6 +20,7 @@ export function closesShape(shape: Record<string, unknown> | null | undefined): 
   if (s.type === 'circle') return true;
   if (s.type === 'polyline') return s.closed && (s.pts.length >= 3 || (s.pts.length >= 2 && hasArcs(s)));
   if (s.type === 'ellipse') return ellipseWhole(s);
+  if (s.type === 'spline') return s.closed && s.pts.length >= 3;
   return false;
 }
 
@@ -49,7 +50,7 @@ export function originGripAt(node: NodeDto): Vec2 | null {
   }
   const s = node.props.shape ? fromJson(node.props.shape as Record<string, unknown>) : null;
   if (!s) return null;
-  if (s.type === 'polyline') return s.pts[0] ?? null;
+  if (s.type === 'polyline' || s.type === 'spline') return s.pts[0] ?? null;
   if (s.type === 'circle' || s.type === 'ellipse') return s.c;
   return null;
 }
