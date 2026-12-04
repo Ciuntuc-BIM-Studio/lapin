@@ -16612,6 +16612,52 @@ export const scenes = [
     },
   },
   {
+    // In-app report #212 (decision 1071): a curved wall going on tangentially into a straight one of the same type shows no line
+    // where they meet in 3D, as two walls in line; Draw joints on the material brings it back.
+    id: 'tangent-seam',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      // A half circle from (0, 0) to (10, 0) bulging to the left (+y), then a straight wall along its tangent at (10, 0).
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 10, y2: 0, arc: 5 });
+      const way = -1;
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 10, y1: 0, x2: 10, y2: 6 * way });
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcWall').length === 2, 'a curved wall and a straight one');
+      await open3d(t);
+      await t.page.evaluate(async (w) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: w > 0 ? -0.6 : 0.6, pitch: -0.3, distance: 18, target: { x: 8, y: 2 * w, z: 1.5 } }, false), way);
+      await t.wait(1500);
+      await t.shot('tangent-seam', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // Forum topic 364 (decision 1070): a spot level on a floor set 10 cm below its level writes the floor's top, follows it when
+    // it is raised, and its properties write it as an altitude too (±0.00 = +100.00).
+    id: 'spot-level-on-element',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      const floor = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [6, 0], [6, 4], [0, 4]], offset: -0.1 })).id;
+      await t.cmd('project.levelDatum', { tie: 100 });
+      const spot = (await t.cmd('drafting.addDimension', { viewId: plan, dimKind: 'level', a: [2, 2], at: [4, 2] })).id;
+      t.expect((await t.nodes()).find((n) => n.id === spot)?.props.host === floor, 'the spot level stands on the floor');
+      const drawn = async () => JSON.stringify(await t.call('doc.query', { name: 'view.drawing', args: { id: plan } }));
+      t.expect((await drawn()).includes('−0.10'), 'it writes the floor\'s top, −0.10, not the level\'s ±0.00');
+      await t.ui({ view: 'plan', keyPlan: false, selection: spot, selected: [spot] });
+      await t.fit();
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-field=dimension-level-host]').count() === 1, 'its properties name the element it stands on');
+      await t.page.locator('[data-field=dimension-level-datum]').selectOption('both');
+      await t.until(async () => (await drawn()).includes('+99.90'), 'the spot written as both, its altitude +99.90');
+      const [cx, cy] = await t.planPoint(3, 2);
+      await t.shot('spot-level-on-element', { clip: { x: cx - 360, y: cy - 200, width: 720, height: 400 } });
+      await t.cmd('element.update', { id: floor, attrs: { offset: 0.05 } });
+      t.expect((await drawn()).includes('+0.05'), 'the floor raised, the spot reads its new top');
+    },
+  },
+  {
     // One Tag tool (S9): its first choice is what it tags; a room's area tagged by clicking inside the room, a keynote's code.
     id: 'tag-sources',
     touches: ['drafting', 'architecture'],

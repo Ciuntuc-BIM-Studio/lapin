@@ -188,4 +188,65 @@ public class SeamTests
         Assert.NotEmpty(joined.Edges);
         Assert.Equal(0, VerticalInside(joined, 0.5, 9.5, -5, 5));
     }
+
+    /// <summary>The drawing's segments of one pen layer that run vertically, as their x.</summary>
+    static List<double> VerticalXs(JsonObject d, string layer)
+    {
+        var o = new List<double>();
+        foreach (var p in d["pens"]!.AsArray().OfType<JsonObject>().Where(p => (string)p["layer"]! == layer))
+        {
+            if (p["segments"] is not JsonArray a) continue;
+            for (var i = 0; i + 3 < a.Count; i += 4)
+            {
+                double x0 = (double)a[i]!, y0 = (double)a[i + 1]!, x1 = (double)a[i + 2]!, y1 = (double)a[i + 3]!;
+                if (Math.Abs(x0 - x1) < 1e-6 && Math.Abs(y0 - y1) > 1e-3) o.Add(x0);
+            }
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// In-app report #212 (decision 1071): a curved wall running tangentially into a straight one of the same type shows no line
+    /// where they meet, in 3D as in the elevation, as the coplanar seams; a material whose joints are drawn keeps it.
+    /// </summary>
+    [Fact]
+    public void A_curved_wall_going_on_tangentially_into_a_straight_one_shows_no_line_where_they_meet()
+    {
+        var f = Full();
+        var type = Rendered(f);
+        // A half circle from (0, 0) to (10, 0): at (10, 0) its tangent is along y, the straight wall goes on from there.
+        var arc = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 10, ["y2"] = 0, ["arc"] = 5, ["typeId"] = type })!["id"]!;
+        var way = f.Bounds(arc).Min.Y < -1 ? 1 : -1;
+        var straight = f.Wall(10, 0, 10, 6 * way, type);
+        bool AtJoint(RenderPart p) => VerticalInside(p, 9.5, 10.5, -0.02, 0.02) > 0;
+        var snap = f.Session.Snapshot();
+        foreach (var id in new[] { arc, straight })
+            foreach (var name in new[] { "Render", "Plaster" })
+                Assert.False(AtJoint(Part(Item(snap, id), name)), $"{name} of {(id == arc ? "the curved wall" : "the straight wall")} shows the joint");
+        // The elevation looking at the straight wall's faces: as many vertical lines as without the curve's tangent joint.
+        var dir = "east";
+        var before = VerticalXs(View(f, "elevation", new JsonObject { ["direction"] = dir }), "SEEN").Count;
+        var render = Part(Item(snap, straight), "Render").Material!;
+        var plaster = Part(Item(snap, straight), "Plaster").Material!;
+        f.Run("material.update", new JsonObject { ["id"] = render, ["drawJoints"] = true });
+        var d = f.RunDiff("material.update", new JsonObject { ["id"] = plaster, ["drawJoints"] = true });
+        var joints = f.Session.Snapshot();
+        Assert.True(AtJoint(Part(Item(joints, straight), "Render")) || AtJoint(Part(Item(joints, arc), "Render")));
+        var after = VerticalXs(View(f, "elevation", new JsonObject { ["direction"] = dir }), "SEEN").Count;
+        Assert.True(after > before, $"the elevation drew {before} vertical lines with the joint hidden, {after} with it drawn");
+        _ = d;
+    }
+
+    /// <summary>Two straight walls meeting at a gentle fold (10°, not a curve's chord) keep their line: a fold drawn is no tangent.</summary>
+    [Fact]
+    public void Two_straight_walls_at_a_gentle_fold_keep_their_line()
+    {
+        var f = Full();
+        var type = Rendered(f);
+        var a = f.Wall(0, 0, 6, 0, type);
+        var t = 10 * Math.PI / 180;
+        var b = f.Wall(6, 0, 6 + 6 * Math.Cos(t), 6 * Math.Sin(t), type);
+        var snap = f.Session.Snapshot();
+        Assert.True(VerticalInside(Part(Item(snap, a), "Render"), 5.5, 6.5, -0.5, 0.5) + VerticalInside(Part(Item(snap, b), "Render"), 5.5, 6.5, -0.5, 0.5) > 0);
+    }
 }

@@ -143,6 +143,9 @@ public static class HiddenLines
         // depth = C + A·x + B·y over the face's plane
         public required double C, A, B;
         public required int Solid, Face;
+        /// <summary>The face's normal (zero for a cut area), and whether it is a chord of a curve (along a seam of <see cref="ChordSeams"/>).</summary>
+        public Vec3 Normal;
+        public bool Curved;
     }
 
     /// <param name="hidden">Also return the parts of the edges that are hidden (for dashed hidden lines); otherwise that list stays empty.</param>
@@ -219,7 +222,8 @@ public static class HiddenLines
                 var a = -Vec3.Dot(n, view.Right) / nd;
                 var b = -Vec3.Dot(n, view.Up) / nd;
                 var c = -Vec3.Dot(n, view.Origin - p0) / nd;
-                front[(si, fi)] = AddOccluder(occluders, rings, c, a, b, si, fi);
+                var occ = front[(si, fi)] = AddOccluder(occluders, rings, c, a, b, si, fi);
+                occ.Normal = n;
             }
 
             var topo = Topology.Build(s);
@@ -228,6 +232,11 @@ public static class HiddenLines
             var (whole, map) = chords && smooth?[si] != true ? Welded(s) : (s, null);
             var wtopo = map == null ? topo : Topology.Build(whole);
             var seams = chords && smooth?[si] != true ? ChordSeams(whole, wtopo, creaseCos) : null;
+            // The faces along those seams are a curve's chords: one goes on tangentially into another solid's face (Tangent).
+            foreach (var wk in seams ?? [])
+                if (wtopo.ByEdge.TryGetValue(wk, out var along))
+                    foreach (var use in along)
+                        if (front.TryGetValue((si, wtopo.HalfEdges[use].Face), out var chord)) chord.Curved = true;
             foreach (var (key, uses) in topo.ByEdge)
             {
                 var h = topo.HalfEdges[uses[0]];
@@ -293,7 +302,7 @@ public static class HiddenLines
             foreach (var o in grid.Near(a, b))
             {
                 if (o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) continue;
-                if (face != null && Joins(e.Solid, o.Solid) && Coplanar(o, face, (a + b) * 0.5)) { Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, covered); continue; }
+                if (face != null && Joins(e.Solid, o.Solid) && (Coplanar(o, face, (a + b) * 0.5) || Tangent(o, face, a, b, dA, dB, creaseCos))) { Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, covered); continue; }
                 if (o.MinDepth > Math.Max(dA, dB) - DepthEps) continue;
                 Covered(o, a, b, dA, dB, covered);
             }
@@ -307,7 +316,7 @@ public static class HiddenLines
                 var seam = new List<(double, double)>();
                 if (face != null)
                     foreach (var o in grid.Near(a, b))
-                        if (!(o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) && Joins(e.Solid, o.Solid) && Coplanar(o, face, (a + b) * 0.5)) Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, seam);
+                        if (!(o.Solid == e.Solid && (o.Face == e.FaceA || o.Face == e.FaceB)) && Joins(e.Solid, o.Solid) && (Coplanar(o, face, (a + b) * 0.5) || Tangent(o, face, a, b, dA, dB, creaseCos))) Polygon2.InsideIntervals(o.Rings, outA, outB, 0, 1, seam);
                 var notShown = Polygon2.Outside([.. shown]);
                 foreach (var (s0, s1) in notShown)
                     foreach (var (h0, h1) in Polygon2.Outside(seam).Select(v => (Math.Max(v.Item1, s0), Math.Min(v.Item2, s1))))
@@ -347,6 +356,19 @@ public static class HiddenLines
 
     static bool Coplanar(Occluder o, Occluder f, Vec2 at) =>
         Math.Abs(o.A - f.A) < 1e-6 && Math.Abs(o.B - f.B) < 1e-6 && Math.Abs(DepthAt(o, at) - DepthAt(f, at)) < DepthEps;
+
+    /// <summary>How far (m, in depth) an edge may lie off a face it meets tangentially and still be that face's edge.</summary>
+    const double TangentEps = 1e-4;
+
+    /// <summary>
+    /// Whether face <paramref name="f"/> goes on tangentially into <paramref name="o"/> along the edge a→b (depths
+    /// <paramref name="da"/>, <paramref name="db"/>; in-app report #212, decision 1071): one of them is a curve's chord, they
+    /// turn less than the crease, and the edge lies on <paramref name="o"/>. A curved wall's last chord and the straight wall it
+    /// runs into read as one surface, as the chords of one curve do; a fold drawn between two flat faces keeps its line.
+    /// </summary>
+    static bool Tangent(Occluder o, Occluder f, Vec2 a, Vec2 b, double da, double db, double creaseCos) =>
+        (o.Curved || f.Curved) && Vec3.Dot(o.Normal, f.Normal) > creaseCos
+        && Math.Abs(DepthAt(o, a) - da) < TangentEps && Math.Abs(DepthAt(o, b) - db) < TangentEps;
 
     /// <summary>Adds the parts of segment a→b the occluder hides: inside its outline (even-odd) and nearer than the segment.</summary>
     static void Covered(Occluder o, Vec2 a, Vec2 b, double da, double db, List<(double, double)> hidden)

@@ -7,6 +7,11 @@ namespace Lapin.Geometry;
 /// drawings follow (<see cref="HiddenLines"/>, the plan's material drawing),
 /// here for the edges of the 3D view. Who joins whom (the same material) is the
 /// caller's: it hands over the neighbours' faces that qualify.
+/// <para>A surface also goes on where it meets a neighbour's face tangentially (in-app report #212, decision 1071): a
+/// curved wall's last chord and the straight wall it runs into, or two curved walls going on from one another. That is
+/// a curve's seam across two solids, so it follows the same rule as the seams between a curve's chords
+/// (<see cref="HiddenLines.ChordSeams"/>): one of the two faces is a chord of a curve, they turn less than the crease
+/// (<see cref="Tessellator.CreaseDeg"/>), and the edge lies on both. A fold someone drew between two flat faces keeps its line.</para>
 /// </summary>
 public static class Seams
 {
@@ -14,6 +19,7 @@ public static class Seams
     const double PlaneTol = 1e-5;       // m, as the hidden lines' depth
     const double Beside = 1e-4;         // m: how far across the edge "the other side" is tested
     const double BoxTol = 1e-3;         // m: faces whose boxes miss by more cannot touch
+    const double OnPlane = 1e-4;        // m: how far an edge may lie off a tangent neighbour's plane and still be its edge
 
     /// <summary>A planar face ready to be tested against: its plane, a basis in it and its rings in that basis.</summary>
     public sealed class Plane
@@ -23,11 +29,22 @@ public static class Seams
         public required Vec3 U, V;
         public required Vec2[][] Rings;
         public required Vec3 Min, Max;
+        /// <summary>A chord of a curve: one of its edges is a seam between a curve's chords (<see cref="HiddenLines.ChordSeams"/>).</summary>
+        public bool Curved;
 
         public Vec2 Map(Vec3 p) => VecMath.Project(p, U, V);
 
         /// <summary>The same plane, facing the same way: a surface that goes on, not one that meets this one face to face.</summary>
         public bool Coplanar(Plane f) => Vec3.Dot(Normal, f.Normal) > CoplanarCos && Math.Abs(D - f.D) < PlaneTol;
+
+        /// <summary>
+        /// A face this one may go on into tangentially (in-app report #212): either is a chord of a curve and they turn less
+        /// than <paramref name="cos"/> (the crease). Whether they share the edge is <see cref="Holds"/>'s, per edge.
+        /// </summary>
+        public bool Smooth(Plane f, double cos) => (Curved || f.Curved) && Vec3.Dot(Normal, f.Normal) > cos;
+
+        /// <summary>Whether the segment a→b lies in this face's plane.</summary>
+        public bool Holds(Vec3 a, Vec3 b) => Math.Abs(Vec3.Dot(Normal, a) - D) < OnPlane && Math.Abs(Vec3.Dot(Normal, b) - D) < OnPlane;
 
         public bool Touches(Plane f) =>
             Min.X <= f.Max.X + BoxTol && f.Min.X <= Max.X + BoxTol && Min.Y <= f.Max.Y + BoxTol && f.Min.Y <= Max.Y + BoxTol && Min.Z <= f.Max.Z + BoxTol && f.Min.Z <= Max.Z + BoxTol;
@@ -37,8 +54,10 @@ public static class Seams
     public static List<Plane> Planes(Solid s)
     {
         var o = new List<Plane>(s.Faces.Length);
-        foreach (var f in s.Faces)
+        var curved = CurvedFaces(s);
+        for (var fi = 0; fi < s.Faces.Length; fi++)
         {
+            var f = s.Faces[fi];
             if (f.Outer.Length < 3) continue;
             var n = f.Normal;
             var (u, v) = VecMath.PlaneBasis(n);
@@ -59,9 +78,21 @@ public static class Seams
                 }
                 rings[li] = ring;
             }
-            o.Add(new Plane { Normal = n, D = Vec3.Dot(n, s.Vertices[f.Outer[0]]), U = u, V = v, Rings = rings, Min = min, Max = max });
+            o.Add(new Plane { Normal = n, D = Vec3.Dot(n, s.Vertices[f.Outer[0]]), U = u, V = v, Rings = rings, Min = min, Max = max, Curved = curved.Contains(fi) });
         }
         return o;
+    }
+
+    /// <summary>The faces of <paramref name="s"/> that are chords of a curve: those along a seam between a curve's chords.</summary>
+    static HashSet<int> CurvedFaces(Solid s)
+    {
+        var faces = new HashSet<int>();
+        if (s.Faces.Length < 4) return faces;
+        var topo = Topology.Build(s);
+        foreach (var key in HiddenLines.ChordSeams(s, topo, Math.Cos(Tessellator.CreaseDeg * Math.PI / 180)))
+            if (topo.ByEdge.TryGetValue(key, out var uses))
+                foreach (var use in uses) faces.Add(topo.HalfEdges[use].Face);
+        return faces;
     }
 
     /// <summary>
@@ -72,7 +103,8 @@ public static class Seams
     /// of the edge goes on, in its own plane, into one of the
     /// <paramref name="neighbours"/>' faces: the surface continues there, so
     /// the edge is a seam. Where only part of the edge is covered (the wall
-    /// above is shorter), the rest stays a line.
+    /// above is shorter), the rest stays a line. A neighbour face it meets
+    /// tangentially along the edge (<see cref="Plane.Smooth"/>) is one it goes on into too.
     /// </summary>
     public static List<(Vec3 A, Vec3 B)> Edges(Solid s, IReadOnlyList<Plane> neighbours, double creaseDeg = Tessellator.CreaseDeg)
     {
@@ -89,7 +121,7 @@ public static class Seams
             if (own[fi] is not { } f) continue;
             List<Plane>? list = null;
             foreach (var n in neighbours)
-                if (n.Touches(f) && n.Coplanar(f)) (list ??= []).Add(n);
+                if (n.Touches(f) && (n.Coplanar(f) || n.Smooth(f, cos))) (list ??= []).Add(n);
             onward[fi] = list;
         }
 
@@ -134,7 +166,9 @@ public static class Seams
         var mid = (a + b) * 0.5;
         // Across the edge means away from the face itself.
         if (Polygon2.Inside(f.Rings, f.Map(mid + off))) off = -off;
-        foreach (var n in onward) Polygon2.InsideIntervals(n.Rings, n.Map(a + off), n.Map(b + off), 0, 1, covered);
+        // A face met tangentially goes on only where the edge lies on it: a parallel face a little off is another surface.
+        foreach (var n in onward)
+            if (n.Coplanar(f) || n.Holds(a, b)) Polygon2.InsideIntervals(n.Rings, n.Map(a + off), n.Map(b + off), 0, 1, covered);
     }
 
     /// <summary>The edges as the render mesh carries them: six floats a segment.</summary>
