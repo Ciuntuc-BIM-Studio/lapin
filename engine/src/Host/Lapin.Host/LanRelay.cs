@@ -168,7 +168,8 @@ public static class LanProxy
             catch (SocketException) { return (null, $"{u.Host} is not found on this network."); }
         }
         if (ips.Length == 0 || !ips.All(LanRelay.IsPrivate)) return (null, $"{u.Host} is not on a local network: join through a relay instead.");
-        return (u, null);
+        // Connect to the address checked, not to the name again: a second lookup could answer otherwise.
+        return (new UriBuilder(u) { Host = ips[0].ToString() }.Uri, null);
     }
 
     /// <summary>The frames between the window's socket and the host's, each way, until either closes.</summary>
