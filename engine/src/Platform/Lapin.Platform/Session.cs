@@ -51,8 +51,13 @@ public sealed partial class Session
     readonly System.Collections.Concurrent.ConcurrentDictionary<Solid, byte> _planesUsed = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The shared bodies' meshes (docs/plan-instancing.md), each with the body it was tessellated from; and those the interface has.</summary>
-    readonly Dictionary<string, (object Body, SharedMesh Mesh)> _meshes = [];
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, (object Body, SharedMesh Mesh)> _meshes = new();
     readonly HashSet<string> _meshesSent = [];
+    /// <summary>
+    /// One lock per shared body (docs/plan-performance.md, S1.3): the elements built on every core tessellate different bodies
+    /// at once, and the instances of one body wait for its mesh, made once. One lock for all of them made every body wait for the others'.
+    /// </summary>
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> _meshLocks = new();
 
     /// <summary>
     /// Everything that changes the project's history, as it happens: what the
@@ -1113,7 +1118,7 @@ public sealed partial class Session
         var meshesRemoved = new List<string>();
         foreach (var c in t.Entities)
             // (Before, or After for an undone add: undoing an import diffs the import, whose bodies were added.)
-            if ((c.Before ?? c.After)?.Class == StoredBodies.SharedClass && _store.Get(c.Id) == null && _meshes.Remove(c.Id)) { _meshesSent.Remove(c.Id); meshesRemoved.Add(c.Id); }
+            if ((c.Before ?? c.After)?.Class == StoredBodies.SharedClass && _store.Get(c.Id) == null && _meshes.TryRemove(c.Id, out _)) { _meshesSent.Remove(c.Id); _meshLocks.TryRemove(c.Id, out _); meshesRemoved.Add(c.Id); }
         return new Diff(++_version, false, nodes, removedNodes, [], [], render, renderRemoved, State(), relations, removedRelations, MeshesFor(render), meshesRemoved);
     }
 
@@ -1390,9 +1395,15 @@ public sealed partial class Session
     /// <summary>A shared body's mesh: tessellated once for as long as the body is the same (an entity's body, or the parts an instance brings: <see cref="SharedInstance.Local"/>).</summary>
     SharedMesh? MeshOf(SharedInstance inst, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
     {
-        if (inst.Local is { } local) lock (_meshes) return MeshOfLocked(inst.Body, local, local, e, read, bands);
+        if (inst.Local is { } local) return MeshOf(inst.Body, local, local, e, read, bands);
         if (read.Get(inst.Body) is not { Class: StoredBodies.SharedClass } shared || shared.Attrs[StoredBodies.Key] is not JsonObject body) return null;
-        lock (_meshes) return MeshOfLocked(inst.Body, body, StoredBodies.SharedParts(shared), e, read, bands);
+        return MeshOf(inst.Body, body, StoredBodies.SharedParts(shared), e, read, bands);
+    }
+
+    SharedMesh MeshOf(string bodyId, object body, IReadOnlyList<GeometryPart> shared, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
+    {
+        if (_meshes.TryGetValue(bodyId, out var known) && ReferenceEquals(known.Body, body)) return known.Mesh;
+        lock (_meshLocks.GetOrAdd(bodyId, _ => new object())) return MeshOfLocked(bodyId, body, shared, e, read, bands);
     }
 
     SharedMesh MeshOfLocked(string bodyId, object body, IReadOnlyList<GeometryPart> shared, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
@@ -1409,7 +1420,7 @@ public sealed partial class Session
         var (lo, hi) = box ?? (Vec3.Zero, Vec3.Zero);
         var mesh = new SharedMesh(bodyId, parts, [(float)lo.X, (float)lo.Y, (float)lo.Z, (float)hi.X, (float)hi.Y, (float)hi.Z]);
         _meshes[bodyId] = (body, mesh);
-        _meshesSent.Remove(bodyId);
+        lock (_meshesSent) _meshesSent.Remove(bodyId);
         return mesh;
     }
 
@@ -1425,7 +1436,9 @@ public sealed partial class Session
     /// <summary>Another project: the shared bodies' meshes of the last one go (the interface is sent a whole snapshot).</summary>
     void ForgetMeshes()
     {
-        lock (_meshes) { _meshes.Clear(); _meshesSent.Clear(); }
+        _meshes.Clear();
+        _meshLocks.Clear();
+        lock (_meshesSent) _meshesSent.Clear();
     }
 
     void ForgetAll()

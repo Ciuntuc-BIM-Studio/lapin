@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
+using Lapin.Geometry;
+using Lapin.Model;
 using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
@@ -49,5 +51,68 @@ public class ParallelBuildTests
         var all = Raise();
         Assert.True(one.Render.Count > 20);
         Assert.Equal(Fingerprint(one), Fingerprint(all));
+    }
+
+    /// <summary>
+    /// Shared bodies tessellated on every core at once (docs/plan-performance.md, S1.3: a lock per body, not one for all): each body's
+    /// mesh made once, the same as on one core, every instance pointing at it, every mesh sent once.
+    /// </summary>
+    [Fact]
+    public void Shared_bodies_meshed_on_every_core_are_the_meshes_one_core_makes()
+    {
+        // 48 bodies (a sphere-ish fan of a few hundred triangles each, all different) and 6 instances of each, mixed in order.
+        var es = new List<Entity>();
+        for (var b = 0; b < 48; b++)
+        {
+            var (v, t) = Dome(8 + b % 9, 6 + b % 5, 0.5 + b * 0.01);
+            es.Add(new Entity($"body{b}", StoredBodies.SharedClass, $"Body {b}", new JsonObject { [StoredBodies.Key] = StoredBodies.Write([("Body", "#c9ced6", v, t)]) }));
+        }
+        for (var k = 0; k < 6; k++)
+            for (var b = 0; b < 48; b++)
+                es.Add(new Entity($"i{b}-{k}", "IfcBuildingElementProxy", $"I {b} {k}", new JsonObject
+                {
+                    [StoredBodies.BodyOf] = $"body{b}",
+                    [StoredBodies.XfKey] = StoredBodies.WriteXf([1, 0, 0, 0, 1, 0, 0, 0, 1, b * 2.0, k * 2.0, 0]),
+                }));
+        string Print(Diff d) =>
+            string.Join("\n", d.Render.Select(r => $"{r.NodeId}>{r.Instance?.Mesh}")) + "\n#\n" +
+            string.Join("\n", (d.Meshes ?? []).OrderBy(m => m.Id, StringComparer.Ordinal).Select(m =>
+                $"{m.Id}|{string.Join(";", m.Parts.Select(p => $"{p.Positions.Length}:{p.Positions.Sum(x => (double)x):0.######}:{p.Indices.Length}:{p.Edges.Length}:{p.Lods?.Count ?? 0}"))}"));
+        string Snap(bool oneCore)
+        {
+            var f = new Fixture();
+            f.Session.OneCore = oneCore;
+            f.Session.Load(es, [], null);
+            var d = f.Session.Snapshot();
+            Assert.Equal(48, d.Meshes!.Count);
+            Assert.Equal(48 * 6, d.Render.Count(r => r.Instance != null));
+            return Print(d);
+        }
+        var one = Snap(true);
+        for (var round = 0; round < 3; round++) Assert.Equal(one, Snap(false));
+    }
+
+    /// <summary>A closed dome-and-floor body: <paramref name="seg"/> around, <paramref name="rings"/> up, radius <paramref name="r"/>.</summary>
+    static (List<Vec3> V, List<(int, int, int)> T) Dome(int seg, int rings, double r)
+    {
+        var v = new List<Vec3> { new(0, 0, 0) };
+        for (var j = 0; j < rings; j++)
+        {
+            var a = Math.PI / 2 * j / rings;
+            for (var i = 0; i < seg; i++)
+            {
+                var b = 2 * Math.PI * i / seg;
+                v.Add(new Vec3(r * Math.Cos(a) * Math.Cos(b), r * Math.Cos(a) * Math.Sin(b), r * Math.Sin(a)));
+            }
+        }
+        v.Add(new Vec3(0, 0, r));
+        var t = new List<(int, int, int)>();
+        int At(int j, int i) => 1 + j * seg + (i % seg);
+        for (var i = 0; i < seg; i++) t.Add((0, At(0, i + 1), At(0, i)));
+        for (var j = 0; j + 1 < rings; j++)
+            for (var i = 0; i < seg; i++) { t.Add((At(j, i), At(j, i + 1), At(j + 1, i + 1))); t.Add((At(j, i), At(j + 1, i + 1), At(j + 1, i))); }
+        var top = v.Count - 1;
+        for (var i = 0; i < seg; i++) t.Add((At(rings - 1, i), At(rings - 1, i + 1), top));
+        return (v, t);
     }
 }
