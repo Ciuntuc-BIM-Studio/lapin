@@ -83,8 +83,6 @@ export function RulesDialog() {
 
   const pack = packReadFor(loaded, selected);
   if (!list || !item) return <PendingDialog title="Rules" />;
-  // A refused read leaves no pack to edit: say why rather than wait on a read that is not coming.
-  if (!pack) return <PendingDialog title="Rules" error={readError} />;
   const readOnly = item.builtin;
 
   const duplicate = async () => {
@@ -133,7 +131,10 @@ export function RulesDialog() {
             <FirmFolderFiles ext="lapinrules" onPick={(f) => importPack(f)}
               save={{ get: async () => { const r = await ask<{ text: string; file: string }>('rules.export', { id: item.id }); return r ? { text: r.text, name: r.file.replace(/\.[^.]+$/, '') } : null; } }} />
           </aside>
-          <main className="tpl-detail">
+          {/* A refused read leaves no pack to edit: the list stays, so another pack can be picked, and the reason stays until one is. */}
+          {!pack
+            ? <main className="tpl-detail"><p className="error-text" role="alert" data-testid="rules-read-error">{readError ?? 'Reading…'}</p></main>
+            : <main className="tpl-detail">
             <p className="muted small rules-note" data-testid="rules-note">Every value here is indicative and yours to check against the norm in force: Lapin's tools propose and warn from these rules, they never refuse.</p>
             {readOnly
               ? <h3 className="tpl-title" data-no-i18n>{item.name}</h3>
@@ -168,7 +169,7 @@ export function RulesDialog() {
             {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} />}
             {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
-          </main>
+          </main>}
         </div>
       </div>
     </div>
