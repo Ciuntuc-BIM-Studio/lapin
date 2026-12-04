@@ -38,8 +38,12 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     /// annex has it, 0.197 with αcc 1.0).
     /// </summary>
     public double KPrime => BlockRatio * Lambda * XuMax * (1 - Lambda * XuMax / 2);
-    /// <summary>The lever arm z (m) at K (≤ K'), the same block: z = d [0.5 + √(0.25 − K/(2 η αcc/γc))], at most 0.95 d.</summary>
-    public double LeverArm(double k, double d) => Math.Min(0.95 * d, d * (0.5 + Math.Sqrt(Math.Max(0, 0.25 - k / (2 * BlockRatio)))));
+    /// <summary>
+    /// The lever arm z (m) at K (≤ K'), the same block's own equilibrium: z = d [0.5 + √(0.25 − K/(2 η αcc/γc))], which is d at K = 0
+    /// and 0.82 d at K'. No cap is applied: 6.1's block has none, and the ductility limit the norm does impose is carried by K'
+    /// (5.5(4) on xu/d), so a lightly reinforced section uses the arm the block gives.
+    /// </summary>
+    public double LeverArm(double k, double d) => d * (0.5 + Math.Sqrt(Math.Max(0, 0.25 - k / (2 * BlockRatio))));
 }
 
 /// <summary>
@@ -69,7 +73,7 @@ public static class ConcreteDesign
     /// <summary>Bending reinforcement of a rectangle b × (d) for M ≥ 0 (kN·m): As in tension, As2 in compression (m²), K, z (m).</summary>
     public static (double As, double As2, double K, double Z) Bending(double m, double b, double d, double d2, ConcreteValues c)
     {
-        if (m <= 0) return (0, 0, 0, 0.95 * d);
+        if (m <= 0) return (0, 0, 0, c.LeverArm(0, d));
         var fck = c.Fck / 1000;
         var k = m / (b * d * d * fck);
         var fyd = c.Fyd;

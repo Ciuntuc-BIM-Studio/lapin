@@ -55,7 +55,10 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.NotEmpty(rein["surfaces"]!.AsArray()[0]!["nodes"]!.AsArray());
         var contours = Q(f, "contours", new JsonObject { ["envelope"] = "uls", ["quantity"] = "asxBottom" });
         Assert.Equal("cm²/m", (string?)contours["unit"]);
-        Assert.Equal((double)slab["reinforcement"]!["asxBottom"]!, (double)contours["max"]!, 3);
+        // The surface's own figure is printed to 3 decimals and the contour's max is the node's value itself, so the two can differ by
+        // half a unit in the last place; this value sits on that half-way point, hence the explicit tolerance rather than 3 places.
+        Assert.True(Math.Abs((double)slab["reinforcement"]!["asxBottom"]! - (double)contours["max"]!) <= 0.001,
+            $"asxBottom {(double)slab["reinforcement"]!["asxBottom"]!} against the contour's max {(double)contours["max"]!}");
         // Kept for the model's revision.
         var run = DesignRun.Of(f.Session.Reader);
         Assert.Same(run, DesignRun.Of(f.Session.Reader));

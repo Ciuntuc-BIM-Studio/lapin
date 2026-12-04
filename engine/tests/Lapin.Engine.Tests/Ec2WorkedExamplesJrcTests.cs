@@ -7,7 +7,8 @@ namespace Lapin.Engine.Tests;
 /// The effective flange width of EN 1992-1-1 5.3.2.1 (eq. 5.7, Figure 5.2) against the JRC's worked example "Eurocode 2:
 /// design of concrete buildings", §3.2.1.1-3.2.1.3, printed pages 53-58: the continuous T-beam of axis 2, web 250 mm,
 /// h 500 mm, d 372 mm, span 7125 mm, a 5750 mm bay each side (b_1 = b_2 = 2875 mm), C25/30. The b_eff the report derives at
-/// mid-span (2611 mm, page 54) and the sagging and hogging reinforcement it gets from it (pages 57-58).
+/// mid-span (2611 mm, page 54) and the sagging and hogging reinforcement it gets from it (pages 57-58), and §3.2.1.5's slab
+/// strip (page 66), whose arm runs above 0.95 d.
 /// </summary>
 public class Ec2WorkedExamplesJrcTests
 {
@@ -48,18 +49,17 @@ public class Ec2WorkedExamplesJrcTests
     public void Clause_6_1_sagging_reinforcement_of_the_JRC_T_beam_is_less_with_the_flange_than_on_the_web()
     {
         // Mid-span MEd = 89.3 kN·m on b_eff = 2611.2 mm, d = 372 mm (JRC page 57): K = 89.3/(2.6112·0.372²·25 000) = 0.009885.
-        // Without a cap on the lever arm z = 0.372·(0.5 + √(0.25 − 0.009885/(2·1/1.5))) = 0.36922 m and As = 556 mm², the JRC's
-        // number; Lapin caps z at 0.95 d = 0.3534 m (ConcreteDesign.LeverArm, tracked as issue #174), so it asks
-        // 89.3/(434 783·0.3534) = 581 mm²: a few percent more, on the width the clause gives.
+        // The block's own arm, with no cap on z: z = 0.372·(0.5 + √(0.25 − 0.009885/(2·1/1.5))) = 0.36922 m, z/d = 0.9925, and
+        // As = 89.3/(434 783·0.36922) = 556 mm², the JRC's number on the width the clause gives.
         var q = 8 * 89.3 / (L * L);
         var (checks, need) = ConcreteMembers.Check(Beam(MidSpan), [Set(L, x => q * x * (L - x) / 2)]);
         var bending = Get(checks, "concrete.bending");
         Assert.Equal(2.61125, V(bending, "b_eff"), 6);
         Assert.Equal(0.009885, V(bending, "K"), 6);
-        Assert.Equal(0.3534, V(bending, "z"), 6);
-        Assert.Equal(5.8118, need.Bottom * 1e4, 3);
+        Assert.Equal(0.36922, V(bending, "z"), 5);
+        Assert.Equal(5.563, need.Bottom * 1e4, 3);
         // On the web alone, as the beam was designed before the clause: K = 89.3/(0.25·0.372²·25 000) = 0.10325, z = 0.34053 m,
-        // As = 603 mm². The flange is what takes that 3.8 % of steel away, and it is what the pin above would fail without.
+        // As = 603 mm². The flange is what takes that 7.8 % of steel away, and it is what the pin above would fail without.
         var (plainChecks, plain) = ConcreteMembers.Check(Beam(), [Set(L, x => q * x * (L - x) / 2)]);
         Assert.Equal(6.0315, plain.Bottom * 1e4, 4);
         Assert.DoesNotContain(Get(plainChecks, "concrete.bending").Values, v => v.Name == "b_eff");
@@ -80,5 +80,24 @@ public class Ec2WorkedExamplesJrcTests
         // The same z either way: the flange is in the check's values, not in the moment's width.
         Assert.Equal(V(Get(withChecks, "concrete.bending"), "z"), V(Get(withoutChecks, "concrete.bending"), "z"), 12);
         Assert.Equal(0.322558, V(Get(withChecks, "concrete.bending"), "z"), 6);
+    }
+
+    [Fact]
+    public void Clause_6_1_slab_strip_of_the_JRC_uses_the_blocks_own_arm_above_0_95_d()
+    {
+        // JRC §3.2.1.5, page 66: the one-metre slab strip, MEd = 18.32 kN·m per metre, d = 143 mm, C25/30 (the report's
+        // z/d = 0.972 and As = 303 mm²). K = 18.32/(1·0.143²·25 000) = 0.035835, so z = 0.143·(0.5 + √(0.25 − 0.035835/1.3333))
+        // = 0.13905 m; the arm is 0.972 d, past the 0.95 d a cap would stop it at, and As = 18.32/(434 783·0.13905) = 303 mm².
+        var c = new ConcreteValues(25e6);
+        var d = 0.143;
+        var (area, as2, k, z) = ConcreteDesign.Bending(18.32, 1, d, c.Edge, c);
+        Assert.Equal(0.035835, k, 6);
+        Assert.Equal(0.9724, z / d, 4);
+        Assert.Equal(0.13905, z, 5);
+        Assert.Equal(3.030, area * 1e4, 3);
+        Assert.Equal(0, as2);
+        // The arm is the block's at every K below K', d when nothing is asked of the section: no cap anywhere in between.
+        Assert.Equal(d, c.LeverArm(0, d), 12);
+        Assert.Equal(d * 0.82, c.LeverArm(c.KPrime, d), 3);
     }
 }
