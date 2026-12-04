@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addPair, dashSegments, defaultLineChoices, fromPairs, lineTypeNames, parseDashes, patternChoices, removePair, setPairValue, toPairs, validDashes, withCurrent,
+  addPair, dashSegments, defaultLineChoices, fromPairs, hasRun, lineTypeNames, moveElement, newElement, parseDashes, patternChoices, removePair, setElement,
+  setPairValue, toPairs, validDashes, validPattern, withCurrent,
 } from './lineTypeModel';
 
 describe('line types', () => {
@@ -35,5 +36,18 @@ describe('line types', () => {
       { name: 'b', complex: false, builtin: false, dashes: [1, 1], exists: true, same: true },
     ];
     expect(defaultLineChoices(r)).toEqual({ a: 'update' });
+  });
+  it('edits a complex type\'s elements: added in the gap, moved, changed; no dashes only with elements', () => {
+    const text = newElement('text', [12, 8]);
+    expect(text).toMatchObject({ kind: 'text', at: 16, size: 2.5 });
+    const list = [text, newElement('circle', [12, 8])];
+    expect(moveElement(list, 1, -1).map((e) => e.kind)).toEqual(['circle', 'text']);
+    expect(moveElement(list, 0, -1)).toBe(list);
+    expect(setElement(list, 0, { text: 'GAS' })[0].text).toBe('GAS');
+    expect(hasRun(list)).toBe(false);
+    expect(hasRun([newElement('batting', [])])).toBe(true);
+    expect(validPattern([], list)).toBe(true);
+    expect(validPattern([], [])).toBe(false);
+    expect(validPattern([3, 1], null)).toBe(true);
   });
 });

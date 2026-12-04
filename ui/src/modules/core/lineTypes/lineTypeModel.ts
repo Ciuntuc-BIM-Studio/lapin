@@ -4,8 +4,17 @@
  * and what a .lin import does with each type. The engine checks the same limits (2 to 24 values, each above 0 and under 100 mm).
  */
 
-export interface BuiltinLineType { name: string; dashes: number[]; description?: string | null }
-export interface OwnLineType { id: string; name: string; dashes: number[]; description?: string | null }
+/**
+ * An element of a complex line type (forum topic 372, decision 1110), paper mm: a mark laid once per repeat at `at` along the
+ * pattern (text, circle, cross, tick, box), or a run that takes the line's place (zigzag, wave, batting, band; `size` across,
+ * `length` a cycle). The engine lays them (LinePatterns) for every drawing and for the preview.
+ */
+export interface LineElement {
+  kind: string; at?: number; size: number; length?: number | null; text?: string | null;
+  x?: number; y?: number; rotation?: number; rotate?: 'relative' | 'upright' | 'absolute'; fill?: boolean;
+}
+export interface BuiltinLineType { name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null }
+export interface OwnLineType { id: string; name: string; dashes: number[]; description?: string | null; elements?: LineElement[] | null; repeat?: number | null }
 export interface LineTypesDto { builtin: BuiltinLineType[]; own: OwnLineType[] }
 
 export const MAX_DASH_VALUES = 24;
@@ -73,7 +82,10 @@ export function lineTypeNames(lt: LineTypesDto | null, base: string[] = ['contin
 export const withCurrent = (names: string[], value: string | null | undefined): string[] => (value && !names.includes(value) ? [value, ...names] : names);
 
 /** The line types a .lin import brings that differ from the project's own (the ones that ask what to do). */
-export interface ReadLineType { name: string; description?: string | null; complex: boolean; builtin: boolean; dashes: number[]; exists: boolean; same: boolean }
+export interface ReadLineType {
+  name: string; description?: string | null; complex: boolean; builtin: boolean; dashes: number[]; exists: boolean; same: boolean;
+  elements?: LineElement[] | null; repeat?: number | null; unknown?: string[];
+}
 export const lineConflicts = (read: ReadLineType[]): ReadLineType[] => read.filter((l) => l.exists && !l.same);
 
 /** Everything the import takes by default: the new ones and those that match are not asked about. */
@@ -86,3 +98,44 @@ export function patternChoices(base: [string, string][], lt: LineTypesDto | null
   if (current && !have.has(current) && !extra.includes(current)) extra.push(current);
   return [...base, ...extra.map((n) => [n, n] as [string, string])];
 }
+
+/** The marks laid along a line, and the runs that take its place (the engine's LineElement kinds). */
+export const MARK_KINDS = ['text', 'circle', 'cross', 'tick', 'box'] as const;
+export const RUN_KINDS = ['zigzag', 'wave', 'batting', 'band'] as const;
+export const ELEMENT_LABELS: Record<string, string> = {
+  text: 'Text', circle: 'Circle', cross: 'Cross', tick: 'Tick', box: 'Box', zigzag: 'Zigzag', wave: 'Wave', batting: 'Batting', band: 'Waterproofing band',
+};
+export const MAX_ELEMENTS = 12;
+
+export const isRun = (kind: string): boolean => (RUN_KINDS as readonly string[]).includes(kind);
+export const hasRun = (elements: LineElement[] | null | undefined): boolean => (elements ?? []).some((e) => isRun(e.kind));
+
+/** A new element of a kind as the editor adds it: a text in the middle of the pattern's gap, a mark at its start, a run of a sensible size. */
+export function newElement(kind: string, dashes: number[]): LineElement {
+  const gapMid = dashes.length >= 2 ? dashes[0] + dashes[1] / 2 : 0;
+  switch (kind) {
+    case 'text': return { kind, text: 'T', at: gapMid, size: 2.5, x: -1, y: -1.25 };
+    case 'zigzag': return { kind, size: 2.5, length: 4 };
+    case 'wave': return { kind, size: 2.5, length: 5 };
+    case 'batting': return { kind, size: 10 };
+    case 'band': return { kind, size: 1.5, length: 6 };
+    case 'box': return { kind, at: gapMid, size: 1.5, length: 1.5 };
+    default: return { kind, at: gapMid, size: 1.5 };
+  }
+}
+
+/** An element moved one place up (-1) or down (+1) in the list; at an end, the list as it was. */
+export function moveElement(list: LineElement[], at: number, dir: -1 | 1): LineElement[] {
+  const to = at + dir;
+  if (to < 0 || to >= list.length) return list;
+  const out = [...list];
+  [out[at], out[to]] = [out[to], out[at]];
+  return out;
+}
+
+/** One field of an element changed. */
+export const setElement = (list: LineElement[], at: number, patch: Partial<LineElement>): LineElement[] => list.map((e, i) => (i === at ? { ...e, ...patch } : e));
+
+/** Whether a line type's dashes and elements are ones the engine takes: dashes as before, or none when it has elements. */
+export const validPattern = (dashes: number[], elements: LineElement[] | null | undefined): boolean =>
+  (elements?.length ? dashes.length === 0 : false) || validDashes(dashes);

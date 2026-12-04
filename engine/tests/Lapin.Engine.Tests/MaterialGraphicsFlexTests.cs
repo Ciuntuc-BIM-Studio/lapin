@@ -154,7 +154,7 @@ public class MaterialGraphicsFlexTests
         foreach (var bad in new JsonObject[]
         {
             new() { ["hatchColor"] = "red" }, new() { ["hatchWeight"] = 0 }, new() { ["hatchWeight"] = 9 }, new() { ["hatchOpacity"] = 101 }, new() { ["fillOpacity"] = -1 },
-            new() { ["hatchLineType"] = "zigzag" }, new() { ["halftone"] = "yes" }, new() { ["backgroundHatch"] = new JsonObject { ["hatch"] = "NOPE" } },
+            new() { ["hatchLineType"] = "squiggle" }, new() { ["halftone"] = "yes" }, new() { ["backgroundHatch"] = new JsonObject { ["hatch"] = "NOPE" } },
             new() { ["backgroundHatch"] = new JsonObject { ["pen"] = 1 } }, new() { ["cutLine"] = new JsonObject { ["width"] = 1 } }, new() { ["separatorLine"] = "heavy" },
             new() { ["reset"] = new JsonArray("colour") },
         })

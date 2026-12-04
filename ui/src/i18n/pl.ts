@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Fala",
+  "Batting": "Izolacja (wełna)",
+  "Place mm": "Położenie mm",
+  "Length mm": "Długość mm",
+  "With the line": "Z linią",
+  "From the paper": "Względem arkusza",
+  "Add an element…": "Dodaj element…",
+  "Solid line under the marks": "Linia ciągła pod znakami",
+  "Repeat mm": "Powtórzenie mm",
+  "A run takes the line's place: its dashes are not drawn.": "Przebieg zastępuje linię: jej kreski nie są rysowane.",
+  "Waterproofing band": "Pasmo hydroizolacji",
+  "Remove this element": "Usuń ten element",
+  "shapes left out": "pominięte kształty",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Teksty, znaki i przebiegi wzdłuż linii, w mm na papierze. Znak jest stawiany raz na powtórzenie, w swoim miejscu wzoru; przebieg (zygzak, fala, izolacja, pasmo) zastępuje linię na całej jej długości.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Plik typów linii AutoCAD: kreski, przerwy i teksty są zachowane, a własne kształty AutoCAD (zygzak, izolacja, prostokąt, okrąg, tor) są rysowane jak kształty Lapin",
+  "How far along the pattern it is laid (mm)": "Jak daleko we wzorze jest stawiany (mm)",
+  "Moved along the line (mm)": "Przesunięty wzdłuż linii (mm)",
+  "Moved to the left of the line (mm)": "Przesunięty w lewo od linii (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Kształty, których Lapin nie umie narysować, są pomijane; linia zachowuje swoje kreski",
+  "Batting: insulation, loops between its faces": "Izolacja: pętle między jej licami",
+  "Zigzag: a break line, a flexible duct": "Zygzak: linia przerwania, przewód elastyczny",
+  "Waterproofing: a band of filled and empty strokes": "Hydroizolacja: pasmo pełnych i pustych odcinków",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Skrzydło wzdłuż ściany",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Przesuwa skrzydło wzdłuż ściany względem środka ościeżnicy; puste: na środku",

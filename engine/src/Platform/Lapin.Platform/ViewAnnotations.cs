@@ -107,6 +107,19 @@ public sealed class ViewMark(string? owner)
         return this;
     }
 
+    /// <summary>
+    /// A line drawn with a complex line type (forum topic 372, decision 1110): laid by <see cref="LinePatterns.Lay"/> into solid
+    /// strokes, fills and texts in the line's colour, <paramref name="k"/> drawing units a paper millimetre.
+    /// </summary>
+    public ViewMark Patterned(IReadOnlyList<Vec2> pts, LineTypeDef def, double k, string layer, double width, string color = "#000000", string font = "sans")
+    {
+        var laid = LinePatterns.Lay(pts, def, k, font);
+        foreach (var s in laid.Strokes) Polyline(s, false, layer, width, color);
+        if (laid.Fills.Count > 0) Fills.Add((laid.Fills, color));
+        foreach (var t in laid.Texts) Text(t, color);
+        return this;
+    }
+
     public ViewMark Text(PenText t, string color = "#000000") { Texts.Add((t, color)); return this; }
 
     /// <summary>A circle as a polygon of <paramref name="n"/> sides (0: as <see cref="Chords"/> makes it).</summary>

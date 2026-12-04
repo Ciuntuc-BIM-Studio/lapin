@@ -474,6 +474,7 @@ public static class Pens
         var separations = Separations(d);
         // The materials' own cut and layer lines (decision 678), by the line they fall on; none set, none looked for.
         var materialLines = m != null && m.Graphics.Values.Any(g => g.CutLine != null || g.SeparatorLine != null) ? MaterialLines(d, m, separations) : null;
+        var laidWith = new Dictionary<Pen, LineTypeDef>();
         for (var i = 0; i < d.Lines.Count; i++)
         {
             if (m?.DropLines.Contains(i) == true) continue;
@@ -485,37 +486,44 @@ public static class Pens
             var styled = o.LineStyle?.Invoke(l.Role, l.Class, l.Element);
             // A layer line: its own style (Layer lines), field by field over the cut lines' (what it leaves unset is drawn as the cut).
             if (separation && o.LineStyle?.Invoke(LineRole.Separation, l.Class, l.Element) is { } sep)
-                styled = new ResolvedLine(sep.WidthMm ?? styled?.WidthMm, sep.Color ?? styled?.Color, sep.Dash ?? styled?.Dash);
+                styled = new ResolvedLine(sep.WidthMm ?? styled?.WidthMm, sep.Color ?? styled?.Color, sep.Dash ?? styled?.Dash) { Complex = sep.Dash != null ? sep.Complex : styled?.Complex };
             // The material's own line, field by field over the Object styles' (a line edit and a filter's colour still win).
             if (materialLines != null && materialLines.TryGetValue(i, out var ml))
-                styled = new ResolvedLine(ml.Weight ?? styled?.WidthMm, ml.Color ?? styled?.Color, ml.LineType != null ? Dashes.Of(ml.LineType, o.LineTypes) : styled?.Dash);
+                styled = new ResolvedLine(ml.Weight ?? styled?.WidthMm, ml.Color ?? styled?.Color, ml.LineType != null ? Dashes.Of(ml.LineType, o.LineTypes) : styled?.Dash)
+                    { Complex = ml.LineType != null ? LinePatterns.Find(ml.LineType, o.LineTypes) : styled?.Complex };
             // A line edit's style (Linework) wins over everything else.
             if (l.Style is { Empty: false } ls)
-                styled = new ResolvedLine(ls.Pen is { } lsPen ? LineStyles.PenWidth(o.Table ?? LineStyles.DefaultPenTable(), lsPen, o.Scale) : styled?.WidthMm, ls.Color ?? styled?.Color, ls.Pattern != null ? Dashes.Of(ls.Pattern, o.LineTypes) : styled?.Dash);
+                styled = new ResolvedLine(ls.Pen is { } lsPen ? LineStyles.PenWidth(o.Table ?? LineStyles.DefaultPenTable(), lsPen, o.Scale) : styled?.WidthMm, ls.Color ?? styled?.Color, ls.Pattern != null ? Dashes.Of(ls.Pattern, o.LineTypes) : styled?.Dash)
+                    { Complex = ls.Pattern != null ? LinePatterns.Find(ls.Pattern, o.LineTypes) : styled?.Complex };
             // The element's own style (an IFC file's colour and pattern) under everything else.
             if (l.Own is { Empty: false } own)
                 styled = new ResolvedLine(styled?.WidthMm ?? (g?.LineWeight == null && own.Pen is { } ownPen ? LineStyles.PenWidth(o.Table ?? LineStyles.DefaultPenTable(), ownPen, o.Scale) : null),
-                    styled?.Color ?? (g?.LineColor == null ? own.Color : null), styled?.Dash ?? (own.Pattern != null ? Dashes.Of(own.Pattern, o.LineTypes) : null));
+                    styled?.Color ?? (g?.LineColor == null ? own.Color : null), styled?.Dash ?? (own.Pattern != null ? Dashes.Of(own.Pattern, o.LineTypes) : null))
+                    { Complex = styled?.Dash != null ? styled.Complex : own.Pattern != null ? LinePatterns.Find(own.Pattern, o.LineTypes) : null };
             var color = o.ElementColors?.GetValueOrDefault(l.Element) ?? styled?.Color ?? g?.LineColor;
+            // A complex line type (decision 1110): drawn by a pen of its own, laid along its chained lines once all are in.
+            var complex = styled?.Complex;
+            string Key(string key) => complex == null ? key : key + ":lt:" + complex.Name;
+            double[]? Dash(double[]? dash) => complex == null ? dash : null;
             Pen pen;
             switch (l.Role)
             {
                 case LineRole.Hidden:
                 {
                     var c = color ?? "#666666"; var w = styled?.WidthMm ?? Default.Hidden; var dash = styled?.Dash ?? Dashes.Of("hidden");
-                    pen = Get($"hidden:{c}:{w}:{DashKey(dash)}", () => new Pen(PenLayer.Hidden, c, w, null, dash));
+                    pen = Get(Key($"hidden:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Hidden, c, w, null, Dash(dash)));
                     break;
                 }
                 case LineRole.Overhead:
                 {
                     var c = color ?? "#888888"; var w = styled?.WidthMm ?? Default.Seen * 0.7; var dash = styled?.Dash ?? [2, 1];
-                    pen = Get($"overhead:{c}:{w}:{DashKey(dash)}", () => new Pen(PenLayer.Overhead, c, w, null, dash));
+                    pen = Get(Key($"overhead:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Overhead, c, w, null, Dash(dash)));
                     break;
                 }
                 case LineRole.Beyond:
                 {
                     var c = color ?? "#9ca3af"; var w = styled?.WidthMm ?? Default.Hatch; var dash = styled?.Dash;
-                    pen = Get($"beyond:{c}:{w}:{DashKey(dash)}", () => new Pen(PenLayer.Beyond, c, w, null, dash is { Length: > 0 } ? dash : null));
+                    pen = Get(Key($"beyond:{c}:{w}:{DashKey(dash)}"), () => new Pen(PenLayer.Beyond, c, w, null, Dash(dash is { Length: > 0 } ? dash : null)));
                     break;
                 }
                 default:
@@ -525,12 +533,16 @@ public static class Pens
                     var w = styled?.WidthMm ?? (WeightMm(g?.LineWeight) is { } mm ? (separation ? SeenWeight(mm) : cut ? mm : SeenWeight(mm))
                         : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? Default.Cut : Default.Seen);
                     var dash = styled?.Dash is { Length: > 0 } sd ? sd : null;
-                    pen = Get($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}", () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, dash));
+                    pen = Get(Key($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}"), () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, Dash(dash)));
                     break;
                 }
             }
             pen.Segments.Add((l.A, l.B));
+            if (complex != null) laidWith[pen] = complex;
         }
+        // The complex line types' pens laid: each pen's lines chained, so a pattern runs on round a corner (decision 1110).
+        foreach (var (pen, def) in laidWith)
+            LinePatterns.LayPen(pen, def, o.Scale / 1000, () => Get("fill:" + pen.Stroke + ":lt", () => new Pen(PenLayer.Hatch, null, 0, pen.Stroke ?? "#000000", null)));
         // The texts of elements' own 2D: their height on the model as paper millimetres at the view's scale (without one, the
         // project's Standard text style's height, o.TextHeight: 2.5 mm unless the project changed it).
         foreach (var t in d.Texts ?? [])

@@ -1,6 +1,29 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Våg",
+  "Batting": "Isolering (matta)",
+  "Place mm": "Placering mm",
+  "Length mm": "Längd mm",
+  "With the line": "Med linjen",
+  "From the paper": "Från papperet",
+  "Add an element…": "Lägg till ett element…",
+  "Solid line under the marks": "Heldragen linje under markeringarna",
+  "Repeat mm": "Upprepning mm",
+  "A run takes the line's place: its dashes are not drawn.": "Ett förlopp tar linjens plats: dess streck ritas inte.",
+  "Waterproofing band": "Tätskiktsband",
+  "Remove this element": "Ta bort detta element",
+  "shapes left out": "former utelämnade",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Texter, markeringar och förlopp längs linjen, i pappers-mm. En markering läggs en gång per upprepning, på sin plats i mönstret; ett förlopp (sicksack, våg, isolering, band) tar linjens plats längs hela dess längd.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "En AutoCAD-linjetypsfil: dess streck, mellanrum och texter behålls, och AutoCADs egna former (sicksack, isolering, ruta, cirkel, spår) ritas som Lapins",
+  "How far along the pattern it is laid (mm)": "Hur långt in i mönstret den läggs (mm)",
+  "Moved along the line (mm)": "Flyttad längs linjen (mm)",
+  "Moved to the left of the line (mm)": "Flyttad till vänster om linjen (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Former som Lapin inte kan rita utelämnas; linjen behåller sina streck",
+  "Batting: insulation, loops between its faces": "Isolering: öglor mellan dess sidor",
+  "Zigzag: a break line, a flexible duct": "Sicksack: brytlinje, flexibel kanal",
+  "Waterproofing: a band of filled and empty strokes": "Tätskikt: ett band av fyllda och tomma bitar",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Dörrblad längs väggen",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Flyttar dörrbladet längs väggen från karmens mitt; tomt: centrerat",

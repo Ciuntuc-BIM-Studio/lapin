@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Onda",
+  "Batting": "Aislamiento (manta)",
+  "Place mm": "Posición mm",
+  "Length mm": "Longitud mm",
+  "With the line": "Con la línea",
+  "From the paper": "Respecto al papel",
+  "Add an element…": "Añadir un elemento…",
+  "Solid line under the marks": "Línea continua bajo las marcas",
+  "Repeat mm": "Repetición mm",
+  "A run takes the line's place: its dashes are not drawn.": "Un trazado ocupa el lugar de la línea: sus trazos no se dibujan.",
+  "Waterproofing band": "Banda impermeabilizante",
+  "Remove this element": "Quitar este elemento",
+  "shapes left out": "formas omitidas",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Textos, marcas y trazados a lo largo de la línea, en mm de papel. Una marca se coloca una vez por repetición, en su lugar del patrón; un trazado (zigzag, onda, aislamiento, banda) ocupa el lugar de la línea en toda su longitud.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Un archivo de tipos de línea de AutoCAD: se conservan sus trazos, huecos y textos, y las formas propias de AutoCAD (zigzag, aislamiento, caja, círculo, vía) se dibujan como las de Lapin",
+  "How far along the pattern it is laid (mm)": "A qué distancia del patrón se coloca (mm)",
+  "Moved along the line (mm)": "Desplazado a lo largo de la línea (mm)",
+  "Moved to the left of the line (mm)": "Desplazado a la izquierda de la línea (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Las formas que Lapin no sabe dibujar se omiten; la línea conserva sus trazos",
+  "Batting: insulation, loops between its faces": "Aislamiento: bucles entre sus caras",
+  "Zigzag: a break line, a flexible duct": "Zigzag: línea de corte, conducto flexible",
+  "Waterproofing: a band of filled and empty strokes": "Impermeabilización: una banda de tramos llenos y vacíos",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Hoja a lo largo del muro",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Desplaza la hoja a lo largo del muro desde el centro del marco; vacío: centrada",

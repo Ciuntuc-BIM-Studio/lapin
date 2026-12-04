@@ -7,7 +7,7 @@
 
 import { parseDecimal } from '../../../shell/parseDecimal';
 import { useEffect, useState } from 'react';
-import { Copy, FileDown, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, FileDown, FileUp, Plus, Trash2, X } from 'lucide-react';
 import { notify } from '../../../app/store';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
 import { t as tr } from '../../../i18n';
@@ -20,8 +20,9 @@ import { LineSample } from './LineSample';
 import { FirmFolderFiles } from '../FirmFolderFiles';
 import { exportLin, importLin, readLin, removeLineType, setLineType, useLineTypes } from './lineTypes';
 import {
-  addPair, dashesText, defaultLineChoices, fromPairs, lineConflicts, parseDashes, removePair, setPairValue, toPairs, validDashes,
-  type OwnLineType, type ReadLineType,
+  addPair, dashesText, defaultLineChoices, ELEMENT_LABELS, fromPairs, hasRun, isRun, lineConflicts, MARK_KINDS, MAX_ELEMENTS, moveElement, newElement,
+  parseDashes, removePair, RUN_KINDS, setElement, setPairValue, toPairs, validDashes, validPattern,
+  type LineElement, type OwnLineType, type ReadLineType,
 } from './lineTypeModel';
 
 interface Reading { text: string; units: 'mm' | 'in'; types: ReadLineType[]; skipped: string[]; chosen: Record<string, boolean>; choices: Record<string, string> }
@@ -40,15 +41,15 @@ export function LineTypesTab() {
   const own = lt?.own ?? [];
   const builtin = lt?.builtin ?? [];
   const taken = [...builtin.map((b) => b.name), 'continuous', 'solid', ...own.map((o) => o.name)];
-  const current: { name: string; dashes: number[]; own: OwnLineType | null } | null = (() => {
+  const current: Current | null = (() => {
     const o = own.find((x) => x.name === selected);
-    if (o) return { name: o.name, dashes: o.dashes, own: o };
+    if (o) return { name: o.name, dashes: o.dashes, elements: o.elements ?? null, repeat: o.repeat ?? null, own: o };
     const b = builtin.find((x) => x.name === selected);
-    return b ? { name: b.name, dashes: b.dashes, own: null } : null;
+    return b ? { name: b.name, dashes: b.dashes, elements: b.elements ?? null, repeat: b.repeat ?? null, own: null } : null;
   })();
 
-  const make = async (name: string, dashes: number[], description?: string) => {
-    const r = await setLineType({ name, dashes, ...(description ? { description } : {}) });
+  const make = async (name: string, dashes: number[], description?: string, elements?: LineElement[] | null, repeat?: number | null) => {
+    const r = await setLineType({ name, dashes, ...(description ? { description } : {}), ...(elements?.length ? { elements, repeat: repeat ?? null } : {}) });
     if (r) setSelected(r.name);
   };
 
@@ -107,8 +108,8 @@ export function LineTypesTab() {
               <tr key={l.name}>
                 <td><input type="checkbox" checked={reading.chosen[l.name] ?? false} data-lin-choose={l.name} onChange={(e) => setReading({ ...reading, chosen: { ...reading.chosen, [l.name]: e.target.checked } })} /></td>
                 <td><span data-no-i18n>{l.name}</span>{l.description && <span className="muted small" data-no-i18n> · {l.description}</span>}
-                  {l.complex && <span className="muted small" title="The text or shapes in the line are left out; its dashes are kept"> · {tr('text or shapes left out')}</span>}</td>
-                <td><LineSample dashes={l.dashes} /></td>
+                  {(l.unknown?.length ?? 0) > 0 && <span className="muted small" title="Shapes Lapin has no drawing for are left out; the line keeps its dashes"> · {tr('shapes left out')}: <span data-no-i18n>{l.unknown!.join(', ')}</span></span>}</td>
+                <td><LineSample dashes={l.dashes} elements={l.elements} repeat={l.repeat} /></td>
                 <td className="small">
                   {l.builtin ? <span className="muted">comes in beside Lapin's, named (file)</span> : !l.exists ? <span className="muted">new</span> : l.same ? <span className="muted">the same</span>
                     : <ChoiceSelect choices={LIN_CHOICES} value={(reading.choices[l.name] ?? 'update') as Choice} data-choice-lintype={l.name} onChange={(c) => setReading({ ...reading, choices: { ...reading.choices, [l.name]: c } })} />}
@@ -131,7 +132,7 @@ export function LineTypesTab() {
     <div className="line-types" data-testid="line-types">
       <div className="row">
         <button type="button" className="btn" data-field="lt-new" onClick={() => void make(freeName(tr('Line type'), taken), [6, 2, 1, 2])}><Plus size={13} />New</button>
-        <button type="button" className="btn" data-field="lt-import" title="An AutoCAD line type file: its dashes and gaps are kept, text and shapes in a line are left out" onClick={() => void importFile('mm')}><FileUp size={13} />Import .lin…</button>
+        <button type="button" className="btn" data-field="lt-import" title="An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's" onClick={() => void importFile('mm')}><FileUp size={13} />Import .lin…</button>
         <button type="button" className="btn" data-field="lt-export" disabled={own.length === 0} onClick={() => void exportAll()}><FileDown size={13} />Export .lin…</button>
       </div>
       <div className="line-types-body" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -141,7 +142,7 @@ export function LineTypesTab() {
           <ul className="doc-templates lt-list">
             {own.map((o) => (
               <li key={o.id} className={o.name === selected ? 'active' : undefined}>
-                <button type="button" data-lt={o.name} onClick={() => setSelected(o.name)}><strong data-no-i18n>{o.name}</strong><LineSample dashes={o.dashes} width={120} /></button>
+                <button type="button" data-lt={o.name} onClick={() => setSelected(o.name)}><strong data-no-i18n>{o.name}</strong><LineSample dashes={o.dashes} elements={o.elements} repeat={o.repeat} width={120} /></button>
               </li>
             ))}
           </ul>
@@ -150,7 +151,7 @@ export function LineTypesTab() {
             <li><span className="small"><span>continuous</span></span></li>
             {builtin.map((b) => (
               <li key={b.name} className={b.name === selected ? 'active' : undefined}>
-                <button type="button" data-lt={b.name} onClick={() => setSelected(b.name)}><strong data-no-i18n>{b.name}</strong>{b.description && <span className="muted small">{b.description}</span>}<LineSample dashes={b.dashes} width={120} /></button>
+                <button type="button" data-lt={b.name} onClick={() => setSelected(b.name)}><strong data-no-i18n>{b.name}</strong>{b.description && <span className="muted small">{b.description}</span>}<LineSample dashes={b.dashes} elements={b.elements} repeat={b.repeat} width={120} /></button>
               </li>
             ))}
           </ul>
@@ -159,23 +160,34 @@ export function LineTypesTab() {
         </div>
         <div className="grow">
           {!current ? <p className="muted">Choose a line type, or make one. Layers, grid axes, object styles and linework take it by its name.</p>
-            : <LineTypeEditor key={current.name} cur={current} taken={taken} onSelect={setSelected} onCopy={(name, dashes) => void make(name, dashes)} />}
+            : <LineTypeEditor key={current.name} cur={current} taken={taken} onSelect={setSelected} onCopy={(name, c) => void make(name, c.dashes, undefined, c.elements, c.repeat)} />}
         </div>
       </div>
     </div>
   );
 }
 
+interface Current { name: string; dashes: number[]; elements: LineElement[] | null; repeat: number | null; own: OwnLineType | null }
+
 function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
-  cur: { name: string; dashes: number[]; own: OwnLineType | null }; taken: string[]; onSelect: (name: string | null) => void; onCopy: (name: string, dashes: number[]) => void;
+  cur: Current; taken: string[]; onSelect: (name: string | null) => void; onCopy: (name: string, cur: Current) => void;
 }) {
   const o = cur.own;
   const [pairs, setPairs] = useState(() => toPairs(cur.dashes));
   const [text, setText] = useState('');
   useEffect(() => { setPairs(toPairs(cur.dashes)); }, [cur.dashes.join(',')]);
-  const dashes = fromPairs(pairs);
-  const valid = validDashes(dashes);
+  const elements = cur.elements ?? [];
+  // A complex type may have no dashes: a solid line under its marks, or none under a run (decision 1110).
+  const solid = elements.length > 0 && cur.dashes.length === 0;
+  const dashes = solid ? [] : fromPairs(pairs);
+  const valid = validPattern(dashes, elements);
   const commit = (next: [number, number][]) => { setPairs(next); if (o && validDashes(fromPairs(next))) void setLineType({ name: o.name, dashes: fromPairs(next) }); };
+  const commitElements = (next: LineElement[]) => {
+    if (!o) return;
+    // The last element gone: dashes again, the ones shown (or Lapin's dashed).
+    const back = next.length === 0 && cur.dashes.length === 0 ? (validDashes(fromPairs(pairs)) ? fromPairs(pairs) : [3, 1.5]) : undefined;
+    void setLineType({ name: o.name, elements: next, ...(back ? { dashes: back } : {}) });
+  };
   return (
     <div data-testid="line-type-editor">
       {o ? (
@@ -190,8 +202,22 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
             onBlur={(e) => { const v = e.target.value.trim(); if (v !== (o.description ?? '')) void setLineType({ name: o.name, description: v }); }} />
         </label>
       )}
-      <div className="lt-preview"><LineSample dashes={valid ? dashes : []} width={300} scale={6} stroke={2} /></div>
-      <table className="layer-table lt-pairs">
+      <div className="lt-preview"><LineSample dashes={valid ? dashes : []} elements={elements} repeat={cur.repeat} width={300} scale={6} stroke={2} corner={elements.length > 0} /></div>
+      {elements.length > 0 && (
+        <label className="small">
+          <input type="checkbox" disabled={!o || hasRun(elements)} checked={solid} data-field="lt-solid"
+            onChange={(e) => o && void setLineType({ name: o.name, dashes: e.target.checked ? [] : (validDashes(fromPairs(pairs)) ? fromPairs(pairs) : [6, 2]) })} />
+          {' '}Solid line under the marks
+        </label>
+      )}
+      {hasRun(elements) && <p className="muted small">A run takes the line's place: its dashes are not drawn.</p>}
+      {solid && !hasRun(elements) && (
+        <label className="field-line"><span className="eyebrow">Repeat mm</span>
+          <input className="num" disabled={!o} data-field="lt-repeat" key={`rep${cur.repeat ?? ''}`} defaultValue={String(cur.repeat ?? 20)}
+            onBlur={(e) => { const n = parseDecimal(e.target.value); if (o && n !== null && n > 0 && n !== cur.repeat) void setLineType({ name: o.name, repeat: n }); }} />
+        </label>
+      )}
+      {!solid && <table className="layer-table lt-pairs">
         <thead><tr><th>Dash mm</th><th>Gap mm</th><th /></tr></thead>
         <tbody>
           {pairs.map(([d, g], i) => (
@@ -206,20 +232,92 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
       {!valid && <p className="error-text small">Each dash and gap is above 0 and under 100 mm.</p>}
-      {o && (
+      {o && !solid && (
         <div className="row">
           <button type="button" className="btn small" data-field="lt-add-pair" onClick={() => commit(addPair(pairs))}><Plus size={12} />Dash and gap</button>
           <input placeholder="Or type them: 6 2 1 2" value={text} aria-label="Dashes and gaps" data-field="lt-dashes-text" onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { const d = parseDashes(text); if (d) { commit(toPairs(d)); setText(''); } else notify('Dashes and gaps are numbers in mm, above 0 and under 100.'); } }} />
         </div>
       )}
-      <p className="muted small">Paper millimetres, a dash then its gap, repeated along the line: <span data-no-i18n>{dashesText(dashes)}</span></p>
+      {!solid && <p className="muted small">Paper millimetres, a dash then its gap, repeated along the line: <span data-no-i18n>{dashesText(dashes)}</span></p>}
+      <ElementsEditor elements={elements} dashes={dashes} editable={!!o} onChange={commitElements} />
       <div className="row">
-        <button type="button" className="btn" data-field="lt-duplicate" title="A copy of this type in the project, to change" onClick={() => onCopy(freeName(`${cur.name} copy`, taken), cur.dashes)}><Copy size={13} />Duplicate</button>
+        <button type="button" className="btn" data-field="lt-duplicate" title="A copy of this type in the project, to change" onClick={() => onCopy(freeName(`${cur.name} copy`, taken), cur)}><Copy size={13} />Duplicate</button>
         {o && <button type="button" className="btn danger" data-field="lt-remove" title="What names it draws continuous" onClick={() => void removeLineType(o.name).then(() => onSelect(null))}><Trash2 size={13} />Remove</button>}
       </div>
+    </div>
+  );
+}
+
+/** A number field that commits when it loses focus (a decimal comma read too); empty: `undefined`. */
+function NumCell({ value, onSet, disabled, field, title }: { value: number | null | undefined; onSet: (v: number) => void; disabled: boolean; field: string; title?: string }) {
+  return (
+    <input className="num" disabled={disabled} data-lt-element={field} title={title} key={`${field}${value ?? ''}`} defaultValue={value == null ? '' : String(value)}
+      onBlur={(e) => { const n = parseDecimal(e.target.value); if (n !== null && n !== value) onSet(n); else e.target.value = value == null ? '' : String(value); }} />
+  );
+}
+
+/**
+ * A line type's elements (decision 1110), in order: a text or a mark laid at its place along each repeat, a run along the whole
+ * line; each with its size, offsets and turn. Lapin's own types are shown, not edited (Duplicate makes one of the project's).
+ */
+function ElementsEditor({ elements, dashes, editable, onChange }: { elements: LineElement[]; dashes: number[]; editable: boolean; onChange: (next: LineElement[]) => void }) {
+  if (!editable && elements.length === 0) return null;
+  const set = (i: number, patch: Partial<LineElement>) => onChange(setElement(elements, i, patch));
+  return (
+    <div className="lt-elements" data-testid="line-type-elements">
+      <h4 className="eyebrow">Elements</h4>
+      <p className="muted small">Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.</p>
+      {elements.length > 0 && (
+        <table className="layer-table lt-element-rows">
+          <thead><tr><th>Kind</th><th>Text</th><th>Place mm</th><th>Size mm</th><th>Length mm</th><th>Along</th><th>Across</th><th>Rotation</th><th /><th>Fill</th><th /></tr></thead>
+          <tbody>
+            {elements.map((e, i) => {
+              const run = isRun(e.kind);
+              return (
+                <tr key={i} data-lt-element-row={i}>
+                  <td>
+                    <select value={e.kind} disabled={!editable} data-lt-element={`${i}-kind`} onChange={(ev) => onChange(elements.map((x, j) => (j === i ? newElement(ev.target.value, dashes) : x)))}>
+                      {[...MARK_KINDS, ...RUN_KINDS].map((k) => <option key={k} value={k}>{ELEMENT_LABELS[k]}</option>)}
+                    </select>
+                  </td>
+                  <td>{e.kind === 'text' && (
+                    <input disabled={!editable} data-lt-element={`${i}-text`} key={`t${e.text}`} defaultValue={e.text ?? ''} maxLength={32} size={6} data-no-i18n
+                      onBlur={(ev) => { const v = ev.target.value.trim(); if (v && v !== e.text) set(i, { text: v }); else ev.target.value = e.text ?? ''; }} />
+                  )}</td>
+                  <td>{!run && <NumCell value={e.at ?? 0} disabled={!editable} field={`${i}-at`} title="How far along the pattern it is laid (mm)" onSet={(v) => set(i, { at: Math.max(0, v) })} />}</td>
+                  <td><NumCell value={e.size} disabled={!editable} field={`${i}-size`} onSet={(v) => v > 0 && set(i, { size: v })} /></td>
+                  <td>{(run && e.kind !== 'batting' || e.kind === 'box') && <NumCell value={e.length ?? null} disabled={!editable} field={`${i}-length`} onSet={(v) => v > 0 && set(i, { length: v })} />}</td>
+                  <td>{!run && <NumCell value={e.x ?? 0} disabled={!editable} field={`${i}-x`} title="Moved along the line (mm)" onSet={(v) => set(i, { x: v })} />}</td>
+                  <td><NumCell value={e.y ?? 0} disabled={!editable} field={`${i}-y`} title="Moved to the left of the line (mm)" onSet={(v) => set(i, { y: v })} /></td>
+                  <td>{!run && <NumCell value={e.rotation ?? 0} disabled={!editable} field={`${i}-rotation`} onSet={(v) => set(i, { rotation: v })} />}</td>
+                  <td>{!run && (
+                    <select value={e.rotate ?? 'relative'} disabled={!editable} data-lt-element={`${i}-rotate`} onChange={(ev) => set(i, { rotate: ev.target.value as LineElement['rotate'] })}>
+                      <option value="relative">With the line</option><option value="upright">Upright</option><option value="absolute">From the paper</option>
+                    </select>
+                  )}</td>
+                  <td>{(e.kind === 'circle' || e.kind === 'box') && <input type="checkbox" disabled={!editable} checked={!!e.fill} data-lt-element={`${i}-fill`} onChange={(ev) => set(i, { fill: ev.target.checked })} />}</td>
+                  <td>{editable && (
+                    <span className="row" style={{ gap: 2 }}>
+                      <button type="button" className="icon mini" title="Move up" disabled={i === 0} onClick={() => onChange(moveElement(elements, i, -1))}><ArrowUp size={11} /></button>
+                      <button type="button" className="icon mini" title="Move down" disabled={i === elements.length - 1} onClick={() => onChange(moveElement(elements, i, 1))}><ArrowDown size={11} /></button>
+                      <button type="button" className="icon mini" title="Remove this element" data-lt-element={`${i}-remove`} onClick={() => onChange(elements.filter((_, j) => j !== i))}><X size={11} /></button>
+                    </span>
+                  )}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {editable && elements.length < MAX_ELEMENTS && (
+        <select value="" data-field="lt-add-element" aria-label="Add an element…" onChange={(ev) => { if (ev.target.value) onChange([...elements, newElement(ev.target.value, dashes)]); }}>
+          <option value="">Add an element…</option>
+          {[...MARK_KINDS, ...RUN_KINDS].map((k) => <option key={k} value={k}>{ELEMENT_LABELS[k]}</option>)}
+        </select>
+      )}
     </div>
   );
 }

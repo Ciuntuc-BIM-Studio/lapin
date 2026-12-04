@@ -209,7 +209,7 @@ public class DraftingResourcesTests
         {
             ["axisStyles"] = new JsonArray(
                 new JsonObject { ["id"] = "grid", ["name"] = "Grid", ["textStyle"] = "big", ["bubble"] = "square", ["ends"] = "start", ["size"] = 12, ["lineType"] = "dashed", ["color"] = "#ff0000", ["firstLabel"] = "A" },
-                new JsonObject { ["id"] = "odd", ["bubble"] = "hexagon", ["ends"] = "middle", ["size"] = -3, ["lineType"] = "zigzag", ["color"] = "red", ["firstLabel"] = "  " },
+                new JsonObject { ["id"] = "odd", ["bubble"] = "hexagon", ["ends"] = "middle", ["size"] = -3, ["lineType"] = "squiggle", ["color"] = "red", ["firstLabel"] = "  " },
                 "not an object"),
         }).AxisStyles;
         Assert.Equal(["standard", "grid", "odd"], axes.Select(a => a.Id));

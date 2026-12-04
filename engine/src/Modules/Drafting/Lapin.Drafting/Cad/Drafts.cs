@@ -68,6 +68,10 @@ public static class Drafts
     /// <summary>A drafted shape's dashes on paper (mm): its own line type's (continuous: none), else its layer's.</summary>
     public static double[]? DashOf(Entity e, CadLayer layer, StyleBook book) =>
         e.Str("lineType") is { Length: > 0 } lt ? (Standards.DashOf(book, lt) is { Length: > 0 } d ? d : null) : layer.DashIn(book);
+
+    /// <summary>A drafted shape's complex line type (decision 1110): its own line type's, else its layer's; null when it draws with dashes alone.</summary>
+    public static LineTypeDef? ComplexOf(Entity e, CadLayer layer, StyleBook book) =>
+        LinePatterns.Find(e.Str("lineType") is { Length: > 0 } lt ? lt : layer.LineType, book.LineTypes);
     /// <summary>The mark layer of construction lines: drawn on screen, left out of sheets, PDF and DXF.</summary>
     public const string ConstructionLayer = Views.ConstructionLayer;
 
@@ -370,10 +374,15 @@ public static class Drafts
             }
             // A revision cloud (decision 620): a closed shape drawn as scallops about as long as its arc (paper mm), bulging outwards.
             var cloud = e.NumOrNull("cloud") is double arc && arc > 0 && shape is Polyline { Closed: true } or Circle ? arc : 0;
+            // A complex line type (forum topic 372, decision 1110): its texts, marks and runs laid along the line as it prints.
+            var complex = construction ? null : ComplexOf(e, layer, c.Book);
             foreach (var line in Geo.Polylines(shape))
                 if (construction) mk.Polyline(line, false, ConstructionLayer, Pens.Default.Hatch, "#8f98a3", [2, 1.5]);
+                else if (complex != null) mk.Patterned(cloud > 0 ? Cloud(line, cloud * c.Mm) : line, complex, c.Mm, layer.Name, WeightOf(e, layer), color, Standards.TextOf(c.Book, Standards.Standard).Font);
                 else if (cloud > 0) mk.Polyline(Cloud(line, cloud * c.Mm), false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
                 else mk.Polyline(line, false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
+            // Its exact curves and polylines are for DXF to write the line as itself; a complex one goes as the strokes it is laid as.
+            if (complex != null) cloud = -1;
             if (cloud == 0 && CurveOf(shape) is { } curve) mk.Curves.Add(curve);
             // A polyline's arc sides are exact curves too: DXF writes them as arcs (forum topic 344, decision 998).
             if (cloud == 0 && shape is Polyline { HasArcs: true } bent) mk.Curves.AddRange(SideCurves(bent));

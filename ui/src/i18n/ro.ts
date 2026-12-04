@@ -1,6 +1,29 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Val",
+  "Batting": "Vată (izolație)",
+  "Place mm": "Poziție mm",
+  "Length mm": "Lungime mm",
+  "With the line": "Cu linia",
+  "From the paper": "Față de hârtie",
+  "Add an element…": "Adaugă un element…",
+  "Solid line under the marks": "Linie continuă sub semne",
+  "Repeat mm": "Repetare mm",
+  "A run takes the line's place: its dashes are not drawn.": "Un șir ia locul liniei: liniuțele ei nu se desenează.",
+  "Waterproofing band": "Bandă de hidroizolație",
+  "Remove this element": "Scoate acest element",
+  "shapes left out": "forme omise",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Texte, semne și șiruri de-a lungul liniei, în mm pe hârtie. Un semn se pune o dată la fiecare repetare, la locul lui în model; un șir (zigzag, val, vată, bandă) ia locul liniei pe toată lungimea ei.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Un fișier de tipuri de linii AutoCAD: liniuțele, golurile și textele se păstrează, iar formele proprii ale AutoCAD (zigzag, vată, pătrat, cerc, cale ferată) se desenează ca ale lui Lapin",
+  "How far along the pattern it is laid (mm)": "Cât de departe în model se pune (mm)",
+  "Moved along the line (mm)": "Mutat de-a lungul liniei (mm)",
+  "Moved to the left of the line (mm)": "Mutat la stânga liniei (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Formele pe care Lapin nu le poate desena sunt omise; linia își păstrează liniuțele",
+  "Batting: insulation, loops between its faces": "Vată: izolație, bucle între fețele ei",
+  "Zigzag: a break line, a flexible duct": "Zigzag: linie de întrerupere, tub flexibil",
+  "Waterproofing: a band of filled and empty strokes": "Hidroizolație: o bandă de segmente pline și goale",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Foaia de-a lungul peretelui",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Mută foaia de-a lungul peretelui față de mijlocul tocului; gol: centrată",

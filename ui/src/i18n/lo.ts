@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "ຄື້ນ",
+  "Batting": "ສານກັນຄວາມຮ້ອນ",
+  "Place mm": "ຕຳແໜ່ງ mm",
+  "Length mm": "ຄວາມຍາວ mm",
+  "With the line": "ຕາມເສັ້ນ",
+  "From the paper": "ຕາມເຈ້ຍ",
+  "Add an element…": "ເພີ່ມອົງປະກອບ…",
+  "Solid line under the marks": "ເສັ້ນທຶບໃຕ້ເຄື່ອງໝາຍ",
+  "Repeat mm": "ໄລຍະຊ້ຳ mm",
+  "A run takes the line's place: its dashes are not drawn.": "ແນວລາຍແທນທີ່ເສັ້ນ: ບໍ່ແຕ້ມຂີດຂອງເສັ້ນ.",
+  "Waterproofing band": "ແຖບກັນນ້ຳຊຶມ",
+  "Remove this element": "ລຶບອົງປະກອບນີ້",
+  "shapes left out": "ຮູບຮ່າງຖືກລະໄວ້",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "ຂໍ້ຄວາມ, ເຄື່ອງໝາຍ ແລະ ແນວລາຍຕາມເສັ້ນ, ເປັນ mm ເທິງເຈ້ຍ. ເຄື່ອງໝາຍວາງເທື່ອດຽວຕໍ່ການຊ້ຳ, ຢູ່ບ່ອນຂອງມັນໃນຮູບແບບ; ແນວລາຍ (ຊິກແຊກ, ຄື້ນ, ສານກັນຄວາມຮ້ອນ, ແຖບ) ແທນທີ່ເສັ້ນຕະຫຼອດຄວາມຍາວ.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "ໄຟລ໌ຊະນິດເສັ້ນຂອງ AutoCAD: ເກັບຂີດ, ຊ່ອງຫວ່າງ ແລະ ຂໍ້ຄວາມໄວ້, ແລະ ຮູບຮ່າງຂອງ AutoCAD ເອງ (ຊິກແຊກ, ສານກັນຄວາມຮ້ອນ, ກ່ອງ, ວົງມົນ, ລາງ) ແຕ້ມແບບຂອງ Lapin",
+  "How far along the pattern it is laid (mm)": "ໄລຍະທີ່ວາງໃນຮູບແບບ (mm)",
+  "Moved along the line (mm)": "ເລື່ອນຕາມເສັ້ນ (mm)",
+  "Moved to the left of the line (mm)": "ເລື່ອນໄປທາງຊ້າຍຂອງເສັ້ນ (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "ຮູບຮ່າງທີ່ Lapin ແຕ້ມບໍ່ໄດ້ຈະຖືກລະໄວ້; ເສັ້ນຍັງຄົງຂີດຂອງມັນ",
+  "Batting: insulation, loops between its faces": "ສານກັນຄວາມຮ້ອນ: ຫ່ວງລະຫວ່າງໜ້າຂອງມັນ",
+  "Zigzag: a break line, a flexible duct": "ຊິກແຊກ: ເສັ້ນຕັດ, ທໍ່ຍືດຫຍຸ່ນ",
+  "Waterproofing: a band of filled and empty strokes": "ກັນນ້ຳຊຶມ: ແຖບຂອງຊ່ວງເຕັມ ແລະ ຊ່ວງຫວ່າງ",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "ບານຕາມແນວຝາ",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "ເລື່ອນບານຕາມແນວຝາຈາກກາງວົງກົບ; ຫວ່າງ: ກາງ",

@@ -84,7 +84,7 @@ public class FrameLineTests
         Assert.Equal((0.35, "#000000", (double[]?)null), Boundary(f, plan, callout));
         Assert.Null(((JsonObject)f.Session.Query("standards.get", new JsonObject())!)[FrameLines.CalloutKey]);
         // What does not read is refused.
-        Assert.ThrowsAny<Exception>(() => f.Run("view.updateCallout", new JsonObject { ["id"] = callout, ["lineType"] = "zigzag" }));
+        Assert.ThrowsAny<Exception>(() => f.Run("view.updateCallout", new JsonObject { ["id"] = callout, ["lineType"] = "squiggle" }));
         Assert.ThrowsAny<Exception>(() => f.Run("view.updateCallout", new JsonObject { ["id"] = callout, ["lineWeight"] = 9 }));
         Assert.ThrowsAny<Exception>(() => f.Run("standards.frameLine", new JsonObject { ["kind"] = "wall", ["weight"] = 0.5 }));
     }

@@ -605,9 +605,28 @@ Tipurile de linie ale proiectului sunt oferite oriunde se alege un tip de linie:
 
 ![Standarde de desen, Tipuri de linie](shots/line-types.webp)
 
-**Importă .lin…** citește un fișier de tipuri de linie AutoCAD. Dialogul îi listează tipurile cu modelele lor, **Liniuțele din fișier sunt în** milimetri sau țoli, și o casetă pentru fiecare, ca să-l lași deoparte. Un tip al cărui nume îl are deja proiectul, cu alte liniuțe, întreabă, ca orice import de bibliotecă: **Înlocuiește** (implicit), **Păstrează-le pe amândouă** (ca *Nume (2)*) sau **Sari peste**, ori **Aplică la toate…**. Textul și formele dintr-un tip de linie complex sunt lăsate deoparte; liniuțele lui se păstrează. **Exportă .lin…** scrie tipurile proiectului pentru AutoCAD.
+**Importă .lin…** citește un fișier de tipuri de linie AutoCAD. Dialogul îi listează tipurile cu modelele lor, **Liniuțele din fișier sunt în** milimetri sau țoli, și o casetă pentru fiecare, ca să-l lași deoparte. Un tip al cărui nume îl are deja proiectul, cu alte liniuțe, întreabă, ca orice import de bibliotecă: **Înlocuiește** (implicit), **Păstrează-le pe amândouă** (ca *Nume (2)*) sau **Sari peste**, ori **Aplică la toate…**. **Exportă .lin…** scrie tipurile proiectului pentru AutoCAD.
 
 ![Importă .lin…: tipurile din fișier, alese înainte să intre](shots/line-types-import.webp)
+
+### Texte, forme și șiruri de-a lungul liniei
+
+Un tip de linie poate avea, pe lângă liniuțe, **elemente**: *GAS* scris în golurile unei conducte de gaz, un semn repetat de-a lungul ei, sau un zigzag, un val, vată izolatoare ori o bandă de hidroizolație în locul liniei. Lapin are trei dintre ele printre ale lui: **batting** (izolație: bucle între două fețe, desenate ca hașura BATT), **zigzag** și **waterproofing** (o bandă de segmente pline și goale). Un tip al proiectului cu același nume se desenează în locul celui al lui Lapin.
+
+La un tip al proiectului, **Elemente** le listează în ordine, iar **Adaugă un element…** adaugă unul:
+
+- **Text** (cuvintele lui, înălțimea în **Mărime mm**), **Cerc**, **Cruce**, **Liniuță** și **Cutie** sunt *semne*: fiecare se pune o dată la fiecare repetare a modelului, la **Poziție mm** de-a lungul lui, mutat **Longitudinal** și **Transversal** față de linie (mm pe hârtie), rotit cu **Rotire** **Cu linia**, **Verticală** sau **Față de hârtie**. Un cerc sau o cutie pot fi pline. Un text se scrie mereu ca să se citească de jos sau din dreapta, cu fontul de desen al proiectului.
+- **Zigzag**, **Val**, **Vată (izolație)** și **Bandă de hidroizolație** sunt *șiruri*: iau locul liniei pe toată lungimea ei, **Mărime mm** de-a curmezișul, **Lungime mm** un ciclu. Un șir urmează linia la colțurile unei polilinii și pe un arc, și se termină cu un ciclu întreg la ambele capete, deci o linie de orice lungime se termină curat.
+
+Cu semne, **Linie continuă sub semne** desenează linia continuă sub ele (atunci **Repetare mm** le dă distanța); altfel se desenează liniuțele și golurile, iar semnele stau la locul lor în model. Previzualizarea desenează tipul pe o linie cu o cotitură, exact cum îl așază motorul pe planuri, secțiuni, vederi de desen, planșe și în PDF, cu grosimea și culoarea liniei.
+
+![Un tip de linie al proiectului cu un text în gol](shots/line-types-complex-editor.webp)
+
+**Importă .lin…** păstrează textele unui tip complex (`["GAS",STANDARD,S=2.54,R=0.0,X=-2.54,Y=-1.27]`: înălțimea, rotirea — R= cu linia, A= față de hârtie, U= vertical — și decalajele) și citește formele din *ltypeshp.shx* al AutoCAD ca pe ale lui Lapin: **ZIG** un zigzag (ZIGZAG din AutoCAD), **BAT** vată (BATTING), **BOX** o cutie, **CIRC1** un cerc, **TRACK1** o liniuță transversală. O formă dintr-un alt fișier apare în listă ca *forme omise*, iar tipul ei își păstrează liniuțele. **Exportă .lin…** scrie textele înapoi în sintaxa AutoCAD și fiecare semn sau șir ca forma cea mai apropiată din *ltypeshp.shx*, pe care o are orice AutoCAD (un val ca ZIG; o bandă de hidroizolație, pentru care AutoCAD nu are formă, ca liniuțe). Un export DXF scrie liniile, textele și umpluturile așezate, ca atare.
+
+![GAS_LINE, BATTING și ZIGZAG din acadiso.lin, citite cu textul și formele lor](shots/line-types-complex-import.webp)
+
+![Vată, hidroizolație, GAS_LINE și ZIGZAG pe linii desenate într-un plan](shots/line-types-complex-plan.webp)
 
 ### Standardele ca bibliotecă
 

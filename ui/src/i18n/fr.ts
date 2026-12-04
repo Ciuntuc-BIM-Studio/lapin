@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Onde",
+  "Batting": "Isolant (laine)",
+  "Place mm": "Position mm",
+  "Length mm": "Longueur mm",
+  "With the line": "Avec la ligne",
+  "From the paper": "Par rapport à la feuille",
+  "Add an element…": "Ajouter un élément…",
+  "Solid line under the marks": "Ligne continue sous les marques",
+  "Repeat mm": "Répétition mm",
+  "A run takes the line's place: its dashes are not drawn.": "Un tracé prend la place de la ligne : ses tirets ne sont pas dessinés.",
+  "Waterproofing band": "Bande d'étanchéité",
+  "Remove this element": "Retirer cet élément",
+  "shapes left out": "formes omises",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Textes, marques et tracés le long de la ligne, en mm papier. Une marque est posée une fois par répétition, à sa place dans le motif ; un tracé (zigzag, onde, isolant, bande) prend la place de la ligne sur toute sa longueur.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Un fichier de types de ligne AutoCAD : ses tirets, ses espaces et ses textes sont conservés, et les formes propres d'AutoCAD (zigzag, isolant, boîte, cercle, voie) sont dessinées comme celles de Lapin",
+  "How far along the pattern it is laid (mm)": "À quelle distance dans le motif elle est posée (mm)",
+  "Moved along the line (mm)": "Déplacé le long de la ligne (mm)",
+  "Moved to the left of the line (mm)": "Déplacé à gauche de la ligne (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Les formes que Lapin ne sait pas dessiner sont omises ; la ligne garde ses tirets",
+  "Batting: insulation, loops between its faces": "Isolant : boucles entre ses faces",
+  "Zigzag: a break line, a flexible duct": "Zigzag : ligne de coupure, gaine souple",
+  "Waterproofing: a band of filled and empty strokes": "Étanchéité : une bande de segments pleins et vides",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Vantail le long du mur",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Décale le vantail le long du mur par rapport au milieu du dormant ; vide : centré",

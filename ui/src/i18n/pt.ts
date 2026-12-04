@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Onda",
+  "Batting": "Isolamento (manta)",
+  "Place mm": "Posição mm",
+  "Length mm": "Comprimento mm",
+  "With the line": "Com a linha",
+  "From the paper": "Em relação ao papel",
+  "Add an element…": "Adicionar um elemento…",
+  "Solid line under the marks": "Linha contínua sob as marcas",
+  "Repeat mm": "Repetição mm",
+  "A run takes the line's place: its dashes are not drawn.": "Um traçado ocupa o lugar da linha: os seus traços não são desenhados.",
+  "Waterproofing band": "Faixa de impermeabilização",
+  "Remove this element": "Remover este elemento",
+  "shapes left out": "formas omitidas",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Textos, marcas e traçados ao longo da linha, em mm de papel. Uma marca é colocada uma vez por repetição, no seu lugar no padrão; um traçado (ziguezague, onda, isolamento, faixa) ocupa o lugar da linha em todo o seu comprimento.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Um ficheiro de tipos de linha do AutoCAD: os traços, intervalos e textos são mantidos, e as formas próprias do AutoCAD (ziguezague, isolamento, caixa, círculo, via) são desenhadas como as do Lapin",
+  "How far along the pattern it is laid (mm)": "A que distância no padrão é colocado (mm)",
+  "Moved along the line (mm)": "Deslocado ao longo da linha (mm)",
+  "Moved to the left of the line (mm)": "Deslocado para a esquerda da linha (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "As formas que o Lapin não sabe desenhar são omitidas; a linha mantém os seus traços",
+  "Batting: insulation, loops between its faces": "Isolamento: laços entre as suas faces",
+  "Zigzag: a break line, a flexible duct": "Ziguezague: linha de interrupção, conduta flexível",
+  "Waterproofing: a band of filled and empty strokes": "Impermeabilização: uma faixa de troços cheios e vazios",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Folha ao longo da parede",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Desloca a folha ao longo da parede a partir do centro do aro; vazio: centrada",

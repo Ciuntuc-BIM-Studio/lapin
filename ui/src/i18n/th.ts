@@ -1,6 +1,29 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "คลื่น",
+  "Batting": "ฉนวนใยแก้ว",
+  "Place mm": "ตำแหน่ง mm",
+  "Length mm": "ความยาว mm",
+  "With the line": "ตามเส้น",
+  "From the paper": "ตามกระดาษ",
+  "Add an element…": "เพิ่มองค์ประกอบ…",
+  "Solid line under the marks": "เส้นทึบใต้เครื่องหมาย",
+  "Repeat mm": "ระยะซ้ำ mm",
+  "A run takes the line's place: its dashes are not drawn.": "แนวลายแทนที่ตัวเส้น: ไม่วาดขีดของเส้น.",
+  "Waterproofing band": "แถบกันซึม",
+  "Remove this element": "ลบองค์ประกอบนี้",
+  "shapes left out": "ละรูปทรงไว้",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "ข้อความ เครื่องหมาย และแนวลายตามเส้น หน่วย mm บนกระดาษ เครื่องหมายวางหนึ่งครั้งต่อการซ้ำ ณ ตำแหน่งในรูปแบบ แนวลาย (ซิกแซก คลื่น ฉนวน แถบ) แทนที่เส้นตลอดความยาว.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "ไฟล์ชนิดเส้นของ AutoCAD: เก็บขีด ช่องว่าง และข้อความไว้ และรูปทรงของ AutoCAD เอง (ซิกแซก ฉนวน กล่อง วงกลม ราง) วาดแบบของ Lapin",
+  "How far along the pattern it is laid (mm)": "ระยะที่วางในรูปแบบ (mm)",
+  "Moved along the line (mm)": "เลื่อนตามเส้น (mm)",
+  "Moved to the left of the line (mm)": "เลื่อนไปทางซ้ายของเส้น (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "รูปทรงที่ Lapin วาดไม่ได้จะถูกละไว้ เส้นยังคงขีดของมัน",
+  "Batting: insulation, loops between its faces": "ฉนวน: ห่วงระหว่างผิวทั้งสอง",
+  "Zigzag: a break line, a flexible duct": "ซิกแซก: เส้นตัด ท่อยืดหยุ่น",
+  "Waterproofing: a band of filled and empty strokes": "กันซึม: แถบของช่วงทึบและช่วงว่าง",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "บานตามแนวผนัง",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "เลื่อนบานตามแนวผนังจากกึ่งกลางวงกบ; ว่าง: กึ่งกลาง",

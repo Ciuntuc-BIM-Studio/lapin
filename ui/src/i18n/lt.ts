@@ -11,6 +11,29 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Banga",
+  "Batting": "Izoliacija (vata)",
+  "Place mm": "Vieta mm",
+  "Length mm": "Ilgis mm",
+  "With the line": "Su linija",
+  "From the paper": "Pagal lapą",
+  "Add an element…": "Pridėti elementą…",
+  "Solid line under the marks": "Ištisinė linija po ženklais",
+  "Repeat mm": "Kartojimas mm",
+  "A run takes the line's place: its dashes are not drawn.": "Eiga užima linijos vietą: jos brūkšniai nebraižomi.",
+  "Waterproofing band": "Hidroizoliacijos juosta",
+  "Remove this element": "Pašalinti šį elementą",
+  "shapes left out": "praleistos formos",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Tekstai, ženklai ir eigos palei liniją, popieriaus mm. Ženklas dedamas kartą per kartojimą, savo vietoje rašte; eiga (zigzagas, banga, izoliacija, juosta) užima linijos vietą per visą jos ilgį.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "AutoCAD linijų tipų failas: jo brūkšniai, tarpai ir tekstai išlaikomi, o pačios AutoCAD formos (zigzagas, izoliacija, stačiakampis, apskritimas, bėgiai) braižomos kaip Lapin",
+  "How far along the pattern it is laid (mm)": "Kaip toli rašte jis dedamas (mm)",
+  "Moved along the line (mm)": "Pastumta palei liniją (mm)",
+  "Moved to the left of the line (mm)": "Pastumta į kairę nuo linijos (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Formos, kurių Lapin negali nubraižyti, praleidžiamos; linija išlaiko savo brūkšnius",
+  "Batting: insulation, loops between its faces": "Izoliacija: kilpos tarp jos paviršių",
+  "Zigzag: a break line, a flexible duct": "Zigzagas: nutraukimo linija, lankstus ortakis",
+  "Waterproofing: a band of filled and empty strokes": "Hidroizoliacija: užpildytų ir tuščių atkarpų juosta",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Varčia išilgai sienos",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Perstumia varčią išilgai sienos nuo staktos vidurio; tuščia: per vidurį",

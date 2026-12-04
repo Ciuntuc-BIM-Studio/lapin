@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Bølge",
+  "Batting": "Isolering (måtte)",
+  "Place mm": "Placering mm",
+  "Length mm": "Længde mm",
+  "With the line": "Med linjen",
+  "From the paper": "Fra papiret",
+  "Add an element…": "Tilføj et element…",
+  "Solid line under the marks": "Fuldt optrukket linje under mærkerne",
+  "Repeat mm": "Gentagelse mm",
+  "A run takes the line's place: its dashes are not drawn.": "Et forløb træder i linjens sted: dens streger tegnes ikke.",
+  "Waterproofing band": "Fugtspærrebånd",
+  "Remove this element": "Fjern dette element",
+  "shapes left out": "former udeladt",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Tekster, mærker og forløb langs linjen, i papir-mm. Et mærke sættes én gang pr. gentagelse, på sin plads i mønstret; et forløb (zigzag, bølge, isolering, bånd) træder i linjens sted i hele dens længde.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "En AutoCAD-linjetypefil: dens streger, mellemrum og tekster bevares, og AutoCADs egne former (zigzag, isolering, kasse, cirkel, spor) tegnes som Lapins",
+  "How far along the pattern it is laid (mm)": "Hvor langt inde i mønstret det sættes (mm)",
+  "Moved along the line (mm)": "Flyttet langs linjen (mm)",
+  "Moved to the left of the line (mm)": "Flyttet til venstre for linjen (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Former, som Lapin ikke kan tegne, udelades; linjen beholder sine streger",
+  "Batting: insulation, loops between its faces": "Isolering: løkker mellem dens sider",
+  "Zigzag: a break line, a flexible duct": "Zigzag: brudlinje, fleksibel kanal",
+  "Waterproofing: a band of filled and empty strokes": "Fugtspærre: et bånd af fyldte og tomme stykker",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Dørblad langs væggen",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Flytter dørbladet langs væggen fra karmens midte; tom: centreret",

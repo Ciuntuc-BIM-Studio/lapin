@@ -220,8 +220,19 @@ public sealed record LayerGroup(string Id, string Name, bool Visible, bool Locke
 /// A line type of the project's own (docs/plan-user-extensibility.md §3.6): its name (what a layer, an axis style or an object
 /// style names), its dashes on paper (mm: dash, gap, dash, gap…; a dot is a dash of 0.1 mm) and what it is. Read from an
 /// AutoCAD <c>.lin</c> file or made in Lapin; Lapin's own (continuous, dashed, hidden, center, dotted, dashdot) stay.
+/// <para>
+/// A complex line type (forum topic 372, decision 1110) has <see cref="Elements"/> too: texts and marks along it, or a run that
+/// takes the line's place (zigzag, wave, batting, waterproofing band), laid by <see cref="LinePatterns"/>; its dashes may then be
+/// none (a solid line, or none at all under a run) and <see cref="Repeat"/> gives the marks' spacing (paper mm) when it has none.
+/// </para>
 /// </summary>
-public sealed record LineTypeDef(string Id, string Name, double[] Dashes, string? Description = null);
+public sealed record LineTypeDef(string Id, string Name, double[] Dashes, string? Description = null)
+{
+    public IReadOnlyList<LineElement>? Elements { get; init; }
+    public double? Repeat { get; init; }
+
+    public bool HasElements() => Elements is { Count: > 0 };
+}
 
 /// <summary>
 /// A drafting layer as the standards show it: one of the project's <c>draftLayers</c> (forum #168, decision 714: one list, keyed by
@@ -629,14 +640,32 @@ public static class Standards
     {
         var name = v["name"] is JsonValue nv && nv.TryGetValue<string>(out var n) ? n.Trim() : "";
         if (name.Length is 0 or > 64 || LineTypes.Contains(name, StringComparer.OrdinalIgnoreCase) || LineStyles.Patterns.Contains(name, StringComparer.OrdinalIgnoreCase)) return null;
-        if (v["dashes"] is not JsonArray da) return null;
+        var elements = ReadLineElements(v["elements"]);
+        if (v["dashes"] is not JsonArray da) { if (elements == null) return null; da = []; }
         var dashes = da.Select(x => Lapin.Model.Json.Number(x) ?? double.NaN).ToArray();
-        if (dashes.Length < 2 || dashes.Length > 24 || dashes.Any(x => !(x > 0 && x < 100))) return null;
-        return new(name, name, [.. dashes.Select(x => Math.Round(x, 4))], v["description"] is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Trim().Length > 0 ? ds.Trim() : null);
+        // A complex line type may have no dashes (solid, or none under a run); one of dashes alone has two at least.
+        if (!(elements != null && dashes.Length == 0) && (dashes.Length < 2 || dashes.Length > 24 || dashes.Any(x => !(x > 0 && x < 100)))) return null;
+        var repeat = Lapin.Model.Json.Number(v["repeat"]) is { } rp && double.IsFinite(rp) && rp > 0 ? Math.Clamp(rp, 0.5, LineElement.MaxLength) : (double?)null;
+        return new(name, name, [.. dashes.Select(x => Math.Round(x, 4))], v["description"] is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Trim().Length > 0 ? ds.Trim() : null)
+            { Elements = elements, Repeat = elements != null ? repeat : null };
+    }
+
+    /// <summary>A complex line type's elements as given (each read tolerantly, an unreadable one dropped, twelve at most); null when none is left.</summary>
+    public static IReadOnlyList<LineElement>? ReadLineElements(JsonNode? n) =>
+        n is JsonArray a && a.Select(LineElement.Read).OfType<LineElement>().Take(LineElement.MaxElements).ToList() is { Count: > 0 } list ? list : null;
+
+    /// <summary>A line type as the project keeps it: {id, name, dashes, description?, elements?, repeat?}.</summary>
+    public static JsonObject LineTypeJson(LineTypeDef l)
+    {
+        var o = new JsonObject { ["id"] = l.Name, ["name"] = l.Name, ["dashes"] = new JsonArray(l.Dashes.Select(d => (JsonNode)d).ToArray()) };
+        if (l.Description != null) o["description"] = l.Description;
+        if (l.HasElements()) o["elements"] = new JsonArray([.. l.Elements!.Select(e => (JsonNode)e.ToJson())]);
+        if (l.HasElements() && l.Repeat is { } r) o["repeat"] = r;
+        return o;
     }
 
     /// <summary>Every line type name a layer, an axis or an object style may name: Lapin's and the project's.</summary>
-    public static string[] LineTypeNames(StyleBook? b) => [.. LineTypes, .. LineStyles.Patterns.Where(p => !LineTypes.Contains(p)), .. (b?.LineTypes ?? []).Select(l => l.Name)];
+    public static string[] LineTypeNames(StyleBook? b) => [.. LineTypes, .. LineStyles.Patterns.Where(p => !LineTypes.Contains(p)), .. LinePatterns.Builtin.Select(l => l.Name).Where(n => !(b?.LineTypes ?? []).Any(l => string.Equals(l.Name, n, StringComparison.OrdinalIgnoreCase))), .. (b?.LineTypes ?? []).Select(l => l.Name)];
 
     /// <summary>A line type's dashes on paper (mm): the project's of that name, else Lapin's; continuous or unknown: none.</summary>
     public static double[] DashOf(StyleBook? b, string? lineType) => Dashes.Of(lineType, b?.LineTypes);
@@ -671,7 +700,7 @@ public static class Standards
         IEnumerable<JsonObject> List(string key) => o[key] is JsonArray a ? a.OfType<JsonObject>() : [];
         // The project's own line types first: its layers and axes may name them.
         var own = List("lineTypes").Select(ReadLineType).OfType<LineTypeDef>().GroupBy(l => l.Name, StringComparer.OrdinalIgnoreCase).Select(g => g.Last()).ToList();
-        string[] names = [.. LineTypes, .. LineStyles.Patterns.Where(p => !LineTypes.Contains(p)), .. own.Select(l => l.Name)];
+        string[] names = [.. LineTypes, .. LineStyles.Patterns.Where(p => !LineTypes.Contains(p)), .. LinePatterns.Builtin.Select(l => l.Name), .. own.Select(l => l.Name)];
         var axes = WithStandard(List("axisStyles").Select(v => ReadAxis(v, names)).ToList(), DefaultAxis, a => a.Id);
         var def = o["defaultAxisStyle"] is JsonValue dv && dv.TryGetValue<string>(out var ds) && axes.Any(a => a.Id == ds) ? ds : Standard;
         return new StyleBook(

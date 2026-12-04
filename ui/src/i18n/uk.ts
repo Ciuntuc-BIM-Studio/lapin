@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Хвиля",
+  "Batting": "Утеплювач (вата)",
+  "Place mm": "Положення, мм",
+  "Length mm": "Довжина, мм",
+  "With the line": "За лінією",
+  "From the paper": "Відносно аркуша",
+  "Add an element…": "Додати елемент…",
+  "Solid line under the marks": "Суцільна лінія під знаками",
+  "Repeat mm": "Повтор, мм",
+  "A run takes the line's place: its dashes are not drawn.": "Хід заміщує лінію: її штрихи не малюються.",
+  "Waterproofing band": "Смуга гідроізоляції",
+  "Remove this element": "Вилучити цей елемент",
+  "shapes left out": "форми пропущено",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Тексти, знаки й ходи вздовж лінії, у мм на папері. Знак ставиться раз на кожен повтор, на своєму місці у візерунку; хід (зигзаг, хвиля, утеплювач, смуга) заміщує лінію на всій її довжині.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Файл типів ліній AutoCAD: штрихи, проміжки й тексти зберігаються, а власні форми AutoCAD (зигзаг, утеплювач, прямокутник, коло, колія) малюються як форми Lapin",
+  "How far along the pattern it is laid (mm)": "Як далеко у візерунку він ставиться (мм)",
+  "Moved along the line (mm)": "Зсунуто вздовж лінії (мм)",
+  "Moved to the left of the line (mm)": "Зсунуто ліворуч від лінії (мм)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Форми, які Lapin не вміє малювати, пропускаються; лінія зберігає свої штрихи",
+  "Batting: insulation, loops between its faces": "Утеплювач: петлі між його гранями",
+  "Zigzag: a break line, a flexible duct": "Зигзаг: лінія обриву, гнучкий повітропровід",
+  "Waterproofing: a band of filled and empty strokes": "Гідроізоляція: смуга із заповнених і порожніх відрізків",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Полотно вздовж стіни",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Зсуває полотно вздовж стіни від середини коробки; порожньо: по центру",

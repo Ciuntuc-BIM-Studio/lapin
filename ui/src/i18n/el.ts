@@ -1,6 +1,29 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Κύμα",
+  "Batting": "Μόνωση (υαλοβάμβακας)",
+  "Place mm": "Θέση mm",
+  "Length mm": "Μήκος mm",
+  "With the line": "Με τη γραμμή",
+  "From the paper": "Ως προς το χαρτί",
+  "Add an element…": "Προσθήκη στοιχείου…",
+  "Solid line under the marks": "Συνεχής γραμμή κάτω από τα σημάδια",
+  "Repeat mm": "Επανάληψη mm",
+  "A run takes the line's place: its dashes are not drawn.": "Μια διαδρομή παίρνει τη θέση της γραμμής: οι παύλες της δεν σχεδιάζονται.",
+  "Waterproofing band": "Ταινία στεγάνωσης",
+  "Remove this element": "Αφαίρεση αυτού του στοιχείου",
+  "shapes left out": "σχήματα παραλείφθηκαν",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Κείμενα, σημάδια και διαδρομές κατά μήκος της γραμμής, σε mm χαρτιού. Ένα σημάδι μπαίνει μία φορά ανά επανάληψη, στη θέση του στο μοτίβο· μια διαδρομή (ζιγκ-ζαγκ, κύμα, μόνωση, ταινία) παίρνει τη θέση της γραμμής σε όλο της το μήκος.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Ένα αρχείο τύπων γραμμής του AutoCAD: οι παύλες, τα κενά και τα κείμενά του διατηρούνται, και τα δικά σχήματα του AutoCAD (ζιγκ-ζαγκ, μόνωση, κουτί, κύκλος, γραμμή τρένου) σχεδιάζονται όπως του Lapin",
+  "How far along the pattern it is laid (mm)": "Πόσο μέσα στο μοτίβο μπαίνει (mm)",
+  "Moved along the line (mm)": "Μετακινημένο κατά μήκος της γραμμής (mm)",
+  "Moved to the left of the line (mm)": "Μετακινημένο αριστερά της γραμμής (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Τα σχήματα που το Lapin δεν μπορεί να σχεδιάσει παραλείπονται· η γραμμή κρατά τις παύλες της",
+  "Batting: insulation, loops between its faces": "Μόνωση: βρόχοι ανάμεσα στις όψεις της",
+  "Zigzag: a break line, a flexible duct": "Ζιγκ-ζαγκ: γραμμή διακοπής, εύκαμπτος αγωγός",
+  "Waterproofing: a band of filled and empty strokes": "Στεγάνωση: μια ταινία από γεμάτα και κενά τμήματα",
   // A door leaf moved along the wall (decision 1106).
   'Leaf along the wall': 'Φύλλο κατά μήκος του τοίχου',
   'Moves the leaf along the wall off the frame\'s centre; empty: centred': 'Μετακινεί το φύλλο κατά μήκος του τοίχου από το μέσο της κάσας· κενό: στο κέντρο',

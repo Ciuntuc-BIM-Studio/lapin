@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "波浪",
+  "Batting": "保温棉",
+  "Place mm": "位置 mm",
+  "Length mm": "长度 mm",
+  "With the line": "随线",
+  "From the paper": "相对图纸",
+  "Add an element…": "添加元素…",
+  "Solid line under the marks": "标记下的实线",
+  "Repeat mm": "重复 mm",
+  "A run takes the line's place: its dashes are not drawn.": "线段走向取代了线本身：不绘制其短划。",
+  "Waterproofing band": "防水带",
+  "Remove this element": "删除此元素",
+  "shapes left out": "已忽略形状",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "沿线的文字、标记和走向，以图纸毫米计。标记在每次重复中按其在图案中的位置放置一次；走向（锯齿、波浪、保温棉、带）在整条线长上取代线本身。",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "AutoCAD 线型文件：保留其短划、间隙和文字，AutoCAD 自带的形状（锯齿、保温棉、方框、圆、轨道）按 Lapin 的方式绘制",
+  "How far along the pattern it is laid (mm)": "在图案中放置的距离（mm）",
+  "Moved along the line (mm)": "沿线移动（mm）",
+  "Moved to the left of the line (mm)": "向线左侧移动（mm）",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Lapin 无法绘制的形状被忽略；线保留其短划",
+  "Batting: insulation, loops between its faces": "保温棉：两面之间的环",
+  "Zigzag: a break line, a flexible duct": "锯齿：折断线、柔性风管",
+  "Waterproofing: a band of filled and empty strokes": "防水：实心与空心段交替的带",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "门扇沿墙偏移",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "沿墙将门扇偏离门框中心；空：居中",

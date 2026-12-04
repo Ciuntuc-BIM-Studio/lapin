@@ -25,15 +25,12 @@ public static class StandardsLibrary
     /// <summary>The standards written as the project keeps them: their layers the project's drafting layers (decision 714).</summary>
     static void WriteBook(ICommandContext ctx, JsonObject raw) => DraftingResources.Write(ctx, raw);
 
-    static JsonObject LineTypeJson(LineTypeDef l)
-    {
-        var o = new JsonObject { ["id"] = l.Name, ["name"] = l.Name, ["dashes"] = new JsonArray(l.Dashes.Select(d => (JsonNode)d).ToArray()) };
-        if (l.Description != null) o["description"] = l.Description;
-        return o;
-    }
+    static JsonObject LineTypeJson(LineTypeDef l) => Standards.LineTypeJson(l);
 
-    static double[] CheckDashes(JsonNode? n)
+    static double[] CheckDashes(JsonNode? n, bool complex = false)
     {
+        // A complex line type (decision 1110) may have none: a solid line under its marks, or none under a run.
+        if (complex && n is JsonArray { Count: 0 }) return [];
         if (n is not JsonArray a || !(a.Count >= 2 && a.Count <= 24)) throw new CommandException("A line type is dashes and gaps (mm), two to 24 of them.");
         var d = a.Select(x => Json.Number(x) ?? double.NaN).ToArray();
         if (d.Any(x => !(x > 0 && x < 100))) throw new CommandException("Each dash and gap is above 0 and under 100 mm.");
@@ -169,19 +166,27 @@ public static class StandardsLibrary
         return [.. LinFile.Parse(text, 1).Select(l => LinRow(l, own) with { Differs = ["dashes"] })];
     }
 
-    /// <summary>The dashes of the project's line type of a name (case aside); null when it has none.</summary>
-    static Func<string, double[]?> OwnDashes(IReadOnlyList<LineTypeDef>? own) =>
-        name => own?.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))?.Dashes;
+    /// <summary>The project's line type of a name (case aside); null when it has none.</summary>
+    static Func<string, LineTypeDef?> OwnDashes(IReadOnlyList<LineTypeDef>? own) =>
+        name => own?.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Whether two line types draw the same: their dashes, elements and repeat (as the project keeps them).</summary>
+    static bool SamePattern(LineTypeDef a, LineTypeDef b)
+    {
+        var (ja, jb) = (LineTypeJson(a with { Description = null }), LineTypeJson(b with { Description = null }));
+        ja.Remove("id"); ja.Remove("name"); jb.Remove("id"); jb.Remove("name");
+        return JsonNode.DeepEquals(ja, jb);
+    }
 
     /// <summary>
     /// One line type of a .lin file against the project's, the one reading the preview, the read and the import share: the name it
     /// comes in under (<see cref="OwnName"/>: „DASHED (file)” beside Lapin's own), and whether the project has it, with the same dashes.
     /// </summary>
-    static LibraryMerge.Row LinRow(LinFile.Read l, Func<string, double[]?> dashesOf)
+    static LibraryMerge.Row LinRow(LinFile.Read l, Func<string, LineTypeDef?> dashesOf)
     {
         var name = OwnName(l.Name);
         var have = dashesOf(name);
-        var match = have is null ? LibraryMerge.Match.New : have.Length == l.Dashes.Length && have.Zip(l.Dashes).All(p => Math.Abs(p.First - p.Second) < 1e-9) ? LibraryMerge.Match.Same : LibraryMerge.Match.Id;
+        var match = have is null ? LibraryMerge.Match.New : SamePattern(have, l.Def(name)) ? LibraryMerge.Match.Same : LibraryMerge.Match.Id;
         return new LibraryMerge.Row(l.Name, "lineType", name, match);
     }
 
@@ -273,8 +278,10 @@ public static class StandardsLibrary
         // Lapin's line types and the project's, each with its dashes (mm).
         r.Query("standards.lineTypes", (q, _) => new JsonObject
         {
-            ["builtin"] = new JsonArray(Standards.LineTypes.Concat(LineStyles.Patterns).Distinct().Where(n => n is not ("continuous" or "solid"))
-                .Select(n => (JsonNode)new JsonObject { ["name"] = n, ["description"] = Dashes.Description(n), ["dashes"] = new JsonArray(Dashes.Of(n).Select(d => (JsonNode)d).ToArray()) }).ToArray()),
+            ["builtin"] = new JsonArray([.. Standards.LineTypes.Concat(LineStyles.Patterns).Distinct().Where(n => n is not ("continuous" or "solid"))
+                .Select(n => (JsonNode)new JsonObject { ["name"] = n, ["description"] = Dashes.Description(n), ["dashes"] = new JsonArray(Dashes.Of(n).Select(d => (JsonNode)d).ToArray()) }),
+                // Lapin's complex ones (decision 1110): batting, zigzag, waterproofing, with their elements.
+                .. LinePatterns.Builtin.Select(l => { var o = LineTypeJson(l); o.Remove("id"); return (JsonNode)o; })]),
             ["own"] = new JsonArray((DraftingResources.Book(q.Model).LineTypes ?? []).Select(l => (JsonNode)LineTypeJson(l)).ToArray()),
         });
 
@@ -291,8 +298,15 @@ public static class StandardsLibrary
             var at = list.OfType<JsonObject>().FirstOrDefault(x => string.Equals((string?)x["name"], name, StringComparison.OrdinalIgnoreCase));
             if (newName != name && list.OfType<JsonObject>().Any(x => string.Equals((string?)x["name"], newName, StringComparison.OrdinalIgnoreCase)))
                 throw new CommandException($"There is a line type „{newName}” already.");
-            var dashes = a["dashes"] != null ? CheckDashes(a["dashes"]) : at?["dashes"] is JsonArray old ? CheckDashes(old) : throw new CommandException("A new line type needs its dashes.");
-            var entry = LineTypeJson(new LineTypeDef(newName, newName, dashes, ((string?)a["description"])?.Trim() is { Length: > 0 } d ? d : (string?)at?["description"]));
+            // Its elements (decision 1110): as given ([] takes them all away), else as it had them.
+            var elements = a.ContainsKey("elements") ? Standards.ReadLineElements(a["elements"]) : Standards.ReadLineElements(at?["elements"]);
+            if (a["elements"] is JsonArray { Count: > 0 } given && elements?.Count != Math.Min(given.Count, LineElement.MaxElements))
+                throw new CommandException("An element of the line type is not one Lapin draws (text with its words, circle, cross, tick, box, zigzag, wave, batting or band).");
+            var repeat = a.ContainsKey("repeat") ? Json.Number(a["repeat"]) : Json.Number(at?["repeat"]);
+            var dashes = a["dashes"] != null ? CheckDashes(a["dashes"], elements != null) : at?["dashes"] is JsonArray old ? CheckDashes(old, elements != null) : elements != null ? [] : throw new CommandException("A new line type needs its dashes.");
+            if (dashes.Length == 0 && elements == null) throw new CommandException("A line type is dashes and gaps (mm), two to 24 of them.");
+            var entry = LineTypeJson(new LineTypeDef(newName, newName, dashes, ((string?)a["description"])?.Trim() is { Length: > 0 } d ? d : (string?)at?["description"])
+                { Elements = elements, Repeat = repeat is { } rp && double.IsFinite(rp) && rp > 0 ? Math.Clamp(rp, 0.5, LineElement.MaxLength) : null });
             if (at != null) list[list.IndexOf(at)] = entry; else list.Add((JsonNode)entry);
             raw["lineTypes"] = list;
             if (newName != name) Repoint(ctx, raw, name, newName);
@@ -330,6 +344,9 @@ public static class StandardsLibrary
                     {
                         ["name"] = l.Name, ["as"] = row.Name, ["description"] = l.Description, ["complex"] = l.Complex, ["builtin"] = row.Name != l.Name,
                         ["dashes"] = new JsonArray(l.Dashes.Select(d => (JsonNode)d).ToArray()), ["exists"] = row.Match != LibraryMerge.Match.New, ["same"] = row.Match == LibraryMerge.Match.Same,
+                        // What it keeps of its texts and shapes (decision 1110), and the shapes Lapin has no drawing for (left out).
+                        ["elements"] = l.Elements is { } els ? new JsonArray([.. els.Select(e => (JsonNode)e.ToJson())]) : null,
+                        ["repeat"] = l.Repeat, ["unknown"] = new JsonArray([.. l.Unknown.Select(u => (JsonNode)u)]),
                     };
                 }).ToArray()),
                 ["skipped"] = new JsonArray(skipped.Select(s => (JsonNode)s).ToArray()),
@@ -349,7 +366,22 @@ public static class StandardsLibrary
             var only = a["names"] is JsonArray na ? na.Select(x => (string?)x).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
             var types = (DraftingResources.Book(q.Model).LineTypes ?? []).Where(l => only == null || only.Contains(l.Name)).ToList();
             if (types.Count == 0) throw new CommandException("The project has no line types of its own to write.");
-            return new JsonObject { ["text"] = LinFile.Write(types.Select(l => (l.Name, l.Description, l.Dashes))), ["file"] = "lapin.lin" };
+            return new JsonObject { ["text"] = LinFile.Write(types), ["file"] = "lapin.lin" };
+        });
+
+        // A line type laid as it prints (decision 1110), for the editor's preview: {def: {dashes, elements?, repeat?} | name, length?: mm,
+        // corner?: a line with a bend, so a run is seen turning it} → {strokes, fills, texts} in paper mm, y up.
+        r.Query("standards.lineTypePreview", (q, a) =>
+        {
+            var book = DraftingResources.Book(q.Model);
+            var def = a["def"] is JsonObject d
+                ? Standards.ReadLineType(new JsonObject { ["name"] = "preview", ["dashes"] = d["dashes"]?.DeepClone() ?? new JsonArray(), ["elements"] = d["elements"]?.DeepClone(), ["repeat"] = d["repeat"]?.DeepClone() })
+                : LinePatterns.Find((string?)a["name"], book.LineTypes) ?? (book.LineTypes ?? []).FirstOrDefault(l => string.Equals(l.Name, (string?)a["name"], StringComparison.OrdinalIgnoreCase));
+            var length = Math.Clamp(Json.Number(a["length"]) ?? 60, 5, 500);
+            if (def == null) return LinePatterns.Preview(new LineTypeDef("preview", "preview", Dashes.Of((string?)a["name"])), length);
+            var corner = a["corner"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c;
+            Lapin.Geometry.Vec2[]? path = corner ? [new(0, 0), new(length * 0.6, 0), new(length * 0.6 + length * 0.2, length * 0.2)] : null;
+            return LinePatterns.Preview(def, length, path, Standards.TextOf(book, Standards.Standard).Font);
         });
 
         // The project's standards as a .lapinstandards file.
@@ -415,10 +447,10 @@ public static class StandardsLibrary
         {
             if (only != null && !only.Contains(l.Name)) continue;
             JsonObject? At(string n) => list.OfType<JsonObject>().FirstOrDefault(x => string.Equals((string?)x["name"], n, StringComparison.OrdinalIgnoreCase));
-            var row = LinRow(l, n => At(n) is { } x ? (x["dashes"] as JsonArray)?.Select(d => Json.Number(d) ?? double.NaN).ToArray() ?? [] : null);
+            var row = LinRow(l, n => At(n) is { } x ? Standards.ReadLineType(x) ?? new LineTypeDef(n, n, []) : null);
             var name = row.Name;
             var at = At(name);
-            var entry = LineTypeJson(new LineTypeDef(name, name, l.Dashes, l.Description));
+            var entry = LineTypeJson(l.Def(name));
             switch (LibraryMerge.Decide(row, choices, all))
             {
                 case LibraryMerge.Add: list.Add((JsonNode)entry); tally.Added++; break;
@@ -426,7 +458,7 @@ public static class StandardsLibrary
                 case LibraryMerge.Skip: tally.Skipped++; break;
                 case LibraryMerge.Both:
                     var (_, free) = Free(list, name, name);
-                    list.Add((JsonNode)LineTypeJson(new LineTypeDef(free, free, l.Dashes, l.Description)));
+                    list.Add((JsonNode)LineTypeJson(l.Def(free)));
                     tally.Added++;
                     tally.Renamed.Add(free);
                     break;

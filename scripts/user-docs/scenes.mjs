@@ -17626,6 +17626,67 @@ export const scenes = [
     },
   },
   {
+    // Complex line types (forum topic 372, decision 1110): acadiso.lin's GAS_LINE, BATTING and ZIGZAG read with their text and
+    // shapes, a type of the project's given a text element in the editor, and drafted lines on layers of Lapin's batting and
+    // waterproofing and of GAS_LINE and ZIGZAG, laid by the engine in the plan as they print.
+    id: 'line-types-complex',
+    touches: ['core', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const storey = await t.storey();
+      const view = `plan:${storey}`;
+      await t.tool('manage.standards');
+      await page.locator('[data-field=standards-tab-lines]').click();
+      await page.locator('[data-testid=line-types]').waitFor({ timeout: 10_000 });
+      const lin = join(tmpdir(), 'acadiso-complex.lin');
+      writeFileSync(lin, [
+        '*GAS_LINE,Gas line ----GAS----GAS----GAS----',
+        'A,12.7,-5.08,["GAS",STANDARD,S=2.54,R=0.0,X=-2.54,Y=-1.27],-6.35',
+        '*BATTING,Batting SSSSSSSSSSSSSSSSSSSSSSSSSSSS',
+        'A,.0001,-2.54,[BAT,ltypeshp.shx,x=-2.54,s=-2.54],-5.08,[BAT,ltypeshp.shx,r=180,x=2.54,s=2.54],-2.54',
+        '*ZIGZAG,Zig zag /\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\',
+        'A,.0001,-5.08,[ZIG,ltypeshp.shx,x=-5.08,s=5.08],-10.16,[ZIG,ltypeshp.shx,r=180,x=5.08,s=5.08],-5.08',
+        '',
+      ].join('\n'));
+      await page.evaluate(() => { delete window.showOpenFilePicker; });
+      const chooser = page.waitForEvent('filechooser', { timeout: 10_000 });
+      await page.locator('[data-field=lt-import]').click();
+      await (await chooser).setFiles(lin);
+      await page.locator('[data-testid=lin-import]').waitFor({ timeout: 10_000 });
+      await t.until(async () => (await page.locator('[data-testid=lin-import] [data-line-preview] text').count()) > 0, 'the GAS_LINE sample shows its text');
+      await t.shot('line-types-complex-import', { of: '.dialog', pad: 0 });
+      await page.locator('[data-field=lin-import-apply]').click();
+      await t.wait(900);
+      const own = async () => (await t.call('doc.query', { name: 'standards.lineTypes', args: {} })).own;
+      t.expect((await own()).find((o) => o.name === 'BATTING')?.elements?.[0]?.kind === 'batting', 'BATTING comes in as batting');
+      // A type of the project's with a text along it, made in the editor.
+      await t.cmd('standards.setLineType', { name: 'Water main', dashes: [12, 8] });
+      await t.wait(600);
+      await page.locator('[data-lt="Water main"]').click();
+      await page.locator('[data-testid=line-type-editor]').waitFor({ timeout: 10_000 });
+      await page.locator('[data-field=lt-add-element]').selectOption('text');
+      await t.until(async () => (await own()).find((o) => o.name === 'Water main')?.elements?.length === 1, 'the text element is added');
+      const text = page.locator('[data-lt-element="0-text"]');
+      await text.fill('W');
+      await text.blur();
+      await t.until(async () => (await own()).find((o) => o.name === 'Water main')?.elements?.[0]?.text === 'W', 'the text reads W');
+      await t.wait(800);
+      await t.shot('line-types-complex-editor', { of: '.dialog', pad: 0 });
+      await page.keyboard.press('Escape');
+      // Drafted lines on layers of these types, in the plan.
+      const layers = [['A-INSULATION', 'batting'], ['A-WATERPROOFING', 'waterproofing'], ['P-GAS', 'GAS_LINE'], ['A-BREAK', 'ZIGZAG']];
+      for (const [name, lineType] of layers) await t.cmd('drafting.setLayer', { name, lineType });
+      const lines = [[[0, 0], [5, 0], [5, 2]], [[0, -1], [5.6, -1], [5.6, 2]], [[0, -2.2], [6, -2.2]], [[0, -3], [6, -3]]];
+      for (let i = 0; i < lines.length; i++) await t.cmd('drafting.draw', { viewId: view, layer: layers[i][0], shape: { type: 'polyline', pts: lines[i], closed: false } });
+      await t.ui({ view: 'plan', storeyId: storey, keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(1000);
+      await t.shot('line-types-complex-plan', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Manage → Materials → Import data… (forum #251): material data pasted from a spreadsheet, matched by name case and spaces
     // aside, a standard set's property, the Data tab's E with its unit in the heading, a row with no such material skipped, a
     // value that is not a number; the preview's tally and columns' targets; then the import, one undo step.

@@ -609,9 +609,28 @@ The project's line types are offered wherever a line type is chosen: drafting la
 
 ![Drafting standards, Line types](shots/line-types.webp)
 
-**Import .lin…** reads an AutoCAD line type file. The dialog lists its types with their patterns, **Dashes in the file are in** millimetres or inches, and a box for each to leave out. A type whose name the project already has with other dashes asks, as every library import: **Replace** (the default), **Keep both** (as *Name (2)*) or **Skip**, or **Apply to all…**. Text and shapes inside a complex line type are left out; its dashes are kept. **Export .lin…** writes the project's own types for AutoCAD.
+**Import .lin…** reads an AutoCAD line type file. The dialog lists its types with their patterns, **Dashes in the file are in** millimetres or inches, and a box for each to leave out. A type whose name the project already has with other dashes asks, as every library import: **Replace** (the default), **Keep both** (as *Name (2)*) or **Skip**, or **Apply to all…**. **Export .lin…** writes the project's own types for AutoCAD.
 
 ![Import .lin…: the types in the file, chosen before they come in](shots/line-types-import.webp)
+
+### Texts, shapes and runs along a line
+
+A line type can carry **elements** besides its dashes: a gas line's *GAS* written in its gaps, a mark repeated along it, or a zigzag, a wave, insulation batting or a waterproofing band in the line's place. Lapin has three of these among its own: **batting** (insulation: loops between two faces, drawn as the BATT hatch draws them), **zigzag** and **waterproofing** (a band of filled and empty strokes). A project's type of the same name is drawn instead of Lapin's.
+
+In a type of the project's, **Elements** lists them in order, and **Add an element…** adds one:
+
+- **Text** (its words, its height in **Size mm**), **Circle**, **Cross**, **Tick** and **Box** are *marks*: each is laid once per repeat of the pattern, **Place mm** along it, moved **Along** and **Across** the line (paper mm), turned by **Rotation** **With the line**, **Upright** or **From the paper**. A circle or a box may be filled. A text is always written to read from the bottom or the right, in the project's drafting font.
+- **Zigzag**, **Wave**, **Batting** and **Waterproofing band** are *runs*: they take the line's place along its whole length, **Size mm** across, **Length mm** a cycle. A run follows the line round a polyline's corners and along an arc, and ends on a whole cycle at both ends, so a line of any length ends cleanly.
+
+With marks, **Solid line under the marks** draws the line continuous under them (its **Repeat mm** then sets their spacing); otherwise the dashes and gaps are drawn and the marks sit at their places in the pattern. The preview draws the type round a bend, exactly as the engine lays it on plans, sections, drafting views, sheets and the PDF, in the line's own pen weight and colour.
+
+![A line type of the project's with a text in its gap](shots/line-types-complex-editor.webp)
+
+**Import .lin…** keeps a complex type's texts (`["GAS",STANDARD,S=2.54,R=0.0,X=-2.54,Y=-1.27]`: its height, its turn, R= with the line, A= from the paper, U= upright, and its offsets) and reads the shapes of AutoCAD's own *ltypeshp.shx* as Lapin's: **ZIG** a zigzag (AutoCAD's ZIGZAG), **BAT** batting (BATTING), **BOX** a box, **CIRC1** a circle, **TRACK1** a tick. A shape of another file is named in the list as *shapes left out*, and its type keeps its dashes. **Export .lin…** writes texts back in AutoCAD's syntax and each mark or run as the nearest shape of *ltypeshp.shx*, which every AutoCAD has (a wave as ZIG; a waterproofing band, which AutoCAD has no shape for, as dashes). A DXF export writes the laid lines, texts and fills themselves.
+
+![acadiso.lin's GAS_LINE, BATTING and ZIGZAG read with their text and shapes](shots/line-types-complex-import.webp)
+
+![Batting, waterproofing, GAS_LINE and ZIGZAG on drafted lines in a plan](shots/line-types-complex-plan.webp)
 
 ### The standards as a library
 

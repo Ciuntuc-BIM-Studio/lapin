@@ -3,6 +3,29 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Complex line types: texts, marks and runs along a line (forum topic 372, decision 1110).
+  "Wave": "Welle",
+  "Batting": "Dämmung (Watte)",
+  "Place mm": "Position mm",
+  "Length mm": "Länge mm",
+  "With the line": "Mit der Linie",
+  "From the paper": "Vom Blatt",
+  "Add an element…": "Element hinzufügen…",
+  "Solid line under the marks": "Volllinie unter den Zeichen",
+  "Repeat mm": "Wiederholung mm",
+  "A run takes the line's place: its dashes are not drawn.": "Ein Lauf ersetzt die Linie: ihre Striche werden nicht gezeichnet.",
+  "Waterproofing band": "Abdichtungsband",
+  "Remove this element": "Dieses Element entfernen",
+  "shapes left out": "Formen weggelassen",
+  "Texts, marks and runs along the line, in paper mm. A mark is laid once per repeat, at its place along the pattern; a run (zigzag, wave, batting, band) takes the line's place along its whole length.": "Texte, Zeichen und Läufe entlang der Linie, in Papier-mm. Ein Zeichen wird einmal je Wiederholung an seiner Stelle im Muster gesetzt; ein Lauf (Zickzack, Welle, Dämmung, Band) ersetzt die Linie auf ihrer ganzen Länge.",
+  "An AutoCAD line type file: its dashes, gaps and texts are kept, and AutoCAD's own shapes (zigzag, batting, box, circle, track) are drawn as Lapin's": "Eine AutoCAD-Linientypdatei: Striche, Lücken und Texte bleiben erhalten, AutoCADs eigene Formen (Zickzack, Dämmung, Kasten, Kreis, Gleis) werden als Lapins gezeichnet",
+  "How far along the pattern it is laid (mm)": "Wie weit im Muster es gesetzt wird (mm)",
+  "Moved along the line (mm)": "Entlang der Linie verschoben (mm)",
+  "Moved to the left of the line (mm)": "Nach links von der Linie verschoben (mm)",
+  "Shapes Lapin has no drawing for are left out; the line keeps its dashes": "Formen, die Lapin nicht zeichnen kann, werden weggelassen; die Linie behält ihre Striche",
+  "Batting: insulation, loops between its faces": "Dämmung: Schleifen zwischen ihren Seiten",
+  "Zigzag: a break line, a flexible duct": "Zickzack: Bruchlinie, flexibler Kanal",
+  "Waterproofing: a band of filled and empty strokes": "Abdichtung: ein Band aus gefüllten und leeren Abschnitten",
   // A door leaf moved along the wall (decision 1106).
   "Leaf along the wall": "Türblatt entlang der Wand",
   "Moves the leaf along the wall off the frame's centre; empty: centred": "Verschiebt das Türblatt entlang der Wand aus der Zargenmitte; leer: mittig",

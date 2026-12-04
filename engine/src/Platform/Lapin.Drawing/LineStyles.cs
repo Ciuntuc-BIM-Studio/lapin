@@ -16,7 +16,11 @@ public sealed record LineStyleSpec(int? Pen = null, string? Color = null, string
 }
 
 /// <summary>A line as resolved: paper width (mm), colour, dashes (paper mm; empty: solid). Null fields: the drawing's own pen.</summary>
-public sealed record ResolvedLine(double? WidthMm = null, string? Color = null, double[]? Dash = null);
+public sealed record ResolvedLine(double? WidthMm = null, string? Color = null, double[]? Dash = null)
+{
+    /// <summary>The complex line type the line is laid with (decision 1110: texts, marks or a run along it); null: its dashes alone.</summary>
+    public LineTypeDef? Complex { get; init; }
+}
 
 /// <summary>
 /// Line styles, as in Revit (the old Lapin's): a pen table (pens 1–16, paper
@@ -142,7 +146,8 @@ public static class LineStyles
             spec = Merge(spec, LineStyleSpec.From(element?[role]));
             if (category != null) spec = Merge(spec, LineStyleSpec.From(viewCategories[category]?["lines"]?[role]));
             if (category != null) spec = Merge(spec, LineStyleSpec.From(objectStyles[category]?[role]));
-            ResolvedLine? r = spec.Empty ? null : new ResolvedLine(spec.Weight ?? (spec.Pen is { } p ? PenWidth(table, p, scale) : null), spec.Color, spec.Pattern != null ? Dashes.Of(spec.Pattern, lineTypes) : null);
+            ResolvedLine? r = spec.Empty ? null : new ResolvedLine(spec.Weight ?? (spec.Pen is { } p ? PenWidth(table, p, scale) : null), spec.Color, spec.Pattern != null ? Dashes.Of(spec.Pattern, lineTypes) : null)
+                { Complex = LinePatterns.Find(spec.Pattern, lineTypes) };
             cache[key] = r;
             return r;
         };
