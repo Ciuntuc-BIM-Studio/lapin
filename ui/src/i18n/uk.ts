@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "На напрямній",
+  "Plane locked: the same key again lets go": "Площину зафіксовано: та сама клавіша знову її відпускає",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ або Shift: грань під курсором · ↑ рівень поверху",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Після копії: *5 робить п’ять у ряд, /5 п’ять рівномірно до неї",
+  "Ctrl: copy or move": "Ctrl: копіювати або переміщувати",
+  "Copied in a row.": "Скопійовано в ряд.",
+  "Say how many copies: the repeat's multiples.": "Вкажіть, скільки копій: кратні повторення.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Формула…",
   "Does not read:": "Не обчислюється:",

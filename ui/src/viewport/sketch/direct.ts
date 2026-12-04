@@ -43,15 +43,36 @@ export interface DirectState {
   loop: Vec2[] | null;
   /** Tape measure: the edge its first click was on (a guide line parallel to it follows), else null (a point measured from). */
   tapeEdge: { a: Vec2; b: Vec2 } | null;
+  /**
+   * The plane locked before the first click (forum topic 362, decision 1082): the face under the cursor whatever its slope
+   * (↓ or Shift), or the storey's level (↑); null: a level face under the cursor, else the level.
+   */
+  planeLock: 'face' | 'level' | null;
 }
 
-const idle = { plane: null, locked: false, pts: [], inferred: null, text: '', lock: null, shiftLock: false, loop: null, tapeEdge: null };
+const idle = { plane: null, locked: false, pts: [], inferred: null, text: '', lock: null, shiftLock: false, loop: null, tapeEdge: null, planeLock: null };
 export const useDirect = create<DirectState>(() => ({ tool: null, ...idle }));
 
 export const startDirect = (tool: DirectTool, owner: DirectOwner | null = null) => useDirect.setState({ tool, owner, ...idle });
 export const endDirect = () => useDirect.setState({ tool: null, owner: null, ...idle });
 /** The shape in hand dropped, the tool kept (SketchUp's: draw the next one). */
 export const resetDirect = () => useDirect.setState({ ...idle });
+
+/**
+ * Whether the tool draws on a face under the cursor by itself (decision 1082): a level one (a slab's top, a box's), or any
+ * when the tool works on faces (Offset) or draws for a module's own ends (the finish painter's splits); a wall's or a
+ * column's side, or a sloping roof, only once ↓ or Shift locks it.
+ */
+export function takesFace(normal: Vec3, tool: DirectTool | null, owned: boolean): boolean {
+  return owned || tool === 'offset' || Math.abs(normal.z) > 0.999;
+}
+
+/** An arrow or Shift before the first click: the plane lock it makes (or lets go of: null); undefined when it is not one of those. */
+export function planeKey(key: string, current: 'face' | 'level' | null): 'face' | 'level' | null | undefined {
+  const want = key === 'ArrowDown' || key === 'Shift' ? 'face' : key === 'ArrowUp' ? 'level' : undefined;
+  if (!want) return undefined;
+  return current === want ? null : want;
+}
 
 export type Outcome =
   | { kind: 'more'; pts: Vec2[] }

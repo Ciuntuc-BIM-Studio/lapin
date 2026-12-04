@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "Su guida",
+  "Plane locked: the same key again lets go": "Piano bloccato: lo stesso tasto lo rilascia",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ o Maiusc: la faccia sotto il cursore · ↑ il livello",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Dopo una copia: *5 ne fa cinque in fila, /5 cinque distribuite fino a essa",
+  "Ctrl: copy or move": "Ctrl: copia o sposta",
+  "Copied in a row.": "Copiato in fila.",
+  "Say how many copies: the repeat's multiples.": "Indica quante copie: i multipli della ripetizione.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Formula…",
   "Does not read:": "Non si calcola:",

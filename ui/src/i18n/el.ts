@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "Σε οδηγό",
+  "Plane locked: the same key again lets go": "Επίπεδο κλειδωμένο: το ίδιο πλήκτρο ξανά το απελευθερώνει",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ ή Shift: η όψη κάτω από τον κέρσορα · ↑ η στάθμη",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Μετά από αντίγραφο: *5 κάνει πέντε σε σειρά, /5 πέντε ισομερώς μέχρι αυτό",
+  "Ctrl: copy or move": "Ctrl: αντιγραφή ή μετακίνηση",
+  "Copied in a row.": "Αντιγράφηκε σε σειρά.",
+  "Say how many copies: the repeat's multiples.": "Πείτε πόσα αντίγραφα: τα πολλαπλάσια της επανάληψης.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Τύπος…",
   "Does not read:": "Δεν υπολογίζεται:",

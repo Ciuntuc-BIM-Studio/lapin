@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "ຢູ່ເສັ້ນນຳທາງ",
+  "Plane locked: the same key again lets go": "ລັອກພື້ນແລ້ວ: ກົດປຸ່ມເດີມອີກຄັ້ງເພື່ອປົດ",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ ຫຼື Shift: ໜ້າພາຍໃຕ້ຕົວກະພິບ · ↑ ລະດັບຊັ້ນ",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "ຫຼັງການສຳເນົາ: *5 ເຮັດຫ້າອັນເປັນແຖວ, /5 ຫ້າອັນແບ່ງເທົ່າກັນຮອດມັນ",
+  "Ctrl: copy or move": "Ctrl: ສຳເນົາ ຫຼື ຍ້າຍ",
+  "Copied in a row.": "ສຳເນົາເປັນແຖວແລ້ວ.",
+  "Say how many copies: the repeat's multiples.": "ບອກວ່າຈັກສຳເນົາ: ຕົວຄູນຂອງການເຮັດຊ້ຳ.",
   // Formulas in written documents (decision 1064).
   "Formula…": "ສູດ…",
   "Does not read:": "ຄິດໄລ່ບໍ່ໄດ້:",

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "На направляющей",
+  "Plane locked: the same key again lets go": "Плоскость зафиксирована: та же клавиша снова её отпускает",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ или Shift: грань под курсором · ↑ уровень этажа",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "После копии: *5 делает пять в ряд, /5 пять равномерно до неё",
+  "Ctrl: copy or move": "Ctrl: копировать или перемещать",
+  "Copied in a row.": "Скопировано в ряд.",
+  "Say how many copies: the repeat's multiples.": "Укажите, сколько копий: кратные повторения.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Формула…",
   "Does not read:": "Не вычисляется:",

@@ -10,7 +10,8 @@ namespace Lapin.Studio;
 /// Drawing on a face in 3D, as SketchUp does (decision 272): a rectangle, a circle or a polygon drawn on the face
 /// picked becomes a sketch on a reference plane lying on that face (the one already there, else a new one, which the
 /// 3D view does not draw: the face shows where it is), and, pushed or pulled at once, an extrusion of it: out of the
-/// face a solid of its own in the face's material, into it a cut the element is less. All one step; the sketch stays,
+/// face a solid of its own in the face's material, into it a cut the element is less (a shape reaching past the face pushed
+/// in: a solid of its own going that way, decision 1080). All one step; the sketch stays,
 /// so the solid or the cut changes with it, and Push/Pull on its end (or a pocket's floor) changes its depth.
 /// </summary>
 public sealed partial class StudioModule
@@ -55,22 +56,40 @@ public sealed partial class StudioModule
         var storey = Spatial.StoreyOf(ctx.Model, e.Id)?.Id;
         var args = new JsonObject { ["profileId"] = sketch.Id, ["depth"] = d };
         if (storey != null) args["storeyId"] = storey;
-        if (d < 0)
+        // Pushed in, a shape reaching past the face is no cut into it: a solid of its own goes the other way (a beam drawn from
+        // one column's top to the next and pushed down; forum topic 362, decision 1080).
+        var into = d < 0 && OnTheFace(view, sketch, face);
+        if (into)
         {
             if (storey == null) throw new CommandException($"„{e.Name}” is not an element: nothing to cut into.");
             args["cut"] = new JsonArray(e.Id);
             args["name"] = $"Cut into {e.Name}";
         }
         var made = (string)Create(ctx, args, "extrude")!["id"]!;
-        if (d > 0 && ctx.Query.Geometry(e.Id)?.Parts.FirstOrDefault(x => BrepPick.Face([x.Solid], p, n) != null)?.Material is { } mat && ctx.Model.Get(made) is { } solid)
+        if (!into && ctx.Query.Geometry(e.Id)?.Parts.FirstOrDefault(x => BrepPick.Face([x.Solid], p, n) != null)?.Material is { } mat && ctx.Model.Get(made) is { } solid)
         {
             var attrs = solid.CloneAttrs();
             attrs["material"] = mat;
             ctx.Replace(solid.With(attrs: attrs));
         }
         result["id"] = made;
-        result["how"] = d > 0 ? "solid" : "cut";
+        result["how"] = into ? "cut" : "solid";
         return result;
+    }
+
+    /// <summary>Whether a closed shape on a face's plane lies within the face (its corners, a circle's points, on it or inside).</summary>
+    static bool OnTheFace(Entity view, Entity sketch, BrepFace face)
+    {
+        if (view.Str("kind") != RefPlanes.Kind) return true;
+        var plane = RefPlanes.Of(view);
+        var outer = face.Outer.Select(q => plane.Local(q).At).ToList();
+        IEnumerable<Vec2> pts = Drafts.ShapeOf(sketch) switch
+        {
+            Polyline pl => pl.Pts,
+            Circle c => Enumerable.Range(0, 16).Select(i => c.C + new Vec2(Math.Cos(i * Math.PI / 8), Math.Sin(i * Math.PI / 8)) * c.R),
+            _ => [],
+        };
+        return pts.All(q => Polygon2.Contains(outer, q, 1e-4));
     }
 
     /// <summary>The shape given in the model (a circle, a closed outline, or an open line with <c>open</c>) on the plane's own (x, y).</summary>
@@ -132,6 +151,19 @@ public sealed partial class StudioModule
         if (draft.PredefinedType != Drafts.Predefined) return false;
         if (m.Get(draft.Str("viewId") ?? "") is not { } view || view.Str("kind") != RefPlanes.Kind || view.Str(OnFaceKey) == null) return false;
         return Classes.SelectMany(m.OfClass).Any(s => s.Str("operation") != null && s.Str("profile") == draft.Id);
+    }
+
+    /// <summary>
+    /// A shape drawn on a plan that a Studio solid is made from (a box drawn with Rectangle in 3D and pulled, or an outline
+    /// extruded): not drawn in 3D either, where it would be left behind on the level when the solid is moved up (forum
+    /// topic 362, decision 1080); the solid's edges show it. The plan still draws it, to be edited there.
+    /// </summary>
+    public static bool ConsumedOnPlan(Entity draft, IModelView m)
+    {
+        if (draft.PredefinedType != Drafts.Predefined) return false;
+        var view = Views.Find(m, draft.Str("viewId") ?? "");
+        if (view?.Str("kind") is not (null or "plan")) return false;
+        return Classes.SelectMany(m.OfClass).Any(s => StudioPlacement.FromSketch(s) && s.Str("profile") == draft.Id);
     }
 
     /// <summary>The reference plane lying on a face's plane and facing its way, if one was made (by a shape drawn on it, or Sketch on face).</summary>

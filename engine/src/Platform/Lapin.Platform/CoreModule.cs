@@ -491,6 +491,26 @@ public sealed class CoreModule : ILapinModule
 
         r.Command("element.transform", "Transform", (ctx, a) =>
         {
+            // A copy repeated (SketchUp's *N and /N typed after a copy in 3D; forum topic 362, decision 1082): `repeat` lists the
+            // multiples of the displacement the copies go by (2, 3, 4… or 1/N, 2/N…), all in the one step.
+            if (a["repeat"] is JsonArray repeat && ((string?)a["op"] == "copy" || a["copy"] is JsonValue rc && rc.TryGetValue<bool>(out var rb) && rb))
+            {
+                var made = new JsonArray();
+                var kept = new HashSet<string>();
+                foreach (var k in repeat.Select(Json.Number).OfType<double>())
+                {
+                    if (Math.Abs(k) < 1e-9) continue;
+                    var one = ElementTransform.Scaled(a, k);
+                    var each = ElementTransform.Run(ctx, one);
+                    ElementTransform.JoinWhatMeets(ctx, each);
+                    foreach (var x in each.Made) made.Add(x?.DeepClone());
+                    kept.UnionWith(each.Kept);
+                }
+                if (made.Count == 0) throw new CommandException("Say how many copies: the repeat's multiples.");
+                var ro = new JsonObject { ["ids"] = made };
+                if (kept.Count > 0) ro["kept"] = new JsonArray(kept.Select(x => (JsonNode)x).ToArray());
+                return ro;
+            }
             var t = ElementTransform.Run(ctx, a);
             // Walls, beams and strip footings moved or copied join what they now meet, as drawing does (forum 47, decision 531).
             ElementTransform.JoinWhatMeets(ctx, t);
@@ -618,6 +638,18 @@ public static class ElementTransform
         foreach (var id in moved.Concat(copied))
             try { Joins.Auto(ctx, paths, id, skip: with, thickness: thickness); }
             catch (CommandException) { }
+    }
+
+    /// <summary>A move's or a copy's arguments with its displacement (by, up, rise, world) times <paramref name="k"/>, and no repeat.</summary>
+    public static JsonObject Scaled(JsonObject a, double k)
+    {
+        var o = (JsonObject)a.DeepClone();
+        o.Remove("repeat");
+        foreach (var key in new[] { "by", "world" })
+            if (o[key] is JsonArray arr) o[key] = new JsonArray(arr.Select(x => (JsonNode)((Json.Number(x) ?? 0) * k)).ToArray());
+        foreach (var key in new[] { "up", "rise" })
+            if (Json.Number(o[key]) is { } v) o[key] = v * k;
+        return o;
     }
 
     /// <param name="keepLinks">The attributes a copy leaves naming the originals (Copy to storeys without relations: a wall's roofs).</param>

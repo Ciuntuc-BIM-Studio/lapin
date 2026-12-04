@@ -116,7 +116,7 @@ Every IFC, Fragments or mesh file you import comes in as one group named after t
 
 ## Selecting a region in 3D
 
-**View → Select region** (<kbd>SR</kbd>) turns a left drag in the 3D view into a selection, as in plans. Dragged to the right, a window takes what lies wholly inside it. Dragged to the left, a crossing takes what it touches. Press <kbd>Space</kbd> while dragging to draw a lasso, and <kbd>Shift</kbd> to add to the selection. While it is on, the right button turns the view and the middle one moves it. The **×** on its chip, or <kbd>SR</kbd> again, turns it off.
+**View → Select region** (<kbd>SR</kbd>) turns a left drag in the 3D view into a selection, as in plans. Dragged to the right, a window takes what lies wholly inside it. Dragged to the left, a crossing takes what it touches. Press <kbd>Space</kbd> while dragging to draw a lasso, and <kbd>Shift</kbd> to add to the selection. While it is on, the right button turns the view and the middle one moves it. The **×** on its chip, or <kbd>SR</kbd> again, turns it off. It takes the drafted lines shown in 3D and the grid's axes too, each axis on its own, so **Move** and **Copy** carry them in 3D.
 
 In Lapin's own navigation style <kbd>Alt</kbd> + left drag draws the same region with no mode to turn on; in the Revit-like, AutoCAD-like, ArchiCAD-like, SketchUp-like, Blender-like and Rhino-like styles a plain left drag does (see *Mouse navigation styles* in The interface and shortcuts).
 

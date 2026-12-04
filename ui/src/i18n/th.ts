@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "บนเส้นนำ",
+  "Plane locked: the same key again lets go": "ล็อกระนาบแล้ว: กดปุ่มเดิมอีกครั้งเพื่อปลด",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ หรือ Shift: หน้าใต้เคอร์เซอร์ · ↑ ระดับชั้น",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "หลังการคัดลอก: *5 ทำห้าชิ้นเป็นแถว, /5 ห้าชิ้นแบ่งเท่ากันจนถึงชิ้นนั้น",
+  "Ctrl: copy or move": "Ctrl: คัดลอกหรือย้าย",
+  "Copied in a row.": "คัดลอกเป็นแถวแล้ว.",
+  "Say how many copies: the repeat's multiples.": "ระบุจำนวนสำเนา: ตัวคูณของการทำซ้ำ.",
   // Formulas in written documents (decision 1064).
   "Formula…": "สูตร…",
   "Does not read:": "คำนวณไม่ได้:",

@@ -249,7 +249,7 @@ describe('a value a 3D tool waits for (decision 378)', () => {
   });
 
   it('knows a value\'s keys', () => {
-    for (const k of ['0', '9', '.', ',', '-', '+', '<', '@', ';']) expect(valueKey('', k), k).toBe(true);
+    for (const k of ['0', '9', '.', ',', '-', '+', '<', '@', ';', '*', '/']) expect(valueKey('', k), k).toBe(true);
     expect(valueKey('', 'r')).toBe(true);
     expect(valueKey('300', 'r')).toBe(false);
     expect(valueKey('1200', 'x')).toBe(true);

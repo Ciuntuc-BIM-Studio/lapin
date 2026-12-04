@@ -120,11 +120,12 @@ export function unitKey(text: string, key: string): boolean {
 
 /**
  * Whether a key goes on a value a 3D tool waits for (decision 378): digits, the decimal marks, '+', '-', the angle's '<',
- * CAD's '@', a pair's ';' or 'x' after a number, 'r' (a radius) to begin with, and a unit's letters after a number.
+ * CAD's '@', a pair's ';' or 'x' after a number, 'r' (a radius) to begin with, a row's '*' or '/' after a copy in 3D
+ * (decision 1082), and a unit's letters after a number.
  */
 export function valueKey(text: string, key: string): boolean {
   if (key.length !== 1) return false;
-  if (/^[0-9.,+\-<@;*×'"]$/.test(key)) return true;
+  if (/^[0-9.,+\-<@;*×'"/]$/.test(key)) return true;
   if ((key === 'r' || key === 'R') && !text.trim()) return true;
   if ((key === 'x' || key === 'X') && /\d\s*$/.test(text)) return true;
   return unitKey(text, key);

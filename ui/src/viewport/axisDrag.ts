@@ -60,20 +60,22 @@ interface AxisDragState {
   /** A typed value: while it parses, it is the distance and the mouse does not change it. */
   text: string;
   option: string | undefined;
+  /** The point of the model the distance was taken from (an endpoint, a midpoint or a crossing near the cursor), if any. */
+  snap: { point: Vec3; kind: string } | null;
 }
 
-export const useAxisDrag = create<AxisDragState>(() => ({ spec: null, axis: 0, distance: 0, text: '', option: undefined }));
+export const useAxisDrag = create<AxisDragState>(() => ({ spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null }));
 
 /** The distance last applied by each operation, Enter's value when nothing was dragged or typed (as SketchUp repeats it). */
 const lastBy = new Map<string, number>();
 export const lastDistance = (title: string) => lastBy.get(title);
 
 export function beginAxisDrag(spec: AxisDragSpec): void {
-  useAxisDrag.setState({ spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, text: '', option: spec.options?.value });
+  useAxisDrag.setState({ spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, text: '', option: spec.options?.value, snap: null });
 }
 
 export function endAxisDrag(): void {
-  useAxisDrag.setState({ spec: null, axis: 0, distance: 0, text: '', option: undefined });
+  useAxisDrag.setState({ spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null });
 }
 
 /** Dropped by the user (Esc, ×): the spec's own cancel, then the drag ends. */
@@ -116,6 +118,14 @@ export function snapDistance(d: number, coarse = false, min?: number): number {
   const step = coarse ? 0.1 : 0.01;
   const v = Math.round(d / step) * step;
   return Math.round((min != null ? Math.max(min, v) : v) * 1e6) / 1e6;
+}
+
+/**
+ * The distance a point of the model gives along the axis (Push/Pull up to a column's bottom corner, forum topic 362,
+ * decision 1080): how far along the line through `at` in the unit `dir` its foot lies, kept to the tenth of a millimetre.
+ */
+export function distanceTo(at: Vec3, dir: Vec3, p: Vec3): number {
+  return Math.round(dot({ x: p.x - at.x, y: p.y - at.y, z: p.z - at.z }, dir) * 1e4) / 1e4;
 }
 
 /** The middle of a face's outline (its corners' average: where its handle stands). */

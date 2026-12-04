@@ -5,7 +5,10 @@
  * storey's level in empty space; the first click locks the plane. The cursor
  * infers endpoints, midpoints, edges, the model's axes (red, green, blue) and
  * edges' ways (magenta); → ← ↑ lock an axis, ↓ the edge's way, Shift holds what
- * is inferred. A value is typed at any time (1200, 1200,600, r300) and applied
+ * is inferred. A wall's or a sloping face is drawn on once ↓ or Shift locks it
+ * before the first click (↑: the level), a level face or the level by itself;
+ * the grid's axes, guide lines and other bodies' edges are snapped to from the
+ * first point (forum topic 362, decisions 1081 and 1082). A value is typed at any time (1200, 1200,600, r300) and applied
  * by Enter. A closed shape gets the push/pull arrow at once (Esc keeps it a
  * sketch); a line left open (Enter, Esc) stays a sketch on the face.
  */
@@ -30,8 +33,9 @@ import { claimValue, valueOwner } from '../app/valueOwner';
 import { valueKey } from '../app/keys';
 import { activate, findTool } from '../platform/modules';
 import { arcThrough, toJson, type Shape } from './cad/shapes';
-import { arcPts, click, insideDistance, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, useDirect, type DirectPlane, type Outcome } from './sketch/direct';
-import { edgesInPlane, guidesInPlane, guidesOf, sceneSegments } from './sketch/edges';
+import { arcPts, click, insideDistance, planeKey, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, useDirect, type DirectPlane, type Outcome } from './sketch/direct';
+import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
+import { gridAxes3d } from './scene3d';
 import { arrowLock, axesInPlane, holdLock, infer, segsOf, type Seg2 } from './sketch/inference';
 import { parseVcb } from './sketch/vcb';
 import { pushPullShape, type FacePick } from './sketch/sketch3d';
@@ -145,8 +149,11 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       const work = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? storey?.id ?? null }, useSession.getState().nodes);
       return { frame: levelFrame(Number(storey?.props.elevation ?? 0) || 0), storeyId: storey?.id ?? null, name: work?.name ?? 'Level' };
     };
-    /** The face under the cursor (its plane, lit once the engine gives its outline), else the level. */
-    const planeUnder = (ray: THREE.Raycaster): DirectPlane => {
+    /**
+     * The face under the cursor (its plane, lit once the engine gives its outline), else the level. A wall's or a sloping
+     * face only when `any` (↓ or Shift lock it) or the tool takes any face (decision 1082).
+     */
+    const planeUnder = (ray: THREE.Raycaster, any = false): DirectPlane => {
       const s = scene.current;
       const meshes: THREE.Object3D[] = [];
       s?.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible && o.userData.nodeId && !(o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o); });
@@ -154,6 +161,8 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       if (!hit?.face) return levelPlane();
       const n3 = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
       const normal = { x: n3.x, y: n3.y, z: n3.z }, at = { x: hit.point.x, y: hit.point.y, z: hit.point.z };
+      const d0 = useDirect.getState();
+      if (!any && !takesFace(normal, d0.tool, !!d0.owner)) return levelPlane();
       const id = String(hit.object.userData.nodeId);
       const pick: FacePick = { id, point: [at.x, at.y, at.z], normal: [normal.x, normal.y, normal.z] };
       const faceQuery = useDirect.getState().owner?.faceQuery ?? 'studio.faceAt';
@@ -183,21 +192,33 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       if (!a || !b || !c) return 50;
       return Math.max(1e-3, Math.max(Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - a.x, c.y - a.y)));
     };
-    /** Other bodies' edges in the locked plane (and the points where edges pass through it), found once per plane. */
-    let near: { frame: WorkFrame; edges: Seg2[]; points: Vec2[] } | null = null;
+    /**
+     * Other bodies' edges in the plane (and the points where edges pass through it), the guides and the grid's axes, found
+     * once per plane and model; from the first point on (decision 1081).
+     */
+    let near: { key: string; nodes: unknown; edges: Seg2[]; points: Vec2[] } | null = null;
+    const keyOf = (f: WorkFrame) => `${f.normal.x.toFixed(4)},${f.normal.y.toFixed(4)},${f.normal.z.toFixed(4)}|${(f.normal.x * f.origin.x + f.normal.y * f.origin.y + f.normal.z * f.origin.z).toFixed(4)}`;
     const others = (plane: DirectPlane) => {
-      if (!near || near.frame !== plane.frame) {
+      const key = keyOf(plane.frame), nodes = useSession.getState().nodes;
+      if (!near || near.key !== key || near.nodes !== nodes) {
         const bodies = edgesInPlane(sceneSegments(scene.current, plane.frame), plane.frame);
-        const guides = guidesInPlane(guidesOf(useSession.getState().nodes), plane.frame);
-        near = { frame: plane.frame, edges: [...bodies.edges, ...guides.edges], points: [...bodies.points, ...guides.points] };
+        const guides = guidesInPlane(guidesOf(nodes), plane.frame);
+        const grid = gridInPlane(gridAxes3d(scene.current), plane.frame);
+        near = { key, nodes, edges: [...bodies.edges, ...guides.edges, ...grid], points: [...bodies.points, ...guides.points] };
       }
       return near;
     };
-    const edgesOf = (plane: DirectPlane, pts: Vec2[], locked: boolean): Seg2[] => {
+    /** The edges and points inferred from: the face's outline, the shape's own, and the others (only those near the cursor before the first point). */
+    const inferFrom = (plane: DirectPlane, pts: Vec2[], raw: Vec2, tol: number): { edges: Seg2[]; points: Vec2[] } => {
       const face = plane.outline ? segsOf(plane.outline.map((q) => toPlane(plane.frame, q)), true) : [];
-      return [...face, ...segsOf(pts, false), ...(locked ? others(plane).edges : [])];
+      const o = others(plane);
+      const more = pts.length ? o : nearPoint(o.edges, o.points, raw, tol * 4);
+      return { edges: [...face, ...segsOf(pts, false), ...more.edges], points: [...pts.slice(0, 1), ...more.points] };
     };
+    /** Where the cursor was last, for a plane locked by a key. */
+    let lastAt: { clientX: number; clientY: number } | null = null;
     const aimAt = (e: PointerEvent | { clientX: number; clientY: number; shiftKey: boolean }) => {
+      lastAt = { clientX: e.clientX, clientY: e.clientY };
       const ray = rayAt(e);
       if (!ray) return;
       const s0 = useDirect.getState();
@@ -211,10 +232,9 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       const raw = rayOnPlane(plane.frame, ray.ray.origin, ray.ray.direction);
       if (!raw) { useDirect.setState({ plane, inferred: null }); return; }
       const base = s0.pts.length ? s0.pts[s0.pts.length - 1] : null;
-      const inferred = infer({
-        raw, base, edges: edgesOf(plane, s0.pts, s0.locked), points: [...s0.pts.slice(0, 1), ...(s0.locked ? others(plane).points : [])],
-        axes: axesInPlane(plane.frame.right, plane.frame.up), lock: s0.lock, tol: SNAP_REACH_PX / ppm(plane.frame, raw),
-      });
+      const tol = SNAP_REACH_PX / ppm(plane.frame, raw);
+      const from = inferFrom(plane, s0.pts, raw, tol);
+      const inferred = infer({ raw, base, edges: from.edges, points: from.points, axes: axesInPlane(plane.frame.right, plane.frame.up), lock: s0.lock, tol });
       useDirect.setState({ plane, inferred });
     };
     const onMove = (e: PointerEvent) => {
@@ -257,6 +277,18 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       const el = e.target as HTMLElement | null;
       const s0 = useDirect.getState();
       if (!s0.tool) return;
+      // Before the first click: ↓ or Shift lock the face under the cursor whatever its slope, ↑ the level; again lets go (decision 1082).
+      if (!s0.pts.length && !s0.loop && s0.tool !== 'offset' && !s0.owner && !e.repeat) {
+        const want = planeKey(e.key, s0.planeLock);
+        if (want !== undefined && (e.key !== 'Shift' || el === input.current || !keyIsForField(e))) {
+          e.preventDefault(); e.stopPropagation();
+          const ray = lastAt ? rayAt(lastAt) : null;
+          if (want === null || !ray) useDirect.setState({ planeLock: null, locked: false });
+          else useDirect.setState({ planeLock: want, locked: true, plane: want === 'level' ? levelPlane() : planeUnder(ray, true) });
+          if (lastAt) aimAt({ ...lastAt, shiftKey: false });
+          return;
+        }
+      }
       if (e.key.startsWith('Arrow')) {
         const plane = s0.plane;
         if (!plane) return;
@@ -352,7 +384,9 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
         <span>{TOOL_NAME[st.tool]}</span>
         {plane && <span data-no-i18n>{plane.name}</span>}
         <span className="mode-hint">{HINT[st.tool]}</span>
-        <span className="mode-hint">{st.lock ? 'Locked: the arrow again or Shift lets go' : '→ red · ← green · ↑ blue · ↓ along the edge · Shift holds'}</span>
+        {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner
+          ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
+          : <span className="mode-hint">{st.lock ? 'Locked: the arrow again or Shift lets go' : '→ red · ← green · ↑ blue · ↓ along the edge · Shift holds'}</span>}
         <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={endDirect}><X size={12} /></button>
       </div>
     </>

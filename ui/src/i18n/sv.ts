@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "På hjälplinje",
+  "Plane locked: the same key again lets go": "Planet låst: samma tangent igen släpper det",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ eller Shift: ytan under markören · ↑ våningens nivå",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Efter en kopia: *5 gör fem i rad, /5 fem jämnt fördelade fram till den",
+  "Ctrl: copy or move": "Ctrl: kopiera eller flytta",
+  "Copied in a row.": "Kopierat i rad.",
+  "Say how many copies: the repeat's multiples.": "Ange hur många kopior: upprepningens multipler.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Formel…",
   "Does not read:": "Kan inte beräknas:",

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "På hjælpelinje",
+  "Plane locked: the same key again lets go": "Plan låst: samme tast igen slipper",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ eller Shift: fladen under markøren · ↑ etagens niveau",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Efter en kopi: *5 laver fem på række, /5 fem jævnt fordelt op til den",
+  "Ctrl: copy or move": "Ctrl: kopiér eller flyt",
+  "Copied in a row.": "Kopieret på række.",
+  "Say how many copies: the repeat's multiples.": "Angiv hvor mange kopier: gentagelsens multipla.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Formel…",
   "Does not read:": "Kan ikke beregnes:",

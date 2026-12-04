@@ -23,7 +23,7 @@ export interface Seg3 { a: Vec3; b: Vec3 }
 /** A ray: its origin and unit direction. */
 export interface Ray3 { origin: Vec3; dir: Vec3 }
 export type Axis3 = 'red' | 'green' | 'blue';
-export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'On edge' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis';
+export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'Intersection' | 'On edge' | 'On guide' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis';
 /** A held axis from the base (→ red, ← green, ↑ blue, or Shift on the one inferred). */
 export type Lock3 = { axis: Axis3 } | null;
 
@@ -40,6 +40,13 @@ export interface Snap3Input {
   segs: readonly Seg3[];
   /** Points to snap to besides the edges' ends. */
   points?: readonly Vec3[];
+  /**
+   * Where reference lines cross (the grid's axes, the tape measure's guide lines) each other or the bodies' edges: taken
+   * after the midpoints, as Intersection (forum topic 362, decision 1081).
+   */
+  crossings?: readonly Vec3[];
+  /** Guide lines (the tape measure's): a point on one is taken as On guide, after the bodies' edges. */
+  guides?: readonly Seg3[];
   /** Where the ray meets the body under the cursor; null over empty space. */
   face: Vec3 | null;
   /** Where the ray meets the active level; null when it runs away from it. */
@@ -119,7 +126,7 @@ export function snap3(o: Snap3Input): Snapped3 | null {
   const held = base && o.lock ? o.lock.axis : null;
   if (base && held) {
     const dir = AXIS_DIR[held];
-    const p = near(ends()) ?? near(o.segs.map(mid));
+    const p = near(ends()) ?? near(o.segs.map(mid)) ?? near(o.crossings ?? []);
     const q = p ? onLine(base, dir, p) : (() => { const t = lineNearRay(base, dir, o.ray); return t == null ? base : add(base, dir, t); })();
     return { point: q, kind: AXIS_KIND[held], color: held, guide: { from: base, to: q, color: held }, ...(p ? { from: p } : {}) };
   }
@@ -128,6 +135,8 @@ export function snap3(o: Snap3Input): Snapped3 | null {
   if (end) return { point: end, kind: 'Endpoint' };
   const m = near(o.segs.map(mid));
   if (m) return { point: m, kind: 'Midpoint' };
+  const x = near(o.crossings ?? []);
+  if (x) return { point: x, kind: 'Intersection' };
 
   // On an edge: the edge's point nearest the ray, within the reach.
   let edge: { p: Vec3; s: Seg3; d: number } | null = null;
@@ -157,9 +166,72 @@ export function snap3(o: Snap3Input): Snapped3 | null {
   // An edge along the axis from the base (a floor's side drawn on from its corner) is a tie: the axis wins, as it says more.
   if (axis && (!edge || axis.d <= edge.d + 0.5)) return { point: axis.p, kind: AXIS_KIND[axis.name], color: axis.name, guide: { from: base!, to: axis.p, color: axis.name } };
   if (edge) return { point: edge.p, kind: 'On edge', seg: edge.s };
+  let guide: { p: Vec3; s: Seg3; d: number } | null = null;
+  for (const s of o.guides ?? []) {
+    const p = segNearRay(s, o.ray);
+    if (!seen(p)) continue;
+    const sp = o.project(p);
+    if (!sp) continue;
+    const d = px(sp, o.cursor);
+    if (d <= tol && (!guide || d < guide.d)) guide = { p, s, d };
+  }
+  if (guide) return { point: guide.p, kind: 'On guide', seg: guide.s };
   if (o.face) return { point: o.face, kind: 'On face' };
   if (o.level) return { point: o.level, kind: 'On level' };
   return null;
+}
+
+/** The points of two segments nearest each other, and how far apart they are. */
+export function closest(s: Seg3, t: Seg3): { p: Vec3; q: Vec3; d: number } {
+  const d1 = sub(s.b, s.a), d2 = sub(t.b, t.a), r = sub(s.a, t.a);
+  const a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r);
+  let u = 0, v = 0;
+  if (a < 1e-18 && e < 1e-18) { /* two points */ }
+  else if (a < 1e-18) v = Math.max(0, Math.min(1, f / e));
+  else {
+    const c = dot(d1, r);
+    if (e < 1e-18) u = Math.max(0, Math.min(1, -c / a));
+    else {
+      const b = dot(d1, d2), den = a * e - b * b;
+      u = den > 1e-18 * a * e ? Math.max(0, Math.min(1, (b * f - c * e) / den)) : 0;
+      v = (b * u + f) / e;
+      if (v < 0) { v = 0; u = Math.max(0, Math.min(1, -c / a)); }
+      else if (v > 1) { v = 1; u = Math.max(0, Math.min(1, (b - c) / a)); }
+    }
+  }
+  const p = add(s.a, d1, u), q = add(t.a, d2, v);
+  return { p, q, d: Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) };
+}
+
+/**
+ * Where reference lines (`refs`: the grid's axes, guide lines) cross one another or other lines (`others`: the bodies'
+ * edges), within `tol` metres in space: the Intersection snaps (decision 1081).
+ */
+export function crossings3(refs: readonly Seg3[], others: readonly Seg3[], tol = 1e-3): Vec3[] {
+  const out: Vec3[] = [];
+  const all = [...refs, ...others];
+  for (let i = 0; i < refs.length; i++)
+    for (let j = i + 1; j < all.length; j++) {
+      const c = closest(refs[i], all[j]);
+      if (c.d > tol) continue;
+      // Lines lying along each other meet everywhere: no one point.
+      const d1 = sub(refs[i].b, refs[i].a), d2 = sub(all[j].b, all[j].a);
+      const cr = { x: d1.y * d2.z - d1.z * d2.y, y: d1.z * d2.x - d1.x * d2.z, z: d1.x * d2.y - d1.y * d2.x };
+      if (Math.hypot(cr.x, cr.y, cr.z) < 1e-9 * Math.hypot(d1.x, d1.y, d1.z) * Math.hypot(d2.x, d2.y, d2.z)) continue;
+      out.push({ x: (c.p.x + c.q.x) / 2, y: (c.p.y + c.q.y) / 2, z: (c.p.z + c.q.z) / 2 });
+    }
+  return out;
+}
+
+/** Of segments, those passing within `reach` px of the cursor on the screen (both ends seen). */
+export function segsNearCursor(segs: readonly Seg3[], project: (p: Vec3) => Pt | null, cursor: Pt, reach: number): Seg3[] {
+  return segs.filter((s) => {
+    const a = project(s.a), b = project(s.b);
+    if (!a || !b) return false;
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((cursor.x - a.x) * dx + (cursor.y - a.y) * dy) / l2)) : 0;
+    return Math.hypot(a.x + dx * t - cursor.x, a.y + dy * t - cursor.y) <= reach;
+  });
 }
 
 /** The arrow keys' locks in 3D, as SketchUp's: → red, ← green, ↑ blue; the same key again lets go. Undefined: not a lock key. */
@@ -170,7 +242,7 @@ export function arrowLock3(key: string, current: Lock3): Lock3 | undefined {
 }
 
 /** The inferences a grip dragged in 3D takes (decision 399): the level under the cursor is not one (the grip's own plane is). */
-const GRIP_TAKES = new Set<Snap3Kind>(['Endpoint', 'Midpoint', 'On edge', 'On red axis', 'On green axis', 'On face']);
+const GRIP_TAKES = new Set<Snap3Kind>(['Endpoint', 'Midpoint', 'Intersection', 'On edge', 'On guide', 'On red axis', 'On green axis', 'On face']);
 
 /** Where a grip goes from what the cursor infers: the point's place in plan, or null when it infers nothing a grip takes. */
 export function gripTarget(s: Snapped3 | null): Pt | null {

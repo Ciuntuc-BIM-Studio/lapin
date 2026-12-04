@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "在参考线上",
+  "Plane locked: the same key again lets go": "平面已锁定：再按同一键释放",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ 或 Shift：光标下的面 · ↑ 楼层标高",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "复制之后：*5 排成一行共五个，/5 在其间均分五个",
+  "Ctrl: copy or move": "Ctrl：复制或移动",
+  "Copied in a row.": "已成排复制。",
+  "Say how many copies: the repeat's multiples.": "说明复制几个：重复的倍数。",
   // Formulas in written documents (decision 1064).
   "Formula…": "公式…",
   "Does not read:": "无法计算：",

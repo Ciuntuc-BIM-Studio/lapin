@@ -1,0 +1,46 @@
+# Working in the 3D tab alone (forum topic 362)
+
+A tester (mxw, forum topic 362, 04.12.2026) models a small structure without leaving the 3D tab, in SketchUp's way: grid lines, Rectangle (KR) and Push/Pull for columns and beams, Move/Copy, the tape measure's guide lines, groups. He sent 16 points and a sample project (`3dtab.lapin`: a grid A–C × 1–3 on the level *Foundations* at −1.50, Studio boxes as columns, a group). This plan sorts them (decision 1079), says what was built on 04.12.2026 (decisions 1080–1082) and what is left.
+
+## 1. The 16 points
+
+| # | Request | Triage | Where it stands |
+|---|---|---|---|
+| 1 | Box/crossing selection of grid lines in 3D, then Move/Copy | small feature | **Built (1082).** With *Select region* (SR) a region takes the grid's axes, each on its own (`grid#tag`, as a plan's region does); Move/Copy in 3D carries an axis's line and bubbles on the screen and moves it (`AxisPlacement`). |
+| 2 | Box/crossing selection of draft lines in 3D, then Move/Copy | bug (lines without a body were never tested by the region) | **Built (1082).** The region tests a render item's `lines` too. Drafts only selected keep the plane's own move (decision 375), as before. |
+| 3 | Two parallel grid lines' lengths kept in step | large feature | **Planned (§3, stage G).** Revit's aligned-extents lock. Today each axis end is dragged on its own; the grid's ends can be set for all its axes (`ends`) but not their lengths. |
+| 4 | The column's parameters shown when the Column tool starts | small feature | **Exists in part, planned (§3, stage C).** The Tool Properties tab opens with the tool (forum #122), but the column tool gives it neither a type picker nor a properties panel: its type, offset and anchor are in the command line's bar only. |
+| 5 | KR's first point snapped to grid lines | bug | **Built (1081).** The direct sketch tools take other bodies' edges, guides and now the grid's axes from the first point on (before, only after the first click); on a level plane the axes are taken at its height, their crossings as *Intersection*. |
+| 6 | A Box moved up leaves its base polyline behind | bug | **Built (1080).** The box is an extrusion of a sketch on the plan; the 3D view no longer draws a plan sketch a Studio solid is made from (`StudioModule.ConsumedOnPlan`, as `ConsumedOnFace` for faces). The plan still draws it, to be edited there. |
+| 7 | Grid lines snapped by Move/Copy (base and target) | bug | **Built (1081).** `scene3d.snapAt` (Move, Copy, the placing tools, the grips in 3D) takes the grid's axes as edges and their crossings with each other, with guide lines and with the bodies' edges as *Intersection*. |
+| 8 | Deleting a Box leaves its base polyline | bug | **Built (1080).** A solid drawn from a sketch on a plan is deleted with its sketch (outline, holes, path…), unless another solid that stays is made from it (`StudioSketchDeletions`, an `IDeletionFollowers`); one undo step. |
+| 9 | `*N` / `/N` after a Ctrl-copy in Move | small feature | **Built (1082).** Ctrl pressed and let go alone switches Move/Copy in 3D; after a copy, `*5` (`5x`) makes five in all in a row at the copy's spacing and `/5` five evenly up to it, by `element.transform`'s new `repeat` (the multiples of the displacement), one undo step. |
+| 10 | Components (instanced groups) | exists | **Exists** (docs/components.md, docs/user/groups.md): Group → *Make component* (CK); an edit inside one instance (Push/Pull, a sketch, a property) reaches every instance in the same step. The answer points him there. |
+| 11 | KR on the level by default; arrows lock a plane at the first point | small feature | **Built (1082), in part.** The direct sketch tools (Line, Rectangle, Circle, 2-point arc, Tape measure) take a level face under the cursor, else the storey's level; a wall's, a column's or a sloping face only once **↓** (or **Shift**) locks it before the first click; **↑** locks the level. Offset and a module's own drawing (the finish painter) keep any face. **→ / ←** locking a vertical plane through the point (SketchUp's red and green planes) is **planned (§3, stage P)**: it needs a reference plane made on the fly. |
+| 12 | Push/Pull's distance snapped to other objects' points | small feature (no snap path existed) | **Built (1080).** Over an endpoint, a midpoint or a crossing of the model, the drag's distance is that point's foot on the arrow (`distanceTo`), a dashed line showing from where; Shift drags freely. |
+| 13 | Push/Pull cannot push down (below the plane) | bug | **Built (1080).** A shape drawn on a face that reaches past it (a rectangle from one column's top to the next), pushed in, was a cut into the column, so nothing appeared. It is now a solid of its own going down (`OnFace`, `OnTheFace`); within the face, pushing in is still a cut. On the level (no face) a negative distance already extruded down. |
+| 14 | Shift + hover locks the Tape Measure's plane | small feature | **Built (1082)** with #11: Shift (or ↓) before the first click locks the face under the cursor for every direct tool, the tape measure among them. |
+| 15 | Snap to the tape measure's guide lines | bug | **Built (1081).** The sketch tools took guides only after the first click; now from the first point. Move, Copy, the placing tools and the grips in 3D take them too (*On guide*). |
+| 16 | Snap to where a guide line crosses an edge or a face (KR) | bug | **Built (1081).** The crossings of guides, grid axes and the bodies' edges are *Intersection* in both the sketch's inference (on its plane) and the 3D snaps (in space, within 1 mm); a guide passing through the plane is a point there, as before. |
+
+## 2. What was built (04.12.2026)
+
+- **1080, bugs:** #6 and #8 (a box's sketch on the plan: not drawn in 3D, deleted with the box), #13 (pushed past a face: a solid going down), #12 (Push/Pull's distance from a point of the model). Engine tests `Tab3dTests` (moved up, deleted with its sketch and undone, a shared path kept, a beam from a column's top pushed down, the cut within the face kept); UI tests `tab3d.test.ts`.
+- **1081, snaps:** #5, #7, #15, #16. `snap3d.ts` gains *Intersection* (`crossings3`, `closest`) and *On guide*; `scene3d.ts` reads the grid's axes from the 3D view's `grid-axes` group (each line's `userData.seg` and `gridAxis`) and the guides from the session; `Sketch3D` takes the others' edges, guides and the grid (`gridInPlane`) from the first point, only those near the cursor before it (`nearPoint`).
+- **1082, selection, rows, planes:** #1, #2, #9, #11 (in part), #14. `element.transform {op: copy, repeat: [k…]}`; `rowTyped`/`rowRepeat` in `moveIn3d.ts`; `planeKey`/`takesFace` in `sketch/direct.ts`; `/` is a value key (`valueKey`).
+- The user guide (studio.md, views.md, groups.md, both languages) and the scene `studio-sketch-3d` (a side locked with ↓, the tape measure's plane with Shift).
+
+## 3. What is left
+
+- **Stage C (#4): the column tool's Tool Properties.** Give `structure.column` a `typed` (the column types, as walls and slabs have) and a small properties panel (section, height, top/base offset), so the tab that opens with the tool shows them. Small; same for Beam.
+- **Stage P (#11, the rest): → and ← lock a vertical plane** through the point hovered, square to red or green, before the first click: a reference plane made in the same step as the shape (as `studio.onFace` makes one for a face), the shape drawn and pushed on it. Medium.
+- **Stage G (#3): grid axes' ends kept in step.** Revit's aligned-extents lock: axes whose ends line up (within 1 mm, square to them) move their ends together when one is dragged, unless unlocked by a padlock on the end. Engine: a `grid.moveEnds {id, tag, end, to, together}`; UI: the plan's axis grips and the 3D grips. Medium.
+- **Stage T: the tape measure across faces.** A guide line drawn on one plane is snapped to in the sketch only where it lies in or crosses the plane drawn on; a guide on a column's side seen from the floor gives its foot. That is the rule today; a projected guide (its vertical plane's trace on the level, as the grid's axes are taken) could follow if asked.
+
+## 4. Open questions, with recommended answers
+
+- **Q1.** The direct sketch tools no longer draw on a wall's or a column's side by themselves (↓ or Shift first). Keep it the default for everyone, or only with **SketchUp shortcuts** on? *Recommended: the default for everyone*: a layout on the floor is the common case, and a side is one key away (↓ or Shift, shown in the tool's chip); the guide and the scene say how.
+- **Q2.** Deleting a solid drawn on a plan deletes its sketch too (unless shared). Also for an outline drawn in the plan by hand and extruded there? *Recommended: yes*, the same rule: the sketch already moves and copies with the solid, so it is the solid's own; undo brings both back.
+- **Q3.** A plan sketch a solid is made from is hidden in 3D. Show it while the solid is selected, to edit it there? *Recommended: not now*; it is edited in its plan, where it is drawn.
+- **Q4.** `*N` after a copy keeps the copy made and adds N−1 (SketchUp's). Also after a plain move (SketchUp ignores it)? *Recommended: no*, only after a copy.
+- **Q5.** Stages C, P and G: in which order? *Recommended: C (small, asked by the same tester), then G, then P.*

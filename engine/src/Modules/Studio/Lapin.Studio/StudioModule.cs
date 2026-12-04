@@ -160,6 +160,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IReferenceEditor>(new ReferenceSolids());
         r.Service<IElementUpdate>(new Boxes());
         r.Service<IDeletion>(new Boxes());
+        // A solid drawn from a sketch on a plan goes with its sketch, when no other solid is made from it (forum topic 362, decision 1080).
+        r.Service<IDeletionFollowers>(new StudioSketchDeletions());
 
         r.Command("extrude", "Extrude", (ctx, a) => Create(ctx, a, "extrude"));
         r.Command("sweep", "Sweep", (ctx, a) => Create(ctx, a, "sweep"));
@@ -579,7 +581,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
 
     public ElementGeometry? Apply(Entity e, ElementGeometry g, IModelView m, IServices services)
     {
-        if (e.Class == IfcClass.Annotation) return g.Lines is { Count: > 0 } && ConsumedOnFace(e, m) ? g with { Lines = [] } : null;
+        if (e.Class == IfcClass.Annotation) return g.Lines is { Count: > 0 } && (ConsumedOnFace(e, m) || ConsumedOnPlan(e, m)) ? g with { Lines = [] } : null;
         var rels = m.RelationsOf(e.Id).Where(x => x.Class == IfcClass.RelInterferesElements).ToList();
         if (IsVoid(e)) return g with { Parts = [], Plan = null };
         if (rels.Count == 0) return null;

@@ -25,9 +25,11 @@ export interface Move3dState {
   text: string;
   /** Begun by dragging the selection's body: letting go applies. */
   drag: boolean;
+  /** The displacement of the copy made last, for a row typed after it (*N, /N); null before one. */
+  last: Vec3 | null;
 }
 
-const idle = { ids: [] as string[], copy: false, base: null, at: null, lock: null, text: '', drag: false };
+const idle = { ids: [] as string[], copy: false, base: null, at: null, lock: null, text: '', drag: false, last: null };
 export const useMove3d = create<Move3dState>(() => ({ ...idle }));
 
 export function beginMove3d(ids: string[], copy = false, base: Vec3 | null = null, drag = false): void {
@@ -99,6 +101,25 @@ export function moveArgs(ids: readonly string[], copy: boolean, by: Vec3): Recor
   const o: Record<string, unknown> = { ids: [...ids], op: copy ? 'copy' : 'move', by: [r6(by.x), r6(by.y)] };
   if (Math.abs(by.z) > 1e-9) o.up = r6(by.z);
   return o;
+}
+
+/**
+ * SketchUp's row typed after a copy (forum topic 362, decision 1082): `*5` (or `5x`, `5*`) makes five copies in all at
+ * the copy's spacing, `/5` (or `5/`) five evenly up to the copy; null when the text is not one, or asks for fewer than two.
+ */
+export function rowTyped(text: string): { kind: 'times' | 'divide'; n: number } | null {
+  const t = text.replace(/\s+/g, '');
+  const times = /^[*x×](\d+)$/i.exec(t) ?? /^(\d+)[*x×]$/i.exec(t);
+  const divide = /^\/(\d+)$/.exec(t) ?? /^(\d+)\/$/.exec(t);
+  const m = times ?? divide;
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 2 && n <= 1000 ? { kind: times ? 'times' : 'divide', n } : null;
+}
+
+/** The multiples of the copy's displacement the rest of the row goes by: 2…N, or 1/N…(N−1)/N (the copy made is the last). */
+export function rowRepeat(r: { kind: 'times' | 'divide'; n: number }): number[] {
+  return r.kind === 'times' ? Array.from({ length: r.n - 1 }, (_, i) => i + 2) : Array.from({ length: r.n - 1 }, (_, i) => (i + 1) / r.n);
 }
 
 /** What a displacement is worth applying: more than a tenth of a millimetre. */

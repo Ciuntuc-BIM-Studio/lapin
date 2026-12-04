@@ -15972,9 +15972,14 @@ export const scenes = [
       const [x, y] = await middle();
 
       // The direct way: Line on the face under the cursor; the first click fixes the face, the cursor then runs along red.
+      // A wall's side is drawn on once ↓ (or Shift) locks it before the first click; by itself the tool keeps to the level (decision 1082).
       await t.tool('studio.sketch.line');
       await page.mouse.move(x - 100, y + 30, { steps: 4 });
       await t.wait(900);
+      t.expect(await page.locator('[data-sketch3d=overlay] .face-sketch-face').count() === 0, 'a side is not drawn on by itself');
+      t.expect(await page.locator('[data-sketch3d=plane-hint]').count() === 1, 'the chip says how to lock the face under the cursor');
+      await t.keys('ArrowDown');
+      await t.wait(600);
       t.expect(await page.locator('[data-sketch3d=overlay] .face-sketch-face').count() === 1, 'the face under the cursor lights up');
       await page.mouse.click(x - 100, y + 30);
       await t.wait(400);
@@ -15995,6 +16000,8 @@ export const scenes = [
       await t.tool('studio.sketch.rect');
       await page.mouse.move(x + 20, y + 20, { steps: 4 });
       await t.wait(900);
+      await t.keys('ArrowDown');
+      await t.wait(400);
       await page.mouse.click(x + 20, y + 20);
       await t.wait(300);
       await page.mouse.move(x + 80, y - 20, { steps: 4 });
@@ -16060,6 +16067,9 @@ export const scenes = [
       await t.tool('studio.sketch.tape');
       await page.mouse.move(ex, ey, { steps: 4 });
       await t.wait(900);
+      // Shift over the side locks the tape measure's plane to it (decision 1082).
+      await t.keys('Shift');
+      await t.wait(400);
       await page.mouse.click(ex, ey);
       await t.wait(300);
       await page.mouse.move(ex + 80, ey, { steps: 6 });

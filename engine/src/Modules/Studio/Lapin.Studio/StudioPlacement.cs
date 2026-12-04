@@ -30,6 +30,9 @@ public sealed class StudioPlacement : IElementPlacement
         return o;
     }
 
+    /// <summary>The ids of the solid's sketch (its outline's pieces, holes, path, end profile, rail, a loft's profiles).</summary>
+    internal static IEnumerable<string> SketchIds(IModelView m, Entity e) => Sketch(m, e).Select(x => x.Id);
+
     /// <summary>The sketch that is the solid's own: on a plan it goes with the solid; on another view a copy shares it.</summary>
     public IEnumerable<string> Dependents(IModelView m, Entity e) => OnPlan(m, e) ? Sketch(m, e).Select(x => x.Id) : [];
 
@@ -124,6 +127,27 @@ public sealed class StudioPlacement : IElementPlacement
         if (ctx.Model.RelatingOf(e.Id, IfcClass.RelDefinesByType) is { } type) ctx.Relate(IfcClass.RelDefinesByType, type.Id, copy.Id);
         if (e.Str("operation") == Thick.Box) Boxes.Reconcile(ctx, copy);
         return copy.Id;
+    }
+}
+
+/// <summary>
+/// A solid drawn from a sketch on a plan deleted (forum topic 362, decision 1080): its sketch goes with it, as it goes with it
+/// when it is moved or copied (<see cref="StudioPlacement"/>), unless another solid that stays is made from it too. A box
+/// drawn with Rectangle in 3D and pulled then leaves no outline behind on the level. A sketch on a section, an elevation
+/// or a face's plane stays (a copy may share it, and its plane is the user's).
+/// </summary>
+public sealed class StudioSketchDeletions : IDeletionFollowers
+{
+    public void Deleting(ICommandContext ctx, IReadOnlySet<string> deleting)
+    {
+        var m = ctx.Model;
+        bool Solid(Entity e) => StudioModule.Classes.Contains(e.Class) && StudioPlacement.FromSketch(e);
+        var going = deleting.Select(m.Get).OfType<Entity>().Where(e => Solid(e) && StudioPlacement.OnPlan(m, e)).ToList();
+        if (going.Count == 0) return;
+        var kept = StudioModule.Classes.SelectMany(m.OfClass).Where(e => !deleting.Contains(e.Id) && Solid(e))
+            .SelectMany(e => StudioPlacement.SketchIds(m, e)).ToHashSet();
+        foreach (var id in going.SelectMany(e => StudioPlacement.SketchIds(m, e)).Distinct().ToList())
+            if (!kept.Contains(id) && !deleting.Contains(id) && m.Get(id) is { Class: IfcClass.Annotation }) ctx.Remove(id);
     }
 }
 

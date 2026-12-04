@@ -100,3 +100,24 @@ export function guidesInPlane(guides: readonly Guide[], f: WorkFrame, tol = 1e-3
   for (const g of guides) if (!g.b && Math.abs(off(f, g.a)) <= tol) r.points.push(toPlane(f, g.a));
   return r;
 }
+
+/**
+ * The grid's axes as inference on a level plane (forum topic 362, decision 1081): each axis stands for a vertical plane, so
+ * it is taken at the plane's height, its crossings with the other edges found by the inference. None on a wall's or a
+ * sloping face's plane.
+ */
+export function gridInPlane(axes: readonly { a: Vec3; b: Vec3 }[], f: WorkFrame): Seg2[] {
+  if (Math.abs(f.normal.z) < 0.999) return [];
+  const at = (p: Vec3): Vec3 => ({ x: p.x, y: p.y, z: f.origin.z - ((p.x - f.origin.x) * f.normal.x + (p.y - f.origin.y) * f.normal.y) / f.normal.z });
+  return axes.map((s) => ({ a: toPlane(f, at(s.a)), b: toPlane(f, at(s.b)) }));
+}
+
+/** Of edges, those passing within `reach` of a point on the plane; of points, those within it. */
+export function nearPoint(edges: readonly Seg2[], points: readonly Vec2[], p: Vec2, reach: number): { edges: Seg2[]; points: Vec2[] } {
+  const d = (s: Seg2) => {
+    const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, l2 = dx * dx + dy * dy;
+    const t = l2 > 1e-18 ? Math.max(0, Math.min(1, ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / l2)) : 0;
+    return Math.hypot(s.a.x + dx * t - p.x, s.a.y + dy * t - p.y);
+  };
+  return { edges: edges.filter((s) => d(s) <= reach), points: points.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) <= reach) };
+}

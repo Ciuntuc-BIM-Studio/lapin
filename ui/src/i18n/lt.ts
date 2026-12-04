@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "Ant pagalbinės linijos",
+  "Plane locked: the same key again lets go": "Plokštuma užrakinta: tas pats klavišas ją atleidžia",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ arba Shift: paviršius po žymekliu · ↑ aukšto lygis",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "Po kopijos: *5 padaro penkias eilėje, /5 penkias tolygiai iki jos",
+  "Ctrl: copy or move": "Ctrl: kopijuoti arba perkelti",
+  "Copied in a row.": "Nukopijuota eilėje.",
+  "Say how many copies: the repeat's multiples.": "Nurodykite, kiek kopijų: kartojimo kartotiniai.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Formulė…",
   "Does not read:": "Neapskaičiuojama:",

@@ -9,7 +9,9 @@
  * x, y, z) an arrow is grabbed and dragged, and letting go applies it. Typing
  * a value (the project's unit, 250, 25cm, 0.25m, -100) holds it; Enter
  * applies, Esc drops it, Tab goes to the next axis; Shift keeps a drag to
- * 10 cm. The right and middle buttons still turn and move the view.
+ * 10 cm. The right and middle buttons still turn and move the view. An
+ * endpoint, a midpoint or a crossing of the model near the cursor gives the
+ * distance its foot on the axis lies at (forum topic 362, decision 1080).
  */
 
 import { screenPath } from './screenPath';
@@ -20,16 +22,22 @@ import { Check, X } from 'lucide-react';
 import { useUi } from '../app/store';
 import { useCamera, type Vec3 } from './camera';
 import { claimValue } from '../app/valueOwner';
-import { add, alongLine, boxEdges3, cancelAxisDrag, commitAxisDrag, endAxisDrag, snapDistance, useAxisDrag } from './axisDrag';
+import { add, alongLine, boxEdges3, cancelAxisDrag, commitAxisDrag, distanceTo, endAxisDrag, snapDistance, useAxisDrag } from './axisDrag';
+import { snapAt } from './scene3d';
+import { activeStorey } from '../engine/session';
+import { num } from '../engine/model';
 import { formatLength, parseLength } from './liveInput';
 import { PrecisionPill } from './PrecisionPill';
 
 type Pt = { x: number; y: number };
 const ADD = '#2f9e6a', CUT = '#d33f2f', PLANE = '#d99a1e';
 
-export function AxisDrag3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
+/** What the model's points give a drag: those a distance is taken from. */
+const POINT_SNAPS = new Set(['Endpoint', 'Midpoint', 'Intersection']);
+
+export function AxisDrag3D({ camera, canvas, scene }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null>; scene?: React.RefObject<THREE.Scene | null> }) {
   useCamera();
-  const { spec, axis, distance, text, option } = useAxisDrag();
+  const { spec, axis, distance, text, option, snap } = useAxisDrag();
   const input = useRef<HTMLInputElement>(null);
   const grab = useRef(false);
   const swallowUp = useRef(false);
@@ -68,8 +76,16 @@ export function AxisDrag3D({ camera, canvas }: { camera: React.RefObject<THREE.C
       if (!st.spec || (st.text && parseLength(st.text) != null)) return;
       const ray = rayOf(e);
       if (!ray) return;
-      const t = alongLine(st.spec.at, st.spec.axes[st.axis].dir, ray.origin, ray.direction);
-      if (t != null) useAxisDrag.setState({ distance: snapDistance(t, e.shiftKey, st.spec.min) });
+      const dir = st.spec.axes[st.axis].dir;
+      // A point of the model under the cursor: the distance to its foot on the axis.
+      const p = scene && !e.shiftKey ? snapAt({ camera, canvas, scene }, e.clientX, e.clientY, { level: num(activeStorey() ?? undefined, 'elevation') }) : null;
+      if (p && POINT_SNAPS.has(p.kind)) {
+        const d = distanceTo(st.spec.at, dir, p.point);
+        useAxisDrag.setState({ distance: st.spec.min != null ? Math.max(st.spec.min, d) : d, snap: { point: p.point, kind: p.kind } });
+        return;
+      }
+      const t = alongLine(st.spec.at, dir, ray.origin, ray.direction);
+      if (t != null) useAxisDrag.setState({ distance: snapDistance(t, e.shiftKey, st.spec.min), snap: null });
     };
     const single = spec.axes.length === 1;
     const onMove = (e: PointerEvent) => {
@@ -191,6 +207,10 @@ export function AxisDrag3D({ camera, canvas }: { camera: React.RefObject<THREE.C
     );
   });
 
+  // The point the distance was taken from, and its foot on the axis.
+  const snapAt2 = snap && typedValue == null ? toScreen(snap.point) : null;
+  const snapFoot = snap && typedValue == null ? toScreen(base) : null;
+
   // The distance: a dimension line from where it started to where it is, and the value at its end.
   const dim = from && at && Math.hypot(at.x - from.x, at.y - from.y) > 2;
   const shown = `${d > 0 && pv.kind === 'prism' ? '+' : ''}${formatLength(d)}`;
@@ -204,7 +224,10 @@ export function AxisDrag3D({ camera, canvas }: { camera: React.RefObject<THREE.C
         {dim && <line x1={from!.x} y1={from!.y} x2={at!.x} y2={at!.y} className="axis-dim" />}
         {from && <circle cx={from.x} cy={from.y} r={3.5} className="axis-origin" />}
         {arrows}
+        {snapAt2 && snapFoot && <line x1={snapAt2.x} y1={snapAt2.y} x2={snapFoot.x} y2={snapFoot.y} className="sketch-guide magenta" strokeDasharray="3 3" />}
+        {snapAt2 && <circle cx={snapAt2.x} cy={snapAt2.y} r={5} className={snap!.kind === 'Midpoint' ? 'sketch-mid' : 'sketch-end'} data-axis-drag="snap" />}
       </svg>
+      {snapAt2 && <div className="face-sketch-snap-name" style={{ left: snapAt2.x + 10, top: snapAt2.y + 8 }}>{snap!.kind}</div>}
       {labelAt && (
         <PrecisionPill
           x={labelAt.x + 18}

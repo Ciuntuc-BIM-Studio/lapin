@@ -26,7 +26,7 @@ import { shownSelection } from '../platform/groups';
 import { useCamera, type Vec3 } from './camera';
 import { useCad } from './cad/session';
 import { formatLength, parseLength } from './liveInput';
-import { beginMove3d, carriedWith, endMove3d, moveArgs, moves, moveTarget, staysOnLevel, typedTarget, useMove3d, vertical } from './moveIn3d';
+import { beginMove3d, carriedWith, endMove3d, moveArgs, moves, moveTarget, rowRepeat, rowTyped, staysOnLevel, typedTarget, useMove3d, vertical } from './moveIn3d';
 import { hitAt, insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3 } from './snap3d';
 
@@ -66,7 +66,8 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
     if (!s) return;
     if (!carried.current.size) {
       s.traverse((o) => {
-        const id = o.userData?.nodeId as string | undefined;
+        // A grid's axis (grid#tag) is carried by its line and its bubbles (decision 1082).
+        const id = (o.userData?.nodeId ?? o.userData?.gridAxis) as string | undefined;
         if (!id || !carriedIds.current.has(id)) return;
         // The outermost of the element's objects only: its parts and levels of detail ride on it.
         for (let p = o.parent; p; p = p.parent) if (carriedIds.current.has(p.userData?.nodeId as string)) return;
@@ -104,7 +105,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
     const by = sub(to, s.base);
     if (!moves(by)) { if (!s.copy) endMove3d(); return; }
     const ids = s.ids, copy = s.copy;
-    if (copy) useMove3d.setState({ text: '' }); else endMove3d();
+    if (copy) useMove3d.setState({ text: '', last: by }); else endMove3d();
     const r = await execute('element.transform', moveArgs(ids, copy, by)) as { kept?: string[] } | null;
     restore();
     if (r?.kept?.length) notify('Moved in plan only: what has no height of its own keeps it.');
@@ -121,6 +122,14 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
   const enterRef = useRef<() => void>(() => undefined);
   enterRef.current = () => {
     const s = useMove3d.getState();
+    // After a copy, *N or /N: the row in one step (decision 1082).
+    const row = s.copy && s.last ? rowTyped(s.text) : null;
+    if (row && s.last) {
+      const ids = s.ids, by = s.last;
+      endMove3d();
+      void execute('element.transform', { ...moveArgs(ids, true, by), repeat: rowRepeat(row) }).then((r) => { restore(); if (r) notify('Copied in a row.'); });
+      return;
+    }
     if (s.text.trim()) { void applyRef.current(target()); return; }
     if (s.copy) endMove3d();
   };
@@ -166,7 +175,10 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
       e.stopPropagation();
       void applyRef.current(target());
     };
+    // Ctrl pressed and let go alone switches between moving and copying, as SketchUp's (decision 1082).
+    let ctrlAlone = false;
     const onKey = (e: KeyboardEvent) => {
+      ctrlAlone = e.key === 'Control' && !e.repeat;
       if (keyIsForField(e, '[data-move3d]')) return;
       const s = useMove3d.getState();
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (s.text) useMove3d.setState({ text: '' }); else endMove3d(); return; }
@@ -178,6 +190,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === 'Shift' && shiftLock.current) { shiftLock.current = false; useMove3d.setState({ lock: null }); }
+      if (e.key === 'Control' && ctrlAlone && !useMove3d.getState().drag) { ctrlAlone = false; useMove3d.setState((s) => ({ copy: !s.copy, last: null })); }
     };
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
@@ -289,6 +302,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
   const title = st.copy ? 'Copy' : 'Move';
   const hint = !st.base ? 'Click the base point: a corner, an edge, a face' : st.drag ? 'Let go where it goes · → ← ↑ lock an axis · Esc cancels'
     : st.copy ? 'Click where each copy goes, or type a length or dx,dy,dz · Enter or Esc ends' : 'Click where it goes, or type a length or dx,dy,dz · Esc cancels';
+  const rowHint = st.copy && st.last ? 'After a copy: *5 makes five in a row, /5 five evenly up to it' : !st.drag ? 'Ctrl: copy or move' : null;
 
   return (
     <>
@@ -306,7 +320,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
           y={cur.y - 30}
           text={st.text}
           placeholder={label || '…'}
-          bad={Boolean(st.text && !typedTarget(st.text, st.base, at?.point ?? null, (x) => parseLength(x)))}
+          bad={Boolean(st.text && !typedTarget(st.text, st.base, at?.point ?? null, (x) => parseLength(x)) && !(st.copy && st.last && rowTyped(st.text)))}
           badge={st.lock ? st.lock.axis.toUpperCase() : at?.kind ?? null}
           badgeColor={st.lock?.axis ?? at?.color ?? null}
           ariaLabel="Measurements"
@@ -320,6 +334,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
         <span>{title}</span>
         <span className="mode-hint">{hint}</span>
         {st.base && <span className="mode-hint">{st.lock ? 'Locked: the arrow again or Shift lets go' : '→ red · ← green · ↑ blue · Shift holds'}</span>}
+        {rowHint && <span className="mode-hint" data-move3d="row">{rowHint}</span>}
         {st.base && onLevel.current && !vertical(st.lock, at, st.text) && <span className="mode-hint" data-move3d="level">Kept on its level: ↑ (blue) or dx,dy,dz moves it up or down</span>}
         <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endMove3d}><X size={12} /></button>
       </div>

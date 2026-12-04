@@ -60,7 +60,7 @@ import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
-import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose } from './camera';
+import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
 import { Grips3D } from './Grips3D';
 import { AxisDrag3D } from './AxisDrag3D';
 import { FaceSketch3D } from './FaceSketch3D';
@@ -2202,6 +2202,8 @@ export function Viewport3D() {
         const add = (flat: ArrayLike<number>) => { if (projectSegments(flat, project, segs).behind) behind = true; };
         add(item.edges);
         for (const p of item.parts ?? []) add(p.edges);
+        // Lines with no body: a drafted shape shown in 3D (forum topic 362, decision 1082).
+        if (item.lines) add(item.lines);
         if (!segs.length && !behind) {
           const all = [item.positions, ...(item.parts ?? []).map((p) => p.positions)].flatMap((a) => Array.from(a));
           const b = boxOf(all);
@@ -2217,6 +2219,12 @@ export function Viewport3D() {
         if (planes.length && clippedAway(placedBox(mesh.box, m), planes)) continue;
         const seen = projectSegments(boxEdges(mesh.box, (x, y, z) => place(m, x, y, z)), project);
         if (takes(test, win, seen)) ids.push(id);
+      }
+      // The grid's axes, each on its own (grid#tag), as a plan's region takes them (decision 1082).
+      for (const c of scene.current?.getObjectByName('grid-axes')?.children ?? []) {
+        const seg = c.userData?.seg as { a: Vec3; b: Vec3 } | undefined, axis = c.userData?.gridAxis as string | undefined;
+        if (!seg || !axis || !pickable(nodes.get(axis.slice(0, axis.indexOf('#'))))) continue;
+        if (takes(test, win, projectSegments([seg.a.x, seg.a.y, seg.a.z, seg.b.x, seg.b.y, seg.b.z], project))) ids.push(axis);
       }
       return pickRegion(ids);
     };
@@ -2407,6 +2415,9 @@ export function Viewport3D() {
         const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0x8a5a44, dashSize: 0.6, gapSize: 0.25 }));
         line.computeLineDistances();
         underlayLines(line);
+        // The axis by its id (grid#tag) and its line on the level: selected by a region, carried by a move, snapped to (decisions 1081, 1082).
+        const axisId = `${g.id}#${ax.tag}`;
+        line.userData = { gridAxis: axisId, seg: { a: { x: ax.a[0], y: ax.a[1], z: base }, b: { x: ax.b[0], y: ax.b[1], z: base } } };
         group.add(line);
         for (const end of [ax.a, ax.b]) {
           const cv = document.createElement('canvas');
@@ -2417,6 +2428,7 @@ export function Viewport3D() {
           const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
           sprite.position.set(end[0], end[1], base + 0.3);
           sprite.scale.set(0.7, 0.7, 1);
+          sprite.userData = { gridAxis: axisId };
           group.add(sprite);
         }
       }
@@ -2909,7 +2921,7 @@ export function Viewport3D() {
       {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}</div>}
       <Grips3D camera={camRef} canvas={host} scene={scene} />
       {!walkStart && <SectionBox3D camera={camRef} canvas={host} />}
-      {!walkStart && <AxisDrag3D camera={camRef} canvas={host} />}
+      {!walkStart && <AxisDrag3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <FaceSketch3D camera={camRef} canvas={host} />}
       {!walkStart && <Draft3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Move3D camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />}

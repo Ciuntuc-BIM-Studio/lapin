@@ -10,8 +10,9 @@
 import * as THREE from 'three';
 import type { Vec3 } from './camera';
 import { useClip3d } from './section3d';
-import { edgesOf } from './sketch/edges';
-import { snap3, type Axis3, type Lock3, type Pt, type Ray3, type Seg3, type Snapped3 } from './snap3d';
+import { edgesOf, guideSegment, guidesOf } from './sketch/edges';
+import { crossings3, segsNearCursor, snap3, SNAP_REACH_PX, type Axis3, type Lock3, type Pt, type Ray3, type Seg3, type Snapped3 } from './snap3d';
+import { useSession } from '../engine/session';
 import type { PointCloudLayer } from './pointClouds3d';
 
 export interface ViewRefs {
@@ -170,6 +171,28 @@ export function cloudAt(v: ViewRefs, clientX: number, clientY: number, tol = 12)
   return layer.cloudNear(ray, reach, (p) => kept(new THREE.Vector3(p.x, p.y, p.z)));
 }
 
+/**
+ * The grid's axes as the 3D view draws them (the group `grid-axes`, each line's `userData.gridAxis` its id grid#tag and
+ * `userData.seg` its line on the grid's level), but those of `skip` (axes being moved): snapped to as edges, their
+ * crossings as Intersection (forum topic 362, decision 1081).
+ */
+export function gridAxes3d(scene: THREE.Scene | null, skip?: ReadonlySet<string>): Seg3[] {
+  const out: Seg3[] = [];
+  const group = scene?.getObjectByName('grid-axes');
+  if (!group || !group.visible) return out;
+  for (const c of group.children) {
+    const seg = c.userData?.seg as Seg3 | undefined;
+    if (!seg || !c.visible || skip?.has(c.userData.gridAxis as string)) continue;
+    out.push(seg);
+  }
+  return out;
+}
+
+/** The tape measure's guide lines (`LapinGuide` with two points), as long segments (sketch/edges.ts). */
+export function guideLines3d(): Seg3[] {
+  return guidesOf(useSession.getState().nodes).map(guideSegment).filter((s): s is [Vec3, Vec3] => !!s).map(([a, b]) => ({ a, b }));
+}
+
 /** The cursor in the 3D view, snapped (snap3d.ts): the edges near it, the body under it, the active level, the clouds' points. */
 export function snapAt(v: ViewRefs, clientX: number, clientY: number, o: { level: number; base?: Vec3 | null; lock?: Lock3; skip?: ReadonlySet<string>; points?: Vec3[]; axes?: readonly Axis3[] }): Snapped3 | null {
   const r = v.canvas.current?.getBoundingClientRect();
@@ -177,8 +200,16 @@ export function snapAt(v: ViewRefs, clientX: number, clientY: number, o: { level
   if (!r || !ray) return null;
   const cursor = { x: clientX - r.left, y: clientY - r.top };
   const hit = hitAt(v.scene.current, ray, o.skip);
+  const bodies = segmentsNear(v, cursor, o.skip);
+  const grid = gridAxes3d(v.scene.current, o.skip);
+  const guides = guideLines3d();
+  const project = projector(v);
+  // Where the grid's axes and the guide lines cross each other, or the bodies' edges near the cursor.
+  const refs = [...grid, ...guides];
+  const crossings = refs.length ? crossings3(refs, segsNearCursor(bodies, project, cursor, SNAP_REACH_PX * 2)) : [];
   return snap3({
-    cursor, ray, project: projector(v), segs: segmentsNear(v, cursor, o.skip), points: [...(o.points ?? []), ...cloudPointsNear(v, ray)],
+    cursor, ray, project, segs: [...bodies, ...grid], points: [...(o.points ?? []), ...cloudPointsNear(v, ray)],
+    crossings, guides,
     face: hit?.point ?? null, level: onLevel(ray, o.level), base: o.base ?? null, lock: o.lock ?? null, axes: o.axes,
   });
 }

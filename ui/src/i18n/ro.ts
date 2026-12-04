@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
+  "On guide": "Pe ghidaj",
+  "Plane locked: the same key again lets go": "Plan blocat: aceeași tastă din nou îl eliberează",
+  "↓ or Shift: the face under the cursor · ↑ the level": "↓ sau Shift: fața de sub cursor · ↑ cota etajului",
+  "After a copy: *5 makes five in a row, /5 five evenly up to it": "După o copie: *5 face cinci în șir, /5 cinci împărțite egal până la ea",
+  "Ctrl: copy or move": "Ctrl: copiază sau mută",
+  "Copied in a row.": "Copiat în șir.",
+  "Say how many copies: the repeat's multiples.": "Spune câte copii: multiplii repetării.",
   // Formulas in written documents (decision 1064).
   "Formula…": "Formulă…",
   "Does not read:": "Nu se poate calcula:",
