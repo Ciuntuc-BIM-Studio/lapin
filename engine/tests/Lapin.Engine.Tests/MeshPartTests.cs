@@ -31,6 +31,28 @@ public class MeshPartTests
         return (v, t);
     }
 
+    /// <summary>
+    /// A closed dome on its floor, <paramref name="seg"/> around and <paramref name="rings"/> up: a body a session builds quickly
+    /// (the flat <see cref="Fold"/> sheet is a slow case for the coarser copies, MeshSimplify: about a minute for 115,200 triangles).
+    /// </summary>
+    internal static (List<Vec3> V, List<(int, int, int)> T) Dome(int seg, int rings, double r)
+    {
+        var v = new List<Vec3> { new(0, 0, 0) };
+        for (var j = 0; j < rings; j++)
+        {
+            var a = Math.PI / 2 * j / rings;
+            for (var i = 0; i < seg; i++) { var b = 2 * Math.PI * i / seg; v.Add(new Vec3(r * Math.Cos(a) * Math.Cos(b), r * Math.Cos(a) * Math.Sin(b), r * Math.Sin(a))); }
+        }
+        v.Add(new Vec3(0, 0, r));
+        var t = new List<(int, int, int)>();
+        int At(int j, int i) => 1 + j * seg + (i % seg);
+        for (var i = 0; i < seg; i++) t.Add((0, At(0, i + 1), At(0, i)));
+        for (var j = 0; j + 1 < rings; j++) for (var i = 0; i < seg; i++) { t.Add((At(j, i), At(j, i + 1), At(j + 1, i + 1))); t.Add((At(j, i), At(j + 1, i + 1), At(j + 1, i))); }
+        var top = v.Count - 1;
+        for (var i = 0; i < seg; i++) t.Add((At(rings - 1, i), At(rings - 1, i + 1), top));
+        return (v, t);
+    }
+
     static Entity Body(List<Vec3> v, List<(int, int, int)> t) =>
         new("m", "IfcBuildingElementProxy", "m", new JsonObject { [StoredBodies.Key] = StoredBodies.Write([("Body", "#c9ced6", v, t)]) });
 
@@ -59,17 +81,70 @@ public class MeshPartTests
         var mid = (n / 2) * (n + 1) + n / 2;
         Assert.Equal(0, m.Normals[3 * mid], 6);
         Assert.Equal(1, m.Normals[3 * mid + 2], 6);
-        // The box without the solid; the solid when asked, then kept.
+        // The box without the solid; the solid when asked, the same one while it is held.
         Assert.False(part.HasSolid);
         var box = part.Bounds()!.Value;
         Assert.Equal(-0.5, box.Min.X, 9); Assert.Equal(0.5, box.Max.Z, 9);
-        Assert.Equal(n * n * 2, part.Solid.Faces.Length);
+        var solid = part.Solid;
+        Assert.Equal(n * n * 2, solid.Faces.Length);
         Assert.True(part.HasSolid);
-        Assert.Same(part.Solid, part.Solid);
+        Assert.Same(solid, part.Solid);
         // A solid given anew (a cut) stands on its own: the mesh goes.
         var cut = part with { Solid = new Solid([new(0, 0, 0), new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)], [new Face([0, 2, 1], [], new(0, 0, -1)), new Face([0, 1, 3], [], new(0, -1, 0)), new Face([1, 2, 3], [], new Vec3(1, 1, 1).Normalized()), new Face([0, 3, 2], [], new(-1, 0, 0))]) };
         Assert.Null(cut.Mesh);
         Assert.Equal(4, cut.FaceCount);
+    }
+
+    /// <summary>The solid a consumer asked for, through the stored bodies' cache, and how many faces it had.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static (int Faces, double Sum) Consume(GeometryPart part)
+    {
+        var s = part.Solid;
+        return (s.Faces.Length, s.Vertices.Sum(v => v.X + 2 * v.Y + 3 * v.Z));
+    }
+
+    /// <summary>
+    /// A mesh part's solid is made for the consumer that asks and let go once nobody holds it (docs/plan-performance.md, S1.2):
+    /// the stored bodies' cache keeps the part, not its solid; asked again, the same solid is made.
+    /// </summary>
+    [Fact]
+    public void A_mesh_parts_solid_is_let_go_once_nobody_holds_it_and_made_the_same_again()
+    {
+        const int n = 240;
+        var (v, t) = Fold(n);
+        var body = StoredBodies.Write([("Body", "#c9ced6", v, t)]);
+        var part = Assert.Single(StoredBodies.PartsOf(body));
+        Assert.NotNull(part.Mesh);
+        var first = Consume(part);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        Assert.False(part.HasSolid);
+        // The cache still has the part (the same object), and the solid it makes again is the same.
+        Assert.Same(part, Assert.Single(StoredBodies.PartsOf(body)));
+        Assert.Equal(first, Consume(part));
+        Assert.Equal(n * n * 2, first.Faces);
+        // A solid given (a cut) is the part's own, kept as before.
+        var given = part with { Solid = new Solid([new(0, 0, 0), new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)], [new Face([0, 2, 1], [], new(0, 0, -1)), new Face([0, 1, 3], [], new(0, -1, 0)), new Face([1, 2, 3], [], new Vec3(1, 1, 1).Normalized()), new Face([0, 3, 2], [], new(-1, 0, 0))]) };
+        GC.Collect();
+        Assert.True(given.HasSolid);
+    }
+
+    /// <summary>An element of a big stored body taken out (or built again) does not make its mesh part's solid on the way (S1.1).</summary>
+    [Fact]
+    public void Forgetting_a_mesh_part_does_not_make_its_solid()
+    {
+        var (v, t) = Dome(400, 145, 2); // 116,000 triangles
+        var f = new Fixture();
+        f.Session.Load([Body(v, t)], [], null);
+        f.Session.Snapshot();
+        var body = (JsonObject)f.Model.Get("m")!.Attrs[StoredBodies.Key]!;
+        var part = Assert.Single(StoredBodies.PartsOf(body));
+        Assert.NotNull(part.Mesh);
+        Assert.False(part.HasSolid);
+        f.Run("element.delete", new JsonObject { ["id"] = "m" });
+        Assert.Null(f.Model.Get("m"));
+        Assert.False(part.HasSolid);
     }
 
     [Fact]

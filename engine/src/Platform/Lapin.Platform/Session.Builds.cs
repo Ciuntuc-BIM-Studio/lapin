@@ -246,7 +246,7 @@ public sealed partial class Session
                 _liveBytes -= b.Bytes;
                 _built[id] = b with { Geometry = null, Item = null, Released = true, Bytes = 0 };
                 _releasedCount++;
-                foreach (var p in b.Geometry?.Parts ?? []) _planes.TryRemove(p.Solid, out _);
+                foreach (var p in b.Geometry?.Parts ?? []) if (p.HasSolid) _planes.TryRemove(p.Solid, out _);
             }
         }
     }

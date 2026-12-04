@@ -1381,7 +1381,8 @@ public sealed partial class Session
         if (!_built.Remove(id, out var old)) return;
         _liveBytes -= old.Bytes;
         if (old.Released) _releasedCount--;
-        foreach (var p in old.Geometry?.Parts ?? []) _planes.TryRemove(p.Solid, out _);
+        // Only a solid that is there can have seam planes: asking a mesh part for its solid here made it (millions of faces) to forget nothing.
+        foreach (var p in old.Geometry?.Parts ?? []) if (p.HasSolid) _planes.TryRemove(p.Solid, out _);
         foreach (var r in old.Reads)
             if (_readers.TryGetValue(r, out var set)) { set.Remove(id); if (set.Count == 0) _readers.Remove(r); }
     }

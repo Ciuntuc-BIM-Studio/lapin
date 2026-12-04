@@ -516,6 +516,13 @@ public sealed record GeometryPart
     IReadOnlyList<PartPiece>? _pieces;
     Solid? _solid;
     Func<Solid>? _make;
+    /// <summary>
+    /// A mesh part's solid once made (<see cref="Solid"/>), held only while someone holds it: a plan or an export of a body of
+    /// millions of triangles made it (a face per triangle, ~0.7 GB for 6.8 million) and the stored bodies' cache kept it for
+    /// good (docs/plan-performance.md, S1.2). The same object comes back while it is held, so what is keyed on it stays true;
+    /// made again, it is the same solid (<see cref="_make"/> reads the same triangles).
+    /// </summary>
+    WeakReference<Solid>? _made;
 
     public GeometryPart(string Name, string Color, Solid Solid, string? Material = null, string? Key = null, Solid? Unit = null, IReadOnlyList<PartInstance>? Instances = null)
     {
@@ -533,13 +540,19 @@ public sealed record GeometryPart
         get
         {
             if (_solid != null) return _solid;
-            lock (_make!) return _solid ??= _make();
+            lock (_make!)
+            {
+                if (_made != null && _made.TryGetTarget(out var made)) return made;
+                made = _make();
+                _made = new WeakReference<Solid>(made);
+                return made;
+            }
         }
-        init { _solid = value; _make = null; Mesh = null; _pieces = null; }
+        init { _solid = value; _make = null; _made = null; Mesh = null; _pieces = null; }
     }
 
-    /// <summary>Whether the solid is there (made, or given): a mesh part's is not until asked for.</summary>
-    public bool HasSolid => _solid != null;
+    /// <summary>Whether the solid is there (given, or made and still held): a mesh part's is not until asked for, nor once let go.</summary>
+    public bool HasSolid => _solid != null || (_made != null && _made.TryGetTarget(out _));
 
     /// <summary>The part's box: from its mesh, or its solid.</summary>
     public (Vec3 Min, Vec3 Max)? Bounds() => Mesh is { } m ? MeshShading.Bounds(m.Xyz) : Measure.Bounds(Solid);

@@ -457,6 +457,29 @@ public class EditingSpeedTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.NotNull(snapshot);
     }
 
+    /// <summary>
+    /// Letting a storey's builds go does not make the solid of a big stored body's mesh part on the way (docs/plan-performance.md, S1.1):
+    /// a reference of 116,000 triangles on the storey worked on least, released with it, its part still without a solid.
+    /// </summary>
+    [Fact]
+    public void Releasing_a_storey_does_not_make_its_mesh_parts_solids()
+    {
+        var f = new Fixture(Modules());
+        Generated(f, 4, 2, 1);
+        var low = Spatial.Storeys(f.Model).OrderBy(st => Json.Number(st.Attrs["elevation"]) ?? 0).First().Id;
+        var (v, t) = MeshPartTests.Dome(400, 145, 2); // 116,000 triangles: over the mesh threshold
+        var body = StoredBodies.Write([("Body", "#c9ced6", v, t)]);
+        var mesh = new Entity("mesh-ref", "IfcBuildingElementProxy", "Mesh", new JsonObject { [StoredBodies.Key] = body });
+        // First, so its storey is the one worked on longest ago once everything is built.
+        var s = NewSession(Squeezed);
+        s.Load([mesh, .. f.Model.Entities], [.. f.Model.Relations, new Relation("mesh-in", IfcClass.RelContainedInSpatialStructure, low, ["mesh-ref"])], null);
+        s.Snapshot();
+        Assert.True(s.ReleasedBuilds > 0, "nothing was let go");
+        var part = Assert.Single(StoredBodies.PartsOf((JsonObject)s.Model.Get("mesh-ref")!.Attrs[StoredBodies.Key]!));
+        Assert.NotNull(part.Mesh);
+        Assert.False(part.HasSolid);
+    }
+
     // ------------------------------------------------------------ the benchmark
 
     [Fact]
