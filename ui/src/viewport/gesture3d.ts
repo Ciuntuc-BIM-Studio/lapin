@@ -36,6 +36,8 @@ export function clickStep(g: PointGesture, pts: readonly Vec2[], p: Vec2, tol: n
       if (pts.length >= 3 && near(pts[0], p, tol)) return { pts: [], done: [...pts] };
       return { pts: [...pts, p], done: null };
     case 'polyline':
+      // Back on the first point (Measure's loop, forum topic 360): closed, the first point again the last.
+      if (g.closes && pts.length >= 3 && near(pts[0], p, tol)) return { pts: [], done: [...pts, pts[0]] };
       if (pts.length >= 2 && near(pts[pts.length - 1], p, tol)) return { pts: [], done: [...pts] };
       return { pts: [...pts, p], done: null };
   }

@@ -38,6 +38,10 @@ Every tool shows its letters in its tooltip; you can change them in **View → K
 
 **Measure** (<kbd>ME</kbd>, the second quick tool, or **MEASURE** or **DIST** on the command line) measures without drawing anything: click points in a plan, a section or an elevation, snapping as you go, and press <kbd>Enter</kbd>. While you click, the live input shows each leg's length and angle; at the end the notice gives the total length, each leg (for one leg, its Δx, Δy and angle) and, from three points on, the area they enclose. In the 3D view the points snap to the model's corners, edges and faces, and to a point cloud's points; when they are at different heights the notice gives the true length in space, with Δz. Its bar has two modes: **Distance** (the chain, its running total shown in the 3D view's chip) and **Area** (a closed outline: its area and perimeter in the plane that best fits its points, the plane's tilt from level said at the end).
 
+While you measure a distance, in a plan, a section, an elevation or the 3D view alike, each leg you have placed has its length written at its middle and the running total stands beside the cursor. The chain's first point is a snap: click back on it (from the fourth point on) and the chain closes there; the total then says the loop's area too ("Total 14.00 m · closed, area 12.00 m²"), while the pointer is on the first point and in the notice at the end.
+
+![Measure in a plan: each leg's length, and the loop's area back on its first point](shots/measure-plan-loop.webp)
+
 ## Snaps and helpers
 
 Lapin snaps to the ends, middles and intersections of what is drawn, and to the grid. <kbd>F3</kbd> turns snapping on or off, <kbd>F8</kbd> ortho and <kbd>F10</kbd> polar tracking. Their state shows at the bottom right of the view. Snaps take only what the view shows: an element its Visibility / Graphics hides (its category, a filter, a link, a phase) or that lies outside its view range draws nothing, so it offers no point to snap to, in plans, sections, elevations and 3D. With the modelling lines shown instead of the drawing (the pen button at the top of the plan), every line on the screen snaps.

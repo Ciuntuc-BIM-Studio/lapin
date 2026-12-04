@@ -50,6 +50,8 @@ import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import { clearLiveRise, inModel, setLiveRise, viewFrameAt } from './viewFrame';
 import { markIds, markOwner, markSelected } from './planPick';
+import { legLabels } from '../modules/core/measure';
+import { lengthText } from '../engine/unitsStore';
 import { cycledId, cycleOpen, clearCycle, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
 import { markPaths } from './markPaths';
 import { holdRefresh } from './tabHold';
@@ -257,6 +259,8 @@ export function DrawingView() {
       }
       case 'polyline': {
         const last = pts[pts.length - 1];
+        // Back on the first point (Measure's loop, forum topic 360): the chain closes, its first point again the last.
+        if (g.closes && pts.length >= 3 && Math.hypot(pts[0].x - p.x, pts[0].y - p.y) < 8 / v.scale) { void complete([...pts, pts[0]]); break; }
         if (last && pts.length >= 2 && Math.hypot(last.x - p.x, last.y - p.y) < 8 / v.scale) void complete(pts); else setPts([...pts, p]);
         break;
       }
@@ -568,7 +572,21 @@ export function DrawingView() {
           const d = tool?.gesture?.kind === 'rectangle' && chain.length === 2
             ? `M${chain[0].x} ${chain[0].y}H${chain[1].x}V${chain[1].y}H${chain[0].x}Z`
             : chain.map((q, i) => `${i ? 'L' : 'M'}${q.x} ${q.y}`).join('') + (closed && chain.length > 2 ? 'Z' : '');
-          return <path className="plan-preview" d={d} fill="none" stroke="currentColor" strokeDasharray="5 4" opacity={0.7} />;
+          // Measure (forum topic 360): each placed leg's length at its middle, the running total by the cursor.
+          const legs = tool?.legLabels && pts.length >= 2 ? legLabels(pts.map((q) => ({ x: q.x, y: q.y, z: 0 }))) : [];
+          const info = tool?.legLabels && tool.liveInfo ? tool.liveInfo([...pts, ...(cur ? [cur] : [])].map((q) => ({ x: q.x, y: q.y, z: 0 }))) : null;
+          const c = chain[chain.length - 1];
+          return (
+            <>
+              <path className="plan-preview" d={d} fill="none" stroke="currentColor" strokeDasharray="5 4" opacity={0.7} />
+              {(legs.length > 0 || info) && (
+                <g className="plan-preview" data-testid="measure-preview">
+                  {legs.map((l, i) => { const m = toScreen(l.at); return <text key={i} x={m.x + 6} y={m.y - 6} data-testid="measure-leg">{lengthText(l.length)}</text>; })}
+                  {info && c && <text x={c.x + 14} y={c.y + 30} data-testid="measure-total">{info}</text>}
+                </g>
+              )}
+            </>
+          );
         })()}
         {box && <SelectRegion d={box} />}
         {editor.render}

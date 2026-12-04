@@ -25,6 +25,11 @@ import { chipText, cutZ, settingOf } from './storeys3d';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { setTool, useUi } from '../app/store';
+import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type CycleSource } from './pickCycle';
+import { holdRefresh } from './tabHold';
+import { isDragOwner } from '../app/autohold';
+import { useLive } from './liveInput';
+import { useCad } from './cad/session';
 import { currentViewTheme, useViewTheme } from '../app/viewTheme';
 import { useDisplay } from '../app/display';
 import { usePaneField } from '../app/pane';
@@ -490,6 +495,9 @@ interface FaceDto { role?: string; label?: string; normal: number[]; outline: nu
 
 /** Whether a face or pick tool takes an element of this class ('*': any). */
 const takesType = (types: string[], type: string) => types.includes('*') || types.includes(type);
+/** Tab's cycle in the 3D view: its key, and how far (px) the pointer may drift and stay on it. */
+const CYCLE_3D = '3d-cycle';
+const CYCLE_3D_TOL = 4;
 
 /** Where a ray hit: the point, and the hit triangle's normal in the world (an instance's turned by its matrix first). */
 function faceHit(hit: THREE.Intersection): FaceHit {
@@ -1651,7 +1659,65 @@ export function Viewport3D() {
     };
     /** The element a hit is on: its own mesh's, or the instance's. */
     const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) : undefined);
+    /** Every element the ray meets, nearest first, each once (with its nearest hit): what Tab cycles through (in-app report #223). */
+    const hitsAt = (): THREE.Intersection[] => {
+      const first = pickAt();
+      if (!first) return [];
+      const meshes: THREE.Object3D[] = [];
+      for (const { object } of live.values()) if (object.visible) meshes.push(object);
+      meshes.push(...layer.pickables());
+      const planes = renderer.clippingPlanes ?? [];
+      const seen = new Set<string>();
+      const out: THREE.Intersection[] = [];
+      for (const h of ray.intersectObjects(meshes, true)) {
+        const id = nodeOfHit(h);
+        if (!id || seen.has(id) || !seenHit(h, planes)) continue;
+        seen.add(id);
+        out.push(h);
+      }
+      return out;
+    };
     let down: { x: number; y: number } | null = null;
+    /** The pointer over the canvas (client pixels), for Tab's cycle. */
+    let pointer: { x: number; y: number } | null = null;
+    const rayAt = (x: number, y: number) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
+    };
+    // Tab over several elements under the pointer (in-app report #223, decision 1086, as in a plan: pickCycle.ts): the next one
+    // is lit, a click takes it. Not while a drag is on (Tab is autohold there), nor while a tool waits for a point or a face.
+    const cycleSrc: CycleSource = {
+      key: CYCLE_3D,
+      at: () => pointer,
+      ids: (at) => {
+        const g = findTool(useUi.getState().tool)?.gesture;
+        if (faceTypes.current || isDragOwner(useLive.getState().owner) || useAxisDrag.getState().spec) return [];
+        if (!cycleOpen(g?.kind, useCad.getState().step?.want, !!down)) return [];
+        rayAt(at.x, at.y);
+        const types = g && 'types' in g ? g.types : undefined;
+        const nodes = useSession.getState().nodes;
+        const ids = hitsAt().map((h) => nodeOfHit(h)!);
+        return types ? ids.filter((id) => { const n = nodes.get(id); return !!n && takesType(types, n.type); }) : ids;
+      },
+      tol: () => CYCLE_3D_TOL,
+      take: () => { if (pointer) clickAt(pointer.x, pointer.y, { shift: false, ctrl: false, alt: false }); },
+    };
+    /** A click at a point of the canvas: what is under it (Tab's lit candidate, if any), handed to the view's click. */
+    const clickAt = (x: number, y: number, mods: Mods) => {
+      rayAt(x, y);
+      let hit = pickAt();
+      const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
+      if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
+      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -elevationRef.current);
+      const g = ray.ray.intersectPlane(plane, new THREE.Vector3());
+      clickRef.current({
+        nodeId: nodeOfHit(hit) ?? null,
+        ground: g ? { x: Math.round(g.x * 20) / 20, y: Math.round(g.y * 20) / 20 } : null,
+        mods,
+        face: hit ? faceHit(hit) : undefined,
+        part: partOfHit(hit),
+      });
+    };
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
     const onUp = (e: PointerEvent) => {
       const start = down;
@@ -1669,15 +1735,7 @@ export function Viewport3D() {
         if (d != null && d > 0) setRenderSettings({ dof: true, focus: Math.round(d * 100) / 100 });
         return;
       }
-      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -elevationRef.current);
-      const g = ray.ray.intersectPlane(plane, new THREE.Vector3());
-      clickRef.current({
-        nodeId: nodeOfHit(hit) ?? null,
-        ground: g ? { x: Math.round(g.x * 20) / 20, y: Math.round(g.y * 20) / 20 } : null,
-        mods: modsOf(e),
-        face: hit ? faceHit(hit) : undefined,
-        part: partOfHit(hit),
-      });
+      clickAt(e.clientX, e.clientY, modsOf(e));
     };
     /** The key of the element's part a hit is on (meshOf puts each keyed part in a group of its own). */
     const partOfHit = (h: THREE.Intersection | undefined): string | undefined => {
@@ -1702,6 +1760,10 @@ export function Viewport3D() {
     let lastHover = 0;
     const onMove = (e: PointerEvent) => {
       const types = faceTypes.current;
+      pointer = { x: e.clientX, y: e.clientY };
+      setCycleSource(cycleSrc);
+      { const c = usePickCycle.getState().cycle; if (c && !cycledId(c, CYCLE_3D, pointer, CYCLE_3D_TOL)) clearCycle(); }
+      holdRefresh();
       if (down) { setHoverEl(null); return; }
       if (hoverFrame) return;
       const at = { x: e.clientX, y: e.clientY };
@@ -1753,7 +1815,7 @@ export function Viewport3D() {
       });
     };
     renderer.domElement.addEventListener('pointermove', onMove);
-    const onLeave = () => setHoverEl(null);
+    const onLeave = () => { setHoverEl(null); pointer = null; setCycleSource(null, CYCLE_3D); };
     renderer.domElement.addEventListener('pointerleave', onLeave);
     // A double click on a reference plane opens its view; on a group's member, the group for editing (docs/groups.md).
     const onDouble = (e: MouseEvent) => {
@@ -2261,6 +2323,7 @@ export function Viewport3D() {
       unstyle();
       renderer.domElement.removeEventListener('pointermove', onMove);
       renderer.domElement.removeEventListener('pointerleave', onLeave);
+      setCycleSource(null, CYCLE_3D);
       cancelAnimationFrame(hoverFrame);
       faceAsk = -1;
       clearFace.current = () => undefined;
@@ -2560,9 +2623,12 @@ export function Viewport3D() {
   }, [hovered, render, selected]);
 
   // Preselection: the element under the cursor lit in the user's preselection colour (an instanced one is not lit, as above).
+  // Tab's lit candidate (in-app report #223) takes the preselection's place, even with preselection off.
+  const cycle3d = usePickCycle((c) => (c.cycle?.key === CYCLE_3D ? c.cycle.ids[c.cycle.index] ?? null : null));
   useEffect(() => {
     if (!preselect && hover3dRef.current) { hover3dRef.current = null; setHover3d(null); }
-    const ids = hover3d && preselect ? [...shownSelection([hover3d])].filter((id) => !shownSelection(selected).has(id)) : [];
+    const pre = cycle3d ?? (preselect ? hover3d : null);
+    const ids = pre ? [...shownSelection([pre])].filter((id) => !shownSelection(selected).has(id)) : [];
     const objects = ids.map((id) => items.current.get(id)?.object).filter((o) => !!o) as THREE.Object3D[];
     if (!objects.length) return;
     for (const o of objects) highlight(o, true, preselectionColour(), 0.3);
@@ -2572,7 +2638,7 @@ export function Viewport3D() {
       for (const id of ids) { const o = items.current.get(id)?.object; if (o) highlight(o, now.has(id)); }
       invalidate.current();
     };
-  }, [hover3d, preselect, preColour, selColour, render, selected, looks, visualStyle]);
+  }, [hover3d, cycle3d, preselect, preColour, selColour, render, selected, looks, visualStyle]);
 
   // A walk asked for (a plan's right-click on a room), or ended; the model changed or shown otherwise under a walker.
   useEffect(() => { if (walkStart) walkApi.current.start(walkStart); else walkApi.current.stop(); }, [walkStart]);

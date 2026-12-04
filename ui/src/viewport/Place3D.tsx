@@ -34,6 +34,7 @@ import { useMove3d } from './moveIn3d';
 import { playSound } from '../app/sounds';
 import { usePrefs } from '../app/prefs';
 import { PrecisionPill } from './PrecisionPill';
+import { legLabels } from '../modules/core/measure';
 
 const HINT: Record<PointGesture['kind'], string> = {
   point: 'Click a point: on the level, or a corner or an edge of the model',
@@ -78,11 +79,17 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const cursor2 = (s: Snapped3 | null): Vec2 | null => (s ? { x: s.point.x, y: s.point.y } : null);
   const placeAt = (p: Vec2, typed?: number, hit?: Snapped3 | null) => {
     if (!g || !tool) return;
-    const step = clickStep(g, state.current.pts, constrained(g, state.current.pts, p), 8 / pxPerM());
+    // In space a click straight above the first point (a facade's corner) does not close the chain: only the point itself does.
+    const tol = 8 / pxPerM();
+    const hz = hit && hit.kind !== 'On level' ? hit.point.z : level();
+    const gg = g.kind === 'polyline' && g.closes && tool.inSpace && Math.abs(hz - (zs.current[0] ?? level())) > tol ? { ...g, closes: false } : g;
+    const step = clickStep(gg, state.current.pts, constrained(g, state.current.pts, p), tol);
     setPts(step.pts);
     // The height of the point clicked (a snap off the level), kept for a tool that measures in space.
     const prev = state.current.pts.length;
-    const z = hit && hit.kind !== 'On level' ? hit.point.z : level();
+    // A chain closed back on its first point (Measure's loop) ends at that point's height.
+    const closing = !!step.done && g.kind === 'polyline' && step.done.length === prev + 1 && prev >= 3 && step.done[prev] === state.current.pts[0];
+    const z = closing ? zs.current[0] ?? level() : hit && hit.kind !== 'On level' ? hit.point.z : level();
     const heights = step.done ? (step.done.length > prev ? [...zs.current.slice(0, prev), z] : zs.current.slice(0, step.done.length)) : undefined;
     zs.current = step.done ? (step.pts.length === 1 ? [z] : []) : step.pts.length > prev ? [...zs.current.slice(0, prev), z] : zs.current.slice(0, step.pts.length);
     setText('');
@@ -221,6 +228,10 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const markClass = at?.kind === 'Endpoint' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
   const storey = activeStorey();
   // What the tool measures so far, the cursor's point counted (Measure's running total, its area).
+  // Each placed leg's length at its middle (Measure, forum topic 360).
+  const legs = tool.legLabels && pts.length >= 2
+    ? legLabels(pts.map((p, i) => ({ x: p.x, y: p.y, z: heightAt(i) }))).map((l) => ({ length: l.length, s: project(l.at) }))
+    : [];
   const info = tool.liveInfo ? tool.liveInfo([...pts.map((p, i) => ({ x: p.x, y: p.y, z: heightAt(i) })), ...(aim ? [{ x: aim.x, y: aim.y, z: heightAt(pts.length) }] : [])]) : null;
 
   return (
@@ -233,6 +244,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
         {pts.map((p, i) => { const s = project(w(p, space ? i : -1)); return s && <circle key={i} cx={s.x} cy={s.y} r={3.5} className="axis-origin" />; })}
         {cur && foot && <line x1={cur.x} y1={cur.y} x2={foot.x} y2={foot.y} className="sketch-guide blue" strokeDasharray="3 3" />}
         {cur && <circle cx={cur.x} cy={cur.y} r={at && at.kind !== 'On face' && at.kind !== 'On level' ? 5 : 3} className={markClass} />}
+        {legs.map((l, i) => l.s && <text key={`leg-${i}`} x={l.s.x + 6} y={l.s.y - 6} className="measure-leg" data-place3d="leg">{formatLength(l.length)}</text>)}
       </svg>
       {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{at.kind}</div>}
       {cur && pts.length > 0 && (

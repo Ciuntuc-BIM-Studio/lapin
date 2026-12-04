@@ -39,6 +39,8 @@ import { LiveBar, LiveBox } from './LiveBox';
 import { liveBegin, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
 import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
+import { legLabels } from '../modules/core/measure';
+import { baseMoved, clearRefDirection, pickRefEdge, REF_COMMANDS, shapeSegments, takesRefDirection, useRefDirection } from './refDirection';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
 import { markPaths } from './markPaths';
 import { holdRefresh } from './tabHold';
@@ -403,6 +405,8 @@ export function PlanView() {
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
+  const chainKind = tool?.gesture?.kind;
+  const chainStart = (chainKind === 'polyline' || chainKind === 'polygon') && pts.length >= 2 ? pts[0] : null;
   // The modelling lines as shapes to snap to (the drawing's own lines come from the canvas).
   const extra = useMemo(() => {
     const o: Shape[] = [];
@@ -412,9 +416,11 @@ export function PlanView() {
       for (let i = 0; i + 1 < ps.length + (it.closed ? 1 : 0); i++) o.push({ type: 'line', a: ps[i], b: ps[(i + 1) % ps.length] });
     }
     for (const q of [...snapPoints, ...markSnaps, ...toolSnaps]) o.push({ type: 'line', a: q, b: q });
+    // A chain's or an outline's first point, to come back to and close it (forum topic 360).
+    if (chainStart) o.push({ type: 'line', a: chainStart, b: chainStart });
     if (underDrawing) o.push(...snapShapes(underDrawing).shapes);
     return o;
-  }, [snapItems, snapPoints, markSnaps, toolSnaps, underDrawing]);
+  }, [snapItems, snapPoints, markSnaps, toolSnaps, underDrawing, chainStart]);
   const planViewOf = storey ? ownPlan ?? `plan:${storey.id}` : null;
   // The plan's scale: its view's (shown with modelling lines too, when no drawing is asked for), else its drawing's.
   const shownScale = Number((ownPlan ? nodes.get(ownPlan)?.props.scale : undefined) ?? drawing?.scale ?? 100);
@@ -445,14 +451,20 @@ export function PlanView() {
    */
   const alongGrid = (host: NodeDto, at: Vec2): Vec2 => { const arc = arcOf(host.props); return arc ? placeAlong(arc, at, gridSnapStep(view.scale), useCad.getState().aim) : at; };
 
+  // Parallel or Perpendicular to a picked edge (forum topic 358): the segment from the last point held to it.
+  const refLock = useRefDirection((st) => st.lock);
+  const refArming = useRefDirection((st) => st.arming);
+  const cadCommand = useCad((st) => st.command);
+  const refServed = takesRefDirection(tool?.gesture?.kind) || (!!cadCommand && REF_COMMANDS.includes(cadCommand));
   const snapAt = useCallback((clientX: number, clientY: number, from?: Vec2, along?: { from: Vec2; dir: Vec2; locked: boolean }): Aimed => {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
-    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along });
+    const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;
+    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held });
     useCad.setState({ cursor: a.point, aim: a });
     liveCursor(a.point);
     return a;
-  }, [toWorld, view.scale, aim, ortho]);
+  }, [toWorld, view.scale, aim, ortho, refLock]);
 
   /** A tool's own rule for its next point (a pipe's material), over the snap. */
   const constrained = (a: Aimed): Aimed => {
@@ -585,6 +597,12 @@ export function PlanView() {
     const taken = liveTaken(p0);
     const p = taken?.point ?? p0;
     const typed = typed0 ?? taken?.typed;
+    // Parallel or Perpendicular armed (forum topic 358): this click picks the reference edge, it places no point.
+    if (useRefDirection.getState().arming && refServed) {
+      const own = pts.slice(1).map((b, i) => ({ a: pts[i], b }));
+      pickRefEdge(raw, [...own, ...shapeSegments([...snapShapes(drawing, extra).shapes, ...snapWallAxes])], 10 / view.scale);
+      return;
+    }
     // A drafting command takes the click: a snapped point, or what lies under the cursor.
     const step = useCad.getState().step;
     if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : p, undefined, step.snap ? p : undefined); acquire(p); return; }
@@ -714,18 +732,35 @@ export function PlanView() {
         const last = pts[pts.length - 1];
         // With `arcs` (and the bar's Arcs on): each edge after the first goes on tangent from the one before.
         const arcsOn = !!g.arcs && useOutlineShape.getState().arcs;
+        // Back on the first point (Measure's loop, forum topic 360): the chain closes, its first point again the last.
+        if (g.closes && pts.length >= 3 && Math.hypot(pts[0].x - p.x, pts[0].y - p.y) < 8 / view.scale) {
+          void complete([...pts, pts[0]], undefined, undefined, undefined, g.arcs ? [...polylineArcs(), arcsOn ? nextRise(pts[0]) : 0] : undefined);
+          break;
+        }
         if (last && pts.length >= 2 && Math.hypot(last.x - p.x, last.y - p.y) < 8 / view.scale) void complete(pts, undefined, undefined, undefined, g.arcs ? polylineArcs() : undefined);
         else { if (g.arcs && pts.length) rises.current = [...rises.current.slice(0, pts.length - 1), arcsOn ? nextRise(p) : 0]; setPts([...pts, p]); }
         break;
       }
     }
-  }, [tool, pts, pick, complete, view.scale, acquire]);
+  }, [tool, pts, pick, complete, view.scale, acquire, drawing, extra, snapWallAxes, refServed]);
+
+  // The Parallel / Perpendicular lock is one segment's (forum topic 358): it lets go once a point is placed from it, the gesture
+  // ends, or the tool or command that took it is gone.
+  const refBase = pts[pts.length - 1] ?? cadStep?.base ?? null;
+  const refBaseWas = useRef<Vec2 | null>(null);
+  useEffect(() => {
+    if (refLock && baseMoved(refBaseWas.current, refBase)) clearRefDirection();
+    refBaseWas.current = refBase;
+  }, [refBase?.x, refBase?.y, refLock]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!refServed && (refArming || refLock)) clearRefDirection(); }, [refServed, refArming, refLock]);
 
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input, select, textarea')) return;
       if (e.key === 'Shift') setOrtho(true);
+      // Esc with Parallel or Perpendicular armed or held: that goes first.
+      if (e.key === 'Escape') { const r = useRefDirection.getState(); if (r.arming || r.lock) { clearRefDirection(); e.stopImmediatePropagation(); return; } }
       // Esc while the selection is dragged by its body: nothing moves.
       if (e.key === 'Escape' && carrying()) { drag.current = null; carryEnd(); return; }
       // What the key router took (a typed length committed or cleared, the command line) or a CAD step's: not the gesture's.
@@ -1303,10 +1338,16 @@ export function PlanView() {
     }
     if ((g === 'polyline' || g === 'polygon') && pts.length > 0) {
       const all = [...pts, cur].map(toScreen);
+      // Measure (forum topic 360): each placed leg's length at its middle, the running total (and a closed loop's area) by the cursor.
+      const legs = tool.legLabels && pts.length >= 2 ? legLabels(pts.map((p) => ({ x: p.x, y: p.y, z: 0 }))) : [];
+      const info = tool.legLabels && tool.liveInfo ? tool.liveInfo([...pts, cur].map((p) => ({ x: p.x, y: p.y, z: 0 }))) : null;
+      const c = all[all.length - 1];
       return (
-        <g className="plan-preview">
+        <g className="plan-preview" data-testid={tool.legLabels ? 'measure-preview' : undefined}>
           <polyline points={all.map((p) => `${p.x},${p.y}`).join(' ')} />
           {g === 'polygon' && pts.length >= 2 && <line className="closing" x1={all[all.length - 1].x} y1={all[all.length - 1].y} x2={all[0].x} y2={all[0].y} />}
+          {legs.map((l, i) => { const m = toScreen(l.at); return <text key={i} x={m.x + 6} y={m.y - 6} data-testid="measure-leg">{lengthText(l.length)}</text>; })}
+          {info && <text x={c.x + 14} y={c.y + 30} data-testid="measure-total">{info}</text>}
         </g>
       );
     }
@@ -1512,6 +1553,17 @@ export function PlanView() {
           );
         })}
         {preview}
+        {refLock && refServed && (() => {
+          // The edge the segment is held to (forum topic 358), and its mark: ∥ or ⊥.
+          const a = toScreen(refLock.a), b = toScreen(refLock.b);
+          return (
+            <g className="plan-ref-edge" data-testid="ref-edge" data-kind={refLock.kind}>
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+              <text x={(a.x + b.x) / 2 + 6} y={(a.y + b.y) / 2 - 6}>{refLock.kind === 'parallel' ? '∥' : '⊥'}</text>
+            </g>
+          );
+        })()}
+        {refArming && refServed && hover && <text className="plan-ref-hint" x={toScreen(hover.point).x + 14} y={toScreen(hover.point).y - 14} data-testid="ref-arming">{refArming === 'parallel' ? '∥ ?' : '⊥ ?'}</text>}
         {refPt && pts.length > 0 && <DatumMark at={toScreen(refPt)} />}
         <Crosshair at={marker ?? (hover ? toScreen(hover.point) : null)} width={size.w} height={size.h} />
         {marker && hover && !hover.mode && (hover.kind === 'point' && !hover.guides.length

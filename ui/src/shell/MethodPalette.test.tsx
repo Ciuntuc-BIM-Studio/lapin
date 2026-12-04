@@ -102,6 +102,13 @@ describe('the drawing methods palette (forum topic 352, decision 1021)', () => {
     expect(html).toContain('role="toolbar"');
   });
 
+  it('offers Parallel and Perpendicular to a tool that draws straight segments (forum topic 358)', () => {
+    const html = renderToStaticMarkup(<Palette methods={chainMethods('test.render')} refs />);
+    expect(html).toContain('data-method="ref-parallel"');
+    expect(html).toContain('data-method="ref-perpendicular"');
+    expect(renderToStaticMarkup(<Palette methods={chainMethods('test.render')} />)).not.toContain('ref-parallel');
+  });
+
   it('folds to one icon, the method on', () => {
     const html = renderToStaticMarkup(<Palette methods={PLAIN_OUTLINE_METHODS} look={{ folded: true, follow: false }} />);
     expect(html).not.toContain('data-method=');

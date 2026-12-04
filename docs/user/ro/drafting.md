@@ -38,6 +38,10 @@ Fiecare unealtă își arată literele când ții mouse-ul peste ea; le poți sc
 
 **Măsoară** (<kbd>ME</kbd>, a doua unealtă rapidă, sau **MEASURE** ori **DIST** în linia de comandă) măsoară fără să deseneze ceva: dai clic pe puncte într-un plan, o secțiune sau o fațadă, cu snap, și apeși <kbd>Enter</kbd>. Cât dai clic, câmpul de introducere arată lungimea și unghiul fiecărui segment; la sfârșit, mesajul dă lungimea totală, fiecare segment (la unul singur, Δx, Δy și unghiul) și, de la trei puncte, aria pe care o închid. În vederea 3D punctele se prind de colțurile, muchiile și fețele modelului și de punctele unui nor de puncte; când sunt la înălțimi diferite, mesajul dă lungimea adevărată în spațiu, cu Δz. Bara lui are două moduri: **Distanță** (lanțul, cu totalul pe parcurs arătat în eticheta din vederea 3D) și **Arie** (un contur închis: aria și perimetrul lui în planul care se potrivește cel mai bine punctelor, înclinarea planului spusă la sfârșit).
 
+Cât măsori o distanță, la fel într-un plan, o secțiune, o fațadă sau vederea 3D, fiecare segment pus are lungimea scrisă la mijlocul lui, iar totalul de până atunci stă lângă cursor. Primul punct al lanțului e un punct de snap: dă clic din nou pe el (de la al patrulea punct) și lanțul se închide acolo; totalul spune atunci și aria buclei („Total 14,00 m · închis, arie 12,00 m²”), cât cursorul e pe primul punct și în mesajul de la sfârșit.
+
+![Măsoară într-un plan: lungimea fiecărui segment și aria buclei înapoi pe primul punct](shots/measure-plan-loop.webp)
+
 ## Snap și ajutoare
 
 Lapin se prinde de capetele, mijloacele și intersecțiile a ce e desenat, și de grilă. <kbd>F3</kbd> pornește sau oprește snap-ul, <kbd>F8</kbd> ortho și <kbd>F10</kbd> urmărirea polară. Starea lor se vede în dreapta jos a vederii. Snap-ul ia doar ce arată vederea: un element pe care Vizibilitate / Grafică îl ascunde (categoria lui, un filtru, o legătură, o fază) sau care e în afara intervalului vederii nu desenează nimic, deci nu oferă niciun punct de prins, în planuri, secțiuni, fațade și 3D. Cu liniile de modelare arătate în locul desenului (butonul cu peniță din capul planului), se prinde orice linie de pe ecran.

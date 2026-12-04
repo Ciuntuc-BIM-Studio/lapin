@@ -29,6 +29,7 @@ import { COMMANDS, TOOL_WORDS, findCommand, setAliasHook, setCommandFallback, st
 import { zoomHost } from '../viewport/zoom';
 import { takeHotRemove } from '../viewport/grips';
 import { pickCycleTab } from '../viewport/pickCycle';
+import { armRefDirection } from '../viewport/refDirection';
 import { takeSheetDelete } from '../viewport/sheetDelete';
 import { carrying } from '../viewport/moveTrace';
 import { NUDGES } from './nudge';
@@ -139,6 +140,9 @@ function appCommands(): CommandDef[] {
     { id: 'app.anchorNext', label: 'Insertion anchor: next', category: draw, defaults: ['F4'], run: () => stepToolAnchor(1) },
     { id: 'app.anchorPrev', label: 'Insertion anchor: previous', category: draw, defaults: ['Shift+F4'], run: () => stepToolAnchor(-1) },
     { id: 'app.datum', label: 'Temporary reference point at the cursor (again: drop it)', category: draw, defaults: ['F6'], run: () => { if (!datumHere()) notify('Start a drawing or placing tool, point at a spot, then press this key: the next point is measured from it.'); } },
+    // Parallel or Perpendicular to an edge picked next (forum topic 358, decision 1085): one segment held to it.
+    { id: 'app.refParallel', label: 'Parallel to an edge (the next segment)', category: draw, defaults: ['Alt+P'], run: () => armRefDirection('parallel') },
+    { id: 'app.refPerpendicular', label: 'Perpendicular to an edge (the next segment)', category: draw, defaults: ['Alt+Shift+P'], run: () => armRefDirection('perpendicular') },
     { id: 'app.polar', label: 'Polar tracking', category: draw, defaults: ['F10'], run: () => useCad.setState((s) => ({ polar: !s.polar })) },
     { id: 'app.dynamicInput', label: 'Dynamic input', category: draw, defaults: ['F12'], run: toggleDynamicInput },
     { id: 'app.zoomIn', label: 'Zoom in', category: views, defaults: ['Plus', '='], same: 'ZI', run: zoom((h) => h.zoomBy(1.25)) },

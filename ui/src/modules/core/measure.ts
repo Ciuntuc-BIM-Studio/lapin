@@ -5,6 +5,9 @@
  * said at the end; **Area**, a closed outline, its area and perimeter in the plane that best fits its points (a facade's
  * patch on a scan, a roof's slope), said live and at the end. In the 3D view its points stay where they were snapped (a
  * point cloud's points, a splat's centre). It draws nothing that stays.
+ *
+ * Forum topic 360 (decision 1084): in a plan as in 3D each placed leg's length is written at its middle and the running total
+ * beside the cursor; the chain's start is a snap, and a click back on it closes the chain, which then says its area too.
  */
 
 import { createElement } from 'react';
@@ -57,6 +60,21 @@ export function outlineArea(points: readonly V3[]): { area: number; perimeter: n
   return { area: points.length >= 3 ? n / 2 : 0, perimeter: points.length === 2 ? perimeter / 2 : perimeter, tilt };
 }
 
+/** Whether a chain came back to its first point (a loop closed), from three legs on. */
+export function closedChain(points: readonly { x: number; y: number; z?: number }[], tol = 1e-6): boolean {
+  if (points.length < 4) return false;
+  const a = points[0], b = points[points.length - 1];
+  return Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0)) <= tol;
+}
+
+/** Each leg's length and its middle, for the labels a view writes along a measured chain. */
+export function legLabels(points: readonly V3[]): { at: V3; length: number }[] {
+  return points.slice(1).map((q, i) => {
+    const p = points[i];
+    return { at: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2 }, length: Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) };
+  });
+}
+
 export type MeasureMode = 'distance' | 'area';
 const useMeasureMode = create<{ mode: MeasureMode }>(() => ({ mode: 'distance' }));
 export const measureMode = (): MeasureMode => useMeasureMode.getState().mode;
@@ -75,7 +93,7 @@ function ModeOption() {
   }, createElement('option', { value: 'distance' }, 'Distance'), createElement('option', { value: 'area' }, 'Area'));
 }
 
-const DISTANCE: Gesture = { kind: 'polyline' };
+const DISTANCE: Gesture = { kind: 'polyline', closes: true };
 const AREA: Gesture = { kind: 'polygon' };
 
 /** What the chip says while the points are picked: the running total, or the outline's area and perimeter. */
@@ -87,7 +105,8 @@ export function measureInfo(points: readonly V3[], mode: MeasureMode): string | 
   }
   let total = 0;
   for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y, points[i].z - points[i - 1].z);
-  return `Total ${lengthText(total)}`;
+  // Back on the first point: the loop's area (in the plane that best fits it) said with the total.
+  return closedChain(points) ? `Total ${lengthText(total)} · closed, area ${outlineArea(points.slice(0, -1)).area.toFixed(2)} m²` : `Total ${lengthText(total)}`;
 }
 
 export const measure: ToolDef = {
@@ -96,6 +115,7 @@ export const measure: ToolDef = {
   mode: () => measureMode(),
   options: ModeOption,
   inSpace: true,
+  legLabels: true,
   liveInfo: (points) => measureInfo(points, measureMode()),
   complete: ({ points, heights }) => {
     const inSpace = !!heights && heights.length === points.length;
@@ -108,6 +128,7 @@ export const measure: ToolDef = {
       return;
     }
     if (points.length < 2) return;
+    const closed = closedChain(points.map((p, i) => ({ x: p.x, y: p.y, z: inSpace ? heights![i] : 0 })));
     // Clicked in the 3D view on points at different heights: the distance in space.
     if (inSpace && heights!.some((h) => Math.abs(h - heights![0]) > 1e-3)) {
       const m = measured3d(points, heights!);
@@ -117,6 +138,7 @@ export const measure: ToolDef = {
         const [a, b] = points;
         parts.push(`Δx ${lengthText(Math.abs(b.x - a.x))}`, `Δy ${lengthText(Math.abs(b.y - a.y))}`, `Δz ${lengthText(Math.abs(m.rise))}`);
       }
+      if (closed) parts.push(`closed, area ${outlineArea(points.slice(0, -1).map((p, i) => ({ x: p.x, y: p.y, z: heights![i] }))).area.toFixed(2)} m²`);
       notify(parts.join(' · '));
       return;
     }
@@ -127,7 +149,7 @@ export const measure: ToolDef = {
       const [a, b] = points;
       parts.push(`Δx ${lengthText(Math.abs(b.x - a.x))}`, `Δy ${lengthText(Math.abs(b.y - a.y))}`, `angle ${(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1)}°`);
     }
-    if (area != null && area > 1e-9) parts.push(`area ${area.toFixed(2)} m²`);
+    if (area != null && area > 1e-9) parts.push(closed ? `closed, area ${area.toFixed(2)} m²` : `area ${area.toFixed(2)} m²`);
     notify(parts.join(' · '));
   },
 };

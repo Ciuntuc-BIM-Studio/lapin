@@ -47,7 +47,9 @@ export type Gesture =
   /** `constrain`: where the next point may go, given the points placed (a pipe of copper turns only by 45°): the aimed point moved onto what is allowed. */
   | { kind: 'polyline'; constrain?: (placed: Vec2[], aimed: Vec2) => Vec2;
     /** In a plan, the edges may be arcs (the bar's Arcs, Space: viewport/outlineShape), each going on tangent from the edge before; the tool gets their rises as `arcs`, one per edge (n − 1). */
-    arcs?: boolean }
+    arcs?: boolean;
+    /** A click back on the first point (from three points on) closes the chain: the tool gets the first point again as the last (Measure's loop, forum topic 360). */
+    closes?: boolean }
   | {
     kind: 'pick'; /** IFC classes it can be used on. */ types: string[];
     /** How near (screen px) the nearest of them is taken, so the cursor can stand beside it (a door's side of a thin wall); else under the cursor only. */
@@ -141,6 +143,8 @@ export interface ToolDef {
    */
   inSpace?: boolean;
   liveInfo?: (points: readonly { x: number; y: number; z: number }[]) => string | null;
+  /** A plan and the 3D view write each leg's length at its middle while the points are placed, the running `liveInfo` beside the cursor (Measure, forum topic 360). */
+  legLabels?: boolean;
   /** What the tool says beside the cursor while a segment is drawn, after its length and angle (an MEP run: its plane and elevation). */
   cursorInfo?: ComponentType;
   /** What the tool lets one choose while it is on (the line a wall is drawn on), shown in the command line's bar. */

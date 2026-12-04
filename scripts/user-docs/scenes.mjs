@@ -18888,6 +18888,119 @@ export const scenes = [
     },
   },
   {
+    // In-app report #223 (decision 1086): Tab over several elements in the 3D view, as in a plan: the wall in front, then what
+    // stands behind it along the pointer's line; a click takes the lit one.
+    id: 'tab-cycle-3d',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4, z: 1.2 }, azimuth: -Math.PI / 2, pitch: -0.1, distance: 22 }, false));
+      await t.wait(900);
+      // Through the south wall to the inner wall and the north wall behind it.
+      const at = await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: 5.5, y: 0, z: 1.2 }) ?? null);
+      t.expect(!!at, 'the south wall is on screen');
+      await page.mouse.move(at.x - 20, at.y + 10, { steps: 4 });
+      await page.mouse.move(at.x, at.y, { steps: 4 });
+      await t.wait(400);
+      const cycle = () => page.evaluate(async () => { const c = (await import('/src/viewport/pickCycle.ts')).usePickCycle.getState().cycle; return c ? { key: c.key, index: c.index, n: c.ids.length, id: c.ids[c.index] } : null; });
+      await page.keyboard.press('Tab');
+      await t.wait(400);
+      const lit = await cycle();
+      t.expect(lit && lit.key === '3d-cycle' && lit.n >= 2 && lit.index === 1, 'Tab in 3D lights the second element under the pointer');
+      await t.shot('tab-cycle-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.click(at.x, at.y);
+      await t.wait(500);
+      t.expect(await page.evaluate(async (id) => (await import('/src/app/store.ts')).useUi.getState().selected.includes(id), lit.id), 'a click selects the lit element');
+    },
+  },
+  {
+    // Forum topic 360 (decision 1084): Measure in a plan writes each leg's length and the running total, the chain's start is a
+    // snap, and a click back on it closes the loop and gives its area.
+    id: 'measure-plan-loop',
+    touches: ['core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: 'plan' });
+      await t.fit();
+      await page.evaluate(async () => (await import('/src/modules/core/measure.ts')).setMeasureMode('distance'));
+      await t.tool('measure');
+      for (const [x, y] of [[0, 0], [7, 0], [7, 8]]) {
+        const [px, py] = await t.planPoint(x, y);
+        await page.mouse.move(px, py, { steps: 6 });
+        await t.wait(250);
+        await page.mouse.click(px, py);
+        await t.wait(250);
+      }
+      const [qx, qy] = await t.planPoint(0, 8);
+      await page.mouse.move(qx, qy, { steps: 6 });
+      await page.mouse.click(qx, qy);
+      await t.wait(250);
+      // Back near the first point: the snap takes it, and the total says the loop's area.
+      const [sx, sy] = await t.planPoint(0, 0);
+      await page.mouse.move(sx + 4, sy - 3, { steps: 8 });
+      await t.wait(400);
+      t.expect(await page.locator('[data-testid=measure-leg]').count() === 3, 'each placed leg has its length written');
+      t.expect(/closed, area 56[.,]00 m²/.test(await page.locator('[data-testid=measure-total]').textContent()), 'back on the start the total says the loop\'s area');
+      await t.shot('measure-plan-loop', { clip: { x: 200, y: 120, width: 1200, height: 760 } });
+      await page.mouse.click(sx + 4, sy - 3);
+      await t.wait(500);
+      t.expect(/closed, area 56[.,]00 m²/.test(await page.locator('.notice-status').textContent()), 'the notice says the closed loop\'s area');
+      await t.keys('Escape');
+    },
+  },
+  {
+    // Forum topic 358 (decision 1085): Perpendicular from the drawing methods palette, the next wall segment held square to a
+    // picked edge (a sloping drafted line), its length typed.
+    id: 'ref-perpendicular',
+    touches: ['architecture', 'drafting', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ methodPalette: true, methodPaletteFollow: false, methodPaletteFolded: false, methodPalettePos: null }));
+      await t.ui({ view: 'plan' });
+      const storey = await t.storey();
+      await t.cmd('architecture.addWall', { storeyId: storey, x1: 0, y1: 0, x2: 6, y2: 3 });
+      await t.fit();
+      await t.keys('w', 'a');
+      await t.wait(300);
+      const [ax, ay] = await t.planPoint(2, 5);
+      await page.mouse.move(ax, ay, { steps: 4 });
+      await page.mouse.click(ax, ay);
+      await t.wait(250);
+      const palette = page.locator('[data-testid=method-palette]');
+      t.expect(await palette.locator('[data-method=ref-perpendicular]').count() === 1, 'the Wall tool\'s palette has Perpendicular');
+      await palette.locator('[data-method=ref-perpendicular]').click();
+      const [ex, ey] = await t.planPoint(4, 2);
+      await page.mouse.move(ex, ey, { steps: 6 });
+      await page.mouse.click(ex, ey);
+      await t.wait(300);
+      t.expect(await page.locator('[data-testid=ref-edge][data-kind=perpendicular]').count() === 1, 'the picked edge is drawn, marked ⊥');
+      const [cx, cy] = await t.planPoint(4, 2);
+      await page.mouse.move(cx, cy, { steps: 8 });
+      await t.wait(400);
+      await t.shot('ref-perpendicular', { clip: { x: 200, y: 120, width: 1200, height: 760 } });
+      await page.keyboard.type('3000');
+      await page.keyboard.press('Enter');
+      await t.wait(800);
+      const walls = await page.evaluate(async () => [...(await import('/src/engine/session.ts')).useSession.getState().nodes.values()].filter((n) => n.type === 'IfcWall').map((n) => n.props));
+      const w = walls.find((p) => Array.isArray(p.start) && Math.abs(p.start[0] - 2) < 1e-6 && Math.abs(p.start[1] - 5) < 1e-6);
+      t.expect(!!w, 'the new wall starts at the first point');
+      if (w) {
+        const dx = w.end[0] - w.start[0], dy = w.end[1] - w.start[1];
+        t.expect(Math.abs(dx * 6 + dy * 3) < 1e-3 && Math.abs(Math.hypot(dx, dy) - 3) < 1e-3, `the new wall is square to the picked one, 3 m long (${dx.toFixed(3)}, ${dy.toFixed(3)})`);
+      }
+      t.expect(await page.locator('[data-testid=ref-edge]').count() === 0, 'the hold lets go once the segment is placed');
+      await t.keys('Escape', 'Escape');
+    },
+  },
+  {
     // Issue #110 and forum topic 215: HOLDING Tab (with the operating system's key autorepeat, as Windows sends it) opens the list once
     // and cycles nothing; letting go takes the lit element; a short press still lights the next one.
     id: 'tab-hold',

@@ -5,6 +5,10 @@
  * the view. Each button chooses the method as the command line's bar does, through the same state (platform/drawMethods.ts).
  * It stands where it was dragged (kept), or beside the last point clicked (Follow the cursor); folds to one icon, the method
  * on; Close hides it, View → Drawing methods palette (or Preferences) shows it again. A tool with no methods shows nothing.
+ *
+ * A tool or command that draws straight segments (a wall, a beam, a line, a polyline, an outline) also gets Parallel and
+ * Perpendicular (forum topic 358, decision 1085: viewport/refDirection.ts): click one, then an edge, and the next segment is
+ * held to it.
  */
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -15,6 +19,7 @@ import { setPrefs, usePrefs } from '../app/prefs';
 import { findTool, useToolTick } from '../platform/modules';
 import { methodsOf, methodTitle, type DrawMethods } from '../platform/drawMethods';
 import { findCommand, useCad } from '../viewport/cad/session';
+import { armRefDirection, servesRefDirection, useRefDirection } from '../viewport/refDirection';
 import { t } from '../i18n';
 
 export interface Point { x: number; y: number }
@@ -46,9 +51,21 @@ export function MethodPalette() {
   const shown = usePrefs((p) => p.methodPalette);
   useToolTick((s) => s.n);
   const methods = shown ? activeMethods(tool, command) : null;
+  const refs = shown && servesRefDirection(tool, command);
   // Keyed by the tool: each tool's methods are read by their own hook.
-  return methods ? <Palette key={`${tool ?? ''}|${command ?? ''}`} methods={methods} /> : null;
+  return methods || refs ? <Palette key={`${tool ?? ''}|${command ?? ''}`} methods={methods ?? NO_METHODS} refs={refs} /> : null;
 }
+
+const EMPTY = { items: [], on: [] };
+const NO_METHODS: DrawMethods = { use: () => EMPTY, get: () => EMPTY, choose: () => undefined };
+
+/** ∥ and ⊥ as the palette's icons. */
+const ParallelIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M5 19 15 5M10 19 20 5" /></svg>
+);
+const PerpendicularIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M4 19h16M12 19V5M12 15h4v4" /></svg>
+);
 
 const winSize = () => ({ w: window.innerWidth, h: window.innerHeight });
 
@@ -61,8 +78,9 @@ function defaultPos(): Point {
 }
 
 /** `look`: folded and following as given, not as the preferences say (a picture of it drawn apart, as the tests draw it). */
-export function Palette({ methods, look }: { methods: DrawMethods; look?: { folded: boolean; follow: boolean } }) {
+export function Palette({ methods, look, refs = false }: { methods: DrawMethods; look?: { folded: boolean; follow: boolean }; refs?: boolean }) {
   const { items, on } = methods.use();
+  const ref3 = useRefDirection((st) => st.arming ?? st.lock?.kind ?? null);
   const prefs = usePrefs(useShallow((p) => ({ follow: p.methodPaletteFollow, folded: p.methodPaletteFolded, kept: p.methodPalettePos })));
   const { follow, folded } = look ?? prefs;
   const kept = prefs.kept;
@@ -89,9 +107,9 @@ export function Palette({ methods, look }: { methods: DrawMethods; look?: { fold
     return () => { window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('pointermove', onMove, true); };
   }, [follow]);
 
-  if (!items.length) return null;
+  if (!items.length && !refs) return null;
   const current = items.find((m) => on.includes(m.id)) ?? items[0];
-  const CurrentIcon = current.icon;
+  const CurrentIcon = current?.icon ?? ParallelIcon;
 
   const startDrag = (e: ReactPointerEvent) => {
     if (follow || !pos) return;
@@ -111,7 +129,7 @@ export function Palette({ methods, look }: { methods: DrawMethods; look?: { fold
       role="toolbar" aria-label={t('Drawing methods')} style={pos ? { left: pos.x, top: pos.y } : { visibility: 'hidden' }}>
       {!follow && <span className="method-grip" title={t('Drag to move the palette')} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><GripVertical size={14} /></span>}
       {folded ? (
-        <button type="button" className="method-btn on" data-action="method-unfold" title={`${methodTitle(current, t)} · ${t('Click to show all the methods')}`}
+        <button type="button" className="method-btn on" data-action="method-unfold" title={`${current ? `${methodTitle(current, t)} · ` : ''}${t('Click to show all the methods')}`}
           onPointerDown={keepFocus} onClick={() => setPrefs({ methodPaletteFolded: false })}><CurrentIcon size={18} /></button>
       ) : (
         <>
@@ -123,6 +141,17 @@ export function Palette({ methods, look }: { methods: DrawMethods; look?: { fold
                 aria-label={t(m.label)} title={methodTitle(m, t)} onPointerDown={keepFocus} onClick={() => methods.choose(m.id)}><Icon size={18} /></button>
             );
           })}
+          {refs && (
+            <>
+              {items.length > 0 && <span className="method-sep" />}
+              <button type="button" className={`method-btn${ref3 === 'parallel' ? ' on' : ''}`} data-method="ref-parallel" aria-pressed={ref3 === 'parallel'}
+                aria-label={t('Parallel')} title={t('Parallel: click an edge, and the next segment is drawn parallel to it (Alt+P)')}
+                onPointerDown={keepFocus} onClick={() => armRefDirection('parallel')}><ParallelIcon /></button>
+              <button type="button" className={`method-btn${ref3 === 'perpendicular' ? ' on' : ''}`} data-method="ref-perpendicular" aria-pressed={ref3 === 'perpendicular'}
+                aria-label={t('Perpendicular')} title={t('Perpendicular: click an edge, and the next segment is drawn square to it (Alt+Shift+P)')}
+                onPointerDown={keepFocus} onClick={() => armRefDirection('perpendicular')}><PerpendicularIcon /></button>
+            </>
+          )}
           <span className="method-sep" />
           <button type="button" className={`method-tiny${follow ? ' on' : ''}`} data-action="method-follow" aria-pressed={follow}
             title={t(follow ? 'Follows the cursor: it stands beside the last point clicked. Click to keep it in one place' : 'Stays in one place. Click to have it follow the cursor, beside the last point clicked')}

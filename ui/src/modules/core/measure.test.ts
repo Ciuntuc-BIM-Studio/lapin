@@ -49,6 +49,32 @@ describe('measure an area in space (G2 of docs/plan-gaussian-splats.md)', () => 
   });
 });
 
+describe('measure a chain in a plan, and close it (forum topic 360, decision 1084)', () => {
+  it('writes each leg at its middle, says the total, and a loop back on its start its area', async () => {
+    const { legLabels, closedChain, measureInfo, measured } = await import('./measure');
+    const sq = [{ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 4, y: 3, z: 0 }, { x: 0, y: 3, z: 0 }, { x: 0, y: 0, z: 0 }];
+    expect(legLabels(sq.slice(0, 3))).toEqual([{ at: { x: 2, y: 0, z: 0 }, length: 4 }, { at: { x: 4, y: 1.5, z: 0 }, length: 3 }]);
+    expect(closedChain(sq)).toBe(true);
+    expect(closedChain(sq.slice(0, 4))).toBe(false);
+    // Three points back on the first is a there-and-back, not a loop.
+    expect(closedChain([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 0 }])).toBe(false);
+    expect(measureInfo(sq, 'distance')).toMatch(/^Total 14.* · closed, area 12\.00 m²$/);
+    expect(measureInfo(sq.slice(0, 4), 'distance')).not.toMatch(/area/);
+    // The closing point repeated does not change the area the loop encloses.
+    expect(measured(sq).area).toBe(12);
+  });
+
+  it('closes a chain that comes back to its first point in the 3D view too, and only there', async () => {
+    const { clickStep } = await import('../../viewport/gesture3d');
+    const g = { kind: 'polyline' as const, closes: true };
+    const pts = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }];
+    expect(clickStep(g, pts, { x: 0.01, y: 0 }, 0.05)).toEqual({ pts: [], done: [...pts, pts[0]] });
+    expect(clickStep(g, pts, { x: 0, y: 3 }, 0.05)).toEqual({ pts: [...pts, { x: 0, y: 3 }], done: null });
+    // Without `closes` the first point is just another point.
+    expect(clickStep({ kind: 'polyline' }, pts, { x: 0.01, y: 0 }, 0.05).done).toBeNull();
+  });
+});
+
 describe('calibrate a cloud\'s scale', () => {
   it('sends the two points with their heights (a plan\'s at the level) and the true distance', async () => {
     const { calibrateArgs } = await import('./cloudCalibrate');
