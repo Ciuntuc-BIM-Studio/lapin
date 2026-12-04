@@ -33,7 +33,10 @@ public static class SpeckleHints
     static readonly string[] SlabThicknessNames = ["Thickness", "Default Thickness", "Slab Thickness"];
     static readonly string[] HeightNames = ["Unconnected Height", "Wall Height"];
 
-    /// <summary>Whether recognition offers an object of this class: a wall, a slab, a door or window (with its wall), a column, a beam or a footing.</summary>
+    /// <summary>
+    /// Whether recognition offers an object of this class through its triangles: a wall, a slab, a door or window (with its wall), a
+    /// column, a beam or a footing. Curtain walls, railings, stairs and roofs are offered by what their bodies say (<see cref="SpeckleComposites"/>).
+    /// </summary>
     public static bool Offered(string cls) => IsWall(cls) || cls is IfcClass.Slab or IfcClass.Door or IfcClass.Window or IfcClass.Column or IfcClass.Beam or "IfcMember" or IfcClass.Footing;
 
     /// <summary>The class a reference stands for: its own, or the one it exports as.</summary>
@@ -301,11 +304,17 @@ public static class SpeckleRecognition
             edit.Replace(e.With(attrs: attrs));
         }
 
+        // Curtain walls of their mullions and panels, railings with their rails, stairs and roofs (S4.1): made after the rest, as one
+        // element each; their references kept out of the other recognition.
+        var composed = new HashSet<string>();
+        var composites = SpeckleComposites.Find(m, offered, composed);
+
         var go = new List<string>();
         var bodies = new Dictionary<string, JsonNode>();
         var saved = new Dictionary<string, (JsonNode Meta, JsonNode? Properties, JsonNode? Source)>();
         foreach (var (id, el) in offered)
         {
+            if (composed.Contains(id)) continue;
             if (!SpeckleHints.Offered(el.IfcClass) || m.Get(id) is not { } e || !StoredBodies.Has(e) || e.Attrs[SpeckleReceive.Key] is not JsonObject meta) continue;
             // A curtain wall is panels and mullions on a grid, never a layered wall: it stays a reference (its parts too).
             if (el.Properties["Speckle"] is JsonObject main && new[] { "family", "type", "category" }.Any(k => main[k] is JsonValue v && v.TryGetValue<string>(out var t)
@@ -410,6 +419,8 @@ public static class SpeckleRecognition
                     edit.Replace(made.With(attrs: attrs));
                 }
         }
+        // The curtain walls, railings, stairs and roofs, once the walls, slabs and members about them are made.
+        var composite = composites.Count > 0 ? SpeckleComposites.Make(edit, services, composites, gate) : null;
         var skipped = new Dictionary<string, int>();
         foreach (var x in reports) foreach (var (k, v) in x.Skipped) skipped[k] = skipped.GetValueOrDefault(k) + v;
         var checks = reports.SelectMany(x => x.Fidelity?.Checks ?? []).ToList();
@@ -451,9 +462,18 @@ public static class SpeckleRecognition
         foreach (var (why, n) in skipped) kept[why] = kept.GetValueOrDefault(why) + n;
         // A reference no recogniser took and no check reverted (counted by why above): what is left over unexplained.
         var explained = kept.Values.Sum();
-        var stayed = offered.Count(x => SpeckleHints.Offered(x.El.IfcClass) && m.Get(x.Id) is { } e && StoredBodies.Has(e));
+        var stayed = offered.Count(x => !composed.Contains(x.Id) && SpeckleHints.Offered(x.El.IfcClass) && m.Get(x.Id) is { } e && StoredBodies.Has(e));
         if (stayed > explained) kept["no recogniser took it"] = stayed - explained;
+        // The composites counted each as one element (a curtain wall, not its mullions and panels).
+        if (composite != null)
+        {
+            recognized += composite.Recognized;
+            foreach (var (k, v) in composite.ByClass) byClass[k] = byClass.GetValueOrDefault(k) + v;
+            foreach (var (k, v) in composite.Kept) kept[k] = kept.GetValueOrDefault(k) + v;
+            checks.AddRange(composite.Checks);
+        }
         var fidelityReport = checks.Count > 0 ? new FidelityReport(gate, checks, checks.Count(c => c.Reverted), reports.Sum(x => x.Fidelity?.Milliseconds ?? 0)) : null;
-        return new SpeckleRecognitionReport(recognized, go.Count + kept.Where(k => k.Key.StartsWith(Contradicted, StringComparison.Ordinal) || k.Key == Curtain).Sum(k => k.Value), byClass, kept, fidelityReport);
+        return new SpeckleRecognitionReport(recognized, go.Count + kept.Where(k => k.Key.StartsWith(Contradicted, StringComparison.Ordinal) || k.Key == Curtain).Sum(k => k.Value) + (composite?.Offered ?? 0),
+            byClass, kept, fidelityReport);
     }
 }

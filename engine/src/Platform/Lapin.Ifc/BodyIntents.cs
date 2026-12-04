@@ -1,0 +1,450 @@
+using System.Text.Json.Nodes;
+using Lapin.Geometry;
+using Lapin.Platform;
+
+namespace Lapin.Ifc;
+
+/// <summary>
+/// A part of a curtain wall as its program gives it (a mullion, a panel, a door or window set in a cell): its kind, its body's points
+/// (world metres), its type's name (a panel's says whether it is glazed) and its one material by name.
+/// </summary>
+/// <param name="Kind"><c>member</c> (a mullion or transom), <c>panel</c>, <c>door</c>, <c>window</c>, or anything else.</param>
+public sealed record CurtainPart(string Kind, IReadOnlyList<Vec3> Vertices, string? TypeName = null, string? Material = null);
+
+/// <summary>
+/// The bridge's readers of intent from bodies (docs/plan-bim-bridge.md, docs/plan-speckle.md S4.1; decision 1028): what a program gives
+/// of a curtain wall (its mullions' and panels' bodies), a stair (its run's body), a railing (its pieces) and a roof (its planes), said as
+/// the intent Lapin's recognisers read (<see cref="ForeignElement.Intent"/>, the shapes Archicad's translator writes: a curtain wall's
+/// grid and sections, a stair's risers and going, a railing's line and parts, a roof's contour and planes), or why not. Shared by every
+/// route that carries Revit's bodies: the Speckle receive (Revit's v3 connector) and the Revit import extension (rvt-rs's IFC), so work on
+/// one benefits the other. Nothing is taken beyond the bodies and the parts' kinds: the sections, the grid, the risers and the planes
+/// are measured, and the fidelity gate still measures what the recognisers make.
+/// </summary>
+public static class BodyIntents
+{
+    static double R(double x) => Math.Round(x, 6);
+    static JsonArray Pt(Vec2 p) => new(R(p.X), R(p.Y));
+
+    /// <summary>A box in a frame: along <c>dir</c>, across it (to its left), up.</summary>
+    readonly record struct Box(double U0, double U1, double N0, double N1, double Z0, double Z1)
+    {
+        public double Du => U1 - U0;
+        public double Dn => N1 - N0;
+        public double Dz => Z1 - Z0;
+        public double Uc => (U0 + U1) / 2;
+        public double Nc => (N0 + N1) / 2;
+        public double Zc => (Z0 + Z1) / 2;
+        public static Box Of(IReadOnlyList<Vec3> v, Vec2 dir)
+        {
+            var left = dir.Perp;
+            return new(v.Min(p => Vec2.Dot(p.Xy, dir)), v.Max(p => Vec2.Dot(p.Xy, dir)), v.Min(p => Vec2.Dot(p.Xy, left)), v.Max(p => Vec2.Dot(p.Xy, left)), v.Min(p => p.Z), v.Max(p => p.Z));
+        }
+    }
+
+    /// <summary>The direction most of the points spread along in plan (their main axis), pointing to +X (or +Y when across X).</summary>
+    public static Vec2 MainAxis(IReadOnlyList<Vec3> pts)
+    {
+        double mx = pts.Average(p => p.X), my = pts.Average(p => p.Y);
+        double sxx = 0, syy = 0, sxy = 0;
+        foreach (var p in pts) { var (dx, dy) = (p.X - mx, p.Y - my); sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+        var angle = 0.5 * Math.Atan2(2 * sxy, sxx - syy);
+        var d = new Vec2(Math.Cos(angle), Math.Sin(angle));
+        // Snapped to the axes within a hundredth of a degree (Revit's walls along the grid stay exactly on it).
+        if (Math.Abs(d.Y) < 2e-4) d = new Vec2(1, 0);
+        else if (Math.Abs(d.X) < 2e-4) d = new Vec2(0, 1);
+        return d.X < -1e-9 || (Math.Abs(d.X) <= 1e-9 && d.Y < 0) ? -d : d;
+    }
+
+    /// <summary>Values within a millimetre of each other as one (their mean), in order.</summary>
+    static List<double> Lines(IEnumerable<double> values)
+    {
+        var o = new List<List<double>>();
+        foreach (var v in values.Order())
+            if (o.Count > 0 && v - o[^1][^1] < 1e-3) o[^1].Add(v); else o.Add([v]);
+        return [.. o.Select(g => g.Average())];
+    }
+
+    static bool Same(IEnumerable<double> values) => values.ToList() is { Count: > 0 } l && l.Max() - l.Min() < 1e-3;
+
+    // ─── Curtain walls ────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A curtain wall as Lapin's (decision 979) from its parts' bodies (a program that gives it no body of its own: rvt-ifc, Revit's
+    /// Speckle connector), its mullions and panels each a box of their own. Straight and plumb, its panels in one plane (Lapin's axis),
+    /// its mullions standing on its vertical grid lines and lying on its horizontal ones, each line running the whole wall, a panel in
+    /// every cell, all glazed or all solid; the outer members its boundary, all four of one section, the inner vertical ones its
+    /// mullions, the horizontal ones its transoms, each kind of one section (width in the wall's plane, depth across it, its centre off
+    /// the panels' plane). The world's frame: the intent's points and heights as the parts' are.
+    /// </summary>
+    public static (JsonObject? Intent, string? Why) CurtainWall(IReadOnlyList<CurtainPart> parts)
+    {
+        if (parts.Count == 0) return (null, "a curtain wall without mullions or panels");
+        if (parts.FirstOrDefault(p => p.Kind is "door" or "window") is { } filler)
+            return (null, filler.Kind == "door" ? "a curtain wall with a door in a cell (a later stage)" : "a curtain wall with a window in a cell (a later stage)");
+        if (parts.Any(p => p.Kind is not ("member" or "panel"))) return (null, "a curtain wall with parts other than mullions and panels");
+        if (parts.Any(b => b.Vertices.Count == 0)) return (null, "a curtain wall a part of which has no body");
+        var dir = MainAxis([.. parts.SelectMany(b => b.Vertices)]);
+        var left = dir.Perp;
+        var boxes = parts.Select(p => (p, box: Box.Of(p.Vertices, dir))).ToList();
+        var plates = boxes.Where(b => b.p.Kind == "panel").ToList();
+        var members = boxes.Where(b => b.p.Kind == "member").Select(b => b.box).ToList();
+        if (plates.Count == 0) return (null, "a curtain wall without panels");
+        if (members.Count == 0) return (null, "a curtain wall without mullions");
+        if (!Same(plates.Select(p => p.box.Nc)) || !Same(plates.Select(p => p.box.Dn))) return (null, "a curtain wall whose panels are not in one plane (curved, or of several segments: a later stage)");
+        var plane = plates.Average(p => p.box.Nc);
+        var thickness = plates.Average(p => p.box.Dn);
+        // Each member upright or lying, as wide in the wall's plane as its other members of its kind.
+        var uprights = members.Where(b => b.Dz > b.Du).ToList();
+        var lying = members.Where(b => b.Dz <= b.Du).ToList();
+        if (uprights.Count == 0 || lying.Count == 0) return (null, "a curtain wall without mullions on its ends, bottom and top");
+        var ts = Lines(uprights.Select(b => b.Uc));
+        var zs = Lines(lying.Select(b => b.Zc));
+        if (ts.Count < 2 || zs.Count < 2) return (null, "a curtain wall without mullions on its ends, bottom and top");
+        double U0 = boxes.Min(b => b.box.U0), U1 = boxes.Max(b => b.box.U1), Z0 = boxes.Min(b => b.box.Z0), Z1 = boxes.Max(b => b.box.Z1);
+        // Lapin's edge members stand on its ends the whole height: bottom and top members reaching under or over them are of another
+        // section on those edges (Revit's storefront boundary mullions: 136 mm high, 88 mm under its end mullions).
+        if (lying.Any(b => b.Z0 < uprights.Min(u => u.Z0) - 1e-3 || b.Z1 > uprights.Max(u => u.Z1) + 1e-3))
+            return (null, "a curtain wall whose bottom or top members reach past its end mullions (a section of their own on those edges: a later stage)");
+        // Every grid line runs the whole wall (Lapin's grid lines do): its members cover it, end to end.
+        static bool Covers(IEnumerable<(double A, double B)> spans, double from, double to)
+        {
+            var at = from;
+            foreach (var (a, b) in spans.OrderBy(s => s.A)) { if (a > at + 2e-3) return false; at = Math.Max(at, b); }
+            return at >= to - 2e-3;
+        }
+        foreach (var t in ts)
+        {
+            var on = uprights.Where(b => Math.Abs(b.Uc - t) < 1e-3).ToList();
+            var inner = t != ts[0] && t != ts[^1];
+            // An inner mullion runs between the transoms (Revit's way, Lapin's too): it covers the wall's height with the transoms it meets.
+            var spans = on.Select(b => (b.Z0, b.Z1)).Concat(inner ? lying.Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1)) : []);
+            if (!Covers(spans, Z0, Z1)) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+        }
+        foreach (var z in zs)
+        {
+            var on = lying.Where(b => Math.Abs(b.Zc - z) < 1e-3).Select(b => (b.U0, b.U1));
+            // A transom runs between the mullions: the line is covered with the mullions it meets.
+            var spans = on.Concat(uprights.Where(b => b.Z0 <= z + 1e-3 && b.Z1 >= z - 1e-3).Select(b => (b.U0, b.U1)));
+            if (!Covers(spans, U0, U1)) return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)");
+        }
+        if (plates.Count != (ts.Count - 1) * (zs.Count - 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
+        // The sections: the boundary's (its outer members, all four sides), the mullions' and the transoms'.
+        JsonObject? Section(List<Box> of, bool upright)
+        {
+            if (of.Count == 0) return null;
+            var widths = of.Select(b => upright ? b.Du : b.Dz).ToList();
+            if (!Same(widths) || !Same(of.Select(b => b.Dn)) || !Same(of.Select(b => b.Nc))) return null;
+            var nc = of.Average(b => b.Nc);
+            return new JsonObject
+            {
+                ["width"] = R(widths.Average()), ["depth"] = R(of.Average(b => b.Dn)),
+                // Off the panels' plane towards the axis's right (Lapin's CurtainSection), the way its across runs to the left.
+                ["offset"] = R(-(nc - plane)) + 0.0, ["engage"] = 0,
+            };
+        }
+        var outerUp = uprights.Where(b => Math.Abs(b.Uc - ts[0]) < 1e-3 || Math.Abs(b.Uc - ts[^1]) < 1e-3).ToList();
+        var outerLying = lying.Where(b => Math.Abs(b.Zc - zs[0]) < 1e-3 || Math.Abs(b.Zc - zs[^1]) < 1e-3).ToList();
+        var boundary = Section(outerUp, true);
+        if (boundary == null || Section(outerLying, false) is not { } bl || bl.ToJsonString() != boundary.ToJsonString())
+            return (null, "a curtain wall whose outer mullions are not all of one section");
+        var half = (double)boundary["width"]! / 2;
+        var innerUp = uprights.Except(outerUp).ToList();
+        var innerLying = lying.Except(outerLying).ToList();
+        var mullion = Section(innerUp, true);
+        var transom = Section(innerLying, false);
+        if (innerUp.Count > 0 && mullion == null || innerLying.Count > 0 && transom == null)
+            return (null, "a curtain wall whose inner mullions are not all of one section");
+        // Lapin's edge members lie inside its extent: the ends half a boundary member past the outer lines, as Revit's.
+        var (t0, t1, zb, zt) = (ts[0] - half, ts[^1] + half, zs[0] - half, zs[^1] + half);
+        if (Math.Abs(t0 - U0) > 1e-3 || Math.Abs(t1 - U1) > 1e-3 || Math.Abs(zb - Z0) > 1e-3 || Math.Abs(zt - Z1) > 1e-3)
+            return (null, "a curtain wall whose outer mullions are not on its edges");
+        // How far the panels run into each kind of member past its face (Revit's panel runs to the grid line behind members set off its
+        // plane): each panel's edges against the members of its cell's lines, the same for every panel of a kind, else none.
+        var mw = mullion is { } mj ? (double)mj["width"]! : (double)boundary["width"]!;
+        var tw = transom is { } tj ? (double)tj["width"]! : (double)boundary["width"]!;
+        var into = new Dictionary<string, List<double>> { ["boundary"] = [], ["mullion"] = [], ["transom"] = [] };
+        foreach (var (_, b) in plates)
+        {
+            var i = ts.FindLastIndex(t => t <= b.Uc);
+            var j = zs.FindLastIndex(z => z <= b.Zc);
+            if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= zs.Count) continue;
+            void Side(bool outer, bool upright, double overlap) => into[outer ? "boundary" : upright ? "mullion" : "transom"].Add(overlap);
+            Side(i == 0, true, ts[i] + (i == 0 ? half : mw / 2) - b.U0);
+            Side(i + 1 == ts.Count - 1, true, b.U1 - (ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2)));
+            Side(j == 0, false, zs[j] + (j == 0 ? half : tw / 2) - b.Z0);
+            Side(j + 1 == zs.Count - 1, false, b.Z1 - (zs[j + 1] - (j + 1 == zs.Count - 1 ? half : tw / 2)));
+        }
+        foreach (var (kind, overlaps) in into)
+            if (overlaps.Count > 0 && Same(overlaps) && overlaps.Average() > 1e-4)
+                foreach (var section in new[] { kind == "boundary" ? boundary : kind == "mullion" ? mullion : transom })
+                    if (section != null) section["engage"] = R(overlaps.Average());
+        var kinds = plates.Select(p => PanelKind(p.p.TypeName ?? "")).Distinct().ToList();
+        if (kinds.Count != 1) return (null, "a curtain wall of glazed and solid panels (a later stage: a panel type per cell)");
+        var spec = new JsonObject
+        {
+            ["u"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. ts.Skip(1).SkipLast(1).Select(t => (JsonNode)R(t - t0))]) },
+            ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. zs.Skip(1).SkipLast(1).Select(z => (JsonNode)R(z - zb))]) },
+            ["mullion"] = mullion ?? (JsonObject)boundary.DeepClone(), ["transom"] = transom ?? (JsonObject)boundary.DeepClone(), ["boundary"] = boundary, ["edge"] = true,
+            ["panel"] = new JsonObject { ["thickness"] = R(thickness), ["kind"] = kinds[0] },
+        };
+        // Its materials (decision 1038): its mullions' and its panels' own, when each kind is of one, so its glass is the source's glass.
+        static string? One(IEnumerable<string?> names) => names.Distinct().ToList() is [{ Length: > 0 } n] ? n : null;
+        if (One(parts.Where(p => p.Kind == "member").Select(p => p.Material)) is { } frame) spec["frameMaterial"] = frame;
+        if (One(plates.Select(p => p.p.Material)) is { } panel) spec[kinds[0] == "glass" ? "glassMaterial" : "opaqueMaterial"] = panel;
+        var origin = left * plane;
+        return (new JsonObject
+        {
+            ["kind"] = "curtainWall", ["spec"] = spec, ["start"] = Pt(origin + dir * t0), ["end"] = Pt(origin + dir * t1),
+            ["base"] = R(zb), ["height"] = R(zt - zb),
+        }, null);
+    }
+
+    /// <summary>A panel's kind by its type's name: glazed or solid (Revit's system panels are named so).</summary>
+    public static string PanelKind(string name) =>
+        name.Contains("Glaz", StringComparison.OrdinalIgnoreCase) || name.Contains("Glass", StringComparison.OrdinalIgnoreCase) ? "glass" : "opaque";
+
+    // ─── Stairs ───────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A stair as Lapin's (decision 981) from one straight monolithic run's body (its steps on a waist, one solid), no landing: its steps'
+    /// tops (the treads, the last at the top floor), the risers between them, its width across, the waist square to the slope under the
+    /// steps' inner corners, how far its foot goes under the floor. Lapin's concrete stair, no boards on it (a monolithic run is one solid).
+    /// </summary>
+    public static (JsonObject? Intent, string? Why) Stair(MeshBuilder run)
+    {
+        if (run.T.Count == 0) return (null, "a stair whose run has no body");
+        var w = run.Welded();
+        // Its faces: the upward ones its steps' tops (and the floor it starts from, if any), by height.
+        var tops = new List<(double Z, List<Vec3> V)>();
+        Vec3? soffit = null;
+        foreach (var (ia, ib, ic) in w.T)
+        {
+            var (pa, pb, pc) = (w.V[ia], w.V[ib], w.V[ic]);
+            var n = Vec3.Cross(pb - pa, pc - pa);
+            if (n.Length < 1e-12) continue;
+            n = n.Normalized();
+            if (n.Z > 0.999)
+            {
+                var z = (pa.Z + pb.Z + pc.Z) / 3;
+                var at = tops.FindIndex(t => Math.Abs(t.Z - z) < 1e-4);
+                if (at < 0) tops.Add((z, [pa, pb, pc])); else tops[at].V.AddRange([pa, pb, pc]);
+            }
+            else if (n.Z < -0.05 && n.Z > -0.999) soffit ??= n;
+        }
+        tops = [.. tops.OrderBy(t => t.Z)];
+        var bottom = w.V.Min(v => v.Z);
+        if (tops.Count < 2) return (null, "a stair whose run has fewer than two steps");
+        if (soffit is not { } sn) return (null, "a stair whose run has no sloped underside (not a monolithic run)");
+        // The way up: from the first step's top to the last's, in plan.
+        static Vec2 Centre(List<Vec3> v) => new(v.Average(p => p.X), v.Average(p => p.Y));
+        var dir = (Centre(tops[^1].V) - Centre(tops[0].V)).Normalized();
+        if (dir.Length < 0.5) return (null, "a stair whose steps do not rise along a line");
+        var left = dir.Perp;
+        var steps = tops.Select(t => Box.Of(t.V, dir)).ToList();
+        // Each step's top from its riser's line forward; the risers as high as each other, the treads as deep.
+        var rises = tops.Select((t, i) => t.Z - (i == 0 ? bottom : tops[i - 1].Z)).ToList();
+        var goings = steps.Skip(1).Select((s, i) => s.U0 - steps[i].U0).ToList();
+        if (!Same(rises) || !Same(goings)) return (null, "a stair whose risers or treads are not all alike (winders, a later stage)");
+        if (!Same(steps.Select(s => s.Du))) return (null, "a stair whose treads are not all alike");
+        var (k, h, b) = (tops.Count, rises.Average(), goings.Average());
+        if (Math.Abs(steps[^1].Du - b) > 1e-3) return (null, "a stair whose top tread is not as deep as the others");
+        if (!Same(steps.Select(s => s.N0)) || !Same(steps.Select(s => s.N1))) return (null, "a stair whose steps are not as wide as each other");
+        // The waist: the soffit's plane square to the slope under the steps' inner corners (the first riser's line at u0).
+        var u0 = steps[0].U0;
+        var slope = new Vec2(Vec2.Dot(sn.Xy, dir), sn.Z);
+        if (Math.Abs(slope.X) < 1e-6) return (null, "a stair whose underside does not slope along it");
+        // The soffit's height at the run's end (u0 + k b): its lowest point there on the end face.
+        var endU = u0 + k * b;
+        var soffitAtEnd = w.V.Where(v => Math.Abs(Vec2.Dot(v.Xy, dir) - endU) < 1e-4).Select(v => v.Z).DefaultIfEmpty(double.NaN).Min();
+        if (double.IsNaN(soffitAtEnd)) return (null, "a stair whose run does not end under its top tread");
+        var wv = bottom + k * h - soffitAtEnd;
+        var waist = wv * b / Math.Sqrt(h * h + b * b);
+        var foot = tops[0].Z - h - bottom;
+        var start = dir * u0 + left * ((steps[0].N0 + steps[0].N1) / 2);
+        return (new JsonObject
+        {
+            ["kind"] = "stair", ["at"] = Pt(start), ["rotation"] = R(Math.Atan2(dir.Y, dir.X) * 180 / Math.PI),
+            ["risers"] = k, ["tread"] = R(b), ["width"] = R(steps[0].Dn), ["base"] = R(tops[0].Z - h), ["height"] = R(k * h),
+            ["waist"] = R(waist), ["treadThickness"] = 0,
+            ["clad"] = new JsonObject
+            {
+                ["bed"] = 0, ["riserThickness"] = 0, ["riserBed"] = 0, ["nosing"] = 0, ["topTread"] = true, ["foot"] = R(Math.Max(0, foot)), ["firstRiserSetBack"] = 0,
+            },
+        }, null);
+    }
+
+    // ─── Railings ─────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A railing as Lapin's built of its parts (decision 982): one straight run, level (not along a stair), its pieces (the bodies' separate
+    /// solids) read along its line as Archicad's are (<see cref="RailingFits"/>): its rails, posts and balusters.
+    /// </summary>
+    public static (JsonObject? Intent, string? Why) Railing(IReadOnlyList<MeshBuilder> meshes)
+    {
+        var pieces = meshes.SelectMany(Pieces).ToList();
+        if (pieces.Count == 0) return (null, "a railing without a body");
+        var pts = pieces.SelectMany(p => p.V).ToList();
+        var dir = MainAxis(pts);
+        var all = Box.Of(pts, dir);
+        if (all.Dn > 0.3) return (null, "a railing of more than one straight run (a later stage)");
+        // Level: its top as high at both ends.
+        double TopAt(double u) => pts.Where(p => Math.Abs(Vec2.Dot(p.Xy, dir) - u) < Math.Max(0.1, all.Du * 0.05)).Select(p => p.Z).DefaultIfEmpty(double.NaN).Max();
+        if (Math.Abs(TopAt(all.U0) - TopAt(all.U1)) > 0.01) return (null, "a railing that rises along a stair or ramp (a later stage)");
+        var baseZ = all.Z0;
+        var bodies = pieces.Select(p => (IReadOnlyList<Vec3>)p.V).ToList();
+        var (fit, why) = RailingFits.Read(bodies, dir, baseZ);
+        if (fit == null) return (null, why ?? "a railing whose parts do not read");
+        // Lapin lays its balusters from its line's start, a spacing apart: Revit's from either end. Its line runs from the end they are laid from.
+        bool LaidFromStart(RailingFit f)
+        {
+            if (Lapin.Model.Json.Number(f.Parts["balusters"]?["spacing"]) is not { } spacing || spacing <= 0) return true;
+            var d = (f.To - f.From).Normalized();
+            return bodies.Where((_, i) => f.Roles[i] == "balusters").All(b =>
+            {
+                var u = b.Average(v => Vec2.Dot(v.Xy - f.From, d)) / spacing;
+                return Math.Abs(u - Math.Round(u)) * spacing < 1e-3;
+            });
+        }
+        if (!LaidFromStart(fit) && RailingFits.Read(bodies, -dir, baseZ) is ({ } back, _) && LaidFromStart(back)) fit = back;
+        var height = Math.Max(all.Dz, Lapin.Model.Json.Number(fit.Parts["posts"]?["top"]) ?? 0);
+        return (new JsonObject
+        {
+            ["kind"] = "railing", ["points"] = new JsonArray(Pt(fit.From), Pt(fit.To)), ["base"] = R(baseZ), ["height"] = R(height), ["parts"] = fit.Parts,
+        }, null);
+    }
+
+    /// <summary>A mesh's separate pieces (its triangles that share a corner, once welded), each a mesh of its own.</summary>
+    public static IEnumerable<MeshBuilder> Pieces(MeshBuilder mesh)
+    {
+        var w = mesh.Welded();
+        var parent = Enumerable.Range(0, w.V.Count).ToArray();
+        int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+        foreach (var (a, b, c) in w.T) { parent[Find(a)] = Find(b); parent[Find(b)] = Find(c); }
+        foreach (var group in w.T.GroupBy(t => Find(t.A)))
+        {
+            var piece = new MeshBuilder();
+            var index = new Dictionary<int, int>();
+            int At(int v) { if (!index.TryGetValue(v, out var k)) { k = index[v] = piece.V.Count; piece.V.Add(w.V[v]); } return k; }
+            foreach (var (a, b, c) in group) piece.T.Add((At(a), At(b), At(c)));
+            yield return piece;
+        }
+    }
+
+    /// <summary>Several meshes as one (their points welded), for a reader that takes a body whole.</summary>
+    public static MeshBuilder Merged(IEnumerable<MeshBuilder> meshes)
+    {
+        var o = new MeshBuilder();
+        foreach (var m in meshes)
+        {
+            var off = o.V.Count;
+            o.V.AddRange(m.V);
+            foreach (var (a, b, c) in m.T) o.T.Add((a + off, b + off, c + off));
+        }
+        return o.Welded();
+    }
+
+    // ─── Roofs ────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A roof as Lapin's (the roof configurator, decision 882 A4's intent) from its body (one solid): a sloped one over a convex outline,
+    /// each edge of it an eave (a plane sloping down to it, its fascia plumb or square to the slope) or a gable (a vertical face on it),
+    /// every plane as thick (square to its slope) as the others; its contour the line where the planes' undersides are as high as the
+    /// highest eave's underside; each eave's overhang from there out; one layer, the roof's thickness (<paramref name="layers"/>' when they
+    /// come to it). A flat one over a convex outline, a deck under a covering, only with its layers (bottom up): else why not.
+    /// </summary>
+    public static (JsonObject? Intent, string? Why) Roof(MeshBuilder body, IReadOnlyList<(string? Material, double Thickness)>? layers)
+    {
+        if (body.T.Count == 0) return (null, "a roof without a body");
+        var w = body.Welded();
+        var planes = new List<(Vec3 N, double D, List<Vec3> V)>();
+        foreach (var (a, b, c) in w.T)
+        {
+            var (pa, pb, pc) = (w.V[a], w.V[b], w.V[c]);
+            var n = Vec3.Cross(pb - pa, pc - pa);
+            if (n.Length < 1e-12) continue;
+            n = n.Normalized();
+            var d = Vec3.Dot(n, pa);
+            var at = planes.FindIndex(p => Vec3.Dot(p.N, n) > 1 - 1e-6 && Math.Abs(p.D - d) < 1e-4);
+            if (at < 0) planes.Add((n, d, [pa, pb, pc])); else planes[at].V.AddRange([pa, pb, pc]);
+        }
+        var hull = Polygon2.ConvexHull(w.V.Select(v => v.Xy));
+        // Its layers as given, when they come to its thickness; else one, of that thickness.
+        JsonArray Layers(double thickness) =>
+            layers is { Count: > 0 } ls && Math.Abs(ls.Sum(l => l.Thickness) - thickness) < 1e-3
+                ? new JsonArray([.. ls.Select(l => (JsonNode)new JsonObject { ["material"] = l.Material, ["thickness"] = R(l.Thickness) })])
+                : new JsonArray(new JsonObject { ["material"] = null, ["thickness"] = R(thickness) });
+        if (planes.All(p => p.N.Z > 0.999 || p.N.Z < -0.999 || Math.Abs(p.N.Z) < 1e-6))
+        {
+            // Flat: a slab over its outline (convex, which its top fills), its layers its layer set's, a deck under a covering.
+            double TopArea() => planes.Where(p => p.N.Z > 0.999).Sum(p => Enumerable.Range(0, p.V.Count / 3).Sum(i => Vec3.Cross(p.V[3 * i + 1] - p.V[3 * i], p.V[3 * i + 2] - p.V[3 * i]).Length / 2));
+            if (Math.Abs(TopArea() - Math.Abs(Polygon2.SignedArea(hull))) > 1e-3 * Math.Abs(Polygon2.SignedArea(hull))) return (null, "a flat roof of an outline with recesses or holes (a later stage)");
+            var (z0, z1) = (w.V.Min(v => v.Z), w.V.Max(v => v.Z));
+            var flatLayers = Layers(z1 - z0);
+            if (flatLayers.Count < 2) return (null, "a flat roof whose layers are not given (Lapin's is a deck under a covering)");
+            return (new JsonObject
+            {
+                ["kind"] = "roof", ["shape"] = "flat", ["contour"] = new JsonArray([.. Polygon2.EnsureCcw(hull).Select(p => (JsonNode)Pt(p))]), ["z"] = R(z0), ["layers"] = flatLayers,
+            }, null);
+        }
+        var tops = planes.Where(p => p.N.Z > 0.05 && p.N.Z < 0.999).ToList();
+        if (tops.Count == 0) return (null, "a roof without sloped planes");
+        // The outline's corners only (no point on an edge's line).
+        var outline = new List<Vec2>();
+        for (var i = 0; i < hull.Length; i++)
+        {
+            var (p, q, r) = (hull[(i - 1 + hull.Length) % hull.Length], hull[i], hull[(i + 1) % hull.Length]);
+            if (Math.Abs(Vec2.Cross((q - p).Normalized(), (r - q).Normalized())) > 1e-6) outline.Add(q);
+        }
+        if (outline.Count < 3) return (null, "a roof without an outline in plan");
+        static double Area(IReadOnlyList<Vec2> ring) => Math.Abs(Polygon2.SignedArea(ring));
+        var edges = new JsonArray();
+        var overhangs = new List<double>();
+        var eaveZ = new List<(int Edge, double Z, double Tan)>();
+        double? thickness = null;
+        for (var i = 0; i < outline.Count; i++)
+        {
+            var (a, b) = (outline[i], outline[(i + 1) % outline.Count]);
+            var along = (b - a).Normalized();
+            var outward = new Vec2(along.Y, -along.X);
+            bool OnEdge(Vec3 v) => Math.Abs(Vec2.Dot(v.Xy - a, outward)) < 1e-3;
+            var top = tops.FirstOrDefault(p => Vec2.Dot(p.N.Xy.Normalized(), outward) > 1 - 1e-5 && p.V.Any(OnEdge));
+            var fascia = planes.FirstOrDefault(p => Math.Abs(p.N.Z) < 1e-3 && Vec2.Dot(p.N.Xy.Normalized(), outward) > 1 - 1e-5 && p.V.All(OnEdge));
+            if (top.V == null)
+            {
+                if (fascia.V == null) return (null, "a roof an edge of which is neither an eave nor a gable");
+                edges.Add((JsonNode)new JsonObject { ["kind"] = "gable", ["pitch"] = 0, ["overhang"] = 0 });
+                overhangs.Add(0);
+                continue;
+            }
+            // Its underside: the plane parallel to its top, facing down.
+            var under = planes.FirstOrDefault(p => Vec3.Dot(p.N, -top.N) > 1 - 1e-5);
+            if (under.V == null) return (null, "a roof plane without an underside parallel to it");
+            static double ZOn((Vec3 N, double D, List<Vec3> V) p, Vec2 xy) => (p.D - p.N.X * xy.X - p.N.Y * xy.Y) / p.N.Z;
+            var tv = ZOn(top, a) - ZOn(under, a);
+            var pitch = Math.Atan2(top.N.Xy.Length, top.N.Z);
+            var t = tv * Math.Cos(pitch);
+            if (thickness is { } t0 && Math.Abs(t0 - t) > 1e-3) return (null, "a roof whose planes are not all as thick");
+            thickness ??= t;
+            var cut = fascia.V != null ? "plumb" : "square";
+            edges.Add((JsonNode)new JsonObject { ["kind"] = "eave", ["pitch"] = R(pitch * 180 / Math.PI), ["overhang"] = 0, ["cut"] = cut });
+            eaveZ.Add((i, ZOn(under, a), Math.Tan(pitch)));
+            overhangs.Add(0);
+        }
+        if (eaveZ.Count == 0) return (null, "a roof with no eave");
+        var z = eaveZ.Max(e => e.Z);
+        foreach (var (edge, ez, tan) in eaveZ)
+        {
+            var oh = (z - ez) / tan;
+            overhangs[edge] = oh;
+            edges[edge]!["overhang"] = R(oh);
+        }
+        if (Polygon2.SignedArea(outline) <= 0) return (null, "a roof whose outline does not read");
+        var contour = Polygon2.Offset(outline, [.. overhangs.Select(o => -o)]);
+        if (Area(contour) < 1e-4) return (null, "a roof whose contour does not read");
+        return (new JsonObject
+        {
+            ["kind"] = "roof", ["contour"] = new JsonArray([.. contour.Select(p => (JsonNode)Pt(p))]), ["z"] = R(z), ["edges"] = edges,
+            ["layers"] = Layers(thickness ?? 0),
+        }, null);
+    }
+}

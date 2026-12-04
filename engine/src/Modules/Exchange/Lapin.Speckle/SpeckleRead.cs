@@ -40,7 +40,14 @@ public sealed record ReceivedLevel(string Name, double? Elevation, string? Globa
 /// </summary>
 public sealed record ReceivedElement(string? ApplicationId, string? ObjectId, string Name, string? SpeckleType, string IfcClass, string Path, JsonObject Properties,
     List<ReceivedPart> Parts, (string Definition, double[] Xf)? Instance, List<Plan2dItem>? Lines, ReceivedLevel? Level, ReceivedHints? Hints = null,
-    List<(Vec3 A, Vec3 B)>? BodyLines = null);
+    List<(Vec3 A, Vec3 B)>? BodyLines = null, ReceivedHost? Host = null);
+
+/// <summary>
+/// The object an object came in as a part of (its <c>elements</c>): a Revit curtain wall, which has no body of its own, for its mullions
+/// and panels; a railing for its top rail and handrails. Its ids (the composite made of its parts is known by them from one version to
+/// the next: its Speckle id changes whenever one of its parts does), its name, Revit's category, family and type, and its properties as sets.
+/// </summary>
+public sealed record ReceivedHost(string? ApplicationId, string? ObjectId, string Name, string? SpeckleType, string? Category, string? Family, string? Type, JsonObject Properties);
 
 /// <summary>A definition several instances share (an <c>InstanceDefinitionProxy</c>): its triangles once, in its own frame, metres.</summary>
 public sealed record ReceivedDefinition(string Id, string Name, List<ReceivedPart> Parts);
@@ -273,7 +280,7 @@ public static class SpeckleRead
             _ => null,
         };
 
-        void Walk(Base b, List<string> path, int depth, bool isRoot = false)
+        void Walk(Base b, List<string> path, int depth, bool isRoot = false, ReceivedHost? host = null)
         {
             if (depth > MaxDepth) return;
             ct.ThrowIfCancellationRequested();
@@ -290,22 +297,30 @@ public static class SpeckleRead
             if (b is LevelProxy or RenderMaterialProxy or ColorProxy or InstanceDefinitionProxy or GroupProxy or RenderMaterial) return;
             if (Geometric(b))
             {
-                Element(b, path);
-                // An object's own parts (a Revit wall's hosted elements, an assembly's parts) come in beside it.
-                foreach (var key in new[] { "elements", "@elements" })
-                    foreach (var child in Bases(Member(b, key))) Walk(child, path, depth + 1);
+                Element(b, path, host);
+                // An object's own parts (a Revit wall's hosted elements, an assembly's parts) come in beside it, knowing it.
+                var parts = new[] { "elements", "@elements" }.SelectMany(key => Bases(Member(b, key))).ToList();
+                if (parts.Count > 0)
+                {
+                    var me = HostOf(b, path);
+                    foreach (var child in parts) Walk(child, path, depth + 1, host: me);
+                }
                 return;
             }
             // A container of an older connector (a commit's root holding "@Walls", "@Floors"…): its lists walked under their names.
             var any = false;
+            ReceivedHost? self = null;
             foreach (var (key, value) in Members(b))
             {
                 if (value is string || NotProperties.Contains(key) && key is not ("elements" or "@elements") || ProxyLists.Contains(key.TrimStart('@'))) continue;
                 var children = Bases(value).ToList();
                 if (children.Count == 0) continue;
                 any = true;
-                var inner = isRoot || key is "elements" or "@elements" ? path : [.. path, key.TrimStart('@')];
-                foreach (var child in children) Walk(child, inner, depth + 1);
+                var parts = key is "elements" or "@elements";
+                var inner = isRoot || parts ? path : [.. path, key.TrimStart('@')];
+                // An object without a body of its own whose parts are objects (a Revit curtain wall): they know it as their host.
+                var of = parts && !isRoot && b is not Collection ? self ??= HostOf(b, path) : null;
+                foreach (var child in children) Walk(child, inner, depth + 1, host: of);
             }
             if (!any && !isRoot) Skip(ShortType(b));
         }
@@ -329,7 +344,15 @@ public static class SpeckleRead
             public readonly HashSet<string> Left = [];
         }
 
-        void Element(Base b, List<string> path)
+        /// <summary>An object as the host of its parts: its ids, name, Revit's category, family and type, its properties.</summary>
+        ReceivedHost HostOf(Base b, List<string> path)
+        {
+            var props = b is DataObject d ? d.properties : Member(b, "properties") as Dictionary<string, object?>;
+            string? Text(string key) => Member(b, key) as string ?? props?.GetValueOrDefault(key) as string;
+            return new ReceivedHost(b.applicationId, b.id, Name(b), b.speckle_type, Text("category"), Text("family"), Text("type"), Sets(b, props, path));
+        }
+
+        void Element(Base b, List<string> path, ReceivedHost? host = null)
         {
             var g = new Gathered();
             var owners = new List<string?> { b.applicationId };
@@ -343,7 +366,7 @@ public static class SpeckleRead
             List<(Vec3, Vec3)>? Beside() => g.Curves.Count == 0 ? null : [.. g.Curves.Where(x => x.Count >= 2).SelectMany(x => x.Zip(x.Skip(1)))];
             ReceivedElement Make(List<ReceivedPart> parts, (string, double[])? instance, List<Plan2dItem>? lines) =>
                 new(b.applicationId, b.id, name, b.speckle_type, cls, string.Join(" / ", path), sets, parts, instance, lines, LevelOf(b), SpeckleHints.Read(b, props, cls, notes),
-                    lines == null ? Beside() : null);
+                    lines == null ? Beside() : null, host);
 
             foreach (var l in g.Left) Skip(l);
             if (g.Parts.Count == 0 && g.Instances.Count == 1)

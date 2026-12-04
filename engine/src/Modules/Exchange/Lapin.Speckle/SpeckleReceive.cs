@@ -166,11 +166,7 @@ public static class SpeckleReceive
         }
         var group = existing.Select(e => Groups.Of(m, e.Id)).FirstOrDefault(g => g != null);
 
-        string Derived(string what)
-        {
-            var bytes = Md5.HashData(Encoding.UTF8.GetBytes(key + "\n" + what));
-            return GlobalId.FromGuid(new Guid(bytes));
-        }
+        string Derived(string what) => DerivedId(key, what);
 
         JsonObject Meta(string? applicationId, string? objectId, string? type, string path) => new()
         {
@@ -206,7 +202,16 @@ public static class SpeckleReceive
             return body;
         }
 
-        void Put(Entity e) { if (m.Get(e.Id) != null) edit.Replace(e); else edit.Add(e); }
+        // An object whose class changed (a curtain wall's panel made a door) comes in anew under its id, back in its group after.
+        var reclassed = new List<string>();
+        void Put(Entity e)
+        {
+            if (m.Get(e.Id) is not { } old) { edit.Add(e); return; }
+            if (old.Class == e.Class) { edit.Replace(e); return; }
+            if (Groups.Of(m, e.Id) != null) reclassed.Add(e.Id);
+            edit.Remove(e.Id);
+            edit.Add(e);
+        }
 
         // The definitions instances share: one shared body each, in its own frame, under an id derived from the model and the definition.
         var used = r.Elements.Where(e => e.Instance != null).Select(e => e.Instance!.Value.Definition).ToHashSet();
@@ -259,9 +264,26 @@ public static class SpeckleReceive
         var total = r.Elements.Count;
         var befores = new Entity?[total];
         var matched = new HashSet<string>();
+        // A native element made of several objects (S4.1) whose host is the same as before (its Speckle id, a hash of it and its parts,
+        // and the origin): left as it is, its parts not brought in again. Else it goes, and its parts come in as references, offered again.
+        var hostIds = r.Elements.Where(e => e.Host?.ApplicationId != null).GroupBy(e => e.Host!.ApplicationId!).ToDictionary(g => g.Key, g => g.First().Host!.ObjectId);
+        var keptHosts = new HashSet<string>();
+        var keptComposites = new List<string>();
+        // A host that is an object of the version itself (a railing) is matched as any object is; one with no body (a curtain wall) here.
+        var elementApps = r.Elements.Select(e => e.ApplicationId).OfType<string>().ToHashSet();
+        foreach (var e in existing)
+            if (e.Attrs[Key] is JsonObject cm && cm[MembersKey] is JsonArray && (string?)cm["applicationId"] is { } happ && hostIds.TryGetValue(happ, out var hobj)
+                && hobj != null && hobj == (string?)cm["objectId"] && (string?)cm["at"] == At && !StoredBodies.Has(e))
+            {
+                if (!elementApps.Contains(happ)) matched.Add(e.Id);
+                keptHosts.Add(happ);
+                keptComposites.Add(e.Id);
+            }
+        bool PartOfKept(ReceivedElement el) => el.Host?.ApplicationId is { } h && keptHosts.Contains(h);
         for (var i = 0; i < total; i++)
         {
             var el = r.Elements[i];
+            if (PartOfKept(el)) continue;
             var b = el.ApplicationId is { } aid && byApp.TryGetValue(aid, out var x1) && !matched.Contains(x1.Id) ? x1
                 : el.ObjectId is { } oid && byObject.TryGetValue(oid, out var x2) && !matched.Contains(x2.Id) ? x2 : null;
             if (b != null) matched.Add(b.Id);
@@ -289,8 +311,8 @@ public static class SpeckleReceive
             storeys = Spatial.Storeys(m).Select(x => (x.Id, x.Name, Elevation: x.Num("elevation"))).OrderBy(x => x.Elevation).ToList();
         }
 
-        var seen = new HashSet<string>();
-        var taken = new HashSet<string>();
+        var seen = new HashSet<string>(keptComposites);
+        var taken = new HashSet<string>(keptComposites);
         var offered = new List<(string Id, ReceivedElement El)>();
         var joins = new Dictionary<string, List<string>>();
         var made = new List<string>();
@@ -304,6 +326,8 @@ public static class SpeckleReceive
                 progress?.Invoke("Bringing the objects in", i, total);
             }
             var el = r.Elements[i];
+            // A part of a native element left as it is: nothing to bring.
+            if (PartOfKept(el)) { unchanged++; continue; }
             // The one it updates: this model's earlier object with its applicationId, else with its Speckle id.
             var before = befores[i];
             string id;
@@ -355,6 +379,8 @@ public static class SpeckleReceive
                 || (el.Properties["Speckle"] as JsonObject)?["Type"] is JsonValue tv2 && tv2.TryGetValue<string>(out typeName) && typeName.Length > 0)
                 attrs[Lapin.Ifc.MeshRecognition.TypeNameKey] = typeName;
             attrs[Key] = Meta(el.ApplicationId, el.ObjectId, el.SpeckleType, el.Path);
+            // The object it came in as a part of (a curtain wall's mullion, a railing's top rail): what makes them one element (S4.1).
+            if (el.Host?.ApplicationId is { } hostApp) ((JsonObject)attrs[Key]!)["host"] = hostApp;
             attrs["source"] = SourceText(s);
 
             var storey = StoreyFor(el.Level, lowest);
@@ -392,14 +418,14 @@ public static class SpeckleReceive
             if (groupId != null) edit.RelateAll(Groups.Rel, groupId, made);
             else groupId = Groups.Make(edit, s.ModelName is { Length: > 0 } gn ? gn : "Speckle", made)?.Id;
         }
-        if (groupId != null && rejoin.Where(id => m.Get(id) != null).ToList() is { Count: > 0 } back) edit.RelateAll(Groups.Rel, groupId, back);
+        if (groupId != null && rejoin.Concat(reclassed).Where(id => m.Get(id) != null).ToList() is { Count: > 0 } back) edit.RelateAll(Groups.Rel, groupId, back);
         if (groupId != null) Groups.DropEmpty(edit, [groupId]);
 
         // The walls and slabs made native where they pass the gate: in their storeys and group already, which they keep.
         SpeckleRecognitionReport? recognition = null;
         if (o.Recognize && services != null)
         {
-            progress?.Invoke("Recognising walls and slabs", 0, 0);
+            progress?.Invoke("Recognising elements", 0, 0);
             recognition = SpeckleRecognition.Run(edit, services, offered, shift);
         }
         // The storeys of levels the version no longer has, removed when nothing stands on them; those made given their heights.
@@ -413,5 +439,14 @@ public static class SpeckleReceive
         return new SpeckleReceiveResult(added, updated, unchanged, removed, shared, triangles, lines, skipped, perStorey, notes, groupId, recognition, nativeNow, now.Count - nativeNow, levels?.Report);
     }
 
-    static string SourceText(SpeckleSource s) => $"Speckle: {s.ModelName ?? s.ModelId} ({s.Server})";
+    /// <summary>An id derived from a model's key and what it is for (an object's applicationId): the same every time.</summary>
+    public static string DerivedId(string key, string what) => GlobalId.FromGuid(new Guid(Md5.HashData(Encoding.UTF8.GetBytes(key + "\n" + what))));
+
+    /// <summary>
+    /// A native element made of several objects (a curtain wall of its mullions and panels, a railing with its top rail; S4.1): the
+    /// <c>speckle</c> attribute's <c>members</c>, each {applicationId, objectId}. It stands for its host (its applicationId and Speckle id).
+    /// </summary>
+    public const string MembersKey = "members";
+
+    internal static string SourceText(SpeckleSource s) => $"Speckle: {s.ModelName ?? s.ModelId} ({s.Server})";
 }

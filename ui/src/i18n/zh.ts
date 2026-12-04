@@ -486,8 +486,8 @@ export const ZH: Record<string, string> = {
   // Speckle receive, recognition (docs/plan-speckle.md, S3).
   "Recognition": "识别",
   "Recognise elements": "识别构件",
-  "Walls, floors, columns, beams, footings, doors and windows whose bodies Lapin rebuilds within 1 mm or 0.5 % become native elements; the rest stay references": "Lapin 能在 1 毫米或 0.5% 以内重建其形体的墙、楼板、柱、梁、基础、门和窗成为原生构件；其余保留为参照",
-  "An element becomes a native one only where its native body is the received one within 1 mm or 0.5 %, and where its own parameters (width, thickness, location line) agree with its body. A column or beam of a section Lapin has no parameters for takes its body's own; a door or window no configurator makes as it is stays a reference in its wall's native opening. Curtain walls stay references.": "只有当原生形体与接收的形体相差不超过 1 毫米或 0.5%，且其自身参数（宽度、厚度、定位线）与形体一致时，构件才成为原生构件。截面没有 Lapin 参数的柱或梁采用其形体自身的截面；没有配置器能按原样生成的门或窗保留为参照，位于其墙的原生洞口中。幕墙保留为参照。",
+  "Walls, floors, columns, beams, footings, doors, windows, curtain walls, railings, stairs and roofs whose bodies Lapin rebuilds within 1 mm or 0.5 % become native elements; the rest stay references": "Lapin 能在 1 毫米或 0.5% 以内重建其形体的墙、楼板、柱、梁、基础、门、窗、幕墙、栏杆、楼梯和屋顶成为原生构件；其余保留为参照",
+  "An element becomes a native one only where its native body is the received one within 1 mm or 0.5 %, and where its own parameters (width, thickness, location line) agree with its body. A column or beam of a section Lapin has no parameters for takes its body's own; a door or window no configurator makes as it is stays a reference in its wall's native opening. A curtain wall is made of its mullions and panels, a railing with its rails, each as one element.": "只有当原生形体与接收的形体相差不超过 1 毫米或 0.5%，且其自身参数（宽度、厚度、定位线）与形体一致时，构件才成为原生构件。截面没有 Lapin 参数的柱或梁采用其形体自身的截面；没有配置器能按原样生成的门或窗保留为参照，位于其墙的原生洞口中。幕墙由其竖梃和面板组成，栏杆连同其扶手，各作为一个构件。",
   "Recognised": "已识别",
   "References": "参照",
   "Stayed references:": "保留为参照：",
