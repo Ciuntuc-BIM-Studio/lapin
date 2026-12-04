@@ -25,9 +25,9 @@ public sealed record DocPage(double W, double H, double Top, double Right, doubl
 /// <summary>
 /// A piece of text with its look. <see cref="Field"/>: "page" or "pages" (filled by the writer: PAGE / NUMPAGES fields,
 /// text:page-number, the PDF's own count); <see cref="Missing"/>: a field the project does not fill yet (its key in Text),
-/// written as empty text and listed as to complete.
+/// written as empty text and listed as to complete; <see cref="Note"/>: why, when it says (a formula that does not read).
 /// </summary>
-public sealed record DocRun(string Text, bool Bold = false, bool Italic = false, string? Field = null, bool Missing = false);
+public sealed record DocRun(string Text, bool Bold = false, bool Italic = false, string? Field = null, bool Missing = false, string? Note = null);
 
 /// <summary>A block of a filled document.</summary>
 public abstract record DocBlock;

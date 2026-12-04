@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Lapin.Platform.Documents;
 
@@ -97,6 +98,21 @@ public static class DocNumbers
     /// <summary>A number cell written again in the document's language, its decimals and unit kept.</summary>
     public static string Reformat(string text, DocFormat f) =>
         Parse(text) is { } p ? Number(p.Value, f, p.Decimals) + (p.Unit.Length > 0 ? " " + p.Unit : "") : text;
+
+    /// <summary>
+    /// A field's value as a formula reads it (decision 1064): a number too when it starts with one written in the document's
+    /// language, its thousands grouped by threes (1.234,50 m² is 1234.5 in Romanian, 1,234.50 m² in English), else as any live
+    /// text reads it (<see cref="Lapin.Platform.XValue.Read"/>: a room's number 1.01 stays 1.01); its text kept either way.
+    /// </summary>
+    public static Lapin.Platform.XValue ReadValue(string text, DocFormat f)
+    {
+        var nf = FormatOf(f);
+        var m = Regex.Match(text, $@"^\s*([+\-−±]?)(\d{{1,3}}(?:{Regex.Escape(nf.NumberGroupSeparator)}\d{{3}})+|\d+)(?:{Regex.Escape(nf.NumberDecimalSeparator)}(\d+))?(?![\d.,])");
+        if (!m.Success) return Lapin.Platform.XValue.Read(text);
+        var digits = m.Groups[2].Value.Replace(nf.NumberGroupSeparator, "") + (m.Groups[3].Success ? "." + m.Groups[3].Value : "");
+        var v = double.Parse(digits, NumberStyles.Float, CultureInfo.InvariantCulture);
+        return new(m.Groups[1].Value is "-" or "−" ? -v : v, text);
+    }
 
     /// <summary>Whether a filled value is nothing: empty, or a zero however written (0, 0,00, 0.00 m²).</summary>
     public static bool IsEmpty(string? value) =>

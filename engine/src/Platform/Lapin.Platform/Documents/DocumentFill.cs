@@ -15,6 +15,13 @@ namespace Lapin.Platform.Documents;
 /// paragraph and lines starting with "- " a bulleted list. Inside a repeat, <c>{{&lt;prefix&gt;.&lt;field&gt;}}</c> reads the item
 /// (<c>{{room.name}}</c>), and <c>{{&lt;prefix&gt;.index}}</c> is its number from 1.
 /// </para>
+/// <para>
+/// A formula <c>{= …}</c> (decision 1064) is worked out by the one formula language of Lapin (<see cref="Expr"/>, as title
+/// blocks and drafting tables write it), its names the document's fields (<c>{= areas.usable / areas.built | 0.00}</c>), an
+/// item's inside a repeat (<c>{= room.area * 100 / sum(rooms.area) | 0.0}</c>), and among a function's values a collection's
+/// field over all its items (<c>sum(rooms.area)</c>, <c>count(rooms)</c>); a number written after the format following the
+/// bar, with the document's decimal mark. One that does not read is missing, as an empty field is: <c>= formula</c>, with why.
+/// </para>
 /// </summary>
 public static class DocumentFill
 {
@@ -173,6 +180,13 @@ public static class DocumentFill
             }
             for (var i = 0; i < text.Length; i++)
             {
+                if (text[i] == '{' && i + 1 < text.Length && text[i + 1] == '=' && LiveText.CloseOf(text, i + 2) is var close and > 0 && text[(i + 2)..close].Trim().Length > 0)
+                {
+                    Flush();
+                    o.Add(Formula(text[(i + 2)..close], bold, italic, record));
+                    i = close;
+                    continue;
+                }
                 if (text[i] == '{' && i + 1 < text.Length && text[i + 1] == '{' && text.IndexOf("}}", i + 2, StringComparison.Ordinal) is var end and > 0)
                 {
                     Flush();
@@ -198,6 +212,40 @@ public static class DocumentFill
             }
             Flush();
             return o;
+        }
+
+        /// <summary>A formula's run: its value as the format after the bar writes it, else missing („= formula”) with why.</summary>
+        DocRun Formula(string body, bool bold, bool italic, bool record)
+        {
+            var (formula, format) = LiveText.SplitFormat(body);
+            var (value, error) = Expr.TryEvalValue(formula, FormulaName, null, FormulaList);
+            if (value is { } v) return new DocRun(Write(v, format), bold, italic);
+            var key = "= " + formula.Trim();
+            if (record) Miss(key);
+            return new DocRun(key, bold, italic, Missing: true, Note: error);
+        }
+
+        /// <summary>A name in a formula: a field's value (an item's inside a repeat), read as a number when it starts with one; null when empty.</summary>
+        XValue? FormulaName(string key) => Value(key) is { } v ? DocNumbers.ReadValue(v, f) : null;
+
+        /// <summary>A collection (<c>rooms</c>: one value per item) or a field of its items (<c>rooms.area</c>: those that have it), among a function's values; null for any other name.</summary>
+        IReadOnlyList<XValue>? FormulaList(string name)
+        {
+            var dot = name.IndexOf('.');
+            var key = dot < 0 ? name : name[..dot];
+            if (!_collections.ContainsKey(key)) return null;
+            var items = ItemsOf(key);
+            if (dot < 0) return items.Select(_ => XValue.Of(1)).ToList();
+            var field = name[(dot + 1)..];
+            return items.Select(item => item.GetValueOrDefault(field)).Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => DocNumbers.ReadValue(v!, f)).ToList();
+        }
+
+        /// <summary>A formula's value written: a text as it is (a field's own, „123,45 m²”) unless a format asks for its number; a number by the format, in the document's marks.</summary>
+        string Write(XValue v, string? format)
+        {
+            format = format?.Trim() is { Length: > 0 } x ? x : null;
+            if (v.Text is { } t && (format == null || v.Number == null)) return t;
+            return v.Number is { } n ? Expr.Format(n, format, DocNumbers.FormatOf(f)) : "";
         }
 
         /// <summary>Text filled as plain text (a where's value, a table's title): the markup dropped, missing fields empty.</summary>

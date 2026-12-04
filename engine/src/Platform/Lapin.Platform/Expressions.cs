@@ -53,6 +53,8 @@ public static class Expr
     public const int MaxDepth = 64;
     /// <summary>The longest text a formula makes (a runaway concatenation stops there).</summary>
     public const int MaxText = 10_000;
+    /// <summary>The most values min and max take (a range's cells, a collection's items).</summary>
+    public const int MaxValues = 100_000;
 
     static readonly string[] Functions =
     [
@@ -98,10 +100,17 @@ public static class Expr
     /// <c>max(B2:D2; 10)</c>. A range stands only among a function's values; null from <paramref name="range"/> (or no
     /// <paramref name="range"/>) makes it an error. A drafting table's cells (docs/plan-drafting-tables.md) are its first reader.
     /// </summary>
-    public static XValue EvalValue(string formula, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range)
+    public static XValue EvalValue(string formula, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range) => EvalValue(formula, name, range, null);
+
+    /// <summary>
+    /// The value, with names that stand for many values among a function's values read by <paramref name="list"/>: a document's
+    /// collection and a field of its items (<c>sum(rooms.area)</c>, <c>count(rooms)</c>, <c>max(storeys.height)</c>). A name
+    /// <paramref name="list"/> does not know (null) is read by <paramref name="name"/> as one value, as it always was.
+    /// </summary>
+    public static XValue EvalValue(string formula, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range, Func<string, IReadOnlyList<XValue>?>? list)
     {
         if (formula.Length > MaxLength) throw new ExprException($"A formula is at most {MaxLength} characters.");
-        var p = new Parser(formula, name, range);
+        var p = new Parser(formula, name, range, list);
         var v = p.Expression(0);
         p.SkipSpace();
         if (!p.End) throw new ExprException($"„{formula}”: something after the formula's end at {p.Pos + 1}.");
@@ -109,9 +118,9 @@ public static class Expr
     }
 
     /// <summary>The value, a number or a text, or null with why.</summary>
-    public static (XValue? Value, string? Error) TryEvalValue(string formula, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range = null)
+    public static (XValue? Value, string? Error) TryEvalValue(string formula, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range = null, Func<string, IReadOnlyList<XValue>?>? list = null)
     {
-        try { return (EvalValue(formula, name, range), null); }
+        try { return (EvalValue(formula, name, range, list), null); }
         catch (ExprException e) { return (null, e.Message); }
     }
 
@@ -125,13 +134,16 @@ public static class Expr
     }
 
     /// <summary>A number as a format says (<c>0.00</c>, <c>#,##0</c>, <c>0.###</c>); none: up to three decimals, no trailing zeros.</summary>
-    public static string Format(double v, string? format)
+    public static string Format(double v, string? format) => Format(v, format, CultureInfo.InvariantCulture);
+
+    /// <summary>A number as a format says, its decimal and thousands marks those of <paramref name="marks"/> (a document's language: 0,85 in Romanian).</summary>
+    public static string Format(double v, string? format, IFormatProvider marks)
     {
         if (double.IsNaN(v) || double.IsInfinity(v)) return "—";
         if (format is { Length: > 0 })
-            try { return v.ToString(format.Trim(), CultureInfo.InvariantCulture); }
+            try { return v.ToString(format.Trim(), marks); }
             catch (FormatException) { }
-        return Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
+        return Math.Round(v, 3).ToString("0.###", marks);
     }
 
     /// <summary>A value written: a number (or a text that is only a number) as the format says, any other text as it is.</summary>
@@ -142,7 +154,7 @@ public static class Expr
         return v.Number is { } x ? Format(x, format) : "";
     }
 
-    sealed class Parser(string s, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range)
+    sealed class Parser(string s, Func<string, XValue?> name, Func<string, string, IReadOnlyList<XValue>?>? range, Func<string, IReadOnlyList<XValue>?>? list)
     {
         int i;
         int depth;
@@ -296,7 +308,7 @@ public static class Expr
                     SkipSpace();
                     if (!Eat(")"))
                     {
-                        do { if (Range() is { } values) args.AddRange(values); else args.Add(Expression(0)); } while (Eat(";") || Eat(","));
+                        do { if (Range() is { } values) args.AddRange(values); else if (Many() is { } many) args.AddRange(many); else args.Add(Expression(0)); } while (Eat(";") || Eat(","));
                         if (!Eat(")")) throw new ExprException($"{word}(…) is not closed.");
                     }
                     return Call(word.ToLowerInvariant(), args);
@@ -332,6 +344,21 @@ public static class Expr
             return range?.Invoke(from, to) ?? throw new ExprException($"„{from}:{to}” is not a range here.");
         }
 
+        /// <summary>A name that stands for many values among a function's values (the name alone, then the value's end), read by the caller; null (and nothing read) when there is none.</summary>
+        IReadOnlyList<XValue>? Many()
+        {
+            if (list == null) return null;
+            SkipSpace();
+            var save = i;
+            if (i >= s.Length || !(char.IsLetter(s[i]) || s[i] == '_')) return null;
+            while (i < s.Length && (char.IsLetterOrDigit(s[i]) || s[i] is '_' or '.')) i++;
+            var word = s[save..i];
+            SkipSpace();
+            if ((i >= s.Length || s[i] is ')' or ';' or ',') && list(word) is { } values) return values;
+            i = save;
+            return null;
+        }
+
         static XValue Call(string f, List<XValue> v)
         {
             void N(int lo, int hi) { if (v.Count < lo || v.Count > hi) throw new ExprException($"{f}(…) takes {(lo == hi ? lo.ToString(CultureInfo.InvariantCulture) : $"{lo} to {hi}")} values."); }
@@ -340,8 +367,8 @@ public static class Expr
             const double D = Math.PI / 180;
             switch (f)
             {
-                case "min": N(1, 64); return XValue.Of(Enumerable.Range(0, v.Count).Select(A).Min());
-                case "max": N(1, 64); return XValue.Of(Enumerable.Range(0, v.Count).Select(A).Max());
+                case "min": N(1, MaxValues); return XValue.Of(Enumerable.Range(0, v.Count).Select(A).Min());
+                case "max": N(1, MaxValues); return XValue.Of(Enumerable.Range(0, v.Count).Select(A).Max());
                 case "abs": N(1, 1); return XValue.Of(Math.Abs(A(0)));
                 case "round":
                 {

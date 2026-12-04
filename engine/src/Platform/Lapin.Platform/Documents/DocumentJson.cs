@@ -18,6 +18,7 @@ public static class DocumentJson
         if (r.Italic) o["italic"] = true;
         if (r.Field != null) o["field"] = r.Field;
         if (r.Missing) o["missing"] = true;
+        if (r.Note != null) o["note"] = r.Note;
         return o;
     }
 

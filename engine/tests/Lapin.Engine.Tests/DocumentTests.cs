@@ -61,7 +61,7 @@ public sealed class DocumentTests : IDisposable
     /// A small house: a basement, a ground floor and a first floor of 10 × 8 m walls (brick 25 cm + EPS 10 cm), an attic of the
     /// same walls; two rooms on the ground floor (an inner wall at x = 5), one on the first floor; a door and a window.
     /// </summary>
-    static (Fixture F, Dictionary<string, string> Storeys) House()
+    internal static (Fixture F, Dictionary<string, string> Storeys) House()
     {
         var f = new Fixture();
         var storeys = new Dictionary<string, string> { ["P"] = f.Storey };

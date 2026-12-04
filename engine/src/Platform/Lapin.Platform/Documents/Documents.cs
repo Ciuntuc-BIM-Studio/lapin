@@ -128,7 +128,7 @@ public static class Documents
 
         r.Query("document.list", (q, _) => new JsonArray(All(q.Model).Select(d => (JsonNode)Summary(d)).ToArray()));
 
-        // What a document can read: every field with its label and value now (the document's own too, given its id), the collections, the tables.
+        // What a document can read: every field with its label and value now (the document's own too, given its id), the collections, the tables, the formulas' functions.
         r.Query("document.fields", (q, a) =>
         {
             var doc = (string?)a["id"] is { } id ? Require(q.Model, id) : null;
@@ -145,6 +145,8 @@ public static class Documents
                     ["count"] = DocumentFill.Items(q, c.Key, f).Count,
                 }).ToArray()),
                 ["tables"] = new JsonArray(DocumentTables.Choices(q).Select(t => (JsonNode)new JsonObject { ["source"] = t.Source, ["label"] = t.Label }).ToArray()),
+                // The functions a formula {= …} may call, with how each is called (the editor's suggestions).
+                ["functions"] = new JsonArray(Expr.FunctionNames.Select(n => (JsonNode)new JsonObject { ["name"] = n, ["signature"] = Expr.Signatures.TryGetValue(n, out var sig) ? sig : n + "(…)" }).ToArray()),
             };
         });
 
