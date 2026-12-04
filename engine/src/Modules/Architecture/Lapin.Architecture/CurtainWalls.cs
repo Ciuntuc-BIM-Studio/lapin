@@ -76,7 +76,11 @@ public sealed record CurtainGrid(string Mode, int Count = 1, double Spacing = 1.
 /// <see cref="Offset"/> (decision 979): a plain member's centre across the wall, + out of the building (Archicad's frames stand off the
 /// panels' plane); <see cref="Engage"/>: how far the panels run into it (Archicad's panel connection hole). Both 0: as before.
 /// </para>
-public readonly record struct CurtainSection(double Width, double Depth, JsonObject? Profile = null, MemberPlace? Place = null, double Offset = 0, double Engage = 0);
+/// <para>
+/// <see cref="Outside"/> (decision 1094): how far an edge member stands out past the wall's extent, in the wall's plane (Revit's storefront
+/// sill and head, 88 mm under the base and over the top); 0: wholly inside, as before. Read only for the bottom and top members (<see cref="CurtainSpec.EdgeRails"/>).
+/// </para>
+public readonly record struct CurtainSection(double Width, double Depth, JsonObject? Profile = null, MemberPlace? Place = null, double Offset = 0, double Engage = 0, double Outside = 0);
 
 /// <summary>
 /// How a member's profile sits on its member (report #128): turned (degrees, counter-clockwise, in the profile's own x across the
@@ -139,7 +143,10 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
     string FrameColor, string GlassColor, string OpaqueColor, string? FrameMaterial = null, string? GlassMaterial = null, string? OpaqueMaterial = null,
     // The edge members' own section (decision 979: Archicad's boundary frames, wider and deeper than its mullions); null: the mullions'
     // up the ends and the transoms' along the bottom and top, as before.
-    CurtainSection? Boundary = null)
+    CurtainSection? Boundary = null,
+    // The bottom and top members' own section (decision 1094: Revit's storefront sill and head, of another height than its end mullions
+    // and standing out past the base and the top, <see cref="CurtainSection.Outside"/>); null: the boundary's, else the transoms', as before.
+    CurtainSection? EdgeRails = null)
 {
     public static readonly CurtainSpec Default = new(new CurtainGrid("max", Spacing: 1.5), new CurtainGrid("max", Spacing: 1.5),
         new CurtainSection(0.05, 0.15), new CurtainSection(0.05, 0.15), true, 0.024, "glass", "#3f3f46", "#9cc3e6", "#a1a1aa");
@@ -154,9 +161,9 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
             var place = s["place"] is JsonObject po && MemberPlace.From(po) is { IsDefault: false } mp ? mp : null;
             // A profile turned a quarter turn stands with its width and depth exchanged.
             var quarter = place != null && Math.Abs(Math.Abs(Math.Sin(place.Rotate * Math.PI / 180)) - 1) < 1e-9;
-            var (off, engage) = (Json.Number(s["offset"]) ?? 0, Math.Max(0, Json.Number(s["engage"]) ?? 0));
-            if (s["profile"] is JsonObject p && Json.Number(p["width"]) is { } pw && Json.Number(p["depth"]) is { } pd) return quarter ? new(pd, pw, p, place, off, engage) : new(pw, pd, p, place, off, engage);
-            return new(Json.Number(s["width"]) ?? f.Width, Json.Number(s["depth"]) ?? f.Depth, null, place, off, engage);
+            var (off, engage, outside) = (Json.Number(s["offset"]) ?? 0, Math.Max(0, Json.Number(s["engage"]) ?? 0), Math.Max(0, Json.Number(s["outside"]) ?? 0));
+            if (s["profile"] is JsonObject p && Json.Number(p["width"]) is { } pw && Json.Number(p["depth"]) is { } pd) return quarter ? new(pd, pw, p, place, off, engage, outside) : new(pw, pd, p, place, off, engage, outside);
+            return new(Json.Number(s["width"]) ?? f.Width, Json.Number(s["depth"]) ?? f.Depth, null, place, off, engage, outside);
         }
         static string Colour(JsonNode? x, string f) => HexColor.Read(x, f);
         static string? Named(JsonNode? x) => x is JsonValue v && v.TryGetValue<string>(out var t) && t.Trim().Length > 0 ? t.Trim() : null;
@@ -166,7 +173,8 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
             Json.Number(panel?["thickness"]) ?? d.PanelThickness, (string?)panel?["kind"] is "glass" or "opaque" ? (string)panel!["kind"]! : d.PanelKind,
             Colour(o["frameColor"], d.FrameColor), Colour(o["glassColor"], d.GlassColor), Colour(o["opaqueColor"], d.OpaqueColor),
             Named(o["frameMaterial"]), Named(o["glassMaterial"]), Named(o["opaqueMaterial"]),
-            o["boundary"] is JsonObject bo ? Sec(bo, d.Mullion) : null);
+            o["boundary"] is JsonObject bo ? Sec(bo, d.Mullion) : null,
+            o["edgeRails"] is JsonObject er ? Sec(er, d.Transom) : null);
     }
 
     public JsonObject ToJson() => WithMaterials(new()
@@ -186,6 +194,7 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
         if (s.Place is { IsDefault: false } place) o["place"] = place.ToJson();
         if (Math.Abs(s.Offset) > 1e-9) o["offset"] = Math.Round(s.Offset, 6);
         if (s.Engage > 1e-9) o["engage"] = Math.Round(s.Engage, 6);
+        if (s.Outside > 1e-9) o["outside"] = Math.Round(s.Outside, 6);
         return o;
     }
 
@@ -196,6 +205,7 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
         if (GlassMaterial != null) o["glassMaterial"] = GlassMaterial;
         if (OpaqueMaterial != null) o["opaqueMaterial"] = OpaqueMaterial;
         if (Boundary is { } b) o["boundary"] = SectionJson(b);
+        if (EdgeRails is { } er) o["edgeRails"] = SectionJson(er);
         return o;
     }
 
@@ -204,6 +214,7 @@ public sealed record CurtainSpec(CurtainGrid U, CurtainGrid V, CurtainSection Mu
     {
         if (!(Mullion.Width > 0 && Mullion.Depth > 0 && Transom.Width > 0 && Transom.Depth > 0)) return "Mullions and transoms need a width and a depth.";
         if (!(PanelThickness > 0) || PanelThickness > Math.Max(Mullion.Depth, Transom.Depth)) return "A panel is thicker than the members that hold it.";
+        if (EdgeRails is { } er && !(er.Width > 0 && er.Depth > 0 && er.Outside < er.Width)) return "The bottom and top members need a width and a depth, and stand out less than their width.";
         if (U.Mode == "count" && U.Count is < 1 or > 200 || V.Mode == "count" && V.Count is < 1 or > 200) return "A grid divides into 1 to 200 bays.";
         if (U.Mode is "spacing" or "max" && U.Spacing < 0.1 || V.Mode is "spacing" or "max" && V.Spacing < 0.1) return "A grid's spacing is at least 100 mm.";
         return null;
@@ -605,13 +616,16 @@ public static class CurtainWalls
         // level (transoms; the bottom's and top's likewise).
         var b = spec.Boundary;
         CurtainSection Up(int i) => b is { } bu && (i == 0 || i == u.Count - 1) ? bu : spec.Mullion;
-        CurtainSection Across(int j) => b is { } ba && (j == 0 || j == v.Count - 1) ? ba : spec.Transom;
+        // The bottom and top members: their own section when the spec has one (decision 1094), else the boundary's, else the transoms'.
+        CurtainSection Across(int j) => (j == 0 || j == v.Count - 1) && (spec.EdgeRails ?? b) is { } ba ? ba : spec.Transom;
+        // How far a bottom or top member stands out past the base or the top (0: wholly inside, as before).
+        double Out(int j) => spec.Edge && (j == 0 || j == v.Count - 1) && spec.EdgeRails is { } er ? er.Outside : 0;
         var pieces = new List<CurtainPiece>();
         // Half a member's reach on each side of a line (an edge member lies wholly inside).
         double Left(int i) => i == 0 ? 0 : i == u.Count - 1 ? (spec.Edge ? Up(i).Width : 0) : Up(i).Width / 2;
         double Right(int i) => i == u.Count - 1 ? 0 : i == 0 ? (spec.Edge ? Up(i).Width : 0) : Up(i).Width / 2;
-        double Below(int j) => j == 0 ? 0 : j == v.Count - 1 ? (spec.Edge ? Across(j).Width : 0) : Across(j).Width / 2;
-        double Above(int j) => j == v.Count - 1 ? 0 : j == 0 ? (spec.Edge ? Across(j).Width : 0) : Across(j).Width / 2;
+        double Below(int j) => j == 0 ? Out(j) : j == v.Count - 1 ? (spec.Edge ? Across(j).Width - Out(j) : 0) : Across(j).Width / 2;
+        double Above(int j) => j == v.Count - 1 ? Out(j) : j == 0 ? (spec.Edge ? Across(j).Width - Out(j) : 0) : Across(j).Width / 2;
         // How far a panel runs into the member at a line (no member, nothing).
         double EngU(int i) => (i == 0 || i == u.Count - 1) && !spec.Edge ? 0 : Up(i).Engage;
         double EngV(int j) => (j == 0 || j == v.Count - 1) && !spec.Edge ? 0 : Across(j).Engage;

@@ -8,6 +8,11 @@ export const ZH: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "此表中该行的标签；留空：默认值，使用图纸语言",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "此表中该行的标签；留空：默认值，使用图纸语言（管理 → 制图标准 → 项目 → 图纸语言）",
   "A row per level, named after the level; rename one in the table editor below the schedule": "每个楼层一行，以楼层命名；在表格下方的表格编辑器中重命名",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "独立的底部和顶部横框",
+  "Bottom and top member width": "底部和顶部横框宽度",
+  "Bottom and top member depth": "底部和顶部横框深度",
+  "Standing out past the base and the top": "伸出底边和顶边之外",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "在参考线上",
   "Plane locked: the same key again lets go": "平面已锁定：再按同一键释放",

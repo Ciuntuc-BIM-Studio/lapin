@@ -8,6 +8,11 @@ export const FR: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Le libellé de la ligne dans ce tableau ; vide : celui par défaut, dans la langue des dessins (Gérer → Normes de dessin → Projet → Langue des dessins)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Une ligne par niveau, au nom du niveau ; renommez-la dans l'éditeur de tableau sous le tableau",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Traverses basse et haute propres",
+  "Bottom and top member width": "Largeur des traverses basse et haute",
+  "Bottom and top member depth": "Profondeur des traverses basse et haute",
+  "Standing out past the base and the top": "Dépassement sous la base et au-dessus du haut",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Sur guide",
   "Plane locked: the same key again lets go": "Plan verrouillé : la même touche le libère",

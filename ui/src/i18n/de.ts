@@ -8,6 +8,11 @@ export const DE: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Die Beschriftung der Zeile in dieser Liste; leer: die Vorgabe, in der Zeichnungssprache (Verwalten → Zeichenstandards → Projekt → Zeichnungssprache)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Eine Zeile je Ebene, nach der Ebene benannt; umbenennen im Tabelleneditor unter der Liste",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Eigene untere und obere Riegel",
+  "Bottom and top member width": "Breite der unteren und oberen Riegel",
+  "Bottom and top member depth": "Tiefe der unteren und oberen Riegel",
+  "Standing out past the base and the top": "Überstand unter der Basis und über der Oberkante",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Auf Hilfslinie",
   "Plane locked: the same key again lets go": "Ebene gesperrt: dieselbe Taste noch einmal löst sie",

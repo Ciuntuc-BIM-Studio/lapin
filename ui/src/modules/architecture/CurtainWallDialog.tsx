@@ -35,6 +35,8 @@ export interface CurtainSpec {
   frameColor: string; glassColor: string; opaqueColor: string;
   /** The materials by name (report #76); without one, the colour. */
   frameMaterial?: string | null; glassMaterial?: string | null; opaqueMaterial?: string | null;
+  /** The bottom and top members' own section (decision 1094), `outside` how far they stand out past the base and the top; none: the edge members' as before. */
+  edgeRails?: (Section & { outside?: number }) | null;
 }
 interface Preview { problem: string | null; u?: number[]; v?: number[]; pieces?: { role: string; x0: number; x1: number; z0: number; z1: number }[] }
 
@@ -182,6 +184,16 @@ export function CurtainWallDialog() {
                 </details>
               ))}
               <label className="field-line"><span className="eyebrow">Edge members</span><input type="checkbox" checked={spec.edge} onChange={(e) => set({ edge: e.target.checked })} /></label>
+              {/* The bottom and top members of a section of their own, which may stand out past the base and the top (decision 1094). */}
+              {spec.edge && <label className="field-line"><span className="eyebrow">Bottom and top members of their own</span>
+                <input type="checkbox" data-testid="curtain-edge-rails" checked={!!spec.edgeRails}
+                  onChange={(e) => set({ edgeRails: e.target.checked ? { width: spec.transom.width, depth: spec.transom.depth, outside: 0 } : null })} /></label>}
+              {spec.edge && spec.edgeRails && <>
+                <Mm label="Bottom and top member width" value={spec.edgeRails.width} onChange={(v) => set({ edgeRails: { ...spec.edgeRails!, width: v } })} />
+                <Mm label="Bottom and top member depth" value={spec.edgeRails.depth} onChange={(v) => set({ edgeRails: { ...spec.edgeRails!, depth: v } })} />
+                <label className="field-line"><span className="eyebrow">Standing out past the base and the top</span>
+                  <LengthField metres={spec.edgeRails.outside ?? 0} min={0} onCommit={(m) => { if (m != null) set({ edgeRails: { ...spec.edgeRails!, outside: m } }); }} /></label>
+              </>}
               <label className="field-line"><span className="eyebrow">Panels</span>
                 <select value={spec.panel.kind} onChange={(e) => set({ panel: { ...spec.panel, kind: e.target.value as 'glass' | 'opaque' } })}>
                   <option value="glass">glass</option><option value="opaque">opaque</option>

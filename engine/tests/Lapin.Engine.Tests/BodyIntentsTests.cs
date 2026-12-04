@@ -86,6 +86,44 @@ public sealed class BodyIntentsTests
         Assert.Equal(0, Lapin.Model.Json.Number(BodyIntents.CurtainWall(TwoBays()).Intent!["spec"]!["boundary"]!["engage"]) ?? -1, 6);
     }
 
+    /// <summary>
+    /// A storefront as Revit's: end mullions 150 wide the wall's height (0 to 4 m), a 50 mm mullion between, its sill and head 136 mm high
+    /// standing 88 mm under the base and over the top, a glazed panel in each bay between their faces.
+    /// </summary>
+    internal static List<CurtainPart> Storefront(double dx = 0)
+    {
+        CurtainPart Of(string kind, string type, MeshBuilder m) => new(kind, [.. m.V.Select(v => new Vec3(v.X + dx, v.Y, v.Z))], type);
+        var parts = new List<CurtainPart>
+        {
+            Of("member", "150x150mm", Box(0, -0.075, 0, 0.15, 0.075, 4)), Of("member", "150x150mm", Box(2.85, -0.075, 0, 3, 0.075, 4)),
+            Of("member", "50x150mm", Box(1.475, -0.075, 0, 1.525, 0.075, 4)),
+        };
+        foreach (var (a, b) in new[] { (0.15, 1.475), (1.525, 2.85) })
+        {
+            parts.Add(Of("member", "150x150mm", Box(a, -0.075, -0.088, b, 0.075, 0.048)));
+            parts.Add(Of("member", "150x150mm", Box(a, -0.075, 3.952, b, 0.075, 4.088)));
+            parts.Add(Of("panel", "Glazed", Box(a, -0.0125, 0.048, b, 0.0125, 3.952)));
+        }
+        return parts;
+    }
+
+    [Fact]
+    public void A_storefront_whose_sill_and_head_stand_out_past_its_end_mullions_says_their_own_section()
+    {
+        var (it, why) = BodyIntents.CurtainWall(Storefront());
+        Assert.Null(why);
+        Assert.Equal(0, (double)it!["base"]!, 6);
+        Assert.Equal(4, (double)it["height"]!, 6);
+        var spec = it["spec"]!;
+        Assert.Equal(0.15, (double)spec["boundary"]!["width"]!, 6);
+        Assert.Equal(0.05, (double)spec["mullion"]!["width"]!, 6);
+        Assert.Equal(0.136, (double)spec["edgeRails"]!["width"]!, 6);
+        Assert.Equal(0.088, (double)spec["edgeRails"]!["outside"]!, 6);
+        Assert.Equal("[1.5]", spec["u"]!["offsets"]!.ToJsonString());
+        // Its sill and head the boundary's section, inside: none of their own, as before.
+        Assert.Null(BodyIntents.CurtainWall(TwoBays()).Intent!["spec"]!["edgeRails"]);
+    }
+
     [Fact]
     public void A_curtain_wall_with_a_door_in_a_cell_says_why_it_is_not_said()
     {

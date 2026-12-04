@@ -8,6 +8,11 @@ export const PL: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Etykieta wiersza w tym zestawieniu; pusta: domyślna, w języku rysunków (Zarządzaj → Standardy rysunkowe → Projekt → Język rysunków)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Jeden wiersz na poziom, nazwany od poziomu; zmień nazwę w edytorze tabeli pod zestawieniem",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Własne rygle dolny i górny",
+  "Bottom and top member width": "Szerokość rygli dolnego i górnego",
+  "Bottom and top member depth": "Głębokość rygli dolnego i górnego",
+  "Standing out past the base and the top": "Wystają poniżej podstawy i ponad górę",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Na linii pomocniczej",
   "Plane locked: the same key again lets go": "Płaszczyzna zablokowana: ten sam klawisz ją zwalnia",

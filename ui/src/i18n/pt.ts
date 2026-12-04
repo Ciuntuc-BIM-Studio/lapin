@@ -8,6 +8,11 @@ export const PT: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "O rótulo da linha neste mapa; vazio: o predefinido, no idioma dos desenhos",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "O rótulo da linha neste mapa; vazio: o predefinido, no idioma dos desenhos (Gerir → Normas de desenho → Projeto → Idioma dos desenhos)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Uma linha por nível, com o nome do nível; renomeie-a no editor de tabela sob o mapa",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Travessas inferior e superior próprias",
+  "Bottom and top member width": "Largura das travessas inferior e superior",
+  "Bottom and top member depth": "Profundidade das travessas inferior e superior",
+  "Standing out past the base and the top": "Saliência abaixo da base e acima do topo",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Na guia",
   "Plane locked: the same key again lets go": "Plano bloqueado: a mesma tecla de novo solta-o",

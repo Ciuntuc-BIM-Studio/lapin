@@ -6,6 +6,11 @@ export const TH: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ป้ายของแถวในตารางนี้; ว่าง: ค่าเริ่มต้น ในภาษาของแบบ (จัดการ → มาตรฐานการเขียนแบบ → โครงการ → ภาษาของแบบ)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "หนึ่งแถวต่อชั้น ตั้งชื่อตามชั้น; เปลี่ยนชื่อในตัวแก้ไขตารางใต้ตาราง",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "คานล่างและคานบนแยกเฉพาะ",
+  "Bottom and top member width": "ความกว้างคานล่างและคานบน",
+  "Bottom and top member depth": "ความลึกคานล่างและคานบน",
+  "Standing out past the base and the top": "ยื่นออกใต้ฐานและเหนือยอด",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "บนเส้นนำ",
   "Plane locked: the same key again lets go": "ล็อกระนาบแล้ว: กดปุ่มเดิมอีกครั้งเพื่อปลด",

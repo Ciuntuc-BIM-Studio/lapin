@@ -6,6 +6,11 @@ export const SV: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Radens etikett i denna förteckning; tom: standard, på ritningsspråket (Hantera → Ritstandarder → Projekt → Ritningsspråk)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "En rad per våning, namngiven efter våningen; byt namn i tabellredigeraren under förteckningen",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Egna nedre och övre reglar",
+  "Bottom and top member width": "Bredd på nedre och övre reglar",
+  "Bottom and top member depth": "Djup på nedre och övre reglar",
+  "Standing out past the base and the top": "Sticker ut under basen och över toppen",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "På hjälplinje",
   "Plane locked: the same key again lets go": "Planet låst: samma tangent igen släpper det",

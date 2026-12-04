@@ -6,6 +6,11 @@ export const RO: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eticheta rândului în acest extras; goală: cea implicită, în limba desenelor (Gestionare → Standarde de desen → Proiect → Limba desenelor)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Câte un rând pe nivel, cu numele nivelului; redenumește-l în editorul de tabel de sub extras",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Bare de jos și de sus proprii",
+  "Bottom and top member width": "Lățimea barelor de jos și de sus",
+  "Bottom and top member depth": "Adâncimea barelor de jos și de sus",
+  "Standing out past the base and the top": "Ies în afară sub bază și peste vârf",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Pe ghidaj",
   "Plane locked: the same key again lets go": "Plan blocat: aceeași tastă din nou îl eliberează",

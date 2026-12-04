@@ -16,6 +16,11 @@ export const LT: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Eilutės etiketė šioje lentelėje; tuščia: numatytoji, brėžinių kalba (Tvarkyti → Braižymo standartai → Projektas → Brėžinių kalba)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Po eilutę kiekvienam aukštui, pavadintą aukšto vardu; pervadinkite lentelės redaktoriuje po lentele",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Atskiri apatiniai ir viršutiniai skersiniai",
+  "Bottom and top member width": "Apatinių ir viršutinių skersinių plotis",
+  "Bottom and top member depth": "Apatinių ir viršutinių skersinių gylis",
+  "Standing out past the base and the top": "Išsikišimas žemiau pagrindo ir virš viršaus",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Ant pagalbinės linijos",
   "Plane locked: the same key again lets go": "Plokštuma užrakinta: tas pats klavišas ją atleidžia",

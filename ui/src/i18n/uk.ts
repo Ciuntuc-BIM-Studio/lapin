@@ -8,6 +8,11 @@ export const UK: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Підпис рядка в цій специфікації; порожньо: за замовчуванням, мовою креслень",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Підпис рядка в цій специфікації; порожньо: за замовчуванням, мовою креслень (Керування → Стандарти оформлення → Проєкт → Мова креслень)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "По рядку на рівень, з назвою рівня; перейменуйте його в редакторі таблиці під специфікацією",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Власні нижній і верхній ригелі",
+  "Bottom and top member width": "Ширина нижнього і верхнього ригелів",
+  "Bottom and top member depth": "Глибина нижнього і верхнього ригелів",
+  "Standing out past the base and the top": "Виступ нижче основи й вище верху",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "На напрямній",
   "Plane locked: the same key again lets go": "Площину зафіксовано: та сама клавіша знову її відпускає",

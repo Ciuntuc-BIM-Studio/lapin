@@ -8,6 +8,11 @@ export const ES: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "La etiqueta de la fila en este cuadro; vacía: la predeterminada, en el idioma de los planos",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "La etiqueta de la fila en este cuadro; vacía: la predeterminada, en el idioma de los planos (Gestionar → Normas de dibujo → Proyecto → Idioma de los planos)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Una fila por nivel, con el nombre del nivel; renómbrala en el editor de tabla bajo el cuadro",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Travesaños inferior y superior propios",
+  "Bottom and top member width": "Ancho de los travesaños inferior y superior",
+  "Bottom and top member depth": "Profundidad de los travesaños inferior y superior",
+  "Standing out past the base and the top": "Sobresalen bajo la base y sobre la parte superior",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "En guía",
   "Plane locked: the same key again lets go": "Plano bloqueado: la misma tecla otra vez lo suelta",

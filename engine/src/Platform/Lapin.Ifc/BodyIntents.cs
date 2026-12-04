@@ -98,13 +98,17 @@ public static class BodyIntents
         var lying = members.Where(b => b.Dz <= b.Du).ToList();
         if (uprights.Count == 0 || lying.Count == 0) return (null, "a curtain wall without mullions on its ends, bottom and top");
         var ts = Lines(uprights.Select(b => b.Uc));
-        var zs = Lines(lying.Select(b => b.Zc));
-        if (ts.Count < 2 || zs.Count < 2) return (null, "a curtain wall without mullions on its ends, bottom and top");
+        if (ts.Count < 2) return (null, "a curtain wall without mullions on its ends, bottom and top");
         double U0 = boxes.Min(b => b.box.U0), U1 = boxes.Max(b => b.box.U1), Z0 = boxes.Min(b => b.box.Z0), Z1 = boxes.Max(b => b.box.Z1);
-        // Lapin's edge members stand on its ends the whole height: bottom and top members reaching under or over them are of another
-        // section on those edges (Revit's storefront boundary mullions: 136 mm high, 88 mm under its end mullions).
-        if (lying.Any(b => b.Z0 < uprights.Min(u => u.Z0) - 1e-3 || b.Z1 > uprights.Max(u => u.Z1) + 1e-3))
-            return (null, "a curtain wall whose bottom or top members reach past its end mullions (a section of their own on those edges: a later stage)");
+        // Its base and top: where its end mullions stand (Lapin's run its whole height); its bottom and top members those lying on
+        // them, which may stand out past them (decision 1094: Revit's storefront sill and head), the rest its transoms.
+        var outerUp = uprights.Where(b => Math.Abs(b.Uc - ts[0]) < 1e-3 || Math.Abs(b.Uc - ts[^1]) < 1e-3).ToList();
+        var (zb, zt) = (outerUp.Min(b => b.Z0), outerUp.Max(b => b.Z1));
+        var bottom = lying.Where(b => b.Z0 <= zb + 1e-3).ToList();
+        var top = lying.Where(b => b.Z1 >= zt - 1e-3).ToList();
+        if (bottom.Count == 0 || top.Count == 0) return (null, "a curtain wall without mullions on its ends, bottom and top");
+        var inner = lying.Except(bottom).Except(top).ToList();
+        var zs = Lines(inner.Select(b => b.Zc));
         // Every grid line runs the whole wall (Lapin's grid lines do): its members cover it, end to end.
         static bool Covers(IEnumerable<(double A, double B)> spans, double from, double to)
         {
@@ -115,20 +119,20 @@ public static class BodyIntents
         foreach (var t in ts)
         {
             var on = uprights.Where(b => Math.Abs(b.Uc - t) < 1e-3).ToList();
-            var inner = t != ts[0] && t != ts[^1];
+            var mid = t != ts[0] && t != ts[^1];
             // An inner mullion runs between the transoms (Revit's way, Lapin's too): it covers the wall's height with the transoms it meets.
-            var spans = on.Select(b => (b.Z0, b.Z1)).Concat(inner ? lying.Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1)) : []);
-            if (!Covers(spans, Z0, Z1)) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+            var spans = on.Select(b => (b.Z0, b.Z1)).Concat(mid ? inner.Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1)) : []);
+            if (!Covers(spans, zb, zt)) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
         }
-        foreach (var z in zs)
+        foreach (var line in new[] { bottom, top }.Concat(zs.Select(z => inner.Where(b => Math.Abs(b.Zc - z) < 1e-3).ToList())))
         {
-            var on = lying.Where(b => Math.Abs(b.Zc - z) < 1e-3).Select(b => (b.U0, b.U1));
+            var (lz0, lz1) = (line.Min(b => b.Z0), line.Max(b => b.Z1));
             // A transom runs between the mullions: the line is covered with the mullions it meets.
-            var spans = on.Concat(uprights.Where(b => b.Z0 <= z + 1e-3 && b.Z1 >= z - 1e-3).Select(b => (b.U0, b.U1)));
+            var spans = line.Select(b => (b.U0, b.U1)).Concat(uprights.Where(b => b.Z0 <= lz1 + 1e-3 && b.Z1 >= lz0 - 1e-3).Select(b => (b.U0, b.U1)));
             if (!Covers(spans, U0, U1)) return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)");
         }
-        if (plates.Count != (ts.Count - 1) * (zs.Count - 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
-        // The sections: the boundary's (its outer members, all four sides), the mullions' and the transoms'.
+        if (plates.Count != (ts.Count - 1) * (zs.Count + 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
+        // The sections: the boundary's (its end mullions), the bottom and top members', the mullions' and the transoms'.
         JsonObject? Section(List<Box> of, bool upright)
         {
             if (of.Count == 0) return null;
@@ -142,51 +146,58 @@ public static class BodyIntents
                 ["offset"] = R(-(nc - plane)) + 0.0, ["engage"] = 0,
             };
         }
-        var outerUp = uprights.Where(b => Math.Abs(b.Uc - ts[0]) < 1e-3 || Math.Abs(b.Uc - ts[^1]) < 1e-3).ToList();
-        var outerLying = lying.Where(b => Math.Abs(b.Zc - zs[0]) < 1e-3 || Math.Abs(b.Zc - zs[^1]) < 1e-3).ToList();
         var boundary = Section(outerUp, true);
-        if (boundary == null || Section(outerLying, false) is not { } bl || bl.ToJsonString() != boundary.ToJsonString())
-            return (null, "a curtain wall whose outer mullions are not all of one section");
+        if (boundary == null) return (null, "a curtain wall whose outer mullions are not all of one section");
         var half = (double)boundary["width"]! / 2;
-        var innerUp = uprights.Except(outerUp).ToList();
-        var innerLying = lying.Except(outerLying).ToList();
-        var mullion = Section(innerUp, true);
-        var transom = Section(innerLying, false);
-        if (innerUp.Count > 0 && mullion == null || innerLying.Count > 0 && transom == null)
+        var rails = Section([.. bottom, .. top], false);
+        if (rails == null) return (null, "a curtain wall whose bottom and top members are not all of one section");
+        // How far the bottom and top members stand out past the base and the top: the same at both, never into the wall.
+        var (outB, outT) = (zb - bottom.Min(b => b.Z0), top.Max(b => b.Z1) - zt);
+        if (Math.Abs(outB - outT) > 1e-3 || outB < -1e-3) return (null, "a curtain wall whose bottom and top members stand out unevenly (a later stage)");
+        var outside = Math.Max(0, (outB + outT) / 2);
+        var railW = (double)rails["width"]!;
+        if (outside >= railW - 1e-4) return (null, "a curtain wall whose bottom and top members stand wholly outside it");
+        if (outside > 1e-4) rails["outside"] = R(outside);
+        // Its own bottom and top section only where it is not the boundary's, as Lapin's edge members were before (one section).
+        var ownRails = rails.ToJsonString() != boundary.ToJsonString();
+        var mullion = Section([.. uprights.Except(outerUp)], true);
+        var transom = Section(inner, false);
+        if (uprights.Except(outerUp).Any() && mullion == null || inner.Count > 0 && transom == null)
             return (null, "a curtain wall whose inner mullions are not all of one section");
         // Lapin's edge members lie inside its extent: the ends half a boundary member past the outer lines, as Revit's.
-        var (t0, t1, zb, zt) = (ts[0] - half, ts[^1] + half, zs[0] - half, zs[^1] + half);
-        if (Math.Abs(t0 - U0) > 1e-3 || Math.Abs(t1 - U1) > 1e-3 || Math.Abs(zb - Z0) > 1e-3 || Math.Abs(zt - Z1) > 1e-3)
+        var (t0, t1) = (ts[0] - half, ts[^1] + half);
+        if (Math.Abs(t0 - U0) > 1e-3 || Math.Abs(t1 - U1) > 1e-3 || Math.Abs(zb - outside - Z0) > 1e-3 || Math.Abs(zt + outside - Z1) > 1e-3)
             return (null, "a curtain wall whose outer mullions are not on its edges");
         // How far the panels run into each kind of member past its face (Revit's panel runs to the grid line behind members set off its
         // plane): each panel's edges against the members of its cell's lines, the same for every panel of a kind, else none.
         var mw = mullion is { } mj ? (double)mj["width"]! : (double)boundary["width"]!;
-        var tw = transom is { } tj ? (double)tj["width"]! : (double)boundary["width"]!;
-        var into = new Dictionary<string, List<double>> { ["boundary"] = [], ["mullion"] = [], ["transom"] = [] };
+        var tw = transom is { } tj ? (double)tj["width"]! : railW;
+        var vs = zs.Prepend(zb).Append(zt).ToList();
+        var into = new Dictionary<string, List<double>> { ["boundary"] = [], ["rails"] = [], ["mullion"] = [], ["transom"] = [] };
         foreach (var (_, b) in plates)
         {
             var i = ts.FindLastIndex(t => t <= b.Uc);
-            var j = zs.FindLastIndex(z => z <= b.Zc);
-            if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= zs.Count) continue;
-            void Side(bool outer, bool upright, double overlap) => into[outer ? "boundary" : upright ? "mullion" : "transom"].Add(overlap);
-            Side(i == 0, true, ts[i] + (i == 0 ? half : mw / 2) - b.U0);
-            Side(i + 1 == ts.Count - 1, true, b.U1 - (ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2)));
-            Side(j == 0, false, zs[j] + (j == 0 ? half : tw / 2) - b.Z0);
-            Side(j + 1 == zs.Count - 1, false, b.Z1 - (zs[j + 1] - (j + 1 == zs.Count - 1 ? half : tw / 2)));
+            var j = vs.FindLastIndex(z => z <= b.Zc);
+            if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= vs.Count) continue;
+            into[i == 0 ? "boundary" : "mullion"].Add(ts[i] + (i == 0 ? half : mw / 2) - b.U0);
+            into[i + 1 == ts.Count - 1 ? "boundary" : "mullion"].Add(b.U1 - (ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2)));
+            into[j == 0 ? "rails" : "transom"].Add(vs[j] + (j == 0 ? railW - outside : tw / 2) - b.Z0);
+            into[j + 1 == vs.Count - 1 ? "rails" : "transom"].Add(b.Z1 - (vs[j + 1] - (j + 1 == vs.Count - 1 ? railW - outside : tw / 2)));
         }
         foreach (var (kind, overlaps) in into)
             if (overlaps.Count > 0 && Same(overlaps) && overlaps.Average() > 1e-4)
-                foreach (var section in new[] { kind == "boundary" ? boundary : kind == "mullion" ? mullion : transom })
-                    if (section != null) section["engage"] = R(overlaps.Average());
+                if ((kind switch { "boundary" => boundary, "rails" => rails, "mullion" => mullion, _ => transom }) is { } sec) sec["engage"] = R(overlaps.Average());
+        ownRails = rails.ToJsonString() != boundary.ToJsonString();
         var kinds = plates.Select(p => PanelKind(p.p.TypeName ?? "")).Distinct().ToList();
         if (kinds.Count != 1) return (null, "a curtain wall of glazed and solid panels (a later stage: a panel type per cell)");
         var spec = new JsonObject
         {
             ["u"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. ts.Skip(1).SkipLast(1).Select(t => (JsonNode)R(t - t0))]) },
-            ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. zs.Skip(1).SkipLast(1).Select(z => (JsonNode)R(z - zb))]) },
+            ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray([.. zs.Select(z => (JsonNode)R(z - zb))]) },
             ["mullion"] = mullion ?? (JsonObject)boundary.DeepClone(), ["transom"] = transom ?? (JsonObject)boundary.DeepClone(), ["boundary"] = boundary, ["edge"] = true,
             ["panel"] = new JsonObject { ["thickness"] = R(thickness), ["kind"] = kinds[0] },
         };
+        if (ownRails) spec["edgeRails"] = rails;
         // Its materials (decision 1038): its mullions' and its panels' own, when each kind is of one, so its glass is the source's glass.
         static string? One(IEnumerable<string?> names) => names.Distinct().ToList() is [{ Length: > 0 } n] ? n : null;
         if (One(parts.Where(p => p.Kind == "member").Select(p => p.Material)) is { } frame) spec["frameMaterial"] = frame;

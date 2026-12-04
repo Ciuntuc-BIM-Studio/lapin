@@ -88,4 +88,38 @@ public class CurtainWallTests
         }
         Assert.Equal(c.Length, f.Session.Quantities(cw)[0].Quantities.Single(x => x.Name == "Length").Value, 9);
     }
+
+    /// <summary>
+    /// Its bottom and top members of a section of their own (decision 1094), standing out past the base and the top (Revit's storefront:
+    /// 136 mm high, 88 mm under its end mullions): laid so, the panels between their inner faces; without one, as before.
+    /// </summary>
+    [Fact]
+    public void Its_bottom_and_top_members_may_have_their_own_section_standing_out_past_its_ends()
+    {
+        var spec = CurtainSpec.From(new JsonObject
+        {
+            ["u"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray(1.5) }, ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray() },
+            ["mullion"] = new JsonObject { ["width"] = 0.05, ["depth"] = 0.15 }, ["transom"] = new JsonObject { ["width"] = 0.05, ["depth"] = 0.15 },
+            ["boundary"] = new JsonObject { ["width"] = 0.15, ["depth"] = 0.15 },
+            ["edgeRails"] = new JsonObject { ["width"] = 0.136, ["depth"] = 0.15, ["outside"] = 0.088 },
+            ["edge"] = true, ["panel"] = new JsonObject { ["thickness"] = 0.025, ["kind"] = "glass" },
+        });
+        Assert.Equal(0.088, spec.EdgeRails!.Value.Outside, 9);
+        var l = CurtainWalls.Layout(spec, 3, 4);
+        var bottom = l.Pieces.Where(p => p.Role == "transom" && p.Key.EndsWith(":0", StringComparison.Ordinal)).ToList();
+        Assert.All(bottom, p => { Assert.Equal(-0.088, p.Z0, 9); Assert.Equal(0.048, p.Z1, 9); });
+        var top = l.Pieces.Where(p => p.Role == "transom" && p.Key.EndsWith(":1", StringComparison.Ordinal)).ToList();
+        Assert.All(top, p => { Assert.Equal(3.952, p.Z0, 9); Assert.Equal(4.088, p.Z1, 9); });
+        Assert.All(l.Pieces.Where(p => p.Role == "panel"), p => { Assert.Equal(0.048, p.Z0, 9); Assert.Equal(3.952, p.Z1, 9); });
+        // The end mullions stand the wall's height, the boundary's width.
+        Assert.All(l.Pieces.Where(p => p.Role == "mullion" && p.Key is "mullion:0"), p => { Assert.Equal(0, p.Z0, 9); Assert.Equal(4, p.Z1, 9); Assert.Equal(0.15, p.A1, 9); });
+        // Written back as read; a spec without it is laid as before and writes none.
+        Assert.Equal(0.088, (double)spec.ToJson()["edgeRails"]!["outside"]!, 9);
+        Assert.Null(CurtainSpec.Default.ToJson()["edgeRails"]);
+        var pj = spec.ToJson();
+        pj.Remove("edgeRails");
+        var plain = CurtainSpec.From(pj);
+        Assert.All(CurtainWalls.Layout(plain, 3, 4).Pieces.Where(p => p.Role == "transom" && p.Key.EndsWith(":0", StringComparison.Ordinal)), p => { Assert.Equal(0, p.Z0, 9); Assert.Equal(0.15, p.Z1, 9); });
+        Assert.NotNull(spec with { EdgeRails = new CurtainSection(0.1, 0.15, Outside: 0.1) } is { } bad ? bad.Problem() : null);
+    }
 }

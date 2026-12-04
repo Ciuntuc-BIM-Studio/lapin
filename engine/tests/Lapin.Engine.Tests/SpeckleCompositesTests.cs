@@ -161,6 +161,25 @@ public sealed class SpeckleCompositesTests
         Assert.Equal(CurtainWalls.Class, cw.Class);
     }
 
+    /// <summary>A Revit storefront whose sill and head stand out past its end mullions (decision 1094): Lapin's, within the gate.</summary>
+    [Fact]
+    public async Task A_storefront_with_its_sill_and_head_past_its_end_mullions_comes_in_as_lapins()
+    {
+        var (f, module) = Project();
+        var n = 0;
+        var parts = BodyIntentsTests.Storefront().Select(p =>
+        {
+            var box = BodyIntentsTests.Box(p.Vertices.Min(v => v.X), p.Vertices.Min(v => v.Y), p.Vertices.Min(v => v.Z), p.Vertices.Max(v => v.X), p.Vertices.Max(v => v.Y), p.Vertices.Max(v => v.Z));
+            return p.Kind == "panel" ? Obj($"s{++n}", "Curtain Panels", "System Panel", "Glazed", [Mesh($"s{n}", box)]) : Obj($"s{++n}", "Curtain Wall Mullions", "Rectangular Mullion", p.TypeName!, [Mesh($"s{n}", box)]);
+        }).ToList();
+        var r = Receive(f, module, await RoundTrip(Version(Obj("sf", "Walls", "Curtain Wall", "Storefront", [], parts))), "v1");
+        var cw = ByApp(f, "sf");
+        Assert.True(!StoredBodies.Has(cw), r["recognition"]!.ToJsonString());
+        var (lo, hi) = f.Bounds(cw.Id);
+        Assert.Equal(-0.088, lo.Z, 3);
+        Assert.Equal(4.088, hi.Z, 3);
+    }
+
     [Fact]
     public async Task A_curtain_wall_with_a_door_in_a_cell_stays_its_references_saying_why()
     {

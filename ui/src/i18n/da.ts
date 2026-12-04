@@ -8,6 +8,11 @@ export const DA: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Rækkens etiket i denne liste; tom: standarden, på tegningssproget (Administrer → Tegningsstandarder → Projekt → Tegningssprog)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "En række pr. niveau, navngivet efter niveauet; omdøb den i tabeleditoren under listen",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Egne nederste og øverste rigler",
+  "Bottom and top member width": "Bredde af nederste og øverste rigler",
+  "Bottom and top member depth": "Dybde af nederste og øverste rigler",
+  "Standing out past the base and the top": "Rager ud under bunden og over toppen",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "På hjælpelinje",
   "Plane locked: the same key again lets go": "Plan låst: samme tast igen slipper",

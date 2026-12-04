@@ -8,6 +8,11 @@ export const LO: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "ປ້າຍຂອງແຖວໃນຕາຕະລາງນີ້; ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ, ໃນພາສາແບບແຕ້ມ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ໂຄງການ → ພາສາແບບແຕ້ມ)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "ໜຶ່ງແຖວຕໍ່ຊັ້ນ, ຕັ້ງຊື່ຕາມຊັ້ນ; ປ່ຽນຊື່ໃນຕົວແກ້ໄຂຕາຕະລາງລຸ່ມຕາຕະລາງ",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "ຄານລຸ່ມ ແລະ ຄານເທິງແຍກສະເພາະ",
+  "Bottom and top member width": "ຄວາມກວ້າງຂອງຄານລຸ່ມ ແລະ ຄານເທິງ",
+  "Bottom and top member depth": "ຄວາມເລິກຂອງຄານລຸ່ມ ແລະ ຄານເທິງ",
+  "Standing out past the base and the top": "ຍື່ນອອກໃຕ້ຖານ ແລະ ເທິງຍອດ",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "ຢູ່ເສັ້ນນຳທາງ",
   "Plane locked: the same key again lets go": "ລັອກພື້ນແລ້ວ: ກົດປຸ່ມເດີມອີກຄັ້ງເພື່ອປົດ",

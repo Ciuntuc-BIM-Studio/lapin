@@ -6,6 +6,11 @@ export const EL: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Η ετικέτα της γραμμής σε αυτόν τον πίνακα· κενή: η προεπιλογή, στη γλώσσα των σχεδίων (Διαχείριση → Πρότυπα σχεδίασης → Έργο → Γλώσσα σχεδίων)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Μία γραμμή ανά στάθμη, με το όνομα της στάθμης· μετονομάστε τη στον επεξεργαστή πίνακα κάτω από τον πίνακα",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  'Bottom and top members of their own': 'Δικά τους κάτω και πάνω οριζόντια μέλη',
+  'Bottom and top member width': 'Πλάτος κάτω και πάνω οριζόντιων μελών',
+  'Bottom and top member depth': 'Βάθος κάτω και πάνω οριζόντιων μελών',
+  'Standing out past the base and the top': 'Προεξοχή κάτω από τη βάση και πάνω από την κορυφή',
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Σε οδηγό",
   "Plane locked: the same key again lets go": "Επίπεδο κλειδωμένο: το ίδιο πλήκτρο ξανά το απελευθερώνει",

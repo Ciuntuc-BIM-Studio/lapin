@@ -221,6 +221,8 @@ Not yet: what cannot lean cannot taper either (curved walls, a wall with its own
 
 **Members…** gives chosen mullions and transoms a profile of their own. The wall's elevation shows every member: click one (<kbd>Shift</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> adds more, or take all the mullions or all the transoms), choose a profile from the [profile libraries](profiles.md) or a plain box, its **Rotation** and **Mirror**, its alignment across the member (front or back face on its plane) and along it (start or end edge on the grid line or level), and its offsets across and out of the building; the picture beside shows the section as it sits. **Apply to the chosen** gives them the style, **Back to the type's** takes it off. A type's own profile has the same place fields in **Curtain walls…**, for every wall of the type. The profile stays a copy in the project: **Update from the library** changes every member made of it, in this wall and in others.
 
+**Bottom and top members of their own**, in **Curtain walls…** under **Edge members**, gives a type's sill and head a section of their own (their width and depth), apart from the mullions at its ends, and how far they **stand out past the base and the top** (a storefront's sill reaching below the floor line). The end mullions still run the wall's height, the panels stop at the sill's and head's inner faces. Unticked, the edge members are one section, as before. A Revit storefront received from Speckle comes in this way.
+
 ![Members: a profile placed on the mullions chosen](shots/curtain-members-dialog.webp)
 
 ![Two mullions with a profile of their own, in 3D](shots/curtain-members-3d.webp)

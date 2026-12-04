@@ -8,6 +8,11 @@ export const IT: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "L'etichetta della riga in questo abaco; vuota: quella predefinita, nella lingua dei disegni",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "L'etichetta della riga in questo abaco; vuota: quella predefinita, nella lingua dei disegni (Gestisci → Standard di disegno → Progetto → Lingua dei disegni)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "Una riga per livello, col nome del livello; rinominala nell'editor della tabella sotto l'abaco",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Traversi inferiore e superiore propri",
+  "Bottom and top member width": "Larghezza dei traversi inferiore e superiore",
+  "Bottom and top member depth": "Profondità dei traversi inferiore e superiore",
+  "Standing out past the base and the top": "Sporgenza sotto la base e sopra la sommità",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "Su guida",
   "Plane locked: the same key again lets go": "Piano bloccato: lo stesso tasto lo rilascia",

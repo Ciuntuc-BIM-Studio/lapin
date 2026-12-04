@@ -8,6 +8,11 @@ export const RU: Record<string, string> = {
   "The row's label on this schedule; empty: the default, in the drawing language": "Подпись строки в этой спецификации; пусто: по умолчанию, на языке чертежей",
   "The row's label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)": "Подпись строки в этой спецификации; пусто: по умолчанию, на языке чертежей (Управление → Стандарты оформления → Проект → Язык чертежей)",
   "A row per level, named after the level; rename one in the table editor below the schedule": "По строке на уровень, с именем уровня; переименуйте её в редакторе таблицы под спецификацией",
+  // A curtain wall's bottom and top members of their own (decision 1094).
+  "Bottom and top members of their own": "Собственные нижний и верхний ригели",
+  "Bottom and top member width": "Ширина нижнего и верхнего ригелей",
+  "Bottom and top member depth": "Глубина нижнего и верхнего ригелей",
+  "Standing out past the base and the top": "Выступ ниже основания и выше верха",
   // Working in the 3D tab alone (forum topic 362, decisions 1081, 1082).
   "On guide": "На направляющей",
   "Plane locked: the same key again lets go": "Плоскость зафиксирована: та же клавиша снова её отпускает",
