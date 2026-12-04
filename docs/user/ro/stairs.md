@@ -110,6 +110,12 @@ Planul etajului în care ajunge o scară o arată și pe ea: partea scării care
 
 Planul etajului în care ajunge o scară o arată și pe ea: partea scării care ajunge la acel etaj, tăiată de plan, cu trepte, podest și linia de pas, iar săgeata se încheie cu **DN** (în jos) la ultima treaptă, în loc de **UP** la picior. **Eticheta** cu mărimile scării se scrie doar în planul etajului de la care pornește. Treptele numerotate și celelalte alegeri de la **În plan** urmează tipul scării, ca pe etajul ei.
 
+### Unde scara întâlnește o grindă, o placă sau un perete
+
+O scară sau o rampă cedează în fața structurii în care intră. Acolo unde placa ei înclinată urcă în grinda care o reazemă, unde un podest intră într-o placă sau unde o rampă a scării intră într-un perete ori într-un stâlp, scara se oprește la fața acelui element: grinda, placa sau peretele rămân întregi. O secțiune desenează atunci cele două betoane ca o singură suprafață când sunt din același material (fără linie între ele, iar intradosul înclinat al scării se oprește la grindă) și păstrează linia dintre ele când materialele diferă. Volumul de beton al scării, în cantitățile ei și în deviz, lasă deoparte ce se află în grindă sau în placă, deci e numărat o singură dată. Scările și rampele au rangul 45 în **Gestionare → Ordinea de tăiere**, sub pereți (50), plăci (60), grinzi (80) și stâlpi (90), și nu taie nimic. O grindă, o placă sau un perete dintr-un material la care **Se îmbină cu alte elemente** e debifat nu taie scara.
+
+![Secțiune printr-o scară de beton care intră în grinda care o reazemă: un singur beton, fără linie între ele](shots/stair-meets-beam-section.webp)
+
 ## Scara din schiță
 
 Când nicio formă gata făcută nu se potrivește, desenează scara ca în Revit. **Arhitectură → Circulații → Scară din schiță** (sau scrie `STS`) deschide o planșă proprie: un plan al nivelului, cu formularul lateral al scării alături. Desenează cu uneltele din Desen linii de trei roluri, alese cu butoanele din capul formularului:

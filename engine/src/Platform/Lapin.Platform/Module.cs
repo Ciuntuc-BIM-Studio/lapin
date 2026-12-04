@@ -330,6 +330,15 @@ public interface ICutters
     /// </summary>
     IReadOnlyList<(Solid Solid, double Priority)> ForLayers(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) =>
         [.. For(target, model, bounds).Select(s => (s, double.MaxValue))];
+    /// <summary>
+    /// <see cref="For"/>'s envelopes with the element each is of (null when not known), for a target that shapes what cuts it
+    /// (a stair keeps the opening it made in the floor above, decision 1125: <see cref="CutPriorities.Apply"/>'s <c>shape</c>).
+    /// </summary>
+    IReadOnlyList<(Entity? By, Solid Solid)> ForEach(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) =>
+        [.. For(target, model, bounds).Select(s => ((Entity?)null, s))];
+    /// <summary><see cref="ForLayers"/>'s layers with the element each is of (null when not known).</summary>
+    IReadOnlyList<(Entity? By, Solid Solid, double Priority)> ForLayersEach(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) =>
+        [.. ForLayers(target, model, bounds).Select(x => ((Entity?)null, x.Solid, x.Priority))];
 }
 
 /// <summary>An entity's quantity sets, from its built geometry (null: none) and the model.</summary>

@@ -180,11 +180,13 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     bool Raised(Entity e, IModelView model, int mine) =>
         e.NumOrNull("cutPriority") > mine || (e.Str("exportAs") is { } x && ClassPriority(x, model) > mine) || CutOrder.ByMaterial(e, model) > mine;
 
-    public IReadOnlyList<Solid> For(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
+    public IReadOnlyList<Solid> For(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) => [.. ForEach(target, model, bounds).Select(x => x.Solid)];
+
+    public IReadOnlyList<(Entity? By, Solid Solid)> ForEach(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
     {
         // An element of a material that stays out of joins (forum topic 59) is cut by nothing, and cuts nothing (below).
         if (PriorityOf(target, model) is not { } mine || !Materials.Joins(model, target)) return [];
-        var o = new List<Solid>();
+        var o = new List<(Entity? By, Solid Solid)>();
         // References whose bodies cut as they stand (decision 1008), whatever their rank: what the source took off the element. The
         // cut order says whether there are any (read as the priorities are, so marking it rebuilds what takes part in cutting).
         if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
@@ -193,7 +195,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                 const double eps = 1e-6;
                 if (e.Id == target.Id || b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
                 model.Get(e.Id);
-                o.Add(solid);
+                o.Add((e, solid));
             }
         // Elements joined to the target (two walls at a corner, a T or a crossing) settle their meeting layer by layer
         // in their join (testers' report #81): the higher one's envelope, square at its axis' end, would cut into the other's core.
@@ -227,7 +229,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                     if (c.Entity.Id == target.Id || joined.Contains(c.Entity.Id) || c.Priority is not { } theirs || theirs <= mine || !c.Joins) continue;
                     if (!whole && !Raised(c.Entity, model, mine)) continue;
                     if (c.Solid is null) continue;
-                    o.Add(c.Solid);
+                    o.Add((c.Entity, c.Solid));
                 }
                 continue;
             }
@@ -244,7 +246,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                 if (envelope(e, model) is not { } solid || Measure.Bounds(solid) is not { } b) continue;
                 const double eps = 1e-6;
                 if (b.Min.X >= bounds.Max.X - eps || b.Max.X <= bounds.Min.X + eps || b.Min.Y >= bounds.Max.Y - eps || b.Max.Y <= bounds.Min.Y + eps || b.Min.Z >= bounds.Max.Z - eps || b.Max.Z <= bounds.Min.Z + eps) continue;
-                o.Add(solid);
+                o.Add((e, solid));
             }
         }
         return o;
@@ -362,17 +364,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// reach into <paramref name="bounds"/>; the target's own, those joined to it and those of a material out of joins left out; the
     /// references cutting as their bodies stand over everything.
     /// </summary>
-    public IReadOnlyList<(Solid Solid, double Priority)> ForLayers(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
+    public IReadOnlyList<(Solid Solid, double Priority)> ForLayers(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) =>
+        [.. ForLayersEach(target, model, bounds).Select(x => (x.Solid, x.Priority))];
+
+    public IReadOnlyList<(Entity? By, Solid Solid, double Priority)> ForLayersEach(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
     {
-        if (!CutOrder.ByLayers(model)) return [.. For(target, model, bounds).Select(s => (s, double.MaxValue))];
+        if (!CutOrder.ByLayers(model)) return [.. ForEach(target, model, bounds).Select(x => (x.By, x.Solid, double.MaxValue))];
         if (PriorityOf(target, model) is null || !Materials.Joins(model, target)) return [];
         const double eps = 1e-6;
         static bool Meets((Vec3 Min, Vec3 Max) b, (Vec3 Min, Vec3 Max) a) =>
             b.Min.X < a.Max.X - eps && b.Max.X > a.Min.X + eps && b.Min.Y < a.Max.Y - eps && b.Max.Y > a.Min.Y + eps && b.Min.Z < a.Max.Z - eps && b.Max.Z > a.Min.Z + eps;
-        var o = new List<(Solid, double)>();
+        var o = new List<(Entity? By, Solid Solid, double Priority)>();
         if (!StoredBodies.Has(target) && CutOrder.BodiesCut(model))
             foreach (var (e, solid, b) in BodyCutters(model))
-                if (e.Id != target.Id && Meets(b, bounds)) { model.Get(e.Id); o.Add((solid, double.MaxValue)); }
+                if (e.Id != target.Id && Meets(b, bounds)) { model.Get(e.Id); o.Add((e, solid, double.MaxValue)); }
         var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
         // What the list reads, for the targets it may cut to note: the classes' listings (one added or removed), and each one used.
         if (model is TrackingView tv) foreach (var cls in _cutters.Keys) tv.Read.Add(TrackingView.ClassKey(cls));
@@ -380,7 +385,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         {
             if (c.E.Id == target.Id || joined.Contains(c.E.Id) || !Meets(c.Bounds, bounds)) continue;
             model.Get(c.E.Id);
-            foreach (var (solid, priority, b) in c.Layers) if (Meets(b, bounds)) o.Add((solid, priority));
+            foreach (var (solid, priority, b) in c.Layers) if (Meets(b, bounds)) o.Add((c.E, solid, priority));
         }
         return o;
     }

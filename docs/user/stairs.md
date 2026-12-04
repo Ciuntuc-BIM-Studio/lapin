@@ -112,6 +112,12 @@ A plan of the floor a stair arrives at shows it too: the part of the stair that 
 
 A plan of the floor a stair arrives at shows it too: the part of the stair that reaches that floor, as the plan cuts it, with the steps, the landing and the walking line, and the arrow ends in **DN** (down) at the top step in place of the **UP** at the foot. The **Label** of the stair's sizes is written only on the plan of the floor it starts from. Numbered steps and the other **In plan** choices follow the stair's type, as on its own floor.
 
+### Where a stair meets a beam, a floor or a wall
+
+A stair or a ramp gives way to the structure it runs into. Where its waist slab goes up into the beam that carries it, where a landing reaches into a floor, or where a flight runs into a wall or a column, the stair stops at that element's face: the beam, the floor or the wall stays whole. A section then draws the two concretes as one area when they are of the same material (no line between them, and the stair's sloped soffit stops at the beam), and keeps the line between them when the materials differ. The stair's concrete volume, in its quantities and in the estimate, leaves out what lies inside the beam or the floor, so it is counted once. Stairs and ramps rank 45 in **Manage → Cut order**, under walls (50), floors (60), beams (80) and columns (90), and they cut nothing themselves. A beam, floor or wall of a material whose **Joins with other elements** is unticked does not cut the stair.
+
+![A section through a concrete stair running into the beam that carries it: one concrete, no line between them](shots/stair-meets-beam-section.webp)
+
 ## Stair by sketch
 
 When no ready-made shape fits, draw the stair as Revit does. **Architecture → Circulation → Stair by sketch** (or type `STS`) opens a board of its own: a plan of the storey, with the stair's side form beside it. Draw with Draft's tools lines of three roles, picked with the buttons at the top of the side form:

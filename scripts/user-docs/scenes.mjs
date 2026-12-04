@@ -5709,6 +5709,31 @@ export const scenes = [
     },
   },
   {
+    // In-app report #227 (decision 1125): a concrete stair whose waist runs up into the beam that carries it stops at the beam's
+    // face; a section draws the two concretes as one area, the stair's soffit not crossing the beam.
+    id: 'stair-meets-beam',
+    touches: ['architecture', 'structure'],
+    async run(t) {
+      await t.fresh();
+      const storey = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').find((n) => Math.abs(n.props.elevation ?? 0) < 1e-6) ?? (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey');
+      const stair = await t.cmd('architecture.addStair', { storeyId: storey.id, x: 0, y: 0, x2: 1, y2: 0 });
+      const check = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.stairCheck', { id }), stair.id);
+      t.expect(check.run > 1, `the stair runs ${check.run} m`);
+      // A 25 × 40 concrete beam across the stair's top, its near face 10 cm back from the flight's end: the waist runs into it.
+      const type = (await t.cmd('structure.createBeamType', { name: 'Beam 25×40', section: { kind: 'rectangle', width: 0.25, depth: 0.4 }, material: 'Reinforced concrete' })).id;
+      const x = check.run - 0.1 + 0.125;
+      const beam = (await t.cmd('structure.addBeam', { storeyId: storey.id, x1: x, y1: -1.5, x2: x, y2: 1.5, typeId: type })).id;
+      const section = (await t.cmd('view.create', { kind: 'section', name: 'S-S', start: [-0.5, 0], end: [check.run + 1, 0], depth: 1, scale: 20 })).id;
+      const drawn = await t.call('doc.query', { name: 'view.drawing', args: { id: section } });
+      const owners = new Set(drawn.marks.map((m) => m.id.split(/[#:]/)[0]));
+      t.expect(owners.has(stair.id) && owners.has(beam), 'the section cuts the stair and the beam');
+      await openFromBrowser(t, 'S-S', 1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('stair-meets-beam-section', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
     // A dog-leg stair as an architect asked for it (forum topics 102 and 104): its handrail at the railing's height over the
     // nosings, half a tread past the first and the last, turning at the landing; its slab continuous; each railing selected
     // on its own, in plan and in 3D, with its own height and kind.

@@ -145,7 +145,7 @@ public static class StairBuilder
 
     // ─── Geometry ───────────────────────────────────────────────────────────
 
-    public static ElementGeometry? Geometry(Entity stair, IModelView m)
+    public static ElementGeometry? Geometry(Entity stair, IModelView m, IServices? services = null)
     {
         if (SketchProblem(m, stair) is { } wrong) return new ElementGeometry([], Diagnostics: [$"The stair's sketch makes no stair: {wrong}"]);
         if (Resolve(m, stair) is not var (r, place, spec)) return new ElementGeometry([], Diagnostics: ["The stair stands on no storey."]);
@@ -303,7 +303,52 @@ public static class StairBuilder
         Vec2[] snaps = [place.World(foot.At - foot.Left * (foot.Width / 2)), place.World(foot.At + foot.Left * (foot.Width / 2)), place.World(r.Top.At)];
         foreach (var c in r.Checks.Where(c => !c.Ok)) problems.Add($"{c.Label} {Fmt(c.Value)} is outside {Fmt(c.Min)} … {Fmt(c.Max)}.");
         if (TooHigh(m, stair) is { } high) problems.Add(high);
+        parts = YieldToStructure(stair, m, services, parts, problems);
         return new ElementGeometry(parts, plan, snaps, problems.Count > 0 ? problems : null);
+    }
+
+    /// <summary>A stair's and a ramp's rank in the cut order (in-app report #227, decision 1125): under walls (50), over Studio solids (40).</summary>
+    public const int CutPriority = 45;
+
+    /// <summary>
+    /// The stair's (or ramp's) body cut back by the elements ranked over it that it runs into (in-app report #227, decision 1125): a
+    /// waist slab into the beam that carries it, a landing into the floor, a flight into a wall. The beam stays whole, the stair stops
+    /// at its face: a section draws the two on one line, left out when they are of one material, and the concrete is measured once.
+    /// Its concrete, finish and bedding only: the railings and a spiral's pole keep their own shape. A part cut away whole goes. The floor
+    /// above cuts it as it is built, with the stair's own opening (a floor's envelope has none): only where the stair runs into its edge.
+    /// </summary>
+    internal static List<GeometryPart> YieldToStructure(Entity e, IModelView m, IServices? services, List<GeometryPart> parts, List<string> problems)
+    {
+        static bool Body(GeometryPart p) => p.Key is not { } k || !(k.StartsWith("railing", StringComparison.Ordinal) || k == "pole");
+        if (services == null) return parts;
+        // Each part as the boolean library takes it: a flight's closed copy (Oriented) in place of its own.
+        var body = parts.Where(Body).Select(p => _closed.TryGetValue(p.Solid, out var c) ? p with { Solid = c } : p).ToList();
+        if (body.Count == 0) return parts;
+        // The floor above keeps the opening it has for this stair: its envelope (its body without openings) less that opening, so the
+        // stair arriving through it is not cut by the floor it passes, only by its edge (and by the beam under it).
+        Func<Entity, Solid, Solid?>? shape = null;
+        if (OpeningOf(m, e.Id) is { } opening && m.RelatingOf(opening.Id, IfcClass.RelVoidsElement) is { Class: IfcClass.Slab } host
+            && Slabs.OpeningSolid(m, host, opening) is { } hole && services.Get<ISolidBooleans>() is { } booleans)
+            shape = (by, envelope) =>
+            {
+                if (by.Id != host.Id) return envelope;
+                try { return booleans.Difference(envelope, [hole], envelope.Tag) is { Faces.Length: > 0 } kept ? kept : null; }
+                catch (InvalidOperationException) { return envelope; }
+            };
+        var cut = CutPriorities.Apply(e, m, services, body, problems, shape);
+        if (cut.Count != body.Count) return parts;
+        var o = new List<GeometryPart>(parts.Count);
+        var j = 0;
+        foreach (var p in parts)
+        {
+            if (!Body(p)) { o.Add(p); continue; }
+            var (given, got) = (body[j], cut[j]);
+            j++;
+            // Nothing reached it: the part as it was built (its fin kept). Cut away whole: gone.
+            if (ReferenceEquals(got.Solid, given.Solid)) o.Add(p);
+            else if (got.Solid.Faces.Length > 0) o.Add(got);
+        }
+        return o;
     }
 
     /// <summary>
@@ -594,7 +639,41 @@ public static class StairBuilder
     }
 
     /// <summary>A profile extruded so the solid comes out with positive volume, whichever way the ring runs.</summary>
-    internal static Solid? Oriented(List<Vec3> ring, Vec3 across, string tag) => Prism.ExtrudeOriented(ring, across, tag);
+    /// <para>A profile that doubles back on itself (a flight with no tread past its last riser: the riser a fin of no thickness, its
+    /// face standing on the flight's end) makes a solid whose faces are right for the drawings but not closed for the boolean library.
+    /// Its closed copy, the fin left out, is kept beside it for the cut order (<see cref="YieldToStructure"/>, decision 1125).</para>
+    internal static Solid? Oriented(List<Vec3> ring, Vec3 across, string tag)
+    {
+        var solid = Prism.ExtrudeOriented(ring, across, tag);
+        if (solid != null && Spikeless(ring) is { } closed && Prism.ExtrudeOriented(closed, across, tag) is { } c) _closed.AddOrUpdate(solid, c);
+        return solid;
+    }
+
+    /// <summary>The closed copies of profiles that double back (<see cref="Oriented"/>), by the solid they stand for.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, Solid> _closed = [];
+
+    /// <summary>The ring without the corners where it turns straight back on itself (and without repeated points); null when it has none.</summary>
+    internal static List<Vec3>? Spikeless(List<Vec3> ring)
+    {
+        var o = new List<Vec3>(ring);
+        var changed = false;
+        for (var again = true; again && o.Count > 3;)
+        {
+            again = false;
+            for (var i = 0; i < o.Count && o.Count > 3; i++)
+            {
+                var (p, v, n) = (o[(i + o.Count - 1) % o.Count], o[i], o[(i + 1) % o.Count]);
+                var (a, b) = (v - p, n - v);
+                if (a.Length < 1e-7 || b.Length < 1e-7 || Vec3.Cross(a, b).Length <= 1e-6 * a.Length * b.Length && Vec3.Dot(a, b) < 0)
+                {
+                    o.RemoveAt(i);
+                    changed = again = true;
+                    break;
+                }
+            }
+        }
+        return changed && o.Count >= 3 ? o : null;
+    }
 
     /// <summary>
     /// The railing's paths on one side: points along the nosing line with the surface under them, the

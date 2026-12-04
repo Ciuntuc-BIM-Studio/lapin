@@ -10,14 +10,19 @@ namespace Lapin.Platform;
 /// </summary>
 public static class CutPriorities
 {
-    public static List<GeometryPart> Apply(Entity e, IModelView m, IServices? services, List<GeometryPart> parts, List<string> problems)
+    /// <param name="shape">
+    /// What the target makes of each element's envelope before it cuts (the element, its envelope): the solid to cut with, or null
+    /// for none. A stair keeps the opening it made in the floor above (in-app report #227, decision 1125); null: every envelope as it is.
+    /// </param>
+    public static List<GeometryPart> Apply(Entity e, IModelView m, IServices? services, List<GeometryPart> parts, List<string> problems,
+        Func<Entity, Solid, Solid?>? shape = null)
     {
         if (parts.Count == 0 || services?.Get<ICutters>() is not { } cutters) return parts;
         var bounds = parts.Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
         var all = (new Vec3(bounds.Min(b => b.Min.X), bounds.Min(b => b.Min.Y), bounds.Min(b => b.Min.Z)), new Vec3(bounds.Max(b => b.Max.X), bounds.Max(b => b.Max.Y), bounds.Max(b => b.Max.Z)));
         // By layers (decision 1036): each part by the other elements' layers ranked over its own material (else its element's rank).
-        if (CutOrder.ByLayers(m)) return ByLayers(e, m, services, cutters, parts, bounds, all, problems);
-        var by = cutters.For(e, m, all);
+        if (CutOrder.ByLayers(m)) return ByLayers(e, m, services, cutters, parts, bounds, all, problems, shape);
+        IReadOnlyList<Solid> by = shape == null ? cutters.For(e, m, all) : [.. cutters.ForEach(e, m, all).Select(x => x.By == null ? x.Solid : shape(x.By, x.Solid)).OfType<Solid>()];
         if (by.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
         // Each part by the cutters that reach it, not by all that reach the element: a roof's downpipes take its box down to the
@@ -41,9 +46,10 @@ public static class CutPriorities
     }
 
     static List<GeometryPart> ByLayers(Entity e, IModelView m, IServices services, ICutters cutters, List<GeometryPart> parts, List<(Vec3 Min, Vec3 Max)> bounds,
-        (Vec3 Min, Vec3 Max) all, List<string> problems)
+        (Vec3 Min, Vec3 Max) all, List<string> problems, Func<Entity, Solid, Solid?>? shape)
     {
-        var layers = cutters.ForLayers(e, m, all);
+        IReadOnlyList<(Solid Solid, double Priority)> layers = shape == null ? cutters.ForLayers(e, m, all)
+            : [.. cutters.ForLayersEach(e, m, all).Select(x => (Solid: x.By == null ? x.Solid : shape(x.By, x.Solid), x.Priority)).Where(x => x.Solid != null).Select(x => (x.Solid!, x.Priority))];
         if (layers.Count == 0) return parts;
         if (services.Get<ISolidBooleans>() is not { } booleans) { problems.Add("Cut priorities need the boolean library (manifold), missing here."); return parts; }
         var table = CutOrder.MaterialsOf(m);

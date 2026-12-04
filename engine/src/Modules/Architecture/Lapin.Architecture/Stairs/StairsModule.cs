@@ -38,7 +38,7 @@ public static class StairsModule
             new("rotation", "Rotation (°)", "angle", Min: -360, Max: 360),
             new("noOpening", "No opening in the floor above", "bool"),
         ], "#c9b79c"));
-        r.Geometry(IfcClass.Stair, (e, m, _) => StairBuilder.Geometry(e, m));
+        r.Geometry(IfcClass.Stair, StairBuilder.Geometry);
         r.Quantities(IfcClass.Stair, StairBuilder.Quantities);
         // Ramps (decision 252): types of kind "ramp" from the same configurator, placed and changed by the same commands.
         r.Class(new(IfcClass.RampType, "Ramp type", [], "#b9a68a", Kind: "type"));
@@ -55,8 +55,13 @@ public static class StairsModule
             new("rotation", "Rotation (°)", "angle", Min: -360, Max: 360),
             new("noOpening", "No opening in the floor above", "bool"),
         ], "#c9b79c"));
-        r.Geometry(IfcClass.Ramp, (e, m, _) => RampBuilder.Geometry(e, m));
+        r.Geometry(IfcClass.Ramp, RampBuilder.Geometry);
         r.Quantities(IfcClass.Ramp, RampBuilder.Quantities);
+        // In the cut order (in-app report #227, decision 1125): a stair or ramp yields to the structure it runs into (a beam, a floor,
+        // a wall, a column, a roof), so its concrete stops at their faces, meets them on one line a section draws as one material
+        // when it is theirs, and is measured once. Under the walls (50), over Studio solids (40); it cuts nothing (no envelope).
+        r.Cutter(IfcClass.Stair, StairBuilder.CutPriority, (_, _) => null);
+        r.Cutter(IfcClass.Ramp, StairBuilder.CutPriority, (_, _) => null);
         r.Service<IDeletion>(new StairDeletion());
         r.Service<ITransformFollowers>(new StairLinks());
 

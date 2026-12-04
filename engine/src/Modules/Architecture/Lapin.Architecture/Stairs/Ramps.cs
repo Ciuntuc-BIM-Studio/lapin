@@ -129,7 +129,7 @@ public static class RampBuilder
         return (RampSolver.Resolve(spec, StairBuilder.Height(m, ramp, storey), InputsOf(ramp), place.TurnLeft), place, spec);
     }
 
-    public static ElementGeometry? Geometry(Entity ramp, IModelView m)
+    public static ElementGeometry? Geometry(Entity ramp, IModelView m, IServices? services = null)
     {
         if (Resolve(m, ramp) is not var (r, place, spec)) return new ElementGeometry([], Diagnostics: ["The ramp stands on no storey."]);
         var f = spec.Finish.TreadThickness;
@@ -182,6 +182,7 @@ public static class RampBuilder
         Vec2[] snaps = [place.World(foot.Start - foot.Left * (foot.Width / 2)), place.World(foot.Start + foot.Left * (foot.Width / 2)), place.World(r.Top.At)];
         foreach (var c in r.Checks.Where(c => !c.Ok)) problems.Add($"{c.Label} {Fmt(c)} is outside {(c.Min is { } lo ? Fmt(c, lo) : "—")} … {(c.Max is { } hi ? Fmt(c, hi) : "—")}.");
         if (StairBuilder.TooHigh(m, ramp) is { } high) problems.Add(high);
+        parts = StairBuilder.YieldToStructure(ramp, m, services, parts, problems);
         return new ElementGeometry(parts, Plan(r, place), snaps, problems.Count > 0 ? problems : null);
     }
 
