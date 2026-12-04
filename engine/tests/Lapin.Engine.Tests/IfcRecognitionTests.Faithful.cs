@@ -122,6 +122,89 @@ public partial class IfcRecognitionTests
     }
 
     [Fact]
+    public void A_bare_opening_running_on_past_its_walls_end_is_the_hole_within_the_wall()
+    {
+        // Revit's cut along a wall's foot as rvt-ifc writes it: 500 high from the floor, from 150 before the wall's start (into
+        // the wall it meets) to 2950 along it. The file's body is the wall minus that: a notch 2950 long at its start.
+        var x = new Foreign();
+        var pl = x.Place(0, 0, 0);
+        var wall = x.Element("IFCWALL", "notched", "Notched", pl, x.Shape(x.Box(2500, 0, 0, 5000, 300, 2800)), E("STANDARD"));
+        x.Material(wall, x.Brick);
+        var op = x.Element("IFCOPENINGELEMENT", "notch", "Cut", x.Place(0, 0, 0, 0, pl), x.Shape(x.Box(1400, 0, 0, 3100, 500, 500)), E("OPENING"));
+        x.F.Add("IFCRELVOIDSELEMENT", x.G("notch-v"), Null, Null, Null, wall, op);
+        // One beside the wall (200 to 700 off its centre line, the wall 150 each side), past its other end: it cuts nothing of it,
+        // and makes no hole (Lapin's holes go through the wall).
+        var beside = x.Element("IFCOPENINGELEMENT", "beside", "Cut beside", x.Place(0, 0, 0, 0, pl), x.Shape(x.Box(4900, 450, 0, 400, 500, 2100)), E("OPENING"));
+        x.F.Add("IFCRELVOIDSELEMENT", x.G("beside-v"), Null, Null, Null, wall, beside);
+        var f = Full();
+        var r = IfcImport.Run(f.Session, x.Write(Path.Combine(_dir, "notch.ifc")), Reporting, out _);
+        var id = Guid("foreign-test", "notched");
+        Assert.Equal(IfcClass.Wall, f.Model.Get(id)!.Class);
+        var p = Assert.Single(Openings.PlacedOn(f.Model, id));
+        Assert.Equal(1.475, p.Along, 9);
+        Assert.Equal(2.95, p.Width, 9);
+        Assert.Equal((0.0, 0.5), (p.Sill, p.Height));
+        Assert.DoesNotContain(r.Skipped!.Keys, k => k.Contains("does not fit"));
+        Assert.Equal(1, r.Skipped!["an opening beside its wall (it cuts nothing of its body)"]);
+        // What was skipped is said of the element it was skipped from.
+        Assert.Contains("beside its wall", r.SkippedWhy![id]);
+        var check = CheckOf(r, id);
+        Assert.True(check.Pass, check.Reason);
+        Assert.InRange(Math.Abs(check.Volume!.Value), 0, 1e-6);
+    }
+
+    [Fact]
+    public void A_door_whose_opening_does_not_fit_its_native_wall_comes_in_as_a_reference()
+    {
+        // BIM4LCA's housing, as rvt-ifc writes it: a door's opening running 30 past the wall's start (refused: a door runs not
+        // past its wall), and the wall's own cut over the same place, bare and right through, which makes the hole. The wall
+        // passes the gate; its door, which the recogniser did not make, comes in as its reference instead of being lost.
+        var x = new Foreign();
+        var pl = x.Place(0, 0, 0);
+        var wall = x.Element("IFCWALL", "cut-wall", "Cut wall", pl, x.Shape(x.Box(2500, 0, 0, 5000, 100, 2700)), E("PARTITIONING"));
+        x.Material(wall, x.Brick);
+        var cut = x.Element("IFCOPENINGELEMENT", "cut-wall-cut", "Cut", x.Place(0, 0, 0, 0, pl), x.Shape(x.Box(475, 0, 0, 1010, 300, 2100)), E("OPENING"));
+        var op = x.Element("IFCOPENINGELEMENT", "cut-wall-op", "Opening", x.Place(0, 0, 0, 0, pl), x.Shape(x.Box(475, 0, 0, 1010, 100, 2100)), E("OPENING"));
+        var door = x.Element("IFCDOOR", "cut-wall-door", "D1", x.Place(0, 0, 0, 0, pl), x.Shape(x.Box(475, 0, 0, 1010, 60, 2100)), "2100.", "1010.", E("DOOR"), E("SINGLE_SWING_LEFT"), Null);
+        x.F.Add("IFCRELVOIDSELEMENT", x.G("cut-wall-v1"), Null, Null, Null, wall, op);
+        x.F.Add("IFCRELVOIDSELEMENT", x.G("cut-wall-v2"), Null, Null, Null, wall, cut);
+        x.F.Add("IFCRELFILLSELEMENT", x.G("cut-wall-f"), Null, Null, Null, op, door);
+        var f = Full();
+        var r = IfcImport.Run(f.Session, x.Write(Path.Combine(_dir, "cut-wall.ifc")), Reporting, out _);
+        var id = Guid("foreign-test", "cut-wall");
+        Assert.Equal(IfcClass.Wall, f.Model.Get(id)!.Class);
+        var check = CheckOf(r, id);
+        Assert.True(check.Pass, check.Reason);
+        var made = f.Model.Get(Guid("foreign-test", "cut-wall-door"));
+        Assert.NotNull(made);
+        Assert.True(StoredBodies.Has(made!));
+    }
+
+    [Fact]
+    public void A_door_the_file_runs_to_its_walls_end_leaves_no_sliver_of_wall_there()
+    {
+        // BIM4LCA's office, as rvt-ifc writes it (metres there, millimetres here): a partition 7253.749 long and 118 thick placed
+        // turned 180°, its door 1010 wide at its far end. The hole's place kept to 0.1 mm left 0.06 mm of wall past it, full height:
+        // the gate found the base outline 1010 mm off, though the volume was the file's.
+        var x = new Foreign();
+        var pl = x.Place(3801.815, 419.466, 0, 180);
+        var wall = x.Element("IFCWALL", "end-door", "End door", pl, x.Shape(x.Box(0, 0, 0, 7253.749, 118, 3500)), E("PARTITIONING"));
+        x.Material(wall, x.Brick);
+        var op = x.Element("IFCOPENINGELEMENT", "end-door-op", "Opening", x.Place(679.94, -120.534, 0, 180), x.Shape(x.Box(0, -540, 0, 1010, 118.001, 2100)), E("OPENING"));
+        var door = x.Element("IFCDOOR", "end-door-d", "D1", x.Place(679.94, -120.534, 0, 180), x.Shape(x.Box(0, -540, 0, 1010, 60, 2100)), "2100.", "1010.", E("DOOR"), E("SINGLE_SWING_LEFT"), Null);
+        x.F.Add("IFCRELVOIDSELEMENT", x.G("end-door-v"), Null, Null, Null, wall, op);
+        x.F.Add("IFCRELFILLSELEMENT", x.G("end-door-f"), Null, Null, Null, op, door);
+        var f = Full();
+        var r = IfcImport.Run(f.Session, x.Write(Path.Combine(_dir, "end-door.ifc")), Reporting, out _);
+        var id = Guid("foreign-test", "end-door");
+        var p = Assert.Single(Openings.PlacedOn(f.Model, id));
+        Assert.Equal(PathCurve.Of(f.Model.Get(id)!).Length, p.Along + p.Width / 2, 9);
+        var check = CheckOf(r, id);
+        Assert.True(check.Pass, check.Reason);
+        Assert.InRange(check.OutlineMm!.Value, 0, 1);
+    }
+
+    [Fact]
     public void A_wall_drawn_in_Lapin_still_gets_its_lintel()
     {
         var f = new Fixture();

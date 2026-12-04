@@ -69,6 +69,14 @@ public static partial class IfcImport
             if (recognizers.Count == 0 || e.Type is "IFCOPENINGELEMENT") return false;
             var gid = Str(e[0]) ?? "";
             if (!GlobalId.IsValid(gid)) return false;
+            // What the recognisers skip while on it is said of it (RecognitionContext.SkippedWhy).
+            recognition!.Current = gid;
+            try { return Recognize(edit, e, gid); }
+            finally { recognition.Current = null; }
+        }
+
+        bool Recognize(IEdit edit, StepEntity e, string gid)
+        {
             // The same element imported before: made again from the file (its openings, fills and usage go with it); one the user made stays.
             var again = false;
             if (edit.Model.Get(gid) is { } old && !seen.Contains(gid))
@@ -82,8 +90,11 @@ public static partial class IfcImport
             foreach (var r in recognizers)
             {
                 string? id;
+                // Said of it only by a recogniser that takes its class (the others decline every element they do not make).
+                recognition!.Current = r.Takes(foreign.IfcClass) ? gid : null;
                 try { id = r.Recognize(edit, foreign, recognition!); }
-                catch (CommandException ex) { recognition!.Skip(ex.Message); continue; }
+                // A recogniser's refusal is why the element stays a reference, whatever of it was skipped before.
+                catch (CommandException ex) { recognition!.Skip(ex.Message); if (recognition.Current != null) recognition.SkippedWhy[gid] = ex.Message; continue; }
                 if (id == null) continue;
                 if (edit.Model.Get(id) is { } made)
                 {
@@ -117,7 +128,10 @@ public static partial class IfcImport
                         extra.Add((m.Id, m.Class));
                     }
                 var fills = new List<int>();
-                foreach (var op in foreign.Openings) if (op.Fill != null && fillIdOf != null && fillIdOf.TryGetValue(op.Fill.GlobalId, out var fid)) { recognizedFills.Add(fid); fills.Add(fid); }
+                // Its doors and windows made with it; one the recogniser left out (its opening does not fit the wall) comes in as the
+                // reference it is, not lost with the wall's body taken.
+                foreach (var op in foreign.Openings)
+                    if (op.Fill != null && fillIdOf != null && fillIdOf.TryGetValue(op.Fill.GlobalId, out var fid) && edit.Model.Get(op.Fill.GlobalId) != null) { recognizedFills.Add(fid); fills.Add(fid); }
                 // A room is air: the gate measures bodies.
                 if (o.Gate.On && foreign.IfcClass != IfcClass.Space) gated.Add(new Gated(e, id, foreign.IfcClass, foreign.Prisms.Any(p => p.Clipped), extra, fills));
                 return true;

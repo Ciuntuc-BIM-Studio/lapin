@@ -41,8 +41,10 @@ public sealed record IfcImportOptions(string Mode = "auto", IReadOnlySet<string>
     public bool Keeps(string? set) => SkipSets == null || set == null || !SkipSets.Contains(set);
 }
 
-public sealed record IfcImportResult(int Elements, int Updated, int References, int Storeys, IReadOnlyList<string> Notes, int Recognized = 0, IReadOnlyDictionary<string, int>? RecognizedByClass = null, IReadOnlyDictionary<string, int>? ReferencesByClass = null, IReadOnlyDictionary<string, int>? Skipped = null, string? LinkId = null, EditableReport? Editable = null, FidelityReport? Fidelity = null, StoreyReplacement? Replaced = null)
+public sealed record IfcImportResult(int Elements, int Updated, int References, int Storeys, IReadOnlyList<string> Notes, int Recognized = 0, IReadOnlyDictionary<string, int>? RecognizedByClass = null, IReadOnlyDictionary<string, int>? ReferencesByClass = null, IReadOnlyDictionary<string, int>? Skipped = null, string? LinkId = null, EditableReport? Editable = null, FidelityReport? Fidelity = null, StoreyReplacement? Replaced = null, IReadOnlyDictionary<string, string>? SkippedWhy = null)
 {
+    // SkippedWhy (RecognitionContext.SkippedWhy, by GlobalId) is for a caller that counts what came in element by element (the Revit
+    // import's bench); it is not in the JSON, which goes to the interface and would carry one line per element skipped.
     public JsonObject ToJson() => new()
     {
         ["elements"] = Elements, ["updated"] = Updated, ["references"] = References, ["storeys"] = Storeys, ["recognized"] = Recognized, ["linkId"] = LinkId,
@@ -217,7 +219,7 @@ public static partial class IfcImport
 
         static readonly Dictionary<string, string> ProperNames = BuildNames();
 
-        public IfcImportResult Result() => new(elements, updated, references, storeys, notes, recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity);
+        public IfcImportResult Result() => new(elements, updated, references, storeys, notes, recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity, SkippedWhy: recognition?.SkippedWhy);
 
         public void Apply(IEdit edit)
         {

@@ -157,7 +157,20 @@ public sealed class RecognitionContext(IServices services)
     /// <summary>Why an element stays a reference, counted by reason.</summary>
     public Dictionary<string, int> Skipped { get; } = [];
 
-    public void Skip(string reason) => Skipped[reason] = Skipped.GetValueOrDefault(reason) + 1;
+    public void Skip(string reason)
+    {
+        Skipped[reason] = Skipped.GetValueOrDefault(reason) + 1;
+        if (Current is { } id) SkippedWhy.TryAdd(id, reason);
+    }
+
+    /// <summary>The element being recognised (its GlobalId), while a recogniser works on it: what it skips is said of it.</summary>
+    public string? Current { get; set; }
+
+    /// <summary>
+    /// The first reason given while each element was recognised, by its GlobalId: why one left a reference stays so (a recogniser's
+    /// refusal, the exception it threw), or what of it was left out (an opening that does not fit) when it was made.
+    /// </summary>
+    public Dictionary<string, string> SkippedWhy { get; } = [];
 
     /// <summary>Whether the fidelity gate enforces: what differs from the file comes back as its reference.</summary>
     public bool GateEnforced { get; init; }

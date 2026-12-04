@@ -633,11 +633,38 @@ public sealed class ForeignElements : IIfcRecognizer
         if (holeFloor is { } hf && Math.Round(Math.Max(0, hf - baseZ), 4) is var floorSill && floorSill < sill - 5e-4)
             (fillOffset, h, sill) = (Math.Round(sill - floorSill, 4), Math.Round(h + sill - floorSill, 4), floorSill);
         if (!(w > 0 && h > 0)) { ctx.Skip($"a {kind} without a size"); return; }
-        try { Openings.CheckFits(edit.Model, wall, along, sill, w, h, alone: true); }
-        catch (CommandException ex) { ctx.Skip($"a {kind} that does not fit its wall ({ex.Message.TrimEnd('.')})"); return; }
+        // Where a bare opening lies across a straight wall, against the outline the file gives the wall's body.
+        (double Min, double Max)? wallAcross = null, opAcross = null;
+        if (kind == "opening" && wall.Attrs[PathCurve.Key] == null && ctx.Footprints.GetValueOrDefault(wall.Id) is { Count: >= 3 } body)
+            (wallAcross, opAcross) = (Across(body, start, dir), Across([.. op.Prisms.SelectMany(p => p.Outer.Concat(p.Outer.Select(q => q + p.Sweep))).Select(P)], start, dir));
+        // One wholly beside the wall, touching a face at most (Revit's cut of a wall in front of this one, as rvt-ifc writes it): it
+        // cuts nothing of this wall's body, so it makes no hole through it.
+        if (wallAcross is { } wa && opAcross is { } oa && (oa.Max <= wa.Min + 1e-4 || oa.Min >= wa.Max - 1e-4))
+        {
+            ctx.Skip("an opening beside its wall (it cuts nothing of its body)");
+            return;
+        }
+        // A bare opening running on past a straight wall's end, right through its thickness (Revit's cut along a wall's foot through
+        // the wall it meets, as rvt-ifc writes it): what lies past the end cuts nothing of this wall's body, so the hole is the part
+        // within it, as its height is the part within the wall's height. One not across all the wall's body (a recess), or a door or
+        // window running past its wall, stays refused; the gate measures the rest.
+        if (wallAcross is { } wb && opAcross is { } ob && ob.Min <= wb.Min + 1e-4 && ob.Max >= wb.Max - 1e-4 && PathCurve.Of(wall).Length is var wallLength
+            && Math.Max(0, along - w / 2) is var a0 && Math.Min(wallLength, along + w / 2) is var a1 && a1 - a0 > 1e-3 && a1 - a0 < w - 1e-9)
+            (along, w) = ((a0 + a1) / 2, a1 - a0);
         // The hole is the file's opening, its own size and sill; its door or window the fill's size (OverallWidth/Height),
         // which may be smaller (a frame set in a larger structural opening) or larger (a door body running past the hole).
         var (fw, fh) = (op.Fill?.Width is double fwv && fwv > 0 ? Math.Round(fwv, 4) : w, op.Fill?.Height is double fhv && fhv > 0 ? Math.Round(fhv, 4) : h);
+        // A hole the file runs to its straight wall's end ends there. Its place and width are kept to 0.1 mm (and a door's hole is its
+        // fill's width when the two are within 0.5 mm), which would leave a sliver of wall thinner than that past it, the full height
+        // of the hole: a body the file has not (a door at a partition's end, BIM4LCA's office). Moved by no more than that rounding.
+        var holeWidth = kind != "opening" && Math.Abs(fw - w) <= 5e-4 ? fw : w;
+        if (wall.Attrs[PathCurve.Key] == null && PathCurve.Of(wall).Length is var ownLength && 1e-4 + Math.Abs(holeWidth - w) / 2 + 1e-9 is var slack)
+        {
+            if (Math.Abs(along - holeWidth / 2) <= slack) along = holeWidth / 2;
+            else if (Math.Abs(ownLength - along - holeWidth / 2) <= slack) along = ownLength - holeWidth / 2;
+        }
+        try { Openings.CheckFits(edit.Model, wall, along, sill, holeWidth, h, alone: true); }
+        catch (CommandException ex) { ctx.Skip($"a {kind} that does not fit its wall ({ex.Message.TrimEnd('.')})"); return; }
         var hole = new JsonObject { ["along"] = along, ["sill"] = sill };
         if (kind == "opening") { hole["width"] = w; hole["height"] = h; }
         else
