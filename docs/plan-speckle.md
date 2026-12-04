@@ -133,6 +133,48 @@ Rolurile: **Atrium e locul unde stă proiectul** (istoria, îmbinarea, aprobări
 - `Send3`/`SendPipeline`: neîncercat. Cere o a doua conversie, în `BundleBuilder` (containere, obiecte, geometrie, materiale, niveluri), și un server ≥ 3.0.11 (`CanCreateModelIngestion` aruncă pe 2.x) pe care să fie verificată; serverul local e 2.31. De făcut cu un cont pe app.speckle.systems.
 - Celelalte limbi ale ghidului iau secțiunea când li se traduc paginile; scena `speckle` rămâne la conectare (ghidul nu are server).
 
+### S4. Elemente native din Speckle (propus 04.12.2026)
+
+Direcția utilizatorului (04.12.2026): ce se primește din Speckle devine element Lapin nativ cât se poate; Speckle e drumul principal pentru oricine lucrează într-un program de autor (un conector, multe programe). Regulile rămân ale importului IFC: primirea reproduce modelul (nimic Lapin adăugat: nici îmbinări, buiandrugi sau glafuri), poarta `RecognitionFidelity` (1 mm / 0,5 %) nu se relaxează, GlobalId-urile rămân, o primire e un pas de undo, ce nu trece rămâne referință cu motivul spus în raport (`byClass`, `kept`).
+
+**Legătura cu importul Revit prin rvt-rs (extensia `../lapin-revit`).** Ambele aduc date Revit: rvt-rs le citește din `.rvt` și le scrie ca IFC (`rvt-ifc`), conectorul Revit v3 al Speckle le trimite ca `RevitObject` (categorie, familie, tip, parametri cu `internalDefinitionName`, `displayValue`). Ce citesc amândouă (corpurile pieselor unui perete cortină, ale unei scări, ale unei balustrade, planurile unui acoperiș; numele parametrilor, ale familiilor și tipurilor) se traduce **o singură dată, în codul deschis** (puntea, `docs/plan-bim-bridge.md`): cititoarele intenției din corpuri (azi `RevitIntents` în extensie, decizia 1028) și harta de nume (`revit-name-map.json`, `NameMap`, decizia 1014) trec în lapin-pro, cu aceleași forme de intenție pe care le citesc recunoscătoarele (cele ale Archicad, deciziile 979, 981, 982, A4). Extensia păstrează cititorul ei de fișiere și poate trece pe codul deschis când vrea; contractul ei (`ForeignIntents`, `Lapin_SourceIntent`, recunoscătoarele, poarta) nu se schimbă. Codul extensiei e MIT, deci mutarea e permisă; ce e doar al rvt-rs (cititorul, IFC-ul lui) rămâne în extensie.
+
+#### S4.1. Recunoscătoarele IFC/Archicad folosite la primire
+
+- **Ce:** sub aceeași opțiune „Recognise elements”: pereții cortină, balustradele, scările și acoperișurile ca ale Lapin; ușile și ferestrele judecate pe piese (deciziile 971–973); solidele libere ca solide Studio unde un drum existent o face.
+- **Cum:**
+  - *Pereții cortină:* Revit trimite peretele cortină fără corp (`displayValue` gol) și montanții (`Curtain Wall Mullions`) și panourile (`Curtain Panels`) ca obiecte în `elements`. Citirea ține de acum gazda fiecărui copil (applicationId, id-ul Speckle, categoria, familia, tipul, proprietățile ei); recunoașterea adună copiii unei gazde, citește din corpurile lor grila și secțiunile (cititorul comun, mutat din `RevitIntents.CurtainWall`) și oferă recunoscătorului arhitecturii un `IfcCurtainWall` cu intenția; poarta îl măsoară pe piese (`CheckCurtain`) față de corpurile copiilor. Trecut: un element nativ cu GlobalId-ul derivat din gazdă (același la fiecare primire), copiii-referințe scoși (ținuți în atributul `speckle` ca membri); picat: copiii rămân referințe, cu motivul.
+  - *Balustradele:* corpul balustradei plus copiii ei (`Top Rails`, `Handrails`, trimiși separat de Revit) citiți pe bucăți (`RailingFits`, prin cititorul comun), oferiți ca `IfcRailing` cu intenția, măsurați cu `CheckRailing`.
+  - *Scările:* o rampă monolită dreaptă (cititorul comun, din `RevitIntents.Stair`), `CheckStair`.
+  - *Acoperișurile:* recunoscătorul deschis există (intenția A4: contur, cotă, planuri, straturi); cititorul planurilor din corp (`RevitIntents.Roof`) trece în codul comun. Un acoperiș plat cere straturile (S4.2).
+  - *Ușile și ferestrele pe piese:* piesele corpului (definițiile instanțelor Revit, apoi bucățile legate ale fiecărui mesh) citite cu `JoineryFits` în cadrul peretelui recunoscut și măsurate cu `CheckParts`; latura spre care se deschide nu o spune corpul: se încearcă una, apoi cealaltă, altfel golul nativ cu ușa referință (ca acum).
+  - *Solidele libere:* drumul IFC nu face solide Studio din corpuri (doar morph-urile Archicad, prin parametrii lor); din Speckle, candidații sunt obiectele fără categorie ale altor programe (Rhino, S4.3). În S4.1 nu se oferă nimic Studio, ca să nu devină solide Studio piesele pe care alte etape le vor face elemente (mobilier, componente).
+- **Ce rămâne referință:** pereții cortină curbi, în mai multe segmente, cu uși sau ferestre în celule, cu panouri de mai multe feluri sau secțiuni neuniforme; balustradele cu panouri de sticlă sau umpluturi, pe scară, din mai multe tronsoane; scările cu podest, cu mai multe rampe sau asamblate din trepte separate; acoperișurile neconvexe, cu goluri, cu pante de grosimi diferite, plate fără straturi; ușile și ferestrele al căror toc nu se citește din piese.
+- **Măsurat:** pe serverul local, „revit model” și „snowdon structural” (proiectul „Revit public samples”), înainte și după, pe clase (native/referințe) și timpul primirii; testele fără rețea, cu date sintetice, portate din `RevitIntentTests` (extensia) și din `IfcSourceIntentTests`.
+- **Întrebări:** (1) un perete cortină nativ ține copiii ca membri sau îi păstrează și ca referințe ascunse? Propunerea: membri în atribut, fără referințe (modelul are un singur lucru în locul lor). (2) solidele libere din Revit (`Generic Models` închise) devin componente (ca în extensie, B3) sau solide Studio?
+
+#### S4.2. Indiciile Revit prin hărțile comune ale punții (cu rvt-rs)
+
+- **Ce:** pereții curbi (`location` un arc), tipurile Revit → tipurile Lapin (același nume, aceleași straturi), straturile pereților și plăcilor, materialele.
+- **Cum:** conectorul Revit v3 trimite structura compusă (verificat pe „revit model”: `Type Parameters › Structure`, câte o intrare „Material (i)” cu `function`, `material`, `thickness`, `units`; plus `Material Quantities`). Straturile citite în ordinea indicelui devin `Layers` ale `ForeignElement` (miezul după `function: Structure`), deci un perete nativ are straturile Revit, nu unul singur; poarta măsoară tot corpul. Arcul din `location` dă peretele curb (recunoscătorul arhitecturii face pereți curbi din intenție, decizia 955; poarta prin `ArcFacet`). Harta de nume (`revit-name-map.json`) și citirea parametrilor familiilor după `internalDefinitionName` trec în codul deschis, folosite de Speckle și de extensie. Materialele: numele Revit → materialul proiectului prin maparea pe care o are deja importul Revit (decizia 1038), mutată în codul comun.
+- **Ce rămâne referință:** straturile care nu dau grosimea corpului (poarta), pereții cu profil editat, cu straturi variabile, cu pilaștri.
+- **Măsurat:** pereți și plăci cu straturi pe „revit model” (pereți 450/450 azi, dar cu un singur strat), pereți curbi pe orice model care îi are.
+- **Întrebări:** tipurile Revit cu același nume dar alte straturi în versiuni diferite: tip nou sau tipul schimbat?
+
+#### S4.3. Indiciile altor conectoare (Archicad, Rhino, Tekla)
+
+- **Ce:** ce trimite fiecare conector v3 și ce se poate folosi: Archicad (`ArchicadObject`: tipul elementului, clasa IFC, proprietățile și clasificările, niveluri; nu parametrii GDL pe care îi citește conectorul Tapir), Rhino (Breps și mesh-uri, straturi, user strings, blocuri ca instanțe), Tekla (piese cu profil, material, clasă, ansamblu).
+- **Cum:** de măsurat pe probe reale înainte de orice cod; Archicad prin Speckle se compară cu drumul direct prin Tapir (decizia 882), care rămâne cel bogat. Rhino: solidele închise fără categorie oferite ca solide Studio (`ForeignMesh.SolidClass`), poarta ca la morph-uri. Tekla: profilul din numele lui prin catalogul încorporat (ca la Revit, decizia 817).
+- **Ce rămâne referință:** tot ce nu e verificat pe o probă.
+- **Măsurat:** nicio probă locală deocamdată (serverul local are doar modele Revit și Lapin).
+- **Întrebări:** probe Archicad, Rhino, Tekla de la utilizator sau din modelele publice de pe app.speckle.systems.
+
+#### S4.4. `Send3` și serverele noi (≥ 3.0.11)
+
+- **Ce:** trimiterea prin `Send3`/`SendPipeline` și primirea prin `Receive3`, cu `Send2`/`Receive2` ca rezervă pe serverele 2.x, ca testele de integrare să ruleze și pe app.speckle.systems.
+- **Cum:** a doua conversie în `BundleBuilder` (vezi „Rămas din S1”), aleasă după `CanCreateModelIngestion`.
+- **Așteaptă utilizatorul:** un cont pe app.speckle.systems și un token pentru teste (în keychain, niciodată în chat).
+
 ### S3. Mai târziu
 
 - Trimitere automată la salvare (opțională, pe proiect).
