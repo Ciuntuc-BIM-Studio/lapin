@@ -1,6 +1,7 @@
 /** Drafting: CAD drawing on views (lines, polylines, circles, arcs, hatches on layers, and their edits), dimensions that follow the elements, texts, grid axes. */
 
 import { hatchOriginGrip } from './draftHatch';
+import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
 import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
@@ -814,7 +815,8 @@ function draftGrips(node: NodeDto): Grip[] {
         // Make arc / Make straight on a side, fillet and chamfer on a corner (decision 998, stage 3); a component's detail drawn
         // here (its points this view's, not its own) only bends.
         const extras = (g: Grip[]) => {
-          const out = withBendsAndCorners(g, s, node.id, save);
+          // Hide edge / Show edge on each side's middle grip (in-app report #226, decision 1124).
+          const out = withEdgeVisibility(withBendsAndCorners(g, s, node.id, save), node);
           return typeof node.props.detailSet === 'string' ? out.map((x) => (x.corner ? { ...x, corner: undefined } : x)) : out;
         };
         if (hasArcs(s)) return extras(bentGrips(s, save));

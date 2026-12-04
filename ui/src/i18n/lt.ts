@@ -11,6 +11,21 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "Linijos spalva",
+  "A colour of its own (else the line's)": "Sava spalva (kitaip – linijos)",
+  "An opaque background behind the hatch": "Nepermatomas fonas po brūkšniuote",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Užpildas, kurį gauna kiekviena nauja figūra (atviros polilinijos užsidaro atgal iki pradžios)",
+  "Hide edge": "Slėpti kraštinę",
+  "Show edge": "Rodyti kraštinę",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Kiekviena kraštinė braižoma arba paslėpta; užpildas lieka. Taip pat: dešiniuoju spustelėkite kraštinės vidurio rankenėlę",
+  "show all": "rodyti visas",
+  "closed back to its start": "uždaryta atgal iki pradžios",
+  "Fill area": "Užpildo plotas",
+  "The fill's own colour; none: the line's": "Sava užpildo spalva; nėra: linijos",
+  "The line's colour": "Linijos spalva",
+  "Drawn: click to hide this side": "Braižoma: spustelėkite, kad paslėptumėte šią kraštinę",
+  "Hidden: click to show this side": "Paslėpta: spustelėkite, kad parodytumėte šią kraštinę",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Kaip kiti jus pasiekia",
   "Through your own relay": "Per jūsų retransliatorių",

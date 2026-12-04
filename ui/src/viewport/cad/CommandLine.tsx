@@ -6,6 +6,8 @@
  * prompt goes in the command line, the length and angle inputs.
  */
 
+import { DrawFillBar } from './DrawFillBar';
+import { FILL_COMMANDS } from './drawFill';
 import { useShallow } from 'zustand/react/shallow';
 import { useUi } from '../../app/store';
 import { useInterface } from '../../app/interface';
@@ -52,6 +54,8 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
       {promptHere && !takeAll && <LiveBar inline />}
       <span className="grow" />
       {(() => { const Options = findTool(tool)?.options ?? (command ? findCommand(command)?.options : undefined); return Options ? <Options /> : null; })()}
+      {/* The fill new shapes take, chosen before drawing (in-app report #226, decision 1124). */}
+      {command && FILL_COMMANDS.has(command) && <DrawFillBar />}
       <button type="button" className={`cad-toggle${osnap ? ' on' : ''}`} data-testid="snap-toggle" title={`${t('Object snap')}${key('app.osnap')}: ${snaps}. ${t('Right click: which snaps')}`} onClick={() => useCad.setState({ osnap: !osnap })}
         onContextMenu={(e) => { e.preventDefault(); openSnapMenu(e.clientX, e.clientY); }}>SNAP</button>
       <button type="button" className="cad-toggle cad-more" data-testid="snap-menu" title="Snap settings" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openSnapMenu(r.left, r.top); }}>▾</button>

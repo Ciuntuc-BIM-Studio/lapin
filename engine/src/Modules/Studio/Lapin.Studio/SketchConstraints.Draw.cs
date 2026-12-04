@@ -25,6 +25,8 @@ public static partial class SketchConstraints
             if ((string?)a["layer"] is { } layer) drawArgs["layer"] = layer;
             if (a["shapes"] is JsonArray shapes) drawArgs["shapes"] = shapes.DeepClone(); else drawArgs["shape"] = a["shape"]?.DeepClone();
             if (a["role"] is { } role) drawArgs["role"] = role.DeepClone();
+            // The drafting fill chosen before drawing goes with the shapes (decision 1124).
+            if (a["infill"] is JsonObject infill) drawArgs["infill"] = infill.DeepClone();
             var drawn = draw.Handler(ctx, drawArgs) as JsonObject ?? new JsonObject();
             var ids = (drawn["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
             // The sketch is the view the shapes went on (a storey's implicit plan as drafting names it).

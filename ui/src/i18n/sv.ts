@@ -1,6 +1,21 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "I linjens färg",
+  "A colour of its own (else the line's)": "En egen färg (annars linjens)",
+  "An opaque background behind the hatch": "En ogenomskinlig bakgrund bakom skrafferingen",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Fyllningen som varje ny form får (en öppen polylinjes stängs tillbaka till början)",
+  "Hide edge": "Dölj kant",
+  "Show edge": "Visa kant",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Varje sida ritad eller dold; fyllningen finns kvar. Även: högerklicka på en sidas mittgrepp",
+  "show all": "visa alla",
+  "closed back to its start": "stängd tillbaka till början",
+  "Fill area": "Fyllningens area",
+  "The fill's own colour; none: the line's": "Fyllningens egen färg; ingen: linjens",
+  "The line's colour": "Linjens färg",
+  "Drawn: click to hide this side": "Ritad: klicka för att dölja den här sidan",
+  "Hidden: click to show this side": "Dold: klicka för att visa den här sidan",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Hur de andra når dig",
   "Through your own relay": "Genom ditt eget relä",

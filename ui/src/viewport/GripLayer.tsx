@@ -301,7 +301,8 @@ export function useGripEditor(o: GripEditorOptions) {
     ];
     if (!items.length) return false;
     // An outline's corner whose grip has a menu of its own too (a terrain's outline point, T1): its corner's items first.
-    const corner = g?.members.some((m) => m.kind === 'vertex' && m.remove && !m.removeLabel) ? cornerItems(e) : [];
+    // An outline's edge whose grip has a menu of its own too (a drafted polyline's Hide edge, decision 1124): its edge's items first.
+    const corner = g && (g.members.some((m) => m.kind === 'vertex' && m.remove && !m.removeLabel) || edgeOfGrip(g.members, grips)) ? cornerItems(e) : [];
     openContextMenu(e.clientX, e.clientY, [...corner, ...items]);
     return true;
   };

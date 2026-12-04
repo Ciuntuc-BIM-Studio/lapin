@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "ຕາມສີຂອງເສັ້ນ",
+  "A colour of its own (else the line's)": "ສີຂອງມັນເອງ (ຖ້າບໍ່ດັ່ງນັ້ນ ສີຂອງເສັ້ນ)",
+  "An opaque background behind the hatch": "ພື້ນຫຼັງທຶບຢູ່ຫຼັງລາຍແຮເງົາ",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "ການຕື່ມທີ່ທຸກຮູບຮ່າງໃໝ່ໄດ້ຮັບ (ຂອງໂພລີລາຍທີ່ເປີດຈະປິດກັບໄປຫາຈຸດເລີ່ມ)",
+  "Hide edge": "ເຊື່ອງຂອບ",
+  "Show edge": "ສະແດງຂອບ",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "ແຕ່ລະດ້ານແຕ້ມ ຫຼື ເຊື່ອງ; ການຕື່ມຍັງຢູ່. ອີກ: ຄລິກຂວາທີ່ຈຸດຈັບກາງດ້ານ",
+  "show all": "ສະແດງທັງໝົດ",
+  "closed back to its start": "ປິດກັບໄປຫາຈຸດເລີ່ມ",
+  "Fill area": "ພື້ນທີ່ການຕື່ມ",
+  "The fill's own colour; none: the line's": "ສີຂອງການຕື່ມເອງ; ບໍ່ມີ: ສີຂອງເສັ້ນ",
+  "The line's colour": "ສີຂອງເສັ້ນ",
+  "Drawn: click to hide this side": "ແຕ້ມແລ້ວ: ຄລິກເພື່ອເຊື່ອງດ້ານນີ້",
+  "Hidden: click to show this side": "ເຊື່ອງແລ້ວ: ຄລິກເພື່ອສະແດງດ້ານນີ້",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "ຄົນອື່ນເຂົ້າເຖິງທ່ານແນວໃດ",
   "Through your own relay": "ຜ່ານລີເລຂອງທ່ານເອງ",

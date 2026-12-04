@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "使用线条颜色",
+  "A colour of its own (else the line's)": "自有颜色（否则用线条颜色）",
+  "An opaque background behind the hatch": "填充图案后的不透明背景",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "每个新图形都使用的填充（开放多段线的填充从终点闭合回起点）",
+  "Hide edge": "隐藏边",
+  "Show edge": "显示边",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "每条边可绘制或隐藏；填充保持不变。也可：右键单击边中点夹点",
+  "show all": "全部显示",
+  "closed back to its start": "闭合回起点",
+  "Fill area": "填充面积",
+  "The fill's own colour; none: the line's": "填充的自有颜色；无：使用线条颜色",
+  "The line's colour": "线条颜色",
+  "Drawn: click to hide this side": "已绘制：单击隐藏此边",
+  "Hidden: click to show this side": "已隐藏：单击显示此边",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "其他人如何连接到你",
   "Through your own relay": "通过你自己的中继",

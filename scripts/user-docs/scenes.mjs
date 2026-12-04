@@ -2114,6 +2114,66 @@ export const scenes = [
     },
   },
   {
+    // Polylines and fills, further (in-app report #226, decision 1124): a fill chosen in the command bar before drawing (a hatch
+    // for a rectangle, solid for a polyline), an open polyline filled back to its start, a side hidden from its middle grip.
+    id: 'draft-fill-edges',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, -0.5], [8.5, -0.5], [8.5, 4], [0, 4]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      const drafts = async () => (await t.nodes()).filter((n) => n.props.predefinedType === 'DRAFT' && n.props.shape?.type === 'polyline');
+
+      // RECTANGLE with a hatch chosen in the command bar before the first corner.
+      await cad('startCommand', 'RECTANGLE');
+      await t.until(async () => (await t.page.locator('[data-testid=draw-fill-bar]').count()) > 0, 'RECTANGLE shows Fill in the command bar');
+      await t.page.locator('[data-field=draw-fill]').selectOption('hatch');
+      await t.until(async () => (await t.page.locator('[data-field=draw-fill-pattern]').count()) > 0, 'a hatch offers its pattern');
+      await t.wait(300);
+      await t.shot('draft-fill-bar', { of: '[data-testid=command-line]', pad: 4 });
+      await cad('submit', '500,500');
+      await cad('submit', '3500,3000');
+      await t.until(async () => (await drafts()).some((n) => n.props.shape.closed && n.props.infill?.pattern === 'LINES45'), 'the rectangle is drawn with the hatch');
+      const rect = (await drafts()).find((n) => n.props.shape.closed).id;
+
+      // PLINE, solid: an open polyline, filled back to its start.
+      await cad('startCommand', 'PLINE');
+      await t.until(async () => (await t.page.locator('[data-field=draw-fill]').count()) > 0, 'PLINE shows Fill too');
+      await t.page.locator('[data-field=draw-fill]').selectOption('solid');
+      await cad('submit', '4500,500');
+      await cad('submit', '8000,500');
+      await cad('submit', '8000,3000');
+      await cad('submit', '5500,2500');
+      await cad('submit', '');
+      await t.until(async () => (await drafts()).some((n) => !n.props.shape.closed && n.props.infill?.pattern === 'SOLID'), 'the open polyline is drawn filled');
+      await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ fill: null }));
+      await t.keys('Escape');
+
+      // Hide edge: a right-click on the rectangle's right side's middle grip.
+      await select(t, rect);
+      await t.wait(500);
+      const target = await t.planPoint(3.5, 1.75);
+      const grips = await t.page.locator('[data-testid=plan] [data-grip^="e"]').evaluateAll((gs) => gs.map((g) => { const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      const grip = grips.sort((a, b) => Math.hypot(a.x - target[0], a.y - target[1]) - Math.hypot(b.x - target[0], b.y - target[1]))[0];
+      t.expect(grip && Math.hypot(grip.x - target[0], grip.y - target[1]) < 12, 'the right side has its middle grip');
+      await t.page.mouse.click(grip.x, grip.y, { button: 'right' });
+      await t.until(async () => (await t.page.locator('.context-menu .context-item', { hasText: 'Hide edge' }).count()) > 0, 'a side\'s middle grip offers Hide edge');
+      t.expect(await t.page.locator('.context-menu .context-item', { hasText: 'Make arc' }).count() > 0, 'and still Make arc');
+      await t.page.locator('.context-menu .context-item', { hasText: 'Hide edge' }).first().click();
+      await t.until(async () => (await t.nodes()).some((n) => n.id === rect && (n.props.hiddenEdges ?? []).length === 1), 'Hide edge hides the side');
+      t.expect(await t.page.locator('aside.props [data-field=draft-edges]').count() === 1, 'the properties panel lists the Edges');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(800);
+      await t.shot('draft-fill-edges', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A double door (decision 466): the Double door preset, its middle mullion picked in the elevation (none), the meeting section.
     id: 'joinery-double-door',
     async run(t) {

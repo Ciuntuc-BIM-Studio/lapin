@@ -6,6 +6,7 @@
  * cancels. Each finished edit is one engine command, so one undo step.
  */
 
+import { drawFillArgs, type DrawFill } from './drawFill';
 import type { ComponentType } from 'react';
 import type { DrawMethods } from '../../platform/drawMethods';
 import { create } from 'zustand';
@@ -163,12 +164,14 @@ interface CadState {
   plineArc: boolean;
   /** RECTANGLE draws by three clicks, turned by its first side (R), or by two opposite corners (C) (forum topic 353); kept for the next one. */
   rectRotated: boolean;
+  /** The fill new polylines, rectangles, circles, ellipses and splines take (in-app report #226, decision 1124); null: none. */
+  fill: DrawFill | null;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false, fill: null,
 }));
 
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
@@ -208,15 +211,18 @@ function host(): CadHost | null {
 async function draw(shapes: Shape[], hints?: DrawHints): Promise<string[]> {
   const h = host();
   if (!h || !shapes.length) return [];
-  const { layer, role } = useCad.getState();
+  const { layer, role, command, fill } = useCad.getState();
+  // The fill chosen before drawing goes with the shapes, in the same step (decision 1124).
+  const infill = role ? null : drawFillArgs(command, fill);
+  const filled = infill ? { infill } : {};
   // Drawn over an inset view: on its source, in its own coordinates, so it shows here through the inset at the inset's scale.
   const into = h.insetUnder?.(shapes.flatMap((s) => { const b = bounds(s); return [b.min, b.max]; }));
   if (into) {
-    const r = await execute('drafting.draw', { viewId: into.source, layer, shapes: shapes.map((s) => toJson(mapShape(s, into.map))), ...(role ? { role } : {}) }) as { ids?: string[] } | null;
+    const r = await execute('drafting.draw', { viewId: into.source, layer, shapes: shapes.map((s) => toJson(mapShape(s, into.map))), ...(role ? { role } : {}), ...filled }) as { ids?: string[] } | null;
     prevDrawn = null;
     return r?.ids ?? [];
   }
-  const body = { viewId: h.viewId, layer, shapes: shapes.map(toJson), ...(role ? { role } : {}) };
+  const body = { viewId: h.viewId, layer, shapes: shapes.map(toJson), ...(role ? { role } : {}), ...filled };
   const specs = recordWhileDrawing(h.viewId, role, shapes, hints);
   let r: { ids?: string[]; refused?: { kind?: string; reason?: string }[] } | null = null;
   if (specs.length) {

@@ -1,6 +1,21 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "ใช้สีของเส้น",
+  "A colour of its own (else the line's)": "สีของตัวเอง (มิฉะนั้นใช้สีของเส้น)",
+  "An opaque background behind the hatch": "พื้นหลังทึบหลังลายแฮตช์",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "การเติมที่รูปทรงใหม่ทุกรูปได้รับ (ของโพลีไลน์เปิดจะปิดกลับไปที่จุดเริ่ม)",
+  "Hide edge": "ซ่อนขอบ",
+  "Show edge": "แสดงขอบ",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "แต่ละด้านวาดหรือซ่อน การเติมยังคงอยู่ หรือ: คลิกขวาที่กริปกลางด้าน",
+  "show all": "แสดงทั้งหมด",
+  "closed back to its start": "ปิดกลับไปที่จุดเริ่ม",
+  "Fill area": "พื้นที่การเติม",
+  "The fill's own colour; none: the line's": "สีของการเติมเอง ไม่มี: สีของเส้น",
+  "The line's colour": "สีของเส้น",
+  "Drawn: click to hide this side": "วาดอยู่: คลิกเพื่อซ่อนด้านนี้",
+  "Hidden: click to show this side": "ซ่อนอยู่: คลิกเพื่อแสดงด้านนี้",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "วิธีที่คนอื่นเข้าถึงคุณ",
   "Through your own relay": "ผ่านรีเลย์ของคุณเอง",

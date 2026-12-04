@@ -1,6 +1,21 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "În culoarea liniei",
+  "A colour of its own (else the line's)": "O culoare proprie (altfel a liniei)",
+  "An opaque background behind the hatch": "Un fundal opac în spatele hașurii",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Umplerea pe care o ia fiecare formă nouă (a unei polilinii deschise se închide înapoi la început)",
+  "Hide edge": "Ascunde latura",
+  "Show edge": "Arată latura",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Fiecare latură desenată sau ascunsă; umplerea rămâne. Și: clic dreapta pe mânerul din mijlocul unei laturi",
+  "show all": "arată toate",
+  "closed back to its start": "închisă înapoi la început",
+  "Fill area": "Aria umplerii",
+  "The fill's own colour; none: the line's": "Culoarea proprie a umplerii; niciuna: a liniei",
+  "The line's colour": "Culoarea liniei",
+  "Drawn: click to hide this side": "Desenată: clic pentru a ascunde latura",
+  "Hidden: click to show this side": "Ascunsă: clic pentru a arăta latura",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Cum ajung ceilalți la tine",
   "Through your own relay": "Prin releul tău",

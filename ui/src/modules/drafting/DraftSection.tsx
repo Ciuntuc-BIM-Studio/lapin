@@ -30,7 +30,8 @@ import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
 import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dimensionLines';
 import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../core/hatchUnits';
-import { closesShape, infillArgs, type HatchField } from './draftHatch';
+import { infillArgs, openFillArea, takesFill, type HatchField } from './draftHatch';
+import { edgeStep, hiddenEdgesOf, toggledEdges } from './draftEdges';
 import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, alignAttr, alignOf, styleOptions, type StyleEntry } from './textProps';
 
 /**
@@ -41,7 +42,7 @@ const isDrafted = (n: NodeDto) => n.type === 'IfcAnnotation' && (!!n.props.shape
 const drafted = (node: NodeDto) => selectionWith(node, isDrafted);
 const hatches = (node: NodeDto) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && !!n.props.hatch);
 /** The selected closed shapes with a fill of their own (or, `any`, every selected closed shape: a fill put on all of them). */
-const filled = (node: NodeDto, any = false) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === 'DRAFT' && closesShape(n.props.shape as Record<string, unknown>) && (any || !!n.props.infill));
+const filled = (node: NodeDto, any = false) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === 'DRAFT' && takesFill(n.props.shape as Record<string, unknown>) && (any || !!n.props.infill));
 const alike = (node: NodeDto) => selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === node.props.predefinedType && !n.props.shape && !n.props.hatch);
 
 type Layer = DraftLayer;
@@ -181,13 +182,18 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
       </select></dd>
       <dt>{scaleLabel(units)}</dt><dd><Num value={Number(hatch.scale ?? 1)} onCommit={(s) => { if (s > 0) set({ scale: s }); }} /></dd>
       <dt>Angle</dt><dd><Num value={Number(hatch.angle ?? 0)} onCommit={(a) => set({ angle: a })} suffix="°" /></dd>
-      <dt title="Opaque background fill behind the hatch lines (transparent when off)">Background</dt>
+      {/* A solid fill's own colour (decision 1124), else a hatch's opaque background. */}
+      {pattern.toUpperCase() === 'SOLID'
+        ? <dt title="The fill's own colour; none: the line's">Fill colour</dt>
+        : <dt title="Opaque background fill behind the hatch lines (transparent when off)">Background</dt>}
       <dd className="row">
         {bg ? (
           <>
             <ColourField value={bg} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
           </>
+        ) : pattern.toUpperCase() === 'SOLID' ? (
+          <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Own colour</button>
         ) : (
           <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Mask</button>
         )}
@@ -199,6 +205,26 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
         {origin && <button type="button" className="link" onClick={() => set({ origin: null })}>view's</button>}
       </dd>
       {area != null && <Row label="Area" value={m2(Math.abs(area))} />}
+    </>
+  );
+}
+
+/** A polyline's sides, each a toggle: pressed, it is drawn; let up, hidden (the fill stays). Up to 48 sides; more, the grips' right-click. */
+function EdgeFields({ node, sides }: { node: NodeDto; sides: number }) {
+  const hidden = hiddenEdgesOf(node.props);
+  if (sides < 1) return null;
+  const run = (next: number[]) => { const st = edgeStep(node.id, next); void execute(st.command, st.args); };
+  return (
+    <>
+      <dt title="Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip">Edges</dt>
+      <dd className="row wrap" data-field="draft-edges" style={{ gap: 2 }}>
+        {sides <= 48 && Array.from({ length: sides }, (_, i) => {
+          const shown = !hidden.includes(i);
+          return <button key={i} type="button" className={`cad-toggle${shown ? ' on' : ''}`} aria-pressed={shown} data-edge={i}
+            title={shown ? 'Drawn: click to hide this side' : 'Hidden: click to show this side'} onClick={() => run(toggledEdges(hidden, i))} data-no-i18n>{i + 1}</button>;
+        })}
+        {hidden.length > 0 && <button type="button" className="link" data-action="draft-edges-all" onClick={() => run([])}>show all</button>}
+      </dd>
     </>
   );
 }
@@ -256,14 +282,17 @@ function Drafted({ node }: { node: NodeDto }) {
       {/* A closed shape may be drawn as a revision cloud (decision 620). */}
       {!hatch && shape && (shape.type === 'circle' || (shape.type === 'polyline' && shape.closed)) && <CloudFields node={node} ids={drafted(node)} />}
       {/* A closed shape's own fill or hatch (in-app report #216, decision 1054): one object with its outline. */}
-      {!hatch && shape && closesShape(node.props.shape as Record<string, unknown>) && (infill
-        ? <><dt title="The shape's own fill or hatch: it moves and reshapes with the outline; DXF writes a polyline and a HATCH">Fill</dt><dd className="muted small">with its outline</dd><HatchFields node={node} hatch={infill} field="infill" /></>
+      {!hatch && shape && takesFill(node.props.shape as Record<string, unknown>) && (infill
+        ? <><dt title="The shape's own fill or hatch: it moves and reshapes with the outline; DXF writes a polyline and a HATCH">Fill</dt><dd className="muted small">{shape.type === 'polyline' && !shape.closed ? 'closed back to its start' : 'with its outline'}</dd><HatchFields node={node} hatch={infill} field="infill" />
+          {openFillArea(node.props.shape as Record<string, unknown>) != null && <Row label="Fill area" value={m2(openFillArea(node.props.shape as Record<string, unknown>)!)} />}</>
         : <><dt title="Fill the shape with a colour or a hatch pattern, kept with its outline as one object">Fill</dt>
           <dd><select data-field="draft-infill" value="" onChange={(e) => { if (e.target.value) void execute('drafting.updateDraft', infillArgs(filled(node, true), e.target.value)); }}>
             <option value="">none</option>
             <option value="SOLID">solid</option>
             <option value="LINES45">hatch</option>
           </select></dd></>)}
+      {/* A polyline's sides hidden one by one (in-app report #226, decision 1124); its fill stays whole. */}
+      {!hatch && shape?.type === 'polyline' && <EdgeFields node={node} sides={shape.closed ? shape.pts.length : shape.pts.length - 1} />}
       {hatch ? <HatchFields node={node} hatch={hatch} /> : shape ? <ShapeFields node={node} shape={shape} /> : null}
     </dl>
   );

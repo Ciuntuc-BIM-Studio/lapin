@@ -9,7 +9,7 @@
 import type { NodeDto } from '../../engine/protocol';
 import type { Grip, Vec2 } from '../../platform/module';
 import { ptStrict } from '../../platform/vec';
-import { ellipseWhole, fromJson, hasArcs } from '../../viewport/cad/shapes';
+import { ellipseWhole, fromJson, hasArcs, polylineAreaOf } from '../../viewport/cad/shapes';
 
 export type HatchField = 'hatch' | 'infill';
 
@@ -22,6 +22,24 @@ export function closesShape(shape: Record<string, unknown> | null | undefined): 
   if (s.type === 'ellipse') return ellipseWhole(s);
   if (s.type === 'spline') return s.closed && s.pts.length >= 3;
   return false;
+}
+
+/**
+ * A shape that can carry a fill (in-app report #226, decision 1124): one that closes, or an open polyline of three points or
+ * more (or with an arc side), whose fill closes by a straight line from its end back to its start; the polyline stays open.
+ */
+export function takesFill(shape: Record<string, unknown> | null | undefined): boolean {
+  if (closesShape(shape)) return true;
+  const s = shape ? fromJson(shape) : null;
+  return !!s && s.type === 'polyline' && !s.closed && (s.pts.length >= 3 || (s.pts.length >= 2 && hasArcs(s)));
+}
+
+/** The area an open polyline's fill covers: the polyline closed by a straight side from its end to its start. */
+export function openFillArea(shape: Record<string, unknown> | null | undefined): number | null {
+  const s = shape ? fromJson(shape) : null;
+  if (!s || s.type !== 'polyline' || s.closed || !takesFill(shape)) return null;
+  const bulges = s.bulges ? s.bulges.map((b, i) => (i < s.pts.length - 1 ? b : 0)) : undefined;
+  return polylineAreaOf({ ...s, closed: true, ...(bulges ? { bulges } : {}) });
 }
 
 /** The pattern fields a drafted entity holds: a hatch's, or a closed shape's own fill; null: none. */

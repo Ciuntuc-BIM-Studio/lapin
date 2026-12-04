@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "Del color de la línea",
+  "A colour of its own (else the line's)": "Un color propio (si no, el de la línea)",
+  "An opaque background behind the hatch": "Un fondo opaco detrás del sombreado",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "El relleno que toma cada forma nueva (el de una polilínea abierta se cierra hasta su inicio)",
+  "Hide edge": "Ocultar lado",
+  "Show edge": "Mostrar lado",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Cada lado dibujado u oculto; el relleno se mantiene. También: clic derecho en el pinzamiento central de un lado",
+  "show all": "mostrar todos",
+  "closed back to its start": "cerrado hasta su inicio",
+  "Fill area": "Área del relleno",
+  "The fill's own colour; none: the line's": "El color propio del relleno; ninguno: el de la línea",
+  "The line's colour": "El color de la línea",
+  "Drawn: click to hide this side": "Dibujado: clic para ocultar este lado",
+  "Hidden: click to show this side": "Oculto: clic para mostrar este lado",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Cómo te alcanzan los demás",
   "Through your own relay": "A través de tu propio relé",

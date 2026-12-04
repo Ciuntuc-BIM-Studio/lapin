@@ -329,6 +329,10 @@ public static class DraftCommands
             var shapes = a["shapes"] is JsonArray arr ? arr.Select(ShapeArg).ToList() : [ShapeArg(a["shape"])];
             var role = Drafts.CheckRole(a["role"]);
             var cloud = Cloud(a["cloud"]);
+            // The drafting fill chosen before drawing (in-app report #226, decision 1124): {pattern, scale?, angle?, units?, background?},
+            // put on each shape drawn that takes a fill (a polyline, open or closed, a rectangle, a circle, a whole ellipse, a closed
+            // spline), in the same undo step; lines, arcs and shapes drawn for a role (a profile, a path…) take none.
+            var infill = role == null ? a["infill"] as JsonObject : null;
             var ids = shapes.Select(s =>
             {
                 var e = Drafts.Add(ctx, view.Id, layer, s, role);
@@ -336,7 +340,16 @@ public static class DraftCommands
                 {
                     var attrs = e.CloneAttrs();
                     attrs["cloud"] = arc;
-                    ctx.Replace(e.With(name: Drafts.UniqueName(ctx.Model, view.Id, "Cloud"), attrs: attrs));
+                    e = e.With(name: Drafts.UniqueName(ctx.Model, view.Id, "Cloud"), attrs: attrs);
+                    ctx.Replace(e);
+                }
+                if (infill != null && Drafts.InfillLoops(s) != null)
+                {
+                    var attrs = e.CloneAttrs();
+                    var fill = new JsonObject { ["pattern"] = "SOLID", ["scale"] = 1, ["angle"] = 0 };
+                    MergeHatch(ctx, e, fill, infill);
+                    attrs[Drafts.InfillKey] = fill;
+                    ctx.Replace(e.With(attrs: attrs));
                 }
                 return e.Id;
             }).ToList();
@@ -351,7 +364,25 @@ public static class DraftCommands
                 var e = Drafts.Require(ctx.Model, id);
                 var attrs = e.CloneAttrs();
                 // Given in a view's drawing: a component's side detail takes it to its kept points (docs/components.md, Sides).
-                if (a["shape"] != null) attrs["shape"] = (Components.FromView(ctx, e, (string?)a["viewId"]) is { } back ? AnnotationPlacement.Map(ShapeArg(a["shape"]), back) : ShapeArg(a["shape"])).ToJson();
+                if (a["shape"] != null)
+                {
+                    var next = Components.FromView(ctx, e, (string?)a["viewId"]) is { } back ? AnnotationPlacement.Map(ShapeArg(a["shape"]), back) : ShapeArg(a["shape"]);
+                    // Its hidden sides kept where they were when a vertex goes in or out (in-app report #226, decision 1124).
+                    DraftEdges.Carry(attrs, Drafts.ShapeOf(e), next);
+                    attrs["shape"] = next.ToJson();
+                }
+                // A polyline's sides hidden (in-app report #226, decision 1124): the indices of the sides not drawn; null or [] shows them all.
+                if (a.ContainsKey("hiddenEdges"))
+                {
+                    if (a["hiddenEdges"] is JsonArray he && he.Count > 0)
+                    {
+                        if (Shape.From(attrs["shape"]) is not Polyline pl) throw new CommandException("Only a polyline's or a rectangle's sides can be hidden.");
+                        if (he.Any(x => Json.Number(x) is not { } v || v != Math.Floor(v) || v < 0 || v >= pl.SideCount))
+                            throw new CommandException($"A side is a number from 0 to {pl.SideCount - 1}.");
+                        DraftEdges.Write(attrs, DraftEdges.Read(he, pl.SideCount));
+                    }
+                    else attrs.Remove(DraftEdges.Key);
+                }
                 if ((string?)a["layer"] is { } layer)
                 {
                     if (Drafts.Layers(ctx.Model).All(l => l.Name != layer)) throw new CommandException($"There is no layer „{layer}”.");
@@ -377,7 +408,7 @@ public static class DraftCommands
                 {
                     if (a[Drafts.InfillKey] is JsonObject ip)
                     {
-                        if (Drafts.InfillLoops(Drafts.ShapeOf(e)) is null) throw new CommandException("Only a closed polyline, a rectangle, a circle or a whole ellipse takes a fill.");
+                        if (Drafts.InfillLoops(Shape.From(attrs["shape"])) is null) throw new CommandException("Only a polyline (open ones close by a line back to their start), a rectangle, a circle or a whole ellipse takes a fill.");
                         var fill = attrs[Drafts.InfillKey] as JsonObject ?? new JsonObject { ["pattern"] = "SOLID", ["scale"] = 1, ["angle"] = 0 };
                         if (ip["pattern"] == null && fill["pattern"] == null) fill["pattern"] = "SOLID";
                         MergeHatch(ctx, e, fill, ip);
@@ -509,8 +540,12 @@ public static class DraftCommands
                 var heights = e.Attrs["heights"] is JsonArray ha ? ha.Select(z => Json.Number(z) ?? 0).ToList() : null;
                 if (heights != null && heights.Count == n - 1 && p.Closed) heights.Add(heights[0]);
                 var pieces = new List<(Shape S, double? Za, double? Zb)>();
+                // Its hidden sides (decision 1124) are left out, so the lines are what it showed; all hidden, all are kept.
+                var hiddenSides = DraftEdges.Hidden(e, p);
+                if (hiddenSides.Count >= p.SideCount) hiddenSides.Clear();
                 for (var i = 0; i < p.SideCount; i++)
                 {
+                    if (hiddenSides.Contains(i)) continue;
                     var (ia, ib) = (i, (i + 1) % n);
                     if ((p.Pts[ib] - p.Pts[ia]).Length < 1e-9) continue;
                     var bulge = p.BulgeOf(i);
@@ -528,6 +563,7 @@ public static class DraftCommands
                     attrs["shape"] = piece.ToJson();
                     // Lines and arcs hold no fill (decision 1054).
                     attrs.Remove(Drafts.InfillKey);
+                    attrs.Remove(DraftEdges.Key);
                     if (heights != null) { if (piece is Line && za is { } z1 && zb is { } z2) attrs["heights"] = new JsonArray(z1, z2); else attrs.Remove("heights"); }
                     var name = Drafts.UniqueName(ctx.Model, view, piece is Arc ? "Arc" : "Line");
                     if (k == 0) { ctx.Replace(e.With(name: name, attrs: attrs)); made.Add((JsonNode)e.Id); }

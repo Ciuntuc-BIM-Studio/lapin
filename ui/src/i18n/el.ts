@@ -1,6 +1,21 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "Στο χρώμα της γραμμής",
+  "A colour of its own (else the line's)": "Δικό του χρώμα (αλλιώς της γραμμής)",
+  "An opaque background behind the hatch": "Αδιαφανές φόντο πίσω από τη διαγράμμιση",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Το γέμισμα που παίρνει κάθε νέο σχήμα (μιας ανοιχτής πολυγραμμής κλείνει πίσω στην αρχή της)",
+  "Hide edge": "Απόκρυψη πλευράς",
+  "Show edge": "Εμφάνιση πλευράς",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Κάθε πλευρά σχεδιασμένη ή κρυφή· το γέμισμα μένει. Επίσης: δεξί κλικ στη λαβή στη μέση μιας πλευράς",
+  "show all": "εμφάνιση όλων",
+  "closed back to its start": "κλειστό πίσω στην αρχή",
+  "Fill area": "Εμβαδόν γεμίσματος",
+  "The fill's own colour; none: the line's": "Το δικό του χρώμα του γεμίσματος· κανένα: της γραμμής",
+  "The line's colour": "Το χρώμα της γραμμής",
+  "Drawn: click to hide this side": "Σχεδιασμένη: κλικ για απόκρυψη αυτής της πλευράς",
+  "Hidden: click to show this side": "Κρυφή: κλικ για εμφάνιση αυτής της πλευράς",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Πώς σας φτάνουν οι άλλοι",
   "Through your own relay": "Μέσω του δικού σας αναμεταδότη",

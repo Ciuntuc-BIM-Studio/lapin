@@ -221,6 +221,8 @@ public static class Drafts
     public static void Set(ICommandContext ctx, Entity e, Shape shape)
     {
         var attrs = e.CloneAttrs();
+        // Its hidden sides kept where they were when a vertex goes in or out (decision 1124).
+        DraftEdges.Carry(attrs, ShapeOf(e), shape);
         attrs["shape"] = shape.ToJson();
         ctx.Replace(e.With(attrs: attrs));
     }
@@ -276,20 +278,37 @@ public static class Drafts
     /// <summary>A closed shape's own fill or hatch (decision 1054): <c>{pattern, scale, angle, origin?, units?, background?}</c>, as a drafted hatch's without its loops.</summary>
     public const string InfillKey = "infill";
 
-    /// <summary>The loops a closed shape's fill lies in (arc sides in chords by the one rule); null for a shape that does not close.</summary>
+    /// <summary>
+    /// The loops a shape's fill lies in (arc sides in chords by the one rule); null for a shape that takes none. An open polyline
+    /// takes one too (in-app report #226, decision 1124): its fill closes by a straight line from its end back to its start, the
+    /// polyline itself staying open.
+    /// </summary>
     public static IReadOnlyList<IReadOnlyList<Vec2>>? InfillLoops(Shape? s) => s switch
     {
         Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs && p.Pts.Count >= 2 => [p.Flat().Pts],
+        Polyline { Closed: false } p when p.Pts.Count >= 3 || p.HasArcs && p.Pts.Count >= 2 => [FillOutline(p).Flat().Pts],
         Circle c => [Geo.Polylines(c)[0].SkipLast(1).ToList()],
         Ellipse { Whole: true } el => [el.Points().SkipLast(1).ToList()],
         Spline { Closed: true } sp => [sp.Points().SkipLast(1).ToList()],
         _ => null,
     };
 
-    /// <summary>A closed shape as DXF's HATCH boundary: a polyline with its bulges, a circle as two half-circle sides, an ellipse in chords.</summary>
+    /// <summary>The outline a polyline's fill fills: itself closed, the side back to its start straight (decision 1124).</summary>
+    public static Polyline FillOutline(Polyline p) => p.Closed ? p
+        : new Polyline(p.Pts, true, [.. Enumerable.Range(0, p.Pts.Count).Select(i => i < p.Pts.Count - 1 ? p.BulgeOf(i) : 0)]);
+
+    /// <summary>The area a shape's fill covers (an open polyline's closed by its chord back to its start); null when it takes none.</summary>
+    public static double? FillArea(Shape? s) => s switch
+    {
+        Polyline p when InfillLoops(p) != null => Geo.Area(FillOutline(p)),
+        { } x when InfillLoops(x) != null => Geo.Area(x),
+        _ => null,
+    };
+
+    /// <summary>A filled shape as DXF's HATCH boundary: a polyline with its bulges (an open one closed by a straight side), a circle as two half-circle sides, an ellipse in chords.</summary>
     static List<PenPath> InfillBoundary(Shape s) => s switch
     {
-        Polyline p => [new PenPath(p.Pts, [.. Enumerable.Range(0, p.Pts.Count).Select(p.BulgeOf)], true, [])],
+        Polyline p when FillOutline(p) is var q => [new PenPath(q.Pts, [.. Enumerable.Range(0, q.Pts.Count).Select(q.BulgeOf)], true, [])],
         Circle c => [new PenPath([c.C + new Vec2(c.R, 0), c.C - new Vec2(c.R, 0)], [1, 1], true, [])],
         _ => PenHatch.Straight(InfillLoops(s) ?? []),
     };
@@ -304,7 +323,8 @@ public static class Drafts
         var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
         var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
         if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, bg)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
-        if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, color)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
+        // A solid fill in its own colour when it has one (decision 1124: a fill chosen before drawing), else the outline's.
+        if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, bg ?? color)); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
         else if (BattHatch.Is(pattern))
         {
             foreach (var s in BattHatch.Segments(loops, 1.2 * c.Mm, 20_000)) mk.Line(s.A, s.B, layer, Pens.Default.Hatch, color);
@@ -372,11 +392,15 @@ public static class Drafts
                 var bg = HexColor.IsColour((string?)infill["background"]) ? ((string)infill["background"]!).Trim() : null;
                 mk.Hit = (inside, pattern == null || pattern.Solid || bg != null);
             }
+            // A polyline's sides hidden one by one (in-app report #226, decision 1124): the runs of sides left are drawn, each an
+            // open polyline (DXF: an LWPOLYLINE each), its fill whole under them.
+            var hiddenSides = DraftEdges.Hidden(e, shape);
+            IReadOnlyList<Shape> drawn = hiddenSides.Count > 0 && shape is Polyline cut ? DraftEdges.VisibleRuns(cut, hiddenSides) : [shape];
             // A revision cloud (decision 620): a closed shape drawn as scallops about as long as its arc (paper mm), bulging outwards.
-            var cloud = e.NumOrNull("cloud") is double arc && arc > 0 && shape is Polyline { Closed: true } or Circle ? arc : 0;
+            var cloud = hiddenSides.Count == 0 && e.NumOrNull("cloud") is double arc && arc > 0 && shape is Polyline { Closed: true } or Circle ? arc : 0;
             // A complex line type (forum topic 372, decision 1110): its texts, marks and runs laid along the line as it prints.
             var complex = construction ? null : ComplexOf(e, layer, c.Book);
-            foreach (var line in Geo.Polylines(shape))
+            foreach (var line in drawn.SelectMany(d => Geo.Polylines(d)))
                 if (construction) mk.Polyline(line, false, ConstructionLayer, Pens.Default.Hatch, "#8f98a3", [2, 1.5]);
                 else if (complex != null) mk.Patterned(cloud > 0 ? Cloud(line, cloud * c.Mm) : line, complex, c.Mm, layer.Name, WeightOf(e, layer), color, Standards.TextOf(c.Book, Standards.Standard).Font);
                 else if (cloud > 0) mk.Polyline(Cloud(line, cloud * c.Mm), false, layer.Name, WeightOf(e, layer), color, DashOf(e, layer, c.Book));
@@ -384,11 +408,14 @@ public static class Drafts
             // Its exact curves and polylines are for DXF to write the line as itself; a complex one goes as the strokes it is laid as.
             if (complex != null) cloud = -1;
             if (cloud == 0 && CurveOf(shape) is { } curve) mk.Curves.Add(curve);
-            // A polyline's arc sides are exact curves too: DXF writes them as arcs (forum topic 344, decision 998).
-            if (cloud == 0 && shape is Polyline { HasArcs: true } bent) mk.Curves.AddRange(SideCurves(bent));
-            // And the polyline itself, so DXF writes it as one LWPOLYLINE with its bulges, not lines and arcs (decision 998, stage 2).
-            if (cloud == 0 && shape is Polyline { Pts.Count: >= 2 } whole && Geo.Polylines(whole) is [var chords])
-                mk.Paths.Add(new PenPath(whole.Pts, [.. Enumerable.Range(0, whole.Pts.Count).Select(whole.BulgeOf)], whole.Closed, chords));
+            foreach (var piece in drawn.OfType<Polyline>())
+            {
+                // A polyline's arc sides are exact curves too: DXF writes them as arcs (forum topic 344, decision 998).
+                if (cloud == 0 && piece.HasArcs) mk.Curves.AddRange(SideCurves(piece));
+                // And the polyline itself, so DXF writes it as one LWPOLYLINE with its bulges, not lines and arcs (decision 998, stage 2).
+                if (cloud == 0 && piece.Pts.Count >= 2 && Geo.Polylines(piece) is [var chords])
+                    mk.Paths.Add(new PenPath(piece.Pts, [.. Enumerable.Range(0, piece.Pts.Count).Select(piece.BulgeOf)], piece.Closed, chords));
+            }
             // A spline's chords as one polyline in DXF, not loose lines.
             if (cloud == 0 && shape is Spline sp && sp.Points() is var run)
             {

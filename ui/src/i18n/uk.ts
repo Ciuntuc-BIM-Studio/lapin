@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "Кольором лінії",
+  "A colour of its own (else the line's)": "Власний колір (інакше колір лінії)",
+  "An opaque background behind the hatch": "Непрозоре тло під штрихуванням",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Заливка, яку отримує кожна нова фігура (у відкритої полілінії замикається назад до її початку)",
+  "Hide edge": "Сховати сторону",
+  "Show edge": "Показати сторону",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Кожна сторона малюється або схована; заливка лишається. Також: правий клік на ручці посередині сторони",
+  "show all": "показати всі",
+  "closed back to its start": "замкнена назад до початку",
+  "Fill area": "Площа заливки",
+  "The fill's own colour; none: the line's": "Власний колір заливки; немає: колір лінії",
+  "The line's colour": "Колір лінії",
+  "Drawn: click to hide this side": "Малюється: клацніть, щоб сховати цю сторону",
+  "Hidden: click to show this side": "Схована: клацніть, щоб показати цю сторону",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Як інші під'єднуються до вас",
   "Through your own relay": "Через ваш власний ретранслятор",

@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
+  "In the line's colour": "I linjens farve",
+  "A colour of its own (else the line's)": "En egen farve (ellers linjens)",
+  "An opaque background behind the hatch": "En uigennemsigtig baggrund bag skraveringen",
+  "The fill every new shape takes (an open polyline's closes back to its start)": "Den udfyldning hver ny form får (en åben polylinjes lukkes tilbage til starten)",
+  "Hide edge": "Skjul kant",
+  "Show edge": "Vis kant",
+  "Each side drawn or hidden; the fill stays. Also: right-click a side's middle grip": "Hver side tegnet eller skjult; udfyldningen bliver. Også: højreklik på en sides midtergreb",
+  "show all": "vis alle",
+  "closed back to its start": "lukket tilbage til starten",
+  "Fill area": "Udfyldningens areal",
+  "The fill's own colour; none: the line's": "Udfyldningens egen farve; ingen: linjens",
+  "The line's colour": "Linjens farve",
+  "Drawn: click to hide this side": "Tegnet: klik for at skjule denne side",
+  "Hidden: click to show this side": "Skjult: klik for at vise denne side",
   // Sharing on a local network, your own relay (forum topic 202, decision 1115).
   "How others reach you": "Hvordan de andre når dig",
   "Through your own relay": "Gennem dit eget relæ",
