@@ -130,7 +130,7 @@ public static class MeshRecognition
             var prisms = new List<ShapePrism>();
             var openings = new List<ForeignOpening>();
             var fills = new List<Entity>();
-            if (read.Count > 0 && read.All(x => x != null) && (read.Count == 1 || read.All(x => x!.Value.Top == null)) && Join([.. read.Select(x => x!.Value.Prism)]) is { } joined)
+            if (read.Count > 0 && read.All(x => x != null) && (read.Count == 1 || read.All(x => x!.Value.Top == null && x!.Value.Taper == null)) && Join([.. read.Select(x => x!.Value.Prism)]) is { } joined)
             {
                 prisms.Add(joined);
                 // A piece inside the wall over an opening (its lintel) lowers the opening's head to its underside.
@@ -182,7 +182,8 @@ public static class MeshRecognition
             // Its program's layers and line (decision 1097), when it gave them.
             var fileAxis = current.Attrs[AxisKey] is JsonArray { Count: 2 } ax && Point3(ax[0]) is { } ax0 && Point3(ax[1]) is { } ax1 ? new[] { ax0, ax1 } : null;
             var foreign = (prisms.Count == 0 ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
-                current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box, Top: read.Count == 1 ? read[0]?.Top : null));
+                current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box, Top: read.Count == 1 ? read[0]?.Top : null,
+                Taper: read.Count == 1 ? read[0]?.Taper : null));
             // The reference and its fills go; a recogniser makes them anew with the same ids, or they come back as they were.
             var saved = new[] { current }.Concat(fills).Select(x => (E: x, By: Related(edit.Model, x.Id))).ToList();
             foreach (var (x, _) in saved) edit.Remove(x.Id);
@@ -296,7 +297,7 @@ public static class MeshRecognition
     }
 
     /// <summary>A reference's body as recognition reads it: its geometry, its box, its layers and each layer's shape.</summary>
-    sealed record Prepared(ElementGeometry? Geometry, (Vec3 Min, Vec3 Max)? Box, List<GeometryPart> Layers, List<(ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)?> Read);
+    sealed record Prepared(ElementGeometry? Geometry, (Vec3 Min, Vec3 Max)? Box, List<GeometryPart> Layers, List<(ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top, ForeignTaper? Taper)?> Read);
 
     static Prepared Prepare(Entity e, IModelView m, IServices services)
     {
@@ -329,17 +330,115 @@ public static class MeshRecognition
     /// A part's shape: the one prism it is (a vertical one first), or a wall layer's envelope and its openings; a slab's by
     /// its top face (<paramref name="flat"/>), a column's by its bottom one (<paramref name="standing"/>).
     /// </summary>
-    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)? PartShape(Solid s, bool wall, bool flat = false, bool standing = false)
+    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top, ForeignTaper? Taper)? PartShape(Solid s, bool wall, bool flat = false, bool standing = false)
     {
         // A wall's layer is read standing: a vertical prism, else its envelope with its openings (a plaster layer with a window is
-        // also a thin prism lying across the wall, which says nothing of where the wall stands), else its stepped or notched top.
+        // also a thin prism lying across the wall, which says nothing of where the wall stands), else its stepped or notched top,
+        // else its taper (one long face leaning) with any of those.
         var prisms = IfcModel.PrismsOfSolid(s);
-        if (prisms.FirstOrDefault(p => p.Vertical) is { } up) return (up, [], null);
-        if (wall) return Envelope(s) is { } env ? (env.Prism, env.Holes, null) : Stepped(s);
+        if (prisms.FirstOrDefault(p => p.Vertical) is { } up) return (up, [], null, null);
+        if (wall) return Plumb(s) is { } plumb ? (plumb.Prism, plumb.Holes, plumb.Top, null) : Tapered(s);
         // A column cut by a slope is also a prism lying on its side, which says nothing of where it stands.
-        if (standing && (StandingOutline(s) ?? Upright(s)) is { } column) return (column, [], null);
-        if (prisms.FirstOrDefault() is { } p) return (p, [], null);
-        return flat && TopOutline(s) is { } top ? (top, [], null) : null;
+        if (standing && (StandingOutline(s) ?? Upright(s)) is { } column) return (column, [], null, null);
+        if (prisms.FirstOrDefault() is { } p) return (p, [], null, null);
+        return flat && TopOutline(s) is { } top ? (top, [], null, null) : null;
+    }
+
+    /// <summary>A plumb wall's layer that is no prism: its envelope with its openings, else its stepped or notched top.</summary>
+    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)? Plumb(Solid s) =>
+        Envelope(s) is { } env ? (env.Prism, env.Holes, null) : Stepped(s);
+
+    /// <summary>
+    /// A wall's layer that tapers (decision 1151: Revit's tapered walls, a retaining wall): its faces upright or level but one long
+    /// face, which leans across the wall at one slope from the edge of its one bottom face (its footprint) up. Read as the wall it
+    /// would be with that face upright (each vertex on it moved across, level, to where the face meets the bottom), as a prism, an
+    /// envelope with its openings or a stepped or notched top (<see cref="Plumb"/>); its thickness at its top and the way the face
+    /// leans kept as its taper. A tapered native wall has one top (plan-wall-lean-taper L2): a top that steps is read as that top
+    /// with each lower stretch a recess open at the top, through the wall (<see cref="Hole.Notch"/>), from it up. Null for any other
+    /// body: two leaning faces, one leaning along the wall (a sloped end) or from above its foot, a face that leans both ways.
+    /// </summary>
+    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top, ForeignTaper? Taper)? Tapered(Solid s)
+    {
+        const double tol = 2e-3;
+        var v = s.Vertices;
+        var (z0, z1) = (v.Min(p => p.Z), v.Max(p => p.Z));
+        if (z1 - z0 < 0.1) return null;
+        var slanted = s.Faces.Where(f => Math.Abs(f.Normal.Z) > 1e-3 && Math.Abs(f.Normal.Z) < 0.999).ToList();
+        if (slanted.Count == 0) return null;
+        List<Vec3> Loop(int[] idx) => [.. idx.Select(i => v[i])];
+        var bottoms = s.Faces.Where(f => f.Normal.Z < -0.999 && Loop(f.Outer).All(p => Math.Abs(p.Z - z0) < tol)).ToList();
+        if (bottoms.Count != 1 || bottoms[0].Holes.Length > 0) return null;
+        var plan = Footprints.Plan(Loop(bottoms[0].Outer));
+        if (plan.Count < 3 || Footprints.Axis(plan) is not { } fa || (fa.End - fa.Start).Length < 1e-3) return null;
+        var d = (fa.End - fa.Start).Normalized();
+        // One plane: the leaning face's (its triangles' normals alike, every vertex of them on it), running along the wall.
+        var widest = slanted.MaxBy(f => VecMath.NewellNormal(Loop(f.Outer)).Length)!;
+        var n = VecMath.NewellNormal(Loop(widest.Outer)).Normalized();
+        var h = new Vec2(n.X, n.Y);
+        if (h.Length < 1e-6) return null;
+        // Straight across the wall (a taper leans across it, never along it): its triangles' rounding set aside.
+        if (Math.Abs(Vec2.Dot(h.Normalized(), d)) > 2e-3) return null;
+        var out1 = Vec2.Dot(h, d.Perp) > 0 ? d.Perp : d.Perp * -1;
+        var c = Vec3.Dot(n, v[widest.Outer[0]]);
+        if (slanted.Any(f => Vec3.Dot(f.Normal.Normalized(), n) < 0.999 || f.Outer.Any(i => Math.Abs(Vec3.Dot(n, v[i]) - c) > tol))) return null;
+        // It rises from the footprint's edge on its side.
+        double Across(Vec2 p) => Vec2.Dot(p, out1);
+        var edge = plan.Max(Across);
+        var foot = (c - n.Z * z0) / h.Length;
+        if (Math.Abs(foot - edge) > tol) return null;
+        // Each vertex on it moved, level, to where the face meets the bottom: the wall as it would stand were the face upright. Along
+        // the one upright face it is also on (an end, square or skewed), so that face stays a plane; else straight across.
+        var k = n.Z / h.Length;
+        var uprights = new Dictionary<int, List<Vec2>>();
+        foreach (var f in s.Faces.Where(f => Math.Abs(f.Normal.Z) < 1e-3))
+        {
+            // Its plane's normal from its whole outline (a triangle's is rounded); square to the face within a milliradian.
+            var nn = VecMath.NewellNormal(Loop(f.Outer));
+            var m = new Vec2(nn.X, nn.Y).Normalized();
+            if (Math.Abs(Vec2.Dot(m, out1)) > 0.999) continue;
+            if (Math.Abs(Vec2.Dot(m, out1)) < 1e-3) m = out1.Perp;
+            foreach (var i in f.Outer.Concat(f.Holes.SelectMany(x => x)))
+                if (!uprights.TryGetValue(i, out var ms)) uprights[i] = [m];
+                else if (ms.All(x => Math.Abs(Vec2.Dot(x, m)) < 0.99999)) ms.Add(m);
+        }
+        var moved = v.Select((p, i) =>
+        {
+            if (Math.Abs(Vec3.Dot(n, p) - c) > tol) return p;
+            var step = edge - Across(p.Xy);
+            var t = uprights.TryGetValue(i, out var ms) && ms.Count == 1 ? ms[0].Perp : out1;
+            var along = t * (step / Vec2.Dot(t, out1));
+            return new Vec3(p.X + along.X, p.Y + along.Y, p.Z);
+        }).ToArray();
+        var upright = new Solid(moved, [.. s.Faces.Select(f => f with { Normal = Math.Abs(f.Normal.Z) > 1e-3 && Math.Abs(f.Normal.Z) < 0.999 ? new Vec3(out1.X, out1.Y, 0) : f.Normal })], s.Tag);
+        // Its thickness at the top: where the face is there (or, notched away there, where its slope takes it).
+        var atTop = v.Where(p => Math.Abs(Vec3.Dot(n, p) - c) <= tol && p.Z > z1 - tol).Select(p => Across(p.Xy)).ToList();
+        var top = (atTop.Count > 0 ? atTop.Average() : edge - k * (z1 - z0)) - plan.Min(Across);
+        if (!(top > 0.01)) return null;
+        var taper = new ForeignTaper(Math.Round(top, 6), out1);
+        if (IfcModel.PrismsOfSolid(upright).FirstOrDefault(p => p.Vertical) is { } prism) return (prism, [], null, taper);
+        if (Plumb(upright) is not { } read) return null;
+        // An end that runs on over its foot (a corbel at the end, decision 1146's question: no end of a native wall changes with height)
+        // stays the file's, as a plumb wall's in steps does.
+        if (!read.Prism.Outer.All(q => InPolygon(plan, q.Xy, tol))) return null;
+        if (read.Top is not { Count: >= 2 }) return (read.Prism, read.Holes, null, taper);
+        // Its top in steps: the highest, each top lower than it (open above, no opening's sill) a recess from there up through the
+        // wall (a native tapered wall has one top), in place of the steps and the recesses beside them.
+        var openings = read.Holes.Where(x => !x.Notch).ToList();
+        var holes = new List<Hole>(openings);
+        var mv = upright.Vertices;
+        foreach (var f in upright.Faces.Where(f => f.Normal.Z > 0.999))
+        {
+            var ring = f.Outer.Select(i => mv[i]).ToList();
+            var zt = ring[0].Z;
+            if (z1 - zt <= tol || zt <= z0 + tol) continue;
+            var (lo, hi) = (new Vec2(ring.Min(p => p.X), ring.Min(p => p.Y)), new Vec2(ring.Max(p => p.X), ring.Max(p => p.Y)));
+            if (openings.Any(o => Math.Abs(o.Box.Min.Z - zt) < tol && Overlap(ring, o.Box.Min.Xy, o.Box.Max.Xy))) continue;
+            var plan2 = Footprints.Plan(ring);
+            if (plan2.Count < 3) continue;
+            holes.Add(new Hole(new ShapePrism([.. plan2.Select(q => new Vec3(q.X, q.Y, zt))], [], new Vec3(0, 0, z1 - zt), false, "mesh"),
+                Math.Max(hi.X - lo.X, hi.Y - lo.Y), z1 - zt, (new Vec3(lo.X, lo.Y, zt), new Vec3(hi.X, hi.Y, z1)), Notch: true));
+        }
+        return (read.Prism, holes, null, taper);
     }
 
     /// <summary>

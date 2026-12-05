@@ -117,7 +117,19 @@ public sealed record ForeignElement(
     /// each the top's height there, a step two points at one place; a native wall keeps it as its own top (<c>topProfile</c>).
     /// Null where its top is one height.
     /// </summary>
-    IReadOnlyList<Vec3>? Top = null);
+    IReadOnlyList<Vec3>? Top = null,
+    /// <summary>
+    /// A wall whose body tapers from its base to its top (decision 1151, read from its triangles): one long face upright, the other
+    /// leaning across it at one slope; its prisms are its base footprint swept up. Null for a wall of one thickness.
+    /// </summary>
+    ForeignTaper? Taper = null);
+
+/// <summary>
+/// A wall's taper as its body has it (decision 1151): its thickness at its top (horizontal, across its axis, metres) and the way out
+/// of its leaning face in plan (a unit vector across the axis); the other long face stands upright. Its base's thickness is its footprint's.
+/// A native wall keeps it as its own thickness at the top (<c>thicknessTop</c>, plan-wall-lean-taper L2), the upright face its plumb one.
+/// </summary>
+public sealed record ForeignTaper(double Top, Vec2 Leaning);
 
 /// <summary>
 /// The intent a file carries for an element its program describes better than its body (decision 1028, Revit import B5): a property

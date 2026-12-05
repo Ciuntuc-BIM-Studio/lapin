@@ -370,6 +370,8 @@ public sealed class ForeignElements : IIfcRecognizer
         (bool Negative, double Offset) usage;
         // A wall swept at a slant across its length (an oblique extrusion): a leaning wall (plan-wall-lean-taper, L1b), its lean from the sweep.
         double? lean = null;
+        // A wall whose body tapers (decision 1151): its thickness at its top, the face that leans.
+        ForeignTaper? taper = null;
         // A curved wall its program describes (Archicad's arc wall, decision 882 A4: ForeignElement.Intent): its axis's ends, the rise
         // of its arc off the chord (left positive, as Lapin's arc), its base and height, its layers against the axis.
         double? rise = null;
@@ -396,17 +398,19 @@ public sealed class ForeignElements : IIfcRecognizer
                 dir = (end - start).Normalized();
                 var (nMin, nMax) = Across(Footprints.Plan(prism.Outer), start, dir);
                 thickness = nMax - nMin;
-                layers = Layers(e, thickness, e.Material ?? "Masonry");
+                layers = e.Taper is { } tp && TaperedLayers(e, thickness, tp.Top) is { } tl ? tl : Layers(e, thickness, e.Material ?? "Masonry");
                 usage = e.Usage is { } u && Math.Abs(e.Layers?.Sum(l => l.Thickness) - thickness ?? 1) < 0.002 ? u : (false, nMin);
             }
             else
             {
                 if (fp.Coverage < 0.5) { ctx.Skip("a wall whose footprint has no two long parallel sides (curved, or not a wall)"); return null; }
                 (start, end, thickness) = (fp.Start, fp.End, fp.Thickness);
-                layers = Layers(e, thickness, e.Material ?? "Masonry");
+                layers = e.Taper is { } tp && TaperedLayers(e, thickness, tp.Top) is { } tl ? tl : Layers(e, thickness, e.Material ?? "Masonry");
                 usage = (false, -thickness / 2);
             }
             baseZ = prism.BaseZ; height = prism.Height;
+            // Thinner (or thicker) at its top, one face upright (decision 1151): Lapin's tapered wall (plan-wall-lean-taper L2).
+            if (e.Taper is { } tapers && Math.Abs(tapers.Top - thickness) > 1e-4) taper = tapers;
             // Its top where it steps (decision 1146, read from its triangles): along this wall's axis, over its base.
             if (e.Top is { Count: >= 2 } fileTop) topProfile = TopAlong(fileTop, start, end, baseZ);
             // The file's footprint: its prism's, or as a boolean cuts it (ends trimmed at a corner).
@@ -513,6 +517,7 @@ public sealed class ForeignElements : IIfcRecognizer
         }
         if (layerEnds != null) wallAttrs[Walls.LayerEndsKey] = new JsonArray([.. layerEnds.Select(x => (JsonNode)new JsonArray([.. x.Select(v => (JsonNode)v)]))]);
         if (lean is { } leans && Math.Abs(leans) > 1e-9) wallAttrs[WallLean.Key] = leans;
+        if (taper != null) wallAttrs[WallTaper.Key] = Math.Round(taper.Top, 6);
         if (rise is { } arcRise) wallAttrs[PathCurve.Key] = Math.Round(arcRise, 9);
         var wall = new Entity(e.GlobalId, IfcClass.Wall, e.Name ?? type.Name, wallAttrs, predefined);
         edit.Add(wall);
@@ -521,6 +526,18 @@ public sealed class ForeignElements : IIfcRecognizer
         edit.Relate(IfcClass.RelDefinesByType, type.Id, wall.Id);
         // The layers where the file has them: the usage's sense and offset against the reference line.
         LayerSets.LayOut(edit, wall, type, "AXIS2", (_, _) => Math.Round(usage.Offset, 6), usage.Negative);
+        // The face that stays upright, as the layers are laid: the first layer's (the default) or the last's.
+        if (taper != null && edit.Model.Get(wall.Id) is { } laidOut && Walls.SectionPlumb(edit.Model, laidOut) is { Count: > 0 } bands)
+        {
+            var firstAtMin = bands[0].From <= bands[^1].From + 1e-12;
+            var plumbAtMin = Vec2.Dot(taper.Leaning, (end - start).Normalized().Perp) > 0;
+            if (plumbAtMin != firstAtMin)
+            {
+                var ta = laidOut.CloneAttrs();
+                ta[WallTaper.FaceKey] = WallTaper.Last;
+                edit.Replace(laidOut.With(attrs: ta));
+            }
+        }
         // One prism whose plan ends are stepped per layer or cut at a slant (Revit's walls as rvt-rs exports them: a partition's core
         // running into the finish of the wall it meets, decision 1013): each layer's two faces end where the file's outline does.
         if (layerEnds == null && ownEnds is { Count: >= 3 } && OwnLayerEnds(edit, wall.Id, start, end, ownEnds) is { } stepped && edit.Model.Get(wall.Id) is { } laid)
@@ -607,6 +624,19 @@ public sealed class ForeignElements : IIfcRecognizer
         double min = double.MaxValue, max = double.MinValue;
         foreach (var q in plan) { var v = Vec2.Dot(q - origin, n); min = Math.Min(min, v); max = Math.Max(max, v); }
         return (min, max);
+    }
+
+    /// <summary>
+    /// A tapered wall's layers at its base (decision 1151): the file's when they add up to its thickness at the top (Revit's Width is
+    /// measured there), the one that tapers (its core, else its thickest) as thick as the base needs; null when they add up to neither.
+    /// </summary>
+    static List<LayerSpec>? TaperedLayers(ForeignElement e, double thickness, double top)
+    {
+        if (e.Layers is not { Count: > 0 } ls || Math.Abs(ls.Sum(l => l.Thickness) - top) >= 0.002) return null;
+        var core = ls.ToList().FindIndex(l => l.Core);
+        if (core < 0) core = ls.ToList().IndexOf(ls.MaxBy(l => l.Thickness));
+        var rest = ls.Where((_, i) => i != core).Sum(l => Math.Round(l.Thickness, 4));
+        return [.. ls.Select((l, i) => new LayerSpec(l.Material, i == core ? Math.Round(thickness - rest, 4) : Math.Round(l.Thickness, 4), l.Core))];
     }
 
     /// <summary>The file's layers when they add up to the thickness; else one layer of the material.</summary>

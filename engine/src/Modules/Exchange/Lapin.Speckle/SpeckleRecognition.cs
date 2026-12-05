@@ -155,7 +155,8 @@ public static class SpeckleHints
     /// <summary>
     /// Why an object's hints contradict its triangles (null: they agree, or there are none; said without numbers, so the summary
     /// counts the objects by why): a thickness or height off by more
-    /// than the gate's tolerance (1 mm or 0.5 %), a location line that does not run along the body or lies outside it.
+    /// than the gate's tolerance (1 mm or 0.5 %), a location line that does not run along the body or lies outside it. A straight
+    /// wall's thickness may be its body's at its top or at its base (a tapered wall, decision 1151): the gate measures the rest.
     /// </summary>
     public static string? Contradiction(ReceivedElement el, FidelityOptions gate)
     {
@@ -181,6 +182,10 @@ public static class SpeckleHints
             var s = Vec2.Dot(a.Xy, n);
             if (s < lo - Tol(hi - lo) || s > hi + Tol(hi - lo)) return "its location line is outside its body";
             width = hi - lo;
+            // A tapered wall (decision 1151): its program's Width measured at its top (Revit's "Width Measured At: Top") or at its base.
+            var (z0, z1) = (pts.Min(p => p.Z), pts.Max(p => p.Z));
+            double At(double z) => pts.Where(p => Math.Abs(p.Z - z) < 2e-3).Select(p => Vec2.Dot(p.Xy, n)) is var x && x.Any() ? x.Max() - x.Min() : hi - lo;
+            if (h.Thickness is { } tt && (Math.Abs(At(z1) - tt) <= Tol(tt) || Math.Abs(At(z0) - tt) <= Tol(tt))) width = tt;
         }
         if (h.Thickness is { } t && width is { } w && Math.Abs(w - t) > Tol(t)) return $"its {h.ThicknessFrom} is not its body's thickness";
         if (h.Height is { } ht && Math.Abs(zSpan - ht) > Tol(ht)) return $"its {h.HeightFrom} is not its body's height";
