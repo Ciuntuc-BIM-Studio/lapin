@@ -8938,7 +8938,6 @@ export const IT: Record<string, string> = {
   "Shell form": "Forma del guscio",
   "Dome rise": "Freccia della cupola",
   "Tube wall": "Parete del tubo",
-  "Open (no panel)": "Aperta (senza pannello)",
   "Span across (elliptic plan)": "Luce trasversale (pianta ellittica)",
   "Net": "Rete",
   "Tessellation": "Tassellazione",

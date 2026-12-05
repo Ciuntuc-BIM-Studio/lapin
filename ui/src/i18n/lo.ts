@@ -9030,7 +9030,6 @@ export const LO: Record<string, string> = {
   "Shell form": "ຮູບຊົງເປືອກ",
   "Dome rise": "ຄວາມສູງໂດມ",
   "Tube wall": "ຝາທໍ່",
-  "Open (no panel)": "ເປີດ (ບໍ່ມີແຜ່ນ)",
   "Span across (elliptic plan)": "ຊ່ວງກວ້າງຕາມຂວາງ (ແຜນຮູບໄຂ່)",
   "Net": "ຕາໜ່າງ",
   "Tessellation": "ການແບ່ງໜ້າ",

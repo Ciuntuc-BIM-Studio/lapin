@@ -15083,7 +15083,6 @@ export const RU: Record<string, string> = {
   "Shell form": "Форма оболочки",
   "Dome rise": "Стрела подъёма купола",
   "Tube wall": "Стенка трубы",
-  "Open (no panel)": "Открытая (без панели)",
   "Span across (elliptic plan)": "Пролёт поперёк (эллиптический план)",
   "Net": "Сетка",
   "Tessellation": "Разбивка",

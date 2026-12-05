@@ -8935,7 +8935,6 @@ export const DE: Record<string, string> = {
   "Shell form": "Schalenform",
   "Dome rise": "Kuppelstich",
   "Tube wall": "Rohrwand",
-  "Open (no panel)": "Offen (ohne Paneel)",
   "Span across (elliptic plan)": "Spannweite quer (elliptischer Grundriss)",
   "Net": "Netz",
   "Tessellation": "Teilung",

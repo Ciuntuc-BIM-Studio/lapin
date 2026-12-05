@@ -15096,7 +15096,6 @@ export const EL: Record<string, string> = {
   "Shell form": "Μορφή κελύφους",
   "Dome rise": "Βέλος θόλου",
   "Tube wall": "Τοίχωμα σωλήνα",
-  "Open (no panel)": "Ανοιχτό (χωρίς πάνελ)",
   "Span across (elliptic plan)": "Άνοιγμα εγκάρσια (ελλειπτική κάτοψη)",
   "Net": "Δίκτυο",
   "Tessellation": "Ψηφίδωση",

@@ -8977,7 +8977,6 @@ export const ES: Record<string, string> = {
   "Shell form": "Forma de la cáscara",
   "Dome rise": "Flecha de la cúpula",
   "Tube wall": "Pared del tubo",
-  "Open (no panel)": "Abierta (sin panel)",
   "Span across (elliptic plan)": "Luz transversal (planta elíptica)",
   "Net": "Red",
   "Tessellation": "Teselado",

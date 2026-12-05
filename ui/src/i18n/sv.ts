@@ -15105,7 +15105,6 @@ export const SV: Record<string, string> = {
   "Shell form": "Skalform",
   "Dome rise": "Kupolens pilhöjd",
   "Tube wall": "Rörvägg",
-  "Open (no panel)": "Öppen (utan panel)",
   "Span across (elliptic plan)": "Spännvidd tvärs (elliptisk plan)",
   "Net": "Nät",
   "Tessellation": "Indelning",

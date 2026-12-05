@@ -8939,7 +8939,6 @@ export const FR: Record<string, string> = {
   "Shell form": "Forme de la coque",
   "Dome rise": "Flèche du dôme",
   "Tube wall": "Paroi du tube",
-  "Open (no panel)": "Ouvert (sans panneau)",
   "Span across (elliptic plan)": "Portée transversale (plan elliptique)",
   "Net": "Réseau",
   "Tessellation": "Pavage",

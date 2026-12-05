@@ -15105,7 +15105,6 @@ export const TH: Record<string, string> = {
   "Shell form": "รูปทรงเปลือก",
   "Dome rise": "ความสูงโดม",
   "Tube wall": "ผนังท่อ",
-  "Open (no panel)": "เปิด (ไม่มีแผง)",
   "Span across (elliptic plan)": "ช่วงกว้างตามขวาง (ผังวงรี)",
   "Net": "โครงข่าย",
   "Tessellation": "การแบ่งผิว",

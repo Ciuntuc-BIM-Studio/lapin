@@ -15083,7 +15083,6 @@ export const UK: Record<string, string> = {
   "Shell form": "Форма оболонки",
   "Dome rise": "Стріла підйому купола",
   "Tube wall": "Стінка труби",
-  "Open (no panel)": "Відкрита (без панелі)",
   "Span across (elliptic plan)": "Проліт упоперек (еліптичний план)",
   "Net": "Сітка",
   "Tessellation": "Розбиття",

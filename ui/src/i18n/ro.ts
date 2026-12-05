@@ -8931,7 +8931,6 @@ export const RO: Record<string, string> = {
   "Shell form": "Forma cupolei",
   "Dome rise": "Săgeata cupolei",
   "Tube wall": "Peretele țevii",
-  "Open (no panel)": "Deschis (fără panou)",
   "Span across (elliptic plan)": "Deschidere transversală (plan eliptic)",
   "Net": "Rețea",
   "Tessellation": "Teselare",

@@ -8969,7 +8969,6 @@ export const ZH: Record<string, string> = {
   "Shell form": "壳体形式",
   "Dome rise": "穹顶矢高",
   "Tube wall": "管壁",
-  "Open (no panel)": "开放（无面板）",
   "Span across (elliptic plan)": "横向跨度（椭圆平面）",
   "Net": "网格",
   "Tessellation": "划分",

@@ -8972,7 +8972,6 @@ export const DA: Record<string, string> = {
   "Shell form": "Skalform",
   "Dome rise": "Kuplens pilhøjde",
   "Tube wall": "Rørvæg",
-  "Open (no panel)": "Åben (uden panel)",
   "Span across (elliptic plan)": "Spændvidde på tværs (elliptisk plan)",
   "Net": "Net",
   "Tessellation": "Inddeling",

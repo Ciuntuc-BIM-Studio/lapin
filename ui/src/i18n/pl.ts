@@ -8977,7 +8977,6 @@ export const PL: Record<string, string> = {
   "Shell form": "Kształt powłoki",
   "Dome rise": "Strzałka kopuły",
   "Tube wall": "Ścianka rury",
-  "Open (no panel)": "Otwarta (bez panelu)",
   "Span across (elliptic plan)": "Rozpiętość poprzeczna (rzut eliptyczny)",
   "Net": "Siatka",
   "Tessellation": "Podział",

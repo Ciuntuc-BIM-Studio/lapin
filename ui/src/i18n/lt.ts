@@ -15073,7 +15073,6 @@ export const LT: Record<string, string> = {
   "Shell form": "Kevalo forma",
   "Dome rise": "Kupolo pakilimas",
   "Tube wall": "Vamzdžio sienelė",
-  "Open (no panel)": "Atvira (be plokštės)",
   "Span across (elliptic plan)": "Skersinis tarpatramis (elipsinis planas)",
   "Net": "Tinklas",
   "Tessellation": "Skaidymas",
