@@ -8914,6 +8914,25 @@ export const DA: Record<string, string> = {
   "structure (core's top)": "konstruktion (kernens top)",
   "As the standards": "Som standarderne",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Symbolet koten tegnes med: dens eget, ellers det tegnestandarderne giver for det, den står på",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Indsæt nyt knudepunkt",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Indsæt nyt knudepunkt: et hjørne, hvor du klikkede (en væg eller en bjælke deles der)",
+  "Curve edge": "Krum kant",
+  "Curve edge: the arc goes through the cursor; click to set it": "Krum kant: buen går gennem markøren; klik for at sætte den",
+  "Edit segment using tangent": "Rediger segment med tangent",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Rediger segment med tangent: en bue tangent til siden før eller efter, ved den ende markøren er nærmest; klik for at sætte den",
+  "Offset edge": "Forskyd kant",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Forskyd kant: flyttet parallelt med sig selv; klik hvor den skal hen, eller skriv afstanden",
+  "Offset all edges": "Forskyd alle kanter",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Forskyd alle kanter: hele omridset forskudt; klik hvor det skal hen, eller skriv afstanden",
+  "Move point: click where it goes, or type the length and angle": "Flyt punkt: klik hvor det skal hen, eller skriv længde og vinkel",
+  "Fillet: the corner rounded by the radius typed": "Afrunding: hjørnet afrundet med den skrevne radius",
+  "Fillet: only where two straight sides meet": "Afrunding: kun hvor to lige sider mødes",
+  "Chamfer: the corner cut straight by the distance typed": "Affasning: hjørnet skåret lige af i den skrevne afstand",
+  "Chamfer: only where two straight sides meet": "Affasning: kun hvor to lige sider mødes",
+  "Remove point": "Fjern punkt",
+  "Edge options": "Kantindstillinger",
+  "Point options": "Punktindstillinger",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

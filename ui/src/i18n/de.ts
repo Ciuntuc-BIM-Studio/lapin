@@ -8877,6 +8877,25 @@ export const DE: Record<string, string> = {
   "structure (core's top)": "Rohbau (Oberkante Kern)",
   "As the standards": "Wie die Standards",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Das Symbol, mit dem die Kote gezeichnet wird: ihr eigenes, sonst das der Zeichenstandards für das, worauf sie steht",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Neuen Knoten einfügen",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Neuen Knoten einfügen: eine Ecke, wo Sie geklickt haben (eine Wand oder ein Träger wird dort geteilt)",
+  "Curve edge": "Kante krümmen",
+  "Curve edge: the arc goes through the cursor; click to set it": "Kante krümmen: der Bogen geht durch den Cursor; klicken, um ihn festzulegen",
+  "Edit segment using tangent": "Segment tangential bearbeiten",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Segment tangential bearbeiten: ein Bogen tangential zur vorigen oder nächsten Seite, an dem Ende, das dem Cursor näher ist; klicken, um ihn festzulegen",
+  "Offset edge": "Kante versetzen",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Kante versetzen: parallel zu sich selbst verschoben; dorthin klicken oder den Abstand eingeben",
+  "Offset all edges": "Alle Kanten versetzen",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Alle Kanten versetzen: der ganze Umriss versetzt; dorthin klicken oder den Abstand eingeben",
+  "Move point: click where it goes, or type the length and angle": "Punkt verschieben: dorthin klicken oder Länge und Winkel eingeben",
+  "Fillet: the corner rounded by the radius typed": "Abrunden: die Ecke mit dem eingegebenen Radius gerundet",
+  "Fillet: only where two straight sides meet": "Abrunden: nur wo zwei gerade Seiten zusammentreffen",
+  "Chamfer: the corner cut straight by the distance typed": "Fase: die Ecke gerade abgeschnitten im eingegebenen Abstand",
+  "Chamfer: only where two straight sides meet": "Fase: nur wo zwei gerade Seiten zusammentreffen",
+  "Remove point": "Punkt entfernen",
+  "Edge options": "Kantenoptionen",
+  "Point options": "Punktoptionen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

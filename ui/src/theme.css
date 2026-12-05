@@ -3827,6 +3827,8 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .method-palette .method-tiny { display: inline-flex; padding: 3px; border: none; border-radius: 3px; background: none; color: var(--ink-muted); cursor: pointer; }
 .method-palette .method-tiny:hover { color: var(--ink); background: var(--accent-wash); }
 .method-palette .method-tiny.on { color: var(--accent); }
+/* The edge palette (forum topic 375, decision 1135): a side's or a corner's options, beside the point clicked. */
+.method-palette .method-btn:disabled { opacity: 0.4; cursor: default; background: none; }
 
 /* File → Import → Archicad library part… (AC4, decision 1061): the parts read and what each becomes, the chosen part's formulas. */
 .archicad-parts-dialog { width: min(820px, 94vw); }

@@ -632,6 +632,8 @@ export function PlanView() {
   /** The drawn polyline's rises: one per edge. */
   const polylineArcs = (): number[] => pts.slice(0, -1).map((_, i) => rises.current[i] ?? 0);
 
+  /** The grip editor's edge palette along a selected element's side (forum topic 375), for a click (the editor is made after `click`). */
+  const edgeAlong = useRef<((p: Vec2) => boolean) | null>(null);
   const click = useCallback((p0: Vec2, raw: Vec2, add: boolean, typed0?: number, leaf = false, mods?: Mods) => {
     // A typed length, angle, width or height holds: the click gives the direction only, as the preview showed.
     const taken = liveTaken(p0);
@@ -650,6 +652,8 @@ export function PlanView() {
     if (!tool?.gesture) {
       // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).
       const hitId = pick(raw)?.id;
+      // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
+      if (hitId && !add && !leaf && !(mods && (mods.shift || mods.ctrl || mods.alt)) && useUi.getState().selected.includes(hitId) && edgeAlong.current?.(raw)) return;
       noteAxisClick(hitId, raw);
       if (mods) pickByMods(hitId, mods, currentNavStyle()); else pickClick(hitId, { add, leaf });
       return;
@@ -867,6 +871,7 @@ export function PlanView() {
     raw: (cx, cy) => { const r = svgRef.current!.getBoundingClientRect(); return toWorld(cx - r.left, cy - r.top); },
     disabled: !!tool?.gesture || !!cadStep, svg: svgRef, marks: drawing?.marks,
   });
+  edgeAlong.current = editor.paletteAt;
   // What Tab cycles through here: every element under the pointer (also while a tool or a command picks elements; nothing while it waits for a point or a drag is on, so Tab keeps its meaning).
   cycleSource.current = {
     key: cycleKey,

@@ -8917,6 +8917,25 @@ export const PT: Record<string, string> = {
   "structure (core's top)": "estrutura (topo do núcleo)",
   "As the standards": "Como nas normas",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "O símbolo da cota: o seu, senão o que as normas de desenho dão para aquilo sobre que está",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Inserir novo nó",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Inserir novo nó: um canto onde você clicou (uma parede ou uma viga é dividida ali)",
+  "Curve edge": "Curvar aresta",
+  "Curve edge: the arc goes through the cursor; click to set it": "Curvar aresta: o arco passa pelo cursor; clique para fixá-lo",
+  "Edit segment using tangent": "Editar segmento por tangente",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Editar segmento por tangente: um arco tangente ao lado anterior ou seguinte, na extremidade mais próxima do cursor; clique para fixá-lo",
+  "Offset edge": "Deslocar aresta",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Deslocar aresta: movida paralela a si mesma; clique onde ela vai ou digite a distância",
+  "Offset all edges": "Deslocar todas as arestas",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Deslocar todas as arestas: todo o contorno deslocado; clique onde ele vai ou digite a distância",
+  "Move point: click where it goes, or type the length and angle": "Mover ponto: clique onde ele vai ou digite o comprimento e o ângulo",
+  "Fillet: the corner rounded by the radius typed": "Concordância: o canto arredondado com o raio digitado",
+  "Fillet: only where two straight sides meet": "Concordância: só onde dois lados retos se encontram",
+  "Chamfer: the corner cut straight by the distance typed": "Chanfro: o canto cortado reto na distância digitada",
+  "Chamfer: only where two straight sides meet": "Chanfro: só onde dois lados retos se encontram",
+  "Remove point": "Remover ponto",
+  "Edge options": "Opções da aresta",
+  "Point options": "Opções do ponto",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

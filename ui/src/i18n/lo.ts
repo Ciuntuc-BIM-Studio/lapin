@@ -8972,6 +8972,25 @@ export const LO: Record<string, string> = {
   "structure (core's top)": "ໂຄງສ້າງ (ໜ້າເທິງຂອງຊັ້ນແກນ)",
   "As the standards": "ຕາມມາດຕະຖານ",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "ສັນຍາລັກທີ່ໃຊ້ແຕ້ມລະດັບ: ຂອງມັນເອງ, ຖ້າບໍ່ດັ່ງນັ້ນ ຕາມທີ່ມາດຕະຖານການແຕ້ມກຳນົດໃຫ້ສິ່ງທີ່ມັນວາງຢູ່",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "ແຊກຈຸດໃໝ່",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "ແຊກຈຸດໃໝ່: ມຸມບ່ອນທີ່ທ່ານຄລິກ (ກຳແພງ ຫຼື ຄານຖືກແບ່ງຢູ່ບ່ອນນັ້ນ)",
+  "Curve edge": "ໂຄ້ງຂອບ",
+  "Curve edge: the arc goes through the cursor; click to set it": "ໂຄ້ງຂອບ: ສ່ວນໂຄ້ງຜ່ານຕົວຊີ້; ຄລິກເພື່ອກຳນົດ",
+  "Edit segment using tangent": "ແກ້ໄຂສ່ວນດ້ວຍເສັ້ນສຳຜັດ",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "ແກ້ໄຂສ່ວນດ້ວຍເສັ້ນສຳຜັດ: ສ່ວນໂຄ້ງສຳຜັດກັບດ້ານກ່ອນ ຫຼື ຫຼັງ, ຢູ່ປາຍທີ່ໃກ້ຕົວຊີ້ກວ່າ; ຄລິກເພື່ອກຳນົດ",
+  "Offset edge": "ເລື່ອນຂອບ",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "ເລື່ອນຂອບ: ຍ້າຍຂະໜານກັບຕົວມັນເອງ; ຄລິກບ່ອນທີ່ຈະໄປ ຫຼື ພິມໄລຍະ",
+  "Offset all edges": "ເລື່ອນທຸກຂອບ",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "ເລື່ອນທຸກຂອບ: ເສັ້ນຂອບທັງໝົດຖືກເລື່ອນ; ຄລິກບ່ອນທີ່ຈະໄປ ຫຼື ພິມໄລຍະ",
+  "Move point: click where it goes, or type the length and angle": "ຍ້າຍຈຸດ: ຄລິກບ່ອນທີ່ຈະໄປ ຫຼື ພິມຄວາມຍາວ ແລະ ມຸມ",
+  "Fillet: the corner rounded by the radius typed": "ມົນມຸມ: ມຸມຖືກເຮັດໃຫ້ມົນດ້ວຍລັດສະໝີທີ່ພິມ",
+  "Fillet: only where two straight sides meet": "ມົນມຸມ: ສະເພາະບ່ອນທີ່ສອງດ້ານຊື່ພົບກັນ",
+  "Chamfer: the corner cut straight by the distance typed": "ຕັດມຸມ: ມຸມຖືກຕັດຊື່ຕາມໄລຍະທີ່ພິມ",
+  "Chamfer: only where two straight sides meet": "ຕັດມຸມ: ສະເພາະບ່ອນທີ່ສອງດ້ານຊື່ພົບກັນ",
+  "Remove point": "ລຶບຈຸດ",
+  "Edge options": "ຕົວເລືອກຂອງຂອບ",
+  "Point options": "ຕົວເລືອກຂອງຈຸດ",
 };
 
 /** Phrases with a number or a name in them. */

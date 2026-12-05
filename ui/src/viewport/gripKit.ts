@@ -5,7 +5,7 @@
  * move an edge parallel; Ctrl/⌘ inserts or removes a vertex).
  */
 
-import type { Grip, GripStep, RefLine, Vec2 } from '../platform/module';
+import type { Grip, GripSide, GripStep, RefLine, Vec2 } from '../platform/module';
 import { anticlockwise, arcsOf, edgeArc, edgeMiddles, insertVertex, moveVertex, offsetEdge, outlinePoints, removeVertex, setArc, toPairs, type Outline } from './contour';
 import { arcFrame, arcLength, arcWithEndAngle, arcWithRadius, axisLine, isArc, middle, pointAt, riseThrough, tangentAt, type Arc } from './arc';
 export { pt } from '../platform/vec';
@@ -52,12 +52,21 @@ export const axisRef = (a: Vec2, b: Vec2): RefLine => ({ points: [a, b], closed:
  *   and perimeter middle (adjusts radius maintaining centre, with numerical radius input).
  */
 export function pathGrips(c: Arc, step: (start: Vec2, end: Vec2, rise: number) => GripStep): Grip[] {
+  // The edge palette's (forum topic 375): bent through a point, or moved parallel to itself whole.
+  const side: GripSide = {
+    arc: c,
+    bendTo: (rise) => step(c.a, c.b, rise),
+    offsetTo: (to) => {
+      const d = sideShift(c, to);
+      return step({ x: c.a.x + d.x, y: c.a.y + d.y }, { x: c.b.x + d.x, y: c.b.y + d.y }, c.rise);
+    },
+  };
   if (!isArc(c)) {
     const mid = { x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 };
     return [
       { key: 'start', kind: 'end', at: c.a, step: (to) => step(to, c.b, 0), ...keepLine(alongOf(c.b, c.a)) },
       { key: 'end', kind: 'end', at: c.b, step: (to) => step(c.a, to, 0), ...keepLine(alongOf(c.a, c.b)) },
-      { key: 'arc', kind: 'radius', at: mid, title: 'Drag to curve into a 3-point arc', step: (to) => step(c.a, c.b, riseThrough(c.a, c.b, to)) },
+      { key: 'arc', kind: 'radius', at: mid, title: 'Drag to curve into a 3-point arc', step: (to) => step(c.a, c.b, riseThrough(c.a, c.b, to)), side },
     ];
   }
   const f = arcFrame(c);
@@ -73,8 +82,40 @@ export function pathGrips(c: Arc, step: (start: Vec2, end: Vec2, rise: number) =
         return next ? step(next.a, next.b, next.rise) : step(c.a, c.b, c.rise);
       },
       menu: [{ label: 'Make straight', run: () => step(c.a, c.b, 0) }],
+      side,
     },
   ];
+}
+
+/** How far across its chord a side moves to pass through `to`, as a move (along the chord's normal). */
+export function sideShift(c: Arc, to: Vec2): Vec2 {
+  const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, l = Math.hypot(dx, dy) || 1;
+  const n = { x: -dy / l, y: dx / l };
+  // Measured from the side itself: its chord's middle when straight, its arc's middle when curved.
+  const m = middle(c);
+  const d = (to.x - m.x) * n.x + (to.y - m.y) * n.y;
+  return { x: n.x * d, y: n.y * d };
+}
+
+/**
+ * The rise of the arc from a to b that leaves a along `dir` (`end` 'start') or comes into b along `dir` (`end` 'end'): Archicad's
+ * "Edit segment using tangent" (forum topic 375), the side kept tangent to its neighbour there. 0 when `dir` runs along the chord;
+ * null when it runs back along it (no arc).
+ */
+export function tangentRise(a: Vec2, b: Vec2, dir: Vec2, end: 'start' | 'end'): number | null {
+  const vx = b.x - a.x, vy = b.y - a.y, c = Math.hypot(vx, vy);
+  if (c < 1e-9 || Math.hypot(dir.x, dir.y) < 1e-12) return null;
+  // The turn from the tangent to the chord at the start, from the chord to the tangent at the end: the arc turns twice that.
+  const phi = end === 'start' ? Math.atan2(dir.x * vy - dir.y * vx, dir.x * vx + dir.y * vy) : Math.atan2(vx * dir.y - vy * dir.x, vx * dir.x + vy * dir.y);
+  if (Math.abs(phi) > Math.PI * (179 / 180)) return null;
+  // Turning left (anticlockwise) the arc bulges to the right of its chord: a negative rise, the sagitta (c/2)·tan(φ/2).
+  const rise = -(c / 2) * Math.tan(phi / 2);
+  return Math.abs(rise) < 1e-9 ? 0 : rise;
+}
+
+/** A path's grips whose side can take a node: the element split there (`element.split`, one undo step; the edge palette's Insert new node). */
+export function withSplit(grips: Grip[], id: string): Grip[] {
+  return grips.map((g) => (g.side ? { ...g, side: { ...g.side, insertAt: (at: Vec2) => ({ command: 'element.split', args: { id, at: [at.x, at.y] } }) } } : g));
 }
 
 /** A path's axis line (an arc drawn in short steps). */
@@ -143,6 +184,15 @@ export function outlineGrips<E>(o: Outline<E>, save: (next: Outline<E>) => GripS
       insert: () => save(insertVertex(o, i)),
       edge: bent ? axisLine(c) : [a, b],
       addCornerAt: (to: Vec2) => save(insertVertex(o, i, bent ? to : nearestOnSegment(a, b, to).at)),
+      // The edge palette's (forum topic 375): the edge, the way its neighbours run into and out of it, and what bends it.
+      side: {
+        arc: c,
+        before: tangentAt(edgeArc(o, (i - 1 + n) % n), arcLength(edgeArc(o, (i - 1 + n) % n))),
+        after: tangentAt(edgeArc(o, (i + 1) % n), 0),
+        ...(curved ? { bendTo: (rise: number) => save(setArc(o, i, rise)) } : {}),
+        insertAt: (to: Vec2) => save(insertVertex(o, i, bent ? to : nearestOnSegment(a, b, to).at)),
+        offsetTo: (to: Vec2) => { const next = offsetEdge(o, i, to); return next ? save(next) : null; },
+      },
       ...(curved ? bent
         ? { straighten: () => save(setArc(o, i, 0)) }
         // Bulging out of the outline by an eighth of its length.

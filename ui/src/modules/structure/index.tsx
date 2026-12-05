@@ -4,7 +4,7 @@ import { ArrowLeftRight, CornerDownRight, Grid3x3, Layers3, Slash } from 'lucide
 import { BeamIcon, ColumnIcon, CurvedBeamIcon, PadFootingIcon, PadsUnderColumnsIcon, PileCapIcon, PileIcon, PilesUnderFootingsIcon, StripFootingIcon } from '../../icons';
 import { columnSnapPoints, underColumnsArgs } from './padLevel';
 import type { Grip, LapinModule, RefLine, ToolDef } from '../../platform/module';
-import { flipAcross, pathGrips, pathRef, pt } from '../../viewport/gripKit';
+import { flipAcross, pathGrips, pathRef, pt, withSplit } from '../../viewport/gripKit';
 import { arcOf } from '../../viewport/arc';
 import { typeOf, usageOf } from '../../engine/model';
 import { activate } from '../../platform/modules';
@@ -133,7 +133,8 @@ function memberGrips(node: NodeDto): Grip[] {
   if (!c) return [];
   const beam = node.type === 'IfcBeam';
   return [
-    ...withAutoJoinMenus(node.id, node.props, pathGrips(c, (s, e, rise) => ({ command: 'structure.updatePath', args: { id: node.id, x1: s.x, y1: s.y, x2: e.x, y2: e.y, arc: rise, detachJoinedEnds: true } }))),
+    // Insert new node on the edge palette splits it there (forum topic 375).
+    ...withSplit(withAutoJoinMenus(node.id, node.props, pathGrips(c, (s, e, rise) => ({ command: 'structure.updatePath', args: { id: node.id, x1: s.x, y1: s.y, x2: e.x, y2: e.y, arc: rise, detachJoinedEnds: true } }))), node.id),
     flipAcross(c, (beam ? node.props.flipped : usageOf(useSession.getState(), node.id)?.negative) ? 1 : -1, beam ? 'Flip: mirror the section across the axis' : 'Flip: swap the foundation\'s faces', () => ({ command: 'structure.flip', args: { ids: sameKind(node) } })),
   ];
 }

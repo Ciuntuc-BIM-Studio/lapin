@@ -15047,6 +15047,25 @@ export const SV: Record<string, string> = {
   "structure (core's top)": "stomme (kärnans ovansida)",
   "As the standards": "Som standarderna",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Symbolen nivån ritas med: dess egen, annars den som ritstandarderna ger för det den står på",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Infoga ny nod",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Infoga ny nod: ett hörn där du klickade (en vägg eller en balk delas där)",
+  "Curve edge": "Kröka kant",
+  "Curve edge: the arc goes through the cursor; click to set it": "Kröka kant: bågen går genom markören; klicka för att sätta den",
+  "Edit segment using tangent": "Redigera segment med tangent",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Redigera segment med tangent: en båge som tangerar sidan före eller efter, vid den ände markören är närmast; klicka för att sätta den",
+  "Offset edge": "Förskjut kant",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Förskjut kant: flyttad parallellt med sig själv; klicka dit den ska eller skriv avståndet",
+  "Offset all edges": "Förskjut alla kanter",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Förskjut alla kanter: hela konturen förskjuten; klicka dit den ska eller skriv avståndet",
+  "Move point: click where it goes, or type the length and angle": "Flytta punkt: klicka dit den ska eller skriv längd och vinkel",
+  "Fillet: the corner rounded by the radius typed": "Avrundning: hörnet avrundat med den skrivna radien",
+  "Fillet: only where two straight sides meet": "Avrundning: bara där två raka sidor möts",
+  "Chamfer: the corner cut straight by the distance typed": "Fasning: hörnet avskuret rakt på det skrivna avståndet",
+  "Chamfer: only where two straight sides meet": "Fasning: bara där två raka sidor möts",
+  "Remove point": "Ta bort punkt",
+  "Edge options": "Kantalternativ",
+  "Point options": "Punktalternativ",
 };
 
 /** Phrases with a number or a name in them. */

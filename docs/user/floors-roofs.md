@@ -28,6 +28,21 @@ To grow or shrink the whole outline at once, every edge by the same distance (Ar
 
 ![A floor's outline offset by Shift-dragging an edge's middle](shots/floor-offset-outline.webp)
 
+### The edge palette
+
+Click (don't drag) the diamond in the middle of a selected floor's edge, or anywhere along the edge itself, and a small palette of icons opens beside the point, as Archicad's pet palette does. For an **edge** it offers:
+
+- **Insert new node**: a corner where you clicked.
+- **Curve edge**: the edge becomes an arc through the cursor; click to set it, or type a length.
+- **Edit segment using tangent**: an arc that stays tangent to the edge before or after it, at the end the cursor is nearer; click to set it.
+- **Make straight** (on an arc edge).
+- **Offset edge**: the edge moves parallel to itself, its ends sliding along their neighbours; click where it goes or type the distance.
+- **Offset all edges**: the whole outline, as Shift-drag does; click or type the distance.
+
+Click a **corner** instead and the palette offers **Move point** (click where it goes, or type the length and angle), **Fillet** and **Chamfer** (type the radius or distance; only where two straight edges meet), **Remove point** and **Offset all edges**. While a choice follows the cursor, <kbd>Esc</kbd> puts everything back; <kbd>Esc</kbd> or a click elsewhere closes the palette. Each choice is one undo step. The palette works the same on floors, floor openings, ceilings, roofs, rooms, balconies, platforms, hardscape and terrain outlines, and on drafted polylines (see *Drafting*). On a wall or a beam, click the grip in its middle or its axis: **Insert new node** splits it there, **Curve edge** bends it through the cursor, **Make straight** straightens it and **Offset edge** moves it parallel; a wall's end joined to another offers **Fillet** and **Chamfer** of the two walls.
+
+![The edge palette beside a floor's edge: Insert new node, Curve edge, Edit segment using tangent, Offset edge, Offset all edges](shots/edge-palette.webp)
+
 ### Curved edges, fillets and round floors
 
 The **Floor** tool's bar, in the command line, draws the outline as a **Polygon** (its corners clicked), a **Rectangle** (two opposite corners), a **Rotated rectangle** (three clicks: the start of its first side, a point giving that side's direction and length, then the width, typed or clicked; the length and angle of the first side and the width can be typed in the box by the cursor), a **Circle** (its centre, then a point on it) or **Inside walls** (a click inside the walls that close round it; the floor goes up to their faces). In a polygon, **Lines (Space)** turns into **Arcs (Space)**: the next edges are arcs, each going on tangent from the edge before, until you press <kbd>Space</kbd> again. **Floor opening** and **Ceiling** have the same bar.

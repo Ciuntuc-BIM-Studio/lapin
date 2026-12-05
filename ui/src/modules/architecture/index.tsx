@@ -3,7 +3,7 @@
 import { Armchair, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
-import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses } from '../../viewport/gripKit';
+import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses, withSplit } from '../../viewport/gripKit';
 import { architectureGrips3d } from './grips3d';
 import { arcOf, project, type Arc } from '../../viewport/arc';
 import { arcsOf, fromPairs } from '../../viewport/contour';
@@ -396,7 +396,8 @@ function wallGrips(node: NodeDto): Grip[] {
     .map((k, i): Grip => ({ key: `corner${i}`, kind: 'vertex', at: k.at, title: 'Corner: drag it, both walls follow', step: (to) => cornerStep(k, to) }));
   return [
     ...corners,
-    ...withWallCorners(node, line, withAutoJoinMenus(node.id, node.props, ends)),
+    // Insert new node on the edge palette splits the wall there (forum topic 375).
+    ...withSplit(withWallCorners(node, line, withAutoJoinMenus(node.id, node.props, ends)), node.id),
     flipAcross(c, flipped ? 1 : -1, 'Flip: swap the wall\'s faces (its exterior goes to the other side)', () => ({ command: 'architecture.flipWall', args: { ids: sameKind(node) } })),
   ];
 }

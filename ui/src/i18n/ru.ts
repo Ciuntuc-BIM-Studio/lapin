@@ -15025,6 +15025,25 @@ export const RU: Record<string, string> = {
   "structure (core's top)": "конструкция (верх несущего слоя)",
   "As the standards": "Как в стандартах",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Знак отметки: её собственный, иначе тот, что стандарты оформления дают для того, на чём она стоит",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Вставить новый узел",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Вставить новый узел: угол там, где вы щёлкнули (стена или балка там разделяется)",
+  "Curve edge": "Изогнуть ребро",
+  "Curve edge: the arc goes through the cursor; click to set it": "Изогнуть ребро: дуга проходит через курсор; щёлкните, чтобы задать её",
+  "Edit segment using tangent": "Редактировать сегмент по касательной",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Редактировать сегмент по касательной: дуга, касательная к предыдущей или следующей стороне, у конца, ближайшего к курсору; щёлкните, чтобы задать её",
+  "Offset edge": "Сместить ребро",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Сместить ребро: перемещается параллельно себе; щёлкните, куда оно идёт, или введите расстояние",
+  "Offset all edges": "Сместить все рёбра",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Сместить все рёбра: весь контур смещается; щёлкните, куда он идёт, или введите расстояние",
+  "Move point: click where it goes, or type the length and angle": "Переместить точку: щёлкните, куда она идёт, или введите длину и угол",
+  "Fillet: the corner rounded by the radius typed": "Скругление: угол скруглён введённым радиусом",
+  "Fillet: only where two straight sides meet": "Скругление: только там, где сходятся две прямые стороны",
+  "Chamfer: the corner cut straight by the distance typed": "Фаска: угол срезан прямо на введённом расстоянии",
+  "Chamfer: only where two straight sides meet": "Фаска: только там, где сходятся две прямые стороны",
+  "Remove point": "Удалить точку",
+  "Edge options": "Параметры ребра",
+  "Point options": "Параметры точки",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

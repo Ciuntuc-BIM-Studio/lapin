@@ -567,7 +567,10 @@ export function DrawingView() {
           const where = taken?.point ?? aimed.point;
           if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : where, undefined, step.snap ? where : undefined); acquire(where); return; }
           if (gestureClick(where, raw, taken?.typed)) return;
-          pickByMods(pickAny(raw), modsOf(e), currentNavStyle());
+          // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
+          const hitId = pickAny(raw);
+          if (hitId && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && useUi.getState().selected.includes(hitId) && editor.paletteAt(raw)) return;
+          pickByMods(hitId, modsOf(e), currentNavStyle());
         }}
         onPointerLeave={() => { setCycleSource(null, cycleKey); setHover(null); setHoverId(null); trackTagHover(null, { pickElement: () => null, pickTag: () => null, anyTags, busy: true }); editor.onPointerLeave(); }}
         onContextMenu={(e) => e.preventDefault()}

@@ -15015,6 +15015,25 @@ export const LT: Record<string, string> = {
   "structure (core's top)": "konstrukcija (laikančiojo sluoksnio viršus)",
   "As the standards": "Kaip standartuose",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Ženklas, kuriuo braižoma altitudė: jos pačios, kitaip tas, kurį braižybos standartai nurodo tam, ant ko ji stovi",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Įterpti naują mazgą",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Įterpti naują mazgą: kampas ten, kur spustelėjote (siena ar sija ten padalijama)",
+  "Curve edge": "Išlenkti kraštinę",
+  "Curve edge: the arc goes through the cursor; click to set it": "Išlenkti kraštinę: lankas eina per žymeklį; spustelėkite, kad nustatytumėte",
+  "Edit segment using tangent": "Redaguoti atkarpą liestine",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Redaguoti atkarpą liestine: lankas, liečiantis ankstesnę ar kitą kraštinę, ties galu, artimesniu žymekliui; spustelėkite, kad nustatytumėte",
+  "Offset edge": "Paslinkti kraštinę",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Paslinkti kraštinę: perkelta lygiagrečiai sau; spustelėkite, kur ji eina, arba įveskite atstumą",
+  "Offset all edges": "Paslinkti visas kraštines",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Paslinkti visas kraštines: visas kontūras paslinktas; spustelėkite, kur jis eina, arba įveskite atstumą",
+  "Move point: click where it goes, or type the length and angle": "Perkelti tašką: spustelėkite, kur jis eina, arba įveskite ilgį ir kampą",
+  "Fillet: the corner rounded by the radius typed": "Užapvalinimas: kampas užapvalintas įvestu spinduliu",
+  "Fillet: only where two straight sides meet": "Užapvalinimas: tik ten, kur susitinka dvi tiesios kraštinės",
+  "Chamfer: the corner cut straight by the distance typed": "Nuosklemba: kampas nupjautas tiesiai įvestu atstumu",
+  "Chamfer: only where two straight sides meet": "Nuosklemba: tik ten, kur susitinka dvi tiesios kraštinės",
+  "Remove point": "Pašalinti tašką",
+  "Edge options": "Kraštinės parinktys",
+  "Point options": "Taško parinktys",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

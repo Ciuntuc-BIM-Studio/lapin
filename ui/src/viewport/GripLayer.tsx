@@ -28,9 +28,11 @@ import { gripsOf, gripSnapped, referencesOf } from '../platform/modules';
 import { throughInset, viaOf } from './insetMap';
 import { dropGrips, groupGrips, movers, nearestGroup, runSteps, setHotRemove, useGripRev, type GripGroup } from './grips';
 import { edgeOfGrip, nearestOnLine } from './gripKit';
+import { paletteAlong, paletteOfGrip, type Palette, type PaletteAction, type PaletteItem } from './edgePalette';
+import { closeEdgePalette, openEdgePalette } from '../shell/EdgePalette';
 import { askLength } from '../shell/AskBox';
 import { openContextMenu, type MenuItem } from '../shell/ContextMenu';
-import { autoholdOn, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
+import { autoholdOn, autoholdSet, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
 import { formatAngle, formatLength, liveBegin, liveCursor, liveEnd, liveLock, livePoint, useLive } from './liveInput';
 import { ownGuideOf } from './gripLock';
 import { traceBegin, traceEnd } from './moveTrace';
@@ -93,7 +95,19 @@ export interface GripEditorOptions {
  * A grip being dragged; `copy`: a move grip dragged with Ctrl/⌘, which leaves the element and drops a copy; `offset`: an
  * edge middle Shift-dragged, the whole outlines of its members offset (decision 609).
  */
-interface Drag { group: GripGroup; members: Grip[]; at: Vec2; moved: boolean; copy?: boolean; insert?: boolean; offset?: OutlineOffsetGrip[] }
+interface Drag {
+  group: GripGroup; members: Grip[]; at: Vec2; moved: boolean; copy?: boolean; insert?: boolean; offset?: OutlineOffsetGrip[];
+  /** A choice of the edge palette that follows the cursor until a click (forum topic 375): what the point does. */
+  palette?: Extract<PaletteAction, { kind: 'drag' }>;
+  /** Started from the edge palette: a click that does not move it opens no palette again. */
+  fromPalette?: boolean;
+}
+
+/** A point kept on the line through `base` along `normal` (an edge offset: only how far across counts). */
+const onNormal = (base: Vec2, normal: Vec2, p: Vec2): Vec2 => {
+  const d = (p.x - base.x) * normal.x + (p.y - base.y) * normal.y;
+  return { x: base.x + normal.x * d, y: base.y + normal.y * d };
+};
 
 /** An offset drag's preview: each outline as the engine would offset it (by its owner, for its height in 3D), or why it cannot be. */
 interface OffsetPreview { distance: number; outlines: { owner?: string; pts: Vec2[] }[]; problem: string | null }
@@ -348,9 +362,9 @@ export function useGripEditor(o: GripEditorOptions) {
     return items;
   };
   /** The outlines offset by `distance` as the engine would make them, shown while dragging (the last asked wins). */
-  const previewOffset = (members: Grip[], distance: number) => {
+  const previewOffset = (members: Grip[], grips: OutlineOffsetGrip[], distance: number) => {
     const ask = ++offsetAsk.current;
-    void Promise.all(members.map((m) => offsetOutline(m.offsetAll!.outline, distance).then((r) => ({ owner: m.owner, r })))).then((rs) => {
+    void Promise.all(grips.map((g, i) => offsetOutline(g.outline, distance).then((r) => ({ owner: members[i]?.owner ?? members[0]?.owner, r })))).then((rs) => {
       if (ask !== offsetAsk.current) return;
       const bad = rs.find((x) => 'problem' in x.r);
       setOffsetShown({ distance, problem: bad && 'problem' in bad.r ? bad.r.problem : null, outlines: rs.flatMap((x) => ('outline' in x.r ? [{ owner: x.owner, pts: outlinePoints(x.r.outline) }] : [])) });
@@ -376,7 +390,18 @@ export function useGripEditor(o: GripEditorOptions) {
       const at = { x: from.x + n.x * distance, y: from.y + n.y * distance };
       const moved = drag.moved || Math.abs(distance) > 1e-6;
       setDrag({ ...drag, at, moved });
-      if (moved && (!offsetShown || Math.abs(distance - offsetShown.distance) > 1e-9)) previewOffset(drag.members, distance);
+      if (moved && (!offsetShown || Math.abs(distance - offsetShown.distance) > 1e-9)) previewOffset(drag.members, drag.offset, distance);
+      return true;
+    }
+    if (drag.palette) {
+      // An edge palette's choice (forum topic 375): the point it takes, typed too; an offset only across the side.
+      const p = drag.palette, from = p.base;
+      const aimed0 = o.aim(e.clientX, e.clientY, from, zOf(drag.group));
+      const aimed = p.normal ? onNormal(from, p.normal, aimed0) : aimed0;
+      liveCursor(aimed);
+      const typed = livePoint({ ...useLive.getState(), cursor: aimed }) ?? aimed;
+      const at = p.normal ? onNormal(from, p.normal, typed) : typed;
+      setDrag({ ...drag, at, moved: drag.moved || Math.hypot(at.x - from.x, at.y - from.y) > 1e-9 });
       return true;
     }
     const members = movers(drag.group, pickOf(drag.group), e.altKey);
@@ -409,7 +434,9 @@ export function useGripEditor(o: GripEditorOptions) {
   /** The drag ends where it is: dropped, copied or offset, whichever it was (typed values held it by `liveCommit` already). */
   const finishDrag = (): boolean => {
     if (!drag) return false;
-    if (drag.offset) {
+    if (drag.palette) {
+      if (drag.moved) void runSteps([drag.palette.step?.(drag.at)]);
+    } else if (drag.offset) {
       if (drag.moved) void finishOffset(drag.offset, offsetDistance(drag.group.at, drag.offset[0].normal, drag.at));
       else { offsetAsk.current++; setOffsetShown(null); }
     } else if (drag.insert) {
@@ -420,12 +447,67 @@ export function useGripEditor(o: GripEditorOptions) {
       const ids = [...new Set(drag.members.map((m) => m.owner).filter((x): x is string => !!x))];
       if (ids.length) void execute('element.transform', { ids, op: 'copy', by: [drag.at.x - drag.group.at.x, drag.at.y - drag.group.at.y], ...frameArg(drag.group.at) });
     } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current });
+    // A click on a side or a corner, not a drag: its edge palette (forum topic 375).
+    else if (!drag.copy && !drag.fromPalette) {
+      const pal = paletteOfGrip(drag.members, grips);
+      if (pal) showPalette(pal);
+    }
     endPreview();
     setDrag(null);
     liveEnd('grip');
     traceEnd('grip');
     return true;
   };
+
+  /** The edge palette beside a side's or a corner's point (forum topic 375, decision 1135). */
+  const showPalette = (pal: Palette) => {
+    const r = o.svg.current?.getBoundingClientRect();
+    const q = o.toScreen(pal.at, o.zOf?.(pal.target.owner));
+    openEdgePalette({
+      x: (r?.left ?? 0) + q.x, y: (r?.top ?? 0) + q.y, kind: pal.kind,
+      items: pal.items.map(({ id, label, title, disabled }) => ({ id, label, title, disabled })),
+      choose: (id) => { const it = pal.items.find((x) => x.id === id); if (it && !it.disabled) choosePalette(pal, it); },
+    });
+  };
+  /** A choice of the palette: run, asked, or held on the cursor until a click (as autohold holds a drag: Esc puts it back, typed values count). */
+  const choosePalette = (pal: Palette, it: PaletteItem) => {
+    const a = it.action;
+    setHover(null);
+    if (a.kind === 'run') { void runSteps([a.step()]); return; }
+    if (a.kind === 'ask') {
+      void (async () => { const v = await askLength(a.title, a.label, a.initial); if (v != null && v > 0) void runSteps([a.step(v)]); })();
+      return;
+    }
+    const target = a.kind === 'drag' && a.grip ? a.grip : pal.target;
+    const base = a.kind === 'drag' && a.grip ? a.grip.at : a.base;
+    const group: GripGroup = { key: `palette:${target.owner ?? ''}:${target.key}`, at: base, members: [target] };
+    if (a.kind === 'offsetAll') {
+      setDrag({ group, members: [target], at: base, moved: false, offset: a.grips, fromPalette: true });
+      liveBegin('grip', base, (p) => { void finishOffset(a.grips, offsetDistance(base, a.grips[0].normal, p)); setDrag(null); liveEnd('grip'); }, { delta: true });
+    } else if (a.grip) {
+      // Move point: the grip's own drag.
+      setDrag({ group, members: [target], at: base, moved: false, fromPalette: true });
+      liveBegin('grip', base, (p) => { void dropGrips([target], p); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: true });
+      if (!o.zOf) traceBegin('grip', base, ghostOf([target]), false);
+    } else {
+      setDrag({ group, members: [target], at: base, moved: false, palette: a, fromPalette: true });
+      liveBegin('grip', base, (p) => { void runSteps([a.step?.(a.normal ? onNormal(base, a.normal, p) : p)]); setDrag(null); liveEnd('grip'); }, { delta: true });
+    }
+    autoholdSet(true);
+  };
+  /**
+   * A click along a side of a selected element, not on a grip (the view asks when the click fell on what is already selected):
+   * its edge palette, with the point clicked. True when it opened.
+   */
+  const paletteAt = (p: Vec2): boolean => {
+    if (o.disabled || drag) return false;
+    const pal = paletteAlong(grips, p, 6 / Math.max(o.scale, 1e-9));
+    if (pal) showPalette(pal);
+    return !!pal;
+  };
+  // Another selection, or the view gone: the palette goes.
+  useEffect(() => { closeEdgePalette(); }, [selected]);
+  useEffect(() => () => closeEdgePalette(), []);
 
   const nameOf = (owner?: string) => (owner ? nodes.get(owner)?.name ?? owner : '');
   const shape = (g: GripGroup, i: number) => {
@@ -524,7 +606,17 @@ export function useGripEditor(o: GripEditorOptions) {
           </g>
         );
       })()}
-      {drag?.moved && o.zOf && !drag.offset && (() => {
+      {drag?.palette?.preview && (() => {
+        // An edge palette's choice on the cursor: the side as it would be.
+        const z = zOf(drag.group);
+        const ps = drag.palette.preview(drag.at).map((p) => o.toScreen(p, z));
+        return ps.length >= 2 ? (
+          <g className="plan-preview" data-testid="edge-palette-preview">
+            <path d={`M${ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')}`} className="ref-line outline offset-preview" />
+          </g>
+        ) : null;
+      })()}
+      {drag?.moved && o.zOf && !drag.offset && !drag.palette && (() => {
         const a = o.toScreen(drag.group.at, zOf(drag.group)), b = o.toScreen(drag.at, zOf(drag.group));
         const dx = drag.at.x - drag.group.at.x, dy = drag.at.y - drag.group.at.y;
         const ang = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
@@ -555,5 +647,5 @@ export function useGripEditor(o: GripEditorOptions) {
     </g>
   );
 
-  return { render, onPointerDown, onPointerMove, onPointerUp, onContextMenu, cornerItems, onPointerLeave: () => { if (!drag) setHover(null); }, dragging: drag, hasGrips: groups.length > 0 };
+  return { render, onPointerDown, onPointerMove, onPointerUp, onContextMenu, cornerItems, paletteAt, onPointerLeave: () => { if (!drag) setHover(null); }, dragging: drag, hasGrips: groups.length > 0 };
 }

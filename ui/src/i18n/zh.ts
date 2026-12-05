@@ -8911,6 +8911,25 @@ export const ZH: Record<string, string> = {
   "structure (core's top)": "结构（核心层顶面）",
   "As the standards": "按标准",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "标高绘制所用的符号：其自身的，否则为制图标准对其所在位置给出的符号",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "插入新节点",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "插入新节点：在单击处添加一个角点（墙或梁在该处拆分）",
+  "Curve edge": "弯曲边",
+  "Curve edge: the arc goes through the cursor; click to set it": "弯曲边：圆弧经过光标；单击确定",
+  "Edit segment using tangent": "用切线编辑线段",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "用切线编辑线段：与前一边或后一边相切的圆弧，在离光标较近的一端；单击确定",
+  "Offset edge": "偏移边",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "偏移边：平行移动；单击目标位置或输入距离",
+  "Offset all edges": "偏移所有边",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "偏移所有边：整个轮廓偏移；单击目标位置或输入距离",
+  "Move point: click where it goes, or type the length and angle": "移动点：单击目标位置或输入长度和角度",
+  "Fillet: the corner rounded by the radius typed": "圆角：按输入的半径倒圆角",
+  "Fillet: only where two straight sides meet": "圆角：仅在两条直边相交处",
+  "Chamfer: the corner cut straight by the distance typed": "倒角：按输入的距离直切角",
+  "Chamfer: only where two straight sides meet": "倒角：仅在两条直边相交处",
+  "Remove point": "删除点",
+  "Edge options": "边选项",
+  "Point options": "点选项",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

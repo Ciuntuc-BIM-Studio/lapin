@@ -8919,6 +8919,25 @@ export const ES: Record<string, string> = {
   "structure (core's top)": "estructura (cara superior del núcleo)",
   "As the standards": "Según los estándares",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "El símbolo con que se dibuja la cota: el suyo, si no el que los estándares de dibujo dan para lo que tiene debajo",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Insertar nodo nuevo",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Insertar nodo nuevo: una esquina donde hizo clic (un muro o una viga se divide ahí)",
+  "Curve edge": "Curvar arista",
+  "Curve edge: the arc goes through the cursor; click to set it": "Curvar arista: el arco pasa por el cursor; haga clic para fijarlo",
+  "Edit segment using tangent": "Editar segmento con tangente",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Editar segmento con tangente: un arco tangente al lado anterior o siguiente, en el extremo más cercano al cursor; haga clic para fijarlo",
+  "Offset edge": "Desfasar arista",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Desfasar arista: movida paralela a sí misma; haga clic donde va o escriba la distancia",
+  "Offset all edges": "Desfasar todas las aristas",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Desfasar todas las aristas: todo el contorno desfasado; haga clic donde va o escriba la distancia",
+  "Move point: click where it goes, or type the length and angle": "Mover punto: haga clic donde va o escriba la longitud y el ángulo",
+  "Fillet: the corner rounded by the radius typed": "Empalme: la esquina redondeada con el radio escrito",
+  "Fillet: only where two straight sides meet": "Empalme: solo donde se encuentran dos lados rectos",
+  "Chamfer: the corner cut straight by the distance typed": "Chaflán: la esquina cortada recta a la distancia escrita",
+  "Chamfer: only where two straight sides meet": "Chaflán: solo donde se encuentran dos lados rectos",
+  "Remove point": "Quitar punto",
+  "Edge options": "Opciones de la arista",
+  "Point options": "Opciones del punto",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -8873,6 +8873,25 @@ export const RO: Record<string, string> = {
   "structure (core's top)": "structură (fața de sus a miezului)",
   "As the standards": "Ca în standarde",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Simbolul cu care se desenează cota: al ei, altfel cel pe care Standardele de desen îl dau pentru ce stă",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Inserează un nod nou",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Inserează un nod nou: un colț unde ai dat clic (un perete sau o grindă se împarte acolo)",
+  "Curve edge": "Curbează latura",
+  "Curve edge: the arc goes through the cursor; click to set it": "Curbează latura: arcul trece prin cursor; dă clic pentru a-l fixa",
+  "Edit segment using tangent": "Editează segmentul tangent",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Editează segmentul tangent: un arc tangent la latura dinainte sau de după, la capătul mai apropiat de cursor; dă clic pentru a-l fixa",
+  "Offset edge": "Decalează latura",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Decalează latura: mutată paralel cu ea însăși; dă clic unde ajunge sau tastează distanța",
+  "Offset all edges": "Decalează toate laturile",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Decalează toate laturile: întregul contur decalat; dă clic unde ajunge sau tastează distanța",
+  "Move point: click where it goes, or type the length and angle": "Mută punctul: dă clic unde ajunge sau tastează lungimea și unghiul",
+  "Fillet: the corner rounded by the radius typed": "Racordare: colțul rotunjit cu raza tastată",
+  "Fillet: only where two straight sides meet": "Racordare: doar unde se întâlnesc două laturi drepte",
+  "Chamfer: the corner cut straight by the distance typed": "Teșire: colțul tăiat drept la distanța tastată",
+  "Chamfer: only where two straight sides meet": "Teșire: doar unde se întâlnesc două laturi drepte",
+  "Remove point": "Elimină punctul",
+  "Edge options": "Opțiunile laturii",
+  "Point options": "Opțiunile punctului",
 };
 
 /** Phrases with a number or a name in them. */

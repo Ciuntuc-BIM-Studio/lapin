@@ -184,6 +184,8 @@ Tabul **Desen** desenează linii, polilinii, spline-uri, dreptunghiuri, cercuri,
 
 ![Clic dreapta pe mânerul din mijlocul unei laturi drepte: Make arc](shots/polyline-make-arc.webp)
 
+**Paleta laturii.** Un clic (nu o tragere) pe o latură a poliliniei selectate, pe mânerul din mijlocul ei sau pe latura însăși, deschide lângă ea o paletă de pictograme: **Inserează un nod nou** (un vârf acolo unde ai dat clic; pe o latură în arc, arcul împărțit în două arce ale aceluiași cerc), **Curbează latura** (un arc prin cursor), **Editează segmentul tangent** (un arc tangent la latura dinainte sau de după), **Fă dreaptă**, **Decalează latura** și, la o polilinie închisă, **Decalează toate laturile** (arcele rămân arce). Un clic pe un vârf oferă **Mută punctul**, **Racordare**, **Teșire**, **Elimină punctul** și **Decalează toate laturile**. Profilul unei schițe din Studio e desenat cu aceleași forme și are aceeași paletă. Fiecare alegere e un singur pas de anulare (vezi *Plăci și acoperișuri → Paleta laturii*).
+
 ![FILLET P: toate colțurile dreptunghiului subțire racordate deodată](shots/polyline-fillet-all.webp)
 
 ![JOIN cu toleranța scrisă în bara comenzii](shots/join-tolerance.webp)

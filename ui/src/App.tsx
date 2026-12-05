@@ -70,6 +70,7 @@ import { setBrowserFindHooks, useBrowserFind, viewIdOfTab, viewSheetItems } from
 import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog';
 import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
+import { EdgePalette } from './shell/EdgePalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
 import { PieMenu, usePiePointer } from './shell/PieMenu';
@@ -562,6 +563,7 @@ function Workspace() {
       <PresenceReporter />
       <AskBox />
       <PartBoundary part="Drawing methods palette" overlay><MethodPalette /></PartBoundary>
+      <PartBoundary part="Edge palette" overlay><EdgePalette /></PartBoundary>
       <PartBoundary part="Missions" overlay><OnboardingMissions /></PartBoundary>
       <PartBoundary part="Radial menu" overlay><PieMenu /></PartBoundary>
       <PartBoundary part="Build replay" overlay><BuildReplay /></PartBoundary>

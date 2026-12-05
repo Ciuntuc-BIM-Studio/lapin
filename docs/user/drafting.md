@@ -184,6 +184,8 @@ The **Draft** tab draws lines, polylines, splines, rectangles, circles, arcs and
 
 ![A right-click on a straight side's middle grip: Make arc](shots/polyline-make-arc.webp)
 
+**The edge palette.** A click (not a drag) on a selected polyline's side, its middle grip or the side itself, opens a palette of icons beside it: **Insert new node** (a vertex where you clicked; on an arc side, the arc split into two of the same circle), **Curve edge** (an arc through the cursor), **Edit segment using tangent** (an arc tangent to the side before or after it), **Make straight**, **Offset edge** and, on a closed polyline, **Offset all edges** (its arcs kept as arcs). A click on a vertex offers **Move point**, **Fillet**, **Chamfer**, **Remove point** and **Offset all edges**. A Studio sketch's profile is drawn with the same shapes and takes the same palette. Each choice is one undo step (see *Floors and roofs → The edge palette*).
+
 ![FILLET P: every corner of the thin rectangle rounded at once](shots/polyline-fillet-all.webp)
 
 ![JOIN with its Tolerance typed in the command bar](shots/join-tolerance.webp)

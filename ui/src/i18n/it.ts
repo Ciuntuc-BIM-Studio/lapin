@@ -8880,6 +8880,25 @@ export const IT: Record<string, string> = {
   "structure (core's top)": "struttura (sopra il nucleo)",
   "As the standards": "Come gli standard",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Il simbolo della quota: il suo, altrimenti quello che gli standard di disegno danno per ciò su cui sta",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Inserisci nuovo nodo",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Inserisci nuovo nodo: un vertice dove hai cliccato (un muro o una trave vi viene diviso)",
+  "Curve edge": "Curva il lato",
+  "Curve edge: the arc goes through the cursor; click to set it": "Curva il lato: l'arco passa per il cursore; clicca per fissarlo",
+  "Edit segment using tangent": "Modifica segmento con tangente",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Modifica segmento con tangente: un arco tangente al lato precedente o successivo, all'estremo più vicino al cursore; clicca per fissarlo",
+  "Offset edge": "Sposta il lato in parallelo",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Sposta il lato in parallelo: spostato parallelo a sé stesso; clicca dove va o digita la distanza",
+  "Offset all edges": "Offset di tutti i lati",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Offset di tutti i lati: l'intero contorno spostato; clicca dove va o digita la distanza",
+  "Move point: click where it goes, or type the length and angle": "Sposta punto: clicca dove va o digita lunghezza e angolo",
+  "Fillet: the corner rounded by the radius typed": "Raccordo: il vertice arrotondato con il raggio digitato",
+  "Fillet: only where two straight sides meet": "Raccordo: solo dove si incontrano due lati diritti",
+  "Chamfer: the corner cut straight by the distance typed": "Smusso: il vertice tagliato dritto alla distanza digitata",
+  "Chamfer: only where two straight sides meet": "Smusso: solo dove si incontrano due lati diritti",
+  "Remove point": "Rimuovi punto",
+  "Edge options": "Opzioni del lato",
+  "Point options": "Opzioni del punto",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

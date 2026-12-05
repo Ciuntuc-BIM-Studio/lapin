@@ -26,6 +26,21 @@ Ca să mărești sau să micșorezi tot conturul deodată, fiecare latură cu ac
 
 ![Conturul unei plăci decalat trăgând cu Shift de mijlocul unei laturi](shots/floor-offset-outline.webp)
 
+### Paleta laturii
+
+Dă clic (fără să tragi) pe rombul din mijlocul unei laturi a plăcii selectate, sau oriunde pe latura însăși, și lângă punct se deschide o mică paletă de pictograme, ca „pet palette” din Archicad. Pentru o **latură** oferă:
+
+- **Inserează un nod nou**: un colț acolo unde ai dat clic.
+- **Curbează latura**: latura devine un arc prin cursor; dă clic ca să-l fixezi sau scrie o lungime.
+- **Editează segmentul tangent**: un arc care rămâne tangent la latura dinainte sau de după, la capătul mai apropiat de cursor; dă clic ca să-l fixezi.
+- **Fă dreaptă** (pe o latură în arc).
+- **Decalează latura**: latura se mută paralel cu ea însăși, capetele alunecând pe vecinele lor; dă clic unde ajunge sau scrie distanța.
+- **Decalează toate laturile**: tot conturul, ca la tragerea cu Shift; dă clic sau scrie distanța.
+
+Dacă dai clic pe un **colț**, paleta oferă **Mută punctul** (clic unde ajunge, sau scrie lungimea și unghiul), **Racordare** și **Teșire** (scrii raza sau distanța; doar unde se întâlnesc două laturi drepte), **Elimină punctul** și **Decalează toate laturile**. Cât timp o alegere urmează cursorul, <kbd>Esc</kbd> pune totul la loc; <kbd>Esc</kbd> sau un clic în altă parte închide paleta. Fiecare alegere e un singur pas de anulare. Paleta merge la fel la plăci, goluri în placă, tavane false, acoperișuri, încăperi, balcoane, platforme, amenajări dure și contururi de teren, și la poliliniile desenate (vezi *Desen 2D*). La un perete sau o grindă, dă clic pe mânerul din mijloc sau pe axă: **Inserează un nod nou** îl împarte acolo, **Curbează latura** îl curbează prin cursor, **Fă dreaptă** îl îndreaptă, iar **Decalează latura** îl mută paralel; capătul unui perete îmbinat cu altul oferă **Racordare** și **Teșire** a celor doi pereți.
+
+![Paleta laturii lângă latura unei plăci: Inserează un nod nou, Curbează latura, Editează segmentul tangent, Decalează latura, Decalează toate laturile](shots/edge-palette.webp)
+
 ### Laturi curbe, racordări și plăci rotunde
 
 Bara uneltei **Placă**, din linia de comandă, desenează conturul ca **Poligon** (îi dai clic pe colțuri), **Dreptunghi** (două colțuri opuse), **Dreptunghi rotit** (trei clicuri: începutul primei laturi, un punct care dă direcția și lungimea ei, apoi lățimea, tastată sau cu clic; lungimea și unghiul primei laturi și lățimea se pot tasta în caseta de lângă cursor), **Cerc** (centrul, apoi un punct pe el) sau **În interiorul pereților** (un clic în interiorul pereților care o închid; placa ajunge până la fețele lor). Într-un poligon, **Linii (Spațiu)** devine **Arce (Spațiu)**: laturile următoare sunt arce, fiecare continuând tangent din latura dinainte, până apeși iar <kbd>Spațiu</kbd>. **Gol în placă** și **Tavan** au aceeași bară, fără **În interiorul pereților**.

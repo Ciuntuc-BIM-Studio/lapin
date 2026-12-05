@@ -16629,6 +16629,63 @@ export const scenes = [
     },
   },
   {
+    // The edge palette (forum topic 375, decision 1135): a click on a selected floor's edge grip opens its options beside it;
+    // Curve edge follows the cursor and a click sets the arc; a corner's click offers Move point, Fillet, Chamfer…; a wall's middle
+    // grip offers Insert new node, which splits it there. One undo step each.
+    id: 'edge-palette',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const floor = (await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, 0], [6, 0], [6, 4], [0, 4]] })).id;
+      const frame = (await t.cmd('architecture.addSlab', { storeyId: storey, points: [[-2, -2], [8, -2], [8, 6], [-2, 6]] })).id;
+      await t.fit();
+      await t.cmd('element.delete', { id: frame });
+      await select(t, floor);
+      await t.wait(800);
+      const grip = async (key) => { const r = await page.locator(`[data-testid=plan] [data-grip="${key}"]`).first().boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
+      const [ex, ey] = (await grip('e0')) ?? [0, 0];
+      t.expect(ex > 0, 'the floor shows the grip in the middle of its bottom edge');
+      await page.mouse.click(ex, ey);
+      await t.wait(400);
+      const palette = page.locator('[data-testid=edge-palette]');
+      t.expect(await palette.count() === 1, 'a click on an edge\'s grip opens the edge palette');
+      const ids = await palette.locator('[data-edge-action]').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-edge-action')).join(','));
+      t.expect(ids === 'insert,curve,tangent,offset,offsetAll', `the edge's options (${ids})`);
+      await t.shot('edge-palette', { of: '.plan-svg', pad: 0 });
+      // Curve edge: the arc through the cursor, set by a click.
+      await palette.locator('[data-edge-action=curve]').click();
+      const [cx, cy] = await t.planPoint(3, -1);
+      await page.mouse.move(cx, cy, { steps: 8 });
+      await t.wait(300);
+      t.expect(await page.locator('[data-testid=edge-palette-preview]').count() === 1, 'the arc is shown as it follows the cursor');
+      await page.mouse.click(cx, cy);
+      await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === floor); return Array.isArray(n?.props.arcs) && Math.abs(n.props.arcs[0] + 1) < 0.1; }, 'the bottom edge curved through the point clicked');
+      // A corner: its own options.
+      await t.wait(600);
+      const [vx, vy] = (await grip('v2')) ?? [0, 0];
+      await page.mouse.click(vx, vy);
+      await t.wait(400);
+      const corner = await palette.locator('[data-edge-action]').evaluateAll((bs) => bs.map((b) => b.getAttribute('data-edge-action')).join(','));
+      t.expect(corner === 'move,fillet,chamfer,remove,offsetAll', `the corner's options (${corner})`);
+      await t.keys('Escape');
+      await t.wait(200);
+      t.expect(await palette.count() === 0, 'Esc closes the palette');
+      // A wall: Insert new node splits it where its middle grip is.
+      const wall = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 0, y1: 5, x2: 6, y2: 5 })).id;
+      await select(t, wall);
+      await t.wait(800);
+      const [wx, wy] = (await grip('arc')) ?? [0, 0];
+      await page.mouse.click(wx, wy);
+      await t.wait(400);
+      await palette.locator('[data-edge-action=insert]').click();
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcWall').length === 2, 'Insert new node split the wall in two');
+      await t.keys('Escape');
+    },
+  },
+  {
     // Offset outline (decision 609): a floor with a curved edge, Shift-dragged by an edge's middle in the plan (every edge offset,
     // the engine's offset previewed), then "Offset outline…" typed inward; and the 3D-only grips (decision 610): a wall's top and
     // faces, a floor's top, each dragged with its distance typed, one undo step each.

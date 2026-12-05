@@ -8881,6 +8881,25 @@ export const FR: Record<string, string> = {
   "structure (core's top)": "structure (dessus du noyau)",
   "As the standards": "Comme les standards",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Le symbole de la cote : le sien, sinon celui que les standards de dessin donnent pour ce sur quoi elle repose",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Insérer un nouveau nœud",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Insérer un nouveau nœud : un angle là où vous avez cliqué (un mur ou une poutre y est divisé)",
+  "Curve edge": "Courber l'arête",
+  "Curve edge: the arc goes through the cursor; click to set it": "Courber l'arête : l'arc passe par le curseur ; cliquez pour le fixer",
+  "Edit segment using tangent": "Modifier le segment par tangente",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Modifier le segment par tangente : un arc tangent au côté précédent ou suivant, à l'extrémité la plus proche du curseur ; cliquez pour le fixer",
+  "Offset edge": "Décaler l'arête",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Décaler l'arête : déplacée parallèlement à elle-même ; cliquez où elle va ou tapez la distance",
+  "Offset all edges": "Décaler toutes les arêtes",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Décaler toutes les arêtes : tout le contour décalé ; cliquez où il va ou tapez la distance",
+  "Move point: click where it goes, or type the length and angle": "Déplacer le point : cliquez où il va ou tapez la longueur et l'angle",
+  "Fillet: the corner rounded by the radius typed": "Raccord : l'angle arrondi au rayon tapé",
+  "Fillet: only where two straight sides meet": "Raccord : seulement là où deux côtés droits se rencontrent",
+  "Chamfer: the corner cut straight by the distance typed": "Chanfrein : l'angle coupé droit à la distance tapée",
+  "Chamfer: only where two straight sides meet": "Chanfrein : seulement là où deux côtés droits se rencontrent",
+  "Remove point": "Supprimer le point",
+  "Edge options": "Options de l'arête",
+  "Point options": "Options du point",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

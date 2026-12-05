@@ -8919,6 +8919,25 @@ export const PL: Record<string, string> = {
   "structure (core's top)": "konstrukcja (góra warstwy nośnej)",
   "As the standards": "Jak w standardach",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Znak, którym rysowana jest rzędna: jej własny, inaczej ten, który standardy rysunkowe dają dla tego, na czym stoi",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Wstaw nowy węzeł",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Wstaw nowy węzeł: narożnik tam, gdzie kliknięto (ściana lub belka zostaje tam podzielona)",
+  "Curve edge": "Zakrzyw krawędź",
+  "Curve edge: the arc goes through the cursor; click to set it": "Zakrzyw krawędź: łuk przechodzi przez kursor; kliknij, aby go ustalić",
+  "Edit segment using tangent": "Edytuj odcinek stycznie",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Edytuj odcinek stycznie: łuk styczny do boku przed nim lub po nim, przy końcu bliższym kursorowi; kliknij, aby go ustalić",
+  "Offset edge": "Odsuń krawędź",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Odsuń krawędź: przesunięta równolegle do siebie; kliknij, gdzie ma się znaleźć, lub wpisz odległość",
+  "Offset all edges": "Odsuń wszystkie krawędzie",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Odsuń wszystkie krawędzie: cały obrys odsunięty; kliknij, gdzie ma się znaleźć, lub wpisz odległość",
+  "Move point: click where it goes, or type the length and angle": "Przesuń punkt: kliknij, gdzie ma się znaleźć, lub wpisz długość i kąt",
+  "Fillet: the corner rounded by the radius typed": "Zaokrąglenie: narożnik zaokrąglony wpisanym promieniem",
+  "Fillet: only where two straight sides meet": "Zaokrąglenie: tylko tam, gdzie spotykają się dwa proste boki",
+  "Chamfer: the corner cut straight by the distance typed": "Fazowanie: narożnik ścięty prosto na wpisanej odległości",
+  "Chamfer: only where two straight sides meet": "Fazowanie: tylko tam, gdzie spotykają się dwa proste boki",
+  "Remove point": "Usuń punkt",
+  "Edge options": "Opcje krawędzi",
+  "Point options": "Opcje punktu",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

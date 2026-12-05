@@ -15047,6 +15047,25 @@ export const TH: Record<string, string> = {
   "structure (core's top)": "โครงสร้าง (ผิวบนของชั้นแกน)",
   "As the standards": "ตามมาตรฐาน",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "สัญลักษณ์ที่ใช้วาดระดับ: ของมันเอง มิฉะนั้นตามที่มาตรฐานการเขียนแบบกำหนดสำหรับสิ่งที่มันวางอยู่",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "แทรกโหนดใหม่",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "แทรกโหนดใหม่: มุมที่ตำแหน่งที่คลิก (ผนังหรือคานจะถูกแบ่งที่นั่น)",
+  "Curve edge": "ดัดขอบให้โค้ง",
+  "Curve edge: the arc goes through the cursor; click to set it": "ดัดขอบให้โค้ง: ส่วนโค้งผ่านเคอร์เซอร์ คลิกเพื่อกำหนด",
+  "Edit segment using tangent": "แก้ไขส่วนด้วยแทนเจนต์",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "แก้ไขส่วนด้วยแทนเจนต์: ส่วนโค้งที่สัมผัสด้านก่อนหน้าหรือถัดไป ที่ปลายซึ่งใกล้เคอร์เซอร์กว่า คลิกเพื่อกำหนด",
+  "Offset edge": "ออฟเซ็ตขอบ",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "ออฟเซ็ตขอบ: เลื่อนขนานกับตัวเอง คลิกตำแหน่งที่จะไปหรือพิมพ์ระยะ",
+  "Offset all edges": "ออฟเซ็ตทุกขอบ",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "ออฟเซ็ตทุกขอบ: ออฟเซ็ตทั้งเส้นรอบรูป คลิกตำแหน่งที่จะไปหรือพิมพ์ระยะ",
+  "Move point: click where it goes, or type the length and angle": "ย้ายจุด: คลิกตำแหน่งที่จะไปหรือพิมพ์ความยาวและมุม",
+  "Fillet: the corner rounded by the radius typed": "ลบมุมโค้ง: มุมถูกทำให้โค้งด้วยรัศมีที่พิมพ์",
+  "Fillet: only where two straight sides meet": "ลบมุมโค้ง: เฉพาะที่ด้านตรงสองด้านมาบรรจบกัน",
+  "Chamfer: the corner cut straight by the distance typed": "ลบมุมตรง: มุมถูกตัดตรงตามระยะที่พิมพ์",
+  "Chamfer: only where two straight sides meet": "ลบมุมตรง: เฉพาะที่ด้านตรงสองด้านมาบรรจบกัน",
+  "Remove point": "ลบจุด",
+  "Edge options": "ตัวเลือกขอบ",
+  "Point options": "ตัวเลือกจุด",
 };
 
 /** Phrases with a number or a name in them. */

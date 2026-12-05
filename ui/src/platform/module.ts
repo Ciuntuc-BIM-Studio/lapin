@@ -318,6 +318,27 @@ export interface Grip {
    * offset out (`outline.offset`) and `save` writes it as the element's own update, one undo step.
    */
   offsetAll?: OutlineOffsetGrip;
+  /**
+   * The side of an outline or a chain this grip stands for (its middle diamond, a wall's or a beam's arc grip), for the edge
+   * palette a click on it opens (forum topic 375, decision 1135): Insert new node, Curve edge, Edit segment using tangent, Make
+   * straight, Offset edge, Offset all edges. Each one command, one undo step.
+   */
+  side?: GripSide;
+}
+
+/** A side as the edge palette (forum topic 375) edits it; what it cannot do is left out. */
+export interface GripSide {
+  /** The side from its first end to its second, an arc rising `rise` off its chord (to the left when positive), straight at 0. */
+  arc: { a: Vec2; b: Vec2; rise: number };
+  /** The way the side before it runs into its first end, and the way the side after it leaves its second (unit); none at a chain's free end. */
+  before?: Vec2;
+  after?: Vec2;
+  /** The side bent to this rise (0: straight). */
+  bendTo?: (rise: number) => GripStep | null;
+  /** A node put on the side at the point (a wall or a beam split there). */
+  insertAt?: (at: Vec2) => GripStep | null;
+  /** The side moved parallel to itself through the point (an outline's ends slide along their neighbours; a wall moves whole). */
+  offsetTo?: (to: Vec2) => GripStep | null;
 }
 
 /**

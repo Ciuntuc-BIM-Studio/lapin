@@ -15038,6 +15038,25 @@ export const EL: Record<string, string> = {
   "structure (core's top)": "φέρων (άνω παρειά πυρήνα)",
   "As the standards": "Όπως τα πρότυπα",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Το σύμβολο της στάθμης: το δικό της, αλλιώς αυτό που δίνουν τα πρότυπα σχεδίασης για αυτό στο οποίο πατά",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Εισαγωγή νέου κόμβου",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Εισαγωγή νέου κόμβου: μια γωνία εκεί που κάνατε κλικ (ένας τοίχος ή μια δοκός χωρίζεται εκεί)",
+  "Curve edge": "Καμπύλωση ακμής",
+  "Curve edge: the arc goes through the cursor; click to set it": "Καμπύλωση ακμής: το τόξο περνά από τον δείκτη· κάντε κλικ για να το ορίσετε",
+  "Edit segment using tangent": "Επεξεργασία τμήματος με εφαπτομένη",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Επεξεργασία τμήματος με εφαπτομένη: τόξο εφαπτόμενο στην προηγούμενη ή την επόμενη πλευρά, στο άκρο που είναι πιο κοντά στον δείκτη· κάντε κλικ για να το ορίσετε",
+  "Offset edge": "Μετατόπιση ακμής",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Μετατόπιση ακμής: μετακινείται παράλληλα με τον εαυτό της· κάντε κλικ όπου πηγαίνει ή πληκτρολογήστε την απόσταση",
+  "Offset all edges": "Μετατόπιση όλων των ακμών",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Μετατόπιση όλων των ακμών: όλο το περίγραμμα μετατοπισμένο· κάντε κλικ όπου πηγαίνει ή πληκτρολογήστε την απόσταση",
+  "Move point: click where it goes, or type the length and angle": "Μετακίνηση σημείου: κάντε κλικ όπου πηγαίνει ή πληκτρολογήστε μήκος και γωνία",
+  "Fillet: the corner rounded by the radius typed": "Στρογγύλευση: η γωνία στρογγυλεμένη με την ακτίνα που πληκτρολογήθηκε",
+  "Fillet: only where two straight sides meet": "Στρογγύλευση: μόνο όπου συναντώνται δύο ευθείες πλευρές",
+  "Chamfer: the corner cut straight by the distance typed": "Λοξοτόμηση: η γωνία κομμένη ευθεία στην απόσταση που πληκτρολογήθηκε",
+  "Chamfer: only where two straight sides meet": "Λοξοτόμηση: μόνο όπου συναντώνται δύο ευθείες πλευρές",
+  "Remove point": "Αφαίρεση σημείου",
+  "Edge options": "Επιλογές ακμής",
+  "Point options": "Επιλογές σημείου",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

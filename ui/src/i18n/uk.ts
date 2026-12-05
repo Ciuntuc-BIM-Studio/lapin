@@ -15025,6 +15025,25 @@ export const UK: Record<string, string> = {
   "structure (core's top)": "конструкція (верх несучого шару)",
   "As the standards": "Як у стандартах",
   "The mark the spot is drawn with: its own, else the one Drafting standards give for what it stands on": "Знак позначки: її власний, інакше той, що стандарти оформлення дають для того, на чому вона стоїть",
+  // The edge palette (forum topic 375, decision 1135).
+  "Insert new node": "Вставити новий вузол",
+  "Insert new node: a corner where you clicked (a wall or a beam is split there)": "Вставити новий вузол: кут там, де ви клацнули (стіна чи балка там розділяється)",
+  "Curve edge": "Вигнути ребро",
+  "Curve edge: the arc goes through the cursor; click to set it": "Вигнути ребро: дуга проходить через курсор; клацніть, щоб задати її",
+  "Edit segment using tangent": "Редагувати сегмент за дотичною",
+  "Edit segment using tangent: an arc tangent to the side before or after it, at the end the cursor is nearer; click to set it": "Редагувати сегмент за дотичною: дуга, дотична до попередньої чи наступної сторони, біля кінця, ближчого до курсора; клацніть, щоб задати її",
+  "Offset edge": "Змістити ребро",
+  "Offset edge: moved parallel to itself; click where it goes, or type the distance": "Змістити ребро: переміщується паралельно собі; клацніть, куди воно йде, або введіть відстань",
+  "Offset all edges": "Змістити всі ребра",
+  "Offset all edges: the whole outline offset; click where it goes, or type the distance": "Змістити всі ребра: весь контур зміщується; клацніть, куди він іде, або введіть відстань",
+  "Move point: click where it goes, or type the length and angle": "Перемістити точку: клацніть, куди вона йде, або введіть довжину й кут",
+  "Fillet: the corner rounded by the radius typed": "Заокруглення: кут заокруглено введеним радіусом",
+  "Fillet: only where two straight sides meet": "Заокруглення: лише там, де сходяться дві прямі сторони",
+  "Chamfer: the corner cut straight by the distance typed": "Фаска: кут зрізано прямо на введеній відстані",
+  "Chamfer: only where two straight sides meet": "Фаска: лише там, де сходяться дві прямі сторони",
+  "Remove point": "Видалити точку",
+  "Edge options": "Параметри ребра",
+  "Point options": "Параметри точки",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
