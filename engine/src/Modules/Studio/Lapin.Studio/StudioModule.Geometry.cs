@@ -134,6 +134,12 @@ public sealed partial class StudioModule
                 var solid = Prism.Extrude(ring.Select(p => p + nudge).ToList(), holes.Select(h => (IReadOnlyList<Vec3>)h.Select(p => p + nudge).ToList()).ToList(), u * (d > 0 ? d + eps : d), "studio");
                 return (solid, null, solid == null ? "The face could not be pushed or pulled." : null);
             }
+            case "followMe" when e.Attrs[LibraryKey] is JsonObject:
+            {
+                if (inner != null) return (null, null, "a Follow Me solid is not hollowed.");
+                var (body, why) = LibraryBody(e, m, services);
+                return (body, null, why);
+            }
             case "body":
             {
                 if (inner != null) return (null, null, "a body made from an element or a mesh is not hollowed.");
@@ -259,11 +265,9 @@ public sealed partial class StudioModule
             case "followMe":
             {
                 if (inner != null) return (null, null, "a Follow Me solid is not hollowed.");
-                if (m.Get(e.Str("guide") ?? "") is not { } g || Drafts.ShapeOf(g) is not { } gs) return (null, null, "The path is missing: draw it again to rebuild.");
-                var (gp, gProblem) = PlaneOfSketch(m, services, g);
-                if (gp == null) return (null, null, gProblem);
-                var path = Geo.Polylines(gs)[0].Select(gp.World).ToList();
-                var fm = Solids.FollowMe(W(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)W(h)).ToList(), path);
+                var (path, gProblem) = FollowedLine(m, services, e);
+                if (path == null) return (null, null, gProblem);
+                var fm = Solids.FollowMe(W(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)W(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
                 return (fm.Solid, null, fm.Problem);
             }
             case "loft":

@@ -16,7 +16,7 @@ let offered: Promise<Offered[] | null> | null = null;
 
 /** What the card calls each operation. */
 const OPS: Record<string, string> = {
-  extrude: 'Extrude', sweep: 'Sweep', revolve: 'Revolve', loft: 'Loft', primitive: 'Primitive', prism: 'Push/pull', body: 'Body',
+  extrude: 'Extrude', sweep: 'Sweep', followMe: 'Follow Me', revolve: 'Revolve', loft: 'Loft', primitive: 'Primitive', prism: 'Push/pull', body: 'Body',
   subd: 'SubD', ring: 'Ring', box: 'Box', wall: 'Wall strip', boxSlab: 'Box bottom or top',
 };
 
@@ -207,7 +207,7 @@ export function FeatureCard({ node }: { node: NodeDto }) {
       {thick ? <><dt>Sketch</dt><dd>{f.view ?? '—'}</dd></> : sketched && <><dt>Sketch</dt><dd>{f.view ?? '—'} · outline, {f.holes} hole(s)</dd></>}
       {f.area != null && <><dt>Face</dt><dd>{f.area.toFixed(2)} m² net</dd></>}
       {f.volume != null && <><dt>Volume</dt><dd>{f.volume.toFixed(3)} m³</dd></>}
-      {f.guide != null && <><dt>{f.operation === 'sweep' ? 'Path' : 'Axis'}</dt><dd className={f.guide === 'missing' ? 'error-text' : ''}>{f.guide === 'missing' ? 'missing: redraw it to rebuild' : f.guide}</dd></>}
+      {f.guide != null && <><dt>{f.operation === 'sweep' || f.operation === 'followMe' ? 'Path' : 'Axis'}</dt><dd className={f.guide === 'missing' ? 'error-text' : ''}>{f.guide === 'missing' ? 'missing: redraw it to rebuild' : f.guide}</dd></>}
       {f.operation === 'extrude' && (
         <>
           <dt title="The extrusion runs to a face of another element, and follows it">Up to</dt>
@@ -218,6 +218,16 @@ export function FeatureCard({ node }: { node: NodeDto }) {
           </dd>
         </>
       )}
+      {(f.operation === 'followMe' || f.operation === 'sweep') && <>
+        {/* Forum topic 381 (decision 1177): the path seen only while the solid is selected; a Follow Me's section kept upright. */}
+        <dt title="The path is drawn neither in plans nor in 3D; selecting the solid shows it">Hide the path</dt>
+        <dd><input type="checkbox" data-studio="hide-path" checked={node.props.hidePath === true} onChange={(e) => void execute('studio.hidePath', { id: node.id, hide: e.target.checked })} /></dd>
+        {f.operation === 'followMe' && <>
+          <dt title="The section's up stays the world's up all along the path: it never twists">Keep the profile upright</dt>
+          <dd><input type="checkbox" data-studio="upright" checked={node.props.upright === true} onChange={(e) => void execute('element.update', { ids: [node.id], attrs: { upright: e.target.checked } })} /></dd>
+        </>}
+        {typeof (node.props.libraryProfile as { name?: unknown } | undefined)?.name === 'string' && <><dt>Profile</dt><dd data-no-i18n>{String((node.props.libraryProfile as { name: string }).name)}</dd></>}
+      </>}
       {(f.operation === 'primitive' || f.operation === 'body' || f.operation === 'subd') && <Place node={node} />}
       {f.operation === 'prism' && <Pushed node={node} />}
       {f.problems?.length ? <><dt>Problems</dt><dd className="error-text small">{f.problems.join(' ')}</dd></> : null}

@@ -90,6 +90,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("rise", "Rise along the path", "length"),
                 new("turns", "Turns (a rising ring)", "number", Min: 0.1, Max: 100),
                 new("smooth", "Smooth through the profiles", "bool"),
+                // Follow Me's section kept upright all along its path (forum topic 381, decision 1177).
+                new("upright", "Keep the profile upright", "bool"),
                 new("shape", "Primitive", "choice", Choices: Solids.Primitives, ReadOnly: true),
                 new("width", "Width", "length", Min: 0),
                 new("length", "Length", "length", Min: 0),
@@ -184,6 +186,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         RegisterEdits(r);
         RegisterOnFace(r);
         RegisterFollowMe(r);
+        RegisterPaths3D(r);
 
         // A solid's class (and its predefined type) changed: written again under the new class, same id, same sketch, same type and booleans.
         r.Command("setClass", "Change class", (ctx, a) =>
@@ -583,7 +586,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
 
     public ElementGeometry? Apply(Entity e, ElementGeometry g, IModelView m, IServices services)
     {
-        if (e.Class == IfcClass.Annotation) return g.Lines is { Count: > 0 } && (ConsumedOnFace(e, m) || ConsumedOnPlan(e, m)) ? g with { Lines = [] } : null;
+        if (e.Class == IfcClass.Annotation) return g.Lines is { Count: > 0 } && (ConsumedOnFace(e, m) || ConsumedOnPlan(e, m) || Flag(e.Attrs[HiddenKey])) ? g with { Lines = [] } : null;
         var rels = m.RelationsOf(e.Id).Where(x => x.Class == IfcClass.RelInterferesElements).ToList();
         if (IsVoid(e)) return g with { Parts = [], Plan = null };
         if (rels.Count == 0) return null;

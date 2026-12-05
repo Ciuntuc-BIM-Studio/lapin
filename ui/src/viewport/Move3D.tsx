@@ -29,6 +29,7 @@ import { formatLength, parseLength } from './liveInput';
 import { beginMove3d, carriedWith, endMove3d, moveArgs, moves, moveTarget, rowRepeat, rowTyped, staysOnLevel, typedTarget, useMove3d, vertical } from './moveIn3d';
 import { hitAt, insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3 } from './snap3d';
+import { letterAxis } from './path3dModel';
 
 /** How long a press stays still on the selection before a drag moves it (ms). */
 const HOLD_MS = 350;
@@ -184,7 +185,9 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (s.text) useMove3d.setState({ text: '' }); else endMove3d(); return; }
       if (e.key === 'Shift' && !e.repeat && s.base && !s.lock && s.at?.color) { shiftLock.current = true; useMove3d.setState({ lock: { axis: s.at.color } }); return; }
       if (s.base) {
-        const l = arrowLock3(e.key, s.lock);
+        // X, Y, Z as → ← ↑ (forum topic 381, decision 1178), only while nothing is typed: 5x stays a value.
+        const letter = letterAxis(e.key, s.text, e);
+        const l = letter ? (s.lock?.axis === letter ? null : { axis: letter }) : arrowLock3(e.key, s.lock);
         if (l !== undefined) { e.preventDefault(); e.stopImmediatePropagation(); shiftLock.current = false; useMove3d.setState({ lock: l }); if (!frame && last) frame = requestAnimationFrame(follow); }
       }
     };
@@ -333,7 +336,7 @@ export function Move3D({ camera, canvas, scene, invalidate }: ViewRefs & { inval
       <div className="axis-drag-chip mode-chip" data-move3d="chip">
         <span>{title}</span>
         <span className="mode-hint">{hint}</span>
-        {st.base && <span className="mode-hint">{st.lock ? 'Locked: the arrow again or Shift lets go' : '→ red · ← green · ↑ blue · Shift holds'}</span>}
+        {st.base && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
         {rowHint && <span className="mode-hint" data-move3d="row">{rowHint}</span>}
         {st.base && onLevel.current && !vertical(st.lock, at, st.text) && <span className="mode-hint" data-move3d="level">Kept on its level: ↑ (blue) or dx,dy,dz moves it up or down</span>}
         <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endMove3d}><X size={12} /></button>

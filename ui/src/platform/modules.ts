@@ -84,7 +84,8 @@ export const moduleView = (kind: string): ModuleViewDef | null =>
   replacedOnce<ModuleViewDef | null>('views', kind, () => modules.map((m) => m.views?.[kind]).find(Boolean) ?? null);
 
 // A pinned element shows no grips: it stays where it is (decision 449).
-export const gripsOf = (node: NodeDto, view?: GripView): Grip[] => node.props.pinned === true ? [] : modules.flatMap((m) => m.grips?.[node.type]?.(node, view) ?? []).map((g) => ({ owner: node.id, ...g }));
+// `'*'`: grips any element may have besides its class's own (an array's start and end on its first item, decision 1176).
+export const gripsOf = (node: NodeDto, view?: GripView): Grip[] => node.props.pinned === true ? [] : modules.flatMap((m) => [...(m.grips?.[node.type]?.(node, view) ?? []), ...(m.grips?.['*']?.(node, view) ?? [])]).map((g) => ({ owner: node.id, ...g }));
 /** A selected element's grips in 3D only (Grip3D: heights and faces), none for one pinned. */
 export const grips3dOf = (node: NodeDto): Grip3D[] => node.props.pinned === true ? [] : modules.flatMap((m) => m.grips3d?.[node.type]?.(node) ?? []).map((g) => ({ owner: node.id, ...g }));
 /** The lines drawn over a selected element; `view` names the view they are drawn in (none: the 3D view), as for its grips. */

@@ -44,6 +44,8 @@ import { SketchBar2D } from './SketchBar';
 import { Board3D } from './Board3D';
 import { SubDCard } from './SubDCard';
 import { SubDEdit3D } from './SubDEdit3D';
+import { SweepPath3D, followMeTool, path3dTool } from './followMe';
+import { Path3D } from '../../viewport/Path3D';
 import { enterCage, registerSubDEditMode } from './subdStore';
 import { isSubD } from './subdModel';
 import { DomeDialog } from './domes/DomeDialog';
@@ -485,32 +487,9 @@ const eraseGuides: ToolDef = {
   run: () => { void execute('studio.clearGuides', {}).then((r) => { const n = (r as { removed?: number } | null)?.removed ?? 0; notify(n ? `${n} guide(s) erased.` : 'There are no guides.'); }); },
 };
 
-/**
- * Follow Me (stage C, decision 376): click the face to sweep (or a region of it), then the path: a drafted line, polyline,
- * arc or circle, or a face whose edges it follows round. One Studio solid, following both sketches.
- */
-let followFrom: { id: string; point: number[]; normal: number[] } | null = null;
-const followMe: ToolDef = {
-  id: 'studio.followMe', label: 'Follow Me', icon: Spline, shortcut: 'FM',
-  gesture: { kind: 'face', types: ['*'], query: 'studio.faceAt' },
-  complete: async (input) => {
-    const { entity, face } = input;
-    if (!followFrom) {
-      const p = picked(input);
-      if (!p) return;
-      followFrom = p;
-      notify('Now the path: a drafted line (or polyline, arc, circle), or a face whose edges it follows round.');
-      return;
-    }
-    const profile = followFrom;
-    followFrom = null;
-    const path = entity?.type === 'IfcAnnotation' ? { id: entity.id }
-      : entity && face?.normal ? { face: { id: entity.id, point: face.point, normal: face.normal } } : null;
-    if (!path) { notify('Pick the path in the 3D view: a drafted line or a face.'); return; }
-    const r = await execute('studio.followMe', { profile, path });
-    if (r) { selectMade(r); notify('Swept along the path: change the face\'s sketch or the path, and it follows.'); }
-  },
-};
+/** Follow Me (decisions 376, 1177) and the 3D polyline (decision 1178): followMe.tsx. */
+const followMe: ToolDef = { ...followMeTool, icon: Spline };
+const path3d: ToolDef = { ...path3dTool, icon: Waypoints };
 
 /** SketchUp's one-letter shortcuts in the 3D view, switched on or off (kept for this computer). */
 const sketchupKeys: ToolDef = {
@@ -889,7 +868,7 @@ const studio: LapinModule = {
           sketchTool('offset', 'OFFSET', 'Offset', CopyPlus, 'KO')],
         small: [sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
           pulldownTool('studio.more.sketchEdits', 'Sketch edits', Scissors, [sketchCad('trim', 'TRIM', 'Trim', Scissors), sketchCad('extend', 'EXTEND', 'Extend', ArrowRightToLine), sketchCad('fillet', 'FILLET', 'Fillet', CornerUpRight),
-            directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, sketchupKeys]),
+            directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, path3d, sketchupKeys]),
           pulldownTool('studio.more.workPlanes', 'Work planes', SquareStack, [cmd('refPlane', 'Plane from view', SquareStack, 'REFPLANE'), planeOnFace, planeBy3]),
           pulldownTool('studio.more.onFace', 'On face', Hexagon, [onFace('rect', 'Rectangle on face', RectangleHorizontal, 'FRE'), onFace('circle', 'Circle on face', Circle, 'FCI'), onFace('polygon', 'Polygon on face', Hexagon, 'FPL')])],
       },
@@ -950,7 +929,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D],
+  overlays3d: [PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
   // Create similar: a placed part's Part tool with its part, values, turn and hand; a primitive's tool of its shape.
   placeSources: [{ id: 'parts', label: 'Parts', order: 40, useEntries: usePartEntries, manage: { label: 'Parts…', run: () => useUi.setState({ dialog: 'parts' }) } }],
   similarFor: (n) => {

@@ -5,7 +5,8 @@
  */
 
 import { heightArgs, heightOf } from './arrayHeight';
-import { Blocks, MousePointer2 } from 'lucide-react';
+import { Blocks, MousePointer2, Route } from 'lucide-react';
+import { changeArrayPath } from './arrayTool';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
@@ -50,7 +51,7 @@ export function ArraySection({ node }: { node: NodeDto }) {
         <dd className="ro">{kind === 'path' ? 'Along a path' : kind === 'polar' ? 'Round a centre' : kind === 'grid' ? 'In a grid' : 'In a row'}</dd>
         {kind !== 'grid' && <>
           <dt>Copies</dt>
-          <dd><NumberField value={live} onCommit={(n) => { if (n != null && n >= 1) set({ count: Math.round(n) }); }} /></dd>
+          <dd><NumberField value={live} onCommit={(n) => { if (n != null && n >= 1) set({ count: Math.round(n), ...(kind === 'row' && typeof p.spacing === 'number' ? { spacing: null } : {}) }); }} /></dd>
         </>}
         {kind === 'grid' && <>
           <dt>Columns</dt><dd><NumberField value={num('count') ?? 1} onCommit={(n) => { if (n != null && n >= 1) set({ count: Math.round(n) }); }} /></dd>
@@ -63,7 +64,14 @@ export function ArraySection({ node }: { node: NodeDto }) {
           <dt>Row step y</dt><dd><LengthCell metres={vec('rowStep', 1)} onCommit={(m) => setVec('rowStep', 1, m)} /></dd>
           <dt>Level step z</dt><dd><LengthCell metres={vec('levelStep', 2)} onCommit={(m) => setVec('levelStep', 2, m)} /></dd>
         </>}
-        {kind === 'row' && <>
+        {kind === 'row' && Array.isArray(p.fit) && <>
+          {/* Between two points (forum topic 381, decision 1176): the end from the start, and a spacing or the count shared out. */}
+          <dt>Placed</dt><dd className="ro">Between two points</dd>
+          <dt>End x from the start</dt><dd><LengthCell metres={vec('fit', 0)} onCommit={(m) => setVec('fit', 0, m)} /></dd>
+          <dt>End y from the start</dt><dd><LengthCell metres={vec('fit', 1)} onCommit={(m) => setVec('fit', 1, m)} /></dd>
+          <dt>Spacing</dt><dd><LengthCell metres={num('spacing')} placeholder="shared out" onCommit={(m) => set({ spacing: m && m > 0 ? m : null })} /></dd>
+        </>}
+        {kind === 'row' && !Array.isArray(p.fit) && <>
           <dt>Step x</dt><dd><LengthCell metres={vec('step', 0)} onCommit={(m) => setVec('step', 0, m)} /></dd>
           <dt>Step y</dt><dd><LengthCell metres={vec('step', 1)} onCommit={(m) => setVec('step', 1, m)} /></dd>
           <dt>Step z</dt><dd><LengthCell metres={vec('step', 2)} onCommit={(m) => setVec('step', 2, m)} /></dd>
@@ -94,6 +102,7 @@ export function ArraySection({ node }: { node: NodeDto }) {
       </dl>
       <div className="pad row-wrap">
         <button type="button" className="btn" data-action="array-select" onClick={select}><MousePointer2 size={14} />Select the array</button>
+        {kind === 'path' && <button type="button" className="btn" data-action="array-repath" title="Click another line, polyline, arc or spline in the plan" onClick={() => void changeArrayPath(arr.id)}><Route size={14} />Change the path</button>}
         <button type="button" className="btn" data-action="array-explode" title="The copies stay as plain elements" onClick={() => void execute('array.explode', { id: arr.id }).then((r) => {
           const ids = (r as { ids?: string[] } | null)?.ids ?? [];
           if (ids.length) useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });

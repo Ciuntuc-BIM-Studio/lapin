@@ -65,6 +65,27 @@ public sealed record ArrayPath(double Length, Func<double, (Vec2 Point, Vec2 Tan
     public static ArrayPath Curve(PathCurve c) =>
         new(c.Length, s => (c.PointAt(s), c.TangentAt(s)), c.IsArc ? c.Line(0, c.Length, 0) : [c.Start, c.End]);
 
+    /// <summary>
+    /// The distance along the path of the point of it nearest <paramref name="p"/> (measured on its drawn line, so on an arc within
+    /// the chord rule): where a grip dragged near the path puts the array's start or end (forum topic 381, decision 1176).
+    /// </summary>
+    public double Station(Vec2 p)
+    {
+        var (best, at, run) = (double.MaxValue, 0.0, 0.0);
+        for (var i = 0; i + 1 < Drawn.Count; i++)
+        {
+            var (a, b) = (Drawn[i], Drawn[i + 1]);
+            var d = b - a;
+            var l = d.Length;
+            if (l < 1e-12) continue;
+            var t = Math.Clamp(Vec2.Dot(p - a, d) / (l * l), 0, 1);
+            var dist = (a + d * t - p).Length;
+            if (dist < best - 1e-12) { best = dist; at = run + l * t; }
+            run += l;
+        }
+        return run < 1e-12 ? 0 : Math.Clamp(at * Length / run, 0, Length);
+    }
+
     /// <summary>What tells this path from the same path edited: its drawn line to a tenth of a millimetre.</summary>
     public string Key => string.Join(";", Drawn.Select(p => $"{Math.Round(p.X, 4)},{Math.Round(p.Y, 4)}"));
 }
@@ -180,6 +201,7 @@ public static class Arrays
                 if (a.ContainsKey("along") && a["along"] is not null) attrs.Remove("points");
                 else if (a.ContainsKey("points") && a["points"] is not null) attrs.Remove("along");
             }
+            Grips(ctx.Model, ctx.Services, attrs, a);
             var rule = Rule.Of(ctx.Model, ctx.Services, attrs);
             return Place(ctx, array, attrs, rule);
         });
@@ -239,6 +261,36 @@ public static class Arrays
             : throw new CommandException("Which array?");
 
     static readonly string[] RuleKeys = ["kind", "count", "step", "fit", "angle", "center", "along", "points", "spacing", "start", "end", "offset", "orient", "flip", "base", "refAngle", "rows", "rowStep", "levels", "levelStep", "level", "rise", "baseZ"];
+
+    /// <summary>
+    /// A start or an end given as a point (the array's grips, forum topic 381, decision 1176): along a path, <c>startAt</c> and
+    /// <c>endAt</c> are the points the first and the last copy go nearest to on the path (its start and end distances worked out);
+    /// in a row made between two points (<c>fit</c>), <c>endAt</c> is where the last copy's base point goes.
+    /// </summary>
+    static void Grips(IModelView m, IServices? services, JsonObject attrs, JsonObject a)
+    {
+        var (startAt, endAt) = (Args.TryPoint(a["startAt"]), Args.TryPoint(a["endAt"]));
+        if (startAt == null && endAt == null) return;
+        var kind = (string?)attrs["kind"] ?? "row";
+        if (kind == "path")
+        {
+            var rule = Rule.Of(m, services, attrs);
+            var path = rule.Path()!;
+            var (start, end) = (Json.Number(attrs["start"]) ?? 0, Json.Number(attrs["end"]) ?? 0);
+            if (startAt is { } s0) start = path.Station(s0);
+            if (endAt is { } e0) end = path.Length - path.Station(e0);
+            if (path.Length - end < start + 1e-6) throw new CommandException("The start would pass the end: drag it less far along the path.");
+            attrs["start"] = Math.Round(start, 9);
+            attrs["end"] = Math.Round(end, 9);
+            return;
+        }
+        if (kind != "row" || attrs["fit"] is not JsonArray fit) throw new CommandException("Only an array along a path, or one in a row between two points, has a start and an end to drag.");
+        if (endAt is not { } to) return;
+        var b = Args.TryPoint(attrs["base"]) ?? throw new CommandException("This array was not made between two points: change its step instead.");
+        var z = Json.Number(fit.ElementAtOrDefault(2)) ?? 0;
+        if (Math.Abs(to.X - b.X) + Math.Abs(to.Y - b.Y) + Math.Abs(z) < 1e-9) throw new CommandException("The end cannot be on the start.");
+        attrs["fit"] = new JsonArray(Math.Round(to.X - b.X, 9), Math.Round(to.Y - b.Y, 9), z);
+    }
 
     static JsonObject RuleAttrs(JsonObject a)
     {
@@ -302,6 +354,20 @@ public static class Arrays
                 case "row":
                 {
                     r.Fit = V3(a["fit"]);
+                    // Between two points (Revit's "Last"): the count shared out over the extent, or a spacing from the first
+                    // as many times as fit within it (forum topic 381, decision 1176).
+                    r.Spacing = r.Fit != null && Json.Number(a["spacing"]) is { } rs and > 0 ? rs : null;
+                    if (r.Spacing is { } rsp && r.Fit is { } f0)
+                    {
+                        var extent = Math.Sqrt(f0.X * f0.X + f0.Y * f0.Y + f0.Z * f0.Z);
+                        if (extent < 1e-9) throw new CommandException("The start and the end of the array are the same point.");
+                        var n = (long)Math.Floor(extent / rsp + 1e-9) + 1;
+                        if (n > Most) throw new CommandException($"At {rsp:0.###} m along {extent:0.###} m there would be more than {Most} items.");
+                        if (n < 2) throw new CommandException($"At {rsp:0.###} m apart only one fits in {extent:0.###} m.");
+                        r.Count = (int)n;
+                        r.Step = f0 * (rsp / extent);
+                        break;
+                    }
                     if (!(r.Count >= 2 && r.Count <= Most)) throw new CommandException($"An array has 2 to {Most} items, the first among them.");
                     r.Step = r.Fit is { } fit ? fit * (1.0 / (r.Count - 1)) : V3(a["step"]) ?? default;
                     if (!double.IsFinite(r.Step.X + r.Step.Y + r.Step.Z) || Math.Abs(r.Step.X) + Math.Abs(r.Step.Y) + Math.Abs(r.Step.Z) < 1e-9)

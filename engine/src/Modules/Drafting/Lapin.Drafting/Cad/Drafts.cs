@@ -356,6 +356,8 @@ public static class Drafts
         {
             var layer = layers.GetValueOrDefault(e.Str("layer") ?? "0") ?? layers["0"];
             if (!layer.Shows || hidden.Contains(layer.Name)) continue;
+            // The path of a solid swept along it that hides it (forum topic 381, decision 1177): shown only while the solid is selected.
+            if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
             var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? layer.Color;
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)

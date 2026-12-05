@@ -13,7 +13,9 @@ type Answers = Record<string, string | number | undefined>;
 /** The fields each method shows, after Kind; a step, a grid's row step and a centre only when typed, not clicked. */
 export function arrayFieldShown(key: string, v: Answers): boolean {
   const kind = String(v.kind ?? 'row') as ArrayKind;
-  const typedStep = v.by !== 'click';
+  // A row between two points (forum topic 381, decision 1176): its start and end clicked, the count or a spacing typed.
+  const ends = kind === 'row' && v.by === 'ends';
+  const typedStep = v.by !== 'click' && !ends;
   const typedCentre = v.centreBy !== 'click';
   switch (key) {
     case 'kind': return true;
@@ -21,12 +23,13 @@ export function arrayFieldShown(key: string, v: Answers): boolean {
     case 'cols': case 'rows': case 'levels': return kind === 'grid';
     case 'by': return kind === 'row' || kind === 'grid';
     case 'dx': case 'dy': return (kind === 'row' || kind === 'grid') && typedStep;
-    case 'dz': return kind === 'row' || kind === 'grid';
+    case 'dz': return (kind === 'row' && !ends) || kind === 'grid';
     case 'rx': case 'ry': return kind === 'grid' && typedStep;
     case 'lz': return kind === 'grid' && Number(v.levels) > 1;
     case 'angle': case 'centreBy': return kind === 'polar';
     case 'cx': case 'cy': return kind === 'polar' && typedCentre;
-    case 'spacing': case 'start': case 'end': case 'offset': case 'orient': case 'flip': case 'level': return kind === 'path';
+    case 'spacing': return kind === 'path' || ends;
+    case 'start': case 'end': case 'offset': case 'orient': case 'flip': case 'level': return kind === 'path';
     case 'rise': return kind === 'path' && (v.level === 'ground' || v.level === 'line');
     default: return false;
   }
@@ -54,9 +57,9 @@ export function checkArray(v: Answers): { key: string; message: string } | null 
     if (num(v.levels) > 1 && nothing(v.lz)) return { key: 'lz', message: 'Give the height from one level to the next.' };
     return null;
   }
-  if (kind === 'path') {
+  if (kind === 'path' || (kind === 'row' && v.by === 'ends')) {
     const spacing = num(v.spacing);
-    if (!(spacing >= 0)) return { key: 'spacing', message: 'A length, 0 or more (0: the copies shared out along the path).' };
+    if (!(spacing >= 0)) return { key: 'spacing', message: kind === 'path' ? 'A length, 0 or more (0: the copies shared out along the path).' : 'A length, 0 or more (0: the copies shared out between the points).' };
     if (spacing > 0 && num(v.count) === 0) return null;
     if (!whole(v.count) || !(num(v.count) >= 2 && num(v.count) <= ARRAY_MOST)) return { key: 'count', message: 'A whole number from 2 to 1000, the first among them (or 0 with a spacing).' };
     return null;
@@ -78,3 +81,23 @@ export const polarArgs = (ids: string[], v: Answers, centre: { x: number; y: num
 /** The turn (°) from one copy of a polar array to the next, as the engine shares it: a full turn by the count, a part by one less. */
 export const polarStep = (count: number, angle: number): number =>
   Math.abs(Math.abs(angle) - 360) < 1e-9 ? angle / count : angle / Math.max(1, count - 1);
+
+/**
+ * The element.array arguments of a row between two points (forum topic 381, decision 1176): the start is the base point, the
+ * last copy's base point goes on the end (fit); a spacing over 0 puts as many as fit from the start, else the count shares it out.
+ */
+export function betweenArgs(ids: string[], v: Answers, start: { x: number; y: number }, end: { x: number; y: number }): Record<string, unknown> {
+  const spacing = num(v.spacing);
+  const o: Record<string, unknown> = { ids, kind: 'row', fit: [end.x - start.x, end.y - start.y, 0], base: [start.x, start.y] };
+  if (spacing > 0) o.spacing = spacing; else o.count = Math.round(num(v.count));
+  return o;
+}
+
+/** Where the copies of a row between two points go (offsets from the start), as the engine's rule puts them: the ghost. */
+export function betweenOffsets(count: number, spacing: number, start: { x: number; y: number }, end: { x: number; y: number }, most = 400): { x: number; y: number }[] {
+  const dx = end.x - start.x, dy = end.y - start.y, d = Math.hypot(dx, dy);
+  if (d < 1e-9) return [];
+  const n = spacing > 0 ? Math.floor(d / spacing + 1e-9) + 1 : Math.round(count);
+  const step = spacing > 0 ? spacing / d : 1 / Math.max(1, n - 1);
+  return Array.from({ length: Math.max(0, Math.min(n, most)) }, (_, i) => ({ x: dx * step * i, y: dy * step * i }));
+}

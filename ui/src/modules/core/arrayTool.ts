@@ -14,7 +14,7 @@ import { ask, choiceField, lengthField, numberField, type Field } from '../../sh
 import { cadLog, moved, registerCommand, shapesOf, startCommand, useCad, type Step } from '../../viewport/cad/session';
 import type { Shape } from '../../viewport/cad/shapes';
 import { rotatedShape } from '../../viewport/cad/rotate';
-import { arrayFieldShown, checkArray, polarArgs, polarStep } from './arrayDialog';
+import { arrayFieldShown, betweenArgs, betweenOffsets, checkArray, polarArgs, polarStep } from './arrayDialog';
 import { heightArgs } from './arrayHeight';
 import { arraySkipNotes, arrayTargets, gridOffsets, stepArgs, stepBetween, type ArrayPlace, type ArrayTargets, type StepJob, type V3 } from './arrayGrid';
 
@@ -90,6 +90,65 @@ function pathStep(): Step {
   return choose();
 }
 registerCommand({ names: ['ARRAYPATH'], label: 'Array along a path', start: pathStep });
+
+/** The array whose path is picked again (Properties → Array → Change the path, decision 1176). */
+let repathOf: string | null = null;
+
+/** ARRAYREPATH: click another path for an array along a path; its copies keep their ids and go along the new one. */
+function repathStep(): Step {
+  const id = repathOf;
+  if (!id) return { prompt: 'Select an array along a path first', want: 'none', enter: () => null };
+  const host = () => useCad.getState().host;
+  const choose = (): Step => ({
+    prompt: 'Click the new path (a line, polyline, arc, spline, wall or road)', want: 'select',
+    preview: livePreview((c) => { const along = host()?.pickAny(c); return along ? { id, along } : null; }),
+    point: async (p) => {
+      const along = host()?.pickAny(p);
+      if (!along) { cadLog('Pick a line, polyline, arc, spline, wall or road.'); return choose(); }
+      repathOf = null;
+      const r = await execute('array.update', { id, along });
+      if (!r) cadLog(useSession.getState().error ?? 'The array could not follow it.');
+      return null;
+    },
+  });
+  return choose();
+}
+registerCommand({ names: ['ARRAYREPATH'], label: 'Change an array\'s path', start: repathStep });
+
+/** Properties → Array → Change the path: the next path clicked in the plan is the array's. */
+export async function changeArrayPath(arrayId: string): Promise<void> {
+  if (arrayPlace() === '3d' || !useCad.getState().host) { notify('Open a plan to click the new path in.'); return; }
+  repathOf = arrayId;
+  await startCommand('ARRAYREPATH');
+}
+
+/** The row between two points being set up (the dialog's answers), for ARRAYFIT. */
+let fitJob: { ids: string[]; answers: Record<string, string | number> } | null = null;
+
+/**
+ * ARRAYFIT (forum topic 381, decision 1176): a row between a start and an end point, as Revit's "Last": the first click is the
+ * base point on the selection, the second where the last copy's base point goes (or a typed distance along the cursor's way);
+ * the copies drawn live, by the count shared out or as many as the spacing fits.
+ */
+function fitStep(): Step {
+  const job = fitJob;
+  if (!job) return { prompt: 'Nothing to array', want: 'none', enter: () => null };
+  const outline = shapesOf(job.ids);
+  const count = Number(job.answers.count), spacing = Number(job.answers.spacing) || 0;
+  const second = (a: { x: number; y: number }): Step => ({
+    prompt: 'End point: where the last copy goes (or type the distance)', want: 'point', base: a,
+    preview: (c) => [{ type: 'line', a, b: c }, ...betweenOffsets(count, spacing, a, c, GHOST_MOST).slice(1).flatMap((d) => outline.map((sh) => moved(sh, d)))],
+    point: async (p) => {
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 1e-9) { cadLog('The end cannot be on the start: click a point away from it.'); return second(a); }
+      fitJob = null;
+      const r = await execute('element.array', betweenArgs(job.ids, job.answers, a, p));
+      if (!r) cadLog(useSession.getState().error ?? 'The array could not be made.');
+      return null;
+    },
+  });
+  return { prompt: 'Start point: the base point on the selection', want: 'point', point: (p) => second(p) };
+}
+registerCommand({ names: ['ARRAYFIT'], label: 'Array between two points', start: fitStep });
 
 /** The row or grid being set up whose step is clicked (the dialog's answers), for ARRAYSTEP. */
 let stepJob: StepJob | null = null;
@@ -206,13 +265,13 @@ export async function arraySelection(): Promise<void> {
     choiceField('kind', 'Kind', presetKind ?? 'row', [{ value: 'row', label: 'In a row' }, { value: 'grid', label: 'In a grid (columns × rows)' }, { value: 'polar', label: 'Round a centre' }, { value: 'path', label: 'Along a path' }]),
     numberField('count', 'Copies (with the first)', 3),
     numberField('cols', 'Columns', 3), numberField('rows', 'Rows', 2), numberField('levels', 'Levels', 1),
-    choiceField('by', 'Step given by', 'typed', [{ value: 'typed', label: 'Typing it (step x, y, z)' }, { value: 'click', label: 'Clicking two points in a plan' }]),
+    choiceField('by', 'Step given by', 'typed', [{ value: 'typed', label: 'Typing it (step x, y, z)' }, { value: 'click', label: 'Clicking two points in a plan' }, { value: 'ends', label: 'Start and end points (the last on the end)' }]),
     lengthField('dx', 'Step x', 1), lengthField('dy', 'Step y', 0), lengthField('dz', 'Step z', 0),
     lengthField('rx', 'Row step x', 0), lengthField('ry', 'Row step y', 1), lengthField('lz', 'Level step z', 3),
     numberField('angle', 'Angle filled (°)', 360),
     choiceField('centreBy', 'Centre given by', inPlan ? 'click' : 'typed', [{ value: 'click', label: 'Clicking it in a plan' }, { value: 'typed', label: 'Typing it (centre x, y)' }]),
     lengthField('cx', 'Centre x', 0), lengthField('cy', 'Centre y', 0),
-    lengthField('spacing', 'Spacing along the path (0: share out by the copies)', 0),
+    lengthField('spacing', 'Spacing (0: share out by the copies)', 0),
     lengthField('start', 'Start distance', 0), lengthField('end', 'End distance', 0), lengthField('offset', 'Offset from the path (+ left)', 0),
     choiceField('orient', 'Orientation', 'tangent', [{ value: 'tangent', label: 'Along the path' }, { value: 'fixed', label: 'Fixed' }]),
     choiceField('flip', 'Turn round', 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]),
@@ -246,6 +305,12 @@ export async function arraySelection(): Promise<void> {
     ids, kind: r.kind === 'grid' ? 'grid' : 'row', count: Math.round(Number(r.kind === 'grid' ? r.cols : r.count)), rows: r.kind === 'grid' ? Math.max(1, Math.round(Number(r.rows))) : 1,
     levels: r.kind === 'grid' ? Math.max(1, Math.round(Number(r.levels))) : 1, dz: Number(r.dz), levelStep: [0, 0, Number(r.lz)],
   };
+  if (r.kind === 'row' && r.by === 'ends') {
+    if (!inPlan) { notify('Open a plan to click the start and the end in.'); return; }
+    fitJob = { ids, answers: r };
+    await startCommand('ARRAYFIT');
+    return;
+  }
   if (r.by === 'click') {
     if (!inPlan) { notify('Open a plan to click the step in.'); return; }
     stepJob = job;

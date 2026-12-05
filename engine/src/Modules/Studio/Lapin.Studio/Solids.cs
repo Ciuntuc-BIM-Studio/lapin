@@ -174,15 +174,19 @@ public static class Solids
         if (Math.Abs(Vec3.Dot(VecMath.NewellNormal(first[0]).Normalized(), dirs[0])) < 1e-3) return new(null, "The path runs along the face: start it across the face (an edge leaving it).");
         // A raised path's section stays upright: what carrying it round the bends would roll it by, taken back.
         var roll = new double[segs];
-        if (rises)
+        if (rises || shape.Upright)
         {
+            if (up.Length < 1e-9) up = Vec3.UnitZ;
             Vec3 Upright(Vec3 d) => (up - d * Vec3.Dot(up, d)).Normalized();
+            // A piece running straight up has no upright: the first one is given a level one, a later one keeps the turn it came with.
             var w = Upright(dirs[0]);
+            if (w.Length < 0.5) w = Vec3.Cross(dirs[0], Math.Abs(dirs[0].X) < 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).Normalized();
             for (var k = 1; k < segs; k++)
             {
                 var axis = Vec3.Cross(dirs[k - 1], dirs[k]);
                 if (axis.Length > 1e-12) w = Features.Turn(w, Vec3.Zero, axis.Normalized(), Math.Atan2(axis.Length, Vec3.Dot(dirs[k - 1], dirs[k])));
                 var to = Upright(dirs[k]);
+                if (to.Length < 0.5) { roll[k] = roll[k - 1]; continue; }
                 var a = Math.Atan2(Vec3.Dot(Vec3.Cross(w, to), dirs[k]), Vec3.Dot(w, to));
                 roll[k] = roll[k - 1] + Math.IEEERemainder(a - roll[k - 1], 2 * Math.PI);
             }
@@ -219,6 +223,13 @@ public static class Solids
     /// </summary>
     public sealed record SweepShape(double Twist = 0, double ScaleEnd = 1, double Rise = 0, double Turns = 1, (double MinX, double MaxX, double MinY)? Box = null)
     {
+        /// <summary>
+        /// Follow Me's "keep the profile upright" (forum topic 381, decision 1177): the section is turned back about the path at
+        /// every bend by what carrying it round would roll it, so its up stays the world's up (a downpipe's or a spiral rail's
+        /// section never twists), as a raised path's always does.
+        /// </summary>
+        public bool Upright { get; init; }
+
         public static readonly SweepShape Plain = new();
     }
 

@@ -86,9 +86,10 @@ public sealed partial class StudioModule
             }
             case "followMe":
             {
-                // Follow Me (decision 376): the path on any view (a plan's line, a face's outline), the profile swept where it stands.
+                // Follow Me (decision 376): the path on any view (a plan's line, a face's outline), or a 3D path (decision 1177), the profile swept where it stands.
+                if (ctx.Model.Get((string?)a["pathId"] ?? "") is { Class: Path3DClass } p3) { attrs["guide"] = p3.Id; break; }
                 var path = Drafts.Require(ctx.Model, (string?)a["pathId"], editable: false);
-                if (Drafts.ShapeOf(path) is not (Line or Polyline or Arc or Circle)) throw new CommandException("A path is a line, a polyline, an arc or a circle.");
+                if (Drafts.ShapeOf(path) is not (Line or Polyline or Arc or Circle or Spline)) throw new CommandException("A path is a line, a polyline, an arc, a circle or a spline.");
                 PlaneFor(ctx, path);
                 attrs["guide"] = path.Id;
                 break;

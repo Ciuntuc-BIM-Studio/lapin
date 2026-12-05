@@ -37,6 +37,7 @@ import { arcPts, click, insideDistance, planeKey, takesFace, tapeOutcome, endDir
 import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
 import { gridAxes3d } from './scene3d';
 import { arrowLock, axesInPlane, holdLock, infer, segsOf, type Seg2 } from './sketch/inference';
+import { ctrlPick, letterArrow } from './path3dModel';
 import { parseVcb } from './sketch/vcb';
 import { pushPullShape, type FacePick } from './sketch/sketch3d';
 
@@ -276,6 +277,12 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
         apply(offsetOutcome(s0.loop, s0.inferred.point, null));
         return;
       }
+      // Ctrl+click while drawing a line (forum topic 381, decision 1178): an edge under the cursor made a line whole; elsewhere on
+      // a face, its boundary made a closed polyline, kept as a sketch on it.
+      if ((e.ctrlKey || e.metaKey) && s0.tool === 'line' && !s0.pts.length) {
+        const whole = ctrlPick(s0.inferred, s0.plane.outline ? s0.plane.outline.map((q) => toPlane(s0.plane!.frame, q)) : null);
+        if (whole) { void storeWhole(s0.plane, whole); return; }
+      }
       apply(click(s0.tool, s0.pts, s0.inferred.point));
     };
     const onUp = (e: PointerEvent) => { if (inside(e) && e.button === 0) e.stopPropagation(); };
@@ -295,10 +302,12 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
           return;
         }
       }
-      if (e.key.startsWith('Arrow')) {
+      // X, Y, Z lock as → ← ↑ once a point is down and nothing is typed (forum topic 381, decision 1178); the arrows stay.
+      const letter = s0.pts.length ? letterArrow(e.key, s0.text, e) : null;
+      if (e.key.startsWith('Arrow') || letter) {
         const plane = s0.plane;
         if (!plane) return;
-        const l = arrowLock(e.key, s0.lock, axesInPlane(plane.frame.right, plane.frame.up), s0.inferred?.edge ?? null);
+        const l = arrowLock(letter ?? e.key, s0.lock, axesInPlane(plane.frame.right, plane.frame.up), s0.inferred?.edge ?? null);
         e.preventDefault(); e.stopPropagation();
         if (l !== undefined) useDirect.setState({ lock: l, shiftLock: false });
         return;
@@ -392,7 +401,8 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
         <span className="mode-hint">{HINT[st.tool]}</span>
         {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner
           ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
-          : <span className="mode-hint">{st.lock ? 'Locked: the arrow again or Shift lets go' : '→ red · ← green · ↑ blue · ↓ along the edge · Shift holds'}</span>}
+          : <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · ↓ along the edge · Shift holds'}</span>}
+        {st.tool === 'line' && !st.pts.length && <span className="mode-hint" data-sketch3d="ctrl-hint">Ctrl+click: an edge whole, or a face's boundary</span>}
         <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={endDirect}><X size={12} /></button>
       </div>
     </>
@@ -453,6 +463,19 @@ async function store(p: DirectPlane, o: Exclude<Outcome, { kind: 'none' } | { ki
   }
   const id = await drawOnLevel(p, o.circle ? { type: 'circle', c: o.circle.c, r: o.circle.r } : { type: 'polyline', pts: o.outline, closed: true });
   if (id) pushPullShape({ outline, normal: f.normal, storeyId: p.storeyId, stored: { sketchId: id } });
+}
+
+/** An edge kept as a line, or a face's boundary as a closed polyline, on the plane (a sketch on the face, or on the level). */
+async function storeWhole(p: DirectPlane, whole: NonNullable<ReturnType<typeof ctrlPick>>): Promise<void> {
+  const w = (q: Vec2) => { const v = toWorld(p.frame, q); return [v.x, v.y, v.z]; };
+  const pts = whole.kind === 'edge' ? [whole.a, whole.b] : whole.pts;
+  if (p.pick) {
+    const args = whole.kind === 'edge' ? { ...p.pick, open: true, outline: pts.map(w) } : { ...p.pick, outline: pts.map(w) };
+    if (await execute('studio.onFace', args)) notify(whole.kind === 'edge' ? 'The edge is a line on the face.' : 'The face\'s boundary is a closed polyline on it: push or pull it, or draw over it.');
+    return;
+  }
+  const id = await drawOnLevel(p, whole.kind === 'edge' ? { type: 'line', a: whole.a, b: whole.b } : { type: 'polyline', pts: whole.pts, closed: true });
+  if (id) notify(whole.kind === 'edge' ? 'The edge is a line on the level.' : 'The boundary is a closed polyline on the level.');
 }
 
 /** A shape drafted on the storey's level (its plan's drafts): the id made. */

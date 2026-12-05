@@ -21,6 +21,7 @@ public sealed class StudioPlacement : IElementPlacement
     static List<Entity> Sketch(IModelView m, Entity e)
     {
         var o = new List<Entity>();
+        if (e.Attrs[StudioModule.LibraryKey] != null && m.Get(e.Str("guide") ?? "") is { } path) { o.Add(path); return o; }
         if (m.Get(e.Str("profile") ?? "") is not { } profile) return o;
         var ids = (Sketches.OutlineOf(m, profile)?.Ids ?? [profile.Id]).ToList();
         ids.AddRange(Sketches.HoleOutlines(m, profile, [profile.Id]).SelectMany(h => h.Ids));
@@ -40,6 +41,9 @@ public sealed class StudioPlacement : IElementPlacement
     internal static bool OnPlan(IModelView m, Entity e)
     {
         if (!FromSketch(e)) return false;
+        // A ready-made profile swept along a 3D path or a plan's line goes with its path (decision 1177).
+        if (e.Attrs[StudioModule.LibraryKey] != null && m.Get(e.Str("guide") ?? "") is { } guide)
+            return StudioModule.IsPath3D(guide) || Views.Find(m, guide.Str("viewId") ?? "")?.Str("kind") is null or "plan";
         var profile = m.Get(e.Str("profile") ?? "");
         var view = profile == null ? null : Views.Find(m, profile.Str("viewId") ?? "");
         return view?.Str("kind") is null or "plan";
@@ -100,7 +104,10 @@ public sealed class StudioPlacement : IElementPlacement
         ThickOnPlan(ctx.Model, e);
         if (OnPlan(ctx.Model, e))
             foreach (var d in Sketch(ctx.Model, e).Where(d => !moving.Contains(d.Id)))
+            {
                 if (Drafts.ShapeOf(d) is { } s) Drafts.Set(ctx, d, AnnotationPlacement.Map(s, t));
+                else if (StudioModule.IsPath3D(d) && ctx.Services.All<IElementPlacement>().FirstOrDefault(x => x.Handles(d)) is { } pl) pl.Transform(ctx, d, t, moving);
+            }
         ctx.Replace(e.With(attrs: Carried(ctx.Model, e, t)));
     }
 
@@ -114,7 +121,16 @@ public sealed class StudioPlacement : IElementPlacement
         {
             var map = new Dictionary<string, string>();
             foreach (var d in Sketch(ctx.Model, e))
+            {
                 if (Drafts.ShapeOf(d) is { } s) map[d.Id] = Drafts.Add(ctx, d.Str("viewId")!, d.Str("layer"), AnnotationPlacement.Map(s, t)).Id;
+                else if (StudioModule.IsPath3D(d) && ctx.Services.All<IElementPlacement>().FirstOrDefault(x => x.Handles(d))?.Carried(ctx.Model, d, t) is { } pa)
+                {
+                    var copy3 = new Entity(ctx.NewId(), d.Class, d.Name, pa);
+                    ctx.Add(copy3);
+                    if (Spatial.StoreyOf(ctx.Model, d.Id) is { } dst) Spatial.Contain(ctx, dst.Id, copy3.Id);
+                    map[d.Id] = copy3.Id;
+                }
+            }
             foreach (var key in new[] { "profile", "guide", "endProfile", "rail" })
                 if (e.Str(key) is { } id) attrs[key] = map.GetValueOrDefault(id) ?? id;
             if (e.Attrs["profiles"] is JsonArray ps) attrs["profiles"] = new JsonArray(ps.Select(x => (JsonNode?)(map.GetValueOrDefault((string?)x ?? "") ?? (string?)x)).ToArray());
@@ -147,7 +163,7 @@ public sealed class StudioSketchDeletions : IDeletionFollowers
         var kept = StudioModule.Classes.SelectMany(m.OfClass).Where(e => !deleting.Contains(e.Id) && Solid(e))
             .SelectMany(e => StudioPlacement.SketchIds(m, e)).ToHashSet();
         foreach (var id in going.SelectMany(e => StudioPlacement.SketchIds(m, e)).Distinct().ToList())
-            if (!kept.Contains(id) && !deleting.Contains(id) && m.Get(id) is { Class: IfcClass.Annotation }) ctx.Remove(id);
+            if (!kept.Contains(id) && !deleting.Contains(id) && m.Get(id) is { Class: IfcClass.Annotation or StudioModule.Path3DClass }) ctx.Remove(id);
     }
 }
 

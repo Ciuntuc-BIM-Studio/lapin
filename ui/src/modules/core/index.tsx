@@ -50,6 +50,7 @@ import { arraySelection } from './arrayTool';
 import { GroupSection } from './GroupSection';
 import { isLightish, LightSection } from './LightSection';
 import { ArraySection, arrayOf } from './ArraySection';
+import { arrayGrips } from './arrayGrips';
 import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
 import { addToDetailSet, editSelectedGroup, groupSelection, makeComponent, makeUnit, removeFromGroup, ungroupSelection } from './groupTools';
@@ -493,6 +494,8 @@ const core: LapinModule = {
     // Where an element's hatch starts, dragged in a plan, an elevation or a section (stage 3 of the material graphics).
     ...Object.fromEntries([...HATCH_ORIGIN_TYPES].filter((c) => c !== 'IfcRoof').map((c) => [c, (n: NodeDto, v?: GripView) => hatchOriginGrips(n, v)])),
     IfcRoof: (n, v) => [...voidLabelGrips(n, v), ...hatchOriginGrips(n, v)],
+    // An array's start and end on its first item (forum topic 381, decision 1176), in a plan.
+    '*': (n, v) => (v?.frame ? [] : arrayGrips(n, useSession.getState().nodes)),
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,

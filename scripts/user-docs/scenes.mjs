@@ -16397,6 +16397,42 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 381 (decision 1176): a row between two points (Revit's "Last"): columns from a start to an end clicked in the plan,
+    // then the end grip's place read from the array (the copies share the distance out again when it is dragged).
+    id: 'array-between',
+    touches: ['structure', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const type = await t.cmd('structure.createColumnType', { section: 'HEA 200' });
+      const column = (await t.cmd('structure.addColumn', { storeyId: storey, typeId: type.id, x: 0, y: 0 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, selection: column, selected: [column] });
+      await t.wait(1000);
+      const columns = async () => (await t.nodes()).filter((x) => x.type === 'IfcColumn');
+      await t.tool('modify.array');
+      await page.locator('.ask-box [data-field=kind]').selectOption('row');
+      await page.locator('.ask-box [data-field=by]').selectOption('ends');
+      t.expect(await page.locator('.ask-box [data-field=spacing]').count() === 1, 'between two points asks for a spacing (or the count)');
+      await page.locator('.ask-box [data-field=count]').fill('5');
+      await page.locator('.ask-box button.primary').click();
+      await t.wait(600);
+      const [ax, ay] = await t.planPoint(0, 0);
+      await page.mouse.click(ax, ay);
+      await t.wait(400);
+      const [bx, by] = await t.planPoint(12, 0);
+      await page.mouse.move(bx, by, { steps: 6 });
+      await t.wait(600);
+      await page.mouse.click(bx, by);
+      await t.until(async () => (await columns()).length === 5, 'five columns from the start to the end');
+      await t.ui({ selection: column, selected: [column] });
+      await t.wait(800);
+      await propsAdvanced(t);
+      t.expect(await page.locator('aside.props dl.fields dt:text-is("End x from the start")').count() === 1, 'the Array section shows the end from the start');
+      await t.shot('array-between', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A grid array (forum 90): columns × rows of columns, the steps clicked in the plan (ARRAYSTEP), then more columns in the Array section.
     id: 'array-grid',
     touches: ['structure'],
@@ -16812,6 +16848,33 @@ export const scenes = [
       await t.ui({ selection: null, selected: [] });
       await look({ x: 3.6, y: 1.8, z: 0.8 }, Math.PI * 1.2, -0.5, 9);
       await t.shot('studio-sketch-follow', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
+    // Forum topic 381 (decisions 1177–1178): an IPE section from the steel library swept with Follow Me along
+    // a 3D path that turns and climbs, kept upright and its path hidden; the Follow Me bar with its choices, and the 3D polyline tool.
+    id: 'studio-follow-path',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.storey();
+      // The 3D polyline: drawn from points (a click a point in the app; given here as the tool would make it).
+      const path = (await t.cmd('studio.path3d', { points: [[0, 0, 0.2], [3, 0, 0.2], [3, 3, 1.6], [3, 3, 3]] })).id;
+      const solid = await t.cmd('studio.followMe', { profile: { section: 'IPE 200', rotation: 0 }, path: { id: path }, upright: true, hidePath: true });
+      t.expect(!!solid?.id, 'Follow Me sweeps the steel section along the 3D path');
+      await t.ui({ view: '3d', selection: solid.id, selected: [solid.id] });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.3, pitch: -0.45, distance: 9, target: { x: 2, y: 1.5, z: 1.2 } }, false));
+      await t.wait(1200);
+      t.expect(await page.locator('[data-studio=sweep-path]').count() === 1, 'the hidden path is shown while the solid is selected');
+      await t.tool('studio.followMe');
+      await t.wait(500);
+      t.expect(await page.locator('[data-studio=follow-me-bar]').count() === 1, 'Follow Me shows its bar');
+      await page.locator('[data-studio=follow-me-bar] select').first().selectOption('library');
+      await page.locator('[data-studio=follow-me-bar] select').last().selectOption('edges');
+      await t.wait(300);
+      await t.shot('studio-follow-path', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
     },
   },
   {
