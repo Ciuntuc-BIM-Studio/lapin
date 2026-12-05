@@ -254,8 +254,12 @@ describe('the languages', () => {
     // Curtain walls from lines (forum topic 282).
     '4 curtain walls made from the lines.',
     '3 curtain walls made from the lines, 1 pieces under 100 mm left out.',
+    // A flat roof's falls (decision 1153).
+    '2.0 % to the edges · 6 cm',
+    '1.5 % towards the middle · 4.5 cm',
+    '2.0 % to edge 3 · 12 cm',
   ];
-  const first = (patterns: [RegExp, unknown][], s: string) => patterns.findIndex(([re]) => re.test(s));
+  const first =(patterns: [RegExp, unknown][], s: string) => patterns.findIndex(([re]) => re.test(s));
 
   it('have the same patterns, each matching the same phrases', () => {
     expect(ES_PATTERNS.map(([re]) => re.source)).toEqual(RO_PATTERNS.map(([re]) => re.source));

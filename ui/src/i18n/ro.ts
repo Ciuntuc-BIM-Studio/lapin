@@ -9004,6 +9004,38 @@ export const RO: Record<string, string> = {
   "Pick dome cells": "Alege celule de cupolă",
   "Domes": "Cupole",
   "Dome placed: Pick cells changes a cell's fill.": "Cupolă plasată: Alege celule schimbă umplutura unei celule.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Pante",
+  "Falls: grade (%)": "Pante: pantă (%)",
+  "Falls: layer": "Pante: strat",
+  "Falls: edge": "Pante: margine",
+  "edges": "margini",
+  "Walkable terrace": "Terasă circulabilă",
+  "Inverted terrace": "Terasă inversată",
+  "Green roof, extensive": "Acoperiș verde, extensiv",
+  "Green roof, intensive": "Acoperiș verde, intensiv",
+  "Thatched roof": "Acoperiș din stuf",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Un acoperiș cald circulabil: placă, barieră de vapori, EPS 15 cm, o șapă de pantă de 2 % (minimum 4 cm), două straturi bituminoase, o șapă de protecție, plăci ceramice rezistente la îngheț. Valori orientative.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Termoizolația peste hidroizolație: placă, o șapă de pantă de 2 %, două straturi bituminoase, XPS 16 cm, un geotextil filtrant, balast de pietriș. Valori orientative.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Un acoperiș verde ușor, cu sedum: placă, barieră de vapori, EPS 15 cm, o șapă de pantă de 2 %, o membrană antirădăcină, o placă de drenaj, un geotextil filtrant, 10 cm de substrat. Valori orientative.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "O grădină pe acoperiș, cu gazon și arbuști: placă de 18 cm, barieră de vapori, XPS 15 cm, o șapă de pantă de 2 %, o membrană antirădăcină, o placă de drenaj de 6 cm, un geotextil filtrant, 30 cm de substrat. Valori orientative.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Stuf de 30 cm grosime pe șipci peste căpriori, cu panta de 50° (minimum 45°) ca să scurgă ploaia; fără jgheaburi, streașina largă aruncă apa departe de pereți. Valori orientative.",
+  "Level, no falls": "Orizontal, fără pante",
+  "To the edges": "Spre margini",
+  "Towards the middle": "Spre mijloc",
+  "To one edge": "Spre o margine",
+  "Grade (%)": "Pantă (%)",
+  "Layer laid to falls": "Stratul în pantă",
+  "auto (the screed)": "auto (șapa)",
+  "Low edge": "Marginea joasă",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Grosimea stratului este cea minimă; crește de la marginile joase după pantă, iar straturile de deasupra îl urmează.",
+  "Least thickness": "Grosime minimă",
+  "Greatest thickness": "Grosime maximă",
+  "Average thickness": "Grosime medie",
+  "Fall": "Diferență de nivel",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Pantele au nevoie de straturile proprii ale acoperișului (Straturi în configurator): acoperișul e așezat orizontal.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Stratul pantelor nu este unul dintre straturile acoperișului: acoperișul e așezat orizontal.",
+  "The falls do not build over this outline: the roof is laid level.": "Pantele nu se pot construi pe acest contur: acoperișul e așezat orizontal.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9630,4 +9662,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} pereți cortină creați din linii, ${m[2]} bucăți sub 100 mm lăsate deoparte.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nu este un corp de formă liberă.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'spre margini' : m[2] === 'towards the middle' ? 'spre mijloc' : `spre marginea ${m[3]}`} · ${m[4]} cm`],
 ];

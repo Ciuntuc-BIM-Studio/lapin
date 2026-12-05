@@ -25,6 +25,8 @@ public static class ProjectRoofStyles
         "structure", "rafterSection", "rafterSpacing", "purlins", "purlinSection", "ridgeSection", "plateSection", "collarSection", "plateFlat", "ridgeFlat", "purlinFlat", "collarFlat", "webSection", "timberGrade", "collarHeight", "rafterTail", "rafterSeat",
         // Where the wall plates go and their top (decision 1099).
         "plateOffset", "plateExtend", "plateToVerge", "plateTop",
+        // A flat roof's falls, with its layers (decision 1153).
+        .. RoofFalls.Fields,
     ];
 
     public static bool IsOwn(string? id) => id?.StartsWith(Prefix, StringComparison.Ordinal) == true;

@@ -15156,6 +15156,38 @@ export const RU: Record<string, string> = {
   "Pick dome cells": "Выбрать ячейки купола",
   "Domes": "Купола",
   "Dome placed: Pick cells changes a cell's fill.": "Купол размещён: Выбрать ячейки меняет заполнение ячейки.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Уклоны",
+  "Falls: grade (%)": "Уклоны: уклон (%)",
+  "Falls: layer": "Уклоны: слой",
+  "Falls: edge": "Уклоны: край",
+  "edges": "края",
+  "Walkable terrace": "Эксплуатируемая терраса",
+  "Inverted terrace": "Инверсионная кровля",
+  "Green roof, extensive": "Зелёная кровля, экстенсивная",
+  "Green roof, intensive": "Зелёная кровля, интенсивная",
+  "Thatched roof": "Камышовая кровля",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Тёплая эксплуатируемая кровля: плита, пароизоляция, EPS 15 см, разуклонка из стяжки 2 % (не менее 4 см), два слоя битумного материала, защитная стяжка, морозостойкая плитка. Значения ориентировочные.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Утеплитель над гидроизоляцией: плита, разуклонка из стяжки 2 %, два слоя битумного материала, XPS 16 см, фильтрующий геотекстиль, балласт из гравия. Значения ориентировочные.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Лёгкая зелёная кровля с седумом: плита, пароизоляция, EPS 15 см, разуклонка из стяжки 2 %, корнестойкая мембрана, дренажная плита, фильтрующий геотекстиль, 10 см субстрата. Значения ориентировочные.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Сад на крыше с газоном и кустарником: плита 18 см, пароизоляция, XPS 15 см, разуклонка из стяжки 2 %, корнестойкая мембрана, дренажная плита 6 см, фильтрующий геотекстиль, 30 см субстрата. Значения ориентировочные.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Камыш толщиной 30 см по обрешётке поверх стропил, с уклоном 50° (не менее 45°), чтобы отводить дождь; без водостоков, глубокий свес отбрасывает воду от стен. Значения ориентировочные.",
+  "Level, no falls": "Горизонтально, без уклонов",
+  "To the edges": "К краям",
+  "Towards the middle": "К середине",
+  "To one edge": "К одному краю",
+  "Grade (%)": "Уклон (%)",
+  "Layer laid to falls": "Слой разуклонки",
+  "auto (the screed)": "авто (стяжка)",
+  "Low edge": "Нижний край",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Толщина слоя — наименьшая; она растёт от нижних краёв по уклону, а слои над ним следуют за ним.",
+  "Least thickness": "Наименьшая толщина",
+  "Greatest thickness": "Наибольшая толщина",
+  "Average thickness": "Средняя толщина",
+  "Fall": "Перепад высот",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Уклонам нужны собственные слои кровли (Слои в конфигураторе): кровля уложена горизонтально.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Слой уклонов не входит в слои кровли: кровля уложена горизонтально.",
+  "The falls do not build over this outline: the roof is laid level.": "Уклоны не строятся над этим контуром: кровля уложена горизонтально.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15786,4 +15818,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `Создано навесных стен из линий: ${m[1]}; пропущено отрезков короче 100 мм: ${m[2]}.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” не является телом свободной формы.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'к краям' : m[2] === 'towards the middle' ? 'к середине' : `к краю ${m[3]}`} · ${m[4]} см`],
 ];

@@ -307,10 +307,14 @@ export function RoofDialog() {
     setDraft((d) => ({ ...d, attrs: { ...d.attrs, layers: nextLayers, layerExtents: nextExtents } }));
   const updateLayer = (i: number, patch: Partial<RoofLayer>) =>
     set('layers', roofLayers.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+  // The layer the falls are laid in (decision 1153) follows the layers moved or removed; removed, the falls go.
+  const fallsLayerValue = typeof value('fallsLayer') === 'number' ? Number(value('fallsLayer')) : undefined;
   const removeLayer = (i: number) => {
     const nextL = roofLayers.filter((_, k) => k !== i);
     const nextE = layerExtents.filter((x) => x.layer !== i).map((x) => (x.layer > i ? { ...x, layer: x.layer - 1 } : x));
     setLayersAndExtents(nextL, nextE);
+    if (fallsLayerValue === i) setDraft((d) => ({ ...d, attrs: { ...d.attrs, falls: 'none', fallsLayer: null } }));
+    else if (fallsLayerValue !== undefined && fallsLayerValue > i) set('fallsLayer', fallsLayerValue - 1);
   };
   const moveLayer = (i: number, dir: -1 | 1) => {
     const j = i + dir;
@@ -319,10 +323,13 @@ export function RoofDialog() {
     [nextL[i], nextL[j]] = [nextL[j], nextL[i]];
     const nextE = layerExtents.map((x) => (x.layer === i ? { ...x, layer: j } : x.layer === j ? { ...x, layer: i } : x));
     setLayersAndExtents(nextL, nextE);
+    if (fallsLayerValue === i) set('fallsLayer', j);
+    else if (fallsLayerValue === j) set('fallsLayer', i);
   };
   const addLayer = () =>
     set('layers', [...roofLayers, { material: String(value('coveringMaterial') || value('covering') || 'Clay tile'), thickness: 0.04, role: roofLayers.length === 0 ? 'sheathing' : 'finish' }]);
-  const clearLayers = () => setLayersAndExtents([], []);
+  const clearLayers = () => setDraft((d) => ({ ...d, attrs: { ...d.attrs, layers: [], layerExtents: [], falls: null, fallsGrade: null, fallsLayer: null, fallsEdge: null } }));
+  const falls = String(value('falls') ?? 'none');
   const setExtents = (next: LayerExtent[]) => set('layerExtents', next);
   const edgeValue = (x: LayerExtent) => (x.edge === EDGE ? `${EDGE}:${x.index ?? 0}` : x.edge);
   const fromEdge = (x: LayerExtent, v: string): LayerExtent => {
@@ -384,9 +391,9 @@ export function RoofDialog() {
               <div key={fam}>
                 <p className="eyebrow">{fam}</p>
                 {styles.filter((s) => s.family === fam).map((s) => (
-                  <button key={s.id} type="button" className={`tree-item${current === s.id ? ' on' : ''}`} title={s.description || undefined} onClick={() => pickStyle(s.id)}>
+                  <button key={s.id} type="button" data-style={s.id} className={`tree-item${current === s.id ? ' on' : ''}`} title={s.description || undefined} onClick={() => pickStyle(s.id)}>
                     <span className="grow">{s.label}</span>
-                    <span className="muted small">{t(s.shape)}{s.shape === 'barrel' ? '' : ` ${s.pitch}°`}{s.structure ? ` · ${s.structure}` : ''}</span>
+                    <span className="muted small">{t(s.shape)}{s.shape === 'barrel' || s.shape === 'flat' ? '' : ` ${s.pitch}°`}{s.structure ? ` · ${s.structure}` : ''}</span>
                   </button>
                 ))}
               </div>
@@ -394,7 +401,7 @@ export function RoofDialog() {
           </div>
           <div className="roof-edit">
             <div className="tabs-inline" role="tablist">
-              {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+              {TABS.map(([k, l]) => <button key={k} type="button" role="tab" data-tab={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
             </div>
             <div className="joinery-edit">
               <div className="joinery-form">
@@ -469,6 +476,39 @@ export function RoofDialog() {
                           </tbody>
                         </table>
                       </>
+                    )}
+                    {roofLayers.length > 0 && value('shape') === 'flat' && (
+                      <div className="roof-falls" data-testid="roof-falls" style={{ marginTop: 8 }}>
+                        <label className="field-line roof-field"><span className="eyebrow">Falls</span>
+                          <select value={falls} data-testid="roof-falls-way" onChange={(e) => set('falls', e.target.value)}>
+                            <option value="none">Level, no falls</option>
+                            <option value="edges">To the edges</option>
+                            <option value="middle">Towards the middle</option>
+                            <option value="edge">To one edge</option>
+                          </select>
+                        </label>
+                        {falls !== 'none' && (
+                          <>
+                            <label className="field-line roof-field"><span className="eyebrow">Grade (%)</span>
+                              <NumberField value={typeof value('fallsGrade') === 'number' ? Number(value('fallsGrade')) : 2} min={0.5} max={10} onCommit={(v) => set('fallsGrade', v ?? null)} />
+                            </label>
+                            <label className="field-line roof-field"><span className="eyebrow">Layer laid to falls</span>
+                              <select value={fallsLayerValue ?? ''} onChange={(e) => set('fallsLayer', e.target.value === '' ? null : Number(e.target.value))}>
+                                <option value="">auto (the screed)</option>
+                                {roofLayers.map((l, li) => <option key={li} value={li}>{li + 1} · {l.name || l.material || l.role || 'Layer'}</option>)}
+                              </select>
+                            </label>
+                            {falls === 'edge' && (
+                              <label className="field-line roof-field"><span className="eyebrow">Low edge</span>
+                                <select value={typeof value('fallsEdge') === 'number' ? Number(value('fallsEdge')) : 0} onChange={(e) => set('fallsEdge', Number(e.target.value))}>
+                                  {contour.map((_, idx) => <option key={idx} value={idx}>Edge {idx + 1}</option>)}
+                                </select>
+                              </label>
+                            )}
+                            <p className="muted small">The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.</p>
+                          </>
+                        )}
+                      </div>
                     )}
                     <div className="row" style={{ gap: 6, marginTop: 6 }}>
                       <button type="button" className="small" data-testid="roof-layer-add" onClick={addLayer}><Plus size={12} /> Add layer</button>

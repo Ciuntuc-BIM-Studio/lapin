@@ -9050,6 +9050,38 @@ export const PL: Record<string, string> = {
   "Pick dome cells": "Wybierz komórki kopuły",
   "Domes": "Kopuły",
   "Dome placed: Pick cells changes a cell's fill.": "Kopuła umieszczona: Wybierz komórki zmienia wypełnienie komórki.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Spadki",
+  "Falls: grade (%)": "Spadki: nachylenie (%)",
+  "Falls: layer": "Spadki: warstwa",
+  "Falls: edge": "Spadki: krawędź",
+  "edges": "krawędzie",
+  "Walkable terrace": "Taras użytkowy",
+  "Inverted terrace": "Stropodach odwrócony",
+  "Green roof, extensive": "Dach zielony, ekstensywny",
+  "Green roof, intensive": "Dach zielony, intensywny",
+  "Thatched roof": "Dach trzcinowy",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Ciepły dach użytkowy: płyta, paroizolacja, EPS 15 cm, wylewka spadkowa 2 % (co najmniej 4 cm), dwie warstwy papy, wylewka ochronna, płytki mrozoodporne. Wartości orientacyjne.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Izolacja termiczna nad hydroizolacją: płyta, wylewka spadkowa 2 %, dwie warstwy papy, XPS 16 cm, włóknina filtracyjna, balast żwirowy. Wartości orientacyjne.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Lekki dach zielony z sedum: płyta, paroizolacja, EPS 15 cm, wylewka spadkowa 2 %, membrana przeciwkorzenna, płyta drenażowa, włóknina filtracyjna, 10 cm substratu. Wartości orientacyjne.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Ogród na dachu z trawnikiem i krzewami: płyta 18 cm, paroizolacja, XPS 15 cm, wylewka spadkowa 2 %, membrana przeciwkorzenna, płyta drenażowa 6 cm, włóknina filtracyjna, 30 cm substratu. Wartości orientacyjne.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Trzcina grubości 30 cm na łatach nad krokwiami, nachylona pod kątem 50° (co najmniej 45°), by odprowadzać deszcz; bez rynien, głęboki okap odrzuca wodę z dala od ścian. Wartości orientacyjne.",
+  "Level, no falls": "Poziomo, bez spadków",
+  "To the edges": "Do krawędzi",
+  "Towards the middle": "Do środka",
+  "To one edge": "Do jednej krawędzi",
+  "Grade (%)": "Nachylenie (%)",
+  "Layer laid to falls": "Warstwa spadkowa",
+  "auto (the screed)": "auto (wylewka)",
+  "Low edge": "Niska krawędź",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Grubość warstwy to jej minimum; rośnie od niskich krawędzi zgodnie z nachyleniem, a warstwy nad nią podążają za nią.",
+  "Least thickness": "Najmniejsza grubość",
+  "Greatest thickness": "Największa grubość",
+  "Average thickness": "Średnia grubość",
+  "Fall": "Różnica wysokości",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Spadki wymagają własnych warstw dachu (Warstwy w konfiguratorze): dach jest układany poziomo.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Warstwa spadkowa nie jest jedną z warstw dachu: dach jest układany poziomo.",
+  "The falls do not build over this outline: the roof is laid level.": "Spadków nie da się zbudować na tym obrysie: dach jest układany poziomo.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -9683,4 +9715,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `Utworzono ściany osłonowe z linii: ${m[1]}; pominięto odcinki krótsze niż 100 mm: ${m[2]}.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nie jest bryłą swobodną.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'do krawędzi' : m[2] === 'towards the middle' ? 'do środka' : `do krawędzi ${m[3]}`} · ${m[4]} cm`],
 ];

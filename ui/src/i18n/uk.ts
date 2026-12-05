@@ -15156,6 +15156,38 @@ export const UK: Record<string, string> = {
   "Pick dome cells": "Вибрати комірки купола",
   "Domes": "Куполи",
   "Dome placed: Pick cells changes a cell's fill.": "Купол розміщено: Вибрати комірки змінює заповнення комірки.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Ухили",
+  "Falls: grade (%)": "Ухили: ухил (%)",
+  "Falls: layer": "Ухили: шар",
+  "Falls: edge": "Ухили: край",
+  "edges": "краї",
+  "Walkable terrace": "Експлуатована тераса",
+  "Inverted terrace": "Інверсійна покрівля",
+  "Green roof, extensive": "Зелена покрівля, екстенсивна",
+  "Green roof, intensive": "Зелена покрівля, інтенсивна",
+  "Thatched roof": "Очеретяна покрівля",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Тепла експлуатована покрівля: плита, пароізоляція, EPS 15 см, ухилоутворювальна стяжка 2 % (щонайменше 4 см), два шари бітумного матеріалу, захисна стяжка, морозостійка плитка. Значення орієнтовні.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Утеплювач над гідроізоляцією: плита, ухилоутворювальна стяжка 2 %, два шари бітумного матеріалу, XPS 16 см, фільтрувальний геотекстиль, баласт із гравію. Значення орієнтовні.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Легка зелена покрівля з седумом: плита, пароізоляція, EPS 15 см, ухилоутворювальна стяжка 2 %, коренестійка мембрана, дренажна плита, фільтрувальний геотекстиль, 10 см субстрату. Значення орієнтовні.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Сад на даху з газоном і кущами: плита 18 см, пароізоляція, XPS 15 см, ухилоутворювальна стяжка 2 %, коренестійка мембрана, дренажна плита 6 см, фільтрувальний геотекстиль, 30 см субстрату. Значення орієнтовні.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Очерет завтовшки 30 см на латах поверх крокв, з ухилом 50° (щонайменше 45°), щоб відводити дощ; без ринв, глибокий звис відкидає воду від стін. Значення орієнтовні.",
+  "Level, no falls": "Горизонтально, без ухилів",
+  "To the edges": "До країв",
+  "Towards the middle": "До середини",
+  "To one edge": "До одного краю",
+  "Grade (%)": "Ухил (%)",
+  "Layer laid to falls": "Ухилоутворювальний шар",
+  "auto (the screed)": "авто (стяжка)",
+  "Low edge": "Нижній край",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Товщина шару — найменша; вона зростає від нижніх країв за ухилом, а шари над ним ідуть за ним.",
+  "Least thickness": "Найменша товщина",
+  "Greatest thickness": "Найбільша товщина",
+  "Average thickness": "Середня товщина",
+  "Fall": "Перепад висот",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Ухилам потрібні власні шари покрівлі (Шари в конфігураторі): покрівлю укладено горизонтально.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Шар ухилів не є одним із шарів покрівлі: покрівлю укладено горизонтально.",
+  "The falls do not build over this outline: the roof is laid level.": "Ухили не будуються над цим контуром: покрівлю укладено горизонтально.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15788,4 +15820,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `Створено навісних стін з ліній: ${m[1]}; пропущено відрізків коротших за 100 мм: ${m[2]}.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” не є тілом вільної форми.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'до країв' : m[2] === 'towards the middle' ? 'до середини' : `до краю ${m[3]}`} · ${m[4]} см`],
 ];

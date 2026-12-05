@@ -46,7 +46,87 @@ public static class RoofCatalog
         /// <summary>A barrel vault's rise at the crown, as a share of its span.</summary>
         double BarrelRise = 0.3,
         /// <summary>The framing the style brings (decision 229), when it brings one: the system, the rafters' or chords' section, the spacing, the webs, the grade.</summary>
-        string? Structure = null, string? RafterSection = null, double? RafterSpacing = null, string? WebSection = null, string? TimberGrade = null);
+        string? Structure = null, string? RafterSection = null, double? RafterSpacing = null, string? WebSection = null, string? TimberGrade = null,
+        /// <summary>
+        /// The style's own build-up (decision 1153), bottom up, when it brings one (a terrace, a green roof): each layer a material
+        /// and a thickness, put on the roof as its layers. Indicative values, the user's to change.
+        /// </summary>
+        IReadOnlyList<RoofLayer>? Layers = null,
+        /// <summary>Falls on a flat roof's layers (<see cref="RoofFalls"/>): which way, the grade in percent, the layer (from 0, bottom up).</summary>
+        string? Falls = null, double FallsGrade = RoofFalls.DefaultGrade, int? FallsLayer = null);
+
+    /// <summary>A build-up's layer as the styles give it: its material, thickness (m), role and name.</summary>
+    static RoofLayer L(string material, double thickness, string? role, string? name = null) => new(material, thickness, role, name);
+
+    /// <summary>
+    /// Terraces and green roofs (decision 1153, the user's request of 05.12.2026): flat roofs with their whole build-up, bottom up,
+    /// and a screed laid to falls of 2 % to the edges, its thickness its least. Every value is indicative (a starting point
+    /// Lapin ships), to be checked against the project's own thermal calculation and waterproofing design.
+    /// </summary>
+    static readonly IReadOnlyList<RoofLayer> WalkableTerrace =
+    [
+        L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
+        L("Vapour barrier", 0.004, "membrane"),
+        L("EPS insulation", 0.15, "insulation", "Thermal insulation (EPS 150)"),
+        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Bitumen membrane", 0.008, "membrane", "Waterproofing, two bitumen layers"),
+        L("Screed", 0.04, "sheathing", "Protection screed"),
+        L("Ceramic tiles", 0.02, "finish", "Frost-resistant tiles on adhesive"),
+    ];
+
+    static readonly IReadOnlyList<RoofLayer> InvertedTerrace =
+    [
+        L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
+        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Bitumen membrane", 0.008, "membrane", "Waterproofing, two bitumen layers"),
+        L("XPS insulation", 0.16, "insulation", "Thermal insulation (XPS)"),
+        L("Geotextile", 0.002, "membrane", "Filter fleece"),
+        L("Gravel", 0.05, "finish", "Gravel ballast"),
+    ];
+
+    static readonly IReadOnlyList<RoofLayer> ExtensiveGreenRoof =
+    [
+        L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
+        L("Vapour barrier", 0.004, "membrane"),
+        L("EPS insulation", 0.15, "insulation", "Thermal insulation (EPS 150)"),
+        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Root-resistant bitumen membrane", 0.01, "membrane", "Root-resistant waterproofing"),
+        L("Drainage board", 0.025, "sheathing", "Protection and drainage board"),
+        L("Geotextile", 0.002, "membrane", "Filter fleece"),
+        L("Soil substrate", 0.10, "finish", "Extensive substrate"),
+        L("Sedum vegetation", 0.03, "finish", "Sedum"),
+    ];
+
+    static readonly IReadOnlyList<RoofLayer> IntensiveGreenRoof =
+    [
+        L("Reinforced concrete", 0.18, "structure", "Concrete slab"),
+        L("Vapour barrier", 0.004, "membrane"),
+        L("XPS insulation", 0.15, "insulation", "Thermal insulation (XPS)"),
+        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Root-resistant bitumen membrane", 0.01, "membrane", "Root-resistant waterproofing"),
+        L("Drainage board", 0.06, "sheathing", "Protection and drainage board"),
+        L("Geotextile", 0.002, "membrane", "Filter fleece"),
+        L("Soil substrate", 0.30, "finish", "Intensive substrate"),
+        L("Lawn and shrubs", 0.05, "finish", "Vegetation"),
+    ];
+
+    /// <summary>
+    /// The colours the styles' own layer materials are made in, the first time a roof needs them (a material the project has
+    /// keeps its own): the vegetation green, the substrate earth, the thatch straw. Null for a name not here (its name's colour).
+    /// </summary>
+    public static string? LayerColor(string material) => material.ToLowerInvariant() switch
+    {
+        "sedum vegetation" => "#7d9a4f",
+        "lawn and shrubs" => "#5f8f3e",
+        "soil substrate" => "#6b5641",
+        "drainage board" => "#3f4448",
+        "geotextile" => "#e9e6dc",
+        "gravel" => "#a29d92",
+        "screed" => "#bdb9b0",
+        "ceramic tiles" => "#b9876a",
+        "root-resistant bitumen membrane" or "bitumen membrane" or "vapour barrier" => "#3d3d3d",
+        _ => null,
+    };
 
     /// <summary>The houses' styles of Standalone (packs.ts): their roof parameters, base hip 35° / 600 mm / ceramic tile where a pack keeps the base.</summary>
     public static readonly IReadOnlyList<Style> Styles =
@@ -89,6 +169,21 @@ public static class RoofCatalog
         new("de_fachwerk", "Fachwerk", "traditional", "Germany", "gable", 50, 0.4, "Clay tile"),
         new("en_tudor", "Tudor", "traditional", "England", "gable", 50, 0.35, "Slate", GutterMaterial: "painted", GutterColor: "#2B2D30"),
         new("us_modern_farmhouse", "Modern farmhouse", "traditional", "USA", "gable", 40, 0.3, "Metal sheet", GutterMaterial: "painted", GutterColor: "#1F2124"),
+        // Ready-made flat roofs with their build-up and falls, and a thatched roof (decision 1153); values indicative.
+        new("flat_terrace_walkable", "Walkable terrace", "flat", "International", "flat", 2, 0, "Bitumen membrane", "none",
+            Layers: WalkableTerrace, Falls: RoofFalls.Edges, FallsLayer: 3,
+            Description: "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative."),
+        new("flat_terrace_inverted", "Inverted terrace", "flat", "International", "flat", 2, 0, "Bitumen membrane", "none",
+            Layers: InvertedTerrace, Falls: RoofFalls.Edges, FallsLayer: 1,
+            Description: "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative."),
+        new("flat_green_extensive", "Green roof, extensive", "flat", "International", "flat", 2, 0, "Green roof", "none",
+            Layers: ExtensiveGreenRoof, Falls: RoofFalls.Edges, FallsLayer: 3,
+            Description: "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative."),
+        new("flat_green_intensive", "Green roof, intensive", "flat", "International", "flat", 2, 0, "Green roof", "none",
+            Layers: IntensiveGreenRoof, Falls: RoofFalls.Edges, FallsLayer: 3,
+            Description: "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative."),
+        new("thatched_reed", "Thatched roof", "traditional", "Europe", "gable", 50, 0.6, "Thatch", "none", GableOverhang: 0.4,
+            Description: "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative."),
     ];
 
     public static Style? StyleOf(string? id) => Styles.FirstOrDefault(s => s.Id == id);

@@ -15146,6 +15146,38 @@ export const LT: Record<string, string> = {
   "Pick dome cells": "Rinktis kupolo ląsteles",
   "Domes": "Kupolai",
   "Dome placed: Pick cells changes a cell's fill.": "Kupolas padėtas: Rinktis ląsteles keičia ląstelės užpildą.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Nuolydžiai",
+  "Falls: grade (%)": "Nuolydžiai: nuolydis (%)",
+  "Falls: layer": "Nuolydžiai: sluoksnis",
+  "Falls: edge": "Nuolydžiai: kraštas",
+  "edges": "kraštai",
+  "Walkable terrace": "Eksploatuojama terasa",
+  "Inverted terrace": "Apverstinis stogas",
+  "Green roof, extensive": "Žaliasis stogas, ekstensyvus",
+  "Green roof, intensive": "Žaliasis stogas, intensyvus",
+  "Thatched roof": "Nendrių stogas",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Šiltas eksploatuojamas stogas: perdanga, garo izoliacija, EPS 15 cm, nuolydį formuojantis išlyginamasis sluoksnis 2 % (ne mažiau kaip 4 cm), du bituminės dangos sluoksniai, apsauginis išlyginamasis sluoksnis, šalčiui atsparios plytelės. Orientacinės vertės.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Šiltinimas virš hidroizoliacijos: perdanga, nuolydį formuojantis išlyginamasis sluoksnis 2 %, du bituminės dangos sluoksniai, XPS 16 cm, filtruojanti geotekstilė, žvyro balastas. Orientacinės vertės.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Lengvas žaliasis stogas su sedumu: perdanga, garo izoliacija, EPS 15 cm, nuolydį formuojantis išlyginamasis sluoksnis 2 %, šaknims atspari membrana, drenažinė plokštė, filtruojanti geotekstilė, 10 cm substrato. Orientacinės vertės.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Stogo sodas su veja ir krūmais: 18 cm perdanga, garo izoliacija, XPS 15 cm, nuolydį formuojantis išlyginamasis sluoksnis 2 %, šaknims atspari membrana, 6 cm drenažinė plokštė, filtruojanti geotekstilė, 30 cm substrato. Orientacinės vertės.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "30 cm storio nendrės ant grebėstų virš gegnių, 50° nuolydžiu (ne mažiau kaip 45°), kad nubėgtų lietus; be latakų, platūs karnizai nuneša vandenį toliau nuo sienų. Orientacinės vertės.",
+  "Level, no falls": "Horizontalus, be nuolydžių",
+  "To the edges": "Į kraštus",
+  "Towards the middle": "Į vidurį",
+  "To one edge": "Į vieną kraštą",
+  "Grade (%)": "Nuolydis (%)",
+  "Layer laid to falls": "Sluoksnis su nuolydžiu",
+  "auto (the screed)": "auto (išlyginamasis sluoksnis)",
+  "Low edge": "Žemasis kraštas",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Sluoksnio storis yra mažiausias; jis didėja nuo žemųjų kraštų pagal nuolydį, o viršutiniai sluoksniai jį seka.",
+  "Least thickness": "Mažiausias storis",
+  "Greatest thickness": "Didžiausias storis",
+  "Average thickness": "Vidutinis storis",
+  "Fall": "Aukščių skirtumas",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Nuolydžiams reikia paties stogo sluoksnių (Sluoksniai konfigūratoriuje): stogas klojamas horizontaliai.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Nuolydžių sluoksnis nėra vienas iš stogo sluoksnių: stogas klojamas horizontaliai.",
+  "The falls do not build over this outline: the roof is laid level.": "Nuolydžiai virš šio kontūro nesusidaro: stogas klojamas horizontaliai.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -15719,4 +15751,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `Iš linijų sukurta kabančiųjų sienų: ${m[1]}, praleista trumpesnių nei 100 mm dalių: ${m[2]}.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nėra laisvos formos kūnas.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'į kraštus' : m[2] === 'towards the middle' ? 'į vidurį' : `į kraštą ${m[3]}`} · ${m[4]} cm`],
 ];

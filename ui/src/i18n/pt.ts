@@ -9048,6 +9048,38 @@ export const PT: Record<string, string> = {
   "Pick dome cells": "Escolher células da cúpula",
   "Domes": "Cúpulas",
   "Dome placed: Pick cells changes a cell's fill.": "Cúpula colocada: Escolher células muda o preenchimento de uma célula.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Pendentes",
+  "Falls: grade (%)": "Pendentes: inclinação (%)",
+  "Falls: layer": "Pendentes: camada",
+  "Falls: edge": "Pendentes: bordo",
+  "edges": "bordos",
+  "Walkable terrace": "Terraço acessível",
+  "Inverted terrace": "Cobertura invertida",
+  "Green roof, extensive": "Cobertura verde, extensiva",
+  "Green roof, intensive": "Cobertura verde, intensiva",
+  "Thatched roof": "Cobertura de colmo",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Uma cobertura quente acessível: laje, barreira de vapor, EPS 15 cm, uma betonilha de pendentes de 2 % (no mínimo 4 cm), duas camadas betuminosas, uma betonilha de proteção, ladrilhos resistentes ao gelo. Valores indicativos.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "O isolamento sobre a impermeabilização: laje, uma betonilha de pendentes de 2 %, duas camadas betuminosas, XPS 16 cm, um geotêxtil filtrante, lastro de seixo. Valores indicativos.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Uma cobertura verde leve de sedum: laje, barreira de vapor, EPS 15 cm, uma betonilha de pendentes de 2 %, uma membrana antirraízes, uma placa drenante, um geotêxtil filtrante, 10 cm de substrato. Valores indicativos.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Um jardim na cobertura com relva e arbustos: uma laje de 18 cm, barreira de vapor, XPS 15 cm, uma betonilha de pendentes de 2 %, uma membrana antirraízes, uma placa drenante de 6 cm, um geotêxtil filtrante, 30 cm de substrato. Valores indicativos.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Colmo de caniço com 30 cm de espessura sobre ripas por cima das varas, inclinado a 50° (no mínimo 45°) para escoar a chuva; sem caleiras, os beirais largos afastam a água das paredes. Valores indicativos.",
+  "Level, no falls": "Horizontal, sem pendentes",
+  "To the edges": "Para os bordos",
+  "Towards the middle": "Para o centro",
+  "To one edge": "Para um bordo",
+  "Grade (%)": "Inclinação (%)",
+  "Layer laid to falls": "Camada de pendentes",
+  "auto (the screed)": "auto (a betonilha)",
+  "Low edge": "Bordo baixo",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "A espessura da camada é a mínima; cresce a partir dos bordos baixos segundo a inclinação, e as camadas acima acompanham-na.",
+  "Least thickness": "Espessura mínima",
+  "Greatest thickness": "Espessura máxima",
+  "Average thickness": "Espessura média",
+  "Fall": "Desnível",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "As pendentes precisam das camadas próprias da cobertura (Camadas no configurador): a cobertura fica horizontal.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "A camada das pendentes não é uma das camadas da cobertura: a cobertura fica horizontal.",
+  "The falls do not build over this outline: the roof is laid level.": "As pendentes não se formam sobre este contorno: a cobertura fica horizontal.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -9675,4 +9707,6 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} paredes-cortina criadas a partir das linhas, ${m[2]} trechos com menos de 100 mm deixados de fora.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” não é um corpo de forma livre.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'para os bordos' : m[2] === 'towards the middle' ? 'para o centro' : `para o bordo ${m[3]}`} · ${m[4]} cm`],
 ];

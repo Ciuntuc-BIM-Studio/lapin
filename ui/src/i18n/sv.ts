@@ -15178,6 +15178,38 @@ export const SV: Record<string, string> = {
   "Pick dome cells": "Välj kupolceller",
   "Domes": "Kupoler",
   "Dome placed: Pick cells changes a cell's fill.": "Kupol placerad: Välj celler ändrar en cells fyllning.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Fall",
+  "Falls: grade (%)": "Fall: lutning (%)",
+  "Falls: layer": "Fall: skikt",
+  "Falls: edge": "Fall: kant",
+  "edges": "kanter",
+  "Walkable terrace": "Gångbar terrass",
+  "Inverted terrace": "Omvänt tak",
+  "Green roof, extensive": "Grönt tak, extensivt",
+  "Green roof, intensive": "Grönt tak, intensivt",
+  "Thatched roof": "Vasstak",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Ett varmt tak att gå på: bjälklag, ångspärr, EPS 15 cm, en pågjutning i fall på 2 % (minst 4 cm), två lager asfaltpapp, ett skyddslager av betong, frostbeständiga plattor. Riktvärden.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Isoleringen ovanpå tätskiktet: bjälklag, en pågjutning i fall på 2 %, två lager asfaltpapp, XPS 16 cm, en filterduk, ballast av singel. Riktvärden.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Ett lätt grönt tak med sedum: bjälklag, ångspärr, EPS 15 cm, en pågjutning i fall på 2 %, ett rotskyddsmembran, en dräneringsskiva, en filterduk, 10 cm substrat. Riktvärden.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "En takträdgård med gräsmatta och buskar: ett 18 cm bjälklag, ångspärr, XPS 15 cm, en pågjutning i fall på 2 %, ett rotskyddsmembran, en 6 cm dräneringsskiva, en filterduk, 30 cm substrat. Riktvärden.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Vass 30 cm tjock på läkt över sparrarna, lutad 50° (minst 45°) så att regnet rinner av; inga hängrännor, det djupa taksprånget kastar vattnet bort från väggarna. Riktvärden.",
+  "Level, no falls": "Plant, utan fall",
+  "To the edges": "Mot kanterna",
+  "Towards the middle": "Mot mitten",
+  "To one edge": "Mot en kant",
+  "Grade (%)": "Lutning (%)",
+  "Layer laid to falls": "Skikt lagt i fall",
+  "auto (the screed)": "auto (pågjutningen)",
+  "Low edge": "Låg kant",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Skiktets tjocklek är dess minsta; den växer från de låga kanterna med lutningen, och skikten ovanpå följer den.",
+  "Least thickness": "Minsta tjocklek",
+  "Greatest thickness": "Största tjocklek",
+  "Average thickness": "Medeltjocklek",
+  "Fall": "Höjdskillnad",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Fall kräver takets egna skikt (Skikt i konfiguratorn): taket läggs plant.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Fallskiktet är inte ett av takets skikt: taket läggs plant.",
+  "The falls do not build over this outline: the roof is laid level.": "Fallet kan inte byggas över denna kontur: taket läggs plant.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15803,4 +15835,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} glasfasader skapade från linjerna, ${m[2]} bitar under 100 mm utelämnade.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” är inte en fri form-kropp.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mot kanterna' : m[2] === 'towards the middle' ? 'mot mitten' : `mot kant ${m[3]}`} · ${m[4]} cm`],
 ];

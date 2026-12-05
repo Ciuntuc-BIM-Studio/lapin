@@ -3152,6 +3152,34 @@ export const scenes = [
     },
   },
   {
+    // Ready-made terraces and green roofs with their falls (decision 1153): the walkable terrace picked in the configurator,
+    // its layers and the screed laid to falls in the section, applied.
+    id: 'floors-roofs-terrace',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const roof = await t.cmd('architecture.addRoof', { storeyId: storey, points: [[0, 0], [12, 0], [12, 8], [0, 8]], style: 'modern_minimalist' });
+      await select(t, roof.id);
+      await t.wait(600);
+      await t.tool('architecture.roofConfigurator');
+      const conf = t.page.locator('[aria-label="Roof configurator"]');
+      t.expect(await conf.count() > 0, 'the roof configurator opens on the roof selected');
+      await conf.locator('.roof-styles [data-style=flat_terrace_walkable]').click();
+      await conf.locator('[role=tab][data-tab=layers]').click();
+      await t.wait(1000);
+      t.expect(await conf.locator('[data-testid=roof-layers-editor] tbody tr').count() === 7, 'the terrace brings its seven layers');
+      t.expect(await conf.locator('[data-testid=roof-falls-way]').inputValue() === 'edges', 'its screed falls to the edges');
+      const summary = await conf.locator('.roof-summary').innerText();
+      t.expect(/2[.,]0 %/.test(summary), `the summary says the falls (${summary.replace(/\s+/g, ' ')})`);
+      await t.shot('roof-terrace-falls', { of: '.dialog', pad: 0 });
+      await conf.locator('.btn.primary').click();
+      await t.wait(1000);
+      const node = (await t.nodes()).find((n) => n.id === roof.id);
+      t.expect(node?.props?.style === 'flat_terrace_walkable' && node?.props?.falls === 'edges', `the roof is the walkable terrace with its falls (${node?.props?.style}, ${node?.props?.falls})`);
+    },
+  },
+  {
     // Curved edges, fillets and chamfers, and the Floor tool's shapes (forum topic 97, stage 2).
     id: 'floors-curved',
     touches: ['architecture'],

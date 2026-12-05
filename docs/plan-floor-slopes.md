@@ -252,6 +252,8 @@ Every stage ships on its own and leaves flat floors byte-for-byte as they were (
 >
 > **Q12. Flat roofs with tapered insulation** to outlets: a later stage of this plan, or of the roof plan?
 >
+> *Partly done (decision 1153, 05.12.2026):* a flat roof's falls are a rule of the roof's own (`RoofFalls.cs`: to the edges, towards the middle or to one edge, at a grade, in one of its layers), built on the roof solver's skeleton rather than this plan's `TopSurface`; outlets placed as points with falls to them (this plan's drains) are still open for roofs.
+>
 > **Q13. ArchiCAD comparison:** I could not verify whether a recent ArchiCAD has a slab with a custom top surface; worth checking before S2's interface is fixed.
 
 ## 12. Risks

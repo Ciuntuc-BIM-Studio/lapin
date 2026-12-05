@@ -9103,6 +9103,38 @@ export const LO: Record<string, string> = {
   "Pick dome cells": "ເລືອກເຊວໂດມ",
   "Domes": "ໂດມ",
   "Dome placed: Pick cells changes a cell's fill.": "ວາງໂດມແລ້ວ: ເລືອກເຊວເພື່ອປ່ຽນການຕື່ມຂອງເຊວ.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "ຄວາມລາດລະບາຍນ້ຳ",
+  "Falls: grade (%)": "ຄວາມລາດລະບາຍນ້ຳ: ຄວາມຊັນ (%)",
+  "Falls: layer": "ຄວາມລາດລະບາຍນ້ຳ: ຊັ້ນ",
+  "Falls: edge": "ຄວາມລາດລະບາຍນ້ຳ: ຂອບ",
+  "edges": "ທຸກຂອບ",
+  "Walkable terrace": "ດາດຟ້າທີ່ຍ່າງໄດ້",
+  "Inverted terrace": "ຫຼັງຄາແບບປີ້ນ",
+  "Green roof, extensive": "ຫຼັງຄາຂຽວ, ແບບເບົາ",
+  "Green roof, intensive": "ຫຼັງຄາຂຽວ, ແບບສວນ",
+  "Thatched roof": "ຫຼັງຄາມຸງກົກ",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "ຫຼັງຄາມີສນວນທີ່ຍ່າງໄດ້: ແຜ່ນພື້ນ, ແຜ່ນກັນອາຍນ້ຳ, EPS 15 cm, ຊັ້ນປູນປັບຄວາມລາດ 2 % (ບາງສຸດ 4 cm), ແຜ່ນບິທູເມນສອງຊັ້ນ, ຊັ້ນປູນປ້ອງກັນ, ກະເບື້ອງທົນຄວາມເຢັນຈັດ. ຄ່າໂດຍປະມານ.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "ສນວນຢູ່ເທິງຊັ້ນກັນຊຶມ: ແຜ່ນພື້ນ, ຊັ້ນປູນປັບຄວາມລາດ 2 %, ແຜ່ນບິທູເມນສອງຊັ້ນ, XPS 16 cm, ຜ້າກອງ, ຫີນກ້ອນນ້ອຍຖ່ວງນ້ຳໜັກ. ຄ່າໂດຍປະມານ.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "ຫຼັງຄາຂຽວນ້ຳໜັກເບົາປູກເຊດັມ: ແຜ່ນພື້ນ, ແຜ່ນກັນອາຍນ້ຳ, EPS 15 cm, ຊັ້ນປູນປັບຄວາມລາດ 2 %, ແຜ່ນກັນຮາກ, ແຜ່ນລະບາຍນ້ຳ, ຜ້າກອງ, ດິນປູກ 10 cm. ຄ່າໂດຍປະມານ.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "ສວນເທິງຫຼັງຄາມີສະໜາມຫຍ້າ ແລະ ໄມ້ພຸ່ມ: ແຜ່ນພື້ນ 18 cm, ແຜ່ນກັນອາຍນ້ຳ, XPS 15 cm, ຊັ້ນປູນປັບຄວາມລາດ 2 %, ແຜ່ນກັນຮາກ, ແຜ່ນລະບາຍນ້ຳ 6 cm, ຜ້າກອງ, ດິນປູກ 30 cm. ຄ່າໂດຍປະມານ.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "ກົກມຸງໜາ 30 cm ເທິງລະແນງເໜືອຈັນທັນ, ລາດຊັນ 50° (ຢ່າງໜ້ອຍ 45°) ເພື່ອໃຫ້ນ້ຳຝົນໄຫຼອອກ; ບໍ່ມີຮາງນ້ຳ, ຊາຍຄາທີ່ຍື່ນເລິກຈະສະບັດນ້ຳອອກຫ່າງຈາກຝາ. ຄ່າໂດຍປະມານ.",
+  "Level, no falls": "ລະດັບ, ບໍ່ມີຄວາມລາດ",
+  "To the edges": "ໄປທາງທຸກຂອບ",
+  "Towards the middle": "ໄປທາງກາງ",
+  "To one edge": "ໄປທາງຂອບດຽວ",
+  "Grade (%)": "ຄວາມຊັນ (%)",
+  "Layer laid to falls": "ຊັ້ນທີ່ປູຕາມຄວາມລາດ",
+  "auto (the screed)": "ອັດຕະໂນມັດ (ຊັ້ນປູນ)",
+  "Low edge": "ຂອບຕ່ຳ",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "ຄວາມໜາຂອງຊັ້ນແມ່ນຄ່າໜ້ອຍສຸດ; ມັນໜາຂຶ້ນຈາກຂອບຕ່ຳຕາມຄວາມຊັນ, ແລະ ຊັ້ນທີ່ຢູ່ເທິງກໍຕາມໄປ.",
+  "Least thickness": "ຄວາມໜາໜ້ອຍສຸດ",
+  "Greatest thickness": "ຄວາມໜາຫຼາຍສຸດ",
+  "Average thickness": "ຄວາມໜາສະເລ່ຍ",
+  "Fall": "ຄວາມຕ່າງລະດັບ",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "ຄວາມລາດຕ້ອງໃຊ້ຊັ້ນຂອງຫຼັງຄາເອງ (ຊັ້ນໃນຕົວຕັ້ງຄ່າ): ຫຼັງຄາຖືກວາງຕາມລະດັບ.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "ຊັ້ນຄວາມລາດບໍ່ແມ່ນໜຶ່ງໃນຊັ້ນຂອງຫຼັງຄາ: ຫຼັງຄາຖືກວາງຕາມລະດັບ.",
+  "The falls do not build over this outline: the roof is laid level.": "ຄວາມລາດສ້າງເທິງເສັ້ນຂອບນີ້ບໍ່ໄດ້: ຫຼັງຄາຖືກວາງຕາມລະດັບ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9729,4 +9761,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `ສ້າງຝາຜ້າມ່ານ ${m[1]} ອັນຈາກເສັ້ນແລ້ວ, ຂ້າມ ${m[2]} ທ່ອນທີ່ສັ້ນກວ່າ 100 mm.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ບໍ່ແມ່ນວັດຖຸຮູບຊົງອິດສະຫຼະ.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ໄປທາງທຸກຂອບ' : m[2] === 'towards the middle' ? 'ໄປທາງກາງ' : `ໄປທາງຂອບ ${m[3]}`} · ${m[4]} cm`],
 ];

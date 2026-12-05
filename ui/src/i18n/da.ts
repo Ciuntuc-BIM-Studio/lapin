@@ -9045,6 +9045,38 @@ export const DA: Record<string, string> = {
   "Pick dome cells": "Vælg kuppelceller",
   "Domes": "Kupler",
   "Dome placed: Pick cells changes a cell's fill.": "Kuppel placeret: Vælg celler ændrer en celles fyld.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Fald",
+  "Falls: grade (%)": "Fald: hældning (%)",
+  "Falls: layer": "Fald: lag",
+  "Falls: edge": "Fald: kant",
+  "edges": "kanter",
+  "Walkable terrace": "Gangbar terrasse",
+  "Inverted terrace": "Omvendt tag",
+  "Green roof, extensive": "Grønt tag, ekstensivt",
+  "Green roof, intensive": "Grønt tag, intensivt",
+  "Thatched roof": "Stråtag",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Et varmt tag at gå på: dæk, dampspærre, EPS 15 cm, et faldlag af afretning med 2 % (mindst 4 cm), to lag tagpap, et beskyttende afretningslag, frostfaste fliser. Vejledende værdier.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Isoleringen over tagdækningen: dæk, et faldlag af afretning med 2 %, to lag tagpap, XPS 16 cm, en filterdug, ballast af ral. Vejledende værdier.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Et let grønt tag med sedum: dæk, dampspærre, EPS 15 cm, et faldlag af afretning med 2 %, en rodfast membran, en drænplade, en filterdug, 10 cm vækstmedie. Vejledende værdier.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "En taghave med græsplæne og buske: et 18 cm dæk, dampspærre, XPS 15 cm, et faldlag af afretning med 2 %, en rodfast membran, en 6 cm drænplade, en filterdug, 30 cm vækstmedie. Vejledende værdier.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Tagrør 30 cm tykt på lægter over spærene, med 50° hældning (mindst 45°), så det leder regnen af; ingen tagrender, det dybe udhæng kaster vandet fri af væggene. Vejledende værdier.",
+  "Level, no falls": "Vandret, uden fald",
+  "To the edges": "Mod kanterne",
+  "Towards the middle": "Mod midten",
+  "To one edge": "Mod én kant",
+  "Grade (%)": "Hældning (%)",
+  "Layer laid to falls": "Lag lagt med fald",
+  "auto (the screed)": "auto (afretningen)",
+  "Low edge": "Lav kant",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Lagets tykkelse er dets mindste; den vokser fra de lave kanter med hældningen, og lagene ovenpå følger den.",
+  "Least thickness": "Mindste tykkelse",
+  "Greatest thickness": "Største tykkelse",
+  "Average thickness": "Gennemsnitlig tykkelse",
+  "Fall": "Højdeforskel",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Fald kræver tagets egne lag (Lag i konfiguratoren): taget lægges vandret.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Faldlaget er ikke et af tagets lag: taget lægges vandret.",
+  "The falls do not build over this outline: the roof is laid level.": "Faldet kan ikke bygges over denne kontur: taget lægges vandret.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9673,4 +9705,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} facadeglasvægge lavet ud fra linjerne, ${m[2]} stykker under 100 mm udeladt.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” er ikke en fri form-krop.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mod kanterne' : m[2] === 'towards the middle' ? 'mod midten' : `mod kant ${m[3]}`} · ${m[4]} cm`],
 ];

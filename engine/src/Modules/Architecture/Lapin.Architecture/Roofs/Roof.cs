@@ -409,14 +409,21 @@ public static class Roof
             if (r.HasLayers)
             {
                 var from = r.BaseZ;
+                // Falls (decision 1153): the falls layer laid to its grade, the layers over it riding on it; the rest level as before.
+                var falls = RoofFalls.Solve(r, diags);
+                var meshes = new Dictionary<IReadOnlyList<Vec2>, PlanMesh?>(ReferenceEqualityComparer.Instance);
                 for (var li = 0; li < r.Layers.Count; li++)
                 {
                     var layer = r.Layers[li];
                     var footprint = LayerEaveOutline(r, li) ?? eaves;
                     var matId = layer.Material.Length > 0 ? Materials.Find(m, layer.Material)?.Id ?? layer.Material : null;
                     var color = layer.Material.Length > 0 ? Materials.ColorOf(m, matId) : "#c9ced6";
-                    if (Prism.ExtrudeFootprint(footprint, from, layer.Thickness, $"layer:{li}") is { } solid)
-                        parts.Add(new GeometryPart(layer.DisplayName, color, solid, matId, $"layer:{li}"));
+                    var mesh = falls != null && li >= falls.Spec.Layer ? meshes.TryGetValue(footprint, out var known) ? known : meshes[footprint] = falls.Mesh(footprint) : null;
+                    var (z0, lj) = (from, li);
+                    var solid = mesh != null
+                        ? mesh.Body(i => z0 + falls!.Shift(lj, false, mesh.Values[i][0]), i => z0 + layer.Thickness + falls!.Shift(lj, true, mesh.Values[i][0]), $"layer:{li}")
+                        : Prism.ExtrudeFootprint(footprint, from, layer.Thickness, $"layer:{li}");
+                    if (solid != null) parts.Add(new GeometryPart(layer.DisplayName, color, solid, matId, $"layer:{li}"));
                     from += layer.Thickness;
                 }
             }
@@ -425,7 +432,7 @@ public static class Roof
                 if (Prism.ExtrudeFootprint(eaves, r.BaseZ, r.StructureDepth, "deck") is { } deck) parts.Add(DeckPart(deck));
                 if (Prism.ExtrudeFootprint(eaves, r.BaseZ + r.StructureDepth, r.Covering.Thickness, "covering") is { } slab) parts.Add(new GeometryPart("Covering", coveringColor, slab, coveringMaterial, "covering"));
             }
-            return new ElementGeometry(parts, plan, r.Outline);
+            return diags.Count > 0 ? new ElementGeometry(parts, plan, r.Outline, diags) : new ElementGeometry(parts, plan, r.Outline);
         }
         var (shape, problem) = Solve(r);
         if (shape == null) return new ElementGeometry([], plan, r.Outline, [problem ?? "The roof cannot be solved."]);
@@ -708,7 +715,13 @@ public static class Roof
             var layers = g?.Parts.Where(p => p.Key?.StartsWith("layer:") == true).Select(p => p.Solid).ToList() ?? [];
             return layers.Count == 0 ? null : Openings.Combine(layers, "covering");
         }
-        if (r.Flat) return Prism.ExtrudeFootprint(EaveOutline(r), r.BaseZ, r.Thickness, "covering");
+        if (r.Flat)
+        {
+            // With falls (decision 1153) its top is the falls' top: the whole build-up over them.
+            if (RoofFalls.Solve(r) is { } falls && falls.Mesh(EaveOutline(r)) is { } mesh)
+                return mesh.Body(_ => r.BaseZ, i => r.BaseZ + r.Thickness + mesh.Values[i][0], "covering");
+            return Prism.ExtrudeFootprint(EaveOutline(r), r.BaseZ, r.Thickness, "covering");
+        }
         var (shape, _) = Solve(r);
         if (shape == null) return null;
         var body = Band(r, shape, r.Barrel ? [] : RoofOpenings.Place(roof, shape, m, []), 0, r.Thickness, "covering");
@@ -870,21 +883,37 @@ public static class Roof
 
     static IEnumerable<QuantitySet> LayerQuantities(Resolved r, IModelView m, double gross, double net, ElementGeometry? geometry)
     {
+        // The falls layer (decision 1153): its volume as built, and its least, greatest and average thickness.
+        var falls = RoofFalls.Solve(r);
         for (var li = 0; li < r.Layers.Count; li++)
         {
             var layer = r.Layers[li];
             var matId = layer.Material.Length > 0 ? Materials.Find(m, layer.Material)?.Id ?? layer.Material : null;
             var key = $"layer:{li}";
             var built = geometry?.Parts.FirstOrDefault(p => p.Key == key) is { } part ? Measure.Volume(part.Solid) : (double?)null;
-            yield return new QuantitySet("Lapin_RoofLayerQuantities",
+            var tapered = falls != null && li == falls.Spec.Layer;
+            List<Quantity> qs =
             [
                 new("Width", layer.Thickness, "LENGTH", "Thickness"),
                 new("GrossArea", gross, "AREA", "Gross area"),
                 new("NetArea", net, "AREA", "Net area"),
-                new("GrossVolume", gross * layer.Thickness, "VOLUME", "Gross volume"),
+                new("GrossVolume", tapered && built is { } bv ? bv : gross * layer.Thickness, "VOLUME", "Gross volume"),
                 new("NetVolume", built ?? net * layer.Thickness, "VOLUME", "Net volume"),
-            ], key, layer.DisplayName, matId);
+            ];
+            if (tapered)
+            {
+                qs.Add(new("MinThickness", layer.Thickness, "LENGTH", "Least thickness"));
+                qs.Add(new("MaxThickness", layer.Thickness + falls!.Fall, "LENGTH", "Greatest thickness"));
+                if (built is { } v && gross > 1e-9) qs.Add(new("AverageThickness", v / gross, "LENGTH", "Average thickness"));
+            }
+            yield return new QuantitySet("Lapin_RoofLayerQuantities", qs, key, layer.DisplayName, matId);
         }
+        if (falls != null)
+            yield return new QuantitySet("Lapin_RoofFallsQuantities",
+            [
+                new("Slope", falls.Spec.Grade, "RATIO", "Falls"),
+                new("Fall", falls.Fall, "LENGTH", "Fall"),
+            ]);
     }
 
     /// <summary>The body between a strip of the vault's underside and the same strip moved out: 8 corners, 6 faces.</summary>
@@ -917,6 +946,21 @@ public static class Roof
         if (s.GutterColor.Length > 0) o["gutterColor"] = s.GutterColor;
         if (s.Shape == "mansard") { o["upperPitch"] = s.UpperPitch; o["mansardInset"] = s.MansardInset; }
         if (s.Shape == "barrel" && BarrelSpan(contour.ToList()) is { } span) o["rise"] = Math.Round(span * s.BarrelRise, 3);
+        // A style's own build-up (decision 1153): its layers bottom up, and the falls one of them takes.
+        if (s.Layers is { Count: > 0 } layers)
+            o["layers"] = new JsonArray([.. layers.Select(l =>
+            {
+                var lo = new JsonObject { ["material"] = l.Material, ["thickness"] = l.Thickness };
+                if (l.Role != null) lo["role"] = l.Role;
+                if (l.Name != null) lo["name"] = l.Name;
+                return (JsonNode)lo;
+            })]);
+        if (s.Falls is { } falls)
+        {
+            o[RoofFalls.Key] = falls;
+            o[RoofFalls.GradeKey] = s.FallsGrade;
+            if (s.FallsLayer is { } fl) o[RoofFalls.LayerKey] = fl;
+        }
         return o;
     }
 

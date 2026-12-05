@@ -34,6 +34,10 @@ public static class RoofPreview
             {
                 o["section"] = FlatSection(r);
                 o["summary"] = new JsonArray(Row("Roof area", $"{N(Math.Abs(Polygon2.SignedArea(Roof.EaveOutline(r))), "0.0")} m²"), LayersRow(r));
+                // The falls (decision 1153): which way and the grade, the fall; or why they are not laid.
+                if (RoofFalls.Solve(r) is { } falls)
+                    ((JsonArray)o["summary"]!).Add((JsonNode)Row("Falls", $"{RoofFalls.Describe(falls.Spec)} · {N(falls.Fall * 100, "0.#")} cm"));
+                else if (RoofFalls.Problem(r) is { } level) ((JsonArray)o["summary"]!).Add((JsonNode)Row("Falls", level));
             }
             else
                 o["summary"] = new JsonArray(Row("Covering", $"{N(Math.Abs(Polygon2.SignedArea(Roof.EaveOutline(r))), "0.0")} m²"), DeckRow(r));
@@ -102,14 +106,46 @@ public static class RoofPreview
         }
         var z = r.BaseZ;
         var baseEaves = Roof.EaveOutline(r);
+        // The falls (decision 1153), as the roof builds them: the cut's points where it crosses a crease or the outline, the falls' height there.
+        var falls = RoofFalls.Solve(r);
+        List<(Vec2 A, Vec2 B)> creases = falls == null ? [] : falls.Lines.Select(l => (l.A.Xy, l.B.Xy))
+            .Concat(falls.Eaves.Select((p, i) => (p, falls.Eaves[(i + 1) % falls.Eaves.Count]))).ToList();
+        List<double> Stations(double k0, double k1)
+        {
+            var ks = new List<double> { k0, k1 };
+            foreach (var (a, b) in creases)
+            {
+                // Where the cut line (c + n·k) meets the crease a–b.
+                var d = b - a;
+                var den = Vec2.Cross(n, d);
+                if (Math.Abs(den) < 1e-12) continue;
+                var k = Vec2.Cross(a - c, d) / den;
+                var s = Vec2.Cross(a - c, n) / den;
+                if (s >= -1e-9 && s <= 1 + 1e-9 && k > k0 && k < k1) ks.Add(k);
+            }
+            return [.. ks.Order()];
+        }
         for (var li = 0; li < r.Layers.Count; li++)
         {
             var layer = r.Layers[li];
             var poly = Roof.LayerEaveOutline(r, li) ?? baseEaves;
             foreach (var (k0, k1) in RoofParts.Crossings(poly, c, n))
-                Add($"layer:{li}", [(k0, z), (k1, z), (k1, z + layer.Thickness), (k0, z + layer.Thickness)], layer.DisplayName, layer.Material, layer.Role);
+            {
+                if (falls == null || li < falls.Spec.Layer)
+                {
+                    Add($"layer:{li}", [(k0, z), (k1, z), (k1, z + layer.Thickness), (k0, z + layer.Thickness)], layer.DisplayName, layer.Material, layer.Role);
+                    continue;
+                }
+                var ks = Stations(k0, k1);
+                var h = ks.Select(k => falls.At(c + n * k)).ToList();
+                var lj = li;
+                var bottom = ks.Select((k, i) => (k, z + falls.Shift(lj, false, h[i])));
+                var top = ks.Select((k, i) => (k, z + layer.Thickness + falls.Shift(lj, true, h[i]))).Reverse();
+                Add($"layer:{li}", [.. bottom, .. top], layer.DisplayName, layer.Material, layer.Role);
+            }
             z += layer.Thickness;
         }
+        if (falls != null) z += falls.Fall;
         foreach (var (w0, w1) in RoofParts.Crossings(r.Outline, c, n))
             foreach (var w in new[] { w0, w1 })
                 Add("wall", [(w - 0.15, r.PlateZ - 0.8), (w + 0.15, r.PlateZ - 0.8), (w + 0.15, r.PlateZ), (w - 0.15, r.PlateZ)]);

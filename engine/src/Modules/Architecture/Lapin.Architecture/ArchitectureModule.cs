@@ -915,6 +915,11 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // Without framing (flat, barrel, none): the deck under the covering, a part of its own (decision 329).
             new(RoofCoverings.DeckKey, "Deck material", "material", ShowIf: Unframed),
             new("deckThickness", "Deck thickness", "length", Min: 0.01, Max: 1, ShowIf: Unframed),
+            // A flat roof's falls (decision 1153): which way, the grade; the layer and the edge are chosen in the configurator's Layers.
+            new(RoofFalls.Key, "Falls", "choice", Choices: RoofFalls.Ways, ShowIf: FieldDescriptor.When("shape", "flat")),
+            new(RoofFalls.GradeKey, "Falls: grade (%)", "number", Min: 0.5, Max: 10, ShowIf: FieldDescriptor.When("shape", "flat")),
+            new(RoofFalls.LayerKey, "Falls: layer", "number", Min: 0, Max: 99, ShowIf: FieldDescriptor.When(RoofFalls.LayerKey, "\u0001never")),
+            new(RoofFalls.EdgeKey, "Falls: edge", "number", Min: 0, Max: 999, ShowIf: FieldDescriptor.When(RoofFalls.EdgeKey, "\u0001never")),
             new("cutPriority", "Cut priority", "number", Min: 0, Max: 100),
             new("rafterSection", "Rafters and chords (cm, or mm)", "choice", Choices: Roof.RafterSections, ShowIf: Framed),
             new("rafterSpacing", "Rafter spacing", "length", Min: 0.3, Max: 2, ShowIf: Framed),
@@ -961,6 +966,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Cutter(IfcClass.Roof, 55, RoofCuts.Envelope);
         r.Quantities(IfcClass.Roof, (roof, geometry, model) => Roof.Quantities(roof, geometry, model));
         Drainage.Register(r);
+        // A flat roof of its own layers writes them as an IFC layer set (decision 1153).
+        r.Service<IIfcLayerSets>(new RoofLayerSets());
         // A railing of its own along a line in plan (decision 238), in the stair railings' designs.
         Stairs.Railings.Register(r);
         // Balconies (a tester's report, #96): styles, the configurator, loggias cut into their wall.
@@ -1806,6 +1813,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var style = RoofCatalog.StyleOf(sid) ?? throw new CommandException($"There is no roof style „{sid}”.");
             attrs.Remove("edges");
             attrs.Remove("layers");
+            // The falls go with the layers; a style with its own brings them back below (decision 1153).
+            foreach (var k in RoofFalls.Fields) attrs.Remove(k);
+            // A style that brings its own layers brings them whole: the old layers' extents go with the old layers.
+            if (style.Layers is { Count: > 0 }) attrs.Remove(LayerExtents.Key);
             string[] own = style.Structure != null ? ["eaveOffset", "rafterTail", "rafterSeat"] : ["structure", "rafterSection", "rafterSpacing", "purlins", "purlinSection", "ridgeSection", "plateSection", "collarSection", "eaveOffset", "webSection", "timberGrade", "rafterTail", "rafterSeat"];
             // The covering's material follows the covering below (one chosen by the user stays).
             foreach (var (k, v) in Roof.Attrs(style, Roof.Contour(roof))) if (k != RoofCoverings.Key && (!own.Contains(k) || attrs[k] == null)) attrs[k] = v?.DeepClone();

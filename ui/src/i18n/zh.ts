@@ -9042,6 +9042,38 @@ export const ZH: Record<string, string> = {
   "Pick dome cells": "选择穹顶单元",
   "Domes": "穹顶",
   "Dome placed: Pick cells changes a cell's fill.": "穹顶已放置：选择单元可更改单元的填充。",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "排水坡",
+  "Falls: grade (%)": "排水坡：坡度 (%)",
+  "Falls: layer": "排水坡：找坡层",
+  "Falls: edge": "排水坡：坡向边",
+  "edges": "各边",
+  "Walkable terrace": "上人屋面",
+  "Inverted terrace": "倒置式屋面",
+  "Green roof, extensive": "种植屋面，简单式",
+  "Green roof, intensive": "种植屋面，花园式",
+  "Thatched roof": "芦苇屋顶",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "可上人的保温屋面：楼板、隔汽层、EPS 15 cm、2 % 找坡砂浆层（最薄处 4 cm）、两道沥青卷材、保护层砂浆、防冻地砖。数值仅供参考。",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "保温层在防水层之上：楼板、2 % 找坡砂浆层、两道沥青卷材、XPS 16 cm、过滤土工布、卵石压重层。数值仅供参考。",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "轻型景天（sedum）种植屋面：楼板、隔汽层、EPS 15 cm、2 % 找坡砂浆层、耐根穿刺防水层、排水板、过滤土工布、10 cm 种植基质。数值仅供参考。",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "草坪与灌木的屋顶花园：18 cm 楼板、隔汽层、XPS 15 cm、2 % 找坡砂浆层、耐根穿刺防水层、6 cm 排水板、过滤土工布、30 cm 种植基质。数值仅供参考。",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "30 cm 厚芦苇铺于椽子上方的挂瓦条上，坡度 50°（最小 45°）以便排雨；不设天沟，深挑檐将雨水抛离墙面。数值仅供参考。",
+  "Level, no falls": "水平，无排水坡",
+  "To the edges": "坡向各边",
+  "Towards the middle": "坡向中间",
+  "To one edge": "坡向一边",
+  "Grade (%)": "坡度 (%)",
+  "Layer laid to falls": "找坡层",
+  "auto (the screed)": "自动（找坡砂浆层）",
+  "Low edge": "低边",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "该层厚度为其最小厚度；自低边按坡度增厚，其上各层随之起伏。",
+  "Least thickness": "最小厚度",
+  "Greatest thickness": "最大厚度",
+  "Average thickness": "平均厚度",
+  "Fall": "坡高差",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "排水坡需要屋面自身的构造层（配置器中的“层”）：屋面按水平铺设。",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "找坡层不是屋面的构造层之一：屋面按水平铺设。",
+  "The falls do not build over this outline: the roof is laid level.": "此轮廓上无法形成排水坡：屋面按水平铺设。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -9667,4 +9699,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `已由线生成 ${m[1]} 面幕墙，跳过 ${m[2]} 段短于 100 mm 的线段。`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” 不是自由形态的形体。`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? '坡向各边' : m[2] === 'towards the middle' ? '坡向中间' : `坡向第 ${m[3]} 边`} · ${m[4]} cm`],
 ];

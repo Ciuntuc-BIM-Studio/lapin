@@ -9008,6 +9008,38 @@ export const DE: Record<string, string> = {
   "Pick dome cells": "Kuppelzellen wählen",
   "Domes": "Kuppeln",
   "Dome placed: Pick cells changes a cell's fill.": "Kuppel platziert: Zellen wählen ändert die Füllung einer Zelle.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Gefälle",
+  "Falls: grade (%)": "Gefälle: Neigung (%)",
+  "Falls: layer": "Gefälle: Schicht",
+  "Falls: edge": "Gefälle: Rand",
+  "edges": "Ränder",
+  "Walkable terrace": "Begehbare Terrasse",
+  "Inverted terrace": "Umkehrdach",
+  "Green roof, extensive": "Gründach, extensiv",
+  "Green roof, intensive": "Gründach, intensiv",
+  "Thatched roof": "Reetdach",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Ein begehbares Warmdach: Decke, Dampfsperre, EPS 15 cm, ein Gefälleestrich mit 2 % (mindestens 4 cm), zwei Bitumenbahnen, ein Schutzestrich, frostbeständige Fliesen. Richtwerte.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Die Dämmung über der Abdichtung: Decke, ein Gefälleestrich mit 2 %, zwei Bitumenbahnen, XPS 16 cm, ein Filtervlies, Kiesauflast. Richtwerte.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Ein leichtes Gründach mit Sedum: Decke, Dampfsperre, EPS 15 cm, ein Gefälleestrich mit 2 %, eine wurzelfeste Bahn, eine Drainageplatte, ein Filtervlies, 10 cm Substrat. Richtwerte.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Ein Dachgarten mit Rasen und Sträuchern: eine 18-cm-Decke, Dampfsperre, XPS 15 cm, ein Gefälleestrich mit 2 %, eine wurzelfeste Bahn, eine 6-cm-Drainageplatte, ein Filtervlies, 30 cm Substrat. Richtwerte.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Reet, 30 cm dick, auf Latten über den Sparren, mit 50° Neigung (mindestens 45°), damit der Regen abläuft; keine Rinnen, der weite Dachüberstand hält das Wasser von den Wänden fern. Richtwerte.",
+  "Level, no falls": "Eben, ohne Gefälle",
+  "To the edges": "Zu den Rändern",
+  "Towards the middle": "Zur Mitte",
+  "To one edge": "Zu einem Rand",
+  "Grade (%)": "Neigung (%)",
+  "Layer laid to falls": "Gefälleschicht",
+  "auto (the screed)": "auto (der Estrich)",
+  "Low edge": "Tiefer Rand",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Die Dicke der Schicht ist ihre geringste; sie wächst von den tiefen Rändern mit der Neigung, und die Schichten darüber folgen ihr.",
+  "Least thickness": "Geringste Dicke",
+  "Greatest thickness": "Größte Dicke",
+  "Average thickness": "Mittlere Dicke",
+  "Fall": "Höhenunterschied",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Gefälle braucht die eigenen Schichten des Dachs (Schichten im Konfigurator): das Dach wird eben verlegt.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Die Gefälleschicht ist keine Schicht des Dachs: das Dach wird eben verlegt.",
+  "The falls do not build over this outline: the roof is laid level.": "Das Gefälle lässt sich über diesem Umriss nicht bilden: das Dach wird eben verlegt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9636,4 +9668,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} Vorhangfassaden aus den Linien erstellt, ${m[2]} Stücke unter 100 mm ausgelassen.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ist kein Freiform-Körper.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'zu den Rändern' : m[2] === 'towards the middle' ? 'zur Mitte' : `zu Rand ${m[3]}`} · ${m[4]} cm`],
 ];

@@ -67,6 +67,11 @@ export const ROOF_TEMPLATE_FIELDS = [
   'plateExtend',
   'plateToVerge',
   'plateTop',
+  // A flat roof's falls, with its layers (decision 1153); a template saved before has none.
+  'falls',
+  'fallsGrade',
+  'fallsLayer',
+  'fallsEdge',
 ] as const;
 
 /** The fields a template saved before version 2 did not keep: applying such a template leaves them as the roof has them. */

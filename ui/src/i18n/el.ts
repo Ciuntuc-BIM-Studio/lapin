@@ -15169,6 +15169,38 @@ export const EL: Record<string, string> = {
   "Pick dome cells": "Επιλογή κελιών θόλου",
   "Domes": "Θόλοι",
   "Dome placed: Pick cells changes a cell's fill.": "Ο θόλος τοποθετήθηκε: η Επιλογή κελιών αλλάζει την πλήρωση ενός κελιού.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "Κλίσεις",
+  "Falls: grade (%)": "Κλίσεις: κλίση (%)",
+  "Falls: layer": "Κλίσεις: στρώση",
+  "Falls: edge": "Κλίσεις: άκρο",
+  "edges": "άκρα",
+  "Walkable terrace": "Βατό δώμα",
+  "Inverted terrace": "Ανεστραμμένο δώμα",
+  "Green roof, extensive": "Φυτεμένο δώμα, εκτατικό",
+  "Green roof, intensive": "Φυτεμένο δώμα, εντατικό",
+  "Thatched roof": "Στέγη από καλάμι",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "Ένα θερμό βατό δώμα: πλάκα, φράγμα υδρατμών, EPS 15 cm, ένα κονίαμα ρύσεων 2 % (τουλάχιστον 4 cm), δύο ασφαλτικές στρώσεις, ένα προστατευτικό κονίαμα, πλακίδια ανθεκτικά στον παγετό. Ενδεικτικές τιμές.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "Η θερμομόνωση πάνω από τη στεγάνωση: πλάκα, ένα κονίαμα ρύσεων 2 %, δύο ασφαλτικές στρώσεις, XPS 16 cm, ένα φίλτρο γεωυφάσματος, έρμα από χαλίκι. Ενδεικτικές τιμές.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "Ένα ελαφρύ φυτεμένο δώμα με sedum: πλάκα, φράγμα υδρατμών, EPS 15 cm, ένα κονίαμα ρύσεων 2 %, μια αντιριζική μεμβράνη, μια πλάκα αποστράγγισης, ένα φίλτρο γεωυφάσματος, 10 cm υποστρώματος. Ενδεικτικές τιμές.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "Ένας κήπος στο δώμα με γκαζόν και θάμνους: πλάκα 18 cm, φράγμα υδρατμών, XPS 15 cm, ένα κονίαμα ρύσεων 2 %, μια αντιριζική μεμβράνη, μια πλάκα αποστράγγισης 6 cm, ένα φίλτρο γεωυφάσματος, 30 cm υποστρώματος. Ενδεικτικές τιμές.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "Καλάμι πάχους 30 cm σε τεγίδες πάνω από τους ασπαρίους, με κλίση 50° (τουλάχιστον 45°) ώστε να απορρέει η βροχή· χωρίς υδρορροές, οι βαθιές προεξοχές απομακρύνουν το νερό από τους τοίχους. Ενδεικτικές τιμές.",
+  "Level, no falls": "Οριζόντιο, χωρίς κλίσεις",
+  "To the edges": "Προς τα άκρα",
+  "Towards the middle": "Προς το κέντρο",
+  "To one edge": "Προς ένα άκρο",
+  "Grade (%)": "Κλίση (%)",
+  "Layer laid to falls": "Στρώση ρύσεων",
+  "auto (the screed)": "αυτόματα (το κονίαμα)",
+  "Low edge": "Χαμηλό άκρο",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "Το πάχος της στρώσης είναι το ελάχιστο· αυξάνεται από τα χαμηλά άκρα με την κλίση, και οι στρώσεις από πάνω την ακολουθούν.",
+  "Least thickness": "Ελάχιστο πάχος",
+  "Greatest thickness": "Μέγιστο πάχος",
+  "Average thickness": "Μέσο πάχος",
+  "Fall": "Υψομετρική διαφορά",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "Οι κλίσεις χρειάζονται τις δικές στρώσεις της στέγης (Στρώσεις στον διαμορφωτή): η στέγη τοποθετείται οριζόντια.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "Η στρώση των κλίσεων δεν είναι μία από τις στρώσεις της στέγης: η στέγη τοποθετείται οριζόντια.",
+  "The falls do not build over this outline: the roof is laid level.": "Οι κλίσεις δεν σχηματίζονται πάνω σε αυτό το περίγραμμα: η στέγη τοποθετείται οριζόντια.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -15762,4 +15794,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `${m[1]} υαλοπετάσματα δημιουργήθηκαν από τις γραμμές, ${m[2]} τμήματα κάτω από 100 mm παραλείφθηκαν.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” δεν είναι σώμα ελεύθερης μορφής.`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'προς τα άκρα' : m[2] === 'towards the middle' ? 'προς το κέντρο' : `προς το άκρο ${m[3]}`} · ${m[4]} cm`],
 ];

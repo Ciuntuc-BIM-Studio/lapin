@@ -10,7 +10,7 @@ namespace Lapin.Architecture.Roofs;
 /// <summary>
 /// A roof plan's slope arrows (forum topic 367, decision 1100; docs/plan-roof-drawings.md, stage 1): in a plan that looks down on
 /// a roof (its body drawn seen from above, <see cref="PlanRoofs"/>), an arrow down each roof plane with its pitch in degrees, and
-/// along each gutter that falls an arrow towards its downpipe with its fall. Drawn as the floors' fall arrows are
+/// along each gutter that falls an arrow towards its downpipe with its fall; on a flat roof with falls, an arrow down each of their planes with the grade (decision 1153). Drawn as the floors' fall arrows are
 /// (<see cref="FloorSlopes.SlopeArrow"/>), at 1:<see cref="Scale"/> and larger; picked with the roof.
 /// </summary>
 public static class RoofPlanMarks
@@ -28,7 +28,16 @@ public static class RoofPlanMarks
         foreach (var roof in c.Model.OfClass(IfcClass.Roof))
         {
             if (!drawn.Contains(roof.Id) || StoredBodies.Has(roof) || c.Geometry(roof.Id) is not { } g || !PlanRoofs.SeenFromAbove(g, down.Cut, down.Bottom)) continue;
-            if (Roof.Resolve(roof, c.Model) is not { } r || r.Flat) continue;
+            if (Roof.Resolve(roof, c.Model) is not { } r) continue;
+            if (r.Flat)
+            {
+                // A flat roof's falls (decision 1153): an arrow down each of their planes with the grade.
+                if (RoofFalls.Solve(r) is not { } falls) continue;
+                var fm = new ViewMark(roof.Id);
+                FallsArrows(fm, falls, c, text);
+                if (fm.Lines.Count > 0) yield return fm;
+                continue;
+            }
             RoofShape? shape;
             try { shape = Roof.Solve(r).Shape; } catch (Exception) { continue; }
             if (shape == null) continue;
@@ -60,6 +69,23 @@ public static class RoofPlanMarks
             var deg = Math.Atan(grade) * 180 / Math.PI;
             var (a, b) = (c.Map(mid - down * (len * 0.5)), c.Map(mid + down * (len * 0.5)));
             FloorSlopes.SlopeArrow(mk, a, b, mm, PitchText(deg), text.Height, text.Font);
+        }
+    }
+
+    /// <summary>An arrow down each plane of a flat roof's falls, at its middle, the grade beside it (2 %); planes too small on paper go without.</summary>
+    static void FallsArrows(ViewMark mk, RoofFalls.Surface falls, ViewContext c, TextStyle text)
+    {
+        var mm = c.Mm;
+        var len = 7.0 * mm;
+        var label = RoofFalls.GradeText(falls.Spec.Grade);
+        foreach (var plane in falls.Planes)
+        {
+            var plan = plane.Points.Select(q => q.Xy).ToList();
+            if (plan.Count < 3 || Math.Abs(Polygon2.SignedArea(plan)) < (12 * mm) * (12 * mm)) continue;
+            if (Gradient(plane.Points) is not var (gx, gy) || Math.Sqrt(gx * gx + gy * gy) is var g && g < 1e-6) continue;
+            var down = new Vec2(-gx, -gy) * (1 / g);
+            var mid = Polygon2.Centroid(plan);
+            FloorSlopes.SlopeArrow(mk, c.Map(mid - down * (len * 0.5)), c.Map(mid + down * (len * 0.5)), mm, label, text.Height, text.Font);
         }
     }
 

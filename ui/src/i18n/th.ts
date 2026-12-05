@@ -15178,6 +15178,38 @@ export const TH: Record<string, string> = {
   "Pick dome cells": "เลือกเซลล์โดม",
   "Domes": "โดม",
   "Dome placed: Pick cells changes a cell's fill.": "วางโดมแล้ว: เลือกเซลล์เพื่อเปลี่ยนการเติมของเซลล์.",
+  // Ready-made terraces, green roofs and a thatched roof; flat roofs' falls (decision 1153).
+  "Falls": "ความลาดระบายน้ำ",
+  "Falls: grade (%)": "ความลาดระบายน้ำ: ความชัน (%)",
+  "Falls: layer": "ความลาดระบายน้ำ: ชั้น",
+  "Falls: edge": "ความลาดระบายน้ำ: ขอบ",
+  "edges": "ทุกขอบ",
+  "Walkable terrace": "ดาดฟ้าที่เดินได้",
+  "Inverted terrace": "หลังคากลับด้าน",
+  "Green roof, extensive": "หลังคาเขียว แบบปลูกพืชคลุมดิน",
+  "Green roof, intensive": "หลังคาเขียว แบบสวนบนหลังคา",
+  "Thatched roof": "หลังคามุงกก",
+  "A warm roof to walk on: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 % (4 cm at its least), two bitumen layers, a protection screed, frost-resistant tiles. Values indicative.": "หลังคามีฉนวนที่เดินได้: แผ่นพื้น, แผ่นกันไอน้ำ, EPS 15 cm, ชั้นปูนทรายปรับความลาด 2 % (บางสุด 4 cm), แผ่นบิทูเมนสองชั้น, ชั้นปูนทรายป้องกัน, กระเบื้องทนการเยือกแข็ง. ค่าโดยประมาณ.",
+  "The insulation over the waterproofing: slab, a screed to falls of 2 %, two bitumen layers, XPS 16 cm, a filter fleece, gravel ballast. Values indicative.": "ฉนวนอยู่เหนือชั้นกันซึม: แผ่นพื้น, ชั้นปูนทรายปรับความลาด 2 %, แผ่นบิทูเมนสองชั้น, XPS 16 cm, ผ้าใยสังเคราะห์กรอง, หินกรวดถ่วงน้ำหนัก. ค่าโดยประมาณ.",
+  "A light green roof of sedum: slab, vapour barrier, EPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a drainage board, a filter fleece, 10 cm of substrate. Values indicative.": "หลังคาเขียวน้ำหนักเบาปลูกเซดัม: แผ่นพื้น, แผ่นกันไอน้ำ, EPS 15 cm, ชั้นปูนทรายปรับความลาด 2 %, แผ่นกันรากชอนไช, แผ่นระบายน้ำ, ผ้าใยสังเคราะห์กรอง, วัสดุปลูก 10 cm. ค่าโดยประมาณ.",
+  "A roof garden of lawn and shrubs: an 18 cm slab, vapour barrier, XPS 15 cm, a screed to falls of 2 %, a root-resistant membrane, a 6 cm drainage board, a filter fleece, 30 cm of substrate. Values indicative.": "สวนบนหลังคาที่มีสนามหญ้าและไม้พุ่ม: แผ่นพื้น 18 cm, แผ่นกันไอน้ำ, XPS 15 cm, ชั้นปูนทรายปรับความลาด 2 %, แผ่นกันรากชอนไช, แผ่นระบายน้ำ 6 cm, ผ้าใยสังเคราะห์กรอง, วัสดุปลูก 30 cm. ค่าโดยประมาณ.",
+  "Reed thatch 30 cm thick on battens over the rafters, pitched at 50° (45° at the least) so it sheds the rain; no gutters, the deep eaves throw the water clear of the walls. Values indicative.": "กกมุงหนา 30 cm บนระแนงเหนือจันทัน ลาดชัน 50° (อย่างน้อย 45°) เพื่อให้น้ำฝนไหลออก; ไม่มีรางน้ำ ชายคาที่ยื่นลึกจะสลัดน้ำออกห่างจากผนัง. ค่าโดยประมาณ.",
+  "Level, no falls": "ระดับ ไม่มีความลาด",
+  "To the edges": "ไปทางทุกขอบ",
+  "Towards the middle": "ไปทางกึ่งกลาง",
+  "To one edge": "ไปทางขอบเดียว",
+  "Grade (%)": "ความชัน (%)",
+  "Layer laid to falls": "ชั้นที่ปูตามความลาด",
+  "auto (the screed)": "อัตโนมัติ (ชั้นปูนทราย)",
+  "Low edge": "ขอบต่ำ",
+  "The layer's thickness is its least; it grows from the low edges at the grade, and the layers over it follow.": "ความหนาของชั้นคือค่าต่ำสุด; จะหนาขึ้นจากขอบต่ำตามความชัน และชั้นที่อยู่ด้านบนจะตามไป.",
+  "Least thickness": "ความหนาต่ำสุด",
+  "Greatest thickness": "ความหนาสูงสุด",
+  "Average thickness": "ความหนาเฉลี่ย",
+  "Fall": "ระยะต่างระดับ",
+  "Falls need the roof's own layers (Layers in the configurator): the roof is laid level.": "ความลาดระบายน้ำต้องใช้ชั้นของหลังคาเอง (ชั้นในตัวกำหนดค่า): หลังคาจึงวางในแนวระดับ.",
+  "The falls' layer is not one of the roof's layers: the roof is laid level.": "ชั้นความลาดไม่ใช่หนึ่งในชั้นของหลังคา: หลังคาจึงวางในแนวระดับ.",
+  "The falls do not build over this outline: the roof is laid level.": "ความลาดสร้างบนเส้นขอบนี้ไม่ได้: หลังคาจึงวางในแนวระดับ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15803,4 +15835,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) curtain walls made from the lines, (\d+) pieces under 100 mm left out\.$/, (m) => `สร้างผนังม่าน ${m[1]} แผงจากเส้นแล้ว ข้าม ${m[2]} ช่วงที่สั้นกว่า 100 mm.`],
   // A part's cage on a body that is not free-form (decision 1104).
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ไม่ใช่วัตถุรูปทรงอิสระ`],
+  // A flat roof's falls in the roof configurator's summary (decision 1153).
+  [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ไปทางทุกขอบ' : m[2] === 'towards the middle' ? 'ไปทางกึ่งกลาง' : `ไปทางขอบ ${m[3]}`} · ${m[4]} cm`],
 ];
