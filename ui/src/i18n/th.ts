@@ -15551,6 +15551,20 @@ export const TH: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "ด้านมือเปิด ด้าน และชนิด: เลือกหน้าต่าง หน้าต่างที่เล็กกว่าช่องจะมีคานขวางเหนือและใต้หน้าต่างและเสาเอ็นข้างหน้าต่าง ใส่กระจกด้วยแผงของช่อง.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "ช่องของผนังม่านกระจก: ย้ายประตูหรือหน้าต่าง หรือกำหนดชนิดแผงให้ช่องรอบ ๆ",
   "None (fittings not modelled)": "ไม่มี (ไม่ได้จำลองอุปกรณ์ยึด)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "รวมรูปทรง",
+  "Subtract shapes": "ลบรูปทรง",
+  "Intersect shapes": "ส่วนตัดของรูปทรง",
+  "Merge shapes": "ผสานรูปทรง",
+  "Pick the shape to cut": "เลือกรูปทรงที่จะตัด",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "เลือกรูปทรงที่ใช้ตัด (เลือกแล้ว {0}) กด Enter เพื่อลบ",
+  "Added into one shape.": "รวมเป็นรูปทรงเดียวแล้ว.",
+  "Subtracted.": "ลบแล้ว.",
+  "The common part drawn.": "วาดส่วนที่ร่วมกันแล้ว.",
+  "Merged into one shape.": "ผสานเป็นรูปทรงเดียวแล้ว.",
+  "{0} shapes made.": "สร้างรูปทรงแล้ว {0} รูป.",
+  "Select two shapes or more.": "เลือกรูปทรงสองรูปขึ้นไป.",
+  "Select the shapes to merge.": "เลือกรูปทรงที่จะผสาน.",
 };
 
 /** Phrases with a number or a name in them. */

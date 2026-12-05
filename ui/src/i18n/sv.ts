@@ -15551,6 +15551,20 @@ export const SV: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Slagriktning, sida och typ: markera fönstret. Ett fönster som är mindre än sin ruta får en tvärpost över och under sig och en pinnstolpe bredvid, glasade med rutans panel.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Glasfasadens rutor: flytta dörren eller fönstret, eller ge rutorna runt omkring en paneltyp",
   "None (fittings not modelled)": "Ingen (beslag ej modellerade)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Addera former",
+  "Subtract shapes": "Subtrahera former",
+  "Intersect shapes": "Skär former",
+  "Merge shapes": "Slå ihop former",
+  "Pick the shape to cut": "Välj formen som ska skäras",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Välj formerna som skär den ({0} valda), Enter för att subtrahera",
+  "Added into one shape.": "Adderade till en form.",
+  "Subtracted.": "Subtraherade.",
+  "The common part drawn.": "Den gemensamma delen ritad.",
+  "Merged into one shape.": "Sammanslagna till en form.",
+  "{0} shapes made.": "{0} former skapade.",
+  "Select two shapes or more.": "Välj två eller fler former.",
+  "Select the shapes to merge.": "Välj formerna som ska slås ihop.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -9384,6 +9384,20 @@ export const IT: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mano, lato e tipo: seleziona la finestra. Una finestra più piccola della sua cella ha un traverso sopra e sotto e un montante accanto, vetrati con il pannello della cella.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Le celle della facciata continua: sposta la porta o la finestra, o dai alle celle intorno un tipo di pannello",
   "None (fittings not modelled)": "Nessuno (accessori non modellati)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Somma forme",
+  "Subtract shapes": "Sottrai forme",
+  "Intersect shapes": "Interseca forme",
+  "Merge shapes": "Unisci forme",
+  "Pick the shape to cut": "Scegli la forma da tagliare",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Seleziona le forme con cui tagliarla ({0} selezionate), Invio per sottrarre",
+  "Added into one shape.": "Sommate in una sola forma.",
+  "Subtracted.": "Sottratte.",
+  "The common part drawn.": "Parte comune disegnata.",
+  "Merged into one shape.": "Unite in una sola forma.",
+  "{0} shapes made.": "{0} forme create.",
+  "Select two shapes or more.": "Seleziona due o più forme.",
+  "Select the shapes to merge.": "Seleziona le forme da unire.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

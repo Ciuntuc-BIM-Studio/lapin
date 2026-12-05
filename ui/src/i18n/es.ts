@@ -9423,6 +9423,20 @@ export const ES: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mano, lado y tipo: selecciona la ventana. Una ventana más pequeña que su celda lleva un travesaño encima y debajo y un montante al lado, acristalados con el panel de la celda.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Las celdas del muro cortina: mueve la puerta o la ventana, o da a las celdas de alrededor un tipo de panel",
   "None (fittings not modelled)": "Ninguna (herrajes no modelados)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Sumar formas",
+  "Subtract shapes": "Restar formas",
+  "Intersect shapes": "Intersecar formas",
+  "Merge shapes": "Fusionar formas",
+  "Pick the shape to cut": "Elige la forma que se va a cortar",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Selecciona las formas con las que cortarla ({0} seleccionadas), Intro para restar",
+  "Added into one shape.": "Sumadas en una sola forma.",
+  "Subtracted.": "Restadas.",
+  "The common part drawn.": "Parte común dibujada.",
+  "Merged into one shape.": "Fusionadas en una sola forma.",
+  "{0} shapes made.": "{0} formas creadas.",
+  "Select two shapes or more.": "Selecciona dos formas o más.",
+  "Select the shapes to merge.": "Selecciona las formas que fusionar.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

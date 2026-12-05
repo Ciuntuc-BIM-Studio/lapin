@@ -15519,6 +15519,20 @@ export const LT: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Atidarymo kryptis, pusė ir tipas: pasirinkite langą. Už langelį mažesnis langas gauna skersinį virš ir po juo ir statramstį šalia, įstiklintus langelio plokšte.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Fasadinės sienos langeliai: perkelkite duris ar langą arba suteikite aplinkiniams langeliams plokštės tipą",
   "None (fittings not modelled)": "Jokio (furnitūra nemodeliuojama)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Sudėti figūras",
+  "Subtract shapes": "Atimti figūras",
+  "Intersect shapes": "Kirsti figūras",
+  "Merge shapes": "Sulieti figūras",
+  "Pick the shape to cut": "Pasirinkite figūrą, kurią reikia iškirpti",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Pasirinkite figūras, kuriomis ją iškirpti (pasirinkta: {0}), Enter – atimti",
+  "Added into one shape.": "Sudėta į vieną figūrą.",
+  "Subtracted.": "Atimta.",
+  "The common part drawn.": "Nubraižyta bendra dalis.",
+  "Merged into one shape.": "Sulieta į vieną figūrą.",
+  "{0} shapes made.": "Sukurta figūrų: {0}.",
+  "Select two shapes or more.": "Pasirinkite dvi ar daugiau figūrų.",
+  "Select the shapes to merge.": "Pasirinkite figūras suliejimui.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -10,7 +10,7 @@ import { copyable } from '../modules/core/CopyToStoreysDialog';
 import { drawableElement } from '../modules/core/shopDrawing';
 import { editSelectedGroup, groupSelection, removeFromGroup, ungroupSelection } from '../modules/core/groupTools';
 import { GROUP, groupOf, membersOf } from '../platform/groups';
-import { allTools, typeEditorOf } from '../platform/modules';
+import { allTools, similarFor, typeEditorOf } from '../platform/modules';
 import { openTypeDialog } from './typeToEdit';
 import { hasModule } from '../platform/brand';
 import { typeOf } from '../engine/model';
@@ -24,6 +24,7 @@ import type { NodeDto, RelationDto } from '../engine/protocol';
 import { bindingText } from '../app/commands';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
+import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -73,6 +74,18 @@ export function selectSimilarHere(): void {
   const b = similarBasis();
   if (!b) { notify('Select an element first: Select similar takes the others of its class and type.'); return; }
   chooseAll(similarIds(b.model, b.ids, defaultKeys(b.model, b.ids), inFrontView));
+}
+
+/**
+ * Create similar (CS) on what was right-clicked (in-app report #235, decision 1196): the tool that makes it, set up like it, for a
+ * wall, a door, a drafted polyline, spline, line, circle, hatch, a text… whatever a module has a Create similar for.
+ */
+export function createSimilarItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  if (selected.length !== 1) return [];
+  const node = useSession.getState().nodes.get(selected[0]);
+  const run = node ? similarFor(node) : null;
+  return run ? [{ label: 'Create similar', shortcut: 'CS', onSelect: run }] : [];
 }
 
 /** Select similar (the same class and type) in this view or in the whole project, and "Select all with the same…" a thing the selection is told by (forum topic 73); its class alone among them (forum topic 250). */
@@ -204,7 +217,7 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...explodeRoofItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /** The 3D view's temporary Hide and Isolate (HH, HI) for the selection, and Show all (HR) while something is hidden. */

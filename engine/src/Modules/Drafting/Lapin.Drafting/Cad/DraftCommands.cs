@@ -30,6 +30,84 @@ public static class DraftCommands
     static Shape ShapeArg(JsonNode? n) => Shape.From(n) ?? throw new CommandException("A shape is a line {a, b}, a polyline {pts, closed}, a circle {c, r} or an arc {c, r, start, end}.");
 
     /// <summary>
+    /// Add, Subtract, Intersect or Merge drafted shapes (in-app report #234, decision 1194; <see cref="DraftBooleans"/>), fill or none:
+    /// {ids (in order: Subtract cuts the first by the others), keep?} → {ids, removed}. The result takes the first shape's layer, pen,
+    /// line type, colour and fill (each still its own to change), and stays a polyline to edit (arc sides kept as arcs; a hole joined
+    /// by a hidden cut), or the shape untouched when one is. As Vectorworks's: Add and Merge replace the shapes (the first keeps its
+    /// entity), Subtract replaces the first and keeps the ones it was cut by, Intersect adds the common part and keeps them all;
+    /// <c>keep</c> (true or false) says otherwise. Every shape on one view; one undo step.
+    /// </summary>
+    static JsonObject Combine(ICommandContext ctx, JsonObject a, RegionBooleans.Op op)
+    {
+        var ids = Ids(a).Distinct().ToList();
+        var least = op == RegionBooleans.Op.Merge ? 1 : 2;
+        if (ids.Count < least) throw new CommandException(op == RegionBooleans.Op.Merge ? "Which shapes?" : "Pick two shapes or more.");
+        var keepOthers = a["keep"] is JsonValue kv && kv.TryGetValue<bool>(out var kb) ? kb : op is RegionBooleans.Op.Subtract or RegionBooleans.Op.Intersect;
+        var entities = new List<Entity>();
+        var shapes = new List<Shape>();
+        foreach (var id in ids)
+        {
+            var e = Drafts.Require(ctx.Model, id, editable: !keepOthers || entities.Count == 0 && op != RegionBooleans.Op.Intersect);
+            if (e.Attrs["hatch"] != null) throw new CommandException($"„{e.Name}” is a hatch: pick the shapes it fills, or give a shape a fill of its own.");
+            var s = Drafts.ShapeOf(e) ?? throw new CommandException($"„{e.Name}” is not a drafted shape.");
+            if (!DraftBooleans.Takes(s, op))
+                throw new CommandException(op == RegionBooleans.Op.Merge ? $"„{e.Name}” has nothing to merge."
+                    : $"„{e.Name}” does not close: Add, Subtract and Intersect take polylines, rectangles, circles, ellipses and splines (Merge takes lines and arcs too).");
+            if (entities.Count > 0 && e.Str("viewId") != entities[0].Str("viewId")) throw new CommandException("The shapes are on different views.");
+            entities.Add(e);
+            shapes.Add(s);
+        }
+        var pieces = DraftBooleans.Apply(shapes, op);
+        if (pieces.Count == 0)
+            throw new CommandException(op switch
+            {
+                RegionBooleans.Op.Intersect => "The shapes have no area in common.",
+                RegionBooleans.Op.Subtract => $"Nothing would be left of „{entities[0].Name}”.",
+                _ => "The shapes close no area.",
+            });
+        if (op is RegionBooleans.Op.Union or RegionBooleans.Op.Merge && pieces.Count == shapes.Count && pieces.All(p => p.Untouched != null) && shapes.Count > 1)
+            throw new CommandException("The shapes neither overlap nor touch: there is nothing to add.");
+        if (op == RegionBooleans.Op.Subtract && pieces is [{ Untouched: 0 }]) throw new CommandException($"„{entities[0].Name}” and the others have no area in common: nothing to subtract.");
+
+        var first = entities[0];
+        var view = first.Str("viewId") ?? "";
+        var group = Groups.Of(ctx.Model, first.Id);
+        JsonObject AttrsFor(DraftBooleans.Piece p)
+        {
+            var at = first.CloneAttrs();
+            at["shape"] = p.Shape.ToJson();
+            at.Remove("heights");
+            at.Remove(DraftEdges.Key);
+            if (p.Shape is Polyline) DraftEdges.Write(at, p.Hidden);
+            if (Drafts.InfillLoops(p.Shape) == null) at.Remove(Drafts.InfillKey);
+            return at;
+        }
+        var made = new JsonArray();
+        var more = new List<string>();
+        var reuse = op != RegionBooleans.Op.Intersect;
+        foreach (var p in pieces)
+        {
+            if (reuse)
+            {
+                ctx.Replace(first.With(attrs: AttrsFor(p)));
+                made.Add((JsonNode)first.Id);
+                reuse = false;
+                continue;
+            }
+            var word = p.Shape switch { Circle => "Circle", Ellipse => "Ellipse", Spline => "Spline", _ => "Polygon" };
+            var n = new Entity(ctx.NewId(), IfcClass.Annotation, Drafts.UniqueName(ctx.Model, view, word), AttrsFor(p), Drafts.Predefined);
+            ctx.Add(n);
+            more.Add(n.Id);
+            made.Add((JsonNode)n.Id);
+        }
+        if (group != null && more.Count > 0) ctx.RelateAll(Groups.Rel, group.Id, more);
+        var removed = new JsonArray();
+        if (!keepOthers)
+            foreach (var e in entities.Skip(op == RegionBooleans.Op.Intersect ? 0 : 1)) { ctx.Remove(e.Id); removed.Add((JsonNode)e.Id); }
+        return new JsonObject { ["ids"] = made, ["removed"] = removed };
+    }
+
+    /// <summary>
     /// A drafted line, or an open polyline's end segment, trimmed or carried on to a boundary (forum topic 235), as Revit's
     /// Trim/Extend does to elements (<see cref="PathEdits.TrimExtend"/>): the boundary's line (or circle) runs on past its ends,
     /// so a line reaches a wall it would miss as the wall lies. A line picked on the part to keep has the end on the other side
@@ -348,9 +426,23 @@ public static class DraftCommands
             // put on each shape drawn that takes a fill (a polyline, open or closed, a rectangle, a circle, a whole ellipse, a closed
             // spline), in the same undo step; lines, arcs and shapes drawn for a role (a profile, a path…) take none.
             var infill = role == null ? a["infill"] as JsonObject : null;
+            // Its own colour, pen and line type over its layer's (Create similar from a shape, in-app report #235, decision 1196).
+            var color = (string?)a["color"] is { } cv && HexColor.IsColour(cv) ? cv.Trim() : a["color"] is null ? null : throw new CommandException("A colour is #rrggbb.");
+            var weight = a["weight"] is null ? (double?)null : Json.Number(a["weight"]) is { } wv && wv >= Drafts.MinWeight && wv <= Drafts.MaxWeight ? Math.Round(wv, 4) : throw new CommandException($"A pen is {Drafts.MinWeight}–{Drafts.MaxWeight} mm on paper.");
+            var lineType = a["lineType"] is null ? null : (string?)a["lineType"] is { } ltv && Lapin.Drawing.Standards.LineTypeNames(DraftingResources.Book(ctx.Model)).FirstOrDefault(n => string.Equals(n, ltv.Trim(), StringComparison.OrdinalIgnoreCase)) is { } knownLt
+                ? knownLt : throw new CommandException($"„{(string?)a["lineType"]}” is not a line type (Manage → Drafting standards → Line types).");
             var ids = shapes.Select(s =>
             {
                 var e = Drafts.Add(ctx, view.Id, layer, s, role);
+                if (color != null || weight != null || lineType != null)
+                {
+                    var attrs = e.CloneAttrs();
+                    if (color != null) attrs["color"] = color;
+                    if (weight != null) attrs["weight"] = weight;
+                    if (lineType != null) attrs["lineType"] = lineType;
+                    e = e.With(attrs: attrs);
+                    ctx.Replace(e);
+                }
                 if (cloud is { } arc && s is Polyline { Closed: true } or Circle)
                 {
                     var attrs = e.CloneAttrs();
@@ -534,6 +626,12 @@ public static class DraftCommands
             }
             return new JsonObject { ["ids"] = made, ["joined"] = joined, ["pieces"] = pieces.Count, ["tolerance"] = tol };
         });
+
+        // Add, Subtract, Intersect and Merge closed shapes, a fill or none (in-app report #234, decision 1194): {ids, keep?} → {ids, removed}.
+        r.Command("union", "Add shapes", (ctx, a) => Combine(ctx, a, RegionBooleans.Op.Union));
+        r.Command("subtract", "Subtract shapes", (ctx, a) => Combine(ctx, a, RegionBooleans.Op.Subtract));
+        r.Command("intersect", "Intersect shapes", (ctx, a) => Combine(ctx, a, RegionBooleans.Op.Intersect));
+        r.Command("merge", "Merge shapes", (ctx, a) => Combine(ctx, a, RegionBooleans.Op.Merge));
 
         // Polylines (a rectangle is one) split into their lines, the way back from JOIN (report #121, decision 430); a bent side
         // comes out as the arc it is (forum topic 344, decision 998). Each piece is a shape of its own on the same layer, with the

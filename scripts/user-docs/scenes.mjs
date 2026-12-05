@@ -3590,6 +3590,49 @@ export const scenes = [
     },
   },
   {
+    // Add, Subtract, Intersect and Merge shapes (in-app report #234, decision 1194): two overlapping shapes added into one polyline
+    // keeping the circle's arc, a circle subtracted from a filled rectangle leaving a hole (its cut hidden). Double-click finishing
+    // (#233, decision 1195) and Create similar on drafting (#235, decision 1196) are driven too, so a scene breaks if they go.
+    id: 'drafting-shape-booleans',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[-1, -1], [11, -1], [11, 5], [-1, 5]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const view = `plan:${storey}`;
+      const draw = async (shape, infill) => (await t.cmd('drafting.draw', { viewId: view, shape, ...(infill ? { infill } : {}) })).ids[0];
+      // Add: a rectangle and a circle over its corner.
+      const a = await draw({ type: 'polyline', pts: [[0, 0], [3, 0], [3, 2], [0, 2]], closed: true }, { pattern: 'SOLID', background: '#bfdbfe' });
+      const c = await draw({ type: 'circle', c: [3, 2], r: 1 });
+      const added = await t.cmd('drafting.union', { ids: [a, c] });
+      t.expect(added?.ids?.length === 1, 'Add shapes makes one shape');
+      const shape = (await t.nodes()).find((n) => n.id === added.ids[0])?.props.shape;
+      t.expect((shape?.bulges ?? []).some((b) => Math.abs(b) > 1e-9), 'the circle\'s piece stays an arc side');
+      // Subtract: a circle inside a filled rectangle leaves a hole.
+      const b = await draw({ type: 'polyline', pts: [[6, 0], [10, 0], [10, 3], [6, 3]], closed: true }, { pattern: 'SOLID', background: '#fde68a' });
+      const hole = await draw({ type: 'circle', c: [8, 1.5], r: 0.8 });
+      const cut = await t.cmd('drafting.subtract', { ids: [b, hole], keep: false });
+      t.expect(cut?.ids?.length === 1, 'Subtract shapes leaves one shape with its hole');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(500);
+      await t.shot('draft-shape-booleans', { of: '.plan-svg', pad: 0 });
+      // The ribbon has the four under Draft → Shapes.
+      for (const id of ['cad.union', 'cad.subtract', 'cad.intersect', 'cad.merge']) t.expect(await t.page.evaluate(async (id) => (await import('/src/platform/modules.ts')).allTools().some((x) => x.id === id), id), `Draft → Shapes has ${id}`);
+      // Double-click finishes a polyline; Create similar starts PLINE on the shape's layer.
+      const cad = async (f, ...args) => t.page.evaluate(async ([f, args]) => (await import('/src/viewport/cad/session.ts'))[f](...args), [f, args]);
+      t.expect(typeof (await cad('finishesOnDoubleClick', { prompt: '', want: 'point', base: { x: 0, y: 0 }, enter: null })) === 'boolean', 'the command line knows double-click finishing');
+      await t.ui({ selection: added.ids[0], selected: [added.ids[0]] });
+      await t.page.evaluate(async (id) => { const m = await import('/src/platform/modules.ts'); const n = (await import('/src/engine/session.ts')).useSession.getState().nodes.get(id); m.similarFor(n)?.(); }, added.ids[0]);
+      await t.until(async () => (await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().command)) === 'PLINE', 'Create similar on a polygon starts PLINE');
+      await t.keys('Escape');
+    },
+  },
+  {
     // Polylines with arc sides, stages 2–4 (forum topic 344, decision 998): PLINE's arc options in the command bar (Angle,
     // Direction, Second point, Radius, Centre), Make arc on a side's middle grip, FILLET P rounding every corner at once, JOIN's
     // Tolerance field, and the DXF import saying what the file's $INSUNITS says with the drawing's size.

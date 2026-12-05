@@ -20,3 +20,21 @@ export function gestureKey(key: string, gesture: Gesture | undefined, points: nu
   if (gesture.kind === 'twoPoints' && gesture.repeat) return 'clear';
   return null;
 }
+
+/**
+ * A click on the point a polygon's or a polyline's last corner already is (within `tol`, m): a double-click's second click, which
+ * places no corner of its own (in-app report #233, decision 1195).
+ */
+export function repeatsLastPoint(pts: readonly { x: number; y: number }[], p: { x: number; y: number }, tol: number): boolean {
+  const last = pts[pts.length - 1];
+  return !!last && Math.hypot(last.x - p.x, last.y - p.y) < tol;
+}
+
+/**
+ * A double-click while a tool's gesture is on (decision 1195): Enter's finishing (an outline closed, a polyline or a chain ended),
+ * the second click having placed nothing; null when Enter would do nothing here.
+ */
+export function gestureDoubleClick(gesture: Gesture | undefined, points: number, picked: boolean): GestureKeyAction {
+  const act = gestureKey('Enter', gesture, points, picked);
+  return act === 'completePick' ? null : act;
+}

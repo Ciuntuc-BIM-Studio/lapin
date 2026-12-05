@@ -31,7 +31,7 @@ import { ownPlanOf } from './storeyPlan';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
-import { gestureKey, type GestureKeyAction } from './gestureKeys';
+import { gestureDoubleClick, gestureKey, repeatsLastPoint, type GestureKeyAction } from './gestureKeys';
 import { setDrawnPath } from './drawnPath';
 import { previousRef } from './angleDims';
 import { placedAt, reasonLines, requestFor, resetPlacement, setPlacing, usePlacement, verdictFor } from '../platform/placement';
@@ -79,7 +79,7 @@ import './cad/ucs';
 import './cad/plan';
 import { FOLLOW_UCS, normalizeDeg, orientationOf, screenAxes, screenCorners, setOrientation, turnOf } from './orientation';
 import { ask, numberField } from '../shell/AskBox';
-import { feedPoint, finishStep, startCommand, useCad } from './cad/session';
+import { doubleClickStep, feedPoint, finishStep, startCommand, useCad } from './cad/session';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
@@ -794,6 +794,8 @@ export function PlanView() {
         }
         const first = pts[0];
         const rise = shaped?.arcs ? nextRise(p) : 0;
+        // A click on the last corner again (a double-click's second) places none: the double-click closes the outline (decision 1195).
+        if (repeatsLastPoint(pts, p, 6 / view.scale)) break;
         if (first && pts.length >= 3 && Math.hypot(first.x - p.x, first.y - p.y) < 8 / view.scale) void complete(pts, undefined, undefined, undefined, polygonArcs(shaped?.arcs ? nextRise(first) : 0));
         else { if (pts.length) rises.current = [...rises.current.slice(0, pts.length - 1), rise]; setPts([...pts, p]); }
         break;
@@ -1526,7 +1528,10 @@ export function PlanView() {
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) carryEnd(); }}
         onPointerLeave={() => { setCycleSource(null, cycleKey); setHover(null); setHoverId(null); trackTagHover(null, { pickElement: () => null, pickTag: () => null, anyTags, busy: true }); editor.onPointerLeave(); }} onWheel={onWheel} onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={(e) => {
-          if (tool?.gesture || useCad.getState().step) return;
+          // While drawing, a double-click finishes as Enter does (in-app report #233, decision 1195): a command's polyline, spline or
+          // chain of lines, a tool's outline, polyline or chain; its second click placed nothing.
+          if (useCad.getState().step) { void doubleClickStep(); return; }
+          if (tool?.gesture) { const act = gestureDoubleClick(tool.gesture, pts.length, !!picked.current); if (act) finishGesture(act); return; }
           const rect = svgRef.current!.getBoundingClientRect();
           const w = toWorld(e.clientX - rect.left, e.clientY - rect.top);
           // The element's edit mode (doubleClickEdit.ts, forum topic 383): a group, a view's mark, a floor's sketch, a dimension…

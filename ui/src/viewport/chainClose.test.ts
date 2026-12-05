@@ -106,3 +106,13 @@ describe('the wall just drawn snaps before the plan\'s drawing comes again (foru
     expect(shownItems(items, drawing).map((r) => r.nodeId)).toEqual(['w1']);
   });
 });
+
+describe('a double-click ends a chain (in-app report #233, decision 1195)', () => {
+  it('its second click, on the end the chain goes on from, makes no piece of no length; Enter then ends it', () => {
+    const r = draw([A, B, C, { x: 5.02, y: 4.01 }]);
+    expect(r.pieces).toEqual([[A, B], [B, C]]);
+    expect(r.pts).toEqual([C]);
+    expect(r.run).toEqual({ first: A, pieces: 2 });
+    expect(gestureKey('Enter', { kind: 'twoPoints', repeat: true }, r.pts.length, false)).toBe('clear');
+  });
+});

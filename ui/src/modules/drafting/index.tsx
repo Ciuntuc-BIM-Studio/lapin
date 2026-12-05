@@ -3,7 +3,7 @@
 import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
-import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage } from 'lucide-react';
+import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
@@ -12,7 +12,9 @@ import { alongOf, alongOfChain, axisGrips, axisRef, keepLine, outlineGrips, pt }
 import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
-import { cadHost, cadLog, registerCommand, startCommand, useCad, withSelection, type Step } from '../../viewport/cad/session';
+import { cadHost, cadLog, cancel, registerCommand, startCommand, startSimilar, useCad, withSelection, type Step } from '../../viewport/cad/session';
+import './shapeBooleans';
+import { draftSimilar } from './draftSimilar';
 import { importDxf, importTrace } from '../../engine/files';
 import { DimensionSection } from './DimensionSection';
 import { stackedAt, stackSpacingMm } from './dimStack';
@@ -67,13 +69,17 @@ const draftsFields = (node: NodeDto) => DRAFTED.has(String(node.props.predefined
  * dimensions in its bar. It was Aligned; DIMALIGNED stays a typed command.
  */
 const dimension: ToolDef = { id: 'drafting.dimension', label: 'Dimension', icon: DimensionIcon, shortcut: 'DI', run: () => startDimension('smart') };
+/** Create similar on a text (decision 1196): the style the Text tools place in until another tool is taken. */
+let similarTextStyle: string | null = null;
+useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
+const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : {});
 const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
   gesture: { kind: 'point' },
   complete: async ({ points: [p], rotation }, ctx) => {
     const body = promptText('Text');
     const angle = rotation ? -rotation : 0;
-    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [p.x, p.y], text: body.trim(), ...(angle ? { angle } : {}) });
+    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at: [p.x, p.y], text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });
   },
 };
 const textBox: ToolDef = {
@@ -85,7 +91,7 @@ const textBox: ToolDef = {
     const body = promptText('Text');
     const angle = rotation ? -rotation : 0;
     const at = [Math.min(a.x, b.x), Math.max(a.y, b.y)];
-    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at, width, text: body.trim(), ...(angle ? { angle } : {}) });
+    if (body?.trim()) await ctx.execute('drafting.addText', { viewId: ctx.viewId, at, width, text: body.trim(), ...(angle ? { angle } : {}), ...textStyleArg() });
   },
 };
 /** A grid axis: its two ends; it takes the next label of its direction. Its bar: the whole grid's dialog and the axis types (report #68). */
@@ -1131,6 +1137,8 @@ const drafting: LapinModule = {
         { label: 'Draw', tools: [cad('line', 'Line', Slash, 'LINE'), cad('pline', 'Polyline', Waypoints, 'PLINE'), cad('spline', 'Spline', Spline, 'SPLINE'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE'), cad('circle', 'Circle', Circle, 'CIRCLE'), cad('arc', 'Arc', Redo2, 'ARC'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE')], small: [revisionCloudTool] },
         { label: 'Modify', tools: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR')], small: [cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
         { label: 'Edit', tools: [cad('offset', 'Offset', CopyPlus, 'OFFSET'), cad('trim', 'Trim', Scissors, 'TRIM'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET')], small: [cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER'), cad('join', 'Join', Link2, 'JOIN'), cad('explode', 'Explode', Unlink2, 'EXPLODE')] },
+        // Add, Subtract, Intersect and Merge closed shapes, a fill or none (in-app report #234, decision 1194).
+        { label: 'Shapes', tools: [cad('union', 'Add shapes', SquaresUnite, 'UNION'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT')], small: [cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')] },
         { label: 'Fill', tools: [cad('hatch', 'Hatch', Hash, 'HATCH')], small: [cad('saveHatch', 'Save as hatch pattern', Grid3x3, 'SAVEHATCH')] },
         { label: 'Symbol', tools: [cad('saveSymbol', 'Save as symbol', FolderPlus, 'SAVESYMBOL')], small: [cad('symbol', 'Symbol', Shapes, 'SYMBOL')] },
         orderGroup,
@@ -1190,6 +1198,16 @@ const drafting: LapinModule = {
     { id: 'scaleImage', label: 'Scale', classes: ['LapinViewImage', 'IfcGroup'], shows: scaleImageShows, component: ScaleImageSection },
   ],
   grips: { IfcAnnotation: annotationGrips, IfcGrid: gridGrips, LapinViewBoundary: boundaryGrips },
+  // Create similar (CS, the Modify ribbon, the right-click menu; in-app report #235, decision 1196): a drafted shape's command set up
+  // like it (layer, role, fill, its own pen), a hatch's HATCH, a text the Text tool in its style, a dimension the Dimension tool at its kind.
+  similarFor: (n) => {
+    if (n.type !== 'IfcAnnotation') return null;
+    const s = draftSimilar(n);
+    if (s) return () => { void startSimilar(s); };
+    if (n.props.predefinedType === 'TEXT') return () => { similarTextStyle = typeof n.props.textStyle === 'string' ? n.props.textStyle : null; const tool = n.props.width ? textBox : text; if (useCad.getState().step) cancel(true); useUi.setState({ tool: tool.id }); };
+    if (n.props.predefinedType === 'DIMENSION') return () => startDimension(DIM_KINDS.some((k) => k.kind === n.props.dimKind) ? n.props.dimKind as DimKind : 'smart');
+    return null;
+  },
   // A selected grid axis's temporary dimensions to its neighbours (forum #78).
   planOverlays: [GridAxisDims, AngleLockMark],
   references: { IfcGrid: gridRefs },

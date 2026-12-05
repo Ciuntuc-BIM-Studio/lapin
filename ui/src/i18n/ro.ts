@@ -9377,6 +9377,20 @@ export const RO: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mâna, partea și tipul: selectează fereastra. O fereastră mai mică decât celula ei primește o traversă deasupra și dedesubt și un montant alături, vitrate cu panoul celulei.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Celulele peretelui cortină: mută ușa sau fereastra, sau dă celulelor din jur un tip de panou",
   "None (fittings not modelled)": "Fără (feroneria nemodelată)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Adună forme",
+  "Subtract shapes": "Scade forme",
+  "Intersect shapes": "Intersectează forme",
+  "Merge shapes": "Contopește forme",
+  "Pick the shape to cut": "Alege forma de tăiat",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Selectează formele cu care o tai ({0} selectate), Enter pentru a scădea",
+  "Added into one shape.": "Adunate într-o singură formă.",
+  "Subtracted.": "Scăzute.",
+  "The common part drawn.": "Partea comună desenată.",
+  "Merged into one shape.": "Contopite într-o singură formă.",
+  "{0} shapes made.": "{0} forme create.",
+  "Select two shapes or more.": "Selectează două forme sau mai multe.",
+  "Select the shapes to merge.": "Selectează formele de contopit.",
 };
 
 /** Phrases with a number or a name in them. */

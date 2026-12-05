@@ -30,7 +30,7 @@ import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type Cyc
 import { holdRefresh } from './tabHold';
 import { isDragOwner } from '../app/autohold';
 import { useLive } from './liveInput';
-import { useCad } from './cad/session';
+import { doubleClickStep, useCad } from './cad/session';
 import { currentViewTheme, useViewTheme } from '../app/viewTheme';
 import { useDisplay } from '../app/display';
 import { usePaneField } from '../app/pane';
@@ -1842,6 +1842,8 @@ export function Viewport3D() {
     renderer.domElement.addEventListener('pointerleave', onLeave);
     // A double click on a reference plane opens its view; on a group's member, the group for editing (docs/groups.md).
     const onDouble = (e: MouseEvent) => {
+      // Drafting in 3D: a double-click finishes the command's polyline or spline, as Enter does (decision 1195).
+      if (e.button === 0 && useCad.getState().step) { void doubleClickStep(); return; }
       if (e.button !== 0 || useUi.getState().tool || faceTypes.current) return;
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);

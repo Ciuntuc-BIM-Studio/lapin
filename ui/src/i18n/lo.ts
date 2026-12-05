@@ -9476,6 +9476,20 @@ export const LO: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "ມື, ດ້ານ ແລະ ປະເພດ: ເລືອກປ່ອງຢ້ຽມ. ປ່ອງຢ້ຽມທີ່ນ້ອຍກວ່າຊ່ອງຂອງມັນໄດ້ຂື່ກອບຢູ່ເທິງ ແລະ ລຸ່ມ ແລະ ເສົາກອບຢູ່ຂ້າງ, ໃສ່ແກ້ວດ້ວຍແຜ່ນຂອງຊ່ອງ.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "ຊ່ອງຂອງຝາແກ້ວ: ຍ້າຍປະຕູ ຫຼື ປ່ອງຢ້ຽມ, ຫຼື ໃຫ້ປະເພດແຜ່ນແກ່ຊ່ອງອ້ອມຮອບ",
   "None (fittings not modelled)": "ບໍ່ມີ (ບໍ່ໄດ້ສ້າງແບບອຸປະກອນ)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "ລວມຮູບຮ່າງ",
+  "Subtract shapes": "ລົບຮູບຮ່າງ",
+  "Intersect shapes": "ສ່ວນຕັດກັນຂອງຮູບຮ່າງ",
+  "Merge shapes": "ຮວມຮູບຮ່າງ",
+  "Pick the shape to cut": "ເລືອກຮູບຮ່າງທີ່ຈະຕັດ",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "ເລືອກຮູບຮ່າງທີ່ໃຊ້ຕັດ (ເລືອກແລ້ວ {0}), Enter ເພື່ອລົບ",
+  "Added into one shape.": "ລວມເປັນຮູບຮ່າງດຽວແລ້ວ.",
+  "Subtracted.": "ລົບແລ້ວ.",
+  "The common part drawn.": "ແຕ້ມສ່ວນທີ່ຮ່ວມກັນແລ້ວ.",
+  "Merged into one shape.": "ຮວມເປັນຮູບຮ່າງດຽວແລ້ວ.",
+  "{0} shapes made.": "ສ້າງ {0} ຮູບຮ່າງແລ້ວ.",
+  "Select two shapes or more.": "ເລືອກສອງຮູບຮ່າງ ຫຼື ຫຼາຍກວ່າ.",
+  "Select the shapes to merge.": "ເລືອກຮູບຮ່າງທີ່ຈະຮວມ.",
 };
 
 /** Phrases with a number or a name in them. */

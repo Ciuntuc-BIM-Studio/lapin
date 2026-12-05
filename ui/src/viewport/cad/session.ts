@@ -171,12 +171,17 @@ interface CadState {
   rectRotated: boolean;
   /** The fill new polylines, rectangles, circles, ellipses and splines take (in-app report #226, decision 1124); null: none. */
   fill: DrawFill | null;
+  /**
+   * Create similar's own colour, pen and line type (in-app report #235, decision 1196): the shapes the command `for` draws take
+   * them, over their layer's, while it runs and is repeated; another command lets them go.
+   */
+  pen: { color?: string; weight?: number; lineType?: string; for: string } | null;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false, fill: null,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false, fill: null, pen: null,
 }));
 
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
@@ -216,10 +221,10 @@ function host(): CadHost | null {
 async function draw(shapes: Shape[], hints?: DrawHints): Promise<string[]> {
   const h = host();
   if (!h || !shapes.length) return [];
-  const { layer, role, command, fill } = useCad.getState();
+  const { layer, role, command, fill, pen } = useCad.getState();
   // The fill chosen before drawing goes with the shapes, in the same step (decision 1124).
   const infill = role ? null : drawFillArgs(command, fill);
-  const filled = infill ? { infill } : {};
+  const filled = { ...(infill ? { infill } : {}), ...penArgs(pen, command) };
   // Drawn over an inset view: on its source, in its own coordinates, so it shows here through the inset at the inset's scale.
   const into = h.insetUnder?.(shapes.flatMap((s) => { const b = bounds(s); return [b.min, b.max]; }));
   if (into) {
@@ -336,7 +341,7 @@ function line(): Step {
     angles: true, ...(pts.length >= 2 ? { angleFrom: pts[pts.length - 2] } : {}),
     preview: (c) => [{ type: 'line', a, b: c }],
     // A segment refused (a locked layer, no view) is not one: the line goes on from where it was, and U never undoes an edit of before.
-    point: async (b) => { if (!(await draw([{ type: 'line', a, b }])).length) return from(a); pts.push(b); return from(b); },
+    point: async (b) => { if (dist(a, b) < 1e-12) return from(a); if (!(await draw([{ type: 'line', a, b }])).length) return from(a); pts.push(b); return from(b); },
     keywords: {
       C: async () => { if (pts.length >= 3) await draw([{ type: 'line', a, b: pts[0] }]); return null; },
       U: async () => { if (pts.length < 2) return from(a); await undo(); pts.pop(); return from(pts[pts.length - 1]); },
@@ -1262,6 +1267,31 @@ function serial<A extends unknown[], R>(fn: (...a: A) => Promise<R>): (...a: A) 
 
 export const startCommand = serial(runCommand);
 
+/** `drafting.draw`'s own colour, pen and line type from Create similar's pen, when it is the running command's (decision 1196). */
+export function penArgs(pen: CadState['pen'], command: string | null | undefined): Record<string, unknown> {
+  if (!pen || !command || pen.for !== command) return {};
+  return { ...(pen.color ? { color: pen.color } : {}), ...(pen.weight ? { weight: pen.weight } : {}), ...(pen.lineType ? { lineType: pen.lineType } : {}) };
+}
+
+/**
+ * Create similar on a drafted shape (in-app report #235, decision 1196): its command started set up like it, its layer, role, fill,
+ * own pen, a rectangle's way, a hatch's pattern and scale.
+ */
+export function startSimilar(s: { command: string; layer?: string; role?: string; fill?: DrawFill | null; pen?: { color?: string; weight?: number; lineType?: string }; rectRotated?: boolean; pattern?: string; hatchScale?: number }): Promise<boolean> {
+  const c = findCommand(s.command);
+  if (!c) return Promise.resolve(false);
+  useCad.setState({
+    ...(s.layer != null ? { layer: s.layer } : {}),
+    ...(s.role != null ? { role: s.role } : {}),
+    ...(s.fill !== undefined ? { fill: s.fill } : {}),
+    ...(s.rectRotated != null ? { rectRotated: s.rectRotated } : {}),
+    ...(s.pattern ? { pattern: s.pattern } : {}),
+    ...(s.hatchScale ? { hatchScale: s.hatchScale } : {}),
+    pen: s.pen && Object.keys(s.pen).length ? { ...s.pen, for: c.names[0] } : null,
+  });
+  return startCommand(c.names[0]);
+}
+
 async function runCommand(name: string): Promise<boolean> {
   const c = findCommand(name);
   if (!c) return false;
@@ -1269,7 +1299,9 @@ async function runCommand(name: string): Promise<boolean> {
   resetRecording();
   useUi.setState({ tool: null });
   log(`> ${c.names[0]}`);
-  useCad.setState({ command: c.names[0], last: c.names[0], buffer: '' });
+  // Create similar's pen stays with its command (repeated too), not with another (decision 1196).
+  const pen = useCad.getState().pen;
+  useCad.setState({ command: c.names[0], last: c.names[0], buffer: '', ...(pen && pen.for !== c.names[0] ? { pen: null } : {}) });
   await advance(c.start());
   return true;
 }
@@ -1285,10 +1317,46 @@ export function cancel(quiet = false): void {
   traceEnd('cad');
 }
 
+/**
+ * Double-click finishes (in-app report #233, decision 1195): a step asking for the next point of something drawn point after point
+ * (a polyline, a spline, a line's chain, a dimension string…) takes a double-click as Enter. Its second click lands where the first
+ * did: within this many pixels and milliseconds of the point before, it is taken as that very point (which adds no side), and the
+ * double-click then finishes.
+ */
+export const DOUBLE_CLICK = { px: 6, ms: 500 };
+let lastClick: { p: Vec2; t: number } | null = null;
+
+/** Whether a step finishes on a double-click: it asks for a point from a base and Enter finishes it. */
+export const finishesOnDoubleClick = (step: Step | null | undefined): boolean => !!step && step.want === 'point' && !!step.enter && !!step.base;
+
+/** Whether a click at `p` (time `t`) is a double-click's second one after `prev`, in a view of `pxPerMetre`. */
+export function isSecondClick(prev: { p: Vec2; t: number } | null, p: Vec2, t: number, pxPerMetre: number | undefined): boolean {
+  if (!prev || t - prev.t > DOUBLE_CLICK.ms || t < prev.t) return false;
+  const d = Math.hypot(p.x - prev.p.x, p.y - prev.p.y);
+  return pxPerMetre && pxPerMetre > 0 ? d * pxPerMetre <= DOUBLE_CLICK.px : d < 1e-9;
+}
+
+/** A double-click in a view while a step runs: what Enter does, when the step finishes on one (decision 1195); false otherwise. */
+export const doubleClickStep = serial(async (): Promise<boolean> => {
+  const s = useCad.getState();
+  if (!finishesOnDoubleClick(s.step)) return false;
+  lastClick = null;
+  log('');
+  await advance(s.step!.enter!());
+  return true;
+});
+
 /** A point clicked in a view (already snapped). */
-const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } | undefined, free: boolean, aim: Aimed | null, snapped?: Vec2): Promise<void> => {
+const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } | undefined, free: boolean, aim: Aimed | null, snapped: Vec2 | undefined, t: number): Promise<void> => {
   const s = useCad.getState();
   if (!s.step) return;
+  // A double-click's second click lands on the point before it exactly: a polyline, a spline or a line's chain take no point
+  // there (a dimension string ends on it, as before), and the double-click finishes (decision 1195).
+  if (!typed && t > 0) {
+    const second = finishesOnDoubleClick(s.step) && isSecondClick(lastClick, p, t, s.host?.pxPerMetre?.());
+    if (second) p = lastClick!.p;
+    lastClick = second ? null : { p, t };
+  }
   useCad.setState({ lastPoint: p, snapOverride: null });
   if (s.step.want === 'pick' && s.host) {
     const canElement = !!s.step.pickElement && (s.host.isPlan?.() !== false || !!s.step.pickInViews);
@@ -1306,7 +1374,7 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
   if (s.step.point) { noteFed(p, { typed, free, aim }); await advance(s.step.point(p)); }
 });
 /** A point clicked in a view (already snapped), or typed at its cursor (`typed`: the length and angle). How it was found, and whether Ctrl placed it free, is read now. */
-export const feedPoint = (p: Vec2, typed?: { length?: number; angle?: number }, snapped?: Vec2): Promise<void> => feed(p, typed, ctrlHeld, useCad.getState().aim, snapped);
+export const feedPoint = (p: Vec2, typed?: { length?: number; angle?: number }, snapped?: Vec2): Promise<void> => feed(p, typed, ctrlHeld, useCad.getState().aim, snapped, typed ? 0 : performance.now());
 
 /** An element clicked in the 3D view while a step takes elements (`element`): true when it took it. */
 export function feedElement(id: string): boolean {

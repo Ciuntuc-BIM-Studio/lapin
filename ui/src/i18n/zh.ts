@@ -9415,6 +9415,20 @@ export const ZH: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "开启方向、开启侧和类型：请选择窗。比单元格小的窗上下各加横档、旁边加竖梃，并用该单元格的面板镶玻璃。",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "幕墙的单元格：移动门或窗，或为周围单元格指定面板类型",
   "None (fittings not modelled)": "无（不建模五金件）",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "合并形状",
+  "Subtract shapes": "减去形状",
+  "Intersect shapes": "相交形状",
+  "Merge shapes": "融合形状",
+  "Pick the shape to cut": "选取要裁切的形状",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "选择用来裁切它的形状（已选 {0} 个），按 Enter 减去",
+  "Added into one shape.": "已合并为一个形状。",
+  "Subtracted.": "已减去。",
+  "The common part drawn.": "已绘制公共部分。",
+  "Merged into one shape.": "已融合为一个形状。",
+  "{0} shapes made.": "已生成 {0} 个形状。",
+  "Select two shapes or more.": "请选择两个或更多形状。",
+  "Select the shapes to merge.": "请选择要融合的形状。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

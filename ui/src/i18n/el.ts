@@ -15542,6 +15542,20 @@ export const EL: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Φορά, πλευρά και τύπος: επιλέξτε το παράθυρο. Ένα παράθυρο μικρότερο από το κελί του παίρνει ένα οριζόντιο μέλος από πάνω και από κάτω και έναν ορθοστάτη δίπλα, υαλωμένα με το πάνελ του κελιού.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Τα κελιά του πετάσματος: μετακινήστε την πόρτα ή το παράθυρο ή δώστε στα κελιά γύρω τύπο πάνελ",
   "None (fittings not modelled)": "Κανένα (τα εξαρτήματα δεν μοντελοποιούνται)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Πρόσθεση σχημάτων",
+  "Subtract shapes": "Αφαίρεση σχημάτων",
+  "Intersect shapes": "Τομή σχημάτων",
+  "Merge shapes": "Συγχώνευση σχημάτων",
+  "Pick the shape to cut": "Επιλέξτε το σχήμα που θα κοπεί",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Επιλέξτε τα σχήματα που το κόβουν ({0} επιλεγμένα), Enter για αφαίρεση",
+  "Added into one shape.": "Προστέθηκαν σε ένα σχήμα.",
+  "Subtracted.": "Αφαιρέθηκαν.",
+  "The common part drawn.": "Σχεδιάστηκε το κοινό μέρος.",
+  "Merged into one shape.": "Συγχωνεύτηκαν σε ένα σχήμα.",
+  "{0} shapes made.": "Δημιουργήθηκαν {0} σχήματα.",
+  "Select two shapes or more.": "Επιλέξτε δύο ή περισσότερα σχήματα.",
+  "Select the shapes to merge.": "Επιλέξτε τα σχήματα προς συγχώνευση.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -9423,6 +9423,20 @@ export const PL: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Strona otwierania, strona i typ: zaznacz okno. Okno mniejsze od swojego pola dostaje rygiel nad sobą i pod sobą oraz słupek obok, przeszklone panelem pola.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Pola ściany osłonowej: przesuń drzwi lub okno albo nadaj polom wokół typ panelu",
   "None (fittings not modelled)": "Brak (okucia niemodelowane)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Dodaj kształty",
+  "Subtract shapes": "Odejmij kształty",
+  "Intersect shapes": "Część wspólna kształtów",
+  "Merge shapes": "Scal kształty",
+  "Pick the shape to cut": "Wybierz kształt do przycięcia",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Zaznacz kształty, którymi go przyciąć ({0} zaznaczono), Enter, aby odjąć",
+  "Added into one shape.": "Dodano w jeden kształt.",
+  "Subtracted.": "Odjęto.",
+  "The common part drawn.": "Narysowano część wspólną.",
+  "Merged into one shape.": "Scalono w jeden kształt.",
+  "{0} shapes made.": "Utworzono kształty: {0}.",
+  "Select two shapes or more.": "Zaznacz dwa kształty lub więcej.",
+  "Select the shapes to merge.": "Zaznacz kształty do scalenia.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

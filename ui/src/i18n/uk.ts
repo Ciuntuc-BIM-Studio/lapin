@@ -15529,6 +15529,20 @@ export const UK: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Напрямок відкривання, сторона й тип: виберіть вікно. Вікно, менше за свою клітинку, отримує ригель над собою і під собою та стійку поруч, засклені панеллю клітинки.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Клітинки вітража: перемістіть двері чи вікно або задайте клітинкам довкола тип панелі",
   "None (fittings not modelled)": "Немає (фурнітура не моделюється)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Додати фігури",
+  "Subtract shapes": "Відняти фігури",
+  "Intersect shapes": "Перетнути фігури",
+  "Merge shapes": "Злити фігури",
+  "Pick the shape to cut": "Виберіть фігуру, яку треба вирізати",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Виберіть фігури, якими її вирізати (вибрано: {0}), Enter — відняти",
+  "Added into one shape.": "Додано в одну фігуру.",
+  "Subtracted.": "Віднято.",
+  "The common part drawn.": "Спільну частину накреслено.",
+  "Merged into one shape.": "Злито в одну фігуру.",
+  "{0} shapes made.": "Створено фігур: {0}.",
+  "Select two shapes or more.": "Виберіть дві фігури або більше.",
+  "Select the shapes to merge.": "Виберіть фігури для злиття.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

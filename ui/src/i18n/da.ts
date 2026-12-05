@@ -9418,6 +9418,20 @@ export const DA: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Hængsling, side og type: vælg vinduet. Et vindue, der er mindre end sit felt, får en tværpost over og under sig og en sprosse ved siden af, glasset med feltets panel.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Facadeglasvæggens felter: flyt døren eller vinduet, eller giv felterne omkring en paneltype",
   "None (fittings not modelled)": "Ingen (beslag ikke modelleret)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Læg figurer sammen",
+  "Subtract shapes": "Træk figurer fra",
+  "Intersect shapes": "Skær figurer",
+  "Merge shapes": "Flet figurer",
+  "Pick the shape to cut": "Vælg figuren, der skal skæres",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Vælg figurerne, der skærer i den ({0} valgt), Enter for at trække fra",
+  "Added into one shape.": "Lagt sammen til én figur.",
+  "Subtracted.": "Trukket fra.",
+  "The common part drawn.": "Fælles del tegnet.",
+  "Merged into one shape.": "Flettet til én figur.",
+  "{0} shapes made.": "{0} figurer lavet.",
+  "Select two shapes or more.": "Vælg to eller flere figurer.",
+  "Select the shapes to merge.": "Vælg figurerne, der skal flettes.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

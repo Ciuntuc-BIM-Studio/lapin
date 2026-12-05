@@ -15529,6 +15529,20 @@ export const RU: Record<string, string> = {
   "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Направление открывания, сторона и тип: выберите окно. Окно меньше своей ячейки получает ригель над собой и под собой и стойку рядом, остеклённые панелью ячейки.",
   "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Ячейки витража: переместите дверь или окно или задайте ячейкам вокруг тип панели",
   "None (fittings not modelled)": "Нет (фурнитура не моделируется)",
+  // Add, Subtract, Intersect and Merge for drafted shapes (in-app report #234, decision 1194).
+  "Add shapes": "Сложить фигуры",
+  "Subtract shapes": "Вычесть фигуры",
+  "Intersect shapes": "Пересечь фигуры",
+  "Merge shapes": "Слить фигуры",
+  "Pick the shape to cut": "Выберите фигуру, которую нужно вырезать",
+  "Select the shapes to cut it with ({0} selected), Enter to subtract": "Выберите фигуры, которыми её вырезать (выбрано: {0}), Enter — вычесть",
+  "Added into one shape.": "Сложены в одну фигуру.",
+  "Subtracted.": "Вычтено.",
+  "The common part drawn.": "Общая часть нарисована.",
+  "Merged into one shape.": "Слиты в одну фигуру.",
+  "{0} shapes made.": "Создано фигур: {0}.",
+  "Select two shapes or more.": "Выберите две фигуры или больше.",
+  "Select the shapes to merge.": "Выберите фигуры для слияния.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

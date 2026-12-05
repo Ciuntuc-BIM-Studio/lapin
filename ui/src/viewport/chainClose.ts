@@ -29,6 +29,8 @@ export function chainClick(run: ChainRun | null | undefined, pts: readonly Vec2[
   if (!pts.length) return { run: { first: p, pieces: 0 }, pts: [p], done: null, closed: false };
   const first = closeTarget(run, pts);
   if (first && near(first, p, tol)) return { run: null, pts: [], done: [pts[0], first], closed: true };
+  // A click on the end it goes on from makes no piece of no length: a double-click's second click (it then ends the chain, decision 1195).
+  if (near(pts[pts.length - 1], p, tol)) return { run: run ?? { first: pts[0], pieces: 0 }, pts: [...pts], done: null, closed: false };
   return { run: { first: run?.first ?? pts[0], pieces: (run?.pieces ?? 0) + 1 }, pts: [p], done: [pts[0], p], closed: false };
 }
 

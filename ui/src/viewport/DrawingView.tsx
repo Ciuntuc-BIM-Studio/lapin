@@ -19,7 +19,7 @@ import { execute, useSession } from '../engine/session';
 import type { Vec2 } from '../platform/module';
 import type { NodeDto } from '../engine/protocol';
 import { findTool, useToolTick } from '../platform/modules';
-import { gestureKey, type GestureKeyAction } from './gestureKeys';
+import { gestureDoubleClick, gestureKey, repeatsLastPoint, type GestureKeyAction } from './gestureKeys';
 import { chainClick, type ChainRun } from './chainClose';
 import { completeTool } from './tools';
 import { DrawingLayer } from './DrawingLayer';
@@ -28,7 +28,8 @@ import { doubleClickEdit } from './doubleClickEdit';
 import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
 import { useHighlight } from '../app/highlight';
-import { groupItems } from '../shell/selectionMenu';
+import { createSimilarItems, groupItems } from '../shell/selectionMenu';
+import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { viewSheetItems } from '../shell/browserFind';
 import { dimensionItems } from '../modules/drafting/dimensionMenu';
@@ -45,7 +46,7 @@ import { setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { useCadCanvas, type Aimed } from './cad/aim';
 import { CommandLine } from './cad/CommandLine';
-import { feedPoint, finishStep, frameArg, useCad } from './cad/session';
+import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
 import { overridePress, spendOverride } from './cad/snapOverride';
 import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
@@ -276,6 +277,7 @@ export function DrawingView() {
         break;
       case 'polygon': {
         const first = pts[0];
+        if (repeatsLastPoint(pts, p, 6 / v.scale)) break; // a double-click's second click (decision 1195)
         if (first && pts.length >= 3 && Math.hypot(first.x - p.x, first.y - p.y) < 8 / v.scale) void complete(pts); else setPts([...pts, p]);
         break;
       }
@@ -563,7 +565,7 @@ export function DrawingView() {
             const target = under ? pickTarget(under) : null;
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
-            openContextMenu(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes)]);
+            openContextMenu(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes)]);
             return;
           }
           if (!d || d.moved || e.button !== 0) return;
@@ -581,7 +583,9 @@ export function DrawingView() {
         onPointerLeave={() => { setCycleSource(null, cycleKey); setHover(null); setHoverId(null); trackTagHover(null, { pickElement: () => null, pickTag: () => null, anyTags, busy: true }); editor.onPointerLeave(); }}
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={(e) => {
-          if (useCad.getState().step) return;
+          // While drawing, a double-click finishes as Enter does (decision 1195).
+          if (useCad.getState().step) { void doubleClickStep(); return; }
+          if (tool?.gesture) { const act = gestureDoubleClick(tool.gesture, pts.length, !!picked.current); if (act) finishGesture(act); return; }
           const r = ref.current!.getBoundingClientRect();
           const w = toWorld(e.clientX - r.left, e.clientY - r.top);
           // The element's edit mode (doubleClickEdit.ts, forum topic 383): a view, a dimension, a text, a curtain wall's panels…
