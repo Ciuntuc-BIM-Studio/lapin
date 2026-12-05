@@ -17771,6 +17771,38 @@ export const scenes = [
     },
   },
   {
+    // A curtain wall's reference line and its grid unlocked (forum topic 380, decisions 1174 and 1175): drawn on its exterior face,
+    // its grid unlocked, a line moved, two cells merged and one divided; the grid board, and the result in 3D.
+    id: 'curtain-grid',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 7, y2: -4, height: 3, reference: 'exteriorFace' })).id;
+      await t.cmd('architecture.setCurtainGridLock', { id: cw });
+      await t.cmd('architecture.moveCurtainGridLine', { id: cw, dir: 'u', line: '1', at: 1.2 });
+      await t.cmd('architecture.mergeCurtainCells', { id: cw, keys: ['panel:2:0', 'panel:3:0'] });
+      await t.cmd('architecture.addCurtainGridLine', { id: cw, dir: 'v', at: 2.2, cell: 'panel:0:1' });
+      const wall = (await t.nodes()).find((n) => n.id === cw);
+      t.expect(wall.props.referenceLine?.kind === 'exteriorFace', 'the curtain wall keeps its exterior face as its line');
+      t.expect(wall.props.curtainGrid?.unlocked === true && wall.props.curtainGrid.gaps?.length > 0, 'its grid is unlocked and edited');
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-grid]').first().click();
+      await t.page.waitForSelector('[data-testid=curtain-grid]', { timeout: 10000 });
+      await t.page.locator('[data-cell="panel:2:0"]').click();
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-line="u:1"]').count() === 1, 'the moved line has its handle on the board');
+      await t.shot('curtain-grid-board', { of: '.dialog', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.7, pitch: -0.2, distance: 12, target: { x: 3.5, y: -4, z: 1.5 } }, false));
+      await t.wait(1500);
+      await t.shot('curtain-grid-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // The section editor (report #128) on the shared sketch canvas (audit S11 stage 2): Manage → Profile libraries → Draw a profile…
     // opens a sheet of its own; a T, then a rectangle with a chamber added in the middle from the side form; Finish sketch makes the
     // profile and goes back to the libraries to keep it.

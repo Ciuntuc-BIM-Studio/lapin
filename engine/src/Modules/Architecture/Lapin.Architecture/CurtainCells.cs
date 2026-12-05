@@ -633,9 +633,10 @@ public static class CurtainCells
                 var (spec, c, layout) = CurtainWalls.LayoutOf(ctx.Model, s.Wall);
                 var to = t.Point(s.Frame.At(s.Placed.Along, 0, 0).Xy);
                 var along = c.IsArc ? c.Project(to) : Openings.AlongOf(s.Wall, to);
-                var i = Enumerable.Range(0, layout.U.Count - 1).Where(k => along >= layout.U[k] - 1e-9 && along < layout.U[k + 1] + 1e-9).Cast<int?>().FirstOrDefault()
-                    ?? throw new CommandException($"{door.Name} would land off its curtain wall.");
-                var key = $"panel:{i}:{s.Key.Split(':')[2]}";
+                // The cell of its row there: the panel across that place at its cell's middle height (cells merged or added, decision 1175).
+                var mid = (s.Cell.Z0 + s.Cell.Z1) / 2;
+                var key = layout.Pieces.Where(p => p.Role == "panel" && p.Key.Split(':').Length == 3 && along >= layout.U[p.I0] - 1e-9 && along < layout.U[p.I1] + 1e-9 && mid >= p.Z0 - 1e-9 && mid <= p.Z1 + 1e-9)
+                    .Select(p => p.Key).FirstOrDefault() ?? throw new CommandException($"{door.Name} would land off its curtain wall.");
                 moves.Add((door, key));
             }
             foreach (var (door, key) in moves)

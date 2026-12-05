@@ -57,6 +57,7 @@ import { UnderStairDialog, openUnderStair } from './UnderStairDialog';
 import { UnderStairSection } from './UnderStairSection';
 import { dirOf, footFromTop } from './stairPlacement';
 import { CurtainWallSection } from './CurtainWallSection';
+import { curtainBase, curtainGridGrips, curtainLineArgs, otherSide, setCurtainLine, useCurtainLine, type CurtainLine } from './curtainGrid';
 import { RoomSection, RoomViewSection } from './RoomSection';
 import { roomGrips, roomRefs } from './rooms';
 import { newElement, typedBy } from './NewElement';
@@ -89,6 +90,7 @@ const FieldTemplatesDialog = lazyPart(() => import('./FieldTemplatesDialog').the
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const CurtainMembersDialog = lazyPart(() => import('./CurtainMembersDialog').then((m) => m.CurtainMembersDialog), { title: 'Curtain wall members' });
 const CurtainCellsDialog = lazyPart(() => import('./CurtainCellsDialog').then((m) => m.CurtainCellsDialog), { title: 'Curtain wall panels and doors' });
+const CurtainGridDialog = lazyPart(() => import('./CurtainGridDialog').then((m) => m.CurtainGridDialog), { title: 'Curtain wall grid' });
 const WallProfileDialog = lazyPart(() => import('./WallProfileDialog').then((m) => m.WallProfileDialog), { title: 'Wall profile' });
 const GateTypesDialog = lazyPart(() => import('./gates/GateTypesDialog').then((m) => m.GateTypesDialog), { title: 'Gate types' });
 const WallTypesDialog = lazyPart(() => import('./WallTypesDialog').then((m) => m.WallTypesDialog), { title: 'Wall types' });
@@ -245,15 +247,47 @@ const curvedWall: ToolDef = arcAlias({ id: 'architecture.curvedWall', label: 'Cu
 /** A curtain wall: two points (chained), or an arc (its start, its end, a point it passes through), of the type picked in the configurator, else the project's first. */
 const curtainWall: ToolDef = chainTool({
   id: 'architecture.curtainWall', label: 'Curtain wall', icon: CurtainWallIcon, shortcut: 'CW', properties: newElement('IfcCurtainWallType', 'curtainTypeId', 'curtainWalls'), typed: typedBy('IfcCurtainWallType', 'curtainTypeId', 'curtainWalls'),
+  // Drawn on the line chosen in the bar (decision 1174): its centre, a face or an offset; the wall keeps it.
   line: async (a, b, ctx) => {
     const typeId = useUi.getState().curtainTypeId;
-    await ctx.execute('architecture.addCurtainWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...(typeId ? { typeId } : {}) });
+    await ctx.execute('architecture.addCurtainWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...curtainLineArgs(useCurtainLine.getState()), ...(typeId ? { typeId } : {}) });
   },
   arc: async (a, b, p, ctx) => {
     const typeId = useUi.getState().curtainTypeId;
-    await ctx.execute('architecture.addCurtainWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...(typeId ? { typeId } : {}) });
+    await ctx.execute('architecture.addCurtainWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...curtainLineArgs(useCurtainLine.getState()), ...(typeId ? { typeId } : {}) });
   },
+  more: () => <CurtainLineOption />,
+  space: flipCurtainLine,
+  spaceHint: () => 'the other side',
 });
+
+/** Space with the Curtain wall tool: the same line on the other side (the faces swap, an offset changes sign). */
+function flipCurtainLine(): void {
+  const next = otherSide(useCurtainLine.getState());
+  setCurtainLine(next.line, next.offset);
+  useToolTick.setState((t) => ({ n: t.n + 1 }));
+}
+
+/** The line a curtain wall is drawn on, in the command line's bar while the tool is on (decision 1174); the walls keep it. */
+function CurtainLineOption() {
+  const { line, offset } = useCurtainLine();
+  return (
+    <>
+      <select className={`cad-layer${line !== 'centre' ? ' on' : ''}`} value={line} data-testid="curtain-line" title="The line you click: the curtain wall's centre, its exterior or interior face (the exterior is its right as you draw), or an offset; the curtain wall keeps it as its reference line"
+        onChange={(e) => { setCurtainLine(e.target.value as CurtainLine); useToolTick.setState((t) => ({ n: t.n + 1 })); }}>
+        <option value="centre">Centre</option>
+        <option value="exteriorFace">Exterior face</option>
+        <option value="interiorFace">Interior face</option>
+        <option value="offset">Offset from the centre</option>
+      </select>
+      {line === 'offset' && (
+        <LengthField metres={offset} testId="curtain-line-offset" style={{ width: 80 }} title="How far the line you click lies from the curtain wall's centre: positive to the left as you draw, negative to the right (the exterior)"
+          onCommit={(m) => { if (m != null) { setCurtainLine('offset', m); useToolTick.setState((t) => ({ n: t.n + 1 })); } }} />
+      )}
+      <button type="button" className="btn small" data-action="curtain-line-flip" onClick={flipCurtainLine} title="Space: the same line on the other side (the faces swap, an offset changes sign)">Other side (Space)</button>
+    </>
+  );
+}
 /**
  * Curtain walls from the drafted lines, polylines, arcs and circles selected on a plan, in one click (forum topic 282): Convert
  * to… → Curtain walls, one per segment and one per arc, of the type picked in the configurator, on the plan's storey; the lines go.
@@ -487,11 +521,30 @@ function openingGrips(node: NodeDto): Grip[] {
   return c && wall ? wallOpeningGrips(node.id, c, num(node, 'along'), num(node, 'width'), wall.id) : [];
 }
 
-/** A curtain wall: its ends, its middle, its arc. */
-function curtainGrips(node: NodeDto): Grip[] {
+/**
+ * A curtain wall: its ends, its middle, its arc, on the reference line it keeps (decision 1174; the axis following at its distance),
+ * a flip arrow (out of the building to the other side), and once its grid is unlocked a grip on each grid line (decision 1175).
+ */
+function curtainGrips(node: NodeDto, view?: GripView): Grip[] {
   const c = arcOf(node.props);
-  return c ? pathGrips(c, (s, e, rise) => ({ command: 'architecture.updateCurtainWall', args: { id: node.id, x1: s.x, y1: s.y, x2: e.x, y2: e.y, arc: rise } })) : [];
+  if (!c) return [];
+  const ref = referenceArc(node.props);
+  const update = (s: Vec2, e: Vec2, rise: number) => {
+    const axis = ref ? axisFromReference({ a: s, b: e, rise }, ref.left) : { a: s, b: e, rise };
+    return { command: 'architecture.updateCurtainWall', args: { id: node.id, x1: axis.a.x, y1: axis.a.y, x2: axis.b.x, y2: axis.b.y, arc: axis.rise } };
+  };
+  const flipped = node.props.flipped === true;
+  return [
+    ...pathGrips(ref?.arc ?? c, update),
+    flipAcross(c, flipped ? 1 : -1, 'Flip: out of the building to the other side', () => ({ command: 'architecture.flipCurtainWall', args: { ids: sameKind(node) } })),
+    ...curtainGridGrips(node, c, curtainBase(node, useSession.getState().nodes), view),
+  ];
 }
+/** A curtain wall's axis, and the reference line it keeps beside it (decision 1174). */
+const curtainRefs = (node: NodeDto): RefLine[] => {
+  const ref = referenceArc(node.props);
+  return [...pathRefs(node), ...(ref ? [{ ...pathRef(ref.arc), kind: 'reference' as const }] : [])];
+};
 /**
  * A slab, floor opening, ceiling or roof: its outline's vertices and edges (a roof's edge rules follow its edges). Their
  * edges may be arcs and their corners rounded or cut (forum topic 97, stage 2; forum topic 160 for roofs).
@@ -948,7 +1001,7 @@ const architecture: LapinModule = {
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
   grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {
@@ -963,7 +1016,7 @@ const architecture: LapinModule = {
   overlays: [FinishPainterPanel],
   drawingOverlays: [OpeningDimsInView, LayerEditDrawing],
   grips3d: architectureGrips3d,
-  references: { IfcWall: wallRefs, IfcCurtainWall: pathRefs, IfcSlab: contourRefs, IfcOpeningElement: contourRefs, IfcRoof: (n) => [...contourRefs(n), ...roofOpeningRefs(n)], IfcSpace: roomRefs, LapinRailing: railingRefs },
+  references: { IfcWall: wallRefs, IfcCurtainWall: curtainRefs, IfcSlab: contourRefs, IfcOpeningElement: contourRefs, IfcRoof: (n) => [...contourRefs(n), ...roofOpeningRefs(n)], IfcSpace: roomRefs, LapinRailing: railingRefs },
   similar: {
     IfcWall: (n) => { useUi.setState({ wallTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); setChainMode(wall.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(wall); },
     IfcSlab: (n) => { useUi.setState({ slabTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(slab); },

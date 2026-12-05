@@ -1,0 +1,149 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Architecture;
+
+/// <summary>
+/// One edit of a curtain wall's grid lines in one direction (forum topic 380, decision 1175): <c>move</c> a line the type's rule
+/// made, <c>add</c> a line of the user's own, <c>remove</c> a line the rule made. A rule's line is named by its
+/// <see cref="Index"/> counted from <see cref="From"/>, the edge it was nearer when edited (1: the first line in from that edge;
+/// along: <c>start</c> or <c>end</c>; up: <c>base</c> or <c>top</c>); a position (<see cref="At"/>) is measured from that edge
+/// too, so an edit near the end stays near the end when the wall grows. An added line has its own <see cref="Id"/> (<c>a1</c>,
+/// <c>a2</c>…): it names the line in the pieces' keys, so it keeps its GlobalIds whatever else changes.
+/// </summary>
+public sealed record GridLineEdit(string Op, string From, double At = 0, int Index = 0, string? Id = null)
+{
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["op"] = Op, ["from"] = From };
+        if (Op != "remove") o["at"] = Math.Round(At, 6);
+        if (Op == "add") o["id"] = Id; else o["index"] = Index;
+        return o;
+    }
+
+    public static GridLineEdit? Read(JsonNode? n)
+    {
+        if (n is not JsonObject o || (string?)o["op"] is not ("move" or "add" or "remove") || (string?)o["from"] is not { } from) return null;
+        var op = (string)o["op"]!;
+        var at = Json.Number(o["at"]) ?? 0;
+        if (!double.IsFinite(at)) return null;
+        if (op == "add") return (string?)o["id"] is { Length: > 0 } id ? new GridLineEdit(op, from, at, 0, id) : null;
+        return Json.Number(o["index"]) is { } i && i >= 1 ? new GridLineEdit(op, from, at, (int)i) : null;
+    }
+}
+
+/// <summary>
+/// A curtain wall's own grid (forum topic 380, decision 1175, docs/plan-curtain-unlock.md): "generate, then unlock". The grid is
+/// laid by its type's rules; unlocked (the whole wall, <see cref="Unlocked"/>, or chosen lines, members and cells,
+/// <see cref="Unlock"/>), its lines are moved, removed or added (<see cref="U"/> along, <see cref="V"/> up) and its cells merged
+/// (<see cref="Gaps"/>: the member segments taken out between them, <c>mullion:line:row</c> and <c>transom:bay:level</c>). The
+/// edits are kept apart from the rules, each anchored to the edge it was nearer: when the wall's length, height or boundary
+/// changes the rules lay the grid again and the edits go back on; an edit whose line is gone (or would come too close to
+/// another) waits, kept and said, until it can stand again. Without the attribute the wall is as its type lays it.
+/// </summary>
+public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unlock, IReadOnlyList<GridLineEdit> U, IReadOnlyList<GridLineEdit> V, IReadOnlyList<string> Gaps, int Next)
+{
+    /// <summary>The attribute a curtain wall keeps its own grid in.</summary>
+    public const string Key = "curtainGrid";
+
+    public static readonly CurtainGridEdits None = new(false, [], [], [], [], 1);
+
+    /// <summary>Whether it changes the grid at all (a lock alone does not).</summary>
+    public bool Edits => U.Count > 0 || V.Count > 0 || Gaps.Count > 0;
+
+    public static CurtainGridEdits Of(Entity w)
+    {
+        if (w.Attrs[Key] is not JsonObject o) return None;
+        static List<GridLineEdit> Lines(JsonNode? n) => (n as JsonArray)?.Select(GridLineEdit.Read).OfType<GridLineEdit>().ToList() ?? [];
+        static List<string> Strings(JsonNode? n) => (n as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().ToList() ?? [];
+        return new CurtainGridEdits(o["unlocked"] is JsonValue u && u.TryGetValue<bool>(out var b) && b, Strings(o["unlock"]), Lines(o["u"]), Lines(o["v"]), Strings(o["gaps"]),
+            Math.Max(1, (int)(Json.Number(o["next"]) ?? 1)));
+    }
+
+    public JsonObject? ToJson()
+    {
+        if (!Unlocked && Unlock.Count == 0 && !Edits) return null;
+        var o = new JsonObject();
+        if (Unlocked) o["unlocked"] = true;
+        if (Unlock.Count > 0) o["unlock"] = new JsonArray(Unlock.Select(k => (JsonNode)k).ToArray());
+        if (U.Count > 0) o["u"] = new JsonArray(U.Select(e => (JsonNode)e.ToJson()).ToArray());
+        if (V.Count > 0) o["v"] = new JsonArray(V.Select(e => (JsonNode)e.ToJson()).ToArray());
+        if (Gaps.Count > 0) o["gaps"] = new JsonArray(Gaps.Select(k => (JsonNode)k).ToArray());
+        if (Next > 1) o["next"] = Next;
+        return o;
+    }
+
+    /// <summary>The wall with these edits kept (none left: the attribute gone).</summary>
+    public Entity On(Entity w)
+    {
+        var attrs = w.CloneAttrs();
+        if (ToJson() is { } j) attrs[Key] = j; else attrs.Remove(Key);
+        return w.With(attrs: attrs);
+    }
+
+    /// <summary>Whether the wall, or one of <paramref name="keys"/> (a line <c>u:3</c>, a member, a cell), is unlocked.</summary>
+    public bool Allows(params string[] keys) => Unlocked || keys.Any(k => Unlock.Contains(k));
+
+    public IReadOnlyList<GridLineEdit> Of(string dir) => dir == "u" ? U : V;
+
+    public CurtainGridEdits With(string dir, IReadOnlyList<GridLineEdit> edits) => dir == "u" ? this with { U = edits } : this with { V = edits };
+
+    /// <summary>The edges a direction's edits are measured from: along, the start and the end; up, the base and the top.</summary>
+    public static (string First, string Last) Edges(string dir) => dir == "u" ? ("start", "end") : ("base", "top");
+}
+
+/// <summary>A direction of a curtain wall's grid as laid: its lines with the edges (ascending), each line's label, and the edits that wait.</summary>
+public sealed record GridAxis(IReadOnlyList<double> At, IReadOnlyList<string> Labels, IReadOnlyList<string> Kinds, IReadOnlyList<string> Waiting)
+{
+    /// <summary>
+    /// The lines the type's rule lays (<paramref name="generated"/>, inside the extent, ascending) with the edits on them. A rule's
+    /// line is labelled by its place among the rule's lines (1 …, the edges 0 and n + 1: the keys every curtain wall had), an added
+    /// line by its id. A moved line too close to another stays where the rule put it; an added one too close is left out; a line
+    /// named that the rule no longer lays: each of those waits (<see cref="Waiting"/>). <paramref name="adds"/> false: added and
+    /// removed lines wait (a wall under a boundary, stage 1).
+    /// </summary>
+    public static GridAxis Resolve(string dir, IReadOnlyList<double> generated, double extent, IReadOnlyList<GridLineEdit> edits, double minGap, bool adds = true)
+    {
+        var (first, _) = CurtainGridEdits.Edges(dir);
+        var n = generated.Count;
+        var waiting = new List<string>();
+        string Name(GridLineEdit e) => e.Op == "add" ? $"the added line {e.Id}" : $"line {e.Index} from the {e.From}";
+        int LabelOf(GridLineEdit e) => e.From == first ? e.Index : n + 1 - e.Index;
+        double PosOf(GridLineEdit e) => e.From == first ? e.At : extent - e.At;
+        var removed = new HashSet<int>();
+        var moved = new Dictionary<int, double>();
+        foreach (var e in edits)
+        {
+            if (e.Op == "add") continue;
+            var label = LabelOf(e);
+            if (!adds && e.Op == "remove") { waiting.Add($"{dir}: {Name(e)} is removed once the curtain wall has no drawn boundary."); continue; }
+            if (label < 1 || label > n) { waiting.Add($"{dir}: {Name(e)} is not in the grid now."); continue; }
+            if (e.Op == "remove") { removed.Add(label); moved.Remove(label); }
+            else if (!removed.Contains(label)) moved[label] = PosOf(e);
+        }
+        var lines = new List<(double At, string Label, string Kind)> { (0, "0", "edge"), (extent, $"{n + 1}", "edge") };
+        bool Clear(double at, int skip = -1) => at > minGap - 1e-9 && at < extent - minGap + 1e-9 && lines.All(l => Math.Abs(l.At - at) >= minGap - 1e-9);
+        for (var k = 1; k <= n; k++)
+            if (!removed.Contains(k) && !moved.ContainsKey(k)) lines.Add((generated[k - 1], $"{k}", "rule"));
+        foreach (var (label, at) in moved)
+        {
+            if (Clear(at)) { lines.Add((at, $"{label}", "moved")); continue; }
+            waiting.Add($"{dir}: line {label} moved to {Numbers.Mm(at)} mm comes too close to another line or an edge; it stays where its rule puts it.");
+            if (Clear(generated[label - 1])) lines.Add((generated[label - 1], $"{label}", "rule"));
+        }
+        foreach (var e in edits.Where(x => x.Op == "add"))
+        {
+            if (!adds) { waiting.Add($"{dir}: {Name(e)} stands once the curtain wall has no drawn boundary."); continue; }
+            var at = PosOf(e);
+            if (Clear(at)) lines.Add((at, e.Id!, "added"));
+            else waiting.Add($"{dir}: {Name(e)} at {Numbers.Mm(at)} mm is outside the wall or too close to another line.");
+        }
+        lines = lines.OrderBy(l => l.At).ToList();
+        return new GridAxis(lines.Select(l => l.At).ToList(), lines.Select(l => l.Label).ToList(), lines.Select(l => l.Kind).ToList(), waiting);
+    }
+
+    /// <summary>Positional labels (0 … n): a grid without edits, as every curtain wall had.</summary>
+    public static GridAxis Plain(IReadOnlyList<double> at) =>
+        new(at, Enumerable.Range(0, at.Count).Select(i => $"{i}").ToList(), at.Select((_, i) => i == 0 || i == at.Count - 1 ? "edge" : "rule").ToList(), []);
+}

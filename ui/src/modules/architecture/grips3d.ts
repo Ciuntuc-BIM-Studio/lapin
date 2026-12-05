@@ -18,6 +18,7 @@ import { useSession } from '../../engine/session';
 import { arcLength, arcOf, isArc, type Arc } from '../../viewport/arc';
 import { frameAt } from '../../viewport/gripKit';
 import { fromPairs } from '../../viewport/contour';
+import { curtainBase, curtainGridGrips3d } from './curtainGrid';
 
 const UP: Vec3 = { x: 0, y: 0, z: 1 };
 /** The least a wall stands over its base (WallTop.MinHeight). */
@@ -169,4 +170,10 @@ function roofGrips3d(n: NodeDto): Grip3D[] {
   }];
 }
 
-export const architectureGrips3d: Record<string, (n: NodeDto) => Grip3D[]> = { IfcWall: wallGrips3d, IfcSlab: slabGrips3d, IfcRoof: roofGrips3d };
+/** A curtain wall's grid lines, once unlocked (decision 1175): along the wall and up it. */
+function curtainGrips3d(n: NodeDto): Grip3D[] {
+  const c = arcOf(n.props);
+  return c && arcLength(c) > 1e-6 && !n.props.reference ? curtainGridGrips3d(n, c, curtainBase(n, useSession.getState().nodes)) : [];
+}
+
+export const architectureGrips3d: Record<string, (n: NodeDto) => Grip3D[]> = { IfcWall: wallGrips3d, IfcSlab: slabGrips3d, IfcRoof: roofGrips3d, IfcCurtainWall: curtainGrips3d };
