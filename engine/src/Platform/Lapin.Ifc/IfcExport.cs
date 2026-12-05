@@ -2036,6 +2036,10 @@ public static partial class IfcExport
                     case "deck": return o.Ifc43 ? new(IfcClass.Pavement, "RIGID", null) : new(IfcClass.Slab, "USERDEFINED", "Level crossing deck");
                     case "barrier": return o.Ifc43 ? new(IfcClass.Door, "BOOM_BARRIER", null) : new("IfcBuildingElementPart", "USERDEFINED", "Barrier");
                     case "signal": return o.Ifc43 ? new("IfcSignal", "VISUAL", null) : new("IfcBuildingElementPart", "USERDEFINED", "Signal");
+                    // A dome's members, panels and nodes (Studio, decision 1138): its frame, its glass or opaque infill, its hubs.
+                    case "dome-member": return new("IfcMember", "MEMBER", null);
+                    case "dome-panel": return new("IfcPlate", "CURTAIN_PANEL", null);
+                    case "dome-node": return new("IfcDiscreteAccessory", "USERDEFINED", "Node");
                 }
             return (host, prefix) switch
             {

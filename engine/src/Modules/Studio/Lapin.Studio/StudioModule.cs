@@ -140,6 +140,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IProjectUpgrade>(new PartEditorUpgrade());
         // A box's walls with its bottom and top: an assembly (IfcElementAssembly) of separate elements, without a body of its own.
         r.Class(new(Boxes.AssemblyClass, "Assembly", [], "#b9b2a6"));
+        // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): a configurator's element of members, nodes and panels.
+        Domes.Register(r);
         r.Service<IGeometryFilter>(this);
         // What its solids are exactly, for the IFC (advanced B-rep) and STEP exports (docs/plan-studio-freeform.md §9).
         r.Service<IIfcExactBodies>(new StudioExactBodies());
