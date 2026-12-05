@@ -24,6 +24,12 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     public double Ac => B * H;
 }
 
+/// <summary>
+/// The lever arm a best practice reads (§12.12): z/d at the governing bending face and its set, or none where As,min governs
+/// (<see cref="AsMinGoverns"/>), with the bending's As there and As,min (m²) for the reason.
+/// </summary>
+public sealed record LeverArmReading(double? Ratio, ForceSet Set, bool AsMinGoverns, double As, double AsMin);
+
 /// <summary>A stretch of a bar (m from its i end) and the Asw/s (m²/m) its type's stirrups give there.</summary>
 public sealed record StirrupZone(double From, double To, double AswS);
 
@@ -60,29 +66,37 @@ public static class ConcreteMembers
     }
 
     /// <summary>
-    /// The largest z/d the bending design gives over the sets, with its set — the least reinforced section, which is what a
-    /// project's best practice such as z ≤ 0.95 d reads (docs/plan-fem.md §12.12). Null for a column, whose bars come from strain
-    /// compatibility rather than a lever arm, and for a member whose sets carry no bending moment. It reads the arm the design
-    /// used (so a profile with <see cref="ConcreteNdp.LeverArmMax"/> reports its own cap) and changes nothing.
+    /// The z/d a project's best practice such as z ≤ 0.95 d reads (docs/plan-fem.md §12.12): the arm of the bending design at the
+    /// face and set that set the bar's bending reinforcement — the largest tension As the bending asks for over the sets, sagging
+    /// on the flange or hogging on the web, as the bending check takes it — and nothing at a face whose moment is too small to
+    /// need bars. Where that As stays under As,min, As,min sets the bars and no arm does, so the reading says so (<see
+    /// cref="LeverArmReading.AsMinGoverns"/>, no ratio) rather than a z/d near 1 from a moment that designs nothing. Null for a
+    /// column, whose bars come from strain compatibility rather than a lever arm, and for a member whose sets carry no bending
+    /// moment. It reads the arm the design used (so a profile with <see cref="ConcreteNdp.LeverArmMax"/> reports its own cap)
+    /// and changes nothing.
     /// </summary>
-    public static (double Value, ForceSet Set)? LeverArmRatio(ConcreteMember m, IReadOnlyList<ForceSet> sets)
+    public static LeverArmReading? LeverArmRatio(ConcreteMember m, IReadOnlyList<ForceSet> sets)
     {
         if (m.Column) return null;
         var c = m.C;
         var d = m.H - c.Edge;
-        (double Value, ForceSet Set)? worst = null;
+        (double As, double Z, ForceSet Set)? gov = null;
         foreach (var f in sets)
         {
             void Take(double moment, double b)
             {
                 if (moment <= 1e-9) return;
-                var ratio = ConcreteDesign.Bending(moment, b, d, c.Edge, c).Z / d;
-                if (worst is null || ratio > worst.Value.Value) worst = (ratio, f);
+                var (a, _, _, z) = ConcreteDesign.Bending(moment, b, d, c.Edge, c);
+                if (gov is null || a > gov.Value.As) gov = (a, z, f);
             }
             Take(Math.Max(0, f.Sections.Max(s => s.Mz)), m.SaggingB);
             Take(Math.Max(0, -f.Sections.Min(s => s.Mz)), m.B);
         }
-        return worst;
+        if (gov is not { } g) return null;
+        var asMin = ConcreteDesign.MinAs(m.B, d, c);
+        return g.As <= asMin + 1e-12
+            ? new LeverArmReading(null, g.Set, true, g.As, asMin)
+            : new LeverArmReading(g.Z / d, g.Set, false, g.As, asMin);
     }
 
     /// <summary>

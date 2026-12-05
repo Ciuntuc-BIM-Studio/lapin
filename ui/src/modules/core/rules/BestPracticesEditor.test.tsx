@@ -18,8 +18,8 @@ describe('the Asked by field of a best practice (issue #185)', () => {
 
   it('shows what the user wrote', () => {
     const html = renderToStaticMarkup(
-      <BestPracticesEditor values={{ items: [{ key: 'concrete.leverArm', limit: 0.95, source: 'Office rule, Spain' }] }} readOnly={false} onChange={() => true} setProblem={() => {}} />,
+      <BestPracticesEditor values={{ items: [{ key: 'concrete.leverArm', limit: 0.95, source: 'Office practice, client A' }] }} readOnly={false} onChange={() => true} setProblem={() => {}} />,
     );
-    expect(html).toMatch(/data-testid="rule-best-practice-source-concrete\.leverArm"[^>]*value="Office rule, Spain"/);
+    expect(html).toMatch(/data-testid="rule-best-practice-source-concrete\.leverArm"[^>]*value="Office practice, client A"/);
   });
 });

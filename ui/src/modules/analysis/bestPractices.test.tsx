@@ -18,6 +18,14 @@ describe('the line under the project best practices table on what it does not me
     expect(html).toContain('A Pass covers the rows listed and nothing else.');
   });
 
+  it('shows a row where As,min governs as not measured, not as a Fail (decision 1129)', () => {
+    const na = { ...pass, elementId: 'beam-3', value: null, ok: null, notMeasured: 'As,min governs' };
+    const html = renderToStaticMarkup(<BestPractices rules={1} rows={[pass, na]} total={2} scope={scope} />);
+    expect(html).toContain('As,min governs');
+    expect(html).toContain('Not measured');
+    expect(html).not.toContain('Fail');
+  });
+
   it('says it too when no element here gives the value', () => {
     const html = renderToStaticMarkup(<BestPractices rules={1} rows={[]} total={0} scope={scope} />);
     expect(html).toContain('no element here gives the value it reads');

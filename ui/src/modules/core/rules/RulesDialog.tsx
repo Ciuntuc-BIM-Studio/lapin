@@ -264,7 +264,7 @@ function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { 
   const held = readOnly || busy;
   return (
     <div data-testid="rules-ndps">
-      <p className="muted small">A nation&apos;s annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in <b>Design values</b> (<code>concreteNdp</code>). A value left out is the recommended one&apos;s; every value is the pack writer&apos;s, indicative.</p>
+      <p className="muted small">{"A nation's annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in Analysis results → Checks → Design values of the project → Concrete NDPs. A value left out is the recommended one's; every value is the pack writer's, indicative."}</p>
       {profiles.length === 0 && <p className="muted small">No profile of the project&apos;s: the checks take the recommended values.</p>}
       {profiles.length > 0 && (
         <table className="standards-table">
@@ -273,7 +273,7 @@ function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { 
             {profiles.map((p, i) => (
               <tr key={i} data-ndp={p.name}>
                 <td><Draft value={p.name} disabled={held} style={{ width: 110 }} testid={`rule-ndp-name-${i}`} onCommit={(t) => put(i, { name: t })} /></td>
-                <td><Draft value={p.label ?? ''} disabled={held} style={{ width: 220 }} placeholder="Spain (Código Estructural)" testid={`rule-ndp-label-${i}`} onCommit={(t) => put(i, { label: t })} /></td>
+                <td><Draft value={p.label ?? ''} disabled={held} style={{ width: 220 }} placeholder="Office practice" testid={`rule-ndp-label-${i}`} onCommit={(t) => put(i, { label: t })} /></td>
                 <td><Draft numeric className="num" disabled={held} style={{ width: 84 }} placeholder="none" testid={`rule-ndp-cap-${i}`}
                   value={cap(p) == null ? '' : String(cap(p))}
                   onCommit={(t) => put(i, { values: { ...p.values, leverArmMax: t.trim() === '' ? null : Number(t) } })} /></td>
@@ -284,7 +284,7 @@ function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { 
         </table>
       )}
       {!readOnly && profiles.length < 20 && <button type="button" className="btn" disabled={busy} data-field="rule-ndp-add" onClick={() => { const next = addNdpProfile(values); setProblem(ndpProblem(next)); send(next); }}><Plus size={13} />Add a profile</button>}
-      <p className="muted small">The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table&apos;s K, γc, γs, αcc) go in the pack&apos;s file or through <code>rules.update</code>.</p>
+      <p className="muted small">{"The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table's K, γc, γs, αcc) go in the pack's file or through rules.update."}</p>
     </div>
   );
 }

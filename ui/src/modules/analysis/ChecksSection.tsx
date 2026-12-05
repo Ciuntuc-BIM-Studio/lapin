@@ -150,7 +150,9 @@ export function BestPractices({ rules, rows, total, scope }: { rules: number; ro
       {rows.length === 0
         ? <p className="muted small" data-testid="checks-best-practices-empty">{total > 0
           ? 'The filters above hide every element these practices read.'
-          : <>The project lists {rules === 1 ? 'a best practice' : `${rules} best practices`}, and no element here gives the value it reads.</>}</p>
+          : rules === 1
+            ? 'The project lists a best practice, and no element here gives the value it reads.'
+            : `The project lists ${rules} best practices, and no element here gives the value it reads.`}</p>
         : (
           <div className="seismic-scroll">
             <table className="standards-table" data-testid="checks-best-practices">
@@ -165,8 +167,10 @@ export function BestPractices({ rules, rows, total, scope }: { rules: number; ro
                   <tr key={`${r.key}:${r.elementId}:${i}`} className="clickable" data-testid="checks-best-practice-row" data-ok={r.ok} onClick={() => select(r.elementId)}>
                     <td data-no-i18n>{r.elementName}</td>
                     <td data-no-i18n>{r.name}</td>
-                    <td data-no-i18n>{practiceText(r)}</td>
-                    <td className={r.ok ? 'ok-text' : 'warn-text'} data-testid="checks-best-practice-result" data-no-i18n><b>{practiceVerdict(r.ok)}</b></td>
+                    {r.value == null
+                      ? <td className="muted" title="As,min sets this element's bars, not the lever arm: there is no arm to read">{practiceText(r)}</td>
+                      : <td data-no-i18n>{practiceText(r)}</td>}
+                    <td className={r.ok == null ? 'muted' : r.ok ? 'ok-text' : 'warn-text'} data-testid="checks-best-practice-result"><b>{practiceVerdict(r.ok)}</b></td>
                     <td data-no-i18n>{r.source ?? '–'}</td>
                     <td data-no-i18n>{r.combinationName ?? '–'}</td>
                   </tr>
@@ -178,7 +182,7 @@ export function BestPractices({ rules, rows, total, scope }: { rules: number; ro
       <p className="muted small">Advisory: a best practice is the project&apos;s own, not a norm&apos;s, and it changes neither the checks nor the reinforcement.</p>
       {scopeLines.length > 0 && (
         <div data-testid="checks-best-practice-scope">
-          {scopeLines.map((line) => <p key={line} className="muted small" data-no-i18n>{line}</p>)}
+          {scopeLines.map((line) => <p key={line} className="muted small">{line}</p>)}
           <p className="muted small">A Pass covers the rows listed and nothing else.</p>
         </div>
       )}
@@ -281,7 +285,7 @@ function DesignValues() {
         <label className="row small" title="EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)">
           <span>Concrete NDPs</span>
           <select aria-label="Concrete NDP profile" data-testid="design-concreteNdp" value={(own.concreteNdp as string | undefined) ?? ''} onChange={(e) => set('concreteNdp', e.target.value === '' ? null : e.target.value)}>
-            <option value="">Default ({o.concreteNdpFallback ?? o.defaults.concreteNdp})</option>
+            <option value="">{`Default (${o.concreteNdpFallback ?? o.defaults.concreteNdp})`}</option>
             {(o.concreteNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
           </select>
         </label>

@@ -7567,6 +7567,50 @@ export const scenes = [
     },
   },
   {
+    // Project best practices (docs/plan-fem.md §12.12, PR #186, decision 1129): the frame of the analysis scene with a practice of
+    // z ≤ 0.95 d in a pack of the project's own; the 6 m beams' arm is read where their bending sets the bars and fails, the 4 m beams'
+    // bars are As,min, so they read Not measured; the line under the table says what the practice does not read yet.
+    id: 'analysis-best-practices',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const mat = (await t.nodes()).find((n) => n.name === concrete && n.type === 'IfcMaterial');
+      if (mat) await t.cmd('material.setData', { id: mat.id, params: [{ pset: 'Pset_MaterialCommon', name: 'MassDensity', value: 2500 }] });
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
+      // The project's own pack, with one practice: the lever arm at most 0.95 d, asked by the office.
+      const listed = await t.call('doc.query', { name: 'rules.list', args: {} });
+      const builtin = listed.items.find((i) => i.builtin);
+      const mine = (await t.cmd('rules.create', { from: builtin.id, name: 'Office rules', activate: true })).id;
+      await t.cmd('rules.update', { id: mine, section: 'bestPractices', values: { items: [{ key: 'concrete.leverArm', limit: 0.95, source: 'Office practice' }] } });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-cases]').count()) > 0, 'the Analysis results dialog opens');
+      const checks = t.page.locator('[data-testid=analysis-checks]');
+      const block = checks.locator('[data-testid=checks-best-practices-block]');
+      await t.until(async () => (await block.locator('[data-testid=checks-best-practice-row]').count()) >= 4, 'the Project best practices table lists the beams', 120000);
+      const found = await t.call('doc.query', { name: 'analysis.checks', args: {} });
+      const rows = found.bestPractices ?? [];
+      t.expect(rows.some((r) => r.ok === false) && rows.some((r) => r.ok === null && r.notMeasured === 'As,min governs'), `a beam fails and a beam whose bars are As,min is not measured (${JSON.stringify(rows.map((r) => [r.value, r.ok]))})`);
+      t.expect(await block.locator('[data-testid=checks-best-practice-scope]').count() === 1, 'the line under the table says what the practice does not read yet');
+      await block.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+      await t.wait(400);
+      await tallShot(t, 'analysis-best-practices', '[data-testid=checks-best-practices-block]');
+    },
+  },
+  {
     // Decision 445: File → Preferences (grid and snaps), the snap menu, a UCS in a plan, the project's points in 3D.
     id: 'preferences',
     touches: ['core', 'drafting'],

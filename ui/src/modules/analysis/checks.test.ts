@@ -158,6 +158,11 @@ describe('the project best practices (docs/plan-fem.md §12.12)', () => {
     expect(practiceVerdict(true)).toBe('Pass');
     expect(practiceVerdict(false)).toBe('Fail');
   });
+  it('says why a row has no value and gives it no verdict, never a Fail (decision 1129)', () => {
+    expect(practiceText({ value: null, limit: 0.95, notMeasured: 'As,min governs' })).toBe('As,min governs');
+    expect(practiceText({ value: null, limit: 0.95 })).toBe('Not measured');
+    expect(practiceVerdict(null)).toBe('Not measured');
+  });
   it('follows the material and storey filters: a practice of a bar they hide is hidden with it', () => {
     const rows = [
       { key: 'concrete.leverArm', name: 'Lever arm z/d', elementId: 'beam-1', elementName: 'B30x50', value: 0.997, limit: 0.95, ok: false },

@@ -17,7 +17,8 @@ export interface SurfaceCheckedDto extends CheckedDto { reinforcement?: Reinforc
 /** One of the project's best practices against the design (docs/plan-fem.md §12.12): advisory, never a mandatory check. */
 export interface BestPracticeDto {
   key: string; name: string; source?: string | null; elementId: string; elementName: string;
-  value: number; limit: number; ok: boolean; combination?: string | null; combinationName?: string | null;
+  /** No value, and no verdict, where the element gives none to read: the lever arm where As,min governs (`notMeasured` says why). */
+  value: number | null; limit: number; ok: boolean | null; notMeasured?: string | null; combination?: string | null; combinationName?: string | null;
 }
 /**
  * What a listed practice reads and what it leaves out (docs/plan-fem.md §12.12): said on every run, so that a table of passes
@@ -87,9 +88,9 @@ export const lengthsTitle = (l: LengthsDto): string => `${lengthAxisText('y-y', 
 
 // ── The project's best practices ──
 
-/** A practice's verdict as the checklist words it. */
-export function practiceVerdict(ok: boolean): 'Pass' | 'Fail' {
-  return ok ? 'Pass' : 'Fail';
+/** A practice's verdict as the checklist words it: none where nothing was measured (As,min governs), never a Fail. */
+export function practiceVerdict(ok: boolean | null | undefined): 'Pass' | 'Fail' | 'Not measured' {
+  return ok == null ? 'Not measured' : ok ? 'Pass' : 'Fail';
 }
 
 /** The practices of the elements the filters leave shown: a practice of a bar the material or storey filter hides is hidden too. */
@@ -97,9 +98,9 @@ export function practicesFor(rows: BestPracticeDto[], shown: Set<string>): BestP
   return rows.filter((r) => shown.has(r.elementId));
 }
 
-/** A practice's value against its limit, three decimals: "0.972 ≤ 0.950". */
-export function practiceText(r: Pick<BestPracticeDto, 'value' | 'limit'>): string {
-  return `${r.value.toFixed(3)} ≤ ${r.limit.toFixed(3)}`;
+/** A practice's value against its limit, three decimals: "0.972 ≤ 0.950"; with no value, why (the engine's words). */
+export function practiceText(r: Pick<BestPracticeDto, 'value' | 'limit' | 'notMeasured'>): string {
+  return r.value == null ? (r.notMeasured ?? 'Not measured') : `${r.value.toFixed(3)} ≤ ${r.limit.toFixed(3)}`;
 }
 
 /**

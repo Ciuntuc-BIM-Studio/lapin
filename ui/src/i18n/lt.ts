@@ -11,6 +11,45 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
+  "Project best practices": "Projekto gerosios praktikos",
+  "The filters above hide every element these practices read.": "Aukščiau esantys filtrai paslepia kiekvieną elementą, kurį skaito šios praktikos.",
+  "The project lists a best practice, and no element here gives the value it reads.": "Projektas nurodo vieną gerąją praktiką, ir joks elementas čia neduoda vertės, kurią ji skaito.",
+  "Practice": "Praktika",
+  "Value / limit": "Vertė / riba",
+  "Asked by": "Reikalauja",
+  "The value the design gives against the limit the practice keeps": "Vertė, kurią duoda projektavimas, palyginti su riba, kurios laikosi praktika",
+  "The combination the value was read from": "Derinys, iš kurio perskaityta vertė",
+  "As,min sets this element's bars, not the lever arm: there is no arm to read": "Šio elemento armatūrą lemia As,min, o ne vidinių jėgų petys: nėra peties, kurį būtų galima perskaityti",
+  "Not measured": "Neišmatuota",
+  "As,min governs": "Lemia As,min",
+  "Advisory: a best practice is the project's own, not a norm's, and it changes neither the checks nor the reinforcement.": "Patariamoji: geroji praktika yra projekto, o ne normos, ir ji nekeičia nei patikrų, nei armatūros.",
+  "Lever arm z/d": "Vidinių jėgų petys z/d",
+  "concrete beams in bending": "lenkiamos betoninės sijos",
+  "slabs and columns": "plokštės ir kolonos",
+  "A Pass covers the rows listed and nothing else.": "„Praeina“ apima tik išvardytas eilutes ir nieko daugiau.",
+  "EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)": "EN 1992-1-1 nacionaliniu lygiu nustatomi parametrai, kuriuos naudoja betono patikros: rekomenduojamas profilis arba profilis iš projekto taisyklių paketo (Valdymas → Taisyklės → Betono NDP)",
+  "Concrete NDPs": "Betono NDP",
+  "Concrete NDP profile": "Betono NDP profilis",
+  "Default (recommended)": "Numatytasis (rekomenduojamas)",
+  "Best practices": "Gerosios praktikos",
+  "The engine did not answer.": "Variklis neatsakė.",
+  "A nation's annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in Analysis results → Checks → Design values of the project → Concrete NDPs. A value left out is the recommended one's; every value is the pack writer's, indicative.": "Šalies nacionalinis priedas, užsakovas ar biuras čia gali suteikti betono patikroms savo EN 1992-1-1 NDP vertes kaip duomenis: projektas pasirenka vieną skiltyje Skaičiavimo rezultatai → Patikros → Projekto skaičiuotinės reikšmės → Betono NDP. Praleista vertė yra rekomenduojamo profilio; kiekviena vertė yra paketo autoriaus, orientacinė.",
+  "No profile of the project's: the checks take the recommended values.": "Projektas neturi savo profilio: patikros naudoja rekomenduojamas vertes.",
+  "Lever arm cap z/d": "Peties riba z/d",
+  "An upper bound on the bending lever arm z, as a fraction of d; empty: none, the block's own arm": "Viršutinė vidinių jėgų peties z riba lenkiant, kaip d dalis; tuščia: nėra, paties įtempių bloko petys",
+  "Remove it": "Pašalinti",
+  "Add a profile": "Pridėti profilį",
+  "The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table's K, γc, γs, αcc) go in the pack's file or through rules.update.": "Kitos vertės (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, tarpatramių lentelės K, γc, γs, αcc) rašomos paketo faile arba per rules.update.",
+  "Office practice": "Biuro praktika",
+  "A best practice is the project's own, not a norm's: the checks report it as pass or fail beside the design checks and it changes neither the design nor the reinforcement. Lapin's pack lists none.": "Geroji praktika yra projekto, o ne normos: patikros ją nurodo kaip praeinančią ar nepraeinančią šalia projektavimo patikrų, ir ji nekeičia nei projektavimo, nei armatūros. Lapin paketas nenurodo jokios.",
+  "No best practice: the checks report none.": "Gerųjų praktikų nėra: patikros nenurodo jokios.",
+  "Limit": "Riba",
+  "The value the design must keep to": "Vertė, kurios turi laikytis projektavimas",
+  "The office, client or practice that asks for it": "Biuras, užsakovas ar praktika, kurie jos reikalauja",
+  "Add a best practice": "Pridėti gerąją praktiką",
+  "Every value is the pack writer's, indicative: check it against the practice in force.": "Kiekviena vertė yra paketo autoriaus, orientacinė: patikrinkite ją pagal galiojančią praktiką.",
+  "A profile needs a name": "Profiliui reikia pavadinimo",
   // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
   "In the line's colour": "Linijos spalva",
   "A colour of its own (else the line's)": "Sava spalva (kitaip – linijos)",
@@ -15003,6 +15042,15 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
+  [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Projektas nurodo gerųjų praktikų: ${m[1]}, ir joks elementas čia neduoda vertės, kurią jos skaito.`],
+  [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => LT[x] ?? x; return `${tr(m[1])} skaitomas tik: ${tr(m[2])}. Dar neišmatuota: ${tr(m[3])}.`; }],
+  [/^(.+): the name is at most 40 characters$/, (m) => `${m[1]}: pavadinimas yra ne ilgesnis nei 40 simbolių`],
+  [/^“(.+)” is Lapin's own profile: give the profile another name$/, (m) => `„${m[1]}“ yra paties Lapin profilis: suteikite profiliui kitą pavadinimą`],
+  [/^(.+): the name is used twice$/, (m) => `${m[1]}: pavadinimas naudojamas du kartus`],
+  [/^(.+): the lever arm cap is between ([\d.]+) and ([\d.]+)$/, (m) => `${m[1]}: peties riba yra tarp ${m[2]} ir ${m[3]}`],
+  [/^(.+): the limit is between ([\d.]+) and ([\d.]+)$/, (m) => { const tr = (x: string) => LT[x] ?? x; return `${tr(m[1])}: riba yra tarp ${m[2]} ir ${m[3]}`; }],
+  [/^Lapin cannot measure (.+)$/, (m) => `Lapin negali išmatuoti ${m[1]}`],
   // DXF import: 3D surfaces as a terrain (decision 960)
   [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (yra vertikalių sienelių (${m[2]})): jo reljefas trianguliuojamas iš jų viršūnių.`],
   [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Sluoksnio ${m[1]} 3D paviršiai nėra žemės paviršius (taške (${m[2]}) yra du aukščiai: ${m[3]} ir ${m[4]}): jo reljefas trianguliuojamas iš jų viršūnių.`],

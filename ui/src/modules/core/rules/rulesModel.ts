@@ -386,7 +386,7 @@ export const checksAccessibility = (a: AccessibilitySection): boolean =>
 export interface BestPracticeItem { key: string; limit: number; label?: string; source?: string }
 export interface BestPracticesSection { items?: BestPracticeItem[] }
 
-/** The measures the engine reports (BestPracticeRuleSection.Metrics), with the limit a new practice starts at (Spain's 0.95 d). */
+/** The measures the engine reports (BestPracticeRuleSection.Metrics), with the limit a new practice starts at (0.95 d, a common office practice). */
 export const BEST_PRACTICE_METRICS: { key: string; label: string; min: number; max: number; limit: number }[] = [
   { key: 'concrete.leverArm', label: 'Lever arm z/d', min: 0.5, max: 1, limit: 0.95 },
 ];

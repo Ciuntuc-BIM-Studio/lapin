@@ -28,24 +28,24 @@ public class NdpRuleSectionTests
         Assert.Contains("stays as it is", Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "recommended" }))).Message);
         Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = " " })));
         Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = new string('x', 41) })));
-        Assert.Throws<CommandException>(() => s.Check(Profiles(new JsonObject { ["name"] = "es" }, new JsonObject { ["name"] = "ES" })));
-        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["span"] = 0.95 } })));
-        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["leverArmMax"] = 1.2 } })));
-        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["gammaC"] = 0.5 } })));
-        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "es", ["label"] = new string('x', 81) })));
+        Assert.Throws<CommandException>(() => s.Check(Profiles(new JsonObject { ["name"] = "office" }, new JsonObject { ["name"] = "OFFICE" })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["span"] = 0.95 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["leverArmMax"] = 1.2 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["gammaC"] = 0.5 } })));
+        Assert.Throws<CommandException>(() => s.Check(One(new JsonObject { ["name"] = "office", ["label"] = new string('x', 81) })));
         Assert.Throws<CommandException>(() => s.Check(new JsonObject { ["profiles"] = new JsonObject() }));
 
         // Its label and values kept as given; reading it twice gives the same section.
-        var one = s.Check(One(new JsonObject { ["name"] = " es ", ["label"] = " Spain (Código Estructural) ", ["values"] = new JsonObject { ["crdc"] = 0.12, ["leverArmMax"] = 0.95 } }));
-        Assert.Equal("es", (string)one["profiles"]![0]!["name"]!);
-        Assert.Equal("Spain (Código Estructural)", (string)one["profiles"]![0]!["label"]!);
+        var one = s.Check(One(new JsonObject { ["name"] = " office ", ["label"] = " Office practice (client) ", ["values"] = new JsonObject { ["crdc"] = 0.12, ["leverArmMax"] = 0.95 } }));
+        Assert.Equal("office", (string)one["profiles"]![0]!["name"]!);
+        Assert.Equal("Office practice (client)", (string)one["profiles"]![0]!["label"]!);
         Assert.Equal(0.12, (double)one["profiles"]![0]!["values"]!["crdc"]!, 9);
         Assert.True(JsonNode.DeepEquals(one, s.Check(one)));
 
         // Through the command: refused with why, the pack unchanged.
         var f = LoadCaseTests.F();
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Mine", ["activate"] = true })!["id"]!;
-        var e = Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject { ["id"] = pack, ["section"] = "concreteNdps", ["values"] = One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["leverArmMax"] = 1.2 } }) }));
+        var e = Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject { ["id"] = pack, ["section"] = "concreteNdps", ["values"] = One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["leverArmMax"] = 1.2 } }) }));
         Assert.Contains("between 0.5 and 1", e.Message);
     }
 
@@ -70,7 +70,7 @@ public class NdpRuleSectionTests
         var f = t.F;
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
         // Not listed yet: a project cannot name it.
-        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "es" }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "office" }));
         // The recommended profile's span/depth limit (Table 7.4N's K = 1.0), for the comparison.
         var limitBefore = DeflectionLimit(f, t.Beams[0]);
         // The practice of z ≤ 0.95 d as it reads under the recommended profile: the beams' own arms, above 0.95 d (the baseline
@@ -83,30 +83,42 @@ public class NdpRuleSectionTests
         Practice();
         var underRecommended = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.NotEmpty(underRecommended["bestPractices"]!.AsArray());
-        Assert.All(underRecommended["bestPractices"]!.AsArray(), r => Assert.False((bool)r!["ok"]!));
+        // Under its own weight alone As,min sets every beam's bars, so no arm is read: each row is "not measured", never a Fail
+        // (decision 1129; the loaded frame below reads them).
+        Assert.All(underRecommended["bestPractices"]!.AsArray(), r => Assert.Null(r!["ok"]));
+        Assert.All(underRecommended["bestPractices"]!.AsArray(), r => Assert.Equal("As,min governs", (string)r!["notMeasured"]!));
         f.Run("rules.update", new JsonObject
         {
             ["id"] = pack,
             ["section"] = "concreteNdps",
             ["values"] = Profiles(new JsonObject
             {
-                ["name"] = "es", ["label"] = "Spain (office)",
+                ["name"] = "office", ["label"] = "Office practice",
                 ["values"] = new JsonObject { ["kSimple"] = 1.3, ["leverArmMax"] = 0.95 },
             }),
         });
         // Listed, so a project may name it, and the checks take its label and its arm.
         var options = f.Session.Query("analysis.designOptions", [])!.AsObject();
-        Assert.Contains("es", options["concreteNdp"]!.AsArray().Select(n => (string)n!));
-        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "es" });
+        Assert.Contains("office", options["concreteNdp"]!.AsArray().Select(n => (string)n!));
+        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "office" });
         var checks = f.Session.Query("analysis.checks", [])!.AsObject();
-        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("Spain (office)"));
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("Office practice"));
         // The profile's K = 1.3 is what the span/depth check takes now: its limit is a third higher.
         // The check's values are rounded to four places, so the third is the honest one.
         Assert.Equal(1.3, DeflectionLimit(f, t.Beams[0]) / limitBefore, 3);
-        // And the same practice of z ≤ 0.95 d now passes: the profile caps what the practice reads.
-        var withPractice = f.Session.Query("analysis.checks", [])!.AsObject();
-        Assert.NotEmpty(withPractice["bestPractices"]!.AsArray());
-        Assert.All(withPractice["bestPractices"]!.AsArray(), r => Assert.True((bool)r!["ok"]!));
+        // Loaded (5 kN/m²), the 6 m beams' bending sets their bars: their arm, capped at 0.95 d by the profile, passes, where the
+        // recommended values give 0.9944 and Fail.
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        static List<JsonNode> Read(JsonObject c) => c["bestPractices"]!.AsArray().Where(r => r!["value"] is not null).Select(r => r!).ToList();
+        var withPractice = Read(f.Session.Query("analysis.checks", [])!.AsObject());
+        Assert.Equal(2, withPractice.Count);
+        Assert.All(withPractice, r => Assert.Equal(0.95, (double)r["value"]!, 4));
+        Assert.All(withPractice, r => Assert.True((bool)r["ok"]!));
+        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = null });
+        var recommendedLoaded = Read(f.Session.Query("analysis.checks", [])!.AsObject());
+        Assert.Equal(2, recommendedLoaded.Count);
+        Assert.All(recommendedLoaded, r => Assert.Equal(0.9944, (double)r["value"]!, 4));
+        Assert.All(recommendedLoaded, r => Assert.False((bool)r["ok"]!));
         // A project's own profile of the recommended name would be Lapin's own: refused as data.
         Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject
         {
@@ -130,7 +142,7 @@ public class NdpRuleSectionTests
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })?["id"]!;
         static JsonObject Section(string name) => Profiles(new JsonObject { ["name"] = name, ["values"] = new JsonObject { ["leverArmMax"] = 0.95 } });
         static JsonObject Whole(string name) => new() { ["concreteNdps"] = Section(name) };
-        static string[] Arms(JsonObject checks) => checks["bestPractices"]!.AsArray().Select(r => $"{(string)r!["elementId"]!} {r["value"]!.ToJsonString()}").ToArray();
+        static string[] Arms(JsonObject checks) => checks["bestPractices"]!.AsArray().Select(r => $"{(string)r!["elementId"]!} {r["value"]?.ToJsonString() ?? "n.a."}").ToArray();
         var empty = new JsonObject { ["profiles"] = new JsonArray() };
         void Unchanged() => Assert.True(JsonNode.DeepEquals(empty, (JsonObject)f.Session.Query("rules.get", new JsonObject { ["id"] = pack })!["sections"]!["concreteNdps"]!));
         int Packs() => f.Model.OfClass(RulePacks.Class).Count();
@@ -160,11 +172,11 @@ public class NdpRuleSectionTests
             f.Run("rules.create", new JsonObject { ["name"] = "Pirate", ["def"] = Whole("recommended") })).Message);
         Assert.Equal(packsBefore, Packs());
         // A file: one of the project's own, its profile renamed to Lapin's, imported as it is (no merging, so every row is read).
-        f.Run("rules.update", new JsonObject { ["id"] = pack, ["section"] = "concreteNdps", ["values"] = Section("es") });
+        f.Run("rules.update", new JsonObject { ["id"] = pack, ["section"] = "concreteNdps", ["values"] = Section("office") });
         var file = (string)f.Session.Query("rules.export", new JsonObject { ["id"] = pack })!["text"]!;
-        Assert.Contains("\"name\": \"es\"", file);
+        Assert.Contains("\"name\": \"office\"", file);
         Assert.Contains("stays as it is", Assert.Throws<CommandException>(() =>
-            f.Run("rules.import", new JsonObject { ["text"] = file.Replace("\"name\": \"es\"", "\"name\": \"recommended\"") })).Message);
+            f.Run("rules.import", new JsonObject { ["text"] = file.Replace("\"name\": \"office\"", "\"name\": \"recommended\"") })).Message);
         Assert.Equal(packsBefore, Packs());
         f.Run("rules.update", new JsonObject { ["id"] = pack, ["section"] = "concreteNdps", ["values"] = null });
 
@@ -199,11 +211,11 @@ public class NdpRuleSectionTests
         // Each bound is right but the pair is not: no strut angle is left to take.
         var pair = Assert.Throws<CommandException>(() => s.Check(One(new JsonObject
         {
-            ["name"] = "es", ["values"] = new JsonObject { ["cotThetaMin"] = 2.0, ["cotThetaMax"] = 1.5 },
+            ["name"] = "office", ["values"] = new JsonObject { ["cotThetaMin"] = 2.0, ["cotThetaMax"] = 1.5 },
         })));
         Assert.Contains("the least cot θ (2) is above the largest (1.5)", pair.Message);
         // The right way round is read as given.
-        var ok = s.Check(One(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["cotThetaMin"] = 1.0, ["cotThetaMax"] = 2.5 } }));
+        var ok = s.Check(One(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["cotThetaMin"] = 1.0, ["cotThetaMax"] = 2.5 } }));
         Assert.Equal(1.0, (double)ok["profiles"]![0]!["values"]!["cotThetaMin"]!, 9);
     }
 
@@ -216,9 +228,9 @@ public class NdpRuleSectionTests
         f.Run("rules.update", new JsonObject
         {
             ["id"] = pack, ["section"] = "concreteNdps",
-            ["values"] = Profiles(new JsonObject { ["name"] = "es", ["values"] = new JsonObject { ["leverArmMax"] = 0.95 } }),
+            ["values"] = Profiles(new JsonObject { ["name"] = "office", ["values"] = new JsonObject { ["leverArmMax"] = 0.95 } }),
         });
-        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "es" });
+        f.Run("analysis.setDesign", new JsonObject { [ConcreteNdp.Key] = "office" });
         // The pack's file edited by hand: a profile without a name. No command would store it, but a project may carry it.
         f.Session.Edit("by hand", e =>
         {
@@ -234,8 +246,8 @@ public class NdpRuleSectionTests
         var checks = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.NotEmpty(checks["members"]!.AsArray());
         // And the run says the profile it keeps is not one the rules in use list: the recommended values are taken.
-        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("„es”, which the rules in use do not list"));
-        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(f.Session.Reader.Model, "es"));
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).Contains("„office”, which the rules in use do not list"));
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of(f.Session.Reader.Model, "office"));
     }
 
     /// <summary>The span/depth limit (L/d) a beam's deflection check took.</summary>

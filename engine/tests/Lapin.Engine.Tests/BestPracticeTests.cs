@@ -9,7 +9,7 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// A project's best practices (docs/plan-fem.md §12.12): the user asked for "a checklist of project best practices that will pass
-/// or fail the check", with Spain's z ≤ 0.95 d as the first one, kept in the project's rule pack as data. They are advisory: the
+/// or fail the check", with an office's z ≤ 0.95 d as the first one, kept in the project's rule pack as data. They are advisory: the
 /// design run reports each against the arm the design used, beside the mandatory checks, and no check, bar or utilisation reads
 /// them back (the user's "not mandatory, good to check" and the repository's "extend, never break"). Lapin's own pack lists none.
 /// </summary>
@@ -57,10 +57,10 @@ public class BestPracticeTests
         Assert.Throws<CommandException>(() => s.Check(new JsonArray()));
 
         // A label left out takes the measure's name; a source is kept; reading it twice gives the same section.
-        var one = s.Check(new JsonObject { ["items"] = new JsonArray(new JsonObject { ["key"] = " concrete.leverArm ", ["limit"] = 0.95, ["source"] = " Office rule, Spain " }) });
+        var one = s.Check(new JsonObject { ["items"] = new JsonArray(new JsonObject { ["key"] = " concrete.leverArm ", ["limit"] = 0.95, ["source"] = " Office practice " }) });
         Assert.Equal("concrete.leverArm", (string)one["items"]![0]!["key"]!);
         Assert.Equal("Lever arm z/d", (string)one["items"]![0]!["label"]!);
-        Assert.Equal("Office rule, Spain", (string)one["items"]![0]!["source"]!);
+        Assert.Equal("Office practice", (string)one["items"]![0]!["source"]!);
         Assert.True(JsonNode.DeepEquals(one, s.Check(one)));
 
         // Through the command: refused with why, the pack as it was.
@@ -83,17 +83,75 @@ public class BestPracticeTests
         var member = new ConcreteMember(1, 0.143 + c.Edge, 1, false, c, 1, 1);
         var set = new ForceSet("uls/test", "test",
             Enumerable.Range(0, 21).Select(i => new Section(i / 20.0, 0, 0, 0, 0, 0, 18.32)).ToList(), 1);
-        Assert.Equal(0.9724, ConcreteMembers.LeverArmRatio(member, [set])!.Value.Value, 4);
+        Assert.Equal(0.9724, ConcreteMembers.LeverArmRatio(member, [set])!.Ratio!.Value, 4);
 
         static BestPracticeRuleSection.Rule Rule(double limit) => new("concrete.leverArm", limit, "Lever arm z/d", "Office rule");
         var measure = new BestPracticeRuleSection.Measure("concrete.leverArm", "slab", "Slab strip", 0.9724, "uls/test", "test");
         var fails = BestPracticeRuleSection.Evaluate([Rule(0.95)], [measure]).Single();
         Assert.False(fails.Ok);
-        Assert.Equal(0.9724, fails.Value, 4);
+        Assert.Equal(0.9724, fails.Value!.Value, 4);
         Assert.Equal("Office rule", fails.Source);
         Assert.True(BestPracticeRuleSection.Evaluate([Rule(0.98)], [measure]).Single().Ok);
         // A practice the model gives no measure for reports nothing (the run's note says so).
         Assert.Empty(BestPracticeRuleSection.Evaluate([new BestPracticeRuleSection.Rule("concrete.leverArm", 0.95, "Lever arm z/d", null)], []));
+    }
+
+    /// <summary>A 300 × 500 beam (d = 450 mm, C25/30, B500) carrying the given moments along it in one combination.</summary>
+    static (ConcreteMember Member, ForceSet Set) Beam300x500(params double[] mz)
+    {
+        var c = new ConcreteValues(25e6);
+        var member = new ConcreteMember(0.3, 0.45 + c.Edge, 6, false, c, 6, 6);
+        var set = new ForceSet("uls/1", "ULS 1", mz.Select((m, i) => new Section(6.0 * i / (mz.Length - 1), 0, 0, 0, 0, 0, m)).ToList(), 6);
+        return (member, set);
+    }
+
+    [Fact]
+    public void The_lever_arm_is_read_at_the_face_that_sets_the_bending_reinforcement_not_at_a_face_with_a_tiny_moment()
+    {
+        // 150 kN·m sagging at midspan, 2 kN·m hogging at the ends. K = 150 / (0.3 · 0.45² · 25 000) = 0.0988 and the block's arm
+        // (αcc 1.0, γc 1.5) z/d = 0.5 + √(0.25 − K / (2 · 0.667)) = 0.9194, so As = 150 / (434 783 · 0.9194 · 0.45) = 8.34 cm², over
+        // As,min = 0.26 · 2.565 / 500 · 0.3 · 0.45 = 1.80 cm²: the bottom face designs the bars and its arm is the one read. The
+        // hogging face's 2 kN·m gives K = 0.0013 and z/d = 0.9990, which the reading over both faces took (PR #186 as merged), so
+        // z ≤ 0.95 d failed on nearly every beam.
+        var (member, set) = Beam300x500(-2, 150, -2);
+        var arm = ConcreteMembers.LeverArmRatio(member, [set])!;
+        Assert.False(arm.AsMinGoverns);
+        Assert.Equal(0.9194, arm.Ratio!.Value, 4);
+        Assert.Equal(8.34, arm.As * 1e4, 2);
+        Assert.Equal(1.80, arm.AsMin * 1e4, 2);
+        Assert.Equal("uls/1", arm.Set.Key);
+        var rule = new BestPracticeRuleSection.Rule("concrete.leverArm", 0.95, "Lever arm z/d", null);
+        var row = BestPracticeRuleSection.Evaluate([rule], [new("concrete.leverArm", "b", "B", arm.Ratio, arm.Set.Key, arm.Set.Name)]).Single();
+        Assert.True(row.Ok);
+
+        // Of two combinations, the one with the larger bars is read, not the one with the larger z/d: 150 kN·m in one, 60 in the
+        // other (z/d 0.9694, As 3.16 cm²).
+        var (_, light) = Beam300x500(0, 60, 0);
+        light = light with { Key = "uls/2", Name = "ULS 2" };
+        Assert.Equal(0.9694, ConcreteMembers.LeverArmRatio(member, [light])!.Ratio!.Value, 4);
+        var both = ConcreteMembers.LeverArmRatio(member, [light, set])!;
+        Assert.Equal("uls/1", both.Set.Key);
+        Assert.Equal(0.9194, both.Ratio!.Value, 4);
+    }
+
+    [Fact]
+    public void Where_As_min_governs_the_lever_arm_is_not_measured_and_the_practice_neither_passes_nor_fails()
+    {
+        // 20 kN·m sagging: K = 0.0132, z/d = 0.9900, As = 20 / (434 783 · 0.9900 · 0.45) = 1.03 cm², under As,min = 1.80 cm². As,min sets
+        // the bars, no arm does: the reading has no ratio, and the practice's row says "not measured" rather than Fail.
+        var (member, set) = Beam300x500(0, 20, 0);
+        var arm = ConcreteMembers.LeverArmRatio(member, [set])!;
+        Assert.True(arm.AsMinGoverns);
+        Assert.Null(arm.Ratio);
+        Assert.Equal(1.03, arm.As * 1e4, 2);
+        var rule = new BestPracticeRuleSection.Rule("concrete.leverArm", 0.95, "Lever arm z/d", null);
+        var row = BestPracticeRuleSection.Evaluate([rule], [new("concrete.leverArm", "b", "B", arm.Ratio, arm.Set.Key, arm.Set.Name, DesignRun.AsMinGoverns)]).Single();
+        Assert.Null(row.Ok);
+        Assert.Null(row.Value);
+        Assert.Equal("As,min governs", row.NotMeasured);
+        // A column gives no reading, nor a beam with no moment.
+        Assert.Null(ConcreteMembers.LeverArmRatio(member with { Column = true }, [set]));
+        Assert.Null(ConcreteMembers.LeverArmRatio(member, [Beam300x500(0, 0, 0).Set]));
     }
 
     [Fact]
@@ -117,23 +175,35 @@ public class BestPracticeTests
             ["values"] = new JsonObject { ["items"] = new JsonArray(new JsonObject { ["key"] = "concrete.leverArm", ["limit"] = limit, ["source"] = source }) },
         });
 
-        // At 0.95 d the lightly loaded beams' arms fail, and only the bars in bending are read: no column.
+        // At 0.95 d: only the bars in bending are read, no column. The 6 m beams' bending needs 2.84 cm² at the bottom, over As,min
+        // (1.82 cm²), and their sagging arm on the slab's flange, z/d 0.9944, fails; the 4 m beams need less than As,min on either
+        // face, so As,min sets their bars and no arm does: "not measured", neither Pass nor Fail.
         Practice(0.95);
         var fail = f.Session.Query("analysis.checks", [])!.AsObject();
         Assert.Equal(1, (int)fail["bestPracticeRules"]!);
         var rows = fail["bestPractices"]!.AsArray().Select(r => r!.AsObject()).ToList();
-        Assert.NotEmpty(rows);
+        Assert.Equal(4, rows.Count);
         Assert.All(rows, r => Assert.Contains((string)r["elementId"]!, t.Beams));
         Assert.All(rows, r => Assert.DoesNotContain((string)r["elementId"]!, t.Columns));
-        Assert.All(rows, r => Assert.InRange((double)r["value"]!, 0.5, 1.0));
-        Assert.All(rows, r => Assert.Equal((bool)r["ok"]!, (double)r["value"]! <= 0.95 + 1e-9));
-        Assert.Contains(rows, r => !(bool)r["ok"]!);
+        var measured = rows.Where(r => r["value"] is not null).ToList();
+        var notMeasured = rows.Where(r => r["value"] is null).ToList();
+        Assert.Equal(2, measured.Count);
+        Assert.All(measured, r => Assert.Equal(0.9944, (double)r["value"]!, 4));
+        Assert.All(measured, r => Assert.False((bool)r["ok"]!));
+        Assert.Equal(2, notMeasured.Count);
+        Assert.All(notMeasured, r => Assert.Null(r["ok"]));
+        Assert.All(notMeasured, r => Assert.Equal("As,min governs", (string)r["notMeasured"]!));
+        // Those beams' bars are As,min on both faces, as the reinforcement says.
+        var bars = f.Session.Query("analysis.reinforcement", [])!["members"]!.AsArray().Select(x => x!.AsObject()).ToDictionary(x => (string)x["sourceId"]!);
+        Assert.All(notMeasured, r => Assert.Equal((double)bars[(string)r["elementId"]!]["required"]!["bottom"]!, (double)bars[(string)r["elementId"]!]["required"]!["top"]!, 3));
+        Assert.All(measured, r => Assert.Equal(2.844, (double)bars[(string)r["elementId"]!]["required"]!["bottom"]!, 3));
         Assert.Equal("Office rule", (string)rows[0]["source"]!);
 
-        // At 1.0 d every arm passes (z is never more than d), and neither an utilisation nor a bar moved.
+        // At 1.0 d every arm read passes (z is never more than d) and the others stay not measured, and neither an utilisation nor a
+        // bar moved.
         Practice(1.0);
         var pass = f.Session.Query("analysis.checks", [])!.AsObject();
-        Assert.All(pass["bestPractices"]!.AsArray(), r => Assert.True((bool)r!["ok"]!));
+        Assert.All(pass["bestPractices"]!.AsArray(), r => Assert.True(r!["value"] is null ? r["ok"] is null : (bool)r["ok"]!));
         Assert.Equal(utilisations, Utilisations(pass));
         Assert.Equal(reinforcement, f.Session.Query("analysis.reinforcement", [])!.ToJsonString());
 

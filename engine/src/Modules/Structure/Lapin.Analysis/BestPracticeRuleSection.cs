@@ -33,7 +33,7 @@ public sealed class BestPracticeRuleSection : IRuleSection
     public static readonly Metric[] Metrics =
     [
         new("concrete.leverArm", "Lever arm z/d", "", 0.5, 1.0,
-            "the largest z/d the bending design of a concrete bar gives over the design sets (the least reinforced section)",
+            "the z/d of a concrete bar's bending design at the face and combination that set its bending reinforcement (not measured where As,min governs)",
             "concrete beams in bending", "slabs and columns"),
     ];
 
@@ -108,13 +108,19 @@ public sealed class BestPracticeRuleSection : IRuleSection
         checkedSection["items"]!.AsArray().Select(n => new Rule(
             (string)n!["key"]!, (double)n["limit"]!, (string)n["label"]!, (string?)n["source"])).ToList();
 
-    /// <summary>What a check measured for a best practice to read: the measure's key, the element, the value and its combination.</summary>
-    public sealed record Measure(string Key, string ElementId, string ElementName, double Value, string? Combination, string? CombinationName);
+    /// <summary>
+    /// What a check measured for a best practice to read: the measure's key, the element, the value and its combination. No value
+    /// where the element gives none to read (the lever arm where As,min governs), with why in <paramref name="NotMeasured"/>.
+    /// </summary>
+    public sealed record Measure(string Key, string ElementId, string ElementName, double? Value, string? Combination, string? CombinationName, string? NotMeasured = null);
 
-    /// <summary>One practice checked against the design: its value, its limit, pass or fail, and where it was read.</summary>
-    public sealed record Result(string Key, string Label, double Limit, string? Source, string ElementId, string ElementName, double Value, string? Combination, string? CombinationName)
+    /// <summary>
+    /// One practice checked against the design: its value, its limit, pass or fail, and where it was read. A row with no value is
+    /// neither: <see cref="Ok"/> is null ("not measured", with why), never a Fail.
+    /// </summary>
+    public sealed record Result(string Key, string Label, double Limit, string? Source, string ElementId, string ElementName, double? Value, string? Combination, string? CombinationName, string? NotMeasured = null)
     {
-        public bool Ok => Value <= Limit + 1e-9;
+        public bool? Ok => Value is { } v ? v <= Limit + 1e-9 : null;
     }
 
     /// <summary>
@@ -128,7 +134,7 @@ public sealed class BestPracticeRuleSection : IRuleSection
         var results = new List<Result>();
         foreach (var rule in rules)
             foreach (var measure in all.Where(x => x.Key == rule.Key))
-                results.Add(new Result(rule.Key, rule.Label, rule.Limit, rule.Source, measure.ElementId, measure.ElementName, measure.Value, measure.Combination, measure.CombinationName));
+                results.Add(new Result(rule.Key, rule.Label, rule.Limit, rule.Source, measure.ElementId, measure.ElementName, measure.Value, measure.Combination, measure.CombinationName, measure.NotMeasured));
         return results;
     }
 }

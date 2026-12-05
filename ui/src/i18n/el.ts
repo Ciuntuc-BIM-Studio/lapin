@@ -1,6 +1,45 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
+  "Project best practices": "Καλές πρακτικές του έργου",
+  "The filters above hide every element these practices read.": "Τα φίλτρα παραπάνω κρύβουν κάθε στοιχείο που διαβάζουν αυτές οι πρακτικές.",
+  "The project lists a best practice, and no element here gives the value it reads.": "Το έργο απαριθμεί μία καλή πρακτική, και κανένα στοιχείο εδώ δεν δίνει την τιμή που διαβάζει.",
+  "Practice": "Πρακτική",
+  "Value / limit": "Τιμή / όριο",
+  "Asked by": "Ζητείται από",
+  "The value the design gives against the limit the practice keeps": "Η τιμή που δίνει ο σχεδιασμός έναντι του ορίου που τηρεί η πρακτική",
+  "The combination the value was read from": "Ο συνδυασμός από τον οποίο διαβάστηκε η τιμή",
+  "As,min sets this element's bars, not the lever arm: there is no arm to read": "Το As,min ορίζει τον οπλισμό αυτού του στοιχείου, όχι ο μοχλοβραχίονας: δεν υπάρχει μοχλοβραχίονας να διαβαστεί",
+  "Not measured": "Δεν μετρήθηκε",
+  "As,min governs": "Κρίσιμο το As,min",
+  "Advisory: a best practice is the project's own, not a norm's, and it changes neither the checks nor the reinforcement.": "Συμβουλευτικό: μια καλή πρακτική ανήκει στο έργο, όχι σε κανονισμό, και δεν αλλάζει ούτε τους ελέγχους ούτε τον οπλισμό.",
+  "Lever arm z/d": "Μοχλοβραχίονας z/d",
+  "concrete beams in bending": "δοκοί από σκυρόδεμα σε κάμψη",
+  "slabs and columns": "πλάκες και υποστυλώματα",
+  "A Pass covers the rows listed and nothing else.": "Ένα «Επιτυχία» καλύπτει τις γραμμές που αναφέρονται και τίποτε άλλο.",
+  "EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)": "Οι εθνικά καθοριζόμενες παράμετροι του EN 1992-1-1 που παίρνουν οι έλεγχοι σκυροδέματος: το συνιστώμενο προφίλ ή ένα που απαριθμεί το πακέτο κανόνων του έργου (Διαχείριση → Κανόνες → NDP σκυροδέματος)",
+  "Concrete NDPs": "NDP σκυροδέματος",
+  "Concrete NDP profile": "Προφίλ NDP σκυροδέματος",
+  "Default (recommended)": "Προεπιλογή (συνιστώμενο)",
+  "Best practices": "Καλές πρακτικές",
+  "The engine did not answer.": "Η μηχανή δεν απάντησε.",
+  "A nation's annex, a client or an office can give the concrete checks their own EN 1992-1-1 NDP values here, as data: a project names one in Analysis results → Checks → Design values of the project → Concrete NDPs. A value left out is the recommended one's; every value is the pack writer's, indicative.": "Το εθνικό προσάρτημα μιας χώρας, ένας πελάτης ή ένα γραφείο μπορεί να δώσει εδώ στους ελέγχους σκυροδέματος τις δικές του τιμές NDP του EN 1992-1-1, ως δεδομένα: ένα έργο επιλέγει ένα στα Αποτελέσματα ανάλυσης → Έλεγχοι → Τιμές σχεδιασμού του έργου → NDP σκυροδέματος. Μια τιμή που παραλείπεται είναι του συνιστώμενου προφίλ· κάθε τιμή είναι του συντάκτη του πακέτου, ενδεικτική.",
+  "No profile of the project's: the checks take the recommended values.": "Κανένα δικό του προφίλ του έργου: οι έλεγχοι παίρνουν τις συνιστώμενες τιμές.",
+  "Lever arm cap z/d": "Ανώτατο όριο μοχλοβραχίονα z/d",
+  "An upper bound on the bending lever arm z, as a fraction of d; empty: none, the block's own arm": "Ένα άνω όριο του μοχλοβραχίονα z σε κάμψη, ως κλάσμα του d· κενό: κανένα, ο μοχλοβραχίονας του ίδιου του μπλοκ τάσεων",
+  "Remove it": "Αφαίρεση",
+  "Add a profile": "Προσθήκη προφίλ",
+  "The other values (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, the span table's K, γc, γs, αcc) go in the pack's file or through rules.update.": "Οι υπόλοιπες τιμές (CRd,c, vmin, cot θ, ν1, ρw,min, As,min, xu/d, το K του πίνακα ανοιγμάτων, γc, γs, αcc) γράφονται στο αρχείο του πακέτου ή μέσω rules.update.",
+  "Office practice": "Πρακτική του γραφείου",
+  "A best practice is the project's own, not a norm's: the checks report it as pass or fail beside the design checks and it changes neither the design nor the reinforcement. Lapin's pack lists none.": "Μια καλή πρακτική ανήκει στο έργο, όχι σε κανονισμό: οι έλεγχοι την αναφέρουν ως επιτυχία ή αποτυχία δίπλα στους ελέγχους σχεδιασμού και δεν αλλάζει ούτε τον σχεδιασμό ούτε τον οπλισμό. Το πακέτο του Lapin δεν απαριθμεί καμία.",
+  "No best practice: the checks report none.": "Καμία καλή πρακτική: οι έλεγχοι δεν αναφέρουν καμία.",
+  "Limit": "Όριο",
+  "The value the design must keep to": "Η τιμή που πρέπει να τηρεί ο σχεδιασμός",
+  "The office, client or practice that asks for it": "Το γραφείο, ο πελάτης ή η πρακτική που τη ζητά",
+  "Add a best practice": "Προσθήκη καλής πρακτικής",
+  "Every value is the pack writer's, indicative: check it against the practice in force.": "Κάθε τιμή είναι του συντάκτη του πακέτου, ενδεικτική: ελέγξτε την έναντι της ισχύουσας πρακτικής.",
+  "A profile needs a name": "Ένα προφίλ χρειάζεται όνομα",
   // Fills chosen before drawing, open polylines' fills, hidden edges (in-app report #226, decision 1124).
   "In the line's colour": "Στο χρώμα της γραμμής",
   "A colour of its own (else the line's)": "Δικό του χρώμα (αλλιώς της γραμμής)",
@@ -15032,6 +15071,15 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
+  [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Το έργο απαριθμεί ${m[1]} καλές πρακτικές, και κανένα στοιχείο εδώ δεν δίνει την τιμή που διαβάζουν.`],
+  [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => EL[x] ?? x; return `${tr(m[1])}: διαβάζεται μόνο σε ${tr(m[2])}. Δεν μετρώνται ακόμη: ${tr(m[3])}.`; }],
+  [/^(.+): the name is at most 40 characters$/, (m) => `${m[1]}: το όνομα έχει το πολύ 40 χαρακτήρες`],
+  [/^“(.+)” is Lapin's own profile: give the profile another name$/, (m) => `«${m[1]}» είναι το δικό προφίλ του Lapin: δώστε στο προφίλ άλλο όνομα`],
+  [/^(.+): the name is used twice$/, (m) => `${m[1]}: το όνομα χρησιμοποιείται δύο φορές`],
+  [/^(.+): the lever arm cap is between ([\d.]+) and ([\d.]+)$/, (m) => `${m[1]}: το ανώτατο όριο του μοχλοβραχίονα είναι μεταξύ ${m[2]} και ${m[3]}`],
+  [/^(.+): the limit is between ([\d.]+) and ([\d.]+)$/, (m) => { const tr = (x: string) => EL[x] ?? x; return `${tr(m[1])}: το όριο είναι μεταξύ ${m[2]} και ${m[3]}`; }],
+  [/^Lapin cannot measure (.+)$/, (m) => `Το Lapin δεν μπορεί να μετρήσει ${m[1]}`],
   // DXF import: 3D surfaces as a terrain (decision 960)
   [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has faces standing vertical \((\d+)\)\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (κατακόρυφες όψεις (${m[2]})): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],
   [/^The 3D surfaces of layer (.+) are not a ground's surface \(it has two heights at \(([^()]+)\): (\S+) and (\S+)\): its terrain is triangulated from their corners\.$/, (m) => `Οι τρισδιάστατες επιφάνειες του επιπέδου ${m[1]} δεν είναι επιφάνεια εδάφους (δύο υψόμετρα στο (${m[2]}): ${m[3]} και ${m[4]}): το έδαφός του τριγωνοποιείται από τις κορυφές τους.`],

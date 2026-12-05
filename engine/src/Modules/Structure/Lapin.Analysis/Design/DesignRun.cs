@@ -125,6 +125,9 @@ public sealed class DesignRun
     /// The project's best practices (§12.12) against what the checks measured. Advisory: they only report, so no check, bar or
     /// utilisation above reads them back (the "extend, never break" rule: a project that lists none reports none).
     /// </summary>
+    /// <summary>Why a bar's lever arm is not read: As,min sets its bars, so no arm does (§12.12).</summary>
+    public const string AsMinGoverns = "As,min governs";
+
     void Practices(IModelView m)
     {
         BestPracticeRules = BestPracticeRuleSection.Rules(m);
@@ -134,8 +137,10 @@ public sealed class DesignRun
         // (issue #185).
         if (BestPracticeScope.Count > 0)
             Notes.Add($"{string.Join(" ", BestPracticeScope.Select(s => s.Sentence))} A Pass covers the rows listed and nothing else.");
-        // One result an element (a bar of several pieces reports its worst piece, as its checks do).
-        var worst = _bestPracticeMeasures.GroupBy(x => (x.Key, x.ElementId)).Select(g => g.MaxBy(x => x.Value)!);
+        // One result an element (a bar of several pieces reports its worst piece, as its checks do; a piece where As,min governs
+        // only when no piece of it gives a value).
+        var worst = _bestPracticeMeasures.GroupBy(x => (x.Key, x.ElementId))
+            .Select(g => g.Where(x => x.Value != null).MaxBy(x => x.Value) ?? g.First());
         BestPractices = BestPracticeRuleSection.Evaluate(BestPracticeRules, worst);
         if (BestPractices.Count == 0)
             Notes.Add($"The project's best practices ({string.Join(", ", BestPracticeRules.Select(r => r.Label))}) read no element here: {string.Join("; ", BestPracticeRules.Select(r => BestPracticeRuleSection.MetricOf(r.Key)?.Reads).Distinct())}.");
@@ -241,7 +246,8 @@ public sealed class DesignRun
                     cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
                     (checks, need) = ConcreteMembers.Check(cm, sets);
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
-                        _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Value, arm.Set.Key, arm.Set.Name));
+                        _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
+                            arm.AsMinGoverns ? AsMinGoverns : null));
                     break;
                 }
                 default:
@@ -853,7 +859,8 @@ public sealed class DesignRun
         o["bestPractices"] = new JsonArray(BestPractices.Select(x => (JsonNode)new JsonObject
         {
             ["key"] = x.Key, ["name"] = x.Label, ["source"] = x.Source, ["elementId"] = x.ElementId, ["elementName"] = x.ElementName,
-            ["value"] = Math.Round(x.Value, 4), ["limit"] = x.Limit, ["ok"] = x.Ok, ["combination"] = x.Combination, ["combinationName"] = x.CombinationName,
+            ["value"] = x.Value is { } v ? Math.Round(v, 4) : null, ["limit"] = x.Limit, ["ok"] = x.Ok, ["notMeasured"] = x.NotMeasured,
+            ["combination"] = x.Combination, ["combinationName"] = x.CombinationName,
         }).ToArray());
         o["notes"] = Strings(Notes);
         return o;
