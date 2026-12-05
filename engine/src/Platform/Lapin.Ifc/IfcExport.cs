@@ -25,8 +25,12 @@ namespace Lapin.Ifc;
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
     bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false,
-    bool FloorBodyEdgeBeams = false)
+    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null)
 {
+    // OwnerHistory (forum topic 387, issue 138, decision 1198): one IfcOwnerHistory (the project information's author and designer
+    // as the owning user, Lapin and its version as the application, NOCHANGE, the export's time) that every rooted entity refers to,
+    // for readers that stop without it (CYPECAD MEP 2027.a, a file with spaces). Null: the project's setting (IfcOwnerHistorySetting,
+    // off unless set). Off: OwnerHistory left empty ($), as IFC4 allows, as before.
     // FloorBodyEdgeBeams (issue #188, decision 1127): with FloorBody, a floor's plain body reaches the outer faces of the beams along its
     // edges (edge beams round a beam-and-block floor, so the joists' ends do not run into the walls), for readers that take a floor by its
     // plain body only (CYPECAD MEP showed it smaller than it is). The body overlaps those beams; its parts, the beams and every quantity
@@ -133,6 +137,8 @@ public static partial class IfcExport
     public const string SubDCageProperty = "Cage";
     const string IntentKey = "Pset_Lapin_Intent", PhaseKey = "Pset_Lapin_Phase", ParamsKey = "Pset_Lapin_Parameters";
     public const string Version = "1";
+    /// <summary>The IfcOwnerHistory's application (decision 1198): its developer and its identifier.</summary>
+    public const string ApplicationDeveloper = "Ciuntuc BIM Studio", ApplicationIdentifier = "Lapin";
 
     public static IfcExportResult Write(Session session, string path, IfcExportOptions? options = null)
     {
@@ -280,6 +286,7 @@ public static partial class IfcExport
         public void Run()
         {
             project = Spatial.Project(m) ?? throw new CommandException("The model has no project.");
+            if (o.OwnerHistory ?? IfcOwnerHistorySetting.Of(m)) f.OwnerHistory = WriteOwnerHistory();
             WriteSpatial();
             foreach (var mat in m.OfClass(IfcClass.Material)) Material(mat.Id);
             Grids();
@@ -299,6 +306,25 @@ public static partial class IfcExport
             Processes();
             Controls();
             if (o.Structural) Structural();
+        }
+
+        /// <summary>
+        /// The file's IfcOwnerHistory (IFC4 ADD2 TC1 §8.1.3.3; IFC 4.3 the same): the owning user an IfcPersonAndOrganization of the
+        /// project information's author (IfcPerson's FamilyName) and designer (IfcOrganization's Name), empty names when it has none;
+        /// the owning application the product (IfcApplication: Ciuntuc BIM Studio, the app's version, the product's name, "Lapin");
+        /// NOCHANGE with no last modification (rule CorrectChangeAction), created at the export's time (IfcTimeStamp, seconds since 1970).
+        /// </summary>
+        string WriteOwnerHistory()
+        {
+            var author = Lapin.Platform.Documents.ProjectInfo.Get(m, "author");
+            var designer = Lapin.Platform.Documents.ProjectInfo.Get(m, "designer");
+            var person = f.Add("IFCPERSON", Null, S(author ?? ""), author == null ? S("") : Null, Null, Null, Null, Null, Null);
+            var organization = f.Add("IFCORGANIZATION", Null, S(designer ?? ""), Null, Null, Null);
+            var user = f.Add("IFCPERSONANDORGANIZATION", person, organization, Null);
+            var developer = f.Add("IFCORGANIZATION", Null, S(ApplicationDeveloper), Null, Null, Null);
+            var application = f.Add("IFCAPPLICATION", developer, S(Session.AppVersion), S(s.Product.Name), S(ApplicationIdentifier));
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return f.Add("IFCOWNERHISTORY", user, application, Null, E("NOCHANGE"), Null, Null, Null, now);
         }
 
         // ─── Ids and small helpers ──────────────────────────────────────────

@@ -692,6 +692,7 @@
     {"name":"project.removeParameter","module":"core","label":"Remove project parameter","args":[{"name":"key","type":"str"}]},
     {"name":"project.setColourPalette","module":"core","label":"Colour palette","args":[{"name":"colours","type":"list"}]},
     {"name":"project.setDisplayQuality","module":"core","label":"Display quality","args":[{"name":"quality","type":"str"}]},
+    {"name":"project.setIfcOwnerHistory","module":"core","label":"IFC owner history","args":[{"name":"on","type":"bool"}]},
     {"name":"project.setInfo","module":"core","label":"Project information","args":[{"name":"name","type":"str"}]},
     {"name":"project.setParameter","module":"core","label":"Project parameter","args":[{"name":"key","type":"str"},{"name":"newKey","type":"str"},{"name":"type","type":"str"},{"name":"value","type":"str"},{"name":"label","type":"str"},{"name":"group","type":"str"}]},
     {"name":"project.setSky","module":"core","label":"Sky and landscape","args":[{"name":"clouds","type":"str"},{"name":"landscape","type":"str"},{"name":"skyImage","type":"str"},{"name":"landscapeImage","type":"str"},{"name":"cloudSeed","type":"float"},{"name":"landscapeSeed","type":"float"},{"name":"haze","type":"float"},{"name":"turn","type":"float"}]},

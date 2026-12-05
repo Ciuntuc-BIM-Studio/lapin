@@ -10,6 +10,7 @@
  * (Studio's); an IFC may write those exactly too (IfcAdvancedBrep, off by default).
  * With the section box on, only what is inside it (report #222, decision 1059): the elements any of whose body is in the box,
  * whole and as they are (their type, layers, axis, quantities and GlobalId kept); File → Export 3D cuts at the box instead.
+ * An IFC may carry an IfcOwnerHistory (forum topic 387, issue 138, off by default): the project's setting, kept on it when the export runs.
  */
 
 import { backdropClose } from '../../shell/Dialog';
@@ -17,7 +18,7 @@ import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
-import { engine, useSession } from '../../engine/session';
+import { engine, execute, useSession } from '../../engine/session';
 import { LONG_TIMEOUT_MS } from '../../engine/client';
 import { exportFile, isDesktop, projectTitle, saveFile } from '../../engine/files';
 import { hasModule } from '../../platform/brand';
@@ -26,6 +27,7 @@ import { useLooks } from '../../platform/looks';
 import { useSectionBox } from '../../viewport/sectionBox';
 import { nothingChosen, SurveyChoice } from './SurveyChoice';
 import { ORIGINS, usePhaseList } from './format';
+import { ownerHistoryOf, ownerHistoryRequest } from './ifcOwnerHistory';
 
 
 export function ExchangeExportDialog() {
@@ -70,6 +72,9 @@ export function ExchangeExportDialog() {
   const [mirroredSameType, setMirroredSameType] = useState(false);
   // Lintels IfcBeam LINTEL of their own with a type and their quantities in either detail (issue #150): off, as before.
   const [lintelBeams, setLintelBeams] = useState(false);
+  // An IfcOwnerHistory every rooted entity refers to (forum topic 387, issue 138): the project's setting, kept on it when the export runs.
+  const [savedOwnerHistory] = useState(() => ownerHistoryOf(useSession.getState().nodes));
+  const [ownerHistory, setOwnerHistory] = useState(savedOwnerHistory);
   const [busy, setBusy] = useState(false);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
@@ -102,8 +107,11 @@ export function ExchangeExportDialog() {
       } catch (e) {
         notify(e instanceof Error ? e.message : String(e));
       }
-    } else if (format === 'ifc') await exportFile('project.exportIfc', { ...common, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true, ...(floorEdgeBeams ? { floorBodyEdgeBeams: true } : {}) } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
-    else if (format === 'step') {
+    } else if (format === 'ifc') {
+      const owner = ownerHistoryRequest(ownerHistory, savedOwnerHistory);
+      if (owner.save) await execute('project.setIfcOwnerHistory', { on: ownerHistory });
+      await exportFile('project.exportIfc', { ...common, ...owner.args, entourage: true, schema, detail, geometry, ...(simplify ? { tolerance: mm / 1000 } : {}), ...(bonsai && isDesktop() ? { bonsaiStyles: true } : {}), ...(structural ? { structural: true } : {}), ...(typeProps ? { typePropertiesOnOccurrences: true } : {}), ...(spaceBrep ? { spaceBrep: true } : {}), ...(roofSlopes ? { roofSlopes: true } : {}), ...(floorBody && detail === 'group' ? { floorBody: true, ...(floorEdgeBeams ? { floorBodyEdgeBeams: true } : {}) } : {}), ...(mirroredSameType ? { mirroredSameType: true } : {}), ...(lintelBeams ? { lintelBeams: true } : {}), ...(derivedLoadBearing ? { derivedLoadBearing: true } : {}), ...(advancedBrep ? { advancedBrep: true } : {}) }, `${projectTitle(path)}.ifc`, 'ifc');
+    } else if (format === 'step') {
       const { phase: _phase, voids: _voids, ...chosen } = common as Record<string, unknown>;
       await exportFile('project.exportStep', { ...chosen, entourage: true }, `${projectTitle(path)}.step`, 'step');
     }
@@ -203,6 +211,8 @@ export function ExchangeExportDialog() {
                     )}
                   </>
                 )}
+                <dt title="One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project">Owner history</dt>
+                <dd><label><input type="checkbox" data-testid="export-owner-history" style={{ width: 'auto', marginRight: 6 }} checked={ownerHistory} onChange={(e) => setOwnerHistory(e.target.checked)} /> write IfcOwnerHistory (Lapin and its version)</label></dd>
                 <dt title="Studio solids Lapin knows exactly (primitives, extrusions of lines and arcs, revolutions, smooth lofts, closed SubDs) written as IfcAdvancedBrep on planes, cylinders, cones, spheres, tori and B-spline surfaces instead of facets; the rest as before">Exact surfaces</dt>
                 <dd><label><input type="checkbox" data-testid="export-advanced-brep" style={{ width: 'auto', marginRight: 6 }} checked={advancedBrep} onChange={(e) => setAdvancedBrep(e.target.checked)} /> Studio solids as advanced B-rep on their exact surfaces</label></dd>
                 <dt>Simplify</dt>

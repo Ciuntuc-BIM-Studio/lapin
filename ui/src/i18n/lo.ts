@@ -8736,6 +8736,11 @@ export const LO: Record<string, string> = {
   "Edge beams": "ຄານຂອບ",
   "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "ຮູບຊົງແບບງ່າຍຍື່ນໄປເຖິງໜ້າດ້ານນອກຂອງຄານຕາມຂອບພື້ນ (ຄານຂອບອ້ອມພື້ນຄານ ແລະ ບລັອກ) ສຳລັບໂປຣແກຣມອ່ານ IFC ຢ່າງ CYPECAD MEP ທີ່ອ່ານພື້ນຈາກຮູບຊົງແບບງ່າຍເທົ່ານັ້ນ. ຮູບຊົງຈຶ່ງຊ້ອນທັບຄານເຫຼົ່ານັ້ນໃນໄຟລ໌; ສ່ວນປະກອບຂອງພື້ນ, ຄານ ແລະ ປະລິມານທັງໝົດຍັງຄືເກົ່າ",
   "the plain body covers the floor's edge beams (it overlaps them)": "ຮູບຊົງແບບງ່າຍປົກຄຸມຄານຂອບຂອງພື້ນ (ຊ້ອນທັບພວກມັນ)",
+  // Forum topic 387, GitHub issue 138: the IFC export's owner history
+  "Owner history": "ປະຫວັດເຈົ້າຂອງ",
+  "One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project": "IfcOwnerHistory ໜຶ່ງລາຍການທີ່ທຸກວັດຖຸ, ປະເພດ, ຄວາມສຳພັນ ແລະ ຊຸດຄຸນສົມບັດອ້າງອີງເຖິງ: ຜູ້ໃຊ້ທີ່ເປັນເຈົ້າຂອງຈາກຂໍ້ມູນໂຄງການ (ຜູ້ຂຽນ, ຜູ້ອອກແບບ), ແອັບພລິເຄຊັນ Lapin ແລະ ເວີຊັນ, ເວລາສົ່ງອອກ. IFC4 ໃຫ້ເປັນທາງເລືອກ; ບາງໂປຣແກຣມ (CYPECAD MEP) ຢຸດເມື່ອໄຟລ໌ບໍ່ມີມັນ. ບັນທຶກໄວ້ກັບໂຄງການ",
+  "write IfcOwnerHistory (Lapin and its version)": "ຂຽນ IfcOwnerHistory (Lapin ແລະ ເວີຊັນ)",
+  "IFC owner history": "ປະຫວັດເຈົ້າຂອງ IFC",
   "also a plain body: the outline extruded by the floor's depth": "ແລະ ເປັນກ້ອນທຳມະດາ: ເສັ້ນຂອບດຶງຂຶ້ນຕາມຄວາມໜາຂອງພື້ນ",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "ພື້ນທີ່ເຮັດຈາກຊິ້ນສ່ວນ (ຄານ ແລະ ບລັອກ, ໄມ້, CLT) ຈະມີກ້ອນທຳມະດາຂອງຕົນເອງເພີ່ມ, ເສັ້ນຂອບດຶງຂຶ້ນຕາມຄວາມໜາ, ຄຽງຂ້າງຊິ້ນສ່ວນ, ສຳລັບໂຕອ່ານ IFC ເຊັ່ນ CYPECAD MEP ທີ່ຂ້າມພື້ນທີ່ບໍ່ມີກ້ອນຂອງຕົນເອງ",
   "Top flange width": "ຄວາມກວ້າງປີກເທິງ",

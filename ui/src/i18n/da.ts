@@ -8678,6 +8678,11 @@ export const DA: Record<string, string> = {
   "Edge beams": "Randbjælker",
   "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Det enkle legeme når ud til de ydre flader af bjælkerne langs dækkets kanter (randbjælker omkring et bjælke-og-blok-dæk), for IFC-læsere som CYPECAD MEP, der kun tager dækket efter dets enkle legeme. Legemet overlapper så disse bjælker i filen; dækkets dele, bjælkerne og alle mængder forbliver som de er",
   "the plain body covers the floor's edge beams (it overlaps them)": "det enkle legeme dækker dækkets randbjælker (det overlapper dem)",
+  // Forum topic 387, GitHub issue 138: the IFC export's owner history
+  "Owner history": "Ejerhistorik",
+  "One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project": "Én IfcOwnerHistory, som hvert objekt, hver type, hver relation og hvert egenskabssæt henviser til: den ejende bruger fra projektoplysningerne (forfatter, projekterende), programmet Lapin og dets version, eksporttidspunktet. IFC4 gør den valgfri; nogle programmer (CYPECAD MEP) stopper ved en fil uden den. Gemmes med projektet",
+  "write IfcOwnerHistory (Lapin and its version)": "skriv IfcOwnerHistory (Lapin og dets version)",
+  "IFC owner history": "IFC-ejerhistorik",
   "also a plain body: the outline extruded by the floor's depth": "også som et enkelt legeme: konturen ekstruderet med dækkets tykkelse",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Et dæk af dele (bjælker og blokke, træ, CLT) får også et enkelt legeme for sig, dets kontur ekstruderet med dets tykkelse, ved siden af delene, til IFC-læsere som CYPECAD MEP, der springer et dæk uden eget legeme over",
   "Top flange width": "Overflangebredde",

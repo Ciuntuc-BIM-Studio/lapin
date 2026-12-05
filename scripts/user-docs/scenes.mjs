@@ -2842,6 +2842,33 @@ export const scenes = [
     },
   },
   {
+    // The IFC export's owner history (forum topic 387, GitHub issue 138, decision 1198): the tick Owner history in Export IFC,
+    // Fragments or BOS, off by default, and the engine writing one IfcOwnerHistory when asked; the project keeps the choice.
+    id: 'ifc-owner-history',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.getByRole('menuitem', { name: 'Export IFC, Fragments or BOS…' }).click();
+      const ifc = t.page.locator('[aria-label="Export IFC, Fragments or BOS"]');
+      await ifc.locator('[data-discipline]').first().waitFor({ timeout: 20_000 });
+      const tick = ifc.locator('[data-testid=export-owner-history]');
+      t.expect(!(await tick.isChecked()), 'no owner history unless asked');
+      await tick.check();
+      const written = await t.call('project.exportIfc', { ownerHistory: true });
+      t.expect(typeof written?.data === 'string' && atob(written.data).includes('IFCOWNERHISTORY('), 'the IFC export writes one IfcOwnerHistory when asked');
+      await ifc.getByRole('button', { name: 'Cancel' }).click();
+      await t.call('doc.execute', { command: 'project.setIfcOwnerHistory', args: { on: true } });
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.getByRole('menuitem', { name: 'Export IFC, Fragments or BOS…' }).click();
+      await ifc.locator('[data-discipline]').first().waitFor({ timeout: 20_000 });
+      t.expect(await ifc.locator('[data-testid=export-owner-history]').isChecked(), 'the project keeps the choice');
+      await ifc.getByRole('button', { name: 'Cancel' }).click();
+    },
+  },
+  {
     // A beam-and-block floor type (report #134): the kind, its fields, the engine's plan and section of a sample floor.
     id: 'beam-block-type',
     touches: ['architecture'],

@@ -14782,6 +14782,11 @@ export const SV: Record<string, string> = {
   "Edge beams": "Kantbalkar",
   "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "Den enkla kroppen når ut till balkarnas yttre ytor längs bjälklagets kanter (kantbalkar runt ett balk- och blockbjälklag), för IFC-läsare som CYPECAD MEP som bara tar bjälklaget efter dess enkla kropp. Kroppen överlappar då dessa balkar i filen; bjälklagets delar, balkarna och alla mängder förblir som de är",
   "the plain body covers the floor's edge beams (it overlaps them)": "den enkla kroppen täcker bjälklagets kantbalkar (den överlappar dem)",
+  // Forum topic 387, GitHub issue 138: the IFC export's owner history
+  "Owner history": "Ägarhistorik",
+  "One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project": "En IfcOwnerHistory som varje objekt, typ, relation och egenskapsuppsättning hänvisar till: den ägande användaren från projektinformationen (författare, projektör), programmet Lapin och dess version, exporttiden. IFC4 gör den valfri; vissa program (CYPECAD MEP) stannar vid en fil utan den. Sparas med projektet",
+  "write IfcOwnerHistory (Lapin and its version)": "skriv IfcOwnerHistory (Lapin och dess version)",
+  "IFC owner history": "IFC-ägarhistorik",
   "also a plain body: the outline extruded by the floor's depth": "även som en enkel kropp: konturen extruderad med bjälklagets tjocklek",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "Ett bjälklag av delar (balk och block, trä, KL-trä) får också en egen enkel kropp, dess kontur extruderad med dess tjocklek, vid sidan av delarna, för IFC-läsare som CYPECAD MEP som hoppar över ett bjälklag utan egen kropp",
   "Top flange width": "Överflänsbredd",

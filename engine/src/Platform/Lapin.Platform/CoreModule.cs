@@ -121,6 +121,8 @@ public sealed class CoreModule : ILapinModule
         ViewLinework.Register(r);
         Location.Register(r);
         DisplayQuality.Register(r);
+        // Whether the IFC exports write an IfcOwnerHistory (forum topic 387, issue 138).
+        IfcOwnerHistorySetting.Register(r);
         ColourPalette.Register(r);
         SkyScene.Register(r);
         // Where the sun is for the project's place (docs/plan-visualisation.md): the 3D view's sun, a sun study's.

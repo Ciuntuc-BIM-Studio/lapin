@@ -14782,6 +14782,11 @@ export const TH: Record<string, string> = {
   "Edge beams": "คานขอบ",
   "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "รูปทรงอย่างง่ายยื่นไปถึงผิวด้านนอกของคานตามขอบพื้น (คานขอบรอบพื้นคานและบล็อก) สำหรับโปรแกรมอ่าน IFC อย่าง CYPECAD MEP ที่อ่านพื้นจากรูปทรงอย่างง่ายเท่านั้น รูปทรงจึงซ้อนทับคานเหล่านั้นในไฟล์ ส่วนประกอบของพื้น คาน และปริมาณทั้งหมดยังคงเดิม",
   "the plain body covers the floor's edge beams (it overlaps them)": "รูปทรงอย่างง่ายคลุมคานขอบของพื้น (ซ้อนทับคานเหล่านั้น)",
+  // Forum topic 387, GitHub issue 138: the IFC export's owner history
+  "Owner history": "ประวัติเจ้าของ",
+  "One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project": "IfcOwnerHistory หนึ่งรายการที่ทุกออบเจ็กต์ ประเภท ความสัมพันธ์ และชุดคุณสมบัติอ้างอิงถึง: ผู้ใช้ที่เป็นเจ้าของจากข้อมูลโครงการ (ผู้จัดทำ ผู้ออกแบบ) แอปพลิเคชัน Lapin และเวอร์ชัน และเวลาที่ส่งออก IFC4 กำหนดให้เป็นตัวเลือก บางโปรแกรม (CYPECAD MEP) หยุดทำงานเมื่อไฟล์ไม่มีสิ่งนี้ บันทึกไว้กับโครงการ",
+  "write IfcOwnerHistory (Lapin and its version)": "เขียน IfcOwnerHistory (Lapin และเวอร์ชัน)",
+  "IFC owner history": "ประวัติเจ้าของ IFC",
   "also a plain body: the outline extruded by the floor's depth": "และเป็นรูปทรงเรียบง่ายด้วย: เส้นขอบที่ดันขึ้นตามความหนาของพื้น",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "พื้นที่ประกอบจากชิ้นส่วน (คานและบล็อก ไม้ CLT) จะได้รูปทรงเรียบง่ายของตัวเองเพิ่มด้วย โดยดันเส้นขอบขึ้นตามความหนา ไว้ข้างชิ้นส่วน สำหรับโปรแกรมอ่าน IFC เช่น CYPECAD MEP ที่ข้ามพื้นที่ไม่มีรูปทรงของตัวเอง",
   "Top flange width": "ความกว้างปีกบน",

@@ -1379,7 +1379,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     // `lintelBeams` (issue #150): lintels IfcBeam LINTEL of their own in either detail, with their quantities and a type.
                     p["lintelBeams"] is JsonValue lbv && lbv.TryGetValue<bool>(out var lintelBeams) && lintelBeams,
                     // `floorBodyEdgeBeams` (issue #188): with `floorBody`, the plain body out to the outer faces of the beams along the floor's edges.
-                    p["floorBodyEdgeBeams"] is JsonValue fev && fev.TryGetValue<bool>(out var edgeBeams) && edgeBeams);
+                    p["floorBodyEdgeBeams"] is JsonValue fev && fev.TryGetValue<bool>(out var edgeBeams) && edgeBeams,
+                    // `ownerHistory` (forum topic 387, issue 138): one IfcOwnerHistory every rooted entity refers to; not sent: the project's setting.
+                    p["ownerHistory"] is JsonValue ohv && ohv.TryGetValue<bool>(out var ownerHistory) ? ownerHistory : null);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);

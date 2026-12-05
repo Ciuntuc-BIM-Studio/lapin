@@ -34,9 +34,22 @@ public sealed class Step
     /// <summary>The data section's bytes so far.</summary>
     public long DataLength => _chunks.Sum(c => (long)c.Used) + _used;
 
+    /// <summary>
+    /// The IfcOwnerHistory (#n) every rooted entity (IfcRoot: objects, types, relationships, property sets) added from now on
+    /// refers to in its OwnerHistory attribute, the second, where it was left empty; null (the default): left empty ($), as IFC4
+    /// allows. A rooted entity is told by its GlobalId (a first attribute of 22 characters of IFC's base 64) and its class, as
+    /// against the resources whose first attribute is a name (properties, quantities, materials, styles…).
+    /// </summary>
+    public string? OwnerHistory { get; set; }
+
     /// <summary>Adds an entity; returns its reference (#12).</summary>
     public string Add(string entity, params string[] attributes)
     {
+        if (OwnerHistory != null && attributes.Length > 1 && attributes[1] == Null && IsGlobalId(attributes[0]) && !Resource(entity))
+        {
+            attributes = (string[])attributes.Clone();
+            attributes[1] = OwnerHistory;
+        }
         var id = $"#{_next++}";
         Append(string.Concat(id, "=", entity, "(", string.Join(',', attributes), ");\n"));
         return id;
@@ -107,6 +120,35 @@ public sealed class Step
     public static string Typed(string type, string value) => $"{type}({value})";
 
     const string Chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$";
+
+    /// <summary>Whether an attribute in STEP form is a GlobalId: a string of 22 characters of IFC's base 64.</summary>
+    public static bool IsGlobalId(string a) => a.Length == 24 && a[0] == '\'' && a[23] == '\'' && a.AsSpan(1, 22).IndexOfAnyExcept(Chars) < 0;
+
+    /// <summary>
+    /// The classes (IFC4, IFC4X3) that are not IfcRoot though their first attribute may be a name: properties and quantities,
+    /// materials and profiles' properties, styles and textures, classifications, documents and libraries, light sources, actors,
+    /// times, structural loads and boundary conditions, alignments' parameter segments, representations and their contexts.
+    /// </summary>
+    public static bool Resource(string e) =>
+        (e.StartsWith("IFCPROPERTY", StringComparison.Ordinal) && e != "IFCPROPERTYSET" && !e.EndsWith("TEMPLATE", StringComparison.Ordinal))
+        || e.StartsWith("IFCQUANTITY", StringComparison.Ordinal) || e.StartsWith("IFCPHYSICAL", StringComparison.Ordinal)
+        || e.StartsWith("IFCCOMPLEXPROPERTY", StringComparison.Ordinal) && !e.EndsWith("TEMPLATE", StringComparison.Ordinal)
+        || e.StartsWith("IFCMATERIAL", StringComparison.Ordinal) || e.EndsWith("PROFILEPROPERTIES", StringComparison.Ordinal) || e == "IFCEXTENDEDPROPERTIES"
+        || (e.Contains("STYLE", StringComparison.Ordinal) && e is not ("IFCDOORSTYLE" or "IFCWINDOWSTYLE"))
+        || e.Contains("TEXTURE", StringComparison.Ordinal) || e.StartsWith("IFCCOLOUR", StringComparison.Ordinal) || e.StartsWith("IFCTEXTLITERAL", StringComparison.Ordinal)
+        || e.StartsWith("IFCCLASSIFICATION", StringComparison.Ordinal) || e.StartsWith("IFCDOCUMENT", StringComparison.Ordinal) || e.StartsWith("IFCLIBRARY", StringComparison.Ordinal)
+        || e.StartsWith("IFCEXTERNAL", StringComparison.Ordinal) && e != "IFCEXTERNALSPATIALELEMENT"
+        || e.StartsWith("IFCLIGHTSOURCE", StringComparison.Ordinal) || e.StartsWith("IFCLIGHTINTENSITY", StringComparison.Ordinal)
+        || (e.StartsWith("IFCSTRUCTURALLOAD", StringComparison.Ordinal) && e is not ("IFCSTRUCTURALLOADGROUP" or "IFCSTRUCTURALLOADCASE"))
+        || e.StartsWith("IFCBOUNDARY", StringComparison.Ordinal)
+        || (e.StartsWith("IFCALIGNMENT", StringComparison.Ordinal) && e.EndsWith("SEGMENT", StringComparison.Ordinal) && e != "IFCALIGNMENTSEGMENT")
+        || e.Contains("REPRESENTATION", StringComparison.Ordinal) || e.StartsWith("IFCPRESENTATION", StringComparison.Ordinal)
+        || e.EndsWith("TIME", StringComparison.Ordinal) || e.EndsWith("TIMESERIES", StringComparison.Ordinal)
+        || e is "IFCGRIDAXIS" or "IFCPROJECTEDCRS" or "IFCGEOGRAPHICCRS" or "IFCCOSTVALUE" or "IFCAPPLIEDVALUE" or "IFCPERSON" or "IFCORGANIZATION"
+            or "IFCPERSONANDORGANIZATION" or "IFCACTORROLE" or "IFCPOSTALADDRESS" or "IFCTELECOMADDRESS" or "IFCAPPLICATION" or "IFCOWNERHISTORY"
+            or "IFCMONETARYUNIT" or "IFCAPPROVAL" or "IFCMETRIC" or "IFCOBJECTIVE" or "IFCTABLE" or "IFCTABLEROW" or "IFCTABLECOLUMN"
+            or "IFCREFERENCE" or "IFCRECURRENCEPATTERN" or "IFCTIMEPERIOD" or "IFCSHAPEASPECT" or "IFCCONTEXTDEPENDENTUNIT" or "IFCCONVERSIONBASEDUNIT"
+            or "IFCCONVERSIONBASEDUNITWITHOFFSET" or "IFCDERIVEDUNIT" or "IFCSIUNIT" or "IFCMAPCONVERSION" or "IFCRESOURCEAPPROVALRELATIONSHIP";
 
     /// <summary>
     /// An IFC GlobalId (22 characters of IFC's base 64) the same for the same

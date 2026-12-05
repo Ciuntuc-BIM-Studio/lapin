@@ -8675,6 +8675,11 @@ export const ZH: Record<string, string> = {
   "Edge beams": "边梁",
   "The plain body reaches the outer faces of the beams along the floor's edges (edge beams round a beam-and-block floor), for IFC readers such as CYPECAD MEP that take the floor by its plain body only. The body then overlaps those beams in the file; the floor's parts, the beams and all quantities stay as they are": "简单形体延伸到楼板边缘沿线梁的外侧面（梁块楼板四周的边梁），供 CYPECAD MEP 等只按简单形体读取楼板的 IFC 阅读器使用。此时形体在文件中与这些梁重叠；楼板的部件、梁和所有工程量保持不变",
   "the plain body covers the floor's edge beams (it overlaps them)": "简单形体覆盖楼板的边梁（与其重叠）",
+  // Forum topic 387, GitHub issue 138: the IFC export's owner history
+  "Owner history": "所有者历史",
+  "One IfcOwnerHistory that every object, type, relationship and property set refers to: the owning user from the project information (author, designer), the application Lapin and its version, the export's time. IFC4 leaves it optional; some programs (CYPECAD MEP) stop on a file without it. Kept with the project": "一个 IfcOwnerHistory，所有对象、类型、关系和属性集都引用它：所有用户取自项目信息（作者、设计方），应用程序为 Lapin 及其版本，以及导出时间。IFC4 中它是可选的；某些程序（CYPECAD MEP）遇到没有它的文件会停止。随项目保存",
+  "write IfcOwnerHistory (Lapin and its version)": "写入 IfcOwnerHistory（Lapin 及其版本）",
+  "IFC owner history": "IFC 所有者历史",
   "also a plain body: the outline extruded by the floor's depth": "同时生成一个简单实体：轮廓按楼板厚度拉伸",
   "A floor made of parts (beam and block, timber, CLT) also gets a plain body of its own, its outline extruded by its depth, beside its parts, for IFC readers such as CYPECAD MEP that skip a floor with no body of its own": "由构件组成的楼板(梁与砌块、木材、CLT)除构件外，还会另有一个简单实体，其轮廓按厚度拉伸，供 CYPECAD MEP 等会跳过无自身实体楼板的 IFC 读取器使用",
   "Top flange width": "上翼缘宽度",
