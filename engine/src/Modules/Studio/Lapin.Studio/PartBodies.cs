@@ -37,7 +37,9 @@ public static class PartBodies
     {
         public string Name { get; } = name;
         public string? Material { get; } = material;
-        public Solid Solid { get; set; } = solid;
+        Solid _solid = solid;
+        /// <summary>The body; a free form's made into another (cut, joined, a step) stays smooth for the views (decision 1148).</summary>
+        public Solid Solid { get => _solid; set => _solid = SmoothBodies.Carry(value, _solid); }
         public Func<JsonObject, (Solid? Inner, string? Problem)>? Inner { get; } = inner;
     }
 
@@ -95,7 +97,7 @@ public static class PartBodies
         if (mode == "join" && (of == null ? r.Items.LastOrDefault() : r.Of(of).FirstOrDefault()) is { } host
             && _booleans!.Union([host.Solid, .. pieces.Select(p => Flush.Sunk(p.Solid, host.Solid))], host.Solid.Tag) is { } one)
         {
-            host.Solid = one;
+            host.Solid = SmoothBodies.Carry(one, [.. pieces.Select(p => p.Solid)]);
             r.Hosts[name] = host.Name;
             return;
         }

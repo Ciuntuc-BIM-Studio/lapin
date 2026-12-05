@@ -184,6 +184,8 @@ public static class SubD
         }
         var normals = Normals(cur, lim);
         var solid = Surface(cur, lim, normals, closed, o, tag);
+        // Its flats stand for the limit surface: views draw its outline and creases, not every fold (decision 1148).
+        if (solid != null) SmoothBodies.Mark(solid);
         if (solid == null) return new SubDResult(null, level, deviation, closed, "The surface could not be made into a body.");
         return new SubDResult(solid, level, deviation, closed || o.Thickness > 0, null);
     }

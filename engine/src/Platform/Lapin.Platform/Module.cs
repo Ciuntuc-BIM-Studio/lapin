@@ -527,6 +527,11 @@ public sealed record GeometryPart
     /// <summary>A part plans cut as any other although its class draws by its symbols there (a lift's shaft walls round its car's symbol).</summary>
     public bool CutInPlan { get; init; }
     /// <summary>
+    /// Its flats stand for a smooth surface (a free-form SubD body, <see cref="SmoothBodies"/>): plans, sections and elevations draw its
+    /// outline and real edges, not the folds between its flats (decision 1148), as a member's fillets at LOD 400 are drawn.
+    /// </summary>
+    public bool Smooth { get; init; }
+    /// <summary>
     /// Its coarser copies in 3D (<see cref="RenderLod"/>) draw its own edges, not their folds: a terrain's, whose triangles a coarser
     /// copy draws out into long slivers whose folds are noise (stray lines out of a hardscape's corners). Its edges are its creases
     /// and open edges, which the copies hold to within their error.

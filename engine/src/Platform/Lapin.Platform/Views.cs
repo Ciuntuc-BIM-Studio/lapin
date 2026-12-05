@@ -631,7 +631,7 @@ public static class Views
                 var bySymbol = SiteSymbols.Contains(e.Class) && g.Plan is { Count: > 0 };
                 foreach (var p in g.Parts)
                     if (!bySymbol && Measure.Bounds(p.Solid) is { } b && b.Max.Z > SitePlans.Underground && ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) && Detailed(e, p))
-                        parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: true) { Smooth = smooth });
+                        parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: true) { Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid) });
                 // What a module draws of it by the view (a terrain's contours at round altitudes in an absolute view, decision 867).
                 var sitePlan = bySymbol && inView.Count > 0 && inView.FirstOrDefault(x => x.Handles(e)) is { } siteIn ? siteIn.PlanIn(m, view, e, g.Plan!) : g.Plan;
                 if (bySymbol)
@@ -660,7 +660,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove) { BySilhouette = bySilhouette, Smooth = smooth, NoHidden = fromAbove && !stored });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = fromAbove && !stored });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)

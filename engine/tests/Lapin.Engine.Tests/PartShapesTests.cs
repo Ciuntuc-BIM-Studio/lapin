@@ -302,6 +302,29 @@ public sealed class PartShapesTests
         f.Run("studio.addPartSubD", O(("partId", id), ("shape", "plane"), ("width", 0.5), ("depth", 0.4), ("name", "Seat")));
     }
 
+    /// <summary>
+    /// Filming (decision 1148): a free-form body in a plan drew every fold between its flats, a black blob at 1:100. Its flats stand for
+    /// a smooth surface: the plan draws its outline, as the free-form solid of the model does, and a box beside it keeps its edges.
+    /// </summary>
+    [Fact]
+    public void A_free_form_body_draws_its_outline_in_a_plan_not_its_flats()
+    {
+        var f = F();
+        var (_, id) = New(f, J(Rect("r", 5, 5, 5.1, 5.1)));
+        f.Run("studio.addPartSubD", O(("partId", id), ("shape", "box"), ("width", 1), ("depth", 1), ("height", 0.4), ("segments", 2)));
+        f.Run("studio.removePartBody", O(("partId", id), ("name", "Body")));
+        var solid = (string)f.Run("studio.subdCreate", O(("shape", "box"), ("sizes", J(1, 1, 0.4)), ("segments", 2), ("at", J(3, 0)), ("storeyId", f.Storey)))!["id"]!;
+        Assert.True(f.Session.Geometry(id)!.Parts.All(p => p.Smooth), "a part's free-form body is smooth");
+        Assert.True(f.Session.Geometry(solid)!.Parts.All(p => p.Smooth), "a SubD solid is smooth");
+        var faces = f.Session.Geometry(id)!.Parts.Sum(p => p.Solid.Faces.Length);
+        var view = (string)f.Run("view.create", O(("kind", "plan"), ("storeyId", f.Storey), ("scale", 100)))!["id"]!;
+        var plan = Views.Render(f.Session.Reader, Views.Find(f.Model, view)!);
+        var lines = plan.Pens.Where(p => p.Layer is not ("DIMENSION" or "TEXT")).Sum(p => p.Segments.Count);
+        // Two bodies of thousands of flats each (3,280 lines drawn before): their outlines, a ring round each, and no more.
+        Assert.True(faces > 1000, $"{faces} flats");
+        Assert.InRange(lines, 16, 600);
+    }
+
     [Fact]
     public void A_subd_solid_becomes_a_part()
     {

@@ -227,12 +227,12 @@ public static class StoredBodies
         Vec3 x = new(m[0], m[1], m[2]), y = new(m[3], m[4], m[5]), z = new(m[6], m[7], m[8]);
         const double eps = 1e-9;
         if ((x - new Vec3(1, 0, 0)).Length < eps && (y - new Vec3(0, 1, 0)).Length < eps && (z - new Vec3(0, 0, 1)).Length < eps)
-            return s with { Vertices = verts };
+            return SmoothBodies.Carry(s with { Vertices = verts }, s);
         var rigid = Math.Abs(x.Length - 1) < 1e-6 && Math.Abs(y.Length - 1) < 1e-6 && Math.Abs(z.Length - 1) < 1e-6
             && Math.Abs(Vec3.Dot(x, y)) < 1e-6 && Math.Abs(Vec3.Dot(y, z)) < 1e-6 && Math.Abs(Vec3.Dot(x, z)) < 1e-6
             && Vec3.Dot(Vec3.Cross(x, y), z) > 0;
         if (rigid)
-            return s with { Vertices = verts, Faces = [.. s.Faces.Select(f => f with { Normal = x * f.Normal.X + y * f.Normal.Y + z * f.Normal.Z })] };
+            return SmoothBodies.Carry(s with { Vertices = verts, Faces = [.. s.Faces.Select(f => f with { Normal = x * f.Normal.X + y * f.Normal.Y + z * f.Normal.Z })] }, s);
         return SolidBuilder.Transform(s, p => Apply(m, p));
     }
 

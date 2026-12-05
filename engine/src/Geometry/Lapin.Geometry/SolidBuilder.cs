@@ -151,7 +151,7 @@ public static class SolidBuilder
             return f with { Normal = a > 0 ? raw * (1 / a) : f.Normal };
         }).ToArray();
         var o = s with { Vertices = verts, Faces = faces };
-        return Measure.SignedVolume(o) < 0 ? Flip(o) : o;
+        return SmoothBodies.Carry(Measure.SignedVolume(o) < 0 ? Flip(o) : o, s);
     }
 
     /// <summary>Reverse every face: turns the solid inside out.</summary>

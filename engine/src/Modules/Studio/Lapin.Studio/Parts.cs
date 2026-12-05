@@ -968,7 +968,7 @@ public static class Parts
             lock (this)
             {
                 if (_local.TryGetValue((mirror, over, fallback), out var k) && k.Signature == signature) return k.Parts;
-                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, "part:" + b.Name)).ToList();
+                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, "part:" + b.Name) { Smooth = SmoothBodies.Is(b.Solid) }).ToList();
                 _local[(mirror, over, fallback)] = (signature, parts);
                 return parts;
             }
