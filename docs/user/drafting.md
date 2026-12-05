@@ -237,6 +237,10 @@ What you draft on a plan (lines, polylines, rectangles, circles, arcs) also stan
 
 Where drafted elements overlap, the one drawn later lies on top. To change it, select them (lines, polylines, rectangles, circles, arcs, hatches and fills, texts, dimensions, tags, a DXF's shapes), right-click and choose **Bring to front**, **Bring forward**, **Send backward** or **Send to back**; **Draft → Order** and **Annotate → Order** have the same, with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd>, <kbd>Ctrl</kbd>+<kbd>]</kbd>, <kbd>Ctrl</kbd>+<kbd>[</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> (⌘ on a Mac). Forward and backward step past the next element the selection overlaps. Drafting draws over the model's own drawing; **Send behind the model** puts it under the walls' cut and the seen lines (a hatch under a wall), and a click there then takes the wall; **Bring to front** or **Send to back** bring it over the model again. On the command line, **DRAWORDER** (**DRO**) asks for the objects, then **Above objects** or **Under objects** (click the elements they go above or under, then <kbd>Enter</kbd>), **Front**, **Back** or behind **Model**. The order belongs to the view, is one step to undo, and sheets, the PDF and the DXF print it as you see it; what you draw afterwards comes on top.
 
+A shape with a fill covers what lies under it, its outline included: a solid fill (**Colour**) or a hatch with a background (**Mask**) hides the fills and the edges of the shapes behind it, as in Vectorworks. A hatch without a background stays transparent: only its lines are drawn over what is under it. Two overlapping fills of the same colour make one area, with no gap where they overlap. Sheets and the PDF draw it the same way, and the DXF writes the entities in that order.
+
+![Two fills of one colour overlapping as one area; a green fill covering the edges under it; a hatch without a background showing its lines only; a Mask covering what is under it](shots/draw-order-fills.webp)
+
 ![Right-click on a selected fill: the draw order](shots/draw-order-menu.webp)
 
 ![Brought to the front, the grey fill covers the text](shots/draw-order-front.webp)

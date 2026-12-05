@@ -1166,7 +1166,37 @@ public static class Views
                 pen.Texts.Add(t);
             }
         }
-        double OrderOf(ViewMark mk) => !mk.Under && !mk.Pick && mk.Owner != null && m.Get(mk.Owner) is { } owner && DrawOrder.OnView(owner, view.Id) ? DrawOrder.Of(owner) : 0;
+        // The drafting not numbered draws in its stack's order too, over the numbered (in-app report #231, decision 1162): two
+        // filled shapes, the later on top, its fill over the earlier's fill and outline; each fill a pen of its own where it
+        // overlaps another, so two of one colour no longer cancel (even-odd) where they overlap.
+        // What a mark covers in the view (its fills, lines, pictures, texts by their height and length); null when nothing.
+        (Vec2 Min, Vec2 Max)? MarkBox(ViewMark mk)
+        {
+            var (x0, y0, x1, y1) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+            void Add(Vec2 p) { x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); }
+            foreach (var (loops, _) in mk.Fills) foreach (var l in loops) foreach (var p in l) Add(p);
+            foreach (var l in mk.Lines) if (l.Layer != "PICK") { Add(l.A); Add(l.B); }
+            foreach (var img in mk.Images) foreach (var p in img.Corners) Add(p);
+            foreach (var (t, _) in mk.Texts)
+            {
+                var r = t.Height * scale / 1000 * (t.Text.Length * 0.6 + 1);
+                Add(t.At - new Vec2(r, r));
+                Add(t.At + new Vec2(r, r));
+            }
+            return x0 <= x1 ? (new Vec2(x0, y0), new Vec2(x1, y1)) : null;
+        }
+        static bool Overlap((Vec2 Min, Vec2 Max)? a, (Vec2 Min, Vec2 Max)? b) =>
+            a is { } p && b is { } q && p.Min.X <= q.Max.X && q.Min.X <= p.Max.X && p.Min.Y <= q.Max.Y && q.Min.Y <= p.Max.Y;
+        static (Vec2 Min, Vec2 Max)? Union((Vec2 Min, Vec2 Max)? a, (Vec2 Min, Vec2 Max)? b) =>
+            a is not { } p ? b : b is not { } q ? a : (new Vec2(Math.Min(p.Min.X, q.Min.X), Math.Min(p.Min.Y, q.Min.Y)), new Vec2(Math.Max(p.Max.X, q.Max.X), Math.Max(p.Max.Y, q.Max.Y)));
+        var stackAt = new Dictionary<string, int>();
+        {
+            var (stack, _) = DrawOrder.Stack(m, view.Id);
+            for (var i = 0; i < stack.Count; i++) stackAt[stack[i].Id] = i;
+        }
+        const double Unnumbered = 1e9;
+        double OrderOf(ViewMark mk) => !mk.Under && !mk.Pick && mk.Owner != null && m.Get(mk.Owner) is { } owner && DrawOrder.OnView(owner, view.Id)
+            ? DrawOrder.Of(owner) is var n && n != 0 ? n : Unnumbered + stackAt.GetValueOrDefault(owner.Id) : 0;
         var ordered = new List<(ViewMark Mark, double Order)>();
         var free = new List<ViewMark>();
         foreach (var mk in marks)
@@ -1180,7 +1210,9 @@ public static class Views
         if (withMarks)
         {
             Dictionary<string, Pen>? run = null;
-            var (inked, runBehind) = (false, false);
+            var runBehind = false;
+            // What the run has drawn so far (its ink and its fills): a fill or a picture coming over it starts the next run.
+            (Vec2 Min, Vec2 Max)? drawn = null;
             void Close()
             {
                 if (run == null) return;
@@ -1190,14 +1222,15 @@ public static class Views
             foreach (var (mk, order) in ordered)
             {
                 var covers = mk.Fills.Count > 0 || mk.Images.Count > 0;
-                if (run == null || runBehind != order < 0 || covers && inked) { Close(); run = []; (inked, runBehind) = (false, order < 0); }
+                var box = MarkBox(mk);
+                if (run == null || runBehind != order < 0 || covers && Overlap(drawn, box)) { Close(); run = []; (drawn, runBehind) = (null, order < 0); }
                 Into(run, mk, "DRAFT-FILL", print);
                 if (mk.Images.Count > 0)
                 {
                     if (!run.TryGetValue("IMAGE", out var pic)) run["IMAGE"] = pic = new Pen("IMAGE", null, 0, null, null);
                     pic.Images.AddRange(mk.Images);
                 }
-                inked |= mk.Lines.Any(l => l.Layer != "PICK") || mk.Texts.Count > 0;
+                drawn = Union(drawn, box);
             }
             Close();
         }

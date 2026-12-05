@@ -17959,6 +17959,34 @@ export const scenes = [
     },
   },
   {
+    // Overlapping fills (in-app report #231, decisions 1162-1163): two rectangles of one colour overlapping (no gap where they
+    // overlap), a green one over them covering their edges, a hatch without a background over it (only its lines), a Mask.
+    id: 'draw-order-fills',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      const rect = (x, y, infill) => t.cmd('drafting.draw', { viewId: plan, infill, shapes: [{ type: 'polyline', pts: [[x, y], [x + 2, y], [x + 2, y + 1.4], [x, y + 1.4]], closed: true }] });
+      await rect(0, 0, { pattern: 'SOLID', background: '#d4a373' });
+      await rect(1.2, 0.8, { pattern: 'SOLID', background: '#d4a373' });
+      await rect(3.6, 0, { pattern: 'SOLID', background: '#d4a373' });
+      await rect(4.6, 0.8, { pattern: 'SOLID', background: '#5bb37f' });
+      await rect(5.6, 0.3, { pattern: 'LINES45', scale: 1, angle: 0 });
+      await rect(8.4, 0, { pattern: 'SOLID', background: '#d4a373' });
+      await rect(9.4, 0.8, { pattern: 'LINES45', scale: 1, angle: 0, background: '#ffffff' });
+      await t.ui({ keyPlan: false, selection: null, selected: [] });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -0.5, y: -0.6 }, { x: 12, y: 2.8 }));
+      await t.wait(900);
+      const pens = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('view.drawing', { id }), plan);
+      const fills = (pens?.pens ?? []).filter((p) => p.fill === '#d4a373');
+      t.expect(fills.length >= 3, `each overlapping fill drawn on its own (${fills.length} fill pens)`);
+      const [x0, y0] = await t.planPoint(-0.5, 2.8);
+      const [x1, y1] = await t.planPoint(12, -0.6);
+      await t.shot('draw-order-fills', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
+    },
+  },
+  {
     // Labels edited part by part (decision 292): a door's marker selected shows a grip for each text (move, turn) and each
     // end of its line; the mark dragged and turned, the line drawn out by their grips; the texts along the tag line as the
     // tag type says; an opening void's label placed clear of the door's swing, then moved by its grip.

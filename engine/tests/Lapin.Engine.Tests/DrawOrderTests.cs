@@ -153,4 +153,58 @@ public class DrawOrderTests
         var (t, l) = (dxf.IndexOf("ZZTOP", StringComparison.Ordinal), dxf.LastIndexOf("\nLINE", StringComparison.Ordinal));
         Assert.True(t > 0 && l > t, "the text before the line in the DXF's entities");
     }
+
+    /// <summary>A rectangle drafted with a fill of its own (decision 1124: Colour; a hatch with a background: Mask).</summary>
+    static string Filled(Fixture f, string view, double x, double y, JsonObject infill) =>
+        (string)f.Run("drafting.draw", new JsonObject
+        {
+            ["viewId"] = view, ["infill"] = infill,
+            ["shapes"] = new JsonArray(new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(J(x, y), J(x + 2, y), J(x + 2, y + 1.5), J(x, y + 1.5)), ["closed"] = true }),
+        })!["ids"]![0]!;
+
+    static List<Lapin.Drawing.Views.Pen> Pens(Fixture f, string view) => Views.Render(f.Session.Reader, Views.Find(f.Model, view)!).Pens;
+
+    /// <summary>
+    /// In-app report #231 (decisions 1162, 1163): two filled shapes overlapping, as Vectorworks draws them. (a) Of one colour, they
+    /// no longer leave a hole where they overlap: each fill is a pen of its own there, so even-odd does not cancel them. (b) The
+    /// later on top: its fill covers the earlier's fill and its outline, without an order set and with one; a hatch without a
+    /// background stays lines over what is under it. The DXF writes them in that order.
+    /// </summary>
+    [Fact]
+    public void A_filled_shape_covers_the_fill_and_the_outline_of_the_one_under_it_and_two_of_one_colour_leave_no_hole()
+    {
+        var f = F();
+        var plan = Plan(f);
+        var colour = new JsonObject { ["pattern"] = "SOLID", ["background"] = "#d4a373" };
+        var a = Filled(f, plan, 0, 0, colour);
+        var b = Filled(f, plan, 1, 1, (JsonObject)colour.DeepClone());
+        var pens = Pens(f, plan);
+        var fills = pens.Select((p, i) => (p, i)).Where(x => x.p.Fill == "#d4a373").ToList();
+        // Two pens of fill, one loop each: no even-odd hole where they overlap.
+        Assert.Equal(2, fills.Count);
+        Assert.All(fills, x => Assert.Single(x.p.Loops));
+        // The second fill after the first's outline: it covers it; its own outline after it.
+        int Outline(double x0) => pens.FindIndex(p => p.Fill == null && p.Segments.Any(s => Math.Abs(s.A.X - x0) < 1e-9 && Math.Abs(s.B.X - x0) < 1e-9));
+        Assert.True(fills[0].i < Outline(0) && Outline(0) < fills[1].i && fills[1].i < Outline(1));
+        // Sent to the front, the first covers the second.
+        Order(f, "front", [a]);
+        pens = Pens(f, plan);
+        fills = [.. pens.Select((p, i) => (p, i)).Where(x => x.p.Fill == "#d4a373")];
+        Assert.True(fills[0].i < Outline(1) && Outline(1) < fills[1].i);
+        Assert.Contains(fills[1].p.Loops, l => l.Any(q => Math.Abs(q.X) < 1e-9 && Math.Abs(q.Y) < 1e-9));
+        // A hatch without a background on top: lines only, over the fill under it (transparent).
+        var hatched = Filled(f, plan, 0.5, 0.5, new JsonObject { ["pattern"] = "LINES45", ["scale"] = 1, ["angle"] = 0 });
+        pens = Pens(f, plan);
+        Assert.Equal(2, pens.Count(p => p.Fill != null));
+        var lastFill = pens.FindLastIndex(p => p.Fill != null);
+        Assert.True(pens.FindLastIndex(p => p.Fill == null && p.Segments.Count > 4) > lastFill);
+        // A Mask (a hatch with a background) covers like a fill.
+        Filled(f, plan, 1.5, 0, new JsonObject { ["pattern"] = "LINES45", ["scale"] = 1, ["angle"] = 0, ["background"] = "#ffffff" });
+        pens = Pens(f, plan);
+        Assert.True(pens.FindIndex(p => p.Fill == "#ffffff") > pens.FindLastIndex(p => p.Fill == "#d4a373"));
+        Assert.NotNull(hatched);
+        // The DXF: the shapes' hatches in that order, the mask's last.
+        var dxf = System.Text.Encoding.Latin1.GetString(Views.Dxf(f.Session.Reader, Views.Find(f.Model, plan)!));
+        Assert.True(dxf.LastIndexOf("HATCH", StringComparison.Ordinal) > dxf.IndexOf("LWPOLYLINE", StringComparison.Ordinal));
+    }
 }
