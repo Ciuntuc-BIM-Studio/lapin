@@ -34,9 +34,11 @@ type OwnStyle = { id: string; label: string; shape: string; pitch: number; struc
 
 type Item = { role: string; pts: number[]; name?: string; material?: string; layerRole?: string };
 interface RoofLayer { material: string; thickness: number; role?: string; name?: string }
-const ROOF_LAYER_ROLES = ['structure', 'insulation', 'sheathing', 'membrane', 'finish'] as const;
+// The engine's list (RoofCatalog.LayerRoles): the first five, then the terraces' and green roofs' (decision 1153).
+const ROOF_LAYER_ROLES = ['structure', 'insulation', 'sheathing', 'membrane', 'finish', 'screed', 'drainage', 'filter', 'substrate', 'vegetation', 'ballast'] as const;
 const LAYER_ROLE_FILL: Record<string, string> = {
   structure: '#c9b79c', insulation: '#e5c158', sheathing: '#b98a5a', membrane: '#4a5568', finish: '#b0563d',
+  screed: '#bdb9b0', drainage: '#3f4448', filter: '#e9e6dc', substrate: '#6b5641', vegetation: '#7d9a4f', ballast: '#a29d92',
 };
 const LAYER_PALETTE = ['#c9b79c', '#e5c158', '#b98a5a', '#4a5568', '#b0563d'];
 interface Preview {
@@ -452,7 +454,7 @@ export function RoofDialog() {
                     ) : (
                       <>
                         <p className="muted small">Bottom (inside) to top (outside) above the rafters or base plane.</p>
-                        <table className="roof-edges">
+                        <table className="roof-layer-table">
                           <thead><tr><th>#</th><th>Role</th><th>Material</th><th>Thickness</th><th /></tr></thead>
                           <tbody>
                             {roofLayers.map((l, i) => (
@@ -466,11 +468,11 @@ export function RoofDialog() {
                                 </td>
                                 <td><MaterialPicker value={l.material} placeholder="none" allowEmpty onChange={(m) => updateLayer(i, { material: m })} /></td>
                                 <td><LengthField metres={l.thickness} min={0.001} max={2} onCommit={(m) => { if (m != null) updateLayer(i, { thickness: m }); }} /></td>
-                                <td className="row" style={{ gap: 2 }}>
+                                <td><div className="roof-layer-actions">
                                   <button type="button" className="icon mini" title="Move down" disabled={i === 0} onClick={() => moveLayer(i, -1)}><ArrowUp size={12} /></button>
                                   <button type="button" className="icon mini" title="Move up" disabled={i === roofLayers.length - 1} onClick={() => moveLayer(i, 1)}><ArrowDown size={12} /></button>
                                   <button type="button" className="icon mini" title="Remove" onClick={() => removeLayer(i)}><X size={12} /></button>
-                                </td>
+                                </div></td>
                               </tr>
                             ))}
                           </tbody>
@@ -495,7 +497,7 @@ export function RoofDialog() {
                             <label className="field-line roof-field"><span className="eyebrow">Layer laid to falls</span>
                               <select value={fallsLayerValue ?? ''} onChange={(e) => set('fallsLayer', e.target.value === '' ? null : Number(e.target.value))}>
                                 <option value="">auto (the screed)</option>
-                                {roofLayers.map((l, li) => <option key={li} value={li}>{li + 1} · {l.name || l.material || l.role || 'Layer'}</option>)}
+                                {roofLayers.map((l, li) => <option key={li} value={li}>{li + 1} · {t(l.name || l.material || l.role || 'Layer')}</option>)}
                               </select>
                             </label>
                             {falls === 'edge' && (
@@ -525,7 +527,7 @@ export function RoofDialog() {
                           layerExtents.map((x, ei) => (
                             <div key={ei} className="layer-extent" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) auto auto', gap: 4, alignItems: 'center', marginTop: 6 }}>
                               <select style={{ minWidth: 0 }} value={x.layer} onChange={(e) => setExtents(layerExtents.map((y, k) => (k === ei ? { ...y, layer: Number(e.target.value) } : y)))}>
-                                {roofLayers.map((l, li) => <option key={li} value={li}>{li + 1} · {l.name || l.material || l.role || 'Layer'}</option>)}
+                                {roofLayers.map((l, li) => <option key={li} value={li}>{li + 1} · {t(l.name || l.material || l.role || 'Layer')}</option>)}
                               </select>
                               <select style={{ minWidth: 0 }} value={edgeValue(x)} onChange={(e) => setExtents(layerExtents.map((y, k) => (k === ei ? fromEdge(y, e.target.value) : y)))}>
                                 <option value={OUTLINE}>All round</option>
@@ -568,7 +570,7 @@ export function RoofDialog() {
               <div className="joinery-preview">
                 {preview && ((tab === 'framing' || tab === 'layers') && preview.section ? <SectionPlot s={preview.section} /> : <PlanPlot p={preview} edges={edges} onEdge={cycleEdge} />)}
                 {tab !== 'framing' && tab !== 'layers' && <p className="muted small">Click an edge: auto, eave, gable.</p>}
-                {(tab === 'framing' || tab === 'layers') && preview?.section && <p className="muted small">Section across the ridge, at the middle.</p>}
+                {(tab === 'framing' || tab === 'layers') && preview?.section && <p className="muted small">{value('shape') === 'flat' ? 'Section through the middle.' : 'Section across the ridge, at the middle.'}</p>}
                 {preview?.problem && <p className="error-text">{preview.problem}</p>}
                 {preview?.summary && (
                   <dl className="fields roof-summary">

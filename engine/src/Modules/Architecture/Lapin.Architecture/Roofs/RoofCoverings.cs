@@ -201,7 +201,7 @@ public sealed class RoofLayerSets : IIfcLayerSets
             if (l.Material.Length == 0 || Materials.Find(m, l.Material) is not { } mat) continue;
             var note = falls != null && falls.Layer == i ? $"Laid to falls, {RoofFalls.Describe(falls)}; its least thickness" : null;
             // IFC's own layer categories where a role has one (IfcMaterialLayer.Category).
-            var category = l.Role switch { "structure" => "LoadBearing", "insulation" => "Insulation", "finish" => "Finish", _ => null };
+            var category = l.Role switch { "structure" => "LoadBearing", "insulation" => "Insulation", "finish" or "vegetation" => "Finish", _ => null };
             layers.Add(new IfcLayer(mat.Id, l.Thickness, l.DisplayName, note, category));
         }
         return layers.Count == 0 ? null : new IfcLayerSet(e.Name is { Length: > 0 } n ? $"{n} build-up" : "Roof build-up", layers);

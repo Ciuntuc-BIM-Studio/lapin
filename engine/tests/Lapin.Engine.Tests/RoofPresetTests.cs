@@ -56,7 +56,10 @@ public sealed class RoofPresetTests : IDisposable
         // The slab at the bottom, the walking or growing layer on top; the falls in the screed.
         Assert.Equal("structure", layers[0].Role);
         Assert.Equal("Reinforced concrete", layers[0].Material);
-        Assert.Equal("finish", layers[^1].Role);
+        Assert.Contains(layers[^1].Role, new[] { "finish", "ballast", "vegetation" });
+        // Every layer a role of the configurator's list; the screeds screeds.
+        Assert.All(layers, l => Assert.Contains(l.Role, RoofCatalog.LayerRoles));
+        Assert.All(layers.Where(l => l.Material == "Screed"), l => Assert.Equal("screed", l.Role));
         Assert.Equal(RoofFalls.Edges, e.Str(RoofFalls.Key));
         Assert.Equal(2.0, e.NumOrNull(RoofFalls.GradeKey));
         Assert.Equal("Screed to falls", layers[(int)e.NumOrNull(RoofFalls.LayerKey)!.Value].Name);

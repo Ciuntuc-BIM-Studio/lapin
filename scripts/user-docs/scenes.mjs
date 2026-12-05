@@ -3173,6 +3173,26 @@ export const scenes = [
       const summary = await conf.locator('.roof-summary').innerText();
       t.expect(/2[.,]0 %/.test(summary), `the summary says the falls (${summary.replace(/\s+/g, ' ')})`);
       await t.shot('roof-terrace-falls', { of: '.dialog', pad: 0 });
+      // The other ready-made flat roofs are listed with it, each bringing its own layers.
+      for (const [id, n] of [['flat_terrace_inverted', 6], ['flat_green_extensive', 9], ['flat_green_intensive', 9]]) {
+        const pick = conf.locator(`.roof-styles [data-style=${id}]`);
+        t.expect(await pick.count() === 1, `the style list has ${id}`);
+        await pick.scrollIntoViewIfNeeded();
+        await pick.click();
+        await t.wait(800);
+        t.expect(await conf.locator('[data-testid=roof-layers-editor] tbody tr').count() === n, `${id} brings its ${n} layers`);
+        // Pictures of each for a review only (no page shows them): ROOF_PRESET_SHOTS=1.
+        if (process.env.ROOF_PRESET_SHOTS) {
+          // In the picture's language first (its labels are longer), so the list is scrolled to its end as the picture shows it.
+          await t.page.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), t.lang);
+          await t.wait(300);
+          await t.page.locator('.roof-dialog .roof-styles [data-style=flat_green_intensive]').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+          await t.wait(300);
+          await t.shot(`roof-${id}`, { of: '.dialog', pad: 0 });
+        }
+      }
+      await conf.locator('.roof-styles [data-style=flat_terrace_walkable]').click();
+      await t.wait(800);
       await conf.locator('.btn.primary').click();
       await t.wait(1000);
       const node = (await t.nodes()).find((n) => n.id === roof.id);

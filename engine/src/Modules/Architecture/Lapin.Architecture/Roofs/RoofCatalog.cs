@@ -55,6 +55,12 @@ public static class RoofCatalog
         /// <summary>Falls on a flat roof's layers (<see cref="RoofFalls"/>): which way, the grade in percent, the layer (from 0, bottom up).</summary>
         string? Falls = null, double FallsGrade = RoofFalls.DefaultGrade, int? FallsLayer = null);
 
+    /// <summary>
+    /// The roles a roof layer may have (the configurator's list): the first five as before, then those the terraces and green
+    /// roofs bring (decision 1153): a screed, a drainage board, a filter fleece, a growing substrate, vegetation, a ballast.
+    /// </summary>
+    public static readonly string[] LayerRoles = ["structure", "insulation", "sheathing", "membrane", "finish", "screed", "drainage", "filter", "substrate", "vegetation", "ballast"];
+
     /// <summary>A build-up's layer as the styles give it: its material, thickness (m), role and name.</summary>
     static RoofLayer L(string material, double thickness, string? role, string? name = null) => new(material, thickness, role, name);
 
@@ -68,20 +74,20 @@ public static class RoofCatalog
         L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
         L("Vapour barrier", 0.004, "membrane"),
         L("EPS insulation", 0.15, "insulation", "Thermal insulation (EPS 150)"),
-        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Screed", 0.04, "screed", "Screed to falls"),
         L("Bitumen membrane", 0.008, "membrane", "Waterproofing, two bitumen layers"),
-        L("Screed", 0.04, "sheathing", "Protection screed"),
+        L("Screed", 0.04, "screed", "Protection screed"),
         L("Ceramic tiles", 0.02, "finish", "Frost-resistant tiles on adhesive"),
     ];
 
     static readonly IReadOnlyList<RoofLayer> InvertedTerrace =
     [
         L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
-        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Screed", 0.04, "screed", "Screed to falls"),
         L("Bitumen membrane", 0.008, "membrane", "Waterproofing, two bitumen layers"),
         L("XPS insulation", 0.16, "insulation", "Thermal insulation (XPS)"),
-        L("Geotextile", 0.002, "membrane", "Filter fleece"),
-        L("Gravel", 0.05, "finish", "Gravel ballast"),
+        L("Geotextile", 0.002, "filter", "Filter fleece"),
+        L("Gravel", 0.05, "ballast", "Gravel ballast"),
     ];
 
     static readonly IReadOnlyList<RoofLayer> ExtensiveGreenRoof =
@@ -89,12 +95,12 @@ public static class RoofCatalog
         L("Reinforced concrete", 0.15, "structure", "Concrete slab"),
         L("Vapour barrier", 0.004, "membrane"),
         L("EPS insulation", 0.15, "insulation", "Thermal insulation (EPS 150)"),
-        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Screed", 0.04, "screed", "Screed to falls"),
         L("Root-resistant bitumen membrane", 0.01, "membrane", "Root-resistant waterproofing"),
-        L("Drainage board", 0.025, "sheathing", "Protection and drainage board"),
-        L("Geotextile", 0.002, "membrane", "Filter fleece"),
-        L("Soil substrate", 0.10, "finish", "Extensive substrate"),
-        L("Sedum vegetation", 0.03, "finish", "Sedum"),
+        L("Drainage board", 0.025, "drainage", "Protection and drainage board"),
+        L("Geotextile", 0.002, "filter", "Filter fleece"),
+        L("Soil substrate", 0.10, "substrate", "Extensive substrate"),
+        L("Sedum vegetation", 0.03, "vegetation", "Sedum"),
     ];
 
     static readonly IReadOnlyList<RoofLayer> IntensiveGreenRoof =
@@ -102,12 +108,12 @@ public static class RoofCatalog
         L("Reinforced concrete", 0.18, "structure", "Concrete slab"),
         L("Vapour barrier", 0.004, "membrane"),
         L("XPS insulation", 0.15, "insulation", "Thermal insulation (XPS)"),
-        L("Screed", 0.04, "sheathing", "Screed to falls"),
+        L("Screed", 0.04, "screed", "Screed to falls"),
         L("Root-resistant bitumen membrane", 0.01, "membrane", "Root-resistant waterproofing"),
-        L("Drainage board", 0.06, "sheathing", "Protection and drainage board"),
-        L("Geotextile", 0.002, "membrane", "Filter fleece"),
-        L("Soil substrate", 0.30, "finish", "Intensive substrate"),
-        L("Lawn and shrubs", 0.05, "finish", "Vegetation"),
+        L("Drainage board", 0.06, "drainage", "Protection and drainage board"),
+        L("Geotextile", 0.002, "filter", "Filter fleece"),
+        L("Soil substrate", 0.30, "substrate", "Intensive substrate"),
+        L("Lawn and shrubs", 0.05, "vegetation", "Vegetation"),
     ];
 
     /// <summary>
