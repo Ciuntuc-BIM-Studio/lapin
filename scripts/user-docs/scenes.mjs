@@ -3126,6 +3126,39 @@ export const scenes = [
     },
   },
   {
+    // Tag by category (forum topic 367, ravk; decisions 1187-1189): on the roof plan, Annotate → Tag by category… with Slopes and
+    // Levels ticked puts a slope tag on each roof plane (the generated arrows off) and a spot level on the ridge, one undo step.
+    id: 'drafting-tag-by-category',
+    touches: ['architecture', 'drafting', 'core'],
+    async run(t) {
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      await house(t);
+      const level = await t.cmd('storey.create', { name: 'Roof plan', elevation: 9, height: 3 });
+      const plan = await t.cmd('view.create', { kind: 'plan', storeyId: level.id, name: 'Roof plan' });
+      await t.cmd('view.setRange', { id: plan.id, bottom: { level: 'below', offset: 0 } });
+      await t.ui({ view: 'plan', planViewId: plan.id, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.ui({ dialog: 'tagByCategory' });
+      await t.wait(800);
+      const dialog = t.page.locator('[data-tag-by-category]');
+      t.expect(await dialog.count() === 1, 'the Tag by category dialog opens');
+      t.expect(await t.page.locator('[data-tag-category=slopes]').isChecked(), 'Slopes is ticked');
+      t.expect(await t.page.locator('[data-tag-category=levels]').isChecked(), 'Levels is ticked');
+      await t.shot('tag-by-category', { of: '[data-tag-by-category]', pad: 12 });
+      await t.page.locator('[data-tag-by-category-go]').click();
+      await t.wait(1500);
+      const d = await query('view.drawing', { id: plan.id });
+      const texts = (d?.pens ?? []).flatMap((p) => p.texts ?? []).map((x) => x.text);
+      t.expect(texts.some((x) => /^\d+\.\d°$/.test(x)), `a slope tag on the roof planes (${texts.join(', ')})`);
+      t.expect(texts.some((x) => /^\+\d/.test(x)), 'a spot level on the ridge');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A flat roof's deck under its covering (decision 329): two parts, two bands in a section, each hatched by its material.
     id: 'floors-roofs-deck',
     async run(t) {

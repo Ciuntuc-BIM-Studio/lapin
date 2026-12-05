@@ -54,7 +54,7 @@ Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bar
 
 ![Etajul desenat peste parter, cu parterul ca fundal](shots/underlay.webp)
 
-Fundalul doar te ajută să desenezi; nu se tipărește. Ca să tipărești pe un plan elementele altor niveluri, deschide proprietățile vederii de plan și alege-le în **Etaje afișate**. Poți arăta câteva niveluri sau pe toate, în halftone dacă vrei.
+Fundalul doar te ajută să desenezi; nu se tipărește. Ca să tipărești pe un plan elementele altor niveluri, deschide proprietățile vederii de plan și alege-le în **Etaje afișate**. Poți arăta câteva niveluri sau pe toate, în halftone dacă vrei. Un plan al cărui domeniu al vederii coboară sub propriul nivel (**Domeniul vederii**: **Jos** sau **Adâncimea vederii** pe nivelul de dedesubt, ori nelimitat) desenează și tot ce se află în acel domeniu, pe orice nivel ar sta, văzut de sus, cum desenează o secțiune ce îi cuprinde domeniul; cu domeniul pe propria pardoseală (implicit) arată doar nivelul lui.
 
 ## Copierea pe alte niveluri
 
