@@ -111,7 +111,13 @@ public sealed record ForeignElement(
     /// The element as a mesh to be placed (decision 975, an Archicad object): its pieces in its own frame, centred in plan on <see
     /// cref="ForeignMesh.At"/>, standing from 0 up, turned by its rotation; elements of one shape share its key.
     /// </summary>
-    ForeignMesh? Mesh = null);
+    ForeignMesh? Mesh = null,
+    /// <summary>
+    /// A wall's top along its length where it steps (decision 1146, read from its triangles): world points along its body's axis,
+    /// each the top's height there, a step two points at one place; a native wall keeps it as its own top (<c>topProfile</c>).
+    /// Null where its top is one height.
+    /// </summary>
+    IReadOnlyList<Vec3>? Top = null);
 
 /// <summary>
 /// The intent a file carries for an element its program describes better than its body (decision 1028, Revit import B5): a property

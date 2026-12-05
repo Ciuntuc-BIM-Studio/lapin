@@ -309,11 +309,12 @@ public sealed class SpeckleMembersTests
         Assert.Equal(0.058, spec.Sash.Rise!.Value, 6);
     }
 
-    /// <summary>A solid as a Speckle mesh in mm, each face a polygon (none with holes here).</summary>
+    /// <summary>A solid as a Speckle mesh in mm, each face a polygon; triangles when a face has holes (a window through a wall's face).</summary>
     static SMesh MeshOf(string appId, Solid s)
     {
         var f = new List<int>();
-        foreach (var face in s.Faces) f.AddRange([face.Outer.Length, .. face.Outer]);
+        if (s.Faces.Any(x => x.Holes.Length > 0)) foreach (var (a, b, c) in Measure.Triangles(s)) f.AddRange([3, a, b, c]);
+        else foreach (var face in s.Faces) f.AddRange([face.Outer.Length, .. face.Outer]);
         return new SMesh { applicationId = appId, units = "mm", vertices = [.. s.Vertices.SelectMany(v => new[] { v.X * 1000, v.Y * 1000, v.Z * 1000 })], faces = f };
     }
 
@@ -444,5 +445,46 @@ public sealed class SpeckleMembersTests
         Receive(f, module, await RoundTrip(version), "v2");
         Assert.Equal(p1.Id, ByApp(f, "p1")!.Id);
         Assert.True(Native(ByApp(f, "p1")!));
+    }
+
+    /// <summary>A wall 0.457 thick along x from 0 to <paramref name="length"/>, <paramref name="height"/> high, less the boxes given (m), as Revit's connector sends it.</summary>
+    static (DataObject Wall, Solid Body) NotchedWall(Fixture f, string appId, double length, double height, params (double X0, double Y0, double Z0, double X1, double Y1, double Z1)[] cuts)
+    {
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var box = Prism.ExtrudeFootprint([new(0, 0), new(length, 0), new(length, 0.457), new(0, 0.457)], 0, height, "w")!;
+        var body = cuts.Length == 0 ? box : booleans.Difference(box, [.. cuts.Select(c => Prism.ExtrudeFootprint([new(c.X0, c.Y0), new(c.X1, c.Y0), new(c.X1, c.Y1), new(c.X0, c.Y1)], c.Z0, c.Z1 - c.Z0, "c")!)], "w")!;
+        return (new DataObject { applicationId = appId, name = "Walls - Concrete 18\"", displayValue = [MeshOf(appId + "/mesh", body)], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 18\"" } }, body);
+    }
+
+    /// <summary>
+    /// Decision 1146 (snowdon's walls): a wall whose top steps down through its whole thickness comes in native with its own top
+    /// (<c>topProfile</c>); one with a ledge along one face at its top (open at the top and at its start) and a seat at its end on
+    /// the other face (open at the top and at the end) comes in native with them as recesses; a window under the ledge stays an
+    /// opening. Each body the received one; received again, unchanged.
+    /// </summary>
+    [Fact]
+    public async Task Walls_with_stepped_tops_and_notches_open_at_the_top_or_end_come_in_native()
+    {
+        var (f, module) = Project();
+        // Stepped: 5.93 m high, its last 0.254 m 5.677 m; and its first 0.5 m 4.0 m.
+        var (stepped, steppedBody) = NotchedWall(f, "w1", 3.0, 5.931, (2.746, -0.1, 5.677, 3.1, 0.6, 6.0), (-0.1, -0.1, 4.0, 0.5, 0.6, 6.0));
+        // A ledge 0.203 deep and 0.254 high along the front face from its start; a seat 0.4 long, 0.2 deep, 0.3 high at the end of the back face; a window.
+        var (ledged, ledgedBody) = NotchedWall(f, "w2", 4.0, 5.931,
+            (-0.1, -0.1, 5.677, 2.5, 0.203, 6.0), (3.6, 0.257, 5.631, 4.1, 0.6, 6.0), (1.0, -0.1, 1.5, 2.2, 0.6, 3.5));
+        var version = Version(stepped, ledged);
+        var r = Receive(f, module, await RoundTrip(version), "v1");
+        var w1 = ByApp(f, "w1")!;
+        Assert.True(Native(w1), r["recognition"]!.ToJsonString());
+        Assert.NotNull(w1.Attrs[WallTops.TopProfileKey]);
+        Assert.Equal(Measure.Volume(steppedBody), Volume(f, w1.Id), 5);
+        var w2 = ByApp(f, "w2")!;
+        Assert.True(Native(w2), r["recognition"]!.ToJsonString());
+        Assert.Null(w2.Attrs[WallTops.TopProfileKey]);
+        var openings = f.Model.RelatedOf(w2.Id, IfcClass.RelVoidsElement).ToList();
+        Assert.Equal(3, openings.Count);
+        Assert.Equal(2, openings.Count(o => o.Attrs[Openings.OutlineKey] != null));
+        Assert.Equal(Measure.Volume(ledgedBody), Volume(f, w2.Id), 5);
+        var again = Receive(f, module, await RoundTrip(version), "v2");
+        Assert.Equal(2, (int)again["unchanged"]!);
     }
 }

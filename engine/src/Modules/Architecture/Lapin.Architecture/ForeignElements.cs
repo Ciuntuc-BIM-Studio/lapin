@@ -407,6 +407,8 @@ public sealed class ForeignElements : IIfcRecognizer
                 usage = (false, -thickness / 2);
             }
             baseZ = prism.BaseZ; height = prism.Height;
+            // Its top where it steps (decision 1146, read from its triangles): along this wall's axis, over its base.
+            if (e.Top is { Count: >= 2 } fileTop) topProfile = TopAlong(fileTop, start, end, baseZ);
             // The file's footprint: its prism's, or as a boolean cuts it (ends trimmed at a corner).
             footprint = prism.Clipped ? BodyFootprint(e) ?? Footprints.Plan(prism.Outer) : Footprints.Plan(prism.Outer);
             flatTop = !prism.Clipped;
@@ -588,6 +590,15 @@ public sealed class ForeignElements : IIfcRecognizer
     /// <summary>The outline round a wall's body as the file cuts it, at its base (its ends as a boolean trims them), when the file's body gave one.</summary>
     static IReadOnlyList<Vec2>? BodyFootprint(ForeignElement e) =>
         e.Footprint is { Count: > 0 } loops && loops.SelectMany(l => l).ToList() is { Count: >= 3 } pts && Polygon2.ConvexHull(pts) is { Length: >= 3 } hull ? hull : null;
+
+    /// <summary>A top given as world points (<see cref="ForeignElement.Top"/>) as a wall's own top: [u from its start, v over its base], in the order u runs.</summary>
+    static List<(double U, double V)> TopAlong(IReadOnlyList<Vec3> top, Vec2 start, Vec2 end, double baseZ)
+    {
+        var dir = (end - start).Normalized();
+        var o = top.Select(p => (U: Math.Round(Vec2.Dot(new Vec2(p.X, p.Y) - start, dir), 6), V: Math.Round(p.Z - baseZ, 6))).ToList();
+        if (o[0].U > o[^1].U) o.Reverse();
+        return o;
+    }
 
     /// <summary>The polygon's extent across a line: the least and the greatest distance left of it (negative right).</summary>
     static (double Min, double Max) Across(IReadOnlyList<Vec2> plan, Vec2 origin, Vec2 dir)

@@ -130,7 +130,7 @@ public static class MeshRecognition
             var prisms = new List<ShapePrism>();
             var openings = new List<ForeignOpening>();
             var fills = new List<Entity>();
-            if (read.Count > 0 && read.All(x => x != null) && Join([.. read.Select(x => x!.Value.Prism)]) is { } joined)
+            if (read.Count > 0 && read.All(x => x != null) && (read.Count == 1 || read.All(x => x!.Value.Top == null)) && Join([.. read.Select(x => x!.Value.Prism)]) is { } joined)
             {
                 prisms.Add(joined);
                 // A piece inside the wall over an opening (its lintel) lowers the opening's head to its underside.
@@ -145,9 +145,11 @@ public static class MeshRecognition
                     var across = plan.Select(q => Vec2.Dot(q - o, d.Perp)).ToList();
                     wallFrame = (o, d, across.Min(), across.Max());
                 }
-                foreach (var h in JoinHoles([.. read.SelectMany(x => x!.Value.Holes)]).Where(h => !Pocket(h, undersides)).Select(h => UnderPieces(h, undersides)))
+                // A notch open at the top (Stepped) is a recess as it is: no fill, no lintel over it, not joined with another layer's hole.
+                var holes = read.SelectMany(x => x!.Value.Holes).ToList();
+                foreach (var h in JoinHoles([.. holes.Where(h => !h.Notch)]).Where(h => !Pocket(h, undersides)).Select(h => UnderPieces(h, undersides)).Concat(holes.Where(h => h.Notch)))
                 {
-                    var fill = fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && Inside(f.Box!.Value, h.Box));
+                    var fill = h.Notch ? default : fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && Inside(f.Box!.Value, h.Box));
                     ForeignFill? ff = null;
                     if (fill.E != null)
                     {
@@ -180,7 +182,7 @@ public static class MeshRecognition
             // Its program's layers and line (decision 1097), when it gave them.
             var fileAxis = current.Attrs[AxisKey] is JsonArray { Count: 2 } ax && Point3(ax[0]) is { } ax0 && Point3(ax[1]) is { } ax1 ? new[] { ax0, ax1 } : null;
             var foreign = (prisms.Count == 0 ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
-                current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box));
+                current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box, Top: read.Count == 1 ? read[0]?.Top : null));
             // The reference and its fills go; a recogniser makes them anew with the same ids, or they come back as they were.
             var saved = new[] { current }.Concat(fills).Select(x => (E: x, By: Related(edit.Model, x.Id))).ToList();
             foreach (var (x, _) in saved) edit.Remove(x.Id);
@@ -294,7 +296,7 @@ public static class MeshRecognition
     }
 
     /// <summary>A reference's body as recognition reads it: its geometry, its box, its layers and each layer's shape.</summary>
-    sealed record Prepared(ElementGeometry? Geometry, (Vec3 Min, Vec3 Max)? Box, List<GeometryPart> Layers, List<(ShapePrism Prism, List<Hole> Holes)?> Read);
+    sealed record Prepared(ElementGeometry? Geometry, (Vec3 Min, Vec3 Max)? Box, List<GeometryPart> Layers, List<(ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)?> Read);
 
     static Prepared Prepare(Entity e, IModelView m, IServices services)
     {
@@ -320,23 +322,24 @@ public static class MeshRecognition
         return c.X >= hole.Min.X - slack && c.X <= hole.Max.X + slack && c.Y >= hole.Min.Y - slack && c.Y <= hole.Max.Y + slack && c.Z >= hole.Min.Z - slack && c.Z <= hole.Max.Z + slack;
     }
 
-    sealed record Hole(ShapePrism Prism, double Width, double Height, (Vec3 Min, Vec3 Max) Box);
+    /// <summary>An opening read from a wall's body; <paramref name="Notch"/>: one open at the top (a ledge, a beam seat: <see cref="Stepped"/>), a recess as it is.</summary>
+    sealed record Hole(ShapePrism Prism, double Width, double Height, (Vec3 Min, Vec3 Max) Box, bool Notch = false);
 
     /// <summary>
     /// A part's shape: the one prism it is (a vertical one first), or a wall layer's envelope and its openings; a slab's by
     /// its top face (<paramref name="flat"/>), a column's by its bottom one (<paramref name="standing"/>).
     /// </summary>
-    static (ShapePrism Prism, List<Hole> Holes)? PartShape(Solid s, bool wall, bool flat = false, bool standing = false)
+    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)? PartShape(Solid s, bool wall, bool flat = false, bool standing = false)
     {
         // A wall's layer is read standing: a vertical prism, else its envelope with its openings (a plaster layer with a window is
-        // also a thin prism lying across the wall, which says nothing of where the wall stands).
+        // also a thin prism lying across the wall, which says nothing of where the wall stands), else its stepped or notched top.
         var prisms = IfcModel.PrismsOfSolid(s);
-        if (prisms.FirstOrDefault(p => p.Vertical) is { } up) return (up, []);
-        if (wall) return Envelope(s);
+        if (prisms.FirstOrDefault(p => p.Vertical) is { } up) return (up, [], null);
+        if (wall) return Envelope(s) is { } env ? (env.Prism, env.Holes, null) : Stepped(s);
         // A column cut by a slope is also a prism lying on its side, which says nothing of where it stands.
-        if (standing && (StandingOutline(s) ?? Upright(s)) is { } column) return (column, []);
-        if (prisms.FirstOrDefault() is { } p) return (p, []);
-        return flat && TopOutline(s) is { } top ? (top, []) : null;
+        if (standing && (StandingOutline(s) ?? Upright(s)) is { } column) return (column, [], null);
+        if (prisms.FirstOrDefault() is { } p) return (p, [], null);
+        return flat && TopOutline(s) is { } top ? (top, [], null) : null;
     }
 
     /// <summary>
@@ -550,6 +553,84 @@ public static class MeshRecognition
             holes.Add(new Hole(new ShapePrism(outline, [], new Vec3(0, 0, zh - sill), false, "mesh"), width, zh - sill, (new Vec3(lo.X, lo.Y, sill), new Vec3(hi.X, hi.Y, zh))));
         }
         return (prism, holes);
+    }
+
+    /// <summary>
+    /// A wall's layer whose top steps or is notched (decision 1146): its sides upright and its tops level, one bottom face (its
+    /// footprint, which its tops tile in plan), its openings as <see cref="Envelope"/> reads them (a head over a sill or the
+    /// floor). Along the footprint's axis its top is, over each stretch, the highest top there (<c>Top</c>: world points, a step
+    /// two points at one place; the native wall's own <c>topProfile</c>). A top lower than that over a stretch beside a higher one
+    /// (a ledge or a beam seat on one face, open at the top and maybe at an end) is a recess from it up to that top
+    /// (<see cref="Hole.Notch"/>). Null for any other body.
+    /// </summary>
+    static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)? Stepped(Solid s)
+    {
+        const double tol = 2e-3;
+        var v = s.Vertices;
+        var (z0, z1) = (v.Min(p => p.Z), v.Max(p => p.Z));
+        if (z1 - z0 < 0.1) return null;
+        List<Vec3> Loop(int[] idx) => [.. idx.Select(i => v[i])];
+        // Upright sides and level tops only (a slanted face, a tapered or sloped wall, is another shape).
+        if (s.Faces.Any(f => Math.Abs(f.Normal.Z) > 1e-3 && Math.Abs(f.Normal.Z) < 0.999)) return null;
+        var bottoms = s.Faces.Where(f => f.Normal.Z < -0.999 && Loop(f.Outer).All(p => Math.Abs(p.Z - z0) < tol)).ToList();
+        if (bottoms.Count != 1 || bottoms[0].Holes.Length > 0) return null;
+        var plan = Footprints.Plan(Loop(bottoms[0].Outer));
+        if (plan.Count < 3 || Footprints.Axis(plan) is not { } fa || (fa.End - fa.Start).Length < 1e-3) return null;
+        if (!v.All(p => InPolygon(plan, new Vec2(p.X, p.Y), tol))) return null;
+        var level = s.Faces.Where(f => Math.Abs(f.Normal.Z) > 0.999 && f != bottoms[0]).ToList();
+        if (level.Any(f => f.Holes.Length > 0)) return null;
+        // The openings: each head over the highest face looking up under it along the same stretch (its sill), else the floor.
+        var ups = level.Where(f => f.Normal.Z > 0).ToList();
+        var sills = new HashSet<Face>();
+        var holes = new List<Hole>();
+        foreach (var head in level.Where(f => f.Normal.Z < 0))
+        {
+            var hp = Loop(head.Outer);
+            var zh = hp[0].Z;
+            var (lo, hi) = (new Vec2(hp.Min(p => p.X), hp.Min(p => p.Y)), new Vec2(hp.Max(p => p.X), hp.Max(p => p.Y)));
+            var sill = ups.Where(f => Loop(f.Outer) is var sp && sp[0].Z < zh - tol && Overlap(sp, lo, hi)).MaxBy(f => v[f.Outer[0]].Z);
+            if (sill != null) sills.Add(sill);
+            var zs = sill != null ? v[sill.Outer[0]].Z : z0;
+            var outline = hp.Select(p => new Vec3(p.X, p.Y, zs)).ToList();
+            holes.Add(new Hole(new ShapePrism(outline, [], new Vec3(0, 0, zh - zs), false, "mesh"), Math.Max(hi.X - lo.X, hi.Y - lo.Y), zh - zs, (new Vec3(lo.X, lo.Y, zs), new Vec3(hi.X, hi.Y, zh))));
+        }
+        // The tops: every other face looking up, open above; together they cover the footprint once.
+        var tops = ups.Where(f => !sills.Contains(f)).Select(f => (Z: v[f.Outer[0]].Z, Ring: Footprints.Plan(Loop(f.Outer)))).ToList();
+        if (tops.Count < 2) return null;
+        var area = Math.Abs(Polygon2.SignedArea(plan));
+        if (Math.Abs(tops.Sum(t => Math.Abs(Polygon2.SignedArea(t.Ring))) - area) > 1e-3 * area) return null;
+        // Along the footprint's axis: the stretches between the tops' ends, each as high as the highest top over it.
+        var (o, d) = (fa.Start, (fa.End - fa.Start).Normalized());
+        double U(Vec2 p) => Vec2.Dot(p - o, d);
+        var spans = tops.Select(t => (t.Z, t.Ring, U0: t.Ring.Min(U), U1: t.Ring.Max(U))).ToList();
+        var ends = new List<double>();
+        foreach (var c in spans.SelectMany(t => new[] { t.U0, t.U1 }).Order()) if (ends.Count == 0 || c - ends[^1] > tol) ends.Add(c);
+        var stretches = new List<(double A, double B, double H)>();
+        for (var i = 0; i + 1 < ends.Count; i++)
+        {
+            var (a, b) = (ends[i], ends[i + 1]);
+            var over = spans.Where(t => t.U0 < b - tol && t.U1 > a + tol).ToList();
+            if (over.Count == 0) return null;
+            var h = over.Max(t => t.Z);
+            if (stretches.Count > 0 && Math.Abs(stretches[^1].H - h) < tol) stretches[^1] = (stretches[^1].A, b, stretches[^1].H);
+            else stretches.Add((a, b, h));
+        }
+        // A top lower than its stretch's, beside a higher one: a recess open at the top, from it up to the stretch's top.
+        foreach (var t in spans)
+            foreach (var st in stretches)
+            {
+                if (t.U1 <= st.A + tol || t.U0 >= st.B - tol || st.H - t.Z <= tol) continue;
+                var ring = Polygon2.ClipHalf(Polygon2.ClipHalf(t.Ring, p => U(p) - st.A), p => st.B - U(p));
+                if (ring.Count < 3 || Math.Abs(Polygon2.SignedArea(ring)) < 1e-6) continue;
+                var (lo, hi) = (new Vec2(ring.Min(p => p.X), ring.Min(p => p.Y)), new Vec2(ring.Max(p => p.X), ring.Max(p => p.Y)));
+                holes.Add(new Hole(new ShapePrism([.. ring.Select(q => new Vec3(q.X, q.Y, t.Z))], [], new Vec3(0, 0, st.H - t.Z), false, "mesh"),
+                    Math.Min(st.B, t.U1) - Math.Max(st.A, t.U0), st.H - t.Z, (new Vec3(lo.X, lo.Y, t.Z), new Vec3(hi.X, hi.Y, st.H)), Notch: true));
+            }
+        // One height all along (a ledge the whole length): no profile, the wall as high as its highest top.
+        List<Vec3>? top = stretches.Count < 2 ? null
+            : [.. stretches.SelectMany(st => new[] { new Vec3((o + d * st.A).X, (o + d * st.A).Y, st.H), new Vec3((o + d * st.B).X, (o + d * st.B).Y, st.H) })];
+        if (top == null && holes.Count == 0) return null;
+        return (new ShapePrism([.. plan.Select(q => new Vec3(q.X, q.Y, z0))], [], new Vec3(0, 0, z1 - z0), false, "mesh"), holes, top);
     }
 
     static bool Overlap(List<Vec3> f, Vec2 lo, Vec2 hi)
