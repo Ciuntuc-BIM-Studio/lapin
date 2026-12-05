@@ -61,6 +61,23 @@ export function poseForSketch(f: SketchFrame, centre: Vec2, extent: number, fov:
   return { azimuth, pitch, distance, target };
 }
 
+/**
+ * The pose moved back, along its own line of sight, until the camera stands clear of a box (the part's bodies, world corners) with
+ * a margin: a part made tall before its first sketch put the eye inside its starting box, the sketch hidden (filming, decision 1148).
+ * The box's side towards the eye is measured from the sketch's plane, where the pose's target lies; a pose already clear stays.
+ */
+export function poseClearOf(pose: CameraPose, f: SketchFrame, corners: readonly V3[], extent: number): CameraPose {
+  if (!corners.length) return pose;
+  const r = v3(f.right), w = v3(f.up), o = v3(f.origin);
+  // Towards the eye: the plane's right × up (poseForSketch looks the other way).
+  const eye = { x: r.y * w.z - r.z * w.y, y: r.z * w.x - r.x * w.z, z: r.x * w.y - r.y * w.x };
+  const len = Math.hypot(eye.x, eye.y, eye.z) || 1;
+  const toward = Math.max(...corners.map((c) => dot({ x: c.x - o.x, y: c.y - o.y, z: c.z - o.z }, eye) / len));
+  // Inside it, or nearly: as far beyond its near side as the pose stood from the plane, so that side is framed as the sketch would be
+  // (not a face a hand's breadth from the eye filling the view); the sketch is drawn over it.
+  return toward > 0 && pose.distance < toward + Math.max(0.3, extent * 0.6) ? { ...pose, distance: toward + pose.distance } : pose;
+}
+
 /** The middle and size (metres) of what a sketch draws; a unit square round the origin when it has nothing. */
 export function sketchExtent(shapes: readonly { shape: Shape }[]): { centre: Vec2; extent: number } {
   if (!shapes.length) return { centre: { x: 0, y: 0 }, extent: 1 };

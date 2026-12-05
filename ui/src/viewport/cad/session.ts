@@ -87,6 +87,11 @@ export interface Step {
   pickElement?: (id: string, at: Vec2) => Next;
   /** A typed length, read in the project's unit unless it carries its own (2000 in a project in millimetres is 2 m); metres. */
   value?: (v: number) => Next;
+  /**
+   * A length typed alone in the box at the cursor (dynamic input, no angle) is this step's `value`, not a distance along the cursor
+   * from the base: an ellipse's other semi-axis is measured across the first one, not along the cursor (filming, decision 1148).
+   */
+  lengthIsValue?: boolean;
   /** A typed plain number (an angle in degrees, a factor, a count, a pen), never converted by the project's unit. */
   scalar?: (n: number) => Next;
   text?: (s: string) => Next;
@@ -598,13 +603,13 @@ function ellipse(): Step {
           };
         };
         return {
-          prompt: 'Other semi-axis (a point or a value) · Arc (A)', want: 'point', base: c,
+          prompt: 'Other semi-axis (a point or a value) · Arc (A)', want: 'point', base: c, lengthIsValue: true,
           preview: (p) => { const e = whole(Math.max(other(p), 1e-6)); return e ? [e] : []; },
           point: async (p) => { const e = whole(other(p)); if (e) await draw([e]); return null; },
           value: async (b) => { const e = whole(b); if (e) await draw([e]); return null; },
           keywords: {
             A: () => ({
-              prompt: 'Other semi-axis (a point or a value)', want: 'point', base: c,
+              prompt: 'Other semi-axis (a point or a value)', want: 'point', base: c, lengthIsValue: true,
               preview: (p) => { const e = whole(Math.max(other(p), 1e-6)); return e ? [e] : []; },
               point: (p) => { const e = whole(other(p)); return e && e.type === 'ellipse' ? arcFrom(e) : null; },
               value: (b) => { const e = whole(b); return e && e.type === 'ellipse' ? arcFrom(e) : null; },
@@ -1297,6 +1302,7 @@ const feed = serial(async (p: Vec2, typed: { length?: number; angle?: number } |
     await advance(s.step.pick?.(hit, at));
     return;
   }
+  if (s.step.lengthIsValue && s.step.value && typed?.length != null && typed.angle == null) { await advance(s.step.value(typed.length)); return; }
   if (s.step.point) { noteFed(p, { typed, free, aim }); await advance(s.step.point(p)); }
 });
 /** A point clicked in a view (already snapped), or typed at its cursor (`typed`: the length and angle). How it was found, and whether Ctrl placed it free, is read now. */

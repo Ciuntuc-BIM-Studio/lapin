@@ -686,3 +686,30 @@ describe('edits on elements: TRIM/EXTEND on walls, TRIMEXTEND, SPLITELEMENT, OFF
     useCad.setState({ offsetFrom: 'axis' });
   });
 });
+
+// Filming (decision 1148): with dynamic input on, the other semi-axis typed (180) came as a point 180 along the cursor from the
+// centre; the cursor near the first axis made a flat ellipse, nothing drawn. A length typed alone is the semi-axis itself.
+describe('ELLIPSE with dynamic input', () => {
+  const ellipses = () => engine.execute.mock.calls
+    .filter(([cmd]) => cmd === 'drafting.draw')
+    .flatMap(([, args]) => (args as { shapes: { type: string; ratio?: number; m?: number[] }[] }).shapes)
+    .filter((s) => s.type === 'ellipse');
+  it('a length typed alone at the cursor is the other semi-axis, wherever the cursor is', async () => {
+    await startCommand('ELLIPSE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(0.3, 0));
+    // The cursor on the first axis: the typed point lies on it too.
+    await feedPoint(P(0.18, 0), { length: 0.18 });
+    const e = ellipses();
+    expect(e).toHaveLength(1);
+    expect(e[0].ratio).toBeCloseTo(0.6);
+    expect(useCad.getState().command).toBeNull();
+  });
+  it('a point clicked still measures across the first axis', async () => {
+    await startCommand('ELLIPSE');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(0.3, 0));
+    await feedPoint(P(0.1, 0.15));
+    expect(ellipses()[0].ratio).toBeCloseTo(0.5);
+  });
+});

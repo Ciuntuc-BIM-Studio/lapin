@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nearestOnShape } from '../../viewport/cad/shapes';
 import { bodySketchName, isSketchBody, quickProblem, type FamilyDef } from './families/familyModel';
 import {
-  dragShapes, editedSketch, gripsOf, recordedConstraints, localShapes, poseForSketch, previewShapes, rayToSketch, shapeAt, shapeFrom, shapesPayload, sketchExtent, sketchToWorld, snapToGrip, statusOf, toolAllowed,
+  dragShapes, editedSketch, gripsOf, recordedConstraints, localShapes, poseClearOf, poseForSketch, previewShapes, rayToSketch, shapeAt, shapeFrom, shapesPayload, sketchExtent, sketchToWorld, snapToGrip, statusOf, toolAllowed,
   withReplaced, withShape, withoutShape, worldToSketch, type SketchFrame,
 } from './partSketchModel';
 import { canConstrain, depthInput, localSketches, sketchBodySteps, sketchRows, stepRows, type PartTree } from './partTreeModel';
@@ -29,6 +29,20 @@ describe('the sketch frame', () => {
 
 describe('the camera on the plane', () => {
   const fov = (45 * Math.PI) / 180;
+  // Filming (decision 1148): H made 3 m before the first sketch: the eye, 1.7 m over the plan sketch, stood inside the starting box.
+  it('stands clear of the part\'s starting box, however tall', () => {
+    const box = [0, 1].flatMap((x) => [0, 0.6].flatMap((y) => [0, 3].map((z) => ({ x, y, z }))));
+    const pose = poseForSketch(XY, { x: 0.5, y: 0.3 }, 1, fov);
+    expect(pose.distance).toBeLessThan(3);
+    const clear = poseClearOf(pose, XY, box, 1);
+    expect(clear.distance).toBeCloseTo(3 + pose.distance);
+    expect(clear.target).toEqual(pose.target);
+    expect(clear.pitch).toBe(pose.pitch);
+    // A low box (the eye already over it), or a body pushed away from the eye (a front sketch's), changes nothing.
+    expect(poseClearOf(pose, XY, box.map((p) => ({ ...p, z: Math.min(p.z, 0.2) })), 1)).toEqual(pose);
+    const front = poseForSketch(XZ, { x: 0, y: 0 }, 1, fov);
+    expect(poseClearOf(front, XZ, box.map((p) => ({ ...p, y: 2 + p.y })), 1)).toEqual(front);
+  });
   it('looks down on a plan sketch with its up up the screen', () => {
     const pose = poseForSketch(XY, { x: 1, y: 1 }, 2, fov);
     expect(pose.pitch).toBeLessThan(-1.5);

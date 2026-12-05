@@ -27,11 +27,21 @@ import { polylines } from '../../viewport/cad/shapes';
 import { clearWorkPlane, setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { editedPartId, editPart } from './editMode';
 import { usePartTree } from './PartTree';
-import { editedSketch, localShapes, poseForSketch, sketchExtent, sketchToWorld, type SketchFrame } from './partSketchModel';
+import { editedSketch, localShapes, poseClearOf, poseForSketch, sketchExtent, sketchToWorld, type SketchFrame, type V3 } from './partSketchModel';
 import { sketchHooks, usePartSketch } from './partSketchStore';
 import type { PartTree, TreeSketch } from './partTreeModel';
 
 // ─── Entering and leaving ─────────────────────────────────────────────────────────
+
+/** A placed part's box corners in the world, or none while it has no body. */
+function partCorners(id: string): V3[] {
+  const st = useSession.getState(), item = st.render.get(id);
+  const box = item ? modelBounds([item], 0, 0, st.meshes) : null;
+  if (!box) return [];
+  const out: V3[] = [];
+  for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) for (const z of [box.min[2], box.max[2]]) out.push({ x, y, z });
+  return out;
+}
 
 /** A placed part's box as a sketch's plane sees it, or null while it has no body. */
 function partOnPlane(id: string, f: SketchFrame): { centre: Vec2; extent: number } | null {
@@ -67,7 +77,8 @@ export async function enterPartSketch(partId: string, sketchId: string): Promise
   // A sketch with nothing on it yet is framed by the part itself, seen on its plane, so there is something to draw by.
   const own = localShapes(sk.shapes);
   const { centre, extent } = (!own.length && partOnPlane(partId, sk.frame as SketchFrame)) || sketchExtent(own);
-  cam.api?.orbitTo(poseForSketch(sk.frame, centre, extent, cam.fov), true);
+  // The eye kept outside the part's bodies (a tall starting box), so the sketch is not hidden from inside it (decision 1148).
+  cam.api?.orbitTo(poseClearOf(poseForSketch(sk.frame, centre, extent, cam.fov), sk.frame as SketchFrame, partCorners(partId), extent), true);
   usePartSketch.setState({ partId, sketchId, viewId: r.viewId, saved });
   setWorkPlane({ planeId: r.viewId, name: useSession.getState().nodes.get(r.viewId)?.name ?? found?.name ?? sketchId });
   useUi.setState({ selected: [], selection: null, tool: null });

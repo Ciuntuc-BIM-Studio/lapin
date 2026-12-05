@@ -24,7 +24,7 @@ import {
   anchorOf, dragBy, edgeClasses, edgeKey, edgeOf, moves, opProblem, pick, pickAt, pointsOf, previewPoints, SHARPNESS, type Lens, type Picked, type PickMode,
 } from './subdModel';
 import { SubDPartFields } from './SubDCard';
-import { applyMove, applyOp, applyTransform, editingCage, leaveCage, redoMoveAs, refreshCage, setMode, useSubD } from './subdStore';
+import { applyMove, applyOp, applyTransform, editingCage, finishCage, leaveCage, redoMoveAs, refreshCage, setMode, useSubD } from './subdStore';
 import { notify } from '../../app/store';
 import { AUTOHOLD_NOTICE } from '../../app/autohold';
 
@@ -349,7 +349,9 @@ function SubDBar() {
       </span>
       {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
       <span className="sketch-bar-end">
-        <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)" onClick={leaveCage}><X size={12} />Done</button>
+        {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1148); the keyboard's click as before. */}
+        <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
+          onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
       </span>
     </div>
   );
