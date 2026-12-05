@@ -7,7 +7,8 @@ import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
   filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
-  storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums, type DesignOptionsDto, type ElementRow, type SurfaceRow,
+  practiceText, practiceVerdict, practicesFor, practiceScopeLines, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
+  type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
 } from './checks';
 import { useAnalysis } from './hooks';
 
@@ -42,6 +43,9 @@ export function ChecksSection() {
   const shownMembers = filterRows(members, material, storey);
   const shownSlabs = filterRows(slabs, material, storey);
   const sum = summary(shownMembers);
+  // The practice table follows the filters above it: a practice of a bar they hide is hidden with it.
+  const shownIds = useMemo(() => new Set([...shownMembers.map((r) => r.sourceId), ...shownSlabs.map((r) => r.sourceId)]), [shownMembers, shownSlabs]);
+  const shownPractices = useMemo(() => practicesFor(checks?.bestPractices ?? [], shownIds), [checks, shownIds]);
 
   if (!run?.ok) return null;
   return (
@@ -97,6 +101,7 @@ export function ChecksSection() {
           ) : <p className="muted small">No bar is checked here: steel, concrete and timber bars with a section and a material are.</p>}
           {shownSlabs.length > 0 && <Surfaces rows={shownSlabs} />}
           <MasonryWalls storey={storey} />
+          <BestPractices rules={checks.bestPracticeRules ?? 0} rows={shownPractices} total={(checks.bestPractices ?? []).length} scope={checks.bestPracticeScope ?? []} />
           {checks.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
         </>
       )}
@@ -128,6 +133,56 @@ function Surfaces({ rows }: { rows: SurfaceRow[] }) {
         </table>
       </div>
     </>
+  );
+}
+
+/**
+ * The project's best practices (docs/plan-fem.md §12.12): the practices its rule pack lists, each beside the element it was read
+ * from, pass or fail. Advisory only: they never change the design or the utilisation above, and a project that lists none sees
+ * nothing here. Under the table, whatever the rows say, what each practice reads and what it does not read yet (issue #185).
+ */
+export function BestPractices({ rules, rows, total, scope }: { rules: number; rows: BestPracticeDto[]; total: number; scope: BestPracticeScopeDto[] }) {
+  const scopeLines = practiceScopeLines(scope);
+  if (rules === 0) return null;
+  return (
+    <div data-testid="checks-best-practices-block">
+      <span className="eyebrow">Project best practices</span>
+      {rows.length === 0
+        ? <p className="muted small" data-testid="checks-best-practices-empty">{total > 0
+          ? 'The filters above hide every element these practices read.'
+          : <>The project lists {rules === 1 ? 'a best practice' : `${rules} best practices`}, and no element here gives the value it reads.</>}</p>
+        : (
+          <div className="seismic-scroll">
+            <table className="standards-table" data-testid="checks-best-practices">
+              <thead>
+                <tr>
+                  <th>Element</th><th>Practice</th><th title="The value the design gives against the limit the practice keeps">Value / limit</th>
+                  <th>Result</th><th>Asked by</th><th title="The combination the value was read from">Combination</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={`${r.key}:${r.elementId}:${i}`} className="clickable" data-testid="checks-best-practice-row" data-ok={r.ok} onClick={() => select(r.elementId)}>
+                    <td data-no-i18n>{r.elementName}</td>
+                    <td data-no-i18n>{r.name}</td>
+                    <td data-no-i18n>{practiceText(r)}</td>
+                    <td className={r.ok ? 'ok-text' : 'warn-text'} data-testid="checks-best-practice-result" data-no-i18n><b>{practiceVerdict(r.ok)}</b></td>
+                    <td data-no-i18n>{r.source ?? '–'}</td>
+                    <td data-no-i18n>{r.combinationName ?? '–'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      <p className="muted small">Advisory: a best practice is the project&apos;s own, not a norm&apos;s, and it changes neither the checks nor the reinforcement.</p>
+      {scopeLines.length > 0 && (
+        <div data-testid="checks-best-practice-scope">
+          {scopeLines.map((line) => <p key={line} className="muted small" data-no-i18n>{line}</p>)}
+          <p className="muted small">A Pass covers the rows listed and nothing else.</p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -221,6 +276,13 @@ function DesignValues() {
             <option value="">Default (k from the user)</option>
             <option value="k">k from the user</option>
             <option value="alpha">From αcr</option>
+          </select>
+        </label>
+        <label className="row small" title="EN 1992-1-1's nationally determined parameters the concrete checks take: the recommended profile, or one the project's rule pack lists (Manage → Rules → Concrete NDPs)">
+          <span>Concrete NDPs</span>
+          <select aria-label="Concrete NDP profile" data-testid="design-concreteNdp" value={(own.concreteNdp as string | undefined) ?? ''} onChange={(e) => set('concreteNdp', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default ({o.concreteNdpFallback ?? o.defaults.concreteNdp})</option>
+            {(o.concreteNdp ?? []).map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
           </select>
         </label>
         <label className="row small" title="The snow's load duration for timber's kmod (EN 1995-1-1 Table 2.2): short-term, or medium-term for a mountain site">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, projectText, projectValue, storeysOf, summary,
+  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -149,5 +149,31 @@ describe('the buckling lengths', () => {
       { id: 'b', sourceId: 's', name: 'N', material: 'steel', kind: 'column', utilisation: 0.3, ok: true, lengths: l },
     ]);
     expect(rows[0].lengths).toBe(l);
+  });
+});
+
+describe('the project best practices (docs/plan-fem.md §12.12)', () => {
+  it('words a practice\'s value against its limit and its verdict', () => {
+    expect(practiceText({ value: 0.9724, limit: 0.95 })).toBe('0.972 ≤ 0.950');
+    expect(practiceVerdict(true)).toBe('Pass');
+    expect(practiceVerdict(false)).toBe('Fail');
+  });
+  it('follows the material and storey filters: a practice of a bar they hide is hidden with it', () => {
+    const rows = [
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', elementId: 'beam-1', elementName: 'B30x50', value: 0.997, limit: 0.95, ok: false },
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', elementId: 'beam-2', elementName: 'B30x50', value: 0.95, limit: 0.95, ok: true },
+    ];
+    expect(practicesFor(rows, new Set(['beam-1', 'beam-2']))).toEqual(rows);
+    expect(practicesFor(rows, new Set(['beam-1']))).toEqual([rows[0]]);
+    expect(practicesFor(rows, new Set())).toEqual([]);
+  });
+});
+
+describe('the line under the practice table on what it does not measure (issue #185)', () => {
+  it('names what each listed practice reads and what it leaves out, whatever its rows say', () => {
+    expect(practiceScopeLines(undefined)).toEqual([]);
+    expect(practiceScopeLines([
+      { key: 'concrete.leverArm', name: 'Lever arm z/d', measured: 'concrete beams in bending', notMeasured: 'slabs and columns' },
+    ])).toEqual(['Lever arm z/d is read on concrete beams in bending only. Not measured yet: slabs and columns.']);
   });
 });

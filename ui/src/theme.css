@@ -2010,6 +2010,7 @@ button.mode-chip:hover { color: var(--accent); }
 .gen-durations select { max-width: 220px; }
 .gen-durations input.num { width: 52px; text-align: right; }
 .warn-text { color: #c2410c; }
+.ok-text { color: var(--ok); }
 .warn-text svg { vertical-align: -2px; }
 .gen-bars { display: grid; gap: 1px; max-height: 44vh; overflow: auto; border: 1px solid var(--rule); background: var(--raised); padding: 4px; font-size: 11px; }
 .gen-bar-row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 64px; gap: 6px; align-items: center; min-height: 15px; }

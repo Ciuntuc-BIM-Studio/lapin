@@ -14,8 +14,20 @@ export interface CheckedDto {
 }
 export interface ReinforcementLayersDto { asxBottom: number; asyBottom: number; asxTop: number; asyTop: number }
 export interface SurfaceCheckedDto extends CheckedDto { reinforcement?: ReinforcementLayersDto | null }
+/** One of the project's best practices against the design (docs/plan-fem.md §12.12): advisory, never a mandatory check. */
+export interface BestPracticeDto {
+  key: string; name: string; source?: string | null; elementId: string; elementName: string;
+  value: number; limit: number; ok: boolean; combination?: string | null; combinationName?: string | null;
+}
+/**
+ * What a listed practice reads and what it leaves out (docs/plan-fem.md §12.12): said on every run, so that a table of passes
+ * is never taken for a verdict on the elements the practice does not read yet (issue #185).
+ */
+export interface BestPracticeScopeDto { key: string; name: string; measured: string; notMeasured: string }
 export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
+  /** The practices the project's rule pack lists, and each against the design; none when it lists none. */
+  bestPracticeRules?: number; bestPractices?: BestPracticeDto[]; bestPracticeScope?: BestPracticeScopeDto[];
 }
 
 export interface CheckValueDto { name: string; value: number; unit: string }
@@ -42,9 +54,13 @@ export interface WallsDto { ok: boolean; indicative: boolean; storeys: WallStore
 
 export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
-  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string };
+  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string };
   systems: string[];
   bucklingLengths?: string[];
+  /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
+  concreteNdp?: string[];
+  /** The profile a project takes when it names none (the engine's own values); the list's empty choice says so. */
+  concreteNdpFallback?: string;
 }
 
 // ── The buckling lengths (k·L or from αcr) ──
@@ -68,6 +84,31 @@ export function lengthAxisText(name: string, a: LengthAxisDto): string {
 
 /** The tooltip of a lengths cell: both axes. */
 export const lengthsTitle = (l: LengthsDto): string => `${lengthAxisText('y-y', l.y)}\n${lengthAxisText('z-z', l.z)}`;
+
+// ── The project's best practices ──
+
+/** A practice's verdict as the checklist words it. */
+export function practiceVerdict(ok: boolean): 'Pass' | 'Fail' {
+  return ok ? 'Pass' : 'Fail';
+}
+
+/** The practices of the elements the filters leave shown: a practice of a bar the material or storey filter hides is hidden too. */
+export function practicesFor(rows: BestPracticeDto[], shown: Set<string>): BestPracticeDto[] {
+  return rows.filter((r) => shown.has(r.elementId));
+}
+
+/** A practice's value against its limit, three decimals: "0.972 ≤ 0.950". */
+export function practiceText(r: Pick<BestPracticeDto, 'value' | 'limit'>): string {
+  return `${r.value.toFixed(3)} ≤ ${r.limit.toFixed(3)}`;
+}
+
+/**
+ * The line under the practice table, one for each practice the pack lists: what it reads and what it does not read yet, whether
+ * the rows pass or not (issue #185). A Pass covers the rows listed and nothing else, which the caller says once after these.
+ */
+export function practiceScopeLines(scope: BestPracticeScopeDto[] | undefined): string[] {
+  return (scope ?? []).map((s) => `${s.name} is read on ${s.measured} only. Not measured yet: ${s.notMeasured}.`);
+}
 
 // ── The utilisation: its text and its colour ──
 

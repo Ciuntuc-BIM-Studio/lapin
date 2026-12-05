@@ -379,3 +379,104 @@ export function functionsFrom(text: string): string[] {
 /** Whether a pack checks anything of accessibility. */
 export const checksAccessibility = (a: AccessibilitySection): boolean =>
   a.doorClearWidth != null || a.corridorWidth != null || a.turningDiameter != null || a.checkRamps;
+
+// ─── Best practices (docs/plan-fem.md §12.12) ────────────────────────────────
+
+/** One practice: the measure's key, the limit it keeps, the label shown and who asks for it. */
+export interface BestPracticeItem { key: string; limit: number; label?: string; source?: string }
+export interface BestPracticesSection { items?: BestPracticeItem[] }
+
+/** The measures the engine reports (BestPracticeRuleSection.Metrics), with the limit a new practice starts at (Spain's 0.95 d). */
+export const BEST_PRACTICE_METRICS: { key: string; label: string; min: number; max: number; limit: number }[] = [
+  { key: 'concrete.leverArm', label: 'Lever arm z/d', min: 0.5, max: 1, limit: 0.95 },
+];
+
+export function bestPracticeItems(section: Section): BestPracticeItem[] {
+  const items = (section as BestPracticesSection).items;
+  return Array.isArray(items) ? items : [];
+}
+
+/** The measures not listed yet, each added at the limit it starts from; once per measure (the engine refuses a second). */
+export function addBestPractice(section: Section): Section {
+  const items = bestPracticeItems(section);
+  const next = BEST_PRACTICE_METRICS.find((m) => !items.some((i) => i.key === m.key));
+  return next ? { ...section, items: [...items, { key: next.key, limit: next.limit }] } : section;
+}
+
+export function setBestPractice(section: Section, key: string, patch: Partial<BestPracticeItem>): Section {
+  return { ...section, items: bestPracticeItems(section).map((i) => (i.key === key ? { ...i, ...patch } : i)) };
+}
+
+export function removeBestPractice(section: Section, key: string): Section {
+  return { ...section, items: bestPracticeItems(section).filter((i) => i.key !== key) };
+}
+
+/** The first thing the engine would refuse: a limit outside its measure's bounds, or a measure it cannot read. */
+export function bestPracticeProblem(section: Section): string | null {
+  for (const i of bestPracticeItems(section)) {
+    const m = BEST_PRACTICE_METRICS.find((x) => x.key === i.key);
+    if (!m) return `Lapin cannot measure ${i.key}`;
+    if (!Number.isFinite(i.limit) || i.limit < m.min || i.limit > m.max) return `${m.label}: the limit is between ${m.min} and ${m.max}`;
+  }
+  return null;
+}
+
+// ─── Concrete NDP profiles (docs/plan-fem.md §12.13) ─────────────────────────
+
+/** A profile of a project's own: its name (what `analysisDesign` stores), its label and the NDP values it sets. */
+export interface NdpProfileItem { name: string; label?: string; values?: { leverArmMax?: number | null } }
+export interface NdpsSection { profiles?: NdpProfileItem[] }
+
+/** The names the engine will not take as a project's own, and the lever arm cap's range. */
+export const NDP_RESERVED = ['recommended'];
+export const NDP_LEVER_ARM = { min: 0.5, max: 1 };
+
+/**
+ * The pack the editors may read: only the one read for the pack on show (docs/plan-fem.md §12.13). A pack arrives a round trip
+ * after the pick, so until it does the editors would be drawing the previous pack's values beside the newly chosen pack's identity,
+ * and an edit made then would write those older values into the pack just selected.
+ */
+export function packReadFor<T>(loaded: { id: string; pack: T } | null, selected: string | null): T | null {
+  return loaded && loaded.id === selected ? loaded.pack : null;
+}
+
+export function ndpProfiles(section: Section): NdpProfileItem[] {
+  const profiles = (section as NdpsSection).profiles;
+  return Array.isArray(profiles) ? profiles : [];
+}
+
+/** A profile added with the first free name (office, office 2…), the values of the recommended one (none set). */
+export function addNdpProfile(section: Section): Section {
+  const profiles = ndpProfiles(section);
+  if (profiles.length >= 20) return section;
+  // Trimmed like the check reads them, so "office " in a pack's file makes the new one "office 2" rather than a duplicate.
+  const taken = new Set(profiles.map((p) => p.name.trim().toLowerCase()));
+  let name = 'office';
+  for (let i = 2; taken.has(name); i++) name = `office ${i}`;
+  return { ...section, profiles: [...profiles, { name, label: '', values: {} }] };
+}
+
+/** A profile changed by its place in the list (so its name may be typed); its values kept. */
+export function setNdpProfile(section: Section, at: number, patch: Partial<NdpProfileItem>): Section {
+  return { ...section, profiles: ndpProfiles(section).map((p, i) => (i === at ? { ...p, ...patch } : p)) };
+}
+
+export function removeNdpProfile(section: Section, at: number): Section {
+  return { ...section, profiles: ndpProfiles(section).filter((_, i) => i !== at) };
+}
+
+/** The first thing the engine would refuse: a name empty, taken twice or Lapin's own, a cap outside 0.5–1. */
+export function ndpProblem(section: Section): string | null {
+  const names = new Set<string>();
+  for (const p of ndpProfiles(section)) {
+    const name = p.name.trim();
+    if (!name) return 'A profile needs a name';
+    if (name.length > 40) return `${name}: the name is at most 40 characters`;
+    if (NDP_RESERVED.includes(name.toLowerCase())) return `“${name}” is Lapin's own profile: give the profile another name`;
+    if (names.has(name.toLowerCase())) return `${name}: the name is used twice`;
+    names.add(name.toLowerCase());
+    const cap = p.values?.leverArmMax;
+    if (cap != null && (!Number.isFinite(cap) || cap < NDP_LEVER_ARM.min || cap > NDP_LEVER_ARM.max)) return `${name}: the lever arm cap is between ${NDP_LEVER_ARM.min} and ${NDP_LEVER_ARM.max}`;
+  }
+  return null;
+}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addStairSet, addStep, addSteel, parseDiameters, removeStairSet, removeStep, removeSteel, setPitch, setStairValue, setStep, stairProblem, stepsProblem, findingsByModule,
+  addNdpProfile, ndpProblem, ndpProfiles, removeNdpProfile, setNdpProfile,
+  addBestPractice, addStairSet, addStep, addSteel, bestPracticeItems, bestPracticeProblem, parseDiameters, removeBestPractice, removeStairSet, removeStep, removeSteel,
+  setBestPractice, setPitch, setStairValue, setStep, stairProblem, stepsProblem, findingsByModule, packReadFor,
 } from './rulesModel';
 import {
   addLoadSet, addSnowZone, languageFrom, loadSetProblem, removeLoadSet, removeSafetyClass, removeSnowZone, setLoadSet, setPsi, setSafetyClass, setSnowZone, sourcesFrom,
@@ -161,5 +163,59 @@ describe('accessibility (N3)', () => {
   it('reads room functions typed as a list', () => {
     expect(functionsFrom('Bath, WC; bath\nBedroom ,')).toEqual(['Bath', 'WC', 'Bedroom']);
     expect(functionsFrom('')).toEqual([]);
+  });
+});
+
+describe('best practices (docs/plan-fem.md §12.12)', () => {
+  it('starts none and adds the lever arm at the user\'s 0.95 d, once per measure', () => {
+    expect(bestPracticeItems({})).toEqual([]);
+    const one = addBestPractice({});
+    expect(one).toEqual({ items: [{ key: 'concrete.leverArm', limit: 0.95 }] });
+    expect(addBestPractice(one)).toEqual(one);
+    expect(removeBestPractice(one, 'concrete.leverArm')).toEqual({ items: [] });
+  });
+  it('says which limit the engine would refuse before sending it', () => {
+    const one = addBestPractice({});
+    expect(bestPracticeProblem(one)).toBeNull();
+    expect(bestPracticeProblem(setBestPractice(one, 'concrete.leverArm', { limit: 1.2 }))).toContain('between 0.5 and 1');
+    expect(bestPracticeProblem({ items: [{ key: 'concrete.span', limit: 0.95 }] })).toContain('cannot measure');
+  });
+});
+
+describe('concrete NDP profiles (docs/plan-fem.md §12.13)', () => {
+  it('adds a profile with a free name, and reads its place, name and cap', () => {
+    const one = addNdpProfile({});
+    expect(ndpProfiles(one)).toEqual([{ name: 'office', label: '', values: {} }]);
+    expect(ndpProfiles(addNdpProfile(one)).map((p) => p.name)).toEqual(['office', 'office 2']);
+    const named = setNdpProfile(one, 0, { name: 'es', values: { leverArmMax: 0.95 } });
+    expect(ndpProfiles(named)).toEqual([{ name: 'es', label: '', values: { leverArmMax: 0.95 } }]);
+    expect(removeNdpProfile(named, 0)).toEqual({ profiles: [] });
+  });
+  it('says which profile the engine would refuse before sending it', () => {
+    const one = setNdpProfile(addNdpProfile({}), 0, { name: 'es' });
+    expect(ndpProblem(one)).toBeNull();
+    expect(ndpProblem(setNdpProfile(one, 0, { name: '' }))).toContain('needs a name');
+    expect(ndpProblem(setNdpProfile(one, 0, { name: 'recommended' }))).toContain("Lapin's own");
+    expect(ndpProblem(setNdpProfile(one, 0, { name: 'x'.repeat(41) }))).toContain('at most 40');
+    // A name with spaces round it is the same name: the next free one is office 2, not a duplicate office.
+    expect(ndpProfiles(addNdpProfile({ profiles: [{ name: 'office ', values: {} }] })).map((p) => p.name)).toEqual(['office ', 'office 2']);
+    expect(ndpProblem(setNdpProfile(one, 0, { values: { leverArmMax: 1.2 } }))).toContain('between 0.5 and 1');
+    expect(ndpProblem({ profiles: [{ name: 'es' }, { name: 'ES' }] })).toContain('used twice');
+  });
+});
+
+/**
+ * Issue #185: a project's NDP profiles depend on the pack in use, so the Rules dialog must never draw one pack's values beside
+ * another pack's identity while the picked pack is still on its way from the engine.
+ */
+describe('the pack the editors read', () => {
+  it('is the one read for the pack on show, and none while another arrives', () => {
+    const a = { sections: { concreteNdps: { profiles: [{ name: 'es' }] } } };
+    const b = { sections: { concreteNdps: { profiles: [{ name: 'de' }] } } };
+    expect(packReadFor(null, 'a')).toBeNull();
+    expect(packReadFor({ id: 'a', pack: a }, 'a')).toBe(a);
+    expect(packReadFor({ id: 'a', pack: a }, 'b')).toBeNull();
+    expect(packReadFor({ id: 'a', pack: a }, null)).toBeNull();
+    expect(packReadFor({ id: 'b', pack: b }, 'b')).toBe(b);
   });
 });

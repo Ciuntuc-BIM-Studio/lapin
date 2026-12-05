@@ -1,0 +1,167 @@
+using System.Runtime.CompilerServices;
+using System.Text.Json.Nodes;
+using Lapin.Analysis.Design;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Analysis;
+
+/// <summary>
+/// A project's own EN 1992-1-1 NDP profiles (docs/plan-fem.md §12.13): the values a national annex, a client or an office sets,
+/// kept in the project's rule pack as data the way the loads and the climate are (decision 869) — `{"profiles": [{"name",
+/// "label", "values": {…}}]}` — so a project can name a profile Lapin does not ship (`analysisDesign`'s `concreteNdp`, and the
+/// profiles the concrete checks take). A value left out is the recommended profile's, so a profile is the recommended one with
+/// its own differences; `recommended` itself cannot be redefined, and a project without such a profile opens unchanged. Every
+/// value is the pack writer's, indicative: the norms are the user's to check.
+/// </summary>
+public sealed class NdpRuleSection : IRuleSection
+{
+    public const string SectionKey = "concreteNdps";
+    public string Key => SectionKey;
+    public string Label => "Concrete NDPs";
+
+    public static readonly NdpRuleSection Instance = new();
+
+    const int MaxProfiles = 20;
+    const int MaxName = 40;
+    const int MaxLabel = 80;
+
+    /// <summary>Each value a profile may set (the record's own name), its bounds, and what it is.</summary>
+    sealed record Spec(string Key, double Min, double Max, string What);
+
+    static readonly Spec[] Values =
+    [
+        new("crdc", 0.05, 0.5, "CRd,c's coefficient"),
+        new("vmin", 0.0, 0.2, "vmin's coefficient"),
+        new("cotThetaMin", 0.5, 2.5, "the least cot θ"),
+        new("cotThetaMax", 1.0, 4.0, "the largest cot θ"),
+        new("nu1Factor", 0.3, 1.0, "ν1's coefficient"),
+        new("nu1Fck", 100, 500, "the fck ν1 falls from"),
+        new("rhoWMin", 0.0, 0.3, "ρw,min's coefficient"),
+        new("asMinRatio", 0.0, 1.0, "As,min's 0.26"),
+        new("asMinFloor", 0.0, 0.01, "As,min's floor"),
+        new("xuMax", 0.2, 0.8, "the ductility limit xu/d"),
+        new("kSimple", 0.2, 3.0, "Table 7.4N's K of a simple span"),
+        new("kEnd", 0.2, 3.0, "Table 7.4N's K of an end span"),
+        new("kInterior", 0.2, 3.0, "Table 7.4N's K of an interior span"),
+        new("kCantilever", 0.2, 3.0, "Table 7.4N's K of a cantilever"),
+        new("kFlat", 0.2, 3.0, "Table 7.4N's K of a flat slab"),
+        new("gammaC", 1.0, 2.0, "γc"),
+        new("gammaS", 1.0, 1.5, "γs"),
+        new("alphaCc", 0.5, 1.0, "αcc"),
+        new("leverArmMax", 0.5, 1.0, "the lever arm's cap z/d"),
+    ];
+
+    public JsonObject Default => new() { ["profiles"] = new JsonArray() };
+
+    /// <summary>
+    /// A pack's NDP profiles, checked and completed: at most <see cref="MaxProfiles"/>, each with a name (1 to 40 characters,
+    /// once, not <see cref="ConcreteNdp.RecommendedName"/>, which stays Lapin's own), an optional label (80) and values within
+    /// their bounds; a value it does not give is the recommended profile's. A wrong one is refused with why.
+    /// </summary>
+    public JsonObject Check(JsonNode? section)
+    {
+        if (section is null) return Default;
+        if (section is not JsonObject o) throw new CommandException("The concrete NDP profiles are an object: {profiles}.");
+        if (o["profiles"] is null) return Default;
+        if (o["profiles"] is not JsonArray given) throw new CommandException("The concrete NDP profiles are a list: [{name, label, values}].");
+        if (given.Count > MaxProfiles) throw new CommandException($"A pack lists at most {MaxProfiles} NDP profiles.");
+        var profiles = new JsonArray();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in given)
+        {
+            if (n is not JsonObject r) throw new CommandException("A concrete NDP profile is {name, label, values}.");
+            var name = r["name"] is JsonValue nv && nv.TryGetValue<string>(out var nm) && nm.Trim() is { Length: > 0 and <= MaxName } nt
+                ? nt : throw new CommandException($"A profile's name is 1 to {MaxName} characters.");
+            if (string.Equals(name, ConcreteNdp.RecommendedName, StringComparison.OrdinalIgnoreCase))
+                throw new CommandException($"„{ConcreteNdp.RecommendedName}” is Lapin's own profile and stays as it is: give the profile another name.");
+            if (!seen.Add(name)) throw new CommandException($"The profile „{name}” is listed twice.");
+            var label = Text(r["label"], MaxLabel, $"{name}'s label");
+            var values = new JsonObject();
+            if (r["values"] is not null)
+            {
+                if (r["values"] is not JsonObject v) throw new CommandException($"{name}: its values are an object.");
+                foreach (var (key, node) in v)
+                {
+                    var spec = System.Array.Find(Values, s => s.Key == key)
+                        ?? throw new CommandException($"{name}: Lapin has no NDP „{key}”: {string.Join(", ", Values.Select(s => s.Key))}.");
+                    if (node is null) { values[key] = null; continue; }
+                    values[key] = RulePacks.Num(v, new JsonObject(), key, spec.Min, spec.Max, $"{name}: {spec.What}");
+                }
+            }
+            // cot θ's bounds are each right but the pair can be wrong (2.0 as the least and 1.5 as the largest): no strut angle is
+            // left to take, so the pair is refused here rather than silently read as the largest.
+            if (Json.Number(values["cotThetaMin"]) is { } min && Json.Number(values["cotThetaMax"]) is { } max && min > max)
+                throw new CommandException($"{name}: the least cot θ ({min}) is above the largest ({max}).");
+            var item = new JsonObject { ["name"] = name, ["values"] = values };
+            if (label != null) item["label"] = label;
+            profiles.Add((JsonNode)item);
+        }
+        return new JsonObject { ["profiles"] = profiles };
+    }
+
+    static string? Text(JsonNode? n, int max, string what)
+    {
+        if (n is null) return null;
+        if (n is not JsonValue v || !v.TryGetValue<string>(out var t)) throw new CommandException($"{what} is a text.");
+        return t.Trim() is { Length: > 0 } tt ? tt.Length <= max ? tt : throw new CommandException($"{what} is at most {max} characters.") : null;
+    }
+
+    static readonly ConditionalWeakTable<JsonObject, IReadOnlyList<ConcreteNdp>> Cache = new();
+
+    /// <summary>
+    /// The NDP profiles of the project's pack (none for Lapin's, or for a section that does not read). A section a command wrote is
+    /// checked before it is stored, but one a project file carries can be wrong: it then reads as no profile of its own, because a
+    /// wrong row of a rule pack must not fail the checks a project is reading them for (<see cref="DesignRun"/> says which name it
+    /// could not take).
+    /// </summary>
+    public static IReadOnlyList<ConcreteNdp> Profiles(IModelView m)
+    {
+        if (RulePacks.RawSection(m, SectionKey) is not { } raw) return [];
+        return Cache.GetValue(raw, r => Stored(r));
+    }
+
+    static IReadOnlyList<ConcreteNdp> Stored(JsonObject raw)
+    {
+        try { return Read(Instance.Check(raw)); }
+        catch (CommandException) { return []; }
+    }
+
+    static IReadOnlyList<ConcreteNdp> Read(JsonObject section) =>
+        section["profiles"]!.AsArray().Select(n => Profile((string)n!["name"]!, (string?)n["label"], (JsonObject?)n["values"])).ToList();
+
+    /// <summary>The profile a pack lists: the recommended one with the values it gives.</summary>
+    static ConcreteNdp Profile(string name, string? label, JsonObject? values)
+    {
+        var p = new ConcreteNdp(name, label ?? name);
+        if (values is null) return p;
+        static double? D(JsonObject v, string key) => Json.Number(v[key]);
+        if (D(values, "crdc") is { } crdc) p = p with { Crdc = crdc };
+        if (D(values, "vmin") is { } vmin) p = p with { Vmin = vmin };
+        if (D(values, "cotThetaMin") is { } tmin) p = p with { CotThetaMin = tmin };
+        if (D(values, "cotThetaMax") is { } tmax) p = p with { CotThetaMax = tmax };
+        if (D(values, "nu1Factor") is { } nu1) p = p with { Nu1Factor = nu1 };
+        if (D(values, "nu1Fck") is { } nu1Fck) p = p with { Nu1Fck = nu1Fck };
+        if (D(values, "rhoWMin") is { } rho) p = p with { RhoWMin = rho };
+        if (D(values, "asMinRatio") is { } ratio) p = p with { AsMinRatio = ratio };
+        if (D(values, "asMinFloor") is { } floor) p = p with { AsMinFloor = floor };
+        if (D(values, "xuMax") is { } xu) p = p with { XuMax = xu };
+        if (D(values, "kSimple") is { } ks) p = p with { KSimple = ks };
+        if (D(values, "kEnd") is { } ke) p = p with { KEnd = ke };
+        if (D(values, "kInterior") is { } ki) p = p with { KInterior = ki };
+        if (D(values, "kCantilever") is { } kc) p = p with { KCantilever = kc };
+        if (D(values, "kFlat") is { } kf) p = p with { KFlat = kf };
+        if (D(values, "gammaC") is { } gc) p = p with { GammaC = gc };
+        if (D(values, "gammaS") is { } gs) p = p with { GammaS = gs };
+        if (D(values, "alphaCc") is { } acc) p = p with { AlphaCc = acc };
+        if (values.ContainsKey("leverArmMax")) p = p with { LeverArmMax = D(values, "leverArmMax") };
+        return p;
+    }
+
+    /// <summary>The profile of that name as the pack lists it (null: not one of its own).</summary>
+    public static ConcreteNdp? Find(IModelView m, string? name)
+    {
+        if (name is not { Length: > 0 } n) return null;
+        return Profiles(m).FirstOrDefault(p => string.Equals(p.Name, n.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+}
