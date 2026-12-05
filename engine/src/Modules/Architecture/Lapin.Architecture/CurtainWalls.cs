@@ -252,8 +252,13 @@ public sealed record CurtainLayout(IReadOnlyList<double> U, IReadOnlyList<double
 /// plane, (along the wall, up), which the rectangle only boxes. <c>Plain</c>: a piece round a curtain wall door (report #133),
 /// a plain box between <c>A0</c> and <c>A1</c> of its bay (a mullion there too), never a library profile.
 /// </summary>
+/// <para><c>Clear</c> (decision 1184): a panel's cell between its members' faces when the panel runs into them (decision 979's engage),
+/// as insets and heights in the piece's own terms; null: the piece's own (no engage). What a curtain wall door fills.</para>
 public readonly record struct CurtainPiece(string Role, string Key, int I0, int I1, double A0, double A1, double Z0, double Z1, double Depth, IReadOnlyList<Vec2>? Outline = null, bool Plain = false,
-    double Offset = 0);
+    double Offset = 0, CurtainClear? Clear = null);
+
+/// <summary>A cell between its members' faces (<see cref="CurtainPiece.Clear"/>): its insets along from its bay's lines and its heights.</summary>
+public readonly record struct CurtainClear(double A0, double A1, double Z0, double Z1);
 
 /// <summary>
 /// Curtain walls (the old Lapin's configurator): an IfcCurtainWall drawn
@@ -734,8 +739,13 @@ public static class CurtainWalls
             }
         // A panel in each cell, a merged cell's from its first bay to its last and its first row to its last, keyed by its first.
         foreach (var (i0, i1, j0, j1) in Cells(u.Count - 1, rows, uL, vL, gaps))
-            pieces.Add(new CurtainPiece("panel", $"panel:{uL[i0]}:{vL[j0]}", i0, i1 + 1, Right(i0) - EngU(i0), Left(i1 + 1) - EngU(i1 + 1),
-                v[j0] + Above(j0) - EngV(j0), v[j1 + 1] - Below(j1 + 1) + EngV(j1 + 1), spec.PanelThickness));
+        {
+            // Between the members' faces, when the panel runs into them (decision 1184: what a door in the cell fills).
+            var (ea, eb, ec, ed) = (EngU(i0), EngU(i1 + 1), EngV(j0), EngV(j1 + 1));
+            var clear = ea + eb + ec + ed > 1e-9 ? new CurtainClear(Right(i0), Left(i1 + 1), v[j0] + Above(j0), v[j1 + 1] - Below(j1 + 1)) : (CurtainClear?)null;
+            pieces.Add(new CurtainPiece("panel", $"panel:{uL[i0]}:{vL[j0]}", i0, i1 + 1, Right(i0) - ea, Left(i1 + 1) - eb,
+                v[j0] + Above(j0) - ec, v[j1 + 1] - Below(j1 + 1) + ed, spec.PanelThickness, Clear: clear));
+        }
         return new CurtainLayout(u, v, pieces, uL, vL, waiting, ua.Kinds, va.Kinds);
     }
 

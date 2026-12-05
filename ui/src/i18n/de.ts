@@ -9276,6 +9276,10 @@ export const DE: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Die Quelle: Was du an ihr änderst, erreicht jede Kopie, die nicht vom Array abweicht.",
   "Changes to this copy alone are kept as overrides.": "Änderungen nur an dieser Kopie bleiben als Abweichungen erhalten.",
   "Double-click an item does the same": "Ein Doppelklick auf ein Element bewirkt dasselbe",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Auf dem unteren Profil",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Sie steht auf dem unteren Profil der Vorhangfassade, das unter ihr bleibt; nicht angehakt steht sie auf dem Boden und das Profil wird unter ihr ausgeschnitten",
+  "None (fittings not modelled)": "Keine (Beschläge nicht modelliert)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

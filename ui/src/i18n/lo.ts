@@ -9371,6 +9371,10 @@ export const LO: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "ຕົ້ນສະບັບ: ສິ່ງທີ່ທ່ານປ່ຽນໃນມັນຈະໄປເຖິງທຸກສຳເນົາທີ່ບໍ່ແຕກຕ່າງຈາກແຖວ.",
   "Changes to this copy alone are kept as overrides.": "ການປ່ຽນແປງສະເພາະສຳເນົານີ້ຈະຖືກເກັບໄວ້ເປັນຂໍ້ຍົກເວັ້ນ.",
   "Double-click an item does the same": "ຄລິກສອງເທື່ອໃສ່ລາຍການກໍເຮັດຄືກັນ",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "ເທິງໂຄງລຸ່ມ",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "ມັນຕັ້ງຢູ່ເທິງໂຄງລຸ່ມຂອງຝາຜ້າມ່ານ ເຊິ່ງຍັງຢູ່ລຸ່ມມັນ; ຖ້າບໍ່ໝາຍ, ມັນຕັ້ງຢູ່ເທິງພື້ນ ແລະ ໂຄງຖືກຕັດອອກລຸ່ມມັນ",
+  "None (fittings not modelled)": "ບໍ່ມີ (ບໍ່ໄດ້ສ້າງແບບອຸປະກອນ)",
 };
 
 /** Phrases with a number or a name in them. */

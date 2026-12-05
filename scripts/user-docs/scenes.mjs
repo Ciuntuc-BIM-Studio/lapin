@@ -2470,6 +2470,8 @@ export const scenes = [
       await t.wait(600);
       t.expect(await dialog.locator('input[data-field=frameless]').isChecked(), 'the style makes the door frameless glass');
       t.expect(await dialog.locator('select[data-field=frameless-fixing]').inputValue() === 'pivot', 'on pivots with patch fittings by default');
+      // Its fittings not modelled (decision 1184): the glass alone, as a Revit glass door received from Speckle.
+      t.expect(await dialog.locator('select[data-field=frameless-fixing] option[value=none]').count() === 1, 'a fixing of none is offered');
       t.expect(await dialog.locator('select[data-field=shape]').count() === 0, 'no shape or frame fields for frameless glass');
       await dialog.locator('input[data-field=frameless]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
       await t.wait(500);
@@ -17801,6 +17803,29 @@ export const scenes = [
       await t.cmd('view.create', { kind: 'elevation', direction: 'south', name: 'South' });
       await openFromBrowser(t, 'South', 2500);
       await t.shot('curtain-cells-elevation', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
+    // A curtain wall door on the bottom member (decision 1184, as Revit's): the member stays under it; the property in the panel.
+    id: 'curtain-door-on-sill',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const typeId = (await t.cmd('architecture.createCurtainWallType', { name: 'Shopfront', spec: { u: { mode: 'max', spacing: 1.5 }, v: { mode: 'offsets', offsets: [2.6] } } })).id;
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 6, y2: -4, height: 3, typeId })).id;
+      const door = (await t.cmd('architecture.addCurtainDoor', { id: cw, keys: ['panel:1:0'] })).ids[0];
+      await select(t, door);
+      const box = t.page.locator('input[data-field=curtain-door-on-sill]');
+      await box.waitFor({ timeout: 10000 });
+      t.expect(!(await box.isChecked()), 'a curtain wall door stands on the floor by default');
+      // The engine ticks it once the door stands there (a controlled box).
+      await box.click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === door)?.props?.onSill === true, 'the door stands on the bottom member');
+      const parts = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.curtainCells', { id }), cw);
+      t.expect(parts.pieces.some((p) => p.key === 'transom:1:0'), 'the bottom member stays under the door');
+      await t.wait(500);
+      await t.shot('curtain-door-on-sill', { of: 'aside.props', pad: 0, maxHeight: 620 });
     },
   },
   {

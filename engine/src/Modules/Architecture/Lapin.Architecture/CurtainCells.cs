@@ -73,7 +73,8 @@ public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 
 /// fills it (<c>fit</c>: its width and height the cell's, else its type's) and where it stands in it (<c>align</c> left, center
 /// or right, <c>offset</c> from there inwards), with <c>flipHand</c> and <c>flipSide</c> as any door. A door smaller than its
 /// cell has a transom over it and a mullion beside it where glass is left, the cell's own panel round it; one in the bottom row
-/// stands on the floor, the sill transom cut away under it. The settings are by key, so a changed grid keeps them: a cell that
+/// stands on the floor, the sill transom cut away under it, or (<c>onSill</c>, decision 1184, as Revit's) on the sill transom, which
+/// stays. A cell is its members' faces (a panel running into them, decision 979, is larger than the door that replaces it). The settings are by key, so a changed grid keeps them: a cell that
 /// is gone keeps its own until it is back, and its door says so meanwhile.
 /// </summary>
 public static class CurtainCells
@@ -134,7 +135,7 @@ public static class CurtainCells
         // A door type made for curtain walls: {leaves 1 | 2, operation swing | sliding, width, height, glazed (default true), frameSection?, name?}.
         r.Command("createCurtainDoorType", "New curtain wall door type", (ctx, a) => new JsonObject { ["id"] = CreateDoorType(ctx, a).Id });
 
-        // {id (the curtain wall), keys (its cells), typeId? | door? (a new type's createCurtainDoorType terms), fit?, align?, offset?}:
+        // {id (the curtain wall), keys (its cells), typeId? | door? (a new type's createCurtainDoorType terms), fit?, align?, offset?, onSill?}:
         // a door in each cell, its panel replaced; one undo step.
         r.Command("addCurtainDoor", "Curtain wall door", (ctx, a) =>
         {
@@ -161,7 +162,7 @@ public static class CurtainCells
             return new JsonObject { ["ids"] = made };
         });
 
-        // {id | ids (curtain wall doors), key?, fit?, align?, offset?}: another cell, or its size and place in its own.
+        // {id | ids (curtain wall doors), key?, fit?, align?, offset?, onSill?}: another cell, or its size and place in its own.
         r.Command("updateCurtainDoor", "Change curtain wall door", (ctx, a) =>
         {
             var ids = Args.Ids(a);
@@ -220,7 +221,7 @@ public static class CurtainCells
                     var o = new JsonObject
                     {
                         ["id"] = s.Door.Id, ["name"] = s.Door.Name, ["key"] = s.Key, ["problem"] = s.Problem,
-                        ["fit"] = s.Door.Bool("fit"), ["align"] = s.Door.Str("align") ?? "center", ["offset"] = s.Door.Num("offset"),
+                        ["fit"] = s.Door.Bool("fit"), ["align"] = s.Door.Str("align") ?? "center", ["offset"] = s.Door.Num("offset"), ["onSill"] = s.Door.Bool("onSill"),
                         ["type"] = m.RelatingOf(s.Door.Id, IfcClass.RelDefinesByType)?.Id,
                     };
                     if (s.Problem == null)
@@ -244,6 +245,11 @@ public static class CurtainCells
 
     static void SetPlace(JsonObject attrs, JsonObject a)
     {
+        // On the bottom member, which stays under it (decision 1184, Revit's way); else, in the bottom row, on the floor with the member cut away.
+        if (a["onSill"] is JsonValue sv && sv.TryGetValue<bool>(out var onSill))
+        {
+            if (onSill) attrs["onSill"] = true; else attrs.Remove("onSill");
+        }
         if ((string?)a["align"] is { } al)
         {
             if (!Aligns.Contains(al)) throw new CommandException($"A door aligns {string.Join(", ", Aligns)} in its cell.");
@@ -303,6 +309,10 @@ public static class CurtainCells
     {
         /// <summary>A cell trimmed by the wall's boundary (#127): its outline along the bay's chord (x from the bay's first line, up); null for a rectangle.</summary>
         public IReadOnlyList<Vec2>? Trimmed { get; init; }
+
+        /// <summary>The cell's bottom and top between its members' faces (decision 1184; its panel's own when it runs into none).</summary>
+        public double CellZ0 { get; init; }
+        public double CellZ1 { get; init; }
     }
 
     /// <summary>A curtain wall door's seat; null for a door that is no curtain wall's.</summary>
@@ -335,18 +345,22 @@ public static class CurtainCells
         var (pa, pb) = (c.PointAt(l.U[cell.I0]), c.PointAt(l.U[cell.I1]));
         var chord = (pb - pa).Length;
         var d = (pb - pa).Normalized();
-        var (cx0, cx1) = (cell.A0, chord - cell.A1);
+        // Between the members' faces (decision 1184): a panel running into its members (decision 979's engage) is larger than its cell.
+        var clear = cell.Clear ?? new CurtainClear(cell.A0, cell.A1, cell.Z0, cell.Z1);
+        var (cx0, cx1) = (clear.A0, chord - clear.A1);
+        var (cz0, cz1) = (clear.Z0, clear.Z1);
         var tw = spec.Transom.Width;
         // A cell under the wall's boundary (#127, panel:i:top): its outline along the chord; the door goes where its rectangle fits under it.
         var poly = cell.Outline is { Count: >= 3 } o ? ChordOutline(l, cell, chord, o) : null;
-        double TopAt(double x) => poly == null ? cell.Z1 : Top(poly, x);
+        double TopAt(double x) => poly == null ? cz1 : Top(poly, x);
         // In the bottom row it stands on the floor: the sill transom is cut away under it (a trimmed cell is the bottom one when it starts on the sill).
-        var bottom = row == "0" || poly != null && cell.Z0 <= (spec.Edge ? tw : 0) + 1e-6;
-        var z0 = bottom ? 0 : cell.Z0;
+        // One on its sill (decision 1184, Revit's way: <c>onSill</c>) stands on the bottom member, which stays.
+        var bottom = (row == "0" || poly != null && cell.Z0 <= (spec.Edge ? tw : 0) + 1e-6) && !door.Bool("onSill");
+        var z0 = bottom ? 0 : cz0;
         var fit = door.Bool("fit");
         double width, height;
         if (!fit) (width, height) = (ts.Width, ts.Height);
-        else if (poly == null) (width, height) = (cx1 - cx0, cell.Z1 - z0);
+        else if (poly == null) (width, height) = (cx1 - cx0, cz1 - z0);
         else
         {
             // Filling a trimmed cell: as wide as the cell, as high as its lowest side leaves under a transom (none where the top is level).
@@ -365,8 +379,8 @@ public static class CurtainCells
         if (Strip(x0 - cx0, side) || Strip(cx1 - x1, side)) return Fail($"The door leaves a strip too narrow for glass beside it: leave at least {Mm(side)} mm, or none.", cell);
         if (poly == null)
         {
-            if (z1 > cell.Z1 + 1e-6) return Fail($"The door, {Mm(height)} mm high, is taller than its cell ({Mm(cell.Z1 - z0)} mm).", cell);
-            if (Strip(cell.Z1 - z1, top)) return Fail($"The door leaves a strip too narrow for glass over it: leave at least {Mm(top)} mm, or none.", cell);
+            if (z1 > cz1 + 1e-6) return Fail($"The door, {Mm(height)} mm high, is taller than its cell ({Mm(cz1 - z0)} mm).", cell);
+            if (Strip(cz1 - z1, top)) return Fail($"The door leaves a strip too narrow for glass over it: leave at least {Mm(top)} mm, or none.", cell);
         }
         else
         {
@@ -383,7 +397,7 @@ public static class CurtainCells
         if (Joinery.Problem(sized) is { } problem) return Fail(problem, cell);
         var frame = new Openings.WallFrame(pa, d, d.Perp, baseZ, -spec.Mullion.Depth / 2, spec.Mullion.Depth / 2);
         var placed = new Openings.Placed(door, door, sized, (x0 + x1) / 2, z0, width, height);
-        return new DoorSeat(door, w, key, cell, sized, frame, placed, chord, cx0, cx1, x0, x1, bottom, null) { Trimmed = poly };
+        return new DoorSeat(door, w, key, cell, sized, frame, placed, chord, cx0, cx1, x0, x1, bottom, null) { Trimmed = poly, CellZ0 = cz0, CellZ1 = cz1 };
     }
 
     /// <summary>A trimmed cell's outline (along the wall, up) along its bay's chord: x from the bay's first grid line.</summary>
@@ -457,7 +471,7 @@ public static class CurtainCells
             var (i, j) = (parts[1], parts[2]);
             var (mw, tw) = (spec.Mullion.Width, spec.Transom.Width);
             var (z0, z1) = (s.Placed.Sill, s.Placed.Sill + s.Placed.Height);
-            var (left, right, over) = (s.X0 - s.CellX0 > Gap, s.CellX1 - s.X1 > Gap, cell.Z1 - z1 > Gap);
+            var (left, right, over) = (s.X0 - s.CellX0 > Gap, s.CellX1 - s.X1 > Gap, s.CellZ1 - z1 > Gap);
             CurtainPiece Piece(string role, string k, double x0, double x1, double za, double zb, double depth) =>
                 new(role, k, cell.I0, cell.I1, x0, s.Chord - x1, za, zb, depth, null, true);
             if (s.Trimmed is { } poly)
@@ -497,17 +511,17 @@ public static class CurtainCells
             else if (over)
             {
                 pieces.Add(Piece("transom", $"transom:{i}:{j}:head", s.CellX0, s.CellX1, z1, z1 + tw, spec.Transom.Depth));
-                if (cell.Z1 - (z1 + tw) > 0.02) pieces.Add(Piece("panel", $"panel:{i}:{j}:head", s.CellX0, s.CellX1, z1 + tw, cell.Z1, spec.PanelThickness));
+                if (s.CellZ1 - (z1 + tw) > 0.02) pieces.Add(Piece("panel", $"panel:{i}:{j}:head", s.CellX0, s.CellX1, z1 + tw, s.CellZ1, spec.PanelThickness));
             }
             if (left && s.Trimmed == null)
             {
                 pieces.Add(Piece("mullion", $"mullion:{i}:{j}:left", s.X0 - mw, s.X0, z0, z1, spec.Mullion.Depth));
-                pieces.Add(Piece("panel", $"panel:{i}:{j}:left", s.CellX0, s.X0 - mw, cell.Z0, z1, spec.PanelThickness));
+                pieces.Add(Piece("panel", $"panel:{i}:{j}:left", s.CellX0, s.X0 - mw, s.CellZ0, z1, spec.PanelThickness));
             }
             if (right && s.Trimmed == null)
             {
                 pieces.Add(Piece("mullion", $"mullion:{i}:{j}:right", s.X1, s.X1 + mw, z0, z1, spec.Mullion.Depth));
-                pieces.Add(Piece("panel", $"panel:{i}:{j}:right", s.X1 + mw, s.CellX1, cell.Z0, z1, spec.PanelThickness));
+                pieces.Add(Piece("panel", $"panel:{i}:{j}:right", s.X1 + mw, s.CellX1, s.CellZ0, z1, spec.PanelThickness));
             }
             // The sill transom under a door in the bottom row is cut away; what is left of it beside the door stays.
             if (s.Bottom && pieces.FindIndex(p => p.Key == $"transom:{i}:0") is var at and >= 0)

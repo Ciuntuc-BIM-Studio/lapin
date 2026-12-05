@@ -9318,6 +9318,10 @@ export const PL: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Źródło: to, co w nim zmienisz, trafia do każdej kopii, która nie różni się od szyku.",
   "Changes to this copy alone are kept as overrides.": "Zmiany tylko tej kopii są zachowywane jako odstępstwa.",
   "Double-click an item does the same": "Dwukrotne kliknięcie elementu robi to samo",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Na dolnym profilu",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Stoi na dolnym profilu ściany osłonowej, który pozostaje pod nimi; bez zaznaczenia stoi na podłodze, a profil jest pod nimi wycięty",
+  "None (fittings not modelled)": "Brak (okucia niemodelowane)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

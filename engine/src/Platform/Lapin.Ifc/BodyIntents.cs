@@ -9,7 +9,10 @@ namespace Lapin.Ifc;
 /// (world metres), its type's name (a panel's says whether it is glazed) and its one material by name.
 /// </summary>
 /// <param name="Kind"><c>member</c> (a mullion or transom), <c>panel</c>, <c>door</c>, <c>window</c>, or anything else.</param>
-public sealed record CurtainPart(string Kind, IReadOnlyList<Vec3> Vertices, string? TypeName = null, string? Material = null);
+/// <param name="Id">A door's id and <paramref name="Name"/> its name (decision 1184): what the native door keeps.</param>
+/// <param name="Pieces">A door's body's separate pieces (its glass, its handles), each its points; null: the body one piece.</param>
+public sealed record CurtainPart(string Kind, IReadOnlyList<Vec3> Vertices, string? TypeName = null, string? Material = null, string? Id = null, string? Name = null,
+    IReadOnlyList<IReadOnlyList<Vec3>>? Pieces = null);
 
 /// <summary>
 /// The bridge's readers of intent from bodies (docs/plan-bim-bridge.md, docs/plan-speckle.md S4.1; decision 1028): what a program gives
@@ -74,14 +77,20 @@ public static class BodyIntents
     /// every cell, all glazed or all solid; the outer members its boundary, all four of one section, the inner vertical ones its
     /// mullions, the horizontal ones its transoms, each kind of one section (width in the wall's plane, depth across it, its centre off
     /// the panels' plane). The world's frame: the intent's points and heights as the parts' are.
+    /// <para>
+    /// A door in a cell (decision 1184) fills it between its members' faces, standing on the bottom member in the bottom row (Revit's
+    /// way: the member stays under it), and is frameless glass (<see cref="CurtainDoor"/>); the intent lists it under <c>doors</c>.
+    /// </para>
     /// </summary>
     public static (JsonObject? Intent, string? Why) CurtainWall(IReadOnlyList<CurtainPart> parts)
     {
         if (parts.Count == 0) return (null, "a curtain wall without mullions or panels");
-        if (parts.FirstOrDefault(p => p.Kind is "door" or "window") is { } filler)
-            return (null, filler.Kind == "door" ? "a curtain wall with a door in a cell (a later stage)" : "a curtain wall with a window in a cell (a later stage)");
-        if (parts.Any(p => p.Kind is not ("member" or "panel"))) return (null, "a curtain wall with parts other than mullions and panels");
+        if (parts.Any(p => p.Kind == "window")) return (null, "a curtain wall with a window in a cell (a later stage)");
+        if (parts.Any(p => p.Kind is not ("member" or "panel" or "door"))) return (null, "a curtain wall with parts other than mullions and panels");
         if (parts.Any(b => b.Vertices.Count == 0)) return (null, "a curtain wall a part of which has no body");
+        var doorParts = parts.Where(p => p.Kind == "door").ToList();
+        parts = [.. parts.Where(p => p.Kind != "door")];
+        if (parts.Count == 0) return (null, "a curtain wall without mullions or panels");
         var dir = MainAxis([.. parts.SelectMany(b => b.Vertices)]);
         var left = dir.Perp;
         var boxes = parts.Select(p => (p, box: Box.Of(p.Vertices, dir))).ToList();
@@ -130,7 +139,7 @@ public static class BodyIntents
             var spans = line.Select(b => (b.U0, b.U1)).Concat(uprights.Where(b => b.Z0 <= lz1 + 1e-3 && b.Z1 >= lz0 - 1e-3).Select(b => (b.U0, b.U1)));
             if (!Covers(spans, U0, U1)) return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)");
         }
-        if (plates.Count != (ts.Count - 1) * (zs.Count + 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
+        if (plates.Count + doorParts.Count != (ts.Count - 1) * (zs.Count + 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
         // The sections: the boundary's (its end mullions), the bottom and top members', the mullions' and the transoms'.
         JsonObject? Section(List<Box> of, bool upright)
         {
@@ -187,6 +196,28 @@ public static class BodyIntents
             if (overlaps.Count > 0 && Same(overlaps) && overlaps.Average() > 1e-4)
                 if ((kind switch { "boundary" => boundary, "rails" => rails, "mullion" => mullion, _ => transom }) is { } sec) sec["engage"] = R(overlaps.Average());
         ownRails = rails.ToJsonString() != boundary.ToJsonString();
+        // Its doors (decision 1184): each in a cell no panel is in, filling it between its members' faces, frameless glass.
+        var doors = new JsonArray();
+        var edgeRail = railW - outside;
+        foreach (var dp in doorParts)
+        {
+            var b = Box.Of(dp.Vertices, dir);
+            var i = ts.FindLastIndex(t => t <= b.Uc);
+            var j = vs.FindLastIndex(z => z <= b.Zc);
+            if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= vs.Count
+                || plates.Any(p => ts.FindLastIndex(t => t <= p.box.Uc) == i && vs.FindLastIndex(z => z <= p.box.Zc) == j))
+                return (null, "a curtain wall a door of which is not in a cell of its own");
+            var cell = new Box(ts[i] + (i == 0 ? half : mw / 2), ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2), 0, 0,
+                vs[j] + (j == 0 ? edgeRail : tw / 2), vs[j + 1] - (j + 1 == vs.Count - 1 ? edgeRail : tw / 2));
+            if (Math.Abs(b.U0 - cell.U0) > 1e-3 || Math.Abs(b.U1 - cell.U1) > 1e-3 || Math.Abs(b.Z0 - cell.Z0) > 1e-3 || Math.Abs(b.Z1 - cell.Z1) > 1e-3)
+                return (null, "a curtain wall a door of which does not fill its cell between its members (a later stage)");
+            var (door, why) = CurtainDoor(dp, dir, cell.U0, cell.U1, cell.Z0, cell.Z1, plane);
+            if (door == null) return (null, why);
+            door["cell"] = $"panel:{i}:{j}";
+            // In the bottom row it stands on the bottom member, which stays (Revit's way; Lapin's own stands on the floor).
+            if (j == 0) door["onSill"] = true;
+            doors.Add((JsonNode)door);
+        }
         var kinds = plates.Select(p => PanelKind(p.p.TypeName ?? "")).Distinct().ToList();
         if (kinds.Count != 1) return (null, "a curtain wall of glazed and solid panels (a later stage: a panel type per cell)");
         var spec = new JsonObject
@@ -202,11 +233,51 @@ public static class BodyIntents
         if (One(parts.Where(p => p.Kind == "member").Select(p => p.Material)) is { } frame) spec["frameMaterial"] = frame;
         if (One(plates.Select(p => p.p.Material)) is { } panel) spec[kinds[0] == "glass" ? "glassMaterial" : "opaqueMaterial"] = panel;
         var origin = left * plane;
-        return (new JsonObject
+        var intent = new JsonObject
         {
             ["kind"] = "curtainWall", ["spec"] = spec, ["start"] = Pt(origin + dir * t0), ["end"] = Pt(origin + dir * t1),
             ["base"] = R(zb), ["height"] = R(zt - zb),
-        }, null);
+        };
+        if (doors.Count > 0) intent["doors"] = doors;
+        return (intent, null);
+    }
+
+    /// <summary>
+    /// A curtain wall's door read from its pieces (decision 1184) in the wall's frame (along <paramref name="dir"/>), in its cell
+    /// <paramref name="u0"/>..<paramref name="u1"/>, <paramref name="z0"/>..<paramref name="z1"/>: frameless glass (decision 444), one
+    /// leaf of toughened glass 6 to 25 mm thick, as far in from the cell's sides as from its head, the rest small (handles: hardware).
+    /// Its glass's place across, from the panels' plane <paramref name="plane"/> towards the wall's right (Lapin's exterior, a joinery
+    /// type's +Y); the hinges opposite its handle (<c>start</c> or <c>end</c> of the wall's line; null when it shows none off its middle),
+    /// the side it opens to not said (both faces alike). Each piece's role (glass, hardware) in the order given, for the gate.
+    /// Framed leaves, a frame, two leaves: why not.
+    /// </summary>
+    public static (JsonObject? Door, string? Why) CurtainDoor(CurtainPart door, Vec2 dir, double u0, double u1, double z0, double z1, double plane)
+    {
+        const string Framed = "a curtain wall a door of which is not one frameless glass leaf (framed leaves, a frame or two leaves: a later stage)";
+        var pieces = door.Pieces is { Count: > 0 } ps ? ps : [door.Vertices];
+        var boxes = pieces.Select(p => p.Count == 0 ? (Box?)null : Box.Of(p, dir)).ToList();
+        var face = (u1 - u0) * (z1 - z0);
+        var large = Enumerable.Range(0, boxes.Count).Where(k => boxes[k] is { } b && b.Du * b.Dz >= face / 20).ToList();
+        if (large.Count != 1) return (null, Framed);
+        var g = boxes[large[0]]!.Value;
+        if (g.Dn < 0.006 - 1e-4 || g.Dn > 0.025 + 1e-4) return (null, Framed);
+        var (gl, gr, gt, floor) = (g.U0 - u0, u1 - g.U1, z1 - g.Z1, g.Z0 - z0);
+        if (Math.Max(gl, Math.Max(gr, gt)) - Math.Min(gl, Math.Min(gr, gt)) > 1e-3 || Math.Min(gl, Math.Min(gr, gt)) < -1e-4 || gl > 0.02 + 1e-4 || floor < -1e-4 || floor > 0.03 + 1e-4)
+            return (null, "a curtain wall a door of which stands in its cell otherwise than frameless glass does (its gaps)");
+        var roles = new JsonArray([.. Enumerable.Range(0, boxes.Count).Select(k => (JsonNode)(k == large[0] ? "glass" : "hardware"))]);
+        // Its handles: the hinges are at the other side.
+        var mid = (u0 + u1) / 2;
+        var handles = boxes.Where((b, k) => k != large[0] && b != null).Select(b => b!.Value.Uc).ToList();
+        string? hinge = handles.Count == 0 || Math.Abs(handles.Average() - mid) < (u1 - u0) / 6 ? null : handles.Average() < mid ? "end" : "start";
+        var o = new JsonObject
+        {
+            ["id"] = door.Id, ["name"] = door.Name, ["typeName"] = door.TypeName,
+            ["width"] = R(u1 - u0), ["height"] = R(z1 - z0),
+            ["glass"] = R(g.Dn), ["gap"] = R(Math.Max(0, (gl + gr + gt) / 3)), ["floor"] = R(Math.Max(0, floor)),
+            ["offset"] = R(-(g.Nc - plane)) + 0.0, ["roles"] = roles,
+        };
+        if (hinge != null) o["hinge"] = hinge;
+        return (o, null);
     }
 
     /// <summary>A panel's kind by its type's name: glazed or solid (Revit's system panels are named so).</summary>

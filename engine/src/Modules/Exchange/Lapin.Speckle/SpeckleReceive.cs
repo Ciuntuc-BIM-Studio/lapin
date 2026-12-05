@@ -279,13 +279,19 @@ public static class SpeckleReceive
                 keptHosts.Add(happ);
                 keptComposites.Add(e.Id);
             }
+        // Its native parts (a curtain wall's doors, decision 1184) stay with it; those of one that goes go with it, their objects
+        // coming in again as references (never matched to the native part, which would stay without its wall).
+        static string? PartOf(Entity e) => !StoredBodies.Has(e) && e.Attrs[Key] is JsonObject pm && (string?)pm[PartOfKey] is { } of ? of : null;
+        var keptParts = existing.Where(e => PartOf(e) is { } of && keptComposites.Contains(of)).Select(e => e.Id).ToList();
+        foreach (var id in keptParts) matched.Add(id);
+        keptComposites.AddRange(keptParts);
         bool PartOfKept(ReceivedElement el) => el.Host?.ApplicationId is { } h && keptHosts.Contains(h);
         for (var i = 0; i < total; i++)
         {
             var el = r.Elements[i];
             if (PartOfKept(el)) continue;
-            var b = el.ApplicationId is { } aid && byApp.TryGetValue(aid, out var x1) && !matched.Contains(x1.Id) ? x1
-                : el.ObjectId is { } oid && byObject.TryGetValue(oid, out var x2) && !matched.Contains(x2.Id) ? x2 : null;
+            var b = el.ApplicationId is { } aid && byApp.TryGetValue(aid, out var x1) && !matched.Contains(x1.Id) && PartOf(x1) == null ? x1
+                : el.ObjectId is { } oid && byObject.TryGetValue(oid, out var x2) && !matched.Contains(x2.Id) && PartOf(x2) == null ? x2 : null;
             if (b != null) matched.Add(b.Id);
             befores[i] = b;
         }
@@ -497,6 +503,12 @@ public static class SpeckleReceive
     /// <c>speckle</c> attribute's <c>members</c>, each {applicationId, objectId}. It stands for its host (its applicationId and Speckle id).
     /// </summary>
     public const string MembersKey = "members";
+
+    /// <summary>
+    /// A native element that is a part of such an element (a curtain wall's door, decision 1184): the <c>speckle</c> attribute's
+    /// <c>partOf</c>, the element's id. It stays while that element stays, and goes with it.
+    /// </summary>
+    public const string PartOfKey = "partOf";
 
     internal static string SourceText(SpeckleSource s) => $"Speckle: {s.ModelName ?? s.ModelId} ({s.Server})";
 }

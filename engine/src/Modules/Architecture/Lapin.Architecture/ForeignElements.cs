@@ -91,13 +91,73 @@ public sealed class ForeignElements : IIfcRecognizer
         if (spec.Problem() is { } problem) { ctx.Skip($"a curtain wall Lapin cannot make so ({problem.TrimEnd('.')})"); return null; }
         var storey = edit.Model.Get(e.StoreyId);
         if (storey == null) { ctx.Skip("a curtain wall without a storey"); return null; }
+        string? made = null;
         try
         {
-            return CurtainWalls.PlaceRecognised(edit, storey.Id, spec, e.TypeName, P(it["start"]), P(it["end"]), Json.Number(it["height"]) ?? 0,
+            made = CurtainWalls.PlaceRecognised(edit, storey.Id, spec, e.TypeName, P(it["start"]), P(it["end"]), Json.Number(it["height"]) ?? 0,
                 (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), e.GlobalId);
+            // Its doors (decision 1184), each in its cell, filling it.
+            foreach (var d in (it["doors"] as JsonArray ?? []).OfType<JsonObject>()) CurtainDoor(edit, made, storey.Id, d, ctx);
+            return made;
         }
-        catch (CommandException ex) { ctx.Skip($"a curtain wall Lapin cannot make so ({ex.Message.TrimEnd('.')})"); return null; }
+        catch (CommandException ex)
+        {
+            if (made != null)
+            {
+                foreach (var door in CurtainCells.DoorsOf(edit.Model, edit.Model.Get(made)!)) edit.Remove(door.Id);
+                edit.Remove(made);
+            }
+            ctx.Skip($"a curtain wall Lapin cannot make so ({ex.Message.TrimEnd('.')})");
+            return null;
+        }
     }
+
+    /// <summary>
+    /// A door in a recognised curtain wall's cell (decision 1184; intent from the bridge's <c>BodyIntents.CurtainDoor</c>): Lapin's curtain wall
+    /// door (report #133) filling its cell, on the bottom member when the source's stands on it, of a frameless glass type (decision 444)
+    /// as the source's glass is: its thickness, its gaps, its place across, its fittings not modelled (the source has none), no handle (as
+    /// a door read from its parts, decision 970). One type per name and spec, the project's when it has that one. Its GlobalId kept
+    /// when free; hinged opposite the source's handle; it opens to the wall's left (its body does not say).
+    /// </summary>
+    static void CurtainDoor(IEdit edit, string wallId, string storeyId, JsonObject d, RecognitionContext ctx)
+    {
+        var m = edit.Model;
+        double N(string k) => Json.Number(d[k]) ?? 0;
+        var name = (string?)d["typeName"] is { Length: > 0 } tn ? tn : $"Curtain wall door {Lapin.Model.Numbers.Mm(N("width"))}×{Lapin.Model.Numbers.Mm(N("height"))}";
+        var basis = JoinerySpec.DefaultDoor(name);
+        var spec = basis with
+        {
+            Width = Math.Round(N("width"), 4), Height = Math.Round(N("height"), 4), SillHeight = 0,
+            Frame = basis.Frame with { Offset = N("offset") },
+            Panels = [new JoineryPanel(0, 0, "swing-left")],
+            Details = new JoineryDetails(Reveal: new JoineryReveal("none")),
+            Lintel = NoLintel, Board = new JoineryBoard(0, 0), Threshold = 0,
+            Frameless = new JoineryFrameless("none", N("glass"), N("gap"), N("floor")),
+            Hardware = new JoineryHardware("none"),
+        };
+        if (Joinery.Problem(spec) is { } problem) throw new CommandException(problem);
+        var json = spec.ToJson().ToJsonString();
+        var type = m.OfClass(IfcClass.DoorType).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && JoinerySpec.From(t.Attrs["spec"]) is { } s
+            && (s with { Name = spec.Name, Mark = spec.Mark }).ToJson().ToJsonString() == json);
+        if (type == null)
+        {
+            type = Openings.CreateType(edit, spec);
+            ctx.CreatedTypes.Add(type.Id);
+        }
+        var attrs = new JsonObject { [CurtainCells.CellKey] = (string?)d["cell"], ["fit"] = true, ["flipHand"] = (string?)d["hinge"] == "end", ["flipSide"] = false };
+        if (d["onSill"] is JsonValue sv && sv.TryGetValue<bool>(out var onSill) && onSill) attrs["onSill"] = true;
+        var id = (string?)d["id"] is { Length: 22 } gid && m.Get(gid) == null ? gid : edit.NewId();
+        var mark = DoorMark(spec, m);
+        var door = new Entity(id, IfcClass.Door, ((string?)d["name"])?.Trim() is { Length: > 0 } dn ? dn : mark, attrs, "DOOR");
+        edit.Add(door);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, door.Id);
+        Spatial.Contain(edit, storeyId, door.Id);
+        edit.Relate(IfcClass.RelAggregates, wallId, door.Id);
+        if (CurtainCells.SeatOf(m, m.Get(door.Id)!) is { Problem: { } why }) throw new CommandException($"its door {door.Name}: {why}");
+        ctx.Made.Add(door.Id);
+    }
+
+    static string DoorMark(JoinerySpec spec, IModelView m) => $"{spec.Mark}{m.OfClass(IfcClass.Door).Count() + 1}";
 
     // ─── Rooms ────────────────────────────────────────────────────────────────
 

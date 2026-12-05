@@ -194,9 +194,11 @@ public static class RecognitionFidelity
     /// element's parts are keyed, must stand where the file's does, its box within the gate's millimetres on every side; the
     /// finer profiles may differ, and the volume is said, not gated. A role one has and the other has not fails it. Handles and
     /// other hardware are left out of both.
+    /// <para><paramref name="shape"/> (decision 1184, a curtain wall's door): where the parts pass, their bodies compared too, as the gate
+    /// compares a whole element's (decision 1181): the measured parts of each, boolean differences both ways, within the gate's millimetres.</para>
     /// </summary>
     public static FidelityCheck CheckParts(string id, string ifcClass, string cls, string? name, IReadOnlyList<(string Role, MeshBuilder Mesh)> file, ElementGeometry? native,
-        FidelityOptions o, string source = "ifc")
+        FidelityOptions o, string source = "ifc", ISolidBooleans? shape = null)
     {
         var fv = file.Where(x => x.Mesh.T.Count > 0).ToList();
         var np = (native?.Parts ?? []).Where(p => p.Solid.Faces.Length > 0).ToList();
@@ -221,11 +223,21 @@ public static class RecognitionFidelity
         var fileVolume = measured.Sum(m => Math.Abs(SignedVolume(m, at)));
         var nativeVolume = np.Where(p => JoineryRoles.Contains(p.Key)).Select(p => MeshBuilder.FromSolid(p.Solid)).Sum(m => Math.Abs(SignedVolume(m, at)));
         double? volume = measured.All(m => m.Closed()) && fileVolume > 1e-9 ? (nativeVolume - fileVolume) / fileVolume : null;
+        double? shapeMm = null;
+        if (fails.Count == 0 && shape != null)
+        {
+            var nativeMeasured = np.Where(p => JoineryRoles.Contains(p.Key)).Select(p => MeshBuilder.FromSolid(p.Solid)).ToList();
+            if (ShapeApart(measured, nativeMeasured, at, shape, o.Mm / 2000) is { } apart)
+            {
+                shapeMm = apart * 1000;
+                if (shapeMm > o.Mm) fails.Add($"its parts' shape {shapeMm:0.#} mm apart");
+            }
+        }
         var pass = fails.Count == 0;
         var said = volume is { } v ? $"volume {(v > 0 ? "+" : "")}{v * 100:0.##} % (its profiles' own; a door or window is measured by its parts)" : "measured by its parts";
         return new(id, ifcClass, cls, name, true, pass, volume, worst.D * 1000, pass ? null : worst.Role, null,
             pass ? said : string.Join("; ", fails), pass ? null : "a door or window whose parts stand otherwise than the file's (its frame, sash, leaf or glass)", source,
-            FileVolume: fileVolume, NativeVolume: nativeVolume);
+            FileVolume: fileVolume, NativeVolume: nativeVolume, ShapeMm: shapeMm);
     }
 
     /// <summary>

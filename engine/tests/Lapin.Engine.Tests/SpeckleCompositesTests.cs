@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
+using Lapin.Geometry;
 using Lapin.Ifc;
 using Lapin.Model;
 using Lapin.Platform;
@@ -187,11 +188,117 @@ public sealed class SpeckleCompositesTests
         var r = Receive(f, module, await RoundTrip(Version(Curtain(door: true))), "v1");
         Assert.Equal(9, Received(f).Count);
         Assert.All(Received(f), e => Assert.True(StoredBodies.Has(e)));
-        Assert.Equal(1, (int)r["recognition"]!["kept"]!["a curtain wall with a door in a cell (a later stage)"]!);
+        // A door 100 mm thick in one piece: no frameless glass (decision 1184), so the wall stays its references.
+        Assert.Equal(1, (int)r["recognition"]!["kept"]!["a curtain wall a door of which is not one frameless glass leaf (framed leaves, a frame or two leaves: a later stage)"]!);
         // Received again with the panel back: Lapin's, the references gone.
         Receive(f, module, await RoundTrip(Version(Curtain())), "v2");
         Assert.Equal(CurtainWalls.Class, ByApp(f, "cw1").Class);
         Assert.Single(Received(f));
+    }
+
+    /// <summary>
+    /// Decision 1184: <see cref="BodyIntentsTests.GlassDoorWall"/> as Revit's connector sends it (the door a part of the wall, its glass and
+    /// its handle one object of two meshes).
+    /// </summary>
+    static RevitObject GlassDoorCurtain(double dx = 0, IReadOnlyList<MeshBuilder>? door = null)
+    {
+        var n = 0;
+        var parts = BodyIntentsTests.GlassDoorWall(dx, door).Select(p =>
+        {
+            n++;
+            if (p.Kind == "door")
+                return Obj("gd-door", "Doors", "Doors_Sgl_Glass_No_Frame_1", "Glass_Panel", [.. p.Pieces!.Select((v, k) => (Base)Mesh($"gd-door-{k}", BoxOf(v)))]);
+            return p.Kind == "panel" ? Obj($"gd{n}", "Curtain Panels", "System Panel", "Glazed", [Mesh($"gd{n}", BoxOf(p.Vertices))])
+                : Obj($"gd{n}", "Curtain Wall Mullions", "Rectangular Mullion", "40 x 100", [Mesh($"gd{n}", BoxOf(p.Vertices))]);
+        }).ToList();
+        return Obj("gdw", "Walls", "Curtain Wall", "Empty", [], parts);
+    }
+
+    static MeshBuilder BoxOf(IReadOnlyList<Vec3> v) =>
+        BodyIntentsTests.Box(v.Min(p => p.X), v.Min(p => p.Y), v.Min(p => p.Z), v.Max(p => p.X), v.Max(p => p.Y), v.Max(p => p.Z));
+
+    [Fact]
+    public async Task A_frameless_glass_door_in_a_curtain_wall_cell_comes_in_as_lapins_door_in_that_cell()
+    {
+        var (f, module) = Project();
+        var r = Receive(f, module, await RoundTrip(Version(GlassDoorCurtain())), "v1");
+        var cw = ByApp(f, "gdw");
+        Assert.True(!StoredBodies.Has(cw), r["recognition"]!.ToJsonString());
+        Assert.Equal(CurtainWalls.Class, cw.Class);
+        // The door: its own element under its reference's id, a part of the wall, in its cell, on the sill, filling it.
+        var refId = SpeckleReceive.DerivedId($"{Server}|p1|m1", "object\ngd-door");
+        var door = f.Model.Get(refId)!;
+        Assert.Equal(IfcClass.Door, door.Class);
+        Assert.False(StoredBodies.Has(door));
+        Assert.Equal(cw.Id, f.Model.RelatingOf(door.Id, IfcClass.RelAggregates)!.Id);
+        Assert.Equal("panel:1:0", door.Str(CurtainCells.CellKey));
+        Assert.True(door.Bool("onSill"));
+        Assert.True(door.Bool("fit"));
+        Assert.Equal("Doors - Glass_Panel", door.Name);
+        var meta = (JsonObject)door.Attrs[SpeckleReceive.Key]!;
+        Assert.Equal("native", (string?)meta["recognition"]);
+        Assert.Equal(cw.Id, (string?)meta[SpeckleReceive.PartOfKey]);
+        Assert.Equal("gd-door", (string?)meta["applicationId"]);
+        // Its type: frameless glass as the file's, 12 mm, no gaps, its fittings not modelled, no handle; named as the source's.
+        var type = f.Model.RelatingOf(door.Id, IfcClass.RelDefinesByType)!;
+        Assert.Equal("Glass_Panel", type.Name);
+        var spec = JoinerySpec.From(type.Attrs["spec"])!;
+        Assert.Equal(new JoineryFrameless("none", 0.012, 0, 0), spec.Frameless);
+        Assert.Equal("none", spec.Hardware!.Handle);
+        // Its glass where the file's is, the sill member under it kept; the wall's members do not list it.
+        var glass = f.Session.Geometry(door.Id)!.Parts.Where(p => p.Key == "glass").Select(p => Measure.Bounds(p.Solid)!.Value).Single();
+        Assert.Equal(1.02, glass.Item1.X, 6);
+        Assert.Equal(1.98, glass.Item2.X, 6);
+        Assert.Equal(-0.001, glass.Item1.Y, 6);
+        Assert.Equal(0.011, glass.Item2.Y, 6);
+        Assert.Equal(0.04, glass.Item1.Z, 6);
+        Assert.Equal(2.28, glass.Item2.Z, 6);
+        Assert.Contains(f.Session.Geometry(cw.Id)!.Parts, p => p.Key == "transom:1:0");
+        Assert.DoesNotContain(f.Session.Geometry(cw.Id)!.Parts, p => p.Key == "panel:1:0" || (p.Key ?? "").EndsWith(":head"));
+        Assert.Equal(18, cw.Attrs[SpeckleReceive.Key]![SpeckleReceive.MembersKey]!.AsArray().Count);
+        // Measured as the receive measures it: by its glass and its shape (the handle is hardware: left out). A glass of the same box
+        // but another shape (two sheets with 10 mm between them) fails.
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var native = RecognitionFidelity.NativeGeometry(door, f.Model, f.Session.Catalog);
+        var file = new List<(string, MeshBuilder)> { ("glass", BodyIntentsTests.Box(1.02, -0.001, 0.04, 1.98, 0.011, 2.28)), ("hardware", BodyIntentsTests.Box(1.85, -0.02, 0.9, 1.9, 0.03, 1.6)) };
+        var dc = RecognitionFidelity.CheckParts(door.Id, IfcClass.Door, door.Class, door.Name, file, native, FidelityOptions.Default, "triangles", booleans);
+        Assert.True(dc.Measured && dc.Pass, dc.Reason);
+        Assert.True(dc.ShapeMm < 0.01);
+        var split = new List<(string, MeshBuilder)> { ("glass", BodyIntentsTests.Box(1.02, -0.001, 0.04, 1.495, 0.011, 2.28)), ("glass", BodyIntentsTests.Box(1.505, -0.001, 0.04, 1.98, 0.011, 2.28)) };
+        var bad = RecognitionFidelity.CheckParts(door.Id, IfcClass.Door, door.Class, door.Name, split, native, FidelityOptions.Default, "triangles", booleans);
+        Assert.False(bad.Pass);
+        Assert.Contains("shape", bad.Reason);
+        Assert.Equal(2, (int)r["native"]!);
+        Assert.Equal(0, (int)r["references"]!);
+        Assert.Equal(1, (int)r["recognition"]!["byClass"]![IfcClass.Door]!);
+        Assert.Equal(2, Received(f).Count);
+
+        // The same version again: both left as they are.
+        var again = Receive(f, module, await RoundTrip(Version(GlassDoorCurtain())), "v2");
+        Assert.Equal(0, (int)again["added"]!);
+        Assert.Equal(0, (int)again["removed"]!);
+        Assert.Same(door, f.Model.Get(door.Id));
+        Assert.Same(cw, f.Model.Get(cw.Id));
+
+        // Moved 1 m along: made again, the wall and the door under the same ids, one door.
+        Receive(f, module, await RoundTrip(Version(GlassDoorCurtain(dx: 1))), "v3");
+        Assert.Equal(cw.Id, ByApp(f, "gdw").Id);
+        var moved = f.Model.Get(refId)!;
+        Assert.False(StoredBodies.Has(moved));
+        Assert.Equal(cw.Id, f.Model.RelatingOf(moved.Id, IfcClass.RelAggregates)!.Id);
+        Assert.Equal(2.02, f.Bounds(moved.Id).Item1.X, 3);
+        Assert.Equal(2, Received(f).Count);
+        Assert.Single(f.Model.OfClass(IfcClass.Door));
+
+        // One undo step takes that receive back.
+        f.Session.Undo();
+        Assert.Equal(1.02, f.Bounds(refId).Item1.X, 3);
+
+        // A version whose door has framed leaves: the wall and the door references again, saying why.
+        Receive(f, module, await RoundTrip(Version(GlassDoorCurtain(door: [BodyIntentsTests.Box(1.02, -0.022, 0.04, 1.499, 0.022, 2.28), BodyIntentsTests.Box(1.501, -0.022, 0.04, 1.98, 0.022, 2.28)]))), "v4");
+        Assert.All(Received(f), e => Assert.True(StoredBodies.Has(e)));
+        Assert.Empty(f.Model.OfClass(CurtainWalls.Class));
+        Assert.Contains("frameless glass", (string?)f.Model.Get(refId)!.Attrs[SpeckleReceive.Key]!["why"]);
     }
 
     [Fact]

@@ -15446,6 +15446,10 @@ export const TH: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "ต้นฉบับ: สิ่งที่คุณเปลี่ยนในต้นฉบับจะไปถึงทุกสำเนาที่ไม่ต่างจากอาร์เรย์.",
   "Changes to this copy alone are kept as overrides.": "การเปลี่ยนแปลงเฉพาะสำเนานี้จะถูกเก็บไว้เป็นข้อยกเว้น.",
   "Double-click an item does the same": "ดับเบิลคลิกที่รายการก็ทำเช่นเดียวกัน",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "บนคานล่าง",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "ตั้งอยู่บนคานล่างของผนังม่านซึ่งยังคงอยู่ใต้ประตู; หากไม่เลือก จะตั้งบนพื้นและตัดคานใต้ประตูออก",
+  "None (fittings not modelled)": "ไม่มี (ไม่ได้จำลองอุปกรณ์ยึด)",
 };
 
 /** Phrases with a number or a name in them. */

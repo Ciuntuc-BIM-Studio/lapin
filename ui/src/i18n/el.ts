@@ -15437,6 +15437,10 @@ export const EL: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Η πηγή: ό,τι αλλάζετε σε αυτήν φτάνει σε κάθε αντίγραφο που δεν διαφέρει από τη διάταξη.",
   "Changes to this copy alone are kept as overrides.": "Οι αλλαγές μόνο σε αυτό το αντίγραφο διατηρούνται ως αποκλίσεις.",
   "Double-click an item does the same": "Ένα διπλό κλικ σε ένα στοιχείο κάνει το ίδιο",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Πάνω στο κάτω μέλος",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Πατά στο κάτω μέλος του υαλοπετάσματος, που μένει από κάτω της· χωρίς επιλογή, πατά στο δάπεδο και το μέλος κόβεται κάτω από αυτήν",
+  "None (fittings not modelled)": "Κανένα (τα εξαρτήματα δεν μοντελοποιούνται)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

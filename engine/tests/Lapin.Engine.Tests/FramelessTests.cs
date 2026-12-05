@@ -89,6 +89,28 @@ public class FramelessTests : IDisposable
         Assert.Equal("SLIDING_TO_LEFT", Joinery.DoorOperation(s).Type);
     }
 
+    /// <summary>Decision 1184: "none", the glass alone, as a model that leaves the fittings out (a Revit glass door received from Speckle).</summary>
+    [Fact]
+    public void A_frameless_leaf_whose_fittings_are_not_modelled_is_its_glass_and_its_handles()
+    {
+        var s = Door("none") with { Frameless = new JoineryFrameless("none", 0.012, 0, 0) };
+        Assert.Null(Joinery.Problem(s));
+        var boxes = Joinery.Boxes(s);
+        var glass = Assert.Single(boxes, b => b.Role == "glass");
+        // The whole opening: no gap round it, none under it.
+        Assert.Equal(-0.45, glass.Min.X, 9);
+        Assert.Equal(0.45, glass.Max.X, 9);
+        Assert.Equal(0, glass.Min.Z, 9);
+        Assert.Equal(2.1, glass.Max.Z, 9);
+        // Its handles as its hardware says (a pull bar each face by default, none when none), and nothing else: no fittings.
+        Assert.Equal(2, boxes.Count(b => b.Role == "handle"));
+        Assert.Equal([glass], Joinery.Boxes(s with { Hardware = new JoineryHardware("none") }));
+        // A sliding leaf hangs from no track, a fixed pane stands in no channel.
+        var sliding = Joinery.Boxes(s with { Columns = [1, 1], Panels = [new(0, 0, "fixed"), new(1, 0, "door-sliding-left")], Hardware = new JoineryHardware("none") });
+        Assert.Equal(2, sliding.Count);
+        Assert.All(sliding, b => Assert.Equal("glass", b.Role));
+    }
+
     [Fact]
     public void What_frameless_glass_cannot_be_is_refused()
     {

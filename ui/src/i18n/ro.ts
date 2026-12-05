@@ -9272,6 +9272,10 @@ export const RO: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Sursa: ce schimbi la ea ajunge la fiecare copie care nu diferă de repetare.",
   "Changes to this copy alone are kept as overrides.": "Schimbările doar la această copie rămân ca abateri.",
   "Double-click an item does the same": "Dublu clic pe un element face la fel",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Pe bara de jos",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Stă pe bara de jos a peretelui cortină, care rămâne sub ea; nebifat, stă pe pardoseală și bara e tăiată sub ea",
+  "None (fittings not modelled)": "Fără (feroneria nemodelată)",
 };
 
 /** Phrases with a number or a name in them. */

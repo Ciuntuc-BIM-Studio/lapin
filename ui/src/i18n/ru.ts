@@ -15424,6 +15424,10 @@ export const RU: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Исходный элемент: то, что вы в нём меняете, доходит до каждой копии, которая не отличается от массива.",
   "Changes to this copy alone are kept as overrides.": "Изменения только этой копии сохраняются как отклонения.",
   "Double-click an item does the same": "Двойной щелчок по элементу делает то же самое",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "На нижнем профиле",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Она стоит на нижнем профиле витража, который остаётся под ней; без отметки она стоит на полу, а профиль под ней вырезается",
+  "None (fittings not modelled)": "Нет (фурнитура не моделируется)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

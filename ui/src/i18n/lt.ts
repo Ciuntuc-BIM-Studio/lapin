@@ -15414,6 +15414,10 @@ export const LT: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Šaltinis: tai, ką jame pakeičiate, pasiekia kiekvieną kopiją, kuri nesiskiria nuo masyvo.",
   "Changes to this copy alone are kept as overrides.": "Tik šios kopijos pakeitimai išlaikomi kaip nukrypimai.",
   "Double-click an item does the same": "Dukart spustelėjus elementą įvyksta tas pats",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Ant apatinio profilio",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Ji stovi ant fasado apatinio profilio, kuris lieka po ja; nepažymėjus, ji stovi ant grindų, o profilis po ja išpjaunamas",
+  "None (fittings not modelled)": "Jokio (furnitūra nemodeliuojama)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

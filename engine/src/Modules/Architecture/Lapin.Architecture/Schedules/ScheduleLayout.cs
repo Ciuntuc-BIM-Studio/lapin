@@ -117,7 +117,7 @@ public static class ScheduleLayout
 
     /// <summary>
     /// The Hanging row (topic #28): what holds a frameless glass door's leaves, in the schedule's words ("floor spring 100 kg
-    /// (EN 1–4), double action, pivot 55 mm, heel strap, hold-open 90°"); null for a framed type or a frameless window.
+    /// (EN 1–4), double action, pivot 55 mm, heel strap, hold-open 90°"); null for a framed type, a frameless window or one whose fittings are not modelled.
     /// </summary>
     public static string? HangingText(JoinerySpec spec, string? lang = null)
     {
@@ -126,6 +126,8 @@ public static class ScheduleLayout
         if (GarageDoors.Of(spec)) return GarageDoors.Describe(spec, lang);
         if (spec.Frameless is not { } f || !spec.IsDoor) return null;
         if (f.Fixing == "hinges") return W("glass hinges");
+        // Its fittings not modelled (decision 1184): nothing said of them.
+        if (f.Fixing == "none") return null;
         if (f.Fixing != "floor-spring") return W("pivots and patch fittings");
         var leaves = Joinery.Normalised(spec).Where(p => Frameless.OnSpring(spec, p)).ToList();
         var parts = new List<string> { Frameless.SpringOf(spec) is { } m ? ScheduleWords.Format("floor spring {0} kg ({1})", lang, m.MaxMass.ToString(CultureInfo.InvariantCulture), m.Strength) : W("floor spring") };

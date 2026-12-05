@@ -15,7 +15,8 @@ namespace Lapin.Architecture;
 /// in from the leaf's hinge edge, with a top pivot over it: <see cref="Spring"/> the model ("auto": the lightest that carries
 /// the leaf, <see cref="Frameless.Springs"/>), <see cref="Bottom"/> what clamps the leaf's bottom corner ("patch", a patch
 /// fitting, or "strap", a heel strap), <see cref="HoldOpen"/> the angle it holds open at (degrees; 0: none). Single or double
-/// action is the leaf's operation (swing-… or double-acting-…).
+/// action is the leaf's operation (swing-… or double-acting-…). "none" (decision 1184): the glass alone, its fittings not modelled, as a
+/// model that leaves them out has it (a Revit glass door received from Speckle): no patch fittings, hinges, channels, rollers or track.
 /// </summary>
 public sealed record JoineryFrameless(string Fixing = "pivot", double Glass = 0.012, double Gap = 0.004, double Floor = 0.008,
     string Spring = "auto", double Pivot = 0.055, string Bottom = "patch", double HoldOpen = 0);
@@ -30,7 +31,7 @@ public sealed record FloorSpringModel(string Id, double MaxMass, double MaxWidth
 /// <summary>The rules and the body of a frameless glass type (<see cref="JoinerySpec.Frameless"/>).</summary>
 public static class Frameless
 {
-    public static readonly string[] Fixings = ["pivot", "hinges", "floor-spring"];
+    public static readonly string[] Fixings = ["pivot", "hinges", "floor-spring", "none"];
 
     /// <summary>The floor springs offered, lightest first (indicative).</summary>
     public static readonly FloorSpringModel[] Springs =
@@ -201,6 +202,14 @@ public static class Frameless
             var y = Plane(s, p);
             var leaf = Joinery.IsDoorLeaf(p.Operation);
             o.Add(new JoineryBox("glass", new Vec3(r.X0, y - g / 2, r.Z0), new Vec3(r.X1, y + g / 2, r.Z1)) { Leaf = leaf });
+            // Its fittings not modelled (decision 1184): the glass, and the handles its hardware says.
+            if (f.Fixing == "none")
+            {
+                if (p.Operation == "fixed") continue;
+                foreach (var b in Joinery.HandleBoxes(s, r, p.Operation, y - g / 2, -1, true)) o.Add(b with { Leaf = true });
+                foreach (var b in Joinery.HandleBoxes(s, r, p.Operation, y + g / 2, +1, true)) o.Add(b with { Leaf = true });
+                continue;
+            }
             if (p.Operation == "fixed")
             {
                 // In a channel on the floor or sill and under the head, where the pane reaches them.
@@ -255,7 +264,7 @@ public static class Frameless
             foreach (var b in Joinery.HandleBoxes(s, r, p.Operation, y + g / 2, +1, true)) o.Add(b with { Leaf = true });
         }
         // The track across the head, in front of the panes.
-        if (Joinery.Normalised(s).Any(p => Slides(p.Operation)))
+        if (f.Fixing != "none" && Joinery.Normalised(s).Any(p => Slides(p.Operation)))
         {
             var ys = SlidingPlane(s);
             o.Add(new JoineryBox("hardware", new Vec3(inner.X0, ys - g / 2 - 0.02, s.Height - Rail), new Vec3(inner.X1, ys + g / 2 + 0.02, s.Height)));

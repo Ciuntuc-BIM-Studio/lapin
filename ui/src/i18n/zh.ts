@@ -9310,6 +9310,10 @@ export const ZH: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "源对象：对它的更改会传到每个与阵列无差异的副本。",
   "Changes to this copy alone are kept as overrides.": "仅对此副本的更改会作为覆盖保留。",
   "Double-click an item does the same": "双击某一项效果相同",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "立于底部横料上",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "门立于幕墙底部横料上，横料保留在门下；不勾选则门立于地面，门下的横料被截去",
+  "None (fittings not modelled)": "无（不建模五金件）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

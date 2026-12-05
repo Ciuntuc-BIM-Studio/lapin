@@ -134,6 +134,8 @@ public class FloorSpringTests : IDisposable
         Assert.Equal("floor spring 60 kg (EN 1–3), double action, pivot 55 mm, heel strap, hold-open 90°", ScheduleLayout.HangingText(s));
         Assert.Equal("pivots and patch fittings", ScheduleLayout.HangingText(Door("swing-left", fl: new JoineryFrameless())));
         Assert.Null(ScheduleLayout.HangingText(JoinerySpec.DefaultDoor()));
+        // Fittings not modelled (decision 1184): nothing said.
+        Assert.Null(ScheduleLayout.HangingText(Door("swing-left", fl: new JoineryFrameless("none"))));
         Assert.Equal("DOUBLE_SWING_LEFT", JoineryIfc.Of(s).Operation);
         Assert.Equal("SINGLE_SWING_RIGHT", JoineryIfc.Of(Door("swing-right")).Operation);
 

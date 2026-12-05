@@ -114,7 +114,10 @@ public static class SpeckleComposites
             var bodies = refs.Select(r => (E: r, Mesh: BodyIntents.Merged(RecognitionFidelity.Meshes(StoredBodies.Geometry(r, m, services))))).ToList();
             var (intent, why) = g.IfcClass switch
             {
-                CurtainClass => BodyIntents.CurtainWall([.. bodies.Select(b => new CurtainPart(KindOf(b.E), b.Mesh.V, b.E.Str(MeshRecognition.TypeNameKey) ?? b.E.Name))]),
+                // A door in a cell by its pieces (its glass, its handles; decision 1184), under its own id and name.
+                CurtainClass => BodyIntents.CurtainWall([.. bodies.Select(b => KindOf(b.E) == "door"
+                    ? new CurtainPart("door", b.Mesh.V, b.E.Str(MeshRecognition.TypeNameKey) ?? b.E.Name, Id: b.E.Id, Name: b.E.Name, Pieces: [.. BodyIntents.Pieces(b.Mesh).Select(x => (IReadOnlyList<Vec3>)x.V)])
+                    : new CurtainPart(KindOf(b.E), b.Mesh.V, b.E.Str(MeshRecognition.TypeNameKey) ?? b.E.Name))]),
                 "IfcRailing" => BodyIntents.Railing([.. bodies.Select(b => b.Mesh)]),
                 IfcClass.Stair => refs.Count > 1 ? (null, "a stair of several parts (runs and landings: a later stage)") : BodyIntents.Stair(bodies[0].Mesh),
                 // Its layers bottom up, as Revit's type lists them top down (decision 1097): a flat roof is a deck under its covering.
@@ -160,9 +163,26 @@ public static class SpeckleComposites
                 Stamp(refs, skip);
                 continue;
             }
-            // The gate: by its parts, against the bodies received.
-            var file = bodies.Select(b => b.Mesh).ToList();
+            // The gate: by its parts, against the bodies received. A curtain wall's doors (decision 1184) each by theirs, as a door's are, and
+            // their shape; the wall without them.
+            var doorRefs = g.IfcClass == CurtainClass ? bodies.Where(b => KindOf(b.E) == "door").ToList() : [];
+            var file = bodies.Where(b => !doorRefs.Contains(b)).Select(b => b.Mesh).ToList();
             var built = RecognitionFidelity.NativeGeometry(native, m, services);
+            var doorChecks = new List<FidelityCheck>();
+            var intentDoors = (intent["doors"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+            foreach (var (dref, dmesh) in doorRefs)
+            {
+                var said = intentDoors.FirstOrDefault(d => (string?)d["id"] == dref.Id);
+                var roles = (said?["roles"] as JsonArray)?.Select(x => (string?)x ?? "").ToList();
+                var pieces = BodyIntents.Pieces(dmesh).ToList();
+                if (m.Get(dref.Id) is not { Class: IfcClass.Door } nd || roles == null || roles.Count != pieces.Count)
+                {
+                    doorChecks.Add(new FidelityCheck(dref.Id, IfcClass.Door, IfcClass.Door, dref.Name, true, false, null, null, null, null, "its door was not made from its parts", "a curtain wall door not made", "triangles"));
+                    continue;
+                }
+                doorChecks.Add(RecognitionFidelity.CheckParts(dref.Id, IfcClass.Door, nd.Class, nd.Name, [.. pieces.Select((x, k) => (roles[k], x))],
+                    RecognitionFidelity.NativeGeometry(nd, m, services), gate, source: "triangles", shape: services.Get<ISolidBooleans>()));
+            }
             FidelityCheck check;
             if (g.IfcClass == CurtainClass && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
                 check = RecognitionFidelity.CheckCurtain(made, g.IfcClass, native.Class, g.Name, file, built, (ce - cs).Normalized(), gate, source: "triangles");
@@ -172,8 +192,12 @@ public static class SpeckleComposites
                 check = RecognitionFidelity.CheckRailing(made, g.IfcClass, native.Class, g.Name, [.. file.SelectMany(BodyIntents.Pieces)], built, (r1 - r0).Normalized(), gate, source: "triangles");
             else
                 check = RecognitionFidelity.Check(made, g.IfcClass, native.Class, g.Name, file, RecognitionFidelity.Meshes(built), gate, source: "triangles", shape: services.Get<ISolidBooleans>());
+            // A door that fails takes its curtain wall back with it (the wall and its doors are one element as Revit sends them).
+            if (doorChecks.FirstOrDefault(c => c.Measured && !c.Pass) is { } badDoor && check.Pass)
+                check = check with { Pass = false, Reason = $"its door {badDoor.Name}: {badDoor.Reason}", Cause = badDoor.Cause };
             if (gate.Enforcing && check.Measured && !check.Pass)
             {
+                foreach (var d in m.RelatedOf(made, IfcClass.RelAggregates).Where(x => x.Class == IfcClass.Door).ToList()) edit.Remove(d.Id);
                 edit.Remove(made);
                 ForeignMesh.RemoveSketches(edit, made);
                 Restore();
@@ -183,9 +207,11 @@ public static class SpeckleComposites
                 Keep(reason);
                 Stamp(refs, reason);
                 checks.Add(check with { Reverted = true });
+                checks.AddRange(doorChecks.Select(c => c with { Reverted = true }));
                 continue;
             }
             checks.Add(check);
+            checks.AddRange(doorChecks);
             // Native: its host's provenance, the objects it stands for, its properties; in its group as they were.
             var attrs = native.CloneAttrs();
             var meta = mainMeta;
@@ -193,7 +219,7 @@ public static class SpeckleComposites
             meta["objectId"] = g.HostObjectId;
             if (!g.HostIsObject) { meta["type"] = "host"; meta.Remove("host"); }
             meta["recognition"] = "native";
-            meta[SpeckleReceive.MembersKey] = new JsonArray([.. refs.Where(r => r.Id != g.Main.Id || !g.HostIsObject).Select(r => (JsonNode)new JsonObject
+            meta[SpeckleReceive.MembersKey] = new JsonArray([.. refs.Where(r => (r.Id != g.Main.Id || !g.HostIsObject) && !doorRefs.Any(d => d.E.Id == r.Id)).Select(r => (JsonNode)new JsonObject
             {
                 ["applicationId"] = Str(Meta(r)?["applicationId"]), ["objectId"] = Str(Meta(r)?["objectId"]),
             })]);
@@ -204,6 +230,23 @@ public static class SpeckleComposites
             if (group != null && m.Get(group) != null) edit.RelateAll(Groups.Rel, group, [made]);
             recognized++;
             byClass[native.Class] = byClass.GetValueOrDefault(native.Class) + 1;
+            // Its doors (decision 1184): each its own element under its reference's id, with its provenance (the wall it is a part of: a
+            // later receive leaves it with its wall, or takes it with it), its properties and source.
+            foreach (var (dref, _) in doorRefs)
+            {
+                if (m.Get(dref.Id) is not { Class: IfcClass.Door } nd || Meta(dref) is not { } dm) continue;
+                var da = nd.CloneAttrs();
+                var dmeta = (JsonObject)dm.DeepClone();
+                dmeta["recognition"] = "native";
+                dmeta.Remove("why");
+                dmeta[SpeckleReceive.PartOfKey] = made;
+                da[SpeckleReceive.Key] = dmeta;
+                if (dref.Attrs["properties"] is { } dp) da["properties"] = dp.DeepClone();
+                if (dref.Attrs["source"] is { } dsrc) da["source"] = dsrc.DeepClone();
+                edit.Replace(nd.With(attrs: da));
+                recognized++;
+                byClass[IfcClass.Door] = byClass.GetValueOrDefault(IfcClass.Door) + 1;
+            }
             foreach (var r in refs) members.Add(r.Id);
         }
         foreach (var r in recognizers) r.Finish(edit, ctx);

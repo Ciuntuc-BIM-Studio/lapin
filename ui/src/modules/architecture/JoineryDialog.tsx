@@ -115,7 +115,7 @@ interface Spec {
   representations?: Representations | null;
 }
 /** How a frameless leaf is held (pivots with patch fittings, or glass hinges), the glass's thickness, the gaps round it and under a leaf. */
-interface Frameless { fixing: 'pivot' | 'hinges' | 'floor-spring'; glass: number; gap: number; floor: number;
+interface Frameless { fixing: 'pivot' | 'hinges' | 'floor-spring' | 'none'; glass: number; gap: number; floor: number;
   /** On a floor spring (topic #28): the model ("auto" or an id of the catalog's floorSprings), the pivot's offset from the leaf's edge, the bottom fitting, the hold-open angle (degrees, 0 none). */
   spring?: string; pivot?: number; bottom?: 'patch' | 'strap'; holdOpen?: number }
 /** A floor spring the engine offers (indicative): the heaviest and widest leaf it carries, its closing force (EN 1154). */
@@ -566,7 +566,7 @@ function FramelessFields({ spec, springs, onChange }: { spec: Spec; springs?: Fl
       {fl && <>
         {door && <label className="field-line"><span className="eyebrow">Fixing</span>
           <select data-field="frameless-fixing" value={fl.fixing} onChange={(e) => setFl({ fixing: e.target.value as Frameless['fixing'] })}>
-            <option value="pivot">Pivots and patch fittings</option><option value="hinges">Glass hinges</option><option value="floor-spring">Floor spring (floor hinge)</option>
+            <option value="pivot">Pivots and patch fittings</option><option value="hinges">Glass hinges</option><option value="floor-spring">Floor spring (floor hinge)</option><option value="none">None (fittings not modelled)</option>
           </select></label>}
         {door && fl.fixing === 'floor-spring' && <FloorSpringFields spec={spec} fl={fl} springs={springs} onChange={onChange} setFl={setFl} />}
         <Mm label="Glass thickness" value={fl.glass} onChange={(v) => setFl({ glass: v })} />

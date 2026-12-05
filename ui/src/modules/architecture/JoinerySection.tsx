@@ -78,6 +78,10 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           <dt>Cell</dt><dd className="num" data-no-i18n>{String(node.props.cell ?? '—')}</dd>
           {node.editable && <>
             <dt>Fill the cell</dt><dd><input type="checkbox" data-field="curtain-door-fit" checked={fit} title="Its width and height are the cell's, and follow it when the grid changes" onChange={(e) => setCurtain({ fit: e.target.checked })} /></dd>
+            {/* Decision 1184: in the bottom row, on the bottom member (Revit's way) or on the floor with the member cut away. */}
+            {String(node.props.cell ?? '').endsWith(':0') && <>
+              <dt>On the bottom member</dt><dd><input type="checkbox" data-field="curtain-door-on-sill" checked={node.props.onSill === true} title="It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it" onChange={(e) => setCurtain({ onSill: e.target.checked })} /></dd>
+            </>}
             {!fit && <>
               <dt>In the cell</dt><dd>
                 <select data-field="curtain-door-align" value={String(node.props.align ?? 'center')} onChange={(e) => setCurtain({ align: e.target.value })}>

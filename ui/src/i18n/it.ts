@@ -9279,6 +9279,10 @@ export const IT: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "La sorgente: ciò che cambi su di essa raggiunge ogni copia che non differisce dalla serie.",
   "Changes to this copy alone are kept as overrides.": "Le modifiche solo a questa copia restano come eccezioni.",
   "Double-click an item does the same": "Un doppio clic su un elemento fa lo stesso",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "Sul traverso inferiore",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Poggia sul traverso inferiore della facciata continua, che resta sotto; non spuntato, poggia sul pavimento e il traverso viene tagliato sotto",
+  "None (fittings not modelled)": "Nessuno (accessori non modellati)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

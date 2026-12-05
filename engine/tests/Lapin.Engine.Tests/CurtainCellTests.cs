@@ -155,6 +155,50 @@ public class CurtainCellTests : IDisposable
         Assert.ThrowsAny<Exception>(() => Door(f, id, "panel:2:1"));
     }
 
+    /// <summary>
+    /// Decision 1184: a door on its sill (Revit's way) stands on the bottom member, which stays under it; and in a wall whose panels run
+    /// into their members (decision 979's engage) a door fills its cell between the members' faces, not the panel's larger size.
+    /// </summary>
+    [Fact]
+    public void A_door_on_its_sill_keeps_the_bottom_member_and_fills_its_cell_between_the_members_faces()
+    {
+        var f = new Fixture();
+        var id = Curtain(f, DoorHigh(f));
+        var door = Door(f, id, "panel:1:0", new JsonObject { ["onSill"] = true });
+        Assert.True(f.Model.Get(door)!.Bool("onSill"));
+        Assert.Contains("transom:1:0", Keys(f, id));
+        var (a, b) = f.Bounds(door);
+        Assert.Equal(0.05, a.Z, 6);
+        Assert.Equal(2.575, b.Z, 6);
+        Assert.Equal(2.525, Openings.SpecOf(f.Model, door)!.Height, 6);
+        // Back on the floor: the member under it cut away, as before.
+        f.Run("architecture.updateCurtainDoor", new JsonObject { ["id"] = door, ["onSill"] = false });
+        Assert.Null(f.Model.Get(door)!.Attrs["onSill"]);
+        Assert.DoesNotContain("transom:1:0", Keys(f, id));
+        Assert.Equal(0, f.Bounds(door).Min.Z, 6);
+
+        // Panels running 20 mm into their mullions and transoms: the door between the members' faces, no transom over it.
+        var engaged = (string)f.Run("architecture.createCurtainWallType", new JsonObject
+        {
+            ["name"] = "Engaged",
+            ["spec"] = new JsonObject
+            {
+                ["u"] = JsonNode.Parse("""{"mode":"max","spacing":1.5}"""), ["v"] = JsonNode.Parse("""{"mode":"offsets","offsets":[2.6]}"""),
+                ["mullion"] = JsonNode.Parse("""{"width":0.05,"depth":0.1,"engage":0.02}"""), ["transom"] = JsonNode.Parse("""{"width":0.05,"depth":0.1,"engage":0.02}"""),
+            },
+        })!["id"]!;
+        var cw = (string)f.Run("architecture.addCurtainWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 5, ["x2"] = 6, ["y2"] = 5, ["height"] = 3, ["typeId"] = engaged })!["id"]!;
+        var (pa, pb) = Part(f, cw, "panel:2:0");
+        Assert.Equal(3.025 - 0.02, pa.X, 6);
+        var inEngaged = Door(f, cw, "panel:1:0", new JsonObject { ["onSill"] = true });
+        var (da, db) = f.Bounds(inEngaged);
+        Assert.Equal(1.525, da.X, 6);
+        Assert.Equal(2.975, db.X, 6);
+        Assert.Equal(0.05, da.Z, 6);
+        Assert.Equal(2.575, db.Z, 6);
+        Assert.DoesNotContain(Keys(f, cw), k => k.EndsWith(":head"));
+    }
+
     [Fact]
     public void A_door_smaller_than_its_cell_has_glazing_and_framing_round_it()
     {

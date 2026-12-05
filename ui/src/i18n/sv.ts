@@ -15446,6 +15446,10 @@ export const SV: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Källan: det du ändrar på den når varje kopia som inte skiljer sig från mönstret.",
   "Changes to this copy alone are kept as overrides.": "Ändringar av bara denna kopia behålls som avvikelser.",
   "Double-click an item does the same": "Ett dubbelklick på ett objekt gör detsamma",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "På den nedre profilen",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Den står på glasfasadens nedre profil, som ligger kvar under den; utan bock står den på golvet och profilen kapas under den",
+  "None (fittings not modelled)": "Ingen (beslag ej modellerade)",
 };
 
 /** Phrases with a number or a name in them. */

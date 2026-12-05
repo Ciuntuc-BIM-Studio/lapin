@@ -15424,6 +15424,10 @@ export const UK: Record<string, string> = {
   "The source: what you change on it reaches every copy that does not differ from the array.": "Вихідний елемент: те, що ви в ньому змінюєте, доходить до кожної копії, яка не відрізняється від масиву.",
   "Changes to this copy alone are kept as overrides.": "Зміни лише цієї копії зберігаються як відхилення.",
   "Double-click an item does the same": "Подвійне клацання по елементу робить те саме",
+  // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
+  "On the bottom member": "На нижньому профілі",
+  "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Вона стоїть на нижньому профілі вітража, який залишається під нею; без позначки вона стоїть на підлозі, а профіль під нею вирізається",
+  "None (fittings not modelled)": "Немає (фурнітура не моделюється)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
