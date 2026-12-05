@@ -14,6 +14,16 @@ namespace Lapin.Platform;
 /// geometry producer that asks gets the reads of the first one that solved
 /// it, so it is rebuilt when a wall moves just the same.
 /// </summary>
+/// <summary>
+/// A module's own outline in plan for its elements that bound rooms (a curtain wall: a band as deep as its members), in place of
+/// its envelope's section; null: the envelope's (forum topic 380, decision 1165).
+/// </summary>
+public interface IRoomBoundary
+{
+    bool Covers(string ifcClass);
+    IReadOnlyList<Vec2>? Footprint(Entity element, IModelView model);
+}
+
 public static class RoomBounds
 {
     /// <summary>The classes whose elements bound rooms.</summary>
@@ -34,6 +44,8 @@ public static class RoomBounds
         var cutters = services.Get<ICutters>();
         var paths = services.Get<IPathElements>();
         var areas = new List<IReadOnlyList<IReadOnlyList<Vec2>>>();
+        var own = services.All<IRoomBoundary>();
+        var booleans = services.Get<ISolidBooleans>();
         if (cutters != null)
             foreach (var cls in Bounding)
                 foreach (var e in m.OfClass(cls))
@@ -42,9 +54,17 @@ public static class RoomBounds
                     try { env = cutters.EnvelopeOf(e, m); }
                     catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
                     if (env == null || Measure.Bounds(env) is not { } b || b.Min.Z >= z || b.Max.Z <= z) continue;
+                    // What its module says bounds rooms (a curtain wall: as deep as its members, forum topic 380), not its cutter's band.
+                    if (own.FirstOrDefault(o => o.Covers(e.Class))?.Footprint(e, m) is { Count: >= 3 } outline) { areas.Add([outline]); continue; }
                     // A straight wall's footprint as its joins cut it: the envelope ends square at the axis, so at a corner
                     // the two left out the corner's outer square, and a room on that side (its corner over 180°) ran into it.
-                    if (paths != null && JoinedFootprint(e, m, paths) is { } joined) { areas.Add([joined]); continue; }
+                    if (paths != null && JoinedFootprint(e, m, paths) is { } joined)
+                    {
+                        // Less what a curtain wall set in it takes away (forum topic 380, decision 1165): the room reaches the curtain wall.
+                        if (booleans != null && CutByCurtains(e, m, cutters, booleans, joined, z, b, frame) is { } cut) { if (cut.Count > 0) areas.Add(cut); continue; }
+                        areas.Add([joined]);
+                        continue;
+                    }
                     var loops = HiddenLines.Section(env, frame);
                     if (loops.Count > 0) areas.Add(loops.Select(l => (IReadOnlyList<Vec2>)l).ToList());
                 }
@@ -52,6 +72,25 @@ public static class RoomBounds
         areas.AddRange(RoomDividers.Areas(m, storey.Id));
         return FreeSpace.Of(areas);
     }
+
+    /// <summary>
+    /// A wall's joined footprint less the curtain walls that cut it, at the rooms' plane; null when none cuts it (or the cut
+    /// fails: the footprint whole, as before).
+    /// </summary>
+    static List<IReadOnlyList<Vec2>>? CutByCurtains(Entity wall, IModelView m, ICutters cutters, ISolidBooleans booleans, IReadOnlyList<Vec2> joined, double z, (Vec3 Min, Vec3 Max) bounds, ViewFrame frame)
+    {
+        var curtains = cutters.ForEach(wall, m, bounds).Where(x => x.By?.Class == CurtainClass).Select(x => x.Solid).ToList();
+        if (curtains.Count == 0) return null;
+        try
+        {
+            if (Prism.ExtrudeFootprint(joined, z - 0.05, 0.1, "room-bound") is not { } slice) return null;
+            var left = booleans.Difference(slice, curtains, "room-bound");
+            return left == null ? [] : [.. HiddenLines.Section(left, frame).Select(l => (IReadOnlyList<Vec2>)l)];
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException) { return null; }
+    }
+
+    const string CurtainClass = "IfcCurtainWall";
 
     /// <summary>
     /// A straight path element's outline in plan with its ends where its joins put them (a mitre, a butt corner, a T),

@@ -266,6 +266,8 @@ public static class CurtainWalls
         r.Quantities(Class, (e, g, m) => Quantities(e, g, m));
         // Over a wall (50): a curtain wall drawn in one cuts its way through it.
         r.Cutter(Class, 52, Envelope);
+        // What it bounds rooms with: as deep as its members (forum topic 380, decision 1165).
+        r.Service<IRoomBoundary>(new RoomBoundary());
         r.Catalog("curtainWallDefault", CurtainSpec.Default.ToJson());
         // Panel types and doors in chosen cells (report #133).
         CurtainCells.Register(r);
@@ -1025,7 +1027,81 @@ public static class CurtainWalls
         var c = PathCurve.Of(w);
         if (c.Chord < 0.1) return null;
         const double half = 0.35;
-        return Prism.ExtrudeFootprint(c.Band(_ => 0, _ => c.Length, -half, half), Base(m, w), w.Num("height", Walls.DefaultHeight), "curtain");
+        // A curved one set in a wall (both its ends in the wall: forum topic 380, decision 1165): the wall between its ends goes
+        // too, as it does under a straight one; its band and the segment between the arc and its chord, past the chord by the band.
+        var footprint = c.IsArc && InWall(m, w, c) ? Segment(c, half) : c.Band(_ => 0, _ => c.Length, -half, half);
+        return Prism.ExtrudeFootprint(footprint, Base(m, w), w.Num("height", Walls.DefaultHeight), "curtain");
+    }
+
+    /// <summary>An arc's band <paramref name="half"/> out on its bulging side, closed by its chord moved <paramref name="half"/> the other way, its ends square to the arc.</summary>
+    internal static List<Vec2> Segment(PathCurve c, double half)
+    {
+        var bulge = c.PointAt(c.Length / 2) - (c.Start + c.End) * 0.5;
+        var dir = bulge.Length > 1e-9 ? bulge.Normalized() : c.TangentAt(c.Length / 2).Perp;
+        var outward = Vec2.Dot(dir, c.TangentAt(c.Length / 2).Perp) > 0 ? half : -half;
+        // Its ends square to the arc, as its own body ends, so what is left of the wall meets the curtain wall's end.
+        var o = c.Line(0, c.Length, outward);
+        o.Add(c.End);
+        o.Add(c.End - dir * half);
+        o.Add(c.Start - dir * half);
+        o.Add(c.Start);
+        return [.. Polygon2.EnsureCcw(o)];
+    }
+
+    /// <summary>Whether both ends of a curtain wall lie in one straight wall of its storey (within a centimetre of its faces).</summary>
+    static bool InWall(IModelView m, Entity w, PathCurve c)
+    {
+        var storey = Spatial.StoreyOf(m, w.Id)?.Id;
+        foreach (var wall in m.OfClass(IfcClass.Wall))
+        {
+            if (PathCurve.Of(wall).IsArc || Spatial.StoreyOf(m, wall.Id)?.Id != storey || Walls.Frame(wall, m) is not { } f) continue;
+            var along = f.End - f.Start;
+            var length = along.Length;
+            if (length < 1e-9) continue;
+            var dir = along * (1 / length);
+            bool Inside(Vec2 p)
+            {
+                var (x, y) = (Vec2.Dot(p - f.Start, dir), Vec2.Dot(p - f.Start, dir.Perp));
+                return x >= -0.01 && x <= length + 0.01 && y >= f.YMin - 0.01 && y <= f.YMax + 0.01;
+            }
+            if (Inside(c.Start) && Inside(c.End)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// What a curtain wall bounds rooms with (forum topic 380, decision 1165): a band along it as deep as its members and panels
+    /// stand across its axis, a few millimetres past its ends so it closes on the walls it stands between; not its cutter's band,
+    /// 70 cm deep whatever its members, which stepped into a room along its whole width.
+    /// </summary>
+    sealed class RoomBoundary : IRoomBoundary
+    {
+        public bool Covers(string ifcClass) => ifcClass == Class;
+        public IReadOnlyList<Vec2>? Footprint(Entity element, IModelView model) => RoomFootprint(element, model);
+    }
+
+    public static List<Vec2>? RoomFootprint(Entity w, IModelView m)
+    {
+        var c = PathCurve.Of(w);
+        if (c.Chord < 0.1) return null;
+        var (_, _, layout) = LayoutOf(m, w);
+        double y0 = double.MaxValue, y1 = double.MinValue;
+        foreach (var p in layout.Pieces)
+            foreach (var q in Footprint(c, layout, p))
+            {
+                var s = c.Project(q);
+                var y = Vec2.Dot(q - c.PointAt(s), c.TangentAt(s).Perp);
+                (y0, y1) = (Math.Min(y0, y), Math.Max(y1, y));
+            }
+        if (!(y1 > y0)) return null;
+        const double past = 0.005;
+        var left = c.Line(0, c.Length, y1);
+        var right = c.Line(0, c.Length, y0);
+        var (t0, t1) = (c.TangentAt(0), c.TangentAt(c.Length));
+        left[0] -= t0 * past; right[0] -= t0 * past;
+        left[^1] += t1 * past; right[^1] += t1 * past;
+        right.Reverse();
+        return [.. Polygon2.EnsureCcw([.. left, .. right])];
     }
 
     public static IEnumerable<QuantitySet> Quantities(Entity w, ElementGeometry? g, IModelView m)
