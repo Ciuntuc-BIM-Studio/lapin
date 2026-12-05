@@ -303,7 +303,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
 
         // A platform's or a parcel's corner rounded (a fillet tangent to its two straight edges) or cut straight across, or an edge
         // bent into an arc or made straight (decision 589, as a floor's): {id (the platform, or the terrain for its parcel), index
-        // (the corner; the edge from it), radius | distance | rise}.
+        // (the corner; the edge from it), radius | distance | rise, outline?: "boundary" (a terrain's own outline, not its parcel;
+        // forum topic 230, decision 1169; a terrain with a boundary and no parcel takes its boundary without it)}.
         r.Command("roundCorner", "Fillet corner", (ctx, a) =>
         {
             var (e, key, arcsKey, corners, rises) = OutlineOf(ctx, a);
@@ -363,14 +364,26 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
     {
         var e = ctx.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("The element is not in the project.");
         var (key, arcsKey) = (e.Class == IfcClass.EarthworksCut && !Ditches.Is(e)) || Hardscapes.Is(e) ? ("contour", ArcOutline.Key)
-            : Terrains.IsTerrain(e) ? ("parcel", Terrains.ParcelArcs)
-            : throw new CommandException("Only a platform, a hardscape or a terrain's parcel has its outline's edges bent and its corners rounded here.");
+            : Terrains.IsTerrain(e) ? (BoundaryAsked(e, a) ? (Terrains.BoundaryKey, Terrains.BoundaryArcs) : ("parcel", Terrains.ParcelArcs))
+            : throw new CommandException("Only a platform, a hardscape, a terrain's outline or its parcel has its outline's edges bent and its corners rounded here.");
         var corners = ArcOutline.CornersOf(e, key);
-        if (corners.Count < 3) throw new CommandException(key == "parcel" ? "The terrain has no parcel." : "The platform has no outline.");
+        if (corners.Count < 3) throw new CommandException(key == "parcel" ? "The terrain has no parcel." : key == Terrains.BoundaryKey ? "The terrain has no outline of its own: draw its boundary first." : "The platform has no outline.");
         // One of a platform's own holes (audit S4): {hole: its index}.
         if (key == "contour" && !Hardscapes.Is(e) && OutlineHoles.Index(a, e) is { } k) { var h = OutlineHoles.Of(e)[k]; return (e, "hole:" + k, arcsKey, [.. h.Corners], h.Rises); }
         return (e, key, arcsKey, corners, ArcOutline.RisesOf(e, key, arcsKey));
     }
+
+    /// <summary>
+    /// Whether a terrain's own outline (its boundary) is the one asked, not its parcel (forum topic 230, decision 1169): named
+    /// (<c>outline: "boundary"</c>), or a terrain that has a boundary and no parcel. <c>outline: "parcel"</c> asks the parcel.
+    /// </summary>
+    static bool BoundaryAsked(Entity terrain, JsonObject a) => (string?)a["outline"] switch
+    {
+        "boundary" => true,
+        "parcel" => false,
+        null => ArcOutline.CornersOf(terrain, "parcel").Count < 3 && ArcOutline.CornersOf(terrain, Terrains.BoundaryKey).Count >= 3,
+        _ => throw new CommandException("Which outline? \"boundary\" (the terrain's own) or \"parcel\"."),
+    };
 
     static int CornerIndex(JsonObject a, int n) =>
         Json.Number(a["index"]) is { } ix && ix >= 0 && ix < n && ix == Math.Floor(ix) ? (int)ix : throw new CommandException($"Which corner? The outline has {n}, from 0.");
@@ -378,10 +391,13 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
     static void ReplaceOutline(ICommandContext ctx, Entity e, string key, string arcsKey, IReadOnlyList<Vec2> corners, IReadOnlyList<double>? rises)
     {
         if (key.StartsWith("hole:", StringComparison.Ordinal)) { ctx.Replace(e.With(attrs: OutlineHoles.Replaced(e, int.Parse(key[5..], System.Globalization.CultureInfo.InvariantCulture), corners, rises))); return; }
-        var (c, r) = ArcOutline.Check(corners, rises, key == "parcel" ? "A parcel" : "A platform", simple: true);
+        var (c, r) = ArcOutline.Check(corners, rises, key == "parcel" ? "A parcel" : key == Terrains.BoundaryKey ? "A terrain boundary" : "A platform", simple: true);
         var attrs = e.CloneAttrs();
         attrs[key] = Terrains.ContourJson(c);
         ArcOutline.Write(attrs, r, arcsKey);
+        // A terrain whose outline is its own points keeps it so, as a boundary drawn again does: the fillet's or the chamfer's new
+        // corners become points at the ground's height there, the corner cut away takes its point with it (TerrainOutlines.cs).
+        if (key == Terrains.BoundaryKey) TerrainOutlines.Follow(attrs, e, prune: true);
         if (key == "contour" && !Hardscapes.Is(e)) OutlineHoles.Apply(attrs, new JsonObject());
         // A hardscape's corners' own heights follow the corners that stayed (a fillet adds two, a chamfer one: none of their own).
         if (Hardscapes.Is(e) && attrs["cornerZ"] is JsonArray) attrs.Remove("cornerZ");

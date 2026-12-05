@@ -14,9 +14,21 @@ export interface Highlight {
   /** #rrggbb, or null: the theme's accent. */
   preselectColour: string | null;
   selectColour: string | null;
+  /**
+   * The outline being edited (forum topic 230, decision 1173: the one whose corner or side the cursor is on, is dragged or has
+   * its edge palette open), drawn over it in this colour and weight (px); null: the default ones.
+   */
+  editColour: string | null;
+  editWidth: number | null;
 }
 
-export const DEFAULT_HIGHLIGHT: Highlight = { preselect: true, preselectColour: null, selectColour: null };
+export const DEFAULT_HIGHLIGHT: Highlight = { preselect: true, preselectColour: null, selectColour: null, editColour: null, editWidth: null };
+
+/** The outline being edited, by default: a magenta no theme uses, a little heavier than a reference line. */
+export const EDIT_COLOUR = '#e0218a';
+export const EDIT_WIDTH = 2.5;
+/** The weights the preference offers (px). */
+export const EDIT_WIDTHS = [1.5, 2, 2.5, 3, 4, 5, 6];
 
 /** What 3D has always drawn the selection and the element under the cursor in (the paper theme's accent). */
 export const ACCENT_3D = '#b5532d';
@@ -28,7 +40,8 @@ const colour = (v: unknown): string | null => (typeof v === 'string' && HEX.test
 /** What was kept, anything unreadable at its default. */
 export function readHighlight(stored: unknown): Highlight {
   const o = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof Highlight, unknown>>;
-  return { preselect: o.preselect !== false, preselectColour: colour(o.preselectColour), selectColour: colour(o.selectColour) };
+  const w = typeof o.editWidth === 'number' && Number.isFinite(o.editWidth) ? Math.min(8, Math.max(0.5, o.editWidth)) : null;
+  return { preselect: o.preselect !== false, preselectColour: colour(o.preselectColour), selectColour: colour(o.selectColour), editColour: colour(o.editColour), editWidth: w };
 }
 
 function read(): Highlight {
@@ -42,10 +55,12 @@ export function highlightVars(h: Highlight): Record<string, string> {
   const v: Record<string, string> = {};
   if (h.selectColour) { v['--hl-select'] = h.selectColour; v['--hl-select-wash'] = `color-mix(in srgb, ${h.selectColour} 18%, transparent)`; }
   if (h.preselectColour) v['--hl-pre'] = h.preselectColour;
+  if (h.editColour) v['--hl-edit'] = h.editColour;
+  if (h.editWidth != null) v['--hl-edit-width'] = `${h.editWidth}px`;
   return v;
 }
 
-const VARS = ['--hl-select', '--hl-select-wash', '--hl-pre'];
+const VARS = ['--hl-select', '--hl-select-wash', '--hl-pre', '--hl-edit', '--hl-edit-width'];
 
 /** Puts the settings on the page: the variables, and a class that turns the preselection's CSS off. */
 export function applyHighlight(h: Highlight = useHighlight.getState()): void {

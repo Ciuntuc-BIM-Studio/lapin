@@ -21,7 +21,8 @@ import { arcsOf, fromPairs } from '../../viewport/contour';
 import { formatLength, lengthText, levelUnit, parseLength, parseLevel } from '../../engine/unitsStore';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { Mm } from './SiteSections';
-import { HARDSCAPE, HARDSCAPE_TYPE, KERB, KERB_SHAPES, TOP_MODES, cornersOf, gradeText, hardscapeAt, kerbDrops, kerbEdges, parseGrade, raisedCorners, topGrips, withEdge, type TopMode } from './hardscape';
+import { HARDSCAPE, HARDSCAPE_TYPE, KERB, KERB_SHAPES, TOP_MODES, cornersOf, gradeText, hardscapeAt, kerbDrops, kerbEdges, kerbSwitchArgs, parseGrade, raisedCorners, topGrips, withEdge, type TopMode } from './hardscape';
+import { t } from '../../i18n';
 
 interface Preset { key: string; name: string; pavement: string; layers: { material: string; thickness: number }[] }
 
@@ -109,10 +110,36 @@ export const hardscapeSlope: ToolDef = {
   },
 };
 
-/** The plan grips of its outline (its corners, edges, arcs), in a plan only: in 3D they would stand on the storey's level, not on its top. */
+/**
+ * The plan grips of its outline (its corners, edges, arcs), in a plan only: in 3D they would stand on the storey's level, not on
+ * its top. Forum topic 230: each corner writes its number beside it (as Properties numbers them) and has its elevation in the
+ * edge palette a click opens, typed there (decision 1171); each edge has its kerb switched on or off in the palette, and one
+ * that has a kerb says so beside its middle (decision 1170).
+ */
 export function hardscapeGrips(n: NodeDto, view?: GripView): Grip[] {
   if (!view?.view) return [];
-  return curvedOutlineGrips(n.id, fromPairs(n.props.contour), n.props.arcs, (pts, arcs) => ({ command: 'civil.updateHardscape', args: { id: n.id, points: toPairs(pts), arcs } }), 'civil');
+  const grips = curvedOutlineGrips(n.id, fromPairs(n.props.contour), n.props.arcs, (pts, arcs) => ({ command: 'civil.updateHardscape', args: { id: n.id, points: toPairs(pts), arcs } }), 'civil');
+  const count = cornersOf(n.props.contour).length;
+  const topZ = Array.isArray(n.props.topZ) ? (n.props.topZ as number[]) : [];
+  const kerb = typeof n.props.kerbId === 'string' ? useSession.getState().nodes.get(n.props.kerbId) : undefined;
+  const edges = kerb ? kerbEdges(count, kerb.props.edges) : null;
+  return grips.map((g) => {
+    const v = /^v(\d+)$/.exec(g.key), e = /^e(\d+)$/.exec(g.key);
+    if (v) {
+      const i = Number(v[1]);
+      const z = topZ[i];
+      return { ...g, badge: String(i + 1), ...(typeof z === 'number' && topZ.length === count ? { elevation: { z, set: (to: number) => ({ command: 'civil.updateHardscape', args: { id: n.id, cornerZ: raisedCorners(n, i, to - z) } }) } } : {}) };
+    }
+    if (e && n.editable !== false) {
+      const i = Number(e[1]);
+      const on = !!edges?.[i];
+      return {
+        ...g, ...(on ? { badge: t('kerb') } : {}),
+        edgeSwitch: { label: 'Kerb on this edge', title: on ? 'Kerb on this edge: on; click to take it off' : 'Kerb on this edge: off; click to put one', on, toggle: () => ({ command: 'civil.setHardscapeKerb', args: { id: n.id, ...kerbSwitchArgs(count, kerb ? kerb.props.edges ?? undefined : null, i) } }) },
+      };
+    }
+    return g;
+  });
 }
 
 export function hardscapeRefs(n: NodeDto, view?: GripView): RefLine[] {
@@ -124,6 +151,8 @@ export function hardscapeRefs(n: NodeDto, view?: GripView): RefLine[] {
 export function hardscapeGrips3d(n: NodeDto): Grip3D[] {
   return topGrips(n).map((g) => ({
     key: g.key, kind: 'height' as const, at: g.at, dir: { x: 0, y: 0, z: 1 },
+    // Each corner's number beside it, as in plan and Properties (forum topic 230).
+    ...(g.corner != null ? { badge: String(g.corner + 1) } : {}),
     title: g.corner == null ? 'The hardscape\'s elevation: drag up or down, or click to type it' : 'The corner\'s height: drag up or down, or click to type it',
     step: (by: number) => g.corner == null
       ? { command: 'civil.updateHardscape', args: { id: n.id, elevation: Math.round((g.at.z + by) * 1e6) / 1e6 } }

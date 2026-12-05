@@ -10,6 +10,9 @@
  * - A grip of a thing of its own (a roof window on its roof): a right-click offers to remove it, and Delete over it does.
  * - Shift-drag on an outline's edge middle offsets the whole outline, every edge, live (decision 609; outlineOffset.ts):
  *   the distance out along the edge's normal, typed too; the engine's offset drawn as it would be, or why it cannot be.
+ * - The outline being edited (forum topic 230, decision 1173): the one whose corner or side the cursor is on, is dragged or
+ *   has its edge palette open, drawn over in its own colour and weight (Preferences → Display). A grip's badge (a corner's
+ *   number, a point's elevation) is written beside it.
  *
  * Plans show the grips of elements on their storey and of shapes drafted on
  * them; sections and elevations show the grips of shapes drafted on them, and
@@ -29,8 +32,9 @@ import { gripsOf, gripSnapped, referencesOf } from '../platform/modules';
 import { throughInset, viaOf } from './insetMap';
 import { dropGrips, groupGrips, movers, nearestGroup, runSteps, setHotRemove, useGripRev, type GripGroup } from './grips';
 import { edgeOfGrip, nearestOnLine } from './gripKit';
-import { paletteAlong, paletteOfGrip, type Palette, type PaletteAction, type PaletteItem } from './edgePalette';
-import { closeEdgePalette, openEdgePalette } from '../shell/EdgePalette';
+import { outlineOfGrip, paletteAlong, paletteCaption, paletteOfGrip, sideGripOf, type Palette, type PaletteAction, type PaletteItem } from './edgePalette';
+import { closeEdgePalette, openEdgePalette, useEdgePalette } from '../shell/EdgePalette';
+import { askGripElevation, datumNow, elevationText, useElevationReadout } from './elevationReadout';
 import { askLength } from '../shell/AskBox';
 import { openContextMenu, type MenuItem } from '../shell/ContextMenu';
 import { autoholdOn, autoholdSet, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
@@ -142,6 +146,13 @@ export function useGripEditor(o: GripEditorOptions) {
   const lastMove = useRef<MoveLike | null>(null);
   const again = useRef<(() => void) | null>(null);
   const gripRev = useGripRev((s) => s.rev);
+  // The grip whose edge palette is open (its outline is the one being edited while it is).
+  const paletteOpen = useEdgePalette((s) => s.open);
+  const paletteTarget = useRef<Grip | null>(null);
+  // The elevations' readout (relative, absolute, both) and the project's datum: grips written again when they change.
+  const readShow = useElevationReadout((s) => s.show);
+  const readDatum = useElevationReadout((s) => s.datum);
+  useEffect(() => { datumNow(); }, []);
   const views = o.viewIds.filter(Boolean) as string[];
   const viewKey = views.join('|');
 
@@ -175,7 +186,7 @@ export function useGripEditor(o: GripEditorOptions) {
     }
     return { grips: gs, refs: rs };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, nodes, o.disabled, o.mode, o.storeyId, o.anyStorey, viewKey, o.marks, o.frame, o.viewKind, o.developed, gripRev]);
+  }, [selected, nodes, o.disabled, o.mode, o.storeyId, o.anyStorey, viewKey, o.marks, o.frame, o.viewKind, o.developed, gripRev, readShow, readDatum]);
 
   const groups = useMemo(() => groupGrips(grips, 3 / Math.max(o.scale, 1e-9)), [grips, o.scale]);
   const pickOf = (g: GripGroup) => pick[g.key] ?? g.members.length;
@@ -466,9 +477,13 @@ export function useGripEditor(o: GripEditorOptions) {
   const showPalette = (pal: Palette) => {
     const r = o.svg.current?.getBoundingClientRect();
     const q = o.toScreen(pal.at, o.zOf?.(pal.target.owner));
+    paletteTarget.current = pal.target;
+    // A corner's number and its elevation now, written before the icons (forum topic 230).
+    const el = pal.target.elevation;
+    const caption = paletteCaption(pal.target.badge, el ? elevationText(el.z) : null);
     openEdgePalette({
-      x: (r?.left ?? 0) + q.x, y: (r?.top ?? 0) + q.y, kind: pal.kind,
-      items: pal.items.map(({ id, label, title, disabled }) => ({ id, label, title, disabled })),
+      x: (r?.left ?? 0) + q.x, y: (r?.top ?? 0) + q.y, kind: pal.kind, ...(caption ? { caption } : {}),
+      items: pal.items.map(({ id, label, title, disabled, pressed }) => ({ id, label, title, disabled, pressed })),
       choose: (id) => { const it = pal.items.find((x) => x.id === id); if (it && !it.disabled) choosePalette(pal, it); },
     });
   };
@@ -479,6 +494,10 @@ export function useGripEditor(o: GripEditorOptions) {
     if (a.kind === 'run') { void runSteps([a.step()]); return; }
     if (a.kind === 'ask') {
       void (async () => { const v = await askLength(a.title, a.label, a.initial); if (v != null && v > 0) void runSteps([a.step(v)]); })();
+      return;
+    }
+    if (a.kind === 'level') {
+      void (async () => { const z = await askGripElevation(a.z); if (z != null) void runSteps([a.step(z)]); })();
       return;
     }
     const target = a.kind === 'drag' && a.grip ? a.grip : pal.target;
@@ -563,11 +582,28 @@ export function useGripEditor(o: GripEditorOptions) {
       : kind === 'move' ? <path d={`M${q.x - 6} ${q.y}H${q.x + 6}M${q.x} ${q.y - 6}V${q.y + 6}`} className={`${cls} cross`} />
       : kind === 'rotate' || kind === 'radius' ? <circle cx={q.x} cy={q.y} r={4} className={cls} />
       : <rect x={q.x - 4} y={q.y - 4} width={8} height={8} className={cls} />;
-    return <g key={`${g.key}:${i}`} data-grip={g.members[0].key}>{body}<title>{title}</title></g>;
+    // Its badge beside it: a corner's number, a point's elevation, an edge's kerb (forum topic 230).
+    const badge = g.members.find((m) => m.badge)?.badge;
+    return <g key={`${g.key}:${i}`} data-grip={g.members[0].key}>{body}{badge && <text x={q.x + 7} y={q.y - 7} className="grip-badge" data-no-i18n data-grip-badge={g.members[0].key}>{badge}</text>}<title>{title}</title></g>;
   };
+
+  // The outline being edited (decision 1173): the one under the grip dragged, else the one whose palette is open, else hovered.
+  const editing = drag && !drag.copy ? drag.members[0] : paletteOpen && paletteTarget.current ? paletteTarget.current : hover?.members[0] ?? null;
+  const activeLines = editing ? outlineOfGrip(sideGripOf([editing], grips) ?? editing, grips) : [];
 
   const render = (
     <g className="grip-layer">
+      {activeLines.length > 0 && (() => {
+        const z = o.zOf?.(editing?.owner);
+        return (
+          <g data-testid="active-outline">
+            {activeLines.map((line, k) => {
+              const ps = line.map((p) => o.toScreen(p, z));
+              return <path key={`act${k}`} d={`M${ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')}`} className="active-outline" />;
+            })}
+          </g>
+        );
+      })()}
       {refs.map((r, i) => {
         const z = o.zOf?.(r.owner);
         const ps = r.points.map((p) => o.toScreen(p, z));

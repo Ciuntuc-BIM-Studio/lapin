@@ -18,7 +18,8 @@ import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import { FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
-import { themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
+import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
+import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
 import { ColourField, PaletteManager } from './ColourField';
 import { CATEGORIES, CATEGORY_LABELS, DEFAULT_PALETTE } from '../viewport/diagram';
 import { resetDiagramColours, setDiagramColours, useDiagramSettings } from '../viewport/diagramProject';
@@ -229,6 +230,7 @@ export function PreferencesDialog() {
   const p = usePrefs();
   const display = useDisplay();
   const hl = useHighlight();
+  const elevShow = useElevationReadout((s) => s.show);
   const diagram = useDiagramSettings();
   const lang = useLang((s) => s.lang);
   const loc = useLocation((s) => s.loc);
@@ -355,6 +357,9 @@ export function PreferencesDialog() {
               <h4>The project's points</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-location-shown" checked={!!loc.show} onChange={(e) => void setLocationShown(e.target.checked)} /> Show the internal origin, the base point and the survey point in plans and 3D</label>
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'location' })}>Location…</button></p>
+              <h4>Elevations at points</h4>
+              <Radio name="Elevations at points" value={elevShow} onChange={(v: ElevationShow) => setElevationShow(v)} options={ELEVATION_SHOWS.map(([id, label]) => ({ id, label }))} />
+              <p className="muted small">What a terrain point, a terrain outline's corner or a hardscape corner writes when it is picked or clicked, in plans and 3D: relative to ±0.00, its altitude (the tie in Manage → Location), or both. A new one is typed either way.</p>
               <h4>UCS</h4>
               <p className="small" data-no-i18n={ucs ? true : undefined}>{ucs ? `${formatLength(ucs.origin.x)}, ${formatLength(ucs.origin.y)} · ${Math.round(ucs.angle * 100) / 100}°` : 'World: the plan’s own axes.'}</p>
               <p className="row small">
@@ -384,6 +389,15 @@ export function PreferencesDialog() {
                 <label className="row small"><span>Preselection colour</span> <ColourField value={hl.preselectColour ?? hl.selectColour ?? themeAccent3D()} disabled={!hl.preselect} data-field="prefs-preselect-colour" onChange={(c) => setHighlight({ preselectColour: c })} /></label>
                 <label className="row small"><span>Selection colour</span> <ColourField value={hl.selectColour ?? themeAccent3D()} data-field="prefs-select-colour" onChange={(c) => setHighlight({ selectColour: c })} /></label>
                 <button type="button" className="btn compact" disabled={!hl.preselectColour && !hl.selectColour} onClick={() => setHighlight({ preselectColour: null, selectColour: null })}>Default colours</button>
+              </div>
+              <h4>Outline being edited</h4>
+              <p className="muted small">The outline whose corner or side the cursor is on, is dragged or has its edge palette open is drawn over in this colour and weight, so you see which one you edit (a terrain's boundary or its parcel, a floor over a room).</p>
+              <div className="pref-colours" data-testid="prefs-edit-outline">
+                <label className="row small"><span>Colour</span> <ColourField value={hl.editColour ?? EDIT_COLOUR} data-field="prefs-edit-colour" onChange={(c) => setHighlight({ editColour: c })} /></label>
+                <label className="row small"><span>Thickness</span> <select value={hl.editWidth ?? EDIT_WIDTH} data-field="prefs-edit-width" onChange={(e) => setHighlight({ editWidth: Number(e.target.value) })}>
+                  {EDIT_WIDTHS.map((w) => <option key={w} value={w}>{w} px</option>)}
+                </select></label>
+                <button type="button" className="btn compact" disabled={!hl.editColour && hl.editWidth == null} onClick={() => setHighlight({ editColour: null, editWidth: null })}>Default</button>
               </div>
               <h4>Mouse navigation</h4>
               <div className="pref-radios" role="radiogroup" aria-label="Mouse navigation" data-testid="prefs-nav-style">

@@ -139,4 +139,21 @@ describe('a terrain on its outline (site grading T1)', () => {
     corner[0].menu?.[1].run();
     expect(pickedOf('t2')).toEqual([2]);
   });
+
+  it('gives a point and a corner standing on one its elevation for the edge palette, written beside it while picked (forum topic 230)', () => {
+    useTerrainEdit.setState({ picked: null });
+    const ask = () => null;
+    const plan = terrainPlanPointGrips(square(), { x: 0, y: 0 }, ask);
+    expect(plan[0].elevation?.z).toBe(2.5);
+    expect(plan[0].elevation?.set(3)).toEqual({ command: 'civil.moveTerrainPoint', args: { id: 't2', index: 4, z: 3 } });
+    expect(plan[0].badge).toBeUndefined();
+    // Out of point editing, a corner keeps its elevation but not the point's menu.
+    const quiet = decorateCornerGrips(square(), [{ key: 'v2', kind: 'vertex', at: { x: 10, y: 10 } }], ask, false);
+    expect(quiet[0].menu).toBeUndefined();
+    expect(quiet[0].elevation?.set(1)).toEqual({ command: 'civil.moveTerrainPoint', args: { id: 't2', index: 2, z: 1 } });
+    setPicked('t2', [4]);
+    expect(terrainPlanPointGrips(square(), { x: 0, y: 0 }, ask)[0].badge).toBe('+2.50');
+    expect(terrainPointGrips(square(), { x: 0, y: 0 }).find((g) => g.key === 'pt4')?.badge).toBe('+2.50');
+    setPicked('t2', []);
+  });
 });

@@ -189,6 +189,8 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
         <line x1={q.x - ux * 10} y1={q.y - uy * 10} x2={q.x + ux * 10} y2={q.y + uy * 10} className="grip3d-stem" />
         <path d={`${head(1)}${head(-1)}`} className={cls} />
         <circle cx={q.x} cy={q.y} r={5} className={cls} />
+        {/* Its badge (a hardscape corner's number, a picked terrain point's elevation; forum topic 230): beside it. */}
+        {g.badge && <text x={q.x + nx * 12 + 6} y={q.y + ny * 12 - 6} className="grip-badge" data-no-i18n data-grip-badge={g.key}>{g.badge}</text>}
         <title>{g.title ? t(g.title) : null}</title>
       </g>
     );

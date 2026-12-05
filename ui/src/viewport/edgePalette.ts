@@ -9,6 +9,9 @@
  *   distance).
  * - A corner: Move point, Fillet and Chamfer (the radius or distance typed; only where two straight sides meet), Remove point,
  *   Offset all edges.
+ * - A corner or a point with a height of its own (a terrain's point, a hardscape's corner; forum topic 230, decisions 1171–1172):
+ *   Elevation, typed; the palette writes the elevation it has now (GripLayer). A side with an on or off of its own (a hardscape
+ *   edge's kerb, decision 1170): the switch, drawn pressed while it is on.
  *
  * This file says what is offered (pure, tested); GripLayer runs it. Each choice ends in one engine command, one undo step: the
  * element's own update, `element.split`, `…roundCorner` / `…chamferCorner`, `drafting.fillet` / `drafting.chamfer`.
@@ -24,14 +27,18 @@ export type PaletteAction =
   | { kind: 'ask'; title: string; label: string; initial: number; step: (v: number) => GripStep | null }
   /** `grip`: the grip itself dragged as its own drag does (Move point). Else `step` at the point, kept on `normal` through `base` when given; `preview` draws the side. */
   | { kind: 'drag'; base: Vec2; step?: (to: Vec2) => GripStep | null; grip?: Grip; normal?: Vec2; preview?: (to: Vec2) => Vec2[] }
-  | { kind: 'offsetAll'; base: Vec2; grips: OutlineOffsetGrip[] };
+  | { kind: 'offsetAll'; base: Vec2; grips: OutlineOffsetGrip[] }
+  /** An elevation typed (its model height now offered), then the step it makes. */
+  | { kind: 'level'; z: number; step: (z: number) => GripStep | null };
 
 export interface PaletteItem {
-  id: 'insert' | 'curve' | 'tangent' | 'straight' | 'offset' | 'offsetAll' | 'move' | 'fillet' | 'chamfer' | 'remove';
+  id: 'insert' | 'curve' | 'tangent' | 'straight' | 'offset' | 'offsetAll' | 'move' | 'fillet' | 'chamfer' | 'remove' | 'elevation' | 'switch';
   /** Its name, and what it does (the button's tooltip). */
   label: string;
   title: string;
   disabled?: boolean;
+  /** A switch that is on now (drawn pressed). */
+  pressed?: boolean;
   action: PaletteAction;
 }
 
@@ -107,8 +114,17 @@ export function edgeItems(g: Grip, at: Vec2): PaletteItem[] {
     });
   }
   if (g.offsetAll) items.push({ id: 'offsetAll', label: 'Offset all edges', title: 'Offset all edges: the whole outline offset; click where it goes, or type the distance', action: { kind: 'offsetAll', base: at, grips: [g.offsetAll] } });
+  if (g.edgeSwitch) {
+    const w = g.edgeSwitch;
+    items.push({ id: 'switch', label: w.label, title: w.title, pressed: w.on, action: { kind: 'run', step: w.toggle } });
+  }
   return items;
 }
+
+/** "Elevation" on a corner or a point with a height of its own (forum topic 230): typed, its present one offered. */
+const elevationItem = (g: Grip): PaletteItem[] => (g.elevation
+  ? [{ id: 'elevation', label: 'Elevation', title: 'Elevation: type a new one, relative to ±0.00 or as an altitude', action: { kind: 'level', z: g.elevation.z, step: g.elevation.set } }]
+  : []);
 
 const near = (p: Vec2, q: Vec2, tol = 1e-6) => Math.hypot(p.x - q.x, p.y - q.y) <= tol;
 
@@ -123,7 +139,8 @@ export function cornerOffset(g: Grip, all: Grip[]): OutlineOffsetGrip | null {
 
 /** What a click on a corner (an outline's vertex, a polyline's point, a wall's end joined to another) offers. */
 export function vertexItems(g: Grip, all: Grip[]): PaletteItem[] {
-  if ((g.kind !== 'vertex' && g.kind !== 'end') || !g.step) return [];
+  // A point that is not dragged in plan (a terrain's survey point) but has a height: its elevation alone.
+  if ((g.kind !== 'vertex' && g.kind !== 'end') || !g.step) return elevationItem(g);
   const items: PaletteItem[] = [{ id: 'move', label: 'Move point', title: 'Move point: click where it goes, or type the length and angle', action: { kind: 'drag', base: g.at, grip: g } }];
   if (g.corner) {
     const c = g.corner;
@@ -133,6 +150,7 @@ export function vertexItems(g: Grip, all: Grip[]): PaletteItem[] {
   if (g.remove && !g.removeLabel) items.push({ id: 'remove', label: 'Remove point', title: 'Remove point', disabled: !g.remove(), action: { kind: 'run', step: g.remove } });
   const off = cornerOffset(g, all);
   if (off) items.push({ id: 'offsetAll', label: 'Offset all edges', title: 'Offset all edges: the whole outline offset; click where it goes, or type the distance', action: { kind: 'offsetAll', base: g.at, grips: [off] } });
+  items.push(...elevationItem(g));
   return items;
 }
 
@@ -150,9 +168,40 @@ export function paletteOfGrip(members: Grip[], all: Grip[]): Palette | null {
   }
   for (const m of members) {
     const items = vertexItems(m, all);
-    if (items.length > 1) return { kind: 'vertex', target: m, at: m.at, items };
+    if (items.length > 1 || items.some((x) => x.id === 'elevation')) return { kind: 'vertex', target: m, at: m.at, items };
   }
   return null;
+}
+
+/** What a corner's palette writes before its icons: its number and its elevation (a point whose badge is its elevation: that once). */
+export function paletteCaption(badge: string | undefined, elevation: string | null): string {
+  if (!elevation) return '';
+  return badge && badge !== elevation ? `${badge} · ${elevation}` : elevation;
+}
+
+/** Two points the same, to a micrometre. */
+const same = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) <= 1e-6;
+
+/**
+ * The outline a grip belongs to (forum topic 230, decision 1173: the one being edited is drawn in its own colour): the sides of
+ * its element (`owner`) that run into one another from the side or the corner the grip stands for, each as a line (an arc in
+ * steps). A terrain's parcel and its boundary are two outlines of one element: only the one under the grip. None when the
+ * grip is on no side (a move grip, a slope arrow).
+ */
+export function outlineOfGrip(g: Grip, all: Grip[]): Vec2[][] {
+  const sides = all.filter((m) => m.side && m.owner === g.owner);
+  const start = g.side ? [g] : sides.filter((m) => same(m.side!.arc.a, g.at) || same(m.side!.arc.b, g.at));
+  if (!start.length) return [];
+  const taken = new Set<Grip>(start);
+  const ends: Vec2[] = start.flatMap((m) => [m.side!.arc.a, m.side!.arc.b]);
+  for (let k = 0; k < ends.length; k++) {
+    for (const m of sides) {
+      if (taken.has(m)) continue;
+      const { a, b } = m.side!.arc;
+      if (same(a, ends[k]) || same(b, ends[k])) { taken.add(m); ends.push(a, b); }
+    }
+  }
+  return [...taken].map((m) => axisLine(arcOf(m.side!)));
 }
 
 /** The palette a click along a selected element's side opens (not on a grip): the nearest side within `reach` (model units), the point clicked on it. */

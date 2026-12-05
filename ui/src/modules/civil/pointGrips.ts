@@ -11,6 +11,10 @@
  * outline cut away) gets no grip; with every point shown, a click picks a point (drawn filled) to type its elevation in the
  * terrain's properties, many at once. In plan, the same points get grips whose right-click sets the elevation or picks the
  * point; a point on the outline's corners shares its grip with the boundary's corner.
+ *
+ * Forum topic 230 (decision 1172): a picked point writes its elevation beside its grip, in plan and in 3D (relative to ±0.00,
+ * as an altitude or both: Preferences → Coordinates); a click on a point's grip in plan, or on a corner of an outline that is
+ * the terrain's points, opens the edge palette with its elevation written and "Elevation" to type a new one.
  */
 
 import type { Grip, Grip3D, Vec2, Vec3 } from '../../platform/module';
@@ -18,6 +22,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { arcsOf, fromPairs, outlinePoints } from '../../viewport/contour';
 import { inLoop } from '../../viewport/outlineShape';
 import { pickedOf, togglePicked, useTerrainEdit } from './prefs';
+import { elevationText } from '../../viewport/elevationReadout';
 
 /** The most survey points that get a grip at once. */
 export const MAX_POINT_GRIPS = 400;
@@ -73,6 +78,8 @@ export function terrainPointGrips(n: NodeDto, centre: { x: number; y: number }, 
     // Every point shown: a click picks it, to type its elevation (no command: nothing changes until the elevation is set).
     if (picked) {
       g.marked = picked.has(p.i);
+      // Picked, it writes its elevation beside it (forum topic 230).
+      if (g.marked) g.badge = elevationText(p.z - datum);
       g.click = () => { togglePicked(n.id, p.i); return null; };
     }
     return g;
@@ -205,9 +212,15 @@ export function terrainPlanPointGrips(n: NodeDto, centre: { x: number; y: number
   return gripPoints(n, centre, max, null)
     .filter((p) => !corners.some((c) => Math.hypot(c.x - p.x, c.y - p.y) <= 1e-3))
     .map((p) => ({
-      key: `pt${p.i}`, kind: 'centre' as const, at: { x: p.x, y: p.y }, title: picked.has(p.i) ? 'Survey point (picked)' : 'Survey point',
+      key: `pt${p.i}`, kind: 'centre' as const, at: { x: p.x, y: p.y }, title: picked.has(p.i) ? 'Survey point (picked): click for its elevation' : 'Survey point: click for its elevation',
       menu: pointMenu(n, p.i, p.z - datum, ask),
+      ...pointElevation(n, p.i, p.z - datum, picked.has(p.i)),
     }));
+}
+
+/** A point's height for its grip (forum topic 230): typed in the edge palette; written beside it while picked. */
+function pointElevation(n: NodeDto, index: number, z: number, picked: boolean): Pick<Grip, 'elevation' | 'badge'> {
+  return { elevation: { z, set: (to) => elevationStep(n, index, to) }, ...(picked ? { badge: elevationText(z) } : {}) };
 }
 
 /** What a point's grip offers on a right-click: its elevation typed, it picked or let go. */
@@ -219,17 +232,21 @@ function pointMenu(n: NodeDto, index: number, now: number, ask: (now: number) =>
   ];
 }
 
-/** The boundary's corner grips with the menu of the point standing there (a terrain whose outline is its points). */
-export function decorateCornerGrips(n: NodeDto, grips: Grip[], ask: (now: number) => number | null): Grip[] {
+/**
+ * The boundary's corner grips with the point standing there (a terrain whose outline is its points): its elevation, typed in the
+ * edge palette a click opens (forum topic 230), and, while its points are edited (`menu`), the point's right-click menu.
+ */
+export function decorateCornerGrips(n: NodeDto, grips: Grip[], ask: (now: number) => number | null, menu = true): Grip[] {
   if (!Array.isArray(n.props.points)) return grips;
   const datum = typeof n.props.datum === 'number' ? n.props.datum : 0;
   const pts = n.props.points as unknown[];
+  const picked = new Set(pickedOf(n.id));
   return grips.map((g) => {
     if (g.kind !== 'vertex') return g;
     const i = pts.findIndex((pt) => Array.isArray(pt) && Math.hypot((pt[0] as number) - g.at.x, (pt[1] as number) - g.at.y) <= 1e-3);
     if (i < 0) return g;
-    const z = (pts[i] as number[])[2];
-    return { ...g, menu: [...(g.menu ?? []), ...pointMenu(n, i, z - datum, ask)] };
+    const z = (pts[i] as number[])[2] - datum;
+    return { ...g, ...pointElevation(n, i, z, picked.has(i)), ...(menu ? { menu: [...(g.menu ?? []), ...pointMenu(n, i, z, ask)] } : {}) };
   });
 }
 

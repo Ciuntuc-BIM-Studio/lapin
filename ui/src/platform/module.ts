@@ -333,6 +333,22 @@ export interface Grip {
    * straight, Offset edge, Offset all edges. Each one command, one undo step.
    */
   side?: GripSide;
+  /**
+   * A short text drawn beside the grip (forum topic 230, decision 1171): a hardscape corner's number, a picked terrain point's
+   * elevation, "kerb" on a hardscape's edge that has one.
+   */
+  badge?: string;
+  /**
+   * A corner or a point with a height of its own (forum topic 230, decisions 1171–1172): a click on its grip opens the edge
+   * palette with its elevation written, relative to ±0.00 or as an altitude (Preferences → Coordinates), and "Elevation" to
+   * type a new one. `z` is the model height; `set` the one command a new model height makes.
+   */
+  elevation?: { z: number; set: (z: number) => GripStep | null };
+  /**
+   * An on or off the edge palette offers on this side (forum topic 230, decision 1170: a hardscape edge's kerb): its name, what
+   * it does, whether it is on now, and the one command that switches it.
+   */
+  edgeSwitch?: { label: string; title: string; on: boolean; toggle: () => GripStep | null };
 }
 
 /** A side as the edge palette (forum topic 375) edits it; what it cannot do is left out. */
@@ -387,6 +403,8 @@ export interface Grip3D {
   click?: () => GripStep | null;
   /** Drawn filled: one of a set the user chose (a terrain's control points). */
   marked?: boolean;
+  /** A short text drawn beside it (a hardscape corner's number, a picked terrain point's elevation; forum topic 230). */
+  badge?: string;
 }
 
 /** A mark the engine drew: an annotation's points as drawn now, and what it tells of itself in `data`. */

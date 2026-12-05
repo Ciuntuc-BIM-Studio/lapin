@@ -41,6 +41,10 @@ Click (don't drag) the diamond in the middle of a selected floor's edge, or anyw
 
 Click a **corner** instead and the palette offers **Move point** (click where it goes, or type the length and angle), **Fillet** and **Chamfer** (type the radius or distance; only where two straight edges meet), **Remove point** and **Offset all edges**. While a choice follows the cursor, <kbd>Esc</kbd> puts everything back; <kbd>Esc</kbd> or a click elsewhere closes the palette. Each choice is one undo step. The palette works the same on floors, floor openings, ceilings, roofs, rooms, balconies, platforms, hardscape and terrain outlines, and on drafted polylines (see *Drafting*). On a wall or a beam, click the grip in its middle or its axis: **Insert new node** splits it there, **Curve edge** bends it through the cursor, **Make straight** straightens it and **Offset edge** moves it parallel; a wall's end joined to another offers **Fillet** and **Chamfer** of the two walls.
 
+A corner or a point with a height of its own (a hardscape's corner, a terrain's point, a corner of a terrain whose outline is its points) writes its number and its elevation at the palette's start and offers **Elevation**: type a new one, relative to ±0.00 or as an altitude. A hardscape's edge offers **Kerb on this edge**, drawn pressed while the edge has one (see [Site](site.md#hardscape)).
+
+**The outline being edited.** While the cursor is on a corner or a side of a selected outline, while you drag it, and while its palette is open, that outline is drawn over in its own colour (magenta by default), only that one: a terrain's boundary and its parcel, or a floor and the room under it, are told apart at a glance. Its colour and thickness are yours in **Preferences → Display → Outline being edited**.
+
 ![The edge palette beside a floor's edge: Insert new node, Curve edge, Edit segment using tangent, Offset edge, Offset all edges](shots/edge-palette.webp)
 
 ### Curved edges, fillets and round floors

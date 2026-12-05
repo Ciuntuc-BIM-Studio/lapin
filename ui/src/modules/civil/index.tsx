@@ -639,10 +639,12 @@ const civil: LapinModule = {
     // points too, each one's right-click setting its elevation or picking it; a boundary corner standing on a point offers the same.
     IfcGeographicElement: (n: NodeDto, view?: GripView) => {
       const edit = useTerrainEdit.getState().editPoints && n.props.predefinedType === 'TERRAIN';
-      const boundary = curvedOutlineGrips(n.id, fromPairs(n.props.boundary), n.props.boundaryArcs, (pts, arcs) => ({ command: 'civil.setBoundary', args: { terrainId: n.id, points: toPairs(pts), arcs } }), 'civil');
+      // Its own outline's corners filleted or cut on that outline, not on a parcel (forum topic 230, decision 1169).
+      const boundary = curvedOutlineGrips(n.id, fromPairs(n.props.boundary), n.props.boundaryArcs, (pts, arcs) => ({ command: 'civil.setBoundary', args: { terrainId: n.id, points: toPairs(pts), arcs } }), 'civil', undefined, { outline: 'boundary' });
       return [
-        ...curvedOutlineGrips(n.id, fromPairs(n.props.parcel), n.props.parcelArcs, (pts, arcs) => ({ command: 'civil.setParcel', args: { terrainId: n.id, points: toPairs(pts), arcs } }), 'civil'),
-        ...(edit ? decorateCornerGrips(n, boundary, askPointElevation) : boundary),
+        ...curvedOutlineGrips(n.id, fromPairs(n.props.parcel), n.props.parcelArcs, (pts, arcs) => ({ command: 'civil.setParcel', args: { terrainId: n.id, points: toPairs(pts), arcs } }), 'civil', undefined, { outline: 'parcel' }),
+        // A corner on one of its points: its elevation in the edge palette always (forum topic 230), the point's menu while editing.
+        ...(n.props.outlinePoints === true || edit ? decorateCornerGrips(n, boundary, askPointElevation, edit) : boundary),
         // In a plan only (it names its view): the 3D view has the points' own height grips.
         ...(edit && view?.view ? terrainPlanPointGrips(n, useCamera.getState().target, askPointElevation) : []),
       ];

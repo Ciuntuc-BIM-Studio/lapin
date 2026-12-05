@@ -26,6 +26,17 @@ describe('the edge palette', () => {
   });
 
   it('has an icon for every choice', () => {
-    for (const id of ['insert', 'curve', 'tangent', 'straight', 'offset', 'offsetAll', 'move', 'fillet', 'chamfer', 'remove'] as const) expect(ICONS[id]).toBeTruthy();
+    for (const id of ['insert', 'curve', 'tangent', 'straight', 'offset', 'offsetAll', 'move', 'fillet', 'chamfer', 'remove', 'elevation', 'switch'] as const) expect(ICONS[id]).toBeTruthy();
+  });
+
+  it('writes a corner\'s number and elevation before its icons, and a switch that is on pressed (forum topic 230)', () => {
+    const html = renderToStaticMarkup(<EdgePaletteView open={{
+      x: 10, y: 10, kind: 'vertex', caption: '3 · +1.25', choose: () => undefined,
+      items: [{ id: 'elevation', label: 'Elevation', title: 'Elevation' }, { id: 'switch', label: 'Kerb on this edge', title: 'Kerb', pressed: true }],
+    }} />);
+    expect(html).toContain('data-testid="edge-palette-caption"');
+    expect(html).toContain('3 · +1.25');
+    expect(html).toMatch(/class="method-btn on"[^>]*data-edge-action="switch"/);
+    expect(html).toContain('aria-pressed="true"');
   });
 });

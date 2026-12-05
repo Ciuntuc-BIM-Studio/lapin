@@ -39,6 +39,10 @@ Dă clic (fără să tragi) pe rombul din mijlocul unei laturi a plăcii selecta
 
 Dacă dai clic pe un **colț**, paleta oferă **Mută punctul** (clic unde ajunge, sau scrie lungimea și unghiul), **Racordare** și **Teșire** (scrii raza sau distanța; doar unde se întâlnesc două laturi drepte), **Elimină punctul** și **Decalează toate laturile**. Cât timp o alegere urmează cursorul, <kbd>Esc</kbd> pune totul la loc; <kbd>Esc</kbd> sau un clic în altă parte închide paleta. Fiecare alegere e un singur pas de anulare. Paleta merge la fel la plăci, goluri în placă, tavane false, acoperișuri, încăperi, balcoane, platforme, amenajări dure și contururi de teren, și la poliliniile desenate (vezi *Desen 2D*). La un perete sau o grindă, dă clic pe mânerul din mijloc sau pe axă: **Inserează un nod nou** îl împarte acolo, **Curbează latura** îl curbează prin cursor, **Fă dreaptă** îl îndreaptă, iar **Decalează latura** îl mută paralel; capătul unui perete îmbinat cu altul oferă **Racordare** și **Teșire** a celor doi pereți.
 
+Un colț sau un punct cu o cotă a lui (colțul unui pavaj, un punct de teren, colțul unui teren al cărui contur e chiar punctele lui) își scrie numărul și cota la începutul paletei și oferă **Cotă**: scrii una nouă, față de ±0.00 sau ca altitudine. Latura unui pavaj oferă **Bordură pe această latură**, desenată apăsată cât timp latura are bordură (vezi [Teren](site.md#pavaje-hardscape)).
+
+**Conturul editat.** Cât timp cursorul e pe un colț sau pe o latură a unui contur selectat, cât timp îl tragi și cât timp paleta lui e deschisă, conturul acela se desenează peste în culoarea lui (magenta, implicit), numai el: limita unui teren și parcela lui, sau o placă și camera de sub ea, se deosebesc dintr-o privire. Culoarea și grosimea le alegi în **Preferințe → Afișare → Conturul editat**.
+
 ![Paleta laturii lângă latura unei plăci: Inserează un nod nou, Curbează latura, Editează segmentul tangent, Decalează latura, Decalează toate laturile](shots/edge-palette.webp)
 
 ### Laturi curbe, racordări și plăci rotunde

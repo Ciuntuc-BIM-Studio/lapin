@@ -44,6 +44,17 @@ export function kerbDrops(n: number, raw: unknown): (number | null)[] {
   return Array.from({ length: n }, (_, i) => (Array.isArray(raw) && typeof raw[i] === 'number' ? (raw[i] as number) : null));
 }
 
+/**
+ * What `civil.setHardscapeKerb` is sent to switch edge `i` of a hardscape of `n` edges (forum topic 230, decision 1170): with no
+ * kerb, one along that edge alone; with one, that edge on or off, the kerb gone when no edge is left.
+ */
+export function kerbSwitchArgs(n: number, kerbEdgesRaw: unknown | null, i: number): Record<string, unknown> {
+  if (kerbEdgesRaw === null) return { edges: Array.from({ length: n }, (_, k) => k === i) };
+  const edges = kerbEdges(n, kerbEdgesRaw);
+  const next = withEdge(edges, i, !edges[i]);
+  return next.some(Boolean) ? { edges: next } : { on: false };
+}
+
 /** The kerb's edges with one switched. */
 export const withEdge = (edges: boolean[], i: number, on: boolean): boolean[] => edges.map((e, k) => (k === i ? on : e));
 

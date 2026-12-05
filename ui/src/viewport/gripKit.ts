@@ -257,11 +257,12 @@ export function nearestOnLine(pts: Vec2[], p: Vec2): { at: Vec2; dist: number; t
  * platform's, a parcel's): its grips, each edit `save`d with the corners and every edge's rise; a corner rounded or cut by the
  * module's `roundCorner` / `chamferCorner` (one engine command, one undo step).
  */
-export function curvedOutlineGrips(id: string, pts: Vec2[], rawArcs: unknown, save: (pts: Vec2[], arcs: number[]) => GripStep, module = 'architecture', rawEllipses?: unknown): Grip[] {
+export function curvedOutlineGrips(id: string, pts: Vec2[], rawArcs: unknown, save: (pts: Vec2[], arcs: number[]) => GripStep, module = 'architecture', rawEllipses?: unknown, which?: Record<string, unknown>): Grip[] {
   if (pts.length < 3) return [];
+  // `which`: the outline of the element a corner command names, when it has several (a terrain's own outline or its parcel; forum topic 230).
   return withEllipses(outlineGrips({ pts, arcs: arcsOf(rawArcs, pts.length) }, (o) => save(o.pts, o.arcs ?? o.pts.map(() => 0)), {
-    fillet: (index, radius) => ({ command: `${module}.roundCorner`, args: { id, index, radius } }),
-    chamfer: (index, distance) => ({ command: `${module}.chamferCorner`, args: { id, index, distance } }),
+    fillet: (index, radius) => ({ command: `${module}.roundCorner`, args: { id, index, radius, ...which } }),
+    chamfer: (index, distance) => ({ command: `${module}.chamferCorner`, args: { id, index, distance, ...which } }),
   }), rawEllipses, pts.length);
 }
 

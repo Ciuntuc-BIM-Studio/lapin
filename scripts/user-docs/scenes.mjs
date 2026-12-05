@@ -16963,6 +16963,80 @@ export const scenes = [
     },
   },
   {
+    // Site modelling on screen (forum topic 230, decisions 1169–1173): a terrain made on an outline has its own corners filleted
+    // from the edge palette, no parcel asked; a corner standing on a point writes its elevation in the palette, relative and
+    // absolute; the outline under the cursor is drawn in its own colour; a hardscape's corners are numbered, a click on an edge
+    // switches its kerb, and a corner's elevation is typed in the palette.
+    id: 'site-on-screen',
+    touches: ['civil'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      // ±0.00 at 250.00 above the sea, for the altitude.
+      await t.cmd('project.levelDatum', { tie: 250 });
+      const terrain = (await t.cmd('civil.addTerrainOnOutline', { storeyId: storey, points: [[0, 0, 1], [20, 0, 1.5], [20, 14, 2.5], [0, 14, 2]], spacing: 0 })).id;
+      await t.button('Site', { exact: true });
+      await t.fit();
+      await select(t, terrain);
+      await t.wait(900);
+      const grip = async (key) => { const r = await page.locator(`[data-testid=plan] [data-grip="${key}"]`).last().boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
+      const palette = page.locator('[data-testid=edge-palette]');
+      // The cursor on a corner: that outline drawn over in the colour of the outline being edited.
+      const [hx, hy] = (await grip('v2')) ?? [0, 0];
+      await page.mouse.move(hx, hy, { steps: 4 });
+      await t.wait(300);
+      t.expect(await page.locator('[data-testid=active-outline] path').count() === 4, 'the outline under the cursor is drawn over, its four sides');
+      // A corner standing on a point: its elevation written at the palette's start, relative and absolute.
+      await page.evaluate(async () => (await import('/src/viewport/elevationReadout.ts')).setElevationShow('both'));
+      await page.mouse.click(hx, hy);
+      await t.wait(500);
+      const caption = await page.locator('[data-testid=edge-palette-caption]').innerText().catch(() => '');
+      t.expect(caption.includes('+2.50') && caption.includes('+252.50'), `the corner's elevation, relative and absolute (${caption})`);
+      t.expect(await palette.locator('[data-edge-action=elevation]').count() === 1, 'the corner offers Elevation');
+      await t.shot('terrain-point-elevation', { of: '.plan-svg', pad: 0 });
+      await t.keys('Escape');
+      // Its corner filleted on its own outline: no parcel asked, the arc's ends points of the terrain.
+      const [fx, fy] = (await grip('v0')) ?? [0, 0];
+      await page.mouse.click(fx, fy);
+      await t.wait(400);
+      await palette.locator('[data-edge-action=fillet]').click();
+      const box = page.locator('.ask-box');
+      await box.waitFor({ timeout: 5000 });
+      await box.locator('input').first().fill('3');
+      await box.locator('.btn.primary').click();
+      await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === terrain); return n?.props.boundary?.length === 5 && !n.props.parcel; }, 'the terrain\'s own corner rounded, no parcel made');
+      await page.evaluate(async () => (await import('/src/viewport/elevationReadout.ts')).setElevationShow('relative'));
+      // A hardscape: its corners numbered, a kerb along two edges; a click on the third edge puts one there too.
+      const plaza = (await t.cmd('civil.addHardscape', { storeyId: storey, points: [[4, 4], [14, 4], [14, 10], [4, 10]], type: 'pavers', standalone: true, elevation: 2 })).id;
+      await t.cmd('civil.setHardscapeKerb', { id: plaza, edges: [true, true, false, false] });
+      await select(t, plaza);
+      await t.wait(900);
+      t.expect(await page.locator('[data-testid=plan] [data-grip-badge="v2"]').innerText() === '3', 'the third corner says 3');
+      t.expect(await page.locator('[data-testid=plan] [data-grip-badge="e0"]').count() === 1 && await page.locator('[data-testid=plan] [data-grip-badge="e2"]').count() === 0, 'the edges with a kerb say so');
+      const [ex, ey] = (await grip('e2')) ?? [0, 0];
+      await page.mouse.click(ex, ey);
+      await t.wait(400);
+      const sw = palette.locator('[data-edge-action=switch]');
+      t.expect(await sw.getAttribute('aria-pressed') === 'false', 'the third edge has no kerb yet');
+      await t.shot('hardscape-kerb-toggle', { of: '.plan-svg', pad: 0 });
+      await sw.click();
+      await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === plaza); const k = (await t.nodes()).find((x) => x.id === n?.props.kerbId); return Array.isArray(k?.props.edges) && k.props.edges[2] === true; }, 'Kerb on this edge put a kerb along it');
+      // A corner's elevation typed in the palette: the top by its corners, the others kept.
+      await t.wait(600);
+      const [cx, cy] = (await grip('v1')) ?? [0, 0];
+      await page.mouse.click(cx, cy);
+      await t.wait(400);
+      await palette.locator('[data-edge-action=elevation]').click();
+      await box.waitFor({ timeout: 5000 });
+      await box.locator('input').first().fill('2.30');
+      await box.locator('.btn.primary').click();
+      await t.until(async () => { const n = (await t.nodes()).find((x) => x.id === plaza); return n?.props.topMode === 'corners' && Math.abs(n.props.topZ[1] - 2.3) < 1e-6 && Math.abs(n.props.topZ[0] - 2) < 1e-6; }, 'the second corner at +2.30, the others where they were');
+      await t.keys('Escape');
+    },
+  },
+  {
     // Offset outline (decision 609): a floor with a curved edge, Shift-dragged by an edge's middle in the plan (every edge offset,
     // the engine's offset previewed), then "Offset outline…" typed inward; and the 3D-only grips (decision 610): a wall's top and
     // faces, a floor's top, each dragged with its distance typed, one undo step each.
