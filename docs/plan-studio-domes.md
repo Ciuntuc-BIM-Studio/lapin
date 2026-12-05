@@ -99,6 +99,8 @@ The garden extension (`../lapin-garden`, polytunnels and greenhouses, being buil
 
 ## 13. Open questions, with recommended answers
 
+**Answered (Ionuț, 05.12.2026): every recommended answer below is taken.**
+
 1. **Should the dome stay in Studio or move to a module of its own?** Recommended: Studio (as the user said); it is a configurator's element, like a box, and needs nothing Studio does not have. A `domes` module only if editions want it without Studio.
 2. **Tangent cells lie off the shell (up to ~2.6 % of the radius for 60 cells): is "balanced" the right default?** Recommended: yes; "touching" (wholly outside) for a shell that must clear an inner one. The report shows the distance either way.
 3. **3V on a hemisphere: keep the 5/8 net with its lowest ring lifted (61/165/105), or cut at the row above (a shallower dome)?** Recommended: keep it (the full hemisphere's height and a level base); a "3/8" choice in S2 for those who prefer equal bottom triangles.

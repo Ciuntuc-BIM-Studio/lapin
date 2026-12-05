@@ -119,6 +119,8 @@ Cerut de Ionuț: „șabloane noi pentru grădină: un configurator de solarii �
 
 ### Întrebări deschise, cu răspunsurile recomandate
 
+**Răspuns (Ionuț, 05.12.2026): se iau toate răspunsurile recomandate de mai jos.**
+
 1. **Tipurile: resurse ale extensiei (ca la culturi) sau tipuri IFC adevărate (`IfcElementAssemblyType` legat prin IfcRelDefinesByType)?** Recomandat: resurse acum, ca biblioteca de culturi și exportul ei JSON; tipul IFC când exportul va ști să scrie tipul unui ansamblu de extensie (o etapă mică în lapin-pro).
 2. **Arcele: o parte pe arc (un `IfcMember` fiecare, id-uri stabile) sau o singură parte cu copii (`Unit` + `Instances`)?** Recomandat: o parte pe arc, cum e acum; la 15 arce, copiile mai grosiere pentru ecran (MeshSimplify) costă cel mai mult dintr-o comandă (aici ~1,3 s, dar mașina era foarte încărcată). Dacă se simte lent la solarii mari, copii ale unui singur arc, cu IFC-ul tot pe arce.
 3. **Valorile livrate** (profile Ø40 × 1,5 la 6 m, Ø60 × 2 la solarul gotic, folie 180 µm, țăruși 0,6 m, foi de policarbonat 2,1 × 6 m, geam 0,6 × 1,2 m, lățimile de folie 4–16 m): le confirmi sau le înlocuiești cu ale furnizorilor tăi? Recomandat: rămân indicative și editabile; nu e un calcul structural (vânt, zăpadă), și textul o spune.
