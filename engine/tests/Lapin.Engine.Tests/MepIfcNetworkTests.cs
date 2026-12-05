@@ -96,4 +96,73 @@ public class MepIfcNetworkTests
         Assert.Contains(connects, c => c[5] is StepRef r && r.Id == tee.Id);
         _ = branch;
     }
+    [Fact]
+    public void A_sink_waste_run_exports_connected_ports_and_its_sloped_pipe_length()
+    {
+        var f = new MepFixture();
+        var systemId = f.System(Services.Drainage);
+        var sinkId = f.Node(systemId, "sink", 0, 0);
+        // The stack inlet sits 55 mm in front of its insertion point.
+        var stackId = f.Node(systemId, "stack", 4, 0.055);
+        f.Draw(systemId, MepFixture.Pts((0, 0), (4, 0)),
+            new JsonObject { ["nodeId"] = sinkId, ["port"] = "waste" },
+            new JsonObject { ["nodeId"] = stackId, ["port"] = "in" });
+        var ifc = Export(f);
+
+        var nests = ifc.OfType("IFCRELNESTS").ToList();
+        List<StepEntity> Ports(StepEntity element) => Refs(nests.Single(n =>
+            n[4] is StepRef owner && owner.Id == element.Id)[5]).Select(r => ifc.Get(r)!).ToList();
+
+        var sink = Assert.Single(ifc.OfType("IFCSANITARYTERMINAL"));
+        Assert.Equal("SINK", ((StepEnum)sink[8]!).Value);
+        var waste = Assert.Single(Ports(sink), p => Name(p) == "waste");
+        var segments = ifc.OfType("IFCPIPESEGMENT").ToList();
+        Assert.Equal(2, segments.Count);
+        var run = Assert.Single(segments, p => Ports(p).Any(port => Name(port) == "start"));
+        var stack = Assert.Single(segments, p => p.Id != run.Id);
+        var inlet = Assert.Single(Ports(stack), p => Name(p) == "in");
+        var start = Assert.Single(Ports(run), p => Name(p) == "start");
+        var end = Assert.Single(Ports(run), p => Name(p) == "end");
+
+        Assert.All(new[] { waste, inlet, start, end }, port =>
+        {
+            Assert.Equal("PIPE", ((StepEnum)port[8]!).Value);
+            Assert.Equal("WASTEWATER", ((StepEnum)port[9]!).Value);
+        });
+        Assert.Equal("SOURCE", ((StepEnum)waste[7]!).Value);
+        Assert.Equal("SINK", ((StepEnum)inlet[7]!).Value);
+        var connections = ifc.OfType("IFCRELCONNECTSPORTS").ToList();
+        Assert.Equal(2, connections.Count);
+        Assert.Contains(connections, c => ((StepRef)c[4]!).Id == start.Id && ((StepRef)c[5]!).Id == waste.Id);
+        Assert.Contains(connections, c => ((StepRef)c[4]!).Id == end.Id && ((StepRef)c[5]!).Id == inlet.Id);
+
+        var system = Assert.Single(ifc.OfType("IFCDISTRIBUTIONSYSTEM"));
+        Assert.Equal("WASTEWATER", ((StepEnum)system[6]!).Value);
+        var assignment = Assert.Single(ifc.OfType("IFCRELASSIGNSTOGROUP"),
+            a => a[6] is StepRef group && group.Id == system.Id);
+        Assert.Equal(new[] { sink.Id, run.Id, stack.Id }.Order().ToArray(),
+            Refs(assignment[4]).Select(r => r.Id).Order().ToArray());
+
+        var set = Assert.Single(ifc.OfType("IFCRELDEFINESBYPROPERTIES")
+            .Where(r => Refs(r[4]).Any(o => o.Id == run.Id))
+            .Select(r => ifc.Get(r[5])!),
+            q => q.Type == "IFCELEMENTQUANTITY" && Name(q) == "Lapin_Mep");
+        var project = Assert.Single(ifc.OfType("IFCPROJECT"));
+        var unitAssignment = ifc.Get(project[8])!;
+        var lengthUnit = Assert.Single(Refs(unitAssignment[0]).Select(r => ifc.Get(r)!),
+            u => u.Type == "IFCSIUNIT" && u[1] is StepEnum e && e.Value == "LENGTHUNIT");
+        Assert.Null(lengthUnit[2]);
+        Assert.Equal("METRE", ((StepEnum)lengthUnit[3]!).Value);
+
+        // The sink's waste is at 0.85 m and the stack inlet is at 0.50 m.
+        var expected = Math.Sqrt(4.0 * 4.0 + 0.35 * 0.35);
+        var quantities = Refs(set[5]).Select(r => ifc.Get(r)!).ToList();
+        foreach (var quantityName in new[] { "Length", "PipeLength" })
+        {
+            var quantity = Assert.Single(quantities, q =>
+                q.Type == "IFCQUANTITYLENGTH" && StepFile.Decode((string)q[0]!) == quantityName);
+            Assert.Null(quantity[2]);
+            Assert.Equal(expected, Convert.ToDouble(quantity[3]), 6);
+        }
+    }
 }
