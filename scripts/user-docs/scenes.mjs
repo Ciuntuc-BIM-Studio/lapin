@@ -16414,6 +16414,19 @@ export const scenes = [
       await t.wait(800);
       await propsAdvanced(t);
       await t.until(async () => (await page.locator('[data-testid=array-path-lost]').count()) === 1, 'the Array section says its path was deleted');
+      // Decision 1183, stages 1-4: the array is a parametric group. Opened from a copy's properties (a double-click does the same),
+      // the edit bar names the item; the copy moved on its own lists what differs, and Reset to the array puts it back.
+      await page.locator('[data-action=array-edit]').click();
+      await t.until(async () => (await page.locator('[data-testid=array-crumb]').count()) === 1, 'the edit bar names the item');
+      await t.cmd('element.transform', { ids: [copy.id], op: 'move', by: [0.4, 0] });
+      await t.wait(600);
+      await propsAdvanced(t);
+      await t.until(async () => (await page.locator('[data-testid=array-overrides]').count()) === 1, 'the copy lists what differs from the array');
+      await t.shot('array-edit');
+      await page.locator('[data-action=array-reset]').click();
+      await t.until(async () => (await page.locator('[data-testid=array-overrides]').count()) === 0, 'the copy reset to the array');
+      await page.keyboard.press('Escape');
+      await t.until(async () => (await page.locator('.scope-bar').count()) === 0, 'Esc leaves the array');
     },
   },
   {
