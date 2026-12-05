@@ -9264,6 +9264,14 @@ export const RO: Record<string, string> = {
   "From the curtain wall's base": "De la baza peretelui cortină",
   "Transom line": "Linie de traversă",
   "Edits that wait for their line:": "Modificări care își așteaptă linia:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Editează repetarea",
+  "Differs from the array": "Diferă de repetare",
+  "Reset to the array": "Readu la repetare",
+  "Place and shape": "Poziție și formă",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Sursa: ce schimbi la ea ajunge la fiecare copie care nu diferă de repetare.",
+  "Changes to this copy alone are kept as overrides.": "Schimbările doar la această copie rămân ca abateri.",
+  "Double-click an item does the same": "Dublu clic pe un element face la fel",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9299,6 +9307,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Elementul ${m[1]} diferă acum de repetare`],
+  [/^item (\d+)$/, (m) => `elementul ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Proiectul listează ${m[1]} practici de proiect și niciun element de aici nu dă valoarea pe care o citesc.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => RO[x] ?? x; return `${tr(m[1])} se citește doar pe ${tr(m[2])}. Încă nemăsurate: ${tr(m[3])}.`; }],

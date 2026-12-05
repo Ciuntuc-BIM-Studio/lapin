@@ -22,12 +22,13 @@ export function placeOf(at: number[] | undefined, base: Vec2): Vec2 {
 
 /** The array's grips on one of its elements: only on the first item still there, so a selection of several drags each once. */
 export function arrayGrips(node: NodeDto, nodes: Map<string, NodeDto>): Grip[] {
-  let arr: NodeDto | null = null;
-  for (const n of nodes.values()) if (n.type === 'LapinArray' && itemsOf(n).some((i) => i.ids?.includes(node.id))) { arr = n; break; }
+  // The array selected as one (decision 1183), or its first item.
+  let arr: NodeDto | null = node.type === 'LapinArray' ? node : null;
+  if (!arr) for (const n of nodes.values()) if (n.type === 'LapinArray' && itemsOf(n).some((i) => i.ids?.includes(node.id))) { arr = n; break; }
   if (!arr) return [];
   const items = itemsOf(arr);
   const first = items.find((i) => (i.ids ?? []).some((id) => nodes.has(id)));
-  if (!first || first.ids?.[0] !== node.id) return [];
+  if (arr !== node && (!first || first.ids?.[0] !== node.id)) return [];
   const base = pt(arr.props.base);
   if (!base) return [];
   const id = arr.id;

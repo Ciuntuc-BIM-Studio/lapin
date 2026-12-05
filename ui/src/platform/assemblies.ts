@@ -6,7 +6,7 @@
  * level up and lets go at the top, a click on nothing lets go, Ctrl/Cmd+click takes the element directly, and a
  * breadcrumb over the view (DrillCrumbs) names the levels. While inside a whole, what is outside it is dimmed.
  *
- * Groups (docs/groups.md) are the top of the same chain: an element's group, then its wholes, then the element
+ * Arrays (decision 1183) and groups (docs/groups.md) are the top of the same chain: an element's array, its group, then its wholes, then the element
  * (the engine's `core.assemblyPath`, Assemblies.cs, is the same rule). A group opened by a double-click stays the edit
  * scope (scope.ts) it is: inside it the chain starts below the group. Off, picking is what it was: a group's member
  * picks the group, everything else picks itself (groups.ts' pickTarget).
@@ -20,6 +20,7 @@ import { useDisplay } from '../app/display';
 import { clickMode, picksLeaf, type Mods, type NavStyle } from '../app/navStyle';
 import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget } from './groups';
 import { useScope } from './scope';
+import { ARRAY, arrayItemOf, itemsOf } from './arrays';
 
 export const AGGREGATES = 'IfcRelAggregates';
 
@@ -62,6 +63,9 @@ export function assemblyPath(id: string, nodes: Nodes = useSession.getState().no
   if (nodes.get(path[0])?.type !== GROUP) {
     for (const x of path) { const g = groupOf(x, relations); if (g) { path.unshift(g); break; } }
   }
+  // An array's item (an element or a group) under its array (decision 1183).
+  const it = nodes.get(path[0])?.type !== ARRAY ? arrayItemOf(path[0], nodes, relations) : undefined;
+  if (it && it.root === path[0]) path.unshift(it.array);
   return path;
 }
 
@@ -72,7 +76,8 @@ export function descendantsOf(id: string, nodes: Nodes = useSession.getState().n
   const stack = [id];
   while (stack.length) {
     const x = stack.pop()!;
-    const kids = nodes.get(x)?.type === GROUP ? membersOf(x, relations) : SPATIAL.has(nodes.get(x)?.type ?? '') ? [] : down.get(x) ?? [];
+    const type = nodes.get(x)?.type ?? '';
+    const kids = type === GROUP ? membersOf(x, relations) : type === ARRAY ? itemsOf(nodes.get(x)).flatMap((i) => i.ids ?? []) : SPATIAL.has(type) ? [] : down.get(x) ?? [];
     for (const k of kids) if (!out.has(k) && k !== id) { out.add(k); stack.push(k); }
   }
   return out;

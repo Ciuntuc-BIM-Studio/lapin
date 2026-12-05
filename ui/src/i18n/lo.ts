@@ -9363,6 +9363,14 @@ export const LO: Record<string, string> = {
   "From the curtain wall's base": "ຈາກຖານຂອງຝາແກ້ວ",
   "Transom line": "ເສັ້ນໄມ້ນອນແບ່ງຊ່ອງ",
   "Edits that wait for their line:": "ການແກ້ໄຂທີ່ລໍຖ້າເສັ້ນຂອງມັນ:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "ແກ້ໄຂແຖວ",
+  "Differs from the array": "ແຕກຕ່າງຈາກແຖວ",
+  "Reset to the array": "ຄືນຄ່າຕາມແຖວ",
+  "Place and shape": "ຕຳແໜ່ງ ແລະ ຮູບຮ່າງ",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "ຕົ້ນສະບັບ: ສິ່ງທີ່ທ່ານປ່ຽນໃນມັນຈະໄປເຖິງທຸກສຳເນົາທີ່ບໍ່ແຕກຕ່າງຈາກແຖວ.",
+  "Changes to this copy alone are kept as overrides.": "ການປ່ຽນແປງສະເພາະສຳເນົານີ້ຈະຖືກເກັບໄວ້ເປັນຂໍ້ຍົກເວັ້ນ.",
+  "Double-click an item does the same": "ຄລິກສອງເທື່ອໃສ່ລາຍການກໍເຮັດຄືກັນ",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9398,6 +9406,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `ລາຍການ ${m[1]} ດຽວນີ້ແຕກຕ່າງຈາກແຖວ`],
+  [/^item (\d+)$/, (m) => `ລາຍການ ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `ໂຄງການລະບຸແນວປະຕິບັດທີ່ດີ ${m[1]} ອັນ, ແລະບໍ່ມີອົງປະກອບໃດຢູ່ນີ້ໃຫ້ຄ່າທີ່ພວກມັນອ່ານ.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => LO[x] ?? x; return `${tr(m[1])} ອ່ານສະເພາະໃນ ${tr(m[2])}. ຍັງບໍ່ໄດ້ວັດແທກ: ${tr(m[3])}.`; }],

@@ -9302,6 +9302,14 @@ export const ZH: Record<string, string> = {
   "From the curtain wall's base": "从幕墙底部",
   "Transom line": "横梃线",
   "Edits that wait for their line:": "等待其线的编辑：",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "编辑阵列",
+  "Differs from the array": "与阵列不同",
+  "Reset to the array": "重置为阵列",
+  "Place and shape": "位置和形状",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "源对象：对它的更改会传到每个与阵列无差异的副本。",
+  "Changes to this copy alone are kept as overrides.": "仅对此副本的更改会作为覆盖保留。",
+  "Double-click an item does the same": "双击某一项效果相同",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -9336,6 +9344,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `第 ${m[1]} 项现在与阵列不同`],
+  [/^item (\d+)$/, (m) => `第 ${m[1]} 项`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `项目列出了 ${m[1]} 条最佳实践，但这里没有构件给出它们读取的值。`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => ZH[x] ?? x; return `${tr(m[1])} 仅在${tr(m[2])}上读取。尚未测量：${tr(m[3])}。`; }],

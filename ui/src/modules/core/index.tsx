@@ -11,7 +11,7 @@ import { Aperture, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, Co
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { CopyToStoreysIcon, ElevationIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
-import { useSession } from '../../engine/session';
+import { executeRewriters, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
@@ -49,7 +49,8 @@ import { MatchOptions, matchProperties } from './matchTool';
 import { arraySelection } from './arrayTool';
 import { GroupSection } from './GroupSection';
 import { isLightish, LightSection } from './LightSection';
-import { ArraySection, arrayOf } from './ArraySection';
+import { ArrayCrumb, ArraySection, arrayOf } from './ArraySection';
+import { arrayScopeParts, sourceEdit } from '../../platform/arrays';
 import { arrayGrips } from './arrayGrips';
 import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
@@ -227,6 +228,10 @@ const openingsCheck: ToolDef = {
   id: 'manage.openingsMep', label: 'Clash check…', icon: SquareDashed,
   run: () => { if (hasModule('clash')) { useClashMode.setState({ mode: 'openings' }); useUi.setState({ dialog: 'clashes' }); } else useUi.setState({ dialog: 'coordination' }); },
 };
+
+// An array's edit mode (decision 1183): its breadcrumb's item, and a command on its source alone sent as array.editSource.
+arrayScopeParts.bar = ArrayCrumb;
+executeRewriters.add(sourceEdit);
 
 const core: LapinModule = {
   id: 'core',

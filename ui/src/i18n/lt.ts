@@ -15406,6 +15406,14 @@ export const LT: Record<string, string> = {
   "From the curtain wall's base": "Nuo fasadinės sienos apačios",
   "Transom line": "Skersinio linija",
   "Edits that wait for their line:": "Pakeitimai, laukiantys savo linijos:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Redaguoti masyvą",
+  "Differs from the array": "Skiriasi nuo masyvo",
+  "Reset to the array": "Atstatyti pagal masyvą",
+  "Place and shape": "Vieta ir forma",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Šaltinis: tai, ką jame pakeičiate, pasiekia kiekvieną kopiją, kuri nesiskiria nuo masyvo.",
+  "Changes to this copy alone are kept as overrides.": "Tik šios kopijos pakeitimai išlaikomi kaip nukrypimai.",
+  "Double-click an item does the same": "Dukart spustelėjus elementą įvyksta tas pats",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -15433,6 +15441,9 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Elementas ${m[1]} dabar skiriasi nuo masyvo`],
+  [/^item (\d+)$/, (m) => `elementas ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Projektas nurodo gerųjų praktikų: ${m[1]}, ir joks elementas čia neduoda vertės, kurią jos skaito.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => LT[x] ?? x; return `${tr(m[1])} skaitomas tik: ${tr(m[2])}. Dar neišmatuota: ${tr(m[3])}.`; }],

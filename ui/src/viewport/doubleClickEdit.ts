@@ -4,8 +4,8 @@
  *
  * - inside an edit mode (a group, a part, an MEP system…), a double click on empty space or on what lies outside it leaves it,
  *   as Esc and Done do;
- * - a group's member opens the group (docs/groups.md), so a component's instance too; a view's mark in a plan or a drawing opens
- *   its view;
+ * - an array's item opens the array (docs/plan-array-groups.md, decision 1183), a group's member the group (docs/groups.md), so a
+ *   component's instance too; a view's mark in a plan or a drawing opens its view;
  * - then each module's handlers (`doubleClickHandlers`, platform/scope.ts): Studio's a floor's, a ceiling's, an opening's, a drawn
  *   room's, a platform's or a hardscape's outline as a sketch, and a solid or part in its edit mode; architecture's a roof's or
  *   a balcony's configurator, a stair's sketch or type, a curtain wall's panels, a door's or window's type; civil's a terrain's
@@ -20,6 +20,7 @@ import { useSession } from '../engine/session';
 import { useUi } from '../app/store';
 import { usePrefs } from '../app/prefs';
 import { openGroupOf } from '../platform/groups';
+import { openArrayOf } from '../platform/arrays';
 import { doubleClickHandlers, exitScope, useScope, type DoubleClickView } from '../platform/scope';
 import { openPickedView } from './openView';
 import { editDimension } from './dimensionEdit';
@@ -36,6 +37,8 @@ export function doubleClickEdit(id: string | null, view: DoubleClickView, at?: V
     void exitScope();
     return true;
   }
+  // An array's item opens the array (decision 1183), before its group: an array of groups is opened whole.
+  if (id && openArrayOf(id)) return true;
   if (id && openGroupOf(id)) return true;
   if (id && view !== '3d' && openPickedView(id)) return true;
   for (const h of doubleClickHandlers) if (h(id, view)) return true;

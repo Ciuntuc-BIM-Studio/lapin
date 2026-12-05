@@ -9305,6 +9305,14 @@ export const DA: Record<string, string> = {
   "From the curtain wall's base": "Fra facadeglasvæggens fod",
   "Transom line": "Tværpostlinje",
   "Edits that wait for their line:": "Ændringer der venter på deres linje:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Rediger rækken",
+  "Differs from the array": "Afviger fra rækken",
+  "Reset to the array": "Nulstil til rækken",
+  "Place and shape": "Placering og form",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Kilden: det, du ændrer på den, når hver kopi, der ikke afviger fra rækken.",
+  "Changes to this copy alone are kept as overrides.": "Ændringer af kun denne kopi bevares som afvigelser.",
+  "Double-click an item does the same": "Dobbeltklik på et element gør det samme",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9342,6 +9350,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Element ${m[1]} afviger nu fra rækken`],
+  [/^item (\d+)$/, (m) => `element ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Projektet angiver ${m[1]} gode praksisser, og intet element her giver den værdi, de læser.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => DA[x] ?? x; return `${tr(m[1])} læses kun på ${tr(m[2])}. Endnu ikke målt: ${tr(m[3])}.`; }],

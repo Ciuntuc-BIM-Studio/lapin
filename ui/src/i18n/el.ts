@@ -15429,6 +15429,14 @@ export const EL: Record<string, string> = {
   "From the curtain wall's base": "Από τη βάση της πρόσοψης",
   "Transom line": "Γραμμή οριζόντιου σταθερού",
   "Edits that wait for their line:": "Αλλαγές που περιμένουν τη γραμμή τους:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Επεξεργασία της διάταξης",
+  "Differs from the array": "Διαφέρει από τη διάταξη",
+  "Reset to the array": "Επαναφορά στη διάταξη",
+  "Place and shape": "Θέση και σχήμα",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Η πηγή: ό,τι αλλάζετε σε αυτήν φτάνει σε κάθε αντίγραφο που δεν διαφέρει από τη διάταξη.",
+  "Changes to this copy alone are kept as overrides.": "Οι αλλαγές μόνο σε αυτό το αντίγραφο διατηρούνται ως αποκλίσεις.",
+  "Double-click an item does the same": "Ένα διπλό κλικ σε ένα στοιχείο κάνει το ίδιο",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -15462,6 +15470,9 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Το στοιχείο ${m[1]} διαφέρει πλέον από τη διάταξη`],
+  [/^item (\d+)$/, (m) => `στοιχείο ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Το έργο απαριθμεί ${m[1]} καλές πρακτικές, και κανένα στοιχείο εδώ δεν δίνει την τιμή που διαβάζουν.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => EL[x] ?? x; return `${tr(m[1])}: διαβάζεται μόνο σε ${tr(m[2])}. Δεν μετρώνται ακόμη: ${tr(m[3])}.`; }],

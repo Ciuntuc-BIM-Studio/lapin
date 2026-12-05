@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import type { NodeDto, RelationDto } from '../engine/protocol';
 import { useSession } from '../engine/session';
 import { enterScope, useScope } from './scope';
+import { ARRAY, arrayItemOf, arrayMembers } from './arrays';
 
 export const GROUP = 'IfcGroup';
 export const ASSIGNS = 'IfcRelAssignsToGroup';
@@ -40,12 +41,21 @@ type PickRedirect = (id: string) => string | undefined;
 const redirects: PickRedirect[] = [];
 export function addPickRedirect(f: PickRedirect): void { if (!redirects.includes(f)) redirects.push(f); }
 
-/** What a pick of `id` selects: its group (or what a module redirects it to), unless a group (or another scope) is open. */
+/**
+ * What a pick of `id` selects: its array (decision 1183) or its group (or what a module redirects it to), unless a group
+ * (or another scope) is open. Inside an open array, an item that is a group is picked whole.
+ */
 export function pickTarget(id: string | null | undefined): string | null {
   if (!id) return null;
-  if (useScope.getState().scope) return id;
+  const scope = useScope.getState().scope;
+  if (scope) {
+    const it = useSession.getState().nodes.get(scope.id)?.type === ARRAY ? arrayItemOf(id) : undefined;
+    return it?.array === scope.id ? it.root : id;
+  }
   const g = groupOf(id);
-  if (g) return g;
+  if (g) return arrayItemOf(g)?.array ?? g;
+  const it = arrayItemOf(id);
+  if (it) return it.array;
   for (const f of redirects) { const to = f(id); if (to) return to; }
   return id;
 }
@@ -70,6 +80,8 @@ export function shownSelection(selected: readonly string[], nodes: ReadonlyMap<s
   for (const id of selected) {
     const node = nodes.get(id);
     if (node?.type === GROUP) for (const m of membersOf(id, relations)) out.add(m);
+    // An array selected as one: every item, a group's members with it (decision 1183).
+    if (node?.type === ARRAY) for (const m of arrayMembers(id, nodes, relations)) out.add(m);
     for (const f of expanders) for (const m of f(id, node) ?? []) out.add(m);
   }
   return out;

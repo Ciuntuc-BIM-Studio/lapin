@@ -15438,6 +15438,14 @@ export const TH: Record<string, string> = {
   "From the curtain wall's base": "จากฐานผนังม่านกระจก",
   "Transom line": "เส้นลูกฟักนอน",
   "Edits that wait for their line:": "การแก้ไขที่รอเส้นของมัน:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "แก้ไขอาร์เรย์",
+  "Differs from the array": "ต่างจากอาร์เรย์",
+  "Reset to the array": "คืนค่าตามอาร์เรย์",
+  "Place and shape": "ตำแหน่งและรูปร่าง",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "ต้นฉบับ: สิ่งที่คุณเปลี่ยนในต้นฉบับจะไปถึงทุกสำเนาที่ไม่ต่างจากอาร์เรย์.",
+  "Changes to this copy alone are kept as overrides.": "การเปลี่ยนแปลงเฉพาะสำเนานี้จะถูกเก็บไว้เป็นข้อยกเว้น.",
+  "Double-click an item does the same": "ดับเบิลคลิกที่รายการก็ทำเช่นเดียวกัน",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15473,6 +15481,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `รายการ ${m[1]} ต่างจากอาร์เรย์แล้ว`],
+  [/^item (\d+)$/, (m) => `รายการ ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `โครงการระบุแนวปฏิบัติที่ดี ${m[1]} ข้อ และไม่มีองค์อาคารใดที่นี่ให้ค่าที่แนวปฏิบัติเหล่านั้นอ่าน`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => TH[x] ?? x; return `${tr(m[1])} อ่านเฉพาะบน${tr(m[2])}เท่านั้น ยังไม่ได้วัด: ${tr(m[3])}`; }],

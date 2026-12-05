@@ -15438,6 +15438,14 @@ export const SV: Record<string, string> = {
   "From the curtain wall's base": "Från glasfasadens fot",
   "Transom line": "Tvärpostlinje",
   "Edits that wait for their line:": "Ändringar som väntar på sin linje:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Redigera mönstret",
+  "Differs from the array": "Skiljer sig från mönstret",
+  "Reset to the array": "Återställ till mönstret",
+  "Place and shape": "Läge och form",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Källan: det du ändrar på den når varje kopia som inte skiljer sig från mönstret.",
+  "Changes to this copy alone are kept as overrides.": "Ändringar av bara denna kopia behålls som avvikelser.",
+  "Double-click an item does the same": "Ett dubbelklick på ett objekt gör detsamma",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15473,6 +15481,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Objekt ${m[1]} skiljer sig nu från mönstret`],
+  [/^item (\d+)$/, (m) => `objekt ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Projektet listar ${m[1]} goda praxis, och inget element här ger det värde de läser.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => SV[x] ?? x; return `${tr(m[1])} läses endast på ${tr(m[2])}. Ännu inte mätt: ${tr(m[3])}.`; }],

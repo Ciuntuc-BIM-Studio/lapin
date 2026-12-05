@@ -96,7 +96,14 @@ export function applyDiff(d: Diff): void {
 export const REMEMBERED_IDS = ['wallTypeId', 'slabTypeId', 'doorTypeId', 'windowTypeId', 'stairTypeId', 'rampTypeId', 'ceilingTypeId', 'skirtingTypeId', 'roomFinishTypeId', 'curtainTypeId', 'memberTypeId', 'joistTypeId', 'roofId'] as const;
 
 /** Run an engine command; its diff arrives as an event. Errors land in the session. */
+/**
+ * What a module sends in place of a command (an array's source edited in its edit mode becomes array.editSource, decision 1183):
+ * the first that answers decides; null leaves the command as it is.
+ */
+export const executeRewriters = new Set<(command: string, args: Record<string, unknown>) => { command: string; args: Record<string, unknown> } | null>();
+
 export async function execute(command: string, args: Record<string, unknown> = {}): Promise<unknown> {
+  for (const f of executeRewriters) { const to = f(command, args); if (to) { ({ command, args } = to); break; } }
   if (recording) { recording.push({ command, args }); return null; }
   // The same edit asked again while the first still runs (app report #187): said so, not queued behind it a second time.
   const end = begin(command, args);

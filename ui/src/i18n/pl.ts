@@ -9310,6 +9310,14 @@ export const PL: Record<string, string> = {
   "From the curtain wall's base": "Od podstawy ściany osłonowej",
   "Transom line": "Linia poprzeczki",
   "Edits that wait for their line:": "Zmiany czekające na swoją linię:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Edytuj szyk",
+  "Differs from the array": "Różni się od szyku",
+  "Reset to the array": "Przywróć według szyku",
+  "Place and shape": "Położenie i kształt",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Źródło: to, co w nim zmienisz, trafia do każdej kopii, która nie różni się od szyku.",
+  "Changes to this copy alone are kept as overrides.": "Zmiany tylko tej kopii są zachowywane jako odstępstwa.",
+  "Double-click an item does the same": "Dwukrotne kliknięcie elementu robi to samo",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -9352,6 +9360,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Element ${m[1]} różni się teraz od szyku`],
+  [/^item (\d+)$/, (m) => `element ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Projekt wymienia ${m[1]} dobre praktyki, a żaden element tutaj nie daje wartości, którą one odczytują.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => PL[x] ?? x; return `${tr(m[1])} odczytuje się tylko na: ${tr(m[2])}. Jeszcze nie zmierzono: ${tr(m[3])}.`; }],

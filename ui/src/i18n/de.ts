@@ -9268,6 +9268,14 @@ export const DE: Record<string, string> = {
   "From the curtain wall's base": "Von der Unterkante der Vorhangfassade",
   "Transom line": "Riegellinie",
   "Edits that wait for their line:": "Änderungen, die auf ihre Linie warten:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Array bearbeiten",
+  "Differs from the array": "Weicht vom Array ab",
+  "Reset to the array": "Auf das Array zurücksetzen",
+  "Place and shape": "Lage und Form",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Die Quelle: Was du an ihr änderst, erreicht jede Kopie, die nicht vom Array abweicht.",
+  "Changes to this copy alone are kept as overrides.": "Änderungen nur an dieser Kopie bleiben als Abweichungen erhalten.",
+  "Double-click an item does the same": "Ein Doppelklick auf ein Element bewirkt dasselbe",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9305,6 +9313,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "über 0.3, nicht zulässig: das Tragwerk versteifen.",
 };
 export const DE_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Element ${m[1]} weicht jetzt vom Array ab`],
+  [/^item (\d+)$/, (m) => `Element ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Das Projekt listet ${m[1]} Projektpraktiken, und kein Element hier liefert den Wert, den sie lesen.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => DE[x] ?? x; return `${tr(m[1])} wird nur an ${tr(m[2])} gelesen. Noch nicht gemessen: ${tr(m[3])}.`; }],

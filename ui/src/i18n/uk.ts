@@ -15416,6 +15416,14 @@ export const UK: Record<string, string> = {
   "From the curtain wall's base": "Від низу навісної стіни",
   "Transom line": "Лінія ригеля",
   "Edits that wait for their line:": "Правки, що чекають на свою лінію:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Редагувати масив",
+  "Differs from the array": "Відрізняється від масиву",
+  "Reset to the array": "Повернути до масиву",
+  "Place and shape": "Положення і форма",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Вихідний елемент: те, що ви в ньому змінюєте, доходить до кожної копії, яка не відрізняється від масиву.",
+  "Changes to this copy alone are kept as overrides.": "Зміни лише цієї копії зберігаються як відхилення.",
+  "Double-click an item does the same": "Подвійне клацання по елементу робить те саме",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15460,6 +15468,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
 };
 export const UK_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Елемент ${m[1]} тепер відрізняється від масиву`],
+  [/^item (\d+)$/, (m) => `елемент ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Проєкт містить практик: ${m[1]}, і жоден елемент тут не дає значення, яке вони читають.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => UK[x] ?? x; return `${tr(m[1])}: читається лише на: ${tr(m[2])}. Ще не вимірюється: ${tr(m[3])}.`; }],

@@ -9310,6 +9310,14 @@ export const ES: Record<string, string> = {
   "From the curtain wall's base": "Desde la base del muro cortina",
   "Transom line": "Línea de travesaño",
   "Edits that wait for their line:": "Cambios que esperan su línea:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Editar la matriz",
+  "Differs from the array": "Difiere de la matriz",
+  "Reset to the array": "Restablecer a la matriz",
+  "Place and shape": "Posición y forma",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "El origen: lo que cambies en él llega a cada copia que no difiere de la matriz.",
+  "Changes to this copy alone are kept as overrides.": "Los cambios solo en esta copia se conservan como excepciones.",
+  "Double-click an item does the same": "Un doble clic en un elemento hace lo mismo",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9347,6 +9355,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
 };
 export const ES_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `El elemento ${m[1]} ahora difiere de la matriz`],
+  [/^item (\d+)$/, (m) => `elemento ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `El proyecto lista ${m[1]} buenas prácticas, y ningún elemento de aquí da el valor que leen.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => ES[x] ?? x; return `${tr(m[1])} se lee solo en ${tr(m[2])}. Aún sin medir: ${tr(m[3])}.`; }],

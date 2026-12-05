@@ -15416,6 +15416,14 @@ export const RU: Record<string, string> = {
   "From the curtain wall's base": "От низа навесной стены",
   "Transom line": "Линия ригеля",
   "Edits that wait for their line:": "Правки, ожидающие своей линии:",
+  // Arrays as parametric groups (decision 1183): the edit mode, the source, a copy's overrides.
+  "Edit the array": "Редактировать массив",
+  "Differs from the array": "Отличается от массива",
+  "Reset to the array": "Вернуть к массиву",
+  "Place and shape": "Положение и форма",
+  "The source: what you change on it reaches every copy that does not differ from the array.": "Исходный элемент: то, что вы в нём меняете, доходит до каждой копии, которая не отличается от массива.",
+  "Changes to this copy alone are kept as overrides.": "Изменения только этой копии сохраняются как отклонения.",
+  "Double-click an item does the same": "Двойной щелчок по элементу делает то же самое",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15458,6 +15466,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  // An array's copy come to differ from it, and the edit bar's item (decision 1183).
+  [/^Item (\d+) now differs from the array$/, (m) => `Элемент ${m[1]} теперь отличается от массива`],
+  [/^item (\d+)$/, (m) => `элемент ${m[1]}`],
   // Project best practices and NDP profiles (PR #186, decision 1129): a count, a practice's scope, the editors' problems.
   [/^The project lists (\d+) best practices, and no element here gives the value it reads\.$/, (m) => `Проект содержит практик: ${m[1]}, и ни один элемент здесь не даёт значения, которое они читают.`],
   [/^(.+) is read on (.+) only\. Not measured yet: (.+)\.$/, (m) => { const tr = (x: string) => RU[x] ?? x; return `${tr(m[1])}: читается только на: ${tr(m[2])}. Ещё не измеряется: ${tr(m[3])}.`; }],
