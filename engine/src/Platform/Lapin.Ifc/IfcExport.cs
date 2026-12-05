@@ -898,8 +898,10 @@ public static partial class IfcExport
             var slopes = o.RoofSlopes && kind.Class == IfcClass.Roof && e.Attrs[IfcSource.Key] == null && parts.Any(p => p.Pieces is { Count: > 1 });
             if (slopes) parts = [.. parts.SelectMany(p => p.Pieces is { Count: > 1 } pcs ? pcs.Select(pc => new GeometryPart(pc.Name, p.Color, pc.Solid, p.Material, $"{p.Key}:{pc.Key}")) : [p])];
             // A wall of layers only is one body with its layer set; one with zones, lintels or a ring beam (a roof with its planes and timber, a footing with its sole) is a parent over its parts.
-            // A door's frame and leaf, a column's body, a terrain: one element. Only a wall, a roof and a footing hold parts that are elements of their own.
+            // A door's frame and leaf, a column's body, a terrain: one element. Only a wall, a roof and a footing hold parts that are elements of their own
+            // (and a roller shutter its box, curtain, guide rails and bottom slat, forum topic 388).
             var grouped = slopes || o.Grouped && (kind.Class is IfcClass.Wall or IfcClass.Roof or IfcClass.Footing or "IfcCurtainWall" or IfcClass.Stair or IfcClass.Ramp or "IfcElementAssembly"
+                || kind.Class == "IfcShadingDevice" && parts.Any(p => p.Key?.StartsWith("shutter:", StringComparison.Ordinal) == true)
                 || kind.Class == IfcClass.Slab && parts.Any(p => p.Key?.StartsWith("clt:", StringComparison.Ordinal) == true || p.Key?.StartsWith("wood:", StringComparison.Ordinal) == true || p.Key?.StartsWith("bb-", StringComparison.Ordinal) == true)) && parts.Count > 1 && !parts.All(p => (p.Key ?? "").StartsWith("layer:", StringComparison.Ordinal));
             // A door or window: placed with its local +Y the way its panels open, which IFC's left and right are seen along.
             var joinery = e.Class is IfcClass.Door or IfcClass.Window && !grouped ? s.Catalog.Get<IJoineryIfc>() : null;

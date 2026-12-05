@@ -153,7 +153,9 @@ public static class Openings
         var fill = FillOf(m, opening.Id);
         var spec = fill == null ? null : SpecOf(m, fill.Id);
         var (width, height) = spec == null ? (opening.Num("width", BareWidth), opening.Num("height", BareHeight))
-            : (opening.NumOrNull(HoleWidthKey) ?? spec.Width, opening.NumOrNull(HoleHeightKey) ?? spec.Height);
+            : (opening.NumOrNull(HoleHeightKey) is { } own ? (opening.NumOrNull(HoleWidthKey) ?? spec.Width, own)
+                // A monoblock roller shutter's box over a rectangular door or window (forum topic 388, decision 1199): its opening that much higher, the fill at its bottom.
+                : (opening.NumOrNull(HoleWidthKey) ?? spec.Width, spec.Height + (JoineryShapes.Shaped(spec) ? 0 : Sunshades.BoxInWall(m, fill!))));
         // Over the finished floor (forum topic 192): raised by the floor's height over the wall's base, worked out now.
         var sillBase = OpeningSills.BaseOf(m, opening);
         var sill = OpeningSills.FromFinished(opening) ? opening.Num("sill") + sillBase : opening.Num("sill");

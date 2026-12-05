@@ -118,15 +118,70 @@ public static class Sunshades
         ],
             D(("projection", 2.5), ("rafterSpacing", 0.6), ("rafterWidth", 0.06), ("rafterDepth", 0.18), ("beamWidth", 0.12), ("beamDepth", 0.24), ("slats", true), ("slatSpacing", 0.2), ("slatSize", 0.04),
               ("posts", true), ("postSize", 0.12), ("overhangLeft", 0.3), ("overhangRight", 0.3), ("gap", 0.3), ("material", "Timber larch"), ("supportMaterial", "Steel black"))),
+        // Its slats turn to 90° (closed, forum topic 388); a negative distance off the wall sets it into the reveal, its box at the opening's top.
         new("jalousie", "External venetian blind", "JALOUSIE", null, false,
         [
-            L("slatWidth", "Slat width", 0.02, 0.3), L("slatThickness", "Slat thickness", 0.001, 0.02), L("spacing", "Spacing", 0.02, 0.3), A("angle", "Slat angle", -80, 80),
-            N("lowered", "Lowered (0–1)", 0, 1), L("boxHeight", "Head box height", 0.05, 0.5), L("boxDepth", "Head box depth", 0.05, 0.5), B("rails", "Guide rails"), L("standoff", "Off the wall", 0, 0.5),
+            L("slatWidth", "Slat width", 0.02, 0.3), L("slatThickness", "Slat thickness", 0.001, 0.02), L("spacing", "Spacing", 0.02, 0.3), A("angle", "Slat angle", -90, 90),
+            N("lowered", "Lowered (0–1)", 0, 1), L("boxHeight", "Head box height", 0.05, 0.5), L("boxDepth", "Head box depth", 0.05, 0.5), B("rails", "Guide rails"),
+            L("standoff", "Off the wall (negative: into the reveal)", -0.4, 0.5),
             .. AcrossWindow, M("material", "Material"),
         ],
             D(("slatWidth", 0.08), ("slatThickness", 0.004), ("spacing", 0.07), ("angle", 45), ("lowered", 1), ("boxHeight", 0.15), ("boxDepth", 0.14), ("rails", true), ("standoff", 0.03),
               ("overhangLeft", 0.03), ("overhangRight", 0.03), ("below", 0), ("above", 0), ("height", 1.5), ("material", "Aluminium grey"))),
+        // A roller shutter (forum topic 388, GitHub #38, decision 1199): its box over the window in the wall (monoblock: the opening
+        // grows by the box's height, the lintel over it), on the facade (front) or in the reveal at the opening's top; a curtain of
+        // slats in guide rails, its bottom slat; lowered by its type or by itself.
+        new("shutter", "Roller shutter", "SHUTTER", null, false,
+        [
+            C("position", "Box", ["monoblock", "front", "reveal"]),
+            L("boxHeight", "Box height", 0.08, 0.5), L("boxDepth", "Box depth", 0.06, 0.5), C("boxShape", "Box shape", ["rect", "rounded"], ("position", ["front"])),
+            L("inset", "Set into the reveal", 0, 0.4, ("position", ["monoblock", "reveal"])),
+            L("railWidth", "Guide rail width", 0.01, 0.1), L("railDepth", "Guide rail depth", 0.012, 0.12),
+            L("slatHeight", "Slat height", 0.02, 0.12), L("slatThickness", "Slat thickness", 0.005, 0.03), L("bottomSlat", "Bottom slat height", 0.02, 0.15),
+            N("lowered", "Lowered (0–1)", 0, 1),
+            L("overhangLeft", "Past the left jamb", -1, 3, ("position", ["front"])), L("overhangRight", "Past the right jamb", -1, 3, ("position", ["front"])),
+            L("height", "Height (on a wall or free)", 0.1, 12),
+            N("boxU", "Box U-value (W/m²K)", 0.05, 10), N("boxRw", "Box sound reduction Rw (dB)", 0, 80),
+            M("material", "Curtain"), M("boxMaterial", "Box's material"), M("supportMaterial", "Guide rails' material"),
+        ],
+            D(("position", "monoblock"), ("boxHeight", 0.2), ("boxDepth", 0.22), ("boxShape", "rect"), ("inset", 0.03), ("railWidth", 0.025), ("railDepth", 0.04),
+              ("slatHeight", 0.04), ("slatThickness", 0.012), ("bottomSlat", 0.05), ("lowered", 0.3), ("overhangLeft", 0.025), ("overhangRight", 0.025), ("height", 1.5),
+              ("boxU", 0.85), ("boxRw", 40), ("material", "PVC white"), ("boxMaterial", "PVC white"), ("supportMaterial", "Aluminium grey"))),
     ];
+
+    /// <summary>The roller shutter kind's key.</summary>
+    public const string Shutter = "shutter";
+
+    /// <summary>Whether it stands in the opening (a roller shutter's box over the window or in the reveal, a venetian blind set back): between the jambs, from the window's sill up its height.</summary>
+    public static bool InReveal(ShadeSpec s) => s.Kind.Key == Shutter ? s.Str("position") != "front" : s.Kind.Key == "jalousie" && s.Num("standoff") < 0;
+
+    /// <summary>Past the left and right jambs: never past them in the opening.</summary>
+    static (double L, double R) Overhangs(ShadeSpec s) => InReveal(s)
+        ? (Math.Min(0, s.Num("overhangLeft")), Math.Min(0, s.Num("overhangRight"))) : (s.Num("overhangLeft"), s.Num("overhangRight"));
+
+    /// <summary>A monoblock roller shutter's box height on a door or window (the most of them): what its opening grows by over the window, else 0.</summary>
+    public static double BoxInWall(IModelView m, Entity fill)
+    {
+        var h = 0.0;
+        foreach (var e in m.OfClass(Class))
+        {
+            if (e.Str("host") != fill.Id) continue;
+            var s = SpecOf(m, e);
+            if (s.Kind.Key == Shutter && s.Str("position") == "monoblock") h = Math.Max(h, s.Num("boxHeight"));
+        }
+        return h;
+    }
+
+    /// <summary>The roller shutter on a door or window, if any (the first).</summary>
+    public static Entity? ShutterOn(IModelView m, Entity fill) =>
+        m.OfClass(Class).FirstOrDefault(e => e.Str("host") == fill.Id && SpecOf(m, e).Kind.Key == Shutter);
+
+    /// <summary>A roller shutter's curtain: its top (under its box when the box is in the reveal), its width between the rails.</summary>
+    public static (double Top, double Width) CurtainOf(ShadeSpec s, ShadeFrame f) =>
+        (s.Str("position") == "reveal" ? Math.Max(0.05, f.Height - s.Num("boxHeight")) : f.Height, Math.Max(0, f.Length - 2 * s.Num("railWidth")));
+
+    /// <summary>How far it is lowered: its own, else its type's (0 up, 1 down).</summary>
+    public static double Lowered(Entity? e, ShadeSpec s) => Math.Clamp(e?.NumOrNull("lowered") ?? s.Num("lowered", 1), 0, 1);
 
     public static ShadeKind? Find(string? key) => Kinds.FirstOrDefault(k => k.Key == key);
 
@@ -201,6 +256,10 @@ public static class Sunshades
         S("fabric-awning", "Fabric awning", "awning"),
         S("timber-pergola", "Timber pergola", "pergola"),
         S("venetian-blind", "External venetian blind", "jalousie"),
+        S("roller-shutter-monoblock", "Roller shutter, monoblock box", "shutter"),
+        S("roller-shutter-front", "Roller shutter, box on the facade", "shutter", ("position", "front"), ("boxShape", "rounded"), ("boxHeight", 0.165), ("boxDepth", 0.165),
+            ("material", "Aluminium grey"), ("boxMaterial", "Aluminium grey"), ("slatThickness", 0.009)),
+        S("roller-shutter-reveal", "Roller shutter, box in the reveal", "shutter", ("position", "reveal"), ("boxHeight", 0.15), ("boxDepth", 0.15), ("inset", 0.02)),
     ];
 
     /// <summary>A style's spec by id: the built-in's, or the project's own.</summary>
@@ -288,13 +347,20 @@ public static class Sunshades
             var p = Openings.Place(m, opening);
             var f = Openings.FrameOf(m, wall, p.Along);
             var (face, n) = fill.Bool("flipSide") ^ flip ? (f.YMax, f.Left) : (f.YMin, -f.Left);
-            var (ol, or) = (s.Num("overhangLeft"), s.Num("overhangRight"));
+            var (ol, or) = Overhangs(s);
             var x0 = p.Along - p.Width / 2 - ol;
             var len = p.Width + ol + or;
             var sill = f.Base + p.Sill;
             var head = sill + p.Height;
             var z = over ? head + s.Num("gap") : sill - s.Num("below");
             var height = over ? 0 : p.Height + s.Num("below") + s.Num("above");
+            // A roller shutter (and a blind in the reveal) from the window's own sill up its own height: under a monoblock box the opening is taller.
+            if (s.Kind.Key == Shutter || InReveal(s))
+            {
+                sill = f.Base + p.FillSill;
+                z = sill;
+                height = p.Spec?.Height ?? p.Height;
+            }
             var floor = Spatial.Elevation(m, wall);
             return len > 0.05 ? new ShadeFrame(f.Start + f.Dir * x0 + f.Left * face, f.Dir, n, z, len, height, floor, sill) : null;
         }
@@ -398,7 +464,7 @@ public static class Sunshades
     /// <summary>The projection a sunshade has: its own (the noon helper's, or typed), else its type's.</summary>
     public static double Projection(Entity? e, ShadeSpec s) => e?.NumOrNull("projection") is { } p && p > 0 ? p : s.Num("projection", 0.5);
 
-    static void Build(Builder b, ShadeSpec s, double projection)
+    static void Build(Builder b, ShadeSpec s, double projection, double lowered)
     {
         var f = b.F;
         var (len, h) = (f.Length, f.Height);
@@ -578,26 +644,88 @@ public static class Sunshades
             {
                 var (sw, st) = (s.Num("slatWidth"), s.Num("standoff"));
                 var (bh, bdp) = (s.Num("boxHeight"), s.Num("boxDepth"));
-                b.Box("main", 0, len, 0, Math.Max(bdp, st + sw), h, h + bh);
-                var bottom = h * (1 - Math.Clamp(s.Num("lowered", 1), 0, 1));
+                // Set into the reveal (a negative distance off the wall): its slats' outer edge that far in, its box at the opening's top.
+                var inReveal = st < 0;
+                var (y0, y1) = inReveal ? (st - sw, st) : (st, st + sw);
+                var top = inReveal ? Math.Max(0.05, h - bh) : h;
+                if (inReveal) b.Box("main", 0, len, Math.Min(y0, st - bdp), st, top, h);
+                else b.Box("main", 0, len, 0, Math.Max(bdp, st + sw), h, h + bh);
+                var bottom = top * (1 - lowered);
                 var sp = Math.Max(0.02, s.Num("spacing"));
                 var rails = s.Bool("rails");
                 var (x0, x1) = rails ? (0.03, len - 0.03) : (0.0, len);
-                for (var z = h - sp / 2; z > bottom; z -= sp)
-                    b.Along("main", x0, x1, Blade(st + sw / 2, z, sw, Math.Max(0.001, s.Num("slatThickness")), s.Num("angle")));
+                for (var z = top - sp / 2; z > bottom; z -= sp)
+                    b.Along("main", x0, x1, Blade((y0 + y1) / 2, z, sw, Math.Max(0.001, s.Num("slatThickness")), s.Num("angle")));
                 if (rails)
                 {
-                    b.Box("main", 0, 0.03, st, st + sw, 0, h);
-                    b.Box("main", len - 0.03, len, st, st + sw, 0, h);
+                    b.Box("main", 0, 0.03, y0, y1, 0, top);
+                    b.Box("main", len - 0.03, len, y0, y1, 0, top);
+                }
+                break;
+            }
+            case Shutter:
+            {
+                var pos = s.Str("position") ?? "monoblock";
+                var (bh, bd) = (s.Num("boxHeight"), s.Num("boxDepth"));
+                var (rw, rd) = (Math.Min(s.Num("railWidth"), len / 4), s.Num("railDepth"));
+                var t = Math.Clamp(s.Num("slatThickness"), 0.004, rd * 0.8);
+                var (top, _) = CurtainOf(s, f);
+                // The rails' outer face, the curtain's plane in their middle: on the facade (front) or set into the reveal.
+                var yo = pos == "front" ? rd : -s.Num("inset");
+                var yi = yo - rd;
+                var yc = (yo + yi) / 2;
+                // The box: over the window in the wall (monoblock), in the reveal at the opening's top, or on the facade over the opening.
+                if (pos == "front")
+                {
+                    var r = s.Str("boxShape") == "rounded" ? Math.Min(bd, bh) * 0.9 : 0;
+                    var profile = new List<(double Y, double Z)> { (0, h), (bd, h) };
+                    if (r > 1e-3) profile.AddRange(Chords.Arc(new Vec2(bd - r, h + bh - r), r, 0, Math.PI / 2, 3).Select(q => (q.X, q.Y)));
+                    else profile.Add((bd, h + bh));
+                    profile.Add((0, h + bh));
+                    b.Along("box", 0, len, profile);
+                }
+                else b.Box("box", 0, len, yo - bd, yo, top, top + bh);
+                b.Box("rails", 0, rw, yi, yo, 0, top);
+                b.Box("rails", len - rw, len, yi, yo, 0, top);
+                // The bottom slat, as far down as it is lowered (at the box when up), the curtain's slats from it up to the box.
+                var bs = Math.Min(s.Num("bottomSlat"), Math.Max(0.01, top - 0.01));
+                var zb = (top - bs) * (1 - lowered);
+                var (x0, x1) = (rw, len - rw);
+                b.Box("bottom", x0, x1, yc - Math.Max(t, rd * 0.6) / 2, yc + Math.Max(t, rd * 0.6) / 2, zb, zb + bs);
+                var sh = Math.Max(0.02, s.Num("slatHeight"));
+                var n = (int)Math.Ceiling((top - zb - bs) / sh - 1e-6);
+                for (var i = 0; i < n; i++)
+                {
+                    var (z0, z1) = (zb + bs + i * sh, Math.Min(top, zb + bs + (i + 1) * sh));
+                    if (z1 - z0 < 0.004) continue;
+                    // A slat's section: flat faces, rounded to its edges, so the joints read in elevations and sections.
+                    var e = Math.Min(t / 2, (z1 - z0) / 4);
+                    b.Along("curtain", x0, x1, [(yc - t / 2, z0 + e), (yc, z0), (yc + t / 2, z0 + e), (yc + t / 2, z1 - e), (yc, z1), (yc - t / 2, z1 - e)]);
                 }
                 break;
             }
         }
     }
 
-    static string Mat(ShadeSpec s, string role) => role switch { "support" => s.Str("supportMaterial") ?? s.Str("material") ?? "", "glass" => s.Str("glassMaterial") ?? "Glass", _ => s.Str("material") ?? "" };
+    static string Mat(ShadeSpec s, string role) => role switch
+    {
+        "support" or "rails" or "bottom" => s.Str("supportMaterial") ?? s.Str("material") ?? "",
+        "glass" => s.Str("glassMaterial") ?? "Glass",
+        "box" => s.Str("boxMaterial") ?? s.Str("material") ?? "",
+        _ => s.Str("material") ?? "",
+    };
 
-    static readonly Dictionary<string, string> RoleNames = new() { ["main"] = "Body", ["support"] = "Supports", ["glass"] = "Glass" };
+    static readonly Dictionary<string, string> RoleNames = new()
+    {
+        ["main"] = "Body", ["support"] = "Supports", ["glass"] = "Glass",
+        ["box"] = "Shutter box", ["curtain"] = "Curtain", ["rails"] = "Guide rails", ["bottom"] = "Bottom slat",
+    };
+
+    /// <summary>A roller shutter's parts in IFC, when it is written over them: each an IfcBuildingElementPart named for what it is.</summary>
+    static readonly Dictionary<string, string> ShutterParts = new() { ["box"] = "Shutter box", ["curtain"] = "Shutter curtain", ["rails"] = "Guide rail", ["bottom"] = "Bottom slat" };
+
+    /// <summary>The property set of a roller shutter's box (its part in IFC): where it is, its U-value and sound reduction, its size.</summary>
+    public const string BoxPropertySet = "Lapin_RollerShutterBox";
 
     /// <summary>A sunshade's body and plan (its outlines: cut where they cross the plan's cut, seen below it, dashed above it).</summary>
     public static ElementGeometry? Geometry(Entity e, IModelView m)
@@ -605,15 +733,33 @@ public static class Sunshades
         var s = SpecOf(m, e);
         if (FrameOf(e, m, s) is not { } f) return new ElementGeometry([], Diagnostics: ["A sunshade needs a door or window, a wall or a line on a facade to stand on."]);
         var b = new Builder(f);
-        Build(b, s, Projection(e, s));
+        Build(b, s, Projection(e, s), Lowered(e, s));
         var parts = new List<GeometryPart>();
-        foreach (var role in new[] { "main", "support", "glass" })
+        var shutter = s.Kind.Key == Shutter;
+        foreach (var role in new[] { "main", "support", "glass", "box", "curtain", "rails", "bottom" })
         {
             if (!b.Parts.TryGetValue(role, out var solids) || solids.Count == 0) continue;
             var name = Mat(s, role);
             var mat = name.Length > 0 ? Materials.Find(m, name) : null;
             var color = mat != null ? Materials.ColorOf(m, mat.Id) : name.Length > 0 ? Materials.DefaultColor(name) : "#9a9fa6";
-            parts.Add(new GeometryPart(RoleNames[role], color, Openings.Combine(solids, "sunshade:" + role), mat?.Id, "sunshade:" + role));
+            var key = (shutter ? "shutter:" : "sunshade:") + role;
+            var part = new GeometryPart(RoleNames[role], color, Openings.Combine(solids, key), mat?.Id, key);
+            if (shutter && ShutterParts.TryGetValue(role, out var ifcName))
+            {
+                part = part with { Ifc = new PartIfcClass("IfcBuildingElementPart", "USERDEFINED", ifcName) };
+                if (role == "box")
+                    part = part with
+                    {
+                        PropertySet = BoxPropertySet,
+                        Properties = [("Position", s.Str("position") ?? "monoblock"), ("InspectionCover", s.Str("position") == "front" ? "Underside" : "Room side, underside")],
+                        Measures =
+                        [
+                            new("ThermalTransmittance", s.Num("boxU"), "REAL"), new("SoundReductionRw", s.Num("boxRw"), "REAL"),
+                            new("Length", f.Length, "LENGTH"), new("Height", s.Num("boxHeight"), "LENGTH"), new("Depth", s.Num("boxDepth"), "LENGTH"),
+                        ],
+                    };
+            }
+            parts.Add(part);
         }
         if (parts.Count == 0) return new ElementGeometry([], Diagnostics: ["The sunshade has no body: make it longer or higher."]);
         return new ElementGeometry(parts, Plan(b, f, Openings.PlanCut), [f.At(0, 0, 0).Xy, f.At(f.Length, 0, 0).Xy], b.Notes.Count > 0 ? ["The perforation is drawn coarser than it is (too many holes to draw)."] : null);
@@ -625,7 +771,7 @@ public static class Sunshades
         var s = SpecOf(m, e);
         if (FrameOf(e, m, s) is not { } f) return null;
         var b = new Builder(f);
-        Build(b, s, Projection(e, s));
+        Build(b, s, Projection(e, s), Lowered(e, s));
         return Plan(b, f, cut);
     }
 
@@ -666,7 +812,14 @@ public static class Sunshades
     {
         var s = SpecOf(m, e);
         if (FrameOf(e, m, s) is not { } f) yield break;
-        var p = s.Kind.Key is "louvres" ? s.Num("standoff") + s.Num("bladeDepth") : s.Kind.Key is "jalousie" ? s.Num("standoff") + s.Num("slatWidth") : s.Kind.Key == "screen" ? s.Num("standoff") : Projection(e, s);
+        var p = s.Kind.Key switch
+        {
+            "louvres" => s.Num("standoff") + s.Num("bladeDepth"),
+            "jalousie" => Math.Abs(s.Num("standoff")) + s.Num("slatWidth"),
+            "screen" => s.Num("standoff"),
+            Shutter => s.Num("boxDepth"),
+            _ => Projection(e, s),
+        };
         var volume = (g?.Parts ?? []).Sum(x => Measure.Volume(x.Solid));
         List<Quantity> q =
         [
@@ -675,6 +828,14 @@ public static class Sunshades
             new("NetVolume", volume, "VOLUME"),
         ];
         if (!s.Kind.Over) q.Insert(2, new Quantity("Height", f.Height, "LENGTH"));
+        // A roller shutter's measures for its order: the box's length, the curtain's area (between the rails, down to the sill), the rails' length.
+        if (s.Kind.Key == Shutter)
+        {
+            var (top, width) = CurtainOf(s, f);
+            q.Add(new("BoxLength", f.Length, "LENGTH"));
+            q.Add(new("CurtainArea", width * top, "AREA"));
+            q.Add(new("GuideRailLength", 2 * top, "LENGTH"));
+        }
         yield return new QuantitySet(QuantitySet, q);
     }
 
@@ -759,6 +920,8 @@ public static class Sunshades
             new("from", "From (along the wall)", "length", ShowIf: [ownSide]),
             new("to", "To (along the wall)", "length", ShowIf: [ownSide]),
             new("flip", "On the other face", "bool"),
+            // A roller shutter's or a blind's own state (forum topic 388): up 0, down 1, partly lowered between; empty: its type's.
+            new("lowered", "Lowered (its own, 0–1)", "number", Min: 0, Max: 1),
         ], "#8f9aa5"));
         r.Class(new(TypeClass, "Sunshade type", [], "#8f9aa5", Kind: "type"));
         r.Geometry(Class, (e, m, _) => Geometry(e, m));
@@ -814,6 +977,7 @@ public static class Sunshades
                 var ea = e.CloneAttrs();
                 if (kind.ObjectType != null) ea["objectType"] = kind.ObjectType; else ea.Remove("objectType");
                 ctx.Replace(e.With(name: e.Name == type.Name ? name : e.Name, attrs: ea, predefinedType: kind.Predefined));
+                CheckBoxFits(ctx, e.Id);
             }
             return null;
         });
@@ -839,6 +1003,7 @@ public static class Sunshades
                 if (kind.ObjectType != null) attrs["objectType"] = kind.ObjectType; else attrs.Remove("objectType");
                 attrs.Remove("projection");
                 ctx.Replace(e.With(name: named ? type.Name : e.Name, attrs: attrs, predefinedType: kind.Predefined));
+                CheckBoxFits(ctx, e.Id);
             }
             return null;
         });
@@ -892,7 +1057,9 @@ public static class Sunshades
                 if (Json.Number(a["z"]) is { } z) attrs["z"] = z;
             }
             if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip) attrs["flip"] = true;
-            return new JsonObject { ["id"] = Add(ctx, storey, type, attrs).Id };
+            var added = Add(ctx, storey, type, attrs);
+            CheckBoxFits(ctx, added.Id);
+            return new JsonObject { ["id"] = added.Id };
         });
 
         // Its grips: {id, start?, end? (free), from?, to? (along its wall), projection? (null: its type's)}.
@@ -961,6 +1128,22 @@ public static class Sunshades
         });
     }
 
+    /// <summary>
+    /// Refused when a monoblock roller shutter's box does not fit over its door or window: the opening, grown by the box, must stay
+    /// in its wall, under its top and clear of the other openings (the window stays where it stands; the lintel goes over the box).
+    /// </summary>
+    static void CheckBoxFits(IEdit edit, string id)
+    {
+        var m = edit.Model;
+        if (m.Get(id) is not { } e || e.Str("host") is not { } hostId || m.Get(hostId) is not { } fill) return;
+        var s = SpecOf(m, e);
+        if (s.Kind.Key != Shutter || s.Str("position") != "monoblock") return;
+        if (Openings.OpeningOf(m, fill.Id) is not { } opening || Openings.WallOf(m, opening.Id) is not { } wall) return;
+        var p = Openings.Place(m, opening);
+        try { Openings.CheckFits(m, wall, p.Along, p.Sill, p.Width, p.Height, opening.Id); }
+        catch (CommandException x) { throw new CommandException($"The roller shutter's box ({Mm(s.Num("boxHeight"))} mm) does not fit over „{fill.Name}”: {x.Message}"); }
+    }
+
     /// <summary>The wall of a storey both points lie in (in its thickness, along its length), if any.</summary>
     static Entity? WallUnder(IModelView m, string? storeyId, Vec2 a, Vec2 b)
     {
@@ -976,14 +1159,20 @@ public static class Sunshades
     {
         var (win, wh, sill) = (1.2, 1.5, 0.9);
         var over = s.Kind.Over;
-        var len = length ?? win + s.Num("overhangLeft") + s.Num("overhangRight");
+        var (ol, or) = Overhangs(s);
+        var len = length ?? win + ol + or;
         var h = over ? 0 : height ?? wh + s.Num("below") + s.Num("above");
         var z = over ? sill + wh + s.Num("gap") : sill - s.Num("below");
+        // A roller shutter, a blind in the reveal: the window's height from its sill; a monoblock box's opening is the box higher.
+        if (s.Kind.Key == Shutter || InReveal(s)) (h, z) = (height ?? wh, sill);
+        var head = sill + wh + (s.Kind.Key == Shutter && s.Str("position") == "monoblock" ? s.Num("boxHeight") : 0);
+        // The window's outer face in section: set back behind what stands in the reveal.
+        var glass = !InReveal(s) ? 0.02 : (s.Kind.Key == Shutter ? -s.Num("inset") - s.Num("railDepth") : s.Num("standoff") - s.Num("slatWidth")) - 0.01;
         var f = new ShadeFrame(new Vec2(0, 0), new Vec2(1, 0), new Vec2(0, 1), z, len, h, 0, sill);
         var b = new Builder(f);
-        Build(b, s, s.Num("projection", 0.5));
+        Build(b, s, s.Num("projection", 0.5), Lowered(null, s));
         var solids = b.Parts.SelectMany(x => x.Value.Select(v => (Role: x.Key, Solid: v))).ToList();
-        var x0 = s.Num("overhangLeft");
+        var x0 = ol;
         var front = new List<JsonNode>();
         var plan = new List<JsonNode>();
         var section = new List<JsonNode>();
@@ -1014,8 +1203,15 @@ public static class Sunshades
         }
         var (lo, hi) = (Math.Min(0, solids.Count > 0 ? solids.Min(x => x.Solid.Vertices.Min(v => v.Z)) : 0), Math.Max(sill + wh + 0.3, solids.Count > 0 ? solids.Max(x => x.Solid.Vertices.Max(v => v.Z)) : 0));
         section.Add(Stroke([new(0, lo), new(0, sill)], "cut", false));
-        section.Add(Stroke([new(0, sill + wh), new(0, hi)], "cut", false));
-        section.Add(Stroke([new(-0.05, sill), new(0.02, sill), new(0.02, sill + wh), new(-0.05, sill + wh)], "thin", true));
+        section.Add(Stroke([new(0, head), new(0, hi)], "cut", false));
+        section.Add(Stroke([new(glass - 0.07, sill), new(glass, sill), new(glass, sill + wh), new(glass - 0.07, sill + wh)], "thin", true));
+        // In the reveal: the wall's thickness round the opening, so what stands in it reads in the wall.
+        if (InReveal(s))
+        {
+            var back = Math.Min(-0.3, glass - 0.12);
+            section.Add(Stroke([new(0, sill), new(back, sill)], "cut", false));
+            section.Add(Stroke([new(0, head), new(back, head)], "cut", false));
+        }
         plan.Add(Stroke([new(-0.3, 0), new(x0, 0)], "cut", false));
         plan.Add(Stroke([new(x0 + win, 0), new(len + 0.3, 0)], "cut", false));
         var all = solids.SelectMany(x => x.Solid.Vertices).ToList();
@@ -1068,6 +1264,39 @@ public sealed class SunshadeSchedule : IScheduleSource
         DerivedFields.Add(Sunshades.Class, new("shadeProjection", "Sunshade: projection (mm)", (m, e) => Mm(Q(m, e, "Width"))));
         DerivedFields.Add(Sunshades.Class, new("shadeArea", "Sunshade: area it shades (m²)", (m, e) => DerivedFields.Number(Q(m, e, "Area"))));
         DerivedFields.Add(Sunshades.Class, new("shadeMaterial", "Sunshade: material", (m, e) => Sunshades.SpecOf(m, e).Str("material")));
+        // A roller shutter's (forum topic 388): where its box is, how far it is lowered, what is ordered (box, curtain, rails), the box's U-value; none on other sunshades.
+        static string? OfShutter(IModelView m, Entity e, Func<ShadeSpec, string?> v) => Sunshades.SpecOf(m, e) is { Kind.Key: Sunshades.Shutter } s ? v(s) : null;
+        DerivedFields.Add(Sunshades.Class, new("shutterBox", "Roller shutter: box", (m, e) => OfShutter(m, e, s => s.Str("position"))));
+        DerivedFields.Add(Sunshades.Class, new("shutterLowered", "Roller shutter: lowered (0–1)", (m, e) => OfShutter(m, e, s => DerivedFields.Number(Sunshades.Lowered(e, s)))));
+        DerivedFields.Add(Sunshades.Class, new("shutterWidth", "Roller shutter: width (mm)", (m, e) => OfShutter(m, e, _ => Mm(Q(m, e, "Length")))));
+        DerivedFields.Add(Sunshades.Class, new("shutterHeight", "Roller shutter: height (mm)", (m, e) => OfShutter(m, e, _ => Mm(Q(m, e, "Height")))));
+        DerivedFields.Add(Sunshades.Class, new("shutterBoxLength", "Roller shutter: box length (m)", (m, e) => OfShutter(m, e, _ => DerivedFields.Number(Q(m, e, "BoxLength")))));
+        DerivedFields.Add(Sunshades.Class, new("shutterCurtainArea", "Roller shutter: curtain area (m²)", (m, e) => OfShutter(m, e, _ => DerivedFields.Number(Q(m, e, "CurtainArea")))));
+        DerivedFields.Add(Sunshades.Class, new("shutterRails", "Roller shutter: guide rails (m)", (m, e) => OfShutter(m, e, _ => DerivedFields.Number(Q(m, e, "GuideRailLength")))));
+        DerivedFields.Add(Sunshades.Class, new("shutterBoxU", "Roller shutter: box U-value (W/m²K)", (m, e) => OfShutter(m, e, s => DerivedFields.Number(s.Num("boxU")))));
+        // A door's or window's roller shutter, for the joinery schedules: its type's name.
+        foreach (var cls in new[] { IfcClass.Window, IfcClass.Door })
+            DerivedFields.Add(cls, new("rollerShutter", "Roller shutter", (m, e) => Sunshades.ShutterOn(m, e) is { } sh ? Sunshades.TypeOf(m, sh)?.Name ?? sh.Name : null));
+        r.Service(ShippedScheduleTemplate.Of("rollerShutters", "Roller shutter schedule", null, """
+            {
+              "filter": { "classes": ["IfcShadingDevice"], "conditions": [{ "field": "shutterBox", "op": "exists" }] },
+              "groupBy": ["type", "shutterWidth", "shutterHeight"], "groupColumns": false, "count": false, "totals": "always",
+              "sort": ["type", "shutterWidth"],
+              "columns": [
+                { "field": "type", "heading": "Type", "aggregate": "first" },
+                { "field": "shutterBox", "heading": "Box", "aggregate": "first" },
+                { "field": "shadeOn", "heading": "On", "aggregate": "list" },
+                { "field": "shutterWidth", "heading": "Width (mm)", "aggregate": "first" },
+                { "field": "shutterHeight", "heading": "Height (mm)", "aggregate": "first" },
+                { "field": "class", "heading": "Count", "aggregate": "rows" },
+                { "field": "shutterBoxLength", "heading": "Box (m)", "aggregate": "sum", "decimals": 2 },
+                { "field": "shutterCurtainArea", "heading": "Curtain (m²)", "aggregate": "sum", "decimals": 2 },
+                { "field": "shutterRails", "heading": "Guide rails (m)", "aggregate": "sum", "decimals": 2 },
+                { "field": "shutterBoxU", "heading": "Box U (W/m²K)", "aggregate": "first" },
+                { "field": "shadeMaterial", "heading": "Curtain", "aggregate": "first" }
+              ]
+            }
+            """));
         r.Service(ShippedScheduleTemplate.Of("sunshades", "Sunshade schedule", "sunshades", """
             {
               "filter": { "classes": ["IfcShadingDevice"] },
