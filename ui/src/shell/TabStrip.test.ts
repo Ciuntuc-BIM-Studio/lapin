@@ -16,4 +16,18 @@ describe('the tab strip', () => {
     expect(more.map((t) => t.id)).toEqual(['c', 'd']);
     expect(splitTabs(tabs, 3, 'b').shown.map((t) => t.id)).toEqual(['a', 'b', 'c']);
   });
+
+  it('keeps View in sight at the end too (filming, decision 1148), in the tabs\' order, with the current one', () => {
+    const tabs = ['a', 'b', 'c', 'd', 'e', 'view'].map((id) => ({ id }));
+    expect(splitTabs(tabs, 4, 'a', ['view']).shown.map((t) => t.id)).toEqual(['a', 'b', 'c', 'view']);
+    const both = splitTabs(tabs, 4, 'e', ['view']);
+    expect(both.shown.map((t) => t.id)).toEqual(['a', 'b', 'e', 'view']);
+    expect(both.more.map((t) => t.id)).toEqual(['c', 'd']);
+    // The current one inside the first places is not counted twice.
+    expect(splitTabs(tabs, 4, 'c', ['view']).shown.map((t) => t.id)).toEqual(['a', 'b', 'c', 'view']);
+    expect(splitTabs(tabs, 4, 'd', ['view']).shown.map((t) => t.id)).toEqual(['a', 'b', 'd', 'view']);
+    // Too narrow for both: the current one only.
+    expect(splitTabs(tabs, 1, 'e', ['view']).shown.map((t) => t.id)).toEqual(['e']);
+    expect(splitTabs(tabs, 0, 'e', ['view']).shown.map((t) => t.id)).toEqual(['e']);
+  });
 });

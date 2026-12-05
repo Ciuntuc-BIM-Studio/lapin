@@ -6,7 +6,7 @@
 
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '../app/interface';
+import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '../app/interface';
 import { ribbonTabs } from '../platform/modules';
 import { useUi } from '../app/store';
 import { openContextMenu, type MenuItem } from './ContextMenu';
@@ -41,13 +41,24 @@ export function fitTabs(widths: number[], available: number, more: number): numb
   return n;
 }
 
-/** The tabs shown and those under More ▾: the first that fit, with the current one put in the last place when it would be left out. */
-export function splitTabs<T extends { id: string }>(tabs: T[], fit: number, current: string | undefined): { shown: T[]; more: T[] } {
+/**
+ * The tabs shown and those under More ▾: the first that fit, with the current one and those always kept (`keep`: View, where the
+ * section box, the windows and Interface… are; filming, decision 1148: at the default width it went under More) put in the last
+ * places, in the tabs' order, when they would be left out. In a strip too narrow for them all, only the current one is kept.
+ */
+export function splitTabs<T extends { id: string }>(tabs: T[], fit: number, current: string | undefined, keep: readonly string[] = []): { shown: T[]; more: T[] } {
   if (fit >= tabs.length) return { shown: tabs, more: [] };
-  const shown = tabs.slice(0, Math.max(0, fit));
-  const i = tabs.findIndex((t) => t.id === current);
-  if (i >= fit && shown.length > 0) shown[shown.length - 1] = tabs[i];
-  else if (i >= fit) shown.push(tabs[i]);
+  const want = (ids: (string | undefined)[]) => new Set(ids.filter((id): id is string => !!id && tabs.some((t) => t.id === id)));
+  let pinned = want([current, ...keep]);
+  if (fit <= pinned.size) pinned = want([current]);
+  // The first `room` tabs and the pinned ones after them fill the `fit` places (at least the current one when none fit).
+  let room = fit;
+  for (;;) {
+    const next = Math.max(0, fit - tabs.filter((t, i) => i >= room && pinned.has(t.id)).length);
+    if (next === room) break;
+    room = next;
+  }
+  const shown = tabs.filter((t, i) => i < room || pinned.has(t.id));
   return { shown, more: tabs.filter((t) => !shown.includes(t)) };
 }
 
@@ -69,7 +80,7 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
     ro.observe(el);
     return () => ro.disconnect();
   }, [key, tabs.length]);
-  const { shown, more } = splitTabs(tabs, fit, current);
+  const { shown, more } = splitTabs(tabs, fit, current, ALWAYS_SHOWN_TABS);
   // A tool dragged from another tab onto the My tools tab goes in it (decision 479); held there a moment, the tab opens, so the tool can be dropped in its place.
   const [hot, setHot] = useState(false);
   const spring = useRef<number | undefined>(undefined);

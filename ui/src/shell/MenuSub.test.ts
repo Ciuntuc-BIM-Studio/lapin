@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { subMenuPlace } from './MenuSub';
+import { aimingAt, subMenuPlace } from './MenuSub';
 
 // Forum topic 327: Help → Language, at the window's right edge, opened at the far left (`.menu`'s left: 0 won over right).
 describe('subMenuPlace', () => {
@@ -17,5 +17,31 @@ describe('subMenuPlace', () => {
   });
   it('keeps a submenu low on the window inside it', () => {
     expect(subMenuPlace({ left: 10, right: 230, top: 1000 }, W, H).top).toBe(H - 320);
+  });
+});
+
+// Filming (decision 1148): File → Export's submenu lost on a diagonal that crossed Collaborate below it.
+describe('aimingAt', () => {
+  // Export's submenu opened to the right of a menu 240 px wide, from y 200 to 420.
+  const sub = { left: 240, right: 500, top: 200, bottom: 420 };
+  it('a diagonal down and right from the item towards the submenu is aiming at it', () => {
+    expect(aimingAt({ x: 180, y: 210 }, { x: 196, y: 226 }, sub)).toBe(true);
+  });
+  it('a move straight down the menu (to Collaborate) is not', () => {
+    expect(aimingAt({ x: 180, y: 210 }, { x: 180, y: 240 }, sub)).toBe(false);
+  });
+  it('a move to the left, away from the submenu, is not', () => {
+    expect(aimingAt({ x: 180, y: 210 }, { x: 160, y: 230 }, sub)).toBe(false);
+  });
+  it('a steep move that leaves the triangle is not', () => {
+    expect(aimingAt({ x: 180, y: 210 }, { x: 182, y: 300 }, sub)).toBe(false);
+  });
+  it('standing still is not', () => {
+    expect(aimingAt({ x: 180, y: 210 }, { x: 180, y: 210 }, sub)).toBe(false);
+  });
+  it('works for a submenu opened to the left', () => {
+    const left = { left: 0, right: 200, top: 100, bottom: 300 };
+    expect(aimingAt({ x: 260, y: 110 }, { x: 245, y: 125 }, left)).toBe(true);
+    expect(aimingAt({ x: 260, y: 110 }, { x: 275, y: 125 }, left)).toBe(false);
   });
 });

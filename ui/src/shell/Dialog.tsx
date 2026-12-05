@@ -41,6 +41,16 @@ export function Dialog({ title, onClose, children, footer, className, backdropCl
 const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdrop:not(.clash-backdrop):not(.palette-backdrop)')];
 
 /**
+ * Whether the top dialog takes the focus back after the page changed: when it is new (it just opened), or when the focus fell to
+ * nothing (the button that had it went away); never from what holds it outside the dialog on purpose, as the Save as box asked
+ * over the Export 3D dialog (filming, decision 1148: any change on the page, a notice or a progress text, sent the focus back to
+ * the dialog behind, and the name typed went nowhere).
+ */
+export function dialogTakesFocus(o: { topIsNew: boolean; focusLost: boolean; focusInTop: boolean }): boolean {
+  return !o.focusInTop && (o.topIsNew || o.focusLost);
+}
+
+/**
  * Focus into a dialog that opens (unless something in it already has it), back to the element that had it when the last
  * dialog closes, and aria-modal on every backdrop. Mounted once, by the App.
  */
@@ -48,6 +58,7 @@ export function useDialogLayer(): void {
   useEffect(() => {
     let before: HTMLElement | null = null;
     let open = 0;
+    let shown: HTMLElement | undefined;
     const sync = () => {
       const all = layers();
       for (const el of all) if (!el.hasAttribute('aria-modal')) el.setAttribute('aria-modal', 'true');
@@ -56,7 +67,10 @@ export function useDialogLayer(): void {
         before = a && a !== document.body && !a.closest('.dialog-backdrop') ? a : null;
       }
       const top = all[all.length - 1];
-      if (top && !top.contains(document.activeElement)) {
+      const active = document.activeElement;
+      const topIsNew = top !== shown;
+      shown = top;
+      if (top && dialogTakesFocus({ topIsNew, focusLost: !active || active === document.body, focusInTop: top.contains(active) })) {
         if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1');
         top.focus({ preventScroll: true });
       }

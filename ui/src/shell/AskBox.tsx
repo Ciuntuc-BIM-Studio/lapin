@@ -8,7 +8,7 @@
  * (shell/dialogDrag.ts).
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { parseLength, formatLength, unitLabel } from '../engine/unitsStore';
 
@@ -83,12 +83,33 @@ export function readAnswers(fields: readonly Field[], values: Record<string, str
   return { out, problem: null };
 }
 
+/**
+ * Where the box opens: beside the pointer, kept whole in the window by its measured size (filming, decision 1148: a guess
+ * of 30 px a field left the Save as box's OK half under the window's edge). Before it is measured, an estimate.
+ */
+export function askBoxPlace(x: number, y: number, size: { w: number; h: number } | null, fields: number, win: { w: number; h: number }): { left: number; top: number } {
+  const w = size?.w ?? 300;
+  const h = size?.h ?? 90 + fields * 34;
+  return {
+    left: Math.max(4, Math.min(x + 14, win.w - w - 8)),
+    top: Math.max(4, Math.min(y + 14, win.h - h - 8)),
+  };
+}
+
 /** The box itself, over everything, near the pointer (mounted by the module's background). */
 export function AskBox() {
   const asking = useAsk((s) => s.asking);
   const [values, setValues] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<AskProblem>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
+  // Measured once drawn (and again when a field shows or a problem is said): the place below keeps it all inside the window.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) { if (size) setSize(null); return; }
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!size || size.w !== w || size.h !== h) setSize({ w, h });
+  });
   useEffect(() => {
     if (!asking) return;
     setValues(Object.fromEntries(asking.fields.map((f) => [f.key, f.value])));
@@ -120,8 +141,7 @@ export function AskBox() {
     close(out);
   };
   const set = (key: string, v: string) => { setValues({ ...now, [key]: v }); if (problem?.key === key) setProblem(null); };
-  const left = Math.max(4, Math.min(asking.x + 14, window.innerWidth - 300));
-  const top = Math.max(4, Math.min(asking.y + 14, window.innerHeight - 70 - shown.length * 30));
+  const { left, top } = askBoxPlace(asking.x, asking.y, size, shown.length, { w: window.innerWidth, h: window.innerHeight });
   const labelOf = (key: string) => asking.fields.find((f) => f.key === key)?.label ?? key;
   return (
     // A new box for each question (its key), so one moved before opens at the pointer again.
