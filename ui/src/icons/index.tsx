@@ -74,7 +74,7 @@ export const PlatformIcon = icon('platform');
 export const SlabOpeningIcon = icon('slabOpening');
 export const RoofWindowIcon = icon('roofWindow');
 export const DormerIcon = icon('dormer');
-/** A roof cut-out (decision 1149): a slope notched by a balcony, its floor, its back wall, its railing. */
+/** A roof cut-out (decision 1155): a slope notched by a balcony, its floor, its back wall, its railing. */
 export const RoofCutoutIcon = icon('roofCutout');
 export const DownpipeIcon = icon('downpipe');
 export const RailingIcon = icon('railing');

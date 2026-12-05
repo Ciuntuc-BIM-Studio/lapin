@@ -9113,7 +9113,7 @@ export const ZH: Record<string, string> = {
   "Sedum": "景天",
   "Intensive substrate": "花园式种植基质",
   "Section through the middle.": "穿过中部的剖面。",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "屋顶凹阳台",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "放置什么：墙中的门、窗或形状洞口；楼板中的洞口；屋顶中的天窗、老虎窗或凹阳台",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "已放置屋顶凹阳台：选择屋顶以设置它（它在属性中的行，或屋顶配置器的洞口）。",

@@ -25,7 +25,7 @@ export const OPENING_KINDS: readonly { kind: OpeningKind; label: string; host: O
   { kind: 'outlineHole', label: 'Hole in the outline', host: 'floor' },
   { kind: 'roofWindow', label: 'Roof window', host: 'roof' },
   { kind: 'dormer', label: 'Dormer', host: 'roof' },
-  // A recessed balcony cut into the slope (decision 1149).
+  // A recessed balcony cut into the slope (decision 1155).
   { kind: 'roofCutout', label: 'Roof cut-out', host: 'roof' },
 ];
 const HOSTS: { host: OpeningHost; label: string }[] = [{ host: 'wall', label: 'In a wall' }, { host: 'floor', label: 'In a floor' }, { host: 'roof', label: 'In a roof' }];

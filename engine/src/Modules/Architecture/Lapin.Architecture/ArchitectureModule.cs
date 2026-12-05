@@ -185,7 +185,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new ArchitectureAnalytical());
         // A roof window's and dormer's frame on its slope, for their grips (decision 280).
         r.Service<INodeProps>(new RoofOpeningFrames());
-        // A roof cut-out's back wall kept with it (decision 1149).
+        // A roof cut-out's back wall kept with it (decision 1155).
         r.Service<ICommandFollowUp>(new RoofCutouts.BackWalls());
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IStoreyCopy>(new StoreyCopies());
@@ -1012,7 +1012,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var o = new JsonObject { ["id"] = ctx.NewId(), ["kind"] = kind, ["x"] = at.X, ["y"] = at.Y };
             foreach (var k in new[] { "width", "length", "wallHeight", "pitch", "overhang", "thickness" }) if (Json.Number(a[k]) is { } v) o[k] = v;
             if ((string?)a["dormerShape"] is "shed" or "gable") o["dormerShape"] = (string?)a["dormerShape"];
-            // A roof cut-out (decision 1149): its balcony's settings, every one written out so its fields show them.
+            // A roof cut-out (decision 1155): its balcony's settings, every one written out so its fields show them.
             if (kind == RoofOpening.Cutout) CutoutFields(ctx.Model, o, a, true);
             var count = RoofOpenings.Of(roof).Count(x => x.Kind == kind) + 1;
             o["name"] = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : kind switch { RoofOpening.Window => $"Roof window {count}", RoofOpening.Dormer => $"Dormer {count}", _ => $"Roof cut-out {count}" };
@@ -1132,7 +1132,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             catch (CommandException e) { return new JsonObject { ["problem"] = e.Message, ["attrs"] = roof.Attrs.DeepClone() }; }
         });
 
-        // A roof cut-out's section for its settings (decision 1149): {roofId, id?, x?, y?, …fields}, the one the roof holds with
+        // A roof cut-out's section for its settings (decision 1155): {roofId, id?, x?, y?, …fields}, the one the roof holds with
         // the fields given over it, or a new one at (x, y); built by the engine as the roof would build it, nothing changed.
         r.Query("roofCutoutPreview", (q, a) =>
         {
@@ -1943,7 +1943,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     static IReadOnlyList<Vec2> Points(JsonObject a) => Args.Points(a);
 
     /// <summary>
-    /// A roof cut-out's settings from a command's arguments (decision 1149), checked: its depth, front, floor, walls, back wall,
+    /// A roof cut-out's settings from a command's arguments (decision 1155), checked: its depth, front, floor, walls, back wall,
     /// guard, flashing and how much the roof still covers. New, every setting is written out (its defaults), so Properties show them.
     /// </summary>
     static void CutoutFields(IModelView m, JsonObject o, JsonObject a, bool fresh)

@@ -9075,7 +9075,7 @@ export const RO: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Substrat intensiv",
   "Section through the middle.": "Secțiune prin mijloc.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Balcon în acoperiș",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Ce pune: o ușă, o fereastră sau un gol de o formă într-un perete; un gol într-o placă; o fereastră de acoperiș, o lucarnă sau un balcon într-un acoperiș",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Balcon în acoperiș pus: selectează acoperișul ca să-l configurezi (rândul lui din Proprietăți sau Golurile din configuratorul de acoperiș).",

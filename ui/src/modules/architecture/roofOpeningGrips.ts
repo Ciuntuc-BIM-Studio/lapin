@@ -17,7 +17,7 @@ export const MIN_SIZE = 0.2;
 
 export const widthOf = (o: RoofOpeningProps) => o.width ?? (o.kind === 'dormer' ? 1.6 : o.kind === 'cutout' ? CUTOUT_DEFAULTS.width : 0.78);
 export const lengthOf = (o: RoofOpeningProps) => o.length ?? 1.18;
-/** A roof cut-out's depth in plan, from its front line to its back wall (decision 1149). */
+/** A roof cut-out's depth in plan, from its front line to its back wall (decision 1155). */
 export const depthOf = (o: RoofOpeningProps) => o.depth ?? CUTOUT_DEFAULTS.depth;
 export const openingName = (o: RoofOpeningProps) => o.name ?? (o.kind === 'dormer' ? 'Dormer' : o.kind === 'cutout' ? 'Roof cut-out' : 'Roof window');
 
@@ -74,7 +74,7 @@ export function roofOpeningGrips(node: NodeDto): Grip[] {
     };
     const f = frames[o.id];
     if (!f) return [middle];
-    // A roof cut-out (decision 1149): its sides resize its width, its back its depth; its front stays.
+    // A roof cut-out (decision 1155): its sides resize its width, its back its depth; its front stays.
     if (o.kind === 'cutout') {
       const [fl, fr, br, bl] = cutoutOutline(o, f);
       const at = (p: Vec2, q: Vec2) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });

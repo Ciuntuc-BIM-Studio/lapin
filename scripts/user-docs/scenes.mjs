@@ -4656,6 +4656,45 @@ export const scenes = [
     },
   },
   {
+    // A roof cut-out (decision 1155): a balcony recessed into the front slope at the eave, its floor on the attic's, a railing,
+    // a door in its back wall (a wall of its own); its settings with the engine's section through it.
+    id: 'roof-cutout',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      await house(t);
+      const roof = (await t.nodes()).find((n) => n.type === 'IfcRoof');
+      t.expect(roof, 'the house has its gable roof');
+      // The Opening tool set to Roof cut-out, the preset "Open to the eave, railing", a click on the front slope.
+      await t.tool('architecture.roofCutout');
+      t.expect(await t.page.locator('[data-testid=opening-kind]').first().inputValue() === 'roofCutout', 'the Opening tool is set to Roof cut-out');
+      await t.page.locator('[data-testid=cutout-tool-preset]').first().selectOption('eave');
+      await t.wait(300);
+      await t.cmd('architecture.addRoofOpening', { kind: 'cutout', x: 6, y: 1.0, width: 3.2, depth: 2.6, front: 'eave', railStyle: 'glass' });
+      await t.wait(800);
+      const cut = (await t.nodes()).find((n) => n.id === roof.id)?.props?.openings?.find((o) => o.kind === 'cutout');
+      t.expect(cut && cut.front === 'eave' && cut.floorMode === 'level', `a cut-out at the eave on the roof (${JSON.stringify(cut)})`);
+      const back = (await t.nodes()).find((n) => n.type === 'IfcWall' && n.props?.roofCutout?.id === cut?.id);
+      t.expect(back, 'its back wall is a wall of its own');
+      await t.cmd('architecture.addDoor', { wallId: back.id, along: 1.6 });
+      await t.keys('Escape');
+      await open3d(t);
+      await t.ui({ selection: null, selected: [] });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.1, pitch: -0.42, distance: 17, target: { x: 6, y: 1.5, z: 3.6 } }, false));
+      await t.wait(2000);
+      await t.shot('roof-cutout-3d', { of: 'canvas', pad: 0 });
+      // Its settings, from the roof's Properties: presets, the fields, the section through its middle.
+      await select(t, roof.id);
+      await t.wait(800);
+      await t.page.locator('[data-testid=roof-cutout-settings]').first().click();
+      await t.page.waitForSelector('[data-testid=roof-cutout-dialog] [data-testid=cutout-section]', { timeout: 15_000 });
+      await t.wait(800);
+      await t.shot('roof-cutout-dialog', { of: '[data-testid=roof-cutout-dialog]', pad: 0 });
+      await t.ui({ dialog: null, keyPlan: true });
+    },
+  },
+  {
     // A timber-frame wall's studs edited in its frame elevation (audit §14): the wall selected, a grip on each stud, one moved.
     id: 'wood-frame-grips',
     touches: ['wood', 'architecture'],

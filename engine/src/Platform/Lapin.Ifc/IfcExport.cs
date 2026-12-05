@@ -2066,7 +2066,7 @@ public static partial class IfcExport
                 (IfcClass.Roof, "panel") => new("IfcCovering", "ROOFING", null),
                 (IfcClass.Roof, "glass") => new("IfcPlate", "SHEET", null),
                 (IfcClass.Roof, "dormer-walls") => new(IfcClass.Wall, "NOTDEFINED", null),
-                // A roof cut-out's balcony (decision 1149): its floor, its cheeks (and its back wall when built with the roof), its
+                // A roof cut-out's balcony (decision 1155): its floor, its cheeks (and its back wall when built with the roof), its
                 // parapet, its railing, the covering returned over its walls.
                 (IfcClass.Roof, "cutout-floor") => new(IfcClass.Slab, "FLOOR", null),
                 (IfcClass.Roof, "cutout-walls" or "cutout-backwall") => new(IfcClass.Wall, "NOTDEFINED", null),

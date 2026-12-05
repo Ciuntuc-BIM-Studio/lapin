@@ -9082,7 +9082,7 @@ export const IT: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Substrato intensivo",
   "Section through the middle.": "Sezione nel mezzo.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Terrazzo a tasca",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Cosa inserisce: una porta, una finestra o un'apertura di una forma in un muro; un'apertura in un solaio; una finestra da tetto, un abbaino o un terrazzo a tasca in un tetto",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Terrazzo a tasca inserito: seleziona il tetto per impostarlo (la sua riga in Proprietà, o le Aperture del configuratore del tetto).",

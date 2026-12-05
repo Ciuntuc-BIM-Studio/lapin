@@ -1,5 +1,5 @@
 /**
- * Roof cut-outs (decision 1149, docs/plan-roof-cutout.md): a recessed balcony cut into a slope, a roof opening of a kind of its
+ * Roof cut-outs (decision 1155, docs/plan-roof-cutout.md): a recessed balcony cut into a slope, a roof opening of a kind of its
  * own beside roof windows and dormers. Its settings as the roof keeps them, the presets the configurator and the tool offer, the
  * settings the next one is put with, and which one the configurator is open on.
  */

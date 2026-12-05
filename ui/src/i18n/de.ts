@@ -9079,7 +9079,7 @@ export const DE: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Intensivsubstrat",
   "Section through the middle.": "Schnitt durch die Mitte.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Dacheinschnitt",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Was es setzt: eine Tür, ein Fenster oder eine Öffnung einer Form in einer Wand; eine Öffnung in einer Decke; ein Dachfenster, eine Gaube oder einen Dacheinschnitt in einem Dach",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Dacheinschnitt gesetzt: das Dach auswählen, um ihn einzurichten (seine Zeile in den Eigenschaften oder die Öffnungen des Dach-Konfigurators).",

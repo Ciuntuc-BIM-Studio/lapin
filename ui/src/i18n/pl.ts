@@ -9121,7 +9121,7 @@ export const PL: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Substrat intensywny",
   "Section through the middle.": "Przekrój przez środek.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Loggia dachowa",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Co wstawia: drzwi, okno lub otwór o kształcie w ścianie; otwór w stropie; okno dachowe, lukarnę lub loggię dachową w dachu",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Loggia dachowa wstawiona: zaznacz dach, aby ją ustawić (jej wiersz we Właściwościach lub Otwory w konfiguratorze dachu).",

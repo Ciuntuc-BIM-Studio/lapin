@@ -15240,7 +15240,7 @@ export const EL: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Εντατικό υπόστρωμα",
   "Section through the middle.": "Τομή από το μέσο.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Εσοχή στέγης",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Τι βάζει: μια πόρτα, ένα παράθυρο ή ένα άνοιγμα σχήματος σε τοίχο· ένα άνοιγμα σε πλάκα· ένα παράθυρο οροφής, έναν φεγγίτη ή μια εσοχή σε στέγη",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Η εσοχή στέγης τοποθετήθηκε: επιλέξτε τη στέγη για να τη ρυθμίσετε (η γραμμή της στις Ιδιότητες ή τα Ανοίγματα του διαμορφωτή στέγης).",

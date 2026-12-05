@@ -8,7 +8,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Roofs;
 
 /// <summary>
-/// Roof cut-outs (decision 1149, docs/plan-roof-cutout.md): a recessed balcony cut into a slope (a <i>Dacheinschnitt</i>, a roof
+/// Roof cut-outs (decision 1155, docs/plan-roof-cutout.md): a recessed balcony cut into a slope (a <i>Dacheinschnitt</i>, a roof
 /// terrace), a third kind of roof opening kept on its roof beside roof windows and dormers. Laid out in its slope's frame (u
 /// along the eave from its middle, s up the slope in plan from its front line): the roof opened over it (its hole on the plane,
 /// or a notch in the plane's outline when its front is on the eave), its floor falling to the front, two cheek walls to the
@@ -359,7 +359,7 @@ public static class RoofCutouts
         wall.Class == IfcClass.Wall && wall.Attrs[LinkKey] is JsonObject o && (string?)o["roofId"] is { } r && (string?)o["id"] is { } i ? (r, i) : null;
 
     /// <summary>
-    /// The cut-outs' back walls kept with them (decision 1149), after every command, in its undo step: a cut-out whose back wall is
+    /// The cut-outs' back walls kept with them (decision 1155), after every command, in its undo step: a cut-out whose back wall is
     /// a wall (<c>backWall: wall</c>) has one, an IfcWall on the storey at its floor's level, its first (exterior) face on the back
     /// line, from the floor's top at the back to the roof's underside, as wide as the cut-out, attached to no roof (<c>roofTop:
     /// none</c>); made, moved, resized and retyped as the cut-out and its roof change, taken away with them (the doors in it with

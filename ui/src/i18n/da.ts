@@ -9116,7 +9116,7 @@ export const DA: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Intensivt vækstmedie",
   "Section through the middle.": "Snit gennem midten.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Tagaltan",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Hvad det indsætter: en dør, et vindue eller en åbning af en form i en væg; en åbning i et dæk; et ovenlysvindue, en kvist eller en tagaltan i et tag",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Tagaltan indsat: vælg taget for at indstille den (dens række i Egenskaber eller Åbninger i tagkonfiguratoren).",

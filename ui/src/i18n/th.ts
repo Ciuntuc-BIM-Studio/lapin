@@ -15249,7 +15249,7 @@ export const TH: Record<string, string> = {
   "Sedum": "เซดัม",
   "Intensive substrate": "วัสดุปลูกแบบหนา",
   "Section through the middle.": "รูปตัดผ่านกึ่งกลาง.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "ระเบียงในหลังคา",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "สิ่งที่วาง: ประตู หน้าต่าง หรือช่องเปิดตามรูปทรงในผนัง ช่องเปิดในพื้น หน้าต่างหลังคา หน้าต่างหน้าจั่วยื่น หรือระเบียงในหลังคา",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "วางระเบียงในหลังคาแล้ว: เลือกหลังคาเพื่อตั้งค่า (แถวของมันในคุณสมบัติ หรือช่องเปิดในตัวกำหนดค่าหลังคา).",

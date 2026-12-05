@@ -1,5 +1,5 @@
 /**
- * The Roof cut-out tool's Properties (decision 1149): what the next cut-out is put with — a preset, its width and depth, where
+ * The Roof cut-out tool's Properties (decision 1155): what the next cut-out is put with — a preset, its width and depth, where
  * its front goes, its guard. Everything else is set on it afterwards, in its own configurator.
  */
 import { LengthField } from '../../shell/cells';

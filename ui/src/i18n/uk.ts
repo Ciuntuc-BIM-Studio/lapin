@@ -15227,7 +15227,7 @@ export const UK: Record<string, string> = {
   "Sedum": "Седум",
   "Intensive substrate": "Інтенсивний субстрат",
   "Section through the middle.": "Розріз посередині.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Лоджія в даху",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Що вона вставляє: двері, вікно або отвір заданої форми в стіні; отвір у перекритті; мансардне вікно, слухове вікно або лоджію в даху",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Лоджію в даху вставлено: виділіть дах, щоб налаштувати її (її рядок у Властивостях або Отвори конфігуратора даху).",

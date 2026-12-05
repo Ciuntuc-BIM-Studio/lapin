@@ -9121,7 +9121,7 @@ export const ES: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Sustrato intensivo",
   "Section through the middle.": "Sección por el centro.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Balcón en cubierta",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Lo que coloca: una puerta, una ventana o un hueco de una forma en un muro; un hueco en un forjado; una ventana de cubierta, una buhardilla o un balcón en una cubierta",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Balcón en cubierta colocado: selecciona la cubierta para configurarlo (su fila en Propiedades, o los Huecos del configurador de cubierta).",

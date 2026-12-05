@@ -9083,7 +9083,7 @@ export const FR: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Substrat intensif",
   "Section through the middle.": "Coupe par le milieu.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Terrasse tropézienne",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Ce qu'il pose : une porte, une fenêtre ou une ouverture d'une forme dans un mur ; une trémie dans une dalle ; une fenêtre de toit, une lucarne ou une terrasse tropézienne dans un toit",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Terrasse tropézienne posée : sélectionnez le toit pour la régler (sa ligne dans Propriétés, ou les Ouvertures du configurateur de toit).",

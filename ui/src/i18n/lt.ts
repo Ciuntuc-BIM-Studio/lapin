@@ -15217,7 +15217,7 @@ export const LT: Record<string, string> = {
   "Sedum": "Sedumai",
   "Intensive substrate": "Intensyvus substratas",
   "Section through the middle.": "Pjūvis per vidurį.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Balkonas stoge",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Ką jis įdeda: duris, langą ar formos angą sienoje; angą perdangoje; stoglangį, mansardinį langą ar balkoną stoge",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Balkonas stoge įdėtas: pažymėkite stogą, kad jį nustatytumėte (jo eilutė Savybėse arba stogo konfigūratoriaus Angos).",

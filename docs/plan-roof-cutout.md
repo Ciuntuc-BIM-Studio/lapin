@@ -1,4 +1,4 @@
-# Roof cut-outs (decision 1149)
+# Roof cut-outs (decision 1155)
 
 A forum user: "I can't make a void in a roof for a balcony". A **roof cut-out** (German *Dacheinschnitt* or *Dachloggia*,
 Archicad's and Revit's roof terrace) is a recessed balcony cut into a pitched roof: the roof is open over it, the balcony has

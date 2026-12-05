@@ -485,7 +485,7 @@ public static class Roof
                 dormerWalls.AddRange(w); dormerRoofs.AddRange(rf); glass.AddRange(g); plan.Add(pi);
             }
         }
-        // Its cut-outs (decision 1149): each one's floor, cheeks, parapet, railing, flashing (and back wall, when not a wall of its own).
+        // Its cut-outs (decision 1155): each one's floor, cheeks, parapet, railing, flashing (and back wall, when not a wall of its own).
         foreach (var o in openings.Where(x => x.Cutout != null))
         {
             var (cp, pi) = RoofCutouts.Geometry(o, roof, m);
@@ -580,7 +580,7 @@ public static class Roof
             Vec3 Lift(Vec3 q) => q with { Z = q.Z + below };
             var holes = openings.Where(x => x.Host.PlaneIndex == i && !x.Notch).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
             var profile = p.Points.Select(Lift).ToArray();
-            // A roof cut-out at the eave (decision 1149): a notch in the plane's outline, the slope opened down to the eave.
+            // A roof cut-out at the eave (decision 1155): a notch in the plane's outline, the slope opened down to the eave.
             var notches = openings.Where(x => x.Host.PlaneIndex == i && x.Notch).ToList();
             if (notches.Count > 0)
             {

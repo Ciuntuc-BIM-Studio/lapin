@@ -9174,7 +9174,7 @@ export const LO: Record<string, string> = {
   "Sedum": "ເຊດັມ",
   "Intensive substrate": "ດິນປູກແບບໜາ",
   "Section through the middle.": "ຮູບຕັດຜ່ານກາງ.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "ລະບຽງໃນຫຼັງຄາ",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "ສິ່ງທີ່ມັນວາງ: ປະຕູ, ປ່ອງຢ້ຽມ ຫຼື ຊ່ອງເປີດຕາມຮູບຮ່າງໃນຝາ; ຊ່ອງເປີດໃນພື້ນ; ປ່ອງຢ້ຽມຫຼັງຄາ, ປ່ອງຢ້ຽມໂຜ່ ຫຼື ລະບຽງໃນຫຼັງຄາ",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "ວາງລະບຽງໃນຫຼັງຄາແລ້ວ: ເລືອກຫຼັງຄາເພື່ອຕັ້ງຄ່າມັນ (ແຖວຂອງມັນໃນຄຸນສົມບັດ ຫຼື ຊ່ອງເປີດຂອງຕົວປັບແຕ່ງຫຼັງຄາ).",

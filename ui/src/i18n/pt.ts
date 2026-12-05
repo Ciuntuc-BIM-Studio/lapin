@@ -9119,7 +9119,7 @@ export const PT: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Substrato intensivo",
   "Section through the middle.": "Corte pelo meio.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Varanda no telhado",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "O que coloca: uma porta, uma janela ou uma abertura de uma forma numa parede; uma abertura numa laje; uma janela de cobertura, uma trapeira ou uma varanda num telhado",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Varanda no telhado colocada: selecione o telhado para a configurar (a sua linha em Propriedades, ou as Aberturas do configurador de telhado).",

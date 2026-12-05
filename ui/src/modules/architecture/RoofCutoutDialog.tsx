@@ -1,5 +1,5 @@
 /**
- * A roof cut-out's configurator (decision 1149, docs/plan-roof-cutout.md): the balcony cut into the slope, its presets on the
+ * A roof cut-out's configurator (decision 1155, docs/plan-roof-cutout.md): the balcony cut into the slope, its presets on the
  * left, its settings (size and front, floor, walls, guard), and the section through its middle as the engine builds the draft
  * (architecture.roofCutoutPreview). Apply is one step; Remove takes it (and its back wall) out.
  */

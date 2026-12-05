@@ -15249,7 +15249,7 @@ export const SV: Record<string, string> = {
   "Sedum": "Sedum",
   "Intensive substrate": "Intensivt substrat",
   "Section through the middle.": "Sektion genom mitten.",
-  // Roof cut-outs (decision 1149).
+  // Roof cut-outs (decision 1155).
   "Roof cut-out": "Takbalkong",
   "What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof": "Vad den sätter: en dörr, ett fönster eller en öppning med form i en vägg; en öppning i ett golv; ett takfönster, en takkupa eller en takbalkong i ett tak",
   "Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).": "Takbalkong placerad: markera taket för att ställa in den (dess rad i Egenskaper eller Öppningar i takkonfiguratorn).",

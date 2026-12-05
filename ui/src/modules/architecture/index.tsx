@@ -728,7 +728,7 @@ const roofOpening = (kind: 'window' | 'dormer'): ToolDef => ({
   complete: async ({ points: [p] }, ctx) => { await ctx.execute('architecture.addRoofOpening', { kind, x: p.x, y: p.y }); },
 });
 /**
- * A roof cut-out (decision 1149): a recessed balcony, its front line's middle where a slope is clicked (on the eave when it
+ * A roof cut-out (decision 1155): a recessed balcony, its front line's middle where a slope is clicked (on the eave when it
  * opens onto it), with the settings in the tool's Properties; then its own settings open on it.
  */
 const roofCutout: ToolDef = {

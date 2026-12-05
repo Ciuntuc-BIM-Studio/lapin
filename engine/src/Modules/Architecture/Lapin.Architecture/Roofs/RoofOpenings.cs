@@ -6,7 +6,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Roofs;
 
 /// <summary>
-/// A roof window, a dormer or a roof cut-out (decision 1149), kept on its roof (<c>openings</c>): where it sits in plan and its
+/// A roof window, a dormer or a roof cut-out (decision 1155), kept on its roof (<c>openings</c>): where it sits in plan and its
 /// sizes (m, degrees); a cut-out's own settings are read from <see cref="Fields"/> (<see cref="RoofCutouts.Spec"/>).
 /// </summary>
 public sealed record RoofOpening(string Id, string Kind, string Name, Vec2 At, double Width, double Length, string DormerShape, double WallHeight, double Pitch, double Overhang, double Thickness)
@@ -251,7 +251,7 @@ public sealed class RoofOpeningFrames : INodeProps
         if (e.Class != IfcClass.Roof || e.Attrs["openings"] is not JsonArray { Count: > 0 }) return;
         if (RoofTop.ShapeOf(e, m) is not { } s) return;
         var frames = new JsonObject();
-        // A cut-out's front line's middle (decision 1149): on the eave when it opens onto it, so its grips stand on it.
+        // A cut-out's front line's middle (decision 1155): on the eave when it opens onto it, so its grips stand on it.
         var cutouts = RoofOpenings.Of(e).Any(o => o.Kind == RoofOpening.Cutout)
             ? RoofOpenings.Place(e, s, m, []).Where(p => p.Cutout != null).ToDictionary(p => p.Opening.Id, p => p.Cutout!.C) : [];
         foreach (var o in RoofOpenings.Of(e))

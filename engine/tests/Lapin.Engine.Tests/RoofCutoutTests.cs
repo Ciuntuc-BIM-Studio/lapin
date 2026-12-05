@@ -9,7 +9,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Roof cut-outs (decision 1149, docs/plan-roof-cutout.md): a recessed balcony cut into a slope, kept on its roof as a third kind
+/// Roof cut-outs (decision 1155, docs/plan-roof-cutout.md): a recessed balcony cut into a slope, kept on its roof as a third kind
 /// of roof opening. On a 10 × 6 m barn roof (gable, 42°, no overhangs, the ridge along x at y = 3) the cut-out on the south slope
 /// stands from y = 0.8 to 2.4, x 3.75 to 6.25.
 /// </summary>
