@@ -507,6 +507,12 @@ public sealed record GeometryPart
     public PartGroup? Group { get; init; }
     /// <summary>The type the part is an occurrence of (a wall's lintel made of a beam type, report #135): IFC types the part's element by it.</summary>
     public string? TypeId { get; init; }
+    /// <summary>
+    /// What the part's element is in IFC when its element is written over its parts (an <c>IfcElementAssembly</c>'s): its own
+    /// class, predefined type and object type (a greenhouse's hoop an IfcMember, its film an IfcCovering ROOFING), said by the
+    /// module that makes it, before the export's own table of part keys (contract 1.4). Null: the export's table decides.
+    /// </summary>
+    public PartIfcClass? Ifc { get; init; }
     /// <summary>A part plans cut as any other although its class draws by its symbols there (a lift's shaft walls round its car's symbol).</summary>
     public bool CutInPlan { get; init; }
     /// <summary>
@@ -572,6 +578,13 @@ public sealed record GeometryPart
     /// <summary>The part's render: a mesh drawn as one (shared vertices, smooth, crease edges), a solid tessellated face by face.</summary>
     public TriMesh Tessellate() => Mesh is { } m ? MeshShading.Smooth(m.Xyz, m.Tris) : Tessellator.Tessellate(Solid);
 }
+
+/// <summary>
+/// A part's own IFC kind (<see cref="GeometryPart.Ifc"/>): its class (<c>IfcMember</c>), its predefined type (<c>PURLIN</c>, or
+/// <c>USERDEFINED</c> with <see cref="ObjectType"/> naming it: "Hoop"). A predefined type the schema's class does not have is
+/// written USERDEFINED, named by the object type or by it.
+/// </summary>
+public sealed record PartIfcClass(string Class, string Predefined = "USERDEFINED", string? ObjectType = null);
 
 /// <summary>One piece of a part (<see cref="GeometryPart.Pieces"/>): its key within the part, its name, its body.</summary>
 public sealed record PartPiece(string Key, string Name, Solid Solid);

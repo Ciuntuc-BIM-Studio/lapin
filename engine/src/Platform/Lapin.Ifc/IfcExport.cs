@@ -2013,6 +2013,18 @@ public static partial class IfcExport
         /// <summary>What a part is in IFC: a lintel or ring beam a beam, a roof plane a roof slab, the timber members, the sole of a strip footing a footing; else a building element part named as Lapin names it.</summary>
         Kind PartKind(string host, string key, GeometryPart p, List<JsonObject> zones)
         {
+            // The part says what it is (contract 1.4: an extension's assembly, a greenhouse's hoops, film and anchors): its class
+            // when the schema has it, its predefined type when the class has that one, else user-defined, named.
+            if (p.Ifc is { Class.Length: > 3 } own)
+            {
+                var table = o.Ifc43 && Classes43.ContainsKey(own.Class) ? Classes43 : Classes;
+                if (!table.TryGetValue(own.Class, out var allowed)) return new(IfcClass.BuildingElementProxy, "USERDEFINED", own.ObjectType ?? p.Name);
+                if (allowed == null) return new(own.Class, "", null);
+                var pre = own.Predefined.ToUpperInvariant();
+                return pre is "USERDEFINED" ? new(own.Class, pre, own.ObjectType ?? p.Name)
+                    : allowed.Contains(pre) || pre == "NOTDEFINED" ? new(own.Class, pre, own.ObjectType)
+                    : new(own.Class, "USERDEFINED", own.ObjectType ?? pre);
+            }
             var colon = key.IndexOf(':');
             var (prefix, rest) = colon < 0 ? (key, "") : (key[..colon], key[(colon + 1)..]);
             // The railway (a track, a turnout: an element assembly): rails, sleepers and bearers, the ballast bed and the sub-ballast — IFC 4.3's own classes, IFC4's nearest.

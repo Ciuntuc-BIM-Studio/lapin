@@ -1,4 +1,4 @@
-/** The types of `@lapin/sdk` v1 (1.2) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
+/** The types of `@lapin/sdk` v1 (1.3) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
 declare module '@lapin/sdk' {
   type Sdk = import('../src/platform/sdk').LapinSdk;
   export type ModuleExports = import('../src/platform/sdk').ModuleExports;
@@ -38,6 +38,8 @@ declare module '@lapin/sdk' {
   export type PlantKindDef = import('../src/viewport/vegetation').PlantKindDef;
   export type MeshData = import('../src/viewport/vegetation').MeshData;
   export type PlantSource = import('../src/viewport/plantSources').PlantSource;
+  // 1.3
+  export const TypePreview: Sdk['TypePreview'];
   const sdk: Sdk;
   export default sdk;
 }

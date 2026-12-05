@@ -17,6 +17,10 @@
  * 1.2 (the garden extension, docs/plan-garden.md) adds the realistic view's detailed vegetation: `addPlantKind` (a kind of
  * plant grown by the plug-in, viewport/vegetation.ts) and `addPlantSource` (a class whose elements are drawn as plants, and the
  * engine query that places them, viewport/plantSources.ts). Each returns what takes it out again.
+ *
+ * 1.3 (the garden's greenhouses, decision 1137) adds `TypePreview` (modules/core/TypePreview.tsx): a type configurator's
+ * preview drawn by the engine (`types.preview`, decision 529), Plan · Section · 3D, of a type class whose module registers an
+ * `ITypePreview` (an extension's engine half may), so an extension's configurator shows its type as the model builds it.
  */
 
 import { builtInModules } from './builtInModules';
@@ -35,6 +39,7 @@ import { SDK_VERSION, SDK_VERSION_TEXT } from './sdkVersion';
 import { secretKeyOf } from './sdkSecrets';
 import { addPlantKind } from '../viewport/vegetation';
 import { addPlantSource } from '../viewport/plantSources';
+import { TypePreview } from '../modules/core/TypePreview';
 
 /** What an open module offers extensions: its `exports` and their `api` number (null: the module is not in this edition). */
 export interface ModuleExports { id: string; api: number; exports: Readonly<Record<string, unknown>> }
@@ -116,6 +121,8 @@ export const sdk = {
   readSecret, writeSecret, deleteSecret,
   // 1.2
   addPlantKind, addPlantSource,
+  // 1.3
+  TypePreview,
 };
 
 export type LapinSdk = typeof sdk;
