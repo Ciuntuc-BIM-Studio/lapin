@@ -9212,6 +9212,7 @@ export const ZH: Record<string, string> = {
   "End x from the start": "终点相对起点的 x",
   "End y from the start": "终点相对起点的 y",
   "Change the path": "更改路径",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "它的路径已被删除：副本留在原处，沿着路径原来的线。",
   "Click another line, polyline, arc or spline in the plan": "在平面图中点击另一条直线、多段线、圆弧或样条曲线",
   "Array start: drag along the path": "阵列起点：沿路径拖动",
   "Array end: drag along the path": "阵列终点：沿路径拖动",

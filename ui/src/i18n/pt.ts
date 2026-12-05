@@ -9218,6 +9218,7 @@ export const PT: Record<string, string> = {
   "End x from the start": "Fim x desde o início",
   "End y from the start": "Fim y desde o início",
   "Change the path": "Mudar o caminho",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "O seu caminho foi apagado: as cópias ficam onde estão, ao longo da linha que tinha.",
   "Click another line, polyline, arc or spline in the plan": "Clique noutra linha, polilinha, arco ou spline na planta",
   "Array start: drag along the path": "Início da matriz: arraste ao longo do caminho",
   "Array end: drag along the path": "Fim da matriz: arraste ao longo do caminho",

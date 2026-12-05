@@ -15348,6 +15348,7 @@ export const TH: Record<string, string> = {
   "End x from the start": "จุดสิ้นสุด x จากจุดเริ่ม",
   "End y from the start": "จุดสิ้นสุด y จากจุดเริ่ม",
   "Change the path": "เปลี่ยนเส้นทาง",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "เส้นทางของมันถูกลบแล้ว: สำเนายังอยู่ที่เดิม ตามแนวเส้นที่มันเคยมี.",
   "Click another line, polyline, arc or spline in the plan": "คลิกเส้น โพลีไลน์ ส่วนโค้ง หรือสไปลน์อื่นในแปลน",
   "Array start: drag along the path": "จุดเริ่มอาร์เรย์: ลากไปตามเส้นทาง",
   "Array end: drag along the path": "จุดสิ้นสุดอาร์เรย์: ลากไปตามเส้นทาง",

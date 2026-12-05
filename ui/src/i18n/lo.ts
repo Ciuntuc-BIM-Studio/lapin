@@ -9273,6 +9273,7 @@ export const LO: Record<string, string> = {
   "End x from the start": "ຈຸດສິ້ນສຸດ x ຈາກຈຸດເລີ່ມ",
   "End y from the start": "ຈຸດສິ້ນສຸດ y ຈາກຈຸດເລີ່ມ",
   "Change the path": "ປ່ຽນເສັ້ນທາງ",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "ເສັ້ນທາງຂອງມັນຖືກລຶບແລ້ວ: ສຳເນົາຍັງຢູ່ບ່ອນເດີມ ຕາມເສັ້ນທີ່ມັນເຄີຍມີ.",
   "Click another line, polyline, arc or spline in the plan": "ຄລິກເສັ້ນ, ໂພລີໄລນ໌, ເສັ້ນໂຄ້ງ ຫຼື ສະໄປລນ໌ອື່ນໃນແຜນຜັງ",
   "Array start: drag along the path": "ຈຸດເລີ່ມອາເຣ: ລາກໄປຕາມເສັ້ນທາງ",
   "Array end: drag along the path": "ຈຸດສິ້ນສຸດອາເຣ: ລາກໄປຕາມເສັ້ນທາງ",

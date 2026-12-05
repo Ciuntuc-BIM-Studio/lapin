@@ -15326,6 +15326,7 @@ export const UK: Record<string, string> = {
   "End x from the start": "Кінець по x від початку",
   "End y from the start": "Кінець по y від початку",
   "Change the path": "Змінити траєкторію",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Його траєкторію видалено: копії залишаються на місці, вздовж лінії, яку вона мала.",
   "Click another line, polyline, arc or spline in the plan": "Вкажіть іншу лінію, полілінію, дугу чи сплайн на плані",
   "Array start: drag along the path": "Початок масиву: тягніть уздовж траєкторії",
   "Array end: drag along the path": "Кінець масиву: тягніть уздовж траєкторії",

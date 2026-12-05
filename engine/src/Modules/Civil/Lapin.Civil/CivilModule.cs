@@ -111,6 +111,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         r.Service<IArrayPaths>(new CivilArrayPaths());
         // Split, Trim/Extend and Offset on paths, roads, retaining walls and ditches (audit §15).
         r.Service<IPolylinePieces>(new CorridorPieces());
+        r.Service<IElementPlacement>(new CorridorPlacement());
         r.Service<IOutlinePieces>(new PlatformPieces());
         r.Service<IOutlinePieces>(new ParcelPieces());
         r.Catalog("plants", Plantings.SpeciesJson(Plantings.Catalog));

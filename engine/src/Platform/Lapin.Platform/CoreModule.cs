@@ -841,6 +841,14 @@ public static class ElementTransform
         if (!copy) foreach (var g in groups) Components.MovedInstance(ctx, g, inModel ?? t, up + lift);
         if (copy) Pins.Unpinned(ctx, made.Select(x => (string?)x).OfType<string>());
         foreach (var id in driven.Made) made.Add((JsonNode)id);
+        // An array carried whole carries its rule; copied whole, its copies are an array of their own (decision 1183).
+        if (copy)
+        {
+            var copiedAll = new Dictionary<string, string>(copies);
+            foreach (var (g, twin) in twins) copiedAll[g] = twin;
+            Arrays.Carried(ctx, inModel ?? t, copiedAll.Keys.ToHashSet(), copiedAll);
+        }
+        else Arrays.Carried(ctx, inModel ?? t, entities.Select(e => e.Id).Concat(groups).ToHashSet(), null);
         return new Result(made, copies, twins) { Kept = kept, Moved = copy ? [] : entities.Select(e => e.Id).ToList() };
     }
 

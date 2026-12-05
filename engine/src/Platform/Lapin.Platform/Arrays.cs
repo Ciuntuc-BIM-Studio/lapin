@@ -87,7 +87,25 @@ public sealed record ArrayPath(double Length, Func<double, (Vec2 Point, Vec2 Tan
     }
 
     /// <summary>What tells this path from the same path edited: its drawn line to a tenth of a millimetre.</summary>
-    public string Key => string.Join(";", Drawn.Select(p => $"{Math.Round(p.X, 4)},{Math.Round(p.Y, 4)}"));
+    public string Key => KeyText ?? string.Join(";", Drawn.Select(p => $"{Math.Round(p.X, 4)},{Math.Round(p.Y, 4)}"));
+
+    /// <summary>The key of the path this one was made from (run the other way, it is still that path).</summary>
+    public string? KeyText { get; init; }
+
+    /// <summary>
+    /// The same path run from its end (decision 1183): what an array follows after a mirror that ran its path the other way
+    /// (a drafted arc mirrored still runs anticlockwise), so each copy keeps its place on it.
+    /// </summary>
+    public ArrayPath Reversed() => new(Length, s => { var (p, t) = At(Length - s); return (p, t * -1); }, Drawn.Reverse().ToList(), Closed)
+    {
+        Height = Height is { } h ? s => h(Length - s) : null,
+        KeyText = Key,
+    };
+
+    /// <summary>The points of a <see cref="Key"/>.</summary>
+    public static List<Vec2> PointsOfKey(string key) =>
+        key.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split(','))
+            .Select(xy => new Vec2(double.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture))).ToList();
 }
 
 /// <summary>
@@ -198,6 +216,8 @@ public static class Arrays
             // each copy turns from the original as before.
             if (a.ContainsKey("along") || a.ContainsKey("points"))
             {
+                // A new path is followed from its start.
+                if (!a.ContainsKey("reverse")) attrs.Remove("reverse");
                 if (a.ContainsKey("along") && a["along"] is not null) attrs.Remove("points");
                 else if (a.ContainsKey("points") && a["points"] is not null) attrs.Remove("along");
             }
@@ -260,7 +280,7 @@ public static class Arrays
             ? Is(e) ? e : Of(m, id)?.Array ?? throw new CommandException($"„{e.Name}” is not in an array.")
             : throw new CommandException("Which array?");
 
-    static readonly string[] RuleKeys = ["kind", "count", "step", "fit", "angle", "center", "along", "points", "spacing", "start", "end", "offset", "orient", "flip", "base", "refAngle", "rows", "rowStep", "levels", "levelStep", "level", "rise", "baseZ"];
+    static readonly string[] RuleKeys = ["kind", "count", "step", "fit", "angle", "center", "along", "points", "spacing", "start", "end", "offset", "orient", "flip", "base", "refAngle", "rows", "rowStep", "levels", "levelStep", "level", "rise", "baseZ", "reverse"];
 
     /// <summary>
     /// A start or an end given as a point (the array's grips, forum topic 381, decision 1176): along a path, <c>startAt</c> and
@@ -326,6 +346,8 @@ public static class Arrays
         public double? Spacing;
         public double Start, End, Offset;
         public bool Tangent = true, Flip;
+        /// <summary>The path followed from its end (a mirror ran it the other way, decision 1183).</summary>
+        public bool Reverse;
         public Vec2 Base;
         public double? RefAngle;
         public bool HasBase;
@@ -409,6 +431,7 @@ public static class Arrays
                     r.Offset = Json.Number(a["offset"]) ?? 0;
                     r.Tangent = (string?)a["orient"] != "fixed";
                     r.Flip = a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var fb) && fb;
+                    r.Reverse = a["reverse"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb;
                     r.RefAngle = Json.Number(a["refAngle"]) is { } ra ? ra * Math.PI / 180 : null;
                     if (!double.IsFinite(r.Offset + r.Start + r.End)) throw new CommandException("A path's offset and ends must be numbers.");
                     r.Level = (string?)a["level"] is { } lv && lv != "none" ? lv : null;
@@ -430,7 +453,8 @@ public static class Arrays
             if (Along != null)
             {
                 var e = _m?.Get(Along) ?? throw new CommandException("The path the array follows is not in the model.");
-                return Follow(_m!, _services, e) ?? throw new CommandException($"An array cannot follow „{e.Name}”: it has no line in plan (a road, a wall, a beam, a drafted line, polyline or arc can be followed).");
+                var followed = Follow(_m!, _services, e) ?? throw new CommandException($"An array cannot follow „{e.Name}”: it has no line in plan (a road, a wall, a beam, a drafted line, polyline or arc can be followed).");
+                return Reverse ? followed.Reversed() : followed;
             }
             return ArrayPath.Polyline(Points!);
         }
@@ -589,6 +613,9 @@ public static class Arrays
         var poses = rule.Poses(ctx.Model, out var path);
         rule.Write(attrs);
         if (path != null && rule.Along != null) attrs["pathKey"] = path.Key; else attrs.Remove("pathKey");
+        // The path's name, said if it is ever deleted (pathLost); a path given again is no longer lost.
+        if (rule.Along != null && ctx.Model.Get(rule.Along) is { } followed) { attrs["pathName"] = followed.Name; attrs.Remove("pathLost"); }
+        else attrs.Remove("pathName");
         var items = Items(array).Select(i => i with { Ids = i.Ids.Where(id => ctx.Model.Get(id) != null).ToList() }).ToList();
         var (moved, added, removed) = (0, 0, 0);
         var carried = new List<ElementTransform.Result>();
@@ -675,9 +702,109 @@ public static class Arrays
     static List<string> Carry(ICommandContext ctx, List<string> ids, Pose from, Pose to, bool copy, List<ElementTransform.Result>? carried = null)
     {
         var args = new JsonObject { ["ids"] = new JsonArray(ids.Select(x => (JsonNode)x).ToArray()), ["op"] = copy ? "copy" : "move", ["up"] = to.Z - from.Z };
-        var r = ElementTransform.Run(ctx, args, Pose.Between(from, to));
+        ElementTransform.Result r;
+        _placing++;
+        try { r = ElementTransform.Run(ctx, args, Pose.Between(from, to)); }
+        finally { _placing--; }
         carried?.Add(r);
         return copy ? Roots(ctx.Model, r.Made.Select(x => (string?)x).OfType<string>()) : ids;
+    }
+
+    /// <summary>Set while the array itself carries its items (not the user moving them).</summary>
+    [ThreadStatic] static int _placing;
+
+    // ------------------------------------------------------------ the whole array moved, turned, mirrored or copied
+
+    /// <summary>
+    /// After element.transform (a report: an array did not stay parametric, decision 1183). Every item of an array carried
+    /// together (Select the array, then Move, Rotate or Mirror) carries its rule with it: a row's and a grid's steps turned, a
+    /// polar array's centre, a path's points, its base point and direction, its offset's side when mirrored; along an element
+    /// carried in the same step, the array is not placed along it a second time. Its items' poses are carried too, so a count
+    /// changed afterwards puts the copies in their places. Moved without the element it follows, the rule stays: each copy
+    /// keeps its offset from the path, as one moved by hand does. Copied whole (Copy, Copy to storeys), the copies are an array
+    /// of their own, along the path's copy when it was copied too, else along the same path.
+    /// </summary>
+    /// <param name="t">The plan transformation.</param>
+    /// <param name="carried">The element and group ids moved or copied.</param>
+    /// <param name="copies">Each copied element's or group's copy; null for a move.</param>
+    public static void Carried(ICommandContext ctx, Placement2D t, IReadOnlySet<string> carried, IReadOnlyDictionary<string, string>? copies)
+    {
+        if (_placing > 0) return;
+        foreach (var array in All(ctx.Model).ToList())
+        {
+            var items = Items(array).Select(i => i with { Ids = i.Ids.Where(id => ctx.Model.Get(id) != null).ToList() }).ToList();
+            var alive = items.SelectMany(i => i.Ids).ToList();
+            if (alive.Count == 0 || !alive.All(copies != null ? copies.ContainsKey : carried.Contains)) continue;
+            var attrs = array.CloneAttrs();
+            var along = attrs["along"] is JsonValue av ? (string?)av : null;
+            // Along an element not carried with them: the rule stays, the items' offsets from it carried (moved), or a copy
+            // following the same path.
+            var withPath = along == null || (copies != null ? copies.ContainsKey(along) : carried.Contains(along));
+            if (withPath)
+            {
+                // Mirrored with it, a path that now runs the other way (a drafted arc stays anticlockwise) is followed from its end.
+                if (t.Mirrored && along != null && (string?)attrs["pathKey"] is { Length: > 0 } oldKey
+                    && ctx.Model.Get(copies != null ? copies[along] : along) is { } pe0 && Follow(ctx.Model, ctx.Services, pe0) is { } np0
+                    && ArrayPath.PointsOfKey(oldKey) is { Count: >= 2 } old)
+                {
+                    var first = t.Point(old[0]);
+                    if ((first - np0.Drawn[0]).Length > 1e-3 && (first - np0.Drawn[^1]).Length < 1e-3)
+                    {
+                        if (attrs["reverse"] is JsonValue rv && rv.TryGetValue<bool>(out var was) && was) attrs.Remove("reverse"); else attrs["reverse"] = true;
+                    }
+                }
+                CarryRule(attrs, t);
+                items = items.Select(i => i with { At = Conjugate(i.At, t) }).ToList();
+            }
+            if (copies == null)
+            {
+                if (!withPath) continue;
+                attrs["items"] = ItemsJson(items);
+                if (along != null && ctx.Model.Get(along) is { } e && Follow(ctx.Model, ctx.Services, e) is { } p) attrs["pathKey"] = p.Key;
+                ctx.Replace(array.With(attrs: attrs));
+                continue;
+            }
+            if (along != null && withPath) attrs["along"] = copies[along];
+            attrs["items"] = ItemsJson(items.Select(i => i with { Ids = i.Ids.Select(id => copies[id]).ToList() }));
+            if ((string?)attrs["along"] is { } now && ctx.Model.Get(now) is { } pe && Follow(ctx.Model, ctx.Services, pe) is { } np) attrs["pathKey"] = np.Key;
+            ctx.Add(new Entity(ctx.NewId(), Class, NextName(ctx.Model), attrs));
+        }
+    }
+
+    /// <summary>A pose carried with what it places: <c>t ∘ pose ∘ t⁻¹</c> (a mirror turns it the other way).</summary>
+    static Pose Conjugate(Pose p, Placement2D t)
+    {
+        var turn = t.Mirrored ? -p.Turn : p.Turn;
+        var s = t.Point(new Vec2(p.X, p.Y)) - Rot(t.Point(default), turn);
+        return new Pose(s.X, s.Y, turn, p.Z);
+    }
+
+    /// <summary>The rule carried by <paramref name="t"/>: the vectors turned, the points placed, a mirror's sense reversed.</summary>
+    static void CarryRule(JsonObject attrs, Placement2D t)
+    {
+        var o = t.Point(default);
+        Vec2 L(Vec2 v) => t.Point(v) - o;
+        JsonArray Pt(Vec2 p) => new(Math.Round(p.X, 9), Math.Round(p.Y, 9));
+        foreach (var key in new[] { "step", "fit", "rowStep", "levelStep" })
+            if (attrs[key] is JsonArray v)
+            {
+                var d = L(new Vec2(Json.Number(v.ElementAtOrDefault(0)) ?? 0, Json.Number(v.ElementAtOrDefault(1)) ?? 0));
+                attrs[key] = new JsonArray(Math.Round(d.X, 9), Math.Round(d.Y, 9), Json.Number(v.ElementAtOrDefault(2)) ?? 0);
+            }
+        foreach (var key in new[] { "center", "base" })
+            if (Args.TryPoint(attrs[key]) is { } p) attrs[key] = Pt(t.Point(p));
+        if (attrs["points"] is JsonArray pts)
+            attrs["points"] = new JsonArray(pts.Select(x => (JsonNode)Pt(t.Point(Args.TryPoint(x) ?? default))).ToArray());
+        if (Json.Number(attrs["refAngle"]) is { } ra)
+        {
+            var d = L(new Vec2(Math.Cos(ra * Math.PI / 180), Math.Sin(ra * Math.PI / 180)));
+            attrs["refAngle"] = Math.Round(Math.Atan2(d.Y, d.X) * 180 / Math.PI, 9);
+        }
+        if (t.Mirrored)
+        {
+            if (Json.Number(attrs["angle"]) is { } an) attrs["angle"] = -an;
+            if (Json.Number(attrs["offset"]) is { } off && off != 0) attrs["offset"] = -off;
+        }
     }
 
     static void Delete(ICommandContext ctx, List<string> ids)
@@ -714,9 +841,16 @@ public static class Arrays
                     {
                         // The path gone: its last line kept, so the array can still be changed.
                         var last = (string?)attrs["pathKey"];
+                        // Said in its Array section: the copies stay where they are, along the line the path last had.
+                        attrs["pathLost"] = (string?)attrs["pathName"] is { Length: > 0 } pn ? pn : "";
                         attrs.Remove("along");
                         attrs.Remove("pathKey");
-                        attrs["points"] = last is { Length: > 0 } ? new JsonArray(last.Split(';').Select(p => p.Split(',')).Select(xy => (JsonNode)new JsonArray(double.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture))).ToArray()) : new JsonArray();
+                        attrs.Remove("pathName");
+                        var line = last is { Length: > 0 } ? ArrayPath.PointsOfKey(last) : [];
+                        // Followed from its end: its line kept the way the array ran along it.
+                        if (attrs["reverse"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb) line.Reverse();
+                        attrs.Remove("reverse");
+                        attrs["points"] = new JsonArray(line.Select(p => (JsonNode)new JsonArray(p.X, p.Y)).ToArray());
                         ctx.Replace(array.With(attrs: attrs));
                         continue;
                     }

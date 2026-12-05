@@ -82,7 +82,9 @@ export function ArraySection({ node }: { node: NodeDto }) {
           <dt>Centre y</dt><dd><LengthCell metres={Array.isArray(p.center) ? Number((p.center as number[])[1]) : 0} onCommit={(m) => { if (m != null) set({ center: [Array.isArray(p.center) ? Number((p.center as number[])[0]) : 0, m] }); }} /></dd>
         </>}
         {kind === 'path' && <>
-          <dt>Path</dt><dd className="ro">{alongNode ? <span data-no-i18n>{alongNode.name}</span> : 'Drawn points'}</dd>
+          <dt>Path</dt><dd className="ro">{alongNode ? <span data-no-i18n>{alongNode.name}</span> : typeof p.pathLost === 'string' && p.pathLost ? <><span>Drawn points</span> <span data-no-i18n>(„{p.pathLost}”)</span></> : 'Drawn points'}</dd>
+          {/* The path it followed deleted (decision 1183): said, the copies kept along its last line. */}
+          {typeof p.pathLost === 'string' && <dd className="ro" data-testid="array-path-lost" style={{ gridColumn: '1 / -1' }}>Its path was deleted: the copies stay where they are, along the line it had.</dd>}
           <dt>Spacing</dt><dd><LengthCell metres={num('spacing')} placeholder="shared out" onCommit={(m) => set({ spacing: m && m > 0 ? m : null })} /></dd>
           <dt>Start distance</dt><dd><LengthCell metres={num('start') ?? 0} onCommit={(m) => { if (m != null) set({ start: m }); }} /></dd>
           <dt>End distance</dt><dd><LengthCell metres={num('end') ?? 0} onCommit={(m) => { if (m != null) set({ end: m }); }} /></dd>

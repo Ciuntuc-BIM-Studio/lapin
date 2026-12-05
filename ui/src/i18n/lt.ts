@@ -15316,6 +15316,7 @@ export const LT: Record<string, string> = {
   "End x from the start": "Pabaiga x nuo pradžios",
   "End y from the start": "Pabaiga y nuo pradžios",
   "Change the path": "Keisti trajektoriją",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Jos trajektorija ištrinta: kopijos lieka ten, kur yra, išilgai turėtos linijos.",
   "Click another line, polyline, arc or spline in the plan": "Spustelėkite kitą liniją, poliliniją, lanką ar splainą plane",
   "Array start: drag along the path": "Masyvo pradžia: tempkite išilgai trajektorijos",
   "Array end: drag along the path": "Masyvo pabaiga: tempkite išilgai trajektorijos",

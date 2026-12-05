@@ -9182,6 +9182,7 @@ export const FR: Record<string, string> = {
   "End x from the start": "Fin x depuis le début",
   "End y from the start": "Fin y depuis le début",
   "Change the path": "Changer le chemin",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Son chemin a été supprimé : les copies restent où elles sont, le long de la ligne qu’il avait.",
   "Click another line, polyline, arc or spline in the plan": "Cliquez une autre ligne, polyligne, un arc ou une spline dans le plan",
   "Array start: drag along the path": "Début du réseau : glissez le long du chemin",
   "Array end: drag along the path": "Fin du réseau : glissez le long du chemin",

@@ -9220,6 +9220,7 @@ export const PL: Record<string, string> = {
   "End x from the start": "Koniec x od początku",
   "End y from the start": "Koniec y od początku",
   "Change the path": "Zmień ścieżkę",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Jego ścieżka została usunięta: kopie zostają tam, gdzie są, wzdłuż linii, którą miała.",
   "Click another line, polyline, arc or spline in the plan": "Kliknij inną linię, polilinię, łuk lub splajn w rzucie",
   "Array start: drag along the path": "Początek szyku: przeciągnij wzdłuż ścieżki",
   "Array end: drag along the path": "Koniec szyku: przeciągnij wzdłuż ścieżki",

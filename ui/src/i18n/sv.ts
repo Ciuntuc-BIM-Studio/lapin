@@ -15348,6 +15348,7 @@ export const SV: Record<string, string> = {
   "End x from the start": "Slut x från starten",
   "End y from the start": "Slut y från starten",
   "Change the path": "Byt banan",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Dess bana togs bort: kopiorna stannar där de är, längs linjen den hade.",
   "Click another line, polyline, arc or spline in the plan": "Klicka en annan linje, polylinje, båge eller spline i planen",
   "Array start: drag along the path": "Mönstrets början: dra längs banan",
   "Array end: drag along the path": "Mönstrets slut: dra längs banan",

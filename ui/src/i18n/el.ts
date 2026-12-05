@@ -15339,6 +15339,7 @@ export const EL: Record<string, string> = {
   "End x from the start": "Τέλος x από την αρχή",
   "End y from the start": "Τέλος y από την αρχή",
   "Change the path": "Αλλαγή διαδρομής",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Η διαδρομή της διαγράφηκε: τα αντίγραφα μένουν όπου είναι, κατά μήκος της γραμμής που είχε.",
   "Click another line, polyline, arc or spline in the plan": "Κάντε κλικ σε άλλη γραμμή, πολυγραμμή, τόξο ή spline στην κάτοψη",
   "Array start: drag along the path": "Αρχή διάταξης: σύρετε κατά μήκος της διαδρομής",
   "Array end: drag along the path": "Τέλος διάταξης: σύρετε κατά μήκος της διαδρομής",

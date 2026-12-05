@@ -70,3 +70,44 @@ public sealed class CorridorPieces : IPolylinePieces
         foreach (var p in pieces) CorridorKinds.Of(e)?.AfterChange(ctx, p.Id);
     }
 }
+
+/// <summary>
+/// A corridor (a path or a road, a retaining wall, a ditch) moved, turned or mirrored by Modify (decision 1183: a road moved
+/// was left where it was, and an array along it with it): its axis's points carried, each [x, y] or [x, y, z] keeping its
+/// height; its curves and stations stay, as they are measured along the axis. Mirrored, its two sides change over, so the
+/// pavement on its left is on the left of the mirrored image. One on an IFC 4.3 alignment of its own segments stays.
+/// </summary>
+public sealed class CorridorPlacement : IElementPlacement
+{
+    public bool Handles(Entity e) => Corridors.Is(e) && e.Attrs["path"] is JsonArray;
+
+    public void Transform(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string> moving)
+    {
+        if (CorridorSpec.Of(e).Horizontal != null) throw new CommandException($"„{e.Name}” runs on an IFC 4.3 alignment of its own segments: it is not moved here.");
+        var attrs = e.CloneAttrs();
+        attrs["path"] = new JsonArray([.. ((JsonArray)attrs["path"]!).Select(n =>
+        {
+            if (n is not JsonArray p || p.Count < 2) return n?.DeepClone();
+            var q = t.Point(new Vec2(Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0));
+            return (JsonNode)(p.Count >= 3 ? new JsonArray(q.X, q.Y, Json.Number(p[2]) ?? 0) : new JsonArray(q.X, q.Y));
+        })]);
+        if (t.Mirrored && (attrs.ContainsKey("left") || attrs.ContainsKey("right")))
+        {
+            var (l, r) = (attrs["left"]?.DeepClone(), attrs["right"]?.DeepClone());
+            attrs.Remove("left");
+            attrs.Remove("right");
+            if (r != null) attrs["left"] = r;
+            if (l != null) attrs["right"] = l;
+        }
+        ctx.Replace(e.With(attrs: attrs));
+    }
+
+    /// <summary>A copy as the platform makes one (its type, storey, materials), its axis then carried as a move carries it.</summary>
+    public string? Copy(ICommandContext ctx, Entity e, Placement2D t)
+    {
+        if (CorridorSpec.Of(e).Horizontal != null) return null;
+        var id = Placement.DeepCopy(ctx, e, t);
+        Transform(ctx, ctx.Model.Get(id)!, t, new HashSet<string>());
+        return id;
+    }
+}

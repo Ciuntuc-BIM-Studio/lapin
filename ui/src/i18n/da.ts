@@ -9215,6 +9215,7 @@ export const DA: Record<string, string> = {
   "End x from the start": "Slut x fra starten",
   "End y from the start": "Slut y fra starten",
   "Change the path": "Skift stien",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Dens sti blev slettet: kopierne bliver, hvor de er, langs den linje, den havde.",
   "Click another line, polyline, arc or spline in the plan": "Klik en anden linje, polylinje, bue eller spline i planen",
   "Array start: drag along the path": "Rækkens start: træk langs stien",
   "Array end: drag along the path": "Rækkens slutning: træk langs stien",

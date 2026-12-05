@@ -16401,6 +16401,19 @@ export const scenes = [
       await t.ui({ selection: copy.id, selected: [copy.id] });
       await t.wait(800);
       await t.shot('array-path', { of: '[data-testid=plan]', pad: 0 });
+      // Decision 1183: the arc made larger, the columns follow it; the arc deleted, they stay and the section says the path went.
+      const places = async () => (await columns()).map((c) => JSON.stringify([c.props.x, c.props.y, c.props.at])).sort().join('|');
+      const before = await places();
+      await t.cmd('drafting.updateDraft', { id: arc, shape: { type: 'arc', c: [0, 0], r: 8, start: 0, end: Math.PI / 2 } });
+      await t.until(async () => (await places()) !== before, 'the columns follow the arc made larger');
+      const after = await places();
+      await t.cmd('element.delete', { ids: [arc] });
+      await t.wait(600);
+      t.expect((await places()) === after, 'the columns stay where they are when the arc is deleted');
+      await t.ui({ selection: copy.id, selected: [copy.id] });
+      await t.wait(800);
+      await propsAdvanced(t);
+      await t.until(async () => (await page.locator('[data-testid=array-path-lost]').count()) === 1, 'the Array section says its path was deleted');
     },
   },
   {

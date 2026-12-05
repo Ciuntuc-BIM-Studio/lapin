@@ -15326,6 +15326,7 @@ export const RU: Record<string, string> = {
   "End x from the start": "Конец по x от начала",
   "End y from the start": "Конец по y от начала",
   "Change the path": "Изменить траекторию",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Его траектория удалена: копии остаются на месте, вдоль линии, которая у неё была.",
   "Click another line, polyline, arc or spline in the plan": "Укажите другую линию, полилинию, дугу или сплайн на плане",
   "Array start: drag along the path": "Начало массива: тяните вдоль траектории",
   "Array end: drag along the path": "Конец массива: тяните вдоль траектории",

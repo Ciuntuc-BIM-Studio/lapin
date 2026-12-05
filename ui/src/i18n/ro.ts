@@ -9174,6 +9174,7 @@ export const RO: Record<string, string> = {
   "End x from the start": "Sfârșitul pe x de la început",
   "End y from the start": "Sfârșitul pe y de la început",
   "Change the path": "Schimbă calea",
+  "Its path was deleted: the copies stay where they are, along the line it had.": "Calea ei a fost ștearsă: copiile rămân unde sunt, de-a lungul liniei pe care o avea.",
   "Click another line, polyline, arc or spline in the plan": "Dă clic pe altă linie, polilinie, arc sau curbă liberă în plan",
   "Array start: drag along the path": "Începutul repetării: trage de-a lungul căii",
   "Array end: drag along the path": "Sfârșitul repetării: trage de-a lungul căii",
