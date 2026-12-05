@@ -277,7 +277,9 @@ public static class Tags
         if (type != null && p["textStyle"] == null) p["textStyle"] = type.TextStyle;
         var style = Standards.ResolveText(c.Book, p);
         // Its points where its element has taken them since they were set (report #93).
-        var follow = TagHold.Follow(c.Model, t, e, c.Frame.Right, c.Frame.Up, c.Kind == "plan", c.Geometry);
+        // A 3D view's (decision 1197) as its camera sees the move: a perspective's drawing frame is not the model's.
+        var (right, up) = c.Kind == "3d" && TagHold.Axes(c.Model, c.View) is { } ax3 ? (ax3.Right, ax3.Up) : (c.Frame.Right, c.Frame.Up);
+        var follow = TagHold.Follow(c.Model, t, e, right, up, c.Kind == "plan", c.Geometry);
         Vec2? Followed(Vec2? p) => p is { } q && follow != null ? follow(q) : p;
         // A build-up tag (docs/plan-buildup-tags.md): the element's layers as a note, its leaders one or one per layer.
         // A text tag (issue #92) writes its own words in the type's box or shoulder, never a build-up's layers or a symbol's fields.
@@ -350,7 +352,10 @@ public static class Tags
     /// part or pick, text, leader, elbow, leaderShape, rotation, align): held where its element stands, so it follows it.
     /// Other modules tag through it (the MEP module's Tag system), one step with their command.
     /// </summary>
-    public static Entity Add(ICommandContext ctx, JsonObject a)
+    public static Entity Add(ICommandContext ctx, JsonObject a) => Add(ctx, a, freeze: true);
+
+    /// <summary>As <see cref="Add(ICommandContext, JsonObject)"/>; <paramref name="freeze"/> false leaves a material key's number to the caller (one render for many tags).</summary>
+    internal static Entity Add(ICommandContext ctx, JsonObject a, bool freeze)
     {
         var viewId = (string?)a["viewId"] ?? throw new CommandException("A tag is put on a view.");
         if (Views.Find(ctx.Model, viewId) == null) throw new CommandException("There is no such view.");
@@ -399,9 +404,12 @@ public static class Tags
         attrs[TagLeaders.RevKey] = TagLeaders.Rev;
         // Where the element stands now: the tag follows it from there (report #93).
         TagHold.Hold(ctx.Model, attrs, e, Views.Find(ctx.Model, viewId) is { } v && TagHold.Axes(ctx.Model, v) is { Plan: true }, ctx.Query.Geometry);
-        var tag = new Entity(ctx.NewId(), IfcClass.Annotation, free != null ? "Text tag" : part != null ? $"Tag {TagText.Mark(ctx.Model, e)} {part}" : readsMaterial ? "Material key" : $"Tag {TagText.Mark(ctx.Model, e)}", attrs, "TAG");
+        // A material tag (decision 1197) reads the name (or description) of the material, a material key its key.
+        var readsKey = readsMaterial && (string.Equals(field, "materialKey", StringComparison.OrdinalIgnoreCase) || free?.Contains("{materialKey", StringComparison.OrdinalIgnoreCase) == true);
+        var tag = new Entity(ctx.NewId(), IfcClass.Annotation, free != null ? "Text tag" : part != null ? $"Tag {TagText.Mark(ctx.Model, e)} {part}" : readsKey ? "Material key" : readsMaterial ? "Material tag" : $"Tag {TagText.Mark(ctx.Model, e)}", attrs, "TAG");
         ctx.Add(tag);
-        if (readsMaterial) FreezeMaterial(ctx, tag);
+        // Only a key is numbered for good (a name needs no number); Tag by category numbers what it tags at once.
+        if (readsKey && freeze) FreezeMaterial(ctx, tag);
         return tag;
     }
 

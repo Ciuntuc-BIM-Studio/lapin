@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Materialetikett",
+  "Material colours": "Materialfärger",
+  "Shaded colours": "Skuggade färger",
+  "Open as drawing (tag, sheets)": "Öppna som ritning (etiketter, blad)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Vad materialetiketten skriver om materialet som syns där dess hänvisningslinje pekar: dess namn, beskrivning eller nyckel (egna ord med {materialName}, {materialDescription}, {materialKey}: en Fritext-etikett)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "En materialetikett på varje material som vyn visar (snittat, eller sett i en sektion, en fasad eller en 3D-vy), där det syns mest: dess namn i en ram",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Hur vyn ritas på blad och i PDF: bara dess kanter, varje yta fylld med materialets färg, eller detsamma skuggat när ytorna vänder sig från ljuset",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Klassificera och konvertera",
   "BIM": "BIM",

@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Ετικέτα υλικού",
+  "Material colours": "Χρώματα υλικών",
+  "Shaded colours": "Σκιασμένα χρώματα",
+  "Open as drawing (tag, sheets)": "Άνοιγμα ως σχέδιο (ετικέτες, πινακίδες)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Τι γράφει η ετικέτα υλικού για το υλικό που φαίνεται εκεί όπου δείχνει η γραμμή της: το όνομα, την περιγραφή ή το κλειδί του (δικά σας λόγια με {materialName}, {materialDescription}, {materialKey}: ετικέτα Ελεύθερου κειμένου)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "Μια ετικέτα υλικού σε κάθε υλικό που δείχνει η όψη (τομή, ή ορατό σε τομή, όψη ή τρισδιάστατη όψη), εκεί όπου φαίνεται περισσότερο: το όνομά του σε πλαίσιο",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Πώς σχεδιάζεται η όψη στις πινακίδες και στο PDF: μόνο οι ακμές της, κάθε έδρα γεμάτη με το χρώμα του υλικού της, ή το ίδιο σκιασμένο καθώς οι έδρες στρέφονται μακριά από το φως",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Ταξινόμηση και μετατροπή",
   "BIM": "BIM",

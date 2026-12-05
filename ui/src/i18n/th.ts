@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "ป้ายวัสดุ",
+  "Material colours": "สีของวัสดุ",
+  "Shaded colours": "สีแบบแรเงา",
+  "Open as drawing (tag, sheets)": "เปิดเป็นแบบ (ป้าย, แผ่นงาน)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "สิ่งที่ป้ายวัสดุเขียนถึงวัสดุที่เห็นตรงที่เส้นชี้ชี้ไป: ชื่อ คำอธิบาย หรือรหัสของมัน (ข้อความของคุณเองด้วย {materialName}, {materialDescription}, {materialKey}: ป้ายข้อความอิสระ)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "ป้ายวัสดุบนวัสดุแต่ละชนิดที่มุมมองแสดง (ถูกตัด หรือเห็นในรูปตัด รูปด้าน หรือมุมมอง 3 มิติ) ตรงที่เห็นมากที่สุด: ชื่อของมันในกรอบ",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "วิธีที่มุมมองวาดบนแผ่นงานและใน PDF: เฉพาะขอบ แต่ละหน้าเติมด้วยสีของวัสดุ หรือแบบเดียวกันแต่แรเงาตามที่หน้าหันออกจากแสง",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "จัดประเภทและแปลง",
   "BIM": "BIM",

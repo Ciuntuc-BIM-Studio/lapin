@@ -38,6 +38,7 @@ import { SitePlanFields } from './SitePlans';
 import { SectionFields } from './sections';
 import { shadowsAllowed, ViewShadowFields } from './ViewShadowFields';
 import { ViewCropFields } from './ViewCrop';
+import { SURFACES_3D, SURFACES_3D_HELP, surfacesOf } from '../../viewport/view3dSurfaces';
 
 interface ViewStyleState { style: ViewStyle; named: boolean; resolved: ViewStyle; overrides: string[] }
 
@@ -139,6 +140,16 @@ function ViewSettingsEditor({ view }: { view: NodeDto }) {
             </select><Reset field="diagram" />
           </dd>
         </>}
+        {threeD && view.id !== '3d' && (
+          <>
+            <dt title={SURFACES_3D_HELP}>On sheets</dt>
+            <dd>
+              <select data-testid="view-surfaces-3d" value={surfacesOf(view.props)} onChange={(e) => void execute('view.setSurfaces3d', { id: view.id, surfaces: e.target.value })}>
+                {SURFACES_3D.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </dd>
+          </>
+        )}
         <dt title={VEGETATION_HELP}>Vegetation</dt>
         <dd>
           <select data-testid="view-vegetation" value={state.resolved.vegetation ?? 'coloured'} onChange={(e) => set({ vegetation: e.target.value })}>

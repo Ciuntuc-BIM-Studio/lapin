@@ -133,6 +133,10 @@ public static class TagHold
             case RefPlanes.Kind:
                 var frame = RefPlanes.Spec(view, false).Frame;
                 return (frame.Right, frame.Up, false);
+            // A saved 3D view (decision 1197): as its camera sees a move (exact in an axonometric; in a perspective at its target's distance).
+            case "3d" when view.Id != GraphicsSets.View3d:
+                var camera = View3dDrawings.CameraOf(view, null);
+                return (camera.Right, camera.Up, false);
             default: return null;
         }
     }

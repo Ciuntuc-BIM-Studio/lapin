@@ -30,10 +30,12 @@ import { leaderShapeOf, rotationFor, snapKnee, snapTurn, tagLeaderShape, turnAng
  * a room (one of its fields), a parameter by its name, a material or layer (a build-up tag type), a keynote (its classification's
  * code or title). Each is the same TAG command and the same engine command (`drafting.addTag`).
  */
-export type TagSource = 'element' | 'room' | 'parameter' | 'material' | 'materialKey' | 'keynote' | 'text';
+export type TagSource = 'element' | 'room' | 'parameter' | 'material' | 'materialTag' | 'materialKey' | 'keynote' | 'text';
 export const TAG_SOURCES: readonly { source: TagSource; label: string }[] = [
   { source: 'element', label: 'Element' }, { source: 'room', label: 'Room' }, { source: 'parameter', label: 'Parameter' },
   { source: 'material', label: 'Material / layers' },
+  // A material tag (in-app question #236, decision 1197): the name (or description, or key) of the material seen where the face is clicked, in a box, as Revit's.
+  { source: 'materialTag', label: 'Material tag' },
   // A material key (forum topic 255): the key of the material seen where the face is clicked (an elevation's render, not the core), in a circle.
   { source: 'materialKey', label: 'Material key' },
   { source: 'keynote', label: 'Keynote' },
@@ -45,8 +47,8 @@ export const TAG_SOURCES: readonly { source: TagSource; label: string }[] = [
  * What the TAG command puts down: its source; for an element the field it shows (a parameter's name too) or a tag type (its
  * template wins); a room's field; a parameter's name; a build-up tag type; a keynote's code or title; a leader or none.
  */
-interface TagPrefs { source: TagSource; field: string; tagType: string; leader: boolean; roomField: string; parameter: string; buildup: string; keynote: 'code' | 'title'; part: TagPart }
-export const useTagPrefs = create<TagPrefs>(() => ({ source: 'element', field: 'mark', tagType: '', leader: true, roomField: 'name', parameter: 'FireRating', buildup: '', keynote: 'code', part: '' }));
+interface TagPrefs { source: TagSource; field: string; tagType: string; leader: boolean; roomField: string; parameter: string; buildup: string; keynote: 'code' | 'title'; part: TagPart; materialField: string }
+export const useTagPrefs = create<TagPrefs>(() => ({ source: 'element', field: 'mark', tagType: '', leader: true, roomField: 'name', parameter: 'FireRating', buildup: '', keynote: 'code', part: '', materialField: 'materialName' }));
 
 /**
  * A part of the element a tag may point at instead (forum topic 178, decision 736): a window's interior or exterior sill. '' tags
@@ -65,13 +67,14 @@ export function tagPartArgs(part: TagPart, cls: string | undefined, click: Vec2 
 export const ROOM_TAG_FIELDS: [string, string][] = [['name', 'Name'], ['number', 'Number'], ['area', 'Area'], ['function', 'Function'], ['height', 'Height'], ['finish.floor', 'Finish: floor']];
 
 /** What a tag of the source shows: a field, or a tag type (the material source's build-up type). */
-export function tagContent(p: Pick<TagPrefs, 'source' | 'field' | 'tagType' | 'roomField' | 'parameter' | 'buildup' | 'keynote'>): { field: string } | { tagType: string } {
+export function tagContent(p: Pick<TagPrefs, 'source' | 'field' | 'tagType' | 'roomField' | 'parameter' | 'buildup' | 'keynote'> & { materialField?: string }): { field: string } | { tagType: string } {
   switch (p.source) {
     case 'room': return { field: p.roomField || 'name' };
     case 'parameter': return { field: p.parameter.trim().replace(/^\{|\}$/g, '').trim() || 'mark' };
     case 'material': return p.buildup ? { tagType: p.buildup } : { field: 'mark' };
     case 'keynote': return { field: `classification.${p.keynote}` };
     case 'materialKey': return { field: 'materialKey' };
+    case 'materialTag': return { field: p.materialField && isMaterialField(p.materialField) ? p.materialField : 'materialName' };
     // A text tag: its words are asked for once it is placed; its type (when chosen) gives its box or shoulder and its text style.
     case 'text': return p.tagType ? { tagType: p.tagType } : { field: 'mark' };
     default: return p.tagType ? { tagType: p.tagType } : { field: p.field };
@@ -184,6 +187,12 @@ export function TagOptions() {
           <button type="button" className="cad-toggle" data-tag-types title="The tag types: a build-up type's header, lines and leaders" onClick={() => openStandards('tag')}>TAG TYPES…</button>
         </>
       )}
+      {p.source === 'materialTag' && (
+        <select className="cad-layer on" value={p.materialField} data-tag-material-field title="What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)"
+          onChange={(e) => useTagPrefs.setState({ materialField: e.target.value })}>
+          {MATERIAL_FIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      )}
       {p.source === 'materialKey' && (
         <button type="button" className="cad-toggle" data-tag-material-keys title="The materials' keys: their numbers and own codes (Manage → Materials → Data); the format in Drafting standards → Project" onClick={() => openStandards('project')}>KEY FORMAT…</button>
       )}
@@ -284,13 +293,15 @@ export function tagCommand(): Step {
       // A window's sill (decision 736): the one chosen, else the one the click landed on.
       ...(p.source === 'element' || p.source === 'parameter' || p.source === 'text' ? tagPartArgs(p.part, cls, click) : {}),
       // A material key: the face clicked, whose material it reads (its leader points there).
-      ...(p.source === 'materialKey' && click ? { pick: [click.x, click.y] } : {}),
+      ...((p.source === 'materialKey' || p.source === 'materialTag') && click ? { pick: [click.x, click.y] } : {}),
+      // A material tag (decision 1197): its words in a box, as Revit's, not a key's circle.
+      ...(p.source === 'materialTag' ? { frame: 'box' } : {}),
       ...(p.leader ? {} : { leader: false }),
       ...(elbow ? { elbow: [elbow.x, elbow.y] } : {}),
     });
   };
   const pick = (): Step => ({
-    prompt: `Click the ${useTagPrefs.getState().source === 'room' ? 'room' : useTagPrefs.getState().source === 'materialKey' ? 'face whose material' : 'element'} to tag [${useTagPrefs.getState().source === 'text' ? 'free text' : shows()}: ELEMENT/ROOM/PARAMETER/MATERIAL/MATERIALKEY/KEYNOTE/TEXT · MARK/NAME/CLASS/TYPE/FIELD/LEADER ${useTagPrefs.getState().leader ? 'on' : 'off'}]`, want: 'select',
+    prompt: `Click the ${useTagPrefs.getState().source === 'room' ? 'room' : ['materialKey', 'materialTag'].includes(useTagPrefs.getState().source) ? 'face whose material' : 'element'} to tag [${useTagPrefs.getState().source === 'text' ? 'free text' : shows()}: ELEMENT/ROOM/PARAMETER/MATERIAL/MATERIALTAG/MATERIALKEY/KEYNOTE/TEXT · MARK/NAME/CLASS/TYPE/FIELD/LEADER ${useTagPrefs.getState().leader ? 'on' : 'off'}]`, want: 'select',
     keywords: words(),
     point: async (p) => {
       const id = cadHost()?.pickAny(p);

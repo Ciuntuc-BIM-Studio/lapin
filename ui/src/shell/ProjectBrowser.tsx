@@ -31,6 +31,7 @@ import { formatLevel, useStandards } from '../engine/unitsStore';
 import { openDocuments, useDocumentsDialog } from '../modules/core/documents/documents';
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
+import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
 
 const TAB_KEY = 'lapin.browser.tab';
@@ -151,7 +152,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const save3d = (fromId: string) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
     const id = made(r);
     if (!id) return;
-    await execute('view.setCamera', { id, camera: cameraNow() });
+    // Its drawing on sheets as the 3D shows it (decision 1197): shaded in colour, X-ray and wireframe as lines.
+    await execute('view.setCamera', { id, camera: cameraNow(), surfaces: surfacesForStyle(useUi.getState().visualStyle) });
     // The section box as it is now goes with the camera.
     const box = useSectionBox.getState().box;
     if (box) await execute('view.setSectionBox', { id, box });
@@ -188,8 +190,10 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   };
   const viewMenu = (item: BrowserItem) => {
     const drawing = item.kind === 'section' || item.kind === 'elevation';
+    // A saved 3D view (decision 1197): opened as the drawing sheets print, to tag its materials and see its colours.
+    const asDrawing = item.kind === '3d' && !!item.node;
     const again = [...sheetItems(item), ...placeAgainItems(item)];
-    if (!drawing && again.length === 0) return undefined;
+    if (!drawing && !asDrawing && again.length === 0) return undefined;
     return (e: React.MouseEvent) => {
       e.preventDefault();
       const on = useSection3d.getState().viewId === item.id;
@@ -198,6 +202,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           { label: 'Open', icon: item.kind === 'section' ? <Scissors size={13} /> : <SquareStack size={13} />, onSelect: () => showDrawing(item.id) },
           { label: 'Show in 3D', icon: <Box size={13} />, checked: on, onSelect: () => { toggleSection3d(item.id); if (!on && useUi.getState().view !== '3d') useUi.setState({ view: '3d' }); } },
         ] : []),
+        ...(asDrawing ? [{ label: 'Open as drawing (tag, sheets)', icon: <SquareStack size={13} />, onSelect: () => showDrawing(item.id) }] : []),
         ...again,
       ]);
     };

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "材料标记",
+  "Material colours": "材料颜色",
+  "Shaded colours": "着色颜色",
+  "Open as drawing (tag, sheets)": "作为图纸打开（标记、图纸）",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "材料标记写出其引线所指处可见材料的内容：名称、说明或编号（用 {materialName}、{materialDescription}、{materialKey} 写你自己的文字：自由文本标记）",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "在视图显示的每种材料上放一个材料标记（剖切的，或在剖面、立面或三维视图中看到的），放在它显示最多的地方：方框中的名称",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "视图在图纸和 PDF 中的绘制方式：只画边线，每个面用其材料的颜色填充，或同样填充并按面背离光线的程度着色",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "分类并转换",
   "BIM": "BIM",

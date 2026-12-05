@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Etichetă de material",
+  "Material colours": "Culorile materialelor",
+  "Shaded colours": "Culori umbrite",
+  "Open as drawing (tag, sheets)": "Deschide ca desen (etichete, planșe)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Ce scrie eticheta de material despre materialul văzut unde arată linia de indicație: numele, descrierea sau cheia lui (cuvintele tale cu {materialName}, {materialDescription}, {materialKey}: o etichetă Text liber)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "O etichetă de material pe fiecare material pe care vederea îl arată (secționat, sau văzut într-o secțiune, o fațadă sau o vedere 3D), acolo unde se vede cel mai mult: numele lui într-un chenar",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Cum se desenează vederea pe planșe și în PDF: doar muchiile, fiecare față umplută cu culoarea materialului ei, sau la fel, umbrită după cum fețele se întorc de la lumină",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Clasifică și convertește",
   "BIM": "BIM",

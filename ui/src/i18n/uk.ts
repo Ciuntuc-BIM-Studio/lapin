@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Марка матеріалу",
+  "Material colours": "Кольори матеріалів",
+  "Shaded colours": "Затінені кольори",
+  "Open as drawing (tag, sheets)": "Відкрити як креслення (марки, аркуші)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Що марка матеріалу пише про матеріал, видимий там, куди вказує її виноска: його назву, опис або ключ (власні слова з {materialName}, {materialDescription}, {materialKey}: марка «Вільний текст»)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "Марка матеріалу на кожному матеріалі, який показує вид (у розрізі або видимому в розрізі, фасаді чи 3D-виді), там, де його видно найбільше: його назва в рамці",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Як вид малюється на аркушах і в PDF: лише його ребра, кожна грань залита кольором свого матеріалу, або те саме із затіненням, коли грані відвертаються від світла",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Класифікувати й перетворити",
   "BIM": "BIM",

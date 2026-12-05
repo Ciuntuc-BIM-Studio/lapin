@@ -8,7 +8,7 @@ using Lapin.Platform;
 namespace Lapin.Drafting;
 
 /// <summary>Drafting: grid axes, dimensions (strings of points, one object each) that follow what they measure, texts.</summary>
-public sealed class DraftingModule : ILapinModule, IViewAnnotations
+public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnnotations
 {
     public string Id => "drafting";
     public string Name => "Drafting";
@@ -40,6 +40,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
         r.Service<IViewAnnotations>(this);
         // Tag by Category's slopes and levels (decision 1189).
         r.Service<ICategoryTags>(new CategoryTags());
+        // Tag by category's Materials (decision 1197), and tags drawn on a saved 3D view's drawing.
+        r.Service<ICategoryTags>(new MaterialTags());
+        r.Service<IView3dAnnotations>(this);
         r.Service<ISectionPaths>(new ShapeSectionPaths());
         r.Service<IArrayPaths>(new ShapeArrayPaths());
         r.Service<IDraftedGeometry>(new ShapeDraftedGeometry());
@@ -655,6 +658,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
             return null;
         });
     }
+
+    /// <summary>On a saved 3D view's drawing (decision 1197): its tags alone (a material tag, a text tag), in the drawing's coordinates.</summary>
+    public IEnumerable<ViewMark> Marks3d(ViewContext c) => Tags.Marks(c);
 
     public IEnumerable<ViewMark> Marks(ViewContext c) => Cad.ViewImages.Marks(c).Concat(Cad.Drafts.Marks(c)).Concat(Grids.Marks(c)).Concat(Dimensions.Marks(c)).Concat(PartDimensions.Marks(c)).Concat(DimensionKinds.Marks(c)).Concat(Texts.Marks(c)).Concat(TableCommands.Marks(c)).Concat(Cad.SymbolInstances.Marks(c)).Concat(Tags.Marks(c));
 

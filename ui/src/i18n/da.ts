@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Materialemærke",
+  "Material colours": "Materialefarver",
+  "Shaded colours": "Skyggede farver",
+  "Open as drawing (tag, sheets)": "Åbn som tegning (mærker, ark)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Hvad materialemærket skriver om materialet, der ses, hvor dets henvisningslinje peger: dets navn, beskrivelse eller nøgle (dine egne ord med {materialName}, {materialDescription}, {materialKey}: et Fritekst-mærke)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "Et materialemærke på hvert materiale, visningen viser (skåret eller set i et snit, en facade eller en 3D-visning), hvor det ses mest: dets navn i en ramme",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Hvordan visningen tegnes på ark og i PDF: kun dens kanter, hver flade fyldt med materialets farve, eller det samme skyggelagt, efterhånden som fladerne vender sig fra lyset",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Klassificér og konvertér",
   "BIM": "BIM",

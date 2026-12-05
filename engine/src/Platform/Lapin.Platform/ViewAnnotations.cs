@@ -135,6 +135,15 @@ public interface IViewAnnotations
 }
 
 /// <summary>
+/// A module's annotations placed on a saved 3D view's drawing (decision 1197: tags, a material tag reading the face its leader
+/// points at), in the drawing's coordinates; the views' own marks (grids, levels, markers) are never drawn there.
+/// </summary>
+public interface IView3dAnnotations
+{
+    IEnumerable<ViewMark> Marks3d(ViewContext c);
+}
+
+/// <summary>
 /// The fill an element's cut takes in a plan, a section or an elevation when
 /// neither its material nor the view's graphics give one: a colour, or null
 /// to leave it to another module (a Studio solid is filled with the paper's

@@ -407,6 +407,13 @@ public static class Views
     }
 
     /// <summary>A 3D view's camera as a command gives it: {azimuth, pitch, distance, target: [x, y, z], ortho?, fov? (degrees), aspect?} (radians, metres).</summary>
+    /// <summary>A 3D view's surfaces set (decision 1197): lines, the default, stores nothing.</summary>
+    static void SetSurfaces(JsonObject attrs, JsonNode? n)
+    {
+        var mode = View3dDrawings.SurfacesArg(n);
+        if (mode == View3dDrawings.Lines) attrs.Remove("surfaces"); else attrs["surfaces"] = mode;
+    }
+
     public static JsonObject Camera(JsonNode? n)
     {
         if (n is not JsonObject o) throw new CommandException("A camera is {azimuth, pitch, distance, target: [x, y, z], ortho}.");
@@ -1071,6 +1078,25 @@ public static class Views
         // The sun's shadows on what the view sees (ViewShadows), filled under everything it draws: over the surfaces' fills, under their hatches.
         var shadows = faced ? ViewShadows.PenOf(m, view, scenes) : null;
         pens.InsertRange(0, [.. surfaces.Where(p => p.Layer == SurfaceHatches.FillLayer), .. shadows != null ? [shadows] : Array.Empty<Pen>(), .. surfaces.Where(p => p.Layer != SurfaceHatches.FillLayer)]);
+        // A 3D view in colour (in-app question #236, decision 1197): the faces it sees filled with their materials' colours under its
+        // lines (a part with no material its body's colour, an element's override colour over both), flat or shaded; and each
+        // element's visible areas, so a click inside a face takes it.
+        Dictionary<string, List<Vec2[]>>? areas3d = null;
+        if (spec.Kind == "3d" && laid == null && View3dDrawings.SurfacesOf(view) is var surfaces3d && surfaces3d != View3dDrawings.Lines && drawnParts.Count > 0)
+        {
+            var bodies = new Dictionary<string, ElementGeometry?>();
+            string? ColourOf(int i)
+            {
+                var p = drawnParts[i];
+                if (colors.TryGetValue(p.Element, out var own)) return own;
+                if (p.Material is { Length: > 0 } mat && m.Get(mat) is { Class: IfcClass.Material }) return Materials.ColorOf(m, mat);
+                if (!bodies.TryGetValue(p.Element, out var g)) bodies[p.Element] = g = q.Geometry(p.Element);
+                return g?.Parts.FirstOrDefault(x => x.Key == p.Key)?.Color ?? g?.Parts.FirstOrDefault()?.Color ?? Materials.ColorOf(m, null);
+            }
+            var (colourPens, visible) = View3dDrawings.ColoursOf(scenes[0].Scene(), spec.Frame, drawnParts, ColourOf, surfaces3d == View3dDrawings.Shaded);
+            pens.InsertRange(0, colourPens);
+            areas3d = visible;
+        }
         // The furniture's masks (forum topic 294): in the view's coordinates, for the floors' surface hatch here and the marks drawn under the model below.
         var masks = spec.Kind == "plan" && laid == null ? maskLoops.Select(l => PlanMasks.Mask.Of([.. l.Select(p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)))])).ToList() : [];
         if (masks.Count > 0) foreach (var floorPen in surfaces) if (floorPen.Layer == SurfaceHatches.FloorLayer) PlanMasks.Clip(floorPen, masks);
@@ -1082,12 +1108,18 @@ public static class Views
         // Each component instance's details (forum #224) drawn as this view's own when it is a plan of their storey that shows their set.
         var marked = Components.DetailsIn(m, view, graphics, spec, q.Services);
         // What the drawing shows of its materials (forum topic 255): its cuts', and on a section or an elevation the faces it sees.
-        var seenSurfaces = faced && spec.Kind != "plan" ? new SeenSurfaces(drawing, scenes, drawnParts, view.Id) : SeenSurfaces.CutsOnly(drawing, view.Id);
+        // A 3D view's too (decision 1197), for its material tags: its faces as it sees them (a perspective's mapped).
+        var seenSurfaces = (faced && spec.Kind != "plan") || (spec.Kind == "3d" && laid == null) ? new SeenSurfaces(drawing, scenes, drawnParts, view.Id) : SeenSurfaces.CutsOnly(drawing, view.Id);
         var ctx = new ViewContext(marked, view, spec.Kind, spec.Frame, scale, DraftingResources.Book(m), drawing, q.Geometry) { Services = q.Services, Query = ReferenceEquals(marked, m) ? q : new OverlayQuery(q, marked), Seen = seenSurfaces };
         // A sheet's paper (decision 620): only what is drawn on it, none of the views' own marks.
         var paper = spec.Kind == PaperViews.Kind;
-        // A 3D view's drawing has no annotations: its drawing's frame need not be the model's (a perspective).
+        // A 3D view's drawing has none of the views' marks (grids, levels, markers): its drawing's frame need not be the model's (a
+        // perspective). What is placed on the view itself is drawn on it (decision 1197: tags, a material tag reading the face it points at).
         var marks = paper ? PaperViews.Marks(q, ctx) : flat ? Marks(ctx).Concat(Location.Marks(ctx)).Concat(SitePlans.Marks(ctx)).Concat(insets ? Insets.Marks(q, ctx, print) : []).Concat(Callouts.Marks(ctx)).ToList() : [];
+        if (spec.Kind == "3d" && laid == null)
+            foreach (var source in q.Services.All<IView3dAnnotations>())
+                try { marks.AddRange(source.Marks3d(ctx)); }
+                catch (CommandException) { }
         if (flat && !paper)
         {
             // Legends and scale bars (decision 620).
@@ -1110,7 +1142,7 @@ public static class Views
         }
         // Every element the drawing shows can be picked by what it drew: its cut outlines and its seen lines, as a
         // mark on the PICK layer (never drawn, only hit and highlighted). Hidden and overhead lines pick nothing.
-        marks.AddRange(PickMarks(drawing, spec.Hidden));
+        marks.AddRange(PickMarks(drawing, spec.Hidden, areas3d));
         // A bare opening draws nothing of its own (its host's lines draw the hole): its outline where the view cuts or sees it (forum topic 72).
         if (flat && !paper && spec.Kind != "plan") marks.AddRange(OpeningPickMarks(q, view, laid?.Select(p => (p.Spec, p.Station, p.Drawing)).ToList() ?? [(spec, 0.0, generated)], vg));
         // What the view's Visibility / Graphics hides goes with its marks (decision 391): a hidden category's tags and bars, a link hidden here.
@@ -1684,7 +1716,7 @@ public static class Views
     /// A mark per element from its cut loops and seen lines, so a section or an elevation picks what it draws; its cut and
     /// filled loops go in the mark's data too (<c>loops</c>: x y x y … each), so a click inside a cut takes the element.
     /// </summary>
-    static IEnumerable<ViewMark> PickMarks(Lapin.Drawing.Views.ViewDrawing drawing, bool hiddenLines)
+    static IEnumerable<ViewMark> PickMarks(Lapin.Drawing.Views.ViewDrawing drawing, bool hiddenLines, Dictionary<string, List<Vec2[]>>? areas = null)
     {
         var byElement = new Dictionary<string, ViewMark>();
         var loops = new Dictionary<string, JsonArray>();
@@ -1707,6 +1739,9 @@ public static class Views
         foreach (var f in drawing.Fills ?? [])
             foreach (var loop in f.Loops)
                 if (loop.Length >= 2) { Of(f.Element).Polyline(loop, true, "PICK", 0); Loop(f.Element, loop); }
+        // A 3D view in colour (decision 1197): the faces each element shows, so a click inside one takes it (no lines: its edges pick it already).
+        foreach (var (id, faces) in areas ?? [])
+            foreach (var loop in faces) { Of(id); Loop(id, loop); }
         foreach (var (id, all) in loops) Of(id).Data = new JsonObject { ["loops"] = all };
         return byElement.Values;
     }
@@ -1832,6 +1867,8 @@ public static class Views
                     attrs.Remove("scale");
                     if (a["camera"] != null) attrs["camera"] = Camera(a["camera"]);
                     if (a["sectionBox"] is JsonObject) attrs["sectionBox"] = SectionBox(a["sectionBox"]);
+                    // How its drawing shows its faces (decision 1197): lines (the default), colours or shaded.
+                    if (a["surfaces"] != null && View3dDrawings.SurfacesArg(a["surfaces"]) is var made3d && made3d != View3dDrawings.Lines) attrs["surfaces"] = made3d;
                     name = (string?)a["name"] ?? $"3D view {ctx.Model.OfClass(Class).Count(v => v.Str("kind") == "3d") + 1}";
                     break;
                 case "plan" when (string?)a["site"] is { } purpose:
@@ -1964,6 +2001,21 @@ public static class Views
             var v = ctx.Model.Get(id) is { Class: Class } x && x.Str("kind") == "3d" ? x : throw new CommandException("Not a 3D view.");
             var attrs = v.CloneAttrs();
             attrs["camera"] = Camera(a["camera"]);
+            // Saved from the 3D as it shows it (decision 1197): its drawing's faces with the camera, when given.
+            if (a["surfaces"] != null) SetSurfaces(attrs, a["surfaces"]);
+            ctx.Replace(v.With(attrs: attrs));
+            return null;
+        });
+
+        // How a saved 3D view's drawing shows its faces on sheets and in the PDF (in-app question #236, decision 1197): {id, surfaces:
+        // lines (its edges alone, the default) | colours (each face its material's colour) | shaded (the same, darker turned from the light)}.
+        r.Command("view.setSurfaces3d", "3D view surfaces", (ctx, a) =>
+        {
+            var id = (string?)a["id"] ?? "";
+            if (id == GraphicsSets.View3d) throw new CommandException("The project's 3D view is not drawn on sheets: save it as a 3D view of its own first.");
+            var v = ctx.Model.Get(id) is { Class: Class } x && x.Str("kind") == "3d" ? x : throw new CommandException("Not a 3D view.");
+            var attrs = v.CloneAttrs();
+            SetSurfaces(attrs, a["surfaces"]);
             ctx.Replace(v.With(attrs: attrs));
             return null;
         });

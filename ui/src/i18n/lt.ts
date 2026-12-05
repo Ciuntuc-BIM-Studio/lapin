@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Medžiagos žyma",
+  "Material colours": "Medžiagų spalvos",
+  "Shaded colours": "Šešėliuotos spalvos",
+  "Open as drawing (tag, sheets)": "Atidaryti kaip brėžinį (žymos, lapai)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "Ką medžiagos žyma rašo apie medžiagą, matomą ten, kur rodo jos nuoroda: jos pavadinimą, aprašymą arba raktą (savi žodžiai su {materialName}, {materialDescription}, {materialKey}: Laisvo teksto žyma)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "Medžiagos žyma ant kiekvienos medžiagos, kurią rodo vaizdas (pjūvyje arba matomos pjūvyje, fasade ar 3D vaizde), ten, kur ji labiausiai matoma: jos pavadinimas rėmelyje",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Kaip vaizdas braižomas lapuose ir PDF: tik jo briaunos, kiekviena siena užpildyta jos medžiagos spalva, arba tas pats šešėliuotas, kai sienos nusisuka nuo šviesos",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Klasifikuoti ir konvertuoti",
   "BIM": "BIM",

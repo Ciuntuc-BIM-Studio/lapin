@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
+  "Material tag": "Etiqueta de material",
+  "Material colours": "Cores dos materiais",
+  "Shaded colours": "Cores sombreadas",
+  "Open as drawing (tag, sheets)": "Abrir como desenho (etiquetas, folhas)",
+  "What the material tag writes of the material seen where its leader points: its name, its description or its key (your own words with {materialName}, {materialDescription}, {materialKey}: a Free text tag)": "O que a etiqueta de material escreve do material visto onde aponta a sua linha de chamada: o nome, a descrição ou a chave (as suas próprias palavras com {materialName}, {materialDescription}, {materialKey}: uma etiqueta de Texto livre)",
+  "A material tag on each material the view shows (cut, or seen in a section, an elevation or a 3D view), where it shows most: its name in a box": "Uma etiqueta de material em cada material que a vista mostra (cortado, ou visto num corte, num alçado ou numa vista 3D), onde mais se vê: o seu nome numa caixa",
+  "How the view draws on sheets and in the PDF: its edges alone, each face filled with its material's colour, or the same shaded as the faces turn from the light": "Como a vista é desenhada nas folhas e no PDF: só as arestas, cada face preenchida com a cor do seu material, ou o mesmo sombreado conforme as faces se afastam da luz",
   // 3D to BIM: Classify and convert (in-app idea #232, decision 1193).
   "Classify and convert": "Classificar e converter",
   "BIM": "BIM",

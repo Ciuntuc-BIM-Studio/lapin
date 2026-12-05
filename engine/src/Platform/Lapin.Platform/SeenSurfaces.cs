@@ -93,6 +93,60 @@ public sealed class SeenSurfaces
         return seen = o;
     }
 
+    /// <summary>Where a material shows most: the element, a point well inside its largest area there, and that area.</summary>
+    public readonly record struct Spot(string Material, string Element, Vec2 At, double Area);
+
+    /// <summary>
+    /// Each material the drawing shows (its cut areas', then the faces it sees where nothing nearer hides them) once, where it shows
+    /// most (its largest area, a cut's or a visible face's): what Tag by category's Materials points a tag at (decision 1197).
+    /// Slivers (under 1 cm² in the view) are left out.
+    /// </summary>
+    public IReadOnlyList<Spot> Largest()
+    {
+        var best = new Dictionary<string, Spot>();
+        var order = new List<string>();
+        void Offer(string mat, string element, Vec2[] loop, double area)
+        {
+            if (area < 1e-4 || loop.Length < 3) return;
+            if (best.TryGetValue(mat, out var had) && had.Area >= area) return;
+            if (!best.ContainsKey(mat)) order.Add(mat);
+            best[mat] = new Spot(mat, element, Inside(loop), area);
+        }
+        foreach (var c in drawing.Cuts)
+            if (c.Material is { Length: > 0 } cm)
+                foreach (var l in c.Loops) Offer(cm, c.Element, l, Math.Abs(Polygon2.SignedArea(l)));
+        foreach (var piece in pieces)
+        {
+            var faces = piece.Scene();
+            var cache = SurfaceHatches.CacheOf(viewId + (pieces.Count > 1 ? "#" + piece.Index : "")).For(faces);
+            foreach (var (s, cells) in faces.VisibleAll(s => s.Face.Owner < parts.Count && parts[s.Face.Owner].Material is { Length: > 0 }, cache))
+            {
+                var part = parts[s.Face.Owner];
+                foreach (var cell in cells)
+                    Offer(part.Material!, part.Element, [.. cell.Select(p => p + new Vec2(piece.Station, 0))], Math.Abs(Polygon2.SignedArea(cell)));
+            }
+        }
+        return [.. order.Select(x => best[x])];
+    }
+
+    /// <summary>A point inside a loop: its centroid when inside, else the middle of the longest chord across it through its corners' middle height.</summary>
+    static Vec2 Inside(Vec2[] loop)
+    {
+        var c = Polygon2.Centroid(loop);
+        if (Polygon2.Inside([loop], c)) return c;
+        var y = c.Y;
+        var xs = new List<double>();
+        for (var i = 0; i < loop.Length; i++)
+        {
+            var (a, b) = (loop[i], loop[(i + 1) % loop.Length]);
+            if ((a.Y <= y) != (b.Y <= y)) xs.Add(a.X + (y - a.Y) / (b.Y - a.Y) * (b.X - a.X));
+        }
+        xs.Sort();
+        var (x0, x1, w) = (c.X, c.X, -1.0);
+        for (var i = 0; i + 1 < xs.Count; i += 2) if (xs[i + 1] - xs[i] > w) (x0, x1, w) = (xs[i], xs[i + 1], xs[i + 1] - xs[i]);
+        return new Vec2((x0 + x1) / 2, y);
+    }
+
     /// <summary>Nothing seen (a plan, a 3D view, a sheet's paper): cut areas only.</summary>
     public static SeenSurfaces CutsOnly(ViewDrawing drawing, string viewId) => new(drawing, [], [], viewId);
 }

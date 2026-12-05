@@ -149,4 +149,53 @@ public static class View3dDrawings
     }
 
     static (Vec3 Min, Vec3 Max)? Bounds(IReadOnlyList<DrawPart> parts) => Measure.Bounds(parts.Select(p => p.Solid));
+
+    /// <summary>
+    /// How a 3D view's drawing shows its faces (in-app question #236, decision 1197): <c>lines</c> its edges alone (the default, as
+    /// before), <c>colours</c> each face filled with its material's colour as the 3D shows it, <c>shaded</c> the same darker as the
+    /// face turns from the light (from the viewer's upper left). Sheets, the PDF and DXF print it so.
+    /// </summary>
+    public const string Lines = "lines", Colours = "colours", Shaded = "shaded";
+    public static readonly string[] SurfaceModes = [Lines, Colours, Shaded];
+    /// <summary>The layer the faces' colours are filled on, under the lines.</summary>
+    public const string ColourLayer = "SURFACE-COLOUR";
+
+    /// <summary>A 3D view's surfaces (<see cref="Lines"/> when it says none).</summary>
+    public static string SurfacesOf(Entity view) => view.Str("surfaces") is { } s && SurfaceModes.Contains(s) ? s : Lines;
+
+    /// <summary>A surfaces mode a command gives, checked.</summary>
+    public static string SurfacesArg(JsonNode? n) =>
+        (string?)n is { } s && SurfaceModes.Contains(s) ? s : throw new CommandException($"A 3D view's drawing shows {string.Join(", ", SurfaceModes)}.");
+
+    /// <summary>
+    /// The faces a 3D drawing sees filled with their colours (<paramref name="colourOf"/>: a part's, by its index), one pen per
+    /// colour, and each element's visible areas (its loops, for a click inside a face to take it). <paramref name="shaded"/>:
+    /// each face's colour darkened by its turn from a light at the viewer's upper left (in the view's axes, so a perspective's
+    /// mapped faces shade as they are seen).
+    /// </summary>
+    public static (List<Pen> Pens, Dictionary<string, List<Vec2[]>> Areas) ColoursOf(ViewFaces faces, ViewFrame frame, IReadOnlyList<DrawPart> parts, Func<int, string?> colourOf, bool shaded)
+    {
+        var pens = new Dictionary<string, Pen>(StringComparer.OrdinalIgnoreCase);
+        var areas = new Dictionary<string, List<Vec2[]>>();
+        var light = (frame.Right * -0.35 + frame.Up * 0.6 - frame.Dir * 0.72).Normalized();
+        foreach (var (s, cells) in faces.VisibleAll(s => s.Face.Owner >= 0 && s.Face.Owner < parts.Count))
+        {
+            var owner = s.Face.Owner;
+            var kept = cells.Where(c => c.Length >= 3 && Math.Abs(Polygon2.SignedArea(c)) > 1e-8).ToList();
+            if (kept.Count == 0) continue;
+            if (!areas.TryGetValue(parts[owner].Element, out var mine)) areas[parts[owner].Element] = mine = [];
+            mine.AddRange(kept);
+            if (colourOf(owner) is not { } colour) continue;
+            if (shaded)
+            {
+                // Lambert's, never below 55 %: a face away from the light still reads as its material.
+                var n = s.Face.Normal;
+                if (Vec3.Dot(n, frame.Dir) > 0) n = n * -1;
+                colour = HexColor.Scale(HexColor.Opaque(colour), 0.55 + 0.45 * Math.Max(0, Vec3.Dot(n, light)));
+            }
+            if (!pens.TryGetValue(colour, out var pen)) pens[colour] = pen = new Pen(ColourLayer, null, 0, colour, null);
+            pen.Loops.AddRange(kept);
+        }
+        return ([.. pens.Values], areas);
+    }
 }

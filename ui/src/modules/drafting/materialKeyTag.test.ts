@@ -27,3 +27,12 @@ describe('a material legend', () => {
     expect(legendKeyedByDefault('tagged')).toBe(true);
   });
 });
+
+describe('material tags (in-app question #236, decision 1197)', () => {
+  it('are a source of the Tag tool reading the material name by default, or its description or key', () => {
+    expect(TAG_SOURCES.map((s) => s.source)).toContain('materialTag');
+    expect(tagContent({ ...prefs, source: 'materialTag' })).toEqual({ field: 'materialName' });
+    expect(tagContent({ ...prefs, source: 'materialTag', materialField: 'materialDescription' })).toEqual({ field: 'materialDescription' });
+    expect(tagContent({ ...prefs, source: 'materialTag', materialField: 'mark' })).toEqual({ field: 'materialName' });
+  });
+});
