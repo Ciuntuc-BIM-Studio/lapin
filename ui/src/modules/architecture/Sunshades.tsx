@@ -1,10 +1,11 @@
 /**
  * Sunshades (report #56): canopies, vertical fins, louvres (brise-soleil), egg-crates, perforated screens, awnings,
- * pergolas and external venetian blinds, as IfcShadingDevice of a type. A click on a door or window puts one on it,
+ * pergolas, external venetian blinds and roller shutters (forum topic 388: a monoblock box over the window in the wall, its
+ * opening grown by the box; a box on the facade or in the reveal), as IfcShadingDevice of a type. A click on a door or window puts one on it,
  * sized to its opening; two points along a wall (or a facade line anywhere) put one there. The types dialog edits a
  * type's kind and every parameter of it beside the engine's preview (front, section, plan); styles start a type
  * (Lapin's, or the project's own, saved there). A sunshade's Properties show its type, where it stands, its own
- * projection and the noon helper: the projection that shades its window at noon on 21 June at the project's place.
+ * projection, a shutter's or blind's own state (up, down, partly lowered) and the noon helper: the projection that shades its window at noon on 21 June at the project's place.
  */
 
 import { confirmAction, promptText } from '../../shell/prompts';
@@ -36,6 +37,7 @@ type Spec = Record<string, unknown> & { kind?: string };
 const CHOICES: Record<string, string> = {
   solid: 'Solid', louvred: 'Louvred', glass: 'Glass', none: 'None', brackets: 'Brackets', tieRods: 'Tie rods', posts: 'Posts',
   flat: 'Flat', aerofoil: 'Aerofoil', box: 'Box', round: 'Round holes', square: 'Square holes', slots: 'Slots',
+  monoblock: 'Monoblock (over the window, in the wall)', front: 'On the facade', reveal: 'In the reveal', rect: 'Square', rounded: 'Rounded',
 };
 
 export function useShadeKinds(): ShadeKind[] {
@@ -113,6 +115,12 @@ export const sunshadeTypes: ToolDef = { id: 'architecture.sunshadeTypes', label:
 export const sunshadeSchedule: ToolDef = {
   id: 'architecture.sunshadeSchedule', label: 'Sunshade schedule', icon: Table2,
   run: () => void createScheduleOf('sunshades').then((r) => { if (r) notify('Sunshade schedule made: it is in the project browser, under Schedules.'); }),
+};
+
+/** The roller shutters' own schedule (forum topic 388): box, size, count, box length, curtain area, guide rails, the box's U-value. */
+export const rollerShutterSchedule: ToolDef = {
+  id: 'architecture.rollerShutterSchedule', label: 'Roller shutter schedule', icon: Table2,
+  run: () => void execute('architecture.importSchedule', { builtin: 'rollerShutters' }).then((r) => { if (r) notify('Roller shutter schedule made: it is in the project browser, under Schedules.'); }),
 };
 
 export function editShadeType(id: string | null | undefined) {
@@ -273,6 +281,10 @@ export function SunshadeSection({ node }: { node: NodeDto }) {
   const wall = typeof node.props.wall === 'string' ? nodes.get(node.props.wall) : undefined;
   const own = typeof node.props.projection === 'number' ? node.props.projection : null;
   const typeProjection = Number(valueOf(spec, kind, 'projection') ?? 0);
+  // A roller shutter's or a blind's state (forum topic 388): its own, else its type's.
+  const lowers = !!kind?.params.some((p) => p.key === 'lowered');
+  const ownLowered = typeof node.props.lowered === 'number' ? node.props.lowered : null;
+  const typeLowered = Number(valueOf(spec, kind, 'lowered') ?? 1);
   const noon = async () => {
     const r = (await execute('architecture.shadeAtNoon', { ids: [node.id] })) as { results?: { depth: number; altitude: number; shaded: boolean; latitude: number }[] } | null;
     const x = r?.results?.[0];
@@ -297,12 +309,21 @@ export function SunshadeSection({ node }: { node: NodeDto }) {
           <dt title="Its own projection; empty: its type's">Projection</dt>
           <dd><LengthField testId="sunshade-projection" metres={own ?? typeProjection} min={0.05} max={8} onCommit={(v) => update({ projection: v && v > 0 ? v : null })} /></dd>
         </>}
+        {lowers && <>
+          <dt title="0 up (open), 1 down (closed), between: partly lowered; empty: its type's">Lowered</dt>
+          <dd className="row" style={{ gap: 4 }}>
+            <NumberField testId="sunshade-lowered" value={ownLowered ?? typeLowered} min={0} max={1} onCommit={(v) => update({ lowered: v ?? null })} />
+            <button type="button" className="btn small" data-action="sunshade-up" title="Fully up (open)" onClick={() => update({ lowered: 0 })}>Up</button>
+            <button type="button" className="btn small" data-action="sunshade-down" title="Fully down (closed)" onClick={() => update({ lowered: 1 })}>Down</button>
+          </dd>
+        </>}
         {!host && <><dt>Height</dt><dd><LengthField metres={typeof node.props.z === 'number' ? node.props.z : kind?.over ? 2.4 : 0.9} onCommit={(v) => update({ z: v ?? null })} /></dd></>}
         <dt>On the other face</dt><dd><input type="checkbox" checked={node.props.flip === true} onChange={(e) => update({ flip: e.target.checked || null })} /></dd>
       </dl>
       <div className="pad" style={{ display: 'grid', gap: 6 }}>
         {host && kind?.over && <button type="button" className="btn small" data-action="sunshade-noon" title="The projection that keeps the whole window in shade at noon on 21 June, at the project's place (Manage → Location); set as its own" onClick={() => void noon()}><Sun size={13} /> Full shade at noon, 21 June</button>}
         {own != null && <button type="button" className="btn small" onClick={() => update({ projection: null })}>Type's projection</button>}
+        {lowers && ownLowered != null && <button type="button" className="btn small" data-action="sunshade-type-lowered" onClick={() => update({ lowered: null })}>Type's state</button>}
         <button type="button" className="btn small" data-action="sunshade-edit-type" onClick={() => editShadeType(type?.id)}><Settings2 size={13} /> Edit type…</button>
       </div>
     </div>

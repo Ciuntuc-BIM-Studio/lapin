@@ -81,7 +81,7 @@ import { colorLegend, room, roomColors, roomDivider, roomDividerArc, roomDivider
 import { sameKind } from '../../shell/params';
 import { withAutoJoinMenus } from '../core/autoJoin';
 import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
-import { SHADE, SHADE_TYPE, editShadeType, SunshadeSection, SunshadeTypesDialog, sunshade, sunshadeAlong, sunshadeGrips, sunshadeSchedule, sunshadeTypes } from './Sunshades';
+import { SHADE, SHADE_TYPE, editShadeType, SunshadeSection, SunshadeTypesDialog, sunshade, rollerShutterSchedule, sunshadeAlong, sunshadeGrips, sunshadeSchedule, sunshadeTypes } from './Sunshades';
 import { lazyPart } from '../../platform/lazyPart';
 import { StairRailingPanel, railingPick } from './StairRailingPanel';
 import './joineryBoard';
@@ -939,7 +939,7 @@ const architecture: LapinModule = {
       { label: 'Build', tools: [wall, opening, slab, roof], small: [wallSecondaryTools, curtainWall, curtainFromLines, roofConfigurator, downpipe, railing] },
       { label: 'Types', tools: [buildingElementTypes] },
       // Sunshades (report #56): on a window, along a facade; their schedule.
-      { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule] },
+      { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule, rollerShutterSchedule] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
       { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, editLayers] },

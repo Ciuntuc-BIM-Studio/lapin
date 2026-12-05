@@ -2751,6 +2751,36 @@ export const scenes = [
     },
   },
   {
+    // Roller shutters (forum topic 388, decision 1199): a monoblock box over a window in the wall (its opening grown by the box),
+    // a box on the facade and one in the reveal, each lowered as far as its own; Down from Properties; in 3D.
+    id: 'roller-shutters',
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.fit();
+      const windows = (await t.nodes()).filter((n) => n.type === 'IfcWindow');
+      const shades = async () => (await t.nodes()).filter((n) => n.type === 'IfcShadingDevice');
+      await t.cmd('architecture.addSunshade', { style: 'roller-shutter-monoblock', hostId: windows[0].id });
+      await t.cmd('architecture.addSunshade', { style: 'roller-shutter-front', hostId: windows[1].id });
+      await t.cmd('architecture.addSunshade', { style: 'roller-shutter-reveal', hostId: windows[2].id });
+      t.expect((await shades()).length === 3, `three roller shutters (${(await shades()).length})`);
+      // The monoblock one lowered all the way from its Properties.
+      const mono = (await shades())[0];
+      await select(t, mono.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-testid=sunshade-lowered]').count() === 1, 'a roller shutter shows how far it is lowered');
+      await t.page.locator('[data-action=sunshade-down]').click();
+      await t.wait(800);
+      t.expect((await shades()).find((n) => n.id === mono.id)?.props.lowered === 1, 'Down lowers it all the way');
+      await t.cmd('element.update', { ids: [(await shades())[1].id], attrs: { lowered: 0.5 } });
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.75, pitch: -0.25, distance: 17, target: { x: 6, y: 4, z: 1.4 } }, false));
+      await t.wait(1800);
+      await t.shot('roller-shutters', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // Floor types: a layer moves up or down with its arrows, Reverse layers turns the build-up over, asking first (the forum's topic #52).
     id: 'floor-layers',
     touches: ['architecture'],
