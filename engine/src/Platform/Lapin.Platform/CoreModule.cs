@@ -848,7 +848,7 @@ public static class ElementTransform
     /// The ids with what the modules attach to them (<see cref="IAttachedElements"/>), until nothing more comes (a void cutting
     /// a union's tool). A pinned one is left where it is when they move (decision 449), and copied with them.
     /// </summary>
-    static List<string> WithAttached(ICommandContext ctx, List<string> ids, bool copy)
+    public static List<string> WithAttached(ICommandContext ctx, List<string> ids, bool copy)
     {
         var attaching = ctx.Services.All<IAttachedElements>().ToList();
         if (attaching.Count == 0) return ids;

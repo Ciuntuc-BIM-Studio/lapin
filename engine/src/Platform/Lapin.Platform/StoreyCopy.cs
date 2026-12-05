@@ -282,11 +282,11 @@ public static class StoreyCopy
     }
 
     /// <summary>The storey whose plan an annotation is drawn on (the implicit plan or a plan view of it), else null.</summary>
-    static string? PlanStorey(IModelView m, Entity n) =>
+    internal static string? PlanStorey(IModelView m, Entity n) =>
         n.Str("viewId") is { } vid && Views.Find(m, vid) is { } v && (v.Str("kind") ?? "plan") == "plan" && SitePlans.Of(v) == null ? v.Str("storeyId") : null;
 
     /// <summary>The plan on <paramref name="target"/> that answers a view of another storey: one of the same discipline, else the storey's own plan.</summary>
-    static string? PlanOn(IModelView m, string viewId, Entity target)
+    internal static string? PlanOn(IModelView m, string viewId, Entity target)
     {
         if (viewId.StartsWith("plan:", StringComparison.Ordinal)) return "plan:" + target.Id;
         var v = m.Get(viewId);

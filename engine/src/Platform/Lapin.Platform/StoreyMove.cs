@@ -73,6 +73,10 @@ public static class StoreyMove
                 if (Spatial.StoreyOf(ctx.Model, e.Id) is null) throw new CommandException($"„{e.Name}” is on no storey.");
                 moving.Add(e);
             }
+            // What is attached to them goes with them (a void cut into a solid's face; decision 916's Move to storey, 1136).
+            var taken = moving.Select(e => e.Id).ToHashSet();
+            foreach (var id in ElementTransform.WithAttached(ctx, [.. taken], copy: false))
+                if (!taken.Contains(id) && ctx.Model.Get(id) is { } extra && Spatial.StoreyOf(ctx.Model, id) != null) moving.Add(extra);
             return new JsonObject { ["moved"] = Move(ctx, moving, target, keep) };
         });
 
@@ -142,9 +146,21 @@ public static class StoreyMove
             }
             foreach (var e in moving) Take(e);
             var moved = new JsonArray();
+            var placements = ctx.Services.All<IElementPlacement>().ToList();
             foreach (var e in all)
             {
                 if (Spatial.StoreyOf(ctx.Model, e.Id) is not { } from || from.Id == target.Id) continue;
+                // Kept with the storey, what is drawn from a sketch on its storey's plan (a Studio solid) takes the sketch to
+                // the target's plan, as Copy to storeys does, so it stands on the target's level (decision 1136).
+                if (keep == "storey")
+                    foreach (var id in placements.Where(p => p.Handles(e)).SelectMany(p => p.Dependents(ctx.Model, e)).Distinct().ToList())
+                        if (ctx.Model.Get(id) is { Class: IfcClass.Annotation } n && StoreyCopy.PlanStorey(ctx.Model, n) == from.Id
+                            && StoreyCopy.PlanOn(ctx.Model, n.Str("viewId")!, target) is { } view)
+                        {
+                            var na = n.CloneAttrs();
+                            na["viewId"] = view;
+                            ctx.Replace(n.With(attrs: na));
+                        }
                 if (Rehomed(ctx, e, from, target, keep) is { } attrs) ctx.Replace(e.With(attrs: attrs));
                 Spatial.Contain(ctx, target.Id, e.Id);
                 moved.Add((JsonNode)e.Id);

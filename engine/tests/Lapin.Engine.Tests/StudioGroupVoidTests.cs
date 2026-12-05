@@ -197,4 +197,96 @@ public class StudioGroupVoidTests
         Assert.Equal(upper, Spatial.StoreyOf(f.Model, r.Related[0])?.Id);
         Assert.Equal(Cut, Vol(f, r.Relating), 6);
     }
+
+    static List<Relation> Cuts(Fixture f) => f.Model.Relations.Where(x => x.Class == IfcClass.RelInterferesElements).ToList();
+
+    [Fact]
+    public void An_arrays_new_count_or_spacing_keeps_every_copy_cut_and_no_void_is_left_behind()
+    {
+        var (f, _, _, _, g) = Grouped();
+        var arr = (string)f.Run("element.array", new JsonObject { ["ids"] = Ids(g), ["count"] = 3, ["step"] = new JsonArray(10, 0, 0) })!["array"]!;
+        Assert.Equal(3, Cuts(f).Count);
+        // A new spacing moves the copies with their voids.
+        f.Run("array.update", new JsonObject { ["id"] = arr, ["step"] = new JsonArray(0, 10, 0) });
+        Assert.Equal(3, Cuts(f).Count);
+        Assert.All(Cuts(f), x => Assert.Equal(Cut, Vol(f, x.Relating), 6));
+        Assert.Equal(20, Cuts(f).Max(x => f.Bounds(x.Relating).Min.Y), 6);
+        // 3 → 4: the new copy has its void; 4 → 2: the surplus goes with its voids.
+        f.Run("array.update", new JsonObject { ["id"] = arr, ["count"] = 4 });
+        Assert.Equal(4, Cuts(f).Count);
+        Assert.All(Cuts(f), x => Assert.Equal(Cut, Vol(f, x.Relating), 6));
+        var voidsBefore = f.Model.Entities.Count(StudioModule.IsVoid);
+        Assert.Equal(4, voidsBefore);
+        f.Run("array.update", new JsonObject { ["id"] = arr, ["count"] = 2 });
+        Assert.Equal(2, Cuts(f).Count);
+        Assert.Equal(2, f.Model.Entities.Count(StudioModule.IsVoid));
+    }
+
+    [Fact]
+    public void A_solid_moved_to_another_storey_takes_its_void_with_the_storey_or_in_place()
+    {
+        var f = F();
+        var plan = Plan(f);
+        var a = Cube(f, plan, 0, 0);
+        var v = Pocket(f, a);
+        var upper = Id(f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 }));
+        f.Run("element.moveToStorey", new JsonObject { ["ids"] = Ids(a), ["storeyId"] = upper });
+        // Up 3 m with the storey, its pocket with it: still 8 − 0.016 m³, the void on the storey above too.
+        Assert.Equal(3, f.Bounds(a).Min.Z, 6);
+        Assert.Equal(Cut, Vol(f, a), 6);
+        Assert.Equal(upper, Spatial.StoreyOf(f.Model, v)?.Id);
+        // Back down, kept where it is in space: the cube stays at 3 m, and so does the pocket.
+        f.Run("element.moveToStorey", new JsonObject { ["ids"] = Ids(a), ["storeyId"] = f.Storey, ["keep"] = "world" });
+        Assert.Equal(3, f.Bounds(a).Min.Z, 6);
+        Assert.Equal(Cut, Vol(f, a), 6);
+        Assert.Equal(f.Storey, Spatial.StoreyOf(f.Model, v)?.Id);
+        // One undo step each.
+        f.Session.Undo();
+        f.Session.Undo();
+        Assert.Equal(0, f.Bounds(a).Min.Z, 6);
+        Assert.Equal(f.Storey, Spatial.StoreyOf(f.Model, v)?.Id);
+        Assert.Equal(Cut, Vol(f, a), 6);
+    }
+
+    [Fact]
+    public void A_storey_duplicated_cuts_each_copy_once()
+    {
+        var (f, _, _, _, _) = Grouped();
+        f.Run("storey.duplicate", new JsonObject { ["id"] = f.Storey });
+        Assert.Equal(2, Cuts(f).Count);
+        Assert.Equal(2, f.Model.Entities.Count(StudioModule.IsVoid));
+        Assert.All(Cuts(f), x => Assert.Equal(Cut, Vol(f, x.Relating), 6));
+        Assert.Contains(Cuts(f), x => f.Bounds(x.Relating).Min.Z > 2.9);
+    }
+
+    [Fact]
+    public void A_grouped_wall_and_slab_take_their_door_and_opening_when_the_group_moves_turns_or_is_copied()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 6, 0);
+        var door = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wall, ["along"] = 2 })!["id"]!;
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["points"] = new JsonArray(J(0, 1), J(6, 1), J(6, 5), J(0, 5)),
+        })!["id"]!;
+        var full = Vol(f, slab);
+        f.Run("architecture.addSlabOpening", new JsonObject { ["slabId"] = slab, ["points"] = new JsonArray(J(1, 2), J(2, 2), J(2, 3), J(1, 3)) });
+        var holed = Vol(f, slab);
+        Assert.True(holed < full - 1e-6);
+        var wallVol = Vol(f, wall);
+        var doorX = f.Bounds(door).Min.X;
+        var g = Id(f.Run("group.create", new JsonObject { ["ids"] = Ids(wall, slab) }));
+        f.Run("element.transform", new JsonObject { ["ids"] = Ids(g), ["op"] = "move", ["by"] = J(20, 0) });
+        Assert.Equal(doorX + 20, f.Bounds(door).Min.X, 6);
+        Assert.Equal(wallVol, Vol(f, wall), 6);
+        Assert.Equal(holed, Vol(f, slab), 6);
+        f.Run("element.transform", new JsonObject { ["ids"] = Ids(g), ["op"] = "rotate", ["center"] = J(20, 0), ["angle"] = 90 });
+        Assert.Equal(wallVol, Vol(f, wall), 6);
+        Assert.Equal(holed, Vol(f, slab), 6);
+        f.Run("element.transform", new JsonObject { ["ids"] = Ids(g), ["op"] = "mirror", ["a"] = J(30, 0), ["b"] = J(30, 1) });
+        Assert.Equal(holed, Vol(f, slab), 6);
+        var made = f.Run("element.transform", new JsonObject { ["ids"] = Ids(g), ["op"] = "copy", ["by"] = J(0, 30) })!["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        var slabs = made.Select(f.Model.Get).Where(e => e!.Class == IfcClass.Slab).ToList();
+        Assert.Equal(holed, Vol(f, Assert.Single(slabs)!.Id), 6);
+    }
 }
