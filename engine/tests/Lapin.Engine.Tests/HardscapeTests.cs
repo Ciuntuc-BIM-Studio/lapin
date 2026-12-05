@@ -241,6 +241,22 @@ public sealed class HardscapeTests
     }
 
     [Fact]
+    public void A_kerb_made_or_removed_sends_its_hardscape_again_with_its_kerb_id()
+    {
+        var f = F();
+        var id = Add(f, new JsonObject { ["points"] = Rect(0, 0, 10, 6), ["storeyId"] = f.Storey });
+        static string? KerbIdIn(Diff d, string id) => (string?)d.Nodes.Single(n => n.Id == id).Props["kerbId"];
+        // Made: the hardscape's node goes with the kerb, naming it (Properties' Kerb, the plan's edge badges).
+        var made = f.RunDiff("civil.setHardscapeKerb", new JsonObject { ["id"] = id, ["edges"] = new JsonArray(true, true, false, false) });
+        var k = Kerbs.Of(f.Model, id)!.Id;
+        Assert.Equal(k, KerbIdIn(made, id));
+        // Removed by the command, undone, deleted as an element: each time the hardscape's node says so.
+        Assert.Null(KerbIdIn(f.RunDiff("civil.setHardscapeKerb", new JsonObject { ["id"] = id, ["on"] = false }), id));
+        Assert.Equal(k, KerbIdIn(f.Session.Undo(), id));
+        Assert.Null(KerbIdIn(f.RunDiff("element.delete", new JsonObject { ["ids"] = new JsonArray(k) }), id));
+    }
+
+    [Fact]
     public void A_subregion_becomes_a_hardscape_with_its_outline_and_area_and_goes()
     {
         var f = F();

@@ -551,6 +551,10 @@ public static class Hardscapes
             if (Kerbs.Of(m, e.Id) is { } k) props["kerbId"] = k.Id;
             if (TerrainOf(m, e) is { } terrain) props["terrainId"] = terrain.Id;
         }
+
+        /// <summary>A kerb made, changed or removed: its hardscape's <c>kerbId</c> with it.</summary>
+        public IEnumerable<string> Concerning(Entity changed) =>
+            Kerbs.Is(changed) && changed.Str(Kerbs.HostKey) is { } host ? [host] : [];
     }
 
     /// <summary>Moved, turned and mirrored as any element: its corners, its plane's origin and direction; a mirror runs it the other way round, its corners' data with it.</summary>

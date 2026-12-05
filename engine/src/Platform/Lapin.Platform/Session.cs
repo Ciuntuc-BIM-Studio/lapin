@@ -1028,6 +1028,7 @@ public sealed partial class Session
         // An entity's node changes with it, and with the relationships that place it (its parent, its storey).
         var nodeIds = t.Entities.Select(c => c.Id)
             .Concat(t.Relations.SelectMany(Transaction.Concerned).Where(id => _store.GetRelation(id) == null))
+            .Concat(PropsConcerning(t))
             .Distinct().ToList();
         var nodes = nodeIds.Select(_store.Get).OfType<Entity>().Select(Dto).ToList();
         var removedNodes = t.Entities.Where(c => _store.Get(c.Id) == null).Select(c => c.Id).ToList();
@@ -1155,6 +1156,20 @@ public sealed partial class Session
     }
 
     static RelationDto Dto(Relation r) => new(r.Id, r.Class, r.Relating, r.Related);
+
+    /// <summary>The entities whose derived props read one the edit changed (<see cref="INodeProps.Concerning"/>): their nodes go again too.</summary>
+    IEnumerable<string> PropsConcerning(Transaction t)
+    {
+        var props = _catalog.All<INodeProps>().ToList();
+        foreach (var c in t.Entities)
+            foreach (var e in new[] { c.Before, c.After }.OfType<Entity>())
+                foreach (var p in props)
+                {
+                    IEnumerable<string> ids;
+                    try { ids = p.Concerning(e).ToList(); } catch (Exception) { continue; }
+                    foreach (var id in ids) yield return id;
+                }
+    }
 
     // ------------------------------------------------------------ geometry
 

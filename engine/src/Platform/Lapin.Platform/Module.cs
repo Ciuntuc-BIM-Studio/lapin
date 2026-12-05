@@ -228,6 +228,11 @@ public interface IPriceListTemplate
 public interface INodeProps
 {
     void Add(Entity entity, IModelView model, JsonObject props);
+    /// <summary>
+    /// The other entities whose props read <paramref name="changed"/> (a hardscape's <c>kerbId</c>, its kerb): their nodes are
+    /// sent again whenever it is added, changed or removed (its state before and after the edit are both asked).
+    /// </summary>
+    IEnumerable<string> Concerning(Entity changed) => [];
 }
 
 /// <summary>

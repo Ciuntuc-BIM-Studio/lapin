@@ -2199,7 +2199,7 @@ export const scenes = [
       await t.wait(400);
       t.expect(await d.locator('[data-testid=bar-field]').count() === 1, 'the picked mullion shows its width');
       t.expect(await d.locator('input[data-field=bar-none]').isChecked(), 'the preset has no mullion between its leaves');
-      t.expect(await d.locator('[data-testid=meeting-gap]').count() === 1, 'the meeting section has the gap between the leaves');
+      t.expect(await d.locator('[data-field=meeting-gap]').count() === 1, 'the meeting section has the gap between the leaves');
       await d.locator('[data-testid=meeting-fields]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await t.wait(800);
       await t.shot('joinery-double-door', { of: '.dialog', pad: 0 });
@@ -4299,7 +4299,7 @@ export const scenes = [
       const [gx, gy] = await t.planPoint(2, 2);
       await page.mouse.dblclick(gx, gy);
       await t.until(async () => page.evaluate(async () => !!(await import('/src/platform/scope.ts')).useScope.getState().scope), 'a double click on a member opens the group');
-      const [ex, ey] = await t.planPoint(12, 10);
+      const [ex, ey] = await t.planPoint(3, -0.5); // below the floor, inside the plan (Fit leaves (12, 10) off the screen)
       await page.mouse.dblclick(ex, ey);
       await t.until(async () => page.evaluate(async () => !(await import('/src/platform/scope.ts')).useScope.getState().scope), 'a double click on empty space leaves the group');
       await t.ui({ keyPlan: true });
@@ -16659,6 +16659,7 @@ export const scenes = [
       await t.shot('array-edit');
       await page.locator('[data-action=array-reset]').click();
       await t.until(async () => (await page.locator('[data-testid=array-overrides]').count()) === 0, 'the copy reset to the array');
+      await page.evaluate(() => document.activeElement?.blur?.()); // the reset leaves a Properties field focused, which keeps Esc
       await page.keyboard.press('Escape');
       await t.until(async () => (await page.locator('.scope-bar').count()) === 0, 'Esc leaves the array');
     },
@@ -16687,7 +16688,7 @@ export const scenes = [
       const [ax, ay] = await t.planPoint(0, 0);
       await page.mouse.click(ax, ay);
       await t.wait(400);
-      const [bx, by] = await t.planPoint(12, 0);
+      const [bx, by] = await t.planPoint(8, 0); // (12, 0) is past the plan's right edge at this zoom
       await page.mouse.move(bx, by, { steps: 6 });
       await t.wait(600);
       await page.mouse.click(bx, by);
@@ -17358,7 +17359,8 @@ export const scenes = [
       await t.fit();
       await select(t, terrain);
       await t.wait(900);
-      const grip = async (key) => { const r = await page.locator(`[data-testid=plan] [data-grip="${key}"]`).last().boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
+      // The grip's own mark (its group holds the corner's number too, up and to the right of it, which would pull a click off the grip).
+      const grip = async (key) => { const r = await page.locator(`[data-testid=plan] [data-grip="${key}"]`).last().locator(':scope > :first-child').boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
       const palette = page.locator('[data-testid=edge-palette]');
       // The cursor on a corner: that outline drawn over in the colour of the outline being edited.
       const [hx, hy] = (await grip('v2')) ?? [0, 0];
@@ -17390,7 +17392,7 @@ export const scenes = [
       await t.cmd('civil.setHardscapeKerb', { id: plaza, edges: [true, true, false, false] });
       await select(t, plaza);
       await t.wait(900);
-      t.expect(await page.locator('[data-testid=plan] [data-grip-badge="v2"]').innerText() === '3', 'the third corner says 3');
+      t.expect((await page.locator('[data-testid=plan] [data-grip-badge="v2"]').textContent())?.trim() === '3', 'the third corner says 3');
       t.expect(await page.locator('[data-testid=plan] [data-grip-badge="e0"]').count() === 1 && await page.locator('[data-testid=plan] [data-grip-badge="e2"]').count() === 0, 'the edges with a kerb say so');
       const [ex, ey] = (await grip('e2')) ?? [0, 0];
       await page.mouse.click(ex, ey);
