@@ -321,6 +321,8 @@ public sealed class SpeckleMembersTests
     /// <summary>
     /// snowdon's "Concrete 10"" (decision 1103): a wall with beam pockets at its end, each a recess 101 mm into one face, chamfered in plan
     /// (279 mm wide on the face, 178 mm at its back), 483 mm high: the wall comes in native with its pockets, its body the received one.
+    /// Its faces are sent as polygons, the one the pockets cut concave (decision 1181: triangulated in its plane, not fanned over the
+    /// pockets, which the gate's shape check would see).
     /// </summary>
     [Fact]
     public async Task A_wall_with_beam_pockets_at_its_end_comes_in_native_with_them()
@@ -338,6 +340,30 @@ public sealed class SpeckleMembersTests
         Assert.Equal(2, openings.Count);
         Assert.All(openings, o => Assert.NotNull(o.Attrs[Openings.OutlineKey]));
         Assert.Equal(Measure.Volume(body), Volume(f, w1.Id), 5);
+    }
+
+    /// <summary>
+    /// Decision 1181 (snowdon's "Concrete 18"" walls 1HbL and 1h9L): a wall whose top steps down at one end, the riser between the two
+    /// tops running askew across the wall (14 mm over its 300), comes in native with that riser where the file has it: the stretch it
+    /// crosses a recess of its own outline right through the wall, not squared (which the gate's shape check sees, 14 mm). Its body the
+    /// received one.
+    /// </summary>
+    [Fact]
+    public async Task A_wall_whose_top_steps_at_an_askew_riser_comes_in_native_with_the_riser_where_the_file_has_it()
+    {
+        var (f, module) = Project();
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var box = Prism.ExtrudeFootprint([new(0, 0), new(4, 0), new(4, 0.3), new(0, 0.3)], 0, 3, "w")!;
+        // The riser from (1.0, 0) to (1.014, 0.3), run on past both faces.
+        var step = Prism.ExtrudeFootprint([new(-0.1, -0.1), new(1.0 - 0.014 / 3, -0.1), new(1.014 + 0.014 / 3, 0.4), new(-0.1, 0.4)], 2.7, 0.5, "c")!;
+        var body = booleans.Difference(box, [step], "w")!;
+        var wall = new DataObject { applicationId = "w1", name = "Walls - Concrete 12\"", displayValue = [MeshOf("w1/mesh", body)], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 12\"" } };
+        var r = Receive(f, module, await RoundTrip(Version(wall)), "v1");
+        var w1 = ByApp(f, "w1")!;
+        Assert.True(Native(w1), r["recognition"]!.ToJsonString());
+        var native = booleans.Union([.. f.Session.Reader.Geometry(w1.Id)!.Parts.Select(p => p.Solid)])!;
+        static double Vol(Solid? s) => s == null ? 0 : Measure.Volume(s);
+        Assert.True(Vol(booleans.Difference(native, [body])) < 1e-6 && Vol(booleans.Difference(body, [native])) < 1e-6);
     }
 
     /// <summary>

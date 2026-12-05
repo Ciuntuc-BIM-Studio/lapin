@@ -69,6 +69,85 @@ public sealed class ManifoldBooleans : ISolidBooleans
         }
     }
 
+    /// <summary>
+    /// Both differences in manifold straight from the triangles (no faces built on the way in or out): each body's meshes united,
+    /// then a less b and b less a, read back as triangles. Only the functions this class already imports, so every platform's
+    /// library (the Windows one exports just those) serves it.
+    /// </summary>
+    public (TriangleMesh AOnly, TriangleMesh BOnly)? Apart(IReadOnlyList<TriangleMesh> a, IReadOnlyList<TriangleMesh> b)
+    {
+        if (a.Count == 0 || b.Count == 0) return null;
+        var live = new List<IntPtr>();
+        try
+        {
+            IntPtr Body(IReadOnlyList<TriangleMesh> ms)
+            {
+                var acc = ToManifold(ms[0], live);
+                foreach (var m in ms.Skip(1))
+                {
+                    var r = manifold_union(manifold_alloc_manifold(), acc, ToManifold(m, live));
+                    live.Add(r);
+                    acc = r;
+                }
+                return acc;
+            }
+            var (ma, mb) = (Body(a), Body(b));
+            var ab = manifold_difference(manifold_alloc_manifold(), ma, mb);
+            live.Add(ab);
+            var ba = manifold_difference(manifold_alloc_manifold(), mb, ma);
+            live.Add(ba);
+            Check(ab);
+            Check(ba);
+            return (Triangles(ab), Triangles(ba));
+        }
+        catch (InvalidOperationException) { return null; }
+        finally
+        {
+            foreach (var p in live) manifold_delete_manifold(p);
+        }
+    }
+
+    static unsafe IntPtr ToManifold(TriangleMesh s, List<IntPtr> live)
+    {
+        var triArr = new ulong[s.Triangles.Count * 3];
+        var k = 0;
+        foreach (var (a, b, c) in s.Triangles) { triArr[k++] = (ulong)a; triArr[k++] = (ulong)b; triArr[k++] = (ulong)c; }
+        var props = new double[s.Vertices.Count * 3];
+        for (var i = 0; i < s.Vertices.Count; i++) { var v = s.Vertices[i]; props[3 * i] = v.X; props[3 * i + 1] = v.Y; props[3 * i + 2] = v.Z; }
+        IntPtr mesh;
+        fixed (double* pp = props)
+        fixed (ulong* tp = triArr)
+            mesh = manifold_meshgl64(manifold_alloc_meshgl64(), pp, (nuint)s.Vertices.Count, 3, tp, (nuint)(triArr.Length / 3));
+        try
+        {
+            var m = manifold_of_meshgl64(manifold_alloc_manifold(), mesh);
+            live.Add(m);
+            Check(m);
+            return m;
+        }
+        finally { manifold_delete_meshgl64(mesh); }
+    }
+
+    static unsafe TriangleMesh Triangles(IntPtr m)
+    {
+        if (manifold_is_empty(m) != 0) return TriangleMesh.Empty;
+        var mesh = manifold_get_meshgl64(manifold_alloc_meshgl64(), m);
+        try
+        {
+            int np = (int)manifold_meshgl64_num_prop(mesh), nv = (int)manifold_meshgl64_num_vert(mesh), nt = (int)manifold_meshgl64_num_tri(mesh);
+            var props = new double[nv * np];
+            var tris = new ulong[nt * 3];
+            fixed (double* pp = props) manifold_meshgl64_vert_properties(pp, mesh);
+            fixed (ulong* tp = tris) manifold_meshgl64_tri_verts(tp, mesh);
+            var verts = new Vec3[nv];
+            for (var i = 0; i < nv; i++) verts[i] = new Vec3(props[i * np], props[i * np + 1], props[i * np + 2]);
+            var triangles = new (int A, int B, int C)[nt];
+            for (var i = 0; i < nt; i++) triangles[i] = ((int)tris[3 * i], (int)tris[3 * i + 1], (int)tris[3 * i + 2]);
+            return new(verts, triangles);
+        }
+        finally { manifold_delete_meshgl64(mesh); }
+    }
+
     static Solid? Run(Solid first, IReadOnlyList<Solid> others, Func<IntPtr, IntPtr, IntPtr, IntPtr> op, string? tag)
     {
         var live = new List<IntPtr>();

@@ -700,7 +700,10 @@ public sealed class ForeignElements : IIfcRecognizer
         {
             var ring = Footprints.Plan(rp.Outer).Select(q => (U: Vec2.Dot(q - wf.Start, wf.Dir), N: Vec2.Dot(q - wf.Start, wf.Left))).ToList();
             var (n0, n1) = (ring.Min(q => q.N), ring.Max(q => q.N));
-            if (ring.Count >= 3 && (n0 > wf.YMin + 1e-3 || n1 < wf.YMax - 1e-3) && n1 > wf.YMin + 1e-3 && n0 < wf.YMax - 1e-3)
+            // Or one right through it whose sides are not square to the wall (decision 1181: a step at a wall's top whose riser runs
+            // askew, 14 mm across 473 in snowdon), its outline kept too: a box would square it.
+            var askew = ring.Select((q, i) => (A: q, B: ring[(i + 1) % ring.Count])).Any(e => Math.Abs(e.A.U - e.B.U) > 1e-4 && Math.Abs(e.A.N - e.B.N) > 1e-4);
+            if (ring.Count >= 3 && (n0 > wf.YMin + 1e-3 || n1 < wf.YMax - 1e-3 || askew) && n1 > wf.YMin + 1e-3 && n0 < wf.YMax - 1e-3)
             {
                 var (u0, u1) = (Math.Max(0, ring.Min(q => q.U)), Math.Min(len, ring.Max(q => q.U)));
                 if (u1 - u0 > 1e-3)

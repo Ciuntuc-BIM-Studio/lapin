@@ -574,16 +574,22 @@ public static class Openings
     {
         if (p.Fill != null || p.Opening.Attrs[OutlineKey] is not System.Text.Json.Nodes.JsonArray { Count: >= 3 } given) return null;
         var pts = given.OfType<System.Text.Json.Nodes.JsonArray>().Select(q => new Vec2(Json.Number(q[0]) ?? 0, Json.Number(q[1]) ?? 0)).ToList();
-        bool OnFace(Vec2 q) => q.Y <= f.YMin + 1e-4 || q.Y >= f.YMax - 1e-4;
-        // A corner on a face runs on past it along its edge from inside the wall (a chamfered pocket keeps its slope).
-        var moved = pts.Select((q, i) =>
+        int Face(Vec2 q) => q.Y <= f.YMin + 1e-4 ? -1 : q.Y >= f.YMax - 1e-4 ? 1 : 0;
+        // A corner on a face runs on past it along its edges that leave that face (into the wall, a chamfered pocket keeping its slope,
+        // or across it to the other face, decision 1181: a recess right through the wall whose side runs askew keeps its skew), one
+        // point for each such edge; straight out when neither leaves it.
+        var moved = new List<Vec2>();
+        for (var i = 0; i < pts.Count; i++)
         {
-            if (!OnFace(q)) return q;
-            var inner = new[] { pts[(i + pts.Count - 1) % pts.Count], pts[(i + 1) % pts.Count] }.FirstOrDefault(r => !OnFace(r), new Vec2(double.NaN, 0));
-            var outY = q.Y <= f.YMin + 1e-4 ? f.YMin - 0.05 : f.YMax + 0.05;
-            if (double.IsNaN(inner.X) || Math.Abs(q.Y - inner.Y) < 1e-9) return new Vec2(q.X, outY);
-            return new Vec2(q.X + (q.X - inner.X) * (outY - q.Y) / (q.Y - inner.Y), outY);
-        }).ToList();
+            var q = pts[i];
+            if (Face(q) == 0) { moved.Add(q); continue; }
+            var outY = Face(q) < 0 ? f.YMin - 0.05 : f.YMax + 0.05;
+            Vec2? Along(Vec2 r) => Face(r) == Face(q) || Math.Abs(q.Y - r.Y) < 1e-9 ? null : new Vec2(q.X + (q.X - r.X) * (outY - q.Y) / (q.Y - r.Y), outY);
+            var (a, b) = (Along(pts[(i + pts.Count - 1) % pts.Count]), Along(pts[(i + 1) % pts.Count]));
+            if (a == null && b == null) moved.Add(new Vec2(q.X, outY));
+            if (a is { } pa) moved.Add(pa);
+            if (b is { } pb && (a is not { } pa2 || (pb - pa2).Length > 1e-9)) moved.Add(pb);
+        }
         var ring = moved.Select(q => f.Start + f.Dir * (p.Along + q.X) + f.Left * q.Y).ToList();
         if (ring.Count < 3) return null;
         if (Polygon2.SignedArea(ring) < 0) ring.Reverse();

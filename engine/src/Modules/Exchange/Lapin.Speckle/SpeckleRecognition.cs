@@ -397,7 +397,7 @@ public static class SpeckleRecognition
                 var check = report.FillParts.TryGetValue(id, out var fp)
                     ? RecognitionFidelity.CheckParts(id, SpeckleHints.ClassOf(before), native.Class, native.Name, fp, RecognitionFidelity.NativeGeometry(native, m, services), gate, source: "triangles")
                     : body is { Parts.Count: > 0 } ? RecognitionFidelity.Check(id, SpeckleHints.ClassOf(before), native.Class, native.Name, RecognitionFidelity.Meshes(body),
-                    RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate, source: "triangles") : null;
+                    RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services)), gate, source: "triangles", shape: services.Get<ISolidBooleans>()) : null;
                 if (check is not { Measured: true, Pass: true })
                 {
                     failed.Add(id);

@@ -171,7 +171,7 @@ public static class SpeckleComposites
             else if (g.IfcClass == "IfcRailing" && native.Attrs["points"] is JsonArray { Count: >= 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[^1]) is { } r1 && (r1 - r0).Length > 1e-6)
                 check = RecognitionFidelity.CheckRailing(made, g.IfcClass, native.Class, g.Name, [.. file.SelectMany(BodyIntents.Pieces)], built, (r1 - r0).Normalized(), gate, source: "triangles");
             else
-                check = RecognitionFidelity.Check(made, g.IfcClass, native.Class, g.Name, file, RecognitionFidelity.Meshes(built), gate, source: "triangles");
+                check = RecognitionFidelity.Check(made, g.IfcClass, native.Class, g.Name, file, RecognitionFidelity.Meshes(built), gate, source: "triangles", shape: services.Get<ISolidBooleans>());
             if (gate.Enforcing && check.Measured && !check.Pass)
             {
                 edit.Remove(made);

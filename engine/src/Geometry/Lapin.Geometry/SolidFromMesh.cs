@@ -22,6 +22,44 @@ public interface ISolidBooleans
         var u = Union(solids, tag);
         return u == null || cutters.Count == 0 ? u : Difference(u, cutters, tag);
     }
+
+    /// <summary>
+    /// What each of two bodies has that the other has not (the recognition gate's shape check): <paramref name="a"/> less
+    /// <paramref name="b"/> and <paramref name="b"/> less <paramref name="a"/>, each body the union of its closed triangle meshes,
+    /// the results as triangles (empty when nothing is left). Null when a mesh cannot be made a solid or the booleans fail.
+    /// </summary>
+    (TriangleMesh AOnly, TriangleMesh BOnly)? Apart(IReadOnlyList<TriangleMesh> a, IReadOnlyList<TriangleMesh> b)
+    {
+        Solid? Body(IReadOnlyList<TriangleMesh> ms)
+        {
+            var solids = new List<Solid>();
+            foreach (var m in ms)
+                if (SolidFromMesh.Build(m.Vertices, m.Triangles) is { } s) solids.Add(s);
+                else return null;
+            return solids.Count == 0 ? null : solids.Count == 1 ? solids[0] : Union(solids);
+        }
+        try
+        {
+            if (Body(a) is not { } sa || Body(b) is not { } sb) return null;
+            return (TriangleMesh.Of(Difference(sa, [sb])), TriangleMesh.Of(Difference(sb, [sa])));
+        }
+        catch (InvalidOperationException) { return null; }
+    }
+}
+
+/// <summary>A triangle mesh: its vertices and its triangles by vertex index (closed, for a solid).</summary>
+public sealed record TriangleMesh(IReadOnlyList<Vec3> Vertices, IReadOnlyList<(int A, int B, int C)> Triangles)
+{
+    public static readonly TriangleMesh Empty = new(Array.Empty<Vec3>(), Array.Empty<(int, int, int)>());
+
+    /// <summary>A solid's faces triangulated on its own vertices; empty for none.</summary>
+    public static TriangleMesh Of(Solid? s)
+    {
+        if (s == null) return Empty;
+        var t = new List<(int A, int B, int C)>();
+        foreach (var f in s.Faces) t.AddRange(Triangulator.Face(s.Vertices, f.Outer, f.Holes, f.Normal));
+        return new(s.Vertices, t);
+    }
 }
 
 /// <summary>

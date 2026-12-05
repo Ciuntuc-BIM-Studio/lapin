@@ -292,11 +292,11 @@ public static partial class IfcImport
                 var joinedTo = RecognitionFidelity.JoinedTo(m, g.Id);
                 // A curved wall, a round column or pile from a faceted body: the file's facets and Lapin's chords two facetings of one arc (decision 955).
                 var facet = RecognitionFidelity.Facet(native, m, s.Catalog, file, mine);
-                var check = RecognitionFidelity.Check(g.Id, g.IfcClass, native.Class, name, file, mine, o.Gate, g.Clipped, joinedTo: joinedTo, facet: facet);
+                var check = RecognitionFidelity.Check(g.Id, g.IfcClass, native.Class, name, file, mine, o.Gate, g.Clipped, joinedTo: joinedTo, facet: facet, shape: booleans);
                 // The cut order only for what differs as it is (the booleans are the gate's dearest part): measured again against the file's body cut so.
                 if (!check.Pass && check.Measured && cutters != null && booleans != null
                     && RecognitionFidelity.CutAsNative(native, m, file, cutters, booleans) is var cut && !ReferenceEquals(cut, file))
-                    check = RecognitionFidelity.Check(g.Id, g.IfcClass, native.Class, name, cut, mine, o.Gate, g.Clipped, joinedTo: joinedTo, facet: facet);
+                    check = RecognitionFidelity.Check(g.Id, g.IfcClass, native.Class, name, cut, mine, o.Gate, g.Clipped, joinedTo: joinedTo, facet: facet, shape: booleans);
                 measured[i] = check;
             }
             if (parallel) Parallel.For(0, gated.Count, One);

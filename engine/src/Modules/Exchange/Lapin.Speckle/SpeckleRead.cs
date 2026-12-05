@@ -501,13 +501,44 @@ public static class SpeckleRead
                 if (count < 3 || i + count >= f.Count) { lostFaces++; break; }
                 var ok = true;
                 for (var j = 1; j <= count; j++) if (f[i + j] < 0 || f[i + j] >= n) ok = false;
-                if (ok) for (var j = 2; j < count; j++) tris.Add((f[i + 1], f[i + j], f[i + j + 1]));
+                if (ok) Polygon(f, i + 1, count, vertices, tris);
                 else lostFaces++;
                 i += count + 1;
             }
             if (tris.Count == 0) return null;
             var (colour, opacity, material) = ColourOf([m.applicationId, .. owners], m) ?? (Grey, 1.0, null);
             return new ReceivedPart(colour, opacity, material, vertices, tris);
+        }
+
+        /// <summary>
+        /// One face of a mesh as triangles (decision 1181): a convex one fanned, as before; a concave one (a wall's face with notches,
+        /// sent as one polygon) triangulated in its plane, since a fan would lay triangles over its notches.
+        /// </summary>
+        static void Polygon(List<int> f, int at, int count, List<Vec3> v, List<(int, int, int)> tris)
+        {
+            if (count > 3)
+            {
+                var ring = new int[count];
+                for (var j = 0; j < count; j++) ring[j] = f[at + j];
+                var normal = VecMath.NewellNormal([.. ring.Select(i => v[i])]);
+                if (normal.Length > 1e-12 && !Convex(ring, v, normal))
+                {
+                    var made = Triangulator.Face(v, ring, [], normal.Normalized());
+                    if (made.Count == count - 2) { tris.AddRange(made); return; }
+                }
+            }
+            for (var j = 1; j + 1 < count; j++) tris.Add((f[at], f[at + j], f[at + j + 1]));
+        }
+
+        /// <summary>Every corner of a ring turning the way its normal says (none reflex): a fan covers it.</summary>
+        static bool Convex(int[] ring, List<Vec3> v, Vec3 normal)
+        {
+            for (var j = 0; j < ring.Length; j++)
+            {
+                var (a, b, c) = (v[ring[(j + ring.Length - 1) % ring.Length]], v[ring[j]], v[ring[(j + 1) % ring.Length]]);
+                if (Vec3.Dot(Vec3.Cross(b - a, c - b), normal) < -1e-12) return false;
+            }
+            return true;
         }
 
         /// <summary>The colour a mesh takes: its own render material, the nearest owner's, an older connector's on the mesh, else a colour proxy's.</summary>

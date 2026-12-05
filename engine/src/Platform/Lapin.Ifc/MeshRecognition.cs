@@ -251,7 +251,7 @@ public static class MeshRecognition
                 // A curved wall, a round pile: the file's facets and Lapin's chords two facetings of one arc (decision 955).
                 var facet = RecognitionFidelity.Facet(native, edit.Model, services, body, nativeMeshes);
                 checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
-                    source: "triangles", joinedTo: RecognitionFidelity.JoinedTo(edit.Model, id), facet: facet));
+                    source: "triangles", joinedTo: RecognitionFidelity.JoinedTo(edit.Model, id), facet: facet, shape: services.Get<ISolidBooleans>()));
             }
             checks = RecognitionFidelity.Settle(checks, gate);
             var reverted = 0;

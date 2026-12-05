@@ -38,7 +38,7 @@ public sealed record FidelityOptions(string Mode = FidelityOptions.Enforce, doub
 public sealed record FidelityCheck(string Id, string IfcClass, string Class, string? Name, bool Measured, bool Pass,
     double? Volume, double? BoxMm, string? BoxSide, double? OutlineMm, string? Reason, string? Cause, string Source = "ifc", bool Reverted = false,
     double? FileVolume = null, double? NativeVolume = null, IReadOnlyList<string>? JoinedTo = null, bool InPlanOnly = false, bool ByJoin = false,
-    double? FacetMm = null)
+    double? FacetMm = null, double? ShapeMm = null)
 {
     public JsonObject ToJson()
     {
@@ -54,6 +54,7 @@ public sealed record FidelityCheck(string Id, string IfcClass, string Class, str
         if (JoinedTo is { Count: > 0 } j) o["joinedTo"] = new JsonArray([.. j.Select(x => (JsonNode)x)]);
         if (ByJoin) o["byJoin"] = true;
         if (FacetMm is { } fm) o["facetMm"] = Math.Round(fm, 2);
+        if (ShapeMm is { } sm) o["shapeMm"] = Math.Round(sm, 2);
         if (Source != "ifc") o["source"] = Source;
         if (Reverted) o["reverted"] = true;
         return o;
@@ -394,12 +395,12 @@ public static class RecognitionFidelity
     /// (<see cref="ArcFacet"/>, decision 955); its volume within the gate's share.
     /// </summary>
     public static FidelityCheck CheckRevolution(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native,
-        Revolution rev, FidelityOptions o, string source = "ifc")
+        Revolution rev, FidelityOptions o, string source = "ifc", ISolidBooleans? shape = null)
     {
         var turn = rev.ToUpright();
         List<MeshBuilder> Turned(IReadOnlyList<MeshBuilder> ms) => [.. ms.Select(m => { var b = new MeshBuilder(); foreach (var p in m.V) b.V.Add(turn(p)); b.T.AddRange(m.T); return b; })];
         var (f, n) = (Turned(file), Turned(native));
-        return Check(id, ifcClass, cls, name, f, n, o, source: source, facet: ArcFacet(f, n, rev.Origin.Xy));
+        return Check(id, ifcClass, cls, name, f, n, o, source: source, facet: ArcFacet(f, n, rev.Origin.Xy), shape: shape);
     }
 
     /// <summary>
@@ -408,7 +409,7 @@ public static class RecognitionFidelity
     /// is joined to, for <see cref="Settle"/>.
     /// </summary>
     public static FidelityCheck Check(string id, string ifcClass, string cls, string? name, IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native,
-        FidelityOptions o, bool clipped = false, string source = "ifc", IReadOnlyList<string>? joinedTo = null, double facet = 0)
+        FidelityOptions o, bool clipped = false, string source = "ifc", IReadOnlyList<string>? joinedTo = null, double facet = 0, ISolidBooleans? shape = null)
     {
         FidelityCheck Unmeasured(string why) => new(id, ifcClass, cls, name, false, true, null, null, null, null, why, null, source);
         var fv = file.Where(m => m.T.Count > 0).ToList();
@@ -449,8 +450,22 @@ public static class RecognitionFidelity
             fails.Add($"box {boxMm:0.#} mm at the {boxSide}");
         }
         if (outlineMm is { } l && l > planMm) fails.Add($"base outline {l:0.#} mm");
+        // The shape (decision 1181): what passes the volume, the box and the base outline is compared body to body, so a face
+        // leaning, a step or a recess read in another place than the file's cannot pass. Only where the rest passes (one that
+        // fails already fails, and the joins settle as before).
+        double? shapeMm = null;
+        string? shapeNote = null;
+        if (fails.Count == 0 && shape != null && closed)
+        {
+            if (ShapeApart(welded, nv, at, shape, o.Mm / 2000) is { } apart)
+            {
+                shapeMm = apart * 1000;
+                if (shapeMm > planMm) fails.Add($"shape {shapeMm:0.#} mm apart");
+            }
+            else shapeNote = "shape not compared: the bodies could not be made solids";
+        }
         var pass = fails.Count == 0;
-        string? reason = pass ? (volume == null ? "volume not compared: the file's body is not closed" : null) : string.Join("; ", fails);
+        string? reason = pass ? (volume == null ? "volume not compared: the file's body is not closed" : shapeNote) : string.Join("; ", fails);
         var topOff = Math.Abs(nMax.Z - fMax.Z) * 1000 > o.Mm;
         var baseOff = Math.Abs(nMin.Z - fMin.Z) * 1000 > o.Mm;
         var planOff = sides.Take(4).Any(s => s.D * 1000 > planMm) || outlineMm is { } ol && ol > planMm;
@@ -466,11 +481,118 @@ public static class RecognitionFidelity
                 : planOff ? (joined ? "in plan at its joins (Lapin's join runs its end on into the wall it meets, or mitres it, where the file's stops)"
                     : clipped ? "in plan: its ends cut by a boolean in the file (trimmed or mitred), squared in Lapin"
                     : "in plan: an end cut, a mitre or an outline read as a rectangle")
+                : shapeMm is { } sm && sm > planMm && volume is { } vv && Math.Abs(vv) <= o.Volume
+                    ? "the same box, base outline and volume, another shape (a face leaning, a step or a recess placed otherwise than the file's)"
                 : "the same box and outline, another volume (openings sized otherwise, lintels, a sloped face or recesses)";
         }
         return new(id, ifcClass, cls, name, true, pass, volume, boxMm, boxMm > Allowed(boxSide) ? boxSide : null, outlineMm, reason, cause, source,
             FileVolume: fileVolume, NativeVolume: nativeVolume, JoinedTo: joinedTo, InPlanOnly: !pass && planOff && !topOff && !baseOff,
-            FacetMm: facet > 0 ? facet * 1000 : null);
+            FacetMm: facet > 0 ? facet * 1000 : null, ShapeMm: shapeMm);
+    }
+
+    /// <summary>
+    /// How far apart two bodies are (decision 1181, the gate's shape check), in metres: the booleans' differences both ways
+    /// (<see cref="ISolidBooleans.Apart"/>: what the native body has that the file's has not, and the other way), and of each
+    /// difference's corners, edges' middles and triangles' centres the one furthest from the other body's surface. A point of one body that far
+    /// outside the other is that far from it, so this never says more than the bodies' Hausdorff distance: a sliver where two faces
+    /// lie a fraction of a millimetre apart measures that fraction, a face leaning the other way or a recess in another place its
+    /// own depth. A piece of a difference thinner on average than <paramref name="thin"/> (half the gate's millimetres) is a sheet
+    /// the booleans leave where two faces coincide to within rounding (0.01 mm in snowdon), however far it reaches, and is no shape;
+    /// a wedge as deep as the gate's millimetres is half as thick on average, so none that deep goes unmeasured. Moved near the
+    /// origin first (a georeferenced model's coordinates are large). Null when a body is not closed or the booleans fail on it.
+    /// </summary>
+
+
+    internal static double? ShapeApart(IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> native, Vec3 at, ISolidBooleans booleans, double thin)
+    {
+        List<TriangleMesh>? Moved(IReadOnlyList<MeshBuilder> ms)
+        {
+            var o = new List<TriangleMesh>();
+            foreach (var m in ms)
+            {
+                var w = m.Welded();
+                if (w.T.Count == 0) continue;
+                if (!w.Closed()) return null;
+                o.Add(new TriangleMesh([.. w.V.Select(p => p - at)], w.T));
+            }
+            return o.Count == 0 ? null : o;
+        }
+        if (Moved(file) is not { } f || Moved(native) is not { } n) return null;
+        (TriangleMesh AOnly, TriangleMesh BOnly)? apart;
+        try { apart = booleans.Apart(n, f); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IndexOutOfRangeException) { return null; }
+        if (apart is not { } d) return null;
+        return Math.Max(Farthest(d.AOnly, f, thin), Farthest(d.BOnly, n, thin));
+    }
+
+    /// <summary>
+    /// A difference's separate pieces (triangles sharing a corner), each with its mean thickness: twice its volume over its area (a
+    /// slab's thickness, a wedge's half its widest), so a sheet the booleans leave where two faces coincide tells itself from a piece.
+    /// </summary>
+    static List<(List<int> Triangles, double Thickness)> Pieces(TriangleMesh m)
+    {
+        var parent = Enumerable.Range(0, m.Vertices.Count).ToArray();
+        int Find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+        foreach (var (a, b, c) in m.Triangles) { parent[Find(a)] = Find(b); parent[Find(b)] = Find(c); }
+        var o = new List<(List<int>, double)>();
+        foreach (var g in Enumerable.Range(0, m.Triangles.Count).GroupBy(i => Find(m.Triangles[i].A)))
+        {
+            var list = g.ToList();
+            var at = m.Vertices[m.Triangles[list[0]].A];
+            double v = 0, area = 0;
+            foreach (var i in list)
+            {
+                var (a, b, c) = m.Triangles[i];
+                var (pa, pb, pc) = (m.Vertices[a] - at, m.Vertices[b] - at, m.Vertices[c] - at);
+                v += Vec3.Dot(pa, Vec3.Cross(pb, pc)) / 6;
+                area += Vec3.Cross(pb - pa, pc - pa).Length / 2;
+            }
+            o.Add((list, area > 1e-12 ? 2 * Math.Abs(v) / area : 0));
+        }
+        return o;
+    }
+
+    /// <summary>Of a difference's corners, edges' middles and triangles' centres, the furthest from a body's surface (0 for an empty difference).</summary>
+    static double Farthest(TriangleMesh piece, IReadOnlyList<TriangleMesh> body, double thin)
+    {
+        if (piece.Triangles.Count == 0) return 0;
+        var pieces = Pieces(piece);
+        var tris = new List<Tri>();
+        foreach (var m in body)
+            foreach (var (a, b, c) in m.Triangles)
+                if (Tri.Make(m.Vertices[a], m.Vertices[b], m.Vertices[c]) is { IsDegenerate: false } t) tris.Add(t);
+        if (tris.Count == 0) return 0;
+        var tree = new TriangleTree(tris);
+        var near = new List<Tri>();
+        var points = new List<Vec3>();
+        foreach (var (a, b, c) in pieces.Where(x => x.Thickness >= thin).SelectMany(x => x.Triangles).Select(i => piece.Triangles[i]))
+        {
+            points.Add(piece.Vertices[a]);
+            var (pa, pb, pc) = (piece.Vertices[a], piece.Vertices[b], piece.Vertices[c]);
+            points.Add((pa + pb + pc) * (1.0 / 3));
+            points.Add((pa + pb) * 0.5);
+            points.Add((pb + pc) * 0.5);
+            points.Add((pc + pa) * 0.5);
+        }
+        double worst = 0;
+        foreach (var p in points)
+        {
+            // Nearer than the worst so far is all that counts: the triangles within that reach, else within a reach four times
+            // wider, and so on (a box query finds every triangle a sphere of that radius meets).
+            var reach = Math.Max(worst, 1e-4);
+            var best = double.MaxValue;
+            for (var i = 0; i < 12; i++, reach *= 4)
+            {
+                near.Clear();
+                tree.Query(p - new Vec3(reach, reach, reach), p + new Vec3(reach, reach, reach), Vec3.Zero, near);
+                foreach (var t in near) best = Math.Min(best, (Collisions.ClosestOnTriangle(p, t) - p).Length);
+                // Within the reach the nearest triangle is among those found: the distance is exact.
+                if (best <= reach) break;
+            }
+            if (best > reach) { best = double.MaxValue; foreach (var t in tris) best = Math.Min(best, (Collisions.ClosestOnTriangle(p, t) - p).Length); }
+            worst = Math.Max(worst, best);
+        }
+        return worst;
     }
 
     /// <summary>
@@ -661,7 +783,7 @@ public static class RecognitionFidelity
                     best = Math.Min(best, SegmentDistance(x, s, t));
                     if (best <= worst) break;
                 }
-                worst = Math.Max(worst, best);
+            worst = Math.Max(worst, best);
             }
         }
         return worst;

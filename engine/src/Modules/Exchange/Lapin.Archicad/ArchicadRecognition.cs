@@ -243,7 +243,7 @@ public static class ArchicadRecognition
                         ? RecognitionFidelity.CheckParts(fid, native.Class, native.Class, native.Name,
                             [.. fx.Bodies.Select((b, i) => (fit.Roles[i], ArchicadRead.Meshes([b], shift).FirstOrDefault() ?? new MeshBuilder()))], nativeGeometry, gate, source: "archicad")
                         : RecognitionFidelity.Check(fid, native.Class, native.Class, native.Name, ArchicadRead.Meshes(fx.Bodies, shift),
-                            RecognitionFidelity.Meshes(nativeGeometry), gate, source: "archicad");
+                            RecognitionFidelity.Meshes(nativeGeometry), gate, source: "archicad", shape: services.Get<ISolidBooleans>());
                     fillChecks.Add(check);
                     if (!(check.Measured && check.Pass)) failed.Add(fid);
                 }
@@ -329,20 +329,20 @@ public static class ArchicadRecognition
                         new Vec2(Math.Cos(rot * Math.PI / 180), Math.Sin(rot * Math.PI / 180)), gate, source: "archicad");
                 // A morph turned about an axis (decisions 987, 990): measured in its axis's frame, its facets and Lapin's chords one turn.
                 else if (native.Str("operation") == "revolve" && RecognitionFidelity.RevolutionOf(body) is { } rev)
-                    return RecognitionFidelity.CheckRevolution(id, cls, native.Class, native.Name, body, nativeMeshes, rev, gate, source: "archicad");
+                    return RecognitionFidelity.CheckRevolution(id, cls, native.Class, native.Name, body, nativeMeshes, rev, gate, source: "archicad", shape: booleans);
                 else if (cls == "IfcRailing" && native.Attrs["points"] is System.Text.Json.Nodes.JsonArray { Count: 2 } rp && Args.TryPoint(rp[0]) is { } r0 && Args.TryPoint(rp[1]) is { } r1 && (r1 - r0).Length > 1e-6)
                     return RecognitionFidelity.CheckRailing(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (r1 - r0).Normalized(), gate, source: "archicad");
                 else
                 {
                     var check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
-                        source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet);
+                        source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet, shape: booleans);
                     // As the IFC gate does (docs/spec-ifc.md, the fidelity gate): one that differs measured again against Archicad's body cut
                     // as the project's cut order cuts the native element (a roof over a wall's skins, a slab over a wall's head), the model
                     // counting what two elements share once, in the one ranked higher (AC6).
                     if (!check.Pass && check.Measured && cutters != null && booleans != null
                         && RecognitionFidelity.CutAsNative(native, m, body, cutters, booleans) is var cut && !ReferenceEquals(cut, body))
                         check = RecognitionFidelity.Check(id, cls, native.Class, native.Name, cut, nativeMeshes, gate,
-                            source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet);
+                            source: "archicad", joinedTo: RecognitionFidelity.JoinedTo(m, id), facet: facet, shape: booleans);
                     return check;
                 }
             }
