@@ -5,6 +5,9 @@
  */
 
 import type { Param } from './params';
+import { areaUnit } from '../engine/unitsStore';
+
+const SQ_FT = 10.763910417;
 
 /** A formula gives a number, a yes/no or a text (decision 550: `{storey.code}.{number}`, `upper(name)`); choices stay values. */
 export const FORMULA_KINDS = ['number', 'length', 'area', 'angle', 'bool', 'text'];
@@ -59,7 +62,8 @@ export function resultText(value: number | string | null | undefined, kind: stri
   switch (kind) {
     case 'bool': return value !== 0 ? 'yes' : 'no';
     case 'length': return length(value);
-    case 'area': return `${Math.round(value * 1e4) / 1e4} m²`;
+    // In the project's area unit (decision 1131): m² as before, ft² in an imperial project.
+    case 'area': return areaUnit() === 'm2' ? `${Math.round(value * 1e4) / 1e4} m²` : `${Math.round(value * SQ_FT * 100) / 100} ft²`;
     case 'angle': return `${Math.round(value * 1e4) / 1e4}°`;
     default: return String(Math.round(value * 1e6) / 1e6);
   }

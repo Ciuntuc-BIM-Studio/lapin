@@ -50,6 +50,18 @@ Toate lungimile urmează setarea: panourile, valorile pe care le scrii când des
 
 În milimetri, centimetri și metri, lungimile sunt ținute și arătate la o zecime de milimetru: o placă de 12,5 mm rămâne 12.5 mm (1.25 cm), iar valorile întregi se scriu fără zecimale. Picioarele și țolii merg la cea mai apropiată 1/16". Cotele de pe desene se rotunjesc cum spune stilul lor de cotare.
 
+### Scări, arii și volume în picioare
+
+În picioare și țoli sau în țoli, restul proiectului urmează și el:
+
+- **Scările** se scriu cum le scriu arhitecții și inginerii în picioare: **1/4" = 1'-0"** (adică 1:48), **1/8" = 1'-0"**, **3/16" = 1'-0"** și celelalte de la 1/16" la 3", și **1" = 10'-0"** până la **1" = 100'-0"**. Alegerea scării din vedere le oferă pe acestea, la fel vederile noi, detaliile, cartușele (`{scale}`), titlurile vederilor pe planșe și scările grafice, care măsoară în picioare. O scară e ținută ca număr (1/4" = 1'-0" este 1:48), așa că planșa și PDF-ul tipăresc exact scara aleasă. O scară din afara lor se scrie 1:n, iar una o poți scrie oricând în oricare notație: `1/4"`, `1/4" = 1'-0"`, `1" = 20'` sau `1:50`. **Scările standard** proprii le pot amesteca.
+- **Ariile** se arată în picioare pătrate (ft²) și **volumele** în picioare cubice (ft³): etichetele încăperilor, tabelul încăperilor, antemăsurătoarea, Cantitățile din panoul de proprietăți, unealta de măsurare și ariile formelor desenate. **Rotunjirea ariilor** rotunjește atunci la 0,1, 0,5 sau 1 ft².
+- **Unitatea ariilor** și **Unitatea volumelor**, pe același tab **Unități**, schimbă asta când biroul lucrează altfel: metri pătrați într-un proiect în picioare, sau **yarzi cubi (yd³)** pentru beton. Lăsate pe **ca unitatea lungimilor**, urmează unitățile de mai sus.
+
+Modelul, cantitățile și fișierul IFC păstrează metri, metri pătrați și metri cubi (IFC cere SI), așa că nimic nu e convertit de două ori. Un proiect metric arată exact ce arăta înainte. Tabelele cu câmpuri pot arăta și o coloană în ft, in, ft², yd², ac, ft³, yd³, gal sau lb.
+
+![Standarde de desen, tabul Proiect, în picioare și țoli: unitățile ariilor și volumelor, scările arhitecturale](shots/standards-imperial.webp)
+
 ## Salvarea
 
 **Fișier → Salvează** (<kbd>Ctrl</kbd> <kbd>S</kbd>) scrie un fișier `.lapin`. Vezi [Fișiere, versiuni și recuperare](files.md).

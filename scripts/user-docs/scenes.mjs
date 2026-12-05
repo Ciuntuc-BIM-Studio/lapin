@@ -12968,6 +12968,25 @@ export const scenes = [
     },
   },
   {
+    // Feet and inches followed by scales, areas and volumes (in-app report #229, decision 1131; docs/user/getting-started.md).
+    id: 'standards-imperial',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.cmd('standards.options', { units: 'ft-in' });
+      await t.wait(600);
+      await t.tool('manage.standards');
+      await t.page.locator('.dialog').getByText('Project', { exact: true }).first().click();
+      await t.wait(400);
+      t.expect(await t.page.locator('.dialog [data-field=areaUnit]').count() === 1, 'the Project tab has the Area unit');
+      t.expect(await t.page.locator('.dialog [data-field=volumeUnit] option[value=yd3]').count() === 1, 'and the Volume unit, cubic yards among them');
+      const scales = await t.page.locator('.dialog [data-field=standard-scales]').getAttribute('placeholder');
+      t.expect((scales ?? '').includes(`1/4" = 1'-0"`), `the standard scales are the architectural ones (${scales})`);
+      t.expect((await t.page.locator('.dialog [data-field=areaRounding] option[value="0.5"]').textContent())?.includes('ft²'), 'areas round in square feet');
+      await t.shot('standards-imperial', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
     // Find in project browser, Place on sheet… and the on-sheet marker (forum topic 207): a long, folded browser, a view found
     // from its right-click, another placed on a sheet from its own, and a view on a sheet refused when deleted.
     id: 'sheets-browser',

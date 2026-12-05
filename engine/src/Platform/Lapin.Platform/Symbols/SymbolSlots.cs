@@ -81,7 +81,7 @@ public static class SymbolSlots
                 "mark.name" or "attr.name" => (true, markedView?.Name ?? ""),
                 "mark.number" or "attr.number" => (true, number),
                 "mark.sheet" or "attr.sheet" => (true, sheet),
-                "mark.scale" => (true, markedView != null ? $"1:{markedView.NumOrNull("scale") ?? 100:0}" : ""),
+                "mark.scale" => (true, markedView != null ? Standards.ScaleText(DraftingResources.Book(m), markedView.NumOrNull("scale") ?? 100) : ""),
                 _ => (false, null),
             };
         };

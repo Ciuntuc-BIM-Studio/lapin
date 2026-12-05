@@ -144,8 +144,8 @@ public static partial class TitleBlocks
                 case "project": return (true, Own("project") ?? Sheets.ProjectName(q));
                 case "client": return (true, Own("client") ?? Documents.ProjectInfo.Get(m, "client"));
                 case "scale":
-                    if (sheet == null) return (true, "1:100");
-                    scales ??= string.Join(", ", (placements ?? Sheets.Place(q, sheet)).Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => $"1:{s:0}"));
+                    if (sheet == null) return (true, Standards.ScaleText(DraftingResources.Book(m), 100));
+                    scales ??= string.Join(", ", (placements ?? Sheets.Place(q, sheet)).Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => Standards.ScaleText(DraftingResources.Book(m), s)));
                     return (true, scales);
                 case "paper": return (true, sheet?.Str("paper") ?? "A1");
                 case "size": { var (w, h) = sheet != null ? Sheets.PaperOf(sheet) : (841, 594); return (true, $"{w:0} × {h:0} mm"); }

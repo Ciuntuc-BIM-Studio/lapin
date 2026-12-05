@@ -93,7 +93,7 @@ public static class Symbols
                     return k switch
                     {
                         "name" => (true, view.Name),
-                        "scale" => (true, $"1:{view.NumOrNull("scale") ?? 100:0}"),
+                        "scale" => (true, Standards.ScaleText(DraftingResources.Book(m), view.NumOrNull("scale") ?? 100)),
                         "scaleNumber" => (true, Num(view.NumOrNull("scale") ?? 100)),
                         "kind" => (true, view.Str("kind")),
                         _ => view.Attrs[k] is JsonValue jv ? (true, jv.ToString()) : (false, null),

@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { engine, useSession } from '../engine/session';
 import type { NodeDto } from '../engine/protocol';
-import { areaText, lengthText, useStandards } from '../engine/unitsStore';
+import { areaText, areaUnit, lengthText, plainAreaText, useStandards, volumeText, volumeUnit } from '../engine/unitsStore';
 
 export interface Quantity { name: string; value: number; kind: string; label?: string | null; unit: string }
 interface QuantitySet { name: string; quantities: Quantity[]; part?: string | null; partName?: string | null; material?: string | null }
@@ -35,13 +35,19 @@ export const shown = (q: Quantity, all: Quantity[]) => {
 /** A space's floor areas, shown to the project's area rounding (decision 471); other areas are material quantities, kept to the millimetre. */
 const SPACE_AREAS = new Set(['NetFloorArea', 'GrossFloorArea']);
 
+/** Other areas and volumes in the project's units (in-app report #229, decision 1131): a metric project's as before (m², m³ to the millimetre), ft², ft³ or yd³ otherwise. */
 const format = (q: Quantity) => q.kind === 'COUNT' ? `${Math.round(q.value)} ${q.unit}` : q.kind === 'LENGTH' ? lengthText(q.value)
-  : q.kind === 'AREA' && SPACE_AREAS.has(q.name) ? areaText(q.value) : `${q.value.toFixed(q.kind === 'WEIGHT' ? 1 : 3)} ${q.unit}`;
+  : q.kind === 'AREA' && SPACE_AREAS.has(q.name) ? areaText(q.value)
+  : q.kind === 'AREA' && areaUnit() !== 'm2' ? plainAreaText(q.value, areaUnit(), 3)
+  : q.kind === 'VOLUME' && volumeUnit() !== 'm3' ? volumeText(q.value)
+  : `${q.value.toFixed(q.kind === 'WEIGHT' ? 1 : 3)} ${q.unit}`;
 
 export function QuantitiesSection({ node }: { node: NodeDto }) {
   const version = useSession((s) => s.version);
   useStandards((s) => s.units);
   useStandards((s) => s.areaRounding);
+  useStandards((s) => s.areaUnit);
+  useStandards((s) => s.volumeUnit);
   const [sets, setSets] = useState<QuantitySet[]>([]);
   useEffect(() => {
     let live = true;

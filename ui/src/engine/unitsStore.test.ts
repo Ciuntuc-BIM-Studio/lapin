@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaText, formatLength, lengthText, parseImperial, parseLength, toStep, useStandards } from './unitsStore';
+import { areaText, formatLength, lengthText, parseImperial, parseLength, parseScaleText, plainAreaText, scaleText, toStep, useStandards, volumeText } from './unitsStore';
 
 describe('area rounding (report #76, decision 471)', () => {
   it('rounds an area half up to the step, as the engine does', () => {
@@ -91,5 +91,44 @@ describe('project units', () => {
     for (const u of ['mm', 'cm', 'm'] as const) expect(parseLength(formatLength(0.0125, u), u)).toBeCloseTo(0.0125, 12);
     // Imperial keeps its sixteenths.
     expect(formatLength(0.0125, 'in')).toBe('1/2"');
+  });
+});
+
+describe('imperial scales, areas and volumes (in-app report #229, decision 1131)', () => {
+  it('writes the architectural and engineering scales in an imperial project, 1:n in a metric one', () => {
+    expect(scaleText(48, 'ft-in')).toBe(`1/4" = 1'-0"`);
+    expect(scaleText(96, 'in')).toBe(`1/8" = 1'-0"`);
+    expect(scaleText(8, 'ft-in')).toBe(`1 1/2" = 1'-0"`);
+    expect(scaleText(240, 'ft-in')).toBe(`1" = 20'-0"`);
+    expect(scaleText(50, 'ft-in')).toBe('1:50');
+    expect(scaleText(48, 'mm')).toBe('1:48');
+    expect(scaleText(100, 'm')).toBe('1:100');
+  });
+  it('reads a scale typed in either notation', () => {
+    expect(parseScaleText(`1/4" = 1'-0"`)).toBe(48);
+    expect(parseScaleText(`1/4"=1'`)).toBe(48);
+    expect(parseScaleText('1/4"')).toBe(48);
+    expect(parseScaleText(`1 1/2" = 1'-0"`)).toBe(8);
+    expect(parseScaleText(`1" = 20'`)).toBe(240);
+    expect(parseScaleText('1:48')).toBe(48);
+    expect(parseScaleText('1/48')).toBe(48);
+    expect(parseScaleText('1:12,5')).toBe(12.5);
+    expect(parseScaleText('1:20000')).toBeNull();
+    expect(parseScaleText('quarter')).toBeNull();
+  });
+  it('shows areas in ft² and volumes in ft³ or yd³, following the project or its own choice', () => {
+    useStandards.setState({ units: 'ft-in', areaUnit: null, volumeUnit: null, areaRounding: null });
+    expect((10 * 10.763910417).toFixed(2)).toBe('107.64');
+    expect(areaText(10)).toBe('107.6 ft²');
+    expect(plainAreaText(10)).toBe('107.6 ft²');
+    expect(volumeText(1)).toBe('35.3 ft³');
+    useStandards.setState({ volumeUnit: 'yd3', areaUnit: 'm2' });
+    expect(volumeText(1)).toBe('1.31 yd³');
+    expect(areaText(10)).toBe('10.00 m²');
+    // A metric project shows what it showed before.
+    useStandards.setState({ units: 'mm', areaUnit: null, volumeUnit: null });
+    expect(areaText(12.27)).toBe('12.27 m²');
+    expect(plainAreaText(12.27)).toBe('12.27 m²');
+    expect(volumeText(1.5)).toBe('1.500 m³');
   });
 });

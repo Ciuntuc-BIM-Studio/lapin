@@ -287,7 +287,7 @@ public static class Sheets
                 var own = SymbolSlots.SheetPens(q, titleSymbol, new Vec2(pl.X0, pl.Y1), titled.View, SymbolSlots.MarkTokens(q.Model, pl.View, key => key switch
                 {
                     "view.name" or "mark.name" => (true, titled.Boundary != null ? $"{titled.View.Name} · {titled.Boundary.Name}" : titled.View.Name),
-                    "view.scale" or "mark.scale" => (true, $"1:{titled.Drawing.Scale:0}"),
+                    "view.scale" or "mark.scale" => (true, Standards.ScaleText(DraftingResources.Book(q.Model), titled.Drawing.Scale)),
                     _ => (false, null),
                 }));
                 foreach (var p in own) p.Viewport = pl.Viewport.Id;
@@ -301,7 +301,7 @@ public static class Sheets
             title.Texts.Add(new PenText(new Vec2(pl.X0, y), name, 3.5, Anchor: "start", Bold: true));
             var nameWidth = TextMeasure.Width(name, 3.5, bold: true);
             rule.Segments.Add((new(pl.X0, y + 1.5), new(pl.X0 + Math.Max(nameWidth, 30) + 4, y + 1.5)));
-            title.Texts.Add(new PenText(new Vec2(pl.X0 + nameWidth + 4, y), $"1:{pl.Drawing.Scale:0}", 2.5, Anchor: "start"));
+            title.Texts.Add(new PenText(new Vec2(pl.X0 + nameWidth + 4, y), Standards.ScaleText(DraftingResources.Book(q.Model), pl.Drawing.Scale), 2.5, Anchor: "start"));
             pens.AddRange([rule, title]);
         }
 
@@ -337,7 +337,7 @@ public static class Sheets
         text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), Field("revision", "—"), 4, Anchor: "start", Bold: true));
         text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 24.5), "STATUS", 1.8, Anchor: "start"));
         text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 32), Field("status", "—"), 4, Anchor: "start", Bold: true));
-        var scales = placements.Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => $"1:{s:0}").ToList();
+        var scales = placements.Where(p => !p.Content).Select(p => p.Drawing.Scale).Distinct().OrderBy(x => x).Select(s => Standards.ScaleText(DraftingResources.Book(q.Model), s)).ToList();
         var cells = new[]
         {
             ("NUMBER", sheet.Str("number") ?? ""),

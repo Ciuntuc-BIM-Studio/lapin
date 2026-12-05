@@ -34,13 +34,14 @@ import { TagRulesEditor } from './TagRulesEditor';
 import type { TagRuleDto } from './tagRules';
 import { FieldPicker } from '../../shell/FieldPicker';
 import { parseDecimal } from '../../shell/parseDecimal';
+import { parseScaleText, scaleText, type Unit } from '../../engine/unitsStore';
 import { openingFormat } from './openingFormat';
 import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { LANGUAGES } from '../../i18n';
 
 type Entry = Record<string, string | number | boolean | null | undefined> & { id: string; name: string };
-type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
+type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
@@ -148,8 +149,16 @@ const SCALE_ROWS: { key: ScaleKey; field: string; label: string }[] = [
   { key: 'sectionScale', field: 'section-scale', label: 'New sections at 1:' },
   { key: 'elevationScale', field: 'elevation-scale', label: 'New elevations at 1:' },
 ];
-/** A list of scales as typed: 1:50, 100; 200 (empty: none). */
-const scaleList = (text: string): number[] => text.split(/[,;\s]+/).map((x) => Number(x.replace(/^1[:/]/, ''))).filter((n) => Number.isFinite(n) && n > 0);
+/**
+ * A list of scales as typed: 1:50, 100; 200, or imperial ones (decision 1131: 1/4" = 1'-0", 1/8", 1" = 20'), separated by commas
+ * or semicolons, by spaces too where no inch mark is typed (empty: none).
+ */
+export const scaleList = (text: string): number[] => text.split(/[,;]+/).flatMap((p) => (/["″]/.test(p) ? [p] : p.split(/\s+/)))
+  .map((x) => x.trim()).filter(Boolean).map(parseScaleText).filter((n): n is number => n != null);
+
+/** A list of scales as the field shows it: numbers in a metric project, as before; 1/4" = 1'-0" in an imperial one. */
+export const scaleListText = (list: readonly number[], units: string | undefined): string =>
+  units === 'ft-in' || units === 'in' ? list.map((s) => scaleText(s, units as Unit)).join(', ') : list.join(', ');
 
 /** How a tag's template reads the element (report #64), one phrase for the translations. */
 const TAG_HELP = 'A template reads the element: {mark}, {name}, {type}, {class}, any parameter by its name ({Fire rating}) or a standard one ({Pset_WallCommon.FireRating}); | starts a new line.';
@@ -320,7 +329,18 @@ export function StandardsDialog() {
       {/* The step the areas of spaces are shown to, half up (report #76, decision 471): stamps, legends, the room schedule, documents; the model and IFC keep the exact area. */}
       <dt title="Room areas in plans, sheets, schedules and documents, rounded half up (as the Nordic countries write them: x,0 or x,5 m²); the model, quantities and IFC keep the exact area">Area rounding</dt>
       <dd><select data-field="areaRounding" value={String(book.areaRounding ?? '')} onChange={(e) => void execute('standards.options', { areaRounding: e.target.value ? Number(e.target.value) : null })}>
-        {[['', 'none (to 0.01 m²)'], ['0.1', 'to 0.1 m²'], ['0.5', 'to 0.5 m²'], ['1', 'to 1 m²']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        {(book.areaUnitShown === 'ft2' ? [['', 'none (to 0.1 ft²)'], ['0.1', 'to 0.1 ft²'], ['0.5', 'to 0.5 ft²'], ['1', 'to 1 ft²']] : [['', 'none (to 0.01 m²)'], ['0.1', 'to 0.1 m²'], ['0.5', 'to 0.5 m²'], ['1', 'to 1 m²']]).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select></dd>
+      {/* The units areas and volumes are shown in (in-app report #229, decision 1131): from the length unit unless set; the model and IFC keep SI. */}
+      <dt title="Areas in panels, room stamps, schedules and the measure tool; the model, quantities and IFC keep square metres">Area unit</dt>
+      <dd><select data-field="areaUnit" value={book.areaUnit ?? ''} onChange={(e) => void execute('standards.options', { areaUnit: e.target.value || null })}>
+        <option value="">{book.units === 'ft-in' || book.units === 'in' ? 'as the length unit (ft²)' : 'as the length unit (m²)'}</option>
+        <option value="m2">square metres (m²)</option><option value="ft2">square feet (ft²)</option>
+      </select></dd>
+      <dt title="Volumes in panels, room stamps and schedules (cubic yards for concrete); the model, quantities and IFC keep cubic metres">Volume unit</dt>
+      <dd><select data-field="volumeUnit" value={book.volumeUnit ?? ''} onChange={(e) => void execute('standards.options', { volumeUnit: e.target.value || null })}>
+        <option value="">{book.units === 'ft-in' || book.units === 'in' ? 'as the length unit (ft³)' : 'as the length unit (m³)'}</option>
+        <option value="m3">cubic metres (m³)</option><option value="ft3">cubic feet (ft³)</option><option value="yd3">cubic yards (yd³)</option>
       </select></dd>
       {/* Dimensions drop their trailing zeros (2.500 → 2.5) unless their style keeps them (forum #81). */}
       <dt title="Dimension values drop their trailing zeros (2.500 → 2.5, 3.000 → 3), unless a dimension style keeps them">Suppress trailing zeros</dt>
@@ -370,7 +390,7 @@ export function StandardsDialog() {
       </select></dd>
       {/* The project's standard scales, offered by every view's scale picker, and the scale each kind of new view takes (forum #30, decision 492). */}
       <dt title="The scales every view's scale picker offers (its corner, beside the zoom); empty: the usual ones">Standard scales</dt>
-      <dd><input data-field="standard-scales" key={`scales${(book.scales ?? []).join(',')}`} defaultValue={(book.scales ?? []).join(', ')} placeholder={(book.scaleChoices ?? []).join(', ')}
+      <dd><input data-field="standard-scales" key={`scales${book.units}${(book.scales ?? []).join(',')}`} defaultValue={scaleListText(book.scales ?? [], book.units)} placeholder={scaleListText(book.scaleChoices ?? [], book.units)}
         onBlur={(e) => {
           const list = scaleList(e.target.value);
           if (list.join(',') !== (book.scales ?? []).join(',')) void execute('standards.options', { scales: list.length ? list : null });
@@ -379,12 +399,13 @@ export function StandardsDialog() {
         const was = book[row.key];
         return [
           <dt key={`${row.key}t`} title="The scale a new view of this kind takes; a view's own, in its corner or its properties, changes it afterwards">{row.label}</dt>,
-          <dd key={`${row.key}d`}><input className="num" data-field={row.field} key={`${row.key}${was ?? ''}`} defaultValue={was == null ? '' : String(was)} placeholder="100"
+          <dd key={`${row.key}d`}><input className="num" data-field={row.field} key={`${row.key}${book.units}${was ?? ''}`} defaultValue={was == null ? '' : scaleListText([was], book.units)} placeholder="100"
             onBlur={(e) => {
-              const t = e.target.value.trim().replace(/^1[:/]/, '');
+              const t = e.target.value.trim();
               if (t === '') { if (was != null) void execute('standards.options', { [row.key]: null }); return; }
-              const n = parseDecimal(t, { min: 1, max: 10000 });
-              if (n === null) e.target.value = was == null ? '' : String(was);
+              // Either notation (decision 1131): 1:50, 50, 1/4" = 1'-0".
+              const n = parseScaleText(t);
+              if (n === null) e.target.value = was == null ? '' : scaleListText([was], book.units);
               else if (n !== was) void execute('standards.options', { [row.key]: n });
             }} /></dd>,
         ];

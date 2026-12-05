@@ -416,7 +416,9 @@ public static class DrawingKeys
         if (SiteLook(e))
         {
             // A site plan's bar (as SitePlans drew it): about 60 mm on paper, in five parts alternately filled, its half and its length written.
-            var length0 = e.NumOrNull("length") is double l0 && l0 > 0 ? l0 : SitePlans.Nice(60 * scale / 1000);
+            // An imperial project's bar is measured in feet (in-app report #229, decision 1131): its length a round number of feet.
+            var foot0 = Standards.IsImperial(c.Book.Units) ? 0.3048 : 1;
+            var length0 = e.NumOrNull("length") is double l0 && l0 > 0 ? l0 : SitePlans.Nice(60 * scale / 1000 / foot0) * foot0;
             var parts = Math.Clamp((int)(e.NumOrNull("divisions") ?? 5), 1, 20);
             var part = length0 / parts * perMetre;
             var h0 = 1.5 * mm;
@@ -429,9 +431,9 @@ public static class DrawingKeys
                 if (k % 2 == 0) mk.Fills.Add(([rect], "#000000"));
             }
             static string F0(double v) => v.ToString("0", CultureInfo.InvariantCulture);
-            foreach (var (x, label) in new[] { (0.0, "0"), (length0 / 2, F0(length0 / 2)), (length0, $"{F0(length0)} m") })
+            foreach (var (x, label) in new[] { (0.0, "0"), (length0 / 2, F0(length0 / 2 / foot0)), (length0, $"{F0(length0 / foot0)} {(foot0 == 1 ? "m" : "ft")}") })
                 mk.Text(new PenText(at + new Vec2(x * perMetre, h0 + 1.2 * mm), label, text.Height * 0.8, 0, "middle", "bottom", false, text.Font), "#000000");
-            mk.Text(new PenText(at + new Vec2(0, -2.5 * mm), $"1:{F0(scale)}", text.Height * 0.8, 0, "start", "top", false, text.Font), "#000000");
+            mk.Text(new PenText(at + new Vec2(0, -2.5 * mm), Standards.ScaleText(c.Book, Math.Round(scale)), text.Height * 0.8, 0, "start", "top", false, text.Font), "#000000");
             var end0 = at.X + length0 * perMetre;
             IReadOnlyList<Vec2> box0 = [new(at.X, at.Y - 5 * mm), new(end0, at.Y - 5 * mm), new(end0, at.Y + h0 + 4 * mm), new(at.X, at.Y + h0 + 4 * mm)];
             mk.Hit = ([box0], true);
@@ -440,8 +442,10 @@ public static class DrawingKeys
             mk.Data["scale"] = scale; mk.Data["length"] = length0; mk.Data["divisions"] = parts;
             return mk;
         }
-        var length = e.NumOrNull("length") is double l && l > 0 ? l : NiceLength(scale);
-        var n = Math.Clamp((int)(e.NumOrNull("divisions") ?? DivisionsOf(length)), 1, 20);
+        // In an imperial project in feet (decision 1131): a round number of feet, its divisions and labels in feet.
+        var foot = Standards.IsImperial(c.Book.Units) ? 0.3048 : 1;
+        var length = e.NumOrNull("length") is double l && l > 0 ? l : NiceLength(scale / foot) * foot;
+        var n = Math.Clamp((int)(e.NumOrNull("divisions") ?? DivisionsOf(length / foot)), 1, 20);
         var h = 2 * mm;
         var step = length / n * perMetre;
         for (var i = 0; i < n; i++)
@@ -450,11 +454,11 @@ public static class DrawingKeys
             IReadOnlyList<Vec2> box = [new(x0, at.Y), new(x1, at.Y), new(x1, at.Y + h), new(x0, at.Y + h)];
             if (i % 2 == 0) mk.Fills.Add(([box], "#000000"));
             mk.Polyline(box, true, "SCALEBAR", 0.18);
-            mk.Text(new PenText(new Vec2(x0, at.Y + h + 1 * mm), Num(length / n * i), 2, 0, "middle", "bottom", false, text.Font));
+            mk.Text(new PenText(new Vec2(x0, at.Y + h + 1 * mm), Num(length / foot / n * i), 2, 0, "middle", "bottom", false, text.Font));
         }
         var end = at.X + length * perMetre;
-        mk.Text(new PenText(new Vec2(end, at.Y + h + 1 * mm), $"{Num(length)} m", 2, 0, "middle", "bottom", false, text.Font));
-        mk.Text(new PenText(new Vec2(at.X, at.Y - 3.5 * mm), $"1:{scale:0}", 2.5, 0, "start", "bottom", true, text.Font));
+        mk.Text(new PenText(new Vec2(end, at.Y + h + 1 * mm), $"{Num(length / foot)} {(foot == 1 ? "m" : "ft")}", 2, 0, "middle", "bottom", false, text.Font));
+        mk.Text(new PenText(new Vec2(at.X, at.Y - 3.5 * mm), Standards.ScaleText(c.Book, scale), 2.5, 0, "start", "bottom", true, text.Font));
         IReadOnlyList<Vec2> all = [new(at.X, at.Y - 4 * mm), new(end, at.Y - 4 * mm), new(end, at.Y + h + 4 * mm), new(at.X, at.Y + h + 4 * mm)];
         mk.Hit = ([all], true);
         mk.Snaps.AddRange([at, new Vec2(end, at.Y)]);

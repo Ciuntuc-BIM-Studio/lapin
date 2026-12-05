@@ -316,6 +316,13 @@ public sealed record StyleBook(
     public string? SpotMarkFinish { get; init; }
     /// <inheritdoc cref="SpotMarkFinish"/>
     public string? SpotMarkStructure { get; init; }
+    /// <summary>
+    /// The unit areas are shown in (in-app report #229, decision 1131): <c>m2</c> or <c>ft2</c>; null: from <see cref="Units"/>
+    /// (ft² with feet or inches, else m²), as before. Presentation only (<see cref="ProjectQuantities"/>).
+    /// </summary>
+    public string? AreaUnit { get; init; }
+    /// <summary>The unit volumes are shown in: <c>m3</c>, <c>ft3</c> or <c>yd3</c>; null: from <see cref="Units"/> (ft³ or m³).</summary>
+    public string? VolumeUnit { get; init; }
 
     /// <summary>Whether floors' slope marks are drawn at a view's scale (its denominator).</summary>
     public bool ShowsFloorSlopeMarks(double scale) => scale <= (FloorSlopeMarks ?? Standards.DefaultFloorSlopeMarks) + 1e-9;
@@ -347,8 +354,8 @@ public static class Standards
     public static IReadOnlyList<double>? ViewScales(JsonNode? v) =>
         v is JsonArray a && a.Select(ViewScale).OfType<double>().Distinct().Order().ToList() is { Count: > 0 } list ? list : null;
 
-    /// <summary>The scales the project offers: its own, else the usual ones.</summary>
-    public static IReadOnlyList<double> ScalesOf(StyleBook b) => b.Scales ?? DefaultViewScales;
+    /// <summary>The scales the project offers: its own, else the usual ones; an imperial project's usual ones are the architectural and engineering scales (decision 1131).</summary>
+    public static IReadOnlyList<double> ScalesOf(StyleBook b) => b.Scales ?? (IsImperial(b.Units) ? ScaleNotation.ImperialDefaults : DefaultViewScales);
 
     /// <summary>The scale a new view of a kind takes when none is asked for (plan, section, elevation; else null).</summary>
     public static double? DefaultScaleOf(StyleBook b, string kind) => kind switch
@@ -692,7 +699,15 @@ public static class Standards
         MaterialKeyFormat = raw?["materialKeyFormat"] is JsonValue kf && kf.TryGetValue<string>(out var kfs) && kfs.Trim() is { Length: > 0 and <= 24 } kft && kft.Contains("{n", StringComparison.Ordinal) ? kft : null,
         SpotMarkFinish = SpotMarkOf(raw?["spotMarkFinish"]),
         SpotMarkStructure = SpotMarkOf(raw?["spotMarkStructure"]),
+        AreaUnit = OneOfOrNull(raw?["areaUnit"], ProjectQuantities.AreaUnits),
+        VolumeUnit = OneOfOrNull(raw?["volumeUnit"], ProjectQuantities.VolumeUnits),
     };
+
+    /// <summary>A string that is one of <paramref name="choices"/>, else null.</summary>
+    public static string? OneOfOrNull(JsonNode? n, string[] choices) => n is JsonValue v && v.TryGetValue<string>(out var s) && choices.Contains(s) ? s : null;
+
+    /// <summary>A scale as the project writes it (<see cref="ScaleNotation.Text"/>): 1:50; 1/4" = 1'-0" in an imperial project.</summary>
+    public static string ScaleText(StyleBook b, double scale) => ScaleNotation.Text(scale, b.Units);
 
     /// <summary>A spot level's drawn marks of Lapin's own (decision 1123): an open triangle (the default), a filled one, one half black.</summary>
     public static readonly string[] SpotMarkStyles = ["open", "filled", "half"];

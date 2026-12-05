@@ -15,7 +15,7 @@ import { create } from 'zustand';
 import { Ruler } from 'lucide-react';
 import type { Gesture, ToolDef, Vec2 } from '../../platform/module';
 import { notify } from '../../app/store';
-import { lengthText } from '../../engine/unitsStore';
+import { lengthText, plainAreaText } from '../../engine/unitsStore';
 import { useToolTick } from '../../platform/modules';
 
 type V3 = { x: number; y: number; z: number };
@@ -101,12 +101,12 @@ export function measureInfo(points: readonly V3[], mode: MeasureMode): string | 
   if (points.length < 2) return null;
   if (mode === 'area') {
     const o = outlineArea(points);
-    return points.length >= 3 ? `Area ${o.area.toFixed(2)} m² · perimeter ${lengthText(o.perimeter)}` : null;
+    return points.length >= 3 ? `Area ${plainAreaText(o.area)} · perimeter ${lengthText(o.perimeter)}` : null;
   }
   let total = 0;
   for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y, points[i].z - points[i - 1].z);
   // Back on the first point: the loop's area (in the plane that best fits it) said with the total.
-  return closedChain(points) ? `Total ${lengthText(total)} · closed, area ${outlineArea(points.slice(0, -1)).area.toFixed(2)} m²` : `Total ${lengthText(total)}`;
+  return closedChain(points) ? `Total ${lengthText(total)} · closed, area ${plainAreaText(outlineArea(points.slice(0, -1)).area)}` : `Total ${lengthText(total)}`;
 }
 
 export const measure: ToolDef = {
@@ -122,7 +122,7 @@ export const measure: ToolDef = {
     if (measureMode() === 'area') {
       if (points.length < 3) return;
       const o = outlineArea(points.map((p, i) => ({ x: p.x, y: p.y, z: inSpace ? heights![i] : 0 })));
-      const parts = [`Area ${o.area.toFixed(2)} m²`, `perimeter ${lengthText(o.perimeter)}`];
+      const parts = [`Area ${plainAreaText(o.area)}`, `perimeter ${lengthText(o.perimeter)}`];
       if (inSpace && o.tilt > 0.5) parts.push(`its plane ${o.tilt.toFixed(1)}° from level`);
       notify(parts.join(' · '));
       return;
@@ -138,7 +138,7 @@ export const measure: ToolDef = {
         const [a, b] = points;
         parts.push(`Δx ${lengthText(Math.abs(b.x - a.x))}`, `Δy ${lengthText(Math.abs(b.y - a.y))}`, `Δz ${lengthText(Math.abs(m.rise))}`);
       }
-      if (closed) parts.push(`closed, area ${outlineArea(points.slice(0, -1).map((p, i) => ({ x: p.x, y: p.y, z: heights![i] }))).area.toFixed(2)} m²`);
+      if (closed) parts.push(`closed, area ${plainAreaText(outlineArea(points.slice(0, -1).map((p, i) => ({ x: p.x, y: p.y, z: heights![i] }))).area)}`);
       notify(parts.join(' · '));
       return;
     }
@@ -149,7 +149,7 @@ export const measure: ToolDef = {
       const [a, b] = points;
       parts.push(`Δx ${lengthText(Math.abs(b.x - a.x))}`, `Δy ${lengthText(Math.abs(b.y - a.y))}`, `angle ${(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1)}°`);
     }
-    if (area != null && area > 1e-9) parts.push(closed ? `closed, area ${area.toFixed(2)} m²` : `area ${area.toFixed(2)} m²`);
+    if (area != null && area > 1e-9) parts.push(closed ? `closed, area ${plainAreaText(area)}` : `area ${plainAreaText(area)}`);
     notify(parts.join(' · '));
   },
 };

@@ -19,7 +19,7 @@ import { splinePoints } from '../../viewport/cad/smoothCurve';
 import { fromJson, hasArcs, polylineAreaOf, polylineLengthOf, toJson, type Shape } from '../../viewport/cad/shapes';
 import { ROLES, roleLabel } from '../../viewport/cad/session';
 import { sideLengths, withSideLength } from '../../viewport/cad/sides';
-import { formatLength, lengthText, unitLabel, useStandards } from '../../engine/unitsStore';
+import { areaUnit, formatLength, lengthText, plainAreaText, unitLabel, useStandards } from '../../engine/unitsStore';
 import { LengthCell, LengthField, NumberField } from '../../shell/cells';
 import { useLayers, type DraftLayer } from '../../viewport/cad/layers';
 import { useLineTypes } from '../core/lineTypes/lineTypes';
@@ -48,7 +48,8 @@ const alike = (node: NodeDto) => selectionWith(node, (n) => n.type === 'IfcAnnot
 type Layer = DraftLayer;
 
 const deg = (rad: number) => Math.round((rad * 180) / Math.PI * 100) / 100;
-const m2 = (v: number) => `${v.toFixed(3)} m²`;
+/** An area in the project's area unit (decision 1131): m² to the millimetre as before, ft² in an imperial project. */
+const m2 = (v: number) => (areaUnit() === 'm2' ? `${v.toFixed(3)} m²` : plainAreaText(v, areaUnit(), 3));
 const polygonArea = (pts: Vec2[]) => Math.abs(pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
 const polylineLength = (pts: Vec2[], closed: boolean) => {
   let l = 0;

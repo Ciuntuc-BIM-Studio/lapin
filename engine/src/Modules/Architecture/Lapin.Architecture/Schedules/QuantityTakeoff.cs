@@ -229,7 +229,20 @@ public sealed class QuantityTakeoff : IScheduleSource
         // The thickness a row is in, and its notes, only when a material measured by thickness or with a note is in it.
         var thicknessShown = ordered.Any(r => r.Thickness.Length > 0);
         var notesShown = ordered.Any(r => r.Sum.Notes.Count > 0);
-        string N(double? v, int i) => v is { } x ? i == 6 ? Math.Ceiling(x - 1e-9).ToString("0", CultureInfo.InvariantCulture)
+        // Lengths, areas and volumes in the project's units (in-app report #229, decision 1131): ft, ft² and ft³ (yd³) in an imperial
+        // one; a metric project's as before. The sums are SI, converted only as written.
+        var book = DraftingResources.Book(m);
+        var feet = Lapin.Drawing.Standards.IsImperial(book.Units);
+        var (areaUnit, volumeUnit) = (Lapin.Drawing.ProjectQuantities.AreaUnit(book), Lapin.Drawing.ProjectQuantities.VolumeUnit(book));
+        double Factor(int i) => i switch { 0 => feet ? 1 / 0.3048 : 1, 1 or 2 => Lapin.Drawing.ProjectQuantities.Factor(areaUnit), 3 or 4 => Lapin.Drawing.ProjectQuantities.Factor(volumeUnit), _ => 1 };
+        string Heading(int i) => i switch
+        {
+            0 when feet => "Length (ft)",
+            1 or 2 when areaUnit != "m2" => Measures[i].Heading.Replace("(m²)", $"({Lapin.Drawing.ProjectQuantities.Mark(areaUnit)})"),
+            3 or 4 when volumeUnit != "m3" => Measures[i].Heading.Replace("(m³)", $"({Lapin.Drawing.ProjectQuantities.Mark(volumeUnit)})"),
+            _ => Measures[i].Heading,
+        };
+        string N(double? v, int i) => v is { } x0 && x0 * Factor(i) is var x ? i == 6 ? Math.Ceiling(x - 1e-9).ToString("0", CultureInfo.InvariantCulture)
             : x.ToString(i == 5 ? "0.0" : i is 3 or 4 ? "0.000" : "0.00", CultureInfo.InvariantCulture) : "";
         var rows = new List<IReadOnlyList<string>>();
         var keys = new List<string?>();
@@ -247,7 +260,7 @@ public sealed class QuantityTakeoff : IScheduleSource
                 .. notesShown ? [""] : Array.Empty<string>()]);
             keys.Add(null);
         }
-        return new ScheduleGrid(Title, [.. groups.Select(g => Headings.GetValueOrDefault(g) ?? FieldSchedule.FieldHeading(g)), .. thicknessShown ? ["Thickness (mm)"] : Array.Empty<string>(), "Count", .. shown.Select(i => Measures[i].Heading),
+        return new ScheduleGrid(Title, [.. groups.Select(g => Headings.GetValueOrDefault(g) ?? FieldSchedule.FieldHeading(g)), .. thicknessShown ? ["Thickness (mm)"] : Array.Empty<string>(), "Count", .. shown.Select(Heading),
             .. notesShown ? ["Note"] : Array.Empty<string>()], rows, keys);
     }
 }

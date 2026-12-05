@@ -7,7 +7,7 @@
  * in all three. Asked again a moment after the last edit; the last answer stays while the next is on its way.
  */
 
-import { useStandards } from '../../engine/unitsStore';
+import { scaleText, useStandards } from '../../engine/unitsStore';
 import { scaleOptions } from '../../viewport/viewScale';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -81,7 +81,7 @@ export function TypePreview({ typeClass, type, highlight = null, faces = false, 
         )}
         <span className="grow" />
         <label title="View scale"><select data-testid="type-preview-scale" value={prefs.scale} onChange={(e) => set({ scale: Number(e.target.value) })}>
-          {scaleOptions(projectScales.filter((x) => x <= 200), prefs.scale).map((s) => <option key={s} value={s}>1:{s}</option>)}
+          {scaleOptions(projectScales.filter((x) => x <= 200), prefs.scale).map((s) => <option key={s} value={s} data-no-i18n>{scaleText(s)}</option>)}
         </select></label>
         <label title="Detail level"><select data-testid="type-preview-detail" value={prefs.detail} onChange={(e) => set({ detail: e.target.value as typeof prefs.detail })}>
           {PREVIEW_DETAILS.map((d) => <option key={d} value={d}>{d}</option>)}

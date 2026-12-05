@@ -87,7 +87,7 @@ public sealed class CoreDocumentFields : IDocumentFields
                 return m.OfClass(Sheets.Class).Select(s =>
                 {
                     var scales = Sheets.Viewports(s).Select(vp => Views.Find(m, vp.ViewId)?.NumOrNull("scale")).OfType<double>().Where(x => x > 0).Distinct().Order()
-                        .Select(x => "1:" + x.ToString("0", CultureInfo.InvariantCulture)).ToList();
+                        .Select(x => Lapin.Drawing.ScaleNotation.Text(x, f.Units)).ToList();
                     return (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
                     {
                         ["id"] = s.Id, ["number"] = s.Str("number") ?? "", ["title"] = s.Name, ["scale"] = string.Join(", ", scales),

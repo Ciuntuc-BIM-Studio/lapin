@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
 import { useUi } from '../app/store';
-import { DEFAULT_VIEW_SCALES, useStandards, type AreaStep, type Unit } from './unitsStore';
+import { DEFAULT_VIEW_SCALES, useStandards, type AreaStep, type AreaUnit, type Unit, type VolumeUnit } from './unitsStore';
 import { begin, callLabel, commandLabel, haveCommandLabels, setCommandLabels, SlowCalls, stillRunning } from './running';
 
 export interface SessionState {
@@ -266,8 +266,8 @@ async function refreshStandards(): Promise<void> {
   try {
     do {
       standardsAgain = false;
-      const b = await query<{ units?: Unit; lineCap?: 'round' | 'square'; areaRounding?: AreaStep; scaleChoices?: number[] }>('standards.get');
-      if (b) useStandards.setState({ units: b.units ?? 'mm', lineCap: b.lineCap ?? 'round', areaRounding: b.areaRounding ?? null, scales: b.scaleChoices?.length ? b.scaleChoices : DEFAULT_VIEW_SCALES });
+      const b = await query<{ units?: Unit; lineCap?: 'round' | 'square'; areaRounding?: AreaStep; scaleChoices?: number[]; areaUnit?: AreaUnit; volumeUnit?: VolumeUnit }>('standards.get');
+      if (b) useStandards.setState({ units: b.units ?? 'mm', lineCap: b.lineCap ?? 'round', areaRounding: b.areaRounding ?? null, scales: b.scaleChoices?.length ? b.scaleChoices : DEFAULT_VIEW_SCALES, areaUnit: b.areaUnit ?? null, volumeUnit: b.volumeUnit ?? null });
     } while (standardsAgain);
   } catch { /* no project open */ } finally { standardsPending = false; }
 }

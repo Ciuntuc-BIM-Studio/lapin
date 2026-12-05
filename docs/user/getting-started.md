@@ -50,6 +50,18 @@ Every length follows this setting: the panels, the values you type while drawing
 
 In millimetres, centimetres and metres, lengths are kept and shown to a tenth of a millimetre: a 12.5 mm board stays 12.5 mm (1.25 cm), and whole values are written without decimals. Feet and inches go to the nearest 1/16". Dimensions on drawings are rounded as their dimension style says.
 
+### Scales, areas and volumes in feet
+
+In feet and inches or inches, the rest of the project follows too:
+
+- **Scales** are written as architects and engineers write them in feet: **1/4" = 1'-0"** (which is 1:48), **1/8" = 1'-0"**, **3/16" = 1'-0"** and the rest from 1/16" to 3", and **1" = 10'-0"** to **1" = 100'-0"**. The view's scale picker offers these, and so do new views, callouts, title blocks (`{scale}`), view titles on sheets and scale bars, which measure in feet. A scale is kept as a number (1/4" = 1'-0" is 1:48), so the sheet and the PDF print exactly the scale you chose. A scale outside these is written 1:n, and you can always type one in either notation: `1/4"`, `1/4" = 1'-0"`, `1" = 20'` or `1:50`. Your own **Standard scales** may mix both.
+- **Areas** are shown in square feet (ft²) and **volumes** in cubic feet (ft³): room stamps, the room schedule, the quantity takeoff, the Quantities in the properties panel, the measure tool and the areas of drawn shapes. **Area rounding** then rounds to 0.1, 0.5 or 1 ft².
+- **Area unit** and **Volume unit**, on the same **Units** tab, override this when your office works otherwise: square metres in a project in feet, or **cubic yards (yd³)** for concrete. Left on **as the length unit**, they follow the units above.
+
+The model, the quantities and the IFC file keep metres, square metres and cubic metres (IFC requires SI), so nothing is converted twice. A metric project shows exactly what it showed before. Field schedules can also show a column in ft, in, ft², yd², ac, ft³, yd³, gal or lb.
+
+![Drafting standards, Project tab, in feet and inches: the area and volume units, the architectural scales](shots/standards-imperial.webp)
+
 ## Saving
 
 **File → Save** (<kbd>Ctrl</kbd> <kbd>S</kbd>) writes a `.lapin` file. See [Files, versions and recovery](files.md).

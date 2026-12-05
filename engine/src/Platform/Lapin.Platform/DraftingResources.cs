@@ -799,6 +799,9 @@ public static class DraftingResources
             var book = Book(q.Model);
             var o = Standards.ToJson(book);
             o["scaleChoices"] = new JsonArray(Standards.ScalesOf(book).Select(x => (JsonNode)x).ToArray());
+            // The units areas and volumes are shown in, the project's own or from its length unit (decision 1131).
+            o["areaUnitShown"] = ProjectQuantities.AreaUnit(book);
+            o["volumeUnitShown"] = ProjectQuantities.VolumeUnit(book);
             return o;
         });
 
@@ -909,7 +912,7 @@ public static class DraftingResources
             return null;
         });
 
-        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open).
+        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open), the units areas and volumes are shown in (areaUnit m2 or ft2, volumeUnit m3, ft3 or yd3; null: from the length unit).
         r.Command("standards.options", "Change drafting standards", (ctx, a) =>
         {
             var raw = Standards.ToJson(Book(ctx.Model));
@@ -919,6 +922,17 @@ public static class DraftingResources
             {
                 if (Lapin.Model.Json.Number(a["areaRounding"]) is not { } step || step == 0) raw.Remove("areaRounding");
                 else raw["areaRounding"] = AreaRounding.Read(step) ?? throw new CommandException("Areas are rounded to 0.1, 0.5 or 1 m², or not at all.");
+            }
+            // The units areas and volumes are shown in (in-app report #229, decision 1131): m2 or ft2, m3, ft3 or yd3; null: from the length unit.
+            if (a.ContainsKey("areaUnit"))
+            {
+                if (a["areaUnit"] is null) raw.Remove("areaUnit");
+                else raw["areaUnit"] = Standards.OneOfOrNull(a["areaUnit"], ProjectQuantities.AreaUnits) ?? throw new CommandException($"Areas are shown in {string.Join(" or ", ProjectQuantities.AreaUnits)}.");
+            }
+            if (a.ContainsKey("volumeUnit"))
+            {
+                if (a["volumeUnit"] is null) raw.Remove("volumeUnit");
+                else raw["volumeUnit"] = Standards.OneOfOrNull(a["volumeUnit"], ProjectQuantities.VolumeUnits) ?? throw new CommandException($"Volumes are shown in {string.Join(", ", ProjectQuantities.VolumeUnits)}.");
             }
             if (a.ContainsKey("lineCap")) raw["lineCap"] = (string?)a["lineCap"] is { } c && Standards.LineCaps.Contains(c) ? c : throw new CommandException("Lines end round or square.");
             // Dimensions drop their trailing zeros (2.5, not 2.500), unless their style keeps them (forum #81).

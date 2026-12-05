@@ -6,7 +6,7 @@
  * Create makes the drawing in one undo step (made again, it updates the same one) and opens its sheet.
  */
 
-import { useStandards } from '../../engine/unitsStore';
+import { scaleText, useStandards } from '../../engine/unitsStore';
 import { scaleOptions } from '../../viewport/viewScale';
 import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -129,7 +129,7 @@ export function ShopDrawingDialog() {
                 </select></label>
                 <label>Scale<select data-testid="shop-scale" value={c.scale ?? ''} onChange={(e) => set({ scale: e.target.value ? Number(e.target.value) : null })}>
                   <option value="">Auto</option>
-                  {scaleOptions(projectScales.filter((x) => x <= 100), c.scale ?? 0).filter(Boolean).map((s) => <option key={s} value={s}>1:{s}</option>)}
+                  {scaleOptions(projectScales.filter((x) => x <= 100), c.scale ?? 0).filter(Boolean).map((s) => <option key={s} value={s} data-no-i18n>{scaleText(s)}</option>)}
                 </select></label>
                 <label>Paper<select data-testid="shop-paper" value={c.paper ?? ''} onChange={(e) => set({ paper: e.target.value || null })}>
                   <option value="">Auto</option>

@@ -405,17 +405,21 @@ public static class Rooms
     /// area, perimeter and volume to its finishes. A stamp's <paramref name="type"/> may write its areas with decimals of its own
     /// and its measures with a decimal comma (report #215); without one, or without either set, as before.
     /// </summary>
-    public static Dictionary<string, string> Values(Entity room, Outline o, IModelView m, string units, double? areaStep = null, TagType? type = null)
+    /// <param name="book">The project's standards, whose area and volume units the values take (decision 1131); null: from <paramref name="units"/>.</param>
+    public static Dictionary<string, string> Values(Entity room, Outline o, IModelView m, string units, double? areaStep = null, TagType? type = null, StyleBook? book = null)
     {
         var x = MeasuresOf(room, o, m);
         var decimals = type?.AreaDecimals;
+        var imperial = units is "ft-in" or "in";
+        var area = book != null ? ProjectQuantities.AreaUnit(book) : imperial ? "ft2" : "m2";
+        var volume = book != null ? ProjectQuantities.VolumeUnit(book) : imperial ? "ft3" : "m3";
         var values = new Dictionary<string, string>
         {
-            ["area"] = AreaRounding.Text(x.NetArea, areaStep, units, decimals: decimals),
-            ["grossArea"] = AreaRounding.Text(x.GrossArea, areaStep, units, decimals: decimals),
+            ["area"] = AreaRounding.Text(x.NetArea, areaStep, area, decimals: decimals),
+            ["grossArea"] = AreaRounding.Text(x.GrossArea, areaStep, area, decimals: decimals),
             ["perimeter"] = FormatLength(x.Perimeter, units),
             ["height"] = FormatLength(x.Height, units),
-            ["volume"] = units is "ft-in" or "in" ? (x.NetVolume * 35.314666721).ToString("0.0", CultureInfo.InvariantCulture) + " ft³" : x.NetVolume.ToString("0.00", CultureInfo.InvariantCulture) + " m³",
+            ["volume"] = volume == "m3" ? x.NetVolume.ToString("0.00", CultureInfo.InvariantCulture) + " m³" : ProjectQuantities.VolumeText(x.NetVolume, volume),
         };
         // A decimal comma (the Nordic countries', report #215): the measures' points become commas; a formula still reads them.
         if (type?.DecimalMark is "," && units is not ("ft-in" or "in"))
@@ -564,7 +568,7 @@ public static class Rooms
     static ViewMark Stamp(ViewContext c, Entity room, Outline o, TagType type, TextStyle style)
     {
         var at = StampPoint(room, o);
-        var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type);
+        var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type, c.Book);
         // A stamp drawn by a symbol of the user's (decision 552): the symbol at the stamp's point, its texts the room's fields.
         if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, 0, room, values) is { } laid)
         {
@@ -616,7 +620,7 @@ public static class Rooms
             var own = TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled ? ruled : type;
             var style = Standards.TextOf(c.Book, own.TextStyle);
             var at = StampPoint(room, outline);
-            var lines = StampLines(own, c.Scale, m, room, Values(room, outline, m, c.Book.Units, c.Book.AreaRounding, own), c.Book.Units);
+            var lines = StampLines(own, c.Scale, m, room, Values(room, outline, m, c.Book.Units, c.Book.AreaRounding, own, c.Book), c.Book.Units);
             var h = style.Height * c.Mm;
             var step = h * own.LineSpacingOrDefault;
             var width = lines.Count == 0 ? 4 * h : lines.Max(l => l.Text.Length * h * 0.6);
@@ -645,9 +649,13 @@ public sealed class RoomSchedule : IScheduleSource
         var keys = new List<string?>();
         double total = 0;
         string N(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
-        var step = DraftingResources.Book(m).AreaRounding;
-        string A(double v) => AreaRounding.Text(v, step, "m", withUnit: false);
-        var units = DraftingResources.Book(m).Units;
+        var book = DraftingResources.Book(m);
+        var step = book.AreaRounding;
+        // Areas and volumes in the project's units (in-app report #229, decision 1131): m² and m³, or ft² and ft³ (yd³) in an imperial project.
+        var (areaUnit, volumeUnit) = (ProjectQuantities.AreaUnit(book), ProjectQuantities.VolumeUnit(book));
+        string A(double v) => AreaRounding.Text(v, step, areaUnit, withUnit: false);
+        string V(double v) => volumeUnit == "m3" ? N(v) : ProjectQuantities.VolumeText(v, volumeUnit, withUnit: false);
+        var units = book.Units;
         var rooms = m.OfClass(Rooms.Class).ToList();
         // The rooms' own parameters, a column each after the measures, formulas worked out as their stamps write them (decision 550).
         var own = rooms.SelectMany(r => r.Attrs["params"] is JsonArray l ? l.OfType<JsonObject>() : [])
@@ -665,11 +673,11 @@ public sealed class RoomSchedule : IScheduleSource
             keys.Add(r.Room.Id);
             if (Rooms.Of(r.Room, m, q.Geometry) is not { } o) { rows.Add([.. named, "", "", N(h), "", .. parameters]); continue; }
             var x = Rooms.MeasuresOf(r.Room, o, m);
-            total += AreaRounding.Shown(x.NetArea, step);
-            rows.Add([.. named, A(x.NetArea), N(x.Perimeter), N(h), N(x.NetVolume), .. parameters]);
+            total += AreaRounding.Shown(x.NetArea, step, areaUnit);
+            rows.Add([.. named, A(x.NetArea), N(x.Perimeter), N(h), V(x.NetVolume), .. parameters]);
         }
         if (rows.Count > 0) { rows.Add(["Total", "", "", "", "", A(total), "", "", "", .. own.Select(_ => "")]); keys.Add(null); }
-        return new ScheduleGrid(Label, ["Storey", "Number", "Name", "Function", "Department", "Area (m²)", "Perimeter (m)", "Height (m)", "Volume (m³)", .. own], rows, keys);
+        return new ScheduleGrid(Label, ["Storey", "Number", "Name", "Function", "Department", $"Area ({ProjectQuantities.Mark(areaUnit)})", "Perimeter (m)", "Height (m)", $"Volume ({ProjectQuantities.Mark(volumeUnit)})", .. own], rows, keys);
     }
 
     /// <summary>A value typed in the schedule goes into the room: its number, name, function, department or height.</summary>

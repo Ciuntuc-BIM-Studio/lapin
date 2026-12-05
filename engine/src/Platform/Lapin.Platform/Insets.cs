@@ -197,7 +197,7 @@ public static class Insets
             {
                 var pen = FrameOf(c.Book, e);
                 mk.Polyline([lo, new Vec2(hi.X, lo.Y), hi, new Vec2(lo.X, hi.Y)], true, Layer, pen.Width, pen.Color, pen.Dash);
-                var scaleText = $"1:{Math.Round(scale).ToString(CultureInfo.InvariantCulture)}";
+                var scaleText = Standards.ScaleText(c.Book, Math.Round(scale));
                 // A symbol of the user's for its head (the inset's own, else the project's), on the frame's lower-left corner.
                 if (SymbolSlots.SymbolFor(c.Model, "calloutHead", e) is { } headSymbol)
                     SymbolSlots.Draw(c, mk, headSymbol, lo, new Vec2(0, 1), false, 1, Layer, "#555555", SymbolSlots.MarkTokens(c.Model, source, key => key == "mark.scale" ? (true, scaleText) : (false, null)));

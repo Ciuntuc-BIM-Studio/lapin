@@ -18,7 +18,7 @@ type Draft = Omit<ChartDto, 'heading'>;
 
 /** A first guess: categories from the first column, values from the last that holds numbers (Total, Area…). */
 function guess(columns: string[]): Draft {
-  const numeric = ['Total', 'Area', 'Area (m²)', 'Count', 'Length', 'Volume', 'Quantity', 'Mass (kg)'];
+  const numeric = ['Total', 'Area', 'Area (m²)', 'Area (ft²)', 'Count', 'Length', 'Volume', 'Quantity', 'Mass (kg)'];
   const value = [...columns].reverse().find((c) => numeric.some((n) => c.toLowerCase().startsWith(n.toLowerCase())));
   return { id: '', kind: 'column', category: columns[1] && columns[0] === 'Mark' ? columns[1] : columns[0] ?? '', value: value ?? null, aggregate: value ? 'sum' : 'count', top: null, title: '' };
 }

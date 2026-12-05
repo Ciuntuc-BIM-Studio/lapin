@@ -10,7 +10,7 @@ import { notify } from '../app/store';
 import { execute, query, useSession } from '../engine/session';
 import { STRUCTURE_MODES, styleStructure, type LayerMode, type ViewStyle } from '../modules/core/viewStyles';
 import { structureCommand } from './viewStructure';
-import { useStandards } from '../engine/unitsStore';
+import { scaleText, useStandards } from '../engine/unitsStore';
 import { t } from '../i18n';
 import { openStandards } from '../modules/core/standardsTab';
 import { parseScale, scaleCommand, scaleOptions } from './viewScale';
@@ -63,6 +63,7 @@ const DEFAULTS = 'defaults';
 /** The view's scale, changed as its settings change it (one undo step); none to change while there is no view. */
 export function ScalePicker({ viewId, scale }: { viewId: string | null; scale: number }) {
   const choices = useStandards((s) => s.scales);
+  const units = useStandards((s) => s.units);
   const apply = (next: number) => {
     if (!viewId || next === scale) return;
     const { command, args } = scaleCommand(viewId, next);
@@ -71,10 +72,10 @@ export function ScalePicker({ viewId, scale }: { viewId: string | null; scale: n
   const pick = (value: string) => {
     if (value === DEFAULTS) { openStandards('project'); return; }
     if (value === CUSTOM) {
-      const typed = promptText(t('Scale 1:'), String(scale));
+      const typed = promptText(t('Scale (1:50, or 1/4" = 1\'-0")'), scaleText(scale, units));
       if (typed == null) return;
       const n = parseScale(typed);
-      if (n == null) { notify('A scale is 1:1 to 1:10000.'); return; }
+      if (n == null) { notify('A scale is 1:1 to 1:10000 (1/4" = 1\'-0" is 1:48).'); return; }
       apply(n);
       return;
     }
@@ -83,7 +84,7 @@ export function ScalePicker({ viewId, scale }: { viewId: string | null; scale: n
   return (
     <select className="chip scale-pick" data-testid="view-scale" aria-label="View scale" value={String(scale)} disabled={!viewId}
       title="The view's scale: one of the project's standard scales, or your own (one undo step)" onChange={(e) => pick(e.target.value)}>
-      {scaleOptions(choices, scale).map((s) => <option key={s} value={String(s)} data-no-i18n>1:{s}</option>)}
+      {scaleOptions(choices, scale).map((s) => <option key={s} value={String(s)} data-no-i18n>{scaleText(s, units)}</option>)}
       <option value={CUSTOM}>Custom…</option>
       <option value={DEFAULTS}>Default scales…</option>
     </select>

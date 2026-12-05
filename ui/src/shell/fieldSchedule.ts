@@ -22,7 +22,8 @@ export const AGGREGATES = ['sum', 'avg', 'min', 'max', 'count', 'countDistinct',
 export type Aggregate = typeof AGGREGATES[number];
 export const AGGREGATE_LABELS: Record<Aggregate, string> = { sum: 'Sum', avg: 'Average', min: 'Smallest', max: 'Largest', count: 'Count', countDistinct: 'Count of different', first: 'First', list: 'List of values', rows: 'Number of items' };
 
-export const UNITS = ['m', 'cm', 'mm', 'km', 'm²', 'cm²', 'mm²', 'ha', 'm³', 'dm³', 'l', 'cm³', 'kg', 't'];
+/** The units a column may show its numbers in; the imperial ones (decision 1131) after the metric. */
+export const UNITS = ['m', 'cm', 'mm', 'km', 'm²', 'cm²', 'mm²', 'ha', 'm³', 'dm³', 'l', 'cm³', 'kg', 't', 'ft', 'in', 'yd', 'ft²', 'in²', 'yd²', 'ac', 'ft³', 'yd³', 'in³', 'gal', 'lb'];
 
 /** A condition: a field (a field token, or a facet such as `@type`), an operator, a value, or a list (`one of`, `none of`, the two ends of `between`). */
 export interface Condition { field: string; op: Operator | (string & {}); value?: string | number; values?: string[] }

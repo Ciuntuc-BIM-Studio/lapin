@@ -5,18 +5,18 @@
  * by no view, becomes the level's plan view at that scale (view.create, one step too).
  */
 
+import { parseScaleText } from '../engine/unitsStore';
+
 /** The scales offered: the project's, with the view's own where it is not one of them, smallest first. */
 export function scaleOptions(choices: readonly number[], current: number): number[] {
   return [...new Set([...choices, current])].sort((a, b) => a - b);
 }
 
-/** A scale as typed (1:75, 75, 1/75, a decimal comma), or null when it is none or outside 1:1 to 1:10000. */
-export function parseScale(text: string): number | null {
-  const t = text.trim().replace(',', '.').replace(/^1\s*[:/]\s*/, '');
-  if (!/^\d+(\.\d+)?$/.test(t)) return null;
-  const n = Number(t);
-  return n >= 1 && n <= 10000 ? n : null;
-}
+/**
+ * A scale as typed (1:75, 75, 1/75, a decimal comma; an imperial one too, decision 1131: 1/4" = 1'-0", 1/4", 1" = 20'), or
+ * null when it is none or outside 1:1 to 1:10000.
+ */
+export const parseScale = (text: string): number | null => parseScaleText(text);
 
 /** The command that gives a view a scale. */
 export function scaleCommand(viewId: string, scale: number): { command: string; args: Record<string, unknown> } {

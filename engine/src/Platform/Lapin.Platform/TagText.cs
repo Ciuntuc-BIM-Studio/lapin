@@ -101,7 +101,7 @@ public static partial class TagText
         return null;
     }
 
-    /// <summary>A stored parameter's value as a tag writes it: a length in the project's units, an area in m², an angle in degrees, yes or no.</summary>
+    /// <summary>A stored parameter's value as a tag writes it: a length in the project's units, an area in m² (ft² in an imperial project), an angle in degrees, yes or no.</summary>
     public static string ParamText(JsonObject p, string units = "mm")
     {
         var v = p["value"];
@@ -112,7 +112,8 @@ public static partial class TagText
             return kind switch
             {
                 "length" => Length(n, "project", units),
-                "area" => n.ToString("0.##", CultureInfo.InvariantCulture) + " m²",
+                // An area in an imperial project in ft² (decision 1131).
+                "area" => units is "ft-in" or "in" ? (n * ProjectQuantities.SquareFeet).ToString("0.##", CultureInfo.InvariantCulture) + " ft²" : n.ToString("0.##", CultureInfo.InvariantCulture) + " m²",
                 "angle" => n.ToString("0.#", CultureInfo.InvariantCulture) + "°",
                 _ => n.ToString("0.###", CultureInfo.InvariantCulture),
             };

@@ -24,6 +24,7 @@ import { RebarScheduleControls } from '../modules/rebar/partitions';
 import { placeOnSheet, sheetsFor } from '../modules/cost/schedules';
 import type { PenDto } from './drawing';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
+import { scaleText } from '../engine/unitsStore';
 
 interface GridDto {
   columns: { key: string; label: string; custom: boolean }[];
@@ -151,7 +152,7 @@ export function ScheduleView() {
         )}
         {(joinery || buildUps) && (
           <select value={String(node.props.scale ?? 50)} title="Scale of the drawings" onChange={(e) => void execute('architecture.updateSchedule', { id: node.id, scale: Number(e.target.value) })}>
-            {[10, 20, 25, 50, 100].map((s) => <option key={s} value={s}>1:{s}</option>)}
+            {[10, 20, 25, 50, 100].map((s) => <option key={s} value={s} data-no-i18n>{scaleText(s)}</option>)}
           </select>
         )}
         {joinery && <>

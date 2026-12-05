@@ -26,3 +26,10 @@ describe('the scale picker', () => {
     expect(scaleCommand('plan:s1', 50)).toEqual({ command: 'view.create', args: { kind: 'plan', storeyId: 's1', scale: 50 } });
   });
 });
+
+describe('an imperial scale typed (decision 1131)', () => {
+  it('reads 1/4" = 1\'-0" as 1:48', () => {
+    expect(parseScale(`1/4" = 1'-0"`)).toBe(48);
+    expect(parseScale(`1" = 10'`)).toBe(120);
+  });
+});

@@ -7,6 +7,7 @@
 
 import type { NodeDto } from '../engine/protocol';
 import { scaleOptions } from './viewScale';
+import { scaleText } from '../engine/unitsStore';
 
 /** The scales offered to place a view again at: the project's standard ones but its own. */
 export function otherScales(choices: readonly number[], current: number): number[] {
@@ -14,7 +15,7 @@ export function otherScales(choices: readonly number[], current: number): number
 }
 
 /** The menu's label for a scale. */
-export const placeAgainLabel = (scale: number): string => `Place again at 1:${scale}…`;
+export const placeAgainLabel = (scale: number): string => `Place again at ${scaleText(scale)}…`;
 
 /** The sheet a view is on (its first viewport's), or null. */
 export function sheetOfView(nodes: Map<string, NodeDto>, viewId: string): NodeDto | null {

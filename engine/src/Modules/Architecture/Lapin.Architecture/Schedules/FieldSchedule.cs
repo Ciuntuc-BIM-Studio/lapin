@@ -189,6 +189,11 @@ public sealed class FieldSchedule : IScheduleSource
     {
         ["m"] = 1, ["cm"] = 100, ["mm"] = 1000, ["km"] = 0.001, ["m²"] = 1, ["m2"] = 1, ["cm²"] = 1e4, ["mm²"] = 1e6, ["ha"] = 1e-4,
         ["m³"] = 1, ["m3"] = 1, ["dm³"] = 1000, ["l"] = 1000, ["L"] = 1000, ["cm³"] = 1e6, ["kg"] = 1, ["t"] = 0.001,
+        // Imperial (in-app report #229, decision 1131): feet, inches, square and cubic feet and yards, acres, US gallons, pounds.
+        ["ft"] = 1 / 0.3048, ["in"] = 1 / 0.0254, ["yd"] = 1 / 0.9144, ["ft²"] = Lapin.Drawing.ProjectQuantities.SquareFeet, ["ft2"] = Lapin.Drawing.ProjectQuantities.SquareFeet, ["sq ft"] = Lapin.Drawing.ProjectQuantities.SquareFeet,
+        ["in²"] = 1 / (0.0254 * 0.0254), ["yd²"] = 1 / (0.9144 * 0.9144), ["ac"] = 1 / 4046.8564224,
+        ["ft³"] = Lapin.Drawing.ProjectQuantities.CubicFeet, ["ft3"] = Lapin.Drawing.ProjectQuantities.CubicFeet, ["cu ft"] = Lapin.Drawing.ProjectQuantities.CubicFeet, ["yd³"] = Lapin.Drawing.ProjectQuantities.CubicYards, ["yd3"] = Lapin.Drawing.ProjectQuantities.CubicYards,
+        ["cu yd"] = Lapin.Drawing.ProjectQuantities.CubicYards, ["in³"] = 1 / Math.Pow(0.0254, 3), ["gal"] = 1 / 0.003785411784, ["lb"] = 1 / 0.45359237,
     };
 
     /// <summary>

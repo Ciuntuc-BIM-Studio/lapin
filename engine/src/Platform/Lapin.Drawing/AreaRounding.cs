@@ -15,7 +15,8 @@ public static class AreaRounding
 
     const double SquareFeet = 10.763910417;
 
-    static bool Imperial(string units) => units is "ft-in" or "in";
+    // A project's length unit (feet and inches, inches: ft²) or its area unit (decision 1131: "ft2", "m2").
+    static bool Imperial(string units) => units is "ft-in" or "in" or "ft2";
 
     /// <summary>A step from JSON when it is one of <see cref="Steps"/>, else null.</summary>
     public static double? Read(double? v) => v is { } d ? Steps.Cast<double?>().FirstOrDefault(s => Math.Abs(s!.Value - d) < 1e-9) : null;
