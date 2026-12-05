@@ -64,7 +64,7 @@ import { WallThumb, SlabThumb, JoineryThumb } from './Thumbs';
 import { isWallOpening, wallOpening, WallOpeningSection } from './WallOpening';
 import { openingTool } from './openingTool';
 import { OpeningDims, OpeningDimsInView } from './TempDimensions';
-import { joineryJambGrips, wallOpeningGrips } from './wallOpeningGrips';
+import { alongConstrain, joineryJambGrips, wallOpeningGrips } from './wallOpeningGrips';
 import { joinerySize } from './joinerySize';
 import { CeilingSection, CeilingTypesDialog, ceiling, ceilingDiffuser, ceilingInRoom, ceilingLight, ceilingTypes } from './Ceilings';
 import { finishRoom, roomFinishSchedule, roomFinishes } from './roomFinishTools';
@@ -468,7 +468,8 @@ function joineryGrips(node: NodeDto): Grip[] {
   const arrow = (key: string, d: { x: number; y: number }, title: string, click: () => { command: string; args: Record<string, unknown> }): Grip =>
     ({ key, kind: 'flip', at: f.at, dir: d, title, click });
   return [
-    { key: 'along', kind: 'centre', at: f.at, title: 'Drag along the wall', step: (to) => ({ command: 'architecture.moveOpening', args: { id: opening.id, along: project(c, to) } }) },
+    { key: 'along', kind: 'centre', at: f.at, title: 'Drag along the wall', step: (to) => ({ command: 'architecture.moveOpening', args: { id: opening.id, along: project(c, to) } }),
+      constrain: alongConstrain(wall!.id, c, joinerySize(node.props, typeOf(s, node.id)?.props.spec as { width?: number } | undefined).width) },
     arrow('hand+', f.along, 'Flip the hand: hinges on the other side', hand),
     arrow('hand-', { x: -f.along.x, y: -f.along.y }, 'Flip the hand: hinges on the other side', hand),
     arrow('side+', f.left, 'Flip the side: opens to the other face', side),
@@ -483,7 +484,7 @@ function openingGrips(node: NodeDto): Grip[] {
   if (!isWallOpening(node)) return [];
   const wall = relatingOf(useSession.getState(), node.id, 'IfcRelVoidsElement');
   const c = wall ? arcOf(wall.props) : null;
-  return c ? wallOpeningGrips(node.id, c, num(node, 'along'), num(node, 'width')) : [];
+  return c && wall ? wallOpeningGrips(node.id, c, num(node, 'along'), num(node, 'width'), wall.id) : [];
 }
 
 /** A curtain wall: its ends, its middle, its arc. */

@@ -7,6 +7,9 @@
 import type { Grip, Vec2 } from '../../platform/module';
 import { arcLength, pointAt, project, type Arc } from '../../viewport/arc';
 import { frameAt } from '../../viewport/gripKit';
+import { gridSnapStep, useGridScale } from '../../app/prefs';
+import { placeAlongStepped, useStepAlong } from '../../platform/anchor';
+import { useCad } from '../../viewport/cad/session';
 
 /** The narrowest an opening is dragged to (m). */
 export const MIN_WIDTH = 0.05;
@@ -32,10 +35,22 @@ export function joineryJambGrips(id: string, c: Arc, along: number, width: numbe
   return [jamb(-1), jamb(1)];
 }
 
-export function wallOpeningGrips(id: string, c: Arc, along: number, width: number): Grip[] {
+/**
+ * An opening's middle dragged along its wall (GitHub issue #191, decision 1164): the step counted from where its temporary
+ * dimensions measure (the rule the plan's dimensions set for `wallId`), an object snap winning in its reach; Shift frees it.
+ */
+export function alongConstrain(wallId: string, c: Arc, width: number): (to: Vec2, free: boolean) => Vec2 {
+  return (to, free) => {
+    if (free) return to;
+    const s = useStepAlong.getState();
+    return placeAlongStepped(c, to, gridSnapStep(useGridScale.getState().scale), useCad.getState().aim, { width }, s.hostId === wallId ? s.rule : null);
+  };
+}
+
+export function wallOpeningGrips(id: string, c: Arc, along: number, width: number, wallId?: string): Grip[] {
   const f = frameAt(c, along);
   return [
-    { key: 'along', kind: 'centre', at: f.at, title: 'Drag along the wall', step: (to) => ({ command: 'architecture.moveOpening', args: { id, along: project(c, to) } }) },
+    { key: 'along', kind: 'centre', at: f.at, title: 'Drag along the wall', step: (to) => ({ command: 'architecture.moveOpening', args: { id, along: project(c, to) } }), ...(wallId ? { constrain: alongConstrain(wallId, c, width) } : {}) },
     ...joineryJambGrips(id, c, along, width),
   ];
 }

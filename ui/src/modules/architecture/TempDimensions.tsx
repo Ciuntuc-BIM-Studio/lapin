@@ -28,8 +28,9 @@ import { arcOf } from '../../viewport/arc';
 import { t } from '../../i18n';
 import { usePrefs } from '../../app/prefs';
 import { jambTo } from './wallOpeningGrips';
+import { useStepAlong } from '../../platform/anchor';
 import {
-  alongFor, alongOf, arcDimension, at, chooseSide, faceOn, faceScale, sillFor, tempDims, toView, verticalDims,
+  alongFor, alongOf, arcDimension, at, chooseSide, faceOn, faceScale, sillFor, steppedAlong, tempDims, toView, verticalDims,
   type DimModes, type DimPick, type OpeningRefs, type Side, type TempDim,
 } from './openingDims';
 
@@ -107,6 +108,15 @@ export function OpeningDims({ toScreen, scale, view }: PlanOverlayProps) {
   const refs = useRefs(place ? { wallId: place.host.id } : sel ? { id: sel.id } : null);
   const modes = useModes();
   const [picks, pick] = usePicks(`${sel?.id ?? ''}|${modes.opening}|${modes.walls}`);
+  // The step snap counts from where these dimensions measure (GitHub issue #191, decision 1164): the rule for the wall being placed on, or a grip dragged along.
+  const stepHost = place?.host.id ?? (drag && sel && drag.key === 'along' ? sel.wallId : null);
+  useEffect(() => {
+    if (!stepHost || !refs || refs.wallId !== stepHost || !refs.faces) { if (useStepAlong.getState().hostId) useStepAlong.setState({ hostId: null, rule: null }); return; }
+    const side = chooseSide(refs);
+    const m = { opening: modes.opening, walls: modes.walls };
+    useStepAlong.setState({ hostId: stepHost, rule: (centre, w, step) => steppedAlong(refs, side, centre, w, step, m) });
+  }, [stepHost, refs, modes.opening, modes.walls]);
+  useEffect(() => () => useStepAlong.setState({ hostId: null, rule: null }), []);
 
   const wallId = place ? place.host.id : sel?.wallId;
   if (!wallId || !refs || !refs.faces || refs.wallId !== wallId || !(scale > 0)) return null;

@@ -67,7 +67,7 @@ import { setUnderlay, useUnderlay } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
-import { placeAlong } from '../platform/anchor';
+import { placeAlong, placeAlongStepped, useStepAlong } from '../platform/anchor';
 import { setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { snapShapes, useCadCanvas, type Aimed, type OwnGuide } from './cad/aim';
@@ -471,7 +471,15 @@ export function PlanView() {
    * Where what is placed along a host (a door on a wall) goes: the object snap the cursor shows (a wall's midpoint: forum
    * topic 226), else the cursor moved along the host's axis to the grid step in force.
    */
-  const alongGrid = (host: NodeDto, at: Vec2): Vec2 => { const arc = arcOf(host.props); return arc ? placeAlong(arc, at, gridSnapStep(view.scale), useCad.getState().aim) : at; };
+  const alongGrid = (host: NodeDto, at: Vec2): Vec2 => {
+    const arc = arcOf(host.props);
+    if (!arc) return at;
+    // The step from where the temporary dimensions measure (GitHub issue #191, decision 1164), when the host's module says it.
+    const st = useStepAlong.getState(), g = tool?.gesture;
+    const rule = st.hostId === host.id ? st.rule : null;
+    const what = rule && g?.kind === 'pick' && g.placing ? g.placing(host, at) : null;
+    return rule ? placeAlongStepped(arc, at, gridSnapStep(view.scale), useCad.getState().aim, what, rule) : placeAlong(arc, at, gridSnapStep(view.scale), useCad.getState().aim);
+  };
 
   // Parallel or Perpendicular to a picked edge (forum topic 358): the segment from the last point held to it.
   const refLock = useRefDirection((st) => st.lock);

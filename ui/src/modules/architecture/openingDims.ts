@@ -169,6 +169,21 @@ export function tempDims(r: OpeningRefs, side: Side, along: number, width: numbe
   return out;
 }
 
+/**
+ * Where an opening's centre goes for the step snap (GitHub issue #191, decision 1164): moved so that the temporary dimension
+ * the plan shows (the nearer of the two to a wall or the wall's end, measured as `modes` say: faces, core, axis…; from the
+ * opening's edge or centre) reads a whole number of `step`s. Null when no dimension is shown (the step then counts from the
+ * wall's start, as before).
+ */
+export function steppedAlong(r: OpeningRefs, side: Side, along: number, width: number, step: number, modes: DimModes = {}): number | null {
+  if (!(step > 0)) return null;
+  const k = faceScale(r, side) || 1;
+  const dims = tempDims(r, side, along, width, {}, modes).filter((d) => d.row === 0);
+  if (!dims.length) return null;
+  const d = dims.reduce((a, b) => (b.value < a.value ? b : a));
+  return alongFor(d, Math.round(d.value / step) * step, width, k);
+}
+
 /** How long a metre of the axis is on the face `side`: 1 on a straight wall, the face's radius over the axis's on an arc. */
 export const faceScale = (r: OpeningRefs, side: Side): number => r.scale?.[side] ?? 1;
 

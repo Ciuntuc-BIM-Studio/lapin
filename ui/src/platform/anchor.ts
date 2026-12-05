@@ -98,6 +98,36 @@ export function placeAlong(arc: Arc, raw: Vec2, step: number, aim?: { point: Vec
   return aim?.exact ? aim.point : snapAlong(arc, raw, step);
 }
 
+/**
+ * Where the step counts from along a host (GitHub issue #191, decision 1164): a module's rule giving the opening's centre (m along
+ * the host's axis) for one `width` wide whose centre the cursor puts at `centre`, moved so that its temporary dimension reads a
+ * whole number of `step`s; null: from the host's start, as before.
+ */
+export type StepAlong = (centre: number, width: number, step: number) => number | null;
+
+/** The rule in force for the host being placed on (set by the module that draws its temporary dimensions). */
+export const useStepAlong = create<{ hostId: string | null; rule: StepAlong | null }>(() => ({ hostId: null, rule: null }));
+
+/**
+ * `placeAlong` with the step counted where the temporary dimension measures from (issue #191): an object snap's own point when
+ * one holds (geometry wins within its reach); else, with a rule and what is placed (its width, its anchor's `shift`), the cursor
+ * moved along the host so the dimension reads whole steps; else the step from the host's start.
+ */
+export function placeAlongStepped(arc: Arc, raw: Vec2, step: number, aim: { point: Vec2; exact?: boolean } | null | undefined,
+  what: { width: number; shift?: number } | null, rule: StepAlong | null): Vec2 {
+  if (aim?.exact) return aim.point;
+  if (rule && what && step > 0) {
+    const centre = project(arc, raw) + (what.shift ?? 0);
+    const to = rule(centre, what.width, step);
+    if (to != null && Number.isFinite(to)) {
+      if (Math.abs(to - centre) < 1e-12) return raw;
+      const a = project(arc, raw), q = pointAt(arc, a), p = pointAt(arc, a + to - centre);
+      return { x: raw.x + p.x - q.x, y: raw.y + p.y - q.y };
+    }
+  }
+  return snapAlong(arc, raw, step);
+}
+
 /** A point moved `shift` m along the wall's axis from where it falls on it, its side of the wall kept: the opening's centre for a cursor that is at its anchor. */
 export function shiftedAlong(arc: Arc, at: Vec2, shift: number): Vec2 {
   if (!shift) return at;
