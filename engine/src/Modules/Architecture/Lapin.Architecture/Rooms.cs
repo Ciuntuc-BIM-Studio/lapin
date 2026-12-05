@@ -494,7 +494,7 @@ public static class Rooms
     /// </summary>
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
-        if (c.Kind != "plan") yield break;
+        if (c.Kind != "plan" || HiddenInAreaPlan(c.View)) yield break;
         var m = c.Model;
         var storeyId = c.View.Str("storeyId");
         var hiddenElements = (c.View.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
@@ -520,6 +520,9 @@ public static class Rooms
             else yield return Stamp(c, room, o, type, style, at);
         }
     }
+
+    /// <summary>Whether a plan is an area plan that leaves the rooms out (decision 1192): an area plan shows its areas, the rooms only when it says (<c>areaShowRooms</c>).</summary>
+    public static bool HiddenInAreaPlan(Entity view) => view.Str(AreaPlans.ViewKey) != null && !view.Bool("areaShowRooms");
 
     /// <summary>A room's fill and hatch, under the model's pens; null when it has neither.</summary>
     static ViewMark? Fill(ViewContext c, Outline o, ColorSchemes.Look look, IReadOnlyList<HatchPattern> patterns)
@@ -633,7 +636,7 @@ public static class Rooms
     public static List<(Vec2 Min, Vec2 Max)> StampBoxes(ViewContext c)
     {
         var o = new List<(Vec2, Vec2)>();
-        if (c.Kind != "plan") return o;
+        if (c.Kind != "plan" || HiddenInAreaPlan(c.View)) return o;
         var m = c.Model;
         var storeyId = c.View.Str("storeyId");
         var hidden = (c.View.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];

@@ -51,7 +51,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     /// <c>openingSymbols</c> turns them off.
     /// </summary>
     public IEnumerable<ViewMark> Marks(ViewContext c) =>
-        (c.Kind == "plan" ? FloorSlopes.Marks(c).Concat(OpeningMarkers.Marks(c)).Concat(Rooms.Marks(c)).Concat(Stairs.StairMarks.Marks(c)).Concat(Stairs.RampMarks.Marks(c)).Concat(Balconies.BalconyModule.Marks(c)).Concat(Roofs.RoofPlanMarks.Marks(c)).Concat(ColorSchemes.Legends(c)) : ElevationSymbols(c).Concat(ColorSchemes.Legends(c)))
+        (c.Kind == "plan" ? FloorSlopes.Marks(c).Concat(OpeningMarkers.Marks(c)).Concat(Rooms.Marks(c)).Concat(Stairs.StairMarks.Marks(c)).Concat(Stairs.RampMarks.Marks(c)).Concat(Balconies.BalconyModule.Marks(c)).Concat(Roofs.RoofPlanMarks.Marks(c)).Concat(ColorSchemes.Legends(c)).Concat(AreaPlans.Marks(c)).Concat(AreaPlans.Legends(c)) :ElevationSymbols(c).Concat(ColorSchemes.Legends(c)))
             .Concat(c.Kind == "3d" ? [] : Drainage.Marks(c));
 
     IEnumerable<ViewMark> ElevationSymbols(ViewContext c)
@@ -854,6 +854,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Geometry(Rooms.Class, Rooms.Geometry);
         r.Quantities(Rooms.Class, Rooms.Quantities);
         ColorSchemes.Register(r);
+        // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
+        AreaPlans.Register(r);
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });

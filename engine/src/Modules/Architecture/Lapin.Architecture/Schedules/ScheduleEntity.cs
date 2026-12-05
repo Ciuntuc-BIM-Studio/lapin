@@ -405,6 +405,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
             if (source is TypeAssemblies) attrs["drawings"] = new JsonArray((JsonNode)TypeBuildUps.Drawing);
             // A field schedule's own options (docs/plan-user-extensibility.md): its filter, grouping and columns.
             if (source is FieldSchedule) attrs[FieldScheduleOptions.Key] = FieldScheduleOptions.Check(a["fields"] as JsonObject).CheckSource(ctx.Services).ToJson();
+            // An area schedule's scheme (decision 1192): its areas only; none, every scheme's.
+            if (source is AreaSchedule && (string?)a["areaScheme"] is { Length: > 0 } scheme) attrs[AreaPlans.ViewKey] = AreaPlans.Find(ctx.Model, scheme)?.Id ?? throw new CommandException("There is no such area scheme.");
             var s = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(s);
             return new JsonObject { ["id"] = s.Id };
@@ -415,7 +417,7 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             var s = Require(ctx.Model, (string?)a["id"]);
             var attrs = s.CloneAttrs();
-            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions" })
+            foreach (var key in new[] { "rows", "sort", "drawings", "parts", "reviewed", "unused", "sortBy", "sortDesc", "groupBy", "classes", "partitions", AreaPlans.ViewKey })
             {
                 if (!a.ContainsKey(key)) continue;
                 if (a[key] is null) attrs.Remove(key); else attrs[key] = a[key]!.DeepClone();

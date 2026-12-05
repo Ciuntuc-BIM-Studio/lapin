@@ -292,6 +292,7 @@ public static partial class IfcExport
             ProvisionVoids();
             Assemblies();
             CurtainWallParts();
+            Areas();
             Network();
             carry?.Finish(buildingRef);
             Finish();
@@ -1466,6 +1467,46 @@ public static partial class IfcExport
             if (ParamsOf(e, Gid(e.Id, ParamsKey)) is { } set) Define(entity, set, Gid(e.Id, "params-rel"));
             NamedSets(e, entity, "Pset_SpaceCommon", new HashSet<string>());
             Quantities(e, entity, false);
+        }
+
+        /// <summary>
+        /// The areas of the area schemes (docs/plan-area-plans.md, decision 1192): each an IfcSpace aggregated into its storey as a
+        /// room is (GFA for a gross floor area scheme, else USERDEFINED; ObjectType its type), with its Qto_SpaceBaseQuantities and
+        /// Lapin's own property set; each scheme an IfcZone grouping its areas (IfcRelAssignsToGroup), its GlobalId derived from the
+        /// project and the scheme, so it stays the same from one export to the next.
+        /// </summary>
+        void Areas()
+        {
+            var zones = new Dictionary<string, (string Name, string? ObjectType, List<string> Members)>();
+            foreach (var a in s.Catalog.All<IIfcAreas>().SelectMany(x => x.Areas(m, s.Catalog)))
+            {
+                var e = a.Element;
+                if (a.Outline.Count < 3 || !InPhase(e) || o.Exclude?.Contains(e.Id) == true) continue;
+                var (spatial, relTo) = a.StoreyId != null && storeyRef.TryGetValue(a.StoreyId, out var sr) ? (sr, storeyPlace[a.StoreyId]) : (buildingRef, sitePlace);
+                var curve = f.Add("IFCPOLYLINE", L(Polygon2.EnsureCcw(a.Outline).Append(Polygon2.EnsureCcw(a.Outline)[0]).Select(P2)));
+                var profile = f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, curve);
+                var origin = f.Add("IFCAXIS2PLACEMENT3D", f.Add("IFCCARTESIANPOINT", "(0.,0.,0.)"), Null, Null);
+                var solid = f.Add("IFCEXTRUDEDAREASOLID", profile, origin, f.Add("IFCDIRECTION", "(0.,0.,1.)"), R(a.Height > 0 ? a.Height : 3));
+                var shape = f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { f.Add("IFCSHAPEREPRESENTATION", body, S("Body"), S("SweptSolid"), L(new[] { solid })) }));
+                var place = Place(relTo, 0);
+                var entity = f.Add("IFCSPACE", Gid(e.Id), Null, S(a.Number ?? e.Name), Null, S(a.ObjectType), place, shape, S(e.Name), E("ELEMENT"), E(a.Predefined), Null);
+                written[e.Id] = entity;
+                (spaces.TryGetValue(spatial, out var l) ? l : spaces[spatial] = []).Add(entity);
+                Elements++;
+                var common = new List<(string Name, string Value)> { ("IsExternal", Typed("IFCBOOLEAN", False)) };
+                if (a.Number != null) common.Insert(0, ("Reference", Typed("IFCIDENTIFIER", S(a.Number))));
+                Define(entity, f.Add("IFCPROPERTYSET", Gid(e.Id, "common"), Null, S("Pset_SpaceCommon"), Null, L(common.Select(c => Single(c.Name, c.Value)))), Gid(e.Id, "common-rel"));
+                if (a.Properties.Count > 0)
+                    Define(entity, f.Add("IFCPROPERTYSET", Gid(e.Id, "area"), Null, S(a.PropertySet), Null, L(a.Properties.Select(p => Single(p.Name, Typed("IFCLABEL", S(p.Value)))))), Gid(e.Id, "area-rel"));
+                Quantities(e, entity, false);
+                if (!zones.TryGetValue(a.ZoneKey, out var z)) zones[a.ZoneKey] = z = (a.ZoneName, a.ZoneObjectType, []);
+                z.Members.Add(entity);
+            }
+            foreach (var (key, z) in zones)
+            {
+                var zone = f.Add("IFCZONE", Gid(project.Id, "area-scheme:" + key), Null, S(z.Name), Null, S(z.ObjectType), Null);
+                f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-scheme-members:" + key), Null, Null, Null, L(z.Members), Null, zone);
+            }
         }
 
         /// <summary>A door or window stands on its wall's storey.</summary>
