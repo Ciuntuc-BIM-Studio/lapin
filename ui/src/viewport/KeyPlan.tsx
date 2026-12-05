@@ -10,7 +10,8 @@
  * section or elevation: where it is cut from and where it looks.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { Compass, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
 import { useUi } from '../app/store';
@@ -97,8 +98,8 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const b = bounds ?? [-5, -5, 5, 5];
   const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   const k = Math.min(W / Math.max(b[2] - b[0], 2), H / Math.max(b[3] - b[1], 2)) * 0.72;
-  const toMap = useCallback((p: { x: number; y: number }) => ({ x: (p.x - cx) * k + W / 2, y: H / 2 - (p.y - cy) * k }), [cx, cy, k]);
-  const toWorld = useCallback((x: number, y: number): Vec2 => ({ x: (x - W / 2) / k + cx, y: (H / 2 - y) / k + cy }), [cx, cy, k]);
+  const toMap = useLeanCallback((p: { x: number; y: number }) => ({ x: (p.x - cx) * k + W / 2, y: H / 2 - (p.y - cy) * k }), [cx, cy, k]);
+  const toWorld = useLeanCallback((x: number, y: number): Vec2 => ({ x: (x - W / 2) / k + cx, y: (H / 2 - y) / k + cy }), [cx, cy, k]);
   const path = useMemo(() => {
     let d = '';
     for (const pts of polys) {

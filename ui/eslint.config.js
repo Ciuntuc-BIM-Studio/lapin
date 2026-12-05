@@ -22,7 +22,8 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       // A leading underscore marks a value deliberately unused (omitted keys, ignored arguments).
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
-      'react-hooks/exhaustive-deps': 'warn',
+      // useLeanCallback (app/leanCallback.ts) takes its deps as useCallback does: checked the same way.
+      'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '(useLeanCallback)' }],
       // Module index files export the module definition next to its
       // components; that only costs fast-refresh granularity, so a warning.
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],

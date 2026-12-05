@@ -10,7 +10,8 @@ import { drillInside, pickByMods, pickClick, pickRegion, useDrill, wholeOf } fro
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor, type Mods } from '../app/navStyle';
 import { currentNavStyle } from '../app/navStyleStore';
 import { orthophotos } from './textures';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine, RotateCw } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { selectionItems } from '../shell/selectionMenu';
@@ -203,7 +204,7 @@ export function PlanView() {
   const viewKey = useRef<string | null>(recall<View>(key) ? key : null);
   useEffect(() => { if (viewKey.current === key) remember(key, view); }, [key, view]);
   /** A zoom the user can come back from (ZP). */
-  const go = useCallback((v: View) => { setView((old) => { pushHistory(key, old); return v; }); }, [key]);
+  const go = useLeanCallback((v: View) => { setView((old) => { pushHistory(key, old); return v; }); }, [key]);
 
   useEffect(() => {
     const el = svgRef.current;
@@ -230,18 +231,18 @@ export function PlanView() {
   const rot = oriented ? turnOf(orientation) : trueNorth ? trueNorthTurn(northAngle) : 0;
   /** The axes ortho, polar tracking and the grid follow in a turned plan with no UCS: the screen's. */
   const axes = useMemo(() => (oriented ? screenAxes(orientation) : null), [oriented, orientation]);
-  const toScreen = useCallback((p: Vec2) => {
+  const toScreen = useLeanCallback((p: Vec2) => {
     const d = turn({ x: p.x - view.cx, y: p.y - view.cy }, rot);
     return { x: d.x * view.scale + size.w / 2, y: size.h / 2 - d.y * view.scale };
   }, [view, size, rot]);
-  const toWorld = useCallback((x: number, y: number): Vec2 => {
+  const toWorld = useLeanCallback((x: number, y: number): Vec2 => {
     const d = turn({ x: (x - size.w / 2) / view.scale, y: (size.h / 2 - y) / view.scale }, -rot);
     return { x: d.x + view.cx, y: d.y + view.cy };
   }, [view, size, rot]);
   /** A screen move (pixels) as a move in the plan. */
   const screenDelta = (dx: number, dy: number, scale: number): Vec2 => turn({ x: dx / scale, y: -dy / scale }, -rot);
   /** Framing for points of the plan as the screen shows them (turned to true north or not). */
-  const frameOn = useCallback((pts: Vec2[], pad: number, min: number, max: number): View => {
+  const frameOn = useLeanCallback((pts: Vec2[], pad: number, min: number, max: number): View => {
     const q = pts.map((p) => turn(p, rot));
     const v = framing([Math.min(...q.map((p) => p.x)), Math.min(...q.map((p) => p.y)), Math.max(...q.map((p) => p.x)), Math.max(...q.map((p) => p.y))], size, pad, min, max);
     const c = turn({ x: v.cx, y: v.cy }, -rot);
@@ -288,7 +289,7 @@ export function PlanView() {
   const toolSnaps = useMemo(() => tool?.snapPoints?.(storey?.id ?? null) ?? [], [tool, storey?.id, nodes, relations]);
 
   /** What the elements and the drawing's annotations span; null when the plan is empty. */
-  const extent = useCallback((only?: Set<string>, clouds = true): Bounds | null => {
+  const extent = useLeanCallback((only?: Set<string>, clouds = true): Bounds | null => {
     const pts: Vec2[] = [];
     // A device's reach (a hydrant's 26 m) does not widen the frame.
     for (const r of items) if (!only || only.has(r.nodeId)) for (const it of r.plan) if (it.kind !== 'reach') for (let i = 0; i + 1 < it.points.length; i += 2) pts.push({ x: it.points[i], y: it.points[i + 1] });
@@ -297,13 +298,13 @@ export function PlanView() {
     if (!only && clouds) for (const p of drawing?.pens ?? []) for (const img of p.images ?? []) if (img.id.startsWith('pointcloud:')) for (let k = 0; k + 1 < img.corners.length; k += 2) pts.push({ x: img.corners[k], y: img.corners[k + 1] });
     return boundsOf(pts);
   }, [items, drawing]);
-  const fit = useCallback(() => {
+  const fit = useLeanCallback(() => {
     const b = extent();
     if (b) go(frameOn(corners(b), 0.8, 0.02, 400));
   }, [extent, frameOn, go]);
 
   /** Each element's, annotation's and point cloud slice's box, for the model's frame (decision 446). */
-  const boxes = useCallback((clouds = true): Bounds[] => {
+  const boxes = useLeanCallback((clouds = true): Bounds[] => {
     const out: Bounds[] = [];
     const add = (pts: ArrayLike<number>) => { const b = boundsOf(pairs(pts)); if (b) out.push(b); };
     for (const r of items) { const pts: number[] = []; for (const it of r.plan) if (it.kind !== 'reach') for (let i = 0; i < it.points.length; i++) pts.push(it.points[i]); if (pts.length >= 2) add(pts); }
@@ -314,7 +315,7 @@ export function PlanView() {
   const boxesRef = useRef(boxes);
   boxesRef.current = boxes;
   /** The model framed: its main body, what stands far from it left out and said so. */
-  const fitModel = useCallback(() => {
+  const fitModel = useLeanCallback(() => {
     const c = coreBounds(boxes(false)) ?? coreBounds(boxes());
     if (!c) return;
     go(frameOn(corners(c.bounds), 0.8, 0.02, 400));
@@ -330,7 +331,7 @@ export function PlanView() {
   const autoFit = useRef<{ key: string; view: View; drawn: boolean } | null>(null);
   const extentRef = useRef(extent);
   extentRef.current = extent;
-  const frameNow = useCallback((): View => {
+  const frameNow = useLeanCallback((): View => {
     // The model first; a point cloud's slice only on a plan with nothing else (an airborne scan is a whole district).
     const c = coreBounds(boxesRef.current(false)) ?? coreBounds(boxesRef.current());
     return c ? frameOn(corners(c.bounds), 0.8, 0.02, 400) : { cx: 4, cy: 2, scale: 60 };
@@ -402,7 +403,7 @@ export function PlanView() {
   useEffect(() => () => clearShown(paneKey), [paneKey]);
   // Tab over several elements lights the next one, and a click takes it (forum topic 105: pickCycle.ts).
   const cycleKey = useRef(`plan-cycle:${Math.random().toString(36).slice(2)}`).current;
-  const pick = useCallback((p: Vec2, types?: string[]): NodeDto | null => {
+  const pick = useLeanCallback((p: Vec2, types?: string[]): NodeDto | null => {
     {
       const id = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / view.scale);
       const hit = id ? markOwner(id, nodes) : null;
@@ -438,7 +439,7 @@ export function PlanView() {
   // The plan's scale: its view's (shown with modelling lines too, when no drawing is asked for), else its drawing's.
   const shownScale = Number((ownPlan ? nodes.get(ownPlan)?.props.scale : undefined) ?? drawing?.scale ?? 100);
   /** An element's modelling lines on this plan, as shapes (what MOVE and a dragged grip leave as the ghost and carry). */
-  const outlines = useCallback((id: string): Shape[] => {
+  const outlines = useLeanCallback((id: string): Shape[] => {
     const r = items.find((x) => x.nodeId === id);
     if (!r) return [];
     const o: Shape[] = [];
@@ -469,7 +470,7 @@ export function PlanView() {
   const refArming = useRefDirection((st) => st.arming);
   const cadCommand = useCad((st) => st.command);
   const refServed = takesRefDirection(tool?.gesture?.kind) || (!!cadCommand && REF_COMMANDS.includes(cadCommand));
-  const snapAt = useCallback((clientX: number, clientY: number, from?: Vec2, along?: OwnGuide): Aimed => {
+  const snapAt = useLeanCallback((clientX: number, clientY: number, from?: Vec2, along?: OwnGuide): Aimed => {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
     const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;
@@ -505,7 +506,7 @@ export function PlanView() {
    * The departing tangent direction at point `at` when it is the end of a shown line or arc element (forum topic 293): of all the
    * ends within reach, the nearest one's (an end snapped to exactly wins over one a little way off).
    */
-  const tangentAtEnd = useCallback((at: Vec2): Vec2 | null => {
+  const tangentAtEnd = useLeanCallback((at: Vec2): Vec2 | null => {
     const tol = Math.max(0.05, 12 / view.scale);
     let best: { d: number; dir: Vec2 } | null = null;
     const offer = (end: Vec2, dir: () => Vec2) => {
@@ -542,7 +543,7 @@ export function PlanView() {
   }, [snapItems, nodes, view.scale]);
 
   /** Pick the straight axis line of an element near `at` for 2-tangents+point mode (forum topic 293). */
-  const pickTangentLine = useCallback((at: Vec2): { a: Vec2; b: Vec2 } | null => {
+  const pickTangentLine = useLeanCallback((at: Vec2): { a: Vec2; b: Vec2 } | null => {
     const e = pick(at);
     if (e) {
       const c = arcOf(e.props);
@@ -575,7 +576,7 @@ export function PlanView() {
   const picked = useRef<NodeDto | undefined>(undefined);
   useEffect(() => { picked.current = undefined; }, [toolId]);
 
-  const complete = useCallback(async (points: Vec2[], entity?: NodeDto, face?: FaceHit, typed?: number, arcs?: number[], ellipses?: unknown[], fullCircle?: boolean) => {
+  const complete = useLeanCallback(async (points: Vec2[], entity?: NodeDto, face?: FaceHit, typed?: number, arcs?: number[], ellipses?: unknown[], fullCircle?: boolean) => {
     if (!tool) return;
     picked.current = undefined;
     const epoch = toolEpoch.current;
@@ -634,7 +635,7 @@ export function PlanView() {
 
   /** The grip editor's edge palette along a selected element's side (forum topic 375), for a click (the editor is made after `click`). */
   const edgeAlong = useRef<((p: Vec2) => boolean) | null>(null);
-  const click = useCallback((p0: Vec2, raw: Vec2, add: boolean, typed0?: number, leaf = false, mods?: Mods) => {
+  const click = useLeanCallback((p0: Vec2, raw: Vec2, add: boolean, typed0?: number, leaf = false, mods?: Mods) => {
     // A typed length, angle, width or height holds: the click gives the direction only, as the preview showed.
     const taken = liveTaken(p0);
     const p = taken?.point ?? p0;
@@ -1131,7 +1132,7 @@ export function PlanView() {
 
   // ─── Drawing ─────────────────────────────────────────────────────────────
 
-  const path = useCallback((flat: ArrayLike<number>, closed: boolean) => {
+  const path = useLeanCallback((flat: ArrayLike<number>, closed: boolean) => {
     const p = pairs(flat).map(toScreen);
     if (p.length === 0) return '';
     return `M${p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join('L')}${closed ? 'Z' : ''}`;

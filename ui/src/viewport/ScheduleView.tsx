@@ -7,7 +7,8 @@
  */
 
 import { promptText } from '../shell/prompts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { ArrowDown, ArrowUp, ChartColumn, ChevronDown, ChevronUp, FileDown, Maximize, Plus, Settings2 } from 'lucide-react';
 import { setScheduleEditor, useBars } from '../app/bars';
 import { renameRow, ScheduleSettings, type Settings } from './ScheduleSettings';
@@ -83,7 +84,7 @@ export function ScheduleView() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fit = useCallback(() => {
+  const fit = useLeanCallback(() => {
     if (!d || !size.w) return;
     const k = Math.min(size.w / (d.w + 20), size.h / (d.h + 20), 6);
     setZ({ k, ox: 10 * k, oy: 10 * k });
@@ -102,7 +103,7 @@ export function ScheduleView() {
   useZoomHost(active, host);
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
-  const toScreen = useCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);
+  const toScreen = useLeanCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);
 
   if (!node) return <div className="view-pane"><p className="muted">No schedule.</p></div>;
   // Saved where the user says on the desktop, downloaded in a browser (report #66).

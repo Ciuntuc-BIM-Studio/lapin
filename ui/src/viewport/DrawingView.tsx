@@ -9,7 +9,8 @@
  * A tool with a gesture (a bar, a stirrup distribution, a section across an element) draws here as in a plan.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { FileText, Maximize } from 'lucide-react';
 import { select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
@@ -109,7 +110,7 @@ export function DrawingView() {
   const key = id ?? 'drawing:none';
   const [view, setView] = useState<View | null>(() => recall<View>(key) ?? null);
   useEffect(() => { if (view) remember(key, view); }, [key, view]);
-  const go = useCallback((v: View) => { setView((old) => { if (old) pushHistory(key, old); return v; }); }, [key]);
+  const go = useLeanCallback((v: View) => { setView((old) => { if (old) pushHistory(key, old); return v; }); }, [key]);
   const [hover, setHover] = useState<Aimed | null>(null);
   /** What a click would select under the cursor now (lit; null while a tool or a step takes the point). */
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -140,7 +141,7 @@ export function DrawingView() {
 
   const maxScale = maxScaleOf(id, node?.props.kind);
   const clampScale = (s: number) => Math.min(maxScale, Math.max(2, s));
-  const fit = useCallback(() => {
+  const fit = useLeanCallback(() => {
     const b = drawing?.bounds;
     if (!b || !size.w) return;
     go(framing(b, size, 0.85, 2, maxScale));
@@ -168,15 +169,15 @@ export function DrawingView() {
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
   const wheelMode = useRef(wheelGesture());
-  const toScreen = useCallback((p: Vec2) => ({ x: (p.x - v.cx) * v.scale + size.w / 2, y: size.h / 2 - (p.y - v.cy) * v.scale }), [v.cx, v.cy, v.scale, size]);
-  const toWorld = useCallback((x: number, y: number): Vec2 => ({ x: (x - size.w / 2) / v.scale + v.cx, y: (size.h / 2 - y) / v.scale + v.cy }), [v.cx, v.cy, v.scale, size]);
+  const toScreen = useLeanCallback((p: Vec2) => ({ x: (p.x - v.cx) * v.scale + size.w / 2, y: size.h / 2 - (p.y - v.cy) * v.scale }), [v.cx, v.cy, v.scale, size]);
+  const toWorld = useLeanCallback((x: number, y: number): Vec2 => ({ x: (x - size.w / 2) / v.scale + v.cx, y: (size.h / 2 - y) / v.scale + v.cy }), [v.cx, v.cy, v.scale, size]);
 
   /** The annotation, drafted shape or element under a point: by a line, else inside its cut (decision 223). */
   // Tab over several elements lights the next one, and a click takes it (forum topic 105: pickCycle.ts).
   const cycleKey = useRef(`drawing-cycle:${Math.random().toString(36).slice(2)}`).current;
   const rawHover = useRef<Vec2 | null>(null);
   const cycleSource = useRef<CycleSource | null>(null);
-  const pickAny = useCallback((p: Vec2): string | null => {
+  const pickAny = useLeanCallback((p: Vec2): string | null => {
     const lit = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / v.scale);
     return lit && markOwner(lit, nodes) ? lit : pickDrawing(p, 6 / v.scale, drawing?.marks, nodes);
   }, [drawing, nodes, v.scale, cycleKey]);
@@ -195,7 +196,7 @@ export function DrawingView() {
   const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: (takes) => markIds(takes, nodes, drawing?.marks) });
 
   /** The inset view the points all fall in, with its mapping into its source (host → source: centre + (p − at) / factor); null when none. */
-  const insetUnder = useCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
+  const insetUnder = useLeanCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
 
   /** The element a pick-then-point gesture took with its first click. */
   const picked = useRef<NodeDto | undefined>(undefined);
@@ -204,7 +205,7 @@ export function DrawingView() {
   const chainRun = useRef<ChainRun | null>(null);
   useEffect(() => { if (!pts.length) chainRun.current = null; }, [pts.length, toolId]);
 
-  const complete = useCallback(async (points: Vec2[], entity?: NodeDto, typed?: number) => {
+  const complete = useLeanCallback(async (points: Vec2[], entity?: NodeDto, typed?: number) => {
     if (!tool) return;
     picked.current = undefined;
     // Drawn on an inset view: it goes on the source view, in its own coordinates, and shows here through the inset.
@@ -223,7 +224,7 @@ export function DrawingView() {
   };
 
   /** The element under the cursor that a tool may work on (picked by what it drew), or null. */
-  const pickFor = useCallback((raw: Vec2, types: string[]): NodeDto | null => {
+  const pickFor = useLeanCallback((raw: Vec2, types: string[]): NodeDto | null => {
     const hit = pickDrawing(raw, 6 / v.scale, drawing?.marks, nodes, (n) => types.includes('*') || types.includes(n.type));
     const owner = hit?.includes('#') ? hit.slice(0, hit.indexOf('#')) : hit;
     const n = owner ? nodes.get(owner) : undefined;
@@ -231,7 +232,7 @@ export function DrawingView() {
   }, [drawing, nodes, v.scale]);
 
   /** A click for the tool's gesture: the points it takes, or the element under the cursor; `typed`: the length typed in the live input, when the point came from it. */
-  const gestureClick = useCallback((p: Vec2, raw: Vec2, typed?: number) => {
+  const gestureClick = useLeanCallback((p: Vec2, raw: Vec2, typed?: number) => {
     const g = tool?.gesture;
     if (!g) return false;
     acquire(p);
@@ -340,7 +341,7 @@ export function DrawingView() {
    * The selection dragged by its body (decision 453): moved as MOVE moves it, one undo step, the model's elements along
    * the view in plan and up by their offset from the level, drafted shapes in the view; Ctrl/⌘ or Alt leaves a copy.
    */
-  const carryTo = useCallback((ids: string[], base: Vec2, to: Vec2, copy: boolean) => {
+  const carryTo = useLeanCallback((ids: string[], base: Vec2, to: Vec2, copy: boolean) => {
     const by = carryBy(base, to);
     carryEnd();
     clearLiveRise();
@@ -356,7 +357,7 @@ export function DrawingView() {
     void execute('element.transform', { ids, op: copy ? 'copy' : 'move', by, ...frameArg(base) });
   }, [drawing]);
   /** While dragged: what the move raises the model's elements by so far, for their offset in Properties. */
-  const showRise = useCallback((ids: string[], base: Vec2, to: Vec2) => {
+  const showRise = useLeanCallback((ids: string[], base: Vec2, to: Vec2) => {
     const f = viewFrameAt(drawing, base);
     const by = carryBy(base, to);
     const dz = f && by ? inModel(f, by[0], by[1])[2] : 0;

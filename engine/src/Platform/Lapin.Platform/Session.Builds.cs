@@ -45,6 +45,9 @@ public sealed partial class Session
     public long BuildsMade => Interlocked.Read(ref _buildsMade);
     long _buildsMade;
 
+    /// <summary>How many elements' builds the session holds now (a test counts them to see a long session leave none behind).</summary>
+    public int BuiltCount => _built.Count;
+
     /// <summary>How many builds have let their geometry go now.</summary>
     public int ReleasedBuilds => _releasedCount;
 

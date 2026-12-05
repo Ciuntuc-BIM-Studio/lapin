@@ -17,7 +17,8 @@
  * decision 453).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import type { NodeDto } from '../engine/protocol';
@@ -226,11 +227,11 @@ export function useGripEditor(o: GripEditorOptions) {
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true); };
   }, [hover]);
 
-  const local = useCallback((e: { clientX: number; clientY: number }) => {
+  const local = useLeanCallback((e: { clientX: number; clientY: number }) => {
     const r = o.svg.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }, [o.svg]);
-  const hit = useCallback((e: { clientX: number; clientY: number }) => {
+  const hit = useLeanCallback((e: { clientX: number; clientY: number }) => {
     const p = local(e);
     return nearestGroup(groups, (g) => {
       const q = screenOf(g);

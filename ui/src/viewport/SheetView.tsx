@@ -17,7 +17,8 @@
  * where the Draft and Annotate tools work in paper millimetres (decision 620).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLeanCallback } from '../app/leanCallback';
 import { AlignHorizontalJustifyStart, FileDown, Maximize, MessageSquare, PenLine, Pin, PinOff, Printer } from 'lucide-react';
 import { notify, select, useUi } from '../app/store';
 import { usePaneActive, usePaneField } from '../app/pane';
@@ -79,7 +80,7 @@ export function SheetView() {
   const key = id ?? 'sheet:none';
   const [z, setZ] = useState<Zoom | null>(() => recall<Zoom>(key) ?? null);
   useEffect(() => { if (z) remember(key, z); }, [key, z]);
-  const go = useCallback((v: Zoom) => { setZ((old) => { if (old) pushHistory(key, old); return v; }); }, [key]);
+  const go = useLeanCallback((v: Zoom) => { setZ((old) => { if (old) pushHistory(key, old); return v; }); }, [key]);
   const drag = useRef<Drag | null>(null);
   const [moved, setMoved] = useState<{ id: string; dx: number; dy: number; guides: number[][] } | null>(null);
   const [widened, setWidened] = useState<{ id: string; w: number } | null>(null);
@@ -128,15 +129,15 @@ export function SheetView() {
     return () => ro.disconnect();
   }, []);
   /** A box of paper (mm) framed in the pane. */
-  const frame = useCallback((x0: number, y0: number, x1: number, y1: number, pad = 20) => {
+  const frame = useLeanCallback((x0: number, y0: number, x1: number, y1: number, pad = 20) => {
     if (!size.w) return;
     const k = Math.min(size.w / (x1 - x0 + pad), size.h / (y1 - y0 + pad));
     go({ k, ox: size.w / 2 - ((x0 + x1) / 2) * k, oy: size.h / 2 - ((y0 + y1) / 2) * k });
   }, [size, go]);
-  const fit = useCallback(() => { if (d) frame(0, 0, d.w, d.h); }, [d, frame]);
+  const fit = useLeanCallback(() => { if (d) frame(0, 0, d.w, d.h); }, [d, frame]);
   useEffect(() => { if (!z && d) fit(); }, [d, z, fit]);
 
-  const moveTo = useCallback((vp: Vp, dx: number, dy: number) => {
+  const moveTo = useLeanCallback((vp: Vp, dx: number, dy: number) => {
     if (!sheet) return;
     void execute('sheet.updateViewport', { id: sheet.id, viewportId: vp.id, x: (vp.x0 + vp.x1) / 2 + dx, y: (vp.y0 + vp.y1) / 2 + dy }).then(() => notify(null));
   }, [sheet]);
@@ -225,7 +226,7 @@ export function SheetView() {
   useZoomHost(paneActive, host);
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
-  const toScreen = useCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);
+  const toScreen = useLeanCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);
   const paperAt = (e: { clientX: number; clientY: number }) => {
     const r = ref.current!.getBoundingClientRect();
     return { x: (e.clientX - r.left - v.ox) / v.k, y: (e.clientY - r.top - v.oy) / v.k };

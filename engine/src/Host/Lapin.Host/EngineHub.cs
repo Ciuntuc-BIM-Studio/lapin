@@ -367,6 +367,25 @@ public sealed class EngineHub
         catch (Exception ex) when (ex is WebSocketException or ObjectDisposedException or InvalidOperationException or OperationCanceledException) { }
     }
 
+    static readonly bool TimingsOn = Environment.GetEnvironmentVariable("LAPIN_CALL_TIMES") == "1";
+
+    /// <summary>LAPIN_CALL_TIMES=1: each call's time in the engine (inside the queue), on stderr, for scripts/perf-long-session.mjs.</summary>
+    static void Timing(string text, double ms)
+    {
+        string key = "?";
+        try
+        {
+            if (System.Text.Json.Nodes.JsonNode.Parse(text) is System.Text.Json.Nodes.JsonObject o)
+            {
+                var m = (string?)o["method"] ?? "?";
+                var p = o["params"] as System.Text.Json.Nodes.JsonObject;
+                key = m == "doc.query" ? $"q:{(string?)p?["name"]}" : m == "doc.execute" ? $"x:{(string?)p?["command"]}" : m;
+            }
+        }
+        catch (System.Text.Json.JsonException) { }
+        Console.Error.WriteLine($"[timing] {key} {ms:0.0}");
+    }
+
     /// <summary>A diff to every client, queued for each (<see cref="Client.Post"/>): no client's pace holds up the next call.</summary>
     void Broadcast(Diff diff)
     {
@@ -406,7 +425,9 @@ public sealed class EngineHub
             _dispatcher.Progress = client is SocketClient asking ? o => asking.Post(new JsonObject { ["event"] = "progress", ["data"] = o }.ToJsonString()) : null;
             // Awaited inside the gate: a remote call (a push, a pull) holds the queue while it waits for the server, so nothing
             // changes the session under it; every other call ends at once.
+            var clock = TimingsOn ? System.Diagnostics.Stopwatch.StartNew() : null;
             var (reply, diff) = await _dispatcher.HandleAsync(text, caller);
+            if (clock != null) Timing(text, clock.Elapsed.TotalMilliseconds);
             _dispatcher.Progress = null;
             // A big snapshot's first parts, to the one who asked, before the reply that carries its last.
             foreach (var frame in _dispatcher.TakeCallerFrames()) client?.Post(frame);

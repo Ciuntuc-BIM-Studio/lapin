@@ -5,7 +5,8 @@
  * them is in canvas.tsx.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useLeanCallback } from '../../app/leanCallback';
 import type { Vec2 } from '../../platform/module';
 import type { DrawingDto } from '../drawing';
 import { SnapIndex, findSnap, isLineSnap, modesFor, snapsOn, type SnapMode } from './snaps';
@@ -349,7 +350,7 @@ export function useCadCanvas(o: {
   useEffect(() => { acquired.current = []; extended.current = []; }, [command]);
 
   /** Where a raw cursor point lands: a snap, a guide, the ortho line, the grid. */
-  const aim = useCallback((raw: Vec2, from?: Vec2 | null, o2: { grid?: number; orthoHeld?: boolean; along?: OwnGuide } = {}): Aimed => {
+  const aim = useLeanCallback((raw: Vec2, from?: Vec2 | null, o2: { grid?: number; orthoHeld?: boolean; along?: OwnGuide } = {}): Aimed => {
     const cad = useCad.getState();
     const tol = 10 / scaleRef.current;
     const base = from ?? cad.step?.base ?? null;
@@ -380,7 +381,7 @@ export function useCadCanvas(o: {
   }, [shapes, index, owners, drafts, related]);
 
   /** A point the gesture placed: acquired for the guides. */
-  const acquire = useCallback((p: Vec2) => {
+  const acquire = useLeanCallback((p: Vec2) => {
     if (!acquired.current.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 1e-9)) acquired.current = [...acquired.current, p].slice(-7);
   }, []);
 
