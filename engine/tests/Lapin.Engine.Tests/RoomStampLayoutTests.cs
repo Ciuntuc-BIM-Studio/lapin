@@ -161,4 +161,34 @@ public sealed class RoomStampLayoutTests
         Tag(f, new JsonObject { ["lineLayers"] = false, ["lines"] = null });
         Assert.All(Texts(f, plan), t => Assert.Null(t.Layer));
     }
+
+    /// <summary>
+    /// Forum topic 378 (decision 1160): rooms renamed in Properties (the browser's rename is the same command) or in the room
+    /// schedule, their numbers changed: the plan's stamps, the sheet's copy of the plan and its PDF say the new name and number at
+    /// once. A stamp line that reads another field (the building's name, "Its building" in Room tag) still reads that field.
+    /// </summary>
+    [Fact]
+    public void A_renamed_room_is_stamped_with_its_new_name_on_the_plan_and_on_the_sheet()
+    {
+        var (f, room, plan) = One(50);
+        var sheet = (string)f.Run("sheet.create", new JsonObject { ["name"] = "Plans", ["number"] = "A-101", ["paper"] = "A3" })!["id"]!;
+        f.Run("sheet.addViewport", new JsonObject { ["id"] = sheet, ["viewId"] = plan, ["x"] = 200, ["y"] = 150 });
+        List<string> OnSheet() => [.. Sheets.Place(new Q(f), f.Model.Get(sheet)!).Single().Drawing.Pens.SelectMany(p => p.Texts).Select(t => t.Text)];
+        Assert.Equal(["Bath", "101", "4.36 m²"], Lines(f, plan));
+        // Properties (and the browser): element.rename.
+        f.Run("element.rename", new JsonObject { ["id"] = room, ["name"] = "Bedroom 2" });
+        Assert.Equal(["Bedroom 2", "101", "4.36 m²"], Lines(f, plan));
+        Assert.Equal(["Bedroom 2", "101", "4.36 m²"], OnSheet());
+        // Properties' Number: element.update.
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(room), ["attrs"] = new JsonObject { ["number"] = "103" } });
+        Assert.Equal(["Bedroom 2", "103", "4.36 m²"], Lines(f, plan));
+        // The room schedule.
+        var s = (string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "rooms" })!["id"]!;
+        f.Run("architecture.scheduleCell", new JsonObject { ["id"] = s, ["entry"] = $"r:{room}#1", ["row"] = "c:Name", ["text"] = "Guest room" });
+        Assert.Equal(["Guest room", "103", "4.36 m²"], Lines(f, plan));
+        Assert.Equal(["Guest room", "103", "4.36 m²"], OnSheet());
+        // A line set to the building's name reads the building's, whatever the room is called.
+        Tag(f, new JsonObject { ["template"] = "{building.name}|{number}|{area}" });
+        Assert.Equal(["Building", "103", "4.36 m²"], Lines(f, plan));
+    }
 }
