@@ -102,6 +102,32 @@ The colours are drawn under the walls, the furniture and the door swings, so the
 
 **Annotate → Colour legend**: click where the legend goes on the plan. It lists the colours the plan's rooms use, with their names, and follows any change to the scheme. Move it with **Move**.
 
+## Area plans
+
+Building permits are often checked against areas that are not the rooms' net areas: a gross floor area to the outside face of the walls, a floor area ratio (FAR) area with stairs and shafts left out. **Area plans** keep these as areas of their own, in **area schemes** that are independent of each other and of the rooms.
+
+- **Architecture → Area schemes** lists the schemes. A new project has two: **Gross floor area** (types Gross, Shared, Open) and **FAR area** (Counted, Exempt: stair, Exempt: lift shaft, Exempt: service shaft, Exempt: plant room, Exempt: shelter, Void). **New** and **Duplicate** make more (Rentable, for example).
+- Each scheme has its **types**. A type **counts as** Counted, Exempt or Excluded, and has its own colour and hatch. Rename a type and its areas follow.
+- **New area plan** makes a plan of the current level that shows that scheme's areas (a plan per scheme and level). Rooms are not drawn in it. Any plan can become an area plan in its properties (**Area plan of**).
+
+In an area plan:
+
+- **Architecture → Area** (<kbd>AA</kbd>): click inside the building. The area's outline is found from the outer walls round the click, along the face chosen in the tool's bar: **Outside face**, **Centreline** or **Inside face**. The partitions inside do not split it. The area stays on the walls: move a wall and the area follows. If the walls are taken away, it keeps its last outline and its tag turns red.
+- **Area by outline** draws an area corner by corner (a balcony, a void, an exempt shaft).
+- Areas of different schemes may overlap; each plan shows only its own scheme. An area's type is chosen in its properties.
+- Each area is filled in its type's colour and tagged with its name and area. The tag is the scheme's (**Tag** in Area schemes), with fields such as `{name}`, `{number}`, `{areaType}`, `{area}`, `{perimeter}` and formulas `{= …}`.
+- **Area legend**: click where it goes. It lists the types used on the plan with their totals, then the counted, exempt and excluded totals (the exempt one as a share of the counted) and the scheme's checks, met (✓) or not (✗).
+
+**Checks** are formulas of `counted`, `exempt`, `excluded` and `total` that must hold. The FAR area scheme starts with *Exempt areas up to 30 % of the counted area*: `exempt <= 0.3 * counted`. Edit them in Area schemes.
+
+**Area schedule** (in Area schemes, or the project browser's new schedule list) lists a scheme's areas by level and type, with each level's total, the totals per type and per category, the exempt share and the checks. Names, numbers and types typed in it go into the areas. Areas are rounded as the project rounds room areas.
+
+In an IFC export each area is an IfcSpace (GFA for a scheme marked **Gross floor area in IFC**, otherwise user-defined), with its quantities and the set Lapin_Area (scheme, type, category). Each scheme is an IfcZone grouping its areas.
+
+![A FAR area plan: the counted area, an exempt stair, the legend with its check](shots/area-plan.webp)
+
+![The Area schemes dialog](shots/area-schemes.webp)
+
 ## Room dimensions
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.

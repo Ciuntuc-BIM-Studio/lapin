@@ -6649,6 +6649,30 @@ export const scenes = [
     },
   },
   {
+    // Area plans (forum topic 385, decision 1192): a gross area to the walls' outside face, a FAR area with an exempt stair, the legend and its check.
+    id: 'area-plans',
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const gross = await t.cmd('architecture.addArea', { storeyId: storey, scheme: 'gross', x: 3, y: 4, face: 'outside' });
+      t.expect(!!gross?.id, 'a gross area is found from the walls');
+      await t.cmd('architecture.addArea', { storeyId: storey, scheme: 'far', x: 3, y: 4, face: 'inside' });
+      await t.cmd('architecture.addArea', { storeyId: storey, scheme: 'far', areaType: 'Exempt: stair', points: [[0.5, 0.5], [2.5, 0.5], [2.5, 3], [0.5, 3]] });
+      const plan = await t.cmd('architecture.createAreaPlan', { schemeId: 'far', storeyId: storey });
+      t.expect(!!plan?.id, 'the FAR area plan is made');
+      await t.cmd('architecture.addAreaLegend', { viewId: plan.id, x: 0, y: -1.5 });
+      await t.ui({ planViewId: plan.id, keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.shot('area-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.tool('architecture.areaSchemes');
+      t.expect(await t.page.locator('[aria-label="Area schemes"]').count() > 0, 'the Area schemes dialog opens');
+      await t.wait(500);
+      await t.shot('area-schemes', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null, keyPlan: true });
+    },
+  },
+  {
     id: 'mep',
     async run(t) {
       await t.fresh();

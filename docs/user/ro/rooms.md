@@ -102,6 +102,32 @@ Culorile se desenează sub pereți, sub mobilier și sub deschiderile ușilor, a
 
 **Adnotări → Legenda culorilor**: dă clic pe plan unde vrei legenda. Ea listează culorile pe care le folosesc încăperile planului, cu numele lor, și urmează orice schimbare a schemei. O muți cu **Mută**.
 
+## Planuri de arii
+
+Autorizațiile de construire se verifică adesea pe arii care nu sunt ariile utile ale încăperilor: aria construită până la fața exterioară a pereților, aria pentru CUT/POT din care se scad scările și ghenele. **Planurile de arii** le țin ca arii proprii, în **scheme de arii** independente una de alta și de încăperi.
+
+- **Arhitectură → Scheme de arii** arată schemele. Un proiect nou are două: **Gross floor area** (tipurile Gross, Shared, Open) și **FAR area** (Counted, Exempt: stair, Exempt: lift shaft, Exempt: service shaft, Exempt: plant room, Exempt: shelter, Void). **Nou** și **Duplică** fac altele (de exemplu aria utilă închiriabilă). Numele schemelor și ale tipurilor sunt ale tale: le poți scrie în română.
+- Fiecare schemă are **tipurile** ei. Un tip **se socotește ca** Socotite, Scutite sau Excluse și are culoarea și hașura lui. Redenumești un tip și ariile lui îl urmează.
+- **Plan de arii nou** face un plan al nivelului curent care arată ariile acelei scheme (un plan pe schemă și pe nivel). Încăperile nu se desenează în el. Orice plan poate deveni plan de arii din proprietățile lui (**Plan de arii pentru**).
+
+Într-un plan de arii:
+
+- **Arhitectură → Arie** (<kbd>AA</kbd>): un clic în interiorul clădirii. Conturul ariei se găsește din pereții exteriori din jurul clicului, pe fața aleasă în bara uneltei: **Fața exterioară**, **Axă** sau **Fața interioară**. Pereții despărțitori din interior nu o împart. Aria rămâne pe pereți: muți un perete și aria îl urmează. Dacă pereții dispar, își păstrează ultimul contur și eticheta se face roșie.
+- **Arie după contur** desenează o arie colț cu colț (un balcon, un gol, o ghenă scutită).
+- Ariile din scheme diferite se pot suprapune; fiecare plan arată doar schema lui. Tipul unei arii se alege în proprietățile ei.
+- Fiecare arie se umple cu culoarea tipului ei și primește o etichetă cu numele și aria. Eticheta e a schemei (**Etichetă** în Scheme de arii), cu câmpuri ca `{name}`, `{number}`, `{areaType}`, `{area}`, `{perimeter}` și formule `{= …}`.
+- **Legenda ariilor**: un clic unde stă. Arată tipurile folosite pe plan cu totalurile lor, apoi totalurile socotit, scutit și exclus (scutitul și ca procent din socotit) și verificările schemei, îndeplinite (✓) sau nu (✗).
+
+**Verificările** sunt formule cu `counted`, `exempt`, `excluded` și `total` care trebuie să fie adevărate. Schema FAR area pornește cu *Exempt areas up to 30 % of the counted area*: `exempt <= 0.3 * counted`. Le schimbi în Scheme de arii.
+
+**Extrasul ariilor** (din Scheme de arii, sau din lista de extrase noi a navigatorului proiectului) arată ariile unei scheme pe niveluri și tipuri, cu totalul fiecărui nivel, totalurile pe tip și pe categorie, procentul scutit și verificările. Numele, numerele și tipurile scrise în el ajung în arii. Ariile se rotunjesc cum rotunjește proiectul ariile încăperilor.
+
+În exportul IFC fiecare arie e un IfcSpace (GFA pentru o schemă marcată **Arie construită în IFC**, altfel definit de utilizator), cu cantitățile ei și setul Lapin_Area (schema, tipul, categoria). Fiecare schemă e un IfcZone care îi grupează ariile.
+
+![Un plan de arii FAR: aria socotită, o scară scutită, legenda cu verificarea ei](shots/area-plan.webp)
+
+![Fereastra Scheme de arii](shots/area-schemes.webp)
+
 ## Cotele încăperilor
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) cotează dintr-o dată interiorul încăperilor de pe un plan. Fiecare latură a unei încăperi primește un lanț de cote aliniat, chiar în interiorul ei. Lanțul are câte un punct la fiecare colț al laturii și la golurile fiecărei uși și ferestre din ea.
