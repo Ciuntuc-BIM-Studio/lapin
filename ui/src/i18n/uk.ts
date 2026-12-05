@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Подвійне клацання по елементу відкриває режим його редагування",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Увімкнено типово. Перекриття, стеля, проріз, намальоване приміщення, майданчик або тверде покриття відкриває свій контур як ескіз; дах або балкон — свій конфігуратор; сходи — свій ескіз або тип; вітраж — свої панелі; двері або вікно — свій тип; рельєф — свої точки; текст — свої слова; тіло або деталь Studio — свій режим редагування. Подвійне клацання по порожньому місцю або поза режимом редагування виходить з нього, як Esc. Вимкнено: відкриваються лише група, марка виду, розмір і, у 3D, тіло Studio, як раніше.",
+  "What it says": "Що написано",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Масштаб (1:50 або 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "Масштаб від 1:1 до 1:10000 (1/4\" = 1'-0\" — це 1:48).",

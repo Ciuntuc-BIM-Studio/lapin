@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
 import { setSunlight, useSunlight } from '../platform/sunlight';
-import { doubleClickHandlers, pickable, pickHandlers } from '../platform/scope';
+import { pickable, pickHandlers } from '../platform/scope';
+import { doubleClickEdit } from './doubleClickEdit';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -92,7 +93,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { InstanceLayer } from './instancing';
-import { openGroupOf, shownSelection, useExpansion } from '../platform/groups';
+import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
 import { preselectionColour, selectionColour, useHighlight } from '../app/highlight';
 import { pickByMods, pickRegion } from '../platform/assemblies';
@@ -1847,7 +1848,7 @@ export function Viewport3D() {
       const hit = pickAt();
       const id = hit?.object.userData.refPlane ? nodeOfHit(hit) : undefined;
       if (id) useUi.setState({ view: 'drawing', drawingViewId: id, selection: id, selected: [id] });
-      else if (!openGroupOf(nodeOfHit(hit))) for (const h of doubleClickHandlers) if (h(nodeOfHit(hit) ?? null)) break;
+      else doubleClickEdit(nodeOfHit(hit) ?? null, '3d');
     };
     renderer.domElement.addEventListener('dblclick', onDouble);
 

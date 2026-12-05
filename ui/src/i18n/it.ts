@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Un doppio clic su un elemento apre la sua modalità di modifica",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Attivo per impostazione predefinita. Un solaio, un controsoffitto, un’apertura, un locale disegnato, una piattaforma o una pavimentazione apre il suo contorno come schizzo; una copertura o un balcone il suo configuratore; una scala il suo schizzo o il suo tipo; una facciata continua i suoi pannelli; una porta o una finestra il suo tipo; un terreno i suoi punti; un testo le sue parole; un solido o una parte Studio la sua modalità di modifica. Un doppio clic nel vuoto, o fuori dalla modalità di modifica, la lascia, come Esc. Disattivo: solo un gruppo, il simbolo di una vista, una quota e, in 3D, un solido Studio si aprono, come prima.",
+  "What it says": "Cosa dice",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Scala (1:50, o 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "Una scala va da 1:1 a 1:10000 (1/4\" = 1'-0\" è 1:48).",

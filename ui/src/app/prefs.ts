@@ -70,6 +70,8 @@ export interface Prefs {
   openingAlong: { from: 'start' | 'face' | 'core'; point: 'start' | 'centre' | 'end' };
   /** A click outside the input box takes what is typed in it, as Enter does (forum 155); off: it stays pending, as before. Esc and a right click throw it away. */
   clickOutAccepts: boolean;
+  /** A double click on an element opens its edit mode (forum topic 383, decision 1167): a floor's sketch, a roof's configurator…; off: only a group, a view and a dimension open as before. */
+  doubleClickEdits: boolean;
   /**
    * Where temporary dimensions in plan measure from and to (decision 733, the old Lapin's "Wall dimension snap"): core faces,
    * faces (finish), axis / centre, the centre of the core (decision 738), or the reference line (a wall's kept line, else its
@@ -149,6 +151,7 @@ export const DEFAULT_PREFS: Prefs = {
   developerExtras: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
+  doubleClickEdits: true,
   tempDimRef: 'core',
   tempDimOpeningRef: 'openings',
   nudgeStep: 0,
@@ -208,6 +211,7 @@ export function readPrefs(stored: unknown): Prefs {
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
     clickOutAccepts: o.clickOutAccepts === true,
+    doubleClickEdits: o.doubleClickEdits !== false,
     tempDimRef: pick(o.tempDimRef, DIM_REFS, d.tempDimRef),
     tempDimOpeningRef: pick(o.tempDimOpeningRef, OPENING_DIM_REFS, d.tempDimOpeningRef),
     nudgeStep: typeof o.nudgeStep === 'number' && Number.isFinite(o.nudgeStep) && o.nudgeStep > 0 ? Math.min(1, Math.max(0.001, o.nudgeStep)) : 0,

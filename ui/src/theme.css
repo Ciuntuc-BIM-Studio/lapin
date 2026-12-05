@@ -1813,6 +1813,12 @@ button.mode-chip:hover { color: var(--accent); }
 .face-sketch .face-sketch-cursor { fill: var(--accent, #b5532d); }
 .face-sketch .face-sketch-snap { fill: none; stroke: #2f9e6a; stroke-width: 2; }
 .face-sketch .measure-leg { font-size: 11px; fill: var(--accent); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+/* Measure's corners' angles and a closed loop held until the next click or Esc (decision 1166). */
+.measure-marks text { font-size: 11px; fill: var(--accent); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.measure-marks .measure-angle { font-style: italic; opacity: 0.9; }
+.measure-marks .measure-area { font-size: 13px; font-weight: 600; }
+.measure-marks .measure-perimeter { font-size: 11px; font-weight: 400; }
+.measure-marks .measure-loop, .plan-preview .measure-marks .measure-loop { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: none; }
 .face-sketch-snap-name { position: absolute; z-index: 7; pointer-events: none; font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--hud); color: var(--text); border: 1px solid #2f9e6a; white-space: nowrap; }
 /* The 3D sketch (decision 374): open lines, the inference guides in the axes' colours, the endpoint marks. */
 .face-sketch .face-sketch-line { fill: none; stroke: #2f9e6a; stroke-width: 2; }

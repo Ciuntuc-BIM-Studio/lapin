@@ -8,13 +8,17 @@
  *
  * Forum topic 360 (decision 1084): in a plan as in 3D each placed leg's length is written at its middle and the running total
  * beside the cursor; the chain's start is a snap, and a click back on it closes the chain, which then says its area too.
+ *
+ * Forum topic 360, post 3 (decision 1166): the angle at every corner where two legs meet stays written while the chain is
+ * drawn, not only the last one; a closed loop stays drawn (its legs, its angles, its area and perimeter at its centre) until
+ * the next click or Esc, so it can be read in the view rather than in the status line.
  */
 
 import { createElement } from 'react';
 import { create } from 'zustand';
 import { Ruler } from 'lucide-react';
 import type { Gesture, ToolDef, Vec2 } from '../../platform/module';
-import { notify } from '../../app/store';
+import { notify, useUi } from '../../app/store';
 import { lengthText, plainAreaText } from '../../engine/unitsStore';
 import { useToolTick } from '../../platform/modules';
 
@@ -75,11 +79,76 @@ export function legLabels(points: readonly V3[]): { at: V3; length: number }[] {
   });
 }
 
+/**
+ * The angle between the two legs at each corner where they meet (degrees), and the corner. An open chain's corners are its inner
+ * points, each angle the one the two legs make there (0°–180°); a closed one (its last point its first again) has every point
+ * a corner, and a loop on a level (all at one height) says its inside angles, a re-entrant corner's over 180°.
+ */
+export function cornerAngles(points: readonly V3[]): { index: number; at: V3; degrees: number }[] {
+  const closed = closedChain(points);
+  const ps = closed ? points.slice(0, -1) : points;
+  const n = ps.length;
+  if (n < 3) return [];
+  const flat = closed && ps.every((p) => Math.abs(p.z - ps[0].z) < 1e-6);
+  // The loop's turn on a level: counter-clockwise when its signed area is positive.
+  let signed = 0;
+  if (flat) for (let i = 0; i < n; i++) { const p = ps[i], q = ps[(i + 1) % n]; signed += p.x * q.y - q.x * p.y; }
+  const out: { index: number; at: V3; degrees: number }[] = [];
+  for (let i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) {
+    const v = ps[i], a = ps[(i - 1 + n) % n], b = ps[(i + 1) % n];
+    const ux = a.x - v.x, uy = a.y - v.y, uz = a.z - v.z, wx = b.x - v.x, wy = b.y - v.y, wz = b.z - v.z;
+    const lu = Math.hypot(ux, uy, uz), lw = Math.hypot(wx, wy, wz);
+    if (lu < 1e-9 || lw < 1e-9) continue;
+    let deg = (Math.acos(Math.max(-1, Math.min(1, (ux * wx + uy * wy + uz * wz) / (lu * lw)))) * 180) / Math.PI;
+    if (flat && Math.abs(signed) > 1e-12) {
+      // The turn at the corner, along the loop: a convex corner turns the loop's way, a re-entrant one the other.
+      const turn = (v.x - a.x) * (b.y - v.y) - (v.y - a.y) * (b.x - v.x);
+      if (turn * signed < -1e-12) deg = 360 - deg;
+    }
+    out.push({ index: i, at: v, degrees: deg });
+  }
+  return out;
+}
+
+/** Where a closed loop's area is written: its centroid on a level (the mean of its points in space, or when it encloses nothing). */
+export function loopCentre(points: readonly V3[]): V3 {
+  const ps = closedChain(points) ? points.slice(0, -1) : points;
+  const n = ps.length;
+  const mean = { x: ps.reduce((s, p) => s + p.x, 0) / n, y: ps.reduce((s, p) => s + p.y, 0) / n, z: ps.reduce((s, p) => s + p.z, 0) / n };
+  if (n < 3 || ps.some((p) => Math.abs(p.z - ps[0].z) > 1e-6)) return mean;
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < n; i++) {
+    const p = ps[i], q = ps[(i + 1) % n], k = p.x * q.y - q.x * p.y;
+    a += k; cx += (p.x + q.x) * k; cy += (p.y + q.y) * k;
+  }
+  return Math.abs(a) < 1e-12 ? mean : { x: cx / (3 * a), y: cy / (3 * a), z: ps[0].z };
+}
+
+/** An angle as Measure writes it: one decimal, a degree sign. */
+export const angleText = (deg: number): string => `${deg.toFixed(1)}°`;
+
+/**
+ * A closed loop measured, held in the view it was drawn in (decision 1166) until the next click or Esc: its points (the first
+ * again last) in that view's coordinates, `where` the kind of view (a plan, a section or elevation, the 3D view).
+ */
+export interface HeldMeasure { points: V3[]; where: 'plan' | 'drawing' | '3d' }
+export const useMeasureHeld = create<{ held: HeldMeasure | null }>(() => ({ held: null }));
+export function holdMeasure(held: HeldMeasure | null): void { useMeasureHeld.setState({ held }); }
+/** The loop held let go (a click or Esc in the view): true when there was one, so the click or the key is spent on it. */
+export function dismissHeldMeasure(): boolean {
+  if (!useMeasureHeld.getState().held) return false;
+  useMeasureHeld.setState({ held: null });
+  return true;
+}
+// Another tool, or none: the loop goes with Measure.
+useUi.subscribe((s, p) => { if (s.tool !== p.tool && useMeasureHeld.getState().held) holdMeasure(null); });
+
 export type MeasureMode = 'distance' | 'area';
 const useMeasureMode = create<{ mode: MeasureMode }>(() => ({ mode: 'distance' }));
 export const measureMode = (): MeasureMode => useMeasureMode.getState().mode;
 export function setMeasureMode(mode: MeasureMode): void {
   useMeasureMode.setState({ mode });
+  holdMeasure(null);
   // The views read the gesture as they draw: a gesture half made starts over (`mode`).
   useToolTick.setState((s) => ({ n: s.n + 1 }));
 }
@@ -128,7 +197,10 @@ export const measure: ToolDef = {
       return;
     }
     if (points.length < 2) return;
-    const closed = closedChain(points.map((p, i) => ({ x: p.x, y: p.y, z: inSpace ? heights![i] : 0 })));
+    const loop = points.map((p, i) => ({ x: p.x, y: p.y, z: inSpace ? heights![i] : 0 }));
+    const closed = closedChain(loop);
+    // A loop closed stays drawn with its legs, angles and area until the next click or Esc (decision 1166).
+    holdMeasure(closed ? { points: loop, where: inSpace ? '3d' : useUi.getState().view === 'drawing' ? 'drawing' : 'plan' } : null);
     // Clicked in the 3D view on points at different heights: the distance in space.
     if (inSpace && heights!.some((h) => Math.abs(h - heights![0]) > 1e-3)) {
       const m = measured3d(points, heights!);

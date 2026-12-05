@@ -9,13 +9,15 @@ import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 
-/** Whether a node's outline can be opened as a sketch: a floor, a floor opening, a ceiling (not one kept as a reference). */
+/** Whether a node's outline can be opened as a sketch: a floor, a floor opening, a ceiling, a drawn room, a platform, a hardscape (not one kept as a reference). */
 export function isOutlineElement(n: NodeDto | undefined): boolean {
   if (!n || n.props.reference || !Array.isArray(n.props.contour)) return false;
   if (n.type === 'IfcSlab' || n.type === 'LapinCeiling') return true;
   // A drawn room and a platform too (audit S4).
   if (n.type === 'IfcSpace') return n.props.auto === false;
   if (n.type === 'IfcEarthworksCut') return n.props.predefinedType !== 'TRENCH';
+  // A hardscape (forum topic 383, decision 1167).
+  if (n.type === 'LapinHardscape') return true;
   return n.type === 'IfcOpeningElement' && !n.props.stairId;
 }
 

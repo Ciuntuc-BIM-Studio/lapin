@@ -1,6 +1,10 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Ett dubbelklick på ett element öppnar dess redigeringsläge",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "På som standard. Ett bjälklag, ett innertak, en öppning, ett ritat rum, en platå eller en hårdgjord yta öppnar sin kontur som skiss; ett tak eller en balkong sin konfigurator; en trappa sin skiss eller sin typ; en glasfasad sina paneler; en dörr eller ett fönster sin typ; en terräng sina punkter; en text sina ord; en Studio-kropp eller -del sitt redigeringsläge. Ett dubbelklick på tom yta, eller utanför redigeringsläget, lämnar det, som Esc. Av: bara en grupp, en vys markering, ett mått och, i 3D, en Studio-kropp öppnas, som förut.",
+  "What it says": "Vad den säger",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Skala (1:50 eller 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "En skala är 1:1 till 1:10000 (1/4\" = 1'-0\" är 1:48).",

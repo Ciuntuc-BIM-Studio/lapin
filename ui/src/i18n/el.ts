@@ -1,6 +1,10 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Ένα διπλό κλικ σε ένα στοιχείο ανοίγει τη λειτουργία επεξεργασίας του",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Ενεργό από προεπιλογή. Μια πλάκα, μια ψευδοροφή, ένα άνοιγμα, ένας σχεδιασμένος χώρος, μια πλατφόρμα ή μια σκληρή επίστρωση ανοίγει το περίγραμμά του ως σκαρίφημα· μια στέγη ή ένα μπαλκόνι τον διαμορφωτή του· μια σκάλα το σκαρίφημα ή τον τύπο της· ένας υαλότοιχος τα πάνελ του· μια πόρτα ή ένα παράθυρο τον τύπο του· ένα έδαφος τα σημεία του· ένα κείμενο τις λέξεις του· ένα στερεό ή εξάρτημα Studio τη λειτουργία επεξεργασίας του. Ένα διπλό κλικ στο κενό, ή έξω από τη λειτουργία επεξεργασίας, την εγκαταλείπει, όπως το Esc. Ανενεργό: ανοίγουν μόνο μια ομάδα, το σήμα μιας όψης, μια διάσταση και, σε 3D, ένα στερεό Studio, όπως πριν.",
+  "What it says": "Τι λέει",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Κλίμακα (1:50 ή 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "Μια κλίμακα είναι από 1:1 έως 1:10000 (το 1/4\" = 1'-0\" είναι 1:48).",

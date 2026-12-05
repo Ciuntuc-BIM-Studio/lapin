@@ -80,6 +80,7 @@ import { lazyPart } from '../../platform/lazyPart';
 import { StairRailingPanel, railingPick } from './StairRailingPanel';
 import './joineryBoard';
 import { editStairSketch, newStairSketch, sketchStairs } from './stairSketchBoard';
+import { registerDoubleClickEdits } from './doubleClickEdits';
 const FieldScheduleDialog = lazyPart(() => import('./FieldScheduleDialog').then((m) => m.FieldScheduleDialog), { title: 'Field schedule' });
 const FieldTemplatesDialog = lazyPart(() => import('./FieldTemplatesDialog').then((m) => m.FieldTemplatesDialog), { title: 'New schedule from a template' });
 
@@ -984,5 +985,8 @@ const architecture: LapinModule = {
     [GATE_CLASS]: (ids, typeId) => execute('architecture.setGateType', { ids, typeId }),
   },
 };
+
+// A double click on a roof, a balcony, a stair, a curtain wall, a door or a window opens what it is edited in (forum topic 383).
+registerDoubleClickEdits();
 
 export default architecture;

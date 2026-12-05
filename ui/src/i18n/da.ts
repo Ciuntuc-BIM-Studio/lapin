@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Et dobbeltklik på et element åbner dets redigeringstilstand",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Til som standard. Et dæk, et loft, en åbning, et tegnet rum, en platform eller en belægning åbner sin kontur som skitse; et tag eller en altan sin konfigurator; en trappe sin skitse eller sin type; en facadeglasvæg sine paneler; en dør eller et vindue sin type; et terræn sine punkter; en tekst sine ord; et Studio-legeme eller en del sin redigeringstilstand. Et dobbeltklik på tomt område, eller uden for redigeringstilstanden, forlader den, som Esc. Fra: kun en gruppe, en visnings mærke, et mål og i 3D et Studio-legeme åbnes, som før.",
+  "What it says": "Hvad den siger",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Målestok (1:50 eller 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "En målestok er 1:1 til 1:10000 (1/4\" = 1'-0\" er 1:48).",

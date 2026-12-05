@@ -82,3 +82,62 @@ describe('calibrate a cloud\'s scale', () => {
     expect(calibrateArgs('c', { x: 1, y: 2 }, { x: 4, y: 6 }, undefined, 3, 10).a).toEqual([1, 2, 3]);
   });
 });
+
+describe('every corner\'s angle and a closed loop held (forum topic 360, post 3; decision 1166)', () => {
+  it('writes the angle at every corner where two legs meet, and a loop\'s inside angles with a re-entrant one over 180°', async () => {
+    const { cornerAngles } = await import('./measure');
+    const open = cornerAngles([{ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 4, y: 3, z: 0 }, { x: 8, y: 7, z: 0 }]);
+    expect(open.map((c) => c.index)).toEqual([1, 2]);
+    expect(open[0].degrees).toBeCloseTo(90, 9);
+    expect(open[1].degrees).toBeCloseTo(135, 9);
+    // An L-shaped room, clicked either way round: five corners of 90°, one of 270°.
+    const l = [[0, 0], [6, 0], [6, 3], [3, 3], [3, 6], [0, 6], [0, 0]].map(([x, y]) => ({ x, y, z: 0 }));
+    for (const loop of [l, [...l].reverse()]) {
+      const a = cornerAngles(loop);
+      expect(a).toHaveLength(6);
+      expect(a.map((c) => Math.round(c.degrees)).sort((p, q) => p - q)).toEqual([90, 90, 90, 90, 90, 270]);
+      expect(a.reduce((s, c) => s + c.degrees, 0)).toBeCloseTo(720, 6);
+    }
+    // In space, the angle the legs make (a roof's slope meeting its eave).
+    const s = cornerAngles([{ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 4, y: 0, z: 4 }]);
+    expect(s[0].degrees).toBeCloseTo(90, 9);
+    expect(cornerAngles([{ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }])).toEqual([]);
+  });
+
+  it('writes a loop\'s area at its centroid', async () => {
+    const { loopCentre } = await import('./measure');
+    expect(loopCentre([{ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 4, y: 2, z: 0 }, { x: 0, y: 2, z: 0 }, { x: 0, y: 0, z: 0 }])).toEqual({ x: 2, y: 1, z: 0 });
+    // An L: the centroid of its area, not the mean of its corners.
+    const c = loopCentre([[0, 0], [6, 0], [6, 3], [3, 3], [3, 6], [0, 6], [0, 0]].map(([x, y]) => ({ x, y, z: 0 })));
+    expect(c.x).toBeCloseTo(2.5, 9);
+    expect(c.y).toBeCloseTo(2.5, 9);
+  });
+
+  it('holds a closed loop until a click or Esc lets it go, and lets it go with the tool', async () => {
+    const { measure, useMeasureHeld, dismissHeldMeasure } = await import('./measure');
+    const { useUi } = await import('../../app/store');
+    useUi.setState({ tool: 'measure', view: 'plan' });
+    const sq = [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }, { x: 0, y: 0 }];
+    await measure.complete!({ points: sq }, { storeyId: 's', viewId: 'v', execute: async () => null });
+    expect(useMeasureHeld.getState().held).toMatchObject({ where: 'plan' });
+    expect(useMeasureHeld.getState().held!.points).toHaveLength(5);
+    expect(dismissHeldMeasure()).toBe(true);
+    expect(dismissHeldMeasure()).toBe(false);
+    // An open chain is not held; a loop in 3D is held with its heights.
+    await measure.complete!({ points: sq.slice(0, 3) }, { storeyId: 's', viewId: 'v', execute: async () => null });
+    expect(useMeasureHeld.getState().held).toBeNull();
+    await measure.complete!({ points: sq, heights: [1, 1, 1, 1, 1] }, { storeyId: 's', viewId: 'v', execute: async () => null });
+    expect(useMeasureHeld.getState().held).toMatchObject({ where: '3d' });
+    useUi.setState({ tool: null });
+    expect(useMeasureHeld.getState().held).toBeNull();
+  });
+
+  it('puts a corner\'s angle inside the corner, outside it for a re-entrant one', async () => {
+    const { cornerLabelAt } = await import('./MeasureMarks');
+    const at = cornerLabelAt({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }, 90, Math.SQRT2);
+    expect(at.x).toBeCloseTo(1, 9);
+    expect(at.y).toBeCloseTo(1, 9);
+    const re = cornerLabelAt({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }, 270, Math.SQRT2);
+    expect(re.x).toBeCloseTo(-1, 9);
+  });
+});

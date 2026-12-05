@@ -1,6 +1,10 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "การดับเบิลคลิกที่องค์ประกอบจะเปิดโหมดแก้ไขของมัน",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "เปิดเป็นค่าเริ่มต้น พื้น ฝ้า ช่องเปิด ห้องที่วาด แท่น หรือพื้นผิวแข็ง จะเปิดเส้นขอบเป็นภาพร่าง หลังคาหรือระเบียงเปิดตัวกำหนดค่า บันไดเปิดภาพร่างหรือประเภท ผนังม่านเปิดแผง ประตูหรือหน้าต่างเปิดประเภท ภูมิประเทศเปิดจุด ข้อความเปิดถ้อยคำ ของแข็งหรือชิ้นส่วน Studio เปิดโหมดแก้ไข การดับเบิลคลิกที่ว่าง หรือนอกโหมดแก้ไข จะออกจากโหมด เหมือน Esc ปิด: มีเพียงกลุ่ม เครื่องหมายของมุมมอง มิติ และในแบบ 3D ของแข็ง Studio ที่เปิด เหมือนเดิม.",
+  "What it says": "สิ่งที่เขียน",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "มาตราส่วน (1:50 หรือ 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "มาตราส่วนอยู่ระหว่าง 1:1 ถึง 1:10000 (1/4\" = 1'-0\" คือ 1:48).",

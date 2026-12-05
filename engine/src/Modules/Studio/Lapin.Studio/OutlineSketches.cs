@@ -44,6 +44,8 @@ public static class OutlineSketches
         // A drawn room and a platform too (audit S4).
         IfcClass.Space when e.Attrs["contour"] != null && !e.Bool("auto") => "architecture.updateRoom",
         IfcClass.EarthworksCut when e.Attrs["contour"] != null && e.PredefinedType != "TRENCH" => "civil.updatePlatform",
+        // A hardscape too (forum topic 383, decision 1167): its outline's corners and arcs; its corners' own heights stay with the corners that stay.
+        "LapinHardscape" when e.Attrs["contour"] != null => "civil.updateHardscape",
         _ => null,
     };
 
@@ -229,13 +231,13 @@ public static class OutlineSketches
         r.Command("editOutline", "Edit sketch", (ctx, a) =>
         {
             var e = ctx.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("The element is not in the project.");
-            if (UpdateCommand(e) == null) throw new CommandException("Only a floor, a floor opening, a ceiling, a drawn room or a platform has its outline edited as a sketch.");
+            if (UpdateCommand(e) == null) throw new CommandException("Only a floor, a floor opening, a ceiling, a drawn room, a platform or a hardscape has its outline edited as a sketch.");
             if (!Editable(e)) throw new CommandException("An element kept as a reference from its file is not edited as a sketch.");
             if (ViewOf(ctx.Model, e.Id) is { } open) return new JsonObject { ["viewId"] = open.Id, ["ids"] = new JsonArray([.. Drafts.On(ctx.Model, open.Id).Select(d => (JsonNode)d.Id)]), ["constraints"] = 0, ["rebuilt"] = false };
             var corners = Corners(e);
             if (corners.Count < 3) throw new CommandException("The element has no outline.");
             var storey = Spatial.StoreyOf(ctx.Model, e.Id) ?? (e.Class == IfcClass.OpeningElement && ctx.Model.RelatingOf(e.Id, IfcClass.RelVoidsElement) is { } host ? Spatial.StoreyOf(ctx.Model, host.Id) : null)
-                ?? (e.Class == IfcClass.EarthworksCut ? Spatial.Storeys(ctx.Model).FirstOrDefault() : null) ?? throw new CommandException("The element stands on no storey.");
+                ?? (e.Class is IfcClass.EarthworksCut or "LapinHardscape" ? Spatial.Storeys(ctx.Model).FirstOrDefault() : null) ?? throw new CommandException("The element stands on no storey.");
             var made = Command(ctx, "view.create").Handler(ctx, new JsonObject { ["kind"] = "plan", ["storeyId"] = storey.Id, ["name"] = $"Sketch: {e.Name}" }) as JsonObject;
             var view = ctx.Model.Get((string?)made?["id"] ?? "") ?? throw new CommandException("The sketch's view could not be made.");
             var vattrs = view.CloneAttrs();

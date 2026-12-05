@@ -307,6 +307,23 @@ Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) ofer
 - **Selecții anterioare** arată ultimele zece selecții, cea mai nouă prima. O selecție intră în listă când o golești sau alegi altceva; una reluată trece în față, iar elementele șterse dispar din ea. Dai clic pe una ca s-o selectezi din nou. Comanda **Selectează selecția anterioară** (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd>, se schimbă în **Scurtături de tastatură**) o ia pe cea mai nouă, fără meniu.
 - În 3D, **Ascunde**, **Izolează** și **Arată tot** (HH, HI, HR) merg ca în Revit, pe moment.
 
+## Dublu clic pentru editare
+
+Un dublu clic pe un element deschide locul în care se editează, la fel într-un plan, o secțiune, o fațadă sau vederea 3D:
+
+- o **placă**, un **tavan**, un **gol** de placă, o **încăpere** desenată, o **platformă** sau o **amenajare dură**: conturul ca schiță (la fel ca clic dreapta → **Editează schița**), pe o vedere proprie, încheiată cu **Termină schița**;
+- un **acoperiș** sau un **balcon**: configuratorul lui;
+- o **scară** desenată prin schiță: schița ei; altă scară sau o rampă, o **ușă** sau o **fereastră**: dialogul tipului, pe tipul ei (ca **Editează tipul…**);
+- un **perete cortină**: **Panouri și uși**;
+- un **teren**: punctele lui, de tras sau de dat o cotă (ca **editează în 3D** din proprietățile lui);
+- un solid sau o piesă **Studio**: modul de editare (al doilea dublu clic pe ea îi deschide schița);
+- un membru al unui **grup** sau al unei instanțe de componentă: grupul, pentru editare;
+- marcajul unei secțiuni, fațade sau al unui detaliu: vederea lui; o **cotă**: valoarea ei; un **text** sau o etichetă de text: cuvintele lui; un tabel: editorul lui.
+
+Un dublu clic în spațiul gol, sau pe ceva din afara modului de editare în care ești, părăsește modul de editare, ca <kbd>Esc</kbd> și **Gata**. **Preferințe → General → Mouse → Un dublu clic pe un element îi deschide modul de editare** oprește asta: un dublu clic deschide atunci doar un grup, marcajul unei vederi, o cotă și, în 3D, un solid Studio, ca înainte.
+
+![Un dublu clic pe o placă îi deschide conturul ca schiță](shots/double-click-edit.webp)
+
 ## Mai multe elemente deodată
 
 Selectează mai multe elemente (Shift-clic sau trage un dreptunghi), iar panoul de proprietăți îl arată pe ultimul ales, cu **N selectate** lângă clasa lui. O valoare pe care o au toate e afișată; una care diferă apare ca *diferă*. Schimbă un câmp și fiecare element selectat care îl are primește noua valoare, într-un singur pas pe care **Anulează** îl desface: înălțimea și decalajul bazei pereților, tipul fiecărui perete, ușă sau grindă selectată, parapetul ferestrelor, fazele fiecărui element selectat oricare i-ar fi clasa, stratul și culoarea liniilor desenate, stilul textelor. Ce e al fiecărui element rămâne al lui: numărul unei încăperi, lungimea unui perete, locul unei uși de-a lungul peretelui.

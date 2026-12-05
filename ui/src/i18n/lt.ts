@@ -11,6 +11,10 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Dukart spustelėjus elementą atveriamas jo redagavimo režimas",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Įjungta pagal numatytuosius nustatymus. Perdanga, lubos, anga, nubraižyta patalpa, aikštelė ar kieta danga atveria savo kontūrą kaip eskizą; stogas ar balkonas – savo konfigūratorių; laiptai – savo eskizą ar tipą; stiklo fasadas – savo plokštes; durys ar langas – savo tipą; reljefas – savo taškus; tekstas – savo žodžius; Studio kūnas ar detalė – savo redagavimo režimą. Dukart spustelėjus tuščią vietą ar už redagavimo režimo ribų, iš jo išeinama, kaip su Esc. Išjungta: atveriami tik grupė, vaizdo žymė, matmuo ir, 3D, Studio kūnas, kaip anksčiau.",
+  "What it says": "Ką sako",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Mastelis (1:50 arba 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "Mastelis yra nuo 1:1 iki 1:10000 (1/4\" = 1'-0\" yra 1:48).",

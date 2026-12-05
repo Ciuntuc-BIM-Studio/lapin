@@ -28,6 +28,8 @@ import { ProfilePlanOverlay } from './ProfilePlanOverlay';
 import { contourAt, dragContour, featureLine, featureLineGrips, featureLineGrips3d } from './featureLineTools';
 import { EarthworkSection, PathSection, PlantingSection, RetainingWallSection, TunnelLiningSection } from './SiteSections';
 import { isDitch, setBrush, useBrush, useTerrainEdit, type BrushKind } from './prefs';
+import { doubleClickHandlers } from '../../platform/scope';
+import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { MAX_POINT_GRIPS, decorateCornerGrips, terrainPlanPointGrips, terrainPointGrips } from './pointGrips';
 import { useCamera } from '../../viewport/camera';
 import { EntourageSection, entourage, entourageRow, useEntouragePrefs } from './entourage';
@@ -694,5 +696,16 @@ const civil: LapinModule = {
   dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
+
+// A double click on a terrain edits its points (forum topic 383, decision 1167), as its panel's "edit in 3D" does; in a plan their
+// plan grips, in 3D their height grips; its panel's "done editing 3D" leaves them.
+doubleClickHandlers.add((id) => {
+  if (!id || useUi.getState().tool || !doubleClickEditsOn()) return false;
+  const n = useSession.getState().nodes.get(id);
+  if (n?.type !== 'IfcGeographicElement' || n.props.predefinedType !== 'TERRAIN' || !n.editable) return false;
+  useTerrainEdit.getState().setEditPoints(true);
+  useUi.setState({ selected: [n.id], selection: n.id });
+  return true;
+});
 
 export default civil;

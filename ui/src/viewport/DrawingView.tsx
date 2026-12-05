@@ -24,8 +24,7 @@ import { chainClick, type ChainRun } from './chainClose';
 import { completeTool } from './tools';
 import { DrawingLayer } from './DrawingLayer';
 import { drawsOnDark, useDrawing } from './drawing';
-import { editDimension } from './dimensionEdit';
-import { openPickedView } from './openView';
+import { doubleClickEdit } from './doubleClickEdit';
 import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
 import { useHighlight } from '../app/highlight';
@@ -52,8 +51,8 @@ import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import { clearLiveRise, inModel, setLiveRise, viewFrameAt } from './viewFrame';
 import { markIds, markOwner, markSelected } from './planPick';
-import { legLabels } from '../modules/core/measure';
-import { lengthText } from '../engine/unitsStore';
+import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
+import { MeasureMarks } from '../modules/core/MeasureMarks';
 import { cycledId, cycleOpen, clearCycle, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
 import { markPaths } from './markPaths';
 import { holdRefresh } from './tabHold';
@@ -122,6 +121,8 @@ export function DrawingView() {
   const cadStep = useCad((s) => s.step);
   const toolId = useUi((s) => s.tool);
   const tool = findTool(toolId);
+  // A loop Measure closed, held until the next click or Esc (decision 1166).
+  const heldMeasure = useMeasureHeld((m) => m.held);
   /** The points of the gesture being drawn. */
   const [pts, setPts] = useState<Vec2[]>([]);
   useToolTick((s) => s.n);
@@ -279,6 +280,8 @@ export function DrawingView() {
         break;
       }
       case 'polyline': {
+        // A loop Measure closed and still shows (decision 1166): this click lets it go, it places no point.
+        if (tool?.legLabels && !pts.length && dismissHeldMeasure()) break;
         const last = pts[pts.length - 1];
         // Back on the first point (Measure's loop, forum topic 360): the chain closes, its first point again the last.
         if (g.closes && pts.length >= 3 && Math.hypot(pts[0].x - p.x, pts[0].y - p.y) < 8 / v.scale) { void complete([...pts, pts[0]]); break; }
@@ -305,6 +308,8 @@ export function DrawingView() {
         void complete([pts[0]], picked.current!);
         return;
       }
+      // A loop Measure closed and still shows (decision 1166): Esc lets it go, the tool stays on.
+      if (act === 'exit' && dismissHeldMeasure()) return;
       if (act === 'exit') setTool(null);
       else finishGesture(act);
     };
@@ -579,8 +584,8 @@ export function DrawingView() {
           if (useCad.getState().step) return;
           const r = ref.current!.getBoundingClientRect();
           const w = toWorld(e.clientX - r.left, e.clientY - r.top);
-          const id = pickAny(w);
-          if (id && !openPickedView(id)) void editDimension(id, w);
+          // The element's edit mode (doubleClickEdit.ts, forum topic 383): a view, a dimension, a text, a curtain wall's panels…
+          doubleClickEdit(pickAny(w) ?? null, 'drawing', w);
         }}>
         <rect width="100%" height="100%" className="paper" />
         {drawing && <DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={v.scale} onDark={onDark} screen={size} />}
@@ -602,22 +607,23 @@ export function DrawingView() {
           const d = tool?.gesture?.kind === 'rectangle' && chain.length === 2
             ? `M${chain[0].x} ${chain[0].y}H${chain[1].x}V${chain[1].y}H${chain[0].x}Z`
             : chain.map((q, i) => `${i ? 'L' : 'M'}${q.x} ${q.y}`).join('') + (closed && chain.length > 2 ? 'Z' : '');
-          // Measure (forum topic 360): each placed leg's length at its middle, the running total by the cursor.
-          const legs = tool?.legLabels && pts.length >= 2 ? legLabels(pts.map((q) => ({ x: q.x, y: q.y, z: 0 }))) : [];
-          const info = tool?.legLabels && tool.liveInfo ? tool.liveInfo([...pts, ...(cur ? [cur] : [])].map((q) => ({ x: q.x, y: q.y, z: 0 }))) : null;
+          // Measure (forum topic 360): each placed leg's length at its middle, every corner's angle (decision 1166), the running total by the cursor.
+          const measuring3 = [...pts, ...(cur ? [cur] : [])].map((q) => ({ x: q.x, y: q.y, z: 0 }));
+          const info = tool?.legLabels && tool.liveInfo ? tool.liveInfo(measuring3) : null;
           const c = chain[chain.length - 1];
           return (
             <>
               <path className="plan-preview" d={d} fill="none" stroke="currentColor" strokeDasharray="5 4" opacity={0.7} />
-              {(legs.length > 0 || info) && (
+              {tool?.legLabels && (
                 <g className="plan-preview" data-testid="measure-preview">
-                  {legs.map((l, i) => { const m = toScreen(l.at); return <text key={i} x={m.x + 6} y={m.y - 6} data-testid="measure-leg">{lengthText(l.length)}</text>; })}
+                  <MeasureMarks chain={measuring3} placed={pts.length} project={toScreen} />
                   {info && c && <text x={c.x + 14} y={c.y + 30} data-testid="measure-total">{info}</text>}
                 </g>
               )}
             </>
           );
         })()}
+        {heldMeasure?.where === 'drawing' && tool?.legLabels && pts.length === 0 && <g className="plan-preview"><MeasureMarks chain={heldMeasure.points} placed={heldMeasure.points.length} project={toScreen} held /></g>}
         {box && <SelectRegion d={box} />}
         {editor.render}
         <Crosshair at={hover ? toScreen(hover.point) : null} width={size.w} height={size.h} />

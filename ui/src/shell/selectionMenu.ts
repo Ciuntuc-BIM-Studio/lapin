@@ -111,7 +111,7 @@ export function editSketchItems(): MenuItem[] {
   if (selected.length !== 1) return [];
   const n = useSession.getState().nodes.get(selected[0]);
   const outline = !!n && !n.props.reference && Array.isArray(n.props.contour) && (n.type === 'IfcSlab' || n.type === 'LapinCeiling' || (n.type === 'IfcOpeningElement' && !n.props.stairId)
-    || (n.type === 'IfcSpace' && n.props.auto === false) || (n.type === 'IfcEarthworksCut' && !isTrench(n)));
+    || (n.type === 'IfcSpace' && n.props.auto === false) || (n.type === 'IfcEarthworksCut' && !isTrench(n)) || n.type === 'LapinHardscape');
   // A stair (users asked for Revit's stair by sketch, 19.11.2026): its sketch on a board of its own, when the product has Studio.
   const stair = !!n && n.type === 'IfcStair' && !n.props.reference && hasModule('studio');
   const tool = outline ? allTools().find((t) => t.id === 'studio.editSketch') : stair ? allTools().find((t) => t.id === 'architecture.editStairSketch') : undefined;

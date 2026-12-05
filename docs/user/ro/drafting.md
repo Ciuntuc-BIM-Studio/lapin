@@ -42,6 +42,10 @@ Cât măsori o distanță, la fel într-un plan, o secțiune, o fațadă sau ved
 
 ![Măsoară într-un plan: lungimea fiecărui segment și aria buclei înapoi pe primul punct](shots/measure-plan-loop.webp)
 
+Unghiul din fiecare colț în care se întâlnesc două segmente rămâne scris în interiorul colțului cât continui, nu doar ultimul. Odată închisă, bucla rămâne desenată până la următorul clic sau <kbd>Esc</kbd>: conturul umbrit, lungimea fiecărui segment, unghiul interior al fiecărui colț (al unui colț intrând, peste 180°) și, în mijlocul buclei, aria ei cu perimetrul (Σ) dedesubt, mai ușor de citit decât mesajul. Acel clic doar eliberează bucla; următorul începe o nouă măsurare, iar <kbd>Esc</kbd> lasă unealta pornită.
+
+![Măsoară: o buclă închisă ținută cu segmentele, unghiurile colțurilor și aria în mijloc](shots/measure-loop-held.webp)
+
 ## Snap și ajutoare
 
 Lapin se prinde de capetele, mijloacele și intersecțiile a ce e desenat, și de grilă. <kbd>F3</kbd> pornește sau oprește snap-ul, <kbd>F8</kbd> ortho și <kbd>F10</kbd> urmărirea polară. Starea lor se vede în dreapta jos a vederii. Snap-ul ia doar ce arată vederea: un element pe care Vizibilitate / Grafică îl ascunde (categoria lui, un filtru, o legătură, o fază) sau care e în afara intervalului vederii nu desenează nimic, deci nu oferă niciun punct de prins, în planuri, secțiuni, fațade și 3D. Cu liniile de modelare arătate în locul desenului (butonul cu peniță din capul planului), se prinde orice linie de pe ecran.

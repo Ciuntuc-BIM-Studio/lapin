@@ -200,4 +200,25 @@ public sealed class OutlineSketchTests : IDisposable
         attrs["reference"] = true;
         Assert.False(OutlineSketches.Editable(e.With(attrs: attrs)));
     }
+
+    [Fact]
+    public void A_hardscape_s_outline_opens_as_a_sketch_too_and_finishing_keeps_its_id_in_one_step()
+    {
+        // Forum topic 383 (decision 1167): a double click on a hardscape opens its outline as a floor's does.
+        var f = new Fixture(new ArchitectureModule(), new DraftingModule(), new StudioModule(), new Lapin.Civil.CivilModule());
+        var h = (string)f.Run("civil.addHardscape", new JsonObject { ["points"] = new JsonArray(J(0, 0), J(6, 0), J(6, 4), J(0, 4)), ["type"] = "pavers", ["storeyId"] = f.Storey })!["id"]!;
+        Assert.True(OutlineSketches.Editable(f.Model.Get(h)!));
+        var (view, ids) = Edit(f, h);
+        Assert.Equal(4, ids.Count);
+        Assert.Contains(h, f.Model.Get(view)!.Attrs[ViewHiding.Key]!.AsArray().Select(x => (string?)x));
+        f.Run("drafting.fillet", new JsonObject { ["a"] = ids[0], ["atA"] = J(3, 0), ["b"] = ids[1], ["atB"] = J(6, 2), ["radius"] = 1 });
+        f.Run("studio.finishOutline", new JsonObject { ["viewId"] = view });
+        Assert.Equal("Finish sketch", f.Session.History.UndoLabel);
+        Assert.Null(f.Model.Get(view));
+        var e = f.Model.Get(h)!;
+        Assert.Equal(5, Lapin.Civil.Hardscapes.Corners(e).Count);
+        Assert.NotNull(e.Attrs[OutlineSketches.Key]);
+        f.Session.Undo();
+        Assert.Equal(4, Lapin.Civil.Hardscapes.Corners(f.Model.Get(h)!).Count);
+    }
 }

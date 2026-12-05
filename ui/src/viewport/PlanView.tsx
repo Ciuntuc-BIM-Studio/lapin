@@ -5,7 +5,7 @@
  * engine command. Hold Shift to square a line; Esc drops the gesture.
  */
 
-import { membersOf, openGroupOf, pickTarget, shownSelection, useExpansion } from '../platform/groups';
+import { membersOf, pickTarget, shownSelection, useExpansion } from '../platform/groups';
 import { drillInside, pickByMods, pickClick, pickRegion, useDrill, wholeOf } from '../platform/assemblies';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor, type Mods } from '../app/navStyle';
 import { currentNavStyle } from '../app/navStyleStore';
@@ -40,7 +40,8 @@ import { LiveBar, LiveBox } from './LiveBox';
 import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, parseLength, useLive } from './liveInput';
 import { useHighlight } from '../app/highlight';
 import { markSelected, nearestOf, pickAllAt, pickAt, regionIds } from './planPick';
-import { legLabels } from '../modules/core/measure';
+import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
+import { MeasureMarks } from '../modules/core/MeasureMarks';
 import { baseMoved, clearRefDirection, pickRefEdge, REF_COMMANDS, shapeSegments, takesRefDirection, useRefDirection } from './refDirection';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
 import { markPaths } from './markPaths';
@@ -63,8 +64,7 @@ import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, t
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
 import { setUnderlay, useUnderlay } from './underlay';
-import { editDimension } from './dimensionEdit';
-import { openPickedView } from './openView';
+import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
 import { placeAlong } from '../platform/anchor';
@@ -791,6 +791,8 @@ export function PlanView() {
         break;
       }
       case 'polyline': {
+        // A loop Measure closed and still shows (decision 1166): this click lets it go, it places no point.
+        if (tool.legLabels && !pts.length && dismissHeldMeasure()) break;
         const last = pts[pts.length - 1];
         // With `arcs` (and the bar's Arcs on): each edge after the first goes on tangent from the one before.
         const arcsOn = !!g.arcs && useOutlineShape.getState().arcs;
@@ -838,6 +840,8 @@ export function PlanView() {
       // A reference point being set or picked (forum #126): Esc drops it before the gesture's own rule.
       if (e.key === 'Escape' && pickRef) { setPickRef(false); return; }
       if (e.key === 'Escape' && refPt) { setRefPt(null); return; }
+      // A loop Measure closed and still shows (decision 1166): Esc lets it go, the tool stays on.
+      if (act === 'exit' && dismissHeldMeasure()) return;
       if (act === 'exit' || (e.key === 'Escape' && !tool?.gesture)) setTool(null);
       else finishGesture(act);
     };
@@ -1186,6 +1190,8 @@ export function PlanView() {
     return out.sort((a, b) => (KIND_ORDER[a.kind] ?? 5) - (KIND_ORDER[b.kind] ?? 5));
   }, [items, toScreen, path]);
 
+  // A loop Measure closed, held until the next click or Esc (decision 1166).
+  const heldMeasure = useMeasureHeld((m) => m.held);
   const preview = (() => {
     if (!tool?.gesture || !hover) return null;
     const cur = (live.owner === 'tool' && (live.len || live.ang || live.rel) ? livePoint({ ...live, cursor: hover.point }) : null) ?? hover.point;
@@ -1406,15 +1412,15 @@ export function PlanView() {
     }
     if ((g === 'polyline' || g === 'polygon') && pts.length > 0) {
       const all = [...pts, cur].map(toScreen);
-      // Measure (forum topic 360): each placed leg's length at its middle, the running total (and a closed loop's area) by the cursor.
-      const legs = tool.legLabels && pts.length >= 2 ? legLabels(pts.map((p) => ({ x: p.x, y: p.y, z: 0 }))) : [];
-      const info = tool.legLabels && tool.liveInfo ? tool.liveInfo([...pts, cur].map((p) => ({ x: p.x, y: p.y, z: 0 }))) : null;
+      // Measure (forum topic 360): each placed leg's length at its middle, every corner's angle (decision 1166), the running total (and a closed loop's area) by the cursor.
+      const chain = [...pts, cur].map((p) => ({ x: p.x, y: p.y, z: 0 }));
+      const info = tool.legLabels && tool.liveInfo ? tool.liveInfo(chain) : null;
       const c = all[all.length - 1];
       return (
         <g className="plan-preview" data-testid={tool.legLabels ? 'measure-preview' : undefined}>
           <polyline points={all.map((p) => `${p.x},${p.y}`).join(' ')} />
           {g === 'polygon' && pts.length >= 2 && <line className="closing" x1={all[all.length - 1].x} y1={all[all.length - 1].y} x2={all[0].x} y2={all[0].y} />}
-          {legs.map((l, i) => { const m = toScreen(l.at); return <text key={i} x={m.x + 6} y={m.y - 6} data-testid="measure-leg">{lengthText(l.length)}</text>; })}
+          {tool.legLabels && <MeasureMarks chain={chain} placed={pts.length} project={toScreen} />}
           {info && <text x={c.x + 14} y={c.y + 30} data-testid="measure-total">{info}</text>}
         </g>
       );
@@ -1515,9 +1521,8 @@ export function PlanView() {
           if (tool?.gesture || useCad.getState().step) return;
           const rect = svgRef.current!.getBoundingClientRect();
           const w = toWorld(e.clientX - rect.left, e.clientY - rect.top);
-          const n = pick(w);
-          // A group's member opens the group for editing; a view's mark its view; anything else, its dimension.
-          if (n && !openGroupOf(n.id) && !openPickedView(n.id)) void editDimension(n.id, w);
+          // The element's edit mode (doubleClickEdit.ts, forum topic 383): a group, a view's mark, a floor's sketch, a dimension…
+          doubleClickEdit(pick(w)?.id ?? null, 'plan', w);
         }}>
         {gridShown && <g className="plan-grid">{grid.map((l, i) => <path key={i} d={l.d} className={l.major ? 'major' : ''} />)}</g>}
         {ucs && !isIdentity(ucs) && <UcsIcon frame={ucs} toScreen={toScreen} />}
@@ -1622,6 +1627,7 @@ export function PlanView() {
           );
         })}
         {preview}
+        {heldMeasure?.where === 'plan' && tool?.legLabels && pts.length === 0 && <g className="plan-preview"><MeasureMarks chain={heldMeasure.points} placed={heldMeasure.points.length} project={toScreen} held /></g>}
         {refLock && refServed && (() => {
           // The edge the segment is held to (forum topic 358), and its mark: ∥ or ⊥.
           const a = toScreen(refLock.a), b = toScreen(refLock.b);

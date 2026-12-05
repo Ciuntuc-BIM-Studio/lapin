@@ -14,6 +14,8 @@ import { editingCage, enterPartCage } from './subdStore';
 import { allFree, freeBodies } from './partsEditorModel';
 import type { PartTree } from './partTreeModel';
 import { doubleClickHandlers, enterScope, exitScope, tabHandlers, useScope, type Scope } from '../../platform/scope';
+import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
+import { editOutline, isOutlineElement } from './outlineSketch';
 
 /** The scope's kind: what the bar says it is editing. */
 export const PART_KIND = 'Part';
@@ -153,7 +155,12 @@ export function registerEditMode(): void {
     if (intent === 'leave') { void finishPart(); return true; }
     return false;
   });
-  doubleClickHandlers.add((id) => {
+  doubleClickHandlers.add((id, view) => {
+    // A floor's, a ceiling's, an opening's, a drawn room's, a platform's or a hardscape's outline opens as a sketch (forum topic 383).
+    const node = id ? useSession.getState().nodes.get(id) : undefined;
+    if (node && !useUi.getState().tool && node.editable && isOutlineElement(node) && doubleClickEditsOn()) { void editOutline(node.id); return true; }
+    // In a plan or a drawing, a solid's or part's edit mode is new (forum topic 383): Preferences → Mouse may leave it to 3D.
+    if (view !== '3d' && !doubleClickEditsOn()) return false;
     // A double click on the part in its edit mode opens its own sketch, when it has one (decision 520).
     if (id && !useUi.getState().tool && editedPartId() === id && !activePartSketch() && !editingCage() && useSession.getState().nodes.get(id)?.props.operation === 'part') {
       // A part made only of free-form bodies has no sketch to open: its cage is shaped instead.

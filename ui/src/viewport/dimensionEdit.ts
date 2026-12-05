@@ -1,4 +1,4 @@
-/** Double-click on a dimension: the value typed for the segment under the cursor drives what it measures (and, in a string, what follows); on a text tag, its words (issue #92). */
+/** Double-click on a dimension: the value typed for the segment under the cursor drives what it measures (and, in a string, what follows); on a text tag, its words (issue #92); on a text, its words (forum topic 383). */
 
 import { promptText } from '../shell/prompts';
 import type { Vec2 } from '../platform/module';
@@ -6,6 +6,7 @@ import { execute, query, useSession } from '../engine/session';
 import { formatLength, parseLength, unitName } from '../engine/unitsStore';
 import { openTableEditor } from '../modules/drafting/table/tableStore';
 import { askText } from '../shell/AskBox';
+import { usePrefs } from '../app/prefs';
 import { formatAngle, parseAngle } from './liveInput';
 
 export interface DimensionInfo {
@@ -39,6 +40,12 @@ export async function editDimension(id: string, at?: Vec2): Promise<boolean> {
   if (node?.props.predefinedType === 'TAG' && typeof node.props.text === 'string') {
     const text = await askText('Text tag', 'What it says ({fields} of the element live)', node.props.text);
     if (text != null && text.trim() && text !== node.props.text) await execute('drafting.updateTag', { id, text });
+    return true;
+  }
+  // A text (forum topic 383, decision 1167): its words asked again, in one step; Preferences → Mouse may turn it off.
+  if (node?.props.predefinedType === 'TEXT' && typeof node.props.text === 'string' && node.editable && usePrefs.getState().doubleClickEdits !== false) {
+    const text = await askText('Text', 'What it says', node.props.text);
+    if (text != null && text.trim() && text !== node.props.text) await execute('element.update', { ids: [id], attrs: { text } });
     return true;
   }
   if (node?.props.predefinedType !== 'DIMENSION') return false;

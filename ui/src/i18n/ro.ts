@@ -1,6 +1,10 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "Un dublu clic pe un element îi deschide modul de editare",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "Pornit implicit. O placă, un tavan, un gol, o încăpere desenată, o platformă sau o amenajare dură își deschide conturul ca schiță; un acoperiș sau un balcon configuratorul; o scară schița sau tipul ei; un perete cortină panourile; o ușă sau o fereastră tipul; un teren punctele; un text cuvintele; un solid sau o piesă Studio modul de editare. Un dublu clic în spațiul gol, sau în afara modului de editare, îl părăsește, ca Esc. Oprit: doar un grup, marcajul unei vederi, o cotă și, în 3D, un solid Studio se deschid, ca înainte.",
+  "What it says": "Ce spune",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "Scară (1:50, sau 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "O scară este între 1:1 și 1:10000 (1/4\" = 1'-0\" este 1:48).",

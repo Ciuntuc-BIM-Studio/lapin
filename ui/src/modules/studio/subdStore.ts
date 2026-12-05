@@ -189,8 +189,9 @@ export function registerSubDEditMode(): void {
     useSubD.setState((s) => ({ picked: none(s.mode) }));
     return true;
   });
-  doubleClickHandlers.add((id) => {
-    if (!id || useUi.getState().tool) return false;
+  doubleClickHandlers.add((id, view) => {
+    // The cage is shaped in the 3D view.
+    if (!id || useUi.getState().tool || view !== '3d') return false;
     return isSubD(useSession.getState().nodes.get(id) as NodeDto | undefined) ? enterCage(id) : false;
   });
 }

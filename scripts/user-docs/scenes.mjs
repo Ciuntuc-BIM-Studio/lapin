@@ -4118,6 +4118,45 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 383 (decision 1167): a double click on a floor opens its outline as a sketch; a double click on empty space in a
+    // group's edit mode leaves it.
+    id: 'double-click-edit',
+    touches: ['architecture', 'studio', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ view: 'plan', keyPlan: false });
+      const storey = await t.storey();
+      const floor = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, 0], [6, 0], [6, 4], [0, 4]] });
+      await t.fit();
+      await t.wait(600);
+      const [fx, fy] = await t.planPoint(2, 2);
+      await page.mouse.dblclick(fx, fy);
+      await t.until(async () => (await page.locator('[data-testid=outline-sketch-bar]').count()) > 0, 'a double click on the floor opens its sketch');
+      const view = (await t.nodes()).find((n) => n.props?.outlineSketchOf === floor.id);
+      t.expect(view, 'the floor\'s sketch has a plan of its own');
+      await t.fit();
+      await page.mouse.move(10, 300);
+      await t.wait(500);
+      await t.shot('double-click-edit');
+      await t.cmd('studio.cancelOutline', { viewId: view.id });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.wait(600);
+      // A group opened by a double click on its member, left by a double click on empty space.
+      const group = await t.cmd('group.create', { ids: [floor.id] });
+      t.expect(group?.id, 'the floor grouped');
+      await t.fit();
+      await t.wait(600);
+      const [gx, gy] = await t.planPoint(2, 2);
+      await page.mouse.dblclick(gx, gy);
+      await t.until(async () => page.evaluate(async () => !!(await import('/src/platform/scope.ts')).useScope.getState().scope), 'a double click on a member opens the group');
+      const [ex, ey] = await t.planPoint(12, 10);
+      await page.mouse.dblclick(ex, ey);
+      await t.until(async () => page.evaluate(async () => !(await import('/src/platform/scope.ts')).useScope.getState().scope), 'a double click on empty space leaves the group');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     id: 'schedules',
     async run(t) {
       await t.fresh();
@@ -20013,6 +20052,48 @@ export const scenes = [
       await page.mouse.click(sx + 2, sy - 1);
       await t.wait(500);
       t.expect(/closed, area 30[.,]00 m²/.test(await page.locator('.notice-status').textContent()), 'the notice says the closed loop\'s area');
+      await t.keys('Escape');
+    },
+  },
+  {
+    // Forum topic 360, post 3 (decision 1166): every corner's angle written while the chain is drawn, and a closed loop held with its
+    // legs, angles and area in the middle until the next click or Esc.
+    id: 'measure-loop-held',
+    touches: ['core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: 'plan', keyPlan: false });
+      await t.fit();
+      await page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1.5, y: -1.5 }, { x: 8.5, y: 11 }));
+      await t.wait(400);
+      await page.evaluate(async () => (await import('/src/modules/core/measure.ts')).setMeasureMode('distance'));
+      await t.tool('measure');
+      // An L round the room's floor, clear of the walls.
+      for (const [x, y] of [[1, 1], [6, 1], [6, 4], [4, 4], [4, 7], [1, 7]]) {
+        const [px, py] = await t.planPoint(x, y);
+        await page.mouse.move(px, py, { steps: 6 });
+        await t.wait(250);
+        await page.mouse.click(px, py);
+        await t.wait(250);
+      }
+      t.expect(await page.locator('[data-testid=measure-angle]').count() >= 4, 'every corner where two legs meet has its angle written');
+      const [sx, sy] = await t.planPoint(1, 1);
+      await page.mouse.move(sx + 2, sy - 1, { steps: 8 });
+      await t.wait(300);
+      await page.mouse.click(sx + 2, sy - 1);
+      await t.until(async () => (await page.locator('[data-testid=measure-held]').count()) > 0, 'the closed loop stays drawn');
+      t.expect(await page.locator('[data-testid=measure-held] [data-testid=measure-angle]').count() === 6, 'the loop held has its six corners\' angles');
+      t.expect(/270[.,]0°/.test(await page.locator('[data-testid=measure-held]').textContent()), 'the re-entrant corner says 270°');
+      t.expect(/24[.,]00 m²/.test(await page.locator('[data-testid=measure-area]').textContent()), 'the loop\'s area in its middle');
+      await page.mouse.move(20, 300);
+      await t.wait(300);
+      await t.shot('measure-loop-held', { clip: { x: 200, y: 120, width: 1200, height: 760 } });
+      await t.keys('Escape');
+      await t.wait(300);
+      t.expect(await page.locator('[data-testid=measure-held]').count() === 0, 'Esc lets the loop go');
+      t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'measure', 'the tool stays on');
       await t.keys('Escape');
     },
   },

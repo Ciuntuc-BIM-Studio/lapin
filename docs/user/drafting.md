@@ -42,6 +42,10 @@ While you measure a distance, in a plan, a section, an elevation or the 3D view 
 
 ![Measure in a plan: each leg's length, and the loop's area back on its first point](shots/measure-plan-loop.webp)
 
+The angle at every corner where two legs meet stays written inside the corner while you go on, not only the last one. Once a loop is closed it stays drawn until your next click or <kbd>Esc</kbd>: the outline shaded, each leg's length, each corner's inside angle (a re-entrant corner's over 180°) and, in the middle of the loop, its area with its perimeter (Σ) under it, easier to read than the notice. That click only lets the loop go; the next one starts a new measure, and <kbd>Esc</kbd> keeps the tool on.
+
+![Measure: a closed loop held with its legs, its corners' angles and its area in the middle](shots/measure-loop-held.webp)
+
 ## Snaps and helpers
 
 Lapin snaps to the ends, middles and intersections of what is drawn, and to the grid. <kbd>F3</kbd> turns snapping on or off, <kbd>F8</kbd> ortho and <kbd>F10</kbd> polar tracking. Their state shows at the bottom right of the view. Snaps take only what the view shows: an element its Visibility / Graphics hides (its category, a filter, a link, a phase) or that lies outside its view range draws nothing, so it offers no point to snap to, in plans, sections, elevations and 3D. With the modelling lines shown instead of the drawing (the pen button at the top of the plan), every line on the screen snaps.

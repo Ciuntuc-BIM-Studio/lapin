@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A double click opens the element's edit mode (forum topic 383, decision 1167).
+  "A double click on an element opens its edit mode": "ການຄລິກສອງເທື່ອໃສ່ອົງປະກອບຈະເປີດໂໝດແກ້ໄຂຂອງມັນ",
+  "On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.": "ເປີດຕາມຄ່າເລີ່ມຕົ້ນ. ພື້ນ, ເພດານ, ຊ່ອງເປີດ, ຫ້ອງທີ່ແຕ້ມ, ເວທີ ຫຼື ພື້ນແຂງ ເປີດຂອບຂອງມັນເປັນແບບຮ່າງ; ຫຼັງຄາ ຫຼື ລະບຽງ ເປີດຕົວຕັ້ງຄ່າ; ຂັ້ນໄດ ເປີດແບບຮ່າງ ຫຼື ປະເພດ; ຝາຜ້າມ່ານ ເປີດແຜງ; ປະຕູ ຫຼື ປ່ອງຢ້ຽມ ເປີດປະເພດ; ພື້ນດິນ ເປີດຈຸດ; ຂໍ້ຄວາມ ເປີດຄຳສັບ; ທ່ອນແຂງ ຫຼື ຊິ້ນສ່ວນ Studio ເປີດໂໝດແກ້ໄຂ. ການຄລິກສອງເທື່ອໃນບ່ອນຫວ່າງ ຫຼື ນອກໂໝດແກ້ໄຂ ຈະອອກຈາກມັນ ຄືກັບ Esc. ປິດ: ມີພຽງກຸ່ມ, ເຄື່ອງໝາຍຂອງມຸມມອງ, ມິຕິ ແລະ ໃນ 3D ທ່ອນແຂງ Studio ທີ່ເປີດ ຄືເກົ່າ.",
+  "What it says": "ສິ່ງທີ່ມັນບອກ",
   // Imperial scales, areas and volumes (in-app report #229, decision 1131).
   "Scale (1:50, or 1/4\" = 1'-0\")": "ມາດຕາສ່ວນ (1:50, ຫຼື 1/4\" = 1'-0\")",
   "A scale is 1:1 to 1:10000 (1/4\" = 1'-0\" is 1:48).": "ມາດຕາສ່ວນແມ່ນ 1:1 ຫາ 1:10000 (1/4\" = 1'-0\" ແມ່ນ 1:48).",
