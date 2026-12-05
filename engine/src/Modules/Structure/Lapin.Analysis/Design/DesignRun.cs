@@ -15,6 +15,8 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
 {
     /// <summary>Its buckling lengths as the checks took them (§14.24): k·L, the αcr ones when asked, which is used.</summary>
     public LengthsInfo? Lengths { get; init; }
+    /// <summary>The standard it was checked by, as the results name it (docs/plan-aci-aisc.md §2).</summary>
+    public string? Standard { get; init; }
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation) ?? Checks.MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
 }
@@ -112,6 +114,7 @@ public sealed class DesignRun
         if (ndp.Name != ConcreteNdp.RecommendedName)
             Notes.Add($"The concrete checks take the „{ndp.Label}” NDP profile (analysis.setDesign {ConcreteNdp.Key}).");
         Run.SnowDuration = DesignSettings.Choice(project, "snowDuration", DesignSettings.SnowDurations);
+        StandardNotes(m, project);
         try { Bars(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Shells(m, project); }
@@ -146,6 +149,24 @@ public sealed class DesignRun
             Notes.Add($"The project's best practices ({string.Join(", ", BestPracticeRules.Select(r => r.Label))}) read no element here: {string.Join("; ", BestPracticeRules.Select(r => BestPracticeRuleSection.MetricOf(r.Key)?.Reads).Distinct())}.");
     }
 
+    /// <summary>
+    /// What the project's standards say of the run (docs/plan-aci-aisc.md §2): the standard and edition of each material that is
+    /// not the Eurocode, what it leaves out, and the combinations it expects.
+    /// </summary>
+    void StandardNotes(IModelView m, JsonObject? project)
+    {
+        var concrete = ConcreteStandard = DesignStandards.ConcreteOf(project);
+        var steel = SteelStandard = DesignStandards.SteelOf(project);
+        foreach (var s in new[] { concrete, steel }.Where(s => s.Key is DesignStandards.Aci318 or DesignStandards.Aisc360))
+            Notes.Add($"{(s.Material == "concrete" ? "Concrete" : "Steel")}: {s.Edition}, indicative: {s.Checks}. Not checked: {s.NotChecked}.");
+        if (concrete.Key == DesignStandards.Aci318 || steel.Key == DesignStandards.Aisc360)
+        {
+            var set = CombinationSettings.Of(m).Set;
+            if (set != CombinationSettings.Asce7)
+                Notes.Add("The combinations are not ASCE/SEI 7-22's: ACI 318-25 and AISC 360-22 (LRFD) take the strength combinations of ASCE/SEI 7-22 §2.3.1 (Combinations → Set of factors: ASCE/SEI 7-22 LRFD, or combinations of your own).");
+        }
+    }
+
     // ------------------------------------------------------------ bars
 
     enum End { Free, Fixed, Pinned, Joined }
@@ -162,6 +183,8 @@ public sealed class DesignRun
         var slabNodes = sp.Model.Shells.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
         var cv = Values(m, project);
+        var concreteStd = DesignStandards.ConcreteOf(project);
+        var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
         for (var k = 0; k < members.Count && k < sp.Frames.Count; k++)
@@ -224,6 +247,16 @@ public sealed class DesignRun
                     // The analysis refuses a bar without E, so E is there; G is the analysis' own (the material's ν).
                     if (props != null && mm.Mat.Fy == null) { notes.Add(NoFy); checks = []; break; }
                     if (props == null || mm.Mat.Fy is not { } fy || mm.Mat.E is not { } es) { notes.Add("No fy or no section properties: not checked."); checks = []; break; }
+                    if (steelStd.Key == DesignStandards.Aisc360)
+                    {
+                        // AISC 360-22 (docs/plan-aci-aisc.md §4): k·L as the user's (the αcr lengths are EN 1993's), Lb the unrestrained length.
+                        var am = new AiscMember(shape, props, fy.Value, l, lcrY, lcrZ, llt)
+                        {
+                            Fu = AiscDesign.FuOfGrade(mm.Mat.Grade), Cb = DesignSettings.Num(own, "cb"), LengthsSource = lengths,
+                        };
+                        checks = AiscDesign.Check(am, sets);
+                        break;
+                    }
                     var member = new SteelMember(shape, props, fy.Value, es.Value, l, lcrY, lcrZ, llt)
                     {
                         G = StructuralMaterials.ShearModulus(mm.Mat, es.Value, out _), LengthsSource = lengths, Method = DesignSettings.Choice(project, "steelInteraction", DesignSettings.SteelMethods),
@@ -239,6 +272,17 @@ public sealed class DesignRun
                     if (mm.Mat.Fc is not { } fc) { notes.Add(NoFck); checks = []; break; }
                     var c = cv with { Fck = fc.Value };
                     var column = src.Kind == "column" || vertical;
+                    if (concreteStd.Key == DesignStandards.Aci318)
+                    {
+                        if (column)
+                        {
+                            checks = [new Check("aci.column", "Column", "ACI 318-25 Chapter 10, 22.4", 0, [],
+                                "ACI 318-25 columns (axial force with biaxial bending, ties) are not in this stage (docs/plan-aci-aisc.md §6): not verified.", false)];
+                            break;
+                        }
+                        (checks, need) = AciDesign.Check(AciBeamOf(m, project, own, src.SourceId, shape, l, fc.Value, k, e, cantilever, members, c.Ndp), sets);
+                        break;
+                    }
                     var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var beff = column ? 0 : FlangeWidth(f, e, sys, members, sp.Model);
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys) { LengthsSource = lengths, Beff = beff };
@@ -279,6 +323,7 @@ public sealed class DesignRun
                 notes.Add($"From αcr (shown only, not used): l0 {(shown.Y.FromAlpha is { } ay ? Checks.F(ay, "0.##") + " m" : "–")} about the strong axis, {(shown.Z.FromAlpha is { } az ? Checks.F(az, "0.##") + " m" : "–")} about the weak one, under „{sets.First(x => x.Key == shownKey).Name}”: the analysis' EI is uncracked, and EN 1992-1-1 5.8.3.2 gives l0 by its own formulae (the checks keep k·L).");
             Members.Add(new MemberDesign(k, e.Id, src.SourceId, src.Name, kind, mm.Mat.Grade, src.Kind, storey, checks, need, notes)
             {
+                Standard = kind switch { "steel" => steelStd.Label, "concrete" => concreteStd.Label, _ => "SR EN 1995-1-1" },
                 Lengths = new LengthsInfo(lcrY, lcrZ, DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
                     informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY), Informed(shown.Z, lcrZ), shown.Text)) : shown,
                     shown != null ? shownKey : null, shown != null ? sets.First(x => x.Key == shownKey).Name : null),
@@ -503,6 +548,58 @@ public sealed class DesignRun
         return (st is { Count: > 0 } ? st : null, bars);
     }
 
+    /// <summary>
+    /// An ACI 318-25 beam from the model (docs/plan-aci-aisc.md §3): its rectangle, f'c, fy and fyt (the project's fyk, else
+    /// 420 MPa, Grade 60), the depths to the bars from the cover and the stirrups of its type (else the project's, 40 mm by
+    /// default) and the bars modelled on each face (their diameter, else the project's), the stirrups zone by zone, the span system.
+    /// </summary>
+    AciBeam AciBeamOf(IModelView m, JsonObject? project, JsonObject? own, string sourceId, SectionShape shape, double l, double fc, int k, FrameElement e, bool cantilever,
+        List<FrameElement> members, ConcreteNdp ndp)
+    {
+        var fy = DesignSettings.Num(project, "fyk") ?? 420e6;
+        var layout = m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is { } type && type.Attrs[StirrupLayout.Key] is JsonObject so && StirrupLayout.From(so) is { Enabled: true } sl ? sl : null;
+        var cover = layout?.Cover ?? DesignSettings.Num(project, "cover") ?? 0.040;
+        var stirrup = layout?.Diameter ?? DesignSettings.Num(project, "stirrup") ?? 0.010;
+        var bars = ModelledBars(m, sourceId);
+        var bar = DesignSettings.Num(project, "bar") ?? 0.016;
+        double D(double? dia) => shape.Depth - (cover + stirrup + (dia ?? bar) / 2);
+        var zones = layout?.Along(l).Where(z => z.Step > 0).Select(z => new AciStirrupZone(z.From, z.To, layout.AswS(z.Step), z.Step)).ToList();
+        var (sys, _) = SystemOf(own, k, e, cantilever, members, ndp);
+        var system = sys switch { "cantilever" => "cantilever", "end span of a continuous beam" => "end", "interior span" => "interior", "flat slab" => "flat", _ => "simple" };
+        return new AciBeam(shape.Width, shape.Depth, l, fc, fy, fy, D(bars.BottomBar), D(bars.TopBar))
+        {
+            System = system, BottomProvided = bars.Bottom, TopProvided = bars.Top, Stirrups = zones is { Count: > 0 } ? zones : null, Cover = layout?.Cover,
+        };
+    }
+
+    Dictionary<string, List<Entity>>? _barsByHost;
+
+    /// <summary>
+    /// The bars the rebar module models on a beam's faces (<c>LapinRebar</c> hosted by it, layer Top or Bottom): each face's area
+    /// (m², the bars × their copies across, as if all cross one section) and its largest diameter; null for a face without bars.
+    /// </summary>
+    (double? Bottom, double? Top, double? BottomBar, double? TopBar) ModelledBars(IModelView m, string sourceId)
+    {
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        if (!_barsByHost.TryGetValue(sourceId, out var list)) return (null, null, null, null);
+        (double? Area, double? Bar) Face(string layer)
+        {
+            double area = 0, dia = 0;
+            foreach (var b in list.Where(b => string.Equals(b.Str("layer"), layer, StringComparison.OrdinalIgnoreCase)))
+            {
+                var d = b.NumOrNull("diameter") ?? 0.012;
+                var count = Math.Clamp(Math.Round(b.Num("count", 1)), 1, 10_000);
+                var across = b.Attrs["across"] is JsonObject a && Json.Number(a["count"]) is { } ac ? Math.Max(1, Math.Round(ac)) : 1;
+                area += count * across * Math.PI * d * d / 4;
+                dia = Math.Max(dia, d);
+            }
+            return area > 0 ? (area, dia) : (null, null);
+        }
+        var (bottom, bb) = Face("Bottom");
+        var (top, tb) = Face("Top");
+        return (bottom, top, bb, tb);
+    }
+
     /// <summary>Timber's deflections in each characteristic combination: winst, and wfin with kdef on the quasi-permanent part (2.3.2.2).</summary>
     List<(string Key, string Name, double[] Inst, double[] Fin)> TimberDeflections(int member, double kdef)
     {
@@ -540,6 +637,8 @@ public sealed class DesignRun
         List<ShellForces[]>? nodal = null;
         var slabTop = sp.Surfaces.Where(s => s.Value.Kind == "slab").SelectMany(s => byGroup.GetValueOrDefault(s.Key) ?? []).SelectMany(i => p.Shells[i].Nodes).ToHashSet();
         var settings = SeismicSettings.Of(m);
+        var aci = DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318;
+        var aciSkipped = new List<string>();
         foreach (var (g, info) in sp.Surfaces.OrderBy(x => x.Value.Name, StringComparer.Ordinal))
         {
             if (!byGroup.TryGetValue(g, out var shells)) continue;
@@ -549,12 +648,19 @@ public sealed class DesignRun
             var storey = srcShell?.Source.StoreyId ?? Spatial.StoreyOf(m, info.SourceId)?.Id;
             if (info.Kind == "wall")
                 Walls.Add(Wall(m, project, g, info.SourceId, info.Name, mm, storey, shells, sets, seismic, srun, slabTop, settings));
+            if (mm.Mat.Kind == "concrete" && mm.Mat.Fc != null && aci)
+            {
+                aciSkipped.Add(info.Name);
+                continue;
+            }
             if (mm.Mat.Kind == "concrete" && mm.Mat.Fc is { } fc)
             {
                 nodal ??= Run.UlsShellNodal();
                 Surfaces.Add(Reinforcement(g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets));
             }
         }
+        if (aciSkipped.Count > 0)
+            Notes.Add($"Not checked by ACI 318-25 in this stage: the concrete slabs and walls ({string.Join(", ", aciSkipped.Take(8))}{(aciSkipped.Count > 8 ? "…" : "")}): their flexure, shear and punching come in a later stage (docs/plan-aci-aisc.md §6).");
     }
 
     readonly Dictionary<(FrameProblem, int), double[]> _k = new(ReferenceEqualityComparerTuple.Instance);
@@ -832,13 +938,13 @@ public sealed class DesignRun
 
     public JsonObject ChecksJson(string? material, string? storeyId)
     {
-        var o = new JsonObject { ["ok"] = Ok, ["indicative"] = true, ["ms"] = Math.Round(Ms, 1) };
+        var o = new JsonObject { ["ok"] = Ok, ["indicative"] = true, ["ms"] = Math.Round(Ms, 1), ["standards"] = StandardsJson() };
         bool Takes(string mat, string? storey) => (material == null || material == mat) && (storeyId == null || storeyId == storey);
         o["members"] = new JsonArray(Members.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Checks.Any(c => c.Done), ["governing"] = Gov(x.Governing),
-            ["lengths"] = LengthsJson(x.Lengths),
+            ["lengths"] = LengthsJson(x.Lengths), ["standard"] = x.Standard,
         }).ToArray());
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
@@ -866,6 +972,12 @@ public sealed class DesignRun
         return o;
     }
 
+    /// <summary>The standards the run took, by material: {concrete, steel}, each {key, label, edition, checks, notChecked}.</summary>
+    public JsonObject StandardsJson() => new() { ["concrete"] = ConcreteStandard.ToJson(), ["steel"] = SteelStandard.ToJson() };
+
+    public DesignStandard ConcreteStandard { get; private set; } = DesignStandards.Ec2Standard;
+    public DesignStandard SteelStandard { get; private set; } = DesignStandards.Ec3Standard;
+
     /// <summary>One element's checks in detail: each piece's (or surface's, or wall's) checks with their values.</summary>
     public JsonObject CheckJson(string id)
     {
@@ -879,7 +991,7 @@ public sealed class DesignRun
             ["members"] = new JsonArray(ms.Select(x => (JsonNode)new JsonObject
             {
                 ["id"] = x.Id, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
-                ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
+                ["standard"] = x.Standard, ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
                 ["reinforcement"] = x.Need is { } n ? NeedJson(n) : null, ["lengths"] = LengthsJson(x.Lengths),
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject

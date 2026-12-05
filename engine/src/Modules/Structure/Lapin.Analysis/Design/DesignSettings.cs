@@ -27,6 +27,7 @@ public static class DesignSettings
         new("lcrY", 0.01, 200, false, true, "the buckling length about the strong axis (m)"),
         new("lcrZ", 0.01, 200, false, true, "the buckling length about the weak axis (m)"),
         new("llt", 0, 200, false, true, "the laterally unrestrained length (m; 0: restrained)"),
+        new("cb", 1, 3, false, true, "AISC 360-22's lateral-torsional buckling modification factor Cb (F1; none: by F1-1 from the moment diagram)"),
         new("serviceClass", 1, 3, true, true, "the timber's service class (1, 2 or 3)"),
         new("cover", 0.005, 0.1, true, false, "the concrete cover to the stirrups (m)"),
         new("bar", 0.006, 0.05, true, false, "the main bars' diameter (m)"),
@@ -75,6 +76,8 @@ public static class DesignSettings
         new("steelInteraction", () => SteelMethods, "The steel interaction method is A (EN 1993-1-1 Annex A, method 1) or B (Annex B, method 2)."),
         new("snowDuration", () => SnowDurations, "The snow's load duration for timber is short or medium."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new(DesignStandards.ConcreteKey, () => DesignStandards.Concrete, $"The concrete standard is one of {string.Join(", ", DesignStandards.Concrete)}."),
+        new(DesignStandards.SteelKey, () => DesignStandards.Steel, $"The steel standard is one of {string.Join(", ", DesignStandards.Steel)}."),
         new(ConcreteNdp.Key, () => ConcreteNdp.Names, $"The concrete NDP profile is one of {string.Join(", ", ConcreteNdp.Names)} (a pack's own are added to these)."),
     ];
 
@@ -153,7 +156,12 @@ public static class DesignSettings
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = SteelDesign.GammaM0, ["gammaM1"] = SteelDesign.GammaM1, ["gammaM2"] = SteelDesign.GammaM2,
                 ["timberInst"] = TimberDesign.InstLimit, ["timberFin"] = TimberDesign.FinLimit,
+                [DesignStandards.ConcreteKey] = DesignStandards.Ec2, [DesignStandards.SteelKey] = DesignStandards.Ec3,
             },
+            // The standards a project may take for each material (docs/plan-aci-aisc.md §2), the Eurocode first (the default).
+            ["standards"] = new JsonArray(DesignStandards.All.Select(x => (JsonNode)x.ToJson()).ToArray()),
+            [DesignStandards.ConcreteKey] = new JsonArray(DesignStandards.Concrete.Select(x => (JsonNode)x).ToArray()),
+            [DesignStandards.SteelKey] = new JsonArray(DesignStandards.Steel.Select(x => (JsonNode)x).ToArray()),
             ["systems"] = new JsonArray(Systems.Select(s => (JsonNode)s).ToArray()),
             ["steelInteraction"] = new JsonArray(SteelMethods.Select(s => (JsonNode)s).ToArray()),
             ["snowDuration"] = new JsonArray(SnowDurations.Select(s => (JsonNode)s).ToArray()),

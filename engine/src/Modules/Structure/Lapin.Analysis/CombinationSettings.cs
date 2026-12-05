@@ -16,9 +16,9 @@ namespace Lapin.Analysis;
 public sealed record CombinationSettings
 {
     public const string Key = "analysisCombinations";
-    public const string En = "en", Cr0 = "cr0";
+    public const string En = "en", Cr0 = "cr0", Asce7 = "asce7";
     /// <summary>Lapin's own sets' names (a rule pack may add others: <see cref="LoadRuleSection"/>).</summary>
-    public static readonly string[] SetNames = [En, Cr0];
+    public static readonly string[] SetNames = [En, Cr0, Asce7];
     public const string Expression610 = "6.10", Expression610ab = "6.10ab";
     public static readonly string[] Expressions = [Expression610, Expression610ab];
     public const double DefaultXi = 0.85;
@@ -66,8 +66,15 @@ public sealed record CombinationSettings
         _ => Categories.TableOf(c),
     }));
 
+    /// <summary>
+    /// ASCE/SEI 7-22 §2.3.1's basic strength combinations (LRFD), for ACI 318-25 and AISC 360-22 (docs/plan-aci-aisc.md §5): its
+    /// factors are the combinations' own (<see cref="Combinations"/> writes them: 1.4D; 1.2D + 1.6L + 0.5(Lr or S); 1.2D +
+    /// 1.6(Lr or S) + (L or 0.5W); 1.2D + 1.0W + L + 0.5(Lr or S); 0.9D + 1.0W), γ here only what the dialog shows.
+    /// </summary>
+    public static readonly FactorSet Asce7Set = new(Asce7, "ASCE/SEI 7-22 §2.3.1 (LRFD)", 1.2, 0.9, 1.6, TableFrom(Categories.TableOf));
+
     /// <summary>Lapin's set of a name (en for any other).</summary>
-    public static FactorSet SetOf(string? name) => name == Cr0 ? Cr0Set : EnSet;
+    public static FactorSet SetOf(string? name) => name == Cr0 ? Cr0Set : name == Asce7 ? Asce7Set : EnSet;
 
     public string Set { get; init; } = En;
     public double? OwnGammaGSup { get; init; }

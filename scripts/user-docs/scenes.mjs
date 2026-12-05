@@ -7802,6 +7802,53 @@ export const scenes = [
     },
   },
   {
+    // Design standards (issue #190, docs/plan-aci-aisc.md, decision 1179): the concrete frame checked by ACI 318-25 and a steel
+    // column by AISC 360-22 LRFD, under ASCE/SEI 7-22's combinations; the table names each element's standard and the line above
+    // it the project's; the two lists under Design values of the project choose them.
+    id: 'analysis-standards',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const steel = (await t.cmd('structure.createColumnType', { section: 'HEB 200', material: 'S235' })).id;
+      const mat = (await t.nodes()).find((n) => n.name === concrete && n.type === 'IfcMaterial');
+      if (mat) await t.cmd('material.setData', { id: mat.id, params: [{ pset: 'Pset_MaterialCommon', name: 'MassDensity', value: 2500 }] });
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('structure.addColumn', { storeyId: ground, x: 10, y: 0, typeId: steel });
+      await t.cmd('structure.addPadFooting', { storeyId: ground, x: 10, y: 0 });
+      await t.cmd('analysis.defaultCases', {});
+      const cases = (await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases;
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
+      await t.cmd('analysis.addPointLoad', { storeyId: ground, at: [10, 0], z: 2.9, value: 300, caseId: cases.find((c) => c.code === 'Q-A').id });
+      await t.cmd('analysis.addPointLoad', { storeyId: ground, at: [10, 0], z: 2.9, value: 8, direction: '+x', caseId: cases.find((c) => c.code === 'W').id });
+      await t.cmd('analysis.setDesign', { concreteStandard: 'ACI318-25', steelStandard: 'AISC360-22' });
+      await t.cmd('analysis.setCombinationOptions', { set: 'asce7' });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const checks = t.page.locator('[data-testid=analysis-checks]');
+      await t.until(async () => (await checks.locator('[data-testid=checks-members] tbody tr').count()) >= 9, 'the Checks section lists the bars', 120000);
+      const found = await t.call('doc.query', { name: 'analysis.checks', args: {} });
+      t.expect(found.standards?.concrete?.key === 'ACI318-25' && found.standards?.steel?.key === 'AISC360-22', `the run takes ACI 318-25 and AISC 360-22 (${JSON.stringify(found.standards)})`);
+      t.expect(found.members.some((m) => m.standard === 'ANSI/AISC 360-22') && found.members.some((m) => m.standard === 'ACI CODE-318-25'), 'each bar names its standard');
+      t.expect(await checks.locator('[data-testid=checks-standards]').count() === 1, 'the line above the table names the standards');
+      await tallShot(t, 'analysis-standards', '[data-testid=analysis-checks]');
+      const values = checks.locator('[data-testid=checks-design-values]');
+      await values.evaluate((e) => { e.open = true; e.scrollIntoView({ block: 'start' }); });
+      await t.wait(400);
+      t.expect(await values.locator('[data-testid=design-concreteStandard]').count() === 1 && await values.locator('[data-testid=design-steelStandard]').count() === 1, 'Design values of the project chooses the standards');
+      await tallShot(t, 'analysis-standards-values', '[data-testid=checks-design-values]');
+    },
+  },
+  {
     // Decision 445: File → Preferences (grid and snaps), the snap menu, a UCS in a plan, the project's points in 3D.
     id: 'preferences',
     touches: ['core', 'drafting'],

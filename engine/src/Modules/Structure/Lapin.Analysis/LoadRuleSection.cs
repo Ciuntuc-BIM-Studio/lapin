@@ -24,7 +24,10 @@ public sealed class LoadRuleSection : IRuleSection
 
     /// <summary>Lapin's own sets, by name: the code's values as data.</summary>
     public static readonly IReadOnlyDictionary<string, CombinationSettings.FactorSet> BuiltinSets =
-        new Dictionary<string, CombinationSettings.FactorSet> { [CombinationSettings.En] = CombinationSettings.EnSet, [CombinationSettings.Cr0] = CombinationSettings.Cr0Set };
+        new Dictionary<string, CombinationSettings.FactorSet>
+        {
+            [CombinationSettings.En] = CombinationSettings.EnSet, [CombinationSettings.Cr0] = CombinationSettings.Cr0Set, [CombinationSettings.Asce7] = CombinationSettings.Asce7Set,
+        };
 
     public JsonObject Default => new()
     {

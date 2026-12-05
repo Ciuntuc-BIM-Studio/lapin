@@ -102,7 +102,7 @@ function DesignFields({ node }: { node: NodeDto }) {
   const ids = selectionWith(node, (n) => (BAR_CLASSES as readonly string[]).includes(n.type));
   const o = useAnalysis<DesignOptionsDto>('analysis.designOptions');
   const set = (key: string, v: number | string | null) => void execute('analysis.setDesign', { ids, [key]: v });
-  const num = (key: 'ky' | 'kz' | 'lcrY' | 'lcrZ' | 'llt' | 'timberInst' | 'timberFin', label: string, title: string) => (
+  const num = (key: 'ky' | 'kz' | 'lcrY' | 'lcrZ' | 'llt' | 'cb' | 'timberInst' | 'timberFin', label: string, title: string) => (
     <Field key={key} label={label} title={title} test={`design-own-${key}`} value={own[key] === undefined ? '' : String(own[key])}
       onApply={(text) => { const v = parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
   );
@@ -117,6 +117,7 @@ function DesignFields({ node }: { node: NodeDto }) {
         {num('lcrY', 'Lcr,y (m)', 'The buckling length about the strong axis, in metres: instead of the factor')}
         {num('lcrZ', 'Lcr,z (m)', 'The buckling length about the weak axis, in metres: instead of the factor')}
         {num('llt', 'LLT (m)', 'The laterally unrestrained length of a beam, in metres (0: restrained); empty: what the slab it carries gives')}
+        {num('cb', 'Cb', 'AISC 360-22 only: the lateral-torsional buckling modification factor Cb (1 to 3); empty: by F1-1 from the moment diagram')}
         {num('timberInst', 'Timber deflection inst. L/', "The timber bar's instantaneous deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         {num('timberFin', 'Timber deflection final L/', "The timber bar's final deflection limit as the span over this number (100 to 1000; a cantilever's span is twice its length); empty: the project's")}
         <label className="row small" title="Where the buckling lengths come from: the k·L above, or the lowest buckling mode of the model (αcr), never shorter than k·L; empty: the project's">

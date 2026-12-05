@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, projectText, projectValue, storeysOf, summary,
+  barReinforcementText, filterRows, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -180,5 +180,20 @@ describe('the line under the practice table on what it does not measure (issue #
     expect(practiceScopeLines([
       { key: 'concrete.leverArm', name: 'Lever arm z/d', measured: 'concrete beams in bending', notMeasured: 'slabs and columns' },
     ])).toEqual(['Lever arm z/d is read on concrete beams in bending only. Not measured yet: slabs and columns.']);
+  });
+});
+
+describe('design standards (issue #190, docs/plan-aci-aisc.md)', () => {
+  const std = (key: string, material: string, label: string) => ({ key, material, label, edition: label, checks: '', notChecked: '' });
+  const options = { standards: [std('EC2', 'concrete', 'SR EN 1992-1-1'), std('ACI318-25', 'concrete', 'ACI CODE-318-25'), std('EC3', 'steel', 'SR EN 1993-1-1'), std('AISC360-22', 'steel', 'ANSI/AISC 360-22')] };
+  it('lists each material\'s standards, the Eurocode first, and none from an older engine', () => {
+    expect(standardsFor(options, 'concrete').map((s) => s.key)).toEqual(['EC2', 'ACI318-25']);
+    expect(standardsFor(options, 'steel').map((s) => s.key)).toEqual(['EC3', 'AISC360-22']);
+    expect(standardsFor(null, 'steel')).toEqual([]);
+  });
+  it('names the standards the run took, and carries each bar\'s into its row', () => {
+    expect(standardsLine({ concrete: options.standards[1], steel: options.standards[2] })).toEqual({ concrete: 'ACI CODE-318-25', steel: 'SR EN 1993-1-1' });
+    expect(standardsLine(undefined)).toBeNull();
+    expect(groupBySource([member('a', 'A', 0.5, { standard: 'ANSI/AISC 360-22' })])[0].standard).toBe('ANSI/AISC 360-22');
   });
 });

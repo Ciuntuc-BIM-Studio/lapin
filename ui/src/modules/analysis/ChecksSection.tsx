@@ -7,7 +7,7 @@ import { useResults } from './useResults';
 import { ensureChecks, setColour, useChecks } from './useChecks';
 import {
   filterRows, formatArea, formatUtilisation, groupBySource, formatLength, lengthSource, lengthsTitle, LAYERS, LAYER_LABEL, MATERIAL_LABEL, MATERIALS, PROJECT_FIELDS, projectText, projectValue,
-  practiceText, practiceVerdict, practicesFor, practiceScopeLines, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
+  practiceText, practiceVerdict, practicesFor, practiceScopeLines, standardsFor, standardsLine, storeysOf, summary, surfaceRows, utilisationColour, wallRows, wallSums,
   type BestPracticeDto, type BestPracticeScopeDto, type DesignOptionsDto, type ElementRow, type SurfaceRow,
 } from './checks';
 import { useAnalysis } from './hooks';
@@ -62,6 +62,11 @@ export function ChecksSection() {
       {error && !checks && <p className="muted small">{error}</p>}
       {checks && (
         <>
+          {standardsLine(checks.standards) && (
+            <p className="small" data-testid="checks-standards">
+              <span>Concrete</span>: <b data-no-i18n>{standardsLine(checks.standards)!.concrete}</b> · <span>Steel</span>: <b data-no-i18n>{standardsLine(checks.standards)!.steel}</b>
+            </p>
+          )}
           <div className="row wrap">
             <label className="row small"><span>Material</span>
               <select aria-label="Material" data-testid="checks-material" value={material} onChange={(e) => setMaterial(e.target.value)}>
@@ -80,13 +85,14 @@ export function ChecksSection() {
           {shownMembers.length > 0 ? (
             <div className="seismic-scroll">
               <table className="standards-table" data-testid="checks-members">
-                <thead><tr><th>Element</th><th>Material</th><th title="The most loaded check divided by its resistance: more than 1 fails">Utilisation</th><th title="The buckling lengths used about the strong and the weak axis, in metres; hover for k·L, the length from αcr and why">Lcr,y / Lcr,z (m)</th><th>Governing check</th><th>Clause</th><th title="The combination that gives the governing check">Governing combination</th></tr></thead>
+                <thead><tr><th>Element</th><th>Material</th><th title="The most loaded check divided by its resistance: more than 1 fails">Utilisation</th><th title="The design standard the element was checked by">Standard</th><th title="The buckling lengths used about the strong and the weak axis, in metres; hover for k·L, the length from αcr and why">Lcr,y / Lcr,z (m)</th><th>Governing check</th><th>Clause</th><th title="The combination that gives the governing check">Governing combination</th></tr></thead>
                 <tbody>
                   {shownMembers.map((r) => (
                     <tr key={r.sourceId} className="clickable" data-testid="checks-member-row" data-id={r.sourceId} onClick={() => select(r.sourceId)}>
                       <td data-no-i18n>{r.name}{r.pieces > 1 ? ` ×${r.pieces}` : ''}</td>
                       <td title={MATERIAL_LABEL[r.material] ?? r.material}><span data-no-i18n>{r.grade || r.material}</span></td>
                       <td><UtilisationBar u={r.utilisation} /></td>
+                      <td data-no-i18n data-testid="checks-member-standard">{r.standard ?? ''}</td>
                       <td title={r.lengths ? lengthsTitle(r.lengths) : undefined} data-testid="checks-lcr" data-source={r.lengths ? `${r.lengths.y.source}/${r.lengths.z.source}` : ''} data-no-i18n>
                         {r.lengths ? <>{formatLength(r.lengths.y.used)} <small className="muted">{lengthSource(r.lengths.y)}</small> / {formatLength(r.lengths.z.used)} <small className="muted">{lengthSource(r.lengths.z)}</small></> : '–'}
                       </td>
@@ -264,6 +270,20 @@ function DesignValues() {
           <select aria-label="Timber service class" data-testid="design-serviceClass" value={(own.serviceClass as number | undefined) ?? ''} onChange={(e) => set('serviceClass', e.target.value === '' ? null : Number(e.target.value))}>
             <option value="">Default</option>
             {[1, 2, 3].map((c) => <option key={c} value={c} data-no-i18n>{c}</option>)}
+          </select>
+        </label>
+        <label className="row small" title="The standard the concrete bars are checked by: the Eurocode (EN 1992-1-1), or ACI 318-25 (beams: flexure, shear, the torsion threshold; columns and slabs not yet)">
+          <span>Concrete standard</span>
+          <select aria-label="Concrete standard" data-testid="design-concreteStandard" value={(own.concreteStandard as string | undefined) ?? ''} onChange={(e) => set('concreteStandard', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default (EN 1992-1-1)</option>
+            {standardsFor(o, 'concrete').map((s) => <option key={s.key} value={s.key} title={s.edition} data-no-i18n>{s.label}</option>)}
+          </select>
+        </label>
+        <label className="row small" title="The standard the steel bars are checked by: the Eurocode (EN 1993-1-1), or AISC 360-22 LRFD (I shapes and HSS: tension, compression, flexure with lateral-torsional buckling, shear, combined forces)">
+          <span>Steel standard</span>
+          <select aria-label="Steel standard" data-testid="design-steelStandard" value={(own.steelStandard as string | undefined) ?? ''} onChange={(e) => set('steelStandard', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default (EN 1993-1-1)</option>
+            {standardsFor(o, 'steel').map((s) => <option key={s.key} value={s.key} title={s.edition} data-no-i18n>{s.label}</option>)}
           </select>
         </label>
         <label className="row small" title="The interaction factors of members in bending and compression (EN 1993-1-1 6.3.3): Annex A (method 1, the Romanian national annex's) or Annex B (method 2)">

@@ -11,7 +11,11 @@ export interface LengthsDto { fromAlpha: boolean; informative: boolean; combinat
 export interface CheckedDto {
   id: string; sourceId: string; name: string; material: string; grade?: string; kind: string; storeyId?: string | null;
   utilisation: number | null; ok: boolean; done?: boolean; governing?: GoverningDto | null; lengths?: LengthsDto | null;
+  /** The standard the bar was checked by (docs/plan-aci-aisc.md §2): SR EN 1992-1-1, ACI CODE-318-25, SR EN 1993-1-1, ANSI/AISC 360-22… */
+  standard?: string | null;
 }
+/** A design standard the project may take for a material (docs/plan-aci-aisc.md §2). */
+export interface DesignStandardDto { key: string; material: string; label: string; edition: string; checks: string; notChecked: string }
 export interface ReinforcementLayersDto { asxBottom: number; asyBottom: number; asxTop: number; asyTop: number }
 export interface SurfaceCheckedDto extends CheckedDto { reinforcement?: ReinforcementLayersDto | null }
 /** One of the project's best practices against the design (docs/plan-fem.md §12.12): advisory, never a mandatory check. */
@@ -27,6 +31,8 @@ export interface BestPracticeDto {
 export interface BestPracticeScopeDto { key: string; name: string; measured: string; notMeasured: string }
 export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
+  /** The standards the run took for concrete and steel. */
+  standards?: { concrete: DesignStandardDto; steel: DesignStandardDto };
   /** The practices the project's rule pack lists, and each against the design; none when it lists none. */
   bestPracticeRules?: number; bestPractices?: BestPracticeDto[]; bestPracticeScope?: BestPracticeScopeDto[];
 }
@@ -55,7 +61,9 @@ export interface WallsDto { ok: boolean; indicative: boolean; storeys: WallStore
 
 export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
-  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string };
+  defaults: { serviceClass: number; cover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; concreteStandard?: string; steelStandard?: string };
+  /** The standards a project may take, each material's Eurocode first (the default). */
+  standards?: DesignStandardDto[];
   systems: string[];
   bucklingLengths?: string[];
   /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
@@ -138,6 +146,8 @@ export const isChecked = (c: Pick<CheckedDto, 'utilisation' | 'done'>): boolean 
 export interface ElementRow {
   sourceId: string; name: string; material: string; grade: string; kind: string; storeyId: string | null; pieces: number;
   utilisation: number | null; ok: boolean; governing: GoverningDto | null; lengths: LengthsDto | null;
+  /** The standard it was checked by; none from an older engine. */
+  standard?: string;
 }
 
 /** Pieces of the analytical model share their element's id (sourceId): one row an element, its worst piece's utilisation, the worst first, the unchecked last. */
@@ -147,7 +157,7 @@ export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
     const u = isChecked(m) ? m.utilisation : null;
     const row = by.get(m.sourceId);
     if (!row) {
-      by.set(m.sourceId, { sourceId: m.sourceId, name: m.name, material: m.material, grade: m.grade ?? '', kind: m.kind, storeyId: m.storeyId ?? null, pieces: 1, utilisation: u, ok: m.ok, governing: m.governing ?? null, lengths: m.lengths ?? null });
+      by.set(m.sourceId, { sourceId: m.sourceId, name: m.name, material: m.material, grade: m.grade ?? '', kind: m.kind, storeyId: m.storeyId ?? null, pieces: 1, utilisation: u, ok: m.ok, governing: m.governing ?? null, lengths: m.lengths ?? null, standard: m.standard ?? undefined });
       continue;
     }
     row.pieces++;
@@ -275,14 +285,14 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
   if (!attr || typeof attr !== 'object') return {};
   const a = attr as Record<string, unknown>;
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
-  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined };
+  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined };
 }
 
 /** A number typed: empty is null (the default again), a number as typed (a comma too), anything else undefined (not applied). */
@@ -324,4 +334,14 @@ export const projectText = (v: number | undefined, scale: number): string => (v 
 export function projectValue(text: string, scale: number): number | null | undefined {
   const v = parseDesignValue(text);
   return v == null ? v : scale < 1 ? Math.round(v / scale) : v / scale;
+}
+
+/** The standards a project may take for a material ("concrete" or "steel"), the Eurocode first; an older engine's answer lists none. */
+export function standardsFor(o: Pick<DesignOptionsDto, 'standards'> | null | undefined, material: 'concrete' | 'steel'): DesignStandardDto[] {
+  return (o?.standards ?? []).filter((s) => s.material === material);
+}
+
+/** The line under the checks that names the standards the run took: "Concrete: ACI CODE-318-25 · Steel: SR EN 1993-1-1". */
+export function standardsLine(s: ChecksDto['standards']): { concrete: string; steel: string } | null {
+  return s ? { concrete: s.concrete.label, steel: s.steel.label } : null;
 }

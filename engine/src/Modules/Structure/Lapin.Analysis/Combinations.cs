@@ -80,6 +80,7 @@ public static class Combinations
     /// <summary>The generated combinations by the project's factors (a project without settings: EN 1990 recommended, as before §13).</summary>
     static (List<Combination> Combinations, List<string> Notes) Generated(LoadsReport report, CombinationSettings settings)
     {
+        if (settings.Set == CombinationSettings.Asce7) return Asce7(report);
         var (gSup, gInf, gQ) = (settings.GammaGSup, settings.GammaGInf, settings.GammaQ);
         // γd of the safety class (1 without one): on the unfavourable actions of the ultimate combinations; the favourable
         // permanent ones (the wind's uplift) keep γG,inf, and the serviceability ones are as they are.
@@ -187,6 +188,69 @@ public static class Combinations
                 ? $"Expressions 6.10a and 6.10b (EN 1990), ξ = {N(settings.Xi)}: the project's choice; CR 0-2012 itself has only its expression 6.9 (EN's 6.10)."
                 : $"Expressions 6.10a and 6.10b (EN 1990), ξ = {N(settings.Xi)}, instead of 6.10.");
         notes.Add("Not made yet: snow with the imposed load on roofs (EN 1991-1-1 3.3.2); the seismic combination comes with the seismic parameters (its own envelope).");
+        return (o, notes);
+    }
+
+    /// <summary>
+    /// ASCE/SEI 7-22 §2.3.1's basic combinations for strength design (docs/plan-aci-aisc.md §5), indicative: the permanent cases
+    /// are D; a case of the roofs' category (H) is Lr; a snow case S (its arrangements alternatives); a wind case W (its
+    /// directions alternatives); every other variable case L. (1) 1.4D; (2) 1.2D + 1.6L + 0.5(Lr or S); (3) 1.2D + 1.6(Lr or S) +
+    /// (L or 0.5W); (4) 1.2D + 1.0W + L + 0.5(Lr or S); (5) 0.9D + 1.0W. L keeps 1.0 in (3) and (4) (the 0.5 the exception allows
+    /// is the user's: switch the generated ones off and write them). Serviceability: D + L + (Lr or S) as the characteristic
+    /// one, D + 0.5L as the long-term one (Appendix CC's commentary). Rain R and the seismic ones (6, 7) are not made here.
+    /// </summary>
+    static (List<Combination> Combinations, List<string> Notes) Asce7(LoadsReport report)
+    {
+        var notes = new List<string>();
+        var used = new List<LoadCase>();
+        foreach (var c in report.Cases)
+        {
+            if (report.Empty(c)) notes.Add($"„{c.Code}” holds nothing: left out of the combinations.");
+            else used.Add(c);
+        }
+        var d = used.Where(c => c.Permanent).ToList();
+        var q = used.Where(c => c.Variable).ToList();
+        var w = q.Where(c => c.Wind).ToList();
+        var s = q.Where(c => !c.Wind && (c.Category == Categories.Snow || c.Takes(LoadCases.Snow))).ToList();
+        var lr = q.Where(c => !c.Wind && !s.Contains(c) && c.Category == "H").ToList();
+        var l = q.Where(c => !w.Contains(c) && !s.Contains(c) && !lr.Contains(c)).ToList();
+        foreach (var c in used.Where(c => !c.Permanent && !c.Variable))
+            notes.Add($"„{c.Code}” is an accidental action: ASCE/SEI 7-22 §2.5's extraordinary events are not made.");
+        // The roof's alternatives: the roof live loads together, or each snow arrangement.
+        var roofs = new List<(string Key, List<LoadCase> Cases)>();
+        if (lr.Count > 0) roofs.Add(("Lr", lr));
+        roofs.AddRange(s.Select(c => (c.Id, new List<LoadCase> { c })));
+        var o = new List<Combination>();
+        void Add(string key, string kind, params (IEnumerable<LoadCase> Cases, double F)[] parts)
+        {
+            var factors = new List<Factor>();
+            foreach (var (cases, f) in parts)
+                foreach (var c in cases)
+                {
+                    var had = factors.FindIndex(x => x.Case == c);
+                    if (had >= 0) factors[had] = factors[had] with { Value = factors[had].Value + f };
+                    else factors.Add(new Factor(c, f));
+                }
+            if (factors.All(x => Math.Abs(x.Value) < 1e-12) || o.Any(x => x.Key == key)) return;
+            o.Add(Make(key, kind, factors));
+        }
+        if (d.Count > 0) Add("uls/asce7/1", "uls", (d, 1.4));
+        var roofOrNone = roofs.Count > 0 ? roofs : [("none", new List<LoadCase>())];
+        foreach (var (rk, rc) in roofOrNone)
+        {
+            if (l.Count > 0) Add($"uls/asce7/2/{rk}", "uls", (d, 1.2), (l, 1.6), (rc, 0.5));
+            if (rc.Count > 0)
+            {
+                Add($"uls/asce7/3/{rk}/L", "uls", (d, 1.2), (rc, 1.6), (l, 1.0));
+                foreach (var wc in w) Add($"uls/asce7/3/{rk}/{wc.Id}", "uls", (d, 1.2), (rc, 1.6), ([wc], 0.5));
+            }
+            foreach (var wc in w) Add($"uls/asce7/4/{rk}/{wc.Id}", "uls", (d, 1.2), ([wc], 1.0), (l, 1.0), (rc, 0.5));
+            if (l.Count > 0 || rc.Count > 0) Add($"slsc/asce7/{rk}", "sls-characteristic", (d, 1.0), (l, 1.0), (rc, 1.0));
+        }
+        foreach (var wc in w) Add($"uls/asce7/5/{wc.Id}", "uls", (d, 0.9), ([wc], 1.0));
+        if (d.Count > 0 || l.Count > 0) Add("slsq/asce7", "sls-quasi", (d, 1.0), (l, 0.5));
+        o.RemoveAll(c => c.Factors.Count == 0);
+        notes.Add("Indicative: ASCE/SEI 7-22 §2.3.1's basic combinations (LRFD): D the permanent cases, Lr the roofs' (category H), S the snow, W the wind, L the other variable ones; L at 1.0 in (3) and (4), its exception's 0.5 the engineer's to write; rain and the seismic combinations (6, 7) not made.");
         return (o, notes);
     }
 
