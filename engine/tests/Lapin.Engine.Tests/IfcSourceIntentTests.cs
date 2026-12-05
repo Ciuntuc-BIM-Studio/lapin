@@ -71,6 +71,58 @@ public partial class IfcRecognitionTests
         Assert.Null(w.Attrs["imported"]?["properties"]?[ForeignIntents.SetName]);
     }
 
+    /// <summary>
+    /// Forum topic 380: the same curtain wall with a window in its second bay (an IfcWindow aggregated under it, no panel there) and the
+    /// window in its intent, as its doors are (decision 1184): Lapin's curtain wall window filling the cell, its GlobalId kept.
+    /// </summary>
+    [Fact]
+    public void A_window_aggregated_in_a_curtain_wall_comes_back_as_its_curtain_wall_window()
+    {
+        var x = new Foreign();
+        var cw = x.Element("IFCCURTAINWALL", "cw", "Curtain Wall:Storefront", x.Place(0, 0, 0), Null, E("NOTDEFINED"));
+        var parts = new List<string>();
+        string Part(string type, string key, double x0, double x1, double y0, double y1, double z0, double z1, string predefined) =>
+            x.F.Add(type, x.G(key), Null, S(key), Null, S(type == "IFCPLATE" ? "System Panel:Glazed" : "Rectangular Mullion:40 x 100"), x.Place(0, 0, 0),
+                x.Shape(x.Box((x0 + x1) / 2, (y0 + y1) / 2, z0, x1 - x0, y1 - y0, z1 - z0)), Null, E(predefined));
+        foreach (var (i, u) in new[] { 0.0, 1480, 2960 }.Select((u, i) => (i, u))) parts.Add(Part("IFCMEMBER", $"m{i}", u, u + 40, -50, 50, 0, 2700, "MULLION"));
+        foreach (var (i, (a, b)) in new[] { (40.0, 1480.0), (1520.0, 2960.0) }.Select((s, i) => (i, s)))
+        {
+            parts.Add(Part("IFCMEMBER", $"b{i}", a, b, -50, 50, 0, 40, "MULLION"));
+            parts.Add(Part("IFCMEMBER", $"t{i}", a, b, -50, 50, 2660, 2700, "MULLION"));
+            if (i == 0) parts.Add(Part("IFCPLATE", $"p{i}", a, b, -12.7, 12.7, 40, 2660, "CURTAIN_PANEL"));
+        }
+        // The window: OverallHeight and OverallWidth the cell's.
+        parts.Add(x.Element("IFCWINDOW", "win", "W1", x.Place(0, 0, 0), x.Shape(x.Box(2240, 0, 40, 1440, 60, 2620)), "2620.", "1440.", E("WINDOW"), E("SINGLE_PANEL"), Null));
+        x.F.Add("IFCRELAGGREGATES", x.G("cw-agg"), Null, Null, Null, cw, L(parts));
+        var section = new JsonObject { ["width"] = 0.04, ["depth"] = 0.1, ["offset"] = 0, ["engage"] = 0 };
+        Intent(x, cw, "cw", new JsonObject
+        {
+            ["kind"] = "curtainWall", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(3, 0), ["base"] = 0, ["height"] = 2.7,
+            ["spec"] = new JsonObject
+            {
+                ["u"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray(1.5) }, ["v"] = new JsonObject { ["mode"] = "offsets", ["offsets"] = new JsonArray() },
+                ["mullion"] = section.DeepClone(), ["transom"] = section.DeepClone(), ["boundary"] = section.DeepClone(), ["edge"] = true,
+                ["panel"] = new JsonObject { ["thickness"] = 0.0254, ["kind"] = "glass" },
+            },
+            ["windows"] = new JsonArray(new JsonObject { ["cell"] = "panel:1:0", ["id"] = x.Gid("win"), ["name"] = "W1", ["width"] = 1.44, ["height"] = 2.62, ["typeName"] = "Storefront window" }),
+        });
+        var f = Full();
+        var r = IfcImport.Run(f.Session, x.Write(Path.Combine(_dir, "curtain-window-intent.ifc")), null, out _);
+        output.WriteLine(r.ToJson().ToJsonString());
+        var w = f.Session.Model.Get(x.Gid("cw"))!;
+        Assert.Equal(CurtainWalls.Class, w.Class);
+        var window = f.Session.Model.Get(x.Gid("win"))!;
+        Assert.Equal(IfcClass.Window, window.Class);
+        Assert.Single(f.Session.Model.OfClass(IfcClass.Window));
+        Assert.Equal(w.Id, CurtainCells.WallOf(f.Session.Model, window)!.Id);
+        Assert.Equal("panel:1:0", window.Str(CurtainCells.CellKey));
+        var seat = CurtainCells.SeatOf(f.Session.Model, window)!;
+        Assert.Null(seat.Problem);
+        Assert.Equal(1.44, seat.Placed.Width, 6);
+        Assert.Equal(2.62, seat.Placed.Height, 6);
+        Assert.Equal("Storefront window", f.Session.Model.RelatingOf(window.Id, IfcClass.RelDefinesByType)!.Name);
+    }
+
     /// <summary>The same curtain wall's intent with its middle line where the file has none: the gate brings it as the file has it.</summary>
     [Fact]
     public void A_curtain_wall_whose_intent_differs_from_its_parts_stays_as_the_file_has_it()

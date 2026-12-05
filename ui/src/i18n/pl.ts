@@ -9319,8 +9319,24 @@ export const PL: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Zmiany tylko tej kopii są zachowywane jako odstępstwa.",
   "Double-click an item does the same": "Dwukrotne kliknięcie elementu robi to samo",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Na dolnym profilu",
+  "On the sill": "Na profilu",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Stoi na dolnym profilu ściany osłonowej, który pozostaje pod nimi; bez zaznaczenia stoi na podłodze, a profil jest pod nimi wycięty",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Panele, drzwi i okna ściany osłonowej",
+  "Panels, doors and windows…": "Panele, drzwi i okna…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Wybrane pola z własnym typem panelu lub z drzwiami albo oknem",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Kliknij pole (Shift lub Ctrl/⌘ dodaje kolejne). Typ panelu, drzwi lub okno poniżej trafia do wybranych; zachowują je, gdy siatka się zmienia.",
+  "New curtain wall window": "Nowe okno do ściany osłonowej",
+  "One light": "Jedno skrzydło",
+  "Two lights": "Dwa skrzydła",
+  "Fixed light": "Stałe szklenie",
+  "Top hung (awning)": "Odchylane górą (na zewnątrz)",
+  "Bottom hung (tilts in)": "Uchylne (uchyla się do wewnątrz)",
+  "From the face of the cell's bottom member to the window's bottom": "Od lica dolnego profilu pola do spodu okna",
+  "Window in the chosen": "Okno w wybranych",
+  "Take the window out": "Usuń okno",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Strona otwierania, strona i typ: zaznacz okno. Okno mniejsze od swojego pola dostaje rygiel nad sobą i pod sobą oraz słupek obok, przeszklone panelem pola.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Pola ściany osłonowej: przesuń drzwi lub okno albo nadaj polom wokół typ panelu",
   "None (fittings not modelled)": "Brak (okucia niemodelowane)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */

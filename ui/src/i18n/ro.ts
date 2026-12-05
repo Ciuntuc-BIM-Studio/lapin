@@ -9273,8 +9273,24 @@ export const RO: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Schimbările doar la această copie rămân ca abateri.",
   "Double-click an item does the same": "Dublu clic pe un element face la fel",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Pe bara de jos",
+  "On the sill": "Pe bară",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Stă pe bara de jos a peretelui cortină, care rămâne sub ea; nebifat, stă pe pardoseală și bara e tăiată sub ea",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Panourile, ușile și ferestrele peretelui cortină",
+  "Panels, doors and windows…": "Panouri, uși și ferestre…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Celule alese cu un tip de panou propriu sau cu o ușă sau o fereastră în ele",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Clic pe o celulă (Shift sau Ctrl/⌘ adaugă altele). Tipul de panou, ușa sau fereastra de mai jos merge la cele alese; îl păstrează când grila se schimbă.",
+  "New curtain wall window": "Fereastră nouă de perete cortină",
+  "One light": "Un canat",
+  "Two lights": "Două canate",
+  "Fixed light": "Fix",
+  "Top hung (awning)": "Rabatabilă sus (proiectantă)",
+  "Bottom hung (tilts in)": "Basculantă (se înclină spre interior)",
+  "From the face of the cell's bottom member to the window's bottom": "De la fața barei de jos a celulei până la baza ferestrei",
+  "Window in the chosen": "Fereastră în cele alese",
+  "Take the window out": "Scoate fereastra",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mâna, partea și tipul: selectează fereastra. O fereastră mai mică decât celula ei primește o traversă deasupra și dedesubt și un montant alături, vitrate cu panoul celulei.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Celulele peretelui cortină: mută ușa sau fereastra, sau dă celulelor din jur un tip de panou",
   "None (fittings not modelled)": "Fără (feroneria nemodelată)",
 };
 

@@ -9311,8 +9311,24 @@ export const ZH: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "仅对此副本的更改会作为覆盖保留。",
   "Double-click an item does the same": "双击某一项效果相同",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "立于底部横料上",
+  "On the sill": "立于横料上",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "门立于幕墙底部横料上，横料保留在门下；不勾选则门立于地面，门下的横料被截去",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "幕墙面板、门与窗",
+  "Panels, doors and windows…": "面板、门与窗…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "具有自己面板类型或装有门或窗的所选单元格",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "单击单元格（按住 Shift 或 Ctrl/⌘ 可多选）。下方的面板类型、门或窗会应用到所选单元格；网格变化时仍保留。",
+  "New curtain wall window": "新建幕墙窗",
+  "One light": "单扇",
+  "Two lights": "双扇",
+  "Fixed light": "固定窗",
+  "Top hung (awning)": "上悬窗",
+  "Bottom hung (tilts in)": "下悬窗（向内倾）",
+  "From the face of the cell's bottom member to the window's bottom": "从单元格底部横料的表面到窗底",
+  "Window in the chosen": "在所选单元格中放窗",
+  "Take the window out": "移除窗",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "开启方向、开启侧和类型：请选择窗。比单元格小的窗上下各加横档、旁边加竖梃，并用该单元格的面板镶玻璃。",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "幕墙的单元格：移动门或窗，或为周围单元格指定面板类型",
   "None (fittings not modelled)": "无（不建模五金件）",
 };
 

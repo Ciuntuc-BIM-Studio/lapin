@@ -16,6 +16,8 @@ For a door or a window, set **Opening** to **Door** (<kbd>DR</kbd>) or **Window*
 
 While Door or Window is on, the properties panel shows the type it will place, with its size: choose another there before you click the wall.
 
+A door or a window in a curtain wall's cell is put there from the curtain wall: select it, **Panels, doors and windows…**, choose the cells and **Door** or **Window** (see [A curtain wall's boundary and members](walls.md#a-curtain-walls-boundary-and-members)). Its type is a door or window type like any other, edited here in the configurator.
+
 The plan shows the door or window before you click. **The side of the wall your cursor is on is the side it opens to**, and the cursor can stand beside the wall as well as on it, so a thin wall is easy to place on. **Space** moves the hinges to the other jamb and stays that way until you press it again. In the 3D view, the face of the wall you click decides the side, and Space works the same, without the preview. You can still change both afterwards with **Hand** and **Side**.
 
 ![A door shown before the click, opening to the side the cursor is on](shots/fill-ghost.webp)

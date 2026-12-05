@@ -316,7 +316,7 @@ A double click on an element opens what it is edited in, in a plan, a section, a
 - a **floor**, a **ceiling**, a floor **opening**, a drawn **room**, a **platform** or a **hardscape**: its outline as a sketch (the same as right-click → **Edit sketch**), on a view of its own, finished with **Finish sketch**;
 - a **roof** or a **balcony**: its configurator;
 - a **stair** drawn by sketch: its sketch; another stair or a ramp, a **door** or a **window**: its type's dialog, on its type (as **Edit type…**);
-- a **curtain wall**: its **Panels and doors**;
+- a **curtain wall**: its **Panels, doors and windows**;
 - a **terrain**: its points, to drag or give a height (as **edit in 3D** in its properties);
 - a **Studio** solid or part: its edit mode (a second double click on it opens its sketch);
 - a member of a **group** or of a component's instance: the group, for editing;

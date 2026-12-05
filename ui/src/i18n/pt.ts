@@ -9317,8 +9317,24 @@ export const PT: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "As alterações só nesta cópia ficam como exceções.",
   "Double-click an item does the same": "Um duplo clique num elemento faz o mesmo",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Sobre o perfil inferior",
+  "On the sill": "Sobre o perfil",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Assenta no perfil inferior da fachada-cortina, que fica por baixo; desmarcado, assenta no pavimento e o perfil é cortado por baixo",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Painéis, portas e janelas da parede-cortina",
+  "Panels, doors and windows…": "Painéis, portas e janelas…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Células escolhidas com um tipo de painel próprio, ou com uma porta ou uma janela",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Clique numa célula (Shift ou Ctrl/⌘ acrescenta mais). O tipo de painel, a porta ou a janela abaixo vai para as escolhidas; mantêm-no quando a grelha muda.",
+  "New curtain wall window": "Nova janela de parede-cortina",
+  "One light": "Uma folha",
+  "Two lights": "Duas folhas",
+  "Fixed light": "Fixo",
+  "Top hung (awning)": "Projetante (articulada em cima)",
+  "Bottom hung (tilts in)": "Basculante (inclina para dentro)",
+  "From the face of the cell's bottom member to the window's bottom": "Da face do perfil inferior da célula até à base da janela",
+  "Window in the chosen": "Janela nas escolhidas",
+  "Take the window out": "Tirar a janela",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mão, lado e tipo: selecione a janela. Uma janela mais pequena do que a sua célula recebe uma travessa por cima e por baixo e um montante ao lado, envidraçados com o painel da célula.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "As células da parede-cortina: mover a porta ou a janela, ou dar às células à volta um tipo de painel",
   "None (fittings not modelled)": "Nenhuma (ferragens não modeladas)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

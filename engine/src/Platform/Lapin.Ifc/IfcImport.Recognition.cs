@@ -352,7 +352,9 @@ public static partial class IfcImport
             }
             var own = OwnBody(e, booleans).Select(p => Mesh(p.Vertices, p.Triangles)).ToList();
             if (own.Count > 0) return own;
-            return [.. (partsOf?.GetValueOrDefault(e.Id) ?? []).SelectMany(part => OwnBody(part, booleans)).Select(p => Mesh(p.Vertices, p.Triangles))];
+            // A curtain wall's doors and windows (decision 1184, forum topic 380) are no panels or frames of it: its intent makes them, each in its cell.
+            var parts = (partsOf?.GetValueOrDefault(e.Id) ?? []).Where(part => !(e.Type == "IFCCURTAINWALL" && part.Type is "IFCDOOR" or "IFCWINDOW"));
+            return [.. parts.SelectMany(part => OwnBody(part, booleans)).Select(p => Mesh(p.Vertices, p.Triangles))];
         }
 
         /// <summary>

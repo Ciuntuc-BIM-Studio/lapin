@@ -763,12 +763,12 @@ public static class Openings
     }
 
     /// <summary>
-    /// A curtain wall door's body (report #133): its type's joinery at the size it stands, in its cell's frame (the bay's chord, the
+    /// A curtain wall door's or window's body (report #133, forum topic 380): its type's joinery at the size it stands, in its cell's frame (the bay's chord, the
     /// wall's axis its middle plane), flipped as any door, with the plan symbol and swing; nothing, and why, where it cannot stand.
     /// </summary>
-    static ElementGeometry CurtainDoorGeometry(Entity fill, IModelView m, CurtainCells.DoorSeat s)
+    static ElementGeometry CurtainDoorGeometry(Entity fill, IModelView m, CurtainCells.CellSeat s)
     {
-        if (s.Problem != null || s.Spec is not { } spec) return new ElementGeometry([], Diagnostics: [s.Problem ?? "A door needs its door type."]);
+        if (s.Problem != null || s.Spec is not { } spec) return new ElementGeometry([], Diagnostics: [s.Problem ?? "A door or window needs its type."]);
         var (f, p) = (s.Frame, s.Placed);
         var sx = fill.Bool("flipHand") ? -1 : 1;
         var sy = fill.Bool("flipSide") ? -1 : 1;

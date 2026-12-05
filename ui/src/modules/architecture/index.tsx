@@ -89,7 +89,7 @@ const FieldTemplatesDialog = lazyPart(() => import('./FieldTemplatesDialog').the
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const CurtainMembersDialog = lazyPart(() => import('./CurtainMembersDialog').then((m) => m.CurtainMembersDialog), { title: 'Curtain wall members' });
-const CurtainCellsDialog = lazyPart(() => import('./CurtainCellsDialog').then((m) => m.CurtainCellsDialog), { title: 'Curtain wall panels and doors' });
+const CurtainCellsDialog = lazyPart(() => import('./CurtainCellsDialog').then((m) => m.CurtainCellsDialog), { title: 'Curtain wall panels, doors and windows' });
 const CurtainGridDialog = lazyPart(() => import('./CurtainGridDialog').then((m) => m.CurtainGridDialog), { title: 'Curtain wall grid' });
 const WallProfileDialog = lazyPart(() => import('./WallProfileDialog').then((m) => m.WallProfileDialog), { title: 'Wall profile' });
 const GateTypesDialog = lazyPart(() => import('./gates/GateTypesDialog').then((m) => m.GateTypesDialog), { title: 'Gate types' });

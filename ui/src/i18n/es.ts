@@ -9319,8 +9319,24 @@ export const ES: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Los cambios solo en esta copia se conservan como excepciones.",
   "Double-click an item does the same": "Un doble clic en un elemento hace lo mismo",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Sobre el perfil inferior",
+  "On the sill": "Sobre el perfil",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Se apoya en el perfil inferior del muro cortina, que queda debajo; sin marcar, se apoya en el suelo y el perfil se corta bajo ella",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Paneles, puertas y ventanas del muro cortina",
+  "Panels, doors and windows…": "Paneles, puertas y ventanas…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Celdas elegidas con un tipo de panel propio, o con una puerta o una ventana",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Haz clic en una celda (Mayús o Ctrl/⌘ añade más). El tipo de panel, la puerta o la ventana de abajo va a las elegidas; lo conservan cuando cambia la retícula.",
+  "New curtain wall window": "Nueva ventana de muro cortina",
+  "One light": "Una hoja",
+  "Two lights": "Dos hojas",
+  "Fixed light": "Fijo",
+  "Top hung (awning)": "Proyectante (abisagrada arriba)",
+  "Bottom hung (tilts in)": "Abatible (se inclina hacia dentro)",
+  "From the face of the cell's bottom member to the window's bottom": "Desde la cara del perfil inferior de la celda hasta la parte inferior de la ventana",
+  "Window in the chosen": "Ventana en las elegidas",
+  "Take the window out": "Quitar la ventana",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Mano, lado y tipo: selecciona la ventana. Una ventana más pequeña que su celda lleva un travesaño encima y debajo y un montante al lado, acristalados con el panel de la celda.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Las celdas del muro cortina: mueve la puerta o la ventana, o da a las celdas de alrededor un tipo de panel",
   "None (fittings not modelled)": "Ninguna (herrajes no modelados)",
 };
 

@@ -9277,8 +9277,24 @@ export const DE: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Änderungen nur an dieser Kopie bleiben als Abweichungen erhalten.",
   "Double-click an item does the same": "Ein Doppelklick auf ein Element bewirkt dasselbe",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Auf dem unteren Profil",
+  "On the sill": "Auf dem Profil",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Sie steht auf dem unteren Profil der Vorhangfassade, das unter ihr bleibt; nicht angehakt steht sie auf dem Boden und das Profil wird unter ihr ausgeschnitten",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Paneele, Türen und Fenster der Vorhangfassade",
+  "Panels, doors and windows…": "Paneele, Türen und Fenster…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Gewählte Felder mit eigenem Paneeltyp oder einer Tür oder einem Fenster darin",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Ein Feld anklicken (Umschalt oder Strg/⌘ fügt weitere hinzu). Der Paneeltyp, die Tür oder das Fenster unten geht an die gewählten; sie behalten es, wenn sich das Raster ändert.",
+  "New curtain wall window": "Neues Fenster für Vorhangfassaden",
+  "One light": "Ein Flügel",
+  "Two lights": "Zwei Flügel",
+  "Fixed light": "Festverglasung",
+  "Top hung (awning)": "Klappflügel (oben angeschlagen)",
+  "Bottom hung (tilts in)": "Kippflügel (kippt nach innen)",
+  "From the face of the cell's bottom member to the window's bottom": "Von der Fläche des unteren Profils des Feldes bis zur Unterkante des Fensters",
+  "Window in the chosen": "Fenster in die gewählten",
+  "Take the window out": "Fenster herausnehmen",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Anschlag, Seite und Typ: das Fenster auswählen. Ein Fenster, das kleiner als sein Feld ist, bekommt einen Riegel darüber und darunter und einen Pfosten daneben, verglast mit dem Paneel des Feldes.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Die Felder der Vorhangfassade: die Tür oder das Fenster verschieben oder den Feldern ringsum einen Paneeltyp geben",
   "None (fittings not modelled)": "Keine (Beschläge nicht modelliert)",
 };
 

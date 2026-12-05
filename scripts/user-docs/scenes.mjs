@@ -17829,6 +17829,44 @@ export const scenes = [
     },
   },
   {
+    // A curtain wall window (forum topic 380), the door's twin: Panels, doors and windows…, a cell, Window, its own size at a sill of
+    // 900 mm in the cell; a transom and glass under and over it, mullions beside it; and its sill in its properties. In 3D.
+    id: 'curtain-window',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const typeId = (await t.cmd('architecture.createCurtainWallType', { name: 'Shopfront', spec: { u: { mode: 'max', spacing: 1.5 }, v: { mode: 'offsets', offsets: [2.6] } } })).id;
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 6, y2: -4, height: 3, typeId })).id;
+      await t.cmd('architecture.addCurtainDoor', { id: cw, keys: ['panel:0:0'] });
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-cells]').first().click();
+      await t.page.waitForSelector('[data-testid=curtain-cells]', { timeout: 10000 });
+      const d = t.page.locator('[data-testid=curtain-cells]');
+      await d.locator('[data-cell="panel:2:0"]').click();
+      await d.locator('[data-action=cells-kind-window]').click();
+      await d.locator('input[data-field=door-fit]').uncheck();
+      const sill = d.locator('input[data-field=window-sill]');
+      await sill.fill('900');
+      await sill.press('Enter');
+      await t.wait(300);
+      await d.locator('[data-action=cells-window-place]').click();
+      await t.until(async () => (await d.locator('[data-door="panel:2:0"][data-kind=window]').count()) === 1, 'the window stands in its cell');
+      await t.wait(600);
+      await t.shot('curtain-window-dialog', { of: '[data-testid=curtain-cells]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null, selection: null, selected: [] });
+      const parts = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.curtainCells', { id }), cw);
+      t.expect(parts.pieces.some((p) => p.key === 'transom:2:0:sill') && parts.pieces.some((p) => p.key === 'panel:2:0:sill'), 'a transom and glass under the window');
+      t.expect(parts.doors.some((x) => x.kind === 'window' && Math.abs(x.sill - 0.9) < 1e-6), 'the window at 900 mm in its cell');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.55, pitch: -0.12, distance: 10, target: { x: 3, y: -4, z: 1.5 } }, false));
+      await t.wait(1500);
+      await t.shot('curtain-window', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // A curtain wall's reference line and its grid unlocked (forum topic 380, decisions 1174 and 1175): drawn on its exterior face,
     // its grid unlocked, a line moved, two cells merged and one divided; the grid board, and the result in 3D.
     id: 'curtain-grid',

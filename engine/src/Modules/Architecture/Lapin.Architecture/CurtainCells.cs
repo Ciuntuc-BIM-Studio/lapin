@@ -76,12 +76,17 @@ public sealed record CurtainPanelSpec(string Kind = "glass", double Thickness = 
 /// stands on the floor, the sill transom cut away under it, or (<c>onSill</c>, decision 1184, as Revit's) on the sill transom, which
 /// stays. A cell is its members' faces (a panel running into them, decision 979, is larger than the door that replaces it). The settings are by key, so a changed grid keeps them: a cell that
 /// is gone keeps its own until it is back, and its door says so meanwhile.
+/// <para>A curtain wall window (forum topic 380) is the door's twin, by the same code: an IfcWindow of a window type, filling its cell
+/// or at its type's size aligned as a door is, at its own height in the cell (<c>sill</c>, from the cell's bottom member's face; it
+/// never stands on the floor), with a transom and the cell's panel under it as over it, and mullions beside it.</para>
 /// </summary>
 public static class CurtainCells
 {
     public const string PanelTypeClass = "IfcPlateType";
     public const string PanelTypesKey = "panelTypes";
     public const string CellKey = "cell";
+    /// <summary>A curtain wall window's height in its cell (forum topic 380): from the cell's bottom (its member's face) to the window's.</summary>
+    public const string SillKey = "sill";
     public static readonly string[] Aligns = ["left", "center", "right"];
 
     public static void Register(IModuleRegistry r)
@@ -137,58 +142,28 @@ public static class CurtainCells
 
         // {id (the curtain wall), keys (its cells), typeId? | door? (a new type's createCurtainDoorType terms), fit?, align?, offset?, onSill?}:
         // a door in each cell, its panel replaced; one undo step.
-        r.Command("addCurtainDoor", "Curtain wall door", (ctx, a) =>
-        {
-            var w = Spatial.Require(ctx.Model, (string?)a["id"], CurtainWalls.Class);
-            var keys = KeysOf(a);
-            var type = (string?)a["typeId"] is { } tid
-                ? ctx.Model.Get(tid) is { Class: IfcClass.DoorType } t ? t : throw new CommandException("There is no such door type.")
-                : a["door"] is JsonObject terms ? CreateDoorType(ctx, terms) : EnsureDoorType(ctx);
-            var fit = a["fit"] is JsonValue fv && fv.TryGetValue<bool>(out var f) ? f : a["typeId"] == null && a["door"] == null;
-            var spec = DoorSpecOf(type);
-            var made = new JsonArray();
-            foreach (var key in keys)
-            {
-                var attrs = new JsonObject { [CellKey] = key, ["fit"] = fit, ["flipHand"] = false, ["flipSide"] = false };
-                SetPlace(attrs, a);
-                var door = new Entity(ctx.NewId(), IfcClass.Door, $"{spec.Mark}{Numbering.Next(ctx.Model.OfClass(IfcClass.Door))}", attrs, "DOOR");
-                ctx.Add(door);
-                ctx.Relate(IfcClass.RelDefinesByType, type.Id, door.Id);
-                if (Spatial.StoreyOf(ctx.Model, w.Id) is { } storey) Spatial.Contain(ctx, storey.Id, door.Id);
-                ctx.Relate(IfcClass.RelAggregates, w.Id, door.Id);
-                Check(ctx.Model, ctx.Model.Get(door.Id)!);
-                made.Add((JsonNode)door.Id);
-            }
-            return new JsonObject { ["ids"] = made };
-        });
+        r.Command("addCurtainDoor", "Curtain wall door", (ctx, a) => AddFills(ctx, a, door: true));
 
-        // {id | ids (curtain wall doors), key?, fit?, align?, offset?, onSill?}: another cell, or its size and place in its own.
-        r.Command("updateCurtainDoor", "Change curtain wall door", (ctx, a) =>
-        {
-            var ids = Args.Ids(a);
-            if (ids.Count == 0) throw new CommandException("Which door?");
-            foreach (var id in ids)
-            {
-                var door = ctx.Model.Get(id) is { } d && WallOf(ctx.Model, d) != null ? d : throw new CommandException("That is not a curtain wall door.");
-                var attrs = door.CloneAttrs();
-                if ((string?)a["key"] is { Length: > 0 } key) attrs[CellKey] = key;
-                if (a["fit"] is JsonValue fv && fv.TryGetValue<bool>(out var fit)) attrs["fit"] = fit;
-                SetPlace(attrs, a);
-                ctx.Replace(door.With(attrs: attrs));
-                Check(ctx.Model, ctx.Model.Get(id)!);
-            }
-            return null;
-        });
+        // A window type made for curtain walls (forum topic 380): {lights 1 | 2, operation (a window's: fixed, side-left, tilt-turn-left…), width, height, frameSection?, name?}.
+        r.Command("createCurtainWindowType", "New curtain wall window type", (ctx, a) => new JsonObject { ["id"] = CreateWindowType(ctx, a).Id });
 
-        // The cells of a curtain wall for the dialog that gives them panels and doors: each cell (its key, place, outline, panel type
-        // and door), the pieces as built (round its doors too), and its doors with their place and what is wrong with one.
+        // {id, keys, typeId? | window? (createCurtainWindowType's terms), fit?, align?, offset?, sill?}: a window in each cell, as a door is (forum topic 380).
+        r.Command("addCurtainWindow", "Curtain wall window", (ctx, a) => AddFills(ctx, a, door: false));
+
+        // {id | ids (curtain wall doors or windows), key?, fit?, align?, offset?, onSill? (a door's), sill? (a window's)}: another cell, or its size and place in its own.
+        r.Command("updateCurtainDoor", "Change curtain wall door", (ctx, a) => UpdateFills(ctx, a));
+        r.Command("updateCurtainWindow", "Change curtain wall window", (ctx, a) => UpdateFills(ctx, a));
+
+        // The cells of a curtain wall for the dialog that gives them panels, doors and windows: each cell (its key, place, outline, panel
+        // type and door or window), the pieces as built (round its doors and windows too), and its doors and windows (<c>doors</c>, each
+        // with its <c>kind</c>) with their place and what is wrong with one.
         r.Query("curtainCells", (q, a) =>
         {
             var m = q.Model;
             var w = Spatial.Require(m, (string?)a["id"], CurtainWalls.Class);
             var (spec, c, layout) = CurtainWalls.LayoutOf(m, w);
             var own = w.Attrs[PanelTypesKey] as JsonObject;
-            var seats = DoorsOf(m, w).Select(d => SeatIn(m, w, spec, layout, c, d)).ToList();
+            var seats = FillsOf(m, w).Select(d => SeatIn(m, w, spec, layout, c, d)).ToList();
             double U(CurtainPiece p, double x)
             {
                 var chord = (c.PointAt(layout.U[p.I1]) - c.PointAt(layout.U[p.I0])).Length;
@@ -212,7 +187,8 @@ public static class CurtainCells
                     var (_, type) = PanelOf(m, w, p.Key);
                     o["panelType"] = type?.Id;
                     o["own"] = own?[p.Key] != null;
-                    o["door"] = seats.FirstOrDefault(s => s.Key == p.Key)?.Door.Id;
+                    // Its door or window (forum topic 380: either, one a cell).
+                    o["door"] = seats.FirstOrDefault(s => s.Key == p.Key)?.Fill.Id;
                     return (JsonNode)o;
                 }).ToArray()),
                 ["pieces"] = new JsonArray(built.Pieces.Select(p => (JsonNode)Rect(p)).ToArray()),
@@ -220,9 +196,11 @@ public static class CurtainCells
                 {
                     var o = new JsonObject
                     {
-                        ["id"] = s.Door.Id, ["name"] = s.Door.Name, ["key"] = s.Key, ["problem"] = s.Problem,
-                        ["fit"] = s.Door.Bool("fit"), ["align"] = s.Door.Str("align") ?? "center", ["offset"] = s.Door.Num("offset"), ["onSill"] = s.Door.Bool("onSill"),
-                        ["type"] = m.RelatingOf(s.Door.Id, IfcClass.RelDefinesByType)?.Id,
+                        ["id"] = s.Fill.Id, ["name"] = s.Fill.Name, ["key"] = s.Key, ["problem"] = s.Problem,
+                        ["kind"] = s.Fill.Class == IfcClass.Door ? "door" : "window",
+                        ["fit"] = s.Fill.Bool("fit"), ["align"] = s.Fill.Str("align") ?? "center", ["offset"] = s.Fill.Num("offset"), ["onSill"] = s.Fill.Bool("onSill"),
+                        ["sill"] = s.Fill.Num(SillKey),
+                        ["type"] = m.RelatingOf(s.Fill.Id, IfcClass.RelDefinesByType)?.Id,
                     };
                     if (s.Problem == null)
                     {
@@ -243,16 +221,68 @@ public static class CurtainCells
         return keys;
     }
 
-    static void SetPlace(JsonObject attrs, JsonObject a)
+    /// <summary>A door or window (<paramref name="door"/>) in each cell chosen, its panel replaced: one shared path (forum topic 380).</summary>
+    static JsonObject AddFills(ICommandContext ctx, JsonObject a, bool door)
+    {
+        var w = Spatial.Require(ctx.Model, (string?)a["id"], CurtainWalls.Class);
+        var keys = KeysOf(a);
+        var (typeClass, what) = door ? (IfcClass.DoorType, "door") : (IfcClass.WindowType, "window");
+        var terms = door ? a["door"] as JsonObject : a["window"] as JsonObject;
+        var type = (string?)a["typeId"] is { } tid
+            ? ctx.Model.Get(tid) is { } t && t.Class == typeClass ? t : throw new CommandException($"There is no such {what} type.")
+            : terms != null ? door ? CreateDoorType(ctx, terms) : CreateWindowType(ctx, terms) : door ? EnsureDoorType(ctx) : EnsureWindowType(ctx);
+        var fit = a["fit"] is JsonValue fv && fv.TryGetValue<bool>(out var f) ? f : a["typeId"] == null && terms == null;
+        var spec = JoinerySpec.From(type.Attrs["spec"]) is { } s && s.IsDoor == door ? s : throw new CommandException($"„{type.Name}” is not a {what} type with a configuration.");
+        var cls = door ? IfcClass.Door : IfcClass.Window;
+        var made = new JsonArray();
+        foreach (var key in keys)
+        {
+            var attrs = new JsonObject { [CellKey] = key, ["fit"] = fit, ["flipHand"] = false, ["flipSide"] = false };
+            SetPlace(attrs, a, door);
+            var fill = new Entity(ctx.NewId(), cls, $"{spec.Mark}{Numbering.Next(ctx.Model.OfClass(cls))}", attrs, door ? "DOOR" : "WINDOW");
+            ctx.Add(fill);
+            ctx.Relate(IfcClass.RelDefinesByType, type.Id, fill.Id);
+            if (Spatial.StoreyOf(ctx.Model, w.Id) is { } storey) Spatial.Contain(ctx, storey.Id, fill.Id);
+            ctx.Relate(IfcClass.RelAggregates, w.Id, fill.Id);
+            Check(ctx.Model, ctx.Model.Get(fill.Id)!);
+            made.Add((JsonNode)fill.Id);
+        }
+        return new JsonObject { ["ids"] = made };
+    }
+
+    static JsonNode? UpdateFills(ICommandContext ctx, JsonObject a)
+    {
+        var ids = Args.Ids(a);
+        if (ids.Count == 0) throw new CommandException("Which door or window?");
+        foreach (var id in ids)
+        {
+            var fill = ctx.Model.Get(id) is { } d && WallOf(ctx.Model, d) != null ? d : throw new CommandException("That is not a curtain wall door or window.");
+            var attrs = fill.CloneAttrs();
+            if ((string?)a["key"] is { Length: > 0 } key) attrs[CellKey] = key;
+            if (a["fit"] is JsonValue fv && fv.TryGetValue<bool>(out var fit)) attrs["fit"] = fit;
+            SetPlace(attrs, a, fill.Class == IfcClass.Door);
+            ctx.Replace(fill.With(attrs: attrs));
+            Check(ctx.Model, ctx.Model.Get(id)!);
+        }
+        return null;
+    }
+
+    static void SetPlace(JsonObject attrs, JsonObject a, bool door)
     {
         // On the bottom member, which stays under it (decision 1184, Revit's way); else, in the bottom row, on the floor with the member cut away.
-        if (a["onSill"] is JsonValue sv && sv.TryGetValue<bool>(out var onSill))
+        if (door && a["onSill"] is JsonValue sv && sv.TryGetValue<bool>(out var onSill))
         {
             if (onSill) attrs["onSill"] = true; else attrs.Remove("onSill");
         }
+        // A window's height in its cell (forum topic 380): from the face of the member under the cell to its bottom.
+        if (!door && Json.Number(a[SillKey]) is { } sill)
+        {
+            if (!double.IsFinite(sill) || sill < -1e-9) throw new CommandException("A window's sill in its cell is a length from the cell's bottom, 0 or more.");
+            if (sill < 1e-9) attrs.Remove(SillKey); else attrs[SillKey] = sill;
+        }
         if ((string?)a["align"] is { } al)
         {
-            if (!Aligns.Contains(al)) throw new CommandException($"A door aligns {string.Join(", ", Aligns)} in its cell.");
+            if (!Aligns.Contains(al)) throw new CommandException($"A {(door ? "door" : "window")} aligns {string.Join(", ", Aligns)} in its cell.");
             if (al == "center") attrs.Remove("align"); else attrs["align"] = al;
         }
         if (Json.Number(a["offset"]) is { } off)
@@ -268,8 +298,6 @@ public static class CurtainCells
         if (spec.Problem() is { } p) throw new CommandException(p);
         return spec;
     }
-
-    static JoinerySpec DoorSpecOf(Entity type) => JoinerySpec.From(type.Attrs["spec"]) is { IsDoor: true } s ? s : throw new CommandException($"„{type.Name}” is not a door type with a configuration.");
 
     public static IEnumerable<Entity> PanelTypes(IModelView m) => m.OfClass(PanelTypeClass).Where(t => t.Attrs["panel"] is JsonObject);
 
@@ -292,19 +320,25 @@ public static class CurtainCells
 
     // ------------------------------------------------------------ doors
 
-    /// <summary>The curtain wall a door is part of; null for any other door.</summary>
-    public static Entity? WallOf(IModelView m, Entity door) =>
-        door.Class == IfcClass.Door && m.RelatingOf(door.Id, IfcClass.RelAggregates) is { Class: CurtainWalls.Class } w ? w : null;
+    /// <summary>
+    /// The curtain wall a door or window is part of, in a cell of it; null for any other (a door or window an imported file
+    /// aggregates under its curtain wall, a reference with no cell, stays as it came).
+    /// </summary>
+    public static Entity? WallOf(IModelView m, Entity fill) =>
+        InCell(fill) && m.RelatingOf(fill.Id, IfcClass.RelAggregates) is { Class: CurtainWalls.Class } w ? w : null;
 
-    public static List<Entity> DoorsOf(IModelView m, Entity w) => m.RelatedOf(w.Id, IfcClass.RelAggregates).Where(e => e.Class == IfcClass.Door).ToList();
+    /// <summary>A curtain wall's doors and windows (forum topic 380), each in its cell.</summary>
+    public static List<Entity> FillsOf(IModelView m, Entity w) => m.RelatedOf(w.Id, IfcClass.RelAggregates).Where(InCell).ToList();
+
+    static bool InCell(Entity e) => e.Class is IfcClass.Door or IfcClass.Window && e.Str(CellKey) != null;
 
     /// <summary>
-    /// Where a curtain wall door stands: its cell (<see cref="Key"/>, the panel piece), its place along the bay's chord from the
+    /// Where a curtain wall door or window (<see cref="Fill"/>) stands: its cell (<see cref="Key"/>, the panel piece), its place along the bay's chord from the
     /// bay's first grid line (<see cref="X0"/>..<see cref="X1"/>; the cell's <see cref="CellX0"/>..<see cref="CellX1"/>), its
     /// type's spec at the size it stands (<see cref="Spec"/>), the frame and place the joinery body and symbol are drawn in;
     /// <see cref="Problem"/> why it cannot stand there (its cell gone, too small, a strip too narrow beside it).
     /// </summary>
-    public sealed record DoorSeat(Entity Door, Entity Wall, string Key, CurtainPiece Cell, JoinerySpec? Spec, Openings.WallFrame Frame, Openings.Placed Placed,
+    public sealed record CellSeat(Entity Fill, Entity Wall, string Key, CurtainPiece Cell, JoinerySpec? Spec, Openings.WallFrame Frame, Openings.Placed Placed,
         double Chord, double CellX0, double CellX1, double X0, double X1, bool Bottom, string? Problem)
     {
         /// <summary>A cell trimmed by the wall's boundary (#127): its outline along the bay's chord (x from the bay's first line, up); null for a rectangle.</summary>
@@ -315,33 +349,37 @@ public static class CurtainCells
         public double CellZ1 { get; init; }
     }
 
-    /// <summary>A curtain wall door's seat; null for a door that is no curtain wall's.</summary>
-    public static DoorSeat? SeatOf(IModelView m, Entity door)
+    /// <summary>A curtain wall door's or window's seat; null for one that is no curtain wall's.</summary>
+    public static CellSeat? SeatOf(IModelView m, Entity fill)
     {
-        if (WallOf(m, door) is not { } w) return null;
+        if (WallOf(m, fill) is not { } w) return null;
         var (spec, c, layout) = CurtainWalls.LayoutOf(m, w);
-        return SeatIn(m, w, spec, layout, c, door);
+        return SeatIn(m, w, spec, layout, c, fill);
     }
 
-    static void Check(IModelView m, Entity door)
+    static void Check(IModelView m, Entity fill)
     {
-        if (SeatOf(m, door) is not { } s) return;
+        if (SeatOf(m, fill) is not { } s) return;
         if (s.Problem != null) throw new CommandException(s.Problem);
-        if (DoorsOf(m, s.Wall).Any(o => o.Id != door.Id && o.Str(CellKey) == s.Key)) throw new CommandException($"The cell {s.Key} already has a door.");
+        if (FillsOf(m, s.Wall).FirstOrDefault(o => o.Id != fill.Id && o.Str(CellKey) == s.Key) is { } other)
+            throw new CommandException($"The cell {s.Key} already has a {(other.Class == IfcClass.Door ? "door" : "window")}.");
     }
 
-    /// <summary>A door's seat checked as a command leaves it (its type changed, the type itself changed): refused when it no longer fits.</summary>
-    public static void CheckDoor(IModelView m, Entity door) => Check(m, door);
+    /// <summary>A door's or window's seat checked as a command leaves it (its type changed, the type itself changed): refused when it no longer fits.</summary>
+    public static void CheckDoor(IModelView m, Entity fill) => Check(m, fill);
 
-    internal static DoorSeat SeatIn(IModelView m, Entity w, CurtainSpec spec, CurtainLayout l, PathCurve c, Entity door)
+    internal static CellSeat SeatIn(IModelView m, Entity w, CurtainSpec spec, CurtainLayout l, PathCurve c, Entity fill)
     {
-        var key = door.Str(CellKey) ?? "";
+        var key = fill.Str(CellKey) ?? "";
         var cell = l.Pieces.FirstOrDefault(p => p.Role == "panel" && p.Key == key);
         var baseZ = CurtainWalls.Base(m, w);
-        DoorSeat Fail(string why, CurtainPiece at = default) => new(door, w, key, at, null, default, default, 0, 0, 0, 0, 0, false, why);
+        var isDoor = fill.Class == IfcClass.Door;
+        var what = isDoor ? "door" : "window";
+        var The = isDoor ? "The door" : "The window";
+        CellSeat Fail(string why, CurtainPiece at = default) => new(fill, w, key, at, null, default, default, 0, 0, 0, 0, 0, false, why);
         if (cell.Key == null) return Fail($"Its cell ({key}) is no longer in the curtain wall's grid.");
         if (key.Split(':') is not [_, _, var row]) return Fail($"„{key}” is not a cell.", cell);
-        if (m.RelatingOf(door.Id, IfcClass.RelDefinesByType) is not { } type || JoinerySpec.From(type.Attrs["spec"]) is not { IsDoor: true } ts) return Fail("A door needs its door type.", cell);
+        if (m.RelatingOf(fill.Id, IfcClass.RelDefinesByType) is not { } type || JoinerySpec.From(type.Attrs["spec"]) is not { } ts || ts.IsDoor != isDoor) return Fail($"A {what} needs its {what} type.", cell);
         var (pa, pb) = (c.PointAt(l.U[cell.I0]), c.PointAt(l.U[cell.I1]));
         var chord = (pb - pa).Length;
         var d = (pb - pa).Normalized();
@@ -354,10 +392,11 @@ public static class CurtainCells
         var poly = cell.Outline is { Count: >= 3 } o ? ChordOutline(l, cell, chord, o) : null;
         double TopAt(double x) => poly == null ? cz1 : Top(poly, x);
         // In the bottom row it stands on the floor: the sill transom is cut away under it (a trimmed cell is the bottom one when it starts on the sill).
-        // One on its sill (decision 1184, Revit's way: <c>onSill</c>) stands on the bottom member, which stays.
-        var bottom = (row == "0" || poly != null && cell.Z0 <= (spec.Edge ? tw : 0) + 1e-6) && !door.Bool("onSill");
-        var z0 = bottom ? 0 : cz0;
-        var fit = door.Bool("fit");
+        // One on its sill (decision 1184, Revit's way: <c>onSill</c>) stands on the bottom member, which stays. A window never stands on the floor:
+        // it is at its own height in its cell (forum topic 380), from the face of the member under it; filling the cell, on it.
+        var bottom = isDoor && (row == "0" || poly != null && cell.Z0 <= (spec.Edge ? tw : 0) + 1e-6) && !fill.Bool("onSill");
+        var fit = fill.Bool("fit");
+        var z0 = bottom ? 0 : cz0 + (isDoor || fit ? 0 : fill.Num(SillKey));
         double width, height;
         if (!fit) (width, height) = (ts.Width, ts.Height);
         else if (poly == null) (width, height) = (cx1 - cx0, cz1 - z0);
@@ -368,19 +407,23 @@ public static class CurtainCells
             var level = Math.Abs(TopAt(cx0) - TopAt(cx1)) <= Gap && poly.Where(q => q.X > cx0 + 1e-6 && q.X < cx1 - 1e-6).All(q => q.Y <= low + Gap || q.Y <= cell.Z0 + 1e-6);
             (width, height) = (cx1 - cx0, low - z0 - (level ? 0 : tw));
         }
-        var off = door.Num("offset");
-        var x0 = fit ? cx0 : door.Str("align") switch { "left" => cx0 + off, "right" => cx1 - width - off, _ => (cx0 + cx1 - width) / 2 + off };
+        var off = fill.Num("offset");
+        var x0 = fit ? cx0 : fill.Str("align") switch { "left" => cx0 + off, "right" => cx1 - width - off, _ => (cx0 + cx1 - width) / 2 + off };
         var (x1, z1) = (x0 + width, z0 + height);
         static string Mm(double v) => Lapin.Model.Numbers.Mm(v);
-        if (width < 0.4 - 1e-9 || height < 1.0 - 1e-9) return Fail($"A door needs at least 400 mm of width and 1000 mm of height: {Mm(width)} × {Mm(height)} mm is too small for one.", cell);
-        if (x0 < cx0 - 1e-6 || x1 > cx1 + 1e-6) return Fail($"The door, {Mm(width)} mm wide, does not fit in its cell ({Mm(cx1 - cx0)} mm) there.", cell);
+        var (minW, minH) = isDoor ? (0.4, 1.0) : (0.3, 0.3);
+        if (width < minW - 1e-9 || height < minH - 1e-9)
+            return Fail($"A {what} needs at least {Mm(minW)} mm of width and {Mm(minH)} mm of height: {Mm(width)} × {Mm(height)} mm is too small for one.", cell);
+        if (x0 < cx0 - 1e-6 || x1 > cx1 + 1e-6) return Fail($"{The}, {Mm(width)} mm wide, does not fit in its cell ({Mm(cx1 - cx0)} mm) there.", cell);
         var (side, top) = (spec.Mullion.Width + 0.05, tw + 0.05);
         bool Strip(double gap, double min) => gap > Gap && gap < min - 1e-9;
-        if (Strip(x0 - cx0, side) || Strip(cx1 - x1, side)) return Fail($"The door leaves a strip too narrow for glass beside it: leave at least {Mm(side)} mm, or none.", cell);
+        if (Strip(x0 - cx0, side) || Strip(cx1 - x1, side)) return Fail($"{The} leaves a strip too narrow for glass beside it: leave at least {Mm(side)} mm, or none.", cell);
+        // A window over the cell's bottom: a transom under it, glazed below (forum topic 380).
+        if (!bottom && Strip(z0 - cz0, top)) return Fail($"{The} leaves a strip too narrow for glass under it: leave at least {Mm(top)} mm, or none.", cell);
         if (poly == null)
         {
-            if (z1 > cz1 + 1e-6) return Fail($"The door, {Mm(height)} mm high, is taller than its cell ({Mm(cz1 - z0)} mm).", cell);
-            if (Strip(cz1 - z1, top)) return Fail($"The door leaves a strip too narrow for glass over it: leave at least {Mm(top)} mm, or none.", cell);
+            if (z1 > cz1 + 1e-6) return Fail($"{The}, {Mm(height)} mm high, is taller than its cell{(isDoor ? "" : " over its sill")} ({Mm(cz1 - z0)} mm).", cell);
+            if (Strip(cz1 - z1, top)) return Fail($"{The} leaves a strip too narrow for glass over it: leave at least {Mm(top)} mm, or none.", cell);
         }
         else
         {
@@ -389,15 +432,15 @@ public static class CurtainCells
             var under = Math.Min(TopAt(x0), TopAt(x1));
             var levelHead = Math.Abs(TopAt(x0) - z1) <= Gap && Math.Abs(TopAt(x1) - z1) <= Gap;
             if (!(under >= z1 - 1e-6) || !levelHead && under < z1 + tw - 1e-6)
-                return Fail($"The door, {Mm(height)} mm high, does not fit under the curtain wall's boundary there: it leaves {Mm(Math.Max(0, under - z0))} mm over its sill at its lower side{(levelHead ? "" : $", and a transom over it needs {Mm(tw)} mm more")}. Lower it, move it to the higher side or choose a higher cell.", cell);
+                return Fail($"{The}, {Mm(height)} mm high, does not fit under the curtain wall's boundary there: it leaves {Mm(Math.Max(0, under - z0))} mm over its sill at its lower side{(levelHead ? "" : $", and a transom over it needs {Mm(tw)} mm more")}. Lower it, move it to the higher side or choose a higher cell.", cell);
             if (x0 - cx0 > Gap && TopAt(x0 - spec.Mullion.Width) < z1 + (levelHead ? 0 : tw) - 1e-6 || cx1 - x1 > Gap && TopAt(x1 + spec.Mullion.Width) < z1 + (levelHead ? 0 : tw) - 1e-6)
-                return Fail("The curtain wall's boundary comes down beside the door under its head: move it in, or let it reach the cell's side.", cell);
+                return Fail($"The curtain wall's boundary comes down beside the {what} under its head: move it in, or let it reach the cell's side.", cell);
         }
         var sized = fit ? ts with { Width = width, Height = height } : ts;
         if (Joinery.Problem(sized) is { } problem) return Fail(problem, cell);
         var frame = new Openings.WallFrame(pa, d, d.Perp, baseZ, -spec.Mullion.Depth / 2, spec.Mullion.Depth / 2);
-        var placed = new Openings.Placed(door, door, sized, (x0 + x1) / 2, z0, width, height);
-        return new DoorSeat(door, w, key, cell, sized, frame, placed, chord, cx0, cx1, x0, x1, bottom, null) { Trimmed = poly, CellZ0 = cz0, CellZ1 = cz1 };
+        var placed = new Openings.Placed(fill, fill, sized, (x0 + x1) / 2, z0, width, height);
+        return new CellSeat(fill, w, key, cell, sized, frame, placed, chord, cx0, cx1, x0, x1, bottom, null) { Trimmed = poly, CellZ0 = cz0, CellZ1 = cz1 };
     }
 
     /// <summary>A trimmed cell's outline (along the wall, up) along its bay's chord: x from the bay's first grid line.</summary>
@@ -420,8 +463,8 @@ public static class CurtainCells
         return best;
     }
 
-    /// <summary>A convex outline cut to <paramref name="xa"/>..<paramref name="xb"/> and over <paramref name="zMin"/>; null when under 1 mm² is left.</summary>
-    internal static List<Vec2>? Cut(IReadOnlyList<Vec2> poly, double xa, double xb, double zMin = double.NegativeInfinity)
+    /// <summary>A convex outline cut to <paramref name="xa"/>..<paramref name="xb"/> and between <paramref name="zMin"/> and <paramref name="zMax"/>; null when under 1 mm² is left.</summary>
+    internal static List<Vec2>? Cut(IReadOnlyList<Vec2> poly, double xa, double xb, double zMin = double.NegativeInfinity, double zMax = double.PositiveInfinity)
     {
         List<Vec2> Half(List<Vec2> p, Func<Vec2, double> side)
         {
@@ -438,6 +481,7 @@ public static class CurtainCells
         var r = Half(poly.ToList(), q => q.X - xa);
         r = Half(r, q => xb - q.X);
         if (!double.IsNegativeInfinity(zMin)) r = Half(r, q => q.Y - zMin);
+        if (!double.IsPositiveInfinity(zMax)) r = Half(r, q => zMax - q.Y);
         var dedup = new List<Vec2>();
         foreach (var q in r) if (dedup.Count == 0 || (q - dedup[^1]).Length > 1e-9) dedup.Add(q);
         if (dedup.Count > 1 && (dedup[0] - dedup[^1]).Length <= 1e-9) dedup.RemoveAt(dedup.Count - 1);
@@ -450,21 +494,22 @@ public static class CurtainCells
     const double Gap = 1e-3;
 
     /// <summary>
-    /// The layout as built with its doors: each door's cell without its panel (and in the bottom row the sill transom under it),
-    /// a transom over a door lower than its cell with the glass above, a mullion and a pane beside one narrower; those
-    /// <see cref="CurtainPiece.Plain"/>. A door that cannot stand says why in <paramref name="problems"/> and leaves its cell glazed.
+    /// The layout as built with its doors and windows: each one's cell without its panel (and in the bottom row the sill transom under
+    /// a door on the floor), a transom over one lower than its cell with the glass above, a transom under a window over its cell's bottom
+    /// with the glass below (forum topic 380), a mullion and a pane beside one narrower; those <see cref="CurtainPiece.Plain"/>. One that
+    /// cannot stand says why in <paramref name="problems"/> and leaves its cell glazed.
     /// </summary>
     internal static CurtainLayout Built(IModelView m, Entity w, CurtainSpec spec, CurtainLayout l, PathCurve c, List<string>? problems)
     {
-        var doors = DoorsOf(m, w);
-        if (doors.Count == 0) return l;
+        var fills = FillsOf(m, w);
+        if (fills.Count == 0) return l;
         var pieces = l.Pieces.ToList();
         var taken = new HashSet<string>();
-        foreach (var door in doors.OrderBy(x => m.Order(x.Id)))
+        foreach (var fill in fills.OrderBy(x => m.Order(x.Id)))
         {
-            var s = SeatIn(m, w, spec, l, c, door);
-            if (s.Problem != null) { problems?.Add($"{door.Name}: {s.Problem}"); continue; }
-            if (!taken.Add(s.Key)) { problems?.Add($"{door.Name}: The cell {s.Key} already has a door."); continue; }
+            var s = SeatIn(m, w, spec, l, c, fill);
+            if (s.Problem != null) { problems?.Add($"{fill.Name}: {s.Problem}"); continue; }
+            if (!taken.Add(s.Key)) { problems?.Add($"{fill.Name}: The cell {s.Key} already has a door or window."); continue; }
             pieces.RemoveAll(p => p.Key == s.Key);
             var cell = s.Cell;
             var parts = s.Key.Split(':');
@@ -472,6 +517,9 @@ public static class CurtainCells
             var (mw, tw) = (spec.Mullion.Width, spec.Transom.Width);
             var (z0, z1) = (s.Placed.Sill, s.Placed.Sill + s.Placed.Height);
             var (left, right, over) = (s.X0 - s.CellX0 > Gap, s.CellX1 - s.X1 > Gap, s.CellZ1 - z1 > Gap);
+            // A window over its cell's bottom: a transom under it across the cell, the cell's panel below; the panes beside it from its sill.
+            var under = !s.Bottom && z0 - s.CellZ0 > Gap;
+            var sideFrom = under ? z0 : s.CellZ0;
             CurtainPiece Piece(string role, string k, double x0, double x1, double za, double zb, double depth) =>
                 new(role, k, cell.I0, cell.I1, x0, s.Chord - x1, za, zb, depth, null, true);
             if (s.Trimmed is { } poly)
@@ -490,15 +538,16 @@ public static class CurtainCells
                 }
                 var head = Math.Max(Top(poly, s.X0), Top(poly, s.X1)) - z1 > Gap;
                 var added = new List<CurtainPiece?>();
+                var zMin = under ? z0 : double.NegativeInfinity;
                 if (left)
                 {
-                    added.Add(Shaped("mullion", $"mullion:{i}:{j}:left", Cut(poly, s.X0 - mw, s.X0), spec.Mullion.Depth, z0));
-                    added.Add(Shaped("panel", $"panel:{i}:{j}:left", Cut(poly, s.CellX0, s.X0 - mw), spec.PanelThickness));
+                    added.Add(Shaped("mullion", $"mullion:{i}:{j}:left", Cut(poly, s.X0 - mw, s.X0, zMin), spec.Mullion.Depth, z0));
+                    added.Add(Shaped("panel", $"panel:{i}:{j}:left", Cut(poly, s.CellX0, s.X0 - mw, zMin), spec.PanelThickness));
                 }
                 if (right)
                 {
-                    added.Add(Shaped("mullion", $"mullion:{i}:{j}:right", Cut(poly, s.X1, s.X1 + mw), spec.Mullion.Depth, z0));
-                    added.Add(Shaped("panel", $"panel:{i}:{j}:right", Cut(poly, s.X1 + mw, s.CellX1), spec.PanelThickness));
+                    added.Add(Shaped("mullion", $"mullion:{i}:{j}:right", Cut(poly, s.X1, s.X1 + mw, zMin), spec.Mullion.Depth, z0));
+                    added.Add(Shaped("panel", $"panel:{i}:{j}:right", Cut(poly, s.X1 + mw, s.CellX1, zMin), spec.PanelThickness));
                 }
                 if (head)
                 {
@@ -506,22 +555,35 @@ public static class CurtainCells
                     if (Cut(poly, s.X0, s.X1, z1 + tw) is { } above && above.Max(q => q.Y) - above.Min(q => q.Y) > 0.02)
                         added.Add(Shaped("panel", $"panel:{i}:{j}:head", above, spec.PanelThickness));
                 }
+                if (under)
+                {
+                    added.Add(Shaped("transom", $"transom:{i}:{j}:sill", Cut(poly, s.CellX0, s.CellX1, z0 - tw, z0), spec.Transom.Depth));
+                    added.Add(Shaped("panel", $"panel:{i}:{j}:sill", Cut(poly, s.CellX0, s.CellX1, double.NegativeInfinity, z0 - tw), spec.PanelThickness));
+                }
                 pieces.AddRange(added.OfType<CurtainPiece>());
             }
-            else if (over)
+            else
             {
-                pieces.Add(Piece("transom", $"transom:{i}:{j}:head", s.CellX0, s.CellX1, z1, z1 + tw, spec.Transom.Depth));
-                if (s.CellZ1 - (z1 + tw) > 0.02) pieces.Add(Piece("panel", $"panel:{i}:{j}:head", s.CellX0, s.CellX1, z1 + tw, s.CellZ1, spec.PanelThickness));
-            }
-            if (left && s.Trimmed == null)
-            {
-                pieces.Add(Piece("mullion", $"mullion:{i}:{j}:left", s.X0 - mw, s.X0, z0, z1, spec.Mullion.Depth));
-                pieces.Add(Piece("panel", $"panel:{i}:{j}:left", s.CellX0, s.X0 - mw, s.CellZ0, z1, spec.PanelThickness));
-            }
-            if (right && s.Trimmed == null)
-            {
-                pieces.Add(Piece("mullion", $"mullion:{i}:{j}:right", s.X1, s.X1 + mw, z0, z1, spec.Mullion.Depth));
-                pieces.Add(Piece("panel", $"panel:{i}:{j}:right", s.X1 + mw, s.CellX1, s.CellZ0, z1, spec.PanelThickness));
+                if (over)
+                {
+                    pieces.Add(Piece("transom", $"transom:{i}:{j}:head", s.CellX0, s.CellX1, z1, z1 + tw, spec.Transom.Depth));
+                    if (s.CellZ1 - (z1 + tw) > 0.02) pieces.Add(Piece("panel", $"panel:{i}:{j}:head", s.CellX0, s.CellX1, z1 + tw, s.CellZ1, spec.PanelThickness));
+                }
+                if (under)
+                {
+                    pieces.Add(Piece("transom", $"transom:{i}:{j}:sill", s.CellX0, s.CellX1, z0 - tw, z0, spec.Transom.Depth));
+                    if (z0 - tw - s.CellZ0 > 0.02) pieces.Add(Piece("panel", $"panel:{i}:{j}:sill", s.CellX0, s.CellX1, s.CellZ0, z0 - tw, spec.PanelThickness));
+                }
+                if (left)
+                {
+                    pieces.Add(Piece("mullion", $"mullion:{i}:{j}:left", s.X0 - mw, s.X0, z0, z1, spec.Mullion.Depth));
+                    pieces.Add(Piece("panel", $"panel:{i}:{j}:left", s.CellX0, s.X0 - mw, sideFrom, z1, spec.PanelThickness));
+                }
+                if (right)
+                {
+                    pieces.Add(Piece("mullion", $"mullion:{i}:{j}:right", s.X1, s.X1 + mw, z0, z1, spec.Mullion.Depth));
+                    pieces.Add(Piece("panel", $"panel:{i}:{j}:right", s.X1 + mw, s.CellX1, sideFrom, z1, spec.PanelThickness));
+                }
             }
             // The sill transom under a door in the bottom row is cut away; what is left of it beside the door stays.
             if (s.Bottom && pieces.FindIndex(p => p.Key == $"transom:{i}:0") is var at and >= 0)
@@ -577,18 +639,61 @@ public static class CurtainCells
         return ctx.Model.Get(type.Id)!;
     }
 
+    /// <summary>The project's window type for curtain walls (<c>curtainWindow</c>), made when it has none: an aluminium tilt-and-turn window, one light.</summary>
+    static Entity EnsureWindowType(ICommandContext ctx) =>
+        ctx.Model.OfClass(IfcClass.WindowType).FirstOrDefault(t => t.Bool("curtainWindow")) ?? CreateWindowType(ctx, new JsonObject());
+
+    /// <summary>The other hand's operation of a window's light (a fixed or a hung one is its own).</summary>
+    static string Mirrored(string op) => op.EndsWith("-left", StringComparison.Ordinal) ? op[..^5] + "-right" : op.EndsWith("-right", StringComparison.Ordinal) ? op[..^6] + "-left" : op;
+
+    /// <summary>
+    /// A window type made for curtain walls (forum topic 380), from the joinery configurator's window as a door's is from its door: an
+    /// aluminium frame, one light or two (the second the first's other hand), its operation a window's, no board or lintel; then edited
+    /// in the configurator as any window type.
+    /// </summary>
+    static Entity CreateWindowType(ICommandContext ctx, JsonObject a)
+    {
+        var lights = (int)(Json.Number(a["lights"]) ?? 1);
+        if (lights is not (1 or 2)) throw new CommandException("A curtain wall window has one light or two.");
+        var operation = (string?)a["operation"] ?? "tilt-turn-left";
+        if (!Joinery.WindowOperations.Contains(operation)) throw new CommandException($"A window's light opens {string.Join(", ", Joinery.WindowOperations)}.");
+        var width = Json.Number(a["width"]) ?? (lights == 2 ? 1.6 : 1.0);
+        var height = Json.Number(a["height"]) ?? 1.2;
+        var (frame, sash, profile) = Joinery.ProfileSystems["aluminium"];
+        string[] ops = lights == 2 ? [operation, Mirrored(operation)] : [operation];
+        static string Mm(double v) => Lapin.Model.Numbers.Mm(v);
+        var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"Curtain wall window {Mm(width)}×{Mm(height)}";
+        var section = a["frameSection"] as JsonObject;
+        var spec = JoinerySpec.DefaultWindow(name) with
+        {
+            Width = width, Height = height, SillHeight = 0,
+            Frame = frame with { Offset = 0 }, Sash = sash, Profile = profile,
+            Columns = [.. Enumerable.Repeat(1.0, lights)], Rows = [1],
+            Panels = [.. ops.Select((op, i) => new JoineryPanel(i, 0, op))],
+            FrameSection = section?.DeepClone() as JsonObject,
+            Board = new JoineryBoard(0, 0),
+            Colors = new JoineryColors("#3f3f46", "#9cc3e6", "#c8a27a"),
+            IsExternal = true,
+        };
+        var type = Openings.CreateType(ctx, NormalisedSpec(spec));
+        var attrs = type.CloneAttrs();
+        attrs["curtainWindow"] = true;
+        ctx.Replace(type.With(attrs: attrs));
+        return ctx.Model.Get(type.Id)!;
+    }
+
     /// <summary>A spec read back as it is kept (a profile's sizes become the frame's, as <see cref="JoinerySpec.From"/> does).</summary>
     static JoinerySpec NormalisedSpec(JoinerySpec s) => JoinerySpec.From(s.ToJson()) ?? s;
 
     // ------------------------------------------------------------ placement, deletion
 
-    /// <summary>A curtain wall deleted takes its doors with it.</summary>
+    /// <summary>A curtain wall deleted takes its doors and windows with it.</summary>
     sealed class CurtainDeletion : IDeletion
     {
         public bool Delete(ICommandContext ctx, string id)
         {
             if (ctx.Model.Get(id) is not { Class: CurtainWalls.Class } w) return false;
-            var doors = DoorsOf(ctx.Model, w);
+            var doors = FillsOf(ctx.Model, w);
             if (doors.Count == 0) return false;
             foreach (var d in doors) ctx.Remove(d.Id);
             ctx.Remove(w.Id);
@@ -596,7 +701,7 @@ public static class CurtainCells
         }
     }
 
-    /// <summary>A curtain wall moved, turned or mirrored as the platform does it (its doors follow from their cells); a copy takes its doors.</summary>
+    /// <summary>A curtain wall moved, turned or mirrored as the platform does it (its doors and windows follow from their cells); a copy takes them.</summary>
     sealed class CurtainWallPlacement : IElementPlacement
     {
         public bool Handles(Entity e) => e.Class == CurtainWalls.Class;
@@ -606,19 +711,19 @@ public static class CurtainCells
         public string? Copy(ICommandContext ctx, Entity e, Placement2D t)
         {
             var id = Placement.DeepCopy(ctx, e, t);
-            foreach (var d in DoorsOf(ctx.Model, e)) CopyDoor(ctx, d, id, d.Str(CellKey)!);
+            foreach (var d in FillsOf(ctx.Model, e)) CopyFill(ctx, d, id, d.Str(CellKey)!);
             return id;
         }
     }
 
-    static string CopyDoor(ICommandContext ctx, Entity d, string wallId, string key)
+    static string CopyFill(ICommandContext ctx, Entity d, string wallId, string key)
     {
         var m = ctx.Model;
         var type = m.RelatingOf(d.Id, IfcClass.RelDefinesByType);
         var mark = type != null && JoinerySpec.From(type.Attrs["spec"]) is { } spec ? spec.Mark : "";
         var attrs = d.CloneAttrs();
         attrs[CellKey] = key;
-        var copy = new Entity(ctx.NewId(), IfcClass.Door, mark.Length > 0 ? $"{mark}{Numbering.Next(m.OfClass(IfcClass.Door))}" : d.Name, attrs, d.PredefinedType);
+        var copy = new Entity(ctx.NewId(), d.Class, mark.Length > 0 ? $"{mark}{Numbering.Next(m.OfClass(d.Class))}" : d.Name, attrs, d.PredefinedType);
         ctx.Add(copy);
         if (type != null) ctx.Relate(IfcClass.RelDefinesByType, type.Id, copy.Id);
         if (Spatial.StoreyOf(m, wallId) is { } storey) Spatial.Contain(ctx, storey.Id, copy.Id);
@@ -627,7 +732,7 @@ public static class CurtainCells
     }
 
     /// <summary>
-    /// A curtain wall door moved or copied on its own (as a door along its wall, report #82): it goes to the cell of its row the
+    /// A curtain wall door or window (forum topic 380) moved or copied on its own (as a door along its wall, report #82): it goes to the cell of its row the
     /// transformation takes its middle into; refused off the wall or where a door already is.
     /// </summary>
     sealed class CurtainDoorPlacement : IHostedPlacement
@@ -642,7 +747,7 @@ public static class CurtainCells
             var moves = new List<(Entity Door, string Key)>();
             foreach (var door in elements)
             {
-                var s = SeatOf(ctx.Model, door) ?? throw new CommandException("That is not a curtain wall door.");
+                var s = SeatOf(ctx.Model, door) ?? throw new CommandException("That is not a curtain wall door or window.");
                 if (s.Problem != null) throw new CommandException($"{door.Name}: {s.Problem}");
                 var (spec, c, layout) = CurtainWalls.LayoutOf(ctx.Model, s.Wall);
                 var to = t.Point(s.Frame.At(s.Placed.Along, 0, 0).Xy);
@@ -657,7 +762,7 @@ public static class CurtainCells
             {
                 if (copy)
                 {
-                    var id = CopyDoor(ctx, door, WallOf(ctx.Model, door)!.Id, key);
+                    var id = CopyFill(ctx, door, WallOf(ctx.Model, door)!.Id, key);
                     Check(ctx.Model, ctx.Model.Get(id)!);
                     made.Add(id);
                     continue;

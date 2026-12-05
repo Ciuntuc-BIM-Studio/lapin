@@ -1,13 +1,14 @@
 /**
  * A curtain wall's cells (a tester's request, #133): its elevation as the engine builds it, every cell clickable. The cells
  * chosen take a panel type (glass, solid, a framed infill, or open), saved once in the project and given to any wall's cells,
- * or a door: a type's door at its own size, aligned in the cell with glass and framing round it, or filling the cell. The
- * settings are kept by cell, so they stay where they are when the grid changes; the doors are doors (tags, schedules, IFC).
+ * or a door: a type's door at its own size, aligned in the cell with glass and framing round it, or filling the cell; or a window
+ * the same way (forum topic 380), at its own sill in the cell. The settings are kept by cell, so they stay where they are when the
+ * grid changes; the doors are doors and the windows windows (tags, schedules, IFC).
  */
 
 import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { DoorOpen, Plus, Save, Trash2, X } from 'lucide-react';
+import { AppWindow, DoorOpen, Plus, Save, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass } from '../../engine/model';
@@ -15,15 +16,15 @@ import { LengthField } from '../../shell/cells';
 import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { ProfilePickerField } from '../core/profileLibraries/ProfilePickerField';
-import { clearKeys, panelJson, PANEL_KINDS, type PanelSpec } from './curtainCells';
+import { CELL_NEW, clearKeys, CURTAIN_WINDOW_OPS, panelJson, PANEL_KINDS, placeArgs, SILL_TIP, type PanelSpec } from './curtainCells';
 
 interface Rect { key: string; role: string; x0: number; x1: number; z0: number; z1: number; outline?: [number, number][] }
 interface CellInfo extends Rect { panelType: string | null; own: boolean; door: string | null }
-interface DoorInfo { id: string; name: string; key: string; problem: string | null; fit: boolean; align: string; offset: number; type: string | null; x0?: number; x1?: number; z0?: number; z1?: number }
+interface DoorInfo { id: string; name: string; key: string; kind?: 'door' | 'window'; problem: string | null; fit: boolean; align: string; offset: number; sill?: number; type: string | null; x0?: number; x1?: number; z0?: number; z1?: number }
 interface Cells { length: number; height: number; cells: CellInfo[]; pieces: Rect[]; doors: DoorInfo[] }
 interface Section { name?: string; width: number; depth: number }
 
-const NEW = '__new';
+const NEW = CELL_NEW;
 
 export function CurtainCellsDialog() {
   const id = useUi((s) => s.selection);
@@ -42,6 +43,11 @@ export function CurtainCellsDialog() {
   const [fit, setFit] = useState(true);
   const [align, setAlign] = useState('center');
   const [offset, setOffset] = useState(0);
+  // A door or a window for the chosen cells (forum topic 380): the same settings, a window's sill besides.
+  const [kind, setKind] = useState<'door' | 'window'>('door');
+  const [windowTypeId, setWindowTypeId] = useState(NEW);
+  const [win, setWin] = useState({ lights: 1, operation: 'tilt-turn-left', width: 1.0, height: 1.2 });
+  const [sill, setSill] = useState(0.9);
 
   useEffect(() => {
     if (!id) return;
@@ -53,11 +59,12 @@ export function CurtainCellsDialog() {
   const model = { nodes, relations };
   const panelTypes = ofClass(model, 'IfcPlateType').filter((t) => t.props.panel);
   const doorTypes = ofClass(model, 'IfcDoorType');
+  const windowTypes = ofClass(model, 'IfcWindowType');
   const cells = data?.cells ?? [];
   const chosen = useMemo(() => cells.filter((c) => selected.has(c.key)), [cells, selected]);
   const doorsChosen = (data?.doors ?? []).filter((d) => selected.has(d.key));
 
-  if (!wall || wall.type !== 'IfcCurtainWall' || !data) return <PendingDialog title="Curtain wall panels and doors" />;
+  if (!wall || wall.type !== 'IfcCurtainWall' || !data) return <PendingDialog title="Curtain wall panels, doors and windows" />;
 
   const W = 560, H = 300, pad = 18;
   const k = Math.min((W - 2 * pad) / Math.max(data.length, 0.1), (H - 2 * pad) / Math.max(data.height, 0.1));
@@ -86,10 +93,9 @@ export function CurtainCellsDialog() {
   const placeDoor = async () => {
     const free = chosen.filter((c) => !c.door).map((c) => c.key);
     if (!free.length) return;
-    const args: Record<string, unknown> = { id: wall.id, keys: free, fit, align, offset };
-    if (doorTypeId === NEW) args.door = { ...door, ...(frame ? { frameSection: frame } : {}) };
-    else args.typeId = doorTypeId;
-    await execute('architecture.addCurtainDoor', args);
+    const terms = { ...(kind === 'door' ? door : win), ...(frame ? { frameSection: frame } : {}) };
+    const { command, args } = placeArgs(kind, wall.id, free, kind === 'door' ? doorTypeId : windowTypeId, terms, { fit, align, offset, sill });
+    await execute(command, args);
   };
   const removeDoors = () => { if (doorsChosen.length) void execute('element.delete', { ids: doorsChosen.map((d) => d.id) }); };
   const pickFrame = async (profile: unknown, library: string | null) => {
@@ -101,17 +107,17 @@ export function CurtainCellsDialog() {
   const first = chosen[0];
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Curtain wall panels and doors" data-testid="curtain-cells" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Curtain wall panels and doors · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div className="dialog wide" role="dialog" aria-label="Curtain wall panels, doors and windows" data-testid="curtain-cells" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title"><span>Curtain wall panels, doors and windows</span> · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
-          <p className="muted small">Click a cell (Shift or Ctrl/⌘ adds more). The panel type or the door below goes to the ones chosen; they keep it when the grid changes.</p>
+          <p className="muted small">Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.</p>
           <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg" aria-label="Elevation">
             {data.pieces.map((p) => p.outline && p.outline.length >= 3
               ? <polygon key={p.key} points={p.outline.map(([u, z]) => `${sx(u)},${sy(z)}`).join(' ')} fill={fill(p)} stroke="#1e2a3a" strokeWidth={0.3} />
               : <rect key={p.key} x={sx(p.x0)} y={sy(p.z1)} width={Math.max(1, (p.x1 - p.x0) * k)} height={Math.max(1, (p.z1 - p.z0) * k)} fill={fill(p)} stroke="#1e2a3a" strokeWidth={0.3} />)}
             {data.doors.filter((d) => d.x0 != null).map((d) => (
-              <g key={d.id} data-door={d.key}>
-                <rect x={sx(d.x0!)} y={sy(d.z1!)} width={(d.x1! - d.x0!) * k} height={(d.z1! - d.z0!) * k} fill="#c8a27a" stroke="#1e2a3a" strokeWidth={0.6} />
+              <g key={d.id} data-door={d.key} data-kind={d.kind ?? 'door'}>
+                <rect x={sx(d.x0!)} y={sy(d.z1!)} width={(d.x1! - d.x0!) * k} height={(d.z1! - d.z0!) * k} fill={d.kind === 'window' ? '#e8f1f8' : '#c8a27a'} stroke="#1e2a3a" strokeWidth={0.6} />
                 <text x={sx((d.x0! + d.x1!) / 2)} y={sy((d.z0! + d.z1!) / 2)} textAnchor="middle" fontSize={11} fill="#1e2a3a" data-no-i18n>{d.name}</text>
               </g>
             ))}
@@ -174,39 +180,72 @@ export function CurtainCellsDialog() {
               )}
             </fieldset>
             <fieldset className="grow">
-              <legend>Door</legend>
-              <label className="field-line"><span className="eyebrow">Door type</span>
-                <select data-field="cell-door-type" value={doorTypeId} onChange={(e) => setDoorTypeId(e.target.value)}>
-                  <option value={NEW}>New curtain wall door</option>
-                  {doorTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-              </label>
-              {doorTypeId === NEW && <>
-                <label className="field-line"><span className="eyebrow">Leaves</span>
-                  <select data-field="door-leaves" value={door.leaves} onChange={(e) => setDoor({ ...door, leaves: Number(e.target.value), width: Number(e.target.value) === 2 ? Math.max(door.width, 1.6) : door.width })}><option value={1}>Single</option><option value={2}>Double</option></select>
+              <legend>
+                <span className="seg small" role="radiogroup" aria-label="Door or window">
+                  <button type="button" role="radio" aria-checked={kind === 'door'} className={`seg-item${kind === 'door' ? ' on' : ''}`} data-action="cells-kind-door" onClick={() => setKind('door')}><DoorOpen size={13} />Door</button>
+                  <button type="button" role="radio" aria-checked={kind === 'window'} className={`seg-item${kind === 'window' ? ' on' : ''}`} data-action="cells-kind-window" onClick={() => setKind('window')}><AppWindow size={13} />Window</button>
+                </span>
+              </legend>
+              {kind === 'door' ? <>
+                <label className="field-line"><span className="eyebrow">Door type</span>
+                  <select data-field="cell-door-type" value={doorTypeId} onChange={(e) => setDoorTypeId(e.target.value)}>
+                    <option value={NEW}>New curtain wall door</option>
+                    {doorTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
                 </label>
-                <label className="field-line"><span className="eyebrow">Opening</span>
-                  <select data-field="door-operation" value={door.operation} onChange={(e) => setDoor({ ...door, operation: e.target.value })}><option value="swing">Swinging</option><option value="sliding">Sliding</option></select>
+                {doorTypeId === NEW && <>
+                  <label className="field-line"><span className="eyebrow">Leaves</span>
+                    <select data-field="door-leaves" value={door.leaves} onChange={(e) => setDoor({ ...door, leaves: Number(e.target.value), width: Number(e.target.value) === 2 ? Math.max(door.width, 1.6) : door.width })}><option value={1}>Single</option><option value={2}>Double</option></select>
+                  </label>
+                  <label className="field-line"><span className="eyebrow">Opening</span>
+                    <select data-field="door-operation" value={door.operation} onChange={(e) => setDoor({ ...door, operation: e.target.value })}><option value="swing">Swinging</option><option value="sliding">Sliding</option></select>
+                  </label>
+                  <label className="field-line"><span className="eyebrow">Width</span><LengthField metres={door.width} min={0.4} onCommit={(v) => { if (v != null) setDoor({ ...door, width: v }); }} /></label>
+                  <label className="field-line"><span className="eyebrow">Height</span><LengthField metres={door.height} min={1} onCommit={(v) => { if (v != null) setDoor({ ...door, height: v }); }} /></label>
+                  <label className="check-line"><input type="checkbox" checked={door.glazed} onChange={(e) => setDoor({ ...door, glazed: e.target.checked })} /> Glazed leaves</label>
+                </>}
+              </> : <>
+                <label className="field-line"><span className="eyebrow">Window type</span>
+                  <select data-field="cell-window-type" value={windowTypeId} onChange={(e) => setWindowTypeId(e.target.value)}>
+                    <option value={NEW}>New curtain wall window</option>
+                    {windowTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
                 </label>
-                <label className="field-line"><span className="eyebrow">Width</span><LengthField metres={door.width} min={0.4} onCommit={(v) => { if (v != null) setDoor({ ...door, width: v }); }} /></label>
-                <label className="field-line"><span className="eyebrow">Height</span><LengthField metres={door.height} min={1} onCommit={(v) => { if (v != null) setDoor({ ...door, height: v }); }} /></label>
-                <label className="check-line"><input type="checkbox" checked={door.glazed} onChange={(e) => setDoor({ ...door, glazed: e.target.checked })} /> Glazed leaves</label>
+                {windowTypeId === NEW && <>
+                  <label className="field-line"><span className="eyebrow">Panes</span>
+                    <select data-field="window-lights" value={win.lights} onChange={(e) => setWin({ ...win, lights: Number(e.target.value), width: Number(e.target.value) === 2 ? Math.max(win.width, 1.6) : win.width })}><option value={1}>One light</option><option value={2}>Two lights</option></select>
+                  </label>
+                  <label className="field-line"><span className="eyebrow">Opens</span>
+                    <select data-field="window-operation" value={win.operation} onChange={(e) => setWin({ ...win, operation: e.target.value })}>
+                      {CURTAIN_WINDOW_OPS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="field-line"><span className="eyebrow">Width</span><LengthField metres={win.width} min={0.3} onCommit={(v) => { if (v != null) setWin({ ...win, width: v }); }} /></label>
+                  <label className="field-line"><span className="eyebrow">Height</span><LengthField metres={win.height} min={0.3} onCommit={(v) => { if (v != null) setWin({ ...win, height: v }); }} /></label>
+                </>}
+              </>}
+              {(kind === 'door' ? doorTypeId : windowTypeId) === NEW && (
                 <label className="field-line"><span className="eyebrow">Frame profile</span>
                   <ProfilePickerField testId="curtain-door-frame" value={frame?.name ?? null} onPick={(p, library) => void pickFrame(p, library)} />
                 </label>
-              </>}
+              )}
               <label className="check-line" title="Its width and height are the cell's, and follow it when the grid changes"><input type="checkbox" data-field="door-fit" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Fill the cell</label>
               {!fit && <>
                 <label className="field-line"><span className="eyebrow">In the cell</span>
                   <select data-field="door-align" value={align} onChange={(e) => setAlign(e.target.value)}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select>
                 </label>
                 <label className="field-line" title="From where it is aligned, into the cell"><span className="eyebrow">Offset</span><LengthField metres={offset} onCommit={(v) => { if (v != null) setOffset(v); }} /></label>
+                {kind === 'window' && <label className="field-line" title={SILL_TIP}><span className="eyebrow">Sill</span><LengthField testId="window-sill" metres={sill} min={0} onCommit={(v) => { if (v != null) setSill(v); }} /></label>}
               </>}
               <div className="row wrap" style={{ gap: 6 }}>
-                <button type="button" className="btn small primary" data-action="cells-door-place" disabled={!chosen.some((c) => !c.door)} onClick={() => void placeDoor()}><DoorOpen size={13} />Door in the chosen</button>
-                <button type="button" className="btn small" data-action="cells-door-remove" disabled={!doorsChosen.length} onClick={removeDoors}><Trash2 size={13} />Take the door out</button>
+                {kind === 'door'
+                  ? <button type="button" className="btn small primary" data-action="cells-door-place" disabled={!chosen.some((c) => !c.door)} onClick={() => void placeDoor()}><DoorOpen size={13} />Door in the chosen</button>
+                  : <button type="button" className="btn small primary" data-action="cells-window-place" disabled={!chosen.some((c) => !c.door)} onClick={() => void placeDoor()}><AppWindow size={13} />Window in the chosen</button>}
+                <button type="button" className="btn small" data-action="cells-door-remove" disabled={!doorsChosen.length} onClick={removeDoors}><Trash2 size={13} />{doorsChosen.some((d) => d.kind === 'window') && !doorsChosen.some((d) => d.kind !== 'window') ? 'Take the window out' : 'Take the door out'}</button>
               </div>
-              <p className="muted small">Hand, side and type: select the door. A door smaller than its cell gets a transom over it and a mullion beside it, glazed with the cell&apos;s panel.</p>
+              {kind === 'door'
+                ? <p className="muted small">Hand, side and type: select the door. A door smaller than its cell gets a transom over it and a mullion beside it, glazed with the cell&apos;s panel.</p>
+                : <p className="muted small">Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell&apos;s panel.</p>}
             </fieldset>
           </div>
         </div>

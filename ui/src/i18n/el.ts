@@ -15438,8 +15438,24 @@ export const EL: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Οι αλλαγές μόνο σε αυτό το αντίγραφο διατηρούνται ως αποκλίσεις.",
   "Double-click an item does the same": "Ένα διπλό κλικ σε ένα στοιχείο κάνει το ίδιο",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Πάνω στο κάτω μέλος",
+  "On the sill": "Στο κάτω μέλος",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Πατά στο κάτω μέλος του υαλοπετάσματος, που μένει από κάτω της· χωρίς επιλογή, πατά στο δάπεδο και το μέλος κόβεται κάτω από αυτήν",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Πάνελ, πόρτες και παράθυρα πετάσματος",
+  "Panels, doors and windows…": "Πάνελ, πόρτες και παράθυρα…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Επιλεγμένα κελιά με δικό τους τύπο πάνελ ή με πόρτα ή παράθυρο μέσα τους",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Κάντε κλικ σε ένα κελί (το Shift ή το Ctrl/⌘ προσθέτει κι άλλα). Ο τύπος πάνελ, η πόρτα ή το παράθυρο παρακάτω πηγαίνει στα επιλεγμένα· το κρατούν όταν αλλάζει ο κάναβος.",
+  "New curtain wall window": "Νέο παράθυρο πετάσματος",
+  "One light": "Ένα φύλλο",
+  "Two lights": "Δύο φύλλα",
+  "Fixed light": "Σταθερό τζάμι",
+  "Top hung (awning)": "Ανακλινόμενο από πάνω",
+  "Bottom hung (tilts in)": "Ανακλινόμενο από κάτω (γέρνει προς τα μέσα)",
+  "From the face of the cell's bottom member to the window's bottom": "Από την όψη του κάτω μέλους του κελιού έως το κάτω μέρος του παραθύρου",
+  "Window in the chosen": "Παράθυρο στα επιλεγμένα",
+  "Take the window out": "Αφαίρεση του παραθύρου",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Φορά, πλευρά και τύπος: επιλέξτε το παράθυρο. Ένα παράθυρο μικρότερο από το κελί του παίρνει ένα οριζόντιο μέλος από πάνω και από κάτω και έναν ορθοστάτη δίπλα, υαλωμένα με το πάνελ του κελιού.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Τα κελιά του πετάσματος: μετακινήστε την πόρτα ή το παράθυρο ή δώστε στα κελιά γύρω τύπο πάνελ",
   "None (fittings not modelled)": "Κανένα (τα εξαρτήματα δεν μοντελοποιούνται)",
 };
 

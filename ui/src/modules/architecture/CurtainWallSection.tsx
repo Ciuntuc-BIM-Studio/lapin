@@ -43,8 +43,8 @@ export function CurtainWallSection({ node }: { node: NodeDto }) {
           <button type="button" className="btn" data-action="curtain-members" title="Chosen mullions and transoms with a profile of their own, turned, aligned or offset" onClick={() => useUi.setState({ dialog: 'curtainMembers', selection: node.id })}>
             <Boxes size={14} />Members…
           </button>
-          <button type="button" className="btn" data-action="curtain-cells" title="Chosen cells with a panel type of their own, or a door in them" onClick={() => useUi.setState({ dialog: 'curtainCells', selection: node.id })}>
-            <LayoutGrid size={14} />Panels and doors…
+          <button type="button" className="btn" data-action="curtain-cells" title="Chosen cells with a panel type of their own, or a door or window in them" onClick={() => useUi.setState({ dialog: 'curtainCells', selection: node.id })}>
+            <LayoutGrid size={14} />Panels, doors and windows…
           </button>
           {Array.isArray(node.props.topProfile) && <button type="button" className="btn" title="Flat on top again" onClick={() => void execute('architecture.setCurtainWallProfile', { ids: [node.id], top: null })}>Flat top</button>}
           <button type="button" className="btn" data-action="curtain-flip" title="Out of the building to the other side; one that keeps a face as its reference line turns round it" onClick={() => void execute('architecture.flipCurtainWall', { ids: sameKind(node) })}>
@@ -88,6 +88,7 @@ export function CurtainWallSection({ node }: { node: NodeDto }) {
         <dt>Length</dt><dd className="num">{c ? lengthText(arcLength(c)) : '—'}</dd>
         <dt>Of its type</dt><dd className="num">{type ? relatedOf(model, type.id, 'IfcRelDefinesByType').length : 0}</dd>
         <dt>Doors</dt><dd className="num">{relatedOf(model, node.id, 'IfcRelAggregates').filter((d) => d.type === 'IfcDoor').length}</dd>
+        <dt>Windows</dt><dd className="num">{relatedOf(model, node.id, 'IfcRelAggregates').filter((d) => d.type === 'IfcWindow').length}</dd>
       </dl>
     </div>
   );

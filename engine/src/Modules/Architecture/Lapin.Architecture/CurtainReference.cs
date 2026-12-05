@@ -145,7 +145,7 @@ public static class CurtainReference
         if (w.Bool(FlippedKey)) attrs.Remove(FlippedKey); else attrs[FlippedKey] = true;
         edit.Replace(w.With(attrs: attrs));
         Keep(edit, w.Id, before);
-        foreach (var door in CurtainCells.DoorsOf(edit.Model, w))
+        foreach (var door in CurtainCells.FillsOf(edit.Model, w))
         {
             var da = door.CloneAttrs();
             da["flipSide"] = !door.Bool("flipSide");

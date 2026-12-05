@@ -4,7 +4,7 @@
  * handle (under the wall for a line along, beside it for a line up), cells are merged and split, a division is added in a cell or
  * across the wall, a line is removed or given back to its rule. The edits are kept from the edge each was nearer, so a longer or
  * higher wall keeps them and lays the rest again; one that cannot stand waits and is listed. Each change is one undo step; the
- * cells keep their panel types and doors (Panels and doors…) by their keys.
+ * cells keep their panel types, doors and windows (Panels, doors and windows…) by their keys.
  */
 
 import { backdropClose } from '../../shell/Dialog';

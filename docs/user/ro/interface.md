@@ -314,7 +314,7 @@ Un dublu clic pe un element deschide locul în care se editează, la fel într-u
 - o **placă**, un **tavan**, un **gol** de placă, o **încăpere** desenată, o **platformă** sau o **amenajare dură**: conturul ca schiță (la fel ca clic dreapta → **Editează schița**), pe o vedere proprie, încheiată cu **Termină schița**;
 - un **acoperiș** sau un **balcon**: configuratorul lui;
 - o **scară** desenată prin schiță: schița ei; altă scară sau o rampă, o **ușă** sau o **fereastră**: dialogul tipului, pe tipul ei (ca **Editează tipul…**);
-- un **perete cortină**: **Panouri și uși**;
+- un **perete cortină**: **Panouri, uși și ferestre**;
 - un **teren**: punctele lui, de tras sau de dat o cotă (ca **editează în 3D** din proprietățile lui);
 - un solid sau o piesă **Studio**: modul de editare (al doilea dublu clic pe ea îi deschide schița);
 - un membru al unui **grup** sau al unei instanțe de componentă: grupul, pentru editare;

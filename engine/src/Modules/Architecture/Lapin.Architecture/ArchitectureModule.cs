@@ -353,9 +353,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 .Select(t => (t, spec: JoinerySpec.From(t.Attrs["spec"]))).Where(x => x.spec != null).Select(x => (JsonNode)new JsonObject
                 {
                     ["id"] = x.t.Id, ["name"] = x.t.Name, ["kind"] = x.spec!.IsDoor ? "door" : "window", ["mark"] = x.spec.Mark,
-                    ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(x.spec, x.t.Bool("curtainDoor"))), ["own"] = x.spec.Classification != null,
+                    ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(x.spec, (x.t.Bool("curtainDoor") || x.t.Bool("curtainWindow")))), ["own"] = x.spec.Classification != null,
                     // Its own classification where the panels make another (forum topic 325): {derived, chosen}; null when they agree.
-                    ["mismatch"] = JoineryTaxonomy.MismatchJson(x.spec, x.t.Bool("curtainDoor")),
+                    ["mismatch"] = JoineryTaxonomy.MismatchJson(x.spec, (x.t.Bool("curtainDoor") || x.t.Bool("curtainWindow"))),
                     ["representations"] = (x.spec.Representations?.Plan?.Length ?? 0) + (x.spec.Representations?.Models?.Length ?? 0),
                 })]),
         });
@@ -370,9 +370,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return new JsonObject
             {
                 ["kind"] = spec.IsDoor ? "door" : "window",
-                ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(spec, type.Bool("curtainDoor"))),
+                ["classification"] = JoineryTaxonomy.ToJson(JoineryTaxonomy.Of(spec, (type.Bool("curtainDoor") || type.Bool("curtainWindow")))),
                 ["own"] = spec.Classification != null,
-                ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, type.Bool("curtainDoor")),
+                ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, (type.Bool("curtainDoor") || type.Bool("curtainWindow"))),
                 ["representations"] = spec.Representations == null ? null : JsonSerializer.SerializeToNode(spec.Representations, ArchitectureJson.Default.JoineryRepresentations),
                 ["plans"] = new JsonArray([.. new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine }.Select(level =>
                 {
@@ -394,7 +394,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var type = q.Model.Get((string?)a["id"] ?? "") is { Class: IfcClass.DoorType or IfcClass.WindowType } t ? t : throw new CommandException("There is no such door or window type.");
             var spec = JinerySpecOrThrow(type.Attrs["spec"]);
             if (a.ContainsKey("classification")) spec = spec with { Classification = JoineryTaxonomy.Read(a["classification"], spec.IsDoor) };
-            return new JsonObject { ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, type.Bool("curtainDoor")) };
+            return new JsonObject { ["mismatch"] = JoineryTaxonomy.MismatchJson(spec, (type.Bool("curtainDoor") || type.Bool("curtainWindow"))) };
         });
 
         // A type's classification and representations (decision 943), the keys given: null takes the type's own away (its classification

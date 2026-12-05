@@ -16,6 +16,8 @@ Pentru o ușă sau o fereastră, alege la **Gol** **Ușă** (<kbd>DR</kbd>) sau 
 
 Cât timp Door sau Window e activă, panoul de proprietăți arată tipul pe care îl va pune, cu dimensiunile lui: alege altul acolo înainte să dai clic pe perete.
 
+O ușă sau o fereastră într-o celulă de perete cortină se pune din peretele cortină: selectează-l, **Panouri, uși și ferestre…**, alege celulele și **Ușă** sau **Fereastră** (vezi [Conturul și barele unui perete cortină](walls.md#conturul-și-barele-unui-perete-cortină)). Tipul ei e un tip de ușă sau fereastră ca oricare altul, modificat aici, în configurator.
+
 Planul arată ușa sau fereastra înainte de clic. **Partea peretelui pe care stă cursorul e partea în care se deschide**, iar cursorul poate sta și lângă perete, nu doar pe el, așa că un perete subțire se nimerește ușor. **Space** mută balamalele pe celălalt toc și rămâne așa până îl apeși din nou. În vederea 3D, fața peretelui pe care dai clic hotărăște partea, iar Space merge la fel, fără previzualizare. Le poți schimba și după, cu **Mâna** și **Partea**.
 
 ![O ușă arătată înainte de clic, deschisă în partea cursorului](shots/fill-ghost.webp)

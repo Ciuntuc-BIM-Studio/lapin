@@ -9372,8 +9372,24 @@ export const LO: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "ການປ່ຽນແປງສະເພາະສຳເນົານີ້ຈະຖືກເກັບໄວ້ເປັນຂໍ້ຍົກເວັ້ນ.",
   "Double-click an item does the same": "ຄລິກສອງເທື່ອໃສ່ລາຍການກໍເຮັດຄືກັນ",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "ເທິງໂຄງລຸ່ມ",
+  "On the sill": "ເທິງໂຄງ",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "ມັນຕັ້ງຢູ່ເທິງໂຄງລຸ່ມຂອງຝາຜ້າມ່ານ ເຊິ່ງຍັງຢູ່ລຸ່ມມັນ; ຖ້າບໍ່ໝາຍ, ມັນຕັ້ງຢູ່ເທິງພື້ນ ແລະ ໂຄງຖືກຕັດອອກລຸ່ມມັນ",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "ແຜ່ນ, ປະຕູ ແລະ ປ່ອງຢ້ຽມຂອງຝາແກ້ວ",
+  "Panels, doors and windows…": "ແຜ່ນ, ປະຕູ ແລະ ປ່ອງຢ້ຽມ…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "ຊ່ອງທີ່ເລືອກທີ່ມີປະເພດແຜ່ນຂອງຕົນເອງ, ຫຼື ມີປະຕູ ຫຼື ປ່ອງຢ້ຽມ",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "ຄລິກຊ່ອງໜຶ່ງ (Shift ຫຼື Ctrl/⌘ ເພີ່ມອີກ). ປະເພດແຜ່ນ, ປະຕູ ຫຼື ປ່ອງຢ້ຽມຂ້າງລຸ່ມໄປໃສ່ຊ່ອງທີ່ເລືອກ; ພວກມັນຮັກສາໄວ້ເມື່ອຕາໜ່າງປ່ຽນ.",
+  "New curtain wall window": "ປ່ອງຢ້ຽມໃໝ່ສຳລັບຝາແກ້ວ",
+  "One light": "ໜຶ່ງບານ",
+  "Two lights": "ສອງບານ",
+  "Fixed light": "ແກ້ວຕາຍຕົວ",
+  "Top hung (awning)": "ບານພັບເທິງ",
+  "Bottom hung (tilts in)": "ບານພັບລຸ່ມ (ອຽງເຂົ້າ)",
+  "From the face of the cell's bottom member to the window's bottom": "ຈາກໜ້າຂອງໂຄງລຸ່ມຂອງຊ່ອງ ຫາ ລຸ່ມຂອງປ່ອງຢ້ຽມ",
+  "Window in the chosen": "ປ່ອງຢ້ຽມໃນອັນທີ່ເລືອກ",
+  "Take the window out": "ເອົາປ່ອງຢ້ຽມອອກ",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "ມື, ດ້ານ ແລະ ປະເພດ: ເລືອກປ່ອງຢ້ຽມ. ປ່ອງຢ້ຽມທີ່ນ້ອຍກວ່າຊ່ອງຂອງມັນໄດ້ຂື່ກອບຢູ່ເທິງ ແລະ ລຸ່ມ ແລະ ເສົາກອບຢູ່ຂ້າງ, ໃສ່ແກ້ວດ້ວຍແຜ່ນຂອງຊ່ອງ.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "ຊ່ອງຂອງຝາແກ້ວ: ຍ້າຍປະຕູ ຫຼື ປ່ອງຢ້ຽມ, ຫຼື ໃຫ້ປະເພດແຜ່ນແກ່ຊ່ອງອ້ອມຮອບ",
   "None (fittings not modelled)": "ບໍ່ມີ (ບໍ່ໄດ້ສ້າງແບບອຸປະກອນ)",
 };
 

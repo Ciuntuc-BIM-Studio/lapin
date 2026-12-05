@@ -7,6 +7,7 @@
 
 import { FlipHorizontal2, FlipVertical2, LayoutGrid, RotateCcw, Settings2, SquareDashed } from 'lucide-react';
 import { joinerySize, sizeArgs } from './joinerySize';
+import { SILL_TIP } from './curtainCells';
 import { select, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { mm, num, ofClass, relatedOf, relatingOf, typeOf } from '../../engine/model';
@@ -38,11 +39,13 @@ export function JoinerySection({ node }: { node: NodeDto }) {
   const type = typeOf(model, node.id);
   const types = ofClass(model, node.type === 'IfcDoor' ? 'IfcDoorType' : 'IfcWindowType');
   const opening = relatingOf(model, node.id, 'IfcRelFillsElement');
-  // A curtain wall's door (report #133): in a cell of the wall it is part of.
+  // A curtain wall's door (report #133) or window (forum topic 380): in a cell of the wall it is part of.
   const curtain = relatingOf(model, node.id, 'IfcRelAggregates');
   const inCurtain = curtain?.type === 'IfcCurtainWall' ? curtain : null;
   const wall = opening ? relatingOf(model, opening.id, 'IfcRelVoidsElement') : inCurtain;
-  const setCurtain = (args: Record<string, unknown>) => void execute('architecture.updateCurtainDoor', { ids: sameKind(node, ['IfcDoor']).filter((x) => relatingOf(model, x, 'IfcRelAggregates')?.type === 'IfcCurtainWall'), ...args });
+  const isDoor = node.type === 'IfcDoor';
+  const setCurtain = (args: Record<string, unknown>) => void execute(isDoor ? 'architecture.updateCurtainDoor' : 'architecture.updateCurtainWindow',
+    { ids: sameKind(node, [node.type]).filter((x) => relatingOf(model, x, 'IfcRelAggregates')?.type === 'IfcCurtainWall'), ...args });
   const fit = node.props.fit === true;
   const spec = type?.props.spec as { width?: number; height?: number; position?: Position | null } | undefined;
   // The frame's place across the wall (report #76): the element's own over the type's.
@@ -78,9 +81,9 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           <dt>Cell</dt><dd className="num" data-no-i18n>{String(node.props.cell ?? '—')}</dd>
           {node.editable && <>
             <dt>Fill the cell</dt><dd><input type="checkbox" data-field="curtain-door-fit" checked={fit} title="Its width and height are the cell's, and follow it when the grid changes" onChange={(e) => setCurtain({ fit: e.target.checked })} /></dd>
-            {/* Decision 1184: in the bottom row, on the bottom member (Revit's way) or on the floor with the member cut away. */}
-            {String(node.props.cell ?? '').endsWith(':0') && <>
-              <dt>On the bottom member</dt><dd><input type="checkbox" data-field="curtain-door-on-sill" checked={node.props.onSill === true} title="It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it" onChange={(e) => setCurtain({ onSill: e.target.checked })} /></dd>
+            {/* Decision 1184: a door in the bottom row on the bottom member (Revit's way) or on the floor with the member cut away. */}
+            {isDoor && String(node.props.cell ?? '').endsWith(':0') && <>
+              <dt>On the sill</dt><dd><input type="checkbox" data-field="curtain-door-on-sill" checked={node.props.onSill === true} title="It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it" onChange={(e) => setCurtain({ onSill: e.target.checked })} /></dd>
             </>}
             {!fit && <>
               <dt>In the cell</dt><dd>
@@ -89,6 +92,8 @@ export function JoinerySection({ node }: { node: NodeDto }) {
                 </select>
               </dd>
               <dt>Offset</dt><dd><LengthField metres={num(node, 'offset')} onCommit={(v) => { if (v != null) setCurtain({ offset: v }); }} /></dd>
+              {/* A window's height in its cell (forum topic 380). */}
+              {!isDoor && <><dt title={SILL_TIP}>Sill</dt><dd><LengthField testId="curtain-window-sill" metres={num(node, 'sill')} min={0} onCommit={(v) => { if (v != null) setCurtain({ sill: v }); }} /></dd></>}
             </>}
           </>}
         </>}
@@ -138,7 +143,7 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           <JoineryDataButton ids={sameKind(node, JOINERY)} typeNode={type} own={node} />
           {/* The door or window goes, its opening stays in the wall with its size and head (report #114, decision 392). */}
           {wall?.type === 'IfcWall' && <button type="button" className="btn" data-action="fill-to-opening" onClick={() => void toOpening(node)}><SquareDashed size={14} />Change to opening</button>}
-          {inCurtain && <button type="button" className="btn" data-action="curtain-door-cells" title="The curtain wall's cells: move the door, or give the cells round it a panel type" onClick={() => useUi.setState({ dialog: 'curtainCells', selection: inCurtain.id })}><LayoutGrid size={14} />Panels and doors…</button>}
+          {inCurtain && <button type="button" className="btn" data-action="curtain-door-cells" title="The curtain wall's cells: move the door or window, or give the cells round it a panel type" onClick={() => useUi.setState({ dialog: 'curtainCells', selection: inCurtain.id })}><LayoutGrid size={14} />Panels, doors and windows…</button>}
         </div>
       )}
     </div>

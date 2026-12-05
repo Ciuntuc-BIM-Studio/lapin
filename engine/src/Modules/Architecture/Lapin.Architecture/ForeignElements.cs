@@ -98,13 +98,15 @@ public sealed class ForeignElements : IIfcRecognizer
                 (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), e.GlobalId);
             // Its doors (decision 1184), each in its cell, filling it.
             foreach (var d in (it["doors"] as JsonArray ?? []).OfType<JsonObject>()) CurtainDoor(edit, made, storey.Id, d, ctx);
+            // Its windows (forum topic 380), each in its cell, as its doors are.
+            foreach (var d in (it["windows"] as JsonArray ?? []).OfType<JsonObject>()) CurtainWindow(edit, made, storey.Id, d, ctx);
             return made;
         }
         catch (CommandException ex)
         {
             if (made != null)
             {
-                foreach (var door in CurtainCells.DoorsOf(edit.Model, edit.Model.Get(made)!)) edit.Remove(door.Id);
+                foreach (var door in CurtainCells.FillsOf(edit.Model, edit.Model.Get(made)!)) edit.Remove(door.Id);
                 edit.Remove(made);
             }
             ctx.Skip($"a curtain wall Lapin cannot make so ({ex.Message.TrimEnd('.')})");
@@ -155,6 +157,51 @@ public sealed class ForeignElements : IIfcRecognizer
         edit.Relate(IfcClass.RelAggregates, wallId, door.Id);
         if (CurtainCells.SeatOf(m, m.Get(door.Id)!) is { Problem: { } why }) throw new CommandException($"its door {door.Name}: {why}");
         ctx.Made.Add(door.Id);
+    }
+
+    /// <summary>
+    /// A window in a recognised curtain wall's cell (forum topic 380), as its doors are (decision 1184): Lapin's curtain wall window
+    /// filling its cell, or (<c>fit</c> false) at its <c>width</c> and <c>height</c> <c>sill</c> over the cell's bottom; a fixed light in an
+    /// aluminium frame its intent's <c>frameWidth</c> (default 50 mm) wide and <c>frameDepth</c> deep, <c>offset</c> across, its glass
+    /// <c>glass</c> thick, no sill or board. One type per name and spec; its GlobalId kept when free.
+    /// </summary>
+    static void CurtainWindow(IEdit edit, string wallId, string storeyId, JsonObject d, RecognitionContext ctx)
+    {
+        var m = edit.Model;
+        double N(string k, double or = 0) => Json.Number(d[k]) ?? or;
+        var name = (string?)d["typeName"] is { Length: > 0 } tn ? tn : $"Curtain wall window {Lapin.Model.Numbers.Mm(N("width"))}×{Lapin.Model.Numbers.Mm(N("height"))}";
+        var basis = JoinerySpec.DefaultWindow(name);
+        var spec = basis with
+        {
+            Width = Math.Round(N("width"), 4), Height = Math.Round(N("height"), 4), SillHeight = 0,
+            Frame = basis.Frame with { Width = N("frameWidth", 0.05), Depth = N("frameDepth", basis.Frame.Depth), Offset = N("offset") },
+            Columns = [1], Rows = [1],
+            Panels = [new JoineryPanel(0, 0, "fixed")],
+            Sash = basis.Sash with { GlassThickness = N("glass", basis.Sash.GlassThickness) },
+            Details = new JoineryDetails(Reveal: new JoineryReveal("none")),
+            Lintel = NoLintel, Board = new JoineryBoard(0, 0),
+        };
+        if (Joinery.Problem(spec) is { } problem) throw new CommandException(problem);
+        var json = spec.ToJson().ToJsonString();
+        var type = m.OfClass(IfcClass.WindowType).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && JoinerySpec.From(t.Attrs["spec"]) is { } s
+            && (s with { Name = spec.Name, Mark = spec.Mark }).ToJson().ToJsonString() == json);
+        if (type == null)
+        {
+            type = Openings.CreateType(edit, spec);
+            ctx.CreatedTypes.Add(type.Id);
+        }
+        var fit = d["fit"] is not JsonValue fv || !fv.TryGetValue<bool>(out var f) || f;
+        var attrs = new JsonObject { [CurtainCells.CellKey] = (string?)d["cell"], ["fit"] = fit, ["flipHand"] = false, ["flipSide"] = false };
+        if (!fit && N("sill") > 1e-9) attrs[CurtainCells.SillKey] = N("sill");
+        var id = (string?)d["id"] is { Length: 22 } gid && m.Get(gid) == null ? gid : edit.NewId();
+        var mark = $"{spec.Mark}{m.OfClass(IfcClass.Window).Count() + 1}";
+        var window = new Entity(id, IfcClass.Window, ((string?)d["name"])?.Trim() is { Length: > 0 } dn ? dn : mark, attrs, "WINDOW");
+        edit.Add(window);
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, window.Id);
+        Spatial.Contain(edit, storeyId, window.Id);
+        edit.Relate(IfcClass.RelAggregates, wallId, window.Id);
+        if (CurtainCells.SeatOf(m, m.Get(window.Id)!) is { Problem: { } why }) throw new CommandException($"its window {window.Name}: {why}");
+        ctx.Made.Add(window.Id);
     }
 
     static string DoorMark(JoinerySpec spec, IModelView m) => $"{spec.Mark}{m.OfClass(IfcClass.Door).Count() + 1}";

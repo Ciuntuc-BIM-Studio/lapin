@@ -9281,8 +9281,24 @@ export const FR: Record<string, string> = {
   "Changes to this copy alone are kept as overrides.": "Les changements de cette seule copie sont gardés comme écarts.",
   "Double-click an item does the same": "Un double-clic sur un élément fait de même",
   // Curtain wall doors on the bottom member; frameless glass without fittings (decision 1184).
-  "On the bottom member": "Sur la traverse basse",
+  "On the sill": "Sur la traverse",
   "It stands on the curtain wall's bottom member, which stays under it; unticked, it stands on the floor and the member is cut away under it": "Elle repose sur la traverse basse du mur-rideau, qui reste dessous ; décoché, elle repose sur le sol et la traverse est coupée sous elle",
+  // Curtain wall windows (forum topic 380), the door's twin.
+  "Curtain wall panels, doors and windows": "Panneaux, portes et fenêtres du mur-rideau",
+  "Panels, doors and windows…": "Panneaux, portes et fenêtres…",
+  "Chosen cells with a panel type of their own, or a door or window in them": "Cellules choisies avec un type de panneau à elles, ou une porte ou une fenêtre",
+  "Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.": "Cliquez sur une cellule (Maj ou Ctrl/⌘ en ajoute). Le type de panneau, la porte ou la fenêtre ci-dessous va aux cellules choisies ; elles le gardent quand la trame change.",
+  "New curtain wall window": "Nouvelle fenêtre de mur-rideau",
+  "One light": "Un vantail",
+  "Two lights": "Deux vantaux",
+  "Fixed light": "Fixe",
+  "Top hung (awning)": "Projetant (à l'italienne)",
+  "Bottom hung (tilts in)": "Basculant (s'incline vers l'intérieur)",
+  "From the face of the cell's bottom member to the window's bottom": "De la face de la traverse basse de la cellule au bas de la fenêtre",
+  "Window in the chosen": "Fenêtre dans les cellules choisies",
+  "Take the window out": "Retirer la fenêtre",
+  "Hand, side and type: select the window. A window smaller than its cell gets a transom over and under it and a mullion beside it, glazed with the cell's panel.": "Main, côté et type : sélectionnez la fenêtre. Une fenêtre plus petite que sa cellule reçoit une traverse au-dessus et en dessous et un meneau à côté, vitrés avec le panneau de la cellule.",
+  "The curtain wall's cells: move the door or window, or give the cells round it a panel type": "Les cellules du mur-rideau : déplacer la porte ou la fenêtre, ou donner un type de panneau aux cellules autour",
   "None (fittings not modelled)": "Aucune (ferrures non modélisées)",
 };
 
