@@ -74,6 +74,9 @@ import { FinishPainterPanel } from './FinishPainterPanel';
 import { hasPaintedFinishes, PaintedFinishesSection } from './PaintedFinishesSection';
 import { WallSweepSection, WallSweepsOnWall, hasSweeps, revealSelected, sweepSelected, wallReveal, wallSweep, wallSweepSchedule } from './WallSweeps';
 import { SkirtingSection, SkirtingTypesDialog, skirting, skirtingGrips, skirtingInRoom, skirtingSchedule, skirtingTypes } from './Skirtings';
+import { area, areaLegend, areaOutline, areaSchemes } from './areaTools';
+import { areaGrips } from './areas';
+import { AreaSection, AreaViewSection } from './AreaSection';
 import { colorLegend, room, roomColors, roomDivider, roomDividerArc, roomDividerCircle, roomDividerPolyline, roomDividerRectangle, roomDividers, roomOutline, roomTag, updateRooms } from './roomTools';
 import { sameKind } from '../../shell/params';
 import { withAutoJoinMenus } from '../core/autoJoin';
@@ -102,6 +105,7 @@ const RoofCutoutDialog = lazyPart(() => import('./RoofCutoutDialog').then((m) =>
 const BalconyDialog = lazyPart(() => import('./BalconyDialog').then((m) => m.BalconyDialog), { title: 'Balcony' });
 const StairTypesDialog = lazyPart(() => import('./StairTypesDialog').then((m) => m.StairTypesDialog), { title: 'Stair types' });
 const CurtainWallDialog = lazyPart(() => import('./CurtainWallDialog').then((m) => m.CurtainWallDialog), { title: 'Curtain walls' });
+const AreaSchemesDialog = lazyPart(() => import('./AreaSchemesDialog').then((m) => m.AreaSchemesDialog), { title: 'Area schemes' });
 const RoomColorsDialog = lazyPart(() => import('./RoomColorsDialog').then((m) => m.RoomColorsDialog), { title: 'Room colours' });
 const OpeningDialog = lazyPart(() => import('./OpeningDialog').then((m) => m.OpeningDialog), { title: 'Wall opening' });
 const RoomFinishesDialog = lazyPart(() => import('./RoomFinishes').then((m) => m.RoomFinishesDialog), { title: 'Room finishes' });
@@ -940,6 +944,8 @@ const architecture: LapinModule = {
       { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
       { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag] },
+      // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
+      { label: 'Area', tools: [area], small: [areaOutline, areaSchemes, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion] },
       { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceSteps, entranceRamp, underStair, underStairSchedule] },
@@ -996,14 +1002,16 @@ const architecture: LapinModule = {
     { id: 'sunshade', label: 'Sunshade', classes: [SHADE], component: SunshadeSection, replacesFields: () => true },
     { id: 'room', label: 'Room', classes: ['IfcSpace'], component: RoomSection, replacesFields: () => true },
     { id: 'roomColors', label: 'Room colours', classes: ['LapinView'], component: RoomViewSection },
+    { id: 'area', label: 'Area', classes: ['LapinArea'], component: AreaSection },
+    { id: 'areaPlan', label: 'Area plan', classes: ['LapinView'], component: AreaViewSection },
     { id: 'gate', label: 'Gate', classes: [GATE_CLASS], component: GateSection },
   ],
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
-  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
+  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {
       const { nodes, relations } = useSession.getState();
       const kinds = (useSession.getState().info?.catalogs['architecture.gateKinds'] ?? []) as unknown as Parameters<typeof overallOf>[1];
@@ -1035,6 +1043,7 @@ const architecture: LapinModule = {
     IfcRoof: (n) => { useUi.setState({ roofStyle: typeof n.props.style === 'string' ? n.props.style : null }); activate(roof); },
     IfcCurtainWall: (n) => { useUi.setState({ curtainTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(curtainWall); },
     IfcSpace: (n) => activate(n.props.auto === false ? roomOutline : room),
+    LapinArea: (n) => activate(n.props.auto === false ? areaOutline : area),
     // Create similar on a room separation line: the same kind of line again.
     IfcVirtualElement: (n) => {
       const t = (n.props.shape as { type?: string; closed?: boolean } | undefined);

@@ -417,13 +417,8 @@ public static class AreaPlans
 
     public static void Register(IModuleRegistry r)
     {
-        r.Class(new(Class, "Area",
-        [
-            new("scheme", "Area scheme", "text", ReadOnly: true),
-            new("areaType", "Area type", "text"),
-            new("number", "Number", "text"),
-            new("face", "Wall face", "choice", Choices: Faces),
-        ], BoundaryColor, Kind: "annotation"));
+        // Its scheme, type and wall face are the inspector's area section's (a choice of the scheme's types); the number is a field.
+        r.Class(new(Class, "Area", [new("number", "Number", "text")], BoundaryColor, Kind: "annotation"));
         r.Geometry(Class, Geometry);
         r.Quantities(Class, Quantities);
         r.Service<IScheduleSource>(new AreaSchedule());
