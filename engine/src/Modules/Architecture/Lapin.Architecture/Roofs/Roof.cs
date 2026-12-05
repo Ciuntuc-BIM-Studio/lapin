@@ -444,7 +444,7 @@ public static class Roof
         // Each plane as the covering's body, over the rafters and battens (or the deck), vertically, so planes of one pitch share their hips and ridges.
         // A vault's strips go out along the circle's radius instead, so they meet on their shared edges.
         var openings = r.Barrel ? [] : RoofOpenings.Place(roof, shape, m, diags);
-        if (r.Barrel && RoofOpenings.Of(roof).Any()) diags.Add("A barrel roof takes no roof windows or dormers yet: they are left out.");
+        if (r.Barrel && RoofOpenings.Of(roof).Any()) diags.Add("A barrel roof takes no roof windows, dormers or cut-outs yet: they are left out.");
         if (r.HasLayers)
         {
             var from = r.BaseLayerOffset;
@@ -479,11 +479,18 @@ public static class Roof
                 var (f, g, pi) = RoofOpenings.WindowGeometry(o, r.Framed ? r.StructureDepth + r.Covering.Thickness : r.Thickness);
                 frames.AddRange(f); glass.AddRange(g); plan.Add(pi);
             }
-            else
+            else if (o.Opening.Kind == RoofOpening.Dormer)
             {
                 var (w, rf, g, pi) = RoofOpenings.DormerGeometry(o, r.Covering.Thickness);
                 dormerWalls.AddRange(w); dormerRoofs.AddRange(rf); glass.AddRange(g); plan.Add(pi);
             }
+        }
+        // Its cut-outs (decision 1149): each one's floor, cheeks, parapet, railing, flashing (and back wall, when not a wall of its own).
+        foreach (var o in openings.Where(x => x.Cutout != null))
+        {
+            var (cp, pi) = RoofCutouts.Geometry(o, roof, m);
+            parts.AddRange(cp);
+            plan.Add(pi);
         }
         if (frames.Count > 0) parts.Add(new GeometryPart("Roof windows", "#3c4247", Openings.Combine(frames, "roof-windows"), null, "roof-windows"));
         if (dormerWalls.Count > 0) parts.Add(new GeometryPart("Dormer walls", "#ece8df", Openings.Combine(dormerWalls, "dormer-walls"), null, "dormer-walls"));
@@ -571,8 +578,16 @@ public static class Roof
             var cos = Math.Cos(p.Pitch * Math.PI / 180);
             var below = from / cos;
             Vec3 Lift(Vec3 q) => q with { Z = q.Z + below };
-            var holes = openings.Where(x => x.Host.PlaneIndex == i).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
+            var holes = openings.Where(x => x.Host.PlaneIndex == i && !x.Notch).Select(x => (IReadOnlyList<Vec3>)x.Hole.Select(Lift).ToArray()).ToList();
             var profile = p.Points.Select(Lift).ToArray();
+            // A roof cut-out at the eave (decision 1149): a notch in the plane's outline, the slope opened down to the eave.
+            var notches = openings.Where(x => x.Host.PlaneIndex == i && x.Notch).ToList();
+            if (notches.Count > 0)
+            {
+                profile = RoofCutouts.Notched(profile, notches);
+                if (Prism.Extrude(profile, holes, new Vec3(0, 0, depth / cos), tag) is { } notched) o.Add((i, notched));
+                continue;
+            }
             // Planes of another pitch beside it (decision 1031): the band meets theirs on its true joint, not on a plumb cut over the
             // undersides' ridge or hip, where the steeper band's top would stand above the other's.
             if (holes.Count == 0 && Joined(shape, i, from, depth) is { } joined)
@@ -775,7 +790,7 @@ public static class Roof
             if (!r.Framed && DeckSet(roof, r, m, q[0].Value, q[1].Value, geometry) is { } ds) yield return ds;
         }
         if (DormerSet(roof, r, m, holes) is { } dr) yield return dr;
-        if (RoofOpenings.Quantities(holes).ToList() is { Count: > 0 } oq) yield return new QuantitySet("Lapin_RoofOpeningQuantities", oq, "openings", "Roof windows and dormers");
+        if (RoofOpenings.Quantities(holes).ToList() is { Count: > 0 } oq) yield return new QuantitySet("Lapin_RoofOpeningQuantities", oq, "openings", "Roof windows, dormers and cut-outs");
 
         var members = RoofParts.Framing(r, shape, holes);
         if (members.Count > 0)

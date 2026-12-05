@@ -5,21 +5,28 @@ using Lapin.Platform;
 
 namespace Lapin.Architecture.Roofs;
 
-/// <summary>A roof window or a dormer, kept on its roof (<c>openings</c>): where it sits in plan and its sizes (m, degrees).</summary>
+/// <summary>
+/// A roof window, a dormer or a roof cut-out (decision 1149), kept on its roof (<c>openings</c>): where it sits in plan and its
+/// sizes (m, degrees); a cut-out's own settings are read from <see cref="Fields"/> (<see cref="RoofCutouts.Spec"/>).
+/// </summary>
 public sealed record RoofOpening(string Id, string Kind, string Name, Vec2 At, double Width, double Length, string DormerShape, double WallHeight, double Pitch, double Overhang, double Thickness)
 {
-    public const string Window = "window", Dormer = "dormer";
+    public const string Window = "window", Dormer = "dormer", Cutout = "cutout";
+
+    /// <summary>The opening's entry as the roof keeps it.</summary>
+    public JsonObject Fields { get; init; } = new();
 
     public static RoofOpening? From(JsonNode? n)
     {
         if (n is not JsonObject o || (string?)o["id"] is not { } id) return null;
-        var kind = (string?)o["kind"] == Dormer ? Dormer : Window;
+        var kind = (string?)o["kind"] switch { Dormer => Dormer, Cutout => Cutout, _ => Window };
         var shed = (string?)o["dormerShape"] == "shed";
-        return new RoofOpening(id, kind, (string?)o["name"] ?? (kind == Window ? "Roof window" : "Dormer"),
+        return new RoofOpening(id, kind, (string?)o["name"] ?? (kind switch { Window => "Roof window", Dormer => "Dormer", _ => "Roof cut-out" }),
             new Vec2(Json.Number(o["x"]) ?? 0, Json.Number(o["y"]) ?? 0),
-            Json.Number(o["width"]) ?? (kind == Window ? 0.78 : 1.6), Json.Number(o["length"]) ?? 1.18,
+            Json.Number(o["width"]) ?? (kind switch { Window => 0.78, Dormer => 1.6, _ => RoofCutouts.DefaultWidth }),
+            kind == Cutout ? Json.Number(o["depth"]) ?? RoofCutouts.DefaultDepth : Json.Number(o["length"]) ?? 1.18,
             shed ? "shed" : "gable", Json.Number(o["wallHeight"]) ?? 1.2, Json.Number(o["pitch"]) ?? (shed ? 15 : 40),
-            Json.Number(o["overhang"]) ?? 0.2, Json.Number(o["thickness"]) ?? 0.15);
+            Json.Number(o["overhang"]) ?? 0.2, Json.Number(o["thickness"]) ?? 0.15) { Fields = o };
     }
 }
 
@@ -38,8 +45,15 @@ public static class RoofOpenings
         public Vec3 At(Vec2 c, double along, double up) { var p = c + D * along + N * up; return p.At(Z(p)); }
     }
 
-    /// <summary>An opening placed on its plane: the hole it cuts (on the plane, counter-clockwise in plan).</summary>
-    public sealed record Placed(RoofOpening Opening, Host Host, Vec2 Center, IReadOnlyList<Vec3> Hole);
+    /// <summary>
+    /// An opening placed on its plane: the hole it cuts (on the plane, counter-clockwise in plan); a cut-out's layout with it
+    /// (<see cref="Cutout"/>), a cut-out at the eave a notch in the plane's outline rather than a hole in it (<see cref="Notch"/>).
+    /// </summary>
+    public sealed record Placed(RoofOpening Opening, Host Host, Vec2 Center, IReadOnlyList<Vec3> Hole)
+    {
+        public RoofCutouts.Layout? Cutout { get; init; }
+        public bool Notch => Cutout?.AtEave == true;
+    }
 
     public static List<RoofOpening> Of(Entity roof) =>
         (roof.Attrs["openings"] as JsonArray)?.Select(RoofOpening.From).OfType<RoofOpening>().ToList() ?? [];
@@ -61,10 +75,20 @@ public static class RoofOpenings
     public static List<Placed> Place(Entity roof, RoofShape s, IModelView m, List<string> diags)
     {
         var o = new List<Placed>();
+        Roof.Resolved? resolved = null;
         foreach (var n in Of(roof))
         {
             var host = HostAt(s, n.At);
             if (host == null) { diags.Add($"„{n.Name}” lies on no slope of the roof."); continue; }
+            if (n.Kind == RoofOpening.Cutout)
+            {
+                resolved ??= Roof.Resolve(roof, m);
+                if (resolved == null) continue;
+                if (RoofCutouts.Place(n, host, resolved, m, diags) is not { } cut) continue;
+                if (o.Any(x => x.Host.PlaneIndex == host.PlaneIndex && Overlap(x.Hole, cut.Hole))) { diags.Add($"„{n.Name}” overlaps another opening."); continue; }
+                o.Add(cut);
+                continue;
+            }
             var hole = n.Kind == RoofOpening.Window ? WindowHole(n, host, n.At) : DormerShape(n, host, n.At)?.Notch;
             if (hole == null) { diags.Add($"„{n.Name}”: the dormer is taller than the slope it sits on."); continue; }
             var plan = host.Plane.Points.Select(q => q.Xy).ToList();
@@ -76,13 +100,13 @@ public static class RoofOpenings
         return o;
     }
 
-    static bool Overlap(IReadOnlyList<Vec3> a, IReadOnlyList<Vec3> b)
+    internal static bool Overlap(IReadOnlyList<Vec3> a, IReadOnlyList<Vec3> b)
     {
         var (pa, pb) = (a.Select(p => p.Xy).ToList(), b.Select(p => p.Xy).ToList());
         return pa.Any(p => Polygon2.Contains(pb, p)) || pb.Any(p => Polygon2.Contains(pa, p));
     }
 
-    static double Area(IReadOnlyList<Vec3> p) => VecMath.NewellNormal(p).Length;
+    internal static double Area(IReadOnlyList<Vec3> p) => VecMath.NewellNormal(p).Length;
 
     // ─── Roof windows ──────────────────────────────────────────────────────
 
@@ -198,6 +222,7 @@ public static class RoofOpenings
         var windows = placed.Where(p => p.Opening.Kind == RoofOpening.Window).ToList();
         var dormers = placed.Where(p => p.Opening.Kind == RoofOpening.Dormer).ToList();
         if (windows.Count > 0) yield return new Quantity("RoofWindows", windows.Count, "COUNT", "Roof windows");
+        foreach (var q in RoofCutouts.Quantities(placed)) yield return q;
         if (dormers.Count == 0) yield break;
         yield return new Quantity("Dormers", dormers.Count, "COUNT", "Dormers");
         var parts = dormers.Select(p => DormerShape(p.Opening, p.Host, p.Center)!).ToList();
@@ -226,14 +251,21 @@ public sealed class RoofOpeningFrames : INodeProps
         if (e.Class != IfcClass.Roof || e.Attrs["openings"] is not JsonArray { Count: > 0 }) return;
         if (RoofTop.ShapeOf(e, m) is not { } s) return;
         var frames = new JsonObject();
+        // A cut-out's front line's middle (decision 1149): on the eave when it opens onto it, so its grips stand on it.
+        var cutouts = RoofOpenings.Of(e).Any(o => o.Kind == RoofOpening.Cutout)
+            ? RoofOpenings.Place(e, s, m, []).Where(p => p.Cutout != null).ToDictionary(p => p.Opening.Id, p => p.Cutout!.C) : [];
         foreach (var o in RoofOpenings.Of(e))
             if (RoofOpenings.HostAt(s, o.At) is { } h)
-                frames[o.Id] = new JsonObject
+            {
+                var f = new JsonObject
                 {
                     ["d"] = new JsonArray(h.D.X, h.D.Y),
                     ["n"] = new JsonArray(h.N.X, h.N.Y),
                     ["k"] = Math.Cos(Math.Atan(h.Tan)),
                 };
+                if (cutouts.TryGetValue(o.Id, out var c)) f["c"] = new JsonArray(Math.Round(c.X, 6), Math.Round(c.Y, 6));
+                frames[o.Id] = f;
+            }
         if (frames.Count > 0) props["openingFrames"] = frames;
     }
 }

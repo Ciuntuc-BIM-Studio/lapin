@@ -2066,6 +2066,14 @@ public static partial class IfcExport
                 (IfcClass.Roof, "panel") => new("IfcCovering", "ROOFING", null),
                 (IfcClass.Roof, "glass") => new("IfcPlate", "SHEET", null),
                 (IfcClass.Roof, "dormer-walls") => new(IfcClass.Wall, "NOTDEFINED", null),
+                // A roof cut-out's balcony (decision 1149): its floor, its cheeks (and its back wall when built with the roof), its
+                // parapet, its railing, the covering returned over its walls.
+                (IfcClass.Roof, "cutout-floor") => new(IfcClass.Slab, "FLOOR", null),
+                (IfcClass.Roof, "cutout-walls" or "cutout-backwall") => new(IfcClass.Wall, "NOTDEFINED", null),
+                (IfcClass.Roof, "cutout-parapet") => new(IfcClass.Wall, "PARAPET", null),
+                (IfcClass.Roof, "cutout-railing") => new("IfcRailing", "GUARDRAIL", null),
+                (IfcClass.Roof, "cutout-glass") => new("IfcPlate", "SHEET", null),
+                (IfcClass.Roof, "cutout-flashing") => new("IfcCovering", "ROOFING", null),
                 (IfcClass.Roof, "timber" or "truss") => TimberKind(rest),
                 // A timber-frame wall's members (the wood module, decision 239) and the insulation between them.
                 (IfcClass.Wall, "wood") => TimberKind(rest),

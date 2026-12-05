@@ -330,7 +330,9 @@ public static class RoofParts
             {
                 var h = eaveZ + (top - eaveZ) * j / (purlins + 1);
                 var p = a + f.N * ((h - eaveZ) / f.Tan);
-                foreach (var (t0, t1) in Crossings(f.Plan, p, f.D))
+                // A roof cut-out's balcony is open: the purlin stops at its cheeks (decision 1149).
+                var cutouts = openings?.Where(x => x.Cutout != null && ReferenceEquals(x.Host.Plane, f.Plane)).SelectMany(x => Crossings(x.Hole.Select(q => q.Xy).ToList(), p, f.D)).ToList() ?? [];
+                foreach (var (t0, t1) in Minus(Crossings(f.Plan, p, f.D), cutouts))
                 {
                     var (pa, pb) = ((p + f.D * t0).At(h - pd / 2), (p + f.D * t1).At(h - pd / 2));
                     if (chain >= 0) curvedPurlins.Add((chain, j, pa, pb));

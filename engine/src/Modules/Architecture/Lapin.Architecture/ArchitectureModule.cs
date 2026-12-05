@@ -185,6 +185,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new ArchitectureAnalytical());
         // A roof window's and dormer's frame on its slope, for their grips (decision 280).
         r.Service<INodeProps>(new RoofOpeningFrames());
+        // A roof cut-out's back wall kept with it (decision 1149).
+        r.Service<ICommandFollowUp>(new RoofCutouts.BackWalls());
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IStoreyCopy>(new StoreyCopies());
         r.Service<IElementFaces>(new ArchitectureFaces());
@@ -1006,12 +1008,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var roof = (string?)a["roofId"] is { } rid ? Spatial.Require(ctx.Model, rid, IfcClass.Roof)
                 : ctx.Model.OfClass(IfcClass.Roof).FirstOrDefault(x => RoofTop.ShapeOf(x, ctx.Model) is { } sh && RoofOpenings.HostAt(sh, at) != null)
                   ?? throw new CommandException("Click on a slope of a roof.");
-            var kind = (string?)a["kind"] == RoofOpening.Dormer ? RoofOpening.Dormer : RoofOpening.Window;
+            var kind = (string?)a["kind"] switch { RoofOpening.Dormer => RoofOpening.Dormer, RoofOpening.Cutout => RoofOpening.Cutout, _ => RoofOpening.Window };
             var o = new JsonObject { ["id"] = ctx.NewId(), ["kind"] = kind, ["x"] = at.X, ["y"] = at.Y };
             foreach (var k in new[] { "width", "length", "wallHeight", "pitch", "overhang", "thickness" }) if (Json.Number(a[k]) is { } v) o[k] = v;
             if ((string?)a["dormerShape"] is "shed" or "gable") o["dormerShape"] = (string?)a["dormerShape"];
+            // A roof cut-out (decision 1149): its balcony's settings, every one written out so its fields show them.
+            if (kind == RoofOpening.Cutout) CutoutFields(ctx.Model, o, a, true);
             var count = RoofOpenings.Of(roof).Count(x => x.Kind == kind) + 1;
-            o["name"] = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : kind == RoofOpening.Window ? $"Roof window {count}" : $"Dormer {count}";
+            o["name"] = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : kind switch { RoofOpening.Window => $"Roof window {count}", RoofOpening.Dormer => $"Dormer {count}", _ => $"Roof cut-out {count}" };
             WriteRoofOpenings(ctx, roof, [.. (roof.Attrs["openings"] as JsonArray)?.Select(x => x!.DeepClone()) ?? [], o], (string)o["id"]!);
             return new JsonObject { ["roofId"] = roof.Id, ["id"] = (string)o["id"]! };
         });
@@ -1024,8 +1028,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             foreach (var k in new[] { "x", "y", "width", "length", "wallHeight", "pitch", "overhang", "thickness" }) if (Json.Number(a[k]) is { } v) o[k] = v;
             if ((string?)a["dormerShape"] is "shed" or "gable") o["dormerShape"] = (string?)a["dormerShape"];
             if (((string?)a["name"])?.Trim() is { Length: > 0 } n) o["name"] = n;
+            if ((string?)o["kind"] == RoofOpening.Cutout) CutoutFields(ctx.Model, o, a, false);
             // Resized by its grips or typed (decision 280): never thinner than a frame.
-            if (Json.Number(o["width"]) is < 0.2 || Json.Number(o["length"]) is < 0.2) throw new CommandException("A roof window or a dormer is at least 200 mm wide and long.");
+            else if (Json.Number(o["width"]) is < 0.2 || Json.Number(o["length"]) is < 0.2) throw new CommandException("A roof window or a dormer is at least 200 mm wide and long.");
             WriteRoofOpenings(ctx, roof, [.. list], (string)o["id"]!);
             return null;
         });
@@ -1125,6 +1130,19 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var roof = Spatial.Require(q.Model, (string?)a["id"], IfcClass.Roof);
             try { return RoofPreview.Of(RoofDraft(q.Model, roof, a), q.Model); }
             catch (CommandException e) { return new JsonObject { ["problem"] = e.Message, ["attrs"] = roof.Attrs.DeepClone() }; }
+        });
+
+        // A roof cut-out's section for its settings (decision 1149): {roofId, id?, x?, y?, …fields}, the one the roof holds with
+        // the fields given over it, or a new one at (x, y); built by the engine as the roof would build it, nothing changed.
+        r.Query("roofCutoutPreview", (q, a) =>
+        {
+            var roof = Spatial.Require(q.Model, (string?)a["roofId"], IfcClass.Roof);
+            var entry = (roof.Attrs["openings"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == (string?)a["id"])?.DeepClone() as JsonObject
+                ?? new JsonObject { ["id"] = "preview", ["kind"] = RoofOpening.Cutout, ["name"] = "Roof cut-out", ["x"] = Json.Number(a["x"]) ?? 0, ["y"] = Json.Number(a["y"]) ?? 0 };
+            try { CutoutFields(q.Model, entry, a, false); }
+            catch (CommandException e) { return new JsonObject { ["problem"] = e.Message }; }
+            // The others are left out of the draft, so it is shown even where it would overlap one.
+            return RoofCutouts.Preview(roof, entry, q.Model);
         });
 
         r.Command("addDoor", "Door", (ctx, a) => AddFill(ctx, a, "door"));
@@ -1924,14 +1942,52 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
 
     static IReadOnlyList<Vec2> Points(JsonObject a) => Args.Points(a);
 
+    /// <summary>
+    /// A roof cut-out's settings from a command's arguments (decision 1149), checked: its depth, front, floor, walls, back wall,
+    /// guard, flashing and how much the roof still covers. New, every setting is written out (its defaults), so Properties show them.
+    /// </summary>
+    static void CutoutFields(IModelView m, JsonObject o, JsonObject a, bool fresh)
+    {
+        foreach (var k in RoofCutouts.NumberFields) if (Json.Number(a[k]) is { } v) o[k] = v;
+        foreach (var k in RoofCutouts.TextFields)
+            if (a.ContainsKey(k)) { if ((string?)a[k] is { Length: > 0 } v) o[k] = v; else o.Remove(k); }
+        if (a["flashing"] is JsonValue fv && fv.TryGetValue<bool>(out var fb)) o["flashing"] = fb;
+        void Choice(string key, IReadOnlyList<string> choices) { if ((string?)o[key] is { } v && !choices.Contains(v)) throw new CommandException($"A cut-out's {key} is one of {string.Join(", ", choices)}."); }
+        Choice("front", RoofCutouts.Fronts); Choice("floorMode", RoofCutouts.FloorModes); Choice("backWall", RoofCutouts.BackWallModes);
+        Choice("guard", RoofCutouts.Guards); Choice("railStyle", RoofCutouts.RailStyles);
+        if ((string?)o["floorTypeId"] is { } ft && m.Get(ft)?.Class != IfcClass.SlabType) throw new CommandException("The cut-out's floor type is not a floor type.");
+        if ((string?)o["wallTypeId"] is { } wt && m.Get(wt)?.Class != IfcClass.WallType) throw new CommandException("The cut-out's wall type is not a wall type.");
+        if (Json.Number(o["width"]) is < RoofCutouts.MinSize || Json.Number(o["depth"]) is < RoofCutouts.MinSize) throw new CommandException("A roof cut-out is at least 800 mm wide and deep.");
+        if (Json.Number(o["fall"]) is < 0 or > 10) throw new CommandException("A cut-out's floor falls 0 to 10 %.");
+        if (Json.Number(o["covered"]) is < 0) throw new CommandException("What the roof covers of a cut-out cannot be negative.");
+        if (Json.Number(o["guardHeight"]) is < 0.3 or > 2.5) throw new CommandException("A cut-out's guard is 0.3 to 2.5 m high.");
+        if (Json.Number(o["floorThickness"]) is < 0.05 or > 1 || Json.Number(o["wallThickness"]) is < 0.05 or > 1) throw new CommandException("A cut-out's floor and walls are 50 mm to 1 m thick.");
+        if (!fresh) return;
+        var eave = (string?)o["front"] == "eave";
+        o["width"] ??= RoofCutouts.DefaultWidth;
+        o["depth"] ??= RoofCutouts.DefaultDepth;
+        o["front"] ??= "setback";
+        o["floorMode"] ??= eave ? "level" : "parapet";
+        o["floorValue"] ??= (string?)o["floorMode"] == "level" ? 0.0 : 1.0;
+        o["fall"] ??= 1.5;
+        o["backWall"] ??= "wall";
+        o["guard"] ??= "railing";
+        o["guardHeight"] ??= 1.0;
+        o["railStyle"] ??= "bar";
+        o["flashing"] ??= true;
+        o["covered"] ??= 0.0;
+        if (o["floorTypeId"] == null) o["floorThickness"] ??= 0.2;
+        if (o["wallTypeId"] == null) o["wallThickness"] ??= 0.2;
+    }
+
     /// <summary>A roof's openings written back; the one just set must fit (its reason when it does not).</summary>
     /// <summary>Refused when a roof window or dormer the roof already holds would not sit on the roof as it would become.</summary>
     static void CheckRoofOpenings(IModelView m, Entity next)
     {
         var openings = RoofOpenings.Of(next).ToList();
         if (openings.Count == 0) return;
-        if (RoofTop.ShapeOf(next, m) is not { } shape) throw new CommandException("The roof holds roof windows or dormers, which a flat roof cannot take; remove them first.");
-        if (next.Str("shape") == "barrel") throw new CommandException("The roof holds roof windows or dormers, which a barrel roof cannot take yet; remove them first.");
+        if (RoofTop.ShapeOf(next, m) is not { } shape) throw new CommandException("The roof holds roof windows, dormers or cut-outs, which a flat roof cannot take; remove them first.");
+        if (next.Str("shape") == "barrel") throw new CommandException("The roof holds roof windows, dormers or cut-outs, which a barrel roof cannot take yet; remove them first.");
         var diags = new List<string>();
         var placed = RoofOpenings.Place(next, shape, m, diags);
         if (openings.FirstOrDefault(o => placed.All(p => p.Opening.Id != o.Id)) is { } lost)
