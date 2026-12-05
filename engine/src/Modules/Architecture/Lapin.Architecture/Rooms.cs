@@ -184,6 +184,30 @@ public static class Rooms
     /// when it is in the room, else the middle of the longest run across the
     /// room through that centre, else the room's point.
     /// </summary>
+    /// <summary>
+    /// Where a room's stamp stands in a view that may be cropped (filming, decision 1148): its own point when that is inside the crop
+    /// region; a point of the part of the room inside the region when its own point is outside (the stamp follows the room, as its fill
+    /// does, rather than standing alone beyond the region's edge); null when none of the room is inside the region.
+    /// </summary>
+    public static Vec2? StampPointIn(Entity room, Outline o, ViewCrops.Active? crop)
+    {
+        var at = StampPoint(room, o);
+        if (crop == null || crop.Inside(at, crop.Model)) return at;
+        var part = crop.Loop(o.Outer, crop.Model);
+        if (part.Count < 3 || Math.Abs(Polygon2.SignedArea(part)) < 1e-6) return null;
+        var c = Polygon2.Centroid(part);
+        if (Polygon2.Contains(part, c) && o.Holds(c)) return c;
+        // The longest stretch of the part (its islands out) along the horizontal line through its centre.
+        var rings = new List<Vec2[]> { part.ToArray() };
+        rings.AddRange(o.Islands.Select(i => i.ToArray()));
+        var minX = part.Min(p => p.X) - 1; var maxX = part.Max(p => p.X) + 1;
+        var spans = new List<(double, double)>();
+        Polygon2.InsideIntervals(rings, new Vec2(minX, c.Y), new Vec2(maxX, c.Y), 0, 1, spans);
+        if (spans.Count == 0) return null;
+        var (t0, t1) = spans.MaxBy(sp => sp.Item2 - sp.Item1);
+        return new Vec2(minX + (maxX - minX) * (t0 + t1) / 2, c.Y);
+    }
+
     public static Vec2 StampPoint(Entity room, Outline o)
     {
         if (StampAt(room) is { } at) return at;
@@ -482,15 +506,18 @@ public static class Rooms
         // The finishes' hatches (decision 299): the floor's, or the ceiling's in a reflected ceiling plan; not on a site plan.
         var finishPart = c.View.Str("look") == "up" ? "ceiling" : "floor";
         var finishes = ViewStyles.Of(m, c.View).FinishHatch && c.View.Str("site") == null;
+        // A cropped plan: each stamp inside the region, with the part of its room there (decision 1148).
+        var crop = ViewCrops.ActiveOf(m, c.View, c.Scale);
         foreach (var room in m.OfClass(Class))
         {
             if (hiddenElements.Contains(room.Id) || graphics.Hides(room) || Spatial.StoreyOf(m, room.Id)?.Id != storeyId) continue;
             if (Of(room, m, c.Geometry) is not { } o) continue;
             if (scheme != null && ColorSchemes.LookOf(scheme, room) is { } look && Fill(c, o, look, patterns) is { } fill) yield return fill;
             if (finishes && FinishHatchMark(c, room, o, finishPart, patterns, hiddenElements, graphics) is { } fh) yield return fh;
+            if (StampPointIn(room, o, crop) is not { } at) continue;
             // A tag rule of the rooms' that holds on this one gives its stamp (issue #72): a room's type of stamp, else the rooms' own.
-            if (TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled) yield return Stamp(c, room, o, ruled, Standards.TextOf(c.Book, ruled.TextStyle));
-            else yield return Stamp(c, room, o, type, style);
+            if (TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled) yield return Stamp(c, room, o, ruled, Standards.TextOf(c.Book, ruled.TextStyle), at);
+            else yield return Stamp(c, room, o, type, style, at);
         }
     }
 
@@ -565,9 +592,8 @@ public static class Rooms
     /// <summary>The layer the finishes' plan hatches draw on (DXF, the PDF's groups).</summary>
     public const string FinishLayer = "FINISH-HATCH";
 
-    static ViewMark Stamp(ViewContext c, Entity room, Outline o, TagType type, TextStyle style)
+    static ViewMark Stamp(ViewContext c, Entity room, Outline o, TagType type, TextStyle style, Vec2 at)
     {
-        var at = StampPoint(room, o);
         var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type, c.Book);
         // A stamp drawn by a symbol of the user's (decision 552): the symbol at the stamp's point, its texts the room's fields.
         if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, 0, room, values) is { } laid)
@@ -613,13 +639,14 @@ public static class Rooms
         var hidden = (c.View.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
         var graphics = VisibilityGraphics.Of(m, c.View);
         var type = Standards.TagTypeOf(c.Book, null, Class) is { Shape: "room" } t ? t : Standards.DefaultRoomTag;
+        var crop = ViewCrops.ActiveOf(m, c.View, c.Scale);
         foreach (var room in m.OfClass(Class))
         {
             if (hidden.Contains(room.Id) || graphics.Hides(room) || Spatial.StoreyOf(m, room.Id)?.Id != storeyId) continue;
             if (Of(room, m, c.Geometry) is not { } outline) continue;
+            if (StampPointIn(room, outline, crop) is not { } at) continue;
             var own = TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled ? ruled : type;
             var style = Standards.TextOf(c.Book, own.TextStyle);
-            var at = StampPoint(room, outline);
             var lines = StampLines(own, c.Scale, m, room, Values(room, outline, m, c.Book.Units, c.Book.AreaRounding, own, c.Book), c.Book.Units);
             var h = style.Height * c.Mm;
             var step = h * own.LineSpacingOrDefault;

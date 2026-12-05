@@ -93,3 +93,21 @@ describe('zoom', () => {
     expect(twice({ button: 0 })).toBe(false);
   });
 });
+
+// Filming (decision 1148): a plan made from the section box's top opened on the whole site; it frames its crop region.
+describe('cropCorners', () => {
+  it('a crop that is on gives its corners; off or missing, none', async () => {
+    const { cropCorners } = await import('./zoom');
+    expect(cropCorners({ on: true, min: [1, 2], max: [5, 4] }, 0)).toEqual([{ x: 1, y: 2 }, { x: 5, y: 2 }, { x: 5, y: 4 }, { x: 1, y: 4 }]);
+    expect(cropCorners({ on: false, min: [1, 2], max: [5, 4] }, 0)).toBeNull();
+    expect(cropCorners(undefined, 0)).toBeNull();
+    expect(cropCorners({ on: true, min: [1, 2], max: [1, 4] }, 0)).toBeNull();
+  });
+  it('a turned plan\'s crop, kept as the view shows it, is turned back into the model', async () => {
+    const { cropCorners } = await import('./zoom');
+    // A view turned a quarter: the region's (1, 0) on screen is the model's (0, -1).
+    const c = cropCorners({ on: true, min: [0, 0], max: [1, 1] }, Math.PI / 2)!;
+    expect(c[1].x).toBeCloseTo(0);
+    expect(c[1].y).toBeCloseTo(-1);
+  });
+});

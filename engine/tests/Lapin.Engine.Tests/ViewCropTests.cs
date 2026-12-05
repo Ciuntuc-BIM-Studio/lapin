@@ -138,4 +138,30 @@ public class ViewCropTests
         Assert.Null(StoreyPlans.Of(f.Model, f.Storey));
         Assert.Throws<CommandException>(() => f.Run("view.setCrop", new JsonObject { ["id"] = "plan:" + f.Storey, ["min"] = new JsonArray(0, 0), ["max"] = new JsonArray(0.01, 4) }));
     }
+
+    /// <summary>
+    /// Filming (decision 1148): a room's stamp follows its room into the crop region. Its own point outside the region, with part of
+    /// the room inside, it stands in that part; none of the room inside, no stamp beyond the region's edge.
+    /// </summary>
+    [Fact]
+    public void A_room_stamp_stands_inside_the_crop_region_with_its_room_or_goes()
+    {
+        var (f, plan) = House();
+        f.Wall(5, 0, 5, 8);
+        var west = (string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2.5, ["y"] = 4 })!["id"]!;
+        var east = (string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 7.5, ["y"] = 4 })!["id"]!;
+        List<Vec2> StampAt(string room) => [.. Draw(f, plan).Marks.Where(m => m.Owner == room).SelectMany(m => m.Texts.Select(t => t.Text.At))];
+        Assert.All(StampAt(east), p => Assert.True(p.X > 7));
+        // The region to x = 6.5: the east room's middle is outside, a strip of it inside; its stamp moves into the strip.
+        Crop(f, plan, new JsonObject { ["on"] = true, ["min"] = new JsonArray(-1, -1), ["max"] = new JsonArray(6.5, 9) });
+        var moved = StampAt(east);
+        Assert.NotEmpty(moved);
+        Assert.All(moved, p => Assert.InRange(p.X, 5, 6.5));
+        // The west room's stamp stays where it was.
+        Assert.All(StampAt(west), p => Assert.InRange(p.X, 2, 3));
+        // The region to x = 4.5: none of the east room is inside, and no stamp of it is drawn.
+        Crop(f, plan, new JsonObject { ["max"] = new JsonArray(4.5, 9) });
+        Assert.Empty(StampAt(east));
+        Assert.NotEmpty(StampAt(west));
+    }
 }

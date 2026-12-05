@@ -12,7 +12,7 @@ const askName = vi.fn((_t: string, _f: unknown): Promise<Record<string, string> 
 vi.mock('../shell/AskBox', () => ({ ask: (t: string, f: unknown) => askName(t, f), textField: (key: string, label: string, value: string) => ({ key, label, value, text: true }) }));
 vi.mock('./ifcImport', () => ({ editableText: vi.fn(), surveyIfc: vi.fn() }));
 
-import { chooseTarget, exportFile, safeFileName, saveFile } from './files';
+import { chooseTarget, exportFile, planFileName, safeFileName, saveFile } from './files';
 
 const g = globalThis as unknown as Record<string, unknown>;
 afterEach(() => { delete g.window; delete g.document; call.mockClear(); save.mockClear(); askName.mockClear(); notifyProblem.mockClear(); });
@@ -121,5 +121,12 @@ describe('saveFile', () => {
   it('makes a name the file systems take', () => {
     expect(safeFileName('Doors: level 1/2')).toBe('Doors_ level 1_2');
     expect(safeFileName(' ', 'Schedule')).toBe('Schedule');
+  });
+
+  it('names a plan\'s export after the view, else its storey', () => {
+    expect(planFileName('Garden plan', 'Ground floor', 'dxf')).toBe('Garden plan.dxf');
+    expect(planFileName(null, 'Ground floor', 'dxf')).toBe('Ground floor.dxf');
+    expect(planFileName('  ', 'Ground floor', 'dxf')).toBe('Ground floor.dxf');
+    expect(planFileName('Level 1/2', 'Ground floor', 'dxf')).toBe('Level 1_2.dxf');
   });
 });

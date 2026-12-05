@@ -58,7 +58,7 @@ import { PlanOverlays } from './PlanOverlays';
 import { useShallow } from 'zustand/react/shallow';
 import { useDisplay } from '../app/display';
 import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
-import { exportFile } from '../engine/files';
+import { exportFile, planFileName } from '../engine/files';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth } from '../app/location';
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
@@ -84,7 +84,7 @@ import { overridePress, spendOverride } from './cad/snapOverride';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
-import { actualScale, boundsOf, coreBounds, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { actualScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
@@ -288,6 +288,11 @@ export function PlanView() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const toolSnaps = useMemo(() => tool?.snapPoints?.(storey?.id ?? null) ?? [], [tool, storey?.id, nodes, relations]);
 
+  // A plan cropped (made from the section box's top, its crop turned on) shows its crop region: opened and fitted on it (decision 1148).
+  const cropProps = ownPlan ? nodes.get(ownPlan)?.props.crop : undefined;
+  const cropped = useMemo(() => cropCorners(cropProps, turnOf(orientation)), [cropProps, orientation]);
+  const croppedRef = useRef(cropped);
+  croppedRef.current = cropped;
   /** What the elements and the drawing's annotations span; null when the plan is empty. */
   const extent = useLeanCallback((only?: Set<string>, clouds = true): Bounds | null => {
     const pts: Vec2[] = [];
@@ -299,9 +304,10 @@ export function PlanView() {
     return boundsOf(pts);
   }, [items, drawing]);
   const fit = useLeanCallback(() => {
+    if (cropped) { go(frameOn(cropped, 0.85, 0.02, 2000)); return; }
     const b = extent();
     if (b) go(frameOn(corners(b), 0.8, 0.02, 400));
-  }, [extent, frameOn, go]);
+  }, [extent, frameOn, go, cropped]);
 
   /** Each element's, annotation's and point cloud slice's box, for the model's frame (decision 446). */
   const boxes = useLeanCallback((clouds = true): Bounds[] => {
@@ -316,11 +322,12 @@ export function PlanView() {
   boxesRef.current = boxes;
   /** The model framed: its main body, what stands far from it left out and said so. */
   const fitModel = useLeanCallback(() => {
+    if (cropped) { go(frameOn(cropped, 0.85, 0.02, 2000)); return; }
     const c = coreBounds(boxes(false)) ?? coreBounds(boxes());
     if (!c) return;
     go(frameOn(corners(c.bounds), 0.8, 0.02, 400));
     if (c.left) notify(`Left out of the frame, far from the model: ${c.left}. ZE frames everything.`);
-  }, [boxes, frameOn, go]);
+  }, [boxes, frameOn, go, cropped]);
 
   // A different storey: its remembered view, else frame it. Only then: an edit or a
   // resize keeps the view, so the effect reads the current fit through a ref, not as a dependency.
@@ -333,6 +340,7 @@ export function PlanView() {
   extentRef.current = extent;
   const frameNow = useLeanCallback((): View => {
     // The model first; a point cloud's slice only on a plan with nothing else (an airborne scan is a whole district).
+    if (croppedRef.current) return frameOn(croppedRef.current, 0.85, 0.02, 2000);
     const c = coreBounds(boxesRef.current(false)) ?? coreBounds(boxesRef.current());
     return c ? frameOn(corners(c.bounds), 0.8, 0.02, 400) : { cx: 4, cy: 2, scale: 60 };
   }, [drawing, frameOn]);
@@ -1488,7 +1496,8 @@ export function PlanView() {
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const id = ownPlan ?? `plan:${storey.id}`;
-            const name = `${siteView?.name ?? storey.name}.dxf`;
+            // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1148).
+            const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
             const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords }, name, 'dxf');
             const loc = useLocation.getState().loc;
             openContextMenu(r.left, r.bottom + 4, [

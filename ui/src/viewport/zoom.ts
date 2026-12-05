@@ -144,6 +144,24 @@ export function clampWheel(e: WheelEvent): void {
 }
 
 /** The view framing some bounds in a box of pixels. */
+/**
+ * The corners, in the model, of a plan's crop region when it is on (null otherwise): a cropped plan opens and fits framed on what it
+ * shows, not on the whole model round it (filming, decision 1148: a plan from the section box's top opened on the whole site at 18 %,
+ * its crop a small rectangle). The region is kept as the view shows it, turned by `turn` (radians, the view's orientation).
+ */
+export function cropCorners(crop: unknown, turn: number): { x: number; y: number }[] | null {
+  const c = crop as { on?: unknown; min?: unknown; max?: unknown } | null | undefined;
+  const pt = (v: unknown) => {
+    const [x, y] = Array.isArray(v) ? v : v && typeof v === 'object' ? [(v as { x?: unknown }).x, (v as { y?: unknown }).y] : [];
+    return typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  };
+  const a = c?.on === true ? pt(c.min) : null, b = c?.on === true ? pt(c.max) : null;
+  if (!a || !b || Math.abs(b.x - a.x) < 1e-6 || Math.abs(b.y - a.y) < 1e-6) return null;
+  const cos = Math.cos(-turn), sin = Math.sin(-turn);
+  const back = (x: number, y: number) => ({ x: x * cos - y * sin, y: x * sin + y * cos });
+  return [back(a.x, a.y), back(b.x, a.y), back(b.x, b.y), back(a.x, b.y)];
+}
+
 export function framing(b: Bounds, size: { w: number; h: number }, pad = 0.85, min = 2, max = 4000): View2 {
   const w = Math.max(b[2] - b[0], 1e-3), h = Math.max(b[3] - b[1], 1e-3);
   const scale = Math.min(size.w / w, size.h / h) * pad;
