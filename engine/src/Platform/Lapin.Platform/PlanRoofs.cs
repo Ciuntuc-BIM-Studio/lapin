@@ -43,3 +43,28 @@ public static class PlanRoofs
         return double.IsFinite(top) && top < cut - 1e-6 && top > bottom + 1e-9;
     }
 }
+
+/// <summary>
+/// A plan's view range under its own level (forum topic 367, ravk's post 3; decision 1186): a plan whose Bottom or Depth lies on the
+/// level below, or is unlimited, draws what lies in that range whatever storey it stands on, seen from above, as a section draws
+/// everything its range holds. A plan whose range ends on its own floor (the default) shows its own storey alone, as before
+/// (and the others as <c>Storeys shown</c> says).
+/// </summary>
+public static class PlanReach
+{
+    /// <summary>A plan looking down whose range reaches under its own level: its cut and the range's lowest height; null otherwise.</summary>
+    public static (double Cut, double Lowest)? Below(IModelView m, Entity view)
+    {
+        if (PlanRoofs.LookingDown(m, view) is not { } d || m.Get(view.Str("storeyId") ?? "") is not { } storey) return null;
+        return d.Bottom < storey.Num("elevation") - 1e-6 ? (d.Cut, d.Bottom) : null;
+    }
+
+    /// <summary>Whether an element's body reaches into the range: some of it under the cut, its top over the range's lowest height.</summary>
+    public static bool Holds(ElementGeometry g, double cut, double lowest)
+    {
+        double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
+        foreach (var p in g.Parts)
+            if (p.Bounds() is { } b) { lo = Math.Min(lo, b.Min.Z); hi = Math.Max(hi, b.Max.Z); }
+        return double.IsFinite(lo) && lo < cut - 1e-6 && hi > lowest + 1e-6;
+    }
+}

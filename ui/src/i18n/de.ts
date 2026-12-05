@@ -9395,6 +9395,19 @@ export const DE: Record<string, string> = {
   "{0} shapes made.": "{0} Formen erstellt.",
   "Select two shapes or more.": "Zwei oder mehr Formen wählen.",
   "Select the shapes to merge.": "Die zu verschmelzenden Formen wählen.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Nach Kategorie beschriften…",
+  "Tag by category": "Nach Kategorie beschriften",
+  "Tags are placed on a plan: open one.": "Beschriftungen werden in einem Grundriss gesetzt: öffne einen.",
+  "Tags placed.": "Beschriftungen gesetzt.",
+  "Nothing new to tag here.": "Hier gibt es nichts Neues zu beschriften.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Jedes Element der angehakten Kategorien, das dieser Grundriss zeigt, erhält eine Beschriftung, sofern es hier noch keine hat. Jede Beschriftung lässt sich einzeln verschieben, ausblenden und löschen.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Eine Neigungsbeschriftung auf jeder Dachfläche, jedem geneigten Boden und jeder Rampe, die der Grundriss von oben sieht; die erzeugten Pfeile der Dächer werden in diesem Grundriss ausgeschaltet",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Eine Höhenkote auf dem höchsten Punkt jedes Dachs (seinem First) und auf jedem Boden, den der Grundriss sieht",
+  "A marker on each door of the plan's level": "Eine Markierung an jeder Tür der Ebene des Grundrisses",
+  "A marker on each window of the plan's level": "Eine Markierung an jedem Fenster der Ebene des Grundrisses",
+  "Roof slope arrows": "Dachneigungspfeile",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Ein Grundriss, der von oben auf ein Dach blickt, zeichnet auf jeder Dachfläche einen Pfeil nach unten mit ihrer Neigung; aus: eigene Neigungsbeschriftungen setzen (Beschriften → Nach Kategorie beschriften), die sich wie jede Beschriftung verschieben, ausblenden und löschen lassen. Die Gefällepfeile der Dachrinnen bleiben",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

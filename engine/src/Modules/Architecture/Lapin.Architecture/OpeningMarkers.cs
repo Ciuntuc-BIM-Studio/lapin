@@ -294,7 +294,7 @@ public static class OpeningMarkers
     /// it: each with the type named for its kind, else the standards' type for
     /// its class. Returns how many were made.
     /// </summary>
-    public static int TagAll(ICommandContext ctx, Entity view, string? doorType, string? windowType)
+    public static int TagAll(ICommandContext ctx, Entity view, string? doorType, string? windowType, string? onlyClass = null)
     {
         var m = ctx.Model;
         var book = DraftingResources.Book(m);
@@ -303,6 +303,7 @@ public static class OpeningMarkers
         var made = 0;
         foreach (var fill in m.OfClass(IfcClass.Door).Concat(m.OfClass(IfcClass.Window)).ToList())
         {
+            if (onlyClass != null && fill.Class != onlyClass) continue;
             if (tagged.Contains(fill.Id) || Openings.OpeningOf(m, fill.Id) is not { } opening || Openings.WallOf(m, opening.Id) is not { } wall) continue;
             if (Spatial.StoreyOf(m, wall.Id)?.Id != storey) continue;
             var named = fill.Class == IfcClass.Door ? doorType : windowType;
@@ -320,4 +321,18 @@ public static class OpeningMarkers
         }
         return made;
     }
+}
+
+/// <summary>Tag by Category's doors and windows (decision 1189): a marker on each of the plan's storey not tagged there yet, as Door &amp; window tags does.</summary>
+public sealed class OpeningCategoryTags : ICategoryTags
+{
+    public IEnumerable<(string Id, string Label)> Categories(IModelView m, Entity view)
+    {
+        if ((view.Str("kind") ?? "plan") != "plan" || view.Str("storeyId") == null || SitePlans.Of(view) != null) yield break;
+        yield return ("doors", "Doors");
+        yield return ("windows", "Windows");
+    }
+
+    public int Tag(ICommandContext ctx, Entity view, string category) =>
+        OpeningMarkers.TagAll(ctx, view, null, null, category == "doors" ? IfcClass.Door : IfcClass.Window);
 }

@@ -9435,6 +9435,19 @@ export const PT: Record<string, string> = {
   "{0} shapes made.": "{0} formas criadas.",
   "Select two shapes or more.": "Selecione duas formas ou mais.",
   "Select the shapes to merge.": "Selecione as formas a mesclar.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Etiquetar por categoria…",
+  "Tag by category": "Etiquetar por categoria",
+  "Tags are placed on a plan: open one.": "As etiquetas são colocadas numa planta: abra uma.",
+  "Tags placed.": "Etiquetas colocadas.",
+  "Nothing new to tag here.": "Nada de novo para etiquetar aqui.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Cada elemento das categorias marcadas que esta planta mostra recebe uma etiqueta, a menos que já tenha uma aqui. Cada etiqueta se move, se oculta e se apaga sozinha.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Uma etiqueta de inclinação em cada água do telhado, piso inclinado e rampa que a planta vê de cima; as setas geradas dos telhados se desligam nesta planta",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Uma cota de nível no topo de cada telhado (sua cumeeira) e de cada piso que a planta vê",
+  "A marker on each door of the plan's level": "Uma marca em cada porta do nível da planta",
+  "A marker on each window of the plan's level": "Uma marca em cada janela do nível da planta",
+  "Roof slope arrows": "Setas de inclinação do telhado",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Uma planta que olha um telhado de cima desenha uma seta para baixo em cada água com sua inclinação; desligado: coloque suas próprias etiquetas de inclinação (Anotar → Etiquetar por categoria), que se movem, se ocultam e se apagam como qualquer anotação. As setas de caimento das calhas ficam",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

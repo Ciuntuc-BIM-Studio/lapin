@@ -9398,6 +9398,19 @@ export const IT: Record<string, string> = {
   "{0} shapes made.": "{0} forme create.",
   "Select two shapes or more.": "Seleziona due o più forme.",
   "Select the shapes to merge.": "Seleziona le forme da unire.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Etichetta per categoria…",
+  "Tag by category": "Etichetta per categoria",
+  "Tags are placed on a plan: open one.": "Le etichette si mettono su una pianta: aprine una.",
+  "Tags placed.": "Etichette inserite.",
+  "Nothing new to tag here.": "Niente di nuovo da etichettare qui.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Ogni elemento delle categorie spuntate che questa pianta mostra riceve un’etichetta, a meno che non ne abbia già una qui. Ogni etichetta si sposta, si nasconde e si elimina da sola.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Un’etichetta di pendenza su ogni falda, pavimento inclinato e rampa che la pianta vede dall’alto; le frecce generate delle coperture si spengono in questa pianta",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Una quota di livello in cima a ogni copertura (il colmo) e su ogni pavimento che la pianta vede",
+  "A marker on each door of the plan's level": "Un contrassegno su ogni porta del livello della pianta",
+  "A marker on each window of the plan's level": "Un contrassegno su ogni finestra del livello della pianta",
+  "Roof slope arrows": "Frecce di pendenza della copertura",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Una pianta che guarda una copertura dall’alto disegna una freccia verso il basso su ogni falda con la sua pendenza; disattivato: metti etichette di pendenza tue (Annota → Etichetta per categoria), che si spostano, si nascondono e si eliminano come ogni annotazione. Le frecce di pendenza delle grondaie restano",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

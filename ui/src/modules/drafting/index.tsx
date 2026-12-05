@@ -30,6 +30,7 @@ import { BoundarySection, boundaryGrips, viewBoundary } from './ViewBoundary';
 import { xy } from '../../platform/vec';
 import { GridDialog, GridSection } from './GridDialog';
 import { RenumberAxesDialog } from './RenumberAxesDialog';
+import { TagByCategoryDialog } from './TagByCategoryDialog';
 import { DimensionRulesDialog } from './DimensionRulesDialog';
 import { drawableElement } from '../core/shopDrawing';
 import { openStandards } from '../core/standardsTab';
@@ -374,6 +375,7 @@ const exteriorDimensions: ToolDef = {
   })(),
 };
 registerCommand({ names: ['EXTDIM', 'DEX'], label: 'Exterior dimensions', start: () => { void exteriorDimensions.run?.(); } });
+registerCommand({ names: ['TAGCAT', 'TGC'], label: 'Tag by category', start: () => { void tagByCategoryTool.run?.(); } });
 const dimensionRulesTool: ToolDef = { id: 'drafting.dimensionRules', label: 'Dimension rules…', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'dimensionRules' }) };
 registerCommand({ names: ['DIMALIGNED', 'DAL'], label: 'Aligned dimension', start: () => dimCommand(false), options: DimensionOptions });
 registerCommand({ names: ['DIMLINEAR', 'DLI'], label: 'Linear dimension', start: () => dimCommand(true), options: DimensionOptions });
@@ -1078,6 +1080,11 @@ const tagTool = cad('tag', 'Tag', Tag, 'TAG');
 const tagParameter: ToolDef = { id: 'drafting.tagParameter', label: 'Tag a parameter', icon: Tag, run: () => { setTagSource('parameter'); void startCommand('TAG'); } };
 const tagAliases: ToolDef[] = [tagParameter];
 const tagOpeningsTool: ToolDef = { id: 'tagOpenings', label: 'Door & window tags', icon: Tags, run: () => void tagOpenings() };
+/** Tag by category (forum topic 367, decision 1189): every element of the ticked categories the plan shows, one tag each. */
+const tagByCategoryTool: ToolDef = { id: 'drafting.tagByCategory', label: 'Tag by category…', icon: Tags, run: () => {
+  if (useUi.getState().view !== 'plan') { notify('Tags are placed on a plan: open one.'); return; }
+  useUi.setState({ dialog: 'tagByCategory' });
+} };
 
 /** The draw order of the selected drafting (report #44, decision 339): to the front and back as tools, a step either way and behind the model small. */
 const orderTools: ToolDef[] = DRAW_ORDER.map((d) => ({ id: `drafting.order.${d.move}`, label: d.label, icon: d.icon, shortcut: d.shortcut, run: () => void drawOrder(d.move) }));
@@ -1158,7 +1165,7 @@ const drafting: LapinModule = {
           // Points clicked into a selected string, as ArchiCAD's Insert dimension point.
           small: [dimensionRulesTool, dimAddTool, dimDelTool, { id: 'drafting.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties }] },
         // A drafting table (issue #71): cells, formulas, merges, on a view or a sheet.
-        { label: 'Text', small: [textBox, leaderNote, tagOpeningsTool], tools: [text, tagTool, tableTool] },
+        { label: 'Text', small: [textBox, leaderNote, tagOpeningsTool, tagByCategoryTool], tools: [text, tagTool, tableTool] },
         { label: 'Datum', small: [gridTool, renumberAxesTool, axisStylesTool, newLevelsTool], tools: [
           axis,
           levelTool,
@@ -1185,7 +1192,7 @@ const drafting: LapinModule = {
   ],
   hotbar: [dimension],
   legacyTools: [...dimensionAliases, ...tagAliases, tablePartTool],
-  dialogs: { convertDrafting: ConvertDialog, convertLayers: ConvertLayersDialog, draftLayers: LayersDialog, importDxf: ImportDxfDialog, importTrace: ImportTraceDialog, grid: GridDialog, renumberAxes: RenumberAxesDialog, dimensionRules: DimensionRulesDialog, tableEditor: TableEditor },
+  dialogs: { convertDrafting: ConvertDialog, convertLayers: ConvertLayersDialog, draftLayers: LayersDialog, importDxf: ImportDxfDialog, importTrace: ImportTraceDialog, grid: GridDialog, renumberAxes: RenumberAxesDialog, tagByCategory: TagByCategoryDialog, dimensionRules: DimensionRulesDialog, tableEditor: TableEditor },
   propertySections: [
     // The drafted kinds show their own fields (a line its ends, a circle its radius), so the class's generic ones stay out.
     { id: 'draft', label: 'Drafting', classes: ['IfcAnnotation'], component: DraftSection, replacesFields: draftsFields },

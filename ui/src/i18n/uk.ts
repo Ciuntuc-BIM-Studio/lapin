@@ -15543,6 +15543,19 @@ export const UK: Record<string, string> = {
   "{0} shapes made.": "Створено фігур: {0}.",
   "Select two shapes or more.": "Виберіть дві фігури або більше.",
   "Select the shapes to merge.": "Виберіть фігури для злиття.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Марки за категорією…",
+  "Tag by category": "Марки за категорією",
+  "Tags are placed on a plan: open one.": "Марки ставляться на плані: відкрийте план.",
+  "Tags placed.": "Марки поставлено.",
+  "Nothing new to tag here.": "Тут нічого нового маркувати.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Кожен елемент позначених категорій, який показує цей план, отримує одну марку, якщо він ще не має такої тут. Кожна марка переміщується, ховається й видаляється окремо.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Марка ухилу на кожному схилі покрівлі, похилій підлозі й пандусі, які план бачить згори; згенеровані стрілки покрівель у цьому плані вимикаються",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Позначка рівня на верху кожної покрівлі (її гребені) і на кожній підлозі, яку бачить план",
+  "A marker on each door of the plan's level": "Марка на кожних дверях рівня плану",
+  "A marker on each window of the plan's level": "Марка на кожному вікні рівня плану",
+  "Roof slope arrows": "Стрілки ухилу покрівлі",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "План, що дивиться на покрівлю згори, малює на кожному схилі стрілку вниз з його ухилом; вимкнено: поставте власні марки ухилу (Анотації → Марки за категорією), які переміщуються, ховаються й видаляються як будь-яка анотація. Стрілки ухилу ринв залишаються",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

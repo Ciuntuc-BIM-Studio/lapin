@@ -9437,6 +9437,19 @@ export const ES: Record<string, string> = {
   "{0} shapes made.": "{0} formas creadas.",
   "Select two shapes or more.": "Selecciona dos formas o más.",
   "Select the shapes to merge.": "Selecciona las formas que fusionar.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Etiquetar por categoría…",
+  "Tag by category": "Etiquetar por categoría",
+  "Tags are placed on a plan: open one.": "Las etiquetas se colocan en una planta: abre una.",
+  "Tags placed.": "Etiquetas colocadas.",
+  "Nothing new to tag here.": "Nada nuevo que etiquetar aquí.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Cada elemento de las categorías marcadas que muestra esta planta recibe una etiqueta, salvo que ya tenga una aquí. Cada etiqueta se mueve, se oculta y se borra por sí sola.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Una etiqueta de pendiente en cada faldón de cubierta, suelo inclinado y rampa que la planta ve desde arriba; las flechas generadas de las cubiertas se apagan en esta planta",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Una cota de nivel en lo alto de cada cubierta (su cumbrera) y de cada suelo que ve la planta",
+  "A marker on each door of the plan's level": "Una marca en cada puerta del nivel de la planta",
+  "A marker on each window of the plan's level": "Una marca en cada ventana del nivel de la planta",
+  "Roof slope arrows": "Flechas de pendiente de cubierta",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Una planta que mira una cubierta desde arriba dibuja una flecha hacia abajo en cada faldón con su pendiente; desactivado: coloca tus propias etiquetas de pendiente (Anotar → Etiquetar por categoría), que se mueven, se ocultan y se borran como cualquier anotación. Las flechas de caída de los canalones se quedan",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

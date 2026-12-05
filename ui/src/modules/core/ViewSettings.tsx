@@ -209,6 +209,8 @@ function ViewSettingsEditor({ view }: { view: NodeDto }) {
             <dd><input type="checkbox" data-testid="view-floor-hatch" checked={state.resolved.floorHatch === true} onChange={(e) => set({ floorHatch: e.target.checked })} /><Reset field="floorHatch" /></dd>
             <dt title="Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked">Mask under furniture</dt>
             <dd><input type="checkbox" data-testid="view-furniture-mask" checked={state.resolved.furnitureMask === true} onChange={(e) => set({ furnitureMask: e.target.checked })} /><Reset field="furnitureMask" /></dd>
+            <dt title="A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay">Roof slope arrows</dt>
+            <dd><input type="checkbox" data-testid="view-slope-arrows" checked={state.resolved.slopeArrows !== false} onChange={(e) => set({ slopeArrows: e.target.checked })} /><Reset field="slopeArrows" /></dd>
             <dt title="From above: a plan. From below: a reflected ceiling plan, what lies above the cut up to the range's top (soffits, beams, formwork), drawn the way the plan lies">Seen from</dt>
             <dd>
               <select value={view.props.look === 'up' ? 'up' : 'down'} onChange={(e) => void execute('view.setRange', { id: view.id, look: e.target.value })}>

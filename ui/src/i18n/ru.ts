@@ -15543,6 +15543,19 @@ export const RU: Record<string, string> = {
   "{0} shapes made.": "Создано фигур: {0}.",
   "Select two shapes or more.": "Выберите две фигуры или больше.",
   "Select the shapes to merge.": "Выберите фигуры для слияния.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Марки по категории…",
+  "Tag by category": "Марки по категории",
+  "Tags are placed on a plan: open one.": "Марки ставятся на плане: откройте план.",
+  "Tags placed.": "Марки поставлены.",
+  "Nothing new to tag here.": "Здесь нечего маркировать заново.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Каждый элемент отмеченных категорий, который показывает этот план, получает одну марку, если у него ещё нет такой здесь. Каждая марка перемещается, скрывается и удаляется отдельно.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Марка уклона на каждом скате кровли, наклонном полу и пандусе, которые план видит сверху; сгенерированные стрелки кровель в этом плане выключаются",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Отметка уровня на верху каждой кровли (её коньке) и на каждом полу, который видит план",
+  "A marker on each door of the plan's level": "Марка на каждой двери уровня плана",
+  "A marker on each window of the plan's level": "Марка на каждом окне уровня плана",
+  "Roof slope arrows": "Стрелки уклона кровли",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "План, смотрящий на кровлю сверху, рисует на каждом скате стрелку вниз с его уклоном; выключено: поставьте свои марки уклона (Аннотации → Марки по категории), которые перемещаются, скрываются и удаляются как любая аннотация. Стрелки уклона водостоков остаются",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -58,7 +58,10 @@ public static class ViewRanges
     public static ResolvedRange Resolve(double level, double cutHeight, ViewRange? range, IReadOnlyList<double> levels)
     {
         var r = range ?? Default(cutHeight);
-        return new ResolvedRange(level + cutHeight, LevelAt(r.Top, level, levels), LevelAt(r.Bottom, level, levels) ?? level, LevelAt(r.Depth, level, levels));
+        // A Bottom with no limit reaches as deep as Depth may (forum topic 367, decision 1186): before, it stopped on the plan's own
+        // level, everything under it drawn beyond (faint) however deep its Depth reached.
+        var bottom = r.Bottom.Level == "unlimited" ? level - Unlimited : LevelAt(r.Bottom, level, levels) ?? level;
+        return new ResolvedRange(level + cutHeight, LevelAt(r.Top, level, levels), bottom, LevelAt(r.Depth, level, levels));
     }
 
     /// <summary>What is wrong with a range: Revit's order, top ≥ cut ≥ bottom ≥ depth.</summary>

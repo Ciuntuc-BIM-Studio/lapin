@@ -113,6 +113,14 @@ public static class DimensionKinds
             }
             case "slope":
             {
+                // On a plan, on an element (forum topic 367, decision 1187): the slope of its face the plan sees at the point, read
+                // on every drawing, never the plan line's own rise over run (∞ for a line drawn up the sheet).
+                if ((c?.Kind ?? viewKind) == "plan" && (services ?? c?.Services) is { } ss && (c?.View ?? Views.Find(m, dim.Str("viewId") ?? "")) is { } sv
+                    && SlopeHost(m, ss, sv, dim) is var (host, held))
+                {
+                    if (host != null && SlopeAt(m, ss, sv, host, a) is { } on) return (on.Ratio, orphan);
+                    if (held) orphan = true;
+                }
                 var d = b - a;
                 return (Math.Abs(d.X) < 1e-12 ? double.PositiveInfinity : Math.Abs(d.Y / d.X), orphan);
             }
@@ -124,7 +132,8 @@ public static class DimensionKinds
                 if (plan && dim.Str(HostKey) is { } hid && (services ?? c?.Services) is { } sv)
                 {
                     // Reading the structure (decision 1123): a layered floor's core top, the layers over its core taken off.
-                    if (m.Get(hid) is { } host && TopAt(m, sv, host, a) is { } top) return (top - (dim.Str(ReadsKey) == "structure" ? FinishOver(m, host) : 0), orphan);
+                    var lv = c?.View ?? Views.Find(m, dim.Str("viewId") ?? "");
+                    if (m.Get(hid) is { } host && ((lv != null ? SeenTop(m, sv, lv, host, a) : null) ?? TopAt(m, sv, host, a)) is { } top) return (top - (dim.Str(ReadsKey) == "structure" ? FinishOver(m, host) : 0), orphan);
                     orphan = true;
                 }
                 if (plan) return (m.Get((c?.View ?? Views.Find(m, dim.Str("viewId") ?? ""))?.Str("storeyId") ?? "")?.Num("elevation") ?? 0, orphan);
@@ -199,9 +208,107 @@ public static class DimensionKinds
     public static double? TopAt(IModelView m, IServices services, Entity e, Vec2 p) =>
         BodySampler.OverAt(BodySampler.TrianglesOf(e, m, services), p, double.PositiveInfinity);
 
+    /// <summary>Elements a plan draws by their symbols up through its cut (a stair, a ramp): a point on one over the cut reads it (its landing, its upper treads).</summary>
+    static readonly HashSet<string> RisingThrough = [IfcClass.Stair, "IfcStairFlight", "IfcRamp", "IfcRampFlight"];
+
     /// <summary>
-    /// The element a spot level placed at <paramref name="p"/> on a plan stands on: of the plan's storey's elements, the one whose
-    /// top there is highest under the plan's cut (what the plan shows from above: a floor, a stair's tread, a table); null when none is.
+    /// The face of a body a plan cut at <paramref name="cut"/> shows at a plan point, as its top (forum topic 364 post 7, decision 1187):
+    /// the highest face looking up under the cut (a floor, a table, a lower tread); else, where the body passes through the cut
+    /// there (a box 1.48 m high, a wall), or it is a stair or a ramp (<paramref name="rising"/>: its landing over the cut), the
+    /// lowest face looking up over the cut, its top there. Null where the plan sees none of it at the point.
+    /// </summary>
+    public static (double Z, BodySampler.Tri Face)? SeenFace(List<BodySampler.Tri> tris, Vec2 p, double cut, bool rising)
+    {
+        (double Z, BodySampler.Tri Face)? under = null, over = null;
+        var bottom = double.PositiveInfinity;
+        var ups = new List<(double Z, BodySampler.Tri Face)>();
+        var downs = new List<double>();
+        foreach (var t in tris)
+        {
+            if (p.X < t.X0 - 1e-9 || p.X > t.X1 + 1e-9 || p.Y < t.Y0 - 1e-9 || p.Y > t.Y1 + 1e-9 || BodySampler.ZAt(t, p) is not { } z) continue;
+            bottom = Math.Min(bottom, z);
+            if (t.Up) ups.Add((z, t)); else downs.Add(z);
+        }
+        foreach (var (z, t) in ups)
+        {
+            if (z < cut - 1e-6) { if (under is not { } u || z > u.Z) under = (z, t); }
+            // Over the cut, the first face not covered by another part lying on it (a tread's finish on its structure).
+            else if ((over is not { } o || z < o.Z) && !downs.Any(d => Math.Abs(d - z) < 2e-3)) over = (z, t);
+        }
+        if (under != null) return under;
+        return over != null && (bottom < cut - 1e-6 || rising) ? over : null;
+    }
+
+    /// <summary>The top of <paramref name="e"/> a plan view shows at the point (<see cref="SeenFace"/>, at the view's cut); null when it shows none of it there.</summary>
+    public static double? SeenTop(IModelView m, IServices services, Entity view, Entity e, Vec2 p) =>
+        SeenFace(BodySampler.TrianglesOf(e, m, services), p, Views.Range(m, view).Cut, RisingThrough.Contains(e.Class))?.Z;
+
+    /// <summary>
+    /// The slope of the face of <paramref name="e"/> a plan shows at the point (forum topic 367, decision 1187): its rise over run
+    /// and the plan direction down it (zero on a level face); null when the plan shows none of the element there.
+    /// </summary>
+    public static (double Ratio, Vec2 Down)? SlopeAt(IModelView m, IServices services, Entity view, Entity e, Vec2 p)
+    {
+        if (SeenFace(BodySampler.TrianglesOf(e, m, services), p, Views.Range(m, view).Cut, RisingThrough.Contains(e.Class)) is not { } f) return null;
+        return Gradient(f.Face);
+    }
+
+    /// <summary>A face's rise over run and the plan direction down it (zero on a level face).</summary>
+    public static (double Ratio, Vec2 Down) Gradient(BodySampler.Tri t)
+    {
+        var (u, v) = (t.B - t.A, t.C - t.A);
+        var det = u.X * v.Y - u.Y * v.X;
+        if (Math.Abs(det) < 1e-12) return (0, new Vec2(0, 0));
+        var gx = (u.Z * v.Y - v.Z * u.Y) / det;
+        var gy = (v.Z * u.X - u.Z * v.X) / det;
+        var g = Math.Sqrt(gx * gx + gy * gy);
+        return g < 1e-9 ? (0, new Vec2(0, 0)) : (g, new Vec2(-gx / g, -gy / g));
+    }
+
+    /// <summary>
+    /// What a slope tag on a plan reads (decision 1187): the element it holds on (<see cref="HostKey"/>; <c>held</c>, so it turns an
+    /// orphan when the element is gone or moved off), else, for a tag drawn on a plan before slope tags held on anything (no
+    /// <c>host</c> at all, ravk's), the element the plan shows under its point now; null for one told to hold on nothing (<c>host: false</c>).
+    /// </summary>
+    public static (Entity? Host, bool Held)? SlopeHost(IModelView m, IServices services, Entity view, Entity dim)
+    {
+        if (dim.Str(HostKey) is { } id) return (m.Get(id), true);
+        if (dim.Attrs.ContainsKey(HostKey)) return null;
+        return SurfaceUnder(m, services, view, P(dim.Attrs["a"])) is { } under ? (under, false) : null;
+    }
+
+    /// <summary>
+    /// The elements a plan shows from above, with the lowest height each may be seen at (forum topics 364 and 367, decision 1187):
+    /// its own storey's (no limit), those of the storeys it shows (Storeys shown), and, where its range reaches under its own level
+    /// (<see cref="PlanReach"/>) or it looks down on a roof (<see cref="PlanRoofs"/>), the other storeys' under its cut, down to its
+    /// range's bottom.
+    /// </summary>
+    public static IEnumerable<(Entity Element, double Lowest)> Shown(IModelView m, Entity view)
+    {
+        if (view.Str("storeyId") is not { } sid || m.Get(sid) is null) yield break;
+        var display = Views.StoreyDisplay.Of(view);
+        var reach = PlanReach.Below(m, view);
+        var looking = PlanRoofs.LookingDown(m, view);
+        var cut = Views.Range(m, view).Cut;
+        foreach (var storey in Spatial.Storeys(m))
+        {
+            var own = storey.Id == sid;
+            var byDisplay = !own && display.Shows(sid, storey.Id) != null;
+            var byRange = !own && !byDisplay && reach != null && storey.Num("elevation") < cut;
+            var roofs = !own && !byDisplay && !byRange && looking != null;
+            if (!own && !byDisplay && !byRange && !roofs) continue;
+            foreach (var e in m.RelatedOf(storey.Id, IfcClass.RelContainedInSpatialStructure))
+            {
+                if (NoSurface.Contains(e.Class) || roofs && e.Class != IfcClass.Roof) continue;
+                yield return (e, own || byDisplay ? double.NegativeInfinity : byRange ? reach!.Value.Lowest : looking!.Value.Bottom);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The element a spot level or a slope tag placed at <paramref name="p"/> on a plan stands on: of what the plan shows (<see cref="Shown"/>),
+    /// the one whose top it sees there (<see cref="SeenFace"/>) is highest: a floor, a box or a wall its cut runs through, a stair's
+    /// tread or landing, a table, a roof seen from a level over it; null when none is.
     /// </summary>
     public static Entity? SurfaceUnder(IModelView m, IServices services, Entity view, Vec2 p)
     {
@@ -209,10 +316,9 @@ public static class DimensionKinds
         var cut = Views.Range(m, view).Cut;
         Entity? best = null;
         var bestZ = double.NegativeInfinity;
-        foreach (var e in m.RelatedOf(sid, IfcClass.RelContainedInSpatialStructure))
+        foreach (var (e, lowest) in Shown(m, view))
         {
-            if (NoSurface.Contains(e.Class)) continue;
-            if (BodySampler.OverAt(BodySampler.TrianglesOf(e, m, services), p, cut) is { } z && z > bestZ) (best, bestZ) = (e, z);
+            if (SeenFace(BodySampler.TrianglesOf(e, m, services), p, cut, RisingThrough.Contains(e.Class)) is { } f && f.Z > lowest + 1e-6 && f.Z > bestZ) (best, bestZ) = (e, f.Z);
         }
         return best;
     }
@@ -386,6 +492,20 @@ public static class DimensionKinds
                     Label(centre + new Vec2(Math.Cos(mid), Math.Sin(mid)) * (off + style.TextGap * mm), "⌒" + Standards.FormatDimension(value, style.Unit, style.Precision, style.SuppressesZeros), mid * 180 / Math.PI - 90);
                     break;
                 }
+                case "slope" when c.Kind == "plan" && c.Services is { } cs && SlopeHost(c.Model, cs, c.View, dim) is { Host: { } sh } && SlopeAt(c.Model, cs, c.View, sh, a) is { } on:
+                {
+                    // A slope tag on a plan (decision 1187): an arrow down the face it stands on, centred on its point, the slope beside
+                    // it; on a level face, along its own line.
+                    var down = on.Down.Length > 1e-9 ? on.Down : (b - a).Length > 1e-9 ? (b - a).Normalized() : new Vec2(1, 0);
+                    var len = 10 * mm;
+                    var (p, q) = (a - down * (len / 2), a + down * (len / 2));
+                    var n = down.Perp.Y >= 0 ? down.Perp : -down.Perp;
+                    mk.Line(p, q, "DIMENSION", w, lineColor);
+                    Arrow(q, down);
+                    Label(a + n * (style.TextGap * mm), FormatSlope(value, dim.Str("format") ?? "auto", style.Precision), Math.Atan2(down.Y, down.X) * 180 / Math.PI);
+                    mk.Snaps.Add(a);
+                    break;
+                }
                 case "slope":
                 {
                     var d = b - a;
@@ -522,6 +642,16 @@ public static class DimensionKinds
             case "slope":
                 if (a["a"] is null || a["b"] is null) throw new CommandException("A slope needs two points on its line.");
                 if ((string?)a["format"] is { } f) attrs["format"] = SlopeFormats.Contains(f) ? f : throw new CommandException($"A slope is written as {string.Join(", ", SlopeFormats)}.");
+                // On a plan (forum topic 367, decision 1187): the element under its first point (given, or the one the plan shows
+                // there) holds it, its slope read from it; host: false keeps the plan line's own.
+                if (Views.Find(ctx.Model, viewId) is { } sv && (sv.Str("kind") ?? "plan") == "plan")
+                {
+                    if (a[HostKey] is JsonValue shv && shv.TryGetValue<string>(out var shid) && shid.Length > 0)
+                        attrs[HostKey] = ctx.Model.Get(shid) is { } she && SlopeAt(ctx.Model, ctx.Services, sv, she, P(a["a"])) != null ? she.Id : throw new CommandException("The point is not on that element.");
+                    else if (a[HostKey] is null && SurfaceUnder(ctx.Model, ctx.Services, sv, P(a["a"])) is { } sunder) attrs[HostKey] = sunder.Id;
+                    // Told to hold on nothing: kept so, its own line's slope (an old tag without host reads the element under it).
+                    else if (a[HostKey] is JsonValue nh && nh.TryGetValue<bool>(out var hold) && !hold) attrs[HostKey] = false;
+                }
                 break;
             case "level":
                 if (a["a"] is null) throw new CommandException("A level needs its point.");
@@ -530,7 +660,7 @@ public static class DimensionKinds
                 else if (Views.Find(ctx.Model, viewId) is { } lv && (lv.Str("kind") ?? "plan") == "plan")
                 {
                     if (a[HostKey] is JsonValue hv && hv.TryGetValue<string>(out var hid) && hid.Length > 0)
-                        attrs[HostKey] = ctx.Model.Get(hid) is { } he && TopAt(ctx.Model, ctx.Services, he, P(a["a"])) != null ? he.Id : throw new CommandException("The point is not on that element.");
+                        attrs[HostKey] = ctx.Model.Get(hid) is { } he && (SeenTop(ctx.Model, ctx.Services, lv, he, P(a["a"])) ?? TopAt(ctx.Model, ctx.Services, he, P(a["a"]))) != null ? he.Id : throw new CommandException("The point is not on that element.");
                     else if (a[HostKey] is null && SurfaceUnder(ctx.Model, ctx.Services, lv, P(a["a"])) is { } under) attrs[HostKey] = under.Id;
                 }
                 // What it reads and its own mark (decision 1123): the structure's top on a layered floor; open, filled, half or a symbol.

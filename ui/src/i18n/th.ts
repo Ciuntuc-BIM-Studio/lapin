@@ -15565,6 +15565,19 @@ export const TH: Record<string, string> = {
   "{0} shapes made.": "สร้างรูปทรงแล้ว {0} รูป.",
   "Select two shapes or more.": "เลือกรูปทรงสองรูปขึ้นไป.",
   "Select the shapes to merge.": "เลือกรูปทรงที่จะผสาน.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "ติดป้ายตามหมวดหมู่…",
+  "Tag by category": "ติดป้ายตามหมวดหมู่",
+  "Tags are placed on a plan: open one.": "ป้ายวางบนแปลน: เปิดแปลนหนึ่งแผ่น.",
+  "Tags placed.": "วางป้ายแล้ว.",
+  "Nothing new to tag here.": "ไม่มีอะไรใหม่ให้ติดป้ายที่นี่.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ทุกชิ้นส่วนในหมวดหมู่ที่เลือกซึ่งแปลนนี้แสดง จะได้รับป้ายหนึ่งป้าย เว้นแต่มีอยู่ที่นี่แล้ว แต่ละป้ายย้าย ซ่อน และลบได้เอง.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "ป้ายความลาดบนแต่ละผืนหลังคา พื้นลาด และทางลาดที่แปลนมองเห็นจากด้านบน ลูกศรที่สร้างอัตโนมัติของหลังคาจะปิดในแปลนนี้",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "ระดับจุดบนยอดของแต่ละหลังคา (สันหลังคา) และบนแต่ละพื้นที่แปลนมองเห็น",
+  "A marker on each door of the plan's level": "เครื่องหมายบนประตูแต่ละบานของชั้นของแปลน",
+  "A marker on each window of the plan's level": "เครื่องหมายบนหน้าต่างแต่ละบานของชั้นของแปลน",
+  "Roof slope arrows": "ลูกศรความลาดหลังคา",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "แปลนที่มองลงมาที่หลังคาจะวาดลูกศรชี้ลงบนแต่ละผืนหลังคาพร้อมความลาด ปิด: วางป้ายความลาดของคุณเอง (คำอธิบาย → ติดป้ายตามหมวดหมู่) ซึ่งย้าย ซ่อน และลบได้เหมือนคำอธิบายทั่วไป ลูกศรความลาดของรางน้ำยังคงอยู่",
 };
 
 /** Phrases with a number or a name in them. */

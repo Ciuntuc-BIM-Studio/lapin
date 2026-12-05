@@ -9429,6 +9429,19 @@ export const ZH: Record<string, string> = {
   "{0} shapes made.": "已生成 {0} 个形状。",
   "Select two shapes or more.": "请选择两个或更多形状。",
   "Select the shapes to merge.": "请选择要融合的形状。",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "按类别标记…",
+  "Tag by category": "按类别标记",
+  "Tags are placed on a plan: open one.": "标记放在平面图上：请打开一个。",
+  "Tags placed.": "已放置标记。",
+  "Nothing new to tag here.": "这里没有新的可标记内容。",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "此平面图显示的、所勾选类别中的每个元素都会得到一个标记，除非它在这里已经有一个。每个标记可单独移动、隐藏和删除。",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "在平面图从上方看到的每个屋面、倾斜楼板和坡道上放一个坡度标记；屋顶自动生成的箭头在此平面图中关闭",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "在平面图看到的每个屋顶的最高处（屋脊）和每块楼板上放一个标高",
+  "A marker on each door of the plan's level": "在平面图所在楼层的每扇门上放一个标记",
+  "A marker on each window of the plan's level": "在平面图所在楼层的每扇窗上放一个标记",
+  "Roof slope arrows": "屋面坡度箭头",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "从上方看屋顶的平面图会在每个屋面上画一个向下的箭头并注明坡度；关闭：放置你自己的坡度标记（注释 → 按类别标记），它们像任何注释一样可移动、隐藏和删除。檐沟的排水坡度箭头保留",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

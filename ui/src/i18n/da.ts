@@ -9432,6 +9432,19 @@ export const DA: Record<string, string> = {
   "{0} shapes made.": "{0} figurer lavet.",
   "Select two shapes or more.": "Vælg to eller flere figurer.",
   "Select the shapes to merge.": "Vælg figurerne, der skal flettes.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Mærk efter kategori…",
+  "Tag by category": "Mærk efter kategori",
+  "Tags are placed on a plan: open one.": "Mærker sættes på en plan: åbn en.",
+  "Tags placed.": "Mærker sat.",
+  "Nothing new to tag here.": "Intet nyt at mærke her.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Hvert element i de afkrydsede kategorier, som denne plan viser, får ét mærke, medmindre det allerede har et her. Hvert mærke flyttes, skjules og slettes for sig.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Et hældningsmærke på hver tagflade, skrå gulv og rampe, som planen ser oppefra; tagenes genererede pile slås fra i denne plan",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "En kote på toppen af hvert tag (dets kip) og på hvert gulv, som planen ser",
+  "A marker on each door of the plan's level": "En markør på hver dør på planens etage",
+  "A marker on each window of the plan's level": "En markør på hvert vindue på planens etage",
+  "Roof slope arrows": "Taghældningspile",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "En plan, der ser ned på et tag, tegner en pil ned ad hver tagflade med dens hældning; fra: sæt dine egne hældningsmærker (Annotér → Mærk efter kategori), som flyttes, skjules og slettes som enhver annotation. Tagrendernes faldpile bliver",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

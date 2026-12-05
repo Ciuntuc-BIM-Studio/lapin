@@ -15556,6 +15556,19 @@ export const EL: Record<string, string> = {
   "{0} shapes made.": "Δημιουργήθηκαν {0} σχήματα.",
   "Select two shapes or more.": "Επιλέξτε δύο ή περισσότερα σχήματα.",
   "Select the shapes to merge.": "Επιλέξτε τα σχήματα προς συγχώνευση.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Ετικέτες ανά κατηγορία…",
+  "Tag by category": "Ετικέτες ανά κατηγορία",
+  "Tags are placed on a plan: open one.": "Οι ετικέτες μπαίνουν σε κάτοψη: άνοιξε μία.",
+  "Tags placed.": "Οι ετικέτες τοποθετήθηκαν.",
+  "Nothing new to tag here.": "Τίποτα νέο για ετικέτα εδώ.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Κάθε στοιχείο των επιλεγμένων κατηγοριών που δείχνει αυτή η κάτοψη παίρνει μία ετικέτα, εκτός αν έχει ήδη μία εδώ. Κάθε ετικέτα μετακινείται, κρύβεται και διαγράφεται μόνη της.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Μια ετικέτα κλίσης σε κάθε επιφάνεια στέγης, κεκλιμένο δάπεδο και ράμπα που βλέπει η κάτοψη από πάνω· τα παραγόμενα βέλη των στεγών σβήνουν σε αυτή την κάτοψη",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Μια στάθμη στο υψηλότερο σημείο κάθε στέγης (τον κορφιά της) και σε κάθε δάπεδο που βλέπει η κάτοψη",
+  "A marker on each door of the plan's level": "Ένα σημάδι σε κάθε πόρτα της στάθμης της κάτοψης",
+  "A marker on each window of the plan's level": "Ένα σημάδι σε κάθε παράθυρο της στάθμης της κάτοψης",
+  "Roof slope arrows": "Βέλη κλίσης στέγης",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Μια κάτοψη που βλέπει μια στέγη από πάνω σχεδιάζει ένα βέλος προς τα κάτω σε κάθε επιφάνεια με την κλίση της· απενεργοποιημένο: βάλε δικές σου ετικέτες κλίσης (Σχολιασμός → Ετικέτες ανά κατηγορία), που μετακινούνται, κρύβονται και διαγράφονται όπως κάθε σχόλιο. Τα βέλη κλίσης των υδρορροών μένουν",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

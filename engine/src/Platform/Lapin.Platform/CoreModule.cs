@@ -80,6 +80,8 @@ public sealed class CoreModule : ILapinModule
         // Light fixtures, lamps and glowing materials as lights (docs/plan-render.md, S2).
         Lighting.Lights.Register(r);
         Views.Register(r);
+        // Tag by Category (decision 1189): the modules' taggers, one call.
+        TagByCategory.Register(r);
         // Every module's elements as lines for the temporary dimensions in plan (decision 733).
         DimLines.Register(r);
         // The type configurators' preview, drawn as the drawings are (decision 529).

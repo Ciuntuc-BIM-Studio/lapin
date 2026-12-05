@@ -9391,6 +9391,19 @@ export const RO: Record<string, string> = {
   "{0} shapes made.": "{0} forme create.",
   "Select two shapes or more.": "Selectează două forme sau mai multe.",
   "Select the shapes to merge.": "Selectează formele de contopit.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Etichetare pe categorii…",
+  "Tag by category": "Etichetare pe categorii",
+  "Tags are placed on a plan: open one.": "Etichetele se pun pe un plan: deschide unul.",
+  "Tags placed.": "Etichete puse.",
+  "Nothing new to tag here.": "Nimic nou de etichetat aici.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Fiecare element din categoriile bifate pe care planul îl arată primește o etichetă, dacă nu are deja una aici. Fiecare etichetă se mută, se ascunde și se șterge singură.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "O etichetă de pantă pe fiecare apă de acoperiș, pardoseală înclinată și rampă pe care planul o vede de sus; săgețile generate ale acoperișurilor se opresc în acest plan",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "O cotă de nivel pe vârful fiecărui acoperiș (coama lui) și pe fiecare pardoseală pe care planul o vede",
+  "A marker on each door of the plan's level": "Un marcaj pe fiecare ușă a nivelului planului",
+  "A marker on each window of the plan's level": "Un marcaj pe fiecare fereastră a nivelului planului",
+  "Roof slope arrows": "Săgețile pantelor acoperișului",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Un plan care privește de sus un acoperiș desenează o săgeată în jos pe fiecare apă, cu panta ei; oprit: pui etichete de pantă proprii (Adnotare → Etichetare pe categorii), care se mută, se ascund și se șterg ca orice adnotare. Săgețile pantelor jgheaburilor rămân",
 };
 
 /** Phrases with a number or a name in them. */

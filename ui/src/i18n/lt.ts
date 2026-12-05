@@ -15533,6 +15533,19 @@ export const LT: Record<string, string> = {
   "{0} shapes made.": "Sukurta figūrų: {0}.",
   "Select two shapes or more.": "Pasirinkite dvi ar daugiau figūrų.",
   "Select the shapes to merge.": "Pasirinkite figūras suliejimui.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Žymėti pagal kategoriją…",
+  "Tag by category": "Žymėti pagal kategoriją",
+  "Tags are placed on a plan: open one.": "Žymės dedamos plane: atidarykite planą.",
+  "Tags placed.": "Žymės padėtos.",
+  "Nothing new to tag here.": "Čia nėra nieko naujo žymėti.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Kiekvienas pažymėtų kategorijų elementas, kurį rodo šis planas, gauna vieną žymę, nebent čia jau ją turi. Kiekviena žymė perkeliama, slepiama ir trinama atskirai.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Nuolydžio žymė ant kiekvienos stogo plokštumos, nuolaidžių grindų ir pandušo, kuriuos planas mato iš viršaus; sugeneruotos stogų rodyklės šiame plane išjungiamos",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Altitudės žymė ant kiekvieno stogo viršaus (jo kraigo) ir ant kiekvienų grindų, kurias mato planas",
+  "A marker on each door of the plan's level": "Žymeklis ant kiekvienų plano aukšto durų",
+  "A marker on each window of the plan's level": "Žymeklis ant kiekvieno plano aukšto lango",
+  "Roof slope arrows": "Stogo nuolydžio rodyklės",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Planas, žiūrintis į stogą iš viršaus, ant kiekvienos plokštumos piešia rodyklę žemyn su jos nuolydžiu; išjungta: dėkite savo nuolydžio žymes (Anotacijos → Žymėti pagal kategoriją), kurios perkeliamos, slepiamos ir trinamos kaip bet kuri anotacija. Latakų nuolydžio rodyklės lieka",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

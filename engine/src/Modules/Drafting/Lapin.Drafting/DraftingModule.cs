@@ -38,6 +38,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
         // A draft with heights (a DXF's 3D lines) shows in 3D as lines; the rest have no geometry.
         r.Geometry(IfcClass.Annotation, Cad.Drafts.Geometry3d);
         r.Service<IViewAnnotations>(this);
+        // Tag by Category's slopes and levels (decision 1189).
+        r.Service<ICategoryTags>(new CategoryTags());
         r.Service<ISectionPaths>(new ShapeSectionPaths());
         r.Service<IArrayPaths>(new ShapeArrayPaths());
         r.Service<IDraftedGeometry>(new ShapeDraftedGeometry());
@@ -520,6 +522,15 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations
                 {
                     var own = dim.CloneAttrs();
                     own.Remove(DimensionKinds.HostKey);
+                    ctx.Replace(dim.With(attrs: own));
+                    freed++;
+                    continue;
+                }
+                // A slope tag that lost its element (decision 1187): it measures its own line again, holding on nothing.
+                if (dim.Str("dimKind") == "slope" && dim.Str(DimensionKinds.HostKey) != null && DimensionKinds.Measure(null, ctx.Model, dim, ctx.Services, "plan").Orphan)
+                {
+                    var own = dim.CloneAttrs();
+                    own[DimensionKinds.HostKey] = false;
                     ctx.Replace(dim.With(attrs: own));
                     freed++;
                     continue;

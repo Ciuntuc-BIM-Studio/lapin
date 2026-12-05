@@ -9437,6 +9437,19 @@ export const PL: Record<string, string> = {
   "{0} shapes made.": "Utworzono kształty: {0}.",
   "Select two shapes or more.": "Zaznacz dwa kształty lub więcej.",
   "Select the shapes to merge.": "Zaznacz kształty do scalenia.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Opisz według kategorii…",
+  "Tag by category": "Opisz według kategorii",
+  "Tags are placed on a plan: open one.": "Opisy umieszcza się na rzucie: otwórz jakiś.",
+  "Tags placed.": "Opisy umieszczone.",
+  "Nothing new to tag here.": "Nie ma tu nic nowego do opisania.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Każdy element zaznaczonych kategorii, który pokazuje ten rzut, dostaje jeden opis, chyba że ma już tu taki. Każdy opis przesuwa się, ukrywa i usuwa osobno.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Opis spadku na każdej połaci dachu, pochylonej podłodze i rampie, które rzut widzi z góry; wygenerowane strzałki dachów wyłączają się na tym rzucie",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Rzędna na szczycie każdego dachu (jego kalenicy) i na każdej podłodze, którą widzi rzut",
+  "A marker on each door of the plan's level": "Znacznik na każdych drzwiach kondygnacji rzutu",
+  "A marker on each window of the plan's level": "Znacznik na każdym oknie kondygnacji rzutu",
+  "Roof slope arrows": "Strzałki spadku dachu",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Rzut patrzący z góry na dach rysuje na każdej połaci strzałkę w dół z jej spadkiem; wyłączone: umieść własne opisy spadku (Opisy → Opisz według kategorii), które przesuwa się, ukrywa i usuwa jak każdą adnotację. Strzałki spadku rynien zostają",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

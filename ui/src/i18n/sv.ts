@@ -15565,6 +15565,19 @@ export const SV: Record<string, string> = {
   "{0} shapes made.": "{0} former skapade.",
   "Select two shapes or more.": "Välj två eller fler former.",
   "Select the shapes to merge.": "Välj formerna som ska slås ihop.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Märk efter kategori…",
+  "Tag by category": "Märk efter kategori",
+  "Tags are placed on a plan: open one.": "Märkningar placeras på en plan: öppna en.",
+  "Tags placed.": "Märkningar placerade.",
+  "Nothing new to tag here.": "Inget nytt att märka här.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Varje element i de markerade kategorierna som denna plan visar får en märkning, om det inte redan har en här. Varje märkning flyttas, döljs och raderas för sig.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "En lutningsmärkning på varje takfall, lutande golv och ramp som planen ser uppifrån; takens genererade pilar stängs av i denna plan",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "En nivåangivelse överst på varje tak (dess nock) och på varje golv som planen ser",
+  "A marker on each door of the plan's level": "En markering på varje dörr på planens våning",
+  "A marker on each window of the plan's level": "En markering på varje fönster på planens våning",
+  "Roof slope arrows": "Taklutningspilar",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "En plan som ser ner på ett tak ritar en pil nedåt på varje takfall med dess lutning; av: placera egna lutningsmärkningar (Annotera → Märk efter kategori), som flyttas, döljs och raderas som vilken annotering som helst. Hängrännornas fallpilar finns kvar",
 };
 
 /** Phrases with a number or a name in them. */

@@ -11,7 +11,8 @@ namespace Lapin.Architecture.Roofs;
 /// A roof plan's slope arrows (forum topic 367, decision 1100; docs/plan-roof-drawings.md, stage 1): in a plan that looks down on
 /// a roof (its body drawn seen from above, <see cref="PlanRoofs"/>), an arrow down each roof plane with its pitch in degrees, and
 /// along each gutter that falls an arrow towards its downpipe with its fall; on a flat roof with falls, an arrow down each of their planes with the grade (decision 1153). Drawn as the floors' fall arrows are
-/// (<see cref="FloorSlopes.SlopeArrow"/>), at 1:<see cref="Scale"/> and larger; picked with the roof.
+/// (<see cref="FloorSlopes.SlopeArrow"/>), at 1:<see cref="Scale"/> and larger; picked with the roof. A view turns them off (its
+/// style's <c>slopeArrows</c>, decision 1188) for slope tags that move, hide and delete as any annotation (forum topic 367, post 3).
 /// </summary>
 public static class RoofPlanMarks
 {
@@ -21,6 +22,9 @@ public static class RoofPlanMarks
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
         if (c.Kind != "plan" || c.Scale > Scale + 1e-9) yield break;
+        // The planes' arrows turned off in the view (its style's slopeArrows, decision 1188): its slope tags are the user's, placed by
+        // hand or by Tag by Category; the gutters' falls stay.
+        var pitches = ViewStyles.Of(c.Model, c.View).SlopeArrows;
         // The roofs the drawing sees from above: those it drew, wholly under its cut and reaching into its range (PlanRoofs).
         if (PlanRoofs.LookingDown(c.Model, c.View) is not { } down || c.Geometry == null) yield break;
         var drawn = c.Drawing.Lines.Select(l => l.Element).ToHashSet();
@@ -32,7 +36,7 @@ public static class RoofPlanMarks
             if (r.Flat)
             {
                 // A flat roof's falls (decision 1153): an arrow down each of their planes with the grade.
-                if (RoofFalls.Solve(r) is not { } falls) continue;
+                if (!pitches || RoofFalls.Solve(r) is not { } falls) continue;
                 var fm = new ViewMark(roof.Id);
                 FallsArrows(fm, falls, c, text);
                 if (fm.Lines.Count > 0) yield return fm;
@@ -42,7 +46,7 @@ public static class RoofPlanMarks
             try { shape = Roof.Solve(r).Shape; } catch (Exception) { continue; }
             if (shape == null) continue;
             var mk = new ViewMark(roof.Id);
-            if (!r.Barrel) PitchArrows(mk, shape, c, text);
+            if (!r.Barrel && pitches) PitchArrows(mk, shape, c, text);
             GutterArrows(mk, c.Model, r, shape, c, text);
             if (mk.Lines.Count > 0) yield return mk;
         }

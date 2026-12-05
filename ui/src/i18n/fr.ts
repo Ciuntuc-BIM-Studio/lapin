@@ -9399,6 +9399,19 @@ export const FR: Record<string, string> = {
   "{0} shapes made.": "{0} formes créées.",
   "Select two shapes or more.": "Sélectionner deux formes ou plus.",
   "Select the shapes to merge.": "Sélectionner les formes à fusionner.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "Étiqueter par catégorie…",
+  "Tag by category": "Étiqueter par catégorie",
+  "Tags are placed on a plan: open one.": "Les étiquettes se placent sur un plan : ouvrez-en un.",
+  "Tags placed.": "Étiquettes placées.",
+  "Nothing new to tag here.": "Rien de nouveau à étiqueter ici.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "Chaque élément des catégories cochées que montre ce plan reçoit une étiquette, sauf s’il en a déjà une ici. Chaque étiquette se déplace, se masque et se supprime seule.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "Une étiquette de pente sur chaque pan de toiture, sol en pente et rampe que le plan voit d’en haut ; les flèches générées des toitures s’éteignent dans ce plan",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "Une cote de niveau au sommet de chaque toiture (son faîtage) et sur chaque sol que voit le plan",
+  "A marker on each door of the plan's level": "Un repère sur chaque porte du niveau du plan",
+  "A marker on each window of the plan's level": "Un repère sur chaque fenêtre du niveau du plan",
+  "Roof slope arrows": "Flèches de pente de toiture",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "Un plan qui regarde une toiture d’en haut dessine une flèche vers le bas sur chaque pan avec sa pente ; désactivé : placez vos propres étiquettes de pente (Annoter → Étiqueter par catégorie), qui se déplacent, se masquent et se suppriment comme toute annotation. Les flèches de pente des gouttières restent",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

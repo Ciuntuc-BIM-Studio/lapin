@@ -595,6 +595,9 @@ public static class Views
         // A plan looking down on a roof (forum topic 367, decision 1100): its cut and its range's bottom, for a roof wholly under the
         // cut to draw by its body seen from above (its covering, gutters, roof windows) rather than its overhead symbols.
         var lookingDown = plan && !site && planStorey != null ? PlanRoofs.LookingDown(m, view) : null;
+        // A plan whose range reaches under its own level (forum topic 367, decision 1186): the other storeys' elements lying in it,
+        // drawn seen from above as a section draws what its range holds, whatever storey they stand on.
+        var rangeBelow = plan && !site && planStorey != null ? PlanReach.Below(m, view) : null;
         bool Cut(GeometryPart p, bool wholeFinish) => structureCut is not { } sc || !(wholeFinish || p.Key is { } pk && pk.StartsWith("layer:", StringComparison.Ordinal))
             || Measure.Bounds(p.Solid) is not { } pb || (pb.Min.Z <= sc + 1e-9 && pb.Max.Z >= sc - 1e-9);
         foreach (var e in m.Entities)
@@ -606,7 +609,9 @@ public static class Views
             // A plan shows its own storey's elements, and the other storeys' only as it says (StoreyDisplay); a roof of another
             // storey also when the plan looks down on it (decided once its body is known, below).
             var shownHere = !plan || spanned || display.Shows(storey, Spatial.StoreyOf(m, e.Id)?.Id) != null;
-            if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof)) continue;
+            // Another storey's element the range may hold: one of a storey under the cut (decided once its body is known, below).
+            var byRange = !shownHere && rangeBelow is { } rb && e.Class != IfcClass.Roof && Spatial.StoreyOf(m, e.Id) is { } es && es.Num("elevation") < rb.Cut;
+            if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof) && !byRange) continue;
             if (filters.Select(f => f.For(q, view, e)).FirstOrDefault(x => x != null) is { Hide: true }) continue;
             if (vg.Hides(e)) continue;
             var stored = StoredBodies.Has(e);
@@ -619,7 +624,8 @@ public static class Views
             if (vg.Shaped(q, e.Id, building >= PlanDetail.Lod400 ? q.FineGeometry(e.Id) : q.Geometry(e.Id)) is not { } g) continue;
             var smooth = building >= PlanDetail.Lod400 && g.FineShape;
             var fromAbove = lookingDown is { } ld && e.Class == IfcClass.Roof && PlanRoofs.SeenFromAbove(g, ld.Cut, ld.Bottom);
-            if (!shownHere && !fromAbove) continue;
+            var inRange = byRange && PlanReach.Holds(g, rangeBelow!.Value.Cut, rangeBelow.Value.Lowest);
+            if (!shownHere && !fromAbove && !inRange) continue;
             if (cutZ is { } cz && stored && Plan2d.Read(e) is { Count: > 0 } own)
             {
                 OwnPlan(e, g, own, cz, symbols, fills, texts);
@@ -660,7 +666,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is the roof framing plan's (docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key)) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = fromAbove && !stored });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan || fromAbove || inRange) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || inRange) && !stored });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
@@ -2041,7 +2047,7 @@ public static class Views
             return new JsonObject
             {
                 ["cutHeight"] = cut, ["range"] = range.ToJson(), ["custom"] = v.Attrs["viewRange"] != null,
-                ["resolved"] = new JsonObject { ["cut"] = resolved.Cut, ["top"] = resolved.Top, ["bottom"] = resolved.Bottom, ["depth"] = resolved.Depth },
+                ["resolved"] = new JsonObject { ["cut"] = resolved.Cut, ["top"] = resolved.Top, ["bottom"] = range.Bottom.Level == "unlimited" ? null : resolved.Bottom, ["depth"] = resolved.Depth },
                 ["problems"] = new JsonArray(ViewRanges.Problems(resolved).Select(p => (JsonNode)p).ToArray()),
             };
         });

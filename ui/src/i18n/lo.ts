@@ -9490,6 +9490,19 @@ export const LO: Record<string, string> = {
   "{0} shapes made.": "ສ້າງ {0} ຮູບຮ່າງແລ້ວ.",
   "Select two shapes or more.": "ເລືອກສອງຮູບຮ່າງ ຫຼື ຫຼາຍກວ່າ.",
   "Select the shapes to merge.": "ເລືອກຮູບຮ່າງທີ່ຈະຮວມ.",
+  // Tag by category, roof slope arrows (forum topic 367, decisions 1188-1189).
+  "Tag by category…": "ໃສ່ປ້າຍຕາມໝວດ…",
+  "Tag by category": "ໃສ່ປ້າຍຕາມໝວດ",
+  "Tags are placed on a plan: open one.": "ປ້າຍຖືກວາງໃສ່ແຜນຜັງ: ເປີດອັນໜຶ່ງ.",
+  "Tags placed.": "ວາງປ້າຍແລ້ວ.",
+  "Nothing new to tag here.": "ບໍ່ມີຫຍັງໃໝ່ທີ່ຈະໃສ່ປ້າຍຢູ່ນີ້.",
+  "Every element of the ticked categories that this plan shows gets one tag, unless it has one here already. Each tag moves, hides and deletes on its own.": "ທຸກອົງປະກອບຂອງໝວດທີ່ໝາຍໄວ້ ທີ່ແຜນຜັງນີ້ສະແດງ ໄດ້ຮັບປ້າຍໜຶ່ງອັນ ເວັ້ນເສຍແຕ່ມັນມີຢູ່ນີ້ແລ້ວ. ແຕ່ລະປ້າຍຍ້າຍ, ເຊື່ອງ ແລະ ລຶບໄດ້ເອງ.",
+  "A slope tag on each roof plane, sloping floor and ramp the plan sees from above; the roofs' generated arrows go off in this plan": "ປ້າຍຄວາມຊັນໃສ່ແຕ່ລະໜ້າຫຼັງຄາ, ພື້ນຄ້ອຍ ແລະ ທາງລາດ ທີ່ແຜນຜັງເຫັນຈາກເທິງ; ລູກສອນທີ່ສ້າງອັດຕະໂນມັດຂອງຫຼັງຄາຖືກປິດໃນແຜນຜັງນີ້",
+  "A spot level on the top of each roof (its ridge) and of each floor the plan sees": "ລະດັບຈຸດຢູ່ເທິງສຸດຂອງແຕ່ລະຫຼັງຄາ (ສັນຫຼັງຄາ) ແລະ ຂອງແຕ່ລະພື້ນທີ່ແຜນຜັງເຫັນ",
+  "A marker on each door of the plan's level": "ເຄື່ອງໝາຍໃສ່ແຕ່ລະປະຕູຂອງຊັ້ນຂອງແຜນຜັງ",
+  "A marker on each window of the plan's level": "ເຄື່ອງໝາຍໃສ່ແຕ່ລະປ່ອງຢ້ຽມຂອງຊັ້ນຂອງແຜນຜັງ",
+  "Roof slope arrows": "ລູກສອນຄວາມຊັນຫຼັງຄາ",
+  "A plan looking down on a roof draws an arrow down each roof plane with its pitch; off: place slope tags of your own (Annotate → Tag by category), which move, hide and delete as any annotation. The gutters' fall arrows stay": "ແຜນຜັງທີ່ເບິ່ງລົງມາຫາຫຼັງຄາ ແຕ້ມລູກສອນລົງຕາມແຕ່ລະໜ້າຫຼັງຄາພ້ອມຄວາມຊັນ; ປິດ: ວາງປ້າຍຄວາມຊັນຂອງທ່ານເອງ (ໝາຍເຫດ → ໃສ່ປ້າຍຕາມໝວດ) ທີ່ຍ້າຍ, ເຊື່ອງ ແລະ ລຶບໄດ້ຄືກັບໝາຍເຫດອື່ນ. ລູກສອນຄວາມຊັນຂອງຮາງນ້ຳຍັງຢູ່",
 };
 
 /** Phrases with a number or a name in them. */
