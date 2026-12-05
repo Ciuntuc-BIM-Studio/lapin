@@ -575,7 +575,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a["points"] == null && a["x1"] == null && Json.Number(a["x"]) != null)
             {
                 var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, Args.Point(a, "x", "y"));
-                pts = region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline.");
+                // A curved wall's face as a true arc, not its chords (issue #189, decision 1134).
+                (pts, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline."));
             }
             else (pts, arcs) = Slabs.OutlineArg(a["arcs"], Points(a));
             var slab = Slabs.Add(ctx, storeyId, pts, Json.Number(a["offset"]) ?? 0, type, arcs);
@@ -619,14 +620,18 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return null;
         });
 
-        // The outline the walls close round a point (audit S4, the outline tools' "Inside walls"): {storeyId?, x, y} → {points}, the
+        // The outline the walls close round a point (audit S4, the outline tools' "Inside walls"): {storeyId?, x, y} → {points, arcs?}, the
         // region a room would find there, up to the walls' faces; refused, saying why, when nothing closes round it.
         r.Query("outlineInside", (q, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(q.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var (region, problem) = RoomBounds.At(q.Model, q.Services, storeyId, Args.Point(a, "x", "y"));
             if (region == null) throw new CommandException(problem ?? "No walls close round that point.");
-            return new JsonObject { ["points"] = Slabs.ContourJson(region.Outer) };
+            // A curved wall's face as a true arc (issue #189, decision 1134): {points, arcs?}.
+            var (corners, rises) = RoomBounds.WithArcs(q.Model, q.Services, region.Outer);
+            var o = new JsonObject { ["points"] = Slabs.ContourJson(corners) };
+            if (rises != null) o["arcs"] = new JsonArray(rises.Select(x => (JsonNode)x).ToArray());
+            return o;
         });
 
         // The building's outline on a storey (forum topic 158, the Floor tool's "Trace building"): {storeyId?, at?: [x, y]} →

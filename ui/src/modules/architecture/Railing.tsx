@@ -10,7 +10,7 @@ import type { NodeDto } from '../../engine/protocol';
 import type { Grip, GripStep, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { RailingIcon } from '../../icons';
 import { alongOfChain, keepLine, nearestOnSegment, pt } from '../../viewport/gripKit';
-import { arcLength, axisLine, isArc, middle, pointAt, project, riseThrough, type Arc } from '../../viewport/arc';
+import { arcFrame, arcLength, arcWithEndThrough, axisLine, isArc, middle, pointAt, project, riseThrough, type Arc } from '../../viewport/arc';
 
 export const railing: ToolDef = {
   id: 'architecture.railing', label: 'Railing', icon: RailingIcon, shortcut: 'RL',
@@ -58,6 +58,36 @@ export function removePoint(pts: Vec2[], arcs: number[], i: number): { pts: Vec2
   return { pts: next, arcs: [...arcs.slice(0, i - 1), 0, ...arcs.slice(i + 1)] };
 }
 
+/** The segment a point's Ctrl/⌘ drag keeps on: the one before it, the first point's the one after. */
+const keptSegment = (n: number, i: number) => (i > 0 ? i - 1 : n > 1 ? 0 : -1);
+
+/** A point's grip's circle when the segment it is kept on is an arc (issue #189, decision 1132). */
+function roundOf(pts: Vec2[], arcs: number[], i: number): { round: { c: Vec2; r: number } } | null {
+  const k = keptSegment(pts.length, i);
+  if (k < 0) return null;
+  const c: Arc = { a: pts[k], b: pts[k + 1], rise: arcs[k] ?? 0 };
+  if (!isArc(c)) return null;
+  const f = arcFrame(c);
+  return { round: { c: f.centre, r: f.r } };
+}
+
+/**
+ * A railing's point moved (issue #189, decision 1132): an arc segment either side keeps its other end and its middle, drawn again
+ * through the three, as CAD's three-point arc; with `keepRadius` (Ctrl/⌘) the segment it is kept on stays on its circle.
+ */
+export function movePoint(pts: Vec2[], arcs: number[], i: number, to: Vec2, keepRadius = false): { pts: Vec2[]; arcs: number[] } {
+  const next = arcs.slice();
+  const kept = keepRadius ? keptSegment(pts.length, i) : -1;
+  for (const k of [i - 1, i]) {
+    if (k < 0 || k >= pts.length - 1) continue;
+    const c: Arc = { a: pts[k], b: pts[k + 1], rise: arcs[k] ?? 0 };
+    if (!isArc(c)) continue;
+    const r = arcWithEndThrough(c, k === i ? 'start' : 'end', to, k === kept);
+    if (r) next[k] = r.rise;
+  }
+  return { pts: pts.map((q, k) => (k === i ? to : q)), arcs: next };
+}
+
 export function railingGrips(node: NodeDto): Grip[] {
   const pts = ((node.props.points as unknown[] | undefined) ?? []).map(pt).filter((p): p is Vec2 => p !== null);
   if (pts.length < 2) return [];
@@ -66,8 +96,9 @@ export function railingGrips(node: NodeDto): Grip[] {
   const straight = (i: number) => Math.abs(arcs[i] ?? 0) <= 1e-6;
   const grips: Grip[] = pts.map((p, i) => ({
     key: `v${i}`, kind: 'vertex', at: p, title: 'Drag: the railing\'s point',
-    step: (to) => send(pts.map((q, k) => (k === i ? to : q))),
-    ...keepLine(alongOfChain(pts, i, arcs)),
+    step: (to, mods) => { const r = movePoint(pts, arcs, i, to, !!mods?.ctrl); return send(r.pts, r.arcs); },
+    // Ctrl/⌘ keeps it on the segment before (its first point: after) it: its line, or its circle when it is an arc (issue #189).
+    ...(roundOf(pts, arcs, i) ?? keepLine(alongOfChain(pts, i, arcs))),
     remove: pts.length > 2 ? () => { const r = removePoint(pts, arcs, i); return send(r.pts, r.arcs); } : undefined,
     ...(i > 0 && i < pts.length - 1 ? {
       corner: {

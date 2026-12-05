@@ -49,7 +49,7 @@ Bara uneltei **Placă**, din linia de comandă, desenează conturul ca **Poligon
 
 ![Unealta Placă desenând un cerc lângă o placă](shots/floor-shapes.webp)
 
-Aceeași bară servește toate uneltele cu contur (placă, gol în placă, tavan, gol în contur, încăpere și balcon după contur, platformă, parcelă), iar trei dintre alegeri iau tot conturul dintr-un clic: **Inside walls** (pereții care se închid în jurul punctului), **From drawn shape** (cea mai mică formă desenată închisă din jurul punctului: o polilinie închisă, un dreptunghi sau un cerc, cercul rămânând rotund) și **From room** (încăperea din jurul punctului, cu laturile ei curbe).
+Aceeași bară servește toate uneltele cu contur (placă, gol în placă, tavan, gol în contur, încăpere și balcon după contur, platformă, parcelă), iar trei dintre alegeri iau tot conturul dintr-un clic: **Inside walls** (pereții care se închid în jurul punctului), **From drawn shape** (cea mai mică formă desenată închisă din jurul punctului: o polilinie închisă, un dreptunghi sau un cerc, cercul rămânând rotund) și **From room** (încăperea din jurul punctului, cu laturile ei curbe). De-a lungul unui perete curb sau al unui perete cortină curb, **Inside walls** și **From room** dau fața lui ca o singură latură în arc adevărat, nu ca multe bucăți drepte scurte: conturul plăcii are acolo un mâner de arc, aria e cea exactă, iar un tavan făcut printr-un clic într-o încăpere păstrează și el arcul.
 
 ![Bara uneltelor cu contur, cu From drawn shape ales](shots/outline-sources.webp)
 

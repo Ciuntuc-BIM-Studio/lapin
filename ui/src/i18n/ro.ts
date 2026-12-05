@@ -31,6 +31,11 @@ export const RO: Record<string, string> = {
   "Net volume (ft³)": "Volum net (ft³)",
   "Gross volume (yd³)": "Volum brut (yd³)",
   "Net volume (yd³)": "Volum net (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "Trage: arcul prin celălalt capăt și mijlocul lui · ține Ctrl/⌘ cât tragi ca să-i păstrezi raza",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "Trage: arcul prin punct, capetele rămân · ține Ctrl/⌘ cât tragi ca să-i păstrezi centrul (raza se schimbă)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "Trage: arcul prin celălalt capăt și mijlocul lui (trage peste celălalt capăt pentru un cerc întreg) · ține Ctrl/⌘ cât tragi ca să-i păstrezi raza",
+  "Drag: the arc side through the point, its ends staying": "Trage: latura în arc prin punct, capetele rămân",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "Practicile de proiect",
   "The filters above hide every element these practices read.": "Filtrele de mai sus ascund fiecare element pe care îl citesc aceste practici.",

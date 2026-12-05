@@ -35,6 +35,7 @@ import { openContextMenu, type MenuItem } from '../shell/ContextMenu';
 import { autoholdOn, autoholdSet, clickEnds, onAutoholdCancel, releaseEnds } from '../app/autohold';
 import { formatAngle, formatLength, liveBegin, liveCursor, liveEnd, liveLock, livePoint, useLive } from './liveInput';
 import { ownGuideOf } from './gripLock';
+import type { OwnGuide } from './cad/aim';
 import { traceBegin, traceEnd } from './moveTrace';
 import { frameArg, useCad } from './cad/session';
 import type { Shape } from './cad/shapes';
@@ -73,7 +74,7 @@ export interface GripEditorOptions {
   storeyId?: string | null;
   toScreen: ToScreen;
   /** Where the cursor aims (snapped), measured from a base point (on the plane at height z, in 3D). */
-  aim: (clientX: number, clientY: number, from: Vec2, z?: number, along?: { from: Vec2; dir: Vec2; locked: boolean }) => Vec2;
+  aim: (clientX: number, clientY: number, from: Vec2, z?: number, along?: OwnGuide) => Vec2;
   /** Where a point of the window is on the drawing, unsnapped and with no side effect (a right-click's "Add corner here"); else `aim` is asked. */
   raw?: (clientX: number, clientY: number) => Vec2;
   /** The height an element's grips stand at (3D); none in 2D. */
@@ -285,7 +286,7 @@ export function useGripEditor(o: GripEditorOptions) {
     // Its length and angle can be typed while dragging; Enter puts it there.
     // For radial/angular arc & circle grips with `center` (forum topic 293), measure radius and angle directly from the centre.
     const liveBase = first.center ?? g.at;
-    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p, { alt: alt.current }); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
+    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p, { alt: alt.current, ctrl: ctrl.current }); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
     // In 2D the move's trace: the ghost of what the grip moves left where it is (a move grip carries it along).
     if (!o.zOf) traceBegin('grip', g.at, ghostOf(who), who[0].kind === 'move');
     return true;
@@ -407,7 +408,8 @@ export function useGripEditor(o: GripEditorOptions) {
     const members = movers(drag.group, pickOf(drag.group), e.altKey);
     // An end grip: Ctrl/⌘ keeps it on its element's own line, polar offers that line as a guide (decision 865).
     const own = ownGuideOf(members[0], { ctrl: ctrl.current, alt: e.altKey, copy: !!drag.copy || !!drag.insert });
-    liveLock(own?.locked ? { from: own.from, dir: own.dir } : null, !!own);
+    // An arc's end kept on its circle (issue #189) takes no line for the typed length: its centre measures it (`center`).
+    liveLock(own?.locked && !own.round ? { from: own.from, dir: own.dir } : null, !!own && !own.round);
     const aimed = o.aim(e.clientX, e.clientY, drag.group.at, zOf(drag.group), own ?? undefined);
     liveCursor(aimed);
     // A grip that keeps its own angles (a tag's knee): on them unless Shift frees it.
@@ -446,7 +448,7 @@ export function useGripEditor(o: GripEditorOptions) {
       // Ctrl/⌘ on a move grip: the elements stay, a copy goes where the grip was let go.
       const ids = [...new Set(drag.members.map((m) => m.owner).filter((x): x is string => !!x))];
       if (ids.length) void execute('element.transform', { ids, op: 'copy', by: [drag.at.x - drag.group.at.x, drag.at.y - drag.group.at.y], ...frameArg(drag.group.at) });
-    } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current });
+    } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current, ctrl: ctrl.current });
     // A click on a side or a corner, not a drag: its edge palette (forum topic 375).
     else if (!drag.copy && !drag.fromPalette) {
       const pal = paletteOfGrip(drag.members, grips);
@@ -515,7 +517,7 @@ export function useGripEditor(o: GripEditorOptions) {
     const kind = g.members[0].kind ?? 'end';
     const shared = g.members.length > 1;
     const cls = `plan-grip ${kind}${shared ? ' shared' : ''}${hover === g ? ' hot' : ''}`;
-    const title = g.members[0].title ?? (shared ? `${g.members.map((m) => nameOf(m.owner)).join(' + ')} · Tab picks one · Alt moves one` : kind === 'edgeMid' ? 'Drag the edge · Ctrl/⌘-click: add a corner' : kind === 'vertex' ? 'Drag · Ctrl/⌘-click: remove this corner' : kind === 'end' && g.members[0].along ? 'Drag · hold Ctrl/⌘ while dragging to keep its angle' : kind === 'move' ? 'Drag to move · Ctrl/⌘-drag to copy' : 'Drag');
+    const title = g.members[0].title ?? (shared ? `${g.members.map((m) => nameOf(m.owner)).join(' + ')} · Tab picks one · Alt moves one` : kind === 'edgeMid' ? 'Drag the edge · Ctrl/⌘-click: add a corner' : kind === 'vertex' ? 'Drag · Ctrl/⌘-click: remove this corner' : kind === 'end' && g.members[0].round ? 'Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius' : kind === 'end' && g.members[0].along ? 'Drag · hold Ctrl/⌘ while dragging to keep its angle' : kind === 'move' ? 'Drag to move · Ctrl/⌘-drag to copy' : 'Drag');
     // A flip arrow: a small arrowhead pointing the way it flips, its stem back towards the element.
     if (kind === 'flip') {
       const { ux, uy } = q, nx = -uy, ny = ux;

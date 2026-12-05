@@ -121,6 +121,10 @@ public static class Ceilings
                 (inRoom, found) = ctx.Model.OfClass(Rooms.Class).Where(x => Spatial.StoreyOf(ctx.Model, x.Id)?.Id == storeyId)
                     .Select(x => (x, Rooms.Live(x, ctx.Model, ctx.Services))).FirstOrDefault(p => p.Item2 != null && p.Item2.Holds(at));
                 outline = found?.Outer ?? throw new CommandException("No room there: click inside a room, or draw the ceiling's outline.");
+                // Its arcs kept (issue #189, decision 1134): a drawn room's own, else a curved wall's face along it as a true arc.
+                if (inRoom != null && inRoom.Attrs["auto"]?.GetValue<bool>() == false && ArcOutline.RisesOf(inRoom) is { } drawn)
+                    (outline, arcs) = (ArcOutline.CornersOf(inRoom), drawn);
+                else (outline, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, outline);
             }
             var type = (string?)a["typeId"] is { } tid ? Spatial.Require(ctx.Model, tid, TypeClass) : DefaultType(ctx);
             var spec = CeilingSpec.From(type.Attrs["spec"]) ?? CeilingSpec.Default();

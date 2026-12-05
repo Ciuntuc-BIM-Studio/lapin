@@ -3468,6 +3468,66 @@ export const scenes = [
     },
   },
   {
+    // Arc grips as CAD's three-point arc and the Extension snap (GitHub issue #189, decisions 1132 and 1133): a drafted arc's end
+    // grip dragged off its circle draws the arc again through its other end and its middle; then, with LINE running, the arc's
+    // end rested on is acquired and the pointer holds on the dotted continuation of its circle.
+    id: 'arc-grips-extension',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, -1], [8, -1], [8, 5], [0, 5]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      // A third of a circle, R 2.5 round (4, 1), from 0° to 120°.
+      const id = (await t.cmd('drafting.draw', { viewId: `plan:${storey}`, shape: { type: 'arc', c: [4, 1], r: 2.5, start: 0, end: (2 * Math.PI) / 3 } })).ids[0];
+      const shape = async () => (await t.nodes()).find((n) => n.id === id)?.props.shape;
+      await select(t, id);
+      await t.wait(500);
+      // Its start grip (at (6.5, 1)) dragged out to (7.2, 0.6): the end and the middle stay, the radius grows.
+      const start = await t.planPoint(6.5, 1);
+      const grip = await t.page.locator('[data-testid=plan] [data-grip="s"]').evaluateAll((gs) => gs.map((g) => { const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+      const g = grip.sort((a, b) => Math.hypot(a.x - start[0], a.y - start[1]) - Math.hypot(b.x - start[0], b.y - start[1]))[0];
+      t.expect(g && Math.hypot(g.x - start[0], g.y - start[1]) < 12, 'the arc has its start grip');
+      const to = await t.planPoint(7.2, 0.6);
+      await t.page.mouse.move(g.x, g.y);
+      await t.page.mouse.down();
+      await t.page.mouse.move(to[0], to[1], { steps: 8 });
+      await t.page.keyboard.down('Shift');
+      await t.page.mouse.move(to[0], to[1]);
+      await t.page.mouse.up();
+      await t.page.keyboard.up('Shift');
+      await t.until(async () => { const s = await shape(); return s?.type === 'arc' && s.r > 2.6; }, 'the start grip moved alone: the arc drawn again through its end and its middle, its radius larger');
+      const s = await shape();
+      // The middle stayed where it was: (4 + 2.5 cos 60°, 1 + 2.5 sin 60°).
+      const mid = [4 + 2.5 * Math.cos(Math.PI / 3), 1 + 2.5 * Math.sin(Math.PI / 3)];
+      t.expect(Math.abs(Math.hypot(mid[0] - s.c[0], mid[1] - s.c[1]) - s.r) < 1e-6, 'the arc still runs through its old middle');
+      await select(t, id);
+      await t.wait(400);
+      await t.shot('arc-grips', { of: '.plan-svg', pad: 0 });
+      await t.ui({ selection: null, selected: [] });
+      // The Extension snap: LINE running, the arc's end (on 120°) rested on, then the pointer past it round the circle.
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      await cad('startCommand', 'LINE');
+      const end = [s.c[0] + s.r * Math.cos(s.end), s.c[1] + s.r * Math.sin(s.end)];
+      const [ex, ey] = await t.planPoint(end[0], end[1]);
+      await t.page.mouse.move(ex + 30, ey + 30);
+      await t.page.mouse.move(ex, ey, { steps: 4 });
+      await t.wait(700);
+      const past = [s.c[0] + s.r * Math.cos(s.end + 0.5), s.c[1] + s.r * Math.sin(s.end + 0.5)];
+      const [px, py] = await t.planPoint(past[0], past[1]);
+      await t.page.mouse.move(px + 2, py + 2, { steps: 6 });
+      await t.until(async () => (await t.page.locator('.cad-snap text', { hasText: 'extension' }).count()) > 0, 'the pointer holds on the arc\'s extension, the marker naming it');
+      await t.shot('snap-extension', { of: '.plan-svg', pad: 0 });
+      await t.keys('Escape');
+      await t.keys('Escape');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Polylines with arc sides, stages 2–4 (forum topic 344, decision 998): PLINE's arc options in the command bar (Angle,
     // Direction, Second point, Radius, Centre), Make arc on a side's middle grip, FILLET P rounding every corner at once, JOIN's
     // Tolerance field, and the DXF import saying what the file's $INSUNITS says with the drawing's size.

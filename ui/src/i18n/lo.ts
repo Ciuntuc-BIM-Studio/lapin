@@ -33,6 +33,11 @@ export const LO: Record<string, string> = {
   "Net volume (ft³)": "ປະລິມາດສຸດທິ (ft³)",
   "Gross volume (yd³)": "ປະລິມາດລວມ (yd³)",
   "Net volume (yd³)": "ປະລິມາດສຸດທິ (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "ລາກ: ເສັ້ນໂຄ້ງຜ່ານປາຍອີກດ້ານ ແລະ ຈຸດກາງ · ກົດ Ctrl/⌘ ຄ້າງໄວ້ຂະນະລາກເພື່ອຮັກສາລັດສະໝີ",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "ລາກ: ເສັ້ນໂຄ້ງຜ່ານຈຸດນັ້ນ, ປາຍທັງສອງຢູ່ບ່ອນເດີມ · ກົດ Ctrl/⌘ ຄ້າງໄວ້ຂະນະລາກເພື່ອຮັກສາຈຸດສູນກາງ (ລັດສະໝີປ່ຽນ)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "ລາກ: ເສັ້ນໂຄ້ງຜ່ານປາຍອີກດ້ານ ແລະ ຈຸດກາງ (ລາກໄປທັບປາຍອີກດ້ານເພື່ອເປັນວົງມົນເຕັມ) · ກົດ Ctrl/⌘ ຄ້າງໄວ້ຂະນະລາກເພື່ອຮັກສາລັດສະໝີ",
+  "Drag: the arc side through the point, its ends staying": "ລາກ: ດ້ານໂຄ້ງຜ່ານຈຸດນັ້ນ, ປາຍທັງສອງຢູ່ບ່ອນເດີມ",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "ແນວປະຕິບັດທີ່ດີຂອງໂຄງການ",
   "The filters above hide every element these practices read.": "ຕົວກອງຂ້າງເທິງເຊື່ອງທຸກອົງປະກອບທີ່ແນວປະຕິບັດເຫຼົ່ານີ້ອ່ານ.",

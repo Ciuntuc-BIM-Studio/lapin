@@ -54,6 +54,8 @@ const GLYPH: Record<SnapMode, (x: number, y: number) => JSX.Element> = {
   // Division: two ticks across a line with a dot between; Distance: a dimension's end ticks with an arrow.
   division: (x, y) => <g><path d={`M${x - 6},${y - 4}V${y + 4}M${x + 6},${y - 4}V${y + 4}M${x - 6},${y}H${x + 6}`} /><circle cx={x} cy={y} r={2} /></g>,
   distance: (x, y) => <g><path d={`M${x - 7},${y - 5}V${y + 5}M${x - 7},${y}H${x + 5}M${x + 1},${y - 4}L${x + 5},${y}L${x + 1},${y + 4}`} /></g>,
+  // Extension (issue #189): a short run of dots past an end, the point on it.
+  extension: (x, y) => <g><circle cx={x} cy={y} r={1.5} /><path d={`M${x - 12},${y}H${x - 10}M${x - 7},${y}H${x - 5}M${x + 5},${y}H${x + 7}M${x + 10},${y}H${x + 12}`} /></g>,
   wallAxis: (x, y) => <g><circle cx={x} cy={y} r={3.5} /><path d={`M${x - 11},${y}H${x - 6}M${x - 4},${y}H${x - 3}M${x + 3},${y}H${x + 4}M${x + 6},${y}H${x + 11}`} /></g>,
 };
 
@@ -79,6 +81,9 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       <MoveTrace aimed={aimed} to={to} toScreen={toScreen} />
       {aimed.guides.map((g, i) => {
         const a = toScreen(g.from), b = toScreen(g.to);
+        // An arc's Extension (issue #189): dotted round its circle, from the end acquired to the point.
+        if (g.pts) return <g key={i}><polyline className="cad-guide cad-guide-extension" points={g.pts.map((p) => { const q = toScreen(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ')} /><path className="cad-acquired" d={`M${a.x - 3},${a.y}H${a.x + 3}M${a.x},${a.y - 3}V${a.y + 3}`} /></g>;
+        if (g.kind === 'extension') return <g key={i}><line className="cad-guide cad-guide-extension" x1={a.x} y1={a.y} x2={b.x} y2={b.y} /><path className="cad-acquired" d={`M${a.x - 3},${a.y}H${a.x + 3}M${a.x},${a.y - 3}V${a.y + 3}`} /></g>;
         const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         const ex = { x: b.x + ((b.x - a.x) / len) * 40, y: b.y + ((b.y - a.y) / len) * 40 };
         return <g key={i}><line className="cad-guide" x1={a.x} y1={a.y} x2={ex.x} y2={ex.y} /><path className="cad-acquired" d={`M${a.x - 3},${a.y}H${a.x + 3}M${a.x},${a.y - 3}V${a.y + 3}`} /></g>;

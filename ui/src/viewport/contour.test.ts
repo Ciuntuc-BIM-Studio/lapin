@@ -56,7 +56,15 @@ describe('outlines with curved edges (forum topic 97, stage 2)', () => {
   it('straightens the edge that runs on over a corner taken out, and moves corners with their arcs', () => {
     const o = removeVertex({ pts, arcs: [-1, -1, 0, 0.5] }, 1)!;
     expect(o.arcs).toEqual([0, 0, 0.5]);
-    expect(moveVertex({ pts, arcs: [-1, 0, 0, 0] }, 1, { x: 5, y: 0 }).arcs).toEqual([-1, 0, 0, 0]);
+    // A corner moved: the curved edge keeps its other end and its middle (2, −1), as a three-point arc (issue #189, decision 1132):
+    // the circle through (0, 0), (5, 0) and (2, −1) has its centre at (2.5, 2.5), radius √12.5.
+    const moved = moveVertex({ pts, arcs: [-1, 0, 0, 0] }, 1, { x: 5, y: 0 }).arcs!;
+    expect(moved[0]).toBeCloseTo(-(Math.sqrt(12.5) - 2.5), 12);
+    expect(moved.slice(1)).toEqual([0, 0, 0]);
+    // Ctrl/⌘ (keepRadius): the edge stays on its circle (radius 2.5 round (2, 1.5)), its end going round it to the point's angle.
+    // At (4.5, 1.5), level with the centre, it has turned π − atan(1.5 / 2) from (0, 0): its rise R (1 − cos(θ/2)).
+    const sweep = Math.PI - Math.atan2(1.5, 2);
+    expect(moveVertex({ pts, arcs: [-1, 0, 0, 0] }, 1, { x: 4.5, y: 1.5 }, true).arcs![0]).toBeCloseTo(-2.5 * (1 - Math.cos(sweep / 2)), 9);
   });
   it('reads the arcs an element holds and draws them in steps', () => {
     expect(arcsOf(undefined, 4)).toBeUndefined();

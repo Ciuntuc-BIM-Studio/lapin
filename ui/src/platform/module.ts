@@ -260,8 +260,17 @@ export interface Grip {
   owner?: string;
   /** The view it is drawn in, when it belongs to one (a drafted shape's view); else every 2D view. */
   view?: string;
-  /** What dragging it to a point does, as one engine command; `alt`: Alt was held at the drop (a wall's end then joins nothing, decision 1076). */
-  step?: (to: Vec2, mods?: { alt?: boolean }) => GripStep | null;
+  /**
+   * What dragging it to a point does, as one engine command; `alt`: Alt was held at the drop (a wall's end then joins nothing,
+   * decision 1076); `ctrl`: Ctrl/⌘ was held (an arc's end keeps its radius, its middle its centre: issue #189, decision 1132).
+   */
+  step?: (to: Vec2, mods?: { alt?: boolean; ctrl?: boolean }) => GripStep | null;
+  /**
+   * An end of an arc (issue #189, decision 1132): its circle. A drag moves the end alone, the arc redrawn through its other end
+   * and its middle as they are (a three-point arc); Ctrl/⌘ held while dragging keeps the end on this circle (the radius kept,
+   * only the length changes), as the Extension snap on the arc's own circle does.
+   */
+  round?: { c: Vec2; r: number };
   /** A point of a drafted shape: its sketch, where a constrained sketch follows the drag (`studio.dragSketch`, previewed live). */
   sketch?: { viewId: string; shape: string; part: string };
   /**

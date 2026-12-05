@@ -73,6 +73,31 @@ public static class RoomBounds
         return [P(-sc.Right, f.YMin), P(length + ec.Right, f.YMin), P(length + ec.Left, f.YMax), P(-sc.Left, f.YMax)];
     }
 
+    /// <summary>The circles of the curved walls and curtain walls that may bound rooms (their axes; their faces are concentric).</summary>
+    public static List<ArcFit.Curve> Curves(IModelView m, IServices services)
+    {
+        var paths = services.Get<IPathElements>();
+        var o = new List<ArcFit.Curve>();
+        if (paths == null) return o;
+        foreach (var cls in Bounding)
+        {
+            if (!paths.IsPath(cls)) continue;
+            foreach (var e in m.OfClass(cls))
+            {
+                if (e.Attrs["start"] == null || e.Attrs["end"] == null) continue;
+                if (ArcFit.Curve.Of(PathCurve.Of(e)) is { } c) o.Add(c);
+            }
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// An outline taken from the free space (a region's outer loop, a room's) with the faces of the curved walls along it as true
+    /// arcs (GitHub issue #189, decision 1134): its corners and each edge's rise, null when no edge runs along a curved wall.
+    /// </summary>
+    public static (List<Vec2> Corners, double[]? Rises) WithArcs(IModelView m, IServices services, IReadOnlyList<Vec2> outline) =>
+        ArcFit.Fit(outline, Curves(m, services));
+
     /// <summary>The region round <paramref name="p"/> on the storey, or why there is none.</summary>
     public static (FreeRegion? Region, string? Problem) At(IModelView m, IServices services, string storeyId, Vec2 p)
     {

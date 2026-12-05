@@ -23,7 +23,7 @@ export interface Seg3 { a: Vec3; b: Vec3 }
 /** A ray: its origin and unit direction. */
 export interface Ray3 { origin: Vec3; dir: Vec3 }
 export type Axis3 = 'red' | 'green' | 'blue';
-export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'Intersection' | 'On edge' | 'On guide' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis';
+export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'Intersection' | 'Extension' | 'On edge' | 'On guide' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis';
 /** A held axis from the base (→ red, ← green, ↑ blue, or Shift on the one inferred). */
 export type Lock3 = { axis: Axis3 } | null;
 
@@ -45,6 +45,11 @@ export interface Snap3Input {
    * after the midpoints, as Intersection (forum topic 362, decision 1081).
    */
   crossings?: readonly Vec3[];
+  /**
+   * The Extension snap's acquired continuations (issue #189, decision 1133): an edge's end rested on, and the way on past it; the
+   * point on one nearest the cursor's ray is taken after the intersections, before the edges.
+   */
+  extensions?: readonly { from: Vec3; dir: Vec3 }[];
   /** Guide lines (the tape measure's): a point on one is taken as On guide, after the bodies' edges. */
   guides?: readonly Seg3[];
   /** Where the ray meets the body under the cursor; null over empty space. */
@@ -65,8 +70,8 @@ export interface Snapped3 {
   kind: Snap3Kind;
   /** The axis it lies on from the base. */
   color?: Axis3;
-  /** The guide drawn from the base along the axis. */
-  guide?: { from: Vec3; to: Vec3; color: Axis3 };
+  /** The guide drawn from the base along the axis (or, `extension`, from an acquired end along its continuation). */
+  guide?: { from: Vec3; to: Vec3; color: Axis3 | 'extension' };
   /** A point hovered with an axis held: what the point was brought from onto the axis. */
   from?: Vec3;
   /** The edge it lies on. */
@@ -137,6 +142,19 @@ export function snap3(o: Snap3Input): Snapped3 | null {
   if (m) return { point: m, kind: 'Midpoint' };
   const x = near(o.crossings ?? []);
   if (x) return { point: x, kind: 'Intersection' };
+  // On an acquired end's continuation, past the end (issue #189).
+  let ext: { p: Vec3; from: Vec3; d: number } | null = null;
+  for (const e of o.extensions ?? []) {
+    const t = lineNearRay(e.from, e.dir, o.ray);
+    if (t == null || t <= 1e-6) continue;
+    const p = add(e.from, e.dir, t);
+    if (depthOf(o.ray, p) <= 0) continue;
+    const sp = o.project(p);
+    if (!sp) continue;
+    const d = px(sp, o.cursor);
+    if (d <= tol && (!ext || d < ext.d)) ext = { p, from: e.from, d };
+  }
+  if (ext) return { point: ext.p, kind: 'Extension', guide: { from: ext.from, to: ext.p, color: 'extension' } };
 
   // On an edge: the edge's point nearest the ray, within the reach.
   let edge: { p: Vec3; s: Seg3; d: number } | null = null;
@@ -242,9 +260,48 @@ export function arrowLock3(key: string, current: Lock3): Lock3 | undefined {
 }
 
 /** The inferences a grip dragged in 3D takes (decision 399): the level under the cursor is not one (the grip's own plane is). */
-const GRIP_TAKES = new Set<Snap3Kind>(['Endpoint', 'Midpoint', 'Intersection', 'On edge', 'On guide', 'On red axis', 'On green axis', 'On face']);
+const GRIP_TAKES = new Set<Snap3Kind>(['Endpoint', 'Midpoint', 'Intersection', 'Extension', 'On edge', 'On guide', 'On red axis', 'On green axis', 'On face']);
 
 /** Where a grip goes from what the cursor infers: the point's place in plan, or null when it infers nothing a grip takes. */
 export function gripTarget(s: Snapped3 | null): Pt | null {
   return s && GRIP_TAKES.has(s.kind) ? { x: s.point.x, y: s.point.y } : null;
+}
+
+/**
+ * The ends the Extension snap has acquired in 3D (issue #189, decision 1133): an Endpoint rested on for a moment (350 ms, as in
+ * plan) gives the edges that end there, each continued past it; the newest four kept.
+ */
+export class ExtensionAcquirer {
+  private hover: { p: Vec3; since: number; ways: { from: Vec3; dir: Vec3 }[] } | null = null;
+  list: { from: Vec3; dir: Vec3 }[] = [];
+
+  /** What the cursor took now (`now` in ms): an endpoint held long enough is acquired once the cursor moves on, or rests on. */
+  take(s: Snapped3 | null, segs: readonly Seg3[], now: number): void {
+    const h = this.hover;
+    if (h && now - h.since >= 350) this.add(h.ways);
+    if (s?.kind !== 'Endpoint') { this.hover = null; return; }
+    if (h && Math.hypot(h.p.x - s.point.x, h.p.y - s.point.y, h.p.z - s.point.z) < 1e-9) { if (now - h.since >= 350) this.hover = { ...h, since: Infinity }; return; }
+    this.hover = { p: s.point, since: now, ways: waysOn(s.point, segs) };
+  }
+
+  private add(ways: { from: Vec3; dir: Vec3 }[]): void {
+    for (const w of ways) {
+      this.list = this.list.filter((x) => Math.hypot(x.from.x - w.from.x, x.from.y - w.from.y, x.from.z - w.from.z) > 1e-9 || Math.hypot(x.dir.x - w.dir.x, x.dir.y - w.dir.y, x.dir.z - w.dir.z) > 1e-9);
+      this.list.push(w);
+    }
+    this.list = this.list.slice(-4);
+  }
+}
+
+/** The edges ending at `p`, each as the way on past it (a unit vector away from its other end). */
+export function waysOn(p: Vec3, segs: readonly Seg3[]): { from: Vec3; dir: Vec3 }[] {
+  const out: { from: Vec3; dir: Vec3 }[] = [];
+  const same = (a: Vec3) => Math.hypot(a.x - p.x, a.y - p.y, a.z - p.z) < 1e-9;
+  for (const s of segs) {
+    const other = same(s.a) ? s.b : same(s.b) ? s.a : null;
+    if (!other) continue;
+    const d = sub(p, other), l = Math.hypot(d.x, d.y, d.z);
+    if (l > 1e-9) out.push({ from: p, dir: { x: d.x / l, y: d.y / l, z: d.z / l } });
+  }
+  return out;
 }

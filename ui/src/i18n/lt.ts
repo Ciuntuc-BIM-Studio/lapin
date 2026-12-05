@@ -41,6 +41,11 @@ export const LT: Record<string, string> = {
   "Net volume (ft³)": "Grynasis tūris (ft³)",
   "Gross volume (yd³)": "Bendrasis tūris (yd³)",
   "Net volume (yd³)": "Grynasis tūris (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "Vilkite: lankas per kitą galą ir vidurį · laikykite Ctrl/⌘ vilkdami, kad spindulys liktų",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "Vilkite: lankas per tašką, galai lieka · laikykite Ctrl/⌘ vilkdami, kad centras liktų (spindulys keičiasi)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "Vilkite: lankas per kitą galą ir vidurį (nuvilkite ant kito galo, kad gautumėte visą apskritimą) · laikykite Ctrl/⌘ vilkdami, kad spindulys liktų",
+  "Drag: the arc side through the point, its ends staying": "Vilkite: lankinė kraštinė per tašką, galai lieka",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "Projekto gerosios praktikos",
   "The filters above hide every element these practices read.": "Aukščiau esantys filtrai paslepia kiekvieną elementą, kurį skaito šios praktikos.",

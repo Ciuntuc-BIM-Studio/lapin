@@ -33,6 +33,11 @@ export const FR: Record<string, string> = {
   "Net volume (ft³)": "Volume net (ft³)",
   "Gross volume (yd³)": "Volume brut (yd³)",
   "Net volume (yd³)": "Volume net (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "Glisser : l'arc passe par son autre extrémité et son milieu · maintenir Ctrl/⌘ en glissant pour garder son rayon",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "Glisser : l'arc passe par le point, ses extrémités restent · maintenir Ctrl/⌘ en glissant pour garder son centre (le rayon change)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "Glisser : l'arc passe par son autre extrémité et son milieu (glisser sur l'autre extrémité pour un cercle complet) · maintenir Ctrl/⌘ en glissant pour garder son rayon",
+  "Drag: the arc side through the point, its ends staying": "Glisser : le côté en arc passe par le point, ses extrémités restent",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "Bonnes pratiques du projet",
   "The filters above hide every element these practices read.": "Les filtres ci-dessus masquent tous les éléments que lisent ces pratiques.",

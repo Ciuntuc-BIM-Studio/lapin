@@ -7,7 +7,7 @@
 
 import type { Grip, GripSide, GripStep, RefLine, Vec2 } from '../platform/module';
 import { anticlockwise, arcsOf, edgeArc, edgeMiddles, insertVertex, moveVertex, offsetEdge, outlinePoints, removeVertex, setArc, toPairs, type Outline } from './contour';
-import { arcFrame, arcLength, arcWithEndAngle, arcWithRadius, axisLine, isArc, middle, pointAt, riseThrough, tangentAt, type Arc } from './arc';
+import { arcFrame, arcLength, arcWithEndThrough, arcWithMiddleThrough, axisLine, isArc, middle, pointAt, riseThrough, tangentAt, type Arc } from './arc';
 export { pt } from '../platform/vec';
 
 
@@ -46,10 +46,12 @@ export function axisGrips(a: Vec2, b: Vec2, step: (start: Vec2, end: Vec2) => Gr
 export const axisRef = (a: Vec2, b: Vec2): RefLine => ({ points: [a, b], closed: false, kind: 'axis' });
 
 /**
- * A path's grips, straight or curved (forum topic 293):
+ * A path's grips, straight or curved (forum topic 293; issue #189, decision 1132):
  * - Straight: ends (with own-angle lock) and midpoint dragged to curve into a 3-point arc.
- * - Curved: centre (moves element by centre), ends (adjust arc angle maintaining centre & radius),
- *   and perimeter middle (adjusts radius maintaining centre, with numerical radius input).
+ * - Curved: centre (moves the element by its centre); ends moved as CAD's three-point arc moves them (the other end and the
+ *   middle stay, the arc drawn again through the three); Ctrl/⌘ while dragging an end keeps it on its circle (the radius kept,
+ *   the length changing), as the Extension snap on the arc's own circle does. The middle drawn through the point, both ends
+ *   staying; Ctrl/⌘ keeps the centre and changes the radius (the ends keeping their angles).
  */
 export function pathGrips(c: Arc, step: (start: Vec2, end: Vec2, rise: number) => GripStep): Grip[] {
   // The edge palette's (forum topic 375): bent through a point, or moved parallel to itself whole.
@@ -70,15 +72,25 @@ export function pathGrips(c: Arc, step: (start: Vec2, end: Vec2, rise: number) =
     ];
   }
   const f = arcFrame(c);
+  const round = { c: f.centre, r: f.r };
+  const end = (which: 'start' | 'end'): Grip => ({
+    key: which, kind: 'end', at: which === 'start' ? c.a : c.b, center: f.centre, round,
+    title: 'Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius',
+    step: (to, mods) => { const r = arcWithEndThrough(c, which, to, !!mods?.ctrl); return r ? step(r.a, r.b, r.rise) : null; },
+  });
+  const m = middle(c);
+  const radial = { x: (m.x - f.centre.x) / f.r, y: (m.y - f.centre.y) / f.r };
   return [
     { key: 'centre', kind: 'centre', at: f.centre, title: 'Arc centre: drag to move', step: (to) => { const d = { x: to.x - f.centre.x, y: to.y - f.centre.y }; return step({ x: c.a.x + d.x, y: c.a.y + d.y }, { x: c.b.x + d.x, y: c.b.y + d.y }, c.rise); } },
-    { key: 'start', kind: 'end', at: c.a, center: f.centre, title: 'Drag to adjust arc angle around centre', step: (to) => { const r = arcWithEndAngle(c, 'start', to); return step(r.arc.a, r.arc.b, r.arc.rise); } },
-    { key: 'end', kind: 'end', at: c.b, center: f.centre, title: 'Drag to adjust arc angle around centre', step: (to) => { const r = arcWithEndAngle(c, 'end', to); return step(r.arc.a, r.arc.b, r.arc.rise); } },
+    end('start'),
+    end('end'),
     {
-      key: 'arc', kind: 'radius', at: middle(c), center: f.centre,
-      title: 'Drag to adjust radius around centre (or type radius)',
-      step: (to) => {
-        const next = arcWithRadius(c, Math.hypot(to.x - f.centre.x, to.y - f.centre.y));
+      key: 'arc', kind: 'radius', at: m,
+      title: 'Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)',
+      // Ctrl/⌘ keeps it on the line out from the centre (the radius typed along it).
+      along: { from: f.centre, dir: radial },
+      step: (to, mods) => {
+        const next = arcWithMiddleThrough(c, to, !!mods?.ctrl);
         return next ? step(next.a, next.b, next.rise) : step(c.a, c.b, c.rise);
       },
       menu: [{ label: 'Make straight', run: () => step(c.a, c.b, 0) }],
@@ -163,9 +175,11 @@ export function outlineGrips<E>(o: Outline<E>, save: (next: Outline<E>) => GripS
   const grips: Grip[] = o.pts.map((p, i) => ({
     key: `${prefix}v${i}`, kind: 'vertex' as const, at: p,
     title: o.pts.length > 3 ? 'Drag to move the corner · Ctrl/⌘-click: remove this corner' : 'Drag to move the corner (an outline keeps three corners at least)',
-    step: (to: Vec2) => save(moveVertex(o, i, to)),
-    // Ctrl/⌘ held while dragging keeps it on the edge before it (decision 865).
-    ...keepLine(alongOf(o.pts[(i - 1 + n) % n], p)),
+    step: (to: Vec2, mods?: { ctrl?: boolean }) => save(moveVertex(o, i, to, !!mods?.ctrl)),
+    // Ctrl/⌘ held while dragging keeps it on the edge before it (decision 865), on its circle when that edge is an arc (issue #189).
+    ...(isArc(edgeArc(o, (i - 1 + n) % n))
+      ? { round: (() => { const f = arcFrame(edgeArc(o, (i - 1 + n) % n)); return { c: f.centre, r: f.r }; })() }
+      : keepLine(alongOf(o.pts[(i - 1 + n) % n], p))),
     remove: () => { const next = removeVertex(o, i); return next ? save(next) : null; },
     ...(curved ? { corner: { straight: straightAt(i) && straightAt((i - 1 + n) % n), fillet: (r: number) => curved.fillet(i, r), chamfer: (d: number) => curved.chamfer(i, d) } } : {}),
   }));

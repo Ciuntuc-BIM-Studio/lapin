@@ -13,8 +13,8 @@
 import type { Vec2 } from '../../platform/module';
 import { angleInArc, bounds, dist, ellipseWhole, intersectShapes, keyPoints, nearestOnShape, prims, type Shape } from './shapes';
 
-export type SnapMode = 'endpoint' | 'midpoint' | 'center' | 'quadrant' | 'intersection' | 'perpendicular' | 'nearest' | 'tangent' | 'wallAxis' | 'gridAxis' | 'division' | 'distance';
-export const ALL_MODES: ReadonlySet<SnapMode> = new Set<SnapMode>(['endpoint', 'midpoint', 'center', 'quadrant', 'intersection', 'perpendicular', 'nearest', 'tangent', 'wallAxis', 'gridAxis', 'division', 'distance']);
+export type SnapMode = 'endpoint' | 'midpoint' | 'center' | 'quadrant' | 'intersection' | 'perpendicular' | 'nearest' | 'tangent' | 'wallAxis' | 'gridAxis' | 'division' | 'distance' | 'extension';
+export const ALL_MODES: ReadonlySet<SnapMode> = new Set<SnapMode>(['endpoint', 'midpoint', 'center', 'quadrant', 'intersection', 'perpendicular', 'nearest', 'tangent', 'wallAxis', 'gridAxis', 'division', 'distance', 'extension']);
 
 /**
  * A broad phase: each shape's box in the cells of a grid. The cell is twice the shapes' average size, and never finer than
@@ -291,7 +291,7 @@ export type SnapOverride = SnapMode | 'none';
 
 /** AutoCAD's short codes, typed at the command line while a point is asked. */
 export const SNAP_CODES: Readonly<Record<string, SnapOverride>> = {
-  END: 'endpoint', MID: 'midpoint', INT: 'intersection', CEN: 'center', QUA: 'quadrant', PER: 'perpendicular', TAN: 'tangent', NEA: 'nearest', AXI: 'wallAxis', GRID: 'gridAxis', DIV: 'division', DIS: 'distance', NON: 'none',
+  END: 'endpoint', MID: 'midpoint', INT: 'intersection', CEN: 'center', QUA: 'quadrant', PER: 'perpendicular', TAN: 'tangent', NEA: 'nearest', AXI: 'wallAxis', GRID: 'gridAxis', DIV: 'division', DIS: 'distance', EXT: 'extension', NON: 'none',
 };
 
 /** The snaps the next point may use: the override alone, else the running ones. */

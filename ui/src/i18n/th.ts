@@ -31,6 +31,11 @@ export const TH: Record<string, string> = {
   "Net volume (ft³)": "ปริมาตรสุทธิ (ft³)",
   "Gross volume (yd³)": "ปริมาตรรวม (yd³)",
   "Net volume (yd³)": "ปริมาตรสุทธิ (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "ลาก: ส่วนโค้งผ่านปลายอีกด้านและจุดกึ่งกลาง · กด Ctrl/⌘ ค้างขณะลากเพื่อคงรัศมี",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "ลาก: ส่วนโค้งผ่านจุดนั้น ปลายทั้งสองอยู่ที่เดิม · กด Ctrl/⌘ ค้างขณะลากเพื่อคงจุดศูนย์กลาง (รัศมีเปลี่ยน)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "ลาก: ส่วนโค้งผ่านปลายอีกด้านและจุดกึ่งกลาง (ลากไปทับปลายอีกด้านเพื่อเป็นวงกลมเต็ม) · กด Ctrl/⌘ ค้างขณะลากเพื่อคงรัศมี",
+  "Drag: the arc side through the point, its ends staying": "ลาก: ด้านโค้งผ่านจุดนั้น ปลายทั้งสองอยู่ที่เดิม",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "แนวปฏิบัติที่ดีของโครงการ",
   "The filters above hide every element these practices read.": "ตัวกรองด้านบนซ่อนทุกองค์อาคารที่แนวปฏิบัติเหล่านี้อ่าน.",

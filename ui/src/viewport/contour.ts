@@ -8,7 +8,7 @@
 
 import type { Vec2 } from '../platform/module';
 import { cross2 } from '../platform/vec';
-import { arcLength, axisLine, isArc, pointAt, project, riseThrough, type Arc } from './arc';
+import { arcLength, arcWithEndThrough, axisLine, isArc, pointAt, project, riseThrough, type Arc } from './arc';
 
 /**
  * `arcs` (forum topic 97): edge i's rise off its chord at its middle, to the left of the way it runs when positive (as a
@@ -50,8 +50,20 @@ export function anticlockwise(pts: Vec2[]): boolean {
 
 const sub = (a: Vec2, b: Vec2) => ({ x: a.x - b.x, y: a.y - b.y });
 
-export function moveVertex<E>(o: Outline<E>, i: number, to: Vec2): Outline<E> {
-  return { ...o, pts: o.pts.map((p, k) => (k === i ? to : p)) };
+export function moveVertex<E>(o: Outline<E>, i: number, to: Vec2, keepRadius = false): Outline<E> {
+  const pts = o.pts.map((p, k) => (k === i ? to : p));
+  if (!o.arcs?.some((r) => Math.abs(r) > 1e-6)) return { ...o, pts };
+  // A curved edge either side moves as CAD's three-point arc (issue #189, decision 1132): its other end and its middle stay,
+  // the arc drawn again through the three; Ctrl/⌘ (`keepRadius`) or a point on its own circle keeps the edge before's radius.
+  const n = o.pts.length, before = (i - 1 + n) % n;
+  const arcs = o.pts.map((_, k) => o.arcs?.[k] ?? 0);
+  for (const e of [before, i]) {
+    const c = edgeArc(o, e);
+    if (!isArc(c)) continue;
+    const next = arcWithEndThrough(c, e === i ? 'start' : 'end', to, keepRadius && e === before);
+    arcs[e] = next ? next.rise : arcs[e];
+  }
+  return { ...o, pts, arcs };
 }
 
 /** A new vertex on edge i (from point i to i + 1), at `at` (its middle when not given). */

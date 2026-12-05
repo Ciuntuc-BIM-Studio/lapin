@@ -7,7 +7,7 @@
 
 import type { Grip, GripSide, GripStep, OutlineOffsetGrip, Vec2 } from '../../platform/module';
 import { xy } from '../../platform/vec';
-import { bulgeOf, sideCount, sideMiddle, type Shape } from '../../viewport/cad/shapes';
+import { bulgeArc, bulgeOf, bulgeThrough, normAngle, sideCount, sideMiddle, type Shape } from '../../viewport/cad/shapes';
 import { arcLength, pointAt, project, tangentAt, type Arc } from '../../viewport/arc';
 import { nearestOnSegment } from '../../viewport/gripKit';
 
@@ -116,4 +116,51 @@ export function sidesOf(s: Poly, save: (next: Shape) => GripStep): { sides: Grip
     };
   };
   return { sides, offsetAll };
+}
+
+/** The arc side a vertex's Ctrl/⌘ drag keeps on its circle: the side before it when that is an arc, else the side after; none when neither is. */
+function roundSide(s: Poly, i: number): number | null {
+  const n = s.pts.length, sides = sideCount(s);
+  const before = s.closed || i > 0 ? (i - 1 + n) % n : -1;
+  if (before >= 0 && before < sides && Math.abs(bulgeOf(s, before)) > 1e-12) return before;
+  if (i < sides && Math.abs(bulgeOf(s, i)) > 1e-12) return i;
+  return null;
+}
+
+/** A vertex's grip's circle (issue #189, decision 1132): Ctrl/⌘ keeps the vertex on the arc side's circle (`roundSide`). */
+export function roundAt(s: Poly, i: number): { round: { c: Vec2; r: number } } | null {
+  const k = roundSide(s, i);
+  if (k == null) return null;
+  const arc = bulgeArc(s.pts[k], s.pts[(k + 1) % s.pts.length], bulgeOf(s, k));
+  return { round: { c: arc.c, r: arc.r } };
+}
+
+/**
+ * A vertex of a polyline moved as CAD moves a three-point arc's end (GitHub issue #189, decision 1132): an arc side either side
+ * keeps its other end and its middle, drawn again through the three (its radius and length change; straight when they fall on a
+ * line). With `keepRadius` (Ctrl/⌘ held) the arc side `roundSide` names stays on its circle, as does any arc side whose circle
+ * the point lies on (the Extension snap): only how far it turns changes, its other end staying.
+ */
+export function movePolylineVertex(s: Poly, i: number, p: Vec2, keepRadius = false): Shape {
+  const n = s.pts.length, sides = sideCount(s);
+  const pts = s.pts.map((x, j) => (j === i ? p : x));
+  if (!s.bulges?.some((b) => Math.abs(b) > 1e-12)) return { ...s, pts };
+  const bulges = s.pts.map((_, k) => bulgeOf(s, k));
+  const kept = keepRadius ? roundSide(s, i) : null;
+  for (const k of [(i - 1 + n) % n, i]) {
+    if (k >= sides || (k === (i - 1 + n) % n && !s.closed && i === 0) || Math.abs(bulges[k]) <= 1e-12) continue;
+    const a = s.pts[k], b = s.pts[(k + 1) % n], moved = k === i ? 'start' : 'end';
+    const arc = bulgeArc(a, b, bulges[k]);
+    const onCircle = Math.abs(Math.hypot(p.x - arc.c.x, p.y - arc.c.y) - arc.r) <= 1e-6 * Math.max(1, arc.r);
+    if (k === kept || onCircle) {
+      // Round the same centre, the way it turned: the angle from its fixed end to the point.
+      const sense = arc.sweep >= 0 ? 1 : -1, ang = Math.atan2(p.y - arc.c.y, p.x - arc.c.x);
+      const sweep = moved === 'end' ? sense * normAngle(sense * (ang - arc.from)) : sense * normAngle(sense * (arc.from + arc.sweep - ang));
+      if (Math.abs(sweep) > 1e-9) bulges[k] = Math.tan(sweep / 4);
+      continue;
+    }
+    const m = sideMiddle(a, b, bulges[k]);
+    bulges[k] = (moved === 'end' ? bulgeThrough(a, m, p) : bulgeThrough(p, m, b)) ?? 0;
+  }
+  return { ...s, pts, bulges };
 }

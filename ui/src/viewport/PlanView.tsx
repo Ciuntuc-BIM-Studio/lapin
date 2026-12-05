@@ -69,7 +69,7 @@ import { Crosshair } from './Crosshair';
 import { placeAlong } from '../platform/anchor';
 import { setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
-import { snapShapes, useCadCanvas, type Aimed } from './cad/aim';
+import { snapShapes, useCadCanvas, type Aimed, type OwnGuide } from './cad/aim';
 import { WALL_CLASSES, elementCenters, elementCurves, gridAxisShapes, wallAxes, wallAxisPoints } from './cad/elementSnaps';
 import { cornerSnapLines } from './wallCorners';
 import { clearShown, hiddenInDrawing, publishShown, shownItems, shownWholeOf } from './cad/shown';
@@ -469,7 +469,7 @@ export function PlanView() {
   const refArming = useRefDirection((st) => st.arming);
   const cadCommand = useCad((st) => st.command);
   const refServed = takesRefDirection(tool?.gesture?.kind) || (!!cadCommand && REF_COMMANDS.includes(cadCommand));
-  const snapAt = useCallback((clientX: number, clientY: number, from?: Vec2, along?: { from: Vec2; dir: Vec2; locked: boolean }): Aimed => {
+  const snapAt = useCallback((clientX: number, clientY: number, from?: Vec2, along?: OwnGuide): Aimed => {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
     const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;

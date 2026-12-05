@@ -19,7 +19,8 @@ import { stackedAt, stackSpacingMm } from './dimStack';
 import { DimensionOptions, isSamePoint, pickDirection, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
 import { DIM_KINDS, SmartDimensionOptions, setDimensionExtras, startDimension, useSmartDim, type DimKind } from './smartDimension';
 import { DraftSection } from './DraftSection';
-import { arcThrough, bulgeOf, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
+import { arcThrough, bulgeOf, bulgeThrough, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
+import { movePolylineVertex, roundAt } from './polylineGrips';
 import { sketchPartOf } from '../../viewport/cad/constraints';
 import { viewHasConstraints } from '../../viewport/cad/sketchStore';
 import { frontView } from '../../viewport/frontView';
@@ -736,8 +737,8 @@ function bentGrips(s: Extract<Shape, { type: 'polyline' }>, save: (next: Shape) 
   const bulges = s.pts.map((_, i) => bulgeOf(s, i));
   const out: Grip[] = s.pts.map((q, i) => ({
     key: `p${i}`, kind: 'vertex' as const, at: q,
-    step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
-    ...(s.closed ? {} : keepLine(alongOfChain(s.pts, i))),
+    step: (p: Vec2, mods?: { ctrl?: boolean }) => save(movePolylineVertex(s, i, p, !!mods?.ctrl)),
+    ...(roundAt(s, i) ?? (s.closed ? {} : keepLine(alongOfChain(s.pts, i)))),
     remove: () => {
       if (n <= 2) return null;
       const next = bulges.slice();
@@ -752,14 +753,13 @@ function bentGrips(s: Extract<Shape, { type: 'polyline' }>, save: (next: Shape) 
     const bent = Math.abs(bulge) > 1e-12;
     out.push({
       key: `e${i}`, kind: 'edgeMid', at: m,
-      ...(bent ? { title: 'Drag to bend the arc side' } : {}),
+      ...(bent ? { title: 'Drag: the arc side through the point, its ends staying' } : {}),
       step: (p: Vec2) => {
         if (bent) {
-          // The arc through the side's ends and the point dragged to: its bulge, twice its rise over its chord, rising to the right.
-          const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-          const rise = -((p.x - mid.x) * left.x + (p.y - mid.y) * left.y);
+          // The arc through the side's ends and the point dragged to (issue #189, decision 1132: CAD's three-point arc); straight
+          // when the three fall on a line.
           const next = bulges.slice();
-          next[i] = Math.abs(rise) < 1e-9 ? 0 : (2 * rise) / len;
+          next[i] = bulgeThrough(a, p, b) ?? 0;
           return save({ ...s, bulges: next });
         }
         // The straight side moved parallel to itself.
@@ -883,25 +883,36 @@ function draftGrips(node: NodeDto): Grip[] {
         const sweep = (((s.end - s.start) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const mid = s.start + sweep / 2;
         const angle = (p: Vec2) => Math.atan2(p.y - s.c.y, p.x - s.c.x);
-        const startPt = on(s.r, s.start), endPt = on(s.r, s.end);
+        const startPt = on(s.r, s.start), endPt = on(s.r, s.end), midPt = on(s.r, mid);
         // Closing into a circle when an end is dragged onto the other: within 5 cm (3.5 % of the radius on a large arc), never more
         // than a third of how far apart the ends are now, so a small arc's short drags stay arcs.
         const closeTol = Math.min(Math.max(0.05, s.r * 0.035), Math.hypot(endPt.x - startPt.x, endPt.y - startPt.y) / 3);
+        const round = { c: s.c, r: s.r };
+        // On its own circle (Ctrl/⌘ held, or the Extension snap on its circle): the radius kept, only the angle at that end changes.
+        const onCircle = (p: Vec2) => Math.abs(Math.hypot(p.x - s.c.x, p.y - s.c.y) - s.r) <= 1e-6 * Math.max(1, s.r);
+        // The arc through three points, a line when they fall on one (issue #189, decision 1132: CAD's three-point arc).
+        const through = (a: Vec2, m: Vec2, b: Vec2): GripStep => save(arcThrough(a, m, b) ?? { type: 'line', a, b });
+        const endGrip = (key: 's' | 'e', at: Vec2, other: Vec2): Grip => ({
+          key, kind: 'end', at, center: s.c, round,
+          title: 'Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius',
+          step: (p: Vec2, mods?: { ctrl?: boolean }) => {
+            if (Math.hypot(p.x - other.x, p.y - other.y) <= closeTol) return save({ type: 'circle', c: s.c, r: s.r });
+            if (mods?.ctrl || onCircle(p)) return save(key === 's' ? { ...s, start: angle(p) } : { ...s, end: angle(p) });
+            return key === 's' ? through(p, midPt, endPt) : through(startPt, midPt, p);
+          },
+        });
+        const radial = { x: Math.cos(mid), y: Math.sin(mid) };
         return [
           { key: 'c', kind: 'centre', at: s.c, title: 'Arc centre: drag to move', step: (p: Vec2) => save({ ...s, c: p }) },
+          endGrip('s', startPt, endPt),
+          endGrip('e', endPt, startPt),
           {
-            key: 's', kind: 'end', at: startPt, center: s.c, title: 'Drag to adjust arc angle (drag to other end for full circle)',
-            step: (p: Vec2) => Math.hypot(p.x - endPt.x, p.y - endPt.y) <= closeTol
-              ? save({ type: 'circle', c: s.c, r: s.r })
-              : save({ ...s, start: angle(p) }),
+            key: 'm', kind: 'radius', at: midPt, along: { from: s.c, dir: radial },
+            title: 'Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)',
+            step: (p: Vec2, mods?: { ctrl?: boolean }) => (mods?.ctrl
+              ? save({ ...s, r: Math.max(1e-3, Math.hypot(p.x - s.c.x, p.y - s.c.y)) })
+              : through(startPt, p, endPt)),
           },
-          {
-            key: 'e', kind: 'end', at: endPt, center: s.c, title: 'Drag to adjust arc angle (drag to other end for full circle)',
-            step: (p: Vec2) => Math.hypot(p.x - startPt.x, p.y - startPt.y) <= closeTol
-              ? save({ type: 'circle', c: s.c, r: s.r })
-              : save({ ...s, end: angle(p) }),
-          },
-          { key: 'm', kind: 'radius', at: on(s.r, mid), center: s.c, title: 'Drag to adjust radius (or type radius)', step: (p: Vec2) => save({ ...s, r: Math.max(1e-3, Math.hypot(p.x - s.c.x, p.y - s.c.y)) }) },
         ];
       }
       case 'ellipse': {

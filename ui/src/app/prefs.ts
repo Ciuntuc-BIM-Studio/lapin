@@ -135,7 +135,8 @@ export interface Prefs {
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
 export type FlowExtra = (typeof FLOW_EXTRAS)[number];
 
-export const SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'tangent', 'nearest', 'wallAxis', 'gridAxis', 'division', 'distance'];
+/** Extension (issue #189, decision 1133): on by default, as AutoCAD's; it offers nothing until an end is acquired by resting on it. */
+export const SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'tangent', 'nearest', 'extension', 'wallAxis', 'gridAxis', 'division', 'distance'];
 /** The object snaps before forum topic 151 added Tangent and Wall axis: what settings kept with no list of known snaps knew. */
 const FIRST_SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'nearest'];
 /** The object snaps on by default (all of them but the Division and Distance, which add points along every edge: none takes a point ahead of the drawn lines' ends and crossings). */

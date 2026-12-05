@@ -8,7 +8,8 @@
 
 import type { Vec2 } from '../../platform/module';
 
-export interface Guide { from: Vec2; to: Vec2; kind: 'h' | 'v' | 'polar' | 'parallel' | 'tangent' | 'own' }
+/** `pts`: a guide that is not straight, its points from `from` to `to` (an arc's Extension, issue #189). */
+export interface Guide { from: Vec2; to: Vec2; kind: 'h' | 'v' | 'polar' | 'parallel' | 'tangent' | 'own' | 'extension'; pts?: Vec2[] }
 export interface Tracked { point: Vec2; guides: Guide[] }
 
 /**

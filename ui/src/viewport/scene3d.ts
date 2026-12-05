@@ -11,8 +11,9 @@ import * as THREE from 'three';
 import type { Vec3 } from './camera';
 import { useClip3d } from './section3d';
 import { edgesOf, guideSegment, guidesOf } from './sketch/edges';
-import { crossings3, segsNearCursor, snap3, SNAP_REACH_PX, type Axis3, type Lock3, type Pt, type Ray3, type Seg3, type Snapped3 } from './snap3d';
+import { crossings3, ExtensionAcquirer, segsNearCursor, snap3, SNAP_REACH_PX, type Axis3, type Lock3, type Pt, type Ray3, type Seg3, type Snapped3 } from './snap3d';
 import { useSession } from '../engine/session';
+import { usePrefs } from '../app/prefs';
 import type { PointCloudLayer } from './pointClouds3d';
 
 export interface ViewRefs {
@@ -193,6 +194,9 @@ export function guideLines3d(): Seg3[] {
   return guidesOf(useSession.getState().nodes).map(guideSegment).filter((s): s is [Vec3, Vec3] => !!s).map(([a, b]) => ({ a, b }));
 }
 
+/** The ends the Extension snap acquired in 3D (issue #189, decision 1133), shared by the 3D tools. */
+const extensions3 = new ExtensionAcquirer();
+
 /** The cursor in the 3D view, snapped (snap3d.ts): the edges near it, the body under it, the active level, the clouds' points. */
 export function snapAt(v: ViewRefs, clientX: number, clientY: number, o: { level: number; base?: Vec3 | null; lock?: Lock3; skip?: ReadonlySet<string>; points?: Vec3[]; axes?: readonly Axis3[] }): Snapped3 | null {
   const r = v.canvas.current?.getBoundingClientRect();
@@ -207,9 +211,13 @@ export function snapAt(v: ViewRefs, clientX: number, clientY: number, o: { level
   // Where the grid's axes and the guide lines cross each other, or the bodies' edges near the cursor.
   const refs = [...grid, ...guides];
   const crossings = refs.length ? crossings3(refs, segsNearCursor(bodies, project, cursor, SNAP_REACH_PX * 2)) : [];
-  return snap3({
-    cursor, ray, project, segs: [...bodies, ...grid], points: [...(o.points ?? []), ...cloudPointsNear(v, ray)],
-    crossings, guides,
+  const segs = [...bodies, ...grid];
+  const extension = usePrefs.getState().snapModes.includes('extension');
+  const snapped = snap3({
+    cursor, ray, project, segs, points: [...(o.points ?? []), ...cloudPointsNear(v, ray)],
+    crossings, guides, ...(extension ? { extensions: extensions3.list } : {}),
     face: hit?.point ?? null, level: onLevel(ray, o.level), base: o.base ?? null, lock: o.lock ?? null, axes: o.axes,
   });
+  if (extension) extensions3.take(snapped, segs, performance.now());
+  return snapped;
 }

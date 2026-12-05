@@ -9,6 +9,8 @@
 
 import { create } from 'zustand';
 import type { Vec2 } from '../platform/module';
+import type { NodeDto } from '../engine/protocol';
+import { pt } from '../platform/vec';
 import { tangentAt, arcLength, type Arc } from './arc';
 import { useSession, query, engine } from '../engine/session';
 import { arcsOf, fromPairs, outlinePoints } from './contour';
@@ -235,13 +237,16 @@ export async function pickOutline(source: OutlineShape, p: Vec2, storeyId: strin
       return e instanceof Error ? e.message : 'The walls do not close round the building.';
     }
   }
-  if (source === 'inside') {
-    const r = await query<{ points?: unknown }>('architecture.outlineInside', { ...(storeyId ? { storeyId } : {}), x: p.x, y: p.y });
+  // A curved wall's face comes back as a true arc, not its chords (issue #189, decision 1134).
+  const inside = async (at: Vec2): Promise<PickedOutline | null> => {
+    const r = await query<{ points?: unknown; arcs?: unknown }>('architecture.outlineInside', { ...(storeyId ? { storeyId } : {}), x: at.x, y: at.y });
     const pts = fromPairs(r?.points);
-    return pts.length >= 3 ? { pts } : 'No walls close round that point.';
-  }
+    return pts.length >= 3 ? { pts, ...(Array.isArray(r?.arcs) ? { arcs: arcsOf(r.arcs, pts.length) } : {}) } : null;
+  };
+  if (source === 'inside') return (await inside(p)) ?? 'No walls close round that point.';
   const { nodes, render } = useSession.getState();
-  const found: PickedOutline[] = [];
+  // A room the walls bound keeps its node, to be taken again from the walls (issue #189).
+  const found: (PickedOutline & { room?: NodeDto })[] = [];
   for (const n of nodes.values()) {
     if (source === 'drawn') {
       if (n.props.predefinedType !== 'DRAFT' || (viewId && n.props.viewId !== viewId)) continue;
@@ -256,10 +261,16 @@ export async function pickOutline(source: OutlineShape, p: Vec2, storeyId: strin
       }
       const item = render.get(n.id)?.plan.find((x) => x.kind === 'room');
       const pts = item ? Array.from({ length: Math.floor(item.points.length / 2) }, (_, i) => ({ x: item.points[2 * i], y: item.points[2 * i + 1] })) : corners;
-      if (pts.length >= 3) found.push({ pts });
+      if (pts.length >= 3) found.push({ pts, room: n });
     }
   }
   const hit = found.filter((o) => inLoop(loopOf(o), p)).sort((a, b) => area(loopOf(a)) - area(loopOf(b)))[0];
-  if (hit) return hit;
+  // A room the walls bound, taken again from them where it was placed: its curved walls' faces as arcs (issue #189).
+  if (hit && source === 'room' && hit.room) {
+    const seed = pt(hit.room.props.seed);
+    const exact = seed ? await inside(seed).catch(() => null) : null;
+    if (exact && inLoop(loopOf(exact), p)) return exact;
+  }
+  if (hit) return hit.room ? { pts: hit.pts } : hit;
   return source === 'drawn' ? 'Click inside a closed drafted shape (a closed polyline, a rectangle or a circle).' : 'Click inside a room.';
 }

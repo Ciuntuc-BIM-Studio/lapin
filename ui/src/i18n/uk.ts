@@ -33,6 +33,11 @@ export const UK: Record<string, string> = {
   "Net volume (ft³)": "Об'єм нетто (ft³)",
   "Gross volume (yd³)": "Об'єм брутто (yd³)",
   "Net volume (yd³)": "Об'єм нетто (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "Перетягніть: дуга через інший кінець і середину · утримуйте Ctrl/⌘ під час перетягування, щоб зберегти радіус",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "Перетягніть: дуга через точку, кінці лишаються · утримуйте Ctrl/⌘ під час перетягування, щоб зберегти центр (радіус змінюється)",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "Перетягніть: дуга через інший кінець і середину (перетягніть на інший кінець для повного кола) · утримуйте Ctrl/⌘ під час перетягування, щоб зберегти радіус",
+  "Drag: the arc side through the point, its ends staying": "Перетягніть: дугова сторона через точку, кінці лишаються",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "Практики проєкту",
   "The filters above hide every element these practices read.": "Фільтри вище приховують усі елементи, які читають ці практики.",

@@ -306,3 +306,40 @@ export function tanTanThrough(sol: { c: Vec2; r: number; t1: Vec2; t2: Vec2 }, p
   }
   return { x: sol.c.x + (dir.x / ml) * sol.r, y: sol.c.y + (dir.y / ml) * sol.r };
 }
+
+/** Whether `p` lies on the arc's circle (within a micrometre per metre of radius): an end put there keeps the radius. */
+export function onCircleOf(c: Arc, p: Vec2): boolean {
+  if (!isArc(c)) return false;
+  const f = arcFrame(c);
+  return Math.abs(len(sub(p, f.centre)) - f.r) <= 1e-6 * Math.max(1, f.r);
+}
+
+/**
+ * An arc's end moved as CAD's three-point arc moves it (GitHub issue #189, decision 1132): the end goes to `to`, the other end
+ * and the arc's middle stay where they are, and the arc is drawn again through the three (radius and length change; straight
+ * when they fall on a line). With `keepRadius` (Ctrl/⌘ held, or `to` on the arc's own circle: the Extension snap), the end
+ * slides round the same circle instead (`arcWithEndAngle`); null when that closes the arc on itself.
+ */
+export function arcWithEndThrough(c: Arc, which: 'start' | 'end', to: Vec2, keepRadius = false): Arc | null {
+  if (!isArc(c)) return which === 'start' ? { a: to, b: c.b, rise: 0 } : { a: c.a, b: to, rise: 0 };
+  if (keepRadius || onCircleOf(c, to)) {
+    const r = arcWithEndAngle(c, which, to);
+    return r.fullCircle ? null : r.arc;
+  }
+  const m = middle(c);
+  const a = which === 'start' ? to : c.a, b = which === 'end' ? to : c.b;
+  if (len(sub(b, a)) < 1e-9) return null;
+  return { a, b, rise: riseThrough(a, b, m) };
+}
+
+/**
+ * An arc's middle moved (issue #189, decision 1132): its ends stay and it is drawn again through the point (`riseThrough`); with
+ * `keepCentre` (Ctrl/⌘ held) its radius goes to the point's distance from the centre, the ends keeping their angles round it.
+ */
+export function arcWithMiddleThrough(c: Arc, to: Vec2, keepCentre = false): Arc | null {
+  if (keepCentre && isArc(c)) {
+    const f = arcFrame(c);
+    return arcWithRadius(c, len(sub(to, f.centre)));
+  }
+  return { a: c.a, b: c.b, rise: riseThrough(c.a, c.b, to) };
+}

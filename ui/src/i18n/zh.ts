@@ -33,6 +33,11 @@ export const ZH: Record<string, string> = {
   "Net volume (ft³)": "净体积 (ft³)",
   "Gross volume (yd³)": "毛体积 (yd³)",
   "Net volume (yd³)": "净体积 (yd³)",
+  // Arc grips and the Extension snap (GitHub issue #189, decisions 1132 and 1133).
+  "Drag: the arc through its other end and its middle · hold Ctrl/⌘ while dragging to keep its radius": "拖动：圆弧经过其另一端和中点 · 拖动时按住 Ctrl/⌘ 保持半径",
+  "Drag: the arc through the point, its ends staying · hold Ctrl/⌘ while dragging to keep its centre (the radius changes)": "拖动：圆弧经过该点，两端不动 · 拖动时按住 Ctrl/⌘ 保持圆心（半径改变）",
+  "Drag: the arc through its other end and its middle (drag onto the other end for a full circle) · hold Ctrl/⌘ while dragging to keep its radius": "拖动：圆弧经过其另一端和中点（拖到另一端成为整圆） · 拖动时按住 Ctrl/⌘ 保持半径",
+  "Drag: the arc side through the point, its ends staying": "拖动：弧边经过该点，两端不动",
   // Project best practices and a project's own NDP profiles (PR #186, decision 1129).
   "Project best practices": "项目最佳实践",
   "The filters above hide every element these practices read.": "上方的筛选隐藏了这些实践读取的所有构件。",

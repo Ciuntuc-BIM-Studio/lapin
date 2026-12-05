@@ -51,7 +51,7 @@ The **Floor** tool's bar, in the command line, draws the outline as a **Polygon*
 
 ![The Floor tool drawing a circle beside a floor](shots/floor-shapes.webp)
 
-The same bar serves every outline tool (floor, floor opening, ceiling, hole, room and balcony by outline, platform, parcel), and three of its choices take the whole outline with one click: **Inside walls** (the walls that close round the point), **From drawn shape** (the smallest closed drafted shape round the point: a closed polyline, a rectangle or a circle, a circle staying round) and **From room** (the room round the point, with its curved edges).
+The same bar serves every outline tool (floor, floor opening, ceiling, hole, room and balcony by outline, platform, parcel), and three of its choices take the whole outline with one click: **Inside walls** (the walls that close round the point), **From drawn shape** (the smallest closed drafted shape round the point: a closed polyline, a rectangle or a circle, a circle staying round) and **From room** (the room round the point, with its curved edges). Along a curved wall or curtain wall, **Inside walls** and **From room** give its face as one true arc edge, not as many short straight pieces: the floor's outline has an arc grip there, its area is the exact one, and a ceiling made by a click in a room keeps the arc too.
 
 ![The outline tools' bar, From drawn shape chosen](shots/outline-sources.webp)
 
