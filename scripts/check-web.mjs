@@ -10,8 +10,8 @@
 // (docs/point-clouds.md, decision 395). The lazy parts (docs/plan-browser-engine.md, Lazy parts): none is fetched
 // to open a project (LAPIN_WEB_PROJECT, else the user's testLapin.lapin when it is there) or to draw in one, the
 // 3D exchange is fetched by Export 3D, a BIM Open Schema file exported comes into a new project, and a part or a
-// dialog that cannot be fetched says so, then comes when it can; a sign-in to a server fetches its client (Lapin.Package.Http,
-// System.Net.Http) only then.
+// dialog that cannot be fetched says so, then comes when it can; a sign-in to a server fetches
+// System.Net.Http only then.
 //
 //   node scripts/check-web.mjs [id]       (default: lapin)
 // CHROME: the browser to drive (default: Chrome where it is usually installed).
@@ -381,7 +381,7 @@ try {
     }
     rmSync(dir, { recursive: true, force: true });
   }
-  // 5. The CDE remote, its client and HTTP lazy parts (Lapin.Package.Http, System.Net.Http): fetched when a server is first reached,
+  // 5. The CDE remote's HTTP lazy part (System.Net.Http; its client Lapin.Package.Http is loaded at start): fetched when a server is first reached,
   // never at the start (checked above). The ordinary build has no Collaborate… (the CDE's copy has), so a sign-in is sent to the
   // engine in its worker as the interface sends it, against this static server, which has no Foundation API: refused, after the parts came.
   if (started && !failed) {
@@ -405,7 +405,7 @@ try {
       else {
         let p = [];
         for (let k = 0; k < 60 && !p.includes('System.Net.Http'); k++) { await sleep(250); p = await parts(); }
-        if (!p.includes('Lapin.Package.Http') || !p.includes('System.Net.Http')) fail(`a sign-in to a server did not fetch its client (Lapin.Package.Http, System.Net.Http): are they still lazy parts? Fetched: ${p.join(', ') || 'none'}.`);
+        if (!p.includes('System.Net.Http')) fail(`a sign-in to a server did not fetch System.Net.Http: is it still a lazy part? Fetched: ${p.join(', ') || 'none'}.`);
         else console.log(`▸ a sign-in to a CDE server fetched its client when first used (parts: ${p.join(', ')})`);
       }
     }
