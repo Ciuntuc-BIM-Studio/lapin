@@ -93,7 +93,7 @@ export function leaveCage(): void { useSubD.setState({ ...idle }); }
 
 /**
  * Done: a coordinate or thickness being typed in the bar is taken first (its field commits as it loses the focus), then the mode is
- * left. Called on the button's press, not its click (filming, decision 1148): the engine's reply to a formula typed a moment before
+ * left. Called on the button's press, not its click (filming, decision 1154): the engine's reply to a formula typed a moment before
  * redraws the bar (the coordinate now said held by a formula), which moved Done from under the pointer between press and release,
  * so the first click was lost.
  */

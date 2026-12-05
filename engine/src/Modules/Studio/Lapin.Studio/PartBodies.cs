@@ -38,7 +38,7 @@ public static class PartBodies
         public string Name { get; } = name;
         public string? Material { get; } = material;
         Solid _solid = solid;
-        /// <summary>The body; a free form's made into another (cut, joined, a step) stays smooth for the views (decision 1148).</summary>
+        /// <summary>The body; a free form's made into another (cut, joined, a step) stays smooth for the views (decision 1154).</summary>
         public Solid Solid { get => _solid; set => _solid = SmoothBodies.Carry(value, _solid); }
         public Func<JsonObject, (Solid? Inner, string? Problem)>? Inner { get; } = inner;
     }

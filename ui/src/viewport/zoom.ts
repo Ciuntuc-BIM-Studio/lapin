@@ -146,7 +146,7 @@ export function clampWheel(e: WheelEvent): void {
 /** The view framing some bounds in a box of pixels. */
 /**
  * The corners, in the model, of a plan's crop region when it is on (null otherwise): a cropped plan opens and fits framed on what it
- * shows, not on the whole model round it (filming, decision 1148: a plan from the section box's top opened on the whole site at 18 %,
+ * shows, not on the whole model round it (filming, decision 1154: a plan from the section box's top opened on the whole site at 18 %,
  * its crop a small rectangle). The region is kept as the view shows it, turned by `turn` (radians, the view's orientation).
  */
 export function cropCorners(crop: unknown, turn: number): { x: number; y: number }[] | null {

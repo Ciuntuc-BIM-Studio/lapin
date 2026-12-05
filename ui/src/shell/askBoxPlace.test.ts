@@ -1,4 +1,4 @@
-/** The box asking for values stays whole inside the window, by its measured size (filming, decision 1148). */
+/** The box asking for values stays whole inside the window, by its measured size (filming, decision 1154). */
 
 import { describe, expect, it } from 'vitest';
 import { askBoxPlace } from './AskBox';

@@ -349,7 +349,7 @@ function SubDBar() {
       </span>
       {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
       <span className="sketch-bar-end">
-        {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1148); the keyboard's click as before. */}
+        {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1154); the keyboard's click as before. */}
         <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
           onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
       </span>

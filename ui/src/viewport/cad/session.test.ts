@@ -687,7 +687,7 @@ describe('edits on elements: TRIM/EXTEND on walls, TRIMEXTEND, SPLITELEMENT, OFF
   });
 });
 
-// Filming (decision 1148): with dynamic input on, the other semi-axis typed (180) came as a point 180 along the cursor from the
+// Filming (decision 1154): with dynamic input on, the other semi-axis typed (180) came as a point 180 along the cursor from the
 // centre; the cursor near the first axis made a flat ellipse, nothing drawn. A length typed alone is the semi-axis itself.
 describe('ELLIPSE with dynamic input', () => {
   const ellipses = () => engine.execute.mock.calls

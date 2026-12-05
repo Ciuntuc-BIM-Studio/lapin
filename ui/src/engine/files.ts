@@ -172,7 +172,7 @@ export async function saveFile(bytes: Uint8Array, name: string, type = 'applicat
 /** A file name the systems accept, from a schedule's or a type's name (no slashes, colons, quotes…). */
 export const safeFileName = (name: string, fallback = 'export') => name.replace(/[\\/:*?"<>|]+/g, '_').trim() || fallback;
 
-/** A plan's export named after the view (a named plan, a site plan), else its storey (filming, decision 1148: a named plan suggested its storey's name). */
+/** A plan's export named after the view (a named plan, a site plan), else its storey (filming, decision 1154: a named plan suggested its storey's name). */
 export const planFileName = (viewName: string | null | undefined, storeyName: string, ext: string) => `${safeFileName(viewName?.trim() || storeyName, 'plan')}.${ext}`;
 
 /** Bytes written into a file the user chose (where the browser can) or named, else downloaded; false: the user cancelled. */

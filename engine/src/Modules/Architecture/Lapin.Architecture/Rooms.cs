@@ -185,7 +185,7 @@ public static class Rooms
     /// room through that centre, else the room's point.
     /// </summary>
     /// <summary>
-    /// Where a room's stamp stands in a view that may be cropped (filming, decision 1148): its own point when that is inside the crop
+    /// Where a room's stamp stands in a view that may be cropped (filming, decision 1154): its own point when that is inside the crop
     /// region; a point of the part of the room inside the region when its own point is outside (the stamp follows the room, as its fill
     /// does, rather than standing alone beyond the region's edge); null when none of the room is inside the region.
     /// </summary>
@@ -506,7 +506,7 @@ public static class Rooms
         // The finishes' hatches (decision 299): the floor's, or the ceiling's in a reflected ceiling plan; not on a site plan.
         var finishPart = c.View.Str("look") == "up" ? "ceiling" : "floor";
         var finishes = ViewStyles.Of(m, c.View).FinishHatch && c.View.Str("site") == null;
-        // A cropped plan: each stamp inside the region, with the part of its room there (decision 1148).
+        // A cropped plan: each stamp inside the region, with the part of its room there (decision 1154).
         var crop = ViewCrops.ActiveOf(m, c.View, c.Scale);
         foreach (var room in m.OfClass(Class))
         {

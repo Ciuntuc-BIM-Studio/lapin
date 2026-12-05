@@ -288,7 +288,7 @@ export function PlanView() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const toolSnaps = useMemo(() => tool?.snapPoints?.(storey?.id ?? null) ?? [], [tool, storey?.id, nodes, relations]);
 
-  // A plan cropped (made from the section box's top, its crop turned on) shows its crop region: opened and fitted on it (decision 1148).
+  // A plan cropped (made from the section box's top, its crop turned on) shows its crop region: opened and fitted on it (decision 1154).
   const cropProps = ownPlan ? nodes.get(ownPlan)?.props.crop : undefined;
   const cropped = useMemo(() => cropCorners(cropProps, turnOf(orientation)), [cropProps, orientation]);
   const croppedRef = useRef(cropped);
@@ -1496,7 +1496,7 @@ export function PlanView() {
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const id = ownPlan ?? `plan:${storey.id}`;
-            // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1148).
+            // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
             const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
             const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords }, name, 'dxf');
             const loc = useLocation.getState().loc;

@@ -89,7 +89,7 @@ export interface Step {
   value?: (v: number) => Next;
   /**
    * A length typed alone in the box at the cursor (dynamic input, no angle) is this step's `value`, not a distance along the cursor
-   * from the base: an ellipse's other semi-axis is measured across the first one, not along the cursor (filming, decision 1148).
+   * from the base: an ellipse's other semi-axis is measured across the first one, not along the cursor (filming, decision 1154).
    */
   lengthIsValue?: boolean;
   /** A typed plain number (an angle in degrees, a factor, a count, a pen), never converted by the project's unit. */

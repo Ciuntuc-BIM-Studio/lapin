@@ -94,7 +94,7 @@ describe('zoom', () => {
   });
 });
 
-// Filming (decision 1148): a plan made from the section box's top opened on the whole site; it frames its crop region.
+// Filming (decision 1154): a plan made from the section box's top opened on the whole site; it frames its crop region.
 describe('cropCorners', () => {
   it('a crop that is on gives its corners; off or missing, none', async () => {
     const { cropCorners } = await import('./zoom');

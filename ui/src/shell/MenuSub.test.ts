@@ -20,7 +20,7 @@ describe('subMenuPlace', () => {
   });
 });
 
-// Filming (decision 1148): File → Export's submenu lost on a diagonal that crossed Collaborate below it.
+// Filming (decision 1154): File → Export's submenu lost on a diagonal that crossed Collaborate below it.
 describe('aimingAt', () => {
   // Export's submenu opened to the right of a menu 240 px wide, from y 200 to 420.
   const sub = { left: 240, right: 500, top: 200, bottom: 420 };

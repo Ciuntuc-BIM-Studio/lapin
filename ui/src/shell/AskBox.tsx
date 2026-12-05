@@ -84,7 +84,7 @@ export function readAnswers(fields: readonly Field[], values: Record<string, str
 }
 
 /**
- * Where the box opens: beside the pointer, kept whole in the window by its measured size (filming, decision 1148: a guess
+ * Where the box opens: beside the pointer, kept whole in the window by its measured size (filming, decision 1154: a guess
  * of 30 px a field left the Save as box's OK half under the window's edge). Before it is measured, an estimate.
  */
 export function askBoxPlace(x: number, y: number, size: { w: number; h: number } | null, fields: number, win: { w: number; h: number }): { left: number; top: number } {

@@ -63,7 +63,7 @@ export function poseForSketch(f: SketchFrame, centre: Vec2, extent: number, fov:
 
 /**
  * The pose moved back, along its own line of sight, until the camera stands clear of a box (the part's bodies, world corners) with
- * a margin: a part made tall before its first sketch put the eye inside its starting box, the sketch hidden (filming, decision 1148).
+ * a margin: a part made tall before its first sketch put the eye inside its starting box, the sketch hidden (filming, decision 1154).
  * The box's side towards the eye is measured from the sketch's plane, where the pose's target lies; a pose already clear stays.
  */
 export function poseClearOf(pose: CameraPose, f: SketchFrame, corners: readonly V3[], extent: number): CameraPose {

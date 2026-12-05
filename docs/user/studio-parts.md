@@ -93,20 +93,20 @@ A circle that climbs, with a round rail along it.
 
 ### A free-form body
 
-A seat that stays as wide and deep as the part says, hollowed in the middle.
+A cushion that stays as wide and deep as the part says, raised in the middle.
 
 1. Press **Free form**. **Start from** a **Box** (also a **Cylinder**, a **Plane** with a thickness, or **A solid of the model**). The sizes start as `=W`, `=D` and `=H`: the body follows the part's width, depth and height. Here the height is `=H / 6`.
 
    ![The Free form form](shots/parts-shapes-free-form.webp)
 
 2. Press **Add and shape**. The cage opens over the body, as for a SubD solid (the Studio page tells the cage's tools). Pick a point.
-3. In the bar's **X**, **Y** and **Z** type a length or a formula of the parameters: `=H / 12` in **Z** lowers the middle of the top to a twelfth of the height, whatever the part's size. A coordinate held by a formula says so and is not moved by dragging. **Symmetry** shapes one half and the other follows; **Level** says how smooth the body is; **Thickness** gives an open surface a body.
+3. In the bar's **X**, **Y** and **Z** type a length or a formula of the parameters: `=H / 2` in **Z** lifts the middle of the top to half the height, whatever the part's size. The smooth body follows its cage loosely: a point moved alone moves the surface under it by less than half as much, so move it well past where you want the surface (or move several points together) for a shape that shows. A coordinate held by a formula says so and is not moved by dragging. **Symmetry** shapes one half and the other follows; **Level** says how smooth the body is; **Thickness** gives an open surface a body.
 
-   ![The cage of a seat, its top point held by =H / 12](shots/parts-shapes-free-cage.webp)
+   ![The cage of a cushion, its top point held by =H / 2](shots/parts-shapes-free-cage.webp)
 
 4. Press **Done**. Change **Width** in Parameters, or the width of one placed object: the whole shape stretches, the held point stays at its formula. **Edit shape** under the body in the browser goes back to the cage.
 
-   ![The same seat placed twice, one of them 1.6 m wide](shots/parts-shapes-free-wide.webp)
+   ![The same cushion placed twice, one of them 1.6 m wide](shots/parts-shapes-free-wide.webp)
 
 The **Make a part** button on a SubD solid's card (Studio page) does the same from a body you already shaped in the model.
 

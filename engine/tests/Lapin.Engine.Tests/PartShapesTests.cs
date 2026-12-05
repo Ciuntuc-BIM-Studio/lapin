@@ -303,7 +303,7 @@ public sealed class PartShapesTests
     }
 
     /// <summary>
-    /// Filming (decision 1148): a free-form body in a plan drew every fold between its flats, a black blob at 1:100. Its flats stand for
+    /// Filming (decision 1154): a free-form body in a plan drew every fold between its flats, a black blob at 1:100. Its flats stand for
     /// a smooth surface: the plan draws its outline, as the free-form solid of the model does, and a box beside it keeps its edges.
     /// </summary>
     [Fact]

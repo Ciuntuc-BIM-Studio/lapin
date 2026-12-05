@@ -93,20 +93,20 @@ Un cerc care urcă, cu o țeavă rotundă de-a lungul lui.
 
 ### Un corp liber
 
-Un scaun care rămâne atât de lat și de adânc cât spune piesa, adâncit la mijloc.
+O pernă care rămâne atât de lată și de adâncă cât spune piesa, ridicată la mijloc.
 
 1. Apasă **Formă liberă**. **Pornește de la** o **Cutie** (sau un **Cilindru**, un **Plan** cu grosime sau **Un solid al modelului**). Dimensiunile pornesc ca `=W`, `=D` și `=H`: corpul urmează lățimea, adâncimea și înălțimea piesei. Aici înălțimea e `=H / 6`.
 
    ![Formularul Formă liberă](shots/parts-shapes-free-form.webp)
 
 2. Apasă **Adaugă și modelează**. Cușca se deschide peste corp, ca la un solid SubD (pagina Studio descrie uneltele cuștii). Alege un punct.
-3. În **X**, **Y** și **Z** din bară scrie o lungime sau o formulă a parametrilor: `=H / 12` în **Z** coboară mijlocul feței de sus la a douăsprezecea parte din înălțime, oricât de mare e piesa. O coordonată ținută de o formulă o spune și nu se mută prin tragere. **Simetria** modelează o jumătate și cealaltă o urmează; **Nivelul** spune cât de neted e corpul; **Grosimea** dă un corp unei suprafețe deschise.
+3. În **X**, **Y** și **Z** din bară scrie o lungime sau o formulă a parametrilor: `=H / 2` în **Z** ridică mijlocul feței de sus la jumătate din înălțime, oricât de mare e piesa. Corpul neted urmează cușca de departe: un punct mutat singur mută suprafața de sub el cu mai puțin de jumătate din cât l-ai mutat, așa că mută-l mult dincolo de unde vrei suprafața (sau mută mai multe puncte deodată) ca forma să se vadă. O coordonată ținută de o formulă o spune și nu se mută prin tragere. **Simetria** modelează o jumătate și cealaltă o urmează; **Nivelul** spune cât de neted e corpul; **Grosimea** dă un corp unei suprafețe deschise.
 
-   ![Cușca unui scaun, punctul de sus ținut de =H / 12](shots/parts-shapes-free-cage.webp)
+   ![Cușca unei perne, punctul de sus ținut de =H / 2](shots/parts-shapes-free-cage.webp)
 
 4. Apasă **Gata**. Schimbă **Lățime** în Parametri, sau lățimea unui obiect plasat: toată forma se întinde, iar punctul ținut rămâne la formula lui. **Editează forma**, sub corp în navigator, revine la cușcă.
 
-   ![Același scaun plasat de două ori, unul lat de 1,6 m](shots/parts-shapes-free-wide.webp)
+   ![Aceeași pernă plasată de două ori, una lată de 1,6 m](shots/parts-shapes-free-wide.webp)
 
 Butonul **Fă o piesă** din fișa unui solid SubD (pagina Studio) face același lucru dintr-un corp pe care l-ai modelat deja în model.
 

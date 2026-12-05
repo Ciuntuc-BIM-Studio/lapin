@@ -43,7 +43,7 @@ export function fitTabs(widths: number[], available: number, more: number): numb
 
 /**
  * The tabs shown and those under More ▾: the first that fit, with the current one and those always kept (`keep`: View, where the
- * section box, the windows and Interface… are; filming, decision 1148: at the default width it went under More) put in the last
+ * section box, the windows and Interface… are; filming, decision 1154: at the default width it went under More) put in the last
  * places, in the tabs' order, when they would be left out. In a strip too narrow for them all, only the current one is kept.
  */
 export function splitTabs<T extends { id: string }>(tabs: T[], fit: number, current: string | undefined, keep: readonly string[] = []): { shown: T[]; more: T[] } {

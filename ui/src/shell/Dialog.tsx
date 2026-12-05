@@ -43,7 +43,7 @@ const layers = () => [...document.querySelectorAll<HTMLElement>('.dialog-backdro
 /**
  * Whether the top dialog takes the focus back after the page changed: when it is new (it just opened), or when the focus fell to
  * nothing (the button that had it went away); never from what holds it outside the dialog on purpose, as the Save as box asked
- * over the Export 3D dialog (filming, decision 1148: any change on the page, a notice or a progress text, sent the focus back to
+ * over the Export 3D dialog (filming, decision 1154: any change on the page, a notice or a progress text, sent the focus back to
  * the dialog behind, and the name typed went nowhere).
  */
 export function dialogTakesFocus(o: { topIsNew: boolean; focusLost: boolean; focusInTop: boolean }): boolean {

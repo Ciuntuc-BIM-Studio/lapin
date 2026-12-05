@@ -29,7 +29,7 @@ describe('the sketch frame', () => {
 
 describe('the camera on the plane', () => {
   const fov = (45 * Math.PI) / 180;
-  // Filming (decision 1148): H made 3 m before the first sketch: the eye, 1.7 m over the plan sketch, stood inside the starting box.
+  // Filming (decision 1154): H made 3 m before the first sketch: the eye, 1.7 m over the plan sketch, stood inside the starting box.
   it('stands clear of the part\'s starting box, however tall', () => {
     const box = [0, 1].flatMap((x) => [0, 0.6].flatMap((y) => [0, 3].map((z) => ({ x, y, z }))));
     const pose = poseForSketch(XY, { x: 0.5, y: 0.3 }, 1, fov);

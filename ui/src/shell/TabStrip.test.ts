@@ -17,7 +17,7 @@ describe('the tab strip', () => {
     expect(splitTabs(tabs, 3, 'b').shown.map((t) => t.id)).toEqual(['a', 'b', 'c']);
   });
 
-  it('keeps View in sight at the end too (filming, decision 1148), in the tabs\' order, with the current one', () => {
+  it('keeps View in sight at the end too (filming, decision 1154), in the tabs\' order, with the current one', () => {
     const tabs = ['a', 'b', 'c', 'd', 'e', 'view'].map((id) => ({ id }));
     expect(splitTabs(tabs, 4, 'a', ['view']).shown.map((t) => t.id)).toEqual(['a', 'b', 'c', 'view']);
     const both = splitTabs(tabs, 4, 'e', ['view']);

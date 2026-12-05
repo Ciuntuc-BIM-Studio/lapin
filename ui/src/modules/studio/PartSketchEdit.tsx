@@ -77,7 +77,7 @@ export async function enterPartSketch(partId: string, sketchId: string): Promise
   // A sketch with nothing on it yet is framed by the part itself, seen on its plane, so there is something to draw by.
   const own = localShapes(sk.shapes);
   const { centre, extent } = (!own.length && partOnPlane(partId, sk.frame as SketchFrame)) || sketchExtent(own);
-  // The eye kept outside the part's bodies (a tall starting box), so the sketch is not hidden from inside it (decision 1148).
+  // The eye kept outside the part's bodies (a tall starting box), so the sketch is not hidden from inside it (decision 1154).
   cam.api?.orbitTo(poseClearOf(poseForSketch(sk.frame, centre, extent, cam.fov), sk.frame as SketchFrame, partCorners(partId), extent), true);
   usePartSketch.setState({ partId, sketchId, viewId: r.viewId, saved });
   setWorkPlane({ planeId: r.viewId, name: useSession.getState().nodes.get(r.viewId)?.name ?? found?.name ?? sketchId });

@@ -54,7 +54,7 @@ public sealed partial class StudioModule
         if (sketchPlan != null && features is not { Count: > 0 } && Placed(e) == null) plan.AddRange(sketchPlan);
         else if (Polygon2.ConvexHull(solid.Vertices.Select(v => new Vec2(v.X, v.Y))) is { Length: >= 3 } hull) plan.Add(new PlanItem("outline", true, hull));
         var color = material != null ? Materials.ColorOf(m, material) : e.Str("color") is { Length: > 0 } c ? c : "#b9b2a6";
-        // A SubD solid's flats stand for its smooth surface: views draw its outline and creases (decision 1148).
+        // A SubD solid's flats stand for its smooth surface: views draw its outline and creases (decision 1154).
         var parts = new List<GeometryPart> { new(e.Name, color, solid, material, "body") { Smooth = e.Str("operation") == SubDOperation } };
         // Cut by what ranks above it (walls through a pavement…); its envelope for others is the uncut solid. A void
         // only cuts what it is a tool of: nothing ranks over it.

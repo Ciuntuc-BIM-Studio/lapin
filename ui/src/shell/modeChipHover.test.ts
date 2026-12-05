@@ -1,4 +1,4 @@
-/** A mode chip's plain button (the section box's Fit, Cut at plan, Align) keeps its pill when hovered (filming, decision 1148). */
+/** A mode chip's plain button (the section box's Fit, Cut at plan, Align) keeps its pill when hovered (filming, decision 1154). */
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

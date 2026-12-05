@@ -1,4 +1,4 @@
-/** The top dialog takes the focus when it opens or when the focus is lost, not from a box asked over it (filming, decision 1148). */
+/** The top dialog takes the focus when it opens or when the focus is lost, not from a box asked over it (filming, decision 1154). */
 
 import { describe, expect, it } from 'vitest';
 import { dialogTakesFocus } from './Dialog';

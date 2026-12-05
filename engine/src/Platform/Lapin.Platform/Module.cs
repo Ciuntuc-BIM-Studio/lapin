@@ -528,7 +528,7 @@ public sealed record GeometryPart
     public bool CutInPlan { get; init; }
     /// <summary>
     /// Its flats stand for a smooth surface (a free-form SubD body, <see cref="SmoothBodies"/>): plans, sections and elevations draw its
-    /// outline and real edges, not the folds between its flats (decision 1148), as a member's fillets at LOD 400 are drawn.
+    /// outline and real edges, not the folds between its flats (decision 1154), as a member's fillets at LOD 400 are drawn.
     /// </summary>
     public bool Smooth { get; init; }
     /// <summary>

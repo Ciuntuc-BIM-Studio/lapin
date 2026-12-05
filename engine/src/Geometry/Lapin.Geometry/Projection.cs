@@ -243,7 +243,7 @@ public static class HiddenLines
                 int fa = h.Face, fb = uses.Count > 1 ? topo.HalfEdges[uses[1]].Face : -1;
                 var na = s.Faces[fa].Normal;
                 // A smooth body's outline is where its flats turn from the eye, however little they fold there (its sides seen
-                // edge-on from above: a free-form body's flats round its equator meet within half a degree, decision 1148).
+                // edge-on from above: a free-form body's flats round its equator meet within half a degree, decision 1154).
                 var outline = smooth?[si] == true && fb >= 0 && (Vec3.Dot(na, view.Dir) < -1e-6) != (Vec3.Dot(s.Faces[fb].Normal, view.Dir) < -1e-6);
                 if (fb >= 0 && Vec3.Dot(na, s.Faces[fb].Normal) > FeatureCos && !outline) continue;
                 // Only an edge of a face turned to the eye can be seen: the others lie behind the element's own

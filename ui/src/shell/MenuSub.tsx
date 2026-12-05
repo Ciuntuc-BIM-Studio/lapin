@@ -19,7 +19,7 @@ if (typeof window !== 'undefined') {
 
 /**
  * Whether a pointer moving from `from` to `to` is heading into a submenu's box (`sub`): `to` lies in the triangle from `from` to
- * the box's near side (its corners widened a little), the safe triangle of menus (filming, decision 1148: a diagonal from File →
+ * the box's near side (its corners widened a little), the safe triangle of menus (filming, decision 1154: a diagonal from File →
  * Export to its submenu crossed Collaborate and opened that one instead). Standing still is not heading anywhere.
  */
 export function aimingAt(from: Pt, to: Pt, sub: Rect, slack = 12): boolean {

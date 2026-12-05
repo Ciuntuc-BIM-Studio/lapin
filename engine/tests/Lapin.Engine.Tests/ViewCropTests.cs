@@ -140,7 +140,7 @@ public class ViewCropTests
     }
 
     /// <summary>
-    /// Filming (decision 1148): a room's stamp follows its room into the crop region. Its own point outside the region, with part of
+    /// Filming (decision 1154): a room's stamp follows its room into the crop region. Its own point outside the region, with part of
     /// the room inside, it stands in that part; none of the room inside, no stamp beyond the region's edge.
     /// </summary>
     [Fact]

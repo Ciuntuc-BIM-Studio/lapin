@@ -9915,6 +9915,9 @@ export const scenes = [
       await t.cmd('view.setCrop', { id: plan, on: true, min: [-1, -2], max: [7.6, 9], annotation: true, offset: 12 });
       await t.ui({ view: 'plan', planViewId: plan, keyPlan: false, planDrawing: true });
       await t.wait(1500);
+      // A cropped plan opens framed on its region (decision 1154), not on the whole model round it.
+      const framed = await t.page.evaluate(async (id) => (await import('/src/viewport/zoom.ts')).recall(id), plan);
+      t.expect(framed && Math.abs(framed.cx - 3.3) < 0.05 && Math.abs(framed.cy - 3.5) < 0.05, 'the cropped plan opens framed on its crop region: ' + JSON.stringify(framed));
       await t.fit();
       const d = await t.call('doc.query', { name: 'view.drawing', args: { id: plan } });
       const xs = d.pens.filter((p) => p.layer === 'CUT').flatMap((p) => (p.segments ?? []).filter((_, k) => k % 2 === 0));
@@ -19591,7 +19594,8 @@ export const scenes = [
       await t.wait(500);
       await finishPart();
 
-      // (d) The Free form tool: a seat that follows =W, =D and =H, a point of its cage held by a formula, then the width changed.
+      // (d) The Free form tool: a cushion that follows =W, =D and =H, the middle of its top lifted by a formula (=H / 2: a point alone
+      // moves the smooth body by less than half its move, so =H / 12 hardly showed; decision 1154), then the width changed.
       await newPart();
       await page.locator('[data-part-tool=free]').click();
       const free = page.locator('[data-testid=part-free-form]');
@@ -19618,7 +19622,7 @@ export const scenes = [
       await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2, { steps: 3 });
       await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
       await t.wait(400);
-      await page.locator('[data-field=subd-point-z]').fill('=H / 12');
+      await page.locator('[data-field=subd-point-z]').fill('=H / 2');
       await page.locator('[data-field=subd-point-z]').press('Enter');
       await t.wait(900);
       await page.mouse.move(10, 10);
@@ -19636,7 +19640,7 @@ export const scenes = [
       await w.press('Enter');
       await t.until(async () => Math.abs((await sizeNow())[0] - 1) < 1e-6, 'W back to 1000 mm');
       await finishPart();
-      // The parts placed in the model, away from the house: the handrail, and the seat twice, the second one wider.
+      // The parts placed in the model, away from the house: the handrail, and the cushion twice, the second one wider.
       const parts = (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts;
       const storey = await t.storey();
       const byName = (n) => parts.find((p) => p.name === n);
