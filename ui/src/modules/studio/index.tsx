@@ -12,7 +12,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
   Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
-  RefreshCcw, Rotate3d, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
+  RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
@@ -64,6 +64,7 @@ import { cancel as cancelCommand } from '../../viewport/cad/session';
 import { toggleSketchupKeys, useDisplay } from '../../app/display';
 import './familyLibrary';
 import { PartsDialog } from './parts/PartsDialog';
+import { BimifyDialog } from './BimifyDialog';
 import { PartMemberSection } from './PartMembersSection';
 import { addToPartRequest } from './partMembersModel';
 import { partOf, isPlacedPart, PartFromSketchDialog, PartSection, placeFamilyTool, startPartFromSketch } from './families/FamilyTools';
@@ -808,6 +809,8 @@ const editCageTool: ToolDef = { id: 'studio.subd.edit', label: 'Edit cage', icon
 
 /** Parts of the user's own (docs/plan-user-extensibility.md §5.6, audit S6; families were parts): the place tool, the manager dialog, and one made from drafted outlines. */
 // The catalogue on the parts (S15); its Parts… button opens the manager.
+/** 3D to BIM (decision 1193): the selected solids classed by their shape, confirmed, and made native where they fit. */
+const bimifyTool: ToolDef = { id: 'studio.bimify', label: 'Classify and convert', icon: ScanSearch, shortcut: 'BF', run: () => useUi.setState({ dialog: 'bimify' }) };
 const partsDialogTool: ToolDef = { id: 'studio.parts', label: 'Parts…', icon: Boxes, run: () => openPlaceCatalog('parts') };
 const partFromSketch: ToolDef = { id: 'studio.partFromSketch', label: 'Part from sketch…', icon: PackagePlus, run: startPartFromSketch };
 // The old ids stay tools (not on the ribbon) so shortcuts, quick slots and saved interfaces that name them keep working.
@@ -891,6 +894,8 @@ const studio: LapinModule = {
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
       { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch] },
+      // Free solids made BIM (decision 1193; in-app idea #232).
+      { label: 'BIM', tools: [bimifyTool] },
       {
         label: 'Modify',
         tools: [pushPull, roundTool('fillet'), roundTool('chamfer'), shell],
@@ -912,7 +917,7 @@ const studio: LapinModule = {
       },
     ],
   }],
-  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog },
+  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [
     { id: 'studioFamily', label: 'Part', classes: SOLID_CLASSES, shows: isPlacedPart, component: PartSection },

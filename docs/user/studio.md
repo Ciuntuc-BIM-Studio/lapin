@@ -10,9 +10,9 @@ The **Studio** tab makes solids that no other tab builds: a bench, a canopy, a h
 
 ![The Studio tab](shots/ribbon-studio.webp)
 
-Its tools stand in six groups: **Sketch** (lines, rectangles, circles, the **Arcs** ▾, offset, and under it sketching on a face or a plane, the **Sketch edits** ▾, the **Work planes** ▾ and the **On face** ▾), **Constraints** (the **Geometric** ▾ and **Dimensions** ▾ lists), **Solids** (extrude, sweep, revolve, loft, edit sketch, the **Thick** ▾ and **Primitives** ▾), **Parts** (placing and editing parts), **Modify** (push/pull, fillet, chamfer, shell, split, the **Arrays** ▾ and **Move, rotate, mirror** ▾) and **Boolean**. A button with ▾ opens its list; each tool keeps its letters, and **Commands…** and **My tools** find it as before.
+Its tools stand in seven groups: **Sketch** (lines, rectangles, circles, the **Arcs** ▾, offset, and under it sketching on a face or a plane, the **Sketch edits** ▾, the **Work planes** ▾ and the **On face** ▾), **Constraints** (the **Geometric** ▾ and **Dimensions** ▾ lists), **Solids** (extrude, sweep, revolve, loft, edit sketch, the **Thick** ▾ and **Primitives** ▾), **Parts** (placing and editing parts), **Modify** (push/pull, fillet, chamfer, shell, split, the **Arrays** ▾ and **Move, rotate, mirror** ▾), **BIM** (**Classify and convert**) and **Boolean**. A button with ▾ opens its list; each tool keeps its letters, and **Commands…** and **My tools** find it as before.
 
-A Studio solid has an IFC class, like any element. Choose it in its properties: a member, a plate, a covering, a railing, a slab or any other. Its quantities and its export follow that class.
+A Studio solid has an IFC class, like any element. Choose it in its properties: a member, a plate, a covering, a railing, a slab, a door, a window or any other. Its quantities and its export follow that class.
 
 ## Where you sketch
 
@@ -220,6 +220,22 @@ In IFC a dome is an IfcElementAssembly of its members (IfcMember), panels (IfcPl
 ## Meshes from other programs
 
 **File → Import → Import mesh (OBJ, STL, glTF, PLY, DAE)…** brings in a mesh as references you can see and snap to. An OBJ, STL or PLY file does not say its unit or which way is up, so Lapin asks. A reference moves, turns, mirrors and is copied as it is, like any element. To change its shape, select it and click **Make Studio solid**. It then takes push/pull, fillets, booleans and the other steps. The same tool works on walls, slabs and elements from IFC files.
+
+## From 3D to BIM
+
+Model freely first, and say what each solid is afterwards. Select Studio solids, imported meshes or other programs' bodies (a group selected stands for its members) and click **Studio → BIM → Classify and convert** (letters BF). Lapin reads each one by its shape:
+
+- a **plate**, thin both ways across its two larger sides: **standing**, a wall; **lying**, a slab; **leaning**, a roof;
+- a **bar**, at least twice as long as it is wide or deep: **upright**, a column; **level**, a beam; **leaning**, a member (a brace, a rafter);
+- anything else is a **block**: a proxy, its shape says nothing.
+
+Each row shows the class suggested and how sure Lapin is: the share of its box the solid fills, how clearly it is thin or long, and how square it stands. A row under 60 % starts unticked, for you to look at first. A solid already classed (by you, or by its file) keeps its class. Change any class in the list: a door, a window, a footing, a covering and the other classes of a Studio solid are offered too.
+
+![Classify and convert, each box with the class its shape suggests](shots/studio-bimify-dialog.webp)
+
+**Classify** gives each ticked solid its class: its quantities, cut priority and IFC export follow it. Where **Native** is ticked, a wall, slab, column or beam is also made a native Lapin element, editable as one drawn with its own tool, with the same GlobalId. It is made only when the native element is the solid within 1 mm and 0.5 % of its volume, as an imported IFC element is; otherwise the solid stays, classed, and the result says why (a tapered edge, a body that is no prism). A solid in a boolean, a placed part and a box's walls are classed but not made native. A sketch on a plan only the solid used goes with it. Everything is one undo step.
+
+![What was classified and made native](shots/studio-bimify-result.webp)
 
 ## Booleans
 

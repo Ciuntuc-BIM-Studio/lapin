@@ -1,0 +1,214 @@
+using System.Text.Json.Nodes;
+using Lapin.Geometry;
+using Lapin.Ifc;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Studio;
+
+/// <summary>
+/// 3D to BIM (docs/plan-bimify.md, decision 1193; in-app idea #232, BricsCAD's BIMify): solids modelled freely (Studio solids,
+/// meshes and other programs' bodies brought in as references) classed by their shape, the user confirming each class, and made
+/// native walls, slabs, columns and beams where the recognisers an import uses rebuild them within the fidelity gate (1 mm,
+/// 0.5 %); what differs stays the solid it was, classed. The class is what the IFC export writes (<c>exportAs</c>).
+/// </summary>
+public sealed partial class StudioModule
+{
+    /// <summary>The classes stage 1 makes native from a free solid: those the recognisers rebuild from a prism.</summary>
+    public static readonly string[] BimifyNative = [IfcClass.Wall, IfcClass.Slab, IfcClass.Column, IfcClass.Beam];
+
+    static void RegisterBimify(IModuleRegistry r)
+    {
+        // What each selected solid or reference is, by its shape: {ids} → {items: [{id, name, kind, current, class, confidence, shape,
+        // stands, thickness, lengths, fill, convertible, why}], skipped: {native, void, missing}}.
+        r.Query("studio.classify", (q, a) =>
+        {
+            var items = new JsonArray();
+            var skipped = new Dictionary<string, int>();
+            foreach (var id in Args.Ids(a).Distinct())
+            {
+                if (q.Model.Get(id) is not { } e) { skipped["missing"] = skipped.GetValueOrDefault("missing") + 1; continue; }
+                var kind = BimifyKind(e);
+                if (kind == null) { skipped[IsVoid(e) ? "void" : "native"] = skipped.GetValueOrDefault(IsVoid(e) ? "void" : "native") + 1; continue; }
+                var current = e.Str("exportAs") ?? e.Class;
+                var solids = q.Geometry(id)?.Parts.Select(p => p.Solid).ToList() ?? [];
+                var s = BimifyShapes.Suggest(solids);
+                // Already classed (by its file, or by the user): its class stays the suggestion.
+                var classed = current != IfcClass.BuildingElementProxy;
+                var cls = classed ? current : s.Class;
+                var why = ConvertRefusal(q.Model, e);
+                items.Add((JsonNode)new JsonObject
+                {
+                    ["id"] = id, ["name"] = e.Name, ["kind"] = kind, ["current"] = current, ["class"] = cls,
+                    ["predefinedType"] = classed ? e.PredefinedType : null,
+                    ["confidence"] = classed ? 1 : s.Confidence, ["shape"] = s.Shape, ["stands"] = s.Stands, ["classed"] = classed,
+                    ["suggested"] = s.Class,
+                    ["thickness"] = s.Box is { } b ? Math.Round(b.Thickness, 4) : null,
+                    ["lengths"] = s.Box is { } b2 ? new JsonArray(Math.Round(Math.Max(b2.LengthU, b2.LengthW), 4), Math.Round(Math.Min(b2.LengthU, b2.LengthW), 4)) : null,
+                    ["fill"] = s.Box?.Fill is { } f ? Math.Round(f, 3) : null,
+                    ["convertible"] = why == null,
+                    ["why"] = why,
+                });
+            }
+            var sk = new JsonObject();
+            foreach (var (k, v) in skipped) sk[k] = v;
+            return new JsonObject { ["items"] = items, ["skipped"] = sk, ["native"] = new JsonArray([.. BimifyNative.Select(x => (JsonNode)x)]) };
+        });
+
+        // The classes confirmed, and the solids made native where they fit: {items: [{id, class, predefinedType?, native?}], convert?: true}.
+        // One undo step; every element keeps its id (its GlobalId), native or not.
+        r.Command("bimify", "Classify and convert", Bimify);
+    }
+
+    /// <summary>What a 3D-to-BIM element is: a Studio solid (<c>solid</c>), a reference drawn from its body (<c>reference</c>); null for a native element or a void.</summary>
+    internal static string? BimifyKind(Entity e)
+    {
+        if (e.Str("operation") != null) return IsVoid(e) ? null : "solid";
+        if (StoredBodies.Has(e) && e.Str(Links.Key) == null && !ExternalBodies.IsOwned(e)) return "reference";
+        return null;
+    }
+
+    /// <summary>Why a solid is classed but not made native whatever its class (null: it may be).</summary>
+    internal static string? ConvertRefusal(IModelView m, Entity e)
+    {
+        if (e.Str("operation") is not { } op) return null;
+        if (Parts.IsInstance(e)) return "a placed part stays its part";
+        if (op is Thick.Box or Thick.BoxSlab || m.RelatingOf(e.Id, IfcClass.RelAggregates) is { Class: Boxes.AssemblyClass }) return "a box's walls, bottom and top stay the box's";
+        if (IsOpenSurface(e)) return "an open surface holds no volume";
+        if (m.RelationsOf(e.Id).Any(x => x.Class == IfcClass.RelInterferesElements)) return "it takes part in a boolean";
+        return null;
+    }
+
+    static string Canonical(string? word)
+    {
+        var w = word?.Trim() ?? "";
+        if (w.Length == 0) throw new CommandException("Give each element its class.");
+        if (Words.TryGetValue(w, out var c)) return c;
+        if (Offered.FirstOrDefault(o => string.Equals(o.Class, w, StringComparison.OrdinalIgnoreCase)).Class is { } known) return known;
+        if (System.Text.RegularExpressions.Regex.IsMatch(w, "^Ifc[A-Za-z]+$")) return w;
+        throw new CommandException($"„{w}” is not an IFC class.");
+    }
+
+    static JsonNode? Bimify(ICommandContext ctx, JsonObject a)
+    {
+        var items = (a["items"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
+        if (items.Count == 0) throw new CommandException("Select the solids to classify.");
+        var convert = a["convert"] is not JsonValue cv || !cv.TryGetValue<bool>(out var cb) || cb;
+        var kept = new JsonArray();
+        void Keep(Entity e, string why) => kept.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["why"] = why });
+        var classified = 0;
+        var byClass = new Dictionary<string, int>();
+        // The solids to try as native: each as it is now (classed), its relationships, its storey and the sketch it alone drew from.
+        var solids = new List<(Entity Classed, List<Relation> Rels, string Storey, List<string> Sketches)>();
+        var references = new List<string>();
+        var seen = new HashSet<string>();
+        foreach (var item in items)
+        {
+            var id = (string?)item["id"] ?? "";
+            if (!seen.Add(id)) continue;
+            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var cls = Canonical((string?)item["class"]);
+            var predefinedGiven = item.ContainsKey("predefinedType");
+            var predefined = (string?)item["predefinedType"];
+            // Each may say whether it is tried as native (its own tick in the dialog); else the call's convert says.
+            var native = item["native"] is JsonValue nv && nv.TryGetValue<bool>(out var nb) ? nb : convert;
+            switch (BimifyKind(e))
+            {
+                case "solid":
+                {
+                    var now = SetClass(ctx, e, true, cls, predefinedGiven, predefined);
+                    classified++;
+                    byClass[cls] = byClass.GetValueOrDefault(cls) + 1;
+                    if (!native || !BimifyNative.Contains(cls)) break;
+                    if (ConvertRefusal(ctx.Model, now) is { } why) { Keep(now, why); break; }
+                    var m = ctx.Model;
+                    var sketches = StudioPlacement.FromSketch(now) && StudioPlacement.OnPlan(m, now)
+                        ? StudioPlacement.SketchIds(m, now).Distinct().ToList() : [];
+                    if (sketches.Count > 0)
+                    {
+                        var used = Classes.SelectMany(m.OfClass).Where(x => x.Id != now.Id && StudioPlacement.FromSketch(x)).SelectMany(x => StudioPlacement.SketchIds(m, x)).ToHashSet();
+                        sketches = [.. sketches.Where(s => !used.Contains(s) && m.Get(s) is { Class: IfcClass.Annotation })];
+                    }
+                    solids.Add((now, [.. m.Relations.Where(x => x.Touches(now.Id))], Spatial.StoreyOf(m, now.Id)?.Id ?? "", sketches));
+                    break;
+                }
+                case "reference":
+                {
+                    var attrs = e.CloneAttrs();
+                    if (cls == e.Class) attrs.Remove("exportAs"); else attrs["exportAs"] = cls;
+                    var pre = predefinedGiven ? predefined?.Trim().ToUpperInvariant() is { Length: > 0 } p ? p : null : cls == (e.Str("exportAs") ?? e.Class) ? e.PredefinedType : null;
+                    if (pre != null && !System.Text.RegularExpressions.Regex.IsMatch(pre, "^[A-Z0-9_]+$")) throw new CommandException($"„{pre}” is not a predefined type (capitals, digits and _).");
+                    ctx.Replace(new Entity(e.Id, e.Class, e.Name, attrs, pre));
+                    classified++;
+                    byClass[cls] = byClass.GetValueOrDefault(cls) + 1;
+                    if (native && BimifyNative.Contains(cls)) references.Add(e.Id);
+                    break;
+                }
+                default:
+                    Keep(e, IsVoid(e) ? "a void cuts, it is no element" : "a native element already");
+                    break;
+            }
+        }
+        // Each solid offered to the recognisers as a reference of its body (as the view drew it when the command began), in its class.
+        var offered = new List<(Entity Classed, List<Relation> Rels, string Storey, List<string> Sketches)>();
+        foreach (var s in solids)
+        {
+            var parts = ctx.Query.Geometry(s.Classed.Id)?.Parts.ToList() ?? [];
+            if (parts.Count == 0 || s.Storey.Length == 0) { Keep(s.Classed, "it has no body"); continue; }
+            var body = StoredBodies.Write(parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Solid.Vertices, (IReadOnlyList<(int, int, int)>)Measure.Triangles(p.Solid).ToList())));
+            var cls = s.Classed.Str("exportAs") ?? s.Classed.Class;
+            ctx.Remove(s.Classed.Id);
+            ctx.Add(new Entity(s.Classed.Id, cls, s.Classed.Name, new JsonObject { [StoredBodies.Key] = body }, s.Classed.PredefinedType));
+            Spatial.Contain(ctx, s.Storey, s.Classed.Id);
+            offered.Add(s);
+        }
+        var ids = offered.Select(s => s.Classed.Id).Concat(references).ToList();
+        var report = ids.Count > 0 ? MeshRecognition.Recognize(ctx, ctx.Services, ids, outlineSections: true) : MeshRecognitionReport.None;
+        string Why(string id) =>
+            report.Fidelity?.Checks.FirstOrDefault(c => c.Id == id && c.Reverted) is { } c ? $"it differs from the solid more than the gate allows: {c.Reason}"
+            : report.SkippedWhy.GetValueOrDefault(id) ?? "no recogniser took it";
+        var converted = new JsonArray();
+        foreach (var s in offered)
+        {
+            var id = s.Classed.Id;
+            if (ctx.Model.Get(id) is { } native && !StoredBodies.Has(native))
+            {
+                // Native: what an import notes of a file's element is not this one's; its groups as they were; the sketch it alone drew from goes.
+                var attrs = native.CloneAttrs();
+                if (attrs.Remove("imported")) ctx.Replace(native.With(attrs: attrs));
+                foreach (var x in s.Rels.Where(x => x.Related.Contains(id) && x.Class is IfcClass.RelAggregates or Groups.Rel && x.Relating != id))
+                    if (ctx.Model.Get(x.Relating) is { } owner && owner.Class != Boxes.AssemblyClass) ctx.Relate(x.Class, x.Relating, id);
+                foreach (var sk in s.Sketches) if (ctx.Model.Get(sk) != null) ctx.Remove(sk);
+                converted.Add((JsonNode)id);
+                continue;
+            }
+            // Not made native, or measured off the solid: the solid it was, classed.
+            var why = Why(id);
+            if (ctx.Model.Get(id) != null) ctx.Remove(id);
+            ctx.Add(s.Classed);
+            Spatial.Contain(ctx, s.Storey, id);
+            foreach (var x in s.Rels.Where(x => x.Class != IfcClass.RelContainedInSpatialStructure))
+            {
+                if (x.Class is IfcClass.RelDefinesByType or IfcClass.RelAggregates or Groups.Rel && x.Relating != id)
+                {
+                    if (ctx.Model.Get(x.Relating) != null) ctx.Relate(x.Class, x.Relating, id);
+                    continue;
+                }
+                if (ctx.Model.Get(x.Relating) != null && x.Related.All(r2 => ctx.Model.Get(r2) != null)) ctx.AddRelation(x with { Id = ctx.NewId() });
+            }
+            Keep(s.Classed, why);
+        }
+        foreach (var id in references)
+        {
+            if (ctx.Model.Get(id) is { } now && !StoredBodies.Has(now)) converted.Add((JsonNode)id);
+            else if (ctx.Model.Get(id) is { } still) Keep(still, Why(id));
+        }
+        var counts = new JsonObject();
+        foreach (var (k, v) in byClass.OrderByDescending(x => x.Value)) counts[k] = v;
+        return new JsonObject
+        {
+            ["classified"] = classified, ["byClass"] = counts, ["converted"] = converted, ["kept"] = kept,
+            ["fidelity"] = report.Fidelity?.ToJson(),
+        };
+    }
+}

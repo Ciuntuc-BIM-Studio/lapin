@@ -11,5 +11,7 @@
     <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
     <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
     <ProjectReference Include="../../Drafting/Lapin.Drafting/Lapin.Drafting.csproj" Private="false" />
+    <!-- 3D to BIM (decision 1193): the recognisers an import uses, from a solid's triangles. -->
+    <ProjectReference Include="../../../Platform/Lapin.Ifc/Lapin.Ifc.csproj" Private="false" />
   </ItemGroup>
 </Project>

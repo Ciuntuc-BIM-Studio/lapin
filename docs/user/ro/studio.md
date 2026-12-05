@@ -10,9 +10,9 @@ Fila **Studio** face solide pe care nu le construiește nicio altă filă: o ban
 
 ![Fila Studio](shots/ribbon-studio.webp)
 
-Uneltele ei stau în șase grupuri: **Schiță** (linii, dreptunghiuri, cercuri, **Arce** ▾, decalare și, sub ele, schițarea pe o față sau pe un plan, **Editări de schiță** ▾, **Planuri de lucru** ▾ și **Pe față** ▾), **Constrângeri** (listele **Geometrice** ▾ și **Dimensiuni** ▾), **Solide** (extrudare, baleiere, revoluție, loft, editare schiță, **Cu grosime** ▾ și **Primitive** ▾), **Părți** (plasarea și editarea pieselor), **Modifică** (împinge/trage, rotunjire, șanfren, coajă, divizare, **Multiplicări** ▾ și **Mută, rotește, oglindește** ▾) și **Booleene**. Un buton cu ▾ deschide lista lui; fiecare unealtă își păstrează literele, iar **Comenzi…** și **Uneltele mele** o găsesc ca până acum.
+Uneltele ei stau în șapte grupuri: **Schiță** (linii, dreptunghiuri, cercuri, **Arce** ▾, decalare și, sub ele, schițarea pe o față sau pe un plan, **Editări de schiță** ▾, **Planuri de lucru** ▾ și **Pe față** ▾), **Constrângeri** (listele **Geometrice** ▾ și **Dimensiuni** ▾), **Solide** (extrudare, baleiere, revoluție, loft, editare schiță, **Cu grosime** ▾ și **Primitive** ▾), **Părți** (plasarea și editarea pieselor), **Modifică** (împinge/trage, rotunjire, șanfren, coajă, divizare, **Multiplicări** ▾ și **Mută, rotește, oglindește** ▾), **BIM** (**Clasifică și convertește**) și **Booleene**. Un buton cu ▾ deschide lista lui; fiecare unealtă își păstrează literele, iar **Comenzi…** și **Uneltele mele** o găsesc ca până acum.
 
-Un solid Studio are o clasă IFC, ca orice element. O alegi în proprietățile lui: element de structură, placă, finisaj, balustradă, placă de planșeu sau oricare alta. Cantitățile și exportul lui urmează clasa aleasă.
+Un solid Studio are o clasă IFC, ca orice element. O alegi în proprietățile lui: element de structură, placă, finisaj, balustradă, placă de planșeu, ușă, fereastră sau oricare alta. Cantitățile și exportul lui urmează clasa aleasă.
 
 ## Unde schițezi
 
@@ -220,6 +220,22 @@ Setările sistemului unei cupole (rețea, planeitate, bare, panouri, umplutură)
 ## Rețele din alte programe
 
 **Fișier → Importă → Importă rețea (OBJ, STL, glTF, PLY, DAE)…** aduce o rețea ca referințe pe care le vezi și la care te prinzi. Un fișier OBJ, STL sau PLY nu spune în ce unitate e și care axă e în sus, așa că Lapin întreabă. O referință se mută, se rotește, se oglindește și se copiază așa cum e, ca orice element. Ca să-i schimbi forma, selecteaz-o și apasă **Fă solid Studio**. Primește apoi împinge/trage, racordări, booleene și ceilalți pași. Aceeași unealtă merge pe pereți, plăci și elemente din fișiere IFC.
+
+## De la 3D la BIM
+
+Modelează liber întâi și spune după aceea ce este fiecare solid. Selectează solide Studio, rețele importate sau corpuri din alte programe (un grup selectat ține locul membrilor lui) și apasă **Studio → BIM → Clasifică și convertește** (literele BF). Lapin citește fiecare după forma lui:
+
+- o **placă**, subțire în ambele sensuri față de cele două laturi mari: **în picioare**, perete; **culcată**, placă de planșeu; **înclinată**, acoperiș;
+- o **bară**, cel puțin de două ori mai lungă decât e de lată sau de înaltă: **verticală**, stâlp; **orizontală**, grindă; **înclinată**, element de structură (o contravântuire, un căprior);
+- orice altceva e un **bloc**: un proxy, forma lui nu spune nimic.
+
+Fiecare rând arată clasa propusă și cât de sigur e Lapin: cât din cutia lui umple solidul, cât de limpede e subțire sau lung și cât de drept stă. Un rând sub 60 % pornește nebifat, ca să te uiți întâi la el. Un solid deja clasificat (de tine sau de fișierul lui) își păstrează clasa. Poți schimba orice clasă din listă: sunt oferite și ușa, fereastra, fundația, finisajul și celelalte clase ale unui solid Studio.
+
+![Clasifică și convertește, fiecare cutie cu clasa propusă de forma ei](shots/studio-bimify-dialog.webp)
+
+**Clasifică** dă fiecărui solid bifat clasa lui: cantitățile, prioritatea la tăiere și exportul IFC o urmează. Unde **Nativ** e bifat, un perete, o placă, un stâlp sau o grindă devine și element nativ Lapin, editabil ca unul desenat cu unealta lui, cu același GlobalId. Devine nativ doar când elementul nativ este solidul cu cel mult 1 mm și 0,5 % din volum diferență, ca la un element IFC importat; altfel solidul rămâne, clasificat, iar rezultatul spune de ce (o margine teșită, un corp care nu e prismă). Un solid dintr-o operație booleană, o piesă plasată și pereții unei cutii sunt clasificați, dar nu devin nativi. O schiță pe plan folosită doar de solid pleacă odată cu el. Totul e un singur pas de anulare.
+
+![Ce a fost clasificat și făcut nativ](shots/studio-bimify-result.webp)
 
 ## Booleene
 

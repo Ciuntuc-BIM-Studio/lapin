@@ -11523,6 +11523,30 @@ export const scenes = [
     },
   },
   {
+    // 3D to BIM (docs/plan-bimify.md, decision 1193; in-app idea #232): four boxes modelled freely beside the house, read by their
+    // shape in Classify and convert (a wall, a slab, a column, a beam), then classed and made native walls, slabs, columns and beams.
+    id: 'studio-bimify',
+    touches: ['studio', 'architecture', 'structure'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const box = async (x, y, width, length, height, z = 0) => (await t.cmd('studio.primitive', { shape: 'box', at: [x, y, z], width, length, height })).id;
+      const ids = [await box(16, 2, 5, 0.3, 3), await box(16, 7, 6, 4, 0.2), await box(21, 2, 0.4, 0.4, 3), await box(16, 11, 0.3, 6, 0.5, 2.5)];
+      await t.button('Studio', { exact: true });
+      await t.ui({ selection: ids[0], selected: ids });
+      await t.tool('studio.bimify');
+      const dialog = t.page.locator('.dialog[aria-label="Classify and convert"]');
+      await dialog.locator('table tbody tr').first().waitFor({ timeout: 10000 });
+      t.expect(await dialog.locator('table tbody tr').count() === 4, 'the four boxes listed, each with the class its shape suggests');
+      await t.shot('studio-bimify-dialog', { of: '.dialog', pad: 0 });
+      await dialog.getByRole('button', { name: 'Classify', exact: true }).click();
+      await dialog.getByText('Made native').waitFor({ timeout: 10000 });
+      const made = (await t.nodes()).filter((n) => ids.includes(n.id) && ['IfcWall', 'IfcSlab', 'IfcColumn', 'IfcBeam'].includes(n.type));
+      t.expect(made.length === 4, `the four boxes made a native wall, slab, column and beam, found ${made.length}`);
+      await t.shot('studio-bimify-result', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
     // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): the configurator with the engine's preview and its
     // numbers, then a Voronoi dome planarized by tangent planes beside the house, its north cells opaque, one cell picked open.
     id: 'studio-dome',

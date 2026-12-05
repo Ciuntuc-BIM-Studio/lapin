@@ -52,6 +52,9 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         (IfcClass.Beam, "Beam", ["BEAM", "JOIST", "HOLLOWCORE", "LINTEL", "SPANDREL", "T_BEAM"]),
         (IfcClass.Roof, "Roof", ["FLAT_ROOF", "SHED_ROOF", "GABLE_ROOF", "HIP_ROOF", "MANSARD_ROOF", "DOME_ROOF", "FREEFORM"]),
         (IfcClass.Footing, "Footing", ["CAISSON_FOUNDATION", "FOOTING_BEAM", "PAD_FOOTING", "PILE_CAP", "STRIP_FOOTING"]),
+        // A door or a window modelled freely, classed so for its export (docs/plan-bimify.md, decision 1193).
+        (IfcClass.Door, "Door", ["DOOR", "GATE", "TRAPDOOR"]),
+        (IfcClass.Window, "Window", ["WINDOW", "SKYLIGHT", "LIGHTDOME"]),
     ];
 
     /// <summary>The words EXTRUDE takes for a class, as in the old Lapin.</summary>
@@ -60,7 +63,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         ["PROXY"] = IfcClass.BuildingElementProxy, ["MEMBER"] = "IfcMember", ["PLATE"] = "IfcPlate", ["COVERING"] = "IfcCovering",
         ["RAILING"] = "IfcRailing", ["STAIR"] = "IfcStair", ["RAMP"] = "IfcRamp", ["CHIMNEY"] = "IfcChimney", ["FURNITURE"] = "IfcFurnishingElement",
         ["WALL"] = IfcClass.Wall, ["SLAB"] = IfcClass.Slab, ["FLOOR"] = IfcClass.Slab, ["COLUMN"] = IfcClass.Column, ["BEAM"] = IfcClass.Beam,
-        ["ROOF"] = IfcClass.Roof, ["FOOTING"] = IfcClass.Footing,
+        ["ROOF"] = IfcClass.Roof, ["FOOTING"] = IfcClass.Footing, ["DOOR"] = IfcClass.Door, ["WINDOW"] = IfcClass.Window,
     };
 
     /// <summary>
@@ -187,31 +190,14 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         RegisterOnFace(r);
         RegisterFollowMe(r);
         RegisterPaths3D(r);
+        // 3D to BIM (decision 1193): free solids classed by their shape and made native where they fit.
+        RegisterBimify(r);
 
         // A solid's class (and its predefined type) changed: written again under the new class, same id, same sketch, same type and booleans.
         r.Command("setClass", "Change class", (ctx, a) =>
         {
             foreach (var id in a["ids"] is JsonArray ? Args.Ids(a) : [(string?)a["id"] ?? ""])
-            {
-                var e = Solid(ctx.Model, id);
-                var (cls, exportAs) = a.ContainsKey("class") ? ClassOf((string?)a["class"]) : (e.Class, e.Str("exportAs"));
-                var attrs = e.CloneAttrs();
-                if (exportAs != null) attrs["exportAs"] = exportAs; else attrs.Remove("exportAs");
-                // A new class drops a predefined type it does not have, unless one is given.
-                var pre = a.ContainsKey("predefinedType") ? ((string?)a["predefinedType"])?.Trim().ToUpperInvariant() is { Length: > 0 } p ? p : null
-                    : (exportAs ?? cls) == (e.Str("exportAs") ?? e.Class) ? e.PredefinedType : null;
-                if (pre != null && !System.Text.RegularExpressions.Regex.IsMatch(pre, "^[A-Z0-9_]+$")) throw new CommandException($"„{pre}” is not a predefined type (capitals, digits and _).");
-                var storey = Spatial.StoreyOf(ctx.Model, e.Id)?.Id;
-                var keep = ctx.Model.Relations.Where(x => x.Touches(e.Id) && x.Class is IfcClass.RelInterferesElements or IfcClass.RelDefinesByType or IfcClass.RelAggregates).ToList();
-                ctx.Remove(e.Id);
-                ctx.Add(new Entity(e.Id, cls, e.Name, attrs, pre));
-                if (storey != null) Spatial.Contain(ctx, storey, e.Id);
-                foreach (var x in keep)
-                {
-                    if (x.Class is IfcClass.RelDefinesByType or IfcClass.RelAggregates) { if (x.Relating != e.Id && ctx.Model.Get(x.Relating) != null) ctx.Relate(x.Class, x.Relating, e.Id); continue; }
-                    if (ctx.Model.Get(x.Relating) != null && x.Related.All(r2 => ctx.Model.Get(r2) != null)) ctx.AddRelation(x with { Id = ctx.NewId() });
-                }
-            }
+                SetClass(ctx, Solid(ctx.Model, id), a.ContainsKey("class"), (string?)a["class"], a.ContainsKey("predefinedType"), (string?)a["predefinedType"]);
             return null;
         });
 
@@ -337,6 +323,33 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
 
     static Entity Solid(IModelView m, string? id) =>
         m.Get(id ?? "") is { } e && e.Str("operation") != null ? e : throw new CommandException("Not a Studio solid.");
+
+    /// <summary>
+    /// A solid's class (and its predefined type) changed: written again under the new class, same id, same sketch, same type and
+    /// booleans. A new class drops a predefined type it does not have, unless one is given. The solid as it is now.
+    /// </summary>
+    internal static Entity SetClass(ICommandContext ctx, Entity e, bool classGiven, string? classWord, bool predefinedGiven, string? predefined)
+    {
+        var (cls, exportAs) = classGiven ? ClassOf(classWord) : (e.Class, e.Str("exportAs"));
+        var attrs = e.CloneAttrs();
+        if (exportAs != null) attrs["exportAs"] = exportAs; else attrs.Remove("exportAs");
+        var pre = predefinedGiven ? predefined?.Trim().ToUpperInvariant() is { Length: > 0 } p ? p : null
+            : (exportAs ?? cls) == (e.Str("exportAs") ?? e.Class) ? e.PredefinedType : null;
+        if (pre != null && !System.Text.RegularExpressions.Regex.IsMatch(pre, "^[A-Z0-9_]+$")) throw new CommandException($"„{pre}” is not a predefined type (capitals, digits and _).");
+        var storey = Spatial.StoreyOf(ctx.Model, e.Id)?.Id;
+        var keep = ctx.Model.Relations.Where(x => x.Touches(e.Id) && x.Class is IfcClass.RelInterferesElements or IfcClass.RelDefinesByType or IfcClass.RelAggregates or Groups.Rel).ToList();
+        ctx.Remove(e.Id);
+        var now = new Entity(e.Id, cls, e.Name, attrs, pre);
+        ctx.Add(now);
+        if (storey != null) Spatial.Contain(ctx, storey, e.Id);
+        foreach (var x in keep)
+        {
+            // Its type, its assembly or part, and its groups (decision 1193: a group's member classed stays in it).
+            if (x.Class is IfcClass.RelDefinesByType or IfcClass.RelAggregates or Groups.Rel) { if (x.Relating != e.Id && ctx.Model.Get(x.Relating) != null) ctx.Relate(x.Class, x.Relating, e.Id); continue; }
+            if (ctx.Model.Get(x.Relating) != null && x.Related.All(r2 => ctx.Model.Get(r2) != null)) ctx.AddRelation(x with { Id = ctx.NewId() });
+        }
+        return now;
+    }
 
     static (string Class, string? ExportAs) ClassOf(string? word)
     {
