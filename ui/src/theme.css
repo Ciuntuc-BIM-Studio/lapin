@@ -454,8 +454,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .view-toolbar .view-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 .view-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
 .plan-svg { flex: 1; width: 100%; height: 100%; background: var(--bg); touch-action: none; user-select: none; }
-.plan-svg.tool { cursor: crosshair; }
-.plan-svg.pick { cursor: pointer; }
+/* Not .tool and .pick: those are the ribbon's buttons' (padding and a border that moved what the plan draws off the pointer). */
+.plan-svg.plan-tool { cursor: crosshair; }
+.plan-svg.plan-pick { cursor: pointer; }
 .plan-hover path { fill: none; stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; pointer-events: none; }
 .plan-mark.plan-hover-mark { stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; fill: none; pointer-events: none; }
 .plan-grid path { stroke: var(--rule); stroke-width: 0.5; }

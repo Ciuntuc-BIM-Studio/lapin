@@ -510,6 +510,23 @@ public class FinishZoneTests : IDisposable
     }
 
     [Fact]
+    public void Two_edges_painted_alike_keep_their_finishes_when_a_corner_is_added_before_the_second()
+    {
+        // The guide's floor-edge-finish: the south and east edges painted with the same layers; a corner added on the south edge
+        // makes its second half Edge[1], the east edge's old index: both halves and the east edge keep a finish (three).
+        var f = new Fixture();
+        var slab = Slab4x3(f);
+        var layers = new JsonArray(new JsonObject { ["material"] = "Edge render", ["thickness"] = 0.01 });
+        f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[0]", ["whole"] = true, ["layers"] = layers.DeepClone() });
+        f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = slab, ["face"] = "Edge[1]", ["whole"] = true, ["layers"] = layers.DeepClone() });
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["points"] = Ring((0, 0), (2, 0), (4, 0), (4, 3), (0, 3)) });
+        Assert.Equal(["Edge[0]", "Edge[1]", "Edge[2]"], Zones(f, slab).Select(z => z.Str("face")!).Order());
+        // The corner taken away again: the south edge's halves merge into one finish, the east edge keeps its own.
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["points"] = Ring((0, 0), (4, 0), (4, 3), (0, 3)) });
+        Assert.Equal(["Edge[0]", "Edge[1]"], Zones(f, slab).Select(z => z.Str("face")!).Order());
+    }
+
+    [Fact]
     public void A_floor_split_across_a_painted_edge_keeps_the_finish_on_both_parts()
     {
         var f = new Fixture();

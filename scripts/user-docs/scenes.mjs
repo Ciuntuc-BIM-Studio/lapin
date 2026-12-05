@@ -1616,6 +1616,9 @@ export const scenes = [
       await t.storey();
       await t.ui({ keyPlan: false });
       await t.wait(500);
+      // The three chains side by side, all on the screen between the hint above and the tool's bar below.
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1, y: -1 }, { x: 25, y: 7 }));
+      await t.wait(400);
       await t.tool('architecture.wall');
       const at = async (x, y) => t.planPoint(x, y);
       const click = async (x, y) => { const [px, py] = await at(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(350); };
@@ -1638,13 +1641,13 @@ export const scenes = [
       await t.keys('c');
       await t.until(async () => (await walls()) === 7, 'C draws the closing wall');
       // A right-click ends a chain, the walls drawn staying.
-      await click(0, 8);
-      await click(6, 8);
-      const [rx, ry] = await at(6, 10);
+      await click(18, 0);
+      await click(24, 0);
+      const [rx, ry] = await at(24, 3);
       await t.page.mouse.move(rx, ry, { steps: 4 });
       await t.page.mouse.click(rx, ry, { button: 'right' });
       await t.wait(400);
-      await click(0, 12);
+      await click(18, 4);
       await t.wait(400);
       t.expect((await walls()) === 8, `a right-click ends the chain: eight walls (${await walls()})`);
       t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'architecture.wall', 'the tool stays on');
@@ -2775,6 +2778,8 @@ export const scenes = [
     touches: ['architecture', 'core'],
     async run(t) {
       await t.fresh();
+      // A floor to export: the export lists what the project holds, and an empty one nothing.
+      await t.cmd('architecture.addSlab', { storeyId: await t.storey(), points: [[0, 0], [5, 0], [5, 4], [0, 4]] });
       await t.tool('architecture.slabTypes');
       await t.wait(600);
       const dialog = t.page.locator('.dialog');
@@ -9020,6 +9025,7 @@ export const scenes = [
       await t.page.getByRole('menuitem', { name: 'Join session…' }).click();
       await t.page.locator('[data-field=join-code]').fill(status.code);
       await t.page.locator('[data-field=join-address]').fill(`192.168.0.31:${status.lan.port}`);
+      await t.page.locator('[data-field=join-name]').fill('Ana');
       t.expect(await t.page.locator('.dialog .btn.primary').isDisabled() === false, 'the address and the code make an invitation');
       await t.shot('join-lan-dialog', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
@@ -17121,6 +17127,7 @@ export const scenes = [
       await t.fit();
       await t.wait(800);
       t.expect(await t.page.locator('[data-field=dimension-level-host]').count() === 1, 'its properties name the element it stands on');
+      await propsTab(t, 'view');
       await t.page.locator('[data-field=dimension-level-datum]').selectOption('both');
       await t.until(async () => (await drawn()).includes('+99.90'), 'the spot written as both, its altitude +99.90');
       const [cx, cy] = await t.planPoint(3, 2);
@@ -19894,31 +19901,35 @@ export const scenes = [
       const { page } = t;
       await t.fresh();
       await house(t, { roof: false });
-      await t.ui({ view: 'plan' });
+      await t.ui({ view: 'plan', keyPlan: false });
+      // The house below the tool's bar (Fit puts its top wall under it; Fit first, so the plan's framing as it opens is over before
+      // the window is zoomed to). The loop goes round a room's floor, clear of the walls, whose face corners are snaps of their own.
       await t.fit();
+      await page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1.5, y: -1.5 }, { x: 8.5, y: 11 }));
+      await t.wait(400);
       await page.evaluate(async () => (await import('/src/modules/core/measure.ts')).setMeasureMode('distance'));
       await t.tool('measure');
-      for (const [x, y] of [[0, 0], [7, 0], [7, 8]]) {
+      for (const [x, y] of [[1, 1], [6, 1], [6, 7]]) {
         const [px, py] = await t.planPoint(x, y);
         await page.mouse.move(px, py, { steps: 6 });
         await t.wait(250);
         await page.mouse.click(px, py);
         await t.wait(250);
       }
-      const [qx, qy] = await t.planPoint(0, 8);
+      const [qx, qy] = await t.planPoint(1, 7);
       await page.mouse.move(qx, qy, { steps: 6 });
       await page.mouse.click(qx, qy);
       await t.wait(250);
       // Back near the first point: the snap takes it, and the total says the loop's area.
-      const [sx, sy] = await t.planPoint(0, 0);
-      await page.mouse.move(sx + 4, sy - 3, { steps: 8 });
+      const [sx, sy] = await t.planPoint(1, 1);
+      await page.mouse.move(sx + 2, sy - 1, { steps: 8 });
       await t.wait(400);
       t.expect(await page.locator('[data-testid=measure-leg]').count() === 3, 'each placed leg has its length written');
-      t.expect(/closed, area 56[.,]00 m²/.test(await page.locator('[data-testid=measure-total]').textContent()), 'back on the start the total says the loop\'s area');
+      t.expect(/closed, area 30[.,]00 m²/.test(await page.locator('[data-testid=measure-total]').textContent()), 'back on the start the total says the loop\'s area');
       await t.shot('measure-plan-loop', { clip: { x: 200, y: 120, width: 1200, height: 760 } });
-      await page.mouse.click(sx + 4, sy - 3);
+      await page.mouse.click(sx + 2, sy - 1);
       await t.wait(500);
-      t.expect(/closed, area 56[.,]00 m²/.test(await page.locator('.notice-status').textContent()), 'the notice says the closed loop\'s area');
+      t.expect(/closed, area 30[.,]00 m²/.test(await page.locator('.notice-status').textContent()), 'the notice says the closed loop\'s area');
       await t.keys('Escape');
     },
   },
@@ -19934,7 +19945,11 @@ export const scenes = [
       await t.ui({ view: 'plan' });
       const storey = await t.storey();
       await t.cmd('architecture.addWall', { storeyId: storey, x1: 0, y1: 0, x2: 6, y2: 3 });
+      // The wall and the new segment's first point (2, 5) on the screen, below the drawing methods palette: Fit frames the wall alone
+      // and leaves that point above the view. Fit first, so the plan's framing as it opens is over before the window is zoomed to.
       await t.fit();
+      await page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1, y: -2 }, { x: 8, y: 9 }));
+      await t.wait(400);
       await t.keys('w', 'a');
       await t.wait(300);
       const [ax, ay] = await t.planPoint(2, 5);

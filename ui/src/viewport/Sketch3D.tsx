@@ -174,6 +174,12 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
           .then((f) => {
             if (f && f.outline.length >= 3) faces.set(key, [...(faces.get(key) ?? []), f.outline.map((q) => ({ x: q[0], y: q[1], z: q[2] }))]);
             else flatless.add(key);
+            // A face locked (↓ or Shift) before its outline came: lit now, not only once the cursor moves again.
+            const d1 = useDirect.getState();
+            if (d1.locked && d1.plane?.key === key && !d1.plane.outline && d1.plane.pick) {
+              const o = outlineAt(key, normal, at);
+              if (o) useDirect.setState({ plane: { ...d1.plane, outline: o } });
+            }
             bump((k) => k + 1);
           })
           .catch(() => flatless.add(key))

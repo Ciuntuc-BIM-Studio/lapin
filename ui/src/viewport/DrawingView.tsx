@@ -431,7 +431,7 @@ export function DrawingView() {
         <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
-      <svg ref={ref} className={`plan-svg drawing-svg${tool?.gesture || cadStep?.want === 'point' ? ' tool' : tool || cadStep ? ' pick' : hoverId ? ' pick' : ''}`} data-testid="drawing"
+      <svg ref={ref} className={`plan-svg drawing-svg${tool?.gesture || cadStep?.want === 'point' ? ' plan-tool' : tool || cadStep ? ' plan-pick' : hoverId ? ' plan-pick' : ''}`} data-testid="drawing"
         onWheel={(e) => {
           // A wheel, a pinch or two fingers up and down zoom; two fingers sideways or Shift pan; one or the other for a whole run.
           const mode = wheelMode.current(e);

@@ -191,7 +191,7 @@ export function JoinDialog() {
           <dl className="fields">
             <dt>Link or code</dt><dd><input value={text} autoFocus data-field="join-code" placeholder="https://…#join=… or the code" onChange={(e) => setText(e.target.value)} /></dd>
             <dt>Host's address</dt><dd><input value={address} data-field="join-address" placeholder="192.168.0.31:47830" onChange={(e) => setAddress(e.target.value)} /></dd>
-            <dt>Your name</dt><dd><input value={name} placeholder="as the others see you" onChange={(e) => setName(e.target.value)} /></dd>
+            <dt>Your name</dt><dd><input value={name} data-field="join-name" placeholder="as the others see you" onChange={(e) => setName(e.target.value)} /></dd>
           </dl>
           <p className="muted small">Host's address: only for a session shared on a local network (the address and port the host's Share session shows). Leave it empty for a link or a code through a relay.</p>
           {text && !inv && <p className="error-text">{address.trim() ? 'That is not an address and a code: check them with the host.' : 'That is not an invitation: ask the host for the link again.'}</p>}

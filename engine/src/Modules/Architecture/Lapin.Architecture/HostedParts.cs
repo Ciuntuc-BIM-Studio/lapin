@@ -111,10 +111,11 @@ public sealed class HostedParts : ISplitFollower
         static bool OnLine((Vec2 A, Vec2 B, Vec2 D, double L) o, (Vec2 A, Vec2 B, Vec2 D, double L) n) =>
             o.L > 1e-9 && n.L > 1e-9 && Vec2.Dot(o.D, n.D) > 0.999 && Math.Abs(Vec2.Cross(o.D, n.A - o.A)) < 0.005 && Math.Abs(Vec2.Cross(o.D, n.B - o.A)) < 0.005
             && Math.Min(o.L, Vec2.Dot(n.B - o.A, o.D)) - Math.Max(0, Vec2.Dot(n.A - o.A, o.D)) > 1e-3;
+        var waiting = all.Select(z => z.Id).ToHashSet();
         foreach (var z in all)
         {
             var i = EdgeIndex(z.Str("face"))!.Value;
-            if (i >= old.Count) continue;
+            if (i >= old.Count) { waiting.Remove(z.Id); continue; }
             var oe = Edge(old, i);
             // Where the zone or line goes: each part and edge, and how its u is re-measured there.
             var targets = new List<(string Part, int Index, Func<Vec2, Vec2> Shift)>();
@@ -155,13 +156,15 @@ public sealed class HostedParts : ISplitFollower
                 if (z.Class == FinishZones.Class) a["covers"] = part;
                 if (Uv(a["seed"]) is { } sd) a["seed"] = J(shift(sd));
                 if (a["points"] is JsonArray pts) a["points"] = new JsonArray([.. pts.Select(n => Uv(n) is { } q ? (JsonNode)J(shift(q)) : n?.DeepClone())]);
+                // Two edges merged into one, painted alike: one finish on it. Only against the finishes already placed: one still
+                // to be moved is on its old edge's index, which another edge may have now (a corner added before it).
+                if (z.Class == FinishZones.Class && a["seed"] == null && m.OfClass(FinishZones.Class).Any(y => y.Id != z.Id && !waiting.Contains(y.Id)
+                    && y.Str("hostId") == part && y.Str("face") == (string?)a["face"] && y.Attrs["seed"] == null && Same(y.Attrs, a))) continue;
                 if (first && JsonNode.DeepEquals(a, z.Attrs)) { first = false; continue; }
-                // Two edges merged into one, painted alike: one finish on it.
-                if (z.Class == FinishZones.Class && a["seed"] == null && m.OfClass(FinishZones.Class).Any(y => y.Id != z.Id && y.Str("hostId") == part
-                    && y.Str("face") == (string?)a["face"] && y.Attrs["seed"] == null && Same(y.Attrs, a))) continue;
                 if (first) { ctx.Replace(z.With(attrs: a)); first = false; }
                 else Copy(ctx, z, a);
             }
+            waiting.Remove(z.Id);
             if (first) ctx.Remove(z.Id);
         }
     }
