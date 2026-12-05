@@ -168,6 +168,8 @@ const BUDGET_MB = 22;
 // 24 MB (25,165,824 bytes) leaves about 1 MB over the 24,138,878 bytes measured with W6d.
 // 25 on 30.11.2026, at the user's request: 0.1.2389 (plan shadows, the tabbed Properties panel, Find by GlobalId, door and
 // window styles, the furniture mask, SDK 1.1) stood at 24.0 MB, just over 24.
-const BUDGET_ALL_MB = 25;
+// 26 on 05.12.2026, at the user's request: the release after 0.1.2557 (the Parts editor and its special shapes, complex
+// line types, LAN sharing, live formulas in documents) stood at 25.1 MB, just over 25.
+const BUDGET_ALL_MB = 26;
 if (total.first > BUDGET_MB) { console.error(`build-web: the first load, ${total.first.toFixed(1)} MB, is over the ${BUDGET_MB} MB budget.`); process.exit(1); }
 if (total.all > BUDGET_ALL_MB) { console.error(`build-web: ${total.all.toFixed(1)} MB with the lazy parts is over the ${BUDGET_ALL_MB} MB budget.`); process.exit(1); }
