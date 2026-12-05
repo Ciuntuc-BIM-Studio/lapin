@@ -88,4 +88,88 @@ public partial class IfcRecognitionTests
         var volume = f.Session.Geometry(c.Id)!.Parts.Sum(p => Measure.Volume(p.Solid));
         Assert.Equal(0.16 * 2.5 + 0.81 * 0.3 + 2.0 * 2.4 * 0.2, volume, 6);
     }
+    /// <summary>A faceted prism: an <paramref name="n"/>-gon on a circle of <paramref name="d"/> (mm) about (cx, cy), from z0 up <paramref name="h"/>, as a B-rep.</summary>
+    static string FacetedRound(Foreign x, double cx, double cy, double z0, double d, double h, int n)
+    {
+        var f = x.F;
+        string P(double a, double b, double c) => f.Add("IFCCARTESIANPOINT", $"({R(a)},{R(b)},{R(c)})");
+        var lo = Enumerable.Range(0, n).Select(i => P(cx + d / 2 * Math.Cos(2 * Math.PI * i / n), cy + d / 2 * Math.Sin(2 * Math.PI * i / n), z0)).ToArray();
+        var hi = Enumerable.Range(0, n).Select(i => P(cx + d / 2 * Math.Cos(2 * Math.PI * i / n), cy + d / 2 * Math.Sin(2 * Math.PI * i / n), z0 + h)).ToArray();
+        string Face(IEnumerable<string> loop) => f.Add("IFCFACE", L([f.Add("IFCFACEOUTERBOUND", f.Add("IFCPOLYLOOP", L(loop)), True)]));
+        var faces = new List<string> { Face(lo.Reverse()), Face(hi) };
+        for (var i = 0; i < n; i++) faces.Add(Face([lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]]));
+        return f.Add("IFCFACETEDBREP", f.Add("IFCCLOSEDSHELL", L(faces)));
+    }
+
+    /// <summary>
+    /// Decision 1145: a drilled pier a program writes as an IfcFooting (Revit's "Structural Foundations"), a round prism deeper than
+    /// it is wide, comes in as Lapin's pile; its 32 facets and Lapin's chords are two facetings of one circle (decision 955), so the
+    /// gate allows their 1.5 mm apart in plan and no more. A round column of the same facets likewise. A round footing wider than it
+    /// is deep stays a reference (Lapin's pad footings are rectangles).
+    /// </summary>
+    [Fact]
+    public void A_faceted_round_footing_deeper_than_wide_comes_in_as_a_pile_and_a_faceted_round_column_native()
+    {
+        var x = new Foreign();
+        x.Element("IFCFOOTING", "pier", "Pier", x.Place(2000, 3000, 0), x.Shape(FacetedRound(x, 0, 0, -6000, 610, 6000, 32), "Brep"), Null);
+        x.Element("IFCFOOTING", "round-pad", "Round pad", x.Place(6000, 3000, 0), x.Shape(FacetedRound(x, 0, 0, -500, 1200, 500, 32), "Brep"), Null);
+        x.Element("IFCCOLUMN", "round-column", "C1", x.Place(9000, 3000, 0), x.Shape(FacetedRound(x, 0, 0, 0, 610, 3000, 32), "Brep"), E("COLUMN"));
+        var path = x.Write(Path.Combine(_dir, "round-footings.ifc"));
+        var f = Full();
+        var r = IfcImport.Run(f.Session, path, null, out _);
+        output.WriteLine(r.ToJson().ToJsonString());
+
+        var pier = f.Model.Get(Guid("foreign-test", "pier"))!;
+        Assert.Equal(IfcClass.Pile, pier.Class);
+        Assert.False(StoredBodies.Has(pier));
+        Assert.Equal("BORED", pier.PredefinedType);
+        var (section, _, length, _) = Piles.Spec(f.Model, pier);
+        Assert.Equal(("circle", 0.61, 6.0), (section.Kind, section.Width, length));
+        var (min, max) = f.Bounds(pier.Id);
+        Assert.Equal((-6.0, 0.0), (Math.Round(min.Z, 6), Math.Round(max.Z, 6)));
+        Assert.Equal(2.0, (min.X + max.X) / 2, 3);
+
+        var column = f.Model.Get(Guid("foreign-test", "round-column"))!;
+        Assert.Equal(IfcClass.Column, column.Class);
+        Assert.False(StoredBodies.Has(column));
+        Assert.Equal("circle", Columns.Spec(f.Model, column).Section.Kind);
+
+        var pad = f.Model.Get(Guid("foreign-test", "round-pad"))!;
+        Assert.True(StoredBodies.Has(pad));
+    }
+
+    /// <summary>
+    /// The two facetings' allowance (decision 955) only for an outline that is Lapin's arc: a square column has none, and a round
+    /// pile's file outline that strays from the circle by more than its facets' sagitta gets none either.
+    /// </summary>
+    [Fact]
+    public void Only_an_arc_of_lapins_chords_takes_the_two_facetings_allowance()
+    {
+        var f = Full();
+        var pile = (string)f.Run("structure.addPile", new System.Text.Json.Nodes.JsonObject { ["storeyId"] = f.Storey, ["x"] = 1.0, ["y"] = 2.0 })!["id"]!;
+        var column = (string)f.Run("structure.addColumn", new System.Text.Json.Nodes.JsonObject { ["storeyId"] = f.Storey, ["x"] = 5.0, ["y"] = 2.0 })!["id"]!;
+        // A 32-gon prism (m) on a circle of radius r about (cx, cy).
+        static MeshBuilder Round(double cx, double cy, double r, int n = 32)
+        {
+            var b = new MeshBuilder();
+            for (var k = 0; k < 2; k++)
+                for (var i = 0; i < n; i++) b.V.Add(new Vec3(cx + r * Math.Cos(2 * Math.PI * i / n), cy + r * Math.Sin(2 * Math.PI * i / n), k * 3.0));
+            for (var i = 1; i < n - 1; i++) { b.T.Add((0, i + 1, i)); b.T.Add((n, n + i, n + i + 1)); }
+            for (var i = 0; i < n; i++) { var j = (i + 1) % n; b.T.Add((i, j, n + j)); b.T.Add((i, n + j, n + i)); }
+            return b;
+        }
+        double Facet(string id, MeshBuilder file)
+        {
+            var native = f.Model.Get(id)!;
+            var mine = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, f.Model, f.Session.Catalog));
+            return RecognitionFidelity.Facet(native, f.Model, f.Session.Catalog, [file], mine);
+        }
+        // The pile's 0.6 m circle as 32 facets: their sagitta (1.44 mm) and Lapin's chord tolerance.
+        var allowed = Facet(pile, Round(1, 2, 0.3));
+        Assert.InRange(allowed * 1000, 1.4, 2.5);
+        // 3 mm wider than the circle: not a faceting of it, no allowance.
+        Assert.Equal(0, Facet(pile, Round(1, 2, 0.303)));
+        // A square column: its outline is no arc, whatever the file's facets.
+        Assert.Equal(0, Facet(column, Round(5, 2, 0.2)));
+    }
 }

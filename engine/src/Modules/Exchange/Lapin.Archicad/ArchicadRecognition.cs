@@ -319,8 +319,8 @@ public static class ArchicadRecognition
                 var (id, cls, body, _) = gated[gi];
                 if (m.Get(id) is not { } native) { return new(id, cls, "", null, false, true, null, null, null, null, "absorbed into another element", null, "archicad"); }
                 var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, m, services));
-                // A curved wall: Archicad's facets and Lapin's chords are two facetings of the arc its intent describes (decision 955).
-                var facet = PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
+                // A curved wall, a round column: Archicad's facets and Lapin's chords are two facetings of one arc (decision 955).
+                var facet = RecognitionFidelity.Facet(native, m, services, body, nativeMeshes);
                 // A curtain wall by its parts (decision 979): its members meet as Archicad's or Lapin's own do, not compared.
                 if (cls == "IfcCurtainWall" && Args.TryPoint(native.Attrs["start"]) is { } cs && Args.TryPoint(native.Attrs["end"]) is { } ce && (ce - cs).Length > 1e-6)
                     return RecognitionFidelity.CheckCurtain(id, cls, native.Class, native.Name, body, RecognitionFidelity.NativeGeometry(native, m, services), (ce - cs).Normalized(), gate, source: "archicad");

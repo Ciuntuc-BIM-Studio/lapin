@@ -245,8 +245,8 @@ public static class MeshRecognition
                     continue;
                 }
                 var nativeMeshes = RecognitionFidelity.Meshes(RecognitionFidelity.NativeGeometry(native, edit.Model, services));
-                // A curved wall: the file's facets and Lapin's chords two facetings of one arc (decision 955).
-                var facet = native.Class == IfcClass.Wall && PathCurve.Of(native) is { IsArc: true } arc ? RecognitionFidelity.ArcFacet(body, nativeMeshes, arc.Centre) : 0;
+                // A curved wall, a round pile: the file's facets and Lapin's chords two facetings of one arc (decision 955).
+                var facet = RecognitionFidelity.Facet(native, edit.Model, services, body, nativeMeshes);
                 checks.Add(RecognitionFidelity.Check(id, cls, native.Class, native.Name, body, nativeMeshes, gate,
                     source: "triangles", joinedTo: RecognitionFidelity.JoinedTo(edit.Model, id), facet: facet));
             }
@@ -308,7 +308,7 @@ public static class MeshRecognition
         // A wall's layers are the parts standing its whole height; a piece inside it (a lintel over an opening) is left to the wall.
         var (pz0, pz1) = (g.Parts.Min(p => p.Solid.Vertices.Min(q => q.Z)), g.Parts.Max(p => p.Solid.Vertices.Max(q => q.Z)));
         var layers = wallLike ? [.. g.Parts.Where(p => p.Solid.Vertices.Min(q => q.Z) < pz0 + 2e-3 && p.Solid.Vertices.Max(q => q.Z) > pz1 - 2e-3)] : g.Parts.ToList();
-        var read = layers.Select(p => PartShape(p.Solid, wallLike, cls == IfcClass.Slab, cls == IfcClass.Column)).ToList();
+        var read = layers.Select(p => PartShape(p.Solid, wallLike, cls == IfcClass.Slab, cls is IfcClass.Column or IfcClass.Pile or IfcClass.Footing)).ToList();
         return new(g, box, layers, read);
     }
 
@@ -334,7 +334,7 @@ public static class MeshRecognition
         if (prisms.FirstOrDefault(p => p.Vertical) is { } up) return (up, []);
         if (wall) return Envelope(s);
         // A column cut by a slope is also a prism lying on its side, which says nothing of where it stands.
-        if (standing && StandingOutline(s) is { } column) return (column, []);
+        if (standing && (StandingOutline(s) ?? Upright(s)) is { } column) return (column, []);
         if (prisms.FirstOrDefault() is { } p) return (p, []);
         return flat && TopOutline(s) is { } top ? (top, []) : null;
     }
@@ -362,6 +362,31 @@ public static class MeshRecognition
         if (tops.Any(f => f.Outer.Any(i => Math.Abs(Vec3.Dot(v[i] - o, n)) > tol))) return null;
         var outline = Footprints.Plan(Loop(bottoms[0].Outer));
         if (outline.Count < 3 || !v.All(p => OnOutline(outline, new Vec2(p.X, p.Y), tol))) return null;
+        return new ShapePrism([.. outline.Select(q => new Vec3(q.X, q.Y, z0))], [], new Vec3(0, 0, z1 - z0), false, "mesh");
+    }
+
+    /// <summary>
+    /// An upright prism read by its vertices, whatever its sides' triangles (decision 1145: a round pier's side, its facets split
+    /// into slivers whose normals lean by rounding, so no side reads as a vertical face): one level face at its bottom and one at
+    /// its top, the top's outline the bottom's, and every vertex standing on that outline in plan (a ledge, a notch, a taper or a
+    /// bulge has corners off it).
+    /// </summary>
+    static ShapePrism? Upright(Solid s)
+    {
+        const double tol = 2e-3;
+        var v = s.Vertices;
+        var (z0, z1) = (v.Min(p => p.Z), v.Max(p => p.Z));
+        if (z1 - z0 < 0.01) return null;
+        List<Vec3> Loop(int[] idx) => [.. idx.Select(i => v[i])];
+        var bottoms = s.Faces.Where(f => f.Normal.Z < -0.999 && Loop(f.Outer).All(p => Math.Abs(p.Z - z0) < tol)).ToList();
+        var tops = s.Faces.Where(f => f.Normal.Z > 0.999 && Loop(f.Outer).All(p => Math.Abs(p.Z - z1) < tol)).ToList();
+        if (bottoms.Count != 1 || tops.Count != 1 || bottoms[0].Holes.Length > 0 || tops[0].Holes.Length > 0) return null;
+        var outline = Footprints.Plan(Loop(bottoms[0].Outer));
+        var top = Footprints.Plan(Loop(tops[0].Outer));
+        if (outline.Count < 3 || top.Count < 3) return null;
+        // The same outline at the top: its corners on the bottom's and the bottom's on its own (not a twisted or a tapered body).
+        if (!top.All(p => OnOutline(outline, p, tol)) || !outline.All(p => OnOutline(top, p, tol))) return null;
+        if (!v.All(p => OnOutline(outline, new Vec2(p.X, p.Y), tol))) return null;
         return new ShapePrism([.. outline.Select(q => new Vec3(q.X, q.Y, z0))], [], new Vec3(0, 0, z1 - z0), false, "mesh");
     }
 

@@ -387,4 +387,62 @@ public sealed class SpeckleMembersTests
         Assert.Null(f.Model.Get(c2));
         Assert.True(Native(f.Model.Get(c1)!));
     }
+
+    /// <summary>
+    /// A drilled pier as Revit's connector sends it (decision 1145): a 32-gon about (x, y) of diameter d (mm), from its foot z0 up to z1, its
+    /// sides split at a vertex near the foot of each edge, half a millimetre off it in plan, so the slivers by it lean and no
+    /// side reads as a vertical face.
+    /// </summary>
+    static DataObject Pier(string appId, double x, double y, double d, double z0, double z1, int n = 32)
+    {
+        var v = new List<double>();
+        void Add(double px, double py, double pz) => v.AddRange([px, py, pz]);
+        for (var i = 0; i < n; i++) Add(x + d / 2 * Math.Cos(2 * Math.PI * i / n), y + d / 2 * Math.Sin(2 * Math.PI * i / n), z0);
+        for (var i = 0; i < n; i++) Add(x + d / 2 * Math.Cos(2 * Math.PI * i / n), y + d / 2 * Math.Sin(2 * Math.PI * i / n), z1);
+        // A vertex on each vertical edge near its foot, half a millimetre off it in plan (rounding), so the slivers by it lean.
+        for (var i = 0; i < n; i++) Add(x + (d / 2 + 0.5 * (i % 2 == 0 ? 1 : -1)) * Math.Cos(2 * Math.PI * i / n), y + (d / 2 + 0.5 * (i % 2 == 0 ? 1 : -1)) * Math.Sin(2 * Math.PI * i / n), z0 + (z1 - z0) * (0.01 + 0.01 * i / n));
+        var f = new List<int>();
+        for (var i = 1; i < n - 1; i++) f.AddRange([3, 0, i + 1, i, 3, n, n + i, n + i + 1]);
+        for (var i = 0; i < n; i++)
+        {
+            var j = (i + 1) % n;
+            int b0 = i, b1 = j, t0 = n + i, t1 = n + j, m0 = 2 * n + i, m1 = 2 * n + j;
+            f.AddRange([3, b0, b1, m1, 3, b0, m1, t1, 3, b0, t1, t0, 3, b0, t0, m0]);
+        }
+        var mesh = new SMesh { applicationId = appId + "/mesh", units = "mm", vertices = v, faces = f };
+        return Obj(appId, "Structural Foundations", $"SFD_Round: {d:0}mm", mesh);
+    }
+
+    /// <summary>
+    /// Decision 1145: Revit's round drilled piers, sent as "Structural Foundations" with sliver side triangles, come in as Lapin's
+    /// native piles (their prism read by its vertices), measured with the two facetings' allowance of their 32-gon and Lapin's circle
+    /// (decision 955); received again unchanged, they stay; a round footing wider than deep stays a reference, saying why.
+    /// </summary>
+    [Fact]
+    public async Task Round_drilled_piers_sent_as_foundations_come_in_as_native_piles()
+    {
+        var (f, module) = Project();
+        var version = Version(Pier("p1", 2000, 3000, 610, -6000, 0), Pier("p2", 6000, 3000, 762, -8100, -500), Pier("pad", 9000, 3000, 1500, -600, 0));
+        var r = Receive(f, module, await RoundTrip(version), "v1");
+        var p1 = ByApp(f, "p1")!;
+        Assert.True(p1.Class == IfcClass.Pile, (string?)p1.Attrs[SpeckleReceive.Key]!["why"]);
+        Assert.True(Native(p1));
+        Assert.Equal("BORED", p1.PredefinedType);
+        var (section, _, length, _) = Piles.Spec(f.Model, p1);
+        Assert.Equal(("circle", 0.61, 6.0), (section.Kind, section.Width, length));
+        var (lo, hi) = f.Bounds(p1.Id);
+        Assert.Equal((-6.0, 0.0), (Math.Round(lo.Z, 6), Math.Round(hi.Z, 6)));
+        Assert.Equal(2.0, (lo.X + hi.X) / 2, 3);
+        var p2 = ByApp(f, "p2")!;
+        Assert.True(Native(p2));
+        var level = Piles.Level(p2, f.Model);
+        Assert.Equal(("circle", 0.762, -0.5, -8.1), (Piles.Spec(f.Model, p2).Section.Kind, Piles.Spec(f.Model, p2).Section.Width, Math.Round(level.Top, 6), Math.Round(level.Bottom, 6)));
+        var pad = ByApp(f, "pad")!;
+        Assert.False(Native(pad));
+        Assert.Contains("round footing", (string?)pad.Attrs[SpeckleReceive.Key]!["why"] ?? "");
+        // Received again as it was: the piles stay, with their ids.
+        Receive(f, module, await RoundTrip(version), "v2");
+        Assert.Equal(p1.Id, ByApp(f, "p1")!.Id);
+        Assert.True(Native(ByApp(f, "p1")!));
+    }
 }

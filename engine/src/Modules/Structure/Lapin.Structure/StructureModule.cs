@@ -36,6 +36,8 @@ public sealed class StructureModule : ILapinModule
         r.Service<IIfcSweptBodies>(new FootingIfcBodies());
         r.Service<IIfcSweptBodies>(new FrameIfcBodies());
         r.Service<IIfcSweptBodies>(new PileIfcBodies());
+        // A round column's or pile's chords and a file's facets: two facetings of one arc for the fidelity gate (decision 955).
+        r.Service<IPlanArcs>(new StructurePlanArcs());
         // The configurators' previews (decision 529): a pile type, a column type with its capital and drop panel.
         r.Service<ITypePreview>(new PileTypePreview());
         // A footing moved, turned or mirrored takes the piles it carries with it, in the same undo step (decision 1026).

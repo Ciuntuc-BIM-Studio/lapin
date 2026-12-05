@@ -330,7 +330,18 @@ public sealed class ForeignMembers : IIfcRecognizer
     {
         if (!One(e, ctx, p => p.Vertical, "a footing whose body is not one vertical prism", out var prism)) return null;
         var plan = Footprints.Plan(prism.Outer);
-        if (Footprints.Rectangle(plan) is not { } r) { ctx.Skip("a footing that is not a rectangle"); return null; }
+        if (Footprints.Rectangle(plan) is not { } r)
+        {
+            // A round foundation deeper than it is wide (a drilled pier, Revit's "Structural Foundations"): Lapin's pile (decision 1145).
+            if (ColumnSection(plan) is { Section.Kind: "circle" } round)
+            {
+                if (prism.Height > round.Section.Width) return Pile(edit, e, ctx);
+                ctx.Skip("a round footing wider than it is deep (Lapin's pad footings are rectangles)");
+                return null;
+            }
+            ctx.Skip("a footing that is not a rectangle");
+            return null;
+        }
         var storey = edit.Model.Get(e.StoreyId);
         if (storey == null) { ctx.Skip("a footing without a storey"); return null; }
         if (Math.Max(r.Width, r.Depth) > 4 * Math.Min(r.Width, r.Depth)) return StripFooting(edit, e, prism, r, storey, ctx);
@@ -350,6 +361,7 @@ public sealed class ForeignMembers : IIfcRecognizer
 
     /// <summary>
     /// A pile (decision 1018): one vertical prism, round, square, rectangular or a regular polygon, its top where the file has it
+    /// (also a file's footing that is a round prism deeper than it is wide, decision 1145: a drilled pier sent as a foundation)
     /// (its storey's elevation plus its offset; it carries no footing of Lapin's, an import reproduces the file), its kind the
     /// file's PredefinedType (BORED when it says none). The piles of one file type share a native type while their section and
     /// length are the same. A pile with a bell (not a prism) stays a reference.

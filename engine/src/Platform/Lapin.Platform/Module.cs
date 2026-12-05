@@ -310,6 +310,17 @@ public interface ILayeredEnvelopes
     IReadOnlyList<(Solid Solid, string? Material)>? Layers(Entity element, IModelView model);
 }
 
+/// <summary>
+/// The arc an element's outline follows in plan where its class's module makes that curve of its own chords (<see cref="Chords"/>):
+/// a round column's or pile's section about where it stands. A curved element along a path (a wall, a beam) is read from its path
+/// (<see cref="PathCurve"/>) and needs none. The fidelity gate allows two facetings of one arc by it (decision 955). Null for an
+/// element whose outline follows no arc. A module registers one as a service for the classes it owns.
+/// </summary>
+public interface IPlanArcs
+{
+    Vec2? Centre(Entity element, IModelView model);
+}
+
 public interface ICutters
 {
     /// <summary>The classes that take part in cutting, with the priority their module gives them.</summary>

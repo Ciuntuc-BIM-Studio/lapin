@@ -474,6 +474,21 @@ public static class RecognitionFidelity
     }
 
     /// <summary>
+    /// The allowance in plan for two facetings of one arc (decision 955, <see cref="ArcFacet"/>) for any native element whose
+    /// outline in plan Lapin makes of its own chords: a curved element's path (a wall's, a beam's arc), else the arc its module
+    /// says its outline follows (<see cref="IPlanArcs"/>: a round column's or pile's section). 0 for any other element, whose
+    /// outline is measured as the gate has it. Every gate (IFC, triangles, Archicad) asks this one.
+    /// </summary>
+    public static double Facet(Entity native, IModelView model, IServices? services, IReadOnlyList<MeshBuilder> file, IReadOnlyList<MeshBuilder> nativeMeshes)
+    {
+        Vec2? centre = PathCurve.Of(native) is { IsArc: true } arc ? arc.Centre : null;
+        if (centre == null && services != null)
+            foreach (var a in services.All<IPlanArcs>())
+                if (a.Centre(native, model) is { } c) { centre = c; break; }
+        return centre is { } at ? ArcFacet(file, nativeMeshes, at) : 0;
+    }
+
+    /// <summary>
     /// How far two facetings of one arc in plan may stand apart (decision 955): a file that gives a curved element as flat facets
     /// (Archicad's 3D, an IFC faceted body) and Lapin, which makes the same arc of its own chords (<see cref="Chords"/>), each stray
     /// from the true arc, the file by up to its facets' sagitta, Lapin by <see cref="Chords.Tolerance"/>. The arc is the native
