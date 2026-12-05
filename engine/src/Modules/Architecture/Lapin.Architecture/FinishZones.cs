@@ -215,7 +215,14 @@ public static class FinishZones
             var start = Walls.Start(host);
             o = new Vec3(start.X, start.Y, face.Outline.Min(p => p.Z)) + n * Vec3.Dot(face.Outline[0] - new Vec3(start.X, start.Y, face.Outline[0].Z), n);
         }
-        else if (host.Class == IfcClass.Slab && Slabs.Contour(host) is { Count: > 0 } c) o = new Vec3(c[0].X, c[0].Y, face.Outline[0].Z);
+        // A floor's: from its first point, brought onto the face's plane (forum topic 370, decision 1161): an edge's plane passes
+        // through that point only when the edge starts or ends there, and a body laid from a point off it stood that far away from
+        // the edge (a slanted edge's far off, a square one's on the opposite side). Along the plane nothing moves: (u, v) are as before.
+        else if (host.Class == IfcClass.Slab && Slabs.Contour(host) is { Count: > 0 } c)
+        {
+            o = new Vec3(c[0].X, c[0].Y, face.Outline[0].Z);
+            o += n * Vec3.Dot(face.Outline[0] - o, n);
+        }
         Vec2 Map(Vec3 p) { var d = p - o; return new(Vec3.Dot(d, u), Vec3.Dot(d, v)); }
         var outline = face.Outline.Select(Map).ToList();
         var holes = (face.Holes ?? []).Select(h => h.Select(Map).ToList()).ToList();

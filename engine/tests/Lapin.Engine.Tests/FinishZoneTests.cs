@@ -546,4 +546,39 @@ public class FinishZoneTests : IDisposable
         Assert.Equal(2, Zones(f, ids[1]).Count);
         Assert.All(all, z => Assert.True(f.Session.Geometry(z.Id)!.Parts.Count > 0));
     }
+
+    /// <summary>
+    /// Forum topic 370, post 4 (decision 1161): a floor with a slanted edge (a corner cut at 45°, as the tester's file has) painted on
+    /// every edge: each finish lies on its own edge, 2 mm out of it. Before, a floor's faces were laid from its first point, so an
+    /// edge's finish stood on a line through that point parallel to the edge: on the edge for the two edges meeting there only, the
+    /// opposite edges' finishes on top of those, the slanted one's 1.41 m out in the room.
+    /// </summary>
+    [Fact]
+    public void Every_edge_of_a_floor_with_a_slanted_corner_is_painted_on_itself()
+    {
+        var f = new Fixture();
+        // 5.6 × 3.9 m, its north-east corner cut by a 2 × 2 m slant (Edge[2], facing north-east).
+        Vec2[] pts = [new(0, 0), new(5.6, 0), new(5.6, 1.9), new(3.6, 3.9), new(0, 3.9)];
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Ring([.. pts.Select(p => (p.X, p.Y))]) })!["id"]!;
+        var sb = f.Bounds(slab);
+        const double t = 0.002;
+        for (var i = 0; i < pts.Length; i++)
+        {
+            var zone = (string)f.Run("architecture.paintFinish", new JsonObject
+            {
+                ["hostId"] = slab, ["face"] = $"Edge[{i}]", ["whole"] = true,
+                ["layers"] = new JsonArray(new JsonObject { ["material"] = "Edge paint", ["thickness"] = t }),
+            })!["id"]!;
+            var (a, b) = (pts[i], pts[(i + 1) % pts.Length]);
+            var outward = -(b - a).Normalized().Perp;
+            // The body's middle: the edge's middle, half the paint out of it, half way up the floor.
+            var mid = (a + b) * 0.5 + outward * (t / 2);
+            var zb = f.Bounds(zone);
+            Assert.Equal(mid.X, (zb.Min.X + zb.Max.X) / 2, 6);
+            Assert.Equal(mid.Y, (zb.Min.Y + zb.Max.Y) / 2, 6);
+            Assert.Equal(sb.Min.Z, zb.Min.Z, 6);
+            Assert.Equal(sb.Max.Z, zb.Max.Z, 6);
+            Assert.Equal((b - a).Length * (sb.Max.Z - sb.Min.Z), Net(f, zone), 6);
+        }
+    }
 }
