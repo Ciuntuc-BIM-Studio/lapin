@@ -19,14 +19,33 @@ export const KINDS = {
   mapping: { ext: ['lapinmapping'], code: false },
   families: { ext: ['lapinfamily'], code: false },
   script: { ext: ['py'], code: true },
+  // An extension module (lapin-pro: docs/plan-extension-modules.md): a .lapinext zip with a C# engine half and/or a JS
+  // interface plug-in, desktop only; its layout is checked by lapinext.mjs.
+  module: { ext: ['lapinext'], code: true },
 };
-export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.write', 'network', 'process'];
+/** `full`: an extension module's (nothing restricts its code), required for kind module and asked by no other kind. */
+export const PERMISSIONS = ['model.read', 'model.write', 'files.read', 'files.write', 'network', 'process', 'full'];
+
+/** Who may publish an extension module (plan-extension-modules §4.1): GitHub accounts the maintainer lists, matched with author.github. */
+export const MODULE_AUTHORS = ['Ciuntuc-BIM-Studio', 'bau-tech'];
+/** The interface's languages besides English (lapin-pro ui/src/i18n): a plug-in ships ui/i18n/<lang>.json for each (§3.3). */
+export const UI_LANGUAGES = ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'];
+/** A contract or SDK version a module is built against: 1.x (any minor) or 1.2 (that minor or later). */
+export const CONTRACT = /^(0|[1-9]\d*)\.(x|0|[1-9]\d*)$/;
+/** A file or folder name inside a .lapinext. */
+export const PACKAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const EULA_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:txt|md)$/;
+/** The fixed files at a .lapinext's root. */
+export const RESERVED_ROOT = ['manifest.json', 'module.json', 'LICENSE.txt', 'FILES.sha256'];
+/** An extension module's module id: its id's last part (ro.ciuntucbimstudio.planning-plus → planning-plus), the prefix of its commands and CSS classes. */
+export const moduleIdOf = (id) => id.slice(id.lastIndexOf('.') + 1);
 export const MAX_PACKAGE = 64 * 1024 * 1024;
 
 /**
  * Paid extensions (lapin-pro: docs/plan-extensions.md §12, stage 2a): sold by their authors through their own shop, whose
  * public licence API the store asks. The providers accepted, and the kinds that may be sold (named one by one, so a kind
- * added later is not for sale until someone decides it: JS plug-ins and C# modules wait for a sandbox).
+ * added later is not for sale until someone decides it: JS plug-ins and C# modules wait for a sandbox). Extension
+ * modules are free for now: `module` is not among them until the user decides (plan-extension-modules §5).
  */
 // Gumroad only: Lemon Squeezy closed sign-ups on 16.11.2026 and stops on 31.03.2027 (Lapin decision 660); merchants
 // without a licence API (Stripe Managed Payments, Paddle) wait for store-issued keys (lapin-pro plan-extensions §12.10).
@@ -132,13 +151,19 @@ export function validateManifest(o, { local = false } = {}) {
   }
   if (!str(o.license)) e.push('license is required: an SPDX expression (MIT, CC-BY-4.0…).');
   else if (!isSpdx(o.license)) e.push(`license „${o.license}” is not an SPDX expression.`);
-  if (!isRange(o.lapin)) e.push('lapin must be a range of Lapin versions (>=0.1.860).');
+  // A draft may leave the range for the release it waits on (PLACEHOLDER): it is never published so (placeholdersOf).
+  if (!isRange(o.lapin) && o.lapin !== PLACEHOLDER) e.push('lapin must be a range of Lapin versions (>=0.1.860).');
   const kind = KINDS[o.kind];
   if (!kind) e.push(`kind must be one of ${Object.keys(KINDS).join(', ')}.`);
   if (o.tags !== undefined && (!Array.isArray(o.tags) || o.tags.length > 12 || o.tags.some((t) => !str(t) || t.length > 30))) e.push('tags must be at most 12 short texts.');
   if (o.languages !== undefined && (!Array.isArray(o.languages) || o.languages.some((l) => typeof l !== 'string' || !/^[a-z]{2}$/.test(l)))) e.push('languages must be two-letter codes (ro, en).');
   if (o.permissions !== undefined && (!Array.isArray(o.permissions) || o.permissions.some((p) => !PERMISSIONS.includes(p)))) e.push(`permissions must be among ${PERMISSIONS.join(', ')}.`);
   if (kind && !kind.code && Array.isArray(o.permissions) && o.permissions.length) e.push('A content pack asks for no permission: it holds no code.');
+  if (o.kind === 'module') validateModule(o, e);
+  else {
+    if (Array.isArray(o.permissions) && o.permissions.includes('full')) e.push('Only an extension module asks for full access.');
+    for (const k of ['engine', 'contract', 'ui', 'sdk', 'eula', 'tools']) if (o[k] !== undefined) e.push(`${k} is for an extension module only.`);
+  }
   if (o.requires !== undefined && (!Array.isArray(o.requires) || o.requires.some((r) => !str(r) || !ID.test(r)))) e.push('requires must be module ids.');
   const c = o.contents;
   if (!c || typeof c !== 'object' || !str(c.file) || /[\\/]/.test(c.file)) e.push("contents.file is required: the package file's name.");
@@ -179,6 +204,106 @@ export function validateManifest(o, { local = false } = {}) {
   if (o.kind === 'rules' && o.indicative !== true) e.push('A rule pack says its values are indicative: indicative must be true.');
   if (o.kind === 'priceList' && o.indicative !== true) e.push('A price list says its prices are indicative: indicative must be true.');
   if (o.indicative !== undefined && typeof o.indicative !== 'boolean') e.push('indicative must be true or false.');
+  return e;
+}
+
+/** An extension module's own fields (plan-extension-modules §1, §4, §5), as lapin-pro's manifest.ts checks them. */
+/** A tool's name (lapin-pro decision 1011): its engine's ExtensionTools.IsName, the interface's manifest.ts TOOL_NAME. */
+export const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+/** The platforms a package may carry tools for, as .NET names them (lapin-pro ExtensionTools.Rids). */
+export const TOOL_RIDS = ['osx-arm64', 'osx-x64', 'win-x64', 'win-arm64', 'linux-x64', 'linux-arm64'];
+
+function validateModule(o, e) {
+  const a = o.author;
+  if (!a || typeof a !== 'object' || typeof a.github !== 'string' || !MODULE_AUTHORS.some((x) => x.toLowerCase() === a.github.toLowerCase())) e.push(`An extension module is published by the authors the maintainer lists (author.github one of ${MODULE_AUTHORS.join(', ')}).`);
+  if (!Array.isArray(o.permissions) || !o.permissions.includes('full')) e.push('An extension module runs code with full access: permissions must include full.');
+  if (o.engine === undefined && o.ui === undefined) e.push('An extension module has an engine half, an interface half, or both: engine or ui is required.');
+  if (o.engine !== undefined) {
+    const g = o.engine;
+    if (!g || typeof g !== 'object' || Array.isArray(g) || Object.keys(g).some((k) => k !== 'assembly') || typeof g.assembly !== 'string' || !PACKAGE_NAME.test(g.assembly) || !g.assembly.toLowerCase().endsWith('.dll')) e.push("engine must be { assembly }: the engine module's .dll, a file name in the package's engine/ folder.");
+    if (typeof o.contract !== 'string' || !CONTRACT.test(o.contract)) e.push('contract must be the engine contract it is built against (1.x, 1.2).');
+  } else if (o.contract !== undefined) e.push('contract goes with engine.');
+  if (o.ui !== undefined) {
+    const u = o.ui;
+    if (!u || typeof u !== 'object' || Array.isArray(u) || Object.keys(u).some((k) => k !== 'css') || (u.css !== undefined && typeof u.css !== 'boolean')) e.push('ui must be { css? }: the plug-in is ui/plugin.js, its styles ui/plugin.css when css is true.');
+    if (typeof o.sdk !== 'string' || !CONTRACT.test(o.sdk)) e.push('sdk must be the interface SDK it is built against (1.x, 1.2).');
+  } else if (o.sdk !== undefined) e.push('sdk goes with ui.');
+  if (o.tools !== undefined) {
+    // Programs of its own (lapin-pro decision 1011, contract 1.2): native, at tools/<platform>/<name>, run apart by its engine half.
+    const t = o.tools;
+    if (!Array.isArray(t) || t.length === 0 || t.length > 16 || t.some((x) => typeof x !== 'string' || !TOOL_NAME.test(x)) || new Set(t.map((x) => String(x).toLowerCase())).size !== t.length) e.push('tools must be the names of its programs (letters, digits, - and _), each once.');
+    else if (o.engine === undefined) e.push('tools go with engine: its engine half runs them.');
+    if (!Array.isArray(o.permissions) || !o.permissions.includes('process')) e.push('An extension module with tools runs programs: permissions must include process.');
+  }
+  if (o.eula !== undefined) {
+    const l = o.eula;
+    if (!l || typeof l !== 'object' || Array.isArray(l) || typeof l.file !== 'string' || !EULA_FILE.test(l.file) || RESERVED_ROOT.includes(l.file) || !str(l.version) || l.version.length > 40) e.push("eula must be { file, version }: a .txt or .md file at the package's root (not LICENSE.txt) and its version.");
+  }
+}
+
+// ------------------------------------------------------------ the catalogue's own rules for modules (not Lapin's)
+
+/**
+ * Where an extension module's package is built from (stage S6): the source repository and the exact commit, the lapin-pro
+ * commit it builds against (the contract assemblies, @lapin/extension-kit, the shared libraries' lockfile), and the
+ * toolchain. The catalogue's CI rebuilds the package from these (tools/build-module.mjs) and it must come out byte for byte
+ * the manifest's package. Catalogue-only: it sits in `package`, which describes the zip and is never in the zip, so the
+ * package's own manifest.json stays the catalogue's but for `package`, as Lapin checks.
+ */
+export const SOURCE_KEYS = ['repo', 'commit', 'tag', 'lapinPro', 'lapinProRepo', 'dotnet', 'node'];
+export const LAPIN_PRO_REPO = 'https://github.com/Ciuntuc-BIM-Studio/lapin-pro';
+const COMMIT = /^[0-9a-f]{40}$/;
+const GIT_URL = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9._\/-]+$/;
+const TAG = /^[A-Za-z0-9][A-Za-z0-9._\/-]{0,99}$/;
+
+/** What the index says of a module's package, set by publish.mjs from the package itself (never written by hand). */
+export const PACKAGE_MODULE_KEYS = ['requires', 'files', 'unpacked', 'desktopOnly'];
+
+/** The marker of a value the publisher has still to fill in: a manifest holding it is a draft, never published. */
+export const PLACEHOLDER = 'PLACEHOLDER';
+
+/** Where a manifest still holds a placeholder ("license", "eula.version"…): none, it may be published. */
+export function placeholdersOf(o, path = '') {
+  if (typeof o === 'string') return o.includes(PLACEHOLDER) ? [path || '(the manifest)'] : [];
+  if (Array.isArray(o)) return o.flatMap((v, i) => placeholdersOf(v, `${path}[${i}]`));
+  if (o && typeof o === 'object') return Object.entries(o).flatMap(([k, v]) => placeholdersOf(v, path ? `${path}.${k}` : k));
+  return [];
+}
+export const isDraft = (m) => placeholdersOf(m).length > 0;
+
+/**
+ * The catalogue's rules beyond Lapin's manifest rules (validateManifest stays equal to Lapin's manifest.ts): a module names
+ * its source (package.source), another kind does not; package.module, when there, is what publish.mjs wrote.
+ */
+export function catalogueProblems(o) {
+  const e = [];
+  const p = o?.package;
+  if (!p || typeof p !== 'object') return e;
+  if (o.kind !== 'module') {
+    if (p.source !== undefined) e.push('package.source is for an extension module only.');
+    if (p.module !== undefined) e.push('package.module is for an extension module only.');
+    return e;
+  }
+  const s = p.source;
+  if (!s || typeof s !== 'object' || Array.isArray(s)) {
+    e.push('An extension module names its source: package.source { repo, commit, lapinPro, dotnet, node } (its package is rebuilt from it, byte for byte).');
+    return e;
+  }
+  for (const k of Object.keys(s)) if (!SOURCE_KEYS.includes(k)) e.push(`package.source.${k} is not a source field (${SOURCE_KEYS.join(', ')}).`);
+  if (typeof s.repo !== 'string' || !GIT_URL.test(s.repo)) e.push('package.source.repo must be the https address of its git repository.');
+  if (s.commit !== PLACEHOLDER && (typeof s.commit !== 'string' || !COMMIT.test(s.commit))) e.push('package.source.commit must be the full commit (40 lowercase hex digits) the package is built from.');
+  if (s.tag !== undefined && (typeof s.tag !== 'string' || !TAG.test(s.tag))) e.push('package.source.tag must be a tag name (v1.0.0), which must point at the commit.');
+  if (s.lapinPro !== PLACEHOLDER && (typeof s.lapinPro !== 'string' || !COMMIT.test(s.lapinPro))) e.push('package.source.lapinPro must be the full lapin-pro commit it builds against.');
+  if (s.lapinProRepo !== undefined && (typeof s.lapinProRepo !== 'string' || !GIT_URL.test(s.lapinProRepo))) e.push('package.source.lapinProRepo must be an https git address.');
+  if (o.engine !== undefined && (typeof s.dotnet !== 'string' || !/^\d+\.\d+\.\d+$/.test(s.dotnet))) e.push('package.source.dotnet must be the exact .NET SDK it builds with (10.0.300).');
+  if (s.dotnet !== undefined && (typeof s.dotnet !== 'string' || !/^\d+\.\d+\.\d+$/.test(s.dotnet))) e.push('package.source.dotnet must be an exact .NET SDK version (10.0.300).');
+  if (typeof s.node !== 'string' || !/^\d+(?:\.\d+){0,2}$/.test(s.node)) e.push('package.source.node must be the Node version it builds with (22, or 22.22.3).');
+  const x = p.module;
+  if (x !== undefined) {
+    const okReq = (r) => r && typeof r === 'object' && !Array.isArray(r) && Object.entries(r).every(([k, v]) => ID.test(k) && typeof v === 'string');
+    if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).some((k) => !PACKAGE_MODULE_KEYS.includes(k))
+      || !okReq(x.requires) || !Number.isInteger(x.files) || x.files < 1 || !Number.isInteger(x.unpacked) || x.unpacked < 1 || x.desktopOnly !== true) e.push('package.module is written by publish.mjs: { requires, files, unpacked, desktopOnly: true }.');
+  }
   return e;
 }
 
@@ -351,6 +476,7 @@ export function checkPackage(kind, bytes) {
       if (!/^# lapin:/m.test(text.split('\n').slice(0, 5).join('\n'))) throw new Error('a script starts with its header line: # lapin: name="…", version="…"');
       return [];
     }
+    case 'module': throw new Error('an extension module is checked with its manifest: lapinext.mjs, checkLapinext');
     default: throw new Error(`no such kind: ${kind}`);
   }
 }
