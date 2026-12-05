@@ -900,8 +900,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         if (catalog.HostOnlyNames.Count == 0) return false;
         if (method == "doc.query") return catalog.IsHostOnly((string?)p["name"]);
         if (method != "doc.execute") return false;
-        if (catalog.IsHostOnly((string?)p["command"])) return true;
-        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsHostOnly((string?)o["command"]));
+        return CommandsIn(p).Any(catalog.IsHostOnly);
     }
 
     /// <summary>What a guest is told when they ask for an extension's command.</summary>
@@ -917,16 +916,29 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     public static bool ExtensionCommand(string method, JsonObject p, ModuleCatalog catalog)
     {
         if (method != "doc.execute" || catalog.ExtensionModules.Count == 0) return false;
-        if (catalog.IsExtensionCommand((string?)p["command"])) return true;
-        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && catalog.IsExtensionCommand((string?)o["command"]));
+        return CommandsIn(p).Any(catalog.IsExtensionCommand);
     }
 
     /// <summary>Whether a <c>doc.execute</c> names a host-only command, itself or as a step of its batch.</summary>
     static bool HostOnly(JsonObject p)
     {
         static bool Is(string? c) => c != null && HostOnlyCommands.Any(x => c.StartsWith(x, StringComparison.Ordinal));
-        if (Is((string?)p["command"])) return true;
-        return (string?)p["command"] == "edit.batch" && p["args"]?["steps"] is JsonArray steps && steps.Any(s => s is JsonObject o && Is((string?)o["command"]));
+        return CommandsIn(p).Any(Is);
+    }
+
+    /// <summary>
+    /// The commands a <c>doc.execute</c> runs: its own, a batch's steps, and the command an array's source is edited by
+    /// (<c>array.editSource</c>, decision 1183), at any depth, so none hides from the guest's checks inside another.
+    /// </summary>
+    public static IEnumerable<string?> CommandsIn(JsonObject p, int depth = 0)
+    {
+        var command = (string?)p["command"];
+        yield return command;
+        if (depth > 8) yield break;
+        if (command == "edit.batch" && p["args"]?["steps"] is JsonArray steps)
+            foreach (var step in steps.OfType<JsonObject>()) foreach (var c in CommandsIn(step, depth + 1)) yield return c;
+        if (command == "array.editSource" && p["args"] is JsonObject a)
+            foreach (var c in CommandsIn(a, depth + 1)) yield return c;
     }
 
     /// <summary>

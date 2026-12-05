@@ -28,15 +28,22 @@ public static class Groups
         var elements = new List<string>();
         var groups = new List<string>();
         var seen = new HashSet<string>();
-        foreach (var id in ids)
+        void Add(string id, bool inArray)
         {
-            if (m.Get(id) is { Class: Class })
+            var e = m.Get(id);
+            if (e is { Class: Class })
             {
                 if (!groups.Contains(id)) groups.Add(id);
                 foreach (var x in MembersOf(m, id)) if (seen.Add(x)) elements.Add(x);
             }
+            // An array selected as one (decision 1183): its items, a group among them as its members.
+            else if (e is { Class: Arrays.Class } && !inArray)
+            {
+                foreach (var item in Arrays.Items(e)) foreach (var x in item.Ids) Add(x, true);
+            }
             else if (seen.Add(id)) elements.Add(id);
         }
+        foreach (var id in ids) Add(id, false);
         return (elements, groups);
     }
 

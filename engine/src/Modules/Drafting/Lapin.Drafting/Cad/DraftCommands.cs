@@ -190,7 +190,10 @@ public static class DraftCommands
         }
         var copy = op == "copy" || (a["copy"] is JsonValue cv && cv.TryGetValue<bool>(out var cb) && cb);
         var made = new JsonArray();
-        foreach (var id in Ids(a))
+        // Each shape carried and its copy: an array carried whole carries its rule, copied whole makes one of its own (decision 1183).
+        var (carried, copies) = (new HashSet<string>(), new Dictionary<string, string>());
+        // A group or an array selected as one: its shapes.
+        foreach (var id in Groups.Expand(ctx.Model, Ids(a)).Elements)
         {
             // A grid axis (grid#tag): its two ends; a copy is the grid's next axis.
             if (ctx.Model.Get(id) == null && new AxisPlacement().Transform(ctx, id, new Placement2D(point, turn, false), copy) is { } axis)
@@ -273,8 +276,20 @@ public static class DraftCommands
                 var n = new Entity(ctx.NewId(), e.Class, e.Name, attrs, e.PredefinedType);
                 ctx.Add(n);
                 made.Add((JsonNode)n.Id);
+                copies[e.Id] = n.Id;
             }
             else ctx.Replace(e.With(attrs: attrs));
+            carried.Add(e.Id);
+        }
+        if (op != "scale")
+        {
+            var t = op switch
+            {
+                "mirror" => Placement2D.Mirror(P(a["a"]), P(a["b"])),
+                "rotate" => Placement2D.Rotate(P(a["center"], "centre"), turn),
+                _ => Placement2D.Move(P(a["by"], "displacement")),
+            };
+            Arrays.Carried(ctx, t, carried, copy ? copies : null);
         }
         return new JsonObject { ["ids"] = made };
     }

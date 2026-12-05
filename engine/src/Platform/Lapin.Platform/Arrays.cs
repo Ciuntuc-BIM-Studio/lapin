@@ -129,7 +129,7 @@ public interface IArrayPaths
 /// one, so what a module drives is copied its own way. Exploded (array.explode, or the array deleted), the copies stay,
 /// plain. A Lapin resource: never exported to IFC, and the elements carry nothing of it.
 /// </summary>
-public static class Arrays
+public static partial class Arrays
 {
     public const string Class = "LapinArray";
     public const int Most = 1000;
@@ -165,7 +165,9 @@ public static class Arrays
 
     /// <summary>An item: the ids it is, where the rule put it, and in a grid its cell (column, row, level), which keeps its ids
     /// when the columns, rows or levels change.</summary>
-    public sealed record Item(List<string> Ids, Pose At, int[]? Cell = null);
+    /// <param name="Overrides">What a copy changed on its own keeps (decision 1183, stage 4): its attributes' names, <c>geometry</c> for
+    /// its place or shape, each prefixed by its member's key (<c>key/thickness</c>) in an item of several elements or a group; null on the original.</param>
+    public sealed record Item(List<string> Ids, Pose At, int[]? Cell = null, List<string>? Overrides = null);
 
     public static bool Is(Entity? e) => e?.Class == Class;
 
@@ -174,13 +176,16 @@ public static class Arrays
     public static List<Item> Items(Entity array) =>
         (array.Attrs["items"] as JsonArray)?.OfType<JsonObject>()
             .Select(o => new Item((o["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [], Pose.Of(o["at"]),
-                o["cell"] is JsonArray { Count: 3 } c ? c.Select(x => (int)Math.Round(Json.Number(x) ?? 0)).ToArray() : null)).ToList() ?? [];
+                o["cell"] is JsonArray { Count: 3 } c ? c.Select(x => (int)Math.Round(Json.Number(x) ?? 0)).ToArray() : null,
+                (o["overrides"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList())).ToList() ?? [];
 
     static JsonArray ItemsJson(IEnumerable<Item> items) =>
-        new(items.Select(i =>
+        new(items.Select((i, n) =>
         {
             var o = new JsonObject { ["ids"] = new JsonArray(i.Ids.Select(x => (JsonNode)x).ToArray()), ["at"] = i.At.ToJson() };
             if (i.Cell is { } c) o["cell"] = new JsonArray(c.Select(x => (JsonNode)x).ToArray());
+            // Every copy says its overrides, none too, so an older project's (without them) is told apart by ItemsUpgrade.
+            if (n > 0 || i.Overrides != null) o["overrides"] = new JsonArray((i.Overrides ?? []).Select(x => (JsonNode)x).ToArray());
             return (JsonNode)o;
         }).ToArray());
 
@@ -200,6 +205,9 @@ public static class Arrays
         r.Class(new(Class, "Array", [], "#8a94a6", Kind: "resource", Template: false));
         r.Service<IDrivenElements>(new Watch());
         r.Service<ICommandFollowUp>(new Retype());
+        // An older project's arrays: their members' keys and their copies' overrides (decision 1183, stages 3 and 4).
+        r.Service<IProjectUpgrade>(new ItemsUpgrade());
+        RegisterParametric(r);
 
         // An array kept as an arrangement (docs: Modify → Array): {ids, count, step} in a row, {kind: "grid", count (columns),
         // step, rows, rowStep, levels, levelStep} in a grid, {kind: "polar", count, angle, center}
@@ -582,6 +590,9 @@ public static class Arrays
         var array = new Entity(ctx.NewId(), Class, NextName(ctx.Model), attrs);
         ctx.Add(array);
         var original = new Item(Roots(ctx.Model, given), Pose.Identity);
+        // Several elements or a group: each member keyed, its copies' members taking the same key, so the original's changes
+        // reach them member by member (decision 1183, stage 3).
+        GiveKeys(ctx, original);
         attrs = array.CloneAttrs();
         attrs["items"] = ItemsJson([original]);
         ctx.Replace(array.With(attrs: attrs));
@@ -818,59 +829,71 @@ public static class Arrays
     // ------------------------------------------------------------ the original's changes reaching the copies
 
     /// <summary>What an element's attributes say of where it is (carried by a move, a turn or a mirror), or of it alone: never carried to the copies.</summary>
-    static readonly HashSet<string> OwnKeys = [Pins.Key, Pins.LockedToKey, StoredBodies.Key, StoredBodies.BodyOf, StoredBodies.XfKey, StoredBodies.SolidBodyKey,
-        StoredBodies.UncutKey, StoredBodies.OpeningsKey, StoredBodies.CutsKey, Joins.AutoKey, Joins.CaptureKey, "imported", Components.Key, Components.MemberKey, PathCurve.Key, "shape", "path", "viewId"];
+    static readonly HashSet<string> Never = [Pins.Key, Pins.LockedToKey, StoredBodies.Key, StoredBodies.BodyOf, StoredBodies.XfKey, StoredBodies.SolidBodyKey,
+        StoredBodies.UncutKey, StoredBodies.OpeningsKey, StoredBodies.CutsKey, Joins.AutoKey, Joins.CaptureKey, "imported", Components.Key, Components.MemberKey, MemberKey, "viewId"];
 
     /// <summary>
-    /// The array as a parametric group (decision 1183, Ionuț's of 05.12.2026): what changed on its original (item 0, one element)
-    /// in this command (its type, its sizes, its properties: what a move does not carry) reaches every copy that still had what
-    /// the original had before, so a copy changed on its own keeps its change, key by key (an override). Where things are
-    /// (its ends, its outline, its points, an arc's rise) is the copy's own: a join that took the original's end does not
-    /// take the copies'. A layer usage changed with it reaches the copies' usages the same way. In the same undo step.
+    /// The array as a parametric group (decision 1183, Ionuț's of 05.12.2026): what changed on its original (item 0: one element,
+    /// or each member of a group or of several elements, matched to the copies' by <see cref="MemberKey"/>) in this command reaches
+    /// every copy that still had what the original had before, so a copy changed on its own keeps its change, key by key (an
+    /// override, also kept in its item's <see cref="Item.Overrides"/>). <paramref name="geometry"/> false: what a move does not carry
+    /// (its type, its sizes, its properties), a height kept at the rule's rise above the original's; where things are (its ends,
+    /// its outline, its points, an arc's rise) is each copy's own, so a join that took the original's end does not take the
+    /// copies'. True (array.editSource, the user editing the source in the array's edit mode): only that, carried into each copy's
+    /// place by the rule (<see cref="Pose.Between"/>). A layer usage changed with it reaches the copies' usages the same way. In the same undo step.
     /// </summary>
-    static void Propagate(ICommandContext ctx, IEdit edit, Entity array)
+    static void Propagate(ICommandContext ctx, IReadOnlyList<Change<Entity>> changes, Entity array, bool geometry = false)
     {
         var m = ctx.Model;
         var items = Items(array);
-        if (items.Count < 2 || items[0].Ids is not [var src] || m.Get(src) is not { } now || now.Class == Groups.Class) return;
-        var change = edit.EntityChanges.FirstOrDefault(c => c.Id == src);
-        var usage = UsageOf(m, src);
-        var usageChange = usage != null ? edit.EntityChanges.FirstOrDefault(c => c.Id == usage.Id && c.Before != null && c.After != null) : null;
-        if (change is not { Before: { } before, After: { } after } && usageChange == null) return;
-        var keys = change is { Before: { } b0, After: { } a0 } ? Changed(b0, a0) : [];
-        var probe = Placement2D.Mirror(new Vec2(1234.5, -987.25), new Vec2(1240.75, -970.5));
-        if (keys.Count > 0)
+        if (items.Count < 2) return;
+        var source = items[0];
+        List<(Item Item, Dictionary<string, string> Pairs)>? copies = null;
+        foreach (var s in Members(m, source.Ids))
         {
-            // What a move would carry is where the original is, not what it is.
-            var (cb, ca) = (Placement.Carry(change!.Before!, probe), Placement.Carry(change.After!, probe));
-            keys = keys.Where(k => !OwnKeys.Contains(k) && JsonNode.DeepEquals(cb[k], change.Before!.Attrs[k]) && JsonNode.DeepEquals(ca[k], change.After!.Attrs[k])).ToList();
-        }
-        foreach (var item in items.Skip(1))
-        {
-            if (item.Ids is not [var id] || m.Get(id) is not { } copy || copy.Class != now.Class) continue;
-            if (keys.Count > 0)
+            if (m.Get(s) is not { } now || now.Class == Groups.Class) continue;
+            var change = changes.FirstOrDefault(c => c.Id == s && c.Before != null && c.After != null);
+            var usage = geometry ? null : UsageOf(m, s);
+            var usageChange = usage != null ? changes.FirstOrDefault(c => c.Id == usage.Id && c.Before != null && c.After != null) : null;
+            if (change == null && usageChange == null) continue;
+            List<string> keys = [];
+            HashSet<string> placed = [];
+            if (change != null)
             {
-                var attrs = copy.CloneAttrs();
-                var any = false;
-                foreach (var k in keys)
-                {
-                    if (!JsonNode.DeepEquals(copy.Attrs[k], change!.Before!.Attrs[k])) continue;
-                    if (change.After!.Attrs[k] is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
-                    any = true;
-                }
-                if (any) ctx.Replace(copy.With(attrs: attrs));
+                placed = Placed(m, ctx.Services, change.Before!);
+                placed.UnionWith(Placed(m, ctx.Services, change.After!));
+                keys = Changed(change.Before!, change.After!).Where(k => !Never.Contains(k) && placed.Contains(k) == geometry).ToList();
             }
-            if (usageChange is { Before: { } ub, After: { } ua } && UsageOf(m, id) is { } theirs)
+            var rise = ElementRise.KeysOf(now, ctx.Describe(now.Class));
+            copies ??= items.Skip(1).Select(i => (i, Pairs(m, source, i).GroupBy(p => p.Source).ToDictionary(g => g.Key, g => g.First().Copy))).ToList();
+            foreach (var (item, pairs) in copies)
             {
-                var attrs = theirs.CloneAttrs();
-                var any = false;
-                foreach (var k in Changed(ub, ua))
+                if (!pairs.TryGetValue(s, out var id) || m.Get(id) is not { } copy || copy.Class != now.Class) continue;
+                if (keys.Count > 0 && !(geometry && Overridden(m, source, item, s, Geometry)))
                 {
-                    if (!JsonNode.DeepEquals(theirs.Attrs[k], ub.Attrs[k])) continue;
-                    if (ua.Attrs[k] is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
-                    any = true;
+                    var (was, after) = (new Expect(m, ctx.Services, change!.Before!, source.At, item.At, rise, placed), new Expect(m, ctx.Services, change.After!, source.At, item.At, rise, placed));
+                    var attrs = copy.CloneAttrs();
+                    var any = false;
+                    foreach (var k in keys)
+                    {
+                        if (Overridden(m, source, item, s, k) || !Near(copy.Attrs[k], was.Of(k))) continue;
+                        if (after.Of(k) is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
+                        any = true;
+                    }
+                    if (any) ctx.Replace(copy.With(attrs: attrs));
                 }
-                if (any) ctx.Replace(theirs.With(attrs: attrs));
+                if (usageChange is { Before: { } ub, After: { } ua } && UsageOf(m, id) is { } theirs)
+                {
+                    var attrs = theirs.CloneAttrs();
+                    var any = false;
+                    foreach (var k in Changed(ub, ua))
+                    {
+                        if (!JsonNode.DeepEquals(theirs.Attrs[k], ub.Attrs[k])) continue;
+                        if (ua.Attrs[k] is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
+                        any = true;
+                    }
+                    if (any) ctx.Replace(theirs.With(attrs: attrs));
+                }
             }
         }
     }
@@ -884,26 +907,39 @@ public static class Arrays
     {
         public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
         {
-            if (!args.Select(p => p.Key).All(k => k is "id" or "ids" || k.Contains("type", StringComparison.OrdinalIgnoreCase) || k == "name")) return result;
+            Copies(ctx, edit.RelationChanges, command, args);
+            return result;
+        }
+
+        /// <summary>The copies given the type the command gave the original (<paramref name="relationChanges"/>: what the command changed).</summary>
+        public static void Copies(ICommandContext ctx, IReadOnlyList<Change<Relation>> relationChanges, string command, JsonObject args)
+        {
+            if (!args.Select(p => p.Key).All(k => k is "id" or "ids" || k.Contains("type", StringComparison.OrdinalIgnoreCase) || k == "name")) return;
             var asked = Args.Ids(args).ToHashSet();
-            if (asked.Count == 0 || ctx.Services is not ModuleCatalog catalog || catalog.Command(command) is not { } run) return result;
+            if (asked.Count == 0 || ctx.Services is not ModuleCatalog catalog || catalog.Command(command) is not { } run) return;
             var m = ctx.Model;
             foreach (var array in All(m).ToList())
             {
                 var items = Items(array);
-                if (items.Count < 2 || items[0].Ids is not [var src] || !asked.Contains(src)) continue;
-                var old = edit.RelationChanges.Where(r => r.Before is { Class: IfcClass.RelDefinesByType } b && b.Related.Contains(src)).Select(r => r.Before!.Relating).FirstOrDefault();
-                var now = m.RelatingOf(src, IfcClass.RelDefinesByType)?.Id;
-                if (now == null || old == now || !edit.RelationChanges.Any(r => (r.Before ?? r.After) is { Class: IfcClass.RelDefinesByType } x && (x.Related.Contains(src) || r.After?.Related.Contains(src) == true))) continue;
-                var copies = items.Skip(1).Where(i => i.Ids is [var c] && !asked.Contains(c) && m.Get(c) != null && m.RelatingOf(c, IfcClass.RelDefinesByType)?.Id == old)
-                    .Select(i => i.Ids[0]).ToList();
+                if (items.Count < 2) continue;
+                var source = items[0];
+                var copies = new List<string>();
+                foreach (var src in Members(m, source.Ids).Where(asked.Contains))
+                {
+                    var old = relationChanges.Where(r => r.Before is { Class: IfcClass.RelDefinesByType } b && b.Related.Contains(src)).Select(r => r.Before!.Relating).FirstOrDefault();
+                    var now = m.RelatingOf(src, IfcClass.RelDefinesByType)?.Id;
+                    if (now == null || old == now || !relationChanges.Any(r => (r.Before ?? r.After) is { Class: IfcClass.RelDefinesByType } x && (x.Related.Contains(src) || r.After?.Related.Contains(src) == true))) continue;
+                    // Each copy's member of the same key (one element: the copy itself) that had the original's old type.
+                    foreach (var item in items.Skip(1))
+                        foreach (var (s, c) in Pairs(m, source, item))
+                            if (s == src && !asked.Contains(c) && m.Get(c) != null && m.RelatingOf(c, IfcClass.RelDefinesByType)?.Id == old) copies.Add(c);
+                }
                 if (copies.Count == 0) continue;
                 var again = (JsonObject)args.DeepClone();
                 again.Remove("id");
-                again["ids"] = new JsonArray(copies.Select(x => (JsonNode)x).ToArray());
+                again["ids"] = new JsonArray(copies.Distinct().Select(x => (JsonNode)x).ToArray());
                 run.Handler(ctx, again);
             }
-            return result;
         }
     }
 
@@ -925,8 +961,13 @@ public static class Arrays
         public void After(ICommandContext ctx, IEdit edit, string command)
         {
             if (command is "array.update" or "array.explode") return;
+            // A copy changed on its own (in the array's edit mode or not) keeps what it changed, said in its Array section (stage 4).
+            if (command is not "element.array") Record(ctx, edit);
             if (command is not ("element.array" or "element.transform" or "element.align" or "element.delete" or "element.copyToStoreys"))
-                foreach (var array in All(ctx.Model).ToList()) Propagate(ctx, edit, array);
+            {
+                var changes = edit.EntityChanges;
+                foreach (var array in All(ctx.Model).ToList()) Propagate(ctx, changes, array);
+            }
             foreach (var array in All(ctx.Model).ToList())
             {
                 var items = Items(array);
