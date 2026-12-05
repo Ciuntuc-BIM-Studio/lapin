@@ -7,16 +7,19 @@
 
 import type { Grip, GripStep, RefLine, Vec2 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
+import { CUTOUT_DEFAULTS, cutoutOutline, resizeCutout } from './roofCutout';
 
-export interface RoofOpeningProps { id: string; name?: string; kind?: string; x?: number; y?: number; width?: number; length?: number }
-export interface OpeningFrame { d: [number, number]; n: [number, number]; k: number }
+export interface RoofOpeningProps { id: string; name?: string; kind?: string; x?: number; y?: number; width?: number; length?: number; depth?: number }
+export interface OpeningFrame { d: [number, number]; n: [number, number]; k: number; c?: [number, number] }
 
 /** The smallest a window or a dormer is made, m (the engine's rule too). */
 export const MIN_SIZE = 0.2;
 
-export const widthOf = (o: RoofOpeningProps) => o.width ?? (o.kind === 'dormer' ? 1.6 : 0.78);
+export const widthOf = (o: RoofOpeningProps) => o.width ?? (o.kind === 'dormer' ? 1.6 : o.kind === 'cutout' ? CUTOUT_DEFAULTS.width : 0.78);
 export const lengthOf = (o: RoofOpeningProps) => o.length ?? 1.18;
-export const openingName = (o: RoofOpeningProps) => o.name ?? (o.kind === 'dormer' ? 'Dormer' : 'Roof window');
+/** A roof cut-out's depth in plan, from its front line to its back wall (decision 1149). */
+export const depthOf = (o: RoofOpeningProps) => o.depth ?? CUTOUT_DEFAULTS.depth;
+export const openingName = (o: RoofOpeningProps) => o.name ?? (o.kind === 'dormer' ? 'Dormer' : o.kind === 'cutout' ? 'Roof cut-out' : 'Roof window');
 
 const round = (v: number) => Math.round(v * 1e4) / 1e4;
 
@@ -62,7 +65,7 @@ export function roofOpeningGrips(node: NodeDto): Grip[] {
   return openingsOf(node).filter((o) => typeof o.x === 'number' && typeof o.y === 'number').flatMap((o): Grip[] => {
     const name = openingName(o);
     const remove = (): GripStep => ({ command: 'architecture.removeRoofOpening', args: { roofId: node.id, id: o.id } });
-    const removeLabel = o.kind === 'dormer' ? 'Remove dormer' : 'Remove roof window';
+    const removeLabel = o.kind === 'dormer' ? 'Remove dormer' : o.kind === 'cutout' ? 'Remove roof cut-out' : 'Remove roof window';
     const middle: Grip = {
       key: `opening:${o.id}`, kind: 'centre', at: { x: o.x!, y: o.y! },
       title: `${name} · Drag: move it on the roof · Ctrl/⌘-click, Delete or a right-click: remove it`,
@@ -71,6 +74,20 @@ export function roofOpeningGrips(node: NodeDto): Grip[] {
     };
     const f = frames[o.id];
     if (!f) return [middle];
+    // A roof cut-out (decision 1149): its sides resize its width, its back its depth; its front stays.
+    if (o.kind === 'cutout') {
+      const [fl, fr, br, bl] = cutoutOutline(o, f);
+      const at = (p: Vec2, q: Vec2) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+      return [middle, ...([[-1, at(fl, bl)], [1, at(fr, br)], [0, at(bl, br)]] as const).map(([su, p]): Grip => ({
+        key: `opening:${o.id}:${su}`, kind: 'edgeMid', at: p,
+        title: `${name} · Drag: resize it on the roof · Delete or a right-click: remove it`,
+        step: (to) => {
+          const r = resizeCutout(o, f, su, to);
+          return r ? { command: 'architecture.updateRoofOpening', args: { roofId: node.id, id: o.id, ...r } } : null;
+        },
+        remove, removeLabel,
+      }))];
+    }
     const sides = o.kind === 'dormer' ? SIDES.filter(([, sy]) => sy === 0).map(([sx]): [-1 | 0 | 1, -1 | 0 | 1, Grip['kind']] => [sx, 0, 'end']) : SIDES;
     return [middle, ...sides.map(([sx, sy, kind]): Grip => ({
       key: `opening:${o.id}:${sx}:${sy}`, kind, at: gripPoint(o, f, sx, sy),
@@ -87,11 +104,12 @@ export function roofOpeningGrips(node: NodeDto): Grip[] {
   });
 }
 
-/** The roof windows' outlines over the selected roof. */
+/** The roof windows' and cut-outs' outlines over the selected roof. */
 export function roofOpeningRefs(node: NodeDto): RefLine[] {
   const frames = framesOf(node);
   return openingsOf(node).flatMap((o) => {
     const f = frames[o.id];
-    return f && o.kind !== 'dormer' && typeof o.x === 'number' ? [{ points: windowOutline(o, f), closed: true, kind: 'outline' as const }] : [];
+    if (!f || o.kind === 'dormer' || typeof o.x !== 'number') return [];
+    return [{ points: o.kind === 'cutout' ? cutoutOutline(o, f) : windowOutline(o, f), closed: true, kind: 'outline' as const }];
   });
 }

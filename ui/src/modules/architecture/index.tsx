@@ -1,7 +1,7 @@
 /** Architecture: layered walls and their types, doors and windows, floors, roofs, rooms and their colours. */
 
 import { Armchair, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
-import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
+import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofCutoutIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses, withSplit } from '../../viewport/gripKit';
 import { architectureGrips3d } from './grips3d';
@@ -10,6 +10,8 @@ import { arcsOf, fromPairs } from '../../viewport/contour';
 import { FloorShapeBar, EllipseShapeBar, loopOf, toggleOutlineArcs, type EllipseEdgeJson } from '../../viewport/outlineShape';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, notifyProblem, useUi } from '../../app/store';
+import { CutoutToolProperties } from './CutoutTool';
+import { useCutoutTool } from './roofCutout';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
@@ -94,6 +96,7 @@ const JoineryDialog = lazyPart(() => import('./JoineryDialog').then((m) => m.Joi
 const JoineryStylesDialog = lazyPart(() => import('./JoineryStylesDialog').then((m) => m.JoineryStylesDialog), { title: 'Door and window styles' });
 const SlabTypesDialog = lazyPart(() => import('./SlabTypesDialog').then((m) => m.SlabTypesDialog), { title: 'Floor types' });
 const RoofDialog = lazyPart(() => import('./RoofDialog').then((m) => m.RoofDialog), { title: 'Roof' });
+const RoofCutoutDialog = lazyPart(() => import('./RoofCutoutDialog').then((m) => m.RoofCutoutDialog), { title: 'Roof cut-out' });
 const BalconyDialog = lazyPart(() => import('./BalconyDialog').then((m) => m.BalconyDialog), { title: 'Balcony' });
 const StairTypesDialog = lazyPart(() => import('./StairTypesDialog').then((m) => m.StairTypesDialog), { title: 'Stair types' });
 const CurtainWallDialog = lazyPart(() => import('./CurtainWallDialog').then((m) => m.CurtainWallDialog), { title: 'Curtain walls' });
@@ -725,12 +728,25 @@ const roofOpening = (kind: 'window' | 'dormer'): ToolDef => ({
   complete: async ({ points: [p] }, ctx) => { await ctx.execute('architecture.addRoofOpening', { kind, x: p.x, y: p.y }); },
 });
 /**
+ * A roof cut-out (decision 1149): a recessed balcony, its front line's middle where a slope is clicked (on the eave when it
+ * opens onto it), with the settings in the tool's Properties; then its own settings open on it.
+ */
+const roofCutout: ToolDef = {
+  id: 'architecture.roofCutout', label: 'Roof cut-out', icon: RoofCutoutIcon,
+  gesture: { kind: 'point' },
+  properties: CutoutToolProperties,
+  complete: async ({ points: [p] }, ctx) => {
+    const r = await ctx.execute('architecture.addRoofOpening', { kind: 'cutout', x: p.x, y: p.y, ...useCutoutTool.getState() }) as { roofId?: string; id?: string } | null;
+    if (r?.roofId && r.id) notify('Roof cut-out placed: select the roof to set it up (its row in Properties, or the Roof configurator’s Openings).');
+  },
+};
+/**
  * The one Opening tool (S14): door, window, bay window or an opening of a shape in a wall, an opening in a floor, a roof window or
  * a dormer. The kinds' old tools are its aliases (legacyTools); Create similar and the quick slots start them.
  */
 const { tool: opening, aliases: openingAliases } = openingTool({
   door: doorPart, window: windowPart, bayWindow: bayWindowPart, opening: wallOpening, floor: slabOpeningPart, outlineHole: outlineHolePart,
-  roofWindow: roofOpening('window'), dormer: roofOpening('dormer'),
+  roofWindow: roofOpening('window'), dormer: roofOpening('dormer'), roofCutout,
 });
 const aliasOf = (id: string) => openingAliases.find((t) => t.id === id)!;
 const door = aliasOf('architecture.door');
@@ -931,7 +947,7 @@ const architecture: LapinModule = {
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, roof: RoofDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
   grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {

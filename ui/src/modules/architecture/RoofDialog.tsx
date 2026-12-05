@@ -21,6 +21,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { pickFile, safeFileName, saveFile } from '../../engine/files';
 import type { FieldDescriptor } from '../../engine/protocol';
 import { t, useLang } from '../../i18n';
+import { openCutout } from './roofCutout';
 import {
   applyRoofTemplateArgs, exportRoofTemplatesJson, forgetRoofTemplate, importRoofTemplates,
   libraryRoofTemplates, parseRoofTemplatesJson, renameRoofTemplate, saveRoofTemplate, subscribeRoofTemplates,
@@ -301,7 +302,7 @@ export function RoofDialog() {
   const families = [...new Set(styles.map((s) => s.family))];
   const covering = coverings.find((c) => c.id === value('covering'));
   const pitch = Number(value('pitch'));
-  const openings = (node.props.openings as { id: string; name: string; kind: string; width?: number; length?: number }[] | undefined) ?? [];
+  const openings = (node.props.openings as { id: string; name: string; kind: string; width?: number; length?: number; depth?: number }[] | undefined) ?? [];
   const rawLayers = value('layers');
   const roofLayers: RoofLayer[] = Array.isArray(rawLayers) ? rawLayers : [];
   const layerExtents = extentsOf({ layerExtents: value('layerExtents') });
@@ -549,7 +550,7 @@ export function RoofDialog() {
                 )}
                 {tab === 'openings' && (
                   openings.length === 0
-                    ? <p className="muted small">No roof windows or dormers yet: Architecture → Roof window or Dormer, then a click on a slope.</p>
+                    ? <p className="muted small">No roof windows, dormers or cut-outs yet: Architecture → Opening, In a roof, then a click on a slope.</p>
                     : (
                       <table className="roof-openings">
                         <tbody>
@@ -557,8 +558,12 @@ export function RoofDialog() {
                             <tr key={o.id}>
                               <td>{o.name}</td>
                               <td><LengthField metres={o.width ?? 0.78} min={0.01} noUnit title="Width" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, width: v }); }} /></td>
-                              <td><LengthField metres={o.length ?? 1.18} min={0.01} title="Length up the slope" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, length: v }); }} /></td>
-                              <td className="muted small">{o.kind}</td>
+                              <td>{o.kind === 'cutout'
+                                ? <LengthField metres={o.depth ?? 2} min={0.8} title="Depth in plan, from the front line to the back wall" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, depth: v }); }} />
+                                : <LengthField metres={o.length ?? 1.18} min={0.01} title="Length up the slope" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, length: v }); }} />}</td>
+                              <td className="muted small">{o.kind === 'cutout'
+                                ? <button type="button" className="link" data-testid="roof-dialog-cutout" onClick={() => openCutout(node.id, o.id)}>cut-out…</button>
+                                : o.kind}</td>
                               <td><button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
                             </tr>
                           ))}

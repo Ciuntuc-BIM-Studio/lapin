@@ -17,7 +17,8 @@ import { t, useLang } from '../../i18n';
 import { LengthField, NumberField } from '../../shell/cells';
 import { mergeEdge, type Edge } from './roofEdges';
 import { lengthText } from '../../engine/unitsStore';
-import { lengthOf, MIN_SIZE, openingName, widthOf, type RoofOpeningProps } from './roofOpeningGrips';
+import { depthOf, lengthOf, MIN_SIZE, openingName, widthOf, type RoofOpeningProps } from './roofOpeningGrips';
+import { openCutout } from './roofCutout';
 import {
   applyRoofTemplateArgs, isUserRoofTemplateId, libraryRoofTemplates, subscribeRoofTemplates,
   type UserRoofTemplate,
@@ -119,7 +120,7 @@ export function RoofSection({ node }: { node: NodeDto }) {
       )}
       {Array.isArray(node.props.openings) && node.props.openings.length > 0 && (
         <table className="roof-openings">
-          <caption className="muted small">Roof windows and dormers: drag one's middle grip in plan to move it, its edges' grips to resize it; ×, Delete over its grip or a right-click on it removes it.</caption>
+          <caption className="muted small">Roof windows, dormers and cut-outs: drag one's middle grip in plan to move it, its edges' grips to resize it; ×, Delete over its grip or a right-click on it removes it.</caption>
           <tbody>
             {(node.props.openings as unknown as RoofOpeningProps[]).map((o) => (
               <tr key={o.id}>
@@ -127,8 +128,10 @@ export function RoofSection({ node }: { node: NodeDto }) {
                 {/* Its size as the model keeps it (decision 280): the width along the eave, the length up the slope (a dormer's follows its heights). */}
                 <td><LengthField metres={widthOf(o)} min={MIN_SIZE} noUnit readOnly={!node.editable} title="Width" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, width: v }); }} /></td>
                 <td>{o.kind === 'dormer' ? <span className="muted small">dormer</span>
+                  : o.kind === 'cutout' ? <LengthField metres={depthOf(o)} min={0.8} readOnly={!node.editable} title="Depth in plan, from the front line to the back wall" testId="roof-cutout-depth" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, depth: v }); }} />
                   : <LengthField metres={lengthOf(o)} min={MIN_SIZE} readOnly={!node.editable} title="Length up the slope" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, length: v }); }} />}</td>
-                <td><button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
+                <td>{o.kind === 'cutout' && <button type="button" className="icon mini" title="Roof cut-out settings…" data-testid="roof-cutout-settings" disabled={!node.editable} onClick={() => openCutout(node.id, o.id)}><Settings2 size={12} /></button>}
+                  <button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
               </tr>
             ))}
           </tbody>

@@ -1,7 +1,7 @@
 /**
  * One Opening tool (audit 2026-11-15, S14): its first choice is what to put in the hole, by host. In a wall: a door, a window,
  * a bay window, or an opening of a shape with nothing in it (rectangle, arches, semicircle, rounded corners, circle); in a floor:
- * an opening of its own outline (a stairwell, a shaft); in a roof: a roof window or a dormer. Each kind is the tool it was, the same
+ * an opening of its own outline (a stairwell, a shaft); in a roof: a roof window, a dormer or a cut-out (a recessed balcony). Each kind is the tool it was, the same
  * gesture and the same engine command; the old tools (Door, Window, Bay window, Wall opening, Floor opening, Roof window, Dormer)
  * stay as tools (`legacyTools`) that open this one set to their kind, so their ids, letters, quick slots and My tools keep working.
  */
@@ -11,7 +11,7 @@ import { activate, useToolTick } from '../../platform/modules';
 import type { ToolDef } from '../../platform/module';
 import { DoorIcon } from '../../icons';
 
-export type OpeningKind = 'door' | 'window' | 'bayWindow' | 'opening' | 'floor' | 'outlineHole' | 'roofWindow' | 'dormer';
+export type OpeningKind = 'door' | 'window' | 'bayWindow' | 'opening' | 'floor' | 'outlineHole' | 'roofWindow' | 'dormer' | 'roofCutout';
 export type OpeningHost = 'wall' | 'floor' | 'roof';
 
 /** The kinds, in the picker's order, each with its host. */
@@ -25,6 +25,8 @@ export const OPENING_KINDS: readonly { kind: OpeningKind; label: string; host: O
   { kind: 'outlineHole', label: 'Hole in the outline', host: 'floor' },
   { kind: 'roofWindow', label: 'Roof window', host: 'roof' },
   { kind: 'dormer', label: 'Dormer', host: 'roof' },
+  // A recessed balcony cut into the slope (decision 1149).
+  { kind: 'roofCutout', label: 'Roof cut-out', host: 'roof' },
 ];
 const HOSTS: { host: OpeningHost; label: string }[] = [{ host: 'wall', label: 'In a wall' }, { host: 'floor', label: 'In a floor' }, { host: 'roof', label: 'In a roof' }];
 
@@ -44,7 +46,7 @@ function KindPicker() {
   const kind = useOpeningKind((s) => s.kind);
   return (
     <span className="cad-layer on">
-      <select value={kind} data-testid="opening-kind" title="What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window or a dormer in a roof"
+      <select value={kind} data-testid="opening-kind" title="What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof"
         onChange={(e) => setOpeningKind(e.target.value as OpeningKind)}>
         {HOSTS.map((h) => (
           <optgroup key={h.host} label={h.label}>

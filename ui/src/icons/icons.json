@@ -29,6 +29,7 @@
   "railing": [["path", {"d": "M3 7h18"}], ["path", {"d": "M4 7v12M20 7v12"}], ["path", {"d": "M8 7v12M12 7v12M16 7v12"}], ["path", {"d": "M3 19h18"}]],
   "balcony": [["path", {"d": "M5 3v18"}], ["path", {"d": "M5 14h14v2H5"}], ["path", {"d": "M5 8h13M18 8v6"}], ["path", {"d": "M9.5 8v6M13.5 8v6"}], ["path", {"d": "M5 20l5-4"}]],
   "dormer": [["path", {"d": "M2 19L22 6"}], ["path", {"d": "M8 15l4-5 4 5"}], ["path", {"d": "M8 15v5M16 15v1.5"}], ["path", {"d": "M10 20v-3h4"}]],
+  "roofCutout": [["path", {"d": "M2 19l6-4"}], ["path", {"d": "M8 15v4h8V9.7"}], ["path", {"d": "M16 9.7L22 6"}], ["path", {"d": "M9.5 15h5M10 15v4M14 15v4"}]],
   "wallTypes": [["rect", {"x": 3, "y": 4, "width": 18, "height": 16}], ["path", {"d": "M8 4v16M14 4v16"}], ["path", {"d": "M9 20l4-7M9 13l4-7"}]],
   "attachRoof": [["path", {"d": "M2 9L22 3"}], ["path", {"d": "M8 21V7.2M14 21V5.4"}], ["path", {"d": "M5 21h12"}], ["path", {"d": "M11 14v-4M9.5 11.5L11 10l1.5 1.5"}]],
   "detachRoof": [["path", {"d": "M2 9L22 3"}], ["path", {"d": "M8 21V12M14 21V12M8 12h6"}], ["path", {"d": "M5 21h12"}], ["path", {"d": "M17 9l3 3M20 9l-3 3"}]],

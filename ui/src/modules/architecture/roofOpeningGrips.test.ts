@@ -53,6 +53,20 @@ describe('the roof\'s grips for its openings', () => {
     expect(grips.every((g) => g.removeLabel === (g.key.startsWith('opening:dm') ? 'Remove dormer' : 'Remove roof window'))).toBe(true);
   });
 
+  it('a roof cut-out has its middle, its two sides and its back; its front stays on the eave the engine tells', () => {
+    // Clicked at (5, 0.5), opened onto the eave at y = 0: the engine's frame names its front line's middle.
+    const cut = { id: 'c', kind: 'cutout', x: 5, y: 0.5, width: 2.5, depth: 1.6 };
+    const grips = roofOpeningGrips(roof([cut], { c: { ...frame, c: [5, 0] } }));
+    expect(grips.map((g) => g.at)).toEqual([{ x: 5, y: 0.5 }, { x: 3.75, y: 0.8 }, { x: 6.25, y: 0.8 }, { x: 5, y: 1.6 }]);
+    // The right side to x = 6.75: 3 m wide, its left side kept; the back up to y = 2: 2 m deep.
+    expect(grips[2].step!({ x: 6.75, y: 1 })).toEqual({ command: 'architecture.updateRoofOpening', args: { roofId: 'r', id: 'c', x: 5.25, y: 0.5, width: 3 } });
+    expect(grips[3].step!({ x: 5.3, y: 2 })).toEqual({ command: 'architecture.updateRoofOpening', args: { roofId: 'r', id: 'c', depth: 2 } });
+    // Under 800 mm: refused.
+    expect(grips[3].step!({ x: 5, y: 0.5 })).toBeNull();
+    expect(grips.every((g) => g.removeLabel === 'Remove roof cut-out')).toBe(true);
+    expect(roofOpeningRefs(roof([cut], { c: { ...frame, c: [5, 0] } }))[0].points).toEqual([{ x: 3.75, y: 0 }, { x: 6.25, y: 0 }, { x: 6.25, y: 1.6 }, { x: 3.75, y: 1.6 }]);
+  });
+
   it('without its frame (an old engine) only the middle, as before', () => {
     expect(roofOpeningGrips(roof([win], {})).map((g) => g.key)).toEqual(['opening:w']);
     expect(roofOpeningRefs(roof([win], {}))).toEqual([]);
