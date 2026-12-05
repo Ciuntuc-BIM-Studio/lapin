@@ -543,7 +543,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             <button key={pt.id} type="button" role="tab" id={`props-tab-${pt.id}-${node.id}`} aria-controls={`props-pane-${pt.id}-${node.id}`} aria-selected={tab === pt.id} data-testid={`props-tab-${pt.id}`}
               className={`props-vtab${tab === pt.id ? ' on' : ''}${matchedTabs.has(pt.id) ? ' has-match' : ''}`}
               onClick={() => setTab(pt.id)}>
-              <span>{pt.label}</span>
+              <span className="props-vtab-label">{pt.label}</span>
               {matchedTabs.has(pt.id) && <span className="props-vtab-dot" aria-hidden="true" />}
             </button>
           ))}
