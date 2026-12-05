@@ -2828,6 +2828,13 @@ export const scenes = [
       t.expect(await dialog.locator('[data-testid=beam-block-section] polygon').count() >= 6, 'the section shows the joists, the blocks and the concrete');
       t.expect((await dialog.locator('[data-testid=beam-block-depth]').innerText()).includes('250'), 'the depth is the block and the topping');
       await t.shot('beam-block-type', { of: '.dialog', pad: 0 });
+      // Two joists a rib (forum topic 389): the section shows them side by side, the ribs counted.
+      const sectionJoists = await dialog.locator('[data-testid=beam-block-section] polygon').count();
+      await dialog.locator('[data-testid=beam-block-per-rib]').selectOption('2');
+      await dialog.locator('[data-testid=beam-block-ribs]').waitFor({ timeout: 15000 });
+      await t.wait(600);
+      t.expect(await dialog.locator('[data-testid=beam-block-section] polygon').count() === sectionJoists + 3, 'each of the three ribs in the section has a second joist');
+      await t.shot('beam-block-double', { of: '.dialog', pad: 0 });
     },
   },
   {

@@ -16,19 +16,27 @@ namespace Lapin.Architecture;
 /// and go <see cref="Bearing"/> into the supports past the floor's edge. Kept on the floor type as <c>beamBlock</c>; the
 /// type's core is the structure, as deep as the blocks and the topping (<see cref="Depth"/>). A self-supporting joist (#152) has a top
 /// flange too (an I: <see cref="TopFlangeWidth"/> wide, <see cref="TopFlangeHeight"/> high at the joist's top, no wider than its foot so
-/// the blocks between the feet stay as they are); 0 (the default) is the inverted T, the floor built as before.
+/// the blocks between the feet stay as they are); 0 (the default) is the inverted T, the floor built as before. A rib may hold two joists
+/// side by side (<see cref="JoistsPerRib"/>, forum topic 389: doubled joists for heavy loads at a wider spacing), touching by default or
+/// <see cref="JoistGap"/> apart, the gap cast; the spacing is then the ribs' axis to axis and the blocks bear on the ribs' outer feet.
 /// </summary>
 public sealed record BeamBlockSpec(string Preset, double JoistWidth, double JoistHeight, double FlangeHeight, double WebWidth, string JoistMaterial,
     double Spacing, double BlockHeight, double BlockLength, string BlockMaterial, double Topping, string ToppingMaterial,
-    string Direction, double Angle, double Bearing, string Mesh, double TopFlangeWidth = 0, double TopFlangeHeight = 0)
+    string Direction, double Angle, double Bearing, string Mesh, double TopFlangeWidth = 0, double TopFlangeHeight = 0,
+    int JoistsPerRib = 1, double JoistGap = 0)
 {
     public const string Key = "beamBlock";
     public static readonly string[] Directions = ["auto", "x", "y", "angle"];
 
     /// <summary>The structure's depth: the blocks and the topping.</summary>
     public double Depth => BlockHeight + Topping;
-    /// <summary>A block's width across the joists: the gap between their feet.</summary>
-    public double BlockWidth => Spacing - JoistWidth;
+    /// <summary>A rib's width across: its joists' feet and the gap between them (one joist: its foot).</summary>
+    public double RibWidth => JoistsPerRib * JoistWidth + Math.Max(0, JoistsPerRib - 1) * JoistGap;
+    /// <summary>A block's width across the ribs: the gap between their outer feet.</summary>
+    public double BlockWidth => Spacing - RibWidth;
+    /// <summary>Each joist's axis from its rib's axis, across: 0 for one joist, ±(foot + gap) / 2 for two.</summary>
+    public IReadOnlyList<double> JoistOffsets() =>
+        [.. Enumerable.Range(0, Math.Max(1, JoistsPerRib)).Select(k => (k - (Math.Max(1, JoistsPerRib) - 1) / 2.0) * (JoistWidth + JoistGap))];
     /// <summary>Whether the joist has a top flange (an I-joist, #152).</summary>
     public bool HasTopFlange => TopFlangeWidth > 0 && TopFlangeHeight > 0;
 
@@ -59,15 +67,21 @@ public sealed record BeamBlockSpec(string Preset, double JoistWidth, double Jois
         new("POT + MIAKO 25/50", 0.16, 0.175, 0.06, 0.06, "Precast joist", 0.5, 0.25, 0.25, "Ceramic infill block", 0.05, "Concrete C20/25", "auto", 0, 0.125, "Mesh 6/100-6/100"),
         // A self-supporting I-joist (#152, Spanish practice for ventilated ground floors with no formwork), indicative.
         new("I-joist + block 25/70", 0.12, 0.22, 0.05, 0.05, "Precast joist", 0.7, 0.25, 0.25, "Concrete infill block", 0.05, "Concrete C25/30", "auto", 0, 0.1, "Mesh 6/150-6/150", 0.09, 0.04),
+        // Doubled I-joists for heavy loads (forum topic 389, Spanish practice for car parks): two touching a rib, at 810 mm, indicative.
+        new("Double I-joist + block 25/81", 0.12, 0.22, 0.05, 0.05, "Precast joist", 0.81, 0.25, 0.25, "Concrete infill block", 0.05, "Concrete C25/30", "auto", 0, 0.1, "Mesh 6/150-6/150", 0.09, 0.04, 2, 0),
     ];
 
     public static BeamBlockSpec Default => Presets[0];
 
-    /// <summary>As the type keeps it: the top flange only when it has one (a floor type saved before #152 is written as it was).</summary>
+    /// <summary>
+    /// As the type keeps it: the top flange only when it has one (a floor type saved before #152 is written as it was), the joists per
+    /// rib only when not one (before topic 389, likewise).
+    /// </summary>
     public JsonObject ToJson()
     {
         var o = Fields();
         if (TopFlangeWidth > 0 || TopFlangeHeight > 0) { o["topFlangeWidth"] = TopFlangeWidth; o["topFlangeHeight"] = TopFlangeHeight; }
+        if (JoistsPerRib != 1 || JoistGap != 0) { o["joistsPerRib"] = JoistsPerRib; o["joistGap"] = JoistGap; }
         return o;
     }
 
@@ -89,7 +103,7 @@ public sealed record BeamBlockSpec(string Preset, double JoistWidth, double Jois
         return new BeamBlockSpec(S("preset", ""), N("joistWidth", d.JoistWidth), N("joistHeight", d.JoistHeight), N("flangeHeight", d.FlangeHeight), N("webWidth", d.WebWidth),
             S("joistMaterial", d.JoistMaterial), N("spacing", d.Spacing), N("blockHeight", d.BlockHeight), N("blockLength", d.BlockLength), S("blockMaterial", d.BlockMaterial),
             N("topping", d.Topping), S("toppingMaterial", d.ToppingMaterial), Directions.Contains(dir) ? dir : "auto", N("angle", 0), N("bearing", d.Bearing), S("mesh", ""),
-            N("topFlangeWidth", 0), N("topFlangeHeight", 0));
+            N("topFlangeWidth", 0), N("topFlangeHeight", 0), (int)Math.Round(N("joistsPerRib", 1)), N("joistGap", 0));
     }
 
     public static BeamBlockSpec? Of(Entity? type) => type?.Attrs[Key] is JsonObject o ? From(o) : null;
@@ -101,7 +115,11 @@ public sealed record BeamBlockSpec(string Preset, double JoistWidth, double Jois
         if (FlangeHeight <= 0 || FlangeHeight >= JoistHeight) return "A joist's foot is lower than the joist.";
         if (WebWidth <= 0 || WebWidth > JoistWidth) return "A joist's web is no wider than its foot.";
         if (!(Spacing >= 0.3 && Spacing <= 1.2)) return "Joists are 300 to 1200 mm apart, axis to axis.";
-        if (BlockWidth < 0.1) return "The joists are too close for a block between them: the spacing is at least the joist's width and 100 mm.";
+        if (JoistsPerRib is not (1 or 2)) return "A rib has one joist or two.";
+        if (!(JoistGap >= 0 && JoistGap <= 0.1)) return "The gap between a rib's two joists is 0 to 100 mm.";
+        if (BlockWidth < 0.1) return JoistsPerRib == 1
+            ? "The joists are too close for a block between them: the spacing is at least the joist's width and 100 mm."
+            : "The ribs are too close for a block between them: the spacing is at least the rib's width (its joists and the gap) and 100 mm.";
         if (!(BlockHeight >= 0.05 && BlockHeight <= 0.5)) return "A block is 50 to 500 mm high.";
         if (!(BlockLength >= 0.1 && BlockLength <= 1)) return "A block is 100 to 1000 mm long along the joists.";
         if (!(Topping >= 0.02 && Topping <= 0.2)) return "The topping is 20 to 200 mm thick.";
@@ -130,8 +148,8 @@ public static class BeamBlock
     /// <summary>Precast joists are made in lengths of this step: a joist is ordered at its length rounded up.</summary>
     public const double LengthStep = 0.25;
 
-    /// <summary>One joist: its axis across the floor (v), its run along it (u), whether each end goes into a support.</summary>
-    public sealed record Joist(int Index, double V, double U0, double U1)
+    /// <summary>One joist: its axis across the floor (v), its run along it (u), the rib it lies in (its line across the floor).</summary>
+    public sealed record Joist(int Index, double V, double U0, double U1, int Rib = 0)
     {
         public double Length => U1 - U0;
         public double Ordered => Math.Ceiling(Length / LengthStep - 1e-6) * LengthStep;
@@ -142,6 +160,7 @@ public static class BeamBlock
 
     public sealed record Result(List<Joist> Joists, List<Block> Blocks, List<(double U0, double U1, double V0, double V1)> Rows, List<string> Warnings, Vec2 Along)
     {
+        public int Ribs => Joists.Select(j => j.Rib).Distinct().Count();
         public Vec2 Across => Along.Perp;
         public int WholeBlocks => Blocks.Count(b => b.Whole);
         public int CutBlocks => Blocks.Count(b => !b.Whole);
@@ -174,8 +193,9 @@ public static class BeamBlock
         a.SelectMany(x => b.Select(y => (Math.Max(x.T0, y.T0), Math.Min(x.T1, y.T1)))).Where(r => r.Item2 - r.Item1 > 1e-6).ToList();
 
     /// <summary>
-    /// The layout of a beam-and-block floor over its outline and its openings: the joists at the spacing across the floor,
-    /// centred so the strips left at its two sides are equal (cast in the topping's concrete); each joist from edge to edge
+    /// The layout of a beam-and-block floor over its outline and its openings: the ribs at the spacing across the floor, each one
+    /// joist or two side by side (forum topic 389), centred so the strips left at its two sides are equal (cast in the topping's
+    /// concrete); each joist from edge to edge
     /// of the outline and on into the supports by the bearing, stopped short of an opening by a cast header as wide as a
     /// joist's foot; between neighbouring joists rows of blocks, whole ones from the row's start and one cut at its end;
     /// round an opening the blocks and joists left out over its box and the headers, the gap cast.
@@ -185,7 +205,8 @@ public static class BeamBlock
         var d = along.Normalized();
         var n = d.Perp;
         var warnings = new List<string>();
-        var (bf, s, lb) = (spec.JoistWidth, spec.Spacing, spec.BlockLength);
+        var (bf, s, lb, rib) = (spec.JoistWidth, spec.Spacing, spec.BlockLength, spec.RibWidth);
+        var offsets = spec.JoistOffsets();
         var vs = outline.Select(p => Vec2.Dot(p, n)).ToList();
         var (vmin, vmax) = (vs.Min(), vs.Max());
         var width = vmax - vmin;
@@ -197,30 +218,33 @@ public static class BeamBlock
 
         var joists = new List<Joist>();
         var lines = new List<double>();
-        if (width >= bf)
+        if (width >= rib)
         {
-            var count = (int)Math.Floor((width - bf) / s + 1e-9) + 1;
+            var count = (int)Math.Floor((width - rib) / s + 1e-9) + 1;
             var edge = (width - (count - 1) * s) / 2;
             for (var k = 0; k < count; k++) lines.Add(vmin + edge + k * s);
         }
         else warnings.Add("The floor is narrower than a joist.");
-        foreach (var v in lines)
-        {
-            // The run along the axis, into the supports by the bearing; then the openings taken out with their headers.
-            var runs = Runs(v).Select(r => (r.T0 - spec.Bearing, r.T1 + spec.Bearing)).ToList();
-            foreach (var (u0, u1) in Minus(runs, Cuts(v - bf / 2, v + bf / 2)))
-                if (u1 - u0 >= 0.3) joists.Add(new Joist(joists.Count, v, u0, u1));
-        }
+        for (var k = 0; k < lines.Count; k++)
+            foreach (var off in offsets)
+            {
+                // The run along the axis, into the supports by the bearing; then the openings taken out with their headers, over
+                // the whole rib's width so a rib's joists stop together.
+                var v = lines[k] + off;
+                var runs = Runs(v).Select(r => (r.T0 - spec.Bearing, r.T1 + spec.Bearing)).ToList();
+                foreach (var (u0, u1) in Minus(runs, Cuts(lines[k] - rib / 2, lines[k] + rib / 2)))
+                    if (u1 - u0 >= 0.3) joists.Add(new Joist(joists.Count, v, u0, u1, k));
+            }
 
         var blocks = new List<Block>();
         var rows = new List<(double, double, double, double)>();
         for (var k = 0; k + 1 < lines.Count; k++)
         {
-            var (v0, v1) = (lines[k] + bf / 2, lines[k + 1] - bf / 2);
-            // A row lies where both its sides are in the floor and both its joists carry it.
+            var (v0, v1) = (lines[k] + rib / 2, lines[k + 1] - rib / 2);
+            // A row lies where both its sides are in the floor and both its joists (the ribs' outer ones) carry it.
             var under = Intersect(Runs(v0 + 1e-4), Runs(v1 - 1e-4));
-            var carriedA = joists.Where(j => Math.Abs(j.V - lines[k]) < 1e-9).Select(j => (j.U0, j.U1)).ToList();
-            var carriedB = joists.Where(j => Math.Abs(j.V - lines[k + 1]) < 1e-9).Select(j => (j.U0, j.U1)).ToList();
+            var carriedA = joists.Where(j => j.Rib == k && Math.Abs(j.V - (lines[k] + offsets[^1])) < 1e-9).Select(j => (j.U0, j.U1)).ToList();
+            var carriedB = joists.Where(j => j.Rib == k + 1 && Math.Abs(j.V - (lines[k + 1] + offsets[0])) < 1e-9).Select(j => (j.U0, j.U1)).ToList();
             var runs = Minus(Intersect(Intersect(under, carriedA), carriedB), Cuts(v0, v1));
             foreach (var (a, b) in runs)
             {
@@ -289,7 +313,9 @@ public static class BeamBlock
             parts.Add(new GeometryPart($"Joist {spec.JoistLabel}", jm != null ? Materials.ColorOf(m, jm) : "#c9a27a", body, jm, $"bb-joist:{j.Index + 1}")
             {
                 PropertySet = "Lapin_BeamBlock",
-                Properties = [("Role", "Joist"), ("Section", spec.JoistLabel), ("Length", Num(j.Length)), ("Ordered length", Num(j.Ordered))],
+                Properties = spec.JoistsPerRib > 1
+                    ? [("Role", "Joist"), ("Section", spec.JoistLabel), ("Length", Num(j.Length)), ("Ordered length", Num(j.Ordered)), ("Rib", (j.Rib + 1).ToString(CultureInfo.InvariantCulture)), ("Joists per rib", spec.JoistsPerRib.ToString(CultureInfo.InvariantCulture))]
+                    : [("Role", "Joist"), ("Section", spec.JoistLabel), ("Length", Num(j.Length)), ("Ordered length", Num(j.Ordered))],
             });
         }
         var unit = Prism.ExtrudeFootprint([new(0, 0), new(spec.BlockLength, 0), new(spec.BlockLength, spec.BlockWidth), new(0, spec.BlockWidth)], 0, spec.BlockHeight, "block");
@@ -399,6 +425,8 @@ public static class BeamBlock
             new("Area", f.Area, "AREA", "Area"),
         };
         if (f.Spec.Mesh.Length > 0) qs.Add(new("MeshArea", f.Area, "AREA", "Mesh area"));
+        // Doubled joists (forum topic 389): the ribs too, the joists counted one by one above.
+        if (f.Spec.JoistsPerRib > 1) qs.Insert(1, new("RibCount", r.Ribs, "COUNT", "Ribs"));
         yield return new QuantitySet("Lapin_BeamBlockQuantities", qs);
         var mat = (string name) => Materials.Find(m, name)?.Id;
         yield return new QuantitySet("Lapin_SlabLayerQuantities", [new("NetVolume", joistVolume, "VOLUME", "Net volume"), new("Count", r.Joists.Count, "COUNT", "Pieces")], "bb-joists", "Joists", mat(f.Spec.JoistMaterial));
@@ -436,7 +464,7 @@ public static class BeamBlock
         Slabs.UpdateType(edit, edit.Model.Get(type.Id)!, null, layers);
     }
 
-    static readonly string[] CsvColumns = ["Name", "Joist width (mm)", "Joist height (mm)", "Foot height (mm)", "Web width (mm)", "Spacing (mm)", "Block height (mm)", "Block length (mm)", "Topping (mm)", "Bearing (mm)", "Joist material", "Block material", "Topping material", "Mesh", "Top flange width (mm)", "Top flange height (mm)"];
+    static readonly string[] CsvColumns = ["Name", "Joist width (mm)", "Joist height (mm)", "Foot height (mm)", "Web width (mm)", "Spacing (mm)", "Block height (mm)", "Block length (mm)", "Topping (mm)", "Bearing (mm)", "Joist material", "Block material", "Topping material", "Mesh", "Top flange width (mm)", "Top flange height (mm)", "Joists per rib", "Joist gap (mm)"];
 
     /// <summary>The catalogue's CSV header, for a sheet to fill in.</summary>
     public static string CsvTemplate()
@@ -444,7 +472,8 @@ public static class BeamBlock
         var p = BeamBlockSpec.Default;
         string M(double v) => Math.Round(v * 1000, 1).ToString(CultureInfo.InvariantCulture);
         return string.Join(";", CsvColumns) + "\n" + string.Join(";", [p.Preset, M(p.JoistWidth), M(p.JoistHeight), M(p.FlangeHeight), M(p.WebWidth), M(p.Spacing), M(p.BlockHeight),
-            M(p.BlockLength), M(p.Topping), M(p.Bearing), p.JoistMaterial, p.BlockMaterial, p.ToppingMaterial, p.Mesh, M(p.TopFlangeWidth), M(p.TopFlangeHeight)]) + "\n";
+            M(p.BlockLength), M(p.Topping), M(p.Bearing), p.JoistMaterial, p.BlockMaterial, p.ToppingMaterial, p.Mesh, M(p.TopFlangeWidth), M(p.TopFlangeHeight),
+            p.JoistsPerRib.ToString(CultureInfo.InvariantCulture), M(p.JoistGap)]) + "\n";
     }
 
     /// <summary>
@@ -473,10 +502,13 @@ public static class BeamBlock
                 return Numbers.Parse(s, NumberMode.Strict) is { } v ? v / 1000 : throw new CommandException($"Line {li + 1}: „{s}” is not a number ({name}).");
             }
             var name = Cell("Name") ?? throw new CommandException($"Line {li + 1}: no name.");
+            var perRib = 1;
+            if (Cell("Joists per rib") is { } pr)
+                perRib = Numbers.Parse(pr, NumberMode.Strict) is { } x && (x == 1 || x == 2) ? (int)x : throw new CommandException($"Line {li + 1}: „{pr}” is not 1 or 2 (Joists per rib).");
             var spec = new BeamBlockSpec(name, Mm("Joist width (mm)", d.JoistWidth), Mm("Joist height (mm)", d.JoistHeight), Mm("Foot height (mm)", d.FlangeHeight), Mm("Web width (mm)", d.WebWidth),
                 Cell("Joist material") ?? d.JoistMaterial, Mm("Spacing (mm)", d.Spacing), Mm("Block height (mm)", d.BlockHeight), Mm("Block length (mm)", d.BlockLength), Cell("Block material") ?? d.BlockMaterial,
                 Mm("Topping (mm)", d.Topping), Cell("Topping material") ?? d.ToppingMaterial, "auto", 0, Mm("Bearing (mm)", d.Bearing), Cell("Mesh") ?? "",
-                Mm("Top flange width (mm)", 0), Mm("Top flange height (mm)", 0));
+                Mm("Top flange width (mm)", 0), Mm("Top flange height (mm)", 0), perRib, Mm("Joist gap (mm)", 0));
             if (spec.Problem() is { } problem) throw new CommandException($"Line {li + 1} ({name}): {problem}");
             o.Add(spec);
         }
@@ -508,14 +540,15 @@ public static class BeamBlock
         Vec2[] hole = [new(3.4, 2.6), new(4.4, 2.6), new(4.4, 3.8), new(3.4, 3.8)];
         var r = Layout(spec, outline, [hole], Direction(spec, outline));
         JsonArray Pts(IEnumerable<Vec2> ps) => new([.. ps.SelectMany(p => new[] { (JsonNode)Math.Round(p.X, 4), Math.Round(p.Y, 4) })]);
-        var bf = spec.JoistWidth / 2;
+        var bf = spec.RibWidth / 2;
         var joist = spec.JoistSection();
         var section = new JsonArray();
-        // Two bays across: three joists, two blocks, the concrete outline over the whole.
+        // Two bays across: three ribs (each its joists), two blocks, the concrete outline over the whole.
         for (var k = 0; k < 3; k++)
         {
             var v = k * spec.Spacing;
-            section.Add((JsonNode)new JsonObject { ["role"] = "joist", ["pts"] = Pts(joist.Select(p => new Vec2(v + p.V, p.Z))) });
+            foreach (var off in spec.JoistOffsets())
+                section.Add((JsonNode)new JsonObject { ["role"] = "joist", ["pts"] = Pts(joist.Select(p => new Vec2(v + off + p.V, p.Z))) });
             if (k < 2) section.Add((JsonNode)new JsonObject { ["role"] = "block", ["pts"] = Pts([new(v + bf, 0), new(v + spec.Spacing - bf, 0), new(v + spec.Spacing - bf, spec.BlockHeight), new(v + bf, spec.BlockHeight)]) });
         }
         section.Insert(0, (JsonNode)new JsonObject { ["role"] = "concrete", ["pts"] = Pts([new(-spec.Spacing / 2, 0), new(2.5 * spec.Spacing, 0), new(2.5 * spec.Spacing, spec.Depth), new(-spec.Spacing / 2, spec.Depth)]) });
@@ -525,7 +558,7 @@ public static class BeamBlock
             ["joists"] = new JsonArray([.. r.Joists.Select(j => (JsonNode)Pts([r.W(j.U0, j.V - spec.JoistWidth / 2), r.W(j.U1, j.V - spec.JoistWidth / 2), r.W(j.U1, j.V + spec.JoistWidth / 2), r.W(j.U0, j.V + spec.JoistWidth / 2)]))]),
             ["blocks"] = new JsonArray([.. r.Blocks.Select(b => (JsonNode)new JsonObject { ["whole"] = b.Whole, ["pts"] = Pts([r.W(b.U0, b.V0), r.W(b.U1, b.V0), r.W(b.U1, b.V1), r.W(b.U0, b.V1)]) })]),
             ["section"] = section,
-            ["counts"] = new JsonObject { ["joists"] = r.Joists.Count, ["blocks"] = r.WholeBlocks, ["cutBlocks"] = r.CutBlocks },
+            ["counts"] = new JsonObject { ["joists"] = r.Joists.Count, ["ribs"] = r.Ribs, ["blocks"] = r.WholeBlocks, ["cutBlocks"] = r.CutBlocks },
             ["warnings"] = new JsonArray([.. r.Warnings.Select(w => (JsonNode)w)]),
         };
     }

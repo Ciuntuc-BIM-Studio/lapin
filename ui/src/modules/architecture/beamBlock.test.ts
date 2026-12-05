@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEAM_BLOCK_DEFAULT, beamBlockDepth, beamBlockOf, editBeamBlock, spanEdges, svgPoints, withCoreDepth } from './beamBlock';
+import { BEAM_BLOCK_DEFAULT, beamBlockDepth, beamBlockRibWidth, beamBlockOf, editBeamBlock, spanEdges, svgPoints, withCoreDepth } from './beamBlock';
 
 describe('beam and block floor types', () => {
   it('derives the depth from the blocks and the topping', () => {
@@ -18,6 +18,16 @@ describe('beam and block floor types', () => {
     expect([s.topFlangeWidth, s.topFlangeHeight]).toEqual([0, 0]);
     expect(beamBlockOf({ topFlangeWidth: 0.09, topFlangeHeight: 0.04 })!.topFlangeWidth).toBe(0.09);
     expect(editBeamBlock(BEAM_BLOCK_DEFAULT, { topFlangeHeight: 0.04 }).preset).toBe('');
+  });
+
+  it('reads one joist a rib from a type saved before doubled joists, two when set (forum topic 389)', () => {
+    const old = beamBlockOf({ spacing: 0.625 })!;
+    expect([old.joistsPerRib, old.joistGap]).toEqual([1, 0]);
+    expect(beamBlockRibWidth(old)).toBe(0.16);
+    const two = beamBlockOf({ joistsPerRib: 2, joistGap: 0.03, joistWidth: 0.12, spacing: 0.81 })!;
+    expect(beamBlockRibWidth(two)).toBe(0.27);
+    expect(beamBlockRibWidth({ ...two, joistGap: 0 })).toBe(0.24);
+    expect(editBeamBlock(BEAM_BLOCK_DEFAULT, { joistsPerRib: 2 }).preset).toBe('');
   });
 
   it('forgets the preset once a size is changed by hand, not for the span or the bearing', () => {

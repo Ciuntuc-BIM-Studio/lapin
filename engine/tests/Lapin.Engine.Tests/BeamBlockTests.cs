@@ -309,6 +309,135 @@ public class BeamBlockTests
         finally { File.Delete(path); }
     }
 
+    [Fact]
+    public void Two_joists_per_rib_lie_side_by_side_touching_the_blocks_between_the_ribs()
+    {
+        // Forum topic 389, #152: doubled joists for heavy loads at a wider spacing; touching by default.
+        var spec = Spec with { JoistsPerRib = 2, Spacing = 0.8 };
+        Assert.Null(spec.Problem());
+        Assert.Equal(0.32, spec.RibWidth, 9);
+        Assert.Equal(0.48, spec.BlockWidth, 9);
+        var r = BeamBlock.Layout(spec, Rect, [], BeamBlock.Direction(spec, Rect));
+        // Across the 5 m: (5 - 0.32) / 0.8 → 6 ribs, centred (500 mm from each side to the rib's axis), 12 joists.
+        Assert.Equal(12, r.Joists.Count);
+        Assert.Equal(6, r.Joists.Select(j => j.Rib).Distinct().Count());
+        foreach (var rib in r.Joists.GroupBy(j => j.Rib))
+        {
+            var vs = rib.Select(j => -j.V).OrderBy(v => v).ToList();
+            Assert.Equal(2, vs.Count);
+            Assert.Equal(0.16, vs[1] - vs[0], 6); // the feet touch
+            Assert.Contains(Enumerable.Range(0, 6), i => Math.Abs(0.5 + i * 0.8 - (vs[0] + vs[1]) / 2) < 1e-6);
+        }
+        Assert.Equal(Enumerable.Range(0, 12), r.Joists.Select(j => j.Index));
+        // Five rows of 16 blocks, each as wide as the gap between the ribs' outer feet.
+        Assert.Equal(5 * 16, r.WholeBlocks);
+        Assert.All(r.Blocks, b => Assert.Equal(0.48, b.V1 - b.V0, 6));
+        // A gap between the two joists: the rib wider, the blocks narrower, the gap cast.
+        var gap = spec with { JoistGap = 0.04 };
+        Assert.Equal(0.36, gap.RibWidth, 9);
+        var rg = BeamBlock.Layout(gap, Rect, [], BeamBlock.Direction(gap, Rect));
+        Assert.All(rg.Joists.GroupBy(j => j.Rib), g => Assert.Equal(0.2, Math.Abs(g.First().V - g.Last().V), 6));
+        Assert.All(rg.Blocks, b => Assert.Equal(0.44, b.V1 - b.V0, 6));
+    }
+
+    [Fact]
+    public void A_floor_of_doubled_joists_counts_each_joist_and_casts_round_them()
+    {
+        var spec = Spec with { JoistsPerRib = 2, Spacing = 0.8 };
+        var (f, slab, type) = Floor(Rect, spec: spec);
+        var g = f.Session.Geometry(slab)!;
+        var joists = g.Parts.Where(p => p.Key!.StartsWith("bb-joist:")).ToList();
+        Assert.Equal(12, joists.Count);
+        Assert.Equal(Enumerable.Range(1, 12).Select(i => $"bb-joist:{i}"), joists.Select(p => p.Key));
+        Assert.All(joists, p => Assert.Equal(4.25 * JoistArea, Measure.Volume(p.Solid), 6));
+        var concrete = Measure.Volume(g.Parts.Single(p => p.Key == "bb-concrete").Solid);
+        Assert.Equal(20 * 0.25 - 12 * 4 * JoistArea - 80 * 0.25 * 0.48 * 0.19, concrete, 4);
+        var q = f.Session.Reader.Quantities(slab).Single(s => s.Name == "Lapin_BeamBlockQuantities").Quantities;
+        double Q(string n) => q.Single(x => x.Name == n).Value;
+        Assert.Equal(12, Q("JoistCount"));
+        Assert.Equal(6, Q("RibCount"));
+        Assert.Equal(12 * 4.25, Q("JoistLength"), 6);
+        Assert.Equal(80, Q("BlockCount"));
+        Assert.Equal(concrete, Q("ConcreteVolume"), 6);
+        // The joists' layer: twelve pieces.
+        var layer = f.Session.Reader.Quantities(slab).Single(s => s.Part == "bb-joists").Quantities;
+        Assert.Equal(12, layer.Single(x => x.Name == "Count").Value);
+        // The order list: twelve joists of 4.25 m.
+        Assert.Contains(BeamBlockSchedule.Rows(new Qc(f)), r => r.Item == "Joist" && r.Count == 12 && Math.Abs(r.Length - 4.25) < 1e-9);
+        // The plan shows each joist's axis.
+        Assert.True(g.Plan!.Count(p => p.Kind == "symbol") >= 12 + 3);
+        // IFC: each joist its own IfcBeam JOIST, its GlobalId kept when the floor is rebuilt.
+        HashSet<string> Beams()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"bb-{Guid.NewGuid():N}.ifc");
+            try
+            {
+                IfcExport.Write(f.Session, path);
+                var beams = StepFile.Read(path).OfType("IFCBEAM").Where(b => b[8] is StepEnum { Value: "JOIST" }).ToList();
+                Assert.Equal(12, beams.Count);
+                return beams.Select(e => e[0]!.ToString()!).ToHashSet();
+            }
+            finally { File.Delete(path); }
+        }
+        var before = Beams();
+        f.Run("architecture.updateSlab", new JsonObject { ["id"] = slab, ["offset"] = 0.1 });
+        Assert.Equal(before, Beams());
+        // Kept on the type and read back.
+        var kept = BeamBlockSpec.Of(f.Model.Get(type))!;
+        Assert.Equal((2, 0.0), (kept.JoistsPerRib, kept.JoistGap));
+    }
+
+    [Fact]
+    public void Doubled_joists_round_an_opening_stop_together()
+    {
+        var spec = Spec with { Direction = "x", JoistsPerRib = 2, Spacing = 0.8 };
+        var r = BeamBlock.Layout(spec, L, [Hole], new Vec2(1, 0));
+        bool InHole(double x0, double x1, double y0, double y1) => x0 < 2.2 - 1e-6 && x1 > 1 + 1e-6 && y0 < 5.5 - 1e-6 && y1 > 4.5 + 1e-6;
+        Assert.DoesNotContain(r.Joists, j => InHole(j.U0, j.U1, j.V - 0.08, j.V + 0.08));
+        // The two joists of a rib run the same: as many pieces each, of the same ends.
+        foreach (var rib in r.Joists.GroupBy(j => j.Rib))
+        {
+            var sides = rib.GroupBy(j => Math.Round(j.V, 6)).Select(s => s.OrderBy(j => j.U0).Select(j => (Math.Round(j.U0, 6), Math.Round(j.U1, 6))).ToList()).ToList();
+            Assert.Equal(2, sides.Count);
+            Assert.Equal(sides[0], sides[1]);
+        }
+        Assert.All(r.Blocks, b => Assert.True(b.V1 - b.V0 <= 0.48 + 1e-6));
+    }
+
+    [Fact]
+    public void One_joist_per_rib_is_kept_as_before_and_the_option_is_checked()
+    {
+        // Floors saved before topic 389 stay as they were: one joist a rib, no key written.
+        var json = Spec.ToJson();
+        Assert.False(json.ContainsKey("joistsPerRib"));
+        Assert.False(json.ContainsKey("joistGap"));
+        Assert.Equal(1, Spec.JoistsPerRib);
+        Assert.Equal(Spec.JoistWidth, Spec.RibWidth, 9);
+        var two = BeamBlockSpec.From((Spec with { JoistsPerRib = 2, Spacing = 0.8, JoistGap = 0.03 }).ToJson());
+        Assert.Equal((2, 0.03), (two.JoistsPerRib, two.JoistGap));
+        Assert.NotNull((Spec with { JoistsPerRib = 3 }).Problem());
+        Assert.NotNull((Spec with { JoistsPerRib = 0 }).Problem());
+        Assert.NotNull((Spec with { JoistsPerRib = 2, Spacing = 0.8, JoistGap = -0.01 }).Problem());
+        Assert.NotNull((Spec with { JoistsPerRib = 2, Spacing = 0.8, JoistGap = 0.2 }).Problem());
+        // Two 160 mm joists leave no room for a block at 400 mm.
+        Assert.NotNull((Spec with { JoistsPerRib = 2, Spacing = 0.4 }).Problem());
+        // The catalogue's columns.
+        var specs = BeamBlock.ParseCsv("Name;Joist width (mm);Spacing (mm);Joists per rib;Joist gap (mm)\nDouble;120;810;2;0\nSingle;160;625;;\n");
+        Assert.Equal((2, 0.0, 0.81), (specs[0].JoistsPerRib, specs[0].JoistGap, specs[0].Spacing));
+        Assert.Equal(1, specs[1].JoistsPerRib);
+        Assert.Contains("Joists per rib", BeamBlock.CsvTemplate());
+        Assert.Throws<CommandException>(() => BeamBlock.ParseCsv("Name;Joists per rib\nBad;1.5\n"));
+        // A doubled preset is offered.
+        Assert.Contains(BeamBlockSpec.Presets, x => x.JoistsPerRib == 2 && x.Problem() == null);
+        // The preview: two joists a rib in the section, the ribs counted.
+        var f = new Fixture(new ArchitectureModule());
+        var p = (JsonObject)f.Session.Query("architecture.beamBlockPreview", new JsonObject { ["spec"] = (Spec with { JoistsPerRib = 2, Spacing = 0.8 }).ToJson() })!;
+        Assert.Equal(6, ((JsonArray)p["section"]!).Count(x => x!["role"]!.ToString() == "joist"));
+        // The sample's opening cuts some joists in two: each rib's two joists still come in pairs.
+        Assert.Equal(0, (int)p["counts"]!["joists"]! % 2);
+        Assert.True((int)p["counts"]!["joists"]! >= 2 * (int)p["counts"]!["ribs"]!);
+    }
+
     sealed class Qc(Fixture f) : IQueryContext
     {
         public IModelView Model => f.Model;

@@ -2,6 +2,7 @@
  * A beam-and-block floor type's rules (report #134), as the engine keeps them on the floor type (`beamBlock`): POT-like
  * precast joists at a spacing, infill blocks between them, a cast topping. Metres; the engine lays it out and builds it.
  * A self-supporting I-joist (#152) has a top flange too (`topFlangeWidth` × `topFlangeHeight`); 0 is the inverted T.
+ * A rib may hold two joists side by side (`joistsPerRib`, forum topic 389), `joistGap` apart (0: touching).
  */
 
 export interface BeamBlockSpec {
@@ -11,6 +12,7 @@ export interface BeamBlockSpec {
   topping: number; toppingMaterial: string;
   direction: 'auto' | 'x' | 'y' | 'angle'; angle: number; bearing: number; mesh: string;
   topFlangeWidth: number; topFlangeHeight: number;
+  joistsPerRib: number; joistGap: number;
 }
 
 /** The first indicative preset, until the engine's list comes. */
@@ -19,7 +21,12 @@ export const BEAM_BLOCK_DEFAULT: BeamBlockSpec = {
   spacing: 0.625, blockHeight: 0.19, blockLength: 0.25, blockMaterial: 'Ceramic infill block', topping: 0.06, toppingMaterial: 'Concrete C20/25',
   direction: 'auto', angle: 0, bearing: 0.125, mesh: 'Mesh 6/100-6/100',
   topFlangeWidth: 0, topFlangeHeight: 0,
+  joistsPerRib: 1, joistGap: 0,
 };
+
+/** A rib's width across: its joists' feet and the gap between two (one joist: its foot). */
+export const beamBlockRibWidth = (s: BeamBlockSpec): number =>
+  Math.round((s.joistsPerRib * s.joistWidth + Math.max(0, s.joistsPerRib - 1) * s.joistGap) * 1e6) / 1e6;
 
 /** The structure's depth: the blocks and the topping. */
 export const beamBlockDepth = (s: BeamBlockSpec): number => Math.round((s.blockHeight + s.topping) * 1e6) / 1e6;

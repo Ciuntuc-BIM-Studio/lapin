@@ -1,5 +1,5 @@
 /**
- * A floor type of beam and block (report #134): its preset, the joist's section (an inverted T, or an I with a top flange, #152) and spacing, the infill block, the topping,
+ * A floor type of beam and block (report #134): its preset, the joist's section (an inverted T, or an I with a top flange, #152), one or two joists a rib (forum topic 389) and spacing, the infill block, the topping,
  * the span and the bearing, the mesh; the depth derived; beside them the engine's own layout of a sample floor in plan and
  * two bays in section. The user's own catalogue comes in from a CSV as floor types (architecture.importBeamBlockTypes).
  */
@@ -16,7 +16,7 @@ import { beamBlockDepth, beamBlockOf, editBeamBlock, svgPoints, type BeamBlockSp
 
 interface Preview {
   problem?: string; depth: number; outline: number[]; hole: number[]; joists: number[][]; blocks: { whole: boolean; pts: number[] }[];
-  section: { role: string; pts: number[] }[]; counts: { joists: number; blocks: number; cutBlocks: number }; warnings: string[];
+  section: { role: string; pts: number[] }[]; counts: { joists: number; ribs?: number; blocks: number; cutBlocks: number }; warnings: string[];
 }
 
 function Plan({ p }: { p: Preview }) {
@@ -102,6 +102,14 @@ export function BeamBlockFields({ spec, onChange, onImported }: { spec: BeamBloc
           <Size label="Web width" value={spec.webWidth} onChange={(v) => set({ webWidth: v })} />
           <Size label="Top flange width" value={spec.topFlangeWidth} onChange={(v) => set({ topFlangeWidth: v })} title="A self-supporting I-joist's top flange, no wider than the foot; 0 for an inverted T" />
           <Size label="Top flange height" value={spec.topFlangeHeight} onChange={(v) => set({ topFlangeHeight: v })} title="A self-supporting I-joist's top flange at the joist's top; 0 for an inverted T" />
+          <label className="field-line" title="One joist in each rib, or two side by side for heavy loads at a wider spacing"><span className="eyebrow">Joists per rib</span>
+            <select value={spec.joistsPerRib} data-testid="beam-block-per-rib" onChange={(e) => set({ joistsPerRib: Number(e.target.value) })}>
+              <option value={1}>1</option><option value={2}>2</option>
+            </select>
+          </label>
+          {spec.joistsPerRib > 1 && (
+            <Size label="Gap between joists" value={spec.joistGap} onChange={(v) => set({ joistGap: v })} title="Between a rib's two joists' feet, cast in concrete; 0: they touch" />
+          )}
           <Size label="Spacing" value={spec.spacing} onChange={(v) => set({ spacing: v })} title="Axis to axis: the block's width and the joist's" />
           <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.joistMaterial} onChange={(m) => set({ joistMaterial: m })} /></label>
           <p className="eyebrow">Infill block</p>
@@ -132,6 +140,7 @@ export function BeamBlockFields({ spec, onChange, onImported }: { spec: BeamBloc
               <Plan p={preview} />
               <Section p={preview} spacing={spec.spacing} />
               <p className="muted small" data-testid="beam-block-counts">{`${preview.counts.joists} joists · ${preview.counts.blocks} whole blocks · ${preview.counts.cutBlocks} cut`}</p>
+              {spec.joistsPerRib > 1 && preview.counts.ribs != null && <p className="muted small" data-testid="beam-block-ribs">{`${preview.counts.ribs} ribs of two joists`}</p>}
               {preview.warnings.map((w, i) => <p key={i} className="error-text">{w}</p>)}
             </>
           )}
