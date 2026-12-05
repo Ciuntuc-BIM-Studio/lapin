@@ -1389,3 +1389,12 @@ Bug round of 05.12.2026 (decisions 1160–1165). Forum topic 378, room tags afte
 - **A deleted path left the copies in place without saying so.** The array now keeps `pathName`, and on loss `pathLost`, which its Array section shows ("Its path was deleted…"). A new path given clears it.
 
 What was right already: a copy moved by hand keeps its offset, a deleted one stays a gap, copies laid on the ground or a line stand again (`SiteWorksT6Tests`), and a Studio solid's own Array is a feature of the solid, parametric by construction. No project upgrade is needed: the stored form only gains optional keys. Ionuț's design decision of the same day is that every array is a parametric group, with stages in `docs/plan-array-groups.md`. Guide: groups.md (EN, RO). Scene `array-path` checks the columns following the arc made larger, and the message once the arc is deleted.
+
+**An array's original reaches its copies: stage 1 of arrays as parametric groups (decision 1183, Ionuț's design of 05.12.2026).** Every array is to be a kind of parametric group (`docs/plan-array-groups.md`): it is selected as one unit, entered to edit a member on its own (an override) or the array itself (its rule, its source member), and the source's changes reach every copy without an override. Stage 1 is in the engine.
+- `Arrays.Propagate`, after every command except the array's own and the placing ones, carries what changed on the original (item 0, one element) to each copy that still had the original's old value. That covers its attributes that a move does not carry (found by carrying both states with a probe mirror) and its layer usage's attributes.
+- `Arrays.Retype`, an `ICommandFollowUp`, runs a type-only command (`setWallType`, `structure.setType`…) again on the copies that had the original's old type, so each module lays the type its own way.
+- Overrides are per key: a copy changed by hand keeps that value and takes the rest. Where each copy stands (its ends, outline, points, an arc's rise) stays its own, because no command tells a join that moved the original's end from an edit of it. That waits for the edit mode, stage 2.
+- Nothing new is stored, so no project upgrade: arrays saved before do this once opened.
+- Tests: `ArrayParametricTests`. Guide: groups.md (EN, RO).
+- Stages left, with open questions: selection as one unit and the edit mode, the source's geometry inside it, groups and multi-element items by member keys, overrides listed and reset, drafting's shapes.
+

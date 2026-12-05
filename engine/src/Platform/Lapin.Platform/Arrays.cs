@@ -199,6 +199,7 @@ public static class Arrays
     {
         r.Class(new(Class, "Array", [], "#8a94a6", Kind: "resource", Template: false));
         r.Service<IDrivenElements>(new Watch());
+        r.Service<ICommandFollowUp>(new Retype());
 
         // An array kept as an arrangement (docs: Modify → Array): {ids, count, step} in a row, {kind: "grid", count (columns),
         // step, rows, rowStep, levels, levelStep} in a grid, {kind: "polar", count, angle, center}
@@ -814,6 +815,103 @@ public static class Arrays
         delete.Handler(ctx, new JsonObject { ["ids"] = new JsonArray(ids.Select(x => (JsonNode)x).ToArray()) });
     }
 
+    // ------------------------------------------------------------ the original's changes reaching the copies
+
+    /// <summary>What an element's attributes say of where it is (carried by a move, a turn or a mirror), or of it alone: never carried to the copies.</summary>
+    static readonly HashSet<string> OwnKeys = [Pins.Key, Pins.LockedToKey, StoredBodies.Key, StoredBodies.BodyOf, StoredBodies.XfKey, StoredBodies.SolidBodyKey,
+        StoredBodies.UncutKey, StoredBodies.OpeningsKey, StoredBodies.CutsKey, Joins.AutoKey, Joins.CaptureKey, "imported", Components.Key, Components.MemberKey, PathCurve.Key, "shape", "path", "viewId"];
+
+    /// <summary>
+    /// The array as a parametric group (decision 1183, Ionuț's of 05.12.2026): what changed on its original (item 0, one element)
+    /// in this command (its type, its sizes, its properties: what a move does not carry) reaches every copy that still had what
+    /// the original had before, so a copy changed on its own keeps its change, key by key (an override). Where things are
+    /// (its ends, its outline, its points, an arc's rise) is the copy's own: a join that took the original's end does not
+    /// take the copies'. A layer usage changed with it reaches the copies' usages the same way. In the same undo step.
+    /// </summary>
+    static void Propagate(ICommandContext ctx, IEdit edit, Entity array)
+    {
+        var m = ctx.Model;
+        var items = Items(array);
+        if (items.Count < 2 || items[0].Ids is not [var src] || m.Get(src) is not { } now || now.Class == Groups.Class) return;
+        var change = edit.EntityChanges.FirstOrDefault(c => c.Id == src);
+        var usage = UsageOf(m, src);
+        var usageChange = usage != null ? edit.EntityChanges.FirstOrDefault(c => c.Id == usage.Id && c.Before != null && c.After != null) : null;
+        if (change is not { Before: { } before, After: { } after } && usageChange == null) return;
+        var keys = change is { Before: { } b0, After: { } a0 } ? Changed(b0, a0) : [];
+        var probe = Placement2D.Mirror(new Vec2(1234.5, -987.25), new Vec2(1240.75, -970.5));
+        if (keys.Count > 0)
+        {
+            // What a move would carry is where the original is, not what it is.
+            var (cb, ca) = (Placement.Carry(change!.Before!, probe), Placement.Carry(change.After!, probe));
+            keys = keys.Where(k => !OwnKeys.Contains(k) && JsonNode.DeepEquals(cb[k], change.Before!.Attrs[k]) && JsonNode.DeepEquals(ca[k], change.After!.Attrs[k])).ToList();
+        }
+        foreach (var item in items.Skip(1))
+        {
+            if (item.Ids is not [var id] || m.Get(id) is not { } copy || copy.Class != now.Class) continue;
+            if (keys.Count > 0)
+            {
+                var attrs = copy.CloneAttrs();
+                var any = false;
+                foreach (var k in keys)
+                {
+                    if (!JsonNode.DeepEquals(copy.Attrs[k], change!.Before!.Attrs[k])) continue;
+                    if (change.After!.Attrs[k] is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
+                    any = true;
+                }
+                if (any) ctx.Replace(copy.With(attrs: attrs));
+            }
+            if (usageChange is { Before: { } ub, After: { } ua } && UsageOf(m, id) is { } theirs)
+            {
+                var attrs = theirs.CloneAttrs();
+                var any = false;
+                foreach (var k in Changed(ub, ua))
+                {
+                    if (!JsonNode.DeepEquals(theirs.Attrs[k], ub.Attrs[k])) continue;
+                    if (ua.Attrs[k] is { } v) attrs[k] = v.DeepClone(); else attrs.Remove(k);
+                    any = true;
+                }
+                if (any) ctx.Replace(theirs.With(attrs: attrs));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The original given another type (decision 1183): the copies that had its old type take the new one by the same command
+    /// (a wall's layers laid again, a column's section), run on them with the same arguments, in the same undo step. Only a
+    /// command that says nothing but the ids and the type is run again; any other leaves the copies their types.
+    /// </summary>
+    sealed class Retype : ICommandFollowUp
+    {
+        public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
+        {
+            if (!args.Select(p => p.Key).All(k => k is "id" or "ids" || k.Contains("type", StringComparison.OrdinalIgnoreCase) || k == "name")) return result;
+            var asked = Args.Ids(args).ToHashSet();
+            if (asked.Count == 0 || ctx.Services is not ModuleCatalog catalog || catalog.Command(command) is not { } run) return result;
+            var m = ctx.Model;
+            foreach (var array in All(m).ToList())
+            {
+                var items = Items(array);
+                if (items.Count < 2 || items[0].Ids is not [var src] || !asked.Contains(src)) continue;
+                var old = edit.RelationChanges.Where(r => r.Before is { Class: IfcClass.RelDefinesByType } b && b.Related.Contains(src)).Select(r => r.Before!.Relating).FirstOrDefault();
+                var now = m.RelatingOf(src, IfcClass.RelDefinesByType)?.Id;
+                if (now == null || old == now || !edit.RelationChanges.Any(r => (r.Before ?? r.After) is { Class: IfcClass.RelDefinesByType } x && (x.Related.Contains(src) || r.After?.Related.Contains(src) == true))) continue;
+                var copies = items.Skip(1).Where(i => i.Ids is [var c] && !asked.Contains(c) && m.Get(c) != null && m.RelatingOf(c, IfcClass.RelDefinesByType)?.Id == old)
+                    .Select(i => i.Ids[0]).ToList();
+                if (copies.Count == 0) continue;
+                var again = (JsonObject)args.DeepClone();
+                again.Remove("id");
+                again["ids"] = new JsonArray(copies.Select(x => (JsonNode)x).ToArray());
+                run.Handler(ctx, again);
+            }
+            return result;
+        }
+    }
+
+    static Entity? UsageOf(IModelView m, string id) => m.RelatingOf(id, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSetUsage } u ? u : null;
+
+    static List<string> Changed(Entity before, Entity after) =>
+        before.Attrs.Select(p => p.Key).Union(after.Attrs.Select(p => p.Key)).Where(k => !JsonNode.DeepEquals(before.Attrs[k], after.Attrs[k])).ToList();
+
     /// <summary>
     /// After every command: an array whose path was edited places its items along it again; one whose path is gone keeps
     /// its last line; ids gone are left out, and an array with nothing left goes. Nothing of the elements is driven.
@@ -827,6 +925,8 @@ public static class Arrays
         public void After(ICommandContext ctx, IEdit edit, string command)
         {
             if (command is "array.update" or "array.explode") return;
+            if (command is not ("element.array" or "element.transform" or "element.align" or "element.delete" or "element.copyToStoreys"))
+                foreach (var array in All(ctx.Model).ToList()) Propagate(ctx, edit, array);
             foreach (var array in All(ctx.Model).ToList())
             {
                 var items = Items(array);
