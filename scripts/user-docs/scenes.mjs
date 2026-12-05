@@ -13741,6 +13741,50 @@ export const scenes = [
     },
   },
   {
+    // A 3D view on a sheet in colour, with material tags (in-app question #236, decision 1197): a small room of rendered and
+    // brick-clad walls on a floor, a 3D view set to Shaded colours, opened as a drawing, its materials tagged by Tag by category
+    // (Materials) and a material tag of the Tag tool's Material tag source; then the sheet that prints it.
+    id: 'material-tag-3d',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const rendered = await t.cmd('architecture.createWallType', { name: 'Rendered masonry 30', layers: [
+        { material: 'Lime render', thickness: 0.02 }, { material: 'Clay block', thickness: 0.25, core: true }, { material: 'White paint', thickness: 0.005 }] });
+      const clad = await t.cmd('architecture.createWallType', { name: 'Brick-clad masonry 37', layers: [
+        { material: 'Facing brick', thickness: 0.1 }, { material: 'Clay block', thickness: 0.25, core: true }, { material: 'Black paint', thickness: 0.005 }] });
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: rendered.id });
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 6, y1: 0, x2: 6, y2: 4, typeId: clad.id });
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 6, y1: 4, x2: 0, y2: 4, typeId: rendered.id });
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 4, x2: 0, y2: 0, typeId: rendered.id });
+      const view = (await t.cmd('view.create', { kind: '3d', name: 'Axonometric', surfaces: 'shaded',
+        camera: { azimuth: Math.PI / 4, pitch: -0.55, distance: 30, target: [3, 2, 1.4], ortho: true } })).id;
+      await t.cmd('view.tagByCategory', { viewId: view, categories: ['materials'] });
+      const drawn = await t.call('doc.query', { name: 'view.drawing', args: { id: view } });
+      const read = drawn.marks.filter((m) => m.data?.material).length;
+      t.expect(read >= 2, `the materials the view shows are tagged, each once (${read})`);
+      t.expect(drawn.pens.some((p) => p.layer === 'SURFACE-COLOUR' && p.fill), 'the 3D view\'s faces are filled with their materials\' colours');
+      // Opened as a drawing (the project browser's Open as drawing), the Tag tool's Material tag source in its bar.
+      await t.ui({ view: 'drawing', drawingViewId: view, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.button('Annotate', { exact: true });
+      await t.tool('cad.tag');
+      await t.page.locator('[data-tag-source]').selectOption('materialTag');
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-tag-material-field]').count() === 1, 'the Tag tool has its Material tag source, with what it writes beside it');
+      await t.keys('Escape', 'Escape');
+      await t.fit();
+      await t.shot('material-tag-3d', { of: '[data-testid=drawing]', pad: 0 });
+      const sheet = await t.cmd('sheet.create', { name: 'Axonometric', number: 'A-501', paper: 'A3' });
+      await t.cmd('sheet.addViewport', { id: sheet.id, viewId: view, x: 170, y: 150 });
+      await t.ui({ view: 'sheet', sheetId: sheet.id });
+      await t.page.waitForSelector('[data-testid=sheet] .paper-sheet', { timeout: 10_000 });
+      await t.wait(1500);
+      await t.fit();
+      await t.shot('material-tag-3d-sheet', { of: '[data-testid=sheet]', pad: 0 });
+    },
+  },
+  {
     // Drafting tables (issue #71, docs/plan-drafting-tables.md): Annotate → Table on a sheet's paper, its cells typed in the
     // editor (a header, numbers, a total by a formula), two cells merged; the engine draws it on the sheet.
     id: 'drafting-table',

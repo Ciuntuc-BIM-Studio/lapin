@@ -376,13 +376,14 @@ Room dimensions have only **Details** (the side, with the openings' jambs) and *
 - **Room**: click inside a room for its name, number, area, function, height or floor finish. **ROOM STAMPS…** opens what every room's stamp shows (the same as **Room tag…**).
 - **Parameter**: type the parameter's name in the bar (**Fire rating**, `Pset_WallCommon.FireRating`). **Annotate → Tag a parameter**, off the ribbon now, still starts the tool here.
 - **Material / layers**: a [build-up tag](#build-up-tag) type; **TAG TYPES…** opens their editor.
+- **Material tag**: click a face in a 3D view opened as a drawing, an elevation, a section or a plan, and the tag writes the name of the material seen there in a box (the wall's render, not its core), with a leader to the point clicked, as Revit's material tags; the list beside it writes its **Material description** or **Material key** instead. See [Material tag](#material-tag).
 - **Material key**: click a face in an elevation, a section or a plan, and the tag writes the key of the material seen there in a circle (the wall's render, not its core), with a leader to the point clicked; see [Material key tag](#material-key-tag). **KEY FORMAT…** opens the keys' format.
 - **Keynote**: the element's classification code (or its title), see [Classifications](classifications.md).
 - **Free text**: your own words. Click the element, then where the tag goes; a box asks for the text (several lines: Enter is a new line, Ctrl/⌘+Enter or **OK** is done). **{…}** fields of the element are live: `{mark}`, `{FireRating}`, `{storey.name}`, `{= formulas}`. It has the same leader, box or shoulder and styles as any tag (a tag type chosen in the bar gives its look) and follows its element. **Text tag** in its properties edits the words; double-click the tag in the view to be asked again.
 
 **A window's sill.** For the **Element**, **Parameter** and **Free text** sources, the last list of the bar chooses what of a door or window is tagged: **The element**, **A window's interior sill** or **A window's exterior sill**. With **The element**, a click on a sill in a plan or a section tags the sill all the same. A sill's tag says it in a few words and reads its fields (`{sillMaterial}`, `{sillLength}`, `{sillSide}`); see [Doors and windows](doors-windows.md#frame-position-and-sills).
 
-**LEADER** turns the leader on or off. Click the element, then where the tag goes (type **E** first to bend the leader at an elbow). Typed at the element's prompt, **ELEMENT**, **ROOM**, **PARAMETER**, **MATERIAL**, **MATERIALKEY** and **KEYNOTE** choose the source too.
+**LEADER** turns the leader on or off. Click the element, then where the tag goes (type **E** first to bend the leader at an elbow). Typed at the element's prompt, **ELEMENT**, **ROOM**, **PARAMETER**, **MATERIAL**, **MATERIALTAG**, **MATERIALKEY** and **KEYNOTE** choose the source too.
 
 ![The Tag tool at its Room source: the room's area](shots/tag-sources.webp)
 
@@ -423,7 +424,7 @@ A tag type, or the room stamp, can be a drawing of your own instead of a text. D
 
 A door's or window's marker (**Annotate → Door & window tags**) can be drawn by a symbol too: choose it beside the marker's type (**Door marker**, **Window marker**). The marker keeps its line across the wall and its inner text (width/height, the sill), and the symbol stands beyond the line's exterior end instead of the outer text, turned as the texts lie (along the wall, or along the line). Its texts read the door or window: `{mark}`, `{width}`, `{height}` and `{sill}` as the marker writes them (in the type's unit), the clear and wall opening sizes too ([Sizes a tag can write](doors-windows.md#sizes-a-tag-can-write)), any parameter, formulas. In the plan the symbol has the outer text's grips: drag it to move it, turn it by its grip; Ctrl/⌘-click puts it back. Without a symbol the marker is drawn as before.
 
-**Tag by category.** **Annotate → Tag by category…** (or type **TAGCAT**) tags every element of the categories you tick that the plan shows, in one undo step, as Revit's Tag by Category: **Slopes** puts a slope tag on each roof plane, sloping floor and ramp the plan sees from above; **Levels** a spot level on the top of each roof (the middle of its ridge) and on each floor; **Doors** and **Windows** a marker on each of the plan's level, as **Door & window tags** does. An element with such a tag in the plan already is left alone, so running it again only tags what is new. The tags are ordinary annotations: drag one to move it, delete it, or hide it as any annotation; each reads its element on every drawing, so it follows the roof or the floor when it changes. A plan whose roofs get slope tags turns their generated slope arrows off (**Roof slope arrows** in the plan's view settings turns them back on).
+**Tag by category.** **Annotate → Tag by category…** (or type **TAGCAT**) tags every element of the categories you tick that the plan shows, in one undo step, as Revit's Tag by Category: **Slopes** puts a slope tag on each roof plane, sloping floor and ramp the plan sees from above; **Levels** a spot level on the top of each roof (the middle of its ridge) and on each floor; **Doors** and **Windows** a marker on each of the plan's level, as **Door & window tags** does; **Materials** (in a plan, a section, an elevation or a saved 3D view) a [material tag](#material-tag) on each material the view shows, where it shows most, its name in a box. An element with such a tag in the plan already is left alone, so running it again only tags what is new. The tags are ordinary annotations: drag one to move it, delete it, or hide it as any annotation; each reads its element on every drawing, so it follows the roof or the floor when it changes. A plan whose roofs get slope tags turns their generated slope arrows off (**Roof slope arrows** in the plan's view settings turns them back on).
 
 ![Tag by category: slopes and levels ticked for a roof plan](shots/tag-by-category.webp)
 
@@ -456,6 +457,19 @@ Its form is set in **Manage → Drafting standards → Tags**: make a tag type's
 ![A build-up tag type's editor beside its preview](shots/buildup-tag-type.webp)
 
 Like any tag, a build-up tag follows its element, and sheets and PDFs print it as you see it, λ, μ and ρ included. A **Text** of its own in its properties replaces the line per layer for that tag alone.
+
+#### Material tag
+
+A material tag says which material a face is, as Revit's material tags: "Lime render", "Facing brick", "Black paint".
+
+1. Open the view. A saved 3D view is tagged on its drawing, the one its sheets print: right-click it in the project browser and choose **Open as drawing (tag, sheets)**. An elevation, a section or a plan opens as usual.
+2. Choose **Annotate → Tag**, then **Material tag** in the first list of the bar. The list beside it says what it writes: **Material name** (the default), **Material description** or **Material key**.
+3. Click the face: a wall's render or paint, a floor's finish, a roof's covering, a beam of one material. The tag reads the material seen at that point, the finish layer the drawing shows there, not the element's core; an element of one material reads that one.
+4. Click where the tag goes. Its words are drawn in a box, with a straight leader to the point clicked.
+
+The tag is live: rename the material, or give the wall another finish, and it follows; it follows its element when it moves, in a 3D view as the camera sees the move. Your own words are a **Free text** tag clicked on the face: `{materialName}`, `{materialDescription}` and `{materialKey}` in it read the material where its leader points (`{materialName} — {materialDescription}`). **Annotate → Tag by category…** with **Materials** ticked tags every material the view shows at once, each where it shows most. Sheets and the PDF print the tags with the view.
+
+![A 3D view in shaded colours, opened as a drawing, its materials tagged](shots/material-tag-3d.webp)
 
 #### Material key tag
 
