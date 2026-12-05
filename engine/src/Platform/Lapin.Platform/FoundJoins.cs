@@ -31,8 +31,12 @@ public static class FoundJoins
     /// tries that element first, whatever its distance, and is still made only when the footprints say so.
     /// </remarks>
     /// <remarks><paramref name="asBodies"/>: each join made ends every layer where it cuts the whole body (<see cref="Joins.AsBodiesKey"/>).</remarks>
+    /// <remarks>
+    /// <paramref name="meets"/>: the other frames an element has where a given one meets it, tried after its own (decision 1182: a
+    /// tapered wall's faces where they stand at the height of a wall running into it, which ends on its leaning face).
+    /// </remarks>
     public static Result Make(IEdit edit, IPathElements paths, IReadOnlyList<string> ids, IReadOnlyDictionary<string, IReadOnlyList<Vec2>> footprints, double tolerance = 1e-3,
-        IReadOnlyList<ForeignConnection>? connections = null, bool asBodies = false)
+        IReadOnlyList<ForeignConnection>? connections = null, bool asBodies = false, Func<IModelView, Entity, Entity, JoinWall, IEnumerable<JoinWall>>? meets = null)
     {
         // Each end the file connects, and to what.
         var told = new HashSet<(string, Connection, string)>();
@@ -72,7 +76,9 @@ public static class FoundJoins
                     .OrderBy(o => told.Contains((id, end, o.Id)) ? 0 : 1).ThenBy(o => Distance(o.Frame!, tip));
                 foreach (var (oid, fo) in others)
                 {
-                    if (Try(edit, paths, e, fe, end, m.Get(oid)!, fo!, prints, tolerance, asBodies)) { joined++; break; }
+                    var other = m.Get(oid)!;
+                    if (Try(edit, paths, e, fe, end, other, fo!, prints, tolerance, asBodies)
+                        || meets != null && meets(m, e, other, fo!).Any(f => Try(edit, paths, e, fe, end, other, f, prints, tolerance, asBodies))) { joined++; break; }
                 }
             }
         }

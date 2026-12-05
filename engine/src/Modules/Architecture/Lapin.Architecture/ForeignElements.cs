@@ -212,6 +212,28 @@ public sealed class ForeignElements : IIfcRecognizer
         return null;
     }
 
+    /// <summary>
+    /// A tapered wall's faces where a plumb wall running into it stands (decision 1182): at that wall's base and at its top, as the
+    /// tapered wall's layers lie there (its leaning face moved in or out with the height), so a T join ends the plumb wall on the
+    /// leaning face (Lapin builds it so, the join worked out at the tapered wall's base and top and lofted between) when the file's
+    /// does. None for any other pair.
+    /// </summary>
+    static IEnumerable<JoinWall> TaperedFaces(IModelView m, Entity e, Entity other, JoinWall frame)
+    {
+        if (e.Class != IfcClass.Wall || other.Class != IfcClass.Wall || WallTaper.Of(m, e) != null || WallTaper.Of(m, other) is not { } taper) yield break;
+        var bands = Walls.SectionPlumb(m, other);
+        if (bands.Count == 0) yield break;
+        var z0 = Spatial.Base(m, other);
+        var eb = Spatial.Base(m, e);
+        foreach (var z in new[] { eb, eb + Walls.HeightOf(m, e) })
+        {
+            var h = z - z0;
+            if (h <= 1e-6 || h > taper.Height + 1e-6) continue;
+            var at = taper.At(bands, Math.Min(h, taper.Height));
+            yield return frame with { YMin = at.Min(b => b.From), YMax = at.Max(b => b.To) };
+        }
+    }
+
     /// <summary>A text that only stands for a value not filled in („&lt;Raumnummer&gt;”, as ArchiCAD writes an empty zone number).</summary>
     static bool Placeholder(string t) => t.Length > 2 && t[0] == '<' && t[^1] == '>';
 
@@ -250,7 +272,7 @@ public sealed class ForeignElements : IIfcRecognizer
             if (w.Attrs[WallTops.TopProfileKey] != null) starts[id] = s;
         }
         // A wall whose layers end where the file's do, each its own way (Walls.LayerEndsKey), keeps those ends: no join takes them.
-        try { FoundJoins.Make(edit, paths, [.. walls.Where(id => edit.Model.Get(id)!.Attrs[Walls.LayerEndsKey] == null)], ctx.Footprints, connections: ctx.Connections, asBodies: ctx.JoinsAsBodies); }
+        try { FoundJoins.Make(edit, paths, [.. walls.Where(id => edit.Model.Get(id)!.Attrs[Walls.LayerEndsKey] == null)], ctx.Footprints, connections: ctx.Connections, asBodies: ctx.JoinsAsBodies, meets: TaperedFaces); }
         catch (CommandException ex) { ctx.Notes.Add($"Walls not joined: {ex.Message}"); }
         foreach (var (id, core) in cores) FinishEnds(edit, id, core.Start, core.End, core.Print);
         foreach (var (wallId, was) in starts)

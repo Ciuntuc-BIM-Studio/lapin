@@ -538,8 +538,8 @@ public sealed class SpeckleMembersTests
     /// Decision 1151 (snowdon's tapered walls): a wall thinner at its top than at its base, one face upright and the other leaning,
     /// comes in native as Lapin's tapered wall (<c>thicknessTop</c>, the upright face its plumb one, either side); one with a window,
     /// and one whose top steps down at its end through its whole thickness (a recess open at the top and at the end: a tapered wall
-    /// has one top), likewise, each body the received one. One whose upper part runs on past its foot at its end stays a reference.
-    /// Received again, unchanged.
+    /// has one top), likewise, each body the received one. One whose upper part runs on past its foot at its end too (decision 1182:
+    /// its whole upper outline and an opening from the floor where the foot is missing). Received again, unchanged.
     /// </summary>
     [Fact]
     public async Task Tapered_walls_come_in_native_as_tapered_walls()
@@ -550,14 +550,14 @@ public sealed class SpeckleMembersTests
         var (mirrored, mirroredBody) = TaperedWall(f, "t2", 3, 4.0, true);
         var (window, windowBody) = TaperedWall(f, "t3", 6, 4.0, false, (1.0, -0.1, 1.5, 2.2, 0.8, 3.5));
         var (stepped, steppedBody) = TaperedWall(f, "t4", 9, 4.0, false, (3.7, -0.1, 4.292, 4.1, 0.8, 5.0));
-        var (corbel, _) = TaperedWall(f, "t5", 12, 4.0, false, (3.686, -0.1, -0.1, 4.1, 0.8, 2.743));
+        var (corbel, corbelBody) = TaperedWall(f, "t5", 12, 4.0, false, (3.686, -0.1, -0.1, 4.1, 0.8, 2.743));
         var version = Version(plain, mirrored, window, stepped, corbel);
         var r = Receive(f, module, await RoundTrip(version), "v1");
         // The body the received one, not only its volume (the gate's volume, box and base outline are a mirrored taper's too): what
         // each has that the other has not, nothing.
         var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
         static double Vol(Solid? s) => s == null ? 0 : Measure.Volume(s);
-        foreach (var (app, body) in new[] { ("t1", plainBody), ("t2", mirroredBody), ("t3", windowBody), ("t4", steppedBody) })
+        foreach (var (app, body) in new[] { ("t1", plainBody), ("t2", mirroredBody), ("t3", windowBody), ("t4", steppedBody), ("t5", corbelBody) })
         {
             var w = ByApp(f, app)!;
             Assert.True(Native(w), app + ": " + r["recognition"]!.ToJsonString());
@@ -569,10 +569,64 @@ public sealed class SpeckleMembersTests
             Assert.Equal(Measure.Volume(body), Measure.Volume(native), 3);
         }
         Assert.Single(f.Model.RelatedOf(ByApp(f, "t3")!.Id, IfcClass.RelVoidsElement));
-        // Its upper part running on past its foot at its end: no end of a native wall changes with height (decision 1146's question).
-        Assert.False(Native(ByApp(f, "t5")!));
+        // Its upper part running on past its foot at its end: the opening from the floor under it.
+        Assert.Single(f.Model.RelatedOf(ByApp(f, "t5")!.Id, IfcClass.RelVoidsElement));
         Assert.Single(f.Model.RelatedOf(ByApp(f, "t4")!.Id, IfcClass.RelVoidsElement));
         var again = Receive(f, module, await RoundTrip(version), "v2");
         Assert.Equal(5, (int)again["unchanged"]!);
+    }
+
+    /// <summary>
+    /// Decision 1182: a plumb wall standing halfway up a tapered wall and running into it, its end on the tapered wall's leaning face
+    /// (so leaning too, longer at its top): both come in native, joined in a T, the plumb wall ending on the leaning face as Lapin
+    /// builds it, each body the received one.
+    /// </summary>
+    [Fact]
+    public async Task A_plumb_wall_ending_on_a_tapered_walls_leaning_face_comes_in_native_joined_to_it()
+    {
+        var (f, module) = Project();
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var (taper, taperBody) = TaperedWall(f, "t1", 0, 4.0, false);
+        // Across it, from its leaning face (y = 0.698 at its base, 0.457 at its top) out to y = 3, from z = 2 to its top; 300 thick.
+        static double Face(double z) => 0.698 - 0.241 * z / 4.597;
+        Vec2[] section = [new(Face(2), 2), new(3, 2), new(3, 4.597), new(Face(4.597), 4.597)];
+        var body = SolidBuilder.Transform(Prism.ExtrudeFootprint(section, 1.5, 0.3, "w")!, q => new Vec3(q.Z, q.X, q.Y));
+        var tris = new List<int>();
+        foreach (var (a, b, c) in Measure.Triangles(body)) tris.AddRange([3, a, b, c]);
+        var mesh = new SMesh { applicationId = "p1/mesh", units = "mm", vertices = [.. body.Vertices.SelectMany(v => new[] { v.X * 1000, v.Y * 1000, v.Z * 1000 })], faces = tris };
+        var plumb = new DataObject { applicationId = "p1", name = "Walls - Concrete 12\"", displayValue = [mesh], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 12\"" } };
+        var r = Receive(f, module, await RoundTrip(Version(taper, plumb)), "v1");
+        var (t, p) = (ByApp(f, "t1")!, ByApp(f, "p1")!);
+        Assert.True(Native(t) && Native(p), r["recognition"]!.ToJsonString());
+        Assert.NotNull(Joins.Between(f.Model, t.Id, p.Id));
+        static double Vol(Solid? s) => s == null ? 0 : Measure.Volume(s);
+        foreach (var (w, b) in new[] { (t, taperBody), (p, body) })
+        {
+            var native = booleans.Union([.. f.Session.Reader.Geometry(w.Id)!.Parts.Select(x => x.Solid)])!;
+            Assert.True(Vol(booleans.Difference(native, [b])) < 1e-4 && Vol(booleans.Difference(b, [native])) < 1e-4, w.Name);
+        }
+    }
+
+    /// <summary>
+    /// Decision 1182 (snowdon's 3i4x and 23pC): a plumb wall whose top steps and whose upper part runs on 200 mm past its foot at its
+    /// end comes in native as a plumb wall in steps already does, with its whole upper outline, its own top, and an opening from the
+    /// floor where the foot is missing; its body the received one.
+    /// </summary>
+    [Fact]
+    public async Task A_plumb_wall_in_steps_whose_end_runs_on_past_its_foot_comes_in_native()
+    {
+        var (f, module) = Project();
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        Solid Box(double x0, double x1, double z0, double z1) => Prism.ExtrudeFootprint([new(x0, -0.1), new(x1, -0.1), new(x1, 0.4), new(x0, 0.4)], z0, z1 - z0, "c")!;
+        var body = booleans.Difference(Prism.ExtrudeFootprint([new(0, 0), new(4, 0), new(4, 0.3), new(0, 0.3)], 0, 3, "w")!, [Box(2, 4.1, 2.8, 3.1), Box(3.8, 4.1, -0.1, 1.5)], "w")!;
+        var wall = new DataObject { applicationId = "w1", name = "Walls - Concrete 12\"", displayValue = [MeshOf("w1/mesh", body)], properties = new() { ["category"] = "Walls", ["type"] = "Concrete 12\"" } };
+        var r = Receive(f, module, await RoundTrip(Version(wall)), "v1");
+        var w1 = ByApp(f, "w1")!;
+        Assert.True(Native(w1), r["recognition"]!.ToJsonString());
+        Assert.NotNull(w1.Attrs[WallTops.TopProfileKey]);
+        Assert.Single(f.Model.RelatedOf(w1.Id, IfcClass.RelVoidsElement));
+        var native = booleans.Union([.. f.Session.Reader.Geometry(w1.Id)!.Parts.Select(p => p.Solid)])!;
+        static double Vol(Solid? s) => s == null ? 0 : Measure.Volume(s);
+        Assert.True(Vol(booleans.Difference(native, [body])) < 1e-6 && Vol(booleans.Difference(body, [native])) < 1e-6);
     }
 }

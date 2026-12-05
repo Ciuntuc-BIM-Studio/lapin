@@ -416,10 +416,9 @@ public static class MeshRecognition
         if (!(top > 0.01)) return null;
         var taper = new ForeignTaper(Math.Round(top, 6), out1);
         if (IfcModel.PrismsOfSolid(upright).FirstOrDefault(p => p.Vertical) is { } prism) return (prism, [], null, taper);
+        // An end that runs on over its foot (decision 1182, the user's choice of 05.12.2026): read as a plumb wall's is, the wall with
+        // its whole upper outline and an opening from the floor where the foot is missing; the gate's shape check says whether it holds.
         if (Plumb(upright) is not { } read) return null;
-        // An end that runs on over its foot (a corbel at the end, decision 1146's question: no end of a native wall changes with height)
-        // stays the file's, as a plumb wall's in steps does.
-        if (!read.Prism.Outer.All(q => InPolygon(plan, q.Xy, tol))) return null;
         if (read.Top is not { Count: >= 2 }) return (read.Prism, read.Holes, null, taper);
         // Its top in steps: the highest, each top lower than it (open above, no opening's sill) a recess from there up through the
         // wall (a native tapered wall has one top), in place of the steps and the recesses beside them.
@@ -660,7 +659,9 @@ public static class MeshRecognition
     /// floor). Along the footprint's axis its top is, over each stretch, the highest top there (<c>Top</c>: world points, a step
     /// two points at one place; the native wall's own <c>topProfile</c>). A top lower than that over a stretch beside a higher one
     /// (a ledge or a beam seat on one face, open at the top and maybe at an end) is a recess from it up to that top
-    /// (<see cref="Hole.Notch"/>). Null for any other body.
+    /// (<see cref="Hole.Notch"/>). An end whose upper part runs on past its foot (decision 1182): the wall is its tops' outline, the
+    /// footprint inside it, and the stretch where the foot is missing an opening from the floor up to the head over it. Null for any
+    /// other body.
     /// </summary>
     static (ShapePrism Prism, List<Hole> Holes, List<Vec3>? Top)? Stepped(Solid s)
     {
@@ -673,9 +674,8 @@ public static class MeshRecognition
         if (s.Faces.Any(f => Math.Abs(f.Normal.Z) > 1e-3 && Math.Abs(f.Normal.Z) < 0.999)) return null;
         var bottoms = s.Faces.Where(f => f.Normal.Z < -0.999 && Loop(f.Outer).All(p => Math.Abs(p.Z - z0) < tol)).ToList();
         if (bottoms.Count != 1 || bottoms[0].Holes.Length > 0) return null;
-        var plan = Footprints.Plan(Loop(bottoms[0].Outer));
-        if (plan.Count < 3 || Footprints.Axis(plan) is not { } fa || (fa.End - fa.Start).Length < 1e-3) return null;
-        if (!v.All(p => InPolygon(plan, new Vec2(p.X, p.Y), tol))) return null;
+        var foot = Footprints.Plan(Loop(bottoms[0].Outer));
+        if (foot.Count < 3) return null;
         var level = s.Faces.Where(f => Math.Abs(f.Normal.Z) > 0.999 && f != bottoms[0]).ToList();
         if (level.Any(f => f.Holes.Length > 0)) return null;
         // The openings: each head over the highest face looking up under it along the same stretch (its sill), else the floor.
@@ -696,6 +696,16 @@ public static class MeshRecognition
         // The tops: every other face looking up, open above; together they cover the footprint once.
         var tops = ups.Where(f => !sills.Contains(f)).Select(f => (Z: v[f.Outer[0]].Z, Ring: Footprints.Plan(Loop(f.Outer)))).ToList();
         if (tops.Count < 2) return null;
+        // An end whose upper part runs on past its foot (decision 1182, as the envelope reads a plumb wall's): the wall is its tops'
+        // outline, and where the foot is missing a head over the floor, an opening from the floor up to it, as any other.
+        var plan = foot;
+        if (!v.All(p => InPolygon(plan, new Vec2(p.X, p.Y), tol)))
+        {
+            if (Outline([.. tops.Select(t => t.Ring)]) is not { Count: >= 3 } outline || !foot.All(p => InPolygon(outline, p, tol))) return null;
+            plan = outline;
+        }
+        if (!v.All(p => InPolygon(plan, new Vec2(p.X, p.Y), tol))) return null;
+        if (Footprints.Axis(plan) is not { } fa || (fa.End - fa.Start).Length < 1e-3) return null;
         var area = Math.Abs(Polygon2.SignedArea(plan));
         if (Math.Abs(tops.Sum(t => Math.Abs(Polygon2.SignedArea(t.Ring))) - area) > 1e-3 * area) return null;
         // Along the footprint's axis: the stretches between the tops' ends, each as high as the highest top over it.
@@ -730,6 +740,51 @@ public static class MeshRecognition
             : [.. stretches.SelectMany(st => new[] { new Vec3((o + d * st.A).X, (o + d * st.A).Y, st.H), new Vec3((o + d * st.B).X, (o + d * st.B).Y, st.H) })];
         if (top == null && holes.Count == 0) return null;
         return (new ShapePrism([.. plan.Select(q => new Vec3(q.X, q.Y, z0))], [], new Vec3(0, 0, z1 - z0), false, "mesh"), holes, top);
+    }
+
+    /// <summary>
+    /// The one outline in plan of polygons that tile a region without overlapping (a wall's tops): their edges, each split where
+    /// another's corner lies on it, those two polygons share cancelled, the rest chained. Null when they do not make one ring.
+    /// </summary>
+    static List<Vec2>? Outline(IReadOnlyList<List<Vec2>> rings)
+    {
+        static (long, long) K(Vec2 p) => ((long)Math.Round(p.X * 1e4), (long)Math.Round(p.Y * 1e4));
+        var corners = new Dictionary<(long, long), Vec2>();
+        foreach (var r in rings) foreach (var p in r) corners.TryAdd(K(p), p);
+        var points = corners.Values.ToList();
+        var edges = new List<(Vec2 A, Vec2 B)>();
+        foreach (var raw in rings)
+        {
+            var r = Polygon2.SignedArea(raw) < 0 ? Enumerable.Reverse(raw).ToList() : raw;
+            for (var i = 0; i < r.Count; i++)
+            {
+                var (u, w) = (r[i], r[(i + 1) % r.Count]);
+                var d = w - u;
+                var len2 = Vec2.Dot(d, d);
+                if (len2 < 1e-12) continue;
+                var on = points.Select(p => (T: Vec2.Dot(p - u, d) / len2, P: p))
+                    .Where(x => x.T > 1e-9 && x.T < 1 - 1e-9 && Math.Abs(Vec2.Cross(d, x.P - u)) / Math.Sqrt(len2) <= 1e-5).OrderBy(x => x.T).ToList();
+                var at = u;
+                foreach (var (_, p) in on) { edges.Add((at, p)); at = p; }
+                edges.Add((at, w));
+            }
+        }
+        // A shared stretch runs once each way: both go.
+        var count = new Dictionary<((long, long), (long, long)), int>();
+        foreach (var (a, b) in edges) count[(K(a), K(b))] = count.GetValueOrDefault((K(a), K(b))) + 1;
+        var left = edges.Where(e => K(e.A) != K(e.B) && !count.ContainsKey((K(e.B), K(e.A)))).ToList();
+        if (left.Count < 3) return null;
+        var next = new Dictionary<(long, long), (Vec2 A, Vec2 B)>();
+        foreach (var e in left) if (!next.TryAdd(K(e.A), e)) return null;
+        var ring = new List<Vec2>();
+        var cur = left[0];
+        for (var i = 0; i < left.Count; i++)
+        {
+            ring.Add(cur.A);
+            if (!next.TryGetValue(K(cur.B), out cur)) return null;
+            if (K(cur.A) == K(left[0].A)) return i == left.Count - 1 ? Footprints.Clean(ring) : null;
+        }
+        return null;
     }
 
     static bool Overlap(List<Vec3> f, Vec2 lo, Vec2 hi)
