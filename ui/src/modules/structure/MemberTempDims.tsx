@@ -3,8 +3,8 @@
  * a selected column shows, along each of its own axes, its distances to the nearest parallel wall, column or grid axis each
  * side; a selected straight beam its distances across to parallel beams, walls and axes and from its free ends along. Where
  * each end stands follows the user's dimension reference (core faces, faces, axis, reference line). A value typed moves the
- * column (element.transform, one undo step) or the beam square to itself or its end along it (structure.updatePath, as its grips
- * do). While a column is placed or a beam drawn, the same dimensions read-only from the cursor's column or the line drawn.
+ * column (element.transform, one undo step), the beam square to itself as dragging it does (element.transform: what is joined to
+ * it follows; decision 1180) or its end along it (structure.updatePath, as its grips do). While a column is placed or a beam drawn, the same dimensions read-only from the cursor's column or the line drawn.
  */
 
 import type { PlanOverlayProps } from '../../platform/module';
@@ -15,7 +15,7 @@ import { useGripDrag } from '../../viewport/gripDrag';
 import { useDrawnPath } from '../../viewport/drawnPath';
 import { arcOf, isArc } from '../../viewport/arc';
 import { TempDimSet, useAxes, useDimLines, useDimRef, usePicks, type HostDims } from '../../viewport/LineTempDims';
-import { commitAcross, commitEnd, hostOf, type Host } from '../../viewport/lineDims';
+import { acrossMove, commitEnd, hostOf, type Host } from '../../viewport/lineDims';
 import { t } from '../../i18n';
 import { chainMode } from '../core/chainTool';
 import { useTypePick } from './typePick';
@@ -66,9 +66,11 @@ export function MemberDims({ toScreen, scale, view }: PlanOverlayProps) {
     const host = hostOf(info, 0);
     const update = (to: { a: { x: number; y: number }; b: { x: number; y: number } } | null) =>
       to ? execute('structure.updatePath', { id: member.id, x1: to.a.x, y1: to.a.y, x2: to.b.x, y2: to.b.y, arc: 0, detachJoinedEnds: true }) : Promise.resolve(null);
+    // Across, the beam moves as dragging it does (element.transform): what is joined to it stretches with it (decision 1180).
+    const move = (by: [number, number] | null) => by ? execute('element.transform', { ids: [member.id], op: 'move', by }) : Promise.resolve(null);
     sets.push({
       host, dims: beamDims(host, lines, axes, picks, mode),
-      commit: (d, v) => update(d.kind === 'across' ? commitAcross(host, d, v) : commitEnd(host, d, v)),
+      commit: (d, v) => d.kind === 'across' ? move(acrossMove(host, d, v)) : update(commitEnd(host, d, v)),
       valueTitle: (d) => d.kind === 'across' ? t('Click to type the distance: the beam moves to match') : t('Click to type the distance: the beam\'s end moves to match'),
       ownTitle,
     });

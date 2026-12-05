@@ -12,7 +12,8 @@
  *   way, the default).
  * - A click on an end's dot cycles that dimension's end only: the other's near face → far face → core faces → centre of core
  *   (when off the axis) → axis; the host's own reference → near face → far face → core faces → centre of core → axis.
- * - A value typed moves the host square to its line (across) or its end along it (`commitAcross`, `commitEnd`: the new axis).
+ * - A value typed moves the host square to its line (across: `acrossMove`, element.transform's move, as a drag does, so what
+ *   is joined to it follows) or its end along it (`commitEnd`: the new axis, as its grip does).
  * - A wall's length (forum topic 240, `length`): along each face (or core face, or its axis, as the reference says), from the
  *   face of the wall joined at each end that the face really runs to (a T: its near face; a corner: the near face inside, the
  *   far face outside), else from its free end. Each witness end cycles on its own (near face, far face, core faces, centre of
@@ -292,6 +293,18 @@ export function commitAcross(h: Host, d: LineDim, value: number): { a: Vec2; b: 
   if (by == null) return null;
   const { n } = frameOf(h);
   return { a: { x: h.a.x + n.x * by, y: h.a.y + n.y * by }, b: { x: h.b.x + n.x * by, y: h.b.y + n.y * by } };
+}
+
+/**
+ * The displacement [x, y] (m) that moves the host square to its line so that the dimension reads `value`, for element.transform's
+ * move: the same move as dragging the element, so the walls or beams joined to it stretch with it and the joins stay (forum chat
+ * 05.12.2026, decision 1180). Null when it already reads so, or cannot.
+ */
+export function acrossMove(h: Host, d: LineDim, value: number): [number, number] | null {
+  const by = acrossShift(d, value);
+  if (by == null) return null;
+  const { n } = frameOf(h);
+  return [n.x * by, n.y * by];
 }
 
 /** The host's end moved along it so that the dimension reads `value`; null when it already does or it would have no length. */

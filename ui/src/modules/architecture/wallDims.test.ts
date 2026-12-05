@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commitAcross, commitEnd, commitLength, hostOf, wallDims, type WallLineInfo } from './wallDims';
+import { acrossMove, commitAcross, commitEnd, commitLength, hostOf, wallDims, type WallLineInfo } from './wallDims';
 
 const W = (id: string, a: [number, number], b: [number, number], faces: [number, number] = [-0.15, 0.15], more: Partial<WallLineInfo> = {}): WallLineInfo =>
   ({ id, name: id, a: { x: a[0], y: a[1] }, b: { x: b[0], y: b[1] }, faces, joins: { start: [], end: [], path: [] }, ...more });
@@ -82,6 +82,20 @@ describe('a wall\'s temporary dimensions (decision 693)', () => {
     // Nothing when it already reads so, or when the wall would have no length.
     expect(commitAcross(h, dims.find((d) => d.key === 'x:left')!, 2.85)).toBeNull();
     expect(commitEnd(h, dims.find((d) => d.key === 'e:end')!, 4.85)).toBeNull();
+  });
+
+  it('across, a distance typed is a move of the whole wall, as a drag is (decision 1180)', () => {
+    const h = hostOf(host);
+    const dims = wallDims(h, walls, [], {});
+    // 2850 → 2000 from the north wall: element.transform's move 850 north, the same displacement commitAcross gives the axis.
+    const by = acrossMove(h, dims.find((d) => d.key === 'x:left')!, 2)!;
+    expect(by[0]).toBeCloseTo(0);
+    expect(by[1]).toBeCloseTo(0.85);
+    // 1850 → 2350 from the south wall: 500 north.
+    const b2 = acrossMove(h, dims.find((d) => d.key === 'x:right')!, 2.35)!;
+    expect(b2[0]).toBeCloseTo(0);
+    expect(b2[1]).toBeCloseTo(0.5);
+    expect(acrossMove(h, dims.find((d) => d.key === 'x:left')!, 2.85)).toBeNull();
   });
 
   it('a wall being drawn measures from the line clicked to the walls beside it', () => {

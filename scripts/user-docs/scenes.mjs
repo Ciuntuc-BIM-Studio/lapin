@@ -960,7 +960,8 @@ export const scenes = [
   },
   {
     // A wall's temporary dimensions (decision 693): a partition inside a room shows its distances across to the walls either side
-    // and from its free ends to the walls ahead; 2000 typed to the north wall moves it; while drawing, the same, read only.
+    // and from its free ends to the walls ahead; 2000 typed to the north wall moves it, a wall joined to it following (decision
+    // 1180); while drawing, the same, read only.
     id: 'wall-temp-dimensions',
     touches: ['architecture'],
     async run(t) {
@@ -986,12 +987,18 @@ export const scenes = [
       const [x0, y0] = await t.planPoint(-1.5, 6.5);
       const [x1, y1] = await t.planPoint(7.5, -1.5);
       await t.shot('wall-temp-dimensions', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
+      // A partition standing on it (a T), after the picture: the typed move carries it as a drag does (decision 1180).
+      const stem = await add(2.5, 2, 2.5, 0, part);
+      await t.ui({ selection: host, selected: [host] });
+      await t.wait(900);
       await dims.locator('[data-dim="x:left"] [data-value-hit]').click();
       await t.page.locator('[data-field=temp-dim]').fill('2000');
       await t.page.locator('[data-field=temp-dim]').press('Enter');
       await t.wait(900);
       const moved = (await t.nodes()).find((n) => n.id === host);
       t.expect(Math.abs(moved.props.start[1] - 2.85) < 1e-6 && Math.abs(moved.props.end[1] - 2.85) < 1e-6, `2000 from the north wall: the wall at y = 2.85 (${JSON.stringify(moved.props.start)})`);
+      const stood = (await t.nodes()).find((n) => n.id === stem);
+      t.expect(Math.abs(stood.props.start[1] - 2.85) < 1e-6, `the wall joined to it followed, its end still on it (${JSON.stringify(stood.props.start)})`);
       // While drawing: from the line clicked to the walls beside it, read only.
       await t.ui({ selection: null, selected: [] });
       await t.keys('w', 'a');
