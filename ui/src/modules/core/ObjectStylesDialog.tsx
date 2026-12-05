@@ -13,6 +13,9 @@ import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { label } from './format';
+
+/** A category's name as a row shows it: steelConnections → Steel connections, propertyLines → Property lines. */
+const categoryName = (c: string) => label(c.replace(/([a-z])([A-Z])/g, (_, a: string, b: string) => `${a} ${b.toLowerCase()}`));
 import { NumberField } from '../../shell/cells';
 import { PendingDialog } from './PendingDialog';
 import { useLineTypes } from './lineTypes/lineTypes';
@@ -65,7 +68,7 @@ export function ObjectStylesDialog() {
               <tbody>
                 {d.categories.map((c) => (
                   <tr key={c}>
-                    <td>{label(c)}</td>
+                    <td>{categoryName(c)}</td>
                     {d.roles.map((r) => {
                       const s = d.objectStyles[c]?.[r] ?? {};
                       return (

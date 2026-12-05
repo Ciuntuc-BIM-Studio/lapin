@@ -9119,6 +9119,19 @@ export const RO: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Pereții balcoanelor din acoperiș (laterali, parapete)",
   "Cut-out railings": "Balustradele balcoanelor din acoperiș",
   "Roof windows, dormers and cut-outs": "Ferestre de acoperiș, lucarne și balcoane",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Retrageri: rolul fiecărei laturi îi dă distanța rolului, dacă latura nu are una proprie.",
+  "Rear": "Spate",
+  "setback|Side": "Lateral",
+  "Front edge": "Latura din față",
+  "assign roles": "atribuie rolurile",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Dă laturilor rolurile pornind de la latura din față: cea opusă ei spatele, celelalte lateralele",
+  "Own distance": "Distanță proprie",
+  "role's name": "numele rolului",
+  "Distance labels on the setback lines": "Distanțele scrise pe liniile de retragere",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Afișate sau ascunse în fiecare vedere: Visibility / Graphics → Limite de proprietate, Linii de retragere.",
+  "Property lines": "Limite de proprietate",
+  "Setback lines": "Linii de retragere",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9747,4 +9760,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nu este un corp de formă liberă.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'spre margini' : m[2] === 'towards the middle' ? 'spre mijloc' : `spre marginea ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `În interiorul retragerilor: ${m[1]} m²`],
 ];

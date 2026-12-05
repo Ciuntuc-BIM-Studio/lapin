@@ -9123,6 +9123,19 @@ export const DE: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Wände der Dacheinschnitte (Wangen, Brüstungen)",
   "Cut-out railings": "Geländer der Dacheinschnitte",
   "Roof windows, dormers and cut-outs": "Dachfenster, Gauben und Dacheinschnitte",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Seite",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Abstände: Jede Kante erhält den Abstand ihrer Rolle, sofern sie keinen eigenen hat.",
+  "Rear": "Hinten",
+  "Front edge": "Vordere Kante",
+  "assign roles": "Rollen zuweisen",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Den Kanten ihre Rollen von der vorderen Kante aus geben: die gegenüberliegende hinten, die anderen seitlich",
+  "Own distance": "Eigener Abstand",
+  "role's name": "Name der Rolle",
+  "Distance labels on the setback lines": "Abstände an den Abstandslinien beschriften",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Je Ansicht ein- oder ausgeblendet: Sichtbarkeit / Grafik → Grundstücksgrenzen, Abstandslinien.",
+  "Property lines": "Grundstücksgrenzen",
+  "Setback lines": "Abstandslinien",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9753,4 +9766,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ist kein Freiform-Körper.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'zu den Rändern' : m[2] === 'towards the middle' ? 'zur Mitte' : `zu Rand ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Innerhalb der Abstände: ${m[1]} m²`],
 ];

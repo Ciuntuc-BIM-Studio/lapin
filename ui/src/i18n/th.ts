@@ -15293,6 +15293,19 @@ export const TH: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "ผนังระเบียงในหลังคา (ผนังข้าง ผนังกันตก)",
   "Cut-out railings": "ราวกันตกระเบียงในหลังคา",
   "Roof windows, dormers and cut-outs": "หน้าต่างหลังคา โดเมอร์ และระเบียงในหลังคา",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "ด้านข้าง",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "ระยะร่น: แต่ละขอบใช้ระยะของบทบาทของมัน เว้นแต่ขอบนั้นมีระยะของตัวเอง.",
+  "Rear": "ด้านหลัง",
+  "Front edge": "ขอบด้านหน้า",
+  "assign roles": "กำหนดบทบาท",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "กำหนดบทบาทให้ขอบจากขอบด้านหน้า: ขอบตรงข้ามเป็นด้านหลัง ที่เหลือเป็นด้านข้าง",
+  "Own distance": "ระยะของตัวเอง",
+  "role's name": "ชื่อบทบาท",
+  "Distance labels on the setback lines": "ป้ายระยะบนเส้นร่น",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "แสดงหรือซ่อนต่อมุมมอง: การมองเห็น / กราฟิก → เส้นแนวเขตที่ดิน, เส้นร่น.",
+  "Property lines": "เส้นแนวเขตที่ดิน",
+  "Setback lines": "เส้นร่น",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15920,4 +15933,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ไม่ใช่วัตถุรูปทรงอิสระ`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ไปทางทุกขอบ' : m[2] === 'towards the middle' ? 'ไปทางกึ่งกลาง' : `ไปทางขอบ ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `ภายในระยะร่น: ${m[1]} m²`],
 ];

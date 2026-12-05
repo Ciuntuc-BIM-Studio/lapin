@@ -9127,6 +9127,19 @@ export const FR: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Murs des terrasses tropéziennes (jouées, allèges)",
   "Cut-out railings": "Garde-corps des terrasses tropéziennes",
   "Roof windows, dormers and cut-outs": "Fenêtres de toit, lucarnes et terrasses tropéziennes",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Côté",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Reculs : chaque côté prend la distance de son rôle, sauf s'il a la sienne.",
+  "Rear": "Arrière",
+  "Front edge": "Côté avant",
+  "assign roles": "attribuer les rôles",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Donner aux côtés leurs rôles depuis le côté avant : l'opposé à l'arrière, les autres sur les côtés",
+  "Own distance": "Distance propre",
+  "role's name": "nom du rôle",
+  "Distance labels on the setback lines": "Distances écrites sur les lignes de recul",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Affichées ou masquées par vue : Visibilité / Graphismes → Limites de propriété, Lignes de recul.",
+  "Property lines": "Limites de propriété",
+  "Setback lines": "Lignes de recul",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -9757,4 +9770,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” n'est pas un corps de forme libre.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'vers les bords' : m[2] === 'towards the middle' ? 'vers le centre' : `vers le bord ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `À l'intérieur des reculs : ${m[1]} m²`],
 ];

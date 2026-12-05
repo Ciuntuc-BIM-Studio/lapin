@@ -9126,6 +9126,19 @@ export const IT: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Muri dei terrazzi a tasca (laterali, parapetti)",
   "Cut-out railings": "Ringhiere dei terrazzi a tasca",
   "Roof windows, dormers and cut-outs": "Finestre da tetto, abbaini e terrazzi a tasca",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Lato",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Distanze: ogni lato prende la distanza del suo ruolo, a meno che non ne abbia una propria.",
+  "Rear": "Retro",
+  "Front edge": "Lato frontale",
+  "assign roles": "assegna i ruoli",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Assegna ai lati i ruoli a partire da quello frontale: l'opposto il retro, gli altri i lati",
+  "Own distance": "Distanza propria",
+  "role's name": "nome del ruolo",
+  "Distance labels on the setback lines": "Distanze scritte sulle linee di arretramento",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Mostrate o nascoste per vista: Visibilità / Grafica → Confini di proprietà, Linee di arretramento.",
+  "Property lines": "Confini di proprietà",
+  "Setback lines": "Linee di arretramento",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -9755,4 +9768,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” non è un corpo a forma libera.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'verso i bordi' : m[2] === 'towards the middle' ? 'verso il centro' : `verso il bordo ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Entro le distanze: ${m[1]} m²`],
 ];

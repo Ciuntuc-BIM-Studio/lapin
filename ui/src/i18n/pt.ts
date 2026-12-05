@@ -9163,6 +9163,19 @@ export const PT: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Paredes das varandas no telhado (laterais, platibandas)",
   "Cut-out railings": "Guarda-corpos das varandas no telhado",
   "Roof windows, dormers and cut-outs": "Janelas de telhado, águas-furtadas e varandas no telhado",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Lateral",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Recuos: cada lado usa a distância da sua função, salvo se tiver a sua própria.",
+  "Rear": "Fundos",
+  "Front edge": "Lado da frente",
+  "assign roles": "atribuir funções",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Dar aos lados as suas funções a partir do lado da frente: o oposto, os fundos; os outros, laterais",
+  "Own distance": "Distância própria",
+  "role's name": "nome da função",
+  "Distance labels on the setback lines": "Distâncias escritas nas linhas de recuo",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Mostradas ou ocultas por vista: Visibilidade / Gráficos → Limites do lote, Linhas de recuo.",
+  "Property lines": "Limites do lote",
+  "Setback lines": "Linhas de recuo",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -9792,4 +9805,6 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” não é um corpo de forma livre.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'para os bordos' : m[2] === 'towards the middle' ? 'para o centro' : `para o bordo ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Dentro dos recuos: ${m[1]} m²`],
 ];

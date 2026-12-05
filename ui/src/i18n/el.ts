@@ -15284,6 +15284,19 @@ export const EL: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Τοίχοι εσοχών (πλαϊνοί, στηθαία)",
   "Cut-out railings": "Κιγκλιδώματα εσοχών",
   "Roof windows, dormers and cut-outs": "Παράθυρα οροφής, φεγγίτες και εσοχές",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Πλάγια",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Αποστάσεις: κάθε πλευρά παίρνει την απόσταση του ρόλου της, εκτός αν έχει δική της.",
+  "Rear": "Πίσω",
+  "Front edge": "Εμπρός πλευρά",
+  "assign roles": "ανάθεση ρόλων",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Ανάθεση ρόλων στις πλευρές από την εμπρός: η απέναντι πίσω, οι άλλες πλάγιες",
+  "Own distance": "Δική της απόσταση",
+  "role's name": "όνομα ρόλου",
+  "Distance labels on the setback lines": "Ετικέτες απόστασης στις γραμμές απόστασης",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Εμφάνιση ή απόκρυψη ανά όψη: Ορατότητα / Γραφικά → Όρια ιδιοκτησίας, Γραμμές απόστασης.",
+  "Property lines": "Όρια ιδιοκτησίας",
+  "Setback lines": "Γραμμές απόστασης",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -15879,4 +15892,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” δεν είναι σώμα ελεύθερης μορφής.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'προς τα άκρα' : m[2] === 'towards the middle' ? 'προς το κέντρο' : `προς το άκρο ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Εντός των αποστάσεων: ${m[1]} m²`],
 ];

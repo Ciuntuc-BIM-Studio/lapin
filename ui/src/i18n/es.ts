@@ -9165,6 +9165,19 @@ export const ES: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Muros de balcones en cubierta (laterales, antepechos)",
   "Cut-out railings": "Barandillas de balcones en cubierta",
   "Roof windows, dormers and cut-outs": "Ventanas de cubierta, buhardillas y balcones",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Lateral",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Retranqueos: cada lado toma la distancia de su función, salvo que tenga una propia.",
+  "Rear": "Fondo",
+  "Front edge": "Lado frontal",
+  "assign roles": "asignar funciones",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Asignar a los lados sus funciones desde el lado frontal: el opuesto, el fondo; los demás, laterales",
+  "Own distance": "Distancia propia",
+  "role's name": "nombre de la función",
+  "Distance labels on the setback lines": "Distancias rotuladas en las líneas de retranqueo",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Visibles u ocultas en cada vista: Visibilidad / Gráficos → Lindes, Líneas de retranqueo.",
+  "Property lines": "Lindes",
+  "Setback lines": "Líneas de retranqueo",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9795,4 +9808,6 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” no es un cuerpo de forma libre.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'hacia los bordes' : m[2] === 'towards the middle' ? 'hacia el centro' : `hacia el borde ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Dentro de los retranqueos: ${m[1]} m²`],
 ];

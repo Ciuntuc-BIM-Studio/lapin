@@ -15261,6 +15261,19 @@ export const LT: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Balkonų stoge sienos (šoninės, parapetai)",
   "Cut-out railings": "Balkonų stoge turėklai",
   "Roof windows, dormers and cut-outs": "Stoglangiai, mansardiniai langai ir balkonai stoge",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Šonas",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Atitraukimai: kiekviena kraštinė gauna savo vaidmens atstumą, nebent turi savo.",
+  "Rear": "Galas",
+  "Front edge": "Priekinė kraštinė",
+  "assign roles": "priskirti vaidmenis",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Priskirti kraštinėms vaidmenis nuo priekinės: priešinga — galas, kitos — šonai",
+  "Own distance": "Savas atstumas",
+  "role's name": "vaidmens pavadinimas",
+  "Distance labels on the setback lines": "Atstumai užrašyti ant atitraukimo linijų",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Rodomos arba slepiamos kiekviename vaizde: Matomumas / Grafika → Sklypo ribos, Atitraukimo linijos.",
+  "Property lines": "Sklypo ribos",
+  "Setback lines": "Atitraukimo linijos",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -15836,4 +15849,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nėra laisvos formos kūnas.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'į kraštus' : m[2] === 'towards the middle' ? 'į vidurį' : `į kraštą ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Atitraukimų viduje: ${m[1]} m²`],
 ];

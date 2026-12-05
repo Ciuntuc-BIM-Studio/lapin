@@ -15271,6 +15271,19 @@ export const RU: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Стены лоджий в кровле (боковые, парапеты)",
   "Cut-out railings": "Ограждения лоджий в кровле",
   "Roof windows, dormers and cut-outs": "Мансардные окна, слуховые окна и лоджии в кровле",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Бок",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Отступы: каждая сторона берёт расстояние своей роли, если у неё нет своего.",
+  "Rear": "Тыл",
+  "Front edge": "Передняя сторона",
+  "assign roles": "назначить роли",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Назначить сторонам роли от передней: противоположная — тыл, остальные — боковые",
+  "Own distance": "Своё расстояние",
+  "role's name": "название роли",
+  "Distance labels on the setback lines": "Подписи расстояний на линиях отступа",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Показаны или скрыты в каждом виде: Видимость / Графика → Границы участка, Линии отступа.",
+  "Property lines": "Границы участка",
+  "Setback lines": "Линии отступа",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15903,4 +15916,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” не является телом свободной формы.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'к краям' : m[2] === 'towards the middle' ? 'к середине' : `к краю ${m[3]}`} · ${m[4]} см`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Внутри отступов: ${m[1]} m²`],
 ];

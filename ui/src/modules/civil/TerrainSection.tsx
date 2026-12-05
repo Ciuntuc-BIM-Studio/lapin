@@ -10,6 +10,7 @@ import { redrawGrips, setPicked, useTerrainEdit } from './prefs';
 import { MAX_POINT_GRIPS, outlinePointIndices, terrainControls, type PointGripMode } from './pointGrips';
 import { formatLength, levelUnit, parseLevel } from '../../engine/unitsStore';
 import { VIEW_LEVEL_MODES, spotDatumChoice, spotDatumPatch } from '../../shell/levelDatum';
+import { SetbacksSection } from './SetbacksSection';
 
 interface Legend { kind: string; area: number; bands: { key: string; label: string; color: string; area: number }[] }
 
@@ -112,7 +113,8 @@ export function TerrainSection({ node }: { node: NodeDto }) {
             : <><span className="muted">convex hull</span>{parcel && <> <button type="button" className="link small" onClick={() => void execute('civil.setBoundary', { id: node.id, fromParcel: true })}>from parcel</button></>}</>}
         </dd>
         <dt>Parcel</dt>
-        <dd>{parcel ? <>drawn <button type="button" className="link small" onClick={() => void execute('civil.setParcel', { id: node.id })}>remove</button></> : <span className="muted">none</span>}</dd>
+        <dd>{parcel ? <>drawn <button type="button" className="link small" onClick={() => void execute('civil.setParcel', { id: node.id })}>remove</button>
+          <SetbacksSection node={node} /></> : <span className="muted">none</span>}</dd>
         <dt>Analysis</dt>
         <dd><select value={analysis} disabled={!node.editable} onChange={(e) => void execute('civil.updateTerrain', { id: node.id, analysis: e.target.value })}>
           {KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}

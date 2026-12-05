@@ -9165,6 +9165,19 @@ export const PL: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Ściany loggii dachowych (boczne, attyki)",
   "Cut-out railings": "Balustrady loggii dachowych",
   "Roof windows, dormers and cut-outs": "Okna dachowe, lukarny i loggie dachowe",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Bok",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Odległości: każda krawędź bierze odległość swojej roli, chyba że ma własną.",
+  "Rear": "Tył",
+  "Front edge": "Krawędź frontowa",
+  "assign roles": "przypisz role",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Nadaj krawędziom role od krawędzi frontowej: przeciwległa to tył, pozostałe to boki",
+  "Own distance": "Własna odległość",
+  "role's name": "nazwa roli",
+  "Distance labels on the setback lines": "Odległości opisane na liniach odsunięcia",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Pokazane lub ukryte w każdym widoku: Widoczność / Grafika → Granice działki, Linie odsunięcia.",
+  "Property lines": "Granice działki",
+  "Setback lines": "Linie odsunięcia",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -9800,4 +9813,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” nie jest bryłą swobodną.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'do krawędzi' : m[2] === 'towards the middle' ? 'do środka' : `do krawędzi ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Wewnątrz odsunięć: ${m[1]} m²`],
 ];

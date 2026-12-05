@@ -9160,6 +9160,19 @@ export const DA: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Tagaltaners vægge (sidevægge, brystninger)",
   "Cut-out railings": "Tagaltaners gelændere",
   "Roof windows, dormers and cut-outs": "Ovenlysvinduer, kviste og tagaltaner",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Side",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Byggelinjer: hver kant får sin rolles afstand, medmindre den har sin egen.",
+  "Rear": "Bagside",
+  "Front edge": "Forkant",
+  "assign roles": "tildel roller",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Giv kanterne deres roller ud fra forkanten: den modsatte bagside, de andre sider",
+  "Own distance": "Egen afstand",
+  "role's name": "rollens navn",
+  "Distance labels on the setback lines": "Afstande påskrevet byggelinjerne",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Vist eller skjult pr. visning: Synlighed / Grafik → Skel, Byggelinjer.",
+  "Property lines": "Skel",
+  "Setback lines": "Byggelinjer",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -9790,4 +9803,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” er ikke en fri form-krop.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mod kanterne' : m[2] === 'towards the middle' ? 'mod midten' : `mod kant ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Inden for byggelinjerne: ${m[1]} m²`],
 ];

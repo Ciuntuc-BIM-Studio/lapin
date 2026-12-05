@@ -519,6 +519,10 @@ public sealed class VisibilityGraphics
     public bool HidesMark(ViewMark mk)
     {
         if (OwnerOf(m, mk.Owner) is not { } e) return false;
+        // A mark of a category of its own (decision 1168: a parcel's property line, its setback lines): hidden with that category
+        // (the link's own when custom), the link hidden here, or its element hidden in the view; not with its owner's category.
+        if (mk.Data?["category"] is JsonValue cv && cv.TryGetValue<string>(out var own) && LineStyles.Categories.Contains(own))
+            return True(RulesFor(e)?["categories"]?[own]?["hidden"]) || LinkRow(e.Str(Links.Key)) is { } lr && True(lr["hidden"]) || !SubjectFaded && OutsideSubject(e);
         // Annotation categories (stage B): a dimension, a grid, a section's mark, a room's stamp…
         if (AnnotationOf(e, mk) is { } ac && HidesAnnotation(ac)) return true;
         // Only its own annotations (decision 722): what comes from elsewhere left out.

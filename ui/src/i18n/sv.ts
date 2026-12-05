@@ -15293,6 +15293,19 @@ export const SV: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Takbalkongers väggar (sidoväggar, bröstningar)",
   "Cut-out railings": "Takbalkongers räcken",
   "Roof windows, dormers and cut-outs": "Takfönster, takkupor och takbalkonger",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Sida",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Indrag: varje kant får sin rolls avstånd, om den inte har ett eget.",
+  "Rear": "Baksida",
+  "Front edge": "Framkant",
+  "assign roles": "tilldela roller",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Ge kanterna deras roller utifrån framkanten: den motsatta baksida, de andra sidor",
+  "Own distance": "Eget avstånd",
+  "role's name": "rollens namn",
+  "Distance labels on the setback lines": "Avstånd utskrivna på indragslinjerna",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Visas eller döljs per vy: Synlighet / Grafik → Fastighetsgränser, Indragslinjer.",
+  "Property lines": "Fastighetsgränser",
+  "Setback lines": "Indragslinjer",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15920,4 +15933,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” är inte en fri form-kropp.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mot kanterna' : m[2] === 'towards the middle' ? 'mot mitten' : `mot kant ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Innanför indragen: ${m[1]} m²`],
 ];

@@ -9157,6 +9157,19 @@ export const ZH: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "凹阳台墙（侧墙、女儿墙）",
   "Cut-out railings": "凹阳台栏杆",
   "Roof windows, dormers and cut-outs": "天窗、老虎窗和凹阳台",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "侧",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "退线：每条边取其角色的距离，除非该边有自己的距离。",
+  "Rear": "后",
+  "Front edge": "前边",
+  "assign roles": "分配角色",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "从前边给各边分配角色：对边为后，其余为侧",
+  "Own distance": "自有距离",
+  "role's name": "角色名称",
+  "Distance labels on the setback lines": "在退线上标注距离",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "按视图显示或隐藏：可见性/图形 → 用地红线、退线。",
+  "Property lines": "用地红线",
+  "Setback lines": "退线",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -9784,4 +9797,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” 不是自由形态的形体。`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? '坡向各边' : m[2] === 'towards the middle' ? '坡向中间' : `坡向第 ${m[3]} 边`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `退线以内：${m[1]} m²`],
 ];

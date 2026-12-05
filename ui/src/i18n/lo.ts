@@ -9218,6 +9218,19 @@ export const LO: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "ຝາລະບຽງໃນຫຼັງຄາ (ຝາຂ້າງ, ຝາກັນຕົກ)",
   "Cut-out railings": "ຮາວກັນຕົກລະບຽງໃນຫຼັງຄາ",
   "Roof windows, dormers and cut-outs": "ປ່ອງຢ້ຽມຫຼັງຄາ, ປ່ອງຫຼັງຄາ ແລະ ລະບຽງໃນຫຼັງຄາ",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "ດ້ານຂ້າງ",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "ໄລຍະຖອຍຫຼັງ: ແຕ່ລະຂອບໃຊ້ໄລຍະຂອງບົດບາດມັນ, ເວັ້ນແຕ່ຂອບມີໄລຍະຂອງຕົນເອງ.",
+  "Rear": "ດ້ານຫຼັງ",
+  "Front edge": "ຂອບດ້ານໜ້າ",
+  "assign roles": "ກຳນົດບົດບາດ",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "ກຳນົດບົດບາດໃຫ້ຂອບຈາກຂອບດ້ານໜ້າ: ຂອບກົງກັນຂ້າມເປັນດ້ານຫຼັງ, ທີ່ເຫຼືອເປັນດ້ານຂ້າງ",
+  "Own distance": "ໄລຍະຂອງຕົນເອງ",
+  "role's name": "ຊື່ບົດບາດ",
+  "Distance labels on the setback lines": "ປ້າຍໄລຍະເທິງເສັ້ນຖອຍຫຼັງ",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "ສະແດງ ຫຼື ເຊື່ອງຕາມມຸມມອງ: ການເບິ່ງເຫັນ / ກຣາຟິກ → ເສັ້ນເຂດທີ່ດິນ, ເສັ້ນຖອຍຫຼັງ.",
+  "Property lines": "ເສັ້ນເຂດທີ່ດິນ",
+  "Setback lines": "ເສັ້ນຖອຍຫຼັງ",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9846,4 +9859,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” ບໍ່ແມ່ນວັດຖຸຮູບຊົງອິດສະຫຼະ.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ໄປທາງທຸກຂອບ' : m[2] === 'towards the middle' ? 'ໄປທາງກາງ' : `ໄປທາງຂອບ ${m[3]}`} · ${m[4]} cm`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `ພາຍໃນໄລຍະຖອຍຫຼັງ: ${m[1]} m²`],
 ];

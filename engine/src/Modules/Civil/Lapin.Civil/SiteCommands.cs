@@ -120,6 +120,22 @@ public static class SiteCommands
             return new JsonObject { ["id"] = t.Id, ["area"] = attrsPts == null ? 0 : Math.Round(Math.Abs(ArcOutline.SignedArea(attrsPts, arcs)), 2) };
         });
 
+        // The parcel's setbacks (forum topic 384, decision 1168): {terrainId | id, roles? {front, side, rear: m | null}, edges?
+        // [{role?, distance?, label?} | null] (all of them), edge? (one, with role?, distance?, label?), labels?, clear?}. The
+        // setback lines are worked out from them and the parcel each time they are drawn (PropertyLines.Lines), never stored.
+        r.Command("setSetbacks", "Setbacks", (ctx, a) =>
+        {
+            var t = Terrain(ctx.Model, (string?)a["terrainId"] ?? (string?)a["id"]);
+            var attrs = t.CloneAttrs();
+            PropertyLines.Apply(attrs, t, a);
+            var next = t.With(attrs: attrs);
+            ctx.Replace(next);
+            return PropertyLines.ToJson(next);
+        });
+
+        // The parcel's setbacks and the lines they give: {id}.
+        r.Query("setbacks", (q, a) => PropertyLines.ToJson(Terrain(q.Model, (string?)a["terrainId"] ?? (string?)a["id"])));
+
         // T1: An irregular boundary clipping the terrain's TIN, or none (back to convex hull); fromParcel copies its parcel.
         r.Command("setBoundary", "Terrain boundary", (ctx, a) =>
         {

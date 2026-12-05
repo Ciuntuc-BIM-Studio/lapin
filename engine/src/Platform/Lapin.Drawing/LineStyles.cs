@@ -112,11 +112,14 @@ public static class LineStyles
         "LAPINOPENINGVOID" => "voids",
         // People, cars and plants (decision 341): drawn thin by default, styled and hidden as a category of their own.
         "LAPINENTOURAGE" or "LAPINPLANTING" => "entourage",
+        // A parcel's property line and its setback lines (forum topic 384, decision 1168): no element, drawn by the civil module's marks.
+        "LAPINPROPERTYLINE" => "propertyLines",
+        "LAPINSETBACKLINE" => "setbackLines",
         _ => null,
     };
 
     public static readonly string[] Categories = ["walls", "slabs", "roofs", "columns", "beams", "doors", "windows", "stairs", "railings", "spaces", "furniture", "topography", "other", "linework", "voids", "entourage",
-        "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading"];
+        "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading", "propertyLines", "setbackLines"];
 
     public static LineStyleSpec Merge(LineStyleSpec into, LineStyleSpec? from) => from == null ? into
         // A weight given over a pen given under it: the weight, as the narrower says it (and a pen over a weight, the pen).

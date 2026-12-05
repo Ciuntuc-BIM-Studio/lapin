@@ -7960,6 +7960,38 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 384, decision 1168: the parcel's setbacks by role (front, side, rear), an edge of its own, the lines worked out by
+    // the engine and drawn in the first floor's plan too; the terrain's Setbacks in Properties.
+    id: 'site-setbacks',
+    touches: ['civil', 'core'],
+    async run(t) {
+      await t.fresh();
+      const gf = await t.storey('Ground floor');
+      const ff = await t.storey('First floor');
+      const terrain = (await t.cmd('civil.addFlatTerrain', { storeyId: gf, x1: -6, y1: -6, x2: 30, y2: 26, elevation: 0 })).id;
+      await t.cmd('civil.setParcel', { terrainId: terrain, points: [[0, 0], [24, 0], [24, 20], [0, 20]] });
+      const r = await t.cmd('civil.setSetbacks', { terrainId: terrain, roles: { front: 5, side: 3, rear: 4 }, edges: [{ role: 'front' }, { role: 'side' }, { role: 'rear' }, { role: 'side', distance: 2 }] });
+      t.expect(r?.lines?.length === 4 && Math.abs((r?.area ?? 0) - 209) < 0.01, `four setback lines, 209 m² inside them (${r?.lines?.length}, ${r?.area})`);
+      for (const s of [gf, ff]) for (const [x1, y1, x2, y2] of [[6, 7, 18, 7], [18, 7, 18, 15], [18, 15, 6, 15], [6, 15, 6, 7]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      // The first floor's plan shows the property line and the setback lines with their distances.
+      await t.ui({ storeyId: ff, selection: null, selected: [], keyPlan: false });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(600);
+      t.expect(await t.page.locator('.plan-svg text', { hasText: 'Front setback 5.00 m' }).count() > 0, 'the first floor\'s plan writes the front setback');
+      await t.shot('site-setbacks-plan', { of: '[data-testid=plan]', pad: 0 });
+      // The terrain's properties: the roles' distances, each edge's role, its own distance and label.
+      await t.ui({ storeyId: gf });
+      await t.wait(600);
+      await select(t, terrain);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-testid=parcel-setbacks]').count() === 1, 'the terrain shows its parcel\'s setbacks');
+      await t.page.locator('[data-testid=parcel-setbacks]').scrollIntoViewIfNeeded();
+      await t.shot('site-setbacks-inspector', { of: '[data-testid=parcel-setbacks]', pad: 6 });
+      await t.ui({ keyPlan: true, selection: null, selected: [] });
+    },
+  },
+  {
     // A view's annotations (issue #111): a site plan's north arrow, selected, its properties; moved by hand it stays where it is put.
     id: 'view-north-arrow',
     touches: ['core'],

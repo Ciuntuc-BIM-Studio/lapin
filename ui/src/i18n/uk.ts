@@ -15271,6 +15271,19 @@ export const UK: Record<string, string> = {
   "Cut-out walls (cheeks, parapets)": "Стіни лоджій у даху (бічні, парапети)",
   "Cut-out railings": "Огородження лоджій у даху",
   "Roof windows, dormers and cut-outs": "Мансардні вікна, слухові вікна та лоджії в даху",
+  // The parcel's setbacks (forum topic 384, decision 1168).
+  "setback|Side": "Бік",
+  "Setbacks: each edge's role takes the role's distance, unless the edge has its own.": "Відступи: кожна сторона бере відстань своєї ролі, якщо не має власної.",
+  "Rear": "Тил",
+  "Front edge": "Передня сторона",
+  "assign roles": "призначити ролі",
+  "Give the edges their roles from the front edge: the one opposite it the rear, the others the sides": "Призначити сторонам ролі від передньої: протилежна — тил, решта — бічні",
+  "Own distance": "Власна відстань",
+  "role's name": "назва ролі",
+  "Distance labels on the setback lines": "Підписи відстаней на лініях відступу",
+  "Shown or hidden per view: Visibility / Graphics → Property lines, Setback lines.": "Показані або приховані в кожному виді: Видимість / Графіка → Межі ділянки, Лінії відступу.",
+  "Property lines": "Межі ділянки",
+  "Setback lines": "Лінії відступу",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -15905,4 +15918,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is not a free-form body\.$/, (m) => `„${m[1]}” не є тілом вільної форми.`],
   // A flat roof's falls in the roof configurator's summary (decision 1153).
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'до країв' : m[2] === 'towards the middle' ? 'до середини' : `до краю ${m[3]}`} · ${m[4]} см`],
+  // The area inside a parcel's setbacks (decision 1168).
+  [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Усередині відступів: ${m[1]} m²`],
 ];

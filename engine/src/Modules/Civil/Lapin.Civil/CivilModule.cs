@@ -409,6 +409,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         foreach (var mk in GradingMarks(c, storey)) yield return mk;
         // The channels (T6): their fall, their inverts at the ends, their gullies and low points.
         foreach (var mk in ChannelMarks(c, storey, text)) yield return mk;
+        // The property lines and the setback lines (forum topic 384, decision 1168): in every plan of every storey and the site plans.
+        foreach (var mk in PropertyLines.Marks(c, storey, text)) yield return mk;
         // The view's datum (decision 867): an absolute view labels its contours at round altitudes.
         var datum = LevelDatum.Of(c);
         var altitude = datum.Mode == LevelDatum.Absolute ? datum.Altitude : 0;
@@ -523,26 +525,6 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                         var txt = dz >= 0 ? $"+{dz:0.00}" : $"{dz:0.00}";
                         mk.Text(new PenText(gp + new Vec2(cr * 1.2, 0), txt, text.Height * 0.7, 0, "start", "middle", false, text.Font), col);
                     }
-            }
-            // The parcel: its boundary, dash-dotted, and its area.
-            if (ArcOutline.BuiltOf(e, "parcel", Terrains.ParcelArcs) is { Count: >= 3 } parcel)
-            {
-                // A site view that highlights the project draws the parcel in its colour, heavier.
-                if (site != null && SitePlans.Highlight(c.View)) mk.Polyline(parcel, true, "PARCEL", Pens.Default.Cut * 2, SitePlans.ProjectColor, [6, 2, 1, 2]);
-                else mk.Polyline(parcel, true, "PARCEL", Pens.Default.Cut, "#6b4e2e", [6, 2, 1, 2]);
-                var centre = new Vec2(parcel.Average(p => p.X), parcel.Average(p => p.Y));
-                mk.Text(new PenText(centre, $"S = {ArcOutline.AreaOf(e, "parcel", Terrains.ParcelArcs):0.0} m²", text.Height, 0, "middle", "middle", true, text.Font), "#6b4e2e");
-                // On a site plan its corners are numbered, as the coordinate inventory lists them (ParcelCoordinates).
-                if (site == SitePlans.Situation)
-                {
-                    var corners = ArcOutline.CornersOf(e, "parcel");
-                    for (var k = 0; k < corners.Count; k++)
-                    {
-                        var away = corners[k] - centre;
-                        var at = corners[k] + (away.Length > 1e-9 ? away.Normalized() : new Vec2(1, 0)) * (2.5 * c.Mm);
-                        mk.Text(new PenText(at, (k + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), text.Height * 0.8, 0, "middle", "middle", false, text.Font), "#6b4e2e");
-                    }
-                }
             }
             // The analysis, as fills under the lines.
             if (e.Str("analysis") is { } kind && kind != "none" && Analysis.Of(c.Model, e, kind) is { } analysis)

@@ -96,7 +96,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   walls: 'Walls', slabs: 'Slabs', roofs: 'Roofs', columns: 'Columns', beams: 'Beams', doors: 'Doors', windows: 'Windows', stairs: 'Stairs',
   railings: 'Railings', spaces: 'Spaces', furniture: 'Furniture', topography: 'Topography', other: 'Other', linework: 'Linework', voids: 'Voids',
   entourage: 'Entourage', coverings: 'Coverings', rebar: 'Rebar', formwork: 'Formwork', scaffolds: 'Scaffolds', mep: 'MEP',
-  steelConnections: 'Steel connections', transport: 'Transport', shading: 'Shading',
+  steelConnections: 'Steel connections', transport: 'Transport', shading: 'Shading', propertyLines: 'Property lines', setbackLines: 'Setback lines',
   core: 'Core', finishes: 'Finishes', insulation: 'Insulation', membranes: 'Membranes', otherLayers: 'Other layers', reveals: 'Reveals',
   dimensions: 'Dimensions', texts: 'Texts', tags: 'Tags', roomTags: 'Room tags', grids: 'Grids', levels: 'Levels', sections: 'Section marks',
   elevations: 'Elevation marks', callouts: 'Callouts', refPlanes: 'Reference planes', viewBoundaries: 'View boundaries', legends: 'Legends', symbols: 'Symbols', keys: 'North arrows and scale bars',
