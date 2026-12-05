@@ -222,6 +222,14 @@ try {
       if (p.length) fail(`drawing a wall fetched lazy parts: ${p.join(', ')}.`);
     }
   }
+  // File → an item in one of its submenus. The menu bar keeps one submenu open at a time (decision 1154), so each is
+  // opened in turn and the item clicked in the one that shows it.
+  const fileMenu = (pattern) => ev(`(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const find = () => [...document.querySelectorAll('[role=menuitem]')].find(x => new RegExp(${JSON.stringify(pattern)}).test(x.textContent));
+    [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'File')?.click(); await wait(200);
+    if (find()) { find().click(); return true; }
+    for (const s of document.querySelectorAll('[data-menu-sub-of]:not([data-menu-sub-of="Open recent"]) > [data-menu-sub]')) { s.click(); await wait(150); if (find()) { find().click(); return true; } }
+    return false; })()`);
   // 3. File → Export 3D…, as a tester does it: each format downloaded, and what it starts with.
   if (started && !failed) {
     const downloads = mkdtempSync(join(tmpdir(), 'lapin-check-web-dl-'));
@@ -230,9 +238,7 @@ try {
     await ev(`(() => { window.showSaveFilePicker = undefined; setInterval(() => { document.querySelector('.ask-box[aria-label="Save as…"] .btn.primary')?.click(); }, 150); })()`);
     const MAGIC = { glb: (b) => b.readUInt32LE(0) === 0x46546c67, usdz: (b) => b.readUInt32LE(0) === 0x04034b50 && b.toString('utf8', 30, 40) === 'model.usda', dae: (b) => b.toString('utf8', 0, 200).includes('<COLLADA') };
     for (const format of ['glb', 'usdz', 'dae']) {
-      await ev(`(async () => { [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'File')?.click(); await new Promise((r) => setTimeout(r, 200)); for (const s of document.querySelectorAll('[data-menu-sub-of]:not([data-menu-sub-of="Open recent"]) > [data-menu-sub]')) { s.click(); await new Promise((r) => setTimeout(r, 100)); } })()`);
-      await sleep(200);
-      await ev(`[...document.querySelectorAll('[role=menuitem]')].find(x => /Export 3D/.test(x.textContent))?.click()`);
+      await fileMenu('Export 3D');
       await sleep(400);
       const chosen = await ev(`(() => { const s = document.querySelector('[aria-label="Export 3D"] select'); if (!s) return false;
         Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '${format}'); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
@@ -253,9 +259,7 @@ try {
     }
     // File → Export IFC, Fragments or BOS…, IFC chosen as it is by default.
     if (!failed) {
-      await ev(`(async () => { [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'File')?.click(); await new Promise((r) => setTimeout(r, 200)); for (const s of document.querySelectorAll('[data-menu-sub-of]:not([data-menu-sub-of="Open recent"]) > [data-menu-sub]')) { s.click(); await new Promise((r) => setTimeout(r, 100)); } })()`);
-      await sleep(200);
-      await ev(`[...document.querySelectorAll('[role=menuitem]')].find(x => /Export IFC/.test(x.textContent))?.click()`);
+      await fileMenu('Export IFC');
       await sleep(600);
       const clicked = await ev(`(() => { const b = [...document.querySelectorAll('[aria-label^="Export IFC"] button')].find(x => x.textContent.trim() === 'Export'); if (!b || b.disabled) return false; b.click(); return true; })()`);
       if (!clicked) fail('File → Export IFC, Fragments or BOS… did not open its dialog, or it has nothing to export.');
@@ -270,9 +274,7 @@ try {
     }
     // File → Lapin for the browser (.html)…: the page with its 3D model and the project after it (decision 482).
     if (!failed) {
-      await ev(`(async () => { [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'File')?.click(); await new Promise((r) => setTimeout(r, 200)); for (const s of document.querySelectorAll('[data-menu-sub-of]:not([data-menu-sub-of="Open recent"]) > [data-menu-sub]')) { s.click(); await new Promise((r) => setTimeout(r, 100)); } })()`);
-      await sleep(200);
-      await ev(`[...document.querySelectorAll('[role=menuitem]')].find(x => /Lapin for the browser/.test(x.textContent))?.click()`);
+      await fileMenu('Lapin for the browser');
       let clicked = false;
       for (let k = 0; k < 120 && !clicked; k++) {
         await sleep(250);
@@ -290,9 +292,7 @@ try {
     }
     // A BIM Open Schema file: exported, then imported into a new project.
     if (!failed) {
-      await ev(`(async () => { [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'File')?.click(); await new Promise((r) => setTimeout(r, 200)); for (const s of document.querySelectorAll('[data-menu-sub-of]:not([data-menu-sub-of="Open recent"]) > [data-menu-sub]')) { s.click(); await new Promise((r) => setTimeout(r, 100)); } })()`);
-      await sleep(200);
-      await ev(`[...document.querySelectorAll('[role=menuitem]')].find(x => /Export IFC/.test(x.textContent))?.click()`);
+      await fileMenu('Export IFC');
       await sleep(600);
       await ev(`[...document.querySelectorAll('[aria-label="Export IFC, Fragments or BOS"] input[type=radio]')][2]?.click()`);
       await sleep(400);

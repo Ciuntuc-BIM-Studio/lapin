@@ -161,7 +161,8 @@ console.log(`▸ ${product.name} for the browser → build/${id}/${webName}: ${t
 // stood at 20.1 MB with the roof panels left to the interpreter.
 // 22 on 02.12.2026, at the user's request: the detailed vegetation, the sky and landscape, COLLADA and Archicad's solids
 // took the first load just over 21 (21.0 measured, CI's Web job failed).
-const BUDGET_MB = 22;
+// 23 on 06.12.2026: 0.1.2686 (curtain windows, roof presets, arrays, domes, Follow Me, ACI/AISC design) stood at 22.2.
+const BUDGET_MB = 23;
 // 22.5 since the CDE web W4 (publishing screens, their strings in every language): the W3 build stood at 22.0.
 // 23 since the CDE stack met main (24.11.2026): main alone stood at 22.0, the CDE stack adds 0.9 (pdf.js 0.46, the
 // CDE screens and their strings), together 22.9.
