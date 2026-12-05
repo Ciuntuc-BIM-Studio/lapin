@@ -190,6 +190,29 @@ Fișa SubD arată punctele și fețele cuștii și dacă este deschisă sau înc
 
 **Fă o piesă.** **Fă o piesă** din fișă face din corp o piesă cu lățimea, adâncimea și înălțimea ca parametri și o deschide în Editorul de piese. O piesă poate ține un corp liber încă de la început: unealta ei **Formă liberă** pornește de la o cutie, un cilindru, un plan sau un solid SubD, urmează parametrii (`=W`, `=D`, `=H`) și lasă punctele cuștii să fie ținute de formule. Vezi [Piese](studio-parts.md#forme-speciale).
 
+## Cupole și învelișuri cu panouri
+
+**Studio → Solide → Cupole → Cupolă…** deschide configuratorul unei cupole sau al unui înveliș cu panouri: setările în dreapta, previzualizarea făcută de motor (plan, secțiune, 3D) lângă ele și cifrele în stânga. **Așază…** îl închide și plasează cupola cu un clic: mijlocul bazei, pe nivelul activ.
+
+- **Formă** (**Forma cupolei**): **Semisferă**, **Calotă sferică** (cu **Deschidere** și **Săgeata cupolei**) sau **Semielipsoid**; o **Deschidere transversală** diferită de deschidere face planul eliptic.
+- **Rețea**: **Geodezică** (triunghiuri, frecvență 1 până la 8), **Goldberg** (hexagoane și șase pentagoane, duala rețelei geodezice), **Nervurată** (patrulatere între meridiane și inele), **Schwedler** (patrulaterele acelea înjumătățite), **Lamelară** (romburi), **Voronoi** (celule crescute din puncte: câte, numărul de sămânță, treceri de relaxare pentru celule egale, mai dese la bază sau sus) și **Fagure** (o mărime a celulei).
+- **Planeitate**: sticla e plană, iar o celulă desenată pe o cupolă curbă nu este. **Plane tangente (exact)** face fiecare celulă Goldberg, Voronoi sau fagure bucata din planul tangent în punctul ei pe care o lasă planele vecine, așa că fiecare panou e exact plan; **De o parte și de alta a cupolei** mută planele înăuntru, ca panourile să stea de ambele părți ale cupolei. **Iterativă** mută nodurile până când fiecare celulă e plană în limita **Toleranței** (patrulatere, romburi, orice rețea), ținându-le cât de aproape de cupolă cere **Apropierea**. **Fără** lasă celulele pe cupolă. Triunghiurile sunt mereu plane, la fel patrulaterele nervurate.
+- **Bare** (o țeavă, un dreptunghi sau un profil din bibliotecă, cu materialul lor), **Noduri** (sfere, plăci sau fără), **Panouri** (grosime, retragere față de axa barelor, materialele sticlei și panoului opac). Panourile care ies din planul lor cu mai mult decât toleranța sunt desenate portocaliu, dacă nu debifezi **Marchează panourile ieșite din plan**.
+- **Umplutură**: fiecare celulă e **Sticlă**, **Opac**, **Deschis (fără panou)** sau **Aerisire**, după o regulă: toate de un fel, alternativ, o proporție aleatoare (aceeași de fiecare dată pentru aceeași sămânță), după înălțime (celulele sub o înălțime) sau după orientare (celulele orientate spre o direcție, 0° nord, după nordul geografic al proiectului).
+- **Intrare**: o lățime, o înălțime și direcția spre care e orientată: celulele de acolo rămân deschise, iar barele lor lipsesc.
+
+Cifrele: celulele după umplutură, ariile de sticlă și opace, barele și lungimea lor, nodurile după câte bare se întâlnesc în ele, **Panouri distincte** (câte forme diferite sunt de tăiat), amprenta, suprafața, volumul închis, planeitatea înainte și după și cât de departe de cupolă se abate cel mult. Sunt orientative.
+
+Setările sistemului unei cupole (rețea, planeitate, bare, panouri, umplutură) sunt ale **tipului** ei, comune cupolelor de acel tip; forma, mărimea, intrarea și celulele alese sunt ale ei. Selectează o cupolă: fișa ei arată cifrele, **Configurează…** deschide configuratorul pe ea (**Aplică** o schimbă pe loc), iar **Alege celule** dă celulei pe care dai clic umplutura aleasă alături (**Umplutura următoare** trece prin sticlă, opac, deschis și aerisire; **Cum spune regula** dă celula înapoi regulii). Fiecare clic e un pas de anulare, iar o celulă aleasă își păstrează umplutura când cupola se reconstruiește.
+
+În IFC o cupolă e un IfcElementAssembly cu barele (IfcMember), panourile (IfcPlate) și nodurile ei; fiecare își păstrează GlobalId-ul când o schimbare păstrează celulele (o altă deschidere sau săgeată).
+
+![Configuratorul cupolei: o semisferă geodezică, previzualizarea și cifrele ei](shots/studio-dome-dialog.webp)
+
+![O cupolă Voronoi cu panouri plane, celulele orientate spre nord opace](shots/studio-dome-3d.webp)
+
+![Fișa unei cupole](shots/studio-dome-properties.webp)
+
 ## Rețele din alte programe
 
 **Fișier → Importă → Importă rețea (OBJ, STL, glTF, PLY, DAE)…** aduce o rețea ca referințe pe care le vezi și la care te prinzi. Un fișier OBJ, STL sau PLY nu spune în ce unitate e și care axă e în sus, așa că Lapin întreabă. O referință se mută, se rotește, se oglindește și se copiază așa cum e, ca orice element. Ca să-i schimbi forma, selecteaz-o și apasă **Fă solid Studio**. Primește apoi împinge/trage, racordări, booleene și ceilalți pași. Aceeași unealtă merge pe pereți, plăci și elemente din fișiere IFC.

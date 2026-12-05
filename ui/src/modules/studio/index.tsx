@@ -46,6 +46,9 @@ import { SubDCard } from './SubDCard';
 import { SubDEdit3D } from './SubDEdit3D';
 import { enterCage, registerSubDEditMode } from './subdStore';
 import { isSubD } from './subdModel';
+import { DomeDialog } from './domes/DomeDialog';
+import { DomeSection } from './domes/DomeSection';
+import { DOME_CLASS, domeTool, pickDomeCells, placeDome } from './domes/domeTools';
 import './boards';
 import { COMMAND, DEFAULT_JUSTIFY, JUSTIFY, frontViewId, makesNative, nativeArgs, convertArgs, shapeFits, solidArgs, threePoints, viewOf, type ThickChoice, type ThickOp } from './thick';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
@@ -904,7 +907,9 @@ const studio: LapinModule = {
           pulldownTool('studio.more.thick', 'Thick', Container, [cmd('ring', 'Ring', Cylinder, 'RING'), cmd('box', 'Box', Container, 'BOX'), cmd('wallStrip', 'Wall strip', BrickWall, 'TWALL')]),
           pulldownTool('studio.more.primitives', 'Primitives', Cone, [primitive('box', 'Cuboid', Box), primitive('cylinder', 'Cylinder', Cylinder), primitive('sphere', 'Sphere', CircleDot), primitive('cone', 'Cone', Cone),
             primitive('torus', 'Torus', Torus), primitive('wedge', 'Wedge', TriangleRight), primitive('pyramid', 'Pyramid', Pyramid)]),
-          pulldownTool('studio.more.subd', 'SubD', Spline, [subdShape('box', 'SubD box', Box), subdShape('cylinder', 'SubD cylinder', Cylinder), subdShape('plane', 'SubD plane', Grid3x3), subdFromSolid, editCageTool])],
+          pulldownTool('studio.more.subd', 'SubD', Spline, [subdShape('box', 'SubD box', Box), subdShape('cylinder', 'SubD cylinder', Cylinder), subdShape('plane', 'SubD plane', Grid3x3), subdFromSolid, editCageTool]),
+          // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
+          pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
       { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch] },
       {
@@ -928,7 +933,7 @@ const studio: LapinModule = {
       },
     ],
   }],
-  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog },
+  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [
     { id: 'studioFamily', label: 'Part', classes: SOLID_CLASSES, shows: isPlacedPart, component: PartSection },
@@ -936,6 +941,7 @@ const studio: LapinModule = {
     { id: 'studioParams', label: 'Parameters', classes: SOLID_CLASSES, shows: isPlacedPart, component: PublishedParamsSection },
     { id: 'studioEditPart', label: 'Part', classes: SOLID_CLASSES, shows: isEditable, component: EditPartSection },
     { id: 'studioSubD', label: 'SubD', classes: SOLID_CLASSES, shows: isSubD, component: SubDCard },
+    { id: 'studioDome', label: 'Dome', classes: [DOME_CLASS], component: DomeSection },
     { id: 'studioFeature', label: 'Studio', classes: SOLID_CLASSES, component: FeatureCard, fieldKeys: featureFieldKeys },
     { id: 'studioRefPlane', label: 'Reference plane', classes: ['LapinView'], component: RefPlaneSection },
     // Any element some solid cuts, unites or intersects: those solids listed, selectable even when never drawn.

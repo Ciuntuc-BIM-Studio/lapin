@@ -190,6 +190,29 @@ The SubD card lists the cage's points and faces and whether it is open or closed
 
 **Make a part.** **Make a part** on the card turns the body into a part with the width, depth and height as its parameters and opens it in the Parts editor. A part can also hold a free-form body from the start: its **Free form** tool starts from a box, a cylinder, a plane or a SubD solid, follows the parameters (`=W`, `=D`, `=H`), and lets the cage's points be held by formulas. See [Parts](studio-parts.md#special-shapes).
 
+## Domes and panelled shells
+
+**Studio → Solids → Domes → Dome…** opens the configurator of a dome or a panelled shell: its settings on the right, the engine's own preview of it (plan, section, 3D) beside them, and its numbers on the left. **Place…** closes it and places the dome with a click: the middle of its base, on the active storey.
+
+- **Shape** (**Shell form**): a **Hemisphere**, a **Spherical cap** (its **Span** and **Dome rise**) or a **Half-ellipsoid**; a **Span across** different from the span makes the plan an ellipse.
+- **Net**: **Geodesic** (triangles, frequency 1 to 8), **Goldberg** (hexagons and six pentagons, the geodesic net's dual), **Ribbed** (quads between meridians and rings), **Schwedler** (those quads halved), **Lamella** (diamonds), **Voronoi** (cells grown from seeds: how many, the seed number, relaxation passes for even cells, denser at the base or the top) and **Honeycomb** (a cell size).
+- **Planarity**: glass is flat, and a cell drawn on a curved shell is not. **Tangent planes (exact)** makes each Goldberg, Voronoi or honeycomb cell the piece of the tangent plane at its seed that the neighbouring planes leave, so every panel is exactly flat; **Straddling the shell** moves the planes in so the panels lie both sides of the shell. **Iterative** moves the nodes until every cell is flat within the **Tolerance** (quads, diamonds, any net), keeping them as close to the shell as **Closeness** asks. **None** leaves the cells on the shell. Triangles are always flat, and so are ribbed quads.
+- **Members** (a tube, a rectangle or a profile of the library, its material), **Nodes** (spheres, plates or none), **Panels** (thickness, inset from the members' centreline, glass and opaque materials). Panels that stay off their plane by more than the tolerance are drawn orange, unless you clear **Mark panels off their plane**.
+- **Fill**: each cell is **Glass**, **Opaque**, **Open (no panel)** or a **Vent**, by a rule: all one kind, alternating, a random share (the same each time for the same seed), by height (the cells below a height) or by orientation (the cells facing a direction, 0° north, as the project's true north gives it).
+- **Entrance**: a width, a height and the direction it faces: the cells there are left open, and their members out.
+
+The numbers: cells by fill, glass and opaque areas, members and their length, nodes by how many members meet there, **Distinct panels** (how many different shapes there are to cut), footprint, surface, enclosed volume, the planarity before and after, and how far the dome lies off its shell at most. They are indicative.
+
+A dome's settings for its system (net, planarity, members, panels, fill) are its **type**'s, shared by the domes of that type; its shell, size, entrance and picked cells are its own. Select a dome: its card shows its numbers, **Configure…** opens the configurator on it (**Apply** changes it in place), and **Pick cells** gives the cell you click the fill chosen beside it (**Next fill** steps through glass, opaque, open and vent; **As the rule says** gives the cell back to the rule). Each click is one undo step, and a picked cell keeps its fill when the dome is rebuilt.
+
+In IFC a dome is an IfcElementAssembly of its members (IfcMember), panels (IfcPlate) and nodes; each keeps its GlobalId when a change keeps the cells (a new span or rise).
+
+![The dome configurator: a geodesic hemisphere, its preview and its numbers](shots/studio-dome-dialog.webp)
+
+![A Voronoi dome with flat panels, the cells facing north opaque](shots/studio-dome-3d.webp)
+
+![A dome's card](shots/studio-dome-properties.webp)
+
 ## Meshes from other programs
 
 **File → Import → Import mesh (OBJ, STL, glTF, PLY, DAE)…** brings in a mesh as references you can see and snap to. An OBJ, STL or PLY file does not say its unit or which way is up, so Lapin asks. A reference moves, turns, mirrors and is copied as it is, like any element. To change its shape, select it and click **Make Studio solid**. It then takes push/pull, fillets, booleans and the other steps. The same tool works on walls, slabs and elements from IFC files.

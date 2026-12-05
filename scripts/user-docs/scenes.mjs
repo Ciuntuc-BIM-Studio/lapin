@@ -11306,6 +11306,37 @@ export const scenes = [
     },
   },
   {
+    // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): the configurator with the engine's preview and its
+    // numbers, then a Voronoi dome planarized by tangent planes beside the house, its north cells opaque, one cell picked open.
+    id: 'studio-dome',
+    touches: ['studio'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.tool('studio.dome');
+      await t.page.locator('[data-dialog=dome]').waitFor();
+      await t.page.locator('[data-testid=dome-planarity]').waitFor();
+      await t.page.locator('[data-testid=type-preview] canvas').first().waitFor().catch(() => {});
+      await t.wait(1500);
+      await t.shot('studio-dome-dialog', { of: '[data-dialog=dome]', pad: 0 });
+      await t.keys('Escape');
+      await t.ui({ dialog: null });
+      const spec = { shell: 'hemisphere', span: 8, tessellation: 'voronoi', cellCount: 48, seed: 3, relax: 4, planarize: 'tangent', fill: 'orientation', fillAzimuth: 0, fillSpread: 50, fillOther: 'opaque' };
+      const made = await t.cmd('studio.addDome', { spec, at: [18, 4], storeyId: storey });
+      t.expect(made?.id, 'a dome is made');
+      const report = await t.call('doc.query', { name: 'studio.domeReport', args: { id: made.id } });
+      t.expect(report?.planarityAfter < 0.01, `its cells are planar (${report?.planarityAfter} mm)`);
+      t.expect(report?.byKind?.opaque > 0, 'the cells facing north are opaque');
+      // The cell at the apex picked open, as the Pick cells tool does with a click.
+      await t.cmd('studio.setDomeCells', { id: made.id, point: [18, 4], kind: 'open' });
+      await open3d(t);
+      await select(t, made.id);
+      await t.wait(1200);
+      await t.shot('studio-dome-3d', { of: 'canvas', pad: 0 });
+      await t.shot('studio-dome-properties', { of: 'aside.props', pad: 0, maxHeight: 700 });
+    },
+  },
+  {
     // SubD solids (docs/plan-studio-freeform.md §8, F1c): a SubD plane in 3D, its cage edit mode with a point picked, and its card.
     id: 'studio-subd',
     touches: ['studio'],
