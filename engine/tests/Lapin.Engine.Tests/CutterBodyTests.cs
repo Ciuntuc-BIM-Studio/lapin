@@ -70,6 +70,11 @@ public sealed class CutterBodyTests
         Assert.Empty(g.Parts);
         Assert.NotEmpty(g.Lines!);
         Assert.Equal(Cutters.Color, g.LineColor);
+        // Its lines go to the views as a ghost (drawn through the panels, hidden with View → Cutters); the carcass's have none.
+        Assert.True(g.GhostLines);
+        var render = f.Session.Snapshot().Render;
+        Assert.True(render.Single(r => r.NodeId == holes).GhostLines);
+        Assert.Null(render.Single(r => r.NodeId == carcass).GhostLines);
         Assert.Empty(f.Session.Quantities(holes));
         var cutters = f.Session.Query("studio.cutters", O(("id", holes)))!.AsObject();
         Assert.True((bool)cutters["cutter"]!);

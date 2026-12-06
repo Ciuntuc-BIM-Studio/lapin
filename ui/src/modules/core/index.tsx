@@ -444,6 +444,11 @@ const core: LapinModule = {
         { id: 'view.methodPalette', label: 'Drawing methods palette', icon: Shapes, run: toggleMethodPalette },
         // The reference planes' quads in 3D (docs/plan-studio-thick.md); their marks in plans and sections stay.
         { id: 'view.refPlanes', label: 'Reference planes', icon: Frame, run: () => useUi.setState((s) => ({ refPlanes: !s.refPlanes })) },
+        // The cutter bodies' ghosts in 3D (decision 1233): hidden, they still cut; nothing is deleted or stored.
+        { id: 'view.cutters', label: 'Cutters', icon: Scissors, run: () => {
+          useUi.setState((s) => ({ cutters: !s.cutters }));
+          notify(useUi.getState().cutters ? 'Cutters shown in 3D: their edges in orange, through what hides them.' : 'Cutters hidden in 3D: they still cut their assembly.');
+        } },
         // Which sections are marked in the view in front, by layer (docs/sections.md, decision 223).
         { id: 'view.sections', label: 'Sections…', icon: SectionIcon, run: () => useUi.setState({ dialog: 'sections' }) },
         // The reinforcement as tubes in 3D (docs/plan-rebar.md, decision 221): asked of the engine while on, freed when off.

@@ -11,7 +11,7 @@ Un **corp de tăiere** (cutter) este un corp care scoate material. Taie celelalt
 - O piesă poate avea **corpuri de tăiere**: găurile pentru suporții de raft, un canal pentru panoul din spate, o crestătură, o gaură pentru balama.
 - Un solid Studio sau o piesă plasată întreagă poate deveni corp de tăiere, din Proprietăți.
 - Tăietura se calculează din nou la orice schimbare. Muți corpul de mobilier, îi schimbi înălțimea sau grosimea panourilor, ori ștergi corpul de tăiere, și panourile urmează. Panourile își păstrează identitatea (GlobalId-urile).
-- Un corp de tăiere se desenează ca o **fantomă**: muchiile lui portocalii, fără fețe. Nu intră în cantități, în coliziuni sau în greutatea modelului și nu se exportă ca element.
+- Un corp de tăiere se desenează ca o **fantomă**: muchiile lui portocalii, fără fețe, văzute prin panourile pe care le taie, în orice calitate de afișare. **Vedere → Corpuri de tăiere** ascunde fantomele în 3D și le arată din nou; ascunse, ele taie în continuare și nu se șterge nimic. Nu intră în cantități, în coliziuni sau în greutatea modelului și nu se exportă ca element.
 
 ## Piesele de mobilier ale lui Lapin
 
@@ -90,4 +90,4 @@ Fiecare piesă tăiată se scrie întreagă. Fiecare tăietură devine un **IfcO
 - Se taie doar solidele Studio și piesele plasate: pereții, plăcile și mobilierul din Interior nu.
 - Grupurile nu se pot pune unele în altele, așa că un element inserat intră în grupul corpului, nu își păstrează un grup al lui.
 - Mutat singur, în grupul lui, corpul de mobilier lasă rafturile pe loc. Mută tot grupul.
-- Fantoma unei piese care are și un corp al ei (găurile raftului) nu se poate ascunde separat deocamdată.
+- Fantoma unei piese care are și un corp al ei (găurile raftului) nu se poate ascunde separat deocamdată: Vedere → Corpuri de tăiere ascunde dintr-odată fantomele tuturor corpurilor de tăiere.

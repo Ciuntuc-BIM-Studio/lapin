@@ -76,7 +76,9 @@ public sealed record RenderItem(
     IReadOnlyList<RenderPart>? Parts = null,
     RenderInstance? Instance = null,
     /// <summary>Lines in space with no body (CAD linework with heights): x y z pairs, a segment each six numbers, drawn in <see cref="Color"/>.</summary>
-    float[]? Lines = null);
+    float[]? Lines = null,
+    /// <summary>True when <see cref="Lines"/> are a ghost (<see cref="ElementGeometry.GhostLines"/>: a cutter's edges); null otherwise.</summary>
+    bool? GhostLines = null);
 
 /// <summary>
 /// An element drawn as an instance of a shared mesh (<see cref="SharedMesh"/>, docs/plan-instancing.md):

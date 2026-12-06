@@ -1507,7 +1507,7 @@ public sealed partial class Session
         }
         return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
             g?.LineColor ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
-            [.. problems, .. g?.Diagnostics ?? []], parts, null, lines);
+            [.. problems, .. g?.Diagnostics ?? []], parts, null, lines, lines != null && g?.GhostLines == true ? true : null);
     }
 
     /// <summary>The catalog's services and one more, for a single build.</summary>

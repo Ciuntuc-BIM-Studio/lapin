@@ -145,6 +145,8 @@ export interface UiState extends Pane {
   fog: boolean;
   /** The reference planes drawn in the 3D view (View → Reference planes). */
   refPlanes: boolean;
+  /** The cutter bodies' ghosts drawn in the 3D view (View → Cutters, decision 1233): on by default; hiding them deletes nothing and they still cut. */
+  cutters: boolean;
   /** The reinforcement drawn as tubes in the 3D view (View → Bars in 3D); off by default, never saved: it costs memory. */
   /** The openings' voids drawn in the 3D view (View → Opening voids, decision 289): translucent, picked as their openings; off by default. */
   openingVoids: boolean;
@@ -154,7 +156,7 @@ export interface UiState extends Pane {
 
 const first = emptyPane('plan');
 export const useUi = create<UiState>(() => ({
-  screen: 'start', tab: null, tool: null, ...first, panes: [first], pane: 0, viewTabs: [], split: 'row', windowRole: 'main', planDrawing: true, refPlanes: true, openingVoids: false, storeyId: null, selection: null, selected: [], wallTypeId: null, doorTypeId: null, windowTypeId: null, stairTypeId: null, rampTypeId: null, memberTypeId: null, joistTypeId: null, ceilingTypeId: null, skirtingTypeId: null, roomFinishTypeId: null, insetAt: null, curtainTypeId: null, openingSize: { width: 0.9, height: 2.1, sill: 0, shape: 'rect', rise: null }, roofId: null, roofDialogTab: null, slabTypeId: null, roofStyle: null, balconyId: null, balconyStyle: null, dialog: null, materialFocus: null, returnTo: null, notice: null, noticeStays: false, theme: startTheme(), visualStyle: 'edges', fog: false, keyPlan: true,
+  screen: 'start', tab: null, tool: null, ...first, panes: [first], pane: 0, viewTabs: [], split: 'row', windowRole: 'main', planDrawing: true, refPlanes: true, cutters: true, openingVoids: false, storeyId: null, selection: null, selected: [], wallTypeId: null, doorTypeId: null, windowTypeId: null, stairTypeId: null, rampTypeId: null, memberTypeId: null, joistTypeId: null, ceilingTypeId: null, skirtingTypeId: null, roomFinishTypeId: null, insetAt: null, curtainTypeId: null, openingSize: { width: 0.9, height: 2.1, sill: 0, shape: 'rect', rise: null }, roofId: null, roofDialogTab: null, slabTypeId: null, roofStyle: null, balconyId: null, balconyStyle: null, dialog: null, materialFocus: null, returnTo: null, notice: null, noticeStays: false, theme: startTheme(), visualStyle: 'edges', fog: false, keyPlan: true,
 }));
 
 /**

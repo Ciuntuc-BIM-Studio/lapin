@@ -66,7 +66,7 @@ public static class Cutters
                 lines.Add([new Vec3(edges[i], edges[i + 1], edges[i + 2]), new Vec3(edges[i + 3], edges[i + 4], edges[i + 5])]);
         }
         var snaps = g.Snaps;
-        return g with { Parts = own, Plan = whole ? null : g.Plan, Snaps = whole ? null : snaps, Instance = null, Lines = [.. g.Lines ?? [], .. lines], LineColor = Color };
+        return g with { Parts = own, Plan = whole ? null : g.Plan, Snaps = whole ? null : snaps, Instance = null, Lines = [.. g.Lines ?? [], .. lines], LineColor = Color, GhostLines = true };
     }
 
     static bool IsCutterPart(GeometryPart p) => p.Key?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;

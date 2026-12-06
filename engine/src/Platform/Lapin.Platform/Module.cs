@@ -789,6 +789,12 @@ public sealed record ElementGeometry(IReadOnlyList<GeometryPart> Parts, IReadOnl
     public bool FineShape { get; init; }
 
     /// <summary>
+    /// Its <see cref="Lines"/> are a ghost (a cutter body's edges, decision 1233): drawn through the faces that would hide them, in
+    /// every display quality, and hidden with View → Cutters, which deletes nothing.
+    /// </summary>
+    public bool GhostLines { get; init; }
+
+    /// <summary>
     /// Its producer builds another body for a view whose vegetation style is the maquette (<see cref="GeometryOptions.Maquette"/>,
     /// decision 818): a planting's neutral faceted trees, which only such a view draws; everything else, the quantities, the IFC
     /// export and every coloured view, keep this one.

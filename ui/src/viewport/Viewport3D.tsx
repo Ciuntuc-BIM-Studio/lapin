@@ -85,6 +85,7 @@ import { coreBounds, type Bounds } from './zoom';
 import { usePrefs } from '../app/prefs';
 import { ucsOf, useLocation } from '../app/location';
 import { planePoint, refPlanesGroup, refPlanesKey, refPlanesOf } from './refPlanes';
+import { GHOST_RENDER_ORDER, ghostLineMaterial } from './ghostLines';
 import { REBAR_GROUP, useRebar3d } from './rebar3d';
 import { useVoids3d, VOIDS_GROUP } from './voids3d';
 import { boxPlanes, modelBounds, planesKey, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
@@ -142,6 +143,7 @@ function lineworkMaterial(color: string): THREE.LineBasicMaterial {
   if (!m) { m = new THREE.LineBasicMaterial({ color: new THREE.Color(color) }); m.userData.shared = true; LINEWORK.set(color, m); }
   return m;
 }
+
 
 
 function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: number; y: number; angle: number } | null = null): THREE.GridHelper {
@@ -324,9 +326,10 @@ function meshOf(item: RenderItem): THREE.Group {
     g.setAttribute('position', new THREE.BufferAttribute(item.lines, 3));
     // A bare wall opening's outline (decision 312): drawn only while selected, its face (unseen) taking the click in the hole.
     const opening = item.type === 'IfcOpeningElement';
-    const lines = new THREE.LineSegments(g, opening ? UNSEEN_LINE : lineworkMaterial(item.color));
+    const lines = new THREE.LineSegments(g, opening ? UNSEEN_LINE : item.ghostLines ? ghostLineMaterial(item.color) : lineworkMaterial(item.color));
     lines.userData.nodeId = item.nodeId;
     lines.userData.linework = opening ? '' : item.color;
+    if (item.ghostLines) { lines.userData.ghost = true; lines.renderOrder = GHOST_RENDER_ORDER; }
     group.add(lines);
     if (opening && item.lines.length >= 18) {
       const q = item.lines;
@@ -421,7 +424,11 @@ function highlight(group: THREE.Object3D, on: boolean, hex: string = selectionCo
     // Lit: drawn as itself, not merged (merged3d.ts).
     c.userData.lit = on;
     // Linework has no faces to glow: its lines take the selection's colour.
-    if (typeof c.userData.linework === 'string') { (c as THREE.LineSegments).material = on ? lineworkMaterial(hex) : c.userData.linework ? lineworkMaterial(c.userData.linework) : UNSEEN_LINE; return; }
+    if (typeof c.userData.linework === 'string') {
+      const own = c.userData.ghost ? ghostLineMaterial : lineworkMaterial;
+      (c as THREE.LineSegments).material = on ? own(hex) : c.userData.linework ? own(c.userData.linework) : UNSEEN_LINE;
+      return;
+    }
     const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
     // Off, a glowing material gets its own glow back (or a light fixture's body the glow of its lamp: lampGlow).
     const own = (m?.userData.emissive ?? m?.userData.lampGlow) as { hex: number; intensity: number } | undefined;
@@ -2640,6 +2647,7 @@ export function Viewport3D() {
   const flying = useWalk((st) => st.fly);
   const looks = useLooks((st) => st.looks);
   const visualStyle = useUi((st) => st.visualStyle);
+  const cuttersShown = useUi((st) => st.cutters);
   const drafts3d = useDisplay((st) => st.drafts3d);
   const fog = useUi((st) => st.fog);
   // The layers this 3D view shows (its style's or its own): the parts the others are drawn without, picked through, walked through.
@@ -2767,6 +2775,7 @@ export function Viewport3D() {
       object.traverse((c) => {
         if (c.userData.pickOnly) c.visible = true;
         else if ((c as THREE.Mesh).isMesh) c.visible = visualStyle !== 'wireframe';
+        else if (c.userData.ghost) c.visible = cuttersShown;
         else if (typeof c.userData.linework === 'string') c.visible = true;
         else if ((c as THREE.LineSegments).isLineSegments) c.visible = visualStyle !== 'shaded';
       });
@@ -2796,7 +2805,7 @@ export function Viewport3D() {
     traceDirty.current();
     invalidate.current();
     lastStyle.current = { deps, shown, selected, seen };
-  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion]);
+  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, cuttersShown]);
   // The rooms' reflection probes again when the model or its looks change, not the selection (docs/plan-render.md, S3).
   useEffect(() => { probesDirty.current(); }, [render, meshes, layers, expansion, looks, visualStyle, capsShown, drafts3d, fineBodies.on, fineBodies.version]);
 

@@ -11,7 +11,7 @@ A **cutter** is a body that takes material away. It cuts the other parts of **it
 - A part can have **cutter bodies**: shelf pin holes, a groove for a back panel, a notch, a hole for a hinge cup.
 - A whole Studio solid or placed part can be made a cutter, from its Properties.
 - The cut is worked out again whenever something changes. Move the cabinet, change its height or its panels' thickness, or delete the cutter, and the panels follow. The panels keep their identity (their GlobalIds).
-- A cutter is drawn as a **ghost**: its orange edges, with no faces. It is not counted in quantities, clashes or the model's weight, and it is not exported as an element.
+- A cutter is drawn as a **ghost**: its orange edges, with no faces, seen through the panels it cuts in every display quality. **View → Cutters** hides the ghosts in 3D and shows them again; hidden, they still cut, and nothing is deleted. It is not counted in quantities, clashes or the model's weight, and it is not exported as an element.
 
 ## Lapin's cabinet parts
 
@@ -90,4 +90,4 @@ Each part a cutter cuts is written whole. Each cut becomes an **IfcOpeningElemen
 - Only Studio solids and placed parts are cut: walls, slabs and Interior's casework are not.
 - Groups do not nest, so an insert joins the carcass's group instead of keeping a group of its own.
 - Moving the carcass alone, inside its group, leaves the shelves where they were. Move the whole group.
-- The ghost of a part that has a body of its own (the shelf's holes) cannot be hidden on its own yet.
+- The ghost of a part that has a body of its own (the shelf's holes) cannot be hidden on its own yet: View → Cutters hides every cutter's ghost at once.
