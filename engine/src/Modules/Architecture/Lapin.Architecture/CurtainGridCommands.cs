@@ -47,8 +47,10 @@ public static class CurtainGridCommands
             var (first, last) = CurtainGridEdits.Edges(dir);
             var list = e.Of(dir).ToList();
             var added = list.FindIndex(x => x.Op == "add" && x.Id == label);
-            var rule = added >= 0 ? default : RuleIndex(ctx.Model, w, l, dir, label);
-            var kept = added >= 0 ? list[added] : list.FirstOrDefault(x => x.Op == "move" && LabelOf(x, first, rule.N) == rule.Index);
+            // A further division's line, or a division's end (decision 1253): named by its label.
+            var divided = added < 0 && IsDivisionLine(label);
+            var rule = added >= 0 || divided ? default : RuleIndex(ctx.Model, w, l, dir, label);
+            var kept = added >= 0 ? list[added] : divided ? list.FirstOrDefault(x => x.Op == "move" && x.Line == label) : list.FirstOrDefault(x => x.Op == "move" && x.Line == null && LabelOf(x, first, rule.N) == rule.Index);
             var anchor = AnchorOf(a, dir) ?? kept?.Anchor;
             // `at` from the first edge; or `offset` from the anchor (the Grid board's field).
             var at = Json.Number(a["at"]) is { } x && double.IsFinite(x) ? x
@@ -57,10 +59,15 @@ public static class CurtainGridCommands
             var from = at <= extent / 2 ? first : last;
             var measured = GridLineEdit.Measured(dir, anchor ?? from, at, extent);
             if (added >= 0) list[added] = list[added] with { From = from, At = measured, Anchor = anchor };
+            else if (divided)
+            {
+                list.RemoveAll(x => x.Op != "add" && x.Line == label);
+                list.Add(new GridLineEdit("move", from, measured, 0, null, anchor, label));
+            }
             else
             {
                 var (index, n) = rule;
-                list.RemoveAll(x => x.Op == "move" && LabelOf(x, first, n) == index);
+                list.RemoveAll(x => x.Op == "move" && x.Line == null && LabelOf(x, first, n) == index);
                 list.Add(new GridLineEdit("move", from, measured, from == first ? index : n + 1 - index, null, anchor));
             }
             var next = e.With(dir, list);
@@ -136,6 +143,16 @@ public static class CurtainGridCommands
                 list.RemoveAt(added);
                 gaps.RemoveAll(g => g.Split(':') is [_, var p1, var p2] && (dir == "u" ? p1 : p2) == label);
             }
+            else if (IsDivisionLine(label))
+            {
+                if (dir == "u" && CurtainWalls.ProfileOf(w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
+                var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
+                var (first, last) = CurtainGridEdits.Edges(dir);
+                var pos = dir == "u" ? l.U[Labels(l, dir).IndexOf(label)] : l.V[Labels(l, dir).IndexOf(label)];
+                list.RemoveAll(x => x.Op != "add" && x.Line == label);
+                list.Add(new GridLineEdit("remove", pos <= Extent(l, dir) / 2 ? first : last, 0, 0, null, null, label));
+                gaps.RemoveAll(g => g.Split(':') is [_, var p1, var p2] && (dir == "u" ? p1 : p2) == label);
+            }
             else
             {
                 if (dir == "u" && CurtainWalls.ProfileOf(w) != null) throw new CommandException("Under a drawn boundary a line along is removed once the boundary is flat again (stage 1).");
@@ -144,7 +161,7 @@ public static class CurtainGridCommands
                 var (first, last) = CurtainGridEdits.Edges(dir);
                 var pos = dir == "u" ? l.U[Labels(l, dir).IndexOf(label)] : l.V[Labels(l, dir).IndexOf(label)];
                 var from = pos <= Extent(l, dir) / 2 ? first : last;
-                list.RemoveAll(x => x.Op != "add" && LabelOf(x, first, n) == index);
+                list.RemoveAll(x => x.Op != "add" && x.Line == null && LabelOf(x, first, n) == index);
                 list.Add(new GridLineEdit("remove", from, 0, from == first ? index : n + 1 - index));
                 gaps.RemoveAll(g => g.Split(':') is [_, var p1, var p2] && (dir == "u" ? p1 : p2) == label);
             }
@@ -239,6 +256,39 @@ public static class CurtainGridCommands
             return null;
         });
 
+        // {id | ids, u?, v? (a direction's divisions as a type's spec holds them: the first's rule with its further `divisions`; null:
+        // that direction's own copy dropped, the type's again; left out: as it is)}: the wall's own divisions (forum topic 401, decision 1253, D3),
+        // changed on that wall alone once its whole grid is unlocked. A copy is the wall's: later changes to the type's divisions do not
+        // reach it (the plan's recommended answer to question 3); Reset grid gives the type's back.
+        r.Command("setCurtainDivisions", "Curtain grid divisions", (ctx, a) =>
+        {
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Which curtain wall?");
+            foreach (var id in ids)
+            {
+                var w = Spatial.Require(ctx.Model, id, CurtainWalls.Class);
+                var e = CurtainGridEdits.Of(w);
+                if (!e.Unlocked && (a["u"] is JsonObject || a["v"] is JsonObject)) throw new CommandException("A curtain wall takes divisions of its own once its whole grid is unlocked.");
+                var typeSpec = CurtainWalls.SpecOf(ctx.Model, ctx.Model.RelatingOf(w.Id, IfcClass.RelDefinesByType) ?? throw new CommandException("The curtain wall has no type."));
+                CurtainGrid? Own(string dir, CurtainGrid? was, CurtainGrid typeGrid)
+                {
+                    if (a[dir] is JsonObject g)
+                    {
+                        var grid = CurtainGrid.From(g, typeGrid);
+                        if (grid.Problem() is { } problem) throw new CommandException(problem);
+                        return grid;
+                    }
+                    // Named as null: the type's again; not named: as it was.
+                    return a.ContainsKey(dir) ? null : was;
+                }
+                var next = e with { OwnU = Own("u", e.OwnU, typeSpec.U), OwnV = Own("v", e.OwnV, typeSpec.V) };
+                var (spec, c, after) = CurtainWalls.LayoutWith(ctx.Model, w, next);
+                if (CurtainWalls.Fit(spec, after, c.Length) is { } bad) throw new CommandException(bad);
+                ctx.Replace(next.On(w));
+            }
+            return null;
+        });
+
         // {ids, dir?, line?}: the grid given back to its type's rules: one line's edits (dir and line), else every edit of the wall.
         // The lock is left as it is.
         r.Command("resetCurtainGrid", "Reset curtain grid", (ctx, a) =>
@@ -249,15 +299,17 @@ public static class CurtainGridCommands
             {
                 var w = Spatial.Require(ctx.Model, id, CurtainWalls.Class);
                 var e = CurtainGridEdits.Of(w);
-                if ((string?)a["line"] is not { } label) { ctx.Replace((e with { U = [], V = [], Gaps = [], Open = [], Corners = [] }).On(w)); continue; }
+                // The whole grid back: its edits, and its own divisions (decision 1253) for its type's.
+                if ((string?)a["line"] is not { } label) { ctx.Replace((e with { U = [], V = [], Gaps = [], Open = [], Corners = [], OwnU = null, OwnV = null }).On(w)); continue; }
                 var dir = Dir(a);
                 var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
                 var list = e.Of(dir).ToList();
                 if (list.Any(x => x.Op == "add" && x.Id == label)) list.RemoveAll(x => x.Op == "add" && x.Id == label);
+                else if (list.Any(x => x.Op != "add" && x.Line == label)) list.RemoveAll(x => x.Op != "add" && x.Line == label);
                 else if (int.TryParse(label, out _) && Labels(l, dir).Contains(label))
                 {
                     var (index, n) = RuleIndex(ctx.Model, w, l, dir, label);
-                    list.RemoveAll(x => x.Op != "add" && LabelOf(x, CurtainGridEdits.Edges(dir).First, n) == index);
+                    list.RemoveAll(x => x.Op != "add" && x.Line == null && LabelOf(x, CurtainGridEdits.Edges(dir).First, n) == index);
                 }
                 else throw new CommandException($"The curtain wall has no line {dir}:{label}.");
                 ctx.Replace(e.With(dir, list).On(w));
@@ -276,6 +328,8 @@ public static class CurtainGridCommands
                 new(at.Select((x, i) =>
                 {
                     var o = new JsonObject { ["at"] = Math.Round(x, 6), ["label"] = label(i), ["kind"] = kind(i) };
+                    // The further division it belongs to (decision 1253), its id: the board names it on the line.
+                    if (CurtainGrid.DivisionOf(label(i)) is { } division) o["division"] = division;
                     // What it is kept from (decision 1252): the anchor chosen, or the edge nearer; the board's From and offset.
                     if (i > 0 && i < at.Count - 1) { var (anchor, offset, chosen) = AnchorAt(e, dir, x, at[^1]); o["anchor"] = anchor; o["offset"] = Math.Round(offset, 6); if (chosen) o["anchored"] = true; }
                     return (JsonNode)o;
@@ -287,9 +341,14 @@ public static class CurtainGridCommands
             var outline = profile == null ? null : Poly(new[] { (0.0, 0.0), (c.Length, 0.0) }.Concat(Enumerable.Reverse(profile)));
             var tops = l.Pieces.Where(p => p.Role == "panel" && p.Key.EndsWith(":top", StringComparison.Ordinal) && p.Outline is { Count: >= 3 })
                 .Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["i0"] = p.I0, ["i1"] = p.I1 - 1, ["outline"] = Poly(p.Outline!.Select(q => (q.X, q.Y))) }).ToArray();
+            var spec = CurtainWalls.SpecOf(q.Model, w);
             return new JsonObject
             {
                 ["length"] = c.Length, ["height"] = l.V[^1],
+                // The divisions laid (decision 1253): the wall's own copy, else its type's; which of them are the wall's own.
+                ["divisions"] = new JsonObject { ["u"] = spec.U.ToJson(), ["v"] = spec.V.ToJson() },
+                ["own"] = new JsonObject { ["u"] = e.OwnU != null, ["v"] = e.OwnV != null },
+                ["memberWidths"] = new JsonObject { ["u"] = spec.Mullion.Width, ["v"] = spec.Transom.Width },
                 ["profiled"] = profile != null,
                 ["outline"] = outline,
                 ["tops"] = new JsonArray(tops),
@@ -362,6 +421,9 @@ public static class CurtainGridCommands
         return (from, GridLineEdit.Measured(dir, from, at, extent), false);
     }
 
+    /// <summary>Whether a label names a further division's line or a division's end (decision 1253: <c>b.2</c>, <c>b.s</c>, <c>s</c>, <c>e</c>), not the first division's (a number) or an added line's.</summary>
+    static bool IsDivisionLine(string label) => label is "s" or "e" || CurtainGrid.DivisionOf(label) != null;
+
     static CommandException Locked() => new("The curtain wall's grid is locked: unlock the wall, or that line, member or cell, first.");
 
     static string Dir(JsonObject a) => (string?)a["dir"] is "u" or "v" ? (string)a["dir"]! : throw new CommandException("Which way: u (a line along the wall, a mullion) or v (a line up it, a transom)?");
@@ -384,6 +446,7 @@ public static class CurtainGridCommands
         var k = labels.IndexOf(label);
         if (k < 0) throw new CommandException($"The curtain wall has no line {dir}:{label}.");
         if (k == 0 || k == labels.Count - 1) throw new CommandException("An edge of the curtain wall is moved with the wall itself (its ends, its height, its boundary).");
+        if ((dir == "u" ? l.UKind(k) : l.VKind(k)) == "bend") throw new CommandException("That line is where the boundary bends: it follows the boundary.");
         return (w, CurtainGridEdits.Of(w), dir, label);
     }
 
@@ -394,15 +457,16 @@ public static class CurtainGridCommands
     static (int Index, int N) RuleIndex(IModelView m, Entity w, CurtainLayout l, string dir, string label)
     {
         var spec = CurtainWalls.SpecOf(m, w);
-        var rule = (dir == "u" ? spec.U : spec.V).Lines(Extent(l, dir));
+        var grid = dir == "u" ? spec.U : spec.V;
+        var rule = grid.Lines(Extent(l, dir));
         if (dir == "u" && CurtainWalls.ProfileOf(w) != null)
         {
             var e = CurtainGridEdits.Of(w);
-            var axis = GridAxis.Resolve("u", rule, Extent(l, dir), e.U, spec.Mullion.Width * 1.01, adds: false);
+            var axis = GridAxis.Resolve("u", grid, Extent(l, dir), e.U, spec.Mullion.Width * 1.01, adds: false);
             var at = l.U[Labels(l, dir).IndexOf(label)];
             var k = Enumerable.Range(0, axis.At.Count).FirstOrDefault(i => Math.Abs(axis.At[i] - at) < 1e-9, -1);
             if (k <= 0 || k == axis.At.Count - 1) throw new CommandException("That line is where the boundary bends: it follows the boundary.");
-            return (int.Parse(axis.Labels[k]), rule.Count);
+            return int.TryParse(axis.Labels[k], out var at0) ? (at0, rule.Count) : throw new CommandException($"The curtain wall has no line {dir}:{label}.");
         }
         if (!int.TryParse(label, out var index)) throw new CommandException($"The curtain wall has no line {dir}:{label}.");
         return (index, rule.Count);

@@ -15,8 +15,10 @@ namespace Lapin.Architecture;
 /// start, the middle or the end (along; up: the base, the middle or the top), <see cref="At"/> then the offset from it (from the
 /// middle, signed: plus towards the end or the top). It is kept when the line is dragged again. Null: from <see cref="From"/>, the
 /// edge it was nearer, as before.
+/// <see cref="Line"/> (decision 1253): a line of a further grid division (or a division's end) moved or removed is named by its label
+/// (<c>b.2</c>, <c>b.s</c>, <c>s</c>), which no other division's change renames; null: a line of the first division, by its index.
 /// </summary>
-public sealed record GridLineEdit(string Op, string From, double At = 0, int Index = 0, string? Id = null, string? Anchor = null)
+public sealed record GridLineEdit(string Op, string From, double At = 0, int Index = 0, string? Id = null, string? Anchor = null, string? Line = null)
 {
     /// <summary>The references a position may be measured from in a direction: its two edges and its middle.</summary>
     public static bool IsAnchor(string dir, string? anchor) => anchor == "middle" || anchor == CurtainGridEdits.Edges(dir).First || anchor == CurtainGridEdits.Edges(dir).Last;
@@ -41,7 +43,7 @@ public sealed record GridLineEdit(string Op, string From, double At = 0, int Ind
         var o = new JsonObject { ["op"] = Op, ["from"] = From };
         if (Anchor != null && Op != "remove") o["anchor"] = Anchor;
         if (Op != "remove") o["at"] = Math.Round(At, 6);
-        if (Op == "add") o["id"] = Id; else o["index"] = Index;
+        if (Op == "add") o["id"] = Id; else if (Line != null) o["line"] = Line; else o["index"] = Index;
         return o;
     }
 
@@ -53,6 +55,7 @@ public sealed record GridLineEdit(string Op, string From, double At = 0, int Ind
         if (!double.IsFinite(at)) return null;
         var anchor = (string?)o["anchor"] is "start" or "end" or "base" or "top" or "middle" ? (string)o["anchor"]! : null;
         if (op == "add") return (string?)o["id"] is { Length: > 0 } id ? new GridLineEdit(op, from, at, 0, id, anchor) : null;
+        if ((string?)o["line"] is { Length: > 0 } line) return new GridLineEdit(op, from, at, 0, null, anchor, line);
         return Json.Number(o["index"]) is { } i && i >= 1 ? new GridLineEdit(op, from, at, (int)i, null, anchor) : null;
     }
 }
@@ -84,13 +87,26 @@ public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unloc
     /// <summary>The corners whose bottom or top member runs over the end mullion to its grid line (decision 1227).</summary>
     public IReadOnlyList<string> Corners { get; init; } = [];
 
+    /// <summary>
+    /// The wall's own copy of its type's divisions (decision 1253, stage D3), along and up; null: its type's. Taken once its grid is
+    /// unlocked and changed on that wall alone; not kept in step with later changes to the type (the recommended answer to the plan's
+    /// question 3); <c>Reset grid</c> gives the type's back.
+    /// </summary>
+    public CurtainGrid? OwnU { get; init; }
+
+    /// <summary>The wall's own divisions up (decision 1253); null: its type's.</summary>
+    public CurtainGrid? OwnV { get; init; }
+
+    /// <summary>The spec with the wall's own divisions in place of its type's (none: the spec as it is).</summary>
+    public CurtainSpec Applied(CurtainSpec spec) => OwnU == null && OwnV == null ? spec : spec with { U = OwnU ?? spec.U, V = OwnV ?? spec.V };
+
     /// <summary>The attribute a curtain wall keeps its own grid in.</summary>
     public const string Key = "curtainGrid";
 
     public static readonly CurtainGridEdits None = new(false, [], [], [], [], 1);
 
     /// <summary>Whether it changes the grid at all (a lock alone does not).</summary>
-    public bool Edits => U.Count > 0 || V.Count > 0 || Gaps.Count > 0 || Open.Count > 0 || Corners.Count > 0;
+    public bool Edits => U.Count > 0 || V.Count > 0 || Gaps.Count > 0 || Open.Count > 0 || Corners.Count > 0 || OwnU != null || OwnV != null;
 
     public static CurtainGridEdits Of(Entity w) => From(w.Attrs[Key]);
 
@@ -105,6 +121,8 @@ public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unloc
         {
             Open = Strings(o["open"]),
             Corners = Strings(o["corners"]).Where(c => CornerNames.Contains(c)).ToList(),
+            OwnU = o["divisions"]?["u"] is JsonObject du ? CurtainGrid.From(du, CurtainSpec.Default.U) : null,
+            OwnV = o["divisions"]?["v"] is JsonObject dv ? CurtainGrid.From(dv, CurtainSpec.Default.V) : null,
         };
     }
 
@@ -120,6 +138,13 @@ public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unloc
         if (Open.Count > 0) o["open"] = new JsonArray(Open.Select(k => (JsonNode)k).ToArray());
         if (Corners.Count > 0) o["corners"] = new JsonArray(Corners.Select(k => (JsonNode)k).ToArray());
         if (Next > 1) o["next"] = Next;
+        if (OwnU != null || OwnV != null)
+        {
+            var d = new JsonObject();
+            if (OwnU != null) d["u"] = OwnU.ToJson();
+            if (OwnV != null) d["v"] = OwnV.ToJson();
+            o["divisions"] = d;
+        }
         return o;
     }
 
@@ -152,19 +177,31 @@ public sealed record GridAxis(IReadOnlyList<double> At, IReadOnlyList<string> La
     /// named that the rule no longer lays: each of those waits (<see cref="Waiting"/>). <paramref name="adds"/> false: added and
     /// removed lines wait (a wall under a boundary, stage 1).
     /// </summary>
-    public static GridAxis Resolve(string dir, IReadOnlyList<double> generated, double extent, IReadOnlyList<GridLineEdit> edits, double minGap, bool adds = true)
+    public static GridAxis Resolve(string dir, IReadOnlyList<double> generated, double extent, IReadOnlyList<GridLineEdit> edits, double minGap, bool adds = true) =>
+        Resolve(dir, generated, [], extent, edits, minGap, adds);
+
+    /// <summary>As <see cref="Resolve(string, IReadOnlyList{double}, double, IReadOnlyList{GridLineEdit}, double, bool)"/>, with a grid's divisions (decision 1253).</summary>
+    public static GridAxis Resolve(string dir, CurtainGrid grid, double extent, IReadOnlyList<GridLineEdit> edits, double minGap, bool adds = true) =>
+        Resolve(dir, grid.Lines(extent), grid.DivisionLines(extent), extent, edits, minGap, adds);
+
+    /// <summary>
+    /// The first division's lines (<paramref name="generated"/>) with the edits naming them by index, then the further divisions'
+    /// lines (<paramref name="more"/>, decision 1253) in their order, each with the edits naming it by label: a line within a member's
+    /// width of one laid before it waits and is said (a division's end there is left out: the line there marks it), then the added lines.
+    /// </summary>
+    public static GridAxis Resolve(string dir, IReadOnlyList<double> generated, IReadOnlyList<DivisionLine> more, double extent, IReadOnlyList<GridLineEdit> edits, double minGap, bool adds = true)
     {
         var (first, _) = CurtainGridEdits.Edges(dir);
         var n = generated.Count;
         var waiting = new List<string>();
-        string Name(GridLineEdit e) => e.Op == "add" ? $"the added line {e.Id}" : $"line {e.Index} from the {e.From}";
+        string Name(GridLineEdit e) => e.Op == "add" ? $"the added line {e.Id}" : e.Line != null ? $"line {e.Line}" : $"line {e.Index} from the {e.From}";
         int LabelOf(GridLineEdit e) => e.From == first ? e.Index : n + 1 - e.Index;
         double PosOf(GridLineEdit e) => e.PositionIn(dir, extent);
         var removed = new HashSet<int>();
         var moved = new Dictionary<int, double>();
         foreach (var e in edits)
         {
-            if (e.Op == "add") continue;
+            if (e.Op == "add" || e.Line != null) continue;
             var label = LabelOf(e);
             if (!adds && e.Op == "remove") { waiting.Add($"{dir}: {Name(e)} is removed once the curtain wall has no drawn boundary."); continue; }
             if (label < 1 || label > n) { waiting.Add($"{dir}: {Name(e)} is not in the grid now."); continue; }
@@ -181,6 +218,31 @@ public sealed record GridAxis(IReadOnlyList<double> At, IReadOnlyList<string> La
             waiting.Add($"{dir}: line {label} moved to {Numbers.Mm(at)} mm comes too close to another line or an edge; it stays where its rule puts it.");
             if (Clear(generated[label - 1])) lines.Add((generated[label - 1], $"{label}", "rule"));
         }
+        // The divisions' lines (decision 1253), each named by its label: an earlier division's line wins over a later one's.
+        var byLabel = edits.Where(e => e.Line != null && e.Op != "add").GroupBy(e => e.Line!).ToDictionary(g => g.Key, g => g.Last());
+        foreach (var d in more)
+        {
+            byLabel.TryGetValue(d.Label, out var e);
+            if (e?.Op == "remove")
+            {
+                if (adds) continue;
+                waiting.Add($"{dir}: {Name(e)} is removed once the curtain wall has no drawn boundary.");
+            }
+            if (e?.Op == "move")
+            {
+                var at = PosOf(e);
+                if (Clear(at)) { lines.Add((at, d.Label, "moved")); continue; }
+                waiting.Add($"{dir}: line {d.Label} moved to {Numbers.Mm(at)} mm comes too close to another line or an edge; it stays where its division puts it.");
+            }
+            if (Clear(d.At)) { lines.Add((d.At, d.Label, "rule")); continue; }
+            // A division's end where a line stands already is that line; a line at its own division's end (or the wall's edge) is that end.
+            var prefix = d.Label[..(d.Label.IndexOf('.') + 1)];
+            var near = lines.Where(l => Math.Abs(l.At - d.At) < minGap - 1e-9).ToList();
+            if (d.Boundary || near.All(l => l.Kind == "edge" || l.Label == prefix + "s" || l.Label == prefix + "e")) continue;
+            waiting.Add($"{dir}: line {d.Label} of the division {d.Division} at {Numbers.Mm(d.At)} mm comes within a member's width of a line laid before it; it waits.");
+        }
+        foreach (var label in byLabel.Keys.Where(k => more.All(d => d.Label != k)))
+            waiting.Add($"{dir}: {Name(byLabel[label])} is not in the grid now.");
         foreach (var e in edits.Where(x => x.Op == "add"))
         {
             if (!adds) { waiting.Add($"{dir}: {Name(e)} stands once the curtain wall has no drawn boundary."); continue; }

@@ -18736,6 +18736,35 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 401 (decisions 1320-1323): a shop front's type with named divisions in Curtain walls…: its 1.5 m bays, a second
+    // division of 0.6 m mullions over the door bay kept 2.4 m from the end, and transoms every 0.5 m over the lowest metre, deeper.
+    id: 'curtain-divisions',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const defaults = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).useSession.getState().info.catalogs['architecture.curtainWallDefault']);
+      const spec = {
+        ...defaults,
+        u: { mode: 'max', spacing: 1.5, name: 'Bays', divisions: [{ name: 'Door bay', mode: 'spacing', spacing: 0.6, justify: 'start', start: { from: 'end', at: 2.4 } }] },
+        v: { mode: 'offsets', offsets: [2.6], name: 'Head', divisions: [{ name: 'Base', mode: 'count', count: 2, end: { from: 'start', at: 1 }, member: { width: 0.05, depth: 0.22 } }] },
+      };
+      const typeId = (await t.cmd('architecture.createCurtainWallType', { name: 'Shop front', spec })).id;
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 7, y2: -4, height: 3.2, typeId })).id;
+      const grid = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.curtainGrid', { id }), cw);
+      t.expect(grid.u.some((l) => l.label === 'b.1' && l.division === 'b'), 'the second division lays its lines, named by its letter');
+      t.expect(grid.v.some((l) => l.label === 'b.1'), 'the lower transoms are laid');
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw], curtainTypeId: typeId });
+      await t.ui({ dialog: 'curtainWalls' });
+      await t.page.waitForSelector('[data-testid=divisions-u]', { timeout: 10000 });
+      t.expect(await t.page.locator('[data-testid=divisions-u] tbody tr').count() === 2, 'the type dialog lists the two divisions along');
+      await t.wait(800);
+      await t.shot('curtain-divisions', { of: '.dialog', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // A storefront (decision 1227): the transom over the door only, the outer bays' panes meeting with no member (segments left out,
     // their cells kept apart), the top member joined over the end mullion; a double door of framed leaves and no frame in the
     // middle bay. The grid board with the segments and the corner, then the configurator's No frame.

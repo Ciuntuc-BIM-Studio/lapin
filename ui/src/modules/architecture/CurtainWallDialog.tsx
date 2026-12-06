@@ -13,9 +13,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass, relatedOf } from '../../engine/model';
-import { useStandards } from '../../engine/unitsStore';
-import { Cell, LengthField, NumberField } from '../../shell/cells';
-import { formatLengths, parseLengths } from '../core/format';
+import { LengthField } from '../../shell/cells';
 import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { deleteType } from '../core/deleteType';
@@ -25,8 +23,8 @@ import { placeJson, type Place } from './memberPlace';
 import { PlaceFields } from './PlaceFields';
 import { TypeMarkField } from '../core/MarkField';
 import { typeToEdit } from '../../shell/typeToEdit';
+import { DivisionsTable, type Grid } from './CurtainDivisions';
 
-interface Grid { mode: 'count' | 'spacing' | 'max' | 'offsets'; count?: number; spacing?: number; justify?: 'start' | 'center' | 'end'; offsets?: number[] }
 /** A member's size; `profile`: the library profile whose real outline its body takes (decision 417), with that size. */
 interface Section { width: number; depth: number; profile?: ({ name?: string; width: number; depth: number } & Record<string, unknown>) | null; place?: Place | null }
 export interface CurtainSpec {
@@ -38,9 +36,7 @@ export interface CurtainSpec {
   /** The bottom and top members' own section (decision 1094), `outside` how far they stand out past the base and the top; none: the edge members' as before. */
   edgeRails?: (Section & { outside?: number }) | null;
 }
-interface Preview { problem: string | null; u?: number[]; v?: number[]; pieces?: { role: string; x0: number; x1: number; z0: number; z1: number }[] }
-
-const MODES: [Grid['mode'], string][] = [['max', 'Bays no wider than'], ['count', 'Equal bays'], ['spacing', 'Fixed spacing'], ['offsets', 'At offsets']];
+interface Preview { problem: string | null; u?: number[]; v?: number[]; pieces?: { role: string; x0: number; x1: number; z0: number; z1: number }[]; waiting?: string[] }
 
 /** A labelled length, more than nothing (the shared field: the project's unit, one commit on blur or Enter). */
 function Mm({ label, value, onChange }: { label: string; value: number; onChange: (m: number) => void }) {
@@ -48,39 +44,6 @@ function Mm({ label, value, onChange }: { label: string; value: number; onChange
     <label className="field-line"><span className="eyebrow">{label}</span>
       <LengthField metres={value} min={0.001} onCommit={(m) => { if (m != null) onChange(m); }} />
     </label>
-  );
-}
-
-/** One direction of the grid: how it divides, and by how much. */
-function GridFields({ label, grid, onChange }: { label: string; grid: Grid; onChange: (g: Grid) => void }) {
-  const units = useStandards((s) => s.units);
-  return (
-    <>
-      <label className="field-line"><span className="eyebrow">{label}</span>
-        <select value={grid.mode} onChange={(e) => onChange({ ...grid, mode: e.target.value as Grid['mode'], count: grid.count ?? 3, spacing: grid.spacing ?? 1.5, justify: grid.justify ?? 'center' })}>
-          {MODES.map(([m, l]) => <option key={m} value={m}>{l}</option>)}
-        </select>
-      </label>
-      {grid.mode === 'count' && (
-        <label className="field-line"><span className="eyebrow">Bays</span>
-          <NumberField value={grid.count ?? 1} integer min={1} max={200} onCommit={(n) => { if (n != null) onChange({ ...grid, count: n }); }} />
-        </label>
-      )}
-      {(grid.mode === 'spacing' || grid.mode === 'max') && <Mm label="Spacing" value={grid.spacing ?? 1.5} onChange={(v) => onChange({ ...grid, spacing: v })} />}
-      {grid.mode === 'spacing' && (
-        <label className="field-line"><span className="eyebrow">The rest</span>
-          <select value={grid.justify ?? 'center'} onChange={(e) => onChange({ ...grid, justify: e.target.value as Grid['justify'] })}>
-            <option value="center">split at both ends</option><option value="start">at the start</option><option value="end">at the end</option>
-          </select>
-        </label>
-      )}
-      {grid.mode === 'offsets' && (
-        <label className="field-line"><span className="eyebrow">Offsets</span>
-          <Cell value={formatLengths(grid.offsets ?? [], units)} title="Distances from the start (or the base), separated by spaces or semicolons"
-            onCommit={(t) => { const v = parseLengths(t, units); if (!v) return false; onChange({ ...grid, offsets: v.filter((x) => x > 0) }); }} />
-        </label>
-      )}
-    </>
   );
 }
 
@@ -163,12 +126,18 @@ export function CurtainWallDialog() {
             <li><button type="button" className="tree-item" onClick={fresh}><Plus size={12} /> New curtain wall type</button></li>
           </ul>
           <div className="joinery-edit">
+            {/* Named divisions (forum topic 401, decision 1253): each direction's rules, each over the stretch it begins and ends at; the
+                whole width of the dialog, over the form and the preview. */}
+            <div className="joinery-divisions" style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="eyebrow">Along (mullions)</span>
+              <DivisionsTable dir="u" grid={spec.u} memberWidth={spec.mullion.width} onChange={(u) => set({ u })} />
+              <span className="eyebrow">Up (transoms)</span>
+              <DivisionsTable dir="v" grid={spec.v} memberWidth={spec.transom.width} onChange={(v) => set({ v })} />
+            </div>
             <div className="joinery-form">
               <label className="field-line"><span className="eyebrow">Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
               {/* The type's mark (forum topic 177), as a door's or window's type has it. */}
               <TypeMarkField typeId={editing} />
-              <GridFields label="Along (mullions)" grid={spec.u} onChange={(u) => set({ u })} />
-              <GridFields label="Up (transoms)" grid={spec.v} onChange={(v) => set({ v })} />
               <Mm label="Mullion width" value={spec.mullion.width} onChange={(v) => set({ mullion: { width: v, depth: spec.mullion.depth, place: spec.mullion.place } })} />
               <Mm label="Mullion depth" value={spec.mullion.depth} onChange={(v) => set({ mullion: { width: spec.mullion.width, depth: v, place: spec.mullion.place } })} />
               <Mm label="Transom width" value={spec.transom.width} onChange={(v) => set({ transom: { width: v, depth: spec.transom.depth, place: spec.transom.place } })} />
@@ -223,6 +192,7 @@ export function CurtainWallDialog() {
               </div>
               <p className="muted small">{(preview?.u?.length ?? 1) - 1} bays along × {(preview?.v?.length ?? 1) - 1} up · IFC: IfcCurtainWall over IfcMember and IfcPlate</p>
               {preview?.problem && <p className="error-text">{preview.problem}</p>}
+              {(preview?.waiting ?? []).map((w, i) => <p key={i} className="warn small" data-no-i18n>{w}</p>)}
             </div>
             <div className="row joinery-actions">
               <span className="grow" />

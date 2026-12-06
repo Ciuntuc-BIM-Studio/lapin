@@ -20,14 +20,17 @@ import { execute, query, useSession } from '../../engine/session';
 import { LengthField } from '../../shell/cells';
 import { lengthText } from '../../engine/unitsStore';
 import { PendingDialog } from '../core/PendingDialog';
+import { DivisionsTable, divisionsOf, ruleText, type Grid } from './CurtainDivisions';
 
-interface Line { at: number; label: string; kind: 'edge' | 'rule' | 'moved' | 'added' | 'bend'; anchor?: string; offset?: number; anchored?: boolean }
+interface Line { at: number; label: string; kind: 'edge' | 'rule' | 'moved' | 'added' | 'bend'; anchor?: string; offset?: number; anchored?: boolean; division?: string }
 interface Cell { key: string; i0: number; i1: number; j0: number; j1: number; merged: boolean; x0: number; x1: number; z0: number; z1: number }
 export interface GridData { length: number; height: number; profiled: boolean; unlocked: boolean; unlock: string[]; u: Line[]; v: Line[]; cells: Cell[]; edits: boolean; waiting: string[];
   /** Decision 1227: the member segments left out with their cells kept apart (mullion:line:row, transom:bay:level), and the corners joined over the end mullion. */
   open?: string[]; corners?: string[];
   /** Forum topic 401: under a drawn boundary, the wall's outline (u, z) and the panels above the last transom with theirs. */
-  outline?: [number, number][] | null; tops?: { key: string; i0: number; i1: number; outline: [number, number][] }[] }
+  outline?: [number, number][] | null; tops?: { key: string; i0: number; i1: number; outline: [number, number][] }[];
+  /** Decision 1253: the divisions laid (the wall's own copy, else its type's), and which direction's are the wall's own. */
+  divisions?: { u: Grid; v: Grid }; own?: { u: boolean; v: boolean }; memberWidths?: { u: number; v: number } }
 
 /** The anchors a line may be kept from (decision 1252), with their labels: along the wall, and up it. */
 export const ANCHORS: Record<'u' | 'v', [string, string][]> = {
@@ -67,6 +70,11 @@ export function unlockKeys(cells: string[], line: { dir: 'u' | 'v'; label: strin
   return [...cells, ...(line ? [`${line.dir}:${line.label}`, ...(line.dir === 'u' ? [`mullion:${line.label}`] : [])] : [])];
 }
 
+/** A further division's name on the board (its id when it has none). */
+function divisionName(data: GridData, dir: 'u' | 'v', id: string): string {
+  return data.divisions?.[dir].divisions?.find((d) => d.id === id)?.name ?? id;
+}
+
 const COLOURS: Record<Line['kind'], string> = { edge: '#1e2a3a', rule: '#5b6b7c', moved: '#c2410c', added: '#2f7f7a', bend: '#1e2a3a' };
 
 export function CurtainGridDialog() {
@@ -80,6 +88,8 @@ export function CurtainGridDialog() {
   const [drag, setDrag] = useState<{ dir: 'u' | 'v'; label: string; at: number; from: number; px: number } | null>(null);
   const [alongAt, setAlongAt] = useState(1);
   const [upAt, setUpAt] = useState(1);
+  // The wall's own divisions being edited (decision 1253, D3), applied in one step.
+  const [own, setOwn] = useState<{ u: Grid; v: Grid } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -144,6 +154,37 @@ export function CurtainGridDialog() {
               onClick={() => void run('architecture.setCurtainGridLock', { keys: unlockKeys(chosen.map((c) => c.key), line) })}>Unlock the chosen</button>
             {data.edits && <button type="button" className="btn small" data-action="grid-reset" onClick={() => void execute('architecture.resetCurtainGrid', { ids: [wall.id] })}><RotateCcw size={13} />Reset grid</button>}
           </div>
+          {data.divisions && (
+            <details className="place-details" data-testid="grid-divisions" open={!!own}>
+              <summary className="eyebrow">Divisions</summary>
+              {!own && (['u', 'v'] as const).map((dir) => (
+                <div key={dir} className="row wrap small" style={{ gap: 8 }} data-division-list={dir}>
+                  <span className="muted">{dir === 'u' ? 'Along' : 'Up'}{data.own?.[dir] ? <> · <span>this wall's own</span></> : <> · <span>the type's</span></>}</span>
+                  {divisionsOf(data.divisions![dir]).map((d, i) => (
+                    <span key={d.id ?? 'first'} data-no-i18n>{d.name || (i === 0 ? '1' : d.id)}: {ruleText(d, lengthText)}</span>
+                  ))}
+                </div>
+              ))}
+              {own ? (
+                <>
+                  <span className="eyebrow">Along (mullions)</span>
+                  <DivisionsTable dir="u" grid={own.u} memberWidth={data.memberWidths?.u ?? 0.05} onChange={(u) => setOwn({ ...own, u })} />
+                  <span className="eyebrow">Up (transoms)</span>
+                  <DivisionsTable dir="v" grid={own.v} memberWidth={data.memberWidths?.v ?? 0.05} onChange={(v) => setOwn({ ...own, v })} />
+                  <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                    <button type="button" className="btn small primary" data-action="grid-divisions-apply" onClick={() => void run('architecture.setCurtainDivisions', { u: own.u, v: own.v }).then(() => setOwn(null))}>Apply to this wall</button>
+                    <button type="button" className="btn small" onClick={() => setOwn(null)}>Cancel</button>
+                  </div>
+                </>
+              ) : (
+                <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                  <button type="button" className="btn small" data-action="grid-divisions-edit" disabled={locked} title="A copy of the divisions for this wall alone; the type's later changes do not reach it, Reset grid gives the type's back"
+                    onClick={() => setOwn(structuredClone(data.divisions!))}>Divisions of this wall…</button>
+                  {(data.own?.u || data.own?.v) && <button type="button" className="btn small" data-action="grid-divisions-type" onClick={() => void run('architecture.setCurtainDivisions', { u: null, v: null })}><RotateCcw size={13} />The type's divisions</button>}
+                </div>
+              )}
+            </details>
+          )}
           <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg" aria-label="Elevation" onPointerMove={move} onPointerUp={drop} onPointerLeave={drop}>
             {outline && <defs><clipPath id="curtain-grid-outline"><polygon points={outline} /></clipPath></defs>}
             {outline && <polygon points={outline} fill="none" stroke="#1e2a3a" strokeWidth={1.4} data-testid="grid-outline" pointerEvents="none" />}
@@ -163,14 +204,14 @@ export function CurtainGridDialog() {
               <g key={`u${l.label}`} data-line={`u:${l.label}`}>
                 <line x1={sx(lineNow('u', l))} x2={sx(lineNow('u', l))} y1={sy(0)} y2={sy(data.height)} stroke={COLOURS[l.kind]} strokeDasharray={l.kind === 'bend' ? undefined : '3 3'} strokeWidth={line?.dir === 'u' && line.label === l.label ? 2 : 0.8} pointerEvents="none" clipPath={outline ? 'url(#curtain-grid-outline)' : undefined} />
                 {l.kind !== 'bend' && <polygon points={`${sx(lineNow('u', l))},${sy(0) + 3} ${sx(lineNow('u', l)) - 6},${sy(0) + 15} ${sx(lineNow('u', l)) + 6},${sy(0) + 15}`} fill={COLOURS[l.kind]} style={{ cursor: locked ? 'not-allowed' : 'ew-resize' }}
-                  onPointerDown={(e) => grab('u', l, e)}><title>{`${l.label} · ${lengthText(l.at)}`}</title></polygon>}
+                  onPointerDown={(e) => grab('u', l, e)}><title>{`${l.label} · ${lengthText(l.at)}${l.division ? ` · ${divisionName(data, 'u', l.division)}` : ''}`}</title></polygon>}
               </g>
             ))}
             {data.v.map((l) => l.kind !== 'edge' && (
               <g key={`v${l.label}`} data-line={`v:${l.label}`}>
                 <line x1={sx(0)} x2={sx(data.length)} y1={sy(lineNow('v', l))} y2={sy(lineNow('v', l))} stroke={COLOURS[l.kind]} strokeDasharray="3 3" strokeWidth={line?.dir === 'v' && line.label === l.label ? 2 : 0.8} pointerEvents="none" clipPath={outline ? 'url(#curtain-grid-outline)' : undefined} />
                 <polygon points={`${sx(0) - 3},${sy(lineNow('v', l))} ${sx(0) - 15},${sy(lineNow('v', l)) - 6} ${sx(0) - 15},${sy(lineNow('v', l)) + 6}`} fill={COLOURS[l.kind]} style={{ cursor: locked ? 'not-allowed' : 'ns-resize' }}
-                  onPointerDown={(e) => grab('v', l, e)}><title>{`${l.label} · ${lengthText(l.at)}`}</title></polygon>
+                  onPointerDown={(e) => grab('v', l, e)}><title>{`${l.label} · ${lengthText(l.at)}${l.division ? ` · ${divisionName(data, 'v', l.division)}` : ''}`}</title></polygon>
               </g>
             ))}
             {(data.open ?? []).map((key) => {
