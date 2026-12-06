@@ -71,7 +71,7 @@ if (!hostTriple) {
   console.error(`Cannot read the target from rustc${rustc.error ? ` (${rustc.error.message})` : ''}: install Rust (https://rustup.rs) and make sure rustc is on the PATH.`);
   process.exit(1);
 }
-const rid = { 'aarch64-apple-darwin': 'osx-arm64', 'x86_64-apple-darwin': 'osx-x64', 'x86_64-pc-windows-msvc': 'win-x64', 'x86_64-unknown-linux-gnu': 'linux-x64' }[triple];
+const rid = { 'aarch64-apple-darwin': 'osx-arm64', 'x86_64-apple-darwin': 'osx-x64', 'x86_64-pc-windows-msvc': 'win-x64', 'x86_64-unknown-linux-gnu': 'linux-x64', 'aarch64-unknown-linux-gnu': 'linux-arm64' }[triple];
 if (!rid) { console.error(`No .NET runtime id for ${triple}`); process.exit(1); }
 const exe = triple.includes('windows') ? '.exe' : '';
 
@@ -141,14 +141,19 @@ if (mac) console.log(identity ? `▸ signing as ${identity}` : '▸ no Developer
 // engine (Lapin.Host/Denoiser.cs finds it in resources/oidn). Fetched for the platform built for and checked against its
 // SHA-256 (scripts/fetch-oidn.mjs, engine/native/oidn.json); its links copied as files. On macOS each of its binaries is
 // signed with the app's identity and the hardened runtime, as notarization asks of every executable inside the app.
-sh('node', [join(root, 'scripts/fetch-oidn.mjs'), '--rid', rid]);
-cpSync(join(root, 'engine/native', rid, 'oidn'), join(res, 'oidn'), { recursive: true, dereference: true });
+// OIDN's makers publish no Linux arm64 build (issue #168): that edition ships without the denoiser, which the engine
+// then reports as missing (Denoiser.Dir is null), and the renders are kept undenoised.
+const oidn = Boolean(JSON.parse(readFileSync(join(root, 'engine/native/oidn.json'), 'utf8')).assets[rid]);
+if (oidn) {
+  sh('node', [join(root, 'scripts/fetch-oidn.mjs'), '--rid', rid]);
+  cpSync(join(root, 'engine/native', rid, 'oidn'), join(res, 'oidn'), { recursive: true, dereference: true });
+} else console.log(`▸ no Open Image Denoise release for ${rid}: built without the denoiser`);
 // Linux: TBB's NUMA binding (libtbbbind*) left out. It needs hwloc (libhwloc.so.15), which the build machine and many
 // systems lack, so linuxdeploy refused the AppImage ("Could not find dependency: libhwloc.so.15", since S4 on 22.11.2026);
 // TBB loads it only when it is there, and without it the denoiser runs the same, its threads unpinned.
-if (rid === 'linux-x64')
+if (oidn && rid.startsWith('linux'))
   for (const f of readdirSync(join(res, 'oidn', 'lib'))) if (/^libtbbbind/.test(f)) rmSync(join(res, 'oidn', 'lib', f), { force: true });
-if (mac && identity)
+if (mac && identity && oidn)
   for (const dir of ['bin', 'lib'])
     for (const f of readdirSync(join(res, 'oidn', dir)))
       sh('codesign', ['--force', '--sign', identity, '--options', 'runtime', '--timestamp', join(res, 'oidn', dir, f)]);

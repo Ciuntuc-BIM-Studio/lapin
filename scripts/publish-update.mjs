@@ -9,7 +9,7 @@
 //   node scripts/publish-update.mjs <product> <file or folder>… [--notes "what changed"] [--update-only]
 // e.g. node scripts/publish-update.mjs lapin build/lapin/bundle build/lapin-linux "windows builds"
 // What a folder holds is found by its names (Tauri's): <name>_<version>_….dmg and
-// .app.tar.gz (macOS), -setup.exe and -portable.zip (Windows), .AppImage, .deb and .rpm (Linux).
+// .app.tar.gz (macOS), -setup.exe and -portable.zip (Windows), .AppImage, .deb and .rpm (Linux x64 and arm64).
 //
 // Each update package is signed here with the update key (~/.tauri/lapin-updater.key,
 // or LAPIN_UPDATER_KEY; its password from the macOS keychain item "lapin-updater",
@@ -54,6 +54,11 @@ const KINDS = [
   { test: /\.dmg$/, download: `${prefix}-macOS-AppleSilicon.dmg` },
   { test: /-setup\.exe$/, download: `${prefix}-Windows-x64-setup.exe`, target: 'windows-x86_64-nsis' },
   { test: /-portable\.zip$/, download: `${prefix}-Windows-x64-portable.zip` },
+  // Linux arm64 (issue #168), before x64 since the first kind a name matches is taken: Tauri names them _arm64.deb,
+  // .aarch64.rpm and _aarch64.AppImage; the app asks for linux-aarch64-<kind>.json ({{target}}-{{arch}}-{{bundle_type}}).
+  { test: /_aarch64\.AppImage$/, download: `${prefix}-Linux-arm64.AppImage`, target: 'linux-aarch64-appimage' },
+  { test: /_arm64\.deb$/, download: `${prefix}-Linux-arm64.deb`, target: 'linux-aarch64-deb' },
+  { test: /\.aarch64\.rpm$/, download: `${prefix}-Linux-arm64.rpm`, target: 'linux-aarch64-rpm' },
   { test: /\.AppImage$/, download: `${prefix}-Linux-x64.AppImage`, target: 'linux-x86_64-appimage' },
   { test: /\.deb$/, download: `${prefix}-Linux-x64.deb`, target: 'linux-x86_64-deb' },
   { test: /\.rpm$/, download: `${prefix}-Linux-x64.rpm`, target: 'linux-x86_64-rpm' },

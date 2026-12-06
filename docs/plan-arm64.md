@@ -1,6 +1,6 @@
 # ARM64 builds: plan
 
-Decided by the user on 30.11.2026 (decision 946): **Linux arm64 first, shipped without the denoiser; Windows on ARM stays on the x64 build under Windows' emulation.** macOS is already arm64 (`osx-arm64`, the main build). Status: proposed; nothing built.
+Decided by the user on 30.11.2026 (decision 946): **Linux arm64 first, shipped without the denoiser; Windows on ARM stays on the x64 build under Windows' emulation.** macOS is already arm64 (`osx-arm64`, the main build). Status (06.12.2026, issue #168, decision 1330): A1–A3 built on the Lapin side (the rid map, `Lapin.Booleans`' arm64 default and manifold built on arm64, OIDN skipped where it has no release, the CI job on `ubuntu-22.04-arm` with the architectures chosen when run, `LAPIN_LINUX_ARCH=arm64 scripts/build-linux-docker.sh`, publish-update's `linux-aarch64-*` kinds and `…-Linux-arm64.*` downloads); the interface already falls back to the shader denoiser when the engine has no OIDN (`ui/src/viewport/oidn.ts`). Left: the site's download line (lapinbim-site), A4 (real hardware, first publish), and whether the engine's tests keep every golden number on arm64 (the CI job reports them without stopping the packages until a first run says).
 
 ## What has to change (checked on origin/main 3a091c0cc)
 
