@@ -10,12 +10,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Layers3, Plus, Trash2, X } from 'lucide-react';
 import { execute, query, useSession } from '../../engine/session';
+import { LengthField } from '../../shell/cells';
 import { useUi } from '../../app/store';
 import type { ToolDef } from '../../platform/module';
 
 export type ClosureRuleKind = 'cut' | 'return' | 'overlap' | 'under';
 export interface ClosureRule { layer: number; rule: ClosureRuleKind; thickness?: number | string; distance?: number | string }
-export interface ClosureJson { name: string; exterior: ClosureRule[]; interior: ClosureRule[] }
+export interface ClosureJson { name: string; exterior: ClosureRule[]; interior: ClosureRule[]; gap?: { width: number; material?: string } | null; rebate?: { depth: number; width: number } | null }
 export interface ClosureEntry { id: string; closure: ClosureJson; builtIn: boolean }
 
 export const CLOSURE_TIP = 'How the wall\'s layers finish at its doors and windows: each layer\'s rule by its place from the face (return, overlap over the frame, or flush). Empty: the reveal as the door\'s or window\'s type says.';
@@ -185,7 +186,7 @@ export function ClosuresDialog() {
   const readOnly = current?.builtIn ?? false;
   const save = async (asNew: boolean) => {
     const name = asNew && current ? `${draft.name} (copy)` : draft.name;
-    const r = await execute('architecture.saveClosure', { ...(asNew || !current ? {} : { id: current.id }), name, exterior: draft.exterior, interior: draft.interior }) as { id?: string } | null;
+    const r = await execute('architecture.saveClosure', { ...(asNew || !current ? {} : { id: current.id }), name, exterior: draft.exterior, interior: draft.interior, ...(draft.gap ? { gap: draft.gap } : {}), ...(draft.rebate ? { rebate: draft.rebate } : {}) }) as { id?: string } | null;
     if (r?.id) { setEditing(r.id); setDraft({ ...draft, name }); }
   };
   return (
@@ -211,6 +212,22 @@ export function ClosuresDialog() {
             <label className="field-line"><span className="eyebrow">Name</span><input value={draft.name} disabled={readOnly} data-testid="closure-name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
             <SideTable title="Exterior" side="exterior" rows={draft.exterior} readOnly={readOnly} onChange={(exterior) => setDraft({ ...draft, exterior })} />
             <SideTable title="Interior" side="interior" rows={draft.interior} readOnly={readOnly} onChange={(interior) => setDraft({ ...draft, interior })} />
+            {/* Decision 1284: the installation joint round the frame and the masonry rebate on the exterior. */}
+            <fieldset className="field-group" data-testid="closure-joint">
+              <legend className="eyebrow">Installation joint and rebate</legend>
+              <span className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span title="The hole grows by it round the frame (the jambs, the head and a window's sill), the frame keeping its size; measured as a length">Installation joint</span>
+                <LengthField metres={draft.gap?.width ?? null} min={0} max={0.1} blank placeholder="none" testId="closure-gap" readOnly={readOnly}
+                  onCommit={(m) => setDraft({ ...draft, gap: m ? { width: m, material: draft.gap?.material } : null })} />
+                <input style={{ width: 120 }} placeholder="PU foam" title="The joint's material, by name" value={draft.gap?.material ?? ''} disabled={readOnly || !draft.gap}
+                  onChange={(e) => draft.gap && setDraft({ ...draft, gap: { ...draft.gap, material: e.target.value || undefined } })} />
+                <span title="On the exterior: the core in front of the frame stands this wide into the opening, this deep from its face (put the frame From the core, set back by the depth)">Rebate</span>
+                <LengthField metres={draft.rebate?.depth ?? null} min={0} max={0.5} blank placeholder="depth" testId="closure-rebate-depth" readOnly={readOnly}
+                  onCommit={(m) => setDraft({ ...draft, rebate: m ? { depth: m, width: draft.rebate?.width ?? 0.03 } : null })} />
+                <LengthField metres={draft.rebate?.width ?? null} min={0} max={0.3} blank placeholder="width" testId="closure-rebate-width" readOnly={readOnly || !draft.rebate}
+                  onCommit={(m) => draft.rebate && setDraft({ ...draft, rebate: m ? { ...draft.rebate, width: m } : null })} />
+              </span>
+            </fieldset>
             <ClosurePreview draft={draft} />
             <span className="row" style={{ gap: 6 }}>
               {!readOnly && <button type="button" className="btn primary" data-testid="closure-save" disabled={!draft.name.trim()} onClick={() => void save(false)}>Save</button>}

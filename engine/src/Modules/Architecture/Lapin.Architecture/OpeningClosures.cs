@@ -46,23 +46,44 @@ public static class OpeningClosures
         }
     }
 
-    public sealed record Closure(string Name, IReadOnlyList<Rule> Exterior, IReadOnlyList<Rule> Interior)
+    /// <summary>
+    /// A closure: its two sides' rules, and (stage 4, decision 1284) the installation joint round the frame (<see cref="Gap"/>:
+    /// the hole grows by its width at the jambs, the head and a window's sill, the frame keeping its size; foam or tape) and the
+    /// masonry rebate on the exterior (<see cref="Rebate"/>: the core in front of the frame stands its width into the opening,
+    /// over its depth, shielding the frame).
+    /// </summary>
+    public sealed record Closure(string Name, IReadOnlyList<Rule> Exterior, IReadOnlyList<Rule> Interior, Joint? Gap = null, Step? Rebate = null)
     {
-        public JsonObject ToJson() => new()
+        public JsonObject ToJson()
         {
-            ["name"] = Name,
-            ["exterior"] = new JsonArray(Exterior.Select(r => (JsonNode)r.ToJson()).ToArray()),
-            ["interior"] = new JsonArray(Interior.Select(r => (JsonNode)r.ToJson()).ToArray()),
-        };
+            var o = new JsonObject
+            {
+                ["name"] = Name,
+                ["exterior"] = new JsonArray(Exterior.Select(r => (JsonNode)r.ToJson()).ToArray()),
+                ["interior"] = new JsonArray(Interior.Select(r => (JsonNode)r.ToJson()).ToArray()),
+            };
+            if (Gap is { } g) { o["gap"] = new JsonObject { ["width"] = g.Width }; if (g.Material != null) ((JsonObject)o["gap"]!)["material"] = g.Material; }
+            if (Rebate is { } r) o["rebate"] = new JsonObject { ["depth"] = r.Depth, ["width"] = r.Width };
+            return o;
+        }
 
         /// <summary>A closure read back; null when it is not one.</summary>
         public static Closure? From(JsonNode? n, string? name = null)
         {
             if (n is not JsonObject o) return null;
             List<Rule> Side(string k) => (o[k] as JsonArray)?.OfType<JsonObject>().Select(RuleOf).OfType<Rule>().ToList() ?? [];
-            return new Closure(name ?? (string?)o["name"] ?? "Closure", Side("exterior"), Side("interior"));
+            return new Closure(name ?? (string?)o["name"] ?? "Closure", Side("exterior"), Side("interior"), JointOf(o["gap"]), StepOf(o["rebate"]));
         }
     }
+
+    /// <summary>The installation joint: its width all round the frame, and its material by name (empty: PU foam).</summary>
+    public sealed record Joint(double Width, string? Material = null);
+
+    /// <summary>The masonry rebate: how deep (from the core's exterior face) and how wide (into the opening) the core steps in.</summary>
+    public sealed record Step(double Depth, double Width);
+
+    static Joint? JointOf(JsonNode? n) => n is JsonObject o && Json.Number(o["width"]) is { } w && w > 1e-6 && w <= 0.1 ? new Joint(w, (string?)o["material"]) : null;
+    static Step? StepOf(JsonNode? n) => n is JsonObject o && Json.Number(o["depth"]) is { } d && Json.Number(o["width"]) is { } w && d > 1e-6 && w > 1e-6 && d <= 0.5 && w <= 0.3 ? new Step(d, w) : null;
 
     static Rule? RuleOf(JsonObject o)
     {
@@ -138,7 +159,9 @@ public static class OpeningClosures
             }
             return [.. o.OrderBy(x => x.Layer)];
         }
-        return new Closure(name, Side("exterior"), Side("interior"));
+        if (a["gap"] is JsonObject gap && JointOf(gap) is null) throw new CommandException("The installation joint's width is over 0 and up to 100 mm.");
+        if (a["rebate"] is JsonObject reb && StepOf(reb) is null) throw new CommandException("The rebate's depth (up to 500 mm) and width (up to 300 mm) are over 0.");
+        return new Closure(name, Side("exterior"), Side("interior"), JointOf(a["gap"]), StepOf(a["rebate"]));
     }
 
     static double? Sample(string name) => name switch { "layer.thickness" => 0.1, "wall.thickness" => 0.3, "frame.depth" => 0.07, "frame.offset" => 0, _ => null };

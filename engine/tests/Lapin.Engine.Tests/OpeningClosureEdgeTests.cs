@@ -182,4 +182,69 @@ public sealed class OpeningClosureEdgeTests : IDisposable
         var bad = (JsonObject)f.Session.Query("architecture.closurePreview", new JsonObject { ["closure"] = new JsonObject { ["exterior"] = new JsonArray(new JsonObject { ["layer"] = 1, ["rule"] = "return", ["thickness"] = "= min(" }) } })!;
         Assert.NotNull(bad["problem"]);
     }
+
+    static string Saved(Fixture f, JsonObject closure) => (string)f.Run("architecture.saveClosure", closure)!["id"]!;
+
+    /// <summary>
+    /// Stage 3 of the plan (decision 1284): what lies under a sill in plan. The wall's layers are not drawn inside the opening, under
+    /// an exterior sill or not, with a closure that takes the insulation over the frame or not: nothing of the wall to mask there.
+    /// </summary>
+    [Fact]
+    public void No_wall_line_is_drawn_inside_the_opening_under_a_sill()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 6, 0, Etics(f));
+        var window = Window(f, wall, WindowType(f, "With sills", new JoineryDetails(SillInside: new JoinerySill(), SillOutside: new JoinerySill(true, 0.04, 0.02, 0.02, 5))));
+        f.Run("architecture.setJoineryPosition", new JsonObject { ["ids"] = new JsonArray(window), ["from"] = "core", ["distance"] = 0 });
+        var w = Openings.SpecOf(f.Model, window)!.Width;
+        foreach (var closure in new string?[] { null, "lapin:etics-overlap" })
+        {
+            f.Run("architecture.setClosure", new JsonObject { ["ids"] = new JsonArray(window), ["closureId"] = closure });
+            var inside = f.Session.Geometry(wall)!.Plan!.Where(p => p.Kind == "cut").SelectMany(p => p.Points).Where(q => q.X > 3 - w / 2 + 1e-6 && q.X < 3 + w / 2 - 1e-6);
+            Assert.Empty(inside);
+        }
+    }
+
+    [Fact]
+    public void An_installation_joint_grows_the_hole_round_the_frame_and_is_measured_along_it()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 6, 0, Etics(f));
+        var window = Window(f, wall, WindowType(f, "W", null));
+        const double g = 0.015;
+        var id = Saved(f, new JsonObject { ["name"] = "Foam joint", ["gap"] = new JsonObject { ["width"] = g } });
+        f.Run("architecture.setClosure", new JsonObject { ["ids"] = new JsonArray(window), ["closureId"] = id });
+        var spec = Openings.SpecOf(f.Model, window)!;
+        var (w, h) = (spec.Width, spec.Height);
+        var joint = f.Session.Geometry(window)!.Parts.Single(p => p.Key == "reveal:joint");
+        Assert.Equal("Installation joint", joint.Name);
+        // A ring g wide round the frame (a window's sill too), as deep as the frame.
+        Assert.Equal(spec.Frame.Depth * ((w + 2 * g) * (h + 2 * g) - w * h), Measure.Volume(joint.Solid), 6);
+        var q = f.Session.Quantities(window).Single(s => s.Name == "Lapin_Details").Quantities.ToDictionary(x => x.Name, x => x.Value);
+        Assert.Equal(2 * h + 2 * w, q["InstallationJointLength"], 9);
+        // The brick, where the frame sits, gives way by the joint; the frame keeps its size.
+        var xs = f.Session.Geometry(wall)!.Parts.Where(p => p.Name == "Brick").SelectMany(p => p.Solid.Vertices).Where(v => Math.Abs(v.Z - (spec.SillHeight + h + g)) < 1e-6 && Math.Abs(v.X - 3) < 1).Select(v => v.X).ToList();
+        Assert.Equal(w + 2 * g, xs.Where(x => x > 3).Max() - xs.Where(x => x < 3).Min(), 6);
+        Assert.Throws<CommandException>(() => Saved(f, new JsonObject { ["name"] = "x", ["gap"] = new JsonObject { ["width"] = 0.5 } }));
+    }
+
+    [Fact]
+    public void A_masonry_rebate_stands_in_front_of_the_frame_and_asks_for_the_frame_behind_it()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 6, 0, Etics(f));
+        var window = Window(f, wall, WindowType(f, "W", null));
+        var id = Saved(f, new JsonObject { ["name"] = "Rebated", ["rebate"] = new JsonObject { ["depth"] = 0.06, ["width"] = 0.03 } });
+        f.Run("architecture.setClosure", new JsonObject { ["ids"] = new JsonArray(window), ["closureId"] = id });
+        f.Run("architecture.setJoineryPosition", new JsonObject { ["ids"] = new JsonArray(window), ["from"] = "core", ["distance"] = 0.06 });
+        var spec = Openings.SpecOf(f.Model, window)!;
+        Assert.Empty(f.Session.Geometry(window)!.Diagnostics ?? []);
+        var rebate = f.Session.Geometry(window)!.Parts.Single(p => p.Key == "reveal:rebate");
+        Assert.Equal("Brick", f.Model.Get(rebate.Material!)!.Name);
+        Assert.Equal(0.06 * (2 * 0.03 * spec.Height + (spec.Width - 0.06) * 0.03), Measure.Volume(rebate.Solid), 6);
+        // The frame on the core's face: no room for the rebate, and it says so.
+        f.Run("architecture.setJoineryPosition", new JsonObject { ["ids"] = new JsonArray(window), ["from"] = "core", ["distance"] = 0 });
+        Assert.DoesNotContain(f.Session.Geometry(window)!.Parts, p => p.Key == "reveal:rebate");
+        Assert.Contains(f.Session.Geometry(window)!.Diagnostics ?? [], p => p.Contains("rebate", StringComparison.Ordinal));
+    }
 }

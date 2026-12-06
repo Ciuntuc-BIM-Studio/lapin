@@ -862,8 +862,12 @@ public static class Openings
         readonly (double Thickness, string? Material)[] _finish; // [0] the exterior side, [1] the interior
         // A closure's sides (forum topic 393, decision 1281): [0] the exterior, [1] the interior; null: the reveal as its type says.
         readonly OpeningClosures.Round[]? _closure;
+        // The installation joint round the frame and the masonry rebate (decision 1284): the closure's, when it has them.
+        readonly OpeningClosures.Joint? _gap;
+        readonly (double Y0, double Y1, double Width, string? Material)? _rebate;
+        readonly List<string> _closureProblems = [];
         /// <summary>What a closure could not build as it says (a layer named the wall has not, an overlap behind the frame).</summary>
-        public IReadOnlyList<string> Problems => _closure?.SelectMany(x => x.Problems).ToList() ?? [];
+        public IReadOnlyList<string> Problems => [.. (_closure?.SelectMany(x => x.Problems) ?? []), .. _closureProblems];
         // A curved wall's (forum topic 288): its axis, and the opening's place on it; null in a straight wall.
         readonly PathCurve? _arc;
         readonly WallFrame _f;
@@ -906,21 +910,36 @@ public static class Openings
                         ClosureSide(m, wall, byEdge.Select(x => x?.Interior).ToArray(), false, "interior", SillInsideOn),
                     ];
                     _finish = [(0, null), (0, null)];
+                    var main = whole ?? edges.FirstOrDefault(e => e != null);
+                    _gap = main?.Gap;
+                    if (main?.Rebate is { } rebate)
+                    {
+                        // The core's part in front of the frame on the exterior: the rebate stands in from its exterior face.
+                        if (SideLayers(m, wall, true).FirstOrDefault(l => l.Core) is { } core && core.D1 - rebate.Depth >= -1e-9)
+                            _rebate = (_yFE + core.D1 - rebate.Depth, _yFE + core.D1, rebate.Width, core.Material);
+                        else _closureProblems.Add($"The rebate needs the frame behind it: set the frame From the core, set back by the rebate's depth ({OpeningClosures.Mm(rebate.Depth)}) or more.");
+                    }
                 }
             }
         }
 
-        /// <summary>One side's closure: the wall's layers on that side, from its face inwards, their depth from the frame's face.</summary>
-        OpeningClosures.Round ClosureSide(IModelView m, Entity wall, IReadOnlyList<OpeningClosures.Rule>?[] edges, bool exterior, string side, bool sillOn)
+        /// <summary>The wall's layers on one side of the frame, from that face inwards, their depth from the frame's face (negative: behind it).</summary>
+        List<OpeningClosures.SideLayer> SideLayers(IModelView m, Entity wall, bool exterior)
         {
             // The type's Y of a wall's Y (to the left of its axis): + to the exterior.
             double TypeY(double wy) => _sy * (_f.Centre - wy);
             var bands = Walls.Section(m, wall).Where(b => b.To - b.From > 1e-9)
                 .Select(b => (Band: b, Y0: Math.Min(TypeY(b.From), TypeY(b.To)), Y1: Math.Max(TypeY(b.From), TypeY(b.To))))
                 .OrderByDescending(b => exterior ? b.Y1 : -b.Y0).ToList();
-            var layers = bands.Select((b, i) => exterior
+            return [.. bands.Select((b, i) => exterior
                 ? new OpeningClosures.SideLayer(i + 1, b.Y0 - _yFE, b.Y1 - _yFE, b.Band.Material, b.Band.Core, b.Y1 - b.Y0)
-                : new OpeningClosures.SideLayer(i + 1, _yFI - b.Y1, _yFI - b.Y0, b.Band.Material, b.Band.Core, b.Y1 - b.Y0)).ToList();
+                : new OpeningClosures.SideLayer(i + 1, _yFI - b.Y1, _yFI - b.Y0, b.Band.Material, b.Band.Core, b.Y1 - b.Y0))];
+        }
+
+        /// <summary>One side's closure: the wall's layers on that side, from its face inwards, their depth from the frame's face.</summary>
+        OpeningClosures.Round ClosureSide(IModelView m, Entity wall, IReadOnlyList<OpeningClosures.Rule>?[] edges, bool exterior, string side, bool sillOn)
+        {
+            var layers = SideLayers(m, wall, exterior);
             Func<string, double?> Names(OpeningClosures.SideLayer l) => n => n switch
             {
                 "layer.thickness" => l.Thickness, "wall.thickness" => _t, "frame.depth" => _spec.Frame.Depth, "frame.offset" => _spec.Frame.Offset, _ => null,
@@ -1146,6 +1165,20 @@ public static class Openings
                     var label = material != null && _m.Get(material) is { } mat ? $"Reveal ({name}): {mat.Name}" : $"Reveal ({name})";
                     yield return new GeometryPart(label, ColorOf(material, null, "#e8e2d6"), Combine(solids, "reveal"), material, ++n == 1 ? "reveal:" + name : $"reveal:{name}:{n}");
                 }
+                // The installation joint and the rebate (decision 1284), once, with the exterior side.
+                if (side == 0 && _gap is { } gap && gap.Width > 0)
+                {
+                    var id = MaterialNamed(_m, gap.Material ?? "PU foam");
+                    var g = gap.Width;
+                    var bottom = !_spec.IsDoor;
+                    var joint = AroundOpening([-g, -g, -g, -g], [0, 0, 0, 0], _yFI, _yFE, bottom, "reveal").OfType<Solid>().ToList();
+                    if (joint.Count > 0) yield return new GeometryPart("Installation joint", ColorOf(id, gap.Material ?? "PU foam", "#f2e6b8"), Combine(joint, "reveal"), id, "reveal:joint");
+                }
+                if (side == 0 && _rebate is { } rb)
+                {
+                    var step = AroundOpening([0, 0, 0, 0], [rb.Width, rb.Width, rb.Width, 0], rb.Y0, rb.Y1, false, "reveal").OfType<Solid>().ToList();
+                    if (step.Count > 0) yield return new GeometryPart("Rebate", ColorOf(rb.Material, null, "#b5654a"), Combine(step, "reveal"), rb.Material, "reveal:rebate");
+                }
                 // A layer laid under the sill (decision 1282): XPS under the exterior sill, the plaster under the window board.
                 var u = 0;
                 foreach (var (material, t) in _closure[side].Under)
@@ -1291,6 +1324,12 @@ public static class Openings
                     var below = round.Bottom ? Math.Max(0, -end[3]) : 0;
                     if (Box(-W / 2 + Math.Min(0, end[0]), W / 2 - Math.Min(0, end[1]), y0, y1, -below, H - Math.Min(0, end[2]), "opening") is { } box) yield return (Reach(below, Math.Max(0, -end[2])), box);
                 }
+                // The installation joint's room: the hole grown by its width round the frame's depth (decision 1284).
+                if (side == 0 && _gap is { Width: > 0 } gp)
+                {
+                    var below = _spec.IsDoor ? 0 : gp.Width;
+                    if (Box(-W / 2 - gp.Width, W / 2 + gp.Width, _yFI, _yFE, -below, H + gp.Width, "opening") is { } jb) yield return (Reach(below, gp.Width), jb);
+                }
                 // What a layer under the sill takes out of the wall, out past the face.
                 var depth = 0.0;
                 foreach (var (_, t) in round.Under) depth = Math.Max(depth, t);
@@ -1348,6 +1387,8 @@ public static class Openings
             switch (part.Key)
             {
                 case "reveal:outside": yield return ("RevealAreaOutside", arc?.RevealArea(true) ?? (2 * h + w) * Math.Max(0, t / 2 - (spec.Frame.Offset + spec.Frame.Depth / 2)), "AREA"); break;
+                // The installation joint's length all round the frame (decision 1284), for the foam or the tape.
+                case "reveal:joint": yield return ("InstallationJointLength", 2 * h + w + (spec.IsDoor ? 0 : w), "LENGTH"); break;
                 case "reveal:inside": yield return ("RevealAreaInside", arc?.RevealArea(false) ?? (2 * h + w) * Math.Max(0, (spec.Frame.Offset - spec.Frame.Depth / 2) + t / 2), "AREA"); break;
                 // Along the face it is laid on.
                 case "sill:inside": { var l = w + 2 * (d.SillInside?.Overhang ?? 0); yield return ("SillInsideLength", arc?.AlongArc(l, arc.YIntFace) ?? l, "LENGTH"); break; }
