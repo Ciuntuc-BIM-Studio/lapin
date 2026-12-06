@@ -18486,6 +18486,64 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 401 (decisions 1250-1252): a gable curtain wall on the grid board (its outline, its top panels, the bend line with no
+    // handle), a line kept from the middle; then in 3D a grid line dragged with its temporary dimensions, and its right-click menu.
+    id: 'curtain-grid-gable',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      const { storey } = await house(t, { roof: false });
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 7, y2: -4, height: 3 })).id;
+      await t.cmd('architecture.setCurtainWallProfile', { ids: [cw], top: [[0, 3], [3.5, 5], [7, 3]] });
+      await t.cmd('architecture.setCurtainGridLock', { id: cw });
+      await t.cmd('architecture.moveCurtainGridLine', { id: cw, dir: 'v', line: '1', offset: 0.6, anchor: 'base' });
+      const grid = await query('architecture.curtainGrid', { id: cw });
+      t.expect(grid.outline?.length === 5 && grid.tops?.length > 0, 'the board gets the gable\'s outline and its top panels');
+      t.expect(grid.u.some((l) => l.kind === 'bend'), 'the line at the apex is the boundary\'s');
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-grid]').first().click();
+      await t.page.waitForSelector('[data-testid=curtain-grid]', { timeout: 10000 });
+      t.expect(await t.page.locator('[data-testid=grid-outline]').count() === 1, 'the board draws the outline');
+      const handle = await t.page.locator('[data-line="u:2"] polygon').first().boundingBox();
+      await t.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+      await t.page.mouse.down();
+      await t.page.mouse.up();
+      await t.page.waitForSelector('[data-testid=grid-anchor]', { timeout: 5000 });
+      await t.page.locator('[data-testid=grid-anchor]').selectOption('middle');
+      await t.until(async () => (await query('architecture.curtainGrid', { id: cw })).u.some((l) => l.anchored && l.anchor === 'middle'), 'the line is kept from the middle');
+      await t.wait(600);
+      await t.shot('curtain-grid-gable', { of: '.dialog', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.5, pitch: -0.15, distance: 11, target: { x: 3.5, y: -4, z: 2 } }, false));
+      await t.ui({ selection: cw, selected: [cw] });
+      await t.wait(1500);
+      const grip = t.page.locator('[data-grip3d="grid:u:4"] circle').first();
+      const r = await grip.boundingBox();
+      t.expect(!!r, 'the grid line has its grip in 3D');
+      // The object snaps off (F3): the line moves freely, rounded to the grid's snap step only.
+      await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ osnap: false }));
+      await t.page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await t.page.mouse.down();
+      await t.page.mouse.move(r.x + r.width / 2 - 18, r.y + r.height / 2, { steps: 5 });
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=grip3d-dims] [data-dim]').count() === 2, 'the dragged line shows its distances to the lines either side');
+      await t.shot('curtain-grid-3d-dims', { of: '[data-testid=view3d]', pad: 0 });
+      await t.page.mouse.up();
+      await t.wait(800);
+      // Its right-click: Lapin's menu, not the browser's.
+      const again = await t.page.locator('[data-grip3d="grid:u:4"] circle').first().boundingBox();
+      await t.page.mouse.click(again.x + again.width / 2, again.y + again.height / 2, { button: 'right' });
+      await t.wait(400);
+      t.expect(await t.page.getByText('Remove grid line').count() > 0, 'a right-click on the grip opens its menu');
+      await t.page.keyboard.press('Escape');
+      await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ osnap: true }));
+    },
+  },
+  {
     // A storefront (decision 1227): the transom over the door only, the outer bays' panes meeting with no member (segments left out,
     // their cells kept apart), the top member joined over the end mullion; a double door of framed leaves and no frame in the
     // middle bay. The grid board with the segments and the corner, then the configurator's No frame.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
 import { curtainGridGrips, curtainGridGrips3d, curtainLineArgs, gridLinesOf, gridLock, keptCurtainLine, lineUnlocked, otherSide } from './curtainGrid';
 import { dropped, openSegment, unlockKeys } from './CurtainGridDialog';
+import { objectSnapsOn, stepped } from '../../viewport/Grips3D';
 
 /** A 6 m curtain wall along +x, 3 m high: lines along at 1.5, 3 (moved to 2.8), 4.5; one transom at 1.5. */
 const wall = (curtainGrid?: unknown): NodeDto => ({
@@ -84,5 +85,38 @@ describe('a segment left out on the grid board (decision 1227)', () => {
     expect(openSegment('transom:1:1', u, v)).toEqual({ x0: 1.5, x1: 3, z0: 1.5, z1: 1.5 });
     expect(openSegment('mullion:1:0', u, v)).toEqual({ x0: 1.5, x1: 1.5, z0: 0, z1: 1.5 });
     expect(openSegment('transom:a7:1', u, v)).toBeNull();
+  });
+});
+
+describe('grid lines in 3D (forum topic 401)', () => {
+  const unlocked = wall({ unlocked: true });
+  it('counts the snap step from the line\'s place, gives a right-click menu, and leaves a bend line alone', () => {
+    const gs = curtainGridGrips3d(unlocked, c, 0);
+    const g = gs.find((x) => x.key === 'grid:u:2')!;
+    expect(g.measure).toBe(2.8);
+    expect(stepped(0.3, 0.25, g.measure)).toBeCloseTo(0.2, 9);
+    expect(stepped(0.33, 0)).toBe(0.33);
+    expect(g.menu!.map((m) => m.label)).toEqual(['Remove grid line', 'Back to the type\'s rule']);
+    expect(g.menu![0].run()).toEqual({ command: 'architecture.removeCurtainGridLine', args: { id: 'cw', dir: 'u', line: '2' } });
+    const bent = wall({ unlocked: true });
+    (bent.props.gridLines as { u: unknown[] }).u[1] = [1.5, '1', 'bend'];
+    expect(curtainGridGrips3d(bent, c, 0).map((x) => x.key)).not.toContain('grid:u:1');
+  });
+  it('shows the distances to the lines either side as it moves, each typed to set it', () => {
+    const g = curtainGridGrips3d(unlocked, c, 0).find((x) => x.key === 'grid:u:2')!;
+    const [before, after] = g.dims!(0.2);
+    expect(before.value).toBeCloseTo(1.5, 9);
+    expect(after.value).toBeCloseTo(1.5, 9);
+    expect(before.a).toEqual({ x: 1.5, y: 0, z: 1.5 });
+    expect(before.set!(1.2)).toEqual({ command: 'architecture.moveCurtainGridLine', args: { id: 'cw', dir: 'u', line: '2', at: 2.7 } });
+    expect(after.set!(1)).toEqual({ command: 'architecture.moveCurtainGridLine', args: { id: 'cw', dir: 'u', line: '2', at: 3.5 } });
+    const t = curtainGridGrips3d(unlocked, c, 0).find((x) => x.key === 'grid:v:1')!;
+    expect(t.dims!(0).map((d) => d.value)).toEqual([1.5, 1.5]);
+  });
+  it('takes no object snap with the snaps off, whatever a one-off snap says', () => {
+    expect(objectSnapsOn({ osnap: false, gridOnly: false, snapOverride: null })).toBe(false);
+    expect(objectSnapsOn({ osnap: true, gridOnly: false, snapOverride: null })).toBe(true);
+    expect(objectSnapsOn({ osnap: true, gridOnly: true, snapOverride: null })).toBe(false);
+    expect(objectSnapsOn({ osnap: false, gridOnly: false, snapOverride: 'endpoint' })).toBe(true);
   });
 });

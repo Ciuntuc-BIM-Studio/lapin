@@ -11,12 +11,35 @@ namespace Lapin.Architecture;
 /// along: <c>start</c> or <c>end</c>; up: <c>base</c> or <c>top</c>); a position (<see cref="At"/>) is measured from that edge
 /// too, so an edit near the end stays near the end when the wall grows. An added line has its own <see cref="Id"/> (<c>a1</c>,
 /// <c>a2</c>…): it names the line in the pieces' keys, so it keeps its GlobalIds whatever else changes.
+/// <see cref="Anchor"/> (forum topic 401, decision 1252): the reference its position is measured from when the user chose one, the
+/// start, the middle or the end (along; up: the base, the middle or the top), <see cref="At"/> then the offset from it (from the
+/// middle, signed: plus towards the end or the top). It is kept when the line is dragged again. Null: from <see cref="From"/>, the
+/// edge it was nearer, as before.
 /// </summary>
-public sealed record GridLineEdit(string Op, string From, double At = 0, int Index = 0, string? Id = null)
+public sealed record GridLineEdit(string Op, string From, double At = 0, int Index = 0, string? Id = null, string? Anchor = null)
 {
+    /// <summary>The references a position may be measured from in a direction: its two edges and its middle.</summary>
+    public static bool IsAnchor(string dir, string? anchor) => anchor == "middle" || anchor == CurtainGridEdits.Edges(dir).First || anchor == CurtainGridEdits.Edges(dir).Last;
+
+    /// <summary>The line's place from the first edge in a direction <paramref name="extent"/> long.</summary>
+    public double PositionIn(string dir, double extent)
+    {
+        var (first, _) = CurtainGridEdits.Edges(dir);
+        var from = Anchor ?? From;
+        return from == "middle" ? extent / 2 + At : from == first ? At : extent - At;
+    }
+
+    /// <summary>What a place <paramref name="at"/> from the first edge is measured as from <paramref name="anchor"/>.</summary>
+    public static double Measured(string dir, string anchor, double at, double extent)
+    {
+        var (first, _) = CurtainGridEdits.Edges(dir);
+        return Math.Round(anchor == "middle" ? at - extent / 2 : anchor == first ? at : extent - at, 6);
+    }
+
     public JsonObject ToJson()
     {
         var o = new JsonObject { ["op"] = Op, ["from"] = From };
+        if (Anchor != null && Op != "remove") o["anchor"] = Anchor;
         if (Op != "remove") o["at"] = Math.Round(At, 6);
         if (Op == "add") o["id"] = Id; else o["index"] = Index;
         return o;
@@ -28,8 +51,9 @@ public sealed record GridLineEdit(string Op, string From, double At = 0, int Ind
         var op = (string)o["op"]!;
         var at = Json.Number(o["at"]) ?? 0;
         if (!double.IsFinite(at)) return null;
-        if (op == "add") return (string?)o["id"] is { Length: > 0 } id ? new GridLineEdit(op, from, at, 0, id) : null;
-        return Json.Number(o["index"]) is { } i && i >= 1 ? new GridLineEdit(op, from, at, (int)i) : null;
+        var anchor = (string?)o["anchor"] is "start" or "end" or "base" or "top" or "middle" ? (string)o["anchor"]! : null;
+        if (op == "add") return (string?)o["id"] is { Length: > 0 } id ? new GridLineEdit(op, from, at, 0, id, anchor) : null;
+        return Json.Number(o["index"]) is { } i && i >= 1 ? new GridLineEdit(op, from, at, (int)i, null, anchor) : null;
     }
 }
 
@@ -135,7 +159,7 @@ public sealed record GridAxis(IReadOnlyList<double> At, IReadOnlyList<string> La
         var waiting = new List<string>();
         string Name(GridLineEdit e) => e.Op == "add" ? $"the added line {e.Id}" : $"line {e.Index} from the {e.From}";
         int LabelOf(GridLineEdit e) => e.From == first ? e.Index : n + 1 - e.Index;
-        double PosOf(GridLineEdit e) => e.From == first ? e.At : extent - e.At;
+        double PosOf(GridLineEdit e) => e.PositionIn(dir, extent);
         var removed = new HashSet<int>();
         var moved = new Dictionary<int, double>();
         foreach (var e in edits)

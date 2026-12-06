@@ -903,19 +903,21 @@ public static class CurtainWalls
         }
         // The grid gains a line where the profile bends; a bend within a mullion and a half of a line is moved onto it.
         var snapped = profile.Select(p => p).ToList();
+        var bends = new List<double>();
         for (var i = 0; i < snapped.Count; i++)
         {
             var q = snapped[i];
             if (q.U <= 1e-6 || q.U >= length - 1e-6) continue;
             var near = lines.Count == 0 ? double.NaN : lines.MinBy(x => Math.Abs(x - q.U));
             if (!double.IsNaN(near) && Math.Abs(near - q.U) <= 1.5 * mw) snapped[i] = (near, q.V);
-            else lines.Add(q.U);
+            else { lines.Add(q.U); bends.Add(q.U); }
         }
         lines = lines.Where(x => x > 1e-6 && x < length - 1e-6).Order().ToList();
         var dedup = new List<double>();
         foreach (var x in lines) if (dedup.Count == 0 || x - dedup[^1] > 1e-6) dedup.Add(x);
         var u = dedup.Prepend(0).Append(length).ToList();
-        var uKinds = u.Select((x, k) => k == 0 || k == u.Count - 1 ? "edge" : moved.Any(m => Math.Abs(m - x) < 1e-9) ? "moved" : "rule").ToList();
+        // A line laid where the boundary bends is the boundary's (forum topic 401): told as a bend, it is not dragged (it follows the boundary).
+        var uKinds = u.Select((x, k) => k == 0 || k == u.Count - 1 ? "edge" : moved.Any(m => Math.Abs(m - x) < 1e-9) ? "moved" : bends.Any(b => Math.Abs(b - x) < 1e-9) ? "bend" : "rule").ToList();
         var va = Axis("v", spec.V, height, edits, tw);
         var (v, vL) = (va.At, va.Labels);
         waiting.AddRange(va.Waiting);

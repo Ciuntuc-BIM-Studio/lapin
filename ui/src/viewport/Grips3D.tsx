@@ -14,6 +14,11 @@
  * The other elements' corners, middles and edges give the point it goes to (for a face, their faces too): their height,
  * or their place across; else the point of the line nearest the cursor, to the centimetre. The distance can be typed
  * (Enter takes it); letting go is one engine command, one undo step.
+ *
+ * Forum topic 401: with the object snaps off (F3, SNAP under the view) a grip takes no inference, it moves freely; the grid's
+ * snap step (the plan's) rounds what it moves, a grid line's distance from where it is counted (`measure`) rather than the move.
+ * A right-click on a grip gives its menu (Lapin's, never the browser's); a grip with temporary dimensions shows them while it is
+ * dragged and, once let go or clicked, keeps them shown with their values to click and type, as a selected wall's.
  */
 
 import { useRef, useState } from 'react';
@@ -23,7 +28,11 @@ import { useSession } from '../engine/session';
 import { num } from '../engine/model';
 import { useUi } from '../app/store';
 import { findTool, grips3dOf } from '../platform/modules';
-import type { Grip3D, Vec2 } from '../platform/module';
+import type { Grip3D, GripDim3, Vec2, Vec3 } from '../platform/module';
+import { useCad } from './cad/session';
+import { gridSnapStep } from '../app/prefs';
+import { openContextMenu } from '../shell/ContextMenu';
+import { Marks, type Shown } from './TempDimMarks';
 import { runSteps } from './grips';
 import { lineNearRay, type Ray3 } from './snap3d';
 import { formatLength, liveBegin, liveCursor, liveEnd, livePoint } from './liveInput';
@@ -46,6 +55,18 @@ export function alongGrip(g: Pick<Grip3D, 'at' | 'dir'>, ray: Ray3): number | nu
 export const alongOf = (g: Pick<Grip3D, 'at' | 'dir'>, p: { x: number; y: number; z: number }): number =>
   (p.x - g.at.x) * g.dir.x + (p.y - g.at.y) * g.dir.y + (p.z - g.at.z) * g.dir.z;
 
+/** Whether the object snaps are on (F3, SNAP under the view; a one-off snap typed overrides): a 3D grip infers nothing when off. */
+export function objectSnapsOn(c: { osnap: boolean; gridOnly: boolean; snapOverride: string | null } = useCad.getState()): boolean {
+  return c.snapOverride ? c.snapOverride !== 'none' : c.osnap && !c.gridOnly;
+}
+
+/** A distance rounded to the snap step (0: as it is), counted from `measure` when given: a grid line's place, not its move. */
+export function stepped(by: number, step: number, measure?: number): number {
+  if (!(step > 0)) return by;
+  const from = measure ?? 0;
+  return Math.round(((Math.round((from + by) / step) * step) - from) * 1e6) / 1e6;
+}
+
 /** The height an element's grips stand at: its base (a floor's top, a beam's top, a roof's wall plate). */
 function gripHeight(n: NodeDto | undefined, nodes: Map<string, NodeDto>): number {
   if (!n) return 0;
@@ -67,6 +88,9 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   // What the dragged grip infers now (marked at the cursor), and the height of its plane (the live box stands on it).
   const [snap, setSnap] = useState<Snapped3 | null>(null);
   const plane = useRef(0);
+  const scaleRef = useRef(50);
+  // The grip whose temporary dimensions stay shown once let go or clicked (forum topic 401): its owner and key.
+  const [focus, setFocus] = useState<string | null>(null);
   const liveOwner = useLive((s) => s.owner);
   const selected = useUi((s) => s.selected);
   // The 3D-only grips (decision 610), the one dragged and how far, the one under the cursor.
@@ -76,7 +100,7 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   // A face's grip only on a face turned to the camera (the other is behind the element).
   const facing = (g: Grip3D) => {
     const c = camera.current;
-    if (g.kind !== 'face' || !c) return true;
+    if (g.kind !== 'face' || g.bothSides || !c) return true;
     return (c.position.x - g.at.x) * g.dir.x + (c.position.y - g.at.y) * g.dir.y + (c.position.z - g.at.z) * g.dir.z > 0;
   };
   const grips3 = tool?.gesture ? [] : selected.flatMap((id) => { const n = nodes.get(id); return n?.editable ? grips3dOf(n) : []; }).filter((g) => facing(g) || key3(g) === (drag3 ? key3(drag3.grip) : null));
@@ -95,7 +119,7 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     plane.current = z;
     // Onto the other elements' corners, middles, edges and faces, or the axes through the grip's start (docs/plan-3d-modelling.md,
     // stage C; decision 399): Move's ranking, the point under them on the grip's plane.
-    const snapped = snapAt({ camera, canvas, scene }, clientX, clientY, { level: z, base: { x: from.x, y: from.y, z }, axes: ['red', 'green'], skip: new Set(useUi.getState().selected) });
+    const snapped = objectSnapsOn() ? snapAt({ camera, canvas, scene }, clientX, clientY, { level: z, base: { x: from.x, y: from.y, z }, axes: ['red', 'green'], skip: new Set(useUi.getState().selected) }) : null;
     const to = gripTarget(snapped);
     setSnap(to ? snapped : null);
     if (to) return to;
@@ -103,12 +127,14 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((clientX - left) / w) * 2 - 1, -((clientY - top) / h) * 2 + 1), c);
     const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -z), new THREE.Vector3());
-    // To the centimetre, as a drag in plan snaps to its grid.
-    return hit ? { x: Math.round(hit.x * 100) / 100, y: Math.round(hit.y * 100) / 100 } : from;
+    // To the grid's snap step, as a drag in plan snaps to its grid (none with the grid's snap off: where the cursor is).
+    const st = gridSnapStep(scaleRef.current);
+    return hit ? { x: stepped(hit.x, st), y: stepped(hit.y, st) } : from;
   };
-  // Pixels per metre at the camera's target: what keeps shared grips together.
+  // Pixels per metre at the camera's target: what keeps shared grips together, and what the adaptive grid's snap step follows.
   const { h } = size();
   const scale = cam.ortho ? h / (2 * cam.distance * Math.tan(cam.fov / 2)) : h / (2 * Math.max(cam.distance, 0.1) * Math.tan(cam.fov / 2));
+  scaleRef.current = scale;
   const editor = useGripEditor({
     viewIds: [], mode: 'plan', anyStorey: true, toScreen, aim, scale, svg,
     zOf: (owner) => gripHeight(owner ? nodes.get(owner) : undefined, nodes),
@@ -130,7 +156,7 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   };
   /** How far the cursor takes a 3D grip: onto what it infers near (a height, a place across), else along its line to the centimetre. */
   const by3 = (g: Grip3D, e: { clientX: number; clientY: number }): number => {
-    const snapped = snapAt(view, e.clientX, e.clientY, { level: g.at.z, base: g.at, axes: [], skip: new Set(selected) });
+    const snapped = objectSnapsOn() ? snapAt(view, e.clientX, e.clientY, { level: g.at.z, base: g.at, axes: [], skip: new Set(selected) }) : null;
     const takes = g.kind === 'height' ? HEIGHT_TAKES : FACE_TAKES;
     const ray = rayAt(view, e.clientX, e.clientY);
     // A face is taken only when it is parallel to the one dragged (another wall's face, not the floor under the cursor).
@@ -138,10 +164,37 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     if (snapped && takes.has(snapped.kind) && (snapped.kind !== 'On face' || parallel())) { setSnap(snapped); return alongOf(g, snapped.point); }
     setSnap(null);
     const t0 = ray ? alongGrip(g, ray) : null;
-    return t0 == null ? 0 : Math.round(t0 * 100) / 100;
+    // The snap step (none: free), counted from where the grip's distances are (a grid line's place from the wall's start).
+    return t0 == null ? 0 : stepped(t0, gridSnapStep(scale), g.measure);
   };
   // Let go where it was taken: a click, which some grips answer (a terrain point made a control).
-  const drop3 = (g: Grip3D, by: number) => { if (Math.abs(by) > 1e-6) void runSteps([g.step(by)]); else if (g.click) void runSteps([g.click()]); };
+  const drop3 = (g: Grip3D, by: number) => {
+    if (g.dims) setFocus(key3(g));
+    if (Math.abs(by) > 1e-6) void runSteps([g.step(by)]); else if (g.click) void runSteps([g.click()]);
+  };
+  /** A right-click on a 3D grip: its menu (forum topic 401); on a plan grip drawn in 3D, the plan's. The browser's never shows over a grip. */
+  const menu3 = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const g = hit3(e);
+    if (g?.menu?.length) { openContextMenu(e.clientX, e.clientY, g.menu.map((x) => ({ label: x.label, onSelect: () => void runSteps([x.run()]) }))); return; }
+    editor.onContextMenu(e);
+  };
+  /** A 3D grip's temporary dimensions as the 2D marks draw them: each along its ends on the screen, `out` px off them the way `out` points. */
+  const shown = (g: Grip3D, ds: GripDim3[]): Shown[] => ds.flatMap((d) => {
+    const len = Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y, d.b.z - d.a.z);
+    const pa = project(d.a), pb = project(d.b), po = project({ x: d.a.x + d.out.x * 0.05, y: d.a.y + d.out.y * 0.05, z: d.a.z + d.out.z * 0.05 });
+    if (!pa || !pb || !po || len < 1e-6) return [];
+    const ol = Math.hypot(po.x - pa.x, po.y - pa.y);
+    const n = ol > 1e-6 ? { x: (po.x - pa.x) / ol, y: (po.y - pa.y) / ol } : { x: 0, y: -1 };
+    const at = (t: number): Vec3 => ({ x: d.a.x + ((d.b.x - d.a.x) * t) / len, y: d.a.y + ((d.b.y - d.a.y) * t) / len, z: d.a.z + ((d.b.z - d.a.z) * t) / len });
+    return [{
+      key: `${key3(g)}:${d.key}`, row: 0 as const, a: 0, b: len, steps: 1, value: d.value, data: { grip3d: g.key, dim: d.key },
+      pt: (t: number, out: number) => { const q = project(at(t)) ?? pa; return { x: q.x + n.x * out, y: q.y + n.y * out }; },
+      ...(d.title ? { valueTitle: d.title } : {}),
+      commit: async (v: number) => { const st = d.set?.(v); if (st) await runSteps([st]); },
+    }];
+  });
   const down3 = (e: React.PointerEvent): boolean => {
     if (e.button !== 0) return false;
     const g = hit3(e);
@@ -204,10 +257,15 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   const markClass = snap?.kind === 'Endpoint' ? 'sketch-end' : snap?.kind === 'Midpoint' ? 'sketch-mid' : snap?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
   return (
     <>
-      <svg ref={svg} className="grip-overlay" onPointerDown={(e) => { if (down3(e) || editor.onPointerDown(e)) e.stopPropagation(); }}
+      <svg ref={svg} className="grip-overlay" onContextMenu={menu3} onPointerDown={(e) => { if (down3(e) || editor.onPointerDown(e)) e.stopPropagation(); }}
         onPointerMove={(e) => { if (move3(e) && drag3) return; if (!editor.onPointerMove(e) && snap) setSnap(null); }} onPointerUp={() => { if (up3()) return; editor.onPointerUp(); setSnap(null); }} onPointerLeave={() => { editor.onPointerLeave(); if (!drag3) setHot3(null); }}>
         {editor.render}
         {grips3.map(shape3)}
+        {(() => {
+          // Temporary dimensions (forum topic 401): the dragged grip's, following it; else the one let go or clicked, live.
+          const g = drag3?.grip.dims ? drag3.grip : !drag3 && focus ? grips3.find((x) => key3(x) === focus && x.dims) : undefined;
+          return g?.dims ? <g data-testid="grip3d-dims"><Marks items={shown(g, g.dims(drag3 ? drag3.by : 0))} live={!drag3} /></g> : null;
+        })()}
         {guide3 && <g className="plan-preview" data-testid="grip3d-drag">
           <line x1={guide3.a.x} y1={guide3.a.y} x2={guide3.b.x} y2={guide3.b.y} className="grip3d-guide" />
           <text x={guide3.b.x + 12} y={guide3.b.y - 10}>{drag3!.by > 0 ? '+' : ''}{formatLength(drag3!.by)}</text>

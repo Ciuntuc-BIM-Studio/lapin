@@ -288,4 +288,74 @@ public class CurtainGridEditTests
         Assert.Equal("moved", (string)u[1]![2]!);
         Assert.Equal("edge", (string)u[0]![2]!);
     }
+
+    static JsonObject Grid(Fixture f, string id) => (JsonObject)f.Session.Query("architecture.curtainGrid", new JsonObject { ["id"] = id })!;
+    static double[] Moved(Fixture f, string id, string dir) => ((JsonArray)Grid(f, id)[dir]!).Where(l => (string)l!["kind"]! == "moved").Select(l => (double)l!["at"]!).ToArray();
+    static double Transom(Fixture f, string id, string key) { var (a, b) = Part(f, id, key); return (a.Z + b.Z) / 2; }
+
+    [Fact]
+    public void A_line_kept_from_the_middle_stays_centred_when_the_wall_grows_and_a_drag_only_changes_its_offset()
+    {
+        // Forum topic 401, decision 1252: an anchor for each line, From Start, Middle or End.
+        var (f, id) = Wall();
+        Unlock(f, id);
+        f.Run("architecture.moveCurtainGridLine", new JsonObject { ["id"] = id, ["dir"] = "u", ["line"] = "2", ["at"] = 3.2, ["anchor"] = "middle" });
+        var e = CurtainGridEdits.Of(f.Model.Get(id)!).U.Single();
+        Assert.Equal("middle", e.Anchor);
+        Assert.Equal(0.2, e.At, 6);
+        Length(f, id, 8);
+        // Still 0.2 past the middle (the line is named from the end it was nearer, as every edit; the place is the middle's).
+        Assert.Equal(4.2, Moved(f, id, "u").Single(), 6);
+        // Dragged again (no anchor named): it keeps the middle, only its offset changes.
+        var label = (string)((JsonArray)Grid(f, id)["u"]!).Single(l => (string)l!["kind"]! == "moved")!["label"]!;
+        Move(f, id, "u", label, 4.5);
+        e = CurtainGridEdits.Of(f.Model.Get(id)!).U.Single();
+        Assert.Equal(("middle", 0.5), (e.Anchor, e.At));
+        // The board reads it: from the middle, 0.5, chosen.
+        var line = ((JsonArray)Grid(f, id)["u"]!).Single(l => (string)l!["kind"]! == "moved")!;
+        Assert.Equal(4.5, (double)line["at"]!, 6);
+        Assert.Equal("middle", (string)line["anchor"]!);
+        Assert.Equal(0.5, (double)line["offset"]!, 6);
+        Assert.True((bool)line["anchored"]!);
+        // A line without an anchor is told from the edge it is nearer.
+        var first = ((JsonArray)Grid(f, id)["u"]!)[1]!;
+        Assert.Equal("start", (string)first["anchor"]!);
+        Assert.Null(first["anchored"]);
+        // A wrong anchor is refused.
+        Assert.Throws<CommandException>(() => f.Run("architecture.moveCurtainGridLine", new JsonObject { ["id"] = id, ["dir"] = "u", ["line"] = "1", ["at"] = 1.2, ["anchor"] = "top" }));
+    }
+
+    [Fact]
+    public void An_offset_from_the_top_keeps_a_transom_under_the_head_and_an_added_line_keeps_its_distance_from_the_end()
+    {
+        var (f, id) = Wall();
+        Unlock(f, id);
+        // The transom 0.5 m under the top, typed as an offset from it.
+        f.Run("architecture.moveCurtainGridLine", new JsonObject { ["id"] = id, ["dir"] = "v", ["line"] = "1", ["offset"] = 0.5, ["anchor"] = "top" });
+        Assert.Equal(2.5, Transom(f, id, "transom:1:1"), 6);
+        f.Run("architecture.updateCurtainWall", new JsonObject { ["id"] = id, ["height"] = 4 });
+        Assert.Equal(3.5, Moved(f, id, "v").Single(), 6);
+        // A door bay at the end: a line added 1 m from the end stays 1 m from it when the wall grows, though nearer the start.
+        var added = (string)f.Run("architecture.addCurtainGridLine", new JsonObject { ["id"] = id, ["dir"] = "u", ["at"] = 5.0, ["anchor"] = "end" })!["line"]!;
+        Length(f, id, 7);
+        Assert.Equal(6.0, Mid(f, id, $"mullion:{added}"), 6);
+    }
+
+    [Fact]
+    public void The_board_gets_a_gable_walls_outline_its_top_cells_and_its_bend_lines()
+    {
+        // Forum topic 401: the Grid dialog drew a gable as a stepped rectangle without its top panels.
+        var (f, id) = Wall();
+        f.Run("architecture.setCurtainWallProfile", new JsonObject { ["ids"] = new JsonArray(id), ["top"] = new JsonArray(new JsonArray(0, 3), new JsonArray(2.6, 5), new JsonArray(6, 3)) });
+        var g = Grid(f, id);
+        var outline = (JsonArray)g["outline"]!;
+        Assert.Equal(5, outline.Count);
+        Assert.Equal(5, (double)outline[3]![1]!, 6);
+        var tops = (JsonArray)g["tops"]!;
+        Assert.Equal(f.Session.Geometry(id)!.Parts.Count(p => p.Key!.StartsWith("panel:") && p.Key.EndsWith(":top")), tops.Count);
+        Assert.All(tops, t => Assert.True(((JsonArray)t!["outline"]!).Count >= 3));
+        // The line where it bends is the boundary's: told as a bend, so no grip drags it.
+        var u = (JsonArray)g["u"]!;
+        Assert.Contains(u, l => (string)l!["kind"]! == "bend" && Math.Abs((double)l["at"]! - 2.6) < 1e-6);
+    }
 }

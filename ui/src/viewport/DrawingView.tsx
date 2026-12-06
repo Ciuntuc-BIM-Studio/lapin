@@ -563,6 +563,8 @@ export function DrawingView() {
             return;
           }
           if (d && !d.moved && e.button === 2 && !useCad.getState().step) {
+            // On a grip with a menu of its own (a curtain wall's grid line: remove it, back to its rule; forum topic 401): that menu.
+            if (!tool?.gesture && editor.onContextMenu(e)) return;
             const under = pickAny(at(e).raw);
             const target = under ? pickTarget(under) : null;
             let sel = useUi.getState().selected;

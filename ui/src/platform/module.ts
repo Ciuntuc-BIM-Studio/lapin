@@ -405,7 +405,24 @@ export interface Grip3D {
   marked?: boolean;
   /** A short text drawn beside it (a hardscape corner's number, a picked terrain point's elevation; forum topic 230). */
   badge?: string;
+  /**
+   * How far `at` lies along `dir` from where its distances are counted (a curtain wall's grid line from the wall's start or base;
+   * forum topic 401): the snap step rounds that distance, not the move. None: the move is rounded.
+   */
+  measure?: number;
+  /** Drawn whichever side the camera is on (a curtain wall's grid line, moved along the wall, not across a face; forum topic 401). */
+  bothSides?: boolean;
+  /** Its right-click menu (forum topic 401: a grid line removed or given back to its rule), each item one engine command. */
+  menu?: { label: string; run: () => GripStep | null }[];
+  /**
+   * Temporary dimensions while it is dragged, and once it was let go or clicked (forum topic 401): for the grip moved `by` metres,
+   * each from `a` to `b` (model points), drawn `out` (a unit vector) off them, its value typed to move the grip (one engine command).
+   */
+  dims?: (by: number) => GripDim3[];
 }
+
+/** A 3D grip's temporary dimension (forum topic 401): its ends, the side it is drawn on, its value and what typing it does. */
+export interface GripDim3 { key: string; a: Vec3; b: Vec3; out: Vec3; value: number; set?: (value: number) => GripStep | null; title?: string }
 
 /** A mark the engine drew: an annotation's points as drawn now, and what it tells of itself in `data`. */
 /** A drawing's mark: an annotation, or (pick) an element's own pick lines from the drawing, never drawn. data.of: the element a tag marks. */

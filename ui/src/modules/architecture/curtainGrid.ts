@@ -11,7 +11,7 @@
  */
 
 import { create } from 'zustand';
-import type { Grip, Grip3D, GripStep, GripView, Vec2, Vec3 } from '../../platform/module';
+import type { Grip, Grip3D, GripDim3, GripStep, GripView, Vec2, Vec3 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { num } from '../../engine/model';
 import { arcLength, pointAt, project, tangentAt, type Arc } from '../../viewport/arc';
@@ -55,7 +55,8 @@ export function keptCurtainLine(props: Record<string, unknown>): { line: Curtain
 
 // ─── Its own grid ────────────────────────────────────────────────────
 
-export interface GridLine { at: number; label: string; kind: 'edge' | 'rule' | 'moved' | 'added' }
+/** A line's kind: the wall's edge, the type's rule, moved or added by the user, or (under a drawn boundary) where the boundary bends, which follows it. */
+export interface GridLine { at: number; label: string; kind: 'edge' | 'rule' | 'moved' | 'added' | 'bend' }
 export interface GridLines { u: GridLine[]; v: GridLine[] }
 
 /** The grid as the engine laid it (props `gridLines`: along and up, each [place, label, kind]). */
@@ -111,7 +112,7 @@ export function curtainGridGrips(node: NodeDto, c: Arc, base: number, view?: Gri
   const { u, v } = gridLinesOf(node.props);
   if ((!lock.unlocked && !lock.keys.length) || u.length < 2 || v.length < 2) return [];
   const length = arcLength(c), height = v[v.length - 1].at;
-  const inner = (ls: GridLine[]) => ls.filter((l) => l.kind !== 'edge');
+  const inner = (ls: GridLine[]) => ls.filter((l) => l.kind !== 'edge' && l.kind !== 'bend');
   const out: Grip[] = [];
   const f = view?.frame;
   if (!f) {
@@ -160,23 +161,53 @@ export function curtainGridGrips(node: NodeDto, c: Arc, base: number, view?: Gri
   return out;
 }
 
-/** The grid's grips in 3D: each line along at half the wall's height, dragged along the wall; each line up half way along, dragged up. */
+/**
+ * A line's temporary dimensions in 3D (forum topic 401): from the line before it and to the line after it (the edges too), for the
+ * line moved `by`; each typed moves the line so that distance is what was typed. `point(x)` is the model point at x along the line's
+ * way (along the wall, or up it), `out` the side they are drawn on.
+ */
+export function gridLineDims(lines: GridLine[], k: number, by: number, point: (x: number) => Vec3, out: Vec3, set: (at: number) => GripStep): GripDim3[] {
+  const at = lines[k].at + by;
+  const prev = lines[k - 1], next = lines[k + 1];
+  const title = 'Click to type the distance: the grid line moves to match';
+  return [
+    ...(prev ? [{ key: 'before', a: point(prev.at), b: point(at), out, value: Math.max(0, at - prev.at), title, set: (d: number) => set(prev.at + d) }] : []),
+    ...(next ? [{ key: 'after', a: point(at), b: point(next.at), out, value: Math.max(0, next.at - at), title, set: (d: number) => set(next.at - d) }] : []),
+  ];
+}
+
+/**
+ * The grid's grips in 3D: each line along at half the wall's height, dragged along the wall; each line up half way along, dragged up.
+ * Forum topic 401: the snap step rounds a line's place from the start or the base (`measure`); a right-click removes it or gives it
+ * back to its rule; while it moves (and once let go) the distances to the lines either side show, each typed to set it.
+ */
 export function curtainGridGrips3d(node: NodeDto, c: Arc, base: number): Grip3D[] {
   const lock = gridLock(node.props);
   const { u, v } = gridLinesOf(node.props);
   if ((!lock.unlocked && !lock.keys.length) || u.length < 2 || v.length < 2) return [];
   const length = arcLength(c), height = v[v.length - 1].at;
   const out: Grip3D[] = [];
-  for (const l of u) {
-    if (l.kind === 'edge' || !lineUnlocked(lock, 'u', l.label)) continue;
+  const mid = pointAt(c, length / 2), t0 = tangentAt(c, length / 2);
+  u.forEach((l, k) => {
+    if (l.kind === 'edge' || l.kind === 'bend' || !lineUnlocked(lock, 'u', l.label)) return;
     const p = pointAt(c, l.at), t = tangentAt(c, l.at);
-    const at: Vec3 = { x: p.x, y: p.y, z: base + height / 2 };
-    out.push({ key: `grid:u:${l.label}`, kind: 'face', at, dir: { x: t.x, y: t.y, z: 0 }, title: title('u', l), step: (by) => moveStep(node.id, 'u', l.label, l.at + by) });
-  }
-  const mid = pointAt(c, length / 2);
-  for (const l of v) {
-    if (l.kind === 'edge' || !lineUnlocked(lock, 'v', l.label)) continue;
-    out.push({ key: `grid:v:${l.label}`, kind: 'height', at: { x: mid.x, y: mid.y, z: base + l.at }, dir: { x: 0, y: 0, z: 1 }, title: title('v', l), step: (by) => moveStep(node.id, 'v', l.label, l.at + by) });
-  }
+    const z = base + height / 2;
+    const at: Vec3 = { x: p.x, y: p.y, z };
+    const along = (x: number): Vec3 => { const q = pointAt(c, Math.max(0, Math.min(length, x))); return { x: q.x, y: q.y, z }; };
+    out.push({
+      key: `grid:u:${l.label}`, kind: 'face', bothSides: true, at, dir: { x: t.x, y: t.y, z: 0 }, title: title('u', l), measure: l.at, menu: lineMenu(node.id, 'u', l),
+      step: (by) => moveStep(node.id, 'u', l.label, l.at + by),
+      dims: (by) => gridLineDims(u, k, by, along, { x: 0, y: 0, z: 1 }, (to) => moveStep(node.id, 'u', l.label, to)),
+    });
+  });
+  v.forEach((l, k) => {
+    if (l.kind === 'edge' || !lineUnlocked(lock, 'v', l.label)) return;
+    const up = (z: number): Vec3 => ({ x: mid.x, y: mid.y, z: base + z });
+    out.push({
+      key: `grid:v:${l.label}`, kind: 'height', at: up(l.at), dir: { x: 0, y: 0, z: 1 }, title: title('v', l), measure: l.at, menu: lineMenu(node.id, 'v', l),
+      step: (by) => moveStep(node.id, 'v', l.label, l.at + by),
+      dims: (by) => gridLineDims(v, k, by, up, { x: t0.x, y: t0.y, z: 0 }, (to) => moveStep(node.id, 'v', l.label, to)),
+    });
+  });
   return out;
 }

@@ -34,26 +34,34 @@ public static class CurtainGridCommands
             return null;
         });
 
-        // {id, dir (u along, v up), line (its label), at (from the start, or from the base, metres)}: the line moves there, the panels
-        // either side of it with it. Kept as an edit from the edge it is nearer.
+        // {id, dir (u along, v up), line (its label), at (from the start, or from the base, metres), anchor?}: the line moves there, the
+        // panels either side of it with it. Kept as an edit from the edge it is nearer, or (forum topic 401, decision 1252) from the
+        // anchor given (start, middle, end; up: base, middle, top), or the one the line was given before: a line kept from the middle
+        // stays centred when the wall changes, and dragging it again only changes its offset.
         r.Command("moveCurtainGridLine", "Move grid line", (ctx, a) =>
         {
             var (w, e, dir, label) = Line(ctx, a);
             if (!e.Allows($"{dir}:{label}", dir == "u" ? $"mullion:{label}" : $"v:{label}")) throw Locked();
-            var at = Json.Number(a["at"]) is { } x && double.IsFinite(x) ? x : throw new CommandException("Where to? Give at, from the start (along) or the base (up).");
             var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
             var extent = Extent(l, dir);
             var (first, last) = CurtainGridEdits.Edges(dir);
-            var from = at <= extent / 2 ? first : last;
-            var measured = Math.Round(from == first ? at : extent - at, 6);
             var list = e.Of(dir).ToList();
             var added = list.FindIndex(x => x.Op == "add" && x.Id == label);
-            if (added >= 0) list[added] = list[added] with { From = from, At = measured };
+            var rule = added >= 0 ? default : RuleIndex(ctx.Model, w, l, dir, label);
+            var kept = added >= 0 ? list[added] : list.FirstOrDefault(x => x.Op == "move" && LabelOf(x, first, rule.N) == rule.Index);
+            var anchor = AnchorOf(a, dir) ?? kept?.Anchor;
+            // `at` from the first edge; or `offset` from the anchor (the Grid board's field).
+            var at = Json.Number(a["at"]) is { } x && double.IsFinite(x) ? x
+                : Json.Number(a["offset"]) is { } o && double.IsFinite(o) && anchor != null ? new GridLineEdit("move", first, o, 1, null, anchor).PositionIn(dir, extent)
+                : throw new CommandException("Where to? Give at, from the start (along) or the base (up).");
+            var from = at <= extent / 2 ? first : last;
+            var measured = GridLineEdit.Measured(dir, anchor ?? from, at, extent);
+            if (added >= 0) list[added] = list[added] with { From = from, At = measured, Anchor = anchor };
             else
             {
-                var (index, n) = RuleIndex(ctx.Model, w, l, dir, label);
+                var (index, n) = rule;
                 list.RemoveAll(x => x.Op == "move" && LabelOf(x, first, n) == index);
-                list.Add(new GridLineEdit("move", from, measured, from == first ? index : n + 1 - index));
+                list.Add(new GridLineEdit("move", from, measured, from == first ? index : n + 1 - index, null, anchor));
             }
             var next = e.With(dir, list);
             var (_, _, after) = CurtainWalls.LayoutWith(ctx.Model, w, next);
@@ -87,8 +95,9 @@ public static class CurtainGridCommands
             var extent = Extent(l, dir);
             var (first, last) = CurtainGridEdits.Edges(dir);
             var from = at <= extent / 2 ? first : last;
+            var anchor = AnchorOf(a, dir);
             var id = $"a{e.Next}";
-            var next = e.With(dir, e.Of(dir).Append(new GridLineEdit("add", from, Math.Round(from == first ? at : extent - at, 6), 0, id)).ToList()) with { Next = e.Next + 1 };
+            var next = e.With(dir, e.Of(dir).Append(new GridLineEdit("add", from, GridLineEdit.Measured(dir, anchor ?? from, at, extent), 0, id, anchor)).ToList()) with { Next = e.Next + 1 };
             // The bay or row it parts: its merges go to both parts.
             var split = Enumerable.Range(0, lines.Count - 1).First(i => at >= lines[i] - 1e-9 && at < lines[i + 1]);
             var gaps = next.Gaps.ToList();
@@ -263,14 +272,29 @@ public static class CurtainGridCommands
             var w = Spatial.Require(q.Model, (string?)a["id"], CurtainWalls.Class);
             var e = CurtainGridEdits.Of(w);
             var (_, c, l) = CurtainWalls.LayoutOf(q.Model, w);
-            static JsonArray Lines(IReadOnlyList<double> at, Func<int, string> label, Func<int, string> kind) =>
-                new(at.Select((x, i) => (JsonNode)new JsonObject { ["at"] = Math.Round(x, 6), ["label"] = label(i), ["kind"] = kind(i) }).ToArray());
+            JsonArray Lines(string dir, IReadOnlyList<double> at, Func<int, string> label, Func<int, string> kind) =>
+                new(at.Select((x, i) =>
+                {
+                    var o = new JsonObject { ["at"] = Math.Round(x, 6), ["label"] = label(i), ["kind"] = kind(i) };
+                    // What it is kept from (decision 1252): the anchor chosen, or the edge nearer; the board's From and offset.
+                    if (i > 0 && i < at.Count - 1) { var (anchor, offset, chosen) = AnchorAt(e, dir, x, at[^1]); o["anchor"] = anchor; o["offset"] = Math.Round(offset, 6); if (chosen) o["anchored"] = true; }
+                    return (JsonNode)o;
+                }).ToArray());
+            static JsonArray Poly(IEnumerable<(double U, double V)> pts) => new(pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.U, 6), Math.Round(p.V, 6))).ToArray());
+            var profile = CurtainWalls.ProfileOf(w);
+            // The wall's outline in elevation (forum topic 401): under a drawn boundary its base, then its top back from the end, so the
+            // board draws the gable it is, not a rectangle; the cells above the last transom (panel:i:top) as the polygons they are.
+            var outline = profile == null ? null : Poly(new[] { (0.0, 0.0), (c.Length, 0.0) }.Concat(Enumerable.Reverse(profile)));
+            var tops = l.Pieces.Where(p => p.Role == "panel" && p.Key.EndsWith(":top", StringComparison.Ordinal) && p.Outline is { Count: >= 3 })
+                .Select(p => (JsonNode)new JsonObject { ["key"] = p.Key, ["i0"] = p.I0, ["i1"] = p.I1 - 1, ["outline"] = Poly(p.Outline!.Select(q => (q.X, q.Y))) }).ToArray();
             return new JsonObject
             {
                 ["length"] = c.Length, ["height"] = l.V[^1],
-                ["profiled"] = CurtainWalls.ProfileOf(w) != null,
+                ["profiled"] = profile != null,
+                ["outline"] = outline,
+                ["tops"] = new JsonArray(tops),
                 ["unlocked"] = e.Unlocked, ["unlock"] = new JsonArray(e.Unlock.Select(k => (JsonNode)k).ToArray()),
-                ["u"] = Lines(l.U, l.UL, l.UKind), ["v"] = Lines(l.V, l.VL, l.VKind),
+                ["u"] = Lines("u", l.U, l.UL, l.UKind), ["v"] = Lines("v", l.V, l.VL, l.VKind),
                 ["cells"] = new JsonArray(CellsOf(l).Select(x => (JsonNode)new JsonObject
                 {
                     ["key"] = x.Key, ["i0"] = x.I0, ["i1"] = x.I1, ["j0"] = x.J0, ["j1"] = x.J1, ["merged"] = x.I1 > x.I0 || x.J1 > x.J0,
@@ -316,6 +340,27 @@ public static class CurtainGridCommands
     static double Extent(CurtainLayout l, string dir) => dir == "u" ? l.U[^1] : l.V[^1];
 
     static int LabelOf(GridLineEdit e, string first, int n) => e.From == first ? e.Index : n + 1 - e.Index;
+
+    /// <summary>The anchor a command names (decision 1252): start, middle or end along; base, middle or top up; none: null.</summary>
+    static string? AnchorOf(JsonObject a, string dir)
+    {
+        if ((string?)a["anchor"] is not { } anchor) return null;
+        var (first, last) = CurtainGridEdits.Edges(dir);
+        return GridLineEdit.IsAnchor(dir, anchor) ? anchor : throw new CommandException($"Measure the line from {first}, middle or {last}.");
+    }
+
+    /// <summary>
+    /// The anchor a line at <paramref name="at"/> is kept from (decision 1252) and its offset from it: the edit's own when the user
+    /// chose one; else the edge nearer and the distance from it, which is what the line keeps now.
+    /// </summary>
+    public static (string Anchor, double Offset, bool Chosen) AnchorAt(CurtainGridEdits e, string dir, double at, double extent)
+    {
+        var mine = e.Of(dir).FirstOrDefault(x => x.Anchor != null && x.Op != "remove" && Math.Abs(x.PositionIn(dir, extent) - at) < 1e-6);
+        if (mine != null) return (mine.Anchor!, mine.At, true);
+        var (first, last) = CurtainGridEdits.Edges(dir);
+        var from = at <= extent / 2 ? first : last;
+        return (from, GridLineEdit.Measured(dir, from, at, extent), false);
+    }
 
     static CommandException Locked() => new("The curtain wall's grid is locked: unlock the wall, or that line, member or cell, first.");
 
