@@ -959,6 +959,55 @@ export const scenes = [
     },
   },
   {
+    // A curved wall's temporary dimensions (forum topic 399): its lengths along its faces and its radius; 5000 typed as the radius
+    // keeps the centre and the angles. A straight wall joined to it measures its lengths to the curved wall's faces (forum topic 398).
+    id: 'wall-temp-dims-curved',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ tempDimRef: 'faces' }));
+      const brick = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      const storeyId = await t.storey();
+      // A straight wall along y = 0 to x = 6, and a quarter circle about (10, 0), radius 4, leaving it square up from (6, 0) to (10, 4).
+      const straight = (await t.cmd('architecture.addWall', { storeyId, x1: 0, y1: 0, x2: 6, y2: 0, typeId: brick })).id;
+      const curved = (await t.cmd('architecture.addWall', { storeyId, x1: 6, y1: 0, x2: 10, y2: 4, x3: 10 - 2 * Math.SQRT2, y3: 2 * Math.SQRT2, typeId: brick })).id;
+      await t.cmd('architecture.joinWalls', { a: straight, b: curved });
+      await t.ui({ keyPlan: false });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: 2, y: -1.5 }, { x: 11.5, y: 5.5 }));
+      await t.wait(800);
+      const dims = t.page.locator('[data-testid=wall-dims]');
+      const value = async (key) => Number(await dims.locator(`[data-dim="${key}"]`).getAttribute('data-value'));
+      // The straight wall: to the curved wall's inner face inside the corner, its outer face outside (forum topic 398).
+      await t.ui({ selection: straight, selected: [straight] });
+      await t.wait(900);
+      const inner = 10 - Math.sqrt(4.15 ** 2 - 0.15 ** 2), outer = 10 - Math.sqrt(3.85 ** 2 - 0.15 ** 2);
+      t.expect(Math.abs(await value('l:left') - inner) < 1e-3 && Math.abs(await value('l:right') - outer) < 1e-3,
+        `the straight wall's lengths run to the curved wall's faces (${await value('l:left')}, ${await value('l:right')})`);
+      // The curved wall: its lengths along its faces and its radius.
+      await t.ui({ selection: curved, selected: [curved] });
+      await t.wait(900);
+      t.expect(await dims.getAttribute('data-curved') === 'true', 'a curved wall shows its own temporary dimensions');
+      t.expect(Math.abs(await value('r') - 4) < 1e-6, `its radius, 4000 to its axis (${await value('r')})`);
+      const left = (Math.PI / 2 - Math.asin(0.15 / 4.15)) * 4.15, right = (Math.PI / 2 + Math.asin(0.15 / 3.85)) * 3.85;
+      t.expect(Math.abs(await value('a:left') - left) < 1e-3 && Math.abs(await value('a:right') - right) < 1e-3,
+        `its lengths along its faces from the straight wall's faces (${await value('a:left')}, ${await value('a:right')})`);
+      const [x0, y0] = await t.planPoint(2, 5.5);
+      const [x1, y1] = await t.planPoint(11.5, -1.5);
+      await t.shot('wall-temp-dims-curved', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
+      // 5000 typed as the radius: the centre and the angles kept.
+      await dims.locator('[data-dim="r"] [data-value-hit]').click();
+      await t.page.locator('[data-field=temp-dim]').fill('5000');
+      await t.page.locator('[data-field=temp-dim]').press('Enter');
+      await t.wait(900);
+      const w = (await t.nodes()).find((n) => n.id === curved);
+      const [sx, sy] = w.props.start, [ex, ey] = w.props.end;
+      t.expect(Math.abs(Math.hypot(sx - 10, sy) - 5) < 1e-3 && Math.abs(Math.hypot(ex - 10, ey) - 5) < 1e-3,
+        `5000 typed: both ends 5 m from the centre (${JSON.stringify([w.props.start, w.props.end])})`);
+      await t.ui({ selection: null, selected: [] });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // A wall's temporary dimensions (decision 693): a partition inside a room shows its distances across to the walls either side
     // and from its free ends to the walls ahead; 2000 typed to the north wall moves it, a wall joined to it following (decision
     // 1180); while drawing, the same, read only.

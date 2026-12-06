@@ -127,7 +127,11 @@ While you draw, the line you click is measured by the same choice: with **Faces 
 
 ![Core face to core face while a wall is drawn](shots/wall-temp-dims-core.webp)
 
-Curved walls have no temporary dimensions, and walls are not measured to curved walls.
+**A curved wall** has its own: its **length along each face** as the arc runs, outside the wall on each side (from the face of the straight wall joined at each end that this face really runs to, as for a straight wall, or from its own end; one length along its axis or its core's centre when that is your reference), and its **radius**, from the centre along the ray through the arc's middle to its reference line (the line it keeps, else its axis; to its axis or its core's centre when that is your reference). Click the radius's dot at the wall to measure it to the inner or outer face, a core face or the axis instead. A length typed turns the free end (else its end) about the centre, the radius kept; a radius typed keeps the centre and the angles, the walls joined at its ends following. Each is one step to undo, and the padlock makes an arc-length or a radial dimension of the view.
+
+A straight wall joined to a curved one measures its length to the curved wall's faces (its inner face on the inside of the corner, its outer face outside), as at a corner of two straight walls. Walls are not measured across or along to curved walls.
+
+![A curved wall's lengths along its faces and its radius](shots/wall-temp-dims-curved.webp)
 
 ![A wall's temporary dimensions: across to the walls either side, along to the wall its end runs toward](shots/wall-temp-dimensions.webp)
 

@@ -14,8 +14,16 @@ namespace Lapin.Platform;
 public sealed record DimLine(
     string Id, string Name, string Kind, Vec2 Start, Vec2 End, double FaceMin, double FaceMax, double CoreMin, double CoreMax,
     double? Reference = null, string? Part = null,
-    IReadOnlyList<string>? JoinsStart = null, IReadOnlyList<string>? JoinsEnd = null, IReadOnlyList<string>? JoinsPath = null)
+    IReadOnlyList<string>? JoinsStart = null, IReadOnlyList<string>? JoinsEnd = null, IReadOnlyList<string>? JoinsPath = null,
+    double Rise = 0)
 {
+    /// <summary>
+    /// A curved wall's arc (<see cref="PathCurve"/>'s rise off the chord <see cref="Start"/>–<see cref="End"/>, positive to its
+    /// left; 0: straight): its faces and core then lie as far left of the arc. Curved walls come only so that a straight wall
+    /// joined to one measures to its faces (forum topic 398); nothing measures across or along to them.
+    /// </summary>
+    public bool IsArc => Math.Abs(Rise) > 1e-6;
+
     /// <summary>
     /// The middle of its core (decision 738, Revit's "Center of core"), metres left of its axis: off the axis when the core is not
     /// centred on it (a wall with more than one core layer, an imported wall's layers offset, a column's section off its point).
@@ -69,6 +77,7 @@ public static class DimLines
                 };
                 if (l.Part != null) o["part"] = l.Part;
                 if (l.Reference is { } rf) o["reference"] = Math.Round(rf, 9);
+                if (l.IsArc) o["arc"] = Math.Round(l.Rise, 9);
                 if (l.JoinsStart != null || l.JoinsEnd != null || l.JoinsPath != null)
                     o["joins"] = new JsonObject { ["start"] = Ids(l.JoinsStart), ["end"] = Ids(l.JoinsEnd), ["path"] = Ids(l.JoinsPath) };
                 lines.Add((JsonNode)o);

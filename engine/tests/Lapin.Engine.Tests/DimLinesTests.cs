@@ -165,4 +165,27 @@ public class DimLinesTests
         Assert.Throws<CommandException>(() => Lines(f, new JsonObject()));
         Assert.Empty(All(Lines(f, new JsonObject { ["storeyId"] = f.Storey, ["kinds"] = new JsonArray("slab") })));
     }
+    [Fact]
+    public void A_curved_wall_comes_with_its_arc_and_faces_so_the_straight_wall_joined_to_it_can_measure_to_them()
+    {
+        // Forum topic 398: a straight wall joined to a curved one measured its length to the curved wall's axis.
+        var f = Make();
+        var brick = f.Type("Brick 300", ("Brick", 0.3, true));
+        var straight = f.Wall(0, 0, 6, 0, brick);
+        var curved = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 6, ["y1"] = 0, ["x2"] = 6, ["y2"] = 4, ["x3"] = 8, ["y3"] = 2, ["typeId"] = brick })!["id"]!;
+        var before = f.Model.Revision;
+        var r = Lines(f, new JsonObject { ["storeyId"] = f.Storey });
+        var c = Of(r, curved);
+        Assert.Equal(new[] { 6.0, 0 }, Nums(c["start"]));
+        Assert.Equal(new[] { 6.0, 4 }, Nums(c["end"]));
+        // Through (8, 2): it rises 2 m to the right of start → end.
+        Assert.Equal(-2.0, (double)c["arc"]!, 6);
+        Assert.Equal(new[] { -0.15, 0.15 }, Nums(c["faces"]));
+        Assert.Null(Of(r, straight)["arc"]);
+        Assert.Contains(curved, Ids(Of(r, straight)["joins"]!["end"]));
+        // The older query keeps to straight walls.
+        var old = f.Session.Query("architecture.wallLines", new JsonObject { ["storeyId"] = f.Storey })!["walls"]!.AsArray().Select(x => (string?)x!["id"]).ToList();
+        Assert.DoesNotContain(curved, old);
+        Assert.Equal(before, f.Model.Revision);
+    }
 }

@@ -20,7 +20,7 @@ import { DIM_REFS, DIM_REF_LABELS, framePoint, refOfPlace, type AxisLine, type D
 
 interface Answer {
   storeyId: string;
-  lines: { id: string; name: string; kind: string; part?: string; start: [number, number]; end: [number, number]; faces: [number, number]; core: [number, number]; coreCentre?: number; reference?: number; joins?: DimLineInfo['joins'] }[];
+  lines: { id: string; name: string; kind: string; part?: string; start: [number, number]; end: [number, number]; faces: [number, number]; core: [number, number]; coreCentre?: number; reference?: number; joins?: DimLineInfo['joins']; arc?: number }[];
 }
 
 /** The storey's lines from the engine, asked again whenever the model changes; the last answer kept until the next. */
@@ -37,7 +37,7 @@ export function useDimLines(storeyId: string | null): DimLineInfo[] | null {
         storeyId: r.storeyId,
         lines: r.lines.map((w) => ({
           id: w.id, name: w.name, kind: w.kind, part: w.part, a: { x: w.start[0], y: w.start[1] }, b: { x: w.end[0], y: w.end[1] },
-          faces: w.faces, core: w.core, coreCentre: w.coreCentre, reference: w.reference, joins: w.joins,
+          faces: w.faces, core: w.core, coreCentre: w.coreCentre, reference: w.reference, joins: w.joins, arc: w.arc,
         })),
       });
     });
@@ -82,6 +82,13 @@ export function DimRefChoice() {
   );
 }
 
+/** A dot's right click: this dimension's other end made the default for every one, or any of the five; or the whole dialog (decision 738). */
+export const dimRefMenu = (x: number, y: number, make: DimRef, current: DimRef) => openContextMenu(x, y, [
+  { label: 'Make this the default', hint: DIM_REF_LABELS[make], onSelect: () => setDimRef(make) },
+  ...DIM_REFS.map((r) => ({ label: DIM_REF_LABELS[r], checked: r === current, onSelect: () => setDimRef(r) })),
+  { label: 'Temporary dimension properties…', onSelect: openTempDimProperties },
+]);
+
 /** One host's dimensions as the component draws them: its line, what it measured, and what a typed value does. */
 export interface HostDims {
   host: Host;
@@ -96,12 +103,7 @@ export interface HostDims {
 export function TempDimSet({ testId, className, sets, live, drawing, pick, toScreen, scale, view }:
   { testId: string; className: string; sets: HostDims[]; live: boolean; drawing?: boolean; pick: (key: string, p: DimPick) => void } & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'>) {
   const current = useDimRef();
-  // A dot's right click: this dimension's other end made the default for every one, or any of the five; or the whole dialog (decision 738).
-  const menu = (x: number, y: number, make: DimRef) => openContextMenu(x, y, [
-    { label: 'Make this the default', hint: DIM_REF_LABELS[make], onSelect: () => setDimRef(make) },
-    ...DIM_REFS.map((r) => ({ label: DIM_REF_LABELS[r], checked: r === current, onSelect: () => setDimRef(r) })),
-    { label: 'Temporary dimension properties…', onSelect: openTempDimProperties },
-  ]);
+  const menu = (x: number, y: number, make: DimRef) => dimRefMenu(x, y, make, current);
   const viewId = view.id ?? `plan:${view.storeyId}`;
   const items: Shown[] = [];
   for (const { host, dims, commit, valueTitle, ownTitle } of sets) {

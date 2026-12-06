@@ -23,6 +23,7 @@
  */
 
 import type { Vec2 } from '../platform/module';
+import { arcFrame, arcLength, tangentAt } from './arc';
 
 /**
  * Where temporary dimensions measure from and to (decision 733; decision 738: Revit's Temporary Dimension Properties): the
@@ -56,7 +57,30 @@ export interface DimLineInfo {
   faces: [number, number]; core?: [number, number]; reference?: number; joins?: Joins;
   /** The middle of its core, left of its axis (decision 738; the middle of `core`, else of `faces`, when not given). */
   coreCentre?: number;
+  /**
+   * A curved wall's arc: its rise off the chord `a`→`b` (positive to its left), its faces as far left of the arc. Only measured
+   * to by the straight walls joined to it (forum topic 398); nothing measures across or along to it.
+   */
+  arc?: number;
 }
+
+/** Whether a line is a curved wall's arc. */
+export const isCurved = (w: { arc?: number }) => Math.abs(w.arc ?? 0) > 1e-6;
+
+/**
+ * Where the line through `o` along the unit `d` meets the circle `yw` left of a curved line's arc, metres along it from `o`: the
+ * crossing nearest `near`; null when it misses the circle (forum topic 398).
+ */
+export function crossArc(w: DimLineInfo, yw: number, o: Vec2, d: Vec2, near: number): number | null {
+  const f = arcFrame({ a: w.a, b: w.b, rise: w.arc ?? 0 });
+  const R = f.r + Math.sign(w.arc ?? 0) * yw;
+  if (!(R > 1e-9)) return null;
+  const q = sub(o, f.centre), bq = dot(d, q), c = dot(q, q) - R * R, disc = bq * bq - c;
+  if (disc < 0) return null;
+  const r = Math.sqrt(disc), s0 = -bq - r, s1 = -bq + r;
+  return Math.abs(s0 - near) <= Math.abs(s1 - near) ? s0 : s1;
+}
+
 
 /** A grid axis: `id` the grid's id and the axis's tag (`grid#B`). */
 export interface AxisLine { id: string; name: string; a: Vec2; b: Vec2 }
@@ -195,7 +219,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
   const nearOf = (s: { el: DimLineInfo | null; at: (yw: number) => number; y: number }) =>
     s.el ? Math.min(...s.el.faces.map((v) => Math.abs(s.at(v) - h.ref))) : Math.abs(s.y - h.ref);
   const all: { line: DimLineInfo | AxisLine; el: DimLineInfo | null }[] = [
-    ...lines.filter((w) => w.id !== h.id).map((w) => ({ line: w, el: w })), ...axes.map((x) => ({ line: x, el: null }))];
+    ...lines.filter((w) => w.id !== h.id && !isCurved(w)).map((w) => ({ line: w, el: w })), ...axes.map((x) => ({ line: x, el: null }))];
   // The walls joined at the host's ends, and a parallel one beyond the corner of one of them (forum topic 240): taken when
   // nothing beside the host faces it on that side.
   const atEnds = new Set([...(h.joins?.start ?? []), ...(h.joins?.end ?? [])]);
@@ -250,7 +274,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     const sE = end === 'start' ? 0 : f.length, out1 = end === 'start' ? -1 : 1;
     let best: { w: DimLineInfo; at: (yw: number) => number; near: number } | null = null;
     for (const w of lines) {
-      if (w.id === h.id || h.joins[end].includes(w.id)) continue;
+      if (w.id === h.id || h.joins[end].includes(w.id) || isCurved(w)) continue;
       const dw = unit(sub(w.b, w.a)), c = cross(f.d, dw);
       if (Math.abs(c) <= PARALLEL) continue;
       const nw = { x: -dw.y, y: dw.x };
@@ -341,11 +365,14 @@ function lengthDims(h: Host, lines: DimLineInfo[], picks: Record<string, DimPick
     const o = { x: f.o.x + f.n.x * y, y: f.o.y + f.n.y * y };
     const endPlaces = (end: 'start' | 'end'): { what: string; at: number }[] & { pick?: number } => {
       const sE = end === 'start' ? 0 : f.length, inward = end === 'start' ? 1 : -1;
-      const w = (h.joins?.[end] ?? []).map((id) => byId.get(id)).find((x) => !!x && Math.abs(cross(f.d, unit(sub(x.b, x.a)))) > PARALLEL);
+      const w = (h.joins?.[end] ?? []).map((id) => byId.get(id))
+        .find((x) => !!x && (isCurved(x) || Math.abs(cross(f.d, unit(sub(x.b, x.a)))) > PARALLEL));
       if (!w) return Object.assign([{ what: 'end', at: sE }], { pick: 0 });
+      const curved = isCurved(w);
       const dw = unit(sub(w.b, w.a)), c = cross(f.d, dw), nw = { x: -dw.y, y: dw.x };
-      // Where the side's line meets the line yw left of w's axis, metres along the host.
-      const at = (yw: number) => cross(sub({ x: w.a.x + nw.x * yw, y: w.a.y + nw.y * yw }, o), dw) / c;
+      // Where the side's line meets the line yw left of w's axis (a curved wall's: the circle yw left of its arc, the crossing
+      // nearest the host's end: forum topic 398), metres along the host.
+      const at = (yw: number) => curved ? crossArc(w, yw, o, f.d, sE) ?? sE : cross(sub({ x: w.a.x + nw.x * yw, y: w.a.y + nw.y * yw }, o), dw) / c;
       // Near: the face toward the host's body.
       const byInward = (p: number[]) => [...p].map(at).sort((u, v) => inward * (v - u));
       const [nf, ff] = byInward(w.faces);
@@ -358,7 +385,9 @@ function lengthDims(h: Host, lines: DimLineInfo[], picks: Record<string, DimPick
       // A corner (the two walls end there): the side the other turns toward runs to its near face, the outer side to its far face.
       // A T (the host ends on its side): both to its near face.
       const corner = (w.joins?.start ?? []).includes(h.id ?? '\u0000') ? 1 : (w.joins?.end ?? []).includes(h.id ?? '\u0000') ? -1 : 0;
-      const inner = corner === 0 || dot({ x: dw.x * corner, y: dw.y * corner }, f.n) * side > 0;
+      // Which way the other runs from the corner: along its axis, a curved one along its arc's tangent at the end it meets the host by.
+      const away = !curved ? dw : (() => { const arc = { a: w.a, b: w.b, rise: w.arc ?? 0 }; return tangentAt(arc, corner < 0 ? arcLength(arc) : 0); })();
+      const inner = corner === 0 || dot({ x: away.x * corner, y: away.y * corner }, f.n) * side > 0;
       const find = (what: string) => opts.findIndex((x) => x.what === what);
       const face = (kind: 'face' | 'core face') => find(`${inner ? 'near' : 'far'} ${kind}`);
       const pick = mode === 'axis' ? find('axis')

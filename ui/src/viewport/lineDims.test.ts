@@ -66,3 +66,27 @@ describe('temporary dimensions by the dimension reference (decision 733)', () =>
     expect(readPrefs({ tempDimRef: 'skin' }).tempDimRef).toBe('core');
   });
 });
+
+describe('a straight wall joined to a curved one (forum topic 398)', () => {
+  // A wall 300 thick along y = 0 to x = 6, joined at its end to a curved wall (300 thick) that leaves it square, up from
+  // (6, 0), and bends round its centre (10, 0) to (10, 4): a quarter circle of radius 4, rising 4 − 2√2 to its chord's left.
+  const rise = 4 - 2 * Math.SQRT2;
+  const straight = { ...L('S', [0, 0], [6, 0], [-0.15, 0.15]), joins: { start: [], end: ['C'], path: [] } };
+  const curved = { ...L('C', [6, 0], [10, 4], [-0.15, 0.15]), arc: rise, joins: { start: ['S'], end: [], path: [] } };
+  const len = (mode: DimRef) => Object.fromEntries(lineDims(hostOf(straight), [straight, curved], [], {}, { mode, length: true })
+    .filter((d) => d.kind === 'length').map((d) => [d.key, val(d)]));
+
+  it('its length runs to the curved wall\'s faces, as at a straight corner: the inner face inside, the outer outside', () => {
+    // The left face (y = 0.15) meets the curved wall's face toward it, radius 4.15: x = 10 − √(4.15² − 0.15²).
+    const inner = 10 - Math.sqrt(4.15 ** 2 - 0.15 ** 2), outer = 10 - Math.sqrt(3.85 ** 2 - 0.15 ** 2);
+    expect(len('faces')).toEqual({ 'l:left': val({ value: inner }), 'l:right': val({ value: outer }) });
+    // Axes: to its axis, radius 4.
+    expect(len('axis')).toEqual({ 'l:axis': 6 });
+  });
+
+  it('the curved wall is never measured across or along to, nor its chord taken for a line', () => {
+    const free = { ...L('F', [6.5, 1], [6.5, 3], [-0.1, 0.1]) };
+    const ds = lineDims(hostOf(free), [free, curved], [], {}, { mode: 'faces', along: true });
+    expect(ds.some((d) => d.target.id === 'C')).toBe(false);
+  });
+});

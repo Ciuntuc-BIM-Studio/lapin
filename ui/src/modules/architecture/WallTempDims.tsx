@@ -10,7 +10,8 @@
  * Escape leaves it. The padlock makes a permanent dimension of the view. A selected
  * wall shows its length along each face too (forum topic 240), from the faces of the walls joined at its ends, each witness end
  * cycling on a click; a length typed moves its free end (else its end). Across, a parallel wall beyond the corner of a wall it
- * is joined to gives the offsets from the interior and exterior corners.
+ * is joined to gives the offsets from the interior and exterior corners. A selected curved wall shows its lengths along its
+ * faces and its radius (forum topic 399, `ArcWallDims` below).
  */
 
 import type { PlanOverlayProps } from '../../platform/module';
@@ -18,9 +19,13 @@ import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { useGripDrag } from '../../viewport/gripDrag';
 import { useDrawnPath } from '../../viewport/drawnPath';
-import { arcOf, isArc } from '../../viewport/arc';
+import { arcOf, isArc, type Arc } from '../../viewport/arc';
 import { referenceArc } from '../../viewport/wallReference';
-import { TempDimSet, useAxes, useDimLines, useDimRef, usePicks } from '../../viewport/LineTempDims';
+import { TempDimSet, dimRefMenu, useAxes, useDimLines, useDimRef, usePicks } from '../../viewport/LineTempDims';
+import { Marks, ROW_PX, type Shown } from '../../viewport/TempDimMarks';
+import { arcDims, arcPoint, circleOf, commitArcLength, commitRadius, type ArcDim, type ArcHost } from '../../viewport/arcDims';
+import { refOfPlace, type DimLineInfo, type DimPick, type DimRef } from '../../viewport/lineDims';
+import { hasModule } from '../../platform/brand';
 import { t } from '../../i18n';
 import { chainMode } from '../core/chainTool';
 import { newWallSection } from './newWallSection';
@@ -48,8 +53,13 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   if (wall) {
     const c = arcOf(wall.props);
     const info = lines.find((w) => w.id === wall.id);
-    if (!c || isArc(c) || !info) return null;
+    if (!c || !info) return null;
     if (drag && drag.owners.includes(wall.id)) return null;
+    // A curved wall: its lengths along its faces and its radius (forum topic 399).
+    if (isArc(c)) {
+      const h: ArcHost = { id: wall.id, axis: c, ref: referenceArc(wall.props)?.left ?? info.reference ?? 0, faces: info.faces, core: info.core, coreCentre: info.coreCentre, joins: info.joins ?? { start: [], end: [], path: [] } };
+      return <ArcWallDims host={h} lines={lines} picks={picks} pick={pick} mode={mode} toScreen={toScreen} scale={scale} view={view} />;
+    }
     host = hostOf(info, referenceArc(wall.props)?.left ?? 0);
     live = true;
   } else if (drawing) {
@@ -80,5 +90,75 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
             : t('Click to type the distance: the wall\'s end moves to match'),
         ownTitle: t('Click: measure from the wall\'s reference line, its near face or its far face'),
       }]} />
+  );
+}
+
+/**
+ * A curved wall's temporary dimensions (forum topic 399, viewport/arcDims.ts): its length along each face as the arc runs,
+ * outside the wall on that side, and its radius along the ray through the arc's middle. A length typed turns the free end
+ * about the centre (the walls joined there let go, as a straight wall's end); a radius typed keeps the centre and the angles,
+ * the walls joined at its ends following. One undo step each; the padlock makes an arc-length or radial dimension of the view.
+ */
+function ArcWallDims({ host, lines, picks, pick, mode, toScreen, scale, view }: {
+  host: ArcHost; lines: DimLineInfo[]; picks: Record<string, DimPick>; pick: (key: string, p: DimPick) => void; mode: DimRef;
+} & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'>) {
+  const dims = arcDims(host, lines, picks, mode);
+  if (!dims.length) return null;
+  const c = circleOf(host);
+  const viewId = view.id ?? `plan:${view.storeyId}`;
+  const update = (axis: Arc | null, detach: boolean) => axis
+    ? execute('architecture.updateWall', { id: host.id, x1: axis.a.x, y1: axis.a.y, x2: axis.b.x, y2: axis.b.y, arc: axis.rise, ...(detach ? { detachJoinedEnds: true } : {}) })
+    : Promise.resolve(null);
+  // The radius runs from the centre along the ray through the arc's middle.
+  const mid = arcPoint(host, 0, c.sweep / 2);
+  const ray = { x: (mid.x - c.centre.x) / c.r, y: (mid.y - c.centre.y) / c.r };
+  const endTitle = t('Click: the next reference at this end (near face, far face, core faces, axis)');
+  const menuOf = (d: ArcDim) => (p: { x: number; y: number }) => dimRefMenu(p.x, p.y,
+    d.kind === 'radius' ? (d.ownWhat === 'reference' ? 'reference' : refOfPlace(d.ownWhat.replace(/^(inner|outer) /, 'near '))) : refOfPlace(d.options[d.opt].what), mode);
+  const items: Shown[] = dims.map((d): Shown => {
+    if (d.kind === 'radius') {
+      // Its line on the ray itself: `out` past the row's distance sets it to the side.
+      const pt = (s: number, out: number) => toScreen({
+        x: c.centre.x + ray.x * s - ray.y * ((out - ROW_PX[0]) / scale), y: c.centre.y + ray.y * s + ray.x * ((out - ROW_PX[0]) / scale),
+      });
+      return {
+        key: d.key, row: 0, a: d.a, b: d.b, pt, steps: 1, value: d.value,
+        data: { ref: 'centre', what: 'centre', own: d.ownWhat, target: host.id },
+        cycleOwn: d.ownOptions.length > 1 ? () => pick(d.key, { own: d.own + 1 }) : undefined,
+        ownTitle: t('Click: the radius to the wall\'s reference line, its inner or outer face, its core or its axis'),
+        valueTitle: t('Click to type the radius: the wall keeps its centre and its angles'),
+        commit: (v) => update(commitRadius(host, d, v), false),
+        onMenu: menuOf(d),
+        permanent: hasModule('drafting') ? () => {
+          const on = { x: c.centre.x + ray.x * d.radius, y: c.centre.y + ray.y * d.radius };
+          const at = { x: c.centre.x + ray.x * d.radius * 0.6, y: c.centre.y + ray.y * d.radius * 0.6 };
+          void execute('drafting.addDimension', { viewId, dimKind: 'radial', c: [c.centre.x, c.centre.y], a: [on.x, on.y], at: [at.x, at.y] });
+        } : undefined,
+      };
+    }
+    const side = d.side ?? 1;
+    const outer = side > 0 ? Math.max(...host.faces) : Math.min(...host.faces);
+    const pt = (s: number, out: number) => toScreen(arcPoint(host, outer + (side * out) / scale, s / d.radius));
+    return {
+      key: d.key, row: 0, a: d.a, b: d.b, pt, steps: 32, value: d.value,
+      data: { ref: 'length', what: d.options[d.opt].what, own: d.ownWhat, target: host.id },
+      refTitle: `${endTitle} · ${t('Right click: make it the default')}`,
+      cycleRef: d.options.length > 1 ? () => pick(d.key, { opt: d.opt + 1 }) : undefined,
+      cycleOwn: d.ownOptions.length > 1 ? () => pick(d.key, { own: d.own + 1 }) : undefined,
+      ownTitle: endTitle,
+      valueTitle: t('Click to type the wall\'s length along this face: its free end (else its end) turns about the centre to match'),
+      commit: (v) => update(commitArcLength(host, d, v), true),
+      onMenu: menuOf(d),
+      permanent: hasModule('drafting') ? () => {
+        const at = arcPoint(host, outer + (side * ROW_PX[0]) / scale, (d.a + d.b) / 2 / d.radius);
+        const start = c.start + (c.sense * Math.min(d.a, d.b)) / d.radius, sweep = (c.sense * Math.abs(d.b - d.a)) / d.radius;
+        void execute('drafting.addDimension', { viewId, dimKind: 'arc', c: [c.centre.x, c.centre.y], r: d.radius, start, sweep, at: [at.x, at.y] });
+      } : undefined,
+    };
+  });
+  return (
+    <g className="temp-dims wall-dims" data-testid="wall-dims" data-curved="true">
+      <Marks items={items} live />
+    </g>
   );
 }

@@ -125,7 +125,11 @@ Cât desenezi, linia pe care dai clic se măsoară după aceeași alegere: cu **
 
 ![De la fața miezului la fața miezului cât se desenează un perete](shots/wall-temp-dims-core.webp)
 
-Pereții curbi nu au cote temporare, iar pereții nu se măsoară la pereți curbi.
+**Un perete curb** are cotele lui: **lungimea pe fiecare față**, cum merge arcul, în afara peretelui pe fiecare parte (de la fața peretelui drept îmbinat la fiecare capăt până la care merge într-adevăr acea față, ca la un perete drept, sau de la capătul lui; o singură lungime pe axă sau pe centrul miezului când aceasta e referința ta), și **raza**, din centru, pe raza prin mijlocul arcului, până la linia lui de referință (linia pe care o păstrează, altfel axa; până la axă sau la centrul miezului când aceasta e referința ta). Clic pe punctul razei de la perete o măsoară în schimb până la fața interioară sau exterioară, la o față a miezului sau la axă. O lungime scrisă rotește capătul liber (altfel capătul) în jurul centrului, raza păstrându-se; o rază scrisă păstrează centrul și unghiurile, iar pereții îmbinați la capete îl urmează. Fiecare e un singur pas de anulare, iar lacătul face din ea o cotă de lungime de arc sau o cotă de rază a vederii.
+
+Un perete drept îmbinat cu unul curb își măsoară lungimea până la fețele peretelui curb (fața interioară în interiorul colțului, cea exterioară în afară), ca la colțul a doi pereți drepți. Pereții nu se cotează de-a curmezișul sau în lung la pereți curbi.
+
+![Lungimile unui perete curb pe fețele lui și raza lui](shots/wall-temp-dims-curved.webp)
 
 ![Cotele temporare ale unui perete: de-a curmezișul la pereții de o parte și de alta, în lung la peretele spre care merge capătul](shots/wall-temp-dimensions.webp)
 

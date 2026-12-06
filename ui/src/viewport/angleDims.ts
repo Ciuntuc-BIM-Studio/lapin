@@ -11,7 +11,7 @@
  */
 
 import type { Vec2 } from '../platform/module';
-import type { DimLineInfo } from './lineDims';
+import { isCurved, type DimLineInfo } from './lineDims';
 
 /** What an angle is measured from: a ray (`ray`: only that way, a previous segment) or a line (either way, the nearer). */
 export interface AngleRef { dir: Vec2; ray: boolean; what: 'previous' | 'element' | 'x'; name?: string; id?: string }
@@ -75,7 +75,8 @@ function inFrame(l: { a: Vec2; b: Vec2 }, p: Vec2) {
 }
 
 const half = (l: DimLineInfo) => Math.max(...l.faces.map(Math.abs));
-const straightKinds = (l: DimLineInfo) => (l.kind ?? 'wall') === 'wall' || l.kind === 'beam';
+/** Straight walls and beams (curved walls come in view.dimLines for the lengths joined to them only: forum topic 398). */
+const straightKinds = (l: DimLineInfo) => ((l.kind ?? 'wall') === 'wall' || l.kind === 'beam') && !isCurved(l);
 
 /** The wall or beam a point lies on (within its thickness, along its length), nearest its axis: the reference a segment drawn from it starts at. */
 export function elementAt(p: Vec2, lines: DimLineInfo[], tol = 1e-3): AngleRef | null {
@@ -119,7 +120,7 @@ function crossing(a0: Vec2, u: Vec2, b0: Vec2, v: Vec2): Vec2 | null {
  */
 export function meetingAngles(host: DimLineInfo, lines: DimLineInfo[]): Meeting[] {
   const v = sub(host.b, host.a), len = Math.hypot(v.x, v.y);
-  if (!(len > 1e-6)) return [];
+  if (!(len > 1e-6) || isCurved(host)) return [];
   const d = unit(v);
   const out: Meeting[] = [];
   for (const end of ['start', 'end'] as const) {

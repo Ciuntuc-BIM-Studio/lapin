@@ -30,6 +30,7 @@ public static class WallLines
         var walls = new JsonArray();
         foreach (var l in LinesOf(m, storeyId))
         {
+            if (l.IsArc) continue; // this older query keeps to straight walls
             var entry = new JsonObject
             {
                 ["id"] = l.Id, ["name"] = l.Name, ["start"] = J(l.Start), ["end"] = J(l.End),
@@ -45,20 +46,22 @@ public static class WallLines
 
     /// <summary>
     /// The storey's straight walls as temporary-dimension lines (decision 733, <see cref="DimLines"/>): axis, faces, core faces
-    /// (the whole wall when no layer is core), the reference line it keeps, its joins. Curved walls are left out.
+    /// (the whole wall when no layer is core), the reference line it keeps, its joins. Curved walls come with their arc
+    /// (<see cref="DimLine.Rise"/>), for the straight walls joined to them to measure to their faces (forum topic 398).
     /// </summary>
     public static IEnumerable<DimLine> LinesOf(IModelView m, string storeyId)
     {
         foreach (var w in m.OfClass(IfcClass.Wall))
         {
             if (Spatial.StoreyOf(m, w.Id)?.Id != storeyId) continue;
-            if (PathCurve.Of(w).IsArc || Walls.Frame(w, m) is not { } g) continue;
+            if (Walls.Frame(w, m) is not { } g) continue;
+            var curve = PathCurve.Of(w);
             var bands = Walls.Section(m, w);
             var core = bands.Where(b => b.Core).ToList();
             var (c0, c1) = core.Count > 0 ? (core.Min(b => b.From), core.Max(b => b.To)) : (g.YMin, g.YMax);
             var reference = WallReference.Before(m, w);
             var (atStart, atEnd, along) = DimLines.JoinsOf(m, w.Id);
-            yield return new DimLine(w.Id, w.Name, "wall", g.Start, g.End, g.YMin, g.YMax, c0, c1, reference, null, atStart, atEnd, along);
+            yield return new DimLine(w.Id, w.Name, "wall", g.Start, g.End, g.YMin, g.YMax, c0, c1, reference, null, atStart, atEnd, along, curve.IsArc ? curve.Rise : 0);
         }
     }
 }
