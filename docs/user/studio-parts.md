@@ -172,7 +172,7 @@ A **size** is a named set of values (Revit's family types, Inventor's iPart rows
 
 ## In the model: the published parameters
 
-Back in the model, a placed part's Properties show **only its published parameters**. An instance parameter is a field to edit for this object (an empty field is the part's value); a type parameter is read-only, with a *type* badge; a derived one is read-only with a *formula* badge and its formula on hover. **Parts editor (Tab)** goes into the editor, where the rest is set up. With several objects of a part selected, a value is set on all of them. If the part has sizes, a **Size** select there picks one for the object.
+Back in the model, a placed part's Properties show **only its published parameters**. An instance parameter is a field to edit for this object (an empty field is the part's value); a type parameter is read-only, with a *type* badge; a derived one is read-only with a *formula* badge and its formula on hover. **Parts editor (Tab)**, in the **Part** section at the head of Properties, goes into the editor, where the rest is set up. With several objects of a part selected, a value is set on all of them. If the part has sizes, a **Size** select there picks one for the object.
 
 ## A part's values in schedules, filters and the estimate
 

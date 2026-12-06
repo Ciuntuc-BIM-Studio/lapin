@@ -6,7 +6,7 @@
 
 import { backdropClose } from '../../../shell/Dialog';
 import { useEffect, useState } from 'react';
-import { Component, FlipHorizontal2, Pencil, RotateCw, X } from 'lucide-react';
+import { Component, FlipHorizontal2, Pencil, PencilRuler, RotateCw, X } from 'lucide-react';
 import type { NodeDto } from '../../../engine/protocol';
 import type { ToolDef } from '../../../platform/module';
 import { activate, useToolTick } from '../../../platform/modules';
@@ -16,6 +16,7 @@ import { formatLength, parseLength } from '../../../engine/unitsStore';
 import { t as tr } from '../../../i18n';
 import { registerDraftMenu } from '../../../viewport/draftMenu';
 import { registerConvertHandoff } from '../../core/convertHandoffs';
+import { editPart } from '../editMode';
 import { partsDialog, listFamilies, previewFamily, useFamilies, useFromSketch, usePlaceFamily, sizeValues, sizesOf } from './familyApi';
 import { IFC_CLASSES, className, isInsert, parseValue, placedEdges, planEdges, sketchSources, valuesOf, type FamilyDto } from './familyModel';
 
@@ -147,6 +148,9 @@ export function PartSection({ node }: { node: NodeDto }) {
       <dt>Part</dt>
       <dd className="row"><strong data-no-i18n>{family.name}</strong><span className="grow" />
         <button type="button" className="btn small" data-field="part-manager" onClick={() => openParts(family.id)}>Parts…</button></dd>
+      {/* The way into the Parts editor, at the head of the part's Properties: never inside Parameters, which may be folded away. */}
+      <dt />
+      <dd><button type="button" className="btn small" data-field="edit-part-link" title="Tab, or a double click on it in 3D" onClick={() => editPart(node.id)}><PencilRuler size={12} />Parts editor (Tab)</button></dd>
       <dt>IFC class</dt><dd className="muted" data-no-i18n>{className(family.def.ifcClass)}</dd>
     </dl>
   );

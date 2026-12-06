@@ -24,7 +24,7 @@ import { setLooks } from '../../platform/looks';
 import { t as tr } from '../../i18n';
 import { updatePart, useFamilies } from './families/familyApi';
 import { IFC_CLASSES, className } from './families/familyModel';
-import { editedPartId, editPart } from './editMode';
+import { editedPartId } from './editMode';
 import { PartSizes } from './PartSizes';
 import { usePartTree } from './partTreeStore';
 import { paramChanged } from './partTreeModel';
@@ -318,7 +318,7 @@ export function PartFlex3D({ camera, canvas }: Overlay3DProps) {
 
 // ---------------------------------------------------------------- Properties, model mode
 
-/** The part of a placed part's Properties: its published parameters (instance ones editable per object), and the way into the edit mode. */
+/** The part of a placed part's Properties: its published parameters (instance ones editable per object); the way into the edit mode is in the Part section above. */
 export function PublishedParamsSection({ node }: { node: NodeDto }) {
   const tree = usePartTree(node.id);
   const version = useSession((s) => s.version);
@@ -365,8 +365,6 @@ export function PublishedParamsSection({ node }: { node: NodeDto }) {
       )}
       {rows.map((r) => <PublishedRowView key={r.key} row={r} onSet={set} />)}
       {error && <dd><p className="part-param-error" role="alert" data-no-i18n>{error}</p></dd>}
-      <dt />
-      <dd><button type="button" className="btn small" data-field="edit-part-link" onClick={() => editPart(node.id)}><PencilRuler size={12} />Parts editor (Tab)</button></dd>
     </dl>
   );
 }

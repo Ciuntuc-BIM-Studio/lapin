@@ -171,7 +171,7 @@ O **mărime** este un set cu nume de valori (tipurile de familie din Revit, rân
 
 ## În model: parametrii publicați
 
-În model, Proprietățile unei piese plasate arată **doar parametrii ei publicați**. Un parametru de instanță e un câmp de editat pentru acest obiect (un câmp gol e valoarea piesei); unul de tip e doar de citit, cu insigna *type*; unul derivat e doar de citit, cu insigna *formula* și formula la trecerea cursorului. **Editorul de piese (Tab)** intră în editor, unde se pregătește restul. Cu mai multe obiecte ale unei piese selectate, o valoare se setează pe toate. Dacă piesa are mărimi, un selector **Mărime** de acolo o alege pentru obiect.
+În model, Proprietățile unei piese plasate arată **doar parametrii ei publicați**. Un parametru de instanță e un câmp de editat pentru acest obiect (un câmp gol e valoarea piesei); unul de tip e doar de citit, cu insigna *type*; unul derivat e doar de citit, cu insigna *formula* și formula la trecerea cursorului. **Editorul de piese (Tab)**, în secțiunea **Piesă** din capul Proprietăților, intră în editor, unde se pregătește restul. Cu mai multe obiecte ale unei piese selectate, o valoare se setează pe toate. Dacă piesa are mărimi, un selector **Mărime** de acolo o alege pentru obiect.
 
 ## Valorile piesei în extrase, filtre și deviz
 
