@@ -105,7 +105,7 @@ The materials have two more roles: **Plinth** and **Handles**, besides the front
 
 ## Casework and modern furniture
 
-**Interior → Casework** places furniture made of boards: wardrobes, bookcases, sideboards, TV units, chests of drawers, bathroom vanities, desks, hall units, beds and nightstands. You configure each one in **Furniture types**. Choose **Casework** and a **Preset** there, then **New type**. The preset sets the sizes, the base, the top and the carcasses, and every value stays editable. Choosing another preset later starts the type again from that preset's values and keeps its materials.
+**Interior → Place furniture**, its kind set to **Casework** (under Storage), places furniture made of boards: wardrobes, bookcases, sideboards, TV units, chests of drawers, bathroom vanities, desks, hall units, beds and nightstands. You configure each one in **Furniture types**. Choose **Casework** and a **Preset** there, then **New type**. The preset sets the sizes, the base, the top and the carcasses, and every value stays editable. Choosing another preset later starts the type again from that preset's values and keeps its materials.
 
 A casework piece is one or more **carcasses** side by side, listed from the left as seen from the front:
 

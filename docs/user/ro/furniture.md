@@ -103,7 +103,7 @@ Materialele au două roluri în plus: **Plinth** (soclul) și **Handles** (mâne
 
 ## Corpuri de mobilier și mobilier modern
 
-**Interior → Corpuri de mobilier** pune mobilier făcut din plăci: dulapuri, biblioteci, bufete, comode TV, comode, mobilier de baie cu lavoar, birouri, mobilier de hol, paturi și noptiere. Fiecare se configurează în **Tipuri de mobilier**. Alege acolo **Corpuri de mobilier** și o **Presetare**, apoi **Tip nou**. Presetarea dă dimensiunile, baza, blatul și corpurile, iar fiecare valoare rămâne de modificat. Dacă alegi mai târziu altă presetare, tipul repornește din valorile ei și își păstrează materialele.
+**Interior → Plasează mobilier**, cu felul pus pe **Corpuri de mobilier** (la Depozitare), pune mobilier făcut din plăci: dulapuri, biblioteci, bufete, comode TV, comode, mobilier de baie cu lavoar, birouri, mobilier de hol, paturi și noptiere. Fiecare se configurează în **Tipuri de mobilier**. Alege acolo **Corpuri de mobilier** și o **Presetare**, apoi **Tip nou**. Presetarea dă dimensiunile, baza, blatul și corpurile, iar fiecare valoare rămâne de modificat. Dacă alegi mai târziu altă presetare, tipul repornește din valorile ei și își păstrează materialele.
 
 O piesă e făcută din unul sau mai multe **corpuri** alăturate, de la stânga, privit din față:
 
