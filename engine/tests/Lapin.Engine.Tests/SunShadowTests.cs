@@ -303,12 +303,41 @@ public class SunShadowTests
         var pen = Views.Render(f.Session.Reader, Views.Find(f.Model, planId)!).Pens.FirstOrDefault(p => p.Layer == ViewShadows.Layer);
         Assert.NotNull(pen);
         Assert.Equal(ViewShadows.DefaultColor, pen!.Fill);
-        // The roof at z = 3 is above cutZ (1.2 m) so it must not shade the entire 100 m² floor; the wall's shadow is a compact band.
+        // The roof at z = 3 lies wholly above the cut (1.2 m), so it does not shade the 100 m² floor; the wall casts from its top
+        // (3 m), not from the cut: the sun from the sheet's top left along a cube's diagonal throws it 3 m south, a band of about 6 × 3.
         var totalArea = pen.Loops.Sum(l => Math.Abs(Polygon2.SignedArea(l)));
-        Assert.InRange(totalArea, 4.0, 20.0);
+        Assert.InRange(totalArea, 15.0, 26.0);
+        var south = pen.Loops.SelectMany(l => l).Min(p => p.Y);
+        Assert.InRange(south, 5 - 3.3, 5 - 2.7);
         // Project sun at night draws no shadows.
         f.Run("view.setShadows", new JsonObject { ["id"] = planId, ["mode"] = "project", ["date"] = "2026-06-21", ["hour"] = 2 });
         Assert.Null(Views.Render(f.Session.Reader, Views.Find(f.Model, planId)!).Pens.FirstOrDefault(p => p.Layer == ViewShadows.Layer));
+    }
+
+    /// <summary>
+    /// A storey plan casts from the elements' whole bodies (issue #14): a wall 3 m high cut at 1.2 m throws the shadow of its
+    /// top, not of its cut; a slab wholly above the cut casts nothing; a section still casts only what lies beyond its cut.
+    /// </summary>
+    [Fact]
+    public void A_storey_plan_casts_from_the_whole_bodies_not_from_their_cut()
+    {
+        var floor = Box(-5, -5, -0.2, 15, 15, 0);
+        var wall = Box(0, 5, 0, 6, 5.3, 3);
+        // The sun towards (−1, 1, 1): a point at height z falls on the floor at (x + z, y − z).
+        var whole = SunShadows.Draw([(floor, 0), (wall, 1)], Plan, PlanSun, true, 1.2, SunShadows.Casters.Whole);
+        Assert.True(Covers(whole, new Vec2(4.5, 2.5)), "the top's shadow, 2.5 m from the wall");
+        Assert.False(Covers(whole, new Vec2(4.5, 1.7)), "nothing past the top's shadow");
+        // The cut casters' shadow stops 1.2 m from the wall.
+        var cut = SunShadows.Draw([(floor, 0), (wall, 1)], Plan, PlanSun, cut: true, depth: 1.2);
+        Assert.True(Covers(cut, new Vec2(4.5, 4.2)));
+        Assert.False(Covers(cut, new Vec2(4.5, 2.5)));
+        // A slab wholly above the cut casts nothing on the floor; a column through the cut casts whole.
+        var overhead = Box(-5, -5, 3, 15, 15, 3.2);
+        var column = Box(10, 10, 0, 10.4, 10.4, 3);
+        var with = SunShadows.Draw([(floor, 0), (overhead, 1), (column, 2)], Plan, PlanSun, true, 1.2, SunShadows.Casters.Whole);
+        Assert.False(Covers(with, new Vec2(0, 0)), "the slab overhead casts nothing");
+        Assert.True(Covers(with, new Vec2(12.6, 7.6)), "the column casts from its top");
+        Assert.All(with, a => Assert.Equal(0, a.Owner));
     }
 
     // A floor plan cut at 1.2 m looking down, its range's bottom at z = 0 (depth 1.2), and a ramp whose top falls from +0.5 at

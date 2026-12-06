@@ -18,27 +18,59 @@ public static class SunShadows
     /// <summary>A shadow area in the view: its outline (view metres) and the element it lies on.</summary>
     public sealed record Area(Vec2[] Outline, int Owner);
 
+    /// <summary>What casts in a view that cuts.</summary>
+    public enum Casters
+    {
+        /// <summary>Only what lies beyond the cut, within the view's depth, closed by the cut areas (a section: what the cut took away casts nothing).</summary>
+        Cut,
+        /// <summary>Every face whole, the cut or not (a view that does not cut).</summary>
+        All,
+        /// <summary>
+        /// The whole bodies of what the view cuts or sees beyond its cut, what lies before the cut too (a storey plan: a wall
+        /// casts from its top, not from the cut plane); a body wholly before the cut (a slab overhead) casts nothing.
+        /// </summary>
+        Whole,
+    }
+
     /// <summary>
     /// What to cast and receive: the solids with their owners; the view; the direction towards the sun (unit, world); whether
     /// the view cuts (only what lies beyond its plane receives and hides, within <paramref name="depth"/>); whether the casters
     /// are cut too (a section: what the cut took away casts nothing). Stops at <paramref name="maxAreas"/>.
     /// </summary>
     public static List<Area> Draw(IReadOnlyList<(Solid Solid, int Owner)> solids, ViewFrame view, Vec3 sun, bool cut = false, double depth = double.PositiveInfinity, bool cutCasters = true, int maxAreas = 200_000) =>
-        Draw(new ViewFaces(solids, view, cut, depth), sun, cutCasters, maxAreas);
+        Draw(new ViewFaces(solids, view, cut, depth), sun, cutCasters ? Casters.Cut : Casters.All, maxAreas);
+
+    /// <summary>As the other, with what casts said (<see cref="Casters"/>).</summary>
+    public static List<Area> Draw(IReadOnlyList<(Solid Solid, int Owner)> solids, ViewFrame view, Vec3 sun, bool cut, double depth, Casters casters, int maxAreas = 200_000) =>
+        Draw(new ViewFaces(solids, view, cut, depth), sun, casters, maxAreas);
 
     /// <summary>
     /// As the other, on the faces a drawing sees as already worked out (<see cref="ViewFaces"/>: a section's caps among
     /// what hides), so the surface hatches and the shadows of one drawing share them.
     /// </summary>
-    public static List<Area> Draw(ViewFaces scene, Vec3 sun, bool cutCasters = true, int maxAreas = 200_000)
+    public static List<Area> Draw(ViewFaces scene, Vec3 sun, bool cutCasters = true, int maxAreas = 200_000) =>
+        Draw(scene, sun, cutCasters ? Casters.Cut : Casters.All, maxAreas);
+
+    /// <summary>As the other, with what casts said (<see cref="Casters"/>).</summary>
+    public static List<Area> Draw(ViewFaces scene, Vec3 sun, Casters what, int maxAreas = 200_000)
     {
         sun = sun.Normalized();
         var view = scene.Frame;
+        var cutCasters = what == Casters.Cut;
+        // A storey plan's casters: the owners whose bodies reach past the cut plane, each whole.
+        HashSet<int>? reaching = null;
+        if (what == Casters.Whole && scene.Cut)
+        {
+            reaching = [];
+            foreach (var f in scene.Faces)
+                if (!reaching.Contains(f.Owner) && f.Loops.Any(l => l.Any(p => view.Depth(p) > 1e-6))) reaching.Add(f.Owner);
+        }
         var casters = new List<(ViewFaces.Face Face, List<Vec3[]> Loops, Vec3 Min, Vec3 Max)>();
         foreach (var f in scene.Faces)
         {
             // A face nearly along the rays casts a sliver its neighbours' shadows cover anyway.
             if (Vec3.Dot(f.Normal, sun) <= 0.02) continue;
+            if (reaching != null && !reaching.Contains(f.Owner)) continue;
             var loops = cutCasters ? f.Loops.Select(scene.Beyond).Where(l => l.Length >= 3).ToList() : f.Loops;
             if (loops.Count == 0) continue;
             var all = loops.SelectMany(l => l).ToList();

@@ -18,7 +18,8 @@ namespace Lapin.Platform;
 /// rays along a cube's diagonal (45°, 35.26°), so a shadow is as deep as what casts it stands out. A plan's default comes from the
 /// sheet's top left (135°).</item>
 /// </list>
-/// A section or floor plan casts only what lies beyond its cut; reflected ceiling plans (<c>look = "up"</c>) draw none.
+/// A section casts only what lies beyond its cut; a floor plan receives only beyond its cut but casts from the whole bodies of
+/// what it cuts or sees (a body wholly above the cut casts nothing); reflected ceiling plans (<c>look = "up"</c>) draw none.
 /// </summary>
 public static class ViewShadows
 {
@@ -72,7 +73,10 @@ public static class ViewShadows
         foreach (var piece in pieces)
         {
             if (SunOf(m, view, piece.Spec.Frame) is not { } sun) continue;
-            var areas = SunShadows.Draw(piece.Scene(), sun);
+            // A storey plan casts from the whole bodies of what it cuts or sees (a wall from its top, not from its cut: issue #14);
+            // a section only from what lies beyond its cut, as Archicad draws them.
+            var casters = piece.Spec.Kind == "plan" && piece.Spec.Cut ? SunShadows.Casters.Whole : SunShadows.Casters.Cut;
+            var areas = SunShadows.Draw(piece.Scene(), sun, casters);
             if (areas.Count == 0) continue;
             var window = SurfaceHatches.WindowOf(piece.Spec);
             var shift = new Vec2(piece.Station, 0);
