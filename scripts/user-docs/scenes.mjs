@@ -835,6 +835,47 @@ export const scenes = [
     },
   },
   {
+    // The shapes of a wall's free ends (forum topic 396, decision 1280): six ETICS walls, each end shaped differently, in plan; then
+    // a shape chosen in Properties (Shape at end: Chamfered), which the engine builds in the wall's layers.
+    id: 'wall-end-shapes',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'ETICS 375', layers: [
+        { material: 'Render', thickness: 0.01 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
+      const storeyId = await t.storey();
+      const shapes = [
+        { shape: 'wrap', face: 'first' }, { shape: 'return', face: 'first' }, { shape: 'chamfer', size: 0.08, corners: 'both' },
+        { shape: 'bullnose', corners: 'both' }, { shape: 'pointed' }, { shape: 'cased', thickness: 0.03, material: 'Oak', legs: 0.1 },
+      ];
+      const ids = [];
+      for (const [i, shape] of shapes.entries()) {
+        const id = (await t.cmd('architecture.addWall', { storeyId, typeId: type, x1: 0, y1: -i * 1.2, x2: 2.4, y2: -i * 1.2 })).id;
+        await t.cmd('architecture.setWallEndShape', { ids: [id], end: 'end', shape });
+        ids.push(id);
+      }
+      // Every layer drawn (the view's corner: Entire model), so the returned finishes show.
+      const structure = t.page.locator('select:has(option[value=noFinishes])').first();
+      if (await structure.count()) await structure.selectOption('all');
+      await t.fit();
+      await t.wait(600);
+      await t.shot('wall-end-shapes', { clip: { x: 520, y: 170, width: 620, height: 600 } });
+      // Properties: Shape at start and Shape at end; a chamfer chosen there.
+      await select(t, ids[0]);
+      await t.wait(400);
+      const start = t.page.locator('[data-testid=wall-end-start]');
+      const end = t.page.locator('[data-testid=wall-end-end]');
+      t.expect(await start.count() === 1 && await end.count() === 1, 'Properties offers Shape at start and Shape at end');
+      t.expect(await end.inputValue() === 'wrap', `the end shows its shape (${await end.inputValue()})`);
+      await start.selectOption('chamfer');
+      await t.wait(500);
+      const wall = (await t.nodes()).find((n) => n.id === ids[0]);
+      t.expect(wall?.props.endShapes?.start?.shape === 'chamfer' && wall?.props.endShapes?.end?.shape === 'wrap', `the start is chamfered, the end still wrapped (${JSON.stringify(wall?.props.endShapes)})`);
+      t.expect(await t.page.locator('[data-field=wall-end-start-size]').count() === 1, 'a chamfer takes its size');
+      await t.shot('wall-end-shapes-properties', { of: 'aside.props dl:has([data-testid=wall-end-start])', pad: 6 });
+    },
+  },
+  {
     // A wall's reference line kept with it (forum topic 159, GitHub #63, decision 685): drawn on its exterior face with Remember
     // reference line ticked, the wall keeps that line; Properties shows it, and a thicker wall grows inwards, its face staying put.
     id: 'wall-reference',

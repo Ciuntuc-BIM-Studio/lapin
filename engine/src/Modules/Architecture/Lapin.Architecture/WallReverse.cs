@@ -95,6 +95,7 @@ public static class WallReverse
         if (curve.IsArc) w[PathCurve.Key] = Math.Round(-shifted.Rise, 9);
         SwapEnds(w, Joins.AutoKey);
         SwapEnds(w, Joins.CaptureKey);
+        SwapEnds(w, WallEndShapes.Key);
         // An end's own cut angle: positive took the left face on past the end, which is the right face the other way round.
         var (sa, ea) = (wall.NumOrNull(Joins.StartAngle), wall.NumOrNull(Joins.EndAngle));
         Put(w, Joins.StartAngle, ea is { } e0 ? -e0 : null);

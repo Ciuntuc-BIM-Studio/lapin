@@ -4,6 +4,7 @@
  * own, report #107), and Flip.
  */
 
+import { Fragment } from 'react';
 import { ArrowRightLeft, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
 import { execute, useSession } from '../../engine/session';
 import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
@@ -15,7 +16,7 @@ import { WallTopFields } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { WallReferenceField } from './WallReferenceField';
 import { openTypeDialog } from '../../shell/typeToEdit';
-import { WRAP_TIP, WrapEndsField, wrapOf } from './WrapEndsField';
+import { END_TIP, EndShapeField, wallEndOf } from './EndShapeField';
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 
@@ -93,10 +94,14 @@ export function WallLayers({ node }: { node: NodeDto }) {
         <dd><LengthField metres={typeof node.props.finishedFloor === 'number' ? node.props.finishedFloor : null} min={0} max={1} blank testId="wall-finished-floor" readOnly={!node.editable}
           placeholder={typeof type?.props.finishedFloor === 'number' ? lengthText(type.props.finishedFloor) : undefined} title={FLOOR_TIP}
           onCommit={(m) => void execute('architecture.updateWall', { id: node.id, finishedFloor: m })} /></dd>
-        {/* In-app report #192: which face's finish turns its free ends; empty: its type's. */}
-        <dt title={WRAP_TIP}>Wrap at free ends</dt>
-        <dd><WrapEndsField inherit value={wrapOf(node.props.wrapEnds)} disabled={!node.editable}
-          onChange={(v) => void execute('architecture.updateWall', { id: node.id, wrapEnds: v })} /></dd>
+        {/* Forum topic 396 (decision 1280; in-app report #192's wrap): the shape of each free end; empty: its type's. A straight wall's only. */}
+        {straight && (['start', 'end'] as const).map((end) => (
+          <Fragment key={end}>
+            <dt title={END_TIP}>{end === 'start' ? 'Shape at start' : 'Shape at end'}</dt>
+            <dd><EndShapeField inherit testId={`wall-end-${end}`} value={wallEndOf(node.props, end)} disabled={!node.editable}
+              onChange={(v) => void execute('architecture.setWallEndShape', { ids: sameKind(node), end, shape: v })} /></dd>
+          </Fragment>
+        ))}
         {/* In-app report #191: its lean from vertical (several walls at once); empty: its type's. A straight wall's only. */}
         {straight && <WallLeanFields node={node} type={type} />}
         {/* Its thickness at the top (plan-wall-lean-taper, L2), one face plumb, one layer taking the change; several walls at once. */}

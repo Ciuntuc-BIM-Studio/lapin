@@ -1435,6 +1435,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallEndWraps.Set(attrs, a["wrapEnds"]);
                 ctx.Replace(type = type.With(attrs: attrs));
             }
+            // endShape (forum topic 396, decision 1280): the shape of its walls' free ends ({shape, …}: WallEndShapes).
+            if (a["endShape"] is not null)
+            {
+                var attrs = type.CloneAttrs();
+                WallEndShapes.SetOnType(attrs, WallEndShapes.Normalize(ctx, a["endShape"]));
+                ctx.Replace(type = type.With(attrs: attrs));
+            }
             // lean, leanFrom, openingCut (plan-wall-lean-taper, L1): its walls' lean, the level that stays put, how their openings stand.
             if (WallLean.Given(a))
             {
@@ -1473,6 +1480,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 var current = ctx.Model.Get(type.Id)!;
                 var attrs = current.CloneAttrs();
                 WallEndWraps.Set(attrs, a["wrapEnds"]);
+                ctx.Replace(current.With(attrs: attrs));
+            }
+            // endShape (forum topic 396, decision 1280): its walls' free ends; null clears it (straight, or as wrapEnds says).
+            if (a.ContainsKey("endShape"))
+            {
+                var current = ctx.Model.Get(type.Id)!;
+                var attrs = current.CloneAttrs();
+                WallEndShapes.SetOnType(attrs, WallEndShapes.Normalize(ctx, a["endShape"]));
                 ctx.Replace(current.With(attrs: attrs));
             }
             // lean, leanFrom, openingCut (plan-wall-lean-taper, L1): null clears each (its walls then plumb, from the base, openings with the wall).
@@ -1661,6 +1676,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (floorGiven) OpeningSills.SetFinishedFloor(attrs, a["finishedFloor"]);
             // Its own wrap at free ends (report #192; null: its type's again).
             if (a.ContainsKey("wrapEnds")) WallEndWraps.Set(attrs, a["wrapEnds"]);
+            // Its own end shapes (forum topic 396; {start?, end?}, a null end: its type's again).
+            if (a[WallEndShapes.Key] is JsonObject shapes)
+                foreach (var (which, shape) in shapes.ToList())
+                    if (which is WallEndShapes.Start or WallEndShapes.End) WallEndShapes.SetOnWall(attrs, which, WallEndShapes.Normalize(ctx, shape));
             // Its own lean, the level that stays put, how its openings stand (plan-wall-lean-taper, L1; null: its type's again).
             WallLean.Set(attrs, a);
             // Its own taper (plan-wall-lean-taper, L2; null: its type's again).
@@ -1751,6 +1770,24 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("reverseWall", "Reverse direction", (ctx, a) =>
         {
             WallReverse.Reverse(ctx, Paths(ctx), Ids(a));
+            return null;
+        });
+
+        // The shape of free ends (forum topic 396, decision 1280): {ids, end: start | end | both, shape: {shape, …} | null}, null: as its type.
+        r.Command("setWallEndShape", "Wall end shape", (ctx, a) =>
+        {
+            var which = (string?)a["end"] ?? "both";
+            if (which is not ("both" or WallEndShapes.Start or WallEndShapes.End)) throw new CommandException("The end is start, end or both.");
+            var shape = WallEndShapes.Normalize(ctx, a["shape"]);
+            var ids = Ids(a).ToList();
+            if (ids.Count == 0) throw new CommandException("Which wall?");
+            foreach (var id in ids)
+            {
+                var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+                var attrs = wall.CloneAttrs();
+                WallEndShapes.SetOnWall(attrs, which, shape);
+                ctx.Replace(wall.With(attrs: attrs));
+            }
             return null;
         });
 

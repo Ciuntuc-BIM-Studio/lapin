@@ -167,8 +167,8 @@ public static partial class Walls
         var corners = paths != null ? LayerCorners(m, wall, paths, start, dir, length, bands, ranked) : new Func<Band, (double From, double To)>?[2];
         var crossings = paths != null ? LayerCrossings(m, wall, paths, start, dir, bands, ranked) : _ => [];
         var extents = LayerExtents.Effective(wall, m);
-        // A finish wrapped round the free ends (report #192): the other layers stop its thickness short there.
-        var wrap = WallEndWraps.Of(m, wall, bands, joined, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P);
+        // The free ends' shapes (forum topic 396, decision 1280; a finish wrapped round them, report #192): what each layer loses there.
+        var wrap = WallEndShapes.Of(m, wall, bands, joined, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P, start, dir, problems);
         double BaseReach(int end, Band b, bool atFrom) =>
             corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : At(end == 0 ? startCut : endCut, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0);
         // A layer's own extent short of an end (forum topic 89); one past it is a piece of its own (ExtentPieces).
@@ -181,7 +181,7 @@ public static partial class Walls
                 P(-Reach(0, band, true), band.From), P(length + Reach(1, band, true), band.From),
                 P(length + Reach(1, band, false), band.To), P(-Reach(0, band, false), band.To),
             ];
-            return Pieces(WithFill(whole, band, fills, wrap), [.. crossings(band).Select(g => g.Lines)], start, dir, length);
+            return Shaped(WithFill(whole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossings(band).Select(g => g.Lines)], start, dir, length));
         }
         return new Layout(start, end, dir, length, z, HeightOf(m, wall), bands, Footprints, BaseReach);
     }
@@ -312,8 +312,9 @@ public static partial class Walls
         // A layer's own extents short of the wall's edges (forum topic 89): at its ends, over its base, under its top. Those past
         // them are pieces of their own (ExtentPieces), added after the cut priorities, which would take them back.
         var extents = LayerExtents.Effective(wall, m);
-        // A finish wrapped round the free ends (report #192): it caps each, the other layers stop its thickness short.
-        var wrap = WallEndWraps.Of(m, wall, bands, joinedEnds, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P);
+        // The free ends' shapes (forum topic 396, decision 1280; a finish wrapped round them, report #192): a turned finish caps
+        // the end and the other layers stop its thickness short, a chamfer, a bullnose, a point or a drawn profile cuts every layer.
+        var wrap = WallEndShapes.Of(m, wall, bands, joinedEnds, corners, extents, length, (k, y) => k == 0 ? -At(startCut, y) : length + At(endCut, y), P, start, dir, problems);
         double Reach(int end, Band b, bool atFrom) =>
             (corners[end] is { } f ? (atFrom ? f(b).From : f(b).To) : At(end == 0 ? startCut : endCut, atFrom ? b.From : b.To) + (ends[end] == null ? LayerEnd(wall, b.Index, end, atFrom) : 0) - (wrap?.Short(end, b) ?? 0))
             + LayerExtents.Short(extents, b.Index, end == 0 ? LayerExtents.Start : LayerExtents.End);
@@ -393,11 +394,11 @@ public static partial class Walls
             // finds it, the body in one piece over it with the gap taken out under it (the whole height without the boolean library).
             var crossing = crossings(band);
             var planCut = PlanCutAbove(m, wall);
-            var planPieces = Pieces(WithFill(planWhole, band, fills, wrap), [.. crossing.Where(g => g.At(planCut)).Select(g => g.Lines)], start, dir, length);
+            var planPieces = Shaped(WithFill(planWhole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossing.Where(g => g.At(planCut)).Select(g => g.Lines)], start, dir, length));
             List<(Solid Body, double Z0, double Z1)> gapBodies = booleans == null ? [] : [.. crossing.Where(g => !g.Whole)
                 .Select(g => (Body: GapBody(g, band, start, dir, length, z, built), g.Z0, g.Z1)).Where(g => g.Body != null).Select(g => (g.Body!, g.Z0, g.Z1))];
             // The band in the pieces the walls meeting this one leave of it (one, when none interrupts it).
-            var bandPieces = Pieces(WithFill(whole, band, fills, wrap), [.. crossing.Where(g => g.Whole || booleans == null).Select(g => g.Lines)], start, dir, length);
+            var bandPieces = Shaped(WithFill(whole, band, fills, wrap), wrap, fp => Pieces(fp, [.. crossing.Where(g => g.Whole || booleans == null).Select(g => g.Lines)], start, dir, length));
             for (var pi = 0; pi < bandPieces.Count; pi++)
             {
                 var footprint = bandPieces[pi];
@@ -444,6 +445,13 @@ public static partial class Walls
                     at = Math.Max(at, g.To);
                 }
             }
+        }
+        // A cased end (forum topic 396): the casing across the end, and over the faces when it has legs, the wall's whole height.
+        foreach (var (atEnd, outline, material) in wrap?.Casings() ?? [])
+        {
+            if (Prism.ExtrudeFootprint(outline, z, built, "casing") is not { } casing) continue;
+            parts.Add(Cut(new GeometryPart("End casing", Materials.ColorOf(m, material), casing, material, WallEndShapes.CasingKey(atEnd)), 0, built));
+            plan.Add(new PlanItem("cut", true, outline));
         }
         // The roof first: the wall comes down under it, so the cut priorities after it have only what is left to settle (cut the other way round,
         // a wall built up to the ridge was first cut by the roof's framing into slivers the roof's own cut could not take).
@@ -954,13 +962,13 @@ public static partial class Walls
 
     /// <summary>
     /// A band's outline (start From, end From, end To, start To) with a node's gap put in at either end (<see cref="NodeFill"/>),
-    /// and the wrapping band's turned round the free ends it wraps (<see cref="WallEndWraps"/>).
+    /// and a turning band's turned round the free ends it turns (<see cref="WallEndShapes"/>).
     /// </summary>
-    static Vec2[] WithFill(Vec2[] whole, Band band, (int Band, Vec2[] Insert)?[] fills, WallEndWraps.Wrapping? wrap = null)
+    static Vec2[] WithFill(Vec2[] whole, Band band, (int Band, Vec2[] Insert)?[] fills, WallEndShapes.Shaping? wrap = null)
     {
         if (fills[0] is not { } f0 || f0.Band != band.Index) f0 = default;
         if (fills[1] is not { } f1 || f1.Band != band.Index) f1 = default;
-        var wrapped = wrap != null && wrap.Band == band.Index;
+        var wrapped = wrap != null && wrap.Turns(band);
         if (f0.Insert == null && f1.Insert == null && !wrapped) return whole;
         var c = wrapped ? wrap!.Corners(whole, band) : [.. whole.Select(p => new List<Vec2> { p })];
         var o = new List<Vec2>(c[0]);
@@ -976,6 +984,10 @@ public static partial class Walls
         while (clean.Count > 3 && (clean[^1] - clean[0]).Length <= 1e-9) clean.RemoveAt(clean.Count - 1);
         return clean.ToArray();
     }
+
+    /// <summary>A band's footprint cut to its free ends' shapes (<see cref="WallEndShapes"/>), then into its pieces.</summary>
+    static List<IReadOnlyList<Vec2>> Shaped(Vec2[] footprint, WallEndShapes.Shaping? shapes, Func<IReadOnlyList<Vec2>, List<IReadOnlyList<Vec2>>> pieces) =>
+        shapes is not { Clips: true } ? pieces(footprint) : [.. shapes.Clip(footprint).SelectMany(pieces)];
 
     /// <summary>The rank of a wall's core at a join: its core layer's priority (the highest of its core's).</summary>
     static int CoreRank(IReadOnlyList<Band> bands) =>
@@ -1667,6 +1679,9 @@ public static partial class Walls
                 ], byMaterial.Count == 1 ? $"layer:{band.Index}" : $"layer:{band.Index}:{g.Key}", byMaterial.Count == 1 ? band.Name : g.First().Name, g.Key ?? band.Material);
             }
         }
+        // A cased end's casing (forum topic 396): its volume, in its own material.
+        foreach (var casing in geometry.Parts.Where(p => p.Key is "end:start" or "end:end"))
+            yield return new QuantitySet("Lapin_WallEndQuantities", [new("NetVolume", Measure.Volume(casing.Solid), "VOLUME", "Net volume")], casing.Key, casing.Name, casing.Material);
         foreach (var set in ZeroLayerQuantities(m, bands, volumes, height)) yield return set;
     }
 

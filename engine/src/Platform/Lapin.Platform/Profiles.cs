@@ -101,7 +101,7 @@ public sealed record CatalogueProfile(string Id, string Label, string Use, IRead
 /// strip footing type are swept with. Whatever uses one keeps its id (<see cref="IdKey"/>) and a copy of it
 /// (<see cref="Key"/>): the copy is what IFC carries and what is left when the profile is deleted; a profile changed rewrites
 /// the copies. A catalogue of ready-made ones, by use: <c>sweep</c> (a band standing out of a wall's face, u out of the face),
-/// <c>reveal</c> (a groove, u into the wall), <c>footing</c> (u across the axis, left positive, v up from the bottom; the
+/// <c>reveal</c> (a groove, u into the wall), <c>wallEnd</c> (a wall's free end in plan, <c>WallEndShapes</c>), <c>footing</c> (u across the axis, left positive, v up from the bottom; the
 /// insertion point on the axis at the bottom).
 /// </summary>
 public static class Profiles
@@ -109,7 +109,7 @@ public static class Profiles
     public const string Class = "LapinProfile";
     public const string Key = "profile";
     public const string IdKey = "profileId";
-    public static readonly string[] Uses = ["sweep", "reveal", "footing", "kerb", "channel"];
+    public static readonly string[] Uses = ["sweep", "reveal", "footing", "kerb", "channel", "wallEnd"];
 
     static ProfileVertex V(double u, double v, double b = 0) => new(u, v, b);
 
@@ -290,6 +290,13 @@ public static class Profiles
             attrs[Key] = shape.ToJson();
             ctx.Replace(e.With(attrs: attrs));
         }
+        // A wall's free ends drawn with it (forum topic 396): a wall's {start, end} and a wall type's one, each keeping a copy.
+        foreach (var e in ctx.Model.Entities.Where(x => EndShapes(x).Any(o => (string?)o[IdKey] == profile.Id)).ToList())
+        {
+            var attrs = e.CloneAttrs();
+            foreach (var o in EndShapes(attrs).Where(o => (string?)o[IdKey] == profile.Id)) o[Key] = shape.ToJson();
+            ctx.Replace(e.With(attrs: attrs));
+        }
         // A type's sweeps (a wall type's, decision 298) keep their copies in a list.
         foreach (var e in ctx.Model.Entities.Where(x => x.Attrs["sweeps"] is JsonArray l && l.OfType<JsonObject>().Any(o => (string?)o[IdKey] == profile.Id)).ToList())
         {
@@ -299,9 +306,15 @@ public static class Profiles
         }
     }
 
+    static IEnumerable<JsonObject> EndShapes(Entity e) => EndShapes(e.Attrs);
+
+    /// <summary>The end shapes an element or a type keeps (a wall's <c>endShapes</c> {start, end}, a wall type's <c>endShape</c>).</summary>
+    static IEnumerable<JsonObject> EndShapes(JsonObject attrs) =>
+        (attrs["endShapes"] as JsonObject)?.Select(kv => kv.Value).OfType<JsonObject>().Concat(attrs["endShape"] is JsonObject t ? [t] : []) ?? (attrs["endShape"] is JsonObject t2 ? [t2] : []);
+
     /// <summary>
     /// The profile of a drafted closed outline (an IfcAnnotation DRAFT, a closed polyline in its view's plane): its points as
-    /// drawn, moved so the insertion point (bottom left for a sweep or a reveal, bottom middle for a footing) is the origin.
+    /// drawn, moved so the insertion point (bottom left for a sweep or a reveal, bottom middle for a footing, top left for a wall end) is the origin.
     /// </summary>
     public static ProfileShape FromDrafting(IModelView m, string annotationId, string use, string? name)
     {
@@ -312,7 +325,9 @@ public static class Profiles
         var bulges = (shape["bulges"] as JsonArray)?.Select(b => Json.Number(b) ?? 0).ToList();
         if (pts.Count < 3) throw new CommandException("The outline needs three points at least.");
         var (minX, maxX, minY) = (pts.Min(p => p.X), pts.Max(p => p.X), pts.Min(p => p.Y));
-        var origin = use == "footing" ? new Vec2((minX + maxX) / 2, minY) : new Vec2(minX, minY);
+        // A wall's end (forum topic 396) is drawn as seen with the wall coming up the sheet: its top edge on the end, its left side layer 1's face.
+        var maxY = pts.Max(p => p.Y);
+        var origin = use == "footing" ? new Vec2((minX + maxX) / 2, minY) : use == "wallEnd" ? new Vec2(minX, maxY) : new Vec2(minX, minY);
         var vs = pts.Select((p, i) => new ProfileVertex(p.X - origin.X, p.Y - origin.Y, bulges != null && i < bulges.Count ? bulges[i] : 0)).ToList();
         var made = new ProfileShape(name ?? e.Name, vs, default);
         if (made.Outline().Count < 3 || made.Area < 1e-8) throw new CommandException("The outline encloses no area.");

@@ -17,10 +17,12 @@ import { ProfilePickerField } from './profileLibraries/ProfilePickerField';
 import { asSweepShape, type ProfileJson as LibraryProfile, type Ring } from './profileLibraries/model';
 import { formatPoints, parsePoints, profileArea, profileSize, profileSvg, type CatalogueProfile, type ProfileJson } from './profiles';
 
-export type ProfileUse = 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel';
+export type ProfileUse = 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel' | 'wallEnd';
 const USES: { id: ProfileUse; label: string }[] = [
   { id: 'sweep', label: 'Wall sweep' }, { id: 'reveal', label: 'Wall reveal' }, { id: 'footing', label: 'Strip footing' }, { id: 'kerb', label: 'Kerb' },
   { id: 'channel', label: 'Drainage channel' },
+  // Forum topic 396: a wall's free end in plan, its top edge on the end, its left side layer 1's face (Shape at start / end: Custom profile).
+  { id: 'wallEnd', label: 'Wall end' },
 ];
 
 export const profileCatalogue = (): CatalogueProfile[] =>

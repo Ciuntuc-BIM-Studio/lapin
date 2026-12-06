@@ -207,7 +207,7 @@ With the **Wall** tool on, the command line's bar has the same: **Lean** (with t
 
 A plan cuts the wall at its cut height, so its outline there is moved by the lean; the base line seen below and the top edge overhead (dashed) are drawn where they lie outside the cut. Sections, elevations and 3D show the true sloping faces. The quantities measure what is built: **Width** is the layers' thickness, **Height** the vertical one, the side areas the faces' true areas and the volume the solid's. An IFC export writes a single-layer leaning wall as an oblique extrusion (an IfcWall whose body is swept at the angle, read as such by Revit and ArchiCAD), with its layer set, and the lean in Lapin's intent; a wall like that from another program is read back as a leaning wall when it matches the file.
 
-Not yet: a curved wall, a wall with its own top profile, a wall rising to a roof or attached to one (set **Top under a roof** to **none**), a wall whose layers have extents of their own, and one that wraps its finish round its free ends. Those stand plumb and the Problems panel says why.
+Not yet: a curved wall, a wall with its own top profile, a wall rising to a roof or attached to one (set **Top under a roof** to **none**), a wall whose layers have extents of their own, and one whose free ends are shaped (wrapped, chamfered and the like). Those stand plumb and the Problems panel says why.
 
 ![Two walls selected, 10° typed in Lean: the batter shown beside it](shots/wall-lean-properties.webp)
 
@@ -305,9 +305,22 @@ Under a roof a wall's layers go up to the roof; a **Top** extent moves the layer
 
 ![Edit layers in a section: the grips of the floor's layers where the cut crosses their edges](shots/layer-edit-section.webp)
 
-### Finishes at a wall's free ends
+### Shapes of a wall's free ends
 
-A wall's layers are drawn as its type lays them, and at a free end (one no other wall is joined to) each layer shows its own end, as in a cut: the core shows between the finishes, in 3D, in plans and in sections. That is what an IFC layer set says, and Lapin keeps it unless you choose otherwise. **Wrap at free ends** turns one face's finish round the end instead: on a wall type (Wall types, under **Finished floor above base**) for all its walls, or on one wall in its properties (**As its type** gives the choice back to the type). **Layer 1's face (R)** or **Last layer's face (L)**: that face's outer layer covers the end, from its own face to the other one, and every other layer stops its thickness short, so the end shows the plaster, not the brick. The wall's length and outline do not change, and the quantities follow (the plaster gains the end, the core loses it). A joined end stays the join's; a curved wall, a wall imported from IFC with its own layer ends, an end where a layer has an extent of its own, and a face whose outer layer is the core or has a height of its own are not wrapped. The top of a free-standing wall is not wrapped: give it a coping with a wall sweep, or a **Top** layer extent. A lower wall ending on the wrapped face (a parapet) cuts the wrapping finish only up to its own top, and the ends stay wrapped; a lower wall joined at the end takes that end, over the whole height, as a storey-high one would.
+At a free end (one no other wall is joined to) each layer shows its own end, as in a cut: the core shows between the finishes, in 3D, in plans and in sections. That is what an IFC layer set says, and Lapin keeps it unless you choose otherwise. **Shape at start** and **Shape at end** in a straight wall's properties choose another shape for each end (**As its type** gives the choice back to the type); on a wall type, **Free ends** (Wall types, under **Finished floor above base**) gives all its walls the same shape at both ends. Select several walls to set them all in one step.
+
+![Free ends: wrapped, layers returned, chamfered, bullnose, pointed and cased, in plan](shots/wall-end-shapes.webp)
+
+- **Straight**: each layer shows its own end.
+- **Wrapped**: the outer layer of one face (**Layer 1's face (R)** or **Last layer's face (L)**) covers the end, from its own face to the other one, and every other layer stops its thickness short, so the end shows the plaster, not the brick.
+- **Layers returned**: the layers of one face turn the end one inside the other, the outermost over all, up to the core (or as many as you type): on an ETICS wall the insulation closes the end and the render covers it.
+- **Chamfered**: a corner, or both (**Both corners**, **Layer 1's corner (R)**, **Last layer's corner (L)**), cut at 45° by the size you type; each layer is cut by the chamfer.
+- **Bullnose**: a corner, or both, rounded; with the radius left empty the whole end is a half round. Square ends only.
+- **Pointed**: the end comes to a point on its middle line; the depth is how far back on each face the point starts (empty: half the thickness, 45°).
+- **Cased**: a casing across the end, of the thickness and material you choose (empty: layer 1's finish), with legs over both faces when you type their length; the layers stop the casing's thickness short. The casing is a part of the wall of its own, measured in its own material.
+- **Custom profile**: an end you draw. In **Manage → Profiles** make a profile of use **Wall end** (typed, or from a closed polyline drawn in a drafting view): draw the end as seen with the wall coming up the sheet, its top edge on the end of the wall, its left side on layer 1's face, as wide as the wall. The wall is cut back to the profile's deepest point and the profile's area put on, each layer within it; a profile reaching past its top edge makes the wall longer there. Changing the profile changes every wall using it.
+
+The wall's length does not change, and the quantities follow (a returned finish gains the end, the core loses it). A joined end stays the join's. A curved wall, a wall imported from IFC with its own layer ends, an end where a layer has an extent of its own, and a face whose outer layer is the core or has a height of its own are not shaped; a shape that does not fit (a chamfer bigger than half the wall, a bullnose on a skewed end, a shape deeper than a quarter of the wall's length) is built straight, and the Problems panel says why. The top of a free-standing wall is not shaped: give it a coping with a wall sweep, or a **Top** layer extent. A lower wall ending on a wrapped face (a parapet) cuts the wrapping finish only up to its own top, and the ends stay wrapped. **Reverse direction** keeps each shape on the end it was on. Lapin's shapes go to IFC in the wall's intent (Lapin_Intent) and come back when the file is opened in Lapin; the wall's IFC layer set does not change.
 
 ### Aligning walls and other elements
 
