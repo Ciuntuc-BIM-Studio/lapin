@@ -71,7 +71,7 @@ const start = (op: ShapeOp) => () => {
 };
 
 registerCommand({ names: ['UNION', 'UNI', 'ADDSHAPES'], label: 'Add shapes', start: start('union') });
-registerCommand({ names: ['SUBTRACT', 'SU'], label: 'Subtract shapes', start: start('subtract') });
+registerCommand({ names: ['SUBTRACT', 'SUB'], label: 'Subtract shapes', start: start('subtract') });
 registerCommand({ names: ['INTERSECT', 'IN'], label: 'Intersect shapes', start: start('intersect') });
 registerCommand({ names: ['MERGESHAPES', 'MERGE'], label: 'Merge shapes', start: start('merge') });
 
