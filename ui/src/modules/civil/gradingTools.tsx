@@ -144,7 +144,7 @@ export const gradedArea: ToolDef = {
 
 /** A path or road picked, graded into the terrain on its own: its top laid in the ground, slopes from its edges at the bar's 1:N. */
 export const gradeRoad: ToolDef = {
-  id: 'civil.gradeRoad', label: 'Grade road', icon: Spline, shortcut: 'GR',
+  id: 'civil.gradeRoad', label: 'Grade road', icon: Spline, shortcut: 'RDG',
   tooltip: 'Pick a path or road: the ground is laid on its top, and a slope at 1:N in cut and in fill runs from each of its edges to the ground; all follow the road when it changes',
   gesture: { kind: 'pick', types: ['IfcPavement'], reach: 12 },
   options: SlopeBar,
