@@ -1380,7 +1380,17 @@ public static class Openings
         if (BayWindows.Projecting(spec)) foreach (var q in BayWindows.Quantities(spec, f.YMax - f.YMin)) yield return q;
         // A curved wall's (forum topic 288): the reveal's faces as they stand, the lengths along the arc.
         var arc = PathCurve.Of(wall).IsArc ? new Dressing(m, wall, f, p, spec, fill.Bool("flipHand") ? -1 : 1, fill.Bool("flipSide") ? -1 : 1, BayWindows.Projecting(spec)) : null;
-        foreach (var part in (FillGeometry(fill, m)?.Parts ?? []).Where(x => x.Key != null && (x.Key.StartsWith("reveal", StringComparison.Ordinal) || x.Key.StartsWith("sill", StringComparison.Ordinal) || x.Key is "surround" or "threshold" or "shutters" or "grille" or "windowbox" or "canopy")))
+        var fillParts = FillGeometry(fill, m)?.Parts ?? [];
+        // A closure's pieces by material (decision 1285): each material's volume round the opening (the render, the EPS, the foam…),
+        // and their sum; only with a closure, so the details of every other door and window stay as they were.
+        if (OpeningClosures.Of(m, fill, wall, spec.Details?.Reveal ?? new JoineryReveal()) != null || OpeningClosures.EdgesOf(m, fill).Any(e => e != null))
+        {
+            var pieces = fillParts.Where(x => x.Key?.StartsWith("reveal", StringComparison.Ordinal) == true).ToList();
+            foreach (var g in pieces.GroupBy(x => x.Material).OrderBy(g => g.Key is { } id ? m.Get(id)?.Name : null, StringComparer.Ordinal))
+                yield return ($"RevealVolume {(g.Key is { } id && m.Get(id) is { } mat ? mat.Name : "(no material)")}", g.Sum(x => Measure.Volume(x.Solid)), "VOLUME");
+            if (pieces.Count > 0) yield return ("RevealVolume", pieces.Sum(x => Measure.Volume(x.Solid)), "VOLUME");
+        }
+        foreach (var part in fillParts.Where(x => x.Key != null && (x.Key.StartsWith("reveal", StringComparison.Ordinal) || x.Key.StartsWith("sill", StringComparison.Ordinal) || x.Key is "surround" or "threshold" or "shutters" or "grille" or "windowbox" or "canopy")))
         {
             var (w, h, t) = (spec.Width, spec.Height, f.YMax - f.YMin);
             var d = spec.Details ?? new JoineryDetails();

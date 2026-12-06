@@ -247,4 +247,26 @@ public sealed class OpeningClosureEdgeTests : IDisposable
         Assert.DoesNotContain(f.Session.Geometry(window)!.Parts, p => p.Key == "reveal:rebate");
         Assert.Contains(f.Session.Geometry(window)!.Diagnostics ?? [], p => p.Contains("rebate", StringComparison.Ordinal));
     }
+
+    /// <summary>Decision 1285: a closure's pieces measured by material in the window's details, and their sum; a window without one measures as before.</summary>
+    [Fact]
+    public void A_closures_pieces_are_measured_by_material()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 6, 0, Etics(f));
+        var type = WindowType(f, "W", null);
+        var plain = Window(f, wall, type, 1.5);
+        var window = Window(f, wall, type, 4.5);
+        f.Run("architecture.setJoineryPosition", new JsonObject { ["ids"] = new JsonArray(window), ["from"] = "core", ["distance"] = 0 });
+        f.Run("architecture.setClosure", new JsonObject { ["ids"] = new JsonArray(window), ["closureId"] = "lapin:etics-overlap" });
+        Dictionary<string, double> Q(string id) => f.Session.Quantities(id).Single(s => s.Name == "Lapin_Details").Quantities.ToDictionary(x => x.Name, x => x.Value);
+        var q = Q(window);
+        var parts = Reveals(f, window);
+        double Of(string material) => parts.Where(p => p.Material != null && f.Model.Get(p.Material)!.Name == material).Sum(p => Measure.Volume(p.Solid));
+        Assert.Equal(Of("EPS"), q["RevealVolume EPS"], 9);
+        Assert.Equal(Of("Render"), q["RevealVolume Render"], 9);
+        Assert.Equal(Of("Plaster"), q["RevealVolume Plaster"], 9);
+        Assert.Equal(Volume(parts), q["RevealVolume"], 9);
+        Assert.DoesNotContain(Q(plain).Keys, k => k.StartsWith("RevealVolume", StringComparison.Ordinal));
+    }
 }
