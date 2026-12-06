@@ -95,7 +95,7 @@ public sealed class ForeignElements : IIfcRecognizer
         try
         {
             made = CurtainWalls.PlaceRecognised(edit, storey.Id, spec, e.TypeName, P(it["start"]), P(it["end"]), Json.Number(it["height"]) ?? 0,
-                (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), e.GlobalId);
+                (Json.Number(it["base"]) ?? 0) - storey.Num("elevation"), e.GlobalId, it["grid"] is JsonObject g ? CurtainGridEdits.From(g) : null);
             // Its doors (decision 1184), each in its cell, filling it.
             foreach (var d in (it["doors"] as JsonArray ?? []).OfType<JsonObject>()) CurtainDoor(edit, made, storey.Id, d, ctx);
             // Its windows (forum topic 380), each in its cell, as its doors are.
@@ -127,7 +127,7 @@ public sealed class ForeignElements : IIfcRecognizer
         double N(string k) => Json.Number(d[k]) ?? 0;
         var name = (string?)d["typeName"] is { Length: > 0 } tn ? tn : $"Curtain wall door {Lapin.Model.Numbers.Mm(N("width"))}×{Lapin.Model.Numbers.Mm(N("height"))}";
         var basis = JoinerySpec.DefaultDoor(name);
-        var spec = basis with
+        var spec = (string?)d["kind"] == "framed" ? FramedLeaves(basis, d) : basis with
         {
             Width = Math.Round(N("width"), 4), Height = Math.Round(N("height"), 4), SillHeight = 0,
             Frame = basis.Frame with { Offset = N("offset") },
@@ -157,6 +157,43 @@ public sealed class ForeignElements : IIfcRecognizer
         edit.Relate(IfcClass.RelAggregates, wallId, door.Id);
         if (CurtainCells.SeatOf(m, m.Get(door.Id)!) is { Problem: { } why }) throw new CommandException($"its door {door.Name}: {why}");
         ctx.Made.Add(door.Id);
+    }
+
+    /// <summary>
+    /// A curtain wall door of framed leaves and no frame (decision 1227; intent from the bridge's <c>BodyIntents.CurtainDoor</c>, <c>kind</c>
+    /// "framed"): one leaf or two side by side (<c>leaves</c>), each a glazed leaf <c>leaf</c> thick with its glass <c>glass</c> thick set
+    /// <c>stile</c> in from its sides (<c>glassBottom</c>, <c>glassTop</c> from its bottom and top when otherwise), two meeting butt <c>gap</c>
+    /// apart; clear of the cell's sides by <c>side</c> and of its head by <c>head</c>, <c>rise</c> over its bottom; <c>offset</c> across.
+    /// No frame, threshold, lintel or board; no handle (its fittings are the gate's hardware, as a door read from its parts, decision 970).
+    /// </summary>
+    static JoinerySpec FramedLeaves(JoinerySpec basis, JsonObject d)
+    {
+        double N(string k, double or = 0) => Json.Number(d[k]) ?? or;
+        double? Opt(string k) => Json.Number(d[k]) is { } v && Math.Abs(v - N("stile")) > 1e-6 ? Math.Round(v, 5) : null;
+        var two = (int)N("leaves", 1) == 2;
+        var (side, head, rise) = (N("side"), N("head"), N("rise"));
+        return basis with
+        {
+            Width = Math.Round(N("width"), 4), Height = Math.Round(N("height"), 4), SillHeight = 0,
+            Frame = basis.Frame with { Depth = Math.Round(N("leaf"), 5), Offset = N("offset") },
+            Sash = basis.Sash with
+            {
+                Width = Math.Round(N("stile"), 5), LeafThickness = Math.Round(N("leaf"), 5), GlassThickness = Math.Round(N("glass"), 5), Glazing = null,
+                // Clear of the cell's sides and head (a lap under 0, decision 1128) and off its bottom (decision 1098).
+                Lap = side > 1e-6 ? -Math.Round(side, 5) : null, LapTop = Math.Abs(head - side) > 1e-6 ? -Math.Round(head, 5) : null,
+                Rise = rise > 1e-6 ? Math.Round(rise, 5) : null, GlassBottom = Opt("glassBottom"), GlassTop = Opt("glassTop"),
+            },
+            Columns = two ? d["columns"] is JsonArray { Count: 2 } cs && Json.Number(cs[0]) is > 0 and var c0 && Json.Number(cs[1]) is > 0 and var c1 ? [Math.Round(c0, 5), Math.Round(c1, 5)] : [1, 1] : [1], Rows = [1],
+            Panels = two
+                ? [new JoineryPanel(0, 0, "swing-left", Glazed: true, Infill: "glass"), new JoineryPanel(1, 0, "swing-right", Glazed: true, Infill: "glass")]
+                : [new JoineryPanel(0, 0, "swing-left", Glazed: true, Infill: "glass")],
+            Mullions = two ? [0] : null,
+            Meeting = two ? new JoineryMeeting("butt", Bolts: false, Gap: Math.Round(N("gap"), 5)) : null,
+            Details = new JoineryDetails(Reveal: new JoineryReveal("none")),
+            Lintel = NoLintel, Board = new JoineryBoard(0, 0), Threshold = 0,
+            Hardware = new JoineryHardware("none"),
+            NoFrame = true,
+        };
     }
 
     /// <summary>

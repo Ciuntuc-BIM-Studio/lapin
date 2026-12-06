@@ -9645,6 +9645,21 @@ export const LO: Record<string, string> = {
   "Finish edges…": "ຕົກແຕ່ງຂອບພື້ນ…", "Finish edges": "ຕົກແຕ່ງຂອບພື້ນ", "Select a floor first: its edges are finished from it.": "ເລືອກພື້ນກ່ອນ: ຂອບຂອງມັນຖືກຕົກແຕ່ງຈາກພື້ນເອງ.", "Faces east": "ຫັນໄປທິດຕາເວັນອອກ", "Faces north-east": "ຫັນໄປທິດຕາເວັນອອກສຽງເໜືອ", "Faces north": "ຫັນໄປທິດເໜືອ", "Faces north-west": "ຫັນໄປທິດຕາເວັນຕົກສຽງເໜືອ", "Faces west": "ຫັນໄປທິດຕາເວັນຕົກ", "Faces south-west": "ຫັນໄປທິດຕາເວັນຕົກສຽງໃຕ້", "Faces south": "ຫັນໄປທິດໃຕ້", "Faces south-east": "ຫັນໄປທິດຕາເວັນອອກສຽງໃຕ້", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "ແຕ່ລະຂອບທີ່ໝາຍໄວ້ຖືກຕົກແຕ່ງທັງໝົດ, ຈາກລຸ່ມພື້ນຮອດເທິງພື້ນ, ແທນສິ່ງທີ່ມີຢູ່. ຂອບລົງມາປົກງານຕົກແຕ່ງຂອງທ້ອງພື້ນ, ແລະ ສອງຂອບທີ່ຕົກແຕ່ງແລ້ວພົບກັນແບບຕັດມຸມ.", "Reading the floor's edges…": "ກຳລັງອ່ານຂອບຂອງພື້ນ…", "All edges": "ທຸກຂອບ", "Edge finish": "ງານຕົກແຕ່ງຂອບ", "The underside (soffit) too": "ທ້ອງພື້ນນຳ", "Soffit finish": "ງານຕົກແຕ່ງທ້ອງພື້ນ", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "ເພື່ອຕົກແຕ່ງພຽງບາງສ່ວນຂອງຂອບ (ເຊັ່ນ ແຖບຄອນກຣີດ), ໃຫ້ແບ່ງມັນໃນເຄື່ອງທາສີງານຕົກແຕ່ງ.", "Tick an edge or the soffit first.": "ໝາຍຂອບ ຫຼື ທ້ອງພື້ນກ່ອນ.", "The finishes are taken off.": "ເອົາງານຕົກແຕ່ງອອກແລ້ວ.", "The edges are finished.": "ຂອບຖືກຕົກແຕ່ງແລ້ວ.", "Edges finished": "ຂອບທີ່ຕົກແຕ່ງແລ້ວ",
   // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
   "Export selected objects…": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ…", "Export selected objects": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ", "Export selected objects (WBLOCK)": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ (WBLOCK)", "Objects selected": "ວັດຖຸທີ່ເລືອກ", "IFC: classes, GlobalIds, types, properties and materials": "IFC: ຄລາສ, GlobalId, ປະເພດ, ຄຸນສົມບັດ ແລະ ວັດສະດຸ", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF: ຕົວຮູບເປັນໜ້າ 3D, ໜຶ່ງເລເຢີຕໍ່ໜຶ່ງຄລາສ IFC", "Browse…": "ຊອກຫາ…", "The project is not saved yet: choose a folder.": "ໂຄງການຍັງບໍ່ໄດ້ບັນທຶກ: ເລືອກໂຟນເດີ.", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "ຝາສົ່ງອອກພ້ອມປະຕູ ແລະ ປ່ອງຢ້ຽມຂອງມັນ; ປະຕູ ຫຼື ປ່ອງຢ້ຽມທີ່ເລືອກໂດຍບໍ່ມີຝາຈະສົ່ງອອກໂດຍບໍ່ມີຊ່ອງເປີດ.", "Nothing is selected: select the objects to export first.": "ບໍ່ໄດ້ເລືອກຫຍັງ: ເລືອກວັດຖຸທີ່ຈະສົ່ງອອກກ່ອນ.", "Export format [IFC/DXF] <IFC>": "ຮູບແບບການສົ່ງອອກ [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "ໂຄງການຍັງບໍ່ໄດ້ບັນທຶກ: ພິມໂຟນເດີສຳລັບໄຟລ໌ [Browse] <Browse>", "No folder chosen: nothing was exported.": "ບໍ່ໄດ້ເລືອກໂຟນເດີ: ບໍ່ມີຫຍັງຖືກສົ່ງອອກ.",
+  // Curtain walls: member segments left out, corners joined over the end mullion; doors without a frame (decision 1227).
+  "Leave out the members": "ລະເວັ້ນໂຄງ",
+  "The members between the chosen cells left out, the cells kept apart: each panel runs to the grid line": "ໂຄງລະຫວ່າງຊ່ອງທີ່ເລືອກຖືກລະເວັ້ນ ແລະ ຊ່ອງຍັງແຍກກັນ: ແຜ່ນແຕ່ລະແຜ່ນໄປຮອດເສັ້ນຕາໜ່າງ",
+  "Put the members back": "ໃສ່ໂຄງຄືນ",
+  "Corners joined over the end mullion": "ມຸມຕໍ່ກັນເທິງເສົາທ້າຍ",
+  "Start, bottom": "ຕົ້ນ, ລຸ່ມ",
+  "Start, top": "ຕົ້ນ, ເທິງ",
+  "End, bottom": "ທ້າຍ, ລຸ່ມ",
+  "End, top": "ທ້າຍ, ເທິງ",
+  "Checked: the bottom or top member runs over the end mullion to its grid line, and the mullion stops at it": "ເມື່ອໝາຍ: ໂຄງລຸ່ມ ຫຼື ເທິງຂ້າມເສົາທ້າຍໄປຮອດເສັ້ນຕາໜ່າງຂອງມັນ ແລະ ເສົາຢຸດຢູ່ທີ່ໂຄງນັ້ນ",
+  "No member here: the cells either side kept apart": "ບໍ່ມີໂຄງຢູ່ນີ້: ຊ່ອງທັງສອງຂ້າງຍັງແຍກກັນ",
+  "No frame (the leaves carry their own)": "ບໍ່ມີວົງກົບ (ບານປະຕູມີກອບຂອງຕົນເອງ)",
+  "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "ບານປະຕູເຕັມຊ່ອງເປີດຈາກຂ້າງໜຶ່ງຫາອີກຂ້າງ ແລະ ຈາກພື້ນຫາທັບຫຼັງ: ບໍ່ມີວົງກົບ, ຫົວ ຫຼື ທໍລະນີ",
+  "Leave out curtain members": "ລະເວັ້ນໂຄງຂອງຝາກະຈົກ",
+  "Curtain wall corners": "ມຸມຂອງຝາກະຈົກ",
 };
 
 /** Phrases with a number or a name in them. */

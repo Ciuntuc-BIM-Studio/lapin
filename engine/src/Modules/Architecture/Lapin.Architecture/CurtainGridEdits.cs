@@ -42,23 +42,46 @@ public sealed record GridLineEdit(string Op, string From, double At = 0, int Ind
 /// changes the rules lay the grid again and the edits go back on; an edit whose line is gone (or would come too close to
 /// another) waits, kept and said, until it can stand again. Without the attribute the wall is as its type lays it.
 /// </summary>
+/// <para>
+/// <see cref="Open"/> (decision 1227, Revit's grid segment with no mullion or transom): member segments left out with the cells either side
+/// kept apart, each panel running to the grid line (<c>mullion:line:row</c>, <c>transom:bay:level</c>, as <see cref="Gaps"/> name them).
+/// <see cref="Corners"/>: the wall's corners where its bottom or top member runs over the end mullion to that mullion's grid line (its
+/// middle) and the end mullion stops at the member's face (Revit's corner join): <c>startBottom</c>, <c>startTop</c>, <c>endBottom</c>,
+/// <c>endTop</c>. Both empty: every segment has its member and every end mullion runs the wall's whole height, as before.
+/// </para>
 public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unlock, IReadOnlyList<GridLineEdit> U, IReadOnlyList<GridLineEdit> V, IReadOnlyList<string> Gaps, int Next)
 {
+    /// <summary>The corners a bottom or top member may run over the end mullion at.</summary>
+    public static readonly string[] CornerNames = ["startBottom", "startTop", "endBottom", "endTop"];
+
+    /// <summary>Member segments left out, the cells either side kept apart (decision 1227).</summary>
+    public IReadOnlyList<string> Open { get; init; } = [];
+
+    /// <summary>The corners whose bottom or top member runs over the end mullion to its grid line (decision 1227).</summary>
+    public IReadOnlyList<string> Corners { get; init; } = [];
+
     /// <summary>The attribute a curtain wall keeps its own grid in.</summary>
     public const string Key = "curtainGrid";
 
     public static readonly CurtainGridEdits None = new(false, [], [], [], [], 1);
 
     /// <summary>Whether it changes the grid at all (a lock alone does not).</summary>
-    public bool Edits => U.Count > 0 || V.Count > 0 || Gaps.Count > 0;
+    public bool Edits => U.Count > 0 || V.Count > 0 || Gaps.Count > 0 || Open.Count > 0 || Corners.Count > 0;
 
-    public static CurtainGridEdits Of(Entity w)
+    public static CurtainGridEdits Of(Entity w) => From(w.Attrs[Key]);
+
+    /// <summary>A grid's edits as their JSON keeps them (a wall's attribute, a recognised wall's intent); none: <see cref="None"/>.</summary>
+    public static CurtainGridEdits From(JsonNode? n)
     {
-        if (w.Attrs[Key] is not JsonObject o) return None;
+        if (n is not JsonObject o) return None;
         static List<GridLineEdit> Lines(JsonNode? n) => (n as JsonArray)?.Select(GridLineEdit.Read).OfType<GridLineEdit>().ToList() ?? [];
         static List<string> Strings(JsonNode? n) => (n as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().ToList() ?? [];
         return new CurtainGridEdits(o["unlocked"] is JsonValue u && u.TryGetValue<bool>(out var b) && b, Strings(o["unlock"]), Lines(o["u"]), Lines(o["v"]), Strings(o["gaps"]),
-            Math.Max(1, (int)(Json.Number(o["next"]) ?? 1)));
+            Math.Max(1, (int)(Json.Number(o["next"]) ?? 1)))
+        {
+            Open = Strings(o["open"]),
+            Corners = Strings(o["corners"]).Where(c => CornerNames.Contains(c)).ToList(),
+        };
     }
 
     public JsonObject? ToJson()
@@ -70,6 +93,8 @@ public sealed record CurtainGridEdits(bool Unlocked, IReadOnlyList<string> Unloc
         if (U.Count > 0) o["u"] = new JsonArray(U.Select(e => (JsonNode)e.ToJson()).ToArray());
         if (V.Count > 0) o["v"] = new JsonArray(V.Select(e => (JsonNode)e.ToJson()).ToArray());
         if (Gaps.Count > 0) o["gaps"] = new JsonArray(Gaps.Select(k => (JsonNode)k).ToArray());
+        if (Open.Count > 0) o["open"] = new JsonArray(Open.Select(k => (JsonNode)k).ToArray());
+        if (Corners.Count > 0) o["corners"] = new JsonArray(Corners.Select(k => (JsonNode)k).ToArray());
         if (Next > 1) o["next"] = Next;
         return o;
     }

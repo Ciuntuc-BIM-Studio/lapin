@@ -301,6 +301,95 @@ public sealed class SpeckleCompositesTests
         Assert.Contains("frameless glass", (string?)f.Model.Get(refId)!.Attrs[SpeckleReceive.Key]!["why"]);
     }
 
+    /// <summary>Decision 1227: <see cref="BodyIntentsTests.StorefrontMeshes"/> as Revit's connector sends it, the door a part of the wall.</summary>
+    static RevitObject StorefrontCurtain(double dx = 0)
+    {
+        var n = 0;
+        var parts = BodyIntentsTests.StorefrontMeshes(dx).Select(p =>
+        {
+            n++;
+            if (p.Kind == "door") return Obj("sf-door", "Doors", "Doors_Dbl_Glass", "Glass_Dbl_Door", [.. p.Meshes.Select((m, k) => (Base)Mesh($"sf-door-{k}", m))]);
+            return p.Kind == "panel" ? Obj($"sf{n}", "Curtain Panels", "System Panel", "Glazed", [Mesh($"sf{n}", p.Meshes[0])])
+                : Obj($"sf{n}", "Curtain Wall Mullions", "Rectangular Mullion", "40 x 100", [Mesh($"sf{n}", p.Meshes[0])]);
+        }).ToList();
+        return Obj("sfw", "Walls", "Curtain Wall", "Storefront", [], parts);
+    }
+
+    [Fact]
+    public async Task A_storefront_with_segments_left_out_a_joined_corner_and_a_framed_double_door_comes_in_native()
+    {
+        var (f, module) = Project();
+        var r = Receive(f, module, await RoundTrip(Version(StorefrontCurtain())), "v1");
+        var cw = ByApp(f, "sfw");
+        Assert.True(!StoredBodies.Has(cw), r["recognition"]!.ToJsonString());
+        Assert.Equal(CurtainWalls.Class, cw.Class);
+        // Its own grid: the outer bays' transoms left out, the end's top corner joined over its mullion.
+        var grid = CurtainGridEdits.Of(cw);
+        Assert.Equal(["transom:0:1", "transom:2:1"], grid.Open);
+        Assert.Equal(["endTop"], grid.Corners);
+        var parts = f.Session.Geometry(cw.Id)!.Parts.ToDictionary(p => p.Key!, p => Measure.Bounds(p.Solid)!.Value);
+        Assert.DoesNotContain("transom:0:1", parts.Keys);
+        Assert.DoesNotContain("transom:2:1", parts.Keys);
+        Assert.Contains("transom:1:1", parts.Keys);
+        // The end mullion stops under the top member at 2.66 m; the top member runs over it to 2.98 m.
+        Assert.Equal(2.66, parts["mullion:3"].Item2.Z, 6);
+        Assert.Equal(2.98, parts["transom:2:2"].Item2.X, 6);
+        // The outer bays' panels meet at 2.3 m.
+        Assert.Equal(2.3, parts["panel:0:0"].Item2.Z, 6);
+        Assert.Equal(2.3, parts["panel:0:1"].Item1.Z, 6);
+        // The door: Lapin's curtain wall door in the middle bay's bottom cell, of a type with no frame and two framed leaves.
+        var door = f.Model.Get(SpeckleReceive.DerivedId($"{Server}|p1|m1", "object\nsf-door"))!;
+        Assert.Equal(IfcClass.Door, door.Class);
+        Assert.False(StoredBodies.Has(door));
+        Assert.Equal("panel:1:0", door.Str(CurtainCells.CellKey));
+        var spec = JoinerySpec.From(f.Model.RelatingOf(door.Id, IfcClass.RelDefinesByType)!.Attrs["spec"])!;
+        Assert.True(spec.NoFrame);
+        Assert.Equal([0.48, 0.48], spec.Columns);
+        Assert.Equal(0.002, spec.Meeting!.Gap);
+        Assert.Equal((0.06, 0.044, 0.02), (spec.Sash.Width, spec.Sash.LeafThickness, spec.Sash.GlassThickness));
+        // No frame in its body; its leaves and glass where the file's are.
+        var dg = f.Session.Geometry(door.Id)!.Parts;
+        Assert.DoesNotContain(dg, p => p.Key == "frame");
+        var leaves = dg.Where(p => p.Key == "leaf").Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
+        Assert.Equal(1.02, leaves.Min(b => b.Item1.X), 6);
+        Assert.Equal(1.98, leaves.Max(b => b.Item2.X), 6);
+        Assert.Equal(0.04, leaves.Min(b => b.Item1.Z), 6);
+        Assert.Equal(2.28, leaves.Max(b => b.Item2.Z), 6);
+        Assert.Equal(-0.022, leaves.Min(b => b.Item1.Y), 6);
+        // Its two panes (one glass part): from 1.08 to 1.92 m along, 0.1 to 2.22 m up, 20 mm thick; the gate compares their shape too.
+        var glass = dg.Where(p => p.Key == "glass").Select(p => Measure.Bounds(p.Solid)!.Value).ToList();
+        Assert.Equal((1.08, 1.92, 0.1, 2.22, -0.01, 0.01), (Math.Round(glass.Min(b => b.Item1.X), 6), Math.Round(glass.Max(b => b.Item2.X), 6),
+            Math.Round(glass.Min(b => b.Item1.Z), 6), Math.Round(glass.Max(b => b.Item2.Z), 6), Math.Round(glass.Min(b => b.Item1.Y), 6), Math.Round(glass.Max(b => b.Item2.Y), 6)));
+        // Measured and passed: the wall by its parts, the door by its leaves, its glass and their shape (the handles are hardware; each leaf's
+        // frame one closed body, so the shape is measured). Leaves of
+        // the same boxes but stiles and rails 40 mm wide, not 60, fail by their shape.
+        var booleans = f.Session.Catalog.Get<ISolidBooleans>()!;
+        var native = RecognitionFidelity.NativeGeometry(door, f.Model, f.Session.Catalog);
+        List<(string, MeshBuilder)> Of(MeshBuilder l0, MeshBuilder l1) => [("leaf", l0), ("leaf", l1), ("glass", BodyIntentsTests.Box(1.08, -0.01, 0.1, 1.439, 0.01, 2.22)), ("glass", BodyIntentsTests.Box(1.561, -0.01, 0.1, 1.92, 0.01, 2.22))];
+        var good = RecognitionFidelity.CheckParts(door.Id, IfcClass.Door, door.Class, door.Name,
+            Of(BodyIntentsTests.Ring(1.02, 0.04, 1.499, 2.28, 0.06, -0.022, 0.022), BodyIntentsTests.Ring(1.501, 0.04, 1.98, 2.28, 0.06, -0.022, 0.022)), native, FidelityOptions.Default, "triangles", booleans);
+        Assert.True(good.Measured && good.Pass, good.Reason);
+        Assert.True(good.ShapeMm < 0.01, $"shape {good.ShapeMm}");
+        var solid = RecognitionFidelity.CheckParts(door.Id, IfcClass.Door, door.Class, door.Name,
+            Of(BodyIntentsTests.Ring(1.02, 0.04, 1.499, 2.28, 0.04, -0.022, 0.022), BodyIntentsTests.Ring(1.501, 0.04, 1.98, 2.28, 0.04, -0.022, 0.022)), native, FidelityOptions.Default, "triangles", booleans);
+        Assert.False(solid.Pass);
+        Assert.Contains("shape", solid.Reason);
+        Assert.Equal(2, (int)r["native"]!);
+        Assert.Equal(0, (int)r["references"]!);
+        Assert.Equal(0, (int)r["recognition"]!["reverted"]!);
+
+        // The same version again: both left as they are, under the same ids.
+        var again = Receive(f, module, await RoundTrip(Version(StorefrontCurtain())), "v2");
+        Assert.Equal(0, (int)again["added"]!);
+        Assert.Same(door, f.Model.Get(door.Id));
+        // Moved 1 m along: made again under the same ids; one undo step takes it back.
+        Receive(f, module, await RoundTrip(Version(StorefrontCurtain(dx: 1))), "v3");
+        Assert.Equal(cw.Id, ByApp(f, "sfw").Id);
+        Assert.Equal(2.02, f.Bounds(door.Id).Item1.X, 3);
+        f.Session.Undo();
+        Assert.Equal(1.02, f.Bounds(door.Id).Item1.X, 3);
+    }
+
     [Fact]
     public async Task A_monolithic_stair_comes_in_as_lapins_keeping_its_id()
     {

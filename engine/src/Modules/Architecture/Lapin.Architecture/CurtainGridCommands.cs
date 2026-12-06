@@ -166,6 +166,52 @@ public static class CurtainGridCommands
             return new JsonObject { ["key"] = $"panel:{l.UL(i0)}:{l.VL(j0)}" };
         });
 
+        // {id, keys (cells), open (default true)}: the member segments between the cells chosen (inside the rectangle they span) left out with
+        // the cells kept apart, each panel running to the grid line (decision 1227, Revit's segment with no mullion or transom); open false:
+        // their members back. Returns how many segments it changed.
+        r.Command("setCurtainSegments", "Leave out curtain members", (ctx, a) =>
+        {
+            var w = Spatial.Require(ctx.Model, (string?)a["id"], CurtainWalls.Class);
+            var e = CurtainGridEdits.Of(w);
+            var keys = Keys(a);
+            if (!e.Unlocked && !keys.All(k => e.Unlock.Contains(k))) throw Locked();
+            var open = a["open"] is not JsonValue ov || !ov.TryGetValue<bool>(out var o) || o;
+            var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
+            var cells = Chosen(l, keys);
+            var (i0, i1, j0, j1) = (cells.Min(c => c.I0), cells.Max(c => c.I1), cells.Min(c => c.J0), cells.Max(c => c.J1));
+            var segments = new List<string>();
+            for (var i = i0 + 1; i <= i1; i++) for (var j = j0; j <= j1; j++) segments.Add($"mullion:{l.UL(i)}:{l.VL(j)}");
+            for (var i = i0; i <= i1; i++) for (var j = j0 + 1; j <= j1; j++) segments.Add($"transom:{l.UL(i)}:{l.VL(j)}");
+            // A merged cell's own inside has no member to leave out.
+            segments.RemoveAll(e.Gaps.Contains);
+            if (segments.Count == 0) throw new CommandException("Choose two cells or more side by side or one over the other: the members between them are left out.");
+            var list = open ? e.Open.Union(segments).ToList() : e.Open.Except(segments).ToList();
+            var next = e with { Open = list };
+            var (_, _, after) = CurtainWalls.LayoutWith(ctx.Model, w, next);
+            if ((after.Waiting?.Count ?? 0) > (l.Waiting?.Count ?? 0)) throw new CommandException(after.Waiting![^1]);
+            ctx.Replace(next.On(w));
+            return new JsonObject { ["segments"] = segments.Count };
+        });
+
+        // {id | ids, corners: [startBottom, startTop, endBottom, endTop] (those that run over; the rest as before)}: at each corner named the
+        // bottom or top member runs over the end mullion to its grid line and the mullion stops at its face (decision 1227, Revit's corner
+        // join); none named: every end mullion runs the whole height again, as by default.
+        r.Command("setCurtainCorners", "Curtain wall corners", (ctx, a) =>
+        {
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Which curtain wall?");
+            var corners = (a["corners"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().ToList() ?? [];
+            if (corners.FirstOrDefault(c => !CurtainGridEdits.CornerNames.Contains(c)) is { } bad)
+                throw new CommandException($"„{bad}” is not a corner: {string.Join(", ", CurtainGridEdits.CornerNames)}.");
+            foreach (var id in ids)
+            {
+                var w = Spatial.Require(ctx.Model, id, CurtainWalls.Class);
+                if (corners.Count > 0 && !CurtainWalls.SpecOf(ctx.Model, w).Edge) throw new CommandException("A curtain wall without edge members has no corners to join.");
+                ctx.Replace((CurtainGridEdits.Of(w) with { Corners = [.. CurtainGridEdits.CornerNames.Where(corners.Contains)] }).On(w));
+            }
+            return null;
+        });
+
         // {id, keys (merged cells)}: each merged cell parted again into the cells of the grid, its members back.
         r.Command("splitCurtainCells", "Split curtain cells", (ctx, a) =>
         {
@@ -194,7 +240,7 @@ public static class CurtainGridCommands
             {
                 var w = Spatial.Require(ctx.Model, id, CurtainWalls.Class);
                 var e = CurtainGridEdits.Of(w);
-                if ((string?)a["line"] is not { } label) { ctx.Replace((e with { U = [], V = [], Gaps = [] }).On(w)); continue; }
+                if ((string?)a["line"] is not { } label) { ctx.Replace((e with { U = [], V = [], Gaps = [], Open = [], Corners = [] }).On(w)); continue; }
                 var dir = Dir(a);
                 var (_, _, l) = CurtainWalls.LayoutOf(ctx.Model, w);
                 var list = e.Of(dir).ToList();
@@ -231,6 +277,9 @@ public static class CurtainGridCommands
                     ["x0"] = l.U[x.I0], ["x1"] = l.U[x.I1 + 1], ["z0"] = l.V[x.J0], ["z1"] = l.V[Math.Min(x.J1 + 1, l.V.Count - 1)],
                 }).ToArray()),
                 ["edits"] = e.Edits,
+                // The member segments left out with their cells apart, and the corners joined over the end mullion (decision 1227).
+                ["open"] = new JsonArray(e.Open.Select(k => (JsonNode)k).ToArray()),
+                ["corners"] = new JsonArray(e.Corners.Select(k => (JsonNode)k).ToArray()),
                 ["waiting"] = new JsonArray((l.Waiting ?? []).Select(x => (JsonNode)x).ToArray()),
             };
         });

@@ -232,6 +232,12 @@ Pentru un tip de **fereastră** salvat, **Desenează conturul…** (sub **Formă
 
 ![Ferestre cu acel contur în 3D](shots/joinery-outline-3d.webp)
 
+### Fără toc
+
+**Fără toc (foile au ramele lor)** face o ușă fără toc în jurul golului: foile umplu golul de la o parte la alta și de la pardoseală la buiandrug, fără montanți de toc, traversă sau prag, fiecare foaie vitrată având ramele ei în jurul sticlei (ușile de vitrină din pereții cortină Revit). Adâncimea tocului și locul lui în grosimea peretelui rămân, ca loc al foilor. Merge pentru un dreptunghi de foi pe un singur rând, care se întâlnesc fără montant între ele (o foaie sau o ușă dublă); un panou fix, o cercevea, un cap arcuit sau un profil de toc sunt refuzate, cu motivul. **Rostul dintre foi** și **Foaia peste toc** (sub 0, un joc față de marginile golului) merg ca la orice ușă. O ușă dublă cu foi în ramă într-o celulă de perete cortină primită din Speckle vine așa, măsurată după foi, sticla lor și forma lor.
+
+![O ușă nouă cu Fără toc bifat în configurator](shots/joinery-no-frame.webp)
+
 ### Sticlă fără toc
 
 **Sticlă fără toc** face o ușă sau o fereastră doar din sticlă securizată, fără toc și fără cercevea; stilul **Sticlă fără toc** o face dintr-odată, cu o foaie pe pivoți. La o ușă, **Prindere** spune ce ține foaia: **Pivoți și feronerie de colț** (un amortizor în pardoseală și un pivot sus, câte o piesă de colț pe partea balamalelor și o broască de colț jos, în partea opusă) sau **Balamale de sticlă** (două, trei la o foaie mai înaltă de 2,30 m, prinse de sticlă și fixate de perete sau de panoul de alături), sau **Fără (feroneria nemodelată)**: doar sticla și mânerul ei, fără feronerie, profile U sau șină, cum o are un model care le lasă deoparte (o ușă de sticlă din Revit primită din Speckle vine așa). **Grosimea sticlei** e între 6 și 25 mm (12 mm implicit), **Rostul în jurul sticlei** e jocul față de gol și dintre panouri, **Rostul sub foaie** cel deasupra pardoselii. O foaie se deschide batant, în ambele sensuri sau culisează; un panou de lângă ea sau de deasupra e fix, stând într-un profil U pe pardoseală și sub buiandrug. O foaie culisantă atârnă de o șină pe toată lățimea golului, în fața panourilor fixe, spre cameră, și trece cu 50 mm peste ele, ca la un perete despărțitor de sticlă sau la un paravan de duș. Mânerul e o bară pe ambele fețe, dacă nu alegi altul. O fereastră fără toc e un vitraj fix. Planurile desenează foaia deschisă ca sticla ei, elevațiile feroneria și șina; în IFC tipul nu are toc (grosimea lui e a sticlei).

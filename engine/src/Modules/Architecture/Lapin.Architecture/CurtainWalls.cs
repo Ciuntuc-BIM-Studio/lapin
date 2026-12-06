@@ -586,7 +586,10 @@ public static class CurtainWalls
     /// A curtain wall recognised from another program's (decision 979, Archicad): its type the project's of that spec exactly, else a
     /// new one named after the source's; the wall along its axis, its base over its storey, its height; its GlobalId kept when free.
     /// </summary>
-    public static string PlaceRecognised(IEdit edit, string storeyId, CurtainSpec spec, string? typeName, Vec2 s, Vec2 e, double height, double baseOffset, string? id)
+    /// <para><paramref name="grid"/> (decision 1227): the wall's own grid as the source has it (its segments with no member, its corners
+    /// joined over the end mullions); null: as its type lays it.</para>
+    public static string PlaceRecognised(IEdit edit, string storeyId, CurtainSpec spec, string? typeName, Vec2 s, Vec2 e, double height, double baseOffset, string? id,
+        CurtainGridEdits? grid = null)
     {
         var json = spec.ToJson().ToJsonString();
         var type = edit.Model.OfClass(TypeClass).FirstOrDefault(t => SpecOf(edit.Model, t).ToJson().ToJsonString() == json);
@@ -597,8 +600,11 @@ public static class CurtainWalls
             edit.Add(type);
         }
         var attrs = new JsonObject { ["start"] = new JsonArray(s.X, s.Y), ["end"] = new JsonArray(e.X, e.Y), ["height"] = Math.Round(height, 6), ["baseOffset"] = Math.Round(baseOffset, 6) };
+        if (grid?.ToJson() is { } gj) attrs[CurtainGridEdits.Key] = gj;
         var w = new Entity(id is { Length: 22 } && edit.Model.Get(id) == null ? id : edit.NewId(), Class, type.Name, attrs, "NOTDEFINED");
         CheckFits(spec, w);
+        // Its own grid stands whole (a segment or corner that would wait is not the source's wall).
+        if (grid is { Edits: true } && Layout(spec, PathCurve.Of(w).Length, height, null, grid).Waiting is { Count: > 0 } waits) throw new CommandException(waits[0]);
         edit.Add(w);
         Spatial.Contain(edit, storeyId, w.Id);
         edit.Relate(IfcClass.RelDefinesByType, type.Id, w.Id);
@@ -690,8 +696,12 @@ public static class CurtainWalls
         var waiting = ua.Waiting.Concat(va.Waiting).ToList();
         // The member segments taken out (decision 1175): the cells they part are one; a merge that would not leave rectangles waits.
         var gaps = Merges(u.Count - 1, v.Count - 1, uL, vL, edits?.Gaps ?? [], waiting);
-        bool MullionAt(int i, int j) => (i > 0 && i < u.Count - 1) ? !gaps.Contains($"mullion:{uL[i]}:{vL[j]}") : spec.Edge;
-        bool TransomAt(int i, int j) => (j > 0 && j < v.Count - 1) ? !gaps.Contains($"transom:{uL[i]}:{vL[j]}") : spec.Edge;
+        // The member segments left out with their cells kept apart (decision 1227): each panel runs to the line there.
+        var open = Opens(u.Count - 1, v.Count - 1, uL, vL, edits?.Open ?? [], gaps, waiting);
+        bool MullionAt(int i, int j) => (i > 0 && i < u.Count - 1) ? !gaps.Contains($"mullion:{uL[i]}:{vL[j]}") && !open.Contains($"mullion:{uL[i]}:{vL[j]}") : spec.Edge;
+        bool TransomAt(int i, int j) => (j > 0 && j < v.Count - 1) ? !gaps.Contains($"transom:{uL[i]}:{vL[j]}") && !open.Contains($"transom:{uL[i]}:{vL[j]}") : spec.Edge;
+        // The corners whose bottom or top member runs over the end mullion to its grid line (decision 1227, Revit's corner join).
+        var corners = Corners(spec, edits, waiting);
         // A mullion crosses level j at line i: a segment of it under the level or over it.
         bool Crosses(int i, int j) => j > 0 && MullionAt(i, j - 1) || j < v.Count - 1 && MullionAt(i, j);
         // The members up each line along (mullions; the ends' the boundary's when the spec has one, decision 979) and across each
@@ -724,6 +734,10 @@ public static class CurtainWalls
                 var end = j;
                 while (end + 1 < rows && MullionAt(i, end + 1)) end++;
                 var (z0, z1) = (j == 0 ? 0 : v[j] - Below(j), end == rows - 1 ? height : v[end + 1] + Above(end + 1));
+                // An end mullion under (over) a bottom (top) member that runs over it stops at the member's face.
+                var side = i == 0 ? "start" : i == u.Count - 1 ? "end" : null;
+                if (side != null && j == 0 && corners.Contains(side + "Bottom")) z0 = v[0] + Above(0);
+                if (side != null && end == rows - 1 && corners.Contains(side + "Top")) z1 = height - Below(v.Count - 1);
                 pieces.Add(new CurtainPiece("mullion", first ? $"mullion:{uL[i]}" : $"mullion:{uL[i]}:{vL[j]}", i, i, Left(i), Right(i), z0, z1, Up(i).Depth, Offset: Up(i).Offset));
                 first = false;
                 j = end;
@@ -735,16 +749,25 @@ public static class CurtainWalls
                 if (!TransomAt(i, j)) continue;
                 // Butted at a mullion that crosses its level; where none does it runs to the line, meeting the next bay's.
                 var (a0, a1) = (Crosses(i, j) ? Right(i) : 0, Crosses(i + 1, j) ? Left(i + 1) : 0);
+                // At a corner it runs over the end mullion to that mullion's grid line, its middle (decision 1227).
+                var level = j == 0 ? "Bottom" : j == v.Count - 1 ? "Top" : null;
+                if (level != null && i == 0 && corners.Contains("start" + level)) a0 = Up(0).Width / 2;
+                if (level != null && i + 1 == u.Count - 1 && corners.Contains("end" + level)) a1 = Up(u.Count - 1).Width / 2;
                 pieces.Add(new CurtainPiece("transom", $"transom:{uL[i]}:{vL[j]}", i, i + 1, a0, a1, v[j] - Below(j), v[j] + Above(j), Across(j).Depth, Offset: Across(j).Offset));
             }
         // A panel in each cell, a merged cell's from its first bay to its last and its first row to its last, keyed by its first.
         foreach (var (i0, i1, j0, j1) in Cells(u.Count - 1, rows, uL, vL, gaps))
         {
+            // Each side: its member's face, or the grid line where no member stands along it (decision 1227: a segment left out).
+            var rowsOf = Enumerable.Range(j0, j1 - j0 + 1);
+            var baysOf = Enumerable.Range(i0, i1 - i0 + 1);
+            var (ml, mr, mb, mt) = (rowsOf.Any(j => MullionAt(i0, j)), rowsOf.Any(j => MullionAt(i1 + 1, j)), baysOf.Any(i => TransomAt(i, j0)), baysOf.Any(i => TransomAt(i, j1 + 1)));
+            var (ra, rb, rc, rd) = (ml ? Right(i0) : 0, mr ? Left(i1 + 1) : 0, mb ? Above(j0) : 0, mt ? Below(j1 + 1) : 0);
             // Between the members' faces, when the panel runs into them (decision 1184: what a door in the cell fills).
-            var (ea, eb, ec, ed) = (EngU(i0), EngU(i1 + 1), EngV(j0), EngV(j1 + 1));
-            var clear = ea + eb + ec + ed > 1e-9 ? new CurtainClear(Right(i0), Left(i1 + 1), v[j0] + Above(j0), v[j1 + 1] - Below(j1 + 1)) : (CurtainClear?)null;
-            pieces.Add(new CurtainPiece("panel", $"panel:{uL[i0]}:{vL[j0]}", i0, i1 + 1, Right(i0) - ea, Left(i1 + 1) - eb,
-                v[j0] + Above(j0) - ec, v[j1 + 1] - Below(j1 + 1) + ed, spec.PanelThickness, Clear: clear));
+            var (ea, eb, ec, ed) = (ml ? EngU(i0) : 0, mr ? EngU(i1 + 1) : 0, mb ? EngV(j0) : 0, mt ? EngV(j1 + 1) : 0);
+            var clear = ea + eb + ec + ed > 1e-9 ? new CurtainClear(ra, rb, v[j0] + rc, v[j1 + 1] - rd) : (CurtainClear?)null;
+            pieces.Add(new CurtainPiece("panel", $"panel:{uL[i0]}:{vL[j0]}", i0, i1 + 1, ra - ea, rb - eb,
+                v[j0] + rc - ec, v[j1 + 1] - rd + ed, spec.PanelThickness, Clear: clear));
         }
         return new CurtainLayout(u, v, pieces, uL, vL, waiting, ua.Kinds, va.Kinds);
     }
@@ -785,6 +808,33 @@ public static class CurtainWalls
             foreach (var g in drop) { gaps.Remove(g); waiting.Add($"{g}: merging there would leave a cell that is not a rectangle; its cells stay apart."); }
         }
         return gaps;
+    }
+
+    /// <summary>
+    /// The member segments left out that stand (decision 1227): those naming a segment inside the grid and not taken out by a merge
+    /// (a merged cell has none inside it); the rest wait, said in <paramref name="waiting"/>.
+    /// </summary>
+    internal static HashSet<string> Opens(int bays, int rows, IReadOnlyList<string> uL, IReadOnlyList<string> vL, IReadOnlyList<string> asked, IReadOnlySet<string> gaps, List<string> waiting)
+    {
+        var inside = new HashSet<string>();
+        for (var i = 1; i < bays; i++) for (var j = 0; j < rows; j++) inside.Add($"mullion:{uL[i]}:{vL[j]}");
+        for (var i = 0; i < bays; i++) for (var j = 1; j < rows; j++) inside.Add($"transom:{uL[i]}:{vL[j]}");
+        var o = new HashSet<string>();
+        foreach (var g in asked)
+            if (gaps.Contains(g)) continue;
+            else if (inside.Contains(g)) o.Add(g);
+            else waiting.Add($"{g}: the segment is not in the grid now; its member stays.");
+        return o;
+    }
+
+    /// <summary>The corners that stand (decision 1227): only where the wall has its edge members; else they wait.</summary>
+    static HashSet<string> Corners(CurtainSpec spec, CurtainGridEdits? edits, List<string> waiting)
+    {
+        var asked = edits?.Corners ?? [];
+        if (asked.Count == 0) return [];
+        if (spec.Edge) return [.. asked];
+        waiting.Add("The corners' joins stand once the curtain wall has its edge members.");
+        return [];
     }
 
     /// <summary>Whether a cell spanning bays i0..i1 and rows j0..j1 is whole: every member segment inside it taken out.</summary>
@@ -877,6 +927,16 @@ public static class CurtainWalls
             if (ok) gaps.Add(g);
             else waiting.Add(p[0] == "mullion" ? $"{g}: cells merge across a mullion once the curtain wall has no drawn boundary." : $"{g}: the segment is not in the grid now; its cells stay apart.");
         }
+        // Transom segments left out, their cells kept apart (decision 1227); a mullion's waits, as a merge across one does.
+        var openT = new HashSet<string>();
+        foreach (var g in edits?.Open ?? [])
+        {
+            var p = g.Split(':');
+            var ok = p is ["transom", var bay, var level] && int.TryParse(bay, out var bi) && bi >= 0 && bi < u.Count - 1 && IndexOf(vL, level) is > 0 and var lj && lj < v.Count - 1;
+            if (ok) { if (!gaps.Contains(g)) openT.Add(g); }
+            else waiting.Add(p[0] == "mullion" ? $"{g}: a mullion is left out once the curtain wall has no drawn boundary." : $"{g}: the segment is not in the grid now; its member stays.");
+        }
+        if ((edits?.Corners.Count ?? 0) > 0) waiting.Add("The corners' joins stand once the curtain wall has no drawn boundary.");
         var edge = spec.Edge;
         double Left(int i) => i == 0 ? 0 : i == u.Count - 1 ? (edge ? mw : 0) : mw / 2;
         double Right(int i) => i == u.Count - 1 ? 0 : i == 0 ? (edge ? mw : 0) : mw / 2;
@@ -908,18 +968,19 @@ public static class CurtainWalls
             // The levels that fit under the lowest top of the bay (its first, the bottom, as ever); the rest are above its boundary.
             var kept = new List<int> { 0 };
             for (var j = 1; j + 1 < v.Count; j++) if (v[j] + Above(j) <= low - off - 0.05 && !gaps.Contains($"transom:{i}:{vL[j]}")) kept.Add(j);
+            bool Open(int j) => openT.Contains($"transom:{i}:{vL[j]}");
             foreach (var j in kept)
             {
-                if (j == 0 && !edge) continue;
+                if (j == 0 && !edge || Open(j)) continue;
                 pieces.Add(new CurtainPiece("transom", $"transom:{i}:{vL[j]}", i, i + 1, Right(i), Left(i + 1), v[j] - Below(j), v[j] + Above(j), spec.Transom.Depth));
             }
             for (var k = 0; k + 1 < kept.Count; k++)
             {
                 var (j, n) = (kept[k], kept[k + 1]);
-                pieces.Add(new CurtainPiece("panel", $"panel:{i}:{vL[j]}", i, i + 1, Right(i), Left(i + 1), v[j] + Above(j), v[n] - Below(n), spec.PanelThickness));
+                pieces.Add(new CurtainPiece("panel", $"panel:{i}:{vL[j]}", i, i + 1, Right(i), Left(i + 1), v[j] + (Open(j) ? 0 : Above(j)), v[n] - (Open(n) ? 0 : Below(n)), spec.PanelThickness));
             }
             // Above the last transom: the panel up to the boundary, and the member that follows it.
-            var za = v[kept[^1]] + Above(kept[^1]);
+            var za = v[kept[^1]] + (Open(kept[^1]) ? 0 : Above(kept[^1]));
             var (ya, yb) = (TopIn(ua) - off, TopIn(ub) - off);
             if (Clip(ua, ub, za, ya, yb) is { } panel)
                 pieces.Add(new CurtainPiece("panel", $"panel:{i}:top", i, i + 1, Right(i), Left(i + 1), panel.Min(p => p.Y), panel.Max(p => p.Y), spec.PanelThickness, panel));

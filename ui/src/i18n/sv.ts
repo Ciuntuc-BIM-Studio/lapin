@@ -15722,6 +15722,21 @@ export const SV: Record<string, string> = {
   "Finish edges…": "Ytbehandla kanter…", "Finish edges": "Ytbehandla kanter", "Select a floor first: its edges are finished from it.": "Välj först ett bjälklag: dess kanter ytbehandlas från det.", "Faces east": "Mot öster", "Faces north-east": "Mot nordost", "Faces north": "Mot norr", "Faces north-west": "Mot nordväst", "Faces west": "Mot väster", "Faces south-west": "Mot sydväst", "Faces south": "Mot söder", "Faces south-east": "Mot sydost", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "Varje markerad kant ytbehandlas helt, från bjälklagets undersida till dess ovansida, och ersätter det som fanns där. Kanten går ner över undersidans ytskikt, och två ytbehandlade kanter möts i ett geringshörn.", "Reading the floor's edges…": "Läser bjälklagets kanter…", "All edges": "Alla kanter", "Edge finish": "Kantens ytskikt", "The underside (soffit) too": "Även undersidan", "Soffit finish": "Undersidans ytskikt", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "För att ytbehandla bara en del av en kant (betongbandet, till exempel), dela den i ytskiktsmålaren.", "Tick an edge or the soffit first.": "Markera först en kant eller undersidan.", "The finishes are taken off.": "Ytskikten är borttagna.", "The edges are finished.": "Kanterna är ytbehandlade.", "Edges finished": "Ytbehandlade kanter",
   // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
   "Export selected objects…": "Exportera markerade objekt…", "Export selected objects": "Exportera markerade objekt", "Export selected objects (WBLOCK)": "Exportera markerade objekt (WBLOCK)", "Objects selected": "Markerade objekt", "IFC: classes, GlobalIds, types, properties and materials": "IFC: klasser, GlobalId, typer, egenskaper och material", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF: kropparna som 3D-ytor, ett lager per IFC-klass", "Browse…": "Bläddra…", "The project is not saved yet: choose a folder.": "Projektet är inte sparat än: välj en mapp.", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "En vägg följer med sina dörrar och fönster; en dörr eller ett fönster markerat utan sin vägg går utan öppningen.", "Nothing is selected: select the objects to export first.": "Inget är markerat: markera först objekten som ska exporteras.", "Export format [IFC/DXF] <IFC>": "Exportformat [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "Projektet är inte sparat: skriv en mapp för filen [Browse] <Browse>", "No folder chosen: nothing was exported.": "Ingen mapp vald: inget exporterades.",
+  // Curtain walls: member segments left out, corners joined over the end mullion; doors without a frame (decision 1227).
+  "Leave out the members": "Utelämna profilerna",
+  "The members between the chosen cells left out, the cells kept apart: each panel runs to the grid line": "Profilerna mellan de valda fälten utelämnas och fälten hålls åtskilda: varje panel går fram till rutnätslinjen",
+  "Put the members back": "Sätt tillbaka profilerna",
+  "Corners joined over the end mullion": "Hörn fogade över ändposten",
+  "Start, bottom": "Början, nederkant",
+  "Start, top": "Början, överkant",
+  "End, bottom": "Slut, nederkant",
+  "End, top": "Slut, överkant",
+  "Checked: the bottom or top member runs over the end mullion to its grid line, and the mullion stops at it": "Markerad: den nedre eller övre profilen går över ändposten fram till dess rutnätslinje, och posten slutar vid den",
+  "No member here: the cells either side kept apart": "Ingen profil här: fälten på båda sidor hålls åtskilda",
+  "No frame (the leaves carry their own)": "Utan karm (bågarna har egna ramar)",
+  "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Dörrbladen fyller öppningen från sida till sida och från golv till överstycke: inga karmsidor, överkarm eller tröskel",
+  "Leave out curtain members": "Utelämna glasfasadprofiler",
+  "Curtain wall corners": "Glasfasadens hörn",
 };
 
 /** Phrases with a number or a name in them. */

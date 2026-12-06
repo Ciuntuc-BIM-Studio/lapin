@@ -232,6 +232,12 @@ For a saved **window** type, **Draw outline…** (under **Shape** in the configu
 
 ![Windows of that outline in 3D](shots/joinery-outline-3d.webp)
 
+### No frame
+
+**No frame (the leaves carry their own)** makes a door without a frame round its opening: its leaves fill the opening from side to side and from the floor to the head, with no jambs, head or threshold, each glazed leaf framed by its own stiles and rails round its glass (Revit's storefront doors in curtain walls). The frame's depth and place across the wall stay, as where the leaves stand. It takes a rectangle of leaves in one row meeting with no mullion between them (one leaf or a double door); a fixed pane, a sash, a head shape or a frame profile is refused, saying why. **Gap between the leaves** and **Leaf over the frame** (under 0, a clearance to the opening's sides) work as for any door. A double door of framed leaves in a curtain wall's cell received from Speckle comes in so, measured by its leaves, its glass and their shape.
+
+![A new door with No frame ticked in the configurator](shots/joinery-no-frame.webp)
+
 ### Frameless glass
 
 **Frameless glass** makes a door or window of toughened glass alone, with no frame and no sash; the **Frameless glass** style sets it at once, with one leaf on pivots. For a door, **Fixing** says what holds a leaf: **Pivots and patch fittings** (a floor spring and a top pivot, a fitting at each corner on the hinge side and a lock patch at the bottom opposite) or **Glass hinges** (two, three on a leaf taller than 2.30 m, clamped to the glass and fixed to the jamb or the pane beside it), or **None (fittings not modelled)**: the glass and its handle alone, no fittings, channels or track, as a model that leaves them out has it (a Revit glass door received from Speckle comes in so). **Glass thickness** is 6 to 25 mm (12 mm by default), **Gap round the glass** is the clearance to the opening and between the panes, **Gap under the leaf** the one over the floor. A leaf swings, swings both ways or slides; a pane beside or over it is fixed, standing in a channel on the floor and under the head. A sliding leaf hangs from a track across the head, in front of the fixed panes towards the room, and runs 50 mm past them, as a glass partition's or a shower screen's. The handle is a pull bar on both faces unless you choose another. A frameless window is fixed glazing. Plans draw a leaf open as its glass, elevations the fittings and the track; in IFC the type has no lining (its thickness is the glass's).

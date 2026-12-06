@@ -270,7 +270,7 @@ public static class JoinerySymbols
     /// </summary>
     static List<Vec2> ThresholdOutline(JoinerySpec s, double y0, double y1)
     {
-        var (a, f) = (s.Width / 2, s.Frameless == null ? Math.Max(0, s.Frame.Width) : 0);
+        var (a, f) = (s.Width / 2, s.Frameless == null ? Math.Max(0, s.FrameFace) : 0);
         var (fi, fe) = (s.Frame.Offset - s.Frame.Depth / 2, s.Frame.Offset + s.Frame.Depth / 2);
         var ys = new[] { y0, y1, fi, fe }.Where(y => y >= y0 - 1e-12 && y <= y1 + 1e-12).Distinct().Order().ToList();
         var right = new List<Vec2>();

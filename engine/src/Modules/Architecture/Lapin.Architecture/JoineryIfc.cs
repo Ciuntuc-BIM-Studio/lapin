@@ -66,7 +66,7 @@ public sealed class JoineryIfc : IJoineryIfc
         // Frameless glass has no lining (tester's question 7): its thickness is the glass's, its width none, the gaps part the panes.
         var lining = spec.Frameless is { } fl
             ? new IfcJoineryLining(fl.Glass, 0, fl.Gap, fl.Gap, 0, mullions, transoms)
-            : new IfcJoineryLining(spec.Frame.Depth, spec.Frame.Width, mw, tw, spec.IsDoor ? Math.Max(0, spec.Threshold) : 0, mullions, transoms);
+            : new IfcJoineryLining(spec.Frame.Depth, spec.FrameFace, mw, tw, spec.IsDoor ? Math.Max(0, spec.Threshold) : 0, mullions, transoms);
         // A garage door (topic #48, decision 530): IFC4X3 names a lifting door, IFC4 only a rolling one; its user-defined text in capitals.
         var garage = GarageDoors.KindOf(spec) is { } g ? GarageDoors.Operation(g).Ifc4X3 : null;
         string? Text(string u) => !mirrored ? u : u.Any(char.IsLower) ? IfcHands.MirrorText(u) : IfcHands.Mirror(u);

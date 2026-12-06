@@ -178,9 +178,9 @@ public sealed class BodyIntentsTests
     [Fact]
     public void A_curtain_wall_door_that_is_not_frameless_glass_or_does_not_fill_its_cell_says_why()
     {
-        // Framed leaves (Revit's "Doors_Dbl_Glass": two 44.5 mm leaves with 57 mm stiles and rails round 19 mm glass), no door frame.
+        // Two solid leaves with no glass in them: neither frameless glass nor framed leaves round their glass (decision 1227).
         MeshBuilder[] framed = [Box(1.02, -0.022, 0.04, 1.499, 0.022, 2.28), Box(1.501, -0.022, 0.04, 1.98, 0.022, 2.28)];
-        Assert.Equal("a curtain wall a door of which is not one frameless glass leaf (framed leaves, a frame or two leaves: a later stage)",
+        Assert.Equal("a curtain wall a door of which is neither frameless glass nor framed leaves with no frame (a later stage)",
             BodyIntents.CurtainWall(GlassDoorWall(door: framed)).Why);
         // A glass sheet too thick for toughened glass.
         Assert.Equal("a curtain wall a door of which is not one frameless glass leaf (framed leaves, a frame or two leaves: a later stage)",
@@ -195,6 +195,129 @@ public sealed class BodyIntentsTests
         parts = TwoBays();
         parts.Add(new CurtainPart("door", Box(1.52, -0.006, 0.04, 2.96, 0.006, 2.66).V, "Glass"));
         Assert.Equal("a curtain wall whose cells are not each one panel (a later stage)", BodyIntents.CurtainWall(parts).Why);
+    }
+
+    /// <summary>
+    /// A leaf's frame round its glass (decision 1227): a rectangle <paramref name="x0"/>..<paramref name="x1"/> by <paramref name="z0"/>..<paramref name="z1"/>
+    /// with a hole <paramref name="inset"/> in from every side, from <paramref name="y0"/> to <paramref name="y1"/>; one closed solid, its faces outwards.
+    /// </summary>
+    internal static MeshBuilder Ring(double x0, double z0, double x1, double z1, double inset, double y0, double y1)
+    {
+        var m = new MeshBuilder();
+        (double X, double Z)[] outer = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)];
+        (double X, double Z)[] inner = [(x0 + inset, z0 + inset), (x1 - inset, z0 + inset), (x1 - inset, z1 - inset), (x0 + inset, z1 - inset)];
+        foreach (var y in new[] { y0, y1 }) { foreach (var (x, z) in outer) m.Add(new Vec3(x, y, z)); foreach (var (x, z) in inner) m.Add(new Vec3(x, y, z)); }
+        static int O0(int k) => k % 4;
+        static int I0(int k) => 4 + k % 4;
+        static int O1(int k) => 8 + k % 4;
+        static int I1(int k) => 12 + k % 4;
+        for (var k = 0; k < 4; k++)
+        {
+            m.T.Add((O0(k), O0(k + 1), I0(k + 1))); m.T.Add((O0(k), I0(k + 1), I0(k)));
+            m.T.Add((O1(k), I1(k + 1), O1(k + 1))); m.T.Add((O1(k), I1(k), I1(k + 1)));
+            m.T.Add((O0(k), O1(k + 1), O0(k + 1))); m.T.Add((O0(k), O1(k), O1(k + 1)));
+            m.T.Add((I0(k), I0(k + 1), I1(k + 1))); m.T.Add((I0(k), I1(k + 1), I1(k)));
+        }
+        return m;
+    }
+
+    /// <summary>
+    /// Decision 1227, a storefront as Revit's: three bays 1 m apart (lines at 0.02, 1, 2 and 2.98 m: members 40 × 100 mm, the panels' plane
+    /// at y 0), a transom at 2.3 m over the middle bay only (in the outer bays the lower and upper panels meet at 2.3 m with no member), the
+    /// top member of the last bay run over the end mullion to its grid line (2.98 m), the end mullion stopping under it at 2.66 m; in the
+    /// middle bay's bottom cell a double door of framed leaves and no frame: two 44 mm leaves 2 mm apart, each a frame 60 mm wide round
+    /// 20 mm glass, pull handles both faces.
+    /// </summary>
+    internal static List<(string Kind, string Type, MeshBuilder[] Meshes)> StorefrontMeshes(double dx = 0, IReadOnlyList<MeshBuilder>? door = null)
+    {
+        var o = new List<(string, string, MeshBuilder[])>();
+        void Add(string kind, string type, params MeshBuilder[] ms) => o.Add((kind, type, [.. ms.Select(m => Shift(m, dx))]));
+        Add("member", "40 x 100", Box(0, -0.08, 0, 0.04, 0.02, 2.7));
+        foreach (var u in new[] { 0.98, 1.98 }) Add("member", "40 x 100", Box(u, -0.08, 0, u + 0.04, 0.02, 2.7));
+        Add("member", "40 x 100", Box(2.96, -0.08, 0, 3.0, 0.02, 2.66));
+        foreach (var (a, b) in new[] { (0.04, 0.98), (1.02, 1.98), (2.02, 2.96) }) Add("member", "40 x 100", Box(a, -0.08, 0, b, 0.02, 0.04));
+        foreach (var (a, b) in new[] { (0.04, 0.98), (1.02, 1.98), (2.02, 2.98) }) Add("member", "40 x 100", Box(a, -0.08, 2.66, b, 0.02, 2.7));
+        Add("member", "40 x 100", Box(1.02, -0.08, 2.28, 1.98, 0.02, 2.32));
+        foreach (var (a, b) in new[] { (0.04, 0.98), (2.02, 2.96) })
+            foreach (var (z0, z1) in new[] { (0.04, 2.3), (2.3, 2.66) }) Add("panel", "Glazed", Box(a, -0.0125, z0, b, 0.0125, z1));
+        Add("panel", "Glazed", Box(1.02, -0.0125, 2.32, 1.98, 0.0125, 2.66));
+        Add("door", "Glass_Dbl_Door", [.. door ?? [
+            Ring(1.02, 0.04, 1.499, 2.28, 0.06, -0.022, 0.022), Ring(1.501, 0.04, 1.98, 2.28, 0.06, -0.022, 0.022),
+            Box(1.08, -0.01, 0.1, 1.439, 0.01, 2.22), Box(1.561, -0.01, 0.1, 1.92, 0.01, 2.22),
+            Box(1.46, -0.06, 0.9, 1.48, -0.022, 1.1), Box(1.522, -0.06, 0.9, 1.542, -0.022, 1.1), Box(1.46, 0.022, 0.9, 1.48, 0.06, 1.1), Box(1.522, 0.022, 0.9, 1.542, 0.06, 1.1)]]);
+        return o;
+    }
+
+    static MeshBuilder Shift(MeshBuilder m, double dx)
+    {
+        var o = new MeshBuilder();
+        foreach (var v in m.V) o.Add(new Vec3(v.X + dx, v.Y, v.Z));
+        o.T.AddRange(m.T);
+        return o;
+    }
+
+    internal static List<CurtainPart> StorefrontWall(double dx = 0, IReadOnlyList<MeshBuilder>? door = null) =>
+        [.. StorefrontMeshes(dx, door).Select(p => p.Kind == "door"
+            ? new CurtainPart("door", [.. p.Meshes.SelectMany(m => m.V)], p.Type, Id: "door-2", Name: "Doors - Glass_Dbl_Door", Pieces: [.. p.Meshes.Select(m => (IReadOnlyList<Vec3>)m.V)])
+            : new CurtainPart(p.Kind, p.Meshes[0].V, p.Type))];
+
+    [Fact]
+    public void A_storefront_says_its_segments_with_no_member_its_joined_corner_and_its_door_of_framed_leaves()
+    {
+        var (it, why) = BodyIntents.CurtainWall(StorefrontWall());
+        Assert.Null(why);
+        var spec = it!["spec"]!;
+        Assert.Equal("[1,2]", spec["u"]!["offsets"]!.ToJsonString());
+        Assert.Equal("[2.3]", spec["v"]!["offsets"]!.ToJsonString());
+        // The wall from 0 to 3 m, 2.7 m high; the outer bays' transom segments left out, the end's top corner joined over the mullion.
+        Assert.Equal("[0,0]", it["start"]!.ToJsonString());
+        Assert.Equal("[3,0]", it["end"]!.ToJsonString());
+        Assert.Equal(2.7, (double)it["height"]!, 6);
+        Assert.Equal("{\"open\":[\"transom:0:1\",\"transom:2:1\"],\"corners\":[\"endTop\"]}", it["grid"]!.ToJsonString());
+        // The door: its cell between the members' faces (0.96 × 2.24 m), two leaves 44 mm thick, glass 20 mm set 60 mm in all round, 2 mm
+        // between the leaves, the cell parted at their middle (0.48 m each side), on the panels' plane, no gaps to the cell.
+        var door = Assert.Single(it["doors"]!.AsArray())!;
+        Assert.Equal("framed", (string?)door["kind"]);
+        Assert.Equal("panel:1:0", (string?)door["cell"]);
+        Assert.True((bool)door["onSill"]!);
+        Assert.Equal(2, (int)door["leaves"]!);
+        Assert.Equal(0.96, (double)door["width"]!, 6);
+        Assert.Equal(2.24, (double)door["height"]!, 6);
+        Assert.Equal(0.044, (double)door["leaf"]!, 6);
+        Assert.Equal(0.02, (double)door["glass"]!, 6);
+        Assert.Equal(0.06, (double)door["stile"]!, 6);
+        Assert.Equal(0.06, (double)door["glassBottom"]!, 6);
+        Assert.Equal(0.06, (double)door["glassTop"]!, 6);
+        Assert.Equal(0.002, (double)door["gap"]!, 6);
+        Assert.Equal("[0.48,0.48]", door["columns"]!.ToJsonString());
+        Assert.Equal(0, (double)door["side"]!, 6);
+        Assert.Equal(0, (double)door["head"]!, 6);
+        Assert.Equal(0, (double)door["rise"]!, 6);
+        Assert.Equal(0, (double)door["offset"]!, 6);
+        Assert.Null(door["hinge"]);
+        Assert.Equal("[\"leaf\",\"leaf\",\"glass\",\"glass\",\"hardware\",\"hardware\",\"hardware\",\"hardware\"]", door["roles"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void A_storefront_whose_corner_or_leaves_are_otherwise_says_why()
+    {
+        // The end mullion stopping short of the top with no member over it: not a joined corner.
+        var parts = StorefrontWall();
+        parts.RemoveAll(p => p.Kind == "member" && p.Vertices.Max(v => v.X) > 2.979 && p.Vertices.Min(v => v.Z) > 2.6 && p.Vertices.Max(v => v.X) < 2.981);
+        parts.Add(new CurtainPart("member", Box(2.02, -0.08, 2.66, 2.96, 0.02, 2.7).V, "40 x 100"));
+        Assert.Equal("a curtain wall a vertical grid line of which does not run its whole height (a later stage)", BodyIntents.CurtainWall(parts).Why);
+        // A transom over half a bay only (in each outer bay, so the wall's axis stays where it is): neither a member nor a segment left out.
+        parts = StorefrontWall();
+        parts.Add(new CurtainPart("member", Box(0.04, -0.08, 2.28, 0.5, 0.02, 2.32).V, "40 x 100"));
+        parts.Add(new CurtainPart("member", Box(2.5, -0.08, 2.28, 2.96, 0.02, 2.32).V, "40 x 100"));
+        Assert.Equal("a curtain wall a horizontal grid line of which does not run its whole length (a later stage)", BodyIntents.CurtainWall(parts).Why);
+        // Leaves of two panes each, and leaves whose glass is off their middle.
+        MeshBuilder[] twoPanes = [Ring(1.02, 0.04, 1.499, 2.28, 0.06, -0.022, 0.022), Ring(1.501, 0.04, 1.98, 2.28, 0.06, -0.022, 0.022),
+            Box(1.08, -0.01, 0.1, 1.439, 0.01, 1.1), Box(1.08, -0.01, 1.2, 1.439, 0.01, 2.22), Box(1.561, -0.01, 0.1, 1.92, 0.01, 2.22)];
+        Assert.Equal("a curtain wall a door of which has a leaf of more than one pane or none (a later stage)", BodyIntents.CurtainWall(StorefrontWall(door: twoPanes)).Why);
+        MeshBuilder[] offMiddle = [Ring(1.02, 0.04, 1.499, 2.28, 0.06, -0.022, 0.022), Ring(1.501, 0.04, 1.98, 2.28, 0.06, -0.022, 0.022),
+            Box(1.08, 0, 0.1, 1.439, 0.02, 2.22), Box(1.561, 0, 0.1, 1.92, 0.02, 2.22)];
+        Assert.Equal("a curtain wall a door of which has its glass otherwise than on its leaves' middle (a later stage)", BodyIntents.CurtainWall(StorefrontWall(door: offMiddle)).Why);
     }
 
     [Fact]

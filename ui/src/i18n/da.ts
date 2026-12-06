@@ -9587,6 +9587,21 @@ export const DA: Record<string, string> = {
   "Finish edges…": "Afslut kanter…", "Finish edges": "Afslut kanter", "Select a floor first: its edges are finished from it.": "Vælg først et dæk: dets kanter afsluttes fra det.", "Faces east": "Mod øst", "Faces north-east": "Mod nordøst", "Faces north": "Mod nord", "Faces north-west": "Mod nordvest", "Faces west": "Mod vest", "Faces south-west": "Mod sydvest", "Faces south": "Mod syd", "Faces south-east": "Mod sydøst", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "Hver afkrydset kant får overflade på det hele, fra dækkets underside til dets overside, og erstatter det, der var der. Kanten går ned over undersidens overflade, og to kanter med overflade mødes i en gering.", "Reading the floor's edges…": "Læser dækkets kanter…", "All edges": "Alle kanter", "Edge finish": "Kantoverflade", "The underside (soffit) too": "Også undersiden", "Soffit finish": "Undersidens overflade", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "For kun at give en del af en kant overflade (betonbåndet, f.eks.), del den i overflademaleren.", "Tick an edge or the soffit first.": "Kryds først en kant eller undersiden af.", "The finishes are taken off.": "Overfladerne er fjernet.", "The edges are finished.": "Kanterne har fået overflade.", "Edges finished": "Kanter med overflade",
   // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
   "Export selected objects…": "Eksportér valgte objekter…", "Export selected objects": "Eksportér valgte objekter", "Export selected objects (WBLOCK)": "Eksportér valgte objekter (WBLOCK)", "Objects selected": "Valgte objekter", "IFC: classes, GlobalIds, types, properties and materials": "IFC: klasser, GlobalIds, typer, egenskaber og materialer", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF: legemerne som 3D-flader, ét lag pr. IFC-klasse", "Browse…": "Gennemse…", "The project is not saved yet: choose a folder.": "Projektet er ikke gemt endnu: vælg en mappe.", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "En væg følger med sine døre og vinduer; en dør eller et vindue valgt uden sin væg eksporteres uden åbningen.", "Nothing is selected: select the objects to export first.": "Intet er valgt: vælg først de objekter, der skal eksporteres.", "Export format [IFC/DXF] <IFC>": "Eksportformat [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "Projektet er ikke gemt: skriv en mappe til filen [Browse] <Browse>", "No folder chosen: nothing was exported.": "Ingen mappe valgt: intet blev eksporteret.",
+  // Curtain walls: member segments left out, corners joined over the end mullion; doors without a frame (decision 1227).
+  "Leave out the members": "Udelad profilerne",
+  "The members between the chosen cells left out, the cells kept apart: each panel runs to the grid line": "Profilerne mellem de valgte felter udelades, felterne holdes adskilt: hvert panel går til gitterlinjen",
+  "Put the members back": "Sæt profilerne tilbage",
+  "Corners joined over the end mullion": "Hjørner samlet over endeposten",
+  "Start, bottom": "Start, bund",
+  "Start, top": "Start, top",
+  "End, bottom": "Slut, bund",
+  "End, top": "Slut, top",
+  "Checked: the bottom or top member runs over the end mullion to its grid line, and the mullion stops at it": "Afkrydset: bund- eller topprofilen går over endeposten til dens gitterlinje, og posten stopper ved den",
+  "No member here: the cells either side kept apart": "Ingen profil her: felterne på hver side holdes adskilt",
+  "No frame (the leaves carry their own)": "Ingen karm (fløjene har deres egne rammer)",
+  "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Fløjene fylder åbningen fra side til side og fra gulv til overligger: ingen karmsider, overkarm eller bundstykke",
+  "Leave out curtain members": "Udelad facadeprofiler",
+  "Curtain wall corners": "Glasfacadens hjørner",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

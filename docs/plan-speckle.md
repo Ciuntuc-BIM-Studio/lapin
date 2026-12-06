@@ -280,6 +280,11 @@ Direcția utilizatorului (04.12.2026): ce se primește din Speckle devine elemen
   - **ușa „1010x2110mm” (fire exit):** cazul unic din S6, lăsat.
 - **Teste:** `BodyIntentsTests` (ușa de sticlă în celulă citită cu celula, sticla, rostul, locul și balamalele; foile în ramă, sticla prea groasă, ușa până la pardoseală prin bară, o fereastră, o ușă peste un panou: de ce nu), `SpeckleCompositesTests.A_frameless_glass_door_in_a_curtain_wall_cell_comes_in_as_lapins_door_in_that_cell` (peretele și ușa native, id-ul referinței, celula, pe bară, tipul; poarta pe sticlă și formă, iar două foi cu 10 mm între ele pică; a doua primire neschimbată, mutat 1 m refăcut cu aceleași id-uri, un pas de undo, o versiune cu foi în ramă înapoi la referințe), `CurtainCellTests.A_door_on_its_sill_keeps_the_bottom_member_and_fills_its_cell_between_the_members_faces`, `FramelessTests.A_frameless_leaf_whose_fittings_are_not_modelled_is_its_glass_and_its_handles`; testul ușii într-o celulă care rămâne referință are acum motivul ușii (100 mm, nu sticlă). Ghidul: `walls.md`, `doors-windows.md`, `import-export.md` (en, ro), scena `curtain-door-on-sill` și verificarea prinderii „none” în `door-frameless-glass`.
 
+#### S11. Vitrina: segmente fără profil, colțuri îmbinate, uși fără toc (06.12.2026, ramura `feat/speckle-s11`, aprobat de utilizator)
+
+- **Măsurat.** Ultimele două uși duble din „revit model” („Doors_Dbl_Glass_4”) stau în același perete cortină de vitrină, respins de cititor („a vertical grid line of which does not run its whole height”). Trei lucruri: (a) traversa doar peste ușă, în celelalte travee panourile se întâlnesc fără profil; (c) la un capăt profilul de sus trece peste montantul de capăt până la linia lui de grilă, montantul oprit sub el; (b) ușile au două foi în ramă (44,5 mm, rame de 57 mm, sticlă de 19 mm), fără toc.
+- **Făcut (decizia 1227).** `CurtainGridEdits.Open` și `Corners`, `JoinerySpec.NoFrame`; cititorul (`BodyIntents.CurtainWall`, `FramedLeaves`) le citește; poarta neschimbată. „revit model”: uși 108 → 110 din 111, pereți cortină 78 → 79, native 989 → 992, referințe 947 → 857. Rămâne referință ușa de evacuare 1010×2110 (toc și foaie la 25 mm).
+
 ### S3. Mai târziu
 
 - Trimitere automată la salvare (opțională, pe proiect).

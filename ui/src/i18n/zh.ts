@@ -9584,6 +9584,21 @@ export const ZH: Record<string, string> = {
   "Finish edges…": "饰面板边…", "Finish edges": "饰面板边", "Select a floor first: its edges are finished from it.": "请先选择一块楼板：其板边从楼板本身进行饰面。", "Faces east": "朝东", "Faces north-east": "朝东北", "Faces north": "朝北", "Faces north-west": "朝西北", "Faces west": "朝西", "Faces south-west": "朝西南", "Faces south": "朝南", "Faces south-east": "朝东南", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "每条勾选的板边整体饰面，从楼板底面到顶面，替换原有饰面。板边向下包住底面饰面的端部，两条已饰面的板边以斜接相交。", "Reading the floor's edges…": "正在读取楼板的板边…", "All edges": "全部板边", "Edge finish": "板边饰面", "The underside (soffit) too": "底面（板底）也一起", "Soffit finish": "底面饰面", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "若只为板边的一部分饰面（例如混凝土带），请在饰面绘制器中将其分割。", "Tick an edge or the soffit first.": "请先勾选一条板边或底面。", "The finishes are taken off.": "饰面已移除。", "The edges are finished.": "板边已饰面。", "Edges finished": "已饰面的板边",
   // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
   "Export selected objects…": "导出所选对象…", "Export selected objects": "导出所选对象", "Export selected objects (WBLOCK)": "导出所选对象 (WBLOCK)", "Objects selected": "已选对象", "IFC: classes, GlobalIds, types, properties and materials": "IFC：类、GlobalId、类型、属性和材料", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF：实体为三维面，每个 IFC 类一个图层", "Browse…": "浏览…", "The project is not saved yet: choose a folder.": "项目尚未保存：请选择文件夹。", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "墙体连同其门窗一起导出；未选墙体而单独选择的门窗导出时不带洞口。", "Nothing is selected: select the objects to export first.": "未选择任何对象：请先选择要导出的对象。", "Export format [IFC/DXF] <IFC>": "导出格式 [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "项目未保存：输入文件所在的文件夹 [Browse] <Browse>", "No folder chosen: nothing was exported.": "未选择文件夹：未导出任何内容。",
+  // Curtain walls: member segments left out, corners joined over the end mullion; doors without a frame (decision 1227).
+  "Leave out the members": "省略杆件",
+  "The members between the chosen cells left out, the cells kept apart: each panel runs to the grid line": "所选格子之间的杆件被省略，格子仍然分开：每块面板延伸到网格线",
+  "Put the members back": "恢复杆件",
+  "Corners joined over the end mullion": "端部竖框处的转角搭接",
+  "Start, bottom": "起点，底部",
+  "Start, top": "起点，顶部",
+  "End, bottom": "终点，底部",
+  "End, top": "终点，顶部",
+  "Checked: the bottom or top member runs over the end mullion to its grid line, and the mullion stops at it": "勾选：底部或顶部横框越过端部竖框延伸到其网格线，竖框止于横框",
+  "No member here: the cells either side kept apart": "此处无杆件：两侧格子仍然分开",
+  "No frame (the leaves carry their own)": "无门框（门扇自带框）",
+  "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "门扇从一侧到另一侧、从地面到门头填满洞口：无门框竖料、上框或门槛",
+  "Leave out curtain members": "省略幕墙杆件",
+  "Curtain wall corners": "幕墙转角",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

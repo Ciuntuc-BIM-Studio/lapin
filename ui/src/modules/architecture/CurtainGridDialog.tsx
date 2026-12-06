@@ -18,7 +18,21 @@ import { PendingDialog } from '../core/PendingDialog';
 
 interface Line { at: number; label: string; kind: 'edge' | 'rule' | 'moved' | 'added' }
 interface Cell { key: string; i0: number; i1: number; j0: number; j1: number; merged: boolean; x0: number; x1: number; z0: number; z1: number }
-export interface GridData { length: number; height: number; profiled: boolean; unlocked: boolean; unlock: string[]; u: Line[]; v: Line[]; cells: Cell[]; edits: boolean; waiting: string[] }
+export interface GridData { length: number; height: number; profiled: boolean; unlocked: boolean; unlock: string[]; u: Line[]; v: Line[]; cells: Cell[]; edits: boolean; waiting: string[];
+  /** Decision 1227: the member segments left out with their cells kept apart (mullion:line:row, transom:bay:level), and the corners joined over the end mullion. */
+  open?: string[]; corners?: string[] }
+
+/** The corners whose bottom or top member may run over the end mullion (decision 1227), with their labels. */
+export const CORNERS: [string, string][] = [['startBottom', 'Start, bottom'], ['startTop', 'Start, top'], ['endBottom', 'End, bottom'], ['endTop', 'End, top']];
+
+/** Where a segment left out lies on the board (wall metres): a transom's along its bay at its level, a mullion's up its row on its line; null when its lines are gone. */
+export function openSegment(key: string, u: Line[], v: Line[]): { x0: number; x1: number; z0: number; z1: number } | null {
+  const [kind, a, b] = key.split(':');
+  const ui = u.findIndex((l) => l.label === a), vi = v.findIndex((l) => l.label === b);
+  if (ui < 0 || vi < 0) return null;
+  if (kind === 'transom') return ui + 1 < u.length ? { x0: u[ui].at, x1: u[ui + 1].at, z0: v[vi].at, z1: v[vi].at } : null;
+  return vi + 1 < v.length ? { x0: u[ui].at, x1: u[ui].at, z0: v[vi].at, z1: v[vi + 1].at } : null;
+}
 
 /** Where a line is dropped, from where it was and the drag on the board (pixels over the board's scale), to the millimetre. */
 export function dropped(at: number, dragPx: number, scale: number): number {
@@ -127,6 +141,10 @@ export function CurtainGridDialog() {
                   onPointerDown={(e) => grab('v', l, e)}><title>{`${l.label} · ${lengthText(l.at)}`}</title></polygon>
               </g>
             ))}
+            {(data.open ?? []).map((key) => {
+              const seg = openSegment(key, data.u, data.v);
+              return seg && <line key={`open-${key}`} data-open={key} x1={sx(seg.x0)} x2={sx(seg.x1)} y1={sy(seg.z0)} y2={sy(seg.z1)} stroke="#ffffff" strokeWidth={2.4} strokeDasharray="5 3" pointerEvents="none"><title>No member here: the cells either side kept apart</title></line>;
+            })}
             {drag && <text x={W / 2} y={14} textAnchor="middle" fontSize={12} fill="var(--accent)" data-no-i18n>{lengthText(dropped(drag.at, drag.px, k))}</text>}
           </svg>
           <div className="row wrap" style={{ gap: 6, margin: '6px 0' }}>
@@ -137,6 +155,10 @@ export function CurtainGridDialog() {
           <div className="row wrap" style={{ gap: 6 }}>
             <button type="button" className="btn small" data-action="grid-merge" disabled={chosen.length < 2} onClick={() => void run('architecture.mergeCurtainCells', { keys: chosen.map((c) => c.key) }).then(() => setCells(new Set()))}><Combine size={13} />Merge</button>
             <button type="button" className="btn small" data-action="grid-split" disabled={!chosen.some((c) => c.merged)} onClick={() => void run('architecture.splitCurtainCells', { keys: chosen.filter((c) => c.merged).map((c) => c.key) })}><SplitSquareHorizontal size={13} />Split</button>
+            <button type="button" className="btn small" data-action="grid-leave-out" disabled={chosen.length < 2} title="The members between the chosen cells left out, the cells kept apart: each panel runs to the grid line"
+              onClick={() => void run('architecture.setCurtainSegments', { keys: chosen.map((c) => c.key) })}><Minus size={13} />Leave out the members</button>
+            <button type="button" className="btn small" data-action="grid-put-back" disabled={chosen.length < 2 || !(data.open ?? []).length}
+              onClick={() => void run('architecture.setCurtainSegments', { keys: chosen.map((c) => c.key), open: false })}><Plus size={13} />Put the members back</button>
             <button type="button" className="btn small" data-action="grid-divide-along" disabled={chosen.length !== 1 || data.profiled} title="A mullion through the middle of the chosen cell, in that cell only"
               onClick={() => void run('architecture.addCurtainGridLine', { dir: 'u', at: (first.x0 + first.x1) / 2, cell: first.key })}><Plus size={13} />Divide side by side</button>
             <button type="button" className="btn small" data-action="grid-divide-up" disabled={chosen.length !== 1} title="A transom through the middle of the chosen cell, in that cell only"
@@ -150,6 +172,13 @@ export function CurtainGridDialog() {
             <button type="button" className="btn small" data-action="grid-add-along" disabled={locked || data.profiled} onClick={() => void run('architecture.addCurtainGridLine', { dir: 'u', at: alongAt })}><Plus size={13} />Mullion line</button>
             <LengthField metres={upAt} testId="grid-up-at" style={{ width: 80 }} title="From the curtain wall's base" onCommit={(m) => { if (m != null) setUpAt(m); }} />
             <button type="button" className="btn small" data-action="grid-add-up" disabled={locked} onClick={() => void run('architecture.addCurtainGridLine', { dir: 'v', at: upAt })}><Plus size={13} />Transom line</button>
+          </div>
+          <div className="row wrap" style={{ gap: 8, marginTop: 6, alignItems: 'center' }} title="Checked: the bottom or top member runs over the end mullion to its grid line, and the mullion stops at it">
+            <span className="eyebrow">Corners joined over the end mullion</span>
+            {CORNERS.map(([corner, label]) => (
+              <label key={corner} className="check small"><input type="checkbox" data-corner={corner} checked={(data.corners ?? []).includes(corner)}
+                onChange={(e) => void execute('architecture.setCurtainCorners', { ids: [wall.id], corners: CORNERS.map(([c]) => c).filter((c) => (c === corner ? e.target.checked : (data.corners ?? []).includes(c))) })} /><span>{label}</span></label>
+            ))}
           </div>
           {data.waiting.length > 0 && (
             <div className="warn small" style={{ marginTop: 6 }} data-testid="grid-waiting">

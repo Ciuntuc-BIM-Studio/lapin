@@ -246,7 +246,7 @@ public static class OpeningMarkers
         if (p.Spec is { } spec)
         {
             (o["clearWidth"], o["clearHeight"]) = Joinery.ClearOpening(spec, Joinery.ClearHeightLessThreshold(m));
-            (o["frameWidth"], o["frameDepth"]) = spec.Frameless is { } fl ? (0, fl.Glass) : (spec.Frame.Width, spec.Frame.Depth);
+            (o["frameWidth"], o["frameDepth"]) = spec.Frameless is { } fl ? (0, fl.Glass) : (spec.FrameFace, spec.Frame.Depth);
         }
         return o;
     }

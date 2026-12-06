@@ -117,28 +117,72 @@ public static class BodyIntents
         if (bottom.Count == 0 || top.Count == 0) return (null, "a curtain wall without mullions on its ends, bottom and top");
         var inner = lying.Except(bottom).Except(top).ToList();
         var zs = Lines(inner.Select(b => b.Zc));
-        // Every grid line runs the whole wall (Lapin's grid lines do): its members cover it, end to end.
+        var vs0 = zs.Prepend(zb).Append(zt).ToList();
+        // Every grid line runs the whole wall (Lapin's grid lines do): its members cover it, end to end, but for the segments with no
+        // member, where the cells either side meet (decision 1227: Revit's grid segment with no mullion or transom).
         static bool Covers(IEnumerable<(double A, double B)> spans, double from, double to)
         {
             var at = from;
             foreach (var (a, b) in spans.OrderBy(s => s.A)) { if (a > at + 2e-3) return false; at = Math.Max(at, b); }
             return at >= to - 2e-3;
         }
-        foreach (var t in ts)
+        // The corners where a bottom or top member runs over the end mullion to its grid line, the mullion stopping at its face (decision 1227).
+        var corners = new List<string>();
+        foreach (var (end, t) in new[] { ("start", ts[0]), ("end", ts[^1]) })
         {
             var on = uprights.Where(b => Math.Abs(b.Uc - t) < 1e-3).ToList();
-            var mid = t != ts[0] && t != ts[^1];
-            // An inner mullion runs between the transoms (Revit's way, Lapin's too): it covers the wall's height with the transoms it meets.
-            var spans = on.Select(b => (b.Z0, b.Z1)).Concat(mid ? inner.Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1)) : []);
-            if (!Covers(spans, zb, zt)) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+            bool Over(Box b) => end == "start" ? Math.Abs(b.U0 - t) < 1e-3 : Math.Abs(b.U1 - t) < 1e-3;
+            var (lo, hi) = (on.Min(b => b.Z0), on.Max(b => b.Z1));
+            if (hi < zt - 1e-3)
+            {
+                if (!top.Any(b => Math.Abs(b.Z0 - hi) < 1e-3 && Over(b))) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+                corners.Add(end + "Top");
+            }
+            if (lo > zb + 1e-3)
+            {
+                if (!bottom.Any(b => Math.Abs(b.Z1 - lo) < 1e-3 && Over(b))) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+                corners.Add(end + "Bottom");
+            }
         }
-        foreach (var line in new[] { bottom, top }.Concat(zs.Select(z => inner.Where(b => Math.Abs(b.Zc - z) < 1e-3).ToList())))
+        var open = new List<string>();
+        for (var i = 0; i < ts.Count; i++)
         {
+            var t = ts[i];
+            var on = uprights.Where(b => Math.Abs(b.Uc - t) < 1e-3).ToList();
+            var mid = i > 0 && i < ts.Count - 1;
+            // An inner mullion runs between the transoms (Revit's way, Lapin's too): it covers the wall's height with the transoms it meets;
+            // an end mullion at a joined corner with the bottom or top member over it.
+            var spans = on.Select(b => (b.Z0, b.Z1)).Concat(mid ? inner.Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1))
+                : bottom.Concat(top).Where(b => b.U0 <= t + 1e-3 && b.U1 >= t - 1e-3).Select(b => (b.Z0, b.Z1))).ToList();
+            if (!mid) { if (!Covers(spans, zb, zt)) return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)"); continue; }
+            // Row by row: a row the mullion stands in is covered there; a row with no mullion on the line at all is a segment left out.
+            for (var r = 0; r + 1 < vs0.Count; r++)
+            {
+                if (!on.Any(b => b.Z1 > vs0[r] + 2e-3 && b.Z0 < vs0[r + 1] - 2e-3)) { open.Add($"mullion:{i}:{r}"); continue; }
+                if (!Covers(spans.Where(x => x.Item2 > vs0[r] - 2e-3 && x.Item1 < vs0[r + 1] + 2e-3), vs0[r], vs0[r + 1]))
+                    return (null, "a curtain wall a vertical grid line of which does not run its whole height (a later stage)");
+            }
+        }
+        var levels = new[] { bottom, top }.Concat(zs.Select(z => inner.Where(b => Math.Abs(b.Zc - z) < 1e-3).ToList())).ToList();
+        for (var k = 0; k < levels.Count; k++)
+        {
+            var line = levels[k];
             var (lz0, lz1) = (line.Min(b => b.Z0), line.Max(b => b.Z1));
             // A transom runs between the mullions: the line is covered with the mullions it meets.
-            var spans = line.Select(b => (b.U0, b.U1)).Concat(uprights.Where(b => b.Z0 <= lz1 + 1e-3 && b.Z1 >= lz0 - 1e-3).Select(b => (b.U0, b.U1)));
-            if (!Covers(spans, U0, U1)) return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)");
+            var spans = line.Select(b => (b.U0, b.U1)).Concat(uprights.Where(b => b.Z0 <= lz1 + 1e-3 && b.Z1 >= lz0 - 1e-3).Select(b => (b.U0, b.U1))).ToList();
+            if (k < 2) { if (!Covers(spans, U0, U1)) return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)"); continue; }
+            // Bay by bay: a bay with no transom on the line at all is a segment left out (level k - 1 up, counting the base as 0).
+            for (var b = 0; b + 1 < ts.Count; b++)
+            {
+                if (!line.Any(m => m.U1 > ts[b] + 2e-3 && m.U0 < ts[b + 1] - 2e-3)) { open.Add($"transom:{b}:{k - 1}"); continue; }
+                if (!Covers(spans.Where(x => x.Item2 > ts[b] - 2e-3 && x.Item1 < ts[b + 1] + 2e-3), ts[b], ts[b + 1]))
+                    return (null, "a curtain wall a horizontal grid line of which does not run its whole length (a later stage)");
+            }
         }
+        var openSet = open.ToHashSet();
+        // Whether a member stands on a cell's side: its line along (i) in row j, or its level up (j) in bay i; the edges always.
+        bool MullionOn(int i, int j) => !openSet.Contains($"mullion:{i}:{j}");
+        bool TransomOn(int i, int j) => !openSet.Contains($"transom:{i}:{j}");
         if (plates.Count + doorParts.Count != (ts.Count - 1) * (zs.Count + 1)) return (null, "a curtain wall whose cells are not each one panel (a later stage)");
         // The sections: the boundary's (its end mullions), the bottom and top members', the mullions' and the transoms'.
         JsonObject? Section(List<Box> of, bool upright)
@@ -187,10 +231,11 @@ public static class BodyIntents
             var i = ts.FindLastIndex(t => t <= b.Uc);
             var j = vs.FindLastIndex(z => z <= b.Zc);
             if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= vs.Count) continue;
-            into[i == 0 ? "boundary" : "mullion"].Add(ts[i] + (i == 0 ? half : mw / 2) - b.U0);
-            into[i + 1 == ts.Count - 1 ? "boundary" : "mullion"].Add(b.U1 - (ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2)));
-            into[j == 0 ? "rails" : "transom"].Add(vs[j] + (j == 0 ? railW - outside : tw / 2) - b.Z0);
-            into[j + 1 == vs.Count - 1 ? "rails" : "transom"].Add(b.Z1 - (vs[j + 1] - (j + 1 == vs.Count - 1 ? railW - outside : tw / 2)));
+            // A side with no member (a segment left out) has none to run into: the panel meets the line there (the gate measures it).
+            if (MullionOn(i, j)) into[i == 0 ? "boundary" : "mullion"].Add(ts[i] + (i == 0 ? half : mw / 2) - b.U0);
+            if (MullionOn(i + 1, j)) into[i + 1 == ts.Count - 1 ? "boundary" : "mullion"].Add(b.U1 - (ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2)));
+            if (TransomOn(i, j)) into[j == 0 ? "rails" : "transom"].Add(vs[j] + (j == 0 ? railW - outside : tw / 2) - b.Z0);
+            if (TransomOn(i, j + 1)) into[j + 1 == vs.Count - 1 ? "rails" : "transom"].Add(b.Z1 - (vs[j + 1] - (j + 1 == vs.Count - 1 ? railW - outside : tw / 2)));
         }
         foreach (var (kind, overlaps) in into)
             if (overlaps.Count > 0 && Same(overlaps) && overlaps.Average() > 1e-4)
@@ -207,8 +252,8 @@ public static class BodyIntents
             if (i < 0 || i + 1 >= ts.Count || j < 0 || j + 1 >= vs.Count
                 || plates.Any(p => ts.FindLastIndex(t => t <= p.box.Uc) == i && vs.FindLastIndex(z => z <= p.box.Zc) == j))
                 return (null, "a curtain wall a door of which is not in a cell of its own");
-            var cell = new Box(ts[i] + (i == 0 ? half : mw / 2), ts[i + 1] - (i + 1 == ts.Count - 1 ? half : mw / 2), 0, 0,
-                vs[j] + (j == 0 ? edgeRail : tw / 2), vs[j + 1] - (j + 1 == vs.Count - 1 ? edgeRail : tw / 2));
+            var cell = new Box(ts[i] + (!MullionOn(i, j) ? 0 : i == 0 ? half : mw / 2), ts[i + 1] - (!MullionOn(i + 1, j) ? 0 : i + 1 == ts.Count - 1 ? half : mw / 2), 0, 0,
+                vs[j] + (!TransomOn(i, j) ? 0 : j == 0 ? edgeRail : tw / 2), vs[j + 1] - (!TransomOn(i, j + 1) ? 0 : j + 1 == vs.Count - 1 ? edgeRail : tw / 2));
             if (Math.Abs(b.U0 - cell.U0) > 1e-3 || Math.Abs(b.U1 - cell.U1) > 1e-3 || Math.Abs(b.Z0 - cell.Z0) > 1e-3 || Math.Abs(b.Z1 - cell.Z1) > 1e-3)
                 return (null, "a curtain wall a door of which does not fill its cell between its members (a later stage)");
             var (door, why) = CurtainDoor(dp, dir, cell.U0, cell.U1, cell.Z0, cell.Z1, plane);
@@ -239,6 +284,14 @@ public static class BodyIntents
             ["base"] = R(zb), ["height"] = R(zt - zb),
         };
         if (doors.Count > 0) intent["doors"] = doors;
+        // Its own grid (decision 1227): the segments with no member, the corners joined over the end mullions, as Lapin's wall keeps them.
+        if (open.Count > 0 || corners.Count > 0)
+        {
+            var grid = new JsonObject();
+            if (open.Count > 0) grid["open"] = new JsonArray([.. open.Select(k => (JsonNode)k)]);
+            if (corners.Count > 0) grid["corners"] = new JsonArray([.. corners.Select(k => (JsonNode)k)]);
+            intent["grid"] = grid;
+        }
         return (intent, null);
     }
 
@@ -258,6 +311,8 @@ public static class BodyIntents
         var boxes = pieces.Select(p => p.Count == 0 ? (Box?)null : Box.Of(p, dir)).ToList();
         var face = (u1 - u0) * (z1 - z0);
         var large = Enumerable.Range(0, boxes.Count).Where(k => boxes[k] is { } b && b.Du * b.Dz >= face / 20).ToList();
+        // Framed leaves and no frame (decision 1227): leaves with their glass in them.
+        if (large.Count > 1) return FramedLeaves(door, boxes, large, dir, u0, u1, z0, z1, plane);
         if (large.Count != 1) return (null, Framed);
         var g = boxes[large[0]]!.Value;
         if (g.Dn < 0.006 - 1e-4 || g.Dn > 0.025 + 1e-4) return (null, Framed);
@@ -277,6 +332,65 @@ public static class BodyIntents
             ["offset"] = R(-(g.Nc - plane)) + 0.0, ["roles"] = roles,
         };
         if (hinge != null) o["hinge"] = hinge;
+        return (o, null);
+    }
+
+    /// <summary>
+    /// A curtain wall's door of framed leaves and no frame (decision 1227, Revit's storefront double door) from its pieces' boxes in the
+    /// wall's frame, in its cell <paramref name="u0"/>..<paramref name="u1"/>, <paramref name="z0"/>..<paramref name="z1"/>: one leaf or two
+    /// side by side (the large pieces no other stands within), as thick as each other, across and up as each other, two a few millimetres
+    /// apart; in each its one pane of glass (a large piece within it, thinner, on its middle across), set in from its sides alike and from
+    /// its bottom and top; the leaves as far in from the cell's sides as each other, from its head and off its bottom by little; the rest
+    /// small (handles: hardware). Each piece's role (leaf, glass, hardware) in the order given, for the gate.
+    /// </summary>
+    static (JsonObject? Door, string? Why) FramedLeaves(CurtainPart door, List<Box?> boxes, List<int> large, Vec2 dir, double u0, double u1, double z0, double z1, double plane)
+    {
+        const string Not = "a curtain wall a door of which is neither frameless glass nor framed leaves with no frame (a later stage)";
+        static bool Within(Box a, Box b) => a.U0 >= b.U0 - 1e-3 && a.U1 <= b.U1 + 1e-3 && a.Z0 >= b.Z0 - 1e-3 && a.Z1 <= b.Z1 + 1e-3;
+        var leaves = large.Where(k => !large.Any(o => o != k && Within(boxes[k]!.Value, boxes[o]!.Value) && !Within(boxes[o]!.Value, boxes[k]!.Value))).OrderBy(k => boxes[k]!.Value.U0).ToList();
+        var glass = large.Except(leaves).ToList();
+        if (leaves.Count is not (1 or 2) || glass.Count == 0) return (null, Not);
+        var L = leaves.Select(k => boxes[k]!.Value).ToList();
+        if (!Same(L.Select(b => b.Dn)) || !Same(L.Select(b => b.N0)) || !Same(L.Select(b => b.Z0)) || !Same(L.Select(b => b.Z1)) || L[0].Dn < 0.02 || L[0].Dn > 0.1)
+            return (null, "a curtain wall a door of which has leaves unlike each other (a later stage)");
+        // Each leaf's one pane, on its middle across.
+        var panes = L.Select(l => glass.Select(k => boxes[k]!.Value).Where(g => Within(g, l)).ToList()).ToList();
+        if (panes.Any(p => p.Count != 1) || panes.Sum(p => p.Count) != glass.Count) return (null, "a curtain wall a door of which has a leaf of more than one pane or none (a later stage)");
+        var G = panes.Select(p => p[0]).ToList();
+        if (G.Any(g => g.Dn < 0.003 || g.Dn > 0.06) || !Same(G.Select(g => g.Dn)) || G.Zip(L).Any(x => x.First.Dn >= x.Second.Dn - 1e-3 || Math.Abs(x.First.Nc - x.Second.Nc) > 1e-3))
+            return (null, "a curtain wall a door of which has its glass otherwise than on its leaves' middle (a later stage)");
+        var stiles = G.Zip(L).SelectMany(x => new[] { x.First.U0 - x.Second.U0, x.Second.U1 - x.First.U1 }).ToList();
+        var (bottoms, tops) = (G.Zip(L).Select(x => x.First.Z0 - x.Second.Z0).ToList(), G.Zip(L).Select(x => x.Second.Z1 - x.First.Z1).ToList());
+        if (!Same(stiles) || !Same(bottoms) || !Same(tops) || stiles[0] < 0.01) return (null, "a curtain wall a door of which has its leaves' stiles or rails unlike each other (a later stage)");
+        // Its place in the cell: as far in from both sides, from the head, off the bottom; two leaves a few millimetres apart.
+        var (side, sideR, head, rise) = (L[0].U0 - u0, u1 - L[^1].U1, z1 - L[0].Z1, L[0].Z0 - z0);
+        if (Math.Abs(side - sideR) > 1e-3 || Math.Min(side, Math.Min(head, rise)) < -1e-4 || side > 0.02 || head > 0.02 || rise > 0.03 || side < 1e-4 && head > 1e-3)
+            return (null, "a curtain wall a door of which stands in its cell otherwise than its leaves can (its gaps)");
+        var gap = leaves.Count == 2 ? L[1].U0 - L[0].U1 : 0;
+        if (gap < -1e-4 || gap > 0.02) return (null, "a curtain wall a door of which has its leaves too far apart (a later stage)");
+        var roles = new JsonArray([.. Enumerable.Range(0, boxes.Count).Select(k => (JsonNode)(leaves.Contains(k) ? "leaf" : glass.Contains(k) ? "glass" : "hardware"))]);
+        var o = new JsonObject
+        {
+            ["id"] = door.Id, ["name"] = door.Name, ["typeName"] = door.TypeName, ["kind"] = "framed", ["leaves"] = leaves.Count,
+            ["width"] = R(u1 - u0), ["height"] = R(z1 - z0),
+            ["leaf"] = R(L[0].Dn), ["glass"] = R(G[0].Dn), ["stile"] = R(stiles.Average()), ["glassBottom"] = R(bottoms.Average()), ["glassTop"] = R(tops.Average()),
+            ["side"] = R(Math.Max(0, (side + sideR) / 2)), ["head"] = R(Math.Max(0, head)), ["rise"] = R(Math.Max(0, rise)),
+            ["offset"] = R(-(L[0].Nc - plane)) + 0.0, ["roles"] = roles,
+        };
+        if (leaves.Count == 2)
+        {
+            // The two shares of the cell, parted at the middle of the gap between the leaves.
+            var meet = (L[0].U1 + L[1].U0) / 2;
+            o["gap"] = R(Math.Max(0, gap));
+            o["columns"] = new JsonArray(R(meet - u0), R(u1 - meet));
+        }
+        else
+        {
+            // One leaf: hinged opposite its handles.
+            var mid = (u0 + u1) / 2;
+            var handles = boxes.Where((b, k) => b != null && !leaves.Contains(k) && !glass.Contains(k)).Select(b => b!.Value.Uc).ToList();
+            if (handles.Count > 0 && Math.Abs(handles.Average() - mid) >= (u1 - u0) / 6) o["hinge"] = handles.Average() < mid ? "end" : "start";
+        }
         return (o, null);
     }
 

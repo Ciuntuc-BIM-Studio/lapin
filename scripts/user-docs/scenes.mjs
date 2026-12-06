@@ -18249,6 +18249,53 @@ export const scenes = [
     },
   },
   {
+    // A storefront (decision 1227): the transom over the door only, the outer bays' panes meeting with no member (segments left out,
+    // their cells kept apart), the top member joined over the end mullion; a double door of framed leaves and no frame in the
+    // middle bay. The grid board with the segments and the corner, then the configurator's No frame.
+    id: 'curtain-storefront',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const cw = (await t.cmd('architecture.addCurtainWall', { storeyId: storey, x1: 0, y1: -4, x2: 7, y2: -4, height: 3 })).id;
+      await t.cmd('architecture.setCurtainGridLock', { id: cw });
+      await t.cmd('architecture.moveCurtainGridLine', { id: cw, dir: 'v', line: '1', at: 2.3 });
+      for (const bay of [0, 1, 3, 4]) await t.cmd('architecture.setCurtainSegments', { id: cw, keys: [`panel:${bay}:0`, `panel:${bay}:1`] });
+      await t.cmd('architecture.setCurtainCorners', { ids: [cw], corners: ['endTop'] });
+      const door = (await t.cmd('architecture.addCurtainDoor', { id: cw, keys: ['panel:2:0'], door: { leaves: 2 }, fit: true })).ids[0];
+      const typeOf = async () => (await t.nodes()).find((n) => n.type === 'IfcDoorType' && n.props?.spec?.panels?.length === 2);
+      const type = await typeOf();
+      await t.cmd('architecture.updateJoineryType', { id: type.id, spec: { ...type.props.spec, noFrame: true, threshold: 0, mullions: [0], shape: null, frameSection: null } });
+      t.expect((await typeOf()).props.spec.noFrame === true, 'the double door has no frame');
+      const wall = (await t.nodes()).find((n) => n.id === cw);
+      t.expect(wall.props.curtainGrid?.open?.length === 4 && wall.props.curtainGrid?.corners?.[0] === 'endTop', 'four transom segments left out, the end\'s top corner joined');
+      const parts = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.curtainCells', { id }), cw);
+      t.expect(parts.doors.some((x) => x.id === door && !x.problem), 'the door stands in its cell');
+      await t.ui({ view: 'plan', keyPlan: false, selection: cw, selected: [cw] });
+      await t.wait(800);
+      await t.page.locator('[data-action=curtain-grid]').first().click();
+      await t.page.waitForSelector('[data-testid=curtain-grid]', { timeout: 10000 });
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-open]').count() === 4, 'the board draws the segments left out');
+      t.expect(await t.page.locator('input[data-corner=endTop]').isChecked(), 'the joined corner is ticked');
+      await t.shot('curtain-grid-open', { of: '.dialog', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null, selection: null, selected: [] });
+      // The configurator: a new door, No frame ticked.
+      await t.tool('architecture.joineryTypes');
+      const dialog = t.page.locator('.dialog');
+      await dialog.getByRole('button', { name: 'New door', exact: true }).click();
+      await t.wait(400);
+      await dialog.locator('input[data-field=no-frame]').check();
+      await t.wait(600);
+      t.expect(await dialog.locator('input[data-field=no-frame]').isChecked(), 'No frame is ticked');
+      await dialog.locator('input[data-field=no-frame]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await t.wait(500);
+      await t.shot('joinery-no-frame', { of: '.dialog', pad: 0 });
+      await t.keys('Escape');
+    },
+  },
+  {
     // The section editor (report #128) on the shared sketch canvas (audit S11 stage 2): Manage → Profile libraries → Draw a profile…
     // opens a sheet of its own; a T, then a rectangle with a chamber added in the middle from the side form; Finish sketch makes the
     // profile and goes back to the libraries to keep it.

@@ -158,6 +158,65 @@ public class CurtainGridEditTests
     }
 
     [Fact]
+    public void Members_left_out_keep_their_cells_apart_each_panel_running_to_the_grid_line()
+    {
+        // Decision 1227 (Revit's grid segment with no mullion or transom). Locked: refused.
+        var (f, id) = Wall();
+        var before = Keys(f, id);
+        Assert.Throws<CommandException>(() => f.Run("architecture.setCurtainSegments", new JsonObject { ["id"] = id, ["keys"] = Arr("panel:0:0", "panel:0:1") }));
+        Unlock(f, id);
+        Assert.Equal(1, (int)f.Run("architecture.setCurtainSegments", new JsonObject { ["id"] = id, ["keys"] = Arr("panel:0:0", "panel:0:1") })!["segments"]!);
+        var keys = Keys(f, id);
+        // The first bay's transom gone, its two panes kept, meeting at the line (1.5 m); the next bay's transom as it was.
+        Assert.DoesNotContain("transom:0:1", keys);
+        Assert.Contains("transom:1:1", keys);
+        Assert.Equal((0.05, 1.5), (Part(f, id, "panel:0:0").A.Z, Math.Round(Part(f, id, "panel:0:0").B.Z, 6)));
+        Assert.Equal((1.5, 2.95), (Math.Round(Part(f, id, "panel:0:1").A.Z, 6), Math.Round(Part(f, id, "panel:0:1").B.Z, 6)));
+        Assert.Equal(0.05, Part(f, id, "panel:0:0").A.X, 6);
+        Assert.Equal(1.475, Part(f, id, "panel:0:0").B.X, 6);
+        // Along: mullion 2 left out in the lower row; it starts over the transom (1.475), the panes either side meet at 3 m.
+        f.Run("architecture.setCurtainSegments", new JsonObject { ["id"] = id, ["keys"] = Arr("panel:1:0", "panel:2:0") });
+        Assert.Equal(1.475, Part(f, id, "mullion:2").A.Z, 6);
+        Assert.Equal(1.525, Part(f, id, "panel:1:0").A.X, 6);
+        Assert.Equal(3, Part(f, id, "panel:1:0").B.X, 6);
+        Assert.Equal(3, Part(f, id, "panel:2:0").A.X, 6);
+        Assert.Equal(["transom:0:1", "mullion:2:0"], CurtainGridEdits.Of(f.Model.Get(id)!).Open);
+        // One undo step gives that mullion back; open false gives the transom back; every other piece kept its key.
+        f.Session.Undo();
+        Assert.Equal(0, Part(f, id, "mullion:2").A.Z, 6);
+        f.Run("architecture.setCurtainSegments", new JsonObject { ["id"] = id, ["keys"] = Arr("panel:0:0", "panel:0:1"), ["open"] = false });
+        Assert.Equal(before, Keys(f, id));
+        Assert.Empty(CurtainGridEdits.Of(f.Model.Get(id)!).Open);
+        // One cell alone has no member to leave out.
+        Assert.Throws<CommandException>(() => f.Run("architecture.setCurtainSegments", new JsonObject { ["id"] = id, ["keys"] = Arr("panel:0:0") }));
+    }
+
+    [Fact]
+    public void At_a_joined_corner_the_bottom_or_top_member_runs_over_the_end_mullion_to_its_grid_line()
+    {
+        // Decision 1227 (Revit's corner join): by default every end mullion runs the whole height (0 to 3 m) between the bottom and top members.
+        var (f, id) = Wall();
+        Assert.Equal((0, 3), (Part(f, id, "mullion:0").A.Z, Part(f, id, "mullion:0").B.Z));
+        Assert.Equal(0.05, Part(f, id, "transom:0:0").A.X, 6);
+        f.Run("architecture.setCurtainCorners", new JsonObject { ["ids"] = new JsonArray(id), ["corners"] = Arr("endTop", "startBottom") });
+        // The end mullion stops under the top member (3 − 0.05); the last bay's top member runs over it to its middle (6 − 0.025).
+        Assert.Equal(2.95, Part(f, id, "mullion:4").B.Z, 6);
+        Assert.Equal(5.975, Part(f, id, "transom:3:2").B.X, 6);
+        Assert.Equal(4.525, Part(f, id, "transom:3:2").A.X, 6);
+        // The start mullion stands on the bottom member (0.05); the first bay's bottom member runs under it from its middle (0.025).
+        Assert.Equal(0.05, Part(f, id, "mullion:0").A.Z, 6);
+        Assert.Equal(0.025, Part(f, id, "transom:0:0").A.X, 6);
+        // The other corners as before.
+        Assert.Equal(0, Part(f, id, "mullion:4").A.Z, 6);
+        Assert.Equal(3, Part(f, id, "mullion:0").B.Z, 6);
+        Assert.Equal(["startBottom", "endTop"], CurtainGridEdits.Of(f.Model.Get(id)!).Corners);
+        // One undo step; a name that is no corner refused.
+        f.Session.Undo();
+        Assert.Equal(3, Part(f, id, "mullion:4").B.Z, 6);
+        Assert.Throws<CommandException>(() => f.Run("architecture.setCurtainCorners", new JsonObject { ["ids"] = new JsonArray(id), ["corners"] = Arr("middle") }));
+    }
+
+    [Fact]
     public void A_door_fills_a_merged_cell()
     {
         var (f, id) = Wall();

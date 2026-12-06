@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
 import { curtainGridGrips, curtainGridGrips3d, curtainLineArgs, gridLinesOf, gridLock, keptCurtainLine, lineUnlocked, otherSide } from './curtainGrid';
-import { dropped, unlockKeys } from './CurtainGridDialog';
+import { dropped, openSegment, unlockKeys } from './CurtainGridDialog';
 
 /** A 6 m curtain wall along +x, 3 m high: lines along at 1.5, 3 (moved to 2.8), 4.5; one transom at 1.5. */
 const wall = (curtainGrid?: unknown): NodeDto => ({
@@ -74,5 +74,15 @@ describe('the grid unlocked (decision 1175)', () => {
     expect(dropped(1.5, 30, 80)).toBe(1.875);
     expect(unlockKeys(['panel:1:0'], { dir: 'u', label: '2' })).toEqual(['panel:1:0', 'u:2', 'mullion:2']);
     expect(unlockKeys([], { dir: 'v', label: 'a1' })).toEqual(['v:a1']);
+  });
+});
+
+describe('a segment left out on the grid board (decision 1227)', () => {
+  const u = [{ at: 0, label: '0', kind: 'edge' as const }, { at: 1.5, label: '1', kind: 'rule' as const }, { at: 3, label: '2', kind: 'edge' as const }];
+  const v = [{ at: 0, label: '0', kind: 'edge' as const }, { at: 1.5, label: '1', kind: 'rule' as const }, { at: 3, label: '2', kind: 'edge' as const }];
+  it('lies along its bay at its level for a transom, up its row on its line for a mullion', () => {
+    expect(openSegment('transom:1:1', u, v)).toEqual({ x0: 1.5, x1: 3, z0: 1.5, z1: 1.5 });
+    expect(openSegment('mullion:1:0', u, v)).toEqual({ x0: 1.5, x1: 1.5, z0: 0, z1: 1.5 });
+    expect(openSegment('transom:a7:1', u, v)).toBeNull();
   });
 });

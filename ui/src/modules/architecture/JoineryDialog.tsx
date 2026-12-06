@@ -108,6 +108,8 @@ interface Spec {
   position?: Position | null;
   /** Frameless toughened glass, no frame or sash (tester's question 7): what holds a leaf, the glass, the gaps; none: framed. */
   frameless?: Frameless | null;
+  /** Decision 1227: a door with no frame round its opening, its leaves carrying their own (Revit's storefront doors); null: framed. */
+  noFrame?: boolean | null;
   /** A garage door's settings (topic #48, decision 530), on a door whose panel is a garage door's operation. */
   garage?: Garage | null;
   /** Its classification of its own and its plan symbols by LOD (decision 943), set in Door and window styles; kept as they are here. */
@@ -563,6 +565,10 @@ function FramelessFields({ spec, springs, onChange }: { spec: Spec; springs?: Fl
           ? { frameless: { ...FRAMELESS }, shape: null, muntins: null, bay: null, profile: null, frameSection: null, sashSection: null,
               panels: spec.panels.map((p) => ({ ...p, operation: door ? (FRAMELESS_DOOR_OPS.includes(p.operation) ? p.operation : 'swing-left') : 'fixed' })) }
           : { frameless: null })} /><span>Frameless glass</span></label>
+      {door && !fl && <label className="field-line check" title="The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold"><input type="checkbox" data-field="no-frame" checked={!!spec.noFrame}
+        onChange={(e) => onChange(e.target.checked
+          ? { noFrame: true, shape: null, frameSection: null, threshold: 0, rows: [1], mullions: spec.columns.slice(1).map(() => 0) }
+          : { noFrame: null })} /><span>No frame (the leaves carry their own)</span></label>}
       {fl && <>
         {door && <label className="field-line"><span className="eyebrow">Fixing</span>
           <select data-field="frameless-fixing" value={fl.fixing} onChange={(e) => setFl({ fixing: e.target.value as Frameless['fixing'] })}>

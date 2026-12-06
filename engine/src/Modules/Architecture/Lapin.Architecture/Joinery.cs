@@ -325,7 +325,13 @@ public sealed record JoinerySpec(
     /// <summary>The type's classification of its own (forum topic 313, decision 943); null: the one its panels make (<see cref="JoineryTaxonomy.Derive"/>).</summary>
     JoineryClass? Classification = null,
     /// <summary>Its plan symbols and 3D models by level of development (decision 943); null: Lapin's symbol and body at every level.</summary>
-    JoineryRepresentations? Representations = null)
+    JoineryRepresentations? Representations = null,
+    /// <summary>
+    /// A door with no frame round its opening (decision 1227, Revit's curtain wall doors): its leaves carry their own frames (a glazed leaf's
+    /// stiles and rails round its glass) and fill the opening from side to side and from the floor to the head; no jambs, head or threshold.
+    /// <see cref="Frame"/> keeps only where the leaves stand across the wall (its offset) and how deep they are. Null or false: framed, as before.
+    /// </summary>
+    bool? NoFrame = null)
 {
     public static JoinerySpec DefaultWindow(string name = "Window") => new(
         "window", name, "W", 1.2, 1.5, 0.9,
@@ -348,6 +354,10 @@ public sealed record JoinerySpec(
         false);
 
     public bool IsDoor => Kind == "door";
+
+    /// <summary>The frame's face width as the body lays it: none for a door without a frame (decision 1227), else <see cref="JoineryFrame.Width"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double FrameFace => NoFrame == true ? 0 : Frame.Width;
 
     /// <summary>
     /// The spec with the frame placed where its position says in <paramref name="wall"/>'s build-up (the element's own over the
@@ -547,7 +557,7 @@ public static class Joinery
     public static CellRect InnerRect(JoinerySpec s)
     {
         if (s.Frameless != null) return Frameless.Inner(s);
-        var f = s.Frame.Width;
+        var f = s.FrameFace;
         var bottom = s.IsDoor ? Math.Max(0, s.Threshold) : f;
         // A headed type's grid stops under the transom on the spring line, or without it reaches the head's inner apex (report #112);
         // a round window's is the square inside its ring.
@@ -570,7 +580,7 @@ public static class Joinery
     public static (double Width, double Height) ClearOpening(JoinerySpec s, bool lessThreshold = true)
     {
         if (s.Frameless != null) { var r = Frameless.Inner(s); return (Math.Max(0, r.X1 - r.X0), Math.Max(0, r.Z1 - r.Z0)); }
-        var f = s.Frame.Width;
+        var f = s.FrameFace;
         if (JoineryShapes.Round(s)) return (Math.Max(0, s.Width - 2 * f), Math.Max(0, s.Height - 2 * f));
         var bottom = s.IsDoor ? (lessThreshold ? Math.Max(0, s.Threshold) : 0) : f;
         var top = JoineryShapes.Headed(s) ? JoineryShapes.Top(s, 0, f) : s.Height - f;
@@ -781,6 +791,7 @@ public static class Joinery
             if (s.Frameless == null && g.Thickness > Math.Max(s.Sash.Depth, s.Frame.Depth) - 0.004) return "The glazing is thicker than the sash and frame hold: a thinner build-up or a deeper profile.";
         }
         if (s.Frameless != null) return Frameless.Problem(s);
+        if (s.NoFrame == true && NoFrameProblem(s) is { } nf) return nf;
         if (s.IsDoor && Normalised(s).Where(p => LiftSlides(p.Operation)) is var hs && hs.Any(p => p.Row != 0))
             return "A lift-and-slide leaf stands on the threshold: put it in the bottom row.";
         if (s.Panels.Any(p => GarageDoors.Is(p.Operation)))
@@ -808,6 +819,22 @@ public static class Joinery
             if (p.Operation != "fixed" && !IsDoorLeaf(p.Operation) && (r.X1 - r.X0 < 2 * s.Sash.Width + minCell || r.Z1 - r.Z0 < 2 * s.Sash.Width + minCell))
                 return "A sash is too small for its profile: widen the panel or slim the sash.";
         }
+        return null;
+    }
+
+    /// <summary>
+    /// Why a type without a frame (decision 1227) cannot be built: only a rectangular door whose every panel is a leaf, side by side in one
+    /// row, meeting with no mullion, with no frame profile or threshold.
+    /// </summary>
+    static string? NoFrameProblem(JoinerySpec s)
+    {
+        if (!s.IsDoor) return "Only a door goes without a frame: a window's sashes close on theirs.";
+        if (s.Frameless != null) return "Frameless glass has no frame already: choose one or the other.";
+        if (s.Shape != null || s.Bay != null || GarageDoors.Of(s)) return "A door without a frame is a rectangle of leaves.";
+        if (s.FrameSection != null) return "A door without a frame has no frame profile.";
+        if (s.Rows.Length != 1) return "A door without a frame has its leaves in one row.";
+        if (MullionWidths(s).Any(w => w > 1e-9)) return "A door without a frame has its leaves meet with no mullion between them.";
+        if (Normalised(s).Any(p => !IsDoorLeaf(p.Operation) || LiftSlides(p.Operation))) return "A door without a frame is all leaves: no fixed panes or sashes.";
         return null;
     }
 
@@ -1159,9 +1186,12 @@ public static class Joinery
             // glass and beads are bands of its outline instead of rectangles.
             List<Vec2>? Out(double inset) => JoineryShapes.PaneOutline(s, r, inset);
             // A band between two insets of the pane (a sash's members, the frame's stop, beads), from ya to yb.
+            // A door without a frame (decision 1227): a leaf's frame is one piece round its glass (its body measured whole, as the file's leaf is).
+            static List<Vec2> Loop(CellRect c) => [new(c.X0, c.Z0), new(c.X1, c.Z0), new(c.X1, c.Z1), new(c.X0, c.Z1)];
             IEnumerable<JoineryBox> Band(double outer, double inner, double ya, double yb, string role) =>
                 inner - outer <= 1e-6 || yb - ya <= 1e-6 ? []
                 : Out(outer) is { } o && Out(inner) is { } i ? [JoineryShapes.Prism(role, o, ya, yb) with { Holes = [i] }]
+                : s.NoFrame == true ? [JoineryShapes.Prism(role, Loop(Inset(r, outer)), ya, yb) with { Holes = [Loop(Inset(r, inner))] }]
                 : Ring(Inset(r, outer), inner - outer, ya, yb, role);
             // A sheet filling the pane inside an inset (glass, an opaque panel, a solid leaf), centred on y.
             JoineryBox Sheet(string role, double inset, double y, double t) =>
