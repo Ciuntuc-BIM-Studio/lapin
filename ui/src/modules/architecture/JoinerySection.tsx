@@ -5,6 +5,7 @@
  * or the side (interior ↔ exterior).
  */
 
+import { CLOSURE_TIP, ClosureField } from './Closures';
 import { FlipHorizontal2, FlipVertical2, LayoutGrid, RotateCcw, Settings2, SquareDashed } from 'lucide-react';
 import { joinerySize, sizeArgs } from './joinerySize';
 import { SILL_TIP } from './curtainCells';
@@ -117,6 +118,9 @@ export function JoinerySection({ node }: { node: NodeDto }) {
             </select>
           </dd>
           {ownPosition && <><dt>Set back</dt><dd><LengthField metres={ownPosition.distance} onCommit={(v) => { if (v != null) setPosition({ ...ownPosition, distance: v }); }} /></dd></>}
+          {/* Forum topic 393 (decision 1281): how the wall's layers finish at its jambs and head; empty: its wall type's, else the reveal. */}
+          <dt title={CLOSURE_TIP}>Closure</dt>
+          <dd><ClosureField ids={sameKind(node, JOINERY)} testId="fill-closure" value={typeof node.props.closureId === 'string' ? node.props.closureId : null} empty="As the wall type (else the reveal)" /></dd>
         </>}
         {/* Through every wall along its own it passes (forum topic 64): a door from a concrete wall up into the masonry on it. */}
         {opening && wall?.type === 'IfcWall' && node.editable && <>

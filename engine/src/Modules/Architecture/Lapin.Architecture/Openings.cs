@@ -727,7 +727,8 @@ public static class Openings
         parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map));
         parts.AddRange(dressing.Parts());
         // A curved wall's door or window has no facade dressings (shutters, a grille, a box, a canopy: flat pieces), so none in plan either.
-        return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy]);
+        return new ElementGeometry(parts, Symbol(m, spec, f, p, sx, sy, !dressing.Curved, Joinery.WindowSwing(m), openMode, CutOverSill(wall, p, PlanCut)), [f.At(p.Along, f.Centre, 0).Xy],
+            dressing.Problems.Count > 0 ? dressing.Problems : null);
     }
 
     /// <summary>A plan's cut (over the storey's level) over a door's or window's bottom, its wall's base offset counted.</summary>
@@ -859,6 +860,10 @@ public static class Openings
         readonly Func<double, double, double, Vec3> _map;
         readonly double _t, _yFE, _yFI;
         readonly (double Thickness, string? Material)[] _finish; // [0] the exterior side, [1] the interior
+        // A closure's sides (forum topic 393, decision 1281): [0] the exterior, [1] the interior; null: the reveal as its type says.
+        readonly OpeningClosures.Side[]? _closure;
+        /// <summary>What a closure could not build as it says (a layer named the wall has not, an overlap behind the frame).</summary>
+        public IReadOnlyList<string> Problems => _closure?.SelectMany(x => x.Problems).ToList() ?? [];
         // A curved wall's (forum topic 288): its axis, and the opening's place on it; null in a straight wall.
         readonly PathCurve? _arc;
         readonly WallFrame _f;
@@ -880,7 +885,42 @@ public static class Openings
             _yFI = spec.Frame.Offset - spec.Frame.Depth / 2;
             // A shaped opening's reveal stays the wall's own cut faces: a finish box would square its head again.
             _finish = JoineryShapes.Shaped(spec) ? [(0, null), (0, null)] : Finishes(m, wall, sy, _d.Reveal ?? new JoineryReveal());
+            // A closure (forum topic 393): each layer's own rule at the jambs and head, on a straight wall's rectangular opening; it
+            // takes the place of the reveal's finish. A bay window keeps its own reveal, a curved wall today's skin.
+            if (!revealOnly && _arc == null && !JoineryShapes.Shaped(spec) && OpeningClosures.Of(m, p.Fill, wall, _d.Reveal ?? new JoineryReveal()) is { } closure)
+            {
+                _closure = [ClosureSide(m, wall, closure.Exterior, true, "exterior"), ClosureSide(m, wall, closure.Interior, false, "interior")];
+                _finish = [(0, null), (0, null)];
+            }
         }
+
+        /// <summary>One side's closure: the wall's layers on that side, from its face inwards, their depth from the frame's face.</summary>
+        OpeningClosures.Side ClosureSide(IModelView m, Entity wall, IReadOnlyList<OpeningClosures.Rule> rules, bool exterior, string side)
+        {
+            // The type's Y of a wall's Y (to the left of its axis): + to the exterior.
+            double TypeY(double wy) => _sy * (_f.Centre - wy);
+            var bands = Walls.Section(m, wall).Where(b => b.To - b.From > 1e-9)
+                .Select(b => (Band: b, Y0: Math.Min(TypeY(b.From), TypeY(b.To)), Y1: Math.Max(TypeY(b.From), TypeY(b.To))))
+                .OrderByDescending(b => exterior ? b.Y1 : -b.Y0).ToList();
+            var layers = bands.Select((b, i) => exterior
+                ? new OpeningClosures.SideLayer(i + 1, b.Y0 - _yFE, b.Y1 - _yFE, b.Band.Material, b.Band.Core, b.Y1 - b.Y0)
+                : new OpeningClosures.SideLayer(i + 1, _yFI - b.Y1, _yFI - b.Y0, b.Band.Material, b.Band.Core, b.Y1 - b.Y0)).ToList();
+            Func<string, double?> Names(OpeningClosures.SideLayer l) => n => n switch
+            {
+                "layer.thickness" => l.Thickness, "wall.thickness" => _t, "frame.depth" => _spec.Frame.Depth, "frame.offset" => _spec.Frame.Offset, _ => null,
+            };
+            return OpeningClosures.Build(layers, rules, Names, side);
+        }
+
+        /// <summary>The type's Y range of a closure's depth range on a side (from the frame's face outwards).</summary>
+        (double Y0, double Y1) ClosureY(int side, double d0, double d1) => side == 0 ? (_yFE + d0, _yFE + d1) : (_yFI - d1, _yFI - d0);
+
+        /// <summary>A closure's piece round the opening: both jambs and the head, <paramref name="u0"/>…<paramref name="u1"/> into it from its edge.</summary>
+        IEnumerable<Solid?> AroundOpening(double u0, double u1, double y0, double y1, string role) =>
+        [
+            Box(-W / 2 + u0, -W / 2 + u1, y0, y1, 0, H - u0, role), Box(W / 2 - u1, W / 2 - u0, y0, y1, 0, H - u0, role),
+            Box(-W / 2 + u1, W / 2 - u1, y0, y1, H - u1, H - u0, role),
+        ];
 
         double YExt => _t / 2;
         double YInt => -_t / 2;
@@ -1052,6 +1092,20 @@ public static class Openings
                     : ArcReveal(t, side == "outside" ? y0 : y1, side == "outside" ? y1 : y0, "reveal")).OfType<Solid>().ToList();
                 if (solids.Count > 0) yield return new GeometryPart($"Reveal ({side})", ColorOf(material, null, "#e8e2d6"), Combine(solids, "reveal"), material, "reveal:" + side);
             }
+            // A closure's pieces (forum topic 393): one part per layer, outermost first, each in its layer's material.
+            for (var side = 0; side < 2 && _closure != null; side++)
+            {
+                var name = side == 0 ? "outside" : "inside";
+                var n = 0;
+                foreach (var g in _closure[side].Pieces.GroupBy(x => x.Place).OrderBy(g => g.Key))
+                {
+                    var solids = g.SelectMany(x => { var (y0, y1) = ClosureY(side, x.D0, x.D1); return AroundOpening(x.U0, x.U1, y0, y1, "reveal"); }).OfType<Solid>().ToList();
+                    if (solids.Count == 0) continue;
+                    var material = g.First().Material;
+                    var label = material != null && _m.Get(material) is { } mat ? $"Reveal ({name}): {mat.Name}" : $"Reveal ({name})";
+                    yield return new GeometryPart(label, ColorOf(material, null, "#e8e2d6"), Combine(solids, "reveal"), material, ++n == 1 ? "reveal:" + name : $"reveal:{name}:{n}");
+                }
+            }
             if (SillInsideOn)
             {
                 var sill = _d.SillInside!;
@@ -1177,6 +1231,17 @@ public static class Openings
                 }
                 var box = past > 0 ? Box(-W / 2 - t, W / 2 + t, y0, y1 + past, 0, H + t, "opening") : Box(-W / 2 - t, W / 2 + t, y0 + past, y1, 0, H + t, "opening");
                 if (box != null) yield return (Reach(0, t), box);
+            }
+            // A closure's: each layer cut back by what lines it (forum topic 393), the outermost on out past the face.
+            for (var side = 0; side < 2 && _closure != null; side++)
+            {
+                var outer = _closure[side].Ends.Count > 0 ? _closure[side].Ends.Max(x => x.D1) : 0;
+                foreach (var (d0, d1, end) in _closure[side].Ends)
+                {
+                    if (end > -1e-9) continue;
+                    var (y0, y1) = ClosureY(side, d0, d1 + (d1 >= outer - 1e-9 ? 0.05 : 0));
+                    if (Box(-W / 2 + end, W / 2 - end, y0, y1, 0, H - end, "opening") is { } box) yield return (Reach(0, -end), box);
+                }
             }
             if (SillInsideOn)
             {

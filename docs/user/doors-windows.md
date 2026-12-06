@@ -315,6 +315,20 @@ In IFC the sills stay inside the window, as before: its body, their lengths in i
 
 ![The window sill schedule: each kind of sill, its count and its windows](shots/window-sill-schedule.webp)
 
+### Opening closures: the wall's layers at the jambs and head
+
+By default the reveal of a door or window is finished as its type says (the jamb linings: each side's outer layer of the wall, up to 25 mm, or a material of its own). An **opening closure** says instead what each of the wall's layers does at the opening, layer by layer, on the exterior and interior sides. **Architecture → Building element types → Opening closures** lists Lapin's closures (indicative: **Wall finish (Lapin)**, which builds what the default builds, **ETICS, insulation over the frame**, **ETICS, insulation return**, **Fair-faced outside, plaster inside**) and the project's own. On each side the layers are counted from that face (1 is the outermost layer with a thickness), so one closure fits every wall type built the same way:
+
+- **Return** with a thickness: the layer turns into the reveal and lines, up to the frame's face, the ends of the layers between it and the frame, which give way by its thickness. A return can be thinner than its layer (150 mm insulation, a 30 mm return). Returns nest from the face inwards: the render's return wraps the end of the insulation's return or overlap.
+- **Overlap over the frame** with a distance: the layer goes past the opening's edge, over the frame's face (exterior insulation over a frame set on the core: put the frame **From the core**, under **Frame in the wall**). Only a layer wholly outside the frame's face can do it.
+- **Flush**, and any layer not named: cut at the opening.
+
+A value is a length in millimetres, or a formula in metres starting with = (`= min(0.025, layer.thickness)`), which can read `layer.thickness`, `wall.thickness`, `frame.depth` and `frame.offset`. **Save as new** copies one of Lapin's closures to change it; a closure changed changes every door and window using it.
+
+Give a closure to a wall type (**Openings' closure** in Wall types: every door and window in its walls), or to a door or window (**Closure** in its Properties, several at once; empty gives it back to its wall type). A door's or window's own closure wins; a wall type's reaches only doors and windows whose type finishes the reveal from the wall (not **material** or **none**, which an IFC import's have). The pieces are parts of the door or window, each in its layer's material (**Reveal (outside)**, **Reveal (inside)**), so 3D, plans, sections, quantities and IFC show them, and the wall's layers are cut back where they line them; the wall's IFC layer set does not change and the closure goes to IFC in the door's or window's intent. A rule that cannot be built (an overlap of a layer behind the frame, a layer the wall does not have) is left flush and the Problems panel says why. The same rules on the jambs and the head; the sill, each edge of its own, curved walls and arched or round openings come later.
+
+![Opening closures: Lapin's ETICS closure, the render returned and the insulation over the frame](shots/opening-closures-dialog.webp)
+
 ### Data: U-value, fire rating, fittings
 
 **Data…**, under the type in the configurator (and in the properties panel, for the doors and windows selected), opens a box of free text: **U-value**, **g-value**, **Safety glass** (laminated inside, tempered both sides…), **Fire rating** (EI 30, EI2 60-C5…) and **Fittings**; **More data** adds any of your own, such as *Sauna window* or *Frosted glass*. Nothing is chosen from a list. A door or window’s own value wins over its type’s; an empty field falls back to the type’s (shown greyed).

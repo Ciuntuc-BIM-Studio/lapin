@@ -465,6 +465,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Quantities(IfcClass.Slab, Slabs.Quantities);
 
         LintelProducts.Register(r);
+        // Opening closures (forum topic 393, decision 1281): presets of how wall layers finish at doors and windows.
+        OpeningClosures.Register(r);
         CurtainWalls.Register(r);
         // Sunshades (report #56): canopies, fins, louvres, egg-crates, screens, awnings, pergolas, external blinds.
         Sunshades.Register(r);

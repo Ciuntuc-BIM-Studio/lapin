@@ -77,6 +77,7 @@ import { hasPaintedFinishes, PaintedFinishesSection } from './PaintedFinishesSec
 import { EdgeFinishSection, SlabEdgeFinishDialog } from './SlabEdgeFinishDialog';
 import { finishEdges } from './slabEdgeFinish';
 import { WallSweepSection, WallSweepsOnWall, hasSweeps, revealSelected, sweepSelected, wallReveal, wallSweep, wallSweepSchedule } from './WallSweeps';
+import { ClosuresDialog, closuresTool } from './Closures';
 import { SkirtingSection, SkirtingTypesDialog, skirting, skirtingGrips, skirtingInRoom, skirtingSchedule, skirtingTypes } from './Skirtings';
 import { area, areaLegend, areaOutline, areaSchemes } from './areaTools';
 import { areaGrips } from './areas';
@@ -941,7 +942,7 @@ const underStairSchedule: ToolDef = {
 const slabTypes: ToolDef = { id: 'architecture.slabTypes', label: 'Floor types', icon: Layers3, run: () => useUi.setState({ dialog: 'slabTypes' }) };
 /** All architecture building element type managers gathered into one Ribbon dropdown (forum topic 296). */
 const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElementTypes', 'Building element types', Layers3, [
-  wallTypes, slabTypes, joineryTypes, joineryStyles, curtainTypes, sunshadeTypes, windowSillSchedule, stairTypes, ceilingTypes, skirtingTypes,
+  wallTypes, closuresTool, slabTypes, joineryTypes, joineryStyles, curtainTypes, sunshadeTypes, windowSillSchedule, stairTypes, ceilingTypes, skirtingTypes,
 ]);
 /** Secondary wall tools dropdown (forum topic 296: selecting an item makes it the active tool). */
 const wallSecondaryTools: ToolDef = pulldownTool('architecture.wallTools', 'Wall from solids', wallFromSolids.icon, [
@@ -1036,7 +1037,7 @@ const architecture: LapinModule = {
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, closures: ClosuresDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
   grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {

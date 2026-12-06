@@ -49,6 +49,7 @@ import type { Param } from '../../shell/params';
 import { TypeMarkField } from '../core/MarkField';
 import { TypeStructuralField } from '../core/StructuralSection';
 import { typeToEdit } from '../../shell/typeToEdit';
+import { CLOSURE_TIP, ClosureField } from './Closures';
 
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
@@ -225,6 +226,9 @@ export function WallTypesDialog() {
             <label className="field-line"><span className="eyebrow" title={FLOOR_TIP}>Finished floor above base</span><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></label>
             {/* Forum topic 396 (decision 1280; in-app report #192's wrap): the shape of its walls' free ends. */}
             <div className="field-line"><span className="eyebrow" title={END_TIP}>Free ends</span><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></div>
+            {/* Forum topic 393 (decision 1281): how its walls' layers finish at their doors and windows (each may have its own). */}
+            {editing && <div className="field-line"><span className="eyebrow" title={CLOSURE_TIP}>Openings&apos; closure</span>
+              <ClosureField ids={[editing]} testId="type-closure" empty="The reveal as each door or window type says" value={(() => { const v = types.find((t) => t.id === editing)?.props.closureId; return typeof v === 'string' ? v : null; })()} /></div>}
             {/* In-app report #191: its walls' lean (each wall may have its own). */}
             <TypeLeanFields value={lean} onChange={setLean} />
             {/* Its walls' thickness at the top (L2), one face plumb. */}

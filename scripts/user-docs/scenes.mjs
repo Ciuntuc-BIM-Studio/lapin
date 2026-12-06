@@ -901,6 +901,37 @@ export const scenes = [
     },
   },
   {
+    // Opening closures (forum topic 393, decision 1281): an ETICS wall's window with its frame on the core, Lapin's closure with the
+    // insulation over the frame chosen in Properties; the Opening closures dialog with that closure's two sides.
+    id: 'opening-closures',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const type = (await t.cmd('architecture.createWallType', { name: 'ETICS 475', layers: [
+        { material: 'Render', thickness: 0.01 }, { material: 'Insulation', thickness: 0.15 }, { material: 'Brick', thickness: 0.3, core: true }, { material: 'Plaster', thickness: 0.015 }] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: await t.storey(), typeId: type, x1: 0, y1: 0, x2: 4, y2: 0 })).id;
+      const window = (await t.cmd('architecture.addWindow', { wallId: wall, along: 2 })).id;
+      await t.cmd('architecture.setJoineryPosition', { ids: [window], from: 'core', distance: 0 });
+      await select(t, window);
+      await t.wait(500);
+      const field = t.page.locator('[data-testid=fill-closure]');
+      t.expect(await field.count() === 1, 'a window\'s Properties offer its Closure');
+      await field.selectOption('lapin:etics-overlap');
+      await t.wait(600);
+      const node = (await t.nodes()).find((n) => n.id === window);
+      t.expect(node?.props.closureId === 'lapin:etics-overlap', `the window takes the closure (${node?.props.closureId})`);
+      await t.shot('opening-closure-properties', { of: 'aside.props dl:has([data-testid=fill-closure])', pad: 6 });
+      await t.ui({ dialog: 'closures' });
+      await t.wait(500);
+      // Lapin's second closure: ETICS, insulation over the frame.
+      await t.page.locator('.dialog .type-list .tree-item').nth(1).click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=closure-exterior-rule]').count() === 2, 'the closure shows its two exterior rules');
+      await t.shot('opening-closures-dialog', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // A wall's reference line kept with it (forum topic 159, GitHub #63, decision 685): drawn on its exterior face with Remember
     // reference line ticked, the wall keeps that line; Properties shows it, and a thicker wall grows inwards, its face staying put.
     id: 'wall-reference',

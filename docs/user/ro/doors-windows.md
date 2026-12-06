@@ -315,6 +315,20 @@ Tocurile, cercevelele, sticla și mânerele sunt ale tipului, deci materialele �
 
 ![Extrasul de glafuri și solbancuri: fiecare fel, câte sunt și ferestrele lor](shots/window-sill-schedule.webp)
 
+### Închiderile golurilor: straturile peretelui la glafuri și buiandrug
+
+Implicit, glaful unei uși sau ferestre e finisat cum spune tipul ei (căptușirea glafurilor: stratul exterior al peretelui pe fiecare parte, cel mult 25 mm, sau un material propriu). O **închidere a golului** spune în schimb ce face fiecare strat al peretelui la gol, strat cu strat, pe partea exterioară și pe cea interioară. **Arhitectură → Tipuri de elemente de construcție → Închideri de goluri** arată închiderile lui Lapin (orientative: **Wall finish (Lapin)**, care construiește ce construiește implicitul, **ETICS, insulation over the frame**, **ETICS, insulation return**, **Fair-faced outside, plaster inside**) și pe ale proiectului. Pe fiecare parte straturile se numără de la fața ei (1 e stratul cel mai din afară cu o grosime), deci o închidere se potrivește oricărui tip de perete alcătuit la fel:
+
+- **Întoarcere** cu o grosime: stratul se întoarce în glaf și căptușește, până la fața tocului, capetele straturilor dintre el și toc, care se retrag cu grosimea lui. Întoarcerea poate fi mai subțire decât stratul (izolație de 150 mm, întoarcere de 30 mm). Întoarcerile se cuprind una pe alta de la față spre interior: tencuiala întoarsă îmbracă capătul izolației întoarse sau trase peste toc.
+- **Suprapunere peste toc** cu o distanță: stratul trece de marginea golului, peste fața tocului (termosistemul peste un toc așezat pe miez: puneți tocul **De la miez**, la **Tocul în perete**). Doar un strat aflat în întregime în fața tocului poate face asta.
+- **Tăiat drept**, ca orice strat nenumit: tăiat la gol.
+
+O valoare e o lungime în milimetri sau o formulă în metri care începe cu = (`= min(0.025, layer.thickness)`), care poate citi `layer.thickness`, `wall.thickness`, `frame.depth` și `frame.offset`. **Salvează ca nou** copiază o închidere a lui Lapin ca s-o schimbați; o închidere schimbată schimbă toate ușile și ferestrele care o folosesc.
+
+Dați o închidere unui tip de perete (**Închiderea golurilor** în Wall types: toate ușile și ferestrele din pereții lui) sau unei uși ori ferestre (**Închidere** în Proprietăți, mai multe deodată; golul o dă înapoi tipului de perete). Închiderea proprie a ușii sau ferestrei câștigă; cea a tipului de perete ajunge doar la ușile și ferestrele al căror tip finisează glaful din perete (nu **material** sau **none**, pe care le au cele dintr-un import IFC). Piesele sunt părți ale ușii sau ferestrei, fiecare în materialul stratului ei (**Reveal (outside)**, **Reveal (inside)**), deci apar în 3D, planuri, secțiuni, cantități și IFC, iar straturile peretelui se retrag unde sunt căptușite; setul de straturi IFC al peretelui nu se schimbă, iar închiderea merge în IFC în intenția ușii sau ferestrei. O regulă care nu se poate construi (un strat din spatele tocului trecut peste toc, un strat pe care peretele nu îl are) rămâne tăiată drept, iar panoul Probleme spune de ce. Aceleași reguli la glafuri și la buiandrug; parapetul, fiecare latură cu regula ei, pereții curbi și golurile arcuite sau rotunde vin mai târziu.
+
+![Închiderile golurilor: închiderea ETICS a lui Lapin, tencuiala întoarsă și izolația peste toc](shots/opening-closures-dialog.webp)
+
 ### Date: valoarea U, rezistența la foc, feronerie
 
 **Data…**, sub tip în configurator (și în panoul de proprietăți, pentru ușile și ferestrele selectate), deschide o casetă de text liber: **U-value**, **g-value**, **Safety glass** (laminată pe interior, securizată pe ambele fețe…), **Fire rating** (EI 30, EI2 60-C5…) și **Fittings**; **More data** adaugă oricâte ale tale, de exemplu *Sauna window* sau *Frosted glass*. Nimic nu se alege dintr-o listă. Valoarea proprie a unei uși sau ferestre are prioritate față de cea a tipului; un câmp gol revine la a tipului (arătată șters).
