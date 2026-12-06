@@ -462,6 +462,30 @@ public sealed class DxfWriter(double patternScale)
         Target.AddRange(["100", "AcDbText"]);
     }
 
+    /// <summary>
+    /// A text of several lines as one MTEXT (GitHub issue 95, decision 1310): its lines (each a paragraph, <c>\P</c>, as the
+    /// drawing wrapped them), its height and the box's width in drawing units (0: none), its insertion point and where that is on
+    /// the text (<paramref name="attach"/>: 1 top left … 9 bottom right), its direction (°), bold or italic. Line spacing is
+    /// exact, as the drawing's (<see cref="TextMeasure.LinePitch"/> heights; MTEXT's own is 5/3 of the height at factor 1).
+    /// </summary>
+    public void MText(Vec2 at, IReadOnlyList<string> lines, double height, double width, int attach, string layer, double rotation = 0, string? color = null, bool bold = false, bool italic = false)
+    {
+        if (lines.Count == 0 || !(height > 0)) return;
+        static string Escape(string l) => l.Replace("\\", "\\\\").Replace("{", "\\{").Replace("}", "\\}").Replace("\r", "");
+        var body = string.Join("\\P", lines.Select(l => Cp1252(Escape(l))));
+        if (bold || italic) body = $"{{\\fArial|b{(bold ? 1 : 0)}|i{(italic ? 1 : 0)}|c0|p34;{body}}}";
+        if (body.Length == 0) return;
+        var rad = rotation * Math.PI / 180;
+        Head("MTEXT", layer, color);
+        Target.AddRange(["100", "AcDbMText", "10", Fmt(at.X), "20", Fmt(at.Y), "30", "0", "40", Fmt(height), "41", Fmt(width > 0 ? width : 0),
+            "71", attach.ToString(CultureInfo.InvariantCulture), "72", "1"]);
+        // A value longer than 250 characters in pieces of 250 (group 3), the rest last (group 1).
+        var k = 0;
+        for (; body.Length - k > 250; k += 250) Target.AddRange(["3", body.Substring(k, 250)]);
+        Target.AddRange(["1", body[k..], "7", "Standard", "11", Fmt(Math.Cos(rad)), "21", Fmt(Math.Sin(rad)), "31", "0",
+            "73", "2", "44", Fmt(TextMeasure.LinePitch * 3 / 5)]);
+    }
+
     /// <summary>The characters windows-1252 has beyond Latin-1's (its 0x80–0x9F: €, „, …, Š, ž), for <see cref="Cp1252"/>.</summary>
     static readonly HashSet<char> Cp1252Extra = [.. "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"];
 
@@ -583,8 +607,24 @@ public sealed class DxfWriter(double patternScale)
             if (pen.Texts.Count > 0)
             {
                 var layer = w.Layer("TEXT", pen.Stroke ?? "#000000", 0.18, null);
+                // A drafted text's lines as one MTEXT (decision 1310), when its first line is here; a line whose first is not (cut off by a
+                // viewport's frame) is written on its own.
+                var heads = pen.Texts.Where(keep).Select(t => t.Paragraph).OfType<MText>().ToHashSet();
                 foreach (var t in pen.Texts.Where(keep))
                 {
+                    if (t.PartOf is { } part && heads.Contains(part)) continue;
+                    if (t.Paragraph is { } para)
+                    {
+                        // The MTEXT hangs from the top of its first line: the line's point raised by its height, the column its anchor's.
+                        // Its box a tenth wider than the drawing's, so a CAD font a little wider than Helvetica does not wrap it again.
+                        var r = t.Angle * Math.PI / 180;
+                        var (top, align0) = Placed(t);
+                        top += new Vec2(-Math.Sin(r), Math.Cos(r)) * t.Height;
+                        var column = align0 switch { "center" => 2, "right" => 3, _ => 1 };
+                        w.MText(top, para.Lines, t.Height, para.WidthInHeights * t.Height * 1.1, column, t.Layer is { Length: > 0 } pl ? w.Layer(pl, pen.Stroke ?? "#000000", 0.18, null) : layer,
+                            t.Angle, pen.Stroke, para.Bold, para.Italic);
+                        continue;
+                    }
                     var (at, align) = Placed(t);
                     // A text with a layer of its own (a room stamp's line, report #215) goes there; the others to TEXT, as always.
                     var own = t.Layer is { Length: > 0 } tl ? w.Layer(tl, pen.Stroke ?? "#000000", 0.18, null) : layer;

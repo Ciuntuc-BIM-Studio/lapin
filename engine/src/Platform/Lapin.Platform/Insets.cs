@@ -222,7 +222,7 @@ public static class Insets
             foreach (var sm in marks)
             {
                 if (sm.Owner == null) continue;
-                var own = new ViewMark(sm.Owner) { Under = sm.Under, Pick = sm.Pick };
+                var own = new ViewMark(sm.Owner) { Under = sm.Under, Pick = sm.Pick, Masks = sm.Masks };
                 foreach (var (la, lb, layer, width, color, dash) in sm.Lines) own.Lines.Add((Map(la), Map(lb), layer, width, color, dash));
                 foreach (var (t, color) in sm.Texts) own.Texts.Add((t with { At = Map(t.At) }, color));
                 foreach (var (loops, color) in sm.Fills) own.Fills.Add((loops.Select(l => (IReadOnlyList<Vec2>)l.Select(Map).ToList()).ToList(), color));

@@ -1272,8 +1272,16 @@ public static class Views
             }
             Close();
         }
+        // A mark that masks (a text's background) after the others, each its own pens: its fill covers their lines and the masks before it.
+        var maskPens = new List<Pen>();
         foreach (var mk in withMarks ? free : [])
-            Into(mk.Under ? underPens : markPens, mk, mk.Under ? "ROOM-FILL" : "DRAFT-FILL", print);
+            if (mk.Masks && !mk.Under)
+            {
+                var own = new Dictionary<string, Pen>();
+                Into(own, mk, "DRAFT-FILL", print);
+                maskPens.AddRange(own.Values.OrderBy(p => p.Fill != null ? 0 : 1));
+            }
+            else Into(mk.Under ? underPens : markPens, mk, mk.Under ? "ROOM-FILL" : "DRAFT-FILL", print);
         // What is drawn under the model (a room's finish hatch, its pattern) cut away under the furniture (forum topic 294).
         if (masks.Count > 0) foreach (var up in underPens.Values) PlanMasks.Clip(up, masks);
         pens.InsertRange(0, underPens.Values.OrderBy(p => p.Fill != null ? 0 : 1));
@@ -1289,6 +1297,7 @@ public static class Views
         }
         pens.AddRange(overPens);
         pens.AddRange(markPens.Values.OrderBy(p => p.Fill != null ? 0 : 1));
+        pens.AddRange(maskPens);
         // On the screen, a sheet's paper shows the sheet under what is drawn on it (never printed: the sheet prints itself).
         if (paper && !print) pens.InsertRange(0, PaperViews.Underlay(q, view));
         // What a click takes first: what is on top (the unnumbered marks, then the numbered ones from the top down, those behind the model last).

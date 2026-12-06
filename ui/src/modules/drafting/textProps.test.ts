@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignAttr, alignOf, styleOptions } from './textProps';
+import { TEXT_ANCHORS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions } from './textProps';
 
 const styles = [{ id: 'standard', name: 'Standard', height: 2.5 }, { id: 'text-1a2b3c4d', name: 'Title', height: 5 }];
 
@@ -21,5 +21,21 @@ describe("a drafted text's properties (forum topic 148)", () => {
   it('keeps left as no alignment, centre and right as themselves', () => {
     expect([alignAttr('left'), alignAttr('center'), alignAttr('right'), alignAttr('')]).toEqual([null, 'center', 'right', null]);
     expect([alignOf(undefined), alignOf('center'), alignOf('justify')]).toEqual(['left', 'center', 'left']);
+  });
+});
+
+describe("a drafted text's box and formatting (GitHub issue 95)", () => {
+  it('picks an anchor, the lines then following its column; picked again, it comes off', () => {
+    expect(anchorAttrs(undefined, 'top-right')).toEqual({ anchor: 'top-right', align: null });
+    expect(anchorAttrs('top-right', 'top-right')).toEqual({ anchor: null, align: null });
+    expect(anchorAttrs('top-right', 'middle-center')).toEqual({ anchor: 'middle-center', align: null });
+    expect([anchorOf('bottom-left'), anchorOf('nowhere'), anchorOf(undefined)]).toEqual(['bottom-left', null, null]);
+    expect(TEXT_ANCHORS).toHaveLength(9);
+  });
+
+  it('toggles a format on, then back to its style', () => {
+    expect(formatToggle({}, 'bold')).toEqual({ bold: true });
+    expect(formatToggle({ underline: true }, 'underline')).toEqual({ underline: null });
+    expect(TEXT_FORMATS.map((f) => f.key)).toEqual(['bold', 'italic', 'underline', 'overline', 'strike']);
   });
 });

@@ -35,11 +35,43 @@ public static class Texts
         _ => (0, "start"),
     };
 
+    /// <summary>
+    /// Where a text's point is on its box (GitHub issue 95): its nine points, row then column; none: as before, the first
+    /// line's baseline at the alignment's side (or the box's left side with a width).
+    /// </summary>
+    public static readonly string[] Anchors = ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"];
+
+    /// <summary>A text's own formatting, over its style's (GitHub issue 95): bold, italic, and the lines along its words.</summary>
+    public static readonly string[] Decorations = ["underline", "overline", "strike"];
+
+    /// <summary>The margin (paper mm) round a text's lines inside its frame or background when it has none of its own.</summary>
+    public const double DefaultMargin = 1;
+
+    /// <summary>A frame's pen (paper mm) when the text has none of its own.</summary>
+    public const double DefaultFrameWeight = 0.25;
+
+    /// <summary>How far under the baseline a box goes for the letters that hang below it (g, p, y), in the text's heights.</summary>
+    public const double Descent = 0.25;
+
+    /// <summary>A text's anchor as shares of its box's width (0 left … 1 right) and height (0 bottom … 1 top); null: none.</summary>
+    public static (double X, double Y)? AnchorOf(Entity t) => t.Str("anchor") is { } a && Array.IndexOf(Anchors, a) is var i && i >= 0
+        ? ((i % 3) * 0.5, 1 - (i / 3) * 0.5)
+        : null;
+
+    /// <summary>The style a text is written in: its style with its own height (<c>textHeight</c>), bold and italic over it.</summary>
+    public static TextStyle StyleOf(ViewContext c, Entity t)
+    {
+        var style = Standards.ResolveText(c.Book, Dimensions.ParamsOf(t));
+        if (t.Attrs["bold"] is JsonValue b && b.TryGetValue<bool>(out var bold)) style = style with { Bold = bold };
+        if (t.Attrs["italic"] is JsonValue i && i.TryGetValue<bool>(out var italic)) style = style with { Italic = italic };
+        return style;
+    }
+
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
         foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
-            var style = Standards.ResolveText(c.Book, Dimensions.ParamsOf(t));
+            var style = StyleOf(c, t);
             var at = Args.PointOf(t.Attrs["at"]);
             var body = PaperViews.Fill(c, t.Str("text") ?? "");
             var angle = t.Num("angle");
@@ -50,27 +82,76 @@ public static class Texts
             var lines = TextWrap.Lines(body, Width, maxW);
             var (u, n) = (new Vec2(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180)), new Vec2(-Math.Sin(angle * Math.PI / 180), Math.Cos(angle * Math.PI / 180)));
             var lineStep = h * TextMeasure.LinePitch;
-            var mk = new ViewMark(t.Id);
+            var background = t.Str("background") is { Length: > 0 } bg ? bg : null;
+            var mk = new ViewMark(t.Id) { Masks = background != null };
             var w = maxW ?? Math.Max(Width("x"), lines.Max(Width));
-            // Its box's left side: its point, or (no width of its own) moved back so that the point is the lines' middle or end.
+            var color = style.Color ?? "#000000";
+            var framed = t.Bool("frame");
+            // The margin round the lines (paper mm): its own, else a millimetre when framed or filled, else none.
+            var margin = (t.NumOrNull("margin") is { } mm && mm >= 0 ? mm : framed || background != null ? DefaultMargin : 0) * c.Mm;
+            // How far the lines reach under the first one's baseline: the others, and the last one's hanging letters.
+            var below = (lines.Count - 1) * lineStep + Descent * h;
             var (share, anchor) = AlignOf(t);
-            var left = maxW != null ? at : at - u * (share * w);
+            Vec2 left;
+            if (AnchorOf(t) is { } an)
+            {
+                // Its point is that point of its box (lines and margin): the lines' left side and the first baseline found from it;
+                // the lines justified as their alignment says, else as the anchor's column.
+                if (t.Str("align") == null) (share, anchor) = an.X switch { 0.5 => (0.5, "middle"), 1.0 => (1.0, "end"), _ => (0.0, "start") };
+                var (bw, bh) = (w + 2 * margin, h + below + 2 * margin);
+                var corner = at - u * (an.X * bw) - n * (an.Y * bh);
+                left = corner + u * margin + n * (margin + below);
+            }
+            else
+                // Its box's left side: its point, or (no width of its own) moved back so that the point is the lines' middle or end.
+                left = maxW != null ? at : at - u * (share * w);
+            // The paragraph DXF writes as one MTEXT, from the first line (decision 1310).
+            var paragraph = new MText(lines, maxW is { } bw0 && h > 0 ? bw0 / h : 0, style.Bold, style.Italic);
+            var decor = Decorations.Where(t.Bool).ToArray();
+            var pen = Math.Max(0.13, style.Height * 0.07);
             for (var k = 0; k < lines.Count; k++)
-                mk.Text(new PenText(left + u * (share * w) - n * (k * lineStep), lines[k], style.Height, angle, anchor, "bottom", style.Bold, style.Font, style.Italic), style.Color ?? "#000000");
-            // What a click hits: the text's box across all lines.
-            var top = left + n * h;
-            var bot = left - n * ((lines.Count - 1) * lineStep);
-            Vec2[] box = [bot, bot + u * w, top + u * w, top];
+            {
+                var baseAt = left - n * (k * lineStep);
+                var line = new PenText(baseAt + u * (share * w), lines[k], style.Height, angle, anchor, "bottom", style.Bold, style.Font, style.Italic)
+                    { Paragraph = k == 0 ? paragraph : null, PartOf = k == 0 ? null : paragraph };
+                // Its lines along the words (underline, overline, strikethrough), drawn as the text's own lines so PDF, DXF and the screen show them alike.
+                if (decor.Length > 0 && lines[k].Length > 0)
+                {
+                    var lw = Width(lines[k]);
+                    var from = baseAt + u * (share * (w - lw));
+                    foreach (var d in decor)
+                    {
+                        var up = d switch { "underline" => -0.15 * h, "overline" => 1.2 * h, _ => 0.5 * h };
+                        mk.Line(from + n * up, from + u * lw + n * up, "TEXT", pen, color);
+                    }
+                }
+                mk.Text(line, color);
+            }
+            // Its box: the lines (their hanging letters too) and its margin; what a click hits, its frame, its background.
+            var top = left + n * (h + margin);
+            var bottom = left - n * (below + margin);
+            Vec2[] box = [bottom - u * margin, bottom + u * (w + margin), top + u * (w + margin), top - u * margin];
+            if (background != null)
+            {
+                // Under its own lines, over the model's: it masks what is drawn behind the text (issue 95).
+                mk.Fills.Add(([box], background));
+                mk.Hit = ([box], true);
+            }
+            if (framed)
+            {
+                var weight = t.NumOrNull("frameWeight") is { } fw && fw > 0 ? fw : DefaultFrameWeight;
+                mk.Polyline(box, true, "TEXT-FRAME", weight, t.Str("frameColor") is { Length: > 0 } fc ? fc : color);
+            }
             for (var i = 0; i < 4; i++) mk.Lines.Add((box[i], box[(i + 1) % 4], "PICK", 0, "none", null));
             mk.Snaps.Add(at);
             if (Leader(t) is { Count: > 0 } leader)
             {
-                // To the side the leader comes from, at the first line's middle, a millimetre off the text.
+                // To the side the leader comes from, at the first line's middle, a millimetre off the text (or off its frame).
                 var last = leader[^1];
                 var right = Vec2.Dot(last - left, u) > w / 2;
-                var attach = left + n * (h / 2) + (right ? u * (w + c.Mm) : u * -c.Mm);
+                var off = c.Mm + margin;
+                var attach = left + n * (h / 2) + (right ? u * (w + off) : u * -off);
                 var run = new List<Vec2>(leader) { attach };
-                var color = style.Color ?? "#000000";
                 for (var i = 0; i + 1 < run.Count; i++) mk.Line(run[i], run[i + 1], "LEADER", 0.18, color);
                 var tip = run[0];
                 var dir = run[1] - tip;

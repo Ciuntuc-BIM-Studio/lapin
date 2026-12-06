@@ -209,6 +209,13 @@ public sealed record PenText(Vec2 At, string Text, double Height, double Angle =
     public string? Tag { get; init; }
     /// <summary>The layer the text goes to in DXF (report #215: a room stamp's number and area on layers of their own); null: TEXT.</summary>
     public string? Layer { get; init; }
+    /// <summary>
+    /// The first line of a drafted text of several lines (GitHub issue 95): the whole text, which DXF writes as one MTEXT from
+    /// this line's place; null: a text of its own. The text's other lines name it in <see cref="PartOf"/>.
+    /// </summary>
+    public MText? Paragraph { get; init; }
+    /// <summary>A further line of a text whose first line carries <see cref="Paragraph"/>: DXF leaves it to that MTEXT.</summary>
+    public MText? PartOf { get; init; }
 
     public JsonObject ToJson()
     {
@@ -220,6 +227,19 @@ public sealed record PenText(Vec2 At, string Text, double Height, double Angle =
         if (Italic) o["italic"] = true;
         return o;
     }
+}
+
+/// <summary>
+/// A drafted text's lines as one paragraph, for DXF's MTEXT (GitHub issue 95): its lines as the drawing wraps them, its box's
+/// width in the text's heights (0: no width, the lines as long as they are), and whether it is bold or italic. Kept by
+/// reference: the text's lines carry the one object (<see cref="PenText.Paragraph"/>, <see cref="PenText.PartOf"/>).
+/// </summary>
+public sealed class MText(IReadOnlyList<string> lines, double widthInHeights, bool bold = false, bool italic = false)
+{
+    public IReadOnlyList<string> Lines { get; } = lines;
+    public double WidthInHeights { get; } = widthInHeights;
+    public bool Bold { get; } = bold;
+    public bool Italic { get; } = italic;
 }
 
 /// <summary>

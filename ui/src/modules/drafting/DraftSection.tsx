@@ -32,7 +32,7 @@ import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dime
 import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../core/hatchUnits';
 import { infillArgs, openFillArea, takesFill, type HatchField } from './draftHatch';
 import { edgeStep, hiddenEdgesOf, toggledEdges } from './draftEdges';
-import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, alignAttr, alignOf, styleOptions, type StyleEntry } from './textProps';
+import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, TEXT_ANCHORS, TEXT_ANCHOR_LABELS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions, type StyleEntry } from './textProps';
 
 /**
  * Who a style change goes to (a forum user's report, topic #29: a change with several selected reached only one): every
@@ -341,8 +341,57 @@ function TextFields({ node }: { node: NodeDto }) {
       <dd><select className="cell" data-field="align" value={alignOf(node.props.align)} onChange={(e) => set({ align: alignAttr(e.target.value) })}>
         {TEXT_ALIGNS.map((a) => <option key={a} value={a}>{TEXT_ALIGN_LABELS[a]}</option>)}
       </select></dd>
+      {/* Where its point is on its box: nine anchors (GitHub issue 95); the one chosen again comes off. */}
+      <dt title="Which point of the text's box stands on its point; none: its first line's baseline">Anchor</dt>
+      <dd><div className="text-anchors" data-field="text-anchor" role="group" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 18px)', gap: 2 }}>
+        {TEXT_ANCHORS.map((a) => (
+          <button key={a} type="button" className="icon mini" title={TEXT_ANCHOR_LABELS[a]} aria-pressed={anchorOf(node.props.anchor) === a} data-anchor={a}
+            style={{ width: 18, height: 18, padding: 0, display: 'grid', placeItems: 'center' }} onClick={() => set(anchorAttrs(node.props.anchor, a))}>
+            <span style={{ width: 6, height: 6, borderRadius: 1, background: anchorOf(node.props.anchor) === a ? 'currentColor' : 'transparent', border: '1px solid currentColor' }} />
+          </button>
+        ))}
+      </div></dd>
+      {/* Its own formatting over its style's: bold, italic, and lines along its words. */}
+      <dt>Format</dt>
+      <dd className="row" data-field="text-format">
+        {TEXT_FORMATS.map((f) => (
+          <button key={f.key} type="button" className="icon mini" title={f.label} aria-pressed={node.props[f.key] === true} data-format={f.key}
+            style={{ fontWeight: f.key === 'bold' ? 700 : 400, fontStyle: f.key === 'italic' ? 'italic' : undefined, textDecoration: f.key === 'underline' ? 'underline' : f.key === 'overline' ? 'overline' : f.key === 'strike' ? 'line-through' : undefined,
+              outline: node.props[f.key] === true ? '1px solid currentColor' : undefined }}
+            onClick={() => set(formatToggle(node.props, f.key))}><span data-no-i18n>{f.letter}</span></button>
+        ))}
+      </dd>
+      <dt title="On the paper; empty: the text style's">Text height</dt>
+      <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} placeholder="by style" suffix="mm" min={0.5} max={50}
+        onCommit={(h) => set({ textHeight: h })} /></dd>
       <dt>Angle</dt><dd><Num value={typeof node.props.angle === 'number' ? node.props.angle : 0} onCommit={(a) => set({ angle: a })} suffix="°" /></dd>
       <dt title="Wrap lines at this width; empty: no wrapping">Width</dt><dd data-field="text-width"><LengthCell metres={typeof node.props.width === 'number' ? node.props.width : null} placeholder="auto" onCommit={(w) => set({ width: w && w > 0 ? w : null })} /></dd>
+      {/* Its box's frame and background mask (GitHub issue 95), with the margin round its lines. */}
+      <dt>Border</dt>
+      <dd className="row">
+        <input type="checkbox" data-field="text-frame" checked={node.props.frame === true} onChange={(e) => set({ frame: e.target.checked ? true : null })} />
+        {node.props.frame === true && (
+          <>
+            <ColourField value={typeof node.props.frameColor === 'string' ? node.props.frameColor : '#000000'} onChange={(v) => set({ frameColor: v })} />
+            <NumberField value={typeof node.props.frameWeight === 'number' ? node.props.frameWeight : null} placeholder="0.25" suffix="mm" min={0.05} max={2}
+              onCommit={(w) => set({ frameWeight: w })} />
+          </>
+        )}
+      </dd>
+      <dt title="An opaque fill behind the text: it hides the lines under it">Background</dt>
+      <dd className="row">
+        {typeof node.props.background === 'string' && node.props.background ? (
+          <>
+            <ColourField value={node.props.background} onChange={(v) => set({ background: v })} />
+            <button type="button" className="icon mini" title="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
+          </>
+        ) : <button type="button" className="btn small" data-testid="text-mask" onClick={() => set({ background: '#ffffff' })}>Mask</button>}
+      </dd>
+      {(node.props.frame === true || (typeof node.props.background === 'string' && node.props.background)) && (
+        <><dt title="Round the lines, inside the frame or background, on the paper">Margin</dt>
+        <dd><NumberField value={typeof node.props.margin === 'number' ? node.props.margin : null} placeholder="1" suffix="mm" min={0} max={50}
+          onCommit={(m) => set({ margin: m })} /></dd></>
+      )}
       {at && <Point label="Position" p={at} />}
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
       {Array.isArray(node.props.leader) && node.props.leader.length > 0 && (

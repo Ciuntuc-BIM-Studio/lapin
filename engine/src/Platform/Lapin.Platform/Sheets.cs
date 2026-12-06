@@ -26,6 +26,12 @@ public interface ISheetContent
 /// </summary>
 public sealed record SheetViewport(string Id, string ViewId, double X, double Y, double Width = 0, double Height = 0, Vec2? Center = null, int Page = 1, string? Boundary = null, bool Pinned = false)
 {
+    /// <summary>
+    /// A shape of its own (GitHub issue 90, decision 1311): the polygon it is cropped to, its nodes in paper mm from its centre
+    /// (X, Y), so it moves with it; its box is the box round it. Null: its box.
+    /// </summary>
+    public IReadOnlyList<Vec2>? Shape { get; init; }
+
     public JsonObject ToJson()
     {
         var o = new JsonObject { ["id"] = Id, ["viewId"] = ViewId, ["x"] = X, ["y"] = Y, ["width"] = Width, ["height"] = Height };
@@ -33,6 +39,7 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         if (Page > 1) o["page"] = Page;
         if (Boundary != null) o["boundary"] = Boundary;
         if (Pinned) o["pinned"] = true;
+        if (Shape is { Count: >= 3 } sh) o["shape"] = new JsonArray([.. sh.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 4), Math.Round(p.Y, 4)))]);
         return o;
     }
 
@@ -40,6 +47,7 @@ public sealed record SheetViewport(string Id, string ViewId, double X, double Y,
         ? new SheetViewport(id, v, Json.Number(o["x"]) ?? 0, Json.Number(o["y"]) ?? 0, Json.Number(o["width"]) ?? 0, Json.Number(o["height"]) ?? 0,
             Args.TryPoint(o["center"]),
             (int)(Json.Number(o["page"]) ?? 1), (string?)o["boundary"], o["pinned"] is JsonValue pv && pv.TryGetValue<bool>(out var pinned) && pinned)
+        { Shape = o["shape"] is JsonArray sa && sa.Select(Args.TryPoint).OfType<Vec2>().ToList() is { Count: >= 3 } sh ? sh : null }
         : null;
 }
 
@@ -111,6 +119,8 @@ public static class Sheets
         public double K => 1000 / Drawing.Scale;
         /// <summary>The turn (radians, anticlockwise) the view's drawing takes on the paper: a plan's orientation (decision 526); 0: as drawn.</summary>
         public double Turn { get; init; }
+        /// <summary>The polygon it is cropped to (paper mm; GitHub issue 90, decision 1311), or null: its box.</summary>
+        public IReadOnlyList<Vec2>? Shape => Content || Boundary != null || Viewport.Shape is not { Count: >= 3 } sh ? null : [.. sh.Select(p => new Vec2(Viewport.X + p.X, Viewport.Y + p.Y))];
         /// <summary>A move on the paper (mm, y down) as the move in the view's drawing (m) that shows as it.</summary>
         public Vec2 FromPaper(double dx, double dy) => Turning.Turn(new Vec2(dx / K, -dy / K), -Turn);
     }
@@ -265,8 +275,14 @@ public static class Sheets
         var pens = new List<Pen>();
         var placements = placed ?? Place(q, sheet);
         foreach (var pl in placements)
+        {
+            // Cropped to a shape of its own (decision 1311): to its box, then to the polygon.
+            var shape = pl.Shape;
+            var pieces = shape != null ? ViewportShapes.ConvexPieces(shape) : null;
             foreach (var pen in pl.Drawing.Pens)
-                if (ClipToBox(pen, pl.ToPaper, pl.X0, pl.Y0, pl.X1, pl.Y1, pl.Viewport.Id, pl.Turn * 180 / Math.PI, pl.Drawing.Scale / 1000) is { } o) pens.Add(o);
+                if (ClipToBox(pen, pl.ToPaper, pl.X0, pl.Y0, pl.X1, pl.Y1, pl.Viewport.Id, pl.Turn * 180 / Math.PI, pl.Drawing.Scale / 1000) is { } o
+                    && (shape == null ? o : ViewportShapes.Clip(o, shape, pieces!)) is { } kept) pens.Add(kept);
+        }
 
         var frame = new Pen("FRAME", "#000000", FramePen, null, null);
         var rules = new Pen("TITLE", "#000000", RulePen, null, null);
@@ -465,6 +481,7 @@ public static class Sheets
                 ["content"] = p.Content, ["page"] = p.Viewport.Page, ["pages"] = p.Pages, ["width"] = p.Viewport.Width,
                 ["pinned"] = p.Viewport.Pinned, ["boundary"] = p.Boundary?.Id, ["boundaryName"] = p.Boundary?.Name, ["name"] = p.View.Name,
                 ["cx"] = p.Middle.X, ["cy"] = p.Middle.Y,
+                ["shape"] = p.Shape is { } sh ? new JsonArray([.. sh.Select(q => (JsonNode)new JsonArray(Math.Round(q.X, 4), Math.Round(q.Y, 4)))]) : null,
                 ["warnings"] = new JsonArray(Problems(m, sheet, p).Select(w => (JsonNode)w).ToArray()),
             }).ToArray()),
         };
@@ -800,6 +817,8 @@ public static class Sheets
                 Width = Json.Number(a["width"]) ?? v.Width, Height = Json.Number(a["height"]) ?? v.Height,
                 Center = a.ContainsKey("center") ? Args.TryPoint(a["center"]) : v.Center,
                 Pinned = a["pinned"] is JsonValue pv && pv.TryGetValue<bool>(out var pin) ? pin : v.Pinned,
+                // Its box given a new size, or bound to a boundary: a shape of its own goes (decision 1311); moved, it goes along.
+                Shape = a.ContainsKey("width") || a.ContainsKey("height") || a.ContainsKey("boundary") ? null : v.Shape,
             };
             // Bound to a boundary, or set free of it (keeping the box it had, so nothing moves on the paper).
             if (a.ContainsKey("boundary"))
@@ -843,6 +862,34 @@ public static class Sheets
                 vps[i] = vps[i] with { X = cx, Y = cy };
             }
             else vps[i] = vps[i] with { X = cx, Y = cy, Width = x1 - x0, Height = y1 - y0, Center = middle };
+            // Cropped to a box again: a shape of its own goes (decision 1311).
+            vps[i] = vps[i] with { Shape = null };
+            Write(ctx, sheet, vps);
+            return null;
+        });
+
+        // A view on a sheet cropped to a polygon (GitHub issue 90, in-app report #160, decision 1311): {id, viewportId, pts: [[x, y]…]} its
+        // nodes in paper mm (three at least, not crossing); what it shows stays where it is on the paper, its box becomes the box
+        // round the polygon. {pts: null}: its box again (the box round the shape it had). One undo step.
+        r.Command("sheet.shapeViewport", "Crop view to a shape", (ctx, a) =>
+        {
+            var sheet = Require(ctx.Model, (string?)a["id"]);
+            var (vps, i, pl) = Placed(ctx, sheet, (string?)a["viewportId"]);
+            if (pl.Viewport.Pinned) throw new CommandException("The view is pinned to the sheet: unpin it to crop it.");
+            if (pl.Content) throw new CommandException("A schedule on a sheet keeps its box.");
+            if (pl.Boundary != null) throw new CommandException("The view shows a named boundary of its view: set it to Free crop to give it a shape of its own.");
+            if (a["pts"] is not JsonArray ja)
+            {
+                vps[i] = vps[i] with { Shape = null };
+                Write(ctx, sheet, vps);
+                return null;
+            }
+            var pts = ViewportShapes.Clean([.. ja.Select(Args.TryPoint).OfType<Vec2>()]);
+            if (ViewportShapes.Problem(pts) is { } why) throw new CommandException(why);
+            var (x0, y0, x1, y1) = (pts.Min(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.X), pts.Max(p => p.Y));
+            var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+            var middle = pl.Middle + pl.FromPaper(cx - pl.Viewport.X, cy - pl.Viewport.Y);
+            vps[i] = vps[i] with { X = cx, Y = cy, Width = x1 - x0, Height = y1 - y0, Center = middle, Shape = [.. pts.Select(p => new Vec2(p.X - cx, p.Y - cy))] };
             Write(ctx, sheet, vps);
             return null;
         });

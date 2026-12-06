@@ -44,11 +44,14 @@ import { deleteTakesViewports, removeSteps, setSheetDelete } from './sheetDelete
 import { byCategory } from '../modules/core/symbols/symbolModel';
 import { currentNavStyle } from '../app/navStyleStore';
 import { modsOf, pansIn2d, wheelFactor } from '../app/navStyle';
+import { boxShape, insertedNode, movedNode, removedNode, shapeOf, sideMiddles, type Pt } from './viewportShape';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 
 interface Vp {
   id: string; viewId: string; x0: number; y0: number; x1: number; y1: number; scale: number; content: boolean; page: number; pages: number; width?: number; warnings: string[];
   pinned?: boolean; boundary?: string | null; boundaryName?: string | null; name?: string;
+  /** The polygon it is cropped to (paper mm; decision 1311), or none: its box. */
+  shape?: number[][] | null;
 }
 interface SheetDrawing { w: number; h: number; pens: PenDto[]; frame: number[]; titleBlock: number[]; viewports: Vp[] }
 type Drag =
@@ -61,6 +64,8 @@ type Drag =
   | { kind: 'slide'; x: number; y: number; vp: Vp }
   /** The part of a view to place again at another scale, dragged on it (paper mm from where it started). */
   | { kind: 'part'; x: number; y: number; vp: Vp; from: { x: number; y: number } }
+  /** A node of a view's shape dragged (insert: a new node in side `index`'s middle), decision 1311. */
+  | { kind: 'node'; x: number; y: number; vp: Vp; pts: Pt[]; index: number; insert: boolean }
   /** A placed symbol dragged: it moves as one undo step when let go (forum topic 106). */
   | { kind: 'sym'; x: number; y: number; sym: SheetSymbol };
 
@@ -87,6 +92,8 @@ export function SheetView() {
   const [widened, setWidened] = useState<{ id: string; w: number } | null>(null);
   const [cropped, setCropped] = useState<{ id: string; x0: number; y0: number; x1: number; y1: number } | null>(null);
   const [slid, setSlid] = useState<{ id: string; dx: number; dy: number } | null>(null);
+  // A view's shape while one of its nodes is dragged (decision 1311).
+  const [shaped, setShaped] = useState<{ id: string; pts: Pt[] } | null>(null);
   const [active, setActive] = useState<string | null>(null);
   // Views added to the active one with Ctrl or Cmd: Delete takes them all off the sheet, in one undo step (forum topic 91).
   const [also, setAlso] = useState<string[]>([]);
@@ -359,7 +366,16 @@ export function SheetView() {
           const vp = pick(paperAt(e));
           if (!vp || vp.content) return;
           e.preventDefault();
-          openContextMenu(e.clientX, e.clientY, otherScales(scales, vp.scale).map((scale) => ({
+          // Its crop as a polygon of nodes, or back to its box (GitHub issue 90, decision 1311).
+          const shape = shapeOf(vp.shape);
+          const shapeItems = vp.pinned || vp.boundary ? [] : [shape
+            ? { label: 'Rectangular crop', onSelect: () => void execute('sheet.shapeViewport', { id: sheet.id, viewportId: vp.id, pts: null }) }
+            : { label: 'Crop to a shape', onSelect: () => {
+              setActive(vp.id);
+              void execute('sheet.shapeViewport', { id: sheet.id, viewportId: vp.id, pts: boxShape(vp) }).then(() =>
+                notify('Drag a node to move it, a round handle to add one; double-click a node to take it off.'));
+            } }];
+          openContextMenu(e.clientX, e.clientY, [...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);
@@ -367,7 +383,7 @@ export function SheetView() {
               ref.current?.focus();
               notify('Drag a rectangle round the part to show, or click to keep the whole view (Esc cancels).');
             },
-          })));
+          }))]);
         }}
         onWheel={(e) => {
           const r = ref.current!.getBoundingClientRect();
@@ -417,6 +433,13 @@ export function SheetView() {
             const b = g.vp;
             setCropped({ id: b.id, x0: b.x0 + (g.ex < 0 ? dx : 0), x1: b.x1 + (g.ex > 0 ? dx : 0), y0: b.y0 + (g.ey < 0 ? dy : 0), y1: b.y1 + (g.ey > 0 ? dy : 0) });
           }
+          else if (g.kind === 'node') {
+            const dx = (e.clientX - g.x) / v.k, dy = (e.clientY - g.y) / v.k;
+            if (g.insert) {
+              const m = sideMiddles(g.pts)[g.index];
+              setShaped({ id: g.vp.id, pts: insertedNode(g.pts, g.index, [m[0] + dx, m[1] + dy]) });
+            } else setShaped({ id: g.vp.id, pts: movedNode(g.pts, g.index, dx, dy) });
+          }
           else if (g.kind === 'slide') setSlid({ id: g.vp.id, dx: (e.clientX - g.x) / v.k, dy: (e.clientY - g.y) / v.k });
           else if (g.kind === 'part') setPart(partOf(g.from, paperAt(e)));
           else {
@@ -424,7 +447,7 @@ export function SheetView() {
             setWidened({ id: g.vp.id, w: Math.max(60, (g.vp.x1 - g.vp.x0) + 2 * dx) });
           }
         }}
-        onPointerCancel={() => { drag.current = null; setSymMoved(null); setMoved(null); setWidened(null); setCropped(null); setSlid(null); }}
+        onPointerCancel={() => { drag.current = null; setSymMoved(null); setMoved(null); setWidened(null); setCropped(null); setSlid(null); setShaped(null); }}
         onPointerUp={() => {
           const g = drag.current;
           drag.current = null;
@@ -434,6 +457,9 @@ export function SheetView() {
           }
           if (g?.kind === 'width' && widened) void execute('sheet.updateViewport', { id: sheet.id, viewportId: g.vp.id, width: Math.round(widened.w) });
           if (g?.kind === 'crop' && cropped) void execute('sheet.cropViewport', { id: sheet.id, viewportId: g.vp.id, x0: cropped.x0, y0: cropped.y0, x1: cropped.x1, y1: cropped.y1 }).then(() => notify(null));
+          if (g?.kind === 'node' && shaped) {
+            void execute('sheet.shapeViewport', { id: sheet.id, viewportId: g.vp.id, pts: shaped.pts.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) }).then(() => notify(null));
+          }
           if (g?.kind === 'slide' && slid && Math.hypot(slid.dx, slid.dy) > 0.5) void execute('sheet.panViewport', { id: sheet.id, viewportId: g.vp.id, dx: slid.dx, dy: slid.dy });
           if (g?.kind === 'part' && placing) {
             void execute('sheet.placeAtScale', { id: sheet.id, viewportId: placing.vp.id, scale: placing.scale, ...(part ?? {}) }).then((r) => {
@@ -448,6 +474,7 @@ export function SheetView() {
           setWidened(null);
           setCropped(null);
           setSlid(null);
+          setShaped(null);
         }}
         onPointerLeave={() => setHoverSym(null)}
         onDoubleClick={(e) => {
@@ -492,9 +519,38 @@ export function SheetView() {
               const bounds = b.content ? [] : boundariesOf(b.viewId);
               return (
                 <g key={b.id} className={`sheet-viewport${b.warnings.length ? ' warn' : ''}${active === b.id || also.includes(b.id) ? ' active' : ''}${b.pinned ? ' pinned' : ''}`}>
-                  <rect x={x + dx} y={a.y + dy} width={w} height={h} />
+                  {/* Shaped (decision 1311): the box still picks and moves it, its polygon is what shows. */}
+                  <rect x={x + dx} y={a.y + dy} width={w} height={h} style={shapeOf(b.shape) || shaped?.id === b.id ? { stroke: 'transparent' } : undefined} />
+                  {/* Its shape (decision 1311): the polygon it is cropped to; active, its nodes to drag and its sides' middles to add one. */}
+                  {(() => {
+                    const pts = shaped?.id === b.id ? shaped.pts : shapeOf(b.shape);
+                    if (!pts) return null;
+                    const sp = pts.map(([px, py]) => { const q = toScreen({ x: px, y: py }); return [q.x + dx, q.y + dy] as const; });
+                    const editing = !b.pinned && active === b.id && !moved;
+                    return (
+                      <>
+                        <polygon className="sheet-vp-shape" points={sp.map((q) => q.join(',')).join(' ')} fill="none" stroke="var(--hl-select, var(--accent))" strokeDasharray="4 3" strokeWidth={active === b.id ? 1.5 : 1} pointerEvents="none" opacity={active === b.id ? 1 : 0.5} />
+                        {editing && sp.map(([qx, qy], i) => (
+                          <rect key={`n${i}`} className="sheet-handle crop" data-testid="vp-node" x={qx - 4} y={qy - 4} width={8} height={8} style={{ cursor: 'move' }}
+                            onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'node', x: e.clientX, y: e.clientY, vp: b, pts: pts, index: i, insert: false }; (e.target as Element).setPointerCapture?.(e.pointerId); }}
+                            onDoubleClick={(e) => { e.stopPropagation(); const less = removedNode(pts, i); if (less) void execute('sheet.shapeViewport', { id: sheet.id, viewportId: b.id, pts: less }); else notify('A view\'s shape keeps three nodes at least.'); }}>
+                            <title>Drag to move the node; double-click to take it off</title>
+                          </rect>
+                        ))}
+                        {editing && sideMiddles(pts).map(([mx, my], i) => {
+                          const q = toScreen({ x: mx, y: my });
+                          return (
+                            <circle key={`m${i}`} className="sheet-handle" data-testid="vp-node-add" cx={q.x + dx} cy={q.y + dy} r={3.5} style={{ cursor: 'copy' }}
+                              onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'node', x: e.clientX, y: e.clientY, vp: b, pts: pts, index: i, insert: true }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
+                              <title>Drag to add a node here</title>
+                            </circle>
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
                   {/* The crop handles: the corners and the edges' middles; what the view shows stays where it is on the paper. */}
-                  {!b.content && !b.pinned && active === b.id && !moved && CROP.map(([ex, ey]) => (
+                  {!b.content && !b.pinned && active === b.id && !moved && !shapeOf(b.shape) && CROP.map(([ex, ey]) => (
                     <rect key={`${ex}${ey}`} className="sheet-handle crop" x={x + (ex + 1) / 2 * w - 4} y={a.y + (ey + 1) / 2 * h - 4} width={8} height={8}
                       style={{ cursor: ex === 0 ? 'ns-resize' : ey === 0 ? 'ew-resize' : ex === ey ? 'nwse-resize' : 'nesw-resize' }}
                       onPointerDown={(e) => { e.stopPropagation(); drag.current = { kind: 'crop', x: e.clientX, y: e.clientY, vp: b, ex, ey }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>

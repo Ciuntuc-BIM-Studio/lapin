@@ -33,3 +33,42 @@ export function styleOptions(styles: StyleEntry[], current: unknown): { value: s
   if (byName) return { value: byName.id, options };
   return { value: current, options: [...options, { id: current, label: current }] };
 }
+
+/**
+ * Where a text's point is on its box (GitHub issue 95): nine anchors, row then column, as the engine keeps them (`anchor`);
+ * none: as it was drawn, the first line's baseline at its alignment's side.
+ */
+export const TEXT_ANCHORS = ['top-left', 'top-center', 'top-right', 'middle-left', 'middle-center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const;
+export type TextAnchor = (typeof TEXT_ANCHORS)[number];
+export const TEXT_ANCHOR_LABELS: Record<TextAnchor, string> = {
+  'top-left': 'Top left', 'top-center': 'Top centre', 'top-right': 'Top right',
+  'middle-left': 'Middle left', 'middle-center': 'Middle centre', 'middle-right': 'Middle right',
+  'bottom-left': 'Bottom left', 'bottom-center': 'Bottom centre', 'bottom-right': 'Bottom right',
+};
+
+/** The anchor a text has, or null (none: its first line's baseline). */
+export function anchorOf(v: unknown): TextAnchor | null {
+  return typeof v === 'string' && (TEXT_ANCHORS as readonly string[]).includes(v) ? (v as TextAnchor) : null;
+}
+
+/**
+ * The attributes for an anchor picked: the anchor, and the alignment taken off so the lines follow the anchor's column
+ * (a text anchored top right reads right-justified); picked again, the anchor comes off and the text is as it was drawn.
+ */
+export function anchorAttrs(current: unknown, picked: TextAnchor): { anchor: TextAnchor | null; align: null } {
+  return { anchor: anchorOf(current) === picked ? null : picked, align: null };
+}
+
+/** A text's formatting toggles (GitHub issue 95): each its own attribute, on (true) or by its style (none). */
+export const TEXT_FORMATS = [
+  { key: 'bold', letter: 'B', label: 'Bold' },
+  { key: 'italic', letter: 'I', label: 'Italic' },
+  { key: 'underline', letter: 'U', label: 'Underline' },
+  { key: 'overline', letter: 'O', label: 'Overline' },
+  { key: 'strike', letter: 'S', label: 'Strikethrough' },
+] as const;
+
+/** A format toggled: on when it was not, off (by the style) when it was. */
+export function formatToggle(props: Record<string, unknown>, key: string): Record<string, true | null> {
+  return { [key]: props[key] === true ? null : true };
+}

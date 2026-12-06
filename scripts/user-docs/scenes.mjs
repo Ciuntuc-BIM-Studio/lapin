@@ -11805,6 +11805,50 @@ export const scenes = [
     },
   },
   {
+    // GitHub issue 95 (decision 1310): a text's box: its anchor picked on the nine points, its own bold and underline, a frame
+    // and a background that masks the line drawn under it, each one step to undo, drawn by the engine for sheets, PDF and DXF.
+    id: 'text-box',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      await t.cmd('drafting.draw', { viewId: plan, shape: { type: 'line', a: [-1, 0.3], b: [7, 0.3] } });
+      const id = (await t.cmd('drafting.addText', { viewId: plan, at: [3, 0.3], text: 'Existing wall to be removed', width: 3 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true });
+      await t.wait(800);
+      await select(t, id);
+      await t.wait(800);
+      const props = t.page.locator('aside.props');
+      const node = async () => (await t.nodes()).find((n) => n.id === id);
+      const anchors = props.locator('[data-field=text-anchor] button');
+      t.expect(await anchors.count() === 9, 'a text offers nine anchors');
+      await props.locator('[data-field=text-anchor] button[data-anchor=middle-center]').click();
+      await t.wait(600);
+      t.expect((await node())?.props.anchor === 'middle-center', 'the text is anchored by its middle');
+      await props.locator('[data-field=text-format] button[data-format=bold]').click();
+      await t.wait(500);
+      await props.locator('[data-field=text-format] button[data-format=underline]').click();
+      await t.wait(500);
+      t.expect((await node())?.props.bold === true && (await node())?.props.underline === true, 'the text is bold and underlined');
+      await props.locator('input[data-field=text-frame]').click();
+      await t.wait(500);
+      await props.locator('[data-testid=text-mask]').click();
+      await t.wait(800);
+      const n = await node();
+      t.expect(n?.props.frame === true && n?.props.background === '#ffffff', 'the text has a frame and a background mask');
+      const pens = (await t.call('doc.query', { name: 'view.drawing', args: { id: plan } })).pens;
+      t.expect(pens.some((p) => p.layer === 'TEXT-FRAME'), 'the engine draws its frame');
+      t.expect(pens.findIndex((p) => p.fill === '#ffffff') > pens.findIndex((p) => p.layer !== 'TEXT-FRAME' && p.segments?.length === 4 && !p.fill), 'its mask over the line under it');
+      await t.fit();
+      await t.wait(600);
+      await t.shot('text-box', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.page.keyboard.press('Escape');
+      await t.wait(500);
+      await t.shot('text-box-plan', { clip: { x: 400, y: 260, width: 900, height: 420 } });
+    },
+  },
+  {
     // A tester's report (#106, decision 382): a DXF imported into a plan lies in the 3D view on its storey's level, in its
     // layers' colours, its hatch faint; one import is switched off and on, and View → DXF in 3D hides them all.
     id: 'dxf-3d',
@@ -14230,6 +14274,33 @@ export const scenes = [
         t.expect(again && (await t.nodes()).find((n) => n.id === sheet.id)?.props?.viewports?.some((v) => v.viewId === again.id), 'the section is placed again at 1:50 on its sheet');
         await t.fit();
         await t.shot('sheet-place-again', { clip: { x: 250, y: 120, width: 1190, height: 730 } }); }
+      // A view cropped to a shape of its own (GitHub issue 90, report #160, decision 1311): right-click → Crop to a shape, a node
+      // added in the middle of the right side and dragged in, the drawing cut to the L for the screen, the PDF and the DXF.
+      { const vpOf = async () => (await t.nodes()).find((n) => n.id === sheet.id)?.props?.viewports?.find((v) => v.viewId === plan.id);
+        // A view showing a named boundary keeps its boundary's box: set free first.
+        await t.cmd('sheet.updateViewport', { id: sheet.id, viewportId: (await vpOf()).id, boundary: null });
+        await t.wait(1000);
+        const pl = await t.page.locator('[data-testid=sheet] .sheet-viewport > rect:first-child').first().boundingBox();
+        await t.page.mouse.click(pl.x + pl.width / 2, pl.y + pl.height / 2);
+        await t.wait(300);
+        await t.page.mouse.click(pl.x + pl.width / 2, pl.y + pl.height / 2, { button: 'right' });
+        await t.wait(300);
+        const item = t.page.getByRole('menuitem').filter({ hasText: /Crop to a shape|Decupează după o formă/ }).first();
+        t.expect(await item.count() === 1, 'a view\'s right-click offers to crop it to a shape');
+        await item.click();
+        await t.wait(1200);
+        t.expect((await vpOf())?.shape?.length === 4, 'the view takes its box as a shape of four nodes');
+        t.expect(await t.page.locator('[data-testid=vp-node]').count() === 4, 'its four nodes show on the sheet');
+        // The round handle in the middle of the top side dragged down: a fifth node, the top cut in a V.
+        const add = await t.page.locator('[data-testid=vp-node-add]').nth(0).boundingBox();
+        await t.page.mouse.move(add.x + add.width / 2, add.y + add.height / 2);
+        await t.page.mouse.down();
+        await t.page.mouse.move(add.x + add.width / 2, add.y + add.height / 2 + pl.height * 0.3, { steps: 6 });
+        await t.page.mouse.up();
+        await t.wait(1200);
+        t.expect((await vpOf())?.shape?.length === 5, 'a node is added where its side\'s handle was dragged');
+        const b3 = await t.page.locator('[data-testid=sheet] .sheet-viewport.active > rect:first-child').first().boundingBox();
+        await t.shot('sheet-view-shape', { clip: { x: b3.x - 40, y: b3.y - 40, width: b3.width + 80, height: b3.height + 90 } }); }
       // Delete on a sheet (forum topics 91 and 106): a symbol placed on the paper is picked, moved and deleted; a view clicked and
       // Delete takes the view off the sheet and never the sheet itself.
       { const symbolId = (await t.call('doc.query', { name: 'symbols.list', args: {} })).items.find((i) => i.category === 'north')?.id

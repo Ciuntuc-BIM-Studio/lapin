@@ -33,6 +33,14 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
              // properties panel sent them and the engine refused them, "Annotation has no field „width”").
              new("width", "Width", "length", Min: 0, ShowIf: Texts.OnTexts), new("align", "Alignment", "choice", Choices: Texts.Alignments, ShowIf: Texts.OnTexts),
              new("leader", "Leader", Texts.LeaderKind, ShowIf: Texts.OnTexts),
+             // Its point on its box (nine anchors), its own formatting, and its box's frame, background and margin (GitHub issue 95).
+             new("anchor", "Anchor", "choice", Choices: Texts.Anchors, ShowIf: Texts.OnTexts),
+             new("bold", "Bold", "bool", ShowIf: Texts.OnTexts), new("italic", "Italic", "bool", ShowIf: Texts.OnTexts),
+             new("underline", "Underline", "bool", ShowIf: Texts.OnTexts), new("overline", "Overline", "bool", ShowIf: Texts.OnTexts),
+             new("strike", "Strikethrough", "bool", ShowIf: Texts.OnTexts),
+             new("frame", "Border", "bool", ShowIf: Texts.OnTexts), new("frameWeight", "Border weight", "number", Min: 0.05, Max: 2, ShowIf: Texts.OnTexts),
+             new("frameColor", "Border colour", "color", ShowIf: Texts.OnTexts), new("background", "Background", "color", ShowIf: Texts.OnTexts),
+             new("margin", "Margin", "number", Min: 0, Max: 50, ShowIf: Texts.OnTexts),
              // An angle held on two elements keeps its value while locked (decision 739).
              new(AngleLocks.Key, "Locked", "bool", ShowIf: FieldDescriptor.When("dimKind", "angular"))], "#555555", Kind: "annotation"));
         // A draft with heights (a DXF's 3D lines) shows in 3D as lines; the rest have no geometry.
@@ -637,6 +645,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var attrs = new JsonObject { ["viewId"] = viewId, ["at"] = J(P(a["at"])), ["text"] = body, ["angle"] = Json.Number(a["angle"]) ?? 0 };
             if (Json.Number(a["width"]) is { } w && w > 0) attrs["width"] = w;
             if ((string?)a["textStyle"] is { } ts) attrs["textStyle"] = ts;
+            // Its anchor and box (GitHub issue 95), as the tool's options set them.
+            if ((string?)a["anchor"] is { } an) attrs["anchor"] = Texts.Anchors.Contains(an) ? an : throw new CommandException($"An anchor is one of {string.Join(", ", Texts.Anchors)}.");
+            if ((string?)a["align"] is { } al) attrs["align"] = Texts.Alignments.Contains(al) ? al : throw new CommandException($"An alignment is one of {string.Join(", ", Texts.Alignments)}.");
             // A leader note (decision 620): the arrow's point, then any bends, to the text.
             if (a["leader"] is JsonArray la && la.Count > 0) attrs["leader"] = new JsonArray([.. la.Select(x => (JsonNode)J(P(x)))]);
             var t = new Entity(ctx.NewId(), IfcClass.Annotation, body.Length > 24 ? body[..24] + "…" : body, attrs, "TEXT");
