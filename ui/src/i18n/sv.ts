@@ -10,6 +10,14 @@ export const SV: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Behåll dess höjd över havet (baspunkternas höjder)",
   "Raised by the value below": "Höjd med värdet nedan",
   "How high it stands over this project's ±0.00: the Move button changes it": "Hur högt den står över projektets ±0.00: knappen Flytta ändrar det",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-vyn, profilen på sitt plan över väggen: samma skiss, samma verktyg, dess punkter greppade där",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Tillbaka till väggens profil: Slutför skiss eller Avbryt där avslutar skissläget",
+  "Back to the profile": "Tillbaka till profilen",
+  "Halftone and sketch": "Halvton och skiss",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Hur ljust det ritas som vyer visar i halvton (halvtonslänkar, -kategorier och -filter, andra våningar, modellen runt en skiss): på skärmen, på ritningsblad och i PDF:en, och hur genomskinligt i 3D. 50 är Lapins grå.",
+  "Sketch lines": "Skisslinjer",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Färgen som en väggprofils skiss ritar sina linjer i, över modellen i halvton",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast och Balanced utelämnar också på avstånd kanterna på små element (fönster, dörrar, möbler) och det som bara är några få pixlar stort; Precise ritar allt.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

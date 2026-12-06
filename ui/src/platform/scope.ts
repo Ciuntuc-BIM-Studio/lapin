@@ -57,6 +57,13 @@ export function pickable(node: NodeDto | null | undefined): boolean {
   return !!node && (!s || s.includes(node));
 }
 
+/** Whether a picked id (an element, or `owner#part`) may be taken now: anything outside a scope; inside one, only what it includes. */
+export function inScope(id: string, nodes: ReadonlyMap<string, NodeDto>): boolean {
+  if (!useScope.getState().scope) return true;
+  const hash = id.indexOf('#');
+  return pickable(nodes.get(hash > 0 ? id.slice(0, hash) : id));
+}
+
 /**
  * Keys and clicks a module takes before the shell does: Tab (a handler returns true when it took the press; otherwise Tab
  * folds the panels as before) and a double click on an element in 3D (after the reference planes and groups).

@@ -65,6 +65,62 @@ public sealed class ProfileBoardTests
     }
 
     [Fact]
+    public void A_wall_profile_board_draws_the_rest_halftone_and_its_top_in_the_sketch_colour_both_set_for_the_project()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 6, 0);
+        // A wall across it, cut by the board's plane.
+        f.Wall(3, -2, 3, 2);
+        var (view, _) = EditWall(f, wall);
+        var v = f.Model.Get(view)!;
+        Assert.Equal([wall], v.Attrs[ElementViews.SubjectKey]!.AsArray().Select(x => (string?)x));
+        Assert.Equal("faded", v.Str(ElementViews.ContextKey));
+        Assert.True(Halftones.IsSketch(v));
+        List<string?> Strokes() => [.. ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = view })!)["pens"]!.AsArray().OfType<JsonObject>().Select(p => (string?)p["stroke"])];
+        var strokes = Strokes();
+        // The other wall in Lapin's grey, the top in magenta; the construction lines in their own colour.
+        Assert.Contains(Links.Halftone, strokes);
+        Assert.Contains(Halftones.DefaultSketchColor, strokes);
+        // Lighter halftone, another sketch colour: one undo step each, the drawing follows.
+        f.Run("view.objectStyle", new JsonObject { ["halftone"] = 80 });
+        Assert.Equal("Object styles", f.Session.History.UndoLabel);
+        f.Run("view.objectStyle", new JsonObject { ["sketchColor"] = "#00AAFF" });
+        strokes = Strokes();
+        Assert.Contains(Halftones.ColorAt(80), strokes);
+        Assert.DoesNotContain(Links.Halftone, strokes);
+        Assert.Contains("#00aaff", strokes);
+        var os = (JsonObject)f.Session.Query("view.objectStyles", new JsonObject())!;
+        Assert.Equal(80, (double)os["halftone"]!);
+        Assert.Equal("#00aaff", (string?)os["sketchColor"]);
+        // Back to the defaults: nothing kept on the project.
+        f.Run("view.objectStyle", new JsonObject { ["halftone"] = null, ["sketchColor"] = null });
+        Assert.Null(Spatial.Project(f.Model)!.Attrs["viewDefaults"]?["halftone"]);
+        Assert.Contains(Links.Halftone, Strokes());
+        Assert.Throws<CommandException>(() => f.Run("view.objectStyle", new JsonObject { ["halftone"] = 120 }));
+        Assert.Throws<CommandException>(() => f.Run("view.objectStyle", new JsonObject { ["sketchColor"] = "magenta" }));
+        // Finished, the board and its marks go with it.
+        f.Run("studio.finishWallProfile", new JsonObject { ["viewId"] = view });
+        Assert.Null(f.Model.Get(view));
+    }
+
+    [Fact]
+    public void The_halftone_runs_from_dark_to_light_grey_its_default_lapins_and_3d_opacity_with_it()
+    {
+        Assert.Equal(Links.Halftone, Halftones.ColorAt(50));
+        Assert.Equal("#4b5563", Halftones.ColorAt(0));
+        Assert.Equal("#e5e7eb", Halftones.ColorAt(100));
+        Assert.Equal(0.35, Halftones.OpacityAt(50), 9);
+        Assert.Equal(0.6, Halftones.OpacityAt(0), 9);
+        Assert.Equal(0.12, Halftones.OpacityAt(100), 9);
+        Assert.True(Halftones.OpacityAt(70) < 0.35);
+        var f = F();
+        Assert.Equal(50, Halftones.BrightnessOf(f.Model));
+        f.Run("view.objectStyle", new JsonObject { ["halftone"] = 20 });
+        Assert.Equal(Halftones.ColorAt(20), Halftones.ColorOf(f.Model));
+        Assert.Equal(Halftones.OpacityAt(20), Halftones.OpacityOf(f.Model), 9);
+    }
+
+    [Fact]
     public void A_top_drawn_with_lines_and_an_arc_is_written_in_one_step_and_undo_brings_the_board_back()
     {
         var f = F();

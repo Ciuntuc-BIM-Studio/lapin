@@ -12,6 +12,14 @@ export const UK: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Зберегти його абсолютну позначку (позначки базових точок)",
   "Raised by the value below": "Піднято на значення нижче",
   "How high it stands over this project's ±0.00: the Move button changes it": "Наскільки він вище ±0.00 цього проєкту: змінюється кнопкою Перемістити",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-вид, профіль на своїй площині над стіною: той самий ескіз, ті самі інструменти, його точки захоплюються там",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Назад до профілю стіни: Завершити ескіз або Скасувати там завершує режим ескізу",
+  "Back to the profile": "Назад до профілю",
+  "Halftone and sketch": "Півтон і ескіз",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Наскільки світлим малюється те, що види показують півтоном (півтонові зв'язки, категорії та фільтри, інші поверхи, модель навколо ескізу): на екрані, на аркушах і в PDF, і наскільки прозорим у 3D. 50 — сірий Lapin.",
+  "Sketch lines": "Лінії ескізу",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Колір, яким ескіз профілю стіни малює свої лінії, поверх моделі в півтоні",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast і Balanced також не малюють здалеку ребра дрібних елементів (вікна, двері, меблі) і те, що займає лише кілька пікселів; Precise малює все.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

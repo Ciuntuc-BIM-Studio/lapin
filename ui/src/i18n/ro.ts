@@ -10,6 +10,14 @@ export const RO: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Își păstrează altitudinea (cotele punctelor de bază)",
   "Raised by the value below": "Ridicat cu valoarea de mai jos",
   "How high it stands over this project's ±0.00: the Move button changes it": "Cât de sus stă față de ±0.00 al acestui proiect: butonul Mută o schimbă",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "Vederea 3D, profilul pe planul lui peste perete: aceeași schiță, aceleași unelte, punctele lui prinse acolo",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Înapoi la profilul peretelui: Termină schița sau Renunță acolo închide modul schiță",
+  "Back to the profile": "Înapoi la profil",
+  "Halftone and sketch": "Estompare și schiță",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Cât de deschis se desenează ce vederile arată estompat (legături, categorii și filtre estompate, alte niveluri, modelul din jurul unei schițe): pe ecran, pe planșe și în PDF, și cât de transparent în 3D. 50 este griul Lapin.",
+  "Sketch lines": "Liniile schiței",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Culoarea în care schița profilului unui perete își desenează liniile, peste modelul estompat",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etichetă de material",
   "Material colours": "Culorile materialelor",

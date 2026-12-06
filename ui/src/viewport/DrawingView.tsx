@@ -52,6 +52,7 @@ import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import { clearLiveRise, inModel, setLiveRise, viewFrameAt } from './viewFrame';
 import { markIds, markOwner, markSelected } from './planPick';
+import { inScope } from '../platform/scope';
 import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
 import { MeasureMarks } from '../modules/core/MeasureMarks';
 import { cycledId, cycleOpen, clearCycle, setCycleSource, usePickCycle, withFirst, type CycleSource } from './pickCycle';
@@ -181,12 +182,13 @@ export function DrawingView() {
   const cycleSource = useRef<CycleSource | null>(null);
   const pickAny = useLeanCallback((p: Vec2): string | null => {
     const lit = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / v.scale);
-    return lit && markOwner(lit, nodes) ? lit : pickDrawing(p, 6 / v.scale, drawing?.marks, nodes);
+    // In an edit scope (a wall's profile sketched, a group edited) only its own are picked; the rest stays to snap to (forum topic 392).
+    return lit && markOwner(lit, nodes) && inScope(lit, nodes) ? lit : pickDrawing(p, 6 / v.scale, drawing?.marks, nodes, (n) => inScope(n.id, nodes));
   }, [drawing, nodes, v.scale, cycleKey]);
 
   /** The annotations and drafted shapes a box takes, added to the selection with shift (or while a command asks for a selection). */
   const selectBox = (b: SelectDrag, e: React.PointerEvent): 'click' | 'done' => {
-    const ids = pickRegion(markIds(regionTestOf(b, toWorld), nodes, drawing?.marks));
+    const ids = pickRegion(markIds(regionTestOf(b, toWorld), nodes, drawing?.marks).filter((x) => inScope(x, nodes)));
     const outcome = boxOutcome(b, ids.length);
     if (outcome === 'click') return 'click';
     if (outcome === 'keep') return 'done';
@@ -195,7 +197,7 @@ export function DrawingView() {
     return 'done';
   };
 
-  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: (takes) => markIds(takes, nodes, drawing?.marks) });
+  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: (takes) => markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes)) });
 
   /** The inset view the points all fall in, with its mapping into its source (host → source: centre + (p − at) / factor); null when none. */
   const insetUnder = useLeanCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
@@ -374,7 +376,7 @@ export function DrawingView() {
   cycleSource.current = {
     key: cycleKey,
     at: () => rawHover.current,
-    ids: (p) => (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), []) ? [] : withFirst(pickDrawing(p, 6 / v.scale, drawing?.marks, nodes), pickDrawingAll(p, 6 / v.scale, drawing?.marks, nodes))),
+    ids: (p) => (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), []) ? [] : withFirst(pickDrawing(p, 6 / v.scale, drawing?.marks, nodes, (n) => inScope(n.id, nodes)), pickDrawingAll(p, 6 / v.scale, drawing?.marks, nodes).filter((x) => inScope(x, nodes)))),
     tol: () => 3 / v.scale,
     // Tab held, then let go (tabHold.ts): what is lit is taken as the click does.
     take: () => {

@@ -251,7 +251,7 @@ public static class PropertyLines
             LineStyles.ReadTable(project?.Attrs["penTable"]), c.Scale, c.Book.LineTypes)?.Invoke(LineRole.Projection, cls, null);
         var row = graphics?["categories"]?[category];
         var g = CategoryGraphics.From(row);
-        var col = True(row?["halftone"]) ? Links.Halftone : styled?.Color ?? g?.LineColor ?? color;
+        var col = True(row?["halftone"]) ? Halftones.ColorOf(m) : styled?.Color ?? g?.LineColor ?? color;
         var w = styled?.WidthMm ?? Pens.WeightMm(g?.LineWeight) ?? width;
         return new Look(w, col, styled?.Dash ?? dash);
     }

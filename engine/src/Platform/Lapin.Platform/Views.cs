@@ -1045,7 +1045,7 @@ public static class Views
                 // A filter's colour or halftone, a category's halftone, a link halftone in this view (decisions 391, 394).
                 else if (vg.ColorOf(el) is { } vc) colors[id] = vc;
                 // Another storey's element in a plan that shows it halftone: grey, as a halftone link.
-                else if (halftoneOthers && ShowsByStorey(m, view, el) == true) colors[id] = Links.Halftone;
+                else if (halftoneOthers && ShowsByStorey(m, view, el) == true) colors[id] = vg.HalftoneColor;
                 if (vg.LinesOf(el) is { } lines && !(elementLines?.ContainsKey(id) ?? false)) (elementLines ??= [])[id] = lines;
             }
         var lineTypes = DraftingResources.Book(m).LineTypes;
@@ -2237,6 +2237,9 @@ public static class Views
                 ["customTable"] = project?.Attrs["penTable"] != null,
                 ["hiddenLines"] = project?.Attrs["viewDefaults"]?["hiddenLines"]?.DeepClone() ?? new JsonObject(),
                 ["levelMark"] = new JsonObject { ["style"] = LevelMark(project).Style, ["size"] = LevelMark(project).Size },
+                // How light halftone draws, and a sketch board's colour (forum topic 392, decision 1218).
+                ["halftone"] = Halftones.BrightnessOf(q.Model), ["halftoneColor"] = Halftones.ColorOf(q.Model), ["halftoneOpacity"] = Halftones.OpacityOf(q.Model),
+                ["sketchColor"] = Halftones.SketchColorOf(q.Model),
                 ["categories"] = new JsonArray(LineStyles.Categories.Select(c => (JsonNode)c).ToArray()),
                 ["roles"] = new JsonArray(LineStyles.Roles.Select(c => (JsonNode)c).ToArray()),
                 ["patterns"] = new JsonArray(LineStyles.Patterns.Concat((DraftingResources.Book(q.Model).LineTypes ?? []).Select(l => l.Name)).Select(c => (JsonNode)c).ToArray()),
@@ -2262,6 +2265,13 @@ public static class Views
                 else c.Remove(role);
                 if (c.Count > 0) styles[cat] = c; else styles.Remove(cat);
                 if (styles.Count > 0) attrs["objectStyles"] = styles; else attrs.Remove("objectStyles");
+            }
+            // How light halftone draws (0–100) and a sketch board's colour (#rrggbb); null resets (forum topic 392, decision 1218).
+            if (a.ContainsKey("halftone") || a.ContainsKey("sketchColor"))
+            {
+                var defaults = attrs["viewDefaults"] as JsonObject ?? new JsonObject();
+                Halftones.Write(defaults, a);
+                if (defaults.Count > 0) attrs["viewDefaults"] = defaults; else attrs.Remove("viewDefaults");
             }
             // The level marker in sections and elevations: {levelMark: {style, size}}.
             if (a["levelMark"] is JsonObject lm)

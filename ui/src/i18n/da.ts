@@ -12,6 +12,14 @@ export const DA: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Bevar dens kote (basispunkternes koter)",
   "Raised by the value below": "Hævet med værdien nedenfor",
   "How high it stands over this project's ±0.00: the Move button changes it": "Hvor højt den står over dette projekts ±0.00: knappen Flyt ændrer det",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-visningen, profilen på sit plan over væggen: samme skitse, samme værktøjer, dens punkter grebet der",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Tilbage til væggens profil: Afslut skitse eller Annuller der afslutter skitsetilstanden",
+  "Back to the profile": "Tilbage til profilen",
+  "Halftone and sketch": "Halvtone og skitse",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Hvor lyst det tegnes, som visninger viser i halvtone (halvtone-links, -kategorier og -filtre, andre etager, modellen omkring en skitse): på skærmen, på tegninger og i PDF'en, og hvor gennemsigtigt i 3D. 50 er Lapins grå.",
+  "Sketch lines": "Skitselinjer",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Farven en vægprofils skitse tegner sine linjer i, over modellen i halvtone",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Materialemærke",
   "Material colours": "Materialefarver",

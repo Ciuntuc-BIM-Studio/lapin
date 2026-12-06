@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useUi } from '../app/store';
 import { useSession } from '../engine/session';
+import { halftoneOf, scopeOpacity } from '../app/halftone';
 import { setLooks, type Look } from '../platform/looks';
 import { exitScope, useScope } from '../platform/scope';
 import { useCad } from '../viewport/cad/session';
@@ -12,7 +13,9 @@ export function ScopeBar() {
   const nodes = useSession((s) => s.nodes);
   useEffect(() => {
     const looks: Record<string, Look> = {};
-    if (scope) for (const n of nodes.values()) if (!scope.includes(n)) looks[n.id] = { opacity: 0.18 };
+    // As faded as the project's halftone says (Manage → Object styles; 18 % by default: forum topic 392).
+    const opacity = scopeOpacity(halftoneOf(nodes));
+    if (scope) for (const n of nodes.values()) if (!scope.includes(n)) looks[n.id] = { opacity };
     setLooks('scope', looks);
   }, [scope, nodes]);
   useEffect(() => {

@@ -12,6 +12,14 @@ export const IT: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Mantieni la sua quota assoluta (le quote dei punti base)",
   "Raised by the value below": "Sollevato del valore sotto",
   "How high it stands over this project's ±0.00: the Move button changes it": "A che altezza sta rispetto al ±0.00 di questo progetto: il pulsante Sposta la cambia",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "La vista 3D, il profilo sul suo piano sopra il muro: lo stesso schizzo, gli stessi strumenti, i suoi punti presi lì",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Torna al profilo del muro: Termina schizzo o Annulla lì chiude la modalità schizzo",
+  "Back to the profile": "Torna al profilo",
+  "Halftone and sketch": "Mezzatinta e schizzo",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Quanto chiaro si disegna ciò che le viste mostrano in mezzatinta (collegamenti, categorie e filtri in mezzatinta, altri piani, il modello attorno a uno schizzo): a schermo, nelle tavole e nel PDF, e quanto trasparente in 3D. 50 è il grigio di Lapin.",
+  "Sketch lines": "Linee di schizzo",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Il colore con cui lo schizzo del profilo di un muro disegna le sue linee, sopra il modello in mezzatinta",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etichetta materiale",
   "Material colours": "Colori dei materiali",

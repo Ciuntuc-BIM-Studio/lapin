@@ -12,6 +12,14 @@ export const LO: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "ຮັກສາລະດັບຄວາມສູງຂອງມັນ (ລະດັບຂອງຈຸດຖານ)",
   "Raised by the value below": "ຍົກຂຶ້ນຕາມຄ່າລຸ່ມນີ້",
   "How high it stands over this project's ±0.00: the Move button changes it": "ມັນຢູ່ສູງເທົ່າໃດຈາກ ±0.00 ຂອງໂຄງການນີ້: ປຸ່ມ ຍ້າຍ ປ່ຽນມັນ",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "ມຸມມອງ 3D, ໂປຣໄຟລ໌ຢູ່ເທິງລະນາບຂອງມັນເໜືອກຳແພງ: ແບບຮ່າງດຽວກັນ, ເຄື່ອງມືດຽວກັນ, ຈັບຈຸດຂອງມັນຢູ່ທີ່ນັ້ນ",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "ກັບໄປຫາໂປຣໄຟລ໌ຂອງກຳແພງ: ສຳເລັດແບບຮ່າງ ຫຼື ຍົກເລີກຢູ່ທີ່ນັ້ນ ຈະອອກຈາກໂໝດແບບຮ່າງ",
+  "Back to the profile": "ກັບໄປຫາໂປຣໄຟລ໌",
+  "Halftone and sketch": "ເຄິ່ງສີ ແລະ ແບບຮ່າງ",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "ສິ່ງທີ່ມຸມມອງແຕ້ມເປັນເຄິ່ງສີ ແຈ້ງປານໃດ (ລິ້ງ, ໝວດ ແລະ ຕົວກອງເຄິ່ງສີ, ຊັ້ນອື່ນ, ແບບຈຳລອງອ້ອມແບບຮ່າງ): ເທິງໜ້າຈໍ, ເທິງແຜ່ນງານ ແລະ ໃນ PDF, ແລະ ໂປ່ງໃສປານໃດໃນ 3D. 50 ແມ່ນສີເທົາຂອງ Lapin.",
+  "Sketch lines": "ເສັ້ນແບບຮ່າງ",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "ສີທີ່ແບບຮ່າງໂປຣໄຟລ໌ກຳແພງແຕ້ມເສັ້ນຂອງມັນ, ເທິງແບບຈຳລອງເຄິ່ງສີ",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "ປ້າຍວັດສະດຸ",
   "Material colours": "ສີຂອງວັດສະດຸ",

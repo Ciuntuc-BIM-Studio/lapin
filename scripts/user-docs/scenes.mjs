@@ -1960,6 +1960,9 @@ export const scenes = [
       await bar.waitFor({ timeout: 10000 });
       const board = (await t.nodes()).find((n) => n.props.wallProfileOf?.id === walls[3]);
       t.expect(board?.props.kind === 'plane', 'the profile opens on a plane of its own along the wall');
+      // The sketch mode (forum topic 392): the rest halftone round the wall, the top in the sketch colour, Show in 3D on the bar.
+      t.expect(board?.props.context === 'faded' && board?.props.sketch === true, 'the rest of the model is halftone on the sketch, its top in the sketch colour');
+      t.expect((await bar.locator('[data-action=board-3d]').count()) === 1, 'Show in 3D is on the sketch\'s bar');
       t.expect((await bar.locator('[data-sketch-tool=ARC]').count()) === 1 && (await bar.locator('[data-sketch-constraint=dimension]').count()) === 1, 'the bar has Draft\'s tools and the constraint tools');
       const panel = t.page.locator('[data-testid=wall-profile-panel]');
       await panel.locator('[data-field=profile-peak]').fill('5200');

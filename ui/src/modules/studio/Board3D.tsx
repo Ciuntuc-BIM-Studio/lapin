@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { Overlay3DProps, Vec2 } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
+import { isSketchLine, sketchColorOf } from '../../app/halftone';
 import { poseKey, useCamera } from '../../viewport/camera';
 import { useAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { fromJson, polylines } from '../../viewport/cad/shapes';
@@ -28,8 +29,17 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   const board = plane ? boardOf(plane.planeId, nodes) : null;
   const frame = useMemo(() => (plane ? frameOfView(plane.planeId, nodes) : null), [plane, nodes]);
   // The sketch's own lines, drawn over the model: a body standing before its plane would hide them.
-  const lines = useMemo(() => (board ? [...nodes.values()].filter((n) => n.props.viewId === board.viewId && n.props.shape)
-    .flatMap((n) => { const s = fromJson(n.props.shape as Parameters<typeof fromJson>[0]); return s ? polylines(s) : []; }) : []), [board?.viewId, nodes]);
+  // A sketch board's own lines (a wall's profile) in the project's sketch colour (forum topic 392).
+  const lines = useMemo(() => {
+    if (!board) return [];
+    const sketch = nodes.get(board.viewId)?.props.sketch === true ? sketchColorOf(nodes) : null;
+    return [...nodes.values()].filter((n) => n.props.viewId === board.viewId && n.props.shape)
+      .flatMap((n) => {
+        const s = fromJson(n.props.shape as Parameters<typeof fromJson>[0]);
+        const color = sketch && isSketchLine(n) ? sketch : undefined;
+        return s ? polylines(s).map((pts) => ({ pts, color })) : [];
+      });
+  }, [board?.viewId, nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   const cam = camera.current, rect = canvas.current?.getBoundingClientRect();
   if (view !== '3d' || !board || !frame || !cam || !rect || dragging) return null;
   void poseKey();
@@ -51,7 +61,7 @@ export function Board3D({ camera, canvas }: Overlay3DProps) {
   return (
     <>
       <svg className="grip-overlay face-sketch board-3d" data-board3d="lines" style={{ pointerEvents: 'none' }}>
-        {lines.map((l, i) => <polyline key={i} className="board-line" points={l.map((p) => { const q = toScreen(p); return `${q.x},${q.y}`; }).join(' ')} />)}
+        {lines.map((l, i) => <polyline key={i} className="board-line" style={l.color ? { stroke: l.color, strokeWidth: 2 } : undefined} points={l.pts.map((p) => { const q = toScreen(p); return `${q.x},${q.y}`; }).join(' ')} />)}
       </svg>
       {board.constraints && (
         <svg className="grip-overlay face-sketch board-3d" data-board3d={board.kind} style={{ pointerEvents: 'none' }}>

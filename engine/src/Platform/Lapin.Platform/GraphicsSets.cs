@@ -508,7 +508,7 @@ public static class GraphicsSets
             JsonObject? look = null;
             // A halftone, a transparency (opacity), a filter's colour (decision 394).
             if (vg.OpacityOf(e) is { } op) look = new JsonObject { ["opacity"] = Math.Round(op, 3) };
-            if (vg.ColorOf(e) is { } color && color != Links.Halftone) (look ??= new JsonObject())["color"] = color;
+            if (vg.ColorOf(e) is { } color && color != vg.HalftoneColor) (look ??= new JsonObject())["color"] = color;
             // A 3D view under LOD 300 (decisions 401, 404, 405) leaves out the details of doors and windows (sills, boards, hardware), their glazing bars and handles (and at LOD 100 their sashes) and the openings' linings.
             var details = lessDetail && e.Class is IfcClass.Door or IfcClass.Window or IfcClass.Wall;
             if ((vg.HiddenSubs(e) != null || details || vg.HasSubGraphics) && q.Geometry(e.Id) is { } geo)

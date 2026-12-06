@@ -1010,7 +1010,7 @@
     {"name":"view.moveHead","module":"core","label":"Move section head","args":[{"name":"id","type":"str"},{"name":"end","type":"str"},{"name":"offset","type":"list"}]},
     {"name":"view.moveMarker","module":"core","label":"Move elevation marker","args":[{"name":"id","type":"str"}]},
     {"name":"view.movePlane","module":"core","label":"Move plane","args":[{"name":"id","type":"str"},{"name":"by"},{"name":"along","type":"float"},{"name":"about","type":"list"},{"name":"turn","type":"float"}]},
-    {"name":"view.objectStyle","module":"core","label":"Object styles","args":[{"name":"category","type":"str"},{"name":"role","type":"str"},{"name":"spec","type":"dict"},{"name":"levelMark","type":"dict"},{"name":"kind","type":"str"},{"name":"hiddenLines","type":"str"}]},
+    {"name":"view.objectStyle","module":"core","label":"Object styles","args":[{"name":"category","type":"str"},{"name":"role","type":"str"},{"name":"spec","type":"dict"},{"name":"levelMark","type":"dict"},{"name":"kind","type":"str"},{"name":"hiddenLines","type":"str"},{"name":"halftone","type":"float"},{"name":"sketchColor","type":"str"}]},
     {"name":"view.penTable","module":"core","label":"Pen table","args":[{"name":"reset","type":"bool"},{"name":"pen","type":"float"},{"name":"scale","type":"float"},{"name":"width","type":"float"}]},
     {"name":"view.removeGraphicsSet","module":"core","label":"Remove graphics set","args":[{"name":"setId","type":"str"}]},
     {"name":"view.resetGraphicsToStyle","module":"core","label":"Reset graphics to style","args":[{"name":"id","type":"str"}]},

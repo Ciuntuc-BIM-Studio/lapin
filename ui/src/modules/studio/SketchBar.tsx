@@ -70,11 +70,12 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
       <span className="sketch-bar-end">
         {in3d && onLook && <button type="button" className="btn small" data-action="look-at-plane" title="Look at plane: the view square to it" onClick={onLook}><Scan size={12} />Look at plane</button>}
         {in3d && isPlane && <button type="button" className="btn small" data-action="board-flat" title="Open the sketch's plane as a 2D view: the same sketch, the same tools" onClick={() => useUi.setState({ view: 'drawing', drawingViewId: board.viewId })}>Open in 2D</button>}
-        {!in3d && isPlane && (board.kind === 'part' || board.kind === 'face') && (
-          <button type="button" className="btn small" data-action="board-3d" title="Back to the 3D view, the sketch on its plane" onClick={() => {
+        {!in3d && isPlane && (board.kind === 'part' || board.kind === 'face' || board.kind === 'wall-profile') && (
+          <button type="button" className="btn small" data-action="board-3d"
+            title={board.kind === 'wall-profile' ? 'The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there' : 'Back to the 3D view, the sketch on its plane'} onClick={() => {
             if (useWorkPlane.getState().plane?.planeId !== board.viewId) setWorkPlane({ planeId: board.viewId, name: useSession.getState().nodes.get(board.viewId)?.name ?? '' });
             useUi.setState({ view: '3d' });
-          }}><Box size={12} />Back to 3D</button>
+          }}><Box size={12} />{board.kind === 'wall-profile' ? 'Show in 3D' : 'Back to 3D'}</button>
         )}
         <button type="button" className="btn primary small" data-action={`finish-${board.kind}`} title="Finish sketch: what is drawn is kept (one undo step)" onClick={() => { if (useCad.getState().command) cancelCommand(true); void board.finish(); }}><Check size={12} />Finish sketch</button>
         <button type="button" className="btn small" data-action={`cancel-${board.kind}`} title="Cancel: what this sketch drew is dropped" onClick={() => { if (useCad.getState().command) cancelCommand(true); void board.cancel(); }}><X size={12} />Cancel</button>

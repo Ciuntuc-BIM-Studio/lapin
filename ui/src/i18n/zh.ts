@@ -12,6 +12,14 @@ export const ZH: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "保持其绝对标高（基点的标高）",
   "Raised by the value below": "按下面的数值抬高",
   "How high it stands over this project's ±0.00: the Move button changes it": "它相对于本项目 ±0.00 的高度：用“移动”按钮修改",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D 视图，轮廓位于墙上方的平面上：同一草图、同一工具，可在那里拖动其点",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "返回墙的轮廓：在那里完成草图或取消即结束草图模式",
+  "Back to the profile": "返回轮廓",
+  "Halftone and sketch": "半色调与草图",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "视图中以半色调绘制的内容有多浅（半色调链接、类别和过滤器、其他楼层、草图周围的模型）：屏幕上、图纸上和 PDF 中，以及在 3D 中的透明程度。50 为 Lapin 的灰色。",
+  "Sketch lines": "草图线",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "墙轮廓草图绘制线条所用的颜色，显示在半色调模型之上",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "材料标记",
   "Material colours": "材料颜色",

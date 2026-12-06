@@ -12,6 +12,14 @@ export const FR: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Garder son altitude (les cotes des points de base)",
   "Raised by the value below": "Surélevé de la valeur ci-dessous",
   "How high it stands over this project's ±0.00: the Move button changes it": "Sa hauteur par rapport au ±0.00 de ce projet : le bouton Déplacer la change",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "La vue 3D, le profil sur son plan devant le mur : la même esquisse, les mêmes outils, ses points saisis là",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Retour au profil du mur : Terminer l'esquisse ou Annuler là-bas met fin au mode esquisse",
+  "Back to the profile": "Retour au profil",
+  "Halftone and sketch": "Demi-teinte et esquisse",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "La clarté de ce que les vues dessinent en demi-teinte (liens, catégories et filtres en demi-teinte, autres niveaux, le modèle autour d'une esquisse) : à l'écran, sur les feuilles et dans le PDF, et sa transparence en 3D. 50 est le gris de Lapin.",
+  "Sketch lines": "Lignes d'esquisse",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "La couleur des lignes de l'esquisse du profil d'un mur, sur le modèle en demi-teinte",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Étiquette de matériau",
   "Material colours": "Couleurs des matériaux",

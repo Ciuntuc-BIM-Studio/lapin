@@ -20,6 +20,14 @@ export const LT: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Išlaikyti jo absoliutųjį aukštį (bazinių taškų altitudės)",
   "Raised by the value below": "Pakeltas per toliau nurodytą reikšmę",
   "How high it stands over this project's ±0.00: the Move button changes it": "Kaip aukštai jis stovi virš šio projekto ±0.00: tai keičia mygtukas Perkelti",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D vaizdas, profilis savo plokštumoje virš sienos: tas pats eskizas, tie patys įrankiai, jo taškai griebiami ten",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Atgal į sienos profilį: Baigti eskizą arba Atšaukti ten užbaigia eskizo režimą",
+  "Back to the profile": "Atgal į profilį",
+  "Halftone and sketch": "Pustonis ir eskizas",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Kaip šviesiai piešiama tai, ką vaizdai rodo pustoniu (pustonio nuorodos, kategorijos ir filtrai, kiti aukštai, modelis aplink eskizą): ekrane, lapuose ir PDF, ir kiek permatoma 3D. 50 yra Lapin pilka.",
+  "Sketch lines": "Eskizo linijos",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Spalva, kuria sienos profilio eskizas piešia savo linijas, virš pustonio modelio",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast ir Balanced iš toli taip pat nepiešia mažų elementų (langų, durų, baldų) briaunų ir to, kas užima tik kelis pikselius; Precise piešia viską.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

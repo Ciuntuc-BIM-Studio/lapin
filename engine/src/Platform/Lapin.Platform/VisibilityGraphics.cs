@@ -66,6 +66,11 @@ public sealed class VisibilityGraphics
     /// hidden or, <see cref="SubjectFaded"/>, halftone; null: the whole model. The first rule of all (<see cref="Hides"/>).
     /// </summary>
     public IReadOnlySet<string>? Subject { get; private init; }
+
+    /// <summary>The grey this project's halftone draws in (<see cref="Halftones"/>; <see cref="Links.Halftone"/> by default).</summary>
+    public string HalftoneColor { get; private init; } = Links.Halftone;
+    /// <summary>How opaque a halftone element draws in 3D (<see cref="Halftones"/>; 0.35 by default).</summary>
+    public double HalftoneOpacity { get; private init; } = 0.35;
     /// <summary>Whether what is not the subject draws halftone (<c>context: faded</c>) rather than not at all.</summary>
     public bool SubjectFaded { get; private init; }
 
@@ -80,6 +85,8 @@ public sealed class VisibilityGraphics
     VisibilityGraphics(IModelView model, JsonObject? graphics, bool in3d, IReadOnlySet<string>? finishesHidden = null, string structure = "all", bool finishElements = true)
     {
         m = model;
+        HalftoneColor = Halftones.ColorOf(model);
+        HalftoneOpacity = Halftones.OpacityOf(model);
         Graphics = graphics;
         this.in3d = in3d;
         FinishesHidden = finishesHidden ?? new HashSet<string>();
@@ -339,17 +346,17 @@ public sealed class VisibilityGraphics
     /// <summary>The colour an element's lines (and its fills, paled) draw in: a filter's colour or halftone, else its category's halftone, else its link's; null: its own.</summary>
     public string? ColorOf(Entity e)
     {
-        if (SubjectFaded && OutsideSubject(e)) return Links.Halftone;
+        if (SubjectFaded && OutsideSubject(e)) return HalftoneColor;
         // The element's own override in this view (decision 718): halftone over everything the view gives it.
-        if (True(ElementRow(e.Id)?["halftone"])) return Links.Halftone;
+        if (True(ElementRow(e.Id)?["halftone"])) return HalftoneColor;
         foreach (var r in FilterRows(e))
         {
             if ((string?)r["color"] is { Length: 7 } c) return c;
-            if (True(r["halftone"])) return Links.Halftone;
+            if (True(r["halftone"])) return HalftoneColor;
         }
-        if (True(CategoryRow(e)?["halftone"])) return Links.Halftone;
-        if (OutsideDiscipline(e)) return Links.Halftone;
-        return Halftone(e) ? Links.Halftone : null;
+        if (True(CategoryRow(e)?["halftone"])) return HalftoneColor;
+        if (OutsideDiscipline(e)) return HalftoneColor;
+        return Halftone(e) ? HalftoneColor : null;
     }
 
     /// <summary>The line styles a filter gives an element ({role: {pen, pattern}} for cut and projection), as the per-element overrides read them; null: none.</summary>
@@ -368,17 +375,17 @@ public sealed class VisibilityGraphics
         return new JsonObject { [LineRole.Cut] = Spec(), [LineRole.Projection] = Spec() };
     }
 
-    /// <summary>How opaque an element draws in 3D: a filter's transparency (0–100), else its category's; a halftone 35 %; null: as it is.</summary>
+    /// <summary>How opaque an element draws in 3D: a filter's transparency (0–100), else its category's; a halftone the project's (35 % by default); null: as it is.</summary>
     public double? OpacityOf(Entity e)
     {
         var t = Json.Number(FromFilters(e, "transparency")) ?? Json.Number(CategoryRow(e)?["transparency"]);
         if (t is { } pct && pct > 0) return Math.Clamp(1 - pct / 100, 0.05, 1);
-        return ColorOf(e) == Links.Halftone ? 0.35 : null;
+        return ColorOf(e) == HalftoneColor ? HalftoneOpacity : null;
     }
 
     /// <summary>The colour an annotation category draws in this view (its own, or halftone grey); null: as it is.</summary>
     public string? AnnotationColor(string category) =>
-        Graphics?["annotations"]?[category] is JsonObject row ? (string?)row["color"] is { Length: 7 } c ? c : True(row["halftone"]) ? Links.Halftone : null : null;
+        Graphics?["annotations"]?[category] is JsonObject row ? (string?)row["color"] is { Length: 7 } c ? c : True(row["halftone"]) ? HalftoneColor : null : null;
 
     /// <summary>The level of development the view's graphics keep (decision 394's coarse, medium, fine read as LOD 100, 200, 400; decision 404's), or null; <see cref="ViewDetail.Of"/> says the view's.</summary>
     public int? DetailLevel => PlanDetail.LodOf(Graphics?["detailLevel"]);

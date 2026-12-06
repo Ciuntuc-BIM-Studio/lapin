@@ -27,6 +27,8 @@ interface Dto {
   customTable: boolean;
   hiddenLines: Record<string, string>;
   levelMark?: { style: string; size: number };
+  /** How light halftone draws (0–100, 50 Lapin's grey), its grey and 3D opacity, and a sketch board's colour (forum topic 392). */
+  halftone?: number; halftoneColor?: string; halftoneOpacity?: number; sketchColor?: string;
   categories: string[]; roles: string[]; patterns: string[];
 }
 
@@ -40,6 +42,8 @@ export function ObjectStylesDialog() {
   const error = useSession((s) => s.error);
   const [d, setD] = useState<Dto | null>(null);
   const [tab, setTab] = useState<'styles' | 'pens' | 'views'>('styles');
+  // The halftone slider's value while it is dragged: written once, when it is let go (one undo step).
+  const [halftone, setHalftone] = useState<number | null>(null);
   const close = () => useUi.setState({ dialog: null });
   useEffect(() => {
     let live = true;
@@ -128,6 +132,22 @@ export function ObjectStylesDialog() {
               </select>
               <NumberField style={{ width: 56 }} min={1} max={20} value={d.levelMark?.size ?? 5} onCommit={(v) => { if (v != null) void execute('view.objectStyle', { levelMark: { size: v } }); }} />
               <span className="muted small">mm on paper, in sections and elevations</span>
+            </div>
+            <p className="eyebrow">Halftone and sketch</p>
+            <div className="row small" title="How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.">
+              <span>Halftone</span>
+              <input type="range" min={0} max={100} step={5} data-field="halftone" value={halftone ?? d.halftone ?? 50}
+                onChange={(e) => setHalftone(Number(e.target.value))}
+                onPointerUp={() => { if (halftone != null && halftone !== d.halftone) void execute('view.objectStyle', { halftone }); setHalftone(null); }}
+                onKeyUp={() => { if (halftone != null && halftone !== d.halftone) void execute('view.objectStyle', { halftone }); setHalftone(null); }} />
+              <span data-no-i18n style={{ minWidth: 24 }}>{halftone ?? d.halftone ?? 50}</span>
+              <span aria-hidden style={{ display: 'inline-block', width: 28, height: 4, background: d.halftoneColor ?? '#9ca3af' }} />
+              {(d.halftone ?? 50) !== 50 && <button type="button" className="btn small" data-action="halftone-default" onClick={() => void execute('view.objectStyle', { halftone: null })}>Default</button>}
+            </div>
+            <div className="row small" title="The colour a wall profile's sketch draws its lines in, over the halftone model">
+              <span>Sketch lines</span>
+              <ColourField title="Sketch lines" value={d.sketchColor ?? '#e6007e'} onChange={(v) => void execute('view.objectStyle', { sketchColor: v })} />
+              {d.sketchColor && d.sketchColor !== '#e6007e' && <button type="button" className="btn small" data-action="sketch-color-default" onClick={() => void execute('view.objectStyle', { sketchColor: null })}>Default</button>}
             </div>
           </>)}
         </div>

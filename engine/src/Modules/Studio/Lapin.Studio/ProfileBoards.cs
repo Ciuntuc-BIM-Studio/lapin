@@ -205,6 +205,11 @@ public static class ProfileBoards
         attrs[WallKey] = new JsonObject { ["id"] = wall.Id, ["curtain"] = curtain, ["length"] = length, ["top"] = Pts(top) };
         // The wall is not drawn on its profile's board: the top drawn is what it will be.
         attrs[ViewHiding.Key] = new JsonArray(wall.Id);
+        // The sketch mode (forum topic 392, decision 1217): the rest of the model halftone round the wall, still seen and snapped to;
+        // the top drawn in the project's sketch colour (Halftones).
+        attrs[ElementViews.SubjectKey] = new JsonArray(wall.Id);
+        attrs[ElementViews.ContextKey] = "faded";
+        attrs[Halftones.SketchKey] = true;
         var view = new Entity(ctx.NewId(), Views.Class, $"{(curtain ? "Boundary" : "Profile")}: {wall.Name}", attrs);
         ctx.Add(view);
         var ids = new List<string> { Drafts.Add(ctx, view.Id, "0", new Polyline(top, false)).Id };

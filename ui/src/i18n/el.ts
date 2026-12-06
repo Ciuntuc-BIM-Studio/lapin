@@ -10,6 +10,14 @@ export const EL: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Διατήρηση του υψομέτρου του (τα υψόμετρα των σημείων βάσης)",
   "Raised by the value below": "Ανυψωμένο κατά την τιμή παρακάτω",
   "How high it stands over this project's ±0.00: the Move button changes it": "Πόσο ψηλά βρίσκεται πάνω από το ±0.00 αυτού του έργου: το κουμπί Μετακίνηση το αλλάζει",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "Η προβολή 3D, το προφίλ στο επίπεδό του πάνω στον τοίχο: το ίδιο σκαρίφημα, τα ίδια εργαλεία, τα σημεία του πιάνονται εκεί",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Πίσω στο προφίλ του τοίχου: Ολοκλήρωση σκαριφήματος ή Ακύρωση εκεί τερματίζει τη λειτουργία σκαριφήματος",
+  "Back to the profile": "Πίσω στο προφίλ",
+  "Halftone and sketch": "Ημιτόνιο και σκαρίφημα",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Πόσο ανοιχτά σχεδιάζεται ό,τι οι προβολές δείχνουν σε ημιτόνιο (συνδέσεις, κατηγορίες και φίλτρα σε ημιτόνιο, άλλοι όροφοι, το μοντέλο γύρω από ένα σκαρίφημα): στην οθόνη, στα φύλλα και στο PDF, και πόσο διαφανές στο 3D. Το 50 είναι το γκρι του Lapin.",
+  "Sketch lines": "Γραμμές σκαριφήματος",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Το χρώμα με το οποίο το σκαρίφημα του προφίλ ενός τοίχου σχεδιάζει τις γραμμές του, πάνω από το μοντέλο σε ημιτόνιο",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Ετικέτα υλικού",
   "Material colours": "Χρώματα υλικών",

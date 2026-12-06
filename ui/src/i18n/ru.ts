@@ -12,6 +12,14 @@ export const RU: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "Сохранить его абсолютную отметку (отметки базовых точек)",
   "Raised by the value below": "Поднят на значение ниже",
   "How high it stands over this project's ±0.00: the Move button changes it": "Насколько он выше ±0.00 этого проекта: меняется кнопкой Переместить",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "3D-вид, профиль на своей плоскости над стеной: тот же эскиз, те же инструменты, его точки захватываются там",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "Назад к профилю стены: Завершить эскиз или Отмена там завершает режим эскиза",
+  "Back to the profile": "Назад к профилю",
+  "Halftone and sketch": "Полутон и эскиз",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "Насколько светлым рисуется то, что виды показывают полутоном (полутоновые связи, категории и фильтры, другие этажи, модель вокруг эскиза): на экране, на листах и в PDF, и насколько прозрачным в 3D. 50 — серый Lapin.",
+  "Sketch lines": "Линии эскиза",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "Цвет, которым эскиз профиля стены рисует свои линии, поверх модели в полутоне",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast и Balanced также не рисуют издалека рёбра мелких элементов (окна, двери, мебель) и то, что занимает лишь несколько пикселей; Precise рисует всё.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

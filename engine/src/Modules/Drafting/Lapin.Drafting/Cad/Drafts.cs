@@ -117,7 +117,9 @@ public static class Drafts
         if (e.PredefinedType == SymbolInstances.Predefined) return SymbolInstances.Geometry3d(e, m, services);
         if (e.PredefinedType != Predefined) return null;
         var shape = ShapeOf(e);
-        var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? LayerOf(m, e.Str("layer")).Color;
+        var color = e.Str("color") ?? RoleColor(e.Str("role"))
+            ?? (IsSketchLine(e) && m.Get(e.Str("viewId") ?? "") is { } on && Halftones.IsSketch(on) ? Halftones.SketchColorOf(m) : null)
+            ?? LayerOf(m, e.Str("layer")).Color;
         if (e.Attrs["heights"] is JsonArray za)
         {
             // Arc sides (decision 998, stage 4): their chords, the heights between a side's ends by the length along its arc.
@@ -199,6 +201,9 @@ public static class Drafts
     public static readonly string[] Roles = ["draft", "profile", "hole", "path", "rail", "axis", "endProfile", "boundary", "riser"];
 
     /// <summary>The colour a shape of a stair's sketch is drawn in when it has none of its own (as Revit's: the sides green, the path blue).</summary>
+    /// <summary>Whether a draft is one of a sketch board's own lines: drawn (no role, or a profile's), not a construction line.</summary>
+    public static bool IsSketchLine(Entity e) => e.Str("role") is null or "profile" && e.Str("layer") != ConstructionLayer;
+
     public static string? RoleColor(string? role) => role switch { "boundary" => "#16a34a", "riser" => "#18181b", _ => null };
 
     public static string? CheckRole(JsonNode? role) => (string?)role switch
@@ -352,22 +357,24 @@ public static class Drafts
         var hidden = (c.View.Attrs["hiddenLayers"] as JsonArray)?.Select(x => (string?)x).ToHashSet() ?? [];
         var patterns = DraftingResources.Patterns(c.Model);
         var vg = VisibilityGraphics.Of(c.Model, c.View);
+        // A sketch board's own lines in the project's sketch colour (forum topic 392, decision 1218).
+        var sketch = Halftones.IsSketch(c.View) ? Halftones.SketchColorOf(c.Model) : null;
         foreach (var e in On(c.Model, c.View.Id))
         {
             var layer = layers.GetValueOrDefault(e.Str("layer") ?? "0") ?? layers["0"];
             if (!layer.Shows || hidden.Contains(layer.Name)) continue;
             // The path of a solid swept along it that hides it (forum topic 381, decision 1177): shown only while the solid is selected.
             if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
-            var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? layer.Color;
+            var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color;
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)
             {
                 var link = c.Model.Get(linkId);
                 if (link is not { Class: Links.Class } || !Links.Visible(link)) continue;
-                if (Links.IsHalftone(link)) color = Links.Halftone;
+                if (Links.IsHalftone(link)) color = vg.HalftoneColor;
             }
             // Halftone in this view: its link's row, or its DXF import's (Visibility / Graphics, decision 391).
-            if (vg.Halftone(e)) color = Links.Halftone;
+            if (vg.Halftone(e)) color = vg.HalftoneColor;
             var mk = new ViewMark(e.Id);
             if (e.Attrs["hatch"] is JsonObject h)
             {

@@ -6,14 +6,21 @@
  * (a gable, a slope, steps), its table of points in millimetres and Flat top. Finish sketch writes the top through the wall's own
  * command in one undo step (refused, saying why, the board kept open, when what is drawn is not one line from start to end);
  * Cancel drops it. A curved curtain wall keeps the dialog (the board stands on a straight wall), as does a product without Studio.
+ *
+ * The sketch mode (forum topic 392, decision 1217): while the board is open, the rest of the model is halftone on it (the engine's
+ * view subject, faded) and in 3D (an edit scope), and cannot be picked or box-selected there, only snapped to; the top draws in
+ * the project's sketch colour. Show in 3D puts the same board on its plane over the wall in the 3D view (Draft3D, its grips).
  */
 
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { hasModule } from '../../platform/brand';
 import { NumberField } from '../../shell/cells';
+import { enterScope, exitScope, useScope, type Scope } from '../../platform/scope';
+import { clearWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { frameBoard, registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
 import { profileShape } from './WallProfileDialog';
 
@@ -37,6 +44,7 @@ export async function openWallProfile(id: string): Promise<void> {
   rememberReturn(r.viewId, { view: u.view, planViewId: u.planViewId, drawingViewId: u.drawingViewId });
   useUi.setState({ view: 'drawing', drawingViewId: r.viewId, tool: null, selected: [], selection: null, dialog: null });
   const viewId = r.viewId;
+  enterScope(profileScope(viewId, id, n.name));
   frameBoard(() => {
     const of = useSession.getState().nodes.get(viewId)?.props.wallProfileOf as WallProfileOf | undefined;
     // Room over the top for a gable or a step drawn higher.
@@ -44,7 +52,38 @@ export async function openWallProfile(id: string): Promise<void> {
   }, { panel: true });
 }
 
+/** The scope a wall's profile board holds (forum topic 392): what it draws and the wall picked, the rest halftone in 3D, snapped to only. */
+export function profileScope(viewId: string, wallId: string, name: string): Scope {
+  return {
+    id: `wall-profile:${viewId}`, label: name, kind: 'Profile',
+    includes: (n) => n.id === wallId || n.id === viewId || n.props.viewId === viewId,
+    // The board's bar takes Enter and Esc (sketch/board.ts boardKey); Finish or Cancel leaves the scope.
+    holdsEsc: () => true,
+    head: () => <ProfileScopeHead viewId={viewId} name={name} />,
+  };
+}
+
+/** The scope's bar: none on the board (its own bar is there); elsewhere, the way back to it. */
+function ProfileScopeHead({ viewId, name }: { viewId: string; name: string }) {
+  const view = useUi((s) => s.view);
+  const drawingViewId = useUi((s) => s.drawingViewId);
+  const plane = useWorkPlane((s) => s.plane?.planeId);
+  const open = useSession((s) => s.nodes.has(viewId));
+  // The board gone (undone, dropped by another session): the scope with it.
+  useEffect(() => { if (!open && useScope.getState().scope?.id === `wall-profile:${viewId}`) void exitScope(false); }, [open, viewId]);
+  if (!open || (view === 'drawing' && drawingViewId === viewId) || (view === '3d' && plane === viewId)) return null;
+  return (
+    <div className="scope-bar" role="status" data-testid="wall-profile-scope">
+      <span className="scope-what"><span>Editing</span><span>Profile</span><span>·</span><span data-no-i18n>{name}</span></span>
+      <button type="button" data-action="back-to-profile" title="Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode"
+        onClick={() => useUi.setState({ view: 'drawing', drawingViewId: viewId })}><ArrowLeft size={12} />Back to the profile</button>
+    </div>
+  );
+}
+
 function leave(viewId: string, wallId: string | undefined) {
+  if (useScope.getState().scope?.id === `wall-profile:${viewId}`) void exitScope(false);
+  if (useWorkPlane.getState().plane?.planeId === viewId) clearWorkPlane();
   const back = takeReturn(viewId) ?? { view: 'plan', drawingViewId: null };
   useUi.setState({ ...back, ...(wallId && useSession.getState().nodes.has(wallId) ? { selected: [wallId], selection: wallId } : {}) });
 }

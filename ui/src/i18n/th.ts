@@ -10,6 +10,14 @@ export const TH: Record<string, string> = {
   "Keep its altitude (the base points' elevations)": "คงระดับความสูงสัมบูรณ์ไว้ (ระดับของจุดฐาน)",
   "Raised by the value below": "ยกขึ้นตามค่าด้านล่าง",
   "How high it stands over this project's ±0.00: the Move button changes it": "สูงเท่าใดจาก ±0.00 ของโครงการนี้: ปุ่ม ย้าย ใช้เปลี่ยน",
+  // Wall profile sketch mode, halftone and sketch colour (forum topic 392, decisions 1217-1218).
+  "The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there": "มุมมอง 3D โปรไฟล์อยู่บนระนาบของมันเหนือผนัง: ภาพร่างเดียวกัน เครื่องมือเดียวกัน จับจุดของมันได้ที่นั่น",
+  "Back to the wall's profile: Finish sketch or Cancel there ends the sketch mode": "กลับไปที่โปรไฟล์ของผนัง: เสร็จสิ้นภาพร่าง หรือ ยกเลิก ที่นั่นจะออกจากโหมดภาพร่าง",
+  "Back to the profile": "กลับไปที่โปรไฟล์",
+  "Halftone and sketch": "ฮาล์ฟโทนและภาพร่าง",
+  "How light what views draw halftone is (halftone links, categories and filters, other storeys, the model round a sketch): on screen, on sheets and in the PDF, and how see-through in 3D. 50 is Lapin's grey.": "สิ่งที่มุมมองวาดเป็นฮาล์ฟโทนจางเพียงใด (ลิงก์ หมวดหมู่ และตัวกรองแบบฮาล์ฟโทน ชั้นอื่น โมเดลรอบภาพร่าง): บนหน้าจอ บนแผ่นงาน และใน PDF และโปร่งใสเพียงใดใน 3D 50 คือสีเทาของ Lapin.",
+  "Sketch lines": "เส้นภาพร่าง",
+  "The colour a wall profile's sketch draws its lines in, over the halftone model": "สีที่ภาพร่างโปรไฟล์ผนังใช้วาดเส้น เหนือโมเดลฮาล์ฟโทน",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast และ Balanced จะละเส้นขอบของชิ้นส่วนขนาดเล็ก (หน้าต่าง ประตู เฟอร์นิเจอร์) และสิ่งที่มีขนาดเพียงไม่กี่พิกเซลเมื่ออยู่ไกล; Precise วาดทุกอย่าง.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

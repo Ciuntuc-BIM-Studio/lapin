@@ -178,7 +178,7 @@ public static class Underlays3d
             if (view == null || view.Str("kind") is "3d") continue;
             if (!planes.TryGetValue(vid, out var vp)) planes[vid] = vp = ViewPlanes.Of(m, services, view);
             if (vp == null) continue;
-            var color = Rgb(halftone ? Links.Halftone : e.Str("color") ?? layer.Color);
+            var color = Rgb(halftone ? Halftones.ColorOf(m) : e.Str("color") ?? layer.Color);
             List<List<Vec2>> runs, loops;
             if (e.PredefinedType == SymbolInstances.Predefined)
             {
