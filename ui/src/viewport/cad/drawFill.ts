@@ -12,6 +12,19 @@ export interface DrawFill {
   angle?: number;
   /** A solid fill's colour, or a hatch's background (#rrggbb); none: the line's colour, a transparent background. */
   background?: string | null;
+  /** A hatch's size: on paper (the same at every scale) or real (following the view's scale); none: as its pattern is (report #157, decision 1263). */
+  units?: 'paper' | 'model' | null;
+}
+
+/**
+ * The fill with its units set to `units` (null: the pattern's own), its scale turned by the view's (1:`viewScale`) so the hatch
+ * looks as it did at this scale: 1 on paper at 1:50 is 50 real (as `drafting.updateDraft` does, decision 711). `was` is the
+ * units the hatch was drawn in before (its own, else its pattern's).
+ */
+export function withFillUnits(fill: DrawFill, units: 'paper' | 'model' | null, was: 'paper' | 'model', now: 'paper' | 'model', viewScale: number): DrawFill {
+  const s0 = fill.scale ?? 1;
+  const scale = was === now ? s0 : Math.round((now === 'model' ? s0 * viewScale : s0 / viewScale) * 1e9) / 1e9;
+  return { ...fill, units, scale };
 }
 
 /** The commands whose shapes take the fill: those that draw shapes able to carry one. */
@@ -27,6 +40,7 @@ export function drawFillArgs(command: string | null | undefined, fill: DrawFill 
   if (pattern !== 'SOLID') {
     if (fill.scale != null && fill.scale > 0) o.scale = fill.scale;
     if (fill.angle != null && Number.isFinite(fill.angle)) o.angle = fill.angle;
+    if (fill.units) o.units = fill.units;
   }
   if (fill.background) o.background = fill.background;
   return o;

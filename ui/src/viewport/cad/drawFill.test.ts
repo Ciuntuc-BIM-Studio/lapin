@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawFillArgs, fillKind, withFillKind } from './drawFill';
+import { drawFillArgs, fillKind, withFillKind, withFillUnits } from './drawFill';
 
 describe('the fill chosen before drawing (in-app report #226, decision 1124)', () => {
   it('goes with the shapes of PLINE, RECTANGLE, CIRCLE, ELLIPSE and SPLINE, never with LINE or ARC', () => {
@@ -27,5 +27,20 @@ describe('the fill chosen before drawing (in-app report #226, decision 1124)', (
     expect(withFillKind({ pattern: 'ANSI31', scale: 2, angle: 0 }, 'hatch')?.pattern).toBe('ANSI31');
     expect(withFillKind({ pattern: 'SOLID', background: '#336699' }, 'solid')).toEqual({ pattern: 'SOLID', background: '#336699' });
     expect(fillKind(null)).toBe('none');
+  });
+});
+
+describe('the fill bar\'s units (report #157, decision 1263)', () => {
+  it('sends its units with the hatch, none for a solid fill', () => {
+    expect(drawFillArgs('PLINE', { pattern: 'LINES45', scale: 50, units: 'model' })).toEqual({ pattern: 'LINES45', scale: 50, units: 'model' });
+    expect(drawFillArgs('PLINE', { pattern: 'SOLID', units: 'model' })).toEqual({ pattern: 'SOLID' });
+  });
+
+  it('turns the scale by the view\'s so the hatch looks the same now: 1 on paper at 1:50 is 50 real, and back', () => {
+    const real = withFillUnits({ pattern: 'LINES45', scale: 1 }, 'model', 'paper', 'model', 50);
+    expect(real).toEqual({ pattern: 'LINES45', scale: 50, units: 'model' });
+    expect(withFillUnits(real, 'paper', 'model', 'paper', 50)).toEqual({ pattern: 'LINES45', scale: 1, units: 'paper' });
+    // The pattern's own units, which it already was in: the scale stays.
+    expect(withFillUnits({ pattern: 'LINES45', scale: 2, units: 'paper' }, null, 'paper', 'paper', 100)).toEqual({ pattern: 'LINES45', scale: 2, units: null });
   });
 });

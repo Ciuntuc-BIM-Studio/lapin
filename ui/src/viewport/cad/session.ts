@@ -159,6 +159,8 @@ interface CadState {
   chamfer: number;
   pattern: string;
   hatchScale: number;
+  /** HATCH's size: on paper or real; null: as its pattern is (report #157, decision 1263). */
+  hatchUnits: 'paper' | 'model' | null;
   /** OFFSET through a point picked rather than by the distance. */
   offsetThrough: boolean;
   /** An element's offset measured from its axis, or between its faces (a wall's copy standing the distance off its face). */
@@ -181,7 +183,7 @@ interface CadState {
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, plineArc: false, rectRotated: false, fill: null, pen: null,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, fill: null, pen: null,
 }));
 
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-50) }));
@@ -1149,20 +1151,60 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
   return first();
 }
 
-function hatch(): Step {
+/** HATCH's units as the prompt says them: the pattern's own, on paper (Drafting) or real size (report #157, decision 1263). */
+const UNITS_WORD = { '': "pattern's", paper: 'drafting', model: 'real size' } as const;
+
+/**
+ * HATCH: a click inside an area fills the closed outline around it, the hatch then following that outline and its islands as they
+ * are edited (GitHub issue 91, report #161, decision 1260); or Draw (D) takes its outline by points (forum, decision 1261): a closed
+ * polyline carrying the hatch, its sides hidden, reshaped by its grips. Units (U) turns the size between the pattern's own,
+ * Drafting (the same on paper at every scale) and Real size (following the view's scale).
+ */
+function hatch(byPoints = false): Step {
+  const args = () => {
+    const s = useCad.getState();
+    return { pattern: s.pattern, scale: s.hatchScale, layer: s.layer, ...(s.hatchUnits ? { units: s.hatchUnits } : {}) };
+  };
+  const units = () => {
+    const order = ['', 'paper', 'model'] as const;
+    const cur = useCad.getState().hatchUnits ?? '';
+    useCad.setState({ hatchUnits: order[(order.indexOf(cur) + 1) % order.length] || null });
+  };
+  const draw = (): Step => {
+    const pts: Vec2[] = [];
+    const finish = async () => {
+      const h = host();
+      if (h && pts.length >= 3) await execute('drafting.hatch', { viewId: h.viewId, pts: pts.map(xy), ...args() });
+      return step();
+    };
+    const next = (): Step => ({
+      prompt: 'Next point [Undo], Enter or C to close the hatch', want: 'point', base: pts[pts.length - 1],
+      hint: 'The hatch\'s outline, point by point · Enter or C closes it (three points or more) · U takes back the last point',
+      angles: true,
+      preview: (c) => [{ type: 'polyline', pts: [...pts, c], closed: true } as Shape],
+      point: (p) => { if (dist(p, pts[pts.length - 1]) >= 1e-12) pts.push(p); return next(); },
+      keywords: {
+        C: () => (pts.length >= 3 ? finish() : next()), CLOSE: () => (pts.length >= 3 ? finish() : next()),
+        U: () => { pts.pop(); return pts.length ? next() : draw(); }, UNDO: () => { pts.pop(); return pts.length ? next() : draw(); },
+      },
+      enter: () => (pts.length >= 3 ? finish() : step()),
+    });
+    return { prompt: 'First point of the hatch', want: 'point', point: (p) => { pts.push(p); return next(); }, enter: () => step() };
+  };
   const step = (): Step => ({
-    prompt: `Click inside an area [pattern ${useCad.getState().pattern}, scale ${fmt(useCad.getState().hatchScale)}: type a pattern name or a scale]`, want: 'point',
+    prompt: `Click inside an area [Draw/Units] [pattern ${useCad.getState().pattern}, scale ${fmt(useCad.getState().hatchScale)}, ${UNITS_WORD[useCad.getState().hatchUnits ?? '']} size: type a pattern name or a scale]`, want: 'point',
+    hint: 'A click inside fills the outline round it, and the hatch follows that outline when it is edited · D draws the hatch by its points · U: its size on paper or real',
     point: async (p) => {
       const h = host(); if (!h) return null;
-      const s = useCad.getState();
-      await execute('drafting.hatch', { viewId: h.viewId, at: xy(p), pattern: s.pattern, scale: s.hatchScale, layer: s.layer });
+      await execute('drafting.hatch', { viewId: h.viewId, at: xy(p), ...args() });
       return step();
     },
+    keywords: { D: () => draw(), DRAW: () => draw(), U: () => { units(); return step(); }, UNITS: () => { units(); return step(); } },
     scalar: (v) => { if (v > 0) useCad.setState({ hatchScale: v }); return step(); },
     text: (t) => { useCad.setState({ pattern: t.trim().toUpperCase() }); return step(); },
     enter: () => null,
   });
-  return step();
+  return byPoints ? draw() : step();
 }
 
 function text(): Step {
@@ -1221,7 +1263,8 @@ export const COMMANDS: CommandDef[] = [
   { names: ['SPLITELEMENT', 'SPLIT'], label: 'Split element', start: splitElement },
   { names: ['FILLET', 'F'], label: 'Fillet', start: () => corner('fillet') },
   { names: ['CHAMFER', 'CHA'], label: 'Chamfer', start: () => corner('chamfer') },
-  { names: ['HATCH', 'H', 'BHATCH'], label: 'Hatch', start: hatch },
+  { names: ['HATCH', 'H', 'BHATCH'], label: 'Hatch', start: () => hatch() },
+  { names: ['HATCHDRAW', 'HATCHPOINTS'], label: 'Hatch by points', start: () => hatch(true) },
   { names: ['TEXT', 'T', 'DT', 'MTEXT'], label: 'Text', start: text },
   { names: ['LAYER', 'LA'], label: 'Layer', start: layer },
 ];

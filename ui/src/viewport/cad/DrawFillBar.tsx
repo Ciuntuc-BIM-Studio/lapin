@@ -10,9 +10,11 @@ import { X } from 'lucide-react';
 import { query } from '../../engine/session';
 import { ColourField } from '../../shell/ColourField';
 import { NumberField } from '../../shell/cells';
-import { PatternOptions, type PatternInfo } from '../../modules/core/hatchUnits';
+import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../../modules/core/hatchUnits';
+import { viewScale } from '../../modules/drafting/dimStack';
+import { useSession } from '../../engine/session';
 import { useCad } from './session';
-import { fillKind, withFillKind, type DrawFill } from './drawFill';
+import { fillKind, withFillKind, withFillUnits, type DrawFill } from './drawFill';
 
 export function DrawFillBar() {
   const fill = useCad((s) => s.fill);
@@ -33,7 +35,18 @@ export function DrawFillBar() {
         <select className="cell" data-field="draw-fill-pattern" value={fill.pattern} onChange={(e) => patch({ pattern: e.target.value })}>
           <PatternOptions patterns={patterns} skip={(p) => p.name.toUpperCase() === 'SOLID'} current={fill.pattern} />
         </select>
-        <span title="Scale" data-field="draw-fill-scale"><NumberField value={fill.scale ?? 1} min={0.001} onCommit={(n) => { if (n != null && n > 0) patch({ scale: n }); }} /></span>
+        <select className="cell" data-field="draw-fill-units" value={fill.units ?? ''} title="Drafting: the same on paper at every scale. Real size: the real object's millimetres, so it follows the view's scale"
+          onChange={(e) => {
+            const own = (e.target.value || null) as HatchUnits | null;
+            const info = patterns.find((p) => p.name === fill.pattern);
+            const vs = viewScale(useSession.getState().nodes, useCad.getState().host?.viewId ?? null);
+            set(withFillUnits(fill, own, effectiveUnits(fill.units ?? undefined, info), effectiveUnits(own ?? undefined, info), vs));
+          }}>
+          <option value="">Pattern's own</option>
+          <option value="paper">{UNITS_LABEL.paper}</option>
+          <option value="model">{UNITS_LABEL.model}</option>
+        </select>
+        <span title={scaleLabel(effectiveUnits(fill.units ?? undefined, patterns.find((p) => p.name === fill.pattern)))} data-field="draw-fill-scale"><NumberField value={fill.scale ?? 1} min={0.001} onCommit={(n) => { if (n != null && n > 0) patch({ scale: n }); }} /></span>
         <span title="Angle" data-field="draw-fill-angle"><NumberField value={fill.angle ?? 0} suffix="°" onCommit={(n) => { if (n != null) patch({ angle: n }); }} /></span>
       </>}
       {kind !== 'none' && fill && (fill.background

@@ -27,10 +27,12 @@ export function closesShape(shape: Record<string, unknown> | null | undefined): 
 /**
  * A shape that can carry a fill (in-app report #226, decision 1124): one that closes, or an open polyline of three points or
  * more (or with an arc side), whose fill closes by a straight line from its end back to its start; the polyline stays open.
+ * An open spline of three points or more too (decision 1262), so Enter fills it as C does.
  */
 export function takesFill(shape: Record<string, unknown> | null | undefined): boolean {
   if (closesShape(shape)) return true;
   const s = shape ? fromJson(shape) : null;
+  if (s && s.type === 'spline') return !s.closed && s.pts.length >= 3; // closed by a straight line too (report #226 follow-up, decision 1262)
   return !!s && s.type === 'polyline' && !s.closed && (s.pts.length >= 3 || (s.pts.length >= 2 && hasArcs(s)));
 }
 

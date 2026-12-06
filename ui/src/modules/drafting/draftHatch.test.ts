@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { closesShape, hatchOf, hatchOriginGrip, infillArgs, originGripAt } from './draftHatch';
+import { closesShape, hatchOf, hatchOriginGrip, infillArgs, originGripAt, takesFill } from './draftHatch';
 
 const node = (props: Record<string, unknown>): NodeDto =>
   ({ id: 'd1', type: 'IfcAnnotation', name: 'X', storeyId: null, editable: true, props: { predefinedType: 'DRAFT', viewId: 'v1', ...props } }) as unknown as NodeDto;
@@ -47,5 +47,13 @@ describe('the hatch origin grip (report #221, decision 1053)', () => {
   it('has none on a solid fill or a shape without one', () => {
     expect(hatchOriginGrip(node({ shape: square, infill: { pattern: 'SOLID' } }))).toBeNull();
     expect(hatchOriginGrip(node({ shape: square }))).toBeNull();
+  });
+});
+
+describe('an open spline takes a fill (report #226 follow-up, decision 1262)', () => {
+  it('of three points or more, as Enter finishes it; two close no area', () => {
+    expect(takesFill({ type: 'spline', pts: [[0, 0], [2, 1], [4, 0]], closed: false })).toBe(true);
+    expect(takesFill({ type: 'spline', pts: [[0, 0], [2, 1]], closed: false })).toBe(false);
+    expect(takesFill({ type: 'spline', pts: [[0, 0], [2, 1], [4, 0]], closed: true })).toBe(true);
   });
 });

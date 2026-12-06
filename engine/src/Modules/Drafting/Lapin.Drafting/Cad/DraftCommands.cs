@@ -271,7 +271,10 @@ public static class DraftCommands
         // Each shape carried and its copy: an array carried whole carries its rule, copied whole makes one of its own (decision 1183).
         var (carried, copies) = (new HashSet<string>(), new Dictionary<string, string>());
         // A group or an array selected as one: its shapes.
-        foreach (var id in Groups.Expand(ctx.Model, Ids(a)).Elements)
+        var expanded = Groups.Expand(ctx.Model, Ids(a)).Elements.ToList();
+        // Each hatch's loops as drawn before anything moves: a bound one's follow its outlines, which may move first (decision 1260).
+        var hatchLoops = expanded.Select(ctx.Model.Get).OfType<Entity>().Where(x => x.Attrs["hatch"] is JsonObject).ToDictionary(x => x.Id, x => Drafts.HatchLoops(ctx.Model, x));
+        foreach (var id in expanded)
         {
             // A grid axis (grid#tag): its two ends; a copy is the grid's next axis.
             if (ctx.Model.Get(id) == null && new AxisPlacement().Transform(ctx, id, new Placement2D(point, turn, false), copy) is { } axis)
@@ -290,7 +293,7 @@ public static class DraftCommands
                 if (Drafts.ShapeOf(e) is { } s) attrs["shape"] = shape(s).ToJson();
                 if (e.Attrs["hatch"] is JsonObject h)
                 {
-                    var loops = Drafts.HatchLoops(e).Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)new JsonArray(point(q).X, point(q).Y)).ToArray())).ToArray();
+                    var loops = hatchLoops[e.Id].Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)new JsonArray(point(q).X, point(q).Y)).ToArray())).ToArray();
                     var nh = (JsonObject)h.DeepClone();
                     nh["loops"] = new JsonArray(loops);
                     attrs["hatch"] = Carry(nh);
@@ -358,6 +361,20 @@ public static class DraftCommands
             }
             else ctx.Replace(e.With(attrs: attrs));
             carried.Add(e.Id);
+        }
+        // A hatch bound to its outlines (decision 1260) goes on following them when they went with it (a copy follows their copies);
+        // carried without them, it lets go and stays where it was put.
+        foreach (var orig in carried)
+        {
+            var nowId = copy ? copies.GetValueOrDefault(orig) : orig;
+            if (nowId == null || ctx.Model.Get(nowId) is not { } he || he.Attrs["hatch"] is not JsonObject hh || hh[Drafts.BoundKey] is not JsonArray) continue;
+            var withIt = Drafts.BoundIds(hh).All(carried.Contains);
+            if (withIt && !copy) continue;
+            var hatAttrs = he.CloneAttrs();
+            var nh = (JsonObject)hatAttrs["hatch"]!;
+            if (withIt) nh[Drafts.BoundKey] = new JsonArray([.. ((JsonArray)nh[Drafts.BoundKey]!).Select(x => (JsonNode?)(x is JsonValue v && v.TryGetValue<string>(out var bid) && copies.GetValueOrDefault(bid) is { } cid ? JsonValue.Create(cid) : null))]);
+            else nh.Remove(Drafts.BoundKey);
+            ctx.Replace(he.With(attrs: hatAttrs));
         }
         if (op != "scale")
         {
@@ -695,22 +712,43 @@ public static class DraftCommands
             return new JsonObject { ["ids"] = made, ["exploded"] = exploded, ["pieces"] = made.Count, ["kept"] = kept };
         });
 
-        // A hatch filling the region around a point: the smallest closed outline there, its islands left out.
+        // A hatch filling the region around a point: the smallest closed outline there, its islands left out. Each loop follows the
+        // drafted shape it was taken from (GitHub issue 91, report #161, decision 1260: `hatch.bound`), so editing the outline reshapes
+        // the hatch. Or a hatch drawn by its points (forum chat, decision 1261): {pts} makes a closed polyline carrying the hatch as its
+        // own fill, its sides hidden unless {outline: true}, so its grips reshape it as any polyline's.
         r.Command("hatch", "Hatch", (ctx, a) =>
         {
             var view = View(ctx, (string?)a["viewId"]);
-            var at = P(a["at"], "point");
-            var region = HatchRegion.At(at, Drafts.Loops(ctx, view)) ?? throw new CommandException("There is no closed outline around that point.");
             var pattern = ((string?)a["pattern"])?.Trim().ToUpperInvariant() is { Length: > 0 } pn ? pn : "LINES45";
             if (HatchLibrary.Find(pattern, DraftingResources.Patterns(ctx.Model)) == null) throw new CommandException($"There is no hatch pattern „{pattern}”.");
             var layer = (string?)a["layer"] ?? "0";
-            var hatch = new JsonObject
-            {
-                ["pattern"] = pattern, ["scale"] = Json.Number(a["scale"]) ?? 1, ["angle"] = Json.Number(a["angle"]) ?? 0,
-                ["loops"] = new JsonArray(region.Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)new JsonArray(q.X, q.Y)).ToArray())).ToArray()),
-            };
+            var units = a["units"] is null ? null : HatchScale.Name(HatchScale.Parse((string?)a["units"]) ?? throw new CommandException("A hatch's units are paper or model."));
+            var fields = new JsonObject { ["pattern"] = pattern, ["scale"] = Json.Number(a["scale"]) ?? 1, ["angle"] = Json.Number(a["angle"]) ?? 0 };
             // Its size, on paper or real (report #157); none given: as its pattern is.
-            if (a["units"] is not null) hatch["units"] = HatchScale.Name(HatchScale.Parse((string?)a["units"]) ?? throw new CommandException("A hatch's units are paper or model."));
+            if (units != null) fields["units"] = units;
+            if (a["pts"] is JsonArray pa)
+            {
+                if (Drafts.LayerOf(ctx.Model, layer).Held) throw new CommandException($"The layer „{layer}” is locked.");
+                var pts = Args.StoredPoints(pa);
+                var outline = new Polyline(pts, true);
+                if (pts.Count < 3 || HatchRegion.LoopArea(pts) < 1e-12) throw new CommandException("A hatch drawn by points needs three points or more around an area.");
+                var shown = a["outline"] is JsonValue ov && ov.TryGetValue<bool>(out var ob) && ob;
+                var drawn = Drafts.Add(ctx, view.Id, layer, outline, null);
+                var at = drawn.CloneAttrs();
+                at[Drafts.InfillKey] = fields;
+                if (!shown) at[DraftEdges.Key] = new JsonArray([.. Enumerable.Range(0, outline.SideCount).Select(i => (JsonNode)i)]);
+                if ((string?)a["color"] is { } pc) at["color"] = pc;
+                ctx.Replace(drawn.With(name: Drafts.UniqueName(ctx.Model, view.Id, $"Hatch {pattern}"), attrs: at));
+                return new JsonObject { ["id"] = drawn.Id, ["loops"] = 1 };
+            }
+            var p = P(a["at"], "point");
+            var sourced = Drafts.SourcedLoops(ctx, view);
+            var region = HatchRegion.At(p, sourced.Select(l => l.Loop)) ?? throw new CommandException("There is no closed outline around that point.");
+            var hatch = fields;
+            hatch["loops"] = new JsonArray(region.Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)new JsonArray(q.X, q.Y)).ToArray())).ToArray());
+            // Each loop's shape (the same list the region was found in), so the hatch follows it.
+            var bound = region.Select(l => sourced.FirstOrDefault(s => ReferenceEquals(s.Loop, l)).Id).ToList();
+            if (bound.Any(id => id != null)) hatch[Drafts.BoundKey] = new JsonArray([.. bound.Select(id => (JsonNode?)(id == null ? null : JsonValue.Create(id)))]);
             var attrs = new JsonObject { ["viewId"] = view.Id, ["layer"] = layer, ["hatch"] = hatch };
             if ((string?)a["color"] is { } c) attrs["color"] = c;
             var e = new Entity(ctx.NewId(), IfcClass.Annotation, $"Hatch {pattern}", attrs, Drafts.Predefined);

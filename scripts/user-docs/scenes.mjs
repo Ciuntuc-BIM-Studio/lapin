@@ -2236,6 +2236,66 @@ export const scenes = [
     },
   },
   {
+    // A hatch that follows its outline, a hatch drawn by its points and an open spline filled on Enter (GitHub issue 91, in-app
+    // reports #161 and #226, the forum's chat; decisions 1260–1262): HATCH clicked inside a rectangle with a circle in it, the
+    // rectangle then made wider (the hatch fills it as it is now); HATCHDRAW's points; SPLINE with a solid fill, finished open.
+    id: 'draft-hatch-follows',
+    touches: ['drafting', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const view = `plan:${storey}`;
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[-0.5, -3.5], [10, -3.5], [10, 3.5], [-0.5, 3.5]] });
+      await t.ui({ view: 'plan', planViewId: null });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(500);
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      const drafts = async () => (await t.nodes()).filter((n) => n.props.predefinedType === 'DRAFT');
+      const rect = (await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[0, 0], [3.5, 0], [3.5, 3], [0, 3]], closed: true } })).ids[0];
+      await t.cmd('drafting.draw', { viewId: view, shape: { type: 'circle', c: [1.75, 1.5], r: 0.6 } });
+
+      // HATCH: a click inside the rectangle, outside the circle.
+      await cad('startCommand', 'HATCH');
+      await t.wait(300);
+      const [hx, hy] = await t.planPoint(0.4, 0.4);
+      await t.page.mouse.move(hx, hy, { steps: 3 });
+      await t.page.mouse.click(hx, hy);
+      await t.until(async () => (await drafts()).some((n) => n.props.hatch?.bound?.length === 2), 'the hatch keeps its outline and its island');
+      await t.keys('Escape');
+      const hatch = (await drafts()).find((n) => n.props.hatch).id;
+      // The rectangle made wider: the hatch fills it as it is now.
+      await t.cmd('drafting.updateDraft', { ids: [rect], shape: { type: 'polyline', pts: [[0, 0], [5, 0], [5, 3], [0, 3]], closed: true } });
+      const widest = async () => t.page.evaluate(async ([v, id]) => {
+        const d = await (await import('/src/engine/session.ts')).query('view.drawing', { id: v });
+        const m = (d?.marks ?? []).find((x) => x.id === id && x.hit);
+        return m ? Math.max(...m.hit.loops[0].filter((_, i) => i % 2 === 0)) : null;
+      }, [view, hatch]);
+      await t.until(async () => Math.abs((await widest()) - 5) < 1e-6, 'the hatch follows the rectangle made wider');
+
+      // HATCHDRAW: a hatch by its points, Enter closes it.
+      await cad('startCommand', 'HATCHDRAW');
+      for (const p of ['6000,500', '9500,500', '9000,3000', '6500,2500']) await cad('submit', p);
+      await cad('submit', '');
+      await t.until(async () => (await drafts()).some((n) => n.props.infill && n.props.shape?.closed && (n.props.hiddenEdges ?? []).length === 4), 'a hatch drawn by its points, its sides hidden');
+      await t.keys('Escape');
+
+      // SPLINE with a solid fill, finished open with Enter: filled back to its start.
+      await cad('startCommand', 'SPLINE');
+      await t.until(async () => (await t.page.locator('[data-field=draw-fill]').count()) > 0, 'SPLINE shows Fill');
+      await t.page.locator('[data-field=draw-fill]').selectOption('solid');
+      for (const p of ['500,-500', '2500,-3000', '5500,-3200', '8500,-800']) await cad('submit', p);
+      await cad('submit', '');
+      await t.until(async () => (await drafts()).some((n) => n.props.shape?.type === 'spline' && !n.props.shape.closed && n.props.infill?.pattern === 'SOLID'), 'the open spline is filled on Enter');
+      await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ fill: null }));
+      await t.keys('Escape');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(800);
+      await t.shot('draft-hatch-follows', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A double door (decision 466): the Double door preset, its middle mullion picked in the elevation (none), the meeting section.
     id: 'joinery-double-door',
     async run(t) {

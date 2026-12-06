@@ -55,7 +55,12 @@ public sealed class AnnotationPlacement : IElementPlacement
             case Drafts.Predefined:
                 if (Drafts.ShapeOf(e) is { } s) attrs["shape"] = Map(s, t).ToJson();
                 if (attrs["hatch"] is JsonObject h)
-                    h["loops"] = new JsonArray(Drafts.HatchLoops(e).Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)J(t.Point(q))).ToArray())).ToArray());
+                {
+                    // A bound hatch (decision 1260) carried without its outlines lets go of them, where they draw it now.
+                    var free = !Drafts.BoundIds(h).All(moving.Contains);
+                    if (free) h.Remove(Drafts.BoundKey);
+                    h["loops"] = new JsonArray((free ? Drafts.HatchLoops(m, e) : Drafts.HatchLoops(e)).Select(l => (JsonNode)new JsonArray(l.Select(q => (JsonNode)J(t.Point(q))).ToArray())).ToArray());
+                }
                 break;
             case "TAG" or "LEGEND":
                 attrs["at"] = J(t.Point(P(attrs["at"])));

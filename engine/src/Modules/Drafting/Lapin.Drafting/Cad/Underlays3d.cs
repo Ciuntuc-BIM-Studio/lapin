@@ -189,7 +189,7 @@ public static class Underlays3d
             else
             {
                 runs = Drafts.ShapeOf(e) is { } shape ? Drafts.Flatten(shape) : [];
-                loops = e.Attrs["hatch"] is JsonObject hatch && hatch["loops"] is JsonArray la ? la.Select(Loop).Where(l => l.Count >= 3).ToList() : [];
+                loops = e.Attrs["hatch"] is JsonObject ? [.. Drafts.HatchLoops(m, e).Select(l => l.ToList()).Where(l => l.Count >= 3)] : [];
             }
             var xs = runs.SelectMany(r => r).Concat(loops.SelectMany(l => l)).Select(p => p.X).ToList();
             if (xs.Count == 0) continue;

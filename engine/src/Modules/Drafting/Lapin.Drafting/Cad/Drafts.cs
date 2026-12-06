@@ -257,21 +257,55 @@ public static class Drafts
     }
 
     /// <summary>The loops a hatch can fill on a view: closed shapes and the drawing's cut areas.</summary>
-    public static List<IReadOnlyList<Vec2>> Loops(ICommandContext ctx, Entity view)
+    public static List<IReadOnlyList<Vec2>> Loops(ICommandContext ctx, Entity view) => [.. SourcedLoops(ctx, view).Select(l => l.Loop)];
+
+    /// <summary>The loops a hatch can fill on a view, each with the drafted shape it is the outline of (null: a cut area of the drawing).</summary>
+    public static List<(IReadOnlyList<Vec2> Loop, string? Id)> SourcedLoops(ICommandContext ctx, Entity view)
     {
-        var loops = new List<IReadOnlyList<Vec2>>();
-        foreach (var s in On(ctx.Model, view.Id).Where(e => e.Attrs["hatch"] == null).Select(ShapeOf))
-            switch (s)
-            {
-                // Arc sides in chords by the one rule (forum topic 344).
-                case Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs: loops.Add(p.Flat().Pts); break;
-                case Circle c: loops.Add(Geo.Polylines(c)[0].SkipLast(1).ToList()); break;
-                case Ellipse { Whole: true } el: loops.Add(el.Points().SkipLast(1).ToList()); break;
-                case Spline { Closed: true } sp: loops.Add(sp.Points().SkipLast(1).ToList()); break;
-            }
-        if (Views.Generate(ctx.Query, view).Drawing is { } d) loops.AddRange(d.Cuts.SelectMany(c => c.Loops).Select(l => (IReadOnlyList<Vec2>)l));
+        var loops = new List<(IReadOnlyList<Vec2>, string?)>();
+        foreach (var e in On(ctx.Model, view.Id).Where(e => e.Attrs["hatch"] == null))
+            if (LoopOf(ShapeOf(e)) is { } l) loops.Add((l, e.Id));
+        if (Views.Generate(ctx.Query, view).Drawing is { } d) loops.AddRange(d.Cuts.SelectMany(c => c.Loops).Select(l => ((IReadOnlyList<Vec2>)l, (string?)null)));
         return loops;
     }
+
+    /// <summary>A closed shape's outline as a loop a hatch fills (arc sides in chords by the one rule, forum topic 344); null for one that does not close.</summary>
+    public static IReadOnlyList<Vec2>? LoopOf(Shape? s) => s switch
+    {
+        Polyline { Closed: true } p when p.Pts.Count >= 3 || p.HasArcs => p.Flat().Pts,
+        Circle c => Geo.Polylines(c)[0].SkipLast(1).ToList(),
+        Ellipse { Whole: true } el => el.Points().SkipLast(1).ToList(),
+        Spline { Closed: true } sp => sp.Points().SkipLast(1).ToList(),
+        _ => null,
+    };
+
+    /// <summary>
+    /// A hatch's outlines that follow their shapes (GitHub issue 91, in-app report #161, decision 1260): <c>hatch.bound</c> names,
+    /// loop by loop, the drafted shape each loop was taken from (null: none, a cut area); the loop is that shape's outline as it is
+    /// now, derived on every ask, so a grip, a stretch or a move of the outline or of an island reshapes the hatch. A shape gone,
+    /// opened or moved to another view leaves its loop where it was last stored.
+    /// </summary>
+    public const string BoundKey = "bound";
+
+    /// <summary>A drafted hatch's loops as drawn: its stored loops, each following the shape it is bound to (decision 1260).</summary>
+    public static IReadOnlyList<IReadOnlyList<Vec2>> HatchLoops(IModelView m, Entity e)
+    {
+        var stored = HatchLoops(e);
+        if (e.Attrs["hatch"]?[BoundKey] is not JsonArray bound || bound.Count == 0) return stored;
+        var view = e.Str("viewId");
+        var loops = new List<IReadOnlyList<Vec2>>(stored.Count);
+        for (var i = 0; i < stored.Count; i++)
+        {
+            var id = i < bound.Count && bound[i] is JsonValue v && v.TryGetValue<string>(out var sid) ? sid : null;
+            loops.Add(id != null && m.Get(id) is { Class: IfcClass.Annotation, PredefinedType: Predefined } s && s.Str("viewId") == view && s.Attrs["hatch"] == null
+                && LoopOf(ShapeOf(s)) is { Count: >= 3 } now ? now : stored[i]);
+        }
+        return loops;
+    }
+
+    /// <summary>The ids a hatch is bound to (decision 1260); empty when it follows none.</summary>
+    public static IReadOnlyList<string> BoundIds(JsonObject hatch) =>
+        hatch[BoundKey] is JsonArray b ? [.. b.OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).OfType<string>()] : [];
 
     /// <summary>A drafted hatch's own size (report #157): "paper" or "model"; null, its pattern's.</summary>
     public static HatchUnits? UnitsOf(JsonObject hatch) => HatchScale.Parse((string?)hatch["units"]);
@@ -295,6 +329,8 @@ public static class Drafts
         Circle c => [Geo.Polylines(c)[0].SkipLast(1).ToList()],
         Ellipse { Whole: true } el => [el.Points().SkipLast(1).ToList()],
         Spline { Closed: true } sp => [sp.Points().SkipLast(1).ToList()],
+        // An open spline's fill closes by a straight line from its end back to its start, as an open polyline's (report #226 follow-up, decision 1262).
+        Spline { Closed: false } sp when sp.Pts.Count >= 3 => [sp.Points().ToList()],
         _ => null,
     };
 
@@ -306,6 +342,7 @@ public static class Drafts
     public static double? FillArea(Shape? s) => s switch
     {
         Polyline p when InfillLoops(p) != null => Geo.Area(FillOutline(p)),
+        Spline { Closed: false } sp when InfillLoops(sp) is [var run] => HatchRegion.LoopArea(run),
         { } x when InfillLoops(x) != null => Geo.Area(x),
         _ => null,
     };
@@ -378,7 +415,7 @@ public static class Drafts
             var mk = new ViewMark(e.Id);
             if (e.Attrs["hatch"] is JsonObject h)
             {
-                var loops = HatchLoops(e);
+                var loops = HatchLoops(c.Model, e);
                 if (loops.Count == 0) continue;
                 var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns);
                 var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;

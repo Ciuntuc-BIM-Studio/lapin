@@ -160,7 +160,7 @@ public static class SymbolInstances
                 {
                     var pattern = (string?)h["pattern"] ?? "LINES45";
                     var solid = HatchLibrary.Find(pattern, DraftingResources.Patterns(m)) is null or { Solid: true };
-                    foreach (var loop in Drafts.HatchLoops(e))
+                    foreach (var loop in Drafts.HatchLoops(m, e))
                     {
                         var o = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(loop.Select(p => (JsonNode)Pt(p)).ToArray()), ["closed"] = true, ["stroke"] = 0 };
                         if (solid) o["fill"] = color ?? "byInstance";
