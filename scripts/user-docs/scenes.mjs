@@ -3520,10 +3520,13 @@ export const scenes = [
       const level = await t.cmd('storey.create', { name: 'Roof plan', elevation: 9, height: 3 });
       const plan = await t.cmd('view.create', { kind: 'plan', storeyId: level.id, name: 'Roof plan' });
       await t.cmd('view.setRange', { id: plan.id, bottom: { level: 'below', offset: 0 } });
-      await t.ui({ view: 'plan', planViewId: plan.id, selection: null, selected: [] });
+      // The roof plan's level made the active one with it: a plan view of another level than the active one is not the plan in
+      // front (storeyPlan.ts), so the tags would go to the ground floor's plan, its slab's ±0.00, and none on the ridge.
+      await t.ui({ view: 'plan', storeyId: level.id, planViewId: plan.id, selection: null, selected: [] });
       await t.wait(1500);
       await t.fit();
       await t.wait(800);
+      t.expect(await t.page.evaluate(async () => (await import('/src/viewport/frontView.ts')).frontView()) === plan.id, 'the roof plan is the view in front');
       await t.ui({ dialog: 'tagByCategory' });
       await t.wait(800);
       const dialog = t.page.locator('[data-tag-by-category]');

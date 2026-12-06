@@ -247,6 +247,32 @@ public sealed class PlanRangeTagTests
         Assert.Equal(-0.1, (double)Info(g, spot.Id)["value"]!, 6);
     }
 
+    /// <summary>The guide's roof plan (scene drafting-tag-by-category): slopes and levels ticked together, the range's bottom only given.</summary>
+    [Fact]
+    public void Tag_by_category_with_slopes_and_levels_together_tags_the_roof_planes_and_the_ridge()
+    {
+        var f = F();
+        Upper(f, 3);
+        var outline = new JsonArray(P(0, 0), P(12, 0), P(12, 8), P(0, 8));
+        for (var i = 0; i < 4; i++)
+        {
+            var (a, b) = (outline[i]!.AsArray(), outline[(i + 1) % 4]!.AsArray());
+            f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = (double)a[0]!, ["y1"] = (double)a[1]!, ["x2"] = (double)b[0]!, ["y2"] = (double)b[1]! });
+        }
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = outline.DeepClone() });
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = outline.DeepClone() })!["id"]!;
+        f.Run("architecture.roofStyle", new JsonObject { ["id"] = roof, ["style"] = "ro_saxon" });
+        var top = f.Session.Geometry(roof)!.Parts.Where(p => !PlanRoofs.Framing(p.Key)).SelectMany(p => p.Solid.Vertices).Max(v => v.Z);
+        var plan = Plan(f, Upper(f, 9));
+        f.Run("view.setRange", new JsonObject { ["id"] = plan, ["bottom"] = new JsonObject { ["level"] = "below", ["offset"] = 0 } });
+        var r = (JsonObject)f.Run("view.tagByCategory", new JsonObject { ["viewId"] = plan, ["categories"] = new JsonArray("slopes", "levels") })!;
+        Assert.True((int)r["byCategory"]!["slopes"]! >= 2, r.ToJsonString());
+        var onRoof = Assert.Single(Dims(f, plan, "level"));
+        Assert.Equal(roof, onRoof.Str(DimensionKinds.HostKey));
+        Assert.Equal(top, (double)Info(f, onRoof.Id)["value"]!, 2);
+        Assert.Contains(Texts(f, plan), t => t.StartsWith('+'));
+    }
+
     [Fact]
     public void Tag_by_category_tags_doors_and_windows_apart()
     {
