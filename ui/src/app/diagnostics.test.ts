@@ -44,7 +44,7 @@ describe('the graphics diagnostics', () => {
     const text = diagnosticsText({
       where: 'desktop', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15', devicePixelRatio: 1.25, screen: '2560×1440',
       gl: { renderer: 'llvmpipe (LLVM 17.0.6, 256 bits)', vendor: 'Mesa', version: 'WebGL 2', maxTextureSize: 8192, software: true, weak: true },
-      system: { os: 'linux', arch: 'x86_64', distro: 'Pop!_OS 24.04 LTS', webview: 'WebKitGTK', webviewVersion: '2.48.1', sessionType: 'wayland', desktop: 'COSMIC', waylandDisplay: true, x11Display: true, webkitDisableDmabufRenderer: '1' },
+      system: { os: 'linux', arch: 'x86_64', distro: 'Pop!_OS 24.04 LTS', webview: 'WebKitGTK', webviewVersion: '2.48.1', sessionType: 'wayland', desktop: 'COSMIC', waylandDisplay: true, x11Display: true, webkitDisableDmabufRenderer: '1', nvDisableExplicitSync: '1', setByLapin: ['WEBKIT_DISABLE_DMABUF_RENDERER=1', '__NV_DISABLE_EXPLICIT_SYNC=1'] },
     });
     expect(text.split('\n')).toEqual([
       'Renderer: llvmpipe (LLVM 17.0.6, 256 bits)',
@@ -62,6 +62,8 @@ describe('the graphics diagnostics', () => {
       'WAYLAND_DISPLAY set: yes',
       'DISPLAY set: yes',
       'WEBKIT_DISABLE_DMABUF_RENDERER: 1',
+      '__NV_DISABLE_EXPLICIT_SYNC: 1',
+      'Set by Lapin (NVIDIA under Wayland): WEBKIT_DISABLE_DMABUF_RENDERER=1, __NV_DISABLE_EXPLICIT_SYNC=1',
       'Runs in: desktop',
       'User agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15',
     ]);

@@ -17,6 +17,8 @@ Aplicația desktop se descarcă de pe [lapinbim.com/ro/download](https://lapinbi
 
 Ce pachet de Linux să alegi: Fedora, RHEL, openSUSE și derivatele lor, `.rpm`; Ubuntu, Debian, Linux Mint și derivatele lor, `.deb`; orice altceva, AppImage. Pachetele `.deb` și `.rpm` folosesc WebKitGTK-ul sistemului, mai nou și actualizat odată cu sistemul; AppImage-ul poartă un WebKitGTK mai vechi, al lui, iar vederea 3D poate fi mai lentă cu el, mai ales pe plăci NVIDIA sub Wayland. Pachetele `.deb` și `.rpm` cer parola administratorului când Lapin se actualizează; AppImage-ul se actualizează fără ea.
 
+Pe plăci NVIDIA cu driverul NVIDIA, într-o sesiune Wayland, Lapin pornește WebKitGTK cu două comutatoare care țin interfața fluidă acolo, `WEBKIT_DISABLE_DMABUF_RENDERER=1` și `__NV_DISABLE_EXPLICIT_SYNC=1`; Ajutor → Despre le arată la „Set by Lapin”. O valoare a ta pentru oricare dintre ele (setată înainte de pornirea lui Lapin, și `0`) se păstrează, iar `LAPIN_NO_GPU_SWITCHES=1` le oprește pe amândouă. Dacă interfața tot întârzie, încearcă o sesiune X11 (Xorg) și atașează raportului detaliile din Ajutor → Despre.
+
 ![Fereastra Lapin cu o casă mică în planul parterului](shots/workspace.webp)
 
 > Imaginile din ghid sunt luate din Lapin la fiecare versiune publicată, așa că arată aplicația cum este azi.

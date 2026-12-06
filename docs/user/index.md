@@ -17,6 +17,8 @@ The desktop app is downloaded from [lapinbim.com/download](https://lapinbim.com/
 
 Which Linux package to pick: Fedora, RHEL, openSUSE and their relatives, the `.rpm`; Ubuntu, Debian, Linux Mint and their relatives, the `.deb`; anything else, the AppImage. The `.deb` and the `.rpm` use the system's own WebKitGTK, which is newer and updated with the system; the AppImage carries an older WebKitGTK of its own, and the 3D view can be slower with it, notably on NVIDIA graphics under Wayland. The `.deb` and the `.rpm` ask for the administrator's password when Lapin updates itself; the AppImage updates itself without it.
 
+On NVIDIA graphics with NVIDIA's own driver in a Wayland session, Lapin starts WebKitGTK with two switches that keep the interface smooth there, `WEBKIT_DISABLE_DMABUF_RENDERER=1` and `__NV_DISABLE_EXPLICIT_SYNC=1`; Help → About lists them under "Set by Lapin". A value of your own for either (set before starting Lapin, `0` too) is kept, and `LAPIN_NO_GPU_SWITCHES=1` turns both off. If the interface still lags, try an X11 (Xorg) session and attach Help → About's details to your report.
+
 ![Lapin's workspace with a small house on the ground floor plan](shots/workspace.webp)
 
 > The pictures in this guide are taken from Lapin itself each time a new version is published, so they show the app as it is today.

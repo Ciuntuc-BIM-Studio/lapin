@@ -39,6 +39,9 @@ export interface SystemInfo {
   webkitDisableCompositingMode?: string;
   gdkBackend?: string;
   libglAlwaysSoftware?: string;
+  nvDisableExplicitSync?: string;
+  /** Linux: the switches Lapin set itself at start (NVIDIA under Wayland, issue #183), as NAME=value. */
+  setByLapin?: string[];
 }
 
 export interface Diagnostics {
@@ -156,6 +159,8 @@ export function diagnosticsText(d: Diagnostics): string {
     add('WEBKIT_DISABLE_COMPOSITING_MODE', s.webkitDisableCompositingMode);
     add('GDK_BACKEND', s.gdkBackend);
     add('LIBGL_ALWAYS_SOFTWARE', s.libglAlwaysSoftware);
+    add('__NV_DISABLE_EXPLICIT_SYNC', s.nvDisableExplicitSync);
+    if (s.setByLapin?.length) add('Set by Lapin (NVIDIA under Wayland)', s.setByLapin.join(', '));
   }
   add('Runs in', d.where);
   add('User agent', d.userAgent);

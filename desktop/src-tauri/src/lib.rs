@@ -397,6 +397,39 @@ struct SystemInfo {
     gdk_backend: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     libgl_always_software: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    nv_disable_explicit_sync: Option<String>,
+    /// The switches Lapin set itself at start (NVIDIA under Wayland, `wayland_nvidia_switches`), absent when none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    set_by_lapin: Vec<String>,
+}
+
+/// The WebKitGTK and NVIDIA switches the shell sets by itself before the webview starts, on Linux in a Wayland session
+/// with NVIDIA's own driver loaded (issue #183: the whole interface lagged in WebKitGTK on a Quadro under Pop!_OS's
+/// COSMIC, while Firefox was smooth). WebKitGTK's DMA-BUF renderer and the driver's explicit sync are the two known
+/// causes there; both only change how frames reach the compositor. A switch the user's environment already sets, to any
+/// value ("0" too), is left as it is, and LAPIN_NO_GPU_SWITCHES=1 sets none. Not GDK_BACKEND=x11: XWayland blurs scaled
+/// screens and loses Wayland's input. `env` gives a set variable (empty ones too).
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn wayland_nvidia_switches(env: impl Fn(&str) -> Option<String>, nvidia: bool) -> Vec<(&'static str, &'static str)> {
+    let set = |k: &str| env(k).is_some_and(|v| !v.is_empty());
+    let wayland = env("XDG_SESSION_TYPE").map_or_else(|| set("WAYLAND_DISPLAY"), |t| t.eq_ignore_ascii_case("wayland"));
+    if !nvidia || !wayland || set("LAPIN_NO_GPU_SWITCHES") {
+        return Vec::new();
+    }
+    [("WEBKIT_DISABLE_DMABUF_RENDERER", "1"), ("__NV_DISABLE_EXPLICIT_SYNC", "1")]
+        .into_iter()
+        .filter(|(k, _)| env(k).is_none())
+        .collect()
+}
+
+/// What `wayland_nvidia_switches` set at start, for Help → About.
+static SET_BY_LAPIN: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+
+/// NVIDIA's own driver is loaded (not nouveau): its /proc entry or its kernel module.
+#[cfg(target_os = "linux")]
+fn nvidia_driver_loaded() -> bool {
+    std::path::Path::new("/proc/driver/nvidia/version").exists() || std::path::Path::new("/sys/module/nvidia_drm").exists()
 }
 
 /// The webview engine the shell draws in on an OS (wry's).
@@ -436,6 +469,8 @@ fn system_info_from(os: &str, arch: &str, env: impl Fn(&str) -> Option<String>, 
         info.webkit_disable_compositing_mode = env("WEBKIT_DISABLE_COMPOSITING_MODE");
         info.gdk_backend = env("GDK_BACKEND");
         info.libgl_always_software = env("LIBGL_ALWAYS_SOFTWARE");
+        info.nv_disable_explicit_sync = env("__NV_DISABLE_EXPLICIT_SYNC");
+        info.set_by_lapin = SET_BY_LAPIN.get().cloned().unwrap_or_default();
     }
     info
 }
@@ -936,6 +971,16 @@ pub fn run() {
     // edition's binary is lapin-desktop. Not tauri's enableGTKAppId: it would use the identifier, which names no
     // installed entry, and register the app on the session bus, so a second Lapin could not start.
     // It has to be set before the event loop initialises GTK.
+    // Linux, Wayland, NVIDIA: the switches that keep WebKitGTK smooth there, set before GTK and the webview start (and so
+    // inherited by WebKit's own processes); the user's own environment wins.
+    #[cfg(target_os = "linux")]
+    {
+        let switches = wayland_nvidia_switches(|k| std::env::var(k).ok(), nvidia_driver_loaded());
+        for (k, v) in &switches {
+            std::env::set_var(k, v);
+        }
+        let _ = SET_BY_LAPIN.set(switches.iter().map(|(k, v)| format!("{k}={v}")).collect());
+    }
     #[cfg(target_os = "linux")]
     {
         let name = context.config().product_name.clone().unwrap_or_else(|| "Lapin".into());
@@ -998,8 +1043,26 @@ mod tests {
     use super::{
         secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
-        os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
+        os_release_name, safe_requested, system_info_from, wayland_nvidia_switches, write_atomic, Engine, PROJECT_FILES,
     };
+
+    #[test]
+    fn sets_the_webkit_and_nvidia_switches_only_on_wayland_with_nvidia_and_never_over_the_users() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| move |k: &str| pairs.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string());
+        let both = vec![("WEBKIT_DISABLE_DMABUF_RENDERER", "1"), ("__NV_DISABLE_EXPLICIT_SYNC", "1")];
+        assert_eq!(wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "wayland")]), true), both);
+        // No XDG_SESSION_TYPE: the Wayland display says.
+        assert_eq!(wayland_nvidia_switches(env(&[("WAYLAND_DISPLAY", "wayland-1")]), true), both);
+        // X11, or no NVIDIA driver: nothing.
+        assert!(wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "x11"), ("WAYLAND_DISPLAY", "wayland-1")]), true).is_empty());
+        assert!(wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "wayland")]), false).is_empty());
+        // The user's own value, "0" too, is kept; LAPIN_NO_GPU_SWITCHES=1 sets none.
+        assert_eq!(
+            wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "wayland"), ("WEBKIT_DISABLE_DMABUF_RENDERER", "0")]), true),
+            vec![("__NV_DISABLE_EXPLICIT_SYNC", "1")]
+        );
+        assert!(wayland_nvidia_switches(env(&[("XDG_SESSION_TYPE", "wayland"), ("LAPIN_NO_GPU_SWITCHES", "1")]), true).is_empty());
+    }
 
     #[test]
     fn system_info_reads_the_linux_session_and_switches_and_nothing_of_them_elsewhere() {
