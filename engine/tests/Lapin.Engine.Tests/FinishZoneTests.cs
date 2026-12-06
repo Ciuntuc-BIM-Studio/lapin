@@ -570,12 +570,19 @@ public class FinishZoneTests : IDisposable
                 ["layers"] = new JsonArray(new JsonObject { ["material"] = "Edge paint", ["thickness"] = t }),
             })!["id"]!;
             var (a, b) = (pts[i], pts[(i + 1) % pts.Length]);
-            var outward = -(b - a).Normalized().Perp;
-            // The body's middle: the edge's middle, half the paint out of it, half way up the floor.
-            var mid = (a + b) * 0.5 + outward * (t / 2);
+            var dir = (b - a).Normalized();
+            var outward = -dir.Perp;
+            // Every point of the body within the paint's band out of its own edge, along the edge itself (past its ends only by the
+            // mitre where it meets an edge painted before it, decision 1204: at most the paint's thickness).
+            var vertices = f.Session.Geometry(zone)!.Parts.SelectMany(p => p.Solid.Vertices).ToList();
+            Assert.All(vertices, v =>
+            {
+                var d = Vec2.Dot(v.Xy - a, outward);
+                var s = Vec2.Dot(v.Xy - a, dir);
+                Assert.InRange(d, -1e-6, t + 1e-6);
+                Assert.InRange(s, -t - 1e-6, (b - a).Length + t + 1e-6);
+            });
             var zb = f.Bounds(zone);
-            Assert.Equal(mid.X, (zb.Min.X + zb.Max.X) / 2, 6);
-            Assert.Equal(mid.Y, (zb.Min.Y + zb.Max.Y) / 2, 6);
             Assert.Equal(sb.Min.Z, zb.Min.Z, 6);
             Assert.Equal(sb.Max.Z, zb.Max.Z, 6);
             Assert.Equal((b - a).Length * (sb.Max.Z - sb.Min.Z), Net(f, zone), 6);

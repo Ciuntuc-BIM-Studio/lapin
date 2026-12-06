@@ -78,7 +78,13 @@ public static class FinishZones
     /// A face as the painter sees it: its frame (origin, u, v, out), its outline and openings in (u, v), whether its layers are
     /// mitred at its low or high end in u (a wall's outer corner), and its extent in u.
     /// </summary>
-    public sealed record Frame(ElementFace Face, Vec3 O, Vec3 U, Vec3 V, Vec3 N, List<Vec2> Outline, List<List<Vec2>> Holes, bool MitreLow, bool MitreHigh, ArcSide? Arc = null)
+    /// <remarks>
+    /// <see cref="LowK"/> and <see cref="HighK"/>: how far an end leans out per unit of depth where it is mitred (1 at a wall's
+    /// right-angled outer corner; a floor's edge: the tangent of half its turn to the next edge, negative at an inner corner).
+    /// <see cref="Wrap"/>: how far a floor's edge comes down past the floor's underside, over the soffit's own finish (forum topic 390).
+    /// </remarks>
+    public sealed record Frame(ElementFace Face, Vec3 O, Vec3 U, Vec3 V, Vec3 N, List<Vec2> Outline, List<List<Vec2>> Holes, bool MitreLow, bool MitreHigh, ArcSide? Arc = null,
+        double LowK = 1, double HighK = 1, double Wrap = 0)
     {
         public Vec2 Map(Vec3 p) { if (Arc != null) return Arc.Map(p).Xy; var d = p - O; return new(Vec3.Dot(d, U), Vec3.Dot(d, V)); }
         public double Depth(Vec3 p) => Arc?.Map(p).Z ?? Vec3.Dot(p - O, N);
@@ -562,8 +568,75 @@ public static class FinishZones
                 var layers = part switch { "floor" => spec.Floor?.AsEnumerable().Reverse(), "ceiling" => spec.Ceiling, _ => spec.Walls };
                 return ($"{type.Name} · {part}", (layers ?? []).Select(x => new SurfaceLayer(x.Material, x.Thickness)).ToList());
             }
+            if (type.Class == IfcClass.WallType)
+            {
+                var part = zone.Str("part") == "interior" ? "interior" : "exterior";
+                return ($"{type.Name} · {part}", WallTypeFinish(m, type, part));
+            }
         }
         return ("", []);
+    }
+
+    /// <summary>The sides of a wall type a face may take the finish of.</summary>
+    public static readonly string[] WallParts = ["exterior", "interior"];
+
+    /// <summary>
+    /// A wall type's finish on one side of its core (forum topic 390), from the core's face outward: the layers before the core on
+    /// the exterior (a wall's right, its first layers), those after it on the interior. Read from the type every time, so a face
+    /// painted with it follows the type. None when the core is the face.
+    /// </summary>
+    public static List<SurfaceLayer> WallTypeFinish(IModelView m, Entity type, string part)
+    {
+        var layers = LayerSets.LayersOf(m, type.Id);
+        if (layers.Count == 0) return [];
+        var core = Layers.CoreIndex(layers);
+        var side = part == "interior" ? layers.Skip(core + 1) : layers.Take(core).Reverse();
+        return side.Where(l => l.Thickness > 0).Select(l => new SurfaceLayer(m.Get(l.Material)?.Name ?? "Material", l.Thickness)).ToList();
+    }
+
+    /// <summary>How thick the finish painted on <paramref name="role"/> is where <paramref name="p"/> lies on it; 0 when bare or unpainted.</summary>
+    static double PaintedDepth(IModelView m, IServices s, Entity host, string role, Vec3 p)
+    {
+        var zones = OnFace(m, host.Id, role);
+        if (zones.Count == 0 || FrameOf(m, s, host, role) is not { } f) return 0;
+        var regions = Regions(m, f, host.Id);
+        var k = RegionAt(regions, f.Map(p));
+        return k >= 0 && Owners(regions, zones)[k] is { } owner ? FinishOf(m, owner).Layers.Sum(l => l.Thickness) : 0;
+    }
+
+    /// <summary>
+    /// A floor's edge as its finish is built (forum topic 390, decision 1204): down past the floor's underside by the soffit's
+    /// finish there (the edge wraps the soffit's end, as a render does over a plastered underside), and mitred at each end
+    /// where the next edge is finished too, out by the tangent of half the turn at an outer corner, cut back at an inner one,
+    /// so two finished edges meet with nothing missing and nothing twice.
+    /// </summary>
+    static Frame DressEdge(IModelView m, IServices s, Entity host, Frame f)
+    {
+        var faces = Paintable(s, host, m);
+        var (z0, z1) = (f.Face.Outline.Min(p => p.Z), f.Face.Outline.Max(p => p.Z));
+        Vec2 Plan(double u) => f.At(new Vec2(u, f.V0)).Xy;
+        var (lo, hi) = (Plan(f.U0), Plan(f.U1));
+        var u = new Vec2(f.U.X, f.U.Y).Normalized();
+        var n = new Vec2(f.N.X, f.N.Y).Normalized();
+        var ends = new (bool On, double K)[2];
+        foreach (var (end, high) in new[] { (lo, false), (hi, true) })
+        {
+            var next = faces.FirstOrDefault(x => x.Role != f.Face.Role && x.Role.StartsWith("Edge[", StringComparison.Ordinal) && x.Outline.Any(p => (p.Xy - end).Length < 1e-6));
+            if (next == null) continue;
+            var far = next.Outline.Select(p => p.Xy).MaxBy(p => (p - end).Length);
+            var len = (far - end).Length;
+            if (len < 1e-6) continue;
+            var probe = end + (far - end) * (Math.Min(0.001, len / 2) / len);
+            if (PaintedDepth(m, s, host, next.Role, new Vec3(probe.X, probe.Y, (z0 + z1) / 2)) <= 0) continue;
+            var n2 = new Vec2(next.Normal.X, next.Normal.Y).Normalized();
+            var turn = Math.Acos(Math.Clamp(Vec2.Dot(n, n2), -1, 1));
+            var outer = Vec2.Dot(n2, high ? u : -u) > 0;
+            ends[high ? 1 : 0] = (true, Math.Clamp((outer ? 1 : -1) * Math.Tan(turn / 2), -10, 10));
+        }
+        // The soffit's finish under the middle of the edge, 5 mm in from it.
+        var mid = (lo + hi) * 0.5 - n * 0.005;
+        var wrap = PaintedDepth(m, s, host, "Soffit", new Vec3(mid.X, mid.Y, z0));
+        return f with { MitreLow = ends[0].On, LowK = ends[0].K, MitreHigh = ends[1].On, HighK = ends[1].K, Wrap = wrap };
     }
 
     // ------------------------------------------------------------ the bodies
@@ -584,6 +657,7 @@ public static class FinishZones
         if (m.Get(e.Str("hostId") ?? "") is not { } host) return new ElementGeometry([], Diagnostics: ["The finish's element is gone."]);
         if (FrameOf(m, services, host, e.Str("face")) is not { } f) return new ElementGeometry([], Diagnostics: [$"{host.Name} has no face „{e.Str("face")}” now."]);
         var (_, layers) = FinishOf(m, e);
+        if (host.Class == IfcClass.Slab && f.Face.Role.StartsWith("Edge[", StringComparison.Ordinal)) f = DressEdge(m, services, host, f);
         var regions = Regions(m, f, host.Id);
         var owners = Owners(regions, OnFace(m, host.Id, f.Face.Role));
         var booleans = services.Get<ISolidBooleans>();
@@ -633,8 +707,9 @@ public static class FinishZones
                     {
                         var w = d0 + f.Depth(p) * t;
                         var q = f.Map(p);
-                        var shift = f.MitreHigh && q.X > f.U1 - 1e-6 ? w : f.MitreLow && q.X < f.U0 + 1e-6 ? -w : 0;
-                        return f.At(q with { X = q.X + shift }, w);
+                        var shift = f.MitreHigh && q.X > f.U1 - 1e-6 ? w * f.HighK : f.MitreLow && q.X < f.U0 + 1e-6 ? -w * f.LowK : 0;
+                        var down = f.Wrap > 0 && q.Y < f.V0 + 1e-6 ? f.Wrap : 0;
+                        return f.At(new Vec2(q.X + shift, q.Y - down), w);
                     });
                     var mat = Materials.Find(m, l.Material)?.Id;
                     parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), body, mat, $"finish:{i}"));
@@ -939,6 +1014,8 @@ public static class FinishZones
             }
             return o;
         });
+        r.Command("finishSlabEdges", "Finish edges", FinishSlabEdges);
+        r.Query("slabEdgeFinishes", SlabEdgeFinishes);
         // What the painter offers: the project's room finishes by part, its surface finishes, the library's not yet in it.
         r.Query("finishPalette", (q, _) =>
         {
@@ -953,10 +1030,87 @@ public static class FinishZones
                     foreach (var (part, layers, use) in new[] { ("walls", spec.Walls, "walls"), ("floor", spec.Floor?.AsEnumerable().Reverse().ToList(), "floors"), ("ceiling", spec.Ceiling, "ceilings") })
                         if (layers is { Count: > 0 })
                             o.Add((JsonNode)new JsonObject { ["key"] = $"{t.Id}|{part}", ["name"] = $"{t.Name} · {part}", ["kind"] = "room", ["typeId"] = t.Id, ["part"] = part, ["use"] = use, ["layers"] = Layers(layers.Select(l => (l.Material, l.Thickness))) });
+            // A wall type's finish on either side of its core (forum topic 390): a floor's edge rendered as the facade is.
+            foreach (var t in m.OfClass(IfcClass.WallType).OrderBy(t => t.Name, StringComparer.CurrentCulture))
+                foreach (var part in WallParts)
+                    if (WallTypeFinish(m, t, part) is { Count: > 0 } layers)
+                        o.Add((JsonNode)new JsonObject { ["key"] = $"{t.Id}|{part}", ["name"] = $"{t.Name} · {part}", ["kind"] = "wall", ["typeId"] = t.Id, ["part"] = part, ["use"] = "walls", ["layers"] = Layers(layers.Select(l => (l.Material, l.Thickness))) });
             foreach (var s in SurfaceFinishSpec.Library.Where(s => !m.OfClass(TypeClass).Any(t => string.Equals(t.Name, s.Name, StringComparison.OrdinalIgnoreCase))))
                 o.Add((JsonNode)new JsonObject { ["key"] = $"library|{s.Name}", ["name"] = s.Name, ["kind"] = "surface", ["library"] = true, ["use"] = s.Use, ["layers"] = Layers(s.Layers.Select(l => (l.Material, l.Thickness))) });
             return o;
         });
+    }
+
+    static bool IsTrue(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    /// <summary>
+    /// A floor's edges finished from the floor (forum topic 390, decision 1204), as a facade is: <c>{id, edges?: ["Edge[0]", …]
+    /// or [0, …] (all when left out), the finish as paintFinish takes it (finishType + part | layers + name), soffit?: true (the
+    /// same finish) or {its own finish}, clear?}</c>. Each face is painted whole, replacing what was on it, or cleared; one step.
+    /// </summary>
+    static JsonObject FinishSlabEdges(ICommandContext ctx, JsonObject a)
+    {
+        var m = ctx.Model;
+        var slab = Spatial.Require(m, (string?)a["id"], IfcClass.Slab);
+        var edges = Paintable(ctx.Services, slab, m).Where(x => x.Role.StartsWith("Edge[", StringComparison.Ordinal)).Select(x => x.Role).ToList();
+        if (edges.Count == 0) throw new CommandException($"{slab.Name} has no edges a finish can be painted on.");
+        var chosen = a["edges"] is JsonArray given
+            ? given.Select(x => x is JsonValue v && v.TryGetValue<int>(out var i) ? $"Edge[{i}]" : (string?)x).Distinct().ToList()
+            : edges.Cast<string?>().ToList();
+        foreach (var c in chosen) if (c == null || !edges.Contains(c)) throw new CommandException($"{slab.Name} has no edge „{c}”.");
+        var soffit = a["soffit"] is JsonObject own ? own : IsTrue(a["soffit"]) ? a : null;
+        if (chosen.Count == 0 && soffit == null) throw new CommandException("Which edges? Give edges, or soffit.");
+        var clear = IsTrue(a["clear"]);
+        var ids = new JsonArray();
+        var faces = chosen.Select(r => (Role: r!, Args: a)).ToList();
+        if (soffit != null) faces.Add(("Soffit", soffit));
+        foreach (var (role, args) in faces)
+        {
+            var f = FrameOf(m, ctx.Services, slab, role) ?? throw new CommandException($"{slab.Name} has no face „{role}” to paint.");
+            if (clear)
+            {
+                foreach (var z in OnFace(m, slab.Id, role)) ctx.Remove(z.Id);
+                continue;
+            }
+            ids.Add((JsonNode)Paint(ctx, slab, f, null, FinishArgs(ctx, args, f)).Id);
+        }
+        return new JsonObject { ["ids"] = ids };
+    }
+
+    /// <summary>A floor's edges and its soffit, each with what is painted on it (forum topic 390): what the floor's Edge finish lists.</summary>
+    static JsonObject? SlabEdgeFinishes(IQueryContext q, JsonObject a)
+    {
+        var m = q.Model;
+        if (m.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Slab } slab) return null;
+        var faces = Paintable(q.Services, slab, m);
+        JsonObject Describe(ElementFace face)
+        {
+            var o = new JsonObject { ["role"] = face.Role, ["label"] = face.Label };
+            var zones = OnFace(m, slab.Id, face.Role);
+            var painted = zones.Where(z => !z.Bool("bare")).Select(z => FinishOf(m, z)).ToList();
+            var names = painted.Select(p => p.Name).Distinct().ToList();
+            if (names.Count > 0) o["finish"] = string.Join(", ", names);
+            if (painted.Count > 0) o["thickness"] = painted.Max(p => p.Layers.Sum(l => l.Thickness));
+            o["zones"] = zones.Count;
+            return o;
+        }
+        var edges = new JsonArray();
+        foreach (var face in faces.Where(x => x.Role.StartsWith("Edge[", StringComparison.Ordinal)))
+        {
+            var o = Describe(face);
+            var ends = face.Outline.Select(p => p.Xy).ToList();
+            var a0 = ends[0];
+            var a1 = ends.MaxBy(p => (p - a0).Length);
+            var n = new Vec2(face.Normal.X, face.Normal.Y).Normalized();
+            o["length"] = Math.Round((a1 - a0).Length, 6);
+            o["facing"] = new JsonArray(Math.Round(n.X, 6), Math.Round(n.Y, 6));
+            o["from"] = new JsonArray(a0.X, a0.Y);
+            o["to"] = new JsonArray(a1.X, a1.Y);
+            edges.Add((JsonNode)o);
+        }
+        var result = new JsonObject { ["id"] = slab.Id, ["edges"] = edges };
+        if (faces.FirstOrDefault(x => x.Role == "Soffit") is { } soffit) result["soffit"] = Describe(soffit);
+        return result;
     }
 
     static Entity CreateType(ICommandContext ctx, SurfaceFinishSpec spec)
@@ -981,7 +1135,15 @@ public static class FinishZones
     static JsonObject FinishArgs(ICommandContext ctx, JsonObject a, Frame f)
     {
         var o = new JsonObject();
-        if ((string?)a["finishType"] is { } tid)
+        // A library finish by its name (forum topic 390): brought into the project (or the one there taken) in the same step.
+        if ((string?)a["library"] is { Length: > 0 } lib)
+        {
+            var spec = SurfaceFinishSpec.Library.FirstOrDefault(s => string.Equals(s.Name, lib, StringComparison.OrdinalIgnoreCase))
+                ?? throw new CommandException($"The library has no surface finish „{lib}”.");
+            var found = ctx.Model.OfClass(TypeClass).FirstOrDefault(t => string.Equals(t.Name, spec.Name, StringComparison.OrdinalIgnoreCase));
+            o["finishType"] = (found ?? CreateType(ctx, spec)).Id;
+        }
+        else if ((string?)a["finishType"] is { } tid)
         {
             var type = ctx.Model.Get(tid) ?? throw new CommandException("The finish is not in the project.");
             if (type.Class == TypeClass) o["finishType"] = tid;
@@ -992,7 +1154,14 @@ public static class FinishZones
                 o["finishType"] = tid;
                 o["part"] = part;
             }
-            else throw new CommandException("Paint with a surface finish or a room finish.");
+            else if (type.Class == IfcClass.WallType)
+            {
+                var part = (string?)a["part"] ?? "exterior";
+                if (!WallParts.Contains(part)) throw new CommandException("A wall type's finish is its exterior or its interior.");
+                o["finishType"] = tid;
+                o["part"] = part;
+            }
+            else throw new CommandException("Paint with a surface finish, a room finish or a wall type's finish.");
         }
         else if (a["layers"] is JsonArray layers)
         {
