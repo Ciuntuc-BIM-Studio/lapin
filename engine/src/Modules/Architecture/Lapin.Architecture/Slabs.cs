@@ -42,6 +42,34 @@ public static class Slabs
         return slab.Attrs[ArcOutline.Key] is JsonArray && ArcOutline.Rises(slab.Attrs[ArcOutline.Key], c.Count) is { } r ? ArcOutline.Points(c, r) : c;
     }
 
+    /// <summary>
+    /// For each edge of the outline as built (counter-clockwise, as its faces <c>Edge[i]</c> are numbered), the edge of the stored
+    /// outline it lies on, and whether that edge is curved (an arc or an ellipse laid in chords): the chords of one curved edge
+    /// are one edge to the one who paints or finishes it (forum topic 370).
+    /// </summary>
+    public static (int Corner, bool Curved)[] BuiltEdges(Entity slab)
+    {
+        var c = Corners(slab);
+        var (r, el) = (Rises(slab), Ellipses(slab));
+        var of = new List<int>();
+        var pts = r == null && el == null ? [.. c] : ArcOutline.Points(c, r, of, el);
+        if (of.Count != pts.Count) { of.Clear(); of.AddRange(Enumerable.Range(0, pts.Count)); }
+        bool Curved(int k) => r != null && k < r.Length && Math.Abs(r[k]) > 1e-9 || el != null && k < el.Length && el[k] != null;
+        var n = pts.Count;
+        var reversed = n >= 3 && Polygon2.SignedArea(pts) < 0;
+        // Reversed, the built edge i runs from point n-1-i to n-2-i: the stored edge n-2-i, backwards.
+        return [.. Enumerable.Range(0, n).Select(i => of[reversed ? ((n - 2 - i) % n + n) % n : i]).Select(k => (k, Curved(k)))];
+    }
+
+    /// <summary>The faces <c>Edge[i]</c> of the same curved edge as <paramref name="role"/> (its chords, in order); just it when its edge is straight.</summary>
+    public static List<string> SameEdge(Entity slab, string role)
+    {
+        if (slab.Class != IfcClass.Slab || !role.StartsWith("Edge[", StringComparison.Ordinal) || !int.TryParse(role[5..^1], out var i)) return [role];
+        var edges = BuiltEdges(slab);
+        if (i < 0 || i >= edges.Length || !edges[i].Curved) return [role];
+        return [.. Enumerable.Range(0, edges.Length).Where(j => edges[j].Corner == edges[i].Corner).Select(j => $"Edge[{j}]")];
+    }
+
     /// <summary>The outline's edges that run along an ellipse (audit S4, <see cref="EllipseEdge"/>); null when none does.</summary>
     public static EllipseEdge?[]? Ellipses(Entity e) => e.Attrs[EllipseEdge.Key] is JsonArray ? EllipseEdge.Of(e) : null;
 

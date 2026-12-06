@@ -15,7 +15,8 @@ import type { PaletteEntry } from './finishPainter';
 
 /** An edge (or the soffit) as the engine lists it. */
 export interface FaceFinish { role: string; label: string; finish?: string; thickness?: number; zones: number }
-export interface EdgeRow extends FaceFinish { length: number; facing: [number, number]; from: [number, number]; to: [number, number] }
+/** A curved edge is one row (forum topic 370): `curved`, its chords' faces in `roles` (`role` the first); finishing it finishes them all. */
+export interface EdgeRow extends FaceFinish { length: number; facing: [number, number]; from: [number, number]; to: [number, number]; curved?: boolean; roles?: string[] }
 export interface SlabEdges { id: string; edges: EdgeRow[]; soffit?: FaceFinish }
 
 export const EDGE_DIALOG = 'slabEdgeFinish';
@@ -61,10 +62,11 @@ export function finishEdgesArgs(id: string, edges: readonly string[], edge: Pale
   return { id, edges: [...edges], ...(edge ? finishOf(edge) : {}), ...(soffit ? { soffit: finishOf(soffit) } : {}) };
 }
 
-/** The edges ticked when the dialog opens: the one the right-click was on (Soffit: none), else every edge. */
+/** The edges ticked when the dialog opens: the one the right-click was on (any chord of a curved one: its row; Soffit: none), else every edge. */
 export function initialEdges(edges: readonly EdgeRow[], picked: string | null): string[] {
   if (picked === 'Soffit') return [];
-  if (picked && edges.some((e) => e.role === picked)) return [picked];
+  const row = picked ? edges.find((e) => e.role === picked || e.roles?.includes(picked)) : undefined;
+  if (row) return [row.role];
   return edges.map((e) => e.role);
 }
 

@@ -6675,6 +6675,27 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 370 (decisions 1223-1224): a floor with a rounded corner (an arc laid in chords) finished all round with an
+    // ETICS: the curve is one edge, its finish runs round it and on into the straight edges, mitred chord to chord.
+    id: 'floor-edge-finish-curve',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const r = 2 - Math.SQRT2;
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [6, 0], [8, 2], [8, 4], [0, 4]], arcs: [0, -r, 0, 0, 0] })).id;
+      const layers = [{ material: 'Adhesive mortar', thickness: 0.005 }, { material: 'EPS insulation', thickness: 0.1 }, { material: 'Render', thickness: 0.01 }];
+      await t.cmd('architecture.finishSlabEdges', { id: slab, layers, name: 'ETICS' });
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      const edges = await query('architecture.slabEdgeFinishes', { id: slab });
+      t.expect(edges.edges.length === 5 && edges.edges.filter((e) => e.curved).length === 1, `the curve listed as one edge (${edges.edges.length})`);
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.75, pitch: 0.55, distance: 6, target: { x: 7, y: 1, z: -0.1 } }, false));
+      await t.wait(1800);
+      await t.shot('floor-edge-finish-curve');
+    },
+  },
+  {
     // Apartment types (docs/plan-units.md): a flat drawn inside the building's walls made a type, mirrored into the next
     // slot: a change in one reaches the other, each stopping in the building's walls and each with its room's door in the facade.
     id: 'units',

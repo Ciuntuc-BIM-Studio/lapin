@@ -41,11 +41,14 @@ public sealed class ArchitectureFaces : IElementFaces
             ElementFaces.Level("Soffit", "Soffit", ccw, bottom, true, holes),
             ElementFaces.Level("Top", "Top", ccw, top, false, holes),
         };
+        // Each chord of a curved edge is a face of its own (Edge[i], stable), named after the edge it lies on (forum topic 370).
+        var on = Slabs.BuiltEdges(slab);
         for (var i = 0; i < ccw.Count; i++)
         {
             var (a, b) = (ccw[i], ccw[(i + 1) % ccw.Count]);
             if ((b - a).Length < 1e-6) continue;
-            faces.Add(ElementFaces.Upright($"Edge[{i}]", $"Edge {i + 1}", a, b, bottom, top, -(b - a).Normalized().Perp));
+            var label = on.Length == ccw.Count ? $"Edge {on[i].Corner + 1}" : $"Edge {i + 1}";
+            faces.Add(ElementFaces.Upright($"Edge[{i}]", label, a, b, bottom, top, -(b - a).Normalized().Perp));
         }
         return faces;
     }

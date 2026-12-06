@@ -639,6 +639,22 @@ public static class FinishZones
         return f with { MitreLow = ends[0].On, LowK = ends[0].K, MitreHigh = ends[1].On, HighK = ends[1].K, Wrap = wrap };
     }
 
+    /// <summary>
+    /// The chords of a floor's curved edge when <paramref name="role"/> is one of them (forum topic 370): the painter paints and
+    /// clears them together, so the finish runs round the curve in one, mitred chord to chord (<see cref="DressEdge"/>). Null for
+    /// a straight edge, any other face, or a curve where a split was drawn on a chord (its parts are painted one by one then).
+    /// </summary>
+    static List<string>? WholeCurve(IModelView m, IServices s, Entity host, string role)
+    {
+        if (host.Class != IfcClass.Slab) return null;
+        var chords = Slabs.SameEdge(host, role);
+        if (chords.Count < 2) return null;
+        var paintable = Paintable(s, host, m).Select(x => x.Role).ToHashSet();
+        chords = chords.Where(paintable.Contains).ToList();
+        if (chords.Count < 2 || m.OfClass(SplitClass).Any(x => x.Str("hostId") == host.Id && chords.Contains(x.Str("face") ?? ""))) return null;
+        return chords;
+    }
+
     // ------------------------------------------------------------ the bodies
 
     /// <summary>What a zone measured by layer and material: its gross (its regions'), net (openings out) area, its volume.</summary>
@@ -916,6 +932,18 @@ public static class FinishZones
             var (whole, rest) = (Flag(a["whole"]), Flag(a["rest"]));
             var (host, f, point, planOnly) = Resolve(ctx, a, needPoint: !whole && !rest);
             var attrs = FinishArgs(ctx, a, f);
+            // A floor's curved edge is painted whole, all its chords (forum topic 370): one finish round the curve.
+            if (WholeCurve(ctx.Model, ctx.Services, host, f.Face.Role) is { } chords)
+            {
+                Entity? first = null;
+                foreach (var role in chords)
+                    if (FrameOf(ctx.Model, ctx.Services, host, role) is { } cf)
+                    {
+                        var z = Paint(ctx, host, cf, null, (JsonObject)attrs.DeepClone(), keepRegions: rest);
+                        if (role == f.Face.Role) first = z;
+                    }
+                return new JsonObject { ["id"] = first?.Id, ["face"] = f.Face.Role, ["faces"] = new JsonArray([.. chords.Select(x => (JsonNode)x)]) };
+            }
             var zone = Paint(ctx, host, f, whole || rest ? null : OnFace(f, point!.Value, planOnly), attrs, keepRegions: rest);
             return new JsonObject { ["id"] = zone.Id, ["face"] = f.Face.Role };
         });
@@ -949,6 +977,14 @@ public static class FinishZones
             var all = a["all"] is JsonValue av && av.TryGetValue<bool>(out var ab) && ab;
             var (host, f, point, planOnly) = Resolve(ctx, a, needPoint: !all);
             var zones = OnFace(ctx.Model, host.Id, f.Face.Role);
+            // A floor's curved edge is cleared whole, as it is painted (forum topic 370).
+            if (WholeCurve(ctx.Model, ctx.Services, host, f.Face.Role) is { } chords)
+            {
+                var gone = chords.SelectMany(r => OnFace(ctx.Model, host.Id, r)).ToList();
+                if (gone.Count == 0 && !all) throw new CommandException("Nothing is painted there.");
+                foreach (var z in gone) ctx.Remove(z.Id);
+                return null;
+            }
             if (all)
             {
                 foreach (var z in zones) ctx.Remove(z.Id);
@@ -1058,6 +1094,8 @@ public static class FinishZones
             ? given.Select(x => x is JsonValue v && v.TryGetValue<int>(out var i) ? $"Edge[{i}]" : (string?)x).Distinct().ToList()
             : edges.Cast<string?>().ToList();
         foreach (var c in chosen) if (c == null || !edges.Contains(c)) throw new CommandException($"{slab.Name} has no edge „{c}”.");
+        // A chord of a curved edge stands for the whole curve (forum topic 370).
+        chosen = chosen.SelectMany(c => Slabs.SameEdge(slab, c!).Where(edges.Contains)).Distinct().Cast<string?>().ToList();
         var soffit = a["soffit"] is JsonObject own ? own : IsTrue(a["soffit"]) ? a : null;
         if (chosen.Count == 0 && soffit == null) throw new CommandException("Which edges? Give edges, or soffit.");
         var clear = IsTrue(a["clear"]);
@@ -1083,10 +1121,10 @@ public static class FinishZones
         var m = q.Model;
         if (m.Get((string?)a["id"] ?? "") is not { Class: IfcClass.Slab } slab) return null;
         var faces = Paintable(q.Services, slab, m);
-        JsonObject Describe(ElementFace face)
+        JsonObject Describe(ElementFace face, IReadOnlyList<string>? roles = null)
         {
             var o = new JsonObject { ["role"] = face.Role, ["label"] = face.Label };
-            var zones = OnFace(m, slab.Id, face.Role);
+            var zones = (roles ?? [face.Role]).SelectMany(r => OnFace(m, slab.Id, r)).ToList();
             var painted = zones.Where(z => !z.Bool("bare")).Select(z => FinishOf(m, z)).ToList();
             var names = painted.Select(p => p.Name).Distinct().ToList();
             if (names.Count > 0) o["finish"] = string.Join(", ", names);
@@ -1094,18 +1132,34 @@ public static class FinishZones
             o["zones"] = zones.Count;
             return o;
         }
+        // A curved edge is one row (forum topic 370): its chords listed under its first, as long as the curve, facing as its middle does.
+        var edgeFaces = faces.Where(x => x.Role.StartsWith("Edge[", StringComparison.Ordinal)).ToList();
+        var done = new HashSet<string>();
         var edges = new JsonArray();
-        foreach (var face in faces.Where(x => x.Role.StartsWith("Edge[", StringComparison.Ordinal)))
+        foreach (var face in edgeFaces)
         {
-            var o = Describe(face);
-            var ends = face.Outline.Select(p => p.Xy).ToList();
-            var a0 = ends[0];
-            var a1 = ends.MaxBy(p => (p - a0).Length);
-            var n = new Vec2(face.Normal.X, face.Normal.Y).Normalized();
-            o["length"] = Math.Round((a1 - a0).Length, 6);
+            if (!done.Add(face.Role)) continue;
+            var group = Slabs.SameEdge(slab, face.Role).Select(r => edgeFaces.FirstOrDefault(x => x.Role == r)).OfType<ElementFace>().ToList();
+            if (group.Count == 0) group = [face];
+            foreach (var g in group) done.Add(g.Role);
+            var o = Describe(group[0], group.Count > 1 ? group.Select(g => g.Role).ToList() : null);
+            (Vec2 A, Vec2 B) Ends(ElementFace x)
+            {
+                var ends = x.Outline.Select(p => p.Xy).ToList();
+                return (ends[0], ends.MaxBy(p => (p - ends[0]).Length));
+            }
+            var (a0, a1) = (Ends(group[0]).A, Ends(group[^1]).B);
+            var mid = group[group.Count / 2];
+            var n = new Vec2(mid.Normal.X, mid.Normal.Y).Normalized();
+            o["length"] = Math.Round(group.Sum(x => (Ends(x).B - Ends(x).A).Length), 6);
             o["facing"] = new JsonArray(Math.Round(n.X, 6), Math.Round(n.Y, 6));
             o["from"] = new JsonArray(a0.X, a0.Y);
             o["to"] = new JsonArray(a1.X, a1.Y);
+            if (group.Count > 1)
+            {
+                o["curved"] = true;
+                o["roles"] = new JsonArray([.. group.Select(x => (JsonNode)x.Role)]);
+            }
             edges.Add((JsonNode)o);
         }
         var result = new JsonObject { ["id"] = slab.Id, ["edges"] = edges };

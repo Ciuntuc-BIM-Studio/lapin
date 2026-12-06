@@ -56,6 +56,13 @@ describe('Finish edges (forum topic 390)', () => {
     expect(initialEdges(edges, 'Top')).toEqual(['Edge[0]', 'Edge[1]', 'Edge[2]']);
   });
 
+  it('ticks a curved edge\'s row when the right-click was on any of its chords (forum topic 370)', () => {
+    const curve: EdgeRow = { ...edge(1), curved: true, roles: ['Edge[1]', 'Edge[2]', 'Edge[3]'] };
+    const edges = [edge(0), curve, edge(4)];
+    expect(initialEdges(edges, 'Edge[3]')).toEqual(['Edge[1]']);
+    expect(initialEdges(edges, 'Edge[4]')).toEqual(['Edge[4]']);
+  });
+
   it('keeps the 3D right-click\'s pick for its element, a minute', () => {
     setMenuPick({ id: 'slab', point: [1, 0, 0.1], normal: [0, -1, 0] }, 1000);
     expect(menuPickOn('slab', 2000)?.normal).toEqual([0, -1, 0]);
