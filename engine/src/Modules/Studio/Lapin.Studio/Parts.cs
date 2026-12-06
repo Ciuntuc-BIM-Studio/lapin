@@ -550,6 +550,32 @@ public static class Parts
         return null;
     }
 
+    /// <summary>
+    /// <c>element.setParam</c> on a placed part, named after one of its part's parameters (by key or label, no property set): this
+    /// object's own value, as <c>studio.setPartValues</c> sets it, in the same undo step, rather than a user parameter of the same
+    /// name beside it (which the part would never read). A formula is refused: a part's formulas are the part's own.
+    /// </summary>
+    public sealed class OwnValues : IDrivenElements
+    {
+        public bool Drives(IModelView m, Entity e) => IsInstance(e) && TypeOf(m, e) is { } t && DefOf(t) is { } def && Params(def).Count > 0;
+
+        public void Before(ICommandContext ctx, DrivenEdit edit, DrivenOutcome outcome)
+        {
+            if (edit.Command != "element.setParam" || edit.Args["pset"] != null || ((string?)edit.Args["name"])?.Trim() is not { Length: > 0 } name) return;
+            foreach (var id in edit.Ids)
+            {
+                var e = ctx.Model.Get(id)!;
+                var type = TypeOf(ctx.Model, e)!;
+                var p = Params(DefOf(type)!).FirstOrDefault(x => string.Equals(x.Key, name, StringComparison.OrdinalIgnoreCase))
+                    ?? Params(DefOf(type)!).FirstOrDefault(x => string.Equals(x.Label, name, StringComparison.OrdinalIgnoreCase));
+                if (p == null) continue;
+                if (edit.Args[ParamFormulas.Key] != null) throw new CommandException($"{p.Label} is a parameter of the part „{type.Name}”: its formula is the part's, set in the Parts editor (studio.updatePartParam).");
+                SetValues(ctx, new JsonObject { ["ids"] = new JsonArray(id), ["values"] = new JsonObject { [p.Key] = edit.Args["value"]?.DeepClone() } });
+                outcome.Handled.Add(id);
+            }
+        }
+    }
+
     /// <summary>Drafted closed outlines of a view made a part ({viewId, ids, name, depth, parameterize? (default true), ifcClass?}); the drafting stays.</summary>
     public static JsonNode? FromSketch(ICommandContext ctx, JsonObject a, string fallbackName)
     {
@@ -960,6 +986,7 @@ public static class Parts
             return new JsonObject { ["ids"] = new JsonArray([.. BuiltinParts.Add(ctx, keys).Select(x => (JsonNode)x)]) };
         });
         r.Command("setPartValues", "Part values", SetValues);
+        r.Service<IDrivenElements>(new OwnValues());
         r.Command("partFromSketch", "Part from sketch", (ctx, a) => FromSketch(ctx, a, "Part"));
         r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model)));
         RegisterFormats(r);

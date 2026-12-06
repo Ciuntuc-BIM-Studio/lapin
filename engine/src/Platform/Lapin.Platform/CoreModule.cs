@@ -301,9 +301,10 @@ public sealed class CoreModule : ILapinModule
         // one of the user's never „Pset_…” (StandardPsets). On a type, `instance: true` makes it an instance default (TypeDefaults).
         r.Command("element.setParam", "Set parameter", (ctx, a) =>
         {
-            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.setParam", Args.Ids(a), a)));
-            if (ids.Count == 0) throw new CommandException("Which element?");
+            if (Args.Ids(a).Count == 0) throw new CommandException("Which element?");
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("A parameter needs a name.");
+            // A module may set it in its own terms (a placed part's own value for one of its part's parameters): those are done.
+            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.setParam", Args.Ids(a), a)));
             foreach (var id in ids)
             {
                 var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
@@ -315,7 +316,7 @@ public sealed class CoreModule : ILapinModule
                 // A formula instead of a value (docs/plan-user-extensibility.md §5.3): worked out on every ask, never stored.
                 var formula = (string?)a[ParamFormulas.Key] is { Length: > 0 } fx ? ParamFormulas.Check(fx) : null;
                 // A new parameter given only a formula is a text when it gives one (decision 550), else a number.
-                var kind = standardKind ?? (string?)a["kind"] ?? (string?)existing?["kind"] ?? shared?.Kind ?? (formula != null ? ParamFormulas.KindOf(ctx.Model, e, formula) : null) ?? throw new CommandException($"A new parameter needs its kind ({string.Join(", ", Params.Kinds)}).");
+                var kind = standardKind ?? (string?)a["kind"] ?? (string?)existing?["kind"] ?? shared?.Kind ?? (formula != null ? ParamFormulas.KindOf(ctx.Model, e, formula) : null) ?? throw NeedsKind(ctx, e, name);
                 var options = a["options"] as JsonArray ?? existing?["options"] as JsonArray;
                 if (formula != null && kind is not ("number" or "length" or "area" or "angle" or "bool" or "text")) throw new CommandException("A formula gives a number or a text: its parameter is a number, a length, an area, an angle, a yes/no or a text.");
                 if (formula != null && ParamFormulas.IsTemplate(formula) && kind != "text") throw new CommandException("A formula with {fields} writes a text: its parameter is a text.");
@@ -334,6 +335,12 @@ public sealed class CoreModule : ILapinModule
             }
             return null;
         });
+        // A name given no kind, on an element with no parameter of that name: one of the element's fields (a Studio solid's
+        // material, a wall's height) is changed with element.update, not made a parameter beside it; else the kinds to choose from.
+        static CommandException NeedsKind(ICommandContext ctx, Entity e, string name) =>
+            ctx.Describe(e.Class)?.Fields.FirstOrDefault(f => !f.ReadOnly && (string.Equals(f.Key, name, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Label, name, StringComparison.OrdinalIgnoreCase))) is { } f
+                ? new CommandException($"„{name}” is the {f.Label.ToLowerInvariant()} of {ctx.Describe(e.Class)!.Label.ToLowerInvariant()}, a field, not a parameter: change it with element.update {{id, attrs: {{{f.Key}: …}}}} (in Properties, its own row).")
+                : new CommandException($"A new parameter needs its kind ({string.Join(", ", Params.Kinds)}).");
         r.Command("element.removeParam", "Remove parameter", (ctx, a) =>
         {
             var name = (string?)a["name"] ?? throw new CommandException("Which parameter?");
