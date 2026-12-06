@@ -20,6 +20,10 @@ Cât timp o unealtă e activă, panoul de proprietăți arată **Element nou** c
 O cameră își poate lua tavanul fals drept tavan (înălțimea tavanului finit, volumul, finisajul pereților până la tavan): pune **Tavanul** camerei pe **tavanul fals** ([Încăperi](rooms.md#proprietățile-unei-încăperi)).
 
 
+**Mutarea sau rotirea rețelei.** Rețeaua pornește implicit la o jumătate de celulă de mijlocul conturului, ca plăcile tăiate de la margini să iasă egale. Ca s-o așezi altfel fără să atingi conturul, selectează tavanul: într-un plan, un mâner stă pe originea rețelei (un colț al celulelor ei) și altul la o celulă de-a lungul rețelei. Trage-l pe primul și rețeaua se mută cu el; trage-l pe al doilea în jurul primului și rețeaua se rotește în jurul lui. Proprietățile tavanului au aceleași lucruri ca numere: **Originea rețelei X**, **Originea rețelei Y** și **Rotirea rețelei** (grade, peste rotirea tipului); **Centrează rețeaua** pune originea înapoi unde era implicit, iar **Rețeaua cum o rotește tipul** îi scoate rotirea proprie. Fiecare schimbare e un singur pas de anulare, iar corpurile de iluminat și anemostatele rămân în celulele lor.
+
+![Rețeaua unui tavan mutată din mânerul originii, conturul neschimbat](shots/ceiling-grid-origin.webp)
+
 Odată desenat, tavanul nu mai urmează nimic: dacă muți un perete, mută și colțurile tavanului.
 
 ## Tipuri de tavan

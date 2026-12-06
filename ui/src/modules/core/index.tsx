@@ -7,7 +7,7 @@ import { toggleMethodPalette } from '../../shell/MethodPalette';
 import { toggleDrafts3d, toggleDragMove3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
-import { Aperture, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2 } from 'lucide-react';
+import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { CopyToStoreysIcon, ElevationIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
@@ -23,6 +23,7 @@ import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
 // ALIGN (Modify → Align, Revit's; forum topics 109, 170, 171).
 import '../../viewport/cad/align';
+import '../../viewport/cad/arrange';
 import type { GripView, LapinModule, ToolDef } from '../../platform/module';
 import { voidLabelGrips } from '../../platform/labelParts';
 import { HATCH_ORIGIN_TYPES } from './hatchOrigin';
@@ -249,6 +250,8 @@ const core: LapinModule = {
     modify: { label: 'Modify', tools: [], small: [
       // Revit's Align (forum topics 109, 170, 171): a reference line, then the parallel line on the element to bring onto it.
       { id: 'modify.align', label: 'Align', icon: AlignStartVertical, shortcut: 'AL', run: () => void startCommand('ALIGN') },
+      // The selection lined up or spread evenly (forum topic 395, decision 1270): one undo step.
+      { id: 'modify.arrange', label: 'Align and distribute', alsoCalled: ['Distribute'], icon: AlignHorizontalDistributeCenter, shortcut: 'AD', run: () => void startCommand('ARRANGE') },
       { id: 'modify.move', label: 'Move', icon: Move, run: () => void startCommand('MOVE') },
       { id: 'modify.copy', label: 'Copy', icon: Copy, run: () => void startCommand('COPY') },
       { id: 'modify.rotate', label: 'Rotate', icon: RotateCw, run: () => void startCommand('ROTATEREF') },

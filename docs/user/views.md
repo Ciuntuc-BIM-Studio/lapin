@@ -135,7 +135,7 @@ Plans hatch the floors they see the same way: the top of a floor below the cut t
 
 <!-- video section-3d -->
 
-Double-click **3D** to open the 3D view. Drag with the left button to orbit around the model. The key plan at the top right shows where you are looking from. **Plan**, **Persp** and **Fit** change the camera. To keep a camera, duplicate the 3D view.
+Double-click **3D** to open the 3D view. Drag with the left button to orbit around the model. The key plan at the top right shows where you are looking from. **Plan**, **Persp** and **Fit** change the camera. The zoom commands work in 3D too: **Fit** (and <kbd>ZE</kbd>) frames the model, the button under it, shown while something is selected, and <kbd>Shift</kbd>+<kbd>Z</kbd> (ZS) frame the selection, <kbd>+</kbd> and <kbd>-</kbd> go nearer and farther, and ZP takes back the camera before the last zoom. To keep a camera, duplicate the 3D view.
 
 The mouse wheel zooms to the point of the model under the cursor, which stays where it is on the screen; the zoom stops just short of that point and never passes through it. A drag with the left button turns the view round the selected elements' middle, which stays where it is on the screen, so you can look at them from every side; with nothing selected it turns round the point of the model under the cursor where the drag starts, and round the middle of the view if the cursor is over empty space. **View → Zoom to cursor** and **View → Orbit around selection** turn each off (the wheel then zooms to the middle of the view, and the view turns round its middle), and so do the checkboxes in a 3D view's properties. The choice is kept on this computer.
 

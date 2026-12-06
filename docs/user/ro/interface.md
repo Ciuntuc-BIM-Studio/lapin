@@ -337,6 +337,8 @@ Partea de sus a panoului de proprietăți rămâne pe loc cât câmpurile lui de
 - **Date / Info**: **Parametri**, **Clasificare**, dependențele, seturile de proprietăți IFC și secțiunile disciplinelor (termic, structural, analiză).
 - **4D / 5D**: faze, planificare, cantități și cost.
 
+**Se deschide singur.** Un panou de proprietăți pliat se desface când selectezi ceva sau pornești o unealtă cu setări, ca să le poți schimba înainte să continui. Pliat din nou, rămâne pliat până la următoarea selecție; **Fișier → Preferințe → General → Deschide Proprietăți când se selectează ceva sau pornește o unealtă** oprește asta.
+
 Un filtru tastat în casetă caută în toate filele: o filă care are un câmp potrivit e marcată cu un punct.
 
 ## Ascunderea într-un plan sau o secțiune

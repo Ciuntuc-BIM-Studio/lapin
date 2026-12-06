@@ -15,6 +15,8 @@ Tabul **Structură** are cadrele și fundațiile.
   O grindă atârnă de nivelul de deasupra: fața ei de sus e la partea de sus a nivelului ei (**Cota superioară** a nivelului, unde începe nivelul de deasupra). **Proprietăți → Amplasare → Decalaj sus (de la nivelul de deasupra)** o mută de acolo: 0 îi ține fața de sus pe nivelul de deasupra, −50 o coboară cu 50 mm; **Cota superioară** arată unde e fața ei de sus față de ±0,00 și o poți scrie pe aceea. Dacă o grindă nu e unde te aștepți, verifică întâi înălțimile nivelurilor ([Niveluri](levels.md)).
 - **Stâlpi pe axe** pune câte un stâlp la fiecare intersecție a axelor. Axele le desenezi cu **Adnotări → Axă** (<kbd>GR</kbd>).
 
+**Schimbarea tipului și a mărimii unui stâlp sau a unei grinzi.** Selectează-l: **Proprietăți → Model (3D) → Structură** are **Tipul** lui (mai multe selectate se schimbă împreună) și materialul. Mărimea secțiunii ține de tip: **Tipuri de structură…** de lângă listă o schimbă pentru toate elementele tipului sau face un tip nou pentru acesta.
+
 ## Cote temporare
 
 Selectează un stâlp într-un plan și Lapin îi desenează **cotele temporare**, pe fiecare din axele lui, la cea mai apropiată față de perete, stâlp sau ax de caroiaj paralel de fiecare parte; selectează o grindă dreaptă și ele merg de-a curmezișul ei la grinzile, pereții și axele paralele de o parte și de alta, și de la fiecare capăt liber în lungul ei la grinda sau peretele spre care merge, ca la [pereți](walls.md#cote-temporare).

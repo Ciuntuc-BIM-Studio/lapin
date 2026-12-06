@@ -16,7 +16,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { Aperture, Lightbulb, Maximize, X } from 'lucide-react';
+import { Aperture, Focus, Lightbulb, Maximize, X } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
@@ -123,7 +123,7 @@ import { inWorld } from '../engine/instances';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
 import { plantSourceOf } from './plantSources';
 import { plantsOf, type PlantingPlants } from './vegetation';
-import { clampWheel, middleDouble, wheelZoom } from './zoom';
+import { clampWheel, middleDouble, useZoomHost, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
 
 const CLEAR = { paper: 0xf3efe7, graphite: 0x1c1b19, classic: 0xffffff, contrast: 0xffffff } as const;
@@ -938,6 +938,13 @@ export function Viewport3D() {
       };
       flight = requestAnimationFrame(step);
     };
+    /** The box seen whole from where the camera looks, its middle the target (the Fit button, ZE, ZS). */
+    const frameBox = (box: THREE.Box3, animate: boolean, least: number) => {
+      const centre = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      const radius = Math.max(size.length() / 2, least);
+      const distance = (radius / Math.sin((persp.fov * Math.PI) / 360)) * 1.05;
+      flyTo({ ...pose(), target: { x: centre.x, y: centre.y, z: centre.z }, distance }, animate);
+    };
     const api: CameraApi = {
       orbitTo: (part, animate = true) => flyTo({ ...pose(), ...part }, animate),
       lookAt: (p) => { const at = cam.position; flyTo(poseOf({ x: at.x, y: at.y, z: at.z }, p), false); },
@@ -957,11 +964,10 @@ export function Viewport3D() {
         const box = new THREE.Box3();
         if (core) for (const b of own) { const mx = (b.min.x + b.max.x) / 2, my = (b.min.y + b.max.y) / 2; if (mx >= core.bounds[0] && mx <= core.bounds[2] && my >= core.bounds[1] && my <= core.bounds[3]) box.union(b); }
         if (box.isEmpty()) box.set(new THREE.Vector3(-5, -5, 0), new THREE.Vector3(5, 5, 3));
-        const centre = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-        const radius = Math.max(size.length() / 2, 1);
-        const distance = (radius / Math.sin((persp.fov * Math.PI) / 360)) * 1.05;
-        flyTo({ ...pose(), target: { x: centre.x, y: centre.y, z: centre.z }, distance }, animate);
+        frameBox(box, animate, 1);
       },
+      // The selection framed (ZS, Shift+Z; report 207): what is small is seen close, down to 0.3 m across.
+      fitBox: (b, animate = true) => frameBox(new THREE.Box3(new THREE.Vector3(b.min.x, b.min.y, b.min.z), new THREE.Vector3(b.max.x, b.max.y, b.max.z)), animate, 0.15),
       setOrtho: (on) => {
         const p = pose();
         if (cam === orthoCam && !on) { p.distance /= orthoCam.zoom; orthoCam.zoom = 1; }
@@ -2968,6 +2974,25 @@ export function Viewport3D() {
   // put away) or wholly cut away; Properties says so of an element selected from a list. Set again whenever what it shows changes.
   const paneActive = usePaneActive();
   const paneKey = useRef(`3d:${Math.random().toString(36).slice(2)}`).current;
+  // The zoom commands and keys in 3D too (report 207): ZE and the Fit button frame the model, ZS and Shift+Z the selection,
+  // + and − go nearer or farther about the target, ZP the camera before; a window or the paper size have no meaning here.
+  const zoomBefore = useRef<CameraPose[]>([]);
+  const keepPose = () => { const c = useCamera.getState(); zoomBefore.current = [...zoomBefore.current.slice(-9), { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: { ...c.target } }]; };
+  useZoomHost(paneActive && !walking, {
+    fitAll: () => { keepPose(); useCamera.getState().api?.fit(true); },
+    fitSelection: () => {
+      const api = useCamera.getState().api;
+      const box = api?.boxOf?.(useUi.getState().selected) ?? null;
+      if (!api?.fitBox || !box) return false;
+      keepPose();
+      api.fitBox(box);
+      return true;
+    },
+    zoomWindow: () => undefined,
+    actual: () => { keepPose(); useCamera.getState().api?.fit(true); },
+    zoomBy: (f) => { const c = useCamera.getState(); if (!c.api || !(f > 0)) return; keepPose(); c.api.orbitTo({ distance: Math.max(0.05, c.distance / f) }); },
+    previous: () => { const p = zoomBefore.current.pop(); if (!p) return false; useCamera.getState().api?.orbitTo(p); return true; },
+  });
   useEffect(() => {
     if (!paneActive) { clearShown(paneKey); return; }
     publishShown(paneKey, (id) => {
@@ -2992,6 +3017,13 @@ export function Viewport3D() {
         <button type="button" className="render-button fit-button" data-testid="fit-3d-button" aria-label="Fit the model (ZE: everything)" onClick={() => useCamera.getState().api?.fit(true)}
           title="Fit the model (ZE: everything)">
           <Maximize size={14} />
+        </button>
+      )}
+      {!walkStart && !renderMode.on && selected.length > 0 && (
+        <button type="button" className="render-button fit-button fit-selection" data-testid="fit-selection-3d-button" aria-label="Zoom to the selection (ZS, Shift+Z)"
+          onClick={() => { const api = useCamera.getState().api; const box = api?.boxOf?.(useUi.getState().selected); if (box) api?.fitBox?.(box); }}
+          title="Zoom to the selection (ZS, Shift+Z)">
+          <Focus size={14} />
         </button>
       )}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (

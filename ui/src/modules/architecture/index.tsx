@@ -67,6 +67,7 @@ import { openingTool } from './openingTool';
 import { OpeningDims, OpeningDimsInView } from './TempDimensions';
 import { alongConstrain, joineryJambGrips, wallOpeningGrips } from './wallOpeningGrips';
 import { joinerySize } from './joinerySize';
+import { ceilingGridGrips, gridSpecOf } from './ceilingGrid';
 import { CeilingSection, CeilingTypesDialog, ceiling, ceilingDiffuser, ceilingInRoom, ceilingLight, ceilingTypes } from './Ceilings';
 import { finishRoom, roomFinishSchedule, roomFinishes } from './roomFinishTools';
 import { finishPainter, paintBrush, paintClear, paintEyedropper, splitLine, splitRect, surfaceFinishSchedule } from './finishPainter';
@@ -578,6 +579,8 @@ function contourGrips(command: string, withEdges = false) {
  * edges and corners and a dormer's sides resize it on its slope (refused where it would not fit); Ctrl/⌘-click, Delete
  * over a grip or its right-click menu takes it out.
  */
+/** A ceiling: its outline, and its grid's origin and turn (report 184, decision 1271). */
+const ceilingGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateCeiling')(node), ...ceilingGridGrips(node, gridSpecOf(typeOf(useSession.getState(), node.id)))];
 const roofGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateRoof', true)(node), ...roofSlopeGrips(node), ...roofOpeningGrips(node)];
 const contourRefs = (node: NodeDto): RefLine[] => {
   const pts = fromPairs(node.props.contour);
@@ -1015,7 +1018,7 @@ const architecture: LapinModule = {
   subSelectionPick: { IfcStair: railingPick },
   dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
-  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: contourGrips('architecture.updateCeiling'), IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
+  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {
       const { nodes, relations } = useSession.getState();
       const kinds = (useSession.getState().info?.catalogs['architecture.gateKinds'] ?? []) as unknown as Parameters<typeof overallOf>[1];

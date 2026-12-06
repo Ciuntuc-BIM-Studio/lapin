@@ -279,3 +279,22 @@ export function columns(s: PanelsState): string {
   const l = sideCols(s, 'left'), r = sideCols(s, 'right');
   return `${l.width} ${l.sep} minmax(0, 1fr) ${r.sep} ${r.width}`;
 }
+
+/**
+ * Properties unfolded when something comes to be selected or a tool with settings starts (report 185, decision 1272), so the
+ * element's or the tool's values can be changed before going on; Preferences → General → Interface turns it off. Only on the
+ * change (nothing selected → something, no tool → a tool): folded again by hand, it stays folded until the next one. Never
+ * while Focus hides the panels, nor for a floating panel (never folded).
+ */
+export function propsWanted(was: { count: number; tool: boolean }, now: { count: number; tool: boolean }): boolean {
+  return (was.count === 0 && now.count > 0) || (!was.tool && now.tool);
+}
+
+export function unfoldPropsIfWanted(on: boolean, was: { count: number; tool: boolean }, now: { count: number; tool: boolean }): boolean {
+  if (!on || !propsWanted(was, now)) return false;
+  const s = usePanels.getState();
+  if (s.propsOpen || s.propsFloat || s.railsHidden) return false;
+  usePanels.setState({ propsOpen: true, overlay: null });
+  save();
+  return true;
+}

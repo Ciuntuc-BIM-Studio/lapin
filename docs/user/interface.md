@@ -339,6 +339,8 @@ The top of the properties panel stays put while its fields scroll: the element's
 - **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
 - **4D / 5D**: phases, planning, quantities and cost.
 
+**It opens by itself.** A folded properties panel unfolds when you select something or start a tool with settings, so its values can be changed before you go on. Fold it again and it stays folded until the next selection; **File → Preferences → General → Open Properties when something is selected or a tool starts** turns this off.
+
 A filter typed in the box looks through every tab: a tab that holds a matching field is marked with a dot.
 
 ## Hide in a plan or a section

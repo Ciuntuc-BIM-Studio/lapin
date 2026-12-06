@@ -311,6 +311,19 @@ A wall's layers are drawn as its type lays them, and at a free end (one no other
 
 ![Two walls' faces aligned to a grid axis with Multiple alignment](shots/wall-align.webp)
 
+### Lining up and spreading the selection
+
+**Modify → Align and distribute** (ARRANGE, or AD, on the command line) lines up what is selected, or spreads it evenly, as drawing programs do: walls, columns, furniture, doors' symbols, drafted lines, texts and tags alike, each taken by its box in the view. Select the elements first (or pick them when the command asks, then <kbd>Enter</kbd>), then choose on the command bar:
+
+- **Left**, **Right**, **Top**, **Bottom**: each one's edge onto the same edge of the selection's box;
+- **Centre** (their middles on one line up and down) and **Middle** (on one line across), through the middle of the selection;
+- **Distribute across** and **Distribute up and down**: even gaps between neighbours, in the order they stand; the outer two stay where they are (three or more are needed);
+- **Gap across…** and **Gap up and down…**: a gap you type (in the project's unit, or with its own, `0.5m`) between neighbours, from the first; <kbd>Enter</kbd> with nothing typed spreads them evenly instead.
+
+The letters work too: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**, **GX**, **GY**. Everything moves in one undo step, and each element moves as Move moves it (a wall keeps its joins). In a section or an elevation, up and down are the model's heights.
+
+![Three columns lined up to the left and spread evenly with Align and distribute](shots/arrange-distribute.webp)
+
 ### Trimming, extending, splitting and offsetting walls
 
 **Modify → Trim/Extend elements** (TRIMEXTEND, or TE, on the command line) works as Revit's does. First pick the boundary: a wall, a beam or a strip footing (its axis, or its face: answer **N** for the near face or **F** for the far one, **A** goes back to the axis), or a grid axis, a railing's or a path's segment, another element's straight edge, or a drafted line, a polyline segment, an arc or a circle. Then click the walls (and drafted lines or open polylines) one after another, each on the part to keep: the end beyond the boundary is trimmed back, and one that falls short has its nearer end carried on to the boundary. The boundary's line runs on past its ends, as in Archicad and Revit: a wall reaches a line, or another wall's line, even where the two would never meet as they lie. A curved wall goes on round its circle. A wall brought to the axis of another wall is joined to it there. Doors, windows and openings keep their place in plan; one that would fall in the part cut away refuses. <kbd>Enter</kbd> finishes, <kbd>Esc</kbd> cancels. Each wall is one step of undo. The command line's TRIM and EXTEND also take a wall clicked in a plan; EXTEND carries it on to the first wall ahead, or, with none ahead, to the nearest wall's line carried on. Type **B** (Boundary) in TRIM or EXTEND to pick a boundary first, as above.

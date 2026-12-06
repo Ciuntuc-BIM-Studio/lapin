@@ -309,6 +309,19 @@ Straturile unui perete sunt desenate cum le așază tipul lui, iar la un capăt 
 
 ![Fețele a doi pereți aliniate la o axă cu Aliniere multiplă](shots/wall-align.webp)
 
+### Alinierea și distribuirea selecției
+
+**Modifică → Aliniază și distribuie** (ARRANGE sau AD în linia de comandă) aliniază ce e selectat sau îl împrăștie la distanțe egale, ca programele de desen: pereți, stâlpi, mobilier, linii desenate, texte și etichete deopotrivă, fiecare după dreptunghiul care îl cuprinde în vedere. Selectează întâi elementele (sau alege-le când comanda le cere, apoi <kbd>Enter</kbd>), apoi alege din bara de comandă:
+
+- **Stânga**, **Dreapta**, **Sus**, **Jos**: marginea fiecăruia pe aceeași margine a dreptunghiului selecției;
+- **Centru** (mijloacele pe o linie verticală) și **Mijloc** (pe o linie orizontală), prin mijlocul selecției;
+- **Distribuie pe orizontală** și **Distribuie pe verticală**: spații egale între vecini, în ordinea în care stau; cele două de la capete rămân pe loc (sunt necesare cel puțin trei);
+- **Spațiu pe orizontală…** și **Spațiu pe verticală…**: un spațiu tastat (în unitatea proiectului sau cu a lui, `0.5m`) între vecini, de la primul; <kbd>Enter</kbd> fără nimic tastat le distribuie egal.
+
+Merg și literele: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**, **GX**, **GY**. Totul se mută într-un singur pas de anulare, iar fiecare element se mută cum îl mută Mută (un perete își păstrează îmbinările). Într-o secțiune sau o fațadă, sus și jos sunt cotele modelului.
+
+![Trei stâlpi aliniați la stânga și distribuiți egal cu Aliniază și distribuie](shots/arrange-distribute.webp)
+
 ### Tăierea, prelungirea, împărțirea și paralela pereților
 
 **Modifică → Taie/Prelungește elemente** (TRIMEXTEND sau TE în linia de comandă) funcționează ca în Revit. Alegi mai întâi limita: un perete, o grindă sau o fundație continuă (axa lor, sau fața: răspunde **N** pentru fața apropiată ori **F** pentru cea îndepărtată, **A** revine la axă), ori o axă de rețea, un segment al unei balustrade sau al unei alei, o muchie dreaptă a altui element, ori o linie desenată, un segment de polilinie, un arc sau un cerc. Apoi dai clic pe pereți (și pe linii sau polilinii deschise desenate) unul după altul, fiecare pe partea de păstrat: capătul de dincolo de limită este tăiat, iar la unul care nu ajunge, capătul mai apropiat este prelungit până la limită. Linia limitei continuă dincolo de capetele ei, ca în Archicad și Revit: un perete ajunge la o linie sau la prelungirea altui perete chiar acolo unde, așa cum stau, nu s-ar întâlni. Un perete curb continuă pe cercul lui. Un perete adus pe axa altui perete este îmbinat cu acesta acolo. Ușile, ferestrele și golurile rămân la locul lor în plan; cel care ar nimeri în partea tăiată refuză. <kbd>Enter</kbd> termină, <kbd>Esc</kbd> anulează. Fiecare perete este un pas de anulare. TRIM și EXTEND din linia de comandă primesc și un perete cu clic într-un plan; EXTEND îl prelungește până la primul perete din față sau, dacă nu e niciunul, până la prelungirea celui mai apropiat perete. Tastează **B** (Boundary, limită) în TRIM sau EXTEND ca să alegi mai întâi o limită, ca mai sus.

@@ -34,6 +34,8 @@ export interface CameraApi {
   setHeight(z: number): void;
   /** Frame everything. */
   fit(animate?: boolean): void;
+  /** Frame a box (the selection's), its middle the target. */
+  fitBox?(box: { min: Vec3; max: Vec3 }, animate?: boolean): void;
   setOrtho(on: boolean): void;
   /** The view as drawn now, a PNG data URL at most `maxWidth` wide (a remark's snapshot); null when it cannot be read. */
   snapshot(maxWidth?: number): string | null;

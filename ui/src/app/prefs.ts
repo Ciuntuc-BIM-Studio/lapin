@@ -72,6 +72,8 @@ export interface Prefs {
   clickOutAccepts: boolean;
   /** A double click on an element opens its edit mode (forum topic 383, decision 1167): a floor's sketch, a roof's configurator…; off: only a group, a view and a dimension open as before. */
   doubleClickEdits: boolean;
+  /** Properties unfolds when something is selected or a tool with settings starts (report 185, decision 1272); off: it stays as the user left it. */
+  openPropsOnSelect: boolean;
   /**
    * Where temporary dimensions in plan measure from and to (decision 733, the old Lapin's "Wall dimension snap"): core faces,
    * faces (finish), axis / centre, the centre of the core (decision 738), or the reference line (a wall's kept line, else its
@@ -158,6 +160,7 @@ export const DEFAULT_PREFS: Prefs = {
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
+  openPropsOnSelect: true,
   tempDimRef: 'core',
   tempDimOpeningRef: 'openings',
   nudgeStep: 0,
@@ -221,6 +224,7 @@ export function readPrefs(stored: unknown): Prefs {
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
+    openPropsOnSelect: o.openPropsOnSelect !== false,
     tempDimRef: pick(o.tempDimRef, DIM_REFS, d.tempDimRef),
     tempDimOpeningRef: pick(o.tempDimOpeningRef, OPENING_DIM_REFS, d.tempDimOpeningRef),
     nudgeStep: typeof o.nudgeStep === 'number' && Number.isFinite(o.nudgeStep) && o.nudgeStep > 0 ? Math.min(1, Math.max(0.001, o.nudgeStep)) : 0,
@@ -261,6 +265,9 @@ function read(): Prefs {
 }
 
 export const usePrefs = create<Prefs>(() => read());
+
+/** Read again from the storage (main.tsx, once the desktop's settings are back and safe mode is decided: this file loads before). */
+export const reloadPrefs = (): void => usePrefs.setState(read(), true);
 
 export function setPrefs(patch: Partial<Prefs>): void {
   const lastLight = LIGHT_THEMES.includes(patch.theme as LightTheme) ? { lastLight: patch.theme as LightTheme } : {};

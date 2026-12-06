@@ -247,6 +247,35 @@ fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     std::fs::rename(&part, path)
 }
 
+/// Safe mode (report 172, decision 1273): no extension modules in the engine (`--safe`) and the interface's default workspace
+/// (ui/src/app/safeMode.ts), for this run. Asked by LAPIN_SAFE=1, by `--safe`, by Help → Restart in safe mode (`lapin.safeNext`
+/// in the settings, read again by the interface, which takes it off) or by two starts in a row that did not finish
+/// (`lapin.starting`, counted by the interface). Decided once per process.
+static SAFE_MODE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// Whether the settings, the arguments and LAPIN_SAFE ask for safe mode.
+fn safe_requested(settings: &std::collections::BTreeMap<String, String>, args: &[String], env: Option<&str>) -> bool {
+    env == Some("1")
+        || args.iter().any(|a| a == "--safe")
+        || settings.get("lapin.safeNext").is_some_and(|v| v == "1")
+        || settings.get("lapin.starting").and_then(|v| v.trim().parse::<u32>().ok()).is_some_and(|n| n >= 2)
+}
+
+fn safe_mode_on(app: &AppHandle) -> bool {
+    *SAFE_MODE.get_or_init(|| {
+        let settings = settings_path(app).map(|p| read_settings(&p)).unwrap_or_default();
+        let on = safe_requested(&settings, &std::env::args().collect::<Vec<_>>(), std::env::var("LAPIN_SAFE").ok().as_deref());
+        if on { engine_log("safe mode: no extension modules, the default workspace"); }
+        on
+    })
+}
+
+/// Whether this run is in safe mode (the interface asks before it loads its modules).
+#[tauri::command]
+fn safe_mode(app: AppHandle) -> bool {
+    safe_mode_on(&app)
+}
+
 /// The settings kept in the user's folder, for the interface to put back before it reads its own.
 #[tauri::command]
 fn user_settings_read(app: AppHandle) -> Result<std::collections::BTreeMap<String, String>, String> {
@@ -733,6 +762,9 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
         .args(["--port", "auto", "--parent-pid", &std::process::id().to_string()])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if safe_mode_on(app) {
+        cmd.arg("--safe");
+    }
     // On Windows the engine is a console program: started without a console window of its own.
     #[cfg(windows)]
     {
@@ -925,7 +957,7 @@ pub fn run() {
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, mcp_script_path, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
+        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
         .setup({
             let engine = engine.clone();
             move |app| {
@@ -966,7 +998,7 @@ mod tests {
     use super::{
         secret_key_allowed,
         configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
-        os_release_name, system_info_from, write_atomic, Engine, PROJECT_FILES,
+        os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
     };
 
     #[test]
@@ -1108,6 +1140,22 @@ mod tests {
         assert!(!secret_key_allowed("ext:1abc:name"));
         assert!(!secret_key_allowed("ext:a b:name"));
         assert!(!secret_key_allowed("ext:x:a\nb"));
+    }
+
+    #[test]
+    fn safe_mode_is_asked_by_the_flag_the_variable_the_ask_or_failed_starts() {
+        let none = std::collections::BTreeMap::new();
+        assert!(!safe_requested(&none, &["lapin".into()], None));
+        assert!(safe_requested(&none, &["lapin".into(), "--safe".into()], None));
+        assert!(safe_requested(&none, &[], Some("1")));
+        let mut s = std::collections::BTreeMap::new();
+        s.insert("lapin.safeNext".to_string(), "1".to_string());
+        assert!(safe_requested(&s, &[], None));
+        let mut s = std::collections::BTreeMap::new();
+        s.insert("lapin.starting".to_string(), "1".to_string());
+        assert!(!safe_requested(&s, &[], None));
+        s.insert("lapin.starting".to_string(), "2".to_string());
+        assert!(safe_requested(&s, &[], None));
     }
 
     #[test]

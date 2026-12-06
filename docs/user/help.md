@@ -27,6 +27,11 @@ The **?** button next to Ask Me opens the help menu:
 - **Community (Skool)** is where the courses and the team's other material are.
 - **Connect an AI agent…** (desktop app only) gives the commands that connect Claude Code, Claude Desktop, Gemini CLI or another MCP client to the open Lapin: see [Connect an AI agent](mcp.md).
 - **Check for updates…** is in the desktop app only.
+- **Troubleshoot** is the way back when Lapin misbehaves after a setting or an extension:
+  - **Restart in safe mode** starts Lapin again with no extensions (in the desktop app the engine loads none either) and with Lapin's default workspace and preferences. Your own settings are not touched: they come back at the next normal start. A band at the bottom of the window says safe mode is on, with **Restart normally** and **Reset preferences…**.
+  - **Reset preferences…** puts the preferences and the workspace (panels, ribbon and bars, shortcuts, display, the tools' remembered options) back to Lapin's defaults and starts Lapin again. Your libraries (title blocks, symbols, patterns, documents, price lists, My tools), the recent projects, the language, the extensions and your accounts are kept.
+
+  When Lapin cannot get as far as the menu: after two starts in a row that did not finish, the next one is in safe mode by itself. In the web version, add `?safe=1` to the address; the desktop app also starts in safe mode with `--safe` on its command line or `LAPIN_SAFE=1` in its environment.
 - **About Lapin…** shows the version, the licence, a link to the source code, and what helpware means. Under **Graphics and system** it shows what draws Lapin on this computer: the graphics card and its driver, whether the drawing is done in software (by the processor, with no graphics card: much slower), the screen's scale and, in the desktop app, the system and the web view the window draws in. On Linux it adds the session (Wayland or X11), the desktop and the WebKitGTK switches that are set. **Copy** copies all of it as text. Paste it into your report or forum post when Lapin is slow or draws wrongly, especially on Linux: it often shows the cause at once.
 
   ![About Lapin](shots/about.webp)

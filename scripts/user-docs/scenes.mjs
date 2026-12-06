@@ -6485,6 +6485,90 @@ export const scenes = [
     },
   },
   {
+    // A ceiling's grid moved by its origin's grip, the outline staying (report 184, decision 1271): the grips on the origin and
+    // a cell along, Properties' Grid origin and Grid turn, Centre the grid back.
+    id: 'ceiling-grid-origin',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 3.5, y: 4 });
+      const id = (await t.cmd('architecture.addCeiling', { storeyId: storey, x: 3.5, y: 4 })).id;
+      await t.cmd('architecture.ceilingLayout', { id, kind: 'light', every: 3 });
+      const before = (await t.nodes()).find((n) => n.id === id);
+      await t.ui({ keyPlan: false });
+      await t.fit();
+      await select(t, id);
+      await t.wait(900);
+      t.expect(await t.page.locator('[data-grip=gridOrigin]').count() === 1, 'a selected ceiling shows its grid origin\'s grip');
+      t.expect(await t.page.locator('[data-grip=gridTurn]').count() === 1, 'and the grip that turns the grid');
+      // The origin dragged to a point: the grid follows, the outline stays.
+      const grip = t.page.locator('[data-grip=gridOrigin]');
+      const box = await grip.boundingBox();
+      const [tx, ty] = await t.planPoint(1.2, 1.2);
+      await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      await t.page.mouse.down();
+      await t.page.mouse.move(tx, ty, { steps: 12 });
+      await t.page.mouse.up();
+      await t.wait(900);
+      let c = (await t.nodes()).find((n) => n.id === id);
+      t.expect(Array.isArray(c.props.origin), `the grid has an origin of its own (${JSON.stringify(c.props.origin)})`);
+      t.expect(JSON.stringify(c.props.contour) === JSON.stringify(before.props.contour), 'the outline is as it was');
+      // Typed in Properties: the turn.
+      const turn = t.page.locator('[data-field=ceiling-grid-turn]');
+      await turn.fill('15');
+      await turn.press('Enter');
+      await t.wait(900);
+      c = (await t.nodes()).find((n) => n.id === id);
+      t.expect(Math.abs((c.props.gridRotation ?? 0) - 15) < 1e-6, `the grid turned by 15° (${c.props.gridRotation})`);
+      await t.page.mouse.move(5, 5);
+      await t.wait(400);
+      await t.shot('ceiling-grid-origin', { of: '.plan-svg', pad: 0 });
+      // Back: centred and laid as the type turns it.
+      await t.page.locator('[data-action=ceiling-grid-centre]').click();
+      await t.wait(600);
+      await t.page.locator('[data-action=ceiling-grid-unturn]').click();
+      await t.wait(900);
+      c = (await t.nodes()).find((n) => n.id === id);
+      t.expect(c.props.origin == null && c.props.gridRotation == null, 'Centre the grid and Grid as the type turns it take both back');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // Align and distribute (forum topic 395, decision 1270): four columns lined up on their bottoms, then spread with even gaps.
+    id: 'arrange-distribute',
+    touches: ['core', 'structure'],
+    async run(t) {
+      await t.fresh();
+      const storeyId = await t.storey();
+      const type = (await t.cmd('structure.createColumnType', { name: 'C30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, height: 3 })).id;
+      const ids = [];
+      for (const [x, y] of [[0.4, 0], [2.1, 1.3], [6.7, 0.6], [4, 2.2]]) ids.push((await t.cmd('structure.addColumn', { storeyId, typeId: type, x, y })).id);
+      await t.ui({ keyPlan: false });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1, y: -1.5 }, { x: 8, y: 3.5 }));
+      await t.wait(800);
+      await t.ui({ selection: ids[3], selected: ids });
+      await t.wait(400);
+      const at = async () => (await t.nodes()).filter((n) => ids.includes(n.id)).map((n) => n.props.at);
+      await t.tool('modify.arrange');
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      t.expect(await t.page.locator('[data-testid=arrange-bar]').count() === 1, 'the command bar shows the ways to arrange');
+      await t.page.locator('[data-action=arrange-b]').click();
+      await t.wait(900);
+      t.expect((await at()).every((p) => Math.abs(p[1]) < 1e-6), `their bottoms on the lowest one's: every column at y = 0 (${JSON.stringify(await at())})`);
+      await t.tool('modify.arrange');
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await t.page.locator('[data-action=arrange-dx]').click();
+      await t.wait(900);
+      const xs = (await at()).map((p) => p[0]).sort((a, b) => a - b);
+      t.expect([0.4, 2.5, 4.6, 6.7].every((x, i) => Math.abs(xs[i] - x) < 1e-6), `even gaps between them, the outer two staying (${xs.join(', ')})`);
+      await t.page.mouse.move(5, 5);
+      await t.wait(400);
+      await t.shot('arrange-distribute', { of: '.plan-svg', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     id: 'skirtings',
     async run(t) {
       await t.fresh();

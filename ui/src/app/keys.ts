@@ -313,8 +313,8 @@ export type KeyEventLike = Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'met
 
 /** The window's keydown: what the key means here, carried out (the state and the doing given for tests). */
 export function handleKeydown(e: KeyEventLike, snap: () => KeySnapshot = snapshot, act: (i: KeyIntent) => void = carryOut): void {
-  // A view or a panel that took the key first (Tab over a shared grip) keeps it.
-  if (e.defaultPrevented) return;
+  // A view or a panel that took the key first (Tab over a shared grip) keeps it. Autofill and some IMEs send a keydown with no key (report 208).
+  if (e.defaultPrevented || typeof e.key !== 'string') return;
   const target = e.target as HTMLElement | null;
   const press: KeyPress = {
     key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey,

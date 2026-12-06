@@ -20,6 +20,10 @@ While either tool is on, the properties panel shows **New element** with the cei
 A room can take its false ceiling as its ceiling (its finished ceiling height, its volume, its walls' finish up to the ceiling): set the room's **Ceiling** to **the false ceiling** ([Rooms](rooms.md#a-rooms-properties)).
 
 
+**Moving or turning the grid.** The grid starts, by default, half a cell from the middle of the outline, so the cut tiles at the edges come out even. To lay it elsewhere without touching the outline, select the ceiling: in a plan a grip sits on the grid's origin (a corner of its cells) and another a cell along the grid. Drag the first and the grid moves with it; drag the second round the first and the grid turns about it. Its properties hold the same as numbers, **Grid origin X**, **Grid origin Y** and **Grid turn** (degrees, on top of the type's rotation); **Centre the grid** puts the origin back where it was by default and **Grid as the type turns it** takes its own turn off. Each change is one undo step, and the light panels and air diffusers stay in their cells.
+
+![A ceiling's grid moved by its origin's grip, its outline unchanged](shots/ceiling-grid-origin.webp)
+
 A ceiling follows nothing once drawn: if you move a wall, move the ceiling's corners too.
 
 ## Ceiling types

@@ -7,7 +7,8 @@
  */
 import { restoreUserSettings } from './app/userSettings';
 import { paintTheme, setStage, showAppVersion } from './app/splash';
-import { startTheme } from './app/prefs';
+import { reloadPrefs, startTheme } from './app/prefs';
+import { decideSafeMode, resetIfAsked } from './app/safeMode';
 
 const plugins = (): Promise<void> => (import.meta.env.VITE_ENGINE === 'worker'
   ? Promise.resolve()
@@ -15,9 +16,13 @@ const plugins = (): Promise<void> => (import.meta.env.VITE_ENGINE === 'worker'
 
 // The startup splash (index.html, app/splash.ts) is up from the page's first paint; here it gets the version, the kept theme and its first step.
 void showAppVersion();
+// Safe mode (report 172, app/safeMode.ts): decided once the desktop's settings are back, before anything reads them; then no
+// extension plug-ins, and the workspace's settings read as Lapin's defaults for this run.
+let safe = false;
 void restoreUserSettings()
   .catch(() => undefined)
+  .then(async () => { resetIfAsked(); safe = await decideSafeMode(!new URLSearchParams(location.search).has('pane')).catch(() => false); reloadPrefs(); })
   .then(() => { paintTheme(startTheme()); setStage('modules'); })
-  .then(plugins)
+  .then(() => (safe ? undefined : plugins()))
   .catch((e: unknown) => { console.warn('Extensions: their interfaces were not loaded:', e); })
   .finally(() => import('./boot'));

@@ -61,7 +61,14 @@ var devExtensions = Environment.GetEnvironmentVariable(ExtensionLoader.DevVariab
 if (devExtensions != null)
     Console.Error.WriteLine($"lapin: DEVELOPER MODE: {ExtensionLoader.DevVariable}={devExtensions}: its extension modules load WITHOUT the store's signature check. Never use it for anything but testing your own extension.");
 List<ExtensionState> extensions;
-try { extensions = ExtensionLoader.Load(extensionHost, devExtensions); }
+// Safe mode (report 172, decision 1273): the desktop's Restart in safe mode, LAPIN_SAFE=1 or two starts that did not finish
+// start the engine with --safe: no extension module is loaded for this run, the installed ones are left as they are.
+if (Array.IndexOf(args, "--safe") >= 0)
+{
+    Console.Error.WriteLine("lapin: safe mode: extension modules not loaded for this run.");
+    extensions = [];
+}
+else try { extensions = ExtensionLoader.Load(extensionHost, devExtensions); }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 {
     Console.Error.WriteLine($"lapin: extension modules not loaded: {e.Message}");

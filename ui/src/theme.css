@@ -3474,6 +3474,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .render-button:hover { border-color: var(--accent); color: var(--accent); }
 /* The 3D view's Fit button (report 207): the plan's "Fit the model", above Render. */
 .render-button.fit-button { bottom: 104px; padding: 4px 6px; }
+.render-button.fit-button.fit-selection { bottom: 136px; }
 .mode-chip.render .mode-hint { font-variant-numeric: tabular-nums; }
 .render-dialog { width: min(540px, calc(100vw - 32px)); }
 .render-dialog .num { white-space: nowrap; }
@@ -3951,3 +3952,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .view-area:has(.parts-editor-bar) .viewcube-host { top: 104px; }
 .view-area:has(.parts-editor-bar) .hud-hint { top: 46px; z-index: 7; }
 .part-tree .part-list + .part-title { margin-top: 12px; }
+
+/* Safe mode's band (report 172): over the bottom of the window, above the status bar. */
+.safe-mode-band { position: fixed; left: 50%; transform: translateX(-50%); bottom: 34px; z-index: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: calc(100vw - 32px); padding: 6px 10px; border-radius: 8px; background: var(--hud, var(--panel)); border: 1px solid var(--accent); color: var(--ink); font-size: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.safe-mode-band svg { color: var(--accent); flex: none; }

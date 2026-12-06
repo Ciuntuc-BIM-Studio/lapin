@@ -133,7 +133,7 @@ Planurile hașurează la fel plăcile pe care le văd: fața de sus a unei plăc
 
 <!-- video section-3d -->
 
-Dublu clic pe **3D** deschide vederea 3D. Trage cu butonul stâng ca să te rotești în jurul modelului. Planul-cheie din dreapta sus arată de unde privești. **Plan**, **Persp** și **Încadrează** schimbă camera. Ca să păstrezi o cameră, duplică vederea 3D.
+Dublu clic pe **3D** deschide vederea 3D. Trage cu butonul stâng ca să te rotești în jurul modelului. Planul-cheie din dreapta sus arată de unde privești. **Plan**, **Persp** și **Încadrează** schimbă camera. Comenzile de zoom merg și în 3D: **Încadrează** (și <kbd>ZE</kbd>) încadrează modelul, butonul de sub el, arătat cât timp e ceva selectat, și <kbd>Shift</kbd>+<kbd>Z</kbd> (ZS) încadrează selecția, <kbd>+</kbd> și <kbd>-</kbd> apropie și depărtează, iar ZP aduce înapoi camera dinaintea ultimului zoom. Ca să păstrezi o cameră, duplică vederea 3D.
 
 Rotița mouse-ului face zoom spre punctul modelului de sub cursor, care rămâne pe loc pe ecran; zoomul se oprește chiar înainte de punct și nu trece niciodată prin el. O tragere cu butonul stâng rotește vederea în jurul mijlocului elementelor selectate, care rămâne pe loc pe ecran, ca să le vezi din toate părțile; fără nimic selectat se rotește în jurul punctului modelului de sub cursor de unde începe tragerea, iar în jurul mijlocului vederii dacă sub cursor nu e nimic. **Vedere → Zoom la cursor** și **Vedere → Rotire în jurul selecției** le opresc pe fiecare (rotița face atunci zoom spre mijlocul vederii, iar vederea se rotește în jurul mijlocului ei), la fel și casetele din proprietățile unei vederi 3D. Alegerea se păstrează pe acest calculator.
 

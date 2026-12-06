@@ -9,7 +9,7 @@ import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppWindow, Bot, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import { beginPanelDrag, DockOverlay, FloatingPanel, useKeepFloatsInWindow } from './shell/PanelDock';
-import { closeOverlay, columns, panelsOn, setPanelWidth, setStackRatio, type PanelId, type Side, showOverlay, showPropsTab, syncToolPropsTab, togglePanel, usePanels, type PanelTab } from './app/panels';
+import { closeOverlay, columns, panelsOn, setPanelWidth, setStackRatio, type PanelId, type Side, showOverlay, showPropsTab, syncToolPropsTab, togglePanel, unfoldPropsIfWanted, usePanels, type PanelTab } from './app/panels';
 import { assistantAvailable } from './assistant/available';
 import { useInterface } from './app/interface';
 import './app/highlight';
@@ -24,6 +24,7 @@ import { t as tr, useLang } from './i18n';
 import { brand } from './platform/brand';
 import { installTruncationTitles } from './shell/truncTitles';
 import { resolveTheme, setPrefs, usePrefs } from './app/prefs';
+import { SafeModeBand } from './shell/SafeModeBand';
 import { AbsentExtensionsNotice } from './shell/AbsentExtensionsNotice';
 import { CursorCoords } from './shell/CursorCoords';
 import { NavStyleMenu } from './shell/NavStyleMenu';
@@ -536,8 +537,23 @@ const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then(
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
 const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, preferences: PreferencesDialog, quickTools: QuickToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, placeOnSheet: PlaceOnSheetDialog };
 
+/** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
+function useOpenPropsOnSelect(): void {
+  const count = useUi((s) => s.selected.length);
+  const toolId = useUi((s) => s.tool);
+  const tool = findTool(toolId);
+  const hasToolProps = !!(tool && (tool.typed || tool.options || tool.properties));
+  const on = usePrefs((p) => p.openPropsOnSelect);
+  const was = useRef({ count, tool: hasToolProps });
+  useEffect(() => {
+    unfoldPropsIfWanted(on, was.current, { count, tool: hasToolProps });
+    was.current = { count, tool: hasToolProps };
+  }, [count, hasToolProps, on]);
+}
+
 function Workspace() {
   const open = useUi((s) => s.dialog);
+  useOpenPropsOnSelect();
   const Dialog = open ? dialog(open, shareDialogs) : null;
   const panels = usePanels();
   const ui = useInterface();
@@ -623,5 +639,5 @@ export function App() {
     if (isDesktop()) void import('@tauri-apps/api/window').then((w) => w.getCurrentWindow().setTitle(title)).catch(() => undefined);
   }, [screen, doc, doc?.path, doc?.dirty, lang]);
   if (screen === 'join') return <JoinGate onJoin={() => void connect()} />;
-  return <>{screen === 'start' ? <StartScreen /> : role === 'view' ? <ViewWindow /> : <Workspace />}<EngineNotice /><BusyOverlay /><ContextMenuHost /></>;
+  return <>{screen === 'start' ? <StartScreen /> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /></>;
 }

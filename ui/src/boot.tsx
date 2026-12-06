@@ -16,6 +16,7 @@ import { checkForUpdates } from './app/updates';
 import { startReplies } from './shell/replies';
 import { isGuest, savedName } from './engine/share';
 import { brand } from './platform/brand';
+import { startFinished } from './app/safeMode';
 
 // The product's name in the window and its brand's accent (products/<id>.json), over the theme's.
 document.title = brand.name;
@@ -47,6 +48,8 @@ void languageReady.then(() => {
   if (detached || isGuest()) hideSplash(); else watchStartup(useSession);
   createRoot(document.getElementById('root')!).render(<StrictMode><WindowBoundary><App /></WindowBoundary></StrictMode>);
   startTranslator(document.getElementById('root')!);
+  // The app shown for a while: this start finished, the next is a normal one (safe mode after two that did not: report 172).
+  if (!detached) setTimeout(startFinished, 10_000);
 });
 
 installRecentErrors();

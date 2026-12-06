@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyPanelsPart, clamp, clampRatio, columns, layoutName, panelsOn, setLayout, setStackRatio, setPanelWidth, nextPropsTabForTool, showOverlay, toggleBothPanels, togglePanel, usePanels } from './panels';
+import { applyPanelsPart, clamp, clampRatio, columns, layoutName, panelsOn, setLayout, setStackRatio, setPanelWidth, nextPropsTabForTool, showOverlay, toggleBothPanels, togglePanel, propsWanted, unfoldPropsIfWanted, usePanels } from './panels';
 
 describe('the side panels', () => {
   beforeEach(() => usePanels.setState({ browserSide: 'left', propsSide: 'right', stackRatio: 0.5, browserWidth: 250, propsWidth: 300, browserOpen: true, propsOpen: true, railsHidden: false, overlay: null }));
@@ -101,5 +101,25 @@ describe('nextPropsTabForTool', () => {
       propsTab: 'properties',
       prevPropsTab: undefined,
     });
+  });
+});
+
+describe('Properties opened on a selection (report 185)', () => {
+  const none = { count: 0, tool: false };
+  it('wants it on the change only: nothing selected to something, no tool to a tool', () => {
+    expect(propsWanted(none, { count: 2, tool: false })).toBe(true);
+    expect(propsWanted(none, { count: 0, tool: true })).toBe(true);
+    expect(propsWanted({ count: 1, tool: false }, { count: 3, tool: false })).toBe(false);
+    expect(propsWanted({ count: 1, tool: true }, { count: 1, tool: true })).toBe(false);
+  });
+  it('unfolds a folded panel, as Preferences says; never a floating one or in Focus', () => {
+    usePanels.setState({ propsOpen: false, propsFloat: null, railsHidden: false });
+    expect(unfoldPropsIfWanted(false, none, { count: 1, tool: false })).toBe(false);
+    expect(usePanels.getState().propsOpen).toBe(false);
+    usePanels.setState({ railsHidden: true });
+    expect(unfoldPropsIfWanted(true, none, { count: 1, tool: false })).toBe(false);
+    usePanels.setState({ railsHidden: false });
+    expect(unfoldPropsIfWanted(true, none, { count: 1, tool: false })).toBe(true);
+    expect(usePanels.getState().propsOpen).toBe(true);
   });
 });

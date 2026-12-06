@@ -15,6 +15,8 @@ The **Structure** tab holds the frame and the foundations.
   A beam hangs from the level above: its top is at the top of its level (the level's **Top level**, where the level above starts). **Properties → Placement → Top offset (from the level above)** moves it from there: 0 keeps its top on the level above, −50 lowers it 50 mm; **Top elevation** shows where its top is above ±0.00, and you can type that instead. If a beam is not where you expect, check the heights of the levels first ([Levels](levels.md)).
 - **Columns at grid** places a column at every crossing of the grid axes. To draw the axes, use **Annotate → Grid axis** (<kbd>GR</kbd>).
 
+**Changing a column's or a beam's type and size.** Select it: **Properties → Model (3D) → Structure** has its **Type** (several selected change together) and its material. Its section's size belongs to its type: **Structure types…** beside the list changes it for every element of the type, or makes a new type for this one.
+
 ## Temporary dimensions
 
 Select one column in a plan and Lapin draws its **temporary dimensions**, along each of its own axes, to the nearest parallel wall face, column or grid axis on each side; select one straight beam and they run across it to the parallel beams, walls and grid axes either side, and from each free end along it to the beam or wall it runs toward, as a [wall's](walls.md#temporary-dimensions) do.

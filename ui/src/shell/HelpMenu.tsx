@@ -25,6 +25,9 @@ import { modules, productInfo, replacements } from '../platform/modules';
 import { lazyPart } from '../platform/lazyPart';
 import { openOnboarding } from '../app/onboarding';
 import { MenuSub } from './MenuSub';
+import { resetPreferences, restartInSafeMode, restartNormally, useSafeMode } from '../app/safeMode';
+import { RESET_QUESTION } from './SafeModeBand';
+import { confirmAction } from './prompts';
 import { ConnectAgentDialog } from './ConnectAgentDialog';
 
 // Ask Lapin and its answers (help/faq.ts), fetched the first time it is opened.
@@ -118,6 +121,7 @@ export function HelpMenu() {
   // Messages: offered once this device has a key (a reply was asked for once), never to a guest of a shared session.
   const hasKey = useReplies((s) => s.settings !== null) && !isGuest();
   const unread = useReplies((s) => s.unread);
+  const safeOn = useSafeMode((s) => s.on);
   const info = useSession((s) => s.info);
   const lang = useLang((s) => s.lang);
   // A report asked for elsewhere (a part of the window that stopped): its form, filled in.
@@ -161,6 +165,13 @@ export function HelpMenu() {
                   onClick={() => { setOpen(false); setLang(l.id); }}>{l.name}</button>
               ))}
             </div>
+          </MenuSub>
+          {/* Break the glass (report 172, decision 1273): a start with no extensions and the default workspace, or the preferences reset. */}
+          <MenuSub label="Troubleshoot" toLeft>
+            {safeOn
+              ? <button type="button" role="menuitem" data-action="help-restart-normal" onClick={() => { setOpen(false); void restartNormally(); }}>Restart normally</button>
+              : <button type="button" role="menuitem" data-action="help-safe-mode" title="Lapin starts again with no extensions and its default workspace and preferences; yours are kept for the next normal start" onClick={() => { setOpen(false); void restartInSafeMode(); }}>Restart in safe mode</button>}
+            <button type="button" role="menuitem" data-action="help-reset-prefs" onClick={() => { setOpen(false); if (confirmAction(RESET_QUESTION)) void resetPreferences(); }}>Reset preferences…</button>
           </MenuSub>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); setAbout(true); }}>About Lapin…</button>
           <span className="muted small menu-note">Lapin {info?.engineVersion ?? ''}</span>

@@ -32,6 +32,13 @@ const PLAN_SECTIONS = new Set([
   'phase', 'phases', 'planning', 'schedule', 'tasks', 'cost', 'estimate', 'quantities', 'work',
 ]);
 
+/**
+ * Sections whose id reads like a discipline's but which hold the element itself: a column's, beam's, footing's or pile's
+ * Structure section is its type (and so its size), its material and its level (report 241: under Data / Info the type of a
+ * column could not be found where its dimensions are).
+ */
+const MODEL_SECTIONS = new Set(['structure']);
+
 const ADVANCED_MODEL_SECTIONS = new Set([
   'autoJoin', 'array', 'group', 'light', 'cleanups', 'overrides',
 ]);
@@ -39,6 +46,7 @@ const ADVANCED_MODEL_SECTIONS = new Set([
 /** Map a module PropertySectionDef id to one of the four Properties panel tabs. */
 export function propsTabOf(sectionId: string): PropsTab {
   const k = sectionId.toLowerCase();
+  if (MODEL_SECTIONS.has(sectionId)) return 'model';
   if (VIEW_SECTIONS.has(sectionId) || k.includes('view') || k.includes('graphic') || k.includes('hatch') || k.includes('symbol') || k.includes('callout') || k.includes('titleblock')) return 'view';
   if (PLAN_SECTIONS.has(sectionId) || k.includes('phase') || k.includes('cost') || (k.includes('plan') && !k.includes('plant') && !k.includes('plane')) || k.includes('quant') || k.includes('sched') || k.includes('4d') || k.includes('5d')) return 'plan';
   if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif') || k.includes('ifc')) return 'data';

@@ -3,7 +3,7 @@
  * clicked, a light panel or an air diffuser in the cell clicked), the ceiling types' dialog (the
  * system, the tile, the grid, the hangers, the colours, where a new ceiling is hung: under the slab with a
  * plenum, or at a height over the finished floor, issue #145) and the ceiling in the inspector (its type, its
- * height and what it is measured from, fixtures laid out every so many cells).
+ * height and what it is measured from, its grid's origin and turn, fixtures laid out every so many cells).
  */
 
 import { EllipseShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
@@ -16,6 +16,7 @@ import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { ofClass, relatedOf, typeOf } from '../../engine/model';
 import { LengthField, NumberField } from '../../shell/cells';
+import { gridFrame, gridSpecOf, normTurn } from './ceilingGrid';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { PendingDialog } from '../core/PendingDialog';
 import { newElement, typedBy } from './NewElement';
@@ -179,6 +180,7 @@ export function CeilingSection({ node }: { node: NodeDto }) {
   const height = typeof node.props.height === 'number' ? node.props.height : 2.7;
   const fixtures = (node.props.fixtures as { kind: string }[] | undefined) ?? [];
   const set = (args: Record<string, unknown>) => void execute('architecture.updateCeiling', { id: node.id, ...args });
+  const grid = gridFrame(node, gridSpecOf(type));
   return (
     <div className="layers">
       <label className="type-pick">
@@ -199,9 +201,22 @@ export function CeilingSection({ node }: { node: NodeDto }) {
             </select></dd>
           </>
         )}
+        {/* The grid moved or turned, the outline staying (report 184, decision 1271); the grips in plan do the same. */}
+        <dt title="Where the grid starts: a corner of its cells. Drag the grid's grip in a plan, or type it here; the outline stays">Grid origin X</dt>
+        <dd><LengthField testId="ceiling-grid-x" metres={grid.origin.x} readOnly={!node.editable} onCommit={(m) => { if (m != null) set({ origin: [m, grid.origin.y] }); }} /></dd>
+        <dt title="Where the grid starts: a corner of its cells. Drag the grid's grip in a plan, or type it here; the outline stays">Grid origin Y</dt>
+        <dd><LengthField testId="ceiling-grid-y" metres={grid.origin.y} readOnly={!node.editable} onCommit={(m) => { if (m != null) set({ origin: [grid.origin.x, m] }); }} /></dd>
+        <dt title="The grid's own turn about its origin, on top of the type's rotation">Grid turn</dt>
+        <dd><NumberField testId="ceiling-grid-turn" value={grid.turn} suffix="°" readOnly={!node.editable} onCommit={(n) => { if (n != null) set({ gridRotation: normTurn(n), ...(grid.own ? {} : { origin: [grid.origin.x, grid.origin.y] }) }); }} /></dd>
         <dt>Light panels</dt><dd><span className="num">{fixtures.filter((f) => f.kind === 'light').length}</span></dd>
         <dt>Air diffusers</dt><dd><span className="num">{fixtures.filter((f) => f.kind === 'diffuser').length}</span></dd>
       </dl>
+      {(grid.own || grid.turn !== 0) && (
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          {grid.own && <button type="button" className="btn" data-action="ceiling-grid-centre" disabled={!node.editable} title="The grid's origin back to the default: the cut tiles at the edges even" onClick={() => set({ origin: null })}>Centre the grid</button>}
+          {grid.turn !== 0 && <button type="button" className="btn" data-action="ceiling-grid-unturn" disabled={!node.editable} title="The grid laid as its type turns it" onClick={() => set({ gridRotation: null })}>Grid as the type turns it</button>}
+        </div>
+      )}
       <p className="eyebrow">Lay out</p>
       <div className="row small">
         <span>Every</span>

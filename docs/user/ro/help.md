@@ -27,6 +27,11 @@ Butonul **?** de lângă Ask Me deschide meniul de ajutor:
 - **Comunitatea (Skool)** e locul cursurilor și al celorlalte materiale ale echipei.
 - **Conectează un agent AI…** (doar în aplicația desktop) dă comenzile care leagă Claude Code, Claude Desktop, Gemini CLI sau alt client MCP de Lapin-ul deschis: vezi [Conectează un agent AI](mcp.md).
 - **Caută actualizări…** există doar în aplicația desktop.
+- **Depanare** e drumul înapoi când Lapin se poartă ciudat după o setare sau o extensie:
+  - **Repornește în mod sigur** pornește Lapin din nou fără extensii (în aplicația desktop nici motorul nu încarcă vreuna) și cu spațiul de lucru și preferințele implicite ale Lapin. Setările tale nu sunt atinse: revin la următoarea pornire normală. O bandă în partea de jos a ferestrei spune că modul sigur e pornit, cu **Repornește normal** și **Resetează preferințele…**.
+  - **Resetează preferințele…** pune preferințele și spațiul de lucru (panourile, panglica și barele, scurtăturile, afișarea, opțiunile ținute minte de unelte) înapoi la cele implicite ale Lapin și pornește Lapin din nou. Bibliotecile tale (cartușe, simboluri, hașuri, documente, liste de prețuri, Uneltele mele), proiectele recente, limba, extensiile și conturile rămân.
+
+  Când Lapin nu ajunge nici până la meniu: după două porniri la rând care nu s-au încheiat, următoarea e singură în mod sigur. În versiunea web adaugă `?safe=1` la adresă; aplicația desktop pornește în mod sigur și cu `--safe` în linia de comandă sau cu `LAPIN_SAFE=1` în mediu.
 - **Despre Lapin…** arată versiunea, licența, un link spre codul sursă și ce înseamnă helpware. La **Grafică și sistem** arată ce desenează Lapin pe acest calculator: placa grafică și driverul ei, dacă desenul se face în software (de procesor, fără placa grafică: mult mai încet), scara ecranului și, în aplicația desktop, sistemul și vizualizatorul web în care se desenează fereastra. Pe Linux adaugă sesiunea (Wayland sau X11), mediul desktop și comutatoarele WebKitGTK setate. **Copiază** copiază totul ca text. Lipește-l în raport sau în postarea de pe forum când Lapin merge greu sau desenează greșit, mai ales pe Linux: de multe ori arată cauza imediat.
 
   ![Despre Lapin](shots/about.webp)
