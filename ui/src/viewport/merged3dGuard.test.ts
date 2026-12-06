@@ -32,7 +32,8 @@ beforeEach(() => { vi.useFakeTimers(); clock = 0; });
 afterEach(() => { vi.useRealTimers(); setMergeSeeThrough(null); });
 
 describe('see-through parts', () => {
-  it('draw as themselves: the opaque parts merged, the glass not, hidden part by part while drawn', () => {
+  it('draw as themselves when asked for (lapin.merge3dTransparent = 0): the opaque parts merged, the glass not, hidden part by part while drawn', () => {
+    setMergeSeeThrough(false);
     const w = window3('w', 0);
     const leaves = mergeable(w)!;
     expect(leaves).toHaveLength(2);
@@ -53,7 +54,8 @@ describe('see-through parts', () => {
     expect(w.children.every((c) => c.visible)).toBe(true);
   });
 
-  it('an element all see-through (X-ray) is drawn as itself but for its edges', () => {
+  it('an element all see-through (X-ray) is drawn as itself but for its edges (one by one)', () => {
+    setMergeSeeThrough(false);
     const g = window3('x', 0);
     ((g.children[0] as THREE.Mesh).material as THREE.Material).transparent = true;
     const leaves = mergeable(g)!;

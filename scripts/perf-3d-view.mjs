@@ -38,6 +38,9 @@ const merge = process.env.LAPIN_MERGE !== '0';
 // LAPIN_LOD=0: no distance levels for the merged drawing; LAPIN_MERGE_WORKER=1: merged in a worker, not on the page (decision 1207).
 const lod = process.env.LAPIN_LOD !== '0';
 const mergeWorker = process.env.LAPIN_MERGE_WORKER === '1';
+// LAPIN_MERGE_TRANSPARENT=0|1: see-through parts one by one, or merged per chunk regardless of order (localStorage
+// lapin.merge3dTransparent); unset: the default (merged in drawing order where that is exact, decision 1210).
+const mergeTransparent = process.env.LAPIN_MERGE_TRANSPARENT ?? null;
 const outFile = arg('--out', null);
 
 const free = () => new Promise((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
@@ -80,8 +83,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); });
-await page.addInitScript(([merge, lod, mergeWorker, display]) => {
-  try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); } catch { /* kept */ }
+await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent]) => {
+  try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); if (mergeTransparent !== null) localStorage.setItem('lapin.merge3dTransparent', mergeTransparent); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
   const stats = { draws: 0, instanced: 0, triangles: 0, lines: 0, frameMs: 0 };
   window.__draw = stats;
@@ -101,7 +104,7 @@ await page.addInitScript(([merge, lod, mergeWorker, display]) => {
   wrap(window.WebGLRenderingContext?.prototype);
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker, display]);
+}, [merge, lod, mergeWorker, display, mergeTransparent]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -212,6 +215,14 @@ const alone = await ev(async () => {
     if (r) { const now = stateOf(r.object); const d = []; for (let i = 0; i < Math.max(now.length, r.baked.length); i++) if (now[i] !== r.baked[i]) d.push([i, r.baked[i], now[i]]); out.diff = { id: r.id, len: [r.baked.length, now.length], d: d.slice(0, 12) }; }
     out.left = m.stats.left;
   }
+  // See-through meshes (decision 1210): in a through batch, or drawn one by one (and why: partial, not merged).
+  const st = { inBatch: 0, partialRecords: 0, transparentLeaves: 0 };
+  for (const r of m.records.values()) {
+    st.inBatch += r.thrPlaced?.length ?? 0;
+    if (r.partial) st.partialRecords++;
+    if (r.object.visible) r.object.traverse((o) => { if (o.visible && o.isMesh && o.material?.transparent) st.transparentLeaves++; });
+  }
+  out.seeThrough = st;
   for (const r of m.records.values()) {
     if (r.in) continue;
     let leaves = 0, why = '';
@@ -225,7 +236,7 @@ const alone = await ev(async () => {
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
 console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
 // The merge's time on the page's thread (gathering, sending, making the batches) and in the worker, since the view opened.
-const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs) } : null; });
+const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs), through: `${s.throughOn}/${s.through} on, off at [${s.throughOff}], built in ${Math.round(s.throughBuildMs)} ms, frame check ${s.throughMs.toFixed(2)} ms` } : null; });
 if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
 
 /** One frame turned (the camera moved, the view drawn): its draw calls and the main thread's time in the frame's callbacks. */

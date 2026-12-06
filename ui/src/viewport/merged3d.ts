@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { MergeRunner, mergeParts, type MergeBatchRequest, type MergedArrays, type PartArrays } from './mergeArrays';
 import { MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions, type SizeClass } from './mergedLod';
 import type { LodCamera } from './lod';
+import { centreOf, ThroughBatch, type ThroughMember } from './mergedThrough';
 
 /** A chunk's size: a band of height and a cell in plan (m). */
 export const CHUNK_Z = 6;
@@ -40,21 +41,43 @@ export function mergeWanted(): boolean {
 /** The switch set from here (the render guard's, scripts/render-guard.mjs: null reads localStorage again). */
 export function setMergeWanted(on: boolean | null): void { wanted = on; }
 
-let seeThrough: boolean | null = null;
 /**
- * See-through faces and lines (blended: X-ray, glass, faded phases) merged too, only when asked for on this browser
- * (localStorage `lapin.merge3dTransparent` = '1'). By default each draws as itself: three sorts blended objects back to front
- * one by one, and a batch of many is sorted as one, so where see-through faces of different colours overlap the picture
- * changes (the render guard measured it in X-ray, decision 1208). Opaque parts of the same element stay merged.
+ * How see-through faces and lines (blended: glass, X-ray, faded phases) are drawn. three sorts blended objects back to front
+ * one by one, and a batch of many merged per chunk is sorted as one, so where see-through faces overlap the picture changes
+ * (the render guard measured it in X-ray, decision 1208).
+ *   'sorted' (the default): merged per material over the whole view, the batch's triangles written in the order three would
+ *            draw the objects one by one (mergedThrough.ts, decision 1210), drawn so only in a frame where nothing else
+ *            blended of their render order is drawn; otherwise, and for see-through lines, each draws as itself.
+ *   'one':   each draws as itself (localStorage `lapin.merge3dTransparent` = '0'; decision 1208's way).
+ *   'chunk': merged with the opaque parts per chunk, whatever the order (`lapin.merge3dTransparent` = '1': speed over the
+ *            sorting).
+ * Opaque parts of the same element stay merged in every case.
  */
-export function mergeSeeThrough(): boolean {
-  if (seeThrough === null) { try { seeThrough = globalThis.localStorage?.getItem('lapin.merge3dTransparent') === '1'; } catch { seeThrough = false; } }
+export type SeeThroughMode = 'sorted' | 'one' | 'chunk';
+let seeThrough: SeeThroughMode | null = null;
+export function seeThroughMode(): SeeThroughMode {
+  if (seeThrough === null) {
+    try {
+      const v = globalThis.localStorage?.getItem('lapin.merge3dTransparent');
+      seeThrough = v === '1' ? 'chunk' : v === '0' ? 'one' : 'sorted';
+    } catch { seeThrough = 'sorted'; }
+  }
   return seeThrough;
 }
-export function setMergeSeeThrough(on: boolean | null): void { seeThrough = on; }
+/** Whether see-through parts merge per chunk regardless of order (`lapin.merge3dTransparent` = '1'). */
+export function mergeSeeThrough(): boolean { return seeThroughMode() === 'chunk'; }
+/** The mode set from here (true: 'chunk', false: 'one'; null reads localStorage again). */
+export function setMergeSeeThrough(on: boolean | SeeThroughMode | null): void { seeThrough = on === true ? 'chunk' : on === false ? 'one' : on; }
 
-/** The leaves mergeable() found, and whether the element also has parts drawn as themselves (see-through ones). */
-export type Mergeable = Leaf[] & { partial?: boolean };
+/**
+ * The leaves mergeable() found (merged per chunk), its see-through meshes merged in drawing order (`through`, mode 'sorted'),
+ * and whether the element also has parts always drawn as themselves (`partial`: see-through ones in mode 'one', see-through
+ * lines, a mirrored or reordered see-through mesh).
+ */
+export type Mergeable = Leaf[] & { partial?: boolean; through?: THREE.Mesh[] };
+
+/** Whether mergeable() found anything to merge. */
+export const anyMerged = (m: Mergeable | null | undefined): boolean => !!m && (m.length > 0 || !!m.through?.length);
 
 /** An element's object as the view keeps it. */
 export interface MergeEntry { object: THREE.Object3D }
@@ -70,6 +93,9 @@ interface Gathered {
 type Leaf = THREE.Mesh | THREE.LineSegments;
 interface Placed { leaf: Leaf; batch: Batch; start: number; count: number }
 
+/** A through batch's member and its element's record. */
+type Owned = ThroughMember & { owner: Rec };
+
 interface Rec {
   id: string;
   object: THREE.Object3D;
@@ -82,6 +108,9 @@ interface Rec {
   placed: Placed[];
   /** Some of its parts draw as themselves (see-through ones): its merged parts are hidden one by one, not the element. */
   partial: boolean;
+  /** Its see-through meshes merged in drawing order (mode 'sorted'), and where they are while a through batch holds them. */
+  through: THREE.Mesh[];
+  thrPlaced: { leaf: THREE.Mesh; batch: ThroughBatch }[];
   /** Its state when merged (null: not merged), and when last looked at. */
   baked: number[] | null;
   seen: number[] | null;
@@ -186,7 +215,7 @@ function level(o: THREE.Object3D): 'finest' | 'coarser' | undefined {
 export function mergeable(object: THREE.Object3D): Mergeable | null {
   if (!object.visible) return null;
   const leaves: Mergeable = [];
-  const blended = mergeSeeThrough();
+  const mode = seeThroughMode();
   const stack: THREE.Object3D[] = [object];
   let triangles = 0;
   while (stack.length) {
@@ -212,9 +241,11 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
           if (uv && ((uv as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || uv.itemSize !== 2)) return null;
         }
         if (pos.count) {
-          // See-through: drawn as itself, sorted with the others (mergeSeeThrough).
-          if (mat.transparent && !blended) leaves.partial = true;
-          else { leaves.push(leaf); if (x.isMesh) triangles += (g.index ? g.index.count : pos.count) / 3; }
+          const tris = x.isMesh ? (g.index ? g.index.count : pos.count) / 3 : 0;
+          // See-through (seeThroughMode): in drawing order, merged per chunk, or drawn as itself.
+          if (!mat.transparent || mode === 'chunk') { leaves.push(leaf); triangles += tris; }
+          else if (mode === 'sorted' && x.isMesh && throughOk(leaf as THREE.Mesh)) { (leaves.through ??= []).push(leaf as THREE.Mesh); triangles += tris; }
+          else leaves.partial = true;
         }
       }
     }
@@ -222,6 +253,17 @@ export function mergeable(object: THREE.Object3D): Mergeable | null {
   }
   if (object.userData.lods && triangles > LOD_MERGE_TRIANGLES) return null;
   return leaves;
+}
+
+/**
+ * Whether a see-through mesh can be merged in drawing order: not mirrored (three turns a mirrored object's front faces, which
+ * the batch's world coordinates would not), and sorted among the other objects of the render group 0 (no group of its own
+ * with an order: three sorts a group's order first).
+ */
+function throughOk(leaf: THREE.Mesh): boolean {
+  if (leaf.matrixWorld.determinant() <= 0) return false;
+  for (let p: THREE.Object3D | null = leaf.parent; p; p = p.parent) if ((p as THREE.Group).isGroup) return p.renderOrder === 0;
+  return true;
 }
 
 /** An element's drawn state, as numbers: what is visible in it, its materials and their colours, glow and opacity, its place. */
@@ -337,6 +379,11 @@ export function buildBatch(key: string, chunk: string, leaves: Leaf[], size = In
 }
 const IDENTITY = new THREE.Matrix4();
 
+/** A see-through mesh's key for a through batch (the whole view's): kind, material, shadows, render order, captures. */
+function throughKey(l: THREE.Mesh, skip: boolean): string {
+  return `T#${skip ? 'k#' : ''}${l.geometry.getAttribute('uv') ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+}
+
 /** A leaf's key: its chunk, its element's size class (mergedLod.ts), kind, material and how it casts and takes shadows. */
 function leafKey(chunk: string, size: number, l: Leaf, skip = false): string {
   const lines = (l as THREE.LineSegments).isLineSegments === true;
@@ -349,6 +396,12 @@ export class MergedLayer {
   readonly group = new THREE.Group();
   readonly records = new Map<string, Rec>();
   readonly batches = new Map<string, Batch>();
+  /** The see-through meshes merged in drawing order, per material over the whole view (mergedThrough.ts, decision 1210). */
+  readonly through = new Map<string, ThroughBatch>();
+  private thrDirty = false;
+  /** Changes when an element joins or leaves the merged drawing (a through batch writes its order again). */
+  private version = 0;
+  private readonly byObject = new Map<THREE.Object3D, Rec>();
   private readonly chunks = new Map<string, Set<string>>();
   private readonly dirty = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -374,7 +427,9 @@ export class MergedLayer {
   private holding = false;
   private held: THREE.Object3D[] = [];
   /** What the last rebuild and the last frame did, for the run's measures and the tests. */
-  readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0 };
+  readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0,
+    /** Through batches built, drawn in the last frame, and what kept the others off (another blended thing of their order). */
+    through: 0, throughOn: 0, throughOff: '' as string, throughMs: 0, throughBuildMs: 0 };
 
   /**
    * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
@@ -390,7 +445,7 @@ export class MergedLayer {
   /** Whether a merge is still to come: chunks waiting or away, or an element's change not settled yet (the render guard waits). */
   get busy(): boolean {
     if (!this.enabled_) return false;
-    if (this.dirty.size || this.timer !== null || this.sent.size) return true;
+    if (this.dirty.size || this.timer !== null || this.sent.size || this.thrDirty) return true;
     for (const r of this.records.values()) if (r.since !== null) return true;
     return false;
   }
@@ -433,8 +488,9 @@ export class MergedLayer {
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
       const { chunk, size } = placeOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, baked: null, seen: null, in: false, since: null };
+      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, through: [], thrPlaced: [], baked: null, seen: null, in: false, since: null };
       this.records.set(id, r);
+      this.byObject.set(e.object, r);
       let set = this.chunks.get(chunk);
       if (!set) this.chunks.set(chunk, (set = new Set()));
       set.add(id);
@@ -447,6 +503,8 @@ export class MergedLayer {
   private drop(r: Rec): void {
     if (r.in) this.leave(r);
     this.records.delete(r.id);
+    if (this.byObject.get(r.object) === r) this.byObject.delete(r.object);
+    if (r.thrPlaced.length) this.thrDirty = true;
     this.chunks.get(r.chunk)?.delete(r.id);
     this.dirty.add(r.chunk);
   }
@@ -461,6 +519,7 @@ export class MergedLayer {
       a.needsUpdate = true;
     }
     r.in = false;
+    this.version++;
     this.stats.left++;
   }
 
@@ -473,6 +532,7 @@ export class MergedLayer {
       a.needsUpdate = true;
     }
     r.in = true;
+    this.version++;
   }
 
   /** The merged elements' states compared with what they were merged as (after a change, or now and then while turning). */
@@ -491,13 +551,13 @@ export class MergedLayer {
         wait = true;
         continue;
       }
-      if (r.baked && r.placed.length && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; continue; }
+      if (r.baked && (r.placed.length || r.thrPlaced.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; continue; }
       if (!same(r.seen, s)) { r.seen = s.slice(); r.since = t; wait = true; continue; }
       if (r.since === null) continue;
       if (t - r.since < SETTLE_MS) { wait = true; continue; }
       r.since = null;
       // Settled as it is now: merged again with its chunk, when it can be (a lit or a level-of-detail element cannot).
-      if (mergeable(r.object)?.length) this.dirty.add(r.chunk);
+      if (anyMerged(mergeable(r.object))) this.dirty.add(r.chunk);
     }
     this.count();
     if (this.dirty.size || wait) this.schedule(wait && !this.dirty.size ? SETTLE_MS : DEBOUNCE_MS);
@@ -526,7 +586,13 @@ export class MergedLayer {
   tick(budget = SLICE_MS): void {
     if (!this.enabled_ || this.disposed) return;
     // A state that waited may have settled: looked at again first.
-    if (!this.dirty.size) { this.check(); if (!this.dirty.size) return; }
+    if (!this.dirty.size) {
+      this.check();
+      if (!this.dirty.size) {
+        if (this.thrDirty && !this.sent.size) { this.rebuildThrough(); this.changed(); }
+        return;
+      }
+    }
     const t0 = this.now();
     const threaded = this.runner.threaded;
     for (const chunk of [...this.dirty]) {
@@ -534,6 +600,7 @@ export class MergedLayer {
       if (threaded) this.send(chunk); else this.rebuild(chunk);
       if (this.now() - t0 > budget) break;
     }
+    if (!this.dirty.size && !this.sent.size && this.thrDirty) this.rebuildThrough();
     this.stats.rebuildMs = this.now() - t0;
     this.stats.mainMs += this.stats.rebuildMs;
     this.count();
@@ -550,7 +617,7 @@ export class MergedLayer {
       const r = this.records.get(id)!;
       r.object.updateWorldMatrix(true, true);
       const leaves = mergeable(r.object);
-      members.push({ rec: r, state: stateOf(r.object), leaves: leaves?.length ? leaves : null });
+      members.push({ rec: r, state: stateOf(r.object), leaves: anyMerged(leaves) ? leaves : null });
       if (!leaves?.length) continue;
       for (const l of leaves) {
         const k = leafKey(chunk, r.size, l, r.skip);
@@ -569,6 +636,9 @@ export class MergedLayer {
       const r = m.rec;
       r.placed = []; r.in = false; r.baked = null; r.since = null;
       r.partial = !!m.leaves?.partial;
+      if (r.thrPlaced.length || m.leaves?.through?.length) this.thrDirty = true;
+      r.through = m.leaves?.through ?? [];
+      r.thrPlaced = [];
       r.seen = m.state;
       if (m.leaves) { r.baked = m.state; r.in = true; }
     }
@@ -584,7 +654,53 @@ export class MergedLayer {
     // The merged elements' own buffers let go on the graphics chip (kept in memory for picking; sent again if one draws alone).
     for (const m of g.members) if (m.rec.in) for (const p of m.rec.placed) p.leaf.geometry.dispose();
     if (!this.chunks.get(chunk)?.size) this.chunks.delete(chunk);
+    this.version++;
     this.lod.invalidate();
+  }
+
+  /**
+   * The through batches made again from the merged elements' see-through meshes (once no chunk is left to merge): one per
+   * material and render order over the whole view. A render order holding more than one material is not merged (they would be
+   * sorted among each other one by one, decision 1210): its meshes draw as themselves, as X-ray's many colours do.
+   */
+  private rebuildThrough(): void {
+    const t0 = this.now();
+    this.thrDirty = false;
+    for (const b of this.through.values()) b.dispose();
+    this.through.clear();
+    const byKey = new Map<string, { leaf: THREE.Mesh; rec: Rec }[]>();
+    const keysAt = new Map<number, Set<string>>();
+    for (const r of this.records.values()) {
+      r.thrPlaced = [];
+      if (!r.baked || !r.through.length) continue;
+      for (const leaf of r.through) {
+        const k = throughKey(leaf, r.skip);
+        const list = byKey.get(k);
+        if (list) list.push({ leaf, rec: r }); else byKey.set(k, [{ leaf, rec: r }]);
+        let at = keysAt.get(leaf.renderOrder);
+        if (!at) keysAt.set(leaf.renderOrder, (at = new Set()));
+        at.add(k);
+      }
+    }
+    // A member is drawn from its batch while its element is merged as it was when the batch was made (not merged again since,
+    // nor gone): a chunk merged again leaves its see-through meshes to themselves until the batches are made again.
+    const active = (m: ThroughMember): boolean => { const o = (m as Owned).owner; return o.in && o.thrPlaced.length > 0 && this.records.get(o.id) === o; };
+    const version = (): number => this.version;
+    for (const [k, list] of byKey) {
+      if ((keysAt.get(list[0].leaf.renderOrder)?.size ?? 0) > 1) continue;
+      const { batch, ranges } = buildBatch(k, 'through', list.map((x) => x.leaf));
+      const members: Owned[] = list.map((x, i) => ({ rec: x.rec.id, owner: x.rec, start: ranges[i].start, count: ranges[i].count, centre: centreOf(x.leaf), id: x.leaf.id }));
+      batch.object.name = 'merged-through';
+      const tb = new ThroughBatch(k, batch.object as THREE.Mesh, batch.pristine, members, active, version);
+      this.through.set(k, tb);
+      this.group.add(tb.object);
+      for (const x of list) x.rec.thrPlaced.push({ leaf: x.leaf, batch: tb });
+    }
+    // Members merged in a record that still holds see-through meshes outside any batch draw as themselves (partial).
+    this.version++;
+    this.stats.through = this.through.size;
+    if (!this.through.size) { this.stats.throughOn = 0; this.stats.throughOff = ''; }
+    this.stats.throughBuildMs = this.now() - t0;
   }
 
   /** A chunk's batches made again from its mergeable elements as they are now, here and now. */
@@ -625,6 +741,7 @@ export class MergedLayer {
       this.apply(chunk, g, new Map(reply.batches.map((b) => [b.key, b.arrays])));
       this.stats.mainMs += this.now() - t0;
       this.stats.applied++;
+      if (!this.dirty.size && !this.sent.size && this.thrDirty) this.rebuildThrough();
       // Compared on the next frame: what changed while it was away leaves its batch then.
       this.stale_ = true;
       this.count();
@@ -635,7 +752,7 @@ export class MergedLayer {
   private count(): void {
     let merged = 0, alone = 0;
     for (const r of this.records.values()) if (r.in) merged++; else alone++;
-    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size;
+    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size;
   }
 
   private disposeBatch(b: Batch): void {
@@ -657,24 +774,76 @@ export class MergedLayer {
 
   /** Before the scene is drawn: the merged elements hidden, the merged meshes shown (states compared first when stale). */
   before(): void {
-    if (!this.enabled_ || !this.batches.size) return;
+    if (!this.enabled_ || (!this.batches.size && !this.through.size)) return;
     if (this.holding) {
       for (const b of this.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
+      for (const b of this.through.values()) if (b.skip && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
     } else if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
     for (const r of this.records.values()) {
       if (!r.in) continue;
       // Skipped by the capture: its batches are not drawn.
       if (this.holding && r.skip && !r.object.visible) continue;
       // Hidden just for this drawing (a capture's): out of the merged meshes too, back when it shows again.
-      if (!r.object.visible) { this.leave(r); r.seen = null; r.since = null; continue; }
-      if (r.partial) {
+      if (!r.object.visible) { this.leave(r); r.seen = null; r.since = null; }
+    }
+    if (this.through.size) this.throughFrame();
+    for (const r of this.records.values()) {
+      if (!r.in || !r.object.visible) continue;
+      const thrOn = r.thrPlaced.length === r.through.length && r.thrPlaced.every((p) => p.batch.on);
+      if (r.partial || !thrOn) {
         for (const p of r.placed) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
+        for (const p of r.thrPlaced) if (p.batch.on && p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
         continue;
       }
       r.object.visible = false;
       this.hidden.push(r.object);
     }
     this.group.visible = true;
+  }
+
+  /**
+   * Which through batches draw in this frame: those alone among the blended things of their render order (in render group 0)
+   * that the frame would draw otherwise. The scene is looked over once, the merged elements whose parts are all in batches
+   * passed by (nothing of theirs is drawn as itself); anything else blended and visible, an element's see-through part drawn
+   * as itself or an overlay, keeps the batches of its render order off, so their members draw one by one, as three sorts them.
+   */
+  private throughFrame(): void {
+    const t0 = this.now();
+    const blocked = new Set<number>();
+    const root = this.group.parent;
+    const byOrder = new Map<number, number>();
+    for (const b of this.through.values()) byOrder.set(b.renderOrder, (byOrder.get(b.renderOrder) ?? 0) + 1);
+    if (root) {
+      const stack: [THREE.Object3D, number][] = [];
+      for (const c of root.children) stack.push([c, 0]);
+      while (stack.length) {
+        const [o, go] = stack.pop()!;
+        if (o === this.group || !o.visible) continue;
+        const r = this.byObject.get(o);
+        if (r && r.in && !r.partial && r.thrPlaced.length === r.through.length) continue;
+        const own = r && r.in ? r : null;
+        const order = (o as THREE.Group).isGroup ? o.renderOrder : go;
+        const x = o as THREE.Mesh & { isLine?: boolean; isPoints?: boolean; isSprite?: boolean };
+        if (order === 0 && (x.isMesh || x.isLine || x.isPoints || x.isSprite) && !blocked.has(o.renderOrder) && byOrder.has(o.renderOrder)) {
+          const mats = Array.isArray(x.material) ? x.material : x.material ? [x.material] : [];
+          // A merged element's own parts: its opaque ones in batches, its see-through ones in a through batch (not blocking).
+          const placed = own && (own.placed.some((p) => p.leaf === o) || own.thrPlaced.some((p) => p.leaf === o));
+          if (!placed && mats.some((m) => m.visible && m.transparent)) blocked.add(o.renderOrder);
+        }
+        for (const c of o.children) stack.push([c, order]);
+      }
+    }
+    let on = 0;
+    const off: string[] = [];
+    for (const b of this.through.values()) {
+      // Off by its draw range, not its visibility: that is others' to set (the occlusion pass hides see-through meshes).
+      b.on = !blocked.has(b.renderOrder) && byOrder.get(b.renderOrder) === 1;
+      b.object.geometry.drawRange.count = b.on ? Infinity : 0;
+      if (b.on) on++; else off.push(String(b.renderOrder));
+    }
+    this.stats.throughOn = on;
+    this.stats.throughOff = off.join(',');
+    this.stats.throughMs = this.now() - t0;
   }
 
   /** After it is drawn: the scene as it was. */
@@ -695,7 +864,13 @@ export class MergedLayer {
   }
 
   /** How many draws the merged meshes make (those with something in them). */
-  draws(): number { return this.batches.size; }
+  draws(): number { return this.batches.size + this.through.size; }
+
+  /** The merged meshes' objects, per chunk and through batches (a capture puts out their glow). */
+  *objects(): IterableIterator<THREE.Mesh | THREE.LineSegments> {
+    for (const b of this.batches.values()) yield b.object;
+    for (const b of this.through.values()) yield b.object;
+  }
 
   dispose(): void {
     this.disposed = true;
@@ -704,6 +879,9 @@ export class MergedLayer {
     this.timer = null;
     for (const b of this.batches.values()) this.disposeBatch(b);
     this.batches.clear();
+    for (const b of this.through.values()) b.dispose();
+    this.through.clear();
+    this.byObject.clear();
     this.records.clear();
     this.chunks.clear();
     this.dirty.clear();

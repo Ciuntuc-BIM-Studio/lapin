@@ -40,6 +40,9 @@ const gpu = args.includes('--gpu');
 const only = arg('--only', null);
 const [width, height] = arg('--size', '960x600').split('x').map(Number);
 const outDir = resolve(arg('--out', join(root, 'build', 'render-guard')));
+// LAPIN_MERGE_TRANSPARENT=0|1: see-through parts one by one, or merged per chunk whatever the order, in the merged and current
+// pictures (localStorage lapin.merge3dTransparent); unset: the default, merged in drawing order (decision 1210).
+const seeThrough = process.env.LAPIN_MERGE_TRANSPARENT ?? null;
 
 /** A pixel is changed when one of its channels differs by more than this (0–255). */
 export const PIXEL_T = 24;
@@ -63,6 +66,8 @@ const POSES = {
   whole: { azimuth: 0.75, pitch: -0.5, scale: 1 },
   near: { azimuth: 0.6, pitch: -0.25, scale: 0.3, at: [0, 0] },
   far: { azimuth: 0.75, pitch: -0.5, scale: 4.5 },
+  // Low along a facade, its panes one behind another (the glass cases, decision 1210).
+  along: { azimuth: 0.08, pitch: -0.12, scale: 0.8 },
 };
 
 /** The cases: a display, a visual style, a pose, and what is on (section box, isolation, selection, hover). */
@@ -80,6 +85,9 @@ add('drawing', 'xray', 'near');
 add('medium', 'xray', 'whole');
 add('drawing', 'wireframe', 'whole');
 add('drawing', 'wireframe', 'far');
+// The glass alone (the windows isolated): panes seen through one another from several sides, where the order three draws
+// see-through objects in shows (decision 1210: merged in that order).
+for (const [profile, style, pose] of [['drawing', 'shaded', 'whole'], ['drawing', 'edges', 'along'], ['drawing', 'shaded', 'near'], ['medium', 'shaded', 'whole'], ['medium', 'shaded', 'along']]) add(profile, style, pose, { glass: true });
 const cases = CASES.filter((c) => !only || new RegExp(only).test(c.name));
 if (args.includes('--list')) { for (const c of cases) console.log(c.name); process.exit(0); }
 
@@ -124,9 +132,12 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(`${e.message} @ ${(e.stack ?? '').split('\n').slice(1, 4).join(' ').replace(/\s+/g, ' ')}`));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket|favicon|net::/.test(m.text())) errors.push(m.text().slice(0, 300)); });
-await page.addInitScript(() => {
-  try { localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.render3d', 'drawing'); } catch { /* kept */ }
-});
+await page.addInitScript((seeThrough) => {
+  try {
+    localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.render3d', 'drawing');
+    if (seeThrough !== null) localStorage.setItem('lapin.merge3dTransparent', seeThrough);
+  } catch { /* kept */ }
+}, seeThrough);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -213,7 +224,7 @@ const model = await ev(async () => {
   const ofType = (t) => [...render.keys()].filter((id) => nodes.get(id)?.type === t);
   const walls = ofType('IfcWall'), windows = ofType('IfcWindow'), doors = ofType('IfcDoor');
   const box = api.boxOf([...render.keys()]);
-  return { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, box, select: [walls[0], windows[0]].filter(Boolean), hover: windows[1] ?? doors[0] ?? null, isolate: [...walls.slice(0, 6), ...windows.slice(0, 4), ...doors.slice(0, 2)] };
+  return { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, box, select: [walls[0], windows[0]].filter(Boolean), hover: windows[1] ?? doors[0] ?? null, isolate: [...walls.slice(0, 6), ...windows.slice(0, 4), ...doors.slice(0, 2)], windows };
 });
 
 /** One case put on: its display, style, pose and states. */
@@ -231,6 +242,7 @@ const put = (c) => ev(async ([c, model, POSES]) => {
   useSectionBox.setState({ box: c.state.sectionBox ? { min: [b.min.x - 1, b.min.y - 1, b.min.z - 1], max: [b.min.x + (b.max.x - b.min.x) * 0.6, b.max.y + 1, b.min.z + (b.max.z - b.min.z) * 0.55] } : null, hidden: true });
   resetTemporary();
   if (c.state.isolate) isolateIds(model.isolate);
+  if (c.state.glass) isolateIds(model.windows);
   const p = POSES[c.pose];
   const target = p.at ? { x: b.min.x + p.at[0], y: b.min.y + p.at[1], z: b.min.z + 1.5 } : model.pose.target;
   useCamera.getState().api.orbitTo({ azimuth: p.azimuth, pitch: p.pitch, distance: model.pose.distance * p.scale, target }, false);
@@ -265,7 +277,7 @@ const shot = (merge, lod) => ev(async ([merge, lod]) => {
     why = { busy, waitingProbes, waitingBounce, probes: h?.dataset.probes, bounce: h?.dataset.bounce, readout: h?.dataset.merged };
   }
   const m = layer();
-  const stats = m ? { merged: m.stats.merged, alone: m.stats.alone, batches: m.stats.batches, linesHidden: m.enabled ? m.stats.linesHidden : 0, facesHidden: m.enabled ? m.stats.facesHidden : 0, enabled: m.enabled } : null;
+  const stats = m ? { through: m.enabled ? `${m.stats.throughOn}/${m.stats.through}` : '-', merged: m.stats.merged, alone: m.stats.alone, batches: m.stats.batches, linesHidden: m.enabled ? m.stats.linesHidden : 0, facesHidden: m.enabled ? m.stats.facesHidden : 0, enabled: m.enabled } : null;
   return { png: useCamera.getState().api.snapshot(1e6), stats, settled: still >= 3, why };
 }, [merge, lod]);
 
@@ -325,10 +337,10 @@ for (const c of cases) {
   const overLod = dl.changedPct > lodTol.changedPct || dl.maxBlock > lodTol.maxBlock;
   const ok = !overMerge && !overLod && base.settled && merged.settled && current.settled;
   if (!ok) failed++;
-  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
+  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', through: merged.stats?.through ?? '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
   rows.push(row);
   if (!row.settled) console.log(`  not settled: ${JSON.stringify([base, merged, current].filter((x) => !x.settled).map((x) => x.why))}`);
-  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
+  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} glass ${String(row.through).padEnd(4)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
 }
 writeFileSync(join(outDir, 'report.json'), JSON.stringify({ gpu, canvas: canvasSize, sun, tolerance: TOLERANCE, PIXEL_T, BLOCK, rows, errors: [...new Set(errors)].slice(0, 20) }, null, 2));
 if (errors.length) console.log(`page errors: ${[...new Set(errors)].slice(0, 6).join(' | ')}`);

@@ -853,7 +853,7 @@ export function Viewport3D() {
       };
       s.traverseVisible(dim);
       // The merged batches (decision 1209) are shown only while the scene is drawn: their copies put out as well.
-      for (const b of merged.current?.batches.values() ?? []) dim(b.object);
+      for (const o of merged.current?.objects() ?? []) dim(o);
       if (mode === 'lamps') { s.background = BLACK; sun.intensity = 0; hemi.intensity = 0; s.environmentIntensity = 0; }
       else { s.background = s.environment ?? BLACK; s.backgroundIntensity = s.environment ? s.environmentIntensity : 1; }
       return () => {
@@ -1036,8 +1036,11 @@ export function Viewport3D() {
       if (shadowsStale) { renderer.shadowMap.needsUpdate = true; shadowsStale = false; }
       realism.render(camera, distance);
     };
-    // The ground the shadows fall on where there is no terrain: invisible but for them.
-    const shadowOnly = new THREE.ShadowMaterial({ opacity: 0.28 });
+    // The ground the shadows fall on where there is no terrain: invisible but for them. Blended, it is drawn first of the blended
+    // things (render order -1, see placeGround) and writes no depth: sorted among the glass by its centre (the origin, 4 km
+    // across), it came before some panes and after others, darkening glass in front of it or hiding panes drawn after it; and
+    // it kept the glass from being merged in drawing order (a blended thing of the same render order, decision 1210).
+    const shadowOnly = new THREE.ShadowMaterial({ opacity: 0.28, depthWrite: false });
     // The realistic view's ground where the model has no terrain: a dry meadow's colour, rough, taking the shadows.
     const meadow = new THREE.MeshStandardMaterial({ color: 0xa3ab86, roughness: 1, metalness: 0 });
     const shadowGround = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(new THREE.PlaneGeometry(4000, 4000), shadowOnly);
@@ -1069,6 +1072,7 @@ export function Viewport3D() {
       const dir = useSunlight.getState().dir;
       const meadowOn = spec.ground && !terrain;
       shadowGround.material = meadowOn ? meadow : shadowOnly;
+      shadowGround.renderOrder = meadowOn ? 0 : -1;
       shadowGround.visible = meadowOn || (!!dir && dir[2] > 0.005);
       // The meadow 3 cm under the ground floor's slabs (2 mm z-fought with a floor's top seen from inside: it showed over the parquet).
       shadowGround.position.z = meadowOn ? -0.03 : elevationRef.current - 0.002;
@@ -1656,6 +1660,8 @@ export function Viewport3D() {
         // The merged drawing (decision 1206): elements merged / drawn alone / merged draws (scripts/perf-3d-view.mjs reads it).
         const ms = mergedLayer.stats;
         host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}/${ms.linesHidden}/${ms.facesHidden}/${mergedLayer.threaded ? 'w' : 'p'}`;
+        // See-through parts merged in drawing order (decision 1210): batches drawn / built, the render orders kept one by one.
+        host.current.dataset.through = `${ms.throughOn}/${ms.through}/${ms.throughOff}`;
         const p = probes.stats();
         host.current.dataset.probes = `${p.baked}/${p.slots}/${p.probes}/${p.waiting}`;
         const g = roomLight.stats();
