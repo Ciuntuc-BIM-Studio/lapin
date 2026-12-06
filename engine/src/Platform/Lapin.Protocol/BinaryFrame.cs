@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -148,14 +149,24 @@ public static class BinaryFrame
     {
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("The frame format is little-endian.");
         var buffers = _current = new Buffers();
-        byte[] header;
-        try { header = JsonSerializer.SerializeToUtf8Bytes(message, (contractsOnly ? ContractsOnly : Options).GetTypeInfo(message.GetType())); }
+        // The header written into a buffer of its own, not the shared pool's (forum topic 391, decision 1206): SerializeToUtf8Bytes rents
+        // from ArrayPool<byte>.Shared, which keeps what it lent per thread and per core, so a tower's diffs left arrays of 128 MB
+        // behind on every thread that encoded one (a laptop of 24 threads: gigabytes the engine never used again).
+        var written = new ArrayBufferWriter<byte>(1 << 16);
+        var options = contractsOnly ? ContractsOnly : Options;
+        try
+        {
+            // The writer as SerializeToUtf8Bytes makes it from the options.
+            using var w = new Utf8JsonWriter(written, new JsonWriterOptions { Encoder = options.Encoder, Indented = options.WriteIndented, MaxDepth = options.MaxDepth });
+            JsonSerializer.Serialize(w, message, options.GetTypeInfo(message.GetType()));
+        }
         finally { _current = null; }
+        var header = written.WrittenSpan;
         var padded = (header.Length + 3) & ~3;
         var o = new byte[8 + padded + buffers.Length];
         Mark.CopyTo(o);
         BinaryPrimitives.WriteUInt32LittleEndian(o.AsSpan(4), (uint)padded);
-        header.CopyTo(o, 8);
+        header.CopyTo(o.AsSpan(8));
         o.AsSpan(8 + header.Length, padded - header.Length).Fill((byte)' ');
         buffers.CopyTo(o.AsSpan(8 + padded));
         return o;

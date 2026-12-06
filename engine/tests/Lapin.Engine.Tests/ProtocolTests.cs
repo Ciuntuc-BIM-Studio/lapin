@@ -96,6 +96,16 @@ public class ProtocolTests
         _ = JsonNode.Parse(BinaryFrame.HeaderText(frame));
     }
 
+    [Fact]
+    public void A_big_header_is_written_as_the_serializer_writes_it_without_the_shared_pool()
+    {
+        // Decision 1206: the header goes into a buffer of its own (the shared pool kept a tower's 128 MB arrays on every thread);
+        // the text is the serializer's, escaping and all.
+        var message = new { name = "Ușă <b> & \"x\" é", big = new string('a', 3_000_000), n = 2.5 };
+        var expected = JsonSerializer.Serialize(message, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Equal(expected, BinaryFrame.HeaderText(BinaryFrame.Encode(message)).TrimEnd());
+    }
+
     // ------------------------------------------------------------ two clients on one hub
 
     [Fact]
@@ -152,6 +162,31 @@ public class ProtocolTests
 
         cts.Cancel();
         await serving;
+    }
+
+    [Fact]
+    public async Task A_big_frame_goes_in_pieces_of_a_megabyte_and_arrives_whole()
+    {
+        // Decision 1206: sent whole, the socket rented a buffer of the frame's size from the shared pool, which kept it.
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var link = Link.Connect(pauseAfter: 64L << 20);
+        var client = new EngineHub.SocketClient(link.Server);
+        var frame = new byte[3 * EngineHub.SendPiece + 123];
+        new Random(7).NextBytes(frame);
+        var sending = client.SendBinary(frame);
+        var buffer = new byte[4 << 20];
+        using var ms = new MemoryStream();
+        var pieces = 0;
+        WebSocketReceiveResult r;
+        do
+        {
+            r = await link.Client.ReceiveAsync(buffer, cts.Token);
+            ms.Write(buffer, 0, r.Count);
+            pieces++;
+        } while (!r.EndOfMessage);
+        await sending;
+        Assert.Equal(frame, ms.ToArray());
+        Assert.True(pieces >= 4, $"{pieces} pieces");
     }
 
     static Task Call(WebSocket ws, string json, CancellationToken ct) =>

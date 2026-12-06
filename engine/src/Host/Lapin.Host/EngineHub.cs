@@ -176,7 +176,7 @@ public sealed class EngineHub
     }
 
     /// <summary>A local interface on its WebSocket, one frame at a time (a reply and another client's broadcast may be due together).</summary>
-    sealed class SocketClient(WebSocket socket) : Client
+    public sealed class SocketClient(WebSocket socket) : Client
     {
         readonly SemaphoreSlim _sending = new(1, 1);
         public override Task SendBinary(byte[] frame) => Send(frame, WebSocketMessageType.Binary);
@@ -206,10 +206,24 @@ public sealed class EngineHub
         async Task Send(byte[] bytes, WebSocketMessageType type)
         {
             await _sending.WaitAsync();
-            try { if (socket.State == WebSocketState.Open) await socket.SendAsync(bytes, type, true, CancellationToken.None); }
+            try
+            {
+                // In pieces of a megabyte, one message (decision 1206): the socket rents a buffer of each piece's size from the shared
+                // pool, which keeps it; a tower's 128 MB frame sent whole left a 128 MB array behind for good.
+                for (var at = 0; socket.State == WebSocketState.Open;)
+                {
+                    var n = Math.Min(SendPiece, bytes.Length - at);
+                    await socket.SendAsync(new ArraySegment<byte>(bytes, at, n), type, at + n >= bytes.Length, CancellationToken.None);
+                    at += n;
+                    if (at >= bytes.Length) break;
+                }
+            }
             finally { _sending.Release(); }
         }
     }
+
+    /// <summary>The largest piece of a message sent at once (bytes).</summary>
+    public const int SendPiece = 1 << 20;
 
     /// <summary>Whether a page of this origin is the app's own (a page on this computer's loopback, the desktop shell's): compared exactly, never by prefix.</summary>
     public static bool AllowedOrigin(string origin) => WebOrigins.Own(origin);
@@ -367,6 +381,9 @@ public sealed class EngineHub
         catch (Exception ex) when (ex is WebSocketException or ObjectDisposedException or InvalidOperationException or OperationCanceledException) { }
     }
 
+    /// <summary>The engine's memory given back once it rests (decision 1206); null: never (a test's hub, the browser's engine).</summary>
+    public IdleTrim? Idle { get; set; }
+
     static readonly bool TimingsOn = Environment.GetEnvironmentVariable("LAPIN_CALL_TIMES") == "1";
 
     /// <summary>LAPIN_CALL_TIMES=1: each call's time in the engine (inside the queue), on stderr, for scripts/perf-long-session.mjs.</summary>
@@ -412,6 +429,7 @@ public sealed class EngineHub
     /// </summary>
     public async Task<byte[]?> Handle(string text, Client? client)
     {
+        Idle?.Touch();
         var caller = client?.Caller ?? Caller.Local;
         // The connection is who a script's open step belongs to (Session.Step.cs): the client, or the Python it is one of.
         if (client != null) caller = caller with { Connection = client.StepKey };
