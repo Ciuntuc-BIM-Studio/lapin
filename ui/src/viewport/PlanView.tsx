@@ -60,6 +60,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useDisplay } from '../app/display';
 import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
 import { exportFile, planFileName } from '../engine/files';
+import { planViewAttr } from './planMapping';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth } from '../app/location';
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
@@ -1532,7 +1533,7 @@ export function PlanView() {
           }}><FileDown size={14} /><span className="small">DXF</span></button>}
       </div>
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />
-      <svg ref={svgRef} className={`plan-svg${tool?.gesture || cadStep?.want === 'point' ? ' plan-tool' : tool || cadStep ? ' plan-pick' : hoverId ? ' plan-pick' : ''}`} data-testid="plan"
+      <svg ref={svgRef} className={`plan-svg${tool?.gesture || cadStep?.want === 'point' ? ' plan-tool' : tool || cadStep ? ' plan-pick' : hoverId ? ' plan-pick' : ''}`} data-testid="plan" data-view={planViewAttr({ cx: view.cx, cy: view.cy, scale: view.scale, turn: rot })}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) carryEnd(); }}
         onPointerLeave={() => { setCycleSource(null, cycleKey); setHover(null); setHoverId(null); trackTagHover(null, { pickElement: () => null, pickTag: () => null, anyTags, busy: true }); editor.onPointerLeave(); }} onWheel={onWheel} onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={(e) => {

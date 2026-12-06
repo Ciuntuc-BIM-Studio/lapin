@@ -358,15 +358,19 @@ function tools(page, url, folder, lang) {
       if (!ok) throw new Error(`no tool ${id}`);
       await t.wait(600);
     },
-    /** A point on the active storey's plan, metres in the model → pixels on the screen (the plan's own view, viewport/zoom.ts). */
+    /**
+     * A point on the plan in front, metres in the model → pixels on the screen, by the transform the plan draws and clicks with
+     * (its svg's data-view, viewport/planMapping.ts: its own plan view's, turned or not), never a remembered copy that may lag.
+     */
     async planPoint(x, y) {
       const p = await page.evaluate(async ([x, y]) => {
-        const svg = document.querySelector('[data-testid=plan]');
-        const storey = (await import('/src/engine/session.ts')).activeStorey();
-        const view = (await import('/src/viewport/zoom.ts')).recall(`plan:${storey?.id}`);
+        const svg = [...document.querySelectorAll('[data-testid=plan]')].find((e) => e.getBoundingClientRect().width > 0);
+        const m = await import('/src/viewport/planMapping.ts');
+        const view = m.parsePlanView(svg?.getAttribute('data-view'));
         if (!svg || !view) return null;
         const r = svg.getBoundingClientRect();
-        return [r.left + (x - view.cx) * view.scale + r.width / 2, r.top + r.height / 2 - (y - view.cy) * view.scale];
+        const q = m.planToScreen(view, r.width, r.height, { x, y });
+        return [r.left + q.x, r.top + q.y];
       }, [x, y]);
       if (!p) throw new Error('no plan on the screen');
       return p;
