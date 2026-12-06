@@ -20,7 +20,7 @@ import { librarySymbols, normaliseDef, parsePack, type SymDef } from '../modules
 import { createSymbol, listSymbols, previewSymbol } from '../modules/core/symbols/symbols';
 import { Thumb } from '../modules/core/symbols/Thumb';
 import { t as tr } from '../i18n';
-import { countByKind, fileEntry, filterEntries, SOURCES, symbolEntries, typeEntries, type CatalogEntry, type CatalogSource } from './catalogEntries';
+import { builtinEntries, countByKind, fileEntry, filterEntries, SOURCES, symbolEntries, typeEntries, type CatalogEntry, type CatalogSource } from './catalogEntries';
 import { BUILTIN_TYPE_PACK } from './builtinTypes';
 import { PartPicture } from './PartPicture';
 
@@ -80,6 +80,11 @@ export async function gatherCatalog(): Promise<{ entries: CatalogEntry[]; proble
       entries.push(...typeEntries(row.text, { source: x ? 'extension' : 'computer', pack: row.name, ...(x ? { from: x.name, license: x.manifest.license } : {}) }, addType(row.text)));
     }
   }
+
+  // Lapin's own entries the edition's modules add (Studio's parts: a carcass, its pin holes, an adjustable shelf).
+  const own = await builtinEntries();
+  entries.push(...own.entries);
+  problems.push(...own.problems);
 
   // The firm's folders.
   if (firmFoldersAvailable()) {

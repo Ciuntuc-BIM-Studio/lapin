@@ -91,7 +91,7 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
         {free ? <Spline size={12} /> : <Box size={12} />}
         <span data-no-i18n>{entry.step.label}</span>
         {free ? <span className="badge small">Free form</span> : entry.body?.op && entry.body.op !== 'extrude' && <span className="badge small">{OP_LABEL[entry.body.op]}</span>}
-        {mode && <span className="badge small">{mode === 'join' ? 'Join' : 'Cut'}</span>}
+        {mode && <span className={`badge small${mode === 'cutter' ? ' cutter' : ''}`} data-part-body-mode={mode}>{mode === 'join' ? 'Join' : mode === 'cutter' ? 'Cutter' : 'Cut'}</span>}
         {entry.step.when != null && <span className="muted small">made when <span data-no-i18n>{entry.step.when}</span></span>}
         <span className="grow" />
         <button type="button" className={`icon mini${editing ? ' on' : ''}`} data-part-body-edit={name} title="Change the body: its operation, depth, material" onClick={() => setEditing((e) => !e)}><Pencil size={11} /></button>

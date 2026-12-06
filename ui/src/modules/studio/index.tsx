@@ -63,6 +63,9 @@ import { frameOfView } from '../../viewport/workPlane';
 import { cancel as cancelCommand } from '../../viewport/cad/session';
 import { toggleSketchupKeys, useDisplay } from '../../app/display';
 import './familyLibrary';
+// Lapin's own parts in the Library: a carcass, its pin holes, an adjustable shelf, and the kit of the two (decision 1233).
+import './parts/builtinParts';
+import { CutterSection } from './CutterSection';
 import { PartsDialog } from './parts/PartsDialog';
 import { BimifyDialog } from './BimifyDialog';
 import { PartMemberSection } from './PartMembersSection';
@@ -923,6 +926,8 @@ const studio: LapinModule = {
     { id: 'studioFamily', label: 'Part', classes: SOLID_CLASSES, shows: isPlacedPart, component: PartSection },
     { id: 'studioPartMember', label: 'Part', classes: ['*'], shows: (n) => typeof n.props.partKey === 'string', component: PartMemberSection },
     { id: 'studioParams', label: 'Parameters', classes: SOLID_CLASSES, shows: isPlacedPart, component: PublishedParamsSection },
+    // Cutter bodies (decision 1233): whether it cuts its assembly, what it cuts or what cuts it, what it follows, Insert into.
+    { id: 'studioCutter', label: 'Cutter', classes: SOLID_CLASSES, shows: isSolid, component: CutterSection },
     { id: 'studioEditPart', label: 'Part', classes: SOLID_CLASSES, shows: isEditable, component: EditPartSection },
     { id: 'studioSubD', label: 'SubD', classes: SOLID_CLASSES, shows: isSubD, component: SubDCard },
     { id: 'studioDome', label: 'Dome', classes: [DOME_CLASS], component: DomeSection },

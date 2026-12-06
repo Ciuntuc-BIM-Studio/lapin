@@ -14,6 +14,8 @@ export interface ParamDto {
   instance: boolean; published: boolean; unit?: string; group?: string; description?: string; min?: number; max?: number;
   /** What a placed part gives it as, a quantity of that kind (R6): none when absent, as before. */
   measure?: ParamMeasure;
+  /** Taken from the assembly's host part it is inserted into (decision 1233). */
+  follows?: boolean;
 }
 
 /** The measures a parameter may be marked as (cost articles, schedules and IFC read them as the placed part's quantities). */

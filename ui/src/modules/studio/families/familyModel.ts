@@ -20,12 +20,23 @@ export interface FParam {
   key: string; label: string; kind: ParamKind; default: number | string;
   /** The part parameter table's fields (decision 520), kept as the engine has them. */
   formula?: string; instance?: boolean; published?: boolean; group?: string; description?: string; unit?: string; min?: number; max?: number;
+  /** Taken from the assembly's host part it is inserted into (decision 1233), unless the placed part has its own value. */
+  follows?: boolean;
 }
 export interface FBody {
   name: string; plane: Plane; points: [Cell, Cell][]; holes?: [Cell, Cell][][]; depth: Cell; offset?: [Cell, Cell, Cell]; when?: string; material?: string;
   /** A body drawn from one of the part's own sketches (studio.constrainPart), its outline that sketch's shape: kept as the engine gives it. */
   sketch?: string; shape?: string;
+  /** `cutter` (decision 1233): a negative body its assembly's other parts lose; else new, join or cut. */
+  mode?: string;
 }
+
+/**
+ * Whether a part goes into another's assembly when placed (decision 1233): it has a cutter body (pin holes) or parameters that
+ * follow its host (a shelf's width). Placing one, a click inside a carcass puts it there, as a door is clicked into its wall.
+ */
+export const isInsert = (def?: FamilyDef | null): boolean =>
+  !!def && (def.params.some((p) => p.follows === true) || def.bodies.some((b) => b.mode === 'cutter'));
 export interface FamilyDef { ifcClass: string; description?: string; planSymbol?: string; params: FParam[]; bodies: FBody[]; /** The part's own constrained sketches, kept untouched by this editor. */ sketches?: unknown[] }
 export interface FamilyDto { id: string; name: string; def: FamilyDef; uses: number; /** The definition as the engine holds it (with what the editor does not read: members…); null for a plain solid type. */ raw?: Record<string, unknown> | null }
 
@@ -240,6 +251,7 @@ export function normaliseFamily(d: Partial<FamilyDef> | null | undefined): Famil
       if (p.formula) out.formula = p.formula;
       if (p.instance !== undefined) out.instance = p.instance;
       if (p.published !== undefined) out.published = p.published;
+      if (p.follows) out.follows = true;
       for (const k of ['group', 'description', 'unit'] as const) if (p[k]) out[k] = p[k];
       for (const k of ['min', 'max'] as const) if (typeof p[k] === 'number') out[k] = p[k];
       return out;
@@ -252,7 +264,7 @@ export const sameDef = (a: FamilyDef, b: FamilyDef): boolean => JSON.stringify(a
 
 // ------------------------------------------------------------ the wireframe
 
-export interface PreviewBody { name: string; edges: number[][]; volume: number }
+export interface PreviewBody { name: string; edges: number[][]; volume: number; /** A cutter body (decision 1233): drawn, not counted. */ cutter?: boolean }
 export interface Wire { width: number; height: number; lines: [number, number, number, number][] }
 
 /** A point of the model turned (yaw about the vertical) and tipped (pitch): the isometric-like view the preview shows; y up on screen. */

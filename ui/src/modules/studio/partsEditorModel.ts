@@ -11,13 +11,17 @@ import { depthInput } from './partTreeModel';
 // ---------------------------------------------------------------- solid tools
 
 export type SolidOp = 'extrude' | 'revolve' | 'sweep' | 'loft';
-export type BodyMode = 'new' | 'join' | 'cut';
+/** `cutter` (decision 1233): a negative body the other parts of its assembly lose where it reaches them, drawn as a ghost. */
+export type BodyMode = 'new' | 'join' | 'cut' | 'cutter';
 
 /** The solid tools in Inventor's order, as the Parts editor offers them. */
 export const SOLID_OPS: { op: SolidOp; label: string }[] = [
   { op: 'extrude', label: 'Extrude' }, { op: 'revolve', label: 'Revolve' }, { op: 'sweep', label: 'Sweep' }, { op: 'loft', label: 'Loft' },
 ];
-export const BODY_MODES: { mode: BodyMode; label: string }[] = [{ mode: 'new', label: 'New' }, { mode: 'join', label: 'Join' }, { mode: 'cut', label: 'Cut' }];
+export const BODY_MODES: { mode: BodyMode; label: string }[] = [{ mode: 'new', label: 'New' }, { mode: 'join', label: 'Join' }, { mode: 'cut', label: 'Cut' }, { mode: 'cutter', label: 'Cutter (cuts the assembly)' }];
+
+/** Whether a body's mode names a body it works on (a join, a cut); a new body and a cutter name none. */
+export const modeTakesBody = (mode: BodyMode): boolean => mode === 'join' || mode === 'cut';
 
 /** A body as `studio.partTree` lists it on its step (`body`). A depth or an angle is a number or a formula. */
 export interface BodyInfo {
@@ -176,7 +180,7 @@ export function addBodyArgs(partId: string, f: BodyForm, sketches: readonly Tree
   for (const k of OPTIONAL) if (fields[k] == null) delete fields[k];
   return {
     args: {
-      partId, sketchId: f.sketchId, op: f.op, mode: f.mode, ...(f.mode !== 'new' && f.of ? { of: f.of } : {}), ...fields,
+      partId, sketchId: f.sketchId, op: f.op, mode: f.mode, ...(modeTakesBody(f.mode) && f.of ? { of: f.of } : {}), ...fields,
       ...(f.holes ? { holes: 'auto' } : {}), ...(f.material.trim() ? { material: f.material.trim() } : {}), ...(f.name.trim() ? { name: f.name.trim() } : {}),
     },
   };
@@ -187,7 +191,7 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === 
 /** `studio.updatePartBody`'s arguments for what the form changed in a body (a cleared field is null), or null when nothing changed. */
 export function updateBodyArgs(partId: string, original: BodyInfo, f: BodyForm, length: Length): { args: Record<string, unknown> } | { problem: string } | null {
   const name = original.name ?? '';
-  const wanted: Record<string, unknown> = { mode: f.mode, of: f.mode !== 'new' && f.of ? f.of : null, holes: f.holes ? 'auto' : null, material: f.material.trim() || null, ...toolFields(f, length) };
+  const wanted: Record<string, unknown> = { mode: f.mode, of: modeTakesBody(f.mode) && f.of ? f.of : null, holes: f.holes ? 'auto' : null, material: f.material.trim() || null, ...toolFields(f, length) };
   if (f.op === 'extrude' && wanted.depth == null) return { problem: 'Type the depth: a length, or =formula.' };
   if (f.op === 'revolve' && f.angle.trim() && angleInput(f.angle) == null) return { problem: 'Type the angle in degrees, or =formula.' };
   if (f.op === 'sweep' && f.pathKind === 'sketch' && !f.pathSketch) return { problem: 'Pick the path: another sketch of the part.' };

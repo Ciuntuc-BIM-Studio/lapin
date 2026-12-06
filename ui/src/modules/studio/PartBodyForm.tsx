@@ -11,7 +11,7 @@ import { execute, useSession } from '../../engine/session';
 import { lengthText, parseLength } from '../../engine/unitsStore';
 import { t as tr } from '../../i18n';
 import {
-  BODY_MODES, NEW_PATH_POINTS, SOLID_OPS, addBodyArgs, axisChoices, blankBodyForm, bodyProblem, formFromBody, moreHolds, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type SolidOp,
+  BODY_MODES, NEW_PATH_POINTS, SOLID_OPS, addBodyArgs, modeTakesBody, axisChoices, blankBodyForm, bodyProblem, formFromBody, moreHolds, ownSketches, shapeIds, updateBodyArgs, type BodyForm, type BodyInfo, type SolidOp,
 } from './partsEditorModel';
 import type { PartTree, TreeSketch } from './partTreeModel';
 
@@ -94,7 +94,8 @@ export function BodyFields({ tree, form, set, edit, own }: { tree: PartTree; for
           {BODY_MODES.map((m) => <option key={m.mode} value={m.mode}>{m.label}</option>)}
         </select>
       </label>
-      {form.mode !== 'new' && (
+      {form.mode === 'cutter' && <p className="muted small" data-field="body-cutter-note">A cutter is not part of the part's body: the other parts of its assembly (its group) lose its volume where it reaches them, as a door cuts its wall.</p>}
+      {modeTakesBody(form.mode) && (
         <label><span className="muted small">{form.mode === 'cut' ? 'Cut from' : 'Join to'}</span>
           <select value={form.of} data-field="body-of" aria-label={tr('Target body')} onChange={(e) => set({ of: e.target.value })}>
             <option value="">{tr('The body before')}</option>

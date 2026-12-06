@@ -49,4 +49,5 @@ export const sizesOf = (f: FamilyDto | undefined): { name: string; values: Recor
 export const sizeValues = (f: FamilyDto | undefined, size?: string): Record<string, number> => sizesOf(f).find((z) => z.name === size)?.values ?? {};
 
 /** What the Part place tool puts down: the family, the values typed (empty: the default), the turn and the mirror. */
-export const usePlaceFamily = create<{ familyId: string | null; /** A size of the part's, when it has one of that name. */ size?: string; values: Record<string, string>; rotation: number; mirror: boolean }>(() => ({ familyId: null, values: {}, rotation: 0, mirror: false }));
+export const usePlaceFamily = create<{ familyId: string | null; /** A size of the part's, when it has one of that name. */ size?: string; values: Record<string, string>; rotation: number; mirror: boolean;
+  /** Parts placed with it and inserted into its assembly in the same step (a carcass with its adjustable shelf, decision 1233). */ with?: string[] }>(() => ({ familyId: null, values: {}, rotation: 0, mirror: false }));

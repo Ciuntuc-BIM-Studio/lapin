@@ -17,7 +17,7 @@ import { t as tr } from '../../../i18n';
 import { registerDraftMenu } from '../../../viewport/draftMenu';
 import { registerConvertHandoff } from '../../core/convertHandoffs';
 import { partsDialog, listFamilies, previewFamily, useFamilies, useFromSketch, usePlaceFamily, sizeValues, sizesOf } from './familyApi';
-import { IFC_CLASSES, className, parseValue, placedEdges, planEdges, sketchSources, valuesOf, type FamilyDto } from './familyModel';
+import { IFC_CLASSES, className, isInsert, parseValue, placedEdges, planEdges, sketchSources, valuesOf, type FamilyDto } from './familyModel';
 
 /** An object of a family is a placed part (decision 517): a Studio solid of operation `part`, typed by its part (IfcRelDefinesByType). */
 export const isPlacedPart = (n?: NodeDto | null): boolean => !!n && n.props.operation === 'part';
@@ -31,8 +31,8 @@ export const partOf = (id: string): string | undefined => {
 // ------------------------------------------------------------ the place tool
 
 /** Puts a part in hand: the Part tool set to it (no values, no turn), waiting for a click in a view. */
-export function startPlacingPart(familyId: string): void {
-  usePlaceFamily.setState({ familyId, values: {}, rotation: 0, mirror: false });
+export function startPlacingPart(familyId: string, withParts?: string[]): void {
+  usePlaceFamily.setState({ familyId, values: {}, rotation: 0, mirror: false, with: withParts?.length ? withParts : undefined });
   useUi.setState({ dialog: null });
   if (useUi.getState().tool !== placeFamilyTool.id) activate(placeFamilyTool);
 }
@@ -61,8 +61,12 @@ export const placeFamilyTool: ToolDef = {
     const r = await ctx.execute('studio.placePart', {
       typeId: family.id, storeyId: ctx.storeyId || activeStorey()?.id, at: [at.x, at.y], ...(s.rotation ? { rotation: s.rotation } : {}),
       ...(s.mirror ? { mirror: true } : {}), ...(Object.keys(values).length ? { values } : {}), ...(sizesOf(family).some((z) => z.name === s.size) ? { size: s.size } : {}),
-    }) as { id?: string } | null;
+      // An insert (pin holes, a shelf: decision 1233) goes into the carcass the click falls in; parts kept in hand with it go into it.
+      ...(isInsert(family.def) ? { into: 'auto' } : {}), ...(s.with?.length && family.id === s.familyId ? { with: s.with.map((typeId) => ({ typeId })) } : {}),
+    }) as { id?: string; hostId?: string } | null;
     if (r?.id) select(r.id); else if (useSession.getState().error) notify(useSession.getState().error);
+    if (r?.hostId) notify(tr('Inserted into the assembly: it takes the carcass\'s sizes and cuts it.'));
+    else if (r?.id && isInsert(family.def)) notify(tr('Placed on its own: click inside a carcass to insert it there.'));
   },
 };
 

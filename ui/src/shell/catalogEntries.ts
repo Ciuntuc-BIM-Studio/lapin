@@ -38,6 +38,23 @@ export interface CatalogEntry {
   pictureOf?: () => Promise<LibraryPicture | null>;
 }
 
+/** Lapin's own entries a module adds to the libraries (Studio's parts, decision 1233), asked each time the Library is gathered. */
+const builtinProviders: (() => Promise<CatalogEntry[]>)[] = [];
+
+/** A module's provider of Lapin's own entries (its module loads it, so an edition without the module offers none). */
+export function registerBuiltinEntries(provider: () => Promise<CatalogEntry[]>): void {
+  if (!builtinProviders.includes(provider)) builtinProviders.push(provider);
+}
+
+/** Every provider's entries; one that fails gives none and says why. */
+export async function builtinEntries(): Promise<{ entries: CatalogEntry[]; problems: string[] }> {
+  const entries: CatalogEntry[] = [], problems: string[] = [];
+  for (const p of builtinProviders) {
+    try { entries.push(...await p()); } catch (e) { problems.push(e instanceof Error ? e.message : String(e)); }
+  }
+  return { entries, problems };
+}
+
 /** The names a file holds, shortly: the first few and how many more. */
 export function namesText(names: string[], max = 4): string {
   if (names.length <= max) return names.join(', ');
