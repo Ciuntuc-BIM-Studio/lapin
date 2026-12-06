@@ -113,7 +113,7 @@ public sealed class SeismicRun
         // The modal problem: the static one, concrete and masonry cracked.
         var p = new FrameProblem();
         for (var n = 0; n < src.Nodes.Count; n++) p.AddNode(src.Nodes[n], src.NodeIds[n], src.Held[n] is { } h ? (bool[])h.Clone() : null);
-        double K(string? kind) => kind == "concrete" ? Settings.CrackedConcrete : kind == "masonry" ? Settings.CrackedMasonry : 1;
+        double K(string? kind) => kind == "concrete" ? Settings.CrackedConcrete : Lapin.Platform.Analysis.StructuralMaterials.MasonryLike(kind) ? Settings.CrackedMasonry : 1;
         p.Elements.AddRange(src.Elements.Select(e => e.Scaled(K(e.Material))));
         p.Shells.AddRange(src.Shells.Select(e => e.Scaled(K(e.Material))));
         // The supports' springs (§14.2), uncracked: they are the ground's; every support seated, every member in (linear). The

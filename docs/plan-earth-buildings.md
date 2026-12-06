@@ -1,6 +1,6 @@
 # Earth buildings: design and checks (rammed earth, adobe, cob, CSEB, earth plasters)
 
-Proposed 06.12.2026 (decision 1211). Nothing built. The user's request, summarised: implement the easy parts first, and in
+Proposed 06.12.2026 (decision 1211). Stage S1 built on 06.12.2026 (decision 1225, branch `feat/earth-s1`; see "S1 as built" below). The user's request, summarised: implement the easy parts first, and in
 the medium and long term as much support as possible for:
 
 - the German rules (Lehmbau Regeln, DIN 18940–18948);
@@ -36,6 +36,18 @@ This plan says, for each source:
   - Two codes are official legal texts, free in their gazettes: Peru's E.080 and New Mexico's 14.7.4 NMAC. They *could* ship as indicative presets with their citation. That is open question Q3.
 - **Easy first.** S1 covers the material, wall checks over the existing analysis, and the prescriptive rules. S2 makes code profiles editable data. After that come seismic, moisture, nonlinear FE and foundations.
 - **Shipping:** one open MIT module, `earth`, registered into `analysis`'s design dispatch through a small hook. This follows decision 742: nothing of structural analysis is premium.
+
+## 0.1 Position (the user's decision, 06.12.2026)
+
+- **The `earth` module is clearly experimental.** Its `module.json`, its ribbon group, its dialog, its property section and its schedule say "experimental".
+- **All values are indicative; the methods are public engineering methods** taken from the general approach of the international codes (no-tension stress blocks, Coulomb friction, slenderness reductions, bearing), never a code's text.
+- **Lapin takes no responsibility for the results**: the user or the engineer verifies them. Every result table, report, schedule, the colouring's legend and the guide page carry the notice: "Experimental. Indicative values and public methods; not a substitute for a design by a qualified engineer; Ciuntuc BIM Studio accepts no responsibility for the results." (in every language of the interface).
+- **No copyright-protected material** is taken or specified: no norm text, no tables, no clause numbers, no protected values. Check names and notes cite methods ("no-tension section, Φ = 1 − 2e/t", "Coulomb, τ = c + μσ") and public research, not clauses. Where a method needs a code's constants (the simplified Φs = a − b (hef/t)², a k table), the user enters them.
+- **What follows for the open questions:**
+  - **Q3 (presets of official legal texts):** answered **no** for now: no code values are shipped, E.080 and 14.7.4 NMAC included, unless the user later decides otherwise. S2's profiles ship the generic indicative profile and empty templates only.
+  - **Q10 (EN 1997 partial factors):** user-entered only, no shipped values (as recommended).
+  - **Q7 (flexural tension):** no by default; the project may let a tested ft count (`useFt`).
+  - **Q6 (behaviour factor q):** no default, as recommended (S3).
 
 ## 1. The landscape per code
 
@@ -231,6 +243,12 @@ Every stage follows these rules:
 - Earth's very low E makes the shell model soft. Concrete slabs on earth walls then attract more of the load, which is correct but surprising, so it is said in the notes.
 - Some codes define slenderness on the clear height, others on an effective height; the profile names which.
 - Cross-wall detection from joins can miss buttresses modelled as columns or as walls not joined. The rule lists what it took.
+
+#### S1 as built (06.12.2026, decision 1225)
+
+- Engine module `engine/src/Modules/Structure/Lapin.Earth` (`earth`, requires `core` and `analysis`): `EarthMaterial` (recognition by name or the `Lapin_Earth` set, the techniques' indicative values from §1b with their sources, `earth.setMaterial`), `EarthSettings` (the project's `earthDesign`: format, factors, Φ method, K_E, α, shear cap, damp-proof course, `useFt`, ρ, ea, bearing length, bracing length, the rules' limits; `earth.setProject`), `EarthDesign` (the checks), `EarthRules` (the prescriptive rules, from the modules' analytical walls), `EarthModule` (queries `earth.checks`, `earth.check`, `earth.settings`, `earth.materials`; the schedule `earthWalls`).
+- Hooks: `StructuralMaterials.RegisterKind(IMaterialKind)` (a kind registry, asked before Lapin's own kinds; `MasonryLike`/`BearsWalls` used by the shells, the unsaid walls and the seismic cracked stiffness) and `IWallChecker` (a service per kind in `DesignRun`: the forces at foot, middle and head in the ultimate and, on demand, the characteristic combinations, and the bars bearing on the wall; its checks' keys name the walls' table's resistances; its `Notice` goes into `analysis.checks.notices`, shown under the checks and the colouring's legend).
+- Deviations from the plan above: no code constants anywhere (the position above), so the defaults are Lapin's own round values (γM 2.0, K_E 150 from Bui & Morel's E/fc, α 0.85, ea = t/30, ρ = 1, the clear height) and the simplified method's a and b are the user's; `earth.setMaterial` was added (a merge of the `Lapin_Earth` values, checked, one undo step) beside `material.setData`; cross walls are found geometrically (a wall whose end meets the axis, or whose axis the end meets, at 60° or more), not from the join relations; the plinth is the type's bottom zones of another material (a plinth modelled as a wall of its own is not read); an absent module leaves the earth walls unchecked with a note rather than checking them as masonry (a product without the module never registers the kind, so its materials read as before); `lapin-architecture-structure` does not get `earth` yet, since it has no `analysis` and adding `earth` would bring the whole analysis module into that edition (Q1 left to the user for that edition); the TU Wien NRd (101.5 kN/m) stays pending, its Φs = 0.82 is tested.
 
 ### S2: code profiles as user-editable data (effort: small–medium)
 
@@ -488,10 +506,12 @@ Both are useful to any later material: glass, bamboo, straw bale.
 
 1. **Products.** Should `earth` be added to the `lapin` edition (all modules) and `lapin-architecture-structure`, or stay off until asked?
    **Recommendation:** add it to both. It costs nothing when no earth material is used.
+   **S1:** added to `lapin`. `lapin-architecture-structure` has no `analysis`; adding `earth` would bring the analysis module in with it, so that edition waits for the user.
 2. **The first code.** Which code goes first after the generic profile?
    **Recommendation:** **E.080** if Q3 allows (free, complete, with seismic), then **DIN 18940** as an empty template for the German market, then **NZS 4297** (free to read, so users have the values).
 3. **Shipping the values of official legal texts** (E.080, 14.7.4 NMAC) as indicative presets with citations?
    **Recommendation:** yes, after the user's legal check, each value with its article reference and "verify against the current official text". Paywalled codes: templates only, always.
+   **Answered 06.12.2026 (§0.1):** no code values are shipped, these included, unless the user decides otherwise later.
 4. **Primary market.** Romania and Europe (DIN and EN analogy), Latin America (E.080), or Oceania (NZS)? It decides the guide's examples and the scene's house.
    **Recommendation:** Europe first for the guide (a rammed-earth house on a concrete plinth, DIN-style partial factors), with E.080 as the seismic example.
 5. **Units.** NMAC and IRC are in psi and inches.
@@ -506,6 +526,7 @@ Both are useful to any later material: glass, bamboo, straw bale.
    **Recommendation:** ship only benchmarks whose numbers are in open copies. The user may add others from their copies as project data.
 10. **EN 1997 partial factors** (S6).
     **Recommendation:** user-entered per design approach, with no shipped values. The Romanian national annex values are the user's to enter, as with the other national-annex values.
+    **Answered 06.12.2026 (§0.1):** as recommended: user-entered, nothing shipped.
 11. **Earth plasters and lime or cement stabilisation in scope?**
     **Recommendation:** yes. Stabilisation is a material parameter (S1) that changes the durability rules (S4). Plasters are layers checked for compatibility and recorded for hygrothermal work (S4). Lime plaster on earth is in scope; cement plaster on earth is a warning, not a refusal.
 12. **Light earth, wattle and daub, earthbags, vaults** (S7): after S4, or only on users' requests?

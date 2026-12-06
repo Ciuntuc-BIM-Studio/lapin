@@ -60,21 +60,26 @@ public sealed partial class StructuralProblem
     {
         var o = new Dictionary<AShell, StructuralMaterial>();
         var (otherSlabs, masonry, otherWalls, noE) = (new HashSet<string>(), new HashSet<string>(), new HashSet<string>(), new HashSet<string>());
+        var others = new Dictionary<string, List<string>>();
         foreach (var s in am.Shells)
         {
             var wall = s.Source.Kind == "wall";
             if (wall ? !settings.Walls : !settings.Slabs) continue;
             var mat = materialOf(s.Source.MaterialId);
             // Concrete slabs and walls, and masonry walls (§11.1: CR 6-2013 / EN 1996-1-1, linear elastic).
-            if (mat is not { Kind: "concrete" } && !(wall && mat is { Kind: "masonry" }))
+            // A module's masonry-like kind (earth, docs/plan-earth-buildings.md S1) is taken as masonry is.
+            if (mat is not { Kind: "concrete" } && !(wall && StructuralMaterials.MasonryLike(mat?.Kind)))
             {
                 (wall ? otherWalls : otherSlabs).Add(s.Source.Name);
                 continue;
             }
-            if (mat.E == null) { noE.Add(s.Source.Name); continue; }
+            if (mat!.E == null) { noE.Add(s.Source.Name); continue; }
             if (mat.Kind == "masonry") masonry.Add($"{s.Source.Name}: {mat.Grade}, E = {mat.E.Value / 1e9:0.##} GPa");
+            else if (mat.Kind != "concrete") (others.TryGetValue(mat.Kind, out var l) ? l : others[mat.Kind] = []).Add($"{s.Source.Name}: {mat.Grade ?? mat.Name}, E = {mat.E.Value / 1e9:0.###} GPa");
             o[s] = mat;
         }
+        foreach (var (kind, walls) in others)
+            if (StructuralMaterials.Kinds.FirstOrDefault(k => k.Kind == kind) is { } mk) notes.Add(mk.ShellNote(string.Join(", ", walls.Take(6)) + (walls.Count > 6 ? "…" : "")));
         static string List(HashSet<string> xs) => string.Join(", ", xs.Take(6)) + (xs.Count > 6 ? "…" : "");
         if (!settings.Slabs && am.Shells.Any(s => s.Source.Kind == "slab")) notes.Add("The options leave the slabs out of the shells: their loads go to what holds them by the 45° rule (as in S1).");
         if (!settings.Walls && am.Shells.Any(s => s.Source.Kind == "wall")) notes.Add("The options leave the walls out of the shells: the load-bearing walls are line supports (as in S1).");

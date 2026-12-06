@@ -104,6 +104,7 @@ export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DPr
 /** The colours' key: green to orange from 0 to 1, red over 1, grey for what was not checked. */
 export function UtilisationLegend() {
   const by = useColours();
+  const notices = useChecks((s) => s.checks?.notices);
   if (!by) return null;
   return (
     <div className="contour-legend" data-testid="utilisation-legend">
@@ -116,6 +117,7 @@ export function UtilisationLegend() {
         <div className="row small contour-band"><span className="contour-swatch" style={{ background: utilisationColour(null) }} /><span>Not checked</span></div>
       </div>
       <p className="muted small">Indicative: the checks are yours to verify.</p>
+      {(notices ?? []).map((n) => <p key={n} className="warn-text small" data-testid="utilisation-notice">{n}</p>)}
     </div>
   );
 }

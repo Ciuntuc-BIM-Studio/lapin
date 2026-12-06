@@ -83,10 +83,34 @@ public static partial class StructuralMaterials
         return e / (2 * 1.3);
     }
 
+    static IMaterialKind[] _kinds = [];
+    static readonly object KindsGate = new();
+
+    /// <summary>
+    /// A kind of structural material a module adds (docs/plan-earth-buildings.md S1: earth), asked before Lapin's own kinds. A
+    /// second kind of the same name replaces the first (a module registered again by another session of the same process). A
+    /// product without that module never registers it, so its materials read as they always did.
+    /// </summary>
+    public static void RegisterKind(IMaterialKind kind)
+    {
+        lock (KindsGate) _kinds = [.. _kinds.Where(k => k.Kind != kind.Kind), kind];
+    }
+
+    /// <summary>The kinds modules added.</summary>
+    public static IReadOnlyList<IMaterialKind> Kinds => _kinds;
+
+    /// <summary>Whether walls of <paramref name="kind"/> are analysed and checked as masonry's are (shells, load-bearing when they say nothing): masonry, or a module's kind that says so.</summary>
+    public static bool MasonryLike(string? kind) => kind == "masonry" || (kind != null && _kinds.Any(k => k.Kind == kind && k.BearingWalls));
+
+    /// <summary>Whether a wall of <paramref name="kind"/> that says nothing of its load is taken as load-bearing: masonry, concrete, or a module's masonry-like kind.</summary>
+    public static bool BearsWalls(string? kind) => kind == "concrete" || MasonryLike(kind);
+
     public static StructuralMaterial Of(IModelView m, Entity material)
     {
         var name = material.Name;
         var fields = MaterialFields.Of(material);
+        foreach (var k in _kinds)
+            if (k.Read(m, material, fields, $"{name} {fields.Category} {material.Str("ifcCategory")}".ToLowerInvariant()) is { } own) return own;
         var sources = new List<string>();
         MaterialValue? Own(string key, double min, double max, string unit)
         {
@@ -325,6 +349,21 @@ public static partial class StructuralMaterials
 
     internal static (string Name, string? Unit) SplitUnit(string name) =>
         NameWithUnit().Match(name) is { Success: true } m && m.Groups[1].Value.Trim().Length > 0 ? (m.Groups[1].Value.Trim(), m.Groups[2].Value) : (name, null);
+}
+
+/// <summary>
+/// A kind of structural material a module adds to <see cref="StructuralMaterials"/> (docs/plan-earth-buildings.md S1, the kind
+/// registry): its name, whether its walls are masonry-like (shells, taken as load-bearing when they say nothing, the masonry's
+/// cracked stiffness in a seismic run), what the shells' note says of them, and how it reads a material (null: not of this kind).
+/// </summary>
+public interface IMaterialKind
+{
+    string Kind { get; }
+    bool BearingWalls { get; }
+    /// <summary>The analysis' note on its walls as shells, given their list ("Wall 1: rammed earth, E = 0.2 GPa").</summary>
+    string ShellNote(string walls);
+    /// <summary>The material as this kind reads it; <paramref name="lower"/> is its name, category and IFC category in lower case.</summary>
+    StructuralMaterial? Read(IModelView m, Entity material, MaterialFieldSet fields, string lower);
 }
 
 /// <summary>

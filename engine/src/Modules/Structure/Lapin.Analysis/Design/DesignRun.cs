@@ -81,12 +81,19 @@ public sealed class DesignRun
         var m = q.Model;
         if (Cache.TryGetValue(m, out var hit) && hit.Revision == m.Revision) return hit.Run;
         var run = new DesignRun { Run = AnalysisRun.For(q) };
+        run._checkers = q.Services.All<IWallChecker>().GroupBy(c => c.Kind).ToDictionary(g => g.Key, g => g.Last());
         run.Compute(q.Model);
         Cache.AddOrUpdate(m, new Hit(m.Revision, run));
         return run;
     }
 
     readonly Dictionary<string, (StructuralMaterial Mat, Entity Entity)?> _materials = [];
+    /// <summary>The wall checkers modules add, by material kind (docs/plan-earth-buildings.md S1).</summary>
+    Dictionary<string, IWallChecker> _checkers = [];
+    /// <summary>Whether a wall of this kind is checked: masonry, or a kind a module's checker takes.</summary>
+    bool WallChecked(string kind) => kind == "masonry" || _checkers.ContainsKey(kind);
+    /// <summary>The prefix of a checked wall's keys: „masonry”, or its kind's.</summary>
+    static string Prefix(string kind) => kind;
     readonly List<BestPracticeRuleSection.Measure> _bestPracticeMeasures = [];
     (StructuralMaterial Mat, Entity Entity)? MaterialOf(IModelView m, string? id)
     {
@@ -639,6 +646,7 @@ public sealed class DesignRun
         var settings = SeismicSettings.Of(m);
         var aci = DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318;
         var aciSkipped = new List<string>();
+        var unchecked_ = new Dictionary<string, List<string>>();
         foreach (var (g, info) in sp.Surfaces.OrderBy(x => x.Value.Name, StringComparer.Ordinal))
         {
             if (!byGroup.TryGetValue(g, out var shells)) continue;
@@ -647,7 +655,12 @@ public sealed class DesignRun
             if (mat is not { } mm) continue;
             var storey = srcShell?.Source.StoreyId ?? Spatial.StoreyOf(m, info.SourceId)?.Id;
             if (info.Kind == "wall")
+            {
                 Walls.Add(Wall(m, project, g, info.SourceId, info.Name, mm, storey, shells, sets, seismic, srun, slabTop, settings));
+                // A module's kind whose checker is not in this product (docs/overrides.md, an absent module): said, not checked.
+                if (!WallChecked(mm.Mat.Kind) && StructuralMaterials.Kinds.Any(k => k.Kind == mm.Mat.Kind))
+                    (unchecked_.TryGetValue(mm.Mat.Kind, out var l) ? l : unchecked_[mm.Mat.Kind] = []).Add(info.Name);
+            }
             if (mm.Mat.Kind == "concrete" && mm.Mat.Fc != null && aci)
             {
                 aciSkipped.Add(info.Name);
@@ -659,6 +672,8 @@ public sealed class DesignRun
                 Surfaces.Add(Reinforcement(g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets));
             }
         }
+        foreach (var (kind, names) in unchecked_)
+            Notes.Add($"Walls of {kind} ({string.Join(", ", names.Take(8))}{(names.Count > 8 ? "…" : "")}): not checked: the {kind} module is not in this product.");
         if (aciSkipped.Count > 0)
             Notes.Add($"Not checked by ACI 318-25 in this stage: the concrete slabs and walls ({string.Join(", ", aciSkipped.Take(8))}{(aciSkipped.Count > 8 ? "…" : "")}): their flexure, shear and punching come in a later stage (docs/plan-aci-aisc.md §6).");
     }
@@ -703,6 +718,18 @@ public sealed class DesignRun
         WallSection[]? aed = null;
         if (srun is { Problem: { } sp2 } && seismic.Any(x => x))
             aed = cuts.Select(c => WallSection.Of(srun.Combine(r => WallForces.Of(sp2, c, r.U, null, s => Stiffness(sp2, s)).ToArray()))).ToArray();
+        List<WallForceSet> Plain(List<(string Key, string Name, List<(int Case, double Factor)> Terms)> terms)
+        {
+            var o = new List<WallForceSet>();
+            foreach (var (key, nm, ts) in terms)
+            {
+                var sums = new WallSection[cuts.Count];
+                foreach (var (ci, k) in ts) for (var c = 0; c < cuts.Count; c++) sums[c] += perCase[ci][c] * k;
+                WallSection? At(string w) { var j = cuts.FindIndex(c => c.Where == w); return j >= 0 ? sums[j] : null; }
+                if (At("foot") is { } ft) o.Add(new WallForceSet(key, nm, false, ft, At("middle"), At("head")));
+            }
+            return o;
+        }
         var fsets = new List<WallForceSet>();
         for (var i = 0; i < sets.Count; i++)
         {
@@ -741,7 +768,21 @@ public sealed class DesignRun
             checks = MasonryDesign.Check(wall, fsets);
             notes.Add($"fk = {Checks.F(wall.Fk, "0.##")} MPa, E = {Checks.F(wall.E, "0")} MPa, fvk0 = {Checks.F(fvk0, "0.##")} MPa (CR 6 Table 4.5, indicative), γM = {Checks.F(gm, "0.##")}{(gms != gm ? $" ({Checks.F(gms, "0.##")} seismic, ag ≤ 0.12 g: CR 6 2.4.2.3.1(2), analysis.setDesign gammaMSeismic)" : "")}.");
         }
-        else if (mm.Mat.Kind == "masonry") notes.Add("No cut through the wall's mesh: not checked.");
+        else if (_checkers.TryGetValue(mm.Mat.Kind, out var checker) && fsets.Count > 0 && length > 1e-6)
+        {
+            // A module's material (earth): its checker, with the characteristic combinations when it asks, and the bars resting on it.
+            var headNodes = cuts.FirstOrDefault(c => c.Where == "head")?.Nodes ?? [];
+            // A mid-height row that crosses only part of the wall (it meets the mesh only beside an opening) gives no section of the
+            // whole wall: the foot's forces stand for it then, on the safe side for N.
+            var partial = cuts.FirstOrDefault(c => c.Where == "middle") is { } mc && mc.Length < 0.8 * length;
+            List<WallForceSet> Whole(IEnumerable<WallForceSet> xs) => [.. xs.Select(x => partial ? x with { Middle = x.Foot } : x)];
+            if (partial) notes.Add("The mid-height row of the wall's mesh crosses only part of it (beside an opening): the mid-height checks take the foot's forces.");
+            var r = checker.Check(new WallCheckInput(m, project, mm.Entity, mm.Mat, sourceId, name, storey, length, e0.Thickness, height, headNodes.Any(slabTop.Contains), Whole(fsets),
+                () => Whole(Plain(Run.CharacteristicTerms())), Bearings(shells)));
+            checks = r.Checks;
+            notes.AddRange(r.Notes);
+        }
+        else if (WallChecked(mm.Mat.Kind)) notes.Add("No cut through the wall's mesh: not checked.");
         // Keep the governing combinations' forces only: the largest N, |V|, |M| at the foot.
         var keep = new HashSet<string>();
         if (fsets.Count > 0)
@@ -752,6 +793,38 @@ public sealed class DesignRun
             foreach (var c in checks) if (c.Combination != null) keep.Add(c.Combination);
         }
         return new WallDesign(g, sourceId, name, mm.Mat.Kind, storey, dir, length, e0.Thickness, height, fsets.Where(x => keep.Contains(x.Key)).ToList(), checks, wall, notes) { };
+    }
+
+    /// <summary>
+    /// The bars whose end meets the wall's mesh in its upper half (a beam, a lintel, a joist, a post resting on it): each end's whole force in every
+    /// ultimate combination, and its section's width.
+    /// </summary>
+    List<WallBearing> Bearings(List<int> shells)
+    {
+        var sp = Run.Problem;
+        var p = sp.Problem;
+        // The wall's upper half only: what rests on it, not a ground beam or footing under its foot.
+        var all = shells.SelectMany(s => p.Shells[s].Nodes).ToHashSet();
+        var (z0, z1) = (all.Min(n => p.Nodes[n].Z), all.Max(n => p.Nodes[n].Z));
+        var nodes = all.Where(n => p.Nodes[n].Z > (z0 + z1) / 2).ToHashSet();
+        var o = new List<WallBearing>();
+        for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
+        {
+            var e = sp.Members[k];
+            var (atI, atJ) = (nodes.Contains(e.I), nodes.Contains(e.J));
+            if (!atI && !atJ) continue;
+            var src = sp.Frames[k].Source;
+            var forces = new List<(string, string, double)>();
+            foreach (var f in Run.MemberForces(k))
+            {
+                var end = 0.0;
+                foreach (var sec in new[] { atI ? f.Sections[0] : (Section?)null, atJ ? f.Sections[^1] : null })
+                    if (sec is { } x) end = Math.Max(end, Math.Sqrt(x.N * x.N + x.Vy * x.Vy + x.Vz * x.Vz));
+                forces.Add((f.Key, f.Name, end));
+            }
+            o.Add(new WallBearing(src.Name, src.Width, forces));
+        }
+        return o;
     }
 
     SurfaceDesign Reinforcement(string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
@@ -952,11 +1025,13 @@ public sealed class DesignRun
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
             ["reinforcement"] = new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))),
         }).ToArray());
-        o["walls"] = new JsonArray(Walls.Where(x => x.Material == "masonry" && Takes("masonry", x.StoreyId)).Select(x => (JsonNode)new JsonObject
+        o["walls"] = new JsonArray(Walls.Where(x => WallChecked(x.Material) && Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
         }).ToArray());
+        // The notices of the modules whose walls are listed (an experimental module's), for every table and colouring to show.
+        o["notices"] = Strings(_checkers.Values.Where(c => c.Notice != null && Walls.Any(w => w.Material == c.Kind)).Select(c => c.Notice!));
         o["bestPracticeRules"] = BestPracticeRules.Count;
         o["bestPracticeScope"] = new JsonArray(BestPracticeScope.Select(x => (JsonNode)new JsonObject
         {
@@ -1055,10 +1130,11 @@ public sealed class DesignRun
             o["mOut"] = Math.Round(x.Sets.Max(s => Math.Abs(s.Foot.MOut)), 4);
         }
         double? Res(string key, string value) => x.Checks.FirstOrDefault(c => c.Key == key)?.Values.FirstOrDefault(s => s.Name == value).Value;
-        o["NRd"] = Res("masonry.vertical.foot", "NRd");
-        o["NRdMiddle"] = Res("masonry.vertical.middle", "NRd");
-        o["VRd"] = Res("masonry.shear", "VRd");
-        o["MRd"] = Res("masonry.bending", "MRd");
+        var pre = Prefix(x.Material);
+        o["NRd"] = Res($"{pre}.vertical.foot", "NRd");
+        o["NRdMiddle"] = Res($"{pre}.vertical.middle", "NRd");
+        o["VRd"] = Res($"{pre}.shear", "VRd");
+        o["MRd"] = Res($"{pre}.bending", "MRd");
         o["utilisations"] = new JsonObject(x.Checks.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)Math.Round(c.Utilisation, 4))));
         if (detail)
         {
@@ -1084,12 +1160,12 @@ public sealed class DesignRun
             var sum = new JsonObject();
             foreach (var d in new[] { "X", "Y" })
             {
-                var ws = rows.Where(w => w.Direction == d && w.Material == "masonry").ToList();
+                var ws = rows.Where(w => w.Direction == d && WallChecked(w.Material)).ToList();
                 sum[d] = new JsonObject
                 {
                     ["walls"] = ws.Count,
                     ["V"] = Math.Round(ws.Sum(w => w.Sets.Count > 0 ? w.Sets.Max(s => Math.Abs(s.Foot.V)) : 0), 3),
-                    ["VRd"] = Math.Round(ws.Sum(w => w.Checks.FirstOrDefault(c => c.Key == "masonry.shear")?.Values.FirstOrDefault(v => v.Name == "VRd").Value ?? 0), 3),
+                    ["VRd"] = Math.Round(ws.Sum(w => w.Checks.FirstOrDefault(c => c.Key == $"{Prefix(w.Material)}.shear")?.Values.FirstOrDefault(v => v.Name == "VRd").Value ?? 0), 3),
                     ["area"] = Math.Round(ws.Sum(w => w.Length * w.Thickness), 4),
                 };
             }

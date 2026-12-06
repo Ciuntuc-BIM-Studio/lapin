@@ -1,0 +1,1 @@
+{ "id": "earth", "name": "Earth buildings (experimental)", "assembly": "Lapin.Earth.dll", "requires": ["core", "analysis"], "api": 1 }

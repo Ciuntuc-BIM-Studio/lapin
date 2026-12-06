@@ -33,6 +33,8 @@ export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
   /** The standards the run took for concrete and steel. */
   standards?: { concrete: DesignStandardDto; steel: DesignStandardDto };
+  /** What a module's walls must carry wherever they are shown (the experimental earth module's notice); none from an older engine. */
+  notices?: string[];
   /** The practices the project's rule pack lists, and each against the design; none when it lists none. */
   bestPracticeRules?: number; bestPractices?: BestPracticeDto[]; bestPracticeScope?: BestPracticeScopeDto[];
 }

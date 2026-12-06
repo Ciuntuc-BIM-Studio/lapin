@@ -163,7 +163,7 @@ public sealed class AnalyticalModel
         var kind = s.MaterialId == null ? null
             : StructuralMaterials.Of(m, (m.Get(s.MaterialId) is { Class: IfcClass.Material } own ? own : Materials.Find(m, s.MaterialId))
                 ?? new Entity($"lapin-material-{s.MaterialId}", IfcClass.Material, s.MaterialId, [])).Kind;
-        if (kind is not ("masonry" or "concrete")) return "not load-bearing: says nothing of its load and is not of masonry or concrete";
+        if (!StructuralMaterials.BearsWalls(kind)) return "not load-bearing: says nothing of its load and is not of masonry or concrete";
         return s.Thickness < PartitionThickness - 1e-6 ? ThinPartition : null;
     }
 

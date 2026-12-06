@@ -7823,6 +7823,70 @@ export const scenes = [
     },
   },
   {
+    // Earth buildings, experimental (docs/plan-earth-buildings.md S1): a one-storey rammed-earth house on a concrete plinth under a
+    // bond beam, the Earth walls dialog (its notice, the rules and the checks), the earth material's values, the walls coloured by utilisation.
+    id: 'earth',
+    touches: ['core', 'architecture', 'structure', 'analysis', 'earth'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      await t.cmd('edit.batch', { steps: [{ command: 'architecture.createWallType', args: {
+        name: 'Rammed earth 450 on concrete plinth', layers: [{ material: 'Rammed earth', thickness: 0.45, core: true }],
+        zones: [{ name: 'Plinth', role: 'concrete', height: 0.5, material: 'Concrete C25/30' }, { name: 'Rammed earth', role: 'masonry', height: 'rest', material: 'Rammed earth' },
+          { name: 'Bond beam', role: 'ringBeam', height: 0.2, material: 'Reinforced concrete' }] } }] });
+      const type = (await t.nodes()).find((n) => n.type === 'IfcWallType' && n.name === 'Rammed earth 450 on concrete plinth').id;
+      const earth = (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === 'Rammed earth').id;
+      await t.cmd('earth.setMaterial', { id: earth, technique: 'rammedEarth', fc: 1.3, c: 0.05, mu: 0.5, density: 1900 });
+      const corners = [[0, 0], [8, 0], [8, 6], [0, 6]];
+      const walls = [];
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; walls.push((await t.cmd('architecture.addWall', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: type, height: 3 })).id); }
+      walls.push((await t.cmd('architecture.addWall', { storeyId: ground, x1: 4, y1: 0, x2: 4, y2: 6, typeId: type, height: 3 })).id);
+      await t.cmd('architecture.addWindow', { wallId: walls[0], x: 2, y: 0 });
+      await t.cmd('architecture.addDoor', { wallId: walls[0], x: 6, y: 0 });
+      for (const w of walls) {
+        await t.cmd('element.setParam', { id: w, pset: 'Pset_WallCommon', name: 'LoadBearing', value: true });
+        const [a, b] = w === walls[4] ? [[4, 0], [4, 6]] : [corners[walls.indexOf(w)], corners[(walls.indexOf(w) + 1) % 4]];
+        await t.cmd('structure.addStripFooting', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+      }
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('earth.setProject', { bondBeam: true, limits: { thickness: 0.3, ht: 8, lt: 10, plinth: 0.3, openingRatio: 0.35 } });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      await t.until(async () => (await t.page.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis ran');
+      // The Earth walls dialog: the notice, each wall's rules and checks.
+      await t.ui({ dialog: null });
+      await t.button('Structure', { exact: true });
+      await t.tool('earth.walls');
+      const dialog = t.page.locator('[aria-label="Earth walls"]');
+      await t.until(async () => (await dialog.locator('[data-testid=earth-wall-row]').count()) === 5, 'the dialog lists the five earth walls');
+      t.expect(await dialog.locator('[data-testid=earth-notice]').count() >= 1, 'the experimental notice shows');
+      const found = await t.call('doc.query', { name: 'earth.checks', args: {} });
+      t.expect(found.experimental === true && found.walls.every((w) => w.checks.length > 0), `every wall is checked over the analysis (${JSON.stringify(found.notes)})`);
+      await dialog.locator('[data-testid=earth-wall-row]').first().click();
+      await t.wait(500);
+      await t.shot('earth-walls', { of: '.dialog', pad: 0 });
+      await dialog.locator('[data-testid=earth-tab-materials]').click();
+      await t.until(async () => (await dialog.locator('[data-testid=earth-material]').count()) >= 1, 'the earth material is listed');
+      await t.shot('earth-material', { of: '.dialog', pad: 0 });
+      await dialog.locator('[data-testid=earth-tab-project]').click();
+      await t.until(async () => (await dialog.locator('[data-testid=earth-format]').count()) === 1, 'the earth values show');
+      await t.shot('earth-values', { of: '.dialog', pad: 0 });
+      // The walls coloured by utilisation, the legend carrying the notice.
+      await t.ui({ dialog: 'analysisResults' });
+      const checks = t.page.locator('[data-testid=analysis-checks]');
+      await t.until(async () => (await checks.locator('[data-testid=checks-colour]').count()) === 1, 'the checks show');
+      t.expect(await checks.locator('[data-testid=checks-notice]').count() === 1, 'the checks carry the earth notice');
+      await checks.locator('[data-testid=checks-colour]').check();
+      await t.ui({ dialog: null });
+      await open3d(t);
+      await t.until(async () => (await t.page.locator('[data-testid=utilisation-legend]').count()) > 0, 'the legend of the colours shows');
+      t.expect(await t.page.locator('[data-testid=utilisation-notice]').count() === 1, 'the legend carries the earth notice');
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.8, pitch: -0.5, distance: 18, target: { x: 4, y: 3, z: 1.5 } }, false));
+      await t.wait(1500);
+      await t.shot('earth-utilisation', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Structural analysis, stage S5 (docs/plan-fem.md §14): second order (P-Δ), the critical load factors αcr and their class, a footing on Winkler's bed, a brace that works in tension only.
     id: 'analysis-stability',
     touches: ['core', 'architecture', 'structure', 'analysis'],

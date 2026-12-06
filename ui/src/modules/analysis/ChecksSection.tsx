@@ -57,6 +57,7 @@ export function ChecksSection() {
         </label>
       </div>
       <p className="warn-text small" role="note" data-testid="checks-indicative">Indicative results: the Eurocodes&apos; recommended values and CR 6-2013, not the national annexes&apos;. The checks, the loads and the design values are yours to verify before you rely on them.</p>
+      {(checks?.notices ?? []).map((n) => <p key={n} className="warn-text small" role="note" data-testid="checks-notice">{n}</p>)}
       {stale && <p className="warn-text small" role="status">The model has changed since this run: the checks are out of date.</p>}
       {loading && !checks && <p className="muted small">Checking…</p>}
       {error && !checks && <p className="muted small">{error}</p>}

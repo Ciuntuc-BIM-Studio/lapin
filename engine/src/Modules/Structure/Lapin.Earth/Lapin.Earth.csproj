@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Earth buildings, experimental (docs/plan-earth-buildings.md, stage S1): the Lapin_Earth material (rammed earth, adobe, cob,
+    CSEB…), its walls checked over the analysis module's forces by public engineering methods (compression with slenderness and
+    eccentricity, Coulomb sliding, no-tension bending in and out of plane, bearing) and measured against the user's prescriptive
+    limits. Indicative: no code's values are shipped; the user enters them.
+  -->
+  <PropertyGroup>
+    <LapinModuleId>earth</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+    <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" Private="false" />
+    <!-- The design run's checkers registry and the walls' forces; the module requires analysis already. -->
+    <ProjectReference Include="../Lapin.Analysis/Lapin.Analysis.csproj" Private="false" />
+  </ItemGroup>
+</Project>
