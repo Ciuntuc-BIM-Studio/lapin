@@ -3,7 +3,8 @@ import type { Diff, DocState } from './protocol';
 
 // The film findings of 06.12.2026: project.open called through the engine (the MCP bridge, Python, a script) loaded the file,
 // but the start screen stayed over it with only "Back to …".
-const { opensAnotherProject, projectOpenedHooks } = await import('./session');
+const { opensAnotherProject } = await import('./session');
+const { projectOpenedHooks } = await import('./projectOpened');
 await import('./files');
 const { useUi } = await import('../app/store');
 

@@ -11,6 +11,7 @@ import { EngineClient, engineUrl, LONG_TIMEOUT_MS } from './client';
 import { ENGINE_PART_FAILED, workerTransport, type PartState } from './workerTransport';
 import { invitation, relayTransport, savedName, setPresenceSender, useShare, type Participant, type ShareStatus } from './share';
 import { notify } from '../app/store';
+import { projectOpenedHooks } from './projectOpened';
 import { t } from '../i18n';
 import type { Diff, DocState, NodeDto, RelationDto, RenderItem, SessionInfo, SharedMesh } from './protocol';
 import { storeys } from './model';
@@ -233,8 +234,6 @@ export async function restartEngine(reason: string): Promise<void> {
 export function opensAnotherProject(was: DocState | null, d: Diff): boolean {
   return d.reset && was != null && !!d.state?.path && d.state.path !== was.path;
 }
-/** Told when a pushed diff opens another project (opensAnotherProject): files.ts leaves the start screen for it. */
-export const projectOpenedHooks = new Set<() => void>();
 function applyPushed(d: Diff): void {
   const was = useSession.getState().doc;
   applyDiff(d);
