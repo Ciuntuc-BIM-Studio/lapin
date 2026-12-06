@@ -693,18 +693,6 @@ public static class Dimensions
         var (lineDash, extDash) = (Standards.DashOf(c.Book, style.DimLineType), Standards.DashOf(c.Book, style.ExtLineType));
         var mm = c.Mm;
         var mk = new ViewMark(owner);
-        // One dimension line, from the first point to the last as they lie along it.
-        var ts = line.Select(q => Vec2.Dot(q - line[0], u)).ToList();
-        mk.Line(line[0] + u * ts.Min(), line[0] + u * ts.Max(), "DIMENSION", lineW, lineColor, lineDash);
-        // Each point once: its extension line (a gap from the measured point, or a fixed length back from the dimension line;
-        // past it by the overshoot; none where the style or the dimension leaves it out), its tick or dot.
-        for (var i = 0; i < pts.Count; i++)
-        {
-            var (p, q, off) = (pts[i], line[i], offs[i]);
-            var side = off >= 0 ? 1 : -1;
-            if (!style.SuppressesExtension(i, pts.Count) && style.Extension(p, q, n * side, Math.Abs(off), mm) is { } ext) mk.Line(ext.A, ext.B, "DIMENSION", extW, extColor, extDash);
-            if (style.Arrow != "arrow") DimArrow.Draw(mk, style, mm, q, u, n, lineW, lineColor);
-        }
         // The values as the style places them (in the style's unit, or the text written over it, reading left to right or
         // bottom to top, above, on or below the line), then those that do not fit moved clear (forum topic 78): of the
         // view's other dimensions when the view's room is given, else of this string's own.
@@ -715,6 +703,20 @@ public static class Dimensions
         {
             if (room == null) { room = new TextRoom(); Obstacles(c, owner, pts, lay, styleParams, texts, moved, room, ref openings); }
             auto = DimensionTextPlacement.Place(owner, segs, room, style.Placement, style.TextGap * mm, mm);
+        }
+        // One dimension line, from the first point to the last as they lie along it, broken around each value that stands on it
+        // (a style that centres them: forum topic 400), so the line never runs through the digits, on screen, sheets and the PDF alike.
+        var ts = line.Select(q => Vec2.Dot(q - line[0], u)).ToList();
+        foreach (var (from, to) in LinePieces(ts.Min(), ts.Max(), OnLineGaps(line[0], u, n, vals, values, moved, auto, text, style, mm)))
+            mk.Line(line[0] + u * from, line[0] + u * to, "DIMENSION", lineW, lineColor, lineDash);
+        // Each point once: its extension line (a gap from the measured point, or a fixed length back from the dimension line;
+        // past it by the overshoot; none where the style or the dimension leaves it out), its tick or dot.
+        for (var i = 0; i < pts.Count; i++)
+        {
+            var (p, q, off) = (pts[i], line[i], offs[i]);
+            var side = off >= 0 ? 1 : -1;
+            if (!style.SuppressesExtension(i, pts.Count) && style.Extension(p, q, n * side, Math.Abs(off), mm) is { } ext) mk.Line(ext.A, ext.B, "DIMENSION", extW, extColor, extDash);
+            if (style.Arrow != "arrow") DimArrow.Draw(mk, style, mm, q, u, n, lineW, lineColor);
         }
         var autoAt = new JsonArray();
         for (var i = 0; i + 1 < pts.Count; i++)
@@ -774,6 +776,43 @@ public static class Dimensions
         // How far the placement moved each value (null: not moved), so a value's grip dragged moves it from where it is shown.
         if (auto.Count > 0) mk.Data["textAuto"] = autoAt;
         return mk;
+    }
+
+    /// <summary>
+    /// Where along the dimension line (metres from <paramref name="o"/> along <paramref name="u"/>) the values standing on it lie,
+    /// each widened by the style's text gap on either side (forum topic 400): those centred on the line and still on it once moved.
+    /// </summary>
+    static List<(double From, double To)> OnLineGaps(Vec2 o, Vec2 u, Vec2 n, IReadOnlyList<SegValue?> vals, IReadOnlyList<double> values,
+        IReadOnlyList<Vec2?> moved, IReadOnlyDictionary<int, Vec2> auto, TextStyle text, DimStyle style, double mm)
+    {
+        var gaps = new List<(double, double)>();
+        var h = text.Height * mm;
+        for (var i = 0; i < vals.Count; i++)
+        {
+            if (vals[i] is not { Baseline: "middle" } v || values[i] < 1e-6) continue;
+            var at = v.At + (moved[i] ?? (auto.TryGetValue(i, out var a) ? a : default));
+            // Moved off the line (by hand or by the placement): the line runs whole under it.
+            if (Math.Abs(Vec2.Dot(at - o, n)) > h / 2) continue;
+            var half = BuildupText.Measure(v.Text, text.Height, text.Bold) * mm / 2 + style.TextGap * mm;
+            var t = Vec2.Dot(at - o, u);
+            gaps.Add((t - half, t + half));
+        }
+        return gaps;
+    }
+
+    /// <summary>The stretch from <paramref name="lo"/> to <paramref name="hi"/> less the gaps, in order; pieces shorter than a micron dropped.</summary>
+    public static List<(double From, double To)> LinePieces(double lo, double hi, IEnumerable<(double From, double To)> gaps)
+    {
+        var o = new List<(double, double)>();
+        var at = lo;
+        foreach (var (g0, g1) in gaps.OrderBy(g => g.From))
+        {
+            if (g0 > at + 1e-6) o.Add((at, Math.Min(g0, hi)));
+            at = Math.Max(at, g1);
+            if (at >= hi) break;
+        }
+        if (hi > at + 1e-6) o.Add((at, hi));
+        return o;
     }
 
     /// <summary>The style params an annotation names (its styles and o.* overrides).</summary>
