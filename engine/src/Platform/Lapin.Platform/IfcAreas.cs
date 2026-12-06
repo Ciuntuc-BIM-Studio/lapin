@@ -12,8 +12,17 @@ namespace Lapin.Platform;
 public sealed record IfcArea(Entity Element, string? StoreyId, IReadOnlyList<Vec2> Outline, double Height, string Predefined, string? ObjectType,
     string? Number, string PropertySet, IReadOnlyList<(string Name, string Value)> Properties, string ZoneKey, string ZoneName, string? ZoneObjectType);
 
+/// <summary>One value of a zone's property set: a number (<paramref name="Measure"/> its IFC type: IFCAREAMEASURE, IFCREAL) or a text (IFCLABEL).</summary>
+public sealed record IfcZoneValue(string Name, double? Number, string? Text, string Measure);
+
+/// <summary>A zone's own values (decision 1205): a scheme's site, coefficients, totals and targets, written as <paramref name="PropertySet"/> on its IfcZone, written even with no area yet.</summary>
+public sealed record IfcAreaZone(string ZoneKey, string ZoneName, string? ZoneObjectType, string PropertySet, IReadOnlyList<IfcZoneValue> Values);
+
 /// <summary>The module's areas written to IFC as IfcSpace, grouped into an IfcZone per scheme (<see cref="IfcArea"/>).</summary>
 public interface IIfcAreas
 {
     IEnumerable<IfcArea> Areas(IModelView model, IServices services);
+
+    /// <summary>The zones' own values; none by default.</summary>
+    IEnumerable<IfcAreaZone> Zones(IModelView model, IServices services) => [];
 }

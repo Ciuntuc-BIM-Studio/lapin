@@ -11,11 +11,12 @@ namespace Lapin.Architecture;
 
 /// <summary>
 /// One type of area in a scheme (a gross area, an exempt stair, a void) and how it counts: <see cref="Category"/> is
-/// <c>counted</c>, <c>exempt</c> or <c>excluded</c>; its fill colour and hatch in the scheme's area plans.
+/// <c>counted</c>, <c>exempt</c> or <c>excluded</c>; its fill colour and hatch in the scheme's area plans; whether its areas
+/// are the building's footprint (<see cref="Footprint"/>, the coverage ratio's, decision 1205) instead of the walls' outline.
 /// </summary>
-public sealed record AreaType(string Name, string Category, string? Color, string? Hatch = null, double HatchScale = 1, string? HatchColor = null);
+public sealed record AreaType(string Name, string Category, string? Color, string? Hatch = null, double HatchScale = 1, string? HatchColor = null, bool Footprint = false);
 
-/// <summary>A check of a scheme's totals (stage 2): its name and a formula of <c>counted</c>, <c>exempt</c>, <c>excluded</c> and <c>total</c> that holds.</summary>
+/// <summary>A check of a scheme's totals: its name and a formula that holds, of the names <see cref="AreaPlans.Evaluate(IModelView, IServices?, AreaScheme, IReadOnlyList{AreaPlans.Measured}?)"/> knows.</summary>
 public sealed record AreaCheck(string Name, string Formula);
 
 /// <summary>
@@ -23,9 +24,17 @@ public sealed record AreaCheck(string Name, string Formula);
 /// other schemes and of the rooms; its area types, the tag its areas show, whether IFC writes its areas as gross floor area
 /// (GFA) and the checks its schedule and legends work out.
 /// </summary>
-public sealed record AreaScheme(string Id, string Name, bool Gross, IReadOnlyList<AreaType> Types, string Tag, IReadOnlyList<AreaCheck> Checks)
+/// Stage 2 (decision 1205, nothing hard-coded): its site (<see cref="Site"/>), its coefficients, a cap on one status (the pool
+/// and its overflow), its own totals and its targets, all formulas of the user's.
+public sealed record AreaScheme(string Id, string Name, bool Gross, IReadOnlyList<AreaType> Types, string Tag, IReadOnlyList<AreaCheck> Checks,
+    AreaSite? Site = null, IReadOnlyList<AreaCoefficient>? Coefficients = null, AreaCap? Cap = null, IReadOnlyList<AreaTotal>? Totals = null, IReadOnlyList<AreaTarget>? Targets = null)
 {
     public AreaType? Type(string? name) => name == null ? null : Types.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+    public IReadOnlyList<AreaCoefficient> CoefficientList => Coefficients ?? [];
+    public IReadOnlyList<AreaTotal> TotalList => Totals ?? [];
+    public IReadOnlyList<AreaTarget> TargetList => Targets ?? [];
+    /// <summary>Whether it has anything of stage 2's: a site, coefficients, a cap, totals or targets.</summary>
+    public bool HasTargets => Site != null || CoefficientList.Count > 0 || Cap != null || TotalList.Count > 0 || TargetList.Count > 0;
 }
 
 /// <summary>
@@ -37,7 +46,7 @@ public sealed record AreaScheme(string Id, string Name, bool Gross, IReadOnlyLis
 /// the totals; an area schedule with totals per storey, per type and per category, and the scheme's checks.
 /// Areas of different schemes may overlap; rooms are not touched.
 /// </summary>
-public static class AreaPlans
+public static partial class AreaPlans
 {
     public const string Class = "LapinArea";
     public const string Key = "areaSchemes";
@@ -76,7 +85,7 @@ public static class AreaPlans
         if (n is not JsonObject o || ((string?)o["name"])?.Trim() is not { Length: > 0 } name) return null;
         var cat = (string?)o["category"] is { } c && Categories.Contains(c) ? c : "counted";
         return new AreaType(name, cat, Colour(o["color"]), ((string?)o["hatch"])?.Trim() is { Length: > 0 } h ? h : null,
-            Json.Number(o["hatchScale"]) is { } sc && sc > 0 ? sc : 1, Colour(o["hatchColor"]));
+            Json.Number(o["hatchScale"]) is { } sc && sc > 0 ? sc : 1, Colour(o["hatchColor"]), o["footprint"] is JsonValue fv && fv.TryGetValue<bool>(out var fp) && fp);
     }
 
     static AreaScheme? Read(JsonNode? n)
@@ -84,8 +93,8 @@ public static class AreaPlans
         if (n is not JsonObject o || (string?)o["id"] is not { Length: > 0 } id) return null;
         var types = (o["types"] as JsonArray)?.Select(ReadType).OfType<AreaType>().ToList() ?? [];
         var checks = (o["checks"] as JsonArray)?.OfType<JsonObject>().Select(c => ((string?)c["name"])?.Trim() is { Length: > 0 } cn && ((string?)c["formula"])?.Trim() is { Length: > 0 } cf ? new AreaCheck(cn, cf) : null).OfType<AreaCheck>().ToList() ?? [];
-        return new AreaScheme(id, (string?)o["name"] ?? "Area scheme", o["gross"] is JsonValue g && g.TryGetValue<bool>(out var gross) && gross, types,
-            ((string?)o["tag"])?.Trim() is { Length: > 0 } tag ? tag : DefaultTag, checks);
+        return ReadTargets(o, new AreaScheme(id, (string?)o["name"] ?? "Area scheme", o["gross"] is JsonValue g && g.TryGetValue<bool>(out var gross) && gross, types,
+            ((string?)o["tag"])?.Trim() is { Length: > 0 } tag ? tag : DefaultTag, checks));
     }
 
     public static JsonObject ToJson(AreaType t)
@@ -94,15 +103,16 @@ public static class AreaPlans
         if (t.Color != null) o["color"] = t.Color;
         if (t.Hatch != null) { o["hatch"] = t.Hatch; o["hatchScale"] = t.HatchScale; }
         if (t.HatchColor != null) o["hatchColor"] = t.HatchColor;
+        if (t.Footprint) o["footprint"] = true;
         return o;
     }
 
-    public static JsonObject ToJson(AreaScheme s) => new()
+    public static JsonObject ToJson(AreaScheme s) => WriteTargets(s, new()
     {
         ["id"] = s.Id, ["name"] = s.Name, ["gross"] = s.Gross, ["tag"] = s.Tag,
         ["types"] = new JsonArray(s.Types.Select(t => (JsonNode)ToJson(t)).ToArray()),
         ["checks"] = new JsonArray(s.Checks.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["formula"] = c.Formula }).ToArray()),
-    };
+    });
 
     /// <summary>The project's schemes, else the defaults.</summary>
     public static IReadOnlyList<AreaScheme> Of(IModelView m) =>
@@ -136,7 +146,6 @@ public static class AreaPlans
         foreach (var c in arr.OfType<JsonObject>())
         {
             if (((string?)c["formula"])?.Trim() is not { Length: > 0 } formula) continue;
-            if (Expr.TryEval(formula, Totals(0, 0, 0)) is { Error: { } err }) throw new CommandException($"The check „{formula}” does not read: {err}");
             o.Add(new AreaCheck(((string?)c["name"])?.Trim() is { Length: > 0 } name ? name : formula, formula));
         }
         return o;
@@ -384,18 +393,8 @@ public static class AreaPlans
         return o;
     }
 
-    static Func<string, double?> Totals(double counted, double exempt, double excluded) => name => name switch
-    {
-        "counted" => counted, "exempt" => exempt, "excluded" or "void" => excluded, "total" => counted + exempt + excluded, _ => null,
-    };
-
     /// <summary>A check worked out: whether it holds (null: it does not read) and what it read.</summary>
     public sealed record CheckResult(AreaCheck Check, bool? Holds, string? Error);
-
-    /// <summary>The scheme's checks over its totals per category (each area to the project's step, as the schedule adds them).</summary>
-    public static List<CheckResult> Check(AreaScheme scheme, double counted, double exempt, double excluded) =>
-        scheme.Checks.Select(c => Expr.TryEval(c.Formula, Totals(counted, exempt, excluded)) is var (v, err) && err == null && v is { } x
-            ? new CheckResult(c, x != 0, null) : new CheckResult(c, null, err ?? "no value")).ToList();
 
     /// <summary>The totals per category of measured areas, each to the project's step.</summary>
     public static (double Counted, double Exempt, double Excluded) Sum(IEnumerable<Measured> areas, double? step, string unit)
@@ -424,14 +423,18 @@ public static class AreaPlans
         r.Service<IScheduleSource>(new AreaSchedule());
         r.Service<IIfcAreas>(new AreaIfc());
 
-        // A new scheme ({name?, from?, gross?}): a copy of another's types and checks with from, else one type, Area.
+        // A new scheme ({name?, from?, preset?, gross?}): a copy of another's (its types, checks, site, coefficients, cap, totals and
+        // targets) with from, of a ready-made one with preset (Presets, indicative), else one type, Area.
         r.Command("createAreaScheme", "New area scheme", (ctx, a) =>
         {
             var schemes = Of(ctx.Model).ToList();
-            var from = (string?)a["from"] is { } fid ? Require(ctx.Model, fid) : null;
-            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : from != null ? CopyName(from.Name, schemes.Select(s => s.Name)) : "Area scheme";
-            var gross = a["gross"] is JsonValue gv && gv.TryGetValue<bool>(out var g) ? g : from?.Gross ?? false;
-            var made = new AreaScheme(ctx.NewId(), name, gross, from?.Types ?? [new AreaType("Area", "counted", ColorSchemes.Palette[0])], from?.Tag ?? DefaultTag, from?.Checks ?? []);
+            var source = (string?)a["preset"] is { } pid ? Presets.FirstOrDefault(p => p.Id == pid) ?? throw new CommandException("There is no such preset.")
+                : (string?)a["from"] is { } fid ? Require(ctx.Model, fid) : null;
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : source != null && a["preset"] != null && schemes.All(s => s.Name != source.Name) ? source.Name
+                : source != null ? CopyName(source.Name, schemes.Select(s => s.Name)) : "Area scheme";
+            var gross = a["gross"] is JsonValue gv && gv.TryGetValue<bool>(out var g) ? g : source?.Gross ?? false;
+            var made = source != null ? source with { Id = ctx.NewId(), Name = name, Gross = gross }
+                : new AreaScheme(ctx.NewId(), name, gross, [new AreaType("Area", "counted", ColorSchemes.Palette[0])], DefaultTag, []);
             Write(ctx, [.. schemes, made]);
             return new JsonObject { ["id"] = made.Id };
         });
@@ -445,6 +448,8 @@ public static class AreaPlans
             if (a.ContainsKey("tag")) s = s with { Tag = ((string?)a["tag"])?.Trim() is { Length: > 0 } tag ? tag : DefaultTag };
             if (a.ContainsKey("types")) s = s with { Types = ParseTypes(a["types"]) };
             if (a.ContainsKey("checks")) s = s with { Checks = ParseChecks(a["checks"]) };
+            s = ParseTargets(ctx.Model, s, a);
+            Validate(ctx.Model, s);
             Replace(ctx, s);
             return null;
         });
@@ -457,7 +462,7 @@ public static class AreaPlans
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : throw new CommandException("Which type?");
             var t = s.Type(name) ?? new AreaType(name, "counted", ColorSchemes.Palette[s.Types.Count % ColorSchemes.Palette.Length]);
             var patch = ToJson(t);
-            foreach (var k in new[] { "category", "color", "hatch", "hatchScale", "hatchColor" })
+            foreach (var k in new[] { "category", "color", "hatch", "hatchScale", "hatchColor", "footprint" })
                 if (a.ContainsKey(k)) { if (a[k] == null) patch.Remove(k); else patch[k] = a[k]!.DeepClone(); }
             if ((string?)a["category"] is { } cat && !Categories.Contains(cat)) throw new CommandException("An area type is counted, exempt or excluded.");
             var renamed = ((string?)a["rename"])?.Trim() is { Length: > 0 } rn && !string.Equals(rn, t.Name, StringComparison.Ordinal) ? rn : null;
@@ -547,9 +552,12 @@ public static class AreaPlans
                 var json = ToJson(s);
                 json["used"] = new JsonArray(measured.GroupBy(x => x.Type, StringComparer.OrdinalIgnoreCase)
                     .Select(g => (JsonNode)new JsonObject { ["type"] = g.First().Type, ["count"] = g.Count(), ["area"] = Math.Round(AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit), 4) }).ToArray());
-                var (counted, exempt, excluded) = Sum(measured, book.AreaRounding, unit);
-                json["totals"] = new JsonObject { ["counted"] = Math.Round(counted, 4), ["exempt"] = Math.Round(exempt, 4), ["excluded"] = Math.Round(excluded, 4), ["areas"] = measured.Count };
-                json["results"] = new JsonArray(Check(s, counted, exempt, excluded).Select(c => (JsonNode)new JsonObject { ["name"] = c.Check.Name, ["formula"] = c.Check.Formula, ["holds"] = c.Holds, ["error"] = c.Error }).ToArray());
+                var ev = Evaluate(m, q.Services, s, measured);
+                // The scheme's own totals as ownTotals: totals here are its sums per status, as the dialog has always read them.
+                if (json["totals"] is JsonArray own) { json.Remove("totals"); json["ownTotals"] = own; }
+                json["totals"] = new JsonObject { ["counted"] = Math.Round(ev.Counted, 4), ["exempt"] = Math.Round(ev.Exempt, 4), ["excluded"] = Math.Round(ev.Excluded, 4), ["areas"] = measured.Count };
+                json["results"] = new JsonArray(ev.Checks.Select(c => (JsonNode)new JsonObject { ["name"] = c.Check.Name, ["formula"] = c.Check.Formula, ["holds"] = c.Holds, ["error"] = c.Error }).ToArray());
+                json["values"] = ValuesJson(ev);
                 schemes.Add((JsonNode)json);
             }
             var view = (string?)a["viewId"] is { } vid ? Views.Find(m, vid) : null;
@@ -564,6 +572,9 @@ public static class AreaPlans
                 ["storeys"] = new JsonArray(Spatial.Storeys(m).Select(s => (JsonNode)new JsonObject { ["id"] = s.Id, ["name"] = s.Name }).ToArray()),
                 ["viewScheme"] = view?.Str(ViewKey),
                 ["unit"] = unit,
+                ["presets"] = new JsonArray(Presets.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["name"] = p.Name }).ToArray()),
+                ["parcels"] = new JsonArray(Parcels(m).Select(p => (JsonNode)new JsonObject { ["id"] = p.Terrain.Id, ["name"] = p.Terrain.Name, ["area"] = Math.Round(p.Area, 4) }).ToArray()),
+                ["reserved"] = new JsonArray(Reserved.Order().Select(r => (JsonNode)r).ToArray()),
             };
         });
     }
@@ -715,7 +726,12 @@ public static class AreaPlans
             Line($"Counted: {A(counted)}", true);
             if (exempt > 0) Line(counted > 0 ? $"Exempt: {A(exempt)} ({(exempt / counted * 100).ToString("0.0", CultureInfo.InvariantCulture)} % of counted)" : $"Exempt: {A(exempt)}");
             if (excluded > 0) Line($"Excluded: {A(excluded)}");
-            foreach (var r in Check(scheme, counted, exempt, excluded)) Line($"{(r.Holds == true ? "✓" : "✗")} {r.Check.Name}");
+            // The checks and targets are the building's (every storey's areas of the scheme), as the schedule works them out.
+            var all = Measure(m, c.Services, scheme);
+            var ev = Evaluate(m, c.Services, scheme, all);
+            if (all.Any(x => x.Storey?.Id != c.View.Str("storeyId")) && (scheme.Checks.Count > 0 || scheme.HasTargets)) Line("Whole building:", true);
+            foreach (var text in TargetLines(scheme, ev, A)) Line(text);
+            foreach (var r in ev.Checks) Line($"{(r.Holds == true ? "✓" : "✗")} {r.Check.Name}");
             mark.Polyline([new(at.X - c.Mm, y + row - c.Mm), new(at.X + width + c.Mm, y + row - c.Mm), new(at.X + width + c.Mm, at.Y + h + c.Mm), new(at.X - c.Mm, at.Y + h + c.Mm)], true, "PICK", 0);
             mark.Snaps.Add(at);
             yield return mark;
@@ -769,14 +785,37 @@ public sealed class AreaSchedule : IScheduleSource
             Total(scheme.Name, "", "Exempt", exempt);
             Total(scheme.Name, "", "Excluded", excluded);
             if (counted > 0 && exempt > 0) { rows.Add([scheme.Name, "", "", "", "Exempt / counted", "", (exempt / counted * 100).ToString("0.0", CultureInfo.InvariantCulture) + " %", ""]); keys.Add(null); }
-            foreach (var r in AreaPlans.Check(scheme, counted, exempt, excluded))
+            var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured);
+            // Stage 2 (decision 1205): the site, the footprint, the coefficients, the pool and its overflow, the scheme's own
+            // totals and its targets (used in the area column, then allowed, remaining and whether it is met), before the checks.
+            void Value(string label, string what, string detail, string value) { rows.Add([scheme.Name, "", "", label, what, detail, value, ""]); keys.Add(null); }
+            string V(double? v) => v is { } x ? A(x) : "?";
+            if (scheme.Site != null || scheme.TargetList.Count > 0) Value("", "Site area", ev.SiteSource == "parcel" ? ev.SiteName ?? "parcel" : ev.SiteSource, A(ev.Site));
+            if (scheme.TargetList.Count > 0 || scheme.Types.Any(t => t.Footprint)) Value("", "Footprint", ev.FootprintSource, A(ev.Footprint));
+            foreach (var c in scheme.CoefficientList) Value(c.Label, "Coefficient", c.Name, Expr.Format(c.Value, null));
+            if (scheme.Cap is { } cap)
+            {
+                Value("", "Pool", $"{cap.Category} ≤ {cap.Formula}", V(ev.Pool));
+                Value("", "Overflow", $"{cap.Category} over the pool", V(ev.Overflow));
+            }
+            foreach (var t in ev.Totals) Value(t.Total.Label, "Total", t.Total.Name, V(t.Value));
+            foreach (var t in ev.Targets)
+            {
+                rows.Add([scheme.Name, "", "", t.Target.Label, "Target", t.Target.Name, V(t.Used), "", V(t.Allowed), V(t.Remaining), t.Holds switch { true => "OK", false => "NOT MET", _ => "?" }]);
+                keys.Add(null);
+            }
+            foreach (var r in ev.Checks)
             {
                 rows.Add([scheme.Name, "", "", "", r.Check.Name, r.Check.Formula, r.Holds switch { true => "OK", false => "NOT MET", _ => "?" }, ""]);
                 keys.Add(null);
             }
         }
         var title = schemes.Count == 1 ? $"Area schedule – {schemes[0].Name}" : "Area schedule";
-        return new ScheduleGrid(title, ["Scheme", "Storey", "Number", "Name", "Type", "Category", $"Area ({ProjectQuantities.Mark(unit)})", "Perimeter (m)"], rows, keys);
+        List<string> columns = ["Scheme", "Storey", "Number", "Name", "Type", "Category", $"Area ({ProjectQuantities.Mark(unit)})", "Perimeter (m)"];
+        // The targets' columns only when a scheme listed has targets: allowed, remaining, met or not.
+        if (schemes.Any(s => s.TargetList.Count > 0)) columns.AddRange(["Allowed", "Remaining", "Status"]);
+        var padded = rows.Select(r => r.Count >= columns.Count ? r : (IReadOnlyList<string>)[.. r, .. Enumerable.Repeat("", columns.Count - r.Count)]).ToList();
+        return new ScheduleGrid(title, columns, padded, keys);
     }
 
     /// <summary>A name, number or type typed in the schedule goes into the area.</summary>
@@ -823,4 +862,9 @@ sealed class AreaIfc : IIfcAreas
                 scheme.Id, scheme.Name, "AreaScheme");
         }
     }
+
+    /// <summary>A scheme with a site, coefficients, a cap, totals or targets: their values as Lapin_AreaScheme on its zone (decision 1205).</summary>
+    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services) =>
+        AreaPlans.Of(m).Where(s => s.HasTargets || s.Checks.Count > 0 && m.OfClass(AreaPlans.Class).Any(a => AreaPlans.SchemeIdOf(a) == s.Id))
+            .Select(s => new IfcAreaZone(s.Id, s.Name, "AreaScheme", "Lapin_AreaScheme", AreaPlans.ZoneValues(s, AreaPlans.Evaluate(m, services, s))));
 }

@@ -6844,6 +6844,17 @@ export const scenes = [
       t.expect(await t.page.locator('[aria-label="Area schemes"]').count() > 0, 'the Area schemes dialog opens');
       await t.wait(500);
       await t.shot('area-schemes', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      // Stage 2 (decision 1205): the Turkish preset, its site typed, an area counted; its targets in the dialog.
+      const tr = await t.cmd('architecture.createAreaScheme', { preset: 'far-pool' });
+      t.expect(!!tr?.id, 'the FAR-with-a-pool preset makes a scheme');
+      await t.cmd('architecture.updateAreaScheme', { id: tr.id, site: { area: 400 } });
+      await t.cmd('architecture.addArea', { storeyId: storey, scheme: tr.id, x: 3, y: 4, face: 'outside' });
+      await t.tool('architecture.areaSchemes');
+      await t.page.locator('[aria-label="Area schemes"] select').first().selectOption(tr.id);
+      await t.wait(600);
+      t.expect(await t.page.locator('[aria-label="Area schemes"] .area-totals').count() >= 2, 'the scheme shows its site and targets');
+      await t.shot('area-targets', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null, keyPlan: true });
     },
   },

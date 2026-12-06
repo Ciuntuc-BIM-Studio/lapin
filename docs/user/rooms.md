@@ -128,6 +128,27 @@ In an IFC export each area is an IfcSpace (GFA for a scheme marked **Gross floor
 
 ![The Area schemes dialog](shots/area-schemes.webp)
 
+### Site, coefficients and targets
+
+Nothing in the rules is fixed: each scheme works out its own totals and targets with formulas you write, because the rules differ by country and municipality. You can set them up on the first day of a project, before any plan exists, and every change to the model is checked against them.
+
+In **Area schemes**, under **Site and targets**:
+
+- **Site area**: type it in, or pick a parcel drawn on a terrain (Site → Parcel). A scheme linked to a parcel follows it when the parcel changes.
+- **Coefficients**: values of your own with a name the formulas use, such as `maxFar` 1.50, `exemptCap` 0.30 and `maxCoverage` 0.40.
+- **Cap**: a pool on one status (usually Exempt), written as a formula such as `exemptCap * farArea`. The part of that status up to the pool is `within`; the part above it is `overflow`, which a total can count elsewhere.
+- **Totals**: the scheme's own sums, such as `far = counted + overflow`.
+- **Targets**: what is **allowed** and what is **used**, both formulas, such as *Max FAR area*: allowed `maxFar * site`, used `far`. The dialog shows each target met (✓) or not (✗), with what is left.
+- **Footprint**: the building's outline on the ground floor, taken from the walls. If you tick **Footprint** on an area type, the areas of that type are used instead (for a cantilever, for example). The coverage ratio is then `footprint / site`.
+
+Formulas can use `counted`, `exempt`, `excluded`, `total`, `areas` (how many), one type's total as `type.Exempt_stair` (the type's name with an underscore in place of spaces and signs), `site`, `footprint`, the coefficients, totals and targets by name (`farArea`, `farArea.used`, `farArea.remaining`), and, when the scheme has a cap, `pool`, `overflow` and `within`. A formula can be written plain or as `{= …}`. Checks can use the same names: `far <= farArea`. A formula that cannot be read, uses an unknown name or refers to itself is refused, and the message names it.
+
+**From a preset…** makes a ready-made scheme. *FAR with an exempt pool (Turkey, indicative)* follows one real rule: balconies, shafts and gallery voids are exempt only up to 0.30 × the permitted FAR area, anything above that counts toward FAR, and some basement uses count toward neither. It is only an example: check its coefficients and formulas against your own regulations.
+
+The **area schedule** gives the site area, the footprint, the coefficients, the pool and overflow, and the totals. For each target it shows used, **Allowed**, **Remaining** and **Status** (OK / NOT MET). An area legend adds the site area, the pool, the totals and each target (for example *✓ Max FAR area: 980.00 m² of 1500.00 m² (520.00 m² left)*). Targets and checks always cover the whole building. In IFC, the scheme's IfcZone carries the set Lapin_AreaScheme, with the site area, the footprint, the coefficients, the pool and overflow, the totals, and each target's allowed, used and remaining values and its status. The zone is written even before the scheme has any areas.
+
+![Site and targets in Area schemes: the Turkish preset with its targets](shots/area-targets.webp)
+
 ## Room dimensions
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.

@@ -1590,10 +1590,17 @@ public static partial class IfcExport
                 if (!zones.TryGetValue(a.ZoneKey, out var z)) zones[a.ZoneKey] = z = (a.ZoneName, a.ZoneObjectType, []);
                 z.Members.Add(entity);
             }
+            // A zone's own values (decision 1205: a scheme's site, coefficients, totals, targets): its zone written even with no area yet.
+            var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog)).ToList();
+            foreach (var v in values)
+                if (!zones.ContainsKey(v.ZoneKey)) zones[v.ZoneKey] = (v.ZoneName, v.ZoneObjectType, []);
             foreach (var (key, z) in zones)
             {
                 var zone = f.Add("IFCZONE", Gid(project.Id, "area-scheme:" + key), Null, S(z.Name), Null, S(z.ObjectType), Null);
-                f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-scheme-members:" + key), Null, Null, Null, L(z.Members), Null, zone);
+                if (z.Members.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-scheme-members:" + key), Null, Null, Null, L(z.Members), Null, zone);
+                foreach (var v in values.Where(v => v.ZoneKey == key && v.Values.Count > 0))
+                    Define(zone, f.Add("IFCPROPERTYSET", Gid(project.Id, "area-scheme-values:" + key), Null, S(v.PropertySet), Null,
+                        L(v.Values.Select(p => Single(p.Name, p.Number is { } n ? Typed(p.Measure, R(n)) : Typed("IFCLABEL", S(p.Text ?? "")))))), Gid(project.Id, "area-scheme-values-rel:" + key));
             }
         }
 

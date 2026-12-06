@@ -12,8 +12,21 @@ import { curvedOutlineGrips, pt, toPairs } from '../../viewport/gripKit';
 import { fromPairs } from '../../viewport/contour';
 
 export type AreaCategory = 'counted' | 'exempt' | 'excluded';
-export interface AreaType { name: string; category: AreaCategory; color?: string; hatch?: string; hatchScale?: number; hatchColor?: string }
+export interface AreaType { name: string; category: AreaCategory; color?: string; hatch?: string; hatchScale?: number; hatchColor?: string; footprint?: boolean }
 export interface AreaCheck { name: string; formula: string }
+/** Stage 2 (decision 1205): a scheme's site, coefficients, cap (pool and overflow), own totals and targets, all formulas of the user's. */
+export interface AreaSite { area?: number; parcel?: string }
+export interface AreaCoefficient { name: string; label: string; value: number }
+export interface AreaCap { category: AreaCategory; formula: string }
+export interface AreaTotal { name: string; label: string; formula: string }
+export interface AreaTarget { name: string; label: string; allowed: string; used: string }
+export interface AreaValues {
+  site: number; siteSource: 'parcel' | 'typed' | 'none'; siteName?: string | null;
+  footprint: number; footprintSource: 'areas' | 'walls' | 'none';
+  pool: number | null; overflow: number | null;
+  totals: { name: string; value: number | null; error?: string | null }[];
+  targets: { name: string; allowed: number | null; used: number | null; remaining: number | null; holds: boolean | null; error?: string | null }[];
+}
 export interface AreaScheme {
   id: string; name: string; gross: boolean; tag: string;
   types: AreaType[];
@@ -21,6 +34,11 @@ export interface AreaScheme {
   used: { type: string; count: number; area: number }[];
   totals: { counted: number; exempt: number; excluded: number; areas: number };
   results: { name: string; formula: string; holds: boolean | null; error?: string | null }[];
+  site?: AreaSite; coefficients?: AreaCoefficient[]; cap?: AreaCap;
+  /** The scheme's own totals (kept as `totals` in the project; `totals` here are the sums per status). */
+  ownTotals?: AreaTotal[];
+  targets?: AreaTarget[];
+  values: AreaValues;
 }
 export interface AreaSchemes {
   schemes: AreaScheme[];
@@ -31,6 +49,9 @@ export interface AreaSchemes {
   storeys: { id: string; name: string }[];
   viewScheme: string | null;
   unit: string;
+  presets: { id: string; name: string }[];
+  parcels: { id: string; name: string; area: number }[];
+  reserved: string[];
 }
 
 /** The project's area schemes, read again whenever the model changes. */

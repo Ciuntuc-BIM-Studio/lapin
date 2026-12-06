@@ -128,6 +128,27 @@ Autorizațiile de construire se verifică adesea pe arii care nu sunt ariile uti
 
 ![Fereastra Scheme de arii](shots/area-schemes.webp)
 
+### Teren, coeficienți și ținte
+
+Nimic din reguli nu e fixat: fiecare schemă își calculează totalurile și țintele cu formule pe care le scrii tu, pentru că regulile diferă de la o țară la alta și de la o primărie la alta. Le poți pune din prima zi a proiectului, înainte să existe vreun plan, iar fiecare schimbare a modelului se verifică față de ele.
+
+În **Scheme de arii**, la **Teren și ținte**:
+
+- **Suprafața terenului**: o scrii, sau alegi o parcelă desenată pe un teren (Sit → Parcelă). O schemă legată de o parcelă o urmează când parcela se schimbă.
+- **Coeficienți**: valori ale tale, fiecare cu un nume pe care îl folosesc formulele, de exemplu `maxFar` 1,50 (CUT), `exemptCap` 0,30 și `maxCoverage` 0,40 (POT).
+- **Plafon**: un plafon pe un singur statut (de obicei Scutite), scris ca formulă, de exemplu `exemptCap * farArea`. Partea din acel statut până la plafon este `within`; partea de peste plafon este `overflow`, pe care un total o poate socoti în altă parte.
+- **Totaluri**: sumele proprii ale schemei, de exemplu `far = counted + overflow`.
+- **Ținte**: ce e **admis** și ce e **folosit**, amândouă formule, de exemplu *Max FAR area*: admis `maxFar * site`, folosit `far`. Fereastra arată fiecare țintă îndeplinită (✓) sau nu (✗) și cât a rămas.
+- **Amprenta la sol**: conturul clădirii la parter, luat din pereți. Dacă bifezi **Amprentă** la un tip de arie, se folosesc în schimb ariile acelui tip (de exemplu pentru o consolă). Procentul de ocupare (POT) este atunci `footprint / site`.
+
+Formulele pot folosi `counted`, `exempt`, `excluded`, `total`, `areas` (câte sunt), totalul unui singur tip ca `type.Exempt_stair` (numele tipului, cu liniuță jos în locul spațiilor și semnelor), `site`, `footprint`, coeficienții, totalurile și țintele după nume (`farArea`, `farArea.used`, `farArea.remaining`) și, când schema are un plafon, `pool`, `overflow` și `within`. O formulă se poate scrie simplu sau ca `{= …}`. Verificările pot folosi aceleași nume: `far <= farArea`. O formulă care nu se poate citi, folosește un nume necunoscut sau se referă la ea însăși este refuzată, iar mesajul o numește.
+
+**Dintr-un șablon…** face o schemă gata făcută. *FAR with an exempt pool (Turkey, indicative)* urmează o regulă reală: balcoanele, ghenele și golurile de galerie sunt scutite doar până la 0,30 × aria CUT permisă, ce depășește se socotește în CUT, iar unele folosințe de la subsol nu intră în niciuna. Este doar un exemplu: verifică-i coeficienții și formulele după regulamentul tău.
+
+**Extrasul ariilor** dă suprafața terenului, amprenta, coeficienții, plafonul și depășirea, și totalurile. Pentru fiecare țintă arată ce e folosit, apoi **Allowed** (admis), **Remaining** (rămas) și **Status** (OK / NOT MET). O legendă de arii adaugă suprafața terenului, plafonul, totalurile și fiecare țintă (de exemplu *✓ Max FAR area: 980.00 m² of 1500.00 m² (520.00 m² left)*). Țintele și verificările acoperă întotdeauna toată clădirea. În IFC, IfcZone-ul schemei poartă setul Lapin_AreaScheme, cu suprafața terenului, amprenta, coeficienții, plafonul și depășirea, totalurile și, pentru fiecare țintă, valorile admis, folosit și rămas și starea ei. Zona se scrie chiar înainte ca schema să aibă vreo arie.
+
+![Teren și ținte în Scheme de arii: șablonul turcesc cu țintele lui](shots/area-targets.webp)
+
 ## Cotele încăperilor
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) cotează dintr-o dată interiorul încăperilor de pe un plan. Fiecare latură a unei încăperi primește un lanț de cote aliniat, chiar în interiorul ei. Lanțul are câte un punct la fiecare colț al laturii și la golurile fiecărei uși și ferestre din ea.

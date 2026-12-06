@@ -3,7 +3,9 @@
  * areas (Gross floor area, FAR area, one's own), each independent of the others and of the rooms. Per scheme: its name,
  * whether IFC writes it as gross floor area, the tag its areas show, its types (how each counts: counted, exempt or
  * excluded; its colour and hatch in the area plans) with how many areas use each and their total, its checks (formulas
- * of counted, exempt, excluded and total, met or not), its area plans per storey and its schedule.
+ * of counted, exempt, excluded and total, met or not), its area plans per storey and its schedule. Stage 2 (decision 1205):
+ * schemes from a ready-made preset (indicative), types marked as the footprint, and the site, coefficients, cap, totals and
+ * targets (AreaTargetsPanel).
  */
 
 import { useState } from 'react';
@@ -22,6 +24,7 @@ import { useHatchNames } from '../core/hatchCache';
 import { areaText as area } from '../../engine/unitsStore';
 import { useAreaSchemes, type AreaCategory } from './areas';
 import { area as areaTool, areaLegend } from './areaTools';
+import { AreaTargetsPanel } from './AreaTargetsPanel';
 
 const CATEGORY_LABEL: Record<AreaCategory, string> = { counted: 'Counted', exempt: 'Exempt', excluded: 'Excluded' };
 
@@ -38,8 +41,8 @@ export function AreaSchemesDialog() {
   const storey = activeStorey();
 
   const setType = (name: string, patch: Record<string, string | number | boolean | null>) => scheme && void execute('architecture.setAreaType', { id: scheme.id, name, ...patch });
-  const create = async (from?: string) => {
-    const r = await execute('architecture.createAreaScheme', from ? { from } : {}) as { id?: string } | null;
+  const create = async (from?: string, preset?: string) => {
+    const r = await execute('architecture.createAreaScheme', preset ? { preset } : from ? { from } : {}) as { id?: string } | null;
     if (r?.id) setPicked(r.id);
   };
   const openPlan = (id: string, storeyId: string) => { useUi.setState({ view: 'plan', storeyId, planViewId: id, selection: id, selected: [id] }); };
@@ -71,6 +74,12 @@ export function AreaSchemesDialog() {
             </select>
             <button type="button" className="btn" title="A new area scheme, independent of the others" onClick={() => void create()}><Plus size={13} />New</button>
             {scheme && <button type="button" className="btn" title="A copy of this scheme's types and checks" onClick={() => void create(scheme.id)}><Copy size={13} />Duplicate</button>}
+            {s.presets.length > 0 && (
+              <select value="" title="A new scheme from a ready-made one: its types, coefficients, cap, totals and targets, indicative (the norms are yours: check them)" onChange={(e) => { if (e.target.value) void create(undefined, e.target.value); }}>
+                <option value="">From a preset…</option>
+                {s.presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            )}
             {scheme && <button type="button" className="btn" title="Delete the scheme and its areas: its area plans become ordinary plans"
               onClick={() => { if (confirmAction('Delete the area scheme {name} and its areas?', { name: scheme.name })) { void execute('architecture.deleteAreaScheme', { id: scheme.id }); setPicked(null); } }}><Trash2 size={13} />Delete</button>}
           </div>
@@ -89,7 +98,7 @@ export function AreaSchemesDialog() {
           )}
           {scheme && (
             <table className="layer-table room-colors-table">
-              <thead><tr><th>Type</th><th title="How the type's areas count in the totals and checks">Counts as</th><th title="Areas of this type">Areas</th><th>Area</th><th>Colour</th><th>Hatch</th><th title="Hatch scale">Scale</th><th title="Hatch colour">Ink</th><th>Looks</th><th /></tr></thead>
+              <thead><tr><th>Type</th><th title="How the type's areas count in the totals and checks">Counts as</th><th title="Areas of this type">Areas</th><th>Area</th><th>Colour</th><th>Hatch</th><th title="Hatch scale">Scale</th><th title="Hatch colour">Ink</th><th>Looks</th><th title="Its areas are the building's footprint (the site coverage ratio's), instead of the walls' outline on the ground storey">Footprint</th><th /></tr></thead>
               <tbody>
                 {scheme.types.map((t) => {
                   const used = usedOf(t.name);
@@ -113,12 +122,13 @@ export function AreaSchemesDialog() {
                       <td><NumberField className="narrow" title="Hatch scale" min={0.1} readOnly={!t.hatch} value={t.hatchScale ?? 1} onCommit={(v) => { if (v != null) setType(t.name, { hatchScale: v }); }} /></td>
                       <td><ColourField disabled={!t.hatch} value={t.hatchColor ?? '#555555'} onChange={(v) => setType(t.name, { hatchColor: v })} /></td>
                       <td><HatchSwatch hatch={t.hatch ?? null} scale={t.hatchScale ?? 1} fill={t.color ?? (t.hatch ? '#ffffff' : null)} size={28} /></td>
+                      <td><input type="checkbox" checked={!!t.footprint} onChange={(e) => setType(t.name, { footprint: e.target.checked })} /></td>
                       <td><button type="button" className="icon mini" title="Take the type out of the scheme (its areas keep its name)" onClick={() => setType(t.name, { remove: true })}><Trash2 size={11} /></button></td>
                     </tr>
                   );
                 })}
                 <tr>
-                  <td colSpan={10}>
+                  <td colSpan={11}>
                     <span className="row">
                       <input value={newType} placeholder="New type (e.g. Exempt: shelter)" onChange={(e) => setNewType(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter' && newType.trim()) { setType(newType.trim(), {}); setNewType(''); } }} />
@@ -152,6 +162,7 @@ export function AreaSchemesDialog() {
               <button type="button" className="btn small" onClick={() => void execute('architecture.updateAreaScheme', { id: scheme.id, checks: [...scheme.checks, { name: 'Exempt areas up to 30 % of the counted area', formula: 'exempt <= 0.3 * counted' }] })}><Plus size={12} />Add check</button>
             </div>
           )}
+          {scheme && <AreaTargetsPanel s={s} scheme={scheme} />}
           {scheme && (
             <div className="area-plans">
               <span className="eyebrow">Area plans</span>
