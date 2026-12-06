@@ -5,7 +5,8 @@
  * or the side (interior ↔ exterior).
  */
 
-import { CLOSURE_TIP, ClosureField } from './Closures';
+import { Fragment } from 'react';
+import { CLOSURE_TIP, ClosureEdgeField, ClosureField, EDGES } from './Closures';
 import { FlipHorizontal2, FlipVertical2, LayoutGrid, RotateCcw, Settings2, SquareDashed } from 'lucide-react';
 import { joinerySize, sizeArgs } from './joinerySize';
 import { SILL_TIP } from './curtainCells';
@@ -121,6 +122,11 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           {/* Forum topic 393 (decision 1281): how the wall's layers finish at its jambs and head; empty: its wall type's, else the reveal. */}
           <dt title={CLOSURE_TIP}>Closure</dt>
           <dd><ClosureField ids={sameKind(node, JOINERY)} testId="fill-closure" value={typeof node.props.closureId === 'string' ? node.props.closureId : null} empty="As the wall type (else the reveal)" /></dd>
+          {/* Decision 1282: each edge its own; left and right as the type is drawn, so they follow the hand. A door's sill is its threshold's. */}
+          {EDGES.filter((e) => e.id !== 'sill' || node.type !== 'IfcDoor').map((e) => {
+            const own = (node.props.closureEdges as Record<string, { closureId?: string } | undefined> | undefined)?.[e.id]?.closureId ?? null;
+            return <Fragment key={e.id}><dt className="sub">{e.label}</dt><dd><ClosureEdgeField ids={sameKind(node, JOINERY)} edge={e.id} value={own} /></dd></Fragment>;
+          })}
         </>}
         {/* Through every wall along its own it passes (forum topic 64): a door from a concrete wall up into the masonry on it. */}
         {opening && wall?.type === 'IfcWall' && node.editable && <>

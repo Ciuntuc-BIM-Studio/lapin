@@ -28,8 +28,12 @@ public static class OpeningClosures
 {
     public const string Class = "LapinClosure";
     public const string Key = "closure", IdKey = "closureId";
-    public const string Cut = "cut", Return = "return", Overlap = "overlap";
-    public static readonly string[] Rules = [Cut, Return, Overlap];
+    public const string Cut = "cut", Return = "return", Overlap = "overlap", Under = "under";
+    /// <summary><see cref="Under"/> {thickness}: on a sill edge only, the layer laid under the sill (or the window board) on its side, its thickness thick (stage 2).</summary>
+    public static readonly string[] Rules = [Cut, Return, Overlap, Under];
+    /// <summary>A door's or window's edges (decision 1282): left and right in its own frame (they follow its hand), the head, the sill.</summary>
+    public const string EdgesKey = "closureEdges";
+    public static readonly string[] Edges = ["left", "right", "head", "sill"];
 
     /// <summary>A rule for the layer at <see cref="Layer"/> from its face: its kind and its value (a number, or a formula starting with =).</summary>
     public sealed record Rule(int Layer, string Kind, JsonNode? Value)
@@ -37,7 +41,7 @@ public static class OpeningClosures
         public JsonObject ToJson()
         {
             var o = new JsonObject { ["layer"] = Layer, ["rule"] = Kind };
-            if (Kind != Cut && Value != null) o[Kind == Overlap ? "distance" : "thickness"] = Value.DeepClone();
+            if (Kind != Cut && Value != null) o[ValueKey(Kind)] = Value.DeepClone();
             return o;
         }
     }
@@ -63,8 +67,10 @@ public static class OpeningClosures
     static Rule? RuleOf(JsonObject o)
     {
         if (Json.Number(o["layer"]) is not { } l || l < 1 || (string?)o["rule"] is not { } kind || !Rules.Contains(kind)) return null;
-        return new Rule((int)l, kind, kind == Cut ? null : o[kind == Overlap ? "distance" : "thickness"]?.DeepClone());
+        return new Rule((int)l, kind, kind == Cut ? null : o[ValueKey(kind)]?.DeepClone());
     }
+
+    static string ValueKey(string kind) => kind == Overlap ? "distance" : "thickness";
 
     static Rule R(int layer, string kind, JsonNode value) => new(layer, kind, value);
 
@@ -118,7 +124,7 @@ public static class OpeningClosures
                 JsonNode? value = null;
                 if (kind != Cut)
                 {
-                    var key = kind == Overlap ? "distance" : "thickness";
+                    var key = ValueKey(kind);
                     value = r[key];
                     if (value is JsonValue v && v.TryGetValue<string>(out var s))
                     {
@@ -163,7 +169,7 @@ public static class OpeningClosures
     /// A piece lining the opening: over the depth D0…D1 (from the frame's face), U0…U1 across the reveal (0 the opening's edge,
     /// positive into the opening), of the layer at <see cref="Place"/>.
     /// </summary>
-    public sealed record Piece(int Place, string? Material, double D0, double D1, double U0, double U1);
+    public sealed record Piece(int Place, string? Material, double D0, double D1, double U0, double U1, int Zone = 0);
 
     /// <summary>One side as built: its pieces, where each layer's wall body ends (negative: cut back), what could not be built.</summary>
     public sealed record Side(IReadOnlyList<Piece> Pieces, IReadOnlyList<(double D0, double D1, double End)> Ends, IReadOnlyList<string> Problems);
@@ -176,9 +182,9 @@ public static class OpeningClosures
     {
         var problems = new List<string>();
         var zones = layers.Where(l => l.D1 > 1e-9 && l.D1 - Math.Max(0, l.D0) > 1e-9).OrderBy(l => l.Place).ToList();
-        foreach (var r in rules.Where(r => r.Kind != Cut && !layers.Any(l => l.Place == r.Layer)))
+        foreach (var r in rules.Where(r => r.Kind is Return or Overlap && !layers.Any(l => l.Place == r.Layer)))
             problems.Add($"The {side} closure names layer {r.Layer}; the wall has {layers.Count} on that side.");
-        foreach (var r in rules.Where(r => r.Kind != Cut && layers.Any(l => l.Place == r.Layer) && !zones.Any(z => z.Place == r.Layer)))
+        foreach (var r in rules.Where(r => r.Kind is Return or Overlap && layers.Any(l => l.Place == r.Layer) && !zones.Any(z => z.Place == r.Layer)))
             problems.Add(r.Kind == Overlap
                 ? $"The {side} closure's layer {r.Layer} reaches behind the frame's face: it cannot go over the frame and stays flush."
                 : $"The {side} closure's layer {r.Layer} lies behind the frame's face: it has nothing to line and stays flush.");
@@ -189,7 +195,7 @@ public static class OpeningClosures
         for (var i = zones.Count - 1; i >= 0; i--)
         {
             var z = zones[i];
-            if (rules.FirstOrDefault(r => r.Layer == z.Place) is not { Kind: not Cut } rule) continue;
+            if (rules.FirstOrDefault(r => r.Layer == z.Place) is not { Kind: Return or Overlap } rule) continue;
             if (z.Core) { problems.Add($"The {side} closure's layer {z.Place} is the core: it stays flush (the core never wraps)."); continue; }
             var value = ValueOf(rule.Value, names(z));
             if (value is not { } v || !(v > 1e-6)) { problems.Add($"The {side} closure's layer {z.Place} has no {(rule.Kind == Overlap ? "distance" : "thickness")}: it stays flush."); continue; }
@@ -197,7 +203,7 @@ public static class OpeningClosures
             if (rule.Kind == Overlap)
             {
                 if (z.D0 < -1e-9) { problems.Add($"The {side} closure's layer {z.Place} reaches behind the frame's face: it cannot go over the frame and stays flush."); continue; }
-                pieces[i].Add(new Piece(z.Place, z.Material, d0, d1, 0, v));
+                pieces[i].Add(new Piece(z.Place, z.Material, d0, d1, 0, v, i));
                 surface[i] = v;
                 continue;
             }
@@ -206,16 +212,75 @@ public static class OpeningClosures
             {
                 end[j] -= v;
                 for (var k = 0; k < pieces[j].Count; k++) pieces[j][k] = pieces[j][k] with { U0 = pieces[j][k].U0 - v, U1 = pieces[j][k].U1 - v };
-                pieces[j].Add(new Piece(z.Place, z.Material, Math.Max(0, zones[j].D0), zones[j].D1, surface[j] - v, surface[j]));
+                pieces[j].Add(new Piece(z.Place, z.Material, Math.Max(0, zones[j].D0), zones[j].D1, surface[j] - v, surface[j], j));
             }
             // Its own band turns at the surface just inside it (the opening's edge when nothing is): on past the edge to it, or cut back.
             var e = i + 1 < zones.Count ? surface[i + 1] : 0;
-            pieces[i].Add(new Piece(z.Place, z.Material, d0, d1, Math.Min(e - v, 0), e));
+            pieces[i].Add(new Piece(z.Place, z.Material, d0, d1, Math.Min(e - v, 0), e, i));
             end[i] = Math.Min(e - v, 0);
             surface[i] = e;
         }
         var ends = zones.Select((z, i) => (Math.Max(0, z.D0), z.D1, end[i])).ToList();
         return new Side([.. pieces.SelectMany(p => p)], ends, problems);
+    }
+
+    // ------------------------------------------------------------------ the four edges of one side (decision 1282)
+
+    /// <summary>
+    /// One layer's lining in one zone round the opening: over the depth D0…D1, at each edge (left, right, head, sill) from U0 to U1
+    /// into the opening; at an edge where it has no piece both are that edge's cut line, so it runs on into the corner.
+    /// </summary>
+    public sealed record Ring(int Place, string? Material, double D0, double D1, double[] U0, double[] U1);
+
+    /// <summary>A side round all its edges: the rings, each zone's cut lines per edge, the layers laid under the sill, what could not be built.</summary>
+    public sealed record Round(IReadOnlyList<Ring> Rings, IReadOnlyList<(double D0, double D1, double[] End)> Cuts, IReadOnlyList<(string? Material, double Thickness)> Under,
+        bool Bottom, IReadOnlyList<string> Problems);
+
+    /// <summary>
+    /// One side's linings round the opening, each edge by its own rules (<paramref name="edges"/>: left, right, head, sill; a null sill
+    /// leaves the bottom open, as a door's and as every window before stage 2). <paramref name="sillOn"/>: a sill (or window board) on
+    /// this side, which takes the bottom's place: the sill's <see cref="Under"/> rules lay a layer under it instead.
+    /// </summary>
+    public static Round Assemble(IReadOnlyList<SideLayer> layers, IReadOnlyList<Rule>?[] edges, Func<SideLayer, Func<string, double?>> names, string side, bool sillOn)
+    {
+        var problems = new List<string>();
+        var bottom = edges[3] != null && !sillOn;
+        var built = edges.Select((rules, e) => e == 3 && !bottom ? null : Build(layers, rules ?? [], names, side)).ToArray();
+        foreach (var b in built) if (b != null) foreach (var p in b.Problems) if (!problems.Contains(p)) problems.Add(p);
+        var zones = built[0]!.Ends;
+        var ends = Enumerable.Range(0, zones.Count).Select(z => Enumerable.Range(0, 4).Select(e => built[e] is { } b ? b.Ends[z].End : 0).ToArray()).ToList();
+        var rings = new List<Ring>();
+        foreach (var key in built.Where(b => b != null).SelectMany(b => b!.Pieces).Select(p => (p.Zone, p.Place)).Distinct().OrderBy(k => k.Place).ThenBy(k => k.Zone))
+        {
+            var (u0, u1) = (new double[4], new double[4]);
+            Piece? any = null;
+            for (var e = 0; e < 4; e++)
+            {
+                var piece = built[e]?.Pieces.FirstOrDefault(p => p.Zone == key.Zone && p.Place == key.Place);
+                any ??= piece;
+                (u0[e], u1[e]) = piece != null ? (piece.U0, piece.U1) : (ends[key.Zone][e], ends[key.Zone][e]);
+            }
+            rings.Add(new Ring(key.Place, any!.Material, any.D0, any.D1, u0, u1));
+        }
+        var under = new List<(string?, double)>();
+        foreach (var r in edges[3]?.Where(r => r.Kind == Under) ?? [])
+        {
+            if (!sillOn) { problems.Add($"The sill's {side} rule lays layer {r.Layer} under a sill, but there is none on that side."); continue; }
+            if (under.Count > 0) { problems.Add($"The sill's {side} side lays one layer under the sill; layer {r.Layer} is left out."); continue; }
+            if (layers.FirstOrDefault(l => l.Place == r.Layer) is not { Thickness: > 0 } l) { problems.Add($"The sill's {side} rule names layer {r.Layer}; the wall has {layers.Count} on that side."); continue; }
+            if (ValueOf(r.Value, names(l)) is { } t && t > 1e-6) under.Add((l.Material, t));
+        }
+        return new Round(rings, [.. zones.Select((z, i) => (z.D0, z.D1, ends[i]))], under, bottom, problems);
+    }
+
+    /// <summary>A door's or window's own closure on each edge (left, right, head, sill): the one it names, else its copy; null where it has none.</summary>
+    public static Closure?[] EdgesOf(IModelView m, Entity? fill)
+    {
+        var o = new Closure?[4];
+        if (fill?.Attrs[EdgesKey] is not JsonObject edges) return o;
+        for (var e = 0; e < 4; e++)
+            if (edges[Edges[e]] is JsonObject x) o[e] = Find(m, (string?)x[IdKey]) ?? Closure.From(x[Key]);
+        return o;
     }
 
     // ------------------------------------------------------------------ commands
@@ -248,10 +313,11 @@ public static class OpeningClosures
         r.Command("deleteClosure", "Delete opening closure", (ctx, a) =>
         {
             var e = Spatial.Require(ctx.Model, (string?)a["id"], Class);
-            foreach (var user in ctx.Model.Entities.Where(x => x.Str(IdKey) == e.Id).ToList())
+            foreach (var user in ctx.Model.Entities.Where(x => x.Str(IdKey) == e.Id || x.Attrs[EdgesKey] is JsonObject o && o.Any(kv => (string?)kv.Value?[IdKey] == e.Id)).ToList())
             {
                 var attrs = user.CloneAttrs();
-                attrs.Remove(IdKey);
+                if ((string?)attrs[IdKey] == e.Id) attrs.Remove(IdKey);
+                if (attrs[EdgesKey] is JsonObject edges) foreach (var (_, v) in edges) if (v is JsonObject x && (string?)x[IdKey] == e.Id) x.Remove(IdKey);
                 ctx.Replace(user.With(attrs: attrs));
             }
             ctx.Remove(e.Id);
@@ -263,12 +329,22 @@ public static class OpeningClosures
         {
             var cid = (string?)a["closureId"];
             var c = cid == null ? null : Find(ctx.Model, cid) ?? throw new CommandException("No such closure.");
+            // edge (decision 1282): left, right, head or sill of doors and windows; "all" or none: the element's (or the wall type's) own.
+            var edge = (string?)a["edge"] is { } ed && ed != "all" ? ed : null;
+            if (edge != null && !Edges.Contains(edge)) throw new CommandException("The edge is left, right, head, sill or all.");
             var changed = 0;
             foreach (var id in a["ids"] is JsonArray ids ? ids.Select(x => (string?)x).OfType<string>() : (string?)a["id"] is { } one ? [one] : [])
             {
                 if (ctx.Model.Get(id) is not { Class: IfcClass.Door or IfcClass.Window or IfcClass.WallType } e) continue;
                 var attrs = e.CloneAttrs();
-                if (c == null) { attrs.Remove(Key); attrs.Remove(IdKey); }
+                if (edge != null)
+                {
+                    if (e.Class == IfcClass.WallType) continue;
+                    var edges = attrs[EdgesKey] as JsonObject is { } had ? (JsonObject)had.DeepClone() : new JsonObject();
+                    if (c == null) edges.Remove(edge); else edges[edge] = new JsonObject { [IdKey] = cid, [Key] = c.ToJson() };
+                    if (edges.Count > 0) attrs[EdgesKey] = edges; else attrs.Remove(EdgesKey);
+                }
+                else if (c == null) { attrs.Remove(Key); attrs.Remove(IdKey); }
                 else { attrs[Key] = c.ToJson(); attrs[IdKey] = cid; }
                 ctx.Replace(e.With(attrs: attrs));
                 changed++;
@@ -281,6 +357,12 @@ public static class OpeningClosures
     /// <summary>A closure changed: whatever uses it takes the new copy (its geometry follows the closure itself already).</summary>
     static void Propagate(ICommandContext ctx, string id, Closure c)
     {
+        foreach (var e in ctx.Model.Entities.Where(x => x.Attrs[EdgesKey] is JsonObject o && o.Any(kv => (string?)kv.Value?[IdKey] == id)).ToList())
+        {
+            var attrs = e.CloneAttrs();
+            foreach (var (_, v) in (JsonObject)attrs[EdgesKey]!) if (v is JsonObject x && (string?)x[IdKey] == id) x[Key] = c.ToJson();
+            ctx.Replace(e.With(attrs: attrs));
+        }
         foreach (var e in ctx.Model.Entities.Where(x => x.Str(IdKey) == id).ToList())
         {
             var attrs = e.CloneAttrs();

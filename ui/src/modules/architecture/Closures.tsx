@@ -13,7 +13,7 @@ import { execute, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import type { ToolDef } from '../../platform/module';
 
-export type ClosureRuleKind = 'cut' | 'return' | 'overlap';
+export type ClosureRuleKind = 'cut' | 'return' | 'overlap' | 'under';
 export interface ClosureRule { layer: number; rule: ClosureRuleKind; thickness?: number | string; distance?: number | string }
 export interface ClosureJson { name: string; exterior: ClosureRule[]; interior: ClosureRule[] }
 export interface ClosureEntry { id: string; closure: ClosureJson; builtIn: boolean }
@@ -39,6 +39,24 @@ export function ClosureField({ ids, value, empty, disabled, testId = 'closure' }
     <select data-testid={testId} title={CLOSURE_TIP} value={value ?? ''} disabled={disabled || ids.length === 0}
       onChange={(e) => void execute('architecture.setClosure', { ids, closureId: e.target.value || null })}>
       <option value="">{empty}</option>
+      {closures.map((c) => <option key={c.id} value={c.id} data-no-i18n={!c.builtIn || undefined}>{c.closure.name}</option>)}
+    </select>
+  );
+}
+
+/** A door's or window's edges, each with a closure of its own (decision 1282): left and right as its type is drawn (they follow its hand). */
+export const EDGES: { id: 'left' | 'right' | 'head' | 'sill'; label: string }[] = [
+  { id: 'left', label: 'Left jamb' }, { id: 'right', label: 'Right jamb' }, { id: 'head', label: 'Head edge' }, { id: 'sill', label: 'Sill edge' },
+];
+
+/** One edge's dropdown on doors and windows: its own closure, or the whole element's (the sill: open, unless a closure is given). */
+export function ClosureEdgeField({ ids, edge, value, disabled }: { ids: string[]; edge: string; value: string | null; disabled?: boolean }) {
+  const closures = useClosures();
+  return (
+    <select data-testid={`fill-closure-${edge}`} value={value ?? ''} disabled={disabled || ids.length === 0}
+      title={edge === 'sill' ? 'The sill edge: open (nothing lines the parapet) unless a closure is given; its Under the sill rules lay a layer under the sill' : 'This edge\'s own closure; empty: the door\'s or window\'s'}
+      onChange={(e) => void execute('architecture.setClosure', { ids, edge, closureId: e.target.value || null })}>
+      <option value="">{edge === 'sill' ? 'Left open' : 'As the whole'}</option>
       {closures.map((c) => <option key={c.id} value={c.id} data-no-i18n={!c.builtIn || undefined}>{c.closure.name}</option>)}
     </select>
   );
@@ -74,6 +92,7 @@ function SideTable({ title, rows, onChange, readOnly, side }: { title: string; r
                   <option value="return" title="The layer turns into the reveal and lines what is inside it, to the frame">Return</option>
                   <option value="overlap" title="The layer goes past the opening's edge, over the frame">Overlap over the frame</option>
                   <option value="cut" title="Flush at the opening">Flush</option>
+                  <option value="under" title="On a sill edge: the layer laid under the exterior sill or the window board, this thick">Under the sill</option>
                 </select>
               </td>
               <td>{r.rule !== 'cut' && (

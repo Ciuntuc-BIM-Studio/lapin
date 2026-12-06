@@ -920,6 +920,13 @@ export const scenes = [
       await t.wait(600);
       const node = (await t.nodes()).find((n) => n.id === window);
       t.expect(node?.props.closureId === 'lapin:etics-overlap', `the window takes the closure (${node?.props.closureId})`);
+      // Its own on an edge (decision 1282): the sill lined with the wall finish (it is open until given one).
+      const sill = t.page.locator('[data-testid=fill-closure-sill]');
+      t.expect(await sill.count() === 1 && await t.page.locator('[data-testid=fill-closure-left]').count() === 1, 'each edge offers its own closure');
+      await sill.selectOption('lapin:wall-finish');
+      await t.wait(600);
+      const edged = (await t.nodes()).find((n) => n.id === window);
+      t.expect(edged?.props.closureEdges?.sill?.closureId === 'lapin:wall-finish', `the sill edge takes its own (${JSON.stringify(edged?.props.closureEdges)})`);
       await t.shot('opening-closure-properties', { of: 'aside.props dl:has([data-testid=fill-closure])', pad: 6 });
       await t.ui({ dialog: 'closures' });
       await t.wait(500);
