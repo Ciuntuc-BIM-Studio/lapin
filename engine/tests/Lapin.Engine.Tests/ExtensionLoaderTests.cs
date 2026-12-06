@@ -498,7 +498,12 @@ public sealed class ExtensionLoaderTests : IDisposable
     public void A_module_id_taken_by_a_built_in_or_another_extension_is_refused()
     {
         Install(Pack("cost"));
-        Assert.Contains("has the id of a module Lapin has already", Start().States[0].Problem);
+        Assert.Contains("has the id of a module Lapin has already (built in)", Start().States[0].Problem);
+        // A module built in since it was an extension (the garden, decision 1232): the installed extension is left off, Lapin's own used.
+        Install(Pack("garden"));
+        var garden = Start(Host("core", "garden")).States.Single(s => s.Id == "ro.test.garden");
+        Assert.Equal("failed", garden.Status);
+        Assert.Contains("Lapin's own is used", garden.Problem);
         Install(Pack("liar", claimedId: "other"));
         Assert.Contains("says it is „other”", Start().States.Single(s => s.Id == "ro.test.liar").Problem);
     }

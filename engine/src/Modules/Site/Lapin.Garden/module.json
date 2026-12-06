@@ -1,0 +1,1 @@
+{ "id": "garden", "name": "Garden (experimental)", "assembly": "Lapin.Garden.dll", "requires": ["core"], "api": 1 }

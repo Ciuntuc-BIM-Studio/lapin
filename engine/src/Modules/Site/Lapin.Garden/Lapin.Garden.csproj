@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Garden and small farm, experimental and non-commercial (docs/plan-garden.md, stages G1 and G2a; built in since decision 1003's
+    extension ro.ciuntucbimstudio.garden moved into Lapin): beds, crop rows and field plots sown with crops from an indicative library,
+    counted and drawn; polytunnels and simple greenhouses over them. Managed code only, no library of another's.
+  -->
+  <PropertyGroup>
+    <LapinModuleId>garden</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+    <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lapin.Engine.Tests" />
+  </ItemGroup>
+</Project>

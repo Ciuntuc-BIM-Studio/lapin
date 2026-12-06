@@ -174,7 +174,9 @@ public static class ExtensionLoader
     {
         // Its module id (its id's last part) names its commands, its CSS and its interface module: one of a kind.
         var mid = c.Manifest.ModuleId;
-        if (host.Reserved?.Contains(mid) == true || !moduleIds.Add(mid)) throw new ExtensionException($"Its module „{mid}” has the id of a module Lapin has already (built in, or another extension's).");
+        // A module Lapin has built in (the garden, an extension first, decision 1232): Lapin's own is the one used.
+        if (host.Reserved?.Contains(mid) == true || host.Modules.Contains(mid)) throw new ExtensionException($"Its module „{mid}” has the id of a module Lapin has already (built in): Lapin's own is used, and this extension can be uninstalled.");
+        if (!moduleIds.Add(mid)) throw new ExtensionException($"Its module „{mid}” has the id of a module Lapin has already (another extension's).");
         if (c.Module is { } m)
         {
             if (LapinContract.Problem(m.Contract) is { } contract) throw new ExtensionException(contract);
