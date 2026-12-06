@@ -7,6 +7,7 @@
 //   node scripts/perf-3d-view.mjs [--project file.lapin] [--storeys 28] [--save tower.lapin] [--minutes 0] [--frames 60]
 //     --gpu          Chrome on the machine's graphics chip (ANGLE on Metal) instead of SwiftShader
 //     --style edges  the visual style (shaded, edges, xray, wireframe)
+//     --display d    the display (drawing, diagram, medium, realistic; default drawing)
 //     --profile f    a CPU profile of the turning frames (the main thread's work, by function), printed
 //     --out f.json   the samples written
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
@@ -30,6 +31,7 @@ const saveTo = arg('--save', null);
 const minutes = Number(arg('--minutes', 0));
 const frames = Number(arg('--frames', 60));
 const style = arg('--style', 'edges');
+const display = arg('--display', 'drawing');
 const gpu = args.includes('--gpu');
 const profileFrames = args.includes('--profile');
 const merge = process.env.LAPIN_MERGE !== '0';
@@ -78,8 +80,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); });
-await page.addInitScript(([merge, lod, mergeWorker]) => {
-  try { localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); } catch { /* kept */ }
+await page.addInitScript(([merge, lod, mergeWorker, display]) => {
+  try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
   const stats = { draws: 0, instanced: 0, triangles: 0, lines: 0, frameMs: 0 };
   window.__draw = stats;
@@ -99,7 +101,7 @@ await page.addInitScript(([merge, lod, mergeWorker]) => {
   wrap(window.WebGLRenderingContext?.prototype);
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker]);
+}, [merge, lod, mergeWorker, display]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -221,7 +223,7 @@ const alone = await ev(async () => {
   return out;
 });
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
-console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
+console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, display ${display}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
 // The merge's time on the page's thread (gathering, sending, making the batches) and in the worker, since the view opened.
 const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs) } : null; });
 if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
@@ -253,8 +255,12 @@ const summary = (rows) => ({
 const cdp = await page.context().newCDPSession(page);
 if (profileFrames) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
 const first = await turn(frames);
-const result = { gpu: gl.renderer, merge, lod, mergeWorker, style, mergeTime, turning: summary(first), memory: [] };
+const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
+// The page's heap after a collection, and the engine's resident size, once the view has turned.
+result.pageHeapMB = await ev(() => { try { window.gc?.(); } catch { /* none */ } return Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20); });
+result.engineMB = engineMB();
+console.log(`▸ memory: page heap ${result.pageHeapMB} MB, engine ${result.engineMB} MB`);
 if (profileFrames) {
   const { profile } = await cdp.send('Profiler.stop');
   const self = new Map(); const byId = new Map(profile.nodes.map((n) => [n.id, n]));

@@ -35,6 +35,8 @@ export function lodWanted(): boolean {
   if (wanted === null) { try { wanted = globalThis.localStorage?.getItem('lapin.lod3d') !== '0'; } catch { wanted = true; } }
   return wanted;
 }
+/** The switch set from here (the render guard's, scripts/render-guard.mjs: null reads localStorage again). */
+export function setLodWanted(on: boolean | null): void { wanted = on; }
 
 /** The largest dimension (m) under which an element is small, and medium. */
 export const SIZE_LIMITS: readonly [number, number] = [2.5, 10];

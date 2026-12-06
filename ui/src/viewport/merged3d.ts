@@ -37,6 +37,8 @@ export function mergeWanted(): boolean {
   if (wanted === null) { try { wanted = globalThis.localStorage?.getItem('lapin.merge3d') !== '0'; } catch { wanted = true; } }
   return wanted;
 }
+/** The switch set from here (the render guard's, scripts/render-guard.mjs: null reads localStorage again). */
+export function setMergeWanted(on: boolean | null): void { wanted = on; }
 
 /** An element's object as the view keeps it. */
 export interface MergeEntry { object: THREE.Object3D }
@@ -322,6 +324,14 @@ export class MergedLayer {
     this.group.visible = false;
     this.group.matrixAutoUpdate = false;
     this.runner = new MergeRunner(worker);
+  }
+
+  /** Whether a merge is still to come: chunks waiting or away, or an element's change not settled yet (the render guard waits). */
+  get busy(): boolean {
+    if (!this.enabled_) return false;
+    if (this.dirty.size || this.timer !== null || this.sent.size) return true;
+    for (const r of this.records.values()) if (r.since !== null) return true;
+    return false;
   }
 
   /** Whether chunks are merged in a worker. */

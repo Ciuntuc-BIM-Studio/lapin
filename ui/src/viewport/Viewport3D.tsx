@@ -1189,7 +1189,11 @@ export function Viewport3D() {
     mergedLayer.attach(s);
     s.userData.merged = mergedLayer;
     // The measuring scripts read the scene in development (scripts/perf-3d-view.mjs).
-    if (import.meta.env.DEV) (window as unknown as { __lapinScene?: THREE.Scene }).__lapinScene = s;
+    if (import.meta.env.DEV) {
+      (window as unknown as { __lapinScene?: THREE.Scene }).__lapinScene = s;
+      // The render guard (scripts/render-guard.mjs) draws the view again after switching the merge or the levels.
+      (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
+    }
     merged.current = mergedLayer;
     const veg = new VegetationLayer();
     veg.group.visible = false;
