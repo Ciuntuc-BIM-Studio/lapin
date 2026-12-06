@@ -11,7 +11,7 @@ import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
-import { activeStorey, engine, engineInBrowser, restartEngine, useSession } from './session';
+import { activeStorey, engine, engineInBrowser, projectOpenedHooks, restartEngine, useSession } from './session';
 import { LONG_TIMEOUT_MS } from './client';
 import { begin, editableText, end, surveyIfc, useIfcImport, type EditableReport } from './ifcImport';
 import { sdnfSummary, type SdnfImportReport } from '../modules/steel/sdnfReport';
@@ -236,6 +236,10 @@ export function enter(): void {
   useUi.setState({ screen: 'workspace', storeyId: null, tool: null, panes: [plan], pane: 0, ...plan });
   useUi.setState((s) => ({ viewTabs: [...s.viewTabs, { ...emptyPane('3d'), storeyId: null }] }));
 }
+
+// A project opened by something other than this interface (project.open from the MCP bridge, Python, a script's engine call):
+// out of the start screen into it, as an Open from here does. One opened here enters itself; entering twice changes nothing.
+projectOpenedHooks.add(() => { if (useUi.getState().screen === 'start') enter(); });
 
 /** A level a new project starts with: its name, elevation and height (metres). */
 export interface NewStorey { name: string; elevation: number; height: number }

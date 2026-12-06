@@ -225,9 +225,25 @@ export async function restartEngine(reason: string): Promise<void> {
   try { await engine.restart(reason); } finally { restarting = false; }
 }
 
+/**
+ * Whether a diff the engine pushed brings another saved project than the one shown: a reset with a path, after a project with
+ * another (or none). The interface's own Open does so too; `project.open` called by something else (the MCP bridge, a Python
+ * program, a script's engine call) does only this, and the start screen must not stay over it (the film findings of 06.12.2026).
+ */
+export function opensAnotherProject(was: DocState | null, d: Diff): boolean {
+  return d.reset && was != null && !!d.state?.path && d.state.path !== was.path;
+}
+/** Told when a pushed diff opens another project (opensAnotherProject): files.ts leaves the start screen for it. */
+export const projectOpenedHooks = new Set<() => void>();
+function applyPushed(d: Diff): void {
+  const was = useSession.getState().doc;
+  applyDiff(d);
+  if (opensAnotherProject(was, d)) for (const f of projectOpenedHooks) f();
+}
+
 /** Connect to the engine and keep the session in step with it. */
 export async function connect(): Promise<void> {
-  engine.onDiff(applyDiff);
+  engine.onDiff(applyPushed);
   engine.onEvent('presence', (d) => useShare.setState({ participants: (d as { participants: Participant[] }).participants }));
   engine.onEvent('share', (d) => useShare.setState({ status: d as ShareStatus }));
   engine.onEvent('ended', (d) => useShare.setState({ ended: String(d) }));
