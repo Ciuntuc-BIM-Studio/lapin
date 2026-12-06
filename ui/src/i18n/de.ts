@@ -280,6 +280,8 @@ export const DE: Record<string, string> = {
   "Cutters": "Schneidkörper",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Schneidkörper in 3D gezeigt: ihre Kanten orange, durch das hindurch, was sie verdeckt.",
   "Cutters hidden in 3D: they still cut their assembly.": "Schneidkörper in 3D ausgeblendet: Sie schneiden ihre Baugruppe weiterhin.",
+  "Placing the part…": "Bauteil wird platziert…",
+  "The part could not be placed there.": "Das Bauteil konnte dort nicht platziert werden.",
   "Its part's cutter bodies cut its assembly": "Die Schneidkörper seines Teils schneiden seine Baugruppe",
   "Make it a cutter": "Zum Schneidkörper machen",
   "Nothing it reaches": "Nichts, was er berührt",

@@ -11,7 +11,7 @@ import { wireframe, type FamilyDef } from './families/familyModel';
 import { readFamily } from '../../platform/extensions/packs';
 import { fileKindInstaller } from '../../platform/extensions/fileKind';
 import { addContentInstaller } from '../../platform/extensions/runtime';
-import { computerFileId, computerFileRows, forgetComputerFile, keepComputerFile, registerLibraryKind } from '../../platform/libraries';
+import { computerFileId, computerFileRows, forgetComputerFile, keepComputerFile, registerLibraryKind, type LibraryPicture } from '../../platform/libraries';
 import { importLibraryText, tallySentence } from '../../platform/ImportPreview';
 
 export type { FamilyDto } from './families/familyModel';
@@ -25,12 +25,30 @@ async function bring(text: string, file = 'part.lapinpart'): Promise<string | nu
   return r ? tallySentence(r) : null;
 }
 
-/** A small picture of the part a file holds, drawn from the engine's preview of its definition (null when it builds to nothing). */
-async function picture(text: string) {
+/**
+ * A small picture of the part a file holds, drawn from the engine's preview of its definition (null when it builds to nothing).
+ * It depends on the text alone, so it is drawn once: the Library is gathered again after every edit, and asking the engine for
+ * every card's preview each time held a part's placement behind them for seconds (the film findings of 06.12.2026).
+ */
+const pictures = new Map<string, Promise<LibraryPicture | null | undefined>>();
+export function picture(text: string): Promise<LibraryPicture | null> {
+  let p = pictures.get(text);
+  if (!p) {
+    const drawn = drawPicture(text);
+    p = drawn;
+    pictures.set(text, drawn);
+    // Kept to the last hundred files; a preview the engine could not make is asked again next time.
+    if (pictures.size > 100) pictures.delete(pictures.keys().next().value!);
+    void drawn.then((r) => { if (r === undefined && pictures.get(text) === drawn) pictures.delete(text); });
+  }
+  return p.then((r) => r ?? null);
+}
+async function drawPicture(text: string): Promise<LibraryPicture | null | undefined> {
   const def = (JSON.parse(text) as { def?: FamilyDef }).def;
   if (!def) return null;
   const r = await previewFamily({ def });
-  return 'bodies' in r && r.bodies.length ? wireframe(r.bodies, 120, 84, 6) : null;
+  if (!('bodies' in r)) return undefined;
+  return r.bodies.length ? wireframe(r.bodies, 120, 84, 6) : null;
 }
 
 /** Add to project, then Place: the part just added is put in hand (the one of that name; the newest when it was kept beside another). */

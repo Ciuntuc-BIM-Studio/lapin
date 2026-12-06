@@ -280,6 +280,8 @@ export const ZH: Record<string, string> = {
   "Cutters": "切割体",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "在 3D 中显示切割体：其边线为橙色，穿透遮挡它们的物体显示。",
   "Cutters hidden in 3D: they still cut their assembly.": "在 3D 中隐藏切割体：它们仍然切割其组件。",
+  "Placing the part…": "正在放置零件…",
+  "The part could not be placed there.": "无法在此处放置零件。",
   "Its part's cutter bodies cut its assembly": "其零件的切割体切割其组件",
   "Make it a cutter": "设为切割体",
   "Nothing it reaches": "它接触不到任何东西",

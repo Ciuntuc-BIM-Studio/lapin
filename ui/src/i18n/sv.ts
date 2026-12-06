@@ -278,6 +278,8 @@ export const SV: Record<string, string> = {
   "Cutters": "Skärkroppar",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Skärkroppar visas i 3D: deras kanter i orange, genom det som döljer dem.",
   "Cutters hidden in 3D: they still cut their assembly.": "Skärkroppar dolda i 3D: de skär fortfarande sin sammanställning.",
+  "Placing the part…": "Placerar delen…",
+  "The part could not be placed there.": "Delen kunde inte placeras där.",
   "Its part's cutter bodies cut its assembly": "Delens skärkroppar skär dess sammanställning",
   "Make it a cutter": "Gör till skärkropp",
   "Nothing it reaches": "Inget den når",

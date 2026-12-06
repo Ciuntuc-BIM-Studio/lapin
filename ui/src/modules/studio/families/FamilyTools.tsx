@@ -53,23 +53,41 @@ export const placeFamilyTool: ToolDef = {
   complete: async ({ points }, ctx) => {
     const at = points[0];
     if (!at) return;
-    const families = await listFamilies();
-    const s = usePlaceFamily.getState();
-    const family = families.find((f) => f.id === s.familyId) ?? families[0];
-    if (!family) { notify('There is no part yet: make one in Studio → Parts…, or from a sketch.'); useUi.setState({ tool: null }); return; }
-    if (family.id !== s.familyId) usePlaceFamily.setState({ familyId: family.id, values: {} });
-    const values = valuesOf(family.def, s.values, (t) => parseLength(t));
-    const r = await ctx.execute('studio.placePart', {
-      typeId: family.id, storeyId: ctx.storeyId || activeStorey()?.id, at: [at.x, at.y], ...(s.rotation ? { rotation: s.rotation } : {}),
-      ...(s.mirror ? { mirror: true } : {}), ...(Object.keys(values).length ? { values } : {}), ...(sizesOf(family).some((z) => z.name === s.size) ? { size: s.size } : {}),
-      // An insert (pin holes, a shelf: decision 1233) goes into the carcass the click falls in; parts kept in hand with it go into it.
-      ...(isInsert(family.def) ? { into: 'auto' } : {}), ...(s.with?.length && family.id === s.familyId ? { with: s.with.map((typeId) => ({ typeId })) } : {}),
-    }) as { id?: string; hostId?: string } | null;
-    if (r?.id) select(r.id); else if (useSession.getState().error) notify(useSession.getState().error);
-    if (r?.hostId) notify(tr('Inserted into the assembly: it takes the carcass\'s sizes and cuts it.'));
-    else if (r?.id && isInsert(family.def)) notify(tr('Placed on its own: click inside a carcass to insert it there.'));
+    // The click is taken: said so when the engine is slow to place it (a busy engine held it for seconds, unsaid: the film
+    // findings of 06.12.2026), so it is not clicked again.
+    const slow = setTimeout(() => notify(tr('Placing the part…')), 600);
+    try { await placeAt(at, ctx); } finally {
+      clearTimeout(slow);
+      if (useUi.getState().notice === tr('Placing the part…')) notify(null);
+    }
   },
 };
+
+/** The part in hand placed at a point: selected when placed, else why not said. */
+async function placeAt(at: { x: number; y: number }, ctx: Parameters<NonNullable<ToolDef['complete']>>[1]): Promise<void> {
+  const families = await listFamilies();
+  const s = usePlaceFamily.getState();
+  const family = families.find((f) => f.id === s.familyId) ?? families[0];
+  if (!family) { notify('There is no part yet: make one in Studio → Parts…, or from a sketch.'); useUi.setState({ tool: null }); return; }
+  if (family.id !== s.familyId) usePlaceFamily.setState({ familyId: family.id, values: {} });
+  const values = valuesOf(family.def, s.values, (t) => parseLength(t));
+  const r = await ctx.execute('studio.placePart', {
+    typeId: family.id, storeyId: ctx.storeyId || activeStorey()?.id, at: [at.x, at.y], ...(s.rotation ? { rotation: s.rotation } : {}),
+    ...(s.mirror ? { mirror: true } : {}), ...(Object.keys(values).length ? { values } : {}), ...(sizesOf(family).some((z) => z.name === s.size) ? { size: s.size } : {}),
+    // An insert (pin holes, a shelf: decision 1233) goes into the carcass the click falls in; parts kept in hand with it go into it.
+    ...(isInsert(family.def) ? { into: 'auto' } : {}), ...(s.with?.length && family.id === s.familyId ? { with: s.with.map((typeId) => ({ typeId })) } : {}),
+  }) as { id?: string; hostId?: string } | null;
+  if (r?.id) select(r.id);
+  else {
+    // Refused: the engine's reason; a call that said why itself (still running) keeps its word; else said all the same.
+    const why = useSession.getState().error;
+    const notice = useUi.getState().notice;
+    if (why) notify(why); else if (!notice || notice === tr('Placing the part…')) notify(tr('The part could not be placed there.'));
+    return;
+  }
+  if (r?.hostId) notify(tr('Inserted into the assembly: it takes the carcass\'s sizes and cuts it.'));
+  else if (r?.id && isInsert(family.def)) notify(tr('Placed on its own: click inside a carcass to insert it there.'));
+}
 
 /** The bar while placing: the part, its quarter turn and mirror (R, M), the values (empty: the default). */
 function FamilyPlaceOptions() {

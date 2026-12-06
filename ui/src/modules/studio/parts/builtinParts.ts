@@ -49,11 +49,15 @@ export function builtinPartEntries(parts: BuiltinPart[], act: BuiltinActions): C
   return entries;
 }
 
-/** Asked of the engine each time the Library is gathered (an open project only). */
+/** Lapin's parts are the engine's own, the same for as long as it runs: asked once, not each time the Library is gathered. */
+let known: BuiltinPart[] | null = null;
+
+/** The Library's entries (an open project only). */
 async function provider(): Promise<CatalogEntry[]> {
   if (!useSession.getState().connected) return [];
-  const parts = await query<BuiltinPart[]>('studio.builtinParts');
+  const parts = known ?? await query<BuiltinPart[]>('studio.builtinParts');
   if (!parts?.length) return [];
+  known = parts;
   return builtinPartEntries(parts, {
     add: async (keys) => {
       const r = await execute('studio.addBuiltinPart', { keys }) as { ids?: string[] } | null;

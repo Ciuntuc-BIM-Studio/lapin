@@ -280,6 +280,8 @@ export const LO: Record<string, string> = {
   "Cutters": "ຕົວຕັດ",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "ສະແດງຕົວຕັດໃນ 3D: ຂອບຂອງມັນເປັນສີສົ້ມ, ຜ່ານສິ່ງທີ່ບັງມັນ.",
   "Cutters hidden in 3D: they still cut their assembly.": "ເຊື່ອງຕົວຕັດໃນ 3D: ມັນຍັງຕັດຊຸດປະກອບຂອງມັນ.",
+  "Placing the part…": "ກຳລັງວາງຊິ້ນສ່ວນ…",
+  "The part could not be placed there.": "ບໍ່ສາມາດວາງຊິ້ນສ່ວນຢູ່ບ່ອນນັ້ນໄດ້.",
   "Its part's cutter bodies cut its assembly": "ວັດຖຸຕັດຂອງຊິ້ນສ່ວນຂອງມັນຕັດຊຸດປະກອບຂອງມັນ",
   "Make it a cutter": "ເຮັດເປັນວັດຖຸຕັດ",
   "Nothing it reaches": "ບໍ່ມີຫຍັງທີ່ມັນແຕະ",

@@ -278,6 +278,8 @@ export const TH: Record<string, string> = {
   "Cutters": "ตัวตัด",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "แสดงตัวตัดใน 3D: ขอบเป็นสีส้ม มองทะลุสิ่งที่บังอยู่.",
   "Cutters hidden in 3D: they still cut their assembly.": "ซ่อนตัวตัดใน 3D: ยังคงตัดแอสเซมบลีของมัน.",
+  "Placing the part…": "กำลังวางชิ้นส่วน…",
+  "The part could not be placed there.": "ไม่สามารถวางชิ้นส่วนที่นั่นได้.",
   "Its part's cutter bodies cut its assembly": "วัตถุตัดของชิ้นส่วนของมันตัดแอสเซมบลีของมัน",
   "Make it a cutter": "ทำให้เป็นวัตถุตัด",
   "Nothing it reaches": "ไม่มีอะไรที่มันแตะถึง",

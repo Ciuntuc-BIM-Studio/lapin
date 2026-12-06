@@ -278,6 +278,8 @@ export const RO: Record<string, string> = {
   "Cutters": "Corpuri de tăiere",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Corpurile de tăiere se văd în 3D: muchiile lor portocalii, prin ce le acoperă.",
   "Cutters hidden in 3D: they still cut their assembly.": "Corpurile de tăiere sunt ascunse în 3D: își taie în continuare ansamblul.",
+  "Placing the part…": "Se plasează piesa…",
+  "The part could not be placed there.": "Piesa nu a putut fi plasată acolo.",
   "Its part's cutter bodies cut its assembly": "Corpurile de tăiere ale piesei taie ansamblul ei",
   "Make it a cutter": "Fă-l corp de tăiere",
   "Nothing it reaches": "Nimic din ce atinge",

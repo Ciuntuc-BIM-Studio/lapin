@@ -280,6 +280,8 @@ export const DA: Record<string, string> = {
   "Cutters": "Skæreemner",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Skæreemner vist i 3D: deres kanter i orange, gennem det, der skjuler dem.",
   "Cutters hidden in 3D: they still cut their assembly.": "Skæreemner skjult i 3D: de skærer stadig deres samling.",
+  "Placing the part…": "Placerer delen…",
+  "The part could not be placed there.": "Delen kunne ikke placeres der.",
   "Its part's cutter bodies cut its assembly": "Delens skærelegemer skærer dens samling",
   "Make it a cutter": "Gør det til skærelegeme",
   "Nothing it reaches": "Intet det rammer",

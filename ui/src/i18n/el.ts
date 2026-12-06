@@ -278,6 +278,8 @@ export const EL: Record<string, string> = {
   "Cutters": "Σώματα κοπής",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Τα σώματα κοπής φαίνονται στο 3D: οι ακμές τους πορτοκαλί, μέσα από ό,τι τα κρύβει.",
   "Cutters hidden in 3D: they still cut their assembly.": "Τα σώματα κοπής κρύφτηκαν στο 3D: εξακολουθούν να κόβουν το συγκρότημά τους.",
+  "Placing the part…": "Τοποθέτηση του εξαρτήματος…",
+  "The part could not be placed there.": "Το εξάρτημα δεν μπόρεσε να τοποθετηθεί εκεί.",
   "Its part's cutter bodies cut its assembly": "Τα σώματα κοπής του τμήματός του κόβουν το συγκρότημά του",
   "Make it a cutter": "Κάνε το σώμα κοπής",
   "Nothing it reaches": "Τίποτα που αγγίζει",

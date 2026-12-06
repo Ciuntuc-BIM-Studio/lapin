@@ -288,6 +288,8 @@ export const LT: Record<string, string> = {
   "Cutters": "Pjovimo kūnai",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Pjovimo kūnai rodomi 3D: jų briaunos oranžinės, kiaurai per tai, kas juos dengia.",
   "Cutters hidden in 3D: they still cut their assembly.": "Pjovimo kūnai paslėpti 3D: jie vis tiek pjauna savo mazgą.",
+  "Placing the part…": "Detalė dedama…",
+  "The part could not be placed there.": "Detalės ten padėti nepavyko.",
   "Its part's cutter bodies cut its assembly": "Jo dalies pjovimo kūnai pjauna jos mazgą",
   "Make it a cutter": "Padaryti pjovimo kūnu",
   "Nothing it reaches": "Nieko, ko jis siekia",

@@ -280,6 +280,8 @@ export const RU: Record<string, string> = {
   "Cutters": "Режущие тела",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Режущие тела показаны в 3D: их рёбра оранжевым, сквозь то, что их скрывает.",
   "Cutters hidden in 3D: they still cut their assembly.": "Режущие тела скрыты в 3D: они по-прежнему режут свою сборку.",
+  "Placing the part…": "Деталь размещается…",
+  "The part could not be placed there.": "Не удалось разместить деталь здесь.",
   "Its part's cutter bodies cut its assembly": "Режущие тела его детали режут его сборку",
   "Make it a cutter": "Сделать режущим телом",
   "Nothing it reaches": "Ничего из того, чего касается",

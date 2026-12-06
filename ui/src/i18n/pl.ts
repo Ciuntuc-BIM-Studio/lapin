@@ -280,6 +280,8 @@ export const PL: Record<string, string> = {
   "Cutters": "Bryły tnące",
   "Cutters shown in 3D: their edges in orange, through what hides them.": "Bryły tnące widoczne w 3D: ich krawędzie na pomarańczowo, przez to, co je zasłania.",
   "Cutters hidden in 3D: they still cut their assembly.": "Bryły tnące ukryte w 3D: nadal tną swój zespół.",
+  "Placing the part…": "Wstawianie części…",
+  "The part could not be placed there.": "Nie udało się wstawić tam części.",
   "Its part's cutter bodies cut its assembly": "Korpusy tnące jego części tną jego zespół",
   "Make it a cutter": "Zrób z niego korpus tnący",
   "Nothing it reaches": "Nic, czego dotyka",
