@@ -1,0 +1,43 @@
+/* Garden: its panels use the app's own classes (fields, panel-grid, btn, dialog) and the tokens of lapin-pro's theme.css; the few of
+   its own start with the module id (garden-…), as the catalogue's validator asks. */
+.garden-num { width: 64px; }
+.garden-crop { max-width: 180px; }
+/* A bed's zones in Properties: a card each, the crop on its own line, the numbers in a compact row (340 px wide and up). */
+.garden-zones { display: flex; flex-direction: column; gap: 6px; }
+.garden-zone { border: 1px solid var(--line, #d0d4da); border-radius: 6px; padding: 6px; min-width: 0; }
+.garden-zone-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.garden-zone-head .swatch { flex: none; }
+.garden-zone-head .garden-crop { flex: 1 1 auto; min-width: 0; max-width: none; width: 100%; }
+.garden-zone-head .icon { flex: none; }
+.garden-zone-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 4px 8px; margin-top: 4px; }
+.garden-zone-nums label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.garden-zone-nums label > .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.garden-zone-nums .garden-num { width: 100%; min-width: 0; box-sizing: border-box; }
+.garden-zone-num { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.garden-zone-num .garden-num { flex: 1 1 auto; }
+.garden-zone-num > .small { flex: none; }
+.garden-zone-sum { margin-top: 4px; overflow-wrap: anywhere; }
+.garden-actions { gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.garden-note { margin-top: 8px; }
+.garden-library { width: min(860px, 96vw); }
+.garden-library-body { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 14px; min-height: 420px; }
+.garden-library-list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.garden-library-scroll { overflow: auto; max-height: 52vh; border: 1px solid var(--line, #d0d4da); border-radius: 6px; padding: 4px 6px; }
+.garden-library-item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: 0; padding: 3px 4px; border-radius: 4px; color: inherit; font: inherit; cursor: pointer; }
+.garden-library-item:hover, .garden-library-item.garden-on { background: var(--hover, rgba(127, 127, 127, 0.15)); }
+.garden-library-form input[type='number'] { width: 80px; }
+@media (max-width: 640px) { .garden-library-body { grid-template-columns: 1fr; } }
+/* Greenhouses (G2a): the configurator's groups as rows of the app's fields, its preview under the form, the profile's sizes in a row. */
+.garden-greenhouses { width: min(980px, 96vw); }
+.garden-gh-row { display: contents; }
+.garden-gh-group { margin-top: 6px; }
+.garden-gh-preview { padding: 0 14px 8px; }
+.garden-gh-type { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.garden-gh-type select { flex: 1 1 auto; min-width: 0; }
+.garden-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.garden-profile-size { display: inline-flex; align-items: center; gap: 2px; }
+.garden-profile .garden-num { width: 56px; }
+.garden-new-type { display: flex; align-items: center; gap: 6px; }
+.garden-gh-members { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; overflow-wrap: anywhere; }
+.garden-gh-tool-preview { margin-top: 6px; }
+.garden-greenhouses .garden-library-form dd > input:not([type]) { width: 100%; box-sizing: border-box; }
