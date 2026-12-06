@@ -17,6 +17,8 @@ Click **+** next to **Sheets** in the project browser. To place a view, drag it 
 
 ![Place on sheet…: the sheets narrowed by what is typed, New sheet… above them](shots/place-on-sheet.webp)
 
+**Place the part shown on sheet….** To put just the part of a plan, section or elevation you are looking at on a sheet, zoom and pan to it, right-click in the view and choose **Place the part shown on sheet…**: the same list of sheets opens, and the part on the screen goes on the sheet you pick (or a new one), cropped to it, at the view's scale. It becomes a **View boundary** of the view (named *Boundary 1*, *Boundary 2*…), made and placed in one undo step, so the same floor can go on several sheets, one part each, and the view itself can be on a sheet already. Drag the boundary's edges in the view later and the viewport follows. In a turned plan, the part placed is the box round what the screen shows.
+
 **Which views are on sheets.** In the project browser, a small blue square before a view's name says it is on a sheet; hover it to read which (*On sheet A-101 · Plans*). Right-click such a view in the browser for **Open sheet A-101 · Plans**. Right-click in a view or on its tab and choose **Find in project browser** to find it in a long browser: the browser unfolds if it is folded, opens its set and its group, scrolls the view's row into the middle and lights it a moment, and the view is selected so its properties show. It works for a sheet too (right-click its tab), and from the command palette.
 
 ![The project browser with the views placed on sheets marked, one found](shots/browser-on-sheet.webp)

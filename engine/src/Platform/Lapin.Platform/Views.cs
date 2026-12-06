@@ -2251,7 +2251,8 @@ public static class Views
                 ["sketchColor"] = Halftones.SketchColorOf(q.Model),
                 ["categories"] = new JsonArray(LineStyles.Categories.Select(c => (JsonNode)c).ToArray()),
                 ["roles"] = new JsonArray(LineStyles.Roles.Select(c => (JsonNode)c).ToArray()),
-                ["patterns"] = new JsonArray(LineStyles.Patterns.Concat((DraftingResources.Book(q.Model).LineTypes ?? []).Select(l => l.Name)).Select(c => (JsonNode)c).ToArray()),
+                // Lapin's line types and the project's own (dash-dot among them: report #76, decision 1300); solid stands for continuous.
+                ["patterns"] = new JsonArray(LineStyles.Patterns.Concat(Standards.LineTypeNames(DraftingResources.Book(q.Model))).Where(n => n != "continuous").Distinct(StringComparer.OrdinalIgnoreCase).Select(c => (JsonNode)c).ToArray()),
             };
         });
 
@@ -2262,7 +2263,7 @@ public static class Views
             if ((string?)a["category"] is { } cat)
             {
                 var role = (string?)a["role"] ?? "";
-                if (!LineStyles.Categories.Contains(cat) || !LineStyles.Roles.Contains(role)) throw new CommandException("An object style is a category and a role (cut, separation: the lines between layers, projection, hidden, overhead, beyond).");
+                if (!(LineStyles.Categories.Contains(cat) || cat == LineStyles.AllCategories) || !LineStyles.Roles.Contains(role)) throw new CommandException("An object style is a category and a role (cut, separation: the lines between layers, projection, hidden, overhead, beyond).");
                 var styles = attrs["objectStyles"] as JsonObject ?? new JsonObject();
                 var c = styles[cat] as JsonObject ?? new JsonObject();
                 if (a["spec"] is JsonObject spec)

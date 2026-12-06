@@ -10,6 +10,12 @@ export interface SdnfGroup { reason: string; count: number; items: string[] }
 /** A packet as the file has it: its header's line, the items its count announced, those read, those imported. */
 export interface SdnfPacket { packet: string; line: number; announced: number; read: number; imported: number }
 
+/**
+ * A section the file uses (report #148, decision 1301): as the file writes it, how many members (or plates, `PL 10`) have it,
+ * how many came in, their total length (m), their grades, and whether a profile library knows it.
+ */
+export interface SdnfSection { section: string; kind: 'member' | 'plate'; count: number; imported?: number; length?: number; grades: string[]; known: boolean }
+
 export interface SdnfImportReport {
   name: string;
   version?: string;
@@ -25,6 +31,7 @@ export interface SdnfImportReport {
   unknownProfiles: string[];
   notes: string[];
   packets?: SdnfPacket[];
+  sections?: SdnfSection[];
   skips?: SdnfGroup[];
   warnings?: SdnfGroup[];
   lines?: number;
@@ -56,6 +63,17 @@ export function sdnfSummary(r: SdnfImportReport): string {
   return `Imported ${r.name}: ${r.made} new, ${r.updated + r.remade} updated, ${r.plates} plates, ${r.holes} holes, ${r.grids} grids, ${r.skipped} left out.`;
 }
 
+/** A section as the summary says it: `HEA300 ×100` (and how many came in when not all, and when no library knows it). */
+export function sectionText(x: SdnfSection): string {
+  const imported = x.imported != null && x.imported !== x.count ? `, ${x.imported} imported` : '';
+  return `${x.section} ×${x.count}${imported}${x.known ? '' : ' (in no library)'}`;
+}
+
+/** The sections in one line, most used first: `HEA300 ×100, IPE400 ×200, PL 10 ×12`. */
+export function sectionsLine(sections: SdnfSection[] | undefined): string {
+  return (sections ?? []).map(sectionText).join(', ');
+}
+
 /** What a group lists: its first items, and how many more it has. */
 export function groupItems(g: SdnfGroup, shown = 10): string {
   const first = g.items.slice(0, shown).join(', ');
@@ -85,6 +103,15 @@ export function sdnfReportText(r: SdnfImportReport, totalMs?: number, when = new
   out.push(`Elements: ${r.made} new, ${r.updated} updated, ${r.remade} made again, ${r.skipped} left out.`);
   const classes = Object.entries(r.byClass ?? {});
   if (classes.length) out.push(`By class: ${classes.map(([k, v]) => `${k} ${v}`).join(', ')}.`);
+  if (r.sections?.length) {
+    out.push('');
+    out.push('Sections:');
+    for (const x of r.sections) {
+      const length = x.length != null ? `, ${x.length.toFixed(1)} m` : '';
+      const grades = x.grades.length ? `, ${x.grades.join(' / ')}` : '';
+      out.push(`  ${sectionText(x)}${length}${grades}`);
+    }
+  }
   if (r.packets?.length) {
     out.push('');
     out.push('Packets:');

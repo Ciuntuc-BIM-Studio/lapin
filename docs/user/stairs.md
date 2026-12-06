@@ -86,6 +86,12 @@ The concrete is set down by the tread finish and its bed, and back by the riser 
 
 ![A section along the stair: the finished steps, the riser finish, the bedding and the concrete set back](shots/stair-finish-layers-section.webp)
 
+### Tread and riser schedule
+
+Treads and risers are made by the piece to fit the stair, not bought by the square metre. **Architecture → Tread and riser schedule** (under **Circulation**) makes a field schedule from the shipped **Treads and risers** template: for each stair (by its mark) a row for each kind of piece of one size and finish, the pieces as they are made: a tread as long as the flight is wide and as deep as the going plus the nosing modelled on it and what runs back under the next riser's finish, a riser finish as high as the riser less the tread finish, the top tread, and the winders' and spirals' shaped treads (sized by the board they are cut from). Each row has the step numbers it covers, as the plan numbers the steps, so a piece is found on the drawing; its thickness, nosing, finish, how many and their area. **Configure…** changes it like any field schedule; its rows are the **Stair treads and risers** parts (**Rows** in the editor), each with its fields: **stairPiece**, **stairPieceStep**, **stairPieceFlight**, **stairPieceLength**, **stairPieceDepth**, **stairPieceThickness**, **stairPieceMaterial**, **stairPieceNosing**, **stairPieceArea**, **stairPieceShaped**, **stairPieceCount** and **stairPieceRef** (the stair's mark and the step number, such as *ST1/7*). A stair with no tread finish lists none.
+
+![The treads and risers to order, by stair, piece, size and finish](shots/stair-pieces-schedule.webp)
+
 ### Numbered steps
 
 Under **In plan** on the **Shape** tab: **Number the steps** writes each step's number in a circle, from the first riser up; **Label** writes the risers, the riser and the tread, and the width by the foot; **"UP" at the foot of the arrow** marks where it starts. Plans and sheets show them. The numbers stand beside the walking line, never on it: on the right going up a straight stair, on the outer side of a turn, outwards on a spiral.

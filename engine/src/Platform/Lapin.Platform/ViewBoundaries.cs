@@ -51,6 +51,18 @@ public static class ViewBoundaries
         return (min, max);
     }
 
+    /// <summary>A named boundary on a view from two corners in its coordinates (a name of its own unless given): what VB draws, and what a view's visible part placed on a sheet makes (decision 1305).</summary>
+    public static Entity Add(ICommandContext ctx, string viewId, Vec2 a, Vec2 b, string? name = null)
+    {
+        var view = Views.Find(ctx.Model, viewId) ?? throw new CommandException("A view boundary is drawn on a view.");
+        if (view.Str("kind") is "3d") throw new CommandException("A view boundary is drawn on a plan, a section or an elevation.");
+        var (min, max) = CheckBox(a, b);
+        var named = name is { Length: > 0 } n ? CheckName(ctx.Model, n, null) : NextName(ctx.Model);
+        var e = new Entity(ctx.NewId(), Class, named, new JsonObject { ["viewId"] = view.Id, ["min"] = J(min), ["max"] = J(max) });
+        ctx.Add(e);
+        return e;
+    }
+
     public static void Register(IModuleRegistry r)
     {
         r.Class(new(Class, "View boundary", [], Color, Kind: "annotation"));
@@ -58,13 +70,8 @@ public static class ViewBoundaries
         // A named boundary on a view: {viewId, a: [x, y], b: [x, y], name?} (a name of its own unless given).
         r.Command("view.addBoundary", "View boundary", (ctx, a) =>
         {
-            var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("A view boundary is drawn on a view.");
-            if (view.Str("kind") is "3d") throw new CommandException("A view boundary is drawn on a plan, a section or an elevation.");
-            var (min, max) = CheckBox(Args.Point(a["a"], "a corner"), Args.Point(a["b"], "the opposite corner"));
-            var name = (string?)a["name"] is { Length: > 0 } n ? CheckName(ctx.Model, n, null) : NextName(ctx.Model);
-            var e = new Entity(ctx.NewId(), Class, name, new JsonObject { ["viewId"] = view.Id, ["min"] = J(min), ["max"] = J(max) });
-            ctx.Add(e);
-            return new JsonObject { ["id"] = e.Id, ["name"] = name };
+            var e = Add(ctx, (string?)a["viewId"] ?? "", Args.Point(a["a"], "a corner"), Args.Point(a["b"], "the opposite corner"), (string?)a["name"]);
+            return new JsonObject { ["id"] = e.Id, ["name"] = e.Name };
         });
 
         // Its corners or its name: {id, min?, max?, name?}.

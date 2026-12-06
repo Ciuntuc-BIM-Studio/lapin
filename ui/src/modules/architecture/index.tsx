@@ -939,6 +939,11 @@ const underStairSchedule: ToolDef = {
   id: 'architecture.underStairSchedule', label: 'Under-stair schedule', icon: Table2,
   run: () => void execute('architecture.createSchedule', { kind: 'underStairs' }).then((r) => { if (r) notify('Under-stair schedule made: it is in the project browser, under Schedules.'); }),
 };
+/** The treads and risers to order (in-app report #213, decision 1302): each piece's size as made, its finish, how many, its steps. */
+const stairPiecesSchedule: ToolDef = {
+  id: 'architecture.stairPiecesSchedule', label: 'Tread and riser schedule', icon: Table2,
+  run: () => void createScheduleOf('stairPieces').then((r) => { if (r) notify('Tread and riser schedule made: it is in the project browser, under Schedules.'); }),
+};
 const slabTypes: ToolDef = { id: 'architecture.slabTypes', label: 'Floor types', icon: Layers3, run: () => useUi.setState({ dialog: 'slabTypes' }) };
 /** All architecture building element type managers gathered into one Ribbon dropdown (forum topic 296). */
 const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElementTypes', 'Building element types', Layers3, [
@@ -974,7 +979,7 @@ const architecture: LapinModule = {
       { label: 'Area', tools: [area], small: [areaOutline, areaSchemes, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion] },
-      { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceSteps, entranceRamp, underStair, underStairSchedule] },
+      { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceSteps, entranceRamp, underStair, underStairSchedule, stairPiecesSchedule] },
       // Balconies (a tester's report, #96): by a wall's face in a style, by outline, a gallery's edge; the configurator, stacking, the schedule.
       { label: 'Balconies', tools: [balcony, balconyConfigurator], small: [balconyOutline, galleryEdge, stackBalconies, balconySchedule] },
     ],

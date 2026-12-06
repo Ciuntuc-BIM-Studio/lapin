@@ -17,6 +17,8 @@ Apasă **+** lângă **Planșe** în navigatorul proiectului. Ca să pui o veder
 
 ![Pune pe planșă…: planșele restrânse după ce scrii, Planșă nouă… deasupra lor](shots/place-on-sheet.webp)
 
+**Pune pe planșă partea afișată….** Ca să pui pe o planșă doar partea dintr-un plan, o secțiune sau o fațadă la care te uiți, mărește și deplasează vederea până la ea, dă clic dreapta în vedere și alege **Pune pe planșă partea afișată…**: se deschide aceeași listă de planșe, iar partea de pe ecran merge pe planșa aleasă (sau pe una nouă), decupată la ea, la scara vederii. Devine o **Limită de vedere** a vederii (numită *Boundary 1*, *Boundary 2*…), făcută și pusă într-un singur pas de anulare, așa că același nivel poate merge pe mai multe planșe, câte o parte pe fiecare, iar vederea însăși poate fi deja pe o planșă. Dacă tragi mai târziu de laturile limitei în vedere, chenarul de pe planșă o urmează. Într-un plan rotit, partea pusă e dreptunghiul din jurul a ce arată ecranul.
+
 **Care vederi sunt pe planșe.** În browserul proiectului, un pătrățel albastru înaintea numelui unei vederi arată că e pe o planșă; ține mouse-ul pe el ca să citești pe care (*Pe planșa A-101 · Planuri*). Clic dreapta pe o asemenea vedere în browser îți dă **Deschide planșa A-101 · Planuri**. Clic dreapta într-o vedere sau pe tabul ei și alegi **Găsește în browserul proiectului** ca s-o găsești într-un browser lung: browserul se desface dacă e strâns, își deschide setul și grupul, aduce rândul vederii la mijloc și îl luminează o clipă, iar vederea e selectată, ca să-i vezi proprietățile. Merge și pentru o planșă (clic dreapta pe tabul ei) și din paleta de comenzi.
 
 ![Browserul proiectului cu vederile de pe planșe marcate, una găsită](shots/browser-on-sheet.webp)

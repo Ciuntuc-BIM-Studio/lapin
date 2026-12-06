@@ -14,6 +14,7 @@ import { useUi } from './app/store';
 import { paneFromUrl, syncWindows } from './app/windows';
 import { checkForUpdates } from './app/updates';
 import { startReplies } from './shell/replies';
+import { startAutosave } from './app/autosave';
 import { isGuest, savedName } from './engine/share';
 import { brand } from './platform/brand';
 import { startFinished } from './app/safeMode';
@@ -40,6 +41,8 @@ if (isGuest()) {
 if (!detached) setTimeout(() => void checkForUpdates(), 8000);
 // Replies to the user's reports, asked for only once they opted in (docs/decisions-pending.md 177).
 if (!detached && !isGuest()) startReplies();
+// Autosave, when the preferences ask for it (decision 1304).
+if (!detached && !isGuest()) startAutosave();
 void syncWindows();
 // The interface in the language chosen (English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao,
 // Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian or Lithuanian), drawn once that language's file is here.

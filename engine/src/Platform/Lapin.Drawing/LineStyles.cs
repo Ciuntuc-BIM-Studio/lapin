@@ -26,13 +26,19 @@ public sealed record ResolvedLine(double? WidthMm = null, string? Color = null, 
 /// Line styles, as in Revit (the old Lapin's): a pen table (pens 1–16, paper
 /// mm per scale), the project's object styles (each category's cut,
 /// projection, hidden, overhead and beyond lines), a view's override by
-/// category and by element. The narrowest wins, field by field. Nothing
+/// category and by element, the object styles' All categories row under its
+/// own category's. The narrowest wins, field by field. Nothing
 /// styled resolves to nothing: the drawing keeps its default pens.
 /// </summary>
 public static class LineStyles
 {
     public static readonly string[] Roles = LineRole.All;
     public static readonly string[] Patterns = ["solid", "dashed", "hidden", "center", "dotted"];
+    /// <summary>
+    /// The object styles' row for every category at once (report #76, decision 1300): what a role's lines take where their
+    /// category's own row says nothing (Finland's overhead lines dash-dot for stairs, beams and all else), lines of no category too.
+    /// </summary>
+    public const string AllCategories = "all";
     public const int PenCount = 16;
 
     /// <summary>ISO 128 widths, then on in the same ratio (√2).</summary>
@@ -149,6 +155,7 @@ public static class LineStyles
             spec = Merge(spec, LineStyleSpec.From(element?[role]));
             if (category != null) spec = Merge(spec, LineStyleSpec.From(viewCategories[category]?["lines"]?[role]));
             if (category != null) spec = Merge(spec, LineStyleSpec.From(objectStyles[category]?[role]));
+            spec = Merge(spec, LineStyleSpec.From(objectStyles[AllCategories]?[role]));
             ResolvedLine? r = spec.Empty ? null : new ResolvedLine(spec.Weight ?? (spec.Pen is { } p ? PenWidth(table, p, scale) : null), spec.Color, spec.Pattern != null ? Dashes.Of(spec.Pattern, lineTypes) : null)
                 { Complex = LinePatterns.Find(spec.Pattern, lineTypes) };
             cache[key] = r;

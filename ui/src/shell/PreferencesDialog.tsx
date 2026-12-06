@@ -16,7 +16,7 @@ import { useUi } from '../app/store';
 import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
-import { FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
+import { AUTOSAVE_MINUTES, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
@@ -274,6 +274,11 @@ export function PreferencesDialog() {
               <p className="muted small">File → New project starts from this template: its types, materials, units, styles, storeys and sheets. File → Save as template… makes one from the project open.</p>
               <MaterialStandardChoice />
               <p className="row small"><button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'projectTemplates' })}>Project templates…</button></p>
+              <h4>Saving</h4>
+              <label className="row small">Autosave <select value={p.autosaveMinutes} data-field="prefs-autosave" onChange={(e) => setPrefs({ autosaveMinutes: Number(e.target.value) })}>
+                {AUTOSAVE_MINUTES.map((m) => <option key={m} value={m}>{m === 0 ? 'Off' : `every ${m} minutes`}</option>)}
+              </select></label>
+              <p className="muted small">Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.</p>
               <h4>Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
                 <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button>

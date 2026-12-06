@@ -37,6 +37,10 @@ Pentru un proiect deja început, **Fișier → Importă → Importă tipuri dint
 
 Lapin îți păstrează lucrul nesalvat pe măsură ce lucrezi. Dacă aplicația sau calculatorul se oprește înainte să salvezi, ecranul de start îți oferă data viitoare să-l recuperezi.
 
+## Salvare automată
+
+**Fișier → Preferințe → General → Salvare → Salvare automată** salvează un proiect cu modificări nesalvate în propriul lui fișier la fiecare 5, 10, 15 sau 30 de minute. Implicit e oprită. Funcționează în aplicația desktop, după ce proiectul are un fișier: salvează o dată un proiect nou cu **Fișier → Salvează ca…**, iar de acolo salvarea automată ține fișierul la zi și spune în treacăt *Autosaved*. Cât rulează un import nu se salvează nimic. În browser fiecare salvare e o descărcare, așa că salvarea automată nu rulează acolo; jurnalul de recuperare de mai sus îți păstrează în continuare lucrul.
+
 ## Versiuni
 
 O versiune e proiectul așa cum e în clipa în care îl salvezi ca versiune: înaintea unei întâlniri cu beneficiarul sau la sfârșitul unei faze de proiectare. Deschide **Fișier → Salvează o versiune…** sau **Gestionare → Versiuni**.

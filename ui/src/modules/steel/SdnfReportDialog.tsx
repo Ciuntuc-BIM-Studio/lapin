@@ -1,6 +1,6 @@
 /**
  * The SDNF import's protocol (docs/sdnf.md, report #148), shown when an import ends: what came in, each packet's count,
- * what was left out and why, what was changed, the notes and the time; or, when the file could not be read, why and
+ * the sections it holds (HEA300 ×100: report #148, decision 1301), what was left out and why, what was changed, the notes and the time; or, when the file could not be read, why and
  * where (its line and packet). Copy puts the protocol on the clipboard as text, Save writes it to a file.
  */
 
@@ -71,6 +71,25 @@ export function SdnfReportDialog() {
             <>
               <p data-field="sdnf-summary" data-no-i18n>{sdnfSummary(r)}</p>
               <p className="muted small"><span>Time</span>: <span className="num" data-no-i18n>{durationText(shown.totalMs)}</span>{r.lines ? <> · <span className="num" data-no-i18n>{r.lines.toLocaleString()}</span> <span>lines</span></> : null}</p>
+              {!!r.sections?.length && (
+                <>
+                  <p className="eyebrow">Sections in the file</p>
+                  <table className="layer-table sdnf-sections" data-field="sdnf-sections">
+                    <thead><tr><th>Section</th><th>Count</th><th>Imported</th><th>Length (m)</th><th>Grade</th></tr></thead>
+                    <tbody>
+                      {r.sections.map((x) => (
+                        <tr key={`${x.kind}-${x.section}`} title={x.known ? undefined : 'In no profile library: drawn as a placeholder until its type is given a profile'}>
+                          <td data-no-i18n>{x.section}{x.known ? '' : ' ?'}</td>
+                          <td className="num" data-no-i18n>{x.count}</td>
+                          <td className="num" data-no-i18n>{x.imported ?? ''}</td>
+                          <td className="num" data-no-i18n>{x.length != null ? x.length.toFixed(1) : ''}</td>
+                          <td data-no-i18n>{x.grades.join(', ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
               {!!r.packets?.length && (
                 <table className="layer-table sdnf-packets" data-field="sdnf-packets">
                   <thead><tr><th>Packet</th><th>Holds</th><th>Read</th><th>Imported</th></tr></thead>

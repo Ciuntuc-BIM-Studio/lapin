@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { canPlace, foldsFor, matchingSheets, onSheetTitle, paperForNew, placedOn, sheetLabel, unfold, viewIdOfTab, viewSheetItems } from './browserFind';
+import { canPlace, regionOf, foldsFor, matchingSheets, onSheetTitle, paperForNew, placedOn, sheetLabel, unfold, viewIdOfTab, viewSheetItems } from './browserFind';
 import { groupItems, implicitPlan, itemOf, THREE_D, type BrowserSet } from './browserSets';
 
 const node = (id: string, type: string, name: string, props: Record<string, unknown> = {}): NodeDto => ({ id, type, name, props } as unknown as NodeDto);
@@ -112,5 +112,18 @@ describe('what goes on a sheet', () => {
     expect(viewSheetItems('3d', nodes).map((i) => i.label)).toEqual(['Find in project browser']);
     expect(viewSheetItems('A1', nodes).map((i) => i.label)).toEqual(['Find in project browser']);
     expect(viewSheetItems(null, nodes)).toEqual([]);
+    // Given what the screen shows, a plan, section or elevation also offers its part shown, cropped (decision 1305).
+    const shown = () => regionOf([{ x: 2, y: 5 }, { x: 8, y: 1 }]);
+    expect(viewSheetItems('S1', nodes, shown).map((i) => i.label)).toEqual(['Find in project browser', 'Place on sheet…', 'Place the part shown on sheet…']);
+    expect(viewSheetItems('3d', nodes, shown).map((i) => i.label)).toEqual(['Find in project browser']);
+  });
+});
+
+describe('the part of a view the screen shows (decision 1305)', () => {
+  it('is the box round the screen\'s corners, a turned plan\'s too', () => {
+    expect(regionOf([{ x: 8, y: 1 }, { x: 2, y: 5 }])).toEqual({ a: { x: 2, y: 1 }, b: { x: 8, y: 5 } });
+    expect(regionOf([{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 2 }])).toEqual({ a: { x: 0, y: 0 }, b: { x: 2, y: 2 } });
+    expect(regionOf([{ x: 1, y: 1 }, { x: 1, y: 1 }])).toBeNull();
+    expect(regionOf([{ x: Number.NaN, y: 1 }, { x: 2, y: 2 }])).toBeNull();
   });
 });

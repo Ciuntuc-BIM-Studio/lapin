@@ -76,7 +76,11 @@ export type ImportMode = 'auto' | 'editable' | 'reference' | 'link';
 export interface IfcSource { name: string; path?: string; data?: string }
 
 /** A long engine call in progress (a survey, an import): what it does now, and how far along; `cancel` when it can be stopped. */
-export interface Busy { title: string; stage: string; done: number; total: number; started: number; cancel?: () => void }
+export interface Busy {
+  title: string; stage: string; done: number; total: number; started: number; cancel?: () => void;
+  /** A word under the bar: how to stop a call that cannot be cancelled (the browser's engine; report #148). */
+  note?: string;
+}
 
 /** The exchange format: IFC, or That Open's Fragments. */
 export type ExchangeFormat = 'ifc' | 'frag' | 'bos';
@@ -102,9 +106,9 @@ export function onProgress(d: unknown): void {
 }
 
 let listening = false;
-export const begin = (title: string, stage: string, cancel?: () => void) => {
+export const begin = (title: string, stage: string, cancel?: () => void, note?: string) => {
   if (!listening) { engine.onEvent('progress', onProgress); listening = true; }
-  useIfcImport.setState({ busy: { title, stage, done: 0, total: 0, started: Date.now(), cancel } });
+  useIfcImport.setState({ busy: { title, stage, done: 0, total: 0, started: Date.now(), cancel, note } });
 };
 
 /** The stage the session tells while it builds the bodies of what an edit made: past the command, so no longer stopped. */

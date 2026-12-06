@@ -614,7 +614,7 @@ public static class Sheets
     }
 
     /// <summary>
-    /// A view (or a sheet content: a schedule) placed on a sheet: <c>{viewId, page?, boundaryId?, x?, y?}</c> (no point: the middle
+    /// A view (or a sheet content: a schedule) placed on a sheet: <c>{viewId, page?, boundaryId?, region?, x?, y?}</c> (no point: the middle
     /// of the paper left of the title block, a schedule's top-left in the frame's). A view goes on one sheet, once per page and
     /// named boundary (decision 236); one on a sheet already is refused, naming the sheet, unless <c>copy</c> asks for a copy of it.
     /// </summary>
@@ -625,6 +625,16 @@ public static class Sheets
         var isContent = ctx.Model.Get(viewId) is { } ent && ctx.Services.All<ISheetContent>().Any(c => c.Handles(ent));
         if (Views.Find(ctx.Model, viewId) == null && !isContent) throw new CommandException("There is no such view.");
         if (PaperViews.SheetIdOf(viewId) != null) throw new CommandException("A sheet's paper is not a view to place.");
+        // The part of the view shown on the screen (forum chat, Akani 06.12.2026; decision 1305): {region: {a, b}}, two corners in the
+        // view's coordinates, made a named boundary of the view and placed as it, in the same step; the view itself may be on a sheet already.
+        if (a["region"] is JsonObject region && !isContent && a["boundaryId"] is null)
+        {
+            var b = ViewBoundaries.Add(ctx, viewId, Args.Point(region["a"], "a corner"), Args.Point(region["b"], "the opposite corner"), (string?)region["name"]);
+            var o = (JsonObject)a.DeepClone();
+            o.Remove("region");
+            o["boundaryId"] = b.Id;
+            return AddViewport(ctx, o, sheet);
+        }
         // A named boundary of the view (decision 236): the view may go on as many sheets as it has boundaries, once each.
         var boundary = (string?)a["boundaryId"] is { Length: > 0 } bid
             ? ctx.Model.Get(bid) is { Class: ViewBoundaries.Class } be && be.Str("viewId") == viewId ? bid : throw new CommandException("The view has no such boundary.")

@@ -31,7 +31,7 @@ import { useHighlight } from '../app/highlight';
 import { createSimilarItems, groupItems } from '../shell/selectionMenu';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { viewHideItems } from '../shell/viewHideMenu';
-import { viewSheetItems } from '../shell/browserFind';
+import { regionOf, viewSheetItems } from '../shell/browserFind';
 import { dimensionItems } from '../modules/drafting/dimensionMenu';
 import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
@@ -569,7 +569,7 @@ export function DrawingView() {
             const target = under ? pickTarget(under) : null;
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
-            openContextMenu(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes)]);
+            openContextMenu(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
             return;
           }
           if (!d || d.moved || e.button !== 0) return;

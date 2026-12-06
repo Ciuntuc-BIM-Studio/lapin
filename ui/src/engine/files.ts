@@ -349,15 +349,18 @@ let saving: Promise<boolean> | null = null;
 /** Waits for the save on its way, if one is; whether it saved (true with none). */
 export const saveDone = (): Promise<boolean> => saving ?? Promise.resolve(true);
 
-export async function saveProject(as = false): Promise<boolean> {
+/** Saves the project (to its file; `as`: to one chosen); `auto`: an autosave (decision 1304), to the file it has only, said in passing. */
+export async function saveProject(as = false, auto = false): Promise<boolean> {
   // One save at a time: one asked while another writes waits for it (a big project takes a while), in the order asked.
-  const run = (saving ?? Promise.resolve(true)).catch(() => false).then(() => writeProject(as));
+  const run = (saving ?? Promise.resolve(true)).catch(() => false).then(() => writeProject(as, auto));
   saving = run;
   try { return await run; } finally { if (saving === run) saving = null; }
 }
 
-async function writeProject(as: boolean): Promise<boolean> {
+async function writeProject(as: boolean, auto = false): Promise<boolean> {
   const current = useSession.getState().doc?.path ?? null;
+  // An autosave: only a project with a file of its own on the desktop, and only while it still has changes to save.
+  if (auto && (engineInBrowser || !current || !useSession.getState().doc?.dirty)) return false;
   if (engineInBrowser) {
     try {
       // The name is asked first (the engine then holds the project under it, so exports are named after it).
@@ -379,15 +382,15 @@ async function writeProject(as: boolean): Promise<boolean> {
   if (!target) return false;
   const path = target.endsWith('.lapin') ? target : `${target}.lapin`;
   try {
-    // Said while it writes (a big project takes a while), until the save is done or fails.
-    useUi.setState({ notice: 'Saving the project…', noticeStays: true });
+    // Said while it writes (a big project takes a while), until the save is done or fails; an autosave only once it is done.
+    if (!auto) useUi.setState({ notice: 'Saving the project…', noticeStays: true });
     // The render links' realistic look brought up to date first, so the files written after the save show the model as saved (R5).
     if (useRenderLinks.getState().links.length) await import('../shell/renderRealistic').then((m) => m.syncRealistic()).catch(() => undefined);
     const saved = await engine.call('project.save', { path }, { timeoutMs: LONG_TIMEOUT_MS });
     remember(path);
     // The 3D view's small picture for the start screen's recent list; it never holds up or fails the save.
     rememberThumb(path, () => useCamera.getState().api?.snapshot?.(320));
-    notify(`Saved ${projectTitle(path)}.`);
+    notify(auto ? `Autosaved ${projectTitle(path)}.` : `Saved ${projectTitle(path)}.`);
     reportWarnings(saved);
     return true;
   } catch (e) {
@@ -695,8 +698,9 @@ export async function importSdnf(): Promise<void> {
   // with nothing to say); at the end its protocol, or why the file could not be read.
   const { showSdnfReport } = await import('../modules/steel/SdnfReportDialog');
   const started = Date.now();
-  // The engine in a page works the call in one go: nothing reaches it to stop it meanwhile.
-  begin(`Importing ${name}`, 'Reading the file', engineInBrowser ? undefined : () => { void engine.call('cancel.long', {}).catch(() => undefined); });
+  // The engine in a page works the call in one go: nothing reaches it to stop it meanwhile, so the window says how to stop it.
+  begin(`Importing ${name}`, 'Reading the file', engineInBrowser ? undefined : () => { void engine.call('cancel.long', {}).catch(() => undefined); },
+    engineInBrowser ? BROWSER_STOP_NOTE : undefined);
   try {
     const r = await engine.call<SdnfImportReport>('doc.execute',
       { command: 'steel.importSdnf', args: picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name, path } }, { timeoutMs: SDNF_TIMEOUT_MS });
@@ -711,6 +715,12 @@ export async function importSdnf(): Promise<void> {
     showSdnfReport(name, null, msg, Date.now() - started);
   }
 }
+
+/**
+ * How to stop an import in the browser (report #148, decision 1301): its engine cannot be reached while it works, so a reload
+ * stops it, and the work since the last save comes back from the recovery journal (the import itself is not in it).
+ */
+export const BROWSER_STOP_NOTE = 'In the browser this cannot be stopped midway. Reloading the page stops it; Recover on the start screen brings back your work from before the import. The desktop app has Cancel (Esc).';
 
 /** A large SDNF may take longer than other imports on a slow computer: the overlay shows it working meanwhile. */
 const SDNF_TIMEOUT_MS = 30 * 60_000;

@@ -6558,6 +6558,15 @@ export const scenes = [
       await t.fit();
       await t.wait(1200);
       await t.shot('stair-finish-layers-section', { of: '[data-testid=drawing]', pad: 0 });
+      // The treads and risers to order (report #213, decision 1302): the shipped field schedule, a row per kind of piece.
+      await t.tool('architecture.stairPiecesSchedule');
+      await t.wait(1200);
+      const pieces = (await t.nodes()).find((n) => n.type === 'LapinSchedule' && n.name === 'Treads and risers');
+      t.expect(pieces && pieces.props.kind === 'fields', 'Tread and riser schedule makes a field schedule from the shipped template');
+      await t.ui({ view: 'schedule', scheduleId: pieces.id, keyPlan: false });
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=schedule] text', { hasText: 'Riser' }).count() >= 1, 'the risers have their row');
+      await t.shot('stair-pieces-schedule', { of: '.schedule-pane', pad: 0 });
     },
   },
   {
@@ -14252,6 +14261,17 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=place-on-sheet]').getByText(/A-101/).count() > 0, 'a view on a sheet says which');
       await t.page.keyboard.press('Escape');
       await t.wait(300);
+      // The part shown on the screen (forum chat, Akani; decision 1305): placed cropped, as a boundary of the plan, though the plan is on A-101.
+      at = await spot();
+      await t.page.mouse.click(at.x, at.y, { button: 'right' });
+      await t.wait(400);
+      await t.page.getByRole('menuitem').filter({ hasText: /Place the part shown on sheet…|Pune pe planșă partea afișată…/ }).first().click();
+      await t.page.waitForSelector('[data-field=place-part]', { timeout: 5000 });
+      await t.page.locator(`[data-testid=place-on-sheet] [data-sheet-id="${a102.id}"]`).click();
+      await t.wait(1200);
+      { const boundary = (await t.nodes()).find((n) => n.type === 'LapinViewBoundary' && n.props.viewId === target.id);
+        t.expect(!!boundary, 'the part shown becomes a boundary of the plan');
+        t.expect((await t.nodes()).find((n) => n.id === a102.id)?.props?.viewports?.some((v) => v.boundary === boundary?.id), 'placed on A-102 cropped to it'); }
       // Deleted from the browser while on a sheet: refused, the sheet named.
       await row.hover();
       await t.page.locator(`nav.browser [data-browser-row="${target.id}"] button[title="Delete the view"], nav.browser [data-browser-row="${target.id}"] button[title="Șterge vederea"]`).first().click();

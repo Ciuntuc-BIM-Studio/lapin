@@ -85,6 +85,7 @@ public static class SdnfImport
         var relate = new Relations();
         var holesLater = new List<(string Id, List<SdnfHole> Holes)>();
         var (linear, curved) = (0, 0);
+        var imported = new HashSet<long>();
         var done = 0;
         foreach (var mb in file.Members)
         {
@@ -103,6 +104,7 @@ public static class SdnfImport
                 r = null;
             }
             if (r == null) { skipped++; continue; }
+            imported.Add(mb.Id);
             var (cls, how) = r.Value;
             byClass[cls] = byClass.GetValueOrDefault(cls) + 1;
             if (mb.Arc != null) curved++; else linear++;
@@ -186,11 +188,42 @@ public static class SdnfImport
                 ["packet"] = x.Id, ["line"] = x.Line, ["announced"] = x.Announced, ["read"] = x.Read,
                 ["imported"] = x.Id switch { "10" => linear, "60" => curved, "20" => plates, "22" => holes, "50" => grids, _ => 0 },
             })]),
+            // What the file is made of (report #148, decision 1301): each section, how many members, their length, their grades.
+            ["sections"] = Sections(file, imported, unknown),
             ["skips"] = SdnfProtocol.Json(notes.Skips),
             ["warnings"] = SdnfProtocol.Json(notes.Warnings),
             ["lines"] = file.Lines,
             ["ms"] = clock.ElapsedMilliseconds,
         };
+    }
+
+    /// <summary>
+    /// The file's sections at a glance (report #148, decision 1301), so whoever reads it sees what the file holds (HEA300 ×100,
+    /// IPE400 ×200) and what is misnamed: each member section as the file writes it, how many members have it, how many came
+    /// in, their total length (m, an arc along it), their grades, whether a profile library knows it; most members first.
+    /// Then the plates by thickness (<c>PL 10</c>, mm).
+    /// </summary>
+    public static JsonArray Sections(SdnfFile file, IReadOnlySet<long> imported, IReadOnlySet<string> unknown)
+    {
+        static double Length(SdnfMember mb) => mb.Arc is { } a ? (mb.Start - a.Centre).Length * Math.Abs(a.Sweep) * Math.PI / 180 : (mb.End - mb.Start).Length;
+        var rows = new List<JsonNode>();
+        foreach (var g in file.Members.GroupBy(mb => mb.Size.Trim(), StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
+            rows.Add(new JsonObject
+            {
+                ["section"] = g.Key.Length > 0 ? g.Key : "(none)", ["kind"] = "member", ["count"] = g.Count(), ["imported"] = g.Count(mb => imported.Contains(mb.Id)),
+                ["length"] = Math.Round(g.Sum(Length), 3),
+                ["grades"] = new JsonArray([.. g.Select(mb => mb.Grade.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).Select(x => (JsonNode)x)]),
+                ["known"] = g.Key.Length > 0 && !unknown.Contains(g.Key),
+            });
+        foreach (var g in file.Plates.GroupBy(p => Math.Round(p.Thickness * 1000, 1)).OrderByDescending(g => g.Count()).ThenBy(g => g.Key))
+            rows.Add(new JsonObject
+            {
+                ["section"] = FormattableString.Invariant($"PL {g.Key:0.#}"), ["kind"] = "plate", ["count"] = g.Count(),
+                ["grades"] = new JsonArray([.. g.Select(p => p.Grade.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).Select(x => (JsonNode)x)]),
+                ["known"] = true,
+            });
+        return new JsonArray([.. rows]);
     }
 
     /// <summary>A member as the protocol names it: its number and line.</summary>

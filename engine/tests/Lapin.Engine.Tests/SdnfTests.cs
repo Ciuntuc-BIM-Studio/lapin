@@ -260,6 +260,15 @@ public class SdnfTests
         Assert.Equal(1, (int)r["plates"]!);
         Assert.Contains("W12X50", ((JsonArray)r["unknownProfiles"]!).Select(x => (string)x!));
         Assert.Contains(((JsonArray)r["notes"]!).Select(x => (string)x!), x => x.Contains("released ends"));
+        // The file's sections at a glance (report #148, decision 1301): each profile, its members, their length and grades, whether known; the plates by thickness.
+        var sections = ((JsonArray)r["sections"]!).Select(x => (JsonObject)x!).ToList();
+        Assert.Equal(["HEB 200", "W12X50", "PL 25.4"], sections.Select(x => (string)x["section"]!));
+        var w = sections[1];
+        Assert.Equal((1, 1, false, "A36"), ((int)w["count"]!, (int)w["imported"]!, (bool)w["known"]!, (string)w["grades"]![0]!));
+        Assert.Equal(12.5 * 0.3048, (double)w["length"]!, 3);
+        Assert.True((bool)sections[0]["known"]!);
+        Assert.Equal(10 * 0.3048, (double)sections[0]["length"]!, 3);
+        Assert.Equal(("plate", 1), ((string)sections[2]["kind"]!, (int)sections[2]["count"]!));
         var beam = f.Model.OfClass(IfcClass.Beam).Single();
         Assert.Equal("W12X50", MemberAxes.Of(f.Model, beam)!.Section.Label);
         Assert.Equal(new Vec2(10 * 0.3048, 0), Joins.Start(beam));

@@ -7,7 +7,7 @@
 
 import { createElement } from 'react';
 import { create } from 'zustand';
-import { FolderSearch, FileInput } from 'lucide-react';
+import { Crop, FolderSearch, FileInput } from 'lucide-react';
 import type { NodeDto } from '../engine/protocol';
 import type { Pane } from '../app/store';
 import { planViewIdOf } from '../viewport/storeyPlan';
@@ -104,17 +104,34 @@ export function paperForNew(nodes: ReadonlyMap<string, NodeDto>): Record<string,
 /** A request to the browser: the id to show, counted so the same one asked again shows again. */
 export const useBrowserFind = create<{ id: string | null; n: number }>(() => ({ id: null, n: 0 }));
 
+/** A part of a view (two corners in its coordinates): what the screen shows of it, to place cropped to it (decision 1305). */
+export interface ViewRegion { a: { x: number; y: number }; b: { x: number; y: number } }
+
 /** The hooks the app gives (kept out of this file so its tests need no panels or session). */
-let hooks: { find?: (id: string) => void; place?: (id: string) => void } = {};
+let hooks: { find?: (id: string) => void; place?: (id: string, region?: ViewRegion) => void } = {};
 export function setBrowserFindHooks(h: typeof hooks): void { hooks = h; }
 
 export const findInBrowser = (id: string): void => hooks.find?.(id);
-export const placeOnSheet = (id: string): void => hooks.place?.(id);
+export const placeOnSheet = (id: string, region?: ViewRegion): void => hooks.place?.(id, region);
 
-/** A view's right-click (a plan, a section, an elevation, a 3D view): Find in project browser, and Place on sheet… for one that goes on sheets. */
-export function viewSheetItems(viewId: string | null, nodes: ReadonlyMap<string, NodeDto>): MenuItem[] {
+/** The box round the screen's corners in the view (a turned plan's screen is a turned box in it), or null when it is not a box. */
+export function regionOf(corners: { x: number; y: number }[]): ViewRegion | null {
+  if (corners.length < 2 || corners.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null;
+  const xs = corners.map((p) => p.x), ys = corners.map((p) => p.y);
+  const a = { x: Math.min(...xs), y: Math.min(...ys) }, b = { x: Math.max(...xs), y: Math.max(...ys) };
+  return b.x - a.x > 1e-9 && b.y - a.y > 1e-9 ? { a, b } : null;
+}
+
+/**
+ * A view's right-click (a plan, a section, an elevation, a 3D view): Find in project browser, and Place on sheet… for one that goes on
+ * sheets; given what the screen shows of it (`shown`), Place the part shown on sheet… too.
+ */
+export function viewSheetItems(viewId: string | null, nodes: ReadonlyMap<string, NodeDto>, shown?: () => ViewRegion | null): MenuItem[] {
   if (!viewId) return [];
   const items: MenuItem[] = [{ label: 'Find in project browser', icon: createElement(FolderSearch, { size: 13 }), onSelect: () => findInBrowser(viewId) }];
   if (canPlace(viewId, nodes)) items.push({ label: 'Place on sheet…', icon: createElement(FileInput, { size: 13 }), onSelect: () => placeOnSheet(viewId) });
+  // What the screen shows of a plan, a section or an elevation, cropped to it (forum chat, Akani 06.12.2026; decision 1305).
+  if (shown && canPlace(viewId, nodes) && nodes.get(viewId)?.type !== 'LapinSchedule' && nodes.get(viewId)?.props.kind !== '3d')
+    items.push({ label: 'Place the part shown on sheet…', icon: createElement(Crop, { size: 13 }), onSelect: () => { const r = shown(); if (r) placeOnSheet(viewId, r); } });
   return items;
 }

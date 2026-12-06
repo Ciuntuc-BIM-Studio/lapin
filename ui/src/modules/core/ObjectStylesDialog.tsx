@@ -1,7 +1,7 @@
 /**
  * Object Styles (as in Revit): each category's cut, layer (the lines between
  * a cut element's layers), projection, hidden, overhead and beyond lines (a pen 1–16, a colour, a pattern), for the whole
- * project; the pen table (each pen's paper width at each scale); whether
+ * project, with a row for all categories at once under their own rows; the pen table (each pen's paper width at each scale); whether
  * plans, sections and elevations show hidden lines by default. A view's
  * Visibility / Graphics and an element's own override them.
  */
@@ -31,6 +31,13 @@ interface Dto {
   halftone?: number; halftoneColor?: string; halftoneOpacity?: number; sketchColor?: string;
   categories: string[]; roles: string[]; patterns: string[];
 }
+
+/**
+ * The row for every category at once (report #76, decision 1300): what a role's lines take where a category's own row says
+ * nothing, e.g. every overhead line dash-dot as Finland draws them.
+ */
+const ALL = 'all';
+const ALL_TITLE = "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)";
 
 /** A role's column as the dialog names it: separation is the lines between a cut element's layers. */
 const ROLE_NAMES: Record<string, string> = { separation: 'Layer lines' };
@@ -70,9 +77,9 @@ export function ObjectStylesDialog() {
             <table className="layer-table os-table">
               <thead><tr><th>Category</th>{d.roles.map((r) => <th key={r} title={ROLE_TITLES[r]}>{ROLE_NAMES[r] ?? label(r)}</th>)}</tr></thead>
               <tbody>
-                {d.categories.map((c) => (
-                  <tr key={c}>
-                    <td>{categoryName(c)}</td>
+                {[ALL, ...d.categories].map((c) => (
+                  <tr key={c} data-category={c} className={c === ALL ? 'os-all' : undefined}>
+                    <td title={c === ALL ? ALL_TITLE : undefined}>{c === ALL ? 'All categories' : categoryName(c)}</td>
                     {d.roles.map((r) => {
                       const s = d.objectStyles[c]?.[r] ?? {};
                       return (

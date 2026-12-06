@@ -2,8 +2,8 @@
  * A long engine call shown while it runs (an IFC read or imported): what it
  * does, its stage, a bar when the engine says how far along it is (moving
  * on its own when it does not: the browser's engine runs in one go), and the
- * time so far, and Cancel when the call can be stopped (an SDNF import, until
- * it builds the bodies). Over everything, so nothing is clicked meanwhile.
+ * time so far, and Cancel (or Esc) when the call can be stopped (an SDNF import, until
+ * it builds the bodies), else a note on how to stop it. Over everything, so nothing is clicked meanwhile.
  */
 
 import { useEffect, useState } from 'react';
@@ -19,6 +19,19 @@ export function BusyOverlay() {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, [busy]);
+  // Esc cancels as the button does (report #148, decision 1301: a key to break a long read), while it can be cancelled.
+  const canCancel = !!busy && cancellable(busy);
+  useEffect(() => {
+    if (!canCancel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      useIfcImport.getState().busy?.cancel?.();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [canCancel]);
   if (!busy) return null;
   const known = busy.total > 0;
   const share = known ? Math.min(1, busy.done / busy.total) : null;
@@ -34,7 +47,8 @@ export function BusyOverlay() {
           <span style={share != null ? { width: `${Math.round(share * 100)}%` } : undefined} />
         </div>
         <div className="busy-time muted small" data-no-i18n>{seconds(Math.max(0, now - busy.started))}</div>
-        {cancellable(busy) && <div className="row"><span className="grow" /><button type="button" className="btn" data-action="busy-cancel" onClick={busy.cancel}>Cancel</button></div>}
+        {busy.note && <div className="busy-note muted small" data-field="busy-note">{busy.note}</div>}
+        {cancellable(busy) && <div className="row"><span className="muted small" data-no-i18n>Esc</span><span className="grow" /><button type="button" className="btn" data-action="busy-cancel" title="Cancel (Esc)" onClick={busy.cancel}>Cancel</button></div>}
       </div>
     </div>
   );

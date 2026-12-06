@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { durationText, groupItems, plainNotes, reportFileName, sdnfReportText, sdnfSummary, type SdnfImportReport } from './sdnfReport';
+import { durationText, groupItems, plainNotes, reportFileName, sdnfReportText, sdnfSummary, sectionsLine, type SdnfImportReport } from './sdnfReport';
 
 const report: SdnfImportReport = {
   name: 'hall.sdnf', version: 'SDNF Version 3.0', source: 'Tekla',
@@ -66,6 +66,26 @@ describe('the SDNF import protocol (report #148)', () => {
     expect(text).toContain('Notes:\n  The member loads (packet 30) were left out: Lapin keeps no loads.\n');
     expect(text).not.toContain('Left out, members');
     expect(text.endsWith('\n')).toBe(true);
+  });
+
+  it('sums the file up by its sections, most used first, saying what came in and what no library knows (decision 1301)', () => {
+    const sections: SdnfImportReport['sections'] = [
+      { section: 'IPE400', kind: 'member', count: 200, imported: 200, length: 1200.5, grades: ['S355'], known: true },
+      { section: 'HEA300', kind: 'member', count: 100, imported: 98, length: 350, grades: ['S235', 'S355'], known: true },
+      { section: 'W12X50', kind: 'member', count: 4, imported: 4, length: 24, grades: [], known: false },
+      { section: 'PL 10', kind: 'plate', count: 12, grades: ['S355'], known: true },
+    ];
+    expect(sectionsLine(sections)).toBe('IPE400 ×200, HEA300 ×100, 98 imported, W12X50 ×4 (in no library), PL 10 ×12');
+    const lines = sdnfReportText({ ...report, sections }, 9_500, new Date('2026-11-14T10:20:30Z')).split('\n');
+    const at = lines.indexOf('Sections:');
+    expect(at).toBeGreaterThan(0);
+    expect(lines.slice(at + 1, at + 5)).toEqual([
+      '  IPE400 ×200, 1200.5 m, S355',
+      '  HEA300 ×100, 98 imported, 350.0 m, S235 / S355',
+      '  W12X50 ×4 (in no library), 24.0 m',
+      '  PL 10 ×12, S355',
+    ]);
+    expect(lines.indexOf('Sections:')).toBeLessThan(lines.indexOf('Packets:'));
   });
 
   it('names its file after the SDNF', () => {

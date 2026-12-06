@@ -84,6 +84,12 @@ Betonul coboară cu finisajul treptei și stratul lui și se retrage cu finisaju
 
 ![O secțiune de-a lungul scării: treptele finite, finisajul contratreptelor, stratul de pozare și betonul retras](shots/stair-finish-layers-section.webp)
 
+### Extrasul de trepte și contratrepte
+
+Treptele și contratreptele se fac la bucată, pe măsura scării, nu se cumpără la metru pătrat. **Arhitectură → Extras de trepte și contratrepte** (la **Circulații**) face un extras cu câmpuri din șablonul livrat **Trepte și contratrepte**: pentru fiecare scară (după marcajul ei) câte un rând pentru fiecare fel de piesă de aceeași mărime și finisaj, piesele așa cum se execută: o treaptă lungă cât lățimea rampei și adâncă cât lățimea treptei plus nasul modelat pe ea și cât intră sub finisajul contratreptei următoare, un finisaj de contratreaptă înalt cât contratreapta minus finisajul treptei, treapta de sosire, și treptele cu formă ale treptelor balansate și ale scărilor în spirală (măsurate după placa din care se taie). Fiecare rând are numerele treptelor pe care le cuprinde, cum le numerotează planul, ca piesa să fie găsită pe desen; grosimea, nasul, finisajul, câte sunt și aria lor. **Configurează…** îl schimbă ca pe orice extras cu câmpuri; rândurile lui sunt piesele **Trepte și contratrepte ale scărilor** (**Rânduri** în editor), fiecare cu câmpurile ei: **stairPiece**, **stairPieceStep**, **stairPieceFlight**, **stairPieceLength**, **stairPieceDepth**, **stairPieceThickness**, **stairPieceMaterial**, **stairPieceNosing**, **stairPieceArea**, **stairPieceShaped**, **stairPieceCount** și **stairPieceRef** (marcajul scării și numărul treptei, de exemplu *ST1/7*). O scară fără finisaj al treptelor nu are niciuna.
+
+![Treptele și contratreptele de comandat, pe scară, piesă, mărime și finisaj](shots/stair-pieces-schedule.webp)
+
 ### Treptele numerotate
 
 La **În plan**, în fila **Formă**: **Numerotează treptele** scrie numărul fiecărei trepte într-un cerc, de la prima contratreaptă în sus; **Etichetă** scrie contratreptele, înălțimea și lățimea treptei și lățimea scării lângă picior; **„UP” la piciorul săgeții** arată de unde pornește. Planurile și planșele le arată. Numerele stau lângă linia de pas, niciodată pe ea: în dreapta ei la urcare pe o scară dreaptă, pe partea exterioară a unei întoarceri, spre exterior pe o scară în spirală.

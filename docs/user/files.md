@@ -37,6 +37,10 @@ For a project already started, **File → Import → Import types from a project
 
 Lapin keeps your unsaved work as you go. If the app or the computer stops before you save, the start screen offers to recover it the next time.
 
+## Autosave
+
+**File → Preferences → General → Saving → Autosave** saves a project with unsaved changes to its own file every 5, 10, 15 or 30 minutes. It is off by default. It works in the desktop app, once the project has a file: save a new project once with **File → Save as…**, and from then on Autosave keeps that file up to date, saying *Autosaved* in passing. Nothing is saved while an import is running. In the browser every save is a download, so Autosave does not run there; the recovery journal above still keeps your work.
+
 ## Versions
 
 A version is the project as it is at the moment you save it as one: before a client meeting, or at the end of a design stage. Open **File → Save version…** or **Manage → Versions**.

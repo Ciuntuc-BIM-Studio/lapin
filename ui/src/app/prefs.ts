@@ -143,11 +143,18 @@ export interface Prefs {
   shareRelay: string | null;
   /** The port File → Share session… on this local network tries first (the next free when taken). */
   shareLanPort: number;
+  /**
+   * Autosave (forum chat, Akani 06.12.2026; decision 1304): every this many minutes a project with unsaved changes is saved to
+   * its file, on the desktop, once it has one; 0, off (the default: only the recovery journal keeps the work between saves).
+   */
+  autosaveMinutes: number;
 }
 
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
 export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] as const;
 export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
+/** The intervals Autosave offers, minutes (0: off). */
+export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
@@ -192,6 +199,7 @@ export const DEFAULT_PREFS: Prefs = {
   styleAsked: false,
   shareRelay: null,
   shareLanPort: 47830,
+  autosaveMinutes: 0,
 };
 
 const names = (v: unknown): string[] | null => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()))] : null);
@@ -260,6 +268,7 @@ export function readPrefs(stored: unknown): Prefs {
     styleAsked: o.styleAsked === true || (stored != null && typeof stored === 'object' && !('styleAsked' in stored)),
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
+    autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
     openingAlong: {
       from: pick((o.openingAlong as { from?: unknown } | undefined)?.from, ['start', 'face', 'core'] as const, d.openingAlong.from),
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),
