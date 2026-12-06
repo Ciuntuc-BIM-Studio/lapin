@@ -322,3 +322,108 @@ time on the page's thread and in the worker since the view opened; `LAPIN_LOD=0`
 - Thinning edges inside a batch (keeping a window's outline, dropping its sash) would need the engine to mark which edges
   are an element's outline; the size classes were enough here.
 - Freeing the merged arrays after their upload, and occlusion culling, are still not needed at this size.
+
+## Quality guard (decision 1208, 06.12.2026)
+
+The speed work on the 3D view must not change what it shows. `node scripts/render-guard.mjs` checks it picture by picture.
+
+- **What it draws.** A small residential block built through the engine's commands (three flats a storey, three storeys:
+  walls, windows with glass, doors, partitions, rooms, a slab, a stair, tables; `--storeys n`, or `--project f.lapin`), at
+  fixed camera poses (whole, a corner near, far away where the distance levels act), the project's sun fixed (21 June,
+  14:00). 37 cases: every display (Drawing, Diagram, Medium, Realistic) × shaded and edges at each pose, and in each display
+  a selection with a hover, the section box, isolation; X-ray in Drawing and Medium, wireframe in Drawing (`--list`,
+  `--only regex`). There is no separate hidden-line style in 3D: Edges is it.
+- **How.** Each case is drawn three times in one page, one right after the other: **base** (every element drawn as itself,
+  `lapin.merge3d` and `lapin.lod3d` off, as before decision 1206), **merged** (merge on, levels off) and **current** (the
+  defaults). The page's switches are set from the script (`setMergeWanted`, `setLodWanted`), and each picture waits until the
+  merge has nothing left to do (`MergedLayer.busy`) and the probes and the rooms' light are baked, two frames in a row. The
+  pictures are the view's own drawing (`api.snapshot`, no interface over it), SwiftShader by default (the same pixels on every
+  machine; `--gpu` for Metal), saved with a difference picture per pair in `build/render-guard/`, with `report.json`.
+- **Measures, per pair.** Mean absolute error (0–255), the share of pixels whose largest channel differs by more than 24,
+  and the largest mean difference of a 16 × 16 px block (a local change a mean hides).
+- **Tolerances** (`TOLERANCE` in the script; it exits 1 beyond them). Merged against base: at most 0.25 % of pixels changed
+  and no block over 16 (the rasteriser's noise: world coordinates computed once, an edge pixel or a coplanar face rounding the
+  other way). Far away 0.5 % and 48: coplanar faces already fight in the unmerged picture at that distance (the depth
+  buffer's precision; the faint orange streaks on the far block's faces are in base too), and which wins a pixel follows the
+  order of the draws. Current against merged: when the levels leave nothing out, the merge's tolerance (in practice 0); when
+  they do, at most 6 % changed, the share reported.
+- **Unit tests** for the pure parts: `merged3dGuard.test.ts` (see-through parts, the merge never pushed back, the switches,
+  a batch's material), `merged3dLit.test.ts` (captures, `busy`); the lit-element and Precise rules were already in
+  `merged3dLod.test.ts` and `mergedLod.test.ts` (a selected or hovered element is lit, so drawn as itself whatever the levels).
+
+### What it found on main (before the fixes), and what was fixed
+
+| Finding | Seen as | Fixed |
+|---|---|---|
+| X-ray merged: see-through faces of different colours sorted per batch, not per element | `drawing-xray-whole` 0.37 % changed, block 18.6: walls behind lost their tint | see-through parts (blended materials: X-ray, glass, faded phases) draw as themselves, sorted one by one; the element's opaque parts stay merged; `lapin.merge3dTransparent = '1'` merges them anyway |
+| A batch's material copied its userData through JSON: textures there (the diagram's own map) became plain objects, which leaving the Diagram display put back as the batch's map | `Cannot read properties of undefined (reading 'elements')` in `refreshTransformUniform`, the X-ray case after the Diagram ones left without a picture | userData shared by reference; material keys take textures by identity (no texture drawn into a data URL either) |
+| A view drawn again on every frame pushed the merge back for ever: each compare rescheduled the next slice | `drawing-shaded-whole` not settled after 90 s, every element drawn alone | a slice already due is kept; only the elements' own changes debounce it |
+
+After the fixes, on main's displays (Drawing, Diagram): all within tolerance; merged against base at most 0.015 % of pixels
+changed near and whole (block ≤ 3.5), 0.18 % far away (block 28.3, the fighting faces); the levels far away change 0.03–0.08 %
+(the windows' and doors' edges left out, as decision 1207 meant).
+
+## The merged drawing in Medium and Realistic (decision 1209, 06.12.2026)
+
+Medium and Realistic drew element by element. They now merge as Drawing and Diagram do (`Viewport3D` turns the merge on in
+every display but while the path tracer draws). What had to be kept in step:
+
+- **Light captures.** A reflection probe's faces and the bounced light's cubes hide every line and the rooms, openings,
+  annotations and grids by hand (`prepareCapture`). The merged layer is held meanwhile (`MergedLayer.hold`): its line batches
+  and the batches of the elements a capture skips are left out (those elements merge into batches of their own, `#k#` in the
+  key, `captureSkip`), and no state is compared, so the model does not leave its batches for each capture. The bounced
+  light's capture puts out glowing materials: the batches' copies too.
+- **The probes' shader hook** was a new closure for each glossy material, so no two glossy materials merged (the block's 216
+  elements made 270 batches). One shared hook: 65 batches. A copy of a patched material is adopted, so turning the probes off
+  gives it its plain shader back.
+- **Shadows** (cast and received, by batch key), **clipping** (the renderer's planes), **selection and hover** (lit, drawn as
+  themselves), **isolation and hiding** (out of the batches), **picking** (the elements, never the batches), **surface maps,
+  glass, flat textures** (switched on the batches' copies by the same traversals, `userData` shared), **the occlusion pass**
+  (hides merged lines and see-through batches by its own traversal, which reaches into the merged group) all work unchanged.
+- **Left unmerged:** see-through parts (glass in Medium, X-ray, faded phases), as above; Realistic's glass lets light through
+  (transmission, not blended) and merges. Elements with their own hook, fat lines, instanced or heavy level-of-detail objects
+  draw alone as before. The path tracer still builds its scene from the elements, merge off while it draws.
+- `localStorage lapin.merge3d = '0'` still turns it all off.
+
+### Guard results (SwiftShader, canvas 960 × 600)
+
+| Display | Cases | Merged vs base: largest changed share / block | Levels far away |
+|---|---|---|---|
+| Drawing | 12 | 0.03 % / 5.1 (near, whole); 0.18 % / 28.3 (far) | 0.08 % changed |
+| Diagram | 8 | 0.002 % / 1.6; 0.025 % / 7.8 (far) | 0.03 % |
+| Medium | 9 | 0.013 % / 5.1; 0.16 % / 45 (far) | 0.07 % |
+| Realistic | 8 | 0.011 % / 4.4; 0.095 % / 34.3 (far) | 0.07 % |
+
+Before 1209 the Medium and Realistic rows compared nothing (no merge: 0 everywhere).
+
+### Measured on the tower
+
+`node scripts/perf-3d-view.mjs --project tower.lapin --gpu --display medium|realistic --style shaded` (the 28-storey tower
+above, M1 Max, Chrome on Metal, engine Debug, canvas 998 × 811, fitted whole, one run each on a machine loaded by other
+builds; before: `LAPIN_MERGE=0`, which is what main drew in these displays).
+
+| | Medium before | Medium after | Realistic before | Realistic after |
+|---|---|---|---|---|
+| draw calls a frame (every pass) | 46,388 | **3,054** | 185,441 | **1,413** |
+| triangles a frame | 1.70 M | 1.79 M | 6.94 M | 2.66 M |
+| main thread per frame (median) | 222 ms | **67 ms** | 944 ms | **39 ms** |
+| frames per second while turning | 8.5 | **24** | 2.1 | **39** |
+| batches / elements merged / drawn alone | – | 453 / 3,192 / 700 | – | 468 / 3,192 / 700 |
+| the merge on the page's thread, whole tower | – | 390 ms | – | 414 ms |
+| page heap after turning (after a collection) | 718 MB | 701 MB | 741 MB | 671 MB |
+| engine resident | 1.63 GB | 1.60 GB | 1.48 GB | 1.38 GB |
+
+What still draws alone in Medium is mostly the 1,064 windows' glass (see-through, sorted one by one) in each of the frame's
+passes, and the 700 rooms; in Realistic the glass lets light through and merges. The unmerged Realistic frame drew 2.6 times
+the triangles of the merged one: more passes ran in it (shadow and capture drawings are redrawn while something changed, and
+it never finished a frame quickly enough to settle); not looked into further.
+
+### What the guard cannot catch
+
+- Only what one frame shows at its poses: a flicker between frames, a transient wrong frame while a chunk merges again, or
+  an artefact at another angle; and only the cases listed (no textured or glossy project material in the generated block, so
+  no reflection probe is baked: the capture path is covered by the unit tests, not by pictures; no lamps at night, no
+  phases, no point clouds or vegetation).
+- SwiftShader, not the user's graphics chip: a driver's precision or anti-aliasing differences (`--gpu` runs it on Metal).
+- The path tracer (merge off while it draws, unchanged).
+- Speed: it measures pictures, not frames; `perf-3d-view.mjs` measures those.
