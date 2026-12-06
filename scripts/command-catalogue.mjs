@@ -98,6 +98,25 @@ function typeHint(before, after) {
   return null;
 }
 
+/** The engine's named lists of string literals (`static readonly string[] Name = ["a", …]` or `= { "a", … }`), as "Class.Name" and "Name" (null when several differ). */
+const namedLists = new Map();
+function indexNamedLists(files) {
+  namedLists.clear();
+  const decl = /^( +)(?:(?:public|internal|private|protected|static|readonly)\s+)*static readonly string\[\] (\w+) = (?:new(?:\s*string)?\[\]\s*)?[[{]([^\]};]*)[\]}];/gm;
+  for (const { src } of files) {
+    const classes = [...src.matchAll(TYPE_DECL)];
+    for (const m of src.matchAll(decl)) {
+      const names = [...m[3].matchAll(/"([\w.-]+)"/g)].map((x) => x[1]);
+      if (names.length === 0 || /[^\s",\w.-]/.test(m[3])) continue;
+      const owner = ownerAt(classes, m.index, m[1].length, src);
+      if (owner) namedLists.set(`${owner}.${m[2]}`, names);
+      // By its name alone only while no other class has a list of that name.
+      const prev = namedLists.get(m[2]);
+      namedLists.set(m[2], prev === undefined || (prev && prev.join() === names.join()) ? names : null);
+    }
+  }
+}
+
 /** The keys `body` reads from its JsonObject named `v`, each with the types it seems read as. */
 function keysRead(body, v) {
   const keys = new Map();
@@ -110,6 +129,18 @@ function keysRead(body, v) {
     const names = [...loop[3].matchAll(loop[1] ? /\(\s*"([\w.-]+)"/g : /"([\w.-]+)"/g)].map((x) => x[1]);
     const rest = body.slice(loop.index + loop[0].length);
     for (const m of rest.matchAll(new RegExp(`\\b${v}\\??\\[${vars[0]}\\]`, 'g')))
+      for (const n of names) add(n, typeHint(rest.slice(Math.max(0, m.index - 30), m.index), rest.slice(m.index + m[0].length)));
+  }
+  // Or over a named list of literals (`foreach (var k in RoofCutouts.NumberFields) … a[k]`, the list a `static readonly
+  // string[] NumberFields = ["depth", …]` of the engine's source, by its class and name or by its name alone).
+  for (const loop of body.matchAll(/foreach \(var (\w+) in ((?:\w+\.)?\w+)\)/g)) {
+    const names = namedLists.get(loop[2]);
+    if (!names) continue;
+    // Up to the next loop, which may read the same variable name from another list.
+    const tail = body.slice(loop.index + loop[0].length);
+    const next = tail.search(/\bforeach \(/);
+    const rest = next < 0 ? tail : tail.slice(0, next);
+    for (const m of rest.matchAll(new RegExp(`\\b${v}\\??\\[${loop[1]}\\]`, 'g')))
       for (const n of names) add(n, typeHint(rest.slice(Math.max(0, m.index - 30), m.index), rest.slice(m.index + m[0].length)));
   }
   // P(a, "x", "y") and Args.Point(a, "x", "y"): two numbers; Number(a, "k"): one.
@@ -194,6 +225,7 @@ function loopNames(src, at, v) {
  */
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
   const files = sources(root);
+  indexNamedLists(files);
   const index = helperIndex(files);
   const commands = new Map(), queries = new Map();
   for (const { src, module } of files) {

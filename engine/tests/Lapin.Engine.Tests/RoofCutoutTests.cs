@@ -308,4 +308,38 @@ public class RoofCutoutTests
         Assert.Contains("does not fit", (string?)bad["problem"]);
         Assert.Equal(1.6, (double)Entry(f, roof, id)["depth"]!);
     }
+
+    [Fact]
+    public void The_preview_follows_a_drafted_width_and_place_as_Apply_would()
+    {
+        var f = new Fixture();
+        var roof = AddRoof(f, "modern_barn");
+        var id = AddCutout(f, roof, 5, 0.8);
+        JsonObject Preview(JsonObject? more = null)
+        {
+            var a = new JsonObject { ["roofId"] = roof, ["id"] = id };
+            foreach (var (k, v) in more ?? []) a[k] = v?.DeepClone();
+            return (JsonObject)f.Session.Query("architecture.roofCutoutPreview", a)!;
+        }
+        static string Floor(JsonObject p) => (string)((JsonArray)p["summary"]!)[0]![1]!;
+        var before = Floor(Preview());
+        // A wider draft: its floor area follows, the summary the one Apply leaves.
+        var wider = Preview(new JsonObject { ["width"] = 3.0 });
+        Assert.Null(wider["problem"]);
+        Assert.NotEqual(before, Floor(wider));
+        Assert.Equal(2.5, (double)Entry(f, roof, id)["width"]!);
+        f.Run("architecture.updateRoofOpening", new JsonObject { ["roofId"] = roof, ["id"] = id, ["width"] = 3.0 });
+        Assert.Equal(Floor(wider), Floor(Preview()));
+        // Too wide for the slope: the same problem Apply reports, nothing changed.
+        var bad = Preview(new JsonObject { ["width"] = 12.0 });
+        var refused = Assert.Throws<CommandException>(() => f.Run("architecture.updateRoofOpening", new JsonObject { ["roofId"] = roof, ["id"] = id, ["width"] = 12.0 }));
+        Assert.Equal(refused.Message, (string?)bad["problem"]);
+        Assert.Equal(3.0, (double)Entry(f, roof, id)["width"]!);
+        // Moved past the slope's edge in the draft: refused as Apply would.
+        var moved = Preview(new JsonObject { ["x"] = 1.2 });
+        var movedRefused = Assert.Throws<CommandException>(() => f.Run("architecture.updateRoofOpening", new JsonObject { ["roofId"] = roof, ["id"] = id, ["x"] = 1.2 }));
+        Assert.Equal(movedRefused.Message, (string?)moved["problem"]);
+        // Too narrow: the settings' own refusal.
+        Assert.Contains("800 mm", (string?)Preview(new JsonObject { ["width"] = 0.5 })["problem"]);
+    }
 }

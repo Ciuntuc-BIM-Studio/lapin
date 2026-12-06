@@ -49,3 +49,16 @@ test('the tunnel lining commands list axis, level and linked', () => {
     for (const k of ['axis', 'level', 'linked', 'skewStart', 'skewEnd']) assert.ok(args(c, n)?.includes(k), `${n} lacks ${k}`);
   }
 });
+
+test('keys read through a loop over a named list of literals, each typed by its own loop', () => {
+  const c = catalogueFromSource();
+  const of = (n) => Object.fromEntries(c.queries.concat(c.commands).find((x) => x.name === n)?.args.map((a) => [a.name, a.type]) ?? []);
+  for (const n of ['architecture.roofCutoutPreview', 'architecture.addRoofOpening', 'architecture.updateRoofOpening']) {
+    const a = of(n);
+    assert.equal(a.width, 'float', `${n} width`);
+    assert.equal(a.depth, 'float', `${n} depth`);
+    assert.equal(a.covered, 'float', `${n} covered`);
+    assert.equal(a.floorMode, 'str', `${n} floorMode`);
+    assert.equal(a.wallTypeId, 'str', `${n} wallTypeId`);
+  }
+});

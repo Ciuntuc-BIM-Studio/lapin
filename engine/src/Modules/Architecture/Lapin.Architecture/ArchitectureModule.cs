@@ -1142,6 +1142,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var roof = Spatial.Require(q.Model, (string?)a["roofId"], IfcClass.Roof);
             var entry = (roof.Attrs["openings"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == (string?)a["id"])?.DeepClone() as JsonObject
                 ?? new JsonObject { ["id"] = "preview", ["kind"] = RoofOpening.Cutout, ["name"] = "Roof cut-out", ["x"] = Json.Number(a["x"]) ?? 0, ["y"] = Json.Number(a["y"]) ?? 0 };
+            // Its place and width as updateRoofOpening takes them (they are not among the cut-out's own fields), so the draft
+            // is drawn and checked as Apply would check it.
+            foreach (var k in new[] { "x", "y", "width" }) if (Json.Number(a[k]) is { } v) entry[k] = v;
             try { CutoutFields(q.Model, entry, a, false); }
             catch (CommandException e) { return new JsonObject { ["problem"] = e.Message }; }
             // The others are left out of the draft, so it is shown even where it would overlap one.
