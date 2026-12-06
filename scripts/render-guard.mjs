@@ -312,13 +312,16 @@ const moveAndRest = () => ev(async () => {
   }
   api.orbitTo(start, false);
   await frame();
-  await new Promise((r) => setTimeout(r, 500));
+  // Still: drawn again at the full resolution by itself, IDLE_MS after the last move (longer after slow frames, at most 1 s).
+  const t0 = performance.now();
+  while (performance.now() - t0 < 3000 && canvas.width !== Math.round(canvas.clientWidth * devicePixelRatio)) await new Promise((r) => setTimeout(r, 50));
   await frame();
   await frame();
+  const restoredMs = Math.round(performance.now() - t0);
   const restored = canvas.width === Math.round(canvas.clientWidth * devicePixelRatio) && Number(host()?.dataset.dynres?.split('/')[0]) === 1;
   setDynResForced(undefined);
   dyn?.reset();
-  return { smallest: +smallest.toFixed(3), restored, readout: host()?.dataset.dynres ?? null };
+  return { smallest: +smallest.toFixed(3), restored, restoredMs, readout: host()?.dataset.dynres ?? null };
 }, null);
 
 /** Two pictures compared in the page: the measures and a difference picture. */

@@ -94,7 +94,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
-import { DynamicResolution, dynResWanted, IDLE_MS, SCALES, useDynRes } from './dynamicResolution';
+import { DynamicResolution, dynResWanted, SCALES, useDynRes } from './dynamicResolution';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
@@ -1652,7 +1652,7 @@ export function Viewport3D() {
     // Drawn again at the full resolution once still: the timer pushed back by every move and every moving frame drawn.
     const armRestore = () => {
       window.clearTimeout(restoreTimer);
-      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1) schedule(); }, IDLE_MS + 20);
+      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1) schedule(); }, dyn.idleMs() + 20);
     };
     const onCameraMoved = () => {
       dyn.moved(performance.now());

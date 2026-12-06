@@ -15,12 +15,25 @@ describe('DynamicResolution', () => {
     expect(d.scaleAt(3000)).toBe(1);
   });
 
-  it('waits for a full window before deciding', () => {
+  it('waits for a full window before deciding, or less when the frames are very slow', () => {
     const d = new DynamicResolution();
     run(d, 60, TUNING.window - 1, 0);
     expect(d.level).toBe(0);
     run(d, 60, 1, 1000);
     expect(d.level).toBe(1);
+    const slow = new DynamicResolution();
+    run(slow, 300, 2, 0);
+    expect(slow.level).toBe(0);
+    run(slow, 300, 1, 600);
+    expect(slow.level).toBe(1);
+  });
+
+  it('sees the gain of a step however slow the frames (no ceiling on a frame\'s time)', () => {
+    const d = new DynamicResolution();
+    let t = run(d, 2600, 3, 0);
+    expect(d.level).toBe(1);
+    t = run(d, 1700, 3, t);
+    expect(d.level).toBe(2);
   });
 
   it('steps down while the frames stay slow, and never below the floor', () => {
@@ -81,14 +94,11 @@ describe('DynamicResolution', () => {
     expect(d.level).toBe(1);
   });
 
-  it('caps a single long frame so it cannot decide alone', () => {
+  it('leaves the slowest frame out, so a single long one cannot decide alone', () => {
     const d = new DynamicResolution();
-    let t = 0;
-    d.moved(t); d.frame(2000, t);
-    t = run(d, 10, TUNING.window - 1, 1);
-    // (120 + 7 × 10) / 8 = 23.75 ms: under the drop.
+    d.moved(0); d.drawn(); d.frame(400, 0);
+    run(d, 10, TUNING.window - 1, 1);
     expect(d.level).toBe(0);
-    void t;
   });
 
   it('a move not drawn yet counts as moving however long the frame takes, then the next frame is full', () => {
@@ -98,6 +108,18 @@ describe('DynamicResolution', () => {
     expect(d.scaleAt(t + 400)).toBe(SCALES[1]);
     d.drawn();
     expect(d.scaleAt(t + 400)).toBe(1);
+  });
+
+  it('waits longer for the camera to be still when the frames are slow, up to a second', () => {
+    const d = new DynamicResolution();
+    const t = run(d, 300, 3, 0);
+    expect(d.level).toBe(1);
+    // 2.5 frames of 300 ms after the last move: still moving at 600 ms, still at 760.
+    expect(d.scaleAt(t - 300 + 600)).toBe(SCALES[1]);
+    expect(d.scaleAt(t - 300 + 760)).toBe(1);
+    const slow = new DynamicResolution();
+    run(slow, 2000, 3, 0);
+    expect(slow.idleMs()).toBe(1000);
   });
 
   it('reset goes back to full resolution and forgets', () => {

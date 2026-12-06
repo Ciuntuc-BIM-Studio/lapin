@@ -10,6 +10,7 @@
 //     --display d    the display (drawing, diagram, medium, realistic; default drawing)
 //     --profile f    a CPU profile of the turning frames (the main thread's work, by function), printed
 //     --out f.json   the samples written
+//     --drag         the camera moved on every frame (a drag), not every other one; fps is then 1000 / the frame's time
 //     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
 //   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1211); unset: the setting
@@ -48,6 +49,7 @@ const outFile = arg('--out', null);
 const dynRes = process.env.LAPIN_DYNRES ?? null;
 const [pageW, pageH] = arg('--size', '1600x900').split('x').map(Number);
 const dpr = Number(arg('--dpr', 1));
+const drag = args.includes('--drag');
 
 const free = () => new Promise((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const temp = mkdtempSync(join(tmpdir(), 'lapin-perf3d-'));
@@ -247,7 +249,7 @@ const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merg
 if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
 
 /** One frame turned (the camera moved, the view drawn): its draw calls and the main thread's time in the frame's callbacks. */
-const turn = (n) => ev(async (n) => {
+const turn = (n) => ev(async ([n, drag]) => {
   const { useCamera } = await import('/src/viewport/camera.ts');
   const api = useCamera.getState().api;
   const out = [];
@@ -260,16 +262,16 @@ const turn = (n) => ev(async (n) => {
     api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
     const t0 = performance.now();
     await next();
-    await next();
+    if (!drag) await next();
     const cv = document.querySelector('[data-testid=pane-0] canvas');
     out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1 });
   }
   return out;
-}, n);
+}, [n, drag]);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summary = (rows) => ({
   draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
-  frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / 2))).toFixed(1),
+  frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / (drag ? 1 : 2)))).toFixed(1),
   // The last half's frames (after the resolution while moving has found its step): their wall time and scale.
   wallMsLate: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.wallMs)).toFixed(1),
   scale: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.scale)).toFixed(2), lowestScale: +Math.min(...rows.map((r) => r.scale)).toFixed(2),

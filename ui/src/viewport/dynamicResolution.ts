@@ -15,18 +15,24 @@ import { create } from 'zustand';
 
 /** The scales of the screen's pixel density drawn while moving, finest first; the last is the floor. */
 export const SCALES = [1, 0.8, 0.65, 0.5] as const;
-/** How long after the camera's last move the view counts as still and is drawn at full resolution (ms). */
+/**
+ * How long after the camera's last move the view counts as still and is drawn at full resolution (ms): IDLE_MS, longer when
+ * the frames are slow (IDLE_FRAMES of the last one, up to IDLE_MAX_MS), so a slow drag is not drawn again at full resolution
+ * between two of its moves.
+ */
 export const IDLE_MS = 150;
+export const IDLE_FRAMES = 2.5;
+export const IDLE_MAX_MS = 1000;
 
 export interface DynResTuning {
   /** A step down when the moving frames take longer than this on average (ms). */
   dropMs: number;
   /** A step up when they take less than this (ms): at a 60 Hz screen's rate, the frames come every 16.7 ms when quick. */
   raiseMs: number;
-  /** The moving frames averaged. */
+  /** The moving frames averaged (the slowest of them left out: a merge or a shader compiled now and then does not decide alone). */
   window: number;
-  /** A frame counted as no longer than this (ms): a merge or a shader compiled now and then does not decide alone. */
-  capMs: number;
+  /** Slow frames decide sooner: once this many (at least 3) took this long together (ms), they are enough. */
+  quickMs: number;
   /** A step found slow is not tried again (stepping up) for this long (ms): no going back and forth. */
   slowHoldMs: number;
   /** A step down that made the frames less than this much quicker (a share) is undone and not tried for noGainHoldMs. */
@@ -34,7 +40,7 @@ export interface DynResTuning {
   noGainHoldMs: number;
 }
 
-export const TUNING: DynResTuning = { dropMs: 25, raiseMs: 18, window: 8, capMs: 120, slowHoldMs: 5000, minGain: 0.1, noGainHoldMs: 20_000 };
+export const TUNING: DynResTuning = { dropMs: 25, raiseMs: 18, window: 8, quickMs: 600, slowHoldMs: 5000, minGain: 0.1, noGainHoldMs: 20_000 };
 
 /**
  * Chooses the scale of the moving frames from how long they take. Fed with `moved` (the camera moved) and `frame` (a frame drawn
@@ -56,6 +62,8 @@ export class DynamicResolution {
   private before: number | null = null;
   /** The last average measured (ms), for the readout. */
   lastAvg = 0;
+  /** The last moving frame's time (ms). */
+  private lastFrame = 0;
 
   constructor(private readonly tuning: DynResTuning = TUNING) {}
 
@@ -63,7 +71,10 @@ export class DynamicResolution {
   moved(now: number): void { this.lastMove = now; this.pending = true; }
 
   /** Whether the camera counts as moving at `now`: a move not drawn yet, or one less than IDLE_MS ago. */
-  moving(now: number): boolean { return this.pending || now - this.lastMove < IDLE_MS; }
+  moving(now: number): boolean { return this.pending || now - this.lastMove < this.idleMs(); }
+
+  /** How long after the last move the camera counts as still (ms). */
+  idleMs(): number { return Math.min(IDLE_MAX_MS, Math.max(IDLE_MS, IDLE_FRAMES * this.lastFrame)); }
 
   /** A frame drawn: the moves before it are on screen. */
   drawn(): void { this.pending = false; }
@@ -72,7 +83,7 @@ export class DynamicResolution {
   scaleAt(now: number): number { return this.moving(now) ? SCALES[this.level] : 1; }
 
   /** When the view is to be drawn again at full resolution (the camera's last move and IDLE_MS), or null when it already is. */
-  restoreAt(): number | null { return this.level > 0 ? this.lastMove + IDLE_MS : null; }
+  restoreAt(): number | null { return this.level > 0 ? this.lastMove + this.idleMs() : null; }
 
   /**
    * A frame drawn while moving, `ms` from when it was asked for to when it was drawn. Returns true when the step changed (the
@@ -80,10 +91,13 @@ export class DynamicResolution {
    */
   frame(ms: number, now: number): boolean {
     const t = this.tuning;
-    this.samples.push(Math.min(Math.max(ms, 0), t.capMs));
+    this.lastFrame = Math.max(ms, 0);
+    this.samples.push(this.lastFrame);
     if (this.samples.length > t.window) this.samples.shift();
-    if (this.samples.length < t.window) return false;
-    const avg = this.samples.reduce((a, b) => a + b, 0) / this.samples.length;
+    const sum = this.samples.reduce((a, b) => a + b, 0);
+    if (this.samples.length < t.window && !(this.samples.length >= 3 && sum >= t.quickMs)) return false;
+    // The mean without the slowest frame.
+    const avg = (sum - Math.max(...this.samples)) / (this.samples.length - 1);
     this.lastAvg = avg;
     const last = SCALES.length - 1;
     // The step down just taken: undone when it did not make the frames quicker (the view is held back by something else).
@@ -109,6 +123,7 @@ export class DynamicResolution {
     this.level = 0;
     this.samples = [];
     this.before = null;
+    this.lastFrame = 0;
     this.slowUntil.clear();
     this.noGainUntil.clear();
   }
