@@ -171,6 +171,23 @@ async function step(method: 'doc.undo' | 'doc.redo'): Promise<unknown> {
 export const undo = () => step('doc.undo');
 export const redo = () => step('doc.redo');
 
+/**
+ * How long a refused edit's banner stays over the view when nothing else clears it (the film findings of 06.12.2026: a
+ * refusal stayed on screen through later work). The next edit that goes through, an undo or redo, a click on the banner,
+ * or another selection clears it sooner. A failure that must stay until closed is a sticky notice (app/store.ts), not this.
+ */
+export const ERROR_SHOWN_MS = 12_000;
+let errorTimer: ReturnType<typeof setTimeout> | null = null;
+useSession.subscribe((s, was) => {
+  if (s.error === was.error) return;
+  if (errorTimer) { clearTimeout(errorTimer); errorTimer = null; }
+  const shown = s.error;
+  if (shown) errorTimer = setTimeout(() => { errorTimer = null; if (useSession.getState().error === shown) useSession.setState({ error: null }); }, ERROR_SHOWN_MS);
+});
+useUi.subscribe((s, was) => {
+  if (s.selection !== was.selection && useSession.getState().error) useSession.setState({ error: null });
+});
+
 /** The storey the plan shows and new elements go on: the chosen one, else the lowest. */
 export function activeStorey(s: SessionState = useSession.getState()): NodeDto | null {
   const chosen = useUi.getState().storeyId;

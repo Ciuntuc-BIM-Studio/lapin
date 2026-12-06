@@ -125,3 +125,24 @@ describe('applyDiff over parts and shared meshes (docs/plan-instancing.md)', () 
     expect(useSession.getState().meshes.size).toBe(0);
   });
 });
+
+/** A refused edit's banner (the film findings of 06.12.2026): it does not stay on screen through later work. */
+describe('the error banner', () => {
+  it('clears after a while, on another selection, and a newer error starts its own time', async () => {
+    const { ERROR_SHOWN_MS } = await import('./session');
+    vi.useFakeTimers();
+    try {
+      useSession.setState({ error: 'A new parameter needs its kind' });
+      vi.advanceTimersByTime(ERROR_SHOWN_MS - 1);
+      expect(useSession.getState().error).toBe('A new parameter needs its kind');
+      useSession.setState({ error: 'Another refusal' });
+      vi.advanceTimersByTime(ERROR_SHOWN_MS - 1);
+      expect(useSession.getState().error).toBe('Another refusal');
+      vi.advanceTimersByTime(1);
+      expect(useSession.getState().error).toBeNull();
+      useSession.setState({ error: 'Refused' });
+      useUi.setState({ selection: 'w1', selected: ['w1'] });
+      expect(useSession.getState().error).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+});
