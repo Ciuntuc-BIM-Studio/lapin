@@ -3975,6 +3975,67 @@ export const scenes = [
     },
   },
   {
+    // The Wall tool's shapes and picked lines (GitHub #68): Rectangle, Ellipse (curved walls within the one rule's tolerance),
+    // Pick shape on a drafted polyline with an arc side, and Between two lines over two parallel drafted lines; each one step.
+    id: 'walls-shapes',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const view = `plan:${storey}`;
+      await t.cmd('drafting.draw', { viewId: view, shape: { type: 'polyline', pts: [[8, 0], [12, 0], [12, 4], [8, 4]], bulges: [0, 0, 0, 0.4], closed: true } });
+      await t.cmd('drafting.draw', { viewId: view, shape: { type: 'line', a: [14.5, 0], b: [14.5, 8] } });
+      await t.cmd('drafting.draw', { viewId: view, shape: { type: 'line', a: [14.8, -1], b: [14.8, 7] } });
+      // A floor only to frame the plan for all of it, gone before anything is drawn.
+      const frame = await t.cmd('architecture.addSlab', { storeyId: storey, points: [[-1, -1.5], [16, -1.5], [16, 14], [-1, 14]] });
+      // (Its top left under the methods palette, left empty.)
+      await t.ui({ view: 'plan', storeyId: storey });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame.id });
+      await t.wait(600);
+      const walls = async () => (await t.nodes()).filter((n) => n.type === 'IfcWall');
+      const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 4 }); await t.page.mouse.click(px, py); await t.wait(500); };
+      const mode = async (m) => { await t.page.locator('[data-testid="chain-mode-architecture.wall"]').selectOption(m); await t.wait(300); };
+      await t.tool('architecture.wall');
+      // Rectangle: two corners, four walls round it, joined.
+      await mode('rectangle');
+      await click(0, 0);
+      await click(5, 4);
+      await t.until(async () => (await walls()).length === 4, 'a rectangle makes four walls');
+      // Ellipse: its centre, the end of one semi-axis, then the other.
+      await mode('ellipse');
+      await click(2.5, 7.5);
+      await click(5.5, 7.5);
+      const [ex, ey] = await t.planPoint(2.5, 9.2);
+      await t.page.mouse.move(ex, ey, { steps: 6 });
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=outline-preview]').count() > 0, 'the ellipse is previewed as the cursor moves');
+      await t.page.mouse.click(ex, ey);
+      await t.until(async () => (await walls()).some((n) => typeof n.props.arc === 'number' && Math.abs(n.props.arc) > 1e-3), 'an ellipse makes curved walls');
+      const round = (await walls()).length - 4;
+      t.expect(round >= 4 && round < 40, `the ellipse is walled in a few curved walls (${round})`);
+      // Pick shape: a click on a drafted polyline, walls along all of it (its arc side a curved wall).
+      await mode('pickShape');
+      t.expect(await t.page.locator('[data-testid=wall-picked-source]').count() === 1, 'Pick shape offers what becomes of the line');
+      await click(10, 0);
+      await t.until(async () => (await walls()).length === 4 + round + 4, 'a picked polyline makes a wall a side');
+      // Between two lines: the first line, then the second; a wall centred between them, where both run.
+      await mode('between');
+      await click(14.5, 1.5);
+      await click(14.8, 5.5);
+      await t.until(async () => (await walls()).length === 4 + round + 5, 'two lines picked make a wall between them');
+      const between = (await walls()).find((n) => Math.abs(n.props.start[0] - 14.65) < 1e-6);
+      t.expect(between && Math.abs(Math.min(between.props.start[1], between.props.end[1])) < 1e-6 && Math.abs(Math.max(between.props.start[1], between.props.end[1]) - 7) < 1e-6, `the wall runs between the lines where both are (${JSON.stringify(between?.props.start)} to ${JSON.stringify(between?.props.end)})`);
+      await mode('line');
+      await t.keys('Escape');
+      await t.ui({ tool: null });
+      await t.wait(600);
+      await t.shot('wall-shapes', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // Fillet and chamfer on walls and railings (a user's request): Architecture → Fillet takes two walls (a curved wall between
     // them, both trimmed to it); a railing's corner rounded from its grip's right-click, its arc built along the true curve.
     id: 'walls-fillet',

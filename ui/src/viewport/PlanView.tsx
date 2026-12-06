@@ -89,6 +89,7 @@ import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
 import { arcFromCenterStartEnd, arcLength, arcOf, arcShape, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
+import { SmoothCurve } from './cad/smoothCurve';
 import { PICKED, arrivingDir, circleOutline, ellipseOutline, loopOf, pickOutline, rectangleOutline, rotatedRectangleOutline, rotatedWidth, tangentRise, useOutlineShape } from './outlineShape';
 import { useLang } from '../i18n';
 import { others, reportPresence, useShare } from '../engine/share';
@@ -764,7 +765,7 @@ export function PlanView() {
       }
       case 'polygon': {
         // A shaped outline (forum topic 97): a rectangle, a circle, inside walls, or a polygon whose edges may be arcs.
-        const shaped = g.shapes ? useOutlineShape.getState() : null;
+        const shaped = g.shapes ? (g.shape ? { shape: g.shape, arcs: false } : useOutlineShape.getState()) : null;
         // Or taken whole with a click (audit S4): inside the walls, from a closed drafted shape, from a room.
         if (shaped && PICKED.includes(shaped.shape)) {
           void pickOutline(shaped.shape, p, storey?.id ?? null, useCad.getState().host?.viewId ?? ownPlan ?? null).then((o) => {
@@ -1373,7 +1374,8 @@ export function PlanView() {
     }
     // A shaped outline (forum topic 97): the rectangle or circle as it would be, or the polygon with its arcs and the next edge.
     if (g === 'polygon' && tool.gesture.shapes && pts.length > 0) {
-      const { shape, arcs } = useOutlineShape.getState();
+      const own = tool.gesture.shape;
+      const { shape, arcs } = own ? { shape: own, arcs: false } : useOutlineShape.getState();
       const outline = shape === 'rectangle' ? { pts: rectangleOutline(pts[0], cur), arcs: undefined as number[] | undefined }
         : shape === 'circle' ? circleOutline(pts[0], cur) : null;
       const line = (ps: Vec2[], rs: (number | undefined)[], closed: boolean) => ps.flatMap((a, i) => {
@@ -1419,6 +1421,11 @@ export function PlanView() {
       const rs = [...pts.slice(0, -1).map((_, i) => rises.current[i] ?? 0), useOutlineShape.getState().arcs ? nextRise(cur) : 0];
       const all = [...pts, cur];
       const ps = all.flatMap((a, i) => (i === all.length - 1 ? [a] : axisLine({ a, b: all[i + 1], rise: rs[i] ?? 0 }).slice(0, -1))).map(toScreen);
+      return <g className="plan-preview" data-testid="outline-preview"><polyline points={ps.map((p) => `${p.x},${p.y}`).join(' ')} /></g>;
+    }
+    // A smooth curve (the Wall tool's Spline, GitHub #68): the curve through the points placed and the cursor.
+    if (tool.gesture.kind === 'polyline' && tool.gesture.smooth && pts.length > 0) {
+      const ps = new SmoothCurve([...pts, cur], false).points().map(toScreen);
       return <g className="plan-preview" data-testid="outline-preview"><polyline points={ps.map((p) => `${p.x},${p.y}`).join(' ')} /></g>;
     }
     if ((g === 'polyline' || g === 'polygon') && pts.length > 0) {

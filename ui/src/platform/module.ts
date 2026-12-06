@@ -43,13 +43,17 @@ export type Gesture =
     hint?: string;
   }
   /** `shapes` (forum topic 97): in a plan, its bar's shape (viewport/outlineShape: polygon with arcs, rectangle, circle, inside walls) is drawn. */
-  | { kind: 'polygon'; shapes?: boolean }
+  | { kind: 'polygon'; shapes?: boolean;
+    /** With `shapes`: this shape drawn, whatever the bar's (the Wall tool's Rectangle, Circle, Ellipse: GitHub #68). */
+    shape?: 'rectangle' | 'rotated' | 'circle' | 'ellipse' }
   /** `constrain`: where the next point may go, given the points placed (a pipe of copper turns only by 45°): the aimed point moved onto what is allowed. */
   | { kind: 'polyline'; constrain?: (placed: Vec2[], aimed: Vec2) => Vec2;
     /** In a plan, the edges may be arcs (the bar's Arcs, Space: viewport/outlineShape), each going on tangent from the edge before; the tool gets their rises as `arcs`, one per edge (n − 1). */
     arcs?: boolean;
     /** A click back on the first point (from three points on) closes the chain: the tool gets the first point again as the last (Measure's loop, forum topic 360). */
-    closes?: boolean }
+    closes?: boolean;
+    /** The smooth curve through the points shown as they are placed (the Wall tool's Spline, GitHub #68), not straight legs. */
+    smooth?: boolean }
   | {
     kind: 'pick'; /** IFC classes it can be used on. */ types: string[];
     /** How near (screen px) the nearest of them is taken, so the cursor can stand beside it (a door's side of a thin wall); else under the cursor only. */

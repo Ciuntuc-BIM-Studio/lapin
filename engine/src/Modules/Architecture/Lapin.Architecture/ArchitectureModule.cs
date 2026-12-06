@@ -1499,54 +1499,43 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
             var (p1, p2) = (P(a, "x1", "y1"), P(a, "x2", "y2"));
-            var rise = Args.Rise(a, p1, p2);
             var unjoined = a["join"] is JsonValue j && j.TryGetValue<bool>(out var join) && !join;
-            // Its top (the forum's topic #45): the one asked, else unconnected at a height given, else its type's, else the storey above.
-            var (top, topOffset, height, asked) = WallTop.ForNew(a, type ?? WallTypes.EnsureDefault(ctx));
-            var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type);
-            if (top != null)
-            {
-                var ta = wall.CloneAttrs();
-                try { WallTop.Set(ctx.Model, wall, ta, top, topOffset, null); }
-                // A top asked for that cannot be is refused; one by default leaves the wall its own height.
-                catch (CommandException) when (!asked) { ta = wall.CloneAttrs(); }
-                ctx.Replace(wall = wall.With(attrs: ta));
-            }
-            // A curved wall: the arc through its ends, rising off the chord (or through a third point), before it joins.
-            if (rise != 0) { var attrs = wall.CloneAttrs(); attrs[PathCurve.Key] = rise; ctx.Replace(wall = wall.With(attrs: attrs)); }
-            // Drawn on another line than the core's centre (decision 237; an arc too since #63): the axis set off from it (concentric
-            // on an arc). rememberReference: the wall keeps that line as its reference (forum topic 159, decision 685).
-            if (a["reference"] is { } reference)
-            {
-                var line = WallReference.Parse(reference);
-                var remember = a["rememberReference"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb;
-                if (!line.IsCoreCentre) wall = WallReference.Apply(ctx, wall, line, remember);
-            }
-            // Flipped while drawn (Space on the core's centre, forum topic 238): mirrored across its axis, its exterior to the left,
-            // in the same step as it is made, before it joins.
-            if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip)
-            {
-                Walls.Flip(ctx, wall);
-                wall = ctx.Model.Get(wall.Id) ?? wall;
-            }
-            // Drawn as structural (the Structure tab's Wall, docs/plan-structural-usage.md): its Structural tick, in the same step.
-            if (a[StructuralUsage.Key] is JsonValue lbw && lbw.TryGetValue<bool>(out var bearsW)) { var la = wall.CloneAttrs(); la[StructuralUsage.Key] = bearsW; ctx.Replace(wall = wall.With(attrs: la)); }
-            // Drawn leaning (plan-wall-lean-taper, L1): its own lean, from its base unless told.
-            if (WallLean.Given(a))
-            {
-                var attrs = wall.CloneAttrs();
-                WallLean.Set(attrs, a);
-                ctx.Replace(wall = wall.With(attrs: attrs));
-            }
-            // Drawn tapered (plan-wall-lean-taper, L2): its own thickness at the top, plumb face and tapering layer.
-            if (WallTaper.Given(a))
-            {
-                var attrs = wall.CloneAttrs();
-                WallTaper.Set(attrs, a);
-                ctx.Replace(wall = wall.With(attrs: attrs));
-            }
+            var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true);
             if (!unjoined) Joins.Auto(ctx, Paths(ctx), wall.Id, Style(a["joinStyle"]) ?? JoinStyle.Mitre);
             return new JsonObject { ["id"] = wall.Id };
+        });
+
+        // The Wall tool's shapes and picked lines (GitHub #68): {storeyId, shape (as a drafted shape's: line, polyline with bulges,
+        // arc, circle, ellipse, spline), and addWall's own: typeId, reference, rememberReference, flip, joinStyle, its top, lean,
+        // taper, structural}: walls along the shape, drawn on the line chosen as addWall draws one (the shape's line moved to their
+        // axis whole, so corners and curves stay true), a closed shape counter-clockwise (the exterior out), ellipses and splines in
+        // arcs within the one rule's tolerance; joined to each other and to the walls they meet; one undo step.
+        r.Command("addWalls", "Walls", (ctx, a) =>
+        {
+            var shape = a["shape"] as JsonObject ?? throw new CommandException("Which shape do the walls follow?");
+            var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
+            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
+            WallReference.Line? line = a["reference"] is { } reference ? WallReference.Parse(reference) : null;
+            // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off before any flip.
+            var left = 0.0;
+            if (line is { IsCoreCentre: false } l)
+            {
+                var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, type ?? WallTypes.EnsureDefault(ctx));
+                left = -WallReference.LeftOf(Walls.Section(ctx.Model, ctx.Model.Get(probe.Id)!), l);
+                ctx.Remove(probe.Id);
+            }
+            var style = Style(a["joinStyle"]) ?? JoinStyle.Mitre;
+            var ids = new JsonArray();
+            foreach (var (p1, p2, rise) in WallsAlong.Pieces(shape, left))
+            {
+                if ((p2 - p1).Length < 1e-3) continue;
+                var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, PathCurve.CheckRise(rise, (p2 - p1).Length), onReference: false);
+                ids.Add((JsonNode)wall.Id);
+            }
+            if (ids.Count == 0) throw new CommandException("The shape is too short for a wall.");
+            // Joined once all are made, so each end meets the one it shares, not a free end farther on (a curve's last short piece).
+            foreach (var id in ids) Joins.Auto(ctx, Paths(ctx), (string)id!, style);
+            return new JsonObject { ["ids"] = ids };
         });
 
         // Walls along a drafted shape, joined at its corners: {shape, storeyId, typeId?, height?, baseOffset?, justify, joinStyle?, bottom?, top?} (WallsAlong).
@@ -2052,6 +2041,66 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         if (details.Count > 0) yield return new QuantitySet("Lapin_Details", details);
         // A garage door's own (topic #48): its curtain's area, its panels, the headroom, backroom and sideroom it needs.
         if (GarageDoors.Of(spec)) yield return new QuantitySet("Lapin_GarageDoor", [.. GarageDoors.Quantities(spec).Select(q => new Quantity(q.Name, q.Value, q.Unit))]);
+    }
+
+    /// <summary>
+    /// A wall drawn from p1 to p2 (curved by <paramref name="rise"/>), unjoined, dressed as addWall's arguments ask: its top, the
+    /// line it was drawn on (<paramref name="onReference"/>: its axis set off from that line; else it is already on its axis and
+    /// only keeps the line when asked to remember it), flipped, structural, leaning, tapered.
+    /// </summary>
+    static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference)
+    {
+        // Its top (the forum's topic #45): the one asked, else unconnected at a height given, else its type's, else the storey above.
+        var (top, topOffset, height, asked) = WallTop.ForNew(a, type ?? WallTypes.EnsureDefault(ctx));
+        var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type);
+        if (top != null)
+        {
+            var ta = wall.CloneAttrs();
+            try { WallTop.Set(ctx.Model, wall, ta, top, topOffset, null); }
+            // A top asked for that cannot be is refused; one by default leaves the wall its own height.
+            catch (CommandException) when (!asked) { ta = wall.CloneAttrs(); }
+            ctx.Replace(wall = wall.With(attrs: ta));
+        }
+        // A curved wall: the arc through its ends, rising off the chord (or through a third point), before it joins.
+        if (rise != 0) { var attrs = wall.CloneAttrs(); attrs[PathCurve.Key] = rise; ctx.Replace(wall = wall.With(attrs: attrs)); }
+        // Drawn on another line than the core's centre (decision 237; an arc too since #63): the axis set off from it (concentric
+        // on an arc). rememberReference: the wall keeps that line as its reference (forum topic 159, decision 685).
+        if (a["reference"] is { } reference)
+        {
+            var line = WallReference.Parse(reference);
+            var remember = a["rememberReference"] is JsonValue rv && rv.TryGetValue<bool>(out var rb) && rb;
+            if (!line.IsCoreCentre && onReference) wall = WallReference.Apply(ctx, wall, line, remember);
+            else if (!line.IsCoreCentre && remember)
+            {
+                var kept = wall.CloneAttrs();
+                kept[WallReference.Key] = line.ToJson();
+                ctx.Replace(wall = wall.With(attrs: kept));
+            }
+        }
+        // Flipped while drawn (Space on the core's centre, forum topic 238): mirrored across its axis, its exterior to the left,
+        // in the same step as it is made, before it joins.
+        if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip)
+        {
+            Walls.Flip(ctx, wall);
+            wall = ctx.Model.Get(wall.Id) ?? wall;
+        }
+        // Drawn as structural (the Structure tab's Wall, docs/plan-structural-usage.md): its Structural tick, in the same step.
+        if (a[StructuralUsage.Key] is JsonValue lbw && lbw.TryGetValue<bool>(out var bearsW)) { var la = wall.CloneAttrs(); la[StructuralUsage.Key] = bearsW; ctx.Replace(wall = wall.With(attrs: la)); }
+        // Drawn leaning (plan-wall-lean-taper, L1): its own lean, from its base unless told.
+        if (WallLean.Given(a))
+        {
+            var attrs = wall.CloneAttrs();
+            WallLean.Set(attrs, a);
+            ctx.Replace(wall = wall.With(attrs: attrs));
+        }
+        // Drawn tapered (plan-wall-lean-taper, L2): its own thickness at the top, plumb face and tapering layer.
+        if (WallTaper.Given(a))
+        {
+            var attrs = wall.CloneAttrs();
+            WallTaper.Set(attrs, a);
+            ctx.Replace(wall = wall.With(attrs: attrs));
+        }
+        return wall;
     }
 
     static IPathElements Paths(ICommandContext ctx) => ctx.Services.Get<IPathElements>()!;

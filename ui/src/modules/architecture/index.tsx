@@ -83,7 +83,8 @@ import { AreaSection, AreaViewSection } from './AreaSection';
 import { colorLegend, room, roomColors, roomDivider, roomDividerArc, roomDividerCircle, roomDividerPolyline, roomDividerRectangle, roomDividers, roomOutline, roomTag, updateRooms } from './roomTools';
 import { sameKind } from '../../shell/params';
 import { withAutoJoinMenus } from '../core/autoJoin';
-import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
+import { arcAlias, chainTool, setChainMode, useChainMode } from '../core/chainTool';
+import { PickedSourceOption, wallShapes } from './wallShapes';
 import { SHADE, SHADE_TYPE, editShadeType, SunshadeSection, SunshadeTypesDialog, sunshade, rollerShutterSchedule, sunshadeAlong, sunshadeGrips, sunshadeSchedule, sunshadeTypes } from './Sunshades';
 import { lazyPart } from '../../platform/lazyPart';
 import { StairRailingPanel, railingPick } from './StairRailingPanel';
@@ -141,12 +142,16 @@ function OriginalSolidsSection({ node }: { node: NodeDto }) {
 }
 const hidesSolids = (node: NodeDto) => [...useSession.getState().nodes.values()].some((n) => n.props.supersededBy === node.id);
 
+/** What every wall the Wall tool draws now takes: the type picked, the line it is drawn on, its join style, top and lean. */
+const wallArgs = (ctx: { storeyId: string }): Record<string, unknown> => {
+  const typeId = useUi.getState().wallTypeId;
+  const prefs = useWallPrefs.getState();
+  return { storeyId: ctx.storeyId, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() };
+};
 const wall: ToolDef = chainTool({
   id: 'architecture.wall', label: 'Wall', icon: WallIcon, shortcut: 'WA', properties: newElement('IfcWallType', 'wallTypeId', 'wallTypes'), typed: typedBy('IfcWallType', 'wallTypeId', 'wallTypes', WallThumb),
   line: async (a, b, ctx) => {
-    const typeId = useUi.getState().wallTypeId;
-    const prefs = useWallPrefs.getState();
-    await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() });
+    await ctx.execute('architecture.addWall', { ...wallArgs(ctx), x1: a.x, y1: a.y, x2: b.x, y2: b.y });
   },
   // An arc is drawn on the chosen line too (GitHub #63): its axis concentric with it.
   arc: async (a, b, p, ctx) => {
@@ -154,7 +159,9 @@ const wall: ToolDef = chainTool({
     const prefs = useWallPrefs.getState();
     await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() });
   },
-  more: () => <><WallLineOption /><WallTopOption /><WallSlantOption /><DimRefChoice /></>,
+  // Rectangle, Circle, Ellipse, Spline, Pick line, Pick shape, Between two lines (GitHub #68): walls all round or along, one step.
+  extra: wallShapes(wallArgs),
+  more: () => <><WallLineOption /><WallPickOption /><WallTopOption /><WallSlantOption /><DimRefChoice /></>,
   // The wall's body beside the line drawn, on the side it will be built (decision 692).
   body: (path) => { const { bands, left } = newWallSection(); return wallGhost(path, bands, left); },
   // Space: the line on the other side (Revit's Spacebar), before the first click or between clicks.
@@ -169,6 +176,12 @@ const wall: ToolDef = chainTool({
     return drawsFlipped(prefs) ? 'flip the wall back (exterior on the right)' : 'flip the wall (exterior on the left)';
   },
 });
+
+/** In Pick line and Pick shape (GitHub #68): what becomes of the drafted shape once walled. */
+function WallPickOption() {
+  const mode = useChainMode('architecture.wall');
+  return mode === 'pickLine' || mode === 'pickShape' ? <PickedSourceOption /> : null;
+}
 
 /** The lines' names, as the bar's list writes them. */
 const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior: 'Core, exterior face', coreInterior: 'Core, interior face', exterior: 'Exterior face', interior: 'Interior face', offset: 'Offset from the core centre', layer: 'Layer face' };

@@ -15,10 +15,22 @@ import { MethodArc3ptIcon, MethodArcCentreIcon, MethodArcTangentIcon, MethodArcT
 
 export type ChainMode = 'line' | 'arc' | 'arcCenter' | 'arcTangent' | 'arcTanTanPt';
 
+/**
+ * More ways a chain tool draws beside Line and the arcs (GitHub #68: the Wall tool's Rectangle, Circle, Ellipse, Spline and picked
+ * lines): their methods, the gesture each takes and what each makes. Their ids are modes of the tool as Line's is.
+ */
+export interface ChainExtra {
+  methods: readonly DrawMethod[];
+  gesture: (mode: string) => Gesture;
+  complete: (mode: string, input: ToolInput, ctx: ToolContext) => Promise<void> | void;
+}
+
 /** The mode each chain tool is in, by its id (a tool not set is in Line). */
-const useChain = create<Record<string, ChainMode>>(() => ({}));
-export const chainMode = (id: string): ChainMode => useChain.getState()[id] ?? 'line';
-export function setChainMode(id: string, mode: ChainMode): void {
+const useChain = create<Record<string, string>>(() => ({}));
+export const chainMode = (id: string): string => useChain.getState()[id] ?? 'line';
+/** A chain tool's mode, as a React hook. */
+export const useChainMode = (id: string): string => useChain((s) => s[id] ?? 'line');
+export function setChainMode(id: string, mode: ChainMode | string): void {
   useChain.setState({ [id]: mode });
   // Views read the tool's gesture as they draw: they draw again, and a gesture half made starts over (`mode`).
   useToolTick.setState((s) => ({ n: s.n + 1 }));
@@ -35,22 +47,23 @@ export const CHAIN_METHODS: readonly DrawMethod[] = [
 ];
 
 /** A chain tool's methods, read from and set in its mode. */
-export function chainMethods(id: string): DrawMethods {
-  const state = (mode: ChainMode): MethodState => ({ items: CHAIN_METHODS, on: [mode] });
+export function chainMethods(id: string, extra: readonly DrawMethod[] = []): DrawMethods {
+  const items = [...CHAIN_METHODS, ...extra];
+  const state = (mode: string): MethodState => ({ items, on: [mode] });
   return {
     use: () => state(useChain((s) => s[id] ?? 'line')),
     get: () => state(chainMode(id)),
-    choose: (m) => { if (CHAIN_METHODS.some((c) => c.id === m)) setChainMode(id, m as ChainMode); },
+    choose: (m) => { if (items.some((c) => c.id === m)) setChainMode(id, m); },
   };
 }
 
 /** The Line / Arc mode choice in the command line's bar (forum topic 293). */
-function ModeOption({ id }: { id: string }) {
+function ModeOption({ id, extra = [] }: { id: string; extra?: readonly DrawMethod[] }) {
   const mode = useChain((s) => s[id] ?? 'line');
   return (
     <select className={`cad-layer${mode !== 'line' ? ' on' : ''}`} value={mode} data-testid={`chain-mode-${id}`} title="Choose straight line or curve drawing mode (3-point, centre-start-end, tangent, or 2 tangents + point)"
-      onChange={(e) => setChainMode(id, e.target.value as ChainMode)}>
-      {CHAIN_METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+      onChange={(e) => setChainMode(id, e.target.value)}>
+      {[...CHAIN_METHODS, ...extra].map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
     </select>
   );
 }
@@ -64,18 +77,21 @@ interface ChainSpec extends Omit<ToolDef, 'gesture' | 'complete' | 'options' | '
   more?: ComponentType;
   /** What the path drawn would build, drawn with it before the click (a wall's body, decision 692). */
   body?: (path: { a: Vec2; b: Vec2; rise: number }) => Vec2[][];
+  /** More ways to draw (the Wall tool's shapes and picked lines, GitHub #68). */
+  extra?: ChainExtra;
 }
 
 /** A chain tool: its gesture and what it makes follow its mode. */
 export function chainTool(spec: ChainSpec): ToolDef {
-  const { line, arc, more: More, body, ...def } = spec;
+  const { line, arc, more: More, body, extra, ...def } = spec;
   const id = def.id;
   const LINE: Gesture = { kind: 'twoPoints', repeat: true, ...(body ? { body } : {}) };
   const ARC_3PT: Gesture = { kind: 'threePoints', arc: true, arcMode: '3pt', ...(body ? { body } : {}) };
   const ARC_CENTER: Gesture = { kind: 'threePoints', arc: true, arcMode: 'center', hint: 'pick centre, start point, then end point (click start again for full circle)', ...(body ? { body } : {}) };
   const ARC_TANGENT: Gesture = { kind: 'threePoints', arc: true, arcMode: 'tangent', hint: 'pick start at an element end (or continue tangentially), then end point', ...(body ? { body } : {}) };
   const ARC_TTP: Gesture = { kind: 'threePoints', arc: true, arcMode: 'tanTanPt', hint: 'pick first tangent line, second tangent line, then a point on the arc', ...(body ? { body } : {}) };
-  const gestureFor = (m: ChainMode): Gesture => {
+  const gestureFor = (m: string): Gesture => {
+    if (extra?.methods.some((x) => x.id === m)) return extra.gesture(m);
     switch (m) {
       case 'arc': return ARC_3PT;
       case 'arcCenter': return ARC_CENTER;
@@ -90,6 +106,7 @@ export function chainTool(spec: ChainSpec): ToolDef {
     mode: () => chainMode(id),
     complete: async (input: ToolInput, ctx: ToolContext) => {
       const m = chainMode(id);
+      if (extra?.methods.some((x) => x.id === m)) { await extra.complete(m, input, ctx); return; }
       if (m === 'line') {
         const [a, b] = input.points;
         if (b) await line(a, b, ctx);
@@ -111,8 +128,8 @@ export function chainTool(spec: ChainSpec): ToolDef {
       if (p) await arc(a, b, p, ctx);
       else if (b) await line(a, b, ctx);
     },
-    options: () => <><ModeOption id={id} />{More && <More />}</>,
-    methods: chainMethods(id),
+    options: () => <><ModeOption id={id} extra={extra?.methods} />{More && <More />}</>,
+    methods: chainMethods(id, extra?.methods),
   };
   return tool;
 }

@@ -72,9 +72,108 @@ public static class WallsAlong
                 if (!(rr > 1e-3)) throw new CommandException("The wall would reach past the arc's centre.");
                 return (Arcs(cc, rr, s0, sweep), null);
             }
+            case "ellipse":
+            {
+                // A whole ellipse, or an arc of it running anticlockwise from start to end (its parameter; GitHub #68).
+                var (cc, m, ratio) = (P(shape["c"]), P(shape["m"]), Json.Number(shape["ratio"]) ?? 0);
+                if (!(m.Length > 1e-6) || !(ratio > 1e-6)) throw new CommandException("The ellipse has no size.");
+                var minor = m.Perp * ratio;
+                var s0 = Json.Number(shape["start"]) ?? 0;
+                var sweep = Norm((Json.Number(shape["end"]) ?? s0) - s0);
+                var whole = sweep < 1e-9;
+                if (whole) sweep = 2 * Math.PI;
+                Vec2 At(double t) => cc + m * Math.Cos(t) + minor * Math.Sin(t);
+                Vec2 Along(double t) => minor * Math.Cos(t) - m * Math.Sin(t);
+                var samples = Math.Clamp(8 * Chords.Ellipse(m.Length, minor.Length, sweep, 4), 64, 4096);
+                var segs = Fitted(At, Along, s0, s0 + sweep, samples, leftOf(whole, false), whole);
+                return (segs, whole ? Chords.EllipseArc(cc, m, ratio, 0, 2 * Math.PI, 4).SkipLast(1).ToList() : null);
+            }
+            case "spline":
+            {
+                // The smooth curve through its points (decision 1104), as the drafted spline draws it (GitHub #68).
+                var raw = Offsets.Clean((shape["pts"] as JsonArray ?? []).Select(P).ToList(), false);
+                var closed = raw.Count >= 3 && shape["closed"] is JsonValue sv && sv.TryGetValue<bool>(out var sc) && sc;
+                if (closed && (raw[^1] - raw[0]).Length < 1e-9) raw.RemoveAt(raw.Count - 1);
+                if (raw.Count < 2 || (closed && raw.Count < 3)) throw new CommandException("The spline needs more points.");
+                var curve = new SmoothCurve(raw, closed);
+                var drawnCw = closed && Polygon2.SignedArea(curve.Points()) < 0;
+                if (drawnCw) { raw.Reverse(); curve = new SmoothCurve(raw, closed); }
+                var samples = Math.Clamp(8 * curve.Walk().Count, 64, 8192);
+                var segs = Fitted(curve.Point, curve.Tangent, 0, curve.Spans, samples, leftOf(closed, drawnCw), closed);
+                return (segs, closed ? curve.Points().SkipLast(1).ToList() : null);
+            }
         }
-        throw new CommandException("Walls are laid along a line, a polyline, an arc or a circle.");
+        throw new CommandException("Walls are laid along a line, a polyline, an arc, a circle, an ellipse or a spline.");
     }
+
+    /// <summary>
+    /// A smooth curve (an ellipse, a spline) moved <paramref name="left"/> to its left, as walls (GitHub #68): arcs through its
+    /// points, each within <see cref="Chords.Tolerance"/> of the moved curve at every point taken and turning a quarter at most,
+    /// straight where it runs straight; so a curve is as true in walls as the one rule lays it in chords, in a few curved walls
+    /// rather than many short straight ones.
+    /// </summary>
+    static List<Seg> Fitted(Func<double, Vec2> at, Func<double, Vec2> along, double t0, double t1, int samples, double left, bool closed)
+    {
+        var pts = new List<Vec2>(samples + 1);
+        var on = new List<Vec2>(samples + 1);
+        for (var k = 0; k <= samples; k++)
+        {
+            var t = t0 + (t1 - t0) * k / samples;
+            var d = along(t);
+            var p = at(t);
+            on.Add(p);
+            pts.Add(d.Length < 1e-12 ? p : p + d.Normalized().Perp * left);
+        }
+        if (closed) pts[^1] = pts[0];
+        // Moved inward past where the curve bends tightest, the line would turn back on itself.
+        for (var k = 0; k < samples; k++)
+            if (Vec2.Dot(pts[k + 1] - pts[k], on[k + 1] - on[k]) < 0)
+                throw new CommandException("The walls would fold over where the curve bends tightest: draw them on another line, or with a thinner wall type.");
+        var segs = new List<Seg>();
+        for (var i = 0; i < samples;)
+        {
+            var (best, rise) = (i + 1, 0.0);
+            for (var j = i + 2; j <= samples; j++)
+            {
+                if (Fit(pts, i, j) is not { } r) break;
+                (best, rise) = (j, r);
+            }
+            segs.Add(new Seg(pts[i], pts[best], rise));
+            i = best;
+        }
+        return segs;
+    }
+
+    /// <summary>The rise of the arc (0: a straight line) through points i to j, when each lies within the tolerance of it and it turns a quarter at most; else null.</summary>
+    static double? Fit(List<Vec2> pts, int i, int j)
+    {
+        var tol = Chords.Tolerance;
+        var (a, b) = (pts[i], pts[j]);
+        var chord = (b - a).Length;
+        if (chord < 1e-9) return null;
+        var rise = PathCurve.RiseThrough(a, b, pts[(i + j) / 2]);
+        var dir = (b - a) * (1 / chord);
+        if (Math.Abs(rise) < 1e-6)
+        {
+            for (var k = i + 1; k < j; k++) if (Math.Abs(Vec2.Cross(dir, pts[k] - a)) > tol) return null;
+            return 0;
+        }
+        var s = Math.Abs(rise);
+        var r = (chord * chord / 4 + s * s) / (2 * s);
+        // A quarter turn at most: its rise no more than r (1 − cos 45°).
+        if (s > r * (1 - Math.Cos(Math.PI / 4)) + 1e-12) return null;
+        var centre = (a + b) * 0.5 + dir.Perp * (Math.Sign(rise) * (s - r));
+        for (var k = i + 1; k < j; k++) if (Math.Abs((pts[k] - centre).Length - r) > tol) return null;
+        return rise;
+    }
+
+    /// <summary>
+    /// A shape's line as the pieces walls are drawn on (GitHub #68: the Wall tool's shapes and picked lines), moved
+    /// <paramref name="left"/> to its left: each piece's ends and rise (curved: to the left of its chord when positive), a closed
+    /// shape's counter-clockwise, so the exterior a wall keeps on its right faces out.
+    /// </summary>
+    public static List<(Vec2 A, Vec2 B, double Rise)> Pieces(JsonObject shape, double left) =>
+        [.. Path(shape, (_, _) => left).Segs.Select(s => (s.A, s.B, s.Rise))];
 
     static double Norm(double a) { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; }
 
@@ -224,10 +323,11 @@ public static class WallsAlong
             if ((s.B - s.A).Length < 1e-3) continue;
             var wall = Walls.AddUnjoined(ctx, storeyId, s.A, s.B, height, baseOffset, type);
             if (s.Rise != 0) { var attrs = wall.CloneAttrs(); attrs[PathCurve.Key] = PathCurve.CheckRise(s.Rise, (s.B - s.A).Length); ctx.Replace(wall.With(attrs: attrs)); }
-            Joins.Auto(ctx, paths, wall.Id, style);
             ids.Add((JsonNode)wall.Id);
         }
         if (ids.Count == 0) throw new CommandException("The shape is too short for a wall.");
+        // Joined once all are made, so each end meets the one it shares, not a free end farther on (a curve's last short piece).
+        foreach (var id in ids) Joins.Auto(ctx, paths, (string)id!, style);
         var slabs = new JsonArray();
         static bool B(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
         if ((B(a["bottom"]) || B(a["top"])) && outline == null) throw new CommandException("A bottom or a top needs a closed shape.");
