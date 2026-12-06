@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Ładowanie modułów…",
+  "Opening your workspace…": "Otwieranie obszaru roboczego…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Uruchamianie Lapin trwa dłużej, niż oczekiwano. Poczekaj chwilę albo zamknij program i otwórz go ponownie; jeśli problem się powtarza, wyślij zgłoszenie z menu Pomoc, z dziennikiem silnika (lapin-host.log w folderze dzienników aplikacji).",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etykieta materiału",
   "Material colours": "Kolory materiałów",

@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "正在加载模块…",
+  "Opening your workspace…": "正在打开您的工作区…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin 启动时间比预期更长。请稍等片刻，或关闭后重新打开；如果问题持续出现，请从“帮助”发送报告，并附上引擎日志（位于应用日志文件夹中的 lapin-host.log）。",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "材料标记",
   "Material colours": "材料颜色",

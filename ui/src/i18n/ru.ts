@@ -3,6 +3,10 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Загрузка модулей…",
+  "Opening your workspace…": "Открытие рабочей области…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin запускается дольше, чем ожидалось. Подождите немного или закройте и откройте его снова; если это повторяется, отправьте отчёт из Справки вместе с журналом движка (lapin-host.log в папке журналов приложения).",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast и Balanced также не рисуют издалека рёбра мелких элементов (окна, двери, мебель) и то, что занимает лишь несколько пикселей; Precise рисует всё.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

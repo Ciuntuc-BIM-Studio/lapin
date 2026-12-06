@@ -1,6 +1,10 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Läser in moduler…",
+  "Opening your workspace…": "Öppnar din arbetsyta…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin tar längre tid än väntat att starta. Vänta en stund, eller stäng och öppna det igen; om det fortsätter, skicka en rapport från Hjälp, med motorns logg (lapin-host.log i appens loggmapp).",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast och Balanced utelämnar också på avstånd kanterna på små element (fönster, dörrar, möbler) och det som bara är några få pixlar stort; Precise ritar allt.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

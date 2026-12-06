@@ -931,6 +931,11 @@ pub fn run() {
             move |app| {
                 // The plugin has restored the main window by now (config windows are made before this runs).
                 if let Some(main) = app.get_webview_window(KEPT_WINDOW) {
+                    // Never a white window while the page loads: the theme's background (tauri.conf.json's is paper, light);
+                    // graphite when the system is dark. The page's own splash (ui/index.html) takes over from there.
+                    if matches!(main.theme(), Ok(tauri::Theme::Dark)) {
+                        let _ = main.set_background_color(Some(tauri::window::Color(0x16, 0x15, 0x13, 0xff)));
+                    }
                     if !window_state_kept(app.handle()) {
                         let _ = main.maximize();
                     } else {

@@ -4,6 +4,10 @@ order: 10
 summary: The start screen, a new project, the parts of the window, moving around a drawing and choosing your units.
 ---
 
+## While Lapin starts
+
+A starting Lapin shows its logo, its version and a line saying what it is doing (loading modules, starting the engine, opening your workspace) until the start screen is ready; on a slow computer this can take several seconds. If the engine cannot start, or the start takes much longer than usual, that line says why, with where the engine log is (`lapin-host.log` in the app's log folder), and **Close** takes the splash away.
+
 ## The start screen
 
 When Lapin opens, it shows the start screen. **New project** starts an empty building. **Open project…** opens a `.lapin` file. The projects you have opened before are listed under **Recent**, each with a small picture of its 3D view as it was when you saved it (an icon until the project has been saved once from this computer).

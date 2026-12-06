@@ -4,6 +4,10 @@ order: 10
 summary: Ecranul de start, un proiect nou, părțile ferestrei, cum te miști într-un desen și cum alegi unitățile.
 ---
 
+## Cât pornește Lapin
+
+Un Lapin care pornește arată sigla, versiunea și o linie care spune ce face (încarcă modulele, pornește motorul, deschide spațiul de lucru) până când ecranul de start e gata; pe un calculator lent poate dura câteva secunde. Dacă motorul nu poate porni, sau pornirea durează mult mai mult ca de obicei, linia spune de ce, cu locul jurnalului motorului (`lapin-host.log` în dosarul de jurnale al aplicației), iar **Închide** scoate ecranul de pornire.
+
 ## Ecranul de start
 
 Când pornește, Lapin arată ecranul de start. **Proiect nou** începe o clădire goală. **Deschide un proiect…** deschide un fișier `.lapin`. Proiectele deschise înainte sunt sub **Recente**, fiecare cu o poză mică a vederii 3D așa cum era când l-ai salvat (o pictogramă până când proiectul a fost salvat o dată de pe acest calculator).

@@ -4,8 +4,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lapin</title>
+    <!-- The startup splash (ui/src/app/splash.ts): plain HTML and CSS, so it shows the moment the page loads, before any script
+         runs; the page is never white (the paper and graphite themes' background, graphite when the system is dark). -->
+    <style>
+      html, body { margin: 0; background: #f6f3ec; }
+      #splash { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #f6f3ec; color: #1e2a3a; font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; cursor: default; }
+      #splash img { width: 72px; height: 72px; margin-bottom: 6px; }
+      #splash .splash-name { font-size: 28px; font-weight: 600; letter-spacing: 0.02em; }
+      #splash .splash-version { font-size: 12px; color: #6b6357; min-height: 17px; }
+      #splash .splash-bar { width: 180px; height: 3px; margin-top: 14px; overflow: hidden; background: #e2dccf; border-radius: 2px; }
+      #splash .splash-bar::after { content: ""; display: block; width: 40%; height: 100%; background: #b5532d; border-radius: 2px; animation: splash-slide 1.3s ease-in-out infinite; }
+      #splash .splash-status { font-size: 13px; color: #6b6357; min-height: 18px; text-align: center; max-width: 560px; padding: 0 24px; }
+      #splash.failed .splash-bar { display: none; }
+      #splash.failed .splash-status { color: #a1260d; user-select: text; -webkit-user-select: text; cursor: text; }
+      #splash .splash-close { display: none; margin-top: 8px; padding: 5px 16px; font: inherit; color: inherit; background: transparent; border: 1px solid #d6cebf; border-radius: 0; cursor: pointer; }
+      #splash.failed .splash-close { display: inline-block; }
+      @keyframes splash-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) { #splash .splash-bar::after { animation: none; width: 100%; opacity: 0.5; } }
+      @media (prefers-color-scheme: dark) {
+        html, body, #splash { background: #161513; color: #e9e4da; }
+        #splash .splash-version, #splash .splash-status { color: #a39b8c; }
+        #splash .splash-bar { background: #34312c; }
+        #splash .splash-bar::after { background: #e07a4f; }
+        #splash.failed .splash-status { color: #ff8a6b; }
+        #splash .splash-close { border-color: #4a463f; }
+      }
+      #splash[data-theme="graphite"] { background: #161513; color: #e9e4da; }
+      #splash[data-theme="graphite"] .splash-version, #splash[data-theme="graphite"] .splash-status { color: #a39b8c; }
+      #splash[data-theme="graphite"] .splash-bar { background: #34312c; }
+      #splash[data-theme="graphite"] .splash-bar::after { background: #e07a4f; }
+      #splash[data-theme="graphite"].failed .splash-status { color: #ff8a6b; }
+      #splash[data-theme="paper"] { background: #f6f3ec; color: #1e2a3a; }
+      #splash[data-theme="paper"] .splash-version, #splash[data-theme="paper"] .splash-status { color: #6b6357; }
+      #splash[data-theme="paper"] .splash-bar { background: #e2dccf; }
+      #splash[data-theme="paper"] .splash-bar::after { background: #b5532d; }
+      #splash[data-theme="paper"].failed .splash-status { color: #a1260d; }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-live="polite">
+      <img src="/favicon.png" alt="" width="72" height="72" />
+      <div class="splash-name">Lapin</div>
+      <div class="splash-version"></div>
+      <div class="splash-bar"></div>
+      <div class="splash-status">Starting Lapin…</div>
+      <button class="splash-close" type="button">Close</button>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

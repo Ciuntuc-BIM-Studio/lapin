@@ -1,6 +1,10 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Se încarcă modulele…",
+  "Opening your workspace…": "Se deschide spațiul de lucru…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin pornește mai greu decât se aștepta. Așteaptă puțin sau închide-l și deschide-l din nou; dacă se repetă, trimite un raport din Ajutor, cu jurnalul motorului (lapin-host.log în dosarul de jurnale al aplicației).",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etichetă de material",
   "Material colours": "Culorile materialelor",

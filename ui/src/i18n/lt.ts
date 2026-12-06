@@ -11,6 +11,10 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Įkeliami moduliai…",
+  "Opening your workspace…": "Atidaroma darbo erdvė…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin paleidžiamas ilgiau nei tikėtasi. Šiek tiek palaukite arba uždarykite ir atidarykite iš naujo; jei kartojasi, išsiųskite pranešimą per Pagalbą, su variklio žurnalu (lapin-host.log programos žurnalų aplanke).",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast ir Balanced iš toli taip pat nepiešia mažų elementų (langų, durų, baldų) briaunų ir to, kas užima tik kelis pikselius; Precise piešia viską.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

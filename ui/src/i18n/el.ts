@@ -1,6 +1,10 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "Φόρτωση μονάδων…",
+  "Opening your workspace…": "Άνοιγμα του χώρου εργασίας σας…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Το Lapin αργεί να ξεκινήσει περισσότερο από το αναμενόμενο. Περιμένετε λίγο ή κλείστε το και ανοίξτε το ξανά· αν συνεχίσει να συμβαίνει, στείλτε αναφορά από τη Βοήθεια, με το αρχείο καταγραφής της μηχανής (lapin-host.log στον φάκελο καταγραφών της εφαρμογής).",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Ετικέτα υλικού",
   "Material colours": "Χρώματα υλικών",

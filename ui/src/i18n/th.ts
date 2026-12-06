@@ -1,6 +1,10 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The startup splash (in-app report #239, decision 1214).
+  "Loading modules…": "กำลังโหลดโมดูล…",
+  "Opening your workspace…": "กำลังเปิดพื้นที่ทำงานของคุณ…",
+  "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin ใช้เวลาเริ่มต้นนานกว่าที่คาดไว้ โปรดรอสักครู่ หรือปิดแล้วเปิดใหม่ หากยังเป็นอีก ให้ส่งรายงานจากวิธีใช้ พร้อมบันทึกของเอนจิน (lapin-host.log ในโฟลเดอร์บันทึกของแอป).",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast และ Balanced จะละเส้นขอบของชิ้นส่วนขนาดเล็ก (หน้าต่าง ประตู เฟอร์นิเจอร์) และสิ่งที่มีขนาดเพียงไม่กี่พิกเซลเมื่ออยู่ไกล; Precise วาดทุกอย่าง.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).

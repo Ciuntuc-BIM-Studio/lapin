@@ -6,13 +6,18 @@
  * browser edition loads none, and its build leaves the loader out (the condition is a constant there).
  */
 import { restoreUserSettings } from './app/userSettings';
+import { paintTheme, setStage, showAppVersion } from './app/splash';
+import { startTheme } from './app/prefs';
 
 const plugins = (): Promise<void> => (import.meta.env.VITE_ENGINE === 'worker'
   ? Promise.resolve()
   : import('./platform/extensions/host').then((h) => h.loadExtensionPlugins()));
 
+// The startup splash (index.html, app/splash.ts) is up from the page's first paint; here it gets the version, the kept theme and its first step.
+void showAppVersion();
 void restoreUserSettings()
   .catch(() => undefined)
+  .then(() => { paintTheme(startTheme()); setStage('modules'); })
   .then(plugins)
   .catch((e: unknown) => { console.warn('Extensions: their interfaces were not loaded:', e); })
   .finally(() => import('./boot'));
