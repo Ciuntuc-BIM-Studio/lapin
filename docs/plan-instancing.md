@@ -436,10 +436,121 @@ it never finished a frame quickly enough to settle); not looked into further.
 
 ### Open questions, with recommended answers
 
-- **Glass sorted one by one costs the default Drawing view (545 → 2,643 draws on the tower).** Recommended: keep it (the
-  picture is exact) and later merge see-through parts per material only where a chunk holds a single see-through material
-  and no other see-through element overlaps it, checked by the guard; until then `lapin.merge3dTransparent = '1'`.
+- ~~**Glass sorted one by one costs the default Drawing view (545 → 2,643 draws on the tower).**~~ Closed by decision 1210
+  (below): see-through parts merge in the order three draws them one by one, where that order can be kept exactly.
 - **A glossy material in the guard's block**, so the reflection probes' captures are covered by pictures too. Recommended:
   yes, with a material set through the engine's commands, once a command for a material's roughness is in the catalogue.
 - **Running the guard in CI.** Recommended: not yet (about 15 minutes in SwiftShader); before a release, with the user-guide run.
+
+## See-through parts merged in drawing order (decision 1210, 06.12.2026)
+
+Decision 1208 drew every see-through part (glass, X-ray, faded phases) as itself, because a batch of them merged per chunk is
+sorted as one object and blending is not commutative. On the tower that put the 1,064 windows' glass back into the Drawing
+view one by one: 545 → 2,643 draws a frame (each two-sided see-through object is two draws: three draws its back faces, then
+its front faces). They merge again now, without changing the picture.
+
+### Why it can be exact
+
+three draws blended objects after the opaque ones, sorted by `reversePainterSortStable`: render group, render order, then the
+depth of each object's bounding sphere's centre after the camera's projection (farthest first), then the object's id; a
+two-sided object is drawn in two passes, back faces then front faces. Within a draw, the graphics chip blends triangles in
+index order. So one draw whose index lists, for each object in three's order, its back-facing triangles then its front-facing
+ones, in their own order, produces the same fragments in the same order as the objects one by one, whatever their colours.
+
+`ui/src/viewport/mergedThrough.ts` does that:
+
+- **One batch per see-through material and render order over the whole view** (`ThroughBatch`, not per chunk: objects of
+  different chunks overlap on screen), built on the page once no chunk is left to merge (22 ms for the tower's glass).
+- **Its index written for each camera** in the batch's `onBeforeRender` (the view, a capture's faces): members sorted by
+  three's own steps (the same double-precision operations on the same sphere centre and matrices, so the same ties broken
+  by the same ids), each member's back-facing triangles then its front-facing ones (facing from the eye or, for an
+  orthographic camera, its direction, by each triangle's winding); written again only when the camera or the merged members
+  changed; the members whose element left the merged drawing (lit, changed, hidden) made empty.
+- **One two-sided pass** (`forceSinglePass` on the batch's copy). The shading of back faces is the same (three's back pass
+  turns the normal in the vertex stage, a two-sided pass in the fragment stage); the shadow lookup's normal offset is read
+  in the vertex stage, so the copy's shader turns it for corners whose face looks away (exact for flat faces, which is how
+  panes are made).
+- **Drawn only when it is alone among the blended things of its render order** (`MergedLayer.throughFrame`, every frame):
+  anything else blended at the same render order in render group 0 (another see-through material, an element drawn as
+  itself with a see-through part, a lit or selected window, an overlay such as a face lit up or a reference plane) would be
+  sorted among the members one by one, which a single draw cannot do; then the batch is off (by its draw range, so the
+  occlusion pass, which hides see-through meshes itself, keeps doing so) and its members draw one by one as in 1208. The
+  look over the scene skips the elements whose parts are all in batches: 0.3 ms a frame on the tower. Things of another
+  render order are sorted entirely before or after the batch, so they do not matter.
+- **A render order holding two see-through materials is not merged** (no batch built): glass and a tinted glass, X-ray's
+  colours, faded phases next to glass draw one by one, as in 1208, since each would have to be sorted among the others.
+- Also left one by one: see-through lines, a mirrored see-through mesh (three turns its front faces), a mesh under a group
+  with a render order of its own.
+
+`localStorage lapin.merge3dTransparent`: unset, the above; `'0'`: every see-through part one by one (1208); `'1'`: merged per
+chunk whatever the order (fastest, the picture may change where see-through faces of different colours overlap).
+`scripts/perf-3d-view.mjs` and `scripts/render-guard.mjs` take it as `LAPIN_MERGE_TRANSPARENT=0|1`.
+
+### What the guard found on the way
+
+The first version set the batch's visibility each frame, which showed it again inside the occlusion pass's own drawing (the
+pass hides see-through meshes before drawing its depth and normals): glass darkened what is behind it, 0.13 % of pixels in
+Medium. Switched off by its draw range instead, the difference is gone.
+
+### Guard
+
+Five glass cases were added (the windows isolated, their panes seen through one another: Drawing shaded whole and near,
+Drawing edges low along a facade, Medium shaded whole and along; 42 cases in all). They hold the glass batch drawn (`glass
+1/1` in the table). In the generated block the order barely shows in a picture (one glass material, much the same shading on
+every pane: even merged per chunk, `LAPIN_MERGE_TRANSPARENT=1`, these cases differ by 0 %), so the order itself is held by
+unit tests (`merged3dThrough.test.ts`: the batch's triangles, as world corners, are the sequence three draws one object at a
+time, from four sides and in an orthographic view). X-ray's colours, where the order does show (decision 1208), stay one by
+one.
+
+SwiftShader, canvas 960 × 600, all 42 cases within tolerance. `glass` is the through batches drawn / built in the merged
+picture:
+
+| Cases | glass | Merged vs base: largest changed share / block |
+|---|---|---|
+| Drawing, Diagram, Medium: shaded, edges, near, whole, isolated | 1/1 | 0.015 % / 5.1 (near, whole); 0.18 % / 45 (far, the fighting faces as before) |
+| Drawing edges with a window selected and hovered; Drawing with the section box | 0/1 (the lit window's glass, the box's faces are blended at the same order: one by one) | 0.015 % / 3.5 |
+| Realistic (glass lets light through: not blended, merged with the opaque parts) | 0/0 | 0.011 % / 4.4; 0.094 % / 34.3 (far) |
+| X-ray, wireframe (many see-through colours at one order: not merged) | 0/0 | 0.029 % / 4; 0.036 % / 14.9 (far) |
+| The five glass cases | 1/1 | 0 % / 0.2 |
+
+### The ground that takes the shadows
+
+In Diagram and Medium the ground where the model has no terrain is a 4 km plane with three's `ShadowMaterial`: blended, at
+render order 0, centred at the origin, writing depth. three sorted it among the panes by its centre, so it came before some
+and after others: where it came after a pane in front of it, the shadow darkened the glass; where a pane behind it came after
+it, its depth hid the pane. And as a blended thing at the glass's render order it kept the glass batch off in every frame
+(Medium on the tower: no gain at first). It is now drawn first of the blended things (render order −1) and writes no depth;
+the Realistic meadow (opaque) is unchanged. This is a change of the picture, deliberately, where a ground shadow lies behind
+or in front of glass: between the guard's base pictures before and after it, at most 0.13 % of pixels (block 11) in Diagram and
+Medium, the same order as the run-to-run noise of the base pictures where no ground is shown (Drawing: up to 0.04 %, block
+13.8).
+
+### Measured on the tower
+
+`node scripts/perf-3d-view.mjs --project tower.lapin --gpu` (the 28-storey tower, M1 Max, Chrome on Metal, engine Debug,
+canvas 998 × 811, fitted whole, Drawing, Edges; one run each on the same opened project):
+
+| | 1208 (one by one, `LAPIN_MERGE_TRANSPARENT=0`) | 1210 | per chunk (`=1`, for comparison) |
+|---|---|---|---|
+| Drawing, Edges: draw calls a frame | 2,643 | **516** | 556 |
+| main thread per frame (median) | 35.8 ms | **13.0 ms** | 11.1 ms |
+| frames per second while turning | 40 | **60** (the display's rate) | 60 |
+| triangles a frame | 922 k | 896 k (a pane's triangles drawn once, not in two passes) | 923 k |
+| Medium, shaded: draw calls a frame | 3,054 | **927** | – |
+| main thread per frame (median) | 65 ms | **38 ms** | – |
+| frames per second while turning | 25 | **40** | – |
+| the through batch: built / checked a frame | – | 23 ms once / 0.1–0.3 ms | – |
+
+The tower's 1,064 panes are one batch (one material, render order 0). The order is written again on each frame the camera
+moves (a sort of 1,064 centres and the panes' triangles copied), inside the main thread's 13 ms.
+
+### What stays one by one
+
+- A frame with another blended thing at the glass's render order: a selected or hovered window (lit, drawn as itself), the
+  section box's faces, a face lit up, reference planes, openings shown, underlays, point clouds' splats; while it lasts the
+  panes draw one by one (exact, as in 1208).
+- X-ray and faded phases (many colours at one render order: not merged), and glass next to a second see-through material at
+  the same render order (a tinted glass): one by one.
+- See-through lines, mirrored see-through meshes, see-through meshes in a group with a render order of its own.
+- `lapin.merge3dTransparent = '1'` merges all of these per chunk anyway; `'0'` draws every see-through part one by one.
 
