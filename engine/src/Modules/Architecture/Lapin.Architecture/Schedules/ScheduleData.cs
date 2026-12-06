@@ -52,8 +52,7 @@ public static class Schedules
 {
     public const string NoLevel = "—";
 
-    static int CompareMarks(string a, string b) => string.Compare(a, b, System.Globalization.CultureInfo.InvariantCulture,
-        System.Globalization.CompareOptions.NumericOrdering);
+    static int CompareMarks(string a, string b) => Lapin.Model.NaturalOrder.Ordinal.Compare(a, b);
 
     /// <summary>A placed one's own mark: W1.3, or Door-3 for a type without a mark.</summary>
     public static string OccurrenceMark(ScheduleEntry e, Occurrence o) => e.Mark is { Length: > 0 } and not NoLevel ? $"{e.Mark}.{o.Number}" : $"{e.Name}-{o.Number}";

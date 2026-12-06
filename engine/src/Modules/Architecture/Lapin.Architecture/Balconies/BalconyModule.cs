@@ -634,7 +634,7 @@ public sealed class BalconySchedule : IScheduleSource
         double area = 0, rail = 0;
         var count = 0;
         foreach (var b in m.OfClass(BalconyModule.Class).OrderBy(x => Spatial.Elevation(m, x))
-                     .ThenBy(x => x.Name, StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.NumericOrdering)))
+                     .ThenBy(x => x.Name, NaturalOrder.Ordinal))
         {
             if (BalconyBuilder.Build(m, b) is not { } l) continue;
             var type = m.RelatingOf(b.Id, IfcClass.RelDefinesByType)?.Name ?? "";

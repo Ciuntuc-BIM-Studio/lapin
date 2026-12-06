@@ -1086,7 +1086,7 @@ public sealed class RoomFinishSchedule : IScheduleSource
         var m = q.Model;
         var o = new List<Row>();
         foreach (var room in m.OfClass(Rooms.Class).Where(r => r.Str("finishType") != null)
-                     .OrderBy(r => Spatial.Elevation(m, r)).ThenBy(r => r.Str("number") ?? "", StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.NumericOrdering)))
+                     .OrderBy(r => Spatial.Elevation(m, r)).ThenBy(r => r.Str("number") ?? "", NaturalOrder.Ordinal))
         {
             var storey = Spatial.StoreyOf(m, room.Id)?.Name ?? "";
             var label = string.Join(" ", new[] { room.Str("number"), room.Name }.Where(x => !string.IsNullOrWhiteSpace(x)));

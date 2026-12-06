@@ -473,7 +473,7 @@ public static class Generator
             }
             if (groups.Count > TaskTiming.MaxSplits)
                 throw new CommandException($"„{step.Name}” would be {groups.Count} tasks split by {string.Join(", ", step.SplitBy)}: at most {TaskTiming.MaxSplits}.");
-            var natural = StringComparer.Create(System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
+            var natural = Lapin.Model.NaturalOrder.IgnoreCase;
             int Compare(FieldValue[] a, FieldValue[] b)
             {
                 for (var i = 0; i < a.Length; i++)

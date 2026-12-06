@@ -182,7 +182,7 @@ public sealed class FieldSchedule : IScheduleSource
     public ScheduleGrid Grid(IQueryContext q) => Table(q, null);
     public ScheduleGrid Grid(IQueryContext q, Entity schedule) => Table(q, schedule);
 
-    static readonly StringComparer Natural = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+    static readonly StringComparer Natural = NaturalOrder.IgnoreCase;
 
     /// <summary>A unit a column may show its numbers in, by its factor from SI; another unit is only written in its heading.</summary>
     static readonly Dictionary<string, double> Units = new(StringComparer.Ordinal)
@@ -331,7 +331,8 @@ public sealed class FieldSchedule : IScheduleSource
             if (total) return "";
             if (AggregateOf(i) == "first" || present.Count <= 1)
                 return present.FirstOrDefault() is { Exists: true } first ? first.Number is { } n && (first.Text == null || FieldValue.StrictNumber(first.Text) != null) ? Number(i, n) : first.Shown : "";
-            return string.Join(", ", present.Select(v => v.Number is { } n && (v.Text == null || FieldValue.StrictNumber(v.Text) != null) ? Number(i, n) : v.Shown).Distinct(StringComparer.OrdinalIgnoreCase).Order(Natural));
+            // In order as the rows are (numbers as numbers, text in natural order: 1, 2, 10, not 1, 10, 2), each once.
+            return string.Join(", ", present.Order(ValueOrder).Select(v => v.Number is { } n && (v.Text == null || FieldValue.StrictNumber(v.Text) != null) ? Number(i, n) : v.Shown).Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
         var shownGroups = o.GroupColumns ? o.GroupBy.Count : 0;

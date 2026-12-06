@@ -159,7 +159,7 @@ public static partial class TitleBlocks
                 case "discipline": return (true, sheet?.Str("discipline") ?? Views.Disciplines[0]);
                 case "index": case "count":
                 {
-                    order ??= [.. m.OfClass(Sheets.Class).OrderBy(s => s.Str("number") ?? "", NaturalOrder.Instance)];
+                    order ??= [.. m.OfClass(Sheets.Class).OrderBy(s => s.Str("number") ?? "", NaturalOrder.IgnoreCase)];
                     if (k == "count") return (true, Math.Max(order.Count, 1).ToString(CultureInfo.InvariantCulture));
                     var i = sheet == null ? 0 : order.FindIndex(s => s.Id == sheet.Id);
                     return (true, (Math.Max(i, 0) + 1).ToString(CultureInfo.InvariantCulture));
@@ -471,33 +471,5 @@ public static partial class TitleBlocks
         var resolve = Resolver(q, sheet);
         var revisions = sheet != null ? Sheets.RevisionRows(q.Model, sheet, null) : [("P01", DrawingDates.Format(DraftingResources.Book(q.Model), DateTime.Now), "S2", "For information")];
         return (t.W, t.H, DrawItems(q.Model, t, 0, t.H, resolve, revisions));
-    }
-}
-
-/// <summary>Text compared with its numbers as numbers (A-9 before A-10).</summary>
-sealed class NaturalOrder : IComparer<string>
-{
-    public static readonly NaturalOrder Instance = new();
-
-    public int Compare(string? a, string? b)
-    {
-        a ??= ""; b ??= "";
-        int i = 0, j = 0;
-        while (i < a.Length && j < b.Length)
-        {
-            if (char.IsDigit(a[i]) && char.IsDigit(b[j]))
-            {
-                var si = i; while (i < a.Length && char.IsDigit(a[i])) i++;
-                var sj = j; while (j < b.Length && char.IsDigit(b[j])) j++;
-                var (na, nb) = (a[si..i].TrimStart('0'), b[sj..j].TrimStart('0'));
-                var c = na.Length != nb.Length ? na.Length.CompareTo(nb.Length) : string.CompareOrdinal(na, nb);
-                if (c != 0) return c;
-                continue;
-            }
-            var d = char.ToUpperInvariant(a[i]).CompareTo(char.ToUpperInvariant(b[j]));
-            if (d != 0) return d;
-            i++; j++;
-        }
-        return (a.Length - i).CompareTo(b.Length - j);
     }
 }

@@ -87,7 +87,7 @@ public static class TaskFields
     /// <summary>Lapin's palette for the values no colour was chosen for, in the values' order.</summary>
     public static readonly string[] Palette = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#76b7b2", "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#86bc86", "#d4a6c8", "#5f9ed1"];
 
-    static readonly StringComparer Natural = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+    static readonly StringComparer Natural = NaturalOrder.IgnoreCase;
 
     /// <summary>A field of the task itself: its name, WBS, level, parent's name, kind, notes, or any attribute it holds (norm, crew, durationFrom…).</summary>
     static string? Own(Plan p, IModelView m, string taskId, string key)

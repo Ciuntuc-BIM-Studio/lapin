@@ -66,7 +66,7 @@ public static class ScheduleGrids
             {
                 var (a, c) = (x.Cells[ci], y.Cells[ci]);
                 var r = ScheduleCharts.Number(a) is { } na && ScheduleCharts.Number(c) is { } nc ? na.CompareTo(nc)
-                    : string.Compare(a, c, System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CompareOptions.NumericOrdering);
+                    : Lapin.Model.NaturalOrder.Ordinal.Compare(a, c);
                 return desc ? -r : r;
             }
             rows = [.. rows.Order(Comparer<GridRow>.Create(Compare))];

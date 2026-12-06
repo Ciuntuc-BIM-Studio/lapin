@@ -219,7 +219,7 @@ public sealed class QuantityTakeoff : IScheduleSource
             for (var i = 0; i < a.Length; i++)
             {
                 var c = a[i].Item1.CompareTo(b[i].Item1);
-                if (c == 0) c = string.Compare(a[i].Item2, b[i].Item2, CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+                if (c == 0) c = NaturalOrder.IgnoreCase.Compare(a[i].Item2, b[i].Item2);
                 if (c != 0) return c;
             }
             return 0;

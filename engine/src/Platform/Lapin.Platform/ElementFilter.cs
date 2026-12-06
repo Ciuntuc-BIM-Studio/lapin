@@ -92,7 +92,7 @@ public sealed record FieldCondition(string Field, string Op, string? Value, IRea
             c = Numbers.Near(n, w) ? 0 : n.CompareTo(w);
         else
             c = Op is "=" or "≠" ? (string.Equals(shown.Trim(), want.Trim(), StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-                : string.Compare(shown, want, CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+                : NaturalOrder.IgnoreCase.Compare(shown, want);
         return Op switch { "=" => c == 0, "≠" => c != 0, "<" => c < 0, "≤" => c <= 0, ">" => c > 0, "≥" => c >= 0, _ => false };
     }
 

@@ -23,7 +23,7 @@ public sealed class RoofTimberSchedule : IScheduleSource
             if (Roof.Resolve(roof, m) is not { Framed: true } r || Roof.Solve(r).Shape is not { } shape) continue;
             var members = RoofParts.Framing(r, shape, RoofOpenings.Place(roof, shape, m, []));
             o.AddRange(members.GroupBy(x => (x.Role, Section: Roof.TimberSection(x), Length: Math.Round(x.Length, 2)))
-                .OrderBy(g => Order(g.Key.Role)).ThenBy(g => g.Key.Section).ThenByDescending(g => g.Key.Length)
+                .OrderBy(g => Order(g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
                 .Select(g => new Row(roof.Name, RoofParts.RoleLabel(g.Key.Role), g.Key.Section, r.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume))));
         }
         return o;
@@ -101,7 +101,7 @@ public sealed class RoofTimberSchedule : IScheduleSource
         string N(double v, string f = "0.00") => v.ToString(f, CultureInfo.InvariantCulture);
         var rows = Rows(q.Model);
         var grid = rows.Select(x => (IReadOnlyList<string>)[x.Roof, x.Role, x.Section, x.Grade, N(x.Length), x.Count.ToString(CultureInfo.InvariantCulture), N(x.Length * x.Count), N(x.Volume, "0.000")]).ToList();
-        foreach (var t in rows.GroupBy(x => (x.Section, x.Grade)).OrderBy(g => g.Key.Section))
+        foreach (var t in rows.GroupBy(x => (x.Section, x.Grade)).OrderBy(g => g.Key.Section, NaturalOrder.IgnoreCase))
             grid.Add(["Total", "", t.Key.Section, t.Key.Grade, "", t.Sum(x => x.Count).ToString(CultureInfo.InvariantCulture), N(t.Sum(x => x.Length * x.Count)), N(t.Sum(x => x.Volume), "0.000")]);
         return new ScheduleGrid(Label, ["Roof", "Member", "Section", "Grade", "Length (m)", "Pieces", "Total length (m)", "Volume (m³)"], grid);
     }

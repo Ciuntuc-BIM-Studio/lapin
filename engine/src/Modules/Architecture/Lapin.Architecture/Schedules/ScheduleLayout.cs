@@ -222,7 +222,7 @@ public static class ScheduleLayout
     /// <summary>The cards' order: the data's (absent), by mark, name, width, height, or most first.</summary>
     public static List<ScheduleEntry> Sort(IEnumerable<ScheduleEntry> entries, string? sort) => sort switch
     {
-        "mark" => entries.OrderBy(e => e.Mark, Comparer<string>.Create((a, b) => string.Compare(a, b, CultureInfo.InvariantCulture, CompareOptions.NumericOrdering))).ToList(),
+        "mark" => entries.OrderBy(e => e.Mark, NaturalOrder.Ordinal).ToList(),
         "name" => entries.OrderBy(e => e.Name, StringComparer.CurrentCulture).ToList(),
         "width" => entries.OrderBy(e => e.Width).ToList(),
         "height" => entries.OrderBy(e => e.Height).ToList(),

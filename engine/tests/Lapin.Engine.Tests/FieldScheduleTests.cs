@@ -294,6 +294,48 @@ public class FieldScheduleTests : IDisposable
         Assert.Throws<CommandException>(() => f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["fields"] = new JsonObject { ["columns"] = A(new JsonObject { ["field"] = "Length", ["aggregate"] = "median" }) } }));
     }
 
+    /// <summary>
+    /// A list column reads its numbers as numbers, 1, 2, 10, 11, not as text (1, 10, 11, 2): the engine runs with invariant
+    /// globalization, where <c>CompareOptions.NumericOrdering</c> is not honoured, so the order is Lapin's own (<see cref="NaturalOrder"/>).
+    /// </summary>
+    [Fact]
+    public void A_list_column_and_a_sort_read_numbers_in_text_as_numbers()
+    {
+        var f = New();
+        var t = f.Type("Brick 30", ("Brick", 0.3, true));
+        foreach (var (n, i) in new[] { "W10", "W2", "W11", "W1" }.Select((n, i) => (n, i)))
+        {
+            var w = f.Wall(0, i * 2, 4, i * 2, t);
+            f.Run("element.rename", new JsonObject { ["id"] = w, ["name"] = n });
+            f.Run("element.setParam", new JsonObject { ["ids"] = A(w), ["name"] = "Step", ["value"] = n[1..], ["kind"] = "text" });
+        }
+        var id = Create(f, new JsonObject
+        {
+            ["filter"] = new JsonObject { ["classes"] = A("Wall") },
+            ["groupBy"] = A("class"),
+            ["columns"] = A(new JsonObject { ["field"] = "name", ["aggregate"] = "list" }, new JsonObject { ["field"] = "Step", ["aggregate"] = "list" },
+                new JsonObject { ["field"] = "name", ["aggregate"] = "max", ["heading"] = "Last" }),
+        });
+        var row = Grid(f, id).Rows[0];
+        Assert.Equal("W1, W2, W10, W11", row[2]);
+        Assert.Equal("1, 2, 10, 11", row[3]);
+        Assert.Equal("W11", row[4]);
+        // A row each, sorted by its name.
+        f.Run("architecture.updateSchedule", new JsonObject { ["id"] = id, ["fields"] = new JsonObject { ["filter"] = new JsonObject { ["classes"] = A("Wall") }, ["columns"] = A(new JsonObject { ["field"] = "name" }), ["sort"] = A("name") } });
+        Assert.Equal(["W1", "W2", "W10", "W11"], Grid(f, id).Rows.Take(4).Select(r => r[0]));
+    }
+
+    [Theory]
+    [InlineData("1|2|10|11", "11|2|1|10")]
+    [InlineData("A-9|A-10|a-11|B-1", "B-1|a-11|A-10|A-9")]
+    [InlineData("Room 2a|Room 2B|Room 10", "Room 10|Room 2B|Room 2a")]
+    [InlineData("", "")]
+    [InlineData("Brick 25|Brick 100|Concrete", "Concrete|Brick 100|Brick 25")]
+    [InlineData("W1.2|W1.9|W1.10|W2.1", "W2.1|W1.10|W1.2|W1.9")]
+    [InlineData("007|7|08|9", "9|08|7|007")]
+    public void Natural_order_reads_digit_runs_as_numbers(string sorted, string given) =>
+        Assert.Equal(sorted.Split('|'), given.Split('|').Order(NaturalOrder.IgnoreCase));
+
     [Fact]
     public void A_field_schedule_is_drawn_and_exported_under_its_own_name()
     {

@@ -261,7 +261,7 @@ public static partial class FieldCatalog
         {
             var (id, label, isSampled) = GroupOf(g.Key);
             var list = g.OrderBy(f => builtinOrder.IndexOf(f.Token) is var bi && bi >= 0 ? bi : int.MaxValue)
-                .ThenBy(f => f.Label, StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering)).ToList();
+                .ThenBy(f => f.Label, NaturalOrder.IgnoreCase).ToList();
             groups.Add((JsonNode)new JsonObject
             {
                 ["id"] = id, ["label"] = label, ["sampled"] = isSampled && sampled < elements.Count,
@@ -309,7 +309,7 @@ public static partial class FieldCatalog
             counts[key] = counts.TryGetValue(key, out var c) ? (c.Count + 1, c.Number) : (1, v.Number);
         }
         var numeric = counts.Count > 0 && counts.Values.All(c => c.Number != null);
-        var ordered = numeric ? counts.OrderBy(kv => kv.Value.Number) : counts.OrderBy(kv => kv.Key, StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering));
+        var ordered = numeric ? counts.OrderBy(kv => kv.Value.Number) : counts.OrderBy(kv => kv.Key, NaturalOrder.IgnoreCase);
         return new JsonObject
         {
             ["field"] = field, ["kind"] = numeric ? "number" : "text", ["elements"] = elements.Count, ["count"] = with, ["missing"] = missing,
