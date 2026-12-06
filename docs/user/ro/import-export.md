@@ -86,6 +86,24 @@ Pe desktop, **Stiluri de desen Bonsai** scrie lângă IFC o foaie de stil (`nume
 
 ![Exportă IFC, Fragments sau BOS](shots/export-exchange.webp)
 
+### Exportul obiectelor selectate (WBLOCK)
+
+Doar o parte din model, pentru un consultant sau pentru alt program: selectează obiectele, apoi scrie **WBLOCK** în linia de comandă sau alege **Fișier → Export → Exportă obiectele selectate…** (și în meniul de clic-dreapta al unei selecții). Amândouă întreabă același lucru și scriu același fișier.
+
+- **În linia de comandă**: *Formatul exportului [IFC/DXF] <IFC>*: Enter ia IFC, `DXF` (sau `D`) ia DXF. Apoi *Numele sau calea fișierului <…>* arată fișierul propus: Enter îl scrie, un nume scris merge în același folder, o cale întreagă merge acolo.
+- **În dialog**: formatul, numele fișierului și folderul lui (**Alege…**) și câte obiecte sunt selectate.
+
+![Exportă obiectele selectate](shots/export-selection.webp)
+
+Fișierul poartă numele proiectului, `Casa_Export_001.ifc`, numărul fiind cu unu peste exporturile deja aflate în folder (IFC și DXF numărate împreună), în folderul proiectului. Un proiect încă nesalvat cere întâi un folder (scrie-l, sau `B` pentru dialogul de foldere). În browser fișierul se descarcă sub numele dat de tine.
+
+Ce merge cu selecția: membrii unui grup; ușile și ferestrele unui perete (golurile lui îl taie mereu); piesele proprii ale unui perete cortină sau ale unei piese. O ușă sau fereastră selectată fără peretele ei merge singură, fără gol (golul este al peretelui), iar Lapin spune asta.
+
+- **IFC** păstrează ce scrie exportul întregului proiect, doar pentru acele elemente: clasele și GlobalId-urile lor, tipurile, seturile de proprietăți, cantitățile, materialele și seturile de straturi, clasificările, sub proiect, sit și clădire, pe etajele pe care stau (celelalte etaje sunt lăsate deoparte). Axele (dacă nu sunt selectate), graficul de lucrări și devizul rămân în proiect. Deschise în Lapin sau în alt program, elementele își păstrează GlobalId-urile.
+- **DXF** păstrează geometria: fiecare corp ca fețe 3D, în milimetri de la originea internă, cu z în sus, pe câte un strat pentru fiecare clasă IFC (`IfcWall`, `IfcDoor`…), în culorile părților lui. Liniile desenate nu intră: butonul **DXF** al unui plan exportă desenul.
+
+Proiectul nu se schimbă: nu e nimic de anulat.
+
 ### BIM Open Schema
 
 [BIM Open Schema](https://github.com/ara3d/bim-open-schema) (`.bos`) e un format deschis al Ara 3D: o arhivă zip cu tabele Apache Parquet (entitățile, parametrii și relațiile lor, plus triunghiurile așezate prin instanțe), ușor de interogat cu instrumente de date precum DuckDB, pandas sau Power BI și citit de vizualizatoarele web ale Ara 3D.

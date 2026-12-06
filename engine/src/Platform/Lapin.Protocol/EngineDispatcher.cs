@@ -841,9 +841,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         switch (method)
         {
             // mesh.formats: which 3D formats this engine writes (docs/plan-render-bridge.md R4), a list of names and options, nothing of the host's.
+            // project.exportSelection (WBLOCK, decision 1212): as the IFC export, its bytes only (a `path` is refused above); its suggested name is the host's (it names a folder).
             case "session.info" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
                 or "project.versions" or "project.compareVersions"
-                or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
+                or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportSelection" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
                 return null;
             case "doc.execute":
                 // A project's scripts are the host's (docs/plan-python-scripting.md §7): a guest never puts one in, alone or in a batch.
@@ -1386,6 +1387,40 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);
                 return (Deliver(ifc, "project.ifc"), null);
+            }
+            case "project.exportSelection":
+            {
+                // WBLOCK (in-app report #238, decision 1212): the objects `ids` as a file of their own, IFC (the default) or DXF, with what
+                // they need (SelectionExport); `schema` and `detail` as the IFC export's. Written to `path` on the desktop (never over an
+                // IFC the project read), else delivered as bytes under `name` (the suggested one when none is given). The model is not changed.
+                var ids = (p["ids"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
+                var selPath = (string?)p["path"] is { Length: > 0 } sp0 ? sp0 : null;
+                var format = ((string?)p["format"] ?? (selPath != null && Path.GetExtension(selPath) is { Length: > 1 } ext ? ext[1..] : "ifc")).ToLowerInvariant();
+                var fileName = selPath != null ? Path.GetFileName(selPath) : (string?)p["name"] is { Length: > 0 } given ? given : SelectionExport.SuggestName(SelectionExport.ProjectStem(session), null, format);
+                var (selBytes, selResult) = SelectionExport.Bytes(session, ids, format, fileName, new IfcExportOptions((string?)p["schema"] ?? "IFC4", (string?)p["detail"] ?? "group"));
+                if (selPath != null)
+                {
+                    Lapin.Platform.AtomicFile.Write(RefuseOverRead(HostFiles.Check(selPath)), selBytes);
+                    var written = selResult.ToJson();
+                    written["path"] = selPath;
+                    return (written, null);
+                }
+                var delivered = Deliver(selBytes, fileName);
+                foreach (var (k, v) in selResult.ToJson()) delivered[k] = v?.DeepClone();
+                return (delivered, null);
+            }
+            case "project.exportSelectionName":
+            {
+                // The name a selection's export suggests (decision 1213): <project>_Export_001, numbered past those in the folder
+                // (`folder`, else the project's own; none while it is not saved, and the interface asks for one).
+                var format = ((string?)p["format"] ?? "ifc").ToLowerInvariant();
+                if (!SelectionExport.Formats.Contains(format)) throw new CommandException($"A selection is exported as IFC or DXF, not {format}.");
+                var folder = (string?)p["folder"] is { Length: > 0 } fo ? HostFiles.Check(fo) : session.Path is { Length: > 0 } own ? Path.GetDirectoryName(Path.GetFullPath(own)) : null;
+                var suggested = SelectionExport.SuggestName(SelectionExport.ProjectStem(session), folder, format);
+                return (new JsonObject
+                {
+                    ["name"] = suggested, ["folder"] = folder, ["path"] = folder != null ? Path.Combine(folder, suggested) : null, ["saved"] = session.Path != null,
+                }, null);
             }
             case "project.exportStep":
             {

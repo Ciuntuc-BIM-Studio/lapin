@@ -441,6 +441,14 @@ public sealed class DxfWriter(double patternScale)
             "12", Fmt(c.X), "22", Fmt(c.Y), "32", "0", "13", Fmt(c.X), "23", Fmt(c.Y), "33", "0"]);
     }
 
+    /// <summary>A triangle in space (a body's face, decision 1212): a 3DFACE, its fourth corner its third again.</summary>
+    public void Face3d(Vec3 a, Vec3 b, Vec3 c, string layer, string? color = null)
+    {
+        Head("3DFACE", layer, color);
+        Target.AddRange(["100", "AcDbFace", "10", Fmt(a.X), "20", Fmt(a.Y), "30", Fmt(a.Z), "11", Fmt(b.X), "21", Fmt(b.Y), "31", Fmt(b.Z),
+            "12", Fmt(c.X), "22", Fmt(c.Y), "32", Fmt(c.Z), "13", Fmt(c.X), "23", Fmt(c.Y), "33", Fmt(c.Z)]);
+    }
+
     /// <summary>A text: its height in drawing units, its rotation (°), aligned left, centre or right; slanted (°, italic) when asked.</summary>
     public void Text(Vec2 at, string value, double height, string layer, double rotation = 0, string align = "left", string? color = null, double oblique = 0)
     {

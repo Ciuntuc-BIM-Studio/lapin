@@ -88,6 +88,24 @@ On the desktop, **Bonsai drawing styles** (in **Export IFC, Fragments or BOS…*
 
 ![Export IFC, Fragments or BOS](shots/export-exchange.webp)
 
+### Export selected objects (WBLOCK)
+
+Only part of the model, for a consultant or another program: select the objects, then type **WBLOCK** on the command line, or choose **File → Export → Export selected objects…** (also in the right-click menu of a selection). Both ask the same and write the same file.
+
+- **On the command line**: *Export format [IFC/DXF] <IFC>*: Enter takes IFC, `DXF` (or `D`) takes DXF. Then *File name or path <…>* shows the file suggested: Enter writes it, a name typed goes in the same folder, a whole path goes there.
+- **In the dialog**: the format, the file's name and its folder (**Browse…**), and how many objects are selected.
+
+![Export selected objects](shots/export-selection.webp)
+
+The file is named after the project, `House_Export_001.ifc`, the number one past the exports already in the folder (IFC and DXF counted together), in the project's own folder. A project not saved yet asks for a folder first (type one, or `B` for the folder dialog). In the browser the file is downloaded under the name you give.
+
+What goes with the selection: a group's members; a wall's doors and windows (its openings always cut it); a curtain wall's or a part's own pieces. A door or window selected without its wall goes alone, without the opening (the opening is the wall's), and Lapin says so.
+
+- **IFC** keeps what the whole project's export writes, for those elements only: their classes and GlobalIds, their types, property sets, quantities, materials and layer sets, their classifications, under the project, site and building, on the storeys they stand on (the other storeys are left out). Grids (unless selected), the work schedule and the estimate stay in the project. Opened in Lapin or another program, the elements keep their GlobalIds.
+- **DXF** keeps the geometry: each body as 3D faces, in millimetres from the internal origin, z up, on a layer per IFC class (`IfcWall`, `IfcDoor`…), in its parts' colours. Drafted lines are not part of it: a plan's **DXF** button exports the drawing.
+
+The project does not change: there is nothing to undo.
+
 ### BIM Open Schema
 
 [BIM Open Schema](https://github.com/ara3d/bim-open-schema) (`.bos`) is an open format by Ara 3D: a zip of Apache Parquet tables (entities, their parameters and relations, and the triangles placed by instances), easy to query with data tools such as DuckDB, pandas or Power BI, and read by Ara 3D's web viewers.

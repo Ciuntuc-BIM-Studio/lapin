@@ -227,7 +227,18 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+}
+
+/**
+ * Export selected objects… (WBLOCK's dialog, in-app report #238, decision 1212): when the selection holds something of the
+ * model (not only drafted shapes, which a plan's DXF takes).
+ */
+export function exportSelectionItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  if (!selected.some((id) => { const n = nodes.get(id); return !!n && n.type !== 'IfcAnnotation'; })) return [];
+  return [{ label: 'Export selected objects…', onSelect: () => useUi.setState({ dialog: 'exportSelection' }) }];
 }
 
 /** The 3D view's temporary Hide and Isolate (HH, HI) for the selection, and Show all (HR) while something is hidden. */

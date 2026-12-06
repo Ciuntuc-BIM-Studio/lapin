@@ -25,8 +25,12 @@ namespace Lapin.Ifc;
 public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "group", string? Phase = null, string Geometry = "brep", double Tolerance = 0, IReadOnlySet<string>? Exclude = null,
     bool Voids = false, IReadOnlySet<string>? VoidKinds = null, double VoidOffset = 0, bool BonsaiStyles = false, bool Structural = false, bool TypePropertiesOnOccurrences = false, bool SpaceBrep = false,
     bool AdvancedBrep = false, bool DerivedLoadBearing = false, bool RoofSlopes = false, bool FloorBody = false, bool MirroredSameType = false, bool LintelBeams = false,
-    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null)
+    bool FloorBodyEdgeBeams = false, bool? OwnerHistory = null, IReadOnlySet<string>? Selection = null)
 {
+    // Selection (in-app report #238, WBLOCK, decision 1212): only these elements (<see cref="SelectionExport.Closure"/>: the selection
+    // with its doors and windows, its parts and its groups' members) and what they need: their storeys (the others left out), the
+    // project, site and building, their types, materials, property sets, classifications and the relationships among them. The
+    // project's grids (unless selected), work schedules, estimates and the structural view stay out. Null: the whole project, as before.
     // OwnerHistory (forum topic 387, issue 138, decision 1198): one IfcOwnerHistory (the project information's author and designer
     // as the owning user, Lapin and its version as the application, NOCHANGE, the export's time) that every rooted entity refers to,
     // for readers that stop without it (CYPECAD MEP 2027.a, a file with spaces). Null: the project's setting (IfcOwnerHistorySetting,
@@ -288,7 +292,8 @@ public static partial class IfcExport
             project = Spatial.Project(m) ?? throw new CommandException("The model has no project.");
             if (o.OwnerHistory ?? IfcOwnerHistorySetting.Of(m)) f.OwnerHistory = WriteOwnerHistory();
             WriteSpatial();
-            foreach (var mat in m.OfClass(IfcClass.Material)) Material(mat.Id);
+            // A selection's file (decision 1212) holds the materials its elements use only, written as they are used.
+            if (o.Selection == null) foreach (var mat in m.OfClass(IfcClass.Material)) Material(mat.Id);
             Grids();
             Railway();
             // The alignments before the elements: an element of the railway is placed along its alignment's curve (IfcLinearPlacement).
@@ -304,10 +309,15 @@ public static partial class IfcExport
             Network();
             carry?.Finish(buildingRef);
             Finish();
+            // The project's schedules and estimates are the project's, not a selection's (decision 1212).
+            if (o.Selection != null) return;
             Processes();
             Controls();
             if (o.Structural) Structural();
         }
+
+        /// <summary>Whether the element is left out: by the kinds, storeys and hidden given, or outside the selection exported (decision 1212).</summary>
+        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false;
 
         /// <summary>
         /// The file's IfcOwnerHistory (IFC4 ADD2 TC1 §8.1.3.3; IFC 4.3 the same): the owning user an IfcPersonAndOrganization of the
@@ -678,6 +688,12 @@ public static partial class IfcExport
             f.Add("IFCRELAGGREGATES", SpatialGid(siteId, IfcClass.RelAggregates, building?.Id ?? "", siteId, "aggregates/building"), Null, Null, Null, siteRef, L(new[] { buildingRef }));
 
             var storeys = Spatial.Storeys(m).ToList();
+            // A selection's file (decision 1212): only the storeys its elements stand on (a door's by its wall's).
+            if (o.Selection != null)
+            {
+                var used = o.Selection.Select(m.Get).OfType<Entity>().Select(e => (Spatial.StoreyOf(m, e.Id) ?? HostStorey(e))?.Id).OfType<string>().ToHashSet();
+                storeys = storeys.Where(st => used.Contains(st.Id)).ToList();
+            }
             foreach (var st in storeys)
             {
                 var z = st.Num("elevation");
@@ -730,10 +746,13 @@ public static partial class IfcExport
         /// <summary>The project's grid on the lowest storey: the axes that run up the plan as U, the others as V.</summary>
         void Grids()
         {
-            var storey = Spatial.Storeys(m).FirstOrDefault();
+            // The lowest storey written (every one, unless a selection's file left some out).
+            var storey = Spatial.Storeys(m).FirstOrDefault(st => storeyRef.ContainsKey(st.Id));
             if (storey == null) return;
             foreach (var g in m.OfClass(IfcClass.Grid))
             {
+                // A selection's file: a grid only when it is selected (decision 1212).
+                if (o.Selection?.Contains(g.Id) == false) continue;
                 var axes = (g.Attrs["axes"] as JsonArray)?.OfType<JsonObject>()
                     .Select(o => (Tag: (string?)o["tag"] ?? "?", A: Pt(o["a"]), B: Pt(o["b"])))
                     .Where(x => x.A != null && x.B != null && (x.B!.Value - x.A!.Value).Length > 1e-9)
@@ -805,7 +824,7 @@ public static partial class IfcExport
             var voids = s.Catalog.Get<IVoidShapes>();
             // Solids kept hidden behind the layered wall made of them (forum topic 101) are not written: the wall is.
             // A classed group's members are its body (decision 1203): written with it, not on their own.
-            var elements = m.Entities.Where(e => IsElement(e) && InPhase(e) && o.Exclude?.Contains(e.Id) != true && !Superseded.Hidden(m, e) && ClassedGroups.Owning(m, e.Id) == null).ToList();
+            var elements = m.Entities.Where(e => IsElement(e) && InPhase(e) && !LeftOut(e.Id) && !Superseded.Hidden(m, e) && ClassedGroups.Owning(m, e.Id) == null).ToList();
             // Bodies to merge or simplify are prepared a batch at a time on every core, then written in order.
             var prepare = o.Tolerance > 0 || o.FaceSet;
             const int batch = 1000;
@@ -845,7 +864,7 @@ public static partial class IfcExport
         {
             foreach (var g in Groups.All(m).Where(g => ClassedGroups.Is(m, g) && !written.ContainsKey(g.Id)).ToList())
             {
-                var members = Groups.MembersOf(m, g.Id).Select(m.Get).OfType<Entity>().Where(e => IsElement(e) && InPhase(e) && o.Exclude?.Contains(e.Id) != true).ToList();
+                var members = Groups.MembersOf(m, g.Id).Select(m.Get).OfType<Entity>().Where(e => IsElement(e) && InPhase(e) && !LeftOut(e.Id)).ToList();
                 var parts = new List<GeometryPart>();
                 foreach (var x in members)
                 {
@@ -1569,7 +1588,7 @@ public static partial class IfcExport
             foreach (var a in s.Catalog.All<IIfcAreas>().SelectMany(x => x.Areas(m, s.Catalog)))
             {
                 var e = a.Element;
-                if (a.Outline.Count < 3 || !InPhase(e) || o.Exclude?.Contains(e.Id) == true) continue;
+                if (a.Outline.Count < 3 || !InPhase(e) || LeftOut(e.Id)) continue;
                 var (spatial, relTo) = a.StoreyId != null && storeyRef.TryGetValue(a.StoreyId, out var sr) ? (sr, storeyPlace[a.StoreyId]) : (buildingRef, sitePlace);
                 var curve = f.Add("IFCPOLYLINE", L(Polygon2.EnsureCcw(a.Outline).Append(Polygon2.EnsureCcw(a.Outline)[0]).Select(P2)));
                 var profile = f.Add("IFCARBITRARYCLOSEDPROFILEDEF", E("AREA"), Null, curve);
@@ -3117,6 +3136,8 @@ public static partial class IfcExport
                 foreach (var sys in net.Systems(m))
                 {
                     var members = sys.Members.Where(written.ContainsKey).Select(x => written[x]).ToList();
+                    // A selection's file: only the systems its elements are in (decision 1212).
+                    if (o.Selection != null && members.Count == 0) continue;
                     var system = f.Add("IFCDISTRIBUTIONSYSTEM", Gid(sys.Id), Null, S(sys.Name), Null, Null, Null, E(sys.Predefined.Length > 0 ? sys.Predefined : "NOTDEFINED"));
                     if (members.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(sys.Id, "members"), Null, Null, Null, L(members), Null, system);
                     f.Add("IFCRELSERVICESBUILDINGS", Gid(sys.Id, "serves"), Null, Null, Null, system, L(new[] { buildingRef }));

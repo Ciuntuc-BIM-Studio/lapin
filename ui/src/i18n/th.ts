@@ -15706,6 +15706,8 @@ export const TH: Record<string, string> = {
   "Roller shutter schedule made: it is in the project browser, under Schedules.": "สร้างตารางม่านม้วนบังตาแล้ว: อยู่ในตัวสำรวจโครงการ ใต้ตารางรายการ.",
   // Finish edges (forum topic 390, decision 1204).
   "Finish edges…": "ทำผิวขอบพื้น…", "Finish edges": "ทำผิวขอบพื้น", "Select a floor first: its edges are finished from it.": "เลือกพื้นก่อน: ขอบของพื้นจะทำผิวจากตัวพื้นเอง.", "Faces east": "หันไปทางทิศตะวันออก", "Faces north-east": "หันไปทางทิศตะวันออกเฉียงเหนือ", "Faces north": "หันไปทางทิศเหนือ", "Faces north-west": "หันไปทางทิศตะวันตกเฉียงเหนือ", "Faces west": "หันไปทางทิศตะวันตก", "Faces south-west": "หันไปทางทิศตะวันตกเฉียงใต้", "Faces south": "หันไปทางทิศใต้", "Faces south-east": "หันไปทางทิศตะวันออกเฉียงใต้", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "ขอบที่ติ๊กแต่ละขอบจะทำผิวทั้งหมด จากด้านล่างของพื้นถึงด้านบน แทนที่สิ่งที่มีอยู่เดิม ขอบจะลงมาคลุมผิวของท้องพื้น และขอบที่ทำผิวสองขอบจะชนกันแบบตัดมุม.", "Reading the floor's edges…": "กำลังอ่านขอบของพื้น…", "All edges": "ทุกขอบ", "Edge finish": "ผิวขอบ", "The underside (soffit) too": "ท้องพื้นด้วย", "Soffit finish": "ผิวท้องพื้น", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "หากต้องการทำผิวเพียงบางส่วนของขอบ (เช่น แถบคอนกรีต) ให้แบ่งขอบในตัวทาผิว.", "Tick an edge or the soffit first.": "ติ๊กขอบหรือท้องพื้นก่อน.", "The finishes are taken off.": "นำผิวออกแล้ว.", "The edges are finished.": "ทำผิวขอบแล้ว.", "Edges finished": "ขอบที่ทำผิวแล้ว",
+  // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
+  "Export selected objects…": "ส่งออกวัตถุที่เลือก…", "Export selected objects": "ส่งออกวัตถุที่เลือก", "Export selected objects (WBLOCK)": "ส่งออกวัตถุที่เลือก (WBLOCK)", "Objects selected": "วัตถุที่เลือก", "IFC: classes, GlobalIds, types, properties and materials": "IFC: คลาส, GlobalId, ประเภท, คุณสมบัติ และวัสดุ", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF: ตัวทรงเป็นหน้า 3 มิติ หนึ่งเลเยอร์ต่อหนึ่งคลาส IFC", "Browse…": "เรียกดู…", "The project is not saved yet: choose a folder.": "โครงการยังไม่ได้บันทึก: เลือกโฟลเดอร์.", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "ผนังส่งออกพร้อมประตูและหน้าต่างของมัน ประตูหรือหน้าต่างที่เลือกโดยไม่มีผนังจะส่งออกโดยไม่มีช่องเปิด.", "Nothing is selected: select the objects to export first.": "ไม่ได้เลือกสิ่งใด: เลือกวัตถุที่จะส่งออกก่อน.", "Export format [IFC/DXF] <IFC>": "รูปแบบการส่งออก [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "โครงการยังไม่ได้บันทึก: พิมพ์โฟลเดอร์สำหรับไฟล์ [Browse] <Browse>", "No folder chosen: nothing was exported.": "ไม่ได้เลือกโฟลเดอร์: ไม่มีสิ่งใดถูกส่งออก.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -15741,6 +15743,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // WBLOCK's file prompt (decision 1213).
+  [/^File name or path <(.+)>$/, (m) => `ชื่อหรือพาธของไฟล์ <${m[1]}>`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `รายการ ${m[1]} ต่างจากอาร์เรย์แล้ว`],
   [/^item (\d+)$/, (m) => `รายการ ${m[1]}`],

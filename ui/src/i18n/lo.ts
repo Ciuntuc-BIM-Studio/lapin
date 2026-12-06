@@ -9629,6 +9629,8 @@ export const LO: Record<string, string> = {
   "Roller shutter schedule made: it is in the project browser, under Schedules.": "ສ້າງຕາຕະລາງມ່ານມ້ວນແລ້ວ: ມັນຢູ່ໃນຕົວທ່ອງໂຄງການ, ໃນ ຕາຕະລາງລາຍການ.",
   // Finish edges (forum topic 390, decision 1204).
   "Finish edges…": "ຕົກແຕ່ງຂອບພື້ນ…", "Finish edges": "ຕົກແຕ່ງຂອບພື້ນ", "Select a floor first: its edges are finished from it.": "ເລືອກພື້ນກ່ອນ: ຂອບຂອງມັນຖືກຕົກແຕ່ງຈາກພື້ນເອງ.", "Faces east": "ຫັນໄປທິດຕາເວັນອອກ", "Faces north-east": "ຫັນໄປທິດຕາເວັນອອກສຽງເໜືອ", "Faces north": "ຫັນໄປທິດເໜືອ", "Faces north-west": "ຫັນໄປທິດຕາເວັນຕົກສຽງເໜືອ", "Faces west": "ຫັນໄປທິດຕາເວັນຕົກ", "Faces south-west": "ຫັນໄປທິດຕາເວັນຕົກສຽງໃຕ້", "Faces south": "ຫັນໄປທິດໃຕ້", "Faces south-east": "ຫັນໄປທິດຕາເວັນອອກສຽງໃຕ້", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "ແຕ່ລະຂອບທີ່ໝາຍໄວ້ຖືກຕົກແຕ່ງທັງໝົດ, ຈາກລຸ່ມພື້ນຮອດເທິງພື້ນ, ແທນສິ່ງທີ່ມີຢູ່. ຂອບລົງມາປົກງານຕົກແຕ່ງຂອງທ້ອງພື້ນ, ແລະ ສອງຂອບທີ່ຕົກແຕ່ງແລ້ວພົບກັນແບບຕັດມຸມ.", "Reading the floor's edges…": "ກຳລັງອ່ານຂອບຂອງພື້ນ…", "All edges": "ທຸກຂອບ", "Edge finish": "ງານຕົກແຕ່ງຂອບ", "The underside (soffit) too": "ທ້ອງພື້ນນຳ", "Soffit finish": "ງານຕົກແຕ່ງທ້ອງພື້ນ", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "ເພື່ອຕົກແຕ່ງພຽງບາງສ່ວນຂອງຂອບ (ເຊັ່ນ ແຖບຄອນກຣີດ), ໃຫ້ແບ່ງມັນໃນເຄື່ອງທາສີງານຕົກແຕ່ງ.", "Tick an edge or the soffit first.": "ໝາຍຂອບ ຫຼື ທ້ອງພື້ນກ່ອນ.", "The finishes are taken off.": "ເອົາງານຕົກແຕ່ງອອກແລ້ວ.", "The edges are finished.": "ຂອບຖືກຕົກແຕ່ງແລ້ວ.", "Edges finished": "ຂອບທີ່ຕົກແຕ່ງແລ້ວ",
+  // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
+  "Export selected objects…": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ…", "Export selected objects": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ", "Export selected objects (WBLOCK)": "ສົ່ງອອກວັດຖຸທີ່ເລືອກ (WBLOCK)", "Objects selected": "ວັດຖຸທີ່ເລືອກ", "IFC: classes, GlobalIds, types, properties and materials": "IFC: ຄລາສ, GlobalId, ປະເພດ, ຄຸນສົມບັດ ແລະ ວັດສະດຸ", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF: ຕົວຮູບເປັນໜ້າ 3D, ໜຶ່ງເລເຢີຕໍ່ໜຶ່ງຄລາສ IFC", "Browse…": "ຊອກຫາ…", "The project is not saved yet: choose a folder.": "ໂຄງການຍັງບໍ່ໄດ້ບັນທຶກ: ເລືອກໂຟນເດີ.", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "ຝາສົ່ງອອກພ້ອມປະຕູ ແລະ ປ່ອງຢ້ຽມຂອງມັນ; ປະຕູ ຫຼື ປ່ອງຢ້ຽມທີ່ເລືອກໂດຍບໍ່ມີຝາຈະສົ່ງອອກໂດຍບໍ່ມີຊ່ອງເປີດ.", "Nothing is selected: select the objects to export first.": "ບໍ່ໄດ້ເລືອກຫຍັງ: ເລືອກວັດຖຸທີ່ຈະສົ່ງອອກກ່ອນ.", "Export format [IFC/DXF] <IFC>": "ຮູບແບບການສົ່ງອອກ [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "ໂຄງການຍັງບໍ່ໄດ້ບັນທຶກ: ພິມໂຟນເດີສຳລັບໄຟລ໌ [Browse] <Browse>", "No folder chosen: nothing was exported.": "ບໍ່ໄດ້ເລືອກໂຟນເດີ: ບໍ່ມີຫຍັງຖືກສົ່ງອອກ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -9664,6 +9666,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // WBLOCK's file prompt (decision 1213).
+  [/^File name or path <(.+)>$/, (m) => `ຊື່ ຫຼື ເສັ້ນທາງໄຟລ໌ <${m[1]}>`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `ລາຍການ ${m[1]} ດຽວນີ້ແຕກຕ່າງຈາກແຖວ`],
   [/^item (\d+)$/, (m) => `ລາຍການ ${m[1]}`],

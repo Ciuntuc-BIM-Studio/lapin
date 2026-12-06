@@ -9568,6 +9568,8 @@ export const ZH: Record<string, string> = {
   "Roller shutter schedule made: it is in the project browser, under Schedules.": "已生成卷帘明细表:位于项目浏览器的明细表下。",
   // Finish edges (forum topic 390, decision 1204).
   "Finish edges…": "饰面板边…", "Finish edges": "饰面板边", "Select a floor first: its edges are finished from it.": "请先选择一块楼板：其板边从楼板本身进行饰面。", "Faces east": "朝东", "Faces north-east": "朝东北", "Faces north": "朝北", "Faces north-west": "朝西北", "Faces west": "朝西", "Faces south-west": "朝西南", "Faces south": "朝南", "Faces south-east": "朝东南", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "每条勾选的板边整体饰面，从楼板底面到顶面，替换原有饰面。板边向下包住底面饰面的端部，两条已饰面的板边以斜接相交。", "Reading the floor's edges…": "正在读取楼板的板边…", "All edges": "全部板边", "Edge finish": "板边饰面", "The underside (soffit) too": "底面（板底）也一起", "Soffit finish": "底面饰面", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "若只为板边的一部分饰面（例如混凝土带），请在饰面绘制器中将其分割。", "Tick an edge or the soffit first.": "请先勾选一条板边或底面。", "The finishes are taken off.": "饰面已移除。", "The edges are finished.": "板边已饰面。", "Edges finished": "已饰面的板边",
+  // WBLOCK, the selection as its own IFC or DXF file (in-app report #238, decision 1212).
+  "Export selected objects…": "导出所选对象…", "Export selected objects": "导出所选对象", "Export selected objects (WBLOCK)": "导出所选对象 (WBLOCK)", "Objects selected": "已选对象", "IFC: classes, GlobalIds, types, properties and materials": "IFC：类、GlobalId、类型、属性和材料", "DXF: the bodies as 3D faces, a layer per IFC class": "DXF：实体为三维面，每个 IFC 类一个图层", "Browse…": "浏览…", "The project is not saved yet: choose a folder.": "项目尚未保存：请选择文件夹。", "A wall goes with its doors and windows; a door or window selected without its wall goes without the opening.": "墙体连同其门窗一起导出；未选墙体而单独选择的门窗导出时不带洞口。", "Nothing is selected: select the objects to export first.": "未选择任何对象：请先选择要导出的对象。", "Export format [IFC/DXF] <IFC>": "导出格式 [IFC/DXF] <IFC>", "The project is not saved: type a folder for the file [Browse] <Browse>": "项目未保存：输入文件所在的文件夹 [Browse] <Browse>", "No folder chosen: nothing was exported.": "未选择文件夹：未导出任何内容。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -9602,6 +9604,8 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // WBLOCK's file prompt (decision 1213).
+  [/^File name or path <(.+)>$/, (m) => `文件名或路径 <${m[1]}>`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `第 ${m[1]} 项现在与阵列不同`],
   [/^item (\d+)$/, (m) => `第 ${m[1]} 项`],

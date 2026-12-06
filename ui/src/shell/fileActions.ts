@@ -46,6 +46,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.linkIfc', label: 'Link IFC…', run: () => importIfc('link') },
     { id: 'file.linkLapin', label: 'Link Lapin project…', run: () => linkLapin() },
     { id: 'file.exportExchange', label: 'Export IFC, Fragments or BOS…', run: dialog('exportExchange') },
+    // WBLOCK's dialog (in-app report #238, decision 1212): only the objects selected, as IFC or DXF; WBLOCK on the command line asks the same.
+    { id: 'file.exportSelection', label: 'Export selected objects…', run: dialog('exportSelection') },
     // The analytical model for JG Structures' structural analysis (docs/jg-structures.md).
     { id: 'file.exportJg', label: 'Export JG Structures (JSON)…', run: dialog('exportJg') },
     // A file cleaned and lightened into a copy, no project needed (docs/ifc-optimize.md).
@@ -101,7 +103,7 @@ export const HOST_SECTIONS: FileSection[] = [
   {
     ids: [
       { sub: 'Import', ids: ['file.importProjectTypes', 'file.importIfc', 'file.importFragments', 'file.importBos', 'file.importSdnf', 'file.linkIfc', 'file.linkLapin', 'file.linkPointCloud', 'file.importDxf', 'file.importTrace', 'file.importMesh', 'file.archicadLibraryParts'] },
-      { sub: 'Export', ids: ['file.exportExchange', 'file.exportJg', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
+      { sub: 'Export', ids: ['file.exportExchange', 'file.exportSelection', 'file.exportJg', 'file.exportMesh', 'file.sendToRenderer', 'file.exportHtml', 'file.publish'] },
       { sub: 'Collaborate', ids: ['file.speckleSend', 'file.speckleReceive', 'file.archicadReceive', 'file.archicadUpdate', 'file.archicadSend', 'file.cdeProjects', 'file.collaborate', 'file.saveServer', 'file.getLatest', 'file.openServer', 'file.share', 'file.join'] },
     ],
   },

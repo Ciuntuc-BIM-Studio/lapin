@@ -14594,7 +14594,7 @@ export const scenes = [
     id: 'export',
     async run(t) {
       await t.fresh();
-      await house(t);
+      const built = await house(t);
       // The 3D view in front shows the ground floor alone, cut at 1.20 m: the export takes it as the view shows it.
       const ground = await t.storey('Ground floor');
       await t.cmd('view.setStoreys', { id: '3d', mode: 'some', ids: [ground], cut: 1.2 });
@@ -14639,6 +14639,19 @@ export const scenes = [
       const written = await t.call('project.exportIfc', { geometry: 'faceset', tolerance: 0.002 });
       t.expect(typeof written?.data === 'string' && atob(written.data).includes('IFCPOLYGONALFACESET'), 'the IFC export writes face sets when asked');
       await ifc.getByRole('button', { name: 'Cancel' }).click();
+      // WBLOCK's dialog (in-app report #238, decision 1212): the front wall alone, with its door and window, as its own IFC.
+      await t.ui({ selection: built.walls[0], selected: [built.walls[0]] });
+      await t.button('File', { exact: true });
+      await t.sub('Export');
+      await t.page.getByRole('menuitem', { name: 'Export selected objects…' }).click();
+      const wblock = t.page.locator('[data-testid="export-selection-dialog"]');
+      await wblock.waitFor({ timeout: 10_000 });
+      await t.page.waitForFunction(() => /_Export_\d{3}\.ifc$/.test(document.querySelector('[data-testid="export-selection-name"]')?.value ?? ''), null, { timeout: 10_000 });
+      await t.shot('export-selection', { of: '[data-testid="export-selection-dialog"]', pad: 0 });
+      const part = await t.call('project.exportSelection', { ids: [built.walls[0]], format: 'ifc' });
+      t.expect(typeof part?.data === 'string' && atob(part.data).includes('IFCDOOR') && part.elements === 3, 'the selection export takes the wall with its door and window');
+      await wblock.getByRole('button', { name: 'Cancel' }).click();
+      await t.ui({ selection: null, selected: [] });
     },
   },
   {
