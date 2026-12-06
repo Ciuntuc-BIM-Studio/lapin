@@ -29,6 +29,13 @@ import { pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 
 export type SizeClass = 0 | 1 | 2;
 
+let wanted: boolean | null = null;
+/** On, unless turned off for this browser (localStorage `lapin.lod3d` = '0': every merged batch drawn whatever its size). */
+export function lodWanted(): boolean {
+  if (wanted === null) { try { wanted = globalThis.localStorage?.getItem('lapin.lod3d') !== '0'; } catch { wanted = true; } }
+  return wanted;
+}
+
 /** The largest dimension (m) under which an element is small, and medium. */
 export const SIZE_LIMITS: readonly [number, number] = [2.5, 10];
 

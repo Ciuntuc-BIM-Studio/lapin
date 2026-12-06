@@ -112,6 +112,7 @@ export function DisplayQualityDialog() {
               <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
             </label>
           ))}
+          <p className="muted small" data-testid="merged-lod-note">Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.</p>
         </div>
         <footer className="dialog-foot">
           <span className="grow" />

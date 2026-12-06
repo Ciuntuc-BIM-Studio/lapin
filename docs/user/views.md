@@ -243,6 +243,8 @@ View → **Display quality** sets how the 3D view renders, on this computer:
 
 In **Drawing** and **Diagram**, the 3D view draws the elements that look alike together: the faces of one material and the edges of a few storeys are sent to the graphics card at once, not element by element. A tower of thirty storeys shown whole turns as smoothly as a house. Nothing changes in what you see or select: an element you select, hover, hide or move is drawn on its own while you work on it, and joins the others again a moment later. **Medium** and **Realistic** still draw each element on its own, so on a very large model they turn more slowly.
 
+Seen from far away, the same displays also leave out what you could not make out anyway: the edges of small elements (windows, doors, furniture) once they are a few millimetres on screen, and elements only a few pixels big. Walls, floors and facades keep their edges, so the building keeps its outline and its storeys. Come closer and everything is drawn again; what you select or hover always keeps all its edges, and while elements are isolated or the view is cut by a section box nothing is left out. View → **Display quality** → *Precision* decides how much: **Fast** leaves out a little more, **Balanced** (the default) as described, **Precise** draws everything at any distance.
+
 ![A house in the realistic view](shots/view-realistic.webp)
 
 #### Diagram display

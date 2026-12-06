@@ -33,6 +33,9 @@ const style = arg('--style', 'edges');
 const gpu = args.includes('--gpu');
 const profileFrames = args.includes('--profile');
 const merge = process.env.LAPIN_MERGE !== '0';
+// LAPIN_LOD=0: no distance levels for the merged drawing; LAPIN_MERGE_WORKER=1: merged in a worker, not on the page (decision 1207).
+const lod = process.env.LAPIN_LOD !== '0';
+const mergeWorker = process.env.LAPIN_MERGE_WORKER === '1';
 const outFile = arg('--out', null);
 
 const free = () => new Promise((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
@@ -75,17 +78,17 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); });
-await page.addInitScript((merge) => {
-  try { localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); } catch { /* kept */ }
+await page.addInitScript(([merge, lod, mergeWorker]) => {
+  try { localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
-  const stats = { draws: 0, instanced: 0, triangles: 0, frameMs: 0 };
+  const stats = { draws: 0, instanced: 0, triangles: 0, lines: 0, frameMs: 0 };
   window.__draw = stats;
   window.__debugMerge = true;
   const wrap = (proto) => {
     if (!proto) return;
     for (const name of ['drawElements', 'drawArrays']) {
       const f = proto[name];
-      proto[name] = function (mode, a, b, c) { stats.draws++; if (mode === 4) stats.triangles += (name === 'drawArrays' ? b : a) / 3; return f.call(this, mode, a, b, c); };
+      proto[name] = function (mode, a, b, c) { stats.draws++; if (mode === 4) stats.triangles += (name === 'drawArrays' ? b : a) / 3; else if (mode === 1) stats.lines += (name === 'drawArrays' ? b : a) / 2; return f.call(this, mode, a, b, c); };
     }
     for (const name of ['drawElementsInstanced', 'drawArraysInstanced']) {
       const f = proto[name];
@@ -96,7 +99,7 @@ await page.addInitScript((merge) => {
   wrap(window.WebGLRenderingContext?.prototype);
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, merge);
+}, [merge, lod, mergeWorker]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -218,7 +221,10 @@ const alone = await ev(async () => {
   return out;
 });
 if (alone) console.log(`▸ alone: ${JSON.stringify(alone)}`);
-console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, style ${style}, merged/alone/draws ${gl.merged}`);
+console.log(`▸ ${gl.renderer}, canvas ${gl.size?.join(' × ')}, merge ${merge ? 'on' : 'off'}, lod ${lod ? 'on' : 'off'}, style ${style}, merged/alone/draws/linesHidden/facesHidden/worker ${gl.merged}`);
+// The merge's time on the page's thread (gathering, sending, making the batches) and in the worker, since the view opened.
+const mergeTime = await ev(() => { const s = window.__lapinScene?.userData?.merged?.stats; return s ? { mainMs: Math.round(s.mainMs), workerMs: Math.round(s.workerMs), sends: s.sends, applied: s.applied, sendMs: Math.round(s.sendMs) } : null; });
+if (mergeTime) console.log(`▸ merge time: ${JSON.stringify(mergeTime)}`);
 
 /** One frame turned (the camera moved, the view drawn): its draw calls and the main thread's time in the frame's callbacks. */
 const turn = (n) => ev(async (n) => {
@@ -229,25 +235,25 @@ const turn = (n) => ev(async (n) => {
   await next();
   for (let i = 0; i < n; i++) {
     const s = window.__draw;
-    s.draws = 0; s.instanced = 0; s.triangles = 0; s.frameMs = 0;
+    s.draws = 0; s.instanced = 0; s.triangles = 0; s.lines = 0; s.frameMs = 0;
     const c = useCamera.getState();
     api?.orbitTo({ azimuth: c.azimuth + 0.03 }, false);
     const t0 = performance.now();
     await next();
     await next();
-    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), frameMs: s.frameMs, wallMs: performance.now() - t0 });
+    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0 });
   }
   return out;
 }, n);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summary = (rows) => ({
-  draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)),
+  draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
   frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / 2))).toFixed(1),
 });
 const cdp = await page.context().newCDPSession(page);
 if (profileFrames) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
 const first = await turn(frames);
-const result = { gpu: gl.renderer, merge, style, turning: summary(first), memory: [] };
+const result = { gpu: gl.renderer, merge, lod, mergeWorker, style, mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
 if (profileFrames) {
   const { profile } = await cdp.send('Profiler.stop');

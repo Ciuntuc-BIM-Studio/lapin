@@ -241,6 +241,8 @@ Vedere → **Calitate afișare** stabilește cum se desenează vederea 3D, pe ac
 
 În **Desen** și **Diagramă**, vederea 3D desenează împreună elementele care arată la fel: fețele unui material și muchiile câtorva etaje pleacă spre placa grafică dintr-odată, nu element cu element. Un turn de treizeci de etaje văzut întreg se rotește la fel de lin ca o casă. Nu se schimbă nimic din ce vezi sau selectezi: un element pe care îl selectezi, peste care treci cu mouse-ul, pe care îl ascunzi sau îl muți se desenează singur cât lucrezi cu el și se alătură celorlalte puțin după aceea. **Mediu** și **Realist** desenează încă fiecare element separat, deci pe un model foarte mare se rotesc mai încet.
 
+Privite de departe, aceleași afișări lasă deoparte și ce oricum nu s-ar distinge: muchiile elementelor mici (ferestre, uși, mobilier) când au pe ecran doar câțiva milimetri și elementele de doar câțiva pixeli. Pereții, planșeele și fațadele își păstrează muchiile, așa că clădirea își păstrează conturul și etajele. Când te apropii, totul se desenează din nou; ce selectezi sau ce ai sub mouse își păstrează mereu toate muchiile, iar cât timp elementele sunt izolate sau vederea e tăiată de o cutie de secțiune nu se lasă nimic deoparte. Vedere → **Calitate afișare** → *Precizie* hotărăște cât: **Rapid** lasă deoparte puțin mai mult, **Echilibrat** (implicit) cum e descris, **Precis** desenează tot, la orice distanță.
+
 ![O casă în vederea realistă](shots/view-realistic.webp)
 
 #### Afișarea ca diagramă

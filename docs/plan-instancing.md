@@ -271,3 +271,54 @@ the script) draws as before.
   before, garbage included); freeing the merged positions after their upload would save more, at the cost of a context loss.
 - Frustum culling is per chunk (three's, by each merged mesh's sphere); occlusion culling and distance levels for far storeys
   were not needed at this size.
+
+## Distance levels and the merge's cost (forum topic 391, decision 1207, 06.12.2026)
+
+After decision 1206 the tower turned at 60 fps, but each frame still sent 755 k line segments: the frames, sashes and leaves
+of 1,064 windows and 672 doors, which seen whole are a grey blur. Three things were looked at, in the order a research note
+ranked them (That Open Fragments' virtual tiles and the BubbleBIM Standalone tile pipeline were read for the rules; nothing
+copied).
+
+1. **Size classes** (`mergedLod.ts`, `merged3d.ts`). A batch's key now also holds its elements' size class, by each
+   element's largest dimension: small under 2.5 m (windows, doors, furniture), medium under 10 m (a flat's walls, stairs),
+   large (facades, slabs). Each batch knows its biggest element and its sphere, so the pixels that element covers at the
+   batch's nearest point are one multiplication (`pixelsPerMetre`, lod.ts). The tower goes from ~460 to 545 batches.
+2. **Edges at a distance, tiny faces.** A batch's lines are left out under 24 px (small), 12 px (medium) or 2 px (large); its
+   faces under 4 px (small) or 2 px, That Open's rule for specks. Back only above the limit × 1.25 (no flicker). Looked at again
+   only when the camera moved 16 m or a tenth of its distance to the target, turned 8°, zoomed 5 % or the view changed size,
+   or when the batches or the options changed; a pass is ~550 spheres, well under a millisecond, so it is not sliced over
+   frames. Never left out: a selected or hovered element (lit, so drawn as itself, every edge); faces while elements are
+   isolated or the renderer has clipping planes (section box, cut). The project's display quality scales the limits (Fast
+   × 1.5, Balanced × 1, Precise: nothing left out); `localStorage lapin.lod3d = '0'` turns it off on one computer.
+   **Picking is unchanged**: it goes to the elements themselves, never to the merged meshes, so an element left out because
+   it is a few pixels can still be clicked where it is (harmless: it is that small). Drawings, sheets and exports never see it.
+3. **The merge off the page's thread.** `mergeArrays.ts` merges a batch's parts with plain typed arrays (positions moved,
+   normals turned by the inverse transpose, indices offset, box and sphere computed, **16-bit indices** when a batch has at most
+   65,536 corners), the same code for the page and for `merged3d.worker.ts`; `MergeRunner` sends a chunk's parts and gets the
+   arrays back transferred, falling back to the page when a worker cannot be made or fails; an answer for a chunk changed
+   while it was away is let go. Measured, the worker does not pay: the merge's arithmetic is 45–95 ms of the tower's load,
+   while gathering each element's state and drawn objects and making three's batches (which only the page can do) is the
+   rest, and copying the parts out of the engine's shared buffers and cloning them to the worker cost more than the
+   arithmetic saved. So the page merges by default (with the typed-array code, 2.8 × faster than before), in 24 ms slices
+   between frames; `localStorage lapin.merge3dWorker = '1'` (`LAPIN_MERGE_WORKER=1` for the script) uses the worker.
+
+### Measured (the same tower and machine as above: M1 Max, Chrome on Metal, canvas 998 × 811, fitted whole, Edges)
+
+`node scripts/perf-3d-view.mjs --project tower.lapin --gpu` now also counts the line segments drawn and prints the merge's
+time on the page's thread and in the worker since the view opened; `LAPIN_LOD=0` turns the distance levels off.
+
+| | 1206 (main) | 1207 |
+|---|---|---|
+| line segments drawn a frame | 755 k | **223 k** (−70 %; 16 small and medium line batches left out) |
+| triangles drawn | 922 k | 922 k (no face is a speck at this distance) |
+| draw calls | 457 | 545 (size classes), 561 with the levels off |
+| main thread per frame (median) | 12.4 ms | 12.0 ms (the levels' pass included) |
+| the merge on the page's thread, whole tower | 937 ms | **331–341 ms** on the page; 451–1,007 ms with the worker (its own part 43–98 ms) |
+
+### Left
+
+- On a weaker graphics card (Alex's RTX 4060 laptop, at 2.5 fps before 1206) the line segments matter more than on the M1:
+  his numbers after both decisions are the check.
+- Thinning edges inside a batch (keeping a window's outline, dropping its sash) would need the engine to mark which edges
+  are an element's outline; the size classes were enough here.
+- Freeing the merged arrays after their upload, and occlusion culling, are still not needed at this size.

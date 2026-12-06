@@ -94,6 +94,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
+import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
@@ -1178,7 +1179,13 @@ export function Viewport3D() {
     s.add(layer.group);
     instances.current = layer;
     // The elements drawn merged (forum topic 391, decision 1206): a tower's tens of thousands of draws become a few hundred.
-    const mergedLayer = new MergedLayer(() => invalidate.current());
+    // Merged on the page by default: measured on the tower, the merge's arithmetic is a tenth of its cost (the rest, gathering the
+    // elements' state and making the batches, stays on the page), and sending the parts to a worker costs more than it saves.
+    // localStorage lapin.merge3dWorker = '1' merges in a worker (decision 1207, docs/plan-instancing.md).
+    const mergedLayer = new MergedLayer(() => invalidate.current(), undefined, () => {
+      try { if (localStorage.getItem('lapin.merge3dWorker') !== '1') return null; } catch { return null; }
+      return typeof Worker === 'undefined' ? null : new Worker(new URL('./merged3d.worker.ts', import.meta.url), { type: 'module' });
+    });
     mergedLayer.attach(s);
     s.userData.merged = mergedLayer;
     // The measuring scripts read the scene in development (scripts/perf-3d-view.mjs).
@@ -1611,6 +1618,14 @@ export function Viewport3D() {
       // Merged in the drawing and diagram displays, not while the path tracer draws (its scene is built from the elements).
       const prof = useRenderProfile.getState().profile;
       mergedLayer.enabled = mergeWanted() && (prof === 'drawing' || prof === 'diagram') && !useRenderMode.getState().on;
+      // Far away, the small elements' edges and the specks left out (mergedLod.ts, decision 1207); never while isolating or cut.
+      if (mergedLayer.enabled) {
+        const dir = new THREE.Vector3();
+        cam.getWorldDirection(dir);
+        const lp: LodPose = { eye: [cam.position.x, cam.position.y, cam.position.z], dir: [dir.x, dir.y, dir.z], reach: controls.target.distanceTo(cam.position), scale: cam === orthoCam ? (orthoCam.top - orthoCam.bottom) / orthoCam.zoom : persp.fov, heightPx: renderer.domElement.clientHeight };
+        const on = lodWanted();
+        if (mergedLayer.relevel(lodCamera(), lp, { quality: qualityRef.current, edges: on, faces: on, protectFaces: useTemporary.getState().isolated !== null || (renderer.clippingPlanes?.length ?? 0) > 0 })) shadowsStale = true;
+      }
       if (veg.group.visible) {
         if (veg.relevel(lodCamera())) shadowsStale = true;
         if (host.current) host.current.dataset.vegetation = `${veg.last.plants}/${veg.last.triangles}/${veg.last.batches}/${veg.last.levels.join(',')}`;
@@ -1630,7 +1645,7 @@ export function Viewport3D() {
         host.current.dataset.splatSh = String(splats.shDrawn());
         // The merged drawing (decision 1206): elements merged / drawn alone / merged draws (scripts/perf-3d-view.mjs reads it).
         const ms = mergedLayer.stats;
-        host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}`;
+        host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}/${ms.linesHidden}/${ms.facesHidden}/${mergedLayer.threaded ? 'w' : 'p'}`;
         const p = probes.stats();
         host.current.dataset.probes = `${p.baked}/${p.slots}/${p.probes}/${p.waiting}`;
         const g = roomLight.stats();

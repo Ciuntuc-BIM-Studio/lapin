@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
+  'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast och Balanced utelämnar också på avstånd kanterna på små element (fönster, dörrar, möbler) och det som bara är några få pixlar stort; Precise ritar allt.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Materialetikett",
   "Material colours": "Materialfärger",

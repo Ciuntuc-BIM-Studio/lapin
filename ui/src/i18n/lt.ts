@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
+  'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast ir Balanced iš toli taip pat nepiešia mažų elementų (langų, durų, baldų) briaunų ir to, kas užima tik kelis pikselius; Precise piešia viską.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Medžiagos žyma",
   "Material colours": "Medžiagų spalvos",

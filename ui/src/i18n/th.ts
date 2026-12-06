@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
+  'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast และ Balanced จะละเส้นขอบของชิ้นส่วนขนาดเล็ก (หน้าต่าง ประตู เฟอร์นิเจอร์) และสิ่งที่มีขนาดเพียงไม่กี่พิกเซลเมื่ออยู่ไกล; Precise วาดทุกอย่าง.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "ป้ายวัสดุ",
   "Material colours": "สีของวัสดุ",

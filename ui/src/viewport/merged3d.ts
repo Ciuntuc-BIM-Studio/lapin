@@ -18,6 +18,9 @@
  */
 
 import * as THREE from 'three';
+import { MergeRunner, mergeParts, type MergeBatchRequest, type MergedArrays, type PartArrays } from './mergeArrays';
+import { MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions, type SizeClass } from './mergedLod';
+import type { LodCamera } from './lod';
 
 /** A chunk's size: a band of height and a cell in plan (m). */
 export const CHUNK_Z = 6;
@@ -38,6 +41,14 @@ export function mergeWanted(): boolean {
 /** An element's object as the view keeps it. */
 export interface MergeEntry { object: THREE.Object3D }
 
+/** A chunk's elements as gathered for a merge: each with its state and drawn objects, and the objects by batch key. */
+interface Gathered {
+  members: { rec: Rec; state: number[]; leaves: THREE.Mesh[] | THREE.LineSegments[] | (THREE.Mesh | THREE.LineSegments)[] | null }[];
+  byKey: Map<string, { leaf: THREE.Mesh | THREE.LineSegments; rec: Rec }[]>;
+  /** Per batch key, its biggest element's largest dimension (m). */
+  size: Map<string, number>;
+}
+
 type Leaf = THREE.Mesh | THREE.LineSegments;
 interface Placed { leaf: Leaf; batch: Batch; start: number; count: number }
 
@@ -45,6 +56,8 @@ interface Rec {
   id: string;
   object: THREE.Object3D;
   chunk: string;
+  /** Its largest dimension (m), for its size class (mergedLod.ts, decision 1207). */
+  size: number;
   /** Where its objects lie in the merged meshes while it is merged. */
   placed: Placed[];
   /** Its state when merged (null: not merged), and when last looked at. */
@@ -56,12 +69,12 @@ interface Rec {
   since: number | null;
 }
 
-export interface Batch {
+export interface Batch extends LodBatch {
   key: string;
   chunk: string;
   object: THREE.Mesh | THREE.LineSegments;
-  /** The merged index as built, to give a returning element its triangles or segments back. */
-  pristine: Uint32Array;
+  /** The merged index as built, to give a returning element its triangles or segments back (16-bit when it fits). */
+  pristine: Uint16Array | Uint32Array;
   /** Whether the material is the batch's own (a copy) or a shared one (the edges'). */
   ownMaterial: boolean;
 }
@@ -187,71 +200,62 @@ const same = (a: number[] | null, b: number[]): boolean => {
   return true;
 };
 
-/** The chunk an element falls in, by the middle of its box. */
-export function chunkOf(object: THREE.Object3D): string {
+/** The chunk an element falls in, by the middle of its box, and its largest dimension (m). */
+export function placeOf(object: THREE.Object3D): { chunk: string; size: number } {
   const box = new THREE.Box3().setFromObject(object);
-  if (box.isEmpty()) return 'none';
+  if (box.isEmpty()) return { chunk: 'none', size: 0 };
   const c = box.getCenter(new THREE.Vector3());
-  return `${Math.floor(c.z / CHUNK_Z)}:${Math.floor(c.x / CHUNK_XY)}:${Math.floor(c.y / CHUNK_XY)}`;
+  const d = box.getSize(new THREE.Vector3());
+  return { chunk: `${Math.floor(c.z / CHUNK_Z)}:${Math.floor(c.x / CHUNK_XY)}:${Math.floor(c.y / CHUNK_XY)}`, size: Math.max(d.x, d.y, d.z) };
 }
 
-/** One batch built from its leaves: positions (and normals, coordinates) in world space, the index offset per leaf. */
-export function buildBatch(key: string, chunk: string, leaves: Leaf[]): { batch: Batch; ranges: { start: number; count: number }[] } {
+/** The chunk an element falls in, by the middle of its box. */
+export function chunkOf(object: THREE.Object3D): string { return placeOf(object).chunk; }
+
+/** An attribute's values as a plain float array (the attribute's own when it is one, else a copy). */
+function floats(a: THREE.BufferAttribute): Float32Array {
+  const arr = a.array;
+  if (arr instanceof Float32Array && !a.normalized && arr.length === a.count * a.itemSize) return arr;
+  const out = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+  return out;
+}
+
+/** A view into a bigger buffer copied, so the structured clone sends only its own bytes to the worker. */
+const own = <T extends Float32Array | Uint16Array | Uint32Array>(a: T): T => (a.byteOffset !== 0 || a.byteLength !== a.buffer.byteLength ? a.slice() as T : a);
+
+/** A leaf's arrays and its world matrix, for mergeParts (`send`: copied out of shared buffers, for the worker). */
+function partOf(l: Leaf, lines: boolean, uv: boolean, send = false): PartArrays {
+  l.updateWorldMatrix(true, false);
+  const g = l.geometry;
+  const pick = <T extends Float32Array | Uint16Array | Uint32Array>(a: T): T => (send ? own(a) : a);
+  const position = pick(floats(g.getAttribute('position') as THREE.BufferAttribute));
+  const normal = lines ? null : pick(floats(g.getAttribute('normal') as THREE.BufferAttribute));
+  const tex = uv ? pick(floats(g.getAttribute('uv') as THREE.BufferAttribute)) : null;
+  let index: Uint16Array | Uint32Array | null = null;
+  if (g.index) {
+    const a = g.index.array;
+    index = pick(a instanceof Uint16Array || a instanceof Uint32Array ? a : Uint32Array.from(a as ArrayLike<number>));
+  }
+  return { position, normal, uv: tex, index, matrix: l.matrixWorld.equals(IDENTITY) ? null : l.matrixWorld.elements.slice() };
+}
+
+/** Whether a batch of these leaves is lines, and whether it keeps texture coordinates. */
+function kindOf(leaves: readonly Leaf[]): { lines: boolean; uv: boolean } {
   const lines = !(leaves[0] as THREE.Mesh).isMesh || (leaves[0] as THREE.LineSegments).isLineSegments === true;
-  let verts = 0, idx = 0;
-  const uvs = !lines && leaves.every((l) => !!l.geometry.getAttribute('uv'));
-  for (const l of leaves) {
-    const g = l.geometry;
-    const n = g.getAttribute('position').count;
-    verts += n;
-    idx += g.index ? g.index.count : n;
-  }
-  const pos = new Float32Array(verts * 3);
-  const nor = lines ? null : new Float32Array(verts * 3);
-  const uv = uvs ? new Float32Array(verts * 2) : null;
-  const index = new Uint32Array(idx);
-  const ranges: { start: number; count: number }[] = [];
-  const v = new THREE.Vector3();
-  const nm = new THREE.Matrix3();
-  let vo = 0, io = 0;
-  for (const l of leaves) {
-    l.updateWorldMatrix(true, false);
-    const g = l.geometry;
-    const p = g.getAttribute('position') as THREE.BufferAttribute;
-    const n = p.count;
-    const m = l.matrixWorld;
-    const identity = m.equals(IDENTITY);
-    for (let i = 0; i < n; i++) {
-      v.fromBufferAttribute(p, i);
-      if (!identity) v.applyMatrix4(m);
-      pos[(vo + i) * 3] = v.x; pos[(vo + i) * 3 + 1] = v.y; pos[(vo + i) * 3 + 2] = v.z;
-    }
-    if (nor) {
-      const na = g.getAttribute('normal') as THREE.BufferAttribute;
-      if (!identity) nm.getNormalMatrix(m);
-      for (let i = 0; i < n; i++) {
-        v.fromBufferAttribute(na, i);
-        if (!identity) v.applyMatrix3(nm).normalize();
-        nor[(vo + i) * 3] = v.x; nor[(vo + i) * 3 + 1] = v.y; nor[(vo + i) * 3 + 2] = v.z;
-      }
-    }
-    if (uv) {
-      const ua = g.getAttribute('uv') as THREE.BufferAttribute;
-      for (let i = 0; i < n; i++) { uv[(vo + i) * 2] = ua.getX(i); uv[(vo + i) * 2 + 1] = ua.getY(i); }
-    }
-    const start = io;
-    if (g.index) { const a = g.index; for (let i = 0; i < a.count; i++) index[io++] = a.getX(i) + vo; }
-    else for (let i = 0; i < n; i++) index[io++] = vo + i;
-    ranges.push({ start, count: io - start });
-    vo += n;
-  }
+  return { lines, uv: !lines && leaves.every((l) => !!l.geometry.getAttribute('uv')) };
+}
+
+/** One batch made from its leaves' merged arrays (mergeArrays.ts, here or in the worker). */
+export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a: MergedArrays, size = Infinity): { batch: Batch; ranges: { start: number; count: number }[] } {
+  const { lines } = kindOf(leaves);
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  if (nor) geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setIndex(new THREE.BufferAttribute(index, 1));
-  geo.computeBoundingBox();
-  geo.computeBoundingSphere();
+  geo.setAttribute('position', new THREE.BufferAttribute(a.position, 3));
+  if (a.normal) geo.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+  if (a.uv) geo.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(a.index, 1));
+  geo.boundingBox = new THREE.Box3(new THREE.Vector3(a.box[0], a.box[1], a.box[2]), new THREE.Vector3(a.box[3], a.box[4], a.box[5]));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(a.sphere[0], a.sphere[1], a.sphere[2]), a.sphere[3]);
   const first = leaves[0];
   const shared = !!first.material && !Array.isArray(first.material) && !!(first.material as THREE.Material).userData.shared;
   const material = shared ? first.material as THREE.Material : copyMaterial(first.material as THREE.Material);
@@ -262,15 +266,27 @@ export function buildBatch(key: string, chunk: string, leaves: Leaf[]): { batch:
   object.raycast = NO_RAYCAST;
   object.matrixAutoUpdate = false;
   object.userData.merged = key;
-  return { batch: { key, chunk, object, pristine: index.slice(), ownMaterial: !shared }, ranges };
+  const ranges: { start: number; count: number }[] = [];
+  for (let i = 0; i < a.ranges.length; i += 2) ranges.push({ start: a.ranges[i], count: a.ranges[i + 1] });
+  const sizeClass = Number(/#z(\d)#/.exec(key)?.[1] ?? 2) as SizeClass;
+  return {
+    batch: { key, chunk, object, pristine: a.index.slice(), ownMaterial: !shared, lines, sizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] },
+    ranges,
+  };
+}
+
+/** One batch built from its leaves, here: positions (and normals, coordinates) in world space, the index offset per leaf. */
+export function buildBatch(key: string, chunk: string, leaves: Leaf[], size = Infinity): { batch: Batch; ranges: { start: number; count: number }[] } {
+  const { lines, uv } = kindOf(leaves);
+  return batchFrom(key, chunk, leaves, mergeParts(leaves.map((l) => partOf(l, lines, uv)), lines, uv), size);
 }
 const IDENTITY = new THREE.Matrix4();
 
-/** A leaf's key: its chunk, kind, material and how it casts and takes shadows. */
-function leafKey(chunk: string, l: Leaf): string {
+/** A leaf's key: its chunk, its element's size class (mergedLod.ts), kind, material and how it casts and takes shadows. */
+function leafKey(chunk: string, size: number, l: Leaf): string {
   const lines = (l as THREE.LineSegments).isLineSegments === true;
   const uv = !lines && !!l.geometry.getAttribute('uv');
-  return `${chunk}#${lines ? 'L' : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+  return `${chunk}#z${sizeClassOf(size)}#${lines ? 'L' : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
 }
 
 /** The merged drawing of the view's elements. */
@@ -286,14 +302,42 @@ export class MergedLayer {
   private enabled_ = true;
   private scratch: number[] = [];
   private lastFull = 0;
+  /** The merge's worker (decision 1207), or the page itself where there is none. */
+  private readonly runner: MergeRunner;
+  /** Each chunk's latest merge sent to the worker: an answer to an older one is let go. */
+  private readonly sent = new Map<string, number>();
+  private sends = 0;
+  private disposed = false;
+  /** What is left out when small on screen (mergedLod.ts, decision 1207). */
+  readonly lod = new MergedLod();
   /** What the last rebuild and the last frame did, for the run's measures and the tests. */
-  readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0 };
+  readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0 };
 
-  /** `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own). */
-  constructor(private readonly changed: () => void, private readonly now: () => number = () => performance.now()) {
+  /**
+   * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
+   * (none: merged on the page, in slices between frames, as the tests do).
+   */
+  constructor(private readonly changed: () => void, private readonly now: () => number = () => performance.now(), worker: (() => Worker | null) | null = null) {
     this.group.name = 'merged-elements';
     this.group.visible = false;
     this.group.matrixAutoUpdate = false;
+    this.runner = new MergeRunner(worker);
+  }
+
+  /** Whether chunks are merged in a worker. */
+  get threaded(): boolean { return this.runner.threaded; }
+
+  /**
+   * The batches left out or drawn again by their size on screen (mergedLod.ts); looked at only when the camera moved enough or
+   * the batches changed. True when something changed (the view's shadows drawn again).
+   */
+  relevel(cam: LodCamera, pose: CameraPose, o: LodOptions): boolean {
+    if (!this.batches.size) return false;
+    if (!this.lod.update(cam, pose, this.batches.values(), o)) return false;
+    for (const b of this.batches.values()) b.object.visible = this.lod.isShown(b.key);
+    this.stats.linesHidden = this.lod.stats.lines;
+    this.stats.facesHidden = this.lod.stats.faces;
+    return true;
   }
 
   get enabled(): boolean { return this.enabled_; }
@@ -317,8 +361,8 @@ export class MergedLayer {
     }
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
-      const chunk = chunkOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, placed: [], baked: null, seen: null, in: false, since: null };
+      const { chunk, size } = placeOf(e.object);
+      const r: Rec = { id, object: e.object, chunk, size, placed: [], baked: null, seen: null, in: false, since: null };
       this.records.set(id, r);
       let set = this.chunks.get(chunk);
       if (!set) this.chunks.set(chunk, (set = new Set()));
@@ -393,55 +437,117 @@ export class MergedLayer {
     this.timer = setTimeout(() => { this.timer = null; this.tick(); }, ms);
   }
 
-  /** Dirty chunks merged again, a slice of time at a time; the view drawn after each slice. */
+  /**
+   * Dirty chunks merged again, a slice of time at a time; the view drawn after each slice. With a worker, the page only
+   * gathers each chunk's arrays and sends them (the merge's copying and transforming is the worker's), and makes the
+   * batches from what comes back.
+   */
   tick(budget = SLICE_MS): void {
-    if (!this.enabled_) return;
+    if (!this.enabled_ || this.disposed) return;
     // A state that waited may have settled: looked at again first.
     if (!this.dirty.size) { this.check(); if (!this.dirty.size) return; }
     const t0 = this.now();
+    const threaded = this.runner.threaded;
     for (const chunk of [...this.dirty]) {
       this.dirty.delete(chunk);
-      this.rebuild(chunk);
+      if (threaded) this.send(chunk); else this.rebuild(chunk);
       if (this.now() - t0 > budget) break;
     }
     this.stats.rebuildMs = this.now() - t0;
+    this.stats.mainMs += this.stats.rebuildMs;
     this.count();
     if (this.dirty.size) this.schedule(0);
-    this.changed();
+    if (!threaded) this.changed();
   }
 
-  /** A chunk's batches made again from its mergeable elements as they are now. */
-  rebuild(chunk: string): void {
-    for (const [k, b] of this.batches) if (b.chunk === chunk) { this.disposeBatch(b); this.batches.delete(k); }
-    const members = this.chunks.get(chunk);
+  /** A chunk's mergeable elements as they are now, by batch key (nothing in the records changed yet). */
+  private gather(chunk: string): Gathered {
+    const members: { rec: Rec; state: number[]; leaves: Leaf[] | null }[] = [];
     const byKey = new Map<string, { leaf: Leaf; rec: Rec }[]>();
-    for (const id of members ?? []) {
+    const size = new Map<string, number>();
+    for (const id of this.chunks.get(chunk) ?? []) {
       const r = this.records.get(id)!;
-      r.placed = []; r.in = false; r.baked = null; r.since = null;
       r.object.updateWorldMatrix(true, true);
       const leaves = mergeable(r.object);
-      r.seen = stateOf(r.object);
+      members.push({ rec: r, state: stateOf(r.object), leaves: leaves?.length ? leaves : null });
       if (!leaves?.length) continue;
       for (const l of leaves) {
-        const k = leafKey(chunk, l);
+        const k = leafKey(chunk, r.size, l);
         const list = byKey.get(k);
         if (list) list.push({ leaf: l, rec: r }); else byKey.set(k, [{ leaf: l, rec: r }]);
+        size.set(k, Math.max(size.get(k) ?? 0, r.size));
       }
-      r.baked = r.seen;
-      r.in = true;
     }
-    for (const [k, list] of byKey) {
-      const { batch, ranges } = buildBatch(k, chunk, list.map((x) => x.leaf));
+    return { members, byKey, size };
+  }
+
+  /** A chunk's batches made again from what was gathered and merged: the old ones let go, the members placed. */
+  private apply(chunk: string, g: Gathered, merged: ReadonlyMap<string, MergedArrays>): void {
+    for (const [k, b] of this.batches) if (b.chunk === chunk) { this.disposeBatch(b); this.batches.delete(k); }
+    for (const m of g.members) {
+      const r = m.rec;
+      r.placed = []; r.in = false; r.baked = null; r.since = null;
+      r.seen = m.state;
+      if (m.leaves) { r.baked = m.state; r.in = true; }
+    }
+    for (const [k, list] of g.byKey) {
+      const a = merged.get(k);
+      if (!a) continue;
+      const { batch, ranges } = batchFrom(k, chunk, list.map((x) => x.leaf), a, g.size.get(k));
+      batch.object.visible = this.lod.isShown(k);
       this.batches.set(k, batch);
       this.group.add(batch.object);
       list.forEach((x, i) => x.rec.placed.push({ leaf: x.leaf, batch, start: ranges[i].start, count: ranges[i].count }));
     }
     // The merged elements' own buffers let go on the graphics chip (kept in memory for picking; sent again if one draws alone).
-    for (const id of members ?? []) {
-      const r = this.records.get(id)!;
-      if (r.in) for (const p of r.placed) p.leaf.geometry.dispose();
+    for (const m of g.members) if (m.rec.in) for (const p of m.rec.placed) p.leaf.geometry.dispose();
+    if (!this.chunks.get(chunk)?.size) this.chunks.delete(chunk);
+    this.lod.invalidate();
+  }
+
+  /** A chunk's batches made again from its mergeable elements as they are now, here and now. */
+  rebuild(chunk: string): void {
+    const g = this.gather(chunk);
+    const merged = new Map<string, MergedArrays>();
+    for (const [k, list] of g.byKey) {
+      const leaves = list.map((x) => x.leaf);
+      const { lines, uv } = kindOf(leaves);
+      merged.set(k, mergeParts(leaves.map((l) => partOf(l, lines, uv)), lines, uv));
     }
-    if (!members?.size) this.chunks.delete(chunk);
+    this.apply(chunk, g, merged);
+  }
+
+  /** A chunk gathered and sent to the worker; its batches made when the answer comes, unless the chunk changed since. */
+  private send(chunk: string): void {
+    const ts = this.now();
+    const g = this.gather(chunk);
+    const n = ++this.sends;
+    this.stats.sends++;
+    this.sent.set(chunk, n);
+    const req: MergeBatchRequest[] = [];
+    for (const [k, list] of g.byKey) {
+      const leaves = list.map((x) => x.leaf);
+      const { lines, uv } = kindOf(leaves);
+      req.push({ key: k, lines, uv, parts: leaves.map((l) => partOf(l, lines, uv, true)) });
+    }
+    const p = this.runner.run(chunk, req);
+    this.stats.sendMs += this.now() - ts;
+    void p.then((reply) => {
+      if (this.disposed || this.sent.get(chunk) !== n) return;
+      this.sent.delete(chunk);
+      // Changed while it was away (an element added, gone or rebuilt): merged again with the next slice.
+      if (this.dirty.has(chunk)) return;
+      for (const m of g.members) if (this.records.get(m.rec.id) !== m.rec) { this.dirty.add(chunk); this.schedule(); return; }
+      this.stats.workerMs += reply.ms;
+      const t0 = this.now();
+      this.apply(chunk, g, new Map(reply.batches.map((b) => [b.key, b.arrays])));
+      this.stats.mainMs += this.now() - t0;
+      this.stats.applied++;
+      // Compared on the next frame: what changed while it was away leaves its batch then.
+      this.stale_ = true;
+      this.count();
+      this.changed();
+    });
   }
 
   private count(): void {
@@ -489,6 +595,8 @@ export class MergedLayer {
   draws(): number { return this.batches.size; }
 
   dispose(): void {
+    this.disposed = true;
+    this.runner.dispose();
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
     for (const b of this.batches.values()) this.disposeBatch(b);

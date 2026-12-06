@@ -3349,7 +3349,7 @@ export const LO: Record<string, string> = {
   'Precise': 'ລະອຽດ',
   'Far parts drawn coarser, up to 3 pixels off: for large models and slower computers.': 'ຊິ້ນສ່ວນທີ່ຢູ່ໄກແຕ້ມຫຍາບກວ່າ, ຄາດເຄື່ອນໄດ້ເຖິງ 3 ພິກເຊວ: ສຳລັບແບບຈຳລອງໃຫຍ່ ແລະ ຄອມພິວເຕີທີ່ຊ້າກວ່າ.',
   'Far parts drawn coarser where the difference is under a pixel.': 'ຊິ້ນສ່ວນທີ່ຢູ່ໄກແຕ້ມຫຍາບກວ່າ ບ່ອນທີ່ຄວາມແຕກຕ່າງໜ້ອຍກວ່າໜຶ່ງພິກເຊວ.',
-  'Every part drawn as it is, near or far.': 'ທຸກຊິ້ນສ່ວນແຕ້ມຕາມທີ່ມັນເປັນ, ໃກ້ ຫຼື ໄກ.',
+  'Every part drawn as it is, near or far.': 'ທຸກຊິ້ນສ່ວນແຕ້ມຕາມທີ່ມັນເປັນ, ໃກ້ ຫຼື ໄກ.', 'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'ໄວ ແລະ ສົມດຸນ ຍັງບໍ່ແຕ້ມ, ເມື່ອຢູ່ໄກ, ຂອບຂອງອົງປະກອບນ້ອຍ (ປ່ອງຢ້ຽມ, ປະຕູ, ເຟີນິເຈີ) ແລະ ສິ່ງທີ່ມີພຽງບໍ່ເທົ່າໃດພິກເຊວ; ລະອຽດ ແຕ້ມທຸກຢ່າງ.',
   'How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.': 'ວິທີທີ່ມຸມມອງ 3D ແຕ້ມຊິ້ນສ່ວນທີ່ມີສາມຫຼ່ຽມຫຼາຍ (ໂຮງງານທີ່ນຳເຂົ້າ, ເຟີນີເຈີ, ທໍ່) ເມື່ອພວກມັນຢູ່ໄກ. ແບບຈຳລອງ, ຮູບແຕ້ມ, ການສົ່ງອອກ ແລະ ປະລິມານ ຮັກສາຄວາມລະອຽດເຕັມທີ່.',
   'Group': 'ກຸ່ມ',
   'Create group': 'ສ້າງກຸ່ມ',

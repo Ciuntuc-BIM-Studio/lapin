@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
+  'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast и Balanced также не рисуют издалека рёбра мелких элементов (окна, двери, мебель) и то, что занимает лишь несколько пикселей; Precise рисует всё.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Марка материала",
   "Material colours": "Цвета материалов",
