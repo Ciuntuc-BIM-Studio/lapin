@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Débutant",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Peu d'onglets, la vue d'abord et des conseils en chemin : le départ le plus simple.",
+  "Revit-like": "Comme Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Les onglets d'architecture, des raccourcis de deux lettres (WA, DR, WN) et la souris de Revit.",
+  "AutoCAD-like": "Comme AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Tous les onglets, des commandes tapées dans la ligne de commande (L, C, TR et Entrée) et la souris d'AutoCAD.",
+  "SketchUp-like": "Comme SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Peu d'onglets, la vue d'abord, des outils d'une lettre (L, R, P, M, Q) et la souris de SketchUp.",
+  "Choose your interface style": "Choisissez le style de l'interface",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Choisissez la façon de travailler la plus proche des logiciels que vous connaissez. Elle règle le mode de l'interface, les onglets du ruban, les raccourcis par lettres et la souris ; chacun reste modifiable séparément, et Fichier → Préférences → Style de l'interface… propose à nouveau ce choix. Ignorer laisse l'interface telle quelle.",
+  "Use this style": "Utiliser ce style",
+  "Interface style…": "Style de l'interface…",
+  "Interface style": "Style de l'interface",
+  "SketchUp-style": "Style SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Aligner et répartir",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Aligner et répartir : choisissez un bouton dans la barre de commande ou tapez L, R, T, B, CX, CY, DX, DY · Échap annule",

@@ -1,6 +1,21 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Începător",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Puține taburi, vederea pe primul loc și sfaturi pe parcurs: cel mai simplu început.",
+  "Revit-like": "Ca în Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Taburile de arhitectură, scurtături din două litere (WA, DR, WN) și mouse-ul din Revit.",
+  "AutoCAD-like": "Ca în AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Toate taburile, comenzi tastate în linia de comandă (L, C, TR și Enter) și mouse-ul din AutoCAD.",
+  "SketchUp-like": "Ca în SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Puține taburi, vederea pe primul loc, unelte dintr-o literă (L, R, P, M, Q) și mouse-ul din SketchUp.",
+  "Choose your interface style": "Alege stilul interfeței",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Alege felul de lucru cel mai apropiat de programele pe care le știi. Stabilește modul interfeței, taburile ribbonului, scurtăturile din litere și mouse-ul; fiecare rămâne de schimbat separat, iar Fișier → Preferințe → Stilul interfeței… aduce înapoi această alegere. Sari peste lasă interfața cum este.",
+  "Use this style": "Folosește acest stil",
+  "Interface style…": "Stilul interfeței…",
+  "Interface style": "Stilul interfeței",
+  "SketchUp-style": "Stil SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Aliniază și distribuie",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Aliniază și distribuie: alege un buton din bara de comandă sau tastează L, R, T, B, CX, CY, DX, DY · Esc renunță",

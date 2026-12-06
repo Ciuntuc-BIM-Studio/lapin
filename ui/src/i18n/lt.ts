@@ -11,6 +11,21 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Pradedantysis",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Nedaug skirtukų, pirmiausia vaizdas ir patarimai kelyje: paprasčiausia pradžia.",
+  "Revit-like": "Kaip Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Architektūros skirtukai, dviejų raidžių spartieji klavišai (WA, DR, WN) ir Revit pelė.",
+  "AutoCAD-like": "Kaip AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Visi skirtukai, komandos, rašomos komandų eilutėje (L, C, TR ir Enter), ir AutoCAD pelė.",
+  "SketchUp-like": "Kaip SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Nedaug skirtukų, pirmiausia vaizdas, vienos raidės įrankiai (L, R, P, M, Q) ir SketchUp pelė.",
+  "Choose your interface style": "Pasirinkite sąsajos stilių",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Pasirinkite darbo būdą, artimiausią jums žinomoms programoms. Jis nustato sąsajos režimą, juostelės skirtukus, raidinius sparčiuosius klavišus ir pelę; kiekvieną vis tiek galima keisti atskirai, o Failas → Nuostatos → Sąsajos stilius… vėl pasiūlo šį pasirinkimą. Praleisti palieka sąsają tokią, kokia yra.",
+  "Use this style": "Naudoti šį stilių",
+  "Interface style…": "Sąsajos stilius…",
+  "Interface style": "Sąsajos stilius",
+  "SketchUp-style": "SketchUp stilius",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Lygiuoti ir paskirstyti",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Lygiuoti ir paskirstyti: pasirinkite mygtuką komandų juostoje arba įveskite L, R, T, B, CX, CY, DX, DY · Esc atšaukia",

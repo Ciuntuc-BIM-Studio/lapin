@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Новичок",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Мало вкладок, сначала вид и подсказки по ходу: самое простое начало.",
+  "Revit-like": "Как в Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Вкладки архитектуры, сочетания из двух букв (WA, DR, WN) и мышь как в Revit.",
+  "AutoCAD-like": "Как в AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Все вкладки, команды, набранные в командной строке (L, C, TR и Enter), и мышь как в AutoCAD.",
+  "SketchUp-like": "Как в SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Мало вкладок, сначала вид, инструменты на одну букву (L, R, P, M, Q) и мышь как в SketchUp.",
+  "Choose your interface style": "Выберите стиль интерфейса",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Выберите способ работы, ближайший к знакомым вам программам. Он задаёт режим интерфейса, вкладки ленты, буквенные сочетания и мышь; каждое можно менять отдельно, а Файл → Настройки → Стиль интерфейса… снова откроет этот выбор. Пропустить оставляет интерфейс как есть.",
+  "Use this style": "Использовать этот стиль",
+  "Interface style…": "Стиль интерфейса…",
+  "Interface style": "Стиль интерфейса",
+  "SketchUp-style": "Стиль SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Выровнять и распределить",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Выровнять и распределить: выберите кнопку в командной строке или введите L, R, T, B, CX, CY, DX, DY · Esc отменяет",

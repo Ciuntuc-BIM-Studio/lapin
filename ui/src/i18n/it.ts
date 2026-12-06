@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Principiante",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Poche schede, prima la vista e consigli lungo la strada: l'inizio più semplice.",
+  "Revit-like": "Come Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Le schede di architettura, scorciatoie di due lettere (WA, DR, WN) e il mouse di Revit.",
+  "AutoCAD-like": "Come AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Tutte le schede, comandi digitati nella riga di comando (L, C, TR e Invio) e il mouse di AutoCAD.",
+  "SketchUp-like": "Come SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Poche schede, prima la vista, strumenti di una lettera (L, R, P, M, Q) e il mouse di SketchUp.",
+  "Choose your interface style": "Scegli lo stile dell'interfaccia",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Scegli il modo di lavorare più vicino ai programmi che conosci. Imposta la modalità dell'interfaccia, le schede della barra multifunzione, le scorciatoie a lettere e il mouse; ognuno resta modificabile a parte, e File → Preferenze → Stile dell'interfaccia… ripropone questa scelta. Salta lascia l'interfaccia com'è.",
+  "Use this style": "Usa questo stile",
+  "Interface style…": "Stile dell'interfaccia…",
+  "Interface style": "Stile dell'interfaccia",
+  "SketchUp-style": "Stile SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Allinea e distribuisci",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Allinea e distribuisci: scegli un pulsante nella barra dei comandi o digita L, R, T, B, CX, CY, DX, DY · Esc annulla",

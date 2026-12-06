@@ -60,14 +60,16 @@ export const CHOICES: { [K in keyof InterfaceParts]: readonly InterfaceParts[K][
 };
 
 /** A workspace: the tabs of a discipline, every tab, or the user's own. */
-export type WorkspaceId = 'all' | 'architecture' | 'structure' | 'mep' | 'site' | 'drafting' | 'mine';
-export const WORKSPACE_IDS: readonly WorkspaceId[] = ['all', 'architecture', 'structure', 'mep', 'site', 'drafting', 'mine'];
+export type WorkspaceId = 'all' | 'beginner' | 'architecture' | 'structure' | 'mep' | 'site' | 'drafting' | 'mine';
+export const WORKSPACE_IDS: readonly WorkspaceId[] = ['all', 'beginner', 'architecture', 'structure', 'mep', 'site', 'drafting', 'mine'];
 export const WORKSPACE_LABELS: Record<WorkspaceId, string> = {
-  all: 'All', architecture: 'Architecture', structure: 'Structure & rebar', mep: 'MEP', site: 'Site & site works', drafting: 'Drafting 2D', mine: 'My workspace',
+  all: 'All', beginner: 'Beginner', architecture: 'Architecture', structure: 'Structure & rebar', mep: 'MEP', site: 'Site & site works', drafting: 'Drafting 2D', mine: 'My workspace',
 };
 
 /** Each discipline's tabs in its order; a tab the edition lacks is left out (Wood, Steel, Urban and Rail come with their modules). */
 export const WORKSPACE_TABS: Record<Exclude<WorkspaceId, 'all' | 'mine'>, readonly string[]> = {
+  // A first project's tabs (issue #112): walls, doors, rooms and roofs, the interior, Studio's shapes, dimensions and sheets.
+  beginner: ['architecture', 'interior', 'studio', 'annotate', 'view'],
   architecture: ['draft', 'architecture', 'interior', 'studio', 'annotate', 'manage', 'construction', 'view'],
   structure: ['draft', 'structure', 'rebar', 'wood', 'steel', 'annotate', 'manage', 'construction', 'view'],
   mep: ['draft', 'mep', 'annotate', 'manage', 'construction', 'view'],

@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Iniciante",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Poucas abas, a vista primeiro e dicas pelo caminho: o começo mais simples.",
+  "Revit-like": "Como o Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "As abas de arquitetura, atalhos de duas letras (WA, DR, WN) e o mouse do Revit.",
+  "AutoCAD-like": "Como o AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Todas as abas, comandos digitados na linha de comando (L, C, TR e Enter) e o mouse do AutoCAD.",
+  "SketchUp-like": "Como o SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Poucas abas, a vista primeiro, ferramentas de uma letra (L, R, P, M, Q) e o mouse do SketchUp.",
+  "Choose your interface style": "Escolha o estilo da interface",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Escolha a forma de trabalhar mais próxima dos programas que você conhece. Ela define o modo da interface, as abas da faixa de opções, os atalhos de letras e o mouse; cada um continua alterável por si, e Arquivo → Preferências → Estilo da interface… traz esta escolha de volta. Pular deixa a interface como está.",
+  "Use this style": "Usar este estilo",
+  "Interface style…": "Estilo da interface…",
+  "Interface style": "Estilo da interface",
+  "SketchUp-style": "Estilo SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Alinhar e distribuir",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Alinhar e distribuir: escolha um botão na barra de comandos ou digite L, R, T, B, CX, CY, DX, DY · Esc cancela",

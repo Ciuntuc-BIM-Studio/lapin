@@ -1,6 +1,21 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Αρχάριος",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Λίγες καρτέλες, πρώτα η προβολή και συμβουλές στην πορεία: η πιο απλή αρχή.",
+  "Revit-like": "Όπως το Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Οι καρτέλες αρχιτεκτονικής, συντομεύσεις δύο γραμμάτων (WA, DR, WN) και το ποντίκι του Revit.",
+  "AutoCAD-like": "Όπως το AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Όλες οι καρτέλες, εντολές πληκτρολογημένες στη γραμμή εντολών (L, C, TR και Enter) και το ποντίκι του AutoCAD.",
+  "SketchUp-like": "Όπως το SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Λίγες καρτέλες, πρώτα η προβολή, εργαλεία ενός γράμματος (L, R, P, M, Q) και το ποντίκι του SketchUp.",
+  "Choose your interface style": "Διάλεξε το στυλ της διεπαφής",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Διάλεξε τον τρόπο εργασίας που είναι πιο κοντά στα προγράμματα που ξέρεις. Ορίζει τη λειτουργία της διεπαφής, τις καρτέλες της κορδέλας, τις συντομεύσεις με γράμματα και το ποντίκι· το καθένα αλλάζει και χωριστά, και το Αρχείο → Προτιμήσεις → Στυλ διεπαφής… φέρνει ξανά αυτή την επιλογή. Η Παράλειψη αφήνει τη διεπαφή όπως είναι.",
+  "Use this style": "Χρήση αυτού του στυλ",
+  "Interface style…": "Στυλ διεπαφής…",
+  "Interface style": "Στυλ διεπαφής",
+  "SketchUp-style": "Στυλ SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Στοίχιση και κατανομή",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Στοίχιση και κατανομή: διαλέξτε ένα κουμπί στη γραμμή εντολών ή πληκτρολογήστε L, R, T, B, CX, CY, DX, DY · Esc ακυρώνει",

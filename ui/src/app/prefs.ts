@@ -135,11 +135,19 @@ export interface Prefs {
   roleHotbars: boolean;
   /** The user chose the Flow extras (any of them switched): until then they are all on, whatever settings kept from before they were on by default say. */
   flowChosen: boolean;
+  /** The interface style chosen at the first start or in Preferences (issue #112, app/interfaceStyle.ts); null: none chosen. */
+  interfaceStyle: InterfaceStyleId | null;
+  /** The first-start choice of an interface style was shown (chosen or skipped), or this profile is older than it: never asked again. */
+  styleAsked: boolean;
   /** File → Share session… through a relay of the user's own (decision 1115; wss://…/relay); null: Lapin's (or LAPIN_RELAY when set). */
   shareRelay: string | null;
   /** The port File → Share session… on this local network tries first (the next free when taken). */
   shareLanPort: number;
 }
+
+/** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
+export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] as const;
+export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
@@ -180,6 +188,8 @@ export const DEFAULT_PREFS: Prefs = {
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
+  interfaceStyle: null,
+  styleAsked: false,
   shareRelay: null,
   shareLanPort: 47830,
 };
@@ -245,6 +255,9 @@ export function readPrefs(stored: unknown): Prefs {
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,
     flowChosen: o.flowChosen === true,
+    interfaceStyle: pick<InterfaceStyleId | null>(o.interfaceStyle, INTERFACE_STYLE_IDS, null),
+    // Preferences kept before the choice existed are a profile already in use: it is not asked there (Preferences offers it).
+    styleAsked: o.styleAsked === true || (stored != null && typeof stored === 'object' && !('styleAsked' in stored)),
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     openingAlong: {

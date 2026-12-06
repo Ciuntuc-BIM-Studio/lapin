@@ -525,6 +525,7 @@ function PanelOverlay() {
 /** The dialogs of working together (File → Share session…, Join session…), opened by the store's `dialog`. */
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const InterfaceDialog = lazyPart(() => import('./shell/InterfaceDialog').then((m) => m.InterfaceDialog), { title: 'Interface' });
+const InterfaceStyleDialog = lazyPart(() => import('./shell/InterfaceStyleDialog').then((m) => m.InterfaceStyleDialog), { title: 'Interface style' });
 const PreferencesDialog = lazyPart(() => import('./shell/PreferencesDialog').then((m) => m.PreferencesDialog), { title: 'Preferences' });
 const QuickToolsDialog = lazyPart(() => import('./shell/QuickToolsDialog').then((m) => m.QuickToolsDialog), { title: 'Quick tools' });
 const ShortcutsDialog = lazyPart(() => import('./shell/ShortcutsDialog').then((m) => m.ShortcutsDialog), { title: 'Keyboard shortcuts' });
@@ -535,7 +536,7 @@ const SaveTemplateDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog
 // Lapin Extensions (docs/plan-extensions.md): File → Extensions….
 const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then((m) => m.ExtensionsDialog), { title: 'Extensions' });
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
-const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, preferences: PreferencesDialog, quickTools: QuickToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, placeOnSheet: PlaceOnSheetDialog };
+const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, quickTools: QuickToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, placeOnSheet: PlaceOnSheetDialog };
 
 /** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
 function useOpenPropsOnSelect(): void {

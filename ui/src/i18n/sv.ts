@@ -1,6 +1,21 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Nybörjare",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Få flikar, vyn först och tips på vägen: den enklaste starten.",
+  "Revit-like": "Som Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Arkitekturflikarna, kortkommandon med två bokstäver (WA, DR, WN) och Revits mus.",
+  "AutoCAD-like": "Som AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Alla flikar, kommandon skrivna på kommandoraden (L, C, TR och Enter) och AutoCADs mus.",
+  "SketchUp-like": "Som SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Få flikar, vyn först, verktyg med en bokstav (L, R, P, M, Q) och SketchUps mus.",
+  "Choose your interface style": "Välj gränssnittets stil",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Välj det arbetssätt som ligger närmast de program du kan. Det ställer in gränssnittets läge, menyfliksområdets flikar, bokstavskortkommandona och musen; vart och ett går att ändra för sig, och Arkiv → Inställningar → Gränssnittets stil… visar valet igen. Hoppa över lämnar gränssnittet som det är.",
+  "Use this style": "Använd den här stilen",
+  "Interface style…": "Gränssnittets stil…",
+  "Interface style": "Gränssnittets stil",
+  "SketchUp-style": "SketchUp-stil",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Justera och fördela",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Justera och fördela: välj en knapp i kommandofältet eller skriv L, R, T, B, CX, CY, DX, DY · Esc avbryter",

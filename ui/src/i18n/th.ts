@@ -1,6 +1,21 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "ผู้เริ่มต้น",
+  "Few tabs, the view first and tips along the way: the simplest start.": "แท็บน้อย มุมมองมาก่อน และมีคำแนะนำระหว่างทาง: การเริ่มต้นที่ง่ายที่สุด.",
+  "Revit-like": "แบบ Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "แท็บงานสถาปัตยกรรม คีย์ลัดสองตัวอักษร (WA, DR, WN) และเมาส์แบบ Revit.",
+  "AutoCAD-like": "แบบ AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "ทุกแท็บ พิมพ์คำสั่งในบรรทัดคำสั่ง (L, C, TR และ Enter) และเมาส์แบบ AutoCAD.",
+  "SketchUp-like": "แบบ SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "แท็บน้อย มุมมองมาก่อน เครื่องมือตัวอักษรเดียว (L, R, P, M, Q) และเมาส์แบบ SketchUp.",
+  "Choose your interface style": "เลือกสไตล์ของอินเทอร์เฟซ",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "เลือกวิธีทำงานที่ใกล้เคียงกับโปรแกรมที่คุณรู้จักมากที่สุด มันจะตั้งโหมดอินเทอร์เฟซ แท็บของริบบอน คีย์ลัดตัวอักษร และเมาส์ แต่ละอย่างยังเปลี่ยนแยกกันได้ และ ไฟล์ → การกำหนดลักษณะ → สไตล์ของอินเทอร์เฟซ… จะนำตัวเลือกนี้กลับมา ข้าม จะคงอินเทอร์เฟซไว้ตามเดิม.",
+  "Use this style": "ใช้สไตล์นี้",
+  "Interface style…": "สไตล์ของอินเทอร์เฟซ…",
+  "Interface style": "สไตล์ของอินเทอร์เฟซ",
+  "SketchUp-style": "สไตล์ SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "จัดแนวและกระจาย",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "จัดแนวและกระจาย: เลือกปุ่มในแถบคำสั่ง หรือพิมพ์ L, R, T, B, CX, CY, DX, DY · Esc ยกเลิก",

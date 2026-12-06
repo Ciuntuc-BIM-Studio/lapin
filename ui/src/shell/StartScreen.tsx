@@ -10,6 +10,8 @@ import { openOptimize } from '../engine/ifcOptimize';
 import { brand, tagline } from '../platform/brand';
 import { BrandName } from './BrandMark';
 import { RoleSelector, WorkspaceSelect } from './WorkspacePicker';
+import { InterfaceStyleDialog } from './InterfaceStyleDialog';
+import { shouldAskInterfaceStyle } from '../app/interfaceStyle';
 import { thumbOf } from '../engine/recentThumbs';
 import { savedTemplatePicture, startFrom, templates } from './templates';
 import { ProjectTemplatesDialog } from './ProjectTemplatesDialog';
@@ -67,6 +69,9 @@ function LocalStart({ cde }: { cde: boolean }) {
   const joining = useUi((s) => s.dialog === 'join');
   const cloning = useUi((s) => s.dialog === 'remoteClone');
   const optimizing = useUi((s) => s.dialog === 'optimizeIfc');
+  // The interface style, offered once to a new profile (issue #112): never over another dialog, never in the guide's scenes.
+  const styling = useUi((s) => s.dialog === 'interfaceStyle');
+  useEffect(() => { if (shouldAskInterfaceStyle() && !useUi.getState().dialog) useUi.setState({ dialog: 'interfaceStyle' }); }, []);
   return (
     <div className="start">
       <section className="start-left">
@@ -157,6 +162,7 @@ function LocalStart({ cde }: { cde: boolean }) {
       {cloning && <OpenFromServerDialog />}
       {optimizing && <OptimizeIfcDialog />}
       {choosing && <ProjectTemplatesDialog />}
+      {styling && <InterfaceStyleDialog />}
     </div>
   );
 }

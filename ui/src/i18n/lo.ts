@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "ຜູ້ເລີ່ມຕົ້ນ",
+  "Few tabs, the view first and tips along the way: the simplest start.": "ແຖບໜ້ອຍ, ມຸມມອງກ່ອນ ແລະ ຄຳແນະນຳລະຫວ່າງທາງ: ການເລີ່ມຕົ້ນທີ່ງ່າຍທີ່ສຸດ.",
+  "Revit-like": "ຄື Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "ແຖບສະຖາປັດຕະຍະກຳ, ປຸ່ມລັດສອງຕົວອັກສອນ (WA, DR, WN) ແລະ ເມົ້າຂອງ Revit.",
+  "AutoCAD-like": "ຄື AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "ທຸກແຖບ, ຄຳສັ່ງທີ່ພິມໃນແຖວຄຳສັ່ງ (L, C, TR ແລະ Enter) ແລະ ເມົ້າຂອງ AutoCAD.",
+  "SketchUp-like": "ຄື SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "ແຖບໜ້ອຍ, ມຸມມອງກ່ອນ, ເຄື່ອງມືຕົວອັກສອນດຽວ (L, R, P, M, Q) ແລະ ເມົ້າຂອງ SketchUp.",
+  "Choose your interface style": "ເລືອກຮູບແບບສ່ວນຕິດຕໍ່",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "ເລືອກວິທີເຮັດວຽກທີ່ໃກ້ກັບໂປຣແກຣມທີ່ທ່ານຮູ້ຈັກທີ່ສຸດ. ມັນຕັ້ງໂໝດສ່ວນຕິດຕໍ່, ແຖບຂອງຣິບບອນ, ປຸ່ມລັດຕົວອັກສອນ ແລະ ເມົ້າ; ແຕ່ລະອັນຍັງປ່ຽນໄດ້ແຍກກັນ, ແລະ ໄຟລ໌ → ການຕັ້ງຄ່າ → ຮູບແບບສ່ວນຕິດຕໍ່… ຈະນຳການເລືອກນີ້ກັບມາ. ຂ້າມ ຈະປະສ່ວນຕິດຕໍ່ໄວ້ຄືເກົ່າ.",
+  "Use this style": "ໃຊ້ຮູບແບບນີ້",
+  "Interface style…": "ຮູບແບບສ່ວນຕິດຕໍ່…",
+  "Interface style": "ຮູບແບບສ່ວນຕິດຕໍ່",
+  "SketchUp-style": "ຮູບແບບ SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "ຈັດແຖວ ແລະ ກະຈາຍ",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "ຈັດແຖວ ແລະ ກະຈາຍ: ເລືອກປຸ່ມໃນແຖບຄຳສັ່ງ ຫຼື ພິມ L, R, T, B, CX, CY, DX, DY · Esc ຍົກເລີກ",

@@ -714,6 +714,31 @@ export const scenes = [
     },
   },
   {
+    // The interface style offered at a new profile's first start (issue #112): the guide's own runs never see it on their own
+    // (run.mjs marks it asked), so the scene opens it as the start screen does.
+    id: 'interface-style',
+    async run(t) {
+      await t.start();
+      t.expect(await t.page.locator('[data-dialog=interface-style]').count() === 0, 'the guide\'s fresh profile is not asked for a style');
+      await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ dialog: 'interfaceStyle' }));
+      await t.page.waitForSelector('[data-dialog=interface-style] [data-style=beginner]');
+      t.expect(await t.page.locator('[data-dialog=interface-style] [role=radio]').count() === 4, 'four styles: Beginner, Revit-like, AutoCAD-like and SketchUp-like');
+      t.expect(await t.page.locator('[data-dialog=interface-style] [data-style=beginner]').getAttribute('aria-checked') === 'true', 'Beginner is the first choice');
+      await t.shot('interface-style', { of: '[data-dialog=interface-style] .dialog' });
+      await t.page.locator('[data-dialog=interface-style] [data-style=autocad]').click();
+      await t.page.locator('[data-action=style-use]').click();
+      await t.wait(300);
+      const s = await t.page.evaluate(async () => ({
+        ui: (await import('/src/app/interface.ts')).useInterface.getState(),
+        keys: (await import('/src/app/shortcuts.ts')).useKeymap.getState(),
+        prefs: (await import('/src/app/prefs.ts')).usePrefs.getState(),
+      }));
+      t.expect(s.ui.preset === 'comfortable' && s.ui.workspace === 'all', 'AutoCAD-like: Comfortable, every tab');
+      t.expect(s.keys.letters === false && s.prefs.navStyle === 'autocad', 'AutoCAD-like: letters to the command line, AutoCAD\'s mouse');
+      t.expect(await t.page.locator('[data-dialog=interface-style]').count() === 0, 'the choice closes the dialog');
+    },
+  },
+  {
     id: 'walls',
     async run(t) {
       await t.fresh();

@@ -21,7 +21,7 @@
  * field's.
  *
  * Bindings come from a preset (Lapin classic: the modules' own letters;
- * Revit-style) and the user's own changes over it, kept per user in the
+ * Revit-style; SketchUp-style, one letter a tool) and the user's own changes over it, kept per user in the
  * browser's storage (the desktop app and the browser apart). This file is
  * pure: the commands themselves are listed in `commands.ts`.
  */
@@ -48,7 +48,7 @@ export interface CommandDef {
   run: () => void;
 }
 
-export type PresetId = 'classic' | 'revit';
+export type PresetId = 'classic' | 'revit' | 'sketchup';
 
 export const SEQUENCE_TIMEOUT = 800;
 
@@ -226,9 +226,20 @@ export const REVIT: Record<string, Binding[]> = {
   'app.toggleProps': ['Ctrl+Shift+B', 'PP'], 'app.shortcuts': ['KS'],
 };
 
+/**
+ * SketchUp's one-letter tools (issue #112), where Lapin has the tool and the letter is no command-line alias of another
+ * command (SketchUp's F, T, O, H and Z are Lapin's FILLET, TEXT, OFFSET, HATCH and ZOOM there, so those stay Lapin's).
+ * A letter that begins a longer sequence of another command waits a moment for it, as any sequence does.
+ */
+export const SKETCHUP: Record<string, Binding[]> = {
+  'cad.line': ['L'], 'cad.rect': ['R'], 'cad.circle': ['C'], 'cad.arc': ['A'], 'studio.pushPull': ['P'],
+  'modify.move': ['M'], 'modify.rotate': ['Q'], 'cad.scale': ['S'], 'modify.delete': ['E'],
+};
+
 export const PRESETS: Record<PresetId, { label: string; patch: Record<string, Binding[]> }> = {
   classic: { label: 'Lapin classic', patch: {} },
   revit: { label: 'Revit-style', patch: REVIT },
+  sketchup: { label: 'SketchUp-style', patch: SKETCHUP },
 };
 
 export const DEFAULT_PRESET: PresetId = 'revit';
@@ -392,7 +403,7 @@ export function importKeymap(text: string): KeymapState | null {
   try { raw = JSON.parse(text); } catch { return null; }
   const o = raw as { format?: unknown; preset?: unknown; overrides?: unknown; aliases?: unknown; letters?: unknown };
   if (!o || typeof o !== 'object' || o.format !== FORMAT) return null;
-  const preset: PresetId = o.preset === 'classic' || o.preset === 'revit' ? o.preset : DEFAULT_PRESET;
+  const preset: PresetId = o.preset === 'classic' || o.preset === 'revit' || o.preset === 'sketchup' ? o.preset : DEFAULT_PRESET;
   const overrides: Record<string, Binding[]> = {};
   if (o.overrides && typeof o.overrides === 'object') {
     for (const [id, list] of Object.entries(o.overrides as Record<string, unknown>)) {

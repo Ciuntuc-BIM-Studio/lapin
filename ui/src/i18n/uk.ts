@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Початківець",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Мало вкладок, спершу вигляд і підказки дорогою: найпростіший початок.",
+  "Revit-like": "Як у Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Вкладки архітектури, сполучення з двох літер (WA, DR, WN) і миша як у Revit.",
+  "AutoCAD-like": "Як в AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Усі вкладки, команди, набрані в командному рядку (L, C, TR і Enter), і миша як в AutoCAD.",
+  "SketchUp-like": "Як у SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Мало вкладок, спершу вигляд, інструменти на одну літеру (L, R, P, M, Q) і миша як у SketchUp.",
+  "Choose your interface style": "Виберіть стиль інтерфейсу",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Виберіть спосіб роботи, найближчий до знайомих вам програм. Він задає режим інтерфейсу, вкладки стрічки, буквені сполучення і мишу; кожне можна змінювати окремо, а Файл → Налаштування → Стиль інтерфейсу… знову відкриє цей вибір. Пропустити залишає інтерфейс як є.",
+  "Use this style": "Використати цей стиль",
+  "Interface style…": "Стиль інтерфейсу…",
+  "Interface style": "Стиль інтерфейсу",
+  "SketchUp-style": "Стиль SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Вирівняти й розподілити",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Вирівняти й розподілити: виберіть кнопку в командному рядку або введіть L, R, T, B, CX, CY, DX, DY · Esc скасовує",

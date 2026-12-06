@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Principiante",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Pocas pestañas, la vista primero y consejos por el camino: el comienzo más sencillo.",
+  "Revit-like": "Como Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Las pestañas de arquitectura, atajos de dos letras (WA, DR, WN) y el ratón de Revit.",
+  "AutoCAD-like": "Como AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Todas las pestañas, comandos escritos en la línea de comandos (L, C, TR e Intro) y el ratón de AutoCAD.",
+  "SketchUp-like": "Como SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Pocas pestañas, la vista primero, herramientas de una letra (L, R, P, M, Q) y el ratón de SketchUp.",
+  "Choose your interface style": "Elige el estilo de la interfaz",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Elige la forma de trabajar más cercana a los programas que conoces. Ajusta el modo de la interfaz, las pestañas de la cinta, los atajos de letras y el ratón; cada uno se puede cambiar por separado, y Archivo → Preferencias → Estilo de la interfaz… vuelve a ofrecer esta elección. Omitir deja la interfaz como está.",
+  "Use this style": "Usar este estilo",
+  "Interface style…": "Estilo de la interfaz…",
+  "Interface style": "Estilo de la interfaz",
+  "SketchUp-style": "Estilo SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Alinear y distribuir",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Alinear y distribuir: elige un botón en la barra de comandos o escribe L, R, T, B, CX, CY, DX, DY · Esc cancela",

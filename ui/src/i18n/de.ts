@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Einsteiger",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Wenige Registerkarten, die Ansicht zuerst und Tipps unterwegs: der einfachste Start.",
+  "Revit-like": "Wie Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Die Architektur-Registerkarten, Kürzel aus zwei Buchstaben (WA, DR, WN) und die Maus von Revit.",
+  "AutoCAD-like": "Wie AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Alle Registerkarten, Befehle in die Befehlszeile getippt (L, C, TR und Eingabe) und die Maus von AutoCAD.",
+  "SketchUp-like": "Wie SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Wenige Registerkarten, die Ansicht zuerst, Werkzeuge mit einem Buchstaben (L, R, P, M, Q) und die Maus von SketchUp.",
+  "Choose your interface style": "Wähle den Stil der Oberfläche",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Wähle die Arbeitsweise, die den Programmen am nächsten ist, die du kennst. Sie legt den Oberflächenmodus, die Registerkarten des Menübands, die Buchstabenkürzel und die Maus fest; jedes bleibt einzeln änderbar, und Datei → Einstellungen → Stil der Oberfläche… bietet diese Wahl wieder an. Überspringen lässt die Oberfläche, wie sie ist.",
+  "Use this style": "Diesen Stil verwenden",
+  "Interface style…": "Stil der Oberfläche…",
+  "Interface style": "Stil der Oberfläche",
+  "SketchUp-style": "SketchUp-Stil",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Ausrichten und verteilen",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Ausrichten und verteilen: eine Schaltfläche in der Befehlsleiste wählen oder L, R, T, B, CX, CY, DX, DY tippen · Esc bricht ab",

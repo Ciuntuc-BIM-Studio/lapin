@@ -1593,6 +1593,9 @@ button.mode-chip:hover { color: var(--accent); }
 .tab-order .tab-slot { display: inline-flex; align-items: center; gap: 2px; }
 .seg.small .seg-item { flex: none; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
 .interface-dialog { max-width: min(820px, calc(100vw - 32px)); }
+/* The interface style, offered at the first start (issue #112): four cards, two a row. */
+.interface-style-dialog { max-width: min(640px, calc(100vw - 32px)); }
+.role-cards.interface-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
 .interface-parts { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 12px; }
 .interface-parts .part-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; }
 .interface-parts .part-label { color: var(--ink-muted); }

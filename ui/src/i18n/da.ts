@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Begynder",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Få faner, visningen først og tips undervejs: den enkleste start.",
+  "Revit-like": "Som Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Arkitekturfanerne, genveje på to bogstaver (WA, DR, WN) og Revits mus.",
+  "AutoCAD-like": "Som AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Alle faner, kommandoer skrevet i kommandolinjen (L, C, TR og Enter) og AutoCADs mus.",
+  "SketchUp-like": "Som SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Få faner, visningen først, værktøjer på ét bogstav (L, R, P, M, Q) og SketchUps mus.",
+  "Choose your interface style": "Vælg brugerfladens stil",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Vælg den arbejdsform, der ligger tættest på de programmer, du kender. Den indstiller brugerfladens tilstand, båndets faner, bogstavgenvejene og musen; hver kan stadig ændres for sig, og Filer → Indstillinger → Brugerfladens stil… viser valget igen. Spring over lader brugerfladen være, som den er.",
+  "Use this style": "Brug denne stil",
+  "Interface style…": "Brugerfladens stil…",
+  "Interface style": "Brugerfladens stil",
+  "SketchUp-style": "SketchUp-stil",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Juster og fordel",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Juster og fordel: vælg en knap i kommandolinjen, eller skriv L, R, T, B, CX, CY, DX, DY · Esc annullerer",

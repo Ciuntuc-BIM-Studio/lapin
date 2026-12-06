@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "新手",
+  "Few tabs, the view first and tips along the way: the simplest start.": "标签页少，视图优先，一路提示：最简单的开始。",
+  "Revit-like": "类似 Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "建筑标签页、两个字母的快捷键（WA、DR、WN）和 Revit 的鼠标操作。",
+  "AutoCAD-like": "类似 AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "所有标签页、在命令行中输入命令（L、C、TR 和回车）和 AutoCAD 的鼠标操作。",
+  "SketchUp-like": "类似 SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "标签页少，视图优先，单字母工具（L、R、P、M、Q）和 SketchUp 的鼠标操作。",
+  "Choose your interface style": "选择界面风格",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "选择最接近你熟悉的软件的工作方式。它设置界面模式、功能区标签页、字母快捷键和鼠标；每一项之后仍可单独更改，文件 → 首选项 → 界面风格… 可再次进行此选择。跳过则保持界面不变。",
+  "Use this style": "使用此风格",
+  "Interface style…": "界面风格…",
+  "Interface style": "界面风格",
+  "SketchUp-style": "SketchUp 风格",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "对齐与分布",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "对齐与分布：在命令栏中选一个按钮，或输入 L、R、T、B、CX、CY、DX、DY · Esc 取消",

@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Issue #112: the interface style offered at the first start, and the Beginner workspace.
+  "Beginner": "Początkujący",
+  "Few tabs, the view first and tips along the way: the simplest start.": "Mało kart, najpierw widok i wskazówki po drodze: najprostszy start.",
+  "Revit-like": "Jak w Revit",
+  "The Architecture tabs, two-letter shortcuts (WA, DR, WN) and Revit's mouse.": "Karty architektury, skróty z dwóch liter (WA, DR, WN) i mysz z Revita.",
+  "AutoCAD-like": "Jak w AutoCAD",
+  "Every tab, commands typed into the command line (L, C, TR and Enter) and AutoCAD's mouse.": "Wszystkie karty, polecenia wpisywane w wierszu poleceń (L, C, TR i Enter) i mysz z AutoCAD-a.",
+  "SketchUp-like": "Jak w SketchUp",
+  "Few tabs, the view first, one-letter tools (L, R, P, M, Q) and SketchUp's mouse.": "Mało kart, najpierw widok, narzędzia z jednej litery (L, R, P, M, Q) i mysz ze SketchUpa.",
+  "Choose your interface style": "Wybierz styl interfejsu",
+  "Pick the way of working closest to the programs you know. It sets the interface mode, the ribbon tabs, the letter shortcuts and the mouse; each stays changeable on its own, and File → Preferences → Interface style… brings this choice back. Skip keeps the interface as it is.": "Wybierz sposób pracy najbliższy programom, które znasz. Ustawia tryb interfejsu, karty wstążki, skróty literowe i mysz; każde z nich można dalej zmieniać osobno, a Plik → Preferencje → Styl interfejsu… przywraca ten wybór. Pomiń zostawia interfejs bez zmian.",
+  "Use this style": "Użyj tego stylu",
+  "Interface style…": "Styl interfejsu…",
+  "Interface style": "Styl interfejsu",
+  "SketchUp-style": "Styl SketchUp",
   // Align and distribute, the 3D zoom to the selection, a ceiling's grid, Properties on selection, safe mode (decisions 1270–1273).
   "Align and distribute": "Wyrównaj i rozłóż",
   "Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels": "Wyrównaj i rozłóż: wybierz przycisk na pasku poleceń lub wpisz L, R, T, B, CX, CY, DX, DY · Esc anuluje",
