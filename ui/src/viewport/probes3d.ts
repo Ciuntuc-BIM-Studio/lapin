@@ -271,6 +271,7 @@ export function patchShader(vertex: string, fragment: string): { vertex: string;
 const CACHE_KEY = `lapin-probes-${PROBE_MAX}`;
 const plainCompile = THREE.Material.prototype.onBeforeCompile;
 const plainKey = THREE.Material.prototype.customProgramCacheKey;
+const probesKey = (): string => CACHE_KEY;
 
 /** What a capture hides and shows round a probe (lines, room volumes, the grid; the realistic sky at the probe): the restore after. */
 export type CapturePrepare = (at: Vec3) => () => void;
@@ -374,16 +375,18 @@ export class ReflectionProbes {
   }
 
   private patch(m: THREE.Material, on: boolean): void {
+    // A merged batch's copy of a patched material (merged3d.ts copies the hooks) is patched without being in the set: adopted,
+    // so that turning the probes off gives it its plain shader back too.
+    if (!this.patched.has(m) && Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') && m.customProgramCacheKey() === CACHE_KEY) {
+      this.patched.add(m);
+      m.addEventListener('dispose', this.forget);
+    }
     if (on === this.patched.has(m)) return;
     if (on) {
-      const uniforms = this.uniforms;
-      m.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, uniforms);
-        const p = patchShader(shader.vertexShader, shader.fragmentShader);
-        shader.vertexShader = p.vertex;
-        shader.fragmentShader = p.fragment;
-      };
-      m.customProgramCacheKey = () => CACHE_KEY;
+      // One hook for every material (not one each): the merged drawing (merged3d.ts, decision 1209) merges materials whose
+      // values and hooks are the same, so one closure each kept every glossy element in a batch of its own.
+      m.onBeforeCompile = this.compile;
+      m.customProgramCacheKey = probesKey;
       this.patched.add(m);
       m.addEventListener('dispose', this.forget);
     } else {
@@ -396,6 +399,14 @@ export class ReflectionProbes {
   }
 
   private forget = (e: { target: THREE.Material }) => { this.patched.delete(e.target); };
+
+  /** The probes' shader hook, shared by every patched material. */
+  private readonly compile = (shader: THREE.WebGLProgramParametersWithUniforms): void => {
+    Object.assign(shader.uniforms, this.uniforms);
+    const p = patchShader(shader.vertexShader, shader.fragmentShader);
+    shader.vertexShader = p.vertex;
+    shader.fragmentShader = p.fragment;
+  };
 
   stats(): ProbeStats {
     const c = this.queue.counts();

@@ -815,6 +815,8 @@ export function Viewport3D() {
     probesDirty.current = () => { probes.patchAll(s); placeProbesSoon(); };
     /** What a probe's capture leaves out (lines, room volumes, the grids) and the realistic sky round the probe: the restore. */
     const prepareCapture = (at: ProbeVec3) => {
+      // The merged drawing (decision 1209) leaves out its line batches and the skipped elements' batches the same way.
+      const release = merged.current?.hold();
       const hidden: THREE.Object3D[] = [];
       const hide = (o: THREE.Object3D | undefined) => { if (o?.visible) { o.visible = false; hidden.push(o); } };
       for (const { item, object } of items.current.values()) if (PROBE_SKIP.has(item.type)) hide(object);
@@ -827,7 +829,7 @@ export function Viewport3D() {
       const sky = realism.sky, shown = sky.visible, where = sky.position.clone();
       sky.visible = realism.spec.sky;
       sky.position.set(at[0], at[1], at[2]);
-      return () => { for (const o of hidden) o.visible = true; sky.visible = shown; sky.position.copy(where); };
+      return () => { for (const o of hidden) o.visible = true; sky.visible = shown; sky.position.copy(where); release?.(); };
     };
     /**
      * A bounced-light probe's capture: what the reflection probes' leaves out, the sky's dome away (the sky's light comes as
@@ -845,10 +847,13 @@ export function Viewport3D() {
       pu.probeOutside.value = 0; pu.probeCount.value = 0;
       // A glowing diffuser's look is not its light (that is its lamp's, in lumens): a strength of 1 is hundreds of times a lit wall at night.
       const glowing: [THREE.MeshStandardMaterial, number][] = [];
-      s.traverseVisible((o) => {
+      const dim = (o: THREE.Object3D) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
         for (const x of Array.isArray(m) ? m : m ? [m] : []) if (x.emissiveIntensity > 0 && x.emissive && (x.emissive.r || x.emissive.g || x.emissive.b)) { glowing.push([x, x.emissiveIntensity]); x.emissiveIntensity = 0; }
-      });
+      };
+      s.traverseVisible(dim);
+      // The merged batches (decision 1209) are shown only while the scene is drawn: their copies put out as well.
+      for (const b of merged.current?.batches.values() ?? []) dim(b.object);
       if (mode === 'lamps') { s.background = BLACK; sun.intensity = 0; hemi.intensity = 0; s.environmentIntensity = 0; }
       else { s.background = s.environment ?? BLACK; s.backgroundIntensity = s.environment ? s.environmentIntensity : 1; }
       return () => {
@@ -1187,6 +1192,7 @@ export function Viewport3D() {
       return typeof Worker === 'undefined' ? null : new Worker(new URL('./merged3d.worker.ts', import.meta.url), { type: 'module' });
     });
     mergedLayer.attach(s);
+    mergedLayer.captureSkip = (id) => PROBE_SKIP.has(items.current.get(id)?.item.type ?? '');
     s.userData.merged = mergedLayer;
     // The measuring scripts read the scene in development (scripts/perf-3d-view.mjs).
     if (import.meta.env.DEV) {
@@ -1619,9 +1625,9 @@ export function Viewport3D() {
     });
     const draw = () => {
       relevel();
-      // Merged in the drawing and diagram displays, not while the path tracer draws (its scene is built from the elements).
-      const prof = useRenderProfile.getState().profile;
-      mergedLayer.enabled = mergeWanted() && (prof === 'drawing' || prof === 'diagram') && !useRenderMode.getState().on;
+      // Merged in every display (Drawing and Diagram: decision 1206; Medium and Realistic: decision 1209), not while the path
+      // tracer draws (its scene is built from the elements).
+      mergedLayer.enabled = mergeWanted() && !useRenderMode.getState().on;
       // Far away, the small elements' edges and the specks left out (mergedLod.ts, decision 1207); never while isolating or cut.
       if (mergedLayer.enabled) {
         const dir = new THREE.Vector3();

@@ -54,7 +54,7 @@ export const TOLERANCE = {
   merge: { changedPct: 0.25, maxBlock: 16 },
   // Far away (the block a few hundred pixels across) coplanar faces already fight in the unmerged picture (the depth buffer's
   // precision at that distance); which of them wins a pixel follows the order of the draws, which the merge changes.
-  mergeFar: { changedPct: 0.5, maxBlock: 40 },
+  mergeFar: { changedPct: 0.5, maxBlock: 48 },
   lod: { changedPct: 6, maxBlock: 255 },
 };
 

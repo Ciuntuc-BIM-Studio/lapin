@@ -76,6 +76,8 @@ interface Rec {
   chunk: string;
   /** Its largest dimension (m), for its size class (mergedLod.ts, decision 1207). */
   size: number;
+  /** Left out of the light's captures (rooms, openings, annotations: `captureSkip`), merged into batches of its own. */
+  skip: boolean;
   /** Where its objects lie in the merged meshes while it is merged. */
   placed: Placed[];
   /** Some of its parts draw as themselves (see-through ones): its merged parts are hidden one by one, not the element. */
@@ -97,6 +99,8 @@ export interface Batch extends LodBatch {
   pristine: Uint16Array | Uint32Array;
   /** Whether the material is the batch's own (a copy) or a shared one (the edges'). */
   ownMaterial: boolean;
+  /** Its elements are left out of the light's captures (`MergedLayer.captureSkip`). */
+  skip: boolean;
 }
 
 const NO_RAYCAST = () => undefined;
@@ -321,7 +325,7 @@ export function batchFrom(key: string, chunk: string, leaves: readonly Leaf[], a
   for (let i = 0; i < a.ranges.length; i += 2) ranges.push({ start: a.ranges[i], count: a.ranges[i + 1] });
   const sizeClass = Number(/#z(\d)#/.exec(key)?.[1] ?? 2) as SizeClass;
   return {
-    batch: { key, chunk, object, pristine: a.index.slice(), ownMaterial: !shared, lines, sizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] },
+    batch: { key, chunk, object, pristine: a.index.slice(), ownMaterial: !shared, skip: key.includes('#k#'), lines, sizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] },
     ranges,
   };
 }
@@ -334,10 +338,10 @@ export function buildBatch(key: string, chunk: string, leaves: Leaf[], size = In
 const IDENTITY = new THREE.Matrix4();
 
 /** A leaf's key: its chunk, its element's size class (mergedLod.ts), kind, material and how it casts and takes shadows. */
-function leafKey(chunk: string, size: number, l: Leaf): string {
+function leafKey(chunk: string, size: number, l: Leaf, skip = false): string {
   const lines = (l as THREE.LineSegments).isLineSegments === true;
   const uv = !lines && !!l.geometry.getAttribute('uv');
-  return `${chunk}#z${sizeClassOf(size)}#${lines ? 'L' : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
+  return `${chunk}#z${sizeClassOf(size)}#${skip ? 'k#' : ''}${lines ? 'L' : uv ? 'MU' : 'M'}#${l.castShadow ? 1 : 0}${l.receiveShadow ? 1 : 0}${l.renderOrder}#${materialKey(l.material as THREE.Material)}`;
 }
 
 /** The merged drawing of the view's elements. */
@@ -362,6 +366,13 @@ export class MergedLayer {
   private disposed = false;
   /** What is left out when small on screen (mergedLod.ts, decision 1207). */
   readonly lod = new MergedLod();
+  /**
+   * The elements the light's captures leave out (Medium, Realistic: a reflection probe's or the bounced light's picture
+   * leaves out rooms, openings, annotations and grids, Viewport3D's PROBE_SKIP); asked once per element when it comes.
+   */
+  captureSkip: ((id: string) => boolean) | null = null;
+  private holding = false;
+  private held: THREE.Object3D[] = [];
   /** What the last rebuild and the last frame did, for the run's measures and the tests. */
   readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0 };
 
@@ -422,7 +433,7 @@ export class MergedLayer {
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
       const { chunk, size } = placeOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, size, placed: [], partial: false, baked: null, seen: null, in: false, since: null };
+      const r: Rec = { id, object: e.object, chunk, size, skip: this.captureSkip?.(id) ?? false, placed: [], partial: false, baked: null, seen: null, in: false, since: null };
       this.records.set(id, r);
       let set = this.chunks.get(chunk);
       if (!set) this.chunks.set(chunk, (set = new Set()));
@@ -542,7 +553,7 @@ export class MergedLayer {
       members.push({ rec: r, state: stateOf(r.object), leaves: leaves?.length ? leaves : null });
       if (!leaves?.length) continue;
       for (const l of leaves) {
-        const k = leafKey(chunk, r.size, l);
+        const k = leafKey(chunk, r.size, l, r.skip);
         const list = byKey.get(k);
         if (list) list.push({ leaf: l, rec: r }); else byKey.set(k, [{ leaf: l, rec: r }]);
         size.set(k, Math.max(size.get(k) ?? 0, r.size));
@@ -633,12 +644,27 @@ export class MergedLayer {
     if (b.ownMaterial) (b.object.material as THREE.Material).dispose();
   }
 
+  /**
+   * A capture of the light (a reflection probe's faces, the bounced light's cube: Viewport3D's prepareCapture) is drawn
+   * until the returned function is called. The capture hides every line and the elements it skips by hand, which is no
+   * change of the elements' state: the merged drawing leaves out its line batches and the skipped elements' batches the
+   * same way, and does not compare states meanwhile (the whole model would leave its batches for one capture).
+   */
+  hold(): () => void {
+    this.holding = true;
+    return () => { this.holding = false; };
+  }
+
   /** Before the scene is drawn: the merged elements hidden, the merged meshes shown (states compared first when stale). */
   before(): void {
     if (!this.enabled_ || !this.batches.size) return;
-    if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
+    if (this.holding) {
+      for (const b of this.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
+    } else if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
     for (const r of this.records.values()) {
       if (!r.in) continue;
+      // Skipped by the capture: its batches are not drawn.
+      if (this.holding && r.skip && !r.object.visible) continue;
       // Hidden just for this drawing (a capture's): out of the merged meshes too, back when it shows again.
       if (!r.object.visible) { this.leave(r); r.seen = null; r.since = null; continue; }
       if (r.partial) {
@@ -655,6 +681,8 @@ export class MergedLayer {
   after(): void {
     for (const o of this.hidden) o.visible = true;
     this.hidden.length = 0;
+    for (const o of this.held) o.visible = true;
+    this.held.length = 0;
     this.group.visible = false;
   }
 
