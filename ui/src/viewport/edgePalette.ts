@@ -188,7 +188,11 @@ const same = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) <= 1e-6;
  * steps). A terrain's parcel and its boundary are two outlines of one element: only the one under the grip. None when the
  * grip is on no side (a move grip, a slope arrow).
  */
-export function outlineOfGrip(g: Grip, all: Grip[]): Vec2[][] {
+export function outlineOfGrip(g0: Grip, all: Grip[]): Vec2[][] {
+  // The grip as the element is now (forum topic 397): one kept from before an edit (hovered, or the palette's) still holds the
+  // side as it was, which drew the old side beside the new ones until the pointer moved on. None when it is gone.
+  const g = all.includes(g0) ? g0 : all.find((m) => m.key === g0.key && m.owner === g0.owner && m.kind === g0.kind);
+  if (!g) return [];
   const sides = all.filter((m) => m.side && m.owner === g.owner);
   const start = g.side ? [g] : sides.filter((m) => same(m.side!.arc.a, g.at) || same(m.side!.arc.b, g.at));
   if (!start.length) return [];

@@ -109,3 +109,19 @@ describe('elevations read and typed (decision 1172)', () => {
     expect(elevationFields(-0.2, 'relative', d)[0].value).toBe('-0.50');
   });
 });
+
+describe('the outline being edited once the edit is taken (forum topic 397)', () => {
+  // A slab's outline: a grip kept from before an edit (hovered, or the palette's target) holds its side as it was.
+  const save = () => ({ command: 's', args: {} });
+  const before = curvedOutlineGrips('s', [P(0, 0), P(10, 0), P(10, 8), P(0, 8)], undefined, save, 'architecture').map((g) => ({ ...g, owner: 's' }));
+  // The right side moved out to x = 12.
+  const after = curvedOutlineGrips('s', [P(0, 0), P(12, 0), P(12, 8), P(0, 8)], undefined, save, 'architecture').map((g) => ({ ...g, owner: 's' }));
+  it('is drawn as the element is now, never the old side beside the new', () => {
+    const stale = before.find((g) => g.side && g.side.arc.a.x === 10 && g.side.arc.b.x === 10)!;
+    const lines = outlineOfGrip(stale, after);
+    expect(lines).toHaveLength(4);
+    expect(lines.flat().some((p) => p.x === 10)).toBe(false);
+    // A grip whose element no longer has it: nothing.
+    expect(outlineOfGrip({ ...stale, key: 'gone' }, after)).toEqual([]);
+  });
+});
