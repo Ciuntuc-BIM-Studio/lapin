@@ -1754,7 +1754,7 @@ export const scenes = [
       await t.button('Architecture', { exact: true });
       await t.tool('architecture.door');
       t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'architecture.opening', 'Door starts the Opening tool');
-      const kind = t.page.locator('aside.props [data-testid=opening-kind]');
+      const kind = t.page.locator('aside.props [data-testid=opening-kind-properties]');
       await kind.waitFor({ timeout: 10_000 });
       t.expect(await kind.inputValue() === 'door', 'set to a door');
       await t.wait(400);

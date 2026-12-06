@@ -129,11 +129,12 @@ const propertiesOf = new Map<string, ReturnType<typeof kindProperties>>();
 const forKind = <T,>(map: Map<string, T>, kind: string, make: (k: string) => T): T => { let c = map.get(kind); if (!c) map.set(kind, c = make(kind)); return c; };
 
 /** The category and kind to place, in the bar and in Properties while the tool is on. */
-function KindPicker() {
+function KindPicker({ where }: { where: 'bar' | 'properties' }) {
   const kind = usePlaceKind((s) => s.kind);
   return (
     <span className="cad-layer on">
-      <select value={kind} data-testid="furniture-kind" title="What it places: seating, beds, storage, tables, models" onChange={(e) => usePlaceKind.setState({ kind: e.target.value })}>
+      {/* Two copies on screen while the tool is on: the bar's keeps the id scenes and films use, Tool Properties' has its own. */}
+      <select value={kind} data-testid={where === 'bar' ? 'furniture-kind' : 'furniture-kind-properties'} title="What it places: seating, beds, storage, tables, models" onChange={(e) => usePlaceKind.setState({ kind: e.target.value })}>
         {CATEGORIES.map((c) => <optgroup key={c} label={c}>{KINDS.filter((k) => k.category === c).map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}</optgroup>)}
       </select>
     </span>
@@ -162,10 +163,10 @@ function useGhostFeed() {
   }, [kind, key]);
   useEffect(() => () => { ghostPreview = null; }, []);
 }
-function PlaceOptions() { useGhostFeed(); const Kind = forKind(optionsOf, usePlaceKind((s) => s.kind), kindOptions); return <><KindPicker /><Kind /></>; }
+function PlaceOptions() { useGhostFeed(); const Kind = forKind(optionsOf, usePlaceKind((s) => s.kind), kindOptions); return <><KindPicker where="bar" /><Kind /></>; }
 function PlaceProperties() {
   const Kind = forKind(propertiesOf, usePlaceKind((s) => s.kind), kindProperties);
-  return <><div className="pad new-element"><label className="field-line"><span className="eyebrow">Place</span><KindPicker /></label></div><Kind /></>;
+  return <><div className="pad new-element"><label className="field-line"><span className="eyebrow">Place</span><KindPicker where="properties" /></label></div><Kind /></>;
 }
 
 /** One tool places every piece of furniture (S8, audit 2026-11-15): the kind is chosen in the bar, one piece at a click. */

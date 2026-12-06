@@ -42,11 +42,12 @@ export function setOpeningKind(kind: OpeningKind): void {
 }
 
 /** What the Opening tool puts, grouped by host: in the command line's bar and at the head of Properties. */
-function KindPicker() {
+function KindPicker({ where }: { where: 'bar' | 'properties' }) {
   const kind = useOpeningKind((s) => s.kind);
   return (
     <span className="cad-layer on">
-      <select value={kind} data-testid="opening-kind" title="What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof"
+      {/* Two copies on screen while the tool is on: the bar's keeps the id scenes and films use, Tool Properties' has its own. */}
+      <select value={kind} data-testid={where === 'bar' ? 'opening-kind' : 'opening-kind-properties'} title="What it puts: a door, a window or an opening of a shape in a wall; an opening in a floor; a roof window, a dormer or a cut-out in a roof"
         onChange={(e) => setOpeningKind(e.target.value as OpeningKind)}>
         {HOSTS.map((h) => (
           <optgroup key={h.host} label={h.label}>
@@ -63,11 +64,11 @@ export function openingTool(parts: Record<OpeningKind, ToolDef>): { tool: ToolDe
   const part = () => parts[openingKind()];
   function Options() {
     const Own = parts[useOpeningKind((s) => s.kind)].options;
-    return <><KindPicker />{Own && <Own />}</>;
+    return <><KindPicker where="bar" />{Own && <Own />}</>;
   }
   function Properties() {
     const Own = parts[useOpeningKind((s) => s.kind)].properties;
-    return <><div className="pad new-element"><label className="field-line"><span className="eyebrow">Opening</span><KindPicker /></label></div>{Own && <Own />}</>;
+    return <><div className="pad new-element"><label className="field-line"><span className="eyebrow">Opening</span><KindPicker where="properties" /></label></div>{Own && <Own />}</>;
   }
   const tool: ToolDef = {
     id: 'architecture.opening', label: 'Opening', icon: DoorIcon,
