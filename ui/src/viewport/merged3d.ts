@@ -40,12 +40,28 @@ export function mergeWanted(): boolean {
 /** The switch set from here (the render guard's, scripts/render-guard.mjs: null reads localStorage again). */
 export function setMergeWanted(on: boolean | null): void { wanted = on; }
 
+let seeThrough: boolean | null = null;
+/**
+ * See-through faces and lines (blended: X-ray, glass, faded phases) merged too, only when asked for on this browser
+ * (localStorage `lapin.merge3dTransparent` = '1'). By default each draws as itself: three sorts blended objects back to front
+ * one by one, and a batch of many is sorted as one, so where see-through faces of different colours overlap the picture
+ * changes (the render guard measured it in X-ray, decision 1208). Opaque parts of the same element stay merged.
+ */
+export function mergeSeeThrough(): boolean {
+  if (seeThrough === null) { try { seeThrough = globalThis.localStorage?.getItem('lapin.merge3dTransparent') === '1'; } catch { seeThrough = false; } }
+  return seeThrough;
+}
+export function setMergeSeeThrough(on: boolean | null): void { seeThrough = on; }
+
+/** The leaves mergeable() found, and whether the element also has parts drawn as themselves (see-through ones). */
+export type Mergeable = Leaf[] & { partial?: boolean };
+
 /** An element's object as the view keeps it. */
 export interface MergeEntry { object: THREE.Object3D }
 
 /** A chunk's elements as gathered for a merge: each with its state and drawn objects, and the objects by batch key. */
 interface Gathered {
-  members: { rec: Rec; state: number[]; leaves: THREE.Mesh[] | THREE.LineSegments[] | (THREE.Mesh | THREE.LineSegments)[] | null }[];
+  members: { rec: Rec; state: number[]; leaves: Mergeable | null }[];
   byKey: Map<string, { leaf: THREE.Mesh | THREE.LineSegments; rec: Rec }[]>;
   /** Per batch key, its biggest element's largest dimension (m). */
   size: Map<string, number>;
@@ -62,6 +78,8 @@ interface Rec {
   size: number;
   /** Where its objects lie in the merged meshes while it is merged. */
   placed: Placed[];
+  /** Some of its parts draw as themselves (see-through ones): its merged parts are hidden one by one, not the element. */
+  partial: boolean;
   /** Its state when merged (null: not merged), and when last looked at. */
   baked: number[] | null;
   seen: number[] | null;
@@ -109,16 +127,42 @@ export function materialKey(m: THREE.Material): string {
     else { try { out.push(k, JSON.stringify(v)); } catch { out.push(k, idOf(v as object)); } }
   }
   const ud = Object.entries(m.userData).filter(([k]) => !KEEP_OUT.has(k));
-  if (ud.length) out.push('ud', JSON.stringify(ud));
+  if (ud.length) out.push('ud', keyOf(ud, 0));
   return out.join('|');
+}
+
+/**
+ * A value of a material's userData as a key: plain values as they are, textures and other three objects by identity. Not
+ * JSON.stringify: a texture's toJSON draws its whole picture into a data URL (a roughness map's surface, a diagram's own map).
+ */
+function keyOf(v: unknown, depth: number): string {
+  if (v === null || v === undefined) return 'n';
+  if (typeof v === 'number') return String(Math.round(v * 1e5) / 1e5);
+  if (typeof v === 'string' || typeof v === 'boolean') return JSON.stringify(v);
+  if (typeof v === 'function') return `f${idOf(v)}`;
+  if (typeof v !== 'object') return String(v);
+  const o = v as Record<string, unknown> & { isTexture?: boolean; isColor?: boolean; getHex?: () => number };
+  if (o.isColor && o.getHex) return `c${o.getHex()}`;
+  if (o.isTexture || depth > 4 || ArrayBuffer.isView(o)) return `o${idOf(o)}`;
+  if (Array.isArray(o)) return `[${o.map((x) => keyOf(x, depth + 1)).join(',')}]`;
+  const proto = Object.getPrototypeOf(o);
+  if (proto !== Object.prototype && proto !== null) return `o${idOf(o)}`;
+  return `{${Object.keys(o).sort().map((k) => `${k}:${keyOf(o[k], depth + 1)}`).join(',')}}`;
 }
 
 /** A material's copy for a batch: the same values, its shader hooks too. */
 function copyMaterial(m: THREE.Material): THREE.Material {
-  const c = m.clone();
+  // Its userData shared by reference, not copied through JSON as three's copy does: the textures kept there (the diagram's
+  // own map, diagram.ts; a roughness map's surface, textures.ts) stay textures. Copied through JSON they became plain
+  // objects, which flatTextures put back as the batch's map on leaving the Diagram display, and three threw on drawing it
+  // (found by the render guard, decision 1208); and each texture was drawn into a data URL on the way.
+  const ud = m.userData;
+  m.userData = {};
+  let c: THREE.Material;
+  try { c = m.clone(); } finally { m.userData = ud; }
+  c.userData = { ...ud, merged: true };
   if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) c.onBeforeCompile = m.onBeforeCompile;
   if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;
-  c.userData.merged = true;
   return c;
 }
 
@@ -135,9 +179,10 @@ function level(o: THREE.Object3D): 'finest' | 'coarser' | undefined {
 }
 
 /** The objects an element draws, when they can all be merged; null when one of them cannot (the element draws as itself). */
-export function mergeable(object: THREE.Object3D): Leaf[] | null {
+export function mergeable(object: THREE.Object3D): Mergeable | null {
   if (!object.visible) return null;
-  const leaves: Leaf[] = [];
+  const leaves: Mergeable = [];
+  const blended = mergeSeeThrough();
   const stack: THREE.Object3D[] = [object];
   let triangles = 0;
   while (stack.length) {
@@ -162,7 +207,11 @@ export function mergeable(object: THREE.Object3D): Leaf[] | null {
           const uv = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
           if (uv && ((uv as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || uv.itemSize !== 2)) return null;
         }
-        if (pos.count) { leaves.push(leaf); if (x.isMesh) triangles += (g.index ? g.index.count : pos.count) / 3; }
+        if (pos.count) {
+          // See-through: drawn as itself, sorted with the others (mergeSeeThrough).
+          if (mat.transparent && !blended) leaves.partial = true;
+          else { leaves.push(leaf); if (x.isMesh) triangles += (g.index ? g.index.count : pos.count) / 3; }
+        }
       }
     }
     for (const k of c.children) stack.push(k);
@@ -299,6 +348,7 @@ export class MergedLayer {
   private readonly chunks = new Map<string, Set<string>>();
   private readonly dirty = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private due = 0;
   private stale_ = true;
   private hidden: THREE.Object3D[] = [];
   private enabled_ = true;
@@ -372,7 +422,7 @@ export class MergedLayer {
     for (const [id, e] of live) {
       if (this.records.has(id)) continue;
       const { chunk, size } = placeOf(e.object);
-      const r: Rec = { id, object: e.object, chunk, size, placed: [], baked: null, seen: null, in: false, since: null };
+      const r: Rec = { id, object: e.object, chunk, size, placed: [], partial: false, baked: null, seen: null, in: false, since: null };
       this.records.set(id, r);
       let set = this.chunks.get(chunk);
       if (!set) this.chunks.set(chunk, (set = new Set()));
@@ -380,7 +430,7 @@ export class MergedLayer {
       this.dirty.add(chunk);
     }
     this.stale_ = true;
-    this.schedule();
+    this.schedule(DEBOUNCE_MS, true);
   }
 
   private drop(r: Rec): void {
@@ -442,8 +492,18 @@ export class MergedLayer {
     if (this.dirty.size || wait) this.schedule(wait && !this.dirty.size ? SETTLE_MS : DEBOUNCE_MS);
   }
 
-  private schedule(ms = DEBOUNCE_MS): void {
-    if (this.timer !== null) clearTimeout(this.timer);
+  /**
+   * The next slice in `ms`. `debounce` (the elements changed): pushed back by every change, so an edit's burst merges once.
+   * Otherwise a slice already due sooner is kept: a view drawn again on every frame (the probes baking, a tool's preview, the
+   * render guard) compares states on every frame and would otherwise push the merge back for ever (decision 1208).
+   */
+  private schedule(ms = DEBOUNCE_MS, debounce = false): void {
+    const due = this.now() + ms;
+    if (this.timer !== null) {
+      if (!debounce && this.due <= due) return;
+      clearTimeout(this.timer);
+    }
+    this.due = due;
     this.timer = setTimeout(() => { this.timer = null; this.tick(); }, ms);
   }
 
@@ -472,7 +532,7 @@ export class MergedLayer {
 
   /** A chunk's mergeable elements as they are now, by batch key (nothing in the records changed yet). */
   private gather(chunk: string): Gathered {
-    const members: { rec: Rec; state: number[]; leaves: Leaf[] | null }[] = [];
+    const members: { rec: Rec; state: number[]; leaves: Mergeable | null }[] = [];
     const byKey = new Map<string, { leaf: Leaf; rec: Rec }[]>();
     const size = new Map<string, number>();
     for (const id of this.chunks.get(chunk) ?? []) {
@@ -497,6 +557,7 @@ export class MergedLayer {
     for (const m of g.members) {
       const r = m.rec;
       r.placed = []; r.in = false; r.baked = null; r.since = null;
+      r.partial = !!m.leaves?.partial;
       r.seen = m.state;
       if (m.leaves) { r.baked = m.state; r.in = true; }
     }
@@ -580,6 +641,10 @@ export class MergedLayer {
       if (!r.in) continue;
       // Hidden just for this drawing (a capture's): out of the merged meshes too, back when it shows again.
       if (!r.object.visible) { this.leave(r); r.seen = null; r.since = null; continue; }
+      if (r.partial) {
+        for (const p of r.placed) if (p.leaf.visible) { p.leaf.visible = false; this.hidden.push(p.leaf); }
+        continue;
+      }
       r.object.visible = false;
       this.hidden.push(r.object);
     }
