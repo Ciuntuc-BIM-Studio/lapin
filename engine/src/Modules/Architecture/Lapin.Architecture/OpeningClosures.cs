@@ -290,6 +290,19 @@ public static class OpeningClosures
         r.Class(new(Class, "Opening closure", [], "#b79f7a", Kind: "resource"));
         r.Catalog("closureCatalogue", new JsonArray(BuiltIn.Select(b => (JsonNode)new JsonObject { ["id"] = b.Id, ["closure"] = b.Closure.ToJson() }).ToArray()));
 
+        // The dialog's preview (decision 1283): {closure: {exterior, interior}, wallTypeId?, from? (exterior | core | centre), sills?}
+        // → the plan and the vertical section of a window built with it, or {problem}.
+        r.Query("closurePreview", (q, a) =>
+        {
+            var draft = a["closure"] as JsonObject ?? [];
+            var named = (JsonObject)draft.DeepClone();
+            if (string.IsNullOrWhiteSpace((string?)named["name"])) named["name"] = "Preview";
+            OpeningClosures.Closure c;
+            try { c = Parse(named); }
+            catch (CommandException e) { return new JsonObject { ["problem"] = e.Message }; }
+            return ClosurePreview.Of(c, q.Model, q.Services, (string?)a["wallTypeId"], (string?)a["from"] ?? "core", a["sills"] is not JsonValue v || !v.TryGetValue<bool>(out var sills) || sills);
+        });
+
         // {id?, name, exterior, interior}: a closure made, or one changed (what uses it follows); {id} back.
         r.Command("saveClosure", "Save opening closure", (ctx, a) =>
         {

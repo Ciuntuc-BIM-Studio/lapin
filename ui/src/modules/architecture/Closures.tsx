@@ -7,9 +7,9 @@
  * default, a door or window its own (Properties).
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Copy, Layers3, Plus, Trash2, X } from 'lucide-react';
-import { execute, useSession } from '../../engine/session';
+import { execute, query, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import type { ToolDef } from '../../platform/module';
 
@@ -110,6 +110,70 @@ function SideTable({ title, rows, onChange, readOnly, side }: { title: string; r
   );
 }
 
+interface CutItem { element: 'wall' | 'fill'; name: string; key?: string | null; color: string; material?: string | null; loops: [number, number][][] }
+interface PreviewData { problem?: string; plan?: CutItem[]; section?: CutItem[]; width?: number; sill?: number; head?: number; thickness?: number; problems?: string[] }
+
+/** One crop of a section: the cut faces in their materials' colours, x to the right, y up (flip: the plan's Y down). */
+function Crop({ items, box, flipY, label, testId }: { items: CutItem[]; box: [number, number, number, number]; flipY?: boolean; label: string; testId: string }) {
+  const nodes = useSession((s) => s.nodes);
+  const [x0, x1, y0, y1] = box;
+  const w = 180, h = Math.round((w * (y1 - y0)) / (x1 - x0));
+  const px = (x: number) => ((x - x0) / (x1 - x0)) * w;
+  const py = (y: number) => (flipY ? ((y - y0) / (y1 - y0)) * h : h - ((y - y0) / (y1 - y0)) * h);
+  return (
+    <figure className="closure-preview" style={{ margin: 0 }}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} data-testid={testId} style={{ background: 'var(--paper, #fff)', border: '1px solid var(--line, #ccc)' }}>
+        {items.map((it, i) => {
+          const node = it.material ? nodes.get(it.material) : undefined;
+          const fill = typeof node?.props.color === 'string' ? node.props.color : it.color;
+          const d = it.loops.map((l) => `M${l.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join('L')}Z`).join('');
+          return <path key={i} d={d} fill={fill} fillRule="evenodd" stroke="#2b2b2b" strokeWidth={it.element === 'fill' && it.key?.startsWith('reveal') ? 1.1 : 0.6}><title>{it.name}</title></path>;
+        })}
+      </svg>
+      <figcaption className="muted small">{label}</figcaption>
+    </figure>
+  );
+}
+
+/** The engine's preview of a draft (decision 1283): a window built with it in a piece of wall, its jamb in plan, its head and sill in section. */
+export function ClosurePreview({ draft }: { draft: ClosureJson }) {
+  const model = useSession((s) => s.nodes);
+  const wallTypes = useMemo(() => [...model.values()].filter((n) => n.type === 'IfcWallType'), [model]);
+  const [wallTypeId, setWallTypeId] = useState<string>('');
+  const [from, setFrom] = useState<'core' | 'exterior' | 'centre'>('core');
+  const [sills, setSills] = useState(true);
+  const [data, setData] = useState<PreviewData | null>(null);
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => { void query<PreviewData>('architecture.closurePreview', { closure: draft, wallTypeId: wallTypeId || null, from, sills }).then((p) => { if (live) setData(p); }).catch(() => undefined); }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [draft, wallTypeId, from, sills]);
+  const w = data?.width ?? 1.2, t = data?.thickness ?? 0.4, sill = data?.sill ?? 0.9, head = data?.head ?? 2.4;
+  return (
+    <fieldset className="field-group" data-testid="closure-preview">
+      <legend className="eyebrow">Preview</legend>
+      <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <select value={wallTypeId} title="The wall type the preview builds it in" onChange={(e) => setWallTypeId(e.target.value)}>
+          <option value="">The project's first wall type</option>
+          {wallTypes.map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+        </select>
+        <select value={from} title="Where the preview's frame sits" onChange={(e) => setFrom(e.target.value as 'core' | 'exterior' | 'centre')}>
+          <option value="core">Frame from the core</option><option value="exterior">Frame from the exterior finish</option><option value="centre">Frame in the wall's centre</option>
+        </select>
+        <label className="check"><input type="checkbox" checked={sills} onChange={(e) => setSills(e.target.checked)} /><span>With sills</span></label>
+      </span>
+      {data?.problem ? <p className="muted small">{data.problem}</p> : data && (
+        <span className="row" style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <Crop items={data.plan ?? []} box={[-w / 2 - 0.3, -w / 2 + 0.2, -t / 2 - 0.08, t / 2 + 0.08]} label="Left jamb, in plan (outside down)" testId="closure-preview-plan" />
+          <Crop items={data.section ?? []} box={[-t / 2 - 0.12, t / 2 + 0.08, head - 0.22, head + 0.25]} label="Head, in section (outside left)" testId="closure-preview-head" />
+          <Crop items={data.section ?? []} box={[-t / 2 - 0.12, t / 2 + 0.08, sill - 0.25, sill + 0.22]} label="Sill, in section (outside left)" testId="closure-preview-sill" />
+        </span>
+      )}
+      {(data?.problems?.length ?? 0) > 0 && <ul className="muted small" data-no-i18n>{data!.problems!.map((p) => <li key={p}>{p}</li>)}</ul>}
+    </fieldset>
+  );
+}
+
 /** Architecture → Building element types → Opening closures…: the list, a closure's two sides, save, save as, delete. */
 export function ClosuresDialog() {
   const closures = useClosures();
@@ -147,6 +211,7 @@ export function ClosuresDialog() {
             <label className="field-line"><span className="eyebrow">Name</span><input value={draft.name} disabled={readOnly} data-testid="closure-name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
             <SideTable title="Exterior" side="exterior" rows={draft.exterior} readOnly={readOnly} onChange={(exterior) => setDraft({ ...draft, exterior })} />
             <SideTable title="Interior" side="interior" rows={draft.interior} readOnly={readOnly} onChange={(interior) => setDraft({ ...draft, interior })} />
+            <ClosurePreview draft={draft} />
             <span className="row" style={{ gap: 6 }}>
               {!readOnly && <button type="button" className="btn primary" data-testid="closure-save" disabled={!draft.name.trim()} onClick={() => void save(false)}>Save</button>}
               {current && <button type="button" className="btn" data-testid="closure-save-as" onClick={() => void save(true)}><Copy size={13} />Save as new</button>}

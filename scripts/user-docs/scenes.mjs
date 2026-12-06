@@ -934,6 +934,10 @@ export const scenes = [
       await t.page.locator('.dialog .type-list .tree-item').nth(1).click();
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=closure-exterior-rule]').count() === 2, 'the closure shows its two exterior rules');
+      // The engine's preview (decision 1283): the window built with the draft, its jamb in plan, its head and sill in section.
+      await t.wait(1200);
+      t.expect(await t.page.locator('[data-testid=closure-preview-plan] path').count() > 3, 'the preview draws the jamb in plan');
+      t.expect(await t.page.locator('[data-testid=closure-preview-head] path').count() > 3, 'the preview draws the head in section');
       await t.shot('opening-closures-dialog', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
     },

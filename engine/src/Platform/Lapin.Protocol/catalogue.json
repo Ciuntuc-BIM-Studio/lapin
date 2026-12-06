@@ -1117,6 +1117,7 @@
     {"name":"architecture.beamBlockPresets","module":"architecture","args":[]},
     {"name":"architecture.beamBlockPreview","module":"architecture","args":[{"name":"spec"}]},
     {"name":"architecture.buildingOutline","module":"architecture","args":[{"name":"storeyId","type":"str"},{"name":"at"}]},
+    {"name":"architecture.closurePreview","module":"architecture","args":[{"name":"closure","type":"dict"},{"name":"wallTypeId","type":"str"},{"name":"from","type":"str"},{"name":"sills","type":"bool"}]},
     {"name":"architecture.colorSchemes","module":"architecture","args":[{"name":"viewId","type":"str"}]},
     {"name":"architecture.curtainCells","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.curtainGrid","module":"architecture","args":[{"name":"id","type":"str"}]},

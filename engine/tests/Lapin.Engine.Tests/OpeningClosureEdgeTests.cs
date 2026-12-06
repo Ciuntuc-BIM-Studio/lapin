@@ -156,4 +156,30 @@ public sealed class OpeningClosureEdgeTests : IDisposable
         IfcImport.Run(back.Session, ifc, null, out _);
         Assert.Contains(back.Model.OfClass(IfcClass.Window), w => w.Attrs[OpeningClosures.EdgesKey] is JsonObject e && e["left"] != null);
     }
+
+    /// <summary>
+    /// The dialog's preview (decision 1283): the draft built on a window in a piece of the chosen wall type, by the element's own
+    /// code, answered as a plan and a vertical section; a draft that cannot be read says why.
+    /// </summary>
+    [Fact]
+    public void The_dialogs_preview_is_the_engines_plan_and_section_of_a_window_built_with_the_draft()
+    {
+        var f = new Fixture();
+        var type = Etics(f);
+        var draft = OpeningClosures.BuiltIn.Single(b => b.Id == "lapin:etics-overlap").Closure.ToJson();
+        var p = (JsonObject)f.Session.Query("architecture.closurePreview", new JsonObject { ["closure"] = draft, ["wallTypeId"] = type, ["from"] = "core" })!;
+        Assert.Null(p["problem"]);
+        var w = Json.Number(p["width"])!.Value;
+        // In plan, the EPS lining reaches 20 mm past the left jamb (x = −W/2), over the frame, as a placed window's does.
+        var eps = ((JsonArray)p["plan"]!).OfType<JsonObject>().Single(x => (string?)x["key"] == "reveal:outside:2");
+        var xs = ((JsonArray)eps["loops"]!).OfType<JsonArray>().SelectMany(l => l.OfType<JsonArray>()).Select(q => Json.Number(q[0])!.Value).ToList();
+        Assert.Contains(xs, x => Math.Abs(x - (-w / 2 + 0.02)) < 1e-6);
+        // The wall's layers are cut too, each with its material, in the plan and in the section.
+        Assert.Contains(((JsonArray)p["plan"]!).OfType<JsonObject>(), x => (string?)x["element"] == "wall");
+        Assert.Contains(((JsonArray)p["section"]!).OfType<JsonObject>(), x => (string?)x["key"] == "reveal:outside");
+        // The interior board and the exterior sill are in the section; the draft's sill rules line nothing under them here.
+        Assert.Contains(((JsonArray)p["section"]!).OfType<JsonObject>(), x => (string?)x["key"] == "sill:outside");
+        var bad = (JsonObject)f.Session.Query("architecture.closurePreview", new JsonObject { ["closure"] = new JsonObject { ["exterior"] = new JsonArray(new JsonObject { ["layer"] = 1, ["rule"] = "return", ["thickness"] = "= min(" }) } })!;
+        Assert.NotNull(bad["problem"]);
+    }
 }
