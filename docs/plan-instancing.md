@@ -359,6 +359,12 @@ The speed work on the 3D view must not change what it shows. `node scripts/rende
 | A batch's material copied its userData through JSON: textures there (the diagram's own map) became plain objects, which leaving the Diagram display put back as the batch's map | `Cannot read properties of undefined (reading 'elements')` in `refreshTransformUniform`, the X-ray case after the Diagram ones left without a picture | userData shared by reference; material keys take textures by identity (no texture drawn into a data URL either) |
 | A view drawn again on every frame pushed the merge back for ever: each compare rescheduled the next slice | `drawing-shaded-whole` not settled after 90 s, every element drawn alone | a slice already due is kept; only the elements' own changes debounce it |
 
+The first fix has a cost in the default view: on the tower in Drawing, Edges (the machine and conditions of the 1207 table above) the
+draw calls went from 545 to 2,643 a frame and the main thread from 12.0 to 35.6 ms (60 → 40 fps), the 1,064 windows' glass
+now drawing one by one. Merged glass alone was within tolerance there (one see-through material, so the order does not
+matter), but the merge cannot tell in general when the order matters; `lapin.merge3dTransparent = '1'` gives the speed back
+on a computer where that is preferred (an open question below).
+
 After the fixes, on main's displays (Drawing, Diagram): all within tolerance; merged against base at most 0.015 % of pixels
 changed near and whole (block ≤ 3.5), 0.18 % far away (block 28.3, the fighting faces); the levels far away change 0.03–0.08 %
 (the windows' and doors' edges left out, as decision 1207 meant).
@@ -427,3 +433,13 @@ it never finished a frame quickly enough to settle); not looked into further.
 - SwiftShader, not the user's graphics chip: a driver's precision or anti-aliasing differences (`--gpu` runs it on Metal).
 - The path tracer (merge off while it draws, unchanged).
 - Speed: it measures pictures, not frames; `perf-3d-view.mjs` measures those.
+
+### Open questions, with recommended answers
+
+- **Glass sorted one by one costs the default Drawing view (545 → 2,643 draws on the tower).** Recommended: keep it (the
+  picture is exact) and later merge see-through parts per material only where a chunk holds a single see-through material
+  and no other see-through element overlaps it, checked by the guard; until then `lapin.merge3dTransparent = '1'`.
+- **A glossy material in the guard's block**, so the reflection probes' captures are covered by pictures too. Recommended:
+  yes, with a material set through the engine's commands, once a command for a material's roughness is in the catalogue.
+- **Running the guard in CI.** Recommended: not yet (about 15 minutes in SwiftShader); before a release, with the user-guide run.
+
