@@ -115,9 +115,11 @@ async function argsOf() {
   }
   const map = new Map();
   for (const [kind, list] of [['Command', c?.commands], ['Query', c?.queries]])
-    for (const e of list ?? []) map.set(e.name, { kind, keys: (e.args ?? []).map((x) => x.name) });
+    for (const e of list ?? []) map.set(e.name, { kind, keys: (e.args ?? []).map((x) => x.name), docs: Object.fromEntries((e.args ?? []).filter((x) => x.doc).map((x) => [x.name, x.doc])) });
   return (catalogue = map);
 }
+/** What the catalogue says of the arguments whose name and type are not enough (a roof's attrs.layers): {command: {arg: note}}. */
+const argNotes = (args) => Object.fromEntries([...args].filter(([, d]) => Object.keys(d.docs).length).map(([n, d]) => [n, d.docs]));
 const withArgs = (args, name) => (args.get(name)?.keys.length ? `(${args.get(name).keys.join(', ')})` : '');
 
 let ws = null;
@@ -247,7 +249,7 @@ async function exportJg({ path, units, storeys, kinds, allWalls, footings }) {
 const TOOLS = [
   {
     name: 'lapin_info',
-    description: "What the open Lapin has: its product and modules, every command (name, the arguments it reads, label), the queries, and every class it builds with the fields each takes. Read this first.",
+    description: "What the open Lapin has: its product and modules, every command (name, the arguments it reads, label), the queries, notes on the arguments that hold more than a value (argumentNotes), and every class it builds with the fields each takes. Read this first.",
     inputSchema: { type: 'object', properties: {} },
     run: async () => {
       const i = await call('session.info');
@@ -256,6 +258,7 @@ const TOOLS = [
         product: i.product, modules: i.modules?.map((m) => m.id),
         commands: i.commands?.map((c) => `${c.name}${withArgs(args, c.name)} — ${c.label}`),
         queries: [...args].filter(([, d]) => d.kind === 'Query').map(([n]) => `${n}${withArgs(args, n)}`),
+        argumentNotes: argNotes(args),
         classes: i.nodeTypes?.map((t) => ({ class: t.type, label: t.label, module: t.module, fields: t.fields?.map((f) => `${f.key} (${f.kind})`) })),
       };
     },

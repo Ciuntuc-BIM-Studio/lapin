@@ -185,11 +185,13 @@ function argsOf(src, at) {
   return out;
 }
 
-/** The keys a handler body reads through `v` and through the helpers it hands `v` to, `depth` levels deep. */
-function keysWithHelpers(body, v, owner, index, depth = 2, seen = new Set()) {
-  const keys = keysRead(body, v);
-  if (depth <= 0) return keys;
-  const merge = (more) => { for (const [k, t] of more) { if (!keys.has(k)) keys.set(k, new Set()); for (const x of t) keys.get(k).add(x); } };
+/**
+ * The handler body and the bodies of the helpers it hands `v` to, `depth` levels deep, each with the name it reads `v` under:
+ * `visit(body, name)` for each, the handler's first.
+ */
+function withHelpers(body, v, owner, index, visit, depth = 2, seen = new Set()) {
+  visit(body, v);
+  if (depth <= 0) return;
   // Qualified (Args.Ids(a), WallsAlong.Add(ctx, a, …), Options.From(ctx.Model, a)) and unqualified calls to a helper of the same class.
   // `v` may stand at any position of the call (`AxisAttrs(ctx.Model, a, fallback, out var source)`, `Linked(source, a)`).
   for (const m of body.matchAll(/(?:\b(\w+)\.)?\b(\w+)\(/g)) {
@@ -201,10 +203,33 @@ function keysWithHelpers(body, v, owner, index, depth = 2, seen = new Set()) {
       const key = `${name}#${pos}`;
       if (seen.has(key) || !h.params[pos]) continue;
       seen.add(key);
-      merge(keysWithHelpers(h.body, h.params[pos], h.owner, index, depth - 1, seen));
+      withHelpers(h.body, h.params[pos], h.owner, index, visit, depth - 1, seen);
     }
   }
+}
+
+/** The keys a handler body reads through `v` and through the helpers it hands `v` to, `depth` levels deep. */
+function keysWithHelpers(body, v, owner, index, depth = 2) {
+  const keys = new Map();
+  withHelpers(body, v, owner, index, (b, name) => {
+    for (const [k, t] of keysRead(b, name)) { if (!keys.has(k)) keys.set(k, new Set()); for (const x of t) keys.get(k).add(x); }
+  }, depth);
   return keys;
+}
+
+/**
+ * What an argument holds, written where it is read, for what its name and type cannot say (a list of objects and their
+ * keys, the values a string takes): `// catalogue <key>: <text>` lines in the handler or a helper it hands its arguments
+ * to; the lines for one key are one note, in order. Served as the argument's `doc` (the MCP bridge's lapin_info, the
+ * Python package's docstrings).
+ */
+function notesWithHelpers(body, v, owner, index) {
+  const notes = new Map();
+  withHelpers(body, v, owner, index, (b) => {
+    for (const [, key, text] of b.matchAll(/^[ \t]*\/\/[ \t]*catalogue[ \t]+(\w+):[ \t]*(.*\S)[ \t]*$/gm))
+      notes.set(key, notes.has(key) ? `${notes.get(key)} ${text}` : text);
+  });
+  return notes;
 }
 
 const typeOf = (set) => (set.size === 1 ? [...set][0] : null);
@@ -220,7 +245,7 @@ function loopNames(src, at, v) {
 }
 
 /**
- * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?}]}], queries: [...]},
+ * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}]}], queries: [...]},
  * each list sorted by name, a command's arguments in the order its handler reads them.
  */
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
@@ -242,16 +267,20 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       const param = /\(\s*\w+\s*,\s*(\w+)\s*\)\s*=>/.exec(body)?.[1] ?? 'a';
       const owner = ownerAt(classes, m.index, /^ */.exec(src.slice(src.lastIndexOf('\n', m.index) + 1))[0].length, src) ?? '';
       const keys = keysWithHelpers(body, param, owner, index);
+      const notes = notesWithHelpers(body, param, owner, index);
       // A method group (`r.Command("x", "X", Run)`): the method's own keys.
       const group = m[1] === 'Command' ? /^"(?:[^"\\]|\\.)*",\s*([\w.]+)\s*\)/.exec(body.slice(m[0].length)) : /^([\w.]+)\s*\)/.exec(body.slice(m[0].length));
       if (group && !keys.size) {
         const [cls, meth] = group[1].includes('.') ? group[1].split('.').slice(-2) : [owner, group[1]];
-        for (const h of index.get(`${cls}.${meth}`) ?? []) for (const [k, t] of keysWithHelpers(h.body, h.params.find(Boolean), h.owner, index)) keys.set(k, t);
+        for (const h of index.get(`${cls}.${meth}`) ?? []) {
+          for (const [k, t] of keysWithHelpers(h.body, h.params.find(Boolean), h.owner, index)) keys.set(k, t);
+          for (const [k, t] of notesWithHelpers(h.body, h.params.find(Boolean), h.owner, index)) notes.set(k, t);
+        }
       }
       const names = (m[2] ? [m[2]] : loopNames(src, m.index, m[3])).map((n) => (n.includes('.') ? n : `${module}.${n}`));
       const label = m[1] === 'Command' ? /^"((?:[^"\\]|\\.)*)"/.exec(body.slice(m[0].length))?.[1] : undefined;
       for (const name of names) {
-        const entry = { name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}), args: [...keys].map(([k, t]) => (typeOf(t) ? { name: k, type: typeOf(t) } : { name: k })) };
+        const entry = { name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}), args: [...keys].map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })) };
         (m[1] === 'Command' ? commands : queries).set(name, entry);
       }
     });

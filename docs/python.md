@@ -93,6 +93,8 @@ The engine serves it as **`session.catalogue`** (`CommandCatalogue.cs`): the pro
 
 Keys read further away than the catalogue looks are not listed; the command still takes them (`**kwargs` go as they are), and its error names what is missing. A premium module built elsewhere has its commands listed with no arguments. A command added to the engine shows here after the next build; `CommandCatalogueTests` fails when a registered command is missing from the file.
 
+An argument that holds more than its name and type say carries a note (`// catalogue <key>: …` lines beside the code that reads it, served as the argument's `doc`), which is in the call's docstring and the stubs: `help(lapin.architecture.update_roof)` tells what `attrs.layers` takes.
+
 ### Editor completion
 
 The published package carries `__init__.pyi` and `catalogue.json` for the Lapin it was made with: an editor completes `lapin.architecture.add_wall(` with its arguments and their types, and `lapin.model.walls`. For the Lapin open now (newer, or an edition with more modules):
@@ -192,6 +194,17 @@ A door schedule, and its CSV written to a file:
 ```python
 sched = lapin.architecture.create_schedule(kind="door")        # door, window, all, lintel, or a module's table
 open("/tmp/doors.csv", "w", encoding="utf-8").write(lapin.schedule.csv(id=sched.id))
+```
+
+A flat roof's own build-up, bottom to top (`attrs.layers`: each `{material, thickness, role?, name?}`, thickness in metres, role one of structure, insulation, sheathing, membrane, finish, screed, drainage, filter, substrate, vegetation, ballast; the list replaces the roof's layers whole, `[]` goes back to its covering; a material not in the project is made):
+
+```python
+roof = lapin.model.of("IfcRoof")[0]
+lapin.architecture.update_roof(id=roof, attrs={"layers": [
+    {"material": "OSB", "thickness": 0.022, "role": "sheathing"},
+    {"material": "Mineral wool", "thickness": 0.2, "role": "insulation"},
+    {"material": "EPDM", "thickness": 0.002, "role": "membrane"},
+]})
 ```
 
 Every wall 20 cm higher, one undo step:

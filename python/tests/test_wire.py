@@ -81,6 +81,13 @@ class NameTests(unittest.TestCase):
         self.assertEqual(e.to_args({"raw": None}, {"storeyId": "s2"}), {"raw": None, "storeyId": "s2"})
         self.assertIn("Wall (command architecture.addWall)", e.doc())
 
+    def test_an_arguments_note_from_the_catalogue_is_in_the_docstring(self):
+        e = Entry({"name": "architecture.updateRoof", "label": "Change roof", "args": [{"name": "id", "type": "str"},
+                   {"name": "attrs", "type": "dict", "doc": "attrs.layers is a list of {material, thickness, role?, name?}"}]}, "command")
+        self.assertEqual(e.notes, {"attrs": "attrs.layers is a list of {material, thickness, role?, name?}"})
+        self.assertIn("attrs: attrs.layers is a list of {material, thickness, role?, name?}", e.doc())
+        self.assertNotIn("id:", e.doc())
+
     def test_the_catalogue_names_namespaces_and_plurals_and_a_query_named_as_a_command(self):
         info = {"product": {"id": "lapin"}, "engineVersion": "0.1.5",
                 "commands": [{"name": "architecture.addWall", "label": "Wall"}, {"name": "cutOrder.reset", "label": "Reset"}, {"name": "project.location", "label": "Location"}],

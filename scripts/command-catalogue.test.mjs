@@ -62,3 +62,38 @@ test('keys read through a loop over a named list of literals, each typed by its 
     assert.equal(a.wallTypeId, 'str', `${n} wallTypeId`);
   }
 });
+
+test('an argument\'s note, written as // catalogue <key>: lines in the handler or a helper it hands its arguments to', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cat-'));
+  writeFileSync(join(dir, 'R.cs'), `
+public static partial class R
+{
+    static JsonObject Draft(IModelView m, JsonObject a)
+    {
+        // catalogue attrs: the fields to change; attrs.layers is a list
+        // catalogue attrs: of {material, thickness, role?, name?}.
+        foreach (var (k, v) in a["attrs"] as JsonObject ?? []) { }
+        return new JsonObject();
+    }
+
+    public static void Register(IModuleRegistry r)
+    {
+        r.Command("update", "Change", (ctx, a) =>
+        {
+            // catalogue id: the roof's id.
+            var id = (string?)a["id"];
+            Draft(ctx.Model, a);
+            return null;
+        });
+        r.Command("other", "Other", (ctx, a) => { var id = (string?)a["id"]; return null; });
+    }
+}
+`);
+  const c = catalogueFromSource(dir);
+  const update = c.commands.find((x) => x.name === 'core.update');
+  assert.deepEqual(update.args, [
+    { name: 'id', type: 'str', doc: 'the roof\'s id.' },
+    { name: 'attrs', type: 'dict', doc: 'the fields to change; attrs.layers is a list of {material, thickness, role?, name?}.' },
+  ]);
+  assert.deepEqual(c.commands.find((x) => x.name === 'core.other').args, [{ name: 'id', type: 'str' }]);
+});

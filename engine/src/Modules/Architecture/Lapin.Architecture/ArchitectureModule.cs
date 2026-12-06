@@ -1869,6 +1869,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (style.GutterColor.Length == 0) attrs.Remove("gutterColor");
         }
         var fields = RoofClass?.Fields ?? [];
+        // catalogue attrs: the roof's fields to change, by key (session.info lists them; null removes one), in metres and degrees.
+        // catalogue attrs: attrs.layers is the roof's own build-up, bottom to top above the rafters (framed) or its plane: a list of
+        // catalogue attrs: {material, thickness, role?, name?}; thickness in metres (0.0001 to 2); material a material's name (made
+        // catalogue attrs: when the project has none so named); role one of structure (load-bearing), insulation, sheathing,
+        // catalogue attrs: membrane, finish, screed, drainage, filter, substrate, vegetation, ballast; name the layer's label. The
+        // catalogue attrs: list replaces the roof's layers whole; [] or null goes back to the covering and its structure. Example:
+        // catalogue attrs: {"layers": [{"material": "OSB", "thickness": 0.022, "role": "sheathing"}, {"material": "Mineral wool",
+        // catalogue attrs: "thickness": 0.2, "role": "insulation"}, {"material": "EPDM", "thickness": 0.002, "role": "membrane"}]}.
         foreach (var (k, v) in a["attrs"] as JsonObject ?? [])
         {
             if (k == "layers")
