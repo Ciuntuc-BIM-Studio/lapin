@@ -94,6 +94,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
+import { DynamicResolution, dynResWanted, IDLE_MS, SCALES, useDynRes } from './dynamicResolution';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
@@ -988,6 +989,8 @@ export function Viewport3D() {
         const refPlanes = s.getObjectByName('ref-planes');
         const shown = refPlanes?.visible ?? false;
         if (refPlanes) refPlanes.visible = false;
+        // A picture is always the full resolution, never a moving frame's (decision 1211).
+        applyScale(1);
         try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
         return renderer.domElement;
       },
@@ -998,6 +1001,7 @@ export function Viewport3D() {
           const refPlanes = s.getObjectByName('ref-planes');
           const shown = refPlanes?.visible ?? false;
           if (refPlanes) refPlanes.visible = false;
+          applyScale(1);
           try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
           const src = renderer.domElement;
           const scale = Math.min(1, maxWidth / Math.max(src.width, 1));
@@ -1555,6 +1559,7 @@ export function Viewport3D() {
      */
     const readLive = (shot: Shot, options?: { sun?: [number, number, number] | null; square?: boolean }) => {
       if (stillBusy || useRenderMode.getState().on) return null;
+      applyScale(1);
       const w = renderer.domElement.width, h = renderer.domElement.height;
       if (!w || !h) return null;
       if (options?.sun !== undefined) setSunlight({ dir: options.sun });
@@ -1589,7 +1594,7 @@ export function Viewport3D() {
     };
     const jobOfSettings = (): StillJob => {
       const st = useRenderSettings.getState();
-      const dpr = renderer.getPixelRatio();
+      const dpr = window.devicePixelRatio;
       const view = { width: Math.round(el.clientWidth * dpr), height: Math.round(el.clientHeight * dpr) };
       const size = resolutionOf(st.resolution, view, { width: st.width, height: st.height });
       return { ...size, limit: st.limit, samples: st.samples, seconds: st.seconds, denoise: st.denoise, format: st.format, view: viewName() };
@@ -1627,7 +1632,39 @@ export function Viewport3D() {
       if (st.dof !== before.dof || st.fStop !== before.fStop || st.focus !== before.focus) { tracer?.reset(); traceT0 = performance.now(); }
       repaint();
     });
+    // ─── The resolution while moving (dynamicResolution.ts, decision 1211) ───
+    // While the camera moves and its frames come slowly, fewer pixels drawn (the renderer's and the post-processing's pixel
+    // ratio, changed only when the step does); once it has been still for IDLE_MS, drawn once more at the full resolution.
+    // Never while the path tracer draws or a still is made; pictures (snapshot, canvas, readLive) always at full resolution.
+    const dyn = new DynamicResolution();
+    // The render guard forces a step to check the still frame after a move (scripts/render-guard.mjs).
+    s.userData.dynRes = dyn;
+    let appliedScale = 1;
+    const applyScale = (scale: number) => {
+      if (scale === appliedScale) return;
+      appliedScale = scale;
+      const ratio = window.devicePixelRatio * scale;
+      renderer.setPixelRatio(ratio);
+      realism.resize(el.clientWidth, el.clientHeight);
+      clouds.setPixelRatio(ratio);
+    };
+    let askedAt = 0, drawnAt = 0, restoreTimer = 0;
+    // Drawn again at the full resolution once still: the timer pushed back by every move and every moving frame drawn.
+    const armRestore = () => {
+      window.clearTimeout(restoreTimer);
+      restoreTimer = window.setTimeout(() => { restoreTimer = 0; if (appliedScale < 1) schedule(); }, IDLE_MS + 20);
+    };
+    const onCameraMoved = () => {
+      dyn.moved(performance.now());
+      if (appliedScale < 1 || dyn.level > 0) armRestore();
+    };
+    controls.addEventListener('change', onCameraMoved);
+    const unDynRes = useDynRes.subscribe(() => { dyn.reset(); invalidate.current(); });
     const draw = () => {
+      const t0 = performance.now();
+      const moving = dynResWanted() && !useRenderMode.getState().on && !stillBusy && dyn.moving(t0);
+      dyn.drawn();
+      applyScale(moving ? SCALES[dyn.level] : 1);
       relevel();
       // Merged in every display (Drawing and Diagram: decision 1206; Medium and Realistic: decision 1209), not while the path
       // tracer draws (its scene is built from the elements).
@@ -1668,9 +1705,14 @@ export function Viewport3D() {
         host.current.dataset.bounce = `${g.on ? 1 : 0}/${g.baked}/${g.rooms}/${g.waiting}`;
       }
       if (baking || giBaking) invalidate.current();
+      // A moving frame's time, from when it was asked for (or the last frame drawn, if later) to now: what the screen waited.
+      const t1 = performance.now();
+      if (moving) { dyn.frame(t1 - Math.max(askedAt, drawnAt), t1); if (appliedScale < 1 || dyn.level > 0) armRestore(); }
+      drawnAt = t1;
+      if (host.current) host.current.dataset.dynres = `${appliedScale}/${dyn.level}/${dyn.lastAvg.toFixed(1)}`;
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
+      if (!frame) { askedAt = performance.now(); frame = requestAnimationFrame(() => { frame = 0; draw(); }); }
     };
     // Anything drawn again but the camera's own move may change what casts a shadow.
     invalidate.current = () => {
@@ -1684,6 +1726,8 @@ export function Viewport3D() {
     const unlisten = whenImagesLoad(() => invalidate.current());
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
+      // Another size: the moving step found again for it.
+      dyn.reset();
       renderer.setSize(w, h);
       realism.resize(w, h);
       persp.aspect = w / Math.max(h, 1);
@@ -1699,7 +1743,9 @@ export function Viewport3D() {
     // The window moved to a screen of another density (a Retina display and a 1× one): drawn at that one's, not blurred or oversampled.
     let dpr: MediaQueryList | null = null;
     const onDensity = () => {
+      appliedScale = 1;
       renderer.setPixelRatio(window.devicePixelRatio);
+      clouds.setPixelRatio(window.devicePixelRatio);
       resize();
       watchDensity();
     };
@@ -2387,6 +2433,8 @@ export function Viewport3D() {
       invalidate.current = () => undefined;
       ro.disconnect();
       dpr?.removeEventListener('change', onDensity);
+      window.clearTimeout(restoreTimer);
+      unDynRes();
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);

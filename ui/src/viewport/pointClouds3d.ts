@@ -229,6 +229,8 @@ export class PointCloudLayer {
   private flying = 0;
   private lastFrustum = new THREE.Frustum();
   private budget = 3_000_000;
+  /** The drawing's pixels per CSS pixel (lower while the camera moves, decision 1211): a point keeps its size on screen. */
+  private pixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   /** Called when a cloud's state changes (its index's progress, its points drawn), for the panels. */
   onStatus: (id: string, status: { state: string; stage?: string; done?: number; error?: string; drawn?: number }) => void = () => undefined;
 
@@ -258,10 +260,18 @@ export class PointCloudLayer {
     this.invalidate();
   }
 
+  /** The renderer's pixel ratio now (the screen's, or lower while moving): the points' size follows it. */
+  setPixelRatio(ratio: number): void {
+    if (ratio === this.pixelRatio) return;
+    this.pixelRatio = ratio;
+    // The size alone (a uniform): no program built again on a step.
+    for (const c of this.clouds.values()) c.mat.uniforms.size.value = Math.max(1, c.spec.pointSize) * ratio;
+  }
+
   private style(c: Cloud): void {
     const u = c.mat.uniforms;
     u.mode.value = MODE[c.spec.colorMode] ?? 0;
-    u.size.value = Math.max(1, c.spec.pointSize) * (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+    u.size.value = Math.max(1, c.spec.pointSize) * this.pixelRatio;
     u.halftone.value = c.spec.halftone ? 0.6 : 0;
     const shown = new Array(32).fill(1);
     for (const k of c.spec.hiddenClasses) shown[Math.min(31, Math.max(0, k))] = 0;

@@ -13,6 +13,7 @@ import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
+import { setDynResMode, useDynRes, type DynResMode } from '../../viewport/dynamicResolution';
 
 const RENDERING: { id: RenderProfile; label: string; note: string }[] = [
   { id: 'drawing', label: 'Drawing', note: 'The sheet’s palette and an even light: quick on any computer.' },
@@ -38,12 +39,18 @@ const CHOICES: { id: DisplayQuality; label: string; note: string }[] = [
   { id: 'precise', label: 'Precise', note: 'Every part drawn as it is, near or far.' },
 ];
 
+const MOVING: { id: DynResMode; label: string; note: string }[] = [
+  { id: 'auto', label: 'Automatic', note: 'Fewer pixels while the camera moves and its frames come slowly (down to half the density), the full resolution again as soon as it stops: smoother turning in Medium and Realistic on a large or Retina screen.' },
+  { id: 'off', label: 'Off', note: 'Always the full resolution, even while the camera moves.' },
+];
+
 export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
   const look = useCameraLook();
   const live = useLiveLight();
   const variant = useDiagram((st) => st.variant);
+  const moving = useDynRes((st) => st.mode);
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
@@ -113,6 +120,16 @@ export function DisplayQualityDialog() {
             </label>
           ))}
           <p className="muted small" data-testid="merged-lod-note">Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.</p>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Resolution while moving</h4>
+          <div role="radiogroup" aria-label="Resolution while moving" data-testid="dynamic-resolution">
+            {MOVING.map((c) => (
+              <label key={c.id} className="quality-choice">
+                <input type="radio" name="dynamic-resolution" checked={moving === c.id} onChange={() => setDynResMode(c.id)} />
+                <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
+              </label>
+            ))}
+          </div>
+          <p className="muted small">Kept on this computer. A still view, pictures, renders and exports are always drawn at the full resolution.</p>
         </div>
         <footer className="dialog-foot">
           <span className="grow" />

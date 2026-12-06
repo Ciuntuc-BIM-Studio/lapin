@@ -245,6 +245,8 @@ In **Drawing** and **Diagram**, the 3D view draws the elements that look alike t
 
 Seen from far away, the same displays also leave out what you could not make out anyway: the edges of small elements (windows, doors, furniture) once they are a few millimetres on screen, and elements only a few pixels big. Walls, floors and facades keep their edges, so the building keeps its outline and its storeys. Come closer and everything is drawn again; what you select or hover always keeps all its edges, and while elements are isolated or the view is cut by a section box nothing is left out. View → **Display quality** → *Precision* decides how much: **Fast** leaves out a little more, **Balanced** (the default) as described, **Precise** draws everything at any distance.
 
+While the camera moves, a view that has many pixels to fill (Medium and Realistic, with shadows, shade in corners and reflections, on a large or Retina screen) may draw fewer of them, so it keeps turning smoothly: View → **Display quality** → *Resolution while moving* is **Automatic** by default. The view is then a little softer while it turns, orbits, pans, zooms or walks, only when its frames come slowly, down to half the screen's density at most; as soon as the camera stops it is drawn once more at the full resolution. Where the view already turns smoothly nothing changes. A still view, pictures, renders, videos and exports are always at the full resolution. Choose **Off** to keep the full resolution while moving too. Kept on this computer.
+
 ![A house in the realistic view](shots/view-realistic.webp)
 
 #### Diagram display

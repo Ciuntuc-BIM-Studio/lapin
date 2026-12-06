@@ -243,6 +243,8 @@ Vedere → **Calitate afișare** stabilește cum se desenează vederea 3D, pe ac
 
 Privite de departe, aceleași afișări lasă deoparte și ce oricum nu s-ar distinge: muchiile elementelor mici (ferestre, uși, mobilier) când au pe ecran doar câțiva milimetri și elementele de doar câțiva pixeli. Pereții, planșeele și fațadele își păstrează muchiile, așa că clădirea își păstrează conturul și etajele. Când te apropii, totul se desenează din nou; ce selectezi sau ce ai sub mouse își păstrează mereu toate muchiile, iar cât timp elementele sunt izolate sau vederea e tăiată de o cutie de secțiune nu se lasă nimic deoparte. Vedere → **Calitate afișare** → *Precizie* hotărăște cât: **Rapid** lasă deoparte puțin mai mult, **Echilibrat** (implicit) cum e descris, **Precis** desenează tot, la orice distanță.
 
+Cât timp camera se mișcă, o vedere cu mulți pixeli de umplut (Mediu și Realist, cu umbre, umbrire în colțuri și reflexii, pe un ecran mare sau Retina) poate desena mai puțini, ca să se rotească în continuare fluid: Vedere → **Calitate afișare** → *Rezoluție în mișcare* este **Automat** implicit. Vederea e atunci puțin mai moale cât se rotește, orbitează, se deplasează, face zoom sau mergi prin ea, doar când cadrele vin încet, cel mult până la jumătate din densitatea ecranului; de îndată ce camera se oprește, se desenează încă o dată la rezoluția întreagă. Unde vederea se rotește deja fluid nu se schimbă nimic. O vedere nemișcată, imaginile, randările, videoclipurile și exporturile sunt mereu la rezoluția întreagă. Alege **Oprit** ca să păstrezi rezoluția întreagă și în mișcare. Se păstrează pe acest calculator.
+
 ![O casă în vederea realistă](shots/view-realistic.webp)
 
 #### Afișarea ca diagramă

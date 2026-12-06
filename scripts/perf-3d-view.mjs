@@ -10,7 +10,10 @@
 //     --display d    the display (drawing, diagram, medium, realistic; default drawing)
 //     --profile f    a CPU profile of the turning frames (the main thread's work, by function), printed
 //     --out f.json   the samples written
+//     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
+//   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1211); unset: the setting
+//   (Automatic). The turning frames' scale is printed (the canvas's width over the full one: median and lowest).
 //
 // The engine is built first (pnpm build:engine). CHROME: the browser to drive (default: the installed Google Chrome).
 import { spawn, execFileSync } from 'node:child_process';
@@ -42,6 +45,9 @@ const mergeWorker = process.env.LAPIN_MERGE_WORKER === '1';
 // lapin.merge3dTransparent); unset: the default (merged in drawing order where that is exact, decision 1210).
 const mergeTransparent = process.env.LAPIN_MERGE_TRANSPARENT ?? null;
 const outFile = arg('--out', null);
+const dynRes = process.env.LAPIN_DYNRES ?? null;
+const [pageW, pageH] = arg('--size', '1600x900').split('x').map(Number);
+const dpr = Number(arg('--dpr', 1));
 
 const free = () => new Promise((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const temp = mkdtempSync(join(tmpdir(), 'lapin-perf3d-'));
@@ -78,12 +84,13 @@ const chromeArgs = gpu
   ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu']
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--enable-precise-memory-info', '--js-flags=--expose-gc', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', ...chromeArgs] });
-const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const page = await browser.newPage({ viewport: { width: pageW, height: pageH }, deviceScaleFactor: dpr });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => void d.accept());
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); });
-await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent]) => {
+await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, dynRes]) => {
+  try { if (dynRes !== null) localStorage.setItem('lapin.dynRes', dynRes); } catch { /* kept */ }
   try { localStorage.setItem('lapin.render3d', display); localStorage.setItem('lapin.prefs', JSON.stringify({ flowChosen: true })); localStorage.setItem('lapin.merge3d', merge ? '1' : '0'); localStorage.setItem('lapin.lod3d', lod ? '1' : '0'); localStorage.setItem('lapin.merge3dWorker', mergeWorker ? '1' : '0'); if (mergeTransparent !== null) localStorage.setItem('lapin.merge3dTransparent', mergeTransparent); } catch { /* kept */ }
   // Every draw counted (instanced ones apart, with their instances), and the time each animation frame's callbacks take.
   const stats = { draws: 0, instanced: 0, triangles: 0, lines: 0, frameMs: 0 };
@@ -104,7 +111,7 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent]) 
   wrap(window.WebGLRenderingContext?.prototype);
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => raf((t) => { const t0 = performance.now(); try { cb(t); } finally { stats.frameMs += performance.now() - t0; } });
-}, [merge, lod, mergeWorker, display, mergeTransparent]);
+}, [merge, lod, mergeWorker, display, mergeTransparent, dynRes]);
 await page.goto(`http://localhost:${uiPort}/`);
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /new project/i.test(x.textContent ?? '')); return b && !b.disabled; }, null, { timeout: 120_000 });
 const ev = (fn, a) => page.evaluate(fn, a);
@@ -254,7 +261,8 @@ const turn = (n) => ev(async (n) => {
     const t0 = performance.now();
     await next();
     await next();
-    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0 });
+    const cv = document.querySelector('[data-testid=pane-0] canvas');
+    out.push({ draws: s.draws, instanced: s.instanced, triangles: Math.round(s.triangles), lines: Math.round(s.lines), frameMs: s.frameMs, wallMs: performance.now() - t0, scale: cv ? cv.width / Math.max(1, cv.clientWidth * devicePixelRatio) : 1 });
   }
   return out;
 }, n);
@@ -262,11 +270,14 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
 const summary = (rows) => ({
   draws: median(rows.map((r) => r.draws)), instanced: median(rows.map((r) => r.instanced)), triangles: median(rows.map((r) => r.triangles)), lines: median(rows.map((r) => r.lines)),
   frameMs: +median(rows.map((r) => r.frameMs)).toFixed(1), fps: +(1000 / median(rows.map((r) => r.wallMs / 2))).toFixed(1),
+  // The last half's frames (after the resolution while moving has found its step): their wall time and scale.
+  wallMsLate: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.wallMs)).toFixed(1),
+  scale: +median(rows.slice(Math.floor(rows.length / 2)).map((r) => r.scale)).toFixed(2), lowestScale: +Math.min(...rows.map((r) => r.scale)).toFixed(2),
 });
 const cdp = await page.context().newCDPSession(page);
 if (profileFrames) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
 const first = await turn(frames);
-const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, mergeTime, turning: summary(first), memory: [] };
+const result = { gpu: gl.renderer, merge, lod, mergeWorker, display, style, dynRes, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
 // The page's heap after a collection, and the engine's resident size, once the view has turned.
 result.pageHeapMB = await ev(() => { try { window.gc?.(); } catch { /* none */ } return Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20); });

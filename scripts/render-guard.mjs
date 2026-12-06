@@ -10,6 +10,9 @@
 //   merged   the merged drawing, distance levels off: must be the same picture as base, up to anti-aliasing noise;
 //   current  the defaults (merged, distance levels on): may differ from merged only where the levels leave something out
 //            (small elements' edges and specks far away), and must be the same picture when they leave nothing out.
+//   moved    (the cases seen whole) the camera turned a few frames at the lowest resolution while moving (decision 1211,
+//            dynamicResolution.ts: its step forced to the floor), put back and left still: the view must be drawn again at
+//            the full resolution by itself (its canvas the screen's size) and be the same picture as current.
 //
 // Each picture is the view's own drawing (its canvas, no interface over it), saved as PNG in build/render-guard/ with a
 // difference picture beside each pair (changed pixels red, the rest the base faded). Per pair: the mean absolute error (0–255
@@ -59,6 +62,8 @@ export const TOLERANCE = {
   // precision at that distance); which of them wins a pixel follows the order of the draws, which the merge changes.
   mergeFar: { changedPct: 0.5, maxBlock: 48 },
   lod: { changedPct: 6, maxBlock: 255 },
+  // The still frame after a move at a lower resolution against the one before it: the same picture.
+  still: { changedPct: 0.05, maxBlock: 4 },
 };
 
 /** The fixed poses: the block seen whole, a corner near, the block far away (where the distance levels act). */
@@ -281,6 +286,41 @@ const shot = (merge, lod) => ev(async ([merge, lod]) => {
   return { png: useCamera.getState().api.snapshot(1e6), stats, settled: still >= 3, why };
 }, [merge, lod]);
 
+/**
+ * The camera turned a few frames with the resolution while moving at its floor (the controller's step forced each frame), put
+ * back where it was and left still: whether the moving frames were drawn smaller, and whether the still one is the full size by
+ * itself (before any picture is taken, which draws at the full resolution in any case).
+ */
+const moveAndRest = () => ev(async () => {
+  const { useCamera } = await import('/src/viewport/camera.ts');
+  const { SCALES, setDynResForced } = await import('/src/viewport/dynamicResolution.ts');
+  setDynResForced(true);
+  const api = useCamera.getState().api;
+  const dyn = window.__lapinScene?.userData?.dynRes;
+  const host = () => document.querySelector('[data-dynres]');
+  const canvas = document.querySelector('[data-testid=pane-0] canvas');
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const c = useCamera.getState();
+  const start = { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: { ...c.target } };
+  let smallest = Infinity;
+  for (let i = 1; i <= 8; i++) {
+    if (dyn) dyn.level = SCALES.length - 1;
+    api.orbitTo({ azimuth: start.azimuth + 0.04 * Math.sin(i) }, false);
+    await frame();
+    await frame();
+    smallest = Math.min(smallest, canvas.width / Math.max(1, canvas.clientWidth * devicePixelRatio));
+  }
+  api.orbitTo(start, false);
+  await frame();
+  await new Promise((r) => setTimeout(r, 500));
+  await frame();
+  await frame();
+  const restored = canvas.width === Math.round(canvas.clientWidth * devicePixelRatio) && Number(host()?.dataset.dynres?.split('/')[0]) === 1;
+  setDynResForced(undefined);
+  dyn?.reset();
+  return { smallest: +smallest.toFixed(3), restored, readout: host()?.dataset.dynres ?? null };
+}, null);
+
 /** Two pictures compared in the page: the measures and a difference picture. */
 const compare = (a, b) => ev(async ([a, b, PIXEL_T, BLOCK]) => {
   const pixels = async (url) => {
@@ -330,17 +370,26 @@ for (const c of cases) {
   const dm = await compare(base.png, merged.png);
   const dl = await compare(merged.png, current.png);
   for (const [k, url] of [['base', base.png], ['merged', merged.png], ['current', current.png], ['diff-merge', dm.diff], ['diff-lod', dl.diff]]) save(`${c.name}.${k}.png`, url);
+  // The still frame after a move at a lower resolution (decision 1211), for the cases seen whole.
+  let mv = null;
+  if (c.pose === 'whole') {
+    const rest = await moveAndRest();
+    const after = await shot(true, true);
+    const d = after.png ? await compare(current.png, after.png) : { error: 'no picture' };
+    if (after.png) { save(`${c.name}.moved.png`, after.png); save(`${c.name}.diff-moved.png`, d.diff); }
+    mv = { ...rest, mae: d.mae, changedPct: d.changedPct, maxBlock: d.maxBlock, ok: !d.error && rest.restored && rest.smallest < 1 && d.changedPct <= TOLERANCE.still.changedPct && d.maxBlock <= TOLERANCE.still.maxBlock };
+  }
   const leftOut = (current.stats?.linesHidden ?? 0) + (current.stats?.facesHidden ?? 0);
   const mergeTol = c.pose === 'far' ? TOLERANCE.mergeFar : TOLERANCE.merge;
   const lodTol = leftOut ? TOLERANCE.lod : mergeTol;
   const overMerge = dm.changedPct > mergeTol.changedPct || dm.maxBlock > mergeTol.maxBlock;
   const overLod = dl.changedPct > lodTol.changedPct || dl.maxBlock > lodTol.maxBlock;
-  const ok = !overMerge && !overLod && base.settled && merged.settled && current.settled;
+  const ok = !overMerge && !overLod && base.settled && merged.settled && current.settled && (!mv || mv.ok);
   if (!ok) failed++;
-  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', through: merged.stats?.through ?? '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
+  const row = { case: c.name, merged: merged.stats ? `${merged.stats.enabled ? merged.stats.merged : 0}/${merged.stats.batches}` : '-', through: merged.stats?.through ?? '-', merge: { mae: dm.mae, changedPct: dm.changedPct, maxBlock: dm.maxBlock }, lod: { mae: dl.mae, changedPct: dl.changedPct, maxBlock: dl.maxBlock, leftOut }, moved: mv && { smallest: mv.smallest, restored: mv.restored, mae: mv.mae, changedPct: mv.changedPct, maxBlock: mv.maxBlock, ok: mv.ok }, settled: base.settled && merged.settled && current.settled, ok, s: Math.round((Date.now() - t0) / 1000) };
   rows.push(row);
   if (!row.settled) console.log(`  not settled: ${JSON.stringify([base, merged, current].filter((x) => !x.settled).map((x) => x.why))}`);
-  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} glass ${String(row.through).padEnd(4)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
+  console.log(`${ok ? '✓' : '✗'} ${c.name.padEnd(38)} merged ${row.merged.padEnd(10)} glass ${String(row.through).padEnd(4)} merge: mae ${String(dm.mae).padStart(6)} changed ${String(dm.changedPct).padStart(6)} % block ${String(dm.maxBlock).padStart(5)} | lod (${leftOut} left out): mae ${String(dl.mae).padStart(6)} changed ${String(dl.changedPct).padStart(6)} % block ${String(dl.maxBlock).padStart(5)}${mv ? ` | moved (×${mv.smallest}, ${mv.restored ? 'full again' : 'NOT RESTORED'}): changed ${mv.changedPct} % block ${mv.maxBlock}` : ''}${row.settled ? '' : ' (not settled)'} ${row.s} s`);
 }
 writeFileSync(join(outDir, 'report.json'), JSON.stringify({ gpu, canvas: canvasSize, sun, tolerance: TOLERANCE, PIXEL_T, BLOCK, rows, errors: [...new Set(errors)].slice(0, 20) }, null, 2));
 if (errors.length) console.log(`page errors: ${[...new Set(errors)].slice(0, 6).join(' | ')}`);
