@@ -60,6 +60,8 @@ public sealed class CoreModule : ILapinModule
             [new("elevation", "Elevation", "length", Min: -10_000, Max: 10_000), new("height", "Height", "length", Min: 0.1, Max: MaxStoreyHeight)], "#6c5ce7", Kind: "spatial"));
         r.Class(new(IfcClass.Material, "Material", [new("color", "Colour", "color"), new("category", "Category", "text")], Kind: "resource"));
         DraftingResources.Register(r);
+        // Layers named by IFC class (decision 1400; in-app idea #232).
+        ClassLayers.Register(r);
         // Line types of the project's own and the standards as a library (docs/plan-user-extensibility.md §3.6–3.7).
         StandardsLibrary.Register(r);
         MaterialStandards.Register(r);

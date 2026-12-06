@@ -205,7 +205,10 @@ public sealed partial class StudioModule
             var body = StoredBodies.Write(parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Solid.Vertices, (IReadOnlyList<(int, int, int)>)Measure.Triangles(p.Solid).ToList())));
             var cls = s.Classed.Str("exportAs") ?? s.Classed.Class;
             ctx.Remove(s.Classed.Id);
-            ctx.Add(new Entity(s.Classed.Id, cls, s.Classed.Name, new JsonObject { [StoredBodies.Key] = body }, s.Classed.PredefinedType));
+            var offeredAttrs = new JsonObject { [StoredBodies.Key] = body };
+            // Its layer goes with it (decision 1400).
+            if (s.Classed.Str(ClassLayers.ElementKey) is { Length: > 0 } layer) offeredAttrs[ClassLayers.ElementKey] = layer;
+            ctx.Add(new Entity(s.Classed.Id, cls, s.Classed.Name, offeredAttrs, s.Classed.PredefinedType));
             Spatial.Contain(ctx, s.Storey, s.Classed.Id);
             offered.Add(s);
         }
@@ -252,10 +255,14 @@ public sealed partial class StudioModule
         }
         var counts = new JsonObject();
         foreach (var (k, v) in byClass.OrderByDescending(x => x.Value)) counts[k] = v;
-        return new JsonObject
+        var o = new JsonObject
         {
             ["classified"] = classified, ["byClass"] = counts, ["converted"] = converted, ["kept"] = kept,
             ["fidelity"] = report.Fidelity?.ToJson(),
         };
+        // Each moved to its class's layer when asked (decision 1400; off by default: the user's layers may be by storey or trade).
+        if (a["layers"] is JsonValue lv && lv.TryGetValue<bool>(out var layers) && layers)
+            o["layers"] = ClassLayers.ToJson(ClassLayers.Apply(ctx, seen));
+        return o;
     }
 }

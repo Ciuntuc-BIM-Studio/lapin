@@ -239,6 +239,16 @@ A group or a component is one row, its pieces read together: several pieces maki
 
 ![What was classified and made native](shots/studio-bimify-result.webp)
 
+### Layers by IFC class
+
+Tick **Put them on layers named by their IFC class** in the dialog and each classified element also goes to the layer of its class: walls to **Walls**, slabs to **Slabs**, doors to **Doors**, windows to **Windows**, roofs to **Roofs**, columns to **Columns**, beams to **Beams**, and so on. The layers missing are made. It is off by default: keep it off when your layers are by building, floor or trade.
+
+**Manage → Layers by IFC class** (also under **Studio → BIM**) holds the mapping. Change a layer's name in the table, add a class, or **Import CSV…** a file of `IfcClass,Layer name` lines, one per class (a Swedish office's `IfcWall,Väggar`, `IfcSlab,Bjälklag`); **Export CSV…** writes the project's mapping to share it. **Apply to the selection** or **Apply to every element** moves elements already classified, imported ones too: only their layer changes, never their class or anything else. A class the mapping does not list keeps its layer. **Lapin's mapping** brings the defaults back.
+
+![Layers by IFC class, the mapping and the elements moved](shots/class-layers-dialog.webp)
+
+An element's layer is also in its properties (**Layer**). These are the project's layers, the ones of **Draft → Layers**: switch a layer off there and its elements are hidden in every view. The IFC export writes each layer as an IfcPresentationLayerAssignment, and an IFC import reads another program's layers onto its elements.
+
 ## Booleans
 
 **Subtract**, **Union** and **Intersect** combine any elements, with the first one selected as the target. The tools stay editable, and the result follows them. **Show operands** shows the hidden tools of a union for editing. **Remove operation** separates the elements again.

@@ -291,6 +291,7 @@ public static partial class IfcExport
         {
             project = Spatial.Project(m) ?? throw new CommandException("The model has no project.");
             if (o.OwnerHistory ?? IfcOwnerHistorySetting.Of(m)) f.OwnerHistory = WriteOwnerHistory();
+            WatchLayers();
             WriteSpatial();
             // A selection's file (decision 1212) holds the materials its elements use only, written as they are used.
             if (o.Selection == null) foreach (var mat in m.OfClass(IfcClass.Material)) Material(mat.Id);
@@ -309,11 +310,51 @@ public static partial class IfcExport
             Network();
             carry?.Finish(buildingRef);
             Finish();
+            PresentationLayers();
             // The project's schedules and estimates are the project's, not a selection's (decision 1212).
             if (o.Selection != null) return;
             Processes();
             Controls();
             if (o.Structural) Structural();
+        }
+
+        Dictionary<string, string>? shapeReps, productShape;
+
+        /// <summary>
+        /// When any element sits on a layer (decision 1400): each product definition shape's representations and each product's shape
+        /// noted as they are written, for <see cref="PresentationLayers"/>.
+        /// </summary>
+        void WatchLayers()
+        {
+            if (!m.Entities.Any(e => e.Class != IfcClass.Annotation && e.Str(ClassLayers.ElementKey) is { Length: > 0 })) return;
+            var reps = shapeReps = [];
+            var shapes = productShape = [];
+            f.Observer = (id, entity, a) =>
+            {
+                if (entity == "IFCPRODUCTDEFINITIONSHAPE" && a.Length >= 3) reps[id] = a[2];
+                // IfcProduct's seventh attribute is its Representation.
+                else if (a.Length > 6 && a[6].Length > 1 && a[6][0] == '#' && reps.ContainsKey(a[6])) shapes[id] = a[6];
+            };
+        }
+
+        /// <summary>
+        /// The elements' layers (decision 1400; in-app idea #232): an IfcPresentationLayerAssignment per layer, assigning the shape
+        /// representations of the elements on it (IFC4 §8.5.3.3; read back by the import).
+        /// </summary>
+        void PresentationLayers()
+        {
+            if (shapeReps == null || productShape == null) return;
+            f.Observer = null;
+            var byLayer = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var (id, product) in written)
+            {
+                if (m.Get(id)?.Str(ClassLayers.ElementKey) is not { Length: > 0 } layer) continue;
+                if (!productShape.TryGetValue(product, out var shape) || !shapeReps.TryGetValue(shape, out var list)) continue;
+                var reps = list.Trim('(', ')').Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(r => r.StartsWith('#'));
+                (byLayer.TryGetValue(layer, out var l) ? l : byLayer[layer] = []).AddRange(reps);
+            }
+            foreach (var (layer, reps) in byLayer)
+                if (reps.Count > 0) f.Add("IFCPRESENTATIONLAYERASSIGNMENT", S(layer), Null, L(reps.Distinct()), Null);
         }
 
         /// <summary>Whether the element is left out: by the kinds, storeys and hidden given, or outside the selection exported (decision 1212).</summary>

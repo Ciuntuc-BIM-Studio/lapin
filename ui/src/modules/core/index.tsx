@@ -49,6 +49,8 @@ import { markSelection, STRUCTURAL_CLASSES, STRUCTURAL_TYPES } from './structura
 import { MatchOptions, matchProperties } from './matchTool';
 import { arraySelection } from './arrayTool';
 import { GroupSection } from './GroupSection';
+import { LayerSection } from './LayerSection';
+import { filedClass } from './classLayersModel';
 import { isLightish, LightSection } from './LightSection';
 import { ArrayCrumb, ArraySection, arrayOf } from './ArraySection';
 import { arrayScopeParts, sourceEdit } from '../../platform/arrays';
@@ -141,6 +143,7 @@ const TemplatesDialog = lazyPart(() => import('./documents/TemplatesDialog').the
 const ImportTableDialog = lazyPart(() => import('./tables/ImportTableDialog').then((m) => m.ImportTableDialog), { title: 'Import table' });
 const SymbolsDialog = lazyPart(() => import('./symbols/SymbolsDialog').then((m) => m.SymbolsDialog), { title: 'Symbols' });
 const RulesDialog = lazyPart(() => import('./rules/RulesDialog').then((m) => m.RulesDialog), { title: 'Rules' });
+const ClassLayersDialog = lazyPart(() => import('./ClassLayersDialog').then((m) => m.ClassLayersDialog), { title: 'Layers by IFC class' });
 const ClassificationsDialog = lazyPart(() => import('./classifications/ClassificationsDialog').then((m) => m.ClassificationsDialog), { title: 'Classifications' });
 const SaveHatchDialog = lazyPart(() => import('./SaveHatchDialog').then((m) => m.SaveHatchDialog), { title: 'Save as hatch pattern' });
 const SaveSymbolDialog = lazyPart(() => import('./symbols/SaveSymbolDialog').then((m) => m.SaveSymbolDialog), { title: 'Save as symbol' });
@@ -308,6 +311,8 @@ const core: LapinModule = {
         { id: 'manage.objectStyles', label: 'Object styles', icon: PenTool, run: () => useUi.setState({ dialog: 'objectStyles' }) },
         { id: 'manage.location', label: 'Location', icon: MapPin, run: () => useUi.setState({ dialog: 'location' }) },
         { id: 'manage.cutOrder', label: 'Cut order', icon: Scissors, run: () => useUi.setState({ dialog: 'cutOrder' }) },
+        // Layers named by IFC class, the mapping the office's (decision 1400; in-app idea #232).
+        { id: 'manage.classLayers', label: 'Layers by IFC class', icon: Layers, run: () => useUi.setState({ dialog: 'classLayers' }) },
         // Revit's Temporary Dimension Properties (decision 738): where temporary dimensions measure from, kept for the user.
         { id: 'manage.tempDimensions', label: 'Temporary dimensions…', icon: Ruler, run: openTempDimProperties },
         { id: 'manage.viewStyles', label: 'View styles', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'viewStyles' }) },
@@ -523,12 +528,14 @@ const core: LapinModule = {
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,
-  dialogs: { insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
+  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
+    // The element's layer (decision 1400): a group only once it is classed as one element.
+    { id: 'layer', label: 'Layer', classes: ['*'], shows: (n) => filedClass(n.type) && (n.type !== 'IfcGroup' || typeof n.props.ifcClass === 'string' || typeof n.props.layer === 'string'), component: LayerSection },
     // What a light fixture, a lamp or a glowing element gives off (docs/plan-render.md, S2).
     { id: 'light', label: 'Light', classes: ['*'], shows: isLightish, component: LightSection },
     // U-value and R from the layers (EN ISO 6946; issue #67).

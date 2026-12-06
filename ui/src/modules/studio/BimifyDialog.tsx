@@ -16,7 +16,7 @@ import { shownSelection } from '../../platform/groups';
 import { bimifyRequest, canBeNative, classOptions, initialChoices, shapeLabel, shortClass, type ClassifyItem, type Choice, type ClassifySurvey } from './bimifyModel';
 
 interface Offered { class: string; label: string }
-interface Result { classified: number; converted: string[]; kept: { id: string; name: string; why: string }[] }
+interface Result { classified: number; converted: string[]; kept: { id: string; name: string; why: string }[]; layers?: { moved: number; created: string[] } }
 
 export function BimifyDialog() {
   const close = () => useUi.setState({ dialog: null });
@@ -26,6 +26,8 @@ export function BimifyDialog() {
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  // Each classed element moved to its IFC class's layer (decision 1400): off by default, the user's layers may be by storey or trade.
+  const [layers, setLayers] = useState(false);
   const error = useSession((s) => s.error);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function BimifyDialog() {
   const apply = async () => {
     if (!request) return;
     setBusy(true);
-    const r = await execute('studio.bimify', request) as Result | null;
+    const r = await execute('studio.bimify', layers ? { ...request, layers: true } : request) as Result | null;
     setBusy(false);
     if (r) setResult(r);
   };
@@ -58,6 +60,7 @@ export function BimifyDialog() {
               <>
                 <p><span className="eyebrow">Classified</span> {result.classified}</p>
                 <p><span className="eyebrow">Made native</span> {result.converted.length}</p>
+                {result.layers && <p><span className="eyebrow">Moved to their layers</span> {result.layers.moved}</p>}
                 {result.kept.length > 0 && <>
                   <p className="eyebrow">Kept as classified solids</p>
                   <ul className="small">{result.kept.map((k) => <li key={k.id}><b>{k.name}</b>: {k.why}</li>)}</ul>
@@ -100,6 +103,11 @@ export function BimifyDialog() {
                     })}
                   </tbody>
                 </table>
+                <label className="row small" data-testid="bimify-layers">
+                  <input type="checkbox" checked={layers} onChange={(e) => setLayers(e.target.checked)} />
+                  <span>Put them on layers named by their IFC class</span>
+                  <button type="button" className="link" onClick={() => useUi.setState({ dialog: 'classLayers' })}>Layers by IFC class…</button>
+                </label>
               </>
             )}
         </div>

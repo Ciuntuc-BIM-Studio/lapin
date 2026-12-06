@@ -220,6 +220,8 @@ public static class MeshRecognition
                     // Made native: what the file said of it kept for the inspector, its group and the rest as they were.
                     var attrs = now.CloneAttrs();
                     attrs["imported"] = new JsonObject { ["ifcClass"] = ClassOf(x), ["name"] = x.Name, ["properties"] = Properties(x) };
+                    // Its layer (decision 1400) as it was.
+                    if (x.Str(ClassLayers.ElementKey) is { Length: > 0 } layer) attrs[ClassLayers.ElementKey] = layer;
                     edit.Replace(now.With(attrs: attrs));
                     foreach (var (c, r) in by) if (c != IfcClass.RelContainedInSpatialStructure && edit.Model.Get(r) != null) edit.RelateAll(c, r, [x.Id]);
                     taken.Add(x.Id);

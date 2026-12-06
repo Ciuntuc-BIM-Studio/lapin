@@ -239,6 +239,16 @@ Un grup sau o componentă e un singur rând, cu piesele citite împreună: mai m
 
 ![Ce a fost clasificat și făcut nativ](shots/studio-bimify-result.webp)
 
+### Layere după clasa IFC
+
+Bifează **Pune-le pe layere numite după clasa lor IFC** în dialog și fiecare element clasificat merge și pe layerul clasei lui: pereții pe **Walls**, plăcile pe **Slabs**, ușile pe **Doors**, ferestrele pe **Windows**, acoperișurile pe **Roofs**, stâlpii pe **Columns**, grinzile pe **Beams** și așa mai departe. Layerele care lipsesc sunt create. E oprit implicit: lasă-l oprit când layerele tale sunt pe clădiri, niveluri sau specialități.
+
+**Gestionare → Layere după clasa IFC** (și sub **Studio → BIM**) ține corespondența. Schimbă numele unui layer în tabel, adaugă o clasă sau **Importă CSV…** un fișier cu rânduri `ClasăIfc,Nume layer`, câte unul pe clasă (de exemplu `IfcWall,Pereți`, `IfcSlab,Plăci`); **Exportă CSV…** scrie corespondența proiectului ca s-o dai mai departe. **Aplică selecției** sau **Aplică tuturor elementelor** mută elementele deja clasificate, și pe cele importate: se schimbă doar layerul lor, niciodată clasa sau altceva. O clasă care nu e în corespondență își păstrează layerul. **Corespondența lui Lapin** aduce înapoi valorile implicite.
+
+![Layere după clasa IFC, corespondența și elementele mutate](shots/class-layers-dialog.webp)
+
+Layerul unui element apare și în proprietățile lui (**Strat**). Sunt layerele proiectului, cele din **Desen → Layere**: oprește un layer acolo și elementele lui sunt ascunse în toate vederile. Exportul IFC scrie fiecare layer ca IfcPresentationLayerAssignment, iar un import IFC citește layerele altui program pe elementele lui.
+
 ## Booleene
 
 **Scade**, **Unește** și **Intersectează** combină orice elemente, primul selectat fiind ținta. Uneltele rămân editabile, iar rezultatul le urmează. **Arată operanzii** arată uneltele ascunse ale unei uniri, ca să le editezi. **Anulează operația** separă din nou elementele.

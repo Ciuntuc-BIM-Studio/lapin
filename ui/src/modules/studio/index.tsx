@@ -814,6 +814,8 @@ const editCageTool: ToolDef = { id: 'studio.subd.edit', label: 'Edit cage', icon
 // The catalogue on the parts (S15); its Parts… button opens the manager.
 /** 3D to BIM (decision 1193): the selected solids classed by their shape, confirmed, and made native where they fit. */
 const bimifyTool: ToolDef = { id: 'studio.bimify', label: 'Classify and convert', icon: ScanSearch, shortcut: 'BF', run: () => useUi.setState({ dialog: 'bimify' }) };
+/** Layers named by IFC class (decision 1400): the mapping, and elements moved to their class's layer. */
+const classLayersTool: ToolDef = { id: 'studio.classLayers', label: 'Layers by IFC class', icon: Layers2, run: () => useUi.setState({ dialog: 'classLayers' }) };
 const partsDialogTool: ToolDef = { id: 'studio.parts', label: 'Parts…', icon: Boxes, run: () => openPlaceCatalog('parts') };
 const partFromSketch: ToolDef = { id: 'studio.partFromSketch', label: 'Part from sketch…', icon: PackagePlus, run: startPartFromSketch };
 // The old ids stay tools (not on the ribbon) so shortcuts, quick slots and saved interfaces that name them keep working.
@@ -898,7 +900,7 @@ const studio: LapinModule = {
       },
       { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch] },
       // Free solids made BIM (decision 1193; in-app idea #232).
-      { label: 'BIM', tools: [bimifyTool] },
+      { label: 'BIM', tools: [bimifyTool], small: [classLayersTool] },
       {
         label: 'Modify',
         tools: [pushPull, roundTool('fillet'), roundTool('chamfer'), shell],

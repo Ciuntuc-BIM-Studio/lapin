@@ -267,9 +267,57 @@ public static partial class IfcImport
             if (ReadProcesses && !o.ReferenceOnly) Processes(edit);
             if (ReadProcesses && !o.ReferenceOnly) Controls(edit);
             Classified(edit);
+            PresentationLayers(edit);
             var left = edit.Model.Entities.Count(e => s.Catalog.Geometry(e.Class) != null && !seen.Contains(e.Id) && e.Class is not (IfcClass.OpeningElement or IfcClass.Annotation or IfcClass.Grid));
             if (left > 0 && elements + updated > 0) notes.Add($"{left} element(s) of the project are not in the file; they stay as they are.");
             if (f.ComplexCount is var complex && complex > 0) notes.Add($"{complex} complex STEP instance(s) (several partial records in one) skipped: Lapin does not read them.");
+        }
+
+        /// <summary>
+        /// The file's layers (decision 1400; in-app idea #232): each IfcPresentationLayerAssignment's name put on the elements whose
+        /// shape representations (or their items) it assigns, as their <c>layer</c>, the layers missing made in the project's list.
+        /// What the file says of its elements, nothing added: an element no layer names keeps none.
+        /// </summary>
+        void PresentationLayers(IEdit edit)
+        {
+            var assignments = f.OfType("IFCPRESENTATIONLAYERASSIGNMENT").Concat(f.OfType("IFCPRESENTATIONLAYERWITHSTYLE")).ToList();
+            if (assignments.Count == 0) return;
+            // A representation's (and its items') product: through its product definition shape.
+            var shapeOf = new Dictionary<int, int>();
+            foreach (var pds in f.OfType("IFCPRODUCTDEFINITIONSHAPE"))
+                foreach (var rep in Refs(pds[2])) shapeOf.TryAdd(rep, pds.Id);
+            var itemOf = new Dictionary<int, int>();
+            foreach (var rep in f.OfType("IFCSHAPEREPRESENTATION"))
+                foreach (var item in Refs(rep[3])) itemOf.TryAdd(item, rep.Id);
+            var productOf = new Dictionary<int, string>();
+            foreach (var e in f.Rooted)
+                if (e.Args.Count >= 7 && e[0] is string { Length: 22 } gid && e[6] is StepRef sr && !productOf.ContainsKey(sr.Id)) productOf[sr.Id] = gid;
+            var layerOf = new Dictionary<string, string>();
+            foreach (var a in assignments)
+            {
+                if (Str(a[0])?.Trim() is not { Length: > 0 } name) continue;
+                foreach (var item in Refs(a[2]))
+                {
+                    var rep = shapeOf.ContainsKey(item) ? item : itemOf.GetValueOrDefault(item, -1);
+                    if (rep >= 0 && shapeOf.TryGetValue(rep, out var pds) && productOf.TryGetValue(pds, out var gid)) layerOf.TryAdd(gid, name);
+                }
+            }
+            var count = 0;
+            var used = new HashSet<string>();
+            foreach (var (gid, layer) in layerOf)
+            {
+                if (edit.Model.Get(gid) is not { } e) continue;
+                used.Add(layer);
+                count++;
+                // Lapin's own file carries it in the element's intent already.
+                if (e.Str(ClassLayers.ElementKey) == layer) continue;
+                var attrs = e.CloneAttrs();
+                attrs[ClassLayers.ElementKey] = layer;
+                edit.Replace(e.With(attrs: attrs));
+            }
+            if (count == 0) return;
+            ClassLayers.Ensure(edit, used);
+            notes.Add($"{count} element(s) on the file's {used.Count} layer(s).");
         }
 
         /// <summary>

@@ -37,6 +37,7 @@ public sealed class VisibilityGraphics
     readonly IModelView m;
     readonly bool in3d;
     readonly Dictionary<string, IReadOnlyList<LayerBand>?> bands = [];
+    HashSet<string>? offLayers;
     readonly IReadOnlyDictionary<string, ViewFilters.Filter> filters;
     readonly Dictionary<(string, string), bool> matched = [];
     ViewFilters.Matcher? matcher;
@@ -213,6 +214,8 @@ public sealed class VisibilityGraphics
         // Outside the view's subject (decision 579): hidden, unless the view shows the rest faded.
         if (!SubjectFaded && OutsideSubject(e)) return true;
         if (LinkRow(e.Str(Links.Key)) is { } row && True(row["hidden"])) return true;
+        // On a layer switched off (decision 1400): hidden in every view, as its drafted shapes are.
+        if (e.Class != IfcClass.Annotation && e.Str(ClassLayers.ElementKey) is { } layer && (offLayers ??= ClassLayers.HiddenLayers(m)).Contains(layer)) return true;
         var g = RulesFor(e);
         if (in3d ? GraphicsSets.Hides3d(g, e) : GraphicsSets.Hides(g, e)) return true;
         // The cores of the load-bearing elements only (decision 500): a partition, a covering, a room's finish not drawn at all,

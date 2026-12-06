@@ -42,6 +42,12 @@ public sealed class Step
     /// </summary>
     public string? OwnerHistory { get; set; }
 
+    /// <summary>
+    /// Told of every entity added (its reference, its name, its attributes in STEP form), for what is written after it that points
+    /// back at it (an element's layer, decision 1400: its representations, gathered as its product is written); null: no one listens.
+    /// </summary>
+    public Action<string, string, string[]>? Observer { get; set; }
+
     /// <summary>Adds an entity; returns its reference (#12).</summary>
     public string Add(string entity, params string[] attributes)
     {
@@ -52,6 +58,7 @@ public sealed class Step
         }
         var id = $"#{_next++}";
         Append(string.Concat(id, "=", entity, "(", string.Join(',', attributes), ");\n"));
+        Observer?.Invoke(id, entity, attributes);
         return id;
     }
 

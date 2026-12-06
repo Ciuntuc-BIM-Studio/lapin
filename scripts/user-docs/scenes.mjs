@@ -12544,6 +12544,24 @@ export const scenes = [
     },
   },
   {
+    // Layers by IFC class (decision 1400; in-app idea #232): the house's walls, slabs, doors and windows moved to the layers of their
+    // classes (Walls, Slabs, Doors, Windows…) from Manage → Layers by IFC class, the mapping beside them.
+    id: 'class-layers',
+    touches: ['core', 'studio', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.tool('manage.classLayers');
+      const dialog = t.page.locator('.dialog[aria-label="Layers by IFC class"]');
+      await dialog.locator('[data-testid="class-layers"] tbody tr').first().waitFor({ timeout: 10000 });
+      await dialog.locator('[data-testid="class-layers-apply"]').click();
+      await dialog.locator('[data-testid="class-layers-result"]').waitFor({ timeout: 10000 });
+      const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall');
+      t.expect(walls.length > 0 && walls.every((n) => n.props.layer === 'Walls'), 'every wall on the layer Walls');
+      await t.shot('class-layers-dialog', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
     // A group as one element (decision 1203; in-app question #237): a reception desk made of three Studio boxes in the house, grouped,
     // classed Furniture in its properties with a type's name, then counted in the furniture schedule.
     id: 'group-classed',

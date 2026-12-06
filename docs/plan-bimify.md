@@ -66,12 +66,19 @@ conversion of **Studio solids** (not only references) to native elements, and th
    and beams made native within the gate. Tests: `BimifyTests` (8), `bimifyModel.test.ts` (3).
    **Groups as one unit (done, 06.12.2026, decision 1203; in-app question #237).** `studio.classify` gives a group or a
    component one row (`kind: group | component`), `studio.bimify` classes it (`ClassedGroups.Set`). Tests: `ClassedGroupTests`.
-2. **Stage 2 — IFC-class layers.** An element attribute `layer` (a model layer, beside the drafting layers), written to IFC as
-   IfcPresentationLayerAssignment and read back; the mapping IFC class → layer name (Walls, Slabs, Doors, Windows, Roofs,
-   Columns, Beams by default) in the project's drafting standards, editable in Manage, imported and exported as a CSV file
-   of `IfcClass,Layer name` lines; an option in the dialog, off by default, that moves the classified elements to their
-   layers (creating the missing ones), and a **Layers from IFC classes** command for elements already classified (only the
-   layer changes). Visibility/Graphics filters by layer.
+2. **Stage 2 — IFC-class layers (done, 07.12.2026, decision 1400).** A model element's `layer` attribute names one of the project's
+   drafting layers (`draftLayers`, the one list of Draft → Layers); `ClassLayers` (Platform) keeps the mapping IFC class → layer
+   on the project (`classLayers`; none stored: Walls, Slabs, Doors, Windows, Roofs, Columns, Beams, Members, Plates, Stairs,
+   Railings, Coverings, Curtain walls, Footings, Furniture), reads and writes it as a CSV file of `IfcClass,Layer name` lines
+   (a comma, semicolon or tab between, a name quoted, a heading and `#` comments skipped), and moves elements to their class's
+   layer making the missing ones, only the layer changing (`layers.fromClasses`; `layers.setClassMap`, `layers.set`,
+   `layers.classMap`). **Manage → Layers by IFC class** (also Studio → BIM) edits the mapping, imports and exports the CSV and
+   applies it to the selection or every element; Classify and convert has **Put them on layers named by their IFC class**
+   (`studio.bimify {layers: true}`, off by default); Properties shows an element's **Layer**. A layer switched off hides its
+   elements in every view (`VisibilityGraphics.Hides`). The IFC export writes an IfcPresentationLayerAssignment per layer over
+   the elements' shape representations (`Step.Observer` notes them as they are written); the import reads another program's
+   assignments (and IfcPresentationLayerWithStyle) onto its elements, the file's layers made in the project. A solid made native
+   keeps its layer (`MeshRecognition`). Tests: `ClassLayersTests` (7), `classLayersModel.test.ts` (3).
 3. **Stage 3 — more shapes made native.** Roofs from leaning plates (a roof plane of the roof configurator, or a sloped
    slab), stepped and L-shaped walls (a wall per straight run, joined), slabs with holes and sloped edges (a slab's edge
    angle), round and polygonal columns, beams on a slope (a member), footings (a block under a column or wall).
