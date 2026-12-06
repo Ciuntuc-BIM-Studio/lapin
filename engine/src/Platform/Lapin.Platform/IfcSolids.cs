@@ -84,6 +84,20 @@ public interface IIfcExportFilter
 }
 
 /// <summary>
+/// Voids a module cuts into an element that are no opening entities of the model (a Studio cutter body taken away from the parts of
+/// its assembly, decision 1233): the IFC export writes each an <c>IfcOpeningElement</c> with <see cref="IfcElementVoid.Body"/> (world,
+/// metres) voiding the element (<c>IfcRelVoidsElement</c>), its GlobalIds derived from <see cref="IfcElementVoid.Key"/>, the same at
+/// every export. The element's body is then written uncut (its geometry with <c>CutOpenings: false</c>).
+/// </summary>
+public interface IIfcElementVoids
+{
+    IEnumerable<IfcElementVoid> VoidsOf(IModelView model, Entity element, IServices services);
+}
+
+/// <summary>One void of <see cref="IIfcElementVoids"/>: a key stable across exports, its name, what made it, and its body.</summary>
+public sealed record IfcElementVoid(string Key, string Name, string? Description, Lapin.Geometry.Solid Body);
+
+/// <summary>
 /// An element of parts (a beam-and-block floor, a timber or CLT floor) as one plain body (#140): <see cref="Body"/> its whole thickness
 /// over its outline (its own holes out); <see cref="Bottom"/> (model z) and <see cref="Depth"/> when that body is its outline extruded
 /// straight up, null when it is not (a shaped floor).

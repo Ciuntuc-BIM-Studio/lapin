@@ -23,10 +23,22 @@ public sealed partial class StudioModule
 
     const double Past = 1e-3;
 
-    public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services)
+    public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services) => Build(e, m, services, raw: false);
+
+    /// <summary>
+    /// A Studio element's geometry; <paramref name="raw"/>: its bodies as made, cutters among them and none cut by priorities (what a
+    /// cutter takes away, <see cref="Cutters.SolidsOf"/>); else as the views have it, its cutters drawn as a ghost (decision 1233).
+    /// </summary>
+    internal static ElementGeometry? Build(Entity e, IModelView m, IServices? services, bool raw)
+    {
+        var g = Made(e, m, services, raw);
+        return raw || g == null ? g : Cutters.Ghost(e, g) ?? g;
+    }
+
+    static ElementGeometry? Made(Entity e, IModelView m, IServices? services, bool raw)
     {
         if (Thick.Is(e.Str("operation")) || e.Str("operation") == Thick.BoxSlab) return ThickGeometry(e, m, services);
-        if (Parts.IsInstance(e)) return PartGeometry(e, m, services);
+        if (Parts.IsInstance(e)) return PartGeometry(e, m, services, raw);
         if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
         var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
         var (solid, sketchPlan, problem) = Base(e, m, services, null);
@@ -58,7 +70,7 @@ public sealed partial class StudioModule
         var parts = new List<GeometryPart> { new(e.Name, color, solid, material, "body") { Smooth = e.Str("operation") == SubDOperation } };
         // Cut by what ranks above it (walls through a pavement…); its envelope for others is the uncut solid. A void
         // only cuts what it is a tool of: nothing ranks over it.
-        if (!IsVoid(e)) parts = CutPriorities.Apply(e, m, services, parts, problems);
+        if (!IsVoid(e) && !raw && !Cutters.IsWhole(e)) parts = CutPriorities.Apply(e, m, services, parts, problems);
         return new ElementGeometry(parts, plan, plan.SelectMany(p => p.Points).ToList(), problems.Count > 0 ? problems : null);
     }
 
@@ -67,7 +79,7 @@ public sealed partial class StudioModule
     /// Studio solid. Untouched by steps or cuts, it is an instance of the body its part and values share (decision 520 P3): the
     /// interface draws one mesh for all of them, the IFC export maps the type's.
     /// </summary>
-    static ElementGeometry PartGeometry(Entity e, IModelView m, IServices? services)
+    static ElementGeometry PartGeometry(Entity e, IModelView m, IServices? services, bool raw)
     {
         if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
         var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
@@ -85,11 +97,13 @@ public sealed partial class StudioModule
             if (done.Count == 0) return new ElementGeometry([], Diagnostics: problems.Count > 0 ? [.. problems.Distinct()] : ["Nothing is left of the part."]);
             parts = done;
         }
-        if (parts.Count > 0 && !IsVoid(e))
+        if (parts.Count > 0 && !IsVoid(e) && !raw && !Cutters.IsWhole(e))
         {
-            var cut = CutPriorities.Apply(e, m, services, parts, problems);
-            if (cut.Count != parts.Count || cut.Where((p, i) => !ReferenceEquals(p, parts[i])).Any()) shared = null;
-            parts = cut;
+            // Its own bodies only: its cutter bodies (decision 1233) are what it takes away, never cut themselves.
+            var own = parts.Where(p => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) != true).ToList();
+            var cut = CutPriorities.Apply(e, m, services, own, problems);
+            if (cut.Count != own.Count || cut.Where((p, i) => !ReferenceEquals(p, own[i])).Any()) shared = null;
+            if (shared == null || own.Count != parts.Count) parts = [.. cut, .. parts.Where(p => p.Key?.StartsWith(Cutters.KeyPrefix, StringComparison.Ordinal) == true)];
         }
         if (IsVoid(e)) shared = null;
         return new ElementGeometry(parts, Diagnostics: problems.Count > 0 ? [.. problems.Distinct()] : null, Instance: shared);

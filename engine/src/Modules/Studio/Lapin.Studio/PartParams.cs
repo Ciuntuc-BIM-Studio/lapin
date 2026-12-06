@@ -36,11 +36,13 @@ public static class PartParams
     internal static string? FormulaOf(JsonObject p) => ((string?)p["formula"])?.Trim() is { Length: > 0 } f ? f : null;
     internal static bool IsDerived(JsonObject p) => FormulaOf(p) != null;
     internal static bool IsInstance(JsonObject p) => Flag(p["instance"]) ?? true;
+    /// <summary>A parameter the placed part takes from its assembly's host when it stands in one (decision 1233, <see cref="Parts.Followed"/>).</summary>
+    internal static bool Follows(JsonObject p) => (Flag(p["follows"]) ?? false) && !IsDerived(p) && !IsText(p);
     internal static bool IsText(JsonObject p) => (string?)p["kind"] == "text";
     /// <summary>The measure a parameter is marked as (length, count, area, volume), or null: none, as before R6.</summary>
     internal static string? MeasureOf(JsonObject p) => p["measure"] is JsonValue v && v.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 } m && m != "none" ? m : null;
 
-    static List<JsonObject> ParamsOf(JsonObject def) => [.. (def["params"] as JsonArray ?? []).OfType<JsonObject>()];
+    internal static List<JsonObject> ParamsOf(JsonObject def) => [.. (def["params"] as JsonArray ?? []).OfType<JsonObject>()];
 
     /// <summary>A key a formula can read: a letter, then letters, digits or _, at most 24, not a word formulas keep.</summary>
     internal static string ValidKey(string? given)
@@ -241,7 +243,7 @@ public static class PartParams
     /// <paramref name="over"/> over both for any parameter not derived (a flex in the edit mode), then the derived ones worked out in
     /// their order. Never throws: what does not hold is in <see cref="Resolved.Problems"/>.
     /// </summary>
-    public static Resolved Resolve(JsonObject def, JsonObject? own, JsonObject? over = null)
+    public static Resolved Resolve(JsonObject def, JsonObject? own, JsonObject? over = null, JsonObject? follow = null)
     {
         var r = new Resolved();
         var ps = ParamsOf(def);
@@ -260,6 +262,8 @@ public static class PartParams
                 continue;
             }
             var v = Num(p["default"]) ?? 0;
+            // What it follows from its assembly (decision 1233), under a value of its own.
+            if (inst && Follows(p) && Num(Lookup(follow, key)) is { } fl) { v = fl; r.Sources[key] = "assembly"; }
             if (inst && Num(Lookup(own, key)) is { } o) { v = o; r.Sources[key] = "instance"; }
             if (Num(Lookup(over, key)) is { } f) v = f;
             if (OutOfBounds(p, v) is { } why) r.Problems[key] = why;
@@ -305,7 +309,7 @@ public static class PartParams
         // What the parameter table keeps: kept when given, never required.
         foreach (var text in new[] { "unit", "group", "description" })
             if (po[text] is JsonValue tv && tv.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 } st) pc[text] = st;
-        foreach (var flag in new[] { "instance", "published" })
+        foreach (var flag in new[] { "instance", "published", "follows" })
             if (Flag(po[flag]) is { } fb) pc[flag] = fb;
         // A measure (R6): the placed part gives it as a quantity of that kind (Lapin_PartQuantities), for estimates and schedules.
         if (MeasureOf(po) is { } measure)
@@ -438,7 +442,7 @@ public static class PartParams
             if (ch[text] is JsonValue tv && tv.TryGetValue<string>(out var s) && s.Trim().Length > 0) p[text] = s.Trim();
             else p.Remove(text);
         }
-        foreach (var flag in new[] { "instance", "published" })
+        foreach (var flag in new[] { "instance", "published", "follows" })
             if (ch.ContainsKey(flag)) p[flag] = Flag(ch[flag]) ?? throw new CommandException($"{flag} is true or false.");
         foreach (var bound in new[] { "min", "max" })
         {

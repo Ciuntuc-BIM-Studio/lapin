@@ -44,7 +44,7 @@ public sealed class PartIfc : IIfcTypeShapes, IIfcElementSets
     public IEnumerable<IfcStandardSet> Sets(IModelView model, Entity element)
     {
         if (!Parts.IsInstance(element) || Parts.DefOf(Parts.TypeOf(model, element)) is not { } def) yield break;
-        var r = PartParams.Resolve(def, Parts.OwnOf(def, element));
+        var r = PartParams.Resolve(def, Parts.OwnOf(def, element), null, Parts.Followed(model, def, element));
         var props = Params(def).Where(p => PartParams.IsInstance(p) || PartParams.IsDerived(p)).Select(p => Property(p, r)).OfType<IfcStandardProperty>().ToList();
         if (props.Count > 0) yield return new IfcStandardSet(SetName, props);
     }

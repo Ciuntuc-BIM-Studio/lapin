@@ -148,6 +148,9 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): a configurator's element of members, nodes and panels.
         Domes.Register(r);
         r.Service<IGeometryFilter>(this);
+        // Cutter bodies (decision 1233): their cuts written to IFC as openings voiding what they cut.
+        r.Service<IIfcElementVoids>(new CutterVoids());
+        Cutters.Register(r);
         // What its solids are exactly, for the IFC (advanced B-rep) and STEP exports (docs/plan-studio-freeform.md §9).
         r.Service<IIfcExactBodies>(new StudioExactBodies());
         r.Service<IProjectUpgrade>(new RampSolidUpgrade());
@@ -598,6 +601,13 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     public static bool IsVoid(Entity e) => e.Str("operation") != null && e.Attrs["void"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     public ElementGeometry? Apply(Entity e, ElementGeometry g, IModelView m, IServices services)
+    {
+        // What the assembly's cutters take away (decision 1233), then the live booleans on what is left.
+        var cut = e.Str("operation") != null ? Cutters.Apply(e, g, m, services) : null;
+        return Booleans(e, cut ?? g, m, services) ?? cut;
+    }
+
+    ElementGeometry? Booleans(Entity e, ElementGeometry g, IModelView m, IServices services)
     {
         if (e.Class == IfcClass.Annotation) return g.Lines is { Count: > 0 } && (ConsumedOnFace(e, m) || ConsumedOnPlan(e, m) || Flag(e.Attrs[HiddenKey])) ? g with { Lines = [] } : null;
         var rels = m.RelationsOf(e.Id).Where(x => x.Class == IfcClass.RelInterferesElements).ToList();

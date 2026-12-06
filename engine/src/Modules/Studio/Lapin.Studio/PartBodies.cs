@@ -17,7 +17,12 @@ public static class PartBodies
     public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
     internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness"];
-    public static readonly string[] Modes = ["new", "join", "cut"];
+    /// <summary>
+    /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
+    /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
+    /// </summary>
+    public static readonly string[] Modes = ["new", "join", "cut", Cutter];
+    public const string Cutter = "cutter";
     /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
     public const string AutoHoles = "auto";
 
@@ -36,6 +41,8 @@ public static class PartBodies
     internal sealed class Item(string name, string? material, Solid solid, Func<JsonObject, (Solid? Inner, string? Problem)>? inner)
     {
         public string Name { get; } = name;
+        /// <summary>A cutter body (<see cref="Cutter"/>): steps may work on it, the part's own bodies never take it in.</summary>
+        public bool IsCutter { get; init; }
         public string? Material { get; } = material;
         Solid _solid = solid;
         /// <summary>The body; a free form's made into another (cut, joined, a step) stays smooth for the views (decision 1154).</summary>
@@ -47,6 +54,9 @@ public static class PartBodies
     {
         /// <summary>The bodies a name stands for now: its own, or the one it was joined to.</summary>
         public IEnumerable<Item> Of(string? name) => name == null ? Items : Items.Where(i => i.Name.Equals(Hosts.GetValueOrDefault(name, name), StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The part's own bodies a name stands for (a cut or a join never takes a cutter in).</summary>
+        public IEnumerable<Item> Own(string? name) => Of(name).Where(i => !i.IsCutter);
     }
 
     static IEnumerable<JsonObject> Objects(JsonNode? n) => (n as JsonArray ?? []).OfType<JsonObject>();
@@ -78,6 +88,12 @@ public static class PartBodies
     {
         var mode = (string?)b["mode"] ?? "new";
         var of = (string?)b["of"];
+        // A cutter is kept apart, as it is: the assembly's other parts take it away (Cutters), the part itself never does.
+        if (mode == Cutter)
+        {
+            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsCutter = true }));
+            return;
+        }
         if (mode != "new" && _booleans == null)
         {
             r.Problems.Add($"{name}: it needs the boolean library (manifold), missing here.");
@@ -86,7 +102,7 @@ public static class PartBodies
         }
         if (mode == "cut")
         {
-            foreach (var t in r.Of(of).ToList())
+            foreach (var t in r.Own(of).ToList())
             {
                 var tools = pieces.Where(p => Meet(p.Solid, t.Solid)).Select(p => Flush.Proud(p.Solid, t.Solid)).ToList();
                 if (tools.Count == 0) continue;
@@ -94,7 +110,7 @@ public static class PartBodies
             }
             return;
         }
-        if (mode == "join" && (of == null ? r.Items.LastOrDefault() : r.Of(of).FirstOrDefault()) is { } host
+        if (mode == "join" && (of == null ? r.Items.LastOrDefault(i => !i.IsCutter) : r.Own(of).FirstOrDefault()) is { } host
             && _booleans!.Union([host.Solid, .. pieces.Select(p => Flush.Sunk(p.Solid, host.Solid))], host.Solid.Tag) is { } one)
         {
             host.Solid = SmoothBodies.Carry(one, [.. pieces.Select(p => p.Solid)]);

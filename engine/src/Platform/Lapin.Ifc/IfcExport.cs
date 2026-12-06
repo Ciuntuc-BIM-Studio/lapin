@@ -1076,6 +1076,7 @@ public static partial class IfcExport
             if (fittings.Count > 0) Parts(e, kind, fittings, place, fr, entity);
             Openings(e, entity, place, z0, voids);
             KeptOpenings(e, entity, place, z0);
+            ModuleVoids(e, entity, place, z0);
             if (swept != null) SweptOpenings(e, swept, entity, place, fr);
             if (swept is { Parts.Count: > 0 }) SweptParts(e, swept, entity, spatial, place, fr, parts);
             Properties(e, kind, entity, type, hostedBy != null ? [("LapinHost", hostedBy.Id)] : null);
@@ -2446,6 +2447,19 @@ public static partial class IfcExport
                         Single("Depth", Typed("IFCPOSITIVELENGTHMEASURE", R(p.Depth))),
                     };
                     Define(opening, f.Add("IFCPROPERTYSET", Gid(p.Key, "provision-pset"), Null, S(ProvisionSetName), Null, L(props)), Gid(p.Key, "provision-pset-rel"));
+                }
+        }
+
+        /// <summary>The voids modules cut into an element that are no openings of the model (a Studio cutter's, decision 1233): each an IfcOpeningElement voiding it.</summary>
+        void ModuleVoids(Entity e, string entity, string place, double z0)
+        {
+            foreach (var hook in s.Catalog.All<IIfcElementVoids>())
+                foreach (var v in hook.VoidsOf(m, e, s.Catalog))
+                {
+                    if (v.Body.Faces.Length == 0) continue;
+                    var shape = f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { BodyOf([Brep(v.Body, null, Frame.AtZ(z0))]) }));
+                    var opening = f.Add("IFCOPENINGELEMENT", Gid("lapin-void", v.Key), Null, S(v.Name), v.Description is { } d ? S(d) : Null, Null, Place(place, 0), shape, Null, E("OPENING"));
+                    f.Add("IFCRELVOIDSELEMENT", Gid("lapin-void-rel", v.Key), Null, Null, Null, entity, opening);
                 }
         }
 

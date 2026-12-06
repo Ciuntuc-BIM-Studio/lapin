@@ -53,9 +53,9 @@ public static class Parts
     /// ones worked out (<see cref="PartParams.Resolve"/>); texts are left out (formulas read numbers). Throws with the first value
     /// that does not hold (out of its bounds, a formula that does not read).
     /// </summary>
-    public static Dictionary<string, double> Values(JsonObject def, JsonObject? own, JsonObject? over = null)
+    public static Dictionary<string, double> Values(JsonObject def, JsonObject? own, JsonObject? over = null, JsonObject? follow = null)
     {
-        var r = PartParams.Resolve(def, own, over);
+        var r = PartParams.Resolve(def, own, over, follow);
         if (r.Problems.Count > 0) throw new CommandException(r.Problems.Values.First());
         return r.Numbers;
     }
@@ -84,7 +84,11 @@ public static class Parts
 
     /// <summary>The bodies of a part for some values, in the part's own frame (metres): each with its name and material role (<see cref="PartBodies"/>).</summary>
     public static List<(string Name, string? Material, Solid Solid)> Bodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
-        [.. PartBodies.Build(def, values).Items.Select(i => (i.Name, i.Material, i.Solid))];
+        [.. PartBodies.Build(def, values).Items.Where(i => !i.IsCutter).Select(i => (i.Name, i.Material, i.Solid))];
+
+    /// <summary>Every body of a part for some values, its cutters (decision 1233) among them, each saying whether it is one.</summary>
+    public static List<(string Name, string? Material, Solid Solid, bool Cutter)> AllBodies(JsonObject def, IReadOnlyDictionary<string, double> values) =>
+        [.. PartBodies.Build(def, values).Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter))];
 
     // ------------------------------------------------------------ sizes (docs/plan-parts-editor.md §2)
 
@@ -102,6 +106,39 @@ public static class Parts
         {
             if (o.Select(x => x.Key).FirstOrDefault(x => x.Equals(k, StringComparison.OrdinalIgnoreCase)) is { } had) o.Remove(had);
             o[k] = v?.DeepClone();
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// A placed part's values as its body is built with them: its own (and its size's) over what it follows from its assembly
+    /// (<see cref="Followed"/>) over the part's defaults, the derived ones worked out.
+    /// </summary>
+    public static Dictionary<string, double> ValuesIn(IModelView m, JsonObject def, Entity e, JsonObject? over = null) =>
+        Values(def, OwnOf(def, e), over, Followed(m, def, e));
+
+    /// <summary>
+    /// What a placed part takes from its assembly (decision 1233): for each of its parameters marked <c>follows</c>, the value of the
+    /// parameter of that key of the assembly's host, the first placed part of the same group (by its order in the model) that follows
+    /// nothing itself and has that parameter, worked out on every ask, never stored. Null when it follows nothing or stands in no group.
+    /// </summary>
+    public static JsonObject? Followed(IModelView m, JsonObject def, Entity e)
+    {
+        var keys = PartParams.ParamsOf(def).Where(PartParams.Follows).Select(p => (string)p["key"]!).ToList();
+        if (keys.Count == 0 || Groups.Of(m, e.Id) is not { } group) return null;
+        var members = Groups.MembersOf(m, group.Id).ToList();
+        if (members.Count > Cutters.MaxMembers) return null;
+        JsonObject? o = null;
+        foreach (var hostId in members.Where(x => x != e.Id).OrderBy(m.Order))
+        {
+            if (m.Get(hostId) is not { } host || !IsInstance(host) || DefOf(TypeOf(m, host)) is not { } hostDef) continue;
+            var hostParams = PartParams.ParamsOf(hostDef);
+            if (hostParams.Any(PartParams.Follows)) continue;
+            var resolved = PartParams.Resolve(hostDef, OwnOf(hostDef, host));
+            foreach (var key in keys)
+                if ((o == null || !o.ContainsKey(key)) && resolved.Numbers.FirstOrDefault(kv => kv.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) is { Key: not null } hit)
+                    (o ??= [])[key] = hit.Value;
+            if (o != null && o.Count == keys.Count) break;
         }
         return o;
     }
@@ -186,8 +223,10 @@ public static class Parts
         }
         if (((string?)o["description"])?.Trim() is { Length: > 0 } desc) def["description"] = desc;
         if (((string?)o["planSymbol"])?.Trim() is { Length: > 0 } sym) def["planSymbol"] = sym;
+        // What its cutter bodies take by default (decision 1233): a word of the bodies' names, their elements', materials' or classes.
+        if (((string?)o[Cutters.FilterKey])?.Trim() is { Length: > 0 } word) def[Cutters.FilterKey] = word;
         // Built with its defaults: every corner, depth and condition reads, and something is made.
-        if (Bodies(def, Values(def, null)).Count == 0 && members == null) throw new CommandException("With its defaults the part makes no body.");
+        if (AllBodies(def, Values(def, null)).Count == 0 && members == null) throw new CommandException("With its defaults the part makes no body.");
         return def;
     }
 
@@ -309,7 +348,7 @@ public static class Parts
         var type = TypeOf(m, e);
         if (DefOf(type) is not { } def) return ([], ["Its part is gone, or no longer has a definition."], null);
         Dictionary<string, double> values;
-        try { values = Values(def, OwnOf(def, e)); }
+        try { values = ValuesIn(m, def, e); }
         catch (CommandException ex) { return ([], [ex.Message], null); }
         var set = SetOf(type!.Id, def, values);
         if (set.Error is { } error) return ([], [error], null);
@@ -379,7 +418,7 @@ public static class Parts
                 try
                 {
                     var made = PartBodies.Build(def, frozen);
-                    return ([.. made.Items.Select(i => (i.Name, i.Material, i.Solid))], null, made.Problems);
+                    return ([.. made.Items.Select(i => (i.Name, i.Material, i.Solid, i.IsCutter))], null, made.Problems);
                 }
                 catch (CommandException ex) { return (null, ex.Message, []); }
             });
@@ -623,7 +662,7 @@ public static class Parts
     public static JsonNode Preview(JsonObject a, IModelView m, bool strict = true)
     {
         JsonObject def;
-        JsonObject? own = null;
+        JsonObject? own = null, follow = null;
         Func<Vec3, Vec3>? place = null;
         if (a["def"] != null) def = Check(a["def"]);
         else if (m.Get((string?)a["id"] ?? "") is { } x && IsInstance(x))
@@ -631,11 +670,12 @@ public static class Parts
             // The stored definition (not checked again, so the sketches' solves stay cached across a flex).
             def = DefOf(TypeOf(m, x)) ?? throw new CommandException("Its part is gone, or no longer has a definition.");
             own = OwnOf(def, x);
+            follow = Followed(m, def, x);
             place = Placing(x, m).Place;
         }
         else def = DefOf(Require(m, (string?)a["id"]))!;
-        List<(string Name, string? Material, Solid Solid)> bodies;
-        try { bodies = Bodies(def, Values(def, own, a["values"] as JsonObject)); }
+        List<(string Name, string? Material, Solid Solid, bool Cutter)> bodies;
+        try { bodies = AllBodies(def, Values(def, own, a["values"] as JsonObject, follow)); }
         catch (CommandException ex) when (!strict)
         {
             return new JsonObject { ["ok"] = false, ["reason"] = ex.Message, ["bodies"] = new JsonArray() };
@@ -649,6 +689,8 @@ public static class Parts
             ["bodies"] = new JsonArray(bodies.Select(b => (JsonNode)new JsonObject
             {
                 ["name"] = b.Name,
+                // A cutter (decision 1233): drawn as one, not counted in the part's volume.
+                ["cutter"] = b.Cutter ? true : null,
                 ["edges"] = new JsonArray(b.Solid.Faces.SelectMany(f => f.Outer.Select((v, k) => (v, w: f.Outer[(k + 1) % f.Outer.Length])))
                     .Select(e => Edge(to(b.Solid.Vertices[e.v]), to(b.Solid.Vertices[e.w]))).ToArray()),
                 ["volume"] = Math.Round(Measure.Volume(b.Solid), 9),
@@ -705,7 +747,7 @@ public static class Parts
         {
             var def = DefOf(type);
             // Never throws: a value that does not hold shows its problem on its parameter.
-            var resolved = def != null ? PartParams.Resolve(def, OwnOf(def, e)) : null;
+            var resolved = def != null ? PartParams.Resolve(def, OwnOf(def, e), null, Followed(m, def, e)) : null;
             var values = resolved?.Numbers ?? [];
             var (place, dir, _) = Placing(e, m);
             // The part's own sketches (§9 point 2): solved with this instance's values, their constraints and how they stand. Their
@@ -800,6 +842,7 @@ public static class Parts
                 foreach (var bound in new[] { "min", "max" }) if (Num(p.Source[bound]) is { } bv) o[bound] = bv;
                 foreach (var t in new[] { "unit", "group", "description" }) if ((string?)p.Source[t] is { } s) o[t] = s;
                 if (PartParams.MeasureOf(p.Source) is { } measure) o["measure"] = measure;
+                if (PartParams.Follows(p.Source)) o["follows"] = true;
                 if (shown["problem"] is { } problem) o["problem"] = problem.DeepClone();
                 ps.Add((JsonNode)o);
             }
@@ -906,7 +949,16 @@ public static class Parts
         r.Command("updatePart", "Change part", (ctx, a) => Update(ctx, a, Require(ctx.Model, (string?)a["id"], withDef: false)));
         r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false)));
         // A part placed: {typeId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
-        r.Command("placePart", "Place part", (ctx, a) => Place(ctx, a, Require(ctx.Model, (string?)a["typeId"])));
+        // into: a placed part's id, or "auto": the part placed is inserted into that one's assembly, or the one its point falls in
+        // (decision 1233: a shelf's pin holes clicked into a carcass, as a door is clicked into its wall); none there, it stands alone.
+        // with: [{typeId, values?}], parts placed with it and inserted into it in the same step (a carcass with its adjustable shelf).
+        r.Command("placePart", "Place part", PlaceInto);
+        // {key} or {keys}: Lapin's own parts (BuiltinParts) in the project, the ones added before or new; their ids.
+        r.Command("addBuiltinPart", "Add Lapin's part", (ctx, a) =>
+        {
+            var keys = a["keys"] is JsonArray ks ? ks.Select(x => (string?)x).OfType<string>().ToList() : [(string?)a["key"] ?? ""];
+            return new JsonObject { ["ids"] = new JsonArray([.. BuiltinParts.Add(ctx, keys).Select(x => (JsonNode)x)]) };
+        });
         r.Command("setPartValues", "Part values", SetValues);
         r.Command("partFromSketch", "Part from sketch", (ctx, a) => FromSketch(ctx, a, "Part"));
         r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model)));
@@ -918,6 +970,44 @@ public static class Parts
         PartSubD.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
+    }
+
+    /// <summary>
+    /// <c>studio.placePart</c>: the part placed; with <c>into</c> (a placed part's id, or <c>"auto"</c>: the one its point falls in) put
+    /// into that one's assembly (decision 1233: a shelf's pin holes clicked into a carcass, as a door is clicked into its wall; none
+    /// there, it stands alone); with <c>with</c> ([{typeId, values?}]) parts placed with it and inserted into it. One undo step.
+    /// </summary>
+    static JsonNode? PlaceInto(ICommandContext ctx, JsonObject a)
+    {
+        var placed = (JsonObject)Place(ctx, a, Require(ctx.Model, (string?)a["typeId"]))!;
+        var id = (string)placed["id"]!;
+        if ((string?)a["into"] is { Length: > 0 } into)
+        {
+            var host = into == "auto"
+                ? Cutters.HostAt(ctx, Spatial.StoreyOf(ctx.Model, id)!.Id, Args.Point(a["at"], "where it stands"), id)
+                : ctx.Model.Get(into) ?? throw new CommandException("There is no such part to insert into.");
+            if (host != null)
+            {
+                var inserted = Cutters.InsertInto(ctx, id, host.Id);
+                placed["hostId"] = inserted["hostId"]?.DeepClone();
+                placed["groupId"] = inserted["groupId"]?.DeepClone();
+            }
+        }
+        if (a["with"] is JsonArray with && with.Count > 0)
+        {
+            var ids = new JsonArray();
+            foreach (var w in with.OfType<JsonObject>())
+            {
+                var one = new JsonObject { ["typeId"] = (string?)w["typeId"], ["storeyId"] = Spatial.StoreyOf(ctx.Model, id)?.Id, ["at"] = a["at"]?.DeepClone() };
+                if (w["values"] is JsonObject wv) one["values"] = wv.DeepClone();
+                var withId = (string)((JsonObject)Place(ctx, one, Require(ctx.Model, (string?)w["typeId"]))!)["id"]!;
+                var inserted = Cutters.InsertInto(ctx, withId, id);
+                placed["groupId"] = inserted["groupId"]?.DeepClone();
+                ids.Add((JsonNode)withId);
+            }
+            placed["with"] = ids;
+        }
+        return placed;
     }
 
     // The shared bodies' cache (declared here, after the commands, so the catalogue's reading of this file finds the commands' class).
@@ -936,9 +1026,9 @@ public static class Parts
     /// One set of values' bodies in the part's own frame, built once on first ask (a failure kept as its reason), with the
     /// geometry parts made of them (by the materials' colours as they stand) and their mirror image, made when first asked.
     /// </summary>
-    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error, List<string> Problems)> build)
+    internal sealed class BodySet(string key, Func<(List<(string Name, string? Material, Solid Solid, bool Cutter)>? Bodies, string? Error, List<string> Problems)> build)
     {
-        readonly Lazy<(List<(string Name, string? Material, Solid Solid)>? Bodies, string? Error, List<string> Problems)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
+        readonly Lazy<(List<(string Name, string? Material, Solid Solid, bool Cutter)>? Bodies, string? Error, List<string> Problems)> _built = new(build, LazyThreadSafetyMode.ExecutionAndPublication);
         readonly Dictionary<(bool Mirror, string? Over, string? Fallback), (string Signature, IReadOnlyList<GeometryPart> Parts)> _local = [];
 
         public string Key { get; } = key;
@@ -968,7 +1058,8 @@ public static class Parts
             lock (this)
             {
                 if (_local.TryGetValue((mirror, over, fallback), out var k) && k.Signature == signature) return k.Parts;
-                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, "part:" + b.Name) { Smooth = SmoothBodies.Is(b.Solid) }).ToList();
+                // A cutter body (decision 1233) keyed apart: the placed part draws it as a ghost and its assembly's other parts take it away.
+                var parts = bodies.Select((b, i) => new GeometryPart(b.Name, mats[i]?.Str("color") ?? "#b9b2a6", mirror ? Mirrored(b.Solid) : b.Solid, mats[i]?.Id, (b.Cutter ? Cutters.KeyPrefix : "part:") + b.Name) { Smooth = SmoothBodies.Is(b.Solid) }).ToList();
                 _local[(mirror, over, fallback)] = (signature, parts);
                 return parts;
             }
