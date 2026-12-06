@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Strecken",
+  "Solid operations": "Solid-Operationen",
+  "Subtract with upward extrusion": "Subtrahieren mit Extrusion nach oben",
+  "Subtract with downward extrusion": "Subtrahieren mit Extrusion nach unten",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Vom zuerst gewählten Element subtrahiert. Die Operatoren bleiben, wie sie sind: der Schnitt folgt ihnen.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Vom zuerst gewählten Element subtrahiert, die Operatoren nach oben extrudiert: alles über ihnen wird ebenfalls weggeschnitten.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Vom zuerst gewählten Element subtrahiert, die Operatoren nach unten extrudiert: alles unter ihnen wird ebenfalls weggeschnitten.",
+  "Only what the elements share is left, in the first selected.": "Im zuerst gewählten Element bleibt nur, was die Elemente gemeinsam haben.",
+  "Added into the first selected. The others stay editable through Show operands.": "Zum zuerst gewählten Element hinzugefügt. Die anderen bleiben über Operanden anzeigen bearbeitbar.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Zuerst das Ziel wählen, dann die Operatoren mit Umschalt-Klick wählen (die Elemente, die es schneiden oder mit ihm verbunden werden).",
+  "Select the elements whose operations to remove.": "Die Elemente wählen, deren Operationen entfernt werden sollen.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Objekte zum Strecken mit Kreuzen-Fenster wählen: erste Ecke [CPolygon]",
+  "Opposite corner": "Gegenüberliegende Ecke",
+  "Crossing polygon: next corner [Undo], Enter to close": "Kreuzen-Polygon: nächste Ecke [Undo], Enter zum Schließen",
+  "Nothing crosses the window.": "Nichts kreuzt das Fenster.",
+  "Nothing in the window has a point to stretch.": "Nichts im Fenster hat einen Punkt zum Strecken.",
+  "Add folder": "Ordner hinzufügen",
+  "No folder": "Kein Ordner",
+  "The folder it sits in": "Der Ordner, in dem es liegt",
+  "Remove folder": "Ordner entfernen",
+  "Controls": "Steuerelemente",
+  "Add control": "Steuerelement hinzufügen",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Eine platzierte Kopie zeigt jedes Steuerelement als blauen Punkt mit seinen Griffen: ein Klick setzt eines seiner Attribute, dreht oder spiegelt es.",
+  "Next value of an attribute": "Nächster Wert eines Attributs",
+  "Attribute on or off": "Attribut ein oder aus",
+  "Remove the control": "Das Steuerelement entfernen",
+  "Where it is: x (mm from the insertion point)": "Wo es liegt: x (mm vom Einfügepunkt)",
+  "Where it is: y (mm from the insertion point)": "Wo es liegt: y (mm vom Einfügepunkt)",
+  "What it says beside it": "Was daneben steht",
+  "The attribute it sets": "Das Attribut, das es setzt",
+  "The values it goes through, in turn (separated by commas)": "Die Werte, die es der Reihe nach durchläuft (durch Kommas getrennt)",
+  "The turn, in degrees (anticlockwise)": "Die Drehung in Grad (gegen den Uhrzeigersinn)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Einsteiger",
   "Few tabs, the view first and tips along the way: the simplest start.": "Wenige Registerkarten, die Ansicht zuerst und Tipps unterwegs: der einfachste Start.",
@@ -10186,6 +10219,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "über 0.3, nicht zulässig: das Tragwerk versteifen.",
 };
 export const DE_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Gestreckt: ${m[1]} verschoben, ${m[2]} umgeformt, ${m[3]} unverändert gelassen (nicht streckbar)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Gestreckt: ${m[1]} verschoben, ${m[2]} umgeformt`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} Kulturen zur Bibliothek dieses Projekts hinzugefügt.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} Gewächshaustypen zur Bibliothek dieses Projekts hinzugefügt.`],

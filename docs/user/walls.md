@@ -357,6 +357,14 @@ The letters work too: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**
 
 ![Three columns lined up to the left and spread evenly with Align and distribute](shots/arrange-distribute.webp)
 
+### Stretching with a crossing window
+
+**Modify → Stretch** (STRETCH on the command line; also in **Draft → Modify** and on a symbol's board) works as AutoCAD's Stretch and Archicad's marquee stretch. Click two corners of a crossing window (or type **CP** for a crossing polygon, its corners clicked one by one, <kbd>Enter</kbd> to close it), then a base point and a second point, or type the distance along the cursor. What lies wholly inside the window moves; of what the window cuts, the points inside it move by the same vector and the rest stay: a wall's end (its joins kept), the corners of a floor, a roof, a ceiling or a room's outline and of their holes, the points of a drafted line, polyline or spline. A circle, an ellipse or a symbol moves when its centre is inside. Everything is one undo step. An element cut by the window with several points inside that it cannot move together is left as it was, and the command line says how many.
+
+![Stretch: the crossing window round the right wall](shots/stretch-window.webp)
+
+![The right wall moved, the other wall and the floor stretched to it, the corner still joined](shots/stretch.webp)
+
 ### Trimming, extending, splitting and offsetting walls
 
 **Modify → Trim/Extend elements** (TRIMEXTEND, or TE, on the command line) works as Revit's does. First pick the boundary: a wall, a beam or a strip footing (its axis, or its face: answer **N** for the near face or **F** for the far one, **A** goes back to the axis), or a grid axis, a railing's or a path's segment, another element's straight edge, or a drafted line, a polyline segment, an arc or a circle. Then click the walls (and drafted lines or open polylines) one after another, each on the part to keep: the end beyond the boundary is trimmed back, and one that falls short has its nearer end carried on to the boundary. The boundary's line runs on past its ends, as in Archicad and Revit: a wall reaches a line, or another wall's line, even where the two would never meet as they lie. A curved wall goes on round its circle. A wall brought to the axis of another wall is joined to it there. Doors, windows and openings keep their place in plan; one that would fall in the part cut away refuses. <kbd>Enter</kbd> finishes, <kbd>Esc</kbd> cancels. Each wall is one step of undo. The command line's TRIM and EXTEND also take a wall clicked in a plan; EXTEND carries it on to the first wall ahead, or, with none ahead, to the nearest wall's line carried on. Type **B** (Boundary) in TRIM or EXTEND to pick a boundary first, as above.
@@ -505,4 +513,6 @@ A wall can stand on what is under it instead of its own base: a stepped footing,
 
 ## A wall cut by another element
 
-To cut a wall with another element and keep the cut live (Revit's Cut Geometry), select the wall first, then Shift-click the elements that cut it, and choose **Studio → Subtract**. The wall loses what they occupy, in 3D, in plans and sections and in its quantities, and follows them when they move; they stay drawn and editable. **Remove operation** makes the wall whole again. See [Studio](studio.md#booleans).
+To cut a wall with another element and keep the cut live (Revit's Cut Geometry), select the wall first, then Shift-click the elements that cut it, and choose **Studio → Subtract**, or **Modify → Solid operations → Subtract**. The wall loses what they occupy, in 3D, in plans and sections and in its quantities, and follows them when they move; they stay drawn and editable. **Remove operation** makes the wall whole again. See [Studio](studio.md#booleans).
+
+**Modify → Solid operations** works as Archicad's Solid Element Operations on any elements, the first selected the target and the others its operators: **Subtract**, **Subtract with upward extrusion** (the operator taken as reaching up past the target, so all of the target over it is cut: a roof or a sloping slab cutting every wall under it), **Subtract with downward extrusion** (all of the target under it is cut), **Intersect** and **Add**. Choosing another subtraction for the same pair changes the one operation. Each is one undo step.

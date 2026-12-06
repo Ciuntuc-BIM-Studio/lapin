@@ -245,6 +245,10 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         {
             var op = ((string?)a["op"])?.ToLowerInvariant() switch { "subtract" => "Subtract", "union" => "Union", "intersect" or "intersection" => "Intersection", var x => throw new CommandException($"„{x}” is not subtract, union or intersect.") };
             var target = ctx.Model.Get((string?)a["target"] ?? "") ?? throw new CommandException("Select the target first, then the elements to combine with it.");
+            // Archicad's subtraction with upward or downward extrusion (GitHub #130, decision 1371): the tool taken as reaching up (or
+            // down) past the target, so what lies over (or under) it is cut too; plain without.
+            var extrude = (string?)a["extrude"] switch { null or "" or "none" => null, "up" => "up", "down" => "down", var x => throw new CommandException($"„{x}” is not up or down: a subtraction extrudes its tool upward or downward.") };
+            if (extrude != null && op != "Subtract") throw new CommandException("Only a subtraction extrudes its tool upward or downward.");
             var tools = (a["tools"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().Where(t => t != target.Id).ToList() ?? [];
             if (tools.Count == 0) throw new CommandException("Select the target first, then the elements to combine with it.");
             var rels = Rels(ctx.Model).ToList();
@@ -257,11 +261,23 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 if (op != "Subtract" && rels.Any(x => x.Related.Contains(t) && TypeOf(x) != "Subtract")) throw new CommandException($"„{tool.Name}” already takes part in a union or an intersection.");
                 if (rels.Any(x => x.Relating == target.Id && x.Related.Contains(t)))
                 {
-                    if (op == "Subtract" && rels.Any(x => x.Relating == target.Id && x.Related.Contains(t) && TypeOf(x) == "Subtract")) continue;
+                    if (op == "Subtract" && rels.FirstOrDefault(x => x.Relating == target.Id && x.Related.Contains(t) && TypeOf(x) == "Subtract") is { } was)
+                    {
+                        // Subtracted already: its extrusion changed to the one asked (one relation each, its id kept).
+                        if ((string?)was.Attrs?["extrude"] == extrude) continue;
+                        var wa = (JsonObject)(was.Attrs?.DeepClone() ?? new JsonObject());
+                        if (extrude != null) wa["extrude"] = extrude; else wa.Remove("extrude");
+                        ctx.RemoveRelation(was.Id);
+                        ctx.AddRelation(was with { Attrs = wa });
+                        added++;
+                        continue;
+                    }
                     throw new CommandException($"„{tool.Name}” already works on the target.");
                 }
                 if (rels.Any(x => x.Relating == t && x.Related.Contains(target.Id))) throw new CommandException($"„{tool.Name}” already works on the target.");
-                ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelInterferesElements, target.Id, [t], new JsonObject { ["interferenceType"] = op, ["name"] = $"Lapin {op.ToLowerInvariant()}" }));
+                var ra = new JsonObject { ["interferenceType"] = op, ["name"] = $"Lapin {op.ToLowerInvariant()}" };
+                if (extrude != null) ra["extrude"] = extrude;
+                ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelInterferesElements, target.Id, [t], ra));
                 added++;
             }
             return new JsonObject { ["added"] = added };
@@ -651,9 +667,19 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                         break;
                     }
                     default:
+                    {
+                        // Extruded upward or downward (decision 1371): each tool swept past the target's top (or bottom).
+                        if ((string?)x.Attrs?["extrude"] is "up" or "down" && parts.Count > 0)
+                        {
+                            var up = (string?)x.Attrs?["extrude"] == "up";
+                            var zs = parts.SelectMany(p => p.Solid.Vertices).Select(v => v.Z).ToList();
+                            var limit = up ? zs.Max() + 1 : zs.Min() - 1;
+                            tools = [.. tools.Select(t => SolidSweep.Vertical(t, limit, booleans) ?? t)];
+                        }
                         // The tools' faces lying on the target's moved out a hair, so no sliver of a face is left (decision 518).
                         parts = parts.Select(p => booleans.Difference(p.Solid, tools.Select(t => Flush.Proud(t, p.Solid)).ToList(), p.Solid.Tag) is { } d ? p with { Solid = d } : null).OfType<GeometryPart>().ToList();
                         break;
+                    }
                 }
             }
             catch (InvalidOperationException ex) { problems.Add($"The boolean could not be done: {ex.Message}"); }

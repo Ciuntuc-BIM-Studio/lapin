@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Rozciągnij",
+  "Solid operations": "Operacje na bryłach",
+  "Subtract with upward extrusion": "Odejmij z wyciągnięciem w górę",
+  "Subtract with downward extrusion": "Odejmij z wyciągnięciem w dół",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Odjęte od pierwszego zaznaczonego elementu. Operatory pozostają bez zmian: cięcie podąża za nimi.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Odjęte od pierwszego zaznaczonego elementu z operatorami wyciągniętymi w górę: wszystko nad nimi również zostaje odcięte.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Odjęte od pierwszego zaznaczonego elementu z operatorami wyciągniętymi w dół: wszystko pod nimi również zostaje odcięte.",
+  "Only what the elements share is left, in the first selected.": "Zostaje tylko to, co elementy mają wspólne, w pierwszym zaznaczonym elemencie.",
+  "Added into the first selected. The others stay editable through Show operands.": "Dodane do pierwszego zaznaczonego elementu. Pozostałe można nadal edytować przez Pokaż operandy.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Zaznacz najpierw cel, potem kliknij z Shift operatory (elementy, które go tną lub się z nim łączą).",
+  "Select the elements whose operations to remove.": "Zaznacz elementy, których operacje usunąć.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Zaznacz obiekty do rozciągnięcia oknem przecinającym: pierwszy narożnik [CPolygon]",
+  "Opposite corner": "Przeciwległy narożnik",
+  "Crossing polygon: next corner [Undo], Enter to close": "Wielokąt przecinający: następny narożnik [Undo], Enter, aby zamknąć",
+  "Nothing crosses the window.": "Nic nie przecina okna.",
+  "Nothing in the window has a point to stretch.": "Nic w oknie nie ma punktu do rozciągnięcia.",
+  "Add folder": "Dodaj folder",
+  "No folder": "Bez folderu",
+  "The folder it sits in": "Folder, w którym się znajduje",
+  "Remove folder": "Usuń folder",
+  "Controls": "Kontrolki",
+  "Add control": "Dodaj kontrolkę",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Umieszczona kopia pokazuje każdą kontrolkę jako niebieski punkt z uchwytami: kliknięcie ustawia jeden z jej atrybutów, obraca ją lub odbija.",
+  "Next value of an attribute": "Następna wartość atrybutu",
+  "Attribute on or off": "Atrybut włączony lub wyłączony",
+  "Remove the control": "Usuń kontrolkę",
+  "Where it is: x (mm from the insertion point)": "Gdzie jest: x (mm od punktu wstawienia)",
+  "Where it is: y (mm from the insertion point)": "Gdzie jest: y (mm od punktu wstawienia)",
+  "What it says beside it": "Co jest napisane obok",
+  "The attribute it sets": "Atrybut, który ustawia",
+  "The values it goes through, in turn (separated by commas)": "Wartości, przez które przechodzi, po kolei (oddzielone przecinkami)",
+  "The turn, in degrees (anticlockwise)": "Obrót w stopniach (przeciwnie do ruchu wskazówek zegara)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Początkujący",
   "Few tabs, the view first and tips along the way: the simplest start.": "Mało kart, najpierw widok i wskazówki po drodze: najprostszy start.",
@@ -10233,6 +10266,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Rozciągnięto: ${m[1]} przesuniętych, ${m[2]} przekształconych, ${m[3]} pozostawionych bez zmian (nie da się ich rozciągnąć)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Rozciągnięto: ${m[1]} przesuniętych, ${m[2]} przekształconych`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `Uprawy dodane do biblioteki tego projektu: ${m[1]}.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `Typy szklarni dodane do biblioteki tego projektu: ${m[1]}.`],

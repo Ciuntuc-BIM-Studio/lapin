@@ -271,7 +271,7 @@ export function useGripEditor(o: GripEditorOptions) {
     if (!g) return false;
     const who = movers(g, pickOf(g), e.altKey);
     // A flip arrow or roof slope indicator: a click.
-    if (who[0].kind === 'flip' || who[0].kind === 'slope') { void runSteps([who[0].click?.()]); return true; }
+    if (who[0].kind === 'flip' || who[0].kind === 'slope' || who[0].kind === 'control') { void runSteps([who[0].click?.()]); return true; }
     const copy = (e.ctrlKey || e.metaKey) && who[0].kind === 'move';
     const first = who[0];
     // Shift on an edge's middle: the whole outline offset, every edge (decision 609).
@@ -572,6 +572,18 @@ export function useGripEditor(o: GripEditorOptions) {
           <circle cx={q.x} cy={q.y} r={12} className="plan-grip-hit" />
           <path d={d} className={`${cls} eave${overrideCls}`} />
           {label && <text x={q.x + ux * 16} y={q.y + uy * 16} className="slope-label eave">{label}</text>}
+          <title>{title}</title>
+        </g>
+      );
+    }
+    // A placed symbol's control (decision 1373): a blue dot to click, its label beside it; on screen only, never printed.
+    if (kind === 'control') {
+      const label = g.members[0].label;
+      return (
+        <g key={`${g.key}:${i}`} data-grip={g.members[0].key} data-symbol-control>
+          <circle cx={q.x} cy={q.y} r={9} className="plan-grip-hit" />
+          <circle cx={q.x} cy={q.y} r={5} className={cls} />
+          {label && <text x={q.x + 8} y={q.y - 8} className="grip-badge" data-no-i18n>{label}</text>}
           <title>{title}</title>
         </g>
       );

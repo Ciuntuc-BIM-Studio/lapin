@@ -6,7 +6,7 @@
  */
 
 import type { ComponentType } from 'react';
-import { ArrowRightToLine, Check, Circle, CopyPlus, CornerUpRight, Eraser, Grid3x3, Redo2, RectangleHorizontal, Scissors, Slash, Spline, Waypoints, Scan, Type, X, Box } from 'lucide-react';
+import { ArrowRightToLine, Check, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FlipHorizontal2, Grid3x3, Move, MoveDiagonal2, Redo2, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Scan, Type, X, Box } from 'lucide-react';
 import { EllipseIcon } from '../../icons';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
@@ -26,9 +26,12 @@ export const DRAFT_TOOLS: Record<string, { label: string; icon: Icon }> = {
   OFFSET: { label: 'Offset', icon: CopyPlus }, TRIM: { label: 'Trim', icon: Scissors }, EXTEND: { label: 'Extend', icon: ArrowRightToLine },
   FILLET: { label: 'Fillet', icon: CornerUpRight }, CHAMFER: { label: 'Chamfer', icon: CornerUpRight }, ERASE: { label: 'Erase', icon: Eraser },
   TEXT: { label: 'Text', icon: Type }, HATCH: { label: 'Hatch', icon: Grid3x3 },
+  // The Modify tools a symbol's or a title block's board offers too (GitHub #69, decision 1374).
+  MOVE: { label: 'Move', icon: Move }, COPY: { label: 'Copy', icon: Copy }, ROTATE: { label: 'Rotate', icon: RotateCw }, MIRROR: { label: 'Mirror', icon: FlipHorizontal2 },
+  SCALE: { label: 'Scale', icon: Scaling }, STRETCH: { label: 'Stretch', icon: MoveDiagonal2 },
 };
 
-const EDITS = new Set(['OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE']);
+const EDITS = new Set(['OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE', 'MOVE', 'COPY', 'ROTATE', 'MIRROR', 'SCALE', 'STRETCH']);
 
 /** A Draft or constraint command from the bar: the one running ends first, the ribbon's tool is put down. */
 const run = (command: string) => {

@@ -338,12 +338,29 @@ public static class SymbolRender
 /// </summary>
 public static class SymbolLayers
 {
+    /// <summary>
+    /// Each layer's visibility and opacity for one instance. A layer may sit in a folder (<c>parent</c>, the id of a layer marked
+    /// <c>folder: true</c>; GitHub #69, decision 1372), folders in folders: a hidden folder hides all it holds whatever their own
+    /// settings, and its opacity multiplies theirs. A parent that is not there, or a loop, counts as none.
+    /// </summary>
     public static Dictionary<string, (bool Visible, double Alpha)> Of(SymbolDef d, Func<string, (bool Known, string? Value)> resolve)
     {
-        var o = new Dictionary<string, (bool, double)>(StringComparer.Ordinal);
+        var own = new Dictionary<string, (bool Visible, double Alpha, string? Parent)>(StringComparer.Ordinal);
         foreach (var l in (d.Layers ?? []).OfType<JsonObject>())
             if ((string?)l["id"] is { Length: > 0 } id)
-                o[id] = (Value(l["visible"], resolve, 100) > 0, Math.Clamp(Value(l["opacity"], resolve, 100), 0, 100) / 100);
+                own[id] = (Value(l["visible"], resolve, 100) > 0, Math.Clamp(Value(l["opacity"], resolve, 100), 0, 100) / 100, (string?)l["parent"] is { Length: > 0 } p ? p : null);
+        var o = new Dictionary<string, (bool, double)>(StringComparer.Ordinal);
+        foreach (var (id, me) in own)
+        {
+            var (visible, alpha) = (me.Visible, me.Alpha);
+            var seen = new HashSet<string>(StringComparer.Ordinal) { id };
+            for (var up = me.Parent; up != null && seen.Add(up) && own.TryGetValue(up, out var folder); up = folder.Parent)
+            {
+                visible &= folder.Visible;
+                alpha *= folder.Alpha;
+            }
+            o[id] = (visible, alpha);
+        }
         return o;
     }
 

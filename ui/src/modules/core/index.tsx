@@ -7,7 +7,7 @@ import { toggleMethodPalette } from '../../shell/MethodPalette';
 import { toggleDrafts3d, toggleDragMove3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
-import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2 } from 'lucide-react';
+import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { CopyToStoreysIcon, ElevationIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
@@ -53,6 +53,9 @@ import { isLightish, LightSection } from './LightSection';
 import { ArrayCrumb, ArraySection, arrayOf } from './ArraySection';
 import { arrayScopeParts, sourceEdit } from '../../platform/arrays';
 import { arrayGrips } from './arrayGrips';
+import { symbolControlGrips } from './symbols/symbolControls';
+import './stretchTool';
+import { SOLID_OPS, SOLID_OPS_ICON } from './solidOps';
 import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
 import { addToDetailSet, editSelectedGroup, groupSelection, makeComponent, makeUnit, removeFromGroup, ungroupSelection } from './groupTools';
@@ -253,6 +256,8 @@ const core: LapinModule = {
       // The selection lined up or spread evenly (forum topic 395, decision 1270): one undo step.
       { id: 'modify.arrange', label: 'Align and distribute', alsoCalled: ['Distribute'], icon: AlignHorizontalDistributeCenter, shortcut: 'AD', run: () => void startCommand('ARRANGE') },
       { id: 'modify.move', label: 'Move', icon: Move, run: () => void startCommand('MOVE') },
+      // A crossing window's points moved by a vector, what lies wholly inside moved whole (GitHub #130, decision 1370).
+      { id: 'modify.stretch', label: 'Stretch', icon: MoveDiagonal2, run: () => void startCommand('STRETCH') },
       { id: 'modify.copy', label: 'Copy', icon: Copy, run: () => void startCommand('COPY') },
       { id: 'modify.rotate', label: 'Rotate', icon: RotateCw, run: () => void startCommand('ROTATEREF') },
       { id: 'modify.mirror', label: 'Mirror', icon: FlipHorizontal2, run: () => void startCommand('MIRROR') },
@@ -275,6 +280,8 @@ const core: LapinModule = {
       { id: 'modify.moveToStorey', label: 'Move to storey', icon: MoveToStoreyIcon, run: () => useUi.setState({ dialog: 'moveToStorey' }) },
       // ArchiCAD's copy to stories (a tester's wish): the selection onto several storeys at once; COPYSTOREY on the command line.
       { id: 'modify.copyToStoreys', label: 'Copy to storeys', icon: CopyToStoreysIcon, run: () => useUi.setState({ dialog: 'copyToStoreys' }) },
+      // Archicad's Solid Element Operations on any elements (GitHub #130, decision 1371), when the edition has Studio.
+      ...(hasModule('studio') ? [pulldownTool('modify.solidOps', 'Solid operations', SOLID_OPS_ICON, SOLID_OPS)] : []),
       // Imported references made Lapin elements, or Studio solids (decision 214).
       { id: 'modify.convertToNative', label: 'Convert to native', icon: Wand2, shortcut: 'NV', run: () => void convertToNative() },
     ] },
@@ -511,7 +518,8 @@ const core: LapinModule = {
     ...Object.fromEntries([...HATCH_ORIGIN_TYPES].filter((c) => c !== 'IfcRoof').map((c) => [c, (n: NodeDto, v?: GripView) => hatchOriginGrips(n, v)])),
     IfcRoof: (n, v) => [...voidLabelGrips(n, v), ...hatchOriginGrips(n, v)],
     // An array's start and end on its first item (forum topic 381, decision 1176), in a plan.
-    '*': (n, v) => (v?.frame ? [] : arrayGrips(n, useSession.getState().nodes)),
+    // And a placed symbol's controls (GitHub #69, decision 1373), clicked to set its fields, turn or flip it.
+    '*': (n, v) => [...(v?.frame ? [] : arrayGrips(n, useSession.getState().nodes)), ...symbolControlGrips(n, useSession.getState().nodes)],
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,

@@ -78,7 +78,67 @@ public static class ItemBoards
     public static void Drop(ICommandContext ctx, Entity view)
     {
         foreach (var e in On(ctx.Model, view.Id).ToList()) ctx.Remove(e.Id);
+        // The board's sketch constraints (decision 1374) go with it.
+        foreach (var e in ctx.Model.OfClass(SketchClass).Where(e => e.Str("viewId") == view.Id).ToList()) ctx.Remove(e.Id);
         ctx.Remove(view.Id);
+    }
+
+    /// <summary>
+    /// The class Studio keeps a view's sketch constraints in (SketchConstraints.Class: {viewId, constraints}), named here by its
+    /// text so a board can carry a symbol's constraints in and out (GitHub #69, decision 1374) without drafting needing Studio.
+    /// </summary>
+    public const string SketchClass = "LapinSketch";
+
+    /// <summary>
+    /// The board's constraints as the items' (decision 1374): each reference's shape put as the index of the item read from it;
+    /// a constraint naming a shape that is no single item is left out. None when the board has none.
+    /// </summary>
+    public static JsonArray? ConstraintsOut(IModelView m, Entity view, IReadOnlyList<string?> sources)
+    {
+        var carrier = m.OfClass(SketchClass).FirstOrDefault(e => e.Str("viewId") == view.Id);
+        if (carrier?.Attrs["constraints"] is not JsonArray list || list.Count == 0) return null;
+        var o = new JsonArray();
+        foreach (var c in list.OfType<JsonObject>())
+        {
+            if (c["refs"] is not JsonArray refs) continue;
+            var mapped = new JsonArray();
+            foreach (var r in refs.OfType<JsonObject>())
+            {
+                var at = (string?)r["shape"] is { } sid ? sources.ToList().IndexOf(sid) : -1;
+                if (at < 0 || sources.Count(x => x == (string?)r["shape"]) != 1) { mapped = null; break; }
+                mapped.Add((JsonNode)new JsonObject { ["item"] = at, ["part"] = r["part"]?.DeepClone() });
+            }
+            if (mapped == null || mapped.Count != refs.Count) continue;
+            var k = (JsonObject)c.DeepClone();
+            k["refs"] = mapped;
+            o.Add((JsonNode)k);
+        }
+        return o.Count > 0 ? o : null;
+    }
+
+    /// <summary>A symbol's kept constraints put back on its board (decision 1374): each item's index as the shape laid from it.</summary>
+    public static void ConstraintsIn(ICommandContext ctx, Entity view, JsonArray? constraints)
+    {
+        if (constraints is not { Count: > 0 }) return;
+        var byItem = new Dictionary<int, string>();
+        foreach (var e in On(ctx.Model, view.Id))
+            if (e.Attrs[ItemKey] is JsonValue iv && iv.TryGetValue<int>(out var i)) byItem.TryAdd(i, e.Id);
+        var list = new JsonArray();
+        foreach (var c in constraints.OfType<JsonObject>())
+        {
+            if (c["refs"] is not JsonArray refs) continue;
+            var mapped = new JsonArray();
+            foreach (var r in refs.OfType<JsonObject>())
+            {
+                if (Json.Number(r["item"]) is not { } n || !byItem.TryGetValue((int)n, out var id)) { mapped = null; break; }
+                mapped.Add((JsonNode)new JsonObject { ["shape"] = id, ["part"] = r["part"]?.DeepClone() });
+            }
+            if (mapped == null) continue;
+            var k = (JsonObject)c.DeepClone();
+            k["refs"] = mapped;
+            list.Add((JsonNode)k);
+        }
+        if (list.Count > 0) ctx.Add(new Entity(ctx.NewId(), SketchClass, $"Constraints on {view.Name}", new JsonObject { ["viewId"] = view.Id, ["constraints"] = list }));
     }
 
     // ------------------------------------------------------------ guides
@@ -255,7 +315,8 @@ public static class ItemBoards
     // ------------------------------------------------------------ the board → items
 
     /// <summary>What a board holds as items: the original ones (untouched as they were, changed with their look kept, deleted gone), and the drafted things drawn new.</summary>
-    public sealed record Collected(JsonArray Items, List<Entity> Fresh, List<Entity> Images);
+    /// <param name="Sources">For each of <paramref name="Items"/>, the drafted thing on the board it was read from (null: kept as it was, never laid).</param>
+    public sealed record Collected(JsonArray Items, List<Entity> Fresh, List<Entity> Images, List<string?> Sources);
 
     /// <summary>
     /// The board read back against the items it was laid from. <paramref name="curves"/>: whether the items take circles and arcs
@@ -278,13 +339,15 @@ public static class ItemBoards
         }
         var kept = (view.Attrs[KeptKey] as JsonArray ?? []).Select(x => Json.Number(x) is { } k ? (int)k : -1).ToHashSet();
         var items = new JsonArray();
+        var sources = new List<string?>();
         for (var i = 0; i < original.Count; i++)
         {
-            if (kept.Contains(i)) { items.Add(original[i]?.DeepClone()); continue; }
+            if (kept.Contains(i)) { items.Add(original[i]?.DeepClone()); sources.Add(null); continue; }
             if (!byItem.TryGetValue(i, out var e) || original[i] is not JsonObject item) continue;
             items.Add((JsonNode)(e.Str(SumKey) == Sum(e) ? (JsonObject)item.DeepClone() : Patch(m, item, e, curves)));
+            sources.Add(e.Id);
         }
-        return new Collected(items, fresh, images);
+        return new Collected(items, fresh, images, sources);
     }
 
     static readonly string[] GeometryKeys = ["a", "b", "x", "y", "w", "h", "pts", "closed", "bulges", "c", "r", "start", "end"];

@@ -13,8 +13,17 @@ namespace Lapin.Platform;
 /// names its layer by <c>layer</c>. A <c>table</c> item (docs/plan-drafting-tables.md §3b) is a drafting table, its top-left at
 /// <c>at</c>, its cells reading the instance's live text, so each placed copy lays its own sizes.
 /// </summary>
-public sealed record SymbolDef(string Scale, string Category, JsonArray Items, IReadOnlyList<SymbolAttribute> Attributes, string? Description = null, JsonArray? Layers = null)
+/// <para><see cref="Controls"/> (GitHub #69, decision 1373): clickable spots on a placed copy, shown with its grips and never printed,
+/// each at a point of the symbol (mm) and doing one thing to that copy: <c>cycle</c> an attribute through its <c>values</c>,
+/// <c>toggle</c> an attribute between yes and no, <c>rotate</c> it by <c>angle</c> degrees (90 when none), <c>flipX</c> or
+/// <c>flipY</c> it; <c>label</c> is what it says over it.</para>
+/// <para><see cref="Constraints"/> (decision 1374): the sketch constraints drawn on its board, each reference an item's index and
+/// a part of it (<c>{item, part}</c>), put back on the board when it is opened again; a placed copy draws the items as they are.</para>
+public sealed record SymbolDef(string Scale, string Category, JsonArray Items, IReadOnlyList<SymbolAttribute> Attributes, string? Description = null, JsonArray? Layers = null, JsonArray? Controls = null, JsonArray? Constraints = null)
 {
+    public static readonly string[] ControlActions = ["cycle", "toggle", "rotate", "flipX", "flipY"];
+    public const int MaxControls = 40;
+
     public static readonly string[] Scales = ["annotation", "model"];
     public static readonly string[] ItemTypes = ["line", "rect", "polyline", "circle", "arc", "text", "table"];
     public const int MaxItems = 4000;
@@ -32,6 +41,8 @@ public sealed record SymbolDef(string Scale, string Category, JsonArray Items, I
             ["attributes"] = new JsonArray(Attributes.Select(a => (JsonNode)a.ToJson()).ToArray()),
         };
         if (Layers is { Count: > 0 }) o["layers"] = Layers.DeepClone();
+        if (Controls is { Count: > 0 }) o["controls"] = Controls.DeepClone();
+        if (Constraints is { Count: > 0 }) o["constraints"] = Constraints.DeepClone();
         if (Description is { Length: > 0 }) o["description"] = Description;
         return o;
     }
@@ -44,7 +55,54 @@ public sealed record SymbolDef(string Scale, string Category, JsonArray Items, I
         var category = (string?)o["category"] is { Length: > 0 } c ? c : "other";
         var attrs = (o["attributes"] as JsonArray ?? []).Select(SymbolAttribute.From).OfType<SymbolAttribute>().ToList();
         return new(scale, category, o["items"] is JsonArray items ? (JsonArray)items.DeepClone() : [], attrs, (string?)o["description"],
-            o["layers"] is JsonArray { Count: > 0 } layers ? (JsonArray)layers.DeepClone() : null);
+            o["layers"] is JsonArray { Count: > 0 } layers ? (JsonArray)layers.DeepClone() : null,
+            o["controls"] is JsonArray { Count: > 0 } controls ? (JsonArray)controls.DeepClone() : null,
+            o["constraints"] is JsonArray { Count: > 0 } cons ? (JsonArray)cons.DeepClone() : null);
+    }
+
+    /// <summary>The constraints whose references all name an item there is (an item's index and a part); the others left out.</summary>
+    static JsonArray? KeptConstraints(JsonNode? n, int items)
+    {
+        if (n is not JsonArray list) return null;
+        var o = new JsonArray();
+        foreach (var c in list.OfType<JsonObject>())
+            if ((string?)c["kind"] is { Length: > 0 } && c["refs"] is JsonArray { Count: > 0 } refs
+                && refs.All(r => r is JsonObject ro && Json.Number(ro["item"]) is { } i && i >= 0 && i < items && i == Math.Floor(i) && (string?)ro["part"] is { Length: > 0 }))
+                o.Add((JsonNode)c.DeepClone());
+        return o.Count > 0 ? o : null;
+    }
+
+    /// <summary>A symbol's controls as a command gives them, checked one by one (an empty list is none).</summary>
+    public static JsonArray? CheckControls(JsonNode? n)
+    {
+        if (n == null) return null;
+        if (n is not JsonArray list) throw new CommandException("A symbol's controls are a list.");
+        if (list.Count > MaxControls) throw new CommandException($"A symbol has at most {MaxControls} controls.");
+        var o = new JsonArray();
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (list[i] is not JsonObject c) throw new CommandException($"Control {i + 1} is not an object.");
+            var id = (string?)c["id"] is { Length: > 0 } cid ? cid : $"c{i + 1}";
+            if (!ids.Add(id)) throw new CommandException($"The control „{id}” is there twice.");
+            if (c["at"] is not JsonArray { Count: 2 } at || Json.Number(at[0]) is not { } x || Json.Number(at[1]) is not { } y || !double.IsFinite(x) || !double.IsFinite(y) || Math.Abs(x) > MaxReach || Math.Abs(y) > MaxReach)
+                throw new CommandException($"Control {i + 1} needs its point as [x, y] (mm).");
+            var action = (string?)c["action"];
+            if (action == null || !ControlActions.Contains(action)) throw new CommandException($"Control {i + 1} does one of {string.Join(", ", ControlActions)}.");
+            var attr = ((string?)c["attr"])?.Trim();
+            if (action is "cycle" or "toggle" && attr is not { Length: > 0 }) throw new CommandException($"Control {i + 1} names the attribute it sets.");
+            if (action == "cycle" && (c["values"] is not JsonArray { Count: >= 2 } vs || vs.Any(v => v is not JsonValue)))
+                throw new CommandException($"Control {i + 1} cycles through two values at least.");
+            if (action == "rotate" && c["angle"] != null && (Json.Number(c["angle"]) is not { } deg || !double.IsFinite(deg)))
+                throw new CommandException($"Control {i + 1} turns by an angle in degrees.");
+            var k = new JsonObject { ["id"] = id, ["at"] = new JsonArray(x, y), ["action"] = action };
+            if (((string?)c["label"])?.Trim() is { Length: > 0 } label) k["label"] = label.Length > 40 ? label[..40] : label;
+            if (attr is { Length: > 0 } && action is "cycle" or "toggle") k["attr"] = attr;
+            if (action == "cycle") k["values"] = new JsonArray([.. ((JsonArray)c["values"]!).Select(v => (JsonNode)v!.ToString())]);
+            if (action == "rotate") k["angle"] = Json.Number(c["angle"]) ?? 90;
+            o.Add((JsonNode)k);
+        }
+        return o.Count > 0 ? o : null;
     }
 
     /// <summary>A definition as a command gives it, checked item by item; what is not a symbol's is refused with why.</summary>
@@ -65,7 +123,7 @@ public sealed record SymbolDef(string Scale, string Category, JsonArray Items, I
             attrs.Add(attr);
         }
         var d = From(o)!;
-        return d with { Items = checkedItems, Attributes = attrs, Category = d.Category.Length > 40 ? d.Category[..40] : d.Category };
+        return d with { Items = checkedItems, Attributes = attrs, Category = d.Category.Length > 40 ? d.Category[..40] : d.Category, Controls = CheckControls(o["controls"]), Constraints = KeptConstraints(o["constraints"], checkedItems.Count) };
     }
 
     static JsonObject CheckItem(JsonNode? n, int index)

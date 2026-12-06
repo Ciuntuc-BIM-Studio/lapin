@@ -1,6 +1,39 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "ยืด",
+  "Solid operations": "การดำเนินการกับโซลิด",
+  "Subtract with upward extrusion": "ลบพร้อมการดันขึ้นด้านบน",
+  "Subtract with downward extrusion": "ลบพร้อมการดันลงด้านล่าง",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "ลบออกจากรายการที่เลือกก่อน ตัวดำเนินการคงเดิม: รอยตัดจะตามไปด้วย.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "ลบออกจากรายการที่เลือกก่อน โดยดันตัวดำเนินการขึ้นด้านบน: ทุกอย่างที่อยู่เหนือตัวดำเนินการจะถูกตัดออกด้วย.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "ลบออกจากรายการที่เลือกก่อน โดยดันตัวดำเนินการลงด้านล่าง: ทุกอย่างที่อยู่ใต้ตัวดำเนินการจะถูกตัดออกด้วย.",
+  "Only what the elements share is left, in the first selected.": "เหลือเฉพาะส่วนที่องค์ประกอบมีร่วมกัน ในรายการที่เลือกก่อน.",
+  "Added into the first selected. The others stay editable through Show operands.": "เพิ่มเข้าไปในรายการที่เลือกก่อน รายการอื่นยังแก้ไขได้ผ่านแสดงตัวถูกดำเนินการ.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "เลือกเป้าหมายก่อน แล้วกด Shift ค้างคลิกที่ตัวดำเนินการ (องค์ประกอบที่ตัดหรือรวมเข้ากับมัน).",
+  "Select the elements whose operations to remove.": "เลือกองค์ประกอบที่จะลบการดำเนินการออก.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "เลือกวัตถุที่จะยืดด้วยหน้าต่างตัดผ่าน: มุมแรก [CPolygon]",
+  "Opposite corner": "มุมตรงข้าม",
+  "Crossing polygon: next corner [Undo], Enter to close": "รูปหลายเหลี่ยมตัดผ่าน: มุมถัดไป [Undo], กด Enter เพื่อปิด",
+  "Nothing crosses the window.": "ไม่มีสิ่งใดตัดผ่านหน้าต่าง.",
+  "Nothing in the window has a point to stretch.": "ไม่มีสิ่งใดในหน้าต่างที่มีจุดให้ยืด.",
+  "Add folder": "เพิ่มโฟลเดอร์",
+  "No folder": "ไม่มีโฟลเดอร์",
+  "The folder it sits in": "โฟลเดอร์ที่มันอยู่",
+  "Remove folder": "ลบโฟลเดอร์",
+  "Controls": "ตัวควบคุม",
+  "Add control": "เพิ่มตัวควบคุม",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "สำเนาที่วางแล้วแสดงตัวควบคุมแต่ละตัวเป็นจุดสีน้ำเงินพร้อมจุดจับ: การคลิกจะตั้งค่าแอตทริบิวต์ตัวใดตัวหนึ่ง หมุน หรือพลิกมัน.",
+  "Next value of an attribute": "ค่าถัดไปของแอตทริบิวต์",
+  "Attribute on or off": "แอตทริบิวต์เปิดหรือปิด",
+  "Remove the control": "ลบตัวควบคุม",
+  "Where it is: x (mm from the insertion point)": "ตำแหน่ง: x (มม. จากจุดแทรก)",
+  "Where it is: y (mm from the insertion point)": "ตำแหน่ง: y (มม. จากจุดแทรก)",
+  "What it says beside it": "ข้อความที่เขียนไว้ข้าง ๆ",
+  "The attribute it sets": "แอตทริบิวต์ที่มันตั้งค่า",
+  "The values it goes through, in turn (separated by commas)": "ค่าที่มันไล่ผ่านไปตามลำดับ (คั่นด้วยจุลภาค)",
+  "The turn, in degrees (anticlockwise)": "การหมุนเป็นองศา (ทวนเข็มนาฬิกา)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "ผู้เริ่มต้น",
   "Few tabs, the view first and tips along the way: the simplest start.": "แท็บน้อย มุมมองมาก่อน และมีคำแนะนำระหว่างทาง: การเริ่มต้นที่ง่ายที่สุด.",
@@ -16356,6 +16389,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `ยืดแล้ว: ย้าย ${m[1]}, ปรับรูปร่าง ${m[2]}, ${m[3]} คงไว้ตามเดิม (ยืดไม่ได้)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `ยืดแล้ว: ย้าย ${m[1]}, ปรับรูปร่าง ${m[2]}`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `เพิ่มพืชปลูก ${m[1]} ชนิดลงในไลบรารีของโครงการนี้แล้ว`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `เพิ่มประเภทโรงเรือน ${m[1]} ประเภทลงในไลบรารีของโครงการนี้แล้ว`],

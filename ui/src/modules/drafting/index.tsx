@@ -3,7 +3,7 @@
 import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
-import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine } from 'lucide-react';
+import { ArrowRightToLine, Crosshair, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
@@ -740,11 +740,16 @@ const cad = (id: string, label: string, icon: ToolDef['icon'], command: string):
  * they follow; Ctrl/⌘ takes one out, the side left straight) and each side's middle: a straight side pushed square to itself, an
  * arc side's middle dragged to bend it more or less (or the other way); Ctrl/⌘ on a middle adds a vertex there (an arc halved).
  */
+/** Stretch (decision 1370): a polyline's or a spline's points inside the window moved together, its bends kept. */
+function pointsStretch(s: Extract<Shape, { pts: Vec2[] }>, save: (next: Shape) => GripStep): NonNullable<Grip['stretch']> {
+  return { set: 'pts', move: (keys, by) => save({ ...s, pts: s.pts.map((q, i) => (keys.includes(`p${i}`) ? { x: q.x + by.x, y: q.y + by.y } : q)) } as Shape) };
+}
+
 function bentGrips(s: Extract<Shape, { type: 'polyline' }>, save: (next: Shape) => GripStep): Grip[] {
   const n = s.pts.length;
   const bulges = s.pts.map((_, i) => bulgeOf(s, i));
   const out: Grip[] = s.pts.map((q, i) => ({
-    key: `p${i}`, kind: 'vertex' as const, at: q,
+    key: `p${i}`, kind: 'vertex' as const, at: q, stretch: pointsStretch(s, save),
     step: (p: Vec2, mods?: { ctrl?: boolean }) => save(movePolylineVertex(s, i, p, !!mods?.ctrl)),
     ...(roundAt(s, i) ?? (s.closed ? {} : keepLine(alongOfChain(s.pts, i)))),
     remove: () => {
@@ -830,7 +835,7 @@ function draftGrips(node: NodeDto): Grip[] {
         if (hasArcs(s)) return extras(bentGrips(s, save));
         if (s.closed && s.pts.length >= 3) return extras(outlineGrips({ pts: s.pts }, (o) => save({ ...s, pts: o.pts })));
         const out: Grip[] = s.pts.map((q, i) => ({
-          key: `p${i}`, kind: 'vertex' as const, at: q,
+          key: `p${i}`, kind: 'vertex' as const, at: q, stretch: pointsStretch(s, save),
           step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
           ...keepLine(alongOfChain(s.pts, i)),
           remove: () => (s.pts.length > 2 ? save({ ...s, pts: s.pts.filter((_, j) => j !== i) }) : null),
@@ -853,7 +858,7 @@ function draftGrips(node: NodeDto): Grip[] {
       case 'spline':
         // Every point drags alone; the curve between follows (decision 1104).
         return s.pts.map((q, i) => ({
-          key: `p${i}`, kind: 'vertex' as const, at: q,
+          key: `p${i}`, kind: 'vertex' as const, at: q, stretch: pointsStretch(s, save),
           step: (p: Vec2) => save({ ...s, pts: s.pts.map((x, j) => (j === i ? p : x)) }),
           remove: () => (s.pts.length > (s.closed ? 3 : 2) ? save({ ...s, pts: s.pts.filter((_, j) => j !== i) }) : null),
         }));
@@ -867,7 +872,7 @@ function draftGrips(node: NodeDto): Grip[] {
           ...keyPoints(s).quadrants.map((q, i) => {
             const qAng = (i * Math.PI) / 2;
             return {
-              key: `q${i}`, kind: 'end' as const, at: q, center: s.c,
+              key: `q${i}`, kind: 'end' as const, at: q, center: s.c, stretch: false as const,
               title: 'Drag along circle (CCW or CW) to open into an arc, or radially to change radius',
               step: (p: Vec2) => {
                 const pa = angle(p);
@@ -1142,7 +1147,7 @@ const drafting: LapinModule = {
       include: ['modify', 'groups'],
       groups: [
         { label: 'Draw', tools: [cad('line', 'Line', Slash, 'LINE'), cad('pline', 'Polyline', Waypoints, 'PLINE'), cad('spline', 'Spline', Spline, 'SPLINE'), cad('rect', 'Rectangle', RectangleHorizontal, 'RECTANGLE'), cad('circle', 'Circle', Circle, 'CIRCLE'), cad('arc', 'Arc', Redo2, 'ARC'), cad('ellipse', 'Ellipse', EllipseIcon, 'ELLIPSE')], small: [revisionCloudTool] },
-        { label: 'Modify', tools: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR')], small: [cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
+        { label: 'Modify', tools: [cad('move', 'Move', Move, 'MOVE'), cad('copy', 'Copy', Copy, 'COPY'), cad('rotate', 'Rotate', RotateCw, 'ROTATEREF'), cad('mirror', 'Mirror', FlipHorizontal2, 'MIRROR')], small: [cad('stretch', 'Stretch', MoveDiagonal2, 'STRETCH'), cad('scale', 'Scale', Scaling, 'SCALE'), cad('array', 'Array', Grid3x3, 'ARRAY'), cad('erase', 'Erase', Eraser, 'ERASE')] },
         { label: 'Edit', tools: [cad('offset', 'Offset', CopyPlus, 'OFFSET'), cad('trim', 'Trim', Scissors, 'TRIM'), cad('extend', 'Extend', ArrowRightToLine, 'EXTEND'), cad('fillet', 'Fillet', CornerUpRight, 'FILLET')], small: [cad('chamfer', 'Chamfer', CornerUpRight, 'CHAMFER'), cad('join', 'Join', Link2, 'JOIN'), cad('explode', 'Explode', Unlink2, 'EXPLODE')] },
         // Add, Subtract, Intersect and Merge closed shapes, a fill or none (in-app report #234, decision 1194).
         { label: 'Shapes', tools: [cad('union', 'Add shapes', SquaresUnite, 'UNION'), cad('subtract', 'Subtract shapes', SquaresSubtract, 'SUBTRACT')], small: [cad('intersect', 'Intersect shapes', SquaresIntersect, 'INTERSECT'), cad('merge', 'Merge shapes', Combine, 'MERGESHAPES')] },

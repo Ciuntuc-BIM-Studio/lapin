@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Étirer",
+  "Solid operations": "Opérations sur solides",
+  "Subtract with upward extrusion": "Soustraire avec extrusion vers le haut",
+  "Subtract with downward extrusion": "Soustraire avec extrusion vers le bas",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Soustrait du premier élément sélectionné. Les opérateurs restent tels quels : la coupe les suit.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Soustrait du premier élément sélectionné avec les opérateurs extrudés vers le haut : tout ce qui est au-dessus d'eux est coupé aussi.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Soustrait du premier élément sélectionné avec les opérateurs extrudés vers le bas : tout ce qui est au-dessous d'eux est coupé aussi.",
+  "Only what the elements share is left, in the first selected.": "Ne reste que ce que les éléments ont en commun, dans le premier élément sélectionné.",
+  "Added into the first selected. The others stay editable through Show operands.": "Ajouté au premier élément sélectionné. Les autres restent modifiables via Afficher les opérandes.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Sélectionnez d'abord la cible, puis cliquez avec Maj sur les opérateurs (les éléments qui la coupent ou s'y joignent).",
+  "Select the elements whose operations to remove.": "Sélectionnez les éléments dont il faut retirer les opérations.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Sélectionnez les objets à étirer par fenêtre de capture : premier coin [CPolygon]",
+  "Opposite corner": "Coin opposé",
+  "Crossing polygon: next corner [Undo], Enter to close": "Polygone de capture : coin suivant [Undo], Entrée pour fermer",
+  "Nothing crosses the window.": "Rien ne croise la fenêtre.",
+  "Nothing in the window has a point to stretch.": "Rien dans la fenêtre n'a de point à étirer.",
+  "Add folder": "Ajouter un dossier",
+  "No folder": "Aucun dossier",
+  "The folder it sits in": "Le dossier où il se trouve",
+  "Remove folder": "Retirer le dossier",
+  "Controls": "Contrôles",
+  "Add control": "Ajouter un contrôle",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Une copie placée montre chaque contrôle comme un point bleu avec ses poignées : un clic règle l'un de ses attributs, le tourne ou le retourne.",
+  "Next value of an attribute": "Valeur suivante d'un attribut",
+  "Attribute on or off": "Attribut activé ou désactivé",
+  "Remove the control": "Retirer le contrôle",
+  "Where it is: x (mm from the insertion point)": "Où il se trouve : x (mm depuis le point d'insertion)",
+  "Where it is: y (mm from the insertion point)": "Où il se trouve : y (mm depuis le point d'insertion)",
+  "What it says beside it": "Ce qui est écrit à côté",
+  "The attribute it sets": "L'attribut qu'il règle",
+  "The values it goes through, in turn (separated by commas)": "Les valeurs qu'il parcourt, tour à tour (séparées par des virgules)",
+  "The turn, in degrees (anticlockwise)": "La rotation, en degrés (sens antihoraire)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Débutant",
   "Few tabs, the view first and tips along the way: the simplest start.": "Peu d'onglets, la vue d'abord et des conseils en chemin : le départ le plus simple.",
@@ -10190,6 +10223,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "au-delà de 0.3, non admis : rigidifiez la structure.",
 };
 export const FR_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Étiré : ${m[1]} déplacés, ${m[2]} remodelés, ${m[3]} laissés tels quels (impossibles à étirer)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Étiré : ${m[1]} déplacés, ${m[2]} remodelés`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} cultures ajoutées à la bibliothèque de ce projet.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} types de serre ajoutés à la bibliothèque de ce projet.`],

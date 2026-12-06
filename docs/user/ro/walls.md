@@ -355,6 +355,14 @@ Merg și literele: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**, *
 
 ![Trei stâlpi aliniați la stânga și distribuiți egal cu Aliniază și distribuie](shots/arrange-distribute.webp)
 
+### Întinderea cu o fereastră de selecție
+
+**Modifică → Întinde** (STRETCH în linia de comandă; și în **Desen → Modifică** și pe planșeta unui simbol) merge ca Stretch din AutoCAD și întinderea cu marchiza din Archicad. Dă clic în două colțuri ale unei ferestre de tip crossing (sau tastează **CP** pentru un poligon, colțurile date unul câte unul, <kbd>Enter</kbd> îl închide), apoi un punct de bază și un al doilea punct, sau tastează distanța pe direcția cursorului. Ce e în întregime în fereastră se mută; din ce taie fereastra, punctele din ea se mută cu același vector, iar restul rămân: capătul unui perete (îmbinările păstrate), colțurile unei plăci, ale unui acoperiș, ale unui tavan sau ale conturului unei încăperi și ale golurilor lor, punctele unei linii, polilinii sau curbe desenate. Un cerc, o elipsă sau un simbol se mută când centrul lui e în fereastră. Totul e un singur pas de anulare. Un element tăiat de fereastră, cu mai multe puncte înăuntru pe care nu le poate muta împreună, rămâne cum era, iar linia de comandă spune câte.
+
+![Întinde: fereastra crossing în jurul peretelui din dreapta](shots/stretch-window.webp)
+
+![Peretele din dreapta mutat, celălalt perete și placa întinse până la el, colțul încă îmbinat](shots/stretch.webp)
+
 ### Tăierea, prelungirea, împărțirea și paralela pereților
 
 **Modifică → Taie/Prelungește elemente** (TRIMEXTEND sau TE în linia de comandă) funcționează ca în Revit. Alegi mai întâi limita: un perete, o grindă sau o fundație continuă (axa lor, sau fața: răspunde **N** pentru fața apropiată ori **F** pentru cea îndepărtată, **A** revine la axă), ori o axă de rețea, un segment al unei balustrade sau al unei alei, o muchie dreaptă a altui element, ori o linie desenată, un segment de polilinie, un arc sau un cerc. Apoi dai clic pe pereți (și pe linii sau polilinii deschise desenate) unul după altul, fiecare pe partea de păstrat: capătul de dincolo de limită este tăiat, iar la unul care nu ajunge, capătul mai apropiat este prelungit până la limită. Linia limitei continuă dincolo de capetele ei, ca în Archicad și Revit: un perete ajunge la o linie sau la prelungirea altui perete chiar acolo unde, așa cum stau, nu s-ar întâlni. Un perete curb continuă pe cercul lui. Un perete adus pe axa altui perete este îmbinat cu acesta acolo. Ușile, ferestrele și golurile rămân la locul lor în plan; cel care ar nimeri în partea tăiată refuză. <kbd>Enter</kbd> termină, <kbd>Esc</kbd> anulează. Fiecare perete este un pas de anulare. TRIM și EXTEND din linia de comandă primesc și un perete cu clic într-un plan; EXTEND îl prelungește până la primul perete din față sau, dacă nu e niciunul, până la prelungirea celui mai apropiat perete. Tastează **B** (Boundary, limită) în TRIM sau EXTEND ca să alegi mai întâi o limită, ca mai sus.
@@ -503,4 +511,6 @@ Un perete poate sta pe ce e sub el în locul bazei proprii: o fundație în trep
 
 ## Un perete tăiat de alt element
 
-Ca să tai un perete cu alt element și să păstrezi tăietura vie (Cut Geometry din Revit), selectează întâi peretele, apoi Shift-clic pe elementele care îl taie, și alege **Studio → Scade**. Peretele pierde ce ocupă ele, în 3D, în planuri și secțiuni și în cantități, și le urmează când se mută; ele rămân desenate și editabile. **Anulează operația** face peretele întreg din nou. Vezi [Studio](studio.md#booleene).
+Ca să tai un perete cu alt element și să păstrezi tăietura vie (Cut Geometry din Revit), selectează întâi peretele, apoi Shift-clic pe elementele care îl taie, și alege **Studio → Scade** sau **Modifică → Operații cu solide → Scade**. Peretele pierde ce ocupă ele, în 3D, în planuri și secțiuni și în cantități, și le urmează când se mută; ele rămân desenate și editabile. **Anulează operația** face peretele întreg din nou. Vezi [Studio](studio.md#booleene).
+
+**Modifică → Operații cu solide** merge ca Solid Element Operations din Archicad pe orice elemente, primul selectat fiind ținta, iar celelalte operatorii: **Scade**, **Scade cu extrudare în sus** (operatorul luat ca și cum ar urca dincolo de țintă, deci se taie tot ce e din țintă deasupra lui: un acoperiș sau o placă înclinată care taie toți pereții de sub ea), **Scade cu extrudare în jos** (se taie tot ce e din țintă sub el), **Intersectează** și **Adaugă**. Altă scădere aleasă pentru aceeași pereche schimbă aceeași operație. Fiecare e un pas de anulare.

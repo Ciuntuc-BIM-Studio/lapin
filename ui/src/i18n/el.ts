@@ -1,6 +1,39 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Έκταση",
+  "Solid operations": "Πράξεις στερεών",
+  "Subtract with upward extrusion": "Αφαίρεση με εξώθηση προς τα πάνω",
+  "Subtract with downward extrusion": "Αφαίρεση με εξώθηση προς τα κάτω",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Αφαιρέθηκε από το πρώτο επιλεγμένο. Οι τελεστές μένουν όπως είναι: η τομή τους ακολουθεί.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Αφαιρέθηκε από το πρώτο επιλεγμένο με τους τελεστές εξωθημένους προς τα πάνω: κόβεται και ό,τι βρίσκεται πάνω από αυτούς.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Αφαιρέθηκε από το πρώτο επιλεγμένο με τους τελεστές εξωθημένους προς τα κάτω: κόβεται και ό,τι βρίσκεται κάτω από αυτούς.",
+  "Only what the elements share is left, in the first selected.": "Μένει μόνο ό,τι έχουν κοινό τα στοιχεία, στο πρώτο επιλεγμένο.",
+  "Added into the first selected. The others stay editable through Show operands.": "Προστέθηκε στο πρώτο επιλεγμένο. Τα υπόλοιπα παραμένουν επεξεργάσιμα μέσω του Εμφάνιση τελεστέων.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Επιλέξτε πρώτα τον στόχο και μετά κάντε κλικ με Shift στους τελεστές (τα στοιχεία που τον κόβουν ή ενώνονται με αυτόν).",
+  "Select the elements whose operations to remove.": "Επιλέξτε τα στοιχεία των οποίων οι πράξεις θα αφαιρεθούν.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Επιλέξτε αντικείμενα για έκταση με παράθυρο τομής: πρώτη γωνία [CPolygon]",
+  "Opposite corner": "Απέναντι γωνία",
+  "Crossing polygon: next corner [Undo], Enter to close": "Πολύγωνο τομής: επόμενη γωνία [Undo], Enter για κλείσιμο",
+  "Nothing crosses the window.": "Τίποτα δεν τέμνει το παράθυρο.",
+  "Nothing in the window has a point to stretch.": "Τίποτα στο παράθυρο δεν έχει σημείο προς έκταση.",
+  "Add folder": "Προσθήκη φακέλου",
+  "No folder": "Χωρίς φάκελο",
+  "The folder it sits in": "Ο φάκελος στον οποίο βρίσκεται",
+  "Remove folder": "Αφαίρεση φακέλου",
+  "Controls": "Χειριστήρια",
+  "Add control": "Προσθήκη χειριστηρίου",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Ένα τοποθετημένο αντίγραφο δείχνει κάθε χειριστήριο ως μπλε τελεία με τις λαβές του: ένα κλικ ορίζει ένα από τα χαρακτηριστικά του, το περιστρέφει ή το αναστρέφει.",
+  "Next value of an attribute": "Επόμενη τιμή ενός χαρακτηριστικού",
+  "Attribute on or off": "Χαρακτηριστικό ενεργό ή ανενεργό",
+  "Remove the control": "Αφαίρεση του χειριστηρίου",
+  "Where it is: x (mm from the insertion point)": "Πού βρίσκεται: x (mm από το σημείο εισαγωγής)",
+  "Where it is: y (mm from the insertion point)": "Πού βρίσκεται: y (mm από το σημείο εισαγωγής)",
+  "What it says beside it": "Τι γράφει δίπλα του",
+  "The attribute it sets": "Το χαρακτηριστικό που ορίζει",
+  "The values it goes through, in turn (separated by commas)": "Οι τιμές από τις οποίες περνά, με τη σειρά (χωρισμένες με κόμματα)",
+  "The turn, in degrees (anticlockwise)": "Η περιστροφή, σε μοίρες (αριστερόστροφα)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Αρχάριος",
   "Few tabs, the view first and tips along the way: the simplest start.": "Λίγες καρτέλες, πρώτα η προβολή και συμβουλές στην πορεία: η πιο απλή αρχή.",
@@ -16343,6 +16376,9 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Έκταση: ${m[1]} μετακινήθηκαν, ${m[2]} αναμορφώθηκαν, ${m[3]} έμειναν ως είχαν (δεν μπορούν να εκταθούν)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Έκταση: ${m[1]} μετακινήθηκαν, ${m[2]} αναμορφώθηκαν`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} καλλιέργειες προστέθηκαν στη βιβλιοθήκη αυτού του έργου.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} τύποι θερμοκηπίων προστέθηκαν στη βιβλιοθήκη αυτού του έργου.`],

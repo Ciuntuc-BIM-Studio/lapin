@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Stræk",
+  "Solid operations": "Operationer på solider",
+  "Subtract with upward extrusion": "Træk fra med ekstrudering opad",
+  "Subtract with downward extrusion": "Træk fra med ekstrudering nedad",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Trukket fra det først valgte. Operatorerne forbliver som de er: snittet følger dem.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Trukket fra det først valgte med operatorerne ekstruderet opad: alt over dem skæres også væk.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Trukket fra det først valgte med operatorerne ekstruderet nedad: alt under dem skæres også væk.",
+  "Only what the elements share is left, in the first selected.": "Kun det, elementerne har til fælles, bliver tilbage i det først valgte.",
+  "Added into the first selected. The others stay editable through Show operands.": "Lagt til i det først valgte. De andre kan stadig redigeres via Vis operander.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Vælg først målet, og Shift-klik derefter på operatorerne (elementerne, der skærer det eller slutter sig til det).",
+  "Select the elements whose operations to remove.": "Vælg de elementer, hvis operationer skal fjernes.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Vælg objekter, der skal strækkes med krydsende vindue: første hjørne [CPolygon]",
+  "Opposite corner": "Modstående hjørne",
+  "Crossing polygon: next corner [Undo], Enter to close": "Krydsende polygon: næste hjørne [Undo], Enter for at lukke",
+  "Nothing crosses the window.": "Intet krydser vinduet.",
+  "Nothing in the window has a point to stretch.": "Intet i vinduet har et punkt at strække.",
+  "Add folder": "Tilføj mappe",
+  "No folder": "Ingen mappe",
+  "The folder it sits in": "Mappen, den ligger i",
+  "Remove folder": "Fjern mappe",
+  "Controls": "Kontroller",
+  "Add control": "Tilføj kontrol",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "En placeret kopi viser hver kontrol som en blå prik med sine håndtag: et klik sætter en af dens attributter, drejer eller vender den.",
+  "Next value of an attribute": "Næste værdi af en attribut",
+  "Attribute on or off": "Attribut til eller fra",
+  "Remove the control": "Fjern kontrollen",
+  "Where it is: x (mm from the insertion point)": "Hvor den er: x (mm fra indsætningspunktet)",
+  "Where it is: y (mm from the insertion point)": "Hvor den er: y (mm fra indsætningspunktet)",
+  "What it says beside it": "Hvad der står ved siden af",
+  "The attribute it sets": "Den attribut, den sætter",
+  "The values it goes through, in turn (separated by commas)": "De værdier, den gennemløber, efter tur (adskilt af kommaer)",
+  "The turn, in degrees (anticlockwise)": "Drejningen i grader (mod uret)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Begynder",
   "Few tabs, the view first and tips along the way: the simplest start.": "Få faner, visningen først og tips undervejs: den enkleste start.",
@@ -10223,6 +10256,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Strakt: ${m[1]} flyttet, ${m[2]} omformet, ${m[3]} lader som de var (kan ikke strækkes)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Strakt: ${m[1]} flyttet, ${m[2]} omformet`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} afgrøder tilføjet til dette projekts bibliotek.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} drivhustyper tilføjet til dette projekts bibliotek.`],

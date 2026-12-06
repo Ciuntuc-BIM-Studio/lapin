@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "ຢືດ",
+  "Solid operations": "ການດຳເນີນການກັບໂຊລິດ",
+  "Subtract with upward extrusion": "ລົບດ້ວຍການດັນຂຶ້ນເທິງ",
+  "Subtract with downward extrusion": "ລົບດ້ວຍການດັນລົງລຸ່ມ",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "ລົບອອກຈາກອັນທຳອິດທີ່ເລືອກ. ຕົວດຳເນີນການຍັງຄືເກົ່າ: ຮອຍຕັດຕາມພວກມັນໄປ.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "ລົບອອກຈາກອັນທຳອິດທີ່ເລືອກ ໂດຍດັນຕົວດຳເນີນການຂຶ້ນເທິງ: ທຸກຢ່າງທີ່ຢູ່ເໜືອພວກມັນຖືກຕັດອອກນຳ.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "ລົບອອກຈາກອັນທຳອິດທີ່ເລືອກ ໂດຍດັນຕົວດຳເນີນການລົງລຸ່ມ: ທຸກຢ່າງທີ່ຢູ່ໃຕ້ພວກມັນຖືກຕັດອອກນຳ.",
+  "Only what the elements share is left, in the first selected.": "ເຫຼືອສະເພາະສ່ວນທີ່ອົງປະກອບມີຮ່ວມກັນ ໃນອັນທຳອິດທີ່ເລືອກ.",
+  "Added into the first selected. The others stay editable through Show operands.": "ເພີ່ມເຂົ້າໃນອັນທຳອິດທີ່ເລືອກ. ອັນອື່ນຍັງແກ້ໄຂໄດ້ຜ່ານສະແດງຕົວຖືກດຳເນີນການ.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "ເລືອກເປົ້າໝາຍກ່ອນ ແລ້ວກົດ Shift ຄ້າງຄລິກໃສ່ຕົວດຳເນີນການ (ອົງປະກອບທີ່ຕັດ ຫຼື ລວມເຂົ້າກັບມັນ).",
+  "Select the elements whose operations to remove.": "ເລືອກອົງປະກອບທີ່ຈະລຶບການດຳເນີນການອອກ.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "ເລືອກວັດຖຸທີ່ຈະຢືດດ້ວຍໜ້າຕ່າງຕັດຜ່ານ: ມຸມທຳອິດ [CPolygon]",
+  "Opposite corner": "ມຸມກົງກັນຂ້າມ",
+  "Crossing polygon: next corner [Undo], Enter to close": "ຮູບຫຼາຍແຈຕັດຜ່ານ: ມຸມຖັດໄປ [Undo], ກົດ Enter ເພື່ອປິດ",
+  "Nothing crosses the window.": "ບໍ່ມີຫຍັງຕັດຜ່ານໜ້າຕ່າງ.",
+  "Nothing in the window has a point to stretch.": "ບໍ່ມີຫຍັງໃນໜ້າຕ່າງທີ່ມີຈຸດໃຫ້ຢືດ.",
+  "Add folder": "ເພີ່ມໂຟນເດີ",
+  "No folder": "ບໍ່ມີໂຟນເດີ",
+  "The folder it sits in": "ໂຟນເດີທີ່ມັນຢູ່",
+  "Remove folder": "ລຶບໂຟນເດີ",
+  "Controls": "ຕົວຄວບຄຸມ",
+  "Add control": "ເພີ່ມຕົວຄວບຄຸມ",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "ສຳເນົາທີ່ວາງແລ້ວສະແດງຕົວຄວບຄຸມແຕ່ລະຕົວເປັນຈຸດສີຟ້າພ້ອມຈຸດຈັບ: ການຄລິກຈະຕັ້ງຄ່າຄຸນລັກສະນະໜຶ່ງ, ໝູນ ຫຼື ພິກມັນ.",
+  "Next value of an attribute": "ຄ່າຖັດໄປຂອງຄຸນລັກສະນະ",
+  "Attribute on or off": "ຄຸນລັກສະນະເປີດ ຫຼື ປິດ",
+  "Remove the control": "ລຶບຕົວຄວບຄຸມ",
+  "Where it is: x (mm from the insertion point)": "ຢູ່ບ່ອນໃດ: x (ມມ ຈາກຈຸດແຊກ)",
+  "Where it is: y (mm from the insertion point)": "ຢູ່ບ່ອນໃດ: y (ມມ ຈາກຈຸດແຊກ)",
+  "What it says beside it": "ສິ່ງທີ່ຂຽນຢູ່ຂ້າງມັນ",
+  "The attribute it sets": "ຄຸນລັກສະນະທີ່ມັນຕັ້ງຄ່າ",
+  "The values it goes through, in turn (separated by commas)": "ຄ່າທີ່ມັນຜ່ານໄປຕາມລຳດັບ (ແຍກດ້ວຍຈຸລະພາກ)",
+  "The turn, in degrees (anticlockwise)": "ການໝູນເປັນອົງສາ (ທວນເຂັມໂມງ)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "ຜູ້ເລີ່ມຕົ້ນ",
   "Few tabs, the view first and tips along the way: the simplest start.": "ແຖບໜ້ອຍ, ມຸມມອງກ່ອນ ແລະ ຄຳແນະນຳລະຫວ່າງທາງ: ການເລີ່ມຕົ້ນທີ່ງ່າຍທີ່ສຸດ.",
@@ -10279,6 +10312,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `ຢືດແລ້ວ: ຍ້າຍ ${m[1]}, ປັບຮູບຮ່າງ ${m[2]}, ${m[3]} ປະໄວ້ຕາມເກົ່າ (ຢືດບໍ່ໄດ້)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `ຢືດແລ້ວ: ຍ້າຍ ${m[1]}, ປັບຮູບຮ່າງ ${m[2]}`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `ເພີ່ມພືດປູກ ${m[1]} ຊະນິດເຂົ້າໃນຫ້ອງສະໝຸດຂອງໂຄງການນີ້ແລ້ວ.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `ເພີ່ມປະເພດເຮືອນແກ້ວ ${m[1]} ປະເພດເຂົ້າໃນຫ້ອງສະໝຸດຂອງໂຄງການນີ້ແລ້ວ.`],

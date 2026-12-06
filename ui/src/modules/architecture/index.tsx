@@ -459,7 +459,7 @@ function wallGrips(node: NodeDto, view?: GripView): Grip[] {
   const s = useSession.getState();
   const corners = wallCorners(s.nodes, s.relations, node.id)
     .filter((k) => [line.a, line.b].every((p) => Math.hypot(p.x - k.at.x, p.y - k.at.y) > 1e-6))
-    .map((k, i): Grip => ({ key: `corner${i}`, kind: 'vertex', at: k.at, title: 'Corner: drag it, both walls follow', step: (to) => cornerStep(k, to) }));
+    .map((k, i): Grip => ({ key: `corner${i}`, kind: 'vertex', at: k.at, stretch: false, title: 'Corner: drag it, both walls follow', step: (to) => cornerStep(k, to) }));
   return [
     ...corners,
     // Insert new node on the edge palette splits the wall there (forum topic 375).

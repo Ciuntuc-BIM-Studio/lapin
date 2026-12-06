@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Растянуть",
+  "Solid operations": "Операции с телами",
+  "Subtract with upward extrusion": "Вычесть с выдавливанием вверх",
+  "Subtract with downward extrusion": "Вычесть с выдавливанием вниз",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Вычтено из первого выбранного. Операторы остаются как есть: разрез следует за ними.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Вычтено из первого выбранного с операторами, выдавленными вверх: всё, что над ними, тоже вырезается.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Вычтено из первого выбранного с операторами, выдавленными вниз: всё, что под ними, тоже вырезается.",
+  "Only what the elements share is left, in the first selected.": "Остаётся только то, что у элементов общее, в первом выбранном.",
+  "Added into the first selected. The others stay editable through Show operands.": "Добавлено в первый выбранный. Остальные можно по-прежнему править через Показать операнды.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Сначала выберите цель, затем щёлкните с Shift по операторам (элементам, которые её режут или соединяются с ней).",
+  "Select the elements whose operations to remove.": "Выберите элементы, операции которых нужно удалить.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Выберите объекты для растягивания секущей рамкой: первый угол [CPolygon]",
+  "Opposite corner": "Противоположный угол",
+  "Crossing polygon: next corner [Undo], Enter to close": "Секущий многоугольник: следующий угол [Undo], Enter для замыкания",
+  "Nothing crosses the window.": "Ничто не пересекает рамку.",
+  "Nothing in the window has a point to stretch.": "В рамке нет точки, которую можно растянуть.",
+  "Add folder": "Добавить папку",
+  "No folder": "Без папки",
+  "The folder it sits in": "Папка, в которой он находится",
+  "Remove folder": "Удалить папку",
+  "Controls": "Элементы управления",
+  "Add control": "Добавить элемент управления",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Размещённая копия показывает каждый элемент управления как синюю точку с ручками: щелчок задаёт один из его атрибутов, поворачивает или отражает его.",
+  "Next value of an attribute": "Следующее значение атрибута",
+  "Attribute on or off": "Атрибут включён или выключен",
+  "Remove the control": "Удалить элемент управления",
+  "Where it is: x (mm from the insertion point)": "Где он находится: x (мм от точки вставки)",
+  "Where it is: y (mm from the insertion point)": "Где он находится: y (мм от точки вставки)",
+  "What it says beside it": "Что написано рядом",
+  "The attribute it sets": "Атрибут, который он задаёт",
+  "The values it goes through, in turn (separated by commas)": "Значения, через которые он проходит по очереди (через запятую)",
+  "The turn, in degrees (anticlockwise)": "Поворот в градусах (против часовой стрелки)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Новичок",
   "Few tabs, the view first and tips along the way: the simplest start.": "Мало вкладок, сначала вид и подсказки по ходу: самое простое начало.",
@@ -16341,6 +16374,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Растянуто: ${m[1]} перемещено, ${m[2]} изменено по форме, ${m[3]} оставлено как было (их нельзя растянуть)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Растянуто: ${m[1]} перемещено, ${m[2]} изменено по форме`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `Культур добавлено в библиотеку этого проекта: ${m[1]}.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `Типов теплиц добавлено в библиотеку этого проекта: ${m[1]}.`],

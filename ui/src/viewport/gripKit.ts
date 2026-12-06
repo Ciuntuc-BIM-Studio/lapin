@@ -172,8 +172,10 @@ export interface CurvedOutline {
 export function outlineGrips<E>(o: Outline<E>, save: (next: Outline<E>) => GripStep, curved?: CurvedOutline, prefix = ''): Grip[] {
   const n = o.pts.length;
   const straightAt = (i: number) => Math.abs(o.arcs?.[i] ?? 0) <= 1e-6;
+  // Stretch (decision 1370): the corners a crossing window takes move together, the edges' bends kept.
+  const stretch = { set: `${prefix}outline`, move: (keys: string[], by: Vec2) => save({ ...o, pts: o.pts.map((q, i) => (keys.includes(`${prefix}v${i}`) ? { x: q.x + by.x, y: q.y + by.y } : q)) }) };
   const grips: Grip[] = o.pts.map((p, i) => ({
-    key: `${prefix}v${i}`, kind: 'vertex' as const, at: p,
+    key: `${prefix}v${i}`, kind: 'vertex' as const, at: p, stretch,
     title: o.pts.length > 3 ? 'Drag to move the corner · Ctrl/⌘-click: remove this corner' : 'Drag to move the corner (an outline keeps three corners at least)',
     step: (to: Vec2, mods?: { ctrl?: boolean }) => save(moveVertex(o, i, to, !!mods?.ctrl)),
     // Ctrl/⌘ held while dragging keeps it on the edge before it (decision 865), on its circle when that edge is an arc (issue #189).
@@ -288,12 +290,20 @@ export function holeGrips(id: string, raw: unknown, rawArcs: unknown, save: (hol
     const all = holes.map((h, i) => (i === k ? next : h));
     return save(all.map((h) => toPairs(h.pts)), all.map((h) => h.arcs ?? h.pts.map(() => 0)));
   };
+  // Stretch (decision 1370): every hole's corners inside the window in one command, as each edit writes all the holes.
+  const stretch = {
+    set: 'holes',
+    move: (keys: string[], by: Vec2) => {
+      const all = holes.map((h, k) => ({ pts: h.pts.map((q, i) => (keys.includes(`h${k}v${i}`) ? { x: q.x + by.x, y: q.y + by.y } : q)), arcs: h.arcs }));
+      return save(all.map((h) => toPairs(h.pts)), all.map((h) => h.arcs ?? h.pts.map(() => 0)));
+    },
+  };
   return holes.flatMap((h, k) => {
     const c = h.pts.reduce((s, p) => ({ x: s.x + p.x / h.pts.length, y: s.y + p.y / h.pts.length }), { x: 0, y: 0 });
     const grips = withEllipses(outlineGrips({ pts: h.pts, arcs: h.arcs }, (o) => write(k, { pts: o.pts, arcs: o.arcs }), {
       fillet: (index, radius) => ({ command: `${module}.roundCorner`, args: { id, hole: k, index, radius } }),
       chamfer: (index, distance) => ({ command: `${module}.chamferCorner`, args: { id, hole: k, index, distance } }),
-    }, `h${k}`), ellipsesOf(k), h.pts.length);
+    }, `h${k}`), ellipsesOf(k), h.pts.length).map((g) => (g.kind === 'vertex' ? { ...g, stretch } : g));
     grips.push({
       key: `h${k}c`, kind: 'move', at: c, title: 'Drag to move the hole',
       step: (to: Vec2) => write(k, { pts: h.pts.map((p) => ({ x: p.x + to.x - c.x, y: p.y + to.y - c.y })), arcs: h.arcs }),

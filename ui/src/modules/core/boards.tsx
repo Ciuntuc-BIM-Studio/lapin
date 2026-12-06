@@ -8,18 +8,19 @@
 
 import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, FlipHorizontal2, FlipVertical2, Image as ImageIcon, Plus, RotateCw, Trash2 } from 'lucide-react';
+import { Copy, FlipHorizontal2, FlipVertical2, Folder, FolderPlus, Image as ImageIcon, Plus, RotateCw, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { hasModule } from '../../platform/brand';
-import { ANNOTATE_TOOLS, registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
+import { ANNOTATE_TOOLS, MODIFY_TOOLS, registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
 import { pensToSvg } from './documents/docModel';
 import { previewSymbol, symbolFields, type SymFields } from './symbols/symbols';
-import { keepSymbol, previewImage, updateLibrarySymbol, type SymAttr, type SymDef, type SymLayer, type SymPreview } from './symbols/symbolModel';
+import { keepSymbol, previewImage, updateLibrarySymbol, type SymAttr, type SymControl, type SymControlAction, type SymDef, type SymLayer, type SymPreview } from './symbols/symbolModel';
+import { holds, layerTree, newLayer } from './symbols/symbolLayers';
 import { titleBlockFields, type TbFields } from './titleBlocks/titleBlocks';
 import { ANCHORS, type TbTemplate } from './titleBlocks/titleBlockModel';
 
-const BOARD_TOOLS = [...SKETCH_TOOLS, ...ANNOTATE_TOOLS];
+const BOARD_TOOLS = [...SKETCH_TOOLS, ...MODIFY_TOOLS, ...ANNOTATE_TOOLS];
 
 /** Whether the boards can be used in this edition: drafting draws on them, Studio's bar finishes them. */
 export const boardsAvailable = (): boolean => hasModule('drafting') && hasModule('studio');
@@ -138,22 +139,74 @@ function SymbolPanel({ board }: { board: Board }) {
       {/* The symbol's own layers (forum #120): what is drawn new goes on the active one; each layer's visibility and opacity
           take a number, true or false, an attribute or a formula, worked out for every placed copy. */}
       <div className="row between"><h4 className="eyebrow">Layers</h4>
-        <button type="button" className="btn small" data-field="sb-layer-add" onClick={() => { const n = (def.layers?.length ?? 0) + 1; let id = `layer${n}`; let k = n; while (def.layers?.some((l) => l.id === id)) id = `layer${++k}`; set({ layers: [...(def.layers ?? []), { id, name: `Layer ${k}`, visible: true, opacity: 100 }] }); }}><Plus size={12} />Add layer</button>
+        <span className="row">
+          <button type="button" className="btn small" data-field="sb-layer-add" onClick={() => set({ layers: [...(def.layers ?? []), newLayer(def.layers ?? [], false)] })}><Plus size={12} />Add layer</button>
+          {/* Folders of layers (GitHub #69, decision 1372): a hidden folder hides all it holds; its opacity multiplies theirs. */}
+          <button type="button" className="btn small" data-field="sb-folder-add" onClick={() => set({ layers: [...(def.layers ?? []), newLayer(def.layers ?? [], true)] })}><FolderPlus size={12} />Add folder</button>
+        </span>
       </div>
       <ul className="part-list" data-field="sb-layers">
         <li className={!of.layer ? 'on' : ''}><button type="button" className="link" onClick={() => set({ layer: '' })}>Default</button></li>
-        {(def.layers ?? []).map((l) => {
+        {layerTree(def.layers ?? []).map(({ layer: l, depth }) => {
           const setLayer = (p: Partial<SymLayer>) => set({ layers: (def.layers ?? []).map((x) => (x.id === l.id ? { ...x, ...p } : x)) });
+          // A folder taken out lets go of what it held (they keep their own settings, in the folder it was in).
+          const removeLayer = () => set({ layers: (def.layers ?? []).filter((x) => x.id !== l.id).map((x) => (x.parent === l.id ? { ...x, parent: l.parent } : x)), ...(of.layer === l.id ? { layer: '' } : {}) });
+          const folders = (def.layers ?? []).filter((x) => x.folder && x.id !== l.id && !holds(def.layers ?? [], l.id, x.id));
           return (
-            <li key={l.id} className={of.layer === l.id ? 'on' : ''}>
+            <li key={l.id} className={of.layer === l.id ? 'on' : ''} style={{ paddingLeft: depth * 12 }} data-layer-folder={l.folder ? 'yes' : undefined}>
               <div className="row between">
-                <button type="button" className="link" onClick={() => set({ layer: l.id })} data-no-i18n>{l.name}</button>
-                <button type="button" className="icon mini" title="Remove layer" onClick={() => set({ layers: (def.layers ?? []).filter((x) => x.id !== l.id), ...(of.layer === l.id ? { layer: '' } : {}) })}><Trash2 size={12} /></button>
+                <button type="button" className="link" onClick={() => set({ layer: l.id })} data-no-i18n>{l.folder ? <Folder size={12} /> : null}{l.name}</button>
+                <span className="row">
+                  <select className="input small" value={l.parent ?? ''} title="The folder it sits in" data-field={`sb-parent-${l.id}`} onChange={(e) => setLayer({ parent: e.target.value || undefined })}>
+                    <option value="">No folder</option>
+                    {folders.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
+                  </select>
+                  <button type="button" className="icon mini" title={l.folder ? 'Remove folder' : 'Remove layer'} onClick={removeLayer}><Trash2 size={12} /></button>
+                </span>
               </div>
               <div className="row">
                 <input className="input small" defaultValue={String(l.opacity ?? 100)} title="Opacity (0–100, {attr.key} or {= formula})" placeholder="100" onBlur={(e) => { if (e.target.value !== String(l.opacity ?? 100)) setLayer({ opacity: e.target.value }); }} />
                 <input className="input small" defaultValue={l.visible === undefined ? 'true' : String(l.visible)} title="Visibility (true/false, 0–100, {attr.key} or {= formula})" placeholder="true" onBlur={(e) => { if (e.target.value !== String(l.visible ?? 'true')) setLayer({ visible: e.target.value }); }} />
               </div>
+            </li>
+          );
+        })}
+      </ul>
+      {/* Clickable controls on each placed copy (GitHub #69, decision 1373): shown with its grips, never printed. */}
+      <div className="row between"><h4 className="eyebrow">Controls</h4>
+        <button type="button" className="btn small" data-field="sb-control-add" onClick={() => { let k = (def.controls?.length ?? 0) + 1; while (def.controls?.some((c) => c.id === `c${k}`)) k++; set({ controls: [...(def.controls ?? []), { id: `c${k}`, at: [0, 0], action: 'rotate', angle: 90 }] }); }}><Plus size={12} />Add control</button>
+      </div>
+      <p className="muted small">A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.</p>
+      <ul className="part-list" data-field="sb-controls">
+        {(def.controls ?? []).map((c, i) => {
+          const setControl = (p: Partial<SymControl>) => set({ controls: (def.controls ?? []).map((x, j) => (j === i ? { ...x, ...p } : x)) });
+          const coord = (k: 0 | 1) => (e: React.FocusEvent<HTMLInputElement>) => { const v = parseDecimal(e.target.value); if (v != null && v !== c.at[k]) setControl({ at: k === 0 ? [v, c.at[1]] : [c.at[0], v] }); };
+          return (
+            <li key={c.id} data-control={c.id}>
+              <div className="row between">
+                <select className="input small" value={c.action} data-field={`sb-control-action-${i}`} onChange={(e) => setControl({ action: e.target.value as SymControlAction, ...(e.target.value === 'cycle' || e.target.value === 'toggle' ? { attr: c.attr ?? attrs[0]?.key } : {}), ...(e.target.value === 'cycle' && !c.values?.length ? { values: ['a', 'b'] } : {}) })}>
+                  <option value="cycle">Next value of an attribute</option>
+                  <option value="toggle">Attribute on or off</option>
+                  <option value="rotate">Turn</option>
+                  <option value="flipX">Flip left ↔ right</option>
+                  <option value="flipY">Flip up ↔ down</option>
+                </select>
+                <button type="button" className="icon mini" title="Remove the control" onClick={() => set({ controls: (def.controls ?? []).filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+              </div>
+              <div className="row">
+                <input className="input small" defaultValue={String(c.at[0])} title="Where it is: x (mm from the insertion point)" data-field={`sb-control-x-${i}`} onBlur={coord(0)} />
+                <input className="input small" defaultValue={String(c.at[1])} title="Where it is: y (mm from the insertion point)" data-field={`sb-control-y-${i}`} onBlur={coord(1)} />
+                <input className="input small" defaultValue={c.label ?? ''} placeholder="Label" title="What it says beside it" data-no-i18n onBlur={(e) => { if (e.target.value !== (c.label ?? '')) setControl({ label: e.target.value || undefined }); }} />
+              </div>
+              {(c.action === 'cycle' || c.action === 'toggle') && (
+                <div className="row">
+                  <select className="input small" value={c.attr ?? ''} title="The attribute it sets" data-field={`sb-control-attr-${i}`} onChange={(e) => setControl({ attr: e.target.value })}>
+                    {attrs.map((a) => <option key={a.key} value={a.key} data-no-i18n>{a.label || a.key}</option>)}
+                  </select>
+                  {c.action === 'cycle' && <input className="input small" defaultValue={(c.values ?? []).join(', ')} title="The values it goes through, in turn (separated by commas)" data-field={`sb-control-values-${i}`} data-no-i18n onBlur={(e) => { const v = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); if (v.length >= 2 && v.join(',') !== (c.values ?? []).join(',')) setControl({ values: v }); }} />}
+                </div>
+              )}
+              {c.action === 'rotate' && <input className="input small" defaultValue={String(c.angle ?? 90)} title="The turn, in degrees (anticlockwise)" data-field={`sb-control-angle-${i}`} onBlur={(e) => { const v = parseDecimal(e.target.value); if (v != null && v !== (c.angle ?? 90)) setControl({ angle: v }); }} />}
             </li>
           );
         })}
@@ -194,7 +247,8 @@ function symbolBoard(viewId: string, nodes: ReadonlyMap<string, import('../../en
   const of = nodes.get(viewId)?.props.symbolOf as SymbolOf | undefined;
   if (!of || typeof of !== 'object') return null;
   return {
-    kind: 'symbol', viewId, title: of.name, hint: 'Draw round the red cross (the insertion point) with Draft; texts take fields such as {attr.no}', tools: BOARD_TOOLS, constraints: false,
+    // Sketch constraints and dimensions as Studio's sketches take them (GitHub #69, decision 1374), kept with the symbol.
+    kind: 'symbol', viewId, title: of.name, hint: 'Draw round the red cross (the insertion point) with Draft; texts take fields such as {attr.no}', tools: BOARD_TOOLS, constraints: true,
     finish: () => finishSymbol(viewId), cancel: () => cancelSymbol(viewId), panel: SymbolPanel,
   };
 }

@@ -3,6 +3,39 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "拉伸",
+  "Solid operations": "实体运算",
+  "Subtract with upward extrusion": "向上拉伸后减去",
+  "Subtract with downward extrusion": "向下拉伸后减去",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "从第一个选中的对象中减去。运算对象保持原样：切口随它们而动。",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "从第一个选中的对象中减去，运算对象向上拉伸：它们上方的所有部分也被切掉。",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "从第一个选中的对象中减去，运算对象向下拉伸：它们下方的所有部分也被切掉。",
+  "Only what the elements share is left, in the first selected.": "第一个选中的对象中只保留各元素共有的部分。",
+  "Added into the first selected. The others stay editable through Show operands.": "加入第一个选中的对象。其余对象仍可通过“显示操作数”编辑。",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "先选择目标，再按住 Shift 点击运算对象（切割它或与它合并的元素）。",
+  "Select the elements whose operations to remove.": "选择要移除其运算的元素。",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "选择要用交叉窗口拉伸的对象：第一个角点 [CPolygon]",
+  "Opposite corner": "对角点",
+  "Crossing polygon: next corner [Undo], Enter to close": "交叉多边形：下一个角点 [Undo]，按 Enter 闭合",
+  "Nothing crosses the window.": "没有任何对象与窗口相交。",
+  "Nothing in the window has a point to stretch.": "窗口中没有可拉伸的点。",
+  "Add folder": "添加文件夹",
+  "No folder": "无文件夹",
+  "The folder it sits in": "它所在的文件夹",
+  "Remove folder": "移除文件夹",
+  "Controls": "控件",
+  "Add control": "添加控件",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "放置的副本将每个控件显示为带夹点的蓝点：单击可设置其某个属性、旋转或翻转它。",
+  "Next value of an attribute": "属性的下一个值",
+  "Attribute on or off": "属性开或关",
+  "Remove the control": "移除控件",
+  "Where it is: x (mm from the insertion point)": "位置：x（距插入点的毫米数）",
+  "Where it is: y (mm from the insertion point)": "位置：y（距插入点的毫米数）",
+  "What it says beside it": "旁边显示的文字",
+  "The attribute it sets": "它设置的属性",
+  "The values it goes through, in turn (separated by commas)": "它依次经过的值（用逗号分隔）",
+  "The turn, in degrees (anticlockwise)": "旋转角度，单位为度（逆时针）",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "新手",
   "Few tabs, the view first and tips along the way: the simplest start.": "标签页少，视图优先，一路提示：最简单的开始。",
@@ -10217,6 +10250,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `已拉伸：移动 ${m[1]} 个，重塑 ${m[2]} 个, ${m[3]} 个保持原样（无法拉伸）`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `已拉伸：移动 ${m[1]} 个，重塑 ${m[2]} 个`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `已向本项目的库添加 ${m[1]} 种作物。`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `已向本项目的库添加 ${m[1]} 个温室类型。`],

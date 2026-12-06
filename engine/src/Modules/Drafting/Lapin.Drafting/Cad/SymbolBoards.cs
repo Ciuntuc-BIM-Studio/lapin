@@ -34,12 +34,22 @@ public static class SymbolBoards
                 if (item[k] is JsonArray p && p.Count >= 2) reach = Math.Max(reach, Math.Max(Math.Abs(Json.Number(p[0]) ?? 0), Math.Abs(Json.Number(p[1]) ?? 0)) * 0.15);
         var s = Math.Min(reach, 500) * 0.001;
         const string red = "#d63031";
+        // Each control a placed copy will show (decision 1373): a small blue diamond where it is, on screen only.
+        var controls = new JsonArray();
+        foreach (var c in (def.Controls ?? []).OfType<JsonObject>())
+        {
+            var at = Args.PointOf(c["at"]) * 0.001;
+            var r = s * 0.35;
+            controls.Add((JsonNode)ItemBoards.Guide([at + new Vec2(r, 0), at + new Vec2(0, r), at + new Vec2(-r, 0), at + new Vec2(0, -r)], true, "#0984e3"));
+        }
         // new JsonArray(…), not a collection expression: that adds through JsonArray.Add<T>, which the browser build's trimming refuses.
-        return new JsonArray(
+        var guides = new JsonArray(
             ItemBoards.Guide([new Vec2(-s, 0), new Vec2(s, 0)], false, red),
             ItemBoards.Guide([new Vec2(0, -s), new Vec2(0, s)], false, red),
             ItemBoards.Guide([new Vec2(s, 0), new Vec2(s * 1.6, 0)], false, red),
             ItemBoards.Guide([new Vec2(s * 1.35, s * 0.18), new Vec2(s * 1.6, 0), new Vec2(s * 1.35, -s * 0.18)], false, red));
+        foreach (var c in controls.ToList()) { controls.Remove(c); guides.Add(c); }
+        return guides;
     }
 
     /// <summary>{symbolId} | {name, def, target: new | library} → {viewId, ids}: the board, one undo step.</summary>
@@ -66,6 +76,8 @@ public static class SymbolBoards
         if (symbolId != null) of["symbolId"] = symbolId;
         var view = ItemBoards.NewView(ctx, $"Symbol: {name}", Key, of, Guides(def));
         ItemBoards.Lay(ctx, view, def.Items);
+        // Its sketch constraints back on the shapes laid from its items (GitHub #69, decision 1374).
+        ItemBoards.ConstraintsIn(ctx, ctx.Model.Get(view.Id)!, def.Constraints);
         return new JsonObject { ["viewId"] = view.Id };
     }
 
@@ -76,19 +88,22 @@ public static class SymbolBoards
         var c = ItemBoards.Collect(m, view, was.Items, curves: true, "A symbol", tables: true);
         if (c.Images.Count > 0) throw new CommandException($"A symbol has no pictures: „{c.Images[0].Name}” is one. Delete it, then Finish.");
         var items = c.Items;
+        var sources = c.Sources.ToList();
         var attributes = was.Attributes.ToList();
-        if (c.Fresh.Count > 0)
+        var layer = (string?)of["layer"];
+        // Each thing drawn new read on its own, so the items it gives are known to be its (its constraints follow it).
+        foreach (var e in c.Fresh)
         {
-            var (fresh, found) = ItemBoards.Fresh(m, view, c.Fresh, curves: true);
-            var layer = (string?)of["layer"];
+            var (fresh, found) = ItemBoards.Fresh(m, view, [e], curves: true);
             foreach (var it in fresh.OfType<JsonObject>())
             {
                 if (layer is { Length: > 0 }) it["layer"] = layer;
                 items.Add((JsonNode)it.DeepClone());
+                sources.Add(fresh.Count == 1 ? e.Id : null);
             }
             attributes.AddRange(found.Where(f => !attributes.Any(x => x.Key.Equals(f.Key, StringComparison.OrdinalIgnoreCase))));
         }
-        return (was with { Items = items, Attributes = attributes }, (string?)of["name"] ?? "Symbol", of);
+        return (was with { Items = items, Attributes = attributes, Constraints = ItemBoards.ConstraintsOut(m, view, sources) }, (string?)of["name"] ?? "Symbol", of);
     }
 
     /// <summary>{viewId} → {symbolId?, name, def}: the symbol written (a new one made; a library's only given back), the board gone.</summary>
@@ -150,10 +165,12 @@ public static class SymbolBoards
         }
         if (a.ContainsKey("layers")) { if (a["layers"] is JsonArray { Count: > 0 } ls) def["layers"] = ls.DeepClone(); else def.Remove("layers"); }
         if (a.ContainsKey("layer")) { if ((string?)a["layer"] is { Length: > 0 } l) next["layer"] = l; else next.Remove("layer"); }
+        // The clickable controls a placed copy shows (GitHub #69, decision 1373), checked as a saved symbol's are.
+        if (a.ContainsKey("controls")) { if (SymbolDef.CheckControls(a["controls"]) is { } cs) def["controls"] = cs; else def.Remove("controls"); }
         // The fields as a symbol keeps them (the items stay the board's).
         var kept = SymbolDef.From(def) ?? throw new CommandException("That is not a symbol's definition.");
         next["def"] = kept.ToJson();
-        ItemBoards.SetMark(ctx, view, Key, next);
+        ItemBoards.SetMark(ctx, view, Key, next, a.ContainsKey("controls") ? Guides(kept) : null);
         if (a.ContainsKey("name"))
         {
             var now = ctx.Model.Get(view.Id)!;

@@ -1,6 +1,39 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Întinde",
+  "Solid operations": "Operații cu solide",
+  "Subtract with upward extrusion": "Scade cu extrudare în sus",
+  "Subtract with downward extrusion": "Scade cu extrudare în jos",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Scăzut din primul element selectat. Operatorii rămân cum sunt: tăierea îi urmează.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Scăzut din primul element selectat cu operatorii extrudați în sus: tot ce se află deasupra lor este tăiat și el.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Scăzut din primul element selectat cu operatorii extrudați în jos: tot ce se află sub ei este tăiat și el.",
+  "Only what the elements share is left, in the first selected.": "Rămâne doar ce au elementele în comun, în primul element selectat.",
+  "Added into the first selected. The others stay editable through Show operands.": "Adăugat în primul element selectat. Celelalte rămân editabile prin Arată operanzii.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Selectează mai întâi ținta, apoi Shift-clic pe operatori (elementele care o taie sau i se alătură).",
+  "Select the elements whose operations to remove.": "Selectează elementele ale căror operații se elimină.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Selectează obiectele de întins cu fereastră de încrucișare: primul colț [CPolygon]",
+  "Opposite corner": "Colțul opus",
+  "Crossing polygon: next corner [Undo], Enter to close": "Poligon de încrucișare: colțul următor [Undo], Enter pentru a închide",
+  "Nothing crosses the window.": "Nimic nu intersectează fereastra.",
+  "Nothing in the window has a point to stretch.": "Nimic din fereastră nu are un punct de întins.",
+  "Add folder": "Adaugă folder",
+  "No folder": "Fără folder",
+  "The folder it sits in": "Folderul în care se află",
+  "Remove folder": "Elimină folderul",
+  "Controls": "Comenzi",
+  "Add control": "Adaugă comandă",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "O copie plasată arată fiecare comandă ca un punct albastru cu mânerele lui: un clic stabilește unul dintre atributele ei, o rotește sau o oglindește.",
+  "Next value of an attribute": "Următoarea valoare a unui atribut",
+  "Attribute on or off": "Atribut activat sau dezactivat",
+  "Remove the control": "Elimină comanda",
+  "Where it is: x (mm from the insertion point)": "Unde se află: x (mm de la punctul de inserție)",
+  "Where it is: y (mm from the insertion point)": "Unde se află: y (mm de la punctul de inserție)",
+  "What it says beside it": "Ce scrie lângă ea",
+  "The attribute it sets": "Atributul pe care îl stabilește",
+  "The values it goes through, in turn (separated by commas)": "Valorile pe care le parcurge, pe rând (separate prin virgule)",
+  "The turn, in degrees (anticlockwise)": "Rotirea, în grade (în sens trigonometric)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Începător",
   "Few tabs, the view first and tips along the way: the simplest start.": "Puține taburi, vederea pe primul loc și sfaturi pe parcurs: cel mai simplu început.",
@@ -10180,6 +10213,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Întins: ${m[1]} mutate, ${m[2]} remodelate, ${m[3]} lăsate cum erau (nu se pot întinde)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Întins: ${m[1]} mutate, ${m[2]} remodelate`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} culturi adăugate în biblioteca acestui proiect.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} tipuri de sere și solarii adăugate în biblioteca acestui proiect.`],

@@ -48,4 +48,40 @@ public class WallCutByElementTests
         Assert.Equal(plain, Vol(f, wall), 6);
         Assert.NotNull(f.Model.Get(box));
     }
+
+    /// <summary>
+    /// Archicad's subtraction with upward or downward extrusion (GitHub #130, decision 1371): a small box in the middle of the wall
+    /// cuts only itself plain, all the wall over it extruded upward, all under it extruded downward; changed in place on the same
+    /// operation, one relation still.
+    /// </summary>
+    [Theory]
+    [InlineData(null, 0.5)]
+    [InlineData("up", 2.0)]
+    [InlineData("down", 1.5)]
+    public void A_subtraction_extruded_upward_or_downward_cuts_all_the_wall_over_or_under_its_tool(string? extrude, double cutHeight)
+    {
+        var f = new Fixture(new ArchitectureModule(), new DraftingModule(), new StudioModule());
+        var wall = f.Wall(0, 0, 6, 0, height: 3);
+        var plain = Vol(f, wall);
+        // A 1 m box through the wall, 2 m across it, 0.5 m high from 1 m up.
+        var box = (string)f.Run("studio.primitive", new JsonObject { ["shape"] = "box", ["at"] = new JsonArray(2.5, 0, 1.0), ["width"] = 1.0, ["length"] = 2.0, ["height"] = 0.5 })!["id"]!;
+        var args = new JsonObject { ["op"] = "subtract", ["target"] = wall, ["tools"] = new JsonArray(box) };
+        if (extrude != null) args["extrude"] = extrude;
+        f.Run("studio.boolean", args);
+        Assert.Equal(plain * (1.0 / 6) * (3 - cutHeight) / 3 + plain * 5 / 6, Vol(f, wall), 3);
+        // The same tool asked plain again: the one operation changed back, not a second one.
+        f.Run("studio.boolean", new JsonObject { ["op"] = "subtract", ["target"] = wall, ["tools"] = new JsonArray(box) });
+        Assert.Equal(plain * (1.0 / 6) * 2.5 / 3 + plain * 5 / 6, Vol(f, wall), 3);
+        Assert.Single(f.Model.Relations, r => r.Class == Lapin.Model.IfcClass.RelInterferesElements);
+    }
+
+    [Fact]
+    public void Only_a_subtraction_extrudes_its_tool()
+    {
+        var f = new Fixture(new ArchitectureModule(), new DraftingModule(), new StudioModule());
+        var wall = f.Wall(0, 0, 6, 0, height: 3);
+        var box = (string)f.Run("studio.primitive", new JsonObject { ["shape"] = "box", ["at"] = new JsonArray(2.5, 0, 1.0), ["width"] = 1.0, ["length"] = 2.0, ["height"] = 0.5 })!["id"]!;
+        Assert.Throws<CommandException>(() => f.Run("studio.boolean", new JsonObject { ["op"] = "union", ["target"] = wall, ["tools"] = new JsonArray(box), ["extrude"] = "up" }));
+        Assert.Throws<CommandException>(() => f.Run("studio.boolean", new JsonObject { ["op"] = "subtract", ["target"] = wall, ["tools"] = new JsonArray(box), ["extrude"] = "sideways" }));
+    }
 }

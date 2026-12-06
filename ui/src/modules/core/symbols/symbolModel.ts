@@ -25,8 +25,12 @@ export type SymType = SymItem['type'];
 export type SymScale = 'annotation' | 'model';
 export interface SymAttr { key: string; label: string; default: string }
 /** A layer in the Symbol Editor (forum #120): visibility and opacity accept a number (0–100), boolean, attribute or {= formula}. */
-export interface SymLayer { id: string; name: string; visible?: boolean | string; opacity?: number | string }
-export interface SymDef { scale: SymScale; category: string; items: SymItem[]; attributes: SymAttr[]; layers?: SymLayer[]; description?: string }
+/** A layer of a symbol; `folder` marks a folder of layers, `parent` the folder a layer sits in (GitHub #69, decision 1372). */
+export interface SymLayer { id: string; name: string; visible?: boolean | string; opacity?: number | string; folder?: boolean; parent?: string }
+/** A clickable control a placed copy shows (GitHub #69, decision 1373): where it is (mm) and what a click does to the copy. */
+export type SymControlAction = 'cycle' | 'toggle' | 'rotate' | 'flipX' | 'flipY';
+export interface SymControl { id: string; at: [number, number]; action: SymControlAction; label?: string; attr?: string; values?: string[]; angle?: number }
+export interface SymDef { scale: SymScale; category: string; items: SymItem[]; attributes: SymAttr[]; layers?: SymLayer[]; controls?: SymControl[]; description?: string }
 
 /** A symbol as listed. */
 export interface SymSummary {
@@ -48,6 +52,7 @@ export function normaliseDef(d: Partial<SymDef> | null | undefined): SymDef {
     items: Array.isArray(d?.items) ? d!.items.map((i) => ({ ...i })) as SymItem[] : [],
     attributes: Array.isArray(d?.attributes) ? d!.attributes.map((a) => ({ key: a.key, label: a.label ?? a.key, default: a.default ?? '' })) : [],
     ...(Array.isArray(d?.layers) && d!.layers.length > 0 ? { layers: d!.layers.map((l) => ({ ...l })) } : {}),
+    ...(Array.isArray(d?.controls) && d!.controls.length > 0 ? { controls: d!.controls.map((c) => ({ ...c })) } : {}),
     ...(d?.description ? { description: d.description } : {}),
   };
 }

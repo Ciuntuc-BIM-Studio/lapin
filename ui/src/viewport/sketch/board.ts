@@ -64,6 +64,8 @@ export const ANNOTATE_TOOLS = ['TEXT', 'HATCH'] as const;
 export const DRAW_TOOLS = ['LINE', 'PLINE', 'SPLINE', 'RECTANGLE', 'CIRCLE', 'ARC', 'ELLIPSE'] as const;
 export const EDIT_TOOLS = ['OFFSET', 'TRIM', 'EXTEND', 'FILLET', 'CHAMFER', 'ERASE'] as const;
 export const SKETCH_TOOLS: string[] = [...DRAW_TOOLS, ...EDIT_TOOLS];
+/** The Modify commands a symbol's or a title block's board offers besides (GitHub #69, decision 1374). */
+export const MODIFY_TOOLS = ['MOVE', 'COPY', 'ROTATE', 'MIRROR', 'SCALE', 'STRETCH'] as const;
 
 type Resolver = (viewId: string, nodes: ReadonlyMap<string, NodeDto>) => Board | null;
 const resolvers: Resolver[] = [];

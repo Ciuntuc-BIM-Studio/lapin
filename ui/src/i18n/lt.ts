@@ -11,6 +11,39 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Ištempti",
+  "Solid operations": "Kietųjų kūnų operacijos",
+  "Subtract with upward extrusion": "Atimti išspaudžiant aukštyn",
+  "Subtract with downward extrusion": "Atimti išspaudžiant žemyn",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Atimta iš pirmojo pasirinkto. Operatoriai lieka tokie, kokie yra: pjūvis seka paskui juos.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Atimta iš pirmojo pasirinkto, operatorius išspaudus aukštyn: viskas virš jų taip pat nupjaunama.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Atimta iš pirmojo pasirinkto, operatorius išspaudus žemyn: viskas po jais taip pat nupjaunama.",
+  "Only what the elements share is left, in the first selected.": "Pirmajame pasirinktame lieka tik tai, kas elementams bendra.",
+  "Added into the first selected. The others stay editable through Show operands.": "Pridėta prie pirmojo pasirinkto. Kiti lieka redaguojami per Rodyti operandus.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Pirmiausia pasirinkite tikslą, tada spustelėkite su Shift operatorius (elementus, kurie jį pjauna arba prie jo jungiasi).",
+  "Select the elements whose operations to remove.": "Pasirinkite elementus, kurių operacijas pašalinti.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Pasirinkite objektus tempti kertančiu langu: pirmasis kampas [CPolygon]",
+  "Opposite corner": "Priešingas kampas",
+  "Crossing polygon: next corner [Undo], Enter to close": "Kertantis daugiakampis: kitas kampas [Undo], Enter uždaryti",
+  "Nothing crosses the window.": "Niekas nekerta lango.",
+  "Nothing in the window has a point to stretch.": "Niekas lange neturi taško, kurį galima ištempti.",
+  "Add folder": "Pridėti aplanką",
+  "No folder": "Be aplanko",
+  "The folder it sits in": "Aplankas, kuriame jis yra",
+  "Remove folder": "Pašalinti aplanką",
+  "Controls": "Valdikliai",
+  "Add control": "Pridėti valdiklį",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "Padėta kopija rodo kiekvieną valdiklį kaip mėlyną tašką su jo rankenėlėmis: spustelėjimas nustato vieną jo atributą, pasuka arba apverčia jį.",
+  "Next value of an attribute": "Kita atributo reikšmė",
+  "Attribute on or off": "Atributas įjungtas arba išjungtas",
+  "Remove the control": "Pašalinti valdiklį",
+  "Where it is: x (mm from the insertion point)": "Kur jis yra: x (mm nuo įterpimo taško)",
+  "Where it is: y (mm from the insertion point)": "Kur jis yra: y (mm nuo įterpimo taško)",
+  "What it says beside it": "Kas parašyta šalia",
+  "The attribute it sets": "Atributas, kurį jis nustato",
+  "The values it goes through, in turn (separated by commas)": "Reikšmės, per kurias jis eina paeiliui (atskirtos kableliais)",
+  "The turn, in degrees (anticlockwise)": "Pasukimas laipsniais (prieš laikrodžio rodyklę)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Pradedantysis",
   "Few tabs, the view first and tips along the way: the simplest start.": "Nedaug skirtukų, pirmiausia vaizdas ir patarimai kelyje: paprasčiausia pradžia.",
@@ -16316,6 +16349,9 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Ištempta: ${m[1]} perkelta, ${m[2]} performuota, ${m[3]} palikta kaip buvo (jų negalima ištempti)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Ištempta: ${m[1]} perkelta, ${m[2]} performuota`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `Į šio projekto biblioteką pridėta kultūrų: ${m[1]}.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `Į šio projekto biblioteką pridėta šiltnamių tipų: ${m[1]}.`],

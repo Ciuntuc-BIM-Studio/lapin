@@ -387,6 +387,97 @@ public sealed class SymbolTests
     }
 
     [Fact]
+    public void A_hidden_folder_hides_the_layers_it_holds_and_its_opacity_multiplies_theirs()
+    {
+        // GitHub #69 (decision 1372): folders of layers, folders in folders; the folder's visibility a field of the instance.
+        var def = SymbolDef.From(new JsonObject
+        {
+            ["items"] = new JsonArray(),
+            ["layers"] = new JsonArray(
+                new JsonObject { ["id"] = "F", ["name"] = "Details", ["folder"] = true, ["visible"] = "{attr.details}", ["opacity"] = 50 },
+                new JsonObject { ["id"] = "G", ["name"] = "Inner", ["folder"] = true, ["parent"] = "F", ["opacity"] = 50 },
+                new JsonObject { ["id"] = "A", ["name"] = "Hinges", ["parent"] = "F", ["opacity"] = 80 },
+                new JsonObject { ["id"] = "B", ["name"] = "Screws", ["parent"] = "G" },
+                new JsonObject { ["id"] = "C", ["name"] = "Outline", ["parent"] = "nowhere" },
+                new JsonObject { ["id"] = "L1", ["name"] = "Loop", ["parent"] = "L2" },
+                new JsonObject { ["id"] = "L2", ["name"] = "Loop", ["parent"] = "L1", ["visible"] = false }),
+        })!;
+        (bool, string?) On(string k) => k == "attr.details" ? (true, "yes") : (false, null);
+        (bool, string?) Off(string k) => k == "attr.details" ? (true, "no") : (false, null);
+        var on = SymbolLayers.Of(def, On);
+        Assert.True(on["A"].Visible);
+        Assert.Equal(0.4, on["A"].Alpha, 9);
+        Assert.Equal(0.25, on["B"].Alpha, 9);
+        Assert.True(on["C"].Visible);
+        Assert.Equal(1, on["C"].Alpha, 9);
+        // A loop of parents ends: each takes the other once.
+        Assert.False(on["L1"].Visible);
+        var off = SymbolLayers.Of(def, Off);
+        Assert.False(off["F"].Visible);
+        Assert.False(off["A"].Visible);
+        Assert.False(off["B"].Visible);
+        Assert.True(off["C"].Visible);
+    }
+
+    [Fact]
+    public void A_symbol_keeps_its_controls_checked_and_refuses_one_that_does_nothing()
+    {
+        // GitHub #69 (decision 1373): clickable controls on placed copies, the user's own, kept with the definition.
+        var f = F();
+        var def = Def("annotation", LineItem(0, 0, 10, 0));
+        def["attributes"] = new JsonArray(new JsonObject { ["key"] = "size", ["default"] = "S" });
+        def["controls"] = new JsonArray(
+            new JsonObject { ["id"] = "k1", ["at"] = J(5, 2), ["action"] = "cycle", ["attr"] = "size", ["values"] = new JsonArray("S", "M", "L"), ["label"] = "Size" },
+            new JsonObject { ["at"] = J(0, 0), ["action"] = "rotate" });
+        var s = Create(f, def);
+        var kept = SymbolDef.From(f.Model.Get(s)!.Attrs["def"])!;
+        Assert.Equal(2, kept.Controls!.Count);
+        Assert.Equal("c2", (string?)kept.Controls[1]!["id"]);
+        Assert.Equal(90, Json.Number(kept.Controls[1]!["angle"]));
+        Assert.Equal(3, ((JsonArray)kept.Controls[0]!["values"]!).Count);
+        var bad = (JsonObject)def.DeepClone();
+        bad["controls"] = new JsonArray(new JsonObject { ["at"] = J(0, 0), ["action"] = "toggle" });
+        Assert.Throws<CommandException>(() => f.Run("symbols.update", new JsonObject { ["id"] = s, ["def"] = bad.DeepClone() }));
+        bad["controls"] = new JsonArray(new JsonObject { ["at"] = J(0, 0), ["action"] = "explode" });
+        Assert.Throws<CommandException>(() => f.Run("symbols.update", new JsonObject { ["id"] = s, ["def"] = bad.DeepClone() }));
+        // On its board: changed beside the drawing, and written back at Finish.
+        var board = (string)f.Run("drafting.editSymbol", new JsonObject { ["symbolId"] = s })!["viewId"]!;
+        f.Run("drafting.setSymbolBoard", new JsonObject { ["viewId"] = board, ["controls"] = new JsonArray(new JsonObject { ["id"] = "flip", ["at"] = J(-5, 0), ["action"] = "flipX" }) });
+        f.Run("drafting.finishSymbol", new JsonObject { ["viewId"] = board });
+        var after = SymbolDef.From(f.Model.Get(s)!.Attrs["def"])!;
+        Assert.Equal("flipX", (string?)after.Controls!.Single()!["action"]);
+    }
+
+    [Fact]
+    public void A_symbol_s_board_constraints_are_kept_by_its_items_and_put_back_when_it_is_opened_again()
+    {
+        // GitHub #69 (decision 1374): Studio's sketch constraints on a symbol's board, kept with the symbol.
+        var f = new Fixture(new ArchitectureModule(), new DraftingModule(), new Lapin.Studio.StudioModule());
+        var s = Create(f, Def("annotation", LineItem(0, 0, 10, 1), LineItem(0, 5, 10, 5)));
+        var board = (string)f.Run("drafting.editSymbol", new JsonObject { ["symbolId"] = s })!["viewId"]!;
+        string[] Shapes(string view) => [.. f.Model.OfClass(Lapin.Model.IfcClass.Annotation).Where(e => e.Str("viewId") == view).OrderBy(e => Json.Number(e.Attrs["boardItem"]) ?? 99).Select(e => e.Id)];
+        var shapes = Shapes(board);
+        Assert.Equal(2, shapes.Length);
+        JsonObject Ref(string id) => new() { ["shape"] = id, ["part"] = "whole" };
+        f.Run("studio.addConstraint", new JsonObject { ["kind"] = "parallel", ["refs"] = new JsonArray(Ref(shapes[0]), Ref(shapes[1])) });
+        f.Run("drafting.finishSymbol", new JsonObject { ["viewId"] = board });
+        var kept = SymbolDef.From(f.Model.Get(s)!.Attrs["def"])!;
+        var c = Assert.Single(kept.Constraints!.OfType<JsonObject>());
+        Assert.Equal("parallel", (string?)c["kind"]);
+        Assert.Equal([0, 1], c["refs"]!.AsArray().Select(r => (int)Json.Number(r!["item"])!.Value));
+        // The solver made the two lines parallel, and the items keep that.
+        double Slope(JsonNode it) => (Json.Number(it["b"]![1])!.Value - Json.Number(it["a"]![1])!.Value) / (Json.Number(it["b"]![0])!.Value - Json.Number(it["a"]![0])!.Value);
+        Assert.Equal(Slope(kept.Items[0]!), Slope(kept.Items[1]!), 3);
+        // Opened again: the constraint on the shapes laid from those items; cancelled, it goes with the board.
+        var again = (string)f.Run("drafting.editSymbol", new JsonObject { ["symbolId"] = s })!["viewId"]!;
+        var carrier = f.Model.OfClass("LapinSketch").Single(e => e.Str("viewId") == again);
+        var refs = carrier.Attrs["constraints"]![0]!["refs"]!.AsArray().Select(r => (string?)r!["shape"]).ToArray();
+        Assert.Equal(Shapes(again), refs);
+        f.Run("drafting.cancelSymbol", new JsonObject { ["viewId"] = again });
+        Assert.DoesNotContain(f.Model.OfClass("LapinSketch"), e => e.Str("viewId") == again);
+    }
+
+    [Fact]
     public void A_layer_s_setting_reads_as_the_editor_reads_it()
     {
         (bool, string?) R(string k) => k switch { "attr.w" => (true, "4"), "attr.on" => (true, "off"), "attr.empty" => (true, ""), _ => (false, null) };

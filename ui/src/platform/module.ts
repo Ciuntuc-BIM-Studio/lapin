@@ -242,12 +242,18 @@ export interface Grip {
   key: string;
   at: Vec2;
   /** `anchor`: a rebar's anchor standing the cover outside the bar, dragged onto the formwork's face (decision 226). `slope`: a roof edge's slope/gable indicator. */
-  kind?: 'end' | 'vertex' | 'edgeMid' | 'centre' | 'radius' | 'move' | 'rotate' | 'flip' | 'anchor' | 'slope';
+  kind?: 'end' | 'vertex' | 'edgeMid' | 'centre' | 'radius' | 'move' | 'rotate' | 'flip' | 'anchor' | 'slope' | 'control';
   /** A flip arrow's or slope indicator's direction (model units); drawn a little way out/in from `at` along it. */
   dir?: Vec2;
   /** Arc or circle centre for radial / angular grip drags (forum topic 293): live input measures radius and angle from this centre. */
   center?: Vec2;
-  /** A flip arrow or slope indicator: what a click does. */
+  /**
+   * Stretch (GitHub #130, decision 1370): how the grip takes part when a crossing window takes it. `false`: never (a circle's
+   * quadrant, a corner two walls share). Grips of one element with the same `set` move together by one command (an outline's
+   * corners inside the window, the rest staying); without one, a grip alone inside moves by its own `step`.
+   */
+  stretch?: false | { set: string; move: (keys: string[], by: Vec2) => GripStep | null };
+  /** A flip arrow, a slope indicator or a placed symbol's control (decision 1373): what a click does. */
   click?: () => GripStep | null;
   /** A slope indicator's label (e.g. `30°` or `G`). */
   label?: string;

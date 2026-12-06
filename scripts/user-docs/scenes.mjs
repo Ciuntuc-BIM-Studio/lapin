@@ -2207,6 +2207,49 @@ export const scenes = [
     },
   },
   {
+    // Stretch (GitHub #130, decision 1370): an L of two walls over a floor; a crossing window round the right wall takes its
+    // whole wall, the other wall's end and two of the floor's corners; moved 1.5 m to the right, one undo step.
+    id: 'stretch',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const a = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, height: 3 })).id;
+      const b = (await t.cmd('architecture.addWall', { storeyId: s, x1: 6, y1: 0, x2: 6, y2: 4, height: 3 })).id;
+      const floor = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [6, 0], [6, 4], [0, 4]] })).id;
+      // Framed with room on the right for where it goes.
+      const frame = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[-1.5, -1.5], [9.5, -1.5], [9.5, 5.5], [-1.5, 5.5]] })).id;
+      await t.ui({ view: 'plan', planViewId: null, keyPlan: false, selection: null, selected: [] });
+      await t.fit();
+      await t.cmd('element.delete', { id: frame });
+      await t.wait(600);
+      const cad = async (f, ...x) => t.page.evaluate(async ([f, x]) => (await import('/src/viewport/cad/session.ts'))[f](...x), [f, x]);
+      await cad('startCommand', 'STRETCH');
+      await cad('submit', '5000,-1000');
+      // The crossing window shown before its second corner is clicked.
+      const [px, py] = await t.planPoint(7, 5);
+      await t.page.mouse.move(px, py, { steps: 4 });
+      await t.wait(500);
+      await t.shot('stretch-window', { of: '[data-testid=plan]', pad: 0 });
+      await cad('submit', '7000,5000');
+      await cad('submit', '6000,0');
+      await cad('submit', '7500,0');
+      await t.wait(800);
+      const nodes = await t.nodes();
+      const get = (id) => nodes.find((n) => n.id === id);
+      const xs = (pts) => pts.map((p) => p[0]);
+      t.expect(Math.abs(get(a).props.end[0] - 7.5) < 1e-6 && Math.abs(get(a).props.start[0]) < 1e-6, `the first wall's end stretched to 7.5 m (${JSON.stringify(get(a).props.end)})`);
+      t.expect(Math.abs(get(b).props.start[0] - 7.5) < 1e-6 && Math.abs(get(b).props.end[0] - 7.5) < 1e-6, 'the second wall moved whole');
+      t.expect(JSON.stringify(xs(get(floor).props.contour).sort()) === JSON.stringify([0, 0, 7.5, 7.5]), `the floor's two corners moved (${JSON.stringify(get(floor).props.contour)})`);
+      const joined = await t.page.evaluate(async ([a, b]) => [...(await import('/src/engine/session.ts')).useSession.getState().relations.values()]
+        .some((r) => r.class === 'IfcRelConnectsPathElements' && [r.relating, ...r.related].includes(a) && [r.relating, ...r.related].includes(b)), [a, b]);
+      t.expect(joined, 'the two walls still meet in a join at their corner');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(500);
+      await t.shot('stretch', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A wall's bottom on what is under it (GitHub #34, decision 1351): a 6 m wall over a floor 600 mm under its base (its first
     // half) and one rising 400 mm into it (its last 2 m); Attach bottom (AB) with the wall selected, the higher floor clicked in the plan.
     // The wall goes down to the first and is cut by the second; seen in 3D.

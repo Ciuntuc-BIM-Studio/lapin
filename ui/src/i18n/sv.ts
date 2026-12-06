@@ -1,6 +1,39 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Stretch, solid operations, symbol folders, controls and constraints (GitHub #130 and #69, decisions 1370–1374).
+  "Stretch": "Sträck",
+  "Solid operations": "Operationer på solider",
+  "Subtract with upward extrusion": "Subtrahera med extrudering uppåt",
+  "Subtract with downward extrusion": "Subtrahera med extrudering nedåt",
+  "Subtracted from the first selected. The operators stay as they are: the cut follows them.": "Subtraherat från det först markerade. Operatorerna förblir som de är: skärningen följer dem.",
+  "Subtracted from the first selected with the operators extruded upward: all of it over them is cut too.": "Subtraherat från det först markerade med operatorerna extruderade uppåt: allt över dem skärs också bort.",
+  "Subtracted from the first selected with the operators extruded downward: all of it under them is cut too.": "Subtraherat från det först markerade med operatorerna extruderade nedåt: allt under dem skärs också bort.",
+  "Only what the elements share is left, in the first selected.": "Bara det som elementen har gemensamt blir kvar, i det först markerade.",
+  "Added into the first selected. The others stay editable through Show operands.": "Tillagt i det först markerade. De andra går fortfarande att redigera via Visa operander.",
+  "Select the target first, then Shift-click the operators (the elements that cut it, or join it).": "Markera först målet och Skift-klicka sedan på operatorerna (elementen som skär det eller ansluter till det).",
+  "Select the elements whose operations to remove.": "Markera de element vars operationer ska tas bort.",
+  "Select objects to stretch by crossing window: first corner [CPolygon]": "Markera objekt att sträcka med korsande fönster: första hörnet [CPolygon]",
+  "Opposite corner": "Motstående hörn",
+  "Crossing polygon: next corner [Undo], Enter to close": "Korsande polygon: nästa hörn [Undo], Enter för att stänga",
+  "Nothing crosses the window.": "Ingenting korsar fönstret.",
+  "Nothing in the window has a point to stretch.": "Ingenting i fönstret har en punkt att sträcka.",
+  "Add folder": "Lägg till mapp",
+  "No folder": "Ingen mapp",
+  "The folder it sits in": "Mappen den ligger i",
+  "Remove folder": "Ta bort mapp",
+  "Controls": "Kontroller",
+  "Add control": "Lägg till kontroll",
+  "A placed copy shows each control as a blue dot with its grips: a click sets one of its attributes, turns or flips it.": "En placerad kopia visar varje kontroll som en blå punkt med sina handtag: ett klick ställer in ett av dess attribut, vrider eller vänder det.",
+  "Next value of an attribute": "Nästa värde för ett attribut",
+  "Attribute on or off": "Attribut på eller av",
+  "Remove the control": "Ta bort kontrollen",
+  "Where it is: x (mm from the insertion point)": "Var den finns: x (mm från insättningspunkten)",
+  "Where it is: y (mm from the insertion point)": "Var den finns: y (mm från insättningspunkten)",
+  "What it says beside it": "Vad som står bredvid",
+  "The attribute it sets": "Attributet den ställer in",
+  "The values it goes through, in turn (separated by commas)": "Värdena den går igenom, i tur och ordning (åtskilda med kommatecken)",
+  "The turn, in degrees (anticlockwise)": "Vridningen i grader (moturs)",
   // Issue #112: the interface style offered at the first start, and the Beginner workspace.
   "Beginner": "Nybörjare",
   "Few tabs, the view first and tips along the way: the simplest start.": "Få flikar, vyn först och tips på vägen: den enklaste starten.",
@@ -16356,6 +16389,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // Stretch's report.
+  [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Sträckt: ${m[1]} flyttade, ${m[2]} omformade, ${m[3]} lämnade som de var (kan inte sträckas)`],
+  [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Sträckt: ${m[1]} flyttade, ${m[2]} omformade`],
   // Garden and small farm (decision 1232): a count, a file, a crop or type named.
   [/^(.+?) crops added to this project's library\.$/, (m) => `${m[1]} grödor tillagda i detta projekts bibliotek.`],
   [/^(.+?) greenhouse types added to this project's library\.$/, (m) => `${m[1]} växthustyper tillagda i detta projekts bibliotek.`],
