@@ -26,6 +26,15 @@ export function sheetOfView(nodes: Map<string, NodeDto>, viewId: string): NodeDt
   return null;
 }
 
+/** The sheet a view is on whole (not one of its named boundaries; its first page), which another sheet cannot take too (decision 236), or null. */
+export function sheetOfWholeView(nodes: Map<string, NodeDto>, viewId: string): NodeDto | null {
+  for (const n of nodes.values()) {
+    if (n.type !== 'LapinSheet' || !Array.isArray(n.props.viewports)) continue;
+    if ((n.props.viewports as { viewId?: string; boundary?: string; page?: number }[]).some((v) => v?.viewId === viewId && !v.boundary && (v.page ?? 1) === 1)) return n;
+  }
+  return null;
+}
+
 /** A rectangle dragged on the paper (mm) as the command's part, or none when it is only a click (the viewport as cropped). */
 export function partOf(a: { x: number; y: number }, b: { x: number; y: number }): { x0: number; y0: number; x1: number; y1: number } | null {
   if (Math.abs(a.x - b.x) < 1 || Math.abs(a.y - b.y) < 1) return null;

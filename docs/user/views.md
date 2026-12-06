@@ -568,6 +568,8 @@ The dialog sets, for the selected elements in the view in front:
 
 This is the strongest level: it wins over the material's graphics (Manage → Materials → 2D graphics, see [Material graphics](material-graphics.md)) and over the view's Visibility / Graphics, its categories, subcategories and filters. It stays with the view, not with a graphics set or a view style. Drawings, sheets, PDF and DXF print what it sets.
 
+**Copies keep it.** A copied element takes its original's graphics in every view that has them, the 3D's too: Copy (and its repeat, `*5`), Array, Copy to storeys, Offset, a door or window copied along its wall or with its wall, a group or a component copied. It is part of the copy's one undo step. **Match properties** (<kbd>MA</kbd>) carries them as well, under **Graphics in views**.
+
 ![A plan with one wall's cut unhatched and filled black](shots/element-graphics-plan.webp)
 
 ### Point clouds in views

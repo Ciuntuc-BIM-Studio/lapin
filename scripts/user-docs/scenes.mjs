@@ -7426,6 +7426,10 @@ export const scenes = [
       await t.ui({ selection: null, selected: [] });
       await t.wait(600);
       await t.shot('element-graphics-plan', { of: '[data-testid=plan]', pad: 0 });
+      // A copy keeps them (forum chat 06.12.2026, decision 1230): the wall copied draws as the original in this view.
+      const copy = (await t.cmd('element.transform', { ids: [walls[0]], op: 'copy', by: [0, -3] })).ids[0];
+      const rows = (await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('view.elementGraphicsOf', { id }), plan)).rows;
+      t.expect(JSON.stringify(rows[copy]) === JSON.stringify(rows[walls[0]]), 'a copy keeps its original\'s graphics in the view');
     },
   },
   {
@@ -9936,7 +9940,8 @@ export const scenes = [
       await t.wait(300);
       t.expect(await t.page.evaluate(async () => (await import('/src/viewport/tagTarget.ts')).useTagHover.getState().element) === walls.inner, 'the wall under the cursor is lit');
       await t.page.locator('[data-action=match-settings]').click();
-      t.expect(await t.page.locator('[data-testid=match-settings] input[type=checkbox]').count() === 6, 'the settings list what is carried');
+      t.expect(await t.page.locator('[data-testid=match-settings] input[type=checkbox]').count() === 7, 'the settings list what is carried');
+      t.expect(await t.page.locator('[data-testid=match-settings] input[data-group=graphics]').isChecked(), 'the graphics in views are carried (decision 1230)');
       t.expect(!(await t.page.locator('[data-testid=match-settings] input[data-group=name]').isChecked()), 'the name is not carried at first');
       await t.page.mouse.move(px, py);
       await t.wait(300);

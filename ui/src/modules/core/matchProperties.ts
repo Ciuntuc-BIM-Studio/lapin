@@ -2,7 +2,8 @@
  * Match properties (decision 490; AutoCAD's MATCHPROP, Revit's Match Type): what one element carries, given to others.
  * What is carried, by group: its type (to an element of its class), its own fields (heights, offsets, materials, styles: those
  * the target's class has too), a door's or window's frame position and sill, the user's parameters, its phases, a drafted
- * shape's layer, colour and hatch, and its name when asked. Never where an element stands or its shape (start, end, at,
+ * shape's layer, colour and hatch, its graphics in views (Graphics in this view…, in every view and the 3D; decision 1230), and its
+ * name when asked. Never where an element stands or its shape (start, end, at,
  * contour…), nor its identity (GlobalId, a room's number, a mark). Each target's steps go as one edit.batch: one undo step.
  */
 
@@ -10,7 +11,7 @@ import type { FieldDescriptor, NodeDto } from '../../engine/protocol';
 import { fieldShown } from '../../engine/protocol';
 import type { GripStep } from '../../platform/module';
 
-export type MatchGroup = 'type' | 'fields' | 'params' | 'phase' | 'drafting' | 'name';
+export type MatchGroup = 'type' | 'fields' | 'params' | 'phase' | 'drafting' | 'graphics' | 'name';
 
 /** The groups the settings list, in order; `on`: chosen until the user says otherwise. */
 export const MATCH_GROUPS: readonly { id: MatchGroup; label: string; on: boolean }[] = [
@@ -19,6 +20,7 @@ export const MATCH_GROUPS: readonly { id: MatchGroup; label: string; on: boolean
   { id: 'params', label: 'Parameters', on: true },
   { id: 'phase', label: 'Phases', on: true },
   { id: 'drafting', label: 'Layer, colour and hatch', on: true },
+  { id: 'graphics', label: 'Graphics in views', on: true },
   { id: 'name', label: 'Name', on: false },
 ];
 
@@ -57,6 +59,8 @@ export interface MatchContext {
   sillOf: (id: string) => number | null;
   /** Whether the product has the phases module. */
   phases: boolean;
+  /** An element's graphics in every view and the 3D, as one text ('' or none: none of its own). */
+  graphicsOf?: (id: string) => string;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -127,6 +131,7 @@ export function matchSteps(source: NodeDto, targets: readonly NodeDto[], groups:
       }
       if (Object.keys(args).length > 1) steps.push({ command: 'drafting.updateDraft', args });
     }
+    if (groups.has('graphics') && ctx.graphicsOf && ctx.graphicsOf(source.id) !== ctx.graphicsOf(t.id)) steps.push({ command: 'view.matchElementGraphics', args: { from: source.id, ids } });
     if (groups.has('name') && t.name !== source.name) steps.push({ command: 'element.rename', args: { id: t.id, name: source.name } });
   }
   return steps;

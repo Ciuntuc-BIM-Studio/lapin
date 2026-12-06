@@ -599,7 +599,7 @@ public static class Sheets
     /// <summary>
     /// A view (or a sheet content: a schedule) placed on a sheet: <c>{viewId, page?, boundaryId?, x?, y?}</c> (no point: the middle
     /// of the paper left of the title block, a schedule's top-left in the frame's). A view goes on one sheet, once per page and
-    /// named boundary (decision 236).
+    /// named boundary (decision 236); one on a sheet already is refused, naming the sheet, unless <c>copy</c> asks for a copy of it.
     /// </summary>
     public static SheetViewport AddViewport(ICommandContext ctx, JsonObject a, Entity sheet)
     {
@@ -613,7 +613,21 @@ public static class Sheets
             ? ctx.Model.Get(bid) is { Class: ViewBoundaries.Class } be && be.Str("viewId") == viewId ? bid : throw new CommandException("The view has no such boundary.")
             : null;
         if (ctx.Model.OfClass(Class).FirstOrDefault(s => Viewports(s).Any(v => v.ViewId == viewId && v.Page == page && v.Boundary == boundary)) is { } on)
-            throw new CommandException(boundary != null ? $"That boundary of the view is on sheet {on.Str("number")} already." : $"The view is on sheet {on.Str("number")} already.");
+        {
+            var name = Views.Find(ctx.Model, viewId)?.Name ?? ctx.Model.Get(viewId)?.Name ?? viewId;
+            // A copy asked for (forum chat, Akani 06.12.2026; decision 1231): the view duplicated with its annotations, the copy placed, one step.
+            if (a["copy"] is JsonValue cv && cv.TryGetValue<bool>(out var copy) && copy && boundary == null && !isContent)
+            {
+                var o = (JsonObject)a.DeepClone();
+                o["viewId"] = Views.Duplicate(ctx, viewId, null, null, withDetailing: true).Copy.Id;
+                o.Remove("copy");
+                return AddViewport(ctx, o, sheet);
+            }
+            throw new CommandException(boundary != null ? $"That boundary of „{name}” is on sheet {Label(on)} already."
+                : isContent ? $"„{name}” is on sheet {Label(on)} already."
+                : $"„{name}” is on sheet {Label(on)} already: a view goes on one sheet. To have it twice, place a copy of it (drop it on the sheet: Place a copy here), "
+                  + "place it again at another scale (right-click it: Place again at…), or draw a View boundary round each part to place.");
+        }
         var (W, H) = PaperOf(sheet);
         var vps = Viewports(sheet);
         var block = TitleBlocks.Layout(ctx.Model, sheet).Block;
@@ -767,7 +781,8 @@ public static class Sheets
         r.Command("sheet.addViewport", "Place view", (ctx, a) =>
         {
             var sheet = Require(ctx.Model, (string?)a["id"]);
-            return new JsonObject { ["viewportId"] = Sheets.AddViewport(ctx, a, sheet).Id };
+            var vp = Sheets.AddViewport(ctx, a, sheet);
+            return new JsonObject { ["viewportId"] = vp.Id, ["viewId"] = vp.ViewId };
         });
 
         r.Command("sheet.updateViewport", "Move view", (ctx, a) =>

@@ -17,6 +17,9 @@ export const UK: Record<string, string> = {
   "Fit to selection": "За виділенням",
   "The box round the selected elements, with a small margin": "Куб навколо вибраних елементів з невеликим запасом",
   "Select one or more elements shown in 3D to put the box round them.": "Виберіть один чи кілька елементів, показаних у 3D, щоб помістити куб навколо них.",
+  'Graphics in views': 'Графіка у виглядах',
+  'Place a copy here': 'Розмістити копію тут',
+  'Match graphics in views': 'Копіювати графіку у виглядах',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Завантаження модулів…",
   "Opening your workspace…": "Відкриття робочої області…",
@@ -15762,6 +15765,9 @@ const S5D_TAILS: Record<string, string> = {
 export const UK_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Ім’я або шлях файлу <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” уже є на аркуші ${m[2]}: вигляд розміщується лише на одному аркуші. Щоб мати його двічі, розмістіть його копію (перетягніть на аркуш: Розмістити копію тут), розмістіть його знову в іншому масштабі (клацніть правою кнопкою: Розмістити знову в масштабі…) або намалюйте Межу вигляду навколо кожної частини, яку треба розмістити.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Ця межа „${m[1]}” уже є на аркуші ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” уже є на аркуші ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Елемент ${m[1]} тепер відрізняється від масиву`],
   [/^item (\d+)$/, (m) => `елемент ${m[1]}`],

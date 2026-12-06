@@ -17,6 +17,9 @@ export const RU: Record<string, string> = {
   "Fit to selection": "По выделению",
   "The box round the selected elements, with a small margin": "Куб вокруг выбранных элементов с небольшим запасом",
   "Select one or more elements shown in 3D to put the box round them.": "Выберите один или несколько элементов, показанных в 3D, чтобы поместить куб вокруг них.",
+  'Graphics in views': 'Графика в видах',
+  'Place a copy here': 'Разместить копию здесь',
+  'Match graphics in views': 'Копировать графику в видах',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Загрузка модулей…",
   "Opening your workspace…": "Открытие рабочей области…",
@@ -15760,6 +15763,9 @@ const S5D_TAILS: Record<string, string> = {
 export const RU_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Имя или путь файла <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” уже находится на листе ${m[2]}: вид размещается только на одном листе. Чтобы получить его дважды, разместите его копию (перетащите на лист: Разместить копию здесь), разместите его снова в другом масштабе (щелчок правой кнопкой: Разместить снова в масштабе…) или нарисуйте Границу вида вокруг каждой размещаемой части.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Эта граница „${m[1]}” уже находится на листе ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” уже находится на листе ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Элемент ${m[1]} теперь отличается от массива`],
   [/^item (\d+)$/, (m) => `элемент ${m[1]}`],

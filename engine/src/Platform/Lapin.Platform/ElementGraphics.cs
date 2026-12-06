@@ -86,8 +86,100 @@ public static class ElementGraphics
         return [(string?)a["id"] ?? throw new CommandException("Name the view (id), the views, or scope: all.")];
     }
 
+    /// <summary>
+    /// Copies keep their graphics (forum chat, Akani 06.12.2026; decision 1230): each copy (the value) takes, in every view that has a
+    /// row for its original (the key) and in the 3D, a row the same as the original's, in the copying command's step. Called by
+    /// <see cref="Placement.Copy"/> (with what the copy hosts, matched with what its original hosts) and by element.transform for
+    /// what a module copies in its host (a door along its wall), so every copy path takes it. Each view written once.
+    /// </summary>
+    public static void Carry(ICommandContext ctx, IEnumerable<KeyValuePair<string, string>> copies)
+    {
+        var pairs = copies.Where(p => p.Key != p.Value).ToList();
+        if (pairs.Count == 0) return;
+        JsonObject? Next(JsonObject? rows)
+        {
+            if (rows == null) return null;
+            JsonObject? next = null;
+            foreach (var (o, c) in pairs)
+                if (rows[o] is JsonObject row && !JsonNode.DeepEquals(row, rows[c])) (next ??= (JsonObject)rows.DeepClone())[c] = row.DeepClone();
+            return next;
+        }
+        foreach (var v in ctx.Model.OfClass(Views.Class).ToList())
+            if (Next(v.Attrs[Key] as JsonObject) is { } next)
+            {
+                var attrs = v.CloneAttrs();
+                attrs[Key] = next;
+                ctx.Replace(v.With(attrs: attrs));
+            }
+        if (Spatial.Project(ctx.Model) is { } project && project.Attrs["view3d"] is JsonObject v3 && Next(v3[Key] as JsonObject) is { } next3)
+        {
+            var pa = project.CloneAttrs();
+            var nv = (JsonObject)v3.DeepClone();
+            nv[Key] = next3;
+            pa["view3d"] = nv;
+            ctx.Replace(project.With(attrs: pa));
+        }
+    }
+
+    /// <summary>One copy and what it hosts (openings, doors and windows, matched in order with its original's): <see cref="Carry"/>.</summary>
+    public static void Carry(ICommandContext ctx, string original, string copy)
+    {
+        if (original == copy || ctx.Model.Get(copy) == null) return;
+        var map = new Dictionary<string, string> { [original] = copy };
+        StoreyCopy.MapHosted(ctx.Model, original, copy, map);
+        Carry(ctx, map);
+    }
+
+    /// <summary>The targets' rows made the source's in every view and the 3D (Match properties): its row, or none where it has none. The views written.</summary>
+    public static int Match(ICommandContext ctx, string from, IReadOnlyList<string> ids)
+    {
+        var targets = ids.Where(id => id != from).Distinct().ToList();
+        JsonObject? Next(JsonObject? rows)
+        {
+            var src = rows?[from] as JsonObject;
+            JsonObject? next = null;
+            foreach (var t in targets)
+            {
+                var cur = rows?[t] as JsonObject;
+                if (JsonNode.DeepEquals(src, cur)) continue;
+                next ??= rows?.DeepClone() as JsonObject ?? [];
+                if (src != null) next[t] = src.DeepClone(); else next.Remove(t);
+            }
+            return next;
+        }
+        var written = 0;
+        foreach (var v in ctx.Model.OfClass(Views.Class).ToList())
+            if (Next(v.Attrs[Key] as JsonObject) is { } next)
+            {
+                var attrs = v.CloneAttrs();
+                if (next.Count > 0) attrs[Key] = next; else attrs.Remove(Key);
+                ctx.Replace(v.With(attrs: attrs));
+                written++;
+            }
+        if (Spatial.Project(ctx.Model) is { } project && Next((project.Attrs["view3d"] as JsonObject)?[Key] as JsonObject) is { } next3)
+        {
+            var pa = project.CloneAttrs();
+            var nv = project.Attrs["view3d"]?.DeepClone() as JsonObject ?? [];
+            if (next3.Count > 0) nv[Key] = next3; else nv.Remove(Key);
+            pa["view3d"] = nv;
+            ctx.Replace(project.With(attrs: pa));
+            written++;
+        }
+        return written;
+    }
+
     public static void Register(IModuleRegistry r)
     {
+        // Match properties' graphics in views (decision 1230): {from, ids}: each target's row in every view and the 3D made the
+        // source's (none where it has none). One undo step; {views: how many were written}.
+        r.Command("view.matchElementGraphics", "Match graphics in views", (ctx, a) =>
+        {
+            var from = (string?)a["from"] is { } s && ctx.Model.Get(s) != null ? s : throw new CommandException("Name the element whose graphics are carried (from).");
+            var ids = Args.Ids(a).ToList();
+            if (ids.Count == 0) throw new CommandException("Name the elements (ids).");
+            return new JsonObject { ["views"] = Match(ctx, from, ids) };
+        });
+
         // An element's graphics in a view (decision 718): {id: view | views: [ids] | scope: all, ids: [elements], value: row | null, patch?: row}.
         // value replaces each element's row (null clears it); patch lays its fields over the row (a field null takes it out). One undo step.
         r.Command("view.elementGraphics", "Graphics in view", (ctx, a) =>

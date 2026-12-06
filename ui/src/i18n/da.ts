@@ -17,6 +17,9 @@ export const DA: Record<string, string> = {
   "Fit to selection": "Tilpas til markeringen",
   "The box round the selected elements, with a small margin": "Boksen omkring de markerede elementer, med en lille margin",
   "Select one or more elements shown in 3D to put the box round them.": "Vælg et eller flere elementer vist i 3D for at lægge boksen omkring dem.",
+  'Graphics in views': 'Grafik i visninger',
+  'Place a copy here': 'Placér en kopi her',
+  'Match graphics in views': 'Overfør grafik i visninger',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Indlæser moduler…",
   "Opening your workspace…": "Åbner dit arbejdsområde…",
@@ -9642,6 +9645,9 @@ const S5D_TAILS: Record<string, string> = {
 export const DA_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Filnavn eller sti <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” er allerede på ark ${m[2]}: en visning står på ét ark. For at have den to gange kan du placere en kopi af den (træk den ind på arket: Placér en kopi her), placere den igen i en anden skala (højreklik på den: Placér igen i…) eller tegne en Visningsgrænse om hver del, der skal placeres.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Den grænse for „${m[1]}” er allerede på ark ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” er allerede på ark ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Element ${m[1]} afviger nu fra rækken`],
   [/^item (\d+)$/, (m) => `element ${m[1]}`],

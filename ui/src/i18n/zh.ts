@@ -17,6 +17,9 @@ export const ZH: Record<string, string> = {
   "Fit to selection": "适合选择",
   "The box round the selected elements, with a small margin": "围绕所选元素的框,留有小边距",
   "Select one or more elements shown in 3D to put the box round them.": "选择一个或多个在 3D 中显示的元素,把框放在它们周围。",
+  'Graphics in views': '视图中的图形',
+  'Place a copy here': '在此放置副本',
+  'Match graphics in views': '匹配视图中的图形',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "正在加载模块…",
   "Opening your workspace…": "正在打开您的工作区…",
@@ -9636,6 +9639,9 @@ const S5D_TAILS: Record<string, string> = {
 export const ZH_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `文件名或路径 <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}”已在图纸 ${m[2]} 上：一个视图只能放在一张图纸上。若要放置两次，可放置它的副本（将其拖到图纸上：在此放置副本），以其他比例再次放置（右键单击它：以…再次放置），或在每个要放置的部分周围绘制视图边界。`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}”的该边界已在图纸 ${m[2]} 上。`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}”已在图纸 ${m[2]} 上。`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `第 ${m[1]} 项现在与阵列不同`],
   [/^item (\d+)$/, (m) => `第 ${m[1]} 项`],

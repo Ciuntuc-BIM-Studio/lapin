@@ -14,6 +14,7 @@ import { modules, setTypeOf } from '../../platform/modules';
 import { cadHost, cadLog, submit, useCad, type Step } from '../../viewport/cad/session';
 import { useTagHover } from '../../viewport/tagTarget';
 import { MATCH_GROUPS, matchSteps, readGroups, type MatchContext, type MatchGroup } from './matchProperties';
+import { graphicsInViews } from './elementGraphics';
 
 const KEY = 'lapin.matchProperties';
 const remembered = (): Set<MatchGroup> => { try { return readGroups(localStorage.getItem(KEY)); } catch { return readGroups(null); } };
@@ -37,6 +38,7 @@ function context(): MatchContext {
     typeSteps: (cls, ids, typeId) => { const set = setTypeOf(cls); return set ? stepsOf(() => set(ids, typeId)) : null; },
     sillOf: (id) => { const o = relatingOf(s, id, 'IfcRelFillsElement'); return o ? num(o, 'sill') : null; },
     phases: modules.some((m) => m.id === 'phases'),
+    graphicsOf: (id) => graphicsInViews(s.nodes.values(), id),
   };
 }
 

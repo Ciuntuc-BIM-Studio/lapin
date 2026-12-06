@@ -66,7 +66,10 @@ public interface IHostedPlacement
     bool Handles(IModelView m, Entity e);
     /// <summary>The host of one its module keeps in a host without an opening (a curtain wall's door in its cell); null: the opening's wall.</summary>
     string? HostOf(IModelView m, Entity e) => null;
-    /// <summary>These elements carried by <paramref name="t"/> together, or (<paramref name="copy"/>) copies of them: the copies' ids.</summary>
+    /// <summary>
+    /// These elements carried by <paramref name="t"/> together, or (<paramref name="copy"/>) copies of them: the copies' ids, one
+    /// per element in the elements' order (element.transform gives each its original's graphics in views by that order).
+    /// </summary>
     IReadOnlyList<string> Transform(ICommandContext ctx, IReadOnlyList<Entity> elements, Placement2D t, bool copy);
 }
 
@@ -287,10 +290,12 @@ public static class Placement
         foreach (var r in Riders(m, e).ToList()) ctx.Replace(r.With(attrs: Carry(r, t)));
     }
 
+    /// <summary>A copy, by its module or <see cref="DeepCopy"/>; it and what it hosts keep their graphics in views (<see cref="ElementGraphics.Carry(ICommandContext, string, string)"/>).</summary>
     public static string Copy(ICommandContext ctx, Entity e, Placement2D t)
     {
-        if (ctx.Services.All<IElementPlacement>().FirstOrDefault(p => p.Handles(e)) is { } own && own.Copy(ctx, e, t) is { } id) return id;
-        return DeepCopy(ctx, e, t);
+        var id = ctx.Services.All<IElementPlacement>().FirstOrDefault(p => p.Handles(e)) is { } own && own.Copy(ctx, e, t) is { } mine ? mine : DeepCopy(ctx, e, t);
+        ElementGraphics.Carry(ctx, e.Id, id);
+        return id;
     }
 
     /// <summary>A copy with its type, storey, material (its own usage), and the openings and fills it hosts.</summary>

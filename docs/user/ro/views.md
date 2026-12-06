@@ -563,6 +563,8 @@ Dialogul setează, pentru elementele selectate, în vederea din față:
 
 E cel mai puternic nivel: se impune peste grafica materialului (Manage → Materials → 2D graphics, vezi [Grafica materialelor](material-graphics.md)) și peste Visibility / Graphics al vederii, cu categoriile, subcategoriile și filtrele ei. Rămâne la vedere, nu la un set de grafică sau la un stil de vedere. Desenele, planșele, PDF-ul și DXF-ul tipăresc ce setează.
 
+**Copiile o păstrează.** Un element copiat primește grafica originalului în fiecare vedere care o are, și în 3D: Copy (și repetarea lui, `*5`), Array, Copy to storeys, Offset, o ușă sau o fereastră copiată de-a lungul peretelui ei sau cu peretele ei, un grup sau o componentă copiate. Face parte din pasul de anulare al copierii. **Preia proprietățile** (<kbd>MA</kbd>) o preia și ea, la **Grafică în vederi**.
+
 ![Un plan cu secțiunea unui perete fără hașură și umplută cu negru](shots/element-graphics-plan.webp)
 
 ### Norii de puncte în vederi

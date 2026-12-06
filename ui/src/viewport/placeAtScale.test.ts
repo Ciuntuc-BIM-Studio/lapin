@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { otherScales, partOf, placeAgainLabel, sheetOfView } from './placeAtScale';
+import { otherScales, partOf, placeAgainLabel, sheetOfView, sheetOfWholeView } from './placeAtScale';
 import { loadAllLanguages, translate } from '../i18n';
 
 await loadAllLanguages();
@@ -23,5 +23,14 @@ describe('a view placed again at another scale (decision 547)', () => {
     const nodes = new Map<string, NodeDto>([['s', sheet]]);
     expect(sheetOfView(nodes, 'plan1')?.id).toBe('s');
     expect(sheetOfView(nodes, 'plan2')).toBeNull();
+  });
+
+  it('finds the sheet a view is on whole, not by a named boundary nor a later page (decision 1231)', () => {
+    const sheet = { id: 's', type: 'LapinSheet', name: 'A-101', props: { viewports: [{ id: 'v1', viewId: 'plan1' }, { id: 'v2', viewId: 'plan2', boundary: 'b1' }, { id: 'v3', viewId: 'sched', page: 2 }] } } as unknown as NodeDto;
+    const nodes = new Map<string, NodeDto>([['s', sheet]]);
+    expect(sheetOfWholeView(nodes, 'plan1')?.id).toBe('s');
+    expect(sheetOfWholeView(nodes, 'plan2')).toBeNull();
+    expect(sheetOfWholeView(nodes, 'sched')).toBeNull();
+    expect(translate('Place a copy here', 'ro')).toBe('Plasează o copie aici');
   });
 });

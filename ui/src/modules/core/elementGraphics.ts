@@ -73,3 +73,17 @@ export function hasOwnGraphics(view: { props: Record<string, unknown> } | undefi
   const rows = view?.props.elementGraphics as Record<string, unknown> | undefined;
   return !!rows && typeof rows === 'object' && id in rows;
 }
+
+/**
+ * An element's graphics in every view and the 3D, as one text Match properties compares (decision 1230): the views' rows for it,
+ * in the views' order ('[]': none of its own anywhere).
+ */
+export function graphicsInViews(nodes: Iterable<{ id: string; type: string; props: Record<string, unknown> }>, id: string): string {
+  const o: [string, unknown][] = [];
+  for (const n of nodes) {
+    const rows = n.type === 'LapinView' ? n.props.elementGraphics : n.type === 'IfcProject' ? (n.props.view3d as Record<string, unknown> | undefined)?.elementGraphics : undefined;
+    const row = rows && typeof rows === 'object' ? (rows as Record<string, unknown>)[id] : undefined;
+    if (row) o.push([n.type === 'IfcProject' ? '3d' : n.id, row]);
+  }
+  return JSON.stringify(o.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
+}

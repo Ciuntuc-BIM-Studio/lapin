@@ -807,7 +807,12 @@ public static class ElementTransform
         }
         foreach (var own in ctx.Services.All<IHostedPlacement>())
             if (hosted.Where(e => own.Handles(ctx.Model, e)).ToList() is { Count: > 0 } mine)
-                foreach (var c in own.Transform(ctx, mine, inHost, copy)) made.Add((JsonNode)c);
+            {
+                var theirs = own.Transform(ctx, mine, inHost, copy);
+                foreach (var c in theirs) made.Add((JsonNode)c);
+                // Their copies keep their graphics in views: one copy per element, in order (IHostedPlacement.Transform).
+                if (copy && theirs.Count == mine.Count) ElementGraphics.Carry(ctx, mine.Zip(theirs, (o, c) => KeyValuePair.Create(o.Id, c)));
+            }
         // Copied together, a copy names the copies of what its original named (a finish its room, a wall its roof; audit 15.11.2026).
         if (copy) CopyLinks.Remap(ctx, copies, keepLinks);
         foreach (var (f, state) in followers) f.After(ctx, state, t, inHost, moving, selected, copies);

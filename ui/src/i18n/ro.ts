@@ -15,6 +15,9 @@ export const RO: Record<string, string> = {
   "Fit to selection": "Încadrează pe selecție",
   "The box round the selected elements, with a small margin": "Cutia în jurul elementelor selectate, cu o mică marjă",
   "Select one or more elements shown in 3D to put the box round them.": "Selectează unul sau mai multe elemente afișate în 3D ca să pui cutia în jurul lor.",
+  'Graphics in views': 'Grafică în vederi',
+  'Place a copy here': 'Plasează o copie aici',
+  'Match graphics in views': 'Preia grafica în vederi',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Se încarcă modulele…",
   "Opening your workspace…": "Se deschide spațiul de lucru…",
@@ -9599,6 +9602,9 @@ const S5D_TAILS: Record<string, string> = {
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Numele sau calea fișierului <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” e deja pe planșa ${m[2]}: o vedere stă pe o singură planșă. Ca s-o ai de două ori, plasează o copie a ei (trage-o pe planșă: Plasează o copie aici), plaseaz-o din nou la altă scară (clic dreapta pe ea: Plasează din nou la…) sau desenează o Limită de vedere în jurul fiecărei părți de plasat.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Acea limită a „${m[1]}” e deja pe planșa ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” e deja pe planșa ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Elementul ${m[1]} diferă acum de repetare`],
   [/^item (\d+)$/, (m) => `elementul ${m[1]}`],

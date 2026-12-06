@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldDescriptor, NodeDto } from '../../engine/protocol';
 import { MATCH_GROUPS, matchSteps, readGroups, type MatchContext, type MatchGroup } from './matchProperties';
+import { graphicsInViews } from './elementGraphics';
 
 // Match properties (a forum user's wish, topic #29; decision 490): AutoCAD's MATCHPROP, Revit's Match Type.
 
@@ -133,5 +134,26 @@ describe('Match properties', () => {
     expect(readGroups(null).has('name')).toBe(false);
     expect([...readGroups('["type","phase","nonsense"]')].sort()).toEqual(['phase', 'type']);
     expect([...readGroups('not json')].sort()).toEqual([...readGroups(null)].sort());
+  });
+
+  it('gives the targets the source\'s graphics in views (every view and the 3D) when theirs differ (decision 1230)', () => {
+    const black = { cutHatch: 'none', cutFill: '#000000' };
+    const views = [
+      node('plan', 'LapinView', { elementGraphics: { w1: black, w3: black } }),
+      node('plan2', 'LapinView', { elementGraphics: { w3: { halftone: true } } }),
+      node('p', 'IfcProject', { view3d: { elementGraphics: { c1: { halftone: true } } } }),
+    ];
+    const withViews: MatchContext = { ...ctx(), graphicsOf: (id) => graphicsInViews(views, id) };
+    const plain = node('c2', 'IfcColumn', {});
+    expect(graphicsInViews(views, 'w1')).toBe(JSON.stringify([['plan', black]]));
+    expect(graphicsInViews(views, 'c1')).toBe(JSON.stringify([['3d', { halftone: true }]]));
+    expect(graphicsInViews(views, 'c2')).toBe('[]');
+    // w3 has the plan's as w1, and a row of its own in the second plan, which w1 has not: one step, its rows made w1's.
+    expect(matchSteps(source, [node('w3', 'IfcWall', { height: 3.1, baseOffset: -0.2, cutPriority: 40, params: source.props.params, phaseCreated: 'existing' })], only('graphics'), withViews))
+      .toEqual([{ command: 'view.matchElementGraphics', args: { from: 'w1', ids: ['w3'] } }]);
+    expect(matchSteps(node('c1', 'IfcColumn', {}), [plain], only('graphics'), withViews)).toEqual([{ command: 'view.matchElementGraphics', args: { from: 'c1', ids: ['c2'] } }]);
+    // Neither has any: nothing. Without the views read (no graphicsOf): nothing.
+    expect(matchSteps(node('c3', 'IfcColumn', {}), [plain], only('graphics'), withViews)).toEqual([]);
+    expect(matchSteps(source, [plain], only('graphics'), ctx())).toEqual([]);
   });
 });

@@ -17,6 +17,9 @@ export const LO: Record<string, string> = {
   "Fit to selection": "ພໍດີກັບທີ່ເລືອກ",
   "The box round the selected elements, with a small margin": "ກ່ອງອ້ອມອົງປະກອບທີ່ເລືອກ ເຫຼືອຂອບນ້ອຍໆ",
   "Select one or more elements shown in 3D to put the box round them.": "ເລືອກອົງປະກອບໜຶ່ງຫຼືຫຼາຍກວ່ານັ້ນທີ່ສະແດງໃນ 3D ເພື່ອວາງກ່ອງອ້ອມພວກມັນ.",
+  'Graphics in views': 'ກຣາຟິກໃນມຸມມອງ',
+  'Place a copy here': 'ວາງສຳເນົາໄວ້ບ່ອນນີ້',
+  'Match graphics in views': 'ຖ່າຍທອດກຣາຟິກໃນມຸມມອງ',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "ກຳລັງໂຫຼດໂມດູນ…",
   "Opening your workspace…": "ກຳລັງເປີດພື້ນທີ່ເຮັດວຽກຂອງທ່ານ…",
@@ -9698,6 +9701,9 @@ const S5D_TAILS: Record<string, string> = {
 export const LO_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `ຊື່ ຫຼື ເສັ້ນທາງໄຟລ໌ <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” ຢູ່ໃນແຜ່ນແບບ ${m[2]} ແລ້ວ: ມຸມມອງໜຶ່ງຢູ່ໃນແຜ່ນແບບດຽວ. ເພື່ອໃຫ້ມີສອງເທື່ອ, ວາງສຳເນົາຂອງມັນ (ລາກມັນໃສ່ແຜ່ນແບບ: ວາງສຳເນົາໄວ້ບ່ອນນີ້), ວາງມັນອີກຄັ້ງໃນມາດຕາສ່ວນອື່ນ (ຄລິກຂວາໃສ່ມັນ: ວາງອີກຄັ້ງທີ່…) ຫຼື ແຕ້ມຂອບເຂດມຸມມອງອ້ອມແຕ່ລະສ່ວນທີ່ຈະວາງ.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `ຂອບເຂດນັ້ນຂອງ „${m[1]}” ຢູ່ໃນແຜ່ນແບບ ${m[2]} ແລ້ວ.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” ຢູ່ໃນແຜ່ນແບບ ${m[2]} ແລ້ວ.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `ລາຍການ ${m[1]} ດຽວນີ້ແຕກຕ່າງຈາກແຖວ`],
   [/^item (\d+)$/, (m) => `ລາຍການ ${m[1]}`],

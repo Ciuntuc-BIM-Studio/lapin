@@ -25,6 +25,9 @@ export const LT: Record<string, string> = {
   "Fit to selection": "Pritaikyti pažymėtam",
   "The box round the selected elements, with a small margin": "Dėžė aplink pažymėtus elementus su nedidele atsarga",
   "Select one or more elements shown in 3D to put the box round them.": "Pažymėkite vieną ar kelis 3D rodomus elementus, kad dėžė juos apimtų.",
+  'Graphics in views': 'Grafika vaizduose',
+  'Place a copy here': 'Įdėti kopiją čia',
+  'Match graphics in views': 'Perimti grafiką vaizduose',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Įkeliami moduliai…",
   "Opening your workspace…": "Atidaroma darbo erdvė…",
@@ -15735,6 +15738,9 @@ const LT5D_TAILS: Record<string, string> = {
 export const LT_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Failo pavadinimas arba kelias <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}“ jau yra lape ${m[2]}: vaizdas dedamas tik į vieną lapą. Kad jį turėtumėte du kartus, įdėkite jo kopiją (nuvilkite į lapą: Įdėti kopiją čia), įdėkite jį vėl kitu masteliu (dešiniuoju pelės mygtuku: Įdėti vėl masteliu…) arba nubrėžkite Vaizdo ribą aplink kiekvieną dedamą dalį.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Ta „${m[1]}“ riba jau yra lape ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}“ jau yra lape ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Elementas ${m[1]} dabar skiriasi nuo masyvo`],
   [/^item (\d+)$/, (m) => `elementas ${m[1]}`],

@@ -15,6 +15,9 @@ export const TH: Record<string, string> = {
   "Fit to selection": "พอดีกับที่เลือก",
   "The box round the selected elements, with a small margin": "กล่องรอบองค์ประกอบที่เลือก เว้นขอบเล็กน้อย",
   "Select one or more elements shown in 3D to put the box round them.": "เลือกองค์ประกอบหนึ่งรายการขึ้นไปที่แสดงใน 3D เพื่อวางกล่องรอบองค์ประกอบเหล่านั้น.",
+  'Graphics in views': 'กราฟิกในมุมมอง',
+  'Place a copy here': 'วางสำเนาที่นี่',
+  'Match graphics in views': 'จับคู่กราฟิกในมุมมอง',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "กำลังโหลดโมดูล…",
   "Opening your workspace…": "กำลังเปิดพื้นที่ทำงานของคุณ…",
@@ -15775,6 +15778,9 @@ const S5D_TAILS: Record<string, string> = {
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `ชื่อหรือพาธของไฟล์ <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” อยู่บนแผ่นแบบ ${m[2]} แล้ว: มุมมองหนึ่งอยู่บนแผ่นแบบเดียว หากต้องการให้มีสองครั้ง ให้วางสำเนาของมุมมอง (ลากไปที่แผ่นแบบ: วางสำเนาที่นี่) วางอีกครั้งในมาตราส่วนอื่น (คลิกขวาที่มุมมอง: วางอีกครั้งที่…) หรือวาดขอบเขตมุมมองรอบแต่ละส่วนที่จะวาง`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `ขอบเขตนั้นของ „${m[1]}” อยู่บนแผ่นแบบ ${m[2]} แล้ว`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” อยู่บนแผ่นแบบ ${m[2]} แล้ว`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `รายการ ${m[1]} ต่างจากอาร์เรย์แล้ว`],
   [/^item (\d+)$/, (m) => `รายการ ${m[1]}`],

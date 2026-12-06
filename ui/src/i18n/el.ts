@@ -15,6 +15,9 @@ export const EL: Record<string, string> = {
   "Fit to selection": "Προσαρμογή στην επιλογή",
   "The box round the selected elements, with a small margin": "Το κουτί γύρω από τα επιλεγμένα στοιχεία, με μικρό περιθώριο",
   "Select one or more elements shown in 3D to put the box round them.": "Επιλέξτε ένα ή περισσότερα στοιχεία που εμφανίζονται σε 3D για να τοποθετηθεί το κουτί γύρω τους.",
+  'Graphics in views': 'Γραφικά σε προβολές',
+  'Place a copy here': 'Τοποθέτηση αντιγράφου εδώ',
+  'Match graphics in views': 'Αντιγραφή γραφικών σε προβολές',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Φόρτωση μονάδων…",
   "Opening your workspace…": "Άνοιγμα του χώρου εργασίας σας…",
@@ -15762,6 +15765,9 @@ const S5D_TAILS_EL: Record<string, string> = {
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Όνομα ή διαδρομή αρχείου <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `Το „${m[1]}” βρίσκεται ήδη στο φύλλο ${m[2]}: μια προβολή μπαίνει σε ένα μόνο φύλλο. Για να την έχεις δύο φορές, τοποθέτησε ένα αντίγραφό της (σύρε την στο φύλλο: Τοποθέτηση αντιγράφου εδώ), τοποθέτησέ την ξανά σε άλλη κλίμακα (δεξί κλικ πάνω της: Νέα τοποθέτηση στο…) ή σχεδίασε ένα Όριο προβολής γύρω από κάθε μέρος που θα τοποθετηθεί.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Αυτό το όριο του „${m[1]}” βρίσκεται ήδη στο φύλλο ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `Το „${m[1]}” βρίσκεται ήδη στο φύλλο ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Το στοιχείο ${m[1]} διαφέρει πλέον από τη διάταξη`],
   [/^item (\d+)$/, (m) => `στοιχείο ${m[1]}`],

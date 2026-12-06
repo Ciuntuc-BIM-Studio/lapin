@@ -17,6 +17,9 @@ export const FR: Record<string, string> = {
   "Fit to selection": "Ajuster à la sélection",
   "The box round the selected elements, with a small margin": "La boîte autour des éléments sélectionnés, avec une petite marge",
   "Select one or more elements shown in 3D to put the box round them.": "Sélectionnez un ou plusieurs éléments affichés en 3D pour placer la boîte autour d'eux.",
+  'Graphics in views': 'Graphismes dans les vues',
+  'Place a copy here': 'Placer une copie ici',
+  'Match graphics in views': 'Appliquer les graphismes dans les vues',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Chargement des modules…",
   "Opening your workspace…": "Ouverture de votre espace de travail…",
@@ -9609,6 +9612,9 @@ const S5D_TAILS: Record<string, string> = {
 export const FR_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Nom ou chemin du fichier <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” est déjà sur la feuille ${m[2]} : une vue va sur une seule feuille. Pour l'avoir deux fois, placez-en une copie (glissez-la sur la feuille : Placer une copie ici), placez-la à nouveau à une autre échelle (clic droit dessus : Placer à nouveau au…) ou dessinez une Limite de vue autour de chaque partie à placer.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Cette limite de „${m[1]}” est déjà sur la feuille ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” est déjà sur la feuille ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `L’élément ${m[1]} diffère maintenant du réseau`],
   [/^item (\d+)$/, (m) => `élément ${m[1]}`],

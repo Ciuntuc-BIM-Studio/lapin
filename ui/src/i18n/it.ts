@@ -17,6 +17,9 @@ export const IT: Record<string, string> = {
   "Fit to selection": "Adatta alla selezione",
   "The box round the selected elements, with a small margin": "Il box attorno agli elementi selezionati, con un piccolo margine",
   "Select one or more elements shown in 3D to put the box round them.": "Seleziona uno o più elementi mostrati in 3D per mettere il box attorno a loro.",
+  'Graphics in views': 'Grafica nelle viste',
+  'Place a copy here': 'Posiziona una copia qui',
+  'Match graphics in views': 'Trasferisci la grafica nelle viste',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Caricamento dei moduli…",
   "Opening your workspace…": "Apertura dell'area di lavoro…",
@@ -9607,6 +9610,9 @@ const S5D_TAILS: Record<string, string> = {
 export const IT_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Nome o percorso del file <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” è già sulla tavola ${m[2]}: una vista va su una sola tavola. Per averla due volte, posizionane una copia (trascinala sulla tavola: Posiziona una copia qui), posizionala di nuovo in un'altra scala (clic destro su di essa: Posiziona di nuovo in scala…) o disegna un Limite di vista attorno a ogni parte da posizionare.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Quel limite di „${m[1]}” è già sulla tavola ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” è già sulla tavola ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `L’elemento ${m[1]} ora differisce dalla serie`],
   [/^item (\d+)$/, (m) => `elemento ${m[1]}`],

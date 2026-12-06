@@ -33,7 +33,8 @@ import { VIEW_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
 import { useStandards } from '../engine/unitsStore';
-import { otherScales, partOf, placeAgainLabel } from './placeAtScale';
+import { otherScales, partOf, placeAgainLabel, sheetOfWholeView } from './placeAtScale';
+import { sheetLabel } from '../shell/browserFind';
 import { openPlaced } from './sheetOpen';
 import { alignDelta, featureAt, type Feature, type Hit } from './sheetAlign';
 import { openPaper } from './paperView';
@@ -338,6 +339,15 @@ export function SheetView() {
           if (!viewId) return;
           e.preventDefault();
           const p = paperAt(e);
+          // A view on a sheet already goes on one sheet (decision 236): a copy of it placed here instead, or its sheet opened (decision 1231).
+          const on = sheetOfWholeView(nodes, viewId);
+          if (on && (viewId.startsWith('plan:') || nodes.get(viewId)?.type === 'LapinView')) {
+            openContextMenu(e.clientX, e.clientY, [
+              { label: 'Place a copy here', onSelect: () => void execute('sheet.addViewport', { id: sheet.id, viewId, x: p.x, y: p.y, copy: true }) },
+              ...(on.id !== sheet.id ? [{ label: `Open sheet ${sheetLabel(on)}`, onSelect: () => useUi.setState({ sheetId: on.id }) }] : []),
+            ]);
+            return;
+          }
           void execute('sheet.addViewport', { id: sheet.id, viewId, x: p.x, y: p.y });
         }}
         onKeyDown={(e) => {

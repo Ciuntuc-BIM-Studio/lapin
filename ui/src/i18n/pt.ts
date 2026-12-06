@@ -17,6 +17,9 @@ export const PT: Record<string, string> = {
   "Fit to selection": "Ajustar à seleção",
   "The box round the selected elements, with a small margin": "A caixa à volta dos elementos selecionados, com uma pequena margem",
   "Select one or more elements shown in 3D to put the box round them.": "Selecione um ou mais elementos mostrados em 3D para pôr a caixa à volta deles.",
+  'Graphics in views': 'Gráficos nas vistas',
+  'Place a copy here': 'Colocar uma cópia aqui',
+  'Match graphics in views': 'Corresponder gráficos nas vistas',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "A carregar módulos…",
   "Opening your workspace…": "A abrir o seu espaço de trabalho…",
@@ -9644,6 +9647,9 @@ const S5D_TAILS: Record<string, string> = {
 export const PT_PATTERNS: Language['patterns'] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Nome ou caminho do arquivo <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” já está na prancha ${m[2]}: uma vista vai numa só prancha. Para a ter duas vezes, coloque uma cópia (arraste-a para a prancha: Colocar uma cópia aqui), coloque-a de novo noutra escala (clique com o botão direito nela: Colocar de novo a…) ou desenhe um Limite de vista à volta de cada parte a colocar.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Esse limite de „${m[1]}” já está na prancha ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” já está na prancha ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `O elemento ${m[1]} agora difere da matriz`],
   [/^item (\d+)$/, (m) => `elemento ${m[1]}`],

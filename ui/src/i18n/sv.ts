@@ -15,6 +15,9 @@ export const SV: Record<string, string> = {
   "Fit to selection": "Anpassa till markeringen",
   "The box round the selected elements, with a small margin": "Boxen runt de markerade elementen, med en liten marginal",
   "Select one or more elements shown in 3D to put the box round them.": "Markera ett eller flera element som visas i 3D för att lägga boxen runt dem.",
+  'Graphics in views': 'Grafik i vyer',
+  'Place a copy here': 'Placera en kopia här',
+  'Match graphics in views': 'Matcha grafik i vyer',
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Läser in moduler…",
   "Opening your workspace…": "Öppnar din arbetsyta…",
@@ -15775,6 +15778,9 @@ const S5D_TAILS: Record<string, string> = {
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // WBLOCK's file prompt (decision 1213).
   [/^File name or path <(.+)>$/, (m) => `Filnamn eller sökväg <${m[1]}>`],
+  [/^„(.+)” is on sheet (.+) already: a view goes on one sheet\. To have it twice, place a copy of it \(drop it on the sheet: Place a copy here\), place it again at another scale \(right-click it: Place again at…\), or draw a View boundary round each part to place\.$/, (m) => `„${m[1]}” finns redan på ritningsblad ${m[2]}: en vy hamnar på ett enda ritningsblad. För att ha den två gånger, placera en kopia av den (dra den till ritningsbladet: Placera en kopia här), placera den igen i en annan skala (högerklicka på den: Placera igen i…) eller rita en Vygräns runt varje del som ska placeras.`],
+  [/^That boundary of „(.+)” is on sheet (.+) already\.$/, (m) => `Den gränsen för „${m[1]}” finns redan på ritningsblad ${m[2]}.`],
+  [/^„(.+)” is on sheet (.+) already\.$/, (m) => `„${m[1]}” finns redan på ritningsblad ${m[2]}.`],
   // An array's copy come to differ from it, and the edit bar's item (decision 1183).
   [/^Item (\d+) now differs from the array$/, (m) => `Objekt ${m[1]} skiljer sig nu från mönstret`],
   [/^item (\d+)$/, (m) => `objekt ${m[1]}`],
