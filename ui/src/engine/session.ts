@@ -195,6 +195,19 @@ const LOST_NOTICE = 'The engine stopped; restarting…';
 /** Said when the transport does not retry (the engine in a worker): nothing is restarting. */
 const STOPPED_NOTICE = 'The engine stopped: reload the page to start it again.';
 
+/** While the engine is being started again on purpose (`restartEngine`): its connection is down, and nothing is said of it. */
+let restarting = false;
+
+/**
+ * Stops a long call the engine in a worker cannot be reached in (an SDNF import, report #148, decision 1361): the engine is
+ * started again and the project brought back from its recovery journal, as it was before the call; the call fails with
+ * `reason`. Rejects when the work could not be brought back (Recover on the start screen still has it).
+ */
+export async function restartEngine(reason: string): Promise<void> {
+  restarting = true;
+  try { await engine.restart(reason); } finally { restarting = false; }
+}
+
 /** Connect to the engine and keep the session in step with it. */
 export async function connect(): Promise<void> {
   engine.onDiff(applyDiff);
@@ -222,7 +235,7 @@ export async function connect(): Promise<void> {
       if (!guestOf && useUi.getState().windowRole === 'main') engine.notify('presence.hello', { name: savedName() });
       void resync();
     } else {
-      lost = setTimeout(() => { if (!useSession.getState().engineProblem) useSession.setState({ engineProblem: engine.retries ? LOST_NOTICE : STOPPED_NOTICE }); }, LOST_NOTICE_MS);
+      lost = setTimeout(() => { if (!restarting && !useSession.getState().engineProblem) useSession.setState({ engineProblem: engine.retries ? LOST_NOTICE : STOPPED_NOTICE }); }, LOST_NOTICE_MS);
     }
   });
   void watchDesktopEngine();

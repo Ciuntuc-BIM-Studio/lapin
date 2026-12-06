@@ -20,10 +20,17 @@
  * (`part`), and the worker fetches it there and then, synchronously (a worker
  * may), telling the page `{ part, state: 'loading' | 'loaded' | 'failed' }`.
  *
+ * A call the page may stop (`stoppable`: an SDNF import, report #148) is stopped by ending this worker: the page starts a new
+ * one with `{ start, restore: <journal> }`, which brings the project back from the journal this one was writing (each journal
+ * the engine starts or takes up is told to the page, `{ journal }`) before it says `{ ready, restored }`. So that the journal
+ * is all in storage then, a stoppable call waits for the lines still being written before it runs.
+ *
  * Calls are answered one at a time, in the order they came. The history's and the remote's (`history.*`, `remote.*`: a server
  * reached through fetch, Atrium docs/plan-cde-web.md §2.1 A) are awaited (`CallAsync`, which posts its frames itself); the calls
  * that come meanwhile wait in the queue, so the project does not change under a push or a pull.
  */
+
+import { decodeFrame } from '../frame';
 
 interface Exports { Start(): string; Call(message: string): Uint8Array; CallAsync(message: string): Promise<void> }
 interface Journal { lines: string[]; at: number }
@@ -74,9 +81,10 @@ const journalModule = {
   create(name: string) {
     journals.set(name, { lines: [], at: Date.now() });
     hold(name);
+    scope.postMessage({ journal: name });
     later(async () => { await dir?.getFileHandle(name, { create: true }); });
   },
-  open(name: string) { hold(name); },
+  open(name: string) { hold(name); scope.postMessage({ journal: name }); },
   close(name: string) { letGo(name); },
   write(name: string, line: string) {
     const j = journals.get(name) ?? { lines: [], at: 0 };
@@ -103,8 +111,12 @@ const journalModule = {
 
 // ─── The engine ──────────────────────────────────────────────────────────
 
+/** While the journal of a stopped worker is brought back: its frames are not the page's (it reads the whole model when ready). */
+let quiet = false;
+
 /** A frame to the page, its buffer handed over (no copy on the way). */
 function post(bytes: Uint8Array): void {
+  if (quiet) return;
   const copy = bytes.slice();
   scope.postMessage({ frame: copy.buffer }, [copy.buffer]);
 }
@@ -162,17 +174,33 @@ async function start(base: string): Promise<void> {
   engine.Start();
 }
 
-scope.onmessage = async (ev: MessageEvent<{ start?: string; call?: string }>) => {
+/**
+ * The project of a worker the page stopped, back from its journal (recovery.restore, as the start screen's Recover): null
+ * when it is, else why not (the engine then has a new project, and the journal stays for Recover).
+ */
+function restore(e: Exports, journal: string): string | null {
+  quiet = true;
+  try {
+    const reply = e.Call(JSON.stringify({ id: 0, method: 'recovery.restore', params: { path: journal } }));
+    const r = decodeFrame<{ error?: string | null }>(reply.slice().buffer);
+    return r.error ?? null;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  } finally { quiet = false; }
+}
+
+scope.onmessage = async (ev: MessageEvent<{ start?: string; restore?: string; call?: string; stoppable?: boolean }>) => {
   if (ev.data.start) {
     try {
       await start(ev.data.start);
-      scope.postMessage({ ready: true });
+      if (ev.data.restore && engine) scope.postMessage({ ready: true, restored: restore(engine, ev.data.restore) });
+      else scope.postMessage({ ready: true });
     } catch (e) {
       scope.postMessage({ failed: e instanceof Error ? e.message : String(e) });
     }
     return;
   }
-  if (ev.data.call && engine) enqueue(ev.data.call);
+  if (ev.data.call && engine) enqueue(ev.data.call, ev.data.stoppable === true);
 };
 
 /** A call that may wait for the network: the history's and the remote's (client.ts writes `{"id":…,"method":…` first). */
@@ -181,14 +209,18 @@ const awaitsNetwork = (text: string) => /^\{(?:"id":[^,]*,)?"method":"(?:remote|
 let calls: Promise<void> = Promise.resolve();
 let waiting = 0;
 
-/** A call answered after those before it: at once while none waits, else in the queue behind the one awaited. */
-function enqueue(text: string): void {
+/**
+ * A call answered after those before it: at once while none waits, else in the queue behind the one awaited. A stoppable one
+ * waits for the journal's lines still being written (the page may end this worker midway and bring the journal back).
+ */
+function enqueue(text: string, stoppable = false): void {
   const e = engine;
   if (!e) return;
-  if (waiting === 0 && !awaitsNetwork(text)) { post(e.Call(text)); return; }
+  if (waiting === 0 && !stoppable && !awaitsNetwork(text)) { post(e.Call(text)); return; }
   waiting++;
   calls = calls.then(async () => {
     try {
+      if (stoppable) await queue;
       if (awaitsNetwork(text)) await e.CallAsync(text);
       else post(e.Call(text));
     } catch (err) {

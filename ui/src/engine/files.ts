@@ -11,9 +11,9 @@ import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
-import { activeStorey, engine, engineInBrowser, useSession } from './session';
+import { activeStorey, engine, engineInBrowser, restartEngine, useSession } from './session';
 import { LONG_TIMEOUT_MS } from './client';
-import { begin, editableText, end, surveyIfc, type EditableReport } from './ifcImport';
+import { begin, editableText, end, surveyIfc, useIfcImport, type EditableReport } from './ifcImport';
 import { sdnfSummary, type SdnfImportReport } from '../modules/steel/sdnfReport';
 import { projectTypesFile } from '../modules/core/projectTypes';
 import { emptyPane, notify, notifyProblem, select, useUi } from '../app/store';
@@ -23,6 +23,7 @@ import { fitAfterImport, poseKey, useCamera } from '../viewport/camera';
 import { rememberThumb } from './recentThumbs';
 import { flushUserSettings } from '../app/userSettings';
 import { useCde } from './cdeServer';
+import { t } from '../i18n';
 
 const FILTERS = [{ name: 'Lapin project', extensions: ['lapin'] }];
 /** What File → Open takes: a project, or a page Lapin exported for the browser with its project inside (decision 482). */
@@ -698,16 +699,24 @@ export async function importSdnf(): Promise<void> {
   // with nothing to say); at the end its protocol, or why the file could not be read.
   const { showSdnfReport } = await import('../modules/steel/SdnfReportDialog');
   const started = Date.now();
-  // The engine in a page works the call in one go: nothing reaches it to stop it meanwhile, so the window says how to stop it.
-  begin(`Importing ${name}`, 'Reading the file', engineInBrowser ? undefined : () => { void engine.call('cancel.long', {}).catch(() => undefined); },
-    engineInBrowser ? BROWSER_STOP_NOTE : undefined);
+  // The engine in a page works the call in one go and cannot be reached meanwhile: Cancel there starts it again with the
+  // project as it was before the import (report #148, decision 1361); the desktop's stops the call (decision 569).
+  let stopping: Promise<void> | null = null;
+  const cancel = !engineInBrowser ? () => { void engine.call('cancel.long', {}).catch(() => undefined); }
+    : engine.restartable ? () => { stopping ??= stopByRestart(); } : undefined;
+  begin(`Importing ${name}`, 'Reading the file', cancel);
   try {
     const r = await engine.call<SdnfImportReport>('doc.execute',
-      { command: 'steel.importSdnf', args: picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name, path } }, { timeoutMs: SDNF_TIMEOUT_MS });
+      { command: 'steel.importSdnf', args: picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name, path } }, { timeoutMs: SDNF_TIMEOUT_MS, stoppable: engineInBrowser });
     end();
     notify(sdnfSummary(r));
     showSdnfReport(name, r, null, Date.now() - started);
   } catch (e) {
+    if (stopping) {
+      try { await stopping; notify(RESTARTED_NOTICE); } catch (err) { notifyProblem(`${t(RESTART_FAILED)} ${err instanceof Error ? err.message : String(err)}`); }
+      end();
+      return;
+    }
     end();
     const msg = e instanceof Error ? e.message : String(e);
     if (msg.startsWith('Cancelled')) { notify(msg); return; }
@@ -716,11 +725,23 @@ export async function importSdnf(): Promise<void> {
   }
 }
 
+/** The overlay's stage while the browser's engine starts again after Cancel (report #148, decision 1361). */
+export const RESTARTING_STAGE = 'Stopping: starting the engine again with your work from before the import';
+/** Said when it has: the import is gone, the work before it back. */
+export const RESTARTED_NOTICE = 'Cancelled: nothing of the file was kept, and your work from before the import is back.';
+/** Said, with why, when the engine started again but the work could not be brought back. */
+export const RESTART_FAILED = 'The import was stopped, but your work could not be brought back here: Recover on the start screen may have it.';
+
 /**
- * How to stop an import in the browser (report #148, decision 1301): its engine cannot be reached while it works, so a reload
- * stops it, and the work since the last save comes back from the recovery journal (the import itself is not in it).
+ * Cancel in the browser (report #148, decision 1361): its engine cannot be reached while it works a call, so it is started
+ * again and the project brought back from the recovery journal (the import, never finished, is not in it). The overlay says so
+ * meanwhile, without Cancel; the call waiting fails, and its caller waits for this before it ends the overlay.
  */
-export const BROWSER_STOP_NOTE = 'In the browser this cannot be stopped midway. Reloading the page stops it; Recover on the start screen brings back your work from before the import. The desktop app has Cancel (Esc).';
+function stopByRestart(): Promise<void> {
+  const busy = useIfcImport.getState().busy;
+  if (busy) useIfcImport.setState({ busy: { ...busy, stage: RESTARTING_STAGE, done: 0, total: 0, cancel: undefined } });
+  return restartEngine('Cancelled.');
+}
 
 /** A large SDNF may take longer than other imports on a slow computer: the overlay shows it working meanwhile. */
 const SDNF_TIMEOUT_MS = 30 * 60_000;

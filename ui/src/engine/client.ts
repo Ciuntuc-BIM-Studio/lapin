@@ -22,6 +22,11 @@ export interface CallOptions {
    * waited for: its timeout only says when it is slow.
    */
   timeoutMs?: number | null;
+  /**
+   * A long call the user may stop by restarting the engine (`EngineClient.restart`, the engine in a worker: report #148): the
+   * worker first makes sure the recovery journal is all in storage, so the restart brings back everything before it.
+   */
+  stoppable?: boolean;
 }
 
 /** One who hears each call as it is sent (EngineClient.onCall): what it gives back is told the call's answer. */
@@ -35,7 +40,7 @@ export const EDIT_METHODS: ReadonlySet<string> = new Set(['doc.execute', 'doc.un
 export const LONG_TIMEOUT_MS = 10 * 60_000;
 
 /** An open connection to the engine: messages go out as JSON text. */
-export interface EngineLink { send(text: string): void; close(): void }
+export interface EngineLink { send(text: string, options?: { stoppable?: boolean }): void; close(): void }
 
 /**
  * How the interface reaches the engine: the local engine over a WebSocket
@@ -49,6 +54,12 @@ export interface EngineTransport {
   readonly retries?: boolean;
   /** What the user reads for an error the engine answered with, when the transport knows better (a lazy part that could not be fetched). */
   explain?(error: string): string;
+  /**
+   * Stops the engine now, whatever it is doing, and has the next `connect` start one that brings back the project from the
+   * recovery journal (the engine in a worker, report #148, decision 1361). Resolves when the project is back; rejects with why it
+   * could not be. Absent: the transport cannot (the desktop's engine stops a call with cancel.long).
+   */
+  restart?(): Promise<void>;
 }
 
 /** The local engine, over a WebSocket at the URL given (resolved at each connection: the engine may move ports). */
@@ -81,6 +92,27 @@ export class EngineClient {
   /** By the engine's WebSocket URL (resolved at each connection), or by a transport of its own (the engine in a worker). */
   constructor(source: (() => Promise<string>) | EngineTransport, private readonly retryMs = 700) {
     this.transport = typeof source === 'function' ? webSocketTransport(source) : source;
+  }
+
+  /** Whether the engine can be stopped midway and started again with the project as it was (`restart`). */
+  get restartable(): boolean { return !!this.transport.restart; }
+
+  /**
+   * The engine stopped midway and started again, the project brought back from its recovery journal (the engine in a worker
+   * cannot be reached while it works a call: report #148, decision 1361). Every call waiting fails with `reason`; the
+   * connection comes back (onStatus: false, then true, the model read again). Rejects when the work could not be brought
+   * back: the engine is up then with a new project, and the journal stays for Recover on the start screen.
+   */
+  async restart(reason: string): Promise<void> {
+    const restart = this.transport.restart;
+    if (!restart) throw new Error('This engine cannot be restarted.');
+    this.link = null;
+    const restored = restart.call(this.transport);
+    restored.catch(() => undefined);
+    this.failAll(new Error(reason));
+    this.statusListeners.forEach((l) => l(false));
+    await this.open();
+    await restored;
   }
 
   /** Whether a lost or failed connection is tried again (false: the engine in a worker). */
@@ -174,7 +206,8 @@ export class EngineClient {
         }, timeoutMs);
       }
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer, done });
-      link.send(JSON.stringify({ id, method, params }));
+      const text = JSON.stringify({ id, method, params });
+      if (options.stoppable) link.send(text, { stoppable: true }); else link.send(text);
     });
   }
 
