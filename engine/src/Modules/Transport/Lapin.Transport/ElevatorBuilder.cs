@@ -114,6 +114,8 @@ public sealed partial class ElevatorLayout
     public static ElevatorLayout? Resolve(IModelView m, Entity e, out string? problem)
     {
         problem = null;
+        // An escalator or a moving walkway is laid out by EscalatorLayout.
+        if (Escalators.Is(e)) { problem = "Not an elevator."; return null; }
         var spec = new ElevatorSpec(e.Attrs);
         if (Args.TryPoint(e.Attrs["at"]) is not { } at) { problem = "The elevator has no place."; return null; }
         var bottom = Spatial.StoreyOf(m, e.Id);

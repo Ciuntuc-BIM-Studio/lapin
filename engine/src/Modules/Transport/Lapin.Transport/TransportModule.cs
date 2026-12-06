@@ -41,7 +41,7 @@ public sealed class TransportModule : ILapinModule
     static IReadOnlyList<IReadOnlyDictionary<string, string[]>> When(string key, params string[] values) => FieldDescriptor.When(key, values);
     static readonly IReadOnlyList<IReadOnlyDictionary<string, string[]>> NotVacuum = When("drive", "!vacuum"), IsVacuum = When("drive", "vacuum");
 
-    public static readonly IReadOnlyList<FieldDescriptor> Fields =
+    static readonly IReadOnlyList<FieldDescriptor> LiftFields =
     [
         new("drive", "Drive", "choice", Choices: ElevatorSpec.Drives),
         new("load", "Rated load (kg)", "number", Min: 50, Max: 10000),
@@ -85,6 +85,23 @@ public sealed class TransportModule : ILapinModule
         new("rotation", "Rotation (°)", "angle", Min: -360, Max: 360),
     ];
 
+    /// <summary>
+    /// Its fields in Properties: an elevator's, shown only on elevators (no <c>conveyor</c>), then an escalator's or a moving
+    /// walkway's (GitHub issue #4); the speed and the rotation shared.
+    /// </summary>
+    public static readonly IReadOnlyList<FieldDescriptor> Fields = [.. LiftFields.Select(OnLifts), .. Escalators.Fields];
+
+    static FieldDescriptor OnLifts(FieldDescriptor f)
+    {
+        if (f.Key is "speed" or "rotation") return f;
+        IReadOnlyList<IReadOnlyDictionary<string, string[]>> any = f.ShowIf is { Count: > 0 } alts ? alts : [new Dictionary<string, string[]>()];
+        return f with { ShowIf = [.. any.Select(all => (IReadOnlyDictionary<string, string[]>)new Dictionary<string, string[]>(all) { ["conveyor"] = [""] })] };
+    }
+
+    /// <summary>Whether it is a lift (an IfcTransportElement not an escalator or a walkway).</summary>
+    public static bool IsLift(Entity e) => e.Class == Class && !Escalators.Is(e);
+
+
     /// <summary>What a lift's own section sets, besides its fields: the storeys, the stops it skips, its shaft's wall type, its style.</summary>
     static readonly string[] OwnKeys = ["topStoreyId", "unserved", "shaftWallTypeId", "style", "kind", "at", "doorAngles"];
 
@@ -92,7 +109,7 @@ public sealed class TransportModule : ILapinModule
     {
         r.Class(new(Class, "Elevator", Fields, "#9aa3ad"));
         r.Class(new(TypeClass, "Elevator type", [], "#9aa3ad", Kind: "type"));
-        r.Geometry(Class, (e, m, _) => Geometry(e, m));
+        r.Geometry(Class, (e, m, _) => Escalators.Is(e) ? Escalators.Geometry(e, m) : Geometry(e, m));
         r.Quantities(Class, Quantities);
         r.Catalog("styles", new JsonArray([.. ElevatorStyles.All.Select(s => (JsonNode)s.ToJson())]));
         r.Catalog("en81", new JsonObject
@@ -109,6 +126,7 @@ public sealed class TransportModule : ILapinModule
         r.Service<IIfcElementSets>(new ElevatorSets());
         r.Service<IScheduleSource>(new ElevatorSchedule());
         ElevatorSchedule.RegisterTemplate(r);
+        Escalators.Register(r);
 
         // A lift at a point: {storeyId, x, y, rotation?, style? (a catalogue's or the project's), topStoreyId? (the highest storey), attrs?} → {id}.
         r.Command("place", "Elevator", (ctx, a) =>
@@ -216,7 +234,7 @@ public sealed class TransportModule : ILapinModule
     static string Mm(double v) => Lapin.Model.Numbers.Mm(v);
     static string M2(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
 
-    static Entity Require(IModelView m, string? id) => m.Get(id ?? "") is { Class: Class } e ? e : throw new CommandException("Pick an elevator.");
+    static Entity Require(IModelView m, string? id) => m.Get(id ?? "") is { Class: Class } e && IsLift(e) ? e : throw new CommandException("Pick an elevator.");
 
     public static Entity? TypeOf(IModelView m, Entity e) => Lapin.Platform.Types.Of(m, e, TypeClass);
 
@@ -408,6 +426,7 @@ public sealed class TransportModule : ILapinModule
     public static void Retype(ICommandContext ctx, string id)
     {
         var e = ctx.Model.Get(id)!;
+        if (Escalators.Is(e)) { Escalators.Retype(ctx, id); return; }
         var s = new ElevatorSpec(e.Attrs);
         var label = KindLabel(ctx.Model, e);
         var key = s.Vacuum ? $"{label}|vacuum|{s.Load}|{Mm(s.TubeDiameter)}" : $"{label}|{s.Drive}|{s.Load}|{Mm(s.CabinWidth)}x{Mm(s.CabinDepth)}";
@@ -465,6 +484,7 @@ public sealed class TransportModule : ILapinModule
     public static void Sync(ICommandContext ctx, string id)
     {
         var m = ctx.Model;
+        if (m.Get(id) is { } conveyor && Escalators.Is(conveyor)) { Escalators.Sync(ctx, id); return; }
         var existing = OpeningsOf(m, id).ToList();
         var e = m.Get(id);
         var layout = e != null ? ElevatorLayout.Resolve(m, e, out _) : null;
@@ -555,6 +575,7 @@ public sealed class TransportModule : ILapinModule
     /// <summary>What a lift measures (Lapin_LiftQuantities): one lift, its stops, the stops it serves, its travel, its shaft's height and footprint.</summary>
     static IEnumerable<QuantitySet> Quantities(Entity e, ElementGeometry? g, IModelView m)
     {
+        if (Escalators.Is(e)) { foreach (var q in Escalators.Quantities(e, m)) yield return q; yield break; }
         if (ElevatorLayout.Resolve(m, e, out _) is not { } l) yield break;
         yield return new QuantitySet("Lapin_LiftQuantities",
         [
@@ -715,13 +736,14 @@ sealed class ElevatorFollowers : IElementPlacement, ITransformFollowers, IElemen
     public void Transform(ICommandContext ctx, Entity e, Placement2D t, IReadOnlySet<string> moving)
     {
         var attrs = Placement.Carry(e, t);
-        ctx.Replace(e.With(attrs: t.Mirrored ? Mirrored(attrs) : attrs));
+        // An escalator is the same either side of its length: mirrored, it climbs the mirrored way.
+        ctx.Replace(e.With(attrs: t.Mirrored && TransportModule.IsLift(e) ? Mirrored(attrs) : attrs));
     }
 
     public string? Copy(ICommandContext ctx, Entity e, Placement2D t)
     {
         var id = Placement.DeepCopy(ctx, e, t);
-        if (t.Mirrored && ctx.Model.Get(id) is { } copy) ctx.Replace(copy.With(attrs: Mirrored(copy.CloneAttrs())));
+        if (t.Mirrored && ctx.Model.Get(id) is { } copy && TransportModule.IsLift(copy)) ctx.Replace(copy.With(attrs: Mirrored(copy.CloneAttrs())));
         return id;
     }
 
@@ -744,6 +766,12 @@ sealed class ElevatorFollowers : IElementPlacement, ITransformFollowers, IElemen
             return;
         }
         if (after.Class != TransportModule.Class) return;
+        if (Escalators.Is(after))
+        {
+            TransportModule.Retype(ctx, after.Id);
+            TransportModule.Sync(ctx, after.Id);
+            return;
+        }
         var attrs = after.CloneAttrs();
         TransportModule.Normalize(attrs, before.Attrs);
         if (attrs.ToJsonString() != after.Attrs.ToJsonString()) ctx.Replace(after.With(attrs: attrs));
@@ -767,11 +795,13 @@ sealed class ElevatorSpans : IStoreySpans
 {
     public bool Handles(Entity e) => e.Class == TransportModule.Class;
 
-    public bool On(IModelView m, Entity e, Entity storey) =>
-        ElevatorLayout.Resolve(m, e, out _) is { } l && l.Crosses(storey.Num("elevation"));
+    public bool On(IModelView m, Entity e, Entity storey) => Escalators.Is(e)
+        ? EscalatorLayout.Resolve(m, e, out _) is { } c && c.Crosses(storey.Num("elevation"))
+        : ElevatorLayout.Resolve(m, e, out _) is { } l && l.Crosses(storey.Num("elevation"));
 
-    public IReadOnlyList<PlanItem>? PlanOn(IModelView m, Entity e, Entity storey) =>
-        ElevatorLayout.Resolve(m, e, out _) is { } l ? l.PlanOn(storey.Id) : null;
+    public IReadOnlyList<PlanItem>? PlanOn(IModelView m, Entity e, Entity storey) => Escalators.Is(e)
+        ? EscalatorLayout.Resolve(m, e, out _) is { } c ? c.PlanOn(storey.Id) : null
+        : ElevatorLayout.Resolve(m, e, out _) is { } l ? l.PlanOn(storey.Id) : null;
 }
 
 /// <summary>A lift's IFC sets with IFC's own names: Pset_TransportElementCommon (its capacity, a fire exit) and Pset_TransportElementElevator (a firefighters lift, its car's clear size).</summary>
@@ -780,6 +810,7 @@ sealed class ElevatorSets : IIfcElementSets
     public IEnumerable<IfcStandardSet> Sets(IModelView model, Entity element)
     {
         if (element.Class != TransportModule.Class) yield break;
+        if (Escalators.Is(element)) { foreach (var x in Escalators.Sets(element)) yield return x; yield break; }
         var s = new ElevatorSpec(element.Attrs);
         yield return new IfcStandardSet("Pset_TransportElementCommon",
         [
@@ -856,7 +887,7 @@ public sealed class ElevatorSchedule : IScheduleSource
         var m = q.Model;
         var rows = new List<IReadOnlyList<string>>();
         var keys = new List<string?>();
-        foreach (var e in m.OfClass(TransportModule.Class).OrderBy(x => x.Name, StringComparer.Ordinal))
+        foreach (var e in m.OfClass(TransportModule.Class).Where(TransportModule.IsLift).OrderBy(x => x.Name, StringComparer.Ordinal))
         {
             if (ElevatorLayout.Resolve(m, e, out _) is not { } l) continue;
             rows.Add([e.Name, .. Cells(m, e, l)]);

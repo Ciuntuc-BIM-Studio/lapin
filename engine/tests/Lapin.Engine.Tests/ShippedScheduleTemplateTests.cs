@@ -106,6 +106,22 @@ public class ShippedScheduleTemplateTests
     }
 
     [Fact]
+    public void Escalators_template_gives_the_escalator_schedule_and_the_elevators_leave_them_out()
+    {
+        var f = new Fixture(new ArchitectureModule(), new Lapin.Transport.TransportModule());
+        f.Run("storey.create", new JsonObject { ["elevation"] = 4.5 });
+        var ids = Spatial.Storeys(f.Model).Select(s => s.Id).ToList();
+        f.Run("transport.placeEscalator", new JsonObject { ["storeyId"] = ids[0], ["x"] = 0, ["y"] = 0, ["x2"] = 5, ["y2"] = 0, ["style"] = "escalator-800" });
+        f.Run("transport.placeEscalator", new JsonObject { ["storeyId"] = ids[0], ["x"] = 0, ["y"] = 5, ["x2"] = 25, ["y2"] = 5, ["style"] = "walkway-1000" });
+        f.Run("transport.place", new JsonObject { ["storeyId"] = ids[0], ["x"] = -5, ["y"] = 0, ["style"] = "passenger-medium" });
+        var (fixedGrid, template) = Both(f, "escalators");
+        Same(fixedGrid, template);
+        var (lifts, liftTemplate) = Both(f, "elevators");
+        Same(lifts, liftTemplate);
+        Assert.Equal(2, lifts.Rows.Count);
+    }
+
+    [Fact]
     public void Skirtings_template_gives_the_skirting_schedule()
     {
         var f = new Fixture();

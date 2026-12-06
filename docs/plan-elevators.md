@@ -75,6 +75,6 @@ a wheelchair (Ø 1300, 240 kg, a swing door); all values indicative (the maker's
 ## Open
 
 - A floor drawn after an elevator is not opened by itself.
-- Escalators and moving walkways (the same class, other predefined types).
+- Escalators and moving walkways: built, docs/plan-escalators.md (the same class, ESCALATOR and MOVINGWALKWAY).
 - Car and landing door finishes, guide rails, buffers, a machine room larger than the shaft.
 - Traffic analysis (handling capacity, interval) to choose how many elevators.

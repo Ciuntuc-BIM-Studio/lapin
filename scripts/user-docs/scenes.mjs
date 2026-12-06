@@ -14318,6 +14318,56 @@ export const scenes = [
     },
   },
   {
+    // Escalators and moving walkways (GitHub issue #4, docs/plan-escalators.md): the Escalator tool's two clicks in a shop with
+    // a gallery, the plan of the lower storey (the steps up to the cut, the break line, the rest overhead, the arrow), the
+    // upper one (seen through its floor's opening), its Properties with its profile and EN 115-1's values, and 3D.
+    id: 'escalators',
+    touches: ['transport'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const first = await t.storey('First floor');
+      // A shop with a gallery over its back half: the escalator climbs to it.
+      await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 0], [16, 0], [16, 9], [0, 9]] });
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[8, 0], [16, 0], [16, 9], [8, 9]] });
+      // Its back and side walls (the front left open for the 3D picture).
+      for (const [a, b] of [[[16, 0], [16, 9]], [[16, 9], [0, 9]], [[0, 9], [0, 0]]]) await t.cmd('architecture.addWall', { storeyId: s, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+      await t.ui({ keyPlan: false, storeyId: s });
+      await t.fit();
+      await t.button('Architecture', { exact: true });
+      await t.tool('transport.escalator');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=escalator-style]').count() === 1, 'the bar chooses the style it puts down');
+      for (const [x, y] of [[1.5, 4.5], [6, 4.5]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(500); }
+      const conveyors = async () => (await t.nodes()).filter((n) => n.type === 'IfcTransportElement');
+      for (let i = 0; i < 20 && !(await conveyors()).length; i++) await t.wait(250);
+      const esc = (await conveyors())[0];
+      t.expect(esc && esc.props.predefinedType === 'ESCALATOR', 'an escalator placed by its lower end and the way it climbs');
+      t.expect(esc.props.topStoreyId === first, 'it climbs to the storey above');
+      const openings = (await t.nodes()).filter((n) => n.type === 'IfcOpeningElement' && n.props.elevatorId === esc.id);
+      t.expect(openings.length === 2, `the floors open for its pit and over its steps (${openings.length})`);
+      await t.ui({ selection: null, selected: [] });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('escalator-plan', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ storeyId: first });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('escalator-plan-upper', { of: '[data-testid=plan]', pad: 0 });
+      await t.ui({ storeyId: s });
+      await select(t, esc.id);
+      await t.wait(1200);
+      t.expect(await t.page.locator('[data-testid=escalator-section]').count() === 1, 'an escalator shows its style, storeys and profile in Properties');
+      t.expect(await t.page.locator('[data-testid=escalator-profile] path').count() === 3, 'its profile: truss, steps and handrail');
+      await t.shot('escalator-properties', { of: '[data-testid=escalator-section]', pad: 8 });
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: -0.3, distance: 16, target: { x: 7, y: 4.5, z: 1.4 } }, false));
+      await t.wait(1500);
+      await t.shot('escalator-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     id: 'standards',
     async run(t) {
       await t.fresh();
