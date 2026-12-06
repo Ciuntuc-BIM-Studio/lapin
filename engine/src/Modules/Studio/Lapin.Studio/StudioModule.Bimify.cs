@@ -25,9 +25,14 @@ public sealed partial class StudioModule
         {
             var items = new JsonArray();
             var skipped = new Dictionary<string, int>();
-            foreach (var id in Args.Ids(a).Distinct())
+            var ids = Args.Ids(a).Distinct().ToList();
+            // A group or a component selected is one unit (decision 1203): one row, its members not rows of their own.
+            var inGroups = ids.Select(q.Model.Get).OfType<Entity>().Where(e => e.Class == Groups.Class).SelectMany(g => Groups.MembersOf(q.Model, g.Id)).ToHashSet();
+            foreach (var id in ids)
             {
+                if (inGroups.Contains(id)) continue;
                 if (q.Model.Get(id) is not { } e) { skipped["missing"] = skipped.GetValueOrDefault("missing") + 1; continue; }
+                if (e.Class == Groups.Class) { if (GroupRow(q, e) is { } row) items.Add((JsonNode)row); continue; }
                 var kind = BimifyKind(e);
                 if (kind == null) { skipped[IsVoid(e) ? "void" : "native"] = skipped.GetValueOrDefault(IsVoid(e) ? "void" : "native") + 1; continue; }
                 var current = e.Str("exportAs") ?? e.Class;
@@ -58,6 +63,40 @@ public sealed partial class StudioModule
         // The classes confirmed, and the solids made native where they fit: {items: [{id, class, predefinedType?, native?}], convert?: true}.
         // One undo step; every element keeps its id (its GlobalId), native or not.
         r.Command("bimify", "Classify and convert", Bimify);
+    }
+
+    /// <summary>
+    /// A group or a component as one unit (decision 1203; in-app question #237): its members' bodies read together; several solids making
+    /// a block, or filling less than half of their box, suggested as furniture (a desk, a counter, a cabinet made of boxes); a plate or a
+    /// bar they fill as its class (a wall, a column…).
+    /// Classed, the group becomes one element of its class (<see cref="ClassedGroups"/>): never made native.
+    /// </summary>
+    static JsonObject? GroupRow(IQueryContext q, Entity g)
+    {
+        var members = Groups.MembersOf(q.Model, g.Id).ToList();
+        var solids = members.SelectMany(id => q.Geometry(id)?.Parts.Select(p => p.Solid) ?? []).ToList();
+        if (solids.Count == 0) return null;
+        var s = BimifyShapes.Suggest(solids);
+        var current = ClassedGroups.ClassOf(q.Model, g);
+        var classed = current != null;
+        // Several pieces making a block, or framing a box they fill little of (a desk's top on its sides reads as a long bar, but is
+        // hollow): furniture, sure enough to be ticked (the user changes it where it is not). Pieces filling a plate or a bar (bricks
+        // of a wall, lengths of a beam) are read as it.
+        var furniture = solids.Count > 1 && (s.Shape == "block" || s.Box?.Fill < 0.5);
+        var suggested = furniture ? "IfcFurniture" : s.Class;
+        var component = Components.Of(g) != null;
+        return new JsonObject
+        {
+            ["id"] = g.Id, ["name"] = g.Name, ["kind"] = component ? "component" : "group", ["current"] = current ?? Groups.Class, ["class"] = current ?? suggested,
+            ["predefinedType"] = classed ? ClassedGroups.PredefinedOf(q.Model, g) : null,
+            ["confidence"] = classed ? 1 : furniture ? Math.Max(s.Confidence, 0.6) : s.Confidence, ["shape"] = s.Shape, ["stands"] = s.Stands, ["classed"] = classed,
+            ["suggested"] = suggested, ["members"] = members.Count,
+            ["thickness"] = s.Box is { } b ? Math.Round(b.Thickness, 4) : null,
+            ["lengths"] = s.Box is { } b2 ? new JsonArray(Math.Round(Math.Max(b2.LengthU, b2.LengthW), 4), Math.Round(Math.Min(b2.LengthU, b2.LengthW), 4)) : null,
+            ["fill"] = s.Box?.Fill is { } f ? Math.Round(f, 3) : null,
+            ["convertible"] = false,
+            ["why"] = component ? "a component is classed as one element, every instance alike" : "a group is classed as one element",
+        };
     }
 
     /// <summary>What a 3D-to-BIM element is: a Studio solid (<c>solid</c>), a reference drawn from its body (<c>reference</c>); null for a native element or a void.</summary>
@@ -112,6 +151,14 @@ public sealed partial class StudioModule
             var predefined = (string?)item["predefinedType"];
             // Each may say whether it is tried as native (its own tick in the dialog); else the call's convert says.
             var native = item["native"] is JsonValue nv && nv.TryGetValue<bool>(out var nb) ? nb : convert;
+            // A group or a component: one element of its class (decision 1203), never made native.
+            if (e.Class == Groups.Class)
+            {
+                var groupClass = ClassedGroups.Canonical((string?)item["class"]);
+                ClassedGroups.Set(ctx, e, groupClass, predefinedGiven, predefined, false, null);
+                if (groupClass != null) { classified++; byClass[groupClass] = byClass.GetValueOrDefault(groupClass) + 1; }
+                continue;
+            }
             switch (BimifyKind(e))
             {
                 case "solid":

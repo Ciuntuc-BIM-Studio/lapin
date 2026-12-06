@@ -223,13 +223,15 @@ Setările sistemului unei cupole (rețea, planeitate, bare, panouri, umplutură)
 
 ## De la 3D la BIM
 
-Modelează liber întâi și spune după aceea ce este fiecare solid. Selectează solide Studio, rețele importate sau corpuri din alte programe (un grup selectat ține locul membrilor lui) și apasă **Studio → BIM → Clasifică și convertește** (literele BF). Lapin citește fiecare după forma lui:
+Modelează liber întâi și spune după aceea ce este fiecare solid. Selectează solide Studio, rețele importate sau corpuri din alte programe (un grup sau o componentă selectată e o singură unitate, clasificată ca un singur element) și apasă **Studio → BIM → Clasifică și convertește** (literele BF). Lapin citește fiecare după forma lui:
 
 - o **placă**, subțire în ambele sensuri față de cele două laturi mari: **în picioare**, perete; **culcată**, placă de planșeu; **înclinată**, acoperiș;
 - o **bară**, cel puțin de două ori mai lungă decât e de lată sau de înaltă: **verticală**, stâlp; **orizontală**, grindă; **înclinată**, element de structură (o contravântuire, un căprior);
 - orice altceva e un **bloc**: un proxy, forma lui nu spune nimic.
 
 Fiecare rând arată clasa propusă și cât de sigur e Lapin: cât din cutia lui umple solidul, cât de limpede e subțire sau lung și cât de drept stă. Un rând sub 60 % pornește nebifat, ca să te uiți întâi la el. Un solid deja clasificat (de tine sau de fișierul lui) își păstrează clasa. Poți schimba orice clasă din listă: sunt oferite și ușa, fereastra, fundația, finisajul și celelalte clase ale unui solid Studio.
+
+Un grup sau o componentă e un singur rând, cu piesele citite împreună: mai multe piese care fac un bloc, sau care umplu puțin din cutia lor (blatul unui birou pe laturile lui), sunt propuse ca **Mobilier**. **Clasifică** îi dă grupului clasa, așa că extrasele și IFC îl iau ca un singur element al acelei clase (vezi [Un grup ca un singur element](groups.md#un-grup-ca-un-singur-element-clasa-lui-ifc)). Un grup nu e făcut niciodată nativ.
 
 ![Clasifică și convertește, fiecare cutie cu clasa propusă de forma ei](shots/studio-bimify-dialog.webp)
 

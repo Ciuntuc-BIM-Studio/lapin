@@ -22,6 +22,19 @@ Double-click a member, or click **Edit group** (<kbd>EG</kbd>). The rest of the 
 
 ![A group open for editing: the garden wall outside it faded](shots/group-edit.webp)
 
+## A group as one element: its IFC class
+
+A group or a component can be one element of an IFC class: a reception desk or a counter made of Studio boxes, a cabinet, a bench. Select the group and choose its **IFC class** in its properties, **Furniture** for a desk. The class's **Predefined type** (a desk, a table, a shelf…) and a **Type** name, *Reception desk*, are optional.
+
+1. Draw the pieces: Studio boxes or any solids.
+2. Select them all and click **Group → Create group** (<kbd>GP</kbd>), or **Group → Make component** (<kbd>CK</kbd>) to repeat it.
+3. In the group's properties, set **IFC class** to **Furniture**, and type its **Type**.
+4. Make a **Furniture schedule** (**Construction → Schedules…**, or **+** beside **Schedules** in the project browser): the desk is a row, with its type, kind, size (width × depth × height) and the room it stands in.
+
+A classed group is listed once in schedules, as one element of its class, with its name, its type, its size and its members' materials; its members are no rows of their own. The IFC export writes it as one element of that class, an IfcFurniture for furniture, with the group's GlobalId: its members' bodies are its body, and they are not written separately. It stays a group: open it to change a piece. For a component, the class is the component's: every instance is one piece of furniture of the component's type, and the schedule counts them. A group made a component passes its class on. **None (a group)** makes it a plain group again.
+
+![A reception desk made of boxes, grouped and classed as furniture](shots/group-classed.webp)
+
 ## Components
 
 A component is a group whose copies stay the same, as in SketchUp, or as a model group in Revit: change one and all of them change. It suits what you repeat many times: a planter, a bay of a canopy or of a facade, a kitchen island, a roof light, a typical bathroom. It takes the project's own elements of any kind: **walls** (with the doors and windows in them), floors, rooms, furniture, Studio solids. Elements referenced from an imported file cannot be part of one: they stay where the file put them.

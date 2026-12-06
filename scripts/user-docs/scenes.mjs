@@ -11746,6 +11746,36 @@ export const scenes = [
     },
   },
   {
+    // A group as one element (decision 1203; in-app question #237): a reception desk made of three Studio boxes in the house, grouped,
+    // classed Furniture in its properties with a type's name, then counted in the furniture schedule.
+    id: 'group-classed',
+    touches: ['studio', 'furniture', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      const box = async (x, y, width, length, height, z = 0) => (await t.cmd('studio.primitive', { shape: 'box', at: [x, y, z], width, length, height })).id;
+      const pieces = [await box(4, 3, 2.4, 0.8, 0.05, 1.05), await box(2.825, 3, 0.05, 0.8, 1.05), await box(5.175, 3, 0.05, 0.8, 1.05)];
+      const group = (await t.cmd('group.create', { ids: pieces, name: 'Reception' })).id;
+      await open3d(t);
+      await select(t, group);
+      await t.wait(800);
+      const field = t.page.locator('aside.props select[data-field=group-class]');
+      await field.waitFor({ timeout: 10000 });
+      await field.selectOption('IfcFurniture');
+      const type = t.page.locator('aside.props input[data-field=group-type]');
+      await type.waitFor({ timeout: 10000 });
+      await type.fill('Reception desk');
+      await type.press('Enter');
+      await t.wait(800);
+      const info = await t.call('doc.query', { name: 'group.class', args: { id: group } });
+      t.expect(info?.class === 'IfcFurniture' && info?.typeName === 'Reception desk', 'the group is classed furniture, of the type Reception desk');
+      await t.shot('group-classed', { clip: { x: 0, y: 0, width: 1600, height: 900 } });
+      const made = await t.cmd('architecture.createSchedule', { kind: 'furniture' });
+      const csv = await t.call('doc.query', { name: 'schedule.csv', args: { id: made.id } });
+      t.expect(String(csv?.csv ?? csv ?? '').includes('Reception desk'), 'the furniture schedule lists the reception desk');
+    },
+  },
+  {
     // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): the configurator with the engine's preview and its
     // numbers, then a Voronoi dome planarized by tangent planes beside the house, its north cells opaque, one cell picked open.
     id: 'studio-dome',

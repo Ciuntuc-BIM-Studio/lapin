@@ -777,8 +777,13 @@ public static class Components
                 throw new CommandException(unit ? $"„{no.Name}” cannot be part of an apartment type: references from a file cannot." : $"„{no.Name}” cannot be part of a component: references from a file cannot.");
             if (groups.Select(ctx.Model.Get).OfType<Entity>().Concat(entities.Select(e => Groups.Of(ctx.Model, e.Id)).OfType<Entity>()).FirstOrDefault(g => Of(g) != null) is { } taken)
                 throw new CommandException($"„{taken.Name}” is already an instance of a component.");
-            var name = (string?)a["name"] is { Length: > 0 } n ? n : NextName(ctx.Model, unit);
-            var component = new Entity(ctx.NewId(), Class, name, unit ? new JsonObject { [KindKey] = UnitKind } : []);
+            // A group given a class made a component: the component takes its class, so every instance has it, and its type's name (decision 1203).
+            var classed = groups.Concat(entities.Select(e => Groups.Of(ctx.Model, e.Id)?.Id).OfType<string>()).Select(ctx.Model.Get).OfType<Entity>().FirstOrDefault(g => ClassedGroups.Is(ctx.Model, g));
+            var name = (string?)a["name"] is { Length: > 0 } n ? n
+                : classed?.Str(ClassedGroups.TypeKey) is { Length: > 0 } typeName && !ctx.Model.OfClass(Class).Any(c => c.Name == typeName) ? typeName : NextName(ctx.Model, unit);
+            var componentAttrs = unit ? new JsonObject { [KindKey] = UnitKind } : [];
+            if (classed?.Str(ClassedGroups.ClassKey) is { Length: > 0 } classedAs) componentAttrs[ClassedGroups.ClassKey] = classedAs;
+            var component = new Entity(ctx.NewId(), Class, name, componentAttrs, classed?.PredefinedType);
             ctx.Add(component);
             var group = Groups.Make(ctx, name, elements) ?? throw new CommandException("Select elements placed on a storey to make a component.");
             Groups.DropEmpty(ctx, groups);
@@ -815,7 +820,11 @@ public static class Components
             var group = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Groups.Class } x && Of(x) != null ? x : throw new CommandException("Select an instance of a component.");
             var from = ctx.Model.Get(Of(group)!);
             var name = $"{from?.Name ?? group.Name} (unique)";
-            var component = new Entity(ctx.NewId(), Class, name, from?.Str(KindKey) is { } keptKind ? new JsonObject { [KindKey] = keptKind } : []);
+            var kept = new JsonObject();
+            if (from?.Str(KindKey) is { } keptKind) kept[KindKey] = keptKind;
+            // Its IFC class with it (decision 1203).
+            if (from?.Str(ClassedGroups.ClassKey) is { Length: > 0 } keptClass) kept[ClassedGroups.ClassKey] = keptClass;
+            var component = new Entity(ctx.NewId(), Class, name, kept, from?.PredefinedType);
             ctx.Add(component);
             var attrs = group.CloneAttrs();
             attrs[Key] = component.Id;

@@ -22,6 +22,19 @@ Dă dublu-clic pe un membru sau apasă **Editează grupul** (<kbd>EG</kbd>). Res
 
 ![Un grup deschis pentru editare: zidul grădinii, din afara lui, estompat](shots/group-edit.webp)
 
+## Un grup ca un singur element: clasa lui IFC
+
+Un grup sau o componentă poate fi un singur element al unei clase IFC: un birou de recepție sau un tejghea făcute din cutii Studio, un dulap, o bancă. Selectează grupul și alege-i **Clasa IFC** în proprietăți, **Mobilier** pentru un birou. **Tipul predefinit** al clasei (birou, masă, raft…) și un nume de **Tip**, *Birou recepție*, sunt opționale.
+
+1. Desenează piesele: cutii Studio sau orice solide.
+2. Selectează-le pe toate și apasă **Grup → Creează grup** (<kbd>GP</kbd>), sau **Grup → Fă componentă** (<kbd>CK</kbd>) ca să-l repeți.
+3. În proprietățile grupului, pune **Clasa IFC** pe **Mobilier** și scrie-i **Tipul**.
+4. Fă un **Extras de mobilier** (**Execuție → Extrase…**, sau **+** lângă **Extrase** în navigatorul proiectului): biroul e un rând, cu tipul, felul, dimensiunile (lățime × adâncime × înălțime) și camera în care stă.
+
+Un grup cu clasă apare o singură dată în extrase, ca un element al clasei lui, cu numele, tipul, dimensiunile și materialele membrilor; membrii lui nu sunt rânduri separate. Exportul IFC îl scrie ca un singur element al acelei clase, un IfcFurniture pentru mobilier, cu GlobalId-ul grupului: corpurile membrilor sunt corpul lui și nu sunt scrise separat. Rămâne un grup: deschide-l ca să schimbi o piesă. La o componentă, clasa este a componentei: fiecare instanță e o piesă de mobilier de tipul componentei, iar extrasul le numără. Un grup făcut componentă își dă clasa mai departe. **Niciuna (un grup)** îl face din nou un grup simplu.
+
+![Un birou de recepție din cutii, grupat și clasificat ca mobilier](shots/group-classed.webp)
+
 ## Componente
 
 O componentă e un grup ale cărui copii rămân la fel, ca în SketchUp sau ca un model group în Revit: schimbi una și se schimbă toate. Se potrivește pentru ce repeți de multe ori: o jardinieră, o travee de copertină sau de fațadă, o insulă de bucătărie, un luminator, o baie tip. Primește elementele proiectului de orice fel: **pereți** (cu ușile și ferestrele din ei), plăci, încăperi, mobilier, solide Studio. Elementele luate ca referință dintr-un fișier importat nu pot face parte dintr-una: rămân unde le-a pus fișierul.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bimifyRequest, initialChoices, shapeLabel, shortClass, type ClassifyItem, type ClassifySurvey } from './bimifyModel';
+import { bimifyRequest, classOptions, initialChoices, shapeLabel, shortClass, type ClassifyItem, type ClassifySurvey } from './bimifyModel';
 
 const item = (over: Partial<ClassifyItem>): ClassifyItem => ({
   id: 'a', name: 'Box 1', kind: 'solid', current: 'IfcBuildingElementProxy', class: 'IfcWall', suggested: 'IfcWall', confidence: 1,
@@ -44,5 +44,17 @@ describe('Classify and convert', () => {
   it('sends nothing when no row is ticked', () => {
     const s = survey([item({ id: 'b', class: 'IfcBuildingElementProxy', confidence: 0.2 })]);
     expect(bimifyRequest(s, initialChoices(s))).toBeNull();
+  });
+
+  it('takes a group or a component as one unit, suggested furniture, ticked and never native (decision 1203)', () => {
+    const g = item({ id: 'g', kind: 'group', class: 'IfcFurniture', suggested: 'IfcFurniture', shape: 'bar', stands: 'level', confidence: 0.6, convertible: false, members: 3 });
+    const s = survey([g]);
+    const c = initialChoices(s);
+    expect(c.g).toEqual({ on: true, cls: 'IfcFurniture', native: false });
+    expect(bimifyRequest(s, c)!.items).toEqual([{ id: 'g', class: 'IfcFurniture', native: false }]);
+    expect(shapeLabel({ shape: 'block', stands: '', classed: false, kind: 'component' })).toBe('Component of several pieces');
+    const classes = [{ class: 'IfcBuildingElementProxy', label: 'Proxy (generic)' }, { class: 'IfcFurnishingElement', label: 'Furniture' }];
+    expect(classOptions(g, classes).map((o) => o.class)).toEqual(['IfcBuildingElementProxy', 'IfcFurniture']);
+    expect(classOptions(item({}), classes).map((o) => o.class)).toEqual(['IfcBuildingElementProxy', 'IfcFurnishingElement']);
   });
 });

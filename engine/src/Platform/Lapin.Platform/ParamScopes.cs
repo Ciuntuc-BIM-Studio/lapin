@@ -64,7 +64,9 @@ public static class ParamScopes
         for (Entity? x = e; x != null && seen.Add(x.Id);)
         {
             if (x.Class == cls) return x;
-            x = Spatial.ParentOf(m, x.Id) ?? HostOf(m, x) ?? m.RelatingOf(x.Id, IfcClass.RelAggregates);
+            x = Spatial.ParentOf(m, x.Id) ?? HostOf(m, x) ?? m.RelatingOf(x.Id, IfcClass.RelAggregates)
+                // A group given a class (decision 1203): up from its first member.
+                ?? (ClassedGroups.Is(m, x) ? Groups.MembersOf(m, x.Id).Select(m.Get).FirstOrDefault(y => y != null) : null);
         }
         return null;
     }

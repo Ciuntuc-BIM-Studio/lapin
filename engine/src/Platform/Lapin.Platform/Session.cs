@@ -732,6 +732,8 @@ public sealed partial class Session
     public IReadOnlyList<QuantitySet> Quantities(string id)
     {
         if (_store.Get(id) is not { } e) return [];
+        // A group given a class (decision 1203): measured as one piece, its members its body.
+        if (e.Class == Groups.Class) return ClassedGroups.Quantities(_store, e, x => Geometry(x));
         // Solids kept hidden behind the layered wall made of them (forum topic 101): the wall measures them, once.
         if (!Superseded.Counts(_store, e)) return [];
         // A body an external program made measures as a body, whatever class it was given (docs/plan-external-geometry.md).

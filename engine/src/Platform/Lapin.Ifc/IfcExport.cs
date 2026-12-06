@@ -294,6 +294,7 @@ public static partial class IfcExport
             // The alignments before the elements: an element of the railway is placed along its alignment's curve (IfcLinearPlacement).
             Alignments();
             WriteElements();
+            ClassedGroupElements();
             if (CoveredFloors > 0) Notes.Add($"{CoveredFloors} floor{(CoveredFloors == 1 ? "'s plain body covers its" : "s' plain bodies cover their")} edge beams, overlapping them; the floors' and the beams' quantities are as before.");
             if (ExactBodies > 0) Notes.Add($"{ExactBodies} bod{(ExactBodies == 1 ? "y" : "ies")} written exactly, as IfcAdvancedBrep.");
             ProvisionVoids();
@@ -803,7 +804,8 @@ public static partial class IfcExport
         {
             var voids = s.Catalog.Get<IVoidShapes>();
             // Solids kept hidden behind the layered wall made of them (forum topic 101) are not written: the wall is.
-            var elements = m.Entities.Where(e => IsElement(e) && InPhase(e) && o.Exclude?.Contains(e.Id) != true && !Superseded.Hidden(m, e)).ToList();
+            // A classed group's members are its body (decision 1203): written with it, not on their own.
+            var elements = m.Entities.Where(e => IsElement(e) && InPhase(e) && o.Exclude?.Contains(e.Id) != true && !Superseded.Hidden(m, e) && ClassedGroups.Owning(m, e.Id) == null).ToList();
             // Bodies to merge or simplify are prepared a batch at a time on every core, then written in order.
             var prepare = o.Tolerance > 0 || o.FaceSet;
             const int batch = 1000;
@@ -831,6 +833,64 @@ public static partial class IfcExport
                 }
                 simplified.Clear();
             }
+        }
+
+        /// <summary>
+        /// Groups and components given an IFC class (docs/groups.md, decision 1203): each one element of its class under the group's
+        /// GlobalId, on its members' storey, named as the group, its type's name as its ObjectType; its body its members' bodies (each
+        /// part a B-rep, styled by its material), its material theirs (one, or a constituent set of the parts' materials), its quantities
+        /// the group's (its size and volume). An instance of a component says which, as Lapin_Component on the element.
+        /// </summary>
+        void ClassedGroupElements()
+        {
+            foreach (var g in Groups.All(m).Where(g => ClassedGroups.Is(m, g) && !written.ContainsKey(g.Id)).ToList())
+            {
+                var members = Groups.MembersOf(m, g.Id).Select(m.Get).OfType<Entity>().Where(e => IsElement(e) && InPhase(e) && o.Exclude?.Contains(e.Id) != true).ToList();
+                var parts = new List<GeometryPart>();
+                foreach (var x in members)
+                {
+                    try { parts.AddRange(s.Geometry(x.Id, new GeometryOptions(CutOpenings: false))?.Parts.Where(p => p.Solid.Faces.Length > 0) ?? []); }
+                    catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { Notes.Add($"„{x.Name}” of „{g.Name}” was not exported: {ex.Message}"); }
+                }
+                if (parts.Count == 0) continue;
+                var storey = ClassedGroups.StoreyOf(m, g);
+                var (spatial, relTo, z0) = storey != null && storeyRef.TryGetValue(storey.Id, out var sr) ? (sr, storeyPlace[storey.Id], storeyZ[storey.Id]) : (siteRef, sitePlace, 0.0);
+                var fr = Frame.AtZ(z0);
+                var typeName = ClassedGroups.TypeNameOf(m, g);
+                // As an element of its class would be: its class, its predefined type, its type's name as its object type when user-defined.
+                var asElement = new Entity(g.Id, ClassedGroups.ClassOf(m, g)!, g.Name, new JsonObject { ["objectType"] = typeName }, ClassedGroups.PredefinedOf(m, g));
+                var kind = KindOf(asElement);
+                var place = Place(relTo, 0);
+                var shape = f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { BodyOf(parts.Select(p => Brep(p.Solid, StyleKey(p), fr))) }));
+                var entity = Product(kind, Gid(g.Id), g.Name, kind.ObjectType ?? typeName, place, shape, (g.Str("mark") ?? MarkRules.Evaluate(m, g)) is { Length: > 0 } mark ? mark : g.Id);
+                written[g.Id] = entity;
+                placeOf[g.Id] = (place, z0);
+                Contain(spatial, entity);
+                Elements++;
+                var mats = parts.Select(p => p.Material).OfType<string>().Where(id => m.Get(id) is { Class: IfcClass.Material }).Distinct().ToList();
+                if (mats.Count == 1) UseMaterial(mats[0], entity);
+                else if (mats.Count > 1 && PartConstituentsOf(asElement, parts, null) is { } set) Associate(set, entity);
+                Properties(asElement, kind, entity, null);
+                Quantities(g, entity, false);
+                ComponentSet(g, entity);
+            }
+        }
+
+        /// <summary>An instance of a component says of which, and where it stands (docs/plan-units.md), on the entity written for it; an apartment type's as Lapin_Unit.</summary>
+        void ComponentSet(Entity g, string entity)
+        {
+            if (Components.InstanceOf(m, g) is not { } unit) return;
+            var setName = unit.Unit ? UnitSetName : ComponentSetName;
+            Define(entity, f.Add("IFCPROPERTYSET", Gid(g.Id, setName), Null, S(setName), Null, L(new[]
+            {
+                Single("Type", Typed("IFCLABEL", S(unit.Type.Name))),
+                Single("TypeId", Typed("IFCIDENTIFIER", S(unit.Type.Id))),
+                Single("X", Typed("IFCLENGTHMEASURE", R(unit.X))),
+                Single("Y", Typed("IFCLENGTHMEASURE", R(unit.Y))),
+                Single("Z", Typed("IFCLENGTHMEASURE", R(unit.Z))),
+                Single("Degrees", Typed("IFCREAL", R(unit.Degrees))),
+                Single("Mirrored", Typed("IFCBOOLEAN", unit.Mirrored ? ".T." : ".F.")),
+            })), Gid(g.Id, "unit-rel"));
         }
 
         /// <summary>
@@ -3081,22 +3141,14 @@ public static partial class IfcExport
             {
                 // A module's own group stays the project's (its members are written as any element).
                 if (filters.Any(x => x.SkipsGroup(m, g))) continue;
+                // A group given a class is an element already (decision 1203).
+                if (written.ContainsKey(g.Id)) continue;
                 var members = Groups.MembersOf(m, g.Id).Where(written.ContainsKey).Select(x => written[x]).ToList();
                 if (members.Count == 0) continue;
                 var group = f.Add("IFCGROUP", Gid(g.Id), Null, S(g.Name), Null, Null);
                 f.Add("IFCRELASSIGNSTOGROUP", Gid(g.Id, "members"), Null, Null, Null, L(members), Null, group);
                 // An instance of a component says of which, and where it stands (docs/plan-units.md); an apartment type's as Lapin_Unit.
-                if (Components.InstanceOf(m, g) is { } unit && (unit.Unit ? UnitSetName : ComponentSetName) is var setName)
-                    Define(group, f.Add("IFCPROPERTYSET", Gid(g.Id, setName), Null, S(setName), Null, L(new[]
-                    {
-                        Single("Type", Typed("IFCLABEL", S(unit.Type.Name))),
-                        Single("TypeId", Typed("IFCIDENTIFIER", S(unit.Type.Id))),
-                        Single("X", Typed("IFCLENGTHMEASURE", R(unit.X))),
-                        Single("Y", Typed("IFCLENGTHMEASURE", R(unit.Y))),
-                        Single("Z", Typed("IFCLENGTHMEASURE", R(unit.Z))),
-                        Single("Degrees", Typed("IFCREAL", R(unit.Degrees))),
-                        Single("Mirrored", Typed("IFCBOOLEAN", unit.Mirrored ? ".T." : ".F.")),
-                    })), Gid(g.Id, "unit-rel"));
+                ComponentSet(g, group);
             }
             foreach (var (typeId, t) in types) f.Add("IFCRELDEFINESBYTYPE", Gid(typeId, "defines"), Null, Null, Null, L(t.Occurrences), t.Ref);
             foreach (var (materialId, list) in materialUses) f.Add("IFCRELASSOCIATESMATERIAL", Gid(materialId, "associates"), Null, Null, Null, L(list), Material(materialId));

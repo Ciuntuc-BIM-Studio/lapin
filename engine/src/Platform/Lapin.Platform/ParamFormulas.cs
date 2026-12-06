@@ -101,8 +101,9 @@ public static class ParamFormulas
             case "name": return XValue.Of(e.Name);
             case "mark": return XValue.Read(TagText.Mark(m, e));
             case "typemark": return XValue.Of(MarkRules.TypeMark(m, type) ?? "");
-            case "type": return XValue.Of(type?.Name ?? e.Name);
-            case "class": return XValue.Of(e.Class.StartsWith("Ifc", StringComparison.Ordinal) ? e.Class[3..] : e.Class);
+            // A group given a class (decision 1203): its type's name and its class.
+            case "type": return XValue.Of(type?.Name ?? (ClassedGroups.Is(m, e) ? ClassedGroups.TypeNameOf(m, e) : e.Name));
+            case "class": return XValue.Of(ClassedGroups.ElementClass(m, e) is var c && c.StartsWith("Ifc", StringComparison.Ordinal) ? c[3..] : c);
         }
         // A property the file gave it, by its name in any set.
         if ((TagText.ImportedNode(e, name) ?? TagText.ImportedNode(type, name)) is { } property) return Imported(property);

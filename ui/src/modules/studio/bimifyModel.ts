@@ -8,7 +8,8 @@
 export interface ClassifyItem {
   id: string;
   name: string;
-  kind: 'solid' | 'reference';
+  /** A group or a component selected is one unit (decision 1203): classed as one element, never made native. */
+  kind: 'solid' | 'reference' | 'group' | 'component';
   current: string;
   class: string;
   suggested: string;
@@ -22,6 +23,8 @@ export interface ClassifyItem {
   fill?: number | null;
   convertible: boolean;
   why?: string | null;
+  /** A group's or a component's: how many elements it holds. */
+  members?: number;
 }
 
 export interface ClassifySurvey { items: ClassifyItem[]; skipped: Record<string, number>; native: string[] }
@@ -32,8 +35,9 @@ export interface Choice { on: boolean; cls: string; native: boolean }
 /** Below this confidence a row starts unticked: the user looks at it first. */
 export const SURE = 0.6;
 
-/** The shape as the dialog names it (an English phrase, translated by the interface). */
-export function shapeLabel(item: Pick<ClassifyItem, 'shape' | 'stands' | 'classed'>): string {
+/** The shape as the dialog names it (an English phrase, translated by the interface); a group's as one, a block of several pieces. */
+export function shapeLabel(item: Pick<ClassifyItem, 'shape' | 'stands' | 'classed'> & { kind?: ClassifyItem['kind'] }): string {
+  if ((item.kind === 'group' || item.kind === 'component') && item.shape === 'block') return item.kind === 'component' ? 'Component of several pieces' : 'Group of several pieces';
   if (item.shape === 'plate') return item.stands === 'standing' ? 'Standing plate' : item.stands === 'lying' ? 'Lying plate' : 'Leaning plate';
   if (item.shape === 'bar') return item.stands === 'upright' ? 'Upright bar' : item.stands === 'level' ? 'Level bar' : 'Leaning bar';
   return 'Block';
@@ -60,6 +64,12 @@ export function bimifyRequest(survey: ClassifySurvey, choices: Record<string, Ch
   if (!rows.length) return null;
   const items = rows.map((i) => ({ id: i.id, class: choices[i.id].cls, native: choices[i.id].native && canBeNative(i, choices[i.id].cls, survey.native) }));
   return { items, convert: items.some((i) => i.native) };
+}
+
+/** A Studio solid's Furniture (IfcFurnishingElement) is IFC4's IfcFurniture for a group or a component, as the engine keeps it. */
+export function classOptions<T extends { class: string; label: string }>(item: Pick<ClassifyItem, 'kind'>, classes: T[]): { class: string; label: string }[] {
+  if (item.kind !== 'group' && item.kind !== 'component') return classes;
+  return classes.map((c) => (c.class === 'IfcFurnishingElement' ? { class: 'IfcFurniture', label: c.label } : c));
 }
 
 /** The class without IFC's prefix, for a compact cell (IfcWall → Wall). */

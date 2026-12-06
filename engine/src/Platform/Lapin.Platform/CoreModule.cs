@@ -130,6 +130,8 @@ public sealed class CoreModule : ILapinModule
         // A view's sun shadows, drawn as filled areas under elevations, sections and site plans.
         ViewShadows.Register(r);
         Groups.Register(r);
+        // A group or a component given an IFC class: one element in schedules and IFC (decision 1203).
+        ClassedGroups.Register(r);
         Arrays.Register(r);
         // Split, trim/extend and offset on walls, beams and strip footings (audit 2026-11-15, §6).
         PathEdits.Register(r);
@@ -821,6 +823,7 @@ public static class ElementTransform
                     made.Add((JsonNode)twin.Id);
                     twins[g] = twin.Id;
                     Components.CopiedInstance(ctx, group, twin, inModel ?? t, up + lift);
+                    ClassedGroups.Carry(ctx, group, twin.Id);
                 }
         // Parts selected on their own (a grid's axis): their module carries them.
         // One whose element goes as a whole goes with it, once.
@@ -902,7 +905,9 @@ public static class Spatial
     /// window's the element its opening voids. So a door the file left off every storey is on its wall's.
     /// </summary>
     public static Entity? StoreyOf(IModelView m, Entity e, bool followHost) =>
-        StoreyOf(m, e.Id) ?? (followHost && HostOf(m, e) is { } host ? StoreyOf(m, host.Id) : null);
+        StoreyOf(m, e.Id) ?? (followHost && HostOf(m, e) is { } host ? StoreyOf(m, host.Id) : null)
+        // A group given a class (decision 1203) stands where its members do.
+        ?? (followHost && ClassedGroups.Is(m, e) ? ClassedGroups.StoreyOf(m, e) : null);
 
     /// <summary>The element an opening voids, or the one a door's or window's opening voids; null for anything else.</summary>
     public static Entity? HostOf(IModelView m, Entity e)

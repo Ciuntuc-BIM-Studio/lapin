@@ -223,13 +223,15 @@ In IFC a dome is an IfcElementAssembly of its members (IfcMember), panels (IfcPl
 
 ## From 3D to BIM
 
-Model freely first, and say what each solid is afterwards. Select Studio solids, imported meshes or other programs' bodies (a group selected stands for its members) and click **Studio → BIM → Classify and convert** (letters BF). Lapin reads each one by its shape:
+Model freely first, and say what each solid is afterwards. Select Studio solids, imported meshes or other programs' bodies (a group or a component selected is one unit, classed as one element) and click **Studio → BIM → Classify and convert** (letters BF). Lapin reads each one by its shape:
 
 - a **plate**, thin both ways across its two larger sides: **standing**, a wall; **lying**, a slab; **leaning**, a roof;
 - a **bar**, at least twice as long as it is wide or deep: **upright**, a column; **level**, a beam; **leaning**, a member (a brace, a rafter);
 - anything else is a **block**: a proxy, its shape says nothing.
 
 Each row shows the class suggested and how sure Lapin is: the share of its box the solid fills, how clearly it is thin or long, and how square it stands. A row under 60 % starts unticked, for you to look at first. A solid already classed (by you, or by its file) keeps its class. Change any class in the list: a door, a window, a footing, a covering and the other classes of a Studio solid are offered too.
+
+A group or a component is one row, its pieces read together: several pieces making a block, or filling little of their box (a desk's top on its sides), are suggested as **Furniture**. **Classify** gives the group its class, so schedules and IFC take it as one element of that class (see [A group as one element](groups.md#a-group-as-one-element-its-ifc-class)). A group is never made native.
 
 ![Classify and convert, each box with the class its shape suggests](shots/studio-bimify-dialog.webp)
 

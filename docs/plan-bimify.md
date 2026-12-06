@@ -32,8 +32,11 @@ conversion of **Studio solids** (not only references) to native elements, and th
 
 ## The workflow
 
-1. **Select** the solids: Studio solids, references from meshes and other programs; a group stands for its members. Native
-   elements and voids are left out (counted).
+1. **Select** the solids: Studio solids, references from meshes and other programs. A group or a component selected is one
+   unit (decision 1203): one row, its members read together, classed as one element (`ClassedGroups`, docs/groups.md), never
+   made native; several pieces making a block or filling less than half of their box (a desk's top on its sides) are
+   suggested as furniture (`IfcFurniture`), pieces filling a plate or a bar as its class. Native elements and voids are left
+   out (counted).
 2. **Studio → BIM → Classify and convert** (BF) opens the review. The engine reads each solid's shape (`studio.classify`):
    - the smallest box that holds it, turned as its own faces lie: its thin way is one of its larger faces' normals (the one it
      is least deep along), the other two the smallest rectangle holding it across that (`BimifyShapes.Fit`);
@@ -61,6 +64,8 @@ conversion of **Studio solids** (not only references) to native elements, and th
    `studio.bimify` (`StudioModule.Bimify.cs`), the dialog (`ui/src/modules/studio/BimifyDialog.tsx`, `bimifyModel.ts`),
    door and window offered as Studio classes, a group's member keeping its group through a class change. Walls, slabs, columns
    and beams made native within the gate. Tests: `BimifyTests` (8), `bimifyModel.test.ts` (3).
+   **Groups as one unit (done, 06.12.2026, decision 1203; in-app question #237).** `studio.classify` gives a group or a
+   component one row (`kind: group | component`), `studio.bimify` classes it (`ClassedGroups.Set`). Tests: `ClassedGroupTests`.
 2. **Stage 2 — IFC-class layers.** An element attribute `layer` (a model layer, beside the drafting layers), written to IFC as
    IfcPresentationLayerAssignment and read back; the mapping IFC class → layer name (Walls, Slabs, Doors, Windows, Roofs,
    Columns, Beams by default) in the project's drafting standards, editable in Manage, imported and exported as a CSV file

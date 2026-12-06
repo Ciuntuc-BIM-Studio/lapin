@@ -7,6 +7,45 @@ using Lapin.Platform;
 
 namespace Lapin.Furniture;
 
+/// <summary>
+/// Furniture modelled freely (decision 1203; in-app question #237): a group or a component given a furniture class (one piece, its
+/// members its body) and a Studio solid classed Furniture that is in no such group. The furniture schedules count them beside the
+/// module's pieces: by their type's name (a component's, the name given to a group, a solid's type or name), kind (their predefined
+/// type, else Furniture), size (width × depth × height of their box) and the room holding their middle.
+/// </summary>
+public static class ModelledFurniture
+{
+    public const string StudioClass = "IfcFurnishingElement";
+    public static readonly string[] Classes = [FurnitureModule.Class, StudioClass, "IfcSystemFurnitureElement"];
+
+    public static bool Is(IModelView m, Entity e) =>
+        e.Class == Groups.Class ? ClassedGroups.ClassOf(m, e) is { } c && Classes.Contains(c)
+        : e.Class == StudioClass && ClassedGroups.Owning(m, e.Id) == null;
+
+    public static IEnumerable<Entity> All(IModelView m) => Groups.All(m).Concat(m.OfClass(StudioClass)).Where(e => Is(m, e));
+
+    public static string TypeName(IModelView m, Entity e) =>
+        e.Class == Groups.Class ? ClassedGroups.TypeNameOf(m, e) : m.RelatingOf(e.Id, IfcClass.RelDefinesByType)?.Name ?? e.Name;
+
+    /// <summary>Its kind: its predefined type in words (TABLE → Table), else Furniture.</summary>
+    public static string Kind(IModelView m, Entity e) =>
+        (e.Class == Groups.Class ? ClassedGroups.PredefinedOf(m, e) : e.PredefinedType) is { Length: > 0 } p && p is not ("USERDEFINED" or "NOTDEFINED")
+            ? char.ToUpperInvariant(p[0]) + p[1..].ToLowerInvariant().Replace('_', ' ') : "Furniture";
+
+    static (Lapin.Geometry.Vec3 Min, Lapin.Geometry.Vec3 Max)? Box(IQueryContext q, Entity e) =>
+        e.Class == Groups.Class ? ClassedGroups.Measure(q.Model, e, id => q.Geometry(id)).Box : Measure.Bounds(q.Geometry(e.Id)?.Parts.Select(p => p.Solid) ?? []);
+
+    public static string Size(IQueryContext q, Entity e) =>
+        Box(q, e) is { } b ? $"{FurnitureRooms.Mm(b.Max.X - b.Min.X)} × {FurnitureRooms.Mm(b.Max.Y - b.Min.Y)} × {FurnitureRooms.Mm(b.Max.Z - b.Min.Z)}" : "";
+
+    /// <summary>Where it stands in plan: the middle of its body.</summary>
+    public static Vec2? Point(IQueryContext q, Entity e) =>
+        e.Class == Groups.Class ? ClassedGroups.Middle(q.Model, e, id => q.Geometry(id))
+        : Measure.Bounds(q.Geometry(e.Id)?.Parts.Select(p => p.Solid) ?? []) is { } b ? new Vec2((b.Min.X + b.Max.X) / 2, (b.Min.Y + b.Max.Y) / 2) : null;
+
+    public static Entity? StoreyOf(IModelView m, Entity e) => e.Class == Groups.Class ? ClassedGroups.StoreyOf(m, e) : Spatial.StoreyOf(m, e.Id);
+}
+
 /// <summary>Where each piece stands: the room (its number and name) whose outline holds its middle, on its storey.</summary>
 static class FurnitureRooms
 {
@@ -21,6 +60,12 @@ static class FurnitureRooms
             var storey = Spatial.StoreyOf(m, e.Id)?.Id;
             o[e.Id] = rooms.FirstOrDefault(r => r.Storey == storey && r.Outline!.Holds(p)).Room;
         }
+        // Furniture modelled freely (decision 1203): by the middle of its body.
+        foreach (var e in ModelledFurniture.All(m))
+        {
+            var storey = ModelledFurniture.StoreyOf(m, e)?.Id;
+            o[e.Id] = ModelledFurniture.Point(q, e) is { } p ? rooms.FirstOrDefault(r => r.Storey == storey && r.Outline!.Holds(p)).Room : null;
+        }
         return o;
     }
 
@@ -28,8 +73,10 @@ static class FurnitureRooms
     public static Entity? Of(IQueryContext q, Entity e)
     {
         var m = q.Model;
-        var p = Args.PointOf(e.Attrs["at"]);
-        var storey = Spatial.StoreyOf(m, e.Id)?.Id;
+        var modelled = e.Class != FurnitureModule.Class;
+        if (modelled && ModelledFurniture.Point(q, e) is null) return null;
+        var p = modelled ? ModelledFurniture.Point(q, e)!.Value : Args.PointOf(e.Attrs["at"]);
+        var storey = (modelled ? ModelledFurniture.StoreyOf(m, e) : Spatial.StoreyOf(m, e.Id))?.Id;
         return m.OfClass(Rooms.Class).Where(r => Spatial.StoreyOf(m, r.Id)?.Id == storey).FirstOrDefault(r => Rooms.Of(r, m, id => q.Geometry(id))?.Holds(p) == true);
     }
 
@@ -63,9 +110,17 @@ public sealed class FurnitureSchedule : IScheduleSource
         DerivedFields.Add(FurnitureModule.Class, new DerivedField("furnitureKindOrder", "Furniture: kind's place in the list", (m, e) => FurnitureKinds.All.ToList().IndexOf(SpecOf(m, e).Kind).ToString(CultureInfo.InvariantCulture)));
         DerivedFields.Add(FurnitureModule.Class, new DerivedField("furnitureSize", "Furniture: size (mm)", (m, e) => FurnitureRooms.Size(e, SpecOf(m, e))));
         DerivedFields.AddQueried(FurnitureModule.Class, new QueriedField("furnitureRoom", "Furniture: the room it stands in (number and name)", (q, e) => FurnitureRooms.Label(FurnitureRooms.Of(q, e)) is { Length: > 0 } l ? l : null));
+        // Furniture modelled freely (decision 1203): a classed group or component, a Studio solid classed Furniture; the same fields.
+        foreach (var cls in new[] { Groups.Class, ModelledFurniture.StudioClass })
+        {
+            DerivedFields.AddQueried(cls, new QueriedField("furnitureKind", "Furniture: kind", (q, e) => ModelledFurniture.Is(q.Model, e) ? ModelledFurniture.Kind(q.Model, e) : null));
+            DerivedFields.AddQueried(cls, new QueriedField("furnitureKindOrder", "Furniture: kind's place in the list", (q, e) => ModelledFurniture.Is(q.Model, e) ? FurnitureKinds.All.Count().ToString(CultureInfo.InvariantCulture) : null));
+            DerivedFields.AddQueried(cls, new QueriedField("furnitureSize", "Furniture: size (mm)", (q, e) => ModelledFurniture.Is(q.Model, e) ? ModelledFurniture.Size(q, e) : null));
+            DerivedFields.AddQueried(cls, new QueriedField("furnitureRoom", "Furniture: the room it stands in (number and name)", (q, e) => ModelledFurniture.Is(q.Model, e) && FurnitureRooms.Label(FurnitureRooms.Of(q, e)) is { Length: > 0 } l ? l : null));
+        }
         r.Service(ShippedScheduleTemplate.Of("furniture", "Furniture schedule", "furniture", """
             {
-              "filter": { "classes": ["IfcFurniture"] },
+              "filter": { "classes": ["IfcFurniture", "IfcFurnishingElement"] },
               "groupBy": ["type", "furnitureSize"], "groupColumns": false, "count": false, "totals": "always",
               "sort": ["furnitureKindOrder", "type"],
               "columns": [
@@ -92,6 +147,14 @@ public sealed class FurnitureSchedule : IScheduleSource
                 var where = g.Select(x => FurnitureRooms.Label(rooms.GetValueOrDefault(x.E.Id))).Where(x => x.Length > 0).Distinct().OrderBy(x => x, StringComparer.Ordinal);
                 return (Group: FurnitureKinds.All.ToList().IndexOf(s.Kind), Row: (IReadOnlyList<string>)[g.First().T?.Name ?? g.First().E.Name, FurnitureRooms.KindLabel(s), g.Key.Size, g.Count().ToString(CultureInfo.InvariantCulture), string.Join(", ", where)], Key: g.First().T?.Id);
             })
+            // Furniture modelled freely (decision 1203): after the module's kinds, a row per type and size.
+            .Concat(ModelledFurniture.All(m).Select(e => (E: e, Type: ModelledFurniture.TypeName(m, e), Size: ModelledFurniture.Size(q, e)))
+                .GroupBy(x => (x.Type, x.Size))
+                .Select(g =>
+                {
+                    var where = g.Select(x => FurnitureRooms.Label(rooms.GetValueOrDefault(x.E.Id))).Where(x => x.Length > 0).Distinct().OrderBy(x => x, StringComparer.Ordinal);
+                    return (Group: int.MaxValue, Row: (IReadOnlyList<string>)[g.Key.Type, ModelledFurniture.Kind(m, g.First().E), g.Key.Size, g.Count().ToString(CultureInfo.InvariantCulture), string.Join(", ", where)], Key: (string?)g.First().E.Id);
+                }))
             .OrderBy(x => x.Group).ThenBy(x => x.Row[0], StringComparer.Ordinal).ToList();
         var rows = groups.Select(x => x.Row).ToList();
         var keys = groups.Select(x => x.Key).ToList();
@@ -112,7 +175,7 @@ public sealed class FurnitureByRoom : IScheduleSource
         var rooms = FurnitureRooms.Of(q);
         var storeys = Spatial.Storeys(m).Select((s, i) => (s.Id, i)).ToDictionary(x => x.Id, x => x.i);
         var rows = new List<IReadOnlyList<string>>();
-        var byRoom = m.OfClass(FurnitureModule.Class).GroupBy(e => rooms.GetValueOrDefault(e.Id)?.Id ?? "")
+        var byRoom = m.OfClass(FurnitureModule.Class).Concat(ModelledFurniture.All(m)).GroupBy(e => rooms.GetValueOrDefault(e.Id)?.Id ?? "")
             .OrderBy(g => g.Key == "" ? 1 : 0)
             .ThenBy(g => g.Key == "" ? 0 : storeys.GetValueOrDefault(Spatial.StoreyOf(m, g.Key)?.Id ?? "", 99))
             .ThenBy(g => g.Key == "" ? "" : m.Get(g.Key)?.Str("number") ?? "", StringComparer.Ordinal);
@@ -121,8 +184,15 @@ public sealed class FurnitureByRoom : IScheduleSource
             var room = g.Key == "" ? null : m.Get(g.Key);
             var label = room == null ? "(no room)" : FurnitureRooms.Label(room);
             var first = true;
-            foreach (var t in g.GroupBy(e => FurnitureModule.TypeOf(m, e)?.Id ?? e.Id).OrderBy(t => t.First().Name, StringComparer.Ordinal))
+            foreach (var t in g.GroupBy(e => e.Class != FurnitureModule.Class ? "modelled:" + ModelledFurniture.TypeName(m, e) : FurnitureModule.TypeOf(m, e)?.Id ?? e.Id).OrderBy(t => t.First().Name, StringComparer.Ordinal))
             {
+                // Furniture modelled freely (decision 1203): its type's name and kind.
+                if (t.First().Class != FurnitureModule.Class)
+                {
+                    rows.Add([first ? label : "", ModelledFurniture.TypeName(m, t.First()), ModelledFurniture.Kind(m, t.First()), t.Count().ToString(CultureInfo.InvariantCulture)]);
+                    first = false;
+                    continue;
+                }
                 var s = new Spec(FurnitureModule.TypeOf(m, t.First())?.Attrs["spec"] as JsonObject);
                 rows.Add([first ? label : "", t.First().Name, FurnitureRooms.KindLabel(s), t.Count().ToString(CultureInfo.InvariantCulture)]);
                 first = false;

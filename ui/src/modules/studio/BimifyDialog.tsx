@@ -1,6 +1,6 @@
 /**
  * Classify and convert (docs/plan-bimify.md, decision 1193; in-app idea #232): the solids selected (Studio solids, meshes and
- * other programs' bodies; a group selected being its members) read by their shape, each with the class it suggests and how sure
+ * other programs' bodies; a group or a component selected one unit, classed as one element, decision 1203) read by their shape, each with the class it suggests and how sure
  * it is. The user confirms or changes each class and ticks which become native; Classify gives every ticked one its class (what
  * the IFC export writes) and makes native walls, slabs, columns and beams of those whose shape the native element reproduces
  * within the fidelity gate (1 mm, 0.5 %). The rest stay solids, classed, each saying why. One undo step.
@@ -13,7 +13,7 @@ import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength } from '../../engine/unitsStore';
 import { shownSelection } from '../../platform/groups';
-import { bimifyRequest, canBeNative, initialChoices, shapeLabel, shortClass, type Choice, type ClassifySurvey } from './bimifyModel';
+import { bimifyRequest, canBeNative, classOptions, initialChoices, shapeLabel, shortClass, type ClassifyItem, type Choice, type ClassifySurvey } from './bimifyModel';
 
 interface Offered { class: string; label: string }
 interface Result { classified: number; converted: string[]; kept: { id: string; name: string; why: string }[] }
@@ -43,7 +43,10 @@ export function BimifyDialog() {
     setBusy(false);
     if (r) setResult(r);
   };
-  const options = (current: string) => (classes.some((c) => c.class === current) ? classes : [...classes, { class: current, label: shortClass(current) }]);
+  const options = (item: ClassifyItem, current: string) => {
+    const own = classOptions(item, classes);
+    return own.some((c) => c.class === current) ? own : [...own, { class: current, label: shortClass(current) }];
+  };
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
@@ -65,6 +68,7 @@ export function BimifyDialog() {
             : (
               <>
                 <p className="muted small">Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.</p>
+                {survey.items.some((i) => i.kind === 'group' || i.kind === 'component') && <p className="muted small">A group or a component is classed as one element: its members are its body.</p>}
                 {Object.keys(survey.skipped).length > 0 && <p className="muted small">Native elements and voids are left out.</p>}
                 <table className="cde-members">
                   <thead><tr><th /><th>Element</th><th>Shape</th><th>Class</th><th>Confidence</th><th>Native</th></tr></thead>
@@ -79,11 +83,12 @@ export function BimifyDialog() {
                           <td>{item.name}</td>
                           <td>
                             {item.classed ? 'Classed already' : shapeLabel(item)}
+                            {item.members != null && <span className="muted"> · {item.members}</span>}
                             {item.thickness != null && !item.classed && <span className="muted"> · {formatLength(item.thickness)}</span>}
                           </td>
                           <td>
                             <select className="cell" value={c.cls} onChange={(e) => set(item.id, { cls: e.target.value, on: true, native: canBeNative(item, e.target.value, survey.native) })}>
-                              {options(c.cls).map((o) => <option key={o.class} value={o.class}>{o.label}</option>)}
+                              {options(item, c.cls).map((o) => <option key={o.class} value={o.class}>{o.label}</option>)}
                             </select>
                           </td>
                           <td>{Math.round(item.confidence * 100)} %</td>

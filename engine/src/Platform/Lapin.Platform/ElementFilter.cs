@@ -267,10 +267,12 @@ public static class ElementFacets
         switch (field[1..])
         {
             case "class":
-                var label = ctx.Query.Describe(e.Class)?.Label;
-                return new[] { e.Class, e.Class.StartsWith("Ifc", StringComparison.Ordinal) ? e.Class[3..] : null, label }.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                // A group given a class counts as that class (decision 1203).
+                var cls = ClassedGroups.ElementClass(m, e);
+                var label = ctx.Query.Describe(cls)?.Label ?? ClassedGroups.Offered.FirstOrDefault(o => o.Class == cls).Label;
+                return new[] { cls, cls.StartsWith("Ifc", StringComparison.Ordinal) ? cls[3..] : null, label }.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             case "category": return One(LineStyles.CategoryOf(e.Class));
-            case "type": return One(ReferenceTypes.NameOf(m, e));
+            case "type": return One(ClassedGroups.Is(m, e) ? ClassedGroups.TypeNameOf(m, e) : ReferenceTypes.NameOf(m, e));
             case "name": return One(e.Name);
             case "material": return ctx.MaterialsOf(e).Select(id => m.Get(id)?.Name).OfType<string>().Where(x => x.Length > 0).Distinct().ToList();
             case "storey": return One(Spatial.StoreyOf(m, e, followHost: true)?.Name);
@@ -381,6 +383,9 @@ public sealed record ElementFilter(IReadOnlyList<string> Classes, IReadOnlyList<
     public static bool IsListed(IQueryContext q, Entity e)
     {
         if (NotListed.Contains(e.Class)) return false;
+        // A group given a class is one element (decision 1203); its members are its parts, not rows of their own.
+        if (e.Class == Lapin.Platform.Groups.Class) return ClassedGroups.Is(q.Model, e);
+        if (ClassedGroups.Owning(q.Model, e.Id) != null) return false;
         // Solids kept hidden behind the layered wall made of them (forum topic 101): the wall is listed, not they.
         if (!Superseded.Counts(q.Model, e)) return false;
         return q.Describe(e.Class) is { } d ? d.Kind == "element" : StoredBodies.Has(e);
@@ -451,7 +456,7 @@ public sealed record ElementFilter(IReadOnlyList<string> Classes, IReadOnlyList<
     public bool Matches(Context ctx, Entity e, Func<string, FieldValue> field)
     {
         var m = ctx.Query.Model;
-        if (Classes.Count > 0 && !TakesClass(e.Class)) return false;
+        if (Classes.Count > 0 && !TakesClass(ClassedGroups.ElementClass(m, e))) return false;
         if (Types.Count > 0 && (Lapin.Platform.Types.Of(m, e) is not { } type ? !Types.Any(t => string.Equals(t, ReferenceTypes.NameOf(m, e), StringComparison.OrdinalIgnoreCase))
             : !Named(Types, type, ReferenceTypes.Name(type)))) return false;
         if (Storeys.Count > 0 && !Named(Storeys, Spatial.StoreyOf(m, e, followHost: true))) return false;
@@ -477,6 +482,12 @@ public sealed record ElementFilter(IReadOnlyList<string> Classes, IReadOnlyList<
     {
         var m = q.Model;
         var o = new HashSet<string>(StringComparer.Ordinal);
+        // A group given a class (decision 1203): its members' materials.
+        if (ClassedGroups.Is(m, e))
+        {
+            foreach (var x in Lapin.Platform.Groups.MembersOf(m, e.Id).Select(m.Get).OfType<Entity>()) o.UnionWith(MaterialsOf(q, x));
+            return o;
+        }
         void Take(string? id) { if (id != null && m.Get(id) is { Class: IfcClass.Material }) o.Add(id); }
         void Associated(Entity? r, int depth)
         {

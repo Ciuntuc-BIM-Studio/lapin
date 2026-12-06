@@ -173,6 +173,7 @@ public static class StoreyCopy
                     // Kept in place, it stands over its new storey by what the levels differ: its members' height, found again after an edit.
                     var up = keep == "world" && Groups.MembersOf(m, g).Select(x => Spatial.StoreyOf(m, x)).FirstOrDefault(x => x != null) is { } home ? home.Num("elevation") - target.Num("elevation") : 0;
                     Components.CopiedInstance(ctx, group, twin, Placement2D.Move(new Lapin.Geometry.Vec2(0, 0)), up);
+                    ClassedGroups.Carry(ctx, group, twin.Id);
                 }
         if (!relations)
         {

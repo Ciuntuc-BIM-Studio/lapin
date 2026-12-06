@@ -49,6 +49,10 @@ Revit's detail groups attached to a model group: named sets of 2D drafting that 
 - **Leaving**: a detail no longer in an instance (Remove from group, Ungroup) is plain drafting again, on its storey's floor plan (`Unkeep`); a side detail on the section or elevation it was drawn on, else the first that looks at that side of the instance it left, where that view drew it (`Unside`).
 - Tests: `ComponentDetailTests`.
 
+## A component as one element (decision 1203)
+
+A component may carry an IFC class (`ifcClass`, its predefined type): every instance is then one element of that class in schedules and in IFC, its type the component's name, its members its body (`ClassedGroups`, `docs/groups.md`). Set it on any instance (`group.setClass`) or in Classify and convert; a classed group made a component passes its class on, Make unique keeps it.
+
 ## Commands
 
 `component.make {ids, name?}`, `component.makeUnique {id}`, `component.rename {id, name}`, the query `component.list`. Interface: Modify → Make component (CK), the group's section in Properties (Select instances, Make unique), Manage → Components.
