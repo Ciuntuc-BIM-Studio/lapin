@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Le curseur quand un outil est actif",
+  "The system's crosshair (as before)": "Le réticule du système (comme avant)",
+  "A thin precise cross": "Une croix fine et précise",
+  "The cursor over elements and dimensions": "Le curseur sur les éléments et les cotes",
+  "A pointing hand (as before)": "Une main qui pointe (comme avant)",
+  "The arrow only": "La flèche seulement",
+  "Show temporary dimensions": "Afficher les cotes temporaires",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Désactivé : aucune cote temporaire n'est dessinée sur les vues, donc aucune ne peut être cliquée ni saisie. La commande « Cotes temporaires activées ou désactivées » (palette de commandes) les bascule.",
+  "Temporary dimensions on or off": "Cotes temporaires activées ou désactivées",
+  "Section box: fit to selection": "Boîte de coupe : ajuster à la sélection",
+  "Fit to selection": "Ajuster à la sélection",
+  "The box round the selected elements, with a small margin": "La boîte autour des éléments sélectionnés, avec une petite marge",
+  "Select one or more elements shown in 3D to put the box round them.": "Sélectionnez un ou plusieurs éléments affichés en 3D pour placer la boîte autour d'eux.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Chargement des modules…",
   "Opening your workspace…": "Ouverture de votre espace de travail…",

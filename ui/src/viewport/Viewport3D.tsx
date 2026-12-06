@@ -88,7 +88,7 @@ import { planePoint, refPlanesGroup, refPlanesKey, refPlanesOf } from './refPlan
 import { REBAR_GROUP, useRebar3d } from './rebar3d';
 import { useVoids3d, VOIDS_GROUP } from './voids3d';
 import { boxPlanes, modelBounds, planesKey, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
-import { alignSectionBox, commitBox, cutAtPlan, fitSectionBox, toggleSectionBox } from './sectionBoxTools';
+import { alignSectionBox, commitBox, cutAtPlan, fitSectionBox, fitSectionBoxToSelection, toggleSectionBox } from './sectionBoxTools';
 import { useDrawing, type DrawingDto } from './drawing';
 import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddShapes, onCut, sectionPieces, sectionPlanes, sectionPose, textFont, textQuad, useClip3d, useSection3d, type ClipPlane, type DrawingText, type ViewFrameDto } from './section3d';
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
@@ -1863,7 +1863,7 @@ export function Viewport3D() {
           if (planesOn) {
             const id = hit?.object.userData.refPlane ? nodeOfHit(hit) ?? null : null;
             if (id !== planeHoverRef.current) { planeHoverRef.current = id; setPlaneHover(id); }
-            renderer.domElement.style.cursor = id ? 'pointer' : '';
+            renderer.domElement.style.cursor = id && usePrefs.getState().objectCursor === 'pointer' ? 'pointer' : '';
           }
           if (preOn) setHoverEl(hit && !hit.object.userData.refPlane && !hit.object.userData.openingVoid ? nodeOfHit(hit) ?? null : null);
         });
@@ -3005,6 +3005,7 @@ export function Viewport3D() {
               <span>Section box</span>
               {!boxHidden && <span className="mode-hint">Drag a face's arrow to move it</span>}
               <button type="button" onClick={fitSectionBox} title="The box round the whole model">Fit</button>
+              <button type="button" onClick={fitSectionBoxToSelection} title="The box round the selected elements, with a small margin">Fit to selection</button>
               <button type="button" onClick={() => void cutAtPlan()} title="The box's top at the active storey's plan cut">Cut at plan</button>
               <button type="button" onClick={alignSectionBox} title="Turn the box the way the selected element runs (a wall's axis)">Align</button>
               <button type="button" className="mode-toggle" aria-pressed={capStyle === 'drawing'} title="Draw the box's cuts as a sheet does (each material's cut fill and hatch) instead of the materials"

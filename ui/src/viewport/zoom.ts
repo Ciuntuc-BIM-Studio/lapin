@@ -20,6 +20,13 @@ export const PX_PER_MM = 96 / 25.4;
 /** Pixels per metre at which a drawing at 1:scale shows paper-sized. */
 export const actualScale = (scale: number) => (PX_PER_MM * 1000) / scale;
 
+/** How far a plan zooms in, as the scale chip reads it (forum chat, 06.12.2026: it stopped near 5000 % at 1:100). */
+export const PLAN_MAX_PERCENT = 7000;
+/** The plan's own limit in pixels per metre: at least the old 2000, at least PLAN_MAX_PERCENT of paper size at the view's scale, never more than the drawing views take (40000). */
+export const planMaxScale = (viewScale: number) => Math.min(40000, Math.max(2000, (PLAN_MAX_PERCENT / 100) * actualScale(Number.isFinite(viewScale) && viewScale > 0 ? viewScale : 100)));
+/** A plan's zoom (px per metre) kept between 0.02 and the limit. */
+export const clampPlanScale = (s: number, viewScale: number) => Math.max(0.02, Math.min(s, planMaxScale(viewScale)));
+
 export interface ZoomHost {
   /** Everything the view draws (ZE). */
   fitAll(): void;

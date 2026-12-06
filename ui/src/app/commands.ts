@@ -11,6 +11,7 @@ import { cycleTab, select, useUi } from './store';
 import { toggleBothPanels, togglePanel, showOverlay, showPropsTab, usePanels, applyPanelsPart } from './panels';
 import { assistantAvailable } from '../assistant/available';
 import { toggleGrid, toggleThinLines } from './display';
+import { setPrefs, usePrefs } from './prefs';
 import { toggleDynamicInput } from '../viewport/liveInput';
 import { chooseWorkspace, onInterfaceChange, useInterface, WORKSPACE_IDS, WORKSPACE_LABELS } from './interface';
 import { effectiveBindings, formatBinding, resolveAlias, resolveKeymap, useKeymap, type Binding, type CommandDef, type Keymap } from './shortcuts';
@@ -144,6 +145,7 @@ function appCommands(): CommandDef[] {
     { id: 'app.refParallel', label: 'Parallel to an edge (the next segment)', category: draw, defaults: ['Alt+P'], run: () => armRefDirection('parallel') },
     { id: 'app.refPerpendicular', label: 'Perpendicular to an edge (the next segment)', category: draw, defaults: ['Alt+Shift+P'], run: () => armRefDirection('perpendicular') },
     { id: 'app.polar', label: 'Polar tracking', category: draw, defaults: ['F10'], run: () => useCad.setState((s) => ({ polar: !s.polar })) },
+    { id: 'app.tempDimensions', label: 'Temporary dimensions on or off', category: draw, run: () => setPrefs({ tempDimsOn: !usePrefs.getState().tempDimsOn }) },
     { id: 'app.dynamicInput', label: 'Dynamic input', category: draw, defaults: ['F12'], run: toggleDynamicInput },
     { id: 'app.zoomIn', label: 'Zoom in', category: views, defaults: ['Plus', '='], same: 'ZI', run: zoom((h) => h.zoomBy(1.25)) },
     { id: 'app.zoomOut', label: 'Zoom out', category: views, defaults: ['-'], same: 'ZO', run: zoom((h) => h.zoomBy(0.8)) },

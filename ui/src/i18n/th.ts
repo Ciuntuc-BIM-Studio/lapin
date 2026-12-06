@@ -1,6 +1,20 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "เคอร์เซอร์เมื่อเครื่องมือทำงานอยู่",
+  "The system's crosshair (as before)": "กากบาทของระบบ (เหมือนเดิม)",
+  "A thin precise cross": "กากบาทบางและแม่นยำ",
+  "The cursor over elements and dimensions": "เคอร์เซอร์เหนือองค์ประกอบและมิติ",
+  "A pointing hand (as before)": "มือชี้ (เหมือนเดิม)",
+  "The arrow only": "ลูกศรเท่านั้น",
+  "Show temporary dimensions": "แสดงมิติชั่วคราว",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "ปิด: ไม่วาดมิติชั่วคราวเหนือมุมมอง จึงคลิกหรือพิมพ์ใส่ไม่ได้ คำสั่ง “เปิดหรือปิดมิติชั่วคราว” (จานคำสั่ง) ใช้สลับ.",
+  "Temporary dimensions on or off": "เปิดหรือปิดมิติชั่วคราว",
+  "Section box: fit to selection": "กล่องตัด: พอดีกับที่เลือก",
+  "Fit to selection": "พอดีกับที่เลือก",
+  "The box round the selected elements, with a small margin": "กล่องรอบองค์ประกอบที่เลือก เว้นขอบเล็กน้อย",
+  "Select one or more elements shown in 3D to put the box round them.": "เลือกองค์ประกอบหนึ่งรายการขึ้นไปที่แสดงใน 3D เพื่อวางกล่องรอบองค์ประกอบเหล่านั้น.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "กำลังโหลดโมดูล…",
   "Opening your workspace…": "กำลังเปิดพื้นที่ทำงานของคุณ…",

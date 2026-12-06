@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, clampWheel, wheelGesture, wheelPixels, wheelZoom, WHEEL_STEP } from './zoom';
+import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, clampWheel, wheelGesture, wheelPixels, wheelZoom, WHEEL_STEP, planMaxScale, clampPlanScale } from './zoom';
+
+describe('the plan\'s zoom limit', () => {
+  const pct = (px: number, scale: number) => (px / actualScale(scale)) * 100;
+  it('reaches at least 7000 % of paper size at any scale, as the chip reads it', () => {
+    for (const scale of [10, 20, 50, 100, 200, 500, 1000]) expect(pct(planMaxScale(scale), scale)).toBeGreaterThanOrEqual(7000 - 1e-6);
+  });
+  it('keeps the old limit as a floor and a cap against runaway coordinates', () => {
+    expect(planMaxScale(5000)).toBe(2000);
+    expect(planMaxScale(1)).toBe(40000);
+    expect(planMaxScale(NaN)).toBeCloseTo(70 * actualScale(100));
+  });
+  it('clamps both ways', () => {
+    expect(clampPlanScale(1e9, 100)).toBeCloseTo(planMaxScale(100));
+    expect(clampPlanScale(2500, 100)).toBe(2500);
+    expect(clampPlanScale(0, 100)).toBe(0.02);
+  });
+});
 
 describe('zoom', () => {
   it('frames bounds in a box, padded and clamped', () => {

@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "工具启用时的光标",
+  "The system's crosshair (as before)": "系统十字光标(同以前)",
+  "A thin precise cross": "细而精确的十字",
+  "The cursor over elements and dimensions": "元素和尺寸上方的光标",
+  "A pointing hand (as before)": "指向的手形(同以前)",
+  "The arrow only": "仅箭头",
+  "Show temporary dimensions": "显示临时尺寸",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "关闭:视图上不绘制任何临时尺寸,因此无法点击或输入。命令“临时尺寸开或关”(命令面板)可切换它们。",
+  "Temporary dimensions on or off": "临时尺寸开或关",
+  "Section box: fit to selection": "剖面框:适合选择",
+  "Fit to selection": "适合选择",
+  "The box round the selected elements, with a small margin": "围绕所选元素的框,留有小边距",
+  "Select one or more elements shown in 3D to put the box round them.": "选择一个或多个在 3D 中显示的元素,把框放在它们周围。",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "正在加载模块…",
   "Opening your workspace…": "正在打开您的工作区…",

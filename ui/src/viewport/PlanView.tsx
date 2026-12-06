@@ -84,7 +84,7 @@ import { overridePress, spendOverride } from './cad/snapOverride';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
-import { actualScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
@@ -106,7 +106,6 @@ import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, use
 
 type View = View2; // scale = px per metre
 /** Pixels per metre: from a site of kilometres (a railway, a road) to a detail. */
-const clampScale = (s: number) => Math.max(0.02, Math.min(s, 2000));
 /** The grid's step for a zoom: the first of 1, 5, 25, 100, 500… m that stays 12 px apart or more on screen. */
 
 const KIND_ORDER: Record<string, number> = { grid: 0, overhead: 1, ridge: 2, hip: 2, valley: 2, break: 2, outline: 3, cut: 4, symbol: 5, heavy: 5, label: 6 };
@@ -368,12 +367,14 @@ export function PlanView() {
   }, [drawing, key, measured, view]);
 
   // The zoom commands and keys, while this pane is in front.
+  /** Zoom kept within the plan's limit, which follows its scale (7000 % of paper size at least). */
+  function clampScale(s: number) { return clampPlanScale(s, shownScale); }
   const host: ZoomHost = {
     fitAll: fit,
     fitModel,
-    fitSelection: () => { const b = extent(new Set(selected)); if (!b) return false; go(frameOn(corners(b), 0.6, 0.02, 1000)); return true; },
+    fitSelection: () => { const b = extent(new Set(selected)); if (!b) return false; go(frameOn(corners(b), 0.6, 0.02, Math.max(1000, planMaxScale(shownScale) / 2))); return true; },
     // The window's two corners as dragged on screen: on a turned plan its box is the screen's, not the plan's.
-    zoomWindow: (a, b) => go(frameOn([a, b], 0.95, 0.02, 2000)),
+    zoomWindow: (a, b) => go(frameOn([a, b], 0.95, 0.02, planMaxScale(shownScale))),
     actual: () => go({ ...view, scale: clampScale(actualScale(drawing?.scale ?? 100)) }),
     zoomBy: (f) => go({ ...view, scale: clampScale(view.scale * f) }),
     previous: () => { const p = popHistory<View>(key); if (!p) return false; setView(p); return true; },
@@ -1656,7 +1657,8 @@ export function PlanView() {
         <Crosshair at={marker ?? (hover ? toScreen(hover.point) : null)} width={size.w} height={size.h} />
         {marker && hover && !hover.mode && (hover.kind === 'point' && !hover.guides.length
           ? <rect x={marker.x - 5} y={marker.y - 5} width={10} height={10} className="plan-snap point" />
-          : <path d={`M${marker.x - 6},${marker.y}H${marker.x + 6}M${marker.x},${marker.y - 6}V${marker.y + 6}`} className="plan-snap" />)}
+          // The plus is where the pointer is not (a grid step, a guide): on it, it only doubled the cursor's own cross (Move, Copy).
+          : (rawHover.current && Math.hypot(toScreen(rawHover.current).x - marker.x, toScreen(rawHover.current).y - marker.y) < 2) ? null : <path d={`M${marker.x - 6},${marker.y}H${marker.x + 6}M${marker.x},${marker.y - 6}V${marker.y + 6}`} className="plan-snap" />)}
         {marker && <CadOverlay aimed={hover} toScreen={toScreen} closeAt={closesAt} />}
         {box && <SelectRegion d={box} />}
       </svg>

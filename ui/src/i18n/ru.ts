@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Курсор при активном инструменте",
+  "The system's crosshair (as before)": "Системное перекрестие (как раньше)",
+  "A thin precise cross": "Тонкий точный крест",
+  "The cursor over elements and dimensions": "Курсор над элементами и размерами",
+  "A pointing hand (as before)": "Указывающая рука (как раньше)",
+  "The arrow only": "Только стрелка",
+  "Show temporary dimensions": "Показывать временные размеры",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Выкл.: временные размеры не рисуются поверх видов, поэтому их нельзя ни щёлкнуть, ни ввести. Команда «Временные размеры вкл. или выкл.» (палитра команд) переключает их.",
+  "Temporary dimensions on or off": "Временные размеры вкл. или выкл.",
+  "Section box: fit to selection": "Секущий куб: по выделению",
+  "Fit to selection": "По выделению",
+  "The box round the selected elements, with a small margin": "Куб вокруг выбранных элементов с небольшим запасом",
+  "Select one or more elements shown in 3D to put the box round them.": "Выберите один или несколько элементов, показанных в 3D, чтобы поместить куб вокруг них.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Загрузка модулей…",
   "Opening your workspace…": "Открытие рабочей области…",

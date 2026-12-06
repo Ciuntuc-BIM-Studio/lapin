@@ -326,6 +326,14 @@ export function PreferencesDialog() {
               <p className="muted small">F3 turns snapping on and off; a right click on SNAP under the view opens this list. Divisions and Distance from an end are off until you tick them: they add points along every edge.</p>
               <h4>Cursor</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
+              <label className="row small">The cursor while a tool is on <select value={p.toolCursor} data-field="prefs-tool-cursor" onChange={(e) => setPrefs({ toolCursor: e.target.value === 'thin' ? 'thin' : 'crosshair' })}>
+                <option value="crosshair">The system's crosshair (as before)</option>
+                <option value="thin">A thin precise cross</option>
+              </select></label>
+              <label className="row small">The cursor over elements and dimensions <select value={p.objectCursor} data-field="prefs-object-cursor" onChange={(e) => setPrefs({ objectCursor: e.target.value === 'arrow' ? 'arrow' : 'pointer' })}>
+                <option value="pointer">A pointing hand (as before)</option>
+                <option value="arrow">The arrow only</option>
+              </select></label>
               <h4>Drawing methods palette</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-method-palette" checked={p.methodPalette} onChange={(e) => setPrefs({ methodPalette: e.target.checked })} /> Show a drawing tool's methods (line, arcs, rectangle…) as icons over the view</label>
               <label className="row small">Position <select value={p.methodPaletteFollow ? 'follow' : 'fixed'} data-field="prefs-method-palette-follow" onChange={(e) => setPrefs({ methodPaletteFollow: e.target.value === 'follow' })}>
@@ -337,6 +345,8 @@ export function PreferencesDialog() {
                 {POLAR_STEPS.map((a) => <option key={a} value={a} data-no-i18n>{a}°</option>)}
               </select></label>
               <h4>Temporary dimensions</h4>
+              <label className="row small"><input type="checkbox" data-field="prefs-temp-dims-on" checked={p.tempDimsOn} onChange={(e) => setPrefs({ tempDimsOn: e.target.checked })} /> Show temporary dimensions</label>
+              <p className="muted small">Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command "Temporary dimensions on or off" (the command palette) switches them.</p>
               <div data-testid="prefs-temp-dim-ref">
                 <TempDimSettings value={{ walls: p.tempDimRef, openings: p.tempDimOpeningRef }} name="prefs-temp-dims"
                   onChange={(v) => setPrefs({ tempDimRef: v.walls, tempDimOpeningRef: v.openings })} />

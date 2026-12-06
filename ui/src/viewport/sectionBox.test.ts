@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RenderItem } from '../engine/protocol';
-import { alongAxis, boxCentre, boxEdges, boxPlanes, faceHandle, faceViews, modelBounds, moveFace, MIN_SIZE, rotateBox, runOf, toBox, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
+import { alongAxis, boxCentre, boxEdges, boxPlanes, faceHandle, faceViews, modelBounds, selectionBounds, SELECTION_PAD, moveFace, MIN_SIZE, rotateBox, runOf, toBox, toggleSectionBoxHidden, useSectionBox, type SectionBox } from './sectionBox';
 
 const box: SectionBox = { min: [0, 0, 0], max: [10, 6, 3] };
 const keeps = (b: SectionBox, p: number[]) => boxPlanes(b).every((pl) => pl.normal[0] * p[0] + pl.normal[1] * p[1] + pl.normal[2] * p[2] + pl.constant >= -1e-9);
@@ -94,5 +94,21 @@ describe('the model\'s bounds with instances (docs/plan-instancing.md)', () => {
     expect(faceViews(turned, 'y1').map((v) => [v.kind, v.enabled])).toEqual([['section', true], ['elevation', false]]);
     // A quarter turn is square to the compass again.
     expect(faceViews(rotateBox(box, Math.PI / 2), 'y1')[1].enabled).toBe(true);
+  });
+});
+
+describe('the box round a selection', () => {
+  const item = (id: string, x: number): RenderItem => ({ nodeId: id, positions: new Float32Array([x, 0, 0, x + 2, 1, 3]), parts: [] } as unknown as RenderItem);
+  const render = new Map([['a', item('a', 0)], ['b', item('b', 10)]]);
+  it('is the picked elements\' bounds with a small margin, the others left out', () => {
+    const b = selectionBounds(['b'], render)!;
+    expect(b.min).toEqual([10 - SELECTION_PAD, -SELECTION_PAD, -SELECTION_PAD]);
+    expect(b.max).toEqual([12 + SELECTION_PAD, 1 + SELECTION_PAD, 3 + SELECTION_PAD]);
+    expect(selectionBounds(['a', 'b'], render)!.max[0]).toBeCloseTo(12.1);
+  });
+  it('is none when nothing picked is drawn, and keeps the box\'s turn', () => {
+    expect(selectionBounds([], render)).toBeNull();
+    expect(selectionBounds(['zzz'], render)).toBeNull();
+    expect(selectionBounds(['a'], render, Math.PI / 2)!.rot).toBeCloseTo(Math.PI / 2);
   });
 });

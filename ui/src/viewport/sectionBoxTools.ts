@@ -3,7 +3,7 @@
 import { notify, useUi } from '../app/store';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { num } from '../engine/model';
-import { modelBounds, rotateBox, runOf, useSectionBox, type FaceKey, type FaceViewKind, type SectionBox } from './sectionBox';
+import { modelBounds, rotateBox, runOf, selectionBounds, useSectionBox, type FaceKey, type FaceViewKind, type SectionBox } from './sectionBox';
 
 /** The saved 3D view in front, if one is (not {3D}, which keeps no box). */
 const savedView = (): string | null => {
@@ -28,6 +28,16 @@ const set = (box: SectionBox | null) => { useSectionBox.setState(box ? { box } :
 export function fitSectionBox(): void {
   const box = modelBounds(useSession.getState().render.values(), 0.5, useSectionBox.getState().box?.rot ?? 0, useSession.getState().meshes);
   if (box) set(box);
+}
+
+/** The box round the selected elements (as it is turned), with a small margin; the box turned on when it was off. Nothing selected or drawn: a note, the box as it was. */
+export function fitSectionBoxToSelection(): void {
+  const { selected } = useUi.getState();
+  const { render, meshes } = useSession.getState();
+  const box = selectionBounds(selected, render, useSectionBox.getState().box?.rot ?? 0, meshes);
+  if (!box) { notify('Select one or more elements shown in 3D to put the box round them.'); return; }
+  if (!useSectionBox.getState().box) useUi.setState({ view: '3d' });
+  set(box);
 }
 
 /** The section box on (round the model, in the 3D view), or off. */

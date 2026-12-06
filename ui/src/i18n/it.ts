@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Il cursore con uno strumento attivo",
+  "The system's crosshair (as before)": "Il mirino del sistema (come prima)",
+  "A thin precise cross": "Una croce sottile e precisa",
+  "The cursor over elements and dimensions": "Il cursore sugli elementi e sulle quote",
+  "A pointing hand (as before)": "Una mano che indica (come prima)",
+  "The arrow only": "Solo la freccia",
+  "Show temporary dimensions": "Mostra le quote temporanee",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Disattivato: nessuna quota temporanea è disegnata sulle viste, quindi nessuna può essere cliccata o digitata. Il comando «Quote temporanee attive o non attive» (tavolozza dei comandi) le alterna.",
+  "Temporary dimensions on or off": "Quote temporanee attive o non attive",
+  "Section box: fit to selection": "Box di sezione: adatta alla selezione",
+  "Fit to selection": "Adatta alla selezione",
+  "The box round the selected elements, with a small margin": "Il box attorno agli elementi selezionati, con un piccolo margine",
+  "Select one or more elements shown in 3D to put the box round them.": "Seleziona uno o più elementi mostrati in 3D per mettere il box attorno a loro.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Caricamento dei moduli…",
   "Opening your workspace…": "Apertura dell'area di lavoro…",

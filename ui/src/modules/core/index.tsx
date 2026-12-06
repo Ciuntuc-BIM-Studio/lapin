@@ -69,7 +69,7 @@ import { CalloutSection, calloutCircleTool, calloutGrips, calloutPolygonTool, ca
 import { Storeys3DLooks } from './Storeys3D';
 import { setStoreys3d, showAllStoreys3d } from '../../viewport/storeys3dActions';
 import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './ViewSettings';
-import { cutAtPlan, toggleSectionBox } from '../../viewport/sectionBoxTools';
+import { cutAtPlan, fitSectionBoxToSelection, toggleSectionBox } from '../../viewport/sectionBoxTools';
 import { frontDiscipline } from './disciplines';
 import { sectionByThreeClicks, sectionGrips, sectionPreview, sectionRefs, sectionTools } from './sections';
 import { elevationFarGrips, sectionFarGrips, sectionFarLine } from './ViewDepth';
@@ -391,6 +391,7 @@ const core: LapinModule = {
       ], small: [calloutCircleTool, calloutPolygonTool] },
       { label: 'Cut', tools: [
         { id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },
+        { id: 'view.sectionBoxFitSelection', label: 'Section box: fit to selection', icon: BoxSelect, run: fitSectionBoxToSelection },
         { id: 'view.cutAtPlan', label: 'Cut at plan', icon: Scissors, run: () => void cutAtPlan() },
       ] },
       // Display quality, rendering and the sun stand before Graphics, whose many tools run past the window's edge (window of 1536 px: the render tools were out of reach).

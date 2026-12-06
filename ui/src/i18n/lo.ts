@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "ເຄີເຊີເມື່ອເຄື່ອງມືເປີດຢູ່",
+  "The system's crosshair (as before)": "ກາກະບາດຂອງລະບົບ (ຄືເດີມ)",
+  "A thin precise cross": "ກາກະບາດບາງແລະແມ່ນຍຳ",
+  "The cursor over elements and dimensions": "ເຄີເຊີເໜືອອົງປະກອບແລະຂະໜາດ",
+  "A pointing hand (as before)": "ມືຊີ້ (ຄືເດີມ)",
+  "The arrow only": "ລູກສອນເທົ່ານັ້ນ",
+  "Show temporary dimensions": "ສະແດງຂະໜາດຊົ່ວຄາວ",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "ປິດ: ບໍ່ແຕ້ມຂະໜາດຊົ່ວຄາວເທິງມຸມມອງ ຈຶ່ງຄລິກຫຼືພິມໃສ່ບໍ່ໄດ້. ຄຳສັ່ງ “ເປີດຫຼືປິດຂະໜາດຊົ່ວຄາວ” (ແຜ່ນຄຳສັ່ງ) ສະຫຼັບໄດ້.",
+  "Temporary dimensions on or off": "ເປີດຫຼືປິດຂະໜາດຊົ່ວຄາວ",
+  "Section box: fit to selection": "ກ່ອງຕັດ: ພໍດີກັບທີ່ເລືອກ",
+  "Fit to selection": "ພໍດີກັບທີ່ເລືອກ",
+  "The box round the selected elements, with a small margin": "ກ່ອງອ້ອມອົງປະກອບທີ່ເລືອກ ເຫຼືອຂອບນ້ອຍໆ",
+  "Select one or more elements shown in 3D to put the box round them.": "ເລືອກອົງປະກອບໜຶ່ງຫຼືຫຼາຍກວ່ານັ້ນທີ່ສະແດງໃນ 3D ເພື່ອວາງກ່ອງອ້ອມພວກມັນ.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "ກຳລັງໂຫຼດໂມດູນ…",
   "Opening your workspace…": "ກຳລັງເປີດພື້ນທີ່ເຮັດວຽກຂອງທ່ານ…",

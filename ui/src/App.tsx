@@ -598,6 +598,10 @@ export function App() {
   useDialogLayer();
   useEffect(() => { watchLocation(); installTruncationTitles(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  // The cursor styles (File → Preferences → Grid and snaps → Cursor): theme.css reads them off the page's root.
+  const objectCursor = usePrefs((p) => p.objectCursor);
+  const toolCursor = usePrefs((p) => p.toolCursor);
+  useEffect(() => { document.documentElement.dataset.objectCursor = objectCursor; document.documentElement.dataset.toolCursor = toolCursor; }, [objectCursor, toolCursor]);
   // The theme chosen is kept for the next start (a tester's report: dark came back light every time); a system choice follows the system.
   useEffect(() => { const p = usePrefs.getState(); if (p.theme !== 'system' && p.theme !== theme) setPrefs({ theme }); }, [theme]);
   const themeChoice = usePrefs((s) => s.theme);

@@ -1,6 +1,20 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Ο δρομέας όταν είναι ενεργό ένα εργαλείο",
+  "The system's crosshair (as before)": "Το σταυρονήμα του συστήματος (όπως πριν)",
+  "A thin precise cross": "Ένας λεπτός, ακριβής σταυρός",
+  "The cursor over elements and dimensions": "Ο δρομέας πάνω από στοιχεία και διαστάσεις",
+  "A pointing hand (as before)": "Ένα χέρι που δείχνει (όπως πριν)",
+  "The arrow only": "Μόνο το βέλος",
+  "Show temporary dimensions": "Εμφάνιση προσωρινών διαστάσεων",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Ανενεργό: καμία προσωρινή διάσταση δεν σχεδιάζεται πάνω στις όψεις, άρα καμία δεν μπορεί να πατηθεί ή να πληκτρολογηθεί. Η εντολή «Προσωρινές διαστάσεις ενεργές ή ανενεργές» (παλέτα εντολών) τις εναλλάσσει.",
+  "Temporary dimensions on or off": "Προσωρινές διαστάσεις ενεργές ή ανενεργές",
+  "Section box: fit to selection": "Κουτί τομής: προσαρμογή στην επιλογή",
+  "Fit to selection": "Προσαρμογή στην επιλογή",
+  "The box round the selected elements, with a small margin": "Το κουτί γύρω από τα επιλεγμένα στοιχεία, με μικρό περιθώριο",
+  "Select one or more elements shown in 3D to put the box round them.": "Επιλέξτε ένα ή περισσότερα στοιχεία που εμφανίζονται σε 3D για να τοποθετηθεί το κουτί γύρω τους.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Φόρτωση μονάδων…",
   "Opening your workspace…": "Άνοιγμα του χώρου εργασίας σας…",

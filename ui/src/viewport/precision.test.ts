@@ -31,6 +31,18 @@ describe('the new preferences', () => {
   });
 });
 
+describe('the cursor and temporary dimension preferences', () => {
+  it('keep today\'s behaviour by default and read safely', () => {
+    expect(DEFAULT_PREFS.tempDimsOn).toBe(true);
+    expect(DEFAULT_PREFS.objectCursor).toBe('pointer');
+    expect(DEFAULT_PREFS.toolCursor).toBe('crosshair');
+    const p = readPrefs({ tempDimsOn: false, objectCursor: 'arrow', toolCursor: 'thin' });
+    expect([p.tempDimsOn, p.objectCursor, p.toolCursor]).toEqual([false, 'arrow', 'thin']);
+    const q = readPrefs({ tempDimsOn: 'no', objectCursor: 'hand', toolCursor: 3 });
+    expect([q.tempDimsOn, q.objectCursor, q.toolCursor]).toEqual([true, 'pointer', 'crosshair']);
+  });
+});
+
 const line: Shape = { type: 'line', a: { x: 0, y: 0 }, b: { x: 6, y: 0 } };
 
 describe('the edge points', () => {

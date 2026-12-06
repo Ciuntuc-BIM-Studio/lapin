@@ -457,6 +457,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 /* Not .tool and .pick: those are the ribbon's buttons' (padding and a border that moved what the plan draws off the pointer). */
 .plan-svg.plan-tool { cursor: crosshair; }
 .plan-svg.plan-pick { cursor: pointer; }
+/* File → Preferences → Grid and snaps → Cursor: the arrow over objects, a thin precise cross for tools (one mark at the pointer, 1 px lines with a light halo). */
+:root[data-object-cursor="arrow"] .plan-svg.plan-pick { cursor: default; }
+:root[data-tool-cursor="thin"] .plan-svg.plan-tool { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25'%3E%3Cpath d='M12.5 1V24M1 12.5H24' stroke='%23fff' stroke-opacity='.75' stroke-width='3' fill='none'/%3E%3Cpath d='M12.5 1V24M1 12.5H24' stroke='%23000' stroke-width='1' fill='none'/%3E%3C/svg%3E") 12 12, crosshair; }
 .plan-hover path { fill: none; stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; pointer-events: none; }
 .plan-mark.plan-hover-mark { stroke: var(--hl-pre, var(--accent)); stroke-width: 2; stroke-opacity: 0.55; fill: none; pointer-events: none; }
 .plan-grid path { stroke: var(--rule); stroke-width: 0.5; }

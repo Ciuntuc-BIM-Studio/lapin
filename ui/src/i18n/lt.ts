@@ -11,6 +11,20 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Žymeklis, kai įrankis aktyvus",
+  "The system's crosshair (as before)": "Sistemos kryželis (kaip anksčiau)",
+  "A thin precise cross": "Plonas tikslus kryželis",
+  "The cursor over elements and dimensions": "Žymeklis virš elementų ir matmenų",
+  "A pointing hand (as before)": "Rodanti ranka (kaip anksčiau)",
+  "The arrow only": "Tik rodyklė",
+  "Show temporary dimensions": "Rodyti laikinus matmenis",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Išjungta: laikini matmenys nebrėžiami virš vaizdų, todėl jų negalima spustelėti ar įvesti. Komanda „Laikini matmenys įjungti arba išjungti“ (komandų paletė) juos perjungia.",
+  "Temporary dimensions on or off": "Laikini matmenys įjungti arba išjungti",
+  "Section box: fit to selection": "Pjūvio dėžė: pritaikyti pažymėtam",
+  "Fit to selection": "Pritaikyti pažymėtam",
+  "The box round the selected elements, with a small margin": "Dėžė aplink pažymėtus elementus su nedidele atsarga",
+  "Select one or more elements shown in 3D to put the box round them.": "Pažymėkite vieną ar kelis 3D rodomus elementus, kad dėžė juos apimtų.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Įkeliami moduliai…",
   "Opening your workspace…": "Atidaroma darbo erdvė…",

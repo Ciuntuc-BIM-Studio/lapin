@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Markøren, mens et værktøj er aktivt",
+  "The system's crosshair (as before)": "Systemets trådkors (som før)",
+  "A thin precise cross": "Et tyndt, præcist kryds",
+  "The cursor over elements and dimensions": "Markøren over elementer og mål",
+  "A pointing hand (as before)": "En pegende hånd (som før)",
+  "The arrow only": "Kun pilen",
+  "Show temporary dimensions": "Vis midlertidige mål",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Fra: ingen midlertidige mål tegnes over visningerne, så ingen kan klikkes eller skrives i. Kommandoen \"Midlertidige mål til eller fra\" (kommandopaletten) skifter dem.",
+  "Temporary dimensions on or off": "Midlertidige mål til eller fra",
+  "Section box: fit to selection": "Snitboks: tilpas til markeringen",
+  "Fit to selection": "Tilpas til markeringen",
+  "The box round the selected elements, with a small margin": "Boksen omkring de markerede elementer, med en lille margin",
+  "Select one or more elements shown in 3D to put the box round them.": "Vælg et eller flere elementer vist i 3D for at lægge boksen omkring dem.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Indlæser moduler…",
   "Opening your workspace…": "Åbner dit arbejdsområde…",

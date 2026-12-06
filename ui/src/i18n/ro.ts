@@ -1,6 +1,20 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Cursorul cât timp o unealtă e activă",
+  "The system's crosshair (as before)": "Reticulul sistemului (ca înainte)",
+  "A thin precise cross": "O cruce subțire, precisă",
+  "The cursor over elements and dimensions": "Cursorul peste elemente și cote",
+  "A pointing hand (as before)": "O mână care arată (ca înainte)",
+  "The arrow only": "Doar săgeata",
+  "Show temporary dimensions": "Arată cotele temporare",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Oprit: nicio cotă temporară nu se desenează peste vederi, deci niciuna nu poate fi apăsată sau completată. Comanda „Cote temporare pornite sau oprite” (paleta de comenzi) le comută.",
+  "Temporary dimensions on or off": "Cote temporare pornite sau oprite",
+  "Section box: fit to selection": "Cutie de secțiune: încadrează pe selecție",
+  "Fit to selection": "Încadrează pe selecție",
+  "The box round the selected elements, with a small margin": "Cutia în jurul elementelor selectate, cu o mică marjă",
+  "Select one or more elements shown in 3D to put the box round them.": "Selectează unul sau mai multe elemente afișate în 3D ca să pui cutia în jurul lor.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Se încarcă modulele…",
   "Opening your workspace…": "Se deschide spațiul de lucru…",

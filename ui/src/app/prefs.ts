@@ -90,6 +90,12 @@ export interface Prefs {
   snapDistance: number;
   /** A crosshair across the whole drawing area, as AutoCAD's cursor (forum topic 226); off by default. */
   crosshair: boolean;
+  /** Temporary dimensions (walls, columns, beams, doors, windows, grid axes, angles) shown over the views and typed into; on by default (forum chat Akani, 06.12.2026). */
+  tempDimsOn: boolean;
+  /** The cursor over an element in 3D and over a temporary dimension: the pointing hand (as before) or the arrow only. */
+  objectCursor: 'pointer' | 'arrow';
+  /** The cursor while a tool is on in a plan: the system crosshair (as before) or a thin precise cross. */
+  toolCursor: 'crosshair' | 'thin';
   /** Dynamic input box at the cursor while drawing or moving (forum topic 295, F12); off sends typing to the command line. */
   dynamicInput: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
@@ -158,6 +164,9 @@ export const DEFAULT_PREFS: Prefs = {
   snapDivisions: [3, 4],
   snapDistance: 0.5,
   crosshair: false,
+  tempDimsOn: true,
+  objectCursor: 'pointer',
+  toolCursor: 'crosshair',
   dynamicInput: true,
   showArcCenters: false,
   methodPalette: true,
@@ -218,6 +227,9 @@ export function readPrefs(stored: unknown): Prefs {
     snapDivisions: divisionsOf(o.snapDivisions) ?? d.snapDivisions,
     snapDistance: typeof o.snapDistance === 'number' && Number.isFinite(o.snapDistance) && o.snapDistance > 0 ? Math.min(1000, o.snapDistance) : d.snapDistance,
     crosshair: o.crosshair === true,
+    tempDimsOn: o.tempDimsOn !== false,
+    objectCursor: pick(o.objectCursor, ['pointer', 'arrow'] as const, d.objectCursor),
+    toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     showArcCenters: o.showArcCenters === true,
     methodPalette: o.methodPalette !== false,

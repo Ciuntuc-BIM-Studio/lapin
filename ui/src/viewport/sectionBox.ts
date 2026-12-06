@@ -85,6 +85,15 @@ export function modelBounds(items: Iterable<RenderItem>, pad = 0.5, rot = 0, mes
   return box;
 }
 
+/** Margin round a selection (m): less than the model's, so the box hugs what was picked. */
+export const SELECTION_PAD = 0.1;
+/** The box round the elements picked (null: none of them is drawn), a little larger than they are, turned by `rot`. */
+export function selectionBounds(ids: readonly string[], render: ReadonlyMap<string, RenderItem>, rot = 0, meshes?: ReadonlyMap<string, SharedMesh>, pad = SELECTION_PAD): SectionBox | null {
+  const items: RenderItem[] = [];
+  for (const id of ids) { const r = render.get(id); if (r) items.push(r); }
+  return modelBounds(items, pad, rot, meshes);
+}
+
 export type FaceKey = 'x0' | 'x1' | 'y0' | 'y1' | 'z0' | 'z1';
 export const FACES: FaceKey[] = ['x0', 'x1', 'y0', 'y1', 'z0', 'z1'];
 

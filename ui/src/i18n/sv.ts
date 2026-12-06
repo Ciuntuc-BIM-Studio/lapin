@@ -1,6 +1,20 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Cursor styles, temporary dimensions on or off, the section box fitted to a selection (forum chat, 06.12.2026).
+  "The cursor while a tool is on": "Markören medan ett verktyg är aktivt",
+  "The system's crosshair (as before)": "Systemets hårkors (som förut)",
+  "A thin precise cross": "Ett tunt, exakt kors",
+  "The cursor over elements and dimensions": "Markören över element och mått",
+  "A pointing hand (as before)": "En pekande hand (som förut)",
+  "The arrow only": "Bara pilen",
+  "Show temporary dimensions": "Visa tillfälliga mått",
+  "Off: no temporary dimension is drawn over the views, so none can be clicked or typed into. The command \"Temporary dimensions on or off\" (the command palette) switches them.": "Av: inga tillfälliga mått ritas över vyerna, så inga kan klickas eller skrivas i. Kommandot ”Tillfälliga mått på eller av” (kommandopaletten) växlar dem.",
+  "Temporary dimensions on or off": "Tillfälliga mått på eller av",
+  "Section box: fit to selection": "Snittbox: anpassa till markeringen",
+  "Fit to selection": "Anpassa till markeringen",
+  "The box round the selected elements, with a small margin": "Boxen runt de markerade elementen, med en liten marginal",
+  "Select one or more elements shown in 3D to put the box round them.": "Markera ett eller flera element som visas i 3D för att lägga boxen runt dem.",
   // The startup splash (in-app report #239, decision 1214).
   "Loading modules…": "Läser in moduler…",
   "Opening your workspace…": "Öppnar din arbetsyta…",

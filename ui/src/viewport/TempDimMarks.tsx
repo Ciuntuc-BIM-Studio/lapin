@@ -10,6 +10,7 @@ import type { Vec2 } from '../platform/module';
 import { useSession } from '../engine/session';
 import { formatLength, parseLength } from '../engine/unitsStore';
 import { t } from '../i18n';
+import { usePrefs } from '../app/prefs';
 
 /** How far out from the wall's face (or the opening's head or side) the dimension lines run, px: the nearest wall's first, a neighbouring opening's further out. */
 export const ROW_PX = [22, 42];
@@ -43,13 +44,17 @@ export interface Shown {
 /** The dimensions, their ends and values, an input for the one being typed. */
 export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
   const [editing, setEditing] = useState<{ key: string; text: string } | null>(null);
-  const hit = live ? { 'data-overlay-hit': true, style: { pointerEvents: 'all' as const, cursor: 'pointer' } } : {};
+  const shown = usePrefs((p) => p.tempDimsOn);
+  const arrow = usePrefs((p) => p.objectCursor) === 'arrow';
+  const hit = live ? { 'data-overlay-hit': true, style: { pointerEvents: 'all' as const, cursor: arrow ? 'default' : 'pointer' } } : {};
   const commit = async (d: Shown, text: string) => {
     const v = d.parse ? d.parse(text) : parseLength(text);
     if (v == null || !(v >= 0)) { useSession.setState({ error: d.parse ? 'Type an angle of zero or more.' : 'Type a distance of zero or more.' }); return; }
     setEditing(null);
     await d.commit(v);
   };
+  // Switched off (Preferences, or the palette): no dimension is drawn, so none can be clicked or typed into.
+  if (!shown) return null;
   return (
     <>
       {items.map((d) => {
