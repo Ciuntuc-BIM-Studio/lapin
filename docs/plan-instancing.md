@@ -193,3 +193,81 @@ positions and normals, 82 MB of indices, which only decimation would cut.
   (the file, its SHA-256, the mode, the seed of its new ids) and done again on recovery, refused when the file changed since.
 - **Decimation for display** (a 10 % mesh for the 3D view, the full one kept), and tiles streamed by distance, for bigger files still.
 
+
+## Merged drawing and the engine's memory (forum topic 391, decision 1206, 06.12.2026)
+
+A 28-storey residential tower (3.00 m storeys) turned at 2.5 fps in the 3D view's Edges style on a laptop with an RTX 4060:
+57,989 draw calls a frame for 1.44 M triangles and 1.11 M lines, none instanced (about 25 triangles a call), 284 ms of the
+frame's 398 ms spent on the CPU submitting them. The engine (`lapin-host`) reached a 9.8 GB working set after 12 minutes for
+a 2.8 MB project. Shared bodies (above) did not help: a native model's windows and doors are each built in place, not instances.
+
+### The model that reproduces it
+
+`node scripts/perf-3d-view.mjs --storeys 28 --save tower.lapin --gpu` builds it through the engine's commands: one storey of
+twelve flats (42 × 18 m: facades, corridor and party walls, partitions, 38 windows, 24 doors, 25 rooms, a slab, a stair,
+12 tables), then `storey.createMany` and `element.copyToStoreys` to 28 storeys: 6,783 nodes, 3,892 render items (1,064 walls,
+1,064 windows, 672 doors, 700 rooms, 336 tables, 28 slabs and stairs). The script opens the 3D view in Edges, fits the model,
+turns it frame by frame counting every WebGL draw (wrapped where it is made) and the main thread's time in the frame's
+callbacks, and samples the engine's resident memory for `--minutes`. `localStorage lapin.merge3d = '0'` (`LAPIN_MERGE=0` for
+the script) draws as before.
+
+### Measured (M1 Max, Chrome on Metal, engine Debug, canvas 998 × 811, the machine loaded by other builds)
+
+| | before | after |
+|---|---|---|
+| draw calls a frame | 43,289 | **455–470** |
+| triangles drawn | 874 k | 882–930 k (heavy parts merged at their finest level) |
+| main thread per frame (median) | 173 ms | **11.5 ms** |
+| frames per second while turning | 10.8 | **60** (the display's rate) |
+| engine heap after opening the tower (gcdump) | 817 MB, of which 2 × 128 MB + 16 MB pooled byte arrays | **433 MB**, none |
+| engine resident memory 30 s after opening | 1.70 GB | **1.26 GB** (after the idle trim) |
+| engine while the view turns for 12 minutes | flat (41 KB/s allocated, no collection) | flat |
+| engine resident memory over 12 minutes of turning | – | 1.26 GB from 30 s to 12 min |
+| the page's JS heap with the tower open | 770–850 MB | 615–660 MB |
+| Shaded style (no edges), before | 24,249 draws, 124 ms, 15 fps | – |
+
+### What was done
+
+1. **Merged drawing** (`ui/src/viewport/merged3d.ts`, `MergedLayer`). Every element keeps its own group in the scene, as `meshOf`
+   built it: picking, snaps, region selection, the tools that carry elements, the path tracer's scene and fit all see it as before.
+   Only the frame changes: elements whose drawn objects are plain (one material each, no hook of their own, not lit) are copied in
+   world coordinates into one merged mesh per material and chunk (a 6 m band of height × 48 m cells in plan) and one merged line
+   set per edge material and chunk. `scene.onBeforeRender` hides the merged elements and shows the merged meshes; `onAfterRender`
+   puts the scene back, so every pass of a frame (the shadows, the diagram's occlusion) draws the merged meshes and nothing else
+   sees them. The merged meshes are never picked (`raycast` is a no-op); the merged elements' own buffers are let go on the GPU
+   (sent again if one draws alone).
+   - **Keeping up.** Each merged element's state (what is visible in it, its materials, their colour, glow, opacity and texture,
+     its place) is recorded when merged. After any change but the camera's (`invalidate`), and once a second while turning, the
+     next frame compares: an element that changed leaves at once (its index ranges made degenerate, a small upload) and draws as
+     itself; if it comes back as it was (a highlight gone) it returns the same way. One that stays changed for 0.8 s and can be
+     merged merges its chunk again; an element added, rebuilt or deleted merges its chunk again 150 ms after the last change, a
+     chunk at a time in slices of 24 ms between frames. Hover, selection (`highlight` marks what it lights), looks, X-ray, hiding,
+     isolating, the section box (the renderer's clipping planes apply to the merged meshes), the storeys' cut, the visual styles
+     and an element carried by Move all go through this.
+   - **Levels of detail.** An element with coarser copies (lod.ts) merges its finest level when it has at most 60,000 triangles;
+     the level the camera shows is not part of its state. Heavier ones (imported plants, machines) draw alone with their copies.
+   - **Where.** The Drawing and Diagram displays; not Medium and Realistic (their probes, room light and glass passes work on the
+     elements' own materials) and not while the path tracer draws.
+   - **Instancing** of identical windows and doors was not needed: merged, the tower's 1,064 windows are a few draws per chunk.
+     It would save memory, not draws, and stays for later.
+2. **The engine's pooled buffers** (`BinaryFrame.Encode`, `EngineHub.SocketClient`). A diff's header was serialised with
+   `JsonSerializer.SerializeToUtf8Bytes`, and the whole frame was handed to the WebSocket at once; both rent their buffer from
+   `ArrayPool<byte>.Shared`, which keeps what it lends per thread and per core. The tower's frames left 128 MB arrays behind on
+   every thread that encoded or sent one: two of them and a 16 MB one on this 10-core Mac; on a 24-thread laptop, with the edits
+   of a working session landing on different threads, gigabytes. The header is now written into a buffer of its own
+   (`ArrayBufferWriter`, garbage once copied), and a frame is sent in pieces of 1 MB (one WebSocket message; the interface reads
+   it whole as before).
+3. **The collector's slack given back at rest** (`Lapin.Host/IdleTrim.cs`). The desktop engine runs the server collector, which
+   returns little of what an import, an open or a big edit took. After 20 s without a call, when the work since the last trim
+   allocated at least 256 MB and the collector holds at least 256 MB beyond its heap, one full compacting aggressive collection
+   gives it back (a pause of a few hundred milliseconds, once per rest). `LAPIN_IDLE_TRIM=0` turns it off, `=log` reports it.
+
+### Left
+
+- Medium and Realistic still draw element by element (their per-material passes would need the merged copies kept in step).
+- An edit on the tower took 3–6 s per command in the Debug engine on the loaded machine (`perf-long-session.mjs --project`): a
+  separate question for the editing-speed work (`docs/experiment-editing-speed.md`).
+- The page holds the merged copies besides the elements' own arrays (its heap did not grow: 615–660 MB against 770–850 MB
+  before, garbage included); freeing the merged positions after their upload would save more, at the cost of a context loss.
+- Frustum culling is per chunk (three's, by each merged mesh's sphere); occlusion culling and distance levels for far storeys
+  were not needed at this size.
