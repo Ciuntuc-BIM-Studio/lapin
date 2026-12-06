@@ -32,6 +32,12 @@ public static partial class EarthMaterial
     public const string Set = "Lapin_Earth";
     public const string Kind = "earth";
 
+    /// <summary>
+    /// The colour an earth material is drawn in while the user has given it none of its own (only the plain grey placeholder): a
+    /// warm ochre, a rammed earth wall's; its look stays rough as an earth's (<see cref="MaterialLook"/>). Read, never written.
+    /// </summary>
+    public const string Colour = "#b3875c";
+
     /// <summary>What every earth table, report and the guide carry (the user's decision of 06.12.2026).</summary>
     public const string Notice = "Experimental. Indicative values and public methods; not a substitute for a design by a qualified engineer; Ciuntuc BIM Studio accepts no responsibility for the results.";
 
@@ -112,6 +118,9 @@ public static partial class EarthMaterial
     {
         public string Kind => EarthMaterial.Kind;
         public bool BearingWalls => true;
+
+        /// <summary>An earth material's ochre, while it has no colour of its own (<see cref="Colour"/>).</summary>
+        public string? DefaultColour(Entity material, MaterialFieldSet fields, string lower) => Is(material, fields, lower) ? Colour : null;
 
         public string ShellNote(string walls) =>
             $"Earth walls as shells ({walls}): linear elastic, isotropic, E from the material or K_E · fc (indicative), ν = 0.22 (Bui & Morel 2014, indicative); the material carries no tension, which the elastic shells do not model: the earth checks take it (experimental). Earth's low E makes the walls soft: stiffer slabs on them draw more of the load.";

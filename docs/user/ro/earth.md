@@ -14,7 +14,7 @@ Lapin **nu vine cu valori din norme** și nici cu text sau tabele din vreo norm�
 
 ## Materialul din pământ
 
-Un material este din pământ când numele sau categoria lui o spun (pământ bătut, rammed earth, pisé, Stampflehm, tapial, taipa, chirpici, adobe, mud brick, Lehmstein, vălătuci, cob, bauge, CSEB, CEB, BTC, pământ ușor, Leichtlehm, paiantă, tencuială de pământ) sau când are setul propriu al lui Lapin, **Lapin_Earth**. Un material IFC importat cu un astfel de nume este citit ca pământ doar pentru verificări; pereților importați nu li se adaugă nimic.
+Un material este din pământ când numele sau categoria lui o spun (pământ bătut, rammed earth, pisé, Stampflehm, tapial, taipa, chirpici, adobe, mud brick, Lehmstein, vălătuci, cob, bauge, CSEB, CEB, BTC, pământ ușor, Leichtlehm, paiantă, tencuială de pământ) sau când are setul propriu al lui Lapin, **Lapin_Earth**. Un material IFC importat cu un astfel de nume este citit ca pământ doar pentru verificări; pereților importați nu li se adaugă nimic. Până când îi dați o culoare proprie, un material din pământ este desenat într-un ocru cald (#b3875c, culoarea unui perete de pământ bătut), aspru și mat în 3D și în randări; culoarea pe care o setați în material are întotdeauna prioritate.
 
 Tab-ul **Materiale** al dialogului listează materialele din pământ și valorile lor, fiecare cu locul de unde a fost citită:
 

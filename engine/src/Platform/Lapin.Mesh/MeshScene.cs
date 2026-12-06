@@ -258,7 +258,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             var mat = p.Material != null ? m.Get(p.Material) : null;
             var key = mat?.Id ?? "colour:" + p.Color;
             if (materialIndex.TryGetValue(key, out var i)) return i;
-            var (r, g, b) = Rgb(mat?.Str("color") ?? p.Color);
+            var (r, g, b) = Rgb(mat != null ? Lapin.Platform.Materials.ColorOf(mat) : p.Color);
             // A part without a material of its own renders as its colour; one with a material, as the material's look.
             var look = mat != null ? MaterialLook.Of(mat) : MaterialLook.Plain;
             var alpha = 1 - Math.Clamp(look.Transparency, 0, 1);

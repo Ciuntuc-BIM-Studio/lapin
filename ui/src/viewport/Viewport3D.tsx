@@ -2750,7 +2750,7 @@ export function Viewport3D() {
     // X-ray: every element but the selection see-through, over its own look.
     // The diagram display: its colours under the elements' own looks, then X-ray over them.
     const nodesNow = useSession.getState().nodes;
-    const coloured = renderProfile === 'diagram' ? diagramLooks(looks, [...render.values()].map((r) => ({ id: r.nodeId, type: r.type, predefinedType: nodesNow.get(r.nodeId)?.props.predefinedType })), diagram) : looks;
+    const coloured = renderProfile === 'diagram' ? diagramLooks(looks, [...render.values()].map((r) => { const p = nodesNow.get(r.nodeId)?.props; return { id: r.nodeId, type: r.type, predefinedType: p?.predefinedType, covering: p?.covering }; }), diagram) : looks;
     const seen = visualStyle === 'xray' ? xrayLooks(coloured, render.keys(), shown) : coloured;
     for (const [id, { item, object }] of live) {
       highlight(object, shown.has(id));

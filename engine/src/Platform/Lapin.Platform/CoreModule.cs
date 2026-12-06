@@ -1092,8 +1092,26 @@ public static class Materials
     public static bool Joins(IModelView m, Entity e) =>
         CutOrder.MainMaterial(e, m) is not { } id || m.Get(id) is not { Class: IfcClass.Material } mat || Lapin.Drawing.MaterialGraphics.JoinsOf(mat);
 
+    /// <summary>The colour a material without one of its own is drawn in (a light grey), and an element without a material.</summary>
+    public const string Placeholder = "#c9ced6";
+
     public static string ColorOf(IModelView m, string? materialId) =>
-        materialId != null && m.Get(materialId) is { } mat ? mat.Str("color") ?? DefaultColor(mat.Name) : "#c9ced6";
+        materialId != null && m.Get(materialId) is { } mat ? ColorOf(mat) : Placeholder;
+
+    /// <summary>
+    /// A material's colour: its own; else the one its name gives (<see cref="DefaultColor"/>); else, while it has none but the plain
+    /// grey placeholder, the one a module's kind gives it (<see cref="Analysis.StructuralMaterials.DefaultColourOf"/>: an earth
+    /// material's ochre, the earth-house film of 06.12.2026). Worked out on every read and never written, so a colour the user
+    /// sets always wins and no project needs upgrading.
+    /// </summary>
+    public static string ColorOf(Entity mat)
+    {
+        var own = mat.Str("color");
+        if (own != null && !string.Equals(own, Placeholder, StringComparison.OrdinalIgnoreCase)) return own;
+        var named = own ?? DefaultColor(mat.Name);
+        if (!string.Equals(named, Placeholder, StringComparison.OrdinalIgnoreCase)) return named;
+        return Analysis.StructuralMaterials.DefaultColourOf(mat) ?? named;
+    }
 
     /// <summary>A colour from the material's name, until the project gives it one.</summary>
     public static string DefaultColor(string name)

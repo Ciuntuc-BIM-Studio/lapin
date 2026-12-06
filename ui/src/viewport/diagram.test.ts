@@ -19,6 +19,20 @@ describe('the diagram palette', () => {
     expect(categoryOf('IfcAnnotation')).toBeNull();
   });
 
+  it('colours the garden and a green roof (the earth-house film): beds and crops green, a greenhouse glass-blue, a green roof green', () => {
+    expect(categoryOf('LapinGardenBed')).toBe('greenery');
+    expect(categoryOf('LapinGardenCrop')).toBe('greenery');
+    expect(categoryOf('LapinGreenhouse')).toBe('openings');
+    expect(categoryOf('IfcRoof', undefined, 'Green roof')).toBe('greenery');
+    expect(categoryOf('IfcRoof', undefined, 'Clay tile')).toBe('roofs');
+    const out = diagramLooks({}, [{ id: 'g', type: 'IfcRoof', covering: 'Green roof' }, { id: 'r', type: 'IfcRoof', covering: 'Slate' }, { id: 'h', type: 'LapinGreenhouse' }], { variant: 'pastel', palette: {} });
+    expect(out.g?.color).toBe(DEFAULT_PALETTE.greenery);
+    expect(out.r?.color).toBe(DEFAULT_PALETTE.roofs);
+    expect(out.h?.color).toBe(DEFAULT_PALETTE.openings);
+    // The palette itself is unchanged.
+    expect(DEFAULT_PALETTE).toEqual({ walls: '#e8d9c4', floors: '#cfd8dc', roofs: '#dcaa9c', structure: '#c9c3dd', openings: '#a9cfe0', site: '#dcd6c0', greenery: '#b5d6ac', other: '#e3e3e1' });
+  });
+
   it('paints every element of a category with its pastel', () => {
     const out = diagramLooks({}, items, { variant: 'pastel', palette: {} });
     expect(out.w?.color).toBe(DEFAULT_PALETTE.walls);

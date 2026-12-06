@@ -32,6 +32,33 @@ public sealed class CurvedOutlineTests : IDisposable
     }
 
     [Fact]
+    public void A_round_floor_or_roof_given_as_its_diameter_with_two_arcs_is_the_circle_and_a_bad_outline_says_what_arcs_is()
+    {
+        // The earth-house film (06.12.2026): a round roof given as two corners with arcs was refused, and a script took it for none.
+        var (c, r) = ArcOutline.Check([new(-3, 0), new(3, 0)], [3, 3], "A roof");
+        Assert.Equal(4, c.Count);
+        Assert.Equal(Math.PI * 9, ArcOutline.SignedArea(c, r), 9);
+        Assert.Equal(2 * Math.PI * 3, ArcOutline.Perimeter(c, r), 9);
+        // A lens (two shallow arcs) and a D (one edge straight) keep their arcs exactly.
+        var (lc, lr) = ArcOutline.Check([new(0, 0), new(4, 0)], [1, 1]);
+        var seg = 2 * (Math.Pow(2.5, 2) * Math.Acos(1.5 / 2.5) - 1.5 * 2);
+        Assert.Equal(seg, ArcOutline.SignedArea(lc, lr), 9);
+        var (dc, dr) = ArcOutline.Check([new(-2, 0), new(2, 0)], [0, 2]);
+        Assert.Equal(3, dc.Count);
+        Assert.Equal(Math.PI * 2, ArcOutline.SignedArea(dc, dr), 9);
+
+        var f = new Fixture();
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts((-3, 0), (3, 0)), ["arcs"] = Nums(3, 3) })!["id"]!;
+        Assert.Equal(Math.PI * 9, ArcOutline.AreaOf(f.Model.Get(slab)!), 6); // the rises kept to a nanometre
+        Assert.NotNull(f.Session.Geometry(slab));
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts((-3, 10), (3, 10)), ["arcs"] = Nums(3, 3), ["style"] = "flat_green_extensive" })!["id"]!;
+        Assert.NotEmpty(f.Session.Geometry(roof)!.Parts);
+        // Two corners with straight edges: refused, saying what arcs is.
+        var e = Assert.Throws<CommandException>(() => f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts((0, 20), (4, 20)), ["arcs"] = Nums(0, 0) }));
+        Assert.Contains("one rise per edge in metres", e.Message);
+    }
+
+    [Fact]
     public void The_exact_area_and_perimeter_of_an_outline_with_arcs()
     {
         var (c, r) = ArcOutline.Circle(new Vec2(1, 2), 3);

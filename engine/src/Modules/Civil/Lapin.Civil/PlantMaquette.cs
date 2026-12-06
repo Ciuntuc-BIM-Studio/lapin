@@ -3,7 +3,7 @@ using Lapin.Geometry;
 namespace Lapin.Civil;
 
 /// <summary>
-/// A plant as an architectural model's (decision 818, the vegetation's maquette style): neutral, faceted, flat shaded, so it
+/// A plant as an architectural model's (decision 818, the vegetation's maquette style): one soft green, faceted, flat shaded, so it
 /// reads as a massing model's tree. Each body is Lapin's own, made from the plant's seed so neighbours differ and the same
 /// plant always comes out the same:
 /// <list type="bullet">
@@ -21,8 +21,12 @@ namespace Lapin.Civil;
 /// </summary>
 public static class PlantMaquette
 {
-    /// <summary>The crowns' colour: a warm off-white, a model's card; the trunks a little darker. Both read in the light and dark themes.</summary>
-    public const string CrownColor = "#e6e3dc", TrunkColor = "#aea698";
+    /// <summary>
+    /// The crowns' colour: a soft sage green, the diagram's pastel greenery (<c>DiagramLook.Defaults["greenery"]</c>), so the trees
+    /// read green in every display quality, not only in the pastel diagram (the earth-house film, 06.12.2026: an off-white
+    /// #e6e3dc before, which the Medium quality drew white and pale blue); the trunks a warm grey. Both read in the light and dark themes.
+    /// </summary>
+    public const string CrownColor = "#b5d6ac", TrunkColor = "#aea698";
 
     /// <summary>The most faces a plant of each family has (the tests hold every body to it).</summary>
     public static int Budget(string kind) => kind switch

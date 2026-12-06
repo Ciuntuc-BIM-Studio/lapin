@@ -99,6 +99,18 @@ public static partial class StructuralMaterials
     /// <summary>The kinds modules added.</summary>
     public static IReadOnlyList<IMaterialKind> Kinds => _kinds;
 
+    /// <summary>The colour a module's kind gives a material it recognises (<see cref="IMaterialKind.DefaultColour"/>), null when none does.</summary>
+    public static string? DefaultColourOf(Entity material)
+    {
+        var kinds = _kinds;
+        if (kinds.Length == 0) return null;
+        var fields = MaterialFields.Of(material);
+        var lower = $"{material.Name} {fields.Category} {material.Str("ifcCategory")}".ToLowerInvariant();
+        foreach (var k in kinds)
+            if (k.DefaultColour(material, fields, lower) is { } c) return c;
+        return null;
+    }
+
     /// <summary>Whether walls of <paramref name="kind"/> are analysed and checked as masonry's are (shells, load-bearing when they say nothing): masonry, or a module's kind that says so.</summary>
     public static bool MasonryLike(string? kind) => kind == "masonry" || (kind != null && _kinds.Any(k => k.Kind == kind && k.BearingWalls));
 
@@ -364,6 +376,12 @@ public interface IMaterialKind
     string ShellNote(string walls);
     /// <summary>The material as this kind reads it; <paramref name="lower"/> is its name, category and IFC category in lower case.</summary>
     StructuralMaterial? Read(IModelView m, Entity material, MaterialFieldSet fields, string lower);
+
+    /// <summary>
+    /// The colour a material of this kind is drawn in while the user has given it none of its own (<see cref="Materials.ColorOf(Entity)"/>):
+    /// an earth material's ochre, say; null when the material is not of this kind or the kind has no colour of its own.
+    /// </summary>
+    string? DefaultColour(Entity material, MaterialFieldSet fields, string lower) => null;
 }
 
 /// <summary>

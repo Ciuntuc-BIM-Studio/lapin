@@ -14,7 +14,7 @@ Lapin ships **no code's values** and no text or table of any code. The checks ar
 
 ## The earth material
 
-A material is earth when its name or category says so (rammed earth, pisé, Stampflehm, pământ bătut, tapial, taipa, adobe, mud brick, Lehmstein, chirpici, vălătuci, cob, bauge, CSEB, CEB, BTC, light earth, Leichtlehm, wattle and daub, earth plaster), or when it carries Lapin's own set **Lapin_Earth**. An imported IFC material with such a name is read as earth for the checks only; nothing is added to the imported walls.
+A material is earth when its name or category says so (rammed earth, pisé, Stampflehm, pământ bătut, tapial, taipa, adobe, mud brick, Lehmstein, chirpici, vălătuci, cob, bauge, CSEB, CEB, BTC, light earth, Leichtlehm, wattle and daub, earth plaster), or when it carries Lapin's own set **Lapin_Earth**. An imported IFC material with such a name is read as earth for the checks only; nothing is added to the imported walls. Until you give an earth material a colour of your own, it is drawn in a warm ochre (#b3875c, a rammed earth wall's colour) with a rough, matt look in 3D and in renders; the colour you set in the material always wins.
 
 The **Materials** tab of the dialog lists the earth materials and their values, each with where it was read:
 

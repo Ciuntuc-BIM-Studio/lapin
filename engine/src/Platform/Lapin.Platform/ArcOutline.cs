@@ -186,7 +186,10 @@ public static class ArcOutline
             el.Add(e);
         }
         if (clean.Count > 1 && (clean[0] - clean[^1]).Length <= 1e-6) { clean.RemoveAt(clean.Count - 1); r.RemoveAt(r.Count - 1); el.RemoveAt(el.Count - 1); }
-        if (clean.Count < 3) throw new CommandException($"{what} needs at least three corners.");
+        // Two corners whose edges are arcs (a circle: both rises half the chord; a lens; a D with one edge straight): each arc split
+        // at its middle into two that keep it, so a round roof or floor can be given as its diameter (the earth-house film, 06.12.2026).
+        if (clean.Count == 2 && el.All(x => x == null) && r.Any(x => Math.Abs(x) > 1e-6)) (clean, r, el) = SplitArcs(clean, r);
+        if (clean.Count < 3) throw new CommandException($"{what} needs at least three corners{(rises != null ? $" ({ArcsHelp})" : "")}.");
         for (var i = 0; i < clean.Count; i++) r[i] = el[i] != null ? 0 : PathCurve.CheckRise(r[i], (clean[(i + 1) % clean.Count] - clean[i]).Length);
         double[]? kept = r.Any(x => x != 0) ? [.. r] : null;
         EllipseEdge?[]? curved = el.Any(x => x != null) ? [.. el] : null;
@@ -197,6 +200,34 @@ public static class ArcOutline
         if (area > 0) return (clean, kept);
         clean.Reverse();
         return (clean, Reversed(kept));
+    }
+
+    /// <summary>What a refusal says <c>arcs</c> is, so a script that got it wrong learns the convention.</summary>
+    public const string ArcsHelp = "arcs: one rise per edge in metres, edge i from corner i to corner i + 1, positive bulging to the left of the way it runs " +
+        "(outwards on a clockwise outline), 0 straight; a circle is two corners on its diameter with both rises half of it";
+
+    /// <summary>A two-corner outline's arcs each split at their middle into two arcs of the same circle (a straight edge kept): three or four corners.</summary>
+    static (List<Vec2>, List<double>, List<EllipseEdge?>) SplitArcs(List<Vec2> corners, List<double> rises)
+    {
+        var c = new List<Vec2>();
+        var r = new List<double>();
+        for (var i = 0; i < corners.Count; i++)
+        {
+            var (a, b, h) = (corners[i], corners[(i + 1) % corners.Count], rises[i]);
+            c.Add(a);
+            if (Math.Abs(h) <= 1e-6 || !double.IsFinite(h)) { r.Add(0); continue; }
+            var chord = (b - a).Length;
+            var dir = (b - a) * (1 / chord);
+            var mid = (a + b) * 0.5 + new Vec2(-dir.Y, dir.X) * h;
+            // The circle through the three points (radius from chord and rise); each half's rise off its own chord.
+            var radius = (h * h + chord * chord / 4) / (2 * Math.Abs(h));
+            var half = (mid - a).Length;
+            var rise = (radius - Math.Sqrt(Math.Max(0, radius * radius - half * half / 4))) * Math.Sign(h);
+            r.Add(rise);
+            c.Add(mid);
+            r.Add(rise);
+        }
+        return (c, r, [.. c.Select(_ => (EllipseEdge?)null)]);
     }
 
     /// <summary>What a refusal says of an outline of <paramref name="what"/> ("A platform") whose edges cross.</summary>

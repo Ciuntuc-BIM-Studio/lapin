@@ -206,7 +206,7 @@ public class DiagramViewTests
         Assert.Contains($"WHITE_MODEL = '{DiagramLook.WhiteModel}'", text);
         var classes = Regex.Match(text, @"OF_CLASS[^=]*=\s*\{([^}]*)\}").Groups[1].Value;
         var count = 0;
-        foreach (Match m in Regex.Matches(classes, @"(Ifc\w+):\s*'(\w+)'"))
+        foreach (Match m in Regex.Matches(classes, @"((?:Ifc|Lapin)\w+):\s*'(\w+)'"))
         {
             Assert.Equal(m.Groups[2].Value, DiagramLook.CategoryOf(m.Groups[1].Value));
             count++;
@@ -220,6 +220,26 @@ public class DiagramViewTests
         Assert.Equal("greenery", DiagramLook.CategoryOf("IfcGeographicElement", "TREE"));
         Assert.Equal("site", DiagramLook.CategoryOf("IfcGeographicElement", "TERRAIN"));
         Assert.Equal("other", DiagramLook.CategoryOf("IfcBuildingElementProxy"));
+        // The garden and a green roof (the earth-house film): beds and crops green, a greenhouse glass-blue, a green roof green.
+        Assert.Contains("LapinGardenCrop: 'greenery'", text);
+        Assert.Equal("greenery", DiagramLook.CategoryOf("LapinGardenBed"));
+        Assert.Equal("greenery", DiagramLook.CategoryOf("LapinGardenCrop"));
+        Assert.Equal("openings", DiagramLook.CategoryOf("LapinGreenhouse"));
+        Assert.Equal("greenery", DiagramLook.CategoryOf("IfcRoof", null, DiagramLook.GreenRoofCovering));
+        Assert.Equal("roofs", DiagramLook.CategoryOf("IfcRoof", null, "Clay tile"));
+        Assert.Contains($"GREEN_ROOF_COVERING = '{DiagramLook.GreenRoofCovering}'", text);
+    }
+
+    [Fact]
+    public void A_green_roof_is_greenery_in_a_pastel_drawing_and_a_tiled_one_stays_a_roof()
+    {
+        var f = new Fixture();
+        var green = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["style"] = "flat_green_extensive" })!["id"]!;
+        var tiled = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = AnalysisRunTests.Rect(10, 0, 16, 4) })!["id"]!;
+        Assert.Equal(DiagramLook.GreenRoofCovering, f.Model.Get(green)!.Str("covering"));
+        var view = new DiagramLook.View(f.Model, DiagramLook.Pastel);
+        Assert.Equal(DiagramLook.Defaults["greenery"], view.ColourOf(green, "IfcRoof"));
+        Assert.Equal(DiagramLook.Defaults["roofs"], view.ColourOf(tiled, "IfcRoof"));
     }
 
     static string UiDiagram()

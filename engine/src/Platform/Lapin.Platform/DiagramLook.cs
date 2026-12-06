@@ -49,20 +49,38 @@ public static class DiagramLook
         ["IfcDoor"] = "openings", ["IfcWindow"] = "openings",
         ["IfcSite"] = "site", ["IfcCivilElement"] = "site", ["IfcGeographicElement"] = "site",
         ["IfcFurniture"] = "greenery", ["IfcFurnishingElement"] = "greenery",
+        // A planting (trees, shrubs, hedges, lawn), as the 3D colours it.
+        ["LapinPlanting"] = "greenery",
+        // The garden's beds and crops are greenery; a polytunnel or a greenhouse a glass house, the light glass-blue of doors and windows.
+        ["LapinGardenBed"] = "greenery", ["LapinGardenCrop"] = "greenery", ["LapinGreenhouse"] = "openings",
     };
     static readonly string[] Green = ["VEGETATION", "TREE", "SHRUB", "PLANT", "HEDGE", "LAWN", "GRASS"];
 
-    /// <summary>The category of an IFC class (and its predefined type: a geographic element is terrain, or vegetation); null: not coloured.</summary>
-    public static string? CategoryOf(string ifcClass, string? predefinedType = null)
+    /// <summary>The roof covering that is planted (the catalogue's „Green roof”: the extensive and intensive green roofs, a turf cabin's).</summary>
+    public const string GreenRoofCovering = "Green roof";
+
+    /// <summary>
+    /// The category of an IFC class (and its predefined type: a geographic element is terrain, or vegetation; and a roof's
+    /// covering: a green roof is greenery, not a roof's red); null: not coloured.
+    /// </summary>
+    public static string? CategoryOf(string ifcClass, string? predefinedType = null, string? covering = null)
     {
         if (Skipped.Contains(ifcClass)) return null;
         if (ifcClass == "IfcGeographicElement" && predefinedType is { } p && Green.Any(g => p.StartsWith(g, StringComparison.OrdinalIgnoreCase))) return "greenery";
+        if (ifcClass == "IfcRoof" && covering == GreenRoofCovering) return "greenery";
         return OfClass.GetValueOrDefault(ifcClass) ?? "other";
     }
 
-    /// <summary>An element's category (<see cref="CategoryOf(string, string?)"/>), its class when it is not in the model.</summary>
-    public static string? CategoryOf(IModelView m, string element, string ifcClass) =>
-        CategoryOf(ifcClass, ifcClass == "IfcGeographicElement" ? m.Get(element)?.PredefinedType : null);
+    /// <summary>Whether an element's category depends on the element itself (its predefined type, its covering), not on its class alone.</summary>
+    static bool ByElement(string ifcClass) => ifcClass is "IfcGeographicElement" or "IfcRoof";
+
+    /// <summary>An element's category (<see cref="CategoryOf(string, string?, string?)"/>), its class when it is not in the model.</summary>
+    public static string? CategoryOf(IModelView m, string element, string ifcClass)
+    {
+        if (!ByElement(ifcClass)) return CategoryOf(ifcClass);
+        var e = m.Get(element);
+        return CategoryOf(ifcClass, ifcClass == "IfcGeographicElement" ? e?.PredefinedType : null, ifcClass == "IfcRoof" ? e?.Str("covering") : null);
+    }
 
     /// <summary>The project's palette: its own colours over the defaults.</summary>
     public static Dictionary<string, string> Palette(IModelView m)
@@ -99,7 +117,7 @@ public static class DiagramLook
         /// <summary>An element's colour in the view; null: none (a room, an opening's void, an annotation).</summary>
         public string? ColourOf(string element, string ifcClass)
         {
-            var k = ifcClass == "IfcGeographicElement" ? element : ifcClass;
+            var k = ByElement(ifcClass) ? element : ifcClass;
             if (_cache.TryGetValue(k, out var c)) return c;
             return _cache[k] = DiagramLook.ColourOf(Mode, CategoryOf(m, element, ifcClass), _palette);
         }

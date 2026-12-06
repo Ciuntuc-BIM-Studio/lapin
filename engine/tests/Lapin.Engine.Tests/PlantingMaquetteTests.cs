@@ -269,6 +269,15 @@ public sealed class PlantingMaquetteTests(ITestOutputHelper output)
         Assert.Empty(f.Session.FineBodies(saved, null).Items);
     }
 
+    [Fact]
+    public void The_maquette_crowns_are_the_diagrams_greenery_so_every_display_quality_draws_them_green()
+    {
+        // The earth-house film (06.12.2026): Medium drew the off-white crowns white and pale blue; the pastel diagram green.
+        Assert.Equal(PlantMaquette.CrownColor, DiagramLook.Defaults["greenery"]);
+        var (r, g, b) = Rgb(PlantMaquette.CrownColor);
+        Assert.True(g > r && g > b, "the crowns are green");
+    }
+
     static (double R, double G, double B) Rgb(string hex) => (Convert.ToInt32(hex[1..3], 16) / 255.0, Convert.ToInt32(hex[3..5], 16) / 255.0, Convert.ToInt32(hex[5..7], 16) / 255.0);
 
     [Fact]

@@ -150,6 +150,32 @@ public class EarthTests
     }
 
     [Fact]
+    public void An_earth_material_without_a_colour_of_its_own_is_drawn_ochre_and_the_users_colour_wins()
+    {
+        // The earth-house film (06.12.2026): Lapin_Earth showed pale grey-white in 3D. The ochre is read, never written.
+        var f = F();
+        var wt = f.Type("Rammed earth 450", ("Rammed earth", 0.45, true));
+        var mat = Material(f, "Rammed earth");
+        Assert.True(mat.Str("color") is null or Materials.Placeholder);
+        Assert.Equal(EarthMaterial.Colour, Materials.ColorOf(f.Model, mat.Id));
+        var wall = f.Wall(0, 0, 4, 0, wt);
+        Assert.Contains(f.Session.Geometry(wall)!.Parts, p => p.Material == mat.Id && p.Color == EarthMaterial.Colour);
+        // Known by its set alone (a name that says nothing): ochre too; a material that is no earth keeps the grey.
+        var plain = (string)f.Run("material.create", new JsonObject { ["name"] = "Wall core" })!["id"]!;
+        Assert.Equal(Materials.Placeholder, Materials.ColorOf(f.Model, plain));
+        f.Run("earth.setMaterial", new JsonObject { ["id"] = plain, ["technique"] = "cob" });
+        Assert.Equal(EarthMaterial.Colour, Materials.ColorOf(f.Model, plain));
+        Assert.Equal(Materials.Placeholder, Materials.ColorOf(f.Model, null));
+        // The user's colour always wins, and nothing was written.
+        Assert.True(Material(f, "Rammed earth").Str("color") is null or Materials.Placeholder);
+        f.Run("material.update", new JsonObject { ["id"] = mat.Id, ["color"] = "#336699" });
+        Assert.Equal("#336699", Materials.ColorOf(f.Model, mat.Id));
+        Assert.Contains(f.Session.Geometry(wall)!.Parts, p => p.Material == mat.Id && p.Color == "#336699");
+        // A material whose name gives its colour keeps it (concrete's grey).
+        Assert.Equal(Materials.DefaultColor("Concrete C25/30"), Materials.ColorOf(new Entity("c", IfcClass.Material, "Concrete C25/30", [])));
+    }
+
+    [Fact]
     public void The_project_values_are_one_undo_step_and_refused_out_of_range()
     {
         var f = F();

@@ -54,13 +54,21 @@ const OF_CLASS: Record<string, DiagramCategory> = {
   IfcFurniture: 'greenery', IfcFurnishingElement: 'greenery',
   // A planting (trees, shrubs, hedges, lawn): the greenery's colour, for its coloured and its maquette bodies alike.
   LapinPlanting: 'greenery',
+  // The garden's beds and crops are greenery; a polytunnel or a greenhouse a glass house, the light glass-blue of doors and windows.
+  LapinGardenBed: 'greenery', LapinGardenCrop: 'greenery', LapinGreenhouse: 'openings',
 };
 const GREEN = /^(VEGETATION|TREE|SHRUB|PLANT|HEDGE|LAWN|GRASS)/i;
+/** The roof covering that is planted (the catalogue's „Green roof”: the extensive and intensive green roofs, a turf cabin's). */
+export const GREEN_ROOF_COVERING = 'Green roof';
 
-/** The category of an IFC class (and its predefined type: a geographic element is terrain, or vegetation); null: not coloured. */
-export function categoryOf(type: string, predefinedType?: unknown): DiagramCategory | null {
+/**
+ * The category of an IFC class (and its predefined type: a geographic element is terrain, or vegetation; and a roof's covering:
+ * a green roof is greenery, not a roof's red); null: not coloured.
+ */
+export function categoryOf(type: string, predefinedType?: unknown, covering?: unknown): DiagramCategory | null {
   if (SKIPPED.has(type)) return null;
   if (type === 'IfcGeographicElement' && typeof predefinedType === 'string' && GREEN.test(predefinedType)) return 'greenery';
+  if (type === 'IfcRoof' && covering === GREEN_ROOF_COVERING) return 'greenery';
   return OF_CLASS[type] ?? 'other';
 }
 
@@ -74,7 +82,7 @@ export function diagramColour(cat: DiagramCategory, s: DiagramSettings): string 
   return s.palette[cat] ?? DEFAULT_PALETTE[cat];
 }
 
-export interface DiagramItem { id: string; type: string; predefinedType?: unknown }
+export interface DiagramItem { id: string; type: string; predefinedType?: unknown; covering?: unknown }
 
 const painted = new WeakMap<Look, Map<string, Look>>();
 const plain = new Map<string, Look>();
@@ -93,7 +101,7 @@ function coloured(l: Look | undefined, hex: string): Look {
 export function diagramLooks(looks: Record<string, Look | undefined>, items: Iterable<DiagramItem>, s: DiagramSettings): Record<string, Look | undefined> {
   const out: Record<string, Look | undefined> = { ...looks };
   for (const it of items) {
-    const cat = categoryOf(it.type, it.predefinedType);
+    const cat = categoryOf(it.type, it.predefinedType, it.covering);
     if (!cat) continue;
     const own = looks[it.id];
     if (own?.hidden || own?.color) continue;
