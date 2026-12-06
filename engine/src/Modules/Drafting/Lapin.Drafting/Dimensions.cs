@@ -197,17 +197,24 @@ public static class Dimensions
     }
 
     /// <summary>
-    /// What an end placed at <paramref name="p"/> holds on: a cut edge within
-    /// <paramref name="tolerance"/>, else (in a plan) a grid axis, else a wall's
-    /// or beam's centre line; null: a free end. With <paramref name="along"/>
-    /// (the direction the string measures), of the edges as near, the one most
-    /// across it: at a corner, the face of the wall that closes the side, which
-    /// moves the point when that wall moves, not the end of the wall measured.
+    /// What an end placed at <paramref name="p"/> holds on, within <paramref name="tolerance"/>: a drafted line's point,
+    /// a cut edge, (in a plan) a grid axis, a line the plan draws of an element it does not cut, a wall's or beam's centre
+    /// line; null: a free end. The nearest of them wins, the order above settling a tie: two references closer together
+    /// than the tolerance (two axes 0.04 m apart, a face beside an axis; in-app report #240) each keep the points placed on
+    /// them, not the first one within reach. With <paramref name="along"/> (the direction the string measures), of the
+    /// edges as near, the one most across it: at a corner, the face of the wall that closes the side, which moves the point
+    /// when that wall moves, not the end of the wall measured.
     /// </summary>
     public static DimEndRef? Associate(IModelView m, string viewKind, ViewDrawing d, Vec2 p, double tolerance, Vec2? along = null, string? viewId = null)
     {
+        (DimEndRef Ref, double Dist)? found = null;
+        // Candidates come in order of preference: a later one wins only when it is nearer by more than a hundredth of a millimetre.
+        void Offer(DimEndRef? r, double dist)
+        {
+            if (r != null && (found == null || dist < found.Value.Dist - 1e-5)) found = (r, dist);
+        }
         // A drafted line's or polyline's point on the view (app report #186): the end follows it when the shape is edited.
-        if (viewId != null && HoldOnVertex(m, viewId, p, tolerance) is { } vertex) return vertex;
+        if (viewId != null && HoldOnVertex(m, viewId, p, tolerance) is { } vertex) Offer(vertex, VertexOf(m.Get(vertex.Element), (int)vertex.S) is { } vp ? (vp - p).Length : 0);
         (DPolygon Poly, Vec2 A, Vec2 B, double Dist, double Across)? best = null;
         foreach (var poly in d.Cuts)
             foreach (var l in poly.Loops)
@@ -221,12 +228,12 @@ public static class Dimensions
                     if (best == null || dist < best.Value.Dist - 1e-6 || (dist <= best.Value.Dist + 1e-6 && across > best.Value.Across + 1e-9)) best = (poly, a, b, dist, across);
                 }
         if (best is { } hit && Middle(d, hit.Poly.Element) is { })
-            return HoldOn(m, viewKind, d, hit.Poly.Element, p, hit.B - hit.A);
-        if (viewKind != "plan") return null;
+            Offer(HoldOn(m, viewKind, d, hit.Poly.Element, p, hit.B - hit.A), hit.Dist);
+        if (viewKind != "plan") return found?.Ref;
         foreach (var grid in m.OfClass(IfcClass.Grid))
             foreach (var ax in Grids.Axes(grid))
-                if (Foot(p, ax.A, ax.B).Dist <= tolerance)
-                    return new DimEndRef("grid", grid.Id, default, default, Tag: ax.Tag, S: Vec2.Dot(p - ax.A, ax.Dir), S2: Vec2.Dot(ax.B - p, ax.Dir));
+                if (Foot(p, ax.A, ax.B).Dist is var gd && gd <= tolerance)
+                    Offer(HoldOnGrid(grid.Id, ax, p), gd);
         // An element the plan does not cut (a stair, a beam overhead, a floor, furniture, a railing, a solid seen below; forum 102):
         // a line it draws, or its outline, held as a cut edge is.
         (string Element, Vec2 A, Vec2 B, double Dist, double Across)? line = null;
@@ -237,11 +244,11 @@ public static class Dimensions
             var across = along is { } u ? Math.Abs(Vec2.Cross((b - a).Normalized(), u)) : 0;
             if (line == null || dist < line.Value.Dist - 1e-6 || (dist <= line.Value.Dist + 1e-6 && across > line.Value.Across + 1e-9)) line = (el, a, b, dist, across);
         }
-        if (line is { } seen) return HoldOn(m, viewKind, d, seen.Element, p, seen.B - seen.A);
+        if (line is { } seen) Offer(HoldOn(m, viewKind, d, seen.Element, p, seen.B - seen.A), seen.Dist);
         foreach (var e in m.Entities.Where(e => e.Class is IfcClass.Wall or IfcClass.Beam && e.Attrs["start"] is JsonArray))
-            if (Frame(e) is { } f && Foot(p, P(e.Attrs["start"]), P(e.Attrs["end"])).Dist <= tolerance)
-                return new DimEndRef("axis", e.Id, default, default, S: Vec2.Dot(p - f.O, f.U), S2: Vec2.Dot(P(e.Attrs["end"]) - p, f.U));
-        return null;
+            if (Frame(e) is { } f && Foot(p, P(e.Attrs["start"]), P(e.Attrs["end"])).Dist is var wd && wd <= tolerance)
+                Offer(new DimEndRef("axis", e.Id, default, default, S: Vec2.Dot(p - f.O, f.U), S2: Vec2.Dot(P(e.Attrs["end"]) - p, f.U)), wd);
+        return found?.Ref;
     }
 
     /// <summary>The end now, or null when what it holds on is gone.</summary>

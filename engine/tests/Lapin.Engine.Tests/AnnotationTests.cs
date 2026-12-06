@@ -398,6 +398,34 @@ public class AnnotationTests
     }
 
     [Fact]
+    public void An_end_holds_on_the_axis_it_lies_on_not_on_a_closer_listed_one_within_reach()
+    {
+        // In-app report #240: two axes 0.04 m apart (closer than the 0.1 m a 1:100 plan reaches); the padlock of axis 3's
+        // temporary dimension to axis 2 made a dimension held on axis 1, the first axis within reach, so it read 0.04 m more.
+        var f = F();
+        var g = (string)f.Run("drafting.addAxis", new JsonObject { ["x1"] = 0, ["y1"] = -1, ["x2"] = 0, ["y2"] = 10, ["tag"] = "1" })!["gridId"]!;
+        f.Run("drafting.addAxis", new JsonObject { ["gridId"] = g, ["x1"] = 0.04, ["y1"] = -1, ["x2"] = 0.04, ["y2"] = 10, ["tag"] = "2" });
+        f.Run("drafting.addAxis", new JsonObject { ["gridId"] = g, ["x1"] = 3.79, ["y1"] = -1, ["x2"] = 3.79, ["y2"] = 10, ["tag"] = "3" });
+        Assert.Single(f.Model.OfClass(IfcClass.Grid));
+        var view = "plan:" + f.Storey;
+        var d = (string)f.Run("drafting.addDimension", new JsonObject { ["viewId"] = view, ["a"] = new JsonArray(0.04, 5), ["b"] = new JsonArray(3.79, 5), ["at"] = new JsonArray(2, 6) })!["id"]!;
+        var st = Dimensions.Stations(f.Model.Get(d)!);
+        Assert.Equal(["2", "3"], st.Select(s => s.Ref!.Tag!));
+        Near(Ends(f, d).A, 0.04, 5);
+        // Axis 1 moved away: the dimension stays on axis 2.
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = g, ["tag"] = "1", ["x1"] = -1, ["x2"] = -1 });
+        Near(Ends(f, d).A, 0.04, 5);
+        // The other way round, a point on axis 1 holds on axis 1 although axis 2 is listed after it.
+        var e = (string)f.Run("drafting.addDimension", new JsonObject { ["viewId"] = view, ["a"] = new JsonArray(-1, 7), ["b"] = new JsonArray(0.04, 7), ["at"] = new JsonArray(0, 8) })!["id"]!;
+        Assert.Equal(["1", "2"], Dimensions.Stations(f.Model.Get(e)!).Select(s => s.Ref!.Tag!));
+        // A wall's face 0.04 m from axis 3 (a 0.2 m wall, its centre line at 3.93): a point on the axis holds on the axis,
+        // one on the face on the face, one on the centre line on the centre line, whichever the plan lists first.
+        f.Wall(3.93, 0, 3.93, 4);
+        var w = (string)f.Run("drafting.addDimension", new JsonObject { ["viewId"] = view, ["pts"] = new JsonArray(new JsonArray(3.79, 2), new JsonArray(3.83, 2), new JsonArray(3.93, 2)), ["at"] = new JsonArray(3.8, 3) })!["id"]!;
+        Assert.Equal(["grid", "edge", "axis"], Dimensions.Stations(f.Model.Get(w)!).Select(s => s.Ref!.Kind));
+    }
+
+    [Fact]
     public void An_end_dragged_along_a_grid_axis_or_a_wall_s_centre_line_leaves_the_dimension_where_it_was()
     {
         // Report #126: the dimension rotated when a grid line's end was dragged, because its point was held a distance from the axis's start.
