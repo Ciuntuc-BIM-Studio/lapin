@@ -10046,6 +10046,14 @@ export const PL: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Skrzydła wypełniają otwór od boku do boku i od podłogi do nadproża: bez ościeżnicy, nadproża ani progu",
   "Leave out curtain members": "Pomiń profile ściany osłonowej",
   "Curtain wall corners": "Narożniki ściany osłonowej",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Przeciągnij w górę lub w dół: wierzch ściany na tym końcu",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Przeciągnij: ten punkt wierzchu ściany (Shift zachowuje jego wysokość)",
+  "Drag up or down: this edge of the wall's top": "Przeciągnij w górę lub w dół: ta krawędź wierzchu ściany",
+  "Add point here": "Dodaj punkt tutaj",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Przeciągnij: ten punkt wierzchu ściany (Shift zachowuje jego wysokość; Ctrl/⌘-klik go usuwa)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Przeciągnij w górę lub w dół: wierzch ściany (Ctrl/⌘-klik dodaje punkt)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Przeciągnij w górę lub w dół: ta krawędź wierzchu ściany (Ctrl/⌘-klik dodaje punkt)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -16154,6 +16154,14 @@ export const UK: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Полотна заповнюють проріз від краю до краю і від підлоги до перемички: без стояків коробки, верхнього бруса й порога",
   "Leave out curtain members": "Прибрати профілі вітража",
   "Curtain wall corners": "Кути вітража",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Перетягніть угору або вниз: верх стіни на цьому кінці",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Перетягніть: ця точка верху стіни (Shift зберігає її висоту)",
+  "Drag up or down: this edge of the wall's top": "Перетягніть угору або вниз: це ребро верху стіни",
+  "Add point here": "Додати точку тут",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Перетягніть: ця точка верху стіни (Shift зберігає її висоту; Ctrl/⌘-клацання видаляє її)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Перетягніть угору або вниз: верх стіни (Ctrl/⌘-клацання додає точку)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Перетягніть угору або вниз: це ребро верху стіни (Ctrl/⌘-клацання додає точку)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

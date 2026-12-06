@@ -10038,6 +10038,14 @@ export const ZH: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "门扇从一侧到另一侧、从地面到门头填满洞口：无门框竖料、上框或门槛",
   "Leave out curtain members": "省略幕墙杆件",
   "Curtain wall corners": "幕墙转角",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "上下拖动：此端的墙顶",
+  "Drag: this point of the wall's top (Shift keeps its height)": "拖动：墙顶的此点（按住 Shift 保持其高度）",
+  "Drag up or down: this edge of the wall's top": "上下拖动：墙顶的此边",
+  "Add point here": "在此添加点",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "拖动：墙顶的此点（按住 Shift 保持其高度；Ctrl/⌘-单击将其删除）",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "上下拖动：墙顶（Ctrl/⌘-单击添加一个点）",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "上下拖动：墙顶的此边（Ctrl/⌘-单击添加一个点）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

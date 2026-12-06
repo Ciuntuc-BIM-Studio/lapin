@@ -16165,6 +16165,14 @@ export const EL: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Τα φύλλα γεμίζουν το άνοιγμα από άκρη σε άκρη και από το δάπεδο ως το πρέκι: χωρίς ορθοστάτες κάσας, πάνω τραβέρσα ή κατωκάσι",
   "Leave out curtain members": "Παράλειψη προφίλ υαλοπετάσματος",
   "Curtain wall corners": "Γωνίες υαλοπετάσματος",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Σύρετε πάνω ή κάτω: η στέψη του τοίχου σε αυτό το άκρο",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Σύρετε: αυτό το σημείο της στέψης του τοίχου (το Shift διατηρεί το ύψος του)",
+  "Drag up or down: this edge of the wall's top": "Σύρετε πάνω ή κάτω: αυτή η ακμή της στέψης του τοίχου",
+  "Add point here": "Προσθήκη σημείου εδώ",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Σύρετε: αυτό το σημείο της στέψης του τοίχου (το Shift διατηρεί το ύψος του· Ctrl/⌘-κλικ το αφαιρεί)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Σύρετε πάνω ή κάτω: η στέψη του τοίχου (Ctrl/⌘-κλικ προσθέτει σημείο)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Σύρετε πάνω ή κάτω: αυτή η ακμή της στέψης του τοίχου (Ctrl/⌘-κλικ προσθέτει σημείο)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

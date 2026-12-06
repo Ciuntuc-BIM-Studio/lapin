@@ -4,7 +4,8 @@ import { Armchair, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDown
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofCutoutIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses, withSplit } from '../../viewport/gripKit';
-import { architectureGrips3d } from './grips3d';
+import { architectureGrips3d, wallHeights, wallTopStep } from './grips3d';
+import { profileFrame, profileGrips2d } from './wallProfileGrips';
 import { arcOf, project, type Arc } from '../../viewport/arc';
 import { arcsOf, fromPairs } from '../../viewport/contour';
 import { FloorShapeBar, EllipseShapeBar, loopOf, toggleOutlineArcs, type EllipseEdgeJson } from '../../viewport/outlineShape';
@@ -428,9 +429,15 @@ const withLayers = (own: (node: NodeDto, view?: GripView) => Grip[]) => (node: N
   return data ? layerGrips(node, data, view) : own(node, view);
 };
 
-function wallGrips(node: NodeDto): Grip[] {
+function wallGrips(node: NodeDto, view?: GripView): Grip[] {
   const c = arcOf(node.props);
   if (!c) return [];
+  // In an elevation or section that sees it square on: its top's points and edges (forum topic 392, decision 1219).
+  if (view?.frame && (view.frame.up[2] ?? 0) > 0.5) {
+    const h = wallHeights(node);
+    const pf = profileFrame(node, h.base, h.height);
+    return pf ? profileGrips2d(pf, view, (by) => wallTopStep(node, by)) : [];
+  }
   const flipped = usageOf(useSession.getState(), node.id)?.negative ?? false;
   // A wall that keeps a reference line (decision 685) is dragged by it: its grips on that line, the axis following at its distance.
   const ref = referenceArc(node.props);

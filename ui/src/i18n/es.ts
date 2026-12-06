@@ -10046,6 +10046,14 @@ export const ES: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Las hojas llenan el hueco de lado a lado y del suelo al dintel: sin jambas, cabecero ni umbral",
   "Leave out curtain members": "Omitir perfiles del muro cortina",
   "Curtain wall corners": "Esquinas del muro cortina",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Arrastre arriba o abajo: la coronación del muro en este extremo",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Arrastre: este punto de la coronación del muro (Mayús mantiene su altura)",
+  "Drag up or down: this edge of the wall's top": "Arrastre arriba o abajo: este borde de la coronación del muro",
+  "Add point here": "Añadir un punto aquí",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Arrastre: este punto de la coronación del muro (Mayús mantiene su altura; Ctrl/⌘-clic lo quita)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Arrastre arriba o abajo: la coronación del muro (Ctrl/⌘-clic añade un punto)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Arrastre arriba o abajo: este borde de la coronación del muro (Ctrl/⌘-clic añade un punto)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

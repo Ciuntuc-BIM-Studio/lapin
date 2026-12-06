@@ -197,6 +197,14 @@ The wall stays a wall: its thickness, its layers, its joins and its doors and wi
 
 ![The house's west wall as a gable, its window kept](shots/wall-profile-3d.webp)
 
+#### Its top edited in place
+
+You can also shape the top right on the wall, without the sketch. Select a straight wall in the 3D view: besides its top's own grip, its top's two ends have grips. Drag one up or down and the wall follows as you drag (Lapin builds it as it would be and draws it over the view); let go and the wall keeps that top, one step to undo. Once the wall has a top of its own, each of its points and the middle of each of its edges have a grip: a point moves up, down and along the wall (<kbd>Shift</kbd> keeps its height; the two ends only go up and down), an edge moves up or down with both its points. Right-click an edge's grip for **Add point here**, a point's for **Remove point**. The same grips show in an elevation or a section that looks at the wall square on (within 5°): there <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-click on an edge's grip adds a point, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-drag adds one where you let go, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-click on a point takes it out, and the top is drawn as the drag would make it. A point stays between its neighbours along the wall and 50 mm over the base at least, and moves in 10 mm steps unless it snaps to something. Use **Profile…** for typed sizes, constraints and arcs; curved walls keep a flat top.
+
+![A wall's top dragged into a gable in 3D, the wall drawn as it will be](shots/wall-profile-grips-3d.webp)
+
+![The same top's grips in the south elevation](shots/wall-profile-grips-elevation.webp)
+
 ### A leaning wall
 
 A straight wall can lean out of plumb: a battered facade, a retaining wall towards its earth, a sloping gallery wall. **Lean** in its properties takes the angle in degrees from vertical: a positive angle tilts the wall towards its left face (L, left of the direction it was drawn in), a negative one towards its right face (R). Beside it Lapin shows the batter as civil drawings give it (10° is about 5.7:1). Select several walls and type the angle once: they all lean, in one undo step. Empty gives each wall its type's lean back; a wall type has the same **Lean** in Wall types, for all its walls.

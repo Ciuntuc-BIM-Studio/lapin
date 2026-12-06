@@ -16154,6 +16154,14 @@ export const RU: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Полотна заполняют проём от края до края и от пола до перемычки: без стоек коробки, верхнего бруса и порога",
   "Leave out curtain members": "Убрать профили витража",
   "Curtain wall corners": "Углы витража",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Перетащите вверх или вниз: верх стены на этом конце",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Перетащите: эта точка верха стены (Shift сохраняет её высоту)",
+  "Drag up or down: this edge of the wall's top": "Перетащите вверх или вниз: это ребро верха стены",
+  "Add point here": "Добавить точку здесь",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Перетащите: эта точка верха стены (Shift сохраняет её высоту; Ctrl/⌘-щелчок удаляет её)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Перетащите вверх или вниз: верх стены (Ctrl/⌘-щелчок добавляет точку)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Перетащите вверх или вниз: это ребро верха стены (Ctrl/⌘-щелчок добавляет точку)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

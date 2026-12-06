@@ -2077,6 +2077,69 @@ export const scenes = [
     },
   },
   {
+    // A wall's top edited in place (forum topic 392, Leo9idas; decision 1219): the south wall selected in 3D shows grips on its top's
+    // ends; its east end dragged up makes it a monopitch (the engine's ghost of the wall following the drag), Add point here on the
+    // top's edge puts a point at its middle, dragged up into a gable. In the south elevation the same grips, the top dragged there.
+    id: 'wall-profile-grips',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const w = walls[0];
+      const page = t.page;
+      await t.ui({ view: '3d', selection: w, selected: [w] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 0, z: 2.5 }, azimuth: -Math.PI * 0.6, pitch: -0.3, distance: 20 }, false));
+      await t.wait(1200);
+      const g3 = async (key) => { const r = await page.locator(`[data-grip3d="${key}"][data-owner="${w}"] circle`).first().boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
+      const wall = async () => (await t.nodes()).find((n) => n.id === w);
+      t.expect(!!(await g3('profile:p0')) && !!(await g3('profile:p1')) && !!(await g3('top')), 'a flat wall shows its top\'s ends beside its top\'s grip in 3D');
+      // The east end up: the engine's ghost follows the drag; let go, the wall is a monopitch, one undo step.
+      const [ex, ey] = (await g3('profile:p1')) ?? [0, 0];
+      await page.mouse.move(ex, ey);
+      await page.mouse.down();
+      await page.mouse.move(ex, ey - 50, { steps: 8 });
+      await t.until(async () => (await page.locator('[data-testid=grip3d-ghost]').count()) === 1, 'the wall as the drag would make it is drawn while the end moves');
+      await page.mouse.up();
+      await t.until(async () => Array.isArray((await wall()).props.topProfile), 'let go, the wall keeps a top of its own');
+      const mono = (await wall()).props.topProfile;
+      t.expect(mono.length === 2 && mono[1][1] > mono[0][1] + 0.2, `its east end higher (${JSON.stringify(mono)})`);
+      // Add point here on the top's edge, then that point dragged up and along: a gable.
+      const [mx, my] = (await g3('profile:e0')) ?? [0, 0];
+      await page.mouse.click(mx, my, { button: 'right' });
+      await page.locator('.context-menu').getByRole('menuitem', { name: 'Add point here' }).click();
+      await t.until(async () => (await wall()).props.topProfile?.length === 3, 'Add point here puts a point on the top');
+      await t.wait(600);
+      const [px, py] = (await g3('profile:p1')) ?? [0, 0];
+      await page.mouse.move(px, py);
+      await page.mouse.down();
+      await page.mouse.move(px, py - 70, { steps: 10 });
+      await t.until(async () => (await page.locator('[data-testid=grip3d-ghost]').count()) === 1, 'the ghost follows the new point');
+      await t.wait(500);
+      await t.shot('wall-profile-grips-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await page.mouse.up();
+      await t.until(async () => { const p = (await wall()).props.topProfile; return p?.length === 3 && p[1][1] > Math.max(p[0][1], p[2][1]) + 0.2; }, 'let go, the wall is a gable');
+      // The south elevation sees the wall square on: the same points and edges, the peak dragged down there.
+      await t.cmd('view.create', { kind: 'elevation', direction: 'south', name: 'South' });
+      await openFromBrowser(t, 'South', 2500);
+      await t.ui({ selection: w, selected: [w] });
+      await t.wait(1000);
+      const peak = page.locator('[data-testid=drawing] [data-grip="profile:p1"]').first();
+      t.expect((await peak.count()) === 1 && (await page.locator('[data-testid=drawing] [data-grip^="profile:e"]').count()) === 2, 'the elevation shows the top\'s points and edges');
+      const before = (await wall()).props.topProfile[1][1];
+      const r = await peak.boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2 + 30, { steps: 8 });
+      await t.wait(400);
+      t.expect(await page.locator('[data-testid=grip-trace]').count() === 1, 'the top is drawn as the drag would make it');
+      await t.shot('wall-profile-grips-elevation', { of: '[data-testid=drawing]', pad: 0 });
+      await page.mouse.up();
+      await t.until(async () => (await wall()).props.topProfile[1][1] < before - 0.1, 'dragged down in the elevation, the peak is lower');
+    },
+  },
+  {
     // Leaning walls (in-app report #191, plan-wall-lean-taper L1): two walls joined at a corner, both selected, 10° typed in Lean in
     // their properties (one undo step, the batter shown beside it); both lean, their corner on their faces' planes, the door leaning
     // with its wall. Seen in 3D.

@@ -16176,6 +16176,14 @@ export const SV: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Dörrbladen fyller öppningen från sida till sida och från golv till överstycke: inga karmsidor, överkarm eller tröskel",
   "Leave out curtain members": "Utelämna glasfasadprofiler",
   "Curtain wall corners": "Glasfasadens hörn",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Dra uppåt eller nedåt: väggens överkant vid denna ände",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Dra: denna punkt på väggens överkant (Skift behåller dess höjd)",
+  "Drag up or down: this edge of the wall's top": "Dra uppåt eller nedåt: denna kant av väggens överkant",
+  "Add point here": "Lägg till punkt här",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Dra: denna punkt på väggens överkant (Skift behåller dess höjd; Ctrl/⌘-klick tar bort den)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Dra uppåt eller nedåt: väggens överkant (Ctrl/⌘-klick lägger till en punkt)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Dra uppåt eller nedåt: denna kant av väggens överkant (Ctrl/⌘-klick lägger till en punkt)",
 };
 
 /** Phrases with a number or a name in them. */

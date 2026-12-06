@@ -10007,6 +10007,14 @@ export const IT: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Le ante riempiono il vano da lato a lato e dal pavimento all'architrave: niente montanti di telaio, traverso superiore o soglia",
   "Leave out curtain members": "Ometti profili della facciata continua",
   "Curtain wall corners": "Angoli della facciata continua",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Trascina su o giù: la sommità del muro a questa estremità",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Trascina: questo punto della sommità del muro (Maiusc mantiene la sua altezza)",
+  "Drag up or down: this edge of the wall's top": "Trascina su o giù: questo lato della sommità del muro",
+  "Add point here": "Aggiungi un punto qui",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Trascina: questo punto della sommità del muro (Maiusc mantiene la sua altezza; Ctrl/⌘-clic lo rimuove)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Trascina su o giù: la sommità del muro (Ctrl/⌘-clic aggiunge un punto)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Trascina su o giù: questo lato della sommità del muro (Ctrl/⌘-clic aggiunge un punto)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

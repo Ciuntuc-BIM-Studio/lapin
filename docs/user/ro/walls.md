@@ -195,6 +195,14 @@ Peretele rămâne perete: grosimea, straturile, îmbinările, ușile și ferestr
 
 ![Peretele de vest al casei ca fronton, cu fereastra păstrată](shots/wall-profile-3d.webp)
 
+#### Vârful lui modificat pe loc
+
+Vârful se poate forma și direct pe perete, fără schiță. Selectează un perete drept în vederea 3D: pe lângă mânerul vârfului, cele două capete ale vârfului au mânere. Trage unul în sus sau în jos și peretele urmează tragerea (Lapin îl construiește cum ar fi și îl desenează peste vedere); la eliberare peretele păstrează acel vârf, un singur pas de anulare. Odată ce peretele are un vârf al lui, fiecare punct și mijlocul fiecărei laturi au un mâner: un punct se mută în sus, în jos și de-a lungul peretelui (<kbd>Shift</kbd> îi păstrează înălțimea; cele două capete doar în sus și în jos), o latură se mută în sus sau în jos cu ambele puncte. Clic dreapta pe mânerul unei laturi dă **Adaugă un punct aici**, pe al unui punct **Elimină punctul**. Aceleași mânere apar într-o fațadă sau o secțiune care privește peretele din față (în 5°): acolo <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-clic pe mânerul unei laturi adaugă un punct, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-tragerea adaugă unul unde îl lași, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>-clic pe un punct îl scoate, iar vârful e desenat cum l-ar face tragerea. Un punct rămâne între vecinii lui de-a lungul peretelui și la cel puțin 50 mm peste bază și se mută în pași de 10 mm, dacă nu se prinde de ceva. Pentru dimensiuni scrise, constrângeri și arce folosește **Profil…**; pereții curbi păstrează vârful drept.
+
+![Vârful unui perete tras într-un fronton în 3D, peretele desenat cum va fi](shots/wall-profile-grips-3d.webp)
+
+![Mânerele aceluiași vârf în fațada de sud](shots/wall-profile-grips-elevation.webp)
+
 ### Un perete înclinat
 
 Un perete drept se poate înclina față de verticală: o fațadă înclinată, un zid de sprijin spre pământul lui, un perete de galerie în pantă. **Înclinare**, în proprietățile lui, primește unghiul în grade față de verticală: un unghi pozitiv înclină peretele spre fața lui stângă (L, la stânga direcției în care a fost desenat), unul negativ spre fața dreaptă (R). Lângă el Lapin arată panta cum o dau desenele de construcții (10° înseamnă cam 5,7:1). Selectați mai mulți pereți și scrieți unghiul o dată: se înclină toți, într-un singur pas de anulare. Gol îi dă fiecărui perete înapoi înclinarea tipului; un tip de perete are aceeași **Înclinare** în Tipuri de pereți, pentru toți pereții lui.

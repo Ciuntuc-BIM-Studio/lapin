@@ -47,7 +47,13 @@ Forum topic 392 (benlungu, with an addition by Leo9idas), decisions 1217–1219.
   drafts of halftone links and DXF imports, underlays in 3D, property lines. The edit scopes' 3D fade follows it (18 % at 50).
   The background pen of sections (Cut + near) keeps its own grey: it is a pen, not a halftone.
 
-## 3. Stage 2, proposed: grips on the wall itself (decision 1219)
+## 3. Stage 2, built: grips on the wall itself (decisions 1219, 1350)
+
+Built on 07.12.2026 as described below, with these choices: a flat wall shows only its top's two end points (beside its top grip,
+which keeps its height or its offset from the storey); in 3D a point is dragged on the wall's plane (`Grip3D.across`) and points are
+added and removed from the grips' right-click menu; the 3D ghost is the preview mesh's edges drawn over the view; in an elevation the
+top is drawn as the drag would make it (`Grip.trace`). Snapping to the other elements' corners and edges, not to levels by name.
+
 
 What Leo9idas asks is a direct edit, not a sketch: the wall selected in an elevation, a section or 3D shows grips on its top's
 vertices and edges, and dragging one reshapes the wall as it moves, one undo step per drag.
@@ -70,7 +76,8 @@ mapping, tests and the guide), so it was not built with stage 1.
 
 ## 4. Left after stage 1
 
-- The wall does not change while its board's points are dragged, in 2D or in 3D: only Finish sketch writes it (stage 2's preview).
+- The wall does not change while its board's points are dragged, in 2D or in 3D: only Finish sketch writes it (the in-place grips of
+  stage 2 preview it; the board itself does not).
 - The board's sketch colour and halftone apply to the wall profile's board only; outline sketches (floors, roofs), a part's
   sketch and Studio's face sketches keep their look (one line each to opt in: `sketch: true` and a faded subject on their view).
 - A board opened before this build (saved open, reopened) has no sketch mode until it is opened again.

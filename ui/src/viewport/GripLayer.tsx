@@ -666,6 +666,16 @@ export function useGripEditor(o: GripEditorOptions) {
           </g>
         );
       })()}
+      {drag?.moved && !drag.offset && !drag.insert && !drag.palette && drag.members.length === 1 && drag.members[0].trace && (() => {
+        // The element's line as the drag would make it (a wall's top in an elevation, forum topic 392).
+        const z = zOf(drag.group);
+        const ps = (drag.members[0].trace!(drag.at) ?? []).map((p) => o.toScreen(p, z));
+        return ps.length >= 2 ? (
+          <g className="plan-preview" data-testid="grip-trace">
+            <path d={`M${ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')}`} className="ref-line outline offset-preview" />
+          </g>
+        ) : null;
+      })()}
       {drag?.moved && !drag.offset && !drag.insert && drag.members.length === 1 && drag.members[0].guide && (() => {
         // A guide the grip shows where it is now (a dimension line stacked on a parallel one, forum topic 236).
         const g = drag.members[0].guide!(drag.at, { alt: alt.current });

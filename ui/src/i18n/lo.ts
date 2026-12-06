@@ -10099,6 +10099,14 @@ export const LO: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "ບານປະຕູເຕັມຊ່ອງເປີດຈາກຂ້າງໜຶ່ງຫາອີກຂ້າງ ແລະ ຈາກພື້ນຫາທັບຫຼັງ: ບໍ່ມີວົງກົບ, ຫົວ ຫຼື ທໍລະນີ",
   "Leave out curtain members": "ລະເວັ້ນໂຄງຂອງຝາກະຈົກ",
   "Curtain wall corners": "ມຸມຂອງຝາກະຈົກ",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "ລາກຂຶ້ນ ຫຼື ລົງ: ຍອດຝາຢູ່ປາຍນີ້",
+  "Drag: this point of the wall's top (Shift keeps its height)": "ລາກ: ຈຸດນີ້ຂອງຍອດຝາ (Shift ຮັກສາຄວາມສູງຂອງມັນ)",
+  "Drag up or down: this edge of the wall's top": "ລາກຂຶ້ນ ຫຼື ລົງ: ຂອບນີ້ຂອງຍອດຝາ",
+  "Add point here": "ເພີ່ມຈຸດຢູ່ບ່ອນນີ້",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "ລາກ: ຈຸດນີ້ຂອງຍອດຝາ (Shift ຮັກສາຄວາມສູງຂອງມັນ; Ctrl/⌘-ຄລິກເພື່ອເອົາອອກ)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "ລາກຂຶ້ນ ຫຼື ລົງ: ຍອດຝາ (Ctrl/⌘-ຄລິກເພື່ອເພີ່ມຈຸດ)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "ລາກຂຶ້ນ ຫຼື ລົງ: ຂອບນີ້ຂອງຍອດຝາ (Ctrl/⌘-ຄລິກເພື່ອເພີ່ມຈຸດ)",
 };
 
 /** Phrases with a number or a name in them. */

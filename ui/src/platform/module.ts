@@ -283,6 +283,8 @@ export interface Grip {
    * line is always offered as the "own angle" guide.
    */
   along?: { from: Vec2; dir: Vec2 };
+  /** The element's line as the drag would make it, drawn while it is dragged (a wall's top in an elevation; forum topic 392). */
+  trace?: (at: Vec2) => Vec2[] | null;
   /** Where a drag puts it, kept to its own angles (a tag's knee, decision 331); `free` while Shift is held. */
   constrain?: (to: Vec2, free: boolean) => Vec2;
   /**
@@ -401,8 +403,18 @@ export interface Grip3D {
   title?: string;
   /** The element it belongs to (grips3dOf fills it in). */
   owner?: string;
-  /** What moving it `by` metres along `dir` does, as one engine command; null: nothing (refused before asking). */
-  step: (by: number) => GripStep | null;
+  /**
+   * A second way it moves (a unit vector across `dir`): dragged on the plane of the two, `along` metres this way (a wall's top
+   * point along the wall and up; forum topic 392, decision 1219). Shift held keeps `by` at 0 (the point keeps its height).
+   */
+  across?: Vec3;
+  /** What moving it `by` metres along `dir` (and `along` metres along `across`) does, as one engine command; null: nothing (refused before asking). */
+  step: (by: number, along?: number) => GripStep | null;
+  /**
+   * The element as the move would make it, while it is dragged (forum topic 392): an engine query answering `{parts: [{positions,
+   * indices, edges}]}` (the wall built with the dragged top), drawn as a ghost; asked again as the grip moves, one at a time.
+   */
+  preview?: (by: number, along: number) => { query: string; args: Record<string, unknown> } | null;
   /** What a click on it (pressed and let go without moving it) does, as one engine command; none: nothing. */
   click?: () => GripStep | null;
   /** Drawn filled: one of a set the user chose (a terrain's control points). */

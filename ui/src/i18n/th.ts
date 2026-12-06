@@ -16176,6 +16176,14 @@ export const TH: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "บานประตูเต็มช่องเปิดจากด้านหนึ่งถึงอีกด้านและจากพื้นถึงทับหลัง: ไม่มีวงกบข้าง บน หรือธรณีประตู",
   "Leave out curtain members": "ละเว้นโครงผนังกระจก",
   "Curtain wall corners": "มุมของผนังกระจก",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "ลากขึ้นหรือลง: ยอดผนังที่ปลายนี้",
+  "Drag: this point of the wall's top (Shift keeps its height)": "ลาก: จุดนี้ของยอดผนัง (Shift คงความสูงไว้)",
+  "Drag up or down: this edge of the wall's top": "ลากขึ้นหรือลง: ขอบนี้ของยอดผนัง",
+  "Add point here": "เพิ่มจุดที่นี่",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "ลาก: จุดนี้ของยอดผนัง (Shift คงความสูงไว้; Ctrl/⌘-คลิกเพื่อลบออก)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "ลากขึ้นหรือลง: ยอดผนัง (Ctrl/⌘-คลิกเพื่อเพิ่มจุด)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "ลากขึ้นหรือลง: ขอบนี้ของยอดผนัง (Ctrl/⌘-คลิกเพื่อเพิ่มจุด)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -16144,6 +16144,14 @@ export const LT: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Varčios užpildo angą nuo krašto iki krašto ir nuo grindų iki sąramos: be staktos statramsčių, viršutinio skersinio ar slenksčio",
   "Leave out curtain members": "Praleisti fasado sistemos profilius",
   "Curtain wall corners": "Fasado sistemos kampai",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Vilkite aukštyn arba žemyn: sienos viršus šiame gale",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Vilkite: šis sienos viršaus taškas (Shift išlaiko jo aukštį)",
+  "Drag up or down: this edge of the wall's top": "Vilkite aukštyn arba žemyn: ši sienos viršaus kraštinė",
+  "Add point here": "Pridėti tašką čia",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Vilkite: šis sienos viršaus taškas (Shift išlaiko jo aukštį; Ctrl/⌘-spustelėjimas jį pašalina)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Vilkite aukštyn arba žemyn: sienos viršus (Ctrl/⌘-spustelėjimas prideda tašką)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Vilkite aukštyn arba žemyn: ši sienos viršaus kraštinė (Ctrl/⌘-spustelėjimas prideda tašką)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

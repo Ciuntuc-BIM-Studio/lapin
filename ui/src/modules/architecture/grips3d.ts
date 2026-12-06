@@ -6,12 +6,14 @@
  * - a wall's two faces, at their middles half way up: across the wall moves it sideways (its joined neighbours' ends go
  *   with it, as the wall's update does), a curved wall's radius about its centre (architecture.updateWall);
  * - a floor's top: its offset from its storey (the thickness is its type's, as Properties has it; architecture.updateSlab);
- * - a roof's eave: its wall plate over the storey's top (eaveOffset, as its properties; architecture.updateRoof).
+ * - a roof's eave: its wall plate over the storey's top (eaveOffset, as its properties; architecture.updateRoof);
+ * - a straight wall's top, its points and edges (forum topic 392, decision 1219; wallProfileGrips.ts): a wall with a profile of
+ *   its own has them instead of its top grip, a flat one its two end points beside it.
  *
  * Each drag is one engine command, one undo step.
  */
 
-import type { Grip3D, Vec2, Vec3 } from '../../platform/module';
+import type { Grip3D, GripStep, Vec2, Vec3 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { num, storeys, typeLayers, typeOf, usageOf } from '../../engine/model';
 import { useSession } from '../../engine/session';
@@ -19,6 +21,7 @@ import { arcLength, arcOf, isArc, type Arc } from '../../viewport/arc';
 import { frameAt } from '../../viewport/gripKit';
 import { fromPairs } from '../../viewport/contour';
 import { curtainBase, curtainGridGrips3d } from './curtainGrid';
+import { profileFrame, profileGrips3d } from './wallProfileGrips';
 
 const UP: Vec3 = { x: 0, y: 0, z: 1 };
 /** The least a wall stands over its base (WallTop.MinHeight). */
@@ -86,6 +89,15 @@ export function wallAcross(c: Arc, dir: Vec2, by: number): Arc | null {
   return { a: scale(c.a), b: scale(c.b), rise: c.rise * k };
 }
 
+/** A wall's top raised `by`: its top's offset when the top goes to a storey, else its height (architecture.setWallTop); null under its least height. */
+export function wallTopStep(n: NodeDto, by: number): GripStep | null {
+  const h = wallHeights(n);
+  if (h.height + by < MIN_HEIGHT) return null;
+  return h.connected
+    ? { command: 'architecture.setWallTop', args: { ids: [n.id], topOffset: Math.round((h.offset + by) * 1e6) / 1e6 } }
+    : { command: 'architecture.setWallTop', args: { ids: [n.id], height: Math.round((h.height + by) * 1e6) / 1e6 } };
+}
+
 function wallGrips3d(n: NodeDto): Grip3D[] {
   const c = arcOf(n.props);
   if (!c || arcLength(c) < 1e-6 || n.props.reference) return [];
@@ -105,17 +117,17 @@ function wallGrips3d(n: NodeDto): Grip3D[] {
       },
     };
   };
+  // The top's points and edges, on the wall's middle between its faces (forum topic 392).
+  const pf = profileFrame(n, h.base, h.height);
+  const centre = (faces.left + faces.right) / 2;
+  const profile = pf ? profileGrips3d(pf, { x: f.left.x * centre, y: f.left.y * centre }) : [];
   return [
-    {
-      key: 'top', kind: 'height', at: at((faces.left + faces.right) / 2, h.top), dir: UP,
+    ...profile,
+    ...(pf?.own ? [] : [{
+      key: 'top', kind: 'height' as const, at: at(centre, h.top), dir: UP,
       title: h.connected ? 'Drag up or down: the top\'s offset from the storey it goes to' : 'Drag up or down: the wall\'s height',
-      step: (by) => {
-        if (h.height + by < MIN_HEIGHT) return null;
-        return h.connected
-          ? { command: 'architecture.setWallTop', args: { ids: [n.id], topOffset: Math.round((h.offset + by) * 1e6) / 1e6 } }
-          : { command: 'architecture.setWallTop', args: { ids: [n.id], height: Math.round((h.height + by) * 1e6) / 1e6 } };
-      },
-    },
+      step: (by: number) => wallTopStep(n, by),
+    }]),
     across('face:left', faces.left, 1),
     across('face:right', faces.right, -1),
   ];

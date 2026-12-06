@@ -10000,6 +10000,14 @@ export const RO: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Foile umplu golul de la o parte la alta și de la pardoseală la buiandrug: fără montanți de toc, traversă sau prag",
   "Leave out curtain members": "Omite profile de perete cortină",
   "Curtain wall corners": "Colțurile peretelui cortină",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Trage în sus sau în jos: vârful peretelui la acest capăt",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Trage: acest punct al vârfului peretelui (Shift îi păstrează înălțimea)",
+  "Drag up or down: this edge of the wall's top": "Trage în sus sau în jos: această latură a vârfului peretelui",
+  "Add point here": "Adaugă un punct aici",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Trage: acest punct al vârfului peretelui (Shift îi păstrează înălțimea; Ctrl/⌘-clic îl scoate)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Trage în sus sau în jos: vârful peretelui (Ctrl/⌘-clic adaugă un punct)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Trage în sus sau în jos: această latură a vârfului peretelui (Ctrl/⌘-clic adaugă un punct)",
 };
 
 /** Phrases with a number or a name in them. */

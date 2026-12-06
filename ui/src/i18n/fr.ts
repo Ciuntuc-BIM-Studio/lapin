@@ -10008,6 +10008,14 @@ export const FR: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Les vantaux remplissent la baie d'un côté à l'autre et du sol au linteau : ni montants de dormant, ni traverse haute, ni seuil",
   "Leave out curtain members": "Omettre des profilés de mur-rideau",
   "Curtain wall corners": "Angles du mur-rideau",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Faites glisser vers le haut ou le bas : le haut du mur à cette extrémité",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Faites glisser : ce point du haut du mur (Maj garde sa hauteur)",
+  "Drag up or down: this edge of the wall's top": "Faites glisser vers le haut ou le bas : cette arête du haut du mur",
+  "Add point here": "Ajouter un point ici",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Faites glisser : ce point du haut du mur (Maj garde sa hauteur ; Ctrl/⌘-clic le retire)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Faites glisser vers le haut ou le bas : le haut du mur (Ctrl/⌘-clic ajoute un point)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Faites glisser vers le haut ou le bas : cette arête du haut du mur (Ctrl/⌘-clic ajoute un point)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

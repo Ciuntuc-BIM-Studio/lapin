@@ -24,7 +24,7 @@
 import { useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { NodeDto } from '../engine/protocol';
-import { useSession } from '../engine/session';
+import { query, useSession } from '../engine/session';
 import { num } from '../engine/model';
 import { useUi } from '../app/store';
 import { findTool, grips3dOf } from '../platform/modules';
@@ -94,7 +94,11 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   const liveOwner = useLive((s) => s.owner);
   const selected = useUi((s) => s.selected);
   // The 3D-only grips (decision 610), the one dragged and how far, the one under the cursor.
-  const [drag3, setDrag3] = useState<{ grip: Grip3D; by: number } | null>(null);
+  // `along`: how far a grip with a second way (`across`, a wall's top point) went that way.
+  const [drag3, setDrag3] = useState<{ grip: Grip3D; by: number; along: number } | null>(null);
+  // The engine's ghost of the element as the drag would make it (Grip3D.preview, forum topic 392): its edges, model points by six.
+  const [ghost, setGhost] = useState<{ key: string; edges: number[] } | null>(null);
+  const asking = useRef<{ busy: boolean; next: { key: string; q: { query: string; args: Record<string, unknown> } } | null; epoch: number }>({ busy: false, next: null, epoch: 0 });
   const [hot3, setHot3] = useState<string | null>(null);
   const key3 = (g: Grip3D) => `${g.owner}:${g.key}`;
   // A face's grip only on a face turned to the camera (the other is behind the element).
@@ -154,6 +158,53 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     }
     return best;
   };
+  /**
+   * How far the cursor takes a grip with a second way (`across`): on the plane of its two ways, onto a corner, a middle or an edge
+   * near (both ways), else where the cursor's ray meets the plane, each way to the snap step; Shift keeps `by` at 0.
+   */
+  const plane3 = (g: Grip3D, e: { clientX: number; clientY: number; shiftKey?: boolean }): { by: number; along: number } => {
+    const a = g.across!;
+    const snapped = objectSnapsOn() ? snapAt(view, e.clientX, e.clientY, { level: g.at.z, base: g.at, axes: [], skip: new Set(selected) }) : null;
+    let by = 0, along = 0;
+    if (snapped && HEIGHT_TAKES.has(snapped.kind)) {
+      setSnap(snapped);
+      by = alongOf(g, snapped.point); along = alongOf({ at: g.at, dir: a }, snapped.point);
+    } else {
+      setSnap(null);
+      const ray = rayAt(view, e.clientX, e.clientY);
+      const n = { x: g.dir.y * a.z - g.dir.z * a.y, y: g.dir.z * a.x - g.dir.x * a.z, z: g.dir.x * a.y - g.dir.y * a.x };
+      const den = ray ? n.x * ray.dir.x + n.y * ray.dir.y + n.z * ray.dir.z : 0;
+      if (ray && Math.abs(den) > 1e-9) {
+        const k = (n.x * (g.at.x - ray.origin.x) + n.y * (g.at.y - ray.origin.y) + n.z * (g.at.z - ray.origin.z)) / den;
+        const p = { x: ray.origin.x + ray.dir.x * k, y: ray.origin.y + ray.dir.y * k, z: ray.origin.z + ray.dir.z * k };
+        by = stepped(alongOf(g, p), gridSnapStep(scale)); along = stepped(alongOf({ at: g.at, dir: a }, p), gridSnapStep(scale));
+      } else if (ray) {
+        // The plane seen edge on: up and down only.
+        by = stepped(alongGrip(g, ray) ?? 0, gridSnapStep(scale));
+      }
+    }
+    return { by: e.shiftKey ? 0 : by, along };
+  };
+  /** The engine's ghost for the grip moved so far (one query at a time, the latest move asked next). */
+  const ask3 = (g: Grip3D, by: number, along: number) => {
+    const q = g.preview?.(by, along);
+    if (!q) return;
+    const st = asking.current;
+    st.next = { key: key3(g), q };
+    if (st.busy) return;
+    const run = () => {
+      const job = st.next;
+      if (!job) { st.busy = false; return; }
+      st.next = null;
+      st.busy = true;
+      const epoch = st.epoch;
+      void query<{ parts?: { edges?: number[] }[] }>(job.q.query, job.q.args).then((r) => {
+        if (epoch === st.epoch && r?.parts) setGhost({ key: job.key, edges: r.parts.flatMap((p) => p.edges ?? []) });
+      }, () => undefined).finally(run);
+    };
+    run();
+  };
+  const unghost = () => { asking.current.epoch++; asking.current.next = null; setGhost(null); };
   /** How far the cursor takes a 3D grip: onto what it infers near (a height, a place across), else along its line to the centimetre. */
   const by3 = (g: Grip3D, e: { clientX: number; clientY: number }): number => {
     const snapped = objectSnapsOn() ? snapAt(view, e.clientX, e.clientY, { level: g.at.z, base: g.at, axes: [], skip: new Set(selected) }) : null;
@@ -168,9 +219,10 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     return t0 == null ? 0 : stepped(t0, gridSnapStep(scale), g.measure);
   };
   // Let go where it was taken: a click, which some grips answer (a terrain point made a control).
-  const drop3 = (g: Grip3D, by: number) => {
+  const drop3 = (g: Grip3D, by: number, along = 0) => {
     if (g.dims) setFocus(key3(g));
-    if (Math.abs(by) > 1e-6) void runSteps([g.step(by)]); else if (g.click) void runSteps([g.click()]);
+    unghost();
+    if (Math.abs(by) > 1e-6 || Math.abs(along) > 1e-6) void runSteps([g.step(by, along)]); else if (g.click) void runSteps([g.click()]);
   };
   /** A right-click on a 3D grip: its menu (forum topic 401); on a plan grip drawn in 3D, the plan's. The browser's never shows over a grip. */
   const menu3 = (e: React.MouseEvent) => {
@@ -200,9 +252,10 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     const g = hit3(e);
     if (!g) return false;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    setDrag3({ grip: g, by: 0 });
-    // The distance typed: a length along the grip's line (its sign the cursor's side), Enter takes it.
-    liveBegin('grip3d', { x: 0, y: 0 }, (p) => { drop3(g, p.x); setDrag3(null); setSnap(null); liveEnd('grip3d'); });
+    setDrag3({ grip: g, by: 0, along: 0 });
+    // The distance typed: a length along the grip's line (its sign the cursor's side), Enter takes it; on a plane (`across`), x the
+    // second way and y the first (a wall's top point: along the wall, up).
+    liveBegin('grip3d', { x: 0, y: 0 }, (p) => { drop3(g, g.across ? p.y : p.x, g.across ? p.x : 0); setDrag3(null); setSnap(null); liveEnd('grip3d'); });
     liveCursor({ x: 0, y: 0 });
     return true;
   };
@@ -212,31 +265,47 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if ((g ? key3(g) : null) !== hot3) setHot3(g ? key3(g) : null);
       return !!g;
     }
+    if (drag3.grip.across) {
+      const m = plane3(drag3.grip, e);
+      liveCursor({ x: m.along, y: m.by });
+      const typed = livePoint({ ...useLive.getState(), cursor: { x: m.along, y: m.by } });
+      const next = typed ? { by: typed.y, along: typed.x } : m;
+      setDrag3({ ...drag3, ...next });
+      ask3(drag3.grip, next.by, next.along);
+      return true;
+    }
     const raw = by3(drag3.grip, e);
     liveCursor({ x: raw, y: 0 });
     const typed = livePoint({ ...useLive.getState(), cursor: { x: raw, y: 0 } });
-    setDrag3({ ...drag3, by: typed ? typed.x : raw });
+    const by = typed ? typed.x : raw;
+    setDrag3({ ...drag3, by });
+    ask3(drag3.grip, by, 0);
     return true;
   };
   const up3 = (): boolean => {
     if (!drag3) return false;
-    drop3(drag3.grip, drag3.by);
+    drop3(drag3.grip, drag3.by, drag3.along);
     setDrag3(null);
     setSnap(null);
     liveEnd('grip3d');
     return true;
   };
+  /** Where a 3D grip is when moved `by` along its line and `along` across (its second way). */
+  const movedTo = (g: Grip3D, by: number, along = 0): Vec3 => {
+    const a = g.across ?? { x: 0, y: 0, z: 0 };
+    return { x: g.at.x + g.dir.x * by + a.x * along, y: g.at.y + g.dir.y * by + a.y * along, z: g.at.z + g.dir.z * by + a.z * along };
+  };
   /** A 3D grip: a disc on a short stem along its line (both ways), its arrowheads pointing the ways it moves. */
   const shape3 = (g: Grip3D) => {
     const on = drag3 && key3(drag3.grip) === key3(g);
-    const at = on ? { x: g.at.x + g.dir.x * drag3!.by, y: g.at.y + g.dir.y * drag3!.by, z: g.at.z + g.dir.z * drag3!.by } : g.at;
+    const at = on ? movedTo(g, drag3!.by, drag3!.along) : g.at;
     const q = project(at), r = project({ x: at.x + g.dir.x * 0.01, y: at.y + g.dir.y * 0.01, z: at.z + g.dir.z * 0.01 });
     if (!q) return null;
     const l = r ? Math.hypot(r.x - q.x, r.y - q.y) : 0;
     const [ux, uy] = r && l > 1e-6 ? [(r.x - q.x) / l, (r.y - q.y) / l] : [0, -1];
     const [nx, ny] = [-uy, ux];
     const head = (k: number) => `M${q.x + ux * 15 * k} ${q.y + uy * 15 * k}L${q.x + ux * 9 * k + nx * 4} ${q.y + uy * 9 * k + ny * 4}L${q.x + ux * 9 * k - nx * 4} ${q.y + uy * 9 * k - ny * 4}Z`;
-    const cls = `grip3d ${g.kind}${g.marked ? ' marked' : ''}${on ? ' on' : hot3 === key3(g) ? ' hot' : ''}`;
+    const cls = `grip3d ${g.kind}${g.across ? ' plane' : ''}${g.marked ? ' marked' : ''}${on ? ' on' : hot3 === key3(g) ? ' hot' : ''}`;
     return (
       <g key={key3(g)} data-grip3d={g.key} data-owner={g.owner}>
         <line x1={q.x - ux * 10} y1={q.y - uy * 10} x2={q.x + ux * 10} y2={q.y + uy * 10} className="grip3d-stem" />
@@ -248,10 +317,20 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       </g>
     );
   };
-  const guide3 = drag3 && Math.abs(drag3.by) > 1e-6 ? (() => {
-    const g = drag3.grip, a = project(g.at), b = project({ x: g.at.x + g.dir.x * drag3.by, y: g.at.y + g.dir.y * drag3.by, z: g.at.z + g.dir.z * drag3.by });
+  const guide3 = drag3 && (Math.abs(drag3.by) > 1e-6 || Math.abs(drag3.along) > 1e-6) ? (() => {
+    const g = drag3.grip, a = project(g.at), b = project(movedTo(g, drag3.by, drag3.along));
     return a && b ? { a, b } : null;
   })() : null;
+  // The ghost's edges on the screen, while its grip is dragged.
+  const ghostPath = ghost && drag3 && ghost.key === key3(drag3.grip) ? (() => {
+    let d = '';
+    const e = ghost.edges;
+    for (let i = 0; i + 5 < e.length; i += 6) {
+      const a = project({ x: e[i]!, y: e[i + 1]!, z: e[i + 2]! }), b = project({ x: e[i + 3]!, y: e[i + 4]!, z: e[i + 5]! });
+      if (a && b) d += `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+    }
+    return d;
+  })() : '';
   const mark = snap ? project(snap.point) : null;
   const guide = snap?.guide ? [project(snap.guide.from), project(snap.guide.to)] : null;
   const markClass = snap?.kind === 'Endpoint' ? 'sketch-end' : snap?.kind === 'Midpoint' ? 'sketch-mid' : snap?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
@@ -266,9 +345,10 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
           const g = drag3?.grip.dims ? drag3.grip : !drag3 && focus ? grips3.find((x) => key3(x) === focus && x.dims) : undefined;
           return g?.dims ? <g data-testid="grip3d-dims"><Marks items={shown(g, g.dims(drag3 ? drag3.by : 0))} live={!drag3} /></g> : null;
         })()}
+        {ghostPath && <path d={ghostPath} className="grip3d-ghost" data-testid="grip3d-ghost" pointerEvents="none" />}
         {guide3 && <g className="plan-preview" data-testid="grip3d-drag">
           <line x1={guide3.a.x} y1={guide3.a.y} x2={guide3.b.x} y2={guide3.b.y} className="grip3d-guide" />
-          <text x={guide3.b.x + 12} y={guide3.b.y - 10}>{drag3!.by > 0 ? '+' : ''}{formatLength(drag3!.by)}</text>
+          <text x={guide3.b.x + 12} y={guide3.b.y - 10}>{drag3!.grip.across ? `${formatLength(drag3!.along)} · ${drag3!.by > 0 ? '+' : ''}${formatLength(drag3!.by)}` : `${drag3!.by > 0 ? '+' : ''}${formatLength(drag3!.by)}`}</text>
         </g>}
         {mark && <g className="face-sketch">
           {guide?.[0] && guide[1] && <line x1={guide[0].x} y1={guide[0].y} x2={guide[1].x} y2={guide[1].y} className={`sketch-guide ${snap!.guide!.color}`} />}
@@ -277,7 +357,7 @@ export function Grips3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       </svg>
       {mark && snap && <div className={`face-sketch-snap-name ${snap.color ?? ''}`} style={{ left: mark.x + 10, top: mark.y + 8 }} data-grip3d="inference">{snap.kind}</div>}
       {liveOwner === 'grip' && <LiveBox toScreen={(p) => toScreen(p, plane.current)} />}
-      {liveOwner === 'grip3d' && drag3 && <LiveBox toScreen={(p) => project({ x: drag3.grip.at.x + drag3.grip.dir.x * p.x, y: drag3.grip.at.y + drag3.grip.dir.y * p.x, z: drag3.grip.at.z + drag3.grip.dir.z * p.x }) ?? { x: -9999, y: -9999 }} />}
+      {liveOwner === 'grip3d' && drag3 && <LiveBox toScreen={(p) => project(drag3.grip.across ? movedTo(drag3.grip, p.y, p.x) : movedTo(drag3.grip, p.x)) ?? { x: -9999, y: -9999 }} />}
     </>
   );
 }

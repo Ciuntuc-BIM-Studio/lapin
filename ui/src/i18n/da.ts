@@ -10041,6 +10041,14 @@ export const DA: Record<string, string> = {
   "The leaves fill the opening from side to side and from the floor to the head: no jambs, head or threshold": "Fløjene fylder åbningen fra side til side og fra gulv til overligger: ingen karmsider, overkarm eller bundstykke",
   "Leave out curtain members": "Udelad facadeprofiler",
   "Curtain wall corners": "Glasfacadens hjørner",
+  // A wall's top edited in place (forum topic 392, decision 1219).
+  "Drag up or down: the wall's top at this end": "Træk op eller ned: væggens top i denne ende",
+  "Drag: this point of the wall's top (Shift keeps its height)": "Træk: dette punkt på væggens top (Skift bevarer dets højde)",
+  "Drag up or down: this edge of the wall's top": "Træk op eller ned: denne kant af væggens top",
+  "Add point here": "Tilføj punkt her",
+  "Drag: this point of the wall's top (Shift keeps its height; Ctrl/⌘-click takes it out)": "Træk: dette punkt på væggens top (Skift bevarer dets højde; Ctrl/⌘-klik fjerner det)",
+  "Drag up or down: the wall's top (Ctrl/⌘-click adds a point)": "Træk op eller ned: væggens top (Ctrl/⌘-klik tilføjer et punkt)",
+  "Drag up or down: this edge of the wall's top (Ctrl/⌘-click adds a point)": "Træk op eller ned: denne kant af væggens top (Ctrl/⌘-klik tilføjer et punkt)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
