@@ -494,3 +494,13 @@ Exportul IFC scrie valoarea calculată ca *ThermalTransmittance* în *Pset_WallC
 ## Pereți sub acoperiș
 
 Pereții de pe același nivel cu un acoperiș se opresc singuri sub el și urcă până la frontoanele lui. Pentru un perete de pe alt nivel, selectează-l și alege **Arhitectură → Atașează la acoperiș** (<kbd>AR</kbd>), apoi dă clic pe acoperiș, sau pe orice alt corp până la care trebuie să urce peretele: un solid din Studio, un element importat. Vezi [Plăci și acoperișuri](floors-roofs.md).
+
+## Baza peretelui pe ce e sub el
+
+Un perete poate sta pe ce e sub el în locul bazei proprii: o fundație în trepte, un planșeu mai jos sau mai sus decât nivelul lui, o grindă, o scară, un acoperiș, terenul sau vârful altui perete. Selectează pereții, alege **Arhitectură → Atașează baza** (<kbd>AB</kbd>) și dă clic pe ce stau; clic pe alte elemente le adaugă (o fundație din bucăți). Unde elementul e sub baza peretelui, peretele coboară până la fața lui de sus; unde urcă în perete, peretele e tăiat după el; unde nu e nimic sub el, peretele își păstrează baza. Peretele urmează elementul când acesta se mută sau se schimbă, baza, înălțimea, ușile și ferestrele lui rămân cum sunt, iar fiecare atașare e un singur pas de anulare. **Detașează baza** pune pereții înapoi pe baza lor. Un element șters e lăsat, iar **Probleme** o spune când sub perete nu mai rămâne nimic. Pereții curbi își păstrează baza.
+
+![Un perete care stă pe o fundație în trepte și pe un planșeu care urcă în el](shots/wall-bottom.webp)
+
+## Un perete tăiat de alt element
+
+Ca să tai un perete cu alt element și să păstrezi tăietura vie (Cut Geometry din Revit), selectează întâi peretele, apoi Shift-clic pe elementele care îl taie, și alege **Studio → Scade**. Peretele pierde ce ocupă ele, în 3D, în planuri și secțiuni și în cantități, și le urmează când se mută; ele rămân desenate și editabile. **Anulează operația** face peretele întreg din nou. Vezi [Studio](studio.md#booleene).

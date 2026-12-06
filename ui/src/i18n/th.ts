@@ -16292,6 +16292,11 @@ export const TH: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด: โครงการที่มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกจะถูกบันทึกลงไฟล์ตามช่วงเวลานี้ ในแอปบนเดสก์ท็อป หลังจากที่บันทึกเป็นไฟล์แล้วครั้งหนึ่ง (ไฟล์ → บันทึกเป็น… ในครั้งแรก) นอกจากนี้ Lapin ยังเก็บบันทึกการกู้คืนของทุกการเปลี่ยนแปลง: หลังจากแอปขัดข้อง หน้าจอเริ่มต้นจะแสดง กู้คืน ข้างโครงการ.",
   "Place the part shown on sheet…": "วางส่วนที่แสดงลงบนแผ่นงาน…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "ส่วนที่แสดงบนหน้าจอ ตัดให้พอดีกับส่วนนั้น: ขอบเขตมุมมองของมุมมอง (ลากขอบของมันในมุมมองภายหลัง).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "ยึดฐาน",
+  "Detach bottom": "ปลดฐาน",
+  "Select the walls first, then click the floor, footing or body they stand on.": "เลือกผนังก่อน แล้วคลิกพื้น ฐานราก หรือวัตถุที่ผนังตั้งอยู่.",
+  "Select the walls whose bottom to detach.": "เลือกผนังที่ต้องการปลดฐาน.",
 };
 
 /** Phrases with a number or a name in them. */

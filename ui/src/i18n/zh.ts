@@ -10154,6 +10154,11 @@ export const ZH: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "默认关闭。开启后：有未保存更改的项目会按此间隔保存到其文件中，适用于桌面应用，且需已保存过一次到文件（首次请用 文件 → 另存为…）。此外，Lapin 会为每次更改保留恢复日志：崩溃后，起始屏幕会在项目旁显示恢复。",
   "Place the part shown on sheet…": "将所示部分放置到图纸上…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "屏幕上所示的部分，并裁剪到该范围：视图的视图边界（其边稍后在视图中拖动）。",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "附着底部",
+  "Detach bottom": "分离底部",
+  "Select the walls first, then click the floor, footing or body they stand on.": "请先选择墙体，然后单击其所立于的楼板、基础或实体。",
+  "Select the walls whose bottom to detach.": "请选择要分离底部的墙体。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

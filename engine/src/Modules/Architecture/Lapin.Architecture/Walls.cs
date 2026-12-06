@@ -275,6 +275,7 @@ public static partial class Walls
         var problems = new List<string>();
         if (WallTop.Problem(m, wall) is { } topProblem) problems.Add(topProblem);
         if (WallTops.Problem(m, wall, services) is { } attachProblem) problems.Add(attachProblem);
+        if (WallBottoms.Problem(m, wall, services) is { } bottomProblem) problems.Add(bottomProblem);
         // A leaning wall, or one joined to a leaning wall: lofted between its layouts at its base and its top (plan-wall-lean-taper, L1).
         // One that has a lean stage 1 cannot build stands plumb and says why.
         // A tapered wall (L2) likewise, one face plumb; one it cannot build keeps its thickness and says why.
@@ -326,6 +327,10 @@ public static partial class Walls
         var axisDir = (End(wall) - Start(wall)).Normalized();
         var roofTop = WallTops.Profile(wall, new RoofTop.WallAxis(Start(wall), axisDir, (End(wall) - Start(wall)).Length, z, height, yMax - yMin), m, services);
         var built = roofTop == null ? height : Math.Max(height, roofTop.Max(p => p.V));
+        // Its bottom on the bodies under it (GitHub #34, decision 1351): the layers that start at the base go down to the lowest of
+        // them, then the body is cut along their top faces.
+        var bottom = WallBottoms.Profile(wall, new RoofTop.WallAxis(Start(wall), axisDir, (End(wall) - Start(wall)).Length, z, height, yMax - yMin), m, services);
+        var drop = bottom == null ? 0 : Math.Max(0, -bottom.Min(p => p.V));
 
         // Openings take their boxes out of every part they reach; the plan shows the gaps where they cross the cut.
         var openings = Openings.PlacedOn(m, wall.Id);
@@ -405,6 +410,7 @@ public static partial class Walls
                 // The core of a zoned wall is its zones, bottom to top; every other layer runs the whole height.
                 // Under a roof a layer going up to it follows it, its top extent moving the roof's cut (stage 3).
                 var (below, above) = HeightExtents(extents, band, height, roofTop != null);
+                if (drop > 0 && (band.Z0 ?? 0) <= 1e-9) below += drop;
                 if (band.Core && zones.Count > 0)
                 {
                     for (var zi = 0; zi < zones.Count; zi++)
@@ -470,6 +476,17 @@ public static partial class Walls
                     catch (InvalidOperationException ex) { problems.Add($"{part.Name}: the roof could not be cut ({ex.Message})."); return part; }
                 }).OfType<GeometryPart>().ToList();
             }
+        }
+        // Its bottom on the bodies under it (decision 1351): what lies under their top faces taken off.
+        if (bottom != null)
+        {
+            if (booleans == null) problems.Add("The bottom needs the boolean library (manifold), missing here: the wall stands on its base.");
+            else if (WallBottoms.Below(bottom, shift, start, dir, left, z, yMin, yMax, -drop - 1) is { } under)
+                parts = parts.Select(part =>
+                {
+                    try { return booleans.Difference(part.Solid, [under], part.Solid.Tag) is { } cut && Measure.Volume(cut) > 1e-9 ? part with { Solid = cut } : null; }
+                    catch (InvalidOperationException ex) { problems.Add($"{part.Name}: its bottom could not be cut ({ex.Message})."); return part; }
+                }).OfType<GeometryPart>().ToList();
         }
         // Its own top planes, as a file gives them (AC6): cut under each, across its thickness too.
         if (WallTopPlanes.Of(wall) is { } topPlanes)

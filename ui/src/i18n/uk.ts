@@ -16270,6 +16270,11 @@ export const UK: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "За замовчуванням вимкнено. Увімкнено: проєкт із незбереженими змінами зберігається у свій файл із цим інтервалом, у настільному застосунку, після того як його один раз збережено у файл (Файл → Зберегти як… уперше). Крім того, Lapin веде журнал відновлення кожної зміни: після збою початковий екран показує Відновити поруч із проєктом.",
   "Place the part shown on sheet…": "Розмістити на аркуші показану частину…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Частина, показана на екрані, обрізана по ній: межа виду (її краї потім перетягуються у виді).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Прив'язати низ",
+  "Detach bottom": "Відв'язати низ",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Спершу виберіть стіни, потім клацніть перекриття, фундамент або тіло, на якому вони стоять.",
+  "Select the walls whose bottom to detach.": "Виберіть стіни, низ яких треба відв'язати.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

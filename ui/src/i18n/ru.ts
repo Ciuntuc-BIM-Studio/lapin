@@ -16270,6 +16270,11 @@ export const RU: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "По умолчанию выключено. Включено: проект с несохранёнными изменениями сохраняется в свой файл с этим интервалом, в настольном приложении, после того как он однажды был сохранён в файл (Файл → Сохранить как… в первый раз). Кроме того, Lapin ведёт журнал восстановления каждого изменения: после сбоя начальный экран показывает Восстановить рядом с проектом.",
   "Place the part shown on sheet…": "Поместить на лист показанную часть…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Часть, показанная на экране, обрезанная по ней: граница вида (её края затем перетаскиваются в виде).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Привязать низ",
+  "Detach bottom": "Отвязать низ",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Сначала выберите стены, затем щёлкните перекрытие, фундамент или тело, на котором они стоят.",
+  "Select the walls whose bottom to detach.": "Выберите стены, низ которых нужно отвязать.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -401,7 +401,7 @@ Each stage ports or writes its tests first, keeps `pnpm test:engine` green, and 
 | **A6** | IFC: `Lapin_Intent` round trip for the relation, the optional `IfcRelConnectsElements`, foreign files untouched, the fidelity gate | 1 | Opus |
 | **A7** | UI: the AR tool generalised, options bar, ghost from `attachPreview`, Properties lines, right-click menu, i18n, guide pages (EN + RO), one scene | 3 | Sonnet |
 | | **First version** | **14** | |
-| A8 | Wall bottoms (base on a footing's or a stair's top, on terrain) | 2 | Opus |
+| A8 | Wall bottoms (base on a footing's or a stair's top, on terrain). **Done 07.12.2026 (GitHub #34, decision 1351):** `baseIds` on the wall, `WallBottoms` (Overside along the axis), the layers from the base taken down and cut along the profile; straight walls only; the tools Attach bottom (AB) / Detach bottom | 2 | Opus |
 | A9 | Curtain walls following `WallTops.Profile` live | 1.5 | Opus |
 | A10 | Slab bottom to terrain or a body: the lowest layer thickened (a non-prismatic slab body); the terrain sampler service in civil | 2.5 | Opus |
 | A11 | Ceilings under a roof's underside (a draped board; grid ceilings stay flat) | 1.5 | Opus |

@@ -1,6 +1,6 @@
 /** Architecture: layered walls and their types, doors and windows, floors, roofs, rooms and their colours. */
 
-import { Armchair, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
+import { Armchair, ArrowDownToLine, Unlink, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofCutoutIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import { flipAcross, frameAt, holeGrips, holeRefs, outlineGrips, outlineRef, pathGrips, pathRef, toPairs, withEllipses, withSplit } from '../../viewport/gripKit';
@@ -647,6 +647,34 @@ const detachRoof: ToolDef = {
     void execute('architecture.detachFromRoof', { ids }).then(() => { if (!useSession.getState().error) notify(`${ids.length} wall(s) keep their own height.`); });
   },
 };
+/**
+ * The selected walls stand on the element clicked (GitHub #34, decision 1351): a floor, a beam, a footing, a stair, a roof, the
+ * terrain, another wall, any body under them; they go down to its top face where it is under their base and are cut by it where
+ * it rises into them, and follow it when it changes. Each element clicked is added to what they already stand on (a stepped footing
+ * in pieces); Detach bottom lets them all go.
+ */
+const BOTTOM_TARGETS = ['IfcSlab', 'IfcBeam', 'IfcFooting', 'IfcStair', 'IfcRamp', 'IfcRoof', 'IfcWall', 'IfcGeographicElement', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcColumn', 'IfcRailing'];
+const attachBottom: ToolDef = {
+  id: 'architecture.attachBottom', label: 'Attach bottom', icon: ArrowDownToLine, shortcut: 'AB',
+  gesture: { kind: 'pick', types: BOTTOM_TARGETS },
+  complete: async ({ entity }) => {
+    const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall' && id !== entity?.id);
+    if (!entity) return;
+    if (!ids.length) { notify('Select the walls first, then click the floor, footing or body they stand on.'); return; }
+    await execute('element.attachTo', { ids, end: 'bottom', targets: [entity.id], add: true });
+    if (useSession.getState().error) return;
+    notify(`${ids.length} wall(s) stand on ${entity.name}.`);
+  },
+};
+/** The selected walls stand on their own base again. */
+const detachBottom: ToolDef = {
+  id: 'architecture.detachBottom', label: 'Detach bottom', icon: Unlink,
+  run: () => {
+    const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall');
+    if (!ids.length) { notify('Select the walls whose bottom to detach.'); return; }
+    void execute('element.detach', { ids, end: 'bottom' }).then(() => { if (!useSession.getState().error) notify(`${ids.length} wall(s) stand on their own base.`); });
+  },
+};
 const wallTypes: ToolDef = { id: 'architecture.wallTypes', label: 'Wall types', icon: WallTypesIcon, run: () => useUi.setState({ dialog: 'wallTypes' }) };
 /** The command line's bar while a door or window is being placed. */
 function FillPlacingHint() {
@@ -973,7 +1001,7 @@ const architecture: LapinModule = {
       { label: 'Sunshades', tools: [sunshade], small: [sunshadeAlong, sunshadeSchedule, rollerShutterSchedule] },
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [wallSweep, wallReveal], small: [sweepSelected, revealSelected, wallSweepSchedule] },
-      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, editLayers] },
+      { label: 'Joins', tools: [join], small: [mitreNew, joinCapture, filletChamferTools, attachRoof, detachRoof, attachBottom, detachBottom, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
       { label: 'Area', tools: [area], small: [areaOutline, areaSchemes, areaLegend] },

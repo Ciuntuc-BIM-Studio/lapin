@@ -10157,6 +10157,11 @@ export const DA: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Fra som standard. Til: et projekt med ugemte ændringer gemmes i sin fil så ofte, i desktop-appen, når det én gang er gemt i en fil (Filer → Gem som… første gang). Desuden fører Lapin en gendannelseslog over hver ændring: efter et nedbrud viser startskærmen Gendan ved siden af projektet.",
   "Place the part shown on sheet…": "Placer den viste del på arket…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Den del, der vises på skærmen, beskåret til den: en visningsafgrænsning af visningen (dens kanter trækkes senere i visningen).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Fastgør bund",
+  "Detach bottom": "Frigør bund",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Vælg først væggene, og klik derefter på dækket, fundamentet eller det legeme, de står på.",
+  "Select the walls whose bottom to detach.": "Vælg de vægge, hvis bund skal frigøres.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

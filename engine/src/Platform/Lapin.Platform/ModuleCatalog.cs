@@ -182,6 +182,12 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
 
     public IReadOnlyList<Solid> For(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds) => [.. ForEach(target, model, bounds).Select(x => x.Solid)];
 
+    /// <summary>The elements a live Subtract takes <paramref name="tool"/> out of (it is their tool, IfcRelInterferesElements): they never cut it by the cut order.</summary>
+    static IEnumerable<string> SubtractedFrom(Entity tool, IModelView model) =>
+        model.RelationsOf(tool.Id, IfcClass.RelInterferesElements)
+            .Where(r => r.Relating != tool.Id && r.Related.Contains(tool.Id) && ((string?)r.Attrs?["interferenceType"] ?? "Subtract") == "Subtract")
+            .Select(r => r.Relating);
+
     public IReadOnlyList<(Entity? By, Solid Solid)> ForEach(Entity target, IModelView model, (Vec3 Min, Vec3 Max) bounds)
     {
         // An element of a material that stays out of joins (forum topic 59) is cut by nothing, and cuts nothing (below).
@@ -199,7 +205,9 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             }
         // Elements joined to the target (two walls at a corner, a T or a crossing) settle their meeting layer by layer
         // in their join (testers' report #81): the higher one's envelope, square at its axis' end, would cut into the other's core.
+        // What the target cuts by a live Subtract (a wall cut by a box, GitHub #34, decision 1352) does not cut it back: it is the tool.
         var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
+        joined.UnionWith(SubtractedFrom(target, model));
         foreach (var (cls, (_, envelope)) in _cutters)
         {
             // A class that ranks without an envelope (MEP runs) cuts by its own means: not read here.
@@ -379,6 +387,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             foreach (var (e, solid, b) in BodyCutters(model))
                 if (e.Id != target.Id && Meets(b, bounds)) { model.Get(e.Id); o.Add((e, solid, double.MaxValue)); }
         var joined = IsPath(target.Class) ? Joins.Of(model, target.Id).Select(r => Joins.Other(r, target.Id)).ToHashSet() : [];
+        joined.UnionWith(SubtractedFrom(target, model));
         // What the list reads, for the targets it may cut to note: the classes' listings (one added or removed), and each one used.
         if (model is TrackingView tv) foreach (var cls in _cutters.Keys) tv.Read.Add(TrackingView.ClassKey(cls));
         foreach (var c in LayerCutters(model))

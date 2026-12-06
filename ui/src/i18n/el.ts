@@ -16281,6 +16281,11 @@ export const EL: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Απενεργοποιημένη από προεπιλογή. Ενεργή: ένα έργο με μη αποθηκευμένες αλλαγές αποθηκεύεται στο αρχείο του τόσο συχνά, στην εφαρμογή για υπολογιστή, αφού έχει αποθηκευτεί μία φορά σε αρχείο (Αρχείο → Αποθήκευση ως… την πρώτη φορά). Επιπλέον, το Lapin κρατά ένα αρχείο καταγραφής ανάκτησης κάθε αλλαγής: μετά από κατάρρευση, η αρχική οθόνη δείχνει Ανάκτηση δίπλα στο έργο.",
   "Place the part shown on sheet…": "Τοποθέτηση στο φύλλο του τμήματος που εμφανίζεται…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Το τμήμα που εμφανίζεται στην οθόνη, περικομμένο σε αυτό: ένα όριο όψης της όψης (οι άκρες του σύρονται αργότερα στην όψη).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Σύνδεση βάσης",
+  "Detach bottom": "Αποσύνδεση βάσης",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Επιλέξτε πρώτα τους τοίχους και μετά κάντε κλικ στην πλάκα, το θεμέλιο ή το σώμα πάνω στο οποίο στέκονται.",
+  "Select the walls whose bottom to detach.": "Επιλέξτε τους τοίχους των οποίων τη βάση θέλετε να αποσυνδέσετε.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

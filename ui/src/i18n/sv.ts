@@ -16292,6 +16292,11 @@ export const SV: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Av som standard. På: ett projekt med osparade ändringar sparas i sin fil så ofta, i skrivbordsappen, när det en gång har sparats i en fil (Arkiv → Spara som… första gången). Dessutom för Lapin en återställningslogg över varje ändring: efter en krasch visar startskärmen Återställ bredvid projektet.",
   "Place the part shown on sheet…": "Placera den visade delen på arket…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Delen som visas på skärmen, beskuren till den: en vygräns för vyn (dess kanter dras senare i vyn).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Fäst underkant",
+  "Detach bottom": "Lossa underkant",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Markera först väggarna och klicka sedan på bjälklaget, grunden eller kroppen de står på.",
+  "Select the walls whose bottom to detach.": "Markera de väggar vars underkant ska lossas.",
 };
 
 /** Phrases with a number or a name in them. */

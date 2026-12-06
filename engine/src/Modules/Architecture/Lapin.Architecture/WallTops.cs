@@ -148,5 +148,19 @@ sealed class AttachedLinks : IDeletionFollowers
             }
             ctx.Replace(wall.With(attrs: attrs));
         }
+        // What a wall's bottom stands on (decision 1351), the same way: a wall left naming nothing stands on its base, the names kept.
+        foreach (var wall in ctx.Model.OfClass(IfcClass.Wall).Where(w => !deleting.Contains(w.Id)).ToList())
+        {
+            if (WallBottoms.Named(wall) is not { } named || !named.Any(deleting.Contains)) continue;
+            var attrs = wall.CloneAttrs();
+            var left = named.Where(id => !deleting.Contains(id)).ToList();
+            if (left.Count > 0) attrs[WallBottoms.IdsKey] = new JsonArray([.. left.Select(x => (JsonNode)x)]);
+            else
+            {
+                attrs.Remove(WallBottoms.IdsKey);
+                attrs[WallBottoms.GoneKey] = new JsonArray([.. named.Select(id => (JsonNode)(ctx.Model.Get(id)?.Name ?? id))]);
+            }
+            ctx.Replace(wall.With(attrs: attrs));
+        }
     }
 }

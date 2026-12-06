@@ -16260,6 +16260,11 @@ export const LT: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Pagal numatytuosius nustatymus išjungta. Įjungta: projektas su neišsaugotais pakeitimais įrašomas į savo failą tokiu intervalu, darbalaukio programoje, kai jis vieną kartą jau išsaugotas faile (pirmą kartą Failas → Įrašyti kaip…). Be to, Lapin tvarko kiekvieno pakeitimo atkūrimo žurnalą: po strigties pradžios ekrane šalia projekto rodomas Atkurti.",
   "Place the part shown on sheet…": "Padėti lape rodomą dalį…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Ekrane rodoma dalis, apkarpyta iki jos: vaizdo riba (jos kraštai vėliau tempiami vaizde).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Prijungti apačią",
+  "Detach bottom": "Atjungti apačią",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Pirmiausia pažymėkite sienas, tada spustelėkite perdangą, pamatą ar kūną, ant kurio jos stovi.",
+  "Select the walls whose bottom to detach.": "Pažymėkite sienas, kurių apačią norite atjungti.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

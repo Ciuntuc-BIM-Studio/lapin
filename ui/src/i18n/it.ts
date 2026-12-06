@@ -10123,6 +10123,11 @@ export const IT: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Disattivato per impostazione predefinita. Attivo: un progetto con modifiche non salvate viene salvato nel suo file con questa frequenza, nell'app desktop, una volta salvato in un file (File → Salva con nome… la prima volta). Inoltre Lapin tiene un registro di ripristino di ogni modifica: dopo un arresto anomalo, la schermata iniziale mostra Ripristina accanto al progetto.",
   "Place the part shown on sheet…": "Posiziona sul foglio la parte mostrata…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "La parte mostrata sullo schermo, ritagliata su di essa: un limite della vista (i suoi bordi si trascinano poi nella vista).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Collega la base",
+  "Detach bottom": "Scollega la base",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Seleziona prima i muri, poi fai clic sul solaio, sulla fondazione o sul corpo su cui poggiano.",
+  "Select the walls whose bottom to detach.": "Seleziona i muri di cui scollegare la base.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

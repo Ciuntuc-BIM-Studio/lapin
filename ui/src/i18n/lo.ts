@@ -10215,6 +10215,11 @@ export const LO: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "ປິດໄວ້ເປັນຄ່າເລີ່ມຕົ້ນ. ເມື່ອເປີດ: ໂຄງການທີ່ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກຈະຖືກບັນທຶກລົງໄຟລ໌ຕາມໄລຍະເວລານີ້ ໃນແອັບເດັສທັອບ ຫຼັງຈາກທີ່ບັນທຶກເປັນໄຟລ໌ແລ້ວເທື່ອໜຶ່ງ (ໄຟລ໌ → ບັນທຶກເປັນ… ໃນຄັ້ງທຳອິດ). ນອກຈາກນີ້ Lapin ຍັງເກັບບັນທຶກການກູ້ຄືນຂອງທຸກການປ່ຽນແປງ: ຫຼັງຈາກແອັບຂັດຂ້ອງ ໜ້າຈໍເລີ່ມຕົ້ນຈະສະແດງ ກູ້ຄືນ ຂ້າງໂຄງການ.",
   "Place the part shown on sheet…": "ວາງສ່ວນທີ່ສະແດງລົງໃນແຜ່ນງານ…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "ສ່ວນທີ່ສະແດງໃນໜ້າຈໍ ຕັດໃຫ້ພໍດີກັບສ່ວນນັ້ນ: ຂອບເຂດມຸມມອງຂອງມຸມມອງ (ລາກຂອບຂອງມັນໃນມຸມມອງພາຍຫຼັງ).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "ຍຶດຖານ",
+  "Detach bottom": "ປົດຖານ",
+  "Select the walls first, then click the floor, footing or body they stand on.": "ເລືອກຝາກ່ອນ ແລ້ວຄລິກພື້ນ, ຖານຮາກ ຫຼື ວັດຖຸທີ່ຝາຕັ້ງຢູ່.",
+  "Select the walls whose bottom to detach.": "ເລືອກຝາທີ່ຕ້ອງການປົດຖານ.",
 };
 
 /** Phrases with a number or a name in them. */

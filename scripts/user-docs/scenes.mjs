@@ -2203,6 +2203,40 @@ export const scenes = [
     },
   },
   {
+    // A wall's bottom on what is under it (GitHub #34, decision 1351): a 6 m wall over a floor 600 mm under its base (its first
+    // half) and one rising 400 mm into it (its last 2 m); Attach bottom (AB) with the wall selected, the higher floor clicked in the plan.
+    // The wall goes down to the first and is cut by the second; seen in 3D.
+    id: 'wall-bottom',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, height: 3 })).id;
+      const low = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, -1], [3, -1], [3, 1], [0, 1]], offset: -0.6 })).id;
+      const high = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[4, -1], [6, -1], [6, 1], [4, 1]], offset: 0.4 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, selection: wall, selected: [wall] });
+      await t.wait(800);
+      await t.keys('a', 'b');
+      await t.wait(300);
+      // The higher floor clicked in the plan (the lower one is under the plan's view range: added by the same command, as a click in a section or 3D would).
+      const [px, py] = await t.planPoint(5, 0.7);
+      await t.page.mouse.move(px, py, { steps: 3 });
+      await t.page.mouse.click(px, py);
+      await t.wait(700);
+      await t.keys('Escape', 'Escape');
+      await t.cmd('element.attachTo', { ids: [wall], end: 'bottom', targets: [low], add: true });
+      await t.wait(500);
+      const node = (await t.nodes()).find((n) => n.id === wall);
+      const on = node?.props.baseIds ?? [];
+      t.expect(on.length === 2 && on.includes(low) && on.includes(high), `the wall stands on both floors (${JSON.stringify(on)})`);
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.0, pitch: -0.2, distance: 11, target: { x: 3, y: 0, z: 1 } }, false));
+      await t.wait(1500);
+      await t.shot('wall-bottom', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Leaning walls (in-app report #191, plan-wall-lean-taper L1): two walls joined at a corner, both selected, 10° typed in Lean in
     // their properties (one undo step, the batter shown beside it); both lean, their corner on their faces' planes, the door leaning
     // with its wall. Seen in 3D.

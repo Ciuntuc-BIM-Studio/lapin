@@ -496,3 +496,13 @@ Model cladding with the wall's own layers, not with sweeps. Add a finish layer o
 ## Walls under a roof
 
 Walls on the same level as a roof stop under it by themselves and rise to its gables. For a wall on another level, select it and choose **Architecture → Attach to roof** (<kbd>AR</kbd>), then click the roof — or any other body the wall should rise to: a Studio solid, an imported element. See [Floors and roofs](floors-roofs.md).
+
+## A wall's bottom on what is under it
+
+A wall can stand on what is under it instead of its own base: a stepped footing, a floor lower or higher than its storey, a beam, a stair, a roof, the terrain, or the top of another wall. Select the walls, choose **Architecture → Attach bottom** (<kbd>AB</kbd>) and click what they stand on; click more elements to add them (a footing in pieces). Where the element is under the wall's base, the wall goes down to its top face; where it rises into the wall, the wall is cut along it; where nothing is under it, the wall keeps its base. The wall follows when the element moves or changes, its base, height, doors and windows stay as they are, and each attach is one step to undo. **Detach bottom** puts the walls back on their base. A deleted element is let go, and **Problems** says so when nothing is left under the wall. Curved walls keep their base.
+
+![A wall standing on a stepped footing and on a floor that rises into it](shots/wall-bottom.webp)
+
+## A wall cut by another element
+
+To cut a wall with another element and keep the cut live (Revit's Cut Geometry), select the wall first, then Shift-click the elements that cut it, and choose **Studio → Subtract**. The wall loses what they occupy, in 3D, in plans and sections and in its quantities, and follows them when they move; they stay drawn and editable. **Remove operation** makes the wall whole again. See [Studio](studio.md#booleans).

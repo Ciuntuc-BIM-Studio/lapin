@@ -112,8 +112,8 @@ public class AttachToTests
         var ex = Assert.Throws<CommandException>(() => f.Run("element.attachTo", new JsonObject { ["ids"] = new JsonArray(wall, door), ["end"] = "top", ["targets"] = new JsonArray(body) }));
         Assert.Equal($"„{doorName}” has no top to attach.", ex.Message);
         Assert.Equal(before, Attrs(f, wall));
-        // Walls have no bottom to attach yet (A8).
-        ex = Assert.Throws<CommandException>(() => f.Run("element.attachTo", new JsonObject { ["ids"] = new JsonArray(wall), ["end"] = "bottom", ["targets"] = new JsonArray(body) }));
+        // A door has no bottom to attach either (a wall has one since A8, WallBottomTests).
+        ex = Assert.Throws<CommandException>(() => f.Run("element.attachTo", new JsonObject { ["ids"] = new JsonArray(door), ["end"] = "bottom", ["targets"] = new JsonArray(body) }));
         Assert.Contains("has no bottom to attach", ex.Message);
         // A wall to a wall: today's message.
         ex = Assert.Throws<CommandException>(() => f.Run("element.attachTo", AttachTop(wall, host)));

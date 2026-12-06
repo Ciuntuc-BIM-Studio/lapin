@@ -10116,6 +10116,11 @@ export const RO: Record<string, string> = {
   "Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.": "Oprită implicit. Pornită: un proiect cu modificări nesalvate e salvat în fișierul lui la acest interval, în aplicația desktop, după ce a fost salvat o dată într-un fișier (Fișier → Salvează ca… prima dată). Pe lângă asta, Lapin ține un jurnal de recuperare al fiecărei modificări: după o oprire neașteptată, ecranul de start arată Recuperează lângă proiect.",
   "Place the part shown on sheet…": "Pune pe planșă partea afișată…",
   "The part shown on the screen, cropped to it: a view boundary of the view (its edges dragged in the view later).": "Partea afișată pe ecran, decupată la ea: o limită de vedere a vederii (laturile ei se trag mai târziu în vedere).",
+  // A wall's bottom on the bodies under it (GitHub #34, decision 1351).
+  "Attach bottom": "Atașează baza",
+  "Detach bottom": "Detașează baza",
+  "Select the walls first, then click the floor, footing or body they stand on.": "Selectează întâi pereții, apoi dă clic pe planșeul, fundația sau corpul pe care stau.",
+  "Select the walls whose bottom to detach.": "Selectează pereții a căror bază vrei s-o detașezi.",
 };
 
 /** Phrases with a number or a name in them. */

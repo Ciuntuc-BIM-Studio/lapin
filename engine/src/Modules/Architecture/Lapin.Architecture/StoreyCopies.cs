@@ -21,7 +21,7 @@ sealed class StoreyCopies : IStoreyCopy
         _ => [],
     };
 
-    public IEnumerable<string> RelationKeys => ["roofIds"];
+    public IEnumerable<string> RelationKeys => ["roofIds", WallBottoms.IdsKey];
 
     /// <summary>
     /// A wall copied whose top went to a storey named (WallTop): its copy's goes as many storeys up from its new storey as
