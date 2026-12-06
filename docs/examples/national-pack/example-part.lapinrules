@@ -1,0 +1,54 @@
+{
+  "format": "lapin-rules",
+  "version": 1,
+  "name": "Country part (example, not real values)",
+  "description": "A template for one part of a national pack: replace every value with the one you read from the edition in force, name its source, and delete the sections your part does not change (they are then read from the packs under it).",
+  "indicative": true,
+  "country": "IN",
+  "edition": "Name the edition you read the values from",
+  "language": "en",
+  "sources": [
+    "Title of the regulation or standard, its year, a link",
+    "One line per source"
+  ],
+  "stairs": {
+    "residential": { "riserMax": 0.19, "treadMin": 0.25 }
+  },
+  "rebar": {
+    "steels": ["Fe415", "Fe500", "Fe500D"],
+    "defaultSteel": "Fe500",
+    "diameters": [8, 10, 12, 16, 20, 25, 32]
+  },
+  "loads": {
+    "sets": {
+      "example": {
+        "label": "Listed combinations (example)",
+        "combinations": [
+          { "name": "1.5(DL+LL)", "factors": { "G": 1.5, "Q": 1.5 } },
+          { "name": "1.5(DL+WL)", "factors": { "G": 1.5, "W": 1.5 } },
+          { "name": "0.9DL+1.5WL", "factors": { "G": 0.9, "W": 1.5 } },
+          { "name": "1.2(DL+LL+WL)", "factors": { "G": 1.2, "Q": 1.2, "W": 1.2 } },
+          { "name": "DL+LL", "kind": "sls-characteristic", "factors": { "G": 1, "Q": 1 } }
+        ]
+      }
+    },
+    "imposed": { "A": 2.0 }
+  },
+  "climate": {
+    "regionLabel": "City",
+    "regions": [
+      { "name": "Example city", "vb0": 47, "note": "Replace with the value and its source" }
+    ]
+  },
+  "accessibility": {
+    "doorClearWidth": 0.9,
+    "corridorWidth": 1.2,
+    "turningDiameter": 1.5,
+    "checkRamps": true
+  },
+  "notation": {
+    "rebar": {
+      "values": { "symbol": "DB", "count": "{count}-", "step": " @ {step}" }
+    }
+  }
+}

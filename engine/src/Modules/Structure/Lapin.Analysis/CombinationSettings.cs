@@ -35,6 +35,11 @@ public sealed record CombinationSettings
         public double Xi { get; init; } = DefaultXi;
         public IReadOnlyList<(double From, Psi Psi)> SnowZones { get; init; } = [];
         public IReadOnlyDictionary<string, double> SafetyClasses { get; init; } = new Dictionary<string, double>();
+        /// <summary>
+        /// The combinations the set lists explicitly (docs/plan-national-packs.md P4), instead of the expression: each a name, a kind and
+        /// a factor per action group (<see cref="Groups"/>), as IS 456 Table 18 or a WSD/USD method writes them. None: the expression.
+        /// </summary>
+        public IReadOnlyList<ListedCombination> Listed { get; init; } = [];
 
         /// <summary>ψ of a category (null for a case without one).</summary>
         public Psi? Table(string? category) => category != null && PsiTable.TryGetValue(category, out var p) ? p : null;
@@ -44,7 +49,23 @@ public sealed record CombinationSettings
             Label == o.Label && GammaGSup == o.GammaGSup && GammaGInf == o.GammaGInf && GammaQ == o.GammaQ && Expression == o.Expression && Xi == o.Xi
             && PsiTable.Count == o.PsiTable.Count && PsiTable.All(x => o.PsiTable.TryGetValue(x.Key, out var p) && p == x.Value)
             && SnowZones.SequenceEqual(o.SnowZones)
-            && SafetyClasses.Count == o.SafetyClasses.Count && SafetyClasses.All(x => o.SafetyClasses.TryGetValue(x.Key, out var g) && g == x.Value);
+            && SafetyClasses.Count == o.SafetyClasses.Count && SafetyClasses.All(x => o.SafetyClasses.TryGetValue(x.Key, out var g) && g == x.Value)
+            && Listed.Count == o.Listed.Count && Listed.Zip(o.Listed).All(x => x.First.Same(x.Second));
+    }
+
+    /// <summary>
+    /// The action groups a listed combination gives factors to: G the permanent cases, Q the imposed (every variable case that is
+    /// neither snow nor wind), S the snow, W the wind. A group a combination does not name takes no part (factor 0).
+    /// </summary>
+    public static readonly string[] Groups = ["G", "Q", "S", "W"];
+    /// <summary>The kinds a listed combination may be (those the generated ones are).</summary>
+    public static readonly string[] ListedKinds = ["uls", "sls-characteristic", "sls-frequent", "sls-quasi"];
+
+    /// <summary>A combination a set lists: <c>1.5 (G + Q)</c> is {G: 1.5, Q: 1.5}.</summary>
+    public sealed record ListedCombination(string Name, string Kind, IReadOnlyDictionary<string, double> Factors)
+    {
+        public bool Same(ListedCombination o) => Name == o.Name && Kind == o.Kind && Factors.Count == o.Factors.Count && Factors.All(x => o.Factors.TryGetValue(x.Key, out var v) && v == x.Value);
+        public double Of(string group) => Factors.TryGetValue(group, out var v) ? v : 0;
     }
 
     static IReadOnlyDictionary<string, Psi> TableFrom(Func<string, Psi?> f) =>

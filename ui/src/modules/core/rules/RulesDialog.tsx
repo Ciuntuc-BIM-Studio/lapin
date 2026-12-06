@@ -8,7 +8,7 @@
 
 import { backdropClose } from '../../../shell/Dialog';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { Check, Copy, FileDown, FileUp, ListChecks, Plus, Stamp, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Copy, FileDown, FileUp, Layers, ListChecks, Plus, Stamp, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
 import { execute, useSession } from '../../../engine/session';
@@ -20,6 +20,7 @@ import { importLibraryText } from '../../../platform/ImportPreview';
 import {
   BUILTIN_LOAD_SETS, LOAD_SET_FIELDS, addLoadSet, addSnowZone, languageFrom, loadSetProblem, removeLoadSet, removeSafetyClass, removeSnowZone, setLoadSet, setPsi,
   setSafetyClass, setSnowZone, sourcesFrom, type LoadSet, type LoadsSection,
+  formatCombinations, moveInStack, notationRows, onTopOfStack, originRows, parseCombinations, type EffectiveRules, type RulesList as RulesListT,
 } from './rulesModel';
 import { AccessibilityEditor, ClimateEditor } from './ClimateAccessEditors';
 import type { AccessibilitySection, ClimateSection } from './rulesModel';
@@ -30,8 +31,8 @@ import {
   setPitch, setStairValue, setStep, stairProblem, stepsProblem, type Finding, type RulePack, type RulesList, type Section, type Step,
 } from './rulesModel';
 
-const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs' };
-const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps'];
+const SECTION_LABELS: Record<string, string> = { stairs: 'Stairs', rebar: 'Reinforcement', roofs: 'Roofs', bolts: 'Bolts', loads: 'Loads', climate: 'Climate', accessibility: 'Accessibility', bestPractices: 'Best practices', concreteNdps: 'Concrete NDPs', notation: 'Notation' };
+const EDITED = ['stairs', 'rebar', 'roofs', 'bolts', 'loads', 'climate', 'accessibility', 'bestPractices', 'concreteNdps', 'notation'];
 // A pack with no such section reads as one with none; one object for every render, so a parent's re-render does not look like a
 // refreshed pack and lift an editor's lock.
 const NO_PRACTICES: Section = { items: [] };
@@ -50,7 +51,16 @@ export function RulesDialog() {
   const [section, setSection] = useState<string>('stairs');
   const [findings, setFindings] = useState<{ pack: string; findings: Finding[] } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Where each value comes from (docs/plan-national-packs.md P3): read on demand, again after every change.
+  const [showOrigins, setShowOrigins] = useState(false);
+  const [effective, setEffective] = useState<EffectiveRules | null>(null);
   const close = () => useUi.setState({ dialog: null });
+  useEffect(() => {
+    if (!showOrigins) return;
+    let live = true;
+    void ask<EffectiveRules>('rules.effective', {}).then((r) => { if (live && r) setEffective(r); });
+    return () => { live = false; };
+  }, [showOrigins, version]);
 
   useEffect(() => {
     let live = true;
@@ -75,7 +85,7 @@ export function RulesDialog() {
 
   // Whether the engine took the edit, so an editor can lift its lock on a refusal rather than wait for a refresh that is not
   // coming.
-  const update = useCallback(async (key: string, values: Section): Promise<boolean> => {
+  const update = useCallback(async (key: string, values: Section | null): Promise<boolean> => {
     if (!item || item.builtin) return false;
     setProblem(null);
     const r = await execute2('rules.update', { id: item.id, section: key, values });
@@ -156,10 +166,17 @@ export function RulesDialog() {
               <button type="button" className="btn" data-field="rules-apply-stairs" title="Copies the rules in use into the stair types (each keeps its set); one undo step" onClick={() => void applyStairs()}><Stamp size={13} />Apply to stair types</button>
             </div>
             {readOnly && <p className="muted small">Lapin's rules stay as they are: Duplicate them to change the values.</p>}
+            <StackPanel list={list} item={item} />
             {findings && <FindingsList f={findings} />}
             <div className="tabs-inline">
               {sections.map((s) => <button key={s.key} type="button" className={`tab-chip${section === s.key ? ' on' : ''}`} data-rules-section={s.key} onClick={() => setSection(s.key)}>{SECTION_LABELS[s.key] ?? s.label}</button>)}
             </div>
+            <div className="row wrap">
+              <button type="button" className={`btn small${showOrigins ? ' on' : ''}`} data-field="rules-origins" title="The pack each value of this section comes from, as the project reads it" onClick={() => setShowOrigins((x) => !x)}><Layers size={12} />Where each value comes from</button>
+              {!readOnly && pack.own?.includes(section) && <button type="button" className="btn small" data-field="rules-leave-section" title="This pack stops holding the section: its values come from the packs under it, then Lapin's" onClick={() => void update(section, null)}><X size={12} />Leave to the packs below</button>}
+              {!readOnly && pack.own && !pack.own.includes(section) && <span className="muted small">This pack does not hold this section: the values shown are Lapin's.</span>}
+            </div>
+            {showOrigins && effective && <OriginsTable eff={effective} section={section} />}
             {problem && <p className="error-text" role="alert">{problem}</p>}
             {section === 'stairs' && pack.sections.stairs && <StairsEditor values={pack.sections.stairs} readOnly={readOnly} onChange={(v) => void update('stairs', v)} setProblem={setProblem} />}
             {section === 'rebar' && pack.sections.rebar && <RebarEditor values={pack.sections.rebar} readOnly={readOnly} onChange={(v) => void update('rebar', v)} setProblem={setProblem} />}
@@ -170,6 +187,7 @@ export function RulesDialog() {
             {section === 'accessibility' && pack.sections.accessibility && <AccessibilityEditor values={pack.sections.accessibility as unknown as AccessibilitySection} readOnly={readOnly} onChange={(v) => void update('accessibility', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} readFailures={readFailures} />}
+            {section === 'notation' && <NotationPackEditor values={pack.sections.notation} readOnly={readOnly} packId={item.id} />}
             {!EDITED.includes(section) && <p className="muted small">This section has no table here: it comes and goes with the pack's file.</p>}
           </main>}
         </div>
@@ -591,6 +609,17 @@ function LoadsEditor({ values, readOnly, onChange, setProblem }: { values: Loads
         </tbody>
       </table>
 
+      <h4 className="eyebrow" style={{ textTransform: 'none' }}>Combinations listed</h4>
+      <textarea key={name + formatCombinations(set.combinations)} className="rules-combinations" rows={Math.max(3, (set.combinations?.length ?? 0) + 1)} style={{ width: '100%' }} data-field="rules-load-combinations" readOnly={readOnly} data-no-i18n
+        defaultValue={formatCombinations(set.combinations)} placeholder="1.5(DL+LL) | G=1.5 Q=1.5"
+        onBlur={(e) => {
+          if (e.target.value === formatCombinations(set.combinations)) return;
+          const r = parseCombinations(e.target.value);
+          if ('error' in r) { setProblem(r.error); return; }
+          put({ ...set, combinations: r.list });
+        }} />
+      <p className="muted small">One a line: name | G=1.5 Q=1.5, or name | sls-characteristic | G=1 Q=1. G permanent, Q imposed, S snow, W wind. With a list, the ultimate combinations are the list's (not the expression's); without serviceability lines, those come from ψ.</p>
+
       <h4 className="eyebrow" style={{ textTransform: 'none' }}>γd by safety class</h4>
       <table className="layer-table rules-table" data-testid="rules-safety-classes">
         <thead><tr><th>Safety class</th><th data-no-i18n>γd</th><th /></tr></thead>
@@ -647,3 +676,65 @@ function LoadsEditor({ values, readOnly, onChange, setProblem }: { values: Loads
     </div>
   );
 }
+
+/** The packs the project reads, top first, Lapin's values under them all; a pack moved, taken out, or the one shown put on top. */
+function StackPanel({ list, item }: { list: RulesListT; item: RulesListT['items'][number] }) {
+  const stack = list.stack ?? [];
+  const name = (id: string) => list.items.find((i) => i.id === id)?.name ?? id;
+  const set = (ids: string[]) => void run('rules.setStack', { ids });
+  const top = [...stack].reverse();
+  return (
+    <div className="rules-stack" data-testid="rules-stack">
+      <h4 className="eyebrow" style={{ textTransform: 'none' }}>Packs this project reads</h4>
+      <ul className="rules-stack-list" style={{ listStyle: 'none', paddingLeft: 0, margin: '4px 0' }}>
+        {top.map((id, i) => (
+          <li key={id} data-stack-pack={id} className="row">
+            <span data-no-i18n>{name(id)}</span>{i === 0 && <span className="chip">On top</span>}
+            <span className="grow" />
+            <button type="button" className="icon mini" title="Up: its values over the ones above it now" disabled={i === 0} onClick={() => set(moveInStack(stack, id, 1))}><ArrowUp size={11} /></button>
+            <button type="button" className="icon mini" title="Down" disabled={i === top.length - 1} onClick={() => set(moveInStack(stack, id, -1))}><ArrowDown size={11} /></button>
+            <button type="button" className="icon mini" title="Take it out of the stack (the pack stays in the project)" onClick={() => set(stack.filter((x) => x !== id))}><X size={11} /></button>
+          </li>
+        ))}
+        <li className="muted small">Lapin's values, under every pack</li>
+      </ul>
+      {!item.builtin && !stack.includes(item.id) && <button type="button" className="btn small" data-field="rules-stack-add" title="The project reads this pack over the ones it reads now" onClick={() => set(onTopOfStack(stack, item.id))}><Layers size={12} />Stack on top</button>}
+      <p className="muted small">Each value comes from the topmost pack that has it, then the ones under it, then Lapin's: a country's pack at the bottom, an office's over it.</p>
+    </div>
+  );
+}
+
+function OriginsTable({ eff, section }: { eff: EffectiveRules; section: string }) {
+  // The values a pack gives first, then Lapin's.
+  const rows = originRows(eff, section).sort((a, b) => Number(a.builtin) - Number(b.builtin));
+  return (
+    <table className="layer-table rules-table" data-testid="rules-origins">
+      <thead><tr><th>Value</th><th /><th>From</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.path} data-origin={r.path}><td data-no-i18n>{r.path}</td><td data-no-i18n>{r.value}</td><td>{r.builtin ? "Lapin's values" : <span data-no-i18n>{r.pack}</span>}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** A pack's notation (P1): what it gives each domain, and the project's own notation taken into it. */
+function NotationPackEditor({ values, readOnly, packId }: { values: Section | undefined; readOnly: boolean; packId: string }) {
+  const rows = notationRows(values);
+  const take = async () => {
+    const r = await run<{ domains: string[] }>('rules.notationFromProject', { id: packId });
+    if (r) notify(r.domains.length ? 'The project\'s notation is now the pack\'s.' : 'The project has no notation of its own: the pack now holds none.');
+  };
+  return (
+    <div data-testid="rules-notation">
+      {rows.length === 0
+        ? <p className="muted small">This pack gives no notation: the project writes Lapin's, or its own.</p>
+        : <table className="layer-table rules-table"><thead><tr><th>Notation</th><th>Text</th><th /></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.domain + r.key}><td data-no-i18n>{r.domain}</td><td data-no-i18n>{r.key}</td><td data-no-i18n>{r.value}</td></tr>)}</tbody></table>}
+      {!readOnly && <button type="button" className="btn small" data-field="rules-notation-take" title="Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack" onClick={() => void take()}><Copy size={12} />Take the project's notation</button>}
+      <p className="muted small">A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.</p>
+    </div>
+  );
+}
+

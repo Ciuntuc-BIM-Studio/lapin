@@ -7,9 +7,10 @@
 import { useEffect, useState } from 'react';
 import { execute, query, useSession } from '../engine/session';
 
-export interface NotationKey { key: string; label: string; kind: 'template' | 'symbol'; default: string; value: string; own: boolean; tokens: string[]; example: string }
+/** `from`: where the text comes from (Lapin's default, the project's rule packs, the preset the project chose, the user's own). */
+export interface NotationKey { key: string; label: string; kind: 'template' | 'symbol'; default: string; value: string; own: boolean; tokens: string[]; example: string; from?: 'default' | 'pack' | 'preset' | 'own' }
 export interface NotationPreset { id: string; label: string; source: string; indicative: boolean }
-export interface NotationDomain { id: string; label: string; preset: string | null; presets: NotationPreset[]; keys: NotationKey[] }
+export interface NotationDomain { id: string; label: string; preset: string | null; packPreset?: string | null; presets: NotationPreset[]; keys: NotationKey[] }
 
 /** The symbols offered beside free text: the diameter's in Europe (Ø, ⌀, φ), the UK's grades (H, T, Y, R), the US's bar size (#). */
 export const SYMBOLS = ['Ø', '⌀', 'φ', 'ϕ', 'H', 'T', 'Y', 'R', 'B', '#'];

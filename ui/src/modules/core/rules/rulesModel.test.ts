@@ -219,3 +219,50 @@ describe('the pack the editors read', () => {
     expect(packReadFor({ id: 'b', pack: b }, 'b')).toBe(b);
   });
 });
+
+describe('national packs: the stack, notation and listed combinations (docs/plan-national-packs.md P1, P3, P4)', () => {
+  it('moves a pack in the stack, bottom to top, and puts one on top', async () => {
+    const { moveInStack, onTopOfStack } = await import('./rulesModel');
+    expect(moveInStack(['a', 'b', 'c'], 'a', 1)).toEqual(['b', 'a', 'c']);
+    expect(moveInStack(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c']);
+    expect(moveInStack(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
+    expect(onTopOfStack(['a', 'b'], 'a')).toEqual(['b', 'a']);
+    expect(onTopOfStack(['a'], 'x')).toEqual(['a', 'x']);
+  });
+
+  it('says where each value comes from', async () => {
+    const { originRows } = await import('./rulesModel');
+    const rows = originRows({
+      stack: [{ id: 'builtin:rules:ro', name: 'Lapin', builtin: true }, { id: 'c', name: 'Country', builtin: false }, { id: 'o', name: 'Office', builtin: false }],
+      sections: { stairs: { residential: { riserMax: 0.18, treadMin: 0.25, treadMax: 0.32 } } },
+      from: { stairs: { 'residential.riserMax': 'o', 'residential.treadMin': 'c', 'residential.treadMax': 'builtin:rules:ro' } },
+    }, 'stairs');
+    expect(rows).toEqual([
+      { path: 'residential.riserMax', value: '0.18', pack: 'Office', builtin: false },
+      { path: 'residential.treadMin', value: '0.25', pack: 'Country', builtin: false },
+      { path: 'residential.treadMax', value: '0.32', pack: 'Lapin', builtin: true },
+    ]);
+  });
+
+  it('lists a pack\'s notation', async () => {
+    const { notationRows } = await import('./rulesModel');
+    expect(notationRows({ rebar: { preset: 'uk', values: { symbol: 'DB', count: '{count}-' } } })).toEqual([
+      { domain: 'rebar', key: 'preset', value: 'uk' }, { domain: 'rebar', key: 'symbol', value: 'DB' }, { domain: 'rebar', key: 'count', value: '{count}-' },
+    ]);
+    expect(notationRows(undefined)).toEqual([]);
+  });
+
+  it('writes listed combinations as lines and reads them back', async () => {
+    const { formatCombinations, parseCombinations } = await import('./rulesModel');
+    const list = [{ name: '1.5(DL+LL)', factors: { G: 1.5, Q: 1.5 } }, { name: 'DL+LL', kind: 'sls-characteristic', factors: { G: 1, Q: 1 } }, { name: '1.2(DL+LL+WL)', factors: { G: 1.2, Q: 1.2, W: 1.2 } }];
+    const text = formatCombinations(list);
+    expect(text).toBe('1.5(DL+LL) | G=1.5 Q=1.5\nDL+LL | sls-characteristic | G=1 Q=1\n1.2(DL+LL+WL) | G=1.2 Q=1.2 W=1.2');
+    expect(parseCombinations(text)).toEqual({ list });
+    expect(parseCombinations('\n  \n')).toEqual({ list: [] });
+    expect(parseCombinations('x | G=1.5, Q = 1.5')).toEqual({ list: [{ name: 'x', factors: { G: 1.5, Q: 1.5 } }] });
+    expect('error' in parseCombinations('x | wsd | G=1')).toBe(true);
+    expect('error' in parseCombinations('x | E=1.5')).toBe(true);
+    expect('error' in parseCombinations('x')).toBe(true);
+    expect('error' in parseCombinations('x | G=1.5 and more')).toBe(true);
+  });
+});

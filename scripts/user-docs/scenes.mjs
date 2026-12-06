@@ -20452,6 +20452,57 @@ export const scenes = [
     },
   },
   {
+    // National packs stacked (docs/plan-national-packs.md P1, P3, P4; GitHub #161, #170): a country part and an office's over it,
+    // each holding only what it changes; where each value comes from; the country part's notation (4-DB12) and its listed
+    // combinations. The values are made-up examples, not any country's.
+    id: 'rules-stack',
+    touches: ['core', 'analysis', 'architecture', 'rebar'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      const country = (await t.cmd('rules.create', {
+        name: 'Country part (example)', country: 'IN', edition: 'Example: the edition you follow', sources: ['The regulation you read the values from'],
+        def: {
+          stairs: { residential: { riserMax: 0.19, treadMin: 0.25 } },
+          notation: { rebar: { values: { symbol: 'DB', count: '{count}-' } } },
+          loads: { sets: { example: { label: 'Listed combinations (example)', combinations: [
+            { name: '1.5(DL+LL)', factors: { G: 1.5, Q: 1.5 } }, { name: '1.5(DL+WL)', factors: { G: 1.5, W: 1.5 } },
+            { name: '0.9DL+1.5WL', factors: { G: 0.9, W: 1.5 } }, { name: '1.2(DL+LL+WL)', factors: { G: 1.2, Q: 1.2, W: 1.2 } },
+          ] } } },
+        },
+      })).id;
+      const office = (await t.cmd('rules.create', { name: 'Office (example)', def: { stairs: { residential: { riserMax: 0.18 } } } })).id;
+      await t.cmd('rules.setStack', { ids: [country, office] });
+      const eff = await t.call('doc.query', { name: 'rules.effective', args: {} });
+      t.expect(eff.from.stairs['residential.riserMax'] === office && eff.from.stairs['residential.treadMin'] === country, 'each value comes from the topmost pack that has it');
+      await t.button('Manage', { exact: true });
+      await t.tool('manage.rules');
+      await page.waitForSelector('[data-dialog=rules]', { timeout: 10_000 });
+      await page.locator(`[data-rules-pack="${office}"]`).click();
+      await t.until(async () => (await page.locator('[data-testid=rules-stack] [data-stack-pack]').count()) === 2, 'the stack lists the two packs');
+      await page.locator('[data-rules-section=stairs]').click();
+      await page.locator('[data-field=rules-origins]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-origins] [data-origin="residential.riserMax"]').count()) === 1, 'the table says where each value comes from');
+      await page.locator('[data-testid=rules-stack]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      await t.wait(400);
+      await t.shot('rules-stack', { of: '[data-dialog=rules]', pad: 8 });
+      await page.locator('[data-field=rules-origins]').click();
+      await page.locator(`[data-rules-pack="${country}"]`).click();
+      await page.locator('[data-rules-section=loads]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-loads]').count()) === 1, 'the Loads tab is shown');
+      await page.locator('[data-load-set="example"]').click();
+      await t.until(async () => (await page.locator('[data-field=rules-load-combinations]').inputValue()).includes('1.2(DL+LL+WL)'), 'the set\'s listed combinations are shown');
+      await page.locator('[data-field=rules-load-combinations]').scrollIntoViewIfNeeded();
+      await t.wait(400);
+      await t.shot('rules-combinations', { of: '[data-dialog=rules]', pad: 8 });
+      await page.locator('[data-rules-section=notation]').click();
+      await t.until(async () => (await page.locator('[data-testid=rules-notation] tbody tr').count()) === 2, 'the pack\'s notation is listed');
+      await t.wait(300);
+      await t.shot('rules-notation', { of: '[data-dialog=rules]', pad: 8 });
+      await t.ui({ dialog: null });
+    },
+  },
+  {
     // Classifications (docs/plan-user-extensibility.md §7.3): a system with items, a code on a wall in Properties, the office's keynotes, a shared parameter.
     id: 'classifications',
     touches: ['core'],

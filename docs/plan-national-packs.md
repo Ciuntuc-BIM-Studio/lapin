@@ -3,7 +3,7 @@
 Asked on 25.11.2026 in forum topic 261 (Slawomir: automating the design of houses to Swedish building standards; the same topic asked for Swedish, now added, and for a SpaceMouse, see docs/plan-3d-mouse.md).
 
 **Order: 5 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). Stages N0 and N1 first; N2–N7 follow their own order.
-**Status: N0 and N1 done (25.11.2026, branch `feat/national-packs-n1`, decision 869); N2 and N3 done (25.11.2026, branch `feat/national-packs-n2-n3`, decision 869); N4–N7 proposed. 30.11.2026 (decision 929, GitHub #161 India and #170 Thailand): the user decided Lapin's built-in values become a country-neutral base with Romania an optional pack; stages P1–P9 in the section "A country-neutral base" at the end; the user answered its three questions the same day (Romanian interface proposes Romania, no stair limits in the base, P3 before P7).**
+**Status: N0 and N1 done (25.11.2026, branch `feat/national-packs-n1`, decision 869); N2 and N3 done (25.11.2026, branch `feat/national-packs-n2-n3`, decision 869); N4–N7 proposed. 30.11.2026 (decision 929, GitHub #161 India and #170 Thailand): the user decided Lapin's built-in values become a country-neutral base with Romania an optional pack; stages P1–P9 in the section "A country-neutral base" at the end; the user answered its three questions the same day (Romanian interface proposes Romania, no stair limits in the base, P3 before P7).** **07.12.2026 (decisions 1380–1383): P1 (notation in a pack), P3 (stacked packs) and P4 (listed combinations) done, with the contributors' template (P5 in part); see "How to author a pack now" at the end. P2, P6–P9 and the `collection` kind still proposed.**
 
 N1 as built: the section `loads` (`Lapin.Analysis/LoadRuleSection.cs`) holds `sets` (each: `label`, `gammaGSup`, `gammaGInf`, `gammaQ`, `expression`, `xi`, `psi` by category, `snowPsi` zones `{from: s0,k, psi}`, `safetyClasses` `{class: γd}`) and `imposed` (qk by category); a project picks `set` and `safetyClass` with `analysis.setCombinationOptions`; γd multiplies the unfavourable ULS actions. A pack also carries `country`, `edition`, `language`, `sources`. The store schema needed no change.
 
@@ -100,11 +100,11 @@ The base holds only what no single country owns: **EN recommended values without
 
 | Stage | Content | Effort |
 |---|---|---|
-| P1 | N6: notation presets in a pack (`notation` section), the built-in presets as data with the same output (golden) | S |
+| P1 | N6: notation presets in a pack (`notation` section), the built-in presets as data with the same output (golden). **Done 07.12.2026 (1381)**: the built-in presets stay in code, a pack's notation sits under the project's | S |
 | P2 | Steels as objects (`symbol`, `fyk`, `ductility`), the symbol by steel in labels and schedules; `steel` token | S |
-| P3 | Stacked packs per project (`rulePacks` list, value-level fallback, source shown in Manage → Rules) | M |
-| P4 | Explicit load combinations in `loads` sets | M |
-| P5 | Store: `country-xx` tag and filter; the `examples/national-pack/` template in `lapin-extensions` (manifest + a `.lapinrules` with every section empty and commented) | S |
+| P3 | Stacked packs per project (`rulePacks` list, value-level fallback, source shown in Manage → Rules). **Done 07.12.2026 (1380)** | M |
+| P4 | Explicit load combinations in `loads` sets. **Done 07.12.2026 (1382)** | M |
+| P5 | Store: `country-xx` tag and filter; the `examples/national-pack/` template in `lapin-extensions` (manifest + a `.lapinrules` with every section empty and commented). **In part 07.12.2026 (1383)**: the template is in lapin-pro's `docs/examples/national-pack/` (JSON has no comments: example values marked as such), validated by `lapin-extensions/tools/lib.mjs`; the tag is used, the store's country filter is not built | S |
 | P6 | fyk from the bar's steel (opt-in) | M |
 | P7 | **The split**: `builtin:rules:base` (neutral) and `builtin:rules:ro` (Romania) as two built-in packs, `RulePackBaseUpgrade`, the country list on a new project; golden tests over the test projects | M |
 | P8 | Romanian content moved into `ro` beyond rules (notation preset `ro`, MN75, Romanian hatches set if any differs from ISO, indicative prices in `cost`), each item checked against the inventory | S–M |
@@ -157,3 +157,23 @@ As for Sweden: the country's user enters the values; Lapin supplies the structur
 - `applyStairRules` and the out-of-step check compare nulls as values (a type with Romanian numbers on a base project is reported as differing from the project's rules, which it does).
 
 **Tests first** (in P7): a new project on the base draws a 2.80 m storey stair with 16 risers of 0.175 and treads of 0.28 (the same as today) and reports no failed checks even with a 0.20 riser typed; the same project with `ro` stacked fails that riser; an existing test project opens with `ro` and identical stair output (golden); a stored number in a type reads back unchanged; `checkRamps` is silent on the base and fires on `ro`.
+
+## How to author a pack now (07.12.2026, decisions 1380–1383)
+
+What was built for #161 and #170, and the path a contributor follows. Lapin ships the structure, never a country's values.
+
+**Stacks (P3, 1380).** The project keeps `rulePacks` (ids, bottom to top) beside `rulePack` (the top one, what older builds read; one pack: `rulePack` alone, as before, so no upgrade). `RulePacks.RawSection` merges the stack: objects key by key, lists and numbers whole, an explicit null overrides; every module reads through it, so each section's `Check` completes what no pack gives with Lapin's values. Packs now store their sections as given (checked, not completed), so a part holds only what it changes; packs saved before keep their full copies. `rules.setStack {ids}`, `rules.effective` (`from`: each dotted path → pack id), `rules.list.stack`, `rules.get.own`. If an older build changes `rulePack` to another pack, the stack becomes that pack alone.
+
+**Notation in a pack (P1, 1381).** Section `notation`: `{domain: {preset?, values?: {key: text}}}`, the project's own shape. Order: Lapin's default → the packs' preset and texts → the project's preset → the project's own texts. Texts a domain cannot read are left out and reported by the rules' check. `notation.describe` gives each key's `from`; `rules.notationFromProject {id}` copies the project's notation into a pack. Domains today: `rebar` (symbol, count, diameter, step, length, steel, schedule headings) and `levels`. Dimension and text styles and line types are drawing standards (`.lapinstandards`, store kind `standards`), not rules.
+
+**Listed combinations (P4, 1382).** In a `loads` set: `combinations: [{name, kind?, factors: {G?, Q?, S?, W?}}]`, kind `uls` (default), `sls-characteristic`, `sls-frequent` or `sls-quasi`; factors 0–3; at most 40. With a list the ULS combinations are the list's (`uls/list/<n>`, one per snow or wind alternative), the EN expression, uplift and γd are not used; without SLS lines the SLS ones still come from ψ. Seismic combinations stay the project's own. WSD design checks do not exist: a WSD list gives combinations only.
+
+**Contributor's path.**
+
+1. Start from `docs/examples/national-pack/example-part.lapinrules` (or Manage → Rules → Duplicate). Keep only the sections your part changes; replace every value with one you read from the edition in force; name the edition and sources; keep `"indicative": true`.
+2. Check it in Lapin: Manage → Rules → Import…, Stack on top, Where each value comes from, Check the project (the notation's findings say what a domain cannot read). For notation, set it in the Notation blocks (Rebar settings, Levels) and use Take the project's notation, then Export….
+3. Copy `docs/examples/national-pack/manifest.json` into `lapin-extensions/extensions/<id>/`, fill it in (kind `rules`, `indicative: true`, licence CC0-1.0 or CC-BY-4.0, tag `country-xx`, `languages`), and open a pull request with the `.lapinrules`; `node tools/validate.mjs` must pass. One part per package (`in-loads`, `in-stairs`, `th-rebar-notation`…), so users take only what they need.
+4. Never copy a standard's text or tables; single values with their source named.
+
+**Still to build:** P2 (steels as objects, the symbol by steel: RB and DB in one project), P6 (fyk from the bar's steel), P7–P9 (the base split, the `ro` pack), the store's country filter and the `collection` kind.
+

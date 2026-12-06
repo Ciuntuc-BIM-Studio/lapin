@@ -31,6 +31,7 @@ function KeyRow({ domain, k }: { domain: string; k: NotationKey }) {
       )}
       <TemplateInput value={k.value} placeholder={k.default} onCommit={commit} testId={testId} />
       {k.example && k.example !== k.value && <span className="muted small num" data-no-i18n> {k.example}</span>}
+      {k.from === 'pack' && <span className="chip" title="The project's rule packs give this text (Manage → Rules → Notation); a text you type goes over it">From the rules</span>}
       {k.own && <button type="button" className="btn small" title="Back to the preset's or Lapin's" onClick={() => commit('')}>Reset</button>}
     </label>
   );

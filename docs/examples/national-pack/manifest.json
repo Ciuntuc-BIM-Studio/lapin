@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "your-github-name.country-part",
+  "name": "Country part (example)",
+  "summary": "One part of a national pack: say which part (loads, stairs, reinforcement, notation…) and which country, in one line.",
+  "description": "Say what the part holds, the edition its values were read from, and that every value is indicative: users check them against the edition in force. It stacks over the packs a project already reads (Manage → Rules → Stack on top).",
+  "version": "1.0.0",
+  "author": { "name": "Your name", "github": "your-github-name" },
+  "license": "CC0-1.0",
+  "lapin": ">=0.1.2800",
+  "kind": "rules",
+  "indicative": true,
+  "tags": ["country-in", "rules", "loads"],
+  "languages": ["en"],
+  "permissions": [],
+  "contents": {
+    "file": "example-part.lapinrules",
+    "items": ["Country part (example, not real values)"]
+  }
+}

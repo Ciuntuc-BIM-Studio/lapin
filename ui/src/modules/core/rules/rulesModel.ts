@@ -8,9 +8,88 @@
 export type Section = Record<string, unknown>;
 /** What a pack says of itself: the country, the edition of the rules it follows, its language, its sources (one a line). */
 export interface PackMeta { country?: string; edition?: string; language?: string; sources?: string[] }
-export interface PackItem { id: string; name: string; builtin: boolean; active: boolean; description?: string | null; meta?: PackMeta }
-export interface RulesList { items: PackItem[]; active: string; sections: { key: string; label: string }[] }
-export interface RulePack { id: string; name: string; builtin: boolean; indicative: boolean; sections: Record<string, Section>; defaults: Record<string, Section>; meta?: PackMeta }
+export interface PackItem { id: string; name: string; builtin: boolean; active: boolean; description?: string | null; meta?: PackMeta; stacked?: boolean; own?: string[] }
+/** The packs, the one in use (the top of the stack), the stack bottom to top (the project's packs; Lapin's is always under them). */
+export interface RulesList { items: PackItem[]; active: string; stack?: string[]; sections: { key: string; label: string }[] }
+/** A pack; `own`: the sections it holds itself (one it leaves out is read from the packs under it). */
+export interface RulePack { id: string; name: string; builtin: boolean; indicative: boolean; sections: Record<string, Section>; defaults: Record<string, Section>; meta?: PackMeta; own?: string[] }
+/** The rules as the project reads them (`rules.effective`): the stack from Lapin's up, each section merged, and the pack each value comes from. */
+export interface EffectiveRules { stack: { id: string; name: string; builtin: boolean }[]; sections: Record<string, Section>; from: Record<string, Record<string, string>> }
+
+// ─── The stack (docs/plan-national-packs.md P3) ──────────────────────────────
+
+/** A pack moved one place up (+1) or down (-1) in the stack, bottom to top; the stack as it was at an end. */
+export function moveInStack(stack: string[], id: string, delta: -1 | 1): string[] {
+  const i = stack.indexOf(id);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= stack.length) return stack;
+  const next = [...stack];
+  [next[i], next[j]] = [next[j]!, next[i]!];
+  return next;
+}
+
+/** A pack put on top of the stack (taken from where it was). */
+export function onTopOfStack(stack: string[], id: string): string[] {
+  return [...stack.filter((x) => x !== id), id];
+}
+
+/** A section's values as rows of where each comes from: its path, its value as text, the pack's name. */
+export function originRows(eff: EffectiveRules, section: string): { path: string; value: string; pack: string; builtin: boolean }[] {
+  const from = eff.from[section] ?? {};
+  const names = new Map(eff.stack.map((p) => [p.id, p]));
+  const at = (o: unknown, path: string): unknown => path.split('.').reduce<unknown>((x, k) => (x && typeof x === 'object' ? (x as Record<string, unknown>)[k] : undefined), o);
+  return Object.entries(from).map(([path, id]) => {
+    const v = at(eff.sections[section], path);
+    const p = names.get(id);
+    return { path, value: v === null || v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v), pack: p?.name ?? id, builtin: p?.builtin ?? false };
+  });
+}
+
+// ─── Notation in a pack (P1) ─────────────────────────────────────────────────
+
+/** A pack's notation: `{domain: {preset?, values?: {key: text}}}`, as rows. */
+export function notationRows(section: Section | undefined): { domain: string; key: string; value: string }[] {
+  const rows: { domain: string; key: string; value: string }[] = [];
+  for (const [domain, d] of Object.entries(section ?? {})) {
+    const o = (d ?? {}) as { preset?: string; values?: Record<string, string> };
+    if (o.preset) rows.push({ domain, key: 'preset', value: o.preset });
+    for (const [key, value] of Object.entries(o.values ?? {})) rows.push({ domain, key, value });
+  }
+  return rows;
+}
+
+// ─── Listed load combinations (P4) ───────────────────────────────────────────
+
+export const COMBINATION_GROUPS = ['G', 'Q', 'S', 'W'] as const;
+export const COMBINATION_KINDS = ['uls', 'sls-characteristic', 'sls-frequent', 'sls-quasi'] as const;
+export interface ListedCombination { name: string; kind?: string; factors: Partial<Record<(typeof COMBINATION_GROUPS)[number], number>> }
+
+/** A set's listed combinations as lines: `name | kind | G=1.5 Q=1.5` (the kind left out when uls). */
+export function formatCombinations(list: ListedCombination[] | undefined): string {
+  return (list ?? []).map((c) => {
+    const f = COMBINATION_GROUPS.filter((g) => c.factors[g] !== undefined).map((g) => `${g}=${c.factors[g]}`).join(' ');
+    return c.kind && c.kind !== 'uls' ? `${c.name} | ${c.kind} | ${f}` : `${c.name} | ${f}`;
+  }).join('\n');
+}
+
+/** Lines read back into combinations, or the first problem found. Empty lines are skipped. */
+export function parseCombinations(text: string): { list: ListedCombination[] } | { error: string } {
+  const list: ListedCombination[] = [];
+  const lines = text.split('\n');
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split('|').map((x) => x.trim());
+    if (parts.length < 2 || parts.length > 3 || !parts[0]) return { error: 'A combination is one line: name | G=1.5 Q=1.5, or name | kind | factors.' };
+    const kind = parts.length === 3 ? parts[1]! : 'uls';
+    if (!(COMBINATION_KINDS as readonly string[]).includes(kind)) return { error: 'A combination\'s kind is uls, sls-characteristic, sls-frequent or sls-quasi.' };
+    const factors: ListedCombination['factors'] = {};
+    const rest = parts[parts.length - 1]!.replace(/([GQSW])\s*=\s*(\d+(?:\.\d+)?)/g, (_m, g: (typeof COMBINATION_GROUPS)[number], v: string) => { factors[g] = Number(v); return ''; });
+    if (rest.replace(/[\s,;]/g, '') || Object.keys(factors).length === 0) return { error: 'A combination\'s factors are G, Q, S or W, each with = and a number.' };
+    list.push(kind === 'uls' ? { name: parts[0]!, factors } : { name: parts[0]!, kind, factors });
+  }
+  return { list };
+}
 export interface Finding { module: string; element: string | null; severity: string; message: string }
 
 // ─── Stairs ──────────────────────────────────────────────────────────────────
@@ -172,6 +251,8 @@ export interface SnowZone { from: number; psi: PsiValues }
 export interface LoadSet {
   label: string; gammaGSup: number; gammaGInf: number; gammaQ: number; expression: '6.10' | '6.10ab'; xi: number;
   psi: Record<string, PsiValues>; snowPsi: SnowZone[]; safetyClasses: Record<string, number>;
+  /** Combinations listed explicitly instead of the expression (IS 456 Table 18, WSD/USD); none: the expression. */
+  combinations?: ListedCombination[];
 }
 export interface LoadsSection { sets: Record<string, LoadSet>; imposed: Record<string, number> }
 

@@ -47,9 +47,98 @@ public static class RulePacks
 
     public static IEnumerable<IRuleSection> Sections(IServices s) => s.All<IRuleSection>();
 
-    /// <summary>The pack the project uses: its own named one, else Lapin's.</summary>
-    public static string ActiveId(IModelView m) =>
-        Spatial.Project(m)?.Str(Key) is { Length: > 0 } id && m.Get(id) is { Class: Class } ? id : Builtin;
+    /// <summary>The project's stacked packs (docs/plan-national-packs.md P3), bottom to top, on the IfcProject; one pack: <see cref="Key"/> alone.</summary>
+    public const string StackKey = "rulePacks";
+    public const int MaxStack = 12;
+
+    /// <summary>
+    /// The packs the project reads, bottom to top (Lapin's values always under them all): <c>rulePacks</c> when it names more than
+    /// one, else the one <c>rulePack</c> names, else none. A build that knows only <c>rulePack</c> and chose another pack there wins:
+    /// the stack is then that pack alone.
+    /// </summary>
+    public static IReadOnlyList<string> Stack(IModelView m)
+    {
+        var p = Spatial.Project(m);
+        var top = p?.Str(Key) is { Length: > 0 } id && m.Get(id) is { Class: Class } ? id : null;
+        if (p?.Attrs[StackKey] is JsonArray a)
+        {
+            var ids = a.Select(x => (string?)x).Where(x => x is { Length: > 0 } && m.Get(x) is { Class: Class }).Select(x => x!).Distinct().ToList();
+            if (ids.Count > 0 && (top == null || ids[^1] == top)) return ids;
+        }
+        return top != null ? [top] : [];
+    }
+
+    /// <summary>The pack the project uses on top (the one its edits go into): its own named one, else Lapin's.</summary>
+    public static string ActiveId(IModelView m) => Stack(m) is { Count: > 0 } s ? s[^1] : Builtin;
+
+    /// <summary>A pack's name (Lapin's: <see cref="BuiltinName"/>).</summary>
+    public static string NameOf(IModelView m, string id) => id == Builtin ? BuiltinName : m.Get(id)?.Name ?? id;
+
+    // The merged sections of a stack, by the top pack's definition (a new object whenever that pack changes) and checked against
+    // the lower ones' (the same objects while they are unchanged).
+    sealed record MergedCache(JsonObject[] Lower, Dictionary<string, JsonObject?> Sections);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<JsonObject, MergedCache> Merges = new();
+
+    /// <summary>
+    /// A section as the project's stack gives it, before the module completes it: each value from the topmost pack that has it
+    /// (objects merged key by key, a list or a number taken whole; a value given as null in a pack above still overrides), null
+    /// when no pack of the stack holds the section. One pack: its section itself.
+    /// </summary>
+    static JsonObject? Merged(IModelView m, string key)
+    {
+        var defs = Stack(m).Select(id => m.Get(id)?.Attrs["def"] as JsonObject).OfType<JsonObject>().ToArray();
+        if (defs.Length == 0) return null;
+        if (defs.Length == 1) return defs[0][key] as JsonObject;
+        var top = defs[^1];
+        var lower = defs[..^1];
+        var cache = Merges.GetValue(top, _ => new MergedCache(lower, []));
+        if (!cache.Lower.SequenceEqual(lower, ReferenceEqualityComparer.Instance))
+        {
+            cache = new MergedCache(lower, []);
+            Merges.AddOrUpdate(top, cache);
+        }
+        lock (cache.Sections)
+        {
+            if (cache.Sections.TryGetValue(key, out var had)) return had;
+            JsonObject? merged = null;
+            foreach (var d in defs)
+                if (d[key] is JsonObject o) merged = merged == null ? (JsonObject)o.DeepClone() : Overlay(merged, o);
+            cache.Sections[key] = merged;
+            return merged;
+        }
+    }
+
+    /// <summary>An upper pack's values over a lower's: objects key by key, anything else whole.</summary>
+    public static JsonObject Overlay(JsonObject lower, JsonObject upper)
+    {
+        foreach (var (k, v) in upper)
+            lower[k] = v is JsonObject uo && lower[k] is JsonObject lo ? Overlay(lo, uo) : v?.DeepClone();
+        return lower;
+    }
+
+    /// <summary>
+    /// Where each value of a section comes from (docs/plan-national-packs.md P3): its path (keys joined with a dot; a list is one
+    /// value) and the topmost pack of the stack that gives it, Lapin's for a value no pack gives.
+    /// </summary>
+    public static Dictionary<string, string> Origins(IModelView m, string key, JsonObject completed)
+    {
+        var stack = Stack(m);
+        var o = new Dictionary<string, string>();
+        void Walk(JsonObject node, string prefix, List<JsonNode?> raws)
+        {
+            foreach (var (k, v) in node)
+            {
+                var path = prefix.Length == 0 ? k : prefix + "." + k;
+                var below = raws.Select(r => r is JsonObject ro && ro.ContainsKey(k) ? ro[k] : null).ToList();
+                var present = raws.Select(r => r is JsonObject ro && ro.ContainsKey(k)).ToList();
+                if (v is JsonObject vo && vo.Count > 0) { Walk(vo, path, below); continue; }
+                var i = present.LastIndexOf(true);
+                o[path] = i >= 0 ? stack[i] : Builtin;
+            }
+        }
+        Walk(completed, "", stack.Select(id => (JsonNode?)(m.Get(id)?.Attrs["def"]?[key])).ToList());
+        return o;
+    }
 
     /// <summary>A pack's definition (its sections as stored; Lapin's is its sections' defaults).</summary>
     static JsonObject? Def(IModelView m, IServices s, string id)
@@ -62,32 +151,44 @@ public static class RulePacks
     public static JsonObject Section(IModelView m, IServices s, string key)
     {
         var section = Sections(s).FirstOrDefault(x => x.Key == key) ?? throw new CommandException($"No module of this edition reads the rules' „{key}”.");
-        var mine = Def(m, s, ActiveId(m))?[key];
-        try { return section.Check(mine); }
+        try { return section.Check(Merged(m, key)); }
         catch (CommandException) { return section.Default; }
     }
 
-    /// <summary>The project's pack's own section as stored, read from the model alone (null: Lapin's pack, or the section left to Lapin's values); the module completes it.</summary>
-    public static JsonObject? RawSection(IModelView m, string key) =>
-        ActiveId(m) is var id && id != Builtin && m.Get(id)?.Attrs["def"]?[key] is JsonObject o ? o : null;
+    /// <summary>
+    /// The project's packs' section as stored, read from the model alone, the stack's packs merged (each value from the topmost
+    /// pack that has it); null: Lapin's pack alone, or the section left to Lapin's values. The module completes it.
+    /// </summary>
+    public static JsonObject? RawSection(IModelView m, string key) => Merged(m, key);
 
     /// <summary>A section of the project's pack when the edition has it; null otherwise (a module reading another's).</summary>
     public static JsonObject? TrySection(IModelView m, IServices? s, string key) =>
         s != null && Sections(s).Any(x => x.Key == key) ? Section(m, s, key) : null;
 
-    /// <summary>A whole pack as a command gives it: every section checked; one the edition does not know kept as it is (another edition's).</summary>
+    /// <summary>
+    /// A whole pack as a command gives it: every section checked, and kept as given (what it leaves out is read from the packs
+    /// under it in a stack, then from Lapin's: docs/plan-national-packs.md P3); one the edition does not know kept as it is
+    /// (another edition's).
+    /// </summary>
     static JsonObject Parse(IServices s, JsonNode? n)
     {
         if (n is not JsonObject o) throw new CommandException("A rule pack is an object of sections (stairs, rebar, bolts, roofs).");
         var checkedPack = new JsonObject();
         foreach (var (k, v) in o)
         {
-            if (k is "format" or "version" or "name" or "indicative" or "description" || MetaKeys.Contains(k)) continue;
+            if (k is "format" or "version" or "name" or "indicative" or "description" || MetaKeys.Contains(k) || v is null) continue;
             var section = Sections(s).FirstOrDefault(x => x.Key == k);
-            try { checkedPack[k] = section != null ? section.Check(v) : v?.DeepClone(); }
+            try { checkedPack[k] = section != null ? Given(section, v) : v.DeepClone(); }
             catch (CommandException e) { throw new CommandException($"{section?.Label ?? k}: {e.Message}"); }
         }
         return checkedPack;
+    }
+
+    /// <summary>A section as given, once its check takes it (refused with why otherwise): what it does not say is left to the packs under it.</summary>
+    static JsonNode Given(IRuleSection section, JsonNode v)
+    {
+        section.Check(v);
+        return v.DeepClone();
     }
 
     /// <summary>
@@ -145,18 +246,26 @@ public static class RulePacks
     public static void Register(IModuleRegistry r)
     {
         r.Class(new(Class, "Rule pack", [], "#555555", Kind: "resource"));
+        r.Service<IRuleSection>(NotationRuleSection.Instance);
+        r.Service<IRuleCheck>(NotationRuleSection.Instance);
 
         // The packs: Lapin's, then the project's; which one the project uses; the sections this edition reads.
         r.Query("rules.list", (q, _) =>
         {
             var m = q.Model;
             var active = ActiveId(m);
+            var stack = Stack(m);
             var items = new JsonArray((JsonNode)new JsonObject { ["id"] = Builtin, ["name"] = BuiltinName, ["builtin"] = true, ["active"] = active == Builtin });
             foreach (var e in m.OfClass(Class).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
-                items.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["builtin"] = false, ["active"] = active == e.Id, ["description"] = e.Str("description"), ["meta"] = MetaOf(e) });
+                items.Add((JsonNode)new JsonObject
+                {
+                    ["id"] = e.Id, ["name"] = e.Name, ["builtin"] = false, ["active"] = active == e.Id, ["description"] = e.Str("description"), ["meta"] = MetaOf(e),
+                    ["stacked"] = stack.Contains(e.Id) && stack.Count > 1, ["own"] = new JsonArray([.. ((e.Attrs["def"] as JsonObject) ?? new JsonObject()).Select(x => (JsonNode)x.Key)]),
+                });
             return new JsonObject
             {
                 ["items"] = items, ["active"] = active,
+                ["stack"] = new JsonArray([.. stack.Select(x => (JsonNode)x)]),
                 ["sections"] = new JsonArray(Sections(q.Services).Select(x => (JsonNode)new JsonObject { ["key"] = x.Key, ["label"] = x.Label }).ToArray()),
             };
         });
@@ -168,6 +277,8 @@ public static class RulePacks
             var def = Def(q.Model, q.Services, id) ?? throw new CommandException("There is no such rule pack.");
             var o = new JsonObject { ["id"] = id, ["name"] = id == Builtin ? BuiltinName : q.Model.Get(id)?.Name, ["builtin"] = id == Builtin, ["indicative"] = true };
             o["meta"] = id == Builtin ? new JsonObject() : MetaOf(q.Model.Get(id)!);
+            // The sections the pack holds itself (Lapin's: all); one it leaves out is read from the packs under it.
+            o["own"] = new JsonArray([.. (id == Builtin ? Sections(q.Services).Select(x => x.Key) : def.Select(x => x.Key)).Select(x => (JsonNode)x)]);
             var sections = new JsonObject();
             foreach (var s in Sections(q.Services))
                 try { sections[s.Key] = s.Check(def[s.Key]); } catch (CommandException) { sections[s.Key] = s.Default; }
@@ -211,8 +322,7 @@ public static class RulePacks
             if ((string?)a["section"] is { Length: > 0 } key)
             {
                 var section = Sections(ctx.Services).FirstOrDefault(x => x.Key == key) ?? throw new CommandException($"No module of this edition reads the rules' „{key}”.");
-                def[key] = a["values"] == null ? null : section.Check(a["values"]);
-                if (def[key] == null) def.Remove(key);
+                if (a["values"] is { } values) def[key] = Given(section, values); else def.Remove(key);
             }
             attrs["def"] = def;
             if (a.ContainsKey("description")) { if ((string?)a["description"] is { Length: > 0 } d) attrs["description"] = d; else attrs.Remove("description"); }
@@ -225,7 +335,7 @@ public static class RulePacks
         r.Command("rules.delete", "Delete rule pack", (ctx, a) =>
         {
             var e = Require(ctx.Model, (string?)a["id"]);
-            if (ActiveId(ctx.Model) == e.Id) SetActive(ctx, Builtin);
+            if (Stack(ctx.Model).Contains(e.Id)) SetStack(ctx, [.. Stack(ctx.Model).Where(x => x != e.Id)]);
             ctx.Remove(e.Id);
             return null;
         });
@@ -237,6 +347,60 @@ public static class RulePacks
             if (id != Builtin) Require(ctx.Model, id);
             SetActive(ctx, id);
             return null;
+        });
+
+        // The project's notation (Settings → Notation: each domain's preset and own texts) copied into a pack of the project's, as
+        // its notation section (docs/plan-national-packs.md P1): how a pack's author writes `4-DB16` once and ships it. A project
+        // with no notation of its own takes the section out (the pack then says nothing of notation). One undo step.
+        r.Command("rules.notationFromProject", "Notation into rule pack", (ctx, a) =>
+        {
+            var e = Require(ctx.Model, (string?)a["id"]);
+            var attrs = e.CloneAttrs();
+            var def = (attrs["def"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
+            var notation = NotationRuleSection.Instance.Check(Spatial.Project(ctx.Model)?.Attrs[Notations.Key]?.DeepClone());
+            if (notation.Count > 0) def[NotationRuleSection.SectionKey] = notation; else def.Remove(NotationRuleSection.SectionKey);
+            attrs["def"] = def;
+            ctx.Replace(e.With(attrs: attrs));
+            return new JsonObject { ["domains"] = new JsonArray([.. notation.Select(x => (JsonNode)x.Key)]) };
+        });
+
+        // The packs the project reads, stacked bottom to top ({ids}: the project's packs; Lapin's is always under them): each value
+        // from the topmost pack that has it (docs/plan-national-packs.md P3). One undo step.
+        r.Command("rules.setStack", "Project rules", (ctx, a) =>
+        {
+            if (a["ids"] is not JsonArray given) throw new CommandException("Give the packs to stack, bottom to top: {ids: [...]}.");
+            var ids = new List<string>();
+            foreach (var x in given)
+            {
+                var id = (string?)x ?? "";
+                if (id == Builtin) continue;
+                Require(ctx.Model, id);
+                if (!ids.Contains(id)) ids.Add(id);
+            }
+            if (ids.Count > MaxStack) throw new CommandException($"A project stacks at most {MaxStack} rule packs.");
+            SetStack(ctx, ids);
+            return null;
+        });
+
+        // The rules as the project reads them: the stack (bottom to top), every section merged and completed, and the pack each
+        // value comes from ({section: {path: pack id}}; Lapin's for what no pack gives).
+        r.Query("rules.effective", (q, _) =>
+        {
+            var m = q.Model;
+            var sections = new JsonObject();
+            var from = new JsonObject();
+            foreach (var x in Sections(q.Services))
+            {
+                var done = Section(m, q.Services, x.Key);
+                sections[x.Key] = done;
+                from[x.Key] = new JsonObject(Origins(m, x.Key, done).Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value)));
+            }
+            var stack = Stack(m);
+            return new JsonObject
+            {
+                ["stack"] = new JsonArray([.. stack.Prepend(Builtin).Select(id => (JsonNode)new JsonObject { ["id"] = id, ["name"] = NameOf(m, id), ["builtin"] = id == Builtin })]),
+                ["sections"] = sections, ["from"] = from,
+            };
         });
 
         // A pack as a .lapinrules file: its sections as the project reads them, marked indicative.
@@ -273,7 +437,7 @@ public static class RulePacks
                 try { findings.AddRange(c.Check(q)); } catch (CommandException) { }
             return new JsonObject
             {
-                ["pack"] = ActiveId(q.Model) == Builtin ? BuiltinName : q.Model.Get(ActiveId(q.Model))!.Name,
+                ["pack"] = Stack(q.Model) is { Count: > 0 } st ? string.Join(" + ", st.Select(id => NameOf(q.Model, id))) : BuiltinName,
                 ["findings"] = new JsonArray(findings.Select(f => (JsonNode)new JsonObject { ["module"] = f.Module, ["element"] = f.ElementId, ["severity"] = f.Severity, ["message"] = f.Message }).ToArray()),
             };
         });
@@ -342,11 +506,19 @@ public static class RulePacks
         return o;
     }
 
-    static void SetActive(ICommandContext ctx, string id)
+    static void SetActive(ICommandContext ctx, string id) => SetStack(ctx, id == Builtin ? [] : [id]);
+
+    /// <summary>
+    /// The project's stack written: none, Lapin's alone; one pack, <c>rulePack</c> alone (as every project before stacks); more,
+    /// <c>rulePacks</c> bottom to top and the top one in <c>rulePack</c> too, which a build that knows no stacks reads.
+    /// </summary>
+    static void SetStack(ICommandContext ctx, IReadOnlyList<string> ids)
     {
         var p = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
         var attrs = p.CloneAttrs();
-        if (id == Builtin) attrs.Remove(Key); else attrs[Key] = id;
+        attrs.Remove(StackKey);
+        if (ids.Count == 0) attrs.Remove(Key); else attrs[Key] = ids[^1];
+        if (ids.Count > 1) attrs[StackKey] = new JsonArray([.. ids.Select(x => (JsonNode)x)]);
         ctx.Replace(p.With(attrs: attrs));
     }
 

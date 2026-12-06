@@ -35,14 +35,16 @@ public sealed class LoadRuleSection : IRuleSection
         ["imposed"] = new JsonObject(Categories.All.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)c.Qk))),
     };
 
-    public static JsonObject ToJson(CombinationSettings.FactorSet s) => new()
+    public static JsonObject ToJson(CombinationSettings.FactorSet s) => new JsonObject()
     {
         ["label"] = s.Label, ["gammaGSup"] = s.GammaGSup, ["gammaGInf"] = s.GammaGInf, ["gammaQ"] = s.GammaQ,
         ["expression"] = s.Expression, ["xi"] = s.Xi,
         ["psi"] = new JsonObject(CombinationSettings.PsiKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(s.Table(k) ?? Categories.Fallback).ToJson()))),
         ["snowPsi"] = new JsonArray(s.SnowZones.Select(z => (JsonNode)new JsonObject { ["from"] = z.From, ["psi"] = z.Psi.ToJson() }).ToArray()),
         ["safetyClasses"] = new JsonObject(s.SafetyClasses.Select(x => KeyValuePair.Create(x.Key, (JsonNode?)x.Value))),
-    };
+    }.WithListed(s);
+
+    const int MaxListed = 40;
 
     const int MaxSets = 20, MaxZones = 20, MaxClasses = 10;
 
@@ -132,9 +134,32 @@ public sealed class LoadRuleSection : IRuleSection
         else if (s["safetyClasses"] is not null) throw new CommandException(what("the safety classes are an object: {class: γd}."));
         else foreach (var (k, g) in basis.SafetyClasses) classes[k] = g;
 
+        var listed = new List<CombinationSettings.ListedCombination>();
+        if (s["combinations"] is JsonArray la)
+        {
+            if (la.Count > MaxListed) throw new CommandException(what($"at most {MaxListed} combinations."));
+            foreach (var (c, i) in la.Select((c, i) => (c, i + 1)))
+            {
+                if (c is not JsonObject co) throw new CommandException(what("a combination is {name, kind, factors: {G, Q, S, W}}."));
+                var cname = co["name"] is null ? $"({i})" : co["name"] is JsonValue nv && nv.TryGetValue<string>(out var nt) && nt.Trim() is { Length: > 0 and <= 80 } ntt ? ntt : throw new CommandException(what($"combination {i}: the name is 1 to 80 characters."));
+                var kind = co["kind"] is null ? "uls" : co["kind"] is JsonValue kv && kv.TryGetValue<string>(out var kt) && CombinationSettings.ListedKinds.Contains(kt) ? kt
+                    : throw new CommandException(what($"„{cname}”: the kind is one of {string.Join(", ", CombinationSettings.ListedKinds)}."));
+                if (co["factors"] is not JsonObject fo || fo.Count == 0) throw new CommandException(what($"„{cname}”: the factors are {{G, Q, S, W}}, at least one."));
+                var factors = new Dictionary<string, double>();
+                foreach (var (g, _) in fo)
+                {
+                    if (!CombinationSettings.Groups.Contains(g)) throw new CommandException(what($"„{cname}”: „{g}” is not an action group: G (permanent), Q (imposed), S (snow) or W (wind)."));
+                    factors[g] = RulePacks.Num(fo, new JsonObject(), g, 0, 3, what($"„{cname}”: the factor of {g}"));
+                }
+                listed.Add(new(cname, kind, factors));
+            }
+        }
+        else if (s["combinations"] is not null) throw new CommandException(what("the combinations are a list."));
+        else listed.AddRange(basis.Listed);
+
         return new CombinationSettings.FactorSet(name, label, gSup, gInf, gQ, psi)
         {
-            Expression = expression, Xi = xi, SnowZones = zones.OrderBy(z => z.From).ToList(), SafetyClasses = classes,
+            Expression = expression, Xi = xi, SnowZones = zones.OrderBy(z => z.From).ToList(), SafetyClasses = classes, Listed = listed,
         };
     }
 
@@ -181,4 +206,19 @@ public sealed class LoadRuleSection : IRuleSection
 
     /// <summary>The pack's imposed load of a category (kN/m²); null for an unknown one.</summary>
     public static double? Imposed(IModelView m, string key) => Of(m).Imposed.TryGetValue(key, out var q) ? q : null;
+}
+
+static class ListedJson
+{
+    /// <summary>A set's JSON with its listed combinations, when it lists any (Lapin's own list none, so their JSON is as before).</summary>
+    public static JsonObject WithListed(this JsonObject o, CombinationSettings.FactorSet s)
+    {
+        if (s.Listed.Count > 0)
+            o["combinations"] = new JsonArray([.. s.Listed.Select(c => (JsonNode)new JsonObject
+            {
+                ["name"] = c.Name, ["kind"] = c.Kind,
+                ["factors"] = new JsonObject(CombinationSettings.Groups.Where(c.Factors.ContainsKey).Select(g => KeyValuePair.Create(g, (JsonNode?)c.Factors[g]))),
+            })]);
+        return o;
+    }
 }
