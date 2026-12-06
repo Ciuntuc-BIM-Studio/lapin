@@ -81,6 +81,10 @@ Sæt visningsstilens **Staffage i 2D** til **detaljeret** for en landskabsplans 
 
 ![Personer ved døren og biler parkeret ved huset](shots/entourage-3d.webp)
 
+**Flere typer og variation.** Ud over personer og biler tilbyder linjen en **varevogn med åbne bagdøre**, en **kassevogn**, en **bus**, en **cykel** og en **cyklist**. **Staffageområde** (EA) spreder figurer inden for et tegnet omrids (en plads, en terrasse) med linjens **Densitet** i figurer pr. 100 m², hver mindst 0,9 m fra de andre og drejet sin egen vej. For en række eller et område vælger **Bland** hver figur blandt typerne i den valgtes gruppe, og **Varier** spejlvender omkring halvdelen, gør hver lidt højere eller lavere (±5 %) og drejer den lidt (±12°); samme placering bliver altid ens. **Spejlvendt** i en figurs egenskaber slår spejlingen til eller fra. **Staffagelisten** tæller figurerne af hver type, efter gruppe, med totalen.
+
+![En blandet, varieret menneskemængde på en plads, cykler, en cyklist og en bus](shots/entourage-crowd-3d.webp)
+
 Vælg en for at ændre den i egenskaberne: dens art, dens **rotation**, dens **højde** (som standard artens sædvanlige størrelse), hvor højt den står **over terrænet** (på en terrasse eller en altan) og **farven** på tøjet eller karosseriet. Flyt, drej, spejl og kopiér den som ethvert element.
 
 I 3D er de enkle figurer: personer med lemmer, tøj, hår og sko, biler med ruder, hjul og lygter. Tegningerne holder dem enkle, som en arkitekt tegner staffage, med en tynd streg: planer og situationsplaner oppefra, en persons skuldre og hoved, en bils kontur med afrundede hjørner og dens forrude; facader og snit som silhuetter, én kontur hver, en persons figur, en bils side eller front som visningen ser den, aldrig linjerne i deres legemer.

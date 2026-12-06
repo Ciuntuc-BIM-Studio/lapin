@@ -70,3 +70,26 @@ export const gradingEdges = (n: NodeDto): GradingEdge[] => (Array.isArray(n.prop
 export function ownPoints(e: GradingEdge): { x: number; y: number; z: number | null }[] {
   return (e.points ?? []).map((p) => ({ x: Number(p[0]), y: Number(p[1]), z: p.length > 2 && p[2] != null && Number.isFinite(Number(p[2])) ? Number(p[2]) : null }));
 }
+
+/** A graded area's plane as its node carries it (GitHub #82): its grade (a fraction), the side it falls from or a point and a way, its height. */
+export interface GradedPlane { grade: number; edge?: number; at?: number[]; direction?: number; z?: number }
+
+export const planeOf = (n: NodeDto): GradedPlane | null => {
+  const p = n.props.plane as unknown;
+  return p && typeof p === 'object' && typeof (p as GradedPlane).grade === 'number' ? p as GradedPlane : null;
+};
+
+/** A grade typed: „2 %”, „2‰”, „1:50”, or a fraction (0.02); null when it does not read. */
+export function parseGrade(text: string): number | null {
+  const t = text.trim().replace(/\s+/g, '').replace(',', '.');
+  if (!t) return null;
+  const num = (x: string) => { const n = Number(x); return x !== '' && Number.isFinite(n) ? n : null; };
+  if (t.endsWith('%')) { const n = num(t.slice(0, -1)); return n == null ? null : n / 100; }
+  if (t.endsWith('‰')) { const n = num(t.slice(0, -1)); return n == null ? null : n / 1000; }
+  const parts = t.split(':');
+  if (parts.length === 2) { const a = num(parts[0]), b = num(parts[1]); return a != null && b ? a / b : null; }
+  return num(t);
+}
+
+/** A grade shown as a percentage. */
+export const gradeText = (g: number): string => `${Math.round(g * 100 * 1000) / 1000} %`;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { lineOfEdge, ownPoints, parseSlope, readyToGrade, sideOf, slopeSide, slopeText, withPick } from './grading';
+import { gradeText, lineOfEdge, ownPoints, parseGrade, parseSlope, planeOf, readyToGrade, sideOf, slopeSide, slopeText, withPick } from './grading';
 
 const node = (type: string, props: Record<string, unknown>): NodeDto => ({ id: 'n', type, name: 'n', props } as unknown as NodeDto);
 
@@ -43,5 +43,23 @@ describe('grading (site grading T5)', () => {
 
   it('reads an edge of its own points with their heights, a missing one left to the ground', () => {
     expect(ownPoints({ own: true, points: [[1, 2, -1.5], [3, 4], [5, 6, null]] })).toEqual([{ x: 1, y: 2, z: -1.5 }, { x: 3, y: 4, z: null }, { x: 5, y: 6, z: null }]);
+  });
+});
+
+describe('a graded area (GitHub #82)', () => {
+  it('reads a grade typed as a percent, per mille, 1:N or a fraction', () => {
+    expect(parseGrade('2 %')).toBeCloseTo(0.02);
+    expect(parseGrade('5‰')).toBeCloseTo(0.005);
+    expect(parseGrade('1:50')).toBeCloseTo(0.02);
+    expect(parseGrade('0,03')).toBeCloseTo(0.03);
+    expect(parseGrade('')).toBeNull();
+    expect(parseGrade('steep')).toBeNull();
+    expect(gradeText(0.025)).toBe('2.5 %');
+  });
+
+  it('reads its plane from its node, none when it has none', () => {
+    const node = (plane: unknown) => ({ id: 'g', type: 'LapinGrading', name: 'G', props: { plane } }) as never;
+    expect(planeOf(node({ grade: 0.02, edge: 0 }))).toEqual({ grade: 0.02, edge: 0 });
+    expect(planeOf(node(undefined))).toBeNull();
   });
 });

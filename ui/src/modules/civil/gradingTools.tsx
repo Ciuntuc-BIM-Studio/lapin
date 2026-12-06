@@ -2,11 +2,13 @@
  * Grading (site grading T5, docs/plan-site-grading.md; forum 230 §4): Grade between edges (pick two hardscapes, feature lines,
  * platforms or paths: a green patch between them, its edges at their heights, live as they change; with More edges, pick as many
  * and press Grade), Slope to ground (pick an edge: a slope at 1:N in cut and 1:M in fill out to the ground, on the side clicked
- * of an open line, outwards from an outline), and the grading's section in Properties.
+ * of an open line, outwards from an outline), Graded area (an outline drawn, graded to a plane falling at a grade from its first
+ * side, GitHub #82), Grade road (a path or road laid into the ground with slopes from its edges, GitHub #82), and the grading's
+ * section in Properties.
  */
 
 import { create } from 'zustand';
-import { Mountain, Waves } from 'lucide-react';
+import { Mountain, Spline, SquareDashed, Waves } from 'lucide-react';
 import type { ToolDef } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, useUi } from '../../app/store';
@@ -15,13 +17,13 @@ import { formatLength, levelUnit, parseLevel } from '../../engine/unitsStore';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { CommitInput } from './FeatureLineSection';
 import { Mm } from './SiteSections';
-import { EDGE_TYPES, gradingEdges, ownPoints, parseSlope, readyToGrade, slopeSide, slopeText, withPick } from './grading';
+import { EDGE_TYPES, gradeText, gradingEdges, ownPoints, parseGrade, parseSlope, planeOf, readyToGrade, slopeSide, slopeText, withPick } from './grading';
 
 type Surface = 'auto' | 'loft' | 'tin';
 
 /** What the grading tools lay: the edges picked so far, whether more than two are to come, the patch's surface, the slopes. */
-export const useGradingTool = create<{ picked: string[]; more: boolean; surface: Surface; cut: number; fill: number; maxWidth: number }>(() => ({
-  picked: [], more: false, surface: 'auto', cut: 2, fill: 3, maxWidth: 20,
+export const useGradingTool = create<{ picked: string[]; more: boolean; surface: Surface; cut: number; fill: number; maxWidth: number; grade: number; height: string }>(() => ({
+  picked: [], more: false, surface: 'auto', cut: 2, fill: 3, maxWidth: 20, grade: 0.02, height: '',
 }));
 
 const nameOf = (id: string) => useSession.getState().nodes.get(id)?.name ?? id;
@@ -105,6 +107,84 @@ export const slopeToGround: ToolDef = {
   },
 };
 
+function GradedAreaBar() {
+  const s = useGradingTool();
+  return (
+    <>
+      <label className="cad-layer" title="How steeply it falls away from the first side drawn: 2 %, 1:50 or 0.02">Grade{' '}
+        <CommitInput value={gradeText(s.grade)} width="4.5em" label="Grade" testId="graded-area-grade" onCommit={(t) => { const g = parseGrade(t); if (g == null) { notify('That grade does not read: type 2 %, 1:50 or 0.02.'); return; } useGradingTool.setState({ grade: g }); }} />
+      </label>
+      <label className="cad-layer" title="The height of the first side drawn (empty: the ground's at its middle)">Height{' '}
+        <CommitInput value={s.height} width="5em" label="Height" placeholder="ground" testId="graded-area-height" onCommit={(t) => {
+          if (t.trim() && (parseLevel(t) == null || !Number.isFinite(parseLevel(t) as number))) { notify('That elevation does not read: type a number in the project\'s unit.'); return; }
+          useGradingTool.setState({ height: t.trim() });
+        }} />
+      </label>
+    </>
+  );
+}
+
+/** A graded area: an outline drawn, its ground a plane held level along its first side and falling away from it at the grade in the bar. */
+export const gradedArea: ToolDef = {
+  id: 'civil.gradedArea', label: 'Graded area', icon: SquareDashed, shortcut: 'GA',
+  tooltip: 'Draw an outline: the ground inside is graded to a plane, level along the first side drawn and falling away from it at the grade typed',
+  gesture: { kind: 'polygon' },
+  options: GradedAreaBar,
+  complete: async ({ points }) => {
+    if (points.length < 3) return;
+    const s = useGradingTool.getState();
+    const z = s.height ? parseLevel(s.height) : null;
+    const made = await execute('civil.addGrading', {
+      kind: 'patch', edges: [{ points: points.map((p) => [p.x, p.y]), closed: true }],
+      plane: { grade: s.grade, edge: 0, ...(z != null && Number.isFinite(z) ? { z } : {}) },
+    }) as { id?: string; notes?: string[] } | null;
+    if (made?.id) { useUi.setState({ selected: [made.id] }); if (made.notes?.length) notify(made.notes[0]); }
+  },
+};
+
+/** A path or road picked, graded into the terrain on its own: its top laid in the ground, slopes from its edges at the bar's 1:N. */
+export const gradeRoad: ToolDef = {
+  id: 'civil.gradeRoad', label: 'Grade road', icon: Spline, shortcut: 'GR',
+  tooltip: 'Pick a path or road: the ground is laid on its top, and a slope at 1:N in cut and in fill runs from each of its edges to the ground; all follow the road when it changes',
+  gesture: { kind: 'pick', types: ['IfcPavement'], reach: 12 },
+  options: SlopeBar,
+  complete: async ({ entity }) => {
+    if (!entity) return;
+    const s = useGradingTool.getState();
+    const made = await execute('civil.gradeRoad', { id: entity.id, cutSlope: s.cut, fillSlope: s.fill, maxWidth: s.maxWidth }) as { ids?: string[]; notes?: string[] } | null;
+    if (made?.ids?.length) { useUi.setState({ selected: made.ids }); if (made.notes?.length) notify(made.notes[0]); }
+  },
+};
+
+/** A graded area's plane in Properties: its grade, the side it falls from, its height there. */
+function PlaneFields({ node }: { node: NodeDto }) {
+  const plane = planeOf(node);
+  if (!plane) return null;
+  const sides = ownPoints(gradingEdges(node)[0] ?? { own: true }).length;
+  const set = (next: Partial<typeof plane>) => void execute('civil.updateGrading', { id: node.id, plane: { ...plane, ...next } });
+  return (
+    <>
+      <dt>Grade</dt>
+      <dd><CommitInput value={gradeText(plane.grade)} label="Grade" testId="graded-area-section-grade" width="5em" disabled={!node.editable}
+        onCommit={(t) => { const g = parseGrade(t); if (g == null) { notify('That grade does not read: type 2 %, 1:50 or 0.02.'); return; } set({ grade: g }); }} /></dd>
+      {plane.edge != null && <>
+        <dt title="The side it is held level along, falling away from it">Falls from side</dt>
+        <dd><select value={plane.edge} disabled={!node.editable} data-testid="graded-area-edge" onChange={(e) => set({ edge: Number(e.target.value) })}>
+          {Array.from({ length: Math.max(sides, 3) }, (_, i) => <option key={i} value={i}>{i + 1}</option>)}
+        </select></dd>
+      </>}
+      <dt title="Its height where it is held (empty: the ground's there)">Height</dt>
+      <dd><CommitInput value={plane.z != null ? formatLength(plane.z, levelUnit()) : ''} placeholder="ground" label="Height" testId="graded-area-section-height" disabled={!node.editable}
+        onCommit={(t) => {
+          if (!t.trim()) { set({ z: undefined }); return; }
+          const z = parseLevel(t);
+          if (z == null || !Number.isFinite(z)) { notify('That elevation does not read: type a number in the project\'s unit.'); return; }
+          set({ z });
+        }} /></dd>
+    </>
+  );
+}
+
 /** A grading in Properties: what it is, its edges (what each follows, detach, its own points' heights), its surface or its slope, its material. */
 export function GradingSection({ node }: { node: NodeDto }) {
   const nodes = useSession((s) => s.nodes);
@@ -122,7 +202,8 @@ export function GradingSection({ node }: { node: NodeDto }) {
   return (
     <div className="layers" data-testid="grading-section">
       <dl className="fields">
-        <dt>Grading</dt><dd>{slope ? 'Slope to the ground' : 'Between edges'}</dd>
+        <dt>Grading</dt><dd>{slope ? 'Slope to the ground' : planeOf(node) ? 'Graded area' : 'Between edges'}</dd>
+        <PlaneFields node={node} />
         <dt>Terrain</dt><dd>{terrain ? terrain.name : <span className="muted">standalone</span>}</dd>
         {!slope && <>
           <dt>Surface</dt>
@@ -156,7 +237,9 @@ export function GradingSection({ node }: { node: NodeDto }) {
         {edges.map((e, k) => (
           <tr key={k}>
             <td className="muted">{k + 1}</td>
-            <td>{e.own
+            <td>{e.own && planeOf(node)
+              ? <span className="muted">Its corners on its grade</span>
+              : e.own
               ? <OwnEdge node={node} edge={k} points={ownPoints(e)} />
               : <>follows {e.name} {node.editable && <button type="button" className="link small" title="Make its points the grading's own, as they are now, to type their heights" onClick={() => void execute('civil.detachGradingEdge', { id: node.id, edge: k })}>detach</button>}</>}</td>
           </tr>

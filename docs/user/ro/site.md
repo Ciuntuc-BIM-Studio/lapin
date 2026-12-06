@@ -221,6 +221,8 @@ O linie caracteristică se mută, se rotește și se oglindește ca orice elemen
 
 Două lucruri decurg din felul în care un teren își ține punctele. **Înlocuirea punctelor topografice ale unui teren pe de-a-ntregul** (**Înlocuiește punctele…**, sau *Change terrain* cu puncte noi) renunță la regula „conturul e punctele lui” și la cotele proprii pe care le aveau vârfurile arcelor lui: punctele noi sunt punctele terenului așa cum vin. Iar **un vârf de arc mutat în plan prin API** (nu prin mânerele conturului) devine un punct obișnuit al terenului, cu o cotă proprie. Liniile caracteristice nu sunt atinse de niciuna: rămân pe teren și continuă să-l modeleze.
 
+**Curbe de nivel din linii desenate.** Liniile, poliliniile, arcele și cercurile desenate, sau curbele de nivel ale unui DXF, devin curbe de nivel ale terenului de sub ele prin **Draft → Convert to… → Contour**: fiecare la **cota** scrisă acolo sau, lăsată goală, la cota pe care a adus-o linia din DXF. Un cerc rămâne rotund (arcele lui, nu corzi). O linie a cărei cotă variază de-a lungul ei (o polilinie 3D dintr-un DXF) devine o linie caracteristică prin cotele ei. Oricum, terenul trece exact prin ea, ca printr-o curbă desenată cu **Contour at elevation**.
+
 ## Pavaje (hardscape)
 
 Un **pavaj** (hardscape) e o suprafață pavată cu alcătuirea ei: o piață, un trotuar, o terasă, o parcare, o platformă de pietriș. Se desenează cu **Pavaj** (<kbd>HS</kbd>, în grupul **Peisagistică** din tabul **Teren**) pe un contur, ca o platformă: clicuri (**Arce** sau <kbd>Space</kbd> pentru laturi curbe), un dreptunghi sau un cerc. Bara alege **tipul**, dacă e **Tăiat în teren** sau **Independent** și dacă primește o **Bordură** pe tot conturul. Pornește orizontal, la cota terenului din mijlocul lui (la 0 fără teren dedesubt); totul se schimbă apoi din proprietăți, fără să-l desenezi din nou.
@@ -321,6 +323,18 @@ Suprafața lui e făcută numai din acele margini, deci cotele lor se păstreaz�
 ![O secțiune prin cele două piațete și taluzul verde dintre ele](shots/grading-section.webp)
 
 **Plan, cantități și IFC.** În plan o sistematizare e hașurată cu grafica de suprafață a materialului ei (**Grass**, iarbă, dacă nu alegi altul), iar un taluz are linia de intersecție punctată și **hașurile de taluz**: linii peste taluz de la creastă în jos, lungi și scurte alternativ, ca planul să arate încotro coboară. *Lapin_GradingQuantities* dă aria în plan și aria suprafeței, punctul cel mai jos și cel mai înalt și, la un taluz, lungimea liniei de intersecție și lățimea cea mai mare; *Lapin_EarthworkQuantities* săpătura și umplutura față de terenul existent. În IFC 4.3 merge ca *IfcEarthworksFill* (un taluz *SLOPEFILL*) sau, când e mai mult săpătură, *IfcEarthworksCut*; în IFC4 ca proxy. Geometria terenului o include, iar un fișier scris de Lapin revine ca aceeași sistematizare. Fiecare schimbare e un pas de anulare; o sistematizare ștearsă lasă terenul cum era.
+
+### Suprafețe sistematizate și drumuri care se racordează singure
+
+**Graded area** (<kbd>GA</kbd>, în grupul **Grading**) sistematizează terenul din interiorul unui contur pe care îl desenezi după un plan cu o pantă dată: scrie **panta** în bară (`2 %`, `1:50` sau `0.02`) și, dacă vrei, **cota** (goală: a terenului), apoi desenează conturul. Prima lui latură stă orizontală la cota aceea, iar suprafața coboară de la ea cu panta dată, un plan până la celelalte laturi; terenul din interior e planul acela, curbele de nivel trec peste el drepte și la distanțe egale. În proprietăți schimbi oricând **panta**, latura de la care **coboară** și **cota**; cotele colțurilor urmează panta, deci nu se scriu. Mutată, rotită sau ridicată, coboară mai departe de la aceeași latură. Prin API (`civil.addGrading` cu `plane: {grade, at, direction}`) poate coborî și de la un punct, într-o direcție. Săpătura și umplutura se numără ca la orice sistematizare.
+
+![Proprietățile unei suprafețe sistematizate: panta, latura de la care coboară și cota](shots/graded-area-properties.webp)
+
+**Grade road** (<kbd>GR</kbd>) racordează singur o alee sau un drum la teren: dai clic pe el, iar terenul se așază pe fața lui de sus (panta transversală și coama carosabilului, bordurile și trotuarele) și din fiecare margine pornește un taluz până la teren, cu pantele **Cut** și **Fill** din bară, ca la **Slope to ground**. Toate trei sunt sistematizări care urmează drumul: îi schimbi profilul, traseul sau secțiunile, iar terenul urmează, în același pas de anulare. Un drum care urmează terenul îl citește cum era înainte de propria racordare, deci nu se scufundă în el. Săpătura, umplutura și liniile de intersecție ale taluzurilor se numără și se desenează ca la celelalte taluzuri; le ștergi ca să dai drumului înapoi terenul cum era.
+
+![Un drum racordat la un teren în pantă: fața lui în teren, taluzurile din margini, în plan](shots/graded-road-plan.webp)
+
+![Drumul racordat, în 3D](shots/graded-road-3d.webp)
 
 ## Rigole
 
@@ -425,6 +439,16 @@ Imaginile frunzelor și acelor sunt desenate de Lapin însuși. Debifați **Deta
 ## Oameni și mașini
 
 **Anturaj** (EN) pune un om sau o mașină la un clic; alegi ce în bara liniei de comandă cât timp unealta e pornită: un **bărbat în picioare**, o **femeie mergând**, un **copil**, o **persoană la telefon**, o **mașină** sau un **SUV / dubă**. **Rând de anturaj** (ER) pune un rând de-a lungul unei linii pe care o desenezi: mașini la 2,5 m, parcate una lângă alta de-a curmezișul ei, cu fața spre stânga liniei, oameni la 1,2 m, mergând de-a lungul ei. Fiecare stă pe terenul de sub el, sau pe pardoseala etajului lui unde nu e teren.
+
+**Mai multe feluri.** Pe lângă oameni și mașini, bara oferă o **dubă cu ușile din spate deschise**, un **camion cu bena închisă**, un **autobuz**, o **bicicletă** și un **biciclist**. Într-un rând, autobuzele și camioanele stau la cât sunt de late și ceva în plus, bicicletele la 0,9 m.
+
+**O mulțime pe o suprafață.** **Anturaj pe suprafață** (EA) împrăștie figuri în interiorul unui contur pe care îl desenezi (o piață, o terasă, o platformă): scrie **densitatea** în bară, în figuri la 100 m². Fiecare stă la cel puțin 0,9 m de celelalte (vehiculele mai departe) și e întoarsă în felul ei; unde încap mai puține decât ai cerut, Lapin spune câte a pus.
+
+**Variație.** Pentru un rând sau o suprafață, **Amestec** alege fiecare figură dintre felurile grupului celei alese (oamenii între oameni; mașina, SUV-ul și duba între ele, autobuzul și camionul intrând doar când e ales unul dintre ele; o imagine dintre imaginile proiectului din grupul ei), iar **Variază** oglindește cam jumătate dintre ele, face fiecare puțin mai înaltă sau mai scundă (±5 %) și o întoarce puțin (±12°), ca o mulțime sau o parcare să nu se repete. Aceeași așezare iese mereu la fel; următoarea iese altfel. **Oglindit** în proprietățile unei figuri îi pornește sau îi oprește oglindirea: brațele unui om își schimbă partea, un vehicul privește în cealaltă parte, o imagine e arătată întoarsă.
+
+![O mulțime pe o piață, amestecată și variată, biciclete, un biciclist și un autobuz](shots/entourage-crowd-3d.webp)
+
+**Extrasul de anturaj.** Printre extrase, **Extrasul de anturaj** numără figurile fiecărui fel, pe grupuri (oameni, vehicule, biciclete, imagini), cu totalul.
 
 ![Oameni la ușă și mașini parcate lângă casă](shots/entourage-3d.webp)
 

@@ -101,6 +101,8 @@ public sealed class Entourage2dTests
             foreach (var d in new[] { south, east })
             {
                 var e = Of(d, id);
+                // A bicycle: its two wheels and its frame (and its rider) in a few strokes, open ones among them.
+                if (Entourage.Find(what)?.Category == "bike") { Assert.InRange(e.Count, 4, 120); continue; }
                 Assert.InRange(e.Count, 6, 48);
                 // One contour, nothing inside it: no hidden lines, no edges of the body.
                 Assert.Equal(1, Loops(e));

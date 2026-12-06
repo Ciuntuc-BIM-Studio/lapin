@@ -43,6 +43,12 @@ public static class Entourage
         new("phone", "Person on the phone", "person", 1.72, 0, 0, "#6b7f5a"),
         new("car", "Car", "car", 1.45, 4.6, 1.8, "#8c96a0"),
         new("suv", "SUV / van", "car", 1.85, 4.9, 1.95, "#5c6e7e"),
+        // More kinds (GitHub #13, decision 1340): bigger vehicles share the cars' side profiles; bicycles stand on two wheels.
+        new("van", "Van, rear doors open", "car", 2.1, 5.3, 2.0, "#e4e5e2"),
+        new("truck", "Box truck", "car", 3.3, 7.5, 2.45, "#d9dcdf"),
+        new("bus", "Bus", "car", 3.1, 12.0, 2.55, "#d0a43a"),
+        new("bicycle", "Bicycle", "bike", 1.05, 1.77, 0.56, "#2f6f8f"),
+        new("cyclist", "Cyclist", "bike", 1.68, 1.77, 0.56, "#c0503a"),
     ];
 
     public static Kind KindOf(Entity e) => Kinds.FirstOrDefault(k => k.Key == e.Str("kind")) ?? Kinds[0];
@@ -100,7 +106,12 @@ public static class Entourage
     public static ElementGeometry? Geometry(Entity e, IModelView m)
     {
         var f = FrameOf(m, e);
-        if (PictureOf(m, e) is { } picture) return PictureGeometry(e, m, picture, f);
+        var g = PictureOf(m, e) is { } picture ? PictureGeometry(e, m, picture, f) : BodyGeometry(e, f);
+        return e.Bool("mirror") ? Mirror(g, f) : g;
+    }
+
+    static ElementGeometry BodyGeometry(Entity e, Frame f)
+    {
         var kind = KindOf(e);
         var color = HexColor.Read(e.Attrs["color"], kind.Color);
         var parts = new Dictionary<string, (string Color, List<Solid> Solids)>();
@@ -113,20 +124,47 @@ public static class Entourage
         var plan = new List<PlanItem>();
         var silhouettes = new List<Lapin.Drawing.Views.Silhouette>();
         var foot = new Vec3(f.At.X, f.At.Y, f.Z);
+        var skin = Skins[StableHash(e.Id) % Skins.Length];
         if (kind.Category == "car")
         {
             var shape = Car(f, kind, HeightOf(e), color, Add, plan);
             plan.AddRange(Entourage2d.CarPlan(shape, f.Q));
             silhouettes.AddRange(Entourage2d.CarSilhouettes(shape, foot, new Vec2(f.Cos, f.Sin)));
         }
+        else if (kind.Category == "bike")
+        {
+            var rider = kind.Key == "cyclist";
+            var k = HeightOf(e) / kind.Height;
+            Bike(f, k, rider, color, skin, Add);
+            plan.AddRange(Entourage2d.BikePlan(rider, k, f.Q));
+            silhouettes.AddRange(Entourage2d.BikeSilhouettes(rider, k, foot, new Vec2(f.Cos, f.Sin)));
+        }
         else
         {
-            Person(f, kind.Key, HeightOf(e), color, Skins[StableHash(e.Id) % Skins.Length], Add, plan);
+            Person(f, kind.Key, HeightOf(e), color, skin, Add, plan);
             plan.AddRange(Entourage2d.PersonPlan(kind.Key, HeightOf(e), f.Q));
             silhouettes.AddRange(Entourage2d.PersonSilhouettes(kind.Key, HeightOf(e), foot));
         }
         var list = parts.Select(p => new GeometryPart(p.Key, p.Value.Color, Paths.Combine(p.Value.Solids, "entourage"), null, p.Key)).ToList();
         return new ElementGeometry(list, plan, [f.At], Silhouettes: silhouettes);
+    }
+
+    /// <summary>
+    /// A figure mirrored (<c>mirror</c>, GitHub #13): its body, plan and silhouettes reflected in its own upright plane through its
+    /// foot across its x (a person's arms swap sides, a car faces the other way), so a row or a crowd does not repeat itself.
+    /// </summary>
+    static ElementGeometry Mirror(ElementGeometry g, Frame f)
+    {
+        Vec2 M2(Vec2 p) { var d = (p.X - f.At.X) * f.Cos + (p.Y - f.At.Y) * f.Sin; return new Vec2(p.X - 2 * d * f.Cos, p.Y - 2 * d * f.Sin); }
+        Vec3 M3(Vec3 p) { var q = M2(p.Xy); return new Vec3(q.X, q.Y, p.Z); }
+        static IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke> Flip(IReadOnlyList<Lapin.Drawing.Views.SilhouetteStroke> strokes) =>
+            [.. strokes.Select(s => s with { Points = [.. s.Points.Reverse().Select(p => new Vec2(-p.X, p.Y))] })];
+        return g with
+        {
+            Parts = [.. g.Parts.Select(p => p with { Solid = SolidBuilder.Transform(p.Solid, M3) })],
+            Plan = g.Plan == null ? null : [.. g.Plan.Select(i => i with { Points = [.. i.Points.Reverse().Select(M2)] })],
+            Silhouettes = g.Silhouettes == null ? null : [.. g.Silhouettes.Select(s => s with { Side = Flip(s.Side), Front = s.Front == null ? null : Flip(s.Front) })],
+        };
     }
 
     static ElementGeometry PictureGeometry(Entity e, IModelView m, PictureKind picture, Frame f)
@@ -302,55 +340,337 @@ public static class Entourage
     static Solid? Across(Frame f, IReadOnlyList<(double X, double Z)> profile, double width, string tag) =>
         profile.Count < 3 ? null : Prism.Extrude([.. profile.Select(p => f.P(p.X, -width / 2, p.Z))], null, f.D(0, width, 0), tag);
 
+    /// <summary>
+    /// A vehicle's side profile (its canvas units, front to the right): its ends, roof, belt (glass above it), the glass's top and
+    /// where the glass starts going forward (a van's or a truck's cabin; −∞: all along), its wheels' radius and places.
+    /// </summary>
+    sealed record Body(double[] Raw, double X0, double X1, double Top, double Belt, double GlassTop, double GlassFrom, double WheelR, double[] WheelX);
+
+    static readonly Dictionary<string, Body> Bodies = new()
+    {
+        // BimGo's car and SUV.
+        ["car"] = new([-1.55, 0.18, 1.55, 0.18, 1.6, 0.42, 1.45, 0.55, 0.75, 0.6, 0.35, 0.95, -0.75, 0.95, -1.15, 0.62, -1.58, 0.55], -1.58, 1.6, 0.95, 0.6, 0.9, double.NegativeInfinity, 0.21, [-1.0, 1.0]),
+        ["suv"] = new([-1.5, 0.2, 1.5, 0.2, 1.55, 0.55, 1.35, 0.68, 0.95, 0.72, 0.62, 1.0, -1.45, 1.0, -1.55, 0.7], -1.55, 1.55, 1.0, 0.72, 0.95, double.NegativeInfinity, 0.24, [-0.95, 0.95]),
+        // A panel van: glass on its cabin only.
+        ["van"] = new([-1.6, 0.17, 1.6, 0.17, 1.66, 0.5, 1.5, 0.62, 1.05, 0.68, 0.72, 0.98, 0.6, 1.0, -1.6, 1.0], -1.6, 1.66, 1.0, 0.62, 0.93, 0.62, 0.17, [-1.05, 1.05]),
+        // A box truck: the cab in front, the box behind it, taller.
+        ["truck"] = new([-2.0, 0.2, 2.05, 0.2, 2.07, 0.45, 2.0, 0.75, 1.15, 0.78, 1.1, 1.0, -2.0, 1.0], -2.0, 2.07, 1.0, 0.45, 0.72, 1.18, 0.155, [-1.25, 1.55]),
+        // A bus: a box, glass all along.
+        ["bus"] = new([-3.0, 0.1, 3.0, 0.1, 3.03, 0.35, 3.0, 0.95, 2.9, 1.0, -2.95, 1.0, -3.0, 0.95], -3.0, 3.03, 1.0, 0.33, 0.9, double.NegativeInfinity, 0.155, [-1.9, 2.15]),
+    };
+
+    /// <summary>A profile's part before (<paramref name="before"/>) or from a station along it.</summary>
+    static List<(double X, double Z)> ClipX(IReadOnlyList<(double X, double Z)> poly, double at, bool before) =>
+        Polygon2.ClipHalf(poly, p => before ? at - p.X : p.X - at, (a, b, t) => (at, a.Z + (b.Z - a.Z) * t));
+
     static Entourage2d.CarShape Car(Frame f, Kind kind, double height, string body, Action<string, string, Solid?> add, List<PlanItem> plan)
     {
-        var suv = kind.Key == "suv";
-        // BimGo's side profiles (its canvas units), front to the right.
-        double[] raw = suv
-            ? [-1.5, 0.2, 1.5, 0.2, 1.55, 0.55, 1.35, 0.68, 0.95, 0.72, 0.62, 1.0, -1.45, 1.0, -1.55, 0.7]
-            : [-1.55, 0.18, 1.55, 0.18, 1.6, 0.42, 1.45, 0.55, 0.75, 0.6, 0.35, 0.95, -0.75, 0.95, -1.15, 0.62, -1.58, 0.55];
-        double x0 = suv ? -1.55 : -1.58, x1 = suv ? 1.55 : 1.6, top = suv ? 1.0 : 0.95, belt = suv ? 0.72 : 0.6;
-        var scale = height / top;
-        var sx = kind.Length / (x1 - x0) * (height / kind.Height);
+        var b = Bodies.TryGetValue(kind.Key, out var known) ? known : Bodies["car"];
+        var raw = b.Raw;
+        var scale = height / b.Top;
+        var sx = kind.Length / (b.X1 - b.X0) * (height / kind.Height);
         var width = kind.Width * (height / kind.Height);
-        var cx = (x0 + x1) / 2;
+        var cx = (b.X0 + b.X1) / 2;
         var profile = Enumerable.Range(0, raw.Length / 2).Select(i => ((raw[i * 2] - cx) * sx, raw[i * 2 + 1] * scale)).ToList();
-        add("body", body, Across(f, Clip(profile, belt * scale, true), width, "body"));
-        var cabin = Clip(profile, belt * scale, false);
-        add("glass", Glass, Across(f, Clip(cabin, (top - 0.05) * scale, true), width * 0.84, "glass"));
-        add("body", body, Across(f, Clip(cabin, (top - 0.05) * scale, false), width * 0.88, "roof"));
+        add("body", body, Across(f, Clip(profile, b.Belt * scale, true), width, "body"));
+        var cabin = Clip(profile, b.Belt * scale, false);
+        var glassTop = b.GlassTop * scale;
+        if (double.IsNegativeInfinity(b.GlassFrom))
+        {
+            add("glass", Glass, Across(f, Clip(cabin, glassTop, true), width * 0.84, "glass"));
+            add("body", body, Across(f, Clip(cabin, glassTop, false), width * 0.88, "roof"));
+        }
+        else
+        {
+            // Glass on the cabin from where it starts forward; behind it the body goes on up, as wide as below.
+            var from = (b.GlassFrom - cx) * sx;
+            add("body", body, Across(f, ClipX(cabin, from, true), width * 0.98, "box"));
+            cabin = ClipX(cabin, from, false);
+            add("glass", Glass, Across(f, Clip(cabin, glassTop, true), width * 0.84, "glass"));
+            add("body", body, Across(f, Clip(cabin, glassTop, false), width * 0.88, "roof"));
+        }
         // The wheels, standing on the ground, a little inside the body's sides.
-        var wr = (suv ? 0.24 : 0.21) * scale;
-        var wx = (suv ? 0.95 : 1.0) * sx;
-        foreach (var x in new[] { -wx, wx })
+        var wr = b.WheelR * scale;
+        var wheels = b.WheelX.Select(x => x * sx).ToArray();
+        const double tread = 0.22;
+        foreach (var x in wheels)
             foreach (var side in new[] { -1, 1 })
             {
-                double y0 = side * (width / 2 + 0.01), y1 = side * (width / 2 - 0.22);
+                double y0 = side * (width / 2 + 0.01), y1 = side * (width / 2 - tread);
                 IReadOnlyList<Vec3> Ring(double y, double r) => [.. Enumerable.Range(0, 14).Select(j => { var w = 2 * Math.PI * (j + 0.5) / 14; return f.P(x + r * Math.Cos(w), y, wr + r * Math.Sin(w)); })];
                 add("tyres", Tyre, Lofts.Rings([Ring(y0, wr), Ring(y1, wr)], "tyre"));
                 add("rims", Rim, Lofts.Rings([Ring(y0 + side * 0.005, wr * 0.55), Ring(y0 - side * 0.02, wr * 0.55)], "rim"));
             }
         // Head and tail lights.
-        double front = (x1 - cx) * sx, back = (x0 - cx) * sx;
+        double front = (b.X1 - cx) * sx, back = (b.X0 - cx) * sx;
+        // A bus's or a truck's lamps where a big vehicle has them, not halfway up its side.
+        var lamp = scale > 2.5 ? 0.9 : 0.47 * scale;
         foreach (var side in new[] { -1, 1 })
         {
-            add("lights", "#f2e6b0", Box(f, front - 0.05, side * (width / 2 - 0.3), 0.47 * scale, 0.12, 0.3, 0.07 * scale));
-            add("lights", "#b03028", Box(f, back + 0.04, side * (width / 2 - 0.25), 0.48 * scale, 0.1, 0.25, 0.07 * scale));
+            add("lights", "#f2e6b0", Box(f, front - 0.05, side * (width / 2 - 0.3), lamp, 0.12, 0.3, 0.07 * Math.Min(scale, 2)));
+            add("lights", "#b03028", Box(f, back + 0.04, side * (width / 2 - 0.25), lamp + 0.01, 0.1, 0.25, 0.07 * Math.Min(scale, 2)));
         }
-        // In plan, detailed: its outline with the corners rounded off, and the cabin's glass.
         double hw = width / 2, ch = Math.Min(0.3, hw * 0.35);
         const string detailed = Entourage2d.Detailed;
+        if (kind.Key == "van")
+        {
+            // Its rear doors swung open, square to its back, one on each side.
+            var door = hw * 0.95;
+            var doorTop = b.Top * 0.94 * scale;
+            foreach (var side in new[] { -1, 1 })
+            {
+                add("body", body, Box(f, back - door / 2, side * (hw - 0.03), (0.2 * scale + doorTop) / 2, door, 0.04, doorTop - 0.2 * scale));
+                var line = new[] { f.Q(back, side * (hw - 0.03)), f.Q(back - door, side * (hw - 0.03)) };
+                foreach (var mode in new[] { Entourage2d.Outline, detailed }) plan.Add(new PlanItem("symbol", false, line, Mode: mode));
+            }
+        }
+        // In plan, detailed: its outline with the corners rounded off, and the cabin's glass.
         plan.Add(new PlanItem("symbol", true, [f.Q(back + ch, -hw), f.Q(front - ch, -hw), f.Q(front, -hw + ch), f.Q(front, hw - ch), f.Q(front - ch, hw), f.Q(back + ch, hw), f.Q(back, hw - ch), f.Q(back, -hw + ch)], Mode: detailed));
         var glass = cabin.Count >= 3 ? (cabin.Min(p => p.X), cabin.Max(p => p.X)) : (back * 0.5, front * 0.3);
         var gh = hw * 0.84;
         plan.Add(new PlanItem("symbol", true, [f.Q(glass.Item1, -gh), f.Q(glass.Item2, -gh * 0.92), f.Q(glass.Item2, gh * 0.92), f.Q(glass.Item1, gh)], Mode: detailed));
-        var roof = Clip(cabin, (top - 0.05) * scale, false);
+        var roof = Clip(cabin, glassTop, false);
         if (roof.Count >= 3) plan.Add(new PlanItem("symbol", true, [f.Q(roof.Min(p => p.X), -gh * 0.9), f.Q(roof.Max(p => p.X), -gh * 0.9), f.Q(roof.Max(p => p.X), gh * 0.9), f.Q(roof.Min(p => p.X), gh * 0.9)], Mode: detailed));
         // What the drawings' simple symbols are made from (decision 341).
-        return new Entourage2d.CarShape(back, front, hw, profile, profile.Min(p => p.Item2), belt * scale, height, wr, wx, glass.Item2);
+        return new Entourage2d.CarShape(back, front, hw, profile, profile.Min(p => p.Item2), b.Belt * scale, height, wr, wheels.Max(Math.Abs), glass.Item2) { Wheels = wheels };
+    }
+
+    // ---- Bicycles ----
+
+    /// <summary>A tube along points [x, y, z, r, …] in metres of the local frame, times <paramref name="k"/>: rings across it, tapered point to point.</summary>
+    static Solid? Tube(Frame f, double k, double[] c, int sides = 6)
+    {
+        var n = c.Length / 4;
+        if (n < 2) return null;
+        var pts = Enumerable.Range(0, n).Select(i => new Vec3(c[i * 4], c[i * 4 + 1], c[i * 4 + 2]) * k).ToArray();
+        var rings = new List<IReadOnlyList<Vec3>>();
+        for (var i = 0; i < n; i++)
+        {
+            var t = (pts[Math.Min(n - 1, i + 1)] - pts[Math.Max(0, i - 1)]).Normalized();
+            var a = Vec3.Cross(t, Vec3.UnitZ);
+            a = a.Length < 1e-6 ? new Vec3(1, 0, 0) : a.Normalized();
+            var bb = Vec3.Cross(t, a).Normalized();
+            var r = Math.Max(0.004, c[i * 4 + 3] * k);
+            rings.Add([.. Enumerable.Range(0, sides).Select(j =>
+            {
+                var w = 2 * Math.PI * j / sides;
+                var p = pts[i] + a * (r * Math.Cos(w)) + bb * (r * Math.Sin(w));
+                return f.P(p.X, p.Y, p.Z);
+            })]);
+        }
+        return Lofts.Rings(rings, "tube");
+    }
+
+    /// <summary>
+    /// A bicycle (x along it, its front at +x), its wheels' tyres as rings, its frame as tubes; a cyclist rides it, leaning to the
+    /// handlebar, one pedal forward. Its sizes in metres for a bicycle 1.05 m to the handlebar (a rider 1.68 m to the top of the
+    /// head), scaled by <paramref name="k"/>.
+    /// </summary>
+    static void Bike(Frame f, double k, bool rider, string color, string skin, Action<string, string, Solid?> add)
+    {
+        const double R = Entourage2d.BikeWheel, t = 0.02, z = R + t;
+        double[] rear = [-0.52, 0, z], front = [0.53, 0, z], bb = [-0.04, 0, 0.3], seat = [-0.2, 0, 0.82], headTop = [0.36, 0, 0.86], headLow = [0.39, 0, 0.72];
+        double[] P(double[] a, double r) => [a[0], a[1], a[2], r];
+        foreach (var w in new[] { rear, front })
+        {
+            var ring = Enumerable.Range(0, 17).SelectMany(j => { var a = 2 * Math.PI * j / 16; return new[] { w[0] + R * Math.Cos(a), 0, w[2] + R * Math.Sin(a), t }; }).ToArray();
+            add("tyres", Tyre, Tube(f, k, ring, 5));
+            add("frame", color, Tube(f, k, [w[0], -0.05, w[2], 0.012, w[0], 0.05, w[2], 0.012], 5));
+        }
+        foreach (var (a, b) in new[] { (rear, bb), (rear, seat), (seat, bb), (bb, headLow), (seat, headTop), (headLow, headTop) })
+            add("frame", color, Tube(f, k, [.. P(a, 0.016), .. P(b, 0.016)]));
+        // The fork either side of the front wheel, the stem and the handlebar, the saddle on its post.
+        foreach (var side in new[] { -1.0, 1.0 }) add("frame", color, Tube(f, k, [headLow[0], 0, headLow[2], 0.014, front[0], side * 0.05, front[2], 0.012]));
+        add("frame", color, Tube(f, k, [headTop[0], 0, headTop[2], 0.014, 0.33, 0, 1.0, 0.014]));
+        add("bar", Tyre, Tube(f, k, [0.32, -0.28, 1.02, 0.014, 0.32, 0.28, 1.02, 0.014]));
+        add("bar", Tyre, Tube(f, k, [-0.22, 0, 0.82, 0.012, -0.24, 0, 0.9, 0.012]));
+        add("bar", Tyre, Box(f, -0.24 * k, 0, 0.915 * k, 0.24 * k, 0.11 * k, 0.04 * k));
+        add("bar", Tyre, Tube(f, k, [-0.04, -0.1, 0.3, 0.02, -0.04, 0.1, 0.3, 0.02], 8));
+        if (!rider) return;
+        const string bottom = "#2e3440", hair = "#2b2018";
+        // The legs, hip to knee to the pedals (one forward, one back), the shoes on them.
+        add("bottom", bottom, Tube(f, k, [-0.22, 0.09, 0.97, 0.075, 0.08, 0.11, 0.74, 0.05, 0.12, 0.11, 0.33, 0.04]));
+        add("bottom", bottom, Tube(f, k, [-0.22, -0.09, 0.97, 0.075, -0.02, -0.11, 0.66, 0.05, -0.2, -0.11, 0.3, 0.04]));
+        add("shoes", Shoes, Box(f, 0.15 * k, 0.11 * k, 0.3 * k, 0.24 * k, 0.09 * k, 0.07 * k));
+        add("shoes", Shoes, Box(f, -0.17 * k, -0.11 * k, 0.27 * k, 0.24 * k, 0.09 * k, 0.07 * k));
+        // The body leaning forward from the saddle, the arms to the handlebar.
+        add("top", color, Tube(f, k, [-0.24, 0, 0.96, 0.15, -0.08, 0, 1.2, 0.16, 0.1, 0, 1.38, 0.15, 0.14, 0, 1.42, 0.1], 10));
+        foreach (var side in new[] { -1.0, 1.0 })
+        {
+            add("top", color, Tube(f, k, [0.1, side * 0.17, 1.37, 0.045, 0.2, side * 0.22, 1.2, 0.038]));
+            add("skin", skin, Tube(f, k, [0.2, side * 0.22, 1.2, 0.035, 0.31, side * 0.25, 1.05, 0.028, 0.33, side * 0.25, 1.02, 0.03]));
+        }
+        add("skin", skin, Tube(f, k, [0.15, 0, 1.43, 0.045, 0.2, 0, 1.5, 0.048]));
+        add("skin", skin, Ellipsoid(f, k, 0.23, 0, 1.56, 0.1, 0.09, 0.105));
+        add("hair", hair, Ellipsoid(f, k, 0.21, 0, 1.585, 0.105, 0.095, 0.095));
     }
 
     // ---- Commands ----
+
+    /// <summary>A small random generator of its own (SplitMix64), so a seed gives the same figures in every build.</summary>
+    sealed class Dice(int seed)
+    {
+        ulong _s = unchecked((ulong)seed * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B4E019UL);
+        /// <summary>A number in [0, 1).</summary>
+        public double Next()
+        {
+            unchecked
+            {
+                var z = _s += 0x9E3779B97F4A7C15UL;
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+                return ((z ^ (z >> 31)) >> 11) * (1.0 / (1UL << 53));
+            }
+        }
+        /// <summary>A number in [−1, 1).</summary>
+        public double Signed() => Next() * 2 - 1;
+        public int Pick(int n) => Math.Min(n - 1, (int)(Next() * n));
+    }
+
+    /// <summary>A kind asked for: a built-in one or one of the project's; its key, label, group and height.</summary>
+    sealed record Asked(string Key, string Label, string Category, double Height, double Length);
+
+    static Asked AskedKind(IModelView m, string requested)
+    {
+        if (Find(requested) is { } k) return new(k.Key, k.Label, k.Category, k.Height, k.Category == "person" ? 0.6 : k.Length);
+        if (m.Get(requested) is { Class: KindClass } own) { var p = Picture(own); return new(own.Id, own.Name, p.Category, p.Height, p.Width); }
+        throw new CommandException($"An entourage is one of {string.Join(", ", Kinds.Select(x => x.Key))}, or a kind of the project's.");
+    }
+
+    /// <summary>
+    /// Points scattered inside an outline at random, none nearer another than <paramref name="spacing"/> (darts thrown and kept when
+    /// they land inside and clear of the others), as many as asked or as fit.
+    /// </summary>
+    static List<Vec2> Scatter(IReadOnlyList<Vec2> outline, int count, double spacing, Dice dice)
+    {
+        var (x0, x1) = (outline.Min(p => p.X), outline.Max(p => p.X));
+        var (y0, y1) = (outline.Min(p => p.Y), outline.Max(p => p.Y));
+        var o = new List<Vec2>();
+        var tries = count * 60;
+        for (var i = 0; i < tries && o.Count < count; i++)
+        {
+            var p = new Vec2(x0 + (x1 - x0) * dice.Next(), y0 + (y1 - y0) * dice.Next());
+            if (!Polygon2.Contains(outline, p)) continue;
+            if (o.Any(q => (q - p).Length < spacing)) continue;
+            o.Add(p);
+        }
+        return o;
+    }
+
+    public const int MostFigures = 500;
+
+    static JsonObject AddFigures(ICommandContext ctx, JsonObject a)
+    {
+        var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
+        var kinds = a["kinds"] is JsonArray { Count: > 0 } ks
+            ? ks.Select(x => AskedKind(ctx.Model, (string?)x ?? "")).ToList()
+            : [AskedKind(ctx.Model, (string?)a["kind"] ?? "man")];
+        var dice = new Dice((int?)Json.Number(a["seed"]) ?? 1);
+        var mirror = a["mirror"] switch
+        {
+            JsonValue v when v.TryGetValue<bool>(out var b) => b ? "all" : "none",
+            JsonValue v when v.TryGetValue<string>(out var t) && t == "random" => "random",
+            null => "none",
+            _ => throw new CommandException("Mirror is true, false or \"random\"."),
+        };
+        var heightVary = Math.Clamp(Json.Number(a["heightVary"]) ?? 0, 0, 0.25);
+        var turnVary = Math.Clamp(Json.Number(a["turnVary"]) ?? 0, 0, 180);
+        // The group the first kind is of sets a row's spacing and how far apart a crowd stands.
+        var lead = kinds[0];
+        var widest = kinds.Max(k => k.Category == "person" ? 0 : Find(k.Key)?.Width ?? 0);
+        var places = new List<(Vec2 At, double Rotation)>();
+        var notes = new JsonArray();
+        if (a["outline"] is JsonArray { Count: > 0 } ol)
+        {
+            var outline = Args.Points(new JsonObject { ["points"] = ol.DeepClone() });
+            if (outline.Count < 3 || Math.Abs(Polygon2.SignedArea(outline)) < 0.5) throw new CommandException("Draw the area wider: an outline of three corners at least.");
+            var area = Math.Abs(Polygon2.SignedArea(outline));
+            var spacing = Json.Number(a["spacing"]) is { } sp && sp > 0.2 ? sp
+                : kinds.Any(k => k.Category is "car") ? Math.Max(2.5, kinds.Max(k => k.Length) * 0.75)
+                : kinds.Any(k => k.Category is "bike") ? 1.6 : 0.9;
+            int count;
+            if (Json.Number(a["count"]) is { } c) count = (int)Math.Round(c);
+            else if (Json.Number(a["density"]) is { } d && d > 0) count = (int)Math.Round(area * d / 100);
+            else throw new CommandException("Say how many: a count, or a density (figures per 100 m²).");
+            if (count < 1) throw new CommandException("The area holds no figure at that density: give a higher one, or a count.");
+            if (count > MostFigures) throw new CommandException($"At most {MostFigures} figures at once ({count} asked): give a lower density, or a smaller area.");
+            var fixedTurn = Json.Number(a["rotation"]);
+            foreach (var p in Scatter(outline, count, spacing, dice)) places.Add((p, fixedTurn ?? dice.Next() * 360));
+            if (places.Count == 0) throw new CommandException("No figure fits in the area at that spacing.");
+            if (places.Count < count) notes.Add((JsonNode)$"Only {places.Count} of the {count} figures fit, {spacing:0.##} m apart at least.");
+        }
+        else if (a["points"] is JsonArray { Count: >= 2 })
+        {
+            var pts = Args.Points(a);
+            var d = pts[^1] - pts[0];
+            var length = d.Length;
+            if (length < 0.1) throw new CommandException("Draw the row longer.");
+            var spacing = Json.Number(a["spacing"]) is { } s && s > 0.3 ? s
+                : lead.Category == "car" ? (widest >= 2.2 ? widest + 0.8 : 2.5)
+                : lead.Category == "bike" ? 0.9 : 1.2;
+            var dir = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
+            // A car stands across the row (parked side by side, its front to the row's left); a person faces along it.
+            var rot = dir + 90;
+            var n = Math.Min(200, (int)Math.Floor(length / spacing) + 1);
+            for (var i = 0; i < n; i++) places.Add((pts[0] + d * (i * spacing / length), rot));
+        }
+        else places.Add((Args.Point(a, "x", "y"), Json.Number(a["rotation"]) ?? 0));
+        var ids = new JsonArray();
+        var counts = new Dictionary<string, int>();
+        foreach (var (at, baseRot) in places)
+        {
+            var kind = kinds.Count == 1 ? kinds[0] : kinds[dice.Pick(kinds.Count)];
+            var rot = baseRot + (turnVary > 0 ? dice.Signed() * turnVary : 0);
+            var attrs = new JsonObject
+            {
+                ["kind"] = kind.Key, ["at"] = new JsonArray(at.X, at.Y), ["rotation"] = Math.Round(((rot % 360) + 360) % 360, 3),
+                ["exportAs"] = IfcClass.BuildingElementProxy, ["objectType"] = ObjectType,
+            };
+            var height = Json.Number(a["height"]) is { } h && h > 0.2 ? h : (double?)null;
+            if (heightVary > 0) height = Math.Round((height ?? kind.Height) * (1 + dice.Signed() * heightVary), 3);
+            if (height is { } hh) attrs["height"] = hh;
+            if (mirror == "all" || (mirror == "random" && dice.Next() < 0.5)) attrs["mirror"] = true;
+            if (Json.Number(a["offset"]) is { } off) attrs["offset"] = off;
+            if ((string?)a["color"] is { Length: 7 } col && col[0] == '#') attrs["color"] = col;
+            if (!counts.ContainsKey(kind.Key)) counts[kind.Key] = ctx.Model.OfClass(Class).Count(x => x.Str("kind") == kind.Key);
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"{kind.Label} {++counts[kind.Key]}";
+            var e = new Entity(ctx.NewId(), Class, name, attrs, "USERDEFINED");
+            ctx.Add(e);
+            Spatial.Contain(ctx, storeyId, e.Id);
+            ids.Add((JsonNode)e.Id);
+        }
+        var o = new JsonObject { ["id"] = (string?)ids[0], ["ids"] = ids };
+        if (notes.Count > 0) o["notes"] = notes;
+        return o;
+    }
+
+    /// <summary>The entourage schedule (GitHub #13): how many figures of each kind the project has, by group, and the total.</summary>
+    public sealed class Schedule : IScheduleSource
+    {
+        public string Kind => "entourage";
+        public string Label => "Entourage schedule";
+
+        static readonly Dictionary<string, string> Groups = new() { ["person"] = "People", ["car"] = "Vehicles", ["bike"] = "Bicycles", ["other"] = "Other" };
+
+        public ScheduleGrid Grid(IQueryContext q)
+        {
+            var m = q.Model;
+            var counts = m.OfClass(Class).GroupBy(e => e.Str("kind") ?? "man").ToDictionary(g => g.Key, g => g.Count());
+            var rows = new List<IReadOnlyList<string>>();
+            string N(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var listed = new List<(string Group, int Order, string Label, int Count)>();
+            for (var i = 0; i < Kinds.Count; i++)
+                if (counts.TryGetValue(Kinds[i].Key, out var n)) listed.Add((Kinds[i].Category, i, Kinds[i].Label, n));
+            foreach (var k in m.OfClass(KindClass).OrderBy(k => k.Name, StringComparer.CurrentCultureIgnoreCase))
+                if (counts.TryGetValue(k.Id, out var n)) listed.Add((Picture(k).Category, Kinds.Count, k.Name, n));
+            var order = Groups.Keys.ToList();
+            foreach (var x in listed.OrderBy(x => order.IndexOf(x.Group)).ThenBy(x => x.Order))
+                rows.Add([x.Label, Groups.GetValueOrDefault(x.Group, "Other"), N(x.Count)]);
+            rows.Add(["Total", "", N(listed.Sum(x => x.Count))]);
+            return new ScheduleGrid(Label, ["Kind", "Group", "Count"], rows);
+        }
+    }
+
 
     public static void Register(IModuleRegistry r)
     {
@@ -388,53 +708,13 @@ public static class Entourage
             ctx.Add(kind);
             return new JsonObject { ["id"] = kind.Id, ["imageId"] = image.Id };
         });
-        // People and cars: one at a point ({x, y, rotation?}), or a row along a line ({points: [[x, y], [x, y]], spacing?}),
-        // cars parked across it, people walking along it; {kind, height?, color?, offset?, storeyId?}. One undo step.
-        r.Command("addEntourage", "Entourage", (ctx, a) =>
-        {
-            var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var requested = (string?)a["kind"] ?? "man";
-            var builtIn = Find(requested);
-            var project = builtIn == null && ctx.Model.Get(requested) is { Class: KindClass } k ? k : null;
-            if (builtIn == null && project == null) throw new CommandException($"An entourage is one of {string.Join(", ", Kinds.Select(k => k.Key))}, or a kind of the project's.");
-            var key = builtIn?.Key ?? requested;
-            var label = builtIn?.Label ?? project!.Name;
-            var category = builtIn?.Category ?? Picture(project!).Category;
-            var places = new List<(Vec2 At, double Rotation)>();
-            if (a["points"] is JsonArray { Count: >= 2 })
-            {
-                var pts = Args.Points(a);
-                var d = pts[^1] - pts[0];
-                var length = d.Length;
-                if (length < 0.1) throw new CommandException("Draw the row longer.");
-                var spacing = Json.Number(a["spacing"]) is { } s && s > 0.3 ? s : category == "car" ? 2.5 : 1.2;
-                var dir = Math.Atan2(d.Y, d.X) * 180 / Math.PI;
-                // A car stands across the row (parked side by side, its front to the row's left); a person faces along it.
-                var rot = dir + 90;
-                var n = Math.Min(200, (int)Math.Floor(length / spacing) + 1);
-                for (var i = 0; i < n; i++) places.Add((pts[0] + d * (i * spacing / length), rot));
-            }
-            else places.Add((Args.Point(a, "x", "y"), Json.Number(a["rotation"]) ?? 0));
-            var ids = new JsonArray();
-            var count = ctx.Model.OfClass(Class).Count(x => x.Str("kind") == key);
-            foreach (var (at, rot) in places)
-            {
-                var attrs = new JsonObject
-                {
-                    ["kind"] = key, ["at"] = new JsonArray(at.X, at.Y), ["rotation"] = Math.Round(((rot % 360) + 360) % 360, 3),
-                    ["exportAs"] = IfcClass.BuildingElementProxy, ["objectType"] = ObjectType,
-                };
-                if (Json.Number(a["height"]) is { } h && h > 0.2) attrs["height"] = h;
-                if (Json.Number(a["offset"]) is { } off) attrs["offset"] = off;
-                if ((string?)a["color"] is { Length: 7 } col && col[0] == '#') attrs["color"] = col;
-                var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"{label} {++count}";
-                var e = new Entity(ctx.NewId(), Class, name, attrs, "USERDEFINED");
-                ctx.Add(e);
-                Spatial.Contain(ctx, storeyId, e.Id);
-                ids.Add((JsonNode)e.Id);
-            }
-            return new JsonObject { ["id"] = (string?)ids[0], ["ids"] = ids };
-        });
+        // People and cars: one at a point ({x, y, rotation?}), a row along a line ({points: [[x, y], [x, y]], spacing?}), cars
+        // parked across it, people walking along it, or a crowd scattered inside an outline ({outline: [[x, y]…], count? | density?
+        // (figures per 100 m²), spacing? (the least distance between two)}); {kind | kinds: […] (each figure one of them, picked
+        // at random), height?, color?, offset?, storeyId?}; variation (GitHub #13): {mirror?: true | false | "random", heightVary?
+        // (a fraction, ±, at most 0.25), turnVary? (degrees, ±), seed?}: the same arguments always give the same figures. One undo step.
+        r.Command("addEntourage", "Entourage", (ctx, a) => AddFigures(ctx, a));
+        r.Service<IScheduleSource>(new Schedule());
     }
 }
 

@@ -315,7 +315,8 @@ public static class Corridors
     {
         var te = TerrainEntity(m, e);
         if (te == null) return _ => null;
-        var t = which == "existing" ? Terrains.Existing(te) : Terrains.Of(te);
+        // A corridor graded into its terrain (GitHub #82) reads the ground without what the terrain holds of gradings, its own among them.
+        var t = which == "existing" ? Terrains.Existing(te) : Gradings.Following(m, e.Id).Any() ? Terrains.Base(te) : Terrains.Of(te);
         return p => t.ElevationAt(p.X, p.Y);
     }
 
@@ -465,6 +466,74 @@ public static class Corridors
         var d = Ditches.SectionAt(m, e, c, station);
         var half = d.Count > 0 ? d[0].Polygon.Max(p => Math.Abs(p.X)) : 0;
         return (d, half, -half);
+    }
+
+    /// <summary>The highest point of a cross-section's parts at offset <paramref name="x"/> (their upper envelope), or null where none reaches.</summary>
+    public static double? TopAt(IReadOnlyList<SectionPart> parts, double x)
+    {
+        double? top = null;
+        foreach (var part in parts)
+        {
+            var poly = part.Polygon;
+            for (var i = 0; i < poly.Count; i++)
+            {
+                var (a, b) = (poly[i], poly[(i + 1) % poly.Count]);
+                if (Math.Abs(b.X - a.X) < 1e-9 || x < Math.Min(a.X, b.X) - 1e-9 || x > Math.Max(a.X, b.X) + 1e-9) continue;
+                var y = a.Y + (b.Y - a.Y) * Math.Clamp((x - a.X) / (b.X - a.X), 0, 1);
+                if (top == null || y > top) top = y;
+            }
+        }
+        return top;
+    }
+
+    /// <summary>
+    /// A cross-section's top as offsets and heights from its right edge to its left: at each of its parts' corners, either side of
+    /// it by a millimetre where its top steps (a kerb's face), so a surface laid through them is the section's top.
+    /// </summary>
+    public static List<Vec2> TopProfile(IReadOnlyList<SectionPart> parts, double left, double right)
+    {
+        var xs = parts.SelectMany(p => p.Polygon).Select(p => p.X).Where(x => x >= right - 1e-9 && x <= left + 1e-9).Append(left).Append(right).Order().ToList();
+        var o = new List<Vec2>();
+        void Add(double x)
+        {
+            x = Math.Clamp(x, right, left);
+            if (o.Count > 0 && x - o[^1].X < 1e-4) return;
+            if (TopAt(parts, x) is { } z) o.Add(new Vec2(x, z));
+        }
+        foreach (var x in xs)
+        {
+            var (below, above) = (TopAt(parts, x - 1e-3), TopAt(parts, x + 1e-3));
+            if (below is { } b && above is { } a && Math.Abs(a - b) > 0.01) { Add(x - 1e-3); Add(x + 1e-3); }
+            else Add(x);
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// The top of a corridor laid along it (site grading, GitHub #82): its left and right edges, and its top's lines between them
+    /// (the carriageway's edges and crown, a kerb's top), each a line in space at a station every <paramref name="step"/> m and at its
+    /// corners; null when its sections differ in shape along it (the lines would not run on).
+    /// </summary>
+    public static List<List<Vec3>>? TopLines(IModelView m, Entity e, double step = 2.0)
+    {
+        var c = ChainOf(e);
+        if (c.Segments == 0) return null;
+        List<List<Vec3>>? lines = null;
+        double? last = null;
+        for (var seg = 0; seg < c.Segments; seg++)
+            foreach (var s in c.StationsBetween(c.StationOf(seg), c.StationOf(seg + 1), step))
+            {
+                if (last is { } l && Math.Abs(s - l) < 1e-6) continue;
+                last = s;
+                var (parts, left, right) = Section(m, e, s);
+                var profile = TopProfile(parts, left, right);
+                if (profile.Count < 2) return null;
+                lines ??= [.. profile.Select(_ => new List<Vec3>())];
+                if (lines.Count != profile.Count) return null;
+                var (p, u) = (c.PointAt(s), c.Across(s, seg));
+                for (var k = 0; k < profile.Count; k++) lines[k].Add((p + u * profile[k].X).At(profile[k].Y));
+            }
+        return lines is { Count: >= 2 } && lines[0].Count >= 2 ? lines : null;
     }
 
     /// <summary>The ground across a station, every <paramref name="step"/> m from <paramref name="right"/> to <paramref name="left"/>: (offset, elevation).</summary>

@@ -81,6 +81,10 @@ Ustaw **Sztafaż w 2D** w stylu widoku na **szczegółowo**, by dostać symbole 
 
 ![Ludzie przy drzwiach i samochody zaparkowane obok domu](shots/entourage-3d.webp)
 
+**Więcej rodzajów i różnorodność.** Poza ludźmi i samochodami pasek oferuje **furgon z otwartymi tylnymi drzwiami**, **ciężarówkę skrzyniową**, **autobus**, **rower** i **rowerzystę**. **Obszar sztafażu** (EA) rozmieszcza postaci wewnątrz narysowanego obrysu (plac, taras) z **gęstością** z paska, w postaciach na 100 m², każdą co najmniej 0,9 m od innych i obróconą po swojemu. Dla rzędu lub obszaru **Mieszaj** wybiera każdą postać spośród rodzajów grupy wybranej, a **Różnicuj** odbija mniej więcej połowę, czyni każdą nieco wyższą lub niższą (±5 %) i lekko ją obraca (±12°); to samo rozmieszczenie zawsze wychodzi tak samo. **Odbity lustrzanie** we właściwościach postaci włącza lub wyłącza odbicie. **Zestawienie sztafażu** liczy postaci każdego rodzaju, według grup, z sumą.
+
+![Mieszany, zróżnicowany tłum na placu, rowery, rowerzysta i autobus](shots/entourage-crowd-3d.webp)
+
 Zaznacz jeden, aby zmienić go we właściwościach: rodzaj, **obrót**, **wysokość** (domyślnie zwykły rozmiar rodzaju), jak wysoko stoi **nad terenem** (na tarasie lub balkonie) i **kolor** ubrania lub nadwozia. Przesuwasz, obracasz, odbijasz i kopiujesz go jak każdy element.
 
 W 3D to proste figury: osoby z kończynami, ubraniem, włosami i butami, samochody z szybami, kołami i światłami. Rysunki zachowują je proste, tak jak architekt rysuje sztafaż, cienką linią: rzuty i plany zagospodarowania z góry, ramiona i głowa osoby, kontur samochodu z zaokrąglonymi narożnikami i jego przednia szyba; elewacje i przekroje jako sylwetki, po jednym konturze, postać osoby, bok lub przód samochodu tak, jak widzi go widok, nigdy linie ich brył.

@@ -81,6 +81,10 @@ Pon la **Ambientación en 2D** del estilo de vista en **detallado** para los sí
 
 ![Personas en la puerta y coches aparcados junto a la casa](shots/entourage-3d.webp)
 
+**Más tipos y variedad.** Además de personas y coches, la barra ofrece una **furgoneta con las puertas traseras abiertas**, un **camión de caja cerrada**, un **autobús**, una **bicicleta** y un **ciclista**. **Área de entorno** (EA) reparte figuras dentro de un contorno dibujado (una plaza, una terraza) con la **densidad** de la barra, en figuras por 100 m², cada una a 0,9 m al menos de las demás y girada a su manera. En una fila o un área, **Mezclar** elige cada figura entre los tipos del grupo de la elegida, y **Variar** refleja aproximadamente la mitad, hace cada una algo más alta o más baja (±5 %) y la gira un poco (±12°); la misma colocación sale siempre igual. **Simetrizado**, en las propiedades de una figura, activa o desactiva su reflejo. La **Tabla de entorno** cuenta las figuras de cada tipo, por grupo, con el total.
+
+![Una multitud mezclada y variada en una plaza, bicicletas, un ciclista y un autobús](shots/entourage-crowd-3d.webp)
+
 Selecciona uno para cambiarlo en las propiedades: su tipo, su **rotación**, su **altura** (por defecto la habitual de su tipo), cuánto está **sobre el terreno** (en una terraza o un balcón) y el **color** de su ropa o carrocería. Se mueve, gira, refleja y copia como cualquier elemento.
 
 En 3D son figuras sencillas: personas con sus extremidades, ropa, pelo y zapatos, coches con sus cristales, ruedas y faros. Los dibujos los mantienen sencillos, como un arquitecto dibuja la ambientación, con una línea fina: plantas y planos de emplazamiento desde arriba, los hombros y la cabeza de una persona, el contorno de un coche con las esquinas redondeadas y su parabrisas; alzados y secciones como siluetas, un solo contorno cada uno, la figura de una persona, el lateral o el frente de un coche según lo ve la vista, nunca las líneas de sus cuerpos.

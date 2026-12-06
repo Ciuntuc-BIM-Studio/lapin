@@ -9457,6 +9457,62 @@ export const scenes = [
     },
   },
   {
+    // What GitHub #82 still asked (decisions 1342–1344): a graded area drawn with its grade (level along its first side, falling 2 %
+    // from it), its properties; a road graded into a sloping terrain on its own (its top in the ground, slopes from its edges).
+    id: 'terrain-follow-ups',
+    touches: ['civil'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      // A 60 × 40 m survey every 2 m, rising 3 % to the north, rolling a little.
+      const g = (x, y) => 0.03 * y + 0.3 * Math.sin(x / 8);
+      const rows = [];
+      for (let x = 0; x <= 60; x += 2) for (let y = 0; y <= 40; y += 2) rows.push(`${x} ${y} ${(100 + g(x, y)).toFixed(3)}`);
+      const terrainId = (await t.cmd('civil.addTerrain', { text: rows.join('\n'), datum: 100, storeyId: s, interval: 0.25, majorEvery: 4, name: 'Survey' }))?.id;
+      t.expect(!!terrainId, 'a terrain from the survey');
+      await t.button('Site', { exact: true });
+      await t.ui({ keyPlan: false });
+      await t.fit();
+      await t.wait(1200);
+      const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(350); };
+      const gradings = async () => (await t.nodes()).filter((n) => n.type === 'LapinGrading');
+      // Graded area: a yard of 16 × 10 m, held at +0.60 along its south side, falling 2 % to the north.
+      await t.tool('civil.gradedArea');
+      t.expect(await t.page.locator('[data-testid=graded-area-grade]').count() === 1, 'the tool\'s bar offers the grade');
+      const height = t.page.locator('[data-testid=graded-area-height]');
+      await height.fill('0.60');
+      await height.press('Enter');
+      for (const [x, y] of [[8, 24], [24, 24], [24, 34], [8, 34]]) await click(x, y);
+      await t.keys('Enter');
+      await t.until(async () => (await gradings()).length === 1, 'the tool makes a graded area');
+      await t.keys('Escape');
+      await t.ui({ tool: null });
+      const area = (await gradings())[0];
+      t.expect(area.props.plane?.edge === 0 && Math.abs(area.props.plane.grade - 0.02) < 1e-9, `falling 2 % from its first side (${JSON.stringify(area.props.plane)})`);
+      await select(t, area.id);
+      await t.wait(900);
+      await t.page.locator('[data-testid=graded-area-section-grade]').waitFor();
+      await t.shot('graded-area-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      await t.ui({ selection: null, selected: [] });
+      // A road along the slope on an embankment, its profile level at +1.60, graded on its own with Grade road.
+      const road = (await t.cmd('civil.addPath', { storeyId: s, points: [[6, 8], [54, 12]], template: 'road', laneWidth: 3, name: 'Access road' }))?.id;
+      await t.cmd('civil.setCorridor', { id: road, profile: { mode: 'design', pvis: [[0, 1.6, 0], [48.2, 1.6, 0]] } });
+      await t.wait(800);
+      await t.tool('civil.gradeRoad');
+      await click(30, 10);
+      await t.until(async () => (await gradings()).length === 4, 'the road graded: its top and two slopes');
+      await t.keys('Escape');
+      await t.ui({ tool: null, selection: null, selected: [] });
+      await t.fit();
+      await t.wait(1500);
+      await t.shot('graded-road-plan', { of: '[data-testid=plan]', pad: 0 });
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.2, pitch: -0.35, distance: 52, target: { x: 30, y: 18, z: 0.5 } }, false));
+      await t.wait(2500);
+      await t.shot('graded-road-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // Site grading T6 (docs/plan-site-grading.md; forum 230 §5): a plaza drained by a grated channel at 0.5 % to a gully at its low end
     // (the Channel tool, its long section in the Profile panel), a standalone kerb along its south edge with a drop for a crossing
     // (Kerb along a line), and lamp posts every 6 m along a path, each standing on the ground (Along a line, an array's Height).
@@ -9911,6 +9967,23 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=entourage-kinds] input[aria-label=Name]').count() === 1, 'the picture kind in Entourage kinds');
       await t.shot('entourage-kinds', { of: '[data-testid=entourage-kinds]', pad: 0 });
       await t.ui({ dialog: null });
+      // A crowd on a square, mixed and varied (GitHub #13): the Entourage area tool's bar, then a square of 12 × 8 m at 6 per 100 m²,
+      // a row of bicycles, a cyclist and a bus; drawn in 3D.
+      await t.ui({ view: 'plan', storeyId: s });
+      await t.wait(800);
+      await t.tool('civil.entourageArea');
+      t.expect(await t.page.locator('[data-testid=entourage-density]').count() === 1 && await t.page.locator('[data-testid=entourage-mix]').count() === 1, 'the area tool\'s bar offers Mix, Vary and the density');
+      await t.keys('Escape');
+      await t.ui({ tool: null });
+      const crowd = await t.cmd('civil.addEntourage', { storeyId: s, kinds: ['man', 'woman', 'child', 'phone'], outline: [[-14, -14], [-2, -14], [-2, -6], [-14, -6]], density: 6, mirror: 'random', heightVary: 0.05, seed: 5 });
+      t.expect(crowd.ids.length >= 5, `a crowd on the square (${crowd.ids.length})`);
+      await t.cmd('civil.addEntourage', { storeyId: s, kind: 'bicycle', points: [[0, -12], [4, -12]], mirror: 'random', seed: 2 });
+      await t.cmd('civil.addEntourage', { storeyId: s, kind: 'cyclist', x: 6, y: -9, rotation: 180 });
+      await t.cmd('civil.addEntourage', { storeyId: s, kind: 'bus', x: 12, y: -13, rotation: 0 });
+      await open3d(t);
+      await orbit({ azimuth: 2.6, pitch: -0.25, distance: 30, target: { x: -1, y: -10, z: 1 } });
+      await t.wait(1500);
+      await t.shot('entourage-crowd-3d', { of: 'canvas', pad: 0 });
     },
   },
   {

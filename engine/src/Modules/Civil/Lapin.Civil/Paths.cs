@@ -157,6 +157,11 @@ public static class Paths
         if (c.Segments == 0) return o;
         var t = TemplateOf(e, m);
         var red = Corridors.RedLine(m, e, c);
+        // Graded into the terrain (GitHub #82): the ground lies on its top, so all of it cuts, kerbs too, from 5 mm over its top.
+        var graded = Gradings.Following(m, e.Id).Any();
+        IEnumerable<SectionPart> Cutting(double s) => graded
+            ? SectionAt(t, red(s)).Select(x => x with { Polygon = [.. x.Polygon.Select(q => new Vec2(q.X, q.Y + 0.005))] })
+            : SectionAt(t, red(s)).Where(x => x.Key != "kerb");
         foreach (var (from, to) in Corridors.Runs(c, CorridorSpec.Of(e)))
             for (var seg = 0; seg < c.Segments; seg++)
             {
@@ -173,7 +178,7 @@ public static class Paths
                     var (p, u) = (c.PointAt(s), c.Across(s, seg));
                     var seen = new Dictionary<string, int>();
                     var here = new HashSet<(string, int)>();
-                    foreach (var part in SectionAt(t, red(s)).Where(x => x.Key != "kerb"))
+                    foreach (var part in Cutting(s))
                     {
                         var k = (part.Key, seen[part.Key] = seen.GetValueOrDefault(part.Key, -1) + 1);
                         here.Add(k);

@@ -81,6 +81,10 @@ Ponha a **Ambientação em 2D** do estilo de vista em **detalhado** para os sím
 
 ![Pessoas à porta e carros estacionados junto à casa](shots/entourage-3d.webp)
 
+**Mais tipos e variedade.** Além de pessoas e carros, a barra oferece uma **carrinha com as portas traseiras abertas**, um **camião de caixa fechada**, um **autocarro**, uma **bicicleta** e um **ciclista**. **Área de entorno** (EA) espalha figuras dentro de um contorno desenhado (uma praça, um terraço) com a **densidade** da barra, em figuras por 100 m², cada uma a pelo menos 0,9 m das outras e virada à sua maneira. Numa fila ou numa área, **Misturar** escolhe cada figura entre os tipos do grupo da escolhida, e **Variar** espelha cerca de metade, torna cada uma um pouco mais alta ou mais baixa (±5 %) e roda-a um pouco (±12°); a mesma colocação sai sempre igual. **Espelhado**, nas propriedades de uma figura, liga ou desliga o seu espelho. O **Mapa do entorno** conta as figuras de cada tipo, por grupo, com o total.
+
+![Uma multidão misturada e variada numa praça, bicicletas, um ciclista e um autocarro](shots/entourage-crowd-3d.webp)
+
 Selecione um para o alterar nas propriedades: o tipo, a **rotação**, a **altura** (por omissão o tamanho habitual do seu tipo), quanto está **acima do terreno** (num terraço ou numa varanda) e a **cor** da roupa ou da carroçaria. Move-se, roda, espelha-se e copia-se como qualquer elemento.
 
 Em 3D são figuras simples: pessoas com membros, roupa, cabelo e sapatos, carros com vidros, rodas e faróis. Os desenhos mantêm-nos simples, como um arquiteto desenha a ambientação, com uma linha fina: plantas e plantas de implantação de cima, os ombros e a cabeça de uma pessoa, o contorno de um carro com os cantos arredondados e o seu para-brisas; alçados e cortes como silhuetas, um só contorno cada, a figura de uma pessoa, o lado ou a frente de um carro como a vista o vê, nunca as linhas dos seus corpos.

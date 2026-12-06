@@ -223,6 +223,8 @@ A feature line moves, rotates and mirrors like any element (a move in space also
 
 Two things follow from how a terrain keeps its points. **Replacing a terrain's survey points wholesale** (**Replace the points…**, or *Change terrain* with new points) drops the rule that the outline is its points, and the heights its arcs' vertices had of their own: the new points are the terrain's points as they come. And **an arc vertex moved in plan through the API** (not by the outline's grips) becomes an ordinary point of the terrain with a height of its own. Feature lines are not touched by either: they stay on the terrain and keep shaping it.
 
+**Contours from drawn lines.** Lines, polylines, arcs and circles you drafted, or a DXF's contours, become contours of the terrain under them through **Draft → Convert to… → Contour**: each at the **Elevation** you type there, or, left empty, at the height the DXF's line brought. A circle stays round (its arcs, not chords). A line whose heights vary along it (a DXF's 3D polyline) becomes a feature line through its heights. Either way the ground passes through it exactly, as through a contour drawn with **Contour at elevation**.
+
 ## Hardscape
 
 A **hardscape** is a paved area with a build-up of its own: a plaza, a sidewalk, a terrace, a car park, a platform of gravel. Draw it with **Hardscape** (<kbd>HS</kbd>, in the **Landscape** group of the **Site** tab) on an outline, as a platform: clicks (**Arcs** or <kbd>Space</kbd> for curved edges), a rectangle or a circle. The bar chooses its **type**, whether it is **Cut into the terrain** or **Standalone**, and whether it gets a **Kerb** all round. It starts level at the ground's height in its middle (at 0 with no terrain under it); everything is changed afterwards in its properties, without drawing it again.
@@ -323,6 +325,18 @@ Its surface is made from those edges only, so their heights hold exactly: the pa
 ![A section across the two plazas and the green slope between them](shots/grading-section.webp)
 
 **Plan, quantities and IFC.** In plan a grading is hatched with its material's surface graphics (**Grass** unless you choose another), and a slope has its daylight line dashed and its **hachures**: lines across the slope from its top down, long and short in turn, so the plan shows which way it falls. *Lapin_GradingQuantities* gives its plan and surface areas, its lowest and highest points and, for a slope, the daylight line's length and its widest; *Lapin_EarthworkQuantities* its cut and fill against the existing ground. To IFC 4.3 it goes as an *IfcEarthworksFill* (a slope *SLOPEFILL*) or, when it mostly cuts, an *IfcEarthworksCut*; to IFC4 as a proxy. The terrain's geometry includes it, and a file Lapin wrote comes back as the same grading. Each change is one undo step; a grading deleted leaves the ground as it was.
+
+### Graded areas and roads graded on their own
+
+**Graded area** (<kbd>GA</kbd>, in the **Grading** group) grades the ground inside an outline you draw to a plane at a numeric grade: type the **Grade** in the bar (`2 %`, `1:50` or `0.02`) and, if you want, the **Height** (empty: the ground's), then draw the outline. Its first side is held level at that height and the area falls away from it at the grade, a plane right to its other sides; the ground inside is that plane, the contours run across it straight and evenly spaced. In its properties change the **Grade**, the side it **Falls from** and its **Height** at any time; its corners' heights follow its grade, so they are not typed. Moved, rotated or raised, it keeps falling from the same side. Through the API (`civil.addGrading` with `plane: {grade, at, direction}`) it can instead fall from a point in a direction. Its cut and fill are counted as any grading's.
+
+![A graded area's properties: its grade, the side it falls from and its height](shots/graded-area-properties.webp)
+
+**Grade road** (<kbd>GR</kbd>) grades a path or road into its terrain on its own: click it, and the ground is laid on its top (the carriageway's crossfall and crown, its kerbs and sidewalks), and a slope runs from each of its edges to the ground, at the bar's **Cut** and **Fill** slopes, as **Slope to ground** makes them. All three are gradings that follow the road: change its profile, its route or its sections, and the ground follows, in the same undo step. A road that follows the ground reads it as it was before its own grading, so it never sinks into it. Its slopes' cut, fill and daylight lines are counted and drawn as other slopes'; delete them to give the road back to the terrain as it was.
+
+![A road graded into a sloping terrain: its top in the ground, its slopes from its edges, in plan](shots/graded-road-plan.webp)
+
+![The graded road in 3D](shots/graded-road-3d.webp)
 
 ## Channels
 
@@ -426,6 +440,16 @@ The pictures of the leaves and needles are drawn by Lapin itself. Clear **Detail
 ## People and cars
 
 **Entourage** (EN) puts a person or a car at a click; choose which in the command line's bar while the tool is on: a **man standing**, a **woman walking**, a **child**, a **person on the phone**, a **car** or an **SUV / van**. **Entourage row** (ER) puts a row of them along a line you draw: cars every 2.5 m, parked side by side across it with their fronts to its left, people every 1.2 m, walking along it. Each stands on the terrain under it, or on its storey's floor where there is no terrain.
+
+**More kinds.** Besides people and cars the bar offers a **van with its rear doors open**, a **box truck**, a **bus**, a **bicycle** and a **cyclist**. In a row, buses and trucks stand as far apart as they are wide and a little more, bicycles every 0.9 m.
+
+**A crowd in an area.** **Entourage area** (EA) scatters figures inside an outline you draw (a square, a terrace, a platform): type the **Density** in the bar, in figures per 100 m². Each stands at least 0.9 m from the others (vehicles further apart) and is turned its own way; where fewer fit than asked, Lapin says how many it placed.
+
+**Variation.** For a row or an area, **Mix** picks each figure among the kinds of the chosen one's group (people among the people; the car, the SUV and the van among themselves, the bus and the truck joining only when one of them is chosen; a picture among the project's pictures of its group), and **Vary** mirrors about half of them, makes each a little taller or shorter (±5 %) and turns it a little (±12°), so a crowd or a car park does not repeat itself. The same placement always comes out the same; the next one comes out differently. **Mirrored** in a figure's properties turns its mirror on or off: a person's arms swap sides, a vehicle faces the other way, a picture is shown reversed.
+
+![A crowd on a square, mixed and varied, bicycles, a cyclist and a bus](shots/entourage-crowd-3d.webp)
+
+**Entourage schedule.** Among the schedules, the **Entourage schedule** counts the figures of each kind, by group (people, vehicles, bicycles, pictures), with the total.
 
 ![People at the door and cars parked beside the house](shots/entourage-3d.webp)
 

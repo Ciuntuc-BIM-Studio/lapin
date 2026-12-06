@@ -81,6 +81,10 @@ Stelle **Staffage in 2D** im Ansichtsstil auf **detailliert** für die Symbole e
 
 ![Personen an der Tür und Autos neben dem Haus geparkt](shots/entourage-3d.webp)
 
+**Weitere Arten und Vielfalt.** Neben Personen und Autos bietet die Leiste einen **Transporter mit offenen Hecktüren**, einen **Kofferaufbau-Lkw**, einen **Bus**, ein **Fahrrad** und einen **Radfahrer**. **Staffage-Fläche** (EA) verteilt Figuren in einem gezeichneten Umriss (ein Platz, eine Terrasse) mit der **Dichte** aus der Leiste (Figuren pro 100 m²), jede mindestens 0,9 m von den anderen und in ihre eigene Richtung gedreht. Für eine Reihe oder eine Fläche wählt **Mischen** jede Figur unter den Arten der Gruppe der gewählten, und **Variieren** spiegelt etwa die Hälfte, macht jede etwas größer oder kleiner (±5 %) und dreht sie etwas (±12°); dieselbe Platzierung fällt immer gleich aus. **Gespiegelt** in den Eigenschaften einer Figur schaltet ihre Spiegelung ein oder aus. Die **Staffage-Liste** zählt die Figuren jeder Art nach Gruppen, mit der Summe.
+
+![Eine gemischte, variierte Menge auf einem Platz, Fahrräder, ein Radfahrer und ein Bus](shots/entourage-crowd-3d.webp)
+
 Wähle eines aus, um es in den Eigenschaften zu ändern: seine Art, seine **Drehung**, seine **Höhe** (standardmäßig die übliche Größe seiner Art), wie weit es **über dem Gelände** steht (auf einer Terrasse oder einem Balkon) und die **Farbe** seiner Kleidung oder Karosserie. Verschieben, drehen, spiegeln und kopieren wie jedes Element.
 
 In 3D sind sie einfache Figuren: Personen mit Gliedmaßen, Kleidung, Haaren und Schuhen, Autos mit Scheiben, Rädern und Lichtern. Zeichnungen halten sie einfach, wie ein Architekt Staffage zeichnet, mit einer dünnen Linie: Grundrisse und Lagepläne von oben, die Schultern und der Kopf einer Person, der Umriss eines Autos mit gerundeten Ecken und seiner Windschutzscheibe; Ansichten und Schnitte als Silhouetten, je ein Umriss, die Figur einer Person, die Seite oder die Front eines Autos, wie die Ansicht es sieht, nie die Linien ihrer Körper.

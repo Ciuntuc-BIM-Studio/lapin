@@ -198,7 +198,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         if (normals.length === positions.length) pg.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
         else pg.computeVertexNormals();
         pg.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-        pictureUv(pg, typeof owner?.props.rotation === 'number' ? owner.props.rotation : 0);
+        pictureUv(pg, typeof owner?.props.rotation === 'number' ? owner.props.rotation : 0, owner?.props.mirror === true);
         // A cut-out: the PNG's see-through pixels discarded (alphaTest, no blending, so it sorts with glass as a solid does),
         // its shadow cut out the same way.
         const pm = new THREE.MeshStandardMaterial({ color: 0xffffff, map: imageTexture(picture, THREE.ClampToEdgeWrapping), roughness: 0.85, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });

@@ -105,7 +105,11 @@ public static class Entourage2d
     // ---- Cars ----
 
     /// <summary>A car's sizes in its own frame (x along it, its front at +x; z up): its ends, half-width, side profile, sill, belt and roof, the wheels' radius and offset, the windscreen's x.</summary>
-    public sealed record CarShape(double Back, double Front, double HalfWidth, IReadOnlyList<(double X, double Z)> Profile, double Sill, double Belt, double Top, double WheelR, double WheelX, double Windscreen);
+    public sealed record CarShape(double Back, double Front, double HalfWidth, IReadOnlyList<(double X, double Z)> Profile, double Sill, double Belt, double Top, double WheelR, double WheelX, double Windscreen)
+    {
+        /// <summary>Where its axles are along it (a truck's or a bus's are not symmetric); ±<see cref="WheelX"/> when not given.</summary>
+        public IReadOnlyList<double>? Wheels { get; init; }
+    }
 
     /// <summary>A rounded rectangle from <paramref name="x0"/> to <paramref name="x1"/> and ±<paramref name="hw"/>, each corner cut by <paramref name="r"/> in <paramref name="steps"/> steps.</summary>
     static List<Vec2> Rounded(double x0, double x1, double hw, double r, int steps)
@@ -135,7 +139,7 @@ public static class Entourage2d
         var side = new List<Vec2> { new(c.Profile[0].X, c.Profile[0].Z) };
         var below = Math.Clamp((c.Sill - c.WheelR) / c.WheelR, -0.95, 0.95);
         var a = Math.Asin(below);
-        foreach (var wx in new[] { -c.WheelX, c.WheelX })
+        foreach (var wx in c.Wheels ?? [-c.WheelX, c.WheelX])
             for (var j = 0; j <= 6; j++)
             {
                 // From the arc's back crossing of the sill, under the wheel, to its front crossing.
@@ -153,6 +157,67 @@ public static class Entourage2d
         var box = c.Profile.Select(p => new Vec2(p.X, p.Z <= c.Sill + 1e-9 ? 0 : p.Z)).ToList();
         List<Vec2> boxFront = [new(-hw, 0), new(hw, 0), new(hw, c.Belt), new(hw * 0.78, c.Top), new(-hw * 0.78, c.Top), new(-hw, c.Belt)];
         yield return new Silhouette(at, [new(box)], [new(boxFront)], axis, Abstract);
+    }
+
+    // ---- Bicycles ----
+
+    /// <summary>A bicycle's wheel radius to its tyre's middle (m, before scaling); the tyre is 2 cm round it.</summary>
+    public const double BikeWheel = 0.34;
+
+    /// <summary>A bicycle's (a cyclist's) plan items in its own frame (x along it, front at +x), scaled by <paramref name="k"/>, placed by <paramref name="q"/>.</summary>
+    public static IEnumerable<PlanItem> BikePlan(bool rider, double k, Func<double, double, Vec2> q)
+    {
+        IEnumerable<Vec2> Placed(IEnumerable<Vec2> pts) => pts.Select(p => q(p.X * k, p.Y * k));
+        const double r = BikeWheel + 0.02;
+        foreach (var mode in new[] { Outline, Detailed })
+        {
+            // The wheels seen from above (thin strokes), the frame between them, the handlebar across.
+            foreach (var x in new[] { -0.52, 0.53 }) yield return Item(Placed([new(x - r, -0.02), new(x + r, -0.02), new(x + r, 0.02), new(x - r, 0.02)]), true, mode);
+            yield return Item(Placed([new(-0.52 + r, 0), new(0.53 - r, 0)]), false, mode);
+            yield return Item(Placed([new(0.32, -0.28), new(0.32, 0.28)]), false, mode);
+            if (rider)
+            {
+                yield return Item(Placed(Ring(0.12, 0.2, 12).Select(p => p + new Vec2(0.08, 0))), true, mode);
+                yield return Item(Placed(Ring(0.09, 0.09, 8).Select(p => p + new Vec2(0.22, 0))), true, mode);
+            }
+        }
+        yield return Item(Placed(Rounded(-0.52 - r, 0.53 + r, 0.28, 0.1, 1)), true, Abstract);
+    }
+
+    /// <summary>A bicycle's (a cyclist's) silhouettes: its side when seen more from the side, its front otherwise.</summary>
+    public static IEnumerable<Silhouette> BikeSilhouettes(bool rider, double k, Vec3 at, Vec2 axis)
+    {
+        const double R = BikeWheel + 0.02, z = BikeWheel + 0.02;
+        List<Vec2> S(IEnumerable<Vec2> pts) => [.. pts.Select(p => p * k)];
+        var side = new List<SilhouetteStroke>();
+        foreach (var x in new[] { -0.52, 0.53 }) side.Add(new(S(Ring(R, R, 16).Select(p => p + new Vec2(x, z)))));
+        // The frame: rear axle, bottom bracket, head, saddle, back to the rear axle; the fork; the stem and the handlebar.
+        side.Add(new(S([new(-0.52, z), new(-0.04, 0.3), new(0.39, 0.72), new(0.36, 0.86), new(-0.2, 0.82), new(-0.52, z)]), false));
+        side.Add(new(S([new(-0.04, 0.3), new(-0.2, 0.82), new(-0.24, 0.93)]), false));
+        side.Add(new(S([new(0.39, 0.72), new(0.53, z)]), false));
+        side.Add(new(S([new(0.36, 0.86), new(0.33, 1.0), new(0.3, 1.03)]), false));
+        var front = new List<SilhouetteStroke>
+        {
+            new(S([new(-0.02, 0), new(0.02, 0), new(0.02, 2 * z), new(-0.02, 2 * z)])),
+            new(S([new(-0.28, 1.02), new(0.28, 1.02)]), false),
+            new(S([new(0, 2 * z), new(0, 1.02)]), false),
+        };
+        if (rider)
+        {
+            // The rider: the head, the back bent to the handlebar, the arms, a leg to each pedal.
+            side.Add(new(S(Ring(0.105, 0.105, 10).Select(p => p + new Vec2(0.22, 1.57)))));
+            side.Add(new(S([new(-0.36, 0.92), new(-0.16, 1.32), new(0.04, 1.48), new(0.2, 1.44), new(0.14, 1.32), new(-0.04, 1.2), new(-0.12, 0.96)])));
+            side.Add(new(S([new(0.12, 1.38), new(0.22, 1.2), new(0.32, 1.03)]), false));
+            side.Add(new(S([new(-0.2, 0.95), new(0.08, 0.74), new(0.12, 0.3), new(0.26, 0.3)]), false));
+            side.Add(new(S([new(-0.2, 0.95), new(-0.02, 0.66), new(-0.2, 0.28), new(-0.06, 0.26)]), false));
+            front.Add(new(S(Ring(0.1, 0.11, 10).Select(p => p + new Vec2(0, 1.57)))));
+            front.Add(new(S(Mirrored([new(0, 1.45), new(0.2, 1.4), new(0.26, 1.05), new(0.19, 1.0), new(0.15, 1.3), new(0.13, 0.95), new(0.12, 0.3), new(0.06, 0.3), new(0.06, 0.9)]))));
+        }
+        yield return new Silhouette(at, side, front, axis, Outline);
+        // Abstract: the wheels, a line between them; from the front a thin upright.
+        var plain = new List<SilhouetteStroke>(side.Take(2)) { new(S([new(-0.52, z), new(0.33, 1.0)]), false) };
+        if (rider) plain.Add(new(S(Ring(0.105, 0.105, 8).Select(p => p + new Vec2(0.22, 1.57)))));
+        yield return new Silhouette(at, plain, [front[0]], axis, Abstract);
     }
 
     // ---- Plants ----

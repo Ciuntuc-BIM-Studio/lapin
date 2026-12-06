@@ -161,8 +161,43 @@ public static class LineworkConverters
     public static readonly LineworkConverter Paths = Along("path", "Path", "A path along lines meeting end to end.");
     public static readonly LineworkConverter Breaklines = Along("breakline", "Breakline", "A breakline of the terrain along lines meeting end to end, at their heights (the ground's where they have none).");
 
+    /// <summary>
+    /// Contours from drawn lines (GitHub #82, decision 1342): each line, polyline, arc or circle chosen a contour of the terrain
+    /// under it (a feature line at one elevation, T2: the ground passes through it exactly), at the elevation given, else at the
+    /// one height a DXF's contour brought; a line whose heights vary (a DXF's 3D polyline) a feature line through them.
+    /// </summary>
+    public static readonly LineworkConverter Contours = new("contour", "Contour", "civil", "any", Plan,
+        [new("elevation", "Elevation (empty: the heights it brought)", "length")],
+        (q, view, s, o) =>
+        {
+            LineworkConversion.PlanStorey(q.Model, view);
+            if (s.Kind == "ellipse") throw new CommandException("A contour's edges are straight or arcs: the ellipse is not converted (draw it as a polyline or with arcs).");
+            var given = LineworkConversion.Num(o, "elevation");
+            var hs = Heights(s, given) ?? throw new CommandException("It has no height: give the contour's elevation (a DXF's contours bring theirs).");
+            var terrain = s.Points.Select(p => Terrains.Under(q.Model, p)).FirstOrDefault(t => t != null)
+                ?? throw new CommandException("No terrain under it: a contour is the terrain's, so make the terrain first.");
+            var args = new JsonObject { ["terrainId"] = terrain.Id };
+            string what;
+            if (given != null || hs.Max() - hs.Min() <= 1e-3)
+            {
+                var z = given ?? hs.Average();
+                var (corners, rises) = s.Closed ? s.Outline() : (s.Points, null);
+                args["points"] = LineworkConversion.Points(corners);
+                args["elevation"] = Math.Round(z, 9);
+                if (rises != null && rises.Any(r => Math.Abs(r) > 1e-9)) args["arcs"] = new JsonArray([.. rises.Select(r => (JsonNode)Math.Round(r, 9))]);
+                what = $"A contour at {z.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}";
+            }
+            else
+            {
+                args["points"] = new JsonArray([.. s.Points.Select((p, i) => (JsonNode)new JsonArray(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(hs[i], 9)))]);
+                what = $"A feature line through {s.Points.Count} heights";
+            }
+            if (s.Closed && s.Points.Count >= 3) args["closed"] = true;
+            return [new("civil.addFeatureLine", args, $"{what} on {terrain.Name}")];
+        }, "A contour of the terrain at its elevation on each line chosen (a line with varying heights a feature line through them): the ground passes through it.");
+
     public static void Register(IModuleRegistry r)
     {
-        foreach (var c in new[] { Terrain, TerrainOnOutline, Platforms, Parcel, Roads, Paths, Breaklines }) r.Service<LineworkConverter>(c);
+        foreach (var c in new[] { Terrain, TerrainOnOutline, Platforms, Parcel, Roads, Paths, Breaklines, Contours }) r.Service<LineworkConverter>(c);
     }
 }

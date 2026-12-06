@@ -81,6 +81,10 @@ Réglez l’**Entourage en 2D** du style de vue sur **détaillé** pour les symb
 
 ![Des personnes à la porte et des voitures garées à côté de la maison](shots/entourage-3d.webp)
 
+**Plus de types et de variété.** Outre les personnes et les voitures, la barre propose un **fourgon aux portes arrière ouvertes**, un **camion fourgon**, un **bus**, un **vélo** et un **cycliste**. **Zone d’entourage** (EA) répartit des figures dans un contour dessiné (une place, une terrasse) à la **masse volumique** de la barre, en figures pour 100 m², chacune à 0,9 m au moins des autres et tournée à sa façon. Pour une rangée ou une zone, **Mélanger** choisit chaque figure parmi les types du groupe de celle choisie, et **Varier** en met environ la moitié en miroir, rend chacune un peu plus grande ou plus petite (±5 %) et la tourne un peu (±12°) ; un même placement donne toujours le même résultat. **En miroir**, dans les propriétés d’une figure, active ou désactive son miroir. La **Nomenclature de l’entourage** compte les figures de chaque type, par groupe, avec le total.
+
+![Une foule mélangée et variée sur une place, des vélos, un cycliste et un bus](shots/entourage-crowd-3d.webp)
+
 Sélectionnez-en une pour la modifier dans les propriétés : son type, sa **rotation**, sa **hauteur** (par défaut la taille habituelle de son type), sa hauteur **au-dessus du terrain** (sur une terrasse ou un balcon) et la **couleur** de ses vêtements ou de sa carrosserie. Elle se déplace, tourne, se reflète et se copie comme tout élément.
 
 En 3D ce sont des figures simples : des personnes avec leurs membres, vêtements, cheveux et chaussures, des voitures avec leurs vitres, roues et phares. Les dessins les gardent simples, comme un architecte dessine l’entourage, d’un trait fin : les plans et les plans de masse vus de dessus, les épaules et la tête d’une personne, le contour d’une voiture aux angles arrondis et son pare-brise ; les façades et les coupes en silhouettes, un seul contour chacune, la figure d’une personne, le côté ou l’avant d’une voiture selon ce que voit la vue, jamais les lignes de leurs corps.

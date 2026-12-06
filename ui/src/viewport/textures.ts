@@ -334,8 +334,8 @@ export function withRelief<M extends THREE.MeshStandardMaterial>(m: M, relief: R
   return m;
 }
 
-/** An entourage picture's coordinates on its card: the whole image across the card's width (turned by the figure's rotation) and up its height. */
-export function pictureUv(geometry: THREE.BufferGeometry, rotation = 0): void {
+/** An entourage picture's coordinates on its card: the whole image across the card's width (turned by the figure's rotation) and up its height; mirrored, reversed across. */
+export function pictureUv(geometry: THREE.BufferGeometry, rotation = 0, mirror = false): void {
   const pos = geometry.getAttribute('position');
   if (!pos?.count) return;
   const angle = rotation * Math.PI / 180;
@@ -349,7 +349,8 @@ export function pictureUv(geometry: THREE.BufferGeometry, rotation = 0): void {
   const width = right - left || 1, height = top - bottom || 1;
   const uv = new Float32Array(pos.count * 2);
   for (let i = 0; i < pos.count; i++) {
-    uv[2 * i] = (pos.getX(i) * c + pos.getY(i) * s - left) / width;
+    const u = (pos.getX(i) * c + pos.getY(i) * s - left) / width;
+    uv[2 * i] = mirror ? 1 - u : u;
     uv[2 * i + 1] = (pos.getZ(i) - bottom) / height;
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));

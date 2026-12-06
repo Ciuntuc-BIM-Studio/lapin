@@ -63,6 +63,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         [
             new("kind", "Kind", "text"), new("rotation", "Rotation (°)", "number"),
             new("height", "Height", "length", Min: 0.3, Max: 6), new("offset", "Above the ground", "length"), new("color", "Colour", "color"),
+            new("mirror", "Mirrored", "bool"),
         ], "#9aa3ad"));
         r.Class(new(Entourage.KindClass, "Entourage kind",
         [
@@ -649,6 +650,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         foreach (var e in m.OfClass(Gradings.Class))
         {
             if (hidden.Contains(e.Id) || graphics.Hides(e) || (!site && Spatial.StoreyOf(m, e.Id)?.Id != storey)) continue;
+            // A road's own top (GitHub #82) is the road's to draw: no grass over it.
+            if (Gradings.IsDeck(e)) continue;
             var s = Gradings.ShapeOf(m, e);
             if (s.Surface == null) continue;
             var under = new ViewMark(null) { Under = true };

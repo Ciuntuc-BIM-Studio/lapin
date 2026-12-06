@@ -51,6 +51,9 @@ public static class Gradings
 
     public static bool Is(Entity e) => e.Class == Class;
 
+    /// <summary>A road's top laid in its terrain (<c>civil.gradeRoad</c>): the ground there is the road's, drawn by the road, not by the grading.</summary>
+    public static bool IsDeck(Entity e) => EdgeArgs(e).Any(a => (string?)a["side"] == "deck");
+
     /// <summary>The gradings on a terrain.</summary>
     public static IEnumerable<Entity> Of(IModelView m, string terrainId) => m.OfClass(Class).Where(e => e.Str(TerrainKey) == terrainId);
 
@@ -69,6 +72,27 @@ public static class Gradings
     public sealed record EdgeLine(List<Vec3> Points, bool Closed, string? Source, string Name)
     {
         public bool Own => Source == null;
+        /// <summary>Lines inside a closed edge the surface passes through (a road's top: its carriageway's edges, crown, kerbs).</summary>
+        public List<List<Vec3>>? Inner { get; init; }
+    }
+
+    /// <summary>What of a path an edge follows: its axis (none), its left or right edge, or its whole top (<c>deck</c>, GitHub #82).</summary>
+    public static readonly string[] PathSides = ["left", "right", "deck"];
+
+    /// <summary>
+    /// A path's side as a line in space (its top's outer edge), or its whole top as a closed ring (its left edge on, across its end, its
+    /// right edge back, across its start) with the lines of its top inside; null when its top cannot be laid along it.
+    /// </summary>
+    static (List<Vec3> Points, bool Closed, List<List<Vec3>>? Inner)? PathSide(IModelView m, Entity x, string side)
+    {
+        if (Corridors.TopLines(m, x) is not { } lines) return null;
+        if (side == "left") return (lines[^1], false, null);
+        if (side == "right") return (lines[0], false, null);
+        var ring = new List<Vec3>(lines[^1]);
+        for (var k = lines.Count - 2; k >= 1; k--) ring.Add(lines[k][^1]);
+        ring.AddRange(Enumerable.Reverse(lines[0]));
+        for (var k = 1; k <= lines.Count - 2; k++) ring.Add(lines[k][0]);
+        return (ring, true, [.. lines.Skip(1).SkipLast(1)]);
     }
 
     static List<JsonObject> EdgeArgs(Entity e) => (e.Attrs["edges"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
@@ -118,6 +142,12 @@ public static class Gradings
             if ((string?)a["id"] is { Length: > 0 } id)
             {
                 if (m.Get(id) is not { } x) { problems.Add($"{name}: what it followed is gone."); continue; }
+                if ((string?)a["side"] is { } side && x.Class == IfcClass.Pavement)
+                {
+                    if (PathSide(m, x, side) is not { } ps) { problems.Add($"{name}: the top of {x.Name} cannot be laid along it (its sections change shape)."); continue; }
+                    raw.Add((new EdgeLine(ps.Points, ps.Closed, id, $"{name} ({x.Name})") { Inner = ps.Inner }, a));
+                    continue;
+                }
                 if (LineOf(m, x, problems, name) is not { } l) continue;
                 raw.Add((new EdgeLine(l.Points, l.Closed, id, $"{name} ({x.Name})"), a));
             }
@@ -125,6 +155,12 @@ public static class Gradings
             {
                 var (corners, zs) = FeatureLines.ReadPoints(a["points"]);
                 if (corners.Count < 2) { problems.Add($"{name}: it needs two points at least."); continue; }
+                // A graded area (GitHub #82): its corners on its plane, whatever heights they had.
+                if (e.Attrs[PlaneKey] is JsonObject && i == 0)
+                {
+                    if (PlaneOf(e, corners, ground, problems) is not { } plane) continue;
+                    zs = [.. corners.Select(c => (double?)plane.At(c))];
+                }
                 var pts = new List<Vec3>();
                 var ok = true;
                 for (var k = 0; k < corners.Count; k++)
@@ -155,6 +191,75 @@ public static class Gradings
     }
 
     static Vec2? Vec(JsonNode? n) => n is JsonArray { Count: >= 2 } q && Json.Number(q[0]) is { } x && Json.Number(q[1]) is { } y ? new Vec2(x, y) : null;
+
+    // ─── A graded area: a plane at a grade (GitHub #82) ────────────────
+
+    /// <summary>
+    /// The attribute that makes a patch of one closed outline of its own a graded area: {grade (a fraction), edge? (the side it falls
+    /// away from, held level) | at? [x, y] and direction? (degrees, the way it falls), z? (the height there; none: the ground's)}.
+    /// </summary>
+    public const string PlaneKey = "plane";
+
+    /// <summary>A plane through a point at a height, falling <see cref="Grade"/> per metre along <see cref="Down"/>.</summary>
+    public readonly record struct Plane(Vec2 Origin, double Z, Vec2 Down, double Grade)
+    {
+        public double At(Vec2 p) => Z - Grade * Vec2.Dot(p - Origin, Down);
+    }
+
+    /// <summary>The plane of a graded area over its outline's corners, or null with why.</summary>
+    public static Plane? PlaneOf(Entity e, IReadOnlyList<Vec2> corners, Func<Vec2, double?> ground, List<string> problems)
+    {
+        if (e.Attrs[PlaneKey] is not JsonObject p) return null;
+        var grade = FeatureLines.Grade(p["grade"]) ?? 0;
+        Vec2 origin, down;
+        if (Json.Number(p["edge"]) is { } k)
+        {
+            var n = corners.Count;
+            var i = ((int)k % n + n) % n;
+            var (a, b) = (corners[i], corners[(i + 1) % n]);
+            origin = (a + b) * 0.5;
+            var t = (b - a).Normalized();
+            // Inwards: the left of an anticlockwise outline's side.
+            var left = new Vec2(-t.Y, t.X);
+            down = Polygon2.SignedArea(corners) >= 0 ? left : -left;
+        }
+        else
+        {
+            origin = Vec(p["at"]) ?? corners[0];
+            var deg = Json.Number(p["direction"]) ?? 0;
+            down = new Vec2(Math.Cos(deg * Math.PI / 180), Math.Sin(deg * Math.PI / 180));
+        }
+        var z = Json.Number(p["z"]) ?? ground(origin);
+        if (z == null) { problems.Add("The graded area's height: give one, or draw it over the terrain (its high side takes the ground's)."); return null; }
+        return new Plane(origin, z.Value, down, grade);
+    }
+
+    /// <summary>A plane argument checked: {grade, edge? | at?, direction?, z?}; null removes it.</summary>
+    static JsonObject? PlaneArg(JsonNode? node)
+    {
+        if (node is not JsonObject p) return null;
+        var grade = FeatureLines.Grade(p["grade"]) ?? throw new CommandException("A graded area's grade is a number (0.02), a percent (2 %) or 1:50.");
+        if (Math.Abs(grade) > 2) throw new CommandException("A graded area's grade is at most 200 % (1:0.5).");
+        var o = new JsonObject { ["grade"] = Math.Round(grade, 9) };
+        if (Json.Number(p["edge"]) is { } k) o["edge"] = (int)k;
+        else
+        {
+            if (Vec(p["at"]) is { } at) o["at"] = new JsonArray(at.X, at.Y);
+            if (Json.Number(p["direction"]) is { } d) o["direction"] = d;
+        }
+        if (Json.Number(p["z"]) is { } z) o["z"] = z;
+        return o;
+    }
+
+    /// <summary>A graded area is one closed outline of points of its own: refused otherwise.</summary>
+    static void CheckPlane(JsonObject attrs)
+    {
+        if (attrs[PlaneKey] == null) return;
+        var edges = attrs["edges"] as JsonArray;
+        if ((string?)attrs["kind"] != Patch || edges is not { Count: 1 } || edges[0] is not JsonObject only || only["id"] != null
+            || !(only["closed"] is JsonValue c && c.TryGetValue<bool>(out var closed) && closed))
+            throw new CommandException("A graded area is one closed outline of points of its own.");
+    }
 
     /// <summary>The stations round a closed polyline (its closing segment included), the last the whole length.</summary>
     static double[] RingStations(IReadOnlyList<Vec3> ring)
@@ -453,10 +558,15 @@ public static class Gradings
         var pts = new List<Vec3>(ring);
         var segs = new List<(int, int)>();
         for (var i = 0; i < ring.Count; i++) segs.Add((i, (i + 1) % ring.Count));
+        // A road's top inside its ring (GitHub #82): its lines held as the rulings are, so the patch is its top.
+        foreach (var edge in edges) if (edge.Inner is { } inner) rulings.AddRange(inner.Where(l => l.Count >= 2));
         foreach (var r in rulings)
         {
-            pts.Add(r[0]); pts.Add(r[1]);
-            segs.Add((pts.Count - 2, pts.Count - 1));
+            for (var k = 0; k < r.Count; k++)
+            {
+                pts.Add(r[k]);
+                if (k > 0) segs.Add((pts.Count - 2, pts.Count - 1));
+            }
         }
         var tin = Tin.Delaunay(pts, segs, ring.Select(p => p.Xy).ToList());
         return new Shape(Patch, ring, rulings, [], tin.Triangles.Count > 0 ? tin : null, problems, edges, used);
@@ -817,11 +927,12 @@ public static class Gradings
         }
         skin ??= s.Surface;
         var list = new List<GeometryPart>();
-        if (Terrains.Skin(skin, e.Name, color, material, "grading") is { } part) list.Add(part);
+        var deck = IsDeck(e);
+        if (!deck && Terrains.Skin(skin, e.Name, color, material, "grading") is { } part) list.Add(part);
         var plan = new List<PlanItem>();
         var lines = new List<IReadOnlyList<Vec3>>();
         var snaps = new List<Vec2>();
-        if (s.Kind == Patch)
+        if (s.Kind == Patch && !deck)
         {
             var ring = s.Ring.Select(p => p.Xy).ToList();
             plan.Add(new PlanItem("symbol", true, ring, Style: new Lapin.Drawing.LineStyleSpec(1, LineColor, "solid")));
@@ -941,6 +1052,17 @@ public static class Gradings
                 edges.Add((JsonNode)o);
             }
             attrs["edges"] = edges;
+            // A graded area's point and the way it falls go with it (one held from a side keeps its side).
+            if (attrs[PlaneKey] is JsonObject plane)
+            {
+                if (Vec(plane["at"]) is { } at) { var q = t.Point(at); plane["at"] = new JsonArray(q.X, q.Y); }
+                if (plane["edge"] == null)
+                {
+                    var deg = Json.Number(plane["direction"]) ?? 0;
+                    var d = t.Dir(new Vec2(Math.Cos(deg * Math.PI / 180), Math.Sin(deg * Math.PI / 180)));
+                    plane["direction"] = Math.Round(Math.Atan2(d.Y, d.X) * 180 / Math.PI, 9);
+                }
+            }
             ctx.Replace(e.With(attrs: attrs));
         }
     }
@@ -967,6 +1089,13 @@ public static class Gradings
                 edges.Add((JsonNode)o);
             }
             if (e.NumOrNull("level") is { } level) { attrs["level"] = Math.Round(level + dz, 9); any = true; }
+            // A graded area rises by its height (one on the ground's takes it from there).
+            if (attrs[PlaneKey] is JsonObject plane)
+            {
+                var ground = TerrainOf(ctx.Model, e) is { } t ? Terrains.Base(t) : null;
+                var (c, _) = FeatureLines.ReadPoints(EdgeArgs(e).FirstOrDefault()?["points"]);
+                if (c.Count >= 3 && PlaneOf(e, c, p => ground?.ElevationAt(p.X, p.Y), []) is { } pl) { plane["z"] = Math.Round(pl.Z + dz, 9); any = true; }
+            }
             if (!any) return false;
             attrs["edges"] = edges;
             ctx.Replace(e.With(attrs: attrs));
@@ -1015,6 +1144,11 @@ public static class Gradings
                 if (!(Hardscapes.Is(x) || FeatureLines.Is(x) || Corridors.Is(x) || (x.Class == IfcClass.EarthworksCut && !Ditches.Is(x))))
                     throw new CommandException($"„{x.Name}” cannot be a grading edge: pick a hardscape, a feature line, a platform, or a path, wall or ditch.");
                 var e = new JsonObject { ["id"] = id };
+                if ((string?)a["side"] is { } side)
+                {
+                    if (x.Class != IfcClass.Pavement || !PathSides.Contains(side)) throw new CommandException("An edge's side is a path's left, right or deck (its whole top).");
+                    e["side"] = side;
+                }
                 foreach (var k in new[] { "from", "to" }) if (Vec(a[k]) is { } p) e[k] = new JsonArray(p.X, p.Y);
                 o.Add((JsonNode)e);
             }
@@ -1097,10 +1231,11 @@ public static class Gradings
             }
         }
         if (terrain != null) attrs[TerrainKey] = terrain.Id;
+        if (PlaneArg(a[PlaneKey]) is { } plane) { attrs[PlaneKey] = plane; CheckPlane(attrs); }
         WriteOptions(ctx, attrs, a);
         if (attrs["material"] == null) attrs["material"] = Grass(ctx).Id;
         var n = m.OfClass(Class).Count() + 1;
-        var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : kind == Slope ? $"Slope {n}" : $"Grading {n}";
+        var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : kind == Slope ? $"Slope {n}" : attrs[PlaneKey] != null ? $"Graded area {n}" : $"Grading {n}";
         var e = new Entity(ctx.NewId(), Class, name, attrs, kind == Slope ? "SLOPEFILL" : "USERDEFINED");
         var shape = ShapeOf(m, e);
         if (shape.Surface == null) throw new CommandException(shape.Problems.FirstOrDefault() ?? "The grading has no surface.");
@@ -1141,6 +1276,49 @@ public static class Gradings
         // right), cutSlope? (N of 1:N, „1:2”), fillSlope?, target? (ground | width | level), width?, level?, maxWidth?, spacing?}.
         r.Command("addGrading", "Grading", (ctx, a) => Gradings.Add(ctx, a));
 
+        // A path or road graded into its terrain on its own (GitHub #82, decision 1344): its top laid into the ground (a patch on its
+        // whole top, the ground passing through its carriageway, crown and kerbs) and a slope from each edge down or up to the
+        // ground, at 1 : cutSlope in cut and 1 : fillSlope in fill; all three follow the path as it changes. {id, cutSlope?,
+        // fillSlope?, maxWidth?, sides?: both | left | right}. One undo step.
+        r.Command("gradeRoad", "Grade road", (ctx, a) =>
+        {
+            var m = ctx.Model;
+            var road = m.Get((string?)a["id"] ?? "") is { Class: IfcClass.Pavement } p ? p : throw new CommandException("Pick a path or a road to grade.");
+            if (Following(m, road.Id).Any()) throw new CommandException($"{road.Name} is graded already: change its slopes in their properties, or delete them first.");
+            var terrain = Corridors.TerrainEntity(m, road) ?? throw new CommandException("No terrain: a road is graded into one, so make the terrain first.");
+            if (Corridors.TopLines(m, road) == null) throw new CommandException($"The top of {road.Name} cannot be laid along it (its sections change shape).");
+            var sides = (string?)a["sides"] ?? "both";
+            if (sides is not ("both" or "left" or "right")) throw new CommandException("The sides graded are both, left or right.");
+            JsonObject Grading(string kind, string side, string name)
+            {
+                var o = new JsonObject
+                {
+                    ["kind"] = kind, ["terrainId"] = terrain.Id, ["name"] = name,
+                    ["edges"] = new JsonArray(new JsonObject { ["id"] = road.Id, ["side"] = side }),
+                };
+                if (kind == Slope)
+                {
+                    o["side"] = side;
+                    foreach (var k in new[] { "cutSlope", "fillSlope", "maxWidth" }) if (a[k] != null) o[k] = a[k]!.DeepClone();
+                }
+                else o["surface"] = "tin";
+                return o;
+            }
+            var ids = new JsonArray();
+            var notes = new JsonArray();
+            void Made(JsonObject r)
+            {
+                ids.Add((JsonNode)(string)r["id"]!);
+                if (r["notes"] is JsonArray n) foreach (var x in n) notes.Add((JsonNode?)x?.DeepClone());
+            }
+            Made(Add(ctx, Grading(Patch, "deck", $"{road.Name} graded")));
+            foreach (var side in new[] { "left", "right" })
+                if (sides == "both" || sides == side) Made(Add(ctx, Grading(Slope, side, $"{road.Name} {side} slope")));
+            var o = new JsonObject { ["ids"] = ids };
+            if (notes.Count > 0) o["notes"] = notes;
+            return o;
+        });
+
         // Changed any time: {id, edges?, name?, material?, surface?, side?, cutSlope?, fillSlope?, target?, width?, level?, maxWidth?,
         // spacing?, terrainId? | standalone?}.
         r.Command("updateGrading", "Change grading", (ctx, a) =>
@@ -1153,6 +1331,11 @@ public static class Gradings
                 if ((string?)attrs["kind"] == Slope && edges.Count != 1) throw new CommandException("A slope to the ground runs from one edge.");
                 attrs["edges"] = edges;
             }
+            if (a.ContainsKey(PlaneKey))
+            {
+                if (PlaneArg(a[PlaneKey]) is { } plane) attrs[PlaneKey] = plane; else attrs.Remove(PlaneKey);
+            }
+            CheckPlane(attrs);
             if (a["standalone"] is JsonValue sv && sv.TryGetValue<bool>(out var st) && st) attrs.Remove(TerrainKey);
             else if ((string?)a["terrainId"] is { Length: > 0 } tid) attrs[TerrainKey] = Terrains.Require(ctx.Model, tid).Id;
             WriteOptions(ctx, attrs, a);
@@ -1171,6 +1354,8 @@ public static class Gradings
             var args = EdgeArgs(e);
             var k = (int?)Json.Number(a["edge"]) ?? 0;
             if (k < 0 || k >= args.Count) throw new CommandException("The grading has no such edge.");
+            if (e.Attrs[PlaneKey] != null)
+                throw new CommandException($"{e.Name} is a graded area: its corners' heights follow its grade. Change its grade or its height instead.");
             if ((string?)args[k]["id"] is { } src)
                 throw new CommandException($"Edge {k + 1} follows {ctx.Model.Get(src)?.Name ?? "an element"}: its heights are that element's. Change them there, or detach the edge to type its own.");
             var (c, z) = FeatureLines.ReadPoints(args[k]["points"]);

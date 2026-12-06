@@ -49,10 +49,18 @@ public sealed class EntourageTests
             Assert.InRange(max.Z, k.Height * 0.97, k.Height * 1.02);
             if (k.Category == "car")
             {
-                Assert.InRange(max.X - min.X, k.Length * 0.97, k.Length * 1.03);
+                // A van's rear doors stand open behind it.
+                Assert.InRange(max.X - min.X, k.Length * 0.97, k.Length * 1.03 + (k.Key == "van" ? k.Width / 2 : 0));
                 Assert.InRange(max.Y - min.Y, k.Width * 0.97, k.Width * 1.05);
                 Assert.Contains(g.Parts, p => p.Name == "glass");
                 Assert.Contains(g.Parts, p => p.Name == "tyres");
+            }
+            else if (k.Category == "bike")
+            {
+                Assert.InRange(max.X - min.X, k.Length * 0.97, k.Length * 1.03);
+                Assert.InRange(max.Y - min.Y, 0.45, 0.75);
+                Assert.Contains(g.Parts, p => p.Name == "tyres");
+                Assert.Equal(k.Key == "cyclist", g.Parts.Any(p => p.Name == "skin"));
             }
             else
             {
@@ -453,5 +461,134 @@ public sealed class EntourageTests
         Assert.DoesNotContain(OnePixel[..24], ifc);
         // The kind's id is named only by the figure's own intent (Lapin_Intent's kind), never as an entity of the file.
         Assert.Equal([$"IFCPROPERTYSINGLEVALUE('kind',$,IFCLABEL('{kind}'),$);"], ifc.Split('\n').Where(l => l.Contains(kind)).Select(l => l[(l.IndexOf('=') + 1)..].Trim()));
+    }
+
+    // ---- Variation, crowds, more kinds, the schedule (GitHub #13, decision 1340) ----
+
+    static List<Entity> Figures(Fixture f, JsonNode? ids) => [.. ids!.AsArray().Select(i => f.Model.Get((string)i!)!)];
+
+    [Fact]
+    public void A_varied_row_mixes_its_kinds_mirrors_some_and_varies_height_and_turn_the_same_way_every_time()
+    {
+        JsonObject Args() => new()
+        {
+            ["kinds"] = new JsonArray("man", "woman", "phone"), ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(24, 0)),
+            ["mirror"] = "random", ["heightVary"] = 0.05, ["turnVary"] = 15, ["seed"] = 7,
+        };
+        var f = Project();
+        var a = Figures(f, f.Run("civil.addEntourage", Add(Args(), f))!["ids"]);
+        Assert.Equal(21, a.Count);
+        Assert.True(a.Select(e => e.Str("kind")).Distinct().Count() >= 2, "the row mixes its kinds");
+        Assert.Contains(a, e => e.Bool("mirror"));
+        Assert.Contains(a, e => !e.Bool("mirror"));
+        foreach (var e in a)
+        {
+            var kind = Entourage.Find(e.Str("kind"))!;
+            Assert.InRange(e.Num("height"), kind.Height * 0.95 - 1e-9, kind.Height * 1.05 + 1e-9);
+            var turn = ((e.Num("rotation") - 90) % 360 + 540) % 360 - 180;
+            Assert.InRange(turn, -15 - 1e-6, 15 + 1e-6);
+        }
+        Assert.True(a.Select(e => e.Num("height")).Distinct().Count() > 5, "heights differ");
+        // The same arguments, the same figures; another seed, others.
+        var g = Project();
+        var b = Figures(g, g.Run("civil.addEntourage", Add(Args(), g))!["ids"]);
+        Assert.Equal(a.Select(e => (e.Str("kind"), e.Num("height"), e.Num("rotation"), e.Bool("mirror"))), b.Select(e => (e.Str("kind"), e.Num("height"), e.Num("rotation"), e.Bool("mirror"))));
+        var other = Args(); other["seed"] = 8;
+        var c = Figures(g, g.Run("civil.addEntourage", Add(other, g))!["ids"]);
+        Assert.NotEqual(a.Select(e => e.Num("height")), c.Select(e => e.Num("height")));
+    }
+
+    static JsonObject Add(JsonObject a, Fixture f) { a["storeyId"] = Ground(f); return a; }
+
+    [Fact]
+    public void A_mirrored_figure_is_its_reflection_in_its_own_upright_plane()
+    {
+        var f = Project();
+        var man = Add(f, new JsonObject { ["kind"] = "man", ["x"] = 3, ["y"] = 2, ["rotation"] = 30 });
+        var twin = Add(f, new JsonObject { ["kind"] = "man", ["x"] = 3, ["y"] = 2, ["rotation"] = 30, ["mirror"] = true });
+        var g = Entourage.Geometry(f.Model.Get(man)!, f.Model)!;
+        var h = Entourage.Geometry(f.Model.Get(twin)!, f.Model)!;
+        Assert.Equal(g.Parts.Count, h.Parts.Count);
+        var (c, s) = (Math.Cos(Math.PI / 6), Math.Sin(Math.PI / 6));
+        double Across(Vec3 p) => (p.X - 3) * c + (p.Y - 2) * s;
+        for (var i = 0; i < g.Parts.Count; i++)
+        {
+            // The same volume, closed and facing out; every point of the one has its reflection in the other.
+            Assert.Equal(Measure.Volume(g.Parts[i].Solid), Measure.Volume(h.Parts[i].Solid), 9);
+            Assert.True(Measure.Volume(h.Parts[i].Solid) > 0);
+            Assert.Equal(g.Parts[i].Solid.Vertices.Max(Across), -h.Parts[i].Solid.Vertices.Min(Across), 9);
+        }
+        // The hand in the pocket (the man's left, −x) on the other side.
+        var pocket = g.Parts.Single(p => p.Name == "skin").Solid.Vertices.Min(Across);
+        Assert.Equal(-pocket, h.Parts.Single(p => p.Name == "skin").Solid.Vertices.Max(Across), 9);
+        // Its silhouette flipped, its plan reflected.
+        var sg = g.Silhouettes!.First().Side[0].Points;
+        var sh = h.Silhouettes!.First().Side[0].Points;
+        Assert.Equal(sg.Max(p => p.X), -sh.Min(p => p.X), 9);
+        Assert.Equal(g.Plan!.Count, h.Plan!.Count);
+        // Turned on and off in Properties.
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(twin), ["attrs"] = new JsonObject { ["mirror"] = false } });
+        Assert.Equal(g.Parts[0].Solid.Vertices.Max(Across), Entourage.Geometry(f.Model.Get(twin)!, f.Model)!.Parts[0].Solid.Vertices.Max(Across), 9);
+    }
+
+    [Fact]
+    public void A_crowd_scatters_inside_its_outline_at_a_density_apart_from_each_other_in_one_undo_step()
+    {
+        var f = Project();
+        var square = new JsonArray(new JsonArray(0, 0), new JsonArray(20, 0), new JsonArray(20, 10), new JsonArray(0, 10));
+        var r = f.Run("civil.addEntourage", Add(new JsonObject { ["kinds"] = new JsonArray("man", "woman", "child"), ["outline"] = square.DeepClone(), ["density"] = 5, ["seed"] = 3, ["mirror"] = "random" }, f))!;
+        var crowd = Figures(f, r["ids"]);
+        Assert.Equal(10, crowd.Count); // 200 m² at 5 per 100 m²
+        var at = crowd.Select(e => Args.PointOf(e.Attrs["at"]!.AsArray())).ToList();
+        Assert.All(at, p => Assert.True(p.X is > 0 and < 20 && p.Y is > 0 and < 10, $"{p} inside"));
+        for (var i = 0; i < at.Count; i++)
+            for (var j = i + 1; j < at.Count; j++) Assert.True((at[i] - at[j]).Length >= 0.9 - 1e-9);
+        Assert.True(crowd.Select(e => e.Num("rotation")).Distinct().Count() > 5, "turned every way");
+        // A count asked; more than fit is said, not forced.
+        var few = Figures(f, f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "car", ["outline"] = square.DeepClone(), ["count"] = 3 }, f))!["ids"]);
+        Assert.Equal(3, few.Count);
+        var tight = f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "man", ["outline"] = new JsonArray(new JsonArray(0, 0), new JsonArray(2, 0), new JsonArray(2, 2), new JsonArray(0, 2)), ["count"] = 40, ["spacing"] = 1 }, f))!;
+        Assert.True(tight["ids"]!.AsArray().Count < 40);
+        Assert.Contains("fit", (string)tight["notes"]![0]!);
+        Assert.Throws<CommandException>(() => f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "man", ["outline"] = square }, f)));
+        Assert.Throws<CommandException>(() => f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "man", ["outline"] = square.DeepClone(), ["count"] = 5000 }, f)));
+        var before = f.Model.OfClass(Entourage.Class).Count();
+        f.Session.Undo();
+        Assert.Equal(before - tight["ids"]!.AsArray().Count, f.Model.OfClass(Entourage.Class).Count());
+    }
+
+    [Fact]
+    public void Bicycles_buses_and_trucks_draw_in_plans_and_elevations_and_park_in_rows()
+    {
+        var f = Project();
+        var ids = new[] { "bicycle", "cyclist", "bus", "truck", "van" }.Select((k, i) => Add(f, new JsonObject { ["kind"] = k, ["x"] = i * 14, ["y"] = 0 })).ToList();
+        var plan = Views.Find(f.Model, "plan:" + Ground(f))!;
+        var (d, _, problem) = Views.Generate(f.Session.Reader, plan);
+        Assert.True(d != null, problem);
+        var elevation = f.Model.Get((string)f.Run("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = "south" })!["id"]!)!;
+        var (ed, _, eproblem) = Views.Generate(f.Session.Reader, elevation);
+        Assert.True(ed != null, eproblem);
+        foreach (var id in ids)
+        {
+            Assert.Contains(d!.Lines, l => l.Element == id);
+            Assert.Contains(ed!.Lines, l => l.Element == id);
+        }
+        // Buses park as far apart as they are wide and more; bicycles close together.
+        var buses = f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "bus", ["points"] = new JsonArray(new JsonArray(0, 20), new JsonArray(10, 20)) }, f))!["ids"]!.AsArray();
+        Assert.Equal(3, buses.Count); // every 3.35 m
+        var bikes = f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "bicycle", ["points"] = new JsonArray(new JsonArray(0, 30), new JsonArray(9, 30)) }, f))!["ids"]!.AsArray();
+        Assert.Equal(11, bikes.Count);
+    }
+
+    [Fact]
+    public void The_entourage_schedule_counts_each_kind_by_group_with_the_total()
+    {
+        var f = Project();
+        f.Run("civil.addEntourage", Add(new JsonObject { ["kind"] = "car", ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(5, 0)) }, f));
+        f.Run("civil.addEntourage", Add(new JsonObject { ["kinds"] = new JsonArray("man"), ["outline"] = new JsonArray(new JsonArray(0, 10), new JsonArray(10, 10), new JsonArray(10, 20), new JsonArray(0, 20)), ["count"] = 4 }, f));
+        Add(f, new JsonObject { ["kind"] = "cyclist", ["x"] = 0, ["y"] = 30 });
+        var grid = new Entourage.Schedule().Grid(f.Session.Reader);
+        Assert.Equal(["Kind", "Group", "Count"], grid.Columns);
+        Assert.Equal([["Man standing", "People", "4"], ["Car", "Vehicles", "3"], ["Cyclist", "Bicycles", "1"], ["Total", "", "8"]], grid.Rows.Select(r => r.ToArray()).ToArray());
     }
 }

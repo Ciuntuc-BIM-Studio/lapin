@@ -81,6 +81,10 @@ Imposta l’**Entourage in 2D** dello stile di vista su **dettagliato** per i si
 
 ![Persone alla porta e auto parcheggiate accanto alla casa](shots/entourage-3d.webp)
 
+**Più tipi e varietà.** Oltre a persone e auto, la barra offre un **furgone con le porte posteriori aperte**, un **camion furgonato**, un **autobus**, una **bicicletta** e un **ciclista**. **Area di entourage** (EA) sparge figure dentro un contorno disegnato (una piazza, una terrazza) alla **densità** della barra, in figure per 100 m², ognuna ad almeno 0,9 m dalle altre e girata a modo suo. Per una fila o un’area, **Mescola** sceglie ogni figura tra i tipi del gruppo di quella scelta, e **Varia** ne specchia circa la metà, rende ognuna un po’ più alta o più bassa (±5 %) e la gira un poco (±12°); la stessa posa dà sempre lo stesso risultato. **Specchiato**, nelle proprietà di una figura, ne accende o spegne lo specchio. L’**Abaco dell’entourage** conta le figure di ogni tipo, per gruppo, con il totale.
+
+![Una folla mescolata e varia in una piazza, biciclette, un ciclista e un autobus](shots/entourage-crowd-3d.webp)
+
 Selezionane una per cambiarla nelle proprietà: il tipo, la **rotazione**, l’**altezza** (di base la misura consueta del suo tipo), quanto sta **sopra il terreno** (su una terrazza o un balcone) e il **colore** dei vestiti o della carrozzeria. Si sposta, ruota, specchia e copia come ogni elemento.
 
 In 3D sono figure semplici: persone con arti, vestiti, capelli e scarpe, auto con vetri, ruote e fari. I disegni le tengono semplici, come un architetto disegna l’entourage, con un tratto sottile: piante e planimetrie dall’alto, le spalle e la testa di una persona, il contorno di un’auto con gli angoli arrotondati e il suo parabrezza; prospetti e sezioni come sagome, un solo contorno ciascuna, la figura di una persona, il fianco o il fronte di un’auto come la vista lo vede, mai le linee dei loro corpi.
