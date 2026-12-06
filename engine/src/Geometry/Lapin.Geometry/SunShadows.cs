@@ -186,6 +186,81 @@ public static class SunShadows
         }
     }
 
+    /// <summary>
+    /// One drawing's shadows kept between its redraws (issue #14: an elevation of Bloc-P-4 took 2.4–2.9 s): the same areas
+    /// again while the drawing looks the same way from the same place (its frame, cut and depth), the sun stands where it did,
+    /// what casts is the same, and the drawing is made of the same solids (a model keeps an unchanged element's, so any
+    /// change of geometry gives new ones) seeing the same faces (a piece's ends, a section's cut areas). The solids are held
+    /// weakly, so a cache does not keep a model's old geometry alive.
+    /// </summary>
+    public sealed class Cache
+    {
+        (ViewFrame Frame, bool Cut, double Depth, Vec3 Sun, Casters What, int Max)? _key;
+        WeakReference<Solid>?[] _solids = [];
+        int[] _owners = [];
+        long[] _seen = [];
+        List<Area>? _areas;
+
+        /// <summary>How many times the areas were worked out (for tests: a hit leaves it as it was).</summary>
+        public int Computed { get; private set; }
+
+        /// <summary>The scene's shadows (<see cref="SunShadows.Draw(ViewFaces, Vec3, Casters, int)"/>), from the cache when nothing they depend on changed.</summary>
+        public List<Area> Draw(ViewFaces scene, Vec3 sun, Casters what, int maxAreas = 200_000)
+        {
+            sun = sun.Normalized();
+            var key = (scene.Frame, scene.Cut, scene.Depth, sun, what, maxAreas);
+            // The solids in the order their faces come, with their owners (a run of one solid's faces once). Faces of no solid
+            // cannot be told apart from others: worked out every time.
+            var solids = new List<Solid?>();
+            var owners = new List<int>();
+            var slot = new Dictionary<Solid, int>(ReferenceEqualityComparer.Instance);
+            foreach (var f in scene.Faces)
+            {
+                if (f.Solid is not { } so) return SunShadows.Draw(scene, sun, what, maxAreas);
+                if (solids.Count > 0 && ReferenceEquals(solids[^1], so) && owners[^1] == f.Owner) continue;
+                slot.TryAdd(so, solids.Count);
+                solids.Add(so); owners.Add(f.Owner);
+            }
+            // The faces seen: by their solid's place and index, a section's cut areas by what they hold.
+            var seen = new long[scene.SeenFaces.Count];
+            for (var i = 0; i < seen.Length; i++)
+            {
+                var face = scene.SeenFaces[i].Face;
+                seen[i] = face.Solid is { } fs && slot.TryGetValue(fs, out var k) ? (long)k << 32 | (uint)face.Index : -1L << 32 | (uint)face.Index;
+            }
+            lock (this)
+            {
+                if (_areas != null && _key == key && Same(solids, owners, seen)) return _areas;
+            }
+            var areas = SunShadows.Draw(scene, sun, what, maxAreas);
+            lock (this)
+            {
+                _key = key;
+                _solids = solids.Select(x => (WeakReference<Solid>?)new WeakReference<Solid>(x!)).ToArray();
+                _owners = [.. owners];
+                _seen = seen;
+                _areas = areas;
+                Computed++;
+            }
+            return areas;
+        }
+
+        bool Same(List<Solid?> solids, List<int> owners, long[] seen)
+        {
+            if (solids.Count != _solids.Length || seen.Length != _seen.Length) return false;
+            for (var i = 0; i < solids.Count; i++)
+            {
+                if (owners[i] != _owners[i]) return false;
+                var was = _solids[i];
+                if (was is null || !was.TryGetTarget(out var w) || !ReferenceEquals(w, solids[i])) return false;
+            }
+            return seen.AsSpan().SequenceEqual(_seen);
+        }
+
+        /// <summary>Forgets what it kept.</summary>
+        public void Clear() { lock (this) { _key = null; _areas = null; _solids = []; _owners = []; _seen = []; } }
+    }
+
     static double MaxSigned(Vec3 min, Vec3 max, Vec3 p0, Vec3 n)
     {
         var best = double.NegativeInfinity;

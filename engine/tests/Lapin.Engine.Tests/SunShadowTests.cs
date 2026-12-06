@@ -340,6 +340,92 @@ public class SunShadowTests
         Assert.All(with, a => Assert.Equal(0, a.Owner));
     }
 
+    /// <summary>
+    /// A drawing's shadows kept between its redraws (issue #14): the same areas again for a scene made anew of the same solids,
+    /// worked out again when the sun, the frame or a solid changes.
+    /// </summary>
+    [Fact]
+    public void A_drawing_s_shadows_are_kept_until_its_geometry_its_frame_or_its_sun_changes()
+    {
+        var wall = Box(0, 0, 0, 10, 0.3, 3);
+        var balcony = Balcony();
+        var cache = new SunShadows.Cache();
+        ViewFaces Scene(ViewFrame frame, params Solid[] solids) => new(solids.Select((x, i) => (x, i)).ToList(), frame);
+        var first = cache.Draw(Scene(North, wall, balcony), Sun, SunShadows.Casters.Cut);
+        Assert.Equal(1, cache.Computed);
+        Assert.Equal(Area(SunShadows.Draw([(wall, 0), (balcony, 1)], North, Sun)), Area(first), 9);
+        // A new scene of the same solids (each redraw makes one): kept.
+        Assert.Same(first, cache.Draw(Scene(North, wall, balcony), Sun, SunShadows.Casters.Cut));
+        Assert.Equal(1, cache.Computed);
+        // The sun moved: worked out again.
+        var lower = new Vec3(-1, -1, 0.5).Normalized();
+        var moved = cache.Draw(Scene(North, wall, balcony), lower, SunShadows.Casters.Cut);
+        Assert.Equal(2, cache.Computed);
+        Assert.NotEqual(Area(first), Area(moved), 3);
+        // The balcony rebuilt (an edit gives a new solid), even the same shape: worked out again; a wider one casts more.
+        cache.Draw(Scene(North, wall, Balcony()), lower, SunShadows.Casters.Cut);
+        Assert.Equal(3, cache.Computed);
+        var wider = cache.Draw(Scene(North, wall, Box(2, -1.2, 2.0, 8, 0, 2.2)), lower, SunShadows.Casters.Cut);
+        Assert.Equal(4, cache.Computed);
+        Assert.True(Area(wider) > Area(moved) + 0.1);
+        // Another frame, or what casts: again.
+        cache.Draw(Scene(North with { Origin = new Vec3(0, -20, 0) }, wall, balcony), lower, SunShadows.Casters.Cut);
+        Assert.Equal(5, cache.Computed);
+        cache.Draw(Scene(North with { Origin = new Vec3(0, -20, 0) }, wall, balcony), lower, SunShadows.Casters.Whole);
+        Assert.Equal(6, cache.Computed);
+    }
+
+    [Fact]
+    public void An_elevation_redrawn_takes_its_shadows_from_the_cache_until_the_model_or_its_sun_changes()
+    {
+        var f = new Fixture();
+        f.Wall(-2, 0, 10, 0);
+        var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3 })!["id"]!;
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(3, -1.2), new JsonArray(6, -1.2), new JsonArray(6, 0), new JsonArray(3, 0)) });
+        var south = (string)f.Run("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = "south" })!["id"]!;
+        f.Run("view.setShadows", new JsonObject { ["id"] = south, ["mode"] = "view" });
+        double Shadow() => Views.Render(f.Session.Reader, Views.Find(f.Model, south)!).Pens.Where(p => p.Layer == ViewShadows.Layer).SelectMany(p => p.Loops).Sum(l => Math.Abs(Polygon2.SignedArea(l)));
+        var cache = ViewShadows.CacheOf(south, 0);
+        var a = Shadow();
+        var n = cache.Computed;
+        Assert.True(a > 0.5);
+        // Drawn again, nothing changed: the same shadows, not worked out again.
+        Assert.Equal(a, Shadow(), 9);
+        Assert.Equal(n, cache.Computed);
+        // A second balcony: the model's geometry changed, so they are worked out again and cover more.
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = upper, ["points"] = new JsonArray(new JsonArray(7, -1.2), new JsonArray(9, -1.2), new JsonArray(9, 0), new JsonArray(7, 0)) });
+        var b = Shadow();
+        Assert.Equal(n + 1, cache.Computed);
+        Assert.True(b > a + 0.5);
+        // The view's sun lower: again.
+        f.Run("view.setShadows", new JsonObject { ["id"] = south, ["altitude"] = 20 });
+        Assert.NotEqual(b, Shadow(), 3);
+        Assert.Equal(n + 2, cache.Computed);
+        // Undone, the slab's old geometry: worked out for it.
+        f.Run("view.setShadows", new JsonObject { ["id"] = south, ["reset"] = true });
+        Assert.Equal(b, Shadow(), 6);
+    }
+
+    /// <summary>A curved section (laid in pieces, decision 327) draws each piece's shadows within its developed length.</summary>
+    [Fact]
+    public void A_curved_section_draws_its_pieces_shadows_within_its_length()
+    {
+        var f = new Fixture();
+        // A half circle of radius 5 round (5, 0), looking out over its top at a wall along y = 7 and two piers before it.
+        f.Wall(1, 7, 9, 7);
+        f.Wall(2.5, 6.0, 2.5, 6.7, height: 2);
+        f.Wall(7.5, 6.0, 7.5, 6.7, height: 2);
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["pts"] = new JsonArray(new JsonArray(0, 0), new JsonArray(5, 5), new JsonArray(10, 0)), ["curve"] = "arc" })!["id"]!;
+        f.Run("view.setShadows", new JsonObject { ["id"] = view, ["mode"] = "view" });
+        var loops = Views.Render(f.Session.Reader, Views.Find(f.Model, view)!).Pens.Where(p => p.Layer == ViewShadows.Layer).SelectMany(p => p.Loops).ToList();
+        Assert.NotEmpty(loops);
+        var length = Math.PI * 5;
+        Assert.All(loops.SelectMany(l => l), p => Assert.InRange(p.X, -1e-6, length + 1e-6));
+        // Shadows on both sides of the arc's top, by different pieces.
+        Assert.Contains(loops, l => l.Average(p => p.X) < length / 2 - 1);
+        Assert.Contains(loops, l => l.Average(p => p.X) > length / 2 + 1);
+    }
+
     // A floor plan cut at 1.2 m looking down, its range's bottom at z = 0 (depth 1.2), and a ramp whose top falls from +0.5 at
     // x = 0 to −0.5 at x = 10: the bottom crosses it at x = 5. A column on the ramp at x 4.2 to 4.6 casts towards +x, down the
     // ramp, past x = 5: the plan's lines stop at the bottom (HiddenLines' depth), and so do its faces and its shadows.

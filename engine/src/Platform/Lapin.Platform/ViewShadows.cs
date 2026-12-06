@@ -60,6 +60,20 @@ public static class ViewShadows
         return (level * Math.Cos(alt) + Vec3.UnitZ * Math.Sin(alt)).Normalized();
     }
 
+    // Each view's shadows kept between its drawings, per piece (issue #14): drawn again without the work while its geometry,
+    // its frame and its sun are the ones they were made for (SunShadows.Cache tells).
+    static readonly Dictionary<(string View, int Piece), SunShadows.Cache> Caches = [];
+
+    public static SunShadows.Cache CacheOf(string viewId, int piece)
+    {
+        lock (Caches)
+        {
+            if (Caches.TryGetValue((viewId, piece), out var c)) return c;
+            if (Caches.Count >= 64) Caches.Clear();
+            return Caches[(viewId, piece)] = new SunShadows.Cache();
+        }
+    }
+
     /// <summary>
     /// The view's shadows as one filled pen (under everything it draws), or null when it draws none. Each piece
     /// (<see cref="SurfaceHatches.Piece"/>: a plain view is one, a developed section one per straight piece) casts on what
@@ -76,7 +90,7 @@ public static class ViewShadows
             // A storey plan casts from the whole bodies of what it cuts or sees (a wall from its top, not from its cut: issue #14);
             // a section only from what lies beyond its cut, as Archicad draws them.
             var casters = piece.Spec.Kind == "plan" && piece.Spec.Cut ? SunShadows.Casters.Whole : SunShadows.Casters.Cut;
-            var areas = SunShadows.Draw(piece.Scene(), sun, casters);
+            var areas = CacheOf(view.Id, piece.Index).Draw(piece.Scene(), sun, casters);
             if (areas.Count == 0) continue;
             var window = SurfaceHatches.WindowOf(piece.Spec);
             var shift = new Vec2(piece.Station, 0);

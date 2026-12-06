@@ -76,6 +76,8 @@ public class SurfaceHatchBenchmarkTests(ITestOutputHelper output)
             Time("with hatches and shadows");
             f.Run("view.setStyle", new JsonObject { ["id"] = view, ["surfaceHatch"] = false });
             Time("with shadows only");
+            // The shadows kept per view (issue #14): a redraw of an unchanged model takes them from the cache.
+            Time("with shadows only (again)");
         }
     }
 }
