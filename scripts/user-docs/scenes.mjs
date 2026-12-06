@@ -20349,6 +20349,70 @@ export const scenes = [
     },
   },
   {
+    // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
+    // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
+    // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.
+    id: 'cutter-bodies',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      // The Library's Lapin parts.
+      await page.locator('nav.browser [data-tab=catalog]').click();
+      await page.locator('[data-mode=libraries]').click();
+      const lib = page.locator('[data-testid=catalog-library]');
+      await lib.waitFor({ timeout: 15_000 });
+      await lib.locator('[data-field=catalog-search]').fill('shelf');
+      const kit = lib.locator('[data-entry="Cabinet with adjustable shelf"]');
+      await kit.waitFor({ timeout: 20_000 });
+      t.expect((await lib.locator('[data-entry="Shelf pin holes"]').count()) === 1, 'the Library lists the shelf pin holes');
+      await t.wait(800);
+      await t.shot('cutter-library', { of: 'nav.browser', pad: 0 });
+      // Place: the carcass in hand with its shelf, a click in plan.
+      await kit.locator('[data-action=catalog-place]').click();
+      await t.until(async () => (await page.locator('[data-family-pick]').count()) === 1, 'the carcass is in hand');
+      const [px, py] = await t.planPoint(1, 1);
+      await page.mouse.move(px - 30, py, { steps: 3 });
+      await page.mouse.move(px, py, { steps: 3 });
+      await t.wait(400);
+      await page.mouse.click(px, py);
+      await t.until(async () => (await t.nodes()).filter((n) => n.props.operation === 'part').length === 2, 'the carcass is placed with its shelf');
+      const parts = (await t.nodes()).filter((n) => n.props.operation === 'part');
+      const carcass = parts.find((n) => n.name === 'Cabinet carcass');
+      const shelf = parts.find((n) => n.name === 'Adjustable shelf');
+      t.expect(carcass && shelf, 'a carcass and a shelf');
+      await t.keys('Escape');
+      await t.ui({ tool: null, view: '3d', selection: null, selected: [] });
+      await t.wait(1500);
+      const look = (target) => page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), target);
+      await look({ azimuth: 1.19, pitch: -0.32, distance: 1.9, target: { x: 1.3, y: 1.3, z: 0.38 } });
+      await t.wait(1500);
+      await t.shot('cutter-cabinet', { of: '[data-testid=view3d]', pad: 0 });
+      // Taller, with thicker panels: the rows of holes follow.
+      await t.cmd('studio.setPartValues', { ids: [carcass.id], values: { H: 0.9, T: 0.025 } });
+      await t.wait(1500);
+      await look({ azimuth: 1.19, pitch: -0.32, distance: 2.2, target: { x: 1.3, y: 1.3, z: 0.46 } });
+      await t.wait(1500);
+      await t.shot('cutter-cabinet-taller', { of: '[data-testid=view3d]', pad: 0 });
+      // Close: the holes in the side's inner face, cut through its faces, the cutter's ghost round them.
+      await look({ azimuth: 1.19, pitch: -0.12, distance: 0.42, target: { x: 1.57, y: 1.12, z: 0.62 } });
+      await t.wait(1500);
+      await t.shot('cutter-holes', { of: '[data-testid=view3d]', pad: 0 });
+      await look({ azimuth: 2.3, pitch: -0.12, distance: 0.42, target: { x: 1.03, y: 1.12, z: 0.62 } });
+      await t.wait(1500);
+      await t.shot('cutter-holes-left', { of: '[data-testid=view3d]', pad: 0 });
+      // The shelf's Properties: its Cutter section.
+      await t.ui({ selection: shelf.id, selected: [shelf.id] });
+      const section = page.locator('[data-section=cutter]');
+      await section.waitFor({ timeout: 15_000 });
+      await t.until(async () => (await section.locator('[data-field=cutter-cuts]').innerText()).includes('Cabinet carcass'), 'the shelf says it cuts the carcass');
+      await section.scrollIntoViewIfNeeded();
+      await t.wait(800);
+      await t.shot('cutter-properties', { of: '[data-section=cutter]', pad: 10 });
+    },
+  },
+  {
     // Special shapes in the Parts editor (decision 1104, docs/plan-part-shapes.md): a closed Spline outline, one of its points dimensioned,
     // extruded; an extrusion with Taper and Twist under More; a sweep that rises (a spiral); the Free form tool, its cage and a formula.
     id: 'parts-shapes',
