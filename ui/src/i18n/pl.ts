@@ -7,6 +7,11 @@ export const PL: Record<string, string> = {
   "Loading modules…": "Ładowanie modułów…",
   "Opening your workspace…": "Otwieranie obszaru roboczego…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Uruchamianie Lapin trwa dłużej, niż oczekiwano. Poczekaj chwilę albo zamknij program i otwórz go ponownie; jeśli problem się powtarza, wyślij zgłoszenie z menu Pomoc, z dziennikiem silnika (lapin-host.log w folderze dzienników aplikacji).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Podniesiony o",
+  "Keep its altitude (the base points' elevations)": "Zachowaj jego rzędną bezwzględną (rzędne punktów bazowych)",
+  "Raised by the value below": "Podniesiony o wartość poniżej",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Jak wysoko stoi względem ±0.00 tego projektu: zmienia to przycisk Przesuń",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etykieta materiału",
   "Material colours": "Kolory materiałów",
@@ -10204,4 +10209,9 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'do krawędzi' : m[2] === 'towards the middle' ? 'do środka' : `do krawędzi ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Wewnątrz odsunięć: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, rzędna zachowana`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Podniesiony o ${m[1]} m, aby zachować rzędną: jego ±0.00 jest na ${m[2]} m, projektu na ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Podniesiony o ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Umieszczony początek do początku: ${m[1] === 'the linked project' ? "projekt połączony" : "ten projekt"} nie ma rzędnej (Zarządzaj → Lokalizacja, rzędna punktu bazowego).`],
 ];

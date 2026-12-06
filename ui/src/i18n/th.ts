@@ -5,6 +5,11 @@ export const TH: Record<string, string> = {
   "Loading modules…": "กำลังโหลดโมดูล…",
   "Opening your workspace…": "กำลังเปิดพื้นที่ทำงานของคุณ…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin ใช้เวลาเริ่มต้นนานกว่าที่คาดไว้ โปรดรอสักครู่ หรือปิดแล้วเปิดใหม่ หากยังเป็นอีก ให้ส่งรายงานจากวิธีใช้ พร้อมบันทึกของเอนจิน (lapin-host.log ในโฟลเดอร์บันทึกของแอป).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "ยกขึ้น",
+  "Keep its altitude (the base points' elevations)": "คงระดับความสูงสัมบูรณ์ไว้ (ระดับของจุดฐาน)",
+  "Raised by the value below": "ยกขึ้นตามค่าด้านล่าง",
+  "How high it stands over this project's ±0.00: the Move button changes it": "สูงเท่าใดจาก ±0.00 ของโครงการนี้: ปุ่ม ย้าย ใช้เปลี่ยน",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast และ Balanced จะละเส้นขอบของชิ้นส่วนขนาดเล็ก (หน้าต่าง ประตู เฟอร์นิเจอร์) และสิ่งที่มีขนาดเพียงไม่กี่พิกเซลเมื่ออยู่ไกล; Precise วาดทุกอย่าง.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
@@ -16326,4 +16331,9 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ไปทางทุกขอบ' : m[2] === 'towards the middle' ? 'ไปทางกึ่งกลาง' : `ไปทางขอบ ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `ภายในระยะร่น: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, คงระดับความสูงไว้`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `ยกขึ้น ${m[1]} m เพื่อคงระดับความสูง: ±0.00 ของมันอยู่ที่ ${m[2]} m ของโครงการอยู่ที่ ${m[3]} m`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `ยกขึ้น ${m[1]} m`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `วางจุดกำเนิดตรงจุดกำเนิด: ${m[1] === 'the linked project' ? "โครงการที่ลิงก์" : "โครงการนี้"}ไม่มีระดับความสูง (จัดการ → ตำแหน่งที่ตั้ง, ระดับของจุดฐาน)`],
 ];

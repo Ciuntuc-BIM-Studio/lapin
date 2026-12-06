@@ -7,6 +7,11 @@ export const RU: Record<string, string> = {
   "Loading modules…": "Загрузка модулей…",
   "Opening your workspace…": "Открытие рабочей области…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin запускается дольше, чем ожидалось. Подождите немного или закройте и откройте его снова; если это повторяется, отправьте отчёт из Справки вместе с журналом движка (lapin-host.log в папке журналов приложения).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Поднят на",
+  "Keep its altitude (the base points' elevations)": "Сохранить его абсолютную отметку (отметки базовых точек)",
+  "Raised by the value below": "Поднят на значение ниже",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Насколько он выше ±0.00 этого проекта: меняется кнопкой Переместить",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast и Balanced также не рисуют издалека рёбра мелких элементов (окна, двери, мебель) и то, что занимает лишь несколько пикселей; Precise рисует всё.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
@@ -16309,4 +16314,9 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'к краям' : m[2] === 'towards the middle' ? 'к середине' : `к краю ${m[3]}`} · ${m[4]} см`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Внутри отступов: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, абсолютная отметка сохранена`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Поднят на ${m[1]} м, чтобы сохранить абсолютную отметку: его ±0.00 на ${m[2]} м, проекта на ${m[3]} м.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Поднят на ${m[1]} м.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Размещён начало к началу: у ${m[1] === 'the linked project' ? "связанного проекта" : "этого проекта"} нет абсолютной отметки (Управление → Расположение, отметка базовой точки).`],
 ];

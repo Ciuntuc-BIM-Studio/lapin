@@ -5,6 +5,11 @@ export const EL: Record<string, string> = {
   "Loading modules…": "Φόρτωση μονάδων…",
   "Opening your workspace…": "Άνοιγμα του χώρου εργασίας σας…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Το Lapin αργεί να ξεκινήσει περισσότερο από το αναμενόμενο. Περιμένετε λίγο ή κλείστε το και ανοίξτε το ξανά· αν συνεχίσει να συμβαίνει, στείλτε αναφορά από τη Βοήθεια, με το αρχείο καταγραφής της μηχανής (lapin-host.log στον φάκελο καταγραφών της εφαρμογής).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Ανυψωμένο κατά",
+  "Keep its altitude (the base points' elevations)": "Διατήρηση του υψομέτρου του (τα υψόμετρα των σημείων βάσης)",
+  "Raised by the value below": "Ανυψωμένο κατά την τιμή παρακάτω",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Πόσο ψηλά βρίσκεται πάνω από το ±0.00 αυτού του έργου: το κουμπί Μετακίνηση το αλλάζει",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Ετικέτα υλικού",
   "Material colours": "Χρώματα υλικών",
@@ -16283,4 +16288,9 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'προς τα άκρα' : m[2] === 'towards the middle' ? 'προς το κέντρο' : `προς το άκρο ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Εντός των αποστάσεων: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, το υψόμετρο διατηρήθηκε`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Ανυψώθηκε κατά ${m[1]} m για να διατηρήσει το υψόμετρό του: το ±0.00 του είναι στα ${m[2]} m, του έργου στα ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Ανυψώθηκε κατά ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Τοποθετήθηκε αρχή σε αρχή: ${m[1] === 'the linked project' ? "το συνδεδεμένο έργο" : "αυτό το έργο"} δεν έχει υψόμετρο (Διαχείριση → Τοποθεσία, το υψόμετρο του σημείου βάσης).`],
 ];

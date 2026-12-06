@@ -7,6 +7,11 @@ export const DE: Record<string, string> = {
   "Loading modules…": "Module werden geladen…",
   "Opening your workspace…": "Arbeitsbereich wird geöffnet…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin startet langsamer als erwartet. Warte etwas oder schließe es und öffne es erneut; wenn das öfter passiert, sende über die Hilfe einen Bericht mit dem Engine-Protokoll (lapin-host.log im Protokollordner der App).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Angehoben um",
+  "Keep its altitude (the base points' elevations)": "Höhe über NN beibehalten (die Höhen der Projektbasispunkte)",
+  "Raised by the value below": "Um den Wert unten angehoben",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Wie hoch es über dem ±0.00 dieses Projekts steht: die Schaltfläche Verschieben ändert es",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Materialbeschriftung",
   "Material colours": "Materialfarben",
@@ -10157,4 +10162,9 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'zu den Rändern' : m[2] === 'towards the middle' ? 'zur Mitte' : `zu Rand ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Innerhalb der Abstände: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, Höhe über NN beibehalten`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Um ${m[1]} m angehoben, um seine Höhe über NN zu behalten: sein ±0.00 liegt bei ${m[2]} m, das des Projekts bei ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Um ${m[1]} m angehoben.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Ursprung auf Ursprung platziert: ${m[1] === 'the linked project' ? "das verknüpfte Projekt" : "dieses Projekt"} hat keine Höhe über NN (Verwalten → Standort, die Höhe des Projektbasispunkts).`],
 ];

@@ -159,7 +159,7 @@ public static partial class IfcImport
     /// <summary>A read IFC file as a link (the survey read it already).</summary>
     public static IfcImportResult Link(Session session, StepFile file, string name, string? path, IfcImportOptions? options, out Diff diff, string? existing = null, string kind = "ifc", JsonObject? linkOptions = null)
     {
-        var reader = new Reader(session, file, options ?? new IfcImportOptions()) { ReadProcesses = false };
+        var reader = new Reader(session, file, options ?? new IfcImportOptions()) { ReadProcesses = false, Linking = true };
         string? linkId = null;
         diff = session.Edit(existing != null ? $"Reload {name}" : $"Link {name}", edit =>
         {
@@ -207,6 +207,12 @@ public static partial class IfcImport
         /// the project's only by its GlobalId, else made under it, and the project's own are merged or removed after.
         /// </summary>
         public bool ReplaceStoreys;
+        /// <summary>
+        /// Whether the file comes in as a link (forum topic 394, decision 1222): it never changes the host's project (its name,
+        /// location, phases, level datum stay the host's), and it never moves or renames a storey of the host's: a storey of the
+        /// file is the host's only at the same elevation (within a millimetre), else the link's own, at the file's elevation.
+        /// </summary>
+        public bool Linking;
         /// <summary>The model's storeys the file's became.</summary>
         public IReadOnlyList<string> FileStoreys => [.. storeyOf.Values.Distinct()];
         int elements, updated, references, storeys;
@@ -239,10 +245,13 @@ public static partial class IfcImport
             foreach (var r in f.OfType("IFCRELAGGREGATES"))
                 if (f.Get(r[4]) is { Type: "IFCBUILDINGSTOREY" } storey)
                     foreach (var p in Refs(r[5])) if (f.Entities.GetValueOrDefault(p) is { Type: "IFCSPACE" }) containedIn[p] = storey.Id;
-            Project(edit);
-            Georeference(edit);
+            if (!Linking)
+            {
+                Project(edit);
+                Georeference(edit);
+            }
             Storeys(edit);
-            ZeroStorey(edit);
+            if (!Linking) ZeroStorey(edit);
             if (!o.ReferenceOnly)
             {
                 Materials(edit);
@@ -643,7 +652,19 @@ public static partial class IfcImport
                 var name = Str(st[2]) ?? Str(st[7]) ?? "Level";
                 var z = Length(st[9]);
                 var existing = Spatial.Storeys(edit.Model).Where(x => !matched.Contains(x.Id)).ToList();
-                var match = edit.Model.Get(gid) is { Class: IfcClass.BuildingStorey } byId ? byId
+                if (Linking)
+                {
+                    // A link's storey is the host's at the same elevation (its own storeys first, by name first), never moved nor renamed; else its own.
+                    var level = existing.Where(x => Math.Abs(x.Num("elevation") - z) < 1e-3).OrderBy(x => x.Str(Links.Key) != null).ToList();
+                    if ((level.FirstOrDefault(x => x.Id == gid) ?? level.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)) ?? level.FirstOrDefault()) is { } same)
+                    {
+                        storeyOf[st.Id] = same.Id;
+                        matched.Add(same.Id);
+                        KeepContainmentId(st, same.Id);
+                        continue;
+                    }
+                }
+                var match = Linking ? null : edit.Model.Get(gid) is { Class: IfcClass.BuildingStorey } byId ? byId
                     : ReplaceStoreys ? null
                     : existing.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))
                     ?? existing.FirstOrDefault(x => Math.Abs(x.Num("elevation") - z) < 1e-6);

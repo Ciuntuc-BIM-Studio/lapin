@@ -7,6 +7,11 @@ export const UK: Record<string, string> = {
   "Loading modules…": "Завантаження модулів…",
   "Opening your workspace…": "Відкриття робочої області…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin запускається довше, ніж очікувалося. Зачекайте трохи або закрийте та відкрийте його знову; якщо це повторюється, надішліть звіт із Довідки разом із журналом рушія (lapin-host.log у теці журналів застосунку).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Піднято на",
+  "Keep its altitude (the base points' elevations)": "Зберегти його абсолютну позначку (позначки базових точок)",
+  "Raised by the value below": "Піднято на значення нижче",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Наскільки він вище ±0.00 цього проєкту: змінюється кнопкою Перемістити",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast і Balanced також не малюють здалеку ребра дрібних елементів (вікна, двері, меблі) і те, що займає лише кілька пікселів; Precise малює все.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
@@ -16311,4 +16316,9 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'до країв' : m[2] === 'towards the middle' ? 'до середини' : `до краю ${m[3]}`} · ${m[4]} см`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Усередині відступів: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, абсолютну позначку збережено`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Піднято на ${m[1]} м, щоб зберегти абсолютну позначку: його ±0.00 на ${m[2]} м, проєкту на ${m[3]} м.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Піднято на ${m[1]} м.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Розміщено початок до початку: ${m[1] === 'the linked project' ? "зв’язаний проєкт" : "цей проєкт"} не має абсолютної позначки (Керування → Розташування, позначка базової точки).`],
 ];

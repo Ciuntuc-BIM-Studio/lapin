@@ -7,6 +7,11 @@ export const DA: Record<string, string> = {
   "Loading modules…": "Indlæser moduler…",
   "Opening your workspace…": "Åbner dit arbejdsområde…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin er længere om at starte end forventet. Vent lidt, eller luk det og åbn det igen; hvis det bliver ved, så send en rapport fra Hjælp med motorens log (lapin-host.log i appens logmappe).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Hævet med",
+  "Keep its altitude (the base points' elevations)": "Bevar dens kote (basispunkternes koter)",
+  "Raised by the value below": "Hævet med værdien nedenfor",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Hvor højt den står over dette projekts ±0.00: knappen Flyt ændrer det",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Materialemærke",
   "Material colours": "Materialefarver",
@@ -10194,4 +10199,9 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mod kanterne' : m[2] === 'towards the middle' ? 'mod midten' : `mod kant ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Inden for byggelinjerne: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, koten bevaret`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Hævet ${m[1]} m for at bevare koten: dens ±0.00 ligger på ${m[2]} m, projektets på ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Hævet ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placeret origo til origo: ${m[1] === 'the linked project' ? "det sammenkædede projekt" : "dette projekt"} har ingen kote (Administrer → Placering, basispunktets kote).`],
 ];

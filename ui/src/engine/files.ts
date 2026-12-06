@@ -632,6 +632,20 @@ export async function importProjectTypes(): Promise<void> {
 }
 
 /**
+ * How high a linked project stands (forum topic 394, decision 1221): its altitude kept (its base point's elevation less this
+ * project's; origin to origin when either has none), the default; or raised by the value given (0: origin to origin).
+ */
+export const LINK_HEIGHTS = [
+  { value: 'absolute', label: 'Keep its altitude (the base points\' elevations)' },
+  { value: 'fixed', label: 'Raised by the value below' },
+];
+
+/** The height asked for, as project.linkLapin and project.reloadLink take it: the raise is sent only when it is the user's own. */
+export function linkHeight(r: Record<string, string | number>): { elevation: 'absolute' } | { elevation: 'fixed'; z: number } {
+  return r.elevation === 'fixed' ? { elevation: 'fixed', z: Number(r.z) || 0 } : { elevation: 'absolute' };
+}
+
+/**
  * Another Lapin project linked in, read-only, as a module placed where asked (docs/links.md, Hotlinks). The same project may be
  * linked many times; Manage → Links reads a link again when its file changes.
  */
@@ -641,13 +655,17 @@ export async function linkLapin(): Promise<void> {
   if (!path) return;
   const name = path.split(/[\\/]/).pop() ?? path;
   const { ask, choiceField, lengthField, numberField } = await import('../shell/AskBox');
-  const r = await ask(`Link ${name}`, [lengthField('x', 'Placed at x', 0), lengthField('y', 'Placed at y', 0), numberField('rotation', 'Turned (°)', 0), choiceField('mirror', 'Mirrored', 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }])]);
+  const r = await ask(`Link ${name}`, [lengthField('x', 'Placed at x', 0), lengthField('y', 'Placed at y', 0), numberField('rotation', 'Turned (°)', 0), choiceField('mirror', 'Mirrored', 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]),
+    choiceField('elevation', 'Height', 'absolute', LINK_HEIGHTS), lengthField('z', 'Raised by', 0)]);
   if (!r) return;
-  const place = { x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes' };
+  const place = { x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes', ...linkHeight(r) };
   begin(`Linking ${name}`, 'Reading the project');
   try {
-    await engine.call('project.linkLapin', picked ? { name: picked.name, data: toBase64(picked.bytes), ...place } : { path, ...place }, { timeoutMs: LONG_TIMEOUT_MS });
+    const done = await engine.call<{ notes?: string[] }>('project.linkLapin', picked ? { name: picked.name, data: toBase64(picked.bytes), ...place } : { path, ...place }, { timeoutMs: LONG_TIMEOUT_MS });
     notify(`Linked ${name}: read-only, Manage → Links reads it again when it changes.`);
+    // How high it stands: raised to keep its altitude, or why not (forum topic 394).
+    const height = done?.notes?.find((n) => n.startsWith('Raised by') || n.startsWith('Placed origin to origin'));
+    if (height) notify(height);
   } catch (e) { notify(e instanceof Error ? e.message : String(e)); } finally { end(); }
 }
 

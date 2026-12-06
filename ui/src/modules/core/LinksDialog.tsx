@@ -14,7 +14,7 @@ import { Crop, ExternalLink, Feather, FolderOpen, MapPin, Move, RefreshCw, Ruler
 import { fileName, openOptimize } from '../../engine/ifcOptimize';
 import { notify, useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
-import { isDesktop, pickFile, toBase64 } from '../../engine/files';
+import { isDesktop, LINK_HEIGHTS, linkHeight, pickFile, toBase64 } from '../../engine/files';
 import { setLooks } from '../../platform/looks';
 import type { NodeDto } from '../../engine/protocol';
 import { Cell, LabeledLength, LabeledNumber, NumberField } from '../../shell/cells';
@@ -80,13 +80,27 @@ function CropPanel({ link }: { link: NodeDto }) {
 
 /** A linked project placed elsewhere (docs/links.md, Hotlinks); in a browser its file is asked for, the page having kept no path. */
 async function placeProject(l: NodeDto): Promise<void> {
-  const o = (l.props.options ?? {}) as { x?: number; y?: number; rotation?: number; mirror?: boolean };
+  const o = linkPlacing(l);
   const { ask, choiceField, lengthField, numberField } = await import('../../shell/AskBox');
-  const r = await ask('Place the linked project', [lengthField('x', 'Placed at x', o.x ?? 0), lengthField('y', 'Placed at y', o.y ?? 0), numberField('rotation', 'Turned (°)', o.rotation ?? 0), choiceField('mirror', 'Mirrored', o.mirror ? 'yes' : 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }])]);
+  const r = await ask('Place the linked project', [lengthField('x', 'Placed at x', o.x ?? 0), lengthField('y', 'Placed at y', o.y ?? 0), numberField('rotation', 'Turned (°)', o.rotation ?? 0), choiceField('mirror', 'Mirrored', o.mirror ? 'yes' : 'no', [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }]),
+    choiceField('elevation', 'Height', o.elevation === 'absolute' ? 'absolute' : 'fixed', LINK_HEIGHTS), lengthField('z', 'Raised by', o.z ?? 0)]);
   if (!r) return;
   const data = typeof l.props.path === 'string' ? null : await pickFile('Lapin project', 'lapin');
   if (typeof l.props.path !== 'string' && !data) return;
-  await engine.call('project.reloadLink', { id: l.id, x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes', ...(data ? { data: toBase64(data.bytes) } : {}) }, { timeoutMs: 600_000 });
+  await engine.call('project.reloadLink', { id: l.id, x: Number(r.x), y: Number(r.y), rotation: Number(r.rotation), mirror: r.mirror === 'yes', ...linkHeight(r), ...(data ? { data: toBase64(data.bytes) } : {}) }, { timeoutMs: 600_000 });
+}
+
+/** A linked project's placing as its link keeps it (docs/links.md, Hotlinks); a link made before forum topic 394 has no height: origin to origin. */
+export function linkPlacing(l: NodeDto): { x?: number; y?: number; rotation?: number; mirror?: boolean; z?: number; elevation?: string } {
+  return (l.props.options ?? {}) as { x?: number; y?: number; rotation?: number; mirror?: boolean; z?: number; elevation?: string };
+}
+
+/** How high a linked project stands, for its row: „z +4.00 m, its altitude kept”, „z +2.50 m” or „z 0.00 m” (origin to origin). */
+export function linkHeightText(l: NodeDto): string {
+  const o = linkPlacing(l);
+  const z = Number(o.z ?? 0);
+  const m = `${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(2)} m`;
+  return o.elevation === 'absolute' ? `z ${m}, its altitude kept` : `z ${m}`;
 }
 
 /** A project linked in a browser read again, from its file chosen again. */
@@ -184,6 +198,7 @@ export function LinksDialog() {
                       <td>{cloud ? <span title={info.format}>{isSplatLink(l) ? 'Gaussian splats' : 'Point cloud'}</span> : String(l.props.kind ?? '').toUpperCase()}
                         {cloud && info.format && <div className="muted small" data-link="format">{cloudFormat(info.format)}</div>}</td>
                       <td title={path ?? 'linked from the browser: its bytes were read once'}>{file}{!path && <span className="muted small"> (no path)</span>}
+                        {l.props.kind === 'lapin' && <div className="muted small" data-link="height" title="How high it stands over this project's ±0.00: the Move button changes it">{linkHeightText(l)}</div>}
                         {cloud && <div className="muted small" data-cloud-status={status[l.id]?.state ?? 'waiting'}>{statusText(status[l.id])}</div>}
                         {cloud && cropOpen === l.id && <CropPanel link={l} />}
                         {cloud && (

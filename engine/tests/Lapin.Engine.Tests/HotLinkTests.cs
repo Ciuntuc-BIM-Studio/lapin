@@ -265,6 +265,150 @@ public class HotLinkTests
         File.Delete(path);
     }
 
+    // ─── Its height: the altitude kept (forum topic 394, decisions 1221–1222) ───
+
+    [Theory]
+    [InlineData("absolute", 0, 5.0, 1.0, 4.0)]    // 5.00 linked into 1.00: 4.00 up
+    [InlineData("absolute", 0, 1.0, 5.0, -4.0)]   // and down the other way
+    [InlineData("absolute", 0, 5.0, 0.0, 0.0)]    // the host has no altitude: origin to origin
+    [InlineData("absolute", 0, 0.0, 1.0, 0.0)]    // nor the source
+    [InlineData("absolute", 7, 650.30, 648.0, 2.3)]  // the raise given is not read when the altitude is kept
+    [InlineData("fixed", 2.5, 5.0, 1.0, 2.5)]     // a raise of its own
+    [InlineData(null, 0, 5.0, 1.0, 0.0)]          // a link made before: as it stood
+    public void The_raise_keeps_the_altitude(string? mode, double z, double source, double host, double raised) =>
+        Assert.Equal(raised, HotLinks.Raise(new HotLinks.Placing(0, 0, 0, Z: z, Elevation: mode), source, host), 9);
+
+    [Fact]
+    public void A_link_made_before_reads_as_it_stood_and_writes_nothing_new()
+    {
+        var old = HotLinks.Placing.Of(new JsonObject { ["x"] = 3, ["y"] = 0, ["rotation"] = 0, ["mirror"] = false, ["seed"] = "s" });
+        Assert.Null(old.Elevation);
+        Assert.Equal(0, old.Z);
+        var json = old.ToJson("s", null);
+        Assert.False(json.ContainsKey("z"));
+        Assert.False(json.ContainsKey("elevation"));
+        var kept = HotLinks.Placing.Of(new HotLinks.Placing(0, 0, 0, Z: 4, Elevation: "absolute").ToJson("s", null));
+        Assert.Equal(("absolute", 4.0), (kept.Elevation, kept.Z));
+    }
+
+    /// <summary>A project at an altitude: a wall on its ground floor (±0.00) and one on a storey at +3.00, a reference on the ground floor.</summary>
+    static (string Path, Fixture Source) AtAltitude(double altitude)
+    {
+        var f = new Fixture(new ArchitectureModule());
+        f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = altitude } });
+        f.Wall(0, 0, 4, 0);
+        var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0 })!["id"]!;
+        f.Run("architecture.addWall", new JsonObject { ["storeyId"] = upper, ["x1"] = 0, ["y1"] = 3, ["x2"] = 4, ["y2"] = 3 });
+        var ground = f.Storey;
+        f.Session.Edit("A reference", edit =>
+        {
+            var e = new Entity(edit.NewId(), IfcClass.BuildingElementProxy, "Imported chair", new JsonObject
+            {
+                [StoredBodies.Key] = StoredBodies.Write([("Body", "#884422", new List<Lapin.Geometry.Vec3> { new(1, 1, 0), new(2, 1, 0), new(1, 2, 0), new(1, 1, 1) }, new List<(int, int, int)> { (0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3) })]),
+            });
+            edit.Add(e);
+            Spatial.Contain(edit, ground, e.Id);
+        });
+        var path = Path.Combine(Path.GetTempPath(), $"hotlink-{Guid.NewGuid():N}.lapin");
+        PackageFiles.Save(f.Session, path);
+        return (path, f);
+    }
+
+    static double[] ChairZ(Fixture host)
+    {
+        var chair = host.Model.Entities.Single(e => e.Name == "Imported chair");
+        var shared = StoredBodies.InstanceOf(chair);
+        var holder = shared is { } s ? host.Model.Get(s.Body)! : chair;
+        var (v, _) = StoredBodies.ReadPart(holder.Attrs[StoredBodies.Key]!["parts"]!.AsArray()[0]!.AsObject());
+        var zs = Enumerable.Range(0, v.Length / 3).Select(i => new Lapin.Geometry.Vec3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]))
+            .Select(c => shared is { } t ? StoredBodies.Apply(t.Xf, c).Z : c.Z).ToList();
+        return [zs.Min(), zs.Max()];
+    }
+
+    [Fact]
+    public void Linked_at_5_into_a_project_at_1_it_stands_4_up_with_its_storeys_at_their_altitudes()
+    {
+        var (path, _) = AtAltitude(5.0);
+        var host = new Fixture(new ArchitectureModule());
+        host.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = 1.0 } });
+        var hostName = Spatial.Project(host.Model)!.Name;
+        host.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0 });
+        var hostStoreys = Spatial.Storeys(host.Model).ToDictionary(s => s.Id, s => (s.Name, s.Num("elevation")));
+
+        var r = HotLinks.Link(host.Session, File.ReadAllBytes(path), "b.lapin", path, new HotLinks.Placing(0, 0, 0, Elevation: "absolute"), out _);
+        var link = host.Model.Get(r.LinkId!)!;
+        Assert.Contains(r.Notes, n => n.Contains("Raised by +4.00 m"));
+
+        // The host's project is its own still: its altitude, its name; its storeys neither moved nor renamed (they share names with the link's).
+        Assert.Equal(1.0, Location.Base(host.Model).Elevation, 9);
+        Assert.Equal(hostName, Spatial.Project(host.Model)!.Name);
+        foreach (var (id, (name, z)) in hostStoreys)
+        {
+            Assert.Equal(name, host.Model.Get(id)!.Name);
+            Assert.Equal(z, host.Model.Get(id)!.Num("elevation"), 9);
+        }
+
+        // The link's storeys, its own, at +4.00 and +7.00: altitudes 5.00 and 8.00, as in its file.
+        var own = Spatial.Storeys(host.Model).Where(s => s.Str(Links.Key) == link.Id).Select(s => s.Num("elevation")).OrderBy(z => z).ToList();
+        Assert.Equal([4.0, 7.0], own.Select(z => Math.Round(z, 6)));
+        // Its walls stand on them, their bodies 4 m up; the reference's triangles too.
+        var walls = host.Model.OfClass(IfcClass.Wall).ToList();
+        Assert.All(walls, w => Assert.Equal(link.Id, Spatial.StoreyOf(host.Model, w.Id)!.Str(Links.Key)));
+        Assert.Equal([4.0, 7.0], walls.Select(w => Math.Round(host.Bounds(w.Id).Min.Z, 6)).OrderBy(z => z));
+        Assert.Equal([4.0, 5.0], ChairZ(host).Select(z => Math.Round(z, 6)));
+        // Kept on the link: its altitude, and the raise it made.
+        var place = HotLinks.Placing.Of(link.Attrs["options"] as JsonObject);
+        Assert.Equal(("absolute", 4.0), (place.Elevation, place.Z));
+
+        // The host's altitude changed, the link read again: the raise follows, its ids stay.
+        var ids = walls.Select(w => w.Id).ToHashSet();
+        host.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = 2.0 } });
+        HotLinks.Link(host.Session, File.ReadAllBytes(path), "b.lapin", path, HotLinks.Placing.Of(link.Attrs["options"] as JsonObject), out _, link.Id);
+        Assert.Equal(ids, host.Model.OfClass(IfcClass.Wall).Select(w => w.Id).ToHashSet());
+        Assert.Equal([3.0, 6.0], host.Model.OfClass(IfcClass.Wall).Select(w => Math.Round(host.Bounds(w.Id).Min.Z, 6)).OrderBy(z => z));
+        // Its ground floor now at +3.00, where the host's first floor is: it stands on that one, which stays the host's; the other is the link's.
+        Assert.Equal(1, Spatial.Storeys(host.Model).Count(s => s.Str(Links.Key) == link.Id));
+        Assert.Equal(3, Spatial.Storeys(host.Model).Count());
+        Assert.Equal(3.0, HotLinks.Placing.Of(host.Model.Get(link.Id)!.Attrs["options"] as JsonObject).Z, 9);
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void A_raise_of_its_own_and_origin_to_origin()
+    {
+        var (path, _) = AtAltitude(5.0);
+        var host = new Fixture(new ArchitectureModule());
+        host.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = 1.0 } });
+        var r = HotLinks.Link(host.Session, File.ReadAllBytes(path), "b.lapin", path, new HotLinks.Placing(0, 0, 0, Z: 2.5, Elevation: "fixed"), out _);
+        Assert.Equal([2.5, 5.5], host.Model.OfClass(IfcClass.Wall).Select(w => Math.Round(host.Bounds(w.Id).Min.Z, 6)).OrderBy(z => z));
+        // Placed again origin to origin (raised by 0): on the host's storey at ±0.00, which stays as it is; the one at +3.00 the link's.
+        HotLinks.Link(host.Session, File.ReadAllBytes(path), "b.lapin", path, new HotLinks.Placing(0, 0, 0, Z: 0, Elevation: "fixed"), out _, r.LinkId);
+        Assert.Equal([0.0, 3.0], host.Model.OfClass(IfcClass.Wall).Select(w => Math.Round(host.Bounds(w.Id).Min.Z, 6)).OrderBy(z => z));
+        Assert.Equal(host.Storey, Spatial.StoreyOf(host.Model, host.Model.OfClass(IfcClass.Wall).OrderBy(w => host.Bounds(w.Id).Min.Z).First().Id)!.Id);
+        Assert.Equal(1.0, Location.Base(host.Model).Elevation, 9);
+        File.Delete(path);
+    }
+
+    [Fact]
+    public void A_storey_of_the_same_name_at_another_height_is_never_moved_by_a_link()
+    {
+        // Before: the link's „Ground floor” at +0.30 took the host's at ±0.00 by its name and moved it, with the host's walls.
+        var src = new Fixture(new ArchitectureModule());
+        src.Run("storey.update", new JsonObject { ["id"] = src.Storey, ["elevation"] = 0.3 });
+        src.Wall(0, 0, 4, 0);
+        var path = Path.Combine(Path.GetTempPath(), $"hotlink-{Guid.NewGuid():N}.lapin");
+        PackageFiles.Save(src.Session, path);
+        var host = new Fixture(new ArchitectureModule());
+        var mine = host.Wall(0, 5, 4, 5);
+        var name = host.Model.Get(host.Storey)!.Name;
+        HotLinks.Link(host.Session, File.ReadAllBytes(path), "a.lapin", path, new HotLinks.Placing(0, 0, 0), out _);
+        Assert.Equal(0, host.Model.Get(host.Storey)!.Num("elevation"), 9);
+        Assert.Equal(0, host.Bounds(mine).Min.Z, 6);
+        Assert.Equal(src.Model.Get(src.Storey)!.Name, name);
+        Assert.Equal(2, Spatial.Storeys(host.Model).Count());
+        File.Delete(path);
+    }
+
     [Fact]
     public void What_is_not_a_project_says_so()
     {

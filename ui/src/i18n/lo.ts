@@ -7,6 +7,11 @@ export const LO: Record<string, string> = {
   "Loading modules…": "ກຳລັງໂຫຼດໂມດູນ…",
   "Opening your workspace…": "ກຳລັງເປີດພື້ນທີ່ເຮັດວຽກຂອງທ່ານ…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin ໃຊ້ເວລາເລີ່ມຕົ້ນດົນກວ່າທີ່ຄາດໄວ້. ລໍຖ້າຊົ່ວຄາວ ຫຼື ປິດແລ້ວເປີດໃໝ່; ຖ້າຍັງເກີດຂຶ້ນອີກ ໃຫ້ສົ່ງລາຍງານຈາກວິທີໃຊ້ ພ້ອມບັນທຶກຂອງເອັນຈິນ (lapin-host.log ໃນໂຟນເດີບັນທຶກຂອງແອັບ).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "ຍົກຂຶ້ນ",
+  "Keep its altitude (the base points' elevations)": "ຮັກສາລະດັບຄວາມສູງຂອງມັນ (ລະດັບຂອງຈຸດຖານ)",
+  "Raised by the value below": "ຍົກຂຶ້ນຕາມຄ່າລຸ່ມນີ້",
+  "How high it stands over this project's ±0.00: the Move button changes it": "ມັນຢູ່ສູງເທົ່າໃດຈາກ ±0.00 ຂອງໂຄງການນີ້: ປຸ່ມ ຍ້າຍ ປ່ຽນມັນ",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "ປ້າຍວັດສະດຸ",
   "Material colours": "ສີຂອງວັດສະດຸ",
@@ -10250,4 +10255,9 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'ໄປທາງທຸກຂອບ' : m[2] === 'towards the middle' ? 'ໄປທາງກາງ' : `ໄປທາງຂອບ ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `ພາຍໃນໄລຍະຖອຍຫຼັງ: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, ຮັກສາລະດັບຄວາມສູງ`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `ຍົກຂຶ້ນ ${m[1]} m ເພື່ອຮັກສາລະດັບຄວາມສູງ: ±0.00 ຂອງມັນຢູ່ທີ່ ${m[2]} m, ຂອງໂຄງການຢູ່ທີ່ ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `ຍົກຂຶ້ນ ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `ວາງຈຸດເລີ່ມຕົ້ນຫາຈຸດເລີ່ມຕົ້ນ: ${m[1] === 'the linked project' ? "ໂຄງການທີ່ເຊື່ອມໂຍງ" : "ໂຄງການນີ້"} ບໍ່ມີລະດັບຄວາມສູງ (ຈັດການ → ທີ່ຕັ້ງ, ລະດັບຂອງຈຸດຖານ).`],
 ];

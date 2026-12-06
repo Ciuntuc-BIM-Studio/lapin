@@ -14572,7 +14572,9 @@ export const scenes = [
       const place = t.page.locator('.ask-box');
       await place.waitFor({ timeout: 5000 });
       await place.locator('input').nth(1).fill('30000');
-      await place.locator('select').selectOption('yes');
+      await place.locator('select').first().selectOption('yes');
+      // Its height (forum topic 394): neither project has an altitude here, so keeping it leaves it origin to origin.
+      t.expect(await place.locator('select').nth(1).inputValue() === 'absolute', 'the link keeps its altitude by default');
       const again = t.page.waitForEvent('filechooser', { timeout: 10_000 });
       await place.locator('.btn.primary').click();
       await (await again).setFiles(file);
@@ -14581,6 +14583,7 @@ export const scenes = [
       t.expect(after.length === 10 && after.every((w) => before.has(w.id)), `placed elsewhere under the same ids (${after.length})`);
       const moved = (await t.nodes()).find((n) => n.type === 'LapinLink' && n.props.options?.mirror === true);
       t.expect(!!moved, 'the link says it is mirrored');
+      t.expect(await t.page.locator('[data-link=height]').count() === 2 && moved?.props.options?.elevation === 'absolute' && !moved?.props.options?.z, 'each row says how high it stands: its altitude kept, not raised');
       await t.ui({ dialog: null });
     },
   },

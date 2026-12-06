@@ -5,6 +5,11 @@ export const SV: Record<string, string> = {
   "Loading modules…": "Läser in moduler…",
   "Opening your workspace…": "Öppnar din arbetsyta…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin tar längre tid än väntat att starta. Vänta en stund, eller stäng och öppna det igen; om det fortsätter, skicka en rapport från Hjälp, med motorns logg (lapin-host.log i appens loggmapp).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Höjd med",
+  "Keep its altitude (the base points' elevations)": "Behåll dess höjd över havet (baspunkternas höjder)",
+  "Raised by the value below": "Höjd med värdet nedan",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Hur högt den står över projektets ±0.00: knappen Flytta ändrar det",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast och Balanced utelämnar också på avstånd kanterna på små element (fönster, dörrar, möbler) och det som bara är några få pixlar stort; Precise ritar allt.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
@@ -16326,4 +16331,9 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'mot kanterna' : m[2] === 'towards the middle' ? 'mot mitten' : `mot kant ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Innanför indragen: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, höjden över havet behållen`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Höjd ${m[1]} m för att behålla sin höjd över havet: dess ±0.00 ligger på ${m[2]} m, projektets på ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Höjd ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Placerad origo mot origo: ${m[1] === 'the linked project' ? "det länkade projektet" : "detta projekt"} har ingen höjd över havet (Hantera → Plats, baspunktens höjd).`],
 ];

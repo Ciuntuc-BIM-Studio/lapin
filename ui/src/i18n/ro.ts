@@ -5,6 +5,11 @@ export const RO: Record<string, string> = {
   "Loading modules…": "Se încarcă modulele…",
   "Opening your workspace…": "Se deschide spațiul de lucru…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin pornește mai greu decât se aștepta. Așteaptă puțin sau închide-l și deschide-l din nou; dacă se repetă, trimite un raport din Ajutor, cu jurnalul motorului (lapin-host.log în dosarul de jurnale al aplicației).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Ridicat cu",
+  "Keep its altitude (the base points' elevations)": "Își păstrează altitudinea (cotele punctelor de bază)",
+  "Raised by the value below": "Ridicat cu valoarea de mai jos",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Cât de sus stă față de ±0.00 al acestui proiect: butonul Mută o schimbă",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "Etichetă de material",
   "Material colours": "Culorile materialelor",
@@ -10151,4 +10156,9 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'spre margini' : m[2] === 'towards the middle' ? 'spre mijloc' : `spre marginea ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `În interiorul retragerilor: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, altitudinea păstrată`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Ridicat cu ${m[1]} m ca să își păstreze altitudinea: ±0.00 al lui e la ${m[2]} m, al proiectului la ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Ridicat cu ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Așezat origine la origine: ${m[1] === 'the linked project' ? "proiectul legat" : "acest proiect"} nu are altitudine (Gestionare → Amplasament, cota punctului de bază).`],
 ];

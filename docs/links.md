@@ -41,7 +41,9 @@ File → Link Lapin project… (`project.linkLapin`, `Lapin.Protocol/HotLinks.cs
 - **GlobalId-uri proprii.** Fiecare legătură are un `seed` în `options`, iar `HotLinks.Seeded` derivă din el toate GlobalId-urile fișierului, oriunde sunt numite. Același proiect se poate lega de câte ori vrei, iar o copie a chiar proiectului deschis nu îi atinge elementele. La recitire, același `seed` dă aceleași id-uri.
 - **Când se schimbă sursa.** `options.modified` ține data fișierului citit; `project.linksChanged` listează legăturile a căror sursă s-a schimbat, iar Manage → Links arată „The source changed: read it again”. Recitirea nu se face singură, dar la întoarcerea în fereastră un mesaj anunță schimbarea (`LinkedProjectsWatch`).
 - **Oglindire.** `mirror` la legare și la reașezare: stânga și dreapta schimbate față de originea sursei, apoi rotirea, apoi mutarea. Elementele native trec prin `element.transform`; referințele își inversează triunghiurile, iar o instanță a unui corp partajat primește corp propriu.
-- **Reașezare.** `project.reloadLink {id, x?, y?, rotation?, mirror?, data?}`: același `seed`, deci aceleași id-uri, iar ce e cotat sau legat de ele rămâne. Butonul Place din Manage → Links.
+- **Înălțimea (forum topic 394, decizia 1221).** `elevation` în `options`: `absolute` (implicit la o legătură nouă) pune ±0.00 al sursei la altitudinea ei, adică ridicată cu cota punctului de bază al sursei minus a gazdei (`HotLinks.Raise`; 0 când una din ele nu are cotă), calculată din nou la fiecare recitire; `fixed` ridică cu `z` cât e dat. `z` ține ridicarea făcută. O legătură de dinainte nu are nici `elevation`, nici `z`: stă origine la origine, ca înainte. Ridicarea mută nivelurile sursei (elementele stau pe ele) și triunghiurile referințelor, în sesiunea sursei, înainte de exportul IFC.
+- **Gazda rămâne a ei (decizia 1222).** O legătură (IFC sau Lapin) nu mai scrie proiectul gazdei: numele, amplasamentul, fazele și nivelul ±0.00 ale sursei nu se mai copiază (înainte, un proiect Lapin legat își punea amplasamentul și numele peste ale gazdei). Un nivel al fișierului e al gazdei doar la aceeași cotă (±1 mm; întâi nivelurile gazdei, întâi după nume) și nu se mută, nici nu se redenumește; altfel e un nivel nou al legăturii, la cota fișierului (înainte, un nivel cu același nume la altă cotă muta nivelul gazdei, cu pereții ei).
+- **Reașezare.** `project.reloadLink {id, x?, y?, rotation?, mirror?, z?, elevation?, data?}`: același `seed`, deci aceleași id-uri, iar ce e cotat sau legat de ele rămâne. Butonul Place din Manage → Links.
 - **În browser.** Pagina nu ține calea fișierului: recitirea și reașezarea cer fișierul din nou (`data`).
 - **Editarea sursei.** Open separately o deschide ca proiect în altă fereastră (`openStartupFile`, care înainte o trata ca IFC); editarea din interiorul gazdei nu se face, pentru că ar însemna două proiecte deschise într-o sesiune.
 
@@ -49,4 +51,5 @@ File → Link Lapin project… (`project.linkLapin`, `Lapin.Protocol/HotLinks.cs
 
 - Poziționarea unei legături (translație/rotație a unui IFC legat) și legături imbricate.
 - Recitirea automată când fișierul se schimbă pe disc.
-- Mapări de etaje între fișier și proiect (acum etajele noi vin ca ale legăturii, cele care se potrivesc rămân ale proiectului).
+- Mapări de etaje între fișier și proiect alese de utilizator (acum un nivel al fișierului e al proiectului doar la aceeași cotă, altfel al legăturii).
+- Altitudinea și la un IFC legat (din `IfcSite.RefElevation` / `IfcBuilding.ElevationOfRefHeight`): acum doar legăturile de proiecte Lapin o țin.

@@ -21,15 +21,38 @@ public static class HotLinks
 {
     public const string Kind = "lapin";
 
-    /// <summary>Where a link stands: mirrored first, left and right swapped about its own origin (x to −x), then turned, then moved.</summary>
-    public sealed record Placing(double X, double Y, double Degrees, bool Mirrored = false)
+    /// <summary>
+    /// Where a link stands: mirrored first, left and right swapped about its own origin (x to −x), then turned, then moved; and
+    /// raised by <see cref="Z"/> (forum topic 394, decision 1221). <see cref="Elevation"/> <c>absolute</c> keeps the source's altitude:
+    /// the raise is worked out again at each reading from the two base points' elevations (<see cref="Raise"/>); otherwise
+    /// (null, a link made before, or <c>fixed</c>) it is <see cref="Z"/> as given, 0 for a link made before.
+    /// </summary>
+    public sealed record Placing(double X, double Y, double Degrees, bool Mirrored = false, double Z = 0, string? Elevation = null)
     {
-        public JsonObject ToJson(string seed, DateTime? modified) => new()
+        public const string Absolute = "absolute", Fixed = "fixed";
+        public bool KeepsAltitude => Elevation == Absolute;
+        public JsonObject ToJson(string seed, DateTime? modified)
         {
-            ["x"] = X, ["y"] = Y, ["rotation"] = Degrees, ["mirror"] = Mirrored, ["seed"] = seed, ["modified"] = modified?.ToString("O"),
-        };
-        public static Placing Of(JsonObject? o) => new(Json.Number(o?["x"]) ?? 0, Json.Number(o?["y"]) ?? 0, Json.Number(o?["rotation"]) ?? 0, o?["mirror"] is JsonValue m && m.TryGetValue<bool>(out var b) && b);
+            var o = new JsonObject { ["x"] = X, ["y"] = Y, ["rotation"] = Degrees, ["mirror"] = Mirrored, ["seed"] = seed, ["modified"] = modified?.ToString("O") };
+            // Nothing new on a link that stands as one made before did (origin to origin, not raised).
+            if (Z != 0 || Elevation != null) { o["z"] = Math.Round(Z, 6); o["elevation"] = Elevation ?? Fixed; }
+            return o;
+        }
+        public static Placing Of(JsonObject? o) => new(Json.Number(o?["x"]) ?? 0, Json.Number(o?["y"]) ?? 0, Json.Number(o?["rotation"]) ?? 0, o?["mirror"] is JsonValue m && m.TryGetValue<bool>(out var b) && b,
+            Json.Number(o?["z"]) ?? 0, ModeOf((string?)o?["elevation"]));
+        /// <summary>absolute or fixed, else null.</summary>
+        public static string? ModeOf(string? s) => s is Absolute or Fixed ? s : null;
     }
+
+    /// <summary>
+    /// How high a link stands over the host's ±0.00 (forum topic 394, decision 1221). Keeping its altitude, the source's ±0.00
+    /// goes where its altitude is in the host: its base point's elevation less the host's (5.00 linked into 1.00: 4.00 up); when
+    /// either project has no elevation (0, never set) nothing ties the two and it stays origin to origin (0). Otherwise the raise given.
+    /// </summary>
+    public static double Raise(Placing place, double source, double host) =>
+        !place.KeepsAltitude ? place.Z
+        : Math.Abs(source) < 1e-9 || Math.Abs(host) < 1e-9 ? 0
+        : Math.Round(source - host, 9);
 
     /// <summary>A new link of the project in <paramref name="bytes"/>, or (<paramref name="existing"/>) the link read again.</summary>
     public static IfcImportResult Link(Session session, byte[] bytes, string name, string? path, Placing place, out Diff diff, string? existing = null)
@@ -37,10 +60,25 @@ public static class HotLinks
         var old = existing == null ? null : Links.Require(session.Model, existing).Attrs["options"] as JsonObject;
         var seed = (string?)old?["seed"] is { Length: > 0 } kept ? kept : Guid.NewGuid().ToString("N");
         session.Progress?.Invoke("Reading the project", 0, 0);
-        var ifc = Seeded(Placed(session, bytes, place), seed);
+        var host = Location.Base(session.Model).Elevation;
+        var (placed, source, z) = Placed(session, bytes, place, host);
+        var ifc = Seeded(placed, seed);
         session.Progress?.Invoke("Indexing the file", 0, 0);
-        var options = place.ToJson(seed, path != null && File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null);
-        return IfcImport.Link(session, StepFile.Read(ifc), name, path, new IfcImportOptions("auto"), out diff, existing, Kind, options);
+        var options = (place with { Z = z }).ToJson(seed, path != null && File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null);
+        var r = IfcImport.Link(session, StepFile.Read(ifc), name, path, new IfcImportOptions("auto"), out diff, existing, Kind, options);
+        return r with { Notes = [.. r.Notes, .. HeightNotes(place, source, host, z)] };
+    }
+
+    /// <summary>What the link's height says: raised to keep its altitude, or why it could not.</summary>
+    static IEnumerable<string> HeightNotes(Placing place, double source, double host, double z)
+    {
+        static string M(double v) => v.ToString("+0.00;−0.00;0.00", System.Globalization.CultureInfo.InvariantCulture);
+        if (place.KeepsAltitude && Math.Abs(z) > 1e-9)
+            yield return $"Raised by {M(z)} m to keep its altitude: its ±0.00 is at {M(source)} m, the project's at {M(host)} m.";
+        else if (place.KeepsAltitude && Math.Abs(source - host) > 1e-9)
+            yield return $"Placed origin to origin: {(Math.Abs(source) < 1e-9 ? "the linked project" : "this project")} has no altitude (Manage → Location, the base point's elevation).";
+        else if (!place.KeepsAltitude && Math.Abs(z) > 1e-9)
+            yield return $"Raised by {M(z)} m.";
     }
 
     /// <summary>Whether the file a link was read from has changed since (desktop): false when it cannot tell.</summary>
@@ -50,8 +88,8 @@ public static class HotLinks
         return (string?)(link.Attrs["options"] as JsonObject)?["modified"] is { } was && File.GetLastWriteTimeUtc(path).ToString("O") != was;
     }
 
-    /// <summary>The source written as IFC, mirrored, turned and moved as asked.</summary>
-    static byte[] Placed(Session host, byte[] bytes, Placing place)
+    /// <summary>The source written as IFC, mirrored, turned, moved and raised as asked; with its base point's elevation and the raise.</summary>
+    static (byte[] Ifc, double Source, double Z) Placed(Session host, byte[] bytes, Placing place, double hostElevation)
     {
         using var input = new MemoryStream(bytes, writable: false);
         if (LegacyPackage.Is(input)) throw new CommandException("This is an old Lapin project: open it and save it again before linking it.");
@@ -62,7 +100,21 @@ public static class HotLinks
         var source = new Session(host.Catalog, host.Product);
         var (entities, relations) = OwnAll(content);
         source.Load(entities, relations, null, content.Classes);
-        if (place.X != 0 || place.Y != 0 || place.Degrees != 0 || place.Mirrored)
+        var altitude = Location.Base(source.Model).Elevation;
+        var z = Raise(place, altitude, hostElevation);
+        place = place with { Z = z };
+        if (z != 0)
+            // Raised: its storeys, which its elements stand on, go up (the references' triangles with them, in Carry).
+            source.Edit("Raise", edit =>
+            {
+                foreach (var st in Spatial.Storeys(edit.Model).ToList())
+                {
+                    var attrs = st.CloneAttrs();
+                    attrs["elevation"] = Math.Round(st.Num("elevation") + z, 9);
+                    edit.Replace(st.With(attrs: attrs));
+                }
+            });
+        if (place.X != 0 || place.Y != 0 || place.Degrees != 0 || place.Mirrored || z != 0)
         {
             var placed = Spatial.Storeys(source.Model).SelectMany(s => source.Model.RelatedOf(s.Id, IfcClass.RelContainedInSpatialStructure)).ToList();
             Carry(source, placed.Where(StoredBodies.Has).Select(e => e.Id).ToHashSet(), place);
@@ -76,7 +128,7 @@ public static class HotLinks
         }
         using var output = new MemoryStream();
         IfcExport.Write(source, output, "link.ifc");
-        return output.ToArray();
+        return (output.ToArray(), altitude, z);
     }
 
     /// <summary>
@@ -128,7 +180,7 @@ public static class HotLinks
                     foreach (var part in parts.OfType<JsonObject>())
                     {
                         var (v, t) = StoredBodies.ReadPart(part);
-                        for (var i = 0; i + 2 < v.Length; i += 3) (v[i], v[i + 1]) = At(v[i], v[i + 1]);
+                        for (var i = 0; i + 2 < v.Length; i += 3) { (v[i], v[i + 1]) = At(v[i], v[i + 1]); v[i + 2] += place.Z; }
                         // A reflection turns the faces inside out: each triangle's order back.
                         if (place.Mirrored) for (var i = 0; i + 2 < t.Length; i += 3) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]);
                         var written = StoredBodies.WritePart((string?)part["name"] ?? "Body", (string?)part["color"] ?? "#cccccc", v, t);
@@ -192,6 +244,7 @@ public static class HotLinks
                         var (x, y) = (xf[k * 3], xf[k * 3 + 1]);
                         (m[k * 3], m[k * 3 + 1]) = k == 3 ? At(x, y) : (x * c - y * s, x * s + y * c);
                     }
+                    m[11] += place.Z;
                     attrs[StoredBodies.XfKey] = StoredBodies.WriteXf(m);
                 }
                 if (attrs[Plan2d.Key] is JsonObject plan && plan["plan"] is JsonArray items)

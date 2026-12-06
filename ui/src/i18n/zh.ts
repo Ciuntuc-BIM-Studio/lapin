@@ -7,6 +7,11 @@ export const ZH: Record<string, string> = {
   "Loading modules…": "正在加载模块…",
   "Opening your workspace…": "正在打开您的工作区…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin 启动时间比预期更长。请稍等片刻，或关闭后重新打开；如果问题持续出现，请从“帮助”发送报告，并附上引擎日志（位于应用日志文件夹中的 lapin-host.log）。",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "抬高",
+  "Keep its altitude (the base points' elevations)": "保持其绝对标高（基点的标高）",
+  "Raised by the value below": "按下面的数值抬高",
+  "How high it stands over this project's ±0.00: the Move button changes it": "它相对于本项目 ±0.00 的高度：用“移动”按钮修改",
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
   "Material tag": "材料标记",
   "Material colours": "材料颜色",
@@ -10188,4 +10193,9 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? '坡向各边' : m[2] === 'towards the middle' ? '坡向中间' : `坡向第 ${m[3]} 边`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `退线以内：${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, 已保持绝对标高`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `抬高 ${m[1]} m 以保持其绝对标高：它的 ±0.00 在 ${m[2]} m，本项目的在 ${m[3]} m。`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `抬高 ${m[1]} m。`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `原点对原点放置：${m[1] === 'the linked project' ? "链接的项目" : "本项目"}没有绝对标高（管理 → 位置，基点的标高）。`],
 ];

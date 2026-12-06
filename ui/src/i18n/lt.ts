@@ -15,6 +15,11 @@ export const LT: Record<string, string> = {
   "Loading modules…": "Įkeliami moduliai…",
   "Opening your workspace…": "Atidaroma darbo erdvė…",
   "Lapin is taking longer than expected to start. Wait a little, or close it and open it again; if it keeps happening, send a report from Help, with the engine log (lapin-host.log in the app's log folder).": "Lapin paleidžiamas ilgiau nei tikėtasi. Šiek tiek palaukite arba uždarykite ir atidarykite iš naujo; jei kartojasi, išsiųskite pranešimą per Pagalbą, su variklio žurnalu (lapin-host.log programos žurnalų aplanke).",
+  // A linked project's height (forum topic 394, decision 1221).
+  "Raised by": "Pakeltas",
+  "Keep its altitude (the base points' elevations)": "Išlaikyti jo absoliutųjį aukštį (bazinių taškų altitudės)",
+  "Raised by the value below": "Pakeltas per toliau nurodytą reikšmę",
+  "How high it stands over this project's ±0.00: the Move button changes it": "Kaip aukštai jis stovi virš šio projekto ±0.00: tai keičia mygtukas Perkelti",
   // Display quality: what the merged 3D drawing leaves out far away (forum topic 391, decision 1207).
   'Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.': 'Fast ir Balanced iš toli taip pat nepiešia mažų elementų (langų, durų, baldų) briaunų ir to, kas užima tik kelis pikselius; Precise piešia viską.',
   // A 3D view on a sheet in colour and material tags (in-app question #236, decision 1197).
@@ -16242,4 +16247,9 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^([\d.]+) % (to the edges|towards the middle|to edge (\d+)) · ([\d.]+) cm$/, (m) => `${m[1]} % ${m[2] === 'to the edges' ? 'į kraštus' : m[2] === 'towards the middle' ? 'į vidurį' : `į kraštą ${m[3]}`} · ${m[4]} cm`],
   // The area inside a parcel's setbacks (decision 1168).
   [/^Inside the setbacks: ([\d.]+) m²$/, (m) => `Atitraukimų viduje: ${m[1]} m²`],
+  // A linked project's height (forum topic 394, decision 1221).
+  [/^z ([+−]?[\d.]+) m, its altitude kept$/, (m) => `z ${m[1]} m, absoliutusis aukštis išlaikytas`],
+  [/^Raised by ([+−]?[\d.]+) m to keep its altitude: its ±0\.00 is at ([+−]?[\d.]+) m, the project's at ([+−]?[\d.]+) m\.$/, (m) => `Pakeltas ${m[1]} m, kad išlaikytų absoliutųjį aukštį: jo ±0.00 yra ${m[2]} m, projekto ${m[3]} m.`],
+  [/^Raised by ([+−]?[\d.]+) m\.$/, (m) => `Pakeltas ${m[1]} m.`],
+  [/^Placed origin to origin: (the linked project|this project) has no altitude \(Manage → Location, the base point's elevation\)\.$/, (m) => `Padėtas pradžia į pradžią: ${m[1] === 'the linked project' ? "susietas projektas" : "šis projektas"} neturi absoliutaus aukščio (Tvarkyti → Vieta, bazinio taško altitudė).`],
 ];
