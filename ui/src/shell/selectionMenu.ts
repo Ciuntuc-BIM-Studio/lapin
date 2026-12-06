@@ -155,6 +155,16 @@ export function wallDirectionItems(): MenuItem[] {
   ];
 }
 
+/** Finish edges… on a floor selected alone (forum topic 390, decision 1204): its edges and soffit finished as the facade is. */
+export function finishEdgesItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  if (selected.length !== 1) return [];
+  const n = useSession.getState().nodes.get(selected[0]);
+  if (!n || !n.editable || n.type !== 'IfcSlab') return [];
+  const tool = allTools().find((t) => t.id === 'architecture.finishEdges');
+  return tool?.run ? [{ label: 'Finish edges…', onSelect: () => tool.run!() }] : [];
+}
+
 /** Scale to a known distance… on a selected image or an imported PDF's group (forum 143), when the product has the tool. */
 export function scaleImageItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -217,7 +227,7 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /** The 3D view's temporary Hide and Isolate (HH, HI) for the selection, and Show all (HR) while something is hidden. */

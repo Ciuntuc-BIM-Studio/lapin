@@ -26,8 +26,8 @@ const KEPT = new Set([...HOSTS, 'LapinFinishSplit']);
 /** A finish to paint with: a type (a room finish's part with it), or layers of its own. */
 export interface PaintFinish { name: string; typeId?: string; part?: string; layers?: { material: string; thickness: number }[]; library?: boolean }
 
-/** A palette entry as the engine lists it (architecture.finishPalette). */
-export interface PaletteEntry { key: string; name: string; kind: 'surface' | 'room'; typeId?: string; part?: string; use: string; library?: boolean; layers: { material: string; thickness: number }[] }
+/** A palette entry as the engine lists it (architecture.finishPalette); `wall`: a wall type's exterior or interior finish (forum topic 390). */
+export interface PaletteEntry { key: string; name: string; kind: 'surface' | 'room' | 'wall'; typeId?: string; part?: string; use: string; library?: boolean; layers: { material: string; thickness: number }[] }
 
 export type PainterUseFilter = 'all' | 'walls' | 'floors' | 'ceilings';
 

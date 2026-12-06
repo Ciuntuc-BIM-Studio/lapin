@@ -103,6 +103,12 @@ A floor's edge shows its layers, each in its own material, in 3D, sections and e
 
 ![A floor's edges painted with a render of their own, in the finish painter](shots/floor-edge-finish.webp)
 
+**Finish edges…: a balcony or an exposed slab finished like the walls.** Select the floor and choose **Finish edges…**: in its right-click menu (in 3D, right-click on the edge itself and that edge comes ticked), under **Edge finish** in its properties, or **Interior → Finish edges…**. The dialog lists the floor's edges, each with its length, the way it faces and what is on it now; tick the exposed ones (**All edges** or **None** to start from). Choose the **Edge finish**: the first in the list are the **Wall finishes**, each wall type's finish outside its core (**exterior**: a render, plasters, an ETICS) and inside it (**interior**), so the slab's front takes exactly the walls' build-up and follows the wall type when you change it; the project's surface finishes, a room finish's walls and the library come after. Tick **The underside (soffit) too** to plaster it as well, with a finish of its own (a ceiling's, or Lime plaster 25). **Finish edges** paints all of it in one undo step; **Clear finish** takes the finishes off the edges ticked (and the soffit, when ticked). Each edge is finished whole, from the bottom of the floor to its top; it comes down over the soffit's finish, so the render wraps the plaster's end as on site, and two finished edges meet in a mitre at a corner (outside or inside), so nothing is missing or doubled. To finish only part of an edge, split it in the finish painter. The finishes are the finish painter's own: drawn in sections and elevations, in 3D, measured in the surface finishes schedule and the estimate, and exported to IFC as IfcCovering (CLADDING on the edges, CEILING under the floor).
+
+![Finish edges…: the front and the sides of a balcony slab ticked, the wall type's exterior finish, the soffit too](shots/floor-edge-finish-dialog.webp)
+
+![The balcony's edges rendered like the facade, coming down over the soffit's plaster, mitred at the corners](shots/floor-edge-wrap.webp)
+
 
 ### Beam-and-block floors
 

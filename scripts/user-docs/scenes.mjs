@@ -6637,6 +6637,41 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 390 (decision 1204): a balcony slab's exposed edges and its underside finished as the facade is, from the
+    // floor's Finish edges… dialog: the wall type's exterior finish on the front and the sides, lime plaster under it, in one step.
+    id: 'floor-edge-finish-dialog',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const query = (name, args) => t.page.evaluate(async ([n, a]) => (await import('/src/engine/session.ts')).query(n, a), [name, args]);
+      await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 3, x2: 5, y2: 3 });
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: s, points: [[0, 1.5], [5, 1.5], [5, 3], [0, 3]] })).id;
+      await open3d(t);
+      await t.ui({ selected: [slab], selection: slab });
+      await t.wait(400);
+      await t.tool('architecture.finishEdges');
+      const dialog = t.page.locator('[data-testid=slab-edge-finish]');
+      await dialog.waitFor({ timeout: 10_000 });
+      await t.page.waitForSelector('[data-testid=slab-edge-list] input[type=checkbox]', { timeout: 10_000 });
+      // The front and the two sides: the edge under the wall stays bare.
+      const edges = await query('architecture.slabEdgeFinishes', { id: slab });
+      const back = edges.edges.find((e) => e.facing[1] > 0.9).role;
+      await dialog.locator(`input[data-edge="${back}"]`).uncheck();
+      await dialog.locator('[data-testid=slab-edge-soffit]').check();
+      await t.wait(300);
+      await t.shot('floor-edge-finish-dialog', { of: '[data-testid=slab-edge-finish]' });
+      await dialog.locator('[data-testid=slab-edge-apply]').click();
+      await t.wait(1000);
+      const zones = (await t.nodes()).filter((n) => n.type === 'LapinFinishZone');
+      t.expect(zones.length === 4, `three edges and the soffit finished (${zones.length})`);
+      await t.ui({ selected: [], selection: null });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: 0.25, distance: 7, target: { x: 4.5, y: 1.5, z: -0.1 } }, false));
+      await t.wait(1800);
+      await t.shot('floor-edge-wrap');
+    },
+  },
+  {
     // Apartment types (docs/plan-units.md): a flat drawn inside the building's walls made a type, mirrored into the next
     // slot: a change in one reaches the other, each stopping in the building's walls and each with its room's door in the facade.
     id: 'units',

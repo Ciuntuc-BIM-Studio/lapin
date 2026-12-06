@@ -9504,6 +9504,8 @@ export const ZH: Record<string, string> = {
   "Roller shutter: guide rails (m)": "卷帘：导轨 (m)",
   "Roller shutter: box U-value (W/m²K)": "卷帘：帘盒 U 值 (W/m²K)",
   "Roller shutter schedule made: it is in the project browser, under Schedules.": "已生成卷帘明细表:位于项目浏览器的明细表下。",
+  // Finish edges (forum topic 390, decision 1204).
+  "Finish edges…": "饰面板边…", "Finish edges": "饰面板边", "Select a floor first: its edges are finished from it.": "请先选择一块楼板：其板边从楼板本身进行饰面。", "Faces east": "朝东", "Faces north-east": "朝东北", "Faces north": "朝北", "Faces north-west": "朝西北", "Faces west": "朝西", "Faces south-west": "朝西南", "Faces south": "朝南", "Faces south-east": "朝东南", "Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.": "每条勾选的板边整体饰面，从楼板底面到顶面，替换原有饰面。板边向下包住底面饰面的端部，两条已饰面的板边以斜接相交。", "Reading the floor's edges…": "正在读取楼板的板边…", "All edges": "全部板边", "Edge finish": "板边饰面", "The underside (soffit) too": "底面（板底）也一起", "Soffit finish": "底面饰面", "To finish only part of an edge (the concrete band, say), split it in the finish painter.": "若只为板边的一部分饰面（例如混凝土带），请在饰面绘制器中将其分割。", "Tick an edge or the soffit first.": "请先勾选一条板边或底面。", "The finishes are taken off.": "饰面已移除。", "The edges are finished.": "板边已饰面。", "Edges finished": "已饰面的板边",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

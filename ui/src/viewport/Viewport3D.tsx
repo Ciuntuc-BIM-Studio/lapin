@@ -4,6 +4,7 @@
  * on the active storey's plane give its points.
  */
 
+import { setMenuPick } from './menuPick';
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
@@ -2129,10 +2130,14 @@ export function Viewport3D() {
       rightAt = null;
       if (!still) return;
       // What is under the cursor is selected first when it is not already (as the plan's menu does for drafting).
+      setMenuPick(null);
       if (!useUi.getState().tool) {
         const r = renderer.domElement.getBoundingClientRect();
         ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
-        const id = nodeOfHit(pickAt());
+        const hit = pickAt();
+        const id = nodeOfHit(hit);
+        // Where it landed, for an entry acting on the face there (Finish edges… on a floor's edge, forum topic 390).
+        if (id && hit) { const f = faceHit(hit); setMenuPick({ id, point: f.point as [number, number, number], ...(f.normal ? { normal: f.normal as [number, number, number] } : {}) }); }
         const { selected } = useUi.getState();
         const { nodes, relations } = useSession.getState();
         if (id && pickable(nodes.get(id)) && !shownSelection(selected, nodes, relations).has(id)) pickByMods(id, modsOf(e), currentNavStyle());

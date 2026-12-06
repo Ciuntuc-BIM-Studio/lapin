@@ -181,6 +181,7 @@ Room finishes line rooms whole. The **finish painter** paints faces: a wall's si
 
 - **Surface finishes**: the project's own, each its layers from the face outward. The **Library** brings in ready-made ones (indicative build-ups): ETICS EPS 100 (adhesive, 10 cm EPS, render), ETICS mineral wool 100, Lime plaster 25, Wall tiles, Stone cladding 30, Paint, Floor tiles, Gypsum board ceiling.
 - **Room finishes**: each room finish of the project split into its walls, floor and ceiling (the floor's layers turned over, from the slab up). Change the room finish and the faces painted with it follow. Its pieces up the height (tiles to 2100) are not used on a face: split the face instead.
+- **Wall finishes**: each wall type's finish outside its core (**exterior**) and inside it (**interior**), from the core outward, read from the type every time: a floor's edge or a parapet takes the facade's render and plasters, and follows the wall type when it changes. A floor's edges and soffit are finished all at once with **Finish edges…** (see [A finish on a floor's edge](floors-roofs.md#a-finish-on-a-floors-edge)).
 - **A material**: one material and a thickness in millimetres, **Paint with it**.
 
 The tools:

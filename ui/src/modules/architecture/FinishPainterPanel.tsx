@@ -42,6 +42,8 @@ export function FinishPainterPanel() {
   const shown = filterPalette(palette ?? [], search, useFilter);
   const groups: [string, PaletteEntry[]][] = [
     ['Surface finishes', shown.filter((e) => e.kind === 'surface' && !e.library)],
+    // A wall type's finish on either side of its core (forum topic 390): a floor's edge rendered as the facade is.
+    ['Wall finishes', shown.filter((e) => e.kind === 'wall')],
     ['Room finishes', shown.filter((e) => e.kind === 'room')],
     ['Library', shown.filter((e) => e.library)],
   ];

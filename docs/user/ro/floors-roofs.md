@@ -101,6 +101,12 @@ Muchia unei plăci își arată straturile, fiecare în materialul lui, în 3D, 
 
 ![Muchiile unei plăci pictate cu o tencuială a lor, în pictorul de finisaje](shots/floor-edge-finish.webp)
 
+**Finisează laturile…: un balcon sau o placă la vedere finisate ca pereții.** Selectează placa și alege **Finisează laturile…**: din meniul ei de clic dreapta (în 3D, clic dreapta chiar pe muchie și latura aceea vine bifată), din **Finisajul laturilor** în proprietățile ei, sau **Interior → Finisează laturile…**. Fereastra listează laturile plăcii, fiecare cu lungimea ei, direcția spre care privește și ce are pe ea acum; bifează-le pe cele la vedere (**Toate laturile** sau **Niciunul** ca punct de plecare). Alege **Finisajul laturilor**: primele din listă sunt **Finisaje pereți**, finisajul fiecărui tip de perete din afara miezului (**exterior**: o tencuială decorativă, tencuieli, un termosistem) și dinăuntrul lui (**interior**), deci fruntea plăcii primește exact alcătuirea pereților și urmează tipul de perete când îl schimbi; după ele vin finisajele de suprafață ale proiectului, pereții unui finisaj de încăpere și biblioteca. Bifează **Și intradosul (fața de dedesubt)** ca să-l tencuiești și pe el, cu un finisaj al lui (al unui tavan, sau Lime plaster 25). **Finisează laturile** le pictează pe toate într-un singur pas de anulare; **Șterge finisajul** scoate finisajele de pe laturile bifate (și de pe intrados, când e bifat). Fiecare latură se finisează întreagă, de la fața de jos a plăcii până la cea de sus; coboară peste finisajul intradosului, deci tencuiala de afară îmbracă capătul tencuielii de dedesubt ca pe șantier, iar două laturi finisate se îmbină la 45° la colț (exterior sau interior), fără goluri și fără dubluri. Ca să finisezi doar o parte a unei laturi, împarte-o în pictorul de finisaje. Finisajele sunt chiar ale pictorului de finisaje: desenate în secțiuni și fațade, în 3D, măsurate în extrasul finisajelor de suprafață și în deviz, exportate în IFC ca IfcCovering (CLADDING pe laturi, CEILING sub placă).
+
+![Finisează laturile…: fruntea și lateralele unei plăci de balcon bifate, finisajul exterior al tipului de perete, și intradosul](shots/floor-edge-finish-dialog.webp)
+
+![Laturile balconului tencuite ca fațada, coborând peste tencuiala intradosului, îmbinate la 45° la colțuri](shots/floor-edge-wrap.webp)
+
 
 ### Planșee din grinzi și blocuri
 

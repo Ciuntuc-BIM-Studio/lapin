@@ -181,6 +181,7 @@ Finisajele încăperilor îmbracă încăperi întregi. **Pictorul de finisaje**
 
 - **Finisaje de suprafață**: ale proiectului, fiecare cu straturile de la față spre exterior. **Biblioteca** (Bibliotecă) aduce unele gata făcute (alcătuiri orientative): ETICS EPS 100 (adeziv, 10 cm EPS, tencuială), ETICS vată minerală 100, Tencuială de var 25, Faianță, Placare cu piatră 30, Vopsea, Gresie, Tavan din gips-carton.
 - **Finisajele încăperilor**: fiecare finisaj de încăpere al proiectului, împărțit în pereți, pardoseală și tavan (straturile pardoselii întoarse, de la placă în sus). Schimbi finisajul încăperii și fețele pictate cu el urmează. Bucățile pe înălțime (faianța până la 2100) nu se folosesc pe o față: împarte fața în locul lor.
+- **Finisaje pereți**: finisajul fiecărui tip de perete din afara miezului (**exterior**) și dinăuntrul lui (**interior**), de la miez spre exterior, citit din tip de fiecare dată: muchia unei plăci sau un parapet primesc tencuielile fațadei și urmează tipul de perete când se schimbă. Laturile și intradosul unei plăci se finisează deodată cu **Finisează laturile…** (vezi [Un finisaj pe muchia unei plăci](floors-roofs.md#un-finisaj-pe-muchia-plăcii)).
 - **Un material**: un material și o grosime în milimetri, **Pictează cu el**.
 
 Uneltele:
