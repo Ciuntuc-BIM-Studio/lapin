@@ -13,7 +13,7 @@
 //     --drag         the camera moved on every frame (a drag), not every other one; fps is then 1000 / the frame's time
 //     --size WxH     the page's size (default 1600x900); --dpr 2 a Retina screen's density (default 1)
 //   LAPIN_MERGE=0 in the page (localStorage lapin.merge3d = '0') draws every element on its own, as before decision 1206.
-//   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1211); unset: the setting
+//   LAPIN_DYNRES=0|1: the resolution while moving off or on (localStorage lapin.dynRes, decision 1229); unset: the setting
 //   (Automatic). The turning frames' scale is printed (the canvas's width over the full one: median and lowest).
 //
 // The engine is built first (pnpm build:engine). CHROME: the browser to drive (default: the installed Google Chrome).

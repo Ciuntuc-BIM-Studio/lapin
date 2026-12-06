@@ -229,7 +229,7 @@ export class PointCloudLayer {
   private flying = 0;
   private lastFrustum = new THREE.Frustum();
   private budget = 3_000_000;
-  /** The drawing's pixels per CSS pixel (lower while the camera moves, decision 1211): a point keeps its size on screen. */
+  /** The drawing's pixels per CSS pixel (lower while the camera moves, decision 1229): a point keeps its size on screen. */
   private pixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   /** Called when a cloud's state changes (its index's progress, its points drawn), for the panels. */
   onStatus: (id: string, status: { state: string; stage?: string; done?: number; error?: string; drawn?: number }) => void = () => undefined;

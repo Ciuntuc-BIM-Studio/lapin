@@ -1,5 +1,5 @@
 /**
- * The 3D view's resolution while the camera moves (decision 1211, docs/plan-display-precision.md, "Resolution while moving").
+ * The 3D view's resolution while the camera moves (decision 1229, docs/plan-display-precision.md, "Resolution while moving").
  *
  * A view that fills many pixels with shadows, shade in corners, reflections and anti-aliasing (Medium and Realistic, on a
  * Retina or 4K screen) is held back by the pixels it fills, not by what it draws. While the camera moves (orbit, pan, zoom,

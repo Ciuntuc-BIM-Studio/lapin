@@ -989,7 +989,7 @@ export function Viewport3D() {
         const refPlanes = s.getObjectByName('ref-planes');
         const shown = refPlanes?.visible ?? false;
         if (refPlanes) refPlanes.visible = false;
-        // A picture is always the full resolution, never a moving frame's (decision 1211).
+        // A picture is always the full resolution, never a moving frame's (decision 1229).
         applyScale(1);
         try { drawScene(cam, controls.target.distanceTo(cam.position)); } finally { if (refPlanes) refPlanes.visible = shown; }
         return renderer.domElement;
@@ -1632,7 +1632,7 @@ export function Viewport3D() {
       if (st.dof !== before.dof || st.fStop !== before.fStop || st.focus !== before.focus) { tracer?.reset(); traceT0 = performance.now(); }
       repaint();
     });
-    // ─── The resolution while moving (dynamicResolution.ts, decision 1211) ───
+    // ─── The resolution while moving (dynamicResolution.ts, decision 1229) ───
     // While the camera moves and its frames come slowly, fewer pixels drawn (the renderer's and the post-processing's pixel
     // ratio, changed only when the step does); once it has been still for IDLE_MS, drawn once more at the full resolution.
     // Never while the path tracer draws or a still is made; pictures (snapshot, canvas, readLive) always at full resolution.

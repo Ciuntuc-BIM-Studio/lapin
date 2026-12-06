@@ -49,7 +49,7 @@ An architectural model is many small parts: the copies change little there, and 
 - Curves are not re-tessellated when zooming: after a boolean a body no longer knows which faces came from which cylinder. Keeping exact surfaces through booleans would be a kernel of its own.
 - No GPU picking, no merging of small objects into batches, no WebGPU: the analysis lists them as the next steps for very large models, each to be measured first.
 
-## 4. Resolution while moving (decision 1211)
+## 4. Resolution while moving (decision 1229)
 
 A view held back by the pixels it fills (Medium and Realistic: shadows, shade in corners, glow, reflections, anti-aliasing, on a Retina or 4K screen) turns faster with fewer pixels; a view held back by what it draws (many objects, the CPU's draw calls) does not. While the camera moves, the 3D view now lowers its resolution when, and only when, that helps; a still view is always at the full resolution.
 

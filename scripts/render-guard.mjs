@@ -10,7 +10,7 @@
 //   merged   the merged drawing, distance levels off: must be the same picture as base, up to anti-aliasing noise;
 //   current  the defaults (merged, distance levels on): may differ from merged only where the levels leave something out
 //            (small elements' edges and specks far away), and must be the same picture when they leave nothing out.
-//   moved    (the cases seen whole) the camera turned a few frames at the lowest resolution while moving (decision 1211,
+//   moved    (the cases seen whole) the camera turned a few frames at the lowest resolution while moving (decision 1229,
 //            dynamicResolution.ts: its step forced to the floor), put back and left still: the view must be drawn again at
 //            the full resolution by itself (its canvas the screen's size) and be the same picture as current.
 //
@@ -373,7 +373,7 @@ for (const c of cases) {
   const dm = await compare(base.png, merged.png);
   const dl = await compare(merged.png, current.png);
   for (const [k, url] of [['base', base.png], ['merged', merged.png], ['current', current.png], ['diff-merge', dm.diff], ['diff-lod', dl.diff]]) save(`${c.name}.${k}.png`, url);
-  // The still frame after a move at a lower resolution (decision 1211), for the cases seen whole.
+  // The still frame after a move at a lower resolution (decision 1229), for the cases seen whole.
   let mv = null;
   if (c.pose === 'whole') {
     const rest = await moveAndRest();
