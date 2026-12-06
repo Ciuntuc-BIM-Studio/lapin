@@ -143,3 +143,31 @@ if (existsSync(archive) && process.env.LAPIN_NO_ARCHIVE !== '1') {
     sh(archive, [productId, version, at ? git(['rev-parse', at]) : 'unknown', ...list]);
   }
 } else console.log(`(not archived: no ${archive}, or LAPIN_NO_ARCHIVE=1)`);
+
+// The update folder keeps only what a manifest names: an older version's packages, once its
+// archive holds the same bytes, are removed from <product>-update/ (06.12.2026: 15 GB of old
+// updates filled the server's disk and stopped the forum). A package not archived is kept.
+// LAPIN_NO_PRUNE=1 skips it. The server is the site's (DEPLOY_SERVER, else deploy/web/.env's).
+if (process.env.LAPIN_NO_PRUNE !== '1' && process.env.LAPIN_NO_ARCHIVE !== '1' && existsSync(archive)) {
+  const envFile = join(root, 'deploy/web/.env');
+  const server = process.env.DEPLOY_SERVER
+    ?? (existsSync(envFile) ? readFileSync(envFile, 'utf8').match(/^DEPLOY_SERVER=(.+)$/m)?.[1]?.trim() : undefined);
+  const dir = process.env.DEPLOY_DIR ?? '/opt/ciuntucbimstudio-site';
+  if (!server) console.log('(update folder not pruned: no DEPLOY_SERVER)');
+  else {
+    const remote = [
+      `cd '${dir}/downloads/${productId}-update' || exit 0`,
+      `keep=" $(grep -ohE '[0-9]+\\.[0-9]+\\.[0-9]+' *.json | sort -u | tr '\\n' ' ')"`,
+      'n=0',
+      'for f in *; do',
+      '  case "$f" in *.json|*.txt) continue;; esac',
+      `  v=$(echo "$f" | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -1); [ -n "$v" ] || continue`,
+      '  case "$keep " in *" $v "*) continue;; esac',
+      `  a="${dir}/archive/${productId}/$v/$f"`,
+      '  if [ -f "$a" ] && cmp -s "$f" "$a"; then rm -f "$f"; n=$((n+1)); else echo "kept $f (not archived)"; fi',
+      'done',
+      'echo "pruned $n old update file(s)"',
+    ].join('\n');
+    spawnSync('ssh', ['-o', 'BatchMode=yes', server, remote], { stdio: 'inherit' });
+  }
+}
