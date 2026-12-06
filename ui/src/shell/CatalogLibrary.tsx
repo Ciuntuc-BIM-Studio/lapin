@@ -143,7 +143,7 @@ export function CatalogLibrary() {
       <ul className="catalog-lib-list">
         {shown.map((e) => (
           <li key={e.key} className="catalog-lib-row" data-entry={e.name} data-source={e.source}>
-            {e.picture !== undefined ? <PartPicture picture={e.picture} /> : e.preview !== undefined ? <Thumb p={e.preview} /> : <span className="sy-thumb" aria-hidden />}
+            {e.picture !== undefined ? <PartPicture picture={e.picture} size={44} /> : e.preview !== undefined ? <Thumb p={e.preview} /> : <span className="sy-thumb" aria-hidden />}
             <span className="catalog-text">
               <span className="catalog-name" data-no-i18n>{e.name}</span>
               <span className="muted small" data-no-i18n>{[e.detail, `${tr(SOURCES.find((s) => s.id === e.source)!.label)}${e.from ? `: ${e.from}` : ''}`, e.license].filter(Boolean).join(' · ')}</span>

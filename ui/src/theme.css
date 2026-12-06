@@ -1127,7 +1127,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .props .fields input[type=checkbox]:focus { outline-offset: 1px; background: none; }
 .props .fields input::placeholder { color: var(--ink-muted); font-style: italic; }
 .cell-wrap { display: flex; align-items: center; width: 100%; min-width: 0; }
-.cell-unit { padding-left: 4px; color: var(--ink-muted); font-size: 11px; }
+.cell-unit { padding-left: 4px; color: var(--ink-muted); font-size: 11px; white-space: nowrap; flex: none; }
 .props .filtered { display: none !important; }
 .row-x { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); opacity: 0; }
 .props .fields dt:hover .row-x { opacity: 1; }
@@ -2970,14 +2970,16 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 
 /* The Catalog's libraries (decision 263 stage 4b) and the firm folders block of the library dialogs. */
 .catalog-library { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
-.catalog-lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.catalog-lib-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
+.catalog-lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.catalog-lib-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
+/* A part's picture kept in its column (it was drawn 56 px wide over the name). */
+.catalog-lib-row .part-picture { width: 44px; max-height: 44px; }
 .catalog-lib-row .sy-thumb { width: 44px; height: 32px; }
 .firm-files { margin-top: 8px; }
 .firm-list li { display: flex; align-items: center; gap: 2px; }
 .firm-list li > button:first-child { flex: 1; }
 .firm-folders li { align-items: center; gap: 8px; padding: 2px 0; }
-.catalog-lib-row .catalog-text { min-width: 0; overflow-wrap: anywhere; }
+.catalog-lib-row .catalog-text { min-width: 0; overflow-wrap: break-word; }
 
 /* Parts (Studio → Parts…): the manager dialog. */
 .parts-dialog .tpl-body { grid-template-columns: 270px 1fr; }
@@ -3954,6 +3956,9 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .part-params-panel .part-params th:last-child { width: 24px; }
 .part-params-panel .part-params td { padding: 3px 6px 3px 0; vertical-align: top; overflow-wrap: anywhere; }
 .part-params-panel .part-params .cell { min-width: 0; }
+/* A value's cell fills its column and its unit never goes to a line of its own (the table's 82 px cells overflowed a narrow panel). */
+.part-params-panel .part-params .cell-wrap { width: 100% !important; }
+.part-params-panel .part-params .cell-wrap .cell { flex: 1 1 auto; width: 0 !important; min-width: 3em; }
 .part-param-here { font-size: 11px; }
 .view-area:has(.parts-editor-bar) .viewcube-host { top: 104px; }
 .view-area:has(.parts-editor-bar) .hud-hint { top: 46px; z-index: 7; }
