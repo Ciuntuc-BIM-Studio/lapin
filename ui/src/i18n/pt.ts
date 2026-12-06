@@ -10119,6 +10119,8 @@ export const PT: Record<string, string> = {
   "Border": "Contorno",
   "Border colour": "Cor do contorno",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Do degrau",
+  "To step": "Até o degrau",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "O que as linhas de cada categoria assumem onde a sua própria linha deixa um campo vazio (p. ex. todas as linhas superiores traço-ponto)",
   "Sections in the file": "Secções no ficheiro",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Em nenhuma biblioteca de perfis: desenhado como marcador até o seu tipo receber um perfil",

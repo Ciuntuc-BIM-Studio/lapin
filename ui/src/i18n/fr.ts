@@ -10083,6 +10083,8 @@ export const FR: Record<string, string> = {
   "Border": "Bordure",
   "Border colour": "Couleur de la bordure",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "De la marche",
+  "To step": "À la marche",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Ce que prennent les lignes de chaque catégorie là où sa propre ligne laisse un champ vide (p. ex. toutes les lignes en hauteur en trait mixte)",
   "Sections in the file": "Sections du fichier",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Dans aucune bibliothèque de profils : dessiné comme substitut tant que son type n'a pas reçu de profil",

@@ -16251,6 +16251,8 @@ export const SV: Record<string, string> = {
   "Border": "Ram",
   "Border colour": "Ramens färg",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Från steg",
+  "To step": "Till steg",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Vad varje kategoris linjer får där dess egen rad lämnar ett fält tomt (t.ex. alla linjer ovanför snittet streckprickade)",
   "Sections in the file": "Sektioner i filen",
   "In no profile library: drawn as a placeholder until its type is given a profile": "I inget profilbibliotek: ritas som platshållare tills dess typ får en profil",

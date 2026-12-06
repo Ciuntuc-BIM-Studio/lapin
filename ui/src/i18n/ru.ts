@@ -16229,6 +16229,8 @@ export const RU: Record<string, string> = {
   "Border": "Рамка",
   "Border colour": "Цвет рамки",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "От ступени",
+  "To step": "До ступени",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Что принимают линии каждой категории там, где её собственная строка оставляет поле пустым (например, все линии над разрезом штрихпунктирные)",
   "Sections in the file": "Разделы в файле",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Ни в одной библиотеке профилей: рисуется как заглушка, пока его типу не назначен профиль",

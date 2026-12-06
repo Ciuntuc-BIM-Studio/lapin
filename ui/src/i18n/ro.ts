@@ -10075,6 +10075,8 @@ export const RO: Record<string, string> = {
   "Border": "Chenar",
   "Border colour": "Culoarea chenarului",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "De la treapta",
+  "To step": "Până la treapta",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Ce iau liniile fiecărei categorii acolo unde rândul ei lasă un câmp gol (de exemplu toate liniile de deasupra linie-punct)",
   "Sections in the file": "Secțiunile din fișier",
   "In no profile library: drawn as a placeholder until its type is given a profile": "În nicio bibliotecă de profile: desenat provizoriu până când tipul lui primește un profil",

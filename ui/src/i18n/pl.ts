@@ -10121,6 +10121,8 @@ export const PL: Record<string, string> = {
   "Border": "Obramowanie",
   "Border colour": "Kolor obramowania",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Od stopnia",
+  "To step": "Do stopnia",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Co przyjmują linie każdej kategorii tam, gdzie jej własny wiersz zostawia pole puste (np. wszystkie linie nad przekrojem kreskowo-punktowe)",
   "Sections in the file": "Sekcje w pliku",
   "In no profile library: drawn as a placeholder until its type is given a profile": "W żadnej bibliotece profili: rysowany jako zastępnik, dopóki jego typ nie otrzyma profilu",

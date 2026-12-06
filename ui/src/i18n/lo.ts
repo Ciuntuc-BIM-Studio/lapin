@@ -10174,6 +10174,8 @@ export const LO: Record<string, string> = {
   "Border": "ຂອບ",
   "Border colour": "ສີຂອບ",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "ຈາກຂັ້ນ",
+  "To step": "ຫາຂັ້ນ",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "ສິ່ງທີ່ເສັ້ນຂອງແຕ່ລະໝວດໝູ່ໃຊ້ ໃນບ່ອນທີ່ແຖວຂອງມັນເອງເວັ້ນຊ່ອງວ່າງໄວ້ (ເຊັ່ນ ເສັ້ນຂ້າງເທິງທັງໝົດເປັນເສັ້ນຂີດຈຸດ)",
   "Sections in the file": "ພາກສ່ວນຕ່າງໆໃນໄຟລ໌",
   "In no profile library: drawn as a placeholder until its type is given a profile": "ບໍ່ຢູ່ໃນຄັງໂປຣໄຟລ໌ໃດໆ: ແຕ້ມເປັນຕົວແທນຊົ່ວຄາວຈົນກວ່າປະເພດຂອງມັນຈະໄດ້ຮັບໂປຣໄຟລ໌",

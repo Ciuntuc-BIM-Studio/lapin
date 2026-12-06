@@ -16240,6 +16240,8 @@ export const EL: Record<string, string> = {
   "Border": "Περίγραμμα",
   "Border colour": "Χρώμα περιγράμματος",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Από σκαλοπάτι",
+  "To step": "Έως σκαλοπάτι",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Τι παίρνουν οι γραμμές κάθε κατηγορίας εκεί όπου η δική της γραμμή αφήνει ένα πεδίο κενό (π.χ. όλες οι γραμμές πάνω από την τομή διακεκομμένες με τελείες)",
   "Sections in the file": "Ενότητες στο αρχείο",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Σε καμία βιβλιοθήκη προφίλ: σχεδιάζεται ως υποκατάστατο μέχρι ο τύπος του να λάβει προφίλ",

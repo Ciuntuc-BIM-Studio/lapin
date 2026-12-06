@@ -10121,6 +10121,8 @@ export const ES: Record<string, string> = {
   "Border": "Borde",
   "Border colour": "Color del borde",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Desde el peldaño",
+  "To step": "Hasta el peldaño",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Lo que toman las líneas de cada categoría donde su propia fila deja un campo vacío (p. ej., todas las líneas superiores en trazo y punto)",
   "Sections in the file": "Secciones del archivo",
   "In no profile library: drawn as a placeholder until its type is given a profile": "En ninguna biblioteca de perfiles: se dibuja como marcador de posición hasta que a su tipo se le asigne un perfil",

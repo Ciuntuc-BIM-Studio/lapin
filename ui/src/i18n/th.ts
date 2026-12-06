@@ -16251,6 +16251,8 @@ export const TH: Record<string, string> = {
   "Border": "เส้นขอบ",
   "Border colour": "สีเส้นขอบ",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "จากขั้น",
+  "To step": "ถึงขั้น",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "ค่าที่เส้นของแต่ละหมวดหมู่ใช้ในที่ที่แถวของหมวดนั้นเว้นช่องว่างไว้ (เช่น เส้นเหนือระดับตัดทั้งหมดเป็นเส้นขีดจุด)",
   "Sections in the file": "ส่วนต่าง ๆ ในไฟล์",
   "In no profile library: drawn as a placeholder until its type is given a profile": "ไม่อยู่ในคลังโปรไฟล์ใด ๆ: วาดเป็นตัวแทนชั่วคราวจนกว่าชนิดของมันจะได้รับโปรไฟล์",

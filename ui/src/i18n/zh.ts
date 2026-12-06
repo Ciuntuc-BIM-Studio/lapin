@@ -10113,6 +10113,8 @@ export const ZH: Record<string, string> = {
   "Border": "边框",
   "Border colour": "边框颜色",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "起始踏步",
+  "To step": "终止踏步",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "每个类别的线条在其自身行留空的字段处所采用的值（例如所有上方线条为点划线）",
   "Sections in the file": "文件中的分区",
   "In no profile library: drawn as a placeholder until its type is given a profile": "不在任何型材库中：在其类型获得型材之前以占位符绘制",

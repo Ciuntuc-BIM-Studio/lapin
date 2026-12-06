@@ -16229,6 +16229,8 @@ export const UK: Record<string, string> = {
   "Border": "Рамка",
   "Border colour": "Колір рамки",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Від сходинки",
+  "To step": "До сходинки",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Що приймають лінії кожної категорії там, де її власний рядок залишає поле порожнім (наприклад, усі лінії над розрізом штрихпунктирні)",
   "Sections in the file": "Розділи у файлі",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Ні в одній бібліотеці профілів: малюється як заглушка, доки його типу не призначено профіль",

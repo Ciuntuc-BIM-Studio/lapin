@@ -10116,6 +10116,8 @@ export const DA: Record<string, string> = {
   "Border": "Ramme",
   "Border colour": "Rammens farve",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Fra trin",
+  "To step": "Til trin",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Hvad hver kategoris linjer får, hvor dens egen række lader et felt stå tomt (f.eks. alle linjer over hovedhøjde stiplet-prikket)",
   "Sections in the file": "Sektioner i filen",
   "In no profile library: drawn as a placeholder until its type is given a profile": "I intet profilbibliotek: tegnes som pladsholder, indtil dens type får en profil",

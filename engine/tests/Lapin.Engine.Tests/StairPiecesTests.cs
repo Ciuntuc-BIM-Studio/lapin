@@ -63,12 +63,11 @@ public class StairPiecesTests
         var schedule = f.Model.Get((string)made["id"]!)!;
         Assert.Equal("Treads and risers", schedule.Name);
         var grid = new FieldSchedule().Grid(f.Session.Reader, schedule);
-        Assert.Equal(["Stair", "Piece", "Steps", "Length (mm)", "Depth / height (mm)", "Thickness (mm)", "Nosing (mm)", "Finish", "Count", "Area (m²)"], grid.Columns);
+        Assert.Equal(["Stair", "Piece", "From step", "To step", "Length (mm)", "Depth / height (mm)", "Thickness (mm)", "Nosing (mm)", "Finish", "Count", "Area (m²)"], grid.Columns);
         var tread = grid.Rows.Single(x => x[1] == "Tread");
-        Assert.Equal((Numbers.Mm(r.Width), Numbers.Mm(r.Tread + Nose + Rt + Bed), "30", "20", "Granite", (r.Risers - 1).ToString()), (tread[3], tread[4], tread[5], tread[6], tread[7], tread[8]));
+        Assert.Equal(("1", (r.Risers - 1).ToString(), Numbers.Mm(r.Width), Numbers.Mm(r.Tread + Nose + Rt + Bed), "30", "20", "Granite", (r.Risers - 1).ToString()), (tread[2], tread[3], tread[4], tread[5], tread[6], tread[7], tread[8], tread[9]));
         var riser = grid.Rows.Single(x => x[1] == "Riser");
-        Assert.Equal(("12", "Marble", r.Risers.ToString()), (riser[5], riser[7], riser[8]));
-        Assert.Contains("1", riser[2]);
+        Assert.Equal(("1", r.Risers.ToString(), "12", "Marble", r.Risers.ToString()), (riser[2], riser[3], riser[6], riser[8], riser[9]));
         // Its source is offered with its fields; the ribbon's kind finds the template.
         var sources = (JsonArray)f.Session.Query("schedule.partSources", new JsonObject())!;
         Assert.Contains(sources.OfType<JsonObject>(), s => (string)s["source"]! == StairPieces.Source && s["fields"]!.AsArray().Any(x => (string)x!["key"]! == "stairPieceRef"));

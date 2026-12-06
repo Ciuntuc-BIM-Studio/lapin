@@ -104,7 +104,7 @@ public static class StairPieces
 
     /// <summary>
     /// The treads and risers to order: a row per stair and kind of piece of one size and material, the step numbers it covers
-    /// (as the plan numbers them), how many, and their area; sorted by stair, kind and size.
+    /// (from and to, as the plan numbers them), how many, and their area; sorted by stair, kind and size.
     /// </summary>
     public const string TemplateFields = """
         {
@@ -114,7 +114,8 @@ public static class StairPieces
           "columns": [
             { "field": "mark", "heading": "Stair", "aggregate": "first" },
             { "field": "stairPiece", "heading": "Piece", "aggregate": "first" },
-            { "field": "stairPieceStep", "heading": "Steps", "aggregate": "list" },
+            { "field": "stairPieceStep", "heading": "From step", "aggregate": "min", "decimals": 0 },
+            { "field": "stairPieceStep", "heading": "To step", "aggregate": "max", "decimals": 0 },
             { "formula": "stairPieceLength * 1000", "heading": "Length (mm)", "aggregate": "first", "decimals": 0 },
             { "formula": "stairPieceDepth * 1000", "heading": "Depth / height (mm)", "aggregate": "first", "decimals": 0 },
             { "formula": "stairPieceThickness * 1000", "heading": "Thickness (mm)", "aggregate": "first", "decimals": 0 },

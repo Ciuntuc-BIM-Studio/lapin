@@ -75,7 +75,7 @@ export function SdnfReportDialog() {
                 <>
                   <p className="eyebrow">Sections in the file</p>
                   <table className="layer-table sdnf-sections" data-field="sdnf-sections">
-                    <thead><tr><th>Section</th><th>Count</th><th>Imported</th><th>Length (m)</th><th>Grade</th></tr></thead>
+                    <thead><tr><th>Section</th><th className="num">Count</th><th className="num">Imported</th><th className="num">Length (m)</th><th>Grade</th></tr></thead>
                     <tbody>
                       {r.sections.map((x) => (
                         <tr key={`${x.kind}-${x.section}`} title={x.known ? undefined : 'In no profile library: drawn as a placeholder until its type is given a profile'}>

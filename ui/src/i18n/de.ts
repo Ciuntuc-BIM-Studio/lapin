@@ -10079,6 +10079,8 @@ export const DE: Record<string, string> = {
   "Border": "Rahmen",
   "Border colour": "Rahmenfarbe",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Von Stufe",
+  "To step": "Bis Stufe",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Was die Linien jeder Kategorie annehmen, wo ihre eigene Zeile ein Feld leer lässt (z. B. alle Linien der Überkopfebene strichpunktiert)",
   "Sections in the file": "Abschnitte in der Datei",
   "In no profile library: drawn as a placeholder until its type is given a profile": "In keiner Profilbibliothek: wird als Platzhalter gezeichnet, bis seinem Typ ein Profil zugewiesen wird",

@@ -16219,6 +16219,8 @@ export const LT: Record<string, string> = {
   "Border": "Rėmelis",
   "Border colour": "Rėmelio spalva",
   // Report #76 (decision 1300), #148 (1301), #213 (1302), autosave (1304), the part shown on a sheet (1305).
+  "From step": "Nuo pakopos",
+  "To step": "Iki pakopos",
   "What every category's lines take where its own row leaves a field empty (e.g. all overhead lines dash-dot)": "Ką perima kiekvienos kategorijos linijos ten, kur jos pačios eilutė palieka lauką tuščią (pvz., visos viršutinės linijos brūkšnys-taškas)",
   "Sections in the file": "Skyriai faile",
   "In no profile library: drawn as a placeholder until its type is given a profile": "Jokioje profilių bibliotekoje: braižoma kaip vietos žymeklis, kol jo tipui bus priskirtas profilis",
