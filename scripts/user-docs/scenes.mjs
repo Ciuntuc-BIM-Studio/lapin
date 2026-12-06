@@ -7887,6 +7887,63 @@ export const scenes = [
     },
   },
   {
+    // Garden and small farm, experimental (docs/plan-garden.md, G1 and G2a; built in since decision 1232): beds sown in zones, a row of
+    // tomatoes, a field of maize, a polytunnel filled with beds; the plan, the 3D view, a bed's and the tunnel's properties, the crop
+    // library and the greenhouse configurator with the engine's preview.
+    id: 'garden',
+    touches: ['core', 'civil', 'garden'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const bed = (await t.cmd('garden.addBed', { storeyId: s, kind: 'bed', points: [[0, 0], [6, 0], [6, 1.2], [0, 1.2]], angle: 0, seed: 7, planted: '2027-04-20',
+        zones: [{ crop: 'lettuce', share: 1 }, { crop: 'carrot', share: 1 }, { crop: 'onion', share: 1 }] })).id;
+      await t.cmd('garden.addBed', { storeyId: s, kind: 'bed', points: [[0, 1.8], [6, 1.8], [6, 3], [0, 3]], angle: 0, seed: 8, crop: 'marigold' });
+      await t.cmd('garden.addBed', { storeyId: s, kind: 'row', points: [[0, 3.8], [6, 3.8]], crop: 'tomato', rows: 2, seed: 9, planted: '2027-05-15' });
+      await t.cmd('garden.addBed', { storeyId: s, kind: 'plot', points: [[9, 0], [21, 0], [21, 8], [9, 8]], crop: 'maize', angle: 90, seed: 10, planted: '2027-05-01' });
+      const tunnel = (await t.cmd('garden.addGreenhouse', { storeyId: s, type: 'tunnel-6', points: [[0, -3], [20, -3], [0, -9]] })).id;
+      await t.cmd('garden.fillGreenhouse', { id: tunnel, bed: 1.2, path: 0.5, crop: 'pepper' });
+      t.expect((await t.nodes()).filter((n) => n.type === 'LapinGardenBed').length >= 6, 'the beds, the row, the plot and the beds under cover');
+      const protectedBed = (await t.nodes()).find((n) => n.type === 'LapinGardenBed' && n.props?.zones?.[0]?.crop === 'pepper');
+      const summary = await t.call('doc.query', { name: 'garden.bed', args: { id: protectedBed.id } });
+      t.expect(summary.protected === true, 'a bed under the tunnel is protected');
+      await t.button('Site', { exact: true });
+      await t.ui({ keyPlan: false });
+      await t.wait(1200);
+      await t.fit();
+      await t.wait(800);
+      const quiet = await t.page.addStyleTag({ content: '.hotbar, .hud-card { display: none !important }' });
+      await t.shot('garden-plan', { of: '[data-testid=plan]', pad: 0 });
+      await quiet.evaluate((el) => el.remove());
+      await t.ui({ keyPlan: true });
+      // A bed's zones, its plants and its first harvest in Properties.
+      await select(t, bed);
+      await t.until(async () => (await t.page.locator('[data-testid=garden-bed]').count()) === 1, 'the bed\'s section shows');
+      await t.shot('garden-bed-properties', { of: 'aside.props', pad: 0, maxHeight: 640 });
+      // The tunnel's quantities: hoops, film, stakes, the beds under it.
+      await select(t, tunnel);
+      await t.until(async () => (await t.page.locator('[data-testid=garden-gh-sums]').count()) === 1, 'the tunnel\'s quantities show');
+      await t.shot('garden-greenhouse-properties', { of: 'aside.props', pad: 0, maxHeight: 760 });
+      await t.ui({ selection: null, selected: [] });
+      // The crop library and the greenhouse configurator.
+      await t.tool('garden.library');
+      await t.until(async () => (await t.page.locator('[data-testid=garden-library]').count()) === 1, 'the crop library opens');
+      await t.page.locator('[data-testid=garden-library-search]').fill('tomato');
+      await t.wait(500);
+      await t.shot('garden-crop-library', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      await t.tool('garden.greenhouseTypes');
+      await t.until(async () => (await t.page.locator('[data-testid=garden-greenhouses] canvas, [data-testid=garden-greenhouses] svg').count()) > 0, 'the configurator shows its preview');
+      await t.wait(1500);
+      await t.shot('garden-greenhouse-types', { of: '.dialog', pad: 0 });
+      await t.ui({ dialog: null });
+      // The garden in 3D.
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.9, pitch: -0.45, distance: 34, target: { x: 10, y: 0, z: 1 } }, false));
+      await t.wait(2500);
+      await t.shot('garden-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Structural analysis, stage S5 (docs/plan-fem.md §14): second order (P-Δ), the critical load factors αcr and their class, a footing on Winkler's bed, a brace that works in tension only.
     id: 'analysis-stability',
     touches: ['core', 'architecture', 'structure', 'analysis'],
