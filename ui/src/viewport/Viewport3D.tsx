@@ -93,6 +93,7 @@ import { useDrawing, type DrawingDto } from './drawing';
 import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddShapes, onCut, sectionPieces, sectionPlanes, sectionPose, textFont, textQuad, useClip3d, useSection3d, type ClipPlane, type DrawingText, type ViewFrameDto } from './section3d';
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
+import { MergedLayer, mergeWanted } from './merged3d';
 import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
@@ -415,6 +416,8 @@ function clipped(item: RenderItem, planes: readonly THREE.Plane[]): boolean {
 function highlight(group: THREE.Object3D, on: boolean, hex: string = selectionColour(), glow = 0.45) {
   const lit = new THREE.Color(hex);
   group.traverse((c) => {
+    // Lit: drawn as itself, not merged (merged3d.ts).
+    c.userData.lit = on;
     // Linework has no faces to glow: its lines take the selection's colour.
     if (typeof c.userData.linework === 'string') { (c as THREE.LineSegments).material = on ? lineworkMaterial(hex) : c.userData.linework ? lineworkMaterial(c.userData.linework) : UNSEEN_LINE; return; }
     const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -659,6 +662,8 @@ export function Viewport3D() {
   const items = useRef(new Map<string, { item: RenderItem; object: THREE.Group }>());
   /** The elements drawn as instances of shared meshes (instancing.ts). */
   const instances = useRef<InstanceLayer | null>(null);
+  /** The elements drawn merged by material and chunk (merged3d.ts, decision 1206). */
+  const merged = useRef<MergedLayer | null>(null);
   /** The realistic view's detailed plants (vegetation3d.ts), and the plantings' render items already asked about. */
   const vegetation = useRef<VegetationLayer | null>(null);
   const vegAsked = useRef(new WeakSet<RenderItem>());
@@ -1172,6 +1177,13 @@ export function Viewport3D() {
     const layer = new InstanceLayer(EDGES);
     s.add(layer.group);
     instances.current = layer;
+    // The elements drawn merged (forum topic 391, decision 1206): a tower's tens of thousands of draws become a few hundred.
+    const mergedLayer = new MergedLayer(() => invalidate.current());
+    mergedLayer.attach(s);
+    s.userData.merged = mergedLayer;
+    // The measuring scripts read the scene in development (scripts/perf-3d-view.mjs).
+    if (import.meta.env.DEV) (window as unknown as { __lapinScene?: THREE.Scene }).__lapinScene = s;
+    merged.current = mergedLayer;
     const veg = new VegetationLayer();
     veg.group.visible = false;
     s.add(veg.group);
@@ -1596,6 +1608,9 @@ export function Viewport3D() {
     });
     const draw = () => {
       relevel();
+      // Merged in the drawing and diagram displays, not while the path tracer draws (its scene is built from the elements).
+      const prof = useRenderProfile.getState().profile;
+      mergedLayer.enabled = mergeWanted() && (prof === 'drawing' || prof === 'diagram') && !useRenderMode.getState().on;
       if (veg.group.visible) {
         if (veg.relevel(lodCamera())) shadowsStale = true;
         if (host.current) host.current.dataset.vegetation = `${veg.last.plants}/${veg.last.triangles}/${veg.last.batches}/${veg.last.levels.join(',')}`;
@@ -1613,6 +1628,9 @@ export function Viewport3D() {
         host.current.dataset.cloudPoints = String(clouds.drawn());
         host.current.dataset.splats = String(splats.drawn());
         host.current.dataset.splatSh = String(splats.shDrawn());
+        // The merged drawing (decision 1206): elements merged / drawn alone / merged draws (scripts/perf-3d-view.mjs reads it).
+        const ms = mergedLayer.stats;
+        host.current.dataset.merged = `${ms.merged}/${ms.alone}/${ms.batches}`;
         const p = probes.stats();
         host.current.dataset.probes = `${p.baked}/${p.slots}/${p.probes}/${p.waiting}`;
         const g = roomLight.stats();
@@ -1626,6 +1644,7 @@ export function Viewport3D() {
     // Anything drawn again but the camera's own move may change what casts a shadow.
     invalidate.current = () => {
       shadowsStale = true;
+      mergedLayer.stale();
       schedule();
     };
     controls.addEventListener('change', schedule);
@@ -2394,6 +2413,8 @@ export function Viewport3D() {
       layer.batches.clear();
       layer.known.clear();
       instances.current = null;
+      mergedLayer.dispose();
+      merged.current = null;
       veg.dispose();
       vegetation.current = null;
       scene.current = null;
@@ -2684,6 +2705,8 @@ export function Viewport3D() {
     if (layer) { layer.sync(render, meshes); layer.restyle(seen, [...shown], visualStyle, layers); }
     // New materials (a rebuilt element) lose their pictures too in the diagram display.
     flatTextures(s, renderProfile === 'diagram');
+    // The merged drawing follows: elements added or rebuilt merged a moment later, the others compared on the next frame.
+    merged.current?.sync(live);
     boxDirty.current();
     traceDirty.current();
     invalidate.current();

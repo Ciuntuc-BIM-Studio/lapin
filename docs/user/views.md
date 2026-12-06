@@ -241,6 +241,8 @@ View → **Display quality** sets how the 3D view renders, on this computer:
 - **Realistic**: the sky behind the model and a ground under it (where the project has no terrain), and glass the light comes through. For presenting, on a good graphics card.
 - **Diagram**: soft volumes like a card model, with the sun’s soft shadows and thin light-grey edges on a light background. For massing and volume studies (see *Diagram display* below).
 
+In **Drawing** and **Diagram**, the 3D view draws the elements that look alike together: the faces of one material and the edges of a few storeys are sent to the graphics card at once, not element by element. A tower of thirty storeys shown whole turns as smoothly as a house. Nothing changes in what you see or select: an element you select, hover, hide or move is drawn on its own while you work on it, and joins the others again a moment later. **Medium** and **Realistic** still draw each element on its own, so on a very large model they turn more slowly.
+
 ![A house in the realistic view](shots/view-realistic.webp)
 
 #### Diagram display

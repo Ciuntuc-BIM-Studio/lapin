@@ -239,6 +239,8 @@ Vedere → **Calitate afișare** stabilește cum se desenează vederea 3D, pe ac
 - **Realist**: cerul în spatele modelului și un teren sub el (unde proiectul nu are teren), și sticlă prin care trece lumina. Pentru prezentări, pe o placă grafică bună.
 - **Diagramă**: volume moi, ca o machetă din carton, cu umbrele line ale soarelui și muchii subțiri, gri deschis, pe fundal luminos. Pentru studii de volumetrie (vezi *Afișarea ca diagramă*, mai jos).
 
+În **Desen** și **Diagramă**, vederea 3D desenează împreună elementele care arată la fel: fețele unui material și muchiile câtorva etaje pleacă spre placa grafică dintr-odată, nu element cu element. Un turn de treizeci de etaje văzut întreg se rotește la fel de lin ca o casă. Nu se schimbă nimic din ce vezi sau selectezi: un element pe care îl selectezi, peste care treci cu mouse-ul, pe care îl ascunzi sau îl muți se desenează singur cât lucrezi cu el și se alătură celorlalte puțin după aceea. **Mediu** și **Realist** desenează încă fiecare element separat, deci pe un model foarte mare se rotesc mai încet.
+
 ![O casă în vederea realistă](shots/view-realistic.webp)
 
 #### Afișarea ca diagramă
