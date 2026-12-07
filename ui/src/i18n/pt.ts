@@ -477,7 +477,6 @@ export const PT: Record<string, string> = {
   "Kept as classified solids": "Mantidos como sólidos classificados",
   "Reading their shapes…": "A ler as formas…",
   "Nothing to classify: select Studio solids or imported elements.": "Nada a classificar: selecione sólidos do Studio ou elementos importados.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Cada sólido é lido pela sua forma. Verifique as classes e depois Classificar. Só paredes, lajes, pilares e vigas se tornam nativos; as outras classes são dadas aos sólidos.",
   "Native elements and voids are left out.": "Os elementos nativos e os vazios ficam de fora.",
   "Confidence": "Confiança",
   "Native": "Nativo",
@@ -500,9 +499,13 @@ export const PT: Record<string, string> = {
   "a void cuts, it is no element": "um vazio corta, não é um elemento",
   "no recogniser took it": "nenhum reconhecedor o aceitou",
   "its body is no prism": "o seu corpo não é um prisma",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Cada sólido é lido pela sua forma. Verifique as classes e depois Classificar. Paredes, lajes, coberturas, pilares e vigas tornam-se nativos, e portas e janelas tornam-se verdadeiras na parede onde estão; as outras classes são dadas aos sólidos.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "uma cobertura faz-se de uma placa de uma só espessura, uma caixa inclinada num só sentido",
+  "it does not lean": "não está inclinada",
+  "it leans two ways (its eave is not level)": "inclina-se em dois sentidos (o seu beirado não está nivelado)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Placa numa parede",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Cada sólido é lido pela sua forma. Verifique as classes e depois Classificar. Paredes, lajes, pilares e vigas tornam-se nativos, e portas e janelas tornam-se verdadeiras na parede onde estão; as outras classes são dadas aos sólidos.",
   "it stands in no straight native wall": "não está em nenhuma parede nativa reta",
   "no module places doors and windows in walls": "nenhum módulo coloca portas e janelas em paredes",
   // Layers by IFC class (in-app idea #232, decision 1400).

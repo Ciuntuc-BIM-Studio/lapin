@@ -477,7 +477,6 @@ export const DA: Record<string, string> = {
   "Kept as classified solids": "Beholdt som klassificerede legemer",
   "Reading their shapes…": "Læser deres former…",
   "Nothing to classify: select Studio solids or imported elements.": "Intet at klassificere: vælg Studio-legemer eller importerede elementer.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Hvert legeme læses ud fra sin form. Tjek klasserne, og vælg så Klassificér. Kun vægge, dæk, søjler og bjælker gøres native; de andre klasser gives til legemerne.",
   "Native elements and voids are left out.": "Native elementer og udsparinger udelades.",
   "Confidence": "Sikkerhed",
   "Native": "Native",
@@ -500,9 +499,13 @@ export const DA: Record<string, string> = {
   "a void cuts, it is no element": "en udsparing skærer, den er intet element",
   "no recogniser took it": "ingen genkender tog den",
   "its body is no prism": "dens legeme er intet prisme",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Hvert legeme læses efter sin form. Kontrollér klasserne, og klik derefter på Klassificér. Vægge, dæk, tage, søjler og bjælker gøres native, og døre og vinduer bliver rigtige i den væg, de står i; de andre klasser gives til legemerne.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "et tag laves af en plade med én tykkelse, en kasse der hælder én vej",
+  "it does not lean": "den hælder ikke",
+  "it leans two ways (its eave is not level)": "den hælder to veje (dens tagfod er ikke vandret)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Plade i en væg",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Hvert legeme læses efter sin form. Kontrollér klasserne, og klik derefter på Klassificér. Vægge, dæk, søjler og bjælker gøres native, og døre og vinduer bliver rigtige i den væg, de står i; de andre klasser gives til legemerne.",
   "it stands in no straight native wall": "den står ikke i nogen lige native væg",
   "no module places doors and windows in walls": "intet modul placerer døre og vinduer i vægge",
   // Layers by IFC class (in-app idea #232, decision 1400).

@@ -79,9 +79,15 @@ conversion of **Studio solids** (not only references) to native elements, and th
    the elements' shape representations (`Step.Observer` notes them as they are written); the import reads another program's
    assignments (and IfcPresentationLayerWithStyle) onto its elements, the file's layers made in the project. A solid made native
    keeps its layer (`MeshRecognition`). Tests: `ClassLayersTests` (7), `classLayersModel.test.ts` (3).
-3. **Stage 3 — more shapes made native.** Roofs from leaning plates (a roof plane of the roof configurator, or a sloped
-   slab), stepped and L-shaped walls (a wall per straight run, joined), slabs with holes and sloped edges (a slab's edge
-   angle), round and polygonal columns, beams on a slope (a member), footings (a block under a column or wall).
+3. **Stage 3 — more shapes made native.** **Roofs from leaning plates (done, 07.12.2026, decision 1402):** a leaning plate classed
+   IfcRoof (a box of one thickness, its eave level) is told to the roofs' recogniser as a roof of one plane
+   (`BimifyShapes.RoofIntent`, the reference's `fileIntent` read by `MeshRecognition` as the element's intent, as Archicad's
+   roof planes are, `ForeignRoofs.FromIntent`): the contour from the top's low edge (an eave cut square) to the underside's high
+   edge (a gable cut square to the slope: `eaveCut: square` on a gable edge, `Roof.SquareGables`), its sides plumb gables, no
+   overhang, one layer of the plate's thickness in its material; the gate measures the roof against the plate (open question 1:
+   IfcRoof, exported with its slab). A plate leaning two ways, or no box, stays a classed solid with why. Tests:
+   `BimifyRoofTests` (2). **Left:** stepped and L-shaped walls (a wall per straight run, joined), slabs with holes and sloped
+   edges, round and polygonal columns, beams on a slope (a member), footings, several plates meeting at a ridge as one roof.
 4. **Stage 4 — doors and windows (done, 07.12.2026, decision 1401).** `studio.classify` reads a standing plate whose box lies
    mostly inside a larger standing plate selected, or inside a native wall (`IWallFills.HostOf`), as a door when its underside is
    on the wall's base (within 5 cm), else a window (row `inWall`, at least 80 %); a solid cut away whole by the wall it stands in

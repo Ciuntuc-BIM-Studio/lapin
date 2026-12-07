@@ -477,7 +477,6 @@ export const ZH: Record<string, string> = {
   "Kept as classified solids": "保留为已分类实体",
   "Reading their shapes…": "正在读取形状……",
   "Nothing to classify: select Studio solids or imported elements.": "没有可分类的内容：请选择 Studio 实体或导入的图元。",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "每个实体按其形状读取。检查类别，然后点击分类。只有墙、楼板、柱和梁会转为原生；其他类别赋予实体。",
   "Native elements and voids are left out.": "原生图元和空洞不包括在内。",
   "Confidence": "置信度",
   "Native": "原生",
@@ -500,9 +499,13 @@ export const ZH: Record<string, string> = {
   "a void cuts, it is no element": "空洞用于切割，不是图元",
   "no recogniser took it": "没有识别器接受它",
   "its body is no prism": "它的实体不是棱柱",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "每个实体按其形状读取。检查类别，然后点击分类。墙、楼板、屋顶、柱和梁变为原生构件，门和窗在其所在的墙中变为真正的门窗；其他类别赋给实体。",
+  "a roof is made of a plate of one thickness, a box leaning one way": "屋顶由一块等厚的板构成，即向一个方向倾斜的长方体",
+  "it does not lean": "它没有倾斜",
+  "it leans two ways (its eave is not level)": "它向两个方向倾斜（其檐口不水平）",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "墙中的板",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "每个实体按其形状读取。检查类别，然后点击分类。墙、楼板、柱和梁变为原生构件，门和窗在其所在的墙中变为真正的门窗；其他类别赋给实体。",
   "it stands in no straight native wall": "它不在任何直的原生墙中",
   "no module places doors and windows in walls": "没有模块能把门窗放进墙",
   // Layers by IFC class (in-app idea #232, decision 1400).

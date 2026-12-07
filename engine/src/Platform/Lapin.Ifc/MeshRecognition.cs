@@ -50,6 +50,13 @@ public static class MeshRecognition
     /// </summary>
     public const string LayersKey = "fileLayers", AxisKey = "fileAxis", ArcKey = "fileArc";
 
+    /// <summary>
+    /// A reference's attribute: what its maker says it is, as a recogniser's <see cref="ForeignElement.Intent"/> (decision 1402: a free
+    /// leaning plate's roof plane, <c>{kind: "roof", contour, z, edges, layers}</c>), offered even where no prism reads its body; the
+    /// gate still measures the body.
+    /// </summary>
+    public const string IntentKey = "fileIntent";
+
     static IReadOnlyList<(string Material, double Thickness, bool Core)>? FileLayers(Entity e) =>
         e.Attrs[LayersKey] is JsonArray a && a.Count > 0
             ? [.. a.OfType<JsonObject>().Select(l => ((string?)l["material"] ?? "Layer", Json.Number(l["thickness"]) ?? 0, l["core"] is JsonValue c && c.TryGetValue<bool>(out var b) && b))]
@@ -177,13 +184,14 @@ public static class MeshRecognition
             var bodyRecognizers = whole == null ? [] : bodies.Where(r => r.Takes(cls) && r.Takes(whole)).ToList();
             // A curved wall its program describes by its arc (decision 1097): no prism reads it.
             var curved = cls is IfcClass.Wall or "IfcWallStandardCase" && openings.Count == 0 ? CurvedWall(current, cls, storey, all, Properties(current)) : null;
-            if (prisms.Count == 0 && bodyRecognizers.Count == 0 && curved == null) { ctx.Skip("its body is no prism"); continue; }
+            var told = current.Attrs[IntentKey] as JsonObject;
+            if (prisms.Count == 0 && bodyRecognizers.Count == 0 && curved == null && told == null) { ctx.Skip("its body is no prism"); continue; }
             var box = (new Vec3(all.Min(p => p.X), all.Min(p => p.Y), all.Min(p => p.Z)), new Vec3(all.Max(p => p.X), all.Max(p => p.Y), all.Max(p => p.Z)));
             // Its program's layers and line (decision 1097), when it gave them.
             var fileAxis = current.Attrs[AxisKey] is JsonArray { Count: 2 } ax && Point3(ax[0]) is { } ax0 && Point3(ax[1]) is { } ax1 ? new[] { ax0, ax1 } : null;
-            var foreign = (prisms.Count == 0 ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
+            var foreign = (prisms.Count == 0 && told == null ? null : new ForeignElement(current.Id, cls, current.PredefinedType, current.Name, current.Str("objectType"), storey, prisms, null, openings,
                 current.Str(TypeNameKey), null, FileLayers(current), null, Properties(current), Axis: fileAxis, Box: box, Top: read.Count == 1 ? read[0]?.Top : null,
-                Taper: read.Count == 1 ? read[0]?.Taper : null));
+                Taper: read.Count == 1 ? read[0]?.Taper : null, Intent: (JsonObject?)told?.DeepClone()));
             // The reference and its fills go; a recogniser makes them anew with the same ids, or they come back as they were.
             var saved = new[] { current }.Concat(fills).Select(x => (E: x, By: Related(edit.Model, x.Id))).ToList();
             foreach (var (x, _) in saved) edit.Remove(x.Id);

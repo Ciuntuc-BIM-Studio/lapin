@@ -477,7 +477,6 @@ export const LO: Record<string, string> = {
   "Kept as classified solids": "ເກັບໄວ້ເປັນຮູບຊົງຕັນທີ່ຈັດປະເພດແລ້ວ",
   "Reading their shapes…": "ກຳລັງອ່ານຮູບຮ່າງ…",
   "Nothing to classify: select Studio solids or imported elements.": "ບໍ່ມີຫຍັງໃຫ້ຈັດປະເພດ: ເລືອກຮູບຊົງຕັນ Studio ຫຼື ອົງປະກອບທີ່ນຳເຂົ້າ.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "ຮູບຊົງຕັນແຕ່ລະອັນຖືກອ່ານຕາມຮູບຮ່າງຂອງມັນ. ກວດເບິ່ງປະເພດ ແລ້ວກົດ ຈັດປະເພດ. ມີແຕ່ຝາ, ພື້ນ, ເສົາ ແລະ ຄານ ທີ່ເຮັດເປັນເນທີຟ; ປະເພດອື່ນຖືກມອບໃຫ້ຮູບຊົງຕັນ.",
   "Native elements and voids are left out.": "ອົງປະກອບເນທີຟ ແລະ ຊ່ອງວ່າງ ຖືກປະໄວ້.",
   "Confidence": "ຄວາມໝັ້ນໃຈ",
   "Native": "ເນທີຟ",
@@ -500,9 +499,13 @@ export const LO: Record<string, string> = {
   "a void cuts, it is no element": "ຊ່ອງວ່າງຕັດ, ມັນບໍ່ແມ່ນອົງປະກອບ",
   "no recogniser took it": "ບໍ່ມີຕົວຮັບຮູ້ໃດຮັບມັນ",
   "its body is no prism": "ຕົວຂອງມັນບໍ່ແມ່ນປຣິຊຶມ",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ແຕ່ລະກ້ອນແຂງຖືກອ່ານຕາມຮູບຮ່າງຂອງມັນ. ກວດຄລາສ, ແລ້ວກົດຈັດຄລາສ. ຝາ, ພື້ນ, ຫຼັງຄາ, ເສົາ ແລະ ຄານກາຍເປັນແບບເດີມ, ແລະ ປະຕູ ແລະ ປ່ອງຢ້ຽມກາຍເປັນຂອງແທ້ໃນຝາທີ່ມັນຢູ່; ຄລາສອື່ນໆມອບໃຫ້ກ້ອນແຂງ.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "ຫຼັງຄາເຮັດຈາກແຜ່ນທີ່ໜາເທົ່າກັນ, ກ່ອງທີ່ອຽງທາງດຽວ",
+  "it does not lean": "ມັນບໍ່ອຽງ",
+  "it leans two ways (its eave is not level)": "ມັນອຽງສອງທາງ (ຂອບລຸ່ມຂອງມັນບໍ່ທ່ຽງ)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "ແຜ່ນໃນຝາ",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ແຕ່ລະກ້ອນແຂງຖືກອ່ານຕາມຮູບຮ່າງຂອງມັນ. ກວດຄລາສ, ແລ້ວກົດຈັດຄລາສ. ຝາ, ພື້ນ, ເສົາ ແລະ ຄານກາຍເປັນແບບເດີມ, ແລະ ປະຕູ ແລະ ປ່ອງຢ້ຽມກາຍເປັນຂອງແທ້ໃນຝາທີ່ມັນຢູ່; ຄລາສອື່ນໆມອບໃຫ້ກ້ອນແຂງ.",
   "it stands in no straight native wall": "ມັນບໍ່ໄດ້ຢູ່ໃນຝາແບບເດີມທີ່ຊື່ໃດເລີຍ",
   "no module places doors and windows in walls": "ບໍ່ມີໂມດູນໃດວາງປະຕູ ແລະ ປ່ອງຢ້ຽມໃນຝາ",
   // Layers by IFC class (in-app idea #232, decision 1400).

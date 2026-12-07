@@ -477,7 +477,6 @@ export const PL: Record<string, string> = {
   "Kept as classified solids": "Zachowane jako sklasyfikowane bryły",
   "Reading their shapes…": "Odczytywanie kształtów…",
   "Nothing to classify: select Studio solids or imported elements.": "Nic do sklasyfikowania: zaznacz bryły Studio lub zaimportowane elementy.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Każda bryła jest odczytywana po kształcie. Sprawdź klasy, potem Klasyfikuj. Tylko ściany, stropy, słupy i belki stają się natywne; pozostałe klasy są nadawane bryłom.",
   "Native elements and voids are left out.": "Elementy natywne i otwory są pomijane.",
   "Confidence": "Pewność",
   "Native": "Natywny",
@@ -500,9 +499,13 @@ export const PL: Record<string, string> = {
   "a void cuts, it is no element": "otwór tnie, nie jest elementem",
   "no recogniser took it": "żaden rozpoznawacz go nie przyjął",
   "its body is no prism": "jego bryła nie jest graniastosłupem",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Każda bryła jest odczytywana z jej kształtu. Sprawdź klasy, potem Klasyfikuj. Ściany, stropy, dachy, słupy i belki stają się natywne, a drzwi i okna stają się prawdziwymi w ścianie, w której stoją; pozostałe klasy otrzymują bryły.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "dach powstaje z płyty jednej grubości, prostopadłościanu nachylonego w jedną stronę",
+  "it does not lean": "nie jest nachylona",
+  "it leans two ways (its eave is not level)": "jest nachylona w dwie strony (jej okap nie jest poziomy)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Płyta w ścianie",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Każda bryła jest odczytywana z jej kształtu. Sprawdź klasy, potem Klasyfikuj. Ściany, stropy, słupy i belki stają się natywne, a drzwi i okna stają się prawdziwymi w ścianie, w której stoją; pozostałe klasy otrzymują bryły.",
   "it stands in no straight native wall": "nie stoi w żadnej prostej natywnej ścianie",
   "no module places doors and windows in walls": "żaden moduł nie osadza drzwi i okien w ścianach",
   // Layers by IFC class (in-app idea #232, decision 1400).

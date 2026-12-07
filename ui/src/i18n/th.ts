@@ -477,7 +477,6 @@ export const TH: Record<string, string> = {
   "Kept as classified solids": "เก็บไว้เป็นรูปทรงตันที่จัดประเภทแล้ว",
   "Reading their shapes…": "กำลังอ่านรูปทรง…",
   "Nothing to classify: select Studio solids or imported elements.": "ไม่มีอะไรให้จัดประเภท: เลือกรูปทรงตัน Studio หรือองค์ประกอบที่นำเข้า.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "รูปทรงตันแต่ละชิ้นถูกอ่านจากรูปทรงของมัน ตรวจสอบประเภท แล้วกด จัดประเภท มีเพียงผนัง พื้น เสา และคานที่แปลงเป็นแบบเนทีฟ ประเภทอื่นจะกำหนดให้รูปทรงตัน.",
   "Native elements and voids are left out.": "องค์ประกอบแบบเนทีฟและช่องว่างจะถูกข้ามไป.",
   "Confidence": "ความมั่นใจ",
   "Native": "เนทีฟ",
@@ -500,9 +499,13 @@ export const TH: Record<string, string> = {
   "a void cuts, it is no element": "ช่องว่างใช้ตัด ไม่ใช่องค์ประกอบ",
   "no recogniser took it": "ไม่มีตัวจดจำใดรับมัน",
   "its body is no prism": "ตัวของมันไม่ใช่ปริซึม",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ของแข็งแต่ละชิ้นถูกอ่านตามรูปทรง ตรวจคลาส แล้วกดจัดคลาส ผนัง พื้น หลังคา เสา และคานจะกลายเป็นแบบเนทีฟ ส่วนประตูและหน้าต่างจะกลายเป็นของจริงในผนังที่มันอยู่ คลาสอื่นจะให้กับของแข็ง.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "หลังคาทำจากแผ่นที่หนาเท่ากัน กล่องที่เอียงไปทางเดียว",
+  "it does not lean": "มันไม่เอียง",
+  "it leans two ways (its eave is not level)": "มันเอียงสองทาง (ชายคาไม่ได้ระดับ)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "แผ่นในผนัง",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "ของแข็งแต่ละชิ้นถูกอ่านตามรูปทรง ตรวจคลาส แล้วกดจัดคลาส ผนัง พื้น เสา และคานจะกลายเป็นแบบเนทีฟ ส่วนประตูและหน้าต่างจะกลายเป็นของจริงในผนังที่มันอยู่ คลาสอื่นจะให้กับของแข็ง.",
   "it stands in no straight native wall": "มันไม่ได้อยู่ในผนังเนทีฟแนวตรงใดเลย",
   "no module places doors and windows in walls": "ไม่มีโมดูลใดวางประตูและหน้าต่างในผนัง",
   // Layers by IFC class (in-app idea #232, decision 1400).

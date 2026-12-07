@@ -479,7 +479,6 @@ export const UK: Record<string, string> = {
   "Kept as classified solids": "Залишено як класифіковані тіла",
   "Reading their shapes…": "Читання форм…",
   "Nothing to classify: select Studio solids or imported elements.": "Нічого класифікувати: виберіть тіла Studio або імпортовані елементи.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Кожне тіло читається за його формою. Перевірте класи, потім Класифікувати. Нативними стають лише стіни, перекриття, колони й балки; інші класи надаються тілам.",
   "Native elements and voids are left out.": "Нативні елементи та прорізи пропускаються.",
   "Confidence": "Упевненість",
   "Native": "Нативний",
@@ -502,9 +501,13 @@ export const UK: Record<string, string> = {
   "a void cuts, it is no element": "проріз вирізає, це не елемент",
   "no recogniser took it": "жоден розпізнавач його не прийняв",
   "its body is no prism": "його тіло не призма",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Кожне тіло читається за його формою. Перевірте класи, потім Класифікувати. Стіни, перекриття, дахи, колони й балки стають нативними, а двері й вікна — справжніми в стіні, де стоять; інші класи даються тілам.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "дах робиться з пластини однієї товщини, бруска з нахилом в один бік",
+  "it does not lean": "вона не нахилена",
+  "it leans two ways (its eave is not level)": "вона нахилена у два боки (її звис не горизонтальний)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Пластина в стіні",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Кожне тіло читається за його формою. Перевірте класи, потім Класифікувати. Стіни, перекриття, колони й балки стають нативними, а двері й вікна — справжніми в стіні, де стоять; інші класи даються тілам.",
   "it stands in no straight native wall": "воно не стоїть у жодній прямій нативній стіні",
   "no module places doors and windows in walls": "жоден модуль не ставить двері й вікна у стіни",
   // Layers by IFC class (in-app idea #232, decision 1400).

@@ -15,10 +15,10 @@ namespace Lapin.Studio;
 public sealed partial class StudioModule
 {
     /// <summary>
-    /// The classes made native from a free solid: those the recognisers rebuild from a prism, and doors and windows, placed in the
-    /// wall they stand in (decision 1401).
+    /// The classes made native from a free solid: those the recognisers rebuild from a prism, a leaning plate as a roof of one plane
+    /// (decision 1402), and doors and windows, placed in the wall they stand in (decision 1401).
     /// </summary>
-    public static readonly string[] BimifyNative = [IfcClass.Wall, IfcClass.Slab, IfcClass.Column, IfcClass.Beam, IfcClass.Door, IfcClass.Window];
+    public static readonly string[] BimifyNative = [IfcClass.Wall, IfcClass.Slab, IfcClass.Roof, IfcClass.Column, IfcClass.Beam, IfcClass.Door, IfcClass.Window];
 
     /// <summary>A door's underside within this of its wall's base: lower, a window's sill (decision 1401).</summary>
     const double DoorSill = 0.05;
@@ -144,6 +144,13 @@ public sealed partial class StudioModule
         };
     }
 
+    /// <summary>The roof plane a leaning plate is (<see cref="BimifyShapes.RoofIntent"/>), its one layer of the solid's material; null with why.</summary>
+    static JsonObject? RoofOf(IModelView m, Entity e, IReadOnlyList<Solid> solids, out string? why)
+    {
+        var material = OwnMaterial(m, e) is { } mat ? m.Get(mat)?.Name ?? mat : "Roof";
+        return BimifyShapes.RoofIntent(solids, material, out why);
+    }
+
     /// <summary>What a 3D-to-BIM element is: a Studio solid (<c>solid</c>), a reference drawn from its body (<c>reference</c>); null for a native element or a void.</summary>
     internal static string? BimifyKind(Entity e)
     {
@@ -256,13 +263,26 @@ public sealed partial class StudioModule
             if (parts.Count == 0 || s.Storey.Length == 0) { Keep(s.Classed, "it has no body"); continue; }
             var body = StoredBodies.Write(parts.Select(p => (p.Name, p.Color, (IReadOnlyList<Vec3>)p.Solid.Vertices, (IReadOnlyList<(int, int, int)>)Measure.Triangles(p.Solid).ToList())));
             var cls = s.Classed.Str("exportAs") ?? s.Classed.Class;
+            // A roof: the plane its plate is, told to the roofs' recogniser (decision 1402).
+            JsonObject? roof = null;
+            if (cls == IfcClass.Roof && (roof = RoofOf(ctx.Model, s.Classed, [.. parts.Select(p => p.Solid)], out var roofWhy)) == null) { Keep(s.Classed, roofWhy!); continue; }
             ctx.Remove(s.Classed.Id);
             var offeredAttrs = new JsonObject { [StoredBodies.Key] = body };
+            if (roof != null) offeredAttrs[MeshRecognition.IntentKey] = roof;
             // Its layer goes with it (decision 1400).
             if (s.Classed.Str(ClassLayers.ElementKey) is { Length: > 0 } layer) offeredAttrs[ClassLayers.ElementKey] = layer;
             ctx.Add(new Entity(s.Classed.Id, cls, s.Classed.Name, offeredAttrs, s.Classed.PredefinedType));
             Spatial.Contain(ctx, s.Storey, s.Classed.Id);
             offered.Add(s);
+        }
+        // A mesh's roof likewise, told for the recognition only.
+        foreach (var id in references.ToList())
+        {
+            if (ctx.Model.Get(id) is not { } r || (r.Str("exportAs") ?? r.Class) != IfcClass.Roof) continue;
+            if (RoofOf(ctx.Model, r, ctx.Query.Geometry(id)?.Parts.Select(p => p.Solid).ToList() ?? [], out var roofWhy) is not { } told) { references.Remove(id); Keep(r, roofWhy!); continue; }
+            var ra = r.CloneAttrs();
+            ra[MeshRecognition.IntentKey] = told;
+            ctx.Replace(r.With(attrs: ra));
         }
         var ids = offered.Select(s => s.Classed.Id).Concat(references).ToList();
         var report = ids.Count > 0 ? MeshRecognition.Recognize(ctx, ctx.Services, ids, outlineSections: true) : MeshRecognitionReport.None;
@@ -335,6 +355,12 @@ public sealed partial class StudioModule
         {
             if (ctx.Model.Get(id) is { } now && !StoredBodies.Has(now)) { converted.Add((JsonNode)id); continue; }
             if (ctx.Model.Get(id) is not { } still) continue;
+            if (still.Attrs[MeshRecognition.IntentKey] != null)
+            {
+                var sa = still.CloneAttrs();
+                sa.Remove(MeshRecognition.IntentKey);
+                ctx.Replace(still = still.With(attrs: sa));
+            }
             var cls = still.Str("exportAs") ?? still.Class;
             if (IsFill(cls))
             {

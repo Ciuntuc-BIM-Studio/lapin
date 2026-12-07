@@ -96,6 +96,8 @@ public static class ForeignRoofs
             var gable = (string?)x["kind"] == "gable";
             var o = new JsonObject { ["kind"] = gable ? "gable" : "eave", ["pitch"] = Math.Round(Json.Number(x["pitch"]) ?? 0, 6), ["overhang"] = Math.Round(Json.Number(x["overhang"]) ?? 0, 6) };
             if (!gable) o[Roof.EaveCutKey] = (string?)x["cut"] == "square" ? "square" : "plumb";
+            // A gable square to the slope (decision 1402: a free leaning plate's high end).
+            else if ((string?)x["cut"] == "square") o[Roof.EaveCutKey] = "square";
             return (JsonNode)o;
         })]);
         attrs["layers"] = new JsonArray([.. layers.Select(l =>

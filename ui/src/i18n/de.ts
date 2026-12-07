@@ -477,7 +477,6 @@ export const DE: Record<string, string> = {
   "Kept as classified solids": "Als klassifizierte Körper behalten",
   "Reading their shapes…": "Formen werden gelesen…",
   "Nothing to classify: select Studio solids or imported elements.": "Nichts zu klassifizieren: Wählen Sie Studio-Körper oder importierte Elemente.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Jeder Körper wird nach seiner Form gelesen. Prüfen Sie die Klassen, dann Klassifizieren. Nur Wände, Decken, Stützen und Träger werden nativ; die anderen Klassen erhalten die Körper.",
   "Native elements and voids are left out.": "Native Elemente und Aussparungen werden ausgelassen.",
   "Confidence": "Sicherheit",
   "Native": "Nativ",
@@ -500,9 +499,13 @@ export const DE: Record<string, string> = {
   "a void cuts, it is no element": "eine Aussparung schneidet, sie ist kein Element",
   "no recogniser took it": "kein Erkenner hat es übernommen",
   "its body is no prism": "sein Körper ist kein Prisma",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Jeder Körper wird nach seiner Form gelesen. Prüfen Sie die Klassen und klicken Sie dann auf Klassifizieren. Wände, Decken, Dächer, Stützen und Träger werden nativ, Türen und Fenster werden echte in der Wand, in der sie stehen; die anderen Klassen erhalten die Körper.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "ein Dach entsteht aus einer Platte gleicher Dicke, einem in eine Richtung geneigten Quader",
+  "it does not lean": "sie ist nicht geneigt",
+  "it leans two ways (its eave is not level)": "sie neigt sich in zwei Richtungen (ihre Traufe ist nicht waagerecht)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Platte in einer Wand",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Jeder Körper wird nach seiner Form gelesen. Prüfen Sie die Klassen und klicken Sie dann auf Klassifizieren. Wände, Decken, Stützen und Träger werden nativ, Türen und Fenster werden echte in der Wand, in der sie stehen; die anderen Klassen erhalten die Körper.",
   "it stands in no straight native wall": "sie steht in keiner geraden nativen Wand",
   "no module places doors and windows in walls": "kein Modul setzt Türen und Fenster in Wände",
   // Layers by IFC class (in-app idea #232, decision 1400).

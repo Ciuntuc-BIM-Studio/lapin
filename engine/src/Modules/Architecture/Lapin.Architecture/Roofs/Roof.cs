@@ -160,8 +160,9 @@ public static class Roof
             var kind = (string?)o?["kind"] switch { "gable" => EdgeKind.Gable, "eave" => EdgeKind.Eave, _ => kinds[i] };
             var p = Json.Number(o?["pitch"]) ?? pitch;
             var oh = Json.Number(o?["overhang"]) ?? (kind == EdgeKind.Gable ? rake : overhang);
-            var square = ((string?)o?["eaveCut"] ?? roof.Str(EaveCutKey)) == "square";
-            return new EdgeRule(kind, p, oh, square && kind == EdgeKind.Eave);
+            // An eave square by its own say or the roof's; a gable only by its own (decision 1402: a free leaning plate's high end, square to its slope).
+            var square = kind == EdgeKind.Eave ? ((string?)o?["eaveCut"] ?? roof.Str(EaveCutKey)) == "square" : (string?)o?["eaveCut"] == "square";
+            return new EdgeRule(kind, p, oh, square);
         }).ToList();
     }
 
@@ -590,15 +591,16 @@ public static class Roof
             }
             // Planes of another pitch beside it (decision 1031): the band meets theirs on its true joint, not on a plumb cut over the
             // undersides' ridge or hip, where the steeper band's top would stand above the other's.
+            List<(Vec3 Point, Vec3 Normal)> square = [.. SquareGables(r, shape, p)];
+            if (SquareEave(r, shape, p) is { } se) square.Add(se);
             if (holes.Count == 0 && Joined(shape, i, from, depth) is { } joined)
             {
-                List<(Vec3 Point, Vec3 Normal)> cuts = [.. joined.Cuts];
-                if (SquareEave(r, shape, p) is { } se) cuts.Add(se);
+                List<(Vec3 Point, Vec3 Normal)> cuts = [.. joined.Cuts, .. square];
                 if (Prism.ExtrudeClipped(joined.Profile, new Vec3(0, 0, depth / cos), cuts, tag) is { } j) { o.Add((i, j)); continue; }
             }
-            if (holes.Count == 0 && SquareEave(r, shape, p) is { } cut)
+            if (holes.Count == 0 && square.Count > 0)
             {
-                if (Prism.ExtrudeClipped(profile, new Vec3(0, 0, depth / cos), [cut], tag) is { } c) o.Add((i, c));
+                if (Prism.ExtrudeClipped(profile, new Vec3(0, 0, depth / cos), square, tag) is { } c) o.Add((i, c));
                 continue;
             }
             if (Prism.Extrude(profile, holes, new Vec3(0, 0, depth / cos), tag) is { } s) o.Add((i, s));
@@ -707,6 +709,33 @@ public static class Roof
         var low = p.Points.MinBy(q => q.Z);
         var top = low with { Z = low.Z + r.Thickness / Math.Cos(rad) };
         return (top, along);
+    }
+
+    /// <summary>
+    /// The planes a square gable cuts a plane's band with (decision 1402): a gable edge of the outline told <c>eaveCut: square</c>, running
+    /// along the plane's eave (its high end, a shed's or a free leaning plate's), cut square to the slope through the underside's
+    /// highest point, keeping the side down the slope; none for a framed, vaulted or flat plane.
+    /// </summary>
+    static IEnumerable<(Vec3 Point, Vec3 Normal)> SquareGables(Resolved r, RoofShape shape, RoofPlane p)
+    {
+        if (r.Framed || r.Barrel || p.Edge < 0 || p.Edge >= shape.Outline.Count || p.Pitch < 0.1 || p.Pitch > 89.9 || p.Points.Count < 3) yield break;
+        var n = shape.Outline.Count;
+        var eave = (shape.Outline[(p.Edge + 1) % n] - shape.Outline[p.Edge]).Normalized();
+        var normal = VecMath.NewellNormal(p.Points);
+        if (normal.Z < 0) normal = -normal;
+        var flat = new Vec2(normal.X, normal.Y);
+        if (flat.Length < 1e-9) yield break;
+        var up = (-flat).Normalized();
+        var rad = p.Pitch * Math.PI / 180;
+        var along = new Vec3(up.X * Math.Cos(rad), up.Y * Math.Cos(rad), Math.Sin(rad));
+        var high = p.Points.MaxBy(q => q.Z);
+        for (var j = 0; j < n && j < shape.Rules.Count; j++)
+        {
+            if (shape.Rules[j].Kind != EdgeKind.Gable || !shape.Rules[j].Square) continue;
+            var d = shape.Outline[(j + 1) % n] - shape.Outline[j];
+            if (d.Length < 1e-9 || Math.Abs(Vec2.Cross(d.Normalized(), eave)) > 0.02) continue;
+            yield return (high, -along);
+        }
     }
 
     /// <summary>

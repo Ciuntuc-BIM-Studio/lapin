@@ -137,4 +137,48 @@ public static class BimifyShapes
         foreach (var p in pts) { var d = Vec3.Dot(p, dir); lo = Math.Min(lo, d); hi = Math.Max(hi, d); }
         return hi - lo;
     }
+    /// <summary>
+    /// A leaning plate as a roof of one plane (decision 1402): its contour in plan from the top's low edge (the eave, cut square) to the
+    /// underside's high edge (a gable cut square), its two sides gables standing plumb, the underside's height over the eave, its
+    /// pitch and its one layer as thick as the plate (<c>{kind: "roof", contour, z, edges, layers}</c>, as Archicad's roof planes are
+    /// told, <c>ForeignRoofs</c>); null with why when it is no box leaning one way.
+    /// </summary>
+    public static System.Text.Json.Nodes.JsonObject? RoofIntent(IReadOnlyList<Solid> solids, string material, out string? why)
+    {
+        why = null;
+        if (Fit(solids) is not { } box || box.Fill < 0.99) { why = "a roof is made of a plate of one thickness, a box leaning one way"; return null; }
+        var n = box.Thin.Z < 0 ? box.Thin * -1 : box.Thin;
+        var pitch = Math.Acos(Math.Clamp(n.Z, -1, 1)) * 180 / Math.PI;
+        if (pitch < SquareDegrees || pitch > 90 - SquareDegrees) { why = "it does not lean"; return null; }
+        // Its eave level: one of its ways across must be.
+        var e = Math.Abs(box.U.Z) <= Math.Abs(box.W.Z) ? box.U : box.W;
+        if (Math.Abs(e.Z) > 1e-3) { why = "it leans two ways (its eave is not level)"; return null; }
+        e = new Vec3(e.X, e.Y, 0).Normalized();
+        var up = Vec3.Cross(n, e);
+        if (up.Z < 0) up = up * -1;
+        var pts = solids.SelectMany(x => x.Vertices).ToList();
+        double Lo(Vec3 d) => pts.Min(p => Vec3.Dot(p, d));
+        double Hi(Vec3 d) => pts.Max(p => Vec3.Dot(p, d));
+        var (a0, a1, b0, b1, c0, c1) = (Lo(e), Hi(e), Lo(up), Hi(up), Lo(n), Hi(n));
+        var t = c1 - c0;
+        Vec3 P(double a, double b, double c) => e * a + up * b + n * c;
+        // The top's low edge (the eave, cut square below it) and the underside's high edge (the gable, square above it).
+        var ring = new List<Vec2> { P(a0, b0, c1).Xy, P(a1, b0, c1).Xy, P(a1, b1, c0).Xy, P(a0, b1, c0).Xy };
+        if (Polygon2.SignedArea(ring) < 0) ring = [ring[1], ring[0], ring[3], ring[2]];
+        var z = P(a0, b0, c1).Z - t / Math.Cos(pitch * Math.PI / 180);
+        static System.Text.Json.Nodes.JsonNode Edge(string kind, double pitch, bool square)
+        {
+            var o = new System.Text.Json.Nodes.JsonObject { ["kind"] = kind, ["pitch"] = kind == "eave" ? Math.Round(pitch, 6) : 0, ["overhang"] = 0 };
+            if (square) o["cut"] = "square";
+            return o;
+        }
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["kind"] = "roof",
+            ["contour"] = new System.Text.Json.Nodes.JsonArray([.. ring.Select(q => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonArray(Math.Round(q.X, 6), Math.Round(q.Y, 6)))]),
+            ["z"] = Math.Round(z, 6),
+            ["edges"] = new System.Text.Json.Nodes.JsonArray(Edge("eave", pitch, true), Edge("gable", 0, false), Edge("gable", 0, true), Edge("gable", 0, false)),
+            ["layers"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["material"] = material, ["thickness"] = Math.Round(t, 6) }),
+        };
+    }
 }

@@ -46,7 +46,7 @@ export function shapeLabel(item: Pick<ClassifyItem, 'shape' | 'stands' | 'classe
   return 'Block';
 }
 
-/** Whether a class can be made native from a free solid (the engine's list: walls, slabs, columns, beams, doors and windows in their walls). */
+/** Whether a class can be made native from a free solid (the engine's list: walls, slabs, roofs, columns, beams, doors and windows in their walls). */
 export function canBeNative(item: ClassifyItem, cls: string, native: string[]): boolean {
   return item.convertible && native.includes(cls);
 }

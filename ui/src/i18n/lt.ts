@@ -487,7 +487,6 @@ export const LT: Record<string, string> = {
   "Kept as classified solids": "Palikta kaip klasifikuoti kūnai",
   "Reading their shapes…": "Skaitomos formos…",
   "Nothing to classify: select Studio solids or imported elements.": "Nėra ką klasifikuoti: pasirinkite Studio kūnus ar importuotus elementus.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Kiekvienas kūnas skaitomas pagal formą. Patikrinkite klases, tada Klasifikuoti. Savaisiais tampa tik sienos, perdangos, kolonos ir sijos; kitos klasės priskiriamos kūnams.",
   "Native elements and voids are left out.": "Savieji elementai ir angos praleidžiami.",
   "Confidence": "Patikimumas",
   "Native": "Savasis",
@@ -510,9 +509,13 @@ export const LT: Record<string, string> = {
   "a void cuts, it is no element": "anga pjauna, ji nėra elementas",
   "no recogniser took it": "joks atpažintuvas jo nepriėmė",
   "its body is no prism": "jo kūnas nėra prizmė",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Kiekvienas kūnas skaitomas pagal formą. Patikrinkite klases, tada Klasifikuoti. Sienos, perdangos, stogai, kolonos ir sijos tampa natyvios, o durys ir langai tampa tikri sienoje, kurioje stovi; kitos klasės suteikiamos kūnams.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "stogas daromas iš vienodo storio plokštės, į vieną pusę pasvirusios dėžės",
+  "it does not lean": "ji nepasvirusi",
+  "it leans two ways (its eave is not level)": "ji pasvirusi į dvi puses (jos karnizas negulsčias)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Plokštė sienoje",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Kiekvienas kūnas skaitomas pagal formą. Patikrinkite klases, tada Klasifikuoti. Sienos, perdangos, kolonos ir sijos tampa natyvios, o durys ir langai tampa tikri sienoje, kurioje stovi; kitos klasės suteikiamos kūnams.",
   "it stands in no straight native wall": "jis nestovi jokioje tiesioje natyvioje sienoje",
   "no module places doors and windows in walls": "joks modulis nededa durų ir langų į sienas",
   // Layers by IFC class (in-app idea #232, decision 1400).

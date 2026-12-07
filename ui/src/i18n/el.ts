@@ -475,7 +475,6 @@ export const EL: Record<string, string> = {
   "Kept as classified solids": "Κρατήθηκαν ως ταξινομημένα στερεά",
   "Reading their shapes…": "Ανάγνωση των σχημάτων…",
   "Nothing to classify: select Studio solids or imported elements.": "Τίποτα προς ταξινόμηση: επιλέξτε στερεά Studio ή εισαγόμενα στοιχεία.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Κάθε στερεό διαβάζεται από το σχήμα του. Ελέγξτε τις κλάσεις και μετά Ταξινόμηση. Μόνο τοίχοι, πλάκες, υποστυλώματα και δοκοί γίνονται εγγενή· οι άλλες κλάσεις δίνονται στα στερεά.",
   "Native elements and voids are left out.": "Τα εγγενή στοιχεία και τα κενά παραλείπονται.",
   "Confidence": "Βεβαιότητα",
   "Native": "Εγγενές",
@@ -498,9 +497,13 @@ export const EL: Record<string, string> = {
   "a void cuts, it is no element": "ένα κενό κόβει, δεν είναι στοιχείο",
   "no recogniser took it": "κανένας αναγνωριστής δεν το πήρε",
   "its body is no prism": "το σώμα του δεν είναι πρίσμα",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Κάθε στερεό διαβάζεται από το σχήμα του. Έλεγξε τις κλάσεις και μετά Ταξινόμηση. Οι τοίχοι, οι πλάκες, οι στέγες, τα υποστυλώματα και οι δοκοί γίνονται εγγενή, ενώ οι πόρτες και τα παράθυρα γίνονται πραγματικά στον τοίχο όπου στέκονται· οι άλλες κλάσεις δίνονται στα στερεά.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "μια στέγη γίνεται από πλάκα ενιαίου πάχους, ένα κουτί με κλίση προς μία κατεύθυνση",
+  "it does not lean": "δεν έχει κλίση",
+  "it leans two ways (its eave is not level)": "έχει κλίση σε δύο κατευθύνσεις (η απόληξή της δεν είναι οριζόντια)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Πλάκα μέσα σε τοίχο",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Κάθε στερεό διαβάζεται από το σχήμα του. Έλεγξε τις κλάσεις και μετά Ταξινόμηση. Οι τοίχοι, οι πλάκες, τα υποστυλώματα και οι δοκοί γίνονται εγγενή, ενώ οι πόρτες και τα παράθυρα γίνονται πραγματικά στον τοίχο όπου στέκονται· οι άλλες κλάσεις δίνονται στα στερεά.",
   "it stands in no straight native wall": "δεν στέκεται σε κανέναν ευθύ εγγενή τοίχο",
   "no module places doors and windows in walls": "καμία ενότητα δεν τοποθετεί πόρτες και παράθυρα σε τοίχους",
   // Layers by IFC class (in-app idea #232, decision 1400).

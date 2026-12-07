@@ -475,7 +475,6 @@ export const RO: Record<string, string> = {
   "Kept as classified solids": "Păstrate ca corpuri clasificate",
   "Reading their shapes…": "Se citesc formele…",
   "Nothing to classify: select Studio solids or imported elements.": "Nimic de clasificat: selectează corpuri Studio sau elemente importate.",
-  "Each solid is read by its shape. Check the classes, then Classify. Only walls, slabs, columns and beams are made native; the other classes are given to the solids.": "Fiecare corp este citit după forma lui. Verifică clasele, apoi Clasifică. Doar pereții, plăcile, stâlpii și grinzile devin native; celelalte clase sunt date corpurilor.",
   "Native elements and voids are left out.": "Elementele native și golurile sunt lăsate deoparte.",
   "Confidence": "Încredere",
   "Native": "Nativ",
@@ -498,9 +497,13 @@ export const RO: Record<string, string> = {
   "a void cuts, it is no element": "un gol taie, nu este un element",
   "no recogniser took it": "niciun recunoscător nu l-a preluat",
   "its body is no prism": "corpul lui nu este o prismă",
+  // Roofs from leaning plates (in-app idea #232, decision 1402).
+  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, roofs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Fiecare corp este citit după forma lui. Verifică clasele, apoi Clasifică. Pereții, plăcile, acoperișurile, stâlpii și grinzile devin native, iar ușile și ferestrele devin adevărate în peretele în care stau; celelalte clase sunt date corpurilor.",
+  "a roof is made of a plate of one thickness, a box leaning one way": "un acoperiș se face dintr-o placă de grosime constantă, o cutie înclinată într-o singură direcție",
+  "it does not lean": "nu este înclinat",
+  "it leans two ways (its eave is not level)": "este înclinat în două direcții (streașina lui nu e orizontală)",
   // Doors and windows from free solids (in-app idea #232, decision 1401).
   "Plate in a wall": "Placă într-un perete",
-  "Each solid is read by its shape. Check the classes, then Classify. Walls, slabs, columns and beams are made native, and doors and windows become real ones in the wall they stand in; the other classes are given to the solids.": "Fiecare corp este citit după forma lui. Verifică clasele, apoi Clasifică. Pereții, plăcile, stâlpii și grinzile devin native, iar ușile și ferestrele devin adevărate în peretele în care stau; celelalte clase sunt date corpurilor.",
   "it stands in no straight native wall": "nu stă în niciun perete nativ drept",
   "no module places doors and windows in walls": "niciun modul nu pune uși și ferestre în pereți",
   // Layers by IFC class (in-app idea #232, decision 1400).
