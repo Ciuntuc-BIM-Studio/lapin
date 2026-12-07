@@ -830,7 +830,7 @@ public static class CurtainWalls
 
     /// <summary>A direction's lines as laid: the rule's with the edges, the edits on them (none: by their place, as ever).</summary>
     /// <remarks>A grid of several divisions, or one over part of the extent (decision 1253), is always resolved: its further lines are labelled by their division.</remarks>
-    static GridAxis Axis(string dir, CurtainGrid grid, double extent, CurtainGridEdits? e, double width, bool adds = true) =>
+    internal static GridAxis Axis(string dir, CurtainGrid grid, double extent, CurtainGridEdits? e, double width, bool adds = true) =>
         e == null && grid.Plainly ? GridAxis.Plain(grid.Lines(extent).Prepend(0).Append(extent).ToList()) : GridAxis.Resolve(dir, grid, extent, e?.Of(dir) ?? [], width * 1.01, adds);
 
     static CurtainLayout Plain(CurtainSpec spec, double length, double height, CurtainGridEdits? edits)

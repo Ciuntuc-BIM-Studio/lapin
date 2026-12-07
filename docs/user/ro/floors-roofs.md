@@ -295,6 +295,24 @@ Planul nivelului pe care stă acoperișul, tăiat sub acoperiș, îl desenează 
 
 Fiecare piesă e o parte a acoperișului: extrasul **Roof timber** le dă ca listă de debitare (piesa, secțiunea, clasa, lungimea, bucățile, volumul), iar în IFC fiecare e un IfcMember cu tipul lui, fiecare fermă un IfcElementAssembly.
 
+## Acoperișuri vitrate, copertine și pergole (sisteme cortină)
+
+Un **sistem cortină** este grila unui perete cortină așezată pe un plan orizontal sau înclinat: un acoperiș vitrat sau un luminator, o copertină de sticlă, o pergolă, o copertină cu lamele sau un ecran din șipci. **Arhitectură → Sistem cortină** (CY) îi desenează conturul în plan, colț cu colț, apoi din nou primul colț sau Enter. Bara dă **Panta** (0 pentru plan orizontal) și **Înălțimea de bază** peste nivel; prima latură desenată este **latura de referință**: planul trece prin ea la înălțimea de bază și urcă dinspre ea spre interiorul conturului. În proprietăți, **Panta**, **Înălțimea de bază** și **Latura de referință** îl schimbă, **Următoarea latură de referință** face planul să urce de la altă latură, iar colțurile și laturile conturului au mânere ca la o placă.
+
+Tipul lui se setează în **Sisteme cortină…** (în lista Tipuri sau cu rotița de lângă tipul lui). Grila folosește aceleași reguli ca la un perete cortină, măsurate în plan (mărimea reală a sticlei): **Rețea de-a lungul laturii de referință** și **Rețea pe pantă**, fiecare după **Pas maxim**, **Pas fix** sau **Număr de travei**. **Îmbinarea elementelor** este **Cap la cap, la față** ca la peretele cortină (elementele de pe pantă trec continuu, cele transversale se opresc în ele) sau **Suprapuse** ca la pergolă (elementele de pe pantă sub plan, cele transversale peste ele, fiecare întreg). **Elementele** pot merge pe ambele direcții sau doar pe una (lamele, căpriori). **Panourile** sunt **Sticlă**, **Opac** sau **Gol (deschis)**; **Unghiul lamelelor** rotește elementele transversale în jurul axei lor; **Profilele de contur** încadrează conturul, îmbinate pe bisectoare la colțuri; **Stâlpii la colțuri** pornesc de la pardoseala nivelului până la elemente. **Dintr-un șablon** face un tip de pornire: acoperiș vitrat, copertină de sticlă, pergolă din lemn, pergolă cu lamele, copertină parasolar și ecran din șipci de lemn, cu dimensiuni orientative. Previzualizarea de alături este dispunerea făcută de motor pentru un contur de 4 × 3 m, în plan.
+
+Elementele și panourile sunt tăiate după contur, deci și un triunghi sau un L se umple; o celulă sub 20 mm e lăsată deoparte. Fiecare piesă își păstrează numele (`mullion:2`, `transom:1:3`, `panel:2:1`, `edge:0`, `post:3`), deci și GlobalId-ul IFC, când un colț se mută în travee.
+
+**Utilizarea** hotărăște ce este în IFC: **Vitraj** un IfcRoof (FLAT_ROOF sub 2°, altfel SHED_ROOF), **Umbrire** un IfcShadingDevice (LOUVER; AWNING când panourile sunt închise și elementele nerotite), **Pergolă** un IfcShadingDevice PERGOLA, **Ecran** un IfcCurtainWall. Părțile lui se scriu sub el: IfcMember (MULLION, TRANSOM, RAFTER, LOUVRE), IfcBeam pentru grinzile unei pergole, IfcPlate pentru panouri și IfcColumn pentru stâlpi. Cantitățile dau aria în plan, aria reală în planul înclinat, perimetrul și panta; numărul și lungimea elementelor pe rol și pe secțiune, aria de sticlă și cea opacă a panourilor, stâlpii și raportul de suprafață deschisă (ce nu acoperă nici un panou, nici un element; o lamelă acoperă lățimea ei rotită). Un acoperiș vitrat are și cantitățile de bază ale acoperișului din IFC, o pergolă pe ale dispozitivului de umbrire.
+
+În plan se desenează din corpul lui: ce taie planul de secțiune (stâlpii unei pergole) ca tăiat, ce e deasupra ca deasupra planului, întrerupt, cu o săgeată în sus pe pantă și panta ei. Secțiunile îi taie elementele și panourile așa cum sunt.
+
+![Sisteme cortină…: o pergolă cu lamele din șablon, dispunerea ei în plan](shots/curtain-system-dialog.webp)
+
+![Un acoperiș vitrat într-o apă lângă casă și o pergolă cu lamele, în 3D](shots/curtain-system-3d.webp)
+
+![La fel în plan: stâlpii pergolei tăiați, restul deasupra planului, săgeata pantei](shots/curtain-system-plan.webp)
+
 ## Rezistența termică și valoarea U
 
 Un planșeu sau un acoperiș, și tipul lui, arată **R** și **U** în **Termic**, în proprietăți, calculate din straturi ca la un perete (EN ISO 6946). Cazul fluxului de căldură este **Planșeu peste aer exterior** pentru un planșeu și **Acoperiș** pentru un acoperiș; alege **Planșeu pe pământ**, **Planșeu peste spațiu neîncălzit** sau **Plafon sub spațiu neîncălzit** unde e cazul. Vezi [Rezistența termică și valoarea U](walls.md#rezistența-termică-și-valoarea-u) pentru λ, rezistențele superficiale, câmpuri și exportul IFC.

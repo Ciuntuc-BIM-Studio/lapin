@@ -227,6 +227,7 @@ public static partial class IfcExport
         readonly IModelView m = s.Model;
         /// <summary>What modules keep out of the file: their own groups and attribute keys (IIfcExportFilter).</summary>
         readonly IReadOnlyList<IIfcExportFilter> filters = s.Catalog.All<IIfcExportFilter>();
+        readonly IReadOnlyList<IIfcExportKind> exportKinds = s.Catalog.All<IIfcExportKind>();
         readonly HashSet<string> privateKeys = [.. s.Catalog.All<IIfcExportFilter>().SelectMany(x => x.PrivateKeys)];
         Entity project = null!;
         string model = "", body = "", axis = "", footprint = "", metre = "", siteRef = "", sitePlace = "";
@@ -1048,7 +1049,7 @@ public static partial class IfcExport
             // A wall of layers only is one body with its layer set; one with zones, lintels or a ring beam (a roof with its planes and timber, a footing with its sole) is a parent over its parts.
             // A door's frame and leaf, a column's body, a terrain: one element. Only a wall, a roof and a footing hold parts that are elements of their own
             // (and a roller shutter its box, curtain, guide rails and bottom slat, forum topic 388).
-            var grouped = slopes || o.Grouped && (kind.Class is IfcClass.Wall or IfcClass.Roof or IfcClass.Footing or "IfcCurtainWall" or IfcClass.Stair or IfcClass.Ramp or "IfcElementAssembly"
+            var grouped = slopes || o.Grouped && OwnKind(e) is { Parts: true } && parts.Count > 1 || o.Grouped && (kind.Class is IfcClass.Wall or IfcClass.Roof or IfcClass.Footing or "IfcCurtainWall" or IfcClass.Stair or IfcClass.Ramp or "IfcElementAssembly"
                 || kind.Class == "IfcShadingDevice" && parts.Any(p => p.Key?.StartsWith("shutter:", StringComparison.Ordinal) == true)
                 || kind.Class == IfcClass.Slab && parts.Any(p => p.Key?.StartsWith("clt:", StringComparison.Ordinal) == true || p.Key?.StartsWith("wood:", StringComparison.Ordinal) == true || p.Key?.StartsWith("bb-", StringComparison.Ordinal) == true)) && parts.Count > 1 && !parts.All(p => (p.Key ?? "").StartsWith("layer:", StringComparison.Ordinal));
             // A door or window: placed with its local +Y the way its panels open, which IFC's left and right are seen along.
@@ -1746,10 +1747,13 @@ public static partial class IfcExport
 
         Kind KindOf(Entity e)
         {
-            var cls = e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class;
-            if (cls == IfcClass.EarthworksCut && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", e.PredefinedType == "TRENCH" ? "Trench" : e.Str("objectType") ?? "Earthworks cut");
+            // A module's own class written as what it is now (a curtain system by its type's use and pitch), derived on every export.
+            var own = OwnKind(e);
+            var cls = own?.Class ?? (e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class);
+            var objectType = own != null ? own.ObjectType : e.Str("objectType");
+            if (cls == IfcClass.EarthworksCut && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", e.PredefinedType == "TRENCH" ? "Trench" : objectType ?? "Earthworks cut");
             // IFC 4.3's earthworks fill (a grading, T5); IFC4 has none: a proxy named by its object type.
-            if (cls == "IfcEarthworksFill" && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", e.Str("objectType") ?? "Earthworks fill");
+            if (cls == "IfcEarthworksFill" && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", objectType ?? "Earthworks fill");
             // IFC 4.3's pavement and vegetation; IFC4 has a slab named Pavement and a user-defined geographic element.
             if (cls == IfcClass.Pavement && !o.Ifc43) return new(IfcClass.Slab, "USERDEFINED", "Pavement");
             // A kerb (a hardscape's, site grading T4): IFC 4.3's IfcKerb; IFC4 has none, a proxy named Kerb.
@@ -1760,19 +1764,26 @@ public static partial class IfcExport
             else if (cls == "IfcElementAssembly") allowed = AssemblyTypes4;
             else if (!Classes.TryGetValue(cls, out allowed)) return new(IfcClass.BuildingElementProxy, "USERDEFINED", cls);
             if (allowed == null) return new(cls, "", null);
-            var pre = e.PredefinedType?.ToUpperInvariant();
+            var pre = own != null ? own.Predefined.ToUpperInvariant() : e.PredefinedType?.ToUpperInvariant();
             if (pre == null && cls == IfcClass.Roof)
                 pre = e.Str("shape") switch { "flat" => "FLAT_ROOF", "gable" => "GABLE_ROOF", "hip" => "HIP_ROOF", "mansard" => "MANSARD_ROOF", "shed" => "SHED_ROOF", "barrel" => "BARREL_ROOF", _ => null };
             if (pre == null && cls == IfcClass.GeographicElement) pre = "TERRAIN";
             // A script's element names itself by its object type too (element.createBody's objectType), with no predefined type.
-            if (pre == null) return new(cls, "NOTDEFINED", ExternalBodies.IsOwned(e) ? e.Str("objectType") : null);
+            if (pre == null) return new(cls, "NOTDEFINED", ExternalBodies.IsOwned(e) ? objectType : null);
             // A user-defined type names itself through the element's objectType (a diamond crossing, a level crossing).
-            if (pre == "USERDEFINED") return new(cls, pre, e.Str("objectType"));
+            if (pre == "USERDEFINED") return new(cls, pre, objectType);
             // A type this schema does not have (IFC4's assembly as an ABUTMENT): user-defined, named by the element's object type when it has one.
-            if (!allowed.Contains(pre) && pre != "NOTDEFINED" && e.Str("objectType") is { Length: > 0 } named) return new(cls, "USERDEFINED", named);
+            if (!allowed.Contains(pre) && pre != "NOTDEFINED" && objectType is { Length: > 0 } named) return new(cls, "USERDEFINED", named);
             // A predefined type may come with the element's own object type too (a downpipe: a rigid segment, "Downpipe").
-            if (allowed.Contains(pre) || pre == "NOTDEFINED") return new(cls, pre, e.Str("objectType"));
-            return new(cls, "USERDEFINED", pre);
+            if (allowed.Contains(pre) || pre == "NOTDEFINED") return new(cls, pre, objectType);
+            return new(cls, "USERDEFINED", objectType ?? pre);
+        }
+
+        /// <summary>What a module says the element is written as (<see cref="IIfcExportKind"/>); null: none says.</summary>
+        IfcExportKind? OwnKind(Entity e)
+        {
+            foreach (var k in exportKinds) if (k.KindOf(m, e) is { } kind) return kind;
+            return null;
         }
 
         /// <summary>A stair flight's numbers as its module counts them (Qto_StairFlightBaseQuantities of that part): risers, treads, riser height, tread length.</summary>

@@ -19300,6 +19300,37 @@ export const scenes = [
     },
   },
   {
+    // Curtain systems (forum topics 345 and 332, decisions 1460-1467): the curtain wall's grid on a sloped plane drawn in plan (a
+    // glazed lean-to against the house) and a louvred pergola from its preset in Curtain systems…, in 3D and in plan.
+    id: 'curtain-system',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const glazed = (await t.cmd('architecture.addCurtainSystem', { storeyId: storey, points: [[1, -3.5], [6, -3.5], [6, 0], [1, 0]], refEdge: 0, pitch: 15, baseHeight: 2.4 })).id;
+      await t.ui({ view: 'plan', keyPlan: false, selection: null, selected: [], dialog: 'curtainSystems' });
+      const dialog = t.page.locator('[data-dialog=curtain-systems]');
+      await dialog.waitFor({ timeout: 10000 });
+      await dialog.locator('[data-preset=louvred]').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinCurtainSystemType' && n.name === 'Louvred pergola'), 'the louvred pergola type is made from its preset');
+      await t.until(async () => (await dialog.locator('[data-testid=curtain-system-preview] polygon').count()) > 10, 'the preview lays the louvres');
+      await t.wait(500);
+      await t.shot('curtain-system-dialog', { of: '.dialog', pad: 0 });
+      const type = (await t.nodes()).find((n) => n.type === 'LapinCurtainSystemType' && n.name === 'Louvred pergola').id;
+      await t.ui({ dialog: null });
+      const pergola = (await t.cmd('architecture.addCurtainSystem', { storeyId: storey, points: [[13, 0.5], [17, 0.5], [17, 4.5], [13, 4.5]], baseHeight: 2.6, typeId: type })).id;
+      t.expect((await t.nodes()).filter((n) => n.type === 'LapinCurtainSystem').length === 2 && glazed && pergola, 'the glazed lean-to and the pergola stand');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.55, pitch: -0.45, distance: 26, target: { x: 9, y: 0.5, z: 1.5 } }, false));
+      await t.wait(1800);
+      await t.shot('curtain-system-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.ui({ view: 'plan', keyPlan: false, selection: pergola, selected: [pergola] });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -0.5, y: -4.5 }, { x: 18.5, y: 9 }));
+      await t.wait(1000);
+      await t.shot('curtain-system-plan', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A curtain wall door on the bottom member (decision 1184, as Revit's): the member stays under it; the property in the panel.
     id: 'curtain-door-on-sill',
     touches: ['architecture'],

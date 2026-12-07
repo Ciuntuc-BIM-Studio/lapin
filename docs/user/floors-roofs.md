@@ -297,6 +297,24 @@ The roof's own level's plan, cut under the roof, still draws it dashed: its eave
 
 Every member is a part of its own: the **Roof timber** schedule lists them as a cutting list (member, section, grade, length, pieces, volume), and IFC gets each as an IfcMember of its type, each truss as an IfcElementAssembly.
 
+## Glazed roofs, canopies and pergolas (curtain systems)
+
+A **curtain system** is a curtain wall's grid laid on a horizontal or sloped plane: a glazed roof or a skylight, a glass canopy, a pergola, a louvred canopy or a slatted screen. **Architecture → Curtain system** (CY) draws its outline in plan, corner by corner, then the first corner again or Enter. The bar sets the **Pitch** (0 for flat) and the **Base height** over the storey; the first edge you draw is the **reference edge**: the plane passes through it at the base height and rises away from it, into the outline. In its properties, **Pitch**, **Base height** and **Reference edge** change it, **Next reference edge** makes the plane rise from another edge, and the outline's corners and edges have grips as a floor's.
+
+Its type is set in **Curtain systems…** (in the Types list, or the gear beside its type). The grid uses the same rules as a curtain wall's, measured in the plane (the real size of the glass): **Grid along the reference edge** and **Grid up the slope**, each by the **Widest spacing**, a **Fixed spacing** or a **Number of bays**. **Members meet** **Butted, flush** as a curtain wall's (the members up the slope run through, those across it stop at them) or **Stacked** as a pergola's (the members up the slope under the plane, those across it over them, each whole). **Members** may run in both directions or in one only (louvres, rafters). **Panels** are **Glass**, **Opaque** or **Empty (open)**; **Louvre angle** turns the members across the slope about their own axis; **Boundary members** frame the outline, mitred at its corners; **Posts at the corners** stand from the storey's floor up to the members. **From a preset** makes a type to start from: a glazed roof, a glass canopy, a timber pergola, a louvred pergola, a brise-soleil canopy and a timber slatted screen, their sizes indicative. The preview beside is the engine's layout of a 4 × 3 m outline in plan.
+
+Members and panels are clipped to the outline, so a triangle or an L shape is filled too; a cell under 20 mm across is left out. Each piece keeps a stable name (`mullion:2`, `transom:1:3`, `panel:2:1`, `edge:0`, `post:3`), and so its IFC GlobalId, when a corner moves within its bay.
+
+**Use** decides what it is in IFC: **Glazing** an IfcRoof (FLAT_ROOF under 2°, else SHED_ROOF), **Shading** an IfcShadingDevice (LOUVER; AWNING when its panels are closed and its members not turned), **Pergola** an IfcShadingDevice PERGOLA, **Screen** an IfcCurtainWall. Its parts are written over it: IfcMember (MULLION, TRANSOM, RAFTER, LOUVRE), IfcBeam for a pergola's beams, IfcPlate for the panels and IfcColumn for the posts. Its quantities give the plan area, the true area in the plane, the perimeter and the pitch; the members' count and length by role and by section, the panels' glass and opaque area, the posts, and the open area ratio (what neither a panel nor a member covers, a louvre blade covering its width turned). A glazed roof also has IFC's roof base quantities, a pergola the shading device's.
+
+In plan it is drawn from its body: what the plan's cut crosses (a pergola's posts) as cut, what is above it as overhead, dashed, with an arrow up the slope and its pitch. Sections cut its members and panels as they are.
+
+![Curtain systems…: a louvred pergola from its preset, its layout in plan](shots/curtain-system-dialog.webp)
+
+![A glazed lean-to against the house and a louvred pergola, in 3D](shots/curtain-system-3d.webp)
+
+![The same in plan: the pergola's posts cut, the rest overhead, the slope arrow](shots/curtain-system-plan.webp)
+
 ## Thermal resistance and U-value
 
 A floor or a roof, and its type, shows its **R** and **U** in **Thermal** in its properties, worked out from its layers like a wall's (EN ISO 6946). The heat-flow case is **Floor over outside air** for a floor and **Roof** for a roof; choose **Floor on the ground**, **Floor over an unheated space** or **Ceiling under an unheated space** where it applies. See [Thermal resistance and U-value](walls.md#thermal-resistance-and-u-value) for λ, the surface resistances, the fields and the IFC export.

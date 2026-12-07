@@ -69,6 +69,20 @@ public sealed record IfcSweptPart(string Key, string Name, string Class, string 
 public sealed record IfcSystem(string Id, string Name, string Predefined, IReadOnlyList<string> Members, string PropertySet, IReadOnlyList<(string Name, string Value)> Properties);
 
 /// <summary>
+/// What an element of a module's own class is written as in IFC when that depends on more than a stored <c>exportAs</c> (a curtain
+/// system by its type's use and its pitch: an IfcRoof FLAT_ROOF or SHED_ROOF, an IfcShadingDevice, an IfcCurtainWall), derived on
+/// every export. <see cref="IfcExportKind.Parts"/>: written over its parts (IfcRelAggregates), each part its own element.
+/// </summary>
+public interface IIfcExportKind
+{
+    /// <summary>The class, predefined type and object type to write the element as; null: not this module's to say.</summary>
+    IfcExportKind? KindOf(IModelView model, Entity element);
+}
+
+/// <summary>An element's IFC class, predefined type and object type (<see cref="IIfcExportKind"/>), and whether it is written over its parts.</summary>
+public sealed record IfcExportKind(string Class, string Predefined, string? ObjectType, bool Parts = false);
+
+/// <summary>
 /// What a module keeps out of the IFC export (docs/overrides.md, Driven elements): its own groups (they stay the project's,
 /// in .lapin; their members are written as any element) and its own attribute keys (never written in an element's
 /// Lapin_Intent set).

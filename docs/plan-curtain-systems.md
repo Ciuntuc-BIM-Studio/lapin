@@ -2,7 +2,7 @@
 
 Asked on the forum, topic 345 (Leo9idas, 03.12.2026): *"Horizontal / Sloped Curtain Grid Tool for Parametric Pergolas, Louvers & Skylights."*
 
-**Status: designed 03.12.2026 (decision 1000), not started; awaiting the user's answers (end of this page).**
+**Status: designed 03.12.2026 (decision 1000); S0–S4 built 07.12.2026 (decisions 1460–1465) with the recommended answers to questions 1–5, 7 and 8, open to Ionuț's change. As built: the curtain wall code was left as it was (its layout already worked in its own 2D frame), the system calls the same grid engine (`CurtainWalls.Axis`); the quantity set is `Lapin_CurtainSystemQuantities`, since `Qto_` is IFC's prefix; the IFC class is derived at every export through `IIfcExportKind`. Left: `gridAngle` / `gridOrigin`, posts on every n-th line and with sloped tops, per-member styles, holes and arcs (S5), S6, S7, S8.**
 
 ## What the user asks
 
