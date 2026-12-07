@@ -39,7 +39,22 @@ public sealed record MaterialLook(double Roughness, double Metalness, double Tra
     [
         ("roughness", 0, 1), ("metalness", 0, 1), ("transparency", 0, 1), ("transmission", 0, 1), ("ior", 1, 3),
         ("emissiveStrength", 0, 100), ("textureRotation", -360, 360), ("normalStrength", 0, 10), ("bumpStrength", 0, 10), ("aoStrength", 0, 1),
+        ("vlt", 0, 1),
     ];
+
+    /// <summary>
+    /// The visible light transmittance of a see-through material (GitHub #12, decision 1431), what the daylight studies let through:
+    /// its own <c>vlt</c> (the maker's figure), else from its rendering look, 0.78 × its transmission (Lapin's guessed clear glass,
+    /// transmission 0.9, gives 0.7, BimGo's one value for all glass), else its transparency; null for an opaque material.
+    /// </summary>
+    public static double? VisibleTransmittance(Entity? material)
+    {
+        if (material == null) return null;
+        if (material.NumOrNull("vlt") is { } own && double.IsFinite(own)) return Math.Clamp(own, 0, 1);
+        var look = Of(material);
+        if (look.Transmission > 0) return Math.Round(Math.Clamp(0.78 * look.Transmission, 0, 1), 3);
+        return look.Transparency > 0 ? Math.Clamp(look.Transparency, 0, 1) : null;
+    }
 
     public static readonly MaterialLook Plain = new(0.85, 0, 0, 0, 1.5, null, 1, 0);
 
@@ -110,6 +125,7 @@ public sealed record MaterialLook(double Roughness, double Metalness, double Tra
             ["roughness"] = Roughness, ["metalness"] = Metalness, ["transparency"] = Transparency, ["transmission"] = Transmission, ["ior"] = Ior,
             ["emissive"] = Emissive, ["emissiveStrength"] = EmissiveStrength, ["textureRotation"] = TextureRotation,
             ["normalStrength"] = NormalStrength, ["bumpStrength"] = BumpStrength, ["aoStrength"] = AoStrength,
+            ["vlt"] = VisibleTransmittance(material),
         };
         o["own"] = new JsonArray(Numbers.Select(n => n.Key).Append("emissive").Where(k => material?.Attrs.ContainsKey(k) == true).Select(k => (JsonNode)k).ToArray());
         return o;
@@ -139,7 +155,7 @@ public sealed record MaterialLook(double Roughness, double Metalness, double Tra
     static string Label(string key) => key switch
     {
         "ior" => "The index of refraction", "emissiveStrength" => "The emissive strength", "textureRotation" => "The texture's rotation",
-        "normalStrength" => "The normal map's strength", "bumpStrength" => "The bump map's strength", "aoStrength" => "The occlusion map's strength",
+        "vlt" => "The visible light transmittance", "normalStrength" => "The normal map's strength", "bumpStrength" => "The bump map's strength", "aoStrength" => "The occlusion map's strength",
         _ => char.ToUpperInvariant(key[0]) + key[1..],
     };
 

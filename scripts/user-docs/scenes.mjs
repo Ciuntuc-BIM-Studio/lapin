@@ -8402,6 +8402,65 @@ export const scenes = [
     },
   },
   {
+    // Daylight studies (docs/plan-visualisation.md §5; GitHub #11 and #12; decisions 1430–1433): a house's two rooms under a pitched
+    // roof, a daylight factor study made from its preset and run from the dialog (each room's figures with the split-flux IRC), its
+    // cells in 3D with the legend (the roof hidden on the screen only), then a sun hours study on the winter solstice drawn on the plan.
+    id: 'daylight',
+    touches: ['core', 'architecture', 'daylight'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: true });
+      const living = (await t.cmd('architecture.addRoom', { storeyId: storey, x: 3.5, y: 4, name: 'Living' })).id;
+      const bedroom = (await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Bedroom' })).id;
+      t.expect(living && bedroom, 'two rooms');
+      await t.ui({ view: '3d', keyPlan: false, dialog: null });
+      await t.page.waitForSelector('[data-testid=view3d] canvas');
+      await t.button('View', { exact: true });
+      await t.tool('daylight.studies');
+      const dialog = t.page.locator('[data-testid=daylight-dialog]');
+      await t.page.waitForSelector('[data-testid=daylight-new] option[value=df2]', { state: 'attached' });
+      await dialog.locator('[data-testid=daylight-new]').selectOption('df2');
+      await t.until(async () => (await dialog.locator('[data-testid=daylight-form]').count()) === 1, 'the new study is open');
+      await dialog.locator('[data-testid=daylight-grid]').selectOption('0.5');
+      await t.wait(600);
+      await dialog.locator('[data-testid=daylight-run]').click();
+      await t.until(async () => (await dialog.locator('[data-testid=daylight-owner-row]').count()) === 2, 'the run gives both rooms their figures', 60_000);
+      const list = await t.call('doc.query', { name: 'daylight.studies', args: {} });
+      const owners = list.studies[0].result.owners;
+      t.expect(owners.every((o) => o.mean > 0 && o.light.windowArea > 0 && o.light.irc > 0), `each room has glazing, an IRC and a mean daylight factor (${JSON.stringify(owners.map((o) => [o.name, o.mean, o.light.irc]))})`);
+      await t.shot('daylight-dialog', { of: '[data-testid=daylight-dialog]', pad: 0 });
+      // In 3D: the roof hidden on the screen (the study counted it), the cells over the floors with the legend.
+      const roof = (await t.nodes()).find((n) => n.type === 'IfcRoof')?.id;
+      if (roof) await t.page.evaluate(async (id) => (await import('/src/platform/looks.ts')).setLooks('daylight-scene', { [id]: { hidden: true } }), roof);
+      // A run shows its study in 3D by itself (Show in 3D / Hide in 3D toggles it).
+      await t.until(async () => (await t.page.locator('[data-testid=daylight-legend]').count()) === 1, 'the legend shows over the 3D view');
+      t.expect(Number(await t.page.locator('[data-testid=view3d] [data-daylight-cells]').first().getAttribute('data-daylight-cells').catch(() => '0')) > 0
+        || (await t.page.locator('[data-daylight-cells]').count()) > 0, 'the cells are in the scene');
+      await t.ui({ dialog: null });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.5, pitch: -0.95, distance: 20, target: { x: 6, y: 4, z: 0.7 } }, false));
+      await t.wait(1500);
+      await t.shot('daylight-3d', { of: '[data-testid=view3d]', pad: 0 });
+      // A sun hours study after Order MS 119/2014 on the winter solstice, drawn on the plan with its legend.
+      await t.page.evaluate(async () => (await import('/src/modules/daylight/daylight.ts')).useDaylight.setState({ shown: null, data: null }));
+      await t.page.evaluate(async () => (await import('/src/platform/looks.ts')).setLooks('daylight-scene', {}));
+      const studies = await t.call('doc.query', { name: 'daylight.studies', args: {} });
+      await t.cmd('daylight.setStudy', { id: studies.studies[0].id, onPlans: false });
+      const sun = (await t.cmd('daylight.addStudy', { preset: 'order119', storeyId: storey, grid: 0.5 })).id;
+      await t.cmd('daylight.run', { id: sun });
+      const ran = (await t.call('doc.query', { name: 'daylight.studies', args: {} })).studies.find((x) => x.id === sun);
+      t.expect(ran.result.owners.length === 2, 'the sun hours study ran on both rooms');
+      await t.ui({ view: 'plan', keyPlan: false, dialog: null, selection: null, selected: [] });
+      await t.wait(1200);
+      await t.fit();
+      // A little further out, so the legend under the map is in the picture.
+      const box = await t.page.locator('[data-testid=plan]').boundingBox();
+      await t.page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.3);
+      await t.page.mouse.wheel(0, 300);
+      await t.wait(800);
+      await t.shot('daylight-plan', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Garden and small farm, experimental (docs/plan-garden.md, G1 and G2a; built in since decision 1232): beds sown in zones, a row of
     // tomatoes, a field of maize, a polytunnel filled with beds; the plan, the 3D view, a bed's and the tunnel's properties, the crop
     // library and the greenhouse configurator with the engine's preview.

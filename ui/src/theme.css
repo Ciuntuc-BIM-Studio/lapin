@@ -1287,6 +1287,14 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .coordination .coordination-results { max-height: 320px; overflow: auto; }
 /* Manage → Clash detection (docs/plan-visualisation.md, stage 2): the tests on the left, the clashes, a test or the sets on the right. */
 /* Docked at the right, over nothing that blocks: the 3D view shows the clash picked and stays at hand. */
+/* Daylight studies (decisions 1430–1433): anchored at the right as clash detection, the legend over the 3D view. */
+.dialog-backdrop.daylight-backdrop { background: transparent; pointer-events: none; place-items: stretch end; padding: 64px 12px 36px 0; }
+.daylight-backdrop .daylight-dialog { pointer-events: auto; width: min(620px, 48vw); min-width: 0; max-height: none; }
+.daylight-dialog .daylight-body { overflow: auto; }
+.daylight-dialog .fields dd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.daylight-legend { position: absolute; left: 12px; bottom: 12px; pointer-events: none; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 6px 8px; font-size: 11px; line-height: 1.5; max-width: 260px; }
+.daylight-legend-row { display: flex; align-items: center; gap: 6px; }
+.daylight-swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid rgba(0, 0, 0, 0.3); }
 .dialog-backdrop.clash-backdrop { background: transparent; pointer-events: none; place-items: stretch end; padding: 64px 12px 36px 0; }
 .clash-backdrop .clash-dialog { pointer-events: auto; width: min(640px, 48vw); min-width: 0; max-height: none; }
 .clash-dialog .clash-body { display: flex; gap: 12px; align-items: stretch; min-height: 0; flex: 1; overflow: hidden; }
@@ -2927,7 +2935,7 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 /* Marker symbols (symbol pickers with previews) and the table import / convert dialogs. */
 .slot-picker { position: relative; display: inline-block; max-width: 100%; }
 .slot-current { display: inline-flex; align-items: center; gap: 6px; min-width: 190px; text-align: left; }
-.slot-list { position: absolute; z-index: 2000; top: 100%; left: 0; min-width: 260px; max-height: 320px; overflow: auto; background: var(--panel, #fff); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); padding: 4px; }
+.slot-list { position: absolute; z-index: 2000; top: 100%; left: 0; min-width: 260px; max-height: 320px; overflow: auto; background: var(--panel); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); padding: 4px; }
 .slot-list .eyebrow { margin: 6px 4px 2px; }
 .slot-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 4px; background: none; border: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; }
 .slot-row:hover, .slot-row.on { background: var(--hover, rgba(0, 0, 0, .06)); }

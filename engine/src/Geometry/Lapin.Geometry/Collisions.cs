@@ -376,6 +376,61 @@ public sealed class TriangleTree
         return best;
     }
 
+    /// <summary>
+    /// The nearest face a ray meets in front of its origin, no further than <paramref name="far"/>; null when none. As
+    /// <see cref="Cast"/>, without allocating: the daylight studies cast millions of rays from many threads at once.
+    /// </summary>
+    public double? Nearest(Vec3 origin, Vec3 direction, double far = double.MaxValue)
+    {
+        if (_nodes == 0) return null;
+        var inverse = new Vec3(1 / direction.X, 1 / direction.Y, 1 / direction.Z);
+        var best = far;
+        var found = false;
+        Span<int> stack = stackalloc int[128];
+        var top = 0;
+        stack[top++] = 0;
+        while (top > 0)
+        {
+            var node = stack[--top];
+            if (!RayMeetsBox(origin, inverse, _min[node], _max[node], best)) continue;
+            if (_count[node] > 0)
+            {
+                for (var i = _first[node]; i < _first[node] + _count[node]; i++)
+                    if (Collisions.RayDistance(origin, direction, _tris[i]) is { } d && d <= best) { best = d; found = true; }
+                continue;
+            }
+            if (top + 2 > stack.Length) continue;
+            stack[top++] = _first[node];
+            stack[top++] = _right[node];
+        }
+        return found ? best : null;
+    }
+
+    /// <summary>Whether a ray meets any face in front of its origin within <paramref name="far"/>: the first hit ends the search (a shadow ray's).</summary>
+    public bool Blocked(Vec3 origin, Vec3 direction, double far = double.MaxValue)
+    {
+        if (_nodes == 0) return false;
+        var inverse = new Vec3(1 / direction.X, 1 / direction.Y, 1 / direction.Z);
+        Span<int> stack = stackalloc int[128];
+        var top = 0;
+        stack[top++] = 0;
+        while (top > 0)
+        {
+            var node = stack[--top];
+            if (!RayMeetsBox(origin, inverse, _min[node], _max[node], far)) continue;
+            if (_count[node] > 0)
+            {
+                for (var i = _first[node]; i < _first[node] + _count[node]; i++)
+                    if (Collisions.RayDistance(origin, direction, _tris[i]) is { } d && d <= far) return true;
+                continue;
+            }
+            if (top + 2 > stack.Length) continue;
+            stack[top++] = _first[node];
+            stack[top++] = _right[node];
+        }
+        return false;
+    }
+
     /// <summary>The slab test: whether a ray from its origin forwards (as far as <paramref name="far"/>) meets a box.</summary>
     static bool RayMeetsBox(Vec3 o, Vec3 inv, Vec3 min, Vec3 max, double far = double.MaxValue)
     {

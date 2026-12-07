@@ -1,0 +1,1 @@
+{ "id": "daylight", "name": "Daylight studies", "assembly": "Lapin.Daylight.dll", "requires": ["core", "architecture"], "api": 1 }

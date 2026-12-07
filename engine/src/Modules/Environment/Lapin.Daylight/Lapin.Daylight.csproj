@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Daylight studies (docs/plan-visualisation.md, section 5; decision 309; GitHub issues 11 and 12): direct sun hours, the
+    daylight factor under the CIE overcast sky and the illuminance under the CIE clear sky, on grids over rooms' working planes
+    and picked faces, by rays cast against the model's bodies (Lapin.Geometry's TriangleTree). Indicative design figures, not a
+    compliance simulation; the targets are the user's, the presets marked indicative.
+  -->
+  <PropertyGroup>
+    <LapinModuleId>daylight</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+    <ProjectReference Include="$(LapinGeometryDir)Lapin.Geometry/Lapin.Geometry.csproj" Private="false" />
+    <!-- The rooms (outlines, heights); the module requires architecture already. -->
+    <ProjectReference Include="../../Architecture/Lapin.Architecture/Lapin.Architecture.csproj" Private="false" />
+  </ItemGroup>
+</Project>

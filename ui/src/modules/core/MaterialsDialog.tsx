@@ -67,6 +67,9 @@ const SLIDERS: { key: LookKey; label: string; step: number; title: string }[] = 
 /** Every look field, to take them all back to the name's. */
 const LOOK_KEYS = ['roughness', 'metalness', 'transparency', 'transmission', 'ior', 'emissive', 'emissiveStrength', 'textureRotation', 'normalStrength', 'bumpStrength', 'aoStrength'];
 
+/** A material's own visible light transmittance (decision 1431), null when it takes it from its look. */
+const ownVlt = (id: string): number | null => { const v = useSession.getState().nodes.get(id)?.props.vlt; return typeof v === 'number' ? v : null; };
+
 export function MaterialsDialog() {
   const nodes = useSession((s) => s.nodes);
   const error = useSession((s) => s.error);
@@ -360,6 +363,12 @@ export function MaterialsDialog() {
                     <div className="row">
                       <label className="small" title="Index of refraction: glass 1.52, water 1.33, diamond 2.42">IOR <input className="num" data-field="material-ior" key={`${m.id}i${look.ior}`} defaultValue={look.ior}
                         onBlur={(e) => commitDecimalField(e.target, look.ior, { min: 1, max: 3 }, (v) => update({ ior: v }))} /></label>
+                      {/* The glass's visible light transmittance (GitHub #12, decision 1431), what the daylight studies let through: the maker's figure, else from the look. */}
+                      {(look.transmission > 0 || look.transparency > 0 || ownVlt(m.id) != null) && (
+                        <label className="small" title="Visible light transmittance, from the maker's data (clear double glazing about 0.75–0.80): what the daylight studies let through. Empty: from the look (0.78 × transmission).">Light transmittance (VLT) <input className="num" data-field="material-vlt"
+                          key={`${m.id}v${String(ownVlt(m.id))}`} defaultValue={ownVlt(m.id) ?? ''} placeholder={(look.transmission > 0 ? Math.round(78 * look.transmission) / 100 : look.transparency).toFixed(2)}
+                          onBlur={(e) => { if (e.target.value.trim() === '') { if (ownVlt(m.id) != null) update({ vlt: null }); return; } commitDecimalField(e.target, ownVlt(m.id) ?? -1, { min: 0, max: 1 }, (v) => update({ vlt: v })); }} /></label>
+                      )}
                       <label className="check" title="The light it gives off, as a lamp's diffuser"><input type="checkbox" checked={look.emissive != null} onChange={(e) => update({ emissive: e.target.checked ? '#fff4e0' : '' })} /> Glows</label>
                       {look.emissive && <>
                         <ColourField value={look.emissive} onChange={(v) => update({ emissive: v })} />
