@@ -136,7 +136,7 @@ const isLight = (n: NodeDto | undefined) => n?.type === 'IfcLightFixture';
 
 /** Switch lights: a switch, then the lights it switches, one click each (Esc ends); its leg's arcs are drawn on the plan. */
 export const switchLights: ToolDef = {
-  id: 'mep.switchLights', label: 'Switch lights', icon: Cable, shortcut: 'SL',
+  id: 'mep.switchLights', label: 'Switch lights', icon: Cable, shortcut: 'SWL',
   gesture: { kind: 'pick', types: ['IfcSwitchingDevice', 'IfcLightFixture'] },
   complete: async ({ entity }) => {
     if (!entity) return;
