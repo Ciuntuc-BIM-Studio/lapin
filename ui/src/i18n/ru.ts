@@ -16642,6 +16642,8 @@ export const RU: Record<string, string> = {
   "The group is kept.": "Группа сохранена.",
   "The groups are kept.": "Группы сохранены.",
   "Every open clash is in a kept group already.": "Каждая открытая коллизия уже в сохранённой группе.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Предлагать инструменты', 'On the floating toolbar': 'На плавающей панели', 'Near the cursor when something is selected': 'Возле курсора, когда что-то выбрано', 'Forget what it learned': 'Забыть выученное', 'What you press next, counted on this computer only; nothing is sent.': 'Что вы нажимаете дальше, считается только на этом компьютере; ничего не отправляется.', 'Suggested from what you did before': 'Предложено по тому, что вы делали раньше', 'Suggested tools': 'Предложенные инструменты',
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

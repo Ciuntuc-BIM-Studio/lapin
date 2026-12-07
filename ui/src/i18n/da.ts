@@ -10484,6 +10484,8 @@ export const DA: Record<string, string> = {
   "The group is kept.": "Gruppen er gemt.",
   "The groups are kept.": "Grupperne er gemt.",
   "Every open clash is in a kept group already.": "Hver åben kollision er allerede i en gemt gruppe.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Foreslå værktøjer', 'On the floating toolbar': 'På den flydende værktøjslinje', 'Near the cursor when something is selected': 'Ved markøren, når noget er valgt', 'Forget what it learned': 'Glem det lærte', 'What you press next, counted on this computer only; nothing is sent.': 'Hvad du trykker på næste gang, talt kun på denne computer; intet sendes.', 'Suggested from what you did before': 'Foreslået ud fra det, du gjorde før', 'Suggested tools': 'Foreslåede værktøjer',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -218,9 +218,13 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 **The floating toolbar.** Right-click any ribbon tool → **Add to the floating toolbar** (or drag a tool onto the bar). A small bar appears over the view with the tools you chose: drag it by its grip to move it, press the chevron to collapse it, right-click a tool to take it out, or **×** to remove the whole bar. Lapin keeps it per workspace, on this computer. It is off until you add a tool.
 
+**Suggest tools.** In **View → Interface… → Suggest tools**, tick **On the floating toolbar** and the bar adds a second row of tools you usually press next: after the kind of element selected (Move, Copy… with a wall selected) and after the last tool (Door after Wall), most used first. At the start, with something selected, it offers Move, Copy and Rotate. Tick **Near the cursor when something is selected** and a small bar of them also opens by the cursor when you select, and folds by itself. Right-click a suggestion to pin it to the bar. What it learns is counted on this computer only (nothing is sent) and **Forget what it learned** clears it. Both are off by default.
+
 ![The ribbon as a strip at the left, a tab open as a flyout](shots/ribbon-rail.webp)
 
 ![The floating toolbar over the view](shots/floating-toolbar.webp)
+
+![The floating toolbar with a row of suggested tools](shots/floating-suggested.webp)
 
 ## Light, dark, Classic and High contrast
 

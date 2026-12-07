@@ -16664,6 +16664,8 @@ export const SV: Record<string, string> = {
   "The group is kept.": "Gruppen är sparad.",
   "The groups are kept.": "Grupperna är sparade.",
   "Every open clash is in a kept group already.": "Varje öppen kollision finns redan i en sparad grupp.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Föreslå verktyg', 'On the floating toolbar': 'I det flytande verktygsfältet', 'Near the cursor when something is selected': 'Vid markören när något är markerat', 'Forget what it learned': 'Glöm det som lärts', 'What you press next, counted on this computer only; nothing is sent.': 'Vad du trycker på härnäst, räknat bara på den här datorn; inget skickas.', 'Suggested from what you did before': 'Föreslagna utifrån vad du gjort förut', 'Suggested tools': 'Föreslagna verktyg',
 };
 
 /** Phrases with a number or a name in them. */

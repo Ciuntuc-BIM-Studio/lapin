@@ -8,7 +8,7 @@ import { useDialogLayer } from './shell/Dialog';
 import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppWindow, Bot, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
-import { RibbonRail, FloatingToolbar } from './shell/RibbonRail';
+import { RibbonRail, FloatingToolbar, SuggestNearCursor } from './shell/RibbonRail';
 import { placeOf, useRibbonDock } from './app/ribbonDock';
 import { beginPanelDrag, DockOverlay, FloatingPanel, useKeepFloatsInWindow } from './shell/PanelDock';
 import { closeOverlay, columns, panelsOn, setPanelWidth, setStackRatio, type PanelId, type Side, showOverlay, showPropsTab, syncToolPropsTab, togglePanel, unfoldPropsIfWanted, usePanels, type PanelTab } from './app/panels';
@@ -583,6 +583,7 @@ function Workspace() {
       </div>
       </RibbonSide>
       <PartBoundary part="Floating toolbar" overlay><FloatingToolbar /></PartBoundary>
+      <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>
       <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>
       <FloatingPanel panel="props"><RightPanel /></FloatingPanel>
       <DockOverlay />

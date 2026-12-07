@@ -10450,6 +10450,8 @@ export const IT: Record<string, string> = {
   "The group is kept.": "Il gruppo è conservato.",
   "The groups are kept.": "I gruppi sono conservati.",
   "Every open clash is in a kept group already.": "Ogni interferenza aperta è già in un gruppo conservato.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Suggerisci strumenti', 'On the floating toolbar': 'Sulla barra mobile', 'Near the cursor when something is selected': 'Vicino al cursore quando qualcosa è selezionato', 'Forget what it learned': 'Dimentica ciò che ha imparato', 'What you press next, counted on this computer only; nothing is sent.': 'Ciò che premi dopo, contato solo su questo computer; non viene inviato nulla.', 'Suggested from what you did before': 'Suggeriti da ciò che hai fatto prima', 'Suggested tools': 'Strumenti suggeriti',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

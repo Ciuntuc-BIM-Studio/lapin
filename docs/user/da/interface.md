@@ -116,6 +116,20 @@ Klik på et ikon på et indfoldet panels skinne for at åbne panelet over visnin
 
 ![Browser og egenskaber stablet til venstre](shots/panel-layouts.webp)
 
+## Båndet i siden og den flydende værktøjslinje
+
+**Båndet til venstre eller højre.** **View → Interface… → Båndets placering** sætter båndet **Øverst** (standard), **Til venstre** eller **Til højre** for det aktuelle arbejdsområde. I siden bliver fanerne en række ikoner ved visningen: hold markøren over for navnet, klik for at åbne grupperne ved siden af rækken; den lukker efter et værktøj, ved <kbd>Esc</kbd> eller et klik udenfor. Det virker i alle tilstande.
+
+**Den flydende værktøjslinje.** Højreklik på et værktøj i båndet → **Føj til den flydende værktøjslinje** (eller træk det over på linjen). Linjen flyttes i sit greb, kan foldes sammen og gemmes pr. arbejdsområde på denne computer; den findes først, når du tilføjer et værktøj.
+
+**Foreslå værktøjer.** Under **View → Interface… → Foreslå værktøjer** sæt kryds ved **På den flydende værktøjslinje**: linjen får en ekstra række med det, du plejer at trykke på næste gang, efter typen af valgt element og sidste værktøj. Med **Ved markøren, når noget er valgt** åbnes også en lille linje ved markøren. Det lærte tælles kun på denne computer (intet sendes), og **Glem det lærte** sletter det. Begge er slået fra som standard.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Lys og mørk
 
 Månen yderst til højre på båndet gør brugerfladen mørk (grafit); solen gør den lys igen (papir). I det mørke tema ligger planer, snit og facader på den mørke baggrund med de sorte penne i lyst blæk; ark forbliver papir. Konfiguratorernes små tegninger (en dørs eller et vindues plan, snit og facade, et tags, en altans, en elevators, en hals, en trappes…) og forhåndsvisningerne af mærker, tegningshoveder og materialer tegnes på et lyst papirkort i begge temaer, så deres linjer, tekster og mål læses som på en udskrevet tegning.

@@ -116,6 +116,20 @@ Cliquez une icône sur la barre d’un panneau replié pour ouvrir le panneau su
 
 ![Navigateur et propriétés empilés à gauche](shots/panel-layouts.webp)
 
+## Le ruban sur un côté et la barre flottante
+
+**Le ruban à gauche ou à droite.** **View → Interface… → Position du ruban** place le ruban **En haut** (par défaut), **À gauche** ou **À droite**, pour l’espace de travail courant. Sur un côté, les onglets deviennent une bande d’icônes près de la vue : survolez pour le nom, cliquez pour ouvrir ses groupes à côté de la bande ; elle se referme après un outil, avec <kbd>Échap</kbd> ou un clic ailleurs. Cela marche dans tous les modes.
+
+**La barre flottante.** Clic droit sur un outil du ruban → **Ajouter à la barre flottante** (ou glissez-le sur la barre). La barre se déplace par sa poignée, se replie et se garde par espace de travail sur cet ordinateur ; elle n’existe pas tant que vous n’ajoutez pas d’outil.
+
+**Suggérer des outils.** Dans **View → Interface… → Suggérer des outils**, cochez **Sur la barre flottante** : la barre ajoute une seconde ligne avec ce que vous utilisez d’habitude ensuite, selon le type d’élément sélectionné et le dernier outil. Avec **Près du curseur quand quelque chose est sélectionné**, une petite barre s’ouvre aussi près du curseur. Ce qui est appris n’est compté que sur cet ordinateur (rien n’est envoyé) et **Oublier ce qui a été appris** l’efface. Les deux options sont désactivées par défaut.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Clair et sombre
 
 La lune au bout droit du ruban rend l’interface sombre (graphite) ; le soleil la rend de nouveau claire (papier). Dans le thème sombre, les plans, coupes et élévations reposent sur le fond sombre, leurs plumes noires en encre claire ; les feuilles restent du papier. Les petits dessins des configurateurs (le plan, la coupe et l’élévation d’une porte ou d’une fenêtre, d’un toit, d’un balcon, d’un ascenseur, d’une halle, d’un escalier…) et les aperçus des étiquettes, des cartouches et des matériaux sont dessinés sur une carte de papier claire dans les deux thèmes, pour que leurs lignes, textes et cotes se lisent comme sur un dessin imprimé.

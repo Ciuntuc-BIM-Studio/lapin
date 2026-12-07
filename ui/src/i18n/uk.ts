@@ -16642,6 +16642,8 @@ export const UK: Record<string, string> = {
   "The group is kept.": "Групу збережено.",
   "The groups are kept.": "Групи збережено.",
   "Every open clash is in a kept group already.": "Кожна відкрита колізія вже в збереженій групі.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Пропонувати інструменти', 'On the floating toolbar': 'На плаваючій панелі', 'Near the cursor when something is selected': 'Біля курсора, коли щось вибрано', 'Forget what it learned': 'Забути вивчене', 'What you press next, counted on this computer only; nothing is sent.': 'Що ви натискаєте далі, рахується лише на цьому комп’ютері; нічого не надсилається.', 'Suggested from what you did before': 'Запропоновано за тим, що ви робили раніше', 'Suggested tools': 'Запропоновані інструменти',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -4002,3 +4002,7 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .floating-toolbar .fb-btn { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--ink); border-radius: 3px; cursor: pointer; }
 .floating-toolbar .fb-btn:hover { background: rgba(127, 127, 127, 0.2); }
 .floating-toolbar .fb-tools { display: flex; flex-wrap: wrap; gap: 1px; padding: 2px 4px 4px; }
+
+.floating-toolbar .fb-suggested { border-top: 1px dashed var(--rule); align-items: center; opacity: 0.92; }
+.floating-toolbar .fb-spark { color: var(--accent); margin: 0 2px; flex-shrink: 0; }
+.floating-toolbar.suggest-near { z-index: 26; padding: 2px; }

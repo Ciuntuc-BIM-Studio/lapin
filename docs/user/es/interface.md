@@ -116,6 +116,20 @@ Haga clic en un icono del carril de un panel plegado para abrir el panel sobre l
 
 ![Explorador y propiedades apilados a la izquierda](shots/panel-layouts.webp)
 
+## La cinta a un lado y la barra flotante
+
+**La cinta a la izquierda o a la derecha.** **View → Interface… → Posición de la cinta** pone la cinta **Arriba** (por defecto), **A la izquierda** o **A la derecha**, para el espacio de trabajo en el que estás. A un lado, las pestañas pasan a ser una tira de iconos junto a la vista: pasa el cursor para ver el nombre y haz clic para abrir sus grupos junto a la tira; se cierra tras una herramienta, con <kbd>Esc</kbd> o con un clic fuera. Funciona en todos los modos.
+
+**La barra flotante.** Clic derecho en una herramienta de la cinta → **Añadir a la barra flotante** (o arrástrala a la barra). La barra se mueve por su asa, se pliega y se guarda por espacio de trabajo en este equipo; no existe hasta que añades una herramienta.
+
+**Sugerir herramientas.** En **View → Interface… → Sugerir herramientas** marca **En la barra flotante** y la barra añade una segunda fila con lo que sueles pulsar a continuación, según el tipo de elemento seleccionado y la última herramienta. Con **Junto al cursor cuando hay algo seleccionado** se abre además una barrita junto al cursor. Lo aprendido se cuenta solo en este equipo (no se envía nada) y **Olvidar lo aprendido** lo borra. Ambas opciones están desactivadas por defecto.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Claro y oscuro
 
 La luna en el extremo derecho de la cinta vuelve oscura la interfaz (grafito); el sol la vuelve clara otra vez (papel). En el tema oscuro las plantas, secciones y alzados quedan sobre el fondo oscuro, con sus plumas negras en tinta clara; las láminas siguen siendo papel. Los dibujos pequeños de los configuradores (la planta, la sección y el alzado de una puerta o ventana, de una cubierta, un balcón, un ascensor, una nave, una escalera…) y las vistas previas de etiquetas, cajetines y materiales se dibujan sobre una tarjeta de papel clara en ambos temas, para que sus líneas, textos y cotas se lean como en un plano impreso.

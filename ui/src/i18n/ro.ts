@@ -10443,6 +10443,8 @@ export const RO: Record<string, string> = {
   "The group is kept.": "Grupa e păstrată.",
   "The groups are kept.": "Grupele sunt păstrate.",
   "Every open clash is in a kept group already.": "Fiecare coliziune deschisă e deja într-o grupă păstrată.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Sugerează unelte', 'On the floating toolbar': 'Pe bara plutitoare', 'Near the cursor when something is selected': 'Lângă cursor când ceva e selectat', 'Forget what it learned': 'Uită ce a învățat', 'What you press next, counted on this computer only; nothing is sent.': 'Ce apeși mai departe, numărat doar pe acest calculator; nu se trimite nimic.', 'Suggested from what you did before': 'Sugerate după ce ai făcut înainte', 'Suggested tools': 'Unelte sugerate',
 };
 
 /** Phrases with a number or a name in them. */

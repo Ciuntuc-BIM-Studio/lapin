@@ -16664,6 +16664,8 @@ export const TH: Record<string, string> = {
   "The group is kept.": "เก็บกลุ่มไว้แล้ว.",
   "The groups are kept.": "เก็บกลุ่มทั้งหมดไว้แล้ว.",
   "Every open clash is in a kept group already.": "การชนกันที่เปิดอยู่ทุกรายการอยู่ในกลุ่มที่เก็บไว้แล้ว.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'แนะนำเครื่องมือ', 'On the floating toolbar': 'บนแถบเครื่องมือลอย', 'Near the cursor when something is selected': 'ใกล้เคอร์เซอร์เมื่อเลือกบางสิ่ง', 'Forget what it learned': 'ลืมสิ่งที่เรียนรู้', 'What you press next, counted on this computer only; nothing is sent.': 'สิ่งที่คุณกดต่อไป นับเฉพาะในคอมพิวเตอร์เครื่องนี้ ไม่มีการส่งข้อมูลใด ๆ.', 'Suggested from what you did before': 'แนะนำจากสิ่งที่คุณทำมาก่อน', 'Suggested tools': 'เครื่องมือที่แนะนำ',
 };
 
 /** Phrases with a number or a name in them. */

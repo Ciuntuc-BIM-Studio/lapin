@@ -10489,6 +10489,8 @@ export const PL: Record<string, string> = {
   "The group is kept.": "Grupa została zachowana.",
   "The groups are kept.": "Grupy zostały zachowane.",
   "Every open clash is in a kept group already.": "Każda otwarta kolizja jest już w zachowanej grupie.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Sugeruj narzędzia', 'On the floating toolbar': 'Na pływającym pasku', 'Near the cursor when something is selected': 'Przy kursorze, gdy coś jest zaznaczone', 'Forget what it learned': 'Zapomnij, czego się nauczył', 'What you press next, counted on this computer only; nothing is sent.': 'To, co naciskasz dalej, liczone tylko na tym komputerze; nic nie jest wysyłane.', 'Suggested from what you did before': 'Podpowiedziane na podstawie tego, co robiłeś wcześniej', 'Suggested tools': 'Sugerowane narzędzia',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -116,6 +116,20 @@ Kliknij ikonę na pasku zwiniętego panelu, aby otworzyć panel nad widokiem bez
 
 ![Przeglądarka i właściwości jedno pod drugim po lewej](shots/panel-layouts.webp)
 
+## Wstążka z boku i pływający pasek narzędzi
+
+**Wstążka po lewej lub prawej.** **View → Interface… → Położenie wstążki** ustawia wstążkę **U góry** (domyślnie), **Po lewej** lub **Po prawej** dla bieżącego obszaru roboczego. Z boku karty stają się paskiem ikon obok widoku: najedź, by zobaczyć nazwę, kliknij, by otworzyć grupy obok paska; zamyka się po narzędziu, po <kbd>Esc</kbd> lub kliknięciu obok. Działa we wszystkich trybach.
+
+**Pływający pasek.** Kliknij prawym przyciskiem narzędzie we wstążce → **Dodaj do pływającego paska** (lub przeciągnij je na pasek). Pasek przesuwasz za uchwyt, zwijasz go, a jest zapamiętany osobno dla obszaru roboczego na tym komputerze; nie ma go, dopóki nie dodasz narzędzia.
+
+**Sugeruj narzędzia.** W **View → Interface… → Sugeruj narzędzia** zaznacz **Na pływającym pasku**: pasek dostaje drugi rząd z tym, co zwykle naciskasz dalej, wg rodzaju zaznaczonego elementu i ostatniego narzędzia. Z **Przy kursorze, gdy coś jest zaznaczone** otwiera się też mały pasek przy kursorze. Czego się nauczył, liczone jest tylko na tym komputerze (nic nie jest wysyłane), a **Zapomnij, czego się nauczył** to czyści. Obie opcje są domyślnie wyłączone.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Jasny i ciemny
 
 Księżyc na prawym końcu wstążki przełącza interfejs na ciemny (grafit); słońce z powrotem na jasny (papier). W ciemnym motywie rzuty, przekroje i elewacje leżą na ciemnym tle, a ich czarne pióra rysują jasnym tuszem; arkusze pozostają papierem. Małe rysunki konfiguratorów (rzut, przekrój i elewacja drzwi lub okna, dachu, balkonu, windy, hali, schodów…) oraz podglądy etykiet, tabliczek rysunkowych i materiałów są rysowane na jasnej karcie papieru w obu motywach, aby ich linie, teksty i wymiary czytały się jak na wydrukowanym rysunku.

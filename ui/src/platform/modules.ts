@@ -13,6 +13,7 @@ import { useSession } from '../engine/session';
 import { typeOf } from '../engine/model';
 import { useInterface } from '../app/interface';
 import { usePrefs } from '../app/prefs';
+import { recordToolUse, setSuggestContext } from '../app/toolSuggest';
 import { addSelectionExpander } from './groups';
 import { snapGrip } from '../viewport/grips';
 import { askPlacement as ask } from './placement';
@@ -185,8 +186,16 @@ export const resetSlots = () => setSlots(current(), null);
 export const useToolTick = create<{ n: number }>(() => ({ n: 0 }));
 
 export function activate(t: ToolDef): void {
+  // What the user presses next, counted on this computer when Suggest tools is on (decision 1471).
+  recordToolUse(t.id, usePrefs.getState().suggestTools);
   // A tool ends the drafting command that was running.
   if (useCad.getState().step) cancel(true);
   if (t.gesture) toggleTool(t.id);
   else if (t.run) { useUi.setState({ tool: null }); t.run(); }
 }
+
+// The context a suggestion is made in: the kind of the element selected, and the tool pressed before (decision 1471).
+setSuggestContext((last) => {
+  const id = useUi.getState().selection;
+  return { sel: id ? useSession.getState().nodes.get(id)?.type ?? null : null, last };
+});

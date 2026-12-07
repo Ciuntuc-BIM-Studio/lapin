@@ -116,6 +116,20 @@ Fai clic su un’icona sulla barra di un pannello ridotto per aprire il pannello
 
 ![Browser e proprietà impilati a sinistra](shots/panel-layouts.webp)
 
+## La barra multifunzione su un lato e la barra mobile
+
+**La barra multifunzione a sinistra o a destra.** **View → Interface… → Posizione della barra multifunzione** la mette **In alto** (predefinito), **A sinistra** o **A destra**, per l’area di lavoro corrente. Su un lato le schede diventano una striscia di icone accanto alla vista: passa il cursore per il nome, clicca per aprire i gruppi accanto alla striscia; si chiude dopo uno strumento, con <kbd>Esc</kbd> o un clic altrove. Funziona in tutte le modalità.
+
+**La barra mobile.** Clic destro su uno strumento della barra → **Aggiungi alla barra mobile** (o trascinalo sulla barra). La barra si sposta con la maniglia, si comprime e si conserva per area di lavoro su questo computer; non c’è finché non aggiungi uno strumento.
+
+**Suggerisci strumenti.** In **View → Interface… → Suggerisci strumenti** spunta **Sulla barra mobile**: la barra aggiunge una seconda riga con ciò che di solito premi dopo, secondo il tipo di elemento selezionato e l’ultimo strumento. Con **Vicino al cursore quando qualcosa è selezionato** si apre anche una piccola barra accanto al cursore. Ciò che impara è contato solo su questo computer (non viene inviato nulla) e **Dimentica ciò che ha imparato** lo cancella. Entrambe le opzioni sono disattivate in modo predefinito.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Chiaro e scuro
 
 La luna all’estremità destra della barra multifunzione rende scura l’interfaccia (grafite); il sole la rende di nuovo chiara (carta). Nel tema scuro piante, sezioni e prospetti stanno sullo sfondo scuro, con le penne nere in inchiostro chiaro; le tavole restano carta. I piccoli disegni dei configuratori (pianta, sezione e prospetto di una porta o finestra, di un tetto, un balcone, un ascensore, un capannone, una scala…) e le anteprime di etichette, cartigli e materiali sono disegnati su una scheda di carta chiara in entrambi i temi, così linee, testi e quote si leggono come su un disegno stampato.

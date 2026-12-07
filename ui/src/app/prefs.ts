@@ -110,6 +110,10 @@ export interface Prefs {
   methodPalette: boolean;
   methodPaletteFollow: boolean;
   methodPaletteFolded: boolean;
+  /** The floating toolbar also shows the tools used most next after what is selected or the last tool, learned on this computer (decision 1471). */
+  suggestTools: boolean;
+  /** …and a small bar of them opens near the cursor when something is selected (decision 1472). */
+  suggestNearCursor: boolean;
   methodPalettePos: { x: number; y: number } | null;
   /** The arrow keys' nudge step, metres (forum topic 212): 0 follows the zoom (about four pixels), else this one; Shift is ten times as far. */
   nudgeStep: number;
@@ -190,6 +194,8 @@ export const DEFAULT_PREFS: Prefs = {
   methodPalette: true,
   methodPaletteFollow: false,
   methodPaletteFolded: false,
+  suggestTools: false,
+  suggestNearCursor: false,
   methodPalettePos: null,
   tactileSounds: false,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
@@ -257,6 +263,8 @@ export function readPrefs(stored: unknown): Prefs {
     methodPalette: o.methodPalette !== false,
     methodPaletteFollow: o.methodPaletteFollow === true,
     methodPaletteFolded: o.methodPaletteFolded === true,
+    suggestTools: o.suggestTools === true,
+    suggestNearCursor: o.suggestNearCursor === true,
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.

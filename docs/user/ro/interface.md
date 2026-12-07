@@ -216,9 +216,13 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 **Bara plutitoare.** Clic dreapta pe orice unealtă din ribon → **Adaugă la bara plutitoare** (sau trage o unealtă pe bară). Peste vedere apare o bară mică cu uneltele alese: o muți trăgând de mâner, o strângi cu săgeata, scoți o unealtă cu clic dreapta, sau toată bara cu **×**. Lapin o ține pentru fiecare spațiu de lucru, pe acest calculator. Nu există până nu adaugi o unealtă.
 
+**Sugerează unelte.** În **View → Interface… → Suggest tools** bifează **Pe bara plutitoare** și bara primește un al doilea rând cu uneltele pe care le apeși de obicei mai departe: după felul elementului selectat (Move, Copy… cu un perete selectat) și după ultima unealtă (Ușă după Perete), cele mai folosite întâi. La început, cu ceva selectat, propune Move, Copy și Rotate. Bifează **Lângă cursor când ceva e selectat** și o bară mică cu ele se deschide și lângă cursor la selectare, apoi se strânge singură. Clic dreapta pe o sugestie o fixează pe bară. Ce învață e numărat doar pe acest calculator (nu se trimite nimic), iar **Uită ce a învățat** îl șterge. Ambele sunt oprite implicit.
+
 ![Ribonul ca bandă în stânga, un tab deschis ca meniu](shots/ribbon-rail.webp)
 
 ![Bara plutitoare peste vedere](shots/floating-toolbar.webp)
+
+![Bara plutitoare cu un rând de unelte sugerate](shots/floating-suggested.webp)
 
 ## Luminos, întunecat, Clasic și Contrast ridicat
 

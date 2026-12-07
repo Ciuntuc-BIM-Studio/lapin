@@ -16608,6 +16608,8 @@ export const EL: Record<string, string> = {
   "The group is kept.": "Η ομάδα διατηρήθηκε.",
   "The groups are kept.": "Οι ομάδες διατηρήθηκαν.",
   "Every open clash is in a kept group already.": "Κάθε ανοιχτή σύγκρουση βρίσκεται ήδη σε διατηρημένη ομάδα.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Πρόταση εργαλείων', 'On the floating toolbar': 'Στη μετακινούμενη γραμμή', 'Near the cursor when something is selected': 'Δίπλα στον δρομέα όταν κάτι είναι επιλεγμένο', 'Forget what it learned': 'Ξεχνάει ό,τι έμαθε', 'What you press next, counted on this computer only; nothing is sent.': 'Αυτό που πατάτε στη συνέχεια, μετρημένο μόνο σε αυτόν τον υπολογιστή· δεν στέλνεται τίποτα.', 'Suggested from what you did before': 'Προτεινόμενα από όσα κάνατε πριν', 'Suggested tools': 'Προτεινόμενα εργαλεία',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

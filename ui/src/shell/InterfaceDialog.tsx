@@ -13,6 +13,8 @@ import { ALWAYS_SHOWN_TABS, CHOICES, choosePart, choosePreset, moveTab, showTab,
 import { WorkspacePicker } from './WorkspacePicker';
 import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
+import { setPrefs, usePrefs } from '../app/prefs';
+import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
@@ -48,6 +50,8 @@ export function InterfaceDialog() {
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
+  const suggestOn = usePrefs((p) => p.suggestTools);
+  const suggestNear = usePrefs((p) => p.suggestNearCursor);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
   const all = ribbonTabs();
@@ -97,6 +101,15 @@ export function InterfaceDialog() {
                 <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
                 {bar && bar.tools.length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="suggest-row">
+              <span className="part-label">Suggest tools</span>
+              <div className="seg small" role="group" aria-label="Suggest tools">
+                <label className="check small"><input type="checkbox" data-field="prefs-suggestTools" checked={suggestOn} onChange={(e) => setPrefs({ suggestTools: e.target.checked })} /> <span>On the floating toolbar</span></label>
+                <label className="check small"><input type="checkbox" data-field="prefs-suggestNearCursor" disabled={!suggestOn} checked={suggestNear} onChange={(e) => setPrefs({ suggestNearCursor: e.target.checked })} /> <span>Near the cursor when something is selected</span></label>
+                <button type="button" className="btn" onClick={resetLearned}>Forget what it learned</button>
+              </div>
+              <span className="muted small">What you press next, counted on this computer only; nothing is sent.</span>
             </div>
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>

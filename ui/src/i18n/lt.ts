@@ -16632,6 +16632,8 @@ export const LT: Record<string, string> = {
   "The group is kept.": "Grupė išsaugota.",
   "The groups are kept.": "Grupės išsaugotos.",
   "Every open clash is in a kept group already.": "Kiekvienas atviras susidūrimas jau yra išsaugotoje grupėje.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'Siūlyti įrankius', 'On the floating toolbar': 'Slankiojoje juostoje', 'Near the cursor when something is selected': 'Prie žymeklio, kai kas nors pasirinkta', 'Forget what it learned': 'Pamiršti išmoktą', 'What you press next, counted on this computer only; nothing is sent.': 'Ką spausite toliau, skaičiuojama tik šiame kompiuteryje; niekas nesiunčiama.', 'Suggested from what you did before': 'Pasiūlyta pagal tai, ką darėte anksčiau', 'Suggested tools': 'Siūlomi įrankiai',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

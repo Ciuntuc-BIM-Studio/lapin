@@ -10481,6 +10481,8 @@ export const ZH: Record<string, string> = {
   "The group is kept.": "组已保留。",
   "The groups are kept.": "各组已保留。",
   "Every open clash is in a kept group already.": "每个未解决的碰撞都已在保留的组中。",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': '建议工具', 'On the floating toolbar': '在浮动工具栏上', 'Near the cursor when something is selected': '选中内容时在光标附近', 'Forget what it learned': '忘记已学内容', 'What you press next, counted on this computer only; nothing is sent.': '您接下来按的工具，仅在此电脑上统计；不会发送任何内容。', 'Suggested from what you did before': '根据您之前的操作建议', 'Suggested tools': '建议的工具',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

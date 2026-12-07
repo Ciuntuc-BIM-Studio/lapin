@@ -16784,6 +16784,16 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=floating-toolbar] .tool').count() === 1, 'Add to the floating toolbar puts the tool on the bar');
       await t.keys('Escape');
       await t.shot('floating-toolbar', { clip: { x: 0, y: 0, width: 760, height: 420 } });
+      // Suggest tools (decision 1471): after Copy then Rotate then Copy again, Rotate is what follows Copy; learned only while it is on.
+      await t.page.evaluate(async () => {
+        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true });
+        const m = await import('/src/app/toolSuggest.ts');
+        m.resetLearned(); m.recordToolUse('modify.copy', true); m.recordToolUse('modify.rotate', true); m.recordToolUse('modify.copy', true);
+      });
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-suggested] [aria-label=Rotate]').count() === 1, 'Suggest tools shows what follows the last tool, learned on this computer');
+      await t.shot('floating-suggested', { clip: { x: 0, y: 0, width: 760, height: 420 } });
+      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
       // Back to the defaults for the scenes after.
       await t.page.evaluate(async () => { const m = await import('/src/app/ribbonDock.ts'); m.setRibbonPlace('all', 'top'); m.clearFloatingBar('all'); });
       await t.wait(300);

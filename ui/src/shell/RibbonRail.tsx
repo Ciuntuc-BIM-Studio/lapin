@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
-import { ChevronDown, ChevronUp, GripHorizontal, Star, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, GripHorizontal, Sparkles, Star, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
 import { MY_TAB } from '../app/myTools';
 import { useUi } from '../app/store';
@@ -19,7 +19,9 @@ import { Band, useRibbonTabs } from './Ribbon';
 import { MyToolsBand, carriesTool, toolOfDrag, toolDragProps } from './MyToolsBand';
 import { pressTool } from './pulldown';
 import { openContextMenu } from './ContextMenu';
-import { addToFloatingBar, barOf, changeBar, clampBar, clearFloatingBar, placeOf, removeFromFloatingBar, setRibbonPlace, useRibbonDock } from '../app/ribbonDock';
+import { usePrefs } from '../app/prefs';
+import { currentContext, suggest, useLearned } from '../app/toolSuggest';
+import { EMPTY_BAR, addToFloatingBar, barOf, changeBar, clampBar, clearFloatingBar, placeOf, removeFromFloatingBar, setRibbonPlace, useRibbonDock } from '../app/ribbonDock';
 
 /** A tab's icon on the rail: the first tool's icon of its first group (a tab has none of its own). */
 function tabIcon(t: RibbonTabDef): ToolDef['icon'] {
@@ -82,15 +84,66 @@ export function RibbonRail() {
   );
 }
 
-/** The floating toolbar of the workspace, once it holds a tool. */
+/** The tools suggested now (decision 1471): learned for what is selected and the last tool, never those given, none while Suggest tools is off. */
+export function useSuggested(exclude: readonly string[], n = 4): ToolDef[] {
+  const on = usePrefs((p) => p.suggestTools);
+  const learned = useLearned();
+  useUi((s) => s.selection);
+  useUi((s) => s.tool);
+  if (!on) return [];
+  return suggest(learned, currentContext(), { exclude, n, known: (id) => !!findTool(id) }).map((id) => findTool(id)!);
+}
+
+/** A bar of suggested tools opening near the cursor when something is selected, if Suggest near the cursor is on (decision 1472). */
+export function SuggestNearCursor() {
+  const near = usePrefs((p) => p.suggestTools && p.suggestNearCursor);
+  const selection = useUi((s) => s.selection);
+  const toolId = useUi((s) => s.tool);
+  const pointer = useRef({ x: 400, y: 300 });
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const bar = useRibbonDock((d) => barOf(d, useInterface.getState().workspace));
+  const tools = useSuggested(bar?.tools ?? [], 5);
+  useEffect(() => {
+    const move = (e: PointerEvent) => { pointer.current = { x: e.clientX, y: e.clientY }; };
+    window.addEventListener('pointermove', move, true);
+    return () => window.removeEventListener('pointermove', move, true);
+  }, []);
+  // Opens where the pointer is when a selection is made; folds after 7 s, on Escape, or when the selection goes or a tool starts.
+  useEffect(() => {
+    if (!near || !selection || toolId) { setAt(null); return; }
+    setAt({ x: Math.min(pointer.current.x + 18, window.innerWidth - 220), y: Math.min(pointer.current.y + 18, window.innerHeight - 60) });
+    const timer = window.setTimeout(() => setAt(null), 7000);
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAt(null); };
+    window.addEventListener('keydown', esc);
+    return () => { clearTimeout(timer); window.removeEventListener('keydown', esc); };
+  }, [near, selection, toolId]);
+  if (!near || !at || tools.length === 0) return null;
+  return (
+    <div className="floating-toolbar suggest-near" role="toolbar" aria-label="Suggested tools" data-testid="suggest-near" style={{ left: at.x, top: at.y }}>
+      <div className="fb-tools">
+        {tools.map((tl) => (
+          <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} aria-label={tl.label} onClick={(e) => { setAt(null); pressTool(tl, e.currentTarget); }}>
+            <tl.icon size={18} strokeWidth={1.5} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The floating toolbar of the workspace, once it holds a tool (or suggests some). */
 export function FloatingToolbar() {
   const workspace = useInterface((s) => s.workspace);
-  const bar = useRibbonDock((d) => barOf(d, workspace));
+  const kept = useRibbonDock((d) => barOf(d, workspace));
   const toolId = useUi((s) => s.tool);
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [over, setOver] = useState(false);
   const el = useRef<HTMLDivElement>(null);
-  if (!bar || bar.tools.length === 0) return null;
+  const suggested = useSuggested(kept?.tools ?? []);
+  // Pinned tools make the bar; with Suggest tools on it is there for the suggestions too.
+  if (!kept && suggested.length === 0) return null;
+  const bar = kept ?? EMPTY_BAR;
+  if (bar.tools.length === 0 && suggested.length === 0) return null;
   const tools = bar.tools.map((id) => findTool(id)).filter((t): t is ToolDef => !!t);
   const down = (e: RPointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
@@ -138,6 +191,16 @@ export function FloatingToolbar() {
         <div className="fb-tools">
           {tools.map((tl) => (
             <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id)} onClick={(e) => pressTool(tl, e.currentTarget)}>
+              <tl.icon size={18} strokeWidth={1.5} />
+            </button>
+          ))}
+        </div>
+      )}
+      {!bar.collapsed && suggested.length > 0 && (
+        <div className="fb-tools fb-suggested" data-testid="floating-suggested" title="Suggested from what you did before">
+          <Sparkles size={12} className="fb-spark" aria-hidden />
+          {suggested.map((tl) => (
+            <button type="button" key={tl.id} className="tool icon-only" title={hint(tl.id, tl.label)} aria-label={tl.label} onContextMenu={(e) => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, [{ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(workspace, tl.id) }]); }} onClick={(e) => pressTool(tl, e.currentTarget)}>
               <tl.icon size={18} strokeWidth={1.5} />
             </button>
           ))}

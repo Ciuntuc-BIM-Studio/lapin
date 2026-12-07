@@ -10542,6 +10542,8 @@ export const LO: Record<string, string> = {
   "The group is kept.": "ກຸ່ມຖືກເກັບໄວ້ແລ້ວ.",
   "The groups are kept.": "ກຸ່ມທັງໝົດຖືກເກັບໄວ້ແລ້ວ.",
   "Every open clash is in a kept group already.": "ທຸກການຂັດກັນທີ່ເປີດຢູ່ໃນກຸ່ມທີ່ເກັບໄວ້ແລ້ວ.",
+  // Suggested tools on the floating toolbar (decisions 1471-1473).
+  'Suggest tools': 'ແນະນຳເຄື່ອງມື', 'On the floating toolbar': 'ຢູ່ແຖບລອຍ', 'Near the cursor when something is selected': 'ໃກ້ຕົວຊີ້ເມື່ອເລືອກບາງຢ່າງ', 'Forget what it learned': 'ລືມສິ່ງທີ່ຮຽນຮູ້', 'What you press next, counted on this computer only; nothing is sent.': 'ສິ່ງທີ່ທ່ານກົດຕໍ່ໄປ, ນັບສະເພາະໃນຄອມພິວເຕີນີ້; ບໍ່ມີຫຍັງຖືກສົ່ງອອກ.', 'Suggested from what you did before': 'ແນະນຳຈາກສິ່ງທີ່ທ່ານເຮັດມາກ່ອນ', 'Suggested tools': 'ເຄື່ອງມືທີ່ແນະນຳ',
 };
 
 /** Phrases with a number or a name in them. */

@@ -116,6 +116,20 @@ Klicken Sie auf ein Symbol auf der Leiste eines eingeklappten Bereichs, um den B
 
 ![Browser und Eigenschaften links übereinander](shots/panel-layouts.webp)
 
+## Das Menüband an der Seite und die schwebende Werkzeugleiste
+
+**Das Menüband links oder rechts.** **View → Interface… → Position des Menübands** setzt das Menüband **Oben** (Standard), **Links** oder **Rechts**, für den aktuellen Arbeitsbereich. An der Seite werden die Registerkarten zu einer Symbolleiste neben der Ansicht: Mauszeiger darauf für den Namen, Klick öffnet die Gruppen neben der Leiste; sie schließt sich nach einem Werkzeug, mit <kbd>Esc</kbd> oder einem Klick daneben. Es funktioniert in allen Modi.
+
+**Die schwebende Werkzeugleiste.** Rechtsklick auf ein Werkzeug im Menüband → **Zur schwebenden Werkzeugleiste hinzufügen** (oder auf die Leiste ziehen). Die Leiste lässt sich am Griff verschieben und einklappen und wird pro Arbeitsbereich auf diesem Computer gespeichert; sie erscheint erst, wenn Sie ein Werkzeug hinzufügen.
+
+**Werkzeuge vorschlagen.** Unter **View → Interface… → Werkzeuge vorschlagen** **In der schwebenden Werkzeugleiste** ankreuzen: Die Leiste zeigt eine zweite Zeile mit dem, was Sie üblicherweise als Nächstes drücken, nach Art des gewählten Elements und letztem Werkzeug. Mit **Am Cursor, wenn etwas ausgewählt ist** öffnet sich zusätzlich eine kleine Leiste am Cursor. Das Gelernte wird nur auf diesem Computer gezählt (nichts wird gesendet); **Gelerntes vergessen** löscht es. Beides ist standardmäßig aus.
+
+![](shots/ribbon-rail.webp)
+
+![](shots/floating-toolbar.webp)
+
+![](shots/floating-suggested.webp)
+
 ## Hell und dunkel
 
 Der Mond am rechten Ende des Menübands schaltet die Oberfläche dunkel (Graphit), die Sonne wieder hell (Papier). Im dunklen Thema liegen Grundrisse, Schnitte und Ansichten auf dem dunklen Hintergrund, ihre schwarzen Stifte in heller Tinte; Pläne bleiben Papier. Die kleinen Zeichnungen der Konfiguratoren (Grundriss, Schnitt und Ansicht einer Tür oder eines Fensters, eines Dachs, eines Balkons, eines Aufzugs, einer Halle, einer Treppe…) und die Vorschauen von Beschriftungen, Schriftfeldern und Materialien werden in beiden Themen auf einer hellen Papierkarte gezeichnet, sodass ihre Linien, Texte und Maße wie auf einer gedruckten Zeichnung lesbar sind.
