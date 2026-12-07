@@ -74,7 +74,8 @@ const chromePath = process.env.CHROME ?? (process.platform === 'darwin' ? '/Appl
   : process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome');
 const profile = mkdtempSync(join(tmpdir(), 'lapin-check-web-'));
 const port = 9300 + Math.floor(Math.random() * 500);
-const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
+// --enable-automation sets navigator.webdriver, so the first start's Interface style dialog (issue #112) is not asked, as in the guide's runs.
+const chrome = spawn(chromePath, ['--headless=new', '--enable-automation', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
 let failed = false;
 const fail = (m) => { console.error(`check-web: ${m}`); failed = true; };
 try {
@@ -160,12 +161,13 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 950, deviceScaleFactor: 1, mobile: false });
 
-  // 1. The engine starts in its worker.
+  // 1. The engine starts in its worker (and the startup splash, decision 1214, has gone: it covers the start screen
+  // for a moment after New project is enabled, so a click on Open project… landed on it).
   const t0 = Date.now();
   await send('Page.navigate', { url });
   const newButton = `[...document.querySelectorAll('button')].find(x => /new project/i.test(x.textContent))`;
   let started = false;
-  for (let i = 0; i < 240 && !started; i++) { await sleep(250); started = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine'); })()`)); }
+  for (let i = 0; i < 240 && !started; i++) { await sleep(250); started = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine') && !document.getElementById('splash'); })()`)); }
   const startMs = Date.now() - t0;
   if (!started) fail(`the engine did not start in 60 s. ${errors.join(' | ')}`);
   else console.log(`▸ engine started in ${startMs} ms (budget ${budget} ms)`);
@@ -196,7 +198,7 @@ try {
     await send('Page.setInterceptFileChooserDialog', { enabled: false });
     await send('Page.navigate', { url });
     let again = false;
-    for (let i = 0; i < 240 && !again; i++) { await sleep(250); again = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine'); })()`)); }
+    for (let i = 0; i < 240 && !again; i++) { await sleep(250); again = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine') && !document.getElementById('splash'); })()`)); }
     if (!again) fail('the page did not start again after the project was opened.');
   } else if (started) console.log(`▸ (no ${project}: the project's opening is not checked; LAPIN_WEB_PROJECT names one)`);
 
@@ -306,7 +308,7 @@ try {
         await send('Page.setInterceptFileChooserDialog', { enabled: false });
         await send('Page.navigate', { url });
         let again = false;
-        for (let i = 0; i < 240 && !again; i++) { await sleep(250); again = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine'); })()`)); }
+        for (let i = 0; i < 240 && !again; i++) { await sleep(250); again = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine') && !document.getElementById('splash'); })()`)); }
         if (!again) fail('the page did not start again before the import.');
         await ev(`${newButton}.click()`);
         await sleep(1500);
@@ -362,7 +364,7 @@ try {
     await send('Page.setInterceptFileChooserDialog', { enabled: false });
     await send('Page.navigate', { url });
     let back = false;
-    for (let i = 0; i < 240 && !back; i++) { await sleep(250); back = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine'); })()`)); }
+    for (let i = 0; i < 240 && !back; i++) { await sleep(250); back = Boolean(await ev(`(() => { const b = ${newButton}; return b && !b.disabled && !document.body.innerText.includes('Starting the engine') && !document.getElementById('splash'); })()`)); }
     if (!back) fail('the page did not start again after the part was refused.');
     await ev(`${newButton}.click()`);
     await sleep(1500);
