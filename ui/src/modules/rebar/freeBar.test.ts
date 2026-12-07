@@ -41,6 +41,8 @@ describe('a free bar', () => {
 
 describe('a free bar\'s grips', () => {
   it('in a plan move a point across the plan, its height kept, and a middle grip inserts one', () => {
+    // None in 3D (no view named): there the bar has its 3D grips.
+    expect(freeBarGrips(bar(arch))).toEqual([]);
     const g = freeBarGrips(bar(arch), { view: 'plan:s1' });
     expect(g.filter((x) => x.kind === 'vertex')).toHaveLength(5);
     expect(g.filter((x) => x.kind === 'edgeMid')).toHaveLength(4);

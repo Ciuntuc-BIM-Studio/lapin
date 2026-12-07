@@ -76,7 +76,7 @@ Etrierii nu se desenează unul câte unul: țin de **tip**. În Structură → T
 
 **Barele longitudinale** ale grinzii nu stau pe tip (merg peste mai multe deschideri): le desenezi în secțiunea longitudinală sau în plan, cu ciocurile lor. O bară desenată în tăietura unei grinzi ține de grinda aceea și stă în spațiu: **Peste desen** o așază de atâtea ori pe direcția vederii, **după acoperire** (prima și ultima la fețe, în interiorul acoperirii și al etrierului, restul la distanțe egale) sau **la un pas**. Secțiunea transversală arată apoi barele ca puncte acolo unde sunt, planul de structură ca linii, iar extrasul le numără pe toate: `3Ø16 L=6400`. La fel pentru o bară desenată în tăietura unui stâlp, a unui perete, a unei plăci, a unei fundații sau a unei scări. La scară barele se așază între fețele de beton ale rampelor și podestelor, nu ale balustradelor sau ale finisajului.
 
-**Bare în 3D** (Vedere → Bare în 3D, sau butonul din acest tab) arată sau ascunde categoria **Armături** a vederii 3D, la fel ca rândul ei din Vizibilitate / Grafică (<kbd>VV</kbd>): fiecare bară din spațiu ca un tub de diametrul ei măturat pe forma ei îndoită, în culoarea ei, etrierii tipului la stațiile lor, barele stâlpului, barele desenate de tine cu copiile lor. Orice vedere 3D lasă barele deoparte până le arăți, oricare i-ar fi stilul; o grindă ascunsă își ia etrierii cu ea. Barele unui IFC de structură legat sau importat (IfcReinforcingBar) sunt în aceeași categorie: se arată și se ascund cu acestea, comune unde se repetă, așa că mii de bare se rotesc fluent, iar planurile și secțiunile le desenează doar la LOD 400 (al stilului de structură). Barele acestui tab sunt un desen pentru ecran, cerut motorului cât se văd: nu se selectează, nu se exportă, iar peste două milioane de triunghiuri se desenează doar primele. Barele ca elemente proprii în model, generate din tipuri, cu optimizatoare și configuratoare, sunt ale variantei premium Rebar BIM.
+**Bare în 3D** (Vedere → Bare în 3D, sau butonul din acest tab) arată sau ascunde categoria **Armături** a vederii 3D, la fel ca rândul ei din Vizibilitate / Grafică (<kbd>VV</kbd>): fiecare bară din spațiu ca un tub de diametrul ei măturat pe forma ei îndoită, în culoarea ei, etrierii tipului la stațiile lor, barele stâlpului, barele desenate de tine cu copiile lor. Orice vedere 3D lasă barele deoparte până le arăți, oricare i-ar fi stilul; o grindă ascunsă își ia etrierii cu ea. Barele unui IFC de structură legat sau importat (IfcReinforcingBar) sunt în aceeași categorie: se arată și se ascund cu acestea, comune unde se repetă, așa că mii de bare se rotesc fluent, iar planurile și secțiunile le desenează doar la LOD 400 (al stilului de structură). Barele acestui tab sunt un desen pentru ecran, cerut motorului cât se văd: nu se selectează, nu se exportă, iar peste două milioane de triunghiuri se desenează doar primele. Barele ca elemente proprii în model sunt **barele libere** de mai jos; generarea lor din tipuri, cu optimizatoare și configuratoare, e a variantei premium Rebar BIM.
 
 ## Carcasele piloților
 
@@ -188,3 +188,28 @@ Proprietățile setului dau lungimile și masa lui:
 **Extrasele.** Extrasul de armare primește câte un rând pentru fiecare lungime a unui set; lista de îndoire după standard numerotează fiecare lungime ca submarcă a setului (12a, 12b…). Seturile nu se exportă în IFC din modulul liber.
 
 **Setări armare** ține alegerile proiectului: o culoare pentru fiecare diametru, mărimile textului și ale balonului pe hârtie, oțelul, acoperirea, lungimile segmentelor scrise pe bare și stilul etichetelor pentru fiecare fel.
+
+## Bare libere în model
+
+O **bară liberă** este o bară a modelului, nu a unui desen: o bară de armătură IFC (IfcReinforcingBar) cu o axă în spațiu pe care o formezi punct cu punct, plană sau îndoită în 3D, cum cere armarea unei grinzi curbe, a unei rampe, a unei scări sau a unui arc. Grupul **Bare libere** din tabul Armare simplă are două unelte:
+
+- **Bară liberă** (<kbd>FB</kbd>): dai clic pe punctele ei. În 3D stau unde le prinzi, pe colțurile și muchiile unei gazde, la înălțimile lor; într-un plan, la **Înălțimea** din bara uneltei peste cota nivelului. <kbd>Enter</kbd> încheie bara.
+- **Bară dintr-o linie:** desenează o linie, o polilinie sau un arc pe orice vedere (într-o secțiune stă în planul secțiunii) și alege-o: bara îi ia punctele. Linia rămâne linie; bara nu păstrează nicio legătură cu ea.
+
+Bara uneltei alege **Diametrul**, câte **Bare** (mai mult de una face un set, așezat la distanța dată) și partiția. Barele unui set sunt copii ale primei, așezate de-a curmezișul planului ei; dă-i în schimb un traseu (`path` dintr-un script) și ele urmează traseul.
+
+Bara se îndoaie în fiecare punct cu raza dornului din regulile proiectului (4Ø până la Ø16, 7Ø peste, ca la Rebar 2D), dacă nu îi dai o **Rază de cot** proprie. **Ciocurile** de la început și de la capăt (Cârlig la început, Cârlig la sfârșit: 90°, 135° sau 180°) se îndoaie spre ultima îndoire a barei, cu lungimile din reguli.
+
+**Editarea.** Selectează bara: în 3D fiecare punct are un grip care îl mută în afara planului barei și în sus (de-a curmezișul, la o bară culcată); într-un plan, o secțiune sau o fațadă punctele se mută în planul vederii, iar gripul dintre două puncte adaugă unul acolo; clic dreapta pe un punct îl șterge. În proprietăți fiecare punct se poate scrie (x, y, z), adăuga după altul sau șterge.
+
+**Verificarea îndoirilor.** Proprietățile spun **forma** barei (dreaptă, L, U sau polilinie când este una și stă într-un plan, **Formă liberă** când e îndoită în 3D), **lungimea nominală** (poligonul și ciocurile, cum numără extrasul) și cea **desfășurată** (pe îndoiri), masa și ce nu se potrivește: o îndoire cu prea puțină bară dreaptă lângă ea pentru raza ei, o rază sub cea a dornului, o bară care se întoarce peste ea însăși. Acestea sunt listate, niciodată refuzate: bara păstrează forma pe care i-ai dat-o.
+
+![Patru bare libere Ø16 pe un arc, cu un punct mutat din planul lui, selectate în 3D cu gripurile lor](shots/free-bars-3d.webp)
+
+![Proprietățile unei bare libere: forma, lungimile nominală și desfășurată, masa, diametrul, oțelul, raza de cot, ciocurile, setul și punctele](shots/free-bar-properties.webp)
+
+**Desenele.** Barele libere sunt elemente ale modelului în categoria Armături: planurile, secțiunile și fațadele le taie și le văd ca pe orice corp de la LOD 300 (barele unui model legat de la LOD 400), iar vederea 3D le arată când arată categoria Armături (așezarea uneia în 3D o pornește).
+
+**Extrase și fasonare.** Extrasul de armare listează barele libere după marcă, cu lungimea nominală și cea desfășurată în notă; lista de îndoire după standard dă unei bare dintr-un plan laturile ei, iar uneia îndoite în 3D codul **free**, fără dimensiuni. Exportul BVBS scrie o bară plană ca înregistrare BF2D; o bară îndoită în 3D nu se poate scrie ca BF2D și rămâne pe dinafară, cu mențiune.
+
+**IFC.** O bară liberă se exportă ca IfcReinforcingBar al cărei corp e un disc măturat (IfcSweptDiskSolid) de raza ei pe axa ei adevărată (linii și arce, un IfcIndexedPolyCurve), câte unul pentru fiecare bară a setului, punctele ei ca axă 3D, oțelul, diametrul și lungimea, un IfcReinforcingBarType pentru fiecare marcă și setul de proprietăți Lapin_Rebar (marcă, formă, lungimi, masă). Lapin o citește înapoi ca aceeași bară, sub același GlobalId.

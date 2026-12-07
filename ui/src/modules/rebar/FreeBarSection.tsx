@@ -96,7 +96,6 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
       )}
       <label className="field-line"><span className="eyebrow">Mark</span>
         <NumberField style={{ width: 56 }} value={typeof p.mark === 'number' ? p.mark : null} min={1} integer onCommit={(n) => { if (n != null) set({ mark: n }); }} />
-        {d && <span className="muted small" data-no-i18n>{d.mark}</span>}
       </label>
       <MarkPrefixField node={node} command="rebar.updateBar" />
       <label className="field-line"><span className="eyebrow">Partition</span>
@@ -111,13 +110,13 @@ export function FreeBarSection({ node }: { node: NodeDto }) {
               <td data-no-i18n>{i + 1}</td>
               {[0, 1, 2].map((k) => (
                 <td key={k}>
-                  <LengthField style={{ width: 60 }} metres={q[k]} title={['x', 'y', 'z'][k]} onCommit={(m) => {
+                  <LengthField style={{ width: 62 }} noUnit metres={q[k]} title={['x', 'y', 'z'][k]} onCommit={(m) => {
                     if (m == null) return;
                     setPoints(pts.map((r, j) => (j === i ? (r.map((v, c) => (c === k ? m : v)) as P3) : r)));
                   }} />
                 </td>
               ))}
-              <td>
+              <td style={{ whiteSpace: 'nowrap' }}>
                 {i + 1 < pts.length && <button className="ghost small" title="Add a point after this one, halfway to the next" onClick={() => setPoints(insertPoint(pts, i))}>+</button>}
                 {pts.length > 2 && <button className="ghost small" title="Remove this point" onClick={() => setPoints(removePoint(pts, i))}>−</button>}
               </td>

@@ -76,7 +76,7 @@ Stirrups are not drawn one by one: they belong to the **type**. In Structure →
 
 A beam's **longitudinal bars** are not on the type (they run over several spans): draw them in the longitudinal section or in the plan, with their hooks. A bar drawn inside a beam's cut belongs to that beam and stands in space: **Across the drawing** lays it so many times along the view's direction, **by the cover** (the first and the last at the faces, inside the cover and the stirrup, the rest spread evenly) or **at a step**. The cross-section then shows the bars as dots where they are, a structural plan as lines, and the schedule counts them all: `3Ø16 L=6400`. The same holds for a bar drawn in the cut of a column, a wall, a slab, a footing or a stair. In a stair the bars are laid between the concrete faces of its flights and landings, never its railings or finish.
 
-**Bars in 3D** (View → Bars in 3D, or the button in this tab) shows or hides the 3D view's **Rebar** category, the same as its row in Visibility / Graphics (<kbd>VV</kbd>): every bar in space as a tube of its diameter swept along its bent shape, in its colour, the type's stirrups at their stations, the column's bars, the bars you drew with their copies. Every 3D view leaves the bars out until you show them, whatever its style; a hidden beam takes its stirrups with it. A linked or imported structural IFC's bars (IfcReinforcingBar) are in the same category: they show and hide with these, shared where they repeat so thousands turn smoothly, and plans and sections draw them only at LOD 400 (a structural style's). The bars of this tab are a picture for the screen, asked of the engine while they show: they are not picked, not exported, and past two million triangles only the first are drawn. Bars of their own in the model, generated from the types, with optimisers and configurators, are for the premium Rebar BIM.
+**Bars in 3D** (View → Bars in 3D, or the button in this tab) shows or hides the 3D view's **Rebar** category, the same as its row in Visibility / Graphics (<kbd>VV</kbd>): every bar in space as a tube of its diameter swept along its bent shape, in its colour, the type's stirrups at their stations, the column's bars, the bars you drew with their copies. Every 3D view leaves the bars out until you show them, whatever its style; a hidden beam takes its stirrups with it. A linked or imported structural IFC's bars (IfcReinforcingBar) are in the same category: they show and hide with these, shared where they repeat so thousands turn smoothly, and plans and sections draw them only at LOD 400 (a structural style's). The bars of this tab are a picture for the screen, asked of the engine while they show: they are not picked, not exported, and past two million triangles only the first are drawn. Bars of their own in the model are the **free bars** below; generating them from the types, with optimisers and configurators, is for the premium Rebar BIM.
 
 ## Pile cages
 
@@ -188,3 +188,28 @@ The set's properties give its lengths and mass:
 **The schedules.** The bar schedule gets a row for each length of a set; the bending schedule by the standard numbers each length as a sub-mark of the set's (12a, 12b…). Sets are not exported to IFC by the free module.
 
 **Rebar settings** holds the project's choices: a colour for each diameter, the text and balloon sizes on paper, the steel, the cover, the segment lengths written along the bars, and the labels' style for each kind.
+
+## Free bars in the model
+
+A **free bar** is a bar of the model, not of a drawing: an IFC reinforcing bar (IfcReinforcingBar) with a centreline in space that you shape point by point, flat or bent in 3D, as the reinforcement of a curved beam, a ramp, a stair or an arch needs. The **Free bars** group of the Simple rebar tab has two tools:
+
+- **Free bar** (<kbd>FB</kbd>): click its points. In 3D they stand where you snap them, on a host's corners and edges at their heights; in a plan, at the **Height** of the tool's bar over the storey's level. <kbd>Enter</kbd> ends the bar.
+- **Bar from a line:** draft a line, a polyline or an arc on any view (in a section it lies in the section's plane) and pick it: the bar takes its points. The line stays a line; the bar keeps no link to it.
+
+The tool's bar chooses the **Diameter**, how many **Bars** (more than one makes a set, laid at the spacing given) and the partition. A set's bars are copies of the first, laid across its plane; give it a path instead (a script's `path`) and they follow the path.
+
+The bar is bent at each point with the mandrel's radius of the project's rules (4Ø up to Ø16, 7Ø over, as Rebar 2D bends), unless you give it a **Bend radius** of its own. **Hooks** at its start and end (90°, 135° or 180°) bend into the bar's last bend, their tails from the rules.
+
+**Editing.** Select the bar: in 3D each point has a grip that moves it out of the bar's plane and up (across, for a bar lying flat); in a plan, a section or an elevation, its points move across the view and the grip between two points adds one there; a point's right-click removes it. In the properties every point can be typed (x, y, z), added after another or removed.
+
+**The bend check.** The properties say the bar's **shape** (straight, L, U or polyline when it is one and lies in a plane, **Free form** when it is bent in 3D), its **nominal length** (the polygon and the hooks, as the schedule counts) and its **developed** length (along the bends), its mass, and what does not fit: a bend with too little straight bar beside it for its radius, a radius under the mandrel's, a bar that turns back on itself. These are listed, never refused: the bar keeps the shape you gave it.
+
+![Four Ø16 free bars on an arch, one point moved out of its plane, selected in 3D with their grips](shots/free-bars-3d.webp)
+
+![A free bar's properties: shape, nominal and developed lengths, mass, diameter, steel, bend radius, hooks, set and points](shots/free-bar-properties.webp)
+
+**Drawings.** Free bars are model elements in the Rebar category: plans, sections and elevations cut and see them like any body from LOD 300 (a linked model's bars from LOD 400), and the 3D view shows them when it shows the Rebar category (placing one in 3D switches it on).
+
+**Schedules and fabrication.** The bar schedule lists free bars by their mark with their nominal length, the developed one in its note; the bending schedule by the standard gives a bar lying in a plane its legs, and a bar bent in 3D the code **free** with no dimensions. The BVBS export writes a planar bar as a BF2D record; a bar bent in 3D cannot be written as BF2D and is left out, said so.
+
+**IFC.** A free bar is exported as an IfcReinforcingBar whose body is a swept disk (IfcSweptDiskSolid) of its radius along its true centreline (lines and arcs, an IfcIndexedPolyCurve), one for each bar of its set, its points as its 3D axis, its steel, diameter and length, an IfcReinforcingBarType for each mark, and the Lapin_Rebar property set (mark, shape, lengths, mass). Lapin reads it back as the same bar, under the same GlobalId.

@@ -77,7 +77,8 @@ const step = (id: string, pts: P3[]): GripStep => ({ command: 'rebar.updateBar',
  * (no frame) moved across the plan, its height kept; in a section or an elevation across the view's plane (right and up).
  */
 export function freeBarGrips(node: NodeDto, view?: GripView): Grip[] {
-  if (!isFreeBar(node)) return [];
+  // In a 2D view only (it names one): in 3D these would stand on the storey's level; there the bar has its 3D grips.
+  if (!isFreeBar(node) || !view?.view) return [];
   const pts = pointsOf(node.props);
   const f = view?.frame;
   const o: P3 = f ? [f.origin[0], f.origin[1], f.origin[2] ?? 0] : [0, 0, 0];
@@ -121,7 +122,8 @@ export function freeBarGrips3d(node: NodeDto): Grip3D[] {
     const dir: Vec3 = { x: n[0], y: n[1], z: n[2] };
     const across: Vec3 | undefined = len(acrossV) > 1e-9 ? { x: acrossV[0], y: acrossV[1], z: acrossV[2] } : undefined;
     return {
-      key: `p${i}`, kind: 'face', at: { x: p[0], y: p[1], z: p[2] }, dir, across,
+      // Seen from either side of the bar's plane: a point is dragged out of it both ways.
+      key: `p${i}`, kind: 'face', bothSides: true, at: { x: p[0], y: p[1], z: p[2] }, dir, across,
       title: flat ? 'Drag: the point up or down, and across the bar' : 'Drag: the point out of the bar\'s plane, and up or down',
       step: (by: number, along = 0) => step(node.id, movePoint(pts, i, [n[0] * by + acrossV[0] * along, n[1] * by + acrossV[1] * along, n[2] * by + acrossV[2] * along])),
     };

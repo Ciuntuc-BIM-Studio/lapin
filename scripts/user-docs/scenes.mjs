@@ -17518,6 +17518,52 @@ export const scenes = [
     },
   },
   {
+    // Free bars in the model (GitHub #169, decisions 1420-1421): the issue's example, four Ø16 bars 120 mm apart on an arch with a
+    // 4.50 m chord and a 0.50 m rise, nine points; the middle point's 3D grip dragged out of the arch's plane makes it a free-form
+    // bar (one undo step); then set at 0.15 m for the picture, selected in 3D with its grips, and its properties.
+    id: 'free-bars',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const s = await t.storey();
+      const R = (4.5 * 4.5 / 4 + 0.5 * 0.5) / (2 * 0.5), half = Math.asin(2.25 / R);
+      const arch = Array.from({ length: 9 }, (_, i) => { const a = -half + i * 2 * half / 8; return [2.25 + R * Math.sin(a), 0, 1.5 - R + R * Math.cos(a)]; });
+      const id = (await t.cmd('rebar.addBar', { points: arch, diameter: 0.016, count: 4, spacing: 0.12, storeyId: s })).id;
+      const described = () => t.call('doc.query', { name: 'rebar.describeBar', args: { id } });
+      t.expect((await described())?.shape === 'polyline' && (await described())?.count === 4, 'the arch is a planar bar of four');
+      await t.cmd('view.graphics', { id: '3d', category: 'rebar', value: { hidden: false } });
+      await t.ui({ view: '3d', selection: id, selected: [id], keyPlan: false });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 2.25, y: 0.2, z: 1.2 }, azimuth: -2.0, pitch: -0.35, distance: 6.5 }, false));
+      await t.wait(1200);
+      const grip = async (key) => { const r = await page.locator(`[data-grip3d="${key}"][data-owner="${id}"] circle`).first().boundingBox(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
+      t.expect(!!(await grip('p0')) && !!(await grip('p8')), 'the selected bar shows a grip on each point in 3D');
+      // The middle point dragged: it leaves the arch's plane, and the bar is a free-form one.
+      const at = await grip('p4');
+      if (at) {
+        await page.mouse.move(at[0], at[1]);
+        await page.mouse.down();
+        await page.mouse.move(at[0] + 40, at[1] + 10, { steps: 8 });
+        await page.mouse.up();
+        await t.until(async () => (await described())?.shape === 'free', 'the point dragged out of the plane makes the bar free-form');
+      }
+      const moved = arch.map((p, i) => (i === 4 ? [p[0], 0.15, p[2]] : p));
+      await t.cmd('rebar.updateBar', { id, points: moved });
+      const d = await described();
+      t.expect(d?.shape === 'free' && !d.planar && d.issues.length === 0, 'moved 0.15 m out of its plane, its bends keep the mandrel');
+      await t.ui({ selection: id, selected: [id] });
+      await t.wait(1200);
+      await t.shot('free-bars-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.until(async () => (await page.locator('aside.props [data-field=free-bar]').count()) === 1, 'a free bar has its property section');
+      await propsTab(t, 'data');
+      await t.wait(600);
+      await t.shot('free-bar-properties', { of: 'aside.props [data-field=free-bar]', pad: 6 });
+      await t.ui({ selection: null, selected: [], keyPlan: true });
+    },
+  },
+  {
     // The project's notation (decision 864): the UK's preset (H12, the spacing after a dash) on a section's bars, and the
     // Notation block of Rebar settings with its preset, its texts and their examples.
     id: 'rebar-notation',
