@@ -532,24 +532,9 @@ public static class FreeBars
         // A free bar: {points: [[x, y, z]…] (model m), diameter?, steel?, bendRadius?, hooks?: {start?, end?: {angle, length?, toward?}},
         // mark?, markPrefix?, partition?, host?, storeyId?, count?, spacing?, direction?: [x, y, z], path?: [[x, y, z]…], name?};
         // fromCurve: a drafted line's id instead of points (its points copied).
-        r.Command("addBar", "Free bar", (ctx, a) =>
-        {
-            var m = ctx.Model;
-            var attrs = new JsonObject { ["diameter"] = 0.012 };
-            Write(ctx, attrs, a, creating: true);
-            var shape = Shape(SpecOf(new Entity("", Class, "", attrs)), RebarRuleSection.BendRadius(m, Json.Number(attrs["diameter"]) ?? 0.012));
-            attrs["mark"] ??= Rebars.NextMarkFor(m, (string?)attrs[Rebars.PartitionKey], shape.Code, (string?)attrs[RebarMarks.PrefixKey]);
-            // A set made without a direction keeps the one it was laid along (the bar's plane's normal now), so moving a point later does not turn it.
-            if (Count(new Entity("", Class, "", attrs)) > 1 && attrs["direction"] == null && attrs["path"] == null) attrs["direction"] = J(shape.Normal);
-            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : $"{LabelOf(shape.Code)} bar {Rebars.Mark(new Entity("", Class, "", attrs))}";
-            attrs.Remove("name");
-            FreeBarHosts.Sync(m, ctx.Services, attrs);
-            var e = new Entity(ctx.NewId(), Class, name, attrs, "MAIN");
-            ctx.Add(e);
-            var storey = StoreyFor(m, a, attrs);
-            Spatial.Contain(ctx, storey.Id, e.Id);
-            return new JsonObject { ["id"] = e.Id };
-        });
+        r.Command("addBar", "Free bar", (ctx, a) => new JsonObject { ["id"] = Add(ctx, a).Id });
+        // A bar drawn on a view made a bar of the model (decision 1425): {id}.
+        r.Command("toModel", "Bar to the model", (ctx, a) => FreeBarConvert.ToModel(ctx, a));
         // A free bar changed: any of addBar's keys (null removes an optional one: bendRadius, hooks, host, direction, path, markPrefix, partition).
         r.Command("updateBar", "Change free bar", (ctx, a) =>
         {
@@ -565,6 +550,26 @@ public static class FreeBars
             return null;
         });
         r.Query("describeBar", (q, a) => q.Model.Get((string?)a["id"] ?? "") is { } e && Is(e) ? Describe(q.Model, e) : null);
+    }
+
+    /// <summary>A free bar made from <c>addBar</c>'s arguments, on its storey: its mark the next free one unless given.</summary>
+    public static Entity Add(ICommandContext ctx, JsonObject a)
+    {
+        var m = ctx.Model;
+            var attrs = new JsonObject { ["diameter"] = 0.012 };
+            Write(ctx, attrs, a, creating: true);
+            var shape = Shape(SpecOf(new Entity("", Class, "", attrs)), RebarRuleSection.BendRadius(m, Json.Number(attrs["diameter"]) ?? 0.012));
+            attrs["mark"] ??= Rebars.NextMarkFor(m, (string?)attrs[Rebars.PartitionKey], shape.Code, (string?)attrs[RebarMarks.PrefixKey]);
+            // A set made without a direction keeps the one it was laid along (the bar's plane's normal now), so moving a point later does not turn it.
+            if (Count(new Entity("", Class, "", attrs)) > 1 && attrs["direction"] == null && attrs["path"] == null) attrs["direction"] = J(shape.Normal);
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : $"{LabelOf(shape.Code)} bar {Rebars.Mark(new Entity("", Class, "", attrs))}";
+            attrs.Remove("name");
+            FreeBarHosts.Sync(m, ctx.Services, attrs);
+            var e = new Entity(ctx.NewId(), Class, name, attrs, "MAIN");
+            ctx.Add(e);
+            var storey = StoreyFor(m, a, attrs);
+            Spatial.Contain(ctx, storey.Id, e.Id);
+        return e;
     }
 
     /// <summary>The storey a new bar goes on: the one named, else its host's, else the highest whose level is under its lowest point, else the first.</summary>

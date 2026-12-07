@@ -16586,6 +16586,8 @@ export const TH: Record<string, string> = {
   'Note: a free bar\'s developed length': 'หมายเหตุ: ความยาวคลี่ของเหล็กเสริมอิสระ', 'Note: a free bar bent in 3D': 'หมายเหตุ: เหล็กเสริมอิสระที่ดัดใน 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'ระยะหุ้มจากผิวของชิ้นส่วนน้อยกว่าที่กำหนดที่จุด', 'Outside its host at point': 'อยู่นอกชิ้นส่วนที่จุด', 'Follows its host': 'ตามชิ้นส่วนของมัน', 'In its host': 'ในชิ้นส่วนของมัน', 'Hosted in the element its first point lies in, and following it when it changes': 'อยู่ในชิ้นส่วนที่จุดแรกตั้งอยู่ และตามเมื่อชิ้นส่วนนั้นเปลี่ยน',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'เหล็กเสริมเข้าแบบจำลอง', 'Select bars drawn on a view first.': 'เลือกเหล็กเสริมที่วาดบนมุมมองก่อน.',
 };
 
 /** Phrases with a number or a name in them. */

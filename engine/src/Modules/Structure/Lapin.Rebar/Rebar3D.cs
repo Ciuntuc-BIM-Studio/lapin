@@ -218,5 +218,29 @@ public static class Rebar3D
             labels.Add(new LabelRequest(mk, e.Id, "projection", style, text, Rebars.Mark(e), color, lines, dots, RebarLabels.AlongOf(lines), RebarLabels.PlacedOn(c.View, e.Id, "projection")) { MarkText = RebarMarks.TextOf(st, e) });
             yield return mk;
         }
+        // The free bars of the model (decision 1426): the view draws their bodies from LOD 300; here their labels, by the bars' style,
+        // beside where the view sees them (a plan its own storey's), placed and dragged as any generated label (key "model").
+        if (ViewDetail.Of(m, c.View) < PlanDetail.Lod300) yield break;
+        foreach (var e in FreeBars.Of(m))
+        {
+            if (hidden?.Invoke(e) == true) continue;
+            var host = m.Get(e.Str("host") ?? "");
+            if (host != null && hidden?.Invoke(host) == true) continue;
+            if (plan && Spatial.StoreyOf(m, e.Id)?.Id != storey) continue;
+            FreeBarShape shape;
+            try { shape = FreeBars.ShapeOf(m, e); } catch (CommandException) { continue; }
+            var chain = FreeBars.Chain(shape.Centreline);
+            var offsets = FreeBars.Offsets(e, shape);
+            var (dots, lines) = Project(c, offsets.Select(o => chain.Select(p => p + o).ToArray()), limit, plan);
+            if (dots.Count == 0 && lines.Count == 0) continue;
+            var mk = new ViewMark($"{e.Id}:model");
+            var d = e.NumOrNull("diameter") ?? 0.012;
+            var steel = e.Str("steel") ?? st.Steel;
+            var style = LabelStyle.Resolve("bars", st, element: RebarLabels.StyleOf(e));
+            var text = style.Text(new LabelFacts(offsets.Count.ToString(CultureInfo.InvariantCulture), d, null, shape.NominalLength, RebarMarks.TextOf(st, e), steel, Symbol: st.SymbolOf(steel)), st.Notation);
+            var color = st.ColorByDiameter ? RebarShapes.ColorOf(d) : "#000000";
+            labels.Add(new LabelRequest(mk, e.Id, "model", style, text, Rebars.Mark(e), color, lines, dots, RebarLabels.AlongOf(lines), RebarLabels.PlacedOn(c.View, e.Id, "model")) { MarkText = RebarMarks.TextOf(st, e) });
+            yield return mk;
+        }
     }
 }

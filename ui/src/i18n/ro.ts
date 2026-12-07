@@ -10365,6 +10365,8 @@ export const RO: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Notă: lungimea desfășurată a unei bare libere', 'Note: a free bar bent in 3D': 'Notă: o bară liberă îndoită în 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Sub acoperire față de fața gazdei la punctul', 'Outside its host at point': 'În afara gazdei la punctul', 'Follows its host': 'Urmează gazda', 'In its host': 'În gazda ei', 'Hosted in the element its first point lies in, and following it when it changes': 'Găzduită în elementul în care stă primul ei punct și urmându-l când se schimbă',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Bară în model', 'Select bars drawn on a view first.': 'Selectează întâi bare desenate pe o vedere.',
 };
 
 /** Phrases with a number or a name in them. */

@@ -10411,6 +10411,8 @@ export const PL: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Uwaga: długość rozwinięta pręta dowolnego', 'Note: a free bar bent in 3D': 'Uwaga: pręt dowolny gięty w 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Mniej niż otulina od lica elementu w punkcie', 'Outside its host at point': 'Poza swoim elementem w punkcie', 'Follows its host': 'Podąża za elementem', 'In its host': 'W swoim elemencie', 'Hosted in the element its first point lies in, and following it when it changes': 'Osadzony w elemencie, w którym leży jego pierwszy punkt, i podąża za nim, gdy się zmienia',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Pręt do modelu', 'Select bars drawn on a view first.': 'Najpierw zaznacz pręty narysowane na widoku.',
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

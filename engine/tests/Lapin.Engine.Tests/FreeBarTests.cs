@@ -375,6 +375,59 @@ public class FreeBarTests
         Assert.Empty(Describe(f, bar)["issues"]!.AsArray());
     }
 
+    [Fact]
+    public void A_drawn_bar_made_a_model_bar_replaces_it_with_the_same_schedule_and_one_undo_step()
+    {
+        var f = F();
+        var beam = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0 })!["id"]!;
+        var top = Beams.Top(f.Model, f.Model.Get(beam)!);
+        var along = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(6, 0), ["scale"] = 50 })!["id"]!;
+        // As Rebar3DTests draws it: 5 m with 90° hooks, three across the beam by the cover; the end hook a half turn here.
+        var drawn = (string)f.Run("rebar.add", new JsonObject { ["viewId"] = along, ["shape"] = "straight", ["at"] = new JsonArray(0.5, top - 0.36), ["params"] = new JsonObject { ["length"] = 5 }, ["diameter"] = 0.016,
+            ["hooks"] = new JsonObject { ["start"] = new JsonObject { ["angle"] = 90, ["length"] = 0.2 }, ["end"] = new JsonObject { ["angle"] = 180, ["length"] = 0.1 } }, ["across"] = new JsonObject { ["count"] = 3, ["mode"] = "cover" } })!["id"]!;
+        var copy = (string)f.Run("rebar.duplicateAs", new JsonObject { ["id"] = drawn, ["view"] = "section", ["at"] = new JsonArray(7, 1) })!["id"]!;
+        var before = RebarSchedule.Entries(f.Model).Single();
+        var ids = f.Run("rebar.toModel", new JsonObject { ["id"] = drawn })!["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Null(f.Model.Get(drawn));
+        Assert.Null(f.Model.Get(copy));
+        var bar = f.Model.Get(Assert.Single(ids))!;
+        Assert.Equal(beam, bar.Str("host"));
+        var after = RebarSchedule.Entries(f.Model).Single();
+        Assert.Equal((before.Written, before.Count, before.Diameter), (after.Written, after.Count, after.Diameter));
+        Assert.Equal(before.Length, after.Length, 6);
+        // Laid where Rebar 3D laid it: its three copies are the drawn bar's, as the bodies drew them.
+        var spec = FreeBars.SpecOf(bar);
+        Assert.Equal(top - 0.36, spec.Points[1].Z, 6);
+        Assert.Equal(0.5, spec.Points[1].X, 6);
+        Assert.Equal(180, spec.End!.Angle);
+        // One undo step: the drawn bar and its copy back, the model bar gone.
+        f.Session.Undo();
+        Assert.NotNull(f.Model.Get(drawn));
+        Assert.NotNull(f.Model.Get(copy));
+        Assert.Empty(FreeBars.Of(f.Model));
+        // A stirrup stays drawn.
+        var stirrup = (string)f.Run("rebar.add", new JsonObject { ["viewId"] = along, ["shape"] = "stirrup", ["at"] = new JsonArray(1, 1) })!["id"]!;
+        Assert.ThrowsAny<Exception>(() => f.Run("rebar.toModel", new JsonObject { ["id"] = stirrup }));
+    }
+
+    [Fact]
+    public void A_cross_section_labels_the_model_bars_it_cuts_from_LOD_300()
+    {
+        var (f, beam, bar, box) = Hosted();
+        f.Run("rebar.updateBar", new JsonObject { ["id"] = bar, ["count"] = 3, ["spacing"] = 0.08, ["direction"] = new JsonArray(0, 1, 0) });
+        var across = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["across"] = beam, ["station"] = 3 })!["id"]!;
+        List<string?> Texts()
+        {
+            var d = (JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = across })!;
+            return [.. ((JsonArray)d["pens"]!).SelectMany(p => (p!["texts"] as JsonArray)?.Select(t => (string?)t!["text"]) ?? [])];
+        }
+        f.Run("view.setStyle", new JsonObject { ["id"] = across, ["detail"] = 300 });
+        var length = Math.Round((box.Max.X - box.Min.X - 0.07) * 1000);
+        Assert.Contains(FormattableString.Invariant($"3Ø16 L={length}"), Texts());
+        f.Run("view.setStyle", new JsonObject { ["id"] = across, ["detail"] = 200 });
+        Assert.DoesNotContain(FormattableString.Invariant($"3Ø16 L={length}"), Texts());
+    }
+
     static int CountOf(string text, string what)
     {
         var n = 0;

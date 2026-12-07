@@ -10464,6 +10464,8 @@ export const LO: Record<string, string> = {
   'Note: a free bar\'s developed length': 'ໝາຍເຫດ: ຄວາມຍາວຄີ່ຂອງເຫຼັກເສີມອິດສະຫຼະ', 'Note: a free bar bent in 3D': 'ໝາຍເຫດ: ເຫຼັກເສີມອິດສະຫຼະທີ່ງໍໃນ 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'ໄລຍະຫຸ້ມຈາກໜ້າຂອງອົງປະກອບນ້ອຍກວ່າທີ່ກຳນົດທີ່ຈຸດ', 'Outside its host at point': 'ຢູ່ນອກອົງປະກອບທີ່ຈຸດ', 'Follows its host': 'ຕາມອົງປະກອບຂອງມັນ', 'In its host': 'ໃນອົງປະກອບຂອງມັນ', 'Hosted in the element its first point lies in, and following it when it changes': 'ຢູ່ໃນອົງປະກອບທີ່ຈຸດທຳອິດຂອງມັນຕັ້ງຢູ່ ແລະ ຕາມມັນເມື່ອມັນປ່ຽນ',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'ເຫຼັກເສີມເຂົ້າແບບຈຳລອງ', 'Select bars drawn on a view first.': 'ເລືອກເຫຼັກເສີມທີ່ແຕ້ມໃນມຸມມອງກ່ອນ.',
 };
 
 /** Phrases with a number or a name in them. */

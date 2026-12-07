@@ -10406,6 +10406,8 @@ export const DA: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Note: en fri stangs udfoldede længde', 'Note: a free bar bent in 3D': 'Note: en fri stang bukket i 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Mindre end dæklaget fra elementets flade ved punkt', 'Outside its host at point': 'Uden for sit element ved punkt', 'Follows its host': 'Følger sit element', 'In its host': 'I sit element', 'Hosted in the element its first point lies in, and following it when it changes': 'Placeret i elementet, som dens første punkt ligger i, og følger det, når det ændres',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Stang til modellen', 'Select bars drawn on a view first.': 'Vælg først stænger tegnet på en visning.',
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

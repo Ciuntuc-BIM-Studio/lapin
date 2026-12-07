@@ -208,8 +208,14 @@ The bar is bent at each point with the mandrel's radius of the project's rules (
 
 ![A free bar's properties: shape, nominal and developed lengths, mass, diameter, steel, bend radius, hooks, set and points](shots/free-bar-properties.webp)
 
-**Drawings.** Free bars are model elements in the Rebar category: plans, sections and elevations cut and see them like any body from LOD 300 (a linked model's bars from LOD 400), and the 3D view shows them when it shows the Rebar category (placing one in 3D switches it on).
+**In its host.** With **In its host** ticked in the tool's bar, a bar is hosted in the beam, column, slab, wall, footing or stair its first point lies in, and **follows** it: when the host moves, turns, gets longer or thicker, each point keeps its distance to the face it was nearest, so the cover stays and the ends follow the host's ends, in the same undo step as the host's change. The properties then check the **cover** (the bar's own, else the settings'): a point nearer a face than the cover, or outside the host, is listed. Untick **Follows its host** to keep the bar where it is.
 
-**Schedules and fabrication.** The bar schedule lists free bars by their mark with their nominal length, the developed one in its note; the bending schedule by the standard gives a bar lying in a plane its legs, and a bar bent in 3D the code **free** with no dimensions. The BVBS export writes a planar bar as a BF2D record; a bar bent in 3D cannot be written as BF2D and is left out, said so.
+**Drawn bars to the model.** **Bar to the model** makes the bars selected in a drawing bars of the model: each keeps its mark, diameter, steel, hooks and host, its copies across its host or its array become its set, and the drawn bar (with its copies shown in other views) is replaced, in one undo step. The schedule keeps the same rows. Stirrups and ties stay drawn (their model bars come from the beam's or column's type).
+
+**Drawings.** Free bars are model elements in the Rebar category: plans, sections and elevations cut and see them like any body from LOD 300 (a linked model's bars from LOD 400), labelled like the drawn bars (`3Ø16 L=5400`, its mark in a balloon; drag the label with its grips), and the 3D view shows them when it shows the Rebar category (placing one in 3D switches it on).
+
+![A beam's cross-section at LOD 300 cutting three model bars made from a drawn bar, labelled 3Ø16](shots/free-bars-section.webp)
+
+**Schedules and fabrication.** The bar schedule lists free bars by their mark with their nominal length, the developed one in its note (written by the project's notation: Rebar settings → Notation); the bending schedule by the standard gives a bar lying in a plane its legs, and a bar bent in 3D the code **free** with no dimensions. The BVBS export writes a planar bar as a BF2D record; a bar bent in 3D cannot be written as BF2D and is left out, said so.
 
 **IFC.** A free bar is exported as an IfcReinforcingBar whose body is a swept disk (IfcSweptDiskSolid) of its radius along its true centreline (lines and arcs, an IfcIndexedPolyCurve), one for each bar of its set, its points as its 3D axis, its steel, diameter and length, an IfcReinforcingBarType for each mark, and the Lapin_Rebar property set (mark, shape, lengths, mass). Lapin reads it back as the same bar, under the same GlobalId.

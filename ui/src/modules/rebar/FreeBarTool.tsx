@@ -5,10 +5,10 @@
  * The bar shows in 3D under the Rebar category, which placing one switches on.
  */
 
-import { Spline, Waypoints } from 'lucide-react';
+import { Box, Spline, Waypoints } from 'lucide-react';
 import type { ToolDef } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
-import { query, useSession } from '../../engine/session';
+import { execute, query, useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
 import { toggleRebar3d } from '../../viewport/rebar3d';
 import { PartitionOptions, partitionArg } from './partitions';
@@ -91,5 +91,23 @@ export const freeBarFromLine: ToolDef = {
     const args: Record<string, unknown> = { fromCurve: entity.id, diameter: prefs.diameter, ...(prefs.inHost ? { host: 'auto' } : {}), ...partitionArg() };
     if (prefs.count > 1) { args.count = prefs.count; args.spacing = prefs.spacing; }
     await placed(await ctx.execute('rebar.addBar', args));
+  },
+};
+
+/** Bar to the model (decision 1425): the selected bars drawn on views made bars of the model, each replacing its drawing, one undo step each. */
+export const barToModel: ToolDef = {
+  id: 'rebar.toModel', label: 'Bar to the model', icon: Box,
+  run: () => {
+    const nodes = useSession.getState().nodes;
+    const ids = useUi.getState().selected.filter((id) => nodes.get(id)?.type === 'LapinRebar');
+    if (ids.length === 0) { notify('Select bars drawn on a view first.'); return; }
+    void (async () => {
+      const made: string[] = [];
+      for (const id of ids) {
+        const r = await execute('rebar.toModel', { id }) as { ids?: string[] } | null;
+        made.push(...(r?.ids ?? []));
+      }
+      if (made.length) useUi.setState({ selection: made[0], selected: made });
+    })();
   },
 };

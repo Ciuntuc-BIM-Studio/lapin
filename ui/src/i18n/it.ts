@@ -10372,6 +10372,8 @@ export const IT: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Nota: lunghezza sviluppata di una barra libera', 'Note: a free bar bent in 3D': 'Nota: una barra libera piegata in 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Meno del copriferro dalla faccia dell’elemento al punto', 'Outside its host at point': 'Fuori dal suo elemento al punto', 'Follows its host': 'Segue il suo elemento', 'In its host': 'Nel suo elemento', 'Hosted in the element its first point lies in, and following it when it changes': 'Ospitata nell’elemento in cui sta il suo primo punto, e lo segue quando cambia',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Barra nel modello', 'Select bars drawn on a view first.': 'Seleziona prima delle barre disegnate su una vista.',
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

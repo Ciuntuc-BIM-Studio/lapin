@@ -31,7 +31,7 @@ import { exportBvbsFile } from './barShapes';
 import './extensionKind';
 import { insetTool } from '../core/insets';
 import { mapper, viaOf } from '../../viewport/insetMap';
-import { freeBar, freeBarFromLine } from './FreeBarTool';
+import { barToModel, freeBar, freeBarFromLine } from './FreeBarTool';
 import { FreeBarSection } from './FreeBarSection';
 import { freeBarGrips, freeBarGrips3d, isFreeBar } from './freeBar';
 
@@ -254,7 +254,7 @@ export const rebarModule: LapinModule = {
       { label: 'Sections', tools: [sectionHere, sectionAcross, insetView] },
       { label: 'Bars', tools: [straight, lBar, uBar, stirrup, polylineBar], small: [tie, dot, userShapeBar, alongEdges, asSection, splitBar] },
       { label: 'Distribution', tools: [run] },
-      { label: 'Free bars', tools: [freeBar], small: [freeBarFromLine] },
+      { label: 'Free bars', tools: [freeBar], small: [freeBarFromLine, barToModel] },
       { label: 'Sets', tools: [setTool, setInRegion] },
       { label: 'Schedule', tools: [schedule, bendingSchedule, barShapes, settings, bars3d], small: [exportBvbs] },
     ],
@@ -272,7 +272,7 @@ export const rebarModule: LapinModule = {
     IfcReinforcingBar: (n) => { if (isFreeBar(n)) activate(freeBar); },
   },
   // A beam's and a column's grips here are their generated labels' (the stirrups', the column bars'), beside the structure module's own.
-  grips: { LapinRebar: barGrips, LapinRebarRun: runGrips, LapinRebarSet: labelGrips, IfcBeam: labelGrips, IfcColumn: labelGrips, IfcReinforcingBar: freeBarGrips },
+  grips: { LapinRebar: barGrips, LapinRebarRun: runGrips, LapinRebarSet: labelGrips, IfcBeam: labelGrips, IfcColumn: labelGrips, IfcReinforcingBar: (n: NodeDto, v?: GripView) => [...freeBarGrips(n, v), ...labelGrips(n, v)] },
   // A free bar's points in 3D (decision 928): out of its plane and up, or across.
   grips3d: { IfcReinforcingBar: freeBarGrips3d },
   propertySections: [

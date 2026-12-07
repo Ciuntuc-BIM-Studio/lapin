@@ -2,7 +2,7 @@
 
 Asked on GitHub #169 (buildsmart888, "native 3D free-form rebar with editable centerlines and IFC export"). **Decided by the user on 30.11.2026: free-form 3D bars move from the premium side into the free, open product** (decision 928, which supersedes the premium part of decision 402). Analysis: `docs/plan-backlog-2026-11-30.md` (round C, #169).
 
-**Status (07.12.2026, decisions 1420–1421): S1, S2 (the tool by clicks and from a drafted line; its ghost is the gesture's, not yet the engine's body), S3, S4 (from LOD 300; labels not yet), S5 (BF2D for planar bars, 3D bars flagged; BF3D not written) and S6 (IFC; `rebar.toModel` not yet) built; S7 as a set by spacing along a direction or a path (copies translated, not turned); S8 not built.** Stages S1–S8 below, tests first.
+**Status (07.12.2026, decisions 1420–1426): S1–S6 and S8 built (S2's ghost is the gesture's, not yet the engine's body; S5 writes BF2D for planar bars, 3D bars flagged, BF3D not written for want of a public specification); S7 as a set by spacing along a direction or a path (copies translated, not turned); recognising imported swept-disk bars not built.** Stages S1–S8 below, tests first.
 
 ## What exists today (checked on origin/main 61df71e32)
 

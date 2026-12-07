@@ -17659,6 +17659,40 @@ export const scenes = [
     },
   },
   {
+    // A drawn bar made a model bar (decision 1425) and the model bars labelled in a cross-section (decision 1426): a beam with
+    // three bottom bars drawn in its section along and laid across by the cover; selected, Bar to the model replaces them with
+    // a set of three model bars hosted in the beam; the cross-section at LOD 300 cuts them and labels them 3Ø16.
+    id: 'free-bars-to-model',
+    touches: ['rebar', 'structure', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const beam = (await t.cmd('structure.addBeam', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0 })).id;
+      const along = (await t.cmd('view.create', { kind: 'section', start: [0, 0], end: [6, 0], scale: 50 })).id;
+      // The beam's top is the storey's top (Beams.Top); its bottom bars 360 mm under it, drawn where the section cuts the beam.
+      const storey = (await t.nodes()).find((n) => n.id === s)?.props ?? {};
+      const top = (typeof storey.elevation === 'number' ? storey.elevation : 0) + (typeof storey.height === 'number' ? storey.height : 3);
+      const drawn = (await t.cmd('rebar.add', { viewId: along, shape: 'straight', at: [0.5, top - 0.36], params: { length: 5 }, diameter: 0.016,
+        hooks: { start: { angle: 90, length: 0.2 }, end: { angle: 90, length: 0.2 } }, across: { count: 3, mode: 'cover' } })).id;
+      await t.ui({ view: 'drawing', drawingViewId: along, selection: drawn, selected: [drawn], keyPlan: false });
+      await t.wait(1200);
+      await t.button('Simple rebar', { exact: true });
+      await t.button('Bar to the model', { exact: true });
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcReinforcingBar' && Array.isArray(n.props.points)), 'Bar to the model makes a model bar');
+      t.expect(!(await t.nodes()).some((n) => n.id === drawn), 'the drawn bar is replaced');
+      const bar = (await t.nodes()).find((n) => n.type === 'IfcReinforcingBar');
+      t.expect(bar.props.host === beam && bar.props.count === 3, 'the model bar is a set of three hosted in the beam');
+      const across = (await t.cmd('view.create', { kind: 'section', across: beam, station: 3, scale: 20 })).id;
+      await t.cmd('view.setStyle', { id: across, detail: 300 });
+      await t.ui({ view: 'drawing', drawingViewId: across, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(800);
+      await t.shot('free-bars-section', { of: '[data-testid=drawing]', pad: 0 });
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The project's notation (decision 864): the UK's preset (H12, the spacing after a dash) on a section's bars, and the
     // Notation block of Rebar settings with its preset, its texts and their examples.
     id: 'rebar-notation',

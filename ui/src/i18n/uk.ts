@@ -16564,6 +16564,8 @@ export const UK: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Примітка: розгорнута довжина вільного стрижня', 'Note: a free bar bent in 3D': 'Примітка: вільний стрижень, зігнутий у 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Менше захисного шару до грані елемента в точці', 'Outside its host at point': 'Поза своїм елементом у точці', 'Follows its host': 'Слідує за елементом', 'In its host': 'У своєму елементі', 'Hosted in the element its first point lies in, and following it when it changes': 'Розміщений в елементі, де лежить його перша точка, і слідує за ним, коли він змінюється',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Стрижень у модель', 'Select bars drawn on a view first.': 'Спершу виберіть стрижні, накреслені на виді.',
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

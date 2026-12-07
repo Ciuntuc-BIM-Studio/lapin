@@ -16554,6 +16554,8 @@ export const LT: Record<string, string> = {
   'Note: a free bar\'s developed length': 'Pastaba: laisvo strypo išskleistas ilgis', 'Note: a free bar bent in 3D': 'Pastaba: laisvas strypas, sulenktas 3D',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': 'Mažiau nei apsauginis sluoksnis nuo elemento paviršiaus taške', 'Outside its host at point': 'Už savo elemento taške', 'Follows its host': 'Seka savo elementą', 'In its host': 'Savo elemente', 'Hosted in the element its first point lies in, and following it when it changes': 'Įdėtas į elementą, kuriame yra pirmasis jo taškas, ir seka jį, kai jis keičiasi',
+  // Bar to the model (decision 1425).
+  'Bar to the model': 'Strypas į modelį', 'Select bars drawn on a view first.': 'Pirmiausia pasirinkite strypus, nubraižytus vaizde.',
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

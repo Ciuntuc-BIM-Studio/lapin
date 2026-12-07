@@ -10403,6 +10403,8 @@ export const ZH: Record<string, string> = {
   'Note: a free bar\'s developed length': '注：自由钢筋的展开长度', 'Note: a free bar bent in 3D': '注：三维弯折的自由钢筋',
   // Free bars in their host (decision 1424).
   'Less than the cover from the host\'s face at point': '距宿主构件表面小于保护层，位于点', 'Outside its host at point': '位于宿主构件之外，点', 'Follows its host': '跟随宿主构件', 'In its host': '在宿主构件中', 'Hosted in the element its first point lies in, and following it when it changes': '放入其第一个点所在的构件中，并在该构件改变时跟随',
+  // Bar to the model (decision 1425).
+  'Bar to the model': '钢筋转入模型', 'Select bars drawn on a view first.': '请先选择在视图上绘制的钢筋。',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
